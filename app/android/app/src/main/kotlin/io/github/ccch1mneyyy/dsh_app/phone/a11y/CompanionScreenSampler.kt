@@ -13,7 +13,7 @@ import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
 /** Independent read-only capture. It never publishes a PhoneDriver snapshot,
  * replaces its current element IDs, creates a task, or accepts coordinates. */
 internal class CompanionScreenSampler(private val service: PhoneA11yService, overlay: ControlOverlay) {
-    private val ocr = MlKitLocalOcr.get(service.applicationContext)
+    private val ocr = LocalOcrEngine.get(service.applicationContext)
     private val shooter = ScreenShooter(service, overlay, ocr)
     private val changes = CompanionScreenChange()
     private var previousText: String? = null

@@ -334,9 +334,10 @@ Libraries.dev metal-fx, translated to Flutter GLSL.
 | flutter_webrtc（pub 包，含 Android 插件代码） | 1.6.3 | MIT；其 NOTICE 另含 react-native-webrtc（MIT，Copyright (c) 2015 Howard Yang）与 `SimulcastVideoEncoderFactoryWrapper.kt`（Apache-2.0，Copyright 2017, Lyo Kato；Copyright 2017-2021, Shiguredo Inc.），原文见文末 | Copyright (c) 2018 湖北捷智云技术有限公司 | DSH Remote 直连（P2P / TURN）的 DataChannel；只用数据通道，不碰麦克风、摄像头和音频会话 |
 | WebRTC Android SDK（`io.github.webrtc-sdk:android`，libwebrtc m150） | 150.7871.04 | BSD-3-Clause，另附 Google 的专利授权（PATENTS） | Copyright (c) 2011, The WebRTC project authors | flutter_webrtc 的原生 WebRTC（`libjingle_peerconnection_so.so`，每个 ABI 一份） |
 | AudioSwitch（`com.github.davidliu:audioswitch`，twilio/audioswitch 的分支） | `039a35aefab7747c557242fa216c9ea11743b604` | Apache-2.0 | Copyright 2020 Twilio, inc. | flutter_webrtc 的音频路由依赖；DSH Go 不建音频轨，不会启用 |
-| mobile_scanner（pub 包，含 Android 插件代码） | 7.5.0 | BSD-3-Clause | Copyright (c) 2022, Julian Steenbakker | Remote「扫码配对电脑」的相机扫码和相册识图 |
-| ML Kit Barcode Scanning（`com.google.mlkit:barcode-scanning`，模型随 APK 打包） | 17.3.0 | [ML Kit 服务条款](https://developers.google.com/ml-kit/terms)（Google 免费分发的二进制，非开源） | Google LLC | mobile_scanner 的二维码识别，在手机本地运行，不需要 Google Play 服务 |
-| CameraX（`androidx.camera:*`，mobile_scanner 的依赖） | 随 mobile_scanner 7.5.0 | Apache-2.0 | The Android Open Source Project | 扫码时的相机预览 |
+| flutter_zxing（pub 包，含 zxing-cpp 绑定） | 4.0.0 | MIT | Copyright (c) 2022 Khoren Markosyan | Remote「扫码配对电脑」的相机扫码和相册识图；不依赖 ML Kit 或 Play 服务 |
+| zxing-cpp（`flutter_zxing` 内的原生引擎） | 随 flutter_zxing 4.0.0 | Apache-2.0 | Copyright (c) 2014-2026 zxing-cpp authors | 二维码解码；全部在本机运行，无网络代码 |
+| CameraX（`androidx.camera:*`，camera 插件的依赖） | 随 camera 0.12.2 | Apache-2.0 | The Android Open Source Project | 扫码时的相机预览 |
+| PP-OCRv4 中文检测与识别模型（`assets/ocr/*.onnx`，RapidOCR 转换自 PaddleOCR） | 随 APK 打包 | Apache-2.0 | Copyright in the upstream weights held by Baidu and/or the PaddleOCR rights holders | 手机操控的本机文字识别；由 ONNX Runtime 在本机执行 |
 | ONNX Runtime（`com.microsoft.onnxruntime:onnxruntime-android`） | 1.27.0 | MIT | Copyright (c) Microsoft Corporation | 语音通话在手机上跑判停模型 |
 | Silero VAD v6.2（模型文件 `assets/speech/silero_vad.onnx`） | `be95df9` | MIT | Copyright (c) 2020-present Silero Team | 语音通话判断有没有在说话 |
 | smart-turn v3.2（模型文件 `assets/speech/smart-turn-v3.2-cpu.onnx`） | `f766f81` | BSD-2-Clause | Copyright (c) 2024–2025, Daily | 语音通话判断一句话说完没有 |
@@ -1010,25 +1011,15 @@ of the date such litigation is filed.
 - GNU LGPL-3.0（spake2-android、libtalloc）：https://www.gnu.org/licenses/lgpl-3.0.txt ；它以 GNU GPL-3.0 为基础，两份全文一并附在 App 内许可页的 spake2-android 条目里：https://www.gnu.org/licenses/gpl-3.0.txt
 - GNU GPL-2.0（proot）：随 APK 附带于 `assets/runtime/licenses/proot-COPYING.txt`
 
-## Google ML Kit Text Recognition (Chinese)
+## PP-OCRv4 (PaddleOCR)
 
-Google ML Kit Text Recognition (Chinese)
-com.google.mlkit:text-recognition-chinese:16.0.1
+PP-OCRv4 detection and recognition models, converted to ONNX by RapidOCR from PaddleOCR PP-OCRv4 mobile models.
+Copyright in the upstream model weights is held by Baidu and/or the respective
+PaddleOCR rights holders; the models are distributed under the Apache License,
+Version 2.0.
 
-This bundled Google SDK is subject to the Google ML Kit terms:
-https://developers.google.com/ml-kit/terms
-Android SDK data disclosure:
-https://developers.google.com/ml-kit/android-data-disclosure
+Sources:
+https://www.modelscope.cn/models/RapidAI/RapidOCR
 
-Recognition runs on-device. Screenshots and recognized text are not sent to
-Google by this SDK. The SDK collects usage statistics such as device model,
-app version and processing time. Phone control may send screenshots and
-recognized text to the user's configured model.
-
-Local recognition is enabled by default. While off, recognition requests do not
-trigger SDK loading or initialization. Turning it off prevents new recognition,
-but does not uninstall
-the SDK or promise to clear or stop sending previously accumulated SDK statistics.
-The dsh-go anonymous usage statistics switch does not control this SDK.
-The Apache 2.0 license for documentation sample code is not the license for
-this SDK binary. This notice does not replace Google's SDK terms.
+The models are bundled in `app/android/app/src/main/assets/ocr` and run locally
+with ONNX Runtime. No Google ML Kit SDK is linked by KH Go.

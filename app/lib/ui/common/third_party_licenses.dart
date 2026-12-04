@@ -65,7 +65,8 @@ const _copiedCode = <LicenseEntry>[
 
 /// Libraries bundled by Gradle.
 const _inTheApk = <LicenseEntry>[
-  LicenseEntryWithLineBreaks(<String>['Google ML Kit Text Recognition (Chinese)'], _mlkitNotice),
+  LicenseEntryWithLineBreaks(<String>['PP-OCRv4 (PaddleOCR)'], _ppocrNotice + _apache2),
+  LicenseEntryWithLineBreaks(<String>['zxing-cpp'], _zxingCppNotice + _apache2),
   LicenseEntryWithLineBreaks(<String>['Shizuku-API'], _shizukuMit),
   LicenseEntryWithLineBreaks(<String>['libadb-android'], _libadbNotice + _apache2),
   LicenseEntryWithLineBreaks(<String>['spake2-android'], '$_spake2Notice$_lgpl3\n$_gpl3'),
@@ -1534,25 +1535,23 @@ Public License instead of this License.  But first, please read
 <https://www.gnu.org/licenses/why-not-lgpl.html>.
 ''';
 
-const _mlkitNotice = '''
-Google ML Kit Text Recognition (Chinese)
-com.google.mlkit:text-recognition-chinese:16.0.1
+const _zxingCppNotice = '''
+zxing-cpp native barcode engine, bundled by flutter_zxing
+Copyright (c) 2014-2026 zxing-cpp authors
+Source: https://github.com/zxing-cpp/zxing-cpp
+Runs entirely on this device; no network code.
+''';
 
-This bundled Google SDK is subject to the Google ML Kit terms:
-https://developers.google.com/ml-kit/terms
-Android SDK data disclosure:
-https://developers.google.com/ml-kit/android-data-disclosure
+const _ppocrNotice = '''
+PP-OCRv4 detection and recognition models, bundled as ONNX assets
+ch_PP-OCRv4_det_mobile.onnx and ch_PP-OCRv4_rec_mobile.onnx
 
-Recognition runs on-device. Screenshots and recognized text are not sent to
-Google by this SDK. The SDK collects usage statistics such as device model,
-app version and processing time. Phone control may send screenshots and
-recognized text to the user's configured model.
+Converted to ONNX by RapidOCR from the PaddleOCR PP-OCRv4 mobile models.
+Model weights and the ppocr_keys_v1.txt dictionary are Apache-2.0; copyright
+in the weights is held by Baidu and/or the PaddleOCR rights holders.
+Sources and SHA-256 hashes: app/android/app/src/main/assets/ocr/README.md
 
-Local recognition is enabled by default. While off, recognition requests do not
-trigger SDK loading or initialization. Turning it off prevents new recognition,
-but does not uninstall
-the SDK or promise to clear or stop sending previously accumulated SDK statistics.
-The dsh-go anonymous usage statistics switch does not control this SDK.
-The Apache 2.0 license for documentation sample code is not the license for
-this SDK binary. This notice does not replace Google's SDK terms.
+Recognition runs entirely on this device with ONNX Runtime. No Google ML Kit
+SDK is linked by KH Go. Screenshots and recognized text do not leave the
+phone unless phone control sends them to the user's configured model.
 ''';

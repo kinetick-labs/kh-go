@@ -15489,7 +15489,7 @@ class L10nEn extends L10n {
 
   @override
   String get phoneLocalOcrSummary =>
-      'On-device recognition; results may go to your model. The SDK collects usage statistics.';
+      'On-device recognition with local models; results may go to your model.';
 
   @override
   String get phoneLocalOcrPrivacyDetails => 'Privacy details';
@@ -15726,11 +15726,11 @@ class L10nEn extends L10n {
 
   @override
   String get phoneLocalOcrDisclosure =>
-      'Runs on-device—screenshots and text never go to Google. Google’s SDK collects usage stats like device model, app version, and latency.';
+      'Runs on-device with bundled PP-OCRv4 models—screenshots and text stay on this phone unless you send them to your configured model.';
 
   @override
   String get phoneLocalOcrDetails =>
-      'On by default. When off, OCR won’t load or initialize the SDK or start new runs (in-flight work may still finish). Remote QR pairing initializes the shared SDK independently without turning OCR on.\n\nScreenshots and recognized text may go to your configured model. Turning this off doesn’t uninstall the SDK or guarantee clearing or halting previously collected SDK stats.';
+      'On by default. When off, OCR won’t load the models or start new runs (in-flight work may still finish). Remote QR pairing uses zxing-cpp independently without turning OCR on.\n\nScreenshots and recognized text may go to your configured model. The models remain in the APK, so re-enabling needs no download.';
 
   @override
   String get phoneBackgroundParallelTitle => 'Background task limit';
@@ -21666,11 +21666,11 @@ class L10nEn extends L10n {
 
   @override
   String get shellUsagePrivacyStats =>
-      'Anonymous usage stats are on by default and never include chats, files, or account info. Turn them off in Settings › Privacy & Sharing.';
+      'KH Go sends no usage statistics. There is no analytics or telemetry SDK in this build.';
 
   @override
   String get shellUsagePrivacyAndroid =>
-      'Android still reports basic daily activity even with anonymous stats off. Text recognition and QR pairing use Google ML Kit, which may send its own metrics to Google regardless of this switch.';
+      'Text recognition and QR pairing run fully on-device with local models; no Google SDK is linked.';
 
   @override
   String get shellSearchChats => 'Search chats';
@@ -28799,7 +28799,7 @@ class L10nEn extends L10n {
 
   @override
   String get usageStatsFooter =>
-      'Covers only dsh-go feature counts, token usage, and device/version info—no chats, cards, files, or accounts. Does not control Google ML Kit SDK.';
+      'Covers only dsh-go feature counts, token usage, and device/version info—no chats, cards, files, or accounts. Runs only on this device.';
 
   @override
   String get usageNoticeBody => 'No chats or personal info.\nTurn off anytime.';

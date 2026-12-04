@@ -109,21 +109,20 @@ iOS 26 的系统持续任务仍是默认路径，系统可以拒绝、取消或�
 
 App 仍会连接你配置的模型服务、主机和服务；只有你点「检查更新」时才会访问 GitHub（自动检查默认关闭）。
 
-Google ML Kit 仍随包提供，用于本机文字识别和扫码；见下一节。它是唯一自带使用统计的第三方 SDK，且只在你使用这些功能时才会初始化。
+文字识别与扫码完全在本机运行。App 随包提供 PP-OCRv4 ONNX 模型和 zxing-cpp，不链接 Google ML Kit、Play 服务或分析 SDK。
 
-
-## 本机文字识别与 Google ML Kit
+## 本机文字识别
 
 <!-- nav: commonSettings,hubSettingsPhoneControl -->
 `设置 › 手机操控`
 
-手机操控使用内置的 Google ML Kit 中文文字识别（`com.google.mlkit:text-recognition-chinese:16.0.1`），默认开启，可以展开这一页的 **更多设置**，在 **文字识别** 里单独关闭。识别在本机进行，截图和文字不会发给 Google；Google 的 SDK 会收集机型、应用版本、耗时等使用统计。KH Go 自身不发送遥测；ML Kit 自己的 SDK 行为不受 KH Go 控制。
+手机操控使用随包提供的 PP-OCRv4 中文文字识别，默认开启，可以展开这一页的 **更多设置**，在 **文字识别** 里单独关闭。模型是本机资产，由 ONNX Runtime 执行；截图和识别文字只留在本机，除非你让手机操控把它们发给你配置的模型。这条路径没有 Google SDK，也没有遥测。
 
-手机操控可能将截图和识别文字发给你配置的模型。关闭时，识别请求不会触发 SDK 加载或初始化。关闭本机识别后不再开始新的识别，已经开始的工作可能仍在收尾。关闭不会卸载 SDK、清除此前积累的 SDK 统计，也不保证历史 SDK 统计停止发送。从未初始化过 SDK 的设备，与此前开启并使用过识别的设备，历史状态不同。
+手机操控可能将截图和识别文字发给你配置的模型。关闭时，识别请求不会加载模型。关闭本机识别后不再开始新的识别，已经开始的工作可能仍在收尾。模型文件仍留在 APK 中，重新开启不需要下载。
 
-Remote 的「扫码配对电脑」也使用 ML Kit，在打开扫码界面时独立按需初始化；相机扫码和相册识码不要求先使用手机操控或开启文字识别，也不会改变本机文字识别开关。不想为配对使用 ML Kit 时，可改用 Remote 账号登录方式连接主机。
+Remote 的「扫码配对电脑」使用 zxing-cpp，边界同样是纯本机；相机扫码和相册识码不要求先使用手机操控或开启文字识别，也不会改变本机文字识别开关。
 
-参见 [Google ML Kit 条款](https://developers.google.com/ml-kit/terms)和 [Android SDK 数据披露](https://developers.google.com/ml-kit/android-data-disclosure)。SDK 条款与文档示例代码的 Apache 2.0 许可证不同。
+OCR 模型使用 Apache-2.0；来源与哈希见 `app/android/app/src/main/assets/ocr/README.md`。
 
 ## 手册里的入口和屏幕上不一样
 

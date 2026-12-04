@@ -14705,7 +14705,7 @@ class L10nZh extends L10n {
   String get phoneSelfCheckTechnicalDetails => '技术详情';
 
   @override
-  String get phoneLocalOcrSummary => '本机识别；结果可发给模型，SDK 会收集使用统计。';
+  String get phoneLocalOcrSummary => '使用本机模型识别；结果可发给你配置的模型。';
 
   @override
   String get phoneLocalOcrPrivacyDetails => '隐私详情';
@@ -14935,11 +14935,11 @@ class L10nZh extends L10n {
   String get phoneLocalOcrUnknown => '暂时无法读取本机文字识别设置，请刷新后再试。';
 
   @override
-  String get phoneLocalOcrDisclosure => '识别在本机完成，截图与文字不发给 Google；Google SDK 会收集机型、应用版本与耗时等统计。';
+  String get phoneLocalOcrDisclosure => '使用随包 PP-OCRv4 模型在本机识别；截图与文字只留在本机，除非你让手机操控发给配置的模型。';
 
   @override
   String get phoneLocalOcrDetails =>
-      '默认开启。关闭后不会加载或初始化文字识别 SDK，也不再发起新识别（进行中的可能继续收尾）；Remote 扫码配对仅按需独立初始化共用 SDK，不会开启文字识别。\n\n截图和识别文字可能发给你配置的模型。关闭不会卸载 SDK，也不承诺清除或停发此前已积累的 SDK 统计。';
+      '默认开启。关闭后不会加载模型，也不再发起新识别（进行中的可能继续收尾）；Remote 扫码配对独立使用 zxing-cpp，不会开启文字识别。\n\n截图和识别文字可能发给你配置的模型。模型仍留在 APK 中，重新开启不需要下载。';
 
   @override
   String get phoneBackgroundParallelTitle => '后台任务上限';
@@ -20575,11 +20575,11 @@ class L10nZh extends L10n {
   String get shellUsagePrivacyBody => '引擎跑在本机不代表模型离线。云模型、远程主机和第三方插件可能由对应服务处理数据；开启读屏等功能后，相关内容也可能发给当前模型。';
 
   @override
-  String get shellUsagePrivacyStats => '匿名统计默认开启，不含对话、文件和账号信息，可在「设置 › 隐私与分享」关闭。';
+  String get shellUsagePrivacyStats => 'KH Go 不发送使用统计；此版本没有分析或遥测 SDK。';
 
   @override
   String get shellUsagePrivacyAndroid =>
-      '关闭匿名统计后，Android 仍会上报基础日活。文字识别与扫码配对使用 Google ML Kit，其 SDK 可能独立向 Google 上报统计，不受本开关控制。';
+      '文字识别与扫码配对使用本机模型，完全在本机运行；不链接 Google SDK。';
 
   @override
   String get shellSearchChats => '搜索对话';
@@ -27367,7 +27367,7 @@ class L10nZh extends L10n {
   String get usageStatsSection => '改进 KH Go';
 
   @override
-  String get usageStatsFooter => '仅统计功能次数、token 用量和设备/版本信息，不含对话、角色卡、文件和账号。不影响 Google ML Kit SDK 的统计。';
+  String get usageStatsFooter => '仅统计功能次数、token 用量和设备/版本信息，不含对话、角色卡、文件和账号。仅在本机运行。';
 
   @override
   String get usageNoticeBody => '不含对话和个人信息，可随时关闭';

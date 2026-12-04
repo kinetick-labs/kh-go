@@ -225,7 +225,7 @@ Android/iOS 后台执行的机制、系统回收恢复和三方方案取舍见 [
 | `notify/` | 通知、实时活动（Live Activity）、回合提醒、通知动作回调 |
 | `files/` `media/` `nativemedia/` | 文件选择器/保存、相册权限队列、视频/音频/麦克风、JS 预览 |
 | `launch/` `icons/` `shortcuts/` `tile/` | 开屏、桌面图标、快捷方式、磁贴 |
-| `links/` `share/` `theme/` `islands/` `voice/` `usage/` `performance/` `web/` `mlkit/` `i18n/` | 深链、分享接收、动态取色、插件岛、语音、用量、性能策略、Web 文件、ML Kit、原生文案 |
+| `links/` `share/` `theme/` `islands/` `voice/` `usage/` `performance/` `web/` `phone/a11y/` `i18n/` | 深链、分享接收、动态取色、插件岛、语音、用量、性能策略、Web 文件、本机 OCR、原生文案 |
 
 ### 3.5 平台通道（Dart ↔ Kotlin）
 

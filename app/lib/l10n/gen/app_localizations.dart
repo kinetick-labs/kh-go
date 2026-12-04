@@ -27429,7 +27429,7 @@ abstract class L10n {
   /// No description provided for @phoneLocalOcrSummary.
   ///
   /// In zh, this message translates to:
-  /// **'本机识别；结果可发给模型，SDK 会收集使用统计。'**
+  /// **'使用本机模型识别；结果可发给你配置的模型。'**
   String get phoneLocalOcrSummary;
 
   /// No description provided for @phoneLocalOcrPrivacyDetails.
@@ -27681,13 +27681,13 @@ abstract class L10n {
   /// No description provided for @phoneLocalOcrDisclosure.
   ///
   /// In zh, this message translates to:
-  /// **'识别在本机完成，截图与文字不发给 Google；Google SDK 会收集机型、应用版本与耗时等统计。'**
+  /// **'使用随包 PP-OCRv4 模型在本机识别；截图与文字只留在本机，除非你让手机操控发给配置的模型。'**
   String get phoneLocalOcrDisclosure;
 
   /// No description provided for @phoneLocalOcrDetails.
   ///
   /// In zh, this message translates to:
-  /// **'默认开启。关闭后不会加载或初始化文字识别 SDK，也不再发起新识别（进行中的可能继续收尾）；Remote 扫码配对仅按需独立初始化共用 SDK，不会开启文字识别。\n\n截图和识别文字可能发给你配置的模型。关闭不会卸载 SDK，也不承诺清除或停发此前已积累的 SDK 统计。'**
+  /// **'默认开启。关闭后不会加载模型，也不再发起新识别（进行中的可能继续收尾）；Remote 扫码配对独立使用 zxing-cpp，不会开启文字识别。\n\n截图和识别文字可能发给你配置的模型。模型仍留在 APK 中，重新开启不需要下载。'**
   String get phoneLocalOcrDetails;
 
   /// No description provided for @phoneBackgroundParallelTitle.
@@ -37839,13 +37839,13 @@ abstract class L10n {
   /// No description provided for @shellUsagePrivacyStats.
   ///
   /// In zh, this message translates to:
-  /// **'匿名统计默认开启，不含对话、文件和账号信息，可在「设置 › 隐私与分享」关闭。'**
+  /// **'KH Go 不发送使用统计；此版本没有分析或遥测 SDK。'**
   String get shellUsagePrivacyStats;
 
   /// No description provided for @shellUsagePrivacyAndroid.
   ///
   /// In zh, this message translates to:
-  /// **'关闭匿名统计后，Android 仍会上报基础日活。文字识别与扫码配对使用 Google ML Kit，其 SDK 可能独立向 Google 上报统计，不受本开关控制。'**
+  /// **'文字识别与扫码配对使用本机模型，完全在本机运行；不链接 Google SDK。'**
   String get shellUsagePrivacyAndroid;
 
   /// No description provided for @shellSearchChats.
@@ -50211,7 +50211,7 @@ abstract class L10n {
   /// No description provided for @usageStatsFooter.
   ///
   /// In zh, this message translates to:
-  /// **'仅统计功能次数、token 用量和设备/版本信息，不含对话、角色卡、文件和账号。不影响 Google ML Kit SDK 的统计。'**
+  /// **'仅统计功能次数、token 用量和设备/版本信息，不含对话、角色卡、文件和账号。仅在本机运行。'**
   String get usageStatsFooter;
 
   /// No description provided for @usageNoticeBody.
