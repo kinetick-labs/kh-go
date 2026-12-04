@@ -11,7 +11,6 @@ import 'package:dsh_remote/dsh_remote.dart' show formatPairingFingerprint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_zxing/core.dart';
 import 'package:flutter_zxing/scanner.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -644,10 +643,11 @@ class _CameraScannerState extends State<_CameraScanner> {
       code = await const BarcodeReader(formats: {BarcodeFormat.qrCode})
           .read(await picked.readAsBytes());
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         messenger?.showSnackBar(
           SnackBar(content: Text(l10n.remotePairScannerFailed)),
         );
+      }
       return;
     }
     if (!mounted) return;
