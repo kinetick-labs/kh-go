@@ -1,23 +1,13 @@
 /// Where in-app updates come from. Everything network-facing about updates is
 /// configured here; the conventions and trade-offs are in `docs/release.md`.
 ///
-/// Checks compare our own release feed and GitHub's manifest. Beta builds
-/// also compare their channel ([UpdateChannel], `go.dshtui.com/beta/update.json`).
-/// The GitHub API backs up its manifest; public accelerators are a last resort.
-///
-/// Build-time overrides (no code change needed):
-/// - `--dart-define=DSH_BETA_CHANNEL_ORIGIN=https://example.com` moves the beta
-///   channel;
-/// - `--dart-define=DSH_UPDATE_MIRROR=https://example.com` moves the copy of
-///   the release files (empty string = none);
-/// - `--dart-define=DSH_UPDATE_FEED=https://example.com/dsh/update.json`
-///   asks another manifest in place of the copy's (empty string = none);
-/// - `--dart-define=DSH_UPDATE_MIRRORS=https://a.example/,https://b.example/`
-///   replaces the public GitHub accelerator list (empty string = none).
+/// KH Go checks this fork's GitHub releases only: no hosted mirror, no beta
+/// channel, no public accelerators. The build-time overrides below remain for
+/// test builds and forks that want to host their own copy.
 library;
 
 /// GitHub repository the releases live in.
-const updateRepo = 'ccch1mneyyy/dsh-go';
+const updateRepo = 'kinetick-labs/kh-go';
 
 /// `releases/latest` of the REST API: tag, notes, assets with sizes and
 /// SHA-256 digests. Unauthenticated: 60 requests per hour per IP.
@@ -34,14 +24,13 @@ Uri githubLatestAsset(String name) => Uri.parse('https://github.com/$updateRepo/
 Uri githubReleaseAsset(String tag, String name) =>
     Uri.parse('https://github.com/$updateRepo/releases/download/$tag/$name');
 
-/// The share host (services/share-worker). It serves the beta channel under
-/// `/beta/`; public files come from [updateDownloadOrigin].
-const updateMirrorOrigin = 'https://go.dshtui.com';
+/// KH Go has no hosted mirror: updates come from this fork's GitHub releases
+/// only. Keeping both origins empty also avoids accidentally inheriting the
+/// upstream services' beta/update feeds when rebasing.
+const updateMirrorOrigin = '';
 
-/// Our public copy of the release files (an R2 bucket): `/update.json`, the
-/// latest public manifest with absolute asset URLs, and
-/// `/download/<version>/<file>` for every file of every release.
-const updateDownloadOrigin = 'https://dl.dshtui.com';
+/// No public copy of release files either; see [updateMirrorOrigin].
+const updateDownloadOrigin = '';
 
 /// The beta channel: `<origin>/beta/update.json` and `<origin>/beta/<version>/<file>`,
 /// both behind `Authorization: Bearer <token>`. The token is compiled into beta
@@ -130,15 +119,8 @@ class UpdateMirror {
   }
 }
 
-/// Public GitHub accelerators, tried in order after our copy and GitHub
-/// itself. They come and go (domains change every few months, and some answer
-/// 403 to whole networks); everything they serve is checked against the
-/// release's SHA-256 and, at install time, against the installed app's
-/// signing key.
-const publicMirrors = [
-  UpdateMirror(id: 'ghfast', label: 'ghfast.top', prefix: 'https://ghfast.top/'),
-  UpdateMirror(id: 'gh-proxy', label: 'gh-proxy.com', prefix: 'https://gh-proxy.com/'),
-];
+/// No public GitHub accelerators: KH Go only talks to github.com for updates.
+const publicMirrors = <UpdateMirror>[];
 
 const _unset = '\u0000';
 const _mirrorDefine = String.fromEnvironment('DSH_UPDATE_MIRROR', defaultValue: updateDownloadOrigin);

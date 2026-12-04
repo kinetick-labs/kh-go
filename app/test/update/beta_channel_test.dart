@@ -19,12 +19,12 @@ import 'support.dart';
 const _token = 'dshc_0123456789abcdefghijklmnopqrstuvwxyzABCDEFG';
 const _auth = 'Bearer $_token';
 const _feed = 'https://go.dshtui.com/beta/update.json';
-const _api = 'https://api.github.com/repos/ccch1mneyyy/dsh-go/releases/latest';
+const _api = 'https://api.github.com/repos/kinetick-labs/kh-go/releases/latest';
 const _apk = 'dsh-go-1.2.0-arm64.apk';
 const _betaApk = 'https://go.dshtui.com/beta/1.2.0/$_apk';
-const _githubApk = 'https://github.com/ccch1mneyyy/dsh-go/releases/download/v1.2.0/$_apk';
+const _githubApk = 'https://github.com/kinetick-labs/kh-go/releases/download/v1.2.0/$_apk';
 const _dlFeed = 'https://dl.dshtui.com/update.json';
-const _githubFeed = 'https://github.com/ccch1mneyyy/dsh-go/releases/latest/download/update.json';
+const _githubFeed = 'https://github.com/kinetick-labs/kh-go/releases/latest/download/update.json';
 
 final _bytes = utf8.encode('PK pretend this is the 1.2.0 beta for arm64');
 
@@ -230,7 +230,7 @@ void main() {
       dir = Directory.systemTemp.createTempSync('dsh_beta_state');
       http = FakeHttp({_feed: _guarded((_, _) => textResponse(_manifest())), _betaApk: _guarded(fileRoute(_bytes))});
       installer = FakeInstaller();
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({'update_auto_check': true});
     });
     tearDown(() => dir.deleteSync(recursive: true));
 

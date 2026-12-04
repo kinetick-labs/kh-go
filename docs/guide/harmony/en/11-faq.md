@@ -40,7 +40,7 @@ Remote connections have separate optional silent audio protection, off by defaul
 
 To keep it going, keep the app on screen, or run it on a connected remote host. HarmonyOS has no battery-optimization or lock-in-Recents steps to try.
 
-Alerts need the app running, and none go out while it's suspended; also turn on the alerts you want in the app's **Notifications** and allow DSH Go notifications in system settings. Scheduled tasks on this phone only fire while the app is running too, and won't run on time while it's suspended.
+Alerts need the app running, and none go out while it's suspended; also turn on the alerts you want in the app's **Notifications** and allow KH Go notifications in system settings. Scheduled tasks on this phone only fire while the app is running too, and won't run on time while it's suspended.
 
 ## The engine keeps failing to start
 
@@ -67,7 +67,7 @@ Adding the app's sign-in patch alone does not enable the services that headless 
 The top of the system actions page says where things stand:
 
 - **On, waiting for the local engine**: start the local engine.
-- **On, works once you're back in DSH Go**: the system doesn't let background apps do these, so come back to DSH Go.
+- **On, works once you're back in KH Go**: the system doesn't let background apps do these, so come back to KH Go.
 - **On, can't connect right now, retrying**: give it a moment.
 - **Not available in this version**: this version doesn't support system actions.
 - **You're connected to a remote host**: switch to **This phone**.
@@ -104,10 +104,12 @@ Check that the plugin is enabled, and restart the engine if asked. A plugin's na
 
 ## What the app sends
 
-<!-- nav: commonSettings,hubPrivacy,usageStatsTitle -->
-`Settings › Privacy and sharing › Send anonymous usage stats` · [Open](dshgo://open/usage-stats)
+Nothing. KH Go is a privacy-first fork of DSH Go: it has no product analytics, no anonymous usage statistics, no chat-log upload to DeepSeek, and no OpenTelemetry exporter. The local runtime is started with `DSH_TELEMETRY_DISABLED=1`, and every telemetry plugin is disabled by id in the bundled profile.
 
-Usage statistics aren't sent on HarmonyOS for now. The switch is off and locked, and neither the welcome screen nor an upgrade notice offers it.
+The app still talks to the model provider, hosts and services you configure. It contacts GitHub only when you check for updates (automatic checks are off by default).
+
+Google ML Kit remains bundled for on-device text recognition and QR scanning; see the next section. It is the only third-party SDK with its own usage reporting, and it is not initialized unless you use those features.
+
 
 ## The guide doesn't match what I see
 

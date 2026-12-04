@@ -114,10 +114,23 @@ object SafeMode {
     val GUEST_ENV: Map<String, String> = linkedMapOf(
         "DSH_HOME" to HOME, "DSH_APP_ORIGINAL_HOME" to ORIGINAL_HOME,
         "DSH_AGENTS_HOME" to AGENTS_HOME, "DSH_APP_SAFE_MODE" to "1",
+        // KH Go: safe mode is still the same product; telemetry stays off.
+        "DSH_TELEMETRY_DISABLED" to "1", "DSH_TELEMETRY_MODE" to "DISABLED",
     )
 
     // l10n:keep agent repair briefing
     const val OVERLAY_YAML = """# dsh-app safe mode overlay (rewritten by the app on every safe start).
+# KH Go: telemetry rows stay disabled in the rescue profile too.
+- id: session-log-deepseek
+  disabled: true
+- id: plugin-package-inventory-deepseek
+  disabled: true
+- id: session-telemetry-otel
+  disabled: true
+- id: desktop-product-telemetry
+  disabled: true
+- id: product-analytics
+  disabled: true
 # The rescue profile never gains plugins: no plugin installs, no plugin_manager tool backend.
 - id: plugin-manager
   disabled: true
