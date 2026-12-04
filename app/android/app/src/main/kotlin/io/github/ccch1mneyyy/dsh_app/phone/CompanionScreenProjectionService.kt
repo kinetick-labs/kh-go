@@ -33,7 +33,7 @@ import io.github.ccch1mneyyy.dsh_app.companion.CompanionConversationNotification
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.CompanionScreenChange
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.LocalOcrBoundary
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.LocalOcrResult
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.MlKitLocalOcr
+import io.github.ccch1mneyyy.dsh_app.phone.a11y.LocalOcrEngine
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ProtectedPages
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ScreenMask
 import java.util.concurrent.atomic.AtomicBoolean
@@ -75,7 +75,7 @@ class CompanionScreenProjectionService : Service() {
     private var sampledApp: AppIdentity? = null
     private val changes = CompanionScreenChange()
     private var validation: Validation? = null
-    private val ocr by lazy { MlKitLocalOcr.get(applicationContext) }
+    private val ocr by lazy { LocalOcrEngine.get(applicationContext) }
 
     private data class AppIdentity(val packageName: String, val activity: String, val at: Long)
     private data class Validation(val id: String, val app: AppIdentity, val epoch: Long, val at: Long, val grid: ByteArray)

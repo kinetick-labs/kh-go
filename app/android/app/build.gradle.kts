@@ -192,8 +192,6 @@ dependencies {
     // 1.23.2 crashed on Snapdragon 8 Elite with Android 16 (SME, onnxruntime#27884).
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.27.0")
     testImplementation("com.microsoft.onnxruntime:onnxruntime:1.27.0")
-    // Bundled Chinese OCR. SDK statistics disclosed separately; initialization is opt-in per use.
-    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
     testImplementation("junit:junit:4.13.2")
     // Android stubs do not implement JSONObject in local JVM upgrade tests.
     testImplementation("org.json:json:20240303")

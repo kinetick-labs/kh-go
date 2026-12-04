@@ -89,7 +89,7 @@ internal class MainScreenDriver(private val service: PhoneA11yService, private v
     private val lifted: PhoneUnlocks get() = PhoneRegistry.unlocks()
     private val clock get() = service.clock
     private val actuator = Actuator(service, overlay)
-    private val localOcr = MlKitLocalOcr.get(service.applicationContext)
+    private val localOcr = LocalOcrEngine.get(service.applicationContext)
     private val shooter = ScreenShooter(service, overlay, localOcr)
     private var actionDeadline = 0L
     private var actionBeforeImage: ImageObservation? = null

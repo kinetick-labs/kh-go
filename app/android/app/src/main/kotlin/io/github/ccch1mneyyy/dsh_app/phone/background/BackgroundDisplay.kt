@@ -23,7 +23,7 @@ import io.github.ccch1mneyyy.dsh_app.phone.a11y.ImageObservation
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.LocalOcrBoundary
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.LocalOcrResult
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.LocalOcrVisual
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.MlKitLocalOcr
+import io.github.ccch1mneyyy.dsh_app.phone.a11y.LocalOcrEngine
 import io.github.ccch1mneyyy.dsh_app.phone.VisualTarget
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeDispatch
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeDriverResult
@@ -47,7 +47,7 @@ class BackgroundDisplay internal constructor(
     private val admitUse: ((() -> Unit) -> Boolean),
     private val viewport: BackgroundPolicy.Viewport = BackgroundPolicy.Viewport.PORTRAIT,
     private val onResourceReady: (PrivilegedChannel) -> Unit = {},
-    private val localOcr: MlKitLocalOcr? = null,
+    private val localOcr: LocalOcrEngine? = null,
     private val localOcrAllowed: (PhoneAppIdentity) -> Boolean = { false },
     private val elapsedRealtime: () -> Long = SystemClock::elapsedRealtime,
 ) : PhoneDriver {

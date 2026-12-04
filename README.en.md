@@ -12,7 +12,7 @@ KH Go is the **telemetry-free fork of [DSH Go](https://github.com/ccch1mneyyy/ds
 - **Updates point at this fork.** The update feed is `kinetick-labs/kh-go`; upstream mirrors, the beta channel and public accelerators are disabled. Automatic update checks are off by default.
 - **No product-analytics SDKs.** No Firebase, Crashlytics, Sentry, PostHog, Mixpanel, Amplitude, Segment, Datadog or ad SDK is present in the Dart or Gradle dependency set.
 
-The local runtime still connects to the model provider and hosts **you** configure. Google ML Kit remains bundled for on-device OCR and QR scanning and has its own SDK behaviour; see [KH-GO.md](KH-GO.md) for the exact boundary.
+The local runtime still connects to the model provider and hosts **you** configure. Text recognition and QR pairing run entirely on-device with PP-OCRv4 ONNX models and zxing-cpp; no Google ML Kit or Play services are linked. See [KH-GO.md](KH-GO.md) for the exact boundary.
 
 ## Install
 

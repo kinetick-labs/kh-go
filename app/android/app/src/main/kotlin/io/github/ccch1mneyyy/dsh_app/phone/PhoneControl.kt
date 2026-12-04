@@ -24,7 +24,7 @@ import io.github.ccch1mneyyy.dsh_app.MainActivity
 import io.github.ccch1mneyyy.dsh_app.R
 import io.github.ccch1mneyyy.dsh_app.notify.LiveActivity
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.A11yKeeper
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.MlKitLocalOcr
+import io.github.ccch1mneyyy.dsh_app.phone.a11y.LocalOcrEngine
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.PhoneA11yService
 import io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundControl
 import io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundPreview
@@ -509,9 +509,9 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
 
     fun setPolicies(map: Map<*, *>?): Boolean {
         applyLocalOcrPolicyUpdate(map,
-            publish = { MlKitLocalOcr.get(app).setEnabled(it) },
-            commit = { app.getSharedPreferences(MlKitLocalOcr.PREFS, Context.MODE_PRIVATE)
-                .edit().putBoolean(MlKitLocalOcr.KEY, it).commit() },
+            publish = { LocalOcrEngine.get(app).setEnabled(it) },
+            commit = { app.getSharedPreferences(LocalOcrEngine.PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(LocalOcrEngine.KEY, it).commit() },
         )?.let { return it }
         // Partial updates keep what they don't mention (the 免确认 switch sends only its flag).
         // 解除限制 is refused while any task, selected or not, may still act; restoring never is.
@@ -530,7 +530,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
             label(pkg)?.let { labels[pkg] = it }
         }
         return p.toMap() + mapOf("labels" to labels, "defaults" to PhonePolicies().toMap(),
-            LOCAL_OCR_POLICY_FIELD to MlKitLocalOcr.get(app).enabled)
+            LOCAL_OCR_POLICY_FIELD to LocalOcrEngine.get(app).enabled)
     }
 
     internal fun label(pkg: String): String? = try {

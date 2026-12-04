@@ -14,7 +14,7 @@ import java.io.ByteArrayOutputStream
 
 /** Decodes only the JPEG of this strict observation receipt, never a preview or another capture. */
 internal object BackgroundLocalOcr {
-    // Existing fixed presets plus the legacy 1080 x 3240 bound; not the SDK's clone budget.
+    // Existing fixed presets plus the legacy 1080 x 3240 bound; not the OCR model's clone budget.
     private const val MAX_PIXELS = 1080L * 3240
     private const val MAX_BYTES = MAX_PIXELS * 4
 
@@ -72,7 +72,7 @@ internal object BackgroundLocalOcr {
                 } finally { if (writable !== bitmap) writable.recycle() }
             } catch (_: Exception) { Read(result, null) }
         } finally {
-            // The synchronous LocalOcr contract borrows this frame; ML Kit owns a separate clone.
+            // The synchronous LocalOcr contract borrows this frame; The OCR engine owns a separate copy.
             bitmap.recycle()
         }
     }

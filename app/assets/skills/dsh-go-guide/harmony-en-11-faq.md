@@ -108,7 +108,7 @@ Nothing. KH Go is a privacy-first fork of DSH Go: it has no product analytics, n
 
 The app still talks to the model provider, hosts and services you configure. It contacts GitHub only when you check for updates (automatic checks are off by default).
 
-Google ML Kit remains bundled for on-device text recognition and QR scanning; see the next section. It is the only third-party SDK with its own usage reporting, and it is not initialized unless you use those features.
+HarmonyOS uses the system scan page for pairing; no Google ML Kit or Play services are linked.
 
 
 ## The guide doesn't match what I see

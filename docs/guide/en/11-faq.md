@@ -109,21 +109,20 @@ Nothing. KH Go is a privacy-first fork of DSH Go: it has no product analytics, n
 
 The app still talks to the model provider, hosts and services you configure. It contacts GitHub only when you check for updates (automatic checks are off by default).
 
-Google ML Kit remains bundled for on-device text recognition and QR scanning; see the next section. It is the only third-party SDK with its own usage reporting, and it is not initialized unless you use those features.
+Text recognition and QR pairing run entirely on-device. The app bundles PP-OCRv4 ONNX models and zxing-cpp; it links no Google ML Kit, Play services or analytics SDK.
 
-
-## Local text recognition and Google ML Kit
+## Local text recognition
 
 <!-- nav: commonSettings,hubSettingsPhoneControl -->
 `Settings › Phone control`
 
-Phone control uses bundled Google ML Kit Chinese text recognition (`com.google.mlkit:text-recognition-chinese:16.0.1`), enabled by default; expand **More settings** on that page and turn it off separately with **Text recognition**. Recognition runs on this device; screenshots and recognized text are not sent to Google. Google’s SDK collects usage statistics such as device model, app version and processing time. KH Go itself sends no telemetry; ML Kit’s own SDK behavior is outside KH Go’s control.
+Phone control uses bundled PP-OCRv4 Chinese text recognition, enabled by default; expand **More settings** on that page and turn it off separately with **Text recognition**. The models are local assets executed through ONNX Runtime; screenshots and recognized text stay on this device unless you send them to your configured model. There is no Google SDK and no telemetry in this path.
 
-Screenshots and recognized text may be sent to your configured model as part of phone control. While off, recognition requests do not trigger SDK loading or initialization. Turning local recognition off prevents new recognition; work already started may still finish. It does not uninstall the SDK, clear previously accumulated SDK statistics, or guarantee that old SDK statistics stop being sent. A device that has never initialized the SDK and a device previously used with recognition enabled have different histories.
+Screenshots and recognized text may be sent to your configured model as part of phone control. While off, recognition requests do not load the models. Turning local recognition off prevents new recognition; work already started may still finish. The model files remain in the APK so the feature can be enabled again without a download.
 
-Remote’s pairing scanner also uses ML Kit and initializes the shared SDK separately when the scanner opens. Camera scanning and reading a gallery image do not require phone control or text recognition to be enabled, and do not change that setting. To connect without using ML Kit for pairing, use the Remote account sign-in path instead.
+Remote’s pairing scanner uses zxing-cpp and has the same local-only boundary. Camera scanning and reading a gallery image do not require phone control or text recognition to be enabled, and do not change that setting.
 
-See [Google ML Kit terms](https://developers.google.com/ml-kit/terms) and [Android SDK data disclosure](https://developers.google.com/ml-kit/android-data-disclosure). These SDK terms are distinct from the Apache 2.0 license attached to example code in the documentation.
+The OCR models are Apache-2.0; the exact sources and hashes are in `app/android/app/src/main/assets/ocr/README.md`.
 
 ## The guide doesn't match what I see
 
