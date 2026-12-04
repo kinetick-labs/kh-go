@@ -126,8 +126,8 @@ class UsageStatsController extends Notifier<UsageStatsState> {
   DateTime _now() => ref.read(usageClockProvider)();
   bool get _v4Platform => ref.read(operatingSystemProvider) == 'android';
 
-  /// Android's daily activity: counted for every install, whatever the switch
-  /// says. With the switch off only the foreground flags go out.
+  /// KH Go: false in production (`UsageBuild.active` is false), so Android's
+  /// daily activity is never counted or sent. Tests flip the build flag.
   bool get observesDaily => UsageBuild.active && _v4Platform;
 
   /// Model usage and operation results: the full statistics are on.

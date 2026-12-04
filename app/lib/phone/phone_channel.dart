@@ -963,7 +963,7 @@ enum PhoneUnlock {
   /// Password, verification-code and payment-code inputs.
   secretFields,
 
-  /// DSH Go's own screens.
+  /// KH Go's own screens.
   ownApp,
 }
 

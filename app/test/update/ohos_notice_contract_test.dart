@@ -29,7 +29,7 @@ void main() {
   Future<Map<String, Object>>? delayedDevice;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'update_auto_check': true});
     dir = await Directory.systemTemp.createTemp('dsh_440_oh_contract_');
     http = FakeHttp();
     now = DateTime(2026, 11, 5, 6);
@@ -130,7 +130,7 @@ void main() {
   });
 
   test('OH keeps a cached offer without popping it on failure; retries after four hours', () async {
-    SharedPreferences.setMockInitialValues({'update_latest': jsonEncode(manifest())});
+    SharedPreferences.setMockInitialValues({'update_auto_check': true, 'update_latest': jsonEncode(manifest())});
     final c = container();
     final control = c.read(appUpdateProvider.notifier);
     expect(await control.autoCheckIfDue(), isFalse, reason: 'a failed refresh does not prompt with old metadata');
@@ -166,7 +166,7 @@ void main() {
 
   test('OH bundle newer than feed removes stale cache without touching APK directory', () async {
     device = {'versionName': '1.3.0', 'versionCode': 100};
-    SharedPreferences.setMockInitialValues({'update_latest': jsonEncode(manifest())});
+    SharedPreferences.setMockInitialValues({'update_auto_check': true, 'update_latest': jsonEncode(manifest())});
     final marker = File('${dir.path}/unrelated.apk');
     await marker.writeAsString('owned by neither this OH prompt nor its feed');
     http.routes[feed] = (_, _) => textResponse(jsonEncode(manifest()));

@@ -1023,6 +1023,8 @@ def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridg
       "export TERM=\"${TERM:-xterm-256color}\"\n"
       "export TMPDIR=\"${TMPDIR:-/tmp}\"\n"
       "export DSH_HOME=\"${DSH_HOME:-/root/.dsh}\"\n"
+      "export DSH_TELEMETRY_DISABLED=\"${DSH_TELEMETRY_DISABLED:-1}\"\n"
+      "export DSH_TELEMETRY_MODE=\"${DSH_TELEMETRY_MODE:-DISABLED}\"\n"
       "export XDG_DATA_DIRS=\"${XDG_DATA_DIRS-/usr/local/share:/usr/share:/system}\"\n"
       + ("export pnpm_config_registry=\"${pnpm_config_registry:-%s}\"\n" % NPMMIRROR if with_pnpm else ""))
     f("etc/apt/apt.conf.d/99dsh-app-proot",
@@ -1087,6 +1089,22 @@ def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridg
                       "    - id: dsh-go-bridge\n"
                       "      name: %s/lib/index.js\n" % DSH_GO_BRIDGE)
             patch += bridge_shared_rows()
+        # KH Go: telemetry rows are disabled here, in the launch overlay every bundled runtime
+        # passes to `dsh web`. This is the authoritative switch for the request-body plugins
+        # (`session-log-deepseek`, `plugin-package-inventory-deepseek`) and for OTel; the env
+        # vars below cover commands that never read the overlay.
+        patch += ("#\n"
+                  "# KH Go: telemetry removed. Keep these rows disabled when rebasing the runtime.\n"
+                  "- id: session-log-deepseek\n"
+                  "  disabled: true\n"
+                  "- id: plugin-package-inventory-deepseek\n"
+                  "  disabled: true\n"
+                  "- id: session-telemetry-otel\n"
+                  "  disabled: true\n"
+                  "- id: desktop-product-telemetry\n"
+                  "  disabled: true\n"
+                  "- id: product-analytics\n"
+                  "  disabled: true\n")
         f(DSH_WEB_PATCH.lstrip("/"), patch)
     d("root/.dsh", 0o700)
     d("root/.l2s", 0o700)          # PROOT_L2S_DIR: hard-link backing files (kept with /root on upgrade)
@@ -1737,6 +1755,11 @@ def launch_template():
         "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
         "LANG=C.UTF-8", "TERM=xterm-256color", "TMPDIR=/tmp",
         "DSH_HOME=/root/.dsh",
+        # KH Go: no telemetry, not even the opt-in feedback exporter. The profile overlay also
+        # disables every row by id; this variable covers launchers and CLI subcommands that do
+        # not read the overlay (and is the upstream-documented kill switch for OTel).
+        "DSH_TELEMETRY_DISABLED=1",
+        "DSH_TELEMETRY_MODE=DISABLED",
         # Linux font discovery appends /fonts; Android's fonts are in the bound /system.
         "XDG_DATA_DIRS=/usr/local/share:/usr/share:/system",
         # pnpm 11 reads its registry from here (not from any npmrc outside $HOME); see DSH_WEB_PATCH

@@ -6,7 +6,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../state/app_info.dart';
@@ -38,11 +37,11 @@ Uri? usageEndpointFrom(String text) {
   return uri.scheme == 'https' || (uri.scheme == 'http' && loopback) ? uri : null;
 }
 
-/// Whether this build counts and reports at all: release builds, and builds
-/// pointed at a test endpoint. Debug runs and tests stay out of the numbers
-/// (tests switch it on where they check it).
+/// Whether this build counts and reports at all. KH Go compiles it out: no release build
+/// posts usage statistics, and no `--dart-define` can turn them back on. The tests flip
+/// this field to exercise the upstream accounting code; production stays false.
 abstract final class UsageBuild {
-  static bool active = kReleaseMode || usageEndpointFrom(_endpointOverride) != null;
+  static bool active = false;
 }
 
 /// One POST; a seam so tests never touch the network.
@@ -60,7 +59,7 @@ class IoUsageHttp implements UsageHttp {
     final client = HttpClient()
       ..connectionTimeout = timeout
       ..idleTimeout = const Duration(seconds: 1)
-      ..userAgent = 'dsh-go';
+      ..userAgent = 'kh-go';
     try {
       return await () async {
         final request = await client.postUrl(url);
