@@ -20,7 +20,7 @@ This file is the contract for the fork. If a rebase conflicts with it, the rule 
 | `app/lib/app.dart` | The usage controller is not started at launch; with `active = false`, call sites cannot count or send either. |
 | `app/lib/ui/settings/privacy_page.dart` | Usage-stats section removed. |
 | `app/lib/ui/onboarding/welcome_page.dart` | First-run usage notice removed. |
-| `app/lib/ui/shell/root_gate.dart` | Upgrade notice wrapper removed. |
+| `app/lib/ui/shell/root_gate.dart` | The legacy wrapper remains for source compatibility, but `UsageBuild.active = false` makes it return its child; it cannot open usage settings. |
 | `app/lib/ui/settings/index/spots.dart` | Usage-stats and chat-log-upload entries removed from settings search. |
 | `app/lib/update/update_config.dart` | `updateRepo = kinetick-labs/kh-go`; mirror, beta origin and public accelerators empty. |
 | `app/lib/state/update_state.dart` | `autoCheck` defaults to false. |

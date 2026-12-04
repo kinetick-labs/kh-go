@@ -54,7 +54,7 @@ void main() {
     test('GitHub update.json and the API agree', () async {
       final manifest = jsonEncode({
         'schema': 1,
-        'version': '0.9.0+102****1518',
+        'version': '0.9.0+1021518',
         'tag': 'v0.9.0',
         'assets': {
           'arm64': {'name': _apk, 'size': 185254217, 'sha256': '1c' * 32, 'url': _githubApk},
@@ -112,7 +112,7 @@ void main() {
     test('the configured feed answers when GitHub is down', () async {
       final manifest = jsonEncode({
         'schema': 1,
-        'version': '0.9.0+102****1518',
+        'version': '0.9.0+1021518',
         'tag': 'v0.9.0',
         'assets': {
           'arm64': {'name': _apk, 'size': 185254217, 'sha256': '1c' * 32, 'url': _mirrorApk},
@@ -120,7 +120,13 @@ void main() {
       });
       final http = FakeHttp({_mirrorFeed: (_, _) => textResponse(manifest)});
       final result = await UpdateChecker(http: http, sources: sources).check();
-      expect(http.urls, [_mirrorFeed, _manifest, _api]);
+      expect(http.urls, [
+        _mirrorFeed,
+        _manifest,
+        _api,
+        'https://ghfast.top/$_manifest',
+        'https://gh-proxy.com/$_manifest',
+      ]);
       final found = result as CheckFound;
       expect(found.endpoint.id, 'feed');
       expect(found.release.apks[ApkFlavor.arm64]!.url.toString(), _mirrorApk);

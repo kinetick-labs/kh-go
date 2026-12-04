@@ -396,7 +396,7 @@ void main() {
       final update = await pump(tester, FakeUpdate(_offer()));
       await tester.tap(find.text('自动检查更新'));
       await tester.pump();
-      expect(update.calls, ['autoCheck:false']);
+      expect(update.calls, ['autoCheck:true']);
     });
   });
 

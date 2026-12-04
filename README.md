@@ -6,7 +6,7 @@ KH Go is the **telemetry-free fork of [DSH Go](https://github.com/ccch1mneyyy/ds
 
 ## What is different
 
-- **No usage statistics.** The Dart usage-stats reporting is hard-disabled (`UsageBuild.active = false`), its settings and onboarding entry points are removed, and the Android usage channel is never started. No install id, foreground counts, feature counts, token totals or daily activity are sent to `go.dshtui.com`.
+- **No usage statistics.** The Dart usage-stats reporting is hard-disabled (`UsageBuild.active = false`), its settings and onboarding entry points are removed, and the usage controller is never started at launch. No install id, foreground counts, feature counts, token totals or daily activity are sent to `go.dshtui.com`.
 - **No chat-log upload.** The bundled runtime disables `session-log-deepseek` and `plugin-package-inventory-deepseek` by id in the launch overlay passed to `dsh web`.
 - **No OpenTelemetry exporter.** `session-telemetry-otel` is disabled, and the runtime starts with `DSH_TELEMETRY_DISABLED=1` and `DSH_TELEMETRY_MODE=DISABLED`. Safe mode uses the same switches.
 - **Updates point at this fork.** The update feed is `kinetick-labs/kh-go`; upstream mirrors, the beta channel and public accelerators are disabled. Automatic update checks are off by default.
