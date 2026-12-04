@@ -15488,8 +15488,7 @@ class L10nEn extends L10n {
   String get phoneSelfCheckTechnicalDetails => 'Technical details';
 
   @override
-  String get phoneLocalOcrSummary =>
-      'On-device recognition with local models; results may go to your model.';
+  String get phoneLocalOcrSummary => 'On-device recognition with local models; results may go to your model.';
 
   @override
   String get phoneLocalOcrPrivacyDetails => 'Privacy details';

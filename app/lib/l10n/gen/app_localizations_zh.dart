@@ -20578,8 +20578,7 @@ class L10nZh extends L10n {
   String get shellUsagePrivacyStats => 'KH Go 不发送使用统计；此版本没有分析或遥测 SDK。';
 
   @override
-  String get shellUsagePrivacyAndroid =>
-      '文字识别与扫码配对使用本机模型，完全在本机运行；不链接 Google SDK。';
+  String get shellUsagePrivacyAndroid => '文字识别与扫码配对使用本机模型，完全在本机运行；不链接 Google SDK。';
 
   @override
   String get shellSearchChats => '搜索对话';
