@@ -62,6 +62,7 @@ void _expectTokenOnlyOnChannel(FakeHttp http) {
 
 void main() {
   final sources = buildUpdateSources(
+    mirror: 'https://dl.dshtui.com',
     channelToken: _token,
     channelOrigin: 'https://go.dshtui.com',
     accelerators: 'https://ghfast.top/,https://gh-proxy.com/',
