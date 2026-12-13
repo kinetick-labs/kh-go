@@ -4,13 +4,14 @@
     python3 app/tool/guide_sync.py           # check, then write app/assets/skills/dsh-go-guide/
     python3 app/tool/guide_sync.py --check   # check only, write nothing; exit 1 on any problem
 
-The guide lives in docs/guide/ (SKILL.md, README.md, zh/*.md, en/*.md) and ships
-as the dsh-go-guide skill: the app installs it into the on-device engine
+The guide lives in docs/guide/ (SKILL.md, README.md, one page per feature) and
+ships as the dsh-go-guide skill: the app installs it into the on-device engine
 (lib/ui_config/ui_skill.dart), flat in app/assets/skills/dsh-go-guide/ with
-manifest.json mapping each file back to its place. Rules for the pages:
+manifest.json mapping each file back to its place. The guide is English only.
+Rules for the pages:
 
-- zh/ and en/ hold the same pages. README.md says `> dsh-go <version>`, the
-  version name in app/pubspec.yaml (without `+N`).
+- README.md says `> KH Go <version>`, the version name in app/pubspec.yaml
+  (without `+N`).
 - A UI path is a code span `A › B › C` on the line right after
   `<!-- nav: keyA,keyB,keyC -->`, which names each label's ARB key
   (app/lib/l10n/parts/*_<locale>.arb); a `›` without that line fails.
@@ -22,7 +23,7 @@ manifest.json mapping each file back to its place. Rules for the pages:
 - Chinese pages say 对话, never 会话, and never 实验.
 
 docs/guide/harmony/ holds what HarmonyOS says differently: a file there (SKILL.md,
-README.md, zh/*.md, en/*.md) takes the place of the file of that name on HarmonyOS,
+README.md, a page) takes the place of the file of that name on HarmonyOS,
 so Android's files stay as they are and the two install the same paths. The rules
 above apply to it too; its relative links read as they will from where it installs.
 A change to a page may need the same change to its HarmonyOS page.
@@ -37,14 +38,14 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 SKILL = 'dsh-go-guide'
-LOCALES = ('zh', 'en')
+LOCALES = ('en',)
 HARMONY = 'harmony'
 NAV = re.compile(r'^<!-- nav: ([A-Za-z][A-Za-z0-9_]*(?:,[A-Za-z][A-Za-z0-9_]*)*) -->$')
 SPAN = re.compile(r'`([^`\n]+)`')
 BOLD = re.compile(r'\*\*([^*\n]+)\*\*')
 LINK = re.compile(r'\]\(([^)\s]+)\)')
-VERSION_LINE = re.compile(r'^> dsh-go (\S+)$', re.MULTILINE)
-BANNED = {'zh': ('会话', '实验'), 'en': ()}
+VERSION_LINE = re.compile(r'^> KH Go (\S+)$', re.MULTILINE)
+BANNED = {'en': ()}
 
 
 def source_files(directory: Path, pattern: str):
@@ -68,7 +69,7 @@ def read_arb(directory: Path, locale: str) -> dict[str, str]:
 
 
 def read_android(res: Path, locale: str) -> set[str]:
-    folder = res / ('values-zh' if locale == 'zh' else 'values')
+    folder = res / 'values'
     out: set[str] = set()
     for file in sorted(source_files(folder, '*.xml')):
         for node in ET.parse(file).getroot().iter('string'):
@@ -187,20 +188,22 @@ def check_skill(text: str) -> list[str]:
     return errors
 
 
+def pages_of(directory: Path) -> dict[str, Path]:
+    """The guide's pages: every Markdown file but the skill and its index."""
+    return {page.name: page for page in sorted(source_files(directory, '*.md'))
+            if page.name not in ('SKILL.md', 'README.md')}
+
+
 def guide_files(guide: Path) -> dict[str, Path]:
     files = {'SKILL.md': guide / 'SKILL.md', 'README.md': guide / 'README.md'}
-    for locale in LOCALES:
-        for page in sorted(source_files(guide / locale, '*.md')):
-            files[f'{locale}/{page.name}'] = page
+    files.update(pages_of(guide))
     return files
 
 
 def harmony_files(guide: Path) -> dict[str, Path]:
     root = guide / HARMONY
     files = {name: root / name for name in ('SKILL.md', 'README.md') if (root / name).is_file()}
-    for locale in LOCALES:
-        for page in sorted((root / locale).glob('*.md')):
-            files[f'{locale}/{page.name}'] = page
+    files.update(pages_of(root))
     return files
 
 
@@ -209,12 +212,8 @@ def check(repo: Path, guide: Path) -> list[str]:
     for required in ('SKILL.md', 'README.md'):
         if not (guide / required).is_file():
             return [f'{guide}: missing {required}']
-    pages = {locale: {p.name for p in source_files(guide / locale, '*.md')} for locale in LOCALES}
-    if not pages['zh']:
-        errors.append(f'{guide}/zh: no pages')
-    if pages['zh'] != pages['en']:
-        errors.append(f'zh/en pages differ: only zh {sorted(pages["zh"] - pages["en"])}, '
-                      f'only en {sorted(pages["en"] - pages["zh"])}')
+    if not pages_of(guide):
+        errors.append(f'{guide}: no pages')
     harmony = harmony_files(guide)
     ours = {*guide_files(guide), *(f'{HARMONY}/{target}' for target in harmony)}
     for other in guide.rglob('*'):
@@ -225,10 +224,6 @@ def check(repo: Path, guide: Path) -> list[str]:
             errors.append(f'{rel}: not part of the guide (SKILL.md, README.md, zh/*.md, en/*.md)')
     for target in sorted(harmony.keys() - guide_files(guide).keys()):
         errors.append(f'{HARMONY}/{target}: takes the place of nothing in the guide')
-    only = {locale: {t.split('/')[1] for t in harmony if t.startswith(f'{locale}/')} for locale in LOCALES}
-    if only['zh'] != only['en']:
-        errors.append(f'{HARMONY}: zh/en pages differ: only zh {sorted(only["zh"] - only["en"])}, '
-                      f'only en {sorted(only["en"] - only["zh"])}')
     version = app_version(repo / 'app/pubspec.yaml')
     for name, readme in (('README.md', guide / 'README.md'), (f'{HARMONY}/README.md', harmony.get('README.md'))):
         if readme is None:
@@ -244,11 +239,10 @@ def check(repo: Path, guide: Path) -> list[str]:
     for locale in LOCALES:
         arb = read_arb(repo / 'app/lib/l10n/parts', locale)
         labels = set(arb.values()) | read_android(res, locale)
-        for page in sorted(source_files(guide / locale, '*.md')):
+        for page in pages_of(guide).values():
             errors += check_page(page, guide, locale, arb, labels, ids)
-        for target, page in harmony.items():
-            if target.startswith(f'{locale}/'):
-                errors += check_page(page, guide, locale, arb, labels, ids)
+        for page in pages_of(guide / HARMONY).values():
+            errors += check_page(page, guide, locale, arb, labels, ids)
     for name in ('SKILL.md', 'README.md'):
         errors += check_links(guide / name, guide, ids)
         if name in harmony:
@@ -258,13 +252,12 @@ def check(repo: Path, guide: Path) -> list[str]:
 
 def assets(guide: Path) -> dict[str, bytes]:
     files = guide_files(guide)
-    manifest = {target.replace('/', '-'): target for target in files}
-    out = {flat: files[target].read_bytes() for flat, target in manifest.items()}
-    record: dict[str, object] = {'name': SKILL, 'files': manifest}
+    out = {name: path.read_bytes() for name, path in files.items()}
+    record: dict[str, object] = {'name': SKILL, 'files': {name: name for name in files}}
     harmony = harmony_files(guide)
     if harmony:
-        record[HARMONY] = {f'{HARMONY}-' + target.replace('/', '-'): target for target in harmony}
-        out.update({f'{HARMONY}-' + target.replace('/', '-'): page.read_bytes() for target, page in harmony.items()})
+        record[HARMONY] = {f'{HARMONY}-{name}': name for name in harmony}
+        out.update({f'{HARMONY}-{name}': page.read_bytes() for name, page in harmony.items()})
     out['manifest.json'] = (json.dumps(record, ensure_ascii=False, indent=2) + '\n').encode()
     return out
 

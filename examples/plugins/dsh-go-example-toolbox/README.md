@@ -1,21 +1,21 @@
-# 工具箱（dsh-go-example-toolbox）
+# Toolbox (dsh-go-example-toolbox)
 
-[English](README.en.md)
+[中文](README.md)
 
-演示较新的原生位置，每个只用几行：
+Shows the newer native places, each in a few lines:
 
-| 位置 | 在这个插件里 |
+| Place | In this plugin |
 |---|---|
-| `composer.tools` | 加号面板里的「选模板」（打开弹层，不写宿主代码）和「数字数」（读输入框） |
-| `session.actions` | 右侧栏「信息」里的「标记这段对话」 |
-| `turn.note` | 脚注末尾的「第 N 轮」（演示只写前 20 轮） |
-| `placement: "plugin"` | 插件详情页里的「状态」 |
-| `presentation: "sheet"` | 「选模板」用弹层打开 |
+| `composer.tools` | "Template" in the plus panel (opens a sheet, no host code) and "Count" (reads the composer) |
+| `session.actions` | "Mark chat" in the side panel's Info |
+| `turn.note` | "Turn N" at the end of the footnote (the demo covers the first 20 turns) |
+| `placement: "plugin"` | "Status" on the plugin's detail page |
+| `presentation: "sheet"` | "Template" opens as a sheet |
 
-安装：
+Install:
 
 ```sh
-dsh plugin --profile web add /绝对路径/dsh-go-example-toolbox
+dsh plugin --profile web add /absolute/path/dsh-go-example-toolbox
 ```
 
-说明见[插槽参考](../../../docs/plugins/slots.md#较新的位置)。
+See the [slot reference](../../../docs/plugins/slots.md#newer-places).

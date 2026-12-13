@@ -33,7 +33,7 @@
     "types",
     "schema",
     "README.md",
-    "README.en.md",
+    "README.md",
     "LICENSE"
   ],
   "scripts": {

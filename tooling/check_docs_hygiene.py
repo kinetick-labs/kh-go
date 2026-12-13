@@ -57,7 +57,7 @@ UNTRACKED_PREFIXES = (
 CORE_ENTRY_FILES = (
     "AGENTS.md",
     "CONTRIBUTING.md",
-    "CONTRIBUTING.en.md",
+    "CONTRIBUTING.md",
     "docs/architecture.md",
     "app/ios/README.md",
     "app/ohos/README.md",
@@ -623,7 +623,7 @@ def check_design_registry(repo_root: Path) -> list[Violation]:
 
 def _iter_residue_scan_markdown(repo_root: Path) -> Iterator[Path]:
     seen: set[Path] = set()
-    for rel in ("AGENTS.md", "CONTRIBUTING.md", "CONTRIBUTING.en.md", "README.md", "README.en.md"):
+    for rel in ("AGENTS.md", "CONTRIBUTING.md", "CONTRIBUTING.md", "README.md", "README.md"):
         p = repo_root / rel
         if p.is_file():
             seen.add(p)

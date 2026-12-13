@@ -103,4 +103,4 @@ Usage statistics aren't sent on HarmonyOS for now. The switch stays off and lock
 
 ## The guide doesn't match what I see
 
-Check the app version under **Version** in Settings and compare it with the version in the [guide index](../README.md). The app is always right.
+Check the app version under **Version** in Settings and compare it with the version in the [guide index](README.md). The app is always right.

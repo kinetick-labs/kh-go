@@ -4,7 +4,7 @@ The Companion room is a dedicated full page with an animated Live2D character, s
 
 ## Opening the room and the five tabs
 
-Tap **Switch mode** at the top of the chat list and choose **Companion room** (or set it as your startup mode). When bundled assets are included, she swims in on your first visit; you can also remove or restore her, import custom ZIP packs, or browse **Workshop**. Assets stay on this phone. HarmonyOS does not include the floating companion window, system digital assistant, screen watching or app notices.
+Tap **Switch mode** at the top of the chat list and choose **Companion room** (or set it as your startup mode). When bundled assets are included, she swims in on your first visit; you can also remove or restore her, import custom ZIP packs, or browse **Workshop**. Assets stay on this phone.
 
 The bottom bar has five tabs:
 
@@ -12,7 +12,7 @@ The bottom bar has five tabs:
 - **Memories**: view, edit or delete **What she remembers**, and toggle **Remember things in full mode**.
 - **Errands**: manage reminders and errands you leave with her.
 - **Porch**: outfit card, neighbor pairing, visits and your postcard journal.
-- **Her**: persona, chat mode, **Her model**, **Her voice**, **Room appearance**, **You two** and initiative pace.
+- **Her**: persona, chat mode, **Her model**, **Her voice**, **Room appearance**, **You two**, initiative pace and device integrations.
 
 ## Stage, appearance and full-log glass ball
 
@@ -21,17 +21,25 @@ The bottom bar has five tabs:
 - Log and adjustable glass ball: the room remembers your last view (stage, half log or full log) across visits. Open the log halfway or pull the handle up for full screen:
   - Over the full log, she sits in a centered floating glass ball at the top: double-tap to return to the stage, or pull down for the half log.
   - Long-press the glass ball to pan with one finger and pinch-to-zoom with two (saved per model, with one-tap **Reset**); it drops frame rate when idle to save battery.
-  - In Full mode, replies render lists, tables, images, interactive components and clickable turn files; filter by **Images & files**, search, or tap **Open in chat** to open her host thread.
-- Home-screen card: add the Companion room card to your home screen to see what she is doing and her latest line, and tap to visit (updates while the app is running).
+  - In Full mode, replies render lists, tables, images, interactive components and clickable turn files; filter by **Images & files** or **About your screen**, search, or tap **Open in chat** to open her host thread.
+- Home-screen widget: add the Companion room widget to see what she is doing and her latest line, and tap to enter.
 
 ## Chat mode, voice and persona
 
 - **How she talks** and **Her model**:
   - **Light**: chat only, calling DeepSeek directly with the API key saved in Settings (no local engine needed). History stays on this phone, and **Start over** begins fresh. Unavailable if signed in with a DeepSeek account without a saved API key.
-  - **Full**: runs as a dedicated conversation on the active host's DSH (kept out of the main chat list). Supports host tools and third-party providers configured on the local engine (switch under **Her model**, or adopt an existing bound chat); actions ask you first. **Start over** archives the old chat and starts clean.
+  - **Full**: runs as a dedicated conversation on the active host's DSH (kept out of the main chat list). Supports host tools and third-party providers configured on the local engine (switch under **Her model**, or adopt an existing bound chat); on this phone's engine she can also operate the phone without toggling Phone control's main switch, while sensitive actions still require your tap confirmation. **Start over** archives the old chat and starts clean.
   - Defaults to **Full** while a host is connected and **Light** otherwise.
-- **Her voice**: open under the **Her** tab and enable **Let her speak** (mutes immediately when you type or speak). On HarmonyOS she uses **The phone's own** offline voice (DeepSeek, external speech services and voice cloning are not available yet); test with **Preview**.
+- **Her voice**: open under the **Her** tab and enable **Let her speak** (mutes immediately when you type or speak). Choose **The phone's own**, **Popular services** (Xiaomi MiMo with voice cloning, OpenAI, SiliconFlow, Alibaba Model Studio), or your own OpenAI-compatible / custom HTTP endpoint, and test with **Preview**. External services receive what she says.
 - Persona, bond and pace: edit her name, what she calls you and her full persona (with **Reset**) under **Her**; **You two** tracks closeness; **How often she speaks up** sets spontaneous prompts and other-chat alerts (**Now and then** by default, or **Often**, **Chatty** or **Quiet**).
+
+## Screen watching, notices and digital assistant (Android)
+
+Android-only capabilities:
+
+- **Watch the screen with me**: turn on under **Her** so she follows your screen and remarks on interesting moments (screenshots and raw screen text are never saved; falls back to text when vision is unavailable). Turn on **Remember what you watch together** to keep screen remarks in long-term memory.
+- App notices: after granting Android notification access, choose per-app alerts or recent-memory summaries (off with an empty list by default). Selected excerpts go to her configured model and count toward usage; raw text is never persisted, watching pauses on the lock screen, and recent memories fade after 7 days (deletable under **Memories**). Reply drafts always require your full review and phone-control confirmation before sending.
+- **System digital assistant**: under **Her**, open **System digital assistant** → **Choose the default assistant** and pick "DSH Go Companion" so your system assistant gesture opens the room listening. Optionally enable **Include page text on wake** and **Allow calendar access** (results go to her active model; revocable anytime in Android permissions).
 
 ## Porch: pairing, visits and postcards
 
@@ -47,9 +55,9 @@ Switch to the **Porch** tab so your companion can visit friends across devices.
 ## Whale Island · 3D Cabin
 
 <!-- nav: commonSettings,hubAbout -->
-`Settings › About DSH Go` · [Open](dshgo://open/about)
+`Settings › About KH Go` · [Open](dshgo://open/about)
 
-Open **Whale Island · 3D Cabin** from the Settings Hub banner or the top card in **About DSH Go** (offline procedural 3D diorama; releases rendering resources immediately on exit):
+Open **Whale Island · 3D Cabin** from the Settings Hub banner or the top card in **About KH Go** (offline procedural 3D diorama; releases rendering resources immediately on exit):
 
 - Claim your serial number: after starring the GitHub repo, verify your public star with zero repo write scope to claim a unique global serial and light up the 3D voxel Stargazer plaque in About (if the claiming service is temporarily unreachable, tap **Sync island number** later).
 - 360° view: drag to orbit, switch between **Night**, **Sunset** and **Morning** moods, and jump between **Overview**, **Whale** and **Plaque** cameras.

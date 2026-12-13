@@ -1,53 +1,53 @@
 # dsh-go-example-usage
 
-[English](README.en.md) | 中文
+English | [中文](README.md)
 
-一个 dsh-go 原生插件示例：输入框上方一行状态条，显示本对话和今天用了多少 token；点开是「用量」面板。
+A dsh-go native plugin example: a status strip above the composer with the tokens used in this chat and today; tap it for the Usage panel.
 
-| 位置 | 内容 |
+| Where | What |
 |---|---|
-| 状态条 | `本对话 12.4k · 今日 186k`，生成回复时让位；点按打开面板 |
-| 面板（对话详情页「插件」页签） | 本对话 / 今日 / 缓存命中三个数字，近 7 天柱状图，本对话的明细（输入、缓存读取、缓存写入、输出、其中推理、模型调用次数），今日按模型的列表，「复制统计」按钮 |
-| 面板（全部功能） | 同上，以今天为主 |
+| Strip | `Chat 12.4k · Today 186k`; steps aside while a reply is generating; tap opens the panel |
+| Panel (chat details › Plugins) | This chat / today / cache hits, a 7-day bar chart, this chat's breakdown (input, cache reads, cache writes, output, reasoning, model calls), today's tokens per model, a Copy summary button |
+| Panel (All features) | The same, led by today |
 
-数据全部来自引擎自己的会话事件（每次模型调用的 `assistant/message` 里的 `usage`），不联网、不估算：
+Everything comes from the engine's own session events (`usage` on each `assistant/message`); no network, no estimates:
 
-- **本对话**：打开时从这段对话的记录里现算，之后随每次调用累加；
-- **今日 / 近 7 天**：插件装上后实时累计；一个对话第一次被看到时，它装插件之前的调用也补算进去（按事件序号去重，不会重复计）。按主机本地日期记在 `$DSH_HOME/cache/dsh-go-example-usage/days.json`（保留 30 天）。
+- **This chat**: computed from the chat's log when opened, then kept current call by call;
+- **Today / last 7 days**: counted live once the plugin is installed; when a chat is first seen, its calls from before the install are added too (deduplicated by event seq, never counted twice). Per local day, in `$DSH_HOME/cache/dsh-go-example-usage/days.json` (30 days kept).
 
-## 安装
+## Install
 
-只在装了 dsh-go 桥接的主机上显示（手机本机引擎自带）。需要 DSH 0.2.1-rc.2 及以上。
+Shows on hosts with the dsh-go bridge (the on-device engine ships it). Requires DSH 0.2.1-rc.2 or later.
 
 ```sh
-dsh plugin --profile web add /绝对路径/dsh-go-example-usage
+dsh plugin --profile web add /absolute/path/to/dsh-go-example-usage
 ```
 
-手机本机引擎：把文件夹放进本机环境（例如 `/root/.dsh/dsh-go/plugins/`，重置引擎时保留），在 App 的「终端」里执行。卸载：`dsh plugin --profile web remove dsh-go-example-usage`。
+On-device engine: put the folder inside the on-device environment (e.g. `/root/.dsh/dsh-go/plugins/`, kept when the engine is reset) and run the command in the app's Terminal. Uninstall: `dsh plugin --profile web remove dsh-go-example-usage`.
 
-## 怎么做的
+## How it works
 
-| 文件 | 作用 |
+| File | Role |
 |---|---|
-| `package.json` 的 `dshGo` | 声明一条状态条（点按开面板）和一个面板（放在对话详情页和全部功能） |
-| `lib/index.js` | 监听 `session/event` 计数；`ctx.dshGo.strip()` 推状态条文字，`ctx.dshGo.panel()` 给视图、推数据、处理「复制统计」 |
-| `lib/view.js` | 面板视图（结构固定，数字全是绑定 `{ "$": "data.today.total" }`）、数据模型、状态条文字、复制文本 |
-| `lib/tally.js` | 纯函数：从事件里取 `TokenUsage`、累加、格式化（12.4k） |
-| `lib/ledger.js` | 每日账本：原子写入、延迟保存、只留 30 天；按对话记下已计到的事件序号，每次调用只计一次 |
+| `package.json` → `dshGo` | Declares one strip (tap opens the panel) and one panel (chat details and All features) |
+| `lib/index.js` | Counts `session/event`s; `ctx.dshGo.strip()` pushes the strip text, `ctx.dshGo.panel()` serves the view, pushes data, handles Copy summary |
+| `lib/view.js` | Panel view (fixed structure, every number a binding `{ "$": "data.today.total" }`), data model, strip text, clipboard text |
+| `lib/tally.js` | Pure functions: `TokenUsage` from events, sums, formatting (12.4k) |
+| `lib/ledger.js` | Daily ledger: atomic writes, delayed saves, 30 days, per-chat seq marks so calls count once |
 
-要点：
+Notes:
 
-- 视图只发一次，之后数据变了桥接只推补丁（≤ 4 次每秒），所以视图里不写数字、只写绑定；
-- 数据模型不带语言，一份数据服务所有语言；状态条文字按数据函数第三个参数 `caps.locale` 给中文或英文；
-- 数据函数返回取消函数，没人看时桥接会停掉它。
+- The view is sent once; afterwards the bridge pushes data patches only (≤ 4 per second), so the view holds bindings, not numbers;
+- The data model is language-neutral; the strip text follows `caps.locale`, the data function's third argument;
+- Data functions return a cancel function; the bridge stops them when nobody is looking.
 
-## 自查
+## Check
 
 ```sh
-npm test                       # 用仓库里 sdk/plugin-kit 的测试宿主跑（桥接自己的清单与效果代码）
-npm run check -- --load        # 清单 + 加载宿主半侧，检查视图
+npm test                       # runs against the test host in sdk/plugin-kit (the bridge's own manifest and effect code)
+npm run check -- --load        # manifest + loads the host half and checks the views
 ```
 
-## 许可
+## License
 
 MIT © DSH-TUI (ccch1mneyyy)

@@ -101,4 +101,4 @@ The OCR models are Apache-2.0; the exact sources and hashes are in `app/android/
 
 ## The guide doesn't match what I see
 
-Check the app version under **Version** in Settings and compare it with the version in the [guide index](../README.md). The app is always right.
+Check the app version under **Version** in Settings and compare it with the version in the [guide index](README.md). The app is always right.

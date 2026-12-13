@@ -1,24 +1,24 @@
-# 贴纸相册：聊天页插件弹层示例
+# Sticker album: a chat-page Plugins sheet example
 
-[English](README.en.md)
+[中文](README.md)
 
-一个放在聊天页「插件」弹层和「全部功能」里的贴纸面板，演示视图 v2 的四样东西：图集（`gallery`）、空状态（`emptyState`）、环形进度（`progress.shape: "ring"`）和趋势线（`metric.trend`），整块跟随用户在 App 里选的主题色（`accent: "app"`）。贴纸是包里自带的四张小图（`assets/stickers/`），不联网。
+A sticker panel on the chat page's Plugins sheet and in All features, showing four things of view v2: the gallery (`gallery`), the empty state (`emptyState`), the ring progress (`progress.shape: "ring"`) and the trend line (`metric.trend`), all in the palette the person picked in the app (`accent: "app"`). The stickers are four small pictures in the package (`assets/stickers/`); nothing goes online.
 
 ```sh
-dsh plugin --profile web add /绝对路径/dsh-go-example-album
+dsh plugin --profile web add /absolute/path/to/dsh-go-example-album
 ```
 
-需要主机提供 `dsh-go-bridge`。装好后打开任一对话，输入框上方胶囊行最后多一枚「插件」，点开就是这个面板；「全部功能」里也有一份。
+Needs `dsh-go-bridge` on the host. Once installed, open any conversation: the capsule row above the composer ends with **Plugins**, which opens this panel; All features has it too.
 
-- 点一张贴纸：它的名字放进输入框，不发送。长按任一张：App 的看图页，左右滑看这一组，保存和分享是 App 的动作。
-- 「清空」之后是空状态，按钮「放回」把示例贴纸放回来。
-- 老 App 不认图集和空状态：用 SDK 的 `adaptView` 能换成图片和提示条（见测试）。
+- Tap a sticker: its name goes into the composer, not sent. Long-press any: the app's picture viewer, swipe through the set; saving and sharing are the app's own actions.
+- After **Clear** comes the empty state; its **Put back** button brings the samples back.
+- An older app does not know the gallery or the empty state: the SDK's `adaptView` turns them into images and a notice (see the tests).
 
-`lib/view.js` 只产生有界 JSON，`lib/index.js` 注册面板并处理三个动作。在仓库内验证：
+`lib/view.js` only builds bounded JSON; `lib/index.js` registers the panel and handles three actions. To check it in the repository:
 
 ```sh
 node --test examples/plugins/dsh-go-example-album/test/*.test.js
 node sdk/plugin-kit/bin/check.mjs examples/plugins/dsh-go-example-album --load
 ```
 
-诊断里的颜色校正是正常提示。组件的写法见[组件目录](../../../docs/plugins/components.md)，弹层见[网页面板](../../../docs/plugins/web-panels.md)。
+Colour corrections in the diagnostics are expected notes. See [Components](../../../docs/plugins/components.md) for the components and [Web panels](../../../docs/plugins/web-panels.md) for the sheet.

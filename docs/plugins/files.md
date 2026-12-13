@@ -1,14 +1,14 @@
-# 选择文件与图片
+# Selecting files and images
 
-NA v1.3 的 `files` 能力让插件在用户点按后打开系统选择器。用户选中的内容送到当前主机，插件通过一次性句柄读取字节；没有额外授权弹窗，也不会得到手机文件路径或可写 URI。
+The NA v1.3 `files` capability opens a system chooser after a tap. Selected content goes to the current host, where the plugin reads bytes through a one-shot handle. Selection is the authorization: there is no second permission dialog, writable URI, or phone file path.
 
-## 声明与降级
+## Declaration and fallback
 
-清单中声明 `"capabilities": ["files"]`。清单按钮加 `"requires": ["files"]`；面板内的选择按钮只在 `caps.features?.includes('files')` 时显示。在 App 已支持原生面板且可达兼容桥时，未协商 `files` 的连接可显示普通说明文字及不依赖文件选择的面板内容；这包括旧 App／旧桥或未实现文件选择适配器的平台。DSH Remote 中转当前没有原生桥通道，原生面板不可用。
+Declare `"capabilities": ["files"]`. Add `"requires": ["files"]` to manifest buttons. Inside a panel, show selection buttons only when `caps.features?.includes('files')`. When the app supports native panels and can reach a compatible bridge, a connection without `files` can show explanatory text and panel content that does not require file selection. This applies to older apps or bridges and platforms without a file-selection adapter. DSH Remote relay currently has no native bridge channel, so native panels are unavailable there.
 
-`files` 不改变视图格式。仅使用 v1 组件也能取文件。清单 `dshGo.v`、HTTP 路径和 WebSocket `v` 仍为 `1`，不能填写 `1.3`。
+File selection does not require view v2. The manifest's `dshGo.v`, HTTP path and WebSocket `v` remain `1`, never `1.3`.
 
-## 发起与接收
+## Start and receive
 
 ```js
 import { createHash } from 'node:crypto'
@@ -16,8 +16,8 @@ import { effects } from '@dsh-go/plugin-kit'
 
 ctx.dshGo.panel('files', {
   view: (scope, caps) => caps.features?.includes('files')
-    ? { type: 'actions', items: [{ label: '选择文件', action: 'choose' }] }
-    : { type: 'text', text: '当前连接不支持文件选择' },
+    ? { type: 'actions', items: [{ label: 'Choose files', action: 'choose' }] }
+    : { type: 'text', text: 'File selection is unavailable on this connection' },
   actions: {
     choose: () => effects.pickFile('selected', { maxFiles: 2 }),
     selected: async (scope, event) => {
@@ -32,28 +32,28 @@ ctx.dshGo.panel('files', {
 })
 ```
 
-选择图片用 `effects.pickImage('selected', { maxFiles: 2 })`。不使用 SDK 的等价返回值为 `{ type: 'pickFile', action: 'selected', maxFiles: 2 }`。`maxFiles` 默认 `1`，只接受整数 `1–4`；`action` 使用普通动作 id 的规则。
+For images, use `effects.pickImage('selected', { maxFiles: 2 })`. Without the SDK, return `{ type: 'pickFile', action: 'selected', maxFiles: 2 }`. `maxFiles` defaults to `1` and accepts integers `1–4`. `action` follows ordinary action-id rules.
 
-回调在同一个面板的 `actions[action]` 上执行。没有该 handler 时，回落到 `ctx.dshGo.on(原贡献 id, handler)`，通过 `event.action` 分支。回调保留原 `scope`、`surface`、`id` 和 `locale`，并增加随请求撤销的 `event.signal`。`event.value` 是：
+The callback runs in the same panel's `actions[action]`. If absent, it falls back to `ctx.dshGo.on(originalContributionId, handler)` with `event.action` distinguishing it. It retains the original `scope`, `surface`, `id` and `locale`, and adds `event.signal`, aborted when this request is revoked. `event.value` is:
 
 ```js
 { status: 'selected', files: [
-  { handle: '不透明字符串', name: 'note.txt', bytes: 12,
+  { handle: 'opaque string', name: 'note.txt', bytes: 12,
     mediaType: 'text/plain', access: 'read' },
 ] }
-// 或 { status: 'cancelled', files: [] }
-// 或 { status: 'error', files: [] }
+// or { status: 'cancelled', files: [] }
+// or { status: 'error', files: [] }
 ```
 
-文件名仅用于显示；桥接清除目录片段和控制字符，最多保留 128 字符。MIME 是提供方的声明，不能据此信任内容。`bytes` 是实际上传字节数。取消不返回已经上传的部分文件；越限或上传失败则整批撤销。连接已断开或插件已卸载时，回调无法送达，句柄仍会撤销。
+Names are display labels, stripped of directory components/control characters and limited to 128 characters. MIME is a provider claim, not proof of content. `bytes` is the actual upload length. Cancellation never exposes partly uploaded files; an exceeded budget or failed upload revokes the whole selection. A disconnected or unloaded plugin cannot receive a callback, but its handles are still revoked.
 
-## 句柄的有效期
+## Handle lifetime
 
-`ctx.dshGo.readPickedFile(handle)` 返回 `Uint8Array` 的独立副本（Node 实现为 `Buffer`）。它只在所属插件的**这一次被等待的选择回调内**有效，回调中的 `await` 不会立即使它失效。回调结束、抛错、超过现有 3 秒 handler 时限、插件卸载、注册替换、主机断连或请求到期后，继续读取会抛错；另一个插件也不能通过此接口读取这个句柄。
+`ctx.dshGo.readPickedFile(handle)` returns an independent `Uint8Array` copy (a Node `Buffer`). It is usable only by its owning plugin **inside this awaited selection callback**, including across `await`. It throws after callback completion, an exception, the existing 3-second handler timeout, plugin unload, registration replacement, disconnection, or request expiry. Other plugins cannot read this handle through the service.
 
-发起动作与文件回调都绑定本次 invoke 开始调用时的注册。桥在调用动作函数之前保存实际 panel action / 回落 handler 的注册身份和 callback 候选；函数等待期间替换任一实际使用的注册，会拒绝旧函数返回的文件效果，不分配选择槽。不能在动作开始后才注册新的 callback 来承接这个旧调用。已签发请求也同时绑定发起动作与 callback；其中任一注册撤销后，旧请求不可继续上传或读文件。
+Both the initiating action and its file callback belong to the registrations present when that invoke starts calling the action. Before calling the action, the bridge captures the actual panel action or fallback handler registration and the callback candidates. Replacing either registration while the action awaits rejects its old file effect without allocating a selection slot. Registering a new callback after the action starts cannot attach it to that old invocation. Issued requests continue to track both registrations; disposing either revokes uploads and reads.
 
-需要长期处理时，在回调内复制内容，或 `await` 写到插件自己管理的位置。不要保存句柄留待下一次 invoke；不要把 `file.name` 直接拼成目标路径。比如导入插件可在自己的已知目录中使用随机名：
+For longer work, copy the bytes or `await` persistence into plugin-managed storage inside the callback. Do not save the handle for a later invoke or append `file.name` to a storage path. An importer can use a random name under its own known directory:
 
 ```js
 import { randomUUID } from 'node:crypto'
@@ -61,51 +61,51 @@ import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const bytes = ctx.dshGo.readPickedFile(file.handle)
-// pluginDataDir 由插件配置并创建，与用户文件名无关。
+// pluginDataDir is configured and created by the plugin, independent of file.name.
 const importedPath = join(pluginDataDir, randomUUID())
 await writeFile(importedPath, bytes, { flag: 'wx', mode: 0o600, signal: event.signal })
-// 插件负责自己副本的容量、取消后的清理和保留期限。
+// The plugin owns its copy's budget, cancellation cleanup and retention policy.
 ```
 
-图片也按字节交付。句柄不是视图 `image.src`；要显示图片，插件需在回调中处理副本，并继续遵守插件资源/data URI 的既有图像格式和体积预算。
+Images are bytes too. A handle is not an `image.src`: process a copy during the callback, then follow the existing plugin-resource/data-URI image format and size limits.
 
-“只读”保证这条链路不修改用户选中的原文件：Android 仅以 `r` 打开，桥接仅给内容副本。宿主上的 Node 插件本来就在同一进程中运行；这不是隔离恶意宿主插件的沙箱，也不能约束插件主动复制后的存储。
+Read-only means this path cannot modify the person's original: Android opens with `r`, and the bridge supplies copies. Host Node plugins already share a process. This is not a sandbox against malicious host plugins and does not constrain storage they create from their own copies.
 
-## 用户动作与收尾
+## Gestures and cleanup
 
-选择效果必须来自当场点按的直接 invoke，并在既有 3 秒窗口内到达 App。静态 `effect`、后台数据推送、延后效果和 `onChange` 都不能打开选择器。App 发 `userGesture: true`，桥和原生适配器再核对；作者不能自行填写 `request` 等授权字段。
+A chooser must come from the direct invoke of a fresh tap, reaching the app within the existing 3-second window. Static effects, background data, deferred results and `onChange` cannot open one. The app supplies `userGesture: true`; bridge and native checks enforce the boundary. Authors cannot supply authority fields such as `request`.
 
-选择器可等待较久，其回调只接受 `patch`、`refresh`、`toast`。不能借回调再次打开选择器、复制到剪贴板、发送命令或创建延后效果。再次选择必须让用户重新点按。
+The chooser can take longer. Its callback accepts only `patch`, `refresh` and `toast`; it cannot open another chooser, write the clipboard, run a command or create a deferred effect. Another selection needs another tap.
 
-App 全局一次只允许一个选择流程。切换主机、插件不可用、连接断开、Activity 销毁或请求到期会取消读取。Android 的 Cursor 和 InputStream 在后台工作线程关闭，晚到的系统结果被丢弃。系统选择器打开期间，原有后台断线等待只为这次请求有界延长；结束后恢复原规则。
+There is one selection flow across the entire app. Host switches, unavailable plugins, disconnection, Activity destruction and expiry cancel reads. Android closes cursors and input streams on workers and discards late results. While this explicit system chooser is open, the normal background disconnect grace is extended only for this bounded request, then restored.
 
-读取连续十秒没有新增字节时，App 先向这次请求的原 owner 发原生取消，再取消源订阅并以 error 结束流程；不等待仍卡在 provider 的 read 返回。已有部分字节不会作为 selected 交付，晚回的数据不会取消新选择。原生 worker 若仍未退出，`ioBusy` / `closing` 继续拒绝新选择；App 的流程结束不代表 Android 已能强制终止不合作的内容提供方。
+After ten seconds without new bytes, the app first sends native cancellation for this request's original owner, then cancels the source subscription and completes the flow with an error. It does not wait for a stalled provider read before sending cancellation. Partial bytes are never delivered as selected, and late data cannot cancel a new selection. If a native worker still has not returned, `ioBusy` / `closing` continues to reject a new chooser; finishing the app flow does not mean Android can forcibly terminate an uncooperative content provider.
 
-## 固定预算
+## Fixed budgets
 
-| 项目 | 上限 | 取值理由 |
+| Item | Limit | Reason |
 |---|---:|---|
-| 文件数 | 插件请求的 `1–4` | 保持一次点按为小批导入；三个接收层都校验 |
-| 单文件 | 8 MiB | App 一次只保留一个有界上传缓冲区 |
-| 单次总量 | 16 MiB | 两个满额文件或四个较小文件，限制移动上传成本 |
-| 桥接保留的内容缓冲区 | 全主机 64 MiB | 多连接共享限额；未知长度也先预留容量 |
-| 桥接未结束请求 | 全主机 8 个，每连接 1 个 | 未上传的等待请求也受限 |
-| 原生读取块 | 64 KiB | 不在返回 Dart 前完整复制大文件 |
-| 请求生命周期 | 5 分钟 | 选择、上传和回调共享有界租期 |
-| 每次上传 | 30 秒 | 慢连接失败后可以重新点按 |
-| 原生读取无进展 | 10 秒 | 避免坏的内容提供方长期占用 App 流程 |
-| 选择回调 | 既有 3 秒 | 大任务先取得副本，后续状态通过既有数据通道展示 |
+| Files | Requested `1–4` | Small batch per tap; checked by all three receiving layers |
+| Per file | 8 MiB | One bounded upload buffer in the app |
+| Per selection | 16 MiB | Two full-sized or four smaller files; bounded mobile upload cost |
+| Retained bridge content buffers | 64 MiB across the host | Shared by all connections; unknown lengths reserve capacity first |
+| Outstanding bridge requests | 8 per host, 1 per connection | Waiting requests are bounded too |
+| Native chunk | 64 KiB | No unbounded whole-file copy before returning to Dart |
+| Request lifetime | 5 minutes | Selection, upload and callback share one finite lease |
+| Upload | 30 seconds each | Slow connections fail; a new tap can retry |
+| Read without progress | 10 seconds | A broken provider cannot retain the app flow indefinitely |
+| Callback | Existing 3 seconds | Copy first; report long-running work through existing data feeds |
 
-这些是资源策略，不是性能测量结果。上传前按已知大小与文件数检查；大小未知、为负或虚报不能绕过实际字节计数。原生、Dart 和桥接分别计数；任何层越限都不交付部分成功。原生系统或内容提供方可能仍保有自己的内部资源，本桥的预算只约束本实现申请和保留的缓冲区。
+These are resource policies, not measured performance claims. Known lengths and count are checked before upload. Unknown, negative or dishonest size metadata cannot bypass actual byte counting in native code, Dart and the bridge. No partial success is delivered. Provider/system internals may have their own resources; these budgets cover buffers allocated and retained by this implementation.
 
-## Android 与远程主机
+## Android and remote hosts
 
-- 普通文件：`ACTION_OPEN_DOCUMENT` + `CATEGORY_OPENABLE`，MIME `*/*`；本 App 最低 Android 26。
-- 图片：Android 33 起用 `MediaStore.ACTION_PICK_IMAGES`，多选上限取请求数量与 `getPickImagesMaxLimit()` 的较小值；旧系统或没有 Photo Picker Activity 时退回 `ACTION_OPEN_DOCUMENT` + `image/*`。
-- 只请求临时读授权，不请求目录、写授权或新的存储权限，不调用 `takePersistableUriPermission`。读取走带 `CancellationSignal` 的 `ContentResolver.openAssetFileDescriptor(uri, "r", ...)`；不使用依赖库中先完整复制到缓存的路径。
-- 本地与 SSH 直连复用现有主机认证、HTTP carrier 和 SSH 隧道，在我们自己的 `/dsh-go/v1/files/` 路由上传，不改 DSH 引擎协议。旧 `fileUploads/upload` 只返回对话附件凭据，没有插件可读文件路径，因此不能伪装成可用的导入接口。
-- DSH Remote 中转当前不转发 `/dsh-go/*`，因此 `files` 为不可用；不会先打开选择器再假报成功。需要上游提供受认证的桥路由转发后，才能启用。
+- Files use `ACTION_OPEN_DOCUMENT`, `CATEGORY_OPENABLE` and `*/*`; this app's minimum Android version is 26.
+- Images use `MediaStore.ACTION_PICK_IMAGES` from Android 33. Multiple selection uses the lesser of the requested count and `getPickImagesMaxLimit()`. Older systems or a missing Photo Picker Activity fall back to `ACTION_OPEN_DOCUMENT` with `image/*`.
+- Only temporary read access is requested: no directory, write or additional storage permission, and no `takePersistableUriPermission`. Reads use `ContentResolver.openAssetFileDescriptor(uri, "r", ...)` with `CancellationSignal`, bypassing the dependency path that first copies the entire file to cache.
+- Local and direct SSH hosts reuse existing host authentication, HTTP carriers and SSH tunnels. Uploads use our own `/dsh-go/v1/files/` bridge route without changing the DSH engine protocol. Existing `fileUploads/upload` returns conversation attachment receipts, not a plugin-readable path.
+- DSH Remote relay does not currently forward `/dsh-go/*`; `files` stays unavailable. It cannot open a chooser and falsely report delivery. Authenticated bridge-route forwarding is an upstream prerequisite.
 
-Android API 依据：[Storage Access Framework](https://developer.android.com/training/data-storage/shared/documents-files)、[MediaStore Photo Picker](https://developer.android.com/reference/android/provider/MediaStore#ACTION_PICK_IMAGES)、[ContentResolver](https://developer.android.com/reference/android/content/ContentResolver#openAssetFileDescriptor(android.net.Uri,java.lang.String,android.os.CancellationSignal))。本轮通过真实 API jar 编译和跨层自动化测试；系统 UI、厂商提供方、进程重建及 SSH 实机链路仍需设备验证。
+Android references: [Storage Access Framework](https://developer.android.com/training/data-storage/shared/documents-files), [MediaStore Photo Picker](https://developer.android.com/reference/android/provider/MediaStore#ACTION_PICK_IMAGES), and [ContentResolver](https://developer.android.com/reference/android/content/ContentResolver#openAssetFileDescriptor(android.net.Uri,java.lang.String,android.os.CancellationSignal)). This change has API-jar compilation and cross-layer automated tests; system UI, vendor providers, process recreation and a real SSH device path still require device verification.
 
-可运行示例：[`dsh-go-example-files`](../../examples/plugins/dsh-go-example-files/)，读取真实内容计算 SHA-256；不会把文件自动加入对话或自动提交模型。
+Runnable example: [`dsh-go-example-files`](../../../examples/plugins/dsh-go-example-files/) computes SHA-256 from actual selected bytes. It never automatically attaches files to a conversation or calls a model.
