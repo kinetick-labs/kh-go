@@ -96,30 +96,30 @@ versionCode = (年 - 2026) × 10^8 + MMDDhhmm      时钟固定按 UTC+8
    python3 tooling/release_assets.py --notes notes.md      # 产物在 dist/
    ```
 
-   顺带为最近 3 个已发布版本各做一个增量补丁（`--delta-from N`，`0` 不做、不联网）：用 `gh` 取各版的 arm64 APK（缓存在 `~/.cache/dshgo-release/apk/`，按该版的 `SHA256SUMS` 核对），只留不到整包 60 % 的，写进 `dist/`、`SHA256SUMS` 和 `update.json` 的 `patches`。换了运行时的版本补丁接近整包，会全部被丢掉，正常。格式、App 端回落规则和实测大小见 `docs/design/delta-update.md`。
+   Also create incremental patches for last 3 released versions (`--delta-from N`, `0` skips/no-network): Use `gh` to fetch each version's arm64 APK (cached in `~/.cache/dshgo-release/apk/`, verified against its `SHA256SUMS`), keep only those <60% of full size, write to `dist/`, `SHA256SUMS`, and `update.json`'s `patches`. Runtime-changed versions generate near-full patches that get discarded - expected. Format, client fallback rules, and size benchmarks in `docs/design/delta-update.md`.
 
-   > **不要只跑 `gh release create`。** 它只更新 GitHub；内测通道的 `beta/update.json` 会停在旧版本。带着内测令牌装的旧版本会先问内测通道，于是报「已是最新」（1.0.4 卡住就是这个原因）。公测发版一律走下面这个脚本：它同时写 R2、GitHub（`--github`）并回下载核对。
-5. **上传并上线**：`services/share-worker/scripts/publish-release.sh`，`SHA256SUMS` 里的每个文件（APK、补丁）一次传到所有线路（R2、公开下载桶 dl、香港桶、GitHub Release），分别下载回来核对，全部一致才上线。见下面「发版到三条线路」。
-   - 公测起加 `--github`：GitHub Release 由脚本建（标题 `DSH Go <版本>`，正文取 `docs/changelog.md` 对应一节）。`release_assets.py` 最后打印的 `gh release create …` 不用再手动跑。
-   - 测试版（版本名带 `-`）脚本自动加 `--prerelease`：`releases/latest` 和 `releases/latest/download/…` 都跳过预发布，公开下载桶根目录的 `update.json` 也不换，只有正式版会推给用户。
-6. **内测期间**（`DOWNLOAD_ACCESS=key`）不加 `--github`，见下面「内测通道」。
-7. **验证**：在装着上一版的手机上 设置 → 关于 → 检查更新，走完下载和安装。
+   > **Never run just `gh release create`.** It only updates GitHub; beta channel's `beta/update.json` stays outdated. Older versions installed with beta token check beta first, reporting "Up to date" (this caused 1.0.4 stall). Always use this script for public releases: It writes to R2, GitHub (`--github`), and verifies downloads.
+5. **Upload & release**: `services/share-worker/scripts/publish-release.sh` uploads every file in `SHA256SUMS` (APK, patches) to all routes (R2, public dl bucket, HK bucket, GitHub Release), redownloads for verification, and only releases if all match. See "Publishing to three routes".
+   - Add `--github` for public releases: Script creates GitHub Release (title `DSH Go <version>`, body from `docs/changelog.md`). No need to manually run `gh release create` printed by `release_assets.py`.
+   - Beta versions (with `-` in name) auto-add `--prerelease`: `releases/latest` and `releases/latest/download/…` skip prereleases, root `update.json` in public bucket also stays unchanged - only stable versions push to users.
+6. **During beta** (`DOWNLOAD_ACCESS=key`), omit `--github` (see "Beta Channel").
+7. **Verify**: On device with previous version, go to Settings → About → Check for updates, complete download and install.
 
-## 内测通道（go.chimneys.ai/beta）
+## Beta Channel (go.chimneys.ai/beta)
 
-内测包不公开：人凭**密钥**在 `https://go.chimneys.ai/beta` 下载，已装的 App 凭构建时注入的**通道令牌**检查更新、App 内下载。两者分开：群里的密钥可以随时换、随时吊销，已装 App 照常收到更新。服务端是 `services/share-worker`（设计见 `docs/design/sharing.md`），凭据只以文件形式存在发版机器上，放在仓库之外：
+Beta builds aren't public: Users download via **key** at `https://go.chimneys.ai/beta`, installed Apps check updates via build-injected **channel token**. Separate systems: Group keys can be rotated/revoked anytime while installed Apps keep receiving updates. Server is `services/share-worker` (design in `docs/design/sharing.md`), credentials only exist as files on release machines outside repo:
 
-| 文件（脚本的默认位置，权限 600） | 内容 | 用在 |
+| File (script defaults, mode 600) | Content | Used by |
 |---|---|---|
-| `~/keys/dshgo-beta-secret` | Worker secret `BETA_SECRET`：密钥哈希的盐、下载链接的签名钥 | `beta-keys.sh` |
-| `~/keys/dshgo-beta-channel.token` | 通道令牌（`dshc_…`） | `build-apk.sh --beta` 才编进内测包（公测包不带）；`publish-release.sh` 实测 |
-| Cloudflare API token | 部署、写 R2 / KV | 各脚本的 `CF_TOKEN_FILE` |
-| `~/keys/dshgo-cloudflare-account-id` | Cloudflare 账号 id（32 位十六进制）。公开仓库的 `wrangler.jsonc` 只有占位符（`tooling/oss-redact.txt`），R2 的地址和部署靠它 | 所有用到账号的脚本（`scripts/cloudflare.sh`）；也可以用 `CF_ACCOUNT_ID` 直接给 |
-| `~/keys/dshgo-cloudflare-kv-quota-id` | KV 命名空间 `dshgo-share-quota` 的 id（32 位十六进制），`wrangler.jsonc` 里同样只有占位符；`provision.sh apply` 发现或新建 KV 时写这个文件 | `provision.sh`、`beta-keys.sh`；也可以用 `CF_KV_QUOTA_ID` 直接给 |
+| `~/keys/dshgo-beta-secret` | Worker secret `BETA_SECRET`: Key hash salt and download URL signing key | `beta-keys.sh` |
+| `~/keys/dshgo-beta-channel.token` | Channel token (`dshc_…`) | Injected by `build-apk.sh --beta` (public builds omit); verified by `publish-release.sh` |
+| Cloudflare API token | Deployments, R2/KV writes | Scripts' `CF_TOKEN_FILE` |
+| `~/keys/dshgo-cloudflare-account-id` | Cloudflare account ID (32-char hex). Public repo's `wrangler.jsonc` has placeholder (`tooling/oss-redact.txt`), R2 access and deploys depend on this | All account-using scripts (`scripts/cloudflare.sh`); can also set via `CF_ACCOUNT_ID` |
+| `~/keys/dshgo-cloudflare-kv-quota-id` | KV namespace `dshgo-share-quota`'s ID (32-char hex), also placeholder in `wrangler.jsonc`; `provision.sh apply` writes this when creating KV | `provision.sh`, `beta-keys.sh`; alternatively `CF_KV_QUOTA_ID` |
 
-部署和管密钥（`provision.sh`、`beta-keys.sh`）在公开仓库里就能跑：两个 id 只写进 `wrangler.jsonc` 旁边的临时副本（`.wrangler-*.json`，`wrangler --config` 用它，退出即删），跟踪的 `wrangler.jsonc` 不改；读到的是占位符时，什么都不做就报错。`provision.sh` 还会核对：账号是不是 `chimneys.ai` 所在的账号、KV id 是不是 `dshgo-share-quota` 的。
+Deployment and key management (`provision.sh`, `beta-keys.sh`) work from public repo: Both IDs only go to temp configs (`.wrangler-*.json`, used via `wrangler --config`, deleted on exit) next to tracked `wrangler.jsonc`. Scripts error if reading placeholders. `provision.sh` also verifies: Account owns `chimneys.ai` and KV ID belongs to `dshgo-share-quota`.
 
-**一次性开通**（每台发版机器一次）：
+**One-time setup** (per release machine):
 
 ```sh
 cd services/share-worker
@@ -271,54 +271,54 @@ scripts/publish-release.sh ../../dist --github --dry-run    # 先看一遍要做
 scripts/publish-release.sh ../../dist --github
 ```
 
-| 步骤 | 做什么 |
+| Step | Action |
 |---|---|
-| 1 R2 | `SHA256SUMS` 里的每个文件（APK、补丁）和 `SHA256SUMS` → `dshgo-share/beta/<版本>/`，以及公开桶 `dshgo-dl/download/<版本>/`（带 immutable 的 Cache-Control）。rclone 分片续传，没有就 wrangler |
-| 2 国内 | 同样这些 → 香港桶 `<版本>/`（`ossutil cp` / `coscli cp`，带 Content-Type 和 Cache-Control）。`CN_BASE_URL` 为空时跳过 |
-| 3 GitHub | `gh release create v<版本> … --draft`：arm64 APK、补丁、`SHA256SUMS`、`update.json`（不带 `url`，App 自己拼 GitHub 地址），正文先提供 arm64 直接下载链接，并说明清单、校验文件和补丁无需手动下载，再列更新日志的「中文」「English」两节；正式版没有 x64 下载入口 |
-| 4 核对 | 每条线路、每个文件下载回来比大小和 SHA-256：R2 用通道令牌，公开桶和香港桶用公开地址，GitHub 草稿用 API |
-| 5 上线 | 全部一致才：发布 GitHub 草稿（并确认公开地址可下）→ 公开桶的 `download/<版本>/update.json` 和根目录 `update.json` → 传 `beta/<版本>/update.json` → 最后换 `beta/update.json` |
-| 之后 | 确认 `dl.chimneys.ai/update.json` 是这一版、线上页面（`/download` 或 `/beta`）给出这一版和每条线路的链接，再从页面的海外线路下载一次 |
+| 1 R2 | Each file in `SHA256SUMS` (APK, patch) and `SHA256SUMS` → `dshgo-share/beta/<version>/`, and public bucket `dshgo-dl/download/<version>/` (with immutable Cache-Control). Use rclone with resumable upload, fallback to wrangler if unavailable |
+| 2 CN | Same files → Hong Kong bucket `<version>/` (using `ossutil cp` / `coscli cp`, with Content-Type and Cache-Control). Skip if `CN_BASE_URL` is empty |
+| 3 GitHub | `gh release create v<version> … --draft`: arm64 APK, patch, `SHA256SUMS`, `update.json` (without `url`, App will construct GitHub URL itself). Description includes direct arm64 download links first, notes that manifest/checksum/patches don't need manual download, then lists changelog sections "Chinese" and "English"; no x64 download entry for stable releases |
+| 4 Verify | Download back each file from every route to verify size and SHA-256: R2 using channel token, public bucket and HK bucket using public URLs, GitHub draft using API |
+| 5 Release | Only proceed if all match: Publish GitHub draft (confirm public URL works) → Update `download/<version>/update.json` and root `update.json` in public bucket → Upload `beta/<version>/update.json` → Finally update `beta/update.json` |
+| Post | Confirm `dl.chimneys.ai/update.json` points to this version, ensure live pages (`/download` or `/beta`) show this version with all route links, then test download from overseas route via page |
 
-| 参数 / 变量 | 作用 |
+| Parameter / Variable | Purpose |
 |---|---|
-| `--dry-run` | 每一步打印将要执行的命令，什么都不传、不下载、不联网 |
-| `--github` | 建 GitHub Release；默认不建 |
-| `--no-dl` | 这次不传公开下载桶（密钥模式发内测版时必须加） |
-| `--no-cn` | 这次不传香港桶 |
-| `--no-latest` | 只传和核对，不上线（GitHub 留在草稿） |
-| `--skip-verify` | 不下载核对；必须同时 `--no-latest` |
-| `CN_PROVIDER` `CN_BUCKET` `CN_REGION` | 香港桶：`oss`/`cos`、桶名、地域 |
-| `CN_ACCESS_KEY_ID_FILE` `CN_ACCESS_KEY_SECRET_FILE` | 只写这个桶的 AccessKey，各一个文件 |
-| `CN_BASE_URL` | 默认读 `wrangler.jsonc`，脚本和页面用同一个值 |
-| `DL_BUCKET` `DL_BASE_URL` | 公开下载桶，默认 `dshgo-dl` 和 `wrangler.jsonc` 的 `DL_BASE_URL`；任一为空就不传 |
-| `CF_ACCOUNT_ID` `CF_ACCOUNT_ID_FILE` | R2 所在的账号；不设时读 `~/keys/dshgo-cloudflare-account-id`，再不行才读 `wrangler.jsonc`。读到的是占位符就在第一步之前报错 |
-| `GH_TOKEN_FILE` | 可选；不设就用 `gh auth login` 的登录（要有仓库写权限） |
-| `BETA_TOKEN_FILE` `BETA_KEY_FILE` | 通道令牌（读回 R2）；密钥模式下还要一把有效密钥（核对 `/beta`） |
+| `--dry-run` | Print commands to execute without actually running, transferring, or connecting |
+| `--github` | Create GitHub Release; disabled by default |
+| `--no-dl` | Skip public download bucket (required for key-based beta releases) |
+| `--no-cn` | Skip Hong Kong bucket this time |
+| `--no-latest` | Only upload and verify, don't release (GitHub remains draft) |
+| `--skip-verify` | Skip download verification; must combine with `--no-latest` |
+| `CN_PROVIDER` `CN_BUCKET` `CN_REGION` | HK bucket: `oss`/`cos`, bucket name, region |
+| `CN_ACCESS_KEY_ID_FILE` `CN_ACCESS_KEY_SECRET_FILE` | Write-only AccessKey files for this bucket |
+| `CN_BASE_URL` | Defaults to `wrangler.jsonc`, script and page use same value |
+| `DL_BUCKET` `DL_BASE_URL` | Public download bucket, defaults to `dshgo-dl` and `DL_BASE_URL` in `wrangler.jsonc`; skip if either is empty |
+| `CF_ACCOUNT_ID` `CF_ACCOUNT_ID_FILE` | R2 account ID; falls back to `~/keys/dshgo-cloudflare-account-id`, then `wrangler.jsonc`. Errors if placeholder is read |
+| `GH_TOKEN_FILE` | Optional; uses `gh auth login` credentials if unset (requires repo write) |
+| `BETA_TOKEN_FILE` `BETA_KEY_FILE` | Channel token (for R2 access); valid key also required in key mode (for `/beta` verification) |
 
-- 凭据只从文件读，写进私有临时目录里的配置文件（退出时 shred）或单条命令的环境变量，不打印、不上命令行。
-- 重跑是安全的：已经传上去且大小一致的文件跳过（第 4 步照样下载核对）；同一版本换了文件在任何一条线路上都会被拒绝，修包要升版本名。
-- **正式版的 GitHub Release 一发布，`releases/latest` 就指向它**：所有不带通道令牌的 App（0.9.1 及更早、开发包）都会收到更新提示。
-- 演练：`npm run smoke:publish`（假的 dist（带一个补丁）、假的 ossutil / coscli / gh、本地目录充当公开桶、本地 `wrangler dev`，不连任何真实服务）。
+- Credentials only read from files, written to private temp configs (shredded on exit) or single-command env vars - never printed or passed via CLI.
+- Safe to rerun: Existing matching-size files are skipped (Step 4 still verifies); modified files for same version are rejected on all routes - fix requires version bump.
+- **Once GitHub Release for stable version is published, `releases/latest` points to it**: All tokenless Apps (0.9.1 and earlier, dev builds) will receive update prompts.
+- Dry run: `npm run smoke:publish` (fake dist with one patch, mock ossutil/coscli/gh, local dir as public bucket, local `wrangler dev`, no real services).
 
-### 回滚
+### Rollback
 
-| 撤回什么 | 做法 |
+| Target | Procedure |
 |---|---|
-| 页面和带令牌的 App | 上一版的清单设为最新（「内测通道」的回滚两行）。上一版若是旧脚本发的、清单里没有 `routes`，回滚后页面只给海外线路 |
-| 公开桶的 `update.json` | `npx wrangler r2 object get dshgo-dl/download/<上一版>/update.json --file prev.json --remote`，再 `npx wrangler r2 object put dshgo-dl/update.json --file prev.json --content-type 'application/json; charset=utf-8' --cache-control 'public, max-age=300' --remote`（环境变量同上）；边缘最多再给 5 分钟旧的。上一版没传过公开桶（回滚的是第一个走 dl 的版本）时没有可回的清单，删掉 `dshgo-dl/update.json` 即可 |
-| GitHub 上的这一版 | `gh release edit v<版本> --repo ccch1mneyyy/dsh-go --draft=true` 撤回成草稿，`releases/latest` 回到上一版；彻底删除用 `gh release delete v<版本> --repo ccch1mneyyy/dsh-go --cleanup-tag` |
-| 香港桶 | 不用动：页面跟着清单走，不再指向新版；要删就删 `<版本>/` |
-| 公开下载 | `DOWNLOAD_ACCESS` 改回 `"key"` 再部署 |
+| Page & token-enabled Apps | Set previous version as latest in manifest ("Beta Channel" rollback). If previous version lacks `routes` (from old script), post-rollback page only shows overseas routes |
+| Public bucket's `update.json` | `npx wrangler r2 object get dshgo-dl/download/<prev-version>/update.json --file prev.json --remote`, then `npx wrangler r2 object put dshgo-dl/update.json --file prev.json --content-type 'application/json; charset=utf-8' --cache-control 'public, max-age=300' --remote` (same env vars); edge cache may persist old version for ≤5min. If previous version wasn't in public bucket (rolling back first dl version), simply delete `dshgo-dl/update.json` |
+| This GitHub release | `gh release edit v<version> --repo ccch1mneyyy/dsh-go --draft=true` to revert to draft, making `releases/latest` point to previous version; `gh release delete v<version> --repo ccch1mneyyy/dsh-go --cleanup-tag` for full deletion |
+| HK bucket | No action needed: Page follows manifest away from new version; delete `<version>/` if desired |
+| Public download | Revert `DOWNLOAD_ACCESS` to `"key"` and redeploy |
 
-## 统计
+## Analytics
 
-下载、更新检查和 App 的匿名使用报告都记在 Cloudflare 的 Analytics Engine 里，不存 IP；数据模型和隐私说明见 `docs/design/usage-metrics.md` 与 `docs/design/sharing.md`。
+Downloads, update checks, and anonymous app usage are logged in Cloudflare Analytics Engine (no IP storage); see `docs/design/usage-metrics.md` and `docs/design/sharing.md` for data model and privacy.
 
-**开通**（一次，我们的账号已经做完）。`wrangler.jsonc` 绑定了三个数据集，`provision.sh` 默认带着部署；没开 Analytics Engine 的账号带着它们部署会失败，所以先开通。没开通期间（`--no-analytics`）下载和更新检查不计数，`/api/usage/v1` 是 404。
+**Setup** (one-time, already done for our account). `wrangler.jsonc` binds three datasets, `provision.sh` deploys them by default; deployments fail for accounts without Analytics Engine, so enable first. During unavailability (`--no-analytics`), downloads/update checks aren't counted and `/api/usage/v1` returns 404.
 
-1. 在 Cloudflare 后台的 Analytics Engine 页面开通（免费计划可用）。
-2. `USAGE_SECRET` 和带上数据集的部署：
+1. Enable in Cloudflare dashboard's Analytics Engine (free tier available).
+2. `USAGE_SECRET` and dataset-inclusive deployment:
 
    ```sh
    cd services/share-worker

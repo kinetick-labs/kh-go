@@ -305,23 +305,16 @@ HTTP 错误（守卫的 401/403/503 除外）的正文：
 }
 ```
 
-| 字段 | 说明 |
+| Field | Description |
 |---|---|
-| `plugins` | 只含**已启用**且 `package.json` 有 `dshGo` 的包，按包名排序。没有就是 `[]` |
-| `contributes` | 四个键总是齐全（可能是空数组）；`state` 不是 `ok` 时全部为空数组 |
-| 条目 `ready` | actions：有 `effect` 或已 `on(id)`；strip：有 `panel`、已 `strip(id)`、已 `on(id)` 或有静态 `text` 之一；面板：已 `panel(id)` 或有静态 `view` |
-| 面板 `live` | 已注册 `data`：App 打开面板后应订阅流 |
-| 条目 `effect` | 静态效果（已校验，统一成数组）下发，App 本地执行 |
-| strip `tappable` / `live` | `tappable`：有 `panel` 或 `on(id)`，点按有反应；`live`：已 `strip(id)`，App 应订阅流 |
+| `plugins` | Only includes **enabled** packages with `dshGo` in `package.json`, sorted by package name. If none, it's `[]` |
+| `contributes` | Always has four keys (may be empty arrays); all are empty arrays when `state` is not `ok` |
+| Entry `ready` | actions: has `effect` or `on(id)`; strip: has `panel`, `strip(id)`, `on(id)`, or static `text`; panel: has `panel(id)` or static `view` |
+| Panel `live` | Registered `data`: App should subscribe to the stream after opening the panel |
+| Entry `effect` | Static effects (validated, unified into an array) are sent, executed locally by the App |
+| Strip `tappable` / `live` | `tappable`: has `panel` or `on(id)`, responds to taps; `live`: has `strip(id)`, App should subscribe to the stream |
 
-**缓存与失效**：桥接按「插件启停代数」缓存解析后的清单（任一插件 fiber 状态变化、启动图 rev 变化、`ctx.dshGo` 注册变化都会让代数 +1），`package.json` 另按 mtime 复查。App 的拉取时机：连上主机一次；收到流的 `changed` 一次；回到前台一次（带 `If-None-Match`，没变化就是 304）。目标：本机冷启动 300 ms 内拿到。
-
-### 4.2 `GET /dsh-go/v1/views/<pkg>/<id>`
-
-`<pkg>` 是包名（带 scope 的包占两段：`/views/@acme/usage-meter/usage`），`<id>` 是面板 id。查询参数 = 能力参数 + scope 字段。
-
-响应 200：
-
+**Caching and Invalidation**: The bridge caches parsed manifests based on 
 ```jsonc
 {
   "v": 1,
