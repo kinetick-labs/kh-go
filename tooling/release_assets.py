@@ -41,10 +41,10 @@ from build_number import MAX_VERSION_CODE, decode
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FLAVORS = ("arm64", "x64")
 FLAVOR_ABI = {"arm64": "arm64-v8a", "x64": "x86_64"}
-CHANNEL_PACKAGES = {"release": "io.github.ccch1mneyyy.dsh_app", "run": "io.github.ccch1mneyyy.dsh_app.run"}
+CHANNEL_PACKAGES = {"release": "com.kineticklabs.khgo", "run": "com.kineticklabs.khgo.run"}
 CHANNEL_PREFIX = {"release": "dsh-go", "run": "dsh-run"}
 CHANNEL_TITLE = {"release": "DSH Go", "run": "DSH Run"}
-REPO = "ccch1mneyyy/dsh-go"
+REPO = "kinetick-labs/kh-go"
 VERSION_RE = re.compile(r"^(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+(\d+))?$")
 BADGING_RE = re.compile(r"^package: .*?\bversionCode='(\d*)' versionName='([^']*)'", re.MULTILINE)
 PACKAGE_RE = re.compile(r"^package: .*?\bname='([^']*)'", re.MULTILINE)
@@ -442,7 +442,7 @@ def main() -> None:
         print(f"\nCF_TOKEN_FILE=<file> services/share-worker/scripts/publish-release.sh {args.out} --run")
     else:
         notes = f" --notes-file {args.notes}" if args.notes else ""
-        print(f"\ngh release create {tag} {args.out}/* --repo {REPO} --title 'DSH Go {name}'{notes}")
+        print(f"\ngh release create {tag} {args.out}/* --repo {REPO} --title 'KH Go {name}'{notes}")
 
 
 if __name__ == "__main__":

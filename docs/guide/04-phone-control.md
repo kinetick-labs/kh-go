@@ -13,7 +13,7 @@ Setup:
 
 1. Enable Developer Mode and keep the iPhone unlocked; confirm the local developer VPN (called LocalDevVPN here) shows **Connected**.
 2. Import a Remote Pairing file under local connection settings (migrate an older file if present, then choose whether to keep it on this phone or use it once). Without one, generate it over USB with a computer first — a normal USB trust record or Apple ID cannot replace it; see the [pairing guide](https://github.com/kinetick-labs/kh-go/blob/main/tooling/ios/phone-control/PAIRING-WINDOWS.md).
-3. Turn on the developer connection and run a check (saving credentials does not prove a connection). If **Working...** hangs, tap **Cancel** and check LocalDevVPN before trying again; prepare a developer image only when one is actually missing.
+3. Turn on the developer connection and run a check (saving credentials does not prove a connection). If the check hangs, tap **Cancel** and check LocalDevVPN before trying again; prepare a developer image only when one is actually missing.
 4. Pet PiP is optional and off by default; phone tasks request system continued execution when leaving the foreground, with background time managed by iOS.
 
 Behavior and limits:

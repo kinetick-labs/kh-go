@@ -221,7 +221,7 @@ def check(repo: Path, guide: Path) -> list[str]:
             continue
         rel = other.relative_to(guide).as_posix()
         if other.is_file() and rel not in ours:
-            errors.append(f'{rel}: not part of the guide (SKILL.md, README.md, zh/*.md, en/*.md)')
+            errors.append(f'{rel}: not part of the guide (SKILL.md, README.md, *.md, harmony/)')
     for target in sorted(harmony.keys() - guide_files(guide).keys()):
         errors.append(f'{HARMONY}/{target}: takes the place of nothing in the guide')
     version = app_version(repo / 'app/pubspec.yaml')
@@ -230,7 +230,7 @@ def check(repo: Path, guide: Path) -> list[str]:
             continue
         stated = VERSION_LINE.findall(readme.read_text(encoding='utf-8'))
         if stated != [version]:
-            errors.append(f'{name}: want one line `> dsh-go {version}` (app/pubspec.yaml), found {stated}')
+            errors.append(f'{name}: want one line `> KH Go {version}` (app/pubspec.yaml), found {stated}')
     errors += check_skill((guide / 'SKILL.md').read_text(encoding='utf-8'))
     if 'SKILL.md' in harmony:
         errors += [f'{HARMONY}/{error}' for error in check_skill(harmony['SKILL.md'].read_text(encoding='utf-8'))]

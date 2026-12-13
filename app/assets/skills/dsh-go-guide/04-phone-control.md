@@ -13,7 +13,7 @@ Setup:
 
 1. Enable Developer Mode and keep the iPhone unlocked; confirm the local developer VPN (called LocalDevVPN here) shows **Connected**.
 2. Import a Remote Pairing file under local connection settings (migrate an older file if present, then choose whether to keep it on this phone or use it once). Without one, generate it over USB with a computer first — a normal USB trust record or Apple ID cannot replace it; see the [pairing guide](https://github.com/kinetick-labs/kh-go/blob/main/tooling/ios/phone-control/PAIRING-WINDOWS.md).
-3. Turn on the developer connection and run a check (saving credentials does not prove a connection). If **Working…** hangs, tap **Cancel** and check LocalDevVPN before trying again; prepare a developer image only when one is actually missing.
+3. Turn on the developer connection and run a check (saving credentials does not prove a connection). If the check hangs, tap **Cancel** and check LocalDevVPN before trying again; prepare a developer image only when one is actually missing.
 4. Pet PiP is optional and off by default; phone tasks request system continued execution when leaving the foreground, with background time managed by iOS.
 
 Behavior and limits:
@@ -61,7 +61,7 @@ Every `android_shell` tool call requires native confirmation of the complete com
 
 The default command deadline is 30 seconds, with a 60-second maximum. Commands are limited to 2048 UTF-8 bytes, with a shared 64 KiB text-output cap and explicit truncation. Results include the actual exit code, stdout, stderr and timeout/cancellation status. Output goes to the current model: do not run commands that print secrets, login state or other content you do not want sent. Interactive terminals, binary transfer and persistent background jobs are not supported. Ubuntu paths, working directories and environment are not inherited.
 
-**Stop Android Shell** cancels commands. Turning off Phone control, ending the task, turning off the screen or stopping the engine also invalidates execution. Cancellation attempts to terminate the owned process group; it cannot undo changes or requests already sent to Android services, nor guarantee cleanup of scripts that deliberately detach from the group. After timeout, disconnection or an unknown result, inspect the outcome rather than automatically retrying or replaying through another backend. This is not a sandbox: shell is not root and cannot arbitrarily read other apps’ private data.
+**Stop Android Shell** cancels commands. Turning off Phone control, ending the task, turning off the screen or stopping the engine also invalidates execution. Cancellation attempts to terminate the owned process group; it cannot undo changes or requests already sent to Android services, nor guarantee cleanup of scripts that deliberately detach from the group. After timeout, disconnection or an unknown result, inspect the outcome rather than automatically retrying or replaying through another backend. This is not a sandbox: shell is not root and cannot arbitrarily read other apps' private data.
 
 ## Ask DSH to do something
 
@@ -127,7 +127,7 @@ An approval card left for 30 seconds counts as **Cancel**. In every mode, system
 <!-- nav: commonSettings,hubSettingsPhoneControl,phoneAlwaysAllowTitle -->
 `Settings › Phone control › Always allow`
 
-One switch and a list of apps, off by default. Turning it on first shows a line: “Once on, DSH can send content to these apps without asking. Sent content can’t be taken back.” It applies only after **Turn on**; turning it off takes one tap and brings ordinary confirmations back.
+One switch and a list of apps, off by default. Turning it on first shows a line: "Once on, DSH can send content to these apps without asking. Sent content can't be taken back." It applies only after **Turn on**; turning it off takes one tap and brings ordinary confirmations back.
 
 With it on, **Add app** adds an app by package name and **Remove** takes one off the list. Ordinary confirmations are skipped for these apps; hard rules still stop system settings pages, passwords and codes, payment fields, and apps set to **Hands off**.
 
@@ -186,7 +186,7 @@ Successful learned skills can also compile a parameterized **Replay script**: op
 ## Import phone skills (Android)
 
 <!-- nav: commonSettings,hubSettingsPhoneControl,phoneSkillsTitle -->
-Go to `Settings › Phone control › Phone skills`, tap **Import a phone skill**, and choose a single UTF-8 `.md` file, such as `SKILL.md`. Use the phone skill format: a lowercase English name starting with `phone-`, a display name, a description, when to use the skill, app package names, and five sections: Entry, Steps, Pitfalls, Success criteria, and When to hand off. The Chinese section headings are also supported, as are `whenToUse` in the header and `前提` and `流程` in the body.
+Go to `Settings › Phone control › Phone skills`, tap **Import a phone skill**, and choose a single UTF-8 `.md` file, such as `SKILL.md`. Use the phone skill format: a lowercase English name starting with `phone-`, a display name, a description, when to use the skill, app package names, and five sections: Entry, Steps, Pitfalls, Success criteria, and When to hand off. The Chinese section headings are also supported, as are `whenToUse` in the header and `Prerequisites` and `Procedure` in the body.
 
 Check the applicable apps and the redacted procedure before confirming. The skill then appears in **My skills** as a trial. Import never overwrites an existing skill or draft with the same name, starts a task, installs a replay script, or changes phone control confirmations. Automatic learning can stay off.
 
@@ -206,6 +206,6 @@ Expand **More settings**. **Recent actions** logs every step, without screen con
 
 Requires Android 14 or later. Only Shizuku and Direct ADB appear initially; Root / Sui are under **More connections (Root / Sui)**. Open one connection to see only the next setup step. Opening the page or expanding an option never authorizes or switches a connection. Direct ADB instructions and manual pairing are under **Pairing help / manual entry**; after pairing, **Cannot connect?** offers manual connection-port entry. Once enabled, only the current connection is shown; expand **Change connection** to switch. Root still requires the risk notice and root-manager authorization; su never runs before that. Connection errors remain visible when options are collapsed.
 
-Keep the screen on and unlocked; Shizuku and Direct ADB also need Wi-Fi and wireless debugging. This page’s **More settings** holds connection keeping, background capacity, screen orientation and requirements. “Keep … channel” is off by default: without it, re-enable the mode after restarting the app or phone. Only turning it on allows KH Go to try restoring this connection after disconnection, reopening the app or restarting the phone. Root requests authorization again; Shizuku / Sui use existing permission and wait for their service; Direct ADB uses existing pairing. After a system force-stop, open KH Go yourself. Folding options changes none of these permissions or keeping settings.
+Keep the screen on and unlocked; Shizuku and Direct ADB also need Wi-Fi and wireless debugging. This page's **More settings** holds connection keeping, background capacity, screen orientation and requirements. "Keep... channel" is off by default: without it, re-enable the mode after restarting the app or phone. Only turning it on allows KH Go to try restoring this connection after disconnection, reopening the app or restarting the phone. Root requests authorization again; Shizuku / Sui use existing permission and wait for their service; Direct ADB uses existing pairing. After a system force-stop, open KH Go yourself. Folding options changes none of these permissions or keeping settings.
 - **Background running**: prevents Android from turning off accessibility; opens the phone settings guide.
 - **Confirmations and return**: see confirmations and task results in time; see Confirmations and return above.
