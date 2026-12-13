@@ -27,7 +27,7 @@ PendingPrompt notice(String text, {String id = 'job', String? form = 'notice'}) 
 
 Widget noticeApp(
   PendingPrompt prompt, {
-  Locale locale = AppLocale.zhCN,
+  Locale locale = AppLocale.en,
   Brightness brightness = Brightness.light,
   double scale = 1,
   GlobalKey? capture,
@@ -73,7 +73,7 @@ void narrowView(WidgetTester tester) {
 }
 
 void main() {
-  for (final locale in [AppLocale.zhCN, AppLocale.en]) {
+  for (final locale in [AppLocale.en, AppLocale.en]) {
     for (final brightness in Brightness.values) {
       for (final scale in [1.0, 1.3, 2.0]) {
         testWidgets('320dp notice layout and semantics: $locale $brightness $scale', (tester) async {
@@ -90,7 +90,7 @@ void main() {
             final title = locale == AppLocale.en ? 'Background task notice' : '后台任务通知';
             final name = '${locale.languageCode}-${brightness.name}-$scale';
             final captureCase =
-                (locale == AppLocale.zhCN && brightness == Brightness.light && scale == 1) ||
+                (locale == AppLocale.en && brightness == Brightness.light && scale == 1) ||
                 (locale == AppLocale.en && brightness == Brightness.dark && scale == 2);
             await tester.pumpWidget(
               noticeApp(notice(body), locale: locale, brightness: brightness, scale: scale, capture: capture),

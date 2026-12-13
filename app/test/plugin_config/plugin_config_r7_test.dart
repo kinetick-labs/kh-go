@@ -87,7 +87,7 @@ const _covered = ['speech-to-text-sensevoice', 'home-covered', 'home-same', 'cli
 
 const _voice = ['speech-to-text', 'speech-to-text-sensevoice', 'api-speech-to-text'];
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 final _en = lookupL10n(AppLocale.en);
 
 void main() {

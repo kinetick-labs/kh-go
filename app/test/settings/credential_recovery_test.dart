@@ -33,7 +33,7 @@ import '../engine_settings/support.dart' as engine;
 import '../remote/support/fake_relay.dart';
 import '../shell/golden_harness.dart';
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 
 /// The `dsh/secrets` channel. [failure] is what every read and write says
 /// until a recover clears the file; [recoverFailure] what a recover says.

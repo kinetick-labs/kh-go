@@ -45,7 +45,7 @@ Future<void> _pump(
   Future<InventorySnapshot?> Function()? read,
   PluginBundle bundle = _bundle,
   HostRef host = HostRef.local,
-  Locale locale = AppLocale.zhCN,
+  Locale locale = AppLocale.en,
   Brightness brightness = Brightness.light,
   double width = 390,
   double scale = 1,
@@ -88,7 +88,7 @@ Future<void> _pump(
 
 void main() {
   setUpAll(loadTestFonts);
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   for (final fallback in [false, true]) {
     testWidgets('installed details read actual inventory status (old host: $fallback)', (tester) async {

@@ -1,12 +1,12 @@
 # dsh-go-example-quick
 
-English | [中文](README.md)
+English | [Chinese](README.md)
 
 A dsh-go native plugin example: two capsules above the composer and two items in a reply's long-press menu.
 
 | Where | Item | Does | How |
 |---|---|---|---|
-| Capsule | Summarize | Puts "总结上面的对话，列三条要点。" into the composer | A static `effect` in the manifest; the app runs it, no host code |
+| Capsule | Summarize | Puts "Summarize the conversation above and list three key points." into the composer | A static `effect` in the manifest; the app runs it, no host code |
 | Capsule | To English | Translates the clipboard with your default DSH model and puts the English into the composer | invoke → **deferred result**: shows "Translating", inserts the translation up to 60 s later; on a host without a model service it inserts a translation request instead |
 | Reply menu | Copy as MD | Copies the reply without its native cards (` ```dsh-ui `) | invoke → `copy` + `toast` |
 | Reply menu | Save note | Appends the reply to `notes/<today>.md` in the chat's working directory | invoke → writes on the host → `toast` |

@@ -76,7 +76,7 @@ class _Blocked extends _Unsupported {
 }
 
 void main() {
-  final zh = lookupL10n(AppLocale.zhCN);
+  final zh = lookupL10n(AppLocale.en);
   final en = lookupL10n(AppLocale.en);
 
   setUp(() => SharedPreferences.setMockInitialValues({}));

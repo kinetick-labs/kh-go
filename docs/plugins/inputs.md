@@ -55,7 +55,7 @@ A stepper adds or subtracts finite doubles and clamps the final value to its dec
 
 Password fields, `password`, `obscureText`, and password keyboard types are rejected. Input belongs to the plugin; never request system credentials in a plugin form.
 
-Date, time and dropdown pickers are host-controlled overlays opened by an explicit user tap. The app retains fixed “Plugin date”, “Plugin time” and “Plugin options” headings that plugins cannot replace; long option lists scroll below their heading. Their surfaces are explicitly opaque, with no additional surface tint, and their foregrounds match that exact background. These selectors do not request system authorization.
+Date, time and dropdown pickers are host-controlled overlays opened by an explicit user tap. The app retains fixed "Plugin date", "Plugin time" and "Plugin options" headings that plugins cannot replace; long option lists scroll below their heading. Their surfaces are explicitly opaque, with no additional surface tint, and their foregrounds match that exact background. These selectors do not request system authorization.
 
 ## Writable paths and payloads
 
@@ -94,7 +94,7 @@ A successful request acknowledges only drafts with the same local revision it ca
 
 This is ordering within one panel instance, not a transaction protocol across devices or panels. Existing data-stream revision rules still apply. Hosts with multiple writers must implement their own version or conflict checks. Closing or switching the panel instance releases drafts; existing invoke/deferred timeout and cancellation rules remain in force.
 
-Failure preserves drafts and shows “Not saved. Try again.” A short outage on the same host retains the open v2 panel, disables editing/submission and provides Retry. Editing resumes after a fresh view arrives. Only the currently open instance is retained; there is no cross-host or persistent draft store. Changing host, session or panel, or closing the instance, releases its drafts. Authoritative removal, disablement, degradation or panel removal also releases them. Disconnect cancels unsent changes and queued requests; reconnect does not replay them automatically. Removed fields cannot retain queued changes. Programmatic patches and emits never fire `onChange`, and a change event cannot launch a file picker.
+Failure preserves drafts and shows "Not saved. Try again." A short outage on the same host retains the open v2 panel, disables editing/submission and provides Retry. Editing resumes after a fresh view arrives. Only the currently open instance is retained; there is no cross-host or persistent draft store. Changing host, session or panel, or closing the instance, releases its drafts. Authoritative removal, disablement, degradation or panel removal also releases them. Disconnect cancels unsent changes and queued requests; reconnect does not replay them automatically. Removed fields cannot retain queued changes. Programmatic patches and emits never fire `onChange`, and a change event cannot launch a file picker.
 
 Each invocation also belongs to its initiating host, bridge object, stream connection and source surface read generation. Responses arriving after a host/bridge/reconnection change, a new view read, plugin disablement, or a session/panel change cannot apply patches, notifications, picker completion results or other effects. A valid response may advance its own generation through `refresh` and continue with its remaining effects. Connection changes clear busy markers; an older completion only removes its own marker. This applies to immediate and deferred results.
 
@@ -137,6 +137,6 @@ Limits: 256 UTF-16 units, 128 tokens, parse recursion depth 16, path segments 16
 | Existing total budget | 32 KiB / 120 nodes / 8 levels | 8 KiB / 40 nodes / 6 levels | 2 KiB / 8 nodes / 3 levels |
 | Direct children per container | 32 | 16 | — |
 
-See [view.schema.json](../../../sdk/plugin-kit/schema/view.schema.json) and [view specification §5](../../design/native-plugins-views.md#5-上限). `node sdk/plugin-kit/bin/check.mjs <plugin-directory> --load` checks registered host behavior and views; the F2 checker shares its diagnostic corpus with Dart.
+See [view.schema.json](../../../sdk/plugin-kit/schema/view.schema.json) and [view specification §5](../../design/native-plugins-views.md#5-limits). `node sdk/plugin-kit/bin/check.mjs <plugin-directory> --load` checks registered host behavior and views; the F2 checker shares its diagnostic corpus with Dart.
 
 When `caps.components` lacks the new names, return a v1 summary. `adaptView` supplies static text for inputs and expanded structure fallbacks; missing caps still mean v1. Include meaningful legacy content so an old interpreter does not receive a root containing only unknown children. Plugins without root `v: 2` retain their original parse and render paths.

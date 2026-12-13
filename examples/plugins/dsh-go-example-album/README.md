@@ -1,6 +1,6 @@
 # Sticker album: a chat-page Plugins sheet example
 
-[中文](README.md)
+[Chinese](README.md)
 
 A sticker panel on the chat page's Plugins sheet and in All features, showing four things of view v2: the gallery (`gallery`), the empty state (`emptyState`), the ring progress (`progress.shape: "ring"`) and the trend line (`metric.trend`), all in the palette the person picked in the app (`accent: "app"`). The stickers are four small pictures in the package (`assets/stickers/`); nothing goes online.
 

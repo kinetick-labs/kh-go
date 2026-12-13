@@ -398,7 +398,7 @@ void main() {
 
   testWidgets('English copy fits at 320 wide, 2x text', (tester) async {
     AppLocale.use(AppLocale.en);
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     for (final notice in [
       RiskNotices.phoneConfirmAlways,
       RiskNotices.appRule('Alipay', fromDeny: false),

@@ -21,7 +21,7 @@ import '../phone/support.dart' show FixedActiveHost, FixedHosts;
 void main() {
   setUpAll(loadTestFonts);
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   test('saved route is ready before first use and persists across provider recreation', () async {
     SharedPreferences.setMockInitialValues({VoiceSettingsController.preferenceKey: 'engine'});
@@ -43,7 +43,7 @@ void main() {
   });
 
   group('语音模型 on HarmonyOS', () {
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
     Future<void> page(
       WidgetTester tester,
       String os, {
@@ -198,7 +198,7 @@ void main() {
   }
 
   group('the HarmonyOS captions card', () {
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
 
     Future<void> card(WidgetTester tester, Future<SystemAsrReadiness> Function() probe) => tester.pumpWidget(
       ProviderScope(

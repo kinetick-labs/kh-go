@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../shell/golden_harness.dart';
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 
 String _json(String status, String effect, String evidence, bool dispatched, String code, [String message = '原生说明']) =>
     jsonEncode({
@@ -141,7 +141,7 @@ void main() {
       'Error: ${_json('failed', 'none', 'unknown', true, 'reminder_refused', '系统没有接受提醒。')}',
     );
     AppLocale.use(AppLocale.en);
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     final en = lookupL10n(AppLocale.en);
     expect(ToolView.of(view).phoneResult!.sentence, en.harmonyReminderRefused);
     expect(ToolView.of(view).phoneResult!.word, en.systemActionsNotRun);

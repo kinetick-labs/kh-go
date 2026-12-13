@@ -1251,7 +1251,7 @@ void main() {
     });
 
     test('every preview failure has its own sentence', () {
-      final l10n = lookupL10n(AppLocale.zhCN);
+      final l10n = lookupL10n(AppLocale.en);
       final sentences = {
         for (final code in [
           'workshop_preview_dimensions',

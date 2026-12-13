@@ -1,6 +1,6 @@
 # dsh-go-example-usage
 
-English | [中文](README.md)
+English | [Chinese](README.md)
 
 A dsh-go native plugin example: a status strip above the composer with the tokens used in this chat and today; tap it for the Usage panel.
 

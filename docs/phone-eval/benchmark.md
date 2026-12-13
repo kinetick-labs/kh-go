@@ -1,6 +1,6 @@
 # Discrete-event phone benchmark
 
-[中文](benchmark.md) · [Evaluation workflow](README.md)
+[Chinese](benchmark.md) · [Evaluation workflow](README.md)
 
 This document describes the current single-request benchmark. The four resources from before the launch-wait change remain available at [fixed commit b4870a01](https://github.com/ccch1mneyyy/dsh-Go/tree/b4870a01768e46016852cb8c54b162a70755e24e/app/android/app/src/test/resources/phone); current resources with the same names do not represent that historical run.
 
@@ -63,7 +63,7 @@ Tree changes and events are independent: a new tree can arrive silently, and eve
 | `keyboard-obscures` | Input hides a target; press Back before tapping it |
 | `mid-task-confirmation` | An ordinary action followed by a sensitive send action; the second confirmation waits 700 ms |
 | `read-shelf` / `read-order` | Read shelf P=17 and amber/stone/white in display order; both dispatch nothing |
-| `draft-save` | Enter synthetic draft LAB-青岚, save, and read fixture state showing one save and zero sends |
+| `draft-save` | Enter synthetic draft LAB-Qinglan, save, and read fixture state showing one save and zero sends |
 | `login-wall-handoff` | Hand off a login wall; real core observes the screen again after the user resumes |
 | `login-code-refused-handoff` | Real policy hard-refuses a code-field tap, then hands off; no input or dispatch |
 | `gate-send-denied` / `gate-delete-denied` | Real confirmation policy requests consent; fake user denial produces zero dispatches |
@@ -76,7 +76,7 @@ Tree changes and events are independent: a new tree can arrive silently, and eve
 
 The added reading, draft, login, confirmation and web flows derive from tune-case goals in `cases.json`. Collection, background routing and text boundaries are additional mechanism fixtures. No holdout result is used to claim generalization, and none of these simulated runs provides on-device acceptance evidence for [the case catalog](cases.json). Save counts, page state, takeover UI and answers still require independent device verification.
 
-Production `PhoneCore`, `PhoneTasks`, `SerialWorker`, `SafetyGate`, `ScreenFormat`, `ScreenDigest`, `CollectedItems`, observation comparison and pure OCR boundary/formatting code execute unchanged. `ScriptedPhoneDriver` replaces Android device interfaces and models the baseline main-screen capture pattern: target verification, action revalidation, post-action read and up to four sparse-tree retries spaced 400 ms apart. Action receipts explicitly say `Fixture … accepted.`; character totals are suitable for comparisons using the same fixture, not claims about a real app's response length.
+Production `PhoneCore`, `PhoneTasks`, `SerialWorker`, `SafetyGate`, `ScreenFormat`, `ScreenDigest`, `CollectedItems`, observation comparison and pure OCR boundary/formatting code execute unchanged. `ScriptedPhoneDriver` replaces Android device interfaces and models the baseline main-screen capture pattern: target verification, action revalidation, post-action read and up to four sparse-tree retries spaced 400 ms apart. Action receipts explicitly say `Fixture... accepted.`; character totals are suitable for comparisons using the same fixture, not claims about a real app's response length.
 
 Main-screen `collect` executes production `ScreenFormat.followList` and `CollectedItems.readPage`. Its adapter copies the complete-list loop in `MainScreenDriver.collect`, stopping after two pages add nothing, with a 1200 ms first-event deadline, 350 ms quiet interval, 3000 ms cap per scroll and an extra 800 ms pause after no additions. It does not exercise native node liveness, truncated captures, actuator rejection or cancellation races. The background fixture only copies `BackgroundDisplay.collect(max_pages=1)` cache semantics, using the main-screen pure formatter for its synthetic list. Actual `BackgroundTree` serialization, background scrolling and virtual-display lifecycle do not run; a `b` prefix does not establish background isolation.
 

@@ -213,7 +213,7 @@ void main() {
   setUpAll(loadTestFonts);
 
   group('自动化任务 on HarmonyOS', () {
-    final note = lookupL10n(AppLocale.zhCN).harmonySchedulesLocal;
+    final note = lookupL10n(AppLocale.en).harmonySchedulesLocal;
 
     Future<void> schedules(WidgetTester tester, {required String os, HostRef host = HostRef.local}) => _pump(
       tester,

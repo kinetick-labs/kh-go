@@ -151,7 +151,7 @@ void main() {
         pluginConfigLayout(form, query: 'max').sections.expand((s) => s.fields).length,
       );
       AppLocale.use(AppLocale.en);
-      addTearDown(() => AppLocale.use(AppLocale.zhCN));
+      addTearDown(() => AppLocale.use(AppLocale.en));
       final english = cachedPluginConfigLayout(form);
       expect(english, isNot(same(layout)));
       expect(english.sections.map((s) => s.title), contains('Network'));

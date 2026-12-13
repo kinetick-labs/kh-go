@@ -79,7 +79,7 @@ Future<UnpackingRuntime> _pump(
 }) async {
   final fake = UnpackingRuntime(runtime);
   if (english) AppLocale.use(AppLocale.en);
-  addTearDown(() => AppLocale.use(AppLocale.zhCN));
+  addTearDown(() => AppLocale.use(AppLocale.en));
   tester.view.devicePixelRatio = 2;
   tester.view.physicalSize = size * 2;
   tester.view.padding = const FakeViewPadding(top: 32 * 2, bottom: 24 * 2);
@@ -90,7 +90,7 @@ Future<UnpackingRuntime> _pump(
   await tester.pumpWidget(
     _app(
       home,
-      locale: english ? AppLocale.en : AppLocale.zhCN,
+      locale: english ? AppLocale.en : AppLocale.en,
       overrides: [localRuntimeProvider.overrideWith(() => fake), ...overrides],
     ),
   );

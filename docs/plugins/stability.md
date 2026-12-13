@@ -1,6 +1,6 @@
 # Stability promises
 
-[中文](../stability.md)
+[Chinese](../stability.md)
 
 Before you write a plugin, you should know what you can rely on and what happens when your plugin fails.
 
@@ -18,7 +18,7 @@ Before you write a plugin, you should know what you can rely on and what happens
 
 - Exact pixels, spacing and motion. These belong to the app and may change at any time, so don't depend on a size.
 - The order plugins appear in.
-- That a place shows at all. The person can turn it off, and the host or app version may not have it. Check with `hasSurface(caps, …)` and plan for it being absent.
+- That a place shows at all. The person can turn it off, and the host or app version may not have it. Check with `hasSurface(caps,...)` and plan for it being absent.
 
 ## Limits
 

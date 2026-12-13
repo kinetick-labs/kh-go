@@ -46,10 +46,10 @@ RuntimeFailure launchFailure({bool safe = false}) => RuntimeFailure.fromMap({
 
 void main() {
   setUp(() {
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     SharedPreferences.setMockInitialValues({});
   });
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   test('launch failure crosses the native bridge without blaming memory or plugins', () {
     for (final safe in [false, true]) {
@@ -96,7 +96,7 @@ void main() {
     expect(runtime.stops, 0);
   });
 
-  for (final locale in [AppLocale.zhCN, AppLocale.en]) {
+  for (final locale in [AppLocale.en, AppLocale.en]) {
     for (final brightness in Brightness.values) {
       for (final scale in [1.0, 1.3, 2.0]) {
         testWidgets('launch recovery fits 320dp / $locale / $brightness / $scale', (tester) async {

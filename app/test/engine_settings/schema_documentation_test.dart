@@ -29,7 +29,7 @@ String heading(String fixture, String path) =>
     schemaDocumentation(SchemaNode.fromJson(catalogFixture(fixture)), 'en').singleWhere((e) => e.path == path).heading;
 
 void main() {
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   test('headings name the place in words, never the raw schema path', () {
     const voice = 'goodandready-dsh-voice-0.9.42';
@@ -48,7 +48,7 @@ void main() {
   test('documentation toolbar title follows the generated app locale', () {
     AppLocale.use(AppLocale.en);
     expect(schemaDocumentationLabel, 'Field descriptions');
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     expect(schemaDocumentationLabel, '字段说明');
   });
 
@@ -205,7 +205,7 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      for (final locale in [AppLocale.zhCN, AppLocale.en]) {
+      for (final locale in [AppLocale.en, AppLocale.en]) {
         testWidgets('i18n Markdown sheet ${locale.languageCode} ${brightness.name} $scale', (tester) async {
           AppLocale.use(locale);
           tester.view.devicePixelRatio = 1;

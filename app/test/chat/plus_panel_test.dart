@@ -25,7 +25,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../phone/support.dart';
 import 'support/harness.dart';
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 
 class _Actions extends SystemActionsController {
   _Actions(this.enabled);

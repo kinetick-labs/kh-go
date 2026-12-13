@@ -3,7 +3,7 @@ import 'package:dsh_app/ui/remote/devices_page.dart';
 import 'package:dsh_client/dsh_client.dart' show DeviceBrowserInfo, DeviceInfo;
 import 'package:flutter_test/flutter_test.dart';
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 
 DeviceInfo _device({String kind = 'unknown', String? model, DeviceBrowserInfo? browser}) =>
     DeviceInfo(id: 'd', kind: kind, secure: true, states: const [], model: model, browser: browser);

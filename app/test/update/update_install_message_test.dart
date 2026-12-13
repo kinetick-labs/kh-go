@@ -4,10 +4,10 @@ import 'package:dsh_app/ui/update/update_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   test('Chinese unknown outcome does not claim cancellation or native submission', () {
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     expect(describeUpdateProblem(UpdateProblem.installUnconfirmed), (
       '尚未确认安装结果',
       '安装包已保留。可先检查系统提示，再重试或用系统安装器打开。',

@@ -96,7 +96,7 @@ void main() {
       overrides: [
         updateHttpProvider.overrideWithValue(http),
         updateInstallerProvider.overrideWithValue(installer),
-        updateSourcesProvider.overrideWithValue(buildUpdateSources(mirror: _origin, accelerators: 'https://ghfast.top/,https://gh-proxy.com/')),
+        updateSourcesProvider.overrideWithValue(buildUpdateSources(mirror: updateDownloadOrigin, accelerators: 'https://ghfast.top/,https://gh-proxy.com/')),
         updateClockProvider.overrideWithValue(() => DateTime(2026, 11, 2, 9)),
         updateFlavorNameProvider.overrideWithValue('arm64'),
         updateDirectoryProvider.overrideWithValue(() async => downloads()),

@@ -26,7 +26,7 @@ import '../phone/support.dart' show FixedActiveHost, FixedHosts;
 import '../safe_mode/support.dart' show FakeBridge, failedAt;
 import '../shell/golden_harness.dart';
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 final _en = lookupL10n(AppLocale.en);
 const _receipt = 'engine_reset_receipt';
 

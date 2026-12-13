@@ -1,6 +1,6 @@
 # Preview view JSON locally
 
-[中文](../preview.md)
+[Chinese](../preview.md)
 
 The checker reports problems by path. To inspect actual layout, the repository's preview command runs the App's `PluginView` and renders static view JSON plus a data snapshot into light and dark PNGs. It uses the App's Flutter parser, components and themes. It does not start DSH, load plugin JavaScript or send actions.
 

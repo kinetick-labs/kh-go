@@ -57,7 +57,7 @@ AppUpdateState _ready({SelfUpdatePending pending = const SelfUpdatePending(), bo
 );
 
 void main() {
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   Future<_Update> pump(WidgetTester tester, AppUpdateState state, {bool english = false}) async {
     if (english) useEnglish();

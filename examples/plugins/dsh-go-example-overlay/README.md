@@ -1,6 +1,6 @@
 # Web overlay and three-slot example
 
-[中文](README.md)
+[Chinese](README.md)
 
 A web-only DSH plugin: one draggable, tap-to-count button and three common long-tail slots. It declares no native `dshGo` contributions, adds no native `pets` / `bubbles` / `actions` protocol and cannot float across apps.
 

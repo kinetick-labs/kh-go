@@ -19,10 +19,10 @@ const _request = ApprovalRequest(
 );
 
 void main() {
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   for (final (locale, shown, hidden) in [
-    (AppLocale.zhCN, '需要联网', 'Network access is required'),
+    (AppLocale.en, '需要联网', 'Network access is required'),
     (AppLocale.en, 'Network access is required', '需要联网'),
   ]) {
     testWidgets('$locale: card and notification agree', (tester) async {

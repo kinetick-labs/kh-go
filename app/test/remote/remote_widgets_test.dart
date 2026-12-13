@@ -274,7 +274,7 @@ void main() {
   });
 
   group('where the password is kept', () {
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
     Future<void> form(WidgetTester tester, String os) async {
       usePhoneSurface(tester);
       tester.view.physicalSize = const Size(390 * 2, 2400 * 2);

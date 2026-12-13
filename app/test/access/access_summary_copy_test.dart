@@ -7,7 +7,7 @@ import 'package:dsh_app/ui/settings/index/spots.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  for (final locale in [AppLocale.zhCN, AppLocale.en]) {
+  for (final locale in [AppLocale.en, AppLocale.en]) {
     test('summary paths follow the settings hub: ${locale.languageCode}', () {
       final l10n = lookupL10n(locale);
       String way(SettingsPageId id) => SettingsIndex.path(SettingsIndex.entry(id), l10n).join(' › ');

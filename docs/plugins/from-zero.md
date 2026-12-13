@@ -1,6 +1,6 @@
 # From an empty directory to the market: a native tool-card plugin
 
-[中文](../from-zero.md)
+[Chinese](../from-zero.md)
 
 Build an installable DSH plugin from an empty directory. It counts Unicode code points, UTF-8 bytes and lines, displays a native card in dsh-go, and keeps an ordinary tool result for the model and the DSH web client. The example does not make network requests, write files or read the clipboard. Its output contains counts only.
 
@@ -92,12 +92,12 @@ export function metricsView(value) {
   const en = value.language === 'en'
   return {
     type: 'stack',
-    title: en ? 'Text metrics' : '文本统计',
+    title: en? 'Text metrics': 'Text metrics',
     children: [
-      { type: 'metric', label: en ? 'Code points' : '码点', value: value.codePoints },
-      { type: 'metric', label: en ? 'UTF-8 bytes' : 'UTF-8 字节', value: value.utf8Bytes },
-      { type: 'metric', label: en ? 'Lines' : '行', value: value.lines },
-      { type: 'text', text: en ? 'Code points are not grapheme clusters.' : '码点数不等于肉眼看到的字形数。', tone: 'muted' },
+      { type: 'metric', label: en? 'Code points': 'Code points', value: value.codePoints },
+      { type: 'metric', label: en? 'UTF-8 bytes': 'UTF-8 bytes', value: value.utf8Bytes },
+      { type: 'metric', label: en? 'Lines': 'Lines', value: value.lines },
+      { type: 'text', text: en? 'Code points are not grapheme clusters.': 'Code point count is not the number of visible glyphs.', tone: 'muted' },
     ],
   }
 }
@@ -213,14 +213,14 @@ test('a broken or oversized card does not fail the tool result', () => {
 
 <!-- file: README.md -->
 ```markdown
-# Text metrics / 文本统计
+# Text metrics / Text metrics
 
 The `text_metrics` tool counts Unicode code points, UTF-8 bytes and lines.
 It does not store the input or make network requests. dsh-go shows a native
 card; the DSH web client keeps the ordinary text result.
 
-`text_metrics` 统计码点、UTF-8 字节和行数，不保存输入、不发网络请求。
-码点不是字形；空文本为0行。输入上限8000个UTF-16码元。
+`text_metrics` counts code points, UTF-8 bytes and lines; it does not store input or make network requests.
+Code points are not graphemes; empty text has 0 lines. Input limit is 8000 UTF-16 code units.
 
 Development baseline: DSH and dsh-tools 0.3.0-rc.1; host Node ^24.22.3 || >=26.13.1. Supports DSH >=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0.
 Run `npm install --ignore-scripts` and `npm test` before installing this local bundle.
@@ -275,7 +275,7 @@ dsh plugin --profile web add "$DSH_TUTORIAL_PLUGIN_DIR"
 dsh --profile web --dump-config
 ```
 
-`--dump-config` confirms that the bundle layer composes; it does not prove that the JavaScript entry point loaded. Check loading in the running `web` profile as well, or start it with `dsh web`. Ask the model to call `text_metrics` with two lines, “你好” and “A”. The ordinary result and the native card should both appear.
+`--dump-config` confirms that the bundle layer composes; it does not prove that the JavaScript entry point loaded. Check loading in the running `web` profile as well, or start it with `dsh web`. Ask the model to call `text_metrics` with two lines, "Hello" and "A". The ordinary result and the native card should both appear.
 
 | Host | Where to install and check |
 |---|---|

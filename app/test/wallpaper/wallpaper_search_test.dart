@@ -7,7 +7,7 @@ import 'package:dsh_app/ui/settings/search/settings_search.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final zh = lookupL10n(AppLocale.zhCN);
+  final zh = lookupL10n(AppLocale.en);
   final en = lookupL10n(AppLocale.en);
   List<String> ids(String q) => [
     for (final h in searchSettings(q, spots: SettingsIndex.spots, features: featureSections, zh: zh, en: en))

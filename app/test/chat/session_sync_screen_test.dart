@@ -136,7 +136,7 @@ void main() {
   }
 
   for (final (locale, reason) in const [
-    (AppLocale.zhCN, '对话同步中断：当前引擎不兼容此对话格式，请导出诊断包排查'),
+    (AppLocale.en, '对话同步中断：当前引擎不兼容此对话格式，请导出诊断包排查'),
     (
       AppLocale.en,
       'Chat sync interrupted: This engine can’t read this chat’s log format. Export diagnostics to check.',
@@ -144,7 +144,7 @@ void main() {
   ]) {
     testWidgets('unsupported history shows its reason before the first snapshot: $locale', (tester) async {
       AppLocale.use(locale);
-      addTearDown(() => AppLocale.use(AppLocale.zhCN));
+      addTearDown(() => AppLocale.use(AppLocale.en));
       final h = await _start(tester, runtime: _RuntimeSpy(), initialSnapshot: false);
       tester.view.physicalSize = const Size(640, 1688);
       tester.platformDispatcher.textScaleFactorTestValue = 1.3;

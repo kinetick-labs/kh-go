@@ -159,13 +159,13 @@ Before the first automatic fitting, the app shows a card explaining what would b
 |---|---|---|
 | `adapter` | Only `1` | Anything else drops the whole adapter |
 | `params` | One of 18 standard names → `{id, scale?, offset?}`; `id` is a string or a list of co-driven ids | ids must exist in the probe and not be protected; `scale` finite non-zero, \|scale\|≤1000; `offset` finite, \|offset\|≤1000; invalid values drop that item; lists are de-duplicated |
-| `emotions` | `calm/happy/shy/sad/angry/surprised/confused/smug/sleepy/worried` → `{face?, expression?, ...}` | `face` only the 18 standard parameters, clamped to their semantic ranges; `ParamEyeLOpen/ROpen` are **not** accepted (the blink pass overwrites them); `expression` needs an app-verified effect and the default evidence list is empty, so it won't be written |
+| `emotions` | `calm/happy/shy/sad/angry/surprised/confused/smug/sleepy/worried` → `{face?, expression?,...}` | `face` only the 18 standard parameters, clamped to their semantic ranges; `ParamEyeLOpen/ROpen` are **not** accepted (the blink pass overwrites them); `expression` needs an app-verified effect and the default evidence list is empty, so it won't be written |
 | `actions` | 12 action names → `{motion}` | `motion` likewise needs verified evidence; empty by default |
 | `zones` | `{id, from, to, xFrom?, xTo?}` | Only copies of geometry already in the probe; `zones: []` is refused (an empty array cannot turn the default zones off) |
-| `tail` | Parameter ids | Must exist, and be on the tail list or named like a tail (`tail`/尾巴/尻尾) |
+| `tail` | Parameter ids | Must exist, and be on the tail list or named like a tail (`tail`/tail/tail) |
 | `notes` | One Chinese sentence | Up to 60 Unicode characters |
 
-Semantics: `set(v) = clamp(v*scale + offset, nativeMin, nativeMax)`; `add(d) = clamp(currentNative + d*scale, …)` — **add doesn't apply offset**. Defaults `scale=1, offset=0`. An eye maximum of 2 means it can open wider; a normal open eye is still 1, so don't convert ranges mechanically. An `id` list is only for targets that share semantics, direction and unit under one affine transform; mixing a closing and an opening eye in one list is refused.
+Semantics: `set(v) = clamp(v*scale + offset, nativeMin, nativeMax)`; `add(d) = clamp(currentNative + d*scale,...)` — **add doesn't apply offset**. Defaults `scale=1, offset=0`. An eye maximum of 2 means it can open wider; a normal open eye is still 1, so don't convert ranges mechanically. An `id` list is only for targets that share semantics, direction and unit under one affine transform; mixing a closing and an opening eye in one list is refused.
 
 ### 4.3 What the AI fitting will **not** do (avoid these when authoring by hand)
 
@@ -185,10 +185,10 @@ Semantics: `set(v) = clamp(v*scale + offset, nativeMin, nativeMax)`; `add(d) = c
 `.exp3.json` and `.motion3.json` files are listed on the app's **Moves and faces** page:
 
 - Each one can be switched on/off, **renamed**, and previewed with **Try it**.
-- Switched-on ones are taught to the AI as marks: `[表情:name]` / `[动作:name]` (up to 24 expressions and 24 motions, in list order), and she uses them in replies.
+- Switched-on ones are taught to the AI as marks: `[expression:name]` / `[motion:name]` (up to 24 expressions and 24 motions, in list order), and she uses them in replies.
 - Default-on heuristics: the name reads as a word (at least two letters/Han characters), an expression name doesn't look like watermark/hide/switch, and a motion name doesn't start with `idle`.
 
-**Author advice**: give `.exp3.json`/`.motion3.json` meaningful file names and `Name`s (`wave`, `blush`, `挥手`), not `01` or `X X`; don't turn outfit/visibility switches into expressions; keep idle loops out of the expression/motion lists.
+**Author advice**: give `.exp3.json`/`.motion3.json` meaningful file names and `Name`s (`wave`, `blush`, `waving`), not `01` or `X X`; don't turn outfit/visibility switches into expressions; keep idle loops out of the expression/motion lists.
 
 ## 6. Author self-checks
 

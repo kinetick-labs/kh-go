@@ -57,10 +57,10 @@ LocalRuntimeState _state(RuntimeStatus status) => LocalRuntimeState(loaded: true
 
 void main() {
   setUp(() {
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     SharedPreferences.setMockInitialValues({});
   });
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   Future<RecordingRuntime> pump(
     WidgetTester tester,
@@ -143,7 +143,7 @@ void main() {
   });
 
   test('the known integer storage message retains both localized numeric values', () {
-    for (final locale in [AppLocale.zhCN, AppLocale.en]) {
+    for (final locale in [AppLocale.en, AppLocale.en]) {
       AppLocale.use(locale);
       expect(
         humanizeRuntimeError('install failed: 存储空间不足：需要约 640 MB，当前可用 212 MB'),
@@ -154,7 +154,7 @@ void main() {
   });
 
   test('storage-like private text cannot escape through the existing error mapper', () {
-    for (final locale in [AppLocale.zhCN, AppLocale.en]) {
+    for (final locale in [AppLocale.en, AppLocale.en]) {
       AppLocale.use(locale);
       for (final raw in [
         'start failed: 存储空间不足 token=$_private',
@@ -371,7 +371,7 @@ void main() {
     );
   });
 
-  for (final locale in [AppLocale.zhCN, AppLocale.en]) {
+  for (final locale in [AppLocale.en, AppLocale.en]) {
     testWidgets('failed-cleanup banner stays readable with large text in $locale', (tester) async {
       AppLocale.use(locale);
       await pump(tester, _status(safe: true), home: banner, scale: 2, narrow: true);

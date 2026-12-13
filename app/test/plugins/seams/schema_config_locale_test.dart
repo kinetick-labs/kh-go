@@ -2,7 +2,6 @@ import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/plugins/seams/seams.dart';
 import 'package:dsh_app/state/engine_settings_state.dart';
 import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/locale_state.dart';
 import 'package:dsh_app/state/plugin_config/plugin_config_state.dart';
 import 'package:dsh_app/ui/common/list_page_row.dart';
 import 'package:dsh_app/ui/plugins/config/plugin_config_page.dart';
@@ -114,7 +113,6 @@ Future<ProviderContainer> _pump(WidgetTester tester, List<String> namespaces, {b
     ],
   );
   addTearDown(container.dispose);
-  await container.read(appLanguageProvider.notifier).set(AppLanguage.en);
   // The independent settings read can already have schemas when the first
   // plugin-config catalog read fails; keep that failure visible on the page.
   await container.read(engineSettingsProvider.future);
@@ -123,7 +121,7 @@ Future<ProviderContainer> _pump(WidgetTester tester, List<String> namespaces, {b
       container: container,
       child: Consumer(
         builder: (context, ref, child) {
-          final locale = ref.watch(appLanguageProvider).locale!;
+          const locale = AppLocale.en;
           AppLocale.use(locale);
           return MaterialApp(
             theme: withTestFonts(buildLightTheme()),
@@ -148,47 +146,33 @@ Finder _rows() => find.descendant(of: find.byType(SchemaConfigSeat), matching: f
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   testWidgets('a failed catalog keeps the localized bundle title and the visible read failure', (tester) async {
     final container = await _pump(tester, [_first]);
-    for (final (language, title) in [(AppLanguage.en, 'Plugin settings'), (AppLanguage.zh, '插件设置')]) {
-      await container.read(appLanguageProvider.notifier).set(language);
-      await tester.pumpAndSettle();
-      expect(container.read(pluginConfigProvider).hasError, isTrue);
-      expect(container.read(pluginConfigProvider).isLoading, isFalse);
-      await tester.scrollUntilVisible(_rows().first, 150, scrollable: find.byType(Scrollable).first);
-      expect(_rows(), findsOneWidget);
-      await tester.tap(_rows());
-      await tester.pumpAndSettle();
-      final page = tester.widget<PluginConfigPage>(find.byType(PluginConfigPage));
-      expect((page.ns, page.title), (_first, title));
-      expect(find.text(title), findsWidgets);
-      expect(find.text(lookupL10n(language.locale!).engineSettingsReadFailed), findsOneWidget);
-      expect(container.read(pluginConfigProvider).hasError, isTrue);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-    }
+    expect(container.read(pluginConfigProvider).hasError, isTrue);
+    expect(container.read(pluginConfigProvider).isLoading, isFalse);
+    await tester.scrollUntilVisible(_rows().first, 150, scrollable: find.byType(Scrollable).first);
+    expect(_rows(), findsOneWidget);
+    await tester.tap(_rows());
+    await tester.pumpAndSettle();
+    final page = tester.widget<PluginConfigPage>(find.byType(PluginConfigPage));
+    expect((page.ns, page.title), (_first, 'Plugin settings'));
+    expect(find.text('Plugin settings'), findsWidgets);
+    expect(find.text(lookupL10n(AppLocale.en).engineSettingsReadFailed), findsOneWidget);
+    expect(container.read(pluginConfigProvider).hasError, isTrue);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('a settings tile opens namespace groups in the current app language', (tester) async {
     final container = await _pump(tester, [_first, _second], settingsSection: true);
-    for (final (language, titles) in [
-      (AppLanguage.en, ['First entry', 'Second entry']),
-      (AppLanguage.zh, ['第一项', '第二项']),
-    ]) {
-      await container.read(appLanguageProvider.notifier).set(language);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(PluginSettingsTile));
-      await tester.pumpAndSettle();
-      expect(tester.widget<PluginSeatPage>(find.byType(PluginSeatPage)).request.slot, Slots.settingsSection);
-      expect(tester.widget<SchemaConfigSeat>(find.byType(SchemaConfigSeat)).placement, SeatPlacement.page);
-      for (final title in titles) {
-        expect(find.descendant(of: find.byType(SchemaConfigSeat), matching: find.text(title)), findsOneWidget);
-      }
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
+    expect(container, isNotNull);
+    await tester.tap(find.byType(PluginSettingsTile));
+    await tester.pumpAndSettle();
+    expect(tester.widget<PluginSeatPage>(find.byType(PluginSeatPage)).request.slot, Slots.settingsSection);
+    expect(tester.widget<SchemaConfigSeat>(find.byType(SchemaConfigSeat)).placement, SeatPlacement.page);
+    for (final title in ['First entry', 'Second entry']) {
+      expect(find.descendant(of: find.byType(SchemaConfigSeat), matching: find.text(title)), findsOneWidget);
     }
     expect(tester.takeException(), isNull);
   });

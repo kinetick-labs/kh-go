@@ -1,36 +1,36 @@
-# 鸿蒙插件静态兼容性扫描
+# HarmonyOS Plugin Static Compatibility Scan
 
-对实际 npm 原包或固定安装树做只读静态筛查（检查原生二进制/编译输入、`child_process`、Wasm、`bin` 与生命周期脚本），不执行任何包内 JS/脚本/二进制，拒绝符号链接，并沿用 tarball 大小与 SHA-512 校验。
+Performs a read-only static screening of the actual original npm package or a fixed installation tree (checks native binaries/compilation inputs, `child_process`, Wasm, `bin`, and lifecycle scripts), without executing any JS/scripts/binaries inside the package, rejects symbolic links, and follows the tarball size and SHA-512 verification.
 
-## 判定边界（目标环境：OpenHarmony arm64 / Node 24.22.1 `--jitless` / 无 Wasm / 无外部进程）
+## Decision boundaries (target environment: OpenHarmony arm64 / Node 24.22.1 `--jitless` / no Wasm / no external processes)
 
-| 状态 | 含义 | 非结论边界 |
+| Status | Meaning | Non-conclusion boundary |
 |---|---|---|
-| `usable` | 已扫描范围未命中五类阻断；安装树模式同时核对了全部必需依赖 | 不代表已真机通过或无动态加载 |
-| `partial` | 存在功能受限、未核必需依赖或证据缺口 | 不保证必有可用子集 |
-| `unavailable` | manifest 明确排除目标 `os`/`cpu`，或无替代入口且唯一 `main` 为原生/Wasm | 不代表已实测真机崩溃 |
+| `usable` | The scanned scope did not hit any of the five blocking categories; installation tree mode also verified all required dependencies | Does not mean it has passed on a real device or has no dynamic loading |
+| `partial` | Functionality is limited, required dependencies were not verified, or there are evidence gaps | Does not guarantee a usable subset exists |
+| `unavailable` | The manifest explicitly excludes the target `os`/`cpu`, or there is no alternative entry and the only `main` is native/Wasm | Does not mean a crash on a real device has been actually tested |
 
-- 所有报告固定带 `deviceValidated: false`、文件 SHA-256 与最多 12 处源码定位，并区分 `ownStatus` 与含依赖的最终 `status`。
-- 单包模式如实列出未遍历的 `dependencies` / 必需 peers；安装树模式按 `node_modules` 向上规则遍历完整必需闭包（去重循环、校验 semver），不联网解析也不纳管可选依赖。
-- 扫描结果由可信构建器写入 `dsh-go.json`（`plugins[name].platforms.ohos`）与格式 1 `index.json`（`metadata.platforms.ohos`）；作者提交的 `plugins/*.json` 不允许自填此字段。
+- All reports always include `deviceValidated: false`, file SHA-256, and at most 12 source locations, and distinguish `ownStatus` from the final `status` including dependencies.
+- Single-package mode truthfully lists untraversed `dependencies` / required peers; installation tree mode traverses the complete required closure according to the `node_modules` upward rule (deduplicating cycles, validating semver), does not resolve over the network, and does not manage optional dependencies.
+- Scan results are written by a trusted builder to `dsh-go.json` (`plugins[name].platforms.ohos`) and format 1 `index.json` (`metadata.platforms.ohos`); `plugins/*.json` submitted by authors are not allowed to fill in this field themselves.
 
-## CLI 与测试命令
+## CLI and test commands
 
-在 `market/` 下运行（先 `npm ci --ignore-scripts`，输出路径须尚不存在）：
+Run under `market/` (first `npm ci --ignore-scripts`, and the output path must not already exist):
 
 ```sh
-# 单个已展开包（不遍历 node_modules）
+# A single unpacked package (does not traverse node_modules)
 node scripts/ohos-scan-cli.mjs --package /abs/package-dir --out /abs/package-report.json
 
-# npm 原始 tarball（需提供精确 SHA-512 SRI）
+# npm original tarball (exact SHA-512 SRI must be provided)
 node scripts/ohos-scan-cli.mjs --tarball /abs/package.tgz --integrity 'sha512-...' --out /abs/tarball-report.json
 
-# 固定运行时安装树（输出 all-packages.json 与 bundled.json）
+# Fixed runtime installation tree (outputs all-packages.json and bundled.json)
 node scripts/ohos-scan-cli.mjs --installed /abs/runtime-root --out /abs/bundled-report
 
-# 为既有 sidecar 应用版本与完整性绑定的平台数据补丁
+# Applies a platform data patch that binds version and integrity to an existing sidecar
 node scripts/ohos-scan-cli.mjs --apply-sidecar /abs/dsh-go.json --data platforms/ohos-2026-11-02.json --out /abs/new-dsh-go.json
 
-# 运行离线测试套件
+# Run the offline test suite
 node --test --test-isolation=none
 ```

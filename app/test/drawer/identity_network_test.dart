@@ -86,7 +86,7 @@ Future<ProviderContainer> _pump(
 }
 
 void main() {
-  setUp(() => AppLocale.use(AppLocale.zhCN));
+  setUp(() => AppLocale.use(AppLocale.en));
 
   for (final path in RelayPath.values) {
     testWidgets('host icon opens confirmed ${path.name} details; name still switches hosts', (tester) async {

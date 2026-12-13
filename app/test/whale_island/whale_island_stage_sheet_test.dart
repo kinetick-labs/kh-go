@@ -100,7 +100,7 @@ void main() {
     openedUrls = [];
   });
 
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   testWidgets(
     '360° stage applies DNA config, switches moods and cameras, and disposes cleanly',
@@ -151,7 +151,7 @@ void main() {
           container: container,
           child: MaterialApp(
             theme: withTestFonts(buildDarkTheme()),
-            locale: AppLocale.zhCN,
+            locale: AppLocale.en,
             supportedLocales: AppLocale.supported,
             localizationsDelegates: L10n.localizationsDelegates,
             home: WhaleIslandStageSheet(
@@ -338,7 +338,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: withTestFonts(buildDarkTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: WhaleIslandStageSheet(
@@ -425,7 +425,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: withTestFonts(buildDarkTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: WhaleIslandStageSheet(stageBuilder: (_, _, events) => _ReadyStage(events: events)),
@@ -485,7 +485,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: const Scaffold(body: SingleChildScrollView(child: StargazerPlaqueCard())),
@@ -542,7 +542,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: const Scaffold(body: SingleChildScrollView(child: StargazerPlaqueCard())),
@@ -603,7 +603,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: const Scaffold(body: SingleChildScrollView(child: StargazerPlaqueCard())),
@@ -663,7 +663,7 @@ void main() {
           container: container,
           child: MaterialApp(
             theme: withTestFonts(buildLightTheme()),
-            locale: AppLocale.zhCN,
+            locale: AppLocale.en,
             supportedLocales: AppLocale.supported,
             localizationsDelegates: L10n.localizationsDelegates,
             home: WhaleIslandStageSheet(
@@ -711,7 +711,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: WhaleIslandStageSheet(stageBuilder: (_, _, events) => _ReadyStage(events: events)),

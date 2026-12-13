@@ -14,9 +14,9 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
   });
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   for (final (code, reason) in const [
     ('gateway/service-unavailable', serviceReason),

@@ -128,7 +128,7 @@ void main() {
   });
 
   test('Chinese and English searches find the interface row', () {
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
     final en = lookupL10n(AppLocale.en);
     for (final query in ['聊天建议', '起始页', 'chat suggestions', 'start page']) {
       final hits = searchSettings(query, spots: SettingsIndex.spots, features: featureSections, zh: zh, en: en);

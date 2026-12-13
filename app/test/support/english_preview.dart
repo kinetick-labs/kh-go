@@ -10,7 +10,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/locale_state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,7 +18,6 @@ bool get englishPreview => Platform.environment['DSH_TEST_LANG'] == 'en';
 
 void setUpEnglishPreview() {
   if (!englishPreview) return;
-  AppLanguageController.initial = AppLanguage.en;
   AppLocale.use(AppLocale.en);
   final out = Platform.environment['DSH_TEST_GOLDEN_OUT'];
   final current = goldenFileComparator;
@@ -54,7 +52,7 @@ class _PreviewComparator extends GoldenFileComparator {
 /// English UI for one test: appL10n in English until the test ends.
 void useEnglish() {
   AppLocale.use(AppLocale.en);
-  addTearDown(() => AppLocale.use(englishPreview ? AppLocale.en : AppLocale.zhCN));
+  addTearDown(() => AppLocale.use(englishPreview ? AppLocale.en : AppLocale.en));
 }
 
 /// [child] laid out as English text (the paragraph locale picks Latin

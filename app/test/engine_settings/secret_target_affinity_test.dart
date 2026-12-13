@@ -176,7 +176,7 @@ void main() {
 
   test('stale-target explanation follows English app locale', () async {
     AppLocale.use(AppLocale.en);
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     final host = targetHost();
     final container = await start(host);
     final controller = container.read(engineSettingsProvider.notifier);

@@ -646,7 +646,7 @@ void main() {
   });
 
   testWidgets('a language switch reaches the kept rows', (tester) async {
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     final h = PendingNoticeHarness();
     addTearDown(h.dispose);
     await h.mount(tester);

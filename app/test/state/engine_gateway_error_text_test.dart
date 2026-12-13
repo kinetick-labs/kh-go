@@ -13,9 +13,9 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
   });
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   // The main45 real Host probe with duplicate workspace paths returned this
   // error for session/create. HTTP login had succeeded. No credentials or

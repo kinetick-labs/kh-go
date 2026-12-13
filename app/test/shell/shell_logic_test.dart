@@ -311,7 +311,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
 
     testWidgets('on HarmonyOS: stay here, no notification promised', (tester) async {
       await setup(tester, 'ohos', waiting: true);

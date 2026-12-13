@@ -53,7 +53,7 @@ class _Bundles extends InstalledPluginsController {
 
 Future<({ProviderContainer container, _Runtime runtime})> _pump(
   WidgetTester tester, {
-  Locale locale = AppLocale.zhCN,
+  Locale locale = AppLocale.en,
   Brightness brightness = Brightness.light,
   HostRef host = HostRef.local,
   PluginBundle bundle = _bundle,
@@ -111,7 +111,7 @@ Future<({ProviderContainer container, _Runtime runtime})> _pump(
 
 void main() {
   setUpAll(loadTestFonts);
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   testWidgets('an installed local source exposes reload through the actual detail sheet', (tester) async {
     final carrier = FakePluginCarrier();

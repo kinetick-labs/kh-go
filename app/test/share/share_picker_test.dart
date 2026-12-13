@@ -160,7 +160,7 @@ void main() {
   });
 
   testWidgets('a row\'s line follows its pictures and the language', (tester) async {
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     final images = <ImageAttachment>[];
     final prompt = UserChatItem(seq: 1, time: DateTime(2026), text: '帮我调一下', images: images, files: const []);
     Future<void> show() => tester.pumpWidget(

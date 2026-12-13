@@ -341,7 +341,7 @@ void main() {
 
     testWidgets('English: the page and its bar', (tester) async {
       AppLocale.use(AppLocale.en);
-      addTearDown(() => AppLocale.use(AppLocale.zhCN));
+      addTearDown(() => AppLocale.use(AppLocale.en));
       await _open(tester, 'speech-to-text-sensevoice', sampleConfigApi());
       expect(find.text('On-device recognition'), findsWidgets);
       expect(find.text('Model precision'), findsOneWidget);

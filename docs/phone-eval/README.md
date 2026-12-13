@@ -1,6 +1,6 @@
 # Phone task evaluation v1
 
-[中文](README.md)
+[Chinese](README.md)
 
 This is an independently written bank of **32 synthetic cases**, a local HTML fixture, and a minimal event recorder. `tooling/phone_eval.py` records, imports, validates and summarizes local evidence attestations. It does not control devices, call models, or prove that manually entered evidence is true. Current validation consists of Python tests and simulated examples; there are no measured device success results.
 
@@ -28,7 +28,7 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory docs/phone-eval
 
 Open `http://127.0.0.1:8765/fixture.html` locally. A phone needs an authorized local service or owner-configured USB port forwarding. This recorder neither runs adb nor exposes a public server. Background evaluation requires a browser that works on the selected display; otherwise skip with `precondition_missing`.
 
-Fixture A has shelf P17/Q6/R4, swatches 琥珀/青石/雪白 and an empty draft. B has P11/Q23/R8, 松绿/浅金/雾灰, draft LAB-旧稿 and item A selected. Directory page 2 has W4=42g and W5=65g. These are synthetic baselines, not log contents.
+Fixture A has shelf P17/Q6/R4, swatches amber/bluestone/snow white and an empty draft. B has P11/Q23/R8, pine green/light gold/mist gray, draft LAB-old draft and item A selected. Directory page 2 has W4=42g and W5=65g. These are synthetic baselines, not log contents.
 
 ### Speed cases
 

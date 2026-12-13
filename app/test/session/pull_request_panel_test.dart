@@ -69,7 +69,7 @@ class _Browser implements AccountBrowser {
 
 void main() {
   group('pullRequestRowValue', () {
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
     final en = lookupL10n(AppLocale.en);
 
     test('an open PR: number, CI without the skipped, then the review', () {

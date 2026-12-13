@@ -325,7 +325,7 @@ void main() {
 
   test('English questions exist for every topic', () {
     AppLocale.use(AppLocale.en);
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     for (final topic in AskAiTopic.values) {
       expect(topic.question, isNot(contains('？')), reason: '$topic');
       expect(topic.question, endsWith('?'));

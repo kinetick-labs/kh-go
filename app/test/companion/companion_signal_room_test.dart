@@ -345,7 +345,7 @@ class _Room {
 }
 
 void main() {
-  AppLocale.use(AppLocale.zhCN);
+  AppLocale.use(AppLocale.en);
   late Directory root;
 
   setUp(() {

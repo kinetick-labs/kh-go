@@ -1,6 +1,6 @@
 # Choose a path
 
-[中文](../choose-path.md)
+[Chinese](../choose-path.md)
 
 There are three ways into dsh-go. Start from what you have, take the cheapest path that is enough, and add to it later.
 

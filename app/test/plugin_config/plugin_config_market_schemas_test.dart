@@ -41,7 +41,7 @@ String _label(SettingsNamespaceView view, String path) =>
 String? _hint(SettingsNamespaceView view, String path) => hintFor(_node(view, path), const FieldCopy());
 
 void main() {
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   final names = [
     for (final file in _dir.listSync().whereType<File>())

@@ -165,7 +165,7 @@ void main() {
     });
 
     group('on HarmonyOS', () {
-      final zh = lookupL10n(AppLocale.zhCN);
+      final zh = lookupL10n(AppLocale.en);
 
       Future<void> pumpHarmony(WidgetTester tester) async {
         await tester.pumpWidget(

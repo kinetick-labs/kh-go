@@ -11,9 +11,9 @@ import 'support/fake_plugin_host.dart';
 
 void main() {
   setUpAll(loadTestFonts);
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
-  for (final locale in [AppLocale.zhCN, AppLocale.en]) {
+  for (final locale in [AppLocale.en, AppLocale.en]) {
     testWidgets('market category follows $locale and still filters by its id', (tester) async {
       AppLocale.use(locale);
       final carrier = FakePluginCarrier();

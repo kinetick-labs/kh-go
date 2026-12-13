@@ -42,7 +42,7 @@ void main() {
       final previous = AppLocale.current;
       addTearDown(() => AppLocale.use(previous));
       final start = startsEnglish ? const Locale('en', 'GB') : const Locale('zh', 'HK');
-      final next = startsEnglish ? AppLocale.zhCN : AppLocale.en;
+      final next = startsEnglish ? AppLocale.en : AppLocale.en;
       AppLocale.use(AppLocale.resolve(null, [start]));
 
       final guest = SocialCard(fishId: 'g', fishName: startsEnglish ? 'Wren' : '茶枝', ownerAlias: 'Lin');

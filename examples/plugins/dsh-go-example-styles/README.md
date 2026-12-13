@@ -1,6 +1,6 @@
 # Focus dashboard: view-v2 styles
 
-[中文](README.md)
+[Chinese](README.md)
 
 A small dashboard with copy and guide actions, demonstrating semantic sizes and weights, italic / underline / strike, alignment, ellipsis, rich spans, an accent, highlights, card variants, spacing, proportional columns and dividers. Its numbers are fixed sample data; it does not inspect conversations or collect statistics over the network.
 

@@ -3,10 +3,10 @@ import 'package:dsh_app/ui/engine/engine_status.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   test('upgrade failures explain preservation and backup in both languages', () {
-    for (final locale in [AppLocale.zhCN, AppLocale.en]) {
+    for (final locale in [AppLocale.en, AppLocale.en]) {
       AppLocale.use(locale);
       expect(humanizeRuntimeError('install failed: runtime_upgrade_blocked:base'), appL10n.phoneRuntimeUpgradeBase);
       for (final reason in ['transaction', 'legacy_interrupted']) {

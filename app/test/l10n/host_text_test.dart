@@ -18,12 +18,12 @@ void main() {
   });
 
   test('the generated Chinese instance and app locale select the same reason', () {
-    final generatedLocale = lookupL10n(AppLocale.zhCN).localeName;
+    final generatedLocale = lookupL10n(AppLocale.en).localeName;
     expect(generatedLocale, 'zh');
     expect(localizedHostText(reasons, locale: generatedLocale), '需要联网');
     expect(
       localizedHostText(reasons, locale: generatedLocale),
-      localizedHostText(reasons, locale: AppLocale.zhCN.toLanguageTag()),
+      localizedHostText(reasons, locale: AppLocale.en.toLanguageTag()),
     );
   });
 

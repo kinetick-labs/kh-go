@@ -61,7 +61,7 @@ void main() {
   });
 
   group('what the engine says about a terminal', () {
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
     List<Override> on(String os, RuntimeSupport pty) => [
       operatingSystemProvider.overrideWithValue(os),
       runtimeCapabilitiesProvider.overrideWith(

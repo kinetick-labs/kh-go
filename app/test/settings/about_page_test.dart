@@ -62,11 +62,11 @@ void main() {
     };
   });
 
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   Future<void> pump(
     WidgetTester tester, {
-    Locale locale = AppLocale.zhCN,
+    Locale locale = AppLocale.en,
     Brightness brightness = Brightness.light,
     double scale = 1,
   }) async {
@@ -273,7 +273,7 @@ void main() {
       workshopAccountKey,
       '{"token":"gho_valid_zero_scope_token","id":4242,"login":"flyingfish_dev"}',
     );
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(360, 840);
     addTearDown(tester.view.reset);
@@ -321,7 +321,7 @@ void main() {
           theme: withTestFonts(buildLightTheme()),
           darkTheme: withTestFonts(buildDarkTheme()),
           themeMode: ThemeMode.dark,
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: const AboutPage(),
@@ -363,7 +363,7 @@ void main() {
   testWidgets('AboutPage row shows the early-bird scarcity line and the Star CTA when stats load', (
     tester,
   ) async {
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(360, 840);
     addTearDown(tester.view.reset);
@@ -381,7 +381,7 @@ void main() {
           theme: withTestFonts(buildLightTheme()),
           darkTheme: withTestFonts(buildDarkTheme()),
           themeMode: ThemeMode.light,
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: const AboutPage(),
@@ -397,7 +397,7 @@ void main() {
   });
 
   testWidgets('WhaleIslandSettingsBanner renders unlit and lit states and opens 360° stage', (tester) async {
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.reset);
@@ -414,7 +414,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: const Scaffold(body: SingleChildScrollView(child: WhaleIslandSettingsBanner())),
@@ -453,7 +453,7 @@ void main() {
   });
 
   testWidgets('StarPromptDialog embeds Whale Island preview card and opens 360° stage on tap', (tester) async {
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(360, 780);
     addTearDown(tester.view.reset);
@@ -466,7 +466,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: Builder(

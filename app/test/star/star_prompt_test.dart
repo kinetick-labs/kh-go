@@ -113,7 +113,7 @@ const _due = StarPromptRecord(used: _halfHour);
 
 final _github = Uri.parse('https://github.com/kinetick-labs/kh-go');
 
-String _title(int hours) => lookupL10n(AppLocale.zhCN).starPromptTitle(hours);
+String _title(int hours) => lookupL10n(AppLocale.en).starPromptTitle(hours);
 
 // ── Harness ──────────────────────────────────────────────────────────────────
 
@@ -330,17 +330,17 @@ void main() {
     });
 
     test('each ask in its own words; the last says it is the last', () {
-      for (final l10n in [lookupL10n(AppLocale.zhCN), lookupL10n(AppLocale.en)]) {
+      for (final l10n in [lookupL10n(AppLocale.en), lookupL10n(AppLocale.en)]) {
         final words = [for (var i = 0; i < StarPromptRules.maxShows; i++) StarPromptDialog.words(l10n, i)];
         expect(words.toSet(), hasLength(StarPromptRules.maxShows));
         expect(StarPromptDialog.words(l10n, StarPromptRules.maxShows), words.last);
       }
-      expect(StarPromptDialog.words(lookupL10n(AppLocale.zhCN), 4).$1, contains('最后一次'));
+      expect(StarPromptDialog.words(lookupL10n(AppLocale.en), 4).$1, contains('最后一次'));
       expect(StarPromptDialog.words(lookupL10n(AppLocale.en), 4).$1, contains('last time'));
     });
 
     test('the first line tells the real time: half an hour, then whole hours', () {
-      final zh = lookupL10n(AppLocale.zhCN);
+      final zh = lookupL10n(AppLocale.en);
       final en = lookupL10n(AppLocale.en);
       expect(zh.starPromptTitle(0), '本鱼已经在 KH Go 里陪你半个小时啦⁠~');
       expect(zh.starPromptTitle(1), '本鱼已经在 KH Go 里陪你一个小时啦⁠~');
@@ -514,7 +514,7 @@ void main() {
         expect(bench.showing, isFalse);
         expect(bench.opened, isEmpty);
         expect(bench.store.record, const StarPromptRecord(used: _halfHour, shows: 1, askedAt: _halfHour));
-        final zh = lookupL10n(AppLocale.zhCN);
+        final zh = lookupL10n(AppLocale.en);
         for (final (ask, hours) in [(1, 2), (2, 5), (3, 10), (4, 20)]) {
           final left = Duration(hours: hours) - bench.store.record!.used;
           expect(await comesBack(bench, left - const Duration(minutes: 1)), isFalse, reason: 'ask $ask');
@@ -564,7 +564,7 @@ void main() {
 
   group('the one-month ask', () {
     final inWindow = DateTime(2026, 11, 30, 21);
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
 
     testWidgets('comes once to everyone in the window, starred or not, with its own sticker and words', (tester) async {
       for (final record in [null, const StarPromptRecord(finished: true), const StarPromptRecord(shows: 5)]) {
@@ -954,7 +954,7 @@ void main() {
 
     testWidgets('English at 360 wide, 1.3x text', (tester) async {
       AppLocale.use(AppLocale.en);
-      addTearDown(() => AppLocale.use(AppLocale.zhCN));
+      addTearDown(() => AppLocale.use(AppLocale.en));
       await _pumpDialog(tester, width: 360, height: 780, scale: 1.3, locale: const Locale('en'), hours: 6);
       await tester.pumpAndSettle();
       fits(tester);

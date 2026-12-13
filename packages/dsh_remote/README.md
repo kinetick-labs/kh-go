@@ -1,6 +1,6 @@
 # dsh_remote
 
-Pure-Dart client for [ds-harness-remote](https://github.com/liguobao/ds-harness-remote) (李国宝, MIT). It reaches a remote Host's DSH Harness API through the Server Relay, or directly over a WebRTC DataChannel (LAN / P2P / TURN) when the app supplies a WebRTC stack, end-to-end encrypted with `Noise_IK_25519_ChaChaPoly_SHA256` either way. The result is an ordinary `DshClient` from `package:dsh_client`, so chat, watch, approvals, models and keys work exactly as they do with the local engine.
+Pure-Dart client for [ds-harness-remote](https://github.com/liguobao/ds-harness-remote) (Li Guobao, MIT). It reaches a remote Host's DSH Harness API through the Server Relay, or directly over a WebRTC DataChannel (LAN / P2P / TURN) when the app supplies a WebRTC stack, end-to-end encrypted with `Noise_IK_25519_ChaChaPoly_SHA256` either way. The result is an ordinary `DshClient` from `package:dsh_client`, so chat, watch, approvals, models and keys work exactly as they do with the local engine.
 
 Protocol coverage: Noise IK (`fixtures/crypto/v1/noise-ik.json`), control/negotiation (`fixtures/protocol/v1`), per-Host gateway discovery, Relay transport (Control WS & `transport.relay.attach`), WebRTC direct/LAN/TURN (`WebRtcTransport` via app-supplied `peerConnector` with automatic Relay fallback), chunked transfers, file receipts and binary workspace transfers, conversation snapshots, remote DSH Web, and QR device pairing v1.
 
@@ -110,7 +110,7 @@ You can read it from `onState`, `account.connectionStates`, `client.remoteStates
 | `failure.code` | Kind | Suggested UI |
 |---|---|---|
 | `HOST_OFFLINE` | retrying | "Host offline" |
-| `CONNECTION_FAILED`, `SECURE_CHANNEL_FAILED`, `RPC_TIMEOUT`, `TOKEN_EXPIRED`, `RATE_LIMITED` | retrying | "Reconnecting…" |
+| `CONNECTION_FAILED`, `SECURE_CHANNEL_FAILED`, `RPC_TIMEOUT`, `TOKEN_EXPIRED`, `RATE_LIMITED` | retrying | "Reconnecting..." |
 | `ACCOUNT_AUTH_REQUIRED` | terminal | Sign in again |
 | `PEER_IDENTITY_MISMATCH` | terminal | Warn: the key changed; offer `forgetHost` only after explicit confirmation |
 | `HOST_NOT_TRUSTED` | terminal | First-use confirmation declined |
@@ -128,7 +128,7 @@ A terminal failure **sticks**: the client stops reconnecting, so it never fights
 | Uplink stream items | yes | **no**: `MuxStream.supportsUplink == false` and `send()` throws `UnsupportedError` |
 | Size | 300 MiB HTTP body | Calls above 2 MiB start on `harness.remote.transfer.*` (512 KiB chunks, 288 MiB maximum). Only explicit read operations can retry once on Host `RESPONSE_TOO_LARGE` with transfer support. Writes and unknown operations never replay |
 | Binary results | multipart (rejected) | `workspaceFiles/readBytes`, `officeToPdf/render` return `data` as a base64 string |
-| Tunnel failures | HTTP 401/403/404 | Host refusals (`RPC_TIMEOUT`, `RATE_LIMITED`, `TERMINAL_DISABLED`, ...) become `DshRemoteException` with `details.remote = true`. A lost connection or a local deadline becomes `DshTransportException`, meaning the outcome is unknown, so don't blindly retry mutations |
+| Tunnel failures | HTTP 401/403/404 | Host refusals (`RPC_TIMEOUT`, `RATE_LIMITED`, `TERMINAL_DISABLED`,...) become `DshRemoteException` with `details.remote = true`. A lost connection or a local deadline becomes `DshTransportException`, meaning the outcome is unknown, so don't blindly retry mutations |
 | Streams | unlimited | 16 per connection (Host limit) |
 | `client.connection` | `DshConnection` | throws `StateError`; use `client.remoteCarrier` |
 
@@ -156,7 +156,7 @@ Protocol reference: [ds-harness-remote `7487b22b`](https://github.com/liguobao/d
 
 `restore` validates the saved length and SHA-256, uploads sequential chunks and awaits `beforeCommit` so the caller can durably record the target device, batch and request IDs. Cancellation or failure before commit aborts the handle. An unknown commit outcome raises `SessionImportOutcomeUnknownException`: retain the pending record and query `status` with the original device identity after reconnecting. `null` means unknown or expired, not permission to retry. A false `workspaceAttached` still means history was restored; show the returned conversation ID instead of importing again. Mutations are never replayed automatically. When commit or status reports `SESSION_TRANSFER_WRITE_FAILED` with `details.sessionId`, keep it separately as `partialSessionId` alongside the pending identity. It is neither a completed import nor permission to start over.
 
-The app encrypts snapshots and its catalog in private storage, with the key in platform secret storage. Copies use backup-to-phone followed by switching hosts and restoring, because one client device can connect to only one Host. Attachments and workspace source files are not transferred. See the [upstream session-transfer protocol](https://github.com/liguobao/ds-harness-remote/blob/main/docs/protocol.md#跨机器会话传输).
+The app encrypts snapshots and its catalog in private storage, with the key in platform secret storage. Copies use backup-to-phone followed by switching hosts and restoring, because one client device can connect to only one Host. Attachments and workspace source files are not transferred. See the [upstream session-transfer protocol](https://github.com/liguobao/ds-harness-remote/blob/main/docs/protocol.md#cross-machine-session-transfer).
 
 ### Remote DSH Web
 

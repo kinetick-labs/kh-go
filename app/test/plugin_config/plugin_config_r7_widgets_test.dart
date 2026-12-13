@@ -122,7 +122,7 @@ void main() {
 
   testWidgets('English', (tester) async {
     AppLocale.use(AppLocale.en);
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     await pumpConfigPage(tester, const EngineSettingsHubPage(), voiceKitApi(), host: voiceKitHost(), height: 1200);
     expect(_tile('Voice input · Local SenseVoice recognition'), findsOneWidget);
     expect(_tile('Voice input · Speech recognition'), findsOneWidget);

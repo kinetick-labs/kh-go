@@ -153,7 +153,7 @@ void main() {
   }
 
   testWidgets('a language change while folded discards the previous translation before catching up', (tester) async {
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     final translator = _Translator();
     await _translateAndFoldWhileStreaming(tester, translator);
     AppLocale.use(AppLocale.en);
@@ -180,7 +180,7 @@ void main() {
 
   testWidgets('in the English interface, auto translates Chinese reasoning into English', (tester) async {
     AppLocale.use(AppLocale.en);
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     final translator = _Translator();
     await tester.pumpWidget(_app('先确认按钮在请求期间是否禁用。', translator: translator));
     await pumpFrames(tester, 2);
@@ -192,7 +192,7 @@ void main() {
   });
 
   testWidgets('switching the interface language drops the translation until asked again', (tester) async {
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     final translator = _Translator();
     await tester.pumpWidget(_app(_english, translator: translator));
     await pumpFrames(tester, 2);
@@ -211,7 +211,7 @@ void main() {
     expect(find.text('Translate'), findsNothing);
     expect(translator.asked, hasLength(2));
 
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     await tester.pumpWidget(_app(_english, translator: translator));
     await pumpFrames(tester, 2);
     expect(find.textContaining('只发出一次请求'), findsNothing);

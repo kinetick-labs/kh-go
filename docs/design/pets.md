@@ -1,222 +1,222 @@
-# dsh-go 宠物系统设计
+# dsh-go Pet System Design
 
-> 2026-10-25。本文是宠物系统实现规格的正式版，相对规格改过的地方集中列在 §12。
-> 素材：Deepy 小鲸鱼（Clawd on Desk 主题包）、鲸娘（序列帧），源文件在 `app/tool/pet_src/`，作者与授权见仓库根目录的 `ASSETS.md`。
+> 2026-10-25. This document is the official version of the pet system implementation spec; changes made relative to the spec are consolidated in §12.
+> Assets: Deepy the Little Whale (Clawd on Desk theme pack), Whale Girl (sprite sequence); source files are in `app/tool/pet_src/`, and authorship/licensing are in `ASSETS.md` at the repository root.
 
-## 0. 结论
+## 0. Conclusion
 
-- **协议与 Clawd on Desk 一致。** 状态名、事件对应、优先级、一次性与持续态的划分都沿用 Clawd，两套素材因此可以直接用。Codex Pet 留到第二期，作为导入格式。
-- **宠物是状态指示器，不是养成游戏。** 它只表达 agent 在干什么、有没有事等你，不设饥饿、好感之类的数值，不主动调模型、不独立联网；「问一句」由用户触发，复用聊天发送链路。dsh-pet 每 5 分钟调一次模型说话，是我们明确不做的反例。
-- **一屏一个吉祥物。** 宠物站在活动条上时接管鲸尾；空状态里的静止鲸尾在宠物开启时也隐藏。
-- **同一件事只提醒一次。** 宠物在屏幕上时，它的气泡替代现有的玻璃横幅。当前正在看的对话不冒气泡，只做动作。后台照常发系统通知。
-- **不挡事。** 命中区只算身体，避开「回到底部」按钮，输入框弹出层打开时让位，列表底部为宠物留出高度，悬浮窗空闲时原地变淡。
-- **像素必须清楚。** 每个美术像素对应整数个**物理**像素，位置也对齐物理像素。尺寸按身体高度分小、标准、大三档，另有「自定义」（见 §2.10 下的说明）。
-- **悬浮窗做成可降级的可选项。** 默认关闭，用户打开时再申请权限。被拒、被系统藏起、被 ROM 杀掉，都退回 App 内宠物加系统通知，不报错。
+- **The protocol matches Clawd on Desk.** State names, event mappings, priorities, and the split between one-shot and persistent states all follow Clawd, so both asset sets can be used directly. Codex Pet is deferred to Phase 2 as an import format.
+- **The pet is a status indicator, not a raising sim.** It only expresses what the agent is doing and whether something is waiting for you. It has no hunger, affection, or similar stats, does not proactively call the model, and does not access the network on its own; "ask a question" is user-triggered and reuses the chat send path. dsh-pet calls the model to speak every 5 minutes, which is an explicit counterexample of what we will not do.
+- **One mascot per screen.** When the pet stands on the activity bar, it takes over the whale tail; the static whale tail in the empty state is also hidden when the pet is enabled.
+- **Remind about the same thing only once.** When the pet is on screen, its bubble replaces the existing glass banner. The conversation currently being viewed gets no bubble, only an animation. System notifications are still sent as usual in the background.
+- **Do not get in the way.** The hit area covers only the body and avoids the "back to bottom" button; it yields when an input popup is open; the list bottom reserves height for the pet; the floating window fades in place when idle.
+- **Pixels must be crisp.** Each art pixel maps to an integer number of **physical** pixels, and positions are also aligned to physical pixels. Sizes are grouped into small, standard, and large by body height, plus "Custom" (see the note under §2.10).
+- **Make the floating window an optional feature that can degrade gracefully.** It is off by default, and permission is requested only when the user enables it. If permission is denied, it is hidden by the system, or it is killed by the ROM, it falls back to the in-app pet plus system notifications without reporting an error.
 
-## 1. 调研：采用什么、避开什么
+## 1. Research: What to Adopt and What to Avoid
 
-### 1.1 逐个看
+### 1.1 Product-by-Product Review
 
-| 产品 | 是什么 | 采用 | 避开 |
+| Product | What it is | Adopt | Avoid |
 |---|---|---|---|
-| **Clawd on Desk**（rullerzhou-afk，AGPL-3.0，美术另行授权） | 给 Claude Code、Codex 等编程 agent 用的像素桌宠，由 agent hook 驱动 12 种状态 | 状态集与事件对应，优先级表（error 8、notification 7、sweeping 6、attention 5、carrying / juggling 4、working 3、thinking 2、idle / roam 1、sleeping 0）。一次性态与持续态分开：attention、error、sweeping、notification、carrying 是一次性的。按会话数分档，用 `minDisplay` / `autoReturn` 控制停留时长。Stop 先按 working 压一会儿，没有后续进展才升成 attention，避免连续轮次反复庆祝。命中框分 default、wide、sleeping 三种，可按动画覆盖。60 秒无操作入睡，被唤醒时播 waking。mini 模式贴在屏幕边上探头。尺寸可调，按 `contentBox` 和 `baseline` 锚定 | 权限气泡里直接放「允许 / 拒绝」：桌面上有键鼠还算安全，手机悬浮窗上一点就批，误触和点击劫持风险太大。眼睛跟随依赖 SVG 和鼠标，手机上没有指针 |
-| **Codex Pets**（OpenAI Codex） | Codex 内置的悬浮伙伴，只表达三件事：在跑、等你输入、可以审阅了 | 状态极少、一眼看懂。用 `/pet`、设置页、命令面板随时收起或唤回。图集格式简单：8 列 × 9 行，每格 192×208，配一个 `pet.json`。codex-pet-web 的随机待机动作平均 120 秒一次，最短 45 秒、最长 300 秒，只在宠物空闲且可见时触发 | 9 行图集里没有睡觉、出错分档之类的状态，导入时只能降级映射（§3.5） |
-| **dsh-pet**（npm 0.3.8，代码 MIT，素材禁止商用） | DSH 网页里的大肥鱼桌宠，97 段 webm，带 Electron 桌面窗 | 宠物窗只开局部小窗，从不铺满屏幕，只有身体命中区可交互。目标续跑轮单独判定，不当作完成。工作状态直接从会话事件聚合，不调模型 | 碎碎念默认开启，每 5 分钟调一次当前模型，一天约 288 次，没人看也照调。路由不鉴权，手机上任何 App 都能调它的 `/chat`。默认 462px 宽，比手机屏幕还宽。素材不能商用 |
-| **Shimeji** | 在整个桌面上走、爬、被拎起来甩的角色 | 被拎起来有专门姿势，松手有落地反馈。动作数据驱动 | 全屏游走、多只复制，在手机上等于遮挡整屏 |
-| **VPet 虚拟桌宠** | 开源 WPF 桌宠，动作分「开始 → 循环 → 结束」三段 | 长任务用循环段，完成时播结束段。同一动作按状态换一套帧，逻辑不变 | 饥饿、口渴这类数值会让人内疚，不适合工具 |
-| **Desktop Goose** | 故意捣乱的鹅，会抢鼠标、拖窗口 | 性格可以靠小动作表达 | 任何抢输入、挡操作、必须处理才能继续的行为 |
-| **Bongo Cat** | 跟着键盘敲击拍桌子的小猫 | 存在感来自「回应你」，而不是「找你」。主动行为极少，所以挂一整天也不烦 | 计数解锁之类的挂机玩法 |
-| **RunCat** | 菜单栏里的猫，CPU 越忙跑得越快 | 用一个连续量驱动动作强弱，余光就能读懂。我们的忙碌分档（1 / 2 / 3+ 个对话）就是同一个思路 | 一个动画塞进太多含义 |
-| **Pixel Pals**（iOS 灵动岛） | 住在灵动岛和锁屏上的小宠物 | 常驻在系统界面的边缘，体积极小，平时只表达一个状态 | Live Activity 最长 8 小时，到点被系统收走。常驻的东西要能随时消失，不让人觉得被占着 |
-| **Finch** | 用完成自己设的目标来养一只小鸟 | 语气温和，宠物状态跟真实进展挂钩 | 把用户没做的事变成宠物的惩罚 |
-| **Duolingo 的 Duo** | 拟人化推送提醒 | 文案多版本轮换，刚用过的句子降权，不要每次都同一句 | 威胁、内疚式文案，以及推送疲劳 |
-| **Clippy / BonziBuddy** | Office 助手和桌面广告软件 | 反面教材 | 靠猜你在做什么来打断你，太大，关不掉，抢焦点，还有广告和隐私问题 |
-| **手机悬浮球、Messenger 聊天头像、Android Bubbles** | 系统级悬浮入口 | 吸附屏幕边缘，闲置时变淡，拖到底部的「×」就关掉，点一下展开 | 全屏透明悬浮窗，从后台抢前台，以及闲置时半藏到屏幕外（宠物看起来像被切成两半） |
+| **Clawd on Desk** (rullerzhou-afk, AGPL-3.0, artwork separately licensed) | A pixel desktop pet for coding agents such as Claude Code and Codex, driven by agent hooks through 12 states | State set and event mappings; priority table (error 8, notification 7, sweeping 6, attention 5, carrying / juggling 4, working 3, thinking 2, idle / roam 1, sleeping 0). One-shot and persistent states are separated: attention, error, sweeping, notification, and carrying are one-shot. Tiers by conversation count, with `minDisplay` / `autoReturn` controlling dwell time. Stop first holds as working for a while, and only escalates to attention if there is no subsequent progress, avoiding repeated celebration across consecutive turns. Hit boxes come in default, wide, and sleeping variants and can be overridden per animation. Falls asleep after 60 seconds of no interaction and plays waking when woken. mini mode peeks in from the screen edge. Adjustable size, anchored by `contentBox` and `baseline` | Putting "Allow / Deny" directly in a permission bubble: with keyboard and mouse on desktop it is relatively safe, but approving with one tap in a phone floating window has too much risk of accidental taps and clickjacking. Eye tracking depends on SVG and the mouse, and phones have no pointer |
+| **Codex Pets** (OpenAI Codex) | Codex's built-in floating companion, expressing only three things: running, waiting for your input, and ready for review | Very few states, understandable at a glance. Use `/pet`, the settings page, or the command palette to tuck it away or bring it back at any time. Simple sprite-sheet format: 8 columns × 9 rows, each cell 192×208, with a `pet.json`. codex-pet-web's random idle actions average once every 120 seconds, with a minimum of 45 seconds and maximum of 300 seconds, triggered only when the pet is idle and visible | The 9-row sprite sheet has no states such as sleeping or error tiers, so imports can only be mapped with degradation (§3.5) |
+| **dsh-pet** (npm 0.3.8, code MIT, assets non-commercial) | A big fat fish desktop pet in the DSH web page, with 97 webm clips and an Electron desktop window | The pet window opens as a small local window and never fills the screen; only the body hit area is interactive. Target continuation runs are judged separately and not treated as complete. Work state is aggregated directly from conversation events without calling the model | Chatter is on by default and calls the current model every 5 minutes, about 288 times a day, even when nobody is watching. Routes are unauthenticated, so any app on the phone can call its `/chat`. Default width 462px, wider than a phone screen. Assets cannot be used commercially |
+| **Shimeji** | Characters that walk, climb, and get picked up and flung across the entire desktop | Has a dedicated pose when picked up, with landing feedback on release. Data-driven animations | Full-screen roaming and multiple copies, which on a phone amounts to covering the whole screen |
+| **VPet Virtual Pet** | Open-source WPF desktop pet; animations are split into three segments: "start → loop → end" | Long tasks use the loop segment and play the end segment on completion. The same action can swap frame sets by state without changing the logic | Stats such as hunger and thirst induce guilt and are unsuitable for a tool |
+| **Desktop Goose** | A goose that deliberately causes trouble, grabbing the mouse and dragging windows around | Personality can be expressed through small gestures | Any behavior that steals input, blocks actions, or must be dealt with before continuing |
+| **Bongo Cat** | A kitten that taps the desk along with keyboard presses | Its presence comes from "responding to you," not "seeking you out." Proactive behavior is extremely rare, so it is not annoying even when running all day | Idle-game mechanics such as unlock-by-count |
+| **RunCat** | A cat in the menu bar that runs faster as CPU usage rises | Uses one continuous quantity to drive animation intensity, readable out of the corner of your eye. Our busy tiers (1 / 2 / 3+ conversations) follow the same idea | Packing too many meanings into one animation |
+| **Pixel Pals** (iOS Dynamic Island) | Small pets that live on the Dynamic Island and lock screen | Lives persistently at the edge of the system UI, extremely small, and normally expresses only one state | Live Activities last at most 8 hours before the system takes them away. Something persistent must be able to disappear at any time without making people feel occupied |
+| **Finch** | Raise a little bird by completing goals you set for yourself | Gentle tone; the pet's state is tied to real progress | Turning things the user did not do into punishment for the pet |
+| **Duolingo's Duo** | Anthropomorphic push reminders | Rotates multiple copy variants, down-weights recently used lines, and avoids saying the same sentence every time | Threatening or guilt-inducing copy, and notification fatigue |
+| **Clippy / BonziBuddy** | Office assistant and desktop adware | Cautionary tales | Interrupts you based on guessing what you are doing; too large; cannot be turned off; steals focus; and has advertising and privacy problems |
+| **Phone floating ball, Messenger chat heads, Android Bubbles** | System-level floating entry points | Snaps to the screen edge, fades when idle, drag to the "×" at the bottom to close, tap to expand | Full-screen transparent floating windows, stealing foreground from the background, and half-hiding off-screen when idle (making the pet look cut in half) |
 
-### 1.2 落到我们身上的原则
+### 1.2 Principles for Us
 
-1. **反应多，主动少。** 宠物的动作几乎都是对 agent 事件或用户触摸的回应。主动行为只有待机小动作和游走，而且很稀疏。
-2. **只在有事时说话。** 气泡只用于做完、出错、等你确认或回答这四类事，且同一件事只说一次。没有闲聊，没有提醒你回来。
-3. **随手能藏，处处能关。** 长按菜单里有「藏起来 1 小时」。悬浮窗拖到底部就关，设置里一键「不显示」。
-4. **不挡事。** 不挡输入框、按钮和正文，不抢焦点，不劫持触摸。
-5. **小而清楚。** 标准档身体高约 30dp，像素边缘清晰。
-6. **省电是默认行为。** 不在屏幕上就不画，待机时停在静帧，只在帧号变化时重绘。
+1. **React more, initiate less.** The pet's actions are almost all responses to agent events or user touches. The only proactive behaviors are idle micro-animations and roaming, and they are sparse.
+2. **Speak only when there is something to say.** Bubbles are used only for the four categories: done, error, waiting for your confirmation, or waiting for your answer, and the same thing is said only once. No small talk, no reminders to come back.
+3. **Easy to hide, always possible to turn off.** The long-press menu has "Hide for 1 hour." Drag the floating window to the bottom to close it, and there is a one-tap "Don't show" in settings.
+4. **Do not get in the way.** Do not cover the input box, buttons, or content; do not steal focus; do not hijack touch.
+5. **Small and clear.** The standard body height is about 30dp, with crisp pixel edges.
+6. **Power saving is the default.** Do not draw when off screen; when idle, stay on a still frame and redraw only when the frame number changes.
 
-## 2. 产品规则
+## 2. Product Rules
 
-### 2.1 入口与默认值
+### 2.1 Entry Points and Defaults
 
-- 设置 › 主题里加一组「宠物」，点进去是宠物页。宠物页包含：
-  - 选宠物：Deepy 小鲸鱼、鲸娘、不显示，带实时预览；
-  - 大小：小、标准、大、自定义（选自定义时下面展开预览和滑条）；
-  - 安静模式；
-  - App 外显示；
-  - 作者与来源，作为页底一行小字。
-- 默认值：Deepy 小鲸鱼、标准大小、站在输入框上。安静模式关，App 外显示关。
-- 第二期再做导入 Clawd on Desk 主题 zip 和 Codex Pet zip，§3.5 先把映射定好。
+- Add a "Pet" group under Settings › Theme; tapping it opens the pet page. The pet page includes:
+  - Choose pet: Deepy the Little Whale, Whale Girl, or Don't show, with live preview;
+  - Size: Small, Standard, Large, Custom (selecting Custom expands a preview and slider below);
+  - Quiet mode;
+  - Show outside app;
+  - Author and source as a small line of text at the bottom of the page.
+- Defaults: Deepy the Little Whale, Standard size, standing on the input box. Quiet mode off, Show outside app off.
+- Phase 2 will add importing Clawd on Desk theme zips and Codex Pet zips; §3.5 defines the mapping first.
 
-### 2.2 站位（perch）
+### 2.2 Perch
 
-- **站位**是聊天页里一组水平的胶囊上沿：输入框，以及它上方的活动条、待办条、目标条。各个胶囊用 key 向 `PetPerch` 注册表上报自己。宠物永远站在**当前最上面那条可见胶囊**的上沿，脚踩着边。
-- **脚线**：`anchor.baseline` 乘以缩放倍数后，必须落在胶囊上沿上，误差不超过 0.5 逻辑像素。跟随时用 `CompositedTransformFollower` 挂在胶囊的 `LayerLink` 上，不要逐帧读 `GlobalKey` 的矩形。逐帧读会晚一帧，键盘升起的动画里看得出脚离开了边。
-- **换站位**：条出现或消失时，宠物播 hop 跳到新的上沿，水平位置按比例保持。hop 的时长和曲线走 `AppMotion`。
-- **默认水平位置在左边 1/4 处。** 右侧是「回到底部」按钮和待确认胶囊的位置（`chat_list.dart`，右下、输入框上方 12dp）。
-- **禁区**：「回到底部」按钮或胶囊可见时，它的矩形左右各外扩 8dp，作为禁区。宠物不站进禁区，拖进去松手会吸附到禁区外最近的位置。按钮出现时如果宠物正好在禁区里，它会走开。
-- **拖动**：拖动时播 drag 动画，松手后吸附到当前站位，位置按比例存起来。
-- **让位**：以下几种时候宠物淡出，不占命中区：斜杠面板、@ 提及、附件面板或语音面板打开时，多选或编辑模式，只读对话。这些弹出层关闭后再淡入。
-- **不挡正文**：宠物开启时，聊天列表的底部内边距加上宠物在站位之上的高度，即 `contentBox` 顶到 `baseline` 的距离乘以缩放倍数。这样滚到底时，最后一行字不会被宠物盖住。
-- **命中区**：只算当前动画的命中框（§3.2 的 `hitBoxes`），框外的触摸全部穿透给下面的列表和按钮。
+- **Perch** is a set of horizontal capsule tops in the chat page: the input box, plus the activity bar, todo bar, and goal bar above it. Each capsule registers itself with the `PetPerch` registry using a key. The pet always stands on the top edge of the **topmost visible capsule currently present**, with its feet on the edge.
+- **Foot line**: after multiplying `anchor.baseline` by the scale factor, it must land on the capsule's top edge with an error of no more than 0.5 logical pixels. When following, attach a `CompositedTransformFollower` to the capsule's `LayerLink`; do not read the rectangle of a `GlobalKey` every frame. Per-frame reads lag by one frame, and in the keyboard-rise animation you can see the feet leave the edge.
+- **Changing perch**: when a bar appears or disappears, the pet plays hop to jump to the new top edge, preserving its horizontal position proportionally. The duration and curve of hop use `AppMotion`.
+- **The default horizontal position is at 1/4 from the left.** The right side is where the "back to bottom" button and the pending-confirmation capsule sit (`chat_list.dart`, bottom right, 12dp above the input box).
+- **Exclusion zone**: when the "back to bottom" button or capsule is visible, its rectangle expanded 8dp on each side is the exclusion zone. The pet does not stand inside the exclusion zone; if dragged into it and released, it snaps to the nearest position outside the zone. If the button appears while the pet happens to be in the exclusion zone, it walks away.
+- **Dragging**: plays the drag animation while dragging; on release, snaps to the current perch, and the position is stored proportionally.
+- **Yielding**: the pet fades out and does not occupy the hit area in the following cases: when the slash panel, @ mention, attachment panel, or voice panel is open; in multi-select or edit mode; or in read-only conversations. It fades back in after those popups close.
+- **Do not cover content**: when the pet is enabled, add the pet's height above the perch to the chat list's bottom padding, i.e. the distance from the top of `contentBox` to `baseline` multiplied by the scale factor. This way, when scrolled to the bottom, the last line of text is not covered by the pet.
+- **Hit area**: only the current animation's hit boxes (§3.2's `hitBoxes`) count; touches outside the boxes pass through entirely to the list and buttons below.
 
-### 2.3 一屏一个吉祥物
+### 2.3 One Mascot per Screen
 
-- 宠物开启并站在活动条上时，活动条里的鲸尾隐藏，鲸尾的位置收起，文字左移，左右内边距保持对称。宠物的动作接替鲸尾表达状态。
-- 宠物开启时，空状态里的静止鲸尾（`empty_state.dart:170`）也隐藏。宠物本身就站在输入框上，不需要两条鲸鱼。
-- 宠物关闭或藏起来时，鲸尾原样回来。
+- When the pet is enabled and standing on the activity bar, the whale tail in the activity bar is hidden, its space collapses, the text shifts left, and the left/right padding remains symmetrical. The pet's animations take over from the whale tail in expressing status.
+- When the pet is enabled, the static whale tail in the empty state (`empty_state.dart:170`) is also hidden. The pet itself is already standing on the input box; two whales are not needed.
+- When the pet is turned off or hidden, the whale tail returns as before.
 
-### 2.4 待机、游走、睡觉
+### 2.4 Idle, Roaming, Sleeping
 
-- **待机**：按 `idlePool` 的权重和时长随机播放待机动作。Deepy 的 `idle-follow.svg`（眼睛跟随鼠标）在手机上不用，待机用 `idle.apng`。
-- **游走**：
-  - 平均 2 分钟一次，间隔在 45 秒到 5 分钟之间随机，只在空闲时触发；
-  - 沿当前站位走一小段，不进禁区，不越出胶囊两端，按方向翻转；
-  - 输入框有焦点、列表正在滚动、或者有气泡在显示时，都不游走。
-- **睡觉**：处于空闲状态，并且 App 里 60 秒没有任何触摸时，宠物入睡。任何触摸或事件都会叫醒它：先播 waking，再进入应有的状态。App 在后台时改为 5 分钟没碰才入睡（`PetTimings.away`），悬浮窗上的点、拖、长按都算触摸（原生经 `touch` 告诉 Dart）。
-- **减弱动效**：系统关闭动画时，`AppMotion` 的时长为零。这时宠物停在每个状态的首帧，换站位直接瞬移，不游走，不播 hop。
+- **Idle**: randomly play idle animations according to the weights and durations in `idlePool`. Deepy's `idle-follow.svg` (eyes following the mouse) is not used on phones; idle uses `idle.apng`.
+- **Roaming**:
+  - On average once every 2 minutes, with intervals randomized between 45 seconds and 5 minutes, triggered only when idle;
+  - Walk a short distance along the current perch, without entering the exclusion zone or going past either end of the capsule, flipping according to direction;
+  - Do not roam while the input box has focus, the list is scrolling, or a bubble is showing.
+- **Sleeping**: the pet falls asleep when idle and there has been no touch in the app for 60 seconds. Any touch or event wakes it: it first plays waking, then enters the appropriate state. When the app is in the background, the threshold becomes 5 minutes without touch before sleeping (`PetTimings.away`); taps, drags, and long presses on the floating window all count as touch (the native side reports them to Dart via `touch`).
+- **Reduced motion**: when the system disables animations, `AppMotion` durations are zero. In this case the pet stays on the first frame of each state, teleports directly when changing perch, does not roam, and does not play hop.
 
-### 2.5 互动（App 内）
+### 2.5 Interactions (In-App)
 
-| 手势 | 反应 |
+| Gesture | Response |
 |---|---|
-| 单击身体左半、右半 | 分别播 `tapLeft`、`tapRight` 反应，播一遍后回到原状态 |
-| 1.1 秒内连点 3 下 | 挠痒痒（`tickle`）；连点期间继续点会延长 |
-| 继续连点到 6 下（仍在 1.1 秒内） | 包里有 `annoyed` 反应时播它，并清空点击计数；没有就继续播 `tickle` |
-| 按住并移动超过 6dp | 拖动，播 `drag`，松手后吸附 |
-| 长按 | 小菜单：换宠物、藏起来 1 小时、宠物设置 |
-| 宠物在 notification 状态时单击 | 不播戳的反应，改为执行「去看看」：当前对话就滚到待确认的卡片，别的对话就打开那个对话 |
-| 宠物在睡觉时单击 | 只叫醒，不播戳的反应 |
+| Tap the left or right half of the body | Play the `tapLeft` or `tapRight` reaction respectively, then return to the previous state after one playthrough |
+| Tap 3 times within 1.1 seconds | Tickle (`tickle`); continuing to tap during the sequence extends it |
+| Continue tapping up to 6 times (still within 1.1 seconds) | If the pack has an `annoyed` reaction, play it and reset the tap count; otherwise continue playing `tickle` |
+| Press and move more than 6dp | Drag, play `drag`, and snap on release |
+| Long press | Small menu: change pet, hide for 1 hour, pet settings |
+| Tap while the pet is in the notification state | Do not play a poke reaction; instead perform "go take a look": if it is the current conversation, scroll to the pending-confirmation card; otherwise open that conversation |
+| Tap while the pet is sleeping | Only wake it up; do not play a poke reaction |
 
-挠痒痒从规格的「连点 4 下」改成「1.1 秒内 3 下」，和鲸娘原页一致。手机上的目标很小，连点 4 下容易点偏。第 4、5 下仍在挠痒痒里，第 6 下才算「烦了」：包里有 `annoyed` 就播它并清空计数（下一次点又从头开始），没有就继续播 `tickle`。
+Tickle changed from the spec's "tap 4 times in a row" to "3 times within 1.1 seconds," matching Whale Girl's original page. The target on a phone is small, and tapping 4 times in a row is easy to miss. The 4th and 5th taps are still part of tickle; only the 6th counts as "annoyed": if the pack has `annoyed`, play it and reset the count (the next tap starts over), otherwise continue playing `tickle`.
 
-### 2.6 气泡提醒（App 内）
+### 2.6 Bubble Alerts (In-App)
 
-现有的提醒分三路（`notify_state.dart` 的 `deliveryFor`）：正在看的对话不提醒，前台时出玻璃横幅，后台时发系统通知。宠物接进来以后：
+Existing alerts have three paths (`deliveryFor` in `notify_state.dart`): the conversation currently being viewed gets no alert, the foreground shows a glass banner, and the background sends a system notification. With the pet integrated:
 
-| 场景 | 现在 | 有宠物以后 |
+| Scenario | Now | With the pet |
 |---|---|---|
-| 事件发生在正在看的对话里 | 不提醒 | 不冒气泡，宠物只做动作：attention、error、notification。待确认事项继续由「回到底部」胶囊承担；单击宠物等同于点那个胶囊 |
-| 前台，别的对话，聊天页可见，宠物可见，非安静模式 | 玻璃横幅 | **宠物气泡替代横幅**，同一件事不出两次 |
-| 前台，别的对话，但不在聊天页、宠物藏起来或安静模式 | 玻璃横幅 | 不变 |
-| 后台 | 系统通知 | 不变；悬浮窗开着时另见 §2.7 |
+| Event occurs in the conversation being viewed | No alert | No bubble; the pet only animates: attention, error, notification. Pending confirmations continue to be handled by the "back to bottom" capsule; tapping the pet is equivalent to tapping that capsule |
+| Foreground, another conversation, chat page visible, pet visible, not quiet mode | Glass banner | **The pet bubble replaces the banner**, and the same thing is not shown twice |
+| Foreground, another conversation, but not on the chat page, pet hidden, or quiet mode | Glass banner | Unchanged |
+| Background | System notification | Unchanged; if the floating window is on, see also §2.7 |
 
-为此 `AlertDelivery` 要加一个 `pet` 值。条件全部满足时，原本该出横幅的提醒改走宠物。
+To support this, add a `pet` value to `AlertDelivery`. When all conditions are met, alerts that would have shown a banner go through the pet instead.
 
-气泡规则：
+Bubble rules:
 
-- **内容**：一行，正文只有四种：「做完了」「出错了」「等你确认」「等你回答」。别的对话的事件在前面加标题，写成「标题 · 做完了」。标题先过 `secret_mask`，超过 12 个字截断。
-- **合并**：2 秒内来了多件事，合成一个气泡，例如「3 个对话做完了」。等你确认或回答的事优先显示，同时只保留一个待显示的气泡。
-- **停留**：做完了 4 秒，出错了 6 秒，等你确认或回答 8 秒。确认或回答之前，宠物会一直保持 notification 动作。点按会提前收起；向上轻扫会收起，但不跳转。
-- **点按**：打开那个对话，并滚到对应的审批卡或问题卡。
-- **不提醒的事**：被停下的轮（`stopped`）、压缩完成、连接断开都不提醒。
-- **可访问性**：气泡带 `liveRegion` 语义，读屏会念出来，能聚焦，也能点。宠物本体是装饰，不进语义树。因为气泡替代了横幅，它必须做到横幅原有的可访问性。
+- **Content**: one line; the body is only one of four: "Done", "Error", "Waiting for your confirmation", "Waiting for your answer". Events from other conversations are prefixed with the title, written as "Title · Done". The title first goes through `secret_mask`; truncate after 12 characters.
+- **Merging**: if multiple things arrive within 2 seconds, merge them into one bubble, e.g. "3 conversations done". Items waiting for your confirmation or answer take precedence, and only one pending bubble is kept at a time.
+- **Dwell**: Done 4 seconds, Error 6 seconds, Waiting for confirmation or answer 8 seconds. Before confirmation or answer, the pet keeps the notification animation. Tapping dismisses early; swiping up dismisses without navigating.
+- **Tap**: open that conversation and scroll to the corresponding approval card or question card.
+- **Things that do not alert**: stopped turns (`stopped`), compaction completion, and disconnections do not alert.
+- **Accessibility**: bubbles have `liveRegion` semantics, are announced by screen readers, can receive focus, and can be tapped. The pet itself is decorative and is not in the semantics tree. Because the bubble replaces the banner, it must provide the banner's original accessibility.
 
-### 2.7 App 外悬浮窗
+### 2.7 Out-of-App Floating Window
 
-**什么时候出现**
+**When it appears**
 
-- **默认模式「有事时显示」**：App 在后台，并且有对话正在跑或者有事等你时，悬浮窗出现。App 回到前台时它隐藏，舞台交还给聊天页上的宠物。
-- **「一直显示」模式**：只要 App 不在前台就显示。
-- **自动收起**：最后一件事结束 5 分钟后，如果没有新事件，悬浮窗收起。「一直显示」模式不自动收起。
-- **其他情况**：灭屏时暂停；锁屏时系统本来就不显示这类窗口。敏感界面（例如权限对话框、银行 App）可以调用 `setHideOverlayWindows(true)` 把悬浮窗藏掉，这时我们等它重新可见，不报错，也不重复添加窗口。
+- **Default mode "Show when there is something"**: the floating window appears when the app is in the background and a conversation is running or something is waiting for you. When the app returns to the foreground, it hides and the stage is handed back to the pet on the chat page.
+- **"Always show" mode**: shown whenever the app is not in the foreground.
+- **Auto-hide**: 5 minutes after the last thing ends, if there are no new events, the floating window hides. "Always show" mode does not auto-hide.
+- **Other cases**: pause when the screen turns off; the system does not show such windows on the lock screen anyway. Sensitive interfaces (such as permission dialogs or banking apps) can call `setHideOverlayWindows(true)` to hide the floating window; in that case we wait for it to become visible again, without reporting an error or adding the window repeatedly.
 
-**交互**
+**Interactions**
 
-| 手势 | 行为 |
+| Gesture | Behavior |
 |---|---|
-| 拖动 | 跟手移动，松手后吸附到最近的屏幕左边缘或右边缘，纵向位置记住 |
-| 拖到屏幕底部中央的「×」 | 今天不再显示。这个「×」只在拖动时出现，和聊天头像的做法一样 |
-| 单击 | 逗它：像素宠物按身体左右半播 `tapLeft`、`tapRight`；悬浮窗里是伙伴时走小屋的轻点反应（见 companion-floating.md）。头三次单击弹一条「连点两下打开对话」，双击过一次后不再弹 |
-| 连点两下 | 打开最相关的对话，见下文。判定用系统的双击时限和容差；无障碍的点击动作直接打开 |
-| 长按并滑动 | 朝内展开半轮盘；滑向功能后松手执行，滑回宠物身上或轮盘外松手取消；原地松手则轮盘留着等点选。无障碍长按可直接点选 |
-| 无活动后空闲 10 秒 | 活动期间（`PetPush.active`）保持常亮；活动结束后开始计时，重复空闲状态推送不延长。空闲满 10 秒原地变淡到 60% 不透明度，照常能点能拖，待机小动作照播（伙伴降到每秒 12 帧）；碰一下、新气泡、有结果或有请求时恢复。设置里关掉「闲着时变淡」（`PetPush.fade`）就一直不变淡 |
-| 无活动后空闲 30 秒 | 像素宠物和伙伴都缩到贴着的那一边，一半在屏幕外（`EdgeSnap.tucked` / `EdgeSnap.hug`）：像素宠物身子靠在边上斜 8°，伙伴在舞台上把头和肩靠过去；每隔 8–20 秒探出五分之一左右看看屏幕，再缩回去（`EdgePeek`），睡着时不探头。甩向一边也会这样缩进去；碰一下、新气泡、有事时出来 |
+| Drag | Follows the finger; on release, snaps to the nearest left or right screen edge, and the vertical position is remembered |
+| Drag to the "×" at the bottom center of the screen | Do not show again today. This "×" appears only while dragging, the same as chat heads |
+| Tap | Tease it: the pixel pet plays `tapLeft` / `tapRight` based on the left/right half of its body; when the floating window shows a companion, use the hut's tap reaction (see companion-floating.md). The first three taps show a "Double-tap to open conversation" hint; after double-tapping once, it no longer appears |
+| Double-tap | Open the most relevant conversation; see below. Detection uses the system double-tap timeout and slop; the accessibility click action opens it directly |
+| Long press and slide | Expand a half-wheel inward; slide toward a function and release to execute, slide back onto the pet or outside the wheel and release to cancel; release in place leaves the wheel open for selection. Accessibility long press can select directly |
+| Idle for 10 seconds after no activity | Stay always-on during activity (`PetPush.active`); after activity ends, start the timer, and repeated idle-state pushes do not extend it. After 10 seconds of idle, fade in place to 60% opacity, while still tappable and draggable, and idle micro-animations keep playing (companions drop to 12 fps); restore on touch, a new bubble, a result, or a request. If "Fade when idle" is disabled in settings (`PetPush.fade`), it never fades |
+| Idle for 30 seconds after no activity | Both the pixel pet and companion tuck into the edge they are attached to, half off-screen (`EdgeSnap.tucked` / `EdgeSnap.hug`): the pixel pet leans against the edge at an 8° angle, while the companion leans its head and shoulders over on stage; every 8–20 seconds it peeks out about one fifth of the way to look at the screen, then tucks back (`EdgePeek`), and it does not peek while asleep. Flinging it toward an edge also tucks it in this way; it comes out on touch, a new bubble, or when there is something to do |
 
-**最相关的对话**，按以下顺序取第一个：
+**Most relevant conversation**, taking the first match in the following order:
 
-1. 等你确认或回答的对话（等得最久的那个）；
-2. 刚出错还没看过的对话；
-3. 刚做完还没看过的对话；
-4. 正在跑、最近有动静的对话；
-5. 最近看过的对话。
+1. A conversation waiting for your confirmation or answer (the one that has waited longest);
+2. A conversation that just errored and has not been viewed yet;
+3. A conversation that just finished and has not been viewed yet;
+4. A conversation that is running and has had recent activity;
+5. The most recently viewed conversation.
 
-由 Dart 端算好，随状态一起推给 Kotlin，Kotlin 只负责调用 `EntryActivity.openChat`。
+The Dart side computes it and pushes it along with the state to Kotlin; Kotlin only calls `EntryActivity.openChat`.
 
-**气泡**
+**Bubbles**
 
-- 文案和合并规则同 §2.6。悬浮窗气泡只显示标题，从不显示对话正文。
-- 气泡是单独的一个小窗，显示期间可以点，收起后窗口移除。
-- 位置和 App 内一致：放在**当前画面的上方**，即身体框并上当前动画的帧格，跳起来的身体、思考云、「!」都在气泡下面，不会钻到气泡后面。宁可比只按身体框高出一截（Deepy 的 happy 约 21 个美术像素，标准尺寸下约 80 物理像素），也不盖住宠物。横向仍是内侧边缘和身体对齐、朝屏幕中间伸，尾巴指向身体中线。换动画时气泡跟着新画面在 200ms 内平滑移过去，不跳。
-- 上方放不下（贴在屏幕顶部时）就放到画面侧面、朝屏幕中间的一边，和身体中线等高，尾巴横着指回宠物；侧面也放不下才放到画面下方。任何情况下都在屏幕安全区内，不压状态栏和导航栏。实现见 `EdgeSnap.bubble`。
-- **悬浮气泡仅在完整显示批准内容时提供「允许本次 / 拒绝」。** 2026-10-30 的「问一句」扩展取代原先一律不提供按钮的规则，具体边界见 §14。App 内气泡仍只打开对应卡片。
+- Copy and merging rules are the same as §2.6. Floating-window bubbles show only the title and never show conversation content.
+- The bubble is a separate small window; it can be tapped while shown, and the window is removed when dismissed.
+- Position matches in-app: place it **above the current image**, i.e. the union of the body box and the current animation's frame cell, so a jumping body, thought cloud, or "!" stays below the bubble and does not poke out behind it. It is better to be a bit taller than the body box alone (Deepy's happy is about 21 art pixels, about 80 physical pixels at standard size) than to cover the pet. Horizontally, the inner edge still aligns with the body and extends toward the center of the screen, with the tail pointing at the body's centerline. When the animation changes, the bubble smoothly moves with the new image within 200ms, without jumping.
+- If there is not enough room above (when attached to the top of the screen), place it on the side of the image facing the center of the screen, at the same height as the body's centerline, with the tail pointing sideways back at the pet; if the side does not fit either, place it below the image. In all cases it stays within the screen's safe area and does not cover the status bar or navigation bar. See `EdgeSnap.bubble` for the implementation.
+- **The floating bubble offers "Allow this time / Deny" only when it fully displays the approval content.** The 2026-10-30 "ask a question" extension supersedes the previous rule of never providing buttons, and the exact boundaries are in §14. In-app bubbles still only open the corresponding card.
 
-**与系统通知的关系**：系统通知照常发，数量不减。悬浮窗可见、亮屏、气泡没关时，「做完了」和「出错了」这两类通知改为静默（不弹横幅、不响，`ResultSilence`），因为悬浮窗气泡会说一遍。「等你确认」和「等你回答」保持原样。
+**Relationship with system notifications**: system notifications are still sent, with no reduction in count. When the floating window is visible, the screen is on, and the bubble has not been dismissed, notifications in the "Done" and "Error" categories become silent (no banner, no sound, `ResultSilence`), because the floating-window bubble says it once. "Waiting for your confirmation" and "Waiting for your answer" remain unchanged.
 
-静默的那两类由气泡补上提醒（`PetAlert`）：气泡弹出带回弹、过一会儿再轻顶一下；同时用 App 自己的「完成 / 出错」音效走通知音量，再震两下（出错三下）走通知类震动。响铃模式、勿扰和 App 的「声音」「触感」开关照样管它们。App 外的结果气泡至少留 15 秒（`BubbleSlot.RESULT_HOLD_MS`），Dart 那边的 4 秒到了也不收。
+For the two silent categories, the bubble supplies the alert (`PetAlert`): the bubble pops out with a bounce, then gives a slight nudge after a moment; at the same time, the app's own "done / error" sound plays at notification volume, followed by two vibrations (three for errors) using notification-class vibration. Ringer mode, Do Not Disturb, and the app's "Sound" and "Haptics" switches still govern them. Out-of-app result bubbles stay for at least 15 seconds (`BubbleSlot.RESULT_HOLD_MS`); even when Dart's 4 seconds are up, they are not dismissed.
 
-这样一来，气泡就是这一刻唯一的提醒，宠物在后台必须看得到这一轮结束。聊天页把当前对话的状态告诉宠物（`_FocusReporter`）时走 provider 订阅，不靠页面重建：App 在后台时 Flutter 不出帧，靠重建会让宠物以为对话还在跑，把「做完了」当成新一轮开始吞掉，通知又是静默的，两头都没有提醒（2026-11-01 修复，`test/pets/pet_focus_background_test.dart`）。
+As a result, the bubble is the only alert at that moment, and the pet in the background must be able to see the turn end. When the chat page tells the pet the current conversation's state (`_FocusReporter`), it uses a provider subscription rather than relying on page rebuilds: when the app is in the background, Flutter does not produce frames, and relying on rebuilds would make the pet think the conversation is still running, swallowing "Done" as the start of a new turn; since notifications are also silent, neither path would alert (fixed 2026-11-01, `test/pets/pet_focus_background_test.dart`).
 
-**行为边界**
+**Behavioral Boundaries**
 
-- 悬浮窗不游走，只在原地播动作。在别的 App 上空走来走去就成了 Desktop Goose。
-- 不抢焦点，不弹 Activity，不在别的 App 上自动展开任何东西。
+- The floating window does not roam; it only plays animations in place. Walking around over other apps would make it Desktop Goose.
+- Does not steal focus, does not pop an Activity, and does not automatically expand anything over other apps.
 
-### 2.8 安静模式与隐藏
+### 2.8 Quiet Mode and Hiding
 
-- **安静模式**：只做动作，不冒气泡，App 内和悬浮窗都适用。原本该由宠物气泡承担的提醒，退回玻璃横幅或系统通知，提醒本身不会丢。
-- **藏起来 1 小时**：期间不显示，鲸尾回来，提醒走原来的横幅；1 小时后自动出现。
-- **今天不再显示**：只针对悬浮窗，到次日 0 点恢复。
+- **Quiet mode**: only animates, no bubbles, both in-app and in the floating window. Alerts that would have been handled by pet bubbles fall back to glass banners or system notifications; the alert itself is not lost.
+- **Hide for 1 hour**: hidden during this period, the whale tail returns, and alerts use the original banner; it reappears automatically after 1 hour.
+- **Don't show again today**: applies only to the floating window and resets at 0:00 the next day.
 
-### 2.9 网页模式
+### 2.9 Web Mode
 
-网页模式的聊天页里没有原生宠物。用户可以在网页里自己装 dsh-pet（风险见 §1.1 的对比表）。悬浮窗在两种模式下都工作，数据都来自同一个 `PetMood`。
+The chat page in web mode has no native pet. Users can install dsh-pet themselves in the web page (for risks, see the comparison table in §1.1). The floating window works in both modes, and the data comes from the same `PetMood`.
 
-### 2.10 尺寸
+### 2.10 Sizes
 
-- 尺寸按**身体高度**定档，不按画布大小，这样两只宠物看起来一样大：
+- Sizes are tiered by **body height**, not canvas size, so both pets look the same size:
 
-  | 档位 | 身体目标高度 |
+  | Tier | Target body height |
   |---|---|
-  | 小 | 22dp |
-  | 标准 | 30dp |
-  | 大 | 40dp |
+  | Small | 22dp |
+  | Standard | 30dp |
+  | Large | 40dp |
 
-  身体高度取 `contentBox.h`。
-- 缩放倍数 `k` 的定义是：每个美术像素占多少个**物理像素**。像素画包要求 `k` 为整数：先算 `max(1, round(目标dp × devicePixelRatio ÷ contentBox.h))`，再让小、标准、大**至少各差 1**（`medium = max(small + 1, …)`，`large = max(medium + 1, …)`）。不加这一步的话，dpr 2.75 的手机上 22/30/40dp 会同时落成 1/2/2，三档分不出大小，悬浮窗还会比 App 内小一档。
-- 「自定义」（2026-11-15）：身体高度 15–90dp，即标准的 50%–300%，滑条按标准的 5% 一格，显示为百分比。它单独取整 `max(1, round(高度 × dpr ÷ contentBox.h))`，不参与三档的「至少差 1」。拖动时只重画设置页里的预览，松手才保存（`pet.custom_height`），聊天页和悬浮窗随之更新；切回三档时这个高度留着，下次选自定义还在。悬浮窗收到 `size: custom` 和 `bodyHeight`，在原生侧变成 `custom:<dp>` 这个尺寸键，高度变了就重新载入贴图。用处是有的宠物包按 `contentBox` 定档后看起来还是偏小或偏大。
-- 非像素画包（`pixelArt: false`）的 `k` 不限整数：`k = 目标dp × devicePixelRatio ÷ contentBox.h`。
-- 宠物的左上角和脚线都对齐到物理像素。
-- 悬浮窗和 App 内用同一档位，也就是同一套 `k`：App 内是 `pet_sprite.dart` 的 `petDevicePixels`，悬浮窗是 Kotlin `PetPack.devicePixels`，两边各有一份逐值对齐的单测（`pet_pixel_test.dart`、`PetPackTest.kt`）。
+  Body height is taken from `contentBox.h`.
+- The scale factor `k` is defined as: how many **physical pixels** each art pixel occupies. Pixel-art packs require `k` to be an integer: first compute `max(1, round(target dp × devicePixelRatio ÷ contentBox.h))`, then make small, standard, and large **differ by at least 1 each** (`medium = max(small + 1,...)`, `large = max(medium + 1,...)`). Without this step, on a phone with dpr 2.75, 22/30/40dp would all land as 1/2/2, the three tiers would be indistinguishable in size, and the floating window would be one tier smaller than in-app.
+- "Custom" (2026-11-15): body height 15–90dp, i.e. 50%–300% of standard; the slider steps by 5% of standard and displays as a percentage. It rounds independently with `max(1, round(height × dpr ÷ contentBox.h))` and does not participate in the three-tier "differ by at least 1" rule. While dragging, only the preview in the settings page is redrawn; the value is saved on release (`pet.custom_height`), and the chat page and floating window update accordingly; when switching back to the three tiers, this height is retained, so it is still there next time Custom is selected. The floating window receives `size: custom` and `bodyHeight`, which become the size key `custom:<dp>` on the native side; if the height changes, textures are reloaded. This is useful because some pet packs still look too small or too large after being tiered by `contentBox`.
+- For non-pixel-art packs (`pixelArt: false`), `k` is not restricted to an integer: `k = target dp × devicePixelRatio ÷ contentBox.h`.
+- Both the pet's top-left corner and foot line are aligned to physical pixels.
+- The floating window and in-app use the same tier, i.e. the same `k`: in-app it is `petDevicePixels` in `pet_sprite.dart`, and in the floating window it is Kotlin `PetPack.devicePixels`; each side has a unit test aligned value-by-value (`pet_pixel_test.dart`, `PetPackTest.kt`).
 
-## 3. 宠物包格式
+## 3. Pet Pack Format
 
-### 3.1 目录
+### 3.1 Directory
 
 ```
 app/assets/pets/<id>/pack.json
-app/assets/pets/<id>/<anim>.png     # 序列帧图，默认单行横条；帧多或倍率高时用网格（见 cols）
+app/assets/pets/<id>/<anim>.png # sprite-sequence image, a single-row horizontal strip by default; use a grid when there are many frames or a high scale factor (see cols)
 ```
 
-### 3.2 pack.json（schema 1）
+### 3.2 pack.json (schema 1)
 
-下面是 `deepy-whale` 的实际内容（`animations` 只列一段，`frames` 截短）。完整格式、每个字段的解析规则以 `app/lib/pets/pet_pack.dart` 为准，生成工具是 `app/tool/make_pet_pack.py`。
+Below is the actual content of `deepy-whale` (`animations` lists only one entry, and `frames` is truncated). For the complete format and the parsing rules for each field, `app/lib/pets/pet_pack.dart` is authoritative; the generation tool is `app/tool/make_pet_pack.py`.
 
 ```json
 {
   "schema": 1,
   "id": "deepy-whale",
-  "name": "Deepy 小鲸鱼",
+  "name": "Deepy the Little Whale",
   "author": "DSH-TUI",
-  "license": "DSH-TUI 吉祥物，作者授权 dsh-go 使用",
-  "source": "DSH-TUI（Clawd on Desk 主题包 v1.0.0）",
+  "license": "DSH-TUI mascot, authorized by the author for use by dsh-go",
+  "source": "DSH-TUI (Clawd on Desk theme pack v1.0.0)",
   "pixelArt": true,
   "scale": 5,
   "canvas": {"w": 52, "h": 52},

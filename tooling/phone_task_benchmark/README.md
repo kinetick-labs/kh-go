@@ -1,6 +1,6 @@
 # Reproducible task-route benchmark
 
-[中文](README.md)
+[Chinese](README.md)
 
 This harness connects the original 25 device scenarios to the production chain:
 MCP dispatch and task admission → native Bridge → Dart Bridge → localhost HTTP/SSE

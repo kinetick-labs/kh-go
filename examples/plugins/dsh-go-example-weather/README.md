@@ -1,6 +1,6 @@
 # dsh-go-example-weather
 
-English | [中文](README.md)
+English | [Chinese](README.md)
 
 A DSH plugin example: it registers a `weather_forecast` tool. The model reads plain text; the dsh-go app shows a native weather card.
 

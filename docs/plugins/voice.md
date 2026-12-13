@@ -1,8 +1,8 @@
 # Sound and captions (v1.2)
 
-[中文](../voice.md)
+[Chinese](../voice.md)
 
-Four capabilities for a read-aloud kind of plugin: play a clip, stop the moment the person speaks, a caption updated ten times a second, and that caption floating over the app. All optional: without a declaration nothing happens, and older plugins and apps are unaffected. Full example: [`dsh-go-example-readaloud`](../../../examples/plugins/dsh-go-example-readaloud/). Spec: [protocol §11](../../design/native-plugins-protocol.md#11-可选能力v12).
+Four capabilities for a read-aloud kind of plugin: play a clip, stop the moment the person speaks, a caption updated ten times a second, and that caption floating over the app. All optional: without a declaration nothing happens, and older plugins and apps are unaffected. Full example: [`dsh-go-example-readaloud`](../../../examples/plugins/dsh-go-example-readaloud/). Spec: [protocol §11](../../design/native-plugins-protocol.md#11-optional-capabilities-v12).
 
 | Capability | You get | You do | The app does |
 |---|---|---|---|
@@ -29,11 +29,11 @@ The phone never opens an address you give it. `127.0.0.1:8765` on the Host is yo
 ```jsonc
 "dshGo": {
   "v": 1,
-  "title": { "zh": "朗读", "en": "Read aloud" },
+  "title": { "zh": "Read aloud", "en": "Read aloud" },
   "wants": ["message"],
   "capabilities": ["audio", "voice", "micro", "overlay"],
   "contributes": {
-    "message.actions": [{ "id": "read", "label": { "zh": "朗读", "en": "Read aloud" }, "icon": "play", "requires": ["audio"] }],
+    "message.actions": [{ "id": "read", "label": { "zh": "Read aloud", "en": "Read aloud" }, "icon": "play", "requires": ["audio"] }],
     "media":    [{ "id": "speech" }],
     "micro":    [{ "id": "caption" }],
     "overlays": [{ "id": "subtitle", "channel": "caption" }]

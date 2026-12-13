@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../engine_settings/support.dart';
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 
 /// One catalogue model, only the fields the settings page reads.
 Map<String, Object?> _model(String id, String label, String kind, String profile) => {

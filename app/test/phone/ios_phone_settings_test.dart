@@ -15,7 +15,7 @@ void main() {
         query,
         spots: SettingsIndex.spots,
         features: featureSections,
-        zh: lookupL10n(AppLocale.zhCN),
+        zh: lookupL10n(AppLocale.en),
         en: lookupL10n(AppLocale.en),
         androidFeatures: false,
         ios: ios,

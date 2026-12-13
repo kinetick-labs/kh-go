@@ -25,12 +25,12 @@ void main() {
   final width = (request['width'] as num).toDouble();
   final height = (request['height'] as num).toDouble();
   final scale = (request['scale'] as num).toDouble();
-  final locale = request['lang'] == 'en' ? AppLocale.en : AppLocale.zhCN;
+  final locale = request['lang'] == 'en' ? AppLocale.en : AppLocale.en;
 
   for (final theme in request['themes'] as List) {
     testWidgets('local plugin preview $theme', (tester) async {
       AppLocale.use(locale);
-      addTearDown(() => AppLocale.use(AppLocale.zhCN));
+      addTearDown(() => AppLocale.use(AppLocale.en));
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = Size(width, height);
       addTearDown(tester.view.reset);

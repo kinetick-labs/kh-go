@@ -9,8 +9,8 @@ import 'package:dsh_app/ui/engine_settings/schema_fields.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  setUp(() => AppLocale.use(AppLocale.zhCN));
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  setUp(() => AppLocale.use(AppLocale.en));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   const fixtures = <String, String>{
     'dsh-context': 'schemas/dsh-context-0.78.2.json',

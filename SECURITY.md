@@ -1,6 +1,6 @@
 # Reporting security issues
 
-[中文](SECURITY.md)
+[Chinese](SECURITY.md)
 
 Keep exploit details, credentials, private keys, real user data and complete diagnostic archives out of public issues, comments and pull requests.
 

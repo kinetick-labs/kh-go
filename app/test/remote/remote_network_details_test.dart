@@ -73,7 +73,7 @@ class _InspectableLink extends HostLink implements NetworkInspectableHostLink {
 
 void main() {
   setUp(() {
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     SharedPreferences.setMockInitialValues({ActiveHostController.prefsKey: _host.encode()});
   });
 
@@ -273,7 +273,7 @@ void main() {
   });
 
   group('without a direct path to try (HarmonyOS)', () {
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
     _InspectableLink relayOnly() => _InspectableLink(
       const HostLinkStatus(
         HostLinkPhase.connected,

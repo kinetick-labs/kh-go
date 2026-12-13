@@ -45,7 +45,7 @@ class _FakeMediaChannel extends MediaChannel {
 }
 
 void main() {
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   test('cut-out asset mapping and export filenames match all 6 themes and states', () {
     for (final theme in WhaleIslandTheme.values) {
@@ -130,7 +130,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: withTestFonts(buildDarkTheme()),
-        locale: AppLocale.zhCN,
+        locale: AppLocale.en,
         supportedLocales: AppLocale.supported,
         localizationsDelegates: L10n.localizationsDelegates,
         home: const Scaffold(
@@ -179,7 +179,7 @@ void main() {
       ProviderScope(
         child: MaterialApp(
           theme: withTestFonts(buildDarkTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: Scaffold(
@@ -262,7 +262,7 @@ void main() {
         overrides: [mediaChannelProvider.overrideWithValue(successMedia)],
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: Scaffold(
@@ -291,7 +291,7 @@ void main() {
         overrides: [mediaChannelProvider.overrideWithValue(failingMedia)],
         child: MaterialApp(
           theme: withTestFonts(buildDarkTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: Scaffold(
@@ -329,7 +329,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: withTestFonts(buildDarkTheme()),
-        locale: AppLocale.zhCN,
+        locale: AppLocale.en,
         supportedLocales: AppLocale.supported,
         localizationsDelegates: L10n.localizationsDelegates,
         home: Scaffold(

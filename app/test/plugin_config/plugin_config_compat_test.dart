@@ -79,7 +79,7 @@ FakeSettingsHost _kitHost() => FakeSettingsHost()..bundles = _kitBundles();
 /// The titles of 设置 › 引擎参数's plugin rows, in order.
 List<String> _hubPlugins(WidgetTester tester) => [
   for (final tile in tester.widgetList<SettingsTile>(find.byType(SettingsTile)))
-    if (tile.icon == AppIcons.plugin) tile.title ?? tile.spot!.title(lookupL10n(AppLocale.zhCN)),
+    if (tile.icon == AppIcons.plugin) tile.title ?? tile.spot!.title(lookupL10n(AppLocale.en)),
 ];
 
 /// The 设置 rows of a bundle's sheet.

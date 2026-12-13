@@ -1,6 +1,6 @@
 # dsh-go-example-readaloud
 
-English | [中文](README.md)
+English | [Chinese](README.md)
 
 A dsh-go native plugin example for the four v1.2 capabilities: tap "Read aloud" in a reply's long-press menu and the app reads the reply out; start talking and it stops; a floating caption follows along.
 

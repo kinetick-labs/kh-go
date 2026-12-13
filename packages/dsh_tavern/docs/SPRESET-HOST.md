@@ -1,32 +1,32 @@
-# SPreset 与 Helper App 宿主接线契约
+# SPreset and Helper App host wiring contract
 
-定义 `package:dsh_tavern`（`lib/src/spreset.dart`、`engine_spreset.dart`、`engine_helper_*.dart`）与 Flutter/WebView 宿主页面之间的协议边界。被 `packages/dsh_tavern/pubspec.yaml` 引用。
+Defines the protocol boundary between `package:dsh_tavern` (`lib/src/spreset.dart`, `engine_spreset.dart`, `engine_helper_*.dart`) and the Flutter/WebView host page. Referenced by `packages/dsh_tavern/pubspec.yaml`.
 
-## 1. SPreset 宿主接口与同页要求
+## 1. SPreset host interface and same-page requirement
 
-已有 `TavernScriptHost` 额外实现 `TavernSPresetScriptHost`（`evaluateSPreset` / `releaseSPresetSession`）与可选 `TavernSPresetRequestObserver`（`observeSPresetRequest`），仍通过 `engine.scripts.attachHost(host)` 注入。
+Existing `TavernScriptHost` additionally implements `TavernSPresetScriptHost` (`evaluateSPreset` / `releaseSPresetSession`) and optional `TavernSPresetRequestObserver` (`observeSPresetRequest`), still injected via `engine.scripts.attachHost(host)`.
 
-- **同页持久 Realm**：App 将 `assets/spreset_page_runtime.js` 挂载到用户脚本实际运行的持久 WebView 页面（共享 `localStorage` 与 `TavernHelper`/`SillyTavern` facades），禁止每次求值新建空白页或孤立 iframe。
-- **JSON 求值协议**：`request.toJson()` 携带 `requestId`（响应原样回传）、`chatId`、`generationId`、`sessionScope`（每次生成实例唯一前缀，不可用可复用的 `generationId` 替代）、`sessionId`（生成结束后按此键调用 `releaseSPresetSession` 释放状态）、`stage`、`identifier`、`kind`、`source`、`cacheKey`。
+- **Same-page persistent Realm**: The App mounts `assets/spreset_page_runtime.js` into the persistent WebView page where user scripts actually run (sharing `localStorage` and `TavernHelper`/`SillyTavern` facades); creating a new blank page or isolated iframe for each evaluation is prohibited.
+- **JSON evaluation protocol**: `request.toJson()` carries `requestId` (returned as-is in the response), `chatId`, `generationId`, `sessionScope` (a unique prefix for each generation instance; a reusable `generationId` must not be used instead), `sessionId` (after generation ends, call `releaseSPresetSession` with this key to release state), `stage`, `identifier`, `kind`, `source`, `cacheKey`.
 
-## 2. Helper 生成桥协议
+## 2. Helper generation bridge protocol
 
-App 等待 `GENERATION_REQUESTED` 监听器完成后，用最终 config 构造 `TavernHelperGenerateRequest.fromJson` 或 `TavernHelperRawRequest.fromJson`，分别调 `bridge.generate` / `bridge.generateRaw`（入口深拷贝 config，保留 Helper 子类型标记，不可退化为普通 `TavernScriptGenerateRequest`）。
+After the App waits for the `GENERATION_REQUESTED` listener to complete, it constructs `TavernHelperGenerateRequest.fromJson` or `TavernHelperRawRequest.fromJson` with the final config, and calls `bridge.generate` / `bridge.generateRaw` respectively (the entry point deep-copies the config and preserves the Helper subtype marker; it must not degrade to a plain `TavernScriptGenerateRequest`).
 
-| 字段 | 契约 |
+| Field | Contract |
 |---|---|
-| `generation_id` | 非空原样使用，否则生成新 ID；活跃重复 ID 拒绝；已取消但载体未排空的旧 ID 可复用，收尾按 record 身份校验 |
-| `user_input` | 默认空串；单次基础宏 → prompt USER regex（跳过 writeBack）；为空回落 `send_if_empty.trim()` |
-| `should_stream` / `should_silence` / `should_return_reasoning` | 均默认 `false`；`should_return_reasoning` 只改返回形状，不关模型推理 |
-| `max_chat_history` | `'all'` 或有限整数；控制实际纳入历史条数 |
-| `custom_api` | 每请求覆盖路由与 provider 参数，不影响全局设置 |
+| `generation_id` | If non-empty, use as-is; otherwise generate a new ID; reject duplicate active IDs; an old ID that has been cancelled but whose carrier has not been drained may be reused, with finalization verified by record identity |
+| `user_input` | Defaults to empty string; single-pass base macro → prompt USER regex (skips writeBack); if empty, falls back to `send_if_empty.trim()` |
+| `should_stream` / `should_silence` / `should_return_reasoning` | All default to `false`; `should_return_reasoning` only changes the return shape and does not disable model reasoning |
+| `max_chat_history` | `'all'` or a finite integer; controls the actual number of history entries included |
+| `custom_api` | Per-request override of routing and provider parameters; does not affect global settings |
 
-## 3. 图片阶段与失败分类
+## 3. Image stage and failure classification
 
-- 宿主须区分图片预处理失败、单图/总量预算超限与传输错误，不得吞并或伪造成功。
-- `raw` 模式显式 `user_input` 数组准入与仅 `history` 承接顶层数组保持严格分离，避免角色错位或丢失多模态块。
+- The host must distinguish image preprocessing failures, single-image/total budget overruns, and transport errors; it must not conflate them or fake success.
+- In `raw` mode, the admission of an explicit `user_input` array and the handling of a top-level array solely via `history` remain strictly separated, to avoid role misalignment or loss of multimodal blocks.
 
-## 4. PromptManager 与 `separate_chat_history` 拓扑
+## 4. PromptManager and `separate_chat_history` topology
 
-- `separate_chat_history` 的保存与消费严格绑定当前请求拓扑，与条件后处理及 `raw` 路径隔离；`partial` / `dryRun` 不污染持久状态或消费真实配额。
-- 上游行为参照与源字节校验清单见 [HELPER-GENERATION-SOURCES.json](HELPER-GENERATION-SOURCES.json) 与 [../tool/st_differential/README.md](../tool/st_differential/README.md)。
+- Saving and consumption of `separate_chat_history` are strictly bound to the current request topology and isolated from conditional post-processing and the `raw` path; `partial` / `dryRun` do not pollute persistent state or consume real quota.
+- For upstream behavior references and the source-byte verification checklist, see [HELPER-GENERATION-SOURCES.json](HELPER-GENERATION-SOURCES.json) and [../tool/st_differential/README.md](../tool/st_differential/README.md).

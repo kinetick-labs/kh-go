@@ -38,7 +38,7 @@ Future<void> _pump(
   bool english = false,
 }) async {
   if (english) AppLocale.use(AppLocale.en);
-  addTearDown(() => AppLocale.use(AppLocale.zhCN));
+  addTearDown(() => AppLocale.use(AppLocale.en));
   tester.view.devicePixelRatio = 2;
   tester.view.physicalSize = size * 2;
   tester.view.padding = const FakeViewPadding(top: 32 * 2, bottom: 24 * 2);
@@ -56,7 +56,7 @@ Future<void> _pump(
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: withTestFonts(buildLightTheme()),
-        locale: english ? AppLocale.en : AppLocale.zhCN,
+        locale: english ? AppLocale.en : AppLocale.en,
         supportedLocales: AppLocale.supported,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         builder: (context, child) => MediaQuery(

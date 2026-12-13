@@ -37,7 +37,7 @@ void main() {
     useSavedHost();
   });
 
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   group('initialOnboardingStep with officialChannelsSeen', () {
     const fresh = OnboardingPrefs(loaded: true);
@@ -220,7 +220,7 @@ void main() {
     Future<void> pumpPage(
       WidgetTester tester, {
       VoidCallback? onContinue,
-      Locale locale = AppLocale.zhCN,
+      Locale locale = AppLocale.en,
       Brightness brightness = Brightness.light,
       Size size = const Size(390, 844),
       double scale = 1.0,

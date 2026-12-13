@@ -27,7 +27,7 @@ Future<void> _choose(WidgetTester tester, String label) async {
 void main() {
   setUpAll(loadTestFonts);
   setUp(() {
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     SharedPreferences.setMockInitialValues({});
   });
 

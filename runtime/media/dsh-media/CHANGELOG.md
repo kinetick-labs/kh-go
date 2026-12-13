@@ -2,7 +2,7 @@
 
 ## 0.3.3 — 2026-12-13
 
-- 修正持久化失败被归类为预算错误的情况，并统一启动和恢复时的存储错误提示。
+- Fix persistence failures being misclassified as budget errors, and unify storage error messages on startup and recovery.
 
 ## 0.3.2 — 2026-12-12
 
@@ -18,7 +18,7 @@
 - Publish eight provider presets in `data/models.json` (`presets[]`), carried to the App through the existing services catalog metadata: Ark, Alibaba Model Studio, SiliconFlow, OpenAI and Gemini image/video templates with their profile, API root, response format, model list and shared `keyGroup`.
 - Add per-kind defaults `imageServiceId`, `imageModelId`, `videoServiceId` and `videoModelId`. `generate_video` uses the video pair, other tools use the image pair; an unresolvable kind default falls back to the legacy `serviceId`/`modelId` and then to the first supported candidate. Legacy-only configurations behave exactly as before.
 - Accept any configured env-style credential name in `keyRef` (for example `DSH_MEDIA_ARK_API_KEY`). The four fixed slots remain compatible but are no longer needed by the new settings flow, and one credential can serve the image and video service of the same provider.
-- Rewrite the settings descriptions and README around “add service → enter API key → enable”, and document the preset-driven defaults.
+- Rewrite the settings descriptions and README around "add service → enter API key → enable", and document the preset-driven defaults.
 - Runtime request handling, settings namespace `dsh-media`, media metadata v1 and App compatibility are unchanged. No publication, paid-provider call or device validation in this release preparation.
 
 ## 0.2.1 — 2026-10-31

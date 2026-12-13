@@ -17,18 +17,18 @@ Tool cards (`presentationMeta`) take no slot and need no manifest: see the [Quic
 // package.json
 "dshGo": {
   "v": 1,
-  "title": { "zh": "快捷", "en": "Quick" },
+  "title": { "zh": "Quick", "en": "Quick" },
   "icon": "bolt",
   "wants": ["clipboard", "message"],
   "contributes": {
     "composer.actions": [
-      { "id": "summarize", "label": { "zh": "总结", "en": "Summarize" }, "icon": "summary",
+      { "id": "summarize", "label": { "zh": "Summarize", "en": "Summarize" }, "icon": "summary",
         "effect": { "type": "insert", "text": "Summarize the chat above in three points." } },
-      { "id": "translate", "label": { "zh": "译成英文", "en": "To English" }, "icon": "translate" }
+      { "id": "translate", "label": { "zh": "Translate to English", "en": "To English" }, "icon": "translate" }
     ],
-    "message.actions": [{ "id": "copy-md", "label": { "zh": "复制为 Markdown", "en": "Copy as MD" }, "icon": "document" }],
+    "message.actions": [{ "id": "copy-md", "label": { "zh": "Copy as Markdown", "en": "Copy as MD" }, "icon": "document" }],
     "composer.strip":   [{ "id": "today", "icon": "chart", "panel": "usage" }],
-    "panels":           [{ "id": "usage", "title": { "zh": "用量", "en": "Usage" }, "icon": "chart", "placement": ["session.tab", "features"] }]
+    "panels":           [{ "id": "usage", "title": { "zh": "Usage", "en": "Usage" }, "icon": "chart", "placement": ["session.tab", "features"] }]
   }
 }
 ```

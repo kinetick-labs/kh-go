@@ -91,7 +91,7 @@ const _rows = {
   'feel-launch-sound',
 };
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 final _en = lookupL10n(AppLocale.en);
 
 List<Override> _on({required bool android, String? os, RuntimeStatus status = runningStatus}) => [

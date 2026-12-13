@@ -167,7 +167,7 @@ void main() {
   });
 
   group('on HarmonyOS', () {
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
     const row = ValueKey('background-notifications');
 
     Future<void> pump(WidgetTester tester, _Notify notify, {String os = 'ohos', bool longTask = false}) async {

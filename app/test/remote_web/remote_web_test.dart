@@ -70,7 +70,7 @@ void main() {
   late HostLinkStatus linkStatus;
 
   setUp(() {
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     SharedPreferences.setMockInitialValues({});
     rpc = WebRpc();
     session = RemoteHostSession(rpc: rpc, capabilities: const ['dsh.web.v1']);

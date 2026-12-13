@@ -46,7 +46,7 @@ class _HarmonyBridge extends RuntimeBridge {
   Future<bool?> batteryExempt() => Future.error(PlatformException(code: 'ohos_unsupported'));
 }
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 final _en = lookupL10n(AppLocale.en);
 
 void main() {

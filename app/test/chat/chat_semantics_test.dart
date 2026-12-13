@@ -52,10 +52,10 @@ const _other = FileChange(path: 'b.dart', created: false, added: 2, removed: 0, 
 
 void main() {
   setUpAll(loadTestFonts);
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   for (final (locale, text) in [
-    (AppLocale.zhCN, '早上好\n请帮我看看'),
+    (AppLocale.en, '早上好\n请帮我看看'),
     (AppLocale.en, 'Good morning\nPlease help me'),
   ]) {
     testWidgets('$locale: user message semantics have no speaker prefix', (tester) async {

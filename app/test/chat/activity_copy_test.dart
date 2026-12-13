@@ -493,7 +493,7 @@ void main() {
       final saved = AppLocale.current;
       addTearDown(() => AppLocale.use(saved));
 
-      for (final (locale, maxCols) in [(AppLocale.zhCN, 32), (AppLocale.en, 36)]) {
+      for (final (locale, maxCols) in [(AppLocale.en, 32), (AppLocale.en, 36)]) {
         AppLocale.use(locale);
         final allTips = [
           ...universalTipPhrases,

@@ -1,6 +1,6 @@
 # Toolbox (dsh-go-example-toolbox)
 
-[中文](README.md)
+[Chinese](README.md)
 
 Shows the newer native places, each in a few lines:
 

@@ -58,7 +58,7 @@ Widget _wrap(Widget child, {required ThemeData theme, bool fluid = false, bool d
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: AppLocale.supported,
-        locale: AppLocale.zhCN,
+        locale: AppLocale.en,
         builder: (context, inner) => MediaQuery(
           data: MediaQuery.of(context).copyWith(disableAnimations: disableAnimations),
           child: inner!,

@@ -45,16 +45,16 @@ The **DSH Go Market** view displays every package listed in the official index, 
 
   | `category` | English | Chinese |
   |---|---|---|
-  | `usage` | Usage & Cost | 用量与费用 |
-  | `memory` | Memory & Context | 记忆与上下文 |
-  | `models` | Models & Providers | 模型与渠道 |
-  | `media` | Media & Voice | 媒体与语音 |
-  | `search` | Search & Knowledge | 搜索与知识 |
-  | `productivity` | Productivity & Writing | 效率与写作 |
-  | `communication` | Messaging & Bridges | 消息与互联 |
-  | `tools` | Dev & System Tools | 系统与开发工具 |
-  | `fun` | Games & Fun | 游戏与趣味 |
-  | `other` | Other | 其他 |
+  | `usage` | Usage & Cost | Usage & Cost |
+  | `memory` | Memory & Context | Memory & Context |
+  | `models` | Models & Providers | Models & Providers |
+  | `media` | Media & Voice | Media & Voice |
+  | `search` | Search & Knowledge | Search & Knowledge |
+  | `productivity` | Productivity & Writing | Productivity & Writing |
+  | `communication` | Messaging & Bridges | Messaging & Bridges |
+  | `tools` | Dev & System Tools | Dev & System Tools |
+  | `fun` | Games & Fun | Games & Fun |
+  | `other` | Other | Other |
 
 - **Secondary tags (`tags`, optional, 1–4 recommended, exported to format-1 `metadata.labels`)** — choose from the 18 controlled tags:
   - `quota` (Quota & Balance), `context` (Context), `long-memory` (Long-term Memory), `provider` (Model Provider), `web-search` (Web Search), `image` (Image & Vision), `video` (Video), `voice` (Voice & TTS), `mcp` (MCP), `preset` (Presets & Prompts), `import` (Import & Migration), `im` (IM & Chatbots), `remote` (Remote & Sync), `android` (Android & Mobile), `desktop` (Desktop), `dev` (Dev & Debug), `research` (Research & Docs), `game` (Games & Gacha).
@@ -75,7 +75,7 @@ A web page, an npm release, a market index entry and an installable app are four
 
 | State | How to confirm |
 |---|---|
-| Published on npm | `npm view … --json` |
+| Published on npm | `npm view... --json` |
 | In a community catalog index | query DSH Market Pro's format-1 index `https://dsh-market-pro.com/index.json` (default) or dshfind's `https://api.dshfind.com/market/dsh-index.json` by exact name (see the from-zero example); it feeds the **Community** view |
 | In the official market index | query the official market's format-1 index `https://dl.chimneys.ai/market/index.json` (or Worker fallback `https://go.chimneys.ai/market/index.json`) by exact name; it feeds the **DSH Go Market** view and pinned overrides |
 | Visible in the app | search the app, check the active view (**DSH Go Market** vs. **Community**), community source, category/tag filters, and version; pull to refresh if newly merged |

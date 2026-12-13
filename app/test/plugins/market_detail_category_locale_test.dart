@@ -14,7 +14,7 @@ MarketCatalog _catalog(Map<String, Object?> data) => MarketCatalog(parseMarketIn
 
 void main() {
   setUpAll(loadTestFonts);
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   test('the same cached entry resolves categories in both UI languages', () {
     final entry = _catalog(sampleIndex).byName['novel-writer']!;
@@ -70,7 +70,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await show(AppLocale.zhCN);
+    await show(AppLocale.en);
     expect(find.text('sailoumili · Agent 增强'), findsOneWidget);
     await show(AppLocale.en);
     expect(find.text('sailoumili · Agent Boosters'), findsOneWidget);

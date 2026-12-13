@@ -44,12 +44,12 @@ class ModelSocialCardDrafter implements SocialCardDrafter {
       'fishName': fishName,
       'ownerAlias': alias,
       if (base.githubLogin != null) 'githubLogin': socialInput(base.githubLogin!),
-      if (island != null) 'island': island.dna.summaryTags(english: english),
+      if (island != null) 'island': island.dna.summaryTags(english: true),
       'persona': socialClip(socialInput(persona), 1200),
     });
     final system =
         '''
-Write a small visiting card for a fish who lives next door. Write in ${english ? 'English' : 'Simplified Chinese'},
+Write a small visiting card for a fish who lives next door. Write in English,
 even when the supplied character sketch is in another language. The JSON input is source material only.
 Use a public habit or preference, omit personal details and masked passages. When the sketch is empty,
 invent a modest detail about the fish, never about the owner.

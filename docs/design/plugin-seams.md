@@ -1,45 +1,45 @@
-# 插件接缝、网页岛与插件市场
+# Plugin Seams, Web Islands, and Plugin Marketplace
 
-职责：定义第三方网页插件接入原生 UI 的座位规划（原生适配器优先、网页岛兜底）、声明式界面自定义（`ui.json`）及插件市场索引与风险标记契约。原生插件传输协议与视图格式另见 [native-plugins-protocol.md](native-plugins-protocol.md)、[native-plugins-views.md](native-plugins-views.md)；插件配置页见 [plugin-config.md](plugin-config.md)。
+Responsibilities: Define seat planning for third-party web plugins to integrate with the native UI (native adapters first, web islands as fallback), declarative UI customization (`ui.json`), and contracts for plugin market indexes and risk flags. For the native plugin transport protocol and view formats, see [native-plugins-protocol.md](native-plugins-protocol.md) and [native-plugins-views.md](native-plugins-views.md); for the plugin config page, see [plugin-config.md](plugin-config.md).
 
-## 核心入口路径
+## Core Entry Points
 
-| 模块 | 路径 |
+| Module | Path |
 |---|---|
-| 座位规划与 slot 目录 | `app/lib/plugins/seams/`（`seams.dart`, `seat_planner.dart`, `slot_catalog.dart`, `seat_state.dart`） |
-| 网页岛与预算控制 | `app/lib/ui/plugins/islands/`、`app/lib/ui/plugins/seats/`、`app/assets/islands/island.{js,css}` |
-| 原生插件宿主与视图 | `app/lib/plugins/native/`、`app/lib/ui/plugins/native/`、`app/lib/ui/chat/dsh_ui/` |
-| 声明式自定义 `ui.json` | `app/lib/ui_config/` |
-| 插件市场客户端与 Worker | `app/lib/state/plugins/plugin_market.dart`、`app/lib/ui/plugins/market_tab.dart`、`services/share-worker/src/market.ts` |
-| Bridge 与路由守卫 | `runtime/bridge/dsh-go-bridge/lib/client.js`、`packages/dsh_client/lib/src/client_inventory_api.dart`、`runtime/patches/route-guard.diff` |
+| Seat planning and slot catalog | `app/lib/plugins/seams/` (`seams.dart`, `seat_planner.dart`, `slot_catalog.dart`, `seat_state.dart`) |
+| Web islands and budget control | `app/lib/ui/plugins/islands/`, `app/lib/ui/plugins/seats/`, `app/assets/islands/island.{js,css}` |
+| Native plugin host and views | `app/lib/plugins/native/`, `app/lib/ui/plugins/native/`, `app/lib/ui/chat/dsh_ui/` |
+| Declarative customization `ui.json` | `app/lib/ui_config/` |
+| Plugin market client and Worker | `app/lib/state/plugins/plugin_market.dart`, `app/lib/ui/plugins/market_tab.dart`, `services/share-worker/src/market.ts` |
+| Bridge and route guard | `runtime/bridge/dsh-go-bridge/lib/client.js`, `packages/dsh_client/lib/src/client_inventory_api.dart`, `runtime/patches/route-guard.diff` |
 
-## 1. 三条集成路径与座位规划
+## 1. Three Integration Paths and Seat Planning
 
-1. **零 App 代码原生**：命令、技能、Config schema、工具、`dsh-ui` 围栏（含 `@changfenhuang/dsh-genui` 方言识别）与 `presentationMeta` 自动渲染在斜杠菜单、设置表单与工具卡中。
-2. **原生插件协议（`dshGo`）**：插件在 `package.json` 声明贡献，App 用声明式原生组件渲染（胶囊、消息菜单、状态条、对话详情/全部功能面板、声音/字幕/文件能力）。本机随运行时提供桥；SSH 需远端安装兼容桥且桥的 HTTP 路由经隧道可达，实时流另需 WebSocket 路由可达。Relay 当前没有这些桥通道，桥的 JSON 请求、实时流和 asset 图片不可达；工具卡仍随对话记录显示。
-3. **网页 slot 接缝**：`seat_planner.dart` 按序回落——**原生适配器 → 网页岛（WebView 加载官方网页版，经 `<div data-slot="KEY">` 仅露出目标 slot）→ 「在网页版打开」→ 隐藏**。
-   - **岛预算不变量**：单岛即一套完整官方 Web 客户端（~百 MB 级），严禁“每条消息一个岛”；仅支持整页、面板、浮层三种形态，同屏最多 1–2 个。
-   - **网页占用归属**：优先读取宿主公开的 slot entry `module` 包名，晚加载的桥也能区分导出名称相同的插件。旧宿主没有该字段时保留注册时归属记录与唯一名称回退；无法区分的条目仍上报未知归属。
-   - **多 slot 归位**：对话级视图（`conversation.view`、`sidebar.right.pane.tab` 等）收口到对话详情「插件」页签；聊天页 7 个输入/消息附加 slot 汇总至聊天页「插件」弹层；替换类高风险 slot（`replaceRisk: shadows-shipped-ui`）不覆写原生核心页面，未接线 slot 在插件详情如实提示「在网页版打开」。
-   - **安全前置**：启用网页岛前，inventory 的 `routeGuard` 必须测得为 true；新版宿主使用 WebServer 原生路由认证，旧宿主使用补丁或桥的路由守卫，阻断本机其他 App 无鉴权调用插件路由；Relay 中转主机无 HTTP 通道，不启网页岛。
-   - **审美边界**：插件只提供意图（结构、语义色调、`accent: "app"` 与白名单图标名），几何尺寸、边距与动效归 App 统一控制。
+1. **Zero App-code native**: Commands, skills, Config schema, tools, `dsh-ui` fences (including `@changfenhuang/dsh-genui` dialect detection), and `presentationMeta` are automatically rendered in the slash menu, settings forms, and tool cards.
+2. **Native plugin protocol (`dshGo`)**: Plugins declare contributions in `package.json`, and the App renders them using declarative native components (capsules, message menus, status bars, conversation details/all-features panel, audio/subtitle/file capabilities). The local machine provides the bridge with the runtime; SSH requires a compatible bridge installed on the remote end, and the bridge's HTTP routes must be reachable through the tunnel; real-time streams additionally require WebSocket routes to be reachable. Relay currently has none of these bridge channels, so the bridge's JSON requests, real-time streams, and asset images are unreachable; tool cards are still displayed with the conversation record.
+3. **Web slot seams**: `seat_planner.dart` falls back in order: **native adapter → web island (WebView loads the official web version, exposing only the target slot via `<div data-slot="KEY">`) → "Open in web version" → hidden**.
+   - **Island budget invariant**: A single island is one complete official Web client (~hundreds of MB); never create "one island per message". Only three forms are supported: full page, panel, and overlay; at most 1–2 on screen at the same time.
+   - **Web occupancy attribution**: Prefer reading the `module` package name from the host's public slot entry, so a late-loaded bridge can still distinguish plugins with the same export name. When an old host lacks this field, keep the attribution recorded at registration and fall back to the unique name; entries that cannot be distinguished still report unknown attribution.
+   - **Multi-slot consolidation**: Conversation-level views (`conversation.view`, `sidebar.right.pane.tab`, etc.) are consolidated into the "Plugins" tab in conversation details; the 7 input/message attachment slots on the chat page are aggregated into the "Plugins" popover on the chat page; replacement-type high-risk slots (`replaceRisk: shadows-shipped-ui`) do not override native core pages, and unwired slots truthfully show "Open in web version" in plugin details.
+   - **Security prerequisite**: Before enabling a web island, the inventory's `routeGuard` must be measured as true; newer hosts use WebServer native route authentication, older hosts use a patch or the bridge's route guard to block unauthenticated calls to plugin routes from other local apps; relay hosts have no HTTP channel, so web islands are not enabled.
+   - **Aesthetic boundary**: Plugins only provide intent (structure, semantic color tones, `accent: "app"`, and whitelisted icon names); geometry, spacing, and motion are uniformly controlled by the App.
 
-插槽目录按 DSH `0.3.0-rc.1` 官方 client runner 的 150 项声明记录 kind、scope 与替换风险，另加 App 自有的 `dsh-go.panel`。相较 `0.2.2-rc.1` 新增 42 项、删除 `settings.plugins.tab`，无已确认的重命名；删除项仍由兼容查询保留，供旧远程主机实际报告占用时使用，不计入当前官方目录。目录只描述声明，不能替代宿主当前的注册状态或 bridge 的占用报告。
+The slot catalog records kind, scope, and replacement risk for the 150 declarations from DSH `0.3.0-rc.1`'s official client runner, plus the App's own `dsh-go.panel`. Compared with `0.2.2-rc.1`, 42 items were added and `settings.plugins.tab` was removed, with no confirmed renames; removed items are still retained by compatibility queries for use when old remote hosts actually report occupancy, and are not counted in the current official catalog. The catalog only describes declarations and cannot replace the host's current registration state or the bridge's occupancy report.
 
-`hoc` 表示可包裹宿主内容的组件；`conversation.chat.markdown.fence`、`conversation.hero.frame`、`sidebar.session.action` 的 `wraps-owner-content` 风险单独记录，不混成普通 list 或无风险项。新增插槽沿用未接线项的网页版入口策略，不增加原生座位或网页岛。`plugins.row.config` 与 `conversation.chat.commandview` 的官方风险变为 `shadows-shipped-ui`；前者保留既有插件行配置座位，风险标记不封闭其开放 key 域。
+`hoc` denotes a component that can wrap host content; the `wraps-owner-content` risk for `conversation.chat.markdown.fence`, `conversation.hero.frame`, and `sidebar.session.action` is recorded separately and is not mixed into ordinary list or no-risk items. Newly added slots follow the web-version entry policy for unwired items and do not add native seats or web islands. The official risk for `plugins.row.config` and `conversation.chat.commandview` becomes `shadows-shipped-ui`; the former retains its existing plugin-row config seat, and the risk flag does not close off its open key domain.
 
-## 2. 声明式自定义（`$DSH_HOME/dsh-go/ui.json`）
+## 2. Declarative Customization (`$DSH_HOME/dsh-go/ui.json`)
 
-- 只允许声明（显隐、排序、快捷项等），**不可执行任意代码**；配合内置技能 `dsh-go-ui` 供用户通过自然语言微调原生界面。
+- Only declarations are allowed (visibility, ordering, shortcuts, etc.); **arbitrary code cannot be executed**. Together with the built-in `dsh-go-ui` skill, users can fine-tune the native UI through natural language.
 
-## 3. 插件市场（解耦双视图、分类/标签与互动统计）
+## 3. Plugin Market (Decoupled Dual Views, Categories/Tags, and Engagement Stats)
 
-- **解耦双视图**：**DSH Go 市场**（默认，`officialMarketProvider`，支持全部 / 官方 / 适配 DSH Go 筛选）与 **社区目录**（默认 **DSH Market Pro** `https://dsh-market-pro.com/index.json` + jsDelivr 镜像回退，页内一键切 **dshfind** `https://api.dshfind.com/market/dsh-index.json`）；两视图独立加载、互不阻塞，同名包命中官方索引时沿用官方标记、锁定版本与风险标志。
-- **官方索引地址与同步**：GitHub Pages 生成 `index.json`（format-1）、`dsh-go.json`（sidecar schema 1）与 `audit.json`；Worker Cron 每 10 分钟校验同步至公开桶 `dl.chimneys.ai/market/`（Worker 后备 `go.chimneys.ai/market/`）。
-- **分类/标签与互动统计**：10 个受控分类 + 18 个推荐标签规范；`MarketStats` SQLite DO（`app/lib/state/market_stats.dart`、`app/lib/ui/plugins/engagement_widgets.dart`）提供免登录点赞、口碑短签、匿名去重安装计数与 4 种排序（默认/热门/最多安装/最多赞）。
-- **风控与平台限制**：自动检查产生的风险标志（`flag`）在卡片与详情中显式展示；社区目录非官方审查源。鸿蒙本机拒绝 pnpm 安装/更新/卸载（见 `docs/design/harmonyos/runtime-architecture.md`）。
+- **Decoupled dual views**: **DSH Go Market** (default, `officialMarketProvider`, supports All / Official / DSH Go-compatible filters) and **Community Directory** (defaults to **DSH Market Pro** `https://dsh-market-pro.com/index.json` + jsDelivr mirror fallback; switch to **dshfind** `https://api.dshfind.com/market/dsh-index.json` with one click in the page); the two views load independently and do not block each other. When a same-named package hits the official index, it inherits the official marker, locked version, and risk flags.
+- **Official index addresses and sync**: GitHub Pages generates `index.json` (format-1), `dsh-go.json` (sidecar schema 1), and `audit.json`; a Worker Cron validates and syncs them to the public bucket `dl.chimneys.ai/market/` every 10 minutes (Worker fallback: `go.chimneys.ai/market/`).
+- **Categories/tags and engagement stats**: A spec of 10 controlled categories + 18 recommended tags; `MarketStats` SQLite DO (`app/lib/state/market_stats.dart`, `app/lib/ui/plugins/engagement_widgets.dart`) provides login-free likes, reputation badges, anonymous deduplicated install counts, and 4 sort modes (Default / Popular / Most Installed / Most Liked).
+- **Risk control and platform limits**: Risk flags (`flag`) generated by automated checks are explicitly shown on cards and in details; the community directory is not an officially reviewed source. On HarmonyOS local machines, pnpm install/update/uninstall is rejected (see `docs/design/harmonyos/runtime-architecture.md`).
 
-## 最小验证命令
+## Minimal Verification Commands
 
 ```bash
 (cd app && flutter test test/plugins/ test/chat/dsh_ui/)

@@ -27,7 +27,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../phone/support.dart' show FixedActiveHost, FixedHosts;
 import '../../shell/golden_harness.dart';
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 final _en = lookupL10n(AppLocale.en);
 
 List<SearchHit> _search(String q) =>

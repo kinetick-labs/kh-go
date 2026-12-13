@@ -26,8 +26,8 @@ Future<void> _settle(WidgetTester tester, [int rounds = 6]) async {
 
 void main() {
   testWidgets('companion greets with one-shot easter egg echo and lights cabin_confidant badge', (tester) async {
-    AppLocale.use(AppLocale.zhCN);
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    AppLocale.use(AppLocale.en);
+    addTearDown(() => AppLocale.use(AppLocale.en));
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
@@ -110,8 +110,8 @@ void main() {
   });
 
   testWidgets('companion greets with Stargazer thank-you line once after verifying GitHub Star', (tester) async {
-    AppLocale.use(AppLocale.zhCN);
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    AppLocale.use(AppLocale.en);
+    addTearDown(() => AppLocale.use(AppLocale.en));
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
@@ -182,8 +182,8 @@ void main() {
   });
 
   testWidgets('companion greets with Workshop creator milestone echo once', (tester) async {
-    AppLocale.use(AppLocale.zhCN);
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    AppLocale.use(AppLocale.en);
+    addTearDown(() => AppLocale.use(AppLocale.en));
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);

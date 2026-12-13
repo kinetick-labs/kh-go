@@ -1,48 +1,48 @@
 # runtime/ohos
 
-HarmonyOS 同进程 Node 24.22.1（`--jitless`）引擎运行时组件。整体架构见 [docs/architecture.md](../../docs/architecture.md) 与 [docs/design/harmonyos/README.md](../../docs/design/harmonyos/README.md)，工程与 HAP 构建见 [app/ohos/README.md](../../app/ohos/README.md)，单入口门禁见 [tooling/ohos/GATES.zh.md](../../tooling/ohos/GATES.zh.md)。
+HarmonyOS in-process Node 24.22.1 (`--jitless`) engine runtime component. For the overall architecture, see [docs/architecture.md](../../docs/architecture.md) and [docs/design/harmonyos/README.md](../../docs/design/harmonyos/README.md); for the project and HAP build, see [app/ohos/README.md](../../app/ohos/README.md); for the single-entry gate, see [tooling/ohos/GATES.zh.md](../../tooling/ohos/GATES.zh.md).
 
-## 唯一启动入口
+## Single startup entry point
 
-宿主通过 `dsh_node_start` 启动锁定 DSH 主入口，并仅传入单一 `--import /绝对路径/runtime/ohos/preload.mjs`（拒绝非空 `NODE_OPTIONS`）。`preload.mjs` 按固定顺序完成初始化：
+The host starts the locked DSH main entry through `dsh_node_start`, passing only a single `--import /absolute/path/runtime/ohos/preload.mjs` (non-empty `NODE_OPTIONS` is rejected). `preload.mjs` performs initialization in a fixed order:
 
-1. **进程边界**：在 `process.platform === 'openharmony'` 时封锁 `child_process`（抛 `ERR_OHOS_NO_SPAWN`），捕获 `DSH_GO_OHOS_LINUX_DIRECTORY`、`DSH_GO_OHOS_NATIVE_LIBRARY_DIR` 与目录授权 `files/process-authority.mjs`。
-2. **网络基础层**：等待 `net/dsh-preload.mjs` 建立基于 `node:http(s)` 的安全 dispatcher（见 [net/README.md](net/README.md)）。
-3. **原子发布接缝**：加载 `publication/` 持久账本与防覆盖发布服务。
+1. **Process boundary**: when `process.platform === 'openharmony'`, block `child_process` (throw `ERR_OHOS_NO_SPAWN`), capture `DSH_GO_OHOS_LINUX_DIRECTORY`, `DSH_GO_OHOS_NATIVE_LIBRARY_DIR`, and the directory authorization at `files/process-authority.mjs`.
+2. **Network foundation layer**: wait for `net/dsh-preload.mjs` to establish a secure dispatcher based on `node:http(s)` (see [net/README.md](net/README.md)).
+3. **Atomic publication seam**: load the `publication/` persistent ledger and overwrite-preventing publication service.
 
-所有生产分支只认真实 `process.platform === 'openharmony'` 或测试专用 preload 设置的 `Symbol.for('dsh.go.ohos.sim') === true`，不读取旧环境变量开关。Worker 继承 `--import` 时跳过主引擎独占服务。
+All production branches recognize only the real `process.platform === 'openharmony'` or `Symbol.for('dsh.go.ohos.sim') === true` set by the test-only preload; they do not read legacy environment-variable switches. When a Worker inherits `--import`, it skips the main engine's exclusive services.
 
-## 目录总览
+## Directory overview
 
-| 目录 / 文件 | 职责与详细说明 |
+| Directory / file | Responsibility and details |
 |---|---|
-| `preload.mjs` | 唯一产品启动预加载入口 |
-| `node/` | 鸿蒙专用 `libnode.so` 交叉构建（见 [node/BUILD.md](node/BUILD.md)）与内置 Undici 7.30.1 `FormData` 307/308 重定向重放补丁（`patch-undici.mjs`，构建时用 `Blob` 保留已选 boundary） |
-| `net/` | 无 WASM 依赖的 HTTP/HTTPS 传输与代理策略（见 [net/README.md](net/README.md)） |
-| `process/` | 虚拟 shell（just-bash）、rg（re2js）、受限 Git（isomorphic-git）、Node 脚本 Worker、命令路由与授权目录（见 [process/README.md](process/README.md)） |
-| `linux/` | 可选 App 内 TinyEMU RISC-V Linux 客体与 `/dsh-go/v1/linux` 控制合同（见 [linux/README.md](linux/README.md) 与 [linux/native/README.md](linux/native/README.md)） |
-| `python/` | 原生 CPython 3.14.7 子解释器接线与构建（见 [python/README.md](python/README.md)） |
-| `image/` | SDK 26 图片编解码 Node 插件构建配方（见 [image/BUILD.zh.md](image/BUILD.zh.md) 与 [image/SOURCES.md](image/SOURCES.md)） |
-| `package/` | 运行时输入准备（`prepare-inputs.py`）与受校验运行时包组装（`compose-runtime.py`） |
-| `licenses/` | 锁定 91 包闭包第三方许可文本与校验器（见 [licenses/README.md](licenses/README.md)） |
-| `host/`、`publication/`、`capabilities/`、`lifecycle/`、`native/` | 下述宿主核心接缝与交叉构建脚本 |
+| `preload.mjs` | The sole product startup preload entry point |
+| `node/` | HarmonyOS-specific `libnode.so` cross-build (see [node/BUILD.md](node/BUILD.md)) and built-in Undici 7.30.1 `FormData` 307/308 redirect replay patch (`patch-undici.mjs`; uses `Blob` at build time to preserve the selected boundary) |
+| `net/` | HTTP/HTTPS transport and proxy policy with no WASM dependency (see [net/README.md](net/README.md)) |
+| `process/` | Virtual shell (just-bash), rg (re2js), restricted Git (isomorphic-git), Node script Worker, command routing, and authorized directories (see [process/README.md](process/README.md)) |
+| `linux/` | Optional in-app TinyEMU RISC-V Linux guest and the `/dsh-go/v1/linux` control contract (see [linux/README.md](linux/README.md) and [linux/native/README.md](linux/native/README.md)) |
+| `python/` | Native CPython 3.14.7 subinterpreter wiring and build (see [python/README.md](python/README.md)) |
+| `image/` | SDK 26 image codec Node addon build recipe (see [image/BUILD.zh.md](image/BUILD.zh.md) and [image/SOURCES.md](image/SOURCES.md)) |
+| `package/` | Runtime input preparation (`prepare-inputs.py`) and validated runtime package assembly (`compose-runtime.py`) |
+| `licenses/` | Third-party license texts for the locked 91-package closure and validator (see [licenses/README.md](licenses/README.md)) |
+| `host/`, `publication/`, `capabilities/`, `lifecycle/`, `native/` | Host core seams and cross-build scripts described below |
 
-## 核心接缝速查
+## Core seams quick reference
 
-### 1. 原子独占发布与崩溃熔断（`host/`、`publication/`）
-- 附件与会话写入遵循协议 1 不覆盖发布：先尝试硬链接，受限时在同目录以 `open('wx')` 写入独占临时文件、`fsync` 后 `rename`。
-- `publication/` 维护持久账本：临时路径在 `open('wx')` 前登记，文件身份与随机标记在首字节写入前确认，收尾后注销；异常崩溃触发熔断标记（`disabled-after-crash`），避免重放污染已有文件。
+### 1. Atomic exclusive publication and crash circuit breaker (`host/`, `publication/`)
+- Attachment and session writes follow protocol 1 no-overwrite publication: first try a hard link; when restricted, write an exclusive temporary file in the same directory with `open('wx')`, `fsync`, then `rename`.
+- `publication/` maintains a persistent ledger: temporary paths are registered before `open('wx')`; file identity and random marker are confirmed before the first byte is written; and they are deregistered after completion; an abnormal crash triggers a circuit-breaker marker (`disabled-after-crash`) to prevent replay from contaminating existing files.
 
-### 2. 运行时能力查询（`capabilities/`）
-- Cordis 插件提供鉴权接口 `GET /dsh-go/v1/runtime-capabilities`（复用 `connection.requestRejection(req)`，无匿名读取，返回 `Cache-Control: no-store`，非 GET 返回 405）。
-- 每次实时读取各服务状态（不缓存、不触发探测或安装），返回 `v: 1`、`bootId`、`platform`/`arch`/`nodeVersion`、`publication.atomic`、`shell`/`processSpawn`/`nodeScripts`/`python`、`wasm`、`plugins.marketInstall`、`storage.sessionLock`、`background` 等字段。
+### 2. Runtime capability query (`capabilities/`)
+- Cordis plugin provides the authenticated endpoint `GET /dsh-go/v1/runtime-capabilities` (reuses `connection.requestRejection(req)`, no anonymous reads, returns `Cache-Control: no-store`, non-GET returns 405).
+- Reads the status of each service live on every request (no caching, no probing or installation), returning fields such as `v: 1`, `bootId`, `platform`/`arch`/`nodeVersion`, `publication.atomic`, `shell`/`processSpawn`/`nodeScripts`/`python`, `wasm`, `plugins.marketInstall`, `storage.sessionLock`, and `background`.
 
-### 3. 工具边界、逻辑暂停与恢复（`lifecycle/`）
-- 在 OHOS Cordis profile 中位于 subprocess 与 sessions 之后装配，配合 `pins.json` 中 `ohos` 目标补丁接入 AgentLoop、deadline 与 spill 路径。
-- 每个工具调用以 `(sessionId, callSeq)` 为主键落盘状态机：`prepared` → `dispatch`（追加并 `fsync`）→ `returned` → `outcome`（保存单次生成的消息投影）→ `committed` → `reconciled`。冷启动或前后台恢复时按序对账，未结算调用保留未知事实，不静默重跑或伪造成功。默认日志目录为 `DSH_HOME/ohos-lifecycle`。
+### 3. Tool boundary, logical pause, and resume (`lifecycle/`)
+- In the OHOS Cordis profile, it is assembled after subprocess and sessions, and integrates with AgentLoop, deadline, and spill paths via the `ohos` target patch in `pins.json`.
+- Each tool call persists a state machine with the primary key `(sessionId, callSeq)`: `prepared` → `dispatch` (append and `fsync`) → `returned` → `outcome` (save the message projection generated by a single run) → `committed` → `reconciled`. On cold start or foreground/background resume, reconcile in order; unsettled calls retain unknown facts and are not silently rerun or falsely marked successful. The default log directory is `DSH_HOME/ohos-lifecycle`.
 
-### 4. 原生扩展交叉构建与 N-API 隔离（`native/`）
-- **N-API 隔离铁律**：Node 插件属于 Node V8 环境，**必须** force-include `runtime/ohos/node/napi-rename.h` 并链接 `libnode.so` 导出的 `dsh_napi_*`（入口 `napi_register_module_v1` 保持原名），严禁导入 ArkTS `libace_napi.z.so` 的裸 `napi_*`。所有构建产物经 `host/napi_isolation.py` 校验，且仅随签名 HAP 分发。
-- `native/build-hap-libs.py`：汇总准备 HAP 所需基础原生库。
-- `native/build-flock.py`：从锁定 `@deepseek-ai/node-addon-system@0.1.2` 的 `src/flock.c` 交叉构建 `system.node`（不移植 Landlock）。
-- `native/loader/build-loader.py`：从锁定 `deepseek-ai/dsh-node-addon-require-builtin@0.1.9`（`source-pins.json`，`NARB_PRODUCT=1`）构建 `require-builtin` 平台包，依赖 `libnode.so` 导出的 6 个 V8/Realm 符号。
+### 4. Native extension cross-build and N-API isolation (`native/`)
+- **N-API isolation iron rule**: Node addons belong to the Node V8 environment and **must** force-include `runtime/ohos/node/napi-rename.h` and link the `dsh_napi_*` exported by `libnode.so` (the entry point `napi_register_module_v1` keeps its original name); importing the bare `napi_*` from ArkTS `libace_napi.z.so` is strictly prohibited. All build artifacts are validated by `host/napi_isolation.py` and distributed only with the signed HAP.
+- `native/build-hap-libs.py`: collects the base native libraries required to prepare the HAP.
+- `native/build-flock.py`: cross-builds `system.node` from `src/flock.c` of the locked `@deepseek-ai/node-addon-system@0.1.2` (does not port Landlock).
+- `native/loader/build-loader.py`: builds the `require-builtin` platform package from the locked `deepseek-ai/dsh-node-addon-require-builtin@0.1.9` (`source-pins.json`, `NARB_PRODUCT=1`), depending on 6 V8/Realm symbols exported by `libnode.so`.

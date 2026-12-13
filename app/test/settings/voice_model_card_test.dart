@@ -71,7 +71,7 @@ const states = <String, VoiceModelState>{
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   // The card sits below 朗读 and the recognition choices: in view before the picture.
   Future<void> toCard(WidgetTester tester) async {
