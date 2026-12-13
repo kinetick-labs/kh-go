@@ -82,21 +82,22 @@ Ensure the plugin is enabled and restart the engine if prompted. Native UI requi
 
 Nothing. KH Go is a privacy-first fork of DSH Go: it has no product analytics, no anonymous usage statistics, no chat-log upload to DeepSeek, and no OpenTelemetry exporter. The local runtime is started with `DSH_TELEMETRY_DISABLED=1`, and every telemetry plugin is disabled by id in the bundled profile.
 
-Anonymous usage statistics are on by default (toggle on the welcome screen or here anytime) and send at most one daily summary for prior days, keyed by a random ID rotated every 90 days:
+The app still talks to the model provider, hosts and services you configure. It contacts GitHub only when you check for updates (automatic checks are off by default).
 
-- Included: app and OS versions, CPU architecture, phone brand and model, vendor OS version, app language, local engine launch mode; daily counts of messages, voice inputs (excluding voice calls), phone control tasks, generations, shares, installed plugins, tavern messages, companion room visits, connected voice calls, and provider-reported input/output token totals (never estimated). While on, installing a plugin or Workshop item also sends one anonymous, deduplicated install count signed with a separate device key to power market rankings. Android also summarizes daily foreground activity, first collection date, feature outcomes, and system-confirmed crashes/ANRs (cannot measure live online users).
-- Never included: accounts, API keys, chats, character cards, files, prompts, host addresses, specific model names, or device IDs like phone number or IMEI.
-- When turned off: stops feature, install and model stats and deletes unsent local data; Android still reports one content-free anonymous daily-activity count. Reports already received by the server cannot be withdrawn.
+Text recognition and QR pairing run entirely on-device. The app bundles PP-OCRv4 ONNX models and zxing-cpp; it links no Google ML Kit, Play services or analytics SDK.
 
-## Local text recognition and Google ML Kit
+## Local text recognition
 
 <!-- nav: commonSettings,hubSettingsPhoneControl -->
 `Settings › Phone control`
 
-- Android Phone control uses bundled Google ML Kit Chinese text recognition (`com.google.mlkit:text-recognition-chinese:16.0.1`) by default; turn it off under **More settings** -> **Text recognition**. Recognition runs on device and never sends screenshots or text to Google (they may be sent to your configured model), while Google's SDK collects device model, app version and timing telemetry independently of the anonymous stats switch above.
-- Turning it off prevents new recognition or SDK initialization (in-flight work may finish), without uninstalling the SDK or clearing prior SDK stats.
-- DSH Remote's pairing QR scanner also initializes the shared ML Kit SDK on demand when opened, independently of Phone control; use account sign-in if you prefer not to use QR scanning.
-- See [Google ML Kit terms](https://developers.google.com/ml-kit/terms) and [Android SDK data disclosure](https://developers.google.com/ml-kit/android-data-disclosure).
+Phone control uses bundled PP-OCRv4 Chinese text recognition, enabled by default; expand **More settings** on that page and turn it off separately with **Text recognition**. The models are local assets executed through ONNX Runtime; screenshots and recognized text stay on this device unless you send them to your configured model. There is no Google SDK and no telemetry in this path.
+
+Screenshots and recognized text may be sent to your configured model as part of phone control. While off, recognition requests do not load the models. Turning local recognition off prevents new recognition; work already started may still finish. The model files remain in the APK so the feature can be enabled again without a download.
+
+Remote’s pairing scanner uses zxing-cpp and has the same local-only boundary. Camera scanning and reading a gallery image do not require phone control or text recognition to be enabled, and do not change that setting.
+
+The OCR models are Apache-2.0; the exact sources and hashes are in `app/android/app/src/main/assets/ocr/README.md`.
 
 ## The guide doesn't match what I see
 

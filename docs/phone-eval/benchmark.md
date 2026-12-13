@@ -80,7 +80,7 @@ gradle :app:testArm64DebugUnitTest \
 
 主屏 `collect` 执行生产 `ScreenFormat.followList` 与 `CollectedItems.readPage`，复制 `MainScreenDriver.collect` 的完整列表循环、两次无新增终止、每次滚动首事件 1200 ms / 静默 350 ms / 上限 3000 ms 和无新增后的 800 ms 暂停。它不执行原生节点存活检查、截断树、派发拒绝或取消竞态。后台仅复制 `BackgroundDisplay.collect(max_pages=1)` 的缓存读取契约，并用主屏纯格式化器提供合成列表；未执行真实 `BackgroundTree` 序列化、后台滚动或虚拟显示生命周期，不能由 `b` 前缀推出后台隔离已验证。
 
-文字回退将合成 `LocalOcrResult` 和声明可用的视口交给生产纯函数；没有执行 `MainScreenDriver.ocrAllowed`、截图、ML Kit、权限/隐私准入或新鲜度核验，没有产生可执行视觉目标的凭据。成功文字、无帧提示及 V 编号解析只是这层边界的证据，不代表真实 OCR 可用或可靠。
+文字回退将合成 `LocalOcrResult` 和声明可用的视口交给生产纯函数；没有执行 `MainScreenDriver.ocrAllowed`、截图、本机 OCR、权限/隐私准入或新鲜度核验，没有产生可执行视觉目标的凭据。成功文字、无帧提示及 V 编号解析只是这层边界的证据，不代表真实 OCR 可用或可靠。
 
 基底 `EventClock` 直接绑定 Android 的 `SystemClock`、`Looper` 与 `Object.wait`，普通动作使用其首事件 1500 ms、静默间隔 300 ms、总上限 3000 ms 的离散事件语义。事件与截止时刻相同时，模拟器先交付该时刻事件；真实 Android 调度不保证这个顺序。模拟器没有执行 Android `EventClock`、Binder、真实输入回读、识别引擎、截图、实际后台屏或平台线程调度，不能由此推出真机速度或错误率。
 

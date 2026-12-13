@@ -52,7 +52,7 @@ The same file adds `DSH_TELEMETRY_DISABLED=1` and `DSH_TELEMETRY_MODE=DISABLED` 
 
 - **Your model provider and hosts.** Chats, prompts, tool calls and phone-control screenshots go where you configure them. That is the product, not telemetry.
 - **GitHub on manual update checks.** `api.github.com` and `github.com` only; no mirror, no beta channel. Automatic checks are off by default.
-- **Google ML Kit.** Still bundled for on-device OCR (`com.google.mlkit:text-recognition-chinese:16.0.1`) and the pairing scanner. Google's SDK has its own usage reporting; KH Go does not call or control it beyond initializing it when you use those features. Removing it means replacing the OCR and QR paths, not a config switch.
+- **ML Kit is gone.** OCR uses PP-OCRv4 ONNX models through the ONNX Runtime already bundled for speech; QR pairing uses `flutter_zxing` / zxing-cpp. Neither links Google ML Kit, Play services, or an analytics SDK. The models are local assets, pinned by SHA-256, and there is no runtime model download.
 - **Plugins you install.** A plugin can make its own network calls. Review plugins before installing them.
 - **Diagnostics.** Bundles are created only when you export one; automatic failure analysis is off by default and sends a bounded snapshot to the model provider you configured.
 
