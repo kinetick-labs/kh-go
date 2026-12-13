@@ -42,17 +42,7 @@ final nativeViewComponentsProvider = Provider<List<String>>((ref) => dshUiPlugin
 /// root rebuilds, after this has recomputed — and, while the app follows the
 /// system, again when the system languages change. A change asks for the
 /// contributions and views afresh ([nativeCapsProvider], the stream's hello).
-final nativeLocaleProvider = Provider<String>((ref) {
-  final chosen = ref.watch(appLanguageProvider).locale;
-  final binding = WidgetsBinding.instance;
-  if (chosen == null) {
-    final observer = _SystemLocales(ref.invalidateSelf);
-    binding.addObserver(observer);
-    ref.onDispose(() => binding.removeObserver(observer));
-  }
-  final locale = AppLocale.resolve(chosen, binding.platformDispatcher.locales);
-  return locale.languageCode == 'en' ? 'en' : 'zh-CN';
-});
+final nativeLocaleProvider = Provider<String>((ref) => AppLocale.en.languageCode);
 
 class _SystemLocales with WidgetsBindingObserver {
   _SystemLocales(this.onChange);

@@ -712,13 +712,6 @@ abstract final class Spots {
     title: (l) => l.hubSettingsCollapseSteps,
     keywords: (l) => l.searchKwFoldTurns,
   );
-  static final language = SettingSpot(
-    'language',
-    page: SettingsPageId.hub,
-    group: _general,
-    title: (l) => l.localeTitle,
-    keywords: (l) => l.searchKwLanguage,
-  );
   static final askAi = SettingSpot(
     'ask-ai',
     page: SettingsPageId.hub,
@@ -1355,7 +1348,6 @@ abstract final class Spots {
 final _rows = <SettingSpot>[
   Spots.chatTextSize,
   Spots.foldTurns,
-  Spots.language,
   Spots.askAi,
   Spots.community,
   Spots.addProvider,

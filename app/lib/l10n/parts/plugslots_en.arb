@@ -228,5 +228,12 @@
   "plugslotsPlaceElsewhere": "Elsewhere",
   "plugslotsPlaceUnknown": "Its web interface",
   "plugslotsChatEntry": "Plugins",
-  "plugslotsChatWebFrom": "Web plugins · {names}"
+  "plugslotsChatWebFrom": "Web plugins · {names}",
+  "@plugslotsChatWebFrom": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  }
 }

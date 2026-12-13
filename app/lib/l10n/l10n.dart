@@ -1,11 +1,10 @@
 // The one import for UI text: `import '../../l10n/l10n.dart';`
 //
 //  - In widgets: `context.l10n.chatComposerHint`.
-//  - Without a BuildContext (state, services, error mapping): `appL10n.xxx`,
-//    which always follows the language the app is showing.
+//  - Without a BuildContext (state, services, error mapping): `appL10n.xxx`.
 //
-// Strings live in lib/l10n/parts/<area>_{zh,en}.arb; tool/l10n_merge.py
-// merges them and regenerates lib/l10n/gen/.
+// Strings live in lib/l10n/parts/<area>_en.arb; tool/l10n_merge.py merges them
+// and regenerates lib/l10n/gen/.
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
@@ -17,46 +16,33 @@ export 'gen/app_localizations.dart';
 /// Some things are called something else on iOS: 「文件」, not 「下载」.
 bool get wordsForIos => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
-/// The language the app shows: what [AppLocale.resolve] picked from the
-/// user's choice and the system languages.
+/// The language the app shows. The app ships English only, so this is a fixed
+/// locale; the class stays because call sites ask it for the active [L10n].
 abstract final class AppLocale {
-  static const zhCN = Locale('zh', 'CN');
   static const en = Locale('en');
 
-  /// Locales MaterialApp offers. zh_CN (not bare zh) keeps CJK glyphs
-  /// Chinese on non-Chinese systems (typography.dart「汉字字形」).
-  static const supported = [zhCN, en];
+  /// Locales MaterialApp offers.
+  static const supported = [en];
 
-  static Locale _locale = zhCN;
-  static L10n _l10n = lookupL10n(zhCN);
+  /// Glyphs for Chinese content, which the English UI still shows (messages,
+  /// file names). Typography only; no text is taken from it.
+  static const glyphs = Locale('zh', 'CN');
 
-  /// The locale in use (zh_CN until the app resolves one; tests keep it).
-  static Locale get current => _locale;
+  static Locale get current => en;
 
-  static bool get isEnglish => _locale.languageCode == 'en';
+  static bool get isEnglish => true;
 
   static L10n get l10n => _l10n;
+  static final L10n _l10n = lookupL10n(en);
 
-  /// Switches [appL10n] to [locale] (zh_CN or en).
-  static void use(Locale locale) {
-    final next = locale.languageCode == 'en' ? en : zhCN;
-    if (next == _locale) return;
-    _locale = next;
-    _l10n = lookupL10n(next);
-  }
+  /// Kept for callers that react to a language change; there is only one.
+  static void use(Locale locale) {}
 
-  /// Chinese for any Chinese system language, English for everything else.
-  static Locale resolve(Locale? chosen, List<Locale>? system) {
-    if (chosen != null) return chosen.languageCode == 'en' ? en : zhCN;
-    for (final l in system ?? const <Locale>[]) {
-      if (l.languageCode == 'zh') return zhCN;
-      if (l.languageCode == 'en') return en;
-    }
-    return (system == null || system.isEmpty) ? zhCN : en;
-  }
+  /// The one locale the app resolves, whatever the system asks for.
+  static Locale resolve(Locale? chosen, List<Locale>? system) => en;
 }
 
-/// UI text for code without a BuildContext. Follows the app language.
+/// UI text for code without a BuildContext.
 L10n get appL10n => AppLocale.l10n;
 
 extension L10nContext on BuildContext {
@@ -66,6 +52,6 @@ extension L10nContext on BuildContext {
 }
 
 extension L10nFormat on L10n {
-  /// 「3月5日」/「Mar 5」.
+  /// 「Mar 5」.
   String monthDay(DateTime d) => commonMonthDay('${d.month}', d.day);
 }

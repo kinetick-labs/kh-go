@@ -32,9 +32,8 @@ class ModelSocialCardDrafter implements SocialCardDrafter {
 
   @override
   Future<SocialCard> draft({required SocialCard base, required String persona, required int variant}) async {
-    final english = !language().toLowerCase().startsWith('zh');
     final name = base.fishName.isEmpty
-        ? lookupL10n(english ? AppLocale.en : AppLocale.zhCN).companionDefaultName
+        ? lookupL10n(AppLocale.en).companionDefaultName
         : base.fishName;
     final fishName = socialVisibleField(socialOutput(name));
     final alias = socialVisibleField(socialOutput(base.ownerAlias).trim());

@@ -11664,11 +11664,11 @@ class L10nEn extends L10n {
   String get fileSharingBannerExitOnly => 'Exit maintenance';
 
   @override
-  String get fileSharingMountGuideTitle => 'How to mount KH Go folders';
+  String get fileSharingMountGuideTitle => 'How to mount DSH Go folders';
 
   @override
   String get fileSharingMountGuideBody =>
-      'Your system doesn\'t expose a built-in DocumentsUI picker (common on some custom Android ROMs). Mount manually with a SAF file manager:\n\n1. Open MT Manager or Material Files\n2. Choose \"Add local storage\" / \"Storage Access Framework\" in the sidebar\n3. Select the KH Go workspace or rootfs entry to grant access\n\nNote: this folder won\'t appear over USB (MTP). Turning the switch off immediately revokes access for saved bookmarks.';
+      'Your system doesn\'t expose a built-in DocumentsUI picker (common on some custom Android ROMs). Mount manually with a SAF file manager:\n\n1. Open MT Manager or Material Files\n2. Choose \"Add local storage\" / \"Storage Access Framework\" in the sidebar\n3. Select the DSH Go workspace or rootfs entry to grant access\n\nNote: this folder won\'t appear over USB (MTP). Turning the switch off immediately revokes access for saved bookmarks.';
 
   @override
   String get fileSharingMountGuideEnableFirst =>
@@ -12788,8 +12788,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get stargazerBadgeHint =>
-      'Clue: Star KH Go on GitHub and verify on the About page to forge this gilded medal';
+  String get stargazerBadgeHint => 'Clue: Star KH Go on GitHub and verify on the About page to forge this gilded medal';
 
   @override
   String get stargazerInviteEyebrow => 'STARGAZER · KEEPSAKE MEDAL';
@@ -13823,18 +13822,6 @@ class L10nEn extends L10n {
 
   @override
   String get liveIosBlockedText => 'Turn on Live Activities in Settings → KH Go';
-
-  @override
-  String get localeTitle => 'Language';
-
-  @override
-  String get localeSystem => 'System';
-
-  @override
-  String get localeZh => '简体中文';
-
-  @override
-  String get localeEn => 'English';
 
   @override
   String get localEnvChooseTitle => 'Where should DSH run?';
@@ -17157,8 +17144,7 @@ class L10nEn extends L10n {
   String get phoneSelfCheckTechnicalDetails => 'Technical details';
 
   @override
-  String get phoneLocalOcrSummary =>
-      'On-device recognition; results may go to your model. The SDK collects usage statistics.';
+  String get phoneLocalOcrSummary => 'On-device recognition with local models; results may go to your model.';
 
   @override
   String get phoneLocalOcrPrivacyDetails => 'Privacy details';
@@ -17408,11 +17394,11 @@ class L10nEn extends L10n {
 
   @override
   String get phoneLocalOcrDisclosure =>
-      'Runs on-device—screenshots and text never go to Google. Google’s SDK collects usage stats like device model, app version, and latency.';
+      'Runs on-device with bundled PP-OCRv4 models—screenshots and text stay on this phone unless you send them to your configured model.';
 
   @override
   String get phoneLocalOcrDetails =>
-      'On by default. When off, OCR won’t load or initialize the SDK or start new runs (in-flight work may still finish). Remote QR pairing initializes the shared SDK independently without turning OCR on.\n\nScreenshots and recognized text may go to your configured model. Turning this off doesn’t uninstall the SDK or guarantee clearing or halting previously collected SDK stats.';
+      'On by default. When off, OCR won’t load the models or start new runs (in-flight work may still finish). Remote QR pairing uses zxing-cpp independently without turning OCR on.\n\nScreenshots and recognized text may go to your configured model. The models remain in the APK, so re-enabling needs no download.';
 
   @override
   String get phoneBackgroundParallelTitle => 'Background task limit';
@@ -23883,11 +23869,11 @@ class L10nEn extends L10n {
 
   @override
   String get shellUsagePrivacyStats =>
-      'Anonymous usage stats are on by default and never include chats, files, or account info. Turn them off in Settings › Privacy & Sharing.';
+      'KH Go sends no usage statistics. There is no analytics or telemetry SDK in this build.';
 
   @override
   String get shellUsagePrivacyAndroid =>
-      'Android still reports basic daily activity even with anonymous stats off. Text recognition and QR pairing use Google ML Kit, which may send its own metrics to Google regardless of this switch.';
+      'Text recognition and QR pairing run fully on-device with local models; no Google SDK is linked.';
 
   @override
   String get shellSearchChats => 'Search chats';
@@ -24885,7 +24871,7 @@ class L10nEn extends L10n {
 
   @override
   String get slimStepMessage =>
-      'KH Go does a lot. Put away what you won\'t use; change it anytime in Settings › Interface.';
+      'DSH Go does a lot. Put away what you won\'t use; change it anytime in Settings › Interface.';
 
   @override
   String get slimStepFull => 'Everything';
@@ -25326,7 +25312,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get porchPairWaitingBody => 'They\'ll answer next time they open KH Go, then show up under Neighbors';
+  String get porchPairWaitingBody => 'They\'ll answer next time they open DSH Go, then show up under Neighbors';
 
   @override
   String get porchPairRefused => 'That didn\'t go through';
@@ -31665,7 +31651,7 @@ class L10nEn extends L10n {
 
   @override
   String get usageStatsFooter =>
-      'Covers only dsh-go feature counts, token usage, and device/version info—no chats, cards, files, or accounts. Does not control Google ML Kit SDK.';
+      'Covers only dsh-go feature counts, token usage, and device/version info—no chats, cards, files, or accounts. Runs only on this device.';
 
   @override
   String get usageNoticeBody => 'No chats or personal info.\nTurn off anytime.';
@@ -33857,7 +33843,7 @@ class L10nEn extends L10n {
 
   @override
   String get viewTimerAlarmOff =>
-      'Notifications are off, so a timer can\'t tell you it\'s done while KH Go is in the background';
+      'Notifications are off, so a timer can\'t tell you it\'s done while DSH Go is in the background';
 
   @override
   String get viewTimerAlarmSettings => 'Turn on';

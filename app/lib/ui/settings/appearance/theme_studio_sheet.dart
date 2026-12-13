@@ -94,7 +94,7 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
     _resolved = (_previewDark ? buildDarkTheme : buildLightTheme)(
       accent: AppAccent.fromThemePack(draft),
       glassBlur: _glassBlur,
-      glyphLocale: AppLocale.isEnglish ? AppLocale.zhCN : null,
+      glyphLocale: AppLocale.glyphs,
       themePack: draft,
       loadedFonts: {...?_savedFonts, ..._c.fontFamilies},
     );

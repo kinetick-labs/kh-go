@@ -64,11 +64,11 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
   Locale? _shown;
 
   /// The stored palette arrives a moment after launch; that first switch
-  /// lands without a cross-fade, later ones fade (切换配色).
+  /// lands without a cross-fade, later ones fade (switch color scheme).
   bool _settled = false;
 
   /// Reduced motion as of the last build. Switching it changes the theme's page transitions,
-  /// and that lands at once rather than half a cross-fade later (减少动画).
+  /// and that lands at once rather than half a cross-fade later (reduce animation).
   bool? _reducedBefore;
 
   /// MaterialApp builds Theme for AnimationStyle.noAnimation and AnimatedTheme for anything else,
@@ -81,16 +81,16 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    // Start loading the stored tile style now, so 全部功能 opens in it rather
+    // Start loading the stored tile style now, so all features open in it rather
     // than flashing the default first.
     ref.read(tileStyleProvider);
     // KH Go: usage statistics are compiled out (UsageBuild.active == false); the
     // controller is never started, so nothing counts and nothing is ever sent.
-    // 公测版: the star prompt counts time in front from launch, in either 界面.
+    // Open beta: the star prompt counts time in front from launch, in either interface.
     if (ref.read(starPromptGateProvider)) ref.read(starPromptProvider);
-    // 伙伴小屋: her invitation ledger is read now, so it is known before the room opens.
+    // Partner Cabin: her invitation ledger is read now, so it is known before the room opens.
     ref.read(companionInitiativeProvider);
-    // 刷新率: some systems cap third-party apps at 60 Hz and then show their per-app
+    // Refresh rate: some systems cap third-party apps at 60 Hz and then show their per-app
     // switch as an in-app setting; the app answers frames to run at the fastest rate
     // while it is actually drawing (see RefreshRateService).
     RefreshRateService.instance.start();
@@ -101,15 +101,6 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
-  }
-
-  /// 跟随系统: the system language changed while the app was open.
-  @override
-  void didChangeLocales(List<Locale>? locales) {
-    if (ref.read(appLanguageProvider) != AppLanguage.system) return;
-    setState(() {});
-    // Android re-registers the notification channels under the new language.
-    unawaited(ref.read(notifyChannelProvider).status());
   }
 
   /// Decoded pet sheets nobody pins and cached avatar stills go, as Flutter's
@@ -162,7 +153,7 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
       DshUiAppAccent.set(accent.seed.toARGB32());
     }
     // English UI still shows Chinese content: keep its glyphs Chinese.
-    final glyphs = english ? AppLocale.zhCN : null;
+    final glyphs = english ? AppLocale.glyphs : null;
     if (needDark) {
       _dark ??= buildDarkTheme(
         accent: accent,
@@ -187,10 +178,7 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
   }
 
   Locale _resolveLocale() {
-    final locale = AppLocale.resolve(
-      ref.watch(appLanguageProvider).locale,
-      WidgetsBinding.instance.platformDispatcher.locales,
-    );
+    final locale = AppLocale.en;
     if (locale != _shown) {
       final first = _shown == null;
       _shown = locale;
@@ -229,8 +217,8 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
       ref.listen(execHostBridgeStatusProvider, (_, _) {});
     }
     ref.watch(companionAlwaysOnOwnerProvider);
-    // Each day the app is opened counts for 来过的日子, from the first launch on;
-    // and the turns of 过去一年的对话 count from launch, before anything is sent.
+    // Each day the app is opened counts for days visited, from the first launch on;
+    // and the turns of past year's conversations count from launch, before anything is sent.
     if (widget.home == null) {
       ref.listen(visitDaysProvider, (_, _) {});
       ref.listen(talkDaysProvider, (_, _) {});
@@ -238,7 +226,7 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
     if (ref.watch(companionResidencyProvider.select((s) => s.enabled))) {
       ref.watch(petOverlayBridgeProvider);
     }
-    // 刷新率设置改动时告诉原生;setMode 对同一个值不做任何事。
+    // When refresh rate setting changes, notify native; setMode does nothing for the same value.
     unawaited(RefreshRateService.instance.setMode(ref.watch(performancePrefsProvider.select((p) => p.refreshRate))));
     final themeMode = ref.watch(uiThemeModeProvider.select((s) => s.value));
     final appearance = ref.watch(appearanceProvider);
@@ -302,7 +290,7 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
       supportedLocales: AppLocale.supported,
       localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
       // A phone on its side: the cutout's inset on both sides (side_insets). Over everything,
-      // the launch screen of a cold start (启动画面).
+      // the launch screen of a cold start (splash screen).
       builder: (context, child) {
         final media = MediaQuery.of(context);
         return MediaQuery(

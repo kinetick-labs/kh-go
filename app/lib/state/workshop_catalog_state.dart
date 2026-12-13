@@ -27,7 +27,6 @@ const _allCategoryOrder = <String>[
   'other',
 ];
 
-final _zhCategoryL10n = lookupL10n(AppLocale.zhCN);
 final _enCategoryL10n = lookupL10n(AppLocale.en);
 
 /// Localized label for a controlled Workshop category ID.

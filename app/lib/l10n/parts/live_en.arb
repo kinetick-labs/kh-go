@@ -28,5 +28,12 @@
   "liveIosSubtitle": "Show your pet, progress, and timer on the Dynamic Island and lock screen",
   "liveIosFooter": "Requires iOS 16.2+ (Dynamic Island or lock screen; titles stay hidden on lock screen). iOS 17+ lets you stop a turn from the card; suspended apps show “Not updating”.",
   "liveIosUnsupported": "Needs iOS 16.2 or later",
-  "liveIosBlockedText": "Turn on Live Activities in Settings → KH Go"
+  "liveIosBlockedText": "Turn on Live Activities in Settings → KH Go",
+  "@liveRunsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

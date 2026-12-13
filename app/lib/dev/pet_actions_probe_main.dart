@@ -374,7 +374,7 @@ class PetActionsProbe {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  AppLocale.use(AppLocale.zhCN);
+  AppLocale.use(AppLocale.en);
   final probe = await PetActionsProbe.start(
     controlPort: const int.fromEnvironment('PET_PROBE_PORT', defaultValue: 38080),
   );
@@ -382,7 +382,7 @@ Future<void> main() async {
     UncontrolledProviderScope(
       container: probe.container,
       child: MaterialApp(
-        locale: AppLocale.zhCN,
+        locale: AppLocale.en,
         localizationsDelegates: L10n.localizationsDelegates,
         supportedLocales: AppLocale.supported,
         home: Scaffold(

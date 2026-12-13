@@ -204,7 +204,7 @@ class _WorkshopThemePreviewSheetState extends ConsumerState<WorkshopThemePreview
     return _resolvedTheme ??= (_previewDark ? buildDarkTheme : buildLightTheme)(
       accent: AppAccent.fromThemePack(session.pack),
       glassBlur: _glassBlur,
-      glyphLocale: AppLocale.isEnglish ? AppLocale.zhCN : null,
+      glyphLocale: AppLocale.glyphs,
       themePack: session.pack,
       loadedFonts: session.fonts,
     );
