@@ -64,7 +64,7 @@ data class PhoneUnlocks(
     val systemPages: Boolean = false,
     /** Password, verification-code and payment-code inputs. Typed values never reach a log. */
     val secretFields: Boolean = false,
-    /** DSH Go's own screens (not its overlay, which the screen reader never sees). */
+    /** KH Go's own screens (not its overlay, which the screen reader never sees). */
     val ownApp: Boolean = false,
 ) {
     val any: Boolean get() = systemPages || secretFields || ownApp
@@ -117,7 +117,7 @@ enum class ConfirmMode(val wire: String) {
  * the model, not this code). Public so the screen reader can mark `⚠` with the same word list.
  */
 object SafetyRules {
-    const val OWN_PACKAGE = "io.github.ccch1mneyyy.dsh_app"
+    const val OWN_PACKAGE = "com.kineticklabs.khgo"
     internal const val OWN_APP_NO_PAGING = "这是 DSH 自己的界面，只读当前这一页，不翻页。" // l10n:keep agent result
     internal fun isOwnCollectPackage(pkg: String?, installedPackage: String): Boolean =
         pkg == OWN_PACKAGE || pkg == installedPackage

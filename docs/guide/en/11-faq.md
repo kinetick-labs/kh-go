@@ -37,7 +37,7 @@ Export a diagnostics bundle when reporting bugs (version, device, bounded engine
 - Android enhanced keep-alive: supported versions offer separate **Silent audio protection** and **Background location protection** switches (both off by default, active only while a local task runs in the background; higher battery use, still not guaranteed against system kills). Location uses approximate access ("Allow all the time" on Android 10+; adjust via **Current status**), never stores or sends coordinates, and turning the switch off doesn't revoke the system permission.
 - Android (remote): a dedicated service keeps remote connections alive without an app time limit and without starting the local engine; optional silent audio and background location protections are also off by default and never save or send coordinates.
 - iOS: iOS 26 continued tasks remain the default path and can be refused or expired by iOS. Optional audio protection (plays silence, yields to calls/recording) and location protection (needs Always access, never stores coordinates) are off by default and best-effort only. Keep long tasks in the foreground or run them on a remote host.
-- **Notifications**: enable the alert types you want under **Notifications** and allow DSH Go notifications in system settings; remote alerts need the app running and connected.
+- **Notifications**: enable the alert types you want under **Notifications** and allow KH Go notifications in system settings; remote alerts need the app running and connected.
 
 ## The engine keeps failing to start
 
@@ -80,8 +80,7 @@ Ensure the plugin is enabled and restart the engine if prompted. Native UI requi
 
 ## What the app sends
 
-<!-- nav: commonSettings,hubPrivacy,usageStatsTitle -->
-`Settings › Privacy and sharing › Send anonymous usage stats` · [Open](dshgo://open/usage-stats)
+Nothing. KH Go is a privacy-first fork of DSH Go: it has no product analytics, no anonymous usage statistics, no chat-log upload to DeepSeek, and no OpenTelemetry exporter. The local runtime is started with `DSH_TELEMETRY_DISABLED=1`, and every telemetry plugin is disabled by id in the bundled profile.
 
 Anonymous usage statistics are on by default (toggle on the welcome screen or here anytime) and send at most one daily summary for prior days, keyed by a random ID rotated every 90 days:
 

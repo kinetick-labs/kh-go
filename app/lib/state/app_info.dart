@@ -1,5 +1,5 @@
 import '../l10n/l10n.dart';
-import '../update/update_config.dart' show updateMirrorOrigin, updateRepo;
+import '../update/update_config.dart' show updateRepo;
 
 /// Build-time app metadata.
 ///
@@ -17,11 +17,11 @@ abstract final class AppInfo {
 
   /// The app's name as the phone shows it: launcher, Recents, notifications, system
   /// settings, the licence page. Matches `android:label` in AndroidManifest.xml.
-  static const name = 'DSH Go';
+  static const name = 'KH Go';
 
   /// The in-app wordmark: the drawer's lockup, the welcome page and the brand mark's
   /// spoken label.
-  static const wordmark = 'DSH';
+  static const wordmark = 'KH';
 
   /// Required wording: the app is built on DSH but is not an official DeepSeek product.
   /// Shown on the About and licence pages.
@@ -30,14 +30,12 @@ abstract final class AppInfo {
   /// The line under the brand mark (welcome page, 关于 dsh-go).
   static String get slogan => appL10n.appSlogan;
 
-  /// The only official download channels for DSH Go.
+  /// The only official download channels for KH Go.
   static const officialRepo = updateRepo;
   static const officialRepoHost = 'github.com/$officialRepo';
   static const officialRepoUrl = 'https://github.com/$officialRepo';
-  static const officialWebsiteHost = 'go.chimneys.ai';
-  static const officialWebsiteUrl = updateMirrorOrigin;
 
-  /// The original DSH Go author and their personal profiles, not project pages.
+  /// The original KH Go author and their personal profiles, not project pages.
   static const author = 'ccch1mneyyy';
   static const authorWebsiteHost = 'chimneys.ai';
   static const authorWebsiteUrl = 'https://chimneys.ai';

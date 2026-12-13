@@ -20,9 +20,9 @@
 #   --no-companion                   release without the licensed companion pack
 #   --beta                           embed the beta channel token (internal builds only)
 #   --side                           test build that installs next to the released app
-#                                    (package ...dsh_app.test, named DSH Go 测试, own data)
-#   --run                            preview track that installs next to DSH Go and updates
-#                                    only from its own feed (package ...dsh_app.run, named DSH Run)
+#                                    (package ...khgo.test, named KH Go 测试, own data)
+#   --run                            preview track that installs next to KH Go and updates
+#                                    only from its own feed (package ...khgo.run, named DSH Run)
 #   --no-star                        release without the star prompt
 #   --dry-run                        print what would run
 #
@@ -162,7 +162,7 @@ elif ((side)); then
 else
   unset DSH_SIDE_BUILD DSH_RUN_BUILD
 fi
-echo "dsh-go $name ($code, $when) · $mode · ${flavors[*]}$( ((beta)) && echo ' · beta channel')$( ((side)) && echo ' · side (dsh_app.test)')$( ((run)) && echo ' · run (dsh_app.run)')$( ((star_on)) && echo ' · star prompt')"
+echo "dsh-go $name ($code, $when) · $mode · ${flavors[*]}$( ((beta)) && echo ' · beta channel')$( ((side)) && echo ' · side (khgo.test)')$( ((run)) && echo ' · run (khgo.run)')$( ((star_on)) && echo ' · star prompt')"
 if ((dry)); then
   for c in "${commands[@]}"; do echo "(cd app && ${c% })"; done
   ((keep_daemon)) || echo "(cd app/android && ./gradlew --stop)"

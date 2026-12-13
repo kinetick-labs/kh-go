@@ -123,7 +123,7 @@ void main() {
         expect(find.text('1.0.2 (42)'), findsOneWidget);
         expect(find.byKey(const ValueKey('settings-star')), findsOneWidget);
 
-        final authorHeading = find.text(english ? 'Original author of DSH Go' : 'DSH Go 原作者');
+        final authorHeading = find.text(english ? 'Original author of KH Go' : 'KH Go 原作者');
         await scrollIntoView(tester, authorHeading);
         expect(authorHeading, findsOneWidget);
         expect(find.text('ccch1mneyyy'), findsOneWidget);
@@ -165,7 +165,7 @@ void main() {
   testWidgets('the separate project star still opens the repository', (tester) async {
     await pump(tester);
     await tap(tester, 'settings-star');
-    expect(opened.map((uri) => uri.toString()), ['https://github.com/ccch1mneyyy/dsh-go']);
+    expect(opened.map((uri) => uri.toString()), ['https://github.com/kinetick-labs/kh-go']);
     expect(store.writes.last.finished, isTrue);
   });
 

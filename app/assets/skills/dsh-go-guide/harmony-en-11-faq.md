@@ -57,7 +57,7 @@ If the engine already started during this app session, restoring or entering/lea
 The top of the System actions page shows the current state:
 
 - **On, waiting for the local engine**: start the local engine first;
-- **On, works once you're back in DSH Go**: background apps aren't allowed to run these, so return to DSH Go;
+- **On, works once you're back in KH Go**: background apps aren't allowed to run these, so return to KH Go;
 - **On, can't connect right now, retrying**: wait a moment;
 - **Not available in this version**: this build does not include system actions;
 - **You're connected to a remote host**: switch to **This phone**.
@@ -93,8 +93,11 @@ Ensure the plugin is enabled and restart the engine if prompted. Native UI requi
 
 ## What the app sends
 
-<!-- nav: commonSettings,hubPrivacy,usageStatsTitle -->
-`Settings › Privacy and sharing › Send anonymous usage stats` · [Open](dshgo://open/usage-stats)
+Nothing. KH Go is a privacy-first fork of DSH Go: it has no product analytics, no anonymous usage statistics, no chat-log upload to DeepSeek, and no OpenTelemetry exporter. The local runtime is started with `DSH_TELEMETRY_DISABLED=1`, and every telemetry plugin is disabled by id in the bundled profile.
+
+The app still talks to the model provider, hosts and services you configure. It contacts GitHub only when you check for updates (automatic checks are off by default).
+
+Google ML Kit remains bundled for on-device text recognition and QR scanning; see the next section. It is the only third-party SDK with its own usage reporting, and it is not initialized unless you use those features.
 
 Usage statistics aren't sent on HarmonyOS for now. The switch stays off and locked, and neither the welcome screen nor upgrade notices offer it.
 

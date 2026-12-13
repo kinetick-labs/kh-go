@@ -80,8 +80,7 @@
 
 ## App 会发送哪些数据
 
-<!-- nav: commonSettings,hubPrivacy,usageStatsTitle -->
-`设置 › 隐私与分享 › 发送匿名使用统计` · [打开](dshgo://open/usage-stats)
+不发送。KH Go 是 DSH Go 的隐私优先分支：没有产品分析、没有匿名使用统计、不会向 DeepSeek 上传对话日志，也没有 OpenTelemetry 导出器。本机运行时以 `DSH_TELEMETRY_DISABLED=1` 启动，随包配置里每个遥测插件都按 id 关闭。
 
 匿名使用统计默认开启（可在首次欢迎页或此设置随时关闭），每天最多发送一次前几天的汇总，用每 90 天轮换的随机编号区分设备：
 
