@@ -9,52 +9,60 @@ import '../theme/motion.dart';
 import '../theme/surfaces.dart';
 import 'ui_trace.dart';
 
-/// Edge progressive blur primitive:
-/// - **Impeller path (Android / iOS real devices)**: uses a single-pass per-pixel variable blur fragment shader
-///   (`shaders/fx/progressive_blur.frag` + `ui.ImageFilter.shader`) samples the background directly,
-///   At the clear outer edge, the blur radius converges continuously to `0.0` mathematically, completely eliminating stepped horizontal lines and hard boundaries.
-/// - **Skia / test fallback path**: uses 7 levels of `t^2.2` ease-in stepped clipping [BackdropFilter] (outermost
-///   initial σ is only about `0.11dp`), and likewise does not wrap [ShaderMask] / outer [Opacity] to avoid offscreen isolation of background sampling.
+/// 边缘渐进模糊原语：
+/// - **Impeller 路径（Android / iOS 真机）**：使用单 Pass 逐像素变量模糊片段着色器
+///   （`shaders/fx/progressive_blur.frag` + `ui.ImageFilter.shader`）直接采样背景，
+///   在清晰外边缘处模糊半径数学上连续收敛至 `0.0`，彻底消除阶梯横线与硬边界。
+/// - **Skia / 测试回退路径**：使用 7 层 `t^2.2` 缓入阶梯裁剪 [BackdropFilter]（最外层
+///   起始 σ 仅约 `0.11dp`），同样不包 [ShaderMask] / 外层 [Opacity] 以免离屏隔离背景采样。
 ///
-/// Performance and fallback conventions:
-/// - Scroll fade-in scales the blur radius directly through [intensity] (0..1), without using an outer `Opacity`;
-/// - When [enabled] is false, the effective σ ≤ 0.08, theme blur is off (`!DshSurfaces.of(context).blurEnabled`),
-///   when the system is in high contrast, `uiTraceNoBlur`, `AppMotion.reduced(context)`, or `!AppMotion.progressiveBlur(context)`,
-///   Creates no blur layer and passes [child] through directly (returns an empty box when there is no [child]).
+/// 性能与降级约定：
+/// - 滚动淡入通过 [intensity]（0..1）直接缩放模糊半径，不使用外层 `Opacity`；
+/// - 当 [enabled] 为 false、等效 σ ≤ 0.08、主题模糊关闭（`!DshSurfaces.of(context).blurEnabled`）、
+///   系统高对比度、`uiTraceNoBlur`、`AppMotion.reduced(context)` 或 `!AppMotion.progressiveBlur(context)` 时，
+///   不创建任何模糊层，直接透传 [child]（无 [child] 时返回空盒）。
 class ProgressiveBlur extends StatelessWidget {
   const ProgressiveBlur({
     super.key,
     required this.direction,
     required this.height,
     this.maxSigma = 8,
-    this.layers = 7,
+    this.layers = maxFallbackLayers,
     this.intensity = 1,
+    this.occludedEdge = 0,
     this.enabled = true,
     this.child,
   });
 
-  /// Blur boost direction:
-  /// - [AxisDirection.up]: blurriest near the top edge, gradually clearer downward (for the top bar);
-  /// - [AxisDirection.down]: most blurred near the bottom edge and gradually clearer upward (for the bottom bar);
-  /// - [AxisDirection.left] / [AxisDirection.right]: gradually increase toward the left/right edge.
+  /// Skia/OHOS 回退路径最多叠加的阶梯 [BackdropFilter] 层数（保持与既有 7 层渐进曲线一致）。
+  static const maxFallbackLayers = 7;
+
+  /// 模糊增强的方向：
+  /// - [AxisDirection.up]：靠近顶边最模糊、向下渐清（用于顶栏）；
+  /// - [AxisDirection.down]：靠近底边最模糊、向上渐清（用于底栏）；
+  /// - [AxisDirection.left] / [AxisDirection.right]：向左右边缘渐增。
   final AxisDirection direction;
 
-  /// Thickness of the progressive blur band (height in the vertical direction, width in the horizontal direction).
+  /// 渐进模糊带的厚度（垂直方向为高度，水平方向为宽度）。
   final double height;
 
-  /// Target equivalent blur radius σ after stacking at the outermost edge (logical pixels).
+  /// 最贴边处叠加后的目标等效模糊半径 σ（逻辑像素）。
   final double maxSigma;
 
-  /// Number of stepped blur layers for the Skia fallback path (default 7 layers, sharing the `t^2.2` ease-in curve with the shader).
+  /// Skia 回退路径的阶梯模糊层数（默认 7 层，受 [maxFallbackLayers] 封顶，与着色器共用 `t^2.2` 缓入曲线）。
   final int layers;
 
-  /// Blur strength (0..1), smoothly driven by the scroll state, avoiding wrapping in `Opacity` which cuts off background sampling.
+  /// 模糊强度（0..1），供滚动状态平滑驱动，避免外包 `Opacity` 切断背景采样。
   final double intensity;
 
-  /// Callers start/stop it dynamically based on scroll state (e.g. pass false when the list hasn't scrolled under the bar to avoid an extra offscreen layer).
+  /// 贴边侧已被完全不透明遮罩盖住的逻辑像素厚度：裁出绘制区域以跳过被挡住的重采样像素，
+  /// 同时保持整条渐进模糊带的 `t^2.2` 起止坐标不变。
+  final double occludedEdge;
+
+  /// 调用方按滚动状态动态启停（如列表未滚到栏下时传 false 避免额外离屏层）。
   final bool enabled;
 
-  /// Optional masked content; when provided, the progressive blur is layered over its corresponding edge; otherwise it renders as a standalone edge band.
+  /// 可选被遮罩内容；传入时将渐进模糊叠在其对应边缘之上，否则作为独立贴边带渲染。
   final Widget? child;
 
   static const _shaderAsset = 'shaders/fx/progressive_blur.frag';
@@ -62,6 +70,9 @@ class ProgressiveBlur extends StatelessWidget {
   static final Map<int, ui.ImageFilter> _filterCache = <int, ui.ImageFilter>{};
   static final ValueNotifier<ui.FragmentProgram?> _shaderProgram = ValueNotifier<ui.FragmentProgram?>(null);
   static bool _shaderRequested = false;
+
+  /// 启动阶段预热片段着色器，避免首次滚动才加载时短暂回退到多层 [BackdropFilter]。
+  static void warmUp() => _ensureShaderLoaded();
 
   static void _ensureShaderLoaded() {
     if (_shaderRequested || !ui.ImageFilter.isShaderFilterSupported) return;
@@ -80,8 +91,8 @@ class ProgressiveBlur extends StatelessWidget {
     return _filterCache[key] = ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma, tileMode: ui.TileMode.clamp);
   }
 
-  /// Computes the incremental blur σ for layer [index] in the Skia fallback path (from the widest, lightest 0 to the narrowest, deepest [count]-1),
-  /// makes the equivalent radius after layer-by-layer stacking, `sqrt(Σ σ_k²)`, ease smoothly from near zero to [maxSigma] according to `t^2.2`.
+  /// 计算 Skia 回退路径中第 [index] 层（从最宽最浅的 0 到最窄最深的 [count]-1）的增量模糊 σ，
+  /// 使逐层叠加后的等效半径 `sqrt(Σ σ_k²)` 按 `t^2.2` 从近零平滑缓入至 [maxSigma]。
   @visibleForTesting
   static double layerSigma(int index, int count, double maxSigma) {
     final prevTarget = index == 0 ? 0.0 : maxSigma * math.pow(index / count, _rampExponent).toDouble();
@@ -89,7 +100,7 @@ class ProgressiveBlur extends StatelessWidget {
     return math.sqrt(math.max(0.0, nextTarget * nextTarget - prevTarget * prevTarget));
   }
 
-  /// Computes the length ratio of layer [index] within the entire blur band (decreasing from 1.0 to 1/[count]).
+  /// 计算第 [index] 层占整条模糊带的长度比例（1.0 递减至 1/[count]）。
   @visibleForTesting
   static double layerFraction(int index, int count) => 1.0 - (index / count);
 
@@ -128,6 +139,7 @@ class ProgressiveBlur extends StatelessWidget {
             direction: direction,
             maxRadiusPx: effectiveSigma * 2.0 * dpr,
             dpr: dpr,
+            occludedEdge: occludedEdge,
           );
         },
       );
@@ -158,23 +170,30 @@ class ProgressiveBlur extends StatelessWidget {
     );
   }
 
-  Widget _buildSteppedStrip(double effectiveSigma) => ClipRect(
-    child: Stack(
+  Widget _buildSteppedStrip(double effectiveSigma) {
+    final count = math.min(layers, maxFallbackLayers);
+    final trim = occludedEdge.clamp(0.0, height);
+    if (trim >= height) return const SizedBox.shrink();
+    final stack = Stack(
       fit: StackFit.expand,
       children: [
-        for (var i = 0; i < layers; i++)
+        for (var i = 0; i < count; i++)
           _positionLayer(
-            extent: height * layerFraction(i, layers),
+            extent: height * layerFraction(i, count),
             child: ClipRect(
               child: BackdropFilter(
-                filter: _filterFor(layerSigma(i, layers, effectiveSigma)),
+                filter: _filterFor(layerSigma(i, count, effectiveSigma)),
                 child: const SizedBox.expand(),
               ),
             ),
           ),
       ],
-    ),
-  );
+    );
+    return ClipRect(
+      clipper: trim > 0 ? _OccludedEdgeClipper(direction, trim) : null,
+      child: stack,
+    );
+  }
 
   Widget _positionLayer({required double extent, required Widget child}) => switch (direction) {
     AxisDirection.up => Positioned(top: 0, left: 0, right: 0, height: extent, child: child),
@@ -184,24 +203,51 @@ class ProgressiveBlur extends StatelessWidget {
   };
 }
 
-/// Impeller single-pass per-pixel progressive blur render layer: updates with real-time global physical coordinates during the `paint` phase
-/// shader start and end boundaries, ensuring that when the keyboard appears, the input bar grows, and during scroll transitions, the outer edge always eases in strictly from `radius = 0`.
+class _OccludedEdgeClipper extends CustomClipper<Rect> {
+  const _OccludedEdgeClipper(this.direction, this.trim);
+
+  final AxisDirection direction;
+  final double trim;
+
+  @override
+  Rect getClip(Size size) => _visibleRect(size, direction, trim);
+
+  @override
+  bool shouldReclip(_OccludedEdgeClipper old) => old.direction != direction || old.trim != trim;
+}
+
+Rect _visibleRect(Size size, AxisDirection direction, double occludedEdge) {
+  final vertical = direction == AxisDirection.up || direction == AxisDirection.down;
+  final trim = occludedEdge.clamp(0.0, vertical ? size.height : size.width);
+  if (trim <= 0) return Offset.zero & size;
+  return switch (direction) {
+    AxisDirection.up => Rect.fromLTRB(0, trim, size.width, size.height),
+    AxisDirection.down => Rect.fromLTRB(0, 0, size.width, size.height - trim),
+    AxisDirection.left => Rect.fromLTRB(trim, 0, size.width, size.height),
+    AxisDirection.right => Rect.fromLTRB(0, 0, size.width - trim, size.height),
+  };
+}
+
+/// Impeller 单 Pass 逐像素渐进模糊渲染层：在 `paint` 阶段按实时全局物理坐标更新
+/// 着色器起止边界，确保键盘弹起、输入栏增高与滚动过渡时外缘始终严格从 `radius = 0` 缓入。
 class _ShaderProgressiveStrip extends SingleChildRenderObjectWidget {
   const _ShaderProgressiveStrip({
     required this.program,
     required this.direction,
     required this.maxRadiusPx,
     required this.dpr,
+    required this.occludedEdge,
   }) : super(child: const SizedBox.expand());
 
   final ui.FragmentProgram program;
   final AxisDirection direction;
   final double maxRadiusPx;
   final double dpr;
+  final double occludedEdge;
 
   @override
   _RenderShaderProgressiveStrip createRenderObject(BuildContext context) =>
-      _RenderShaderProgressiveStrip(program, direction, maxRadiusPx, dpr);
+      _RenderShaderProgressiveStrip(program, direction, maxRadiusPx, dpr, occludedEdge);
 
   @override
   void updateRenderObject(BuildContext context, _RenderShaderProgressiveStrip renderObject) {
@@ -209,12 +255,13 @@ class _ShaderProgressiveStrip extends SingleChildRenderObjectWidget {
       ..program = program
       ..direction = direction
       ..maxRadiusPx = maxRadiusPx
-      ..dpr = dpr;
+      ..dpr = dpr
+      ..occludedEdge = occludedEdge;
   }
 }
 
 class _RenderShaderProgressiveStrip extends RenderProxyBox {
-  _RenderShaderProgressiveStrip(this._program, this._direction, this._maxRadiusPx, this._dpr);
+  _RenderShaderProgressiveStrip(this._program, this._direction, this._maxRadiusPx, this._dpr, this._occludedEdge);
 
   ui.FragmentProgram _program;
   set program(ui.FragmentProgram value) {
@@ -242,6 +289,13 @@ class _RenderShaderProgressiveStrip extends RenderProxyBox {
   set dpr(double value) {
     if (_dpr == value) return;
     _dpr = value;
+    markNeedsPaint();
+  }
+
+  double _occludedEdge;
+  set occludedEdge(double value) {
+    if ((_occludedEdge - value).abs() < 0.05) return;
+    _occludedEdge = value;
     markNeedsPaint();
   }
 
@@ -310,8 +364,14 @@ class _RenderShaderProgressiveStrip extends RenderProxyBox {
       _filterHandle.layer = null;
       return;
     }
+    final clipRect = _visibleRect(size, _direction, _occludedEdge);
+    if (clipRect.isEmpty) {
+      _clipHandle.layer = null;
+      _filterHandle.layer = null;
+      return;
+    }
     final filter = _resolveFilter(startPx, endPx, axis, _maxRadiusPx);
-    _clipHandle.layer = context.pushClipRect(needsCompositing, offset, Offset.zero & size, (context, offset) {
+    _clipHandle.layer = context.pushClipRect(needsCompositing, offset, clipRect, (context, offset) {
       final layer = _filterHandle.layer ??= BackdropFilterLayer();
       layer.filter = filter;
       context.pushLayer(layer, super.paint, offset);

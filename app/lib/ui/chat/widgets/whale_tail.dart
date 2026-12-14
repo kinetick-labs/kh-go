@@ -9,17 +9,19 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// DeepSeek official blue. About 3.9–4.3:1 on light glass (above the 3:1 line for graphics).
+import '../../../performance/refresh_rate.dart';
+
+/// DeepSeek 官方蓝。浅色玻璃上约 3.9–4.3:1(图形的 3:1 线以上)。
 const deepSeekBlue = Color(0xFF4D6BFE);
 
-/// Brightened version for dark mode: same hue, OKLCH(0.70, 0.15, 270), on dark pages and glass
-/// 4.2–6:1 on (#14171E–#343944). Only for graphics; text still uses onSurface.
+/// 深色模式的提亮版:同色相,OKLCH(0.70, 0.15, 270),在深色页面和玻璃
+/// (#14171E–#343944)上 4.2–6:1。只给图形用,文字仍用 onSurface。
 const deepSeekBlueDark = Color(0xFF7A98FB);
 
-/// Pick the default whale-tail color by brightness.
+/// 按亮度取鲸尾的默认颜色。
 Color whaleColorFor(Brightness brightness) => brightness == Brightness.dark ? deepSeekBlueDark : deepSeekBlue;
 
-/// A single animation: one sprite sheet, [frames] frames, each frame [frameMs] ms (0 = still).
+/// 一档动画:一张精灵图,[frames] 帧,每帧 [frameMs] 毫秒(0 = 静止)。
 class WhaleSheet {
   const WhaleSheet(this.image, this.frames, this.frameMs);
   final ui.Image image;
@@ -29,7 +31,7 @@ class WhaleSheet {
   Duration get loop => Duration(milliseconds: frames * frameMs);
 }
 
-/// Four-level sprite sheet + shared frame size.
+/// 四档精灵图 + 共同的帧尺寸。
 class WhaleAtlas {
   const WhaleAtlas({required this.frameWidth, required this.frameHeight, required this.columns, required this.levels});
 
@@ -42,7 +44,7 @@ class WhaleAtlas {
 
   WhaleSheet sheet(int level) => levels[level.clamp(1, 4)] ?? levels[1]!;
 
-  /// Position of frame [frame] in the sprite sheet.
+  /// 第 [frame] 帧在精灵图里的位置。
   Rect frameRect(int frame) {
     final row = frame ~/ columns;
     final col = frame % columns;
@@ -55,20 +57,20 @@ class WhaleAtlas {
   }
 }
 
-/// The sprite sheet is decoded only once and shared within the process.
+/// 精灵图只解码一次,进程内共享。
 abstract final class WhaleSprites {
   static const manifest = 'assets/whale/whale.json';
 
-  /// Frame aspect ratio written in the manifest (for layout before loading).
+  /// 清单里写的帧宽高比(加载前排版用)。
   static const aspect = 120 / 96;
 
   static WhaleAtlas? _atlas;
   static Future<WhaleAtlas>? _loading;
 
-  /// Already loaded; null means not yet.
+  /// 已经加载好的;还没有为 null。
   static WhaleAtlas? get cached => _atlas;
 
-  /// Loading (happens only once; if it fails, retry next time).
+  /// 加载(只发生一次;失败了下次再试)。
   static Future<WhaleAtlas> load([AssetBundle? bundle]) => _loading ??= () async {
     try {
       return _atlas = await _load(bundle ?? rootBundle);
@@ -78,7 +80,7 @@ abstract final class WhaleSprites {
     }
   }();
 
-  /// For testing: return to the unloaded state.
+  /// 测试用:回到还没加载的样子。
   @visibleForTesting
   static void reset() {
     _atlas = null;
@@ -104,32 +106,32 @@ abstract final class WhaleSprites {
   }
 }
 
-/// Whale-tail indicator. Never stops while running; only the swimming style and speed change:
+/// 鲸尾指示器。运行中一刻不停,只是游法和快慢在变:
 ///
-/// | [level] | When | Swimming style | Speed |
+/// | [level] | 什么时候 | 游法 | 速度 |
 /// |---|---|---|---|
-/// | 0 | Waiting for your confirmation / answer | Set 2 | 0.3× |
-/// | 1 | Running tools, waiting for first token (no text streaming) | Set 2 | 0.5× |
-/// | 2 | Slow typing | Set 2 | 1× |
-/// | 3 | Normal speed | Set 3 | 1× |
-/// | 4 | Very fast | Set 4 | 1× |
+/// | 0 | 等你确认 / 回答 | 第 2 套 | 0.3× |
+/// | 1 | 在跑工具、等首字(没有字在流) | 第 2 套 | 0.5× |
+/// | 2 | 慢慢吐字 | 第 2 套 | 1× |
+/// | 3 | 正常速度 | 第 3 套 | 1× |
+/// | 4 | 飞快 | 第 4 套 | 1× |
 ///
-/// - Speed doesn't jump: each frame eases toward the target speed (time constant about 0.35 s).
-/// - Swimming method doesn't hard-cut: old and new sets continue swimming at the same time, cross-fade [_blend].
-/// - Blend between frames by progress: even when slowed down, it won't jump frame by frame.
+/// - 速度不跳:每一帧朝目标速度缓过去(时间常数约 0.35 秒)。
+/// - 游法不硬切:新旧两套同时继续游,交叉淡变 [_blend]。
+/// - 帧与帧之间按进度混合:放慢时也不会一格一格地跳。
 ///
-/// In [still] (the empty-state brand graphic), draw the static frame; also when the system disables animations.
-/// The sprite sheet is a white + alpha mask; when drawing, tint it with [color].
+/// [still] 时(空状态的品牌图形)画静止的那一帧;系统关闭动画时也是。
+/// 精灵图是白色 + alpha 的蒙版,画的时候用 [color] 上色。
 class WhaleTail extends StatefulWidget {
   const WhaleTail({super.key, this.level = 1, required this.color, this.height = 20, this.still = false});
 
   final int level;
   final Color color;
 
-  /// Frame height; width follows the frame ratio (5:4).
+  /// 帧的高度;宽度按帧比例(5:4)。
   final double height;
 
-  /// Still: the static frame, no timer.
+  /// 不动:静止的那一帧,没有计时器。
   final bool still;
 
   @override
@@ -139,21 +141,23 @@ class WhaleTail extends StatefulWidget {
 class WhaleTailState extends State<WhaleTail> with SingleTickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_onTick);
   final _repaint = ValueNotifier<int>(0);
+  final _passive = PassiveMotionHandle();
   WhaleAtlas? _atlas = WhaleSprites.cached;
   bool _reduced = false;
+  bool _tickersEnabled = true;
 
-  /// Crossfade duration.
+  /// 交叉淡变的时长。
   static const _blend = Duration(milliseconds: 320);
 
-  /// Time constant for speed to chase the target (seconds).
+  /// 速度追向目标的时间常数(秒)。
   static const _ease = 0.35;
 
-  /// The set currently swimming ([_from] is the previous set fading out, null when done).
+  /// 正在游的那一套([_from] 是淡出中的上一套,淡完为 null)。
   int _form = 2;
   int? _from;
   double _mix = 1;
 
-  /// Progress of each set (frames, including fractional): both sets advance during crossfade.
+  /// 每一套各自的进度(帧,含小数):淡变时两套都在走。
   final _phase = <int, double>{};
 
   double _rate = 0;
@@ -185,6 +189,7 @@ class WhaleTailState extends State<WhaleTail> with SingleTickerProviderStateMixi
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _tickersEnabled = TickerMode.valuesOf(context).enabled;
     _sync();
   }
 
@@ -203,6 +208,7 @@ class WhaleTailState extends State<WhaleTail> with SingleTickerProviderStateMixi
 
   @override
   void dispose() {
+    _passive.dispose();
     _ticker.dispose();
     _repaint.dispose();
     super.dispose();
@@ -210,15 +216,15 @@ class WhaleTailState extends State<WhaleTail> with SingleTickerProviderStateMixi
 
   bool get _moving => !widget.still && !_reduced;
 
-  /// The set currently swimming; 1 when still (static image).
+  /// 正在游的那一套;静止时为 1(静止图)。
   @visibleForTesting
   int get shownForm => _moving ? _form : 1;
 
-  /// Current speed multiplier (eases toward the target of [WhaleTail.level]).
+  /// 当前速度倍数(朝 [WhaleTail.level] 的目标缓过去)。
   @visibleForTesting
   double get rate => _rate;
 
-  /// Which frame the current set has swum to (rounded).
+  /// 当前这一套游到第几帧(取整)。
   @visibleForTesting
   int get frame => (_phase[_form] ?? 0).floor();
 
@@ -232,6 +238,11 @@ class WhaleTailState extends State<WhaleTail> with SingleTickerProviderStateMixi
       _ticker.stop();
       _repaint.value++;
     }
+    _syncPassive();
+  }
+
+  void _syncPassive() {
+    _passive.setActive(_ticker.isActive && _tickersEnabled && widget.level <= 1 && _from == null);
   }
 
   void _onTick(Duration elapsed) {
@@ -254,6 +265,7 @@ class WhaleTailState extends State<WhaleTail> with SingleTickerProviderStateMixi
         _mix = 1;
         _phase.remove(_from);
         _from = null;
+        _syncPassive();
       }
     }
     _repaint.value++;
@@ -275,7 +287,7 @@ class WhaleTailState extends State<WhaleTail> with SingleTickerProviderStateMixi
     );
   }
 
-  /// (set, progress, weight): two sets when fading, otherwise one set; when idle it is a static image.
+  /// (套, 进度, 权重):淡变时两套,其余一套;静止时是静止图。
   List<(int, double, double)> _layers() {
     if (!_moving) return const [(1, 0, 1)];
     return [

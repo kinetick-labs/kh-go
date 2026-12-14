@@ -55,7 +55,11 @@ class _Sessions extends SessionsController {
   Future<List<SessionSummary>> build() async => [_session('s1', 'Fix duplicate submission on login button'), _session('s2', 'Daily build check')];
 
   @override
-  Future<String> create({bool autoApprove = true}) async {
+  Future<String> create({
+    bool autoApprove = true,
+    String? agentPreset,
+    void Function(String?, String)? onPresetFallback,
+  }) async {
     creates++;
     return 'new-1';
   }

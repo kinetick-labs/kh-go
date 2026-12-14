@@ -50,13 +50,13 @@ class PendingSessionArchive {
   Future<void> get windowClosed => _window.future;
 
   /// The archive's outcome; null when nothing was archived because it was
-  /// dropped before sending (Undo, a Host change, a reconnect).
+  /// dropped before sending (撤销, a Host change, a reconnect).
   Future<ArchiveCommitResult?> get done => _done.future;
 
   /// Drops the plan if nothing has been sent yet.
   bool cancel() => _cancel();
 
-  /// Undo: [cancel], remembered as the user's choice.
+  /// 撤销: [cancel], remembered as the user's choice.
   bool undo() {
     if (!canUndo || _committing) return false;
     _undone = true;
@@ -69,7 +69,7 @@ class PendingSessionArchive {
   /// screen, or a newer undo notice takes this one's place.
   bool commitNow() => _commitNow();
 
-  /// Dropped with undo.
+  /// Dropped with 撤销.
   bool get undone => _undone;
 
   /// Archiving has started on the Host; it can no longer be taken back.
@@ -96,8 +96,8 @@ final sessionTitleClockProvider = Provider<DateTime Function()>((ref) => DateTim
 ///
 /// Titles: `session/list` serves a conversation the Host process isn't
 /// holding (a cold one) with the title from its projection cache, which the
-/// process reads once, when it starts (KH Go 0.2.1-rc.4). A conversation
-/// another KH Go process on the same machine wrote since — the desktop app, the
+/// process reads once, when it starts (DSH 0.2.1-rc.4). A conversation
+/// another DSH process on the same machine wrote since — the desktop app, the
 /// TUI, a headless run, a second `dsh web`; on an SSH host the app's own
 /// `dsh web` lives on between connections — comes with no title at all until
 /// something opens it. Those rows get their title read
@@ -293,7 +293,8 @@ class SessionsController extends AsyncNotifier<List<SessionSummary>> {
     // A filtered read only updates a partition of this connection's full
     // inventory. The workspace stream owns the partition boundary.
     final generation = client.mux.generation;
-    final canFilter = view != null &&
+    final canFilter =
+        view != null &&
         generation != null &&
         identical(_origin?.client, client) &&
         client.carrier is SessionListCarrier &&
@@ -332,7 +333,10 @@ class SessionsController extends AsyncNotifier<List<SessionSummary>> {
     if (filter == SessionArchiveFilter.archived) {
       // The Host caps archived roots and omits their subagent trees. Absence
       // here is not a deletion; the workspace registry still decides visibility.
-      final archived = {for (final s in incoming) if (_archived.contains(s.sessionId)) s.sessionId: s};
+      final archived = {
+        for (final s in incoming)
+          if (_archived.contains(s.sessionId)) s.sessionId: s,
+      };
       return archived.values.followedBy(_all.where((s) => !archived.containsKey(s.sessionId)));
     }
     // Active excludes subagent descendants of archived roots, but not
@@ -385,7 +389,7 @@ class SessionsController extends AsyncNotifier<List<SessionSummary>> {
 
   List<SessionSummary> _visible() {
     final pendingIds = {for (final pending in _archives) ...pending.ids};
-    // Her conversation lives in Companion Hut, not the drawer.
+    // Her conversation lives in 伙伴小屋, not the drawer.
     final companion = ref.read(companionSessionFilterProvider);
     final host = ref.read(activeHostProvider);
     return ref
@@ -410,7 +414,7 @@ class SessionsController extends AsyncNotifier<List<SessionSummary>> {
   List<SessionSummary> _rows() => _titles.isEmpty ? _all : [for (final s in _all) _withTitle(s)];
 
   /// [s] with what was read for it: its title where the list had none (an
-  /// older read beats "Untitled" until the newer one lands), and blank only
+  /// older read beats 「未命名」 until the newer one lands), and blank only
   /// while the row is as it was read.
   SessionSummary _withTitle(SessionSummary s) {
     final read = _titles[s.sessionId];
@@ -653,11 +657,19 @@ class SessionsController extends AsyncNotifier<List<SessionSummary>> {
 
   /// Creates a session in the workspace the drawer shows (else the default
   /// directory) and returns its id. [autoApprove] false keeps the host's
-  /// permission preset even when Auto-approve commands is on (the companion's).
-  Future<String> create({bool autoApprove = true}) async {
+  /// permission preset even when 自动批准命令 is on (the companion's).
+  /// [agentPreset] (null: the Host's default) and [onPresetFallback]: see
+  /// createSessionInWorkspace.
+  Future<String> create({bool autoApprove = true, String? agentPreset, PresetFallback? onPresetFallback}) async {
     final conn = ref.read(activeConnectionProvider).value;
     if (conn == null) throw StateError('not connected');
-    return createForConnection(conn, autoApprove: autoApprove, isCurrent: () => true);
+    return createForConnection(
+      conn,
+      autoApprove: autoApprove,
+      isCurrent: () => true,
+      agentPreset: agentPreset,
+      onPresetFallback: onPresetFallback,
+    );
   }
 
   /// Creates for a captured connection. The caller retires its intent through
@@ -666,6 +678,8 @@ class SessionsController extends AsyncNotifier<List<SessionSummary>> {
     HostConnection conn, {
     required bool Function() isCurrent,
     bool autoApprove = true,
+    String? agentPreset,
+    PresetFallback? onPresetFallback,
   }) async {
     final owner = ref;
     void checkCurrent() {
@@ -674,7 +688,7 @@ class SessionsController extends AsyncNotifier<List<SessionSummary>> {
 
     checkCurrent();
     // Remote hosts: the working directory configured for that host, else the
-    // workspace used last (as the official client does), else the remote KH Go's
+    // workspace used last (as the official client does), else the remote DSH's
     // own default.
     var workspaceId = await workspaceForNewSession(ref);
     checkCurrent();
@@ -688,7 +702,9 @@ class SessionsController extends AsyncNotifier<List<SessionSummary>> {
       conn.client,
       workspaceId,
       cwd: conn.isLocal ? localWorkspaceDir : conn.workingDirectory,
+      agentPreset: agentPreset,
       checkCurrent: checkCurrent,
+      onPresetFallback: onPresetFallback,
     );
     checkCurrent();
     // Safe mode keeps the default preset: the agent there repairs the engine
@@ -854,7 +870,7 @@ class SessionsController extends AsyncNotifier<List<SessionSummary>> {
       return pending;
     }
     // Leaving the screen (Home, recents, another app on top; the process may be
-    // killed from there) sends the archive at once: the notice said Archived,
+    // killed from there) sends the archive at once: the notice said 已归档,
     // and the undo it offered is gone with the screen.
     final lifecycle = AppLifecycleListener(
       onStateChange: (state) {
@@ -995,7 +1011,7 @@ class CurrentSessionController extends Notifier<String?> {
   int _selectionRevision = 0;
   int get selectionRevision => _selectionRevision;
 
-  /// Something was chosen before the last conversation was read back (New Chat
+  /// Something was chosen before the last conversation was read back (新对话
   /// from a share or a launcher shortcut on a cold start): that choice stands.
   bool _touched = false;
 

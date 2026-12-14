@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../feel/feel.dart';
 import 'pressable.dart';
 
 /// Filter pill: unselected has a very pale background; selected is solid ink (filtering is not a primary action, so no brand color).
@@ -39,7 +40,7 @@ class CapsuleChoiceChip extends StatelessWidget {
           avatar: icon == null ? null : Icon(icon, size: 14, color: selected ? scheme.surface : scheme.primary),
           selected: selected,
           showCheckmark: false,
-          onSelected: (_) => onSelected(),
+          onSelected: (_) => Feel.unlessFelt(onSelected, Haptic.tick),
           shape: const StadiumBorder(),
           side: BorderSide.none,
           visualDensity: VisualDensity.compact,

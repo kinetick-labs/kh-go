@@ -52,7 +52,7 @@ void main() {
     (fields['tags']! as List<Object?>).clear();
     fields['name'] = 'not saved';
     expect(await library.readFields(record.id), record.card.data);
-    expect((await library.read(record.id))!.card.name, 'Robin');
+    expect((await library.read(record.id))!.card.name, '知更');
   });
 
   test('editing all 14 fields preserves every other JSON value and every non-card file', () async {
@@ -60,21 +60,21 @@ void main() {
     final beforeFiles = await _files(Directory('${root.path}/characters/${record.id}'));
     final expected = _copy(record.card.json);
     final patch = <String, Object?>{
-      'name': 'New name 🐋',
-      'nickname': 'Whale',
+      'name': '新的名字 🐋',
+      'nickname': '鲸',
       'description':
           ' 描述\r\n{{user}} 与 '
           r'$1 ',
-      'personality': 'Quiet and curious',
-      'scenario': 'Harbor at dusk',
-      'first_mes': '{{user}}, welcome.',
-      'alternate_greetings': ['First candidate', '', '第三候选\n下一行'],
+      'personality': '安静而好奇',
+      'scenario': '黄昏的港口',
+      'first_mes': '{{user}}，欢迎。',
+      'alternate_greetings': ['第一候选', '', '第三候选\n下一行'],
       'mes_example': '<START>\n{{char}}: 例子',
       'system_prompt': '{{original}}\n保留原系统提示。',
-      'post_history_instructions': 'Trailing instruction.',
-      'creator_notes': '<b>Author’s note</b>',
-      'tags': ['Chinese', 'Island', 'Chinese'],
-      'creator': 'Test author',
+      'post_history_instructions': '末尾指令。',
+      'creator_notes': '<b>作者说明</b>',
+      'tags': ['中文', '岛屿', '中文'],
+      'creator': '测试作者',
       'character_version': '2.1',
     };
     now = editedAt;
@@ -85,15 +85,21 @@ void main() {
     expect(edited.card.json, expected);
     expect(edited.importedAt, importedAt);
     expect(edited.avatarPath, record.avatarPath);
-    expect(edited.card.originalBytes, orderedEquals(record.card.originalBytes!));
-    expect(edited.card.png, record.card.png);
-    expect(edited.card.assets, record.card.assets);
+    expect(edited.assetPaths, record.assetPaths);
+    expect(edited.hasPng, record.hasPng);
+    expect(edited.card.originalBytes, isNull);
+    expect(edited.card.png, isNull);
+    expect(edited.card.assets, isEmpty);
     final afterFiles = await _files(Directory('${root.path}/characters/${record.id}'));
     expect(afterFiles.keys, unorderedEquals(beforeFiles.keys));
     for (final name in beforeFiles.keys.where((name) => name != 'card.json')) {
       expect(afterFiles[name], orderedEquals(beforeFiles[name]!), reason: name);
     }
-    expect((await CharacterLibrary(root).read(record.id))!.card.json, expected);
+    final reloaded = (await CharacterLibrary(root).read(record.id))!;
+    expect(reloaded.card.json, expected);
+    expect(reloaded.card.originalBytes, orderedEquals(record.card.originalBytes!));
+    expect(reloaded.card.png, record.card.png);
+    expect(reloaded.card.assets, record.card.assets);
   });
 
   test('partial edits preserve omitted fields and snapshots cannot overwrite a queued edit', () async {
@@ -196,12 +202,12 @@ void main() {
     final record = await importFixture();
     now = editedAt;
     final edited = await library.updateFields(record.id, {
-      'name': 'Exported new name',
+      'name': '导出的新名字',
       'tags': ['new'],
     });
     for (final format in TavernCardFormat.values) {
       final decoded = const CardCodec().decode(await library.exportCard(record.id, format: format));
-      expect(decoded.data['name'], 'Exported new name', reason: format.name);
+      expect(decoded.data['name'], '导出的新名字', reason: format.name);
       expect(decoded.data['tags'], ['new']);
       expect(decoded.json['unknown_root'], record.card.json['unknown_root']);
       expect(decoded.data['extensions'], record.card.data['extensions']);
@@ -218,15 +224,16 @@ void main() {
     final record = await importFixture('card-v1.json');
     expect((await library.readFields(record.id))!.containsKey('nickname'), false);
     now = editedAt;
-    final edited = await library.updateFields(record.id, {'name': 'Rename', 'nickname': ''});
+    final edited = await library.updateFields(record.id, {'name': '改名', 'nickname': ''});
     final expected = _copy(record.card.json);
     (expected['data']! as Map<String, Object?>)
-      ..['name'] = 'Rename'
+      ..['name'] = '改名'
       ..['nickname'] = ''
       ..['modification_date'] = editedAt.millisecondsSinceEpoch ~/ 1000;
     expect(edited.card.json, expected);
-    expect(edited.card.promptName, 'Rename');
-    expect(edited.card.originalBytes, orderedEquals(record.card.originalBytes!));
+    expect(edited.card.promptName, '改名');
+    expect(edited.card.originalBytes, isNull);
+    expect((await library.read(record.id))!.card.originalBytes, orderedEquals(record.card.originalBytes!));
   });
 
   test('missing and malformed ids cannot edit a different character', () async {

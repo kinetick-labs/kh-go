@@ -121,7 +121,7 @@ double _niceStep(double raw) {
 
 /// What does not change with the width: the axes, every label measured once
 /// (a pinch on a wide chart lays out none of them again) and the bar slots.
-class _XYText {
+class _XYText implements _Disposable {
   _XYText(this.chart, _Styles styles) {
     final (left, right) = _xyAxes(chart);
     ticks = left;
@@ -130,7 +130,7 @@ class _XYText {
     tickLabels = [for (final label in dshUiAxisLabels(ticks)) styles.text(label, styles.tick)];
     rightLabels = [for (final label in dshUiAxisLabels(rightTicks)) styles.text(label, styles.tick)];
     // l10n:keep font height measurement sample
-    categoryHeight = styles.text('country', styles.category).height;
+    categoryHeight = styles.textHeight('国', styles.category);
     categories = [for (final c in chart.categories) styles.text(c, styles.category)];
     widest = categories.fold<double>(0, (w, p) => math.max(w, p.width));
     // A bar chart's bars side by side; a stack is one slot, a line none.
@@ -163,9 +163,16 @@ class _XYText {
   late final double widest;
   late final List<int> slotOf;
   late final int slotCount;
+
+  @override
+  void dispose() {
+    _disposePainters(tickLabels);
+    _disposePainters(rightLabels);
+    _disposePainters(categories);
+  }
 }
 
-class _XYGeometry {
+class _XYGeometry implements _Disposable {
   _XYGeometry(this.text, Size size, _Styles styles) {
     final labelWidth = text.tickLabels.fold<double>(0, (w, p) => math.max(w, p.width));
     final rightWidth = text.rightLabels.isEmpty
@@ -173,8 +180,8 @@ class _XYGeometry {
         : text.rightLabels.fold<double>(0, (w, p) => math.max(w, p.width)) + 8;
     plot = Rect.fromLTRB(labelWidth + 8, 8, size.width - rightWidth, size.height - text.categoryHeight - 8);
     band = plot.width / chart.categories.length;
-    // If category labels don't fit, draw one every few; only those wider than the space left for them are measured again (truncated).
-    // If there is no drawing width, draw none.
+    // 类别标签放不下就隔几个画一个；只有比留给它的还宽的才另量一次（截断）。
+    // 没有画图的宽度时一个也不画。
     final every = band > 0 ? math.max(1, ((math.min(text.widest, 72) + 8) / band).ceil()) : 0;
     final room = math.max(8.0, band * every - 4);
     categoryLabels = [
@@ -208,7 +215,7 @@ class _XYGeometry {
   _Scale right(List<double> scale) =>
       rightTicks.isEmpty ? left(scale) : _Scale(scale[2], scale[3], plot.bottom, plot.top);
 
-  /// The y of the highest value in this category (so the tooltip doesn't cover it); null when there are no values.
+  /// 这一类里最高的那个值的 y（提示框别盖住它）；没有值时为 null。
   double? topAt(int index) {
     final l = left(scale);
     final r = right(scale);
@@ -234,6 +241,16 @@ class _XYGeometry {
   int? indexAt(double dx) {
     if (chart.categories.isEmpty || band <= 0) return null;
     return ((dx - plot.left) / band).floor().clamp(0, chart.categories.length - 1);
+  }
+
+  @override
+  void dispose() {
+    for (var i = 0; i < categoryLabels.length; i++) {
+      final label = categoryLabels[i];
+      if (label != null && !identical(label, text.categories[i])) {
+        label.dispose();
+      }
+    }
   }
 }
 
@@ -275,7 +292,7 @@ class _XYPainter extends CustomPainter {
       final label = geo.rightLabels[i];
       label.paint(canvas, Offset(plot.right + 8, y - label.height / 2));
     }
-    // Zero line / baseline slightly heavier.
+    // 零线 / 底线稍重一点。
     final zero = left.zero;
     canvas.drawLine(
       Offset(plot.left, zero),
@@ -548,8 +565,8 @@ class _XYPainter extends CustomPainter {
         }
       }
       canvas.drawPath(path, stroke..color = color);
-      // With few points, draw a small circle for each point; with many points, draw only selected and isolated points (disconnected on both sides,
-      // Otherwise this point is invisible in production).
+      // 点少时每点一个小圆；点多时只画选中的和孤立的点（前后都断开，
+      // 否则这一点在线上看不见）。
       for (var i = 0; i < n; i++) {
         final v = series[s].values[i];
         if (v == null && !stacked) continue;
@@ -575,7 +592,7 @@ class _XYPainter extends CustomPainter {
       !old.motion.same(motion);
 }
 
-// ───────────────────────── Horizontal bars ─────────────────────────
+// ───────────────────────── 横向柱状 ─────────────────────────
 
 /// [lo, hi] of the bars; a stack reaches its sum.
 List<double> _hbarScale(DshUiChart chart) {
@@ -602,7 +619,7 @@ List<double> _hbarScale(DshUiChart chart) {
   return [lo, hi];
 }
 
-class _HBarGeometry {
+class _HBarGeometry implements _Disposable {
   _HBarGeometry(this.chart, Size size, this.rowHeight, _Styles styles) {
     scale = _hbarScale(chart);
     final labelMax = math.max(48.0, size.width * 0.32);
@@ -645,6 +662,12 @@ class _HBarGeometry {
   late final double barWidth;
 
   _Scale x(List<double> scale) => _Scale(scale[0], scale[1], barLeft, barLeft + barWidth);
+
+  @override
+  void dispose() {
+    _disposePainters(labels);
+    _disposePainters(valueLabels);
+  }
 }
 
 class _HBarPainter extends CustomPainter {
