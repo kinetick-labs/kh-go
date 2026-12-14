@@ -1391,7 +1391,7 @@ export function createTerminalScreen({ serialNo = 42, githubId = null, handle = 
 
   const lines = [
     { col: '#7ec8e3', txt: '  ╭──────────────────────────────────────────────╮' },
-    { col: '#9ee8ff', txt: '  │  DSH-Go  ·  Whale Island Engine v1.0         │' },
+    { col: '#9ee8ff', txt: '  │  KH Go-Go  ·  Whale Island Engine v1.0         │' },
     { col: '#7ec8e3', txt: '  ╰──────────────────────────────────────────────╯' },
     { col: '#697896', txt: '' },
     { col: '#7aa7ff', txt: `       .---.         island_id : ${idLabel}${ghIdSuffix}` },
@@ -1426,7 +1426,7 @@ export function createTerminalScreen({ serialNo = 42, githubId = null, handle = 
     ctx.fillStyle = '#9db4d9';
     ctx.font = '600 18px Consolas, monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(`whale_island_${starLit && serialNo ? String(serialNo).padStart(5, '0') : 'preview'}.dart  —  DSH-Go Studio`, 108, 27);
+    ctx.fillText(`whale_island_${starLit && serialNo ? String(serialNo).padStart(5, '0') : 'preview'}.dart  —  KH Go-Go Studio`, 108, 27);
 
     ctx.font = '500 22px Consolas, "Microsoft YaHei", monospace';
     lines.forEach((ln, i) => {

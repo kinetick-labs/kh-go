@@ -44,7 +44,7 @@ export class VirtualSubprocessRuntime {
   #concurrent;
 
   constructor({ workspaceRoots, temporaryRoot, onSpillFailure = () => {} } = {}, internals = {}) {
-    // Explicit trusted test seam; never read from Worker messages or DSH config.
+    // Explicit trusted test seam; never read from Worker messages or KH Go config.
     this.#createOwnedGitServer = internals.createOwnedGitServer ?? createOwnedGitServer;
     this.#selectExternal = internals.selectExternal;
     // The owner's Linux backend, looked up when a shell starts.
@@ -319,7 +319,7 @@ export class VirtualSubprocessRuntime {
             });
             worker = new Worker(new URL('./worker.mjs', import.meta.url), {
               workerData: {
-                // This fixed provider entry is independent of DSH's plugin
+                // This fixed provider entry is independent of KH Go's plugin
                 // profile. Do not bootstrap that profile in its scrubbed env.
                 dshOhosVirtualProcess: { protocol: 1 },
                 ...(state.workspace ? { dshOhosWorkspaceGrants: { mounts: state.workspace.mounts } } : {}),

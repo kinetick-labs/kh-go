@@ -441,7 +441,7 @@ $preload
 (function(){
   var chat=document.getElementById('chat');
   var userLabel=${_inScript(userLabel)};
-  // A card's scripts: off with 酒馆设置 › 安全 › 不运行卡的脚本 (the page's
+  // A card's scripts: off with Tavern settings › Security › Do not run card scripts (the page's
   // policy would refuse them too). Never given this page's own nonce.
   var runScripts=${!noScripts},running=Promise.resolve();
   function inert(s){var t=(s.getAttribute('type')||'').trim().toLowerCase();return t!==''&&!/^(text|application)[/](java|ecma)script\$|^module\$/.test(t);}

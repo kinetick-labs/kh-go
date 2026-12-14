@@ -10,7 +10,7 @@ const _commit = '0123456789abcdef0123456789abcdef01234567';
 
 Map<String, Object?> _index(List<Object?> plugins, {Object? metadata}) => {
   'format': 1,
-  'title': {'en': 'dshfind · DSH Plugin Directory', 'zh': 'dshfind · DSH plugin directory'},
+  'title': {'en': 'dshfind · KH Go Plugin Directory', 'zh': 'dshfind · KH Go plugin directory'},
   'description': {'en': 'Community plugins', 'zh': 'Community plugins'},
   'metadata':
       metadata ??
@@ -69,7 +69,7 @@ void main() {
         ]),
         _url,
       );
-      expect(index.title.resolve('zh'), 'dshfind · DSH plugin directory');
+      expect(index.title.resolve('zh'), 'dshfind · KH Go plugin directory');
       expect(index.description!.resolve(), 'Community plugins');
       expect(index.categories.keys, ['tools', 'skin']);
       expect(index.categories['tools']!.title.resolve(), 'Tool integrations');

@@ -96,8 +96,8 @@ final sessionTitleClockProvider = Provider<DateTime Function()>((ref) => DateTim
 ///
 /// Titles: `session/list` serves a conversation the Host process isn't
 /// holding (a cold one) with the title from its projection cache, which the
-/// process reads once, when it starts (DSH 0.2.1-rc.4). A conversation
-/// another DSH process on the same machine wrote since — the desktop app, the
+/// process reads once, when it starts (KH Go 0.2.1-rc.4). A conversation
+/// another KH Go process on the same machine wrote since — the desktop app, the
 /// TUI, a headless run, a second `dsh web`; on an SSH host the app's own
 /// `dsh web` lives on between connections — comes with no title at all until
 /// something opens it. Those rows get their title read
@@ -688,7 +688,7 @@ class SessionsController extends AsyncNotifier<List<SessionSummary>> {
 
     checkCurrent();
     // Remote hosts: the working directory configured for that host, else the
-    // workspace used last (as the official client does), else the remote DSH's
+    // workspace used last (as the official client does), else the remote KH Go's
     // own default.
     var workspaceId = await workspaceForNewSession(ref);
     checkCurrent();

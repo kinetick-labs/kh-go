@@ -230,7 +230,7 @@ const Credentials = z.object(Object.fromEntries(
 
 export const Config = z.object({
   // Deployment-only. It is intentionally not volatile or editable via settings.
-  dshHome: z.string().description('"DSH data root (host deployment config only)"'),
+  dshHome: z.string().description('"KH Go data root (host deployment config only)"'),
   services: z.transform(z.array(Service).max(8), validateServices, true)
     .default([]).volatile()
     .extra('extra', { [CATALOG_META_KEY]: CATALOG })

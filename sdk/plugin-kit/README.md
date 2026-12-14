@@ -11,7 +11,7 @@ The author kit for dsh-go native plugins. Zero runtime dependencies, Node 22.19+
 | Tool cards | `toolCard(build)` | Wraps `presentationMeta`: never throws, lossless JSON, ≤ 8 KiB |
 | Capabilities | `hasComponent` `hasSurface` `appAtLeast` `localize` `adaptView` | Degrade by app capability and language |
 | Effects | `effects.insert()`... `effects.deferred()`; `checkEffects` `checkPending` | Build effects; check handler results with the bridge's own code |
-| Test host | `@dsh-go/plugin-kit/testing` → `createTestHost()` | Run your `apply(ctx)` without DSH: manifest, invoke, views, data, deferred results — answers like the bridge |
+| Test host | `@dsh-go/plugin-kit/testing` → `createTestHost()` | Run your `apply(ctx)` without KH Go: manifest, invoke, views, data, deferred results — answers like the bridge |
 | Checker | `bin/check.mjs`; `@dsh-go/plugin-kit/check` | Manifest (the bridge's parser) + views (a line-by-line twin of the app's parser, the app's words) + `--load` for the host half |
 | Schemas | `schema/*.schema.json` | Machine-readable protocol and view definitions; `lib/json-schema.js` validates against them |
 
@@ -74,4 +74,4 @@ host.emitEvent('session/event', session, event)
 
 ## License
 
-MIT © DSH-TUI (ccch1mneyyy)
+MIT © KH Go-TUI (ccch1mneyyy)

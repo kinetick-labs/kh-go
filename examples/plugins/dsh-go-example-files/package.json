@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "System-selected file bytes and SHA-256 through native plugin capability files (NA v1.3).",
-  "author": "DSH-TUI (ccch1mneyyy)",
+  "author": "KH Go-TUI (ccch1mneyyy)",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",

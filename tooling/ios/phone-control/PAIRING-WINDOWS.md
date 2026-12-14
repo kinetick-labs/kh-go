@@ -1,15 +1,15 @@
-# Generating Remote Pairing records for DSH on Windows
+# Generating Remote Pairing records for KH Go on Windows
 
-Verification date: 2026-11-07. This document checks the pinned source, official release metadata, and actually downloaded and verified the Windows CLI ZIP; **pairing was not performed on Windows or iPhone, so it cannot be marked as a real-device PASS**. After the operation, you still need to complete import and connection checks in DSH.
-The steps in DSH target builds that have integrated the UI contract for this round's pairing import/save method; this document itself does not prove that the mainline settings page has completed this wiring, nor does it replace final App acceptance.
+Verification date: 2026-11-07. This document checks the pinned source, official release metadata, and actually downloaded and verified the Windows CLI ZIP; **pairing was not performed on Windows or iPhone, so it cannot be marked as a real-device PASS**. After the operation, you still need to complete import and connection checks in KH Go.
+The steps in KH Go target builds that have integrated the UI contract for this round's pairing import/save method; this document itself does not prove that the mainline settings page has completed this wiring, nor does it replace final App acceptance.
 
-This CoreDevice / RSD route in DSH accepts `RpPairingFile`, i.e. a **Remote Pairing** record. The **Lockdown** record created by clicking "Trust this computer" over USB is the prerequisite trust relationship for generating a remote record; they are not the same kind of file. Do not rename an ordinary `UDID.plist`, an iTunes backup file, or Apple ID credentials and treat it as a remote record. The pinned CLI's `rppairing pair` creates the required record via USB CoreDeviceProxy; the global `--pairing-file` is the input to another TCP/Lockdown provider route, not the output parameter here. [1], [2]
+This CoreDevice / RSD route in KH Go accepts `RpPairingFile`, i.e. a **Remote Pairing** record. The **Lockdown** record created by clicking "Trust this computer" over USB is the prerequisite trust relationship for generating a remote record; they are not the same kind of file. Do not rename an ordinary `UDID.plist`, an iTunes backup file, or Apple ID credentials and treat it as a remote record. The pinned CLI's `rppairing pair` creates the required record via USB CoreDeviceProxy; the global `--pairing-file` is the input to another TCP/Lockdown provider route, not the output parameter here. [1], [2]
 
 ## 1. Prepare Windows and iPhone
 
 1. On a trusted Windows computer, install Apple's iTunes and its mobile device components. This is the Windows prerequisite specified by the pinned `idevice_pair` README. Apple currently also provides the Apple Devices App; the fact that it can recognize the phone does not mean this guide has verified that combination's compatibility with third-party usbmuxd clients. If you encounter problems, first check against the prerequisites of the selected tool. [3], [4]
 2. Connect with a USB cable that supports data transfer, unlock the iPhone, and stay on the Home screen. The user handles system confirmations such as the "Trust" prompt and device passcode on the computer and iPhone themselves. First confirm that the phone appears normally in Apple Devices / iTunes. Do not send the passcode, pairing PIN, or record contents to the model. [4]
-3. On the computer, choose a temporary directory that only you manage and that does not have cloud sync actively enabled, and save the record there. The example later uses `%LOCALAPPDATA%\DSH-Pairing`. The record contains a private key; do not put it in code repositories, tickets, chat attachments, logs, screenshots, or diagnostic bundles. Importing into DSH will not delete the original copies that already exist on the computer and in the file provider for you.
+3. On the computer, choose a temporary directory that only you manage and that does not have cloud sync actively enabled, and save the record there. The example later uses `%LOCALAPPDATA%\DSH-Pairing`. The record contains a private key; do not put it in code repositories, tickets, chat attachments, logs, screenshots, or diagnostic bundles. Importing into KH Go will not delete the original copies that already exist on the computer and in the file provider for you.
 
 The Apple USB service here and the VPN / tunnel routing used by the phone itself are different prerequisites. A successfully generated file on Windows does not automatically configure the VPN on the iPhone, nor does it prove that DDI or input services are available.
 
@@ -29,7 +29,7 @@ In PowerShell, verify the ZIP you downloaded yourself:
 Get-FileHash .\idevice-tools-windows-v0.1.68.zip -Algorithm SHA256
 ```
 
-Extract to, for example, `C:\Tools\idevice-v0.1.68`. The official ZIP actually contains `idevice-tools.exe`, `idevice_id.exe`, `pair_host.exe`, `pair_apple_tv.exe`, and `iproxy.exe`; this guide only needs the first two. The release tag corresponds to commit `d32c8189c51c2789496b0768039419c3705498c3`. Among these, the CLI's `main.rs`, `rppairing.rs`, and `tools/Cargo.toml` have been compared byte-for-byte and are identical to these three files in DSH's pinned dependency commit `3854a5df4a5a6dee71ffce4d8befc2ea356a8065`.
+Extract to, for example, `C:\Tools\idevice-v0.1.68`. The official ZIP actually contains `idevice-tools.exe`, `idevice_id.exe`, `pair_host.exe`, `pair_apple_tv.exe`, and `iproxy.exe`; this guide only needs the first two. The release tag corresponds to commit `d32c8189c51c2789496b0768039419c3705498c3`. Among these, the CLI's `main.rs`, `rppairing.rs`, and `tools/Cargo.toml` have been compared byte-for-byte and are identical to these three files in KH Go's pinned dependency commit `3854a5df4a5a6dee71ffce4d8befc2ea356a8065`.
 This comparison only proves that the command definitions and these files are identical; it is not verification of the entire dependency tree or of running on Windows.
 
 ### Select the device and specify the output file
@@ -68,7 +68,7 @@ if ($pairingSize -le 0 -or $pairingSize -gt 65536) {
 `DSH-Windows` is the computer's display name, and the last **positional argument** is the full output path; do not change it to a
 nonexistent `--output` argument. Keep the phone unlocked, and have the user confirm according to the on-screen prompt. The success path
 will show a saved-successfully status. The above size check only prevents empty files or obviously incorrect input; the actual
-format, key correspondence, and connection validity are still verified by the DSH import and connection checks.[1]
+format, key correspondence, and connection validity are still verified by the KH Go import and connection checks.[1]
 
 **Two limitations already confirmed from the source code:** In this version, several failure branches of `rppairing pair` only print
 an error and then return, so `$LASTEXITCODE == 0` alone is not sufficient to prove success; in this version,
@@ -87,29 +87,29 @@ a47bc9ef999d086b402fb2c9b3bd9cbed6fceb8718ad36b098b5ed32abbbe53b
 
 What is recorded here is official release metadata; **this round did not download or execute this EXE**. The Windows ARM64 and x86_64 emulation combinations have also not been verified.
 
-Before starting, you should know: after selecting a device, this pinned version automatically attempts to enable wireless debugging over the USB connection; if it queries and finds no developer image, it also automatically attempts to mount its built-in Personalized DDI. When there is only one device, the app automatically selects it. These actions occur in the `Inspect` path, so do not treat it as a purely read-only check; it also does not follow DSH's rule for this round that "the user must explicitly click mount." If you do not want these automatic actions, use the CLI USB steps earlier. [8], [9]
+Before starting, you should know: after selecting a device, this pinned version automatically attempts to enable wireless debugging over the USB connection; if it queries and finds no developer image, it also automatically attempts to mount its built-in Personalized DDI. When there is only one device, the app automatically selects it. These actions occur in the `Inspect` path, so do not treat it as a purely read-only check; it also does not follow KH Go's rule for this round that "the user must explicitly click mount." If you do not want these automatic actions, use the CLI USB steps earlier. [8], [9]
 
 If you accept these automatic actions, the GUI steps are:
 
 1. Download from the official release and run it, connect and unlock the phone, and select the correct device.
 2. In **Pairing file**, select **Remote pairing**, and for the USB path click **Create**. Do not select Lockdown. Necessary trust prompts must be confirmed by the user on the device.
-3. Click **Validate**; in this pinned version, the Remote path actually calls pair-verify, and only when it shows **Works** does it mean the tool has completed this check. It still does not prove that DSH's VPN route is reachable.
+3. Click **Validate**; in this pinned version, the Remote path actually calls pair-verify, and only when it shows **Works** does it mean the tool has completed this check. It still does not prove that KH Go's VPN route is reachable.
 4. Click **Save to file...** and manually choose the private directory mentioned above. The default Remote file name is `pairingFile.plist`; you can change it to a new, easily identifiable file name.
-5. Use DSH's import entry point to complete the next section. The third-party tool's "Send to an app" list is not DSH's import contract; do not stuff files into the DSH container yourself. The tool's **Contents** displays the raw record, so do not screenshot or copy that area into diagnostic materials. [3], [10], [11]
+5. Use KH Go's import entry point to complete the next section. The third-party tool's "Send to an app" list is not KH Go's import contract; do not stuff files into the KH Go container yourself. The tool's **Contents** displays the raw record, so do not screenshot or copy that area into diagnostic materials. [3], [10], [11]
 
 ## 4. Import into this iPhone and choose the save method yourself
 
-Using a trusted file transfer method you already have, send the `.plist` to a location accessible to the iPhone system file picker; this guide does not add an upload service or transfer credentials on the user's behalf. Open DSH's phone control settings, use the entry point for importing a pairing record, select this file, and then let the user explicitly choose: [12]
+Using a trusted file transfer method you already have, send the `.plist` to a location accessible to the iPhone system file picker; this guide does not add an upload service or transfer credentials on the user's behalf. Open KH Go's phone control settings, use the entry point for importing a pairing record, select this file, and then let the user explicitly choose: [12]
 
 | Option | Save semantics implemented in this round |
 | --- | --- |
 | Remember on this phone | Use `WhenPasscodeSetThisDeviceOnly` with sync disabled; requires the device to have a passcode and does not sync with backups or iCloud Keychain. If there is no device passcode or writing fails, do not silently downgrade. |
 | Use only once | Keep it only within the current App process; after the process exits, it must be imported again; it will not secretly leave behind an old "remembered" record that can be restored on the next launch. |
 
-The original file accepted by the App is at most 64 KiB; it checks the plist format, 32-byte public/private keys, key correspondence, identifier, and optional `alt_irk`, then normalizes it. **A successful import only means the record structure is valid**. Keep the phone unlocked, run connection checks in DSH, and inspect the actual status of VPN/pairing/Lockdown/developer services separately; when DDI is needed, explicitly approve download and mount. Ordinary checks do not automatically mount.
+The original file accepted by the App is at most 64 KiB; it checks the plist format, 32-byte public/private keys, key correspondence, identifier, and optional `alt_irk`, then normalizes it. **A successful import only means the record structure is valid**. Keep the phone unlocked, run connection checks in KH Go, and inspect the actual status of VPN/pairing/Lockdown/developer services separately; when DDI is needed, explicitly approve download and mount. Ordinary checks do not automatically mount.
 This step also does not authorize taps, input, photo library, or file access; those still require their respective switches and actual invocation approval.
 
-Apple explains, for the specific `WhenPasscodeSetThisDeviceOnly` category, the semantics of not being backed up, not syncing, and becoming invalid after the device passcode is removed; you cannot call every category whose name contains `ThisDeviceOnly` "not included in backups." [13] DSH's revoke entry point deletes the record held by this App and invalidates its current use, which is not the same as revoking USB trust on the computer side; management of computer trust follows Apple's system steps. [4]
+Apple explains, for the specific `WhenPasscodeSetThisDeviceOnly` category, the semantics of not being backed up, not syncing, and becoming invalid after the device passcode is removed; you cannot call every category whose name contains `ThisDeviceOnly` "not included in backups." [13] KH Go's revoke entry point deletes the record held by this App and invalidates its current use, which is not the same as revoking USB trust on the computer side; management of computer trust follows Apple's system steps. [4]
 
 ## 5. Boundaries of iOS 26.x / 27 and DDI
 
@@ -129,11 +129,11 @@ If maintainers want to verify iOS 27 CLI device-initiated pairing, the command s
 
 Continue to follow the earlier constraint that "the output file must not exist." It listens for and advertises a pairable computer, and displays the PIN after the device selects it. The current program generates a new host identity on each start; do not claim that the same discovery state is retained after closing the program. GUI wireless onboarding records are kept within the tool process and must be saved to a file before exit. The above is a capability description from the pinned source/README, **not a record of actual testing on Windows 27**. [3], [14]
 
-This round's DSH DDI policy is also not equivalent to "after iOS 17, everything uses one kind of image": only when the iOS major is at least 27 and the service explicitly provides `CryptexInstall` should the pinned Cryptex asset be selected; other routes require the Personalized manifest to match the board/chip, and if the service or identity does not support it, it is rejected. This is a conservative source-code policy, not a compatibility commitment for all 26.x / 27 devices. Windows GUI v1.1.0's built-in Personalized mount logic cannot replace this judgment. [9], [12]
+This round's KH Go DDI policy is also not equivalent to "after iOS 17, everything uses one kind of image": only when the iOS major is at least 27 and the service explicitly provides `CryptexInstall` should the pinned Cryptex asset be selected; other routes require the Personalized manifest to match the board/chip, and if the service or identity does not support it, it is rejected. This is a conservative source-code policy, not a compatibility commitment for all 26.x / 27 devices. Windows GUI v1.1.0's built-in Personalized mount logic cannot replace this judgment. [9], [12]
 
 ## 6. Evidence still needed for mainline acceptance
 
-The acceptance status of this document is **source and release artifacts checked; Windows / iPhone real-device testing pending**. The next round of real verification should at least record: Windows version/architecture, pinned tool version, Apple driver or service version, iPhone/iOS version; generate a new file and complete DSH import and actual pairing checks; separately verify the process-restart behavior of "Remember" and "Use only once." Record only the phase, stable error codes, and success/failure; do not collect pairing contents, private keys, PINs, clipboard data, or complete tool debug logs.
+The acceptance status of this document is **source and release artifacts checked; Windows / iPhone real-device testing pending**. The next round of real verification should at least record: Windows version/architecture, pinned tool version, Apple driver or service version, iPhone/iOS version; generate a new file and complete KH Go import and actual pairing checks; separately verify the process-restart behavior of "Remember" and "Use only once." Record only the phase, stable error codes, and success/failure; do not collect pairing contents, private keys, PINs, clipboard data, or complete tool debug logs.
 
 ## References
 
@@ -141,7 +141,7 @@ The acceptance status of this document is **source and release artifacts checked
 - Windows official release and the actually verified CLI ZIP: [5], [6], [7].
 - GUI requirements, automatic actions, validation, and saving: [3], [8], [9], [10], [11].
 - Apple's device trust and keychain category descriptions: [4], [13].
-- This round's DSH native contract and unverified scope: [12].
+- This round's KH Go native contract and unverified scope: [12].
 
 [1]: https://github.com/jkcoxson/idevice/blob/3854a5df4a5a6dee71ffce4d8befc2ea356a8065/tools/src/rppairing.rs
 [2]: https://github.com/jkcoxson/idevice/blob/3854a5df4a5a6dee71ffce4d8befc2ea356a8065/tools/src/main.rs

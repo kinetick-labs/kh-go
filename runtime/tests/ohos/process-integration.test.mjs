@@ -89,7 +89,7 @@ test('"Original bash caller cancellation differs from timeout classification"', 
   assert.equal(result.exitCode, null);
 });
 
-test('"Locked DSH real buildGrepCommand/runRipgrep/parseGrepMatches passes via virtual rg"', async () => {
+test('"Locked KH Go real buildGrepCommand/runRipgrep/parseGrepMatches passes via virtual rg"', async () => {
   await writeFile(join(work, '搜索.txt'), 'ABC\nabc\n中文abc\n');
   const exec = { agent: await searchAgent(), signal: new AbortController().signal };
   const context = { subprocess: ctx.subprocess, workingDirectory: { ensure: async () => work } };
@@ -101,7 +101,7 @@ test('"Locked DSH real buildGrepCommand/runRipgrep/parseGrepMatches passes via v
   assert.equal(result.exitCode, 0);
 });
 
-test('"Locked DSH real glob template preserves literal paths starting with a hyphen"', async () => {
+test('"Locked KH Go real glob template preserves literal paths starting with a hyphen"', async () => {
   await mkdir(join(work, '-leading'));
   await writeFile(join(work, '-leading', 'a.txt'), 'text');
   const context = { subprocess: ctx.subprocess, workingDirectory: { ensure: async () => work } };
@@ -111,13 +111,13 @@ test('"Locked DSH real glob template preserves literal paths starting with a hyp
   assert.deepEqual(paths, ['-leading/a.txt']);
 });
 
-test('"Invalid regex is classified by original DSH error as SEARCH_INVALID_PATTERN"', async () => {
+test('"Invalid regex is classified by original KH Go error as SEARCH_INVALID_PATTERN"', async () => {
   const result = await grepResult({ pattern: '[' });
   assert.equal(result.isError, true);
   assert.equal(result.error.info.code, 'SEARCH_INVALID_PATTERN');
 });
 
-test('"Real DSH treats a missing search path as SEARCH_FAILED and cannot disguise it as noMatches"', async () => {
+test('"Real KH Go treats a missing search path as SEARCH_FAILED and cannot disguise it as noMatches"', async () => {
   for (const path of ['missing.txt', 'missing/']) {
     const result = await grepResult({ pattern: 'abc', path });
     assert.equal(result.isError, true);
@@ -126,7 +126,7 @@ test('"Real DSH treats a missing search path as SEARCH_FAILED and cannot disguis
   }
 });
 
-test('"Real DSH’s valid zero-width regex preserves non-empty lines and empty lines"', async () => {
+test('"Real KH Go’s valid zero-width regex preserves non-empty lines and empty lines"', async () => {
   await writeFile(join(work, 'zero-width.txt'), '😀中abc\n\nabc');
   const context = { subprocess: ctx.subprocess, workingDirectory: { ensure: async () => work } };
   for (const pattern of ['^', '$', '']) {
@@ -136,7 +136,7 @@ test('"Real DSH’s valid zero-width regex preserves non-empty lines and empty l
   }
 });
 
-test('"Real DSH explicit file searches are not disguised as zero matches by gitignore, hidden files, or negative globs"', async () => {
+test('"Real KH Go explicit file searches are not disguised as zero matches by gitignore, hidden files, or negative globs"', async () => {
   const directory = join(work, 'explicit-ignored');
   await mkdir(join(directory, '.git'), { recursive: true });
   await writeFile(join(directory, '.gitignore'), '*.txt\n');
@@ -151,7 +151,7 @@ test('"Real DSH explicit file searches are not disguised as zero matches by giti
   }
 });
 
-test('"DSH’s original rawOutputMaxBytes limit does not parse a truncated half JSON record"', async () => {
+test('"KH Go’s original rawOutputMaxBytes limit does not parse a truncated half JSON record"', async () => {
   const context = { subprocess: ctx.subprocess, workingDirectory: { ensure: async () => work } };
   await assert.rejects(search.runRipgrep(context, { agent: await searchAgent(), signal: new AbortController().signal }, 'grep', search.buildGrepCommand({ pattern: 'abc' }), 32, 200, 1000), { code: 'SEARCH_RAW_OUTPUT_OVERFLOW' });
 });
@@ -196,7 +196,7 @@ test('"PTY is explicitly unavailable; git resolves to a restricted Worker rather
   assert.equal(getEventListeners(ordinary.signal, 'abort').length, 0);
 });
 
-test('"M4-1 real DSH include covers ignored and hidden files and preserves pruned directories"', async () => {
+test('"M4-1 real KH Go include covers ignored and hidden files and preserves pruned directories"', async () => {
   const directory = join(work, 'm4-include');
   await mkdir(join(directory, '.git'), { recursive: true });
   await mkdir(join(directory, 'sub')); await mkdir(join(directory, 'ignored'));
@@ -208,7 +208,7 @@ test('"M4-1 real DSH include covers ignored and hidden files and preserves prune
   assert.deepEqual(search.parseGrepMatches(result.stdout).map(match => match.path).sort(), ['.hidden.txt', 'a.txt', 'sub/b.txt']);
 });
 
-test('"M4-1 real DSH explicit files take precedence over include; no files after filtering cannot be disguised as zero matches"', async () => {
+test('"M4-1 real KH Go explicit files take precedence over include; no files after filtering cannot be disguised as zero matches"', async () => {
   const directory = join(work, 'm4-explicit'); await mkdir(directory);
   await writeFile(join(directory, 'a.txt'), '中文 ١٢\n');
   const context = { subprocess: ctx.subprocess, workingDirectory: { ensure: async () => directory } };
@@ -226,7 +226,7 @@ for (const [index, include, expected] of [
   [1, 'dir/???.txt', ['dir/abc.txt', 'dir/中.txt']],
   [2, 'dir/????.txt', ['dir/abcd.txt', 'dir/😀.txt']],
   [3, 'dir/[!a].txt', ['dir/z.txt']],
-]) test(`M4-1真实DSH include按UTF-8字节匹配 ${include}`, async () => {
+]) test(`M4-1真实KH Go include按UTF-8字节匹配 ${include}`, async () => {
   const directory = join(work, 'm4-byte-' + index); await mkdir(join(directory, 'dir'), { recursive: true });
   for (const name of ['a', 'z', 'abc', 'abcd', '中', '😀']) await writeFile(join(directory, 'dir', name + '.txt'), 'needle\n');
   const context = { subprocess: ctx.subprocess, workingDirectory: { ensure: async () => directory } };

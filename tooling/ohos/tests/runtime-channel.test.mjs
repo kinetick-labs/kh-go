@@ -2388,7 +2388,7 @@ test('a newer revocation wins over an in-flight preference enable and survives r
   } finally { release.resolve(); backgroundPreferenceControl.beforeFlush = null; }
 });
 
-test('migrateLegacyProfilePatch strips DSH 0.2.x z.never config keys losslessly', () => {
+test('migrateLegacyProfilePatch strips KH Go 0.2.x z.never config keys losslessly', () => {
   const before = [
     '# keep comment',
     '- id: sandbox-policy',

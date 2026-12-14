@@ -117,14 +117,14 @@ DIAGNOSTIC_EDITS = {
         ('Node scripts require the inherited OHOS product preload', 'Node scripts require the inherited iOS product preload'),
     ),
     'runtime/ohos/net/bootstrap.mjs': (
-        ('OHOS network bootstrap requires a DSH CLI entry with Undici dispatcher APIs', 'iOS network bootstrap requires a DSH CLI entry with Undici dispatcher APIs'),
+        ('OHOS network bootstrap requires a KH Go CLI entry with Undici dispatcher APIs', 'iOS network bootstrap requires a KH Go CLI entry with Undici dispatcher APIs'),
         ('OHOS network bootstrap requires Undici getGlobalDispatcher/setGlobalDispatcher', 'iOS network bootstrap requires Undici getGlobalDispatcher/setGlobalDispatcher'),
-        ('OHOS network bootstrap was initialized for another DSH entry', 'iOS network bootstrap was initialized for another DSH entry'),
-        ('OHOS DSH network preload must run before the first Undici/global-dispatcher API import', 'iOS DSH network preload must run before the first Undici/global-dispatcher API import'),
+        ('OHOS network bootstrap was initialized for another KH Go entry', 'iOS network bootstrap was initialized for another KH Go entry'),
+        ('OHOS KH Go network preload must run before the first Undici/global-dispatcher API import', 'iOS KH Go network preload must run before the first Undici/global-dispatcher API import'),
     ),
     'node_modules/@deepseek-ai/dsh-http-proxy/lib/index.js': (
         ('OHOS network preload is required', 'iOS network preload is required'),
-        ('OHOS DSH network bootstrap is required before proxy installation', 'iOS DSH network bootstrap is required before proxy installation'),
+        ('OHOS KH Go network bootstrap is required before proxy installation', 'iOS KH Go network bootstrap is required before proxy installation'),
     ),
 }
 ATTACHMENT_HOME_EDITS = (

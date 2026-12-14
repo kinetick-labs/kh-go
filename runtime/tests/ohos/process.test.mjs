@@ -196,7 +196,7 @@ test('"Interactive stdin/control is explicitly rejected; do not pretend it is a 
   }
 });
 
-test('"DSH grep with fixed argv yields case-sensitive NDJSON"', async () => {
+test('"KH Go grep with fixed argv yields case-sensitive NDJSON"', async () => {
   await fs.writeFile(join(work, 'case.txt'), 'ABC\nabc\n中文abc\n');
   const result = await run(['rg', '--no-config', '--json', '--regexp=abc', '--', 'case.txt']);
   assert.equal(result.exitCode, 0, result.stderr);
@@ -277,7 +277,7 @@ test('"For rg, a path named like an option after -- does not change parsing mode
   }
 });
 
-test('"DSH glob with fixed argv covers hidden and ignored files, sorts by mtime, and excludes VCS"', async () => {
+test('"KH Go glob with fixed argv covers hidden and ignored files, sorts by mtime, and excludes VCS"', async () => {
   const dir = join(work, 'glob-fixture');
   await fs.mkdir(join(dir, '.git'), { recursive: true });
   await fs.writeFile(join(dir, '.git', 'secret.txt'), 'x');

@@ -11,7 +11,7 @@ const dist = resolve(projectRoot, 'dist');
 /** The handoff template's placeholders (the live config is filled in). */
 function template() {
   const config = structuredClone(original);
-  config.author = { ...config.author, avatar: 'assets/dsh-go.svg', id: '"DSH Go author"' };
+  config.author = { ...config.author, avatar: 'assets/dsh-go.svg', id: '"KH Go author"' };
   config.download = { ...config.download, description: '"Public beta has begun; download information will be announced soon."', qrImage: '', url: '', altUrl: '' };
   config.repository = { label: '"github / repository coming soon"', url: '' };
   config.metadata = { ...config.metadata, siteUrl: '', shareImage: '' };
@@ -61,7 +61,7 @@ test('"When a valid direct download link exists, another filled-in but invalid Q
   assert((await validateConfig(config, dist)).errors.some(item => item.startsWith('download.qrImage')));
 });
 test('"Missing local images and case errors can both be identified"', async () => {
-  for (const path of ['assets/author/missing.png', 'assets/DSH-GO.svg']) {
+  for (const path of ['assets/author/missing.png', 'assets/KH Go-GO.svg']) {
     const config = filled();
     config.author.avatar = path;
     assert((await validateConfig(config, dist)).errors.some(item => item.startsWith('author.avatar')));

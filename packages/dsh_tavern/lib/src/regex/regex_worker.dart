@@ -252,7 +252,7 @@ final class RegexWorker implements RegexExecutor {
         replacements: 0,
         completedRules: 0,
         workerErrorCode: reply['code'] as String? ?? 'worker-error',
-        workerErrorMessage: reply['message'] as String? ?? '正则工作失败，本次规则跳过。',
+        workerErrorMessage: reply['message'] as String? ?? 'Regular-expression job failed; this rule is skipped.',
       );
     }
     final rawWarnings = reply['warnings'] as List<Object?>? ?? const [];

@@ -49,7 +49,7 @@ export function actionFor(name, args) {
           return { kind: 'share', text: text(args.text, 'text') };
         }
         case 'settings': {
-          if (args.page !== 'home' || args.app !== undefined) throw unsupported('"iOS supports only settings(page:”home”) to open DSH Go’s own settings; it cannot open other system settings pages or other app settings."');
+          if (args.page !== 'home' || args.app !== undefined) throw unsupported('"iOS supports only settings(page:”home”) to open KH Go’s own settings; it cannot open other system settings pages or other app settings."');
           return { kind: 'settings' };
         }
         case 'navigate': {

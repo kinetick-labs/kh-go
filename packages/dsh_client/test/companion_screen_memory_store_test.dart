@@ -3712,7 +3712,7 @@ void main() {
   });
 
   test('a screen source writes our_story directly, never a person, preference or impression', () {
-    say('screen:host:star', 'Tonight we watched DSH Go’s star count go up again.');
+    say('screen:host:star', 'Tonight we watched KH Go’s star count go up again.');
     final turn = begin(claim(), role: character);
     for (final collection in ['about_you', 'person', 'impression']) {
       final rejected = write(turn, 'reject-$collection', 'remember', {
@@ -3728,7 +3728,7 @@ void main() {
       'source': 'screen:host:star',
       'collection': 'our_story',
       'kind': 'episode',
-      'text': 'On the evening of December 1, we watched DSH Go’s star count go up together.',
+      'text': 'On the evening of December 1, we watched KH Go’s star count go up together.',
     });
     expect(written.applied, isTrue);
     final card = store.cards().single;

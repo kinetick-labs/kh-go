@@ -1,4 +1,4 @@
-# DSH Runtime Patches
+# KH Go Runtime Patches
 
 Each engine package has exactly one `.diff` with the same name in its directory. The top level holds common patches, `companion/` holds companion extension patches, and `ohos/` holds HarmonyOS and iOS specializations. `series` has one file per line and is the sole application order, arranged by top level, `companion/`, and `ohos/`; within the same directory, order also follows `series` and does not depend on filename sorting. Android applies the top level and `companion/`; OHOS/iOS additionally apply `ohos/`. The directory determines the target; `targetSets` in `pins.json` is metadata generated at record time.
 

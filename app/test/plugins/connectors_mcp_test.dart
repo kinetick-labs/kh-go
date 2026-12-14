@@ -738,7 +738,7 @@ void main() {
   });
 
   group('an emptied reconnect field', () {
-    final l10n = lookupL10n(AppLocale.zhCN);
+    final l10n = lookupL10n(AppLocale.en);
     McpAdvancedFields fields(Map<String, Object?> reconnect, Map<String, Object?> below) =>
         McpAdvancedFields({'reconnect': reconnect}, inherited: {'reconnect': below});
     List<Map<String, Object?>> opsOf(McpAdvancedFields fields) {

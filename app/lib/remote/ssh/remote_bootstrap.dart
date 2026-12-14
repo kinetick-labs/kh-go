@@ -100,7 +100,7 @@ class RemoteDshBootstrap {
     _ => false,
   };
 
-  /// The working directory is resolved against this home and opened by DSH
+  /// The working directory is resolved against this home and opened by KH Go
   /// itself, which on Windows needs `C:/Users/me`, not Git Bash's `/c/Users/me`.
   String get _homeLine => _windows
       ? r'''printf 'DSHAPP home %s\n' "$(cygpath -m "$HOME" 2>/dev/null || printf '%s' "$HOME")"'''
@@ -435,7 +435,7 @@ fi''');
 
   /// [path] with `~` resolved against the remote [home] (for `session/create`).
   /// A Windows host reports its home as `C:/Users/me`; there a Git Bash drive
-  /// path such as `/c/work` becomes `C:/work`, which the Windows-native DSH can
+  /// path such as `/c/work` becomes `C:/work`, which the Windows-native KH Go can
   /// open.
   static String? absolutePath(String? path, String? home) {
     final p = path?.trim();

@@ -354,7 +354,7 @@ function disposeObjectTree(root) {
 function buildPetLines(cfg, timeBucket) {
   const themeLabel = (THEME_PRESETS[cfg.dna.theme] || THEME_PRESETS.cream_studio).labelZh;
   const serialText = cfg.starLit && cfg.serialNo
-    ? `第 ${String(cfg.serialNo).padStart(5, '0')} 号鲸屿`
+    ? `Whale Island No.${String(cfg.serialNo).padStart(5, '0')}`
     : '"This Whale Island cabin"';
 
   const byTime = {
@@ -640,8 +640,8 @@ export async function mountWhaleIsland(container, initialConfig = {}) {
     }
     if (ltFoot) {
       ltFoot.textContent = currentConfig.starLit
-        ? `★ VERIFIED STARGAZER · DSH-Go`
-        : `☆ PREVIEW EDITION · DSH-Go`;
+        ? `★ VERIFIED STARGAZER · KH Go-Go`
+        : `☆ PREVIEW EDITION · KH Go-Go`;
     }
 
     document.querySelectorAll('[data-mood]').forEach((b) => b.classList.toggle('active', b.dataset.mood === currentMood));

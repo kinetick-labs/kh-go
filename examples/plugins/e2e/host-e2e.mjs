@@ -57,7 +57,7 @@ const en = await get(`/dsh-go/v1/contributions?${CAPS}&locale=en-US`)
 const quickEn = en.json?.plugins.find((p) => p.pkg === 'dsh-go-example-quick')
 check(quickEn?.title === 'Quick' && quickEn.contributes['composer.actions'][1].label === 'To English' && quickEn.issues.length === 0, 'English labels fit, no issues', quickEn)
 
-section('tool card: one weather_forecast call through DSH\'s tool registry')
+section('tool card: one weather_forecast call through KH Go\'s tool registry')
 {
   const r = await fetch(`${base}/dsh-go-e2e-probe/weather`, { headers: H })
   const body = await r.json().catch(() => undefined)

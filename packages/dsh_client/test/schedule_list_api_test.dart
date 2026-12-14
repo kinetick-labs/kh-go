@@ -9,7 +9,7 @@ const fastMux = MuxOptions(readyTimeout: Duration(seconds: 2), retryCaps: [Durat
 
 Map<String, Object?> ok(Object? value) => {'ok': true, 'value': value};
 
-/// A `schedule/list` record as DSH 0.2.1-rc.2 stores it: no `sessionId`,
+/// A `schedule/list` record as KH Go 0.2.1-rc.2 stores it: no `sessionId`,
 /// `status` or `lastDelivery`.
 const _daily = {
   'id': 'sch-daily',

@@ -80,7 +80,7 @@ export async function validateConfig(config, distRoot = resolve(projectRoot, 'di
   }
 
   requiredText(author.id, 'author.id');
-  if (['"DSH-GO Author"', '"DSH Go Author"'].includes(text(author.id))) error('author.id', '"Still the default placeholder ID; fill in the software author’s own ID."');
+  if (['"KH Go-GO Author"', '"KH Go Author"'].includes(text(author.id))) error('author.id', '"Still the default placeholder ID; fill in the software author’s own ID."');
   await image(author.avatar, 'author.avatar'); // Empty/default brand avatar is allowed.
   if (!text(author.message)) warn('author.message', '"Author bio is empty; if you don’t intend to leave it blank, you can keep the original introduction."');
   requiredText(repository.label, 'repository.label');
@@ -125,11 +125,11 @@ export async function validateConfig(config, distRoot = resolve(projectRoot, 'di
 
 const escapeHtml = value => text(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 export function metadataBlock(metadata) {
-  const lines = ['  <!-- DSH-GO metadata:start -->', `  <title>${escapeHtml(metadata.title)}</title>`];
+  const lines = ['  <!-- KH Go-GO metadata:start -->', `  <title>${escapeHtml(metadata.title)}</title>`];
   const meta = (kind, name, value) => lines.push(`  <meta ${kind}="${name}" content="${escapeHtml(value)}">`);
   meta('name', 'description', metadata.description);
   meta('property', 'og:type', 'website');
-  meta('property', 'og:site_name', 'DSH Go');
+  meta('property', 'og:site_name', 'KH Go');
   meta('property', 'og:locale', 'zh_CN');
   meta('property', 'og:title', metadata.title);
   meta('property', 'og:description', metadata.description);
@@ -151,10 +151,10 @@ export function metadataBlock(metadata) {
     meta('name', 'twitter:image', absoluteImage);
     meta('name', 'twitter:image:alt', metadata.shareImageAlt);
   }
-  lines.push('  <!-- DSH-GO metadata:end -->');
+  lines.push('  <!-- KH Go-GO metadata:end -->');
   return lines.join('\n');
 }
-const metadataRegion = /^  <!-- DSH-GO metadata:start -->[\s\S]*?  <!-- DSH-GO metadata:end -->/m;
+const metadataRegion = /^  <!-- KH Go-GO metadata:start -->[\s\S]*?  <!-- KH Go-GO metadata:end -->/m;
 export function applyMetadata(html, metadata) {
   if (!metadataRegion.test(html)) throw new Error('"index.html is missing metadata markers; restore the metadata:start / metadata:end blocks."');
   const newline = html.includes('\r\n') ? '\r\n' : '\n';

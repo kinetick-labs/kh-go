@@ -317,7 +317,7 @@ localStorage._m.set('dsh.sessions.current', JSON.stringify({ sessionId: 's4' }))
 for (const fn of windowHandlers.storage || []) fn({ key: 'dsh.sessions.current' });
 assert.deepEqual(messages.filter((m) => m.t === 'session').map((m) => m.id), ['s2', 's3', 's4']);
 
-// 3) Hidden DSH Web SPA mutations outside overlay/portals trigger ZERO rect reads / hit reports.
+// 3) Hidden KH Go Web SPA mutations outside overlay/portals trigger ZERO rect reads / hit reports.
 const readsBefore = widget.rectReads;
 const hitsBefore = messages.filter((m) => m.t === 'hit').length;
 moCallback([{ type: 'childList', target: hiddenChat, addedNodes: [new El('p')] }]);

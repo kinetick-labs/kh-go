@@ -375,8 +375,8 @@ function createLuxuryPlaqueBedMaps({ serialNo, githubId, handle, daysTogether, s
     : (starLit ? '"Star badge lit · syncing exclusive number · WHALE ISLAND"' : '"WHALE ISLAND COLLECTOR EDITION · Light up STAR to engrave an exclusive relief number"');
 
   const botMicro = starLit
-    ? `★ VERIFIED STARGAZER   ·   ${safeDays} DAYS TOGETHER   ·   DSH-GO`
-    : `☆ PREVIEW EDITION   ·   STAR CCCH1MNEYYY/DSH-GO TO CLAIM`;
+    ? `★ VERIFIED STARGAZER   ·   ${safeDays} DAYS TOGETHER   ·   KH Go-GO`
+    : `☆ PREVIEW EDITION   ·   STAR CCCH1MNEYYY/KH Go-GO TO CLAIM`;
 
   c.textAlign = 'center';
   c.textBaseline = 'middle';

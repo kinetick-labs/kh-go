@@ -9,7 +9,7 @@ const fastMux = MuxOptions(readyTimeout: Duration(seconds: 2), retryCaps: [Durat
 
 Map<String, Object?> ok(Object? value) => {'ok': true, 'value': value};
 
-/// `schedule/catalog` entries as DSH 0.2.1-rc.2 returns them.
+/// `schedule/catalog` entries as KH Go 0.2.1-rc.2 returns them.
 const _daily = {
   'id': 'sch-daily',
   'kind': 'daily',

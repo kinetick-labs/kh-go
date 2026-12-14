@@ -829,7 +829,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: withTestFonts(buildDarkTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: ValueListenableBuilder<bool>(
@@ -917,7 +917,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: withTestFonts(buildDarkTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: WhaleIslandStageSheet(

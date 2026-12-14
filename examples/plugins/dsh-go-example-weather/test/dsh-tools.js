@@ -1,5 +1,5 @@
 // Test helper: lets `import { defineTool } from '@deepseek-ai/dsh-tools'`
-// resolve outside a DSH profile. Uses a real DSH install when one is found
+// resolve outside a KH Go profile. Uses a real KH Go install when one is found
 // (DSH_TOOLS_DIR, or the dsh CLI on PATH), else a stub that returns the
 // definition as is. Import this file before lib/index.js.
 import { existsSync, realpathSync } from 'node:fs'
