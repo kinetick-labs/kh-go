@@ -837,8 +837,8 @@ String companionPersonaPart({String? custom, String? name, String? callMe, bool 
   final base = own.isNotEmpty
       ? [if (given.isNotEmpty) '你的名字是「$given」。', own].join('\n')
       : !whale
-      ? companionPersonaDefault.replaceFirst(_whaleIntro, '你是${given.isEmpty ? '住在这台手机小屋里的伙伴': given}, living in this phone’s little house.')
-      : (given.isEmpty ? companionPersonaDefault : companionPersonaDefault.replaceFirst('You are Whale Girl,', '你是$given，'));
+      ? companionPersonaDefault.replaceFirst(_whaleIntro, 'You are ${given.isEmpty ? 'the companion living in this phone’s little house' : given}, living in this phone’s little house.')
+      : (given.isEmpty ? companionPersonaDefault : companionPersonaDefault.replaceFirst('You are Whale Girl,', 'You are $given,'));
   return [base, if (call.isNotEmpty) '称呼对方为「$call」。'].join('\n');
 }
 
