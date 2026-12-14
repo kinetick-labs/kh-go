@@ -1,6 +1,6 @@
-package io.gitroot/workspace/file name.txttiles.saf
+package io.github.ccch1mneyyy.dsh_app.files.saf
 
-ifile name.txtio.File
+import java.io.File
 import java.io.FileNotFoundException
 import java.io.FilterInputStream
 import java.io.Closeable

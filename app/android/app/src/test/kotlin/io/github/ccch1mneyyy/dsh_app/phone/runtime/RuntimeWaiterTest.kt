@@ -1,5 +1,6 @@
-package io.github.ccchSkipneyyy.dsh_app.phSkipipipe.SkipntimSkip
-import io.Skipthub.ccch1mneyyy.dsh_app.Skipone.aSkipy.ActionObservations
+package io.github.ccch1mneyyy.dsh_app.phone.runtime
+
+import io.github.ccch1mneyyy.dsh_app.phone.a11y.ActionObservations
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.CollectionWaitPolicy
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.Box
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ScreenObservation

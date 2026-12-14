@@ -31,8 +31,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /**
- * The app's 雾蓝 surfaces and ink (app/lib/ui/theme/palette.dart). Cards (the bubble, 问一句's
- * panel) wear phone control's surface (phone/a11y/OverlayLook.kt): a faint fall from [surfaceTop]
+ * The app's mist-blue surfaces and ink (app/lib/ui/theme/palette.dart). Cards (the bubble, the Ask a Question panel)
+ * wear Phone Control's surface (phone/a11y/OverlayLook.kt): a faint fall from [surfaceTop]
  * to [surfaceBottom], a top [rim] of light, a [hairline] and a soft cool-ink [shadow]. On a
  * card, [field] is what sits in it: the input, her lines in the chat, the mic key.
  */
@@ -70,7 +70,7 @@ internal fun Context.dp(v: Float): Int =
 /**
  * Rounded card with a small tail pointing at the pet: down when the bubble is above it, up when
  * below, sideways when beside it ([Tail]); [tailAt] is where along that edge, from the card's
- * own corner. Null [tail]: a plain card (问一句's panel). The card is drawn [shade] px inside its
+ * own corner. Null [tail]: a plain card (Ask a question's panel). The card is drawn [shade] px inside its
  * bounds on every side, the room its shadow falls into (API 28+ draws it; older ones none).
  */
 internal class BubbleBackground(
@@ -165,7 +165,7 @@ internal class BubbleBackground(
 }
 
 /**
- * The bubble: one line, 「标题 · 做完了」; under it 问一句's reply (its first two lines), or a request
+ * The bubble: one line, "Title · Done"; under it the reply from Ask a Question (its first two lines), or a request
  * with its answers (docs/design/pets.md §2.7). Nothing else from a conversation ever shows here.
  * The resident companion's bubble is what she says, read whole: up to [COMPANION_LINES] lines,
  * the rest in her chat a tap away.
@@ -256,7 +256,7 @@ internal class BubbleView(context: Context, onTap: () -> Unit) : LinearLayout(co
     private val buttons = ArrayList<TextView>()
 
     /**
-     * Puts [list] under the text, each calling [onAction]. Answers (not 「去回答」) are guarded as
+     * Puts [list] under the text, each calling [onAction]. Answers (not "Go answer") are guarded as
      * phone control's prompt is: no touch before [armedAt], none through another window, none injected.
      */
     fun setActions(list: List<BubbleAction>, kind: String?, armedAt: Long, onAction: (BubbleAction) -> Unit) {
@@ -367,7 +367,7 @@ internal class BubbleView(context: Context, onTap: () -> Unit) : LinearLayout(co
         /** Her words: this many lines in the bubble, all of them in her chat. */
         const val COMPANION_LINES = 8
 
-        /** 问一句's reply: its first two lines. */
+        /** A query's reply: its first two lines. */
         private const val DETAIL_LINES = 2
 
         /** A request: up to four lines, and answered only when it fits them whole. */

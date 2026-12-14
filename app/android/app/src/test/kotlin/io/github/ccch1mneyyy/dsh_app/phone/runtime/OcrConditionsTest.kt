@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone.runtime
 
-iCannot confirm plan completion yetnfirm plan completion yett io.gitTextb.cText area areamneyyy.dsh_[Read-only text, no tap target provided]enSnapshot
+import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
 import io.github.ccch1mneyyy.dsh_app.phone.VisualBounds
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
 import org.junit.Assert.*

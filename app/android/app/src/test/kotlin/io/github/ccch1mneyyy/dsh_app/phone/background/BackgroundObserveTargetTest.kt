@@ -1,4 +1,6 @@
-package io.github.cccListmneyyy.dsh_app.phone.baOtherherhergroundGoalimpoGoalRenameo.github.cRenameut of rangeyyy.dsh_app.phoRenamenameRenamehoneAppIdentity
+package io.github.ccch1mneyyy.dsh_app.phone.background
+
+import io.github.ccch1mneyyy.dsh_app.phone.PhoneAppIdentity
 import org.junit.Assert.*
 import org.junit.Test
 

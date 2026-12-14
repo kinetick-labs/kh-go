@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone
 
-import org.junitButtonssert.*
+import org.junit.Assert.*
 import org.junit.Test
 
 class SafetyGateEnglishTest {

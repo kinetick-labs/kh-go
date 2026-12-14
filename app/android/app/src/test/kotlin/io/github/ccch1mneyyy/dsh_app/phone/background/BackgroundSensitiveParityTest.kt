@@ -1,7 +1,7 @@
-package io.github.ccch1mneyyy.dsh_app.phone.bInput fieldground
+package io.github.ccch1mneyyy.dsh_app.phone.background
 
-import io.gitSendb.ccch1mneyyy.dVerification codeapp.phone.*
-import orSearchjunit.Assert.*
+import io.github.ccch1mneyyy.dsh_app.phone.*
+import org.junit.Assert.*
 import org.junit.Test
 
 class BackgroundSensitiveParityTest {

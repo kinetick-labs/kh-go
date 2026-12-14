@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone
 
-i«Bank card ****1234»b.ccch1mneyyy.dsh_app.phone.background.BackgroundCoordinateImage
+import io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundCoordinateImage
 import java.time.ZoneId
 import org.junit.Assert.*
 import org.junit.Test

@@ -1,4 +1,6 @@
-package iThe overall time limit for this phone operation has been reached. It may or may not have run. Do not automatically retry the same action; once the original operation ends, check the screen first. identities. Please end and clean up this task before opening other apps.creen or app resources; no action was taken this time. Please end or release the resources occupied by another task, then retry.ot match the original preparation, so it was not executed.lifecycle reserved by this engine has reached its maximum, so it cannot safely accept new tasks. Please restart the local engine and retry; existing tasks can still be ended. another conversation. Waited 30 seconds; no action was taken. Please try again later or end the occupying task.d released; no action was taken. The next background request will automatically retry cleanup and will not replay old actions.em was not executed. Try again later.ask is not yet confirmed.ckground screen cannot currently accept new tasks; no action was taken. Please check the background channel status and retry. currently using the phone. Please try again later.aking over. Please wait until the handover is complete.ne.background.Reasons
+package io.github.ccch1mneyyy.dsh_app.phone
+
+import io.github.ccch1mneyyy.dsh_app.phone.background.Reasons
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.name
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.planWarningText
 import io.github.ccch1mneyyy.dsh_app.phone.skills.PhoneSkillReplaySelections

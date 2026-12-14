@@ -320,9 +320,9 @@ internal class BeamRamp(val from: Float, val to: Float, val start: Long, val ms:
 }
 
 /**
- * What the rim shows from moment to moment: [fadeNow] (0 off … 1 on, 0.6 s in, 0.5 s out),
- * [stillNow] (0 the rim … 1 the still line, while paused) and the travelled [phase] in seconds,
- * which slows to a stop as it goes still. Without [motion] (移除动画) nothing travels and every
+ * What the rim shows from moment to moment: [fadeNow] (0 off... 1 on, 0.6 s in, 0.5 s out),
+ * [stillNow] (0 the rim... 1 the still line, while paused) and the travelled [phase] in seconds,
+ * which slows to a stop as it goes still. Without [motion] (animations removed) nothing travels and every
  * change is at once: the rim stands as it is, the still line replaces it while paused. Main
  * thread, times in uptime ms.
  */

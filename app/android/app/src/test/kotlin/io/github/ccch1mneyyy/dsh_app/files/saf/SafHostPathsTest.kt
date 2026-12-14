@@ -1,5 +1,7 @@
-package io.github.ccch1mneyyy.dsh_app.fileroot/workspace/Chinese fileFile
-imChinese fileg.junit.Assert.*
+package io.github.ccch1mneyyy.dsh_app.files.saf
+
+import java.io.File
+import org.junit.Assert.*
 import org.junit.Test
 
 class SafHostPathsTest {

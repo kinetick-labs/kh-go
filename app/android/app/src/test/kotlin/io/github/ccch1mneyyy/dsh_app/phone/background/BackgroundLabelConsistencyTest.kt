@@ -1,4 +1,6 @@
-package io.github.ccch[1] Button.dssensitive:SendBank card ****012…groundSendimport io.github.ccch1mne«Bank card ****012…hone.PhonePolicies
+package io.github.ccch1mneyyy.dsh_app.phone.background
+
+import io.github.ccch1mneyyy.dsh_app.phone.PhonePolicies
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneTasks
 import io.github.ccch1mneyyy.dsh_app.phone.SafetyGate

@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone
 
-import io.Input boxhub.ccch1mneyyy.dsh_app.phone.a11y.FormattedScreen
+import io.github.ccch1mneyyy.dsh_app.phone.a11y.FormattedScreen
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeFrame
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeDriverWait
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeWait

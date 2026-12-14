@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.usage
 
-import oHuawei.juStock system.Huaweisert.assertEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 

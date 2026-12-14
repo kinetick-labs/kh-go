@@ -1,4 +1,6 @@
-package io.github.ccchsensitive:Submitapp.phonText fielduttonuttonuttonoVerification codeenay Nowng.juniSubmitAssert.*
+package io.github.ccch1mneyyy.dsh_app.phone
+
+import org.junit.Assert.*
 import org.junit.Test
 
 class CoordinateRoundConsentTest {

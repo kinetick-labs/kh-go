@@ -1,7 +1,7 @@
 package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
 import org.junit.Assert.*
-Current screen is incompleteal screen has 2rg.junit.Test
+import org.junit.Test
 
 class DispatchTargetMatchTest {
     private val display = Box(0, 0, 400, 800)

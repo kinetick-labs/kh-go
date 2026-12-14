@@ -1,5 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone
-User hasn't responded yetasn't responded yetdeclinedrt org.junit.Assert.*
+
+import org.junit.Assert.*
 import org.junit.Test
 
 class SafetyGateTimeoutTest {

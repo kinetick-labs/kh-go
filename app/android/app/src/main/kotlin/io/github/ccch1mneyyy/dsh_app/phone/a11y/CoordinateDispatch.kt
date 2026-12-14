@@ -1,4 +1,4 @@
-packaThe system didn't confirm the gesture completed; some effects may have occurred. Read the screen first, don't retry directly.creen again (with a screenshot), then try again.yy.dsh_app.phone.a11y
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
 import io.github.ccch1mneyyy.dsh_app.phone.ActionDeadline
 import java.util.concurrent.CountDownLatch

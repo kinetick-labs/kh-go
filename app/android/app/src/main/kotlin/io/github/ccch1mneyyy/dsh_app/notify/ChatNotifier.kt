@@ -1,6 +1,6 @@
-package io.gRound endedb.ccch1mneyyy.dA round completed.notify
+package io.github.ccch1mneyyy.dsh_app.notify
 
-import io.github.ccch1mneyyy.dsh_apKH Go · A round completedngs
+import io.github.ccch1mneyyy.dsh_app.i18n.AppStrings
 import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel

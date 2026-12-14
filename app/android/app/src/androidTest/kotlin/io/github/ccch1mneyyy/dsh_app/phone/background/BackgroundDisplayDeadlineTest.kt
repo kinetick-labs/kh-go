@@ -1,4 +1,7 @@
-package io.github.ccch1mneExecuted on background screend on background screenfielddsh_app.phone.Screen (b[0-9]+)ext request acceptedListstTextInput fieldtText request acceptedstarted yetl effectstarted yettarted yetxtTexts.BuTextNo further submissionistrt anText request accepted.os.SystemClock
+package io.github.ccch1mneyyy.dsh_app.phone.background
+
+import android.os.Bundle
+import android.os.SystemClock
 import android.test.AndroidTestCase
 import io.github.ccch1mneyyy.dsh_app.phone.A11yState
 import io.github.ccch1mneyyy.dsh_app.phone.ActionLog

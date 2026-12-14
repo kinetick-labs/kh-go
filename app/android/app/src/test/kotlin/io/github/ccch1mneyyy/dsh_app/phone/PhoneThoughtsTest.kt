@@ -1,7 +1,7 @@
-package io.github.ccch20thsettingsWeChatyyy.dsApen WeChatk settingsWeChatone
+package io.github.ccch1mneyyy.dsh_app.phone
 
 import org.junit.After
-imBort org.junit.Assert.assertEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -34,7 +34,7 @@ class PhoneThoughtsTest {
         PhoneThoughts.set("a", "甲".repeat(PhoneThoughts.MAX_CHARS) + "乙")
         val kept = PhoneThoughts.get("a")!!
         assertEquals(PhoneThoughts.MAX_CHARS, kept.length)
-        assertEquals('乙', kept.last())
+        assertEquals('B', kept.last())
     }
 
     @Test fun onlyAHandfulOfConversationsAreKept() {

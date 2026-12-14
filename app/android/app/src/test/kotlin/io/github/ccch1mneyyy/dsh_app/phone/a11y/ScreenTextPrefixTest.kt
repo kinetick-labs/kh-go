@@ -1,4 +1,4 @@
-package io.github.ccch1mnCharacteryyy.dsh_app.phone.a11y
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

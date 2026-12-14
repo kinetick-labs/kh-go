@@ -1,4 +1,6 @@
-package io.github.ccch1mneyyy.dsh_apUser did not respond to the confirmation card; the command was not executed. native backend is selected only by App settings, never by model arguments. */
+package io.github.ccch1mneyyy.dsh_app.phone
+
+/** The native backend is selected only by App settings, never by model arguments. */
 fun interface PhoneShellExecutor {
     fun execute(ownerId: Long, command: String, timeoutMs: Long, stillWanted: () -> Boolean,
                 confirm: (String, Int) -> Decision): Map<String, Any?>
@@ -10,7 +12,7 @@ object PhoneAndroidShell {
     const val DEFAULT_TIMEOUT_MS = 30_000L
     const val MAX_TIMEOUT_MS = 60_000L
 
-    /** 本轮允许 key for shell commands (they have no target app). */
+    /** This round's allow key for shell commands (they have no target app). */
     const val GRANT = "android-shell"
     data class Request(val command: String, val timeoutMs: Long)
 

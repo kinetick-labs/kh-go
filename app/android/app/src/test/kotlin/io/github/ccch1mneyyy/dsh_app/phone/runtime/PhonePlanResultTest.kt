@@ -1,6 +1,7 @@
-package io.github.ccch1mneStatus descriptionen s4n s4sh_app.Searchone.rStatus descriptionOKKarch
-impButtont ioWindow 2 · Centernub.ccch1Screen s4y.dWindow 2 · CenterhOKe.JsButton
-impWindow 1 · Bottomjunit.Assert.*
+package io.github.ccch1mneyyy.dsh_app.phone.runtime
+
+import io.github.ccch1mneyyy.dsh_app.phone.Json
+import org.junit.Assert.*
 import org.junit.Test
 
 class PhonePlanResultTest {

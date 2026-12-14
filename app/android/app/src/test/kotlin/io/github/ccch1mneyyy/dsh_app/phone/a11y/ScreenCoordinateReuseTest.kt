@@ -1,5 +1,7 @@
-package io.github.ccch1mneyyPayndContinueend_app.pSendne.SendSendSendntinueexttpSendt org.junit.Paysert.*
-import org.jVerification codet.Test
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
+
+import org.junit.Assert.*
+import org.junit.Test
 
 class ScreenCoordinateReuseTest {
     private val frame = Box(0, 0, 400, 800)

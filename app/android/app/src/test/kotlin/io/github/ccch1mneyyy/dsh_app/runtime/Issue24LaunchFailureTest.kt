@@ -1,4 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.Your device's runtime environment couldn't run KH Goorg.junit.Assert.*
+package io.github.ccch1mneyyy.dsh_app.runtime
+
+import org.junit.Assert.*
 import org.junit.Test
 
 class Issue24LaunchFailureTest {

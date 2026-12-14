@@ -1,4 +1,6 @@
-package io.github.ccch1mneyyy.dsh_apThe current app has hidden accessibility content, so no further action was taken; please return to the user.ailablet io.github.ccch1mneyyy.dsh_app.phone.ActionResult
+package io.github.ccch1mneyyy.dsh_app.phone.background
+
+import io.github.ccch1mneyyy.dsh_app.phone.ActionResult
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.Box
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ElementKind

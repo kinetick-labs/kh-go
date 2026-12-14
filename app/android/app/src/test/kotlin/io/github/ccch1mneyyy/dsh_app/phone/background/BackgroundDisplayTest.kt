@@ -1,5 +1,7 @@
-package io.github.ccch1mneThe background screen doesn't support this system key, so the action was not performed; please use Back or open the specified app.backgroundButtonimpoOK android.os.Bundle
-import Button.gitOKb.ccch1mneyyy.dsh_app.phone.PhoneAppIdentity
+package io.github.ccch1mneyyy.dsh_app.phone.background
+
+import android.os.Bundle
+import io.github.ccch1mneyyy.dsh_app.phone.PhoneAppIdentity
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneTasks
 import io.github.ccch1mneyyy.dsh_app.phone.SafetyRules
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneAction

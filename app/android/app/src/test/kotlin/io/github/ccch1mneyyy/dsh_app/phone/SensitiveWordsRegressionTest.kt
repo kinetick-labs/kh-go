@@ -1,6 +1,9 @@
-package io.giClear cartrm delete photo Confirm paymentment ¥23.50d red packet red packetrch history verification codeyent sentcchDeletendiew payment detailseleteyy.Sendreeew payment detailsnowe and continueanently delete photot verification codear search history3)ow ¥99.00storyipnden red packety purchase history search historyith Alipayorizeeleteaybe laterirm deleteaim red packetent sent records 12 packet >onfirm deletefirm payment ¥10.00rch history and sign outorderpayto pay >ete photojuClear search historyow (¥12)ment detailserAsPayrder historynd red packet*Confirm transfer 100 yuanll money to red packet org.ClearnTransfer.Test
+package io.github.ccch1mneyyy.dsh_app.phone
 
-class SensVerification codeveWoValidation codeRegressionTest {
+import org.junit.Assert.*
+import org.junit.Test
+
+class SensitiveWordsRegressionTest {
     @Test fun englishActionsMatchWholeWordsAndPhrasesWithoutAResourceId() {
         for (label in listOf("Send", "DELETE", "Buy now", "Submit", "Pay", "Publish", "Sign out", "Log out", "Place order")) {
             assertNotNull(label, SensitiveWords.confirmHit(label, null))

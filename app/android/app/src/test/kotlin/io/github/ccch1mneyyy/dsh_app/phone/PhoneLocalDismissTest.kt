@@ -1,5 +1,7 @@
-package io.github.ccch1mneyyy.dsh_app.phoneDevice offce offge summary changes onlyice off「Skip」ice offce offio.gitCannot confirm plan completion yetce offce offistneyyListdsh_aSubmitted send / search action on keyboard..*
-imporInputio.github.ccch1mneyyy.dsPayapp.phone.benchmark.ModelStep
+package io.github.ccch1mneyyy.dsh_app.phone
+
+import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
+import io.github.ccch1mneyyy.dsh_app.phone.benchmark.ModelStep
 import io.github.ccch1mneyyy.dsh_app.phone.benchmark.ScriptedPhoneModel
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.*
 import java.time.ZoneId
@@ -994,7 +996,7 @@ class PhoneLocalDismissTest {
             val text = ((wire["content"] as List<*>).single() as Map<*, *>)["text"] as String
             assertEquals(out.text, text)
             assertEquals(1, text.split(checkNotNull(step.output)).size - 1)
-            assertTrue(text, text.contains("本机关了「Skip」"))
+            assertTrue(text, text.contains("This machine turned off "Skip""))
             assertEquals("Skip", step.localActions.single().label)
         }
     }

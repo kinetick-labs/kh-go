@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.Tip:pList [MiddlehoneBottom11y
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
 /**
  * The screen an action hands back: what the previous one already showed is not repeated.

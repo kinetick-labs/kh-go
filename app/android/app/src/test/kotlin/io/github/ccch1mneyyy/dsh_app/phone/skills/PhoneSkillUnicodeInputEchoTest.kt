@@ -1,6 +1,6 @@
-package io.github.cccA1mnButtonyy.Nightsh_app.😀Bone.skills
+package io.github.ccch1mneyyy.dsh_app.phone.skills
 
-import io.github.ccList1mneyyy.Buttonh_app.phone.Json
+import io.github.ccch1mneyyy.dsh_app.phone.Json
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.*

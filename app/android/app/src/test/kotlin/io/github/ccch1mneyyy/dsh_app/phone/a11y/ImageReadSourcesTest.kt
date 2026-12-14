@@ -1,5 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a«Bank cardl textder
-imp«Bank cardgal textdroid.view.accessibility.AccessibilityWindowInfo
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
+
+import android.view.accessibility.AccessibilityWindowInfo
 import io.github.ccch1mneyyy.dsh_app.phone.PhonePolicies
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneTasks
 import io.github.ccch1mneyyy.dsh_app.phone.SafetyGate

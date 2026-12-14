@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone
 
-Total durationort io.github.ccch1Waiting ringting ringting ringyyy.dsh30 secondsl durationWaiting ringhone.background.BackgroundTaskSlot
+import io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundTaskSlot
 import java.time.ZoneId
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors

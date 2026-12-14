@@ -1,4 +1,8 @@
-package io.gi. You can use open to reopen the app. elements above belong to this app; actions follow its own confirmation rules.ate action was rejected before injection, and the original observation is no longer valid. To check the background screen, use screen(image:true, background:true) to read a new observation. Verify first, and don't auto-repeat input or submission. be readnput state has changed. Waiting to confirm input and submission in the original input field.coordinate credential from this task's most recent returned image. Please call screen(image:true, background:true) explicitly and verify; if there's still no credential, use element actions or hand it to the user. Don't tap blindly. coordinates and try again.l input fieldund coordinate gesture finished (does not mean business success)ch focus has changed. Waiting to confirm submission in the original input field.ion obtained a post-verification for the same request; this does not prove business success outside the app.asses over a masked password / verification code area; not operated on your behalf. Please hand it to the user.pport this system key; not executed. Use back or open the specified app.ged channel is not readyb mode requires Android 14 or later the background screen nowund coordinate gesture may have taken effect, but the follow-up result is unconfirmed. Check the background screen with screen(background:true); don't retry directly.unknown. Do not repeat the action.nate request got no trusted receipt and may have taken effect. Check the background screen with screen(background:true); don't retry directly.pp is open yet on the background screencurrent background channel doesn't support screenshot coordinates. Please update and reconnect; not executed, and it won't switch to the home screen.p was already used or has expired; no further action taken. on the background screenrame after the actioniginal background screen or shared navigation is unavailable; not executed. No new app will be opened and it won't switch to the home screen.shared navigation was not fully verified; not executed.screen channel is not readyaButtonroid.os.BundleCoordinatesmport android.os.SystemClock
+package io.github.ccch1mneyyy.dsh_app.phone.background
+
+import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
 import io.github.ccch1mneyyy.dsh_app.phone.ActionResult
 import io.github.ccch1mneyyy.dsh_app.phone.Availability
 import io.github.ccch1mneyyy.dsh_app.phone.CollectResult
@@ -997,7 +1001,7 @@ class BackgroundDisplay internal constructor(
     private fun performCoordinates(action: PhoneAction.TapXY, target: PhoneAppIdentity, allowed: () -> Boolean, after: AfterRead,
                                    deadlineElapsedMs: Long?): ActionResult {
         // l10n:keep agent coordinate protocol
-        if (!coordinateSupported) return ActionResult(false, "当前后台通道不支持截图坐标，请更新并重新连接；未执行，也不会转到主屏。")
+        if (!coordinateSupported) return ActionResult(false, The current background channel doesn't support screenshot coordinates; please update and reconnect. Nothing was executed, and it won't fall back to the main screen.)
         if (!allowed()) return ActionResult(false, PhoneTasks.STOPPED_MESSAGE)
         if (!coordinateEpochCurrent()) return ActionResult(false, Reasons.of("staleSnapshot"), staleSnapshot = true)
         val swipe = action.gesture == PhoneAction.CoordinateGesture.SWIPE
@@ -1547,7 +1551,7 @@ class BackgroundDisplay internal constructor(
     private fun shownNote(shown: PhoneAppIdentity, appLabel: String?, placement: String?): String {
         val opened = openedTarget ?: return ""
         if (opened.packageName == shown.packageName) return ""
-        val name = appLabel?.let { "「$it」（${shown.packageName}）" } ?: shown.packageName
+        val name = appLabel?.let { " "$it"  (${shown.packageName}) " } ?: shown.packageName
         // l10n:keep agent target identity
         return "\n注意：后台屏上现在是$name，不是当初打开的 ${opened.packageName}" + placementNote(placement) +
             // l10n:keep agent target identity

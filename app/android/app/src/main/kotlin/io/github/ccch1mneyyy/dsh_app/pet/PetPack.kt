@@ -7,7 +7,7 @@ import kotlin.random.Random
 /** One frame: which cell of the sheet, and for how long. */
 data class PetFrame(val cell: Int, val ms: Int)
 
-/** The three sizes in 宠物设置, by body height (dp) — the app's PetSize (`pet_state.dart` §2.10). */
+/** The three sizes in Pet settings, by body height (dp) — the app's PetSize (`pet_state.dart` §2.10). */
 enum class PetSize(val dp: Float) {
     SMALL(22f),
     MEDIUM(30f),
@@ -21,7 +21,7 @@ enum class PetSize(val dp: Float) {
             else -> MEDIUM
         }
 
-        /** 宠物设置 › 自定义's range of body height, dp (the app's `PetSize.customMin` / `customMax`). */
+        /** Pet Settings › Custom's range of body height, dp (the app's `PetSize.customMin` / `customMax`). */
         const val CUSTOM_MIN = 15f
         const val CUSTOM_MAX = 90f
 
@@ -164,7 +164,7 @@ class PetPack(
 
     /**
      * The out-of-app window at rest, on the canvas: `hitBoxes.wide` with the idle picture's cell (the
-     * hit box, measured on the body, leaves out the idle art's bottom row: 鲸娘's outline, Deepy's
+     * hit box, measured on the body, leaves out the idle art's bottom row: Whale Girl's outline, Deepy's
      * shadow), else every state animation's box (roam aside). Held, the window adds the drag pose;
      * showing an animation that reaches past it, that animation's cell ([PetFrames]).
      */
@@ -183,7 +183,7 @@ class PetPack(
     fun screenScale(size: PetSize, density: Float): Float =
         if (pixelArt) devicePixels(size, density).toFloat() else size.dp * density / contentBox.h
 
-    /** [screenScale] for a size key: a preset, or 自定义's `custom:<dp>`, rounded on its own. */
+    /** [screenScale] for a size key: a preset, or Custom's `custom:<dp>`, rounded on its own. */
     fun screenScale(key: String, density: Float): Float {
         val dp = PetSize.customDp(key) ?: return screenScale(PetSize.fromName(key), density)
         return if (pixelArt) (dp.toDouble() * density / contentBox.h).roundToInt().coerceAtLeast(1).toFloat() else dp * density / contentBox.h

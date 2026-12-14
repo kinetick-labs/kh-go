@@ -1,4 +1,6 @@
-package io.github.ccchKH Go is operating · Tap 「Send」s operating ·iewing the screen5」 Go is operating · Tap 「Zhang San」he screen「10」lpe 「Zhang San」Zhang San」Zhang San」 Go is viewing the screenewing the screenend」 Go is operating · Scrollo is operating · Press Backrch」H Go is operating · Tap 「Search」 is operating ·io.gTap 「4」KH Go is viewing the screenviewing the screenis operating · Tap 「10」 · Tap 「Send」perating · Type 「Zhang San」 KH Go is operating · Tap 「Send」p 「Send」ating · Tap 「9」· KH Go is viewing the screen the screendTKH Go is viewing the screense
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
+
+import io.github.ccch1mneyyy.dsh_app.phone.a11y.HoldToStop.Release
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -16,8 +18,8 @@ class OverlayModelTest {
     // ---- 状态行：胶囊只说正在做的事 ------------------------------------------------------------------
 
     @Test fun theCapsuleShowsTheActionWithoutTheCoresPrefixes() {
-        assertEquals(StatusLine("点「发送」", waived = false, acting = true), zh.parse("KH Go 正在操作 · 点「发送」"))
-        assertEquals(StatusLine("点「发送」", waived = true, acting = true), zh.parse("免确认 · KH Go 正在操作 · 点「发送」"))
+        assertEquals(StatusLine("Tap "Send" ", waived = false, acting = true), zh.parse("KH Go is operating · Tap "Send" "))
+        assertEquals(StatusLine("Tap "Send" ", waived = true, acting = true), zh.parse("No confirmation · KH Go is operating · tap "Send" "))
         // Keys come through the same prefix (phone_status_press).
         assertEquals("按返回", zh.parse("KH Go 正在操作 · 按返回").text)
         assertEquals(StatusLine("Tap “Send”", waived = true, acting = true), en.parse("No approval needed · KH Go is acting · Tap “Send”"))
@@ -39,21 +41,21 @@ class OverlayModelTest {
         assertNull(StatusLines.prefixOf("%1\$s · B"))
         assertNull(StatusLines.prefixOf("%1\$s"))
         // A broken translation takes nothing off rather than the wrong thing.
-        assertEquals("KH Go 正在操作 · 点「发送」", StatusLines("x", "y").parse("KH Go 正在操作 · 点「发送」").text)
+        assertEquals("KH Go is operating · Tap "Send" ", StatusLines("x", "y").parse("KH Go is operating · Tap "Send" ").text)
     }
 
     // ---- 最近几步 ------------------------------------------------------------------------------------
 
     @Test fun theCardListsTheActionsBeforeTheLineNewestFirst() {
         val h = StepHistory()
-        val lines = listOf("KH Go 正在看屏幕", "KH Go 正在操作 · 点「搜索」", "KH Go 正在看屏幕", "KH Go 正在操作 · 输入「张三」", "KH Go 正在看屏幕")
+        val lines = listOf("KH Go is looking at the screen", "KH Go is operating · Tap "Search" ", "KH Go is looking at the screen", "KH Go is operating · Enter "Zhang San" ", "KH Go is looking at the screen")
         lines.forEach { h.add(zh.parse(it)) }
         // The header reads the screen: both actions are behind it.
-        assertEquals(listOf("输入「张三」", "点「搜索」"), h.before(zh.parse("KH Go 正在看屏幕"), 3))
+        assertEquals(listOf("Enter 'Zhang San'", "Tap "Search" "), h.before(zh.parse("KH Go is looking at the screen"), 3))
         // The header is the newest action: it isn't listed twice.
-        val now = zh.parse("KH Go 正在操作 · 点「张三」")
+        val now = zh.parse("KH Go is operating · Tap "Zhang San" ")
         h.add(now)
-        assertEquals(listOf("输入「张三」", "点「搜索」"), h.before(now, 3))
+        assertEquals(listOf("Enter 'Zhang San'", "Tap "Search" "), h.before(now, 3))
         assertEquals(listOf("输入「张三」"), h.before(now, 1))
     }
 
@@ -61,9 +63,9 @@ class OverlayModelTest {
         val h = StepHistory()
         repeat(3) { h.add(zh.parse("KH Go 正在操作 · 滚动")) }
         assertEquals(listOf("滚动"), h.before(null, 3))
-        for (i in 1..10) h.add(zh.parse("KH Go 正在操作 · 点「$i」"))
-        assertEquals(listOf("点「10」", "点「9」", "点「8」"), h.before(null, 3))
-        assertEquals(listOf("点「9」", "点「8」", "点「7」"), h.before(zh.parse("KH Go 正在操作 · 点「10」"), 3))
+        for (i in 1..10) h.add(zh.parse("KH Go is operating · Tap "$i" "))
+        assertEquals(listOf("Tap "10" ", "Tap "9" ", "Tap "8" "), h.before(null, 3))
+        assertEquals(listOf("Tap "9" ", "Tap "8" ", "Tap "7" "), h.before(zh.parse("KH Go is operating · Tap "10" "), 3))
         h.clear()
         assertEquals(emptyList<String>(), h.before(null, 3))
     }
@@ -81,10 +83,10 @@ class OverlayModelTest {
 
     @Test fun stepsAreCountedPastWhatIsKept() {
         val h = StepHistory()
-        for (i in 1..5) h.add(StatusLine("点「$i」", acting = true, waived = false))
+        for (i in 1..5) h.add(StatusLine("Tap "$i" ", acting = true, waived = false))
         // Only the last few are kept for the card, but the island counts them all.
         assertEquals(5, h.count)
-        h.add(StatusLine("点「5」", acting = true, waived = false))
+        h.add(StatusLine("Tap "5" ", acting = true, waived = false))
         assertEquals(5, h.count) // the same line again is the same step
         h.add(StatusLine("正在看屏幕", acting = false, waived = false))
         assertEquals(5, h.count) // looking isn't a step
@@ -293,8 +295,8 @@ class OverlayModelTest {
         assertEquals(5, CapsuleMetrics.steps(914f))
         // Five kept, plus the one the header may be showing.
         val h = StepHistory()
-        for (i in 1..9) h.add(zh.parse("KH Go 正在操作 · 点「$i」"))
-        assertEquals(listOf("点「8」", "点「7」", "点「6」", "点「5」", "点「4」"), h.before(zh.parse("KH Go 正在操作 · 点「9」"), 5))
+        for (i in 1..9) h.add(zh.parse("KH Go is operating · Tap "$i" "))
+        assertEquals(listOf("Tap "8" ", "Tap "7" ", "Tap "6" ", "Tap "5" ", "Tap "4" "), h.before(zh.parse("KH Go is operating · tap "9" "), 5))
     }
 
     // ---- 确认卡 / 交还卡的窗口宽度 ---------------------------------------------------------------------

@@ -1,4 +1,5 @@
-package io.github.ccch1mneyyy[dsh-app] startedapp.diagnostEngine ready
+package io.github.ccch1mneyyy.dsh_app.diagnostics
+
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

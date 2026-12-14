@@ -1,4 +1,6 @@
-package io.github.ccGoal:s quick action call was aborted. Check the result of any in-flight action first.d by the system; page is not yet completeunverified, do not retry · sensitiveuick action executes only one step of the plan at a time.equires the app package name and optional background screen flag.ion is already running for this task.the task goal and optional text hint.are temporarily unavailable; use single-step tools instead. If the result is unclear, read the screen first.d. After continuing, resume from the current screen.s overall time limit has been reached. Check the current screen first; do not retry actions with unclear results.nded; later steps were not executed.en's content was not read.neyyy.dsh_apReceipt received; back screen unconfirmedtime.PhonePlanResult
+package io.github.ccch1mneyyy.dsh_app.phone
+
+import io.github.ccch1mneyyy.dsh_app.phone.runtime.PhonePlanResult
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PlanOutcome
 import java.lang.ref.WeakReference
 import java.security.MessageDigest
@@ -546,7 +548,7 @@ internal class PhoneOperatorBridge(private val clock: () -> Long, private val tr
         // Core drains these notices into its public outer envelope. Screen, collection and driver
         // text can contain the same characters, so examine only the prefix Core itself adds.
         private fun userInterjected(text: String, plan: PhonePlanResult?): Boolean {
-            val prefix = "用户插话：「" // l10n:keep native tool envelope
+            val prefix = "User interjected:  "" // l10n:keep native tool envelope
             if (plan == null) return text.startsWith(prefix)
             if (plan.outcome == PlanOutcome.DONE) return text.startsWith("完成 ${plan.steps.size} 步\n$prefix") // l10n:keep
             if (prefix !in text) return false
@@ -555,7 +557,7 @@ internal class PhoneOperatorBridge(private val clock: () -> Long, private val tr
             return message.startsWith(prefix) && message != plan.message.orEmpty().trimEnd()
         }
 
-        private fun ToolOutput.directNotice() = nativeInterjections.joinToString("\n\n") { "用户插话：「$it」" } // l10n:keep native tool envelope
+        private fun ToolOutput.directNotice() = nativeInterjections.joinToString("\n\n") { "User interjected: "$it"" } // l10n:keep native tool envelope
 
         private fun ToolOutput.bodyWithoutInterjections(): String? {
             val notice = directNotice()

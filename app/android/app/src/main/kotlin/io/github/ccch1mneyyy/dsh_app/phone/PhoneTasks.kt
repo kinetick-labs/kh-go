@@ -1,4 +1,6 @@
-package io.giThe original task or this call has expired, so this action was not performed.untinstallearansferace orderyblishleteyndub.cPaybmith1mneyyy.dsh_appYou stopped phone actions for this round, so none will run; they will resume next round and ask for your confirmation again.action was not performed; it will resume next round and ask for your confirmation again.d not performed; other phone actions this round are unaffected.mation, but the confirmation screen cannot be shown now, so it was not performed; other phone actions this round are unaffected. Please allow KH Go notifications or enable accessibility. accessibility disconnected), so no phone actions will run this round; after recovery, it will ask for your confirmation again next round. for recovery and did not continue. Please tell the user it can continue after recovery.eArrayList
+package io.github.ccch1mneyyy.dsh_app.phone
+
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** Native risk categories evaluated for this action. Recovery never grants permission to write. */
 internal class OperatorWriteRetry(
@@ -77,7 +79,7 @@ internal class OperatorWriteRetry(
  * and ends on stop (overlay, notification, Flutter, screen off), or after [idleMs] without calls.
  * A paused task is never idle, nor is one with a call still running: a pause holds the task — its
  * waiver included — until the person resumes or stops it, and the idle clock restarts on resume.
- * Holds the per-task app approvals and 本任务免确认 waiver, pause, and the person's interjections
+ * Holds the per-task app approvals and the skip-confirmation-for-this-task waiver, pause, and the person's interjections
  * for the agent.
  *
  * A system stop blocks calls for [stopHoldMs]. After a user stop, retries extend the hold so
@@ -100,7 +102,7 @@ class PhoneTasks(
         /** Within the hold after a stop. */
         val stopped: Boolean,
         val stopReason: String?,
-        /** 本任务免确认 granted for this task. */
+        /** This task is exempt from confirmation, granted for this task. */
         val waived: Boolean = false,
         /** Native-only lifetime; never inferred from a session id or a Flutter page. */
         internal val lifecycle: Long = 0,
@@ -418,7 +420,7 @@ class PhoneTasks(
         fire()
     }
 
-    /** Exact host run end wakes queued work and drops the stop hold: 停止只作用于本轮. */
+    /** Exact host run end wakes queued work and drops the stop hold: Stop only applies to this turn. */
     fun cancelPending() {
         synchronized(lock) {
             lifecycle++
@@ -447,7 +449,7 @@ class PhoneTasks(
         return true
     }
 
-    /** 本轮允许 already granted for this app and kind of action. */
+    /** This round's allow already granted for this app and kind of action. */
     fun hasGrant(pkg: String?, kind: String): Boolean = synchronized(lock) { grantKey(pkg, kind) in grants }
 
     /** All consumers hold the original owner; scope changes revoke rather than restore history. */
@@ -593,7 +595,7 @@ class PhoneTasks(
         approved += pkg
     }
 
-    /** 本任务免确认 granted: the rest of this task asks nothing. Cleared when the task ends. */
+    /** No confirmation for this task granted: the rest of this task asks nothing. Cleared when the task ends. */
     val isWaived: Boolean get() = synchronized(lock) { waived }
 
     fun waive() {
@@ -689,7 +691,7 @@ class PhoneTasks(
     }
 
     companion object {
-        /** 本轮不再执行: the person stopped this turn. The next turn starts fresh and asks again. */
+        /** Do not run again this turn: the person stopped this turn. The next turn starts fresh and asks again. */
         // l10n:keep agent stop protocol
         const val STOPPED_MESSAGE = "你停止了本轮手机操作，本轮不再执行手机动作；下一轮会恢复，届时会重新向你确认"
 
@@ -697,7 +699,7 @@ class PhoneTasks(
         // l10n:keep agent cancel protocol
         const val CANCELLED_MESSAGE = "这一条手机动作已取消，没有执行；本轮其他手机操作不受影响"
 
-        /** 熄屏 / 无障碍断开 stopped this turn (not the person). */
+        /** Screen off / accessibility disconnected stopped this turn (not the person). */
         // l10n:keep agent environment-stop protocol
         const val ENV_STOPPED_MESSAGE = "手机操控被系统中断（熄屏或无障碍断开），本轮不再执行手机动作；恢复后下一轮会重新向你确认"
 
@@ -713,7 +715,7 @@ class PhoneTasks(
         // l10n:keep agent no-gate protocol
         const val NO_CONFIRM_MESSAGE = "这一条需要你确认，但现在无法弹出确认界面，没有执行；本轮其他手机操作不受影响。请允许 KH Go 发通知，或开启无障碍"
 
-        /** 本轮授权 key: the app plus the kind of action the person allowed for this turn. */
+        /** This turn's authorization key: the app plus the kind of action the person allowed for this turn. */
         fun grantKey(pkg: String?, kind: String): String = (pkg ?: "") + "\u0000" + kind
     }
 }

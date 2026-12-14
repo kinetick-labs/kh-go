@@ -320,7 +320,7 @@ object SafeMode {
         // l10n:keep agent repair briefing
         appendLine("<!-- dsh-app:safe-mode — KH Go App 每次进入安全模式时重写本文件，改了也会被覆盖 -->")
         // l10n:keep agent repair briefing
-        appendLine("# 你现在运行在「安全模式」")
+        appendLine("# You are now running in "Safe Mode"")
         appendLine()
         appendLine(
             // l10n:keep agent repair briefing
@@ -364,7 +364,7 @@ object SafeMode {
             // l10n:keep agent repair briefing
             SafePolicy.REASON_AUTO -> appendLine("- 进入方式：主配置连续两次启动失败，App 自动进入了安全模式。")
             // l10n:keep agent repair briefing
-            SafePolicy.REASON_PROBATION -> appendLine("- 进入方式：用户试过「恢复正常模式」，但正常模式 2 分钟内又崩了，App 自动回到了安全模式。")
+            SafePolicy.REASON_PROBATION -> appendLine("- Entry method: the user tried "Restore normal mode", but normal mode crashed again within 2 minutes, so the app automatically returned to safe mode.")
             // l10n:keep agent repair briefing
             SafePolicy.REASON_MANUAL -> if (f != null) appendLine("- 进入方式：用户手动进入。")
         }
@@ -382,20 +382,20 @@ object SafeMode {
         // l10n:keep agent repair briefing
         appendLine("- 安全模式默认使用官方 PTC 预设，也可选择官方 Minimal；Standard 和 Creator 依赖已关闭的插件管理服务，在安全模式中不可用。正常模式的预设不变。")
         // l10n:keep agent repair briefing
-        appendLine("- 当前救援 DSH_HOME 是 `$HOME`；原数据在 `$ORIGINAL_HOME`，修复工具和 trial 始终针对原目录。原对话不会显示在救援会话列表里。")
+        appendLine(- The current rescue DSH_HOME is `$HOME`; the original data is in `$ORIGINAL_HOME`, and repair tools and trial always target the original directory. The original conversations do not appear in the rescue session list.)
         // l10n:keep agent repair briefing
         appendLine("- 救援模式的 App 诊断快照在 `$HOME/dsh-app/diagnostics.md`；先在 App 设置里生成诊断。")
         // l10n:keep agent repair briefing
-        appendLine("- 无需模型或发送消息：已有救援会话可直接打开标题详情里的终端。首次空库时，先切换到「网页模式」，让官方页面自动创建空救援会话，再通过 KH Go 原生悬浮手柄「切回原生界面」保留该会话，打开标题详情里的终端。运行 `$TOOL export \"\$PWD/dsh-recovery.tar\"`，再在该对话的文件页长按归档保存到手机。必须指定尚不存在、位于原数据目录之外的输出文件。")
+        appendLine("- No model or message sending needed: if a rescue session already exists, open the terminal from its title details directly. On the first empty database, first switch to "Web mode"  so the official page creates an empty rescue session automatically, then use KH Go's native floating handle "Switch back to the native UI"  to keep that session, and open the terminal from its title details. Run `$TOOL export \"\$PWD/dsh-recovery.tar\"`, then long-press the archive on that conversation's files page to save it to the phone. You must specify an output file that does not exist yet and is outside the original data directory.")
         // l10n:keep agent repair briefing
-        appendLine("- 导出保留原始 sessions、attachments 和 workspace 元数据，包括损坏记录；不会修复数据，不是完整插件或工作区备份。符号链接只保存链接，不读取目标。归档含私人对话和图片，妥善保存；诊断包使用 App 设置里的诊断导出入口。")
+        appendLine(- Export preserves the original sessions, attachments, and workspace metadata, including corrupted records; it does not repair data and is not a complete plugin or workspace backup. Symlinks save only the link and do not read the target. Archives contain private conversations and images, so store them safely; for diagnostic bundles, use the diagnostic export entry in App Settings.)
         appendLine()
         // l10n:keep agent repair briefing
         appendLine("## 主配置在哪")
         // l10n:keep agent repair briefing
         appendLine("- `/root/.dsh/profiles/web/package.json`：`dependencies` 是装了的包，`dsh.profile.bundles` 是启用的组合包（按顺序叠加）。")
         // l10n:keep agent repair briefing
-        appendLine("- `/root/.dsh/profiles/web/cordis.patch.yml`：web 的设置层（网页版设置页改的东西在这里）。")
+        appendLine(- `/root/.dsh/profiles/web/cordis.patch.yml`: the web settings layer (things changed on the web version's settings page go here).)
         // l10n:keep agent repair briefing
         appendLine("- `/root/.dsh/profiles/web/.plugin-manager/logs/`：插件安装日志；`/root/.dsh/logs/`：KH Go 的启动诊断。")
         // l10n:keep agent repair briefing
@@ -423,7 +423,7 @@ object SafeMode {
         )
         appendLine(
             // l10n:keep agent repair briefing
-            "3. 运行时崩溃看栈：路径里的 `/root/.dsh/profiles/web/node_modules/<包名>/` 就是出事的包；" +
+            3. For a runtime crash, read the stack: the `/root/.dsh/profiles/web/node_modules/<package-name>/` in the path is the package that failed; +
                 // l10n:keep agent repair briefing
                 "它也可能只是某个插件的依赖，用 `grep -l '\"<包名>\"' /root/.dsh/profiles/web/node_modules/*/package.json` 查是谁依赖它。",
         )
@@ -431,13 +431,13 @@ object SafeMode {
         // l10n:keep agent repair briefing
         appendLine("## 怎么修（先做可逆的）")
         // l10n:keep agent repair briefing
-        appendLine("1. 停用可疑插件：`$TOOL disable <包名>`。只改启用清单，不删文件，不需要网络；`$TOOL enable <包名>` 可以撤销。")
+        appendLine(1. Disable suspicious plugins: `$TOOL disable <package name>`. Only changes the enabled list, doesn't delete files, no network needed; `$TOOL enable <package name>` can undo it.)
         appendLine(
             // l10n:keep agent repair briefing
             "2. 设置写坏了：先备份 `cp /root/.dsh/profiles/web/cordis.patch.yml /root/.dsh/profiles/web/cordis.patch.yml.bak-\$(date +%Y%m%d%H%M)`，再改原文件。",
         )
         // l10n:keep agent repair briefing
-        appendLine("3. 用户确认不要这个插件了，再卸载：`DSH_HOME=$ORIGINAL_HOME dsh plugin --profile web remove <包名>`。")
+        appendLine(3. Once the user confirms they no longer want this plugin, uninstall it: `DSH_HOME=$ORIGINAL_HOME dsh plugin --profile web remove <package name>`.)
         appendLine(
             // l10n:keep agent repair briefing
             "4. 实在修不好，先问用户，再 `mv /root/.dsh/profiles/web /root/.dsh/profiles/web.broken-\$(date +%Y%m%d%H%M)`：" +
@@ -456,7 +456,7 @@ object SafeMode {
                 "`free -m` 显示可用内存不到 1 GB 时，先问用户再跑。",
         )
         // l10n:keep agent repair briefing
-        appendLine("- 最后请用户在 App 里点「恢复正常模式」。如果正常模式 2 分钟内又崩了，App 会自动回到安全模式，你可以接着查。")
+        appendLine("- Finally, ask the user to tap "Restore normal mode"  in the App. If normal mode crashes again within 2 minutes, the App will automatically return to safe mode, and you can continue investigating.")
         appendLine()
         // l10n:keep agent repair briefing
         appendLine("## 不要做")
@@ -606,24 +606,24 @@ function alive (pid) {
 
 function readManifest () {
   const m = readJson(manifestPath(), null)
-  if (!m || typeof m !== 'object') die('读不到 ' + manifestPath() + '（文件不存在或不是合法 JSON）')
+  if (!m || typeof m!== 'object') die('cannot read ' + manifestPath() + ' (file does not exist or is not valid JSON)')
   return m
 }
 function bundlesOf (m) {
   const b = m.dsh && m.dsh.profile && m.dsh.profile.bundles
-  return Array.isArray(b) ? b.slice() : []
+  return Array.isArray(b)? b.slice(): []
 }
-function depsOf (m) { return m.dependencies && typeof m.dependencies === 'object' ? m.dependencies : {} }
+function depsOf (m) { return m.dependencies && typeof m.dependencies === 'object'? m.dependencies: {} }
 function installedVersion (name) {
   const pkg = readJson(path.join(profileDir(), 'node_modules', name, 'package.json'), null)
-  return pkg && typeof pkg.version === 'string' ? pkg.version : null
+  return pkg && typeof pkg.version === 'string'? pkg.version: null
 }
 
 // Match KH Go's installation-first package lookup without requiring a package
 // to export package.json. Resolve metadata only; enabling does not boot code.
 function requireInstalledBundle (name) {
   if (!/^(@[^/\\]+\/)?[^/\\]+$/.test(name) || name.split('/').some(function (part) { return part === '.' || part === '..' })) {
-    throw new Error('不是有效的包名：' + name)
+    throw new Error('not a valid package name: ' + name)
   }
   const createRequire = require('module').createRequire
   const anchors = ['/opt/dsh/node_modules/@deepseek-ai/dsh/package.json', manifestPath()]
@@ -640,8 +640,8 @@ function requireInstalledBundle (name) {
       // A broken installation copy must not silently select a profile copy.
       const pkg = JSON.parse(fs.readFileSync(file, 'utf8'))
       const bundle = pkg && pkg.dsh && pkg.dsh.bundle
-      if (!bundle || typeof bundle !== 'object' || Array.isArray(bundle)) {
-        throw new Error(name + ' 的 package.json 没有有效的 dsh.bundle，不能启用')
+      if (!bundle || typeof bundle!== 'object' || Array.isArray(bundle)) {
+        throw new Error(name + ' package.json has no valid dsh.bundle; cannot enable')
       }
       // Reuse the installed runtime's read-only patch dialect (including !!js
       // data and ordered/empty arrays). Never boot plugins or rewrite layers.
@@ -653,7 +653,7 @@ function requireInstalledBundle (name) {
       return
     }
   }
-  throw new Error(name + ' 在 KH Go 安装和 web profile 中都无法解析，不能启用')
+  throw new Error(name + ' cannot be resolved in either the KH Go installation or the web profile; cannot enable')
 }
 
 // Publish a complete pid record at <file>.lock; the other writers follow symlinks.
@@ -672,9 +672,9 @@ function withLock (file, fn) {
         published = true
         break
       } catch (e) {
-        if (e.code !== 'EEXIST') throw e
+        if (e.code!== 'EEXIST') throw e
         const pid = parseInt(String(readText(lock) || '').trim(), 10)
-        if (pid > 0 && !alive(pid)) {
+        if (pid > 0 &&!alive(pid)) {
           fs.rmSync(lock, { force: true })
           continue
         }
@@ -688,7 +688,7 @@ function withLock (file, fn) {
     if (published) fs.rmSync(lock, { force: true })
     fs.rmSync(owner, { force: true })
   }
-  die('package.json 正被别的进程修改（锁文件 ' + lock + '），稍后再试')
+  die('package.json is being modified by another process (lock file ' + lock + '), try again later')
 }
 function writeAtomic (file, text) {
   const tmp = file + '.' + process.pid + '.' + Date.now() + '.tmp'
@@ -706,8 +706,8 @@ function updateBundles (change) {
     const before = bundlesOf(m)
     const after = change(before, depsOf(m))
     if (JSON.stringify(before) === JSON.stringify(after)) return false
-    if (!m.dsh || typeof m.dsh !== 'object') m.dsh = {}
-    if (!m.dsh.profile || typeof m.dsh.profile !== 'object') m.dsh.profile = {}
+    if (!m.dsh || typeof m.dsh!== 'object') m.dsh = {}
+    if (!m.dsh.profile || typeof m.dsh.profile!== 'object') m.dsh.profile = {}
     m.dsh.profile.bundles = after
     writeAtomic(file, JSON.stringify(m, null, 2) + '\n')
     return true
@@ -716,7 +716,7 @@ function updateBundles (change) {
 
 function lastGood () {
   const lkg = readJson(path.join(SAFE, 'lkg.json'), null)
-  return lkg && Array.isArray(lkg.bundles) ? lkg : null
+  return lkg && Array.isArray(lkg.bundles)? lkg: null
 }
 
 function list () {
@@ -725,46 +725,46 @@ function list () {
   const deps = depsOf(m)
   const lkg = lastGood()
   const names = bundles.concat(Object.keys(deps).filter(function (n) { return bundles.indexOf(n) < 0 }))
-  out('web 的组合包（' + manifestPath() + '，dsh.profile.bundles 按顺序叠加）：')
+  out('web bundles (' + manifestPath() + ', dsh.profile.bundles layered in order):')
   for (const name of names) {
     const enabled = bundles.indexOf(name) >= 0
-    const thirdParty = Object.prototype.hasOwnProperty.call(deps, name) || name.indexOf(SHIPPED) !== 0
+    const thirdParty = Object.prototype.hasOwnProperty.call(deps, name) || name.indexOf(SHIPPED)!== 0
     const version = installedVersion(name) || deps[name] || ''
     const notes = []
-    if (!thirdParty) notes.push('KH Go 自带')
-    if (thirdParty && !Object.prototype.hasOwnProperty.call(deps, name)) notes.push('启用了但没安装')
+    if (!thirdParty) notes.push('Bundled with KH Go')
+    if (thirdParty &&!Object.prototype.hasOwnProperty.call(deps, name)) notes.push('Enabled but not installed')
     if (lkg) {
       const was = lkg.bundles.indexOf(name) >= 0
       const lkgVersion = lkg.versions && lkg.versions[name]
-      if (enabled && !was) notes.push('上次正常运行后新启用')
-      if (enabled && was && lkgVersion && version && lkgVersion !== version) notes.push('上次正常时是 ' + lkgVersion)
-      if (!enabled && was) notes.push('上次正常时是启用的')
+      if (enabled &&!was) notes.push('Newly enabled since last good run')
+      if (enabled && was && lkgVersion && version && lkgVersion!== version) notes.push('Was ' + lkgVersion + ' at last good run')
+      if (!enabled && was) notes.push('Was enabled at last good run')
     }
-    out((enabled ? '  [启用] ' : '  [停用] ') + name + (version ? '@' + version : '') + (notes.length ? '  — ' + notes.join('；') : ''))
+    out((enabled? '  [enabled] ': '  [disabled] ') + name + (version? '@' + version: '') + (notes.length? '  — ' + notes.join('; '): ''))
   }
-  if (!names.length) out('  （空）')
-  out(lkg ? '上次正常运行的配置记录于 ' + when(lkg.at) + '。' : '没有上次正常运行的配置记录。')
+  if (!names.length) out('  (empty)')
+  out(lkg? 'Last good configuration recorded at ' + when(lkg.at) + '.': 'No last good configuration recorded.')
 }
 
 function disable (names) {
-  if (!names.length) die('用法：dsh-app-plugins disable <包名>...')
-  for (const name of names) if (CORE.indexOf(name) >= 0) die(name + ' 是 KH Go 的核心组件，不能停用')
+  if (!names.length) die('Usage: dsh-app-plugins disable <package>...')
+  for (const name of names) if (CORE.indexOf(name) >= 0) die(name + ' is a core KH Go component and cannot be disabled')
   const notEnabled = []
   const changed = updateBundles(function (bundles) {
     for (const name of names) if (bundles.indexOf(name) < 0) notEnabled.push(name)
     return bundles.filter(function (b) { return names.indexOf(b) < 0 })
   })
-  for (const name of notEnabled) out(name + ' 本来就没有启用')
-  if (changed) out('已停用：' + names.filter(function (n) { return notEnabled.indexOf(n) < 0 }).join('、') + '。文件没有删除，可以用 enable 撤销；重启到正常模式后生效。')
+  for (const name of notEnabled) out(name + ' was already not enabled')
+  if (changed) out('Disabled: ' + names.filter(function (n) { return notEnabled.indexOf(n) < 0 }).join(', ') + '. Files were not deleted; use enable to undo. Takes effect after restarting in normal mode.')
 }
 
 function enable (names) {
-  if (!names.length) die('用法：dsh-app-plugins enable <包名>...')
+  if (!names.length) die('Usage: dsh-app-plugins enable <package>...')
   let changed
   try {
     changed = updateBundles(function (bundles, deps) {
       for (const name of names) {
-        if (!Object.prototype.hasOwnProperty.call(deps, name) && name.indexOf(SHIPPED) !== 0) throw new Error(name + ' 没有安装在 web 里（不在 dependencies 中），不能启用')
+        if (!Object.prototype.hasOwnProperty.call(deps, name) && name.indexOf(SHIPPED)!== 0) throw new Error(name + ' is not installed in web (not in dependencies) and cannot be enabled')
         requireInstalledBundle(name)
       }
       const next = bundles.slice()
@@ -774,12 +774,12 @@ function enable (names) {
   } catch (e) {
     die(e.message)
   }
-  out(changed ? '已启用：' + names.join('、') + '。重启到正常模式后生效。' : '这些包本来就是启用的')
+  out(changed? 'Enabled: ' + names.join(', ') + '. Takes effect after restarting in normal mode.': 'These packages were already enabled')
 }
 
 // A raw rescue copy, independent of session parsing and model credentials.
 function exportOriginal (args) {
-  if (args.length !== 1 || !args[0]) die('用法：dsh-app-plugins export <output.tar>')
+  if (args.length!== 1 ||!args[0]) die('Usage: dsh-app-plugins export <output.tar>')
   let output
   let fd
   try {
@@ -787,11 +787,11 @@ function exportOriginal (args) {
     const requested = path.resolve(args[0])
     output = path.join(fs.realpathSync(path.dirname(requested)), path.basename(requested))
     const relative = path.relative(home, output)
-    if (!relative || (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative))) {
-      throw new Error('输出文件必须位于原 DSH_HOME 之外')
+    if (!relative || (relative!== '..' &&!relative.startsWith('..' + path.sep) &&!path.isAbsolute(relative))) {
+      throw new Error('Output file must be outside the original DSH_HOME')
     }
     const sessions = fs.lstatSync(path.join(home, 'sessions'))
-    if (!sessions.isDirectory()) throw new Error('原 sessions 必须是真实目录，不能是符号链接')
+    if (!sessions.isDirectory()) throw new Error('The original sessions must be a real directory, not a symbolic link')
     const entries = ['sessions']
     function optional (name, directory) {
       let info
@@ -799,17 +799,17 @@ function exportOriginal (args) {
         if (e.code === 'ENOENT') return
         throw e
       }
-      if (info.isSymbolicLink()) throw new Error('不读取符号链接：' + name)
-      if (directory ? !info.isDirectory() : !info.isFile()) throw new Error('不支持的文件类型：' + name)
+      if (info.isSymbolicLink()) throw new Error('Refusing to read symbolic link: ' + name)
+      if (directory?!info.isDirectory():!info.isFile()) throw new Error('Unsupported file type: ' + name)
       entries.push(name)
     }
     optional('attachments', true)
     let storage
     try { storage = fs.lstatSync(path.join(home, 'storages')) } catch (e) {
-      if (e.code !== 'ENOENT') throw e
+      if (e.code!== 'ENOENT') throw e
     }
     if (storage) {
-      if (!storage.isDirectory()) throw new Error('原 storages 必须是真实目录，不能是符号链接')
+      if (!storage.isDirectory()) throw new Error('The original storages must be a real directory, not a symbolic link')
       optional('storages/workspace.json', false)
       optional('storages/workspace', true)
     }
@@ -820,18 +820,18 @@ function exportOriginal (args) {
       env: env, stdio: ['ignore', fd, 'pipe'], encoding: 'utf8'
     })
     if (result.error) throw result.error
-    if (result.status !== 0) throw new Error('tar 导出失败：' + (result.stderr || result.signal || result.status))
+    if (result.status!== 0) throw new Error('tar export failed: ' + (result.stderr || result.signal || result.status))
     fs.fsyncSync(fd)
     fs.closeSync(fd)
     fd = undefined
-    out('已导出原始对话备份：' + output)
-    out('包含：' + entries.join('、') + '。不含完整工作区、插件、凭据和诊断日志；符号链接不读取目标。')
+    out('Exported raw conversation backup: ' + output)
+    out('Includes: ' + entries.join(', ') + '. Excludes the full workspace, plugins, credentials, and diagnostic logs; symbolic link targets are not read.')
   } catch (e) {
-    if (fd !== undefined) {
+    if (fd!== undefined) {
       try { fs.closeSync(fd) } catch (_) {}
       try { fs.unlinkSync(output) } catch (_) {}
     }
-    die('导出失败：' + e.message)
+    die('Export failed: ' + e.message)
   }
 }
 
@@ -843,11 +843,11 @@ function cleanEnv () {
   env.DSH_HOME = HOME
   return env
 }
-function patchArgs () { return fs.existsSync(APP_PATCH) ? ['--patch', APP_PATCH] : [] }
+function patchArgs () { return fs.existsSync(APP_PATCH)? ['--patch', APP_PATCH]: [] }
 
 function describeSource (src) {
-  if (src === path.join(profileDir(), 'cordis.patch.yml')) return 'web 的设置层（' + src + '）'
-  if (src === path.join(HOME, 'cordis.patch.yml')) return '全局补丁（' + src + '，对所有 profile 生效）'
+  if (src === path.join(profileDir(), 'cordis.patch.yml')) return 'web settings layer (' + src + ')'
+  if (src === path.join(HOME, 'cordis.patch.yml')) return 'global patch (' + src + ', applies to all profiles)'
   return src
 }
 function isOwnSource (src) { return src.indexOf(SHIPPED) === 0 || src === APP_PATCH }
@@ -860,9 +860,9 @@ function blame (ids) {
   const r = cp.spawnSync('dsh', ['--profile', PROFILE].concat(patchArgs(), ['--dump-config']), {
     encoding: 'utf8', env: cleanEnv(), maxBuffer: 64 * 1024 * 1024
   })
-  if (r.error) die('运行 dsh 失败：' + r.error.message)
-  if (r.status !== 0) {
-    out('dsh --dump-config 失败（退出码 ' + r.status + '），主配置的补丁层本身可能有语法错误：')
+  if (r.error) die('Failed to run dsh: ' + r.error.message)
+  if (r.status!== 0) {
+    out('dsh --dump-config failed (exit code ' + r.status + '); the patch layer of the main configuration may itself contain a syntax error:')
     out(redact(String(r.stderr || '').split('\n').slice(-30).join('\n')))
     process.exit(1)
   }
@@ -873,30 +873,30 @@ function blame (ids) {
     if (line.indexOf('- id: ') === 0) {
       const id = line.slice(6).trim().replace(/['"]/g, '')
       const parts = (header || '').split(', patched by ')
-      const by = parts.length > 1 ? parts.slice(1).join(', patched by ').split(', ') : []
+      const by = parts.length > 1? parts.slice(1).join(', patched by ').split(', '): []
       rows.push({ id: id, inserted: parts[0] || '?', patched: by })
     }
   }
   const describe = function (row) {
-    let text = row.id + '：由 ' + describeSource(row.inserted) + ' 加入'
-    if (row.patched.length) text += '，被 ' + row.patched.map(describeSource).join('、') + ' 改过'
-    const suspects = [row.inserted].concat(row.patched).filter(function (s) { return !isOwnSource(s) })
-    if (suspects.length) text += ' → 可疑：' + suspects.map(describeSource).join('、')
+    let text = row.id + ': added by ' + describeSource(row.inserted)
+    if (row.patched.length) text += ', modified by ' + row.patched.map(describeSource).join(', ')
+    const suspects = [row.inserted].concat(row.patched).filter(function (s) { return!isOwnSource(s) })
+    if (suspects.length) text += ' → suspicious: ' + suspects.map(describeSource).join(', ')
     return text
   }
   if (ids.length) {
     for (const id of ids) {
       const row = rows.find(function (x) { return x.id === id })
-      out(row ? describe(row) : id + '：当前 web 配置里没有这一行')
+      out(row? describe(row): id + ': no such line in the current web configuration')
     }
     return
   }
   const touched = rows.filter(function (row) {
-    return [row.inserted].concat(row.patched).some(function (s) { return !isOwnSource(s) })
+    return [row.inserted].concat(row.patched).some(function (s) { return!isOwnSource(s) })
   })
-  out('被第三方插件、设置层或全局补丁加入 / 改过的配置行（共 ' + rows.length + ' 行）：')
+  out('Configuration lines added / modified by third-party plugins, the settings layer, or global patches (total ' + rows.length + ' lines):')
   for (const row of touched) out('  ' + describe(row))
-  if (!touched.length) out('  （没有，web 的配置行都来自 KH Go 自带组件）')
+  if (!touched.length) out('  (none; all web configuration lines come from KH Go\'s bundled components)')
 }
 
 function trial (args) {
@@ -917,7 +917,7 @@ function trial (args) {
     let line = ''
     const saveLine = function () {
       if (line) {
-        const text = line.length > 2000 ? line.slice(0, 2000).replace(/[\uD800-\uDBFF]$/, '') + '…' : line
+        const text = line.length > 2000? line.slice(0, 2000).replace(/[\uD800-\uDBFF]$/, '') + '...': line
         tail.push(redact(text))
         if (tail.length > 60) tail.shift()
       }
@@ -952,21 +952,21 @@ function trial (args) {
     }
     process.exit(code)
   }
-  child.on('error', function (e) { finish(1, 'FAIL: 无法运行 dsh：' + e.message, false) })
+  child.on('error', function (e) { finish(1, 'FAIL: Could not run dsh: ' + e.message, false) })
   child.on('exit', function (code, signal) {
-    if (passed) return finish(0, 'PASS: ' + profile + ' 在 ' + seconds(upAt - started) + ' 秒内启动，并稳定运行了 ' + hold + ' 秒', false)
-    finish(1, 'FAIL: ' + profile + ' 在 ' + seconds(Date.now() - started) + ' 秒时退出（' + (signal ? '信号 ' + signal : '退出码 ' + code) + '）' +
-      (upAt ? '，它在 ' + seconds(upAt - started) + ' 秒时已经打印了登录地址' : '，没打印登录地址') + '。最后的输出：', true)
+    if (passed) return finish(0, 'PASS: ' + profile + ' started in ' + seconds(upAt - started) + ' seconds and ran stably for ' + hold + ' seconds', false)
+    finish(1, 'FAIL: ' + profile + ' exited after ' + seconds(Date.now() - started) + ' seconds (' + (signal? 'signal ' + signal: 'exit code ' + code) + ')' +
+      (upAt? ', it had already printed the login address at ' + seconds(upAt - started) + ' seconds': ', it did not print the login address') + '. Last output:', true)
   })
   const stop = function () {
     child.kill('SIGTERM')
     setTimeout(function () { try { child.kill('SIGKILL') } catch (e) {} }, 5000).unref()
   }
   const timer = setInterval(function () {
-    if (upAt && Date.now() - upAt >= hold * 1000 && !passed) { passed = true; stop() }
-    if (!upAt && Date.now() - started >= limit * 1000 && !finished) {
+    if (upAt && Date.now() - upAt >= hold * 1000 &&!passed) { passed = true; stop() }
+    if (!upAt && Date.now() - started >= limit * 1000 &&!finished) {
       child.kill('SIGKILL')
-      finish(1, 'FAIL: ' + profile + ' 在 ' + limit + ' 秒内没有打印登录地址（可能卡住了）。最后的输出：', true)
+      finish(1, 'FAIL: ' + profile + ' did not print the login address within ' + limit + ' seconds (it may be stuck). Last output:', true)
     }
   }, 500)
 }
@@ -981,8 +981,8 @@ else if (command === 'blame') blame(rest)
 else if (command === 'trial') trial(rest)
 else if (command === 'export') exportOriginal(rest)
 else {
-  out('用法：dsh-app-plugins list | disable <包名>... | enable <包名>... | blame [配置行 id...] | trial [profile] | export <output.tar>')
-  process.exit(command ? 1 : 0)
+  out('Usage: dsh-app-plugins list | disable <package name>... | enable <package name>... | blame [config line id...] | trial [profile] | export <output.tar>')
+  process.exit(command? 1: 0)
 }
 """
 }

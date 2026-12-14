@@ -1,5 +1,7 @@
-package io.github.ccch1mne«Bank card ****1111»Order 4111 1111 1111 1111di^screen ([sb][0-9]+)9]+)hang Sano.githOrderccch1mneyyy.dsh_app.phone.*
-impoZhang San io.github.ccch1mneyyy.dsh_app.phone.a11y.*
+package io.github.ccch1mneyyy.dsh_app.phone.skills
+
+import io.github.ccch1mneyyy.dsh_app.phone.*
+import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
 import io.github.ccch1mneyyy.dsh_app.phone.benchmark.*
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.*
 import java.io.File

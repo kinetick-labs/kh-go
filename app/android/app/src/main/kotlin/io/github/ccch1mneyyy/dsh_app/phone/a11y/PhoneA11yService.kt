@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 CikeSeven
 // SPDX-FileCopyriAccessibility service stoppedility service is off 2026 CikeSeAccessibility connection changedPDX-LiAccessibility connection changedentifierScreen is off
 // See THIRD_PARTY_NOTICES.md.
 // Local changes: registers into PhoneRegistry; stops the task on screen off, interrupt and

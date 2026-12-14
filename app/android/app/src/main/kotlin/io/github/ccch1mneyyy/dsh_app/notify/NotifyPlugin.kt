@@ -32,8 +32,7 @@ class NotifyPlugin :
     PluginRegistry.NewIntentListener {
 
     private lateinit var appContext: Context
-    private val notifier by lazy { ChatNotifier(appContext) }
-    private val main = Handler(Looper.getMainLooper())
+    private lateinit var notifier: ChatNotifier
     private lateinit var methods: MethodChannel
     private lateinit var events: EventChannel
     private lateinit var actions: EventChannel
@@ -45,6 +44,9 @@ class NotifyPlugin :
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         instance = this
         appContext = binding.applicationContext
+        notifier = ChatNotifier(appContext)
+        // A new process: nothing runs yet, so a live activity an earlier one left goes.
+        LiveActivity.refresh(appContext)
         methods = MethodChannel(binding.binaryMessenger, "dsh/notify").also { it.setMethodCallHandler(this) }
         events = EventChannel(binding.binaryMessenger, "dsh/notify/taps").also { it.setStreamHandler(this) }
         actions = EventChannel(binding.binaryMessenger, "dsh/notify/actions").also {
@@ -53,8 +55,6 @@ class NotifyPlugin :
                 override fun onCancel(arguments: Any?) { actionSink = null }
             })
         }
-        // Defer stale live-activity cleanup past synchronous DshFlutterEngine.getOrCreate().
-        main.post { if (instance === this) LiveActivity.refresh(appContext) }
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
@@ -71,9 +71,7 @@ class NotifyPlugin :
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         activity = binding
         binding.addOnNewIntentListener(this)
-        if (binding.activity.intent?.action == ChatNotifier.ACTION_OPEN) {
             notifier.takeTap(binding.activity.intent)?.let(::deliver)
-        }
     }
 
     override fun onDetachedFromActivityForConfigChanges() = onDetachedFromActivity()
@@ -86,7 +84,6 @@ class NotifyPlugin :
     }
 
     override fun onNewIntent(intent: Intent): Boolean {
-        if (intent.action != ChatNotifier.ACTION_OPEN) return false
         val tap = notifier.takeTap(intent) ?: return false
         deliver(tap)
         return true
@@ -182,7 +179,7 @@ class NotifyPlugin :
     /** Opens the system notification settings (or the app info page on ROMs without one). */
     private fun openSettings(channel: String?): Boolean = start(listOf(notifier.settingsIntent(channel), notifier.detailsIntent()))
 
-    /** This app's 「实时活动」 switch where the system has one, else its notification settings. */
+    /** This app's "Live Activities" switch where the system has one, else its notification settings. */
     private fun openLiveSettings(): Boolean =
         start(listOf(LiveActivity.settingsIntent(appContext), notifier.settingsIntent(null), notifier.detailsIntent()))
 

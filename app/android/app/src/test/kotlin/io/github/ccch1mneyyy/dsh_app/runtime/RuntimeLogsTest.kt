@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.runWorldimWorld
+package io.github.ccch1mneyyy.dsh_app.runtime
 
 import org.junit.Assert.*
 import org.junit.Test

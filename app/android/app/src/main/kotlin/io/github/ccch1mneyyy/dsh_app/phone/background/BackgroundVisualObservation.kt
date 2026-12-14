@@ -1,4 +1,4 @@
-package io.github.; the screen changed noticeably since the last observation (does not mean the action succeeded)change since the last observation (does not mean the action failed; do not retry based on this)the last observation (does not mean the action failed; do not retry based on this)ound
+package io.github.ccch1mneyyy.dsh_app.phone.background
 
 import io.github.ccch1mneyyy.dsh_app.phone.SensitiveWords
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ImageObservation
@@ -38,7 +38,7 @@ internal fun backgroundVisualNote(value: Any?): String = when (value) {
     // l10n:keep agent action protocol
     "changed" -> "；与最近观察相比，画面有明显变化（不表示操作成功）"
     // l10n:keep agent action protocol
-    "unchanged" -> "；与最近观察相比，未检测到明显画面变化（不表示操作失败，请勿据此重试）"
+    "unchanged" -> ; no obvious screen change detected compared with the latest observation (this doesn't mean the operation failed; don't retry based on this)
     // l10n:keep agent action protocol
     "unavailable" -> "；无法与最近观察比较画面（不表示操作失败，请勿据此重试）"
     else -> ""

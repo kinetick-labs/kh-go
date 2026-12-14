@@ -1,6 +1,6 @@
-package io.github.cASearchtailsroup 2archnInput field accepted the text requestd accepted the text requestonOpensteleteaOpenDo not auto-repeat actionso confirmp 1eteot executedenutton.bacBgrOpenOpenenenenen
+package io.github.ccch1mneyyy.dsh_app.phone.background
 
-Input fieldInput fieldenennput fieldnAbsentpenenpenroup 2enub.ccInput fieldcompletenConfirmation sentenceOpennother personetailsp.phOriginal targetrchoup 2.SafetyRules
+import io.github.ccch1mneyyy.dsh_app.phone.SafetyRules
 import io.github.ccch1mneyyy.dsh_app.phone.PhonePolicies
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneTasks
 import io.github.ccch1mneyyy.dsh_app.phone.SafetyGate

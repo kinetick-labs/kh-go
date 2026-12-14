@@ -1,4 +1,6 @@
-package io.github.Continuermalrmalch1mneyyyContinuentinuentinuermalrmalTP: 123456   Verification code:123456fication code nowalrification code 123456tionrgepTruncatedult incomplete; this cannot prove the page is secure. ****002X**1111codendergergeerification code 123456sitive cluecatedification code 123456ion code: 1234codetinuend1Sendayment passwordOTP:   Verification code: 123456is 1234-5678hOTP: 123456   Verification code: 654321nueassword hiddenp.phone.VVerification code 123456ueounds
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
+
+import io.github.ccch1mneyyy.dsh_app.phone.VisualBounds
 import org.junit.Assert.*
 import org.junit.Test
 

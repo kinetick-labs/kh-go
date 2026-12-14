@@ -1,6 +1,8 @@
-package io.github.ccch1mneyyy.dsh_app.plink too long
+package io.github.ccch1mneyyy.dsh_app.phone
 
-import java.netapp_notifications requires app (package name or app name)86400ontain whitespace (URL-encode it first if needed) textuires textconds (1–86400)) and minute (0–59)ino Sundayes destination, or lat + lng10-24T19:00ernly contain digits, +, -, spaces, and parenthesesnvalid: hour 0–23, minute 0–5924T19:00, or 2026-10-24 for an all-day event amapuri:// +, -, spaces, and parentheses (service codes like * and # are not supported)e 2026-10-24T20:00ble on Accessibility, Developer options, permissions, and similar pages）ange.LocalDateTime
+import java.net.URLEncoder
+import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeParseException
@@ -197,7 +199,7 @@ sealed interface IntentSpec {
                     Either.Right(Settings(page, app))
                 }
                 // l10n:keep agent tool validation
-                else -> Either.Left("不支持的 kind「$kind」，只能是 ${PhoneToolCatalog.INTENT_KINDS.joinToString(" / ")}")
+                else -> Either.Left("Unsupported kind "$kind"; must be one of ${PhoneToolCatalog.INTENT_KINDS.joinToString(" / ")}")
             }
         }
 
@@ -230,7 +232,7 @@ sealed interface IntentSpec {
     }
 }
 
-/** Deep-link builders for `intent kind=navigate` (高德 URI API / 百度 / geo:). */
+/** Deep-link builders for `intent kind=navigate` (Amap URI API / Baidu / geo:). */
 object NavUris {
     const val AMAP = "com.autonavi.minimap"
     const val BAIDU = "com.baidu.BaiduMap"

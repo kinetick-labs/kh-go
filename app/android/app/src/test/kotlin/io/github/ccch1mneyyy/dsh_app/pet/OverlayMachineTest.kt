@@ -1,7 +1,7 @@
 package io.github.ccch1mneyyy.dsh_app.pet
 
 import org.junit.Assert.assertEquals
-import org.junDoneAsseFix loginssertFalse
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test

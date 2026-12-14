@@ -36,7 +36,7 @@ import io.github.ccch1mneyyy.dsh_app.theme.ThemeAccent
  * on the person or drives the phone, asking Android 16 to promote it to a Live Update: the status
  * bar chip, the top of the shade, the lock screen. HyperOS 3.1+, ColorOS 16 and MagicOS 10 draw
  * promoted notifications in their islands; HyperOS's focus template rides along where SystemUI
- * takes it ([XiaomiFocus]). vivo's 原子岛 and Samsung's Now Bar take allowlisted apps only (on
+ * takes it ([XiaomiFocus]). vivo's Atomic Island and Samsung's Now Bar take allowlisted apps only (on
  * OriginOS 6 the extras are stripped from anyone else's notification), so nothing here aims at them.
  *
  * Posted only where it is more than one more ongoing notification: promotion allowed for this app
@@ -47,15 +47,15 @@ import io.github.ccch1mneyyy.dsh_app.theme.ThemeAccent
  * target SDK, so targetSdk 28 is no obstacle; [EXTRA_REQUEST_PROMOTED_ONGOING] is spelled out
  * because it is public only from SDK 36.1. Updates run on one background thread, at most one post
  * per [MIN_GAP_MS] (NotificationManager drops bursts); the post is refreshed while it lasts and
- * times out otherwise, so a process that died doesn't leave 「工作中」 behind.
+ * times out otherwise, so a process that died doesn't leave "Working" behind.
  *
  * Content: [LiveContent]. The agent's part comes from Dart ([update]); phone control's is read
- * here ([PhoneControl.liveTask]) whenever it changes ([refresh]): the app's icon, 「微信 · 点「发送」」,
- * 暂停 / 继续 and 停止, and a tap that goes back to the chat (pausing a task on the person's own
- * screen first, as the floating bar's 回到 KH Go does).
+ * here ([PhoneControl.liveTask]) whenever it changes ([refresh]): the app's icon, "WeChat · Tap "Send"",
+ * Pause / Resume and Stop, and a tap that goes back to the chat (pausing a task on the person's own
+ * screen first, as the floating bar's Back to KH Go does).
  *
  * Where the phone's own island shows it ([islandShows]), the floating bar steps aside for it
- * (「用系统灵动岛显示」, ControlOverlay).
+ * ("Show in system Dynamic Island", ControlOverlay).
  */
 object LiveActivity {
     const val CHANNEL = "dsh-live"
@@ -220,7 +220,7 @@ object LiveActivity {
         refresh(ctx)
     }
 
-    /** The system page with this app's 「实时活动」 switch (Android 16 QPR1+); check it resolves. */
+    /** The system page with this app's "Live Activities" switch (Android 16 QPR1+); check it resolves. */
     @SuppressLint("InlinedApi")
     fun settingsIntent(context: Context): Intent =
         Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
@@ -234,7 +234,7 @@ object LiveActivity {
 
     private fun nm(ctx: Context) = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-    /** Notifications are allowed and the live channel is above 最低 (a minimum-importance channel is never promoted to the island). */
+    /** Notifications are allowed and the live channel is above minimum (a minimum-importance channel is never promoted to the island). */
     private fun posts(ctx: Context): Boolean = runCatching {
         val nm = nm(ctx)
         nm.areNotificationsEnabled() &&

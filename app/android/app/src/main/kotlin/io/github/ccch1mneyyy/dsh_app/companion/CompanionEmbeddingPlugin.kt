@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.companion
 
-iGenerate a representation for this sentence to retrieve related articles:e.OnnxTensor
+import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import ai.onnxruntime.TensorInfo

@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dshContinuerification code 123456.a11y
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
-import org.junitVerification code 123456thesize
+import org.junit.Assert.*
 import org.junit.Test
 
 class ImageObservationTest {

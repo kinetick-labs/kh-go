@@ -1,7 +1,7 @@
-package io.github.cSearch placesffeeffeeffeemnSearcheeySearch verification codehnput fieldh_aSearch placessagesphone
+package io.github.ccch1mneyyy.dsh_app.phone
 
-impoComments org.junit.Assert.*
-impSearcht org.junit.Test
+import org.junit.Assert.*
+import org.junit.Test
 
 class SafetyGateSearchSubmitTest {
     private fun field(name: String? = null, id: String? = null, label: String = "") =

@@ -1,5 +1,6 @@
-package iPayment passwordr search historyetendoaymentletendgitRecordslearblishyearblishurchase historyswordSearch historyailsninstallbmityinstallbmitVerification codeder historystoryelete search history accountymentace orderlete accountyment.Validation codeend codelsog outnsferg outpDynamic codeim red packetthoduyleteyGet coderizethorize
-Security coden red packettingslace orderearace orderAgreellhManageransferinstallansferCalldSearchonfirm payment ¥23.50ete accountnd red packetts Payment details money to red packet tPurchase historyd(3)firm photo deletion Go to pay >, in one place so the
+package io.github.ccch1mneyyy.dsh_app.phone
+
+// The word lists behind the safety rules, in one place so the
 // core's SafetyGate (which asks) and the accessibility ScreenReader (which marks
 // `⚠` on the lines the gate will ask about) can never drift apart. Plain Kotlin,
 // no Android types: JVM-tested.

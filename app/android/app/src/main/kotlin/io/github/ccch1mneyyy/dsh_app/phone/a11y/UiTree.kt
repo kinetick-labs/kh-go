@@ -1,4 +1,6 @@
-package io.github.ccch1mneyyy.dsh_apPage only partially read; cannot confirm whether the list has reached the end.t io.github.ccch1mneyyy.dsh_app.phone.SensitiveWords
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
+
+import io.github.ccch1mneyyy.dsh_app.phone.SensitiveWords
 
 // A plain copy of the accessibility tree: what ScreenFormat needs and nothing
 // Android-typed, so the formatting rules run in a JVM test. TreeCapture

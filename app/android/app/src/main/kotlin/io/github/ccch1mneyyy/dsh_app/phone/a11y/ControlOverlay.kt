@@ -84,13 +84,13 @@ import java.util.concurrent.TimeUnit
  * the main thread.
  *
  * While a task runs the person sees one control, in three forms (docs/design/phone-control.md):
- * the capsule with the line, 暂停 and 回到 KH Go ([OverlayCapsule]), an island at the top centre
+ * the capsule with the line, Pause and Back to KH Go ([OverlayCapsule]), an island at the top centre
  * until the person drags it elsewhere, the card it grows into (what KH Go thinks and its steps), and
  * the ball it folds into ([OverlayBall]), with a band of light round the screen's edge
  * ([EdgeBeam]). Where the phone has its own island and shows the task there ([LiveActivity]), that
  * island takes the capsule's and the ball's place. [FoldClock] decides the form; this class plays
  * the morphs between them, keeps the control where the person put it and clear of the keyboard and
- * the confirm card, and keeps 停止 one step away in every form.
+ * the confirm card, and keeps Stop one step away in every form.
  */
 internal class ControlOverlay(private val service: AccessibilityService) : UserGate, PhonePromptPresenter {
     private val main = Handler(Looper.getMainLooper())
@@ -101,11 +101,11 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
     private val a11y = service.getSystemService(AccessibilityManager::class.java)
     private val ime = service.getSystemService(InputMethodManager::class.java)
 
-    /** 暂停 is on: the driver refuses actions until 继续. */
+    /** Pause is on: the driver refuses actions until Continue. */
     @Volatile var paused = false
         private set
 
-    /** The person is typing into 插话: actions wait so the keyboard isn't fought over. */
+    /** The person is typing into Interject: actions wait so the keyboard isn't fought over. */
     @Volatile var editing = false
         private set
 
@@ -135,7 +135,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
     private val steps = StepHistory()
     private var stoppedNote = false
 
-    /** 「已发给 KH Go：…」 for a moment after 插话, in the line's place. */
+    /** "Sent to KH Go:..." for a moment after interjecting, in the line's place. */
     private var steerNote: String? = null
     private var pill: OverlayCapsule? = null
 
@@ -174,7 +174,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
     /** The beam round the screen's edge, on exactly while the control shows for a live task (§12). */
     private val beam = EdgeBeam(service, wm)
 
-    /** The top of a keyboard on screen (any app's, or 插话's), from the service's windows; null when none shows. */
+    /** The top of a keyboard on screen (any app's, or Interjection's), from the service's windows; null when none shows. */
     private var imeTop: Int? = null
     private val imeRect = Rect()
 
@@ -460,7 +460,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
         return hide && (pill != null || confirmCard != null || handoffCard != null || screen != null || beam.attached)
     }
 
-    /** Screen off, lock, 停止 elsewhere, service going away: answer everything pending with STOP. */
+    /** Screen off, lock, Stop elsewhere, service going away: answer everything pending with STOP. */
     fun stopAll() {
         val shared = sharedPrompt
         val confirm = pendingConfirm
@@ -484,7 +484,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
         main.postDelayed({ if (stoppedNote) { statusText = null; line = null; steps.clear(); setStopped(false); paused = false; removePill(animated = true) } }, 4_000)
     }
 
-    /** The 已停止 note: holds the capsule (or the ball) as it is, the card folding back first. */
+    /** The Stopped note: holds the capsule (or the ball) as it is, the card folding back first. */
     private fun setStopped(on: Boolean) {
         stoppedNote = on
         if (on) holdFold(FoldClock.Hold.STOPPED) else releaseFold(FoldClock.Hold.STOPPED)
@@ -517,7 +517,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
         }
     }
 
-    /** Debug probe: 暂停 / 继续 / 停止 / the steer field, as the keys do. */
+    /** Debug probe: Pause / Continue / Stop / the steer field, as the keys do. */
     fun debugKey(key: String) {
         main.post {
             when (key) {
@@ -619,7 +619,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
 
     /**
      * The live task runs on the background screen: the person's own screen isn't being operated
-     * (no edge glow), and with 实时查看后台屏 on its picture shows in the capsule's place.
+     * (no edge glow), and with Live view of the background screen on its picture shows in the capsule's place.
      */
     private fun onBackground(): Boolean {
         val control = PhoneControl.peek() ?: return false
@@ -628,13 +628,13 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
     }
 
     /**
-     * The phone's own island shows the task (HyperOS 超级岛, ColorOS 流体云, MagicOS; [LiveActivity])
-     * and 「用系统灵动岛显示」 is on: the capsule and the ball stay away (§14). The edge glow, the
+     * The phone's own island shows the task (HyperOS Super Island, ColorOS Fluid Cloud, MagicOS; [LiveActivity])
+     * and "Show with system Dynamic Island"  is on: the capsule and the ball stay away (§14). The edge glow, the
      * confirm card and the handoff card are still this overlay's.
      */
     private fun islandMode(): Boolean = systemIsland && LiveActivity.islandShows(service)
 
-    /** The background-screen window instead of the capsule and the ball (§13). Kept through 已停止 once shown. */
+    /** The background-screen window instead of the capsule and the ball (§13). Kept through Stopped once shown. */
     private fun screenMode(): Boolean {
         if (destroying || pill == null || handoffCard != null) return false
         if (stoppedNote) return screen != null
@@ -808,8 +808,8 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
 
     /**
      * The edge beam: on while the control shows for a live task on the person's own screen (not on
-     * the background screen, not once 已停止, not while the handoff card has the screen, never with
-     * 屏幕边缘光效 off), still and faint while paused, not drawn during a screenshot or an injected
+     * the background screen, not once Stopped, not while the handoff card has the screen, never with
+     * Screen edge glow off), still and faint while paused, not drawn during a screenshot or an injected
      * stroke.
      */
     private fun syncBeam() {
@@ -817,7 +817,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
         beam.setHidden(captureHidden || passThrough)
     }
 
-    /** 「已解除限制」 in bold over what is lifted (「系统设置、密码和验证码」), a size smaller. */
+    /** "Restrictions Lifted" in bold over what is lifted ("System Settings, Passwords, and Verification Codes"), a size smaller. */
     private fun unlockedLine(u: PhoneUnlocks): CharSequence {
         val names = listOfNotNull(
             if (u.systemPages) s(R.string.overlay_unlock_system) else null,
@@ -945,7 +945,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
 
     /**
      * The capsule's window offset clear of what is in the way. Opening down, it stays put and the
-     * card gets the room below it (over the keyboard while 插话 is typed); opening up, it goes low
+     * card gets the room below it (over the keyboard while the interjection is typed); opening up, it goes low
      * enough for the open card, which gets the room above it.
      */
     private fun capsuleY(p: OverlayCapsule, a: SafeArea): Int {
@@ -1058,7 +1058,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
         scheduleFold()
     }
 
-    /** The screen reader's 移到左侧 / 中间 / 右侧: the same anchors, at the same height. */
+    /** The screen reader's Move Left / Center / Right: the same anchors, at the same height. */
     private fun moveTo(anchor: CapsuleAnchor) {
         val p = pill ?: return
         spot = spot.copy(anchor = anchor)
@@ -1135,7 +1135,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
      */
     private fun ballResting() = ballShown && !unfolding
 
-    /** The 「已解除限制」 row: 设置 › 手机操控 › 解除限制, through the app's own page link. */
+    /** The "Restriction Removed" row: Settings › Phone Control › Remove Restrictions, through the app's own page link. */
     private fun openUnlocks() {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(UNLOCKS_LINK))
             .setClass(service, LinkTrampolineActivity::class.java)
@@ -1144,7 +1144,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
     }
 
     /**
-     * 回到 KH Go: the chat (or companion room) this task belongs to. A task on the person's own screen is paused first —
+     * Back to KH Go: the chat (or companion room) this task belongs to. A task on the person's own screen is paused first —
      * KH Go would otherwise go on tapping in whatever app is in front, now KH Go itself; one on the
      * background screen goes on.
      */
@@ -1629,7 +1629,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
         scheduleFold()
     }
 
-    /** The mark (or the card's 收成小球): folded until the ball is tapped, for the rest of this task. */
+    /** The mark (or the card's shrink to a ball): folded until the ball is tapped, for the rest of this task. */
     private fun collapseByHand() {
         endEditing()
         if (fold.foldByHand(now())) foldPill(animationsOn())
@@ -2078,7 +2078,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
         private const val TAG = "DshA11y"
         private const val ARM_MS = 600L
 
-        /** The app's page link for 解除限制 (lib/ui/settings/index/spots.dart). */
+        /** The app's page link for Remove restriction (lib/ui/settings/index/spots.dart). */
         private const val UNLOCKS_LINK = "dshgo://open/phone-unlocks"
 
         /** An app icon not found in the active window is looked for again after this long. */

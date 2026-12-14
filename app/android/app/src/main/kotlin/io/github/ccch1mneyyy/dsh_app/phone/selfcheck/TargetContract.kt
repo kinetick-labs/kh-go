@@ -1,4 +1,4 @@
-package io.github.ccch1mnSelf-check passed 42sh_app.phone.selfcheck
+package io.github.ccch1mneyyy.dsh_app.phone.selfcheck
 
 /** Fixed, inert local target shared by the Activity and the privileged tree verifier. */
 internal object TargetContract {

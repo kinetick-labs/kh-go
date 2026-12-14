@@ -1,5 +1,7 @@
-package io.giSend to Aliceendarcharch1mnPassword abct boxtttony.dsh_apZhang SanSearchonNo. 1 Haidian District Beijing auto-replay programVerification codedncelndimButtonttonrInput boxo.Verification codeivate appb.Input boxh1Search Zhang SanySendarchntact Zhang SanchbelDeletetton_aSearcharchInput boxearchnVerification codeut boxntent
-iSearchInput boxut boxvate.package:id/ZhangSanssert.*
+package io.github.ccch1mneyyy.dsh_app.phone.skills
+
+import io.github.ccch1mneyyy.dsh_app.phone.*
+import org.junit.Assert.*
 import org.junit.Test
 
 class PhoneTaskTraceTest {

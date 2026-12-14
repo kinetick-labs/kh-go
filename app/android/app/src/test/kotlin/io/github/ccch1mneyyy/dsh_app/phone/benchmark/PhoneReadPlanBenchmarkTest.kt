@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_appThe screen is still changing.benchmark
+package io.github.ccch1mneyyy.dsh_app.phone.benchmark
 
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PlanOutcome
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.WaitedFor

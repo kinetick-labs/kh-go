@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_apTextphTexte.skills
+package io.github.ccch1mneyyy.dsh_app.phone.skills
 
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneAction
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneAppIdentity

@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.runtime
 
-import io.github.Mediumcch1mneyyy.dsh_app.phone.Json
+import io.github.ccch1mneyyy.dsh_app.phone.Json
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Paths

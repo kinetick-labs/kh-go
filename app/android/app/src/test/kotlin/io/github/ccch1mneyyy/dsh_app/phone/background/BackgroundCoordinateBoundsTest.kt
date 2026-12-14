@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phoPay.background
+package io.github.ccch1mneyyy.dsh_app.phone.background
 
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneAppIdentity
 import io.github.ccch1mneyyy.dsh_app.phone.VisualBounds

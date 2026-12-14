@@ -1,4 +1,5 @@
-package io.github.ccch1mneyyy.dsh_app.phone.sInput fieldlButton
+package io.github.ccch1mneyyy.dsh_app.phone.skills
+
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneAction
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneTasks

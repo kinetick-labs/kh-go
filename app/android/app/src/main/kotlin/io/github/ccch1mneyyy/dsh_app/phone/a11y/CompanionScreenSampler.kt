@@ -1,6 +1,7 @@
 package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
-i«Bank cardt android.graphics.Po«ID cardimport android.hardware.display.DisplayManager
+import android.graphics.Point
+import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.SystemClock
 import android.view.Display

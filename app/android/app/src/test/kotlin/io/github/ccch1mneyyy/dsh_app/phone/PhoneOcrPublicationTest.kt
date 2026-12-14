@@ -1,4 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.p«Bank card] Text aread numbers can be used for tapaext areaio.github.Button[2] Text area Text area_a«ID card«Bank card.a11y.*
+package io.github.ccch1mneyyy.dsh_app.phone
+
+import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
 import io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundCoordinateImage
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.ConditionCheck
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PlanCondition

@@ -1,4 +1,6 @@
-package io.github.ccch1mneyyy.dsh_appassword|passwd|api[_ -]?key|access[_ -]?token|secret|password|verification code|payment password|cvv|security codestallResult
+package io.github.ccch1mneyyy.dsh_app.phone.skills
+
+import io.github.ccch1mneyyy.dsh_app.runtime.PhoneSkillInstallResult
 import io.github.ccch1mneyyy.dsh_app.runtime.PhoneSkillBundleInstaller
 import io.github.ccch1mneyyy.dsh_app.runtime.PhoneSkillWrite
 import java.lang.ref.WeakReference

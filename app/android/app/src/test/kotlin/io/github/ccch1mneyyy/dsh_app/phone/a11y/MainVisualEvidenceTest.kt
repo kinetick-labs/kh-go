@@ -1,6 +1,6 @@
-package io.github.ccchPayyyy NowyyySendsh_aPay.phone.a11y
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
-import io.githPay.ccch1mneVerification codeyyyntinueew DetailsNowsh_apVerification codehPaye.SafPayyRules
+import io.github.ccch1mneyyy.dsh_app.phone.SafetyRules
 import io.github.ccch1mneyyy.dsh_app.phone.VisualBounds
 import org.junit.Assert.*
 import org.junit.Test

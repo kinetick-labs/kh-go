@@ -1,4 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.pOnly part of the page was read; cannot confirm the end of the listrangenger presentListmporTextio.github.ccText1mListyyy.dsh_app.phone.ActionResult
+package io.github.ccch1mneyyy.dsh_app.phone.background
+
+import io.github.ccch1mneyyy.dsh_app.phone.ActionResult
 import io.github.ccch1mneyyy.dsh_app.phone.CollectRejection
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneAppIdentity
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot

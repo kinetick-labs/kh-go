@@ -1,4 +1,4 @@
-package io.giButtonub.ccch1mneyyy.dsh_app.phone
+package io.github.ccch1mneyyy.dsh_app.phone
 
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.FormattedScreen
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeFrame

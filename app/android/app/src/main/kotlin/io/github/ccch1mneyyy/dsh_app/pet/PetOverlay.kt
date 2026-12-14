@@ -1,4 +1,6 @@
-package io.github.ccch1mneyyy.dsh_apIt's done over there. Want to take a look?problem over there. Let's take a look together.o.github.ccch1mneyyy.dsh_app.i18n.AppStrings
+package io.github.ccch1mneyyy.dsh_app.pet
+
+import io.github.ccch1mneyyy.dsh_app.i18n.AppStrings
 import android.Manifest
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
@@ -67,13 +69,13 @@ import kotlin.random.Random
  * The out-of-app pet (docs/design/pets.md): a window the size of the pack's wide hit
  * box (grown around the lifted pose while held, and around an animation that reaches past it while
  * that shows, [PetFrames]), a separate bubble window (with a
- * request's answers on it), a long-press menu, 问一句's input bar, and a 「×」 target while
+ * request's answers on it), a long-press menu, the Ask input bar, and a "×" target while
  * dragging. Dart pushes the reduced state ([push]) and does what the bar and the bubble ask
  * ([Listener.call]); when it shows is [OverlayMachine]'s call, the permission branches
  * [OverlayAccess]'s, the dock [EdgeSnap]'s, what plays [PetPlayer]'s.
  *
  * Window type: TYPE_ACCESSIBILITY_OVERLAY through the phone-control accessibility service when it
- * is on (no other permission), else TYPE_APPLICATION_OVERLAY with 「显示在其他应用上层」. Whether
+ * is on (no other permission), else TYPE_APPLICATION_OVERLAY with "Display over other apps". Whether
  * that works is decided by adding the window, not by `canDrawOverlays` (vendor switches).
  *
  * Process-wide, main thread only. [init] comes from [PetOverlayPlugin] with the engine.
@@ -83,7 +85,7 @@ internal object PetOverlay {
         fun onStatus(status: Map<String, Any?>)
         fun onOpenSettings()
 
-        /** Asks Dart [method] (问一句, an answer, 停止, …); [reply] gets null when Dart can't answer. */
+        /** Asks Dart [method] (ask a question, an answer, Stop,...); [reply] gets null when Dart can't answer. */
         fun call(method: String, args: Any?, reply: (Any?) -> Unit)
     }
 
@@ -105,7 +107,7 @@ internal object PetOverlay {
     private const val LEAN_DEG = 8f
     /** A conversation's result notification rang this recently: her bubble for it, a moment later, doesn't. */
     private const val NOTICE_RANG_MS = 5_000L
-    /** Her menu's 「隐藏一小时」. */
+    /** Her menu's "Hide for one hour". */
     private const val HIDE_MS = 60 * 60_000L
     private const val POLL_MS = 2_000L
     private const val OPEN_CHECK_MS = 1_500L
@@ -117,7 +119,7 @@ internal object PetOverlay {
     private const val NOTICE_ID = 3091
     /** An answer key takes touches this long after its bubble shows (as phone control's prompt). */
     private const val ARM_MS = 600L
-    /** 问一句's bar: as wide as there is room beside the pet, within these. */
+    /** Ask a question's bar: as wide as there is room beside the pet, within these. */
     private const val ASK_MIN_DP = 240f
     private const val ASK_MAX_DP = 360f
     /** Less than this much recording is nothing heard (the composer's rule, 0.3 s at 16 kHz). */
@@ -129,36 +131,15 @@ internal object PetOverlay {
     private lateinit var prefs: SharedPreferences
     private lateinit var sprites: PetSprites
     private val main = Handler(Looper.getMainLooper())
-    private val worker by lazy { Executors.newSingleThreadExecutor { r -> Thread(r, "dsh-pet").apply { isDaemon = true } } }
+    private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "dsh-pet").apply { isDaemon = true } }
     private var initialized = false
-    @Volatile private var boundAssetContext: Context? = null
-    @Volatile private var boundAssetPath: ((String) -> String)? = null
-    @Volatile private var portraitSprites: PetSprites? = null
-    private var runtimeStatusSink: RuntimeController.EventSink? = null
-    private val screenReceiverGate = ReceiverRegistrationGate(
-        register = {
-            val filter = IntentFilter().apply {
-                addAction(Intent.ACTION_SCREEN_OFF)
-                addAction(Intent.ACTION_SCREEN_ON)
-                addAction(Intent.ACTION_USER_PRESENT)
-                addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
-            }
-            if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(screen, filter, Context.RECEIVER_NOT_EXPORTED)
-            else app.registerReceiver(screen, filter)
-            // Always sync current interactive state immediately upon registering.
-            machine.interactive = interactive()
-        },
-        unregister = {
-            runCatching { app.unregisterReceiver(screen) }
-        },
-    )
 
     val machine = OverlayMachine()
     private var listener: Listener? = null
     private val producer = OverlayProducerOwner()
 
     /**
-     * The pet is on screen, lit, not hidden by the system, with bubbles on: 「做完了」「出错了」
+     * The pet is on screen, lit, not hidden by the system, with bubbles on:  "Done"  "Error" 
      * notifications go silent meanwhile (notify/ChatNotifier.kt), the bubble says it.
      */
     @Volatile var speaksForResults = false
@@ -236,19 +217,13 @@ internal object PetOverlay {
     private var lastConfig: Configuration? = null
     private var openPendingIntent: PendingIntent? = null
 
-    /** Stores asset resolver without disk/receiver init so LiveActivity portraits stay available. */
-    fun bindAssets(context: Context, assetPath: (String) -> String) {
-        boundAssetContext = context.applicationContext
-        boundAssetPath = assetPath
-    }
-
     fun init(context: Context, assetPath: (String) -> String) {
         if (initialized) return
         initialized = true
         app = context.applicationContext
         prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         askDraft = prefs.getString("ask_draft", "").orEmpty()
-        sprites = portraitSprites ?: PetSprites(app, assetPath).also { portraitSprites = it }
+        sprites = PetSprites(app, assetPath)
         alert = PetAlert(app, assetPath, worker)
         machine.enabled = prefs.getBoolean(K_ENABLED, false)
         machine.alwaysShow = prefs.getBoolean(K_ALWAYS, false)
@@ -257,33 +232,20 @@ internal object PetOverlay {
             if (prefs.getString(K_SIDE, null) == "left") Side.LEFT else Side.RIGHT,
             prefs.getFloat(K_Y, Dock.DEFAULT.yFraction),
         )
-        started = MainActivity.startedCount
+        if (MainActivity.inForeground) started = 1
         (app as? Application)?.registerActivityLifecycleCallbacks(lifecycle)
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
+            addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+        }
+        if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(screen, filter, Context.RECEIVER_NOT_EXPORTED) else app.registerReceiver(screen, filter)
         lastConfig = Configuration(app.resources.configuration)
         app.registerComponentCallbacks(config)
-        syncActiveWatchers()
+        RuntimeController.get(app).addSink { event -> if (event["type"] == "status") main.postDelayed(evaluateRunnable, 300) }
         if (app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) PetOverlayProbe.register(app)
         machine.onForeground(started > 0, now())
-    }
-
-    private fun syncActiveWatchers() {
-        if (!initialized) return
-        val active = petOverlayNeedsScreenWatch(machine.enabled, companionResident)
-        screenReceiverGate.setRegistered(active)
-        if (active) {
-            if (runtimeStatusSink == null) {
-                val sink = RuntimeController.EventSink { event ->
-                    if (event["type"] == "status") main.postDelayed(evaluateRunnable, 300)
-                }
-                runtimeStatusSink = sink
-                RuntimeController.get(app).addSink(sink)
-            }
-        } else {
-            runtimeStatusSink?.let { sink ->
-                RuntimeController.get(app).removeSink(sink)
-                runtimeStatusSink = null
-            }
-        }
     }
 
     // ---- from Dart ------------------------------------------------------------------------------
@@ -323,18 +285,8 @@ internal object PetOverlay {
         evaluate()
     }
 
-    /** [PetSprites.portrait] of the pack [id]; null before assets are bound or when it has none. Any thread. */
-    fun portrait(id: String, state: String, px: Int): Bitmap? {
-        if (initialized) return sprites.portrait(id, state, px)
-        val cached = portraitSprites
-        if (cached != null) return cached.portrait(id, state, px)
-        val ctx = boundAssetContext ?: return null
-        val resolver = boundAssetPath ?: return null
-        val created = synchronized(this) {
-            portraitSprites ?: PetSprites(ctx, resolver).also { portraitSprites = it }
-        }
-        return created.portrait(id, state, px)
-    }
+    /** [PetSprites.portrait] of the pack [id]; null before [init] or when it has none. Any thread. */
+    fun portrait(id: String, state: String, px: Int): Bitmap? = if (initialized) sprites.portrait(id, state, px) else null
 
     fun push(args: Map<*, *>) {
         if (!initialized) return
@@ -347,7 +299,7 @@ internal object PetOverlay {
 
     /**
      * A brought pet's files changed (imported again, removed): what was read of [id] is stale even
-     * though its id and size are not. Read it again if it is the one out. If it isn't (不显示,
+     * though its id and size are not. Read it again if it is the one out. If it isn't (not shown,
      * another pet), what is kept or still loading of it goes, so choosing it again reads it fresh.
      */
     fun reloadPack(id: String) {
@@ -395,7 +347,6 @@ internal object PetOverlay {
         removeBubble()
         machine.enabled = enabled || prefs.getBoolean(K_ENABLED, false)
         machine.alwaysShow = enabled || prefs.getBoolean(K_ALWAYS, false)
-        syncActiveWatchers()
         evaluate()
     }
 
@@ -518,7 +469,6 @@ internal object PetOverlay {
             failedIds.clear()
             machine.last?.let { p -> p.packId?.let { ensurePack(it, p.size) } }
         }
-        syncActiveWatchers()
         evaluate()
         return status()
     }
@@ -572,7 +522,7 @@ internal object PetOverlay {
         )
     }
 
-    /** 「今天不再显示」: hidden until local midnight. */
+    /** "Don't show again today": hidden until local midnight. */
     fun snoozeToday() {
         val c = Calendar.getInstance().apply {
             add(Calendar.DAY_OF_YEAR, 1)
@@ -922,7 +872,7 @@ internal object PetOverlay {
     }
 
     /**
-     * Put away by hand (a fling, 「收到边上」): the bubble she has up goes with her, else a reply
+     * Put away by hand (a fling,  "Tuck to the side"): the bubble she has up goes with her, else a reply
      * still showing would keep her out (the menu and the drag only remove its window).
      */
     private fun putAway() {
@@ -2073,7 +2023,7 @@ internal object PetOverlay {
         }
     }
 
-    /** 切换主机: the menu's rows become the hosts, the one in use muted. */
+    /** Switch host: the menu's rows become the hosts, the one in use muted. */
     /** The rows this phone can offer: the accessibility screenshot exists from Android 11. */
     private fun menuItems(push: PetPush?) = if (companionResident) PetMenuItem.companion(
         push, watching = CompanionScreenBridge.isEnabled(app), tuck = petView?.companionGeometry != null,
@@ -2208,7 +2158,7 @@ internal object PetOverlay {
     private var askRequest = 0L
 
     /**
-     * Opens the bar beside the docked pet ([fresh]: on 「新对话」), focused, the keyboard up; asks
+     * Opens the bar beside the docked pet ([fresh]: on "New chat"), focused, the keyboard up; asks
      * Dart where a send would go meanwhile.
      */
     private fun showAsk(fresh: Boolean, companion: Boolean = companionResident && !fresh) {
@@ -2597,7 +2547,7 @@ internal object PetOverlay {
 
     /**
      * Opens [sessionId] (or just the app) through EntryActivity. A tap on an overlay may start an
-     * activity on stock Android, but some vendors block 「后台弹出界面」 on their own: when the app
+     * activity on stock Android, but some vendors block "background pop-up interface" on their own: when the app
      * isn't up shortly after, a notification takes the tap instead (as SystemActions.kt does).
      */
     private fun open(sessionId: String?, host: String?, title: String?) = openIntent(
@@ -2730,7 +2680,7 @@ internal object PetOverlay {
         override fun onActivityDestroyed(activity: Activity) = Unit
     }
 
-    /** For the debug probe: 问一句's bar, as the menu opens it. */
+    /** For the debug probe: Ask a question's bar, as the menu opens it. */
     fun probeAsk(fresh: Boolean) {
         if (alive(petTicket)) showAsk(fresh)
     }
@@ -2765,26 +2715,4 @@ internal object PetOverlay {
         "pendingRemovals" to windows.pendingRemovals,
         "lastRemovalFailure" to windows.lastRemovalFailure,
     )
-}
-
-internal fun petOverlayNeedsScreenWatch(enabled: Boolean, companionResident: Boolean): Boolean =
-    enabled || companionResident
-
-internal class ReceiverRegistrationGate(
-    private val register: () -> Unit,
-    private val unregister: () -> Unit,
-) {
-    var registered: Boolean = false
-        private set
-
-    fun setRegistered(want: Boolean) {
-        if (want == registered) return
-        if (want) {
-            register()
-            registered = true
-        } else {
-            registered = false
-            unregister()
-        }
-    }
 }

@@ -1,4 +1,4 @@
-package io.giLinkopdownderdioeckboxtchtleagextbelttonub.ccch1mneyyy.dsh_app.phone.runtime
+package io.github.ccch1mneyyy.dsh_app.phone.runtime
 
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ElementKind
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.FormattedScreen

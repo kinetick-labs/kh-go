@@ -1,4 +1,6 @@
-package io.githLegal contentcch1mneyyy.dsh_app.phoScreenshots not allowedcreenshot attached this time card ****»enshot attached this timeontentt org.junit.Assert.*
+package io.github.ccch1mneyyy.dsh_app.phone
+
+import org.junit.Assert.*
 import org.junit.Test
 
 class SafetyGateImageSourcesTest {

@@ -1,4 +1,4 @@
-package io.github.ccchOn-device text recognition is offsh_app.phone.a11y
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
 import org.junit.Assert.*
 import org.junit.Test

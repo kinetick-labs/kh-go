@@ -1,7 +1,7 @@
-package io.github.ccch1mneyyySearch_2_app.phSearch_2skiQuerys
+package io.github.ccch1mneyyy.dsh_app.phone.skills
 
-import io.github.cSearch_2mneyyy.dsh_app.phSearch_2Json
-impoSearch_2o.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
+import io.github.ccch1mneyyy.dsh_app.phone.Json
+import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PhonePlan
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PhonePlanResult
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PlanAction

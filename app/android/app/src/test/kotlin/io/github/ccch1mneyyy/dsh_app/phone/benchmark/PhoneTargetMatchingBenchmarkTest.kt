@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.Read 2 pagesp.phScreen s2t confirm plan completion yeteSwipe downchChangedrk
+package io.github.ccch1mneyyy.dsh_app.phone.benchmark
 
-import io.github.ccch1mScreen s3.dsh_app.phone.Json
+import io.github.ccch1mneyyy.dsh_app.phone.Json
 import io.github.ccch1mneyyy.dsh_app.phone.ToolOutput
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.Box
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.Scroll

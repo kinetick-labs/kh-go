@@ -1,5 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.companion
-Your verification code is １２３４５６unit.Assert.*
+
+import org.junit.Assert.*
 import org.junit.Test
 
 class NoticeInboxTest {

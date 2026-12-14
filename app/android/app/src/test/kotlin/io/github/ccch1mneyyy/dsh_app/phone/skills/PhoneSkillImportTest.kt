@@ -1,4 +1,7 @@
-package io.github.Forward chat history to multiple groupsou need to forward messages.ource chat.d existing messages in the chat app.ppPrivate groupone.skForward existing messages in the chat app.jForward existing messages in the chat app.ce chatProcessn source chat.ource chatEdit source chatdit source chatr password.junit.Assert.*
+package io.github.ccch1mneyyy.dsh_app.phone.skills
+
+import java.io.File
+import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -22,20 +25,20 @@ class PhoneSkillImportTest {
         user-invocable: true
         ---
 
-        ## 前提
-        打开源聊天。
+        ## Prerequisites
+        Open the source chat.
 
-        ## 流程
-        选中消息，核对目标群再确认。
+        ## Steps
+        Select messages, verify the target group, then confirm.
 
-        ## 容易出错的地方
-        不要猜群名，例如「私人群」。
+        ## Common pitfalls
+        Don't guess group names, e.g. "private group".
 
-        ## 怎样算办成
-        逐群核对结果。
+        ## How to know it worked
+        Verify the result for each group.
 
-        ## 什么时候停下交给你
-        目标不明时停下。
+        ## When to stop and hand off to you
+        Stop when the target is unclear.
     """.trimIndent()
 
     private fun store(): PhoneSkillStore {

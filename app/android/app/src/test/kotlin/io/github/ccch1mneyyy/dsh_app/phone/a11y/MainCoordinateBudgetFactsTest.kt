@@ -1,7 +1,7 @@
-package io.github.ccchGeneral descriptionnePayy.dshSendBank card ****1111»
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
-import io.githPayntinuenfirm payment ¥23.50ion codecPaymneyyDeletedshContinueontinueontinueontinuephone.SafeMore optionslPay
-impContinuet io.github.ccch1mneyyy.dsh_app.phone.VisualBounds
+import io.github.ccch1mneyyy.dsh_app.phone.SafetyRules
+import io.github.ccch1mneyyy.dsh_app.phone.VisualBounds
 import org.junit.Assert.*
 import org.junit.Test
 

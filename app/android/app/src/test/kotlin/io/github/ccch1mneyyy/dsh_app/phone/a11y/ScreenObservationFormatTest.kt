@@ -1,4 +1,7 @@
-package io.github.ccch1mneyySenddsh_appKeyboard status unknownard hiddenndherSame as s1, number unchanged）umber unchanged）umber unchanged）umber unchanged）, number unchanged）umber unchanged）ed|BusySwipe up[1]Northorth Northorth|Gateected|Busyth|Gateelected|Busyrd|GatetNorthA«Bank card ****1111» codeate|NorththNorthtemsyNorthocusedNorthate|cardcardGated|Gaterd shown.junit.Test
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
+
+import org.junit.Assert.*
+import org.junit.Test
 
 class ScreenObservationFormatTest {
     private val frame = Box(0, 0, 400, 800)

@@ -1,6 +1,7 @@
-package io.github.cccEnd6 more adjustments across 2 paths，details omitted。ontentience Park Storerch contentce Park StoreneseTargetuteg routearchtLoadingoint
+package io.github.ccch1mneyyy.dsh_app.phone.runtime
 
-Chinesealking routeestinationading Loadinggithub.ccSearch1mneyyy.dshLoading}）；timeout_ms adjusted from 0 to 1（range 1..60000）ub.ccch1mneyyy.dsh_app.phone.PhoneAction
+import io.github.ccch1mneyyy.dsh_app.phone.Json
+import io.github.ccch1mneyyy.dsh_app.phone.PhoneAction
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
 import java.io.File
 import org.junit.Assert.*
@@ -56,13 +57,13 @@ class PhonePlanParserTest {
     }
 
     @Test fun parsesEveryConditionAndCommonStepOption() {
-        val parsed = PhonePlanParser.parse("""{"steps":[{"do":"read","optional":true,"timeout_ms":100,
+        val parsed = PhonePlanParser.parse('''{"steps":[{"do":"read","optional":true,"timeout_ms":100,
           "expect":{"all":[
             {"exists":{"role":"tab"}}, {"gone":{"text":"加载中"}}, {"app":"com.example"},
             {"changed":true}, {"text_equals":{"on":{"role":"input"},"text":""}},
             {"any":[{"app":"com.example.a"},{"app":"com.example.b"}]}
           ]}
-        }]}""")
+        }]}''')
         val step = parsed.steps.single()
         assertTrue(step.optional)
         assertEquals(100L, step.timeoutMs)

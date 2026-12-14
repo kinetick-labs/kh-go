@@ -1,4 +1,4 @@
-package io.github.ccchAmneyyy.dsh_app.phone.A11y
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.*

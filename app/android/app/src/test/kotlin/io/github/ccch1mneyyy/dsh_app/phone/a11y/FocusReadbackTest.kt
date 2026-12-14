@@ -1,6 +1,6 @@
-package io.github.ccAABBAABBCDdsh_app.phone.Front A Middle B Backdle By
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
-A Middle Bort orB😀CiddleunMiddlet.AMiddlesert.assertEquals
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.FocusReadback.Kind
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.FocusReadback.Result

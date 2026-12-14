@@ -6,7 +6,7 @@ package io.github.ccch1mneyyy.dsh_app.runtime
  * screens from the background".
  *
  * On these ROMs a foreground service is not enough: vivo, for one, cuts the app's network as
- * soon as it leaves the screen unless 「允许后台高耗电」 is on (confirmed on OriginOS 16). The
+ * soon as it leaves the screen unless "Allow high power consumption in the background" is on (confirmed on OriginOS 16). The
  * pages below are the vendors' own activities, reverse-engineered and liable to move between ROM
  * versions, so each is tried only if it resolves and is exported, and the app's system details
  * page (which links to the same switches on all of them) is the fallback.
@@ -29,13 +29,13 @@ object VendorSettings {
 
     /** A maker's switch, as the Dart side names it on the wire. */
     enum class Switch(val wire: String) {
-        /** 允许后台高耗电 (vivo), 省电策略 (Xiaomi), 应用启动管理 (Huawei, Honor), 后台行为 (OPPO). */
+        /** Allow high power consumption in background (vivo), power-saving policy (Xiaomi), app launch management (Huawei, Honor), background behavior (OPPO). */
         BACKGROUND("background"),
 
-        /** 自启动. */
+        /** Auto-start. */
         AUTOSTART("autostart"),
 
-        /** 后台弹出界面: phone control brings the app back after a task. */
+        /** Background pop-up windows: phone control brings the app back after a task. */
         POPUP("popup");
 
         companion object {
@@ -76,7 +76,7 @@ object VendorSettings {
 
     /**
      * Vendor pages to try for [switch], best first; empty: the app's details page. OPPO and
-     * Samsung keep their switches there; Huawei's and Honor's 应用启动管理 holds start-up and
+     * Samsung keep their switches there; Huawei's and Honor's App launch management holds start-up and
      * background running in one place, so they have no separate auto-start page.
      */
     fun pages(vendor: String?, switch: Switch = Switch.BACKGROUND): List<Page> = when (vendor) {

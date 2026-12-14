@@ -1,7 +1,7 @@
 package io.github.ccch1mneyyy.dsh_app.pet
 
 import android.os.Handler
-Ohmport android.os.Looper
+import android.os.Looper
 import android.os.SystemClock
 import android.test.InstrumentationTestCase
 import io.flutter.embedding.engine.loader.ApplicationInfoLoader

@@ -1,8 +1,9 @@
 package io.github.ccch1mneyyy.dsh_app.phone
 
-import org.junit.Assert.*Paymport org.junit.Test
+import org.junit.Assert.*
+import org.junit.Test
 
-Passwordass VisualTargetsTest {
+class VisualTargetsTest {
     private val viewport = VisualBounds(0, 0, 720, 1600)
     private fun root(children: Int = 1) = VisualNode(-1, "android.widget.FrameLayout", viewport,
         true, true, false, false, children, false, false, false, false, false, null, null, null, null)

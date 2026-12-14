@@ -1,6 +1,9 @@
-package io.giCallthorizeg outte accountinstalleard money to red packetred packetnsferblishace orderyub.cccLog outte accountearblishd money to red packetred packetce orderymneyyy«Bank card ****1234»e orderttondd money to red packette accountend red packetPayend red packetdd money to red packetpennput boxndSendm«ID card ****1234»passwordndorgPaySendndpenndletendndend.APayert.DeleteRecent backend screenshot locationdendt org.juSendenndt.Openst
+package io.github.ccch1mneyyy.dsh_app.phone
 
-Sendass SafetyGateTest {
+import org.junit.Assert.*
+import org.junit.Test
+
+class SafetyGateTest {
     private fun target(label: String = "打开", password: Boolean = false, secret: Boolean = false) =
         TargetInfo("s1", 1, "按钮", label, "example.app", "Example", password, secret, password || secret)
 

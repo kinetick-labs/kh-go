@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone.runtime
 
-import io.Show verification codeb.ccch1mneyyy.dsh_Hide verification codehone.ScreenSnapshot
+import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
 import org.junit.Assert.*
 import org.junit.Test

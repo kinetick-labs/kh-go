@@ -56,7 +56,7 @@ class MainActivity : FlutterActivity() {
     /**
      * This activity's own <meta-data> (normal theme, Flutter deep linking off), whichever launcher
      * alias opened it: Flutter reads it for getComponentName(), which is the alias — that has
-     * none of it, and is disabled once the user picks another 桌面图标 (icons/).
+     * none of it, and is disabled once the user picks another home-screen icon (icons/).
      */
     override fun getMetaData(): Bundle? =
         packageManager.getActivityInfo(ComponentName(this, MainActivity::class.java), PackageManager.GET_META_DATA).metaData
@@ -100,14 +100,12 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onStart() {
-        startedCount++
         super.onStart()
         RemoteBackgroundService.onHostStarted(applicationContext)
         AndroidBackgroundProtection.get(this).setAppVisible(true)
     }
 
     override fun onStop() {
-        startedCount = (startedCount - 1).coerceAtLeast(0)
         RemoteBackgroundService.onHostStopped()
         AndroidBackgroundProtection.get(this).setAppVisible(false)
         super.onStop()
@@ -117,10 +115,8 @@ class MainActivity : FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
-        io.github.ccch1mneyyy.dsh_app.companion.CompanionNoticesPlugin.refreshBindingIfEnabled(this)
-        io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundControl.peek()?.let { bg ->
-            (PhoneControl.peek()?.background ?: bg).restoreKeptChannel()
-        }
+        io.github.ccch1mneyyy.dsh_app.companion.CompanionNotices.get(this).refreshBinding()
+        io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundControl.get(applicationContext).restoreKeptChannel()
         PhoneControl.peek()?.onAppVisibilityChanged(resumed = true)
         inForeground = true
         // Another app may have been changed meanwhile.
@@ -134,7 +130,7 @@ class MainActivity : FlutterActivity() {
      * `preferredDisplayModeId = 0` means "no preference": the system picks, and its own
      * refresh-rate setting and power saving still decide. Apps that never ask stay at 60 or
      * 90 Hz on some 120 Hz phones (OriginOS, HyperOS, ColorOS); once an app does ask, those
-     * systems show their per-app switch as an in-app setting – hence the setting in 设置 › 性能.
+     * systems show their per-app switch as an in-app setting – hence the setting in Settings › Performance.
      *
      * auto: fastest mode while Flutter is producing frames, released after the last one.
      * max: pinned. system: never declared.
@@ -300,15 +296,8 @@ class MainActivity : FlutterActivity() {
         private const val ENGINE_ID = "dsh-main"
         private const val CALENDAR_PERMISSION_REQUEST = 441
 
-        /** 设置 › 性能 › 刷新率; the Flutter side owns the stored choice. */
+        /** Settings › Performance › Refresh rate; the Flutter side owns the stored choice. */
         private var refreshMode = "auto"
-
-        /** Number of started [MainActivity] instances (between onStart and onStop). */
-        @Volatile var startedCount = 0
-            private set
-
-        /** The activity is started (visible even while a dialog pauses it). */
-        val isStarted: Boolean get() = startedCount > 0
 
         /** The app is on screen (resumed). */
         @Volatile var inForeground = false

@@ -23,7 +23,7 @@ import io.github.ccch1mneyyy.dsh_app.nativemedia.SpeechGates
 import io.github.ccch1mneyyy.dsh_app.nativemedia.TurnPause
 
 /**
- * Speech audio for 朗读 and 语音通话: MethodChannel `dsh/speech` (lib/speech/speech_audio.dart).
+ * Speech audio for read-aloud and voice calls: MethodChannel `dsh/speech` (lib/speech/speech_audio.dart).
  *
  * Playback — one [PcmStream] at a time: `open` {id, rate, call, levels}, `write` {id, bytes} (answers
  * the bytes waiting to play, -1 when the stream is gone), `waiting` {id}, `end` {id}, `stop`. Opening a stream stops the one before. A `call` stream plays as voice
@@ -40,6 +40,7 @@ import io.github.ccch1mneyyy.dsh_app.nativemedia.TurnPause
  * `callError` {reason}. When the person speaks over a call stream with barge-in on, the stream is
  * stopped here before `speechStart` goes out, so the voice stops at once.
  */
+
 class SpeechPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler {
     private lateinit var methods: MethodChannel
     private lateinit var context: Context

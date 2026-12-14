@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.nativemedia
 
-/** How long a pause has to be before the person counts as done (通话设置 → 停顿多久算说完). */
+/** How long a pause has to be before the person counts as done (Call settings → How long a pause counts as finished). */
 enum class TurnPause(
     /** Quiet before the turn model's "done" is believed. */
     val doneMs: Int,

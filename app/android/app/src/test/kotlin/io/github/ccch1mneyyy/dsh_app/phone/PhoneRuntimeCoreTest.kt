@@ -1,4 +1,7 @@
-package io.github.cccStep 2tinuendContinuentinuentinuentinuentinuentinuentinuentinuentinuentinuentinuentinueontinueKeywordrcharcharchntinuentinueContinueontinuesContinueuse reviewtinuentinuearcharcharchntinuentinueontinuetesywordontinuentinuentinuentinuentinuetestestesntinuendes not existtinuentinuentinuentinuesswordontinuereen is still changingarch keywordste (auto-saved)ldtput fieldtnputntinueontinuentinuean't confirm completion yetfirm completion yetntinuentinuentinuentinueotherrcharcharcharcharcharchndarcharcharcharcharcharcharcharcharcharcharcharcharcharchntinuendntinuentinuentinuentinuendndmber unchanged）tinueocal OCR（s3）ntinueontinuendndontinueestinationarcharcharcharchywordentinuesswordntinueemarchontinuentinuentinuenput fieldtinueontinuentinueput complete (auto-saved)nfirm completion yetuentinuentinuendntinuentinueContinueyword two targets are still the samet tap confirmed by systemirstt action confirmed by systemtinuentinuext area area area areat confirm completion yetend」changed before confirmtinuentinuendmplete 2 stepsreen is still changingh inputinuen't confirm completion yetation number is no longer availablextn't confirm completion yetirmed by systemmed by systemend / submit this existing textword re-read screen is still incompleterdesarchenedtinuentinuext areainuehe two targets are still the sameser paused this taskinue inputnputot be autofilledinueis step's action confirmed by systemtt completeep doneot launch againscreen reads did not confirm the original app is in the foreground; it will not be launched again.tinuenput action confirmed by system stepsotesntinueis step's action confirmed by system tap confirmed by systemp confirmed by systemttntinuentinuentinuen't confirm completion yetore dispatch changed before confirmtinueoneput action confirmed by systemuentinuentinueiststneontinuentinuentinuentinuentinuentinuentinuearchontinuee returned page is still incompletesed this taskuextntinueemarcharcharcharcharcharcharcharcharchntinuentinueenduthorization number is no longer availableontinueememememememememememememememememememndarcharcharcharcharcharchtesemeywordrcharcharcharchotesnd to usertstststarchtestemntinuentinuentinuentinuentinueearcharchywordtistntinueot tapped, no input 2ntinueSearchep 2s step's action confirmed by systemrchstKeywordmentywordstinationarchontinueearchneeywordontinued not appearntinue inputtinuetesContinuete (auto-saved)entinuentinuetKeywordSendContinueontinueContinueneyyContinuedsh_app.phone.benchmark.ModelStep
+package io.github.ccch1mneyyy.dsh_app.phone
+
+import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
+import io.github.ccch1mneyyy.dsh_app.phone.benchmark.ModelStep
 import io.github.ccch1mneyyy.dsh_app.phone.benchmark.ScriptedPhoneModel
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.*
 import io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundDispatchObservation
@@ -834,7 +837,7 @@ class PhoneRuntimeCoreTest {
     @Test fun interjectedPartialInputKeepsTheDirectNoticeSeparateFromTheDriverReceipt() {
         for (screen in PhoneScreen.entries) Fixture().use { f ->
             val driver = if (screen == PhoneScreen.MAIN) f.main else f.background
-            val notes = listOf("暂停核对", "用户自己的第二段\n引号「原文」")
+            val notes = listOf("Pause verification", "The user's own second paragraph\nquoted "original text" ")
             driver.nodes = listOf(input())
             driver.completeRead = false
             driver.actionReceipt = ActionResult(true, "driver-private-target and input")
@@ -4109,7 +4112,7 @@ class PhoneRuntimeCoreTest {
             assertEquals(if (denyInput) "denied" else "done", result["outcome"])
             assertEquals(if (denyInput) 1 else 2, f.actions.size)
             assertEquals(2, f.prompts.size)
-            assertTrue(f.prompts[0].sentence.contains("点「发送」"))
+            assertTrue(f.prompts[0].sentence.contains("Tap "Send" "))
             assertTrue(f.prompts[1].sentence.contains("输入"))
         }
     }
@@ -5135,7 +5138,7 @@ class PhoneRuntimeCoreTest {
                     driver.nodes = listOf(UiNode(ref = 5, desc = "Items", scrollable = true,
                         bounds = bounds, children = listOf(button("row"))))
                     driver.collectRejection = rejection
-                    driver.collectReason = "原位置现在是「$matchLabel」，没有收集。"
+                    driver.collectReason = "The original position is now "$matchLabel"; nothing was collected."
                     driver.collectItems = listOf(bodyLabel)
                     driver.collectSources = setOf("sample.app")
                     driver.hiddenCollect = hidden
@@ -5177,7 +5180,7 @@ class PhoneRuntimeCoreTest {
                     driver.nodes = listOf(UiNode(ref = 5, desc = "Items", scrollable = true,
                         bounds = bounds, children = listOf(button("row"))))
                     driver.collectRejection = rejection
-                    driver.collectReason = "原位置现在是「$matchLabel」，没有收集。"
+                    driver.collectReason = "The original position is now "$matchLabel"; nothing was collected."
                     driver.collectSources = setOf("sample.app", "earlier.app")
                     if (denied != null) driver.afterCollect = {
                         // The batch and dispatch policies permit the diagnostic; final settlement revokes its source.
@@ -5748,7 +5751,7 @@ class PhoneRuntimeCoreTest {
             val result = f.run(tap("继续"))
             assertEquals("done", result["outcome"])
             assertEquals(notes, f.lastOutput!!.nativeInterjections)
-            assertEquals("完成 1 步\n" + notes.joinToString("\n") { "用户插话：「$it」" } +
+            assertEquals("Completed 1 step\n" + notes.joinToString("\n") { "User interjected: "$it"" } +
                 "\n\n${f.main.latest!!.snapshot.text}", f.lastOutput!!.text)
             assertFalse(f.lastOutput!!.text.contains("resolve_ms"))
             f.afterAction = {}
@@ -5764,7 +5767,7 @@ class PhoneRuntimeCoreTest {
             val out = f.core.call(PhoneToolCatalog.TAP, mapOf("text" to "继续"))
             assertFalse(out.isError)
             assertEquals(notes, out.nativeInterjections)
-            assertEquals(notes.joinToString("") { "用户插话：「$it」\n\n" } +
+            assertEquals(notes.joinToString("") { "User interjects: "$it"\n\n" } +
                 "Tap done\n\n${f.main.latest!!.snapshot.text}", out.text)
             f.afterAction = {}
             assertTrue(f.core.call(PhoneToolCatalog.TAP, mapOf("text" to "继续")).nativeInterjections.isEmpty())

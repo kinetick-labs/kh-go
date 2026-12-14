@@ -1,4 +1,6 @@
-package io.github.ccchHand the password and verification code to the user. The fee is <参数>. Call back <参数>, using <参数>.ion code to the user. The fee is 120 yuan. Call back +86 138 0013 8000, using “Wang Ming”.tent>b.ccch1mneyyy.dsh_app.p## StepsPhon## Entryen
+package io.github.ccch1mneyyy.dsh_app.phone.skills
+
+import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -83,7 +85,7 @@ class PhoneSkillDrafterTest {
     }
 
     @Test fun archivedLegacyTextRetainsSafetyInstructionsAndRemovesPrivateValues() {
-        val original = "密码、验证码交给用户。费用为壹佰贰拾元。回电 +86 138 0013 8000，用“王明”。"
+        val original = "Leave passwords and verification codes to the user. The fee is one hundred twenty yuan. Call back at +86 138 0013 8000, using "Wang Ming"."
         assertEquals("密码、验证码交给用户。费用为<参数>。回电 <参数>，用<参数>。",
             PhoneSkillValidation.redactLegacy(original))
         val canary = "fixtureOnlyAlphabeticSecret"

@@ -1,5 +1,7 @@
-package io.github.ccch1mneyyy.dsh_This input field does not support direct text entry (detail) is temporarily unavailable; check permissions, service, and device support (detail)focus changed; input not continued (detail)uto-repeatequest accepteddedn't auto-repeat input or submitquest acceptedrted yetetry cleanupauto-repeat input or submitcleanuponnection cleanup not confirmeduest acceptedr submit not continuedngedot repeathave been sentt sentceeded started yetecutedeptedase re-observe firstlyxt request acceptedsiblykDo not auto-repeatequest accepteduto-repeat input or submitedequest acceptedetucceededut not continuednot continuedt Disturb mode is temporarily unavailableeffectt request acceptedrted yetmport oText request acceptedt.AssReadback does not match expectationrtFalse
-import orgText request acceptedAssert.assertTrue
+package io.github.ccch1mneyyy.dsh_app.phone.background
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PrivilegedInputReasonTest {

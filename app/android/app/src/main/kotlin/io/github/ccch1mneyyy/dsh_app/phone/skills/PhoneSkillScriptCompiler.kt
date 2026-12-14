@@ -1,4 +1,6 @@
-package io.githThe execution record exceeds the retention limit for skill learning.contains optional steps that were not executed, so it cannot be learned from this execution.oes not match the original plan steps.on input or generated plan format is invalid. input residue, the selector has no usable literal attributes.ntains input fragments that cannot be parameterized. fully succeed, so no skill script was generated.tion record does not meet the compilation requirements.e literal locator results from the execution.value maps to multiple parameters, so it is unclear which one the literal attribute should reference. actually hold.n record and plan screens do not match, so they cannot be compiled into one plan.import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
+package io.github.ccch1mneyyy.dsh_app.phone.skills
+
+import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
 import io.github.ccch1mneyyy.dsh_app.phone.Json
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ScreenFormat
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.OpenTarget

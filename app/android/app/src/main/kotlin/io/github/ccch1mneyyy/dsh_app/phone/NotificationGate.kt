@@ -1,4 +1,5 @@
-package io.github.ccch1mneyyy.KH Go is operating · …
+package io.github.ccch1mneyyy.dsh_app.phone
+
 import io.github.ccch1mneyyy.dsh_app.i18n.AppStrings
 import android.app.Notification
 import android.app.NotificationChannel
@@ -20,7 +21,7 @@ import java.util.concurrent.atomic.AtomicReference
 
 /**
  * [UserGate] without the accessibility overlay: a heads-up notification with
- * 允许一次 / 拒绝 / 停止 (120 s → timeout), and for `handoff` 继续 / 停止.
+ * Allow once / Deny / Stop (120 s → timeout), and for `handoff` Continue / Stop.
  *
  * The buttons fire broadcasts to a receiver registered for this one question, under an action
  * name that carries a fresh random nonce. Shared presentations also bind that nonce to the

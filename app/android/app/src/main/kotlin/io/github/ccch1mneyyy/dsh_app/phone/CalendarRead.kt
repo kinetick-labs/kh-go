@@ -1,4 +1,7 @@
-packaCALENDAR_UNAVAILABLE: No Android calendar provider available to read.stem Digital Assistant, allow calendar access, or grant calendar access in Android app permissions.droid.content.ContentUris
+package io.github.ccch1mneyyy.dsh_app.phone
+
+import android.Manifest
+import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
 import android.provider.CalendarContract.Instances

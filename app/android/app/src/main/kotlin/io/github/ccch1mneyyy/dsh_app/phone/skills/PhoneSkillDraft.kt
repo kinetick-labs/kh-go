@@ -1,4 +1,6 @@
-package io.github.ccch1mVerify {{check_.pSendveckxteletebmitncelarchonfirmsTapped somewhere on the screenHomes Back the app specified by the userecentsOpen notification shade, do not judge task completion solely by the tool returning normal. History only shows the request was handed to the driver/system and returned as accepted;nd screeneyyy.dshMain screenpp.phone.PhoneScreen
+package io.github.ccch1mneyyy.dsh_app.phone.skills
+
+import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
 
 /** Explicit local rendering only. No model, filesystem, logger or automatic invocation. */
 object PhoneSkillDraft {
@@ -63,7 +65,7 @@ object PhoneSkillDraft {
     }
 
     private fun instruction(step: PhoneTaskTrace.Step, n: Int): String {
-        val target = step.anchor?.let { "固定动作词「${anchor(it)}」（仍须核对唯一目标）" } ?: "{{target_$n}}"
+        val target = step.anchor?.let { "Fixed action word "${anchor(it)}"  (still must verify a unique target)" } ?: "{{target_$n}}"
         return when (step.action) {
             PhoneTaskTrace.Action.OPEN_APP -> "打开用户指定的应用"
             PhoneTaskTrace.Action.TAP_XY -> "点了屏幕上的某处"

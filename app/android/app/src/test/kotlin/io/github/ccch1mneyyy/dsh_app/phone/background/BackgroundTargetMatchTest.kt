@@ -1,4 +1,6 @@
-package io.github.cccButtonight columnterrgettion|c=falseh_aCheckboxphLeft columnnterption|c=falselumnherntertherherhergrouListTargeterification codergetListother personOthererification codegiOption|c=falseer on screenListeyOther.dsh_aAnother personhone.a11y.DispatchTargetMatch
+package io.github.ccch1mneyyy.dsh_app.phone.background
+
+import io.github.ccch1mneyyy.dsh_app.phone.a11y.DispatchTargetMatch
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PlanSelector
 import org.junit.Assert.*
 import org.junit.Test

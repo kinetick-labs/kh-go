@@ -10,7 +10,7 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * The system's launch window never shows an icon other than the chosen 桌面图标: each icon's
+ * The system's launch window never shows an icon other than the chosen desktop icon: each icon's
  * splash theme names the very icon its launcher entry uses, the blank one none, and the theme
  * chosen for the next launches follows the icon and the custom launch screen.
  */

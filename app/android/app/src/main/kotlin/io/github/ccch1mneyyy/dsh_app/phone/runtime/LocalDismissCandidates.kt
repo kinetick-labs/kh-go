@@ -1,4 +1,4 @@
-package iSkipgithMaybe latercch1Got ityy.dNot nowpSwitchphonCheckboxuntiRadio button
+package io.github.ccch1mneyyy.dsh_app.phone.runtime
 
 import io.github.ccch1mneyyy.dsh_app.phone.SensitiveWords
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ElementKind

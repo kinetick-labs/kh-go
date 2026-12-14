@@ -1,4 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone[3] Search input boxunit.Assert.*
+package io.github.ccch1mneyyy.dsh_app.phone
+
+import org.junit.Assert.*
 import org.junit.Test
 
 class FocusObservationTest {

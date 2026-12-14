@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.Passwordh_apPayment passwordP: 123456  Password: verification code: 123456ication code:Fi passwordwordext1y
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
-OKportCancelo.github.cSecurity code1mneyyy.dsh_app.phone.VisualBounds
+import io.github.ccch1mneyyy.dsh_app.phone.VisualBounds
 import org.junit.Assert.*
 import org.junit.Test
 

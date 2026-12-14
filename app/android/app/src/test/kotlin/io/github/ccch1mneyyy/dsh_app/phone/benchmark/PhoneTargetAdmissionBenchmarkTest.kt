@@ -1,6 +1,6 @@
-package io.github.ccch1mneyPasswordDeletendeleteelete_app.phone.benchmark
+package io.github.ccch1mneyyy.dsh_app.phone.benchmark
 
-impDeleteome effects may already applyncompleteub.ccch1mnSendleteeletey.dsh_app.phone.*
+import io.github.ccch1mneyyy.dsh_app.phone.*
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PlanOutcome
 import org.junit.Assert.*
@@ -183,7 +183,7 @@ class PhoneTargetAdmissionBenchmarkTest {
             assertEquals(output.text, if (hidden) PlanOutcome.SENSITIVE else PlanOutcome.NOT_FOUND,
                 output.nativePlanResult!!.outcome)
             if (hidden) assertFalse(output.text, replacement in output.text)
-            else assertTrue(output.text, output.text.startsWith("原位置现在是「$replacement」"))
+            else assertTrue(output.text, output.text.startsWith("The original location is now "$replacement" "))
         }
     }
 

@@ -1,4 +1,7 @@
-package io.giEntered, but readback does not match: the field now contains 「Xiaoming 123456」. Not retried, not submitted; please see the new screen to decide the next step.mecknamehDo not re-enter to confirmred in 「formula」 matchdback matcheserification codeification codenconfirmedetry, no submitt readback mismatcht written backtry, no submitis now emptydble to confirmetry, no submithe field now containsack matchesyhe field now containsing 123456 to confirmetry, no submitry, no submitmatchesyhe field now containsred but readback mismatchiaominghuPasswordter SMS verification codengch1mnUnconfirmedcknameUnconfirmed_app.phone.Tar«Bank card ****1111» org.junit.AssPasswordt.*
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
+
+import io.github.ccch1mneyyy.dsh_app.phone.TargetInfo
+import org.junit.Assert.*
 import org.junit.Test
 
 /**
@@ -30,7 +33,7 @@ class ReadBackMismatchTest {
     @Test fun anOrdinaryFieldStillSaysWhatItHolds() {
         val nickname = field(hint = "昵称")
         assertEquals(
-            "已输入，但回读不一致：框里现在是「小明 123456」。没有重试，也没有提交；请看新屏幕决定下一步。",
+            "Entered, but the read-back does not match: the field now contains "Xiaoming 123456". Nothing was retried or submitted; look at the new screen to decide the next step.",
             MainScreenDriver.readBackMismatch("小明 123456", nickname),
         )
         assertTrue(MainScreenDriver.readBackMismatch("", nickname).contains("框里现在是空"))
@@ -57,14 +60,14 @@ class ReadBackMismatchTest {
     /** vivo's calculator display reads "" while it shows what was typed: empty is "cannot see". */
     @Test fun anEmptyReadBackIsUnconfirmedNotAMismatch() {
         val note = typedNote("formula", ReadBackMatch.EMPTY)
-        assertTrue(note, note.contains("已在「formula」输入"))
+        assertTrue(note, note.contains("Entered in "formula""))
         assertTrue(note, note.contains("无法确认"))
         assertTrue(note, note.contains("不要重复输入"))
         assertFalse(note, note.contains("回读一致"))
         assertFalse(note, note.contains("不一致"))
         // The note comes before any submit, so it never claims one either way.
         assertFalse(note, note.contains("提交"))
-        assertEquals("已在「formula」输入，回读一致。", typedNote("formula", ReadBackMatch.SAME))
+        assertEquals("Entered in "formula"; read-back matches.", typedNote("formula", ReadBackMatch.SAME))
     }
 
     @Test fun textThatWillBeSubmittedKeepsWordAndLineBoundaries() {

@@ -1,4 +1,4 @@
-package io.giReading this page's content is not allowed.nly part of the page was read; cannot confirm whether the list reached the end.result was obtained this time, so nothing was collected; please reselect on the new screen. no verifiable list target, so nothing was collected; please reselect on the new screen.s content is not allowed.ne.background
+package io.github.ccch1mneyyy.dsh_app.phone.background
 
 import io.github.ccch1mneyyy.dsh_app.phone.ActionResult
 import io.github.ccch1mneyyy.dsh_app.phone.CollectRejection

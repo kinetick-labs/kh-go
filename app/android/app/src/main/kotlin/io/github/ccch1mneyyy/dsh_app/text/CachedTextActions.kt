@@ -6,7 +6,7 @@ import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.text.ProcessTextPlugin
 
 /**
- * Other apps' text actions (翻译, 搜索…) for the selection toolbar, asked of [inner] once.
+ * Other apps' text actions (translate, search...) for the selection toolbar, asked of [inner] once.
  *
  * Flutter's SelectableRegion asks for them as it is created, and every chat message is one:
  * opening or scrolling a long conversation asked again for each message that came into view.

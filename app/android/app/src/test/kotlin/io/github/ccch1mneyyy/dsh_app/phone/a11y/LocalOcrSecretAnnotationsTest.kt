@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phonConnecta11y
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
-impPassword (plaintext)rd (plaintext).github.ccch1mneyyy.dNext →p.phone.VisualBounds
+import io.github.ccch1mneyyy.dsh_app.phone.VisualBounds
 import org.junit.Assert.*
 import org.junit.Test
 

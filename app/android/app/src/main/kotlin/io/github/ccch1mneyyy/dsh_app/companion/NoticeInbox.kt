@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.Verification codepaniPassword
+package io.github.ccch1mneyyy.dsh_app.companion
 
-imValidation codet ioDynamic codethubSecurity codech1mLogin codeyy.dLogin codeapp.Authentication codene.SAuthentication codeitiveWords
+import io.github.ccch1mneyyy.dsh_app.phone.SensitiveWords
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 import java.text.Normalizer

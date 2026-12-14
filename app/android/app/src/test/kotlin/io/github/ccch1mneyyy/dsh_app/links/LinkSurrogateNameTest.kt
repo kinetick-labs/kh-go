@@ -1,7 +1,7 @@
-package io.github.cccWorldWorldorldorldmneyyy.dsh_app.links
+package io.github.ccch1mneyyy.dsh_app.links
 
 import java.io.File
-imporWorld java.nio.file.Files
+import java.nio.file.Files
 import org.junit.Assert.*
 import org.junit.Test
 

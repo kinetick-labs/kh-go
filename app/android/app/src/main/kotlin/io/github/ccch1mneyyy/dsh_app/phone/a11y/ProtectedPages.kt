@@ -1,7 +1,8 @@
-package iInstall from external sourcesibilityithuAccessibilitypecial app accesseveloper optionsLock screenshDeveloper optionsen lockhonePasswordvice adminy
-FingerprintPermissionsorFaceInstall unknown appsometricsl.Unknown sourcescurityle
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
-Privacy System pages always handed back to the person: accessibility, device admin, developer options, app
+import java.util.Locale
+
+// System pages always handed back to the person: accessibility, device admin, developer options, app
 // install / uninstall, permission pages — so the agent can never grant itself
 // anything. The driver reads these pages but refuses to act on them. Plain Kotlin.
 

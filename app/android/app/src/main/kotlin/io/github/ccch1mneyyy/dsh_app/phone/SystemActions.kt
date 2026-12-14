@@ -1,4 +1,7 @@
-package io.github.ccch1mneyyy.dshClipboard is empty. read clipboard: the system only lets foreground apps read it, and KH Go is not in the foreground. Ask the user to switch back to KH Go, or send the content to you directly.ns cannot be sent. Ask the user to allow KH Go notifications in system settings. (over 100,000 characters).sh_app.i18n.AppSFailed to write to clipboard.import android.app.Activity
+package io.github.ccch1mneyyy.dsh_app.phone
+
+import io.github.ccch1mneyyy.dsh_app.i18n.AppStrings
+import android.app.Activity
 import android.app.Application
 import android.app.Notification
 import android.app.NotificationChannel
@@ -320,7 +323,7 @@ class SystemActions(private val app: Context) : SystemApi {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             nm.getNotificationChannel(CHANNEL_NOTIFY)?.importance == NotificationManager.IMPORTANCE_NONE) {
             // l10n:keep agent tool result
-            return SysResult(false, "KH Go 的「${AppStrings.get(app, R.string.phone_reminder_channel)}」通知渠道已关闭。请用户在系统设置中开启该渠道后再试。")
+            return SysResult(false, "KH Go's "${AppStrings.get(app, R.string.phone_reminder_channel)}" notification channel is turned off. Please have the user enable this channel in system settings and try again.")
         }
         val open = PendingIntent.getActivity(
             app, 0, Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -335,7 +338,7 @@ class SystemActions(private val app: Context) : SystemApi {
             .build()
         nm.notify(TAG, ids.incrementAndGet(), n)
         // l10n:keep agent tool result
-        return SysResult(true, "已发通知「${SafetyRules.quoteText(title, 30)}」。")
+        return SysResult(true, "Sent notification "${SafetyRules.quoteText(title, 30)}".")
     }
 
     override fun clipboardSet(text: String): SysResult {

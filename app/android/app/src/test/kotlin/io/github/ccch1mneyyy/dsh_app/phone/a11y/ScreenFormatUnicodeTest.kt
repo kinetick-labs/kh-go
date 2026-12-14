@@ -1,4 +1,6 @@
-package io.giAAub.cAch1mneyyy.dsA_aAp.pB/CnA.a11yAAimport io.github.ccch1mneyyy.dsh_app.phone.Json
+package io.github.ccch1mneyyy.dsh_app.phone.a11y
+
+import io.github.ccch1mneyyy.dsh_app.phone.Json
 import org.junit.Assert.*
 import org.junit.Test
 
