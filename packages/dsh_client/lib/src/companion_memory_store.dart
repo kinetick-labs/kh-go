@@ -1467,7 +1467,7 @@ class CompanionMemoryStore {
         !const ['real', 'story'].contains(scope) ||
         ((screenSaw != null || screenAppLabel != null) &&
             (role != 'assistant' || scope != 'real' || !id.startsWith('screen:'))) ||
-        (screenSaw != null && (screenSaw.trim() != screenSaw || screenSaw.runes.length > 20)) ||
+        (screenSaw != null && (screenSaw.trim() != screenSaw || screenSaw.runes.length > 80)) ||
         (zoneId != null && (zoneId.isEmpty || zoneId.trim() != zoneId)) ||
         (offsetSeconds != null &&
             (offsetSeconds < -64800 || offsetSeconds > 64800 || offsetSeconds ~/ 60 != offsetMinutes)) ||
@@ -2651,7 +2651,7 @@ class CompanionMemoryStore {
     return clause != original &&
         clause.isNotEmpty &&
         // A period before a digit is a decimal point (1.5), not a clause boundary.
-        text.split(RegExp(r'(?:[,,.;; \r\n]|\.(?!\p{Nd}))+', unicode: true)).any((part) => normalizeMemoryText(part) == clause);
+        text.split(RegExp(r'(?:[,.;\r\n]|\.(?!\p{Nd}))+', unicode: true)).any((part) => normalizeMemoryText(part) == clause);
   }
 
   List<MemoryRow> _sourceExcludedFacts(MemoryRow source) => (jsonDecode(
