@@ -6,8 +6,8 @@ import 'package:dsh_client/dsh_client.dart';
 import 'companion_notes_peer.dart';
 
 const compareSpokenExample =
-    'These two are my Draft A and Draft B for going on stage tomorrow. When the computer comes online, help me compare them once,'
-    'Before eight tonight, list at most three changes most worth rehearsing again. I am going to rehearse first; do not touch either original file.';
+    'These two are my Draft A and Draft B for going on stage tomorrow. When the computer comes online check it through for me once. '
+    'Before eight tonight list at most three changes most worth rehearsing again. I am going to rehearsal first; do not touch either original file.';
 final compareCapability = <String, Object?>{
   ...findCapability,
   'kinds': ['host.notes_to_todo', 'host.find_draft', 'host.compare_drafts'],

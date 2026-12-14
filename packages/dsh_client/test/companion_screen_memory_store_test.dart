@@ -650,7 +650,7 @@ void main() {
     final at = DateTime.fromMillisecondsSinceEpoch(now, isUtc: true);
     for (final request in ['older', 'later']) {
       expect(store.deferConfirmedHostReply(source: source, requestId: request, controlRevision: control,
-          text: '蓝灯$request。', saidAt: at), isTrue);
+          text: 'Blue light $request.', saidAt: at), isTrue);
     }
     final side = sqlite3.open('${store.databasePath}.screen-usage.sqlite');
     final fields = [store.archiveId, source['id'], 'older', source['source_rev'], control, '   ', now, 0];
@@ -659,7 +659,7 @@ void main() {
     side.close();
     say('user::next', 'I saw it too.', role: 'user');
     expect(store.messages().map((r) => r['id']), ['user::lamp', 'reply:user::lamp:later', 'user::next']);
-    expect(store.messages().where((r) => r['text'] == '蓝灯later。'), hasLength(1));
+    expect(store.messages().where((r) => r['text'] == 'Blue light later.'), hasLength(1));
   });
 
   test('a damaged Light reply table leaves other confirmed originals in receipt order', () {
@@ -753,7 +753,7 @@ void main() {
     restore();
     store.markRequestSent(id, observedAtMs: now);
     say('user::next', 'Anything else?', role: 'user');
-    expect(store.messages().where((row) => row['id'] == 'reply:user::lamp:$id').single['text'], '白灯亮了。');
+    expect(store.messages().where((row) => row['id'] == 'reply:user::lamp:$id').single['text'], 'The white light is on.');
   });
 
   test('readable originals keep their order when a locked usage journal reopens with a damaged table', () {
@@ -1797,7 +1797,7 @@ void main() {
       final id = requests.first;
       final journal = sqlite3.open('${store.databasePath}.screen-usage.sqlite');
       try {
-        journal.execute("UPDATE $table SET words='旧内容。' WHERE request_id=?", [id]);
+        journal.execute("UPDATE $table SET words='Old content.' WHERE request_id=?", [id]);
         if (repaired) {
           journal.execute('BEGIN');
           expect(journal.select('SELECT words FROM $table WHERE request_id=?', [id]).single['words'], 'Old content.');
@@ -1807,7 +1807,7 @@ void main() {
         expect(store.messages().map((row) => row['text']), ['Which side is the light on?', 'Port.']);
         if (repaired) {
           journal.execute('COMMIT');
-          journal.execute("UPDATE $table SET words='北岸。' WHERE request_id=?", [id]);
+          journal.execute("UPDATE $table SET words='North shore.' WHERE request_id=?", [id]);
         }
         say('user::again', 'Saw it.', role: 'user');
         expect(store.messages().map((row) => row['text']), ['Which side is the light on?', 'Port.', if (repaired) 'North shore.', 'Saw it.']);
@@ -1922,7 +1922,7 @@ void main() {
     test('a live callback respects the position of an authenticated legacy receipt ($kind)', () {
       final first = say('user::one', 'Where is the light?', role: 'user');
       final second = say('user::two', 'What about the boat?', role: 'user');
-      if (kind == 'old source') store.editMessage(id: 'user::two', expectedSourceRev: 1, text: '船在谁手里？');
+      if (kind == 'old source') store.editMessage(id: 'user::two', expectedSourceRev: 1, text: 'Who holds the boat?');
       final revision = store.archive['control_revision'] as int;
       final request = store.reserveRequest(
         category: 'chat',
@@ -2843,7 +2843,7 @@ void main() {
         }
         open();
         say('user::later', 'I saw it too.', role: 'user', offset: 0);
-        final words = ['河口有什么？', broken == 'shown_screen_lines' ? '岸边有一盏灯。' : '灯是蓝色的。', '我也看见了。'];
+        final words = ['What is at the river mouth?', broken == 'shown_screen_lines' ? 'There is a light on the shore.' : 'The light is blue.', 'I saw it too.'];
         for (var read = 0; read < 2; read++) {
           expect(store.messages().map((r) => r['text']), words);
           if (broken != 'shown_screen_lines') expect(store.screenMessageAnswered('screen::river'), isTrue);
@@ -3075,7 +3075,7 @@ void main() {
       test('shown original keeps display permission: delayed=$delayed, $permission', () {
         const id = 'screen::draw', words = 'There is a picture in the blue drawer.';
         final path = store.databasePath;
-        if (permission == 'unrelated edit') say('other', '另一条普通聊天。');
+        if (permission == 'unrelated edit') say('other', 'Another ordinary chat.');
         if (permission == 'off at display') store.setScreenMemoryEnabled(false);
         final line = (
           history: (id: store.archiveId, cutoff: store.archive['history_after_seq']! as int),
@@ -3184,7 +3184,7 @@ void main() {
   for (final action in ['edit', 'equivalent retired edit', 'changed retired edit', 'invalid retired edit', 'delete']) {
     test('a damaged screen text can be explicitly repaired or removed: $action', () {
       const id = 'screen::bad';
-      final correction = action == 'equivalent retired edit' ? 'lamp   亮了。' : '远处又亮起一盏灯。';
+      final correction = action == 'equivalent retired edit' ? 'lamp   is on.' : 'Another lamp lit up in the distance.';
       say(id, 'Lamp is on.');
       if (action.endsWith('retired edit')) {
         store.setScreenMemoryEnabled(false);
@@ -3232,8 +3232,8 @@ void main() {
         const fact = 'The lamp by the pier.', screen = 'screen::lamp';
         const left = 'The left bank🌉 lit up,', right = ', the right bank lit up.';
         final card = saveScreenFact('The lamp by the pier.');
-        final text = '$left栈桥$mark边的灯$right';
-        say(screen, '$left栈桥边的灯$right');
+        final text = '${left}The lamp by the$mark pier$right';
+        say(screen, '${left}The lamp by the pier$right');
         if (!editAfter) {
           store.editMessage(id: screen, expectedSourceRev: 1, text: text);
         }
@@ -3326,7 +3326,7 @@ void main() {
     test('maintenance reads displayed screen words and cites contiguous originals: cut=$cutLabel', () {
       const id = 'screen::dock', left = 'Pier🌉', right = 'lamp by the side.';
       final card = cutLabel ? saveScreenFact('Orange envelope.') : null;
-      final raw = cutLabel ? '$left【动作:抬头。橙色信封。低头】$right' : '【动作:点头】$left[emotion:happy]$right';
+      final raw = cutLabel ? '$left[action: look up. Orange envelope. Look down]$right' : '[action: nod]$left[emotion:happy]$right';
       say(id, 'The other side of the pier.');
       store.editMessage(id: id, expectedSourceRev: 1, text: raw);
       if (card != null) {
@@ -3355,14 +3355,14 @@ void main() {
     say('user::literal', raw, role: 'user');
     final batch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
     final entries = (extractionInput(batch, processedAtUtc: now)['source']! as List).cast<MemoryRow>();
-    expect(entries.singleWhere((row) => row['id'] == 'screen::dock')['quote_parts'], ['左🌉', '右。']);
+    expect(entries.singleWhere((row) => row['id'] == 'screen::dock')['quote_parts'], ['Left🌉', 'right.']);
     expect(entries.singleWhere((row) => row['id'] == 'user::literal')['text'], raw);
   });
 
   for (final storage in ['original bytes', 'invalid bytes', 'shorter bytes']) {
     test('a repaired screen source keeps a previously forgotten fact excluded: $storage', () {
       const id = 'screen::damaged', fact = 'Purple helmet.';
-      final row = say(id, '$fact灯塔亮了。');
+      final row = say(id, '${fact}The lighthouse lit up.');
       final old = jsonEncode([{
         'text': fact, 'after_seq': row['first_seq'], 'v19_rev': 1, 'v19_spans': [[0, fact.length]],
       }]);
@@ -3372,11 +3372,11 @@ void main() {
       } else if (storage == 'invalid bytes') {
         database.execute("UPDATE memory_messages SET text=x'FF80' WHERE id=?", [id]);
       } else {
-        database.execute("UPDATE memory_messages SET text=CAST(’short’ AS BLOB) WHERE id=?", [id]);
+        database.execute("UPDATE memory_messages SET text=CAST('short' AS BLOB) WHERE id=?", [id]);
       }
       store.close();
       open();
-      store.editMessage(id: id, expectedSourceRev: 1, text: '$fact窗边亮了蓝灯。');
+      store.editMessage(id: id, expectedSourceRev: 1, text: '${fact}A blue light lit up by the window.');
       final sources = (begin(claim(), role: character)['sources']! as List).cast<MemoryRow>();
       expect(sources.single['text'], contains('A blue light lit up by the window'));
       expect(sources.single['text'], isNot(contains('Purple helmet')));
@@ -3426,7 +3426,7 @@ void main() {
     test('screen response after restart crosses only an old invisible screen: $label', () {
       const visible = 'screen:room:lamp', user = 'user:room:answer';
       say(visible, 'A blue light came on at the door.', sourceHostKey: 'host:a');
-      say(intervening, label == 'other visible screen' ? '另一盏灯。' : '\u2060\u200b', sourceHostKey: 'host:a');
+      say(intervening, label == 'other visible screen' ? 'Another light.' : '\u2060\u200b', sourceHostKey: 'host:a');
       final first = begin(claim(), role: character);
       store.finishAgentMaintenance(turnId: first['id']! as String, complete: true);
       now += 3000;
@@ -3658,15 +3658,15 @@ void main() {
       final card = write(turn, 'save-whale', 'remember', {'collection': 'our_story', 'text': fact});
       expect(card.applied, isTrue);
       store.closeAgentTurn(turn['id']! as String);
-      say(screen, '鲸鱼，$rest');
+      say(screen, 'Whale, $rest');
       store.deleteCard(id: card.targetId!, expectedRowRev: 1);
       store.close();
       open();
       say('user:host:survives', 'There is another boat at the dock.', role: 'user');
       final sources = (begin(claim(), role: character)['sources']! as List).cast<MemoryRow>();
       expect(sources.map((row) => row['id']), [if (visible) screen, 'user:host:survives']);
-      if (visible) expect(sources.first['text'], '，$rest');
-      expect(store.messages().singleWhere((row) => row['id'] == screen)['text'], '鲸鱼，$rest');
+      if (visible) expect(sources.first['text'], ', $rest');
+      expect(store.messages().singleWhere((row) => row['id'] == screen)['text'], 'Whale, $rest');
     });
   }
 
@@ -3678,7 +3678,7 @@ void main() {
       );
       final card = write(turn, 'remember-whale', 'remember', {'collection': 'our_story', 'text': 'Whale'});
       store.closeAgentTurn(turn['id']! as String);
-      final screen = say('screen:host:old', '鲸鱼，\u2060');
+      final screen = say('screen:host:old', 'Whale, \u2060');
       store.deleteCard(id: card.targetId!, expectedRowRev: 1);
       // Earlier writers retained the exclusions but left this event pending.
       database.execute("UPDATE memory_events SET state='pending', reason=NULL WHERE seq=?", [screen['event_seq']]);
@@ -3720,7 +3720,7 @@ void main() {
         'collection': collection,
         'kind': 'fact',
         'text': 'Someone on the screen lives in Shanghai.',
-        if (collection == 'person') 'aliases': ['某个人'],
+        if (collection == 'person') 'aliases': ['Someone'],
       });
       expect(rejected.code, 'source_wrong_domain');
     }
@@ -3753,14 +3753,14 @@ void main() {
     ('ma\u0301', 'ma\u0301\u0323', null),
     ('ma', 'má', null),
     ('má', 'ma\u0301', null),
-    ('ma', '${'。' * 17}ma\u0301', null),
-    ('ma', 'MA', '读到\n。读完了。'),
-    ('ma', '\u0301ma', '读到 \u0301\n。读完了。'),
-    ('ma', 'a\u0301，ma', '读到 a\u0301，\n。读完了。'),
-    ('ma', 'ma\u0301，ma', '读到 ma\u0301，\n。读完了。'),
-    ('ma\u0301', 'ma\u0301', '读到\n。读完了。'),
-    ('ma', 'Mountainma', '读到 山\n。读完了。'),
-    ('ma', '🏔️ma', '读到 🏔️\n。读完了。'),
+    ('ma', '${'.' * 17}ma\u0301', null),
+    ('ma', 'MA', 'Read\n. Done reading.'),
+    ('ma', '\u0301ma', 'Read \u0301\n. Done reading.'),
+    ('ma', 'a\u0301, ma', 'Read a\u0301,\n. Done reading.'),
+    ('ma', 'ma\u0301, ma', 'Read ma\u0301,\n. Done reading.'),
+    ('ma\u0301', 'ma\u0301', 'Read\n. Done reading.'),
+    ('ma', 'Mountainma', 'Read Mountain\n. Done reading.'),
+    ('ma', '🏔️ma', 'Read 🏔️\n. Done reading.'),
     ('1', '1.5', null),
   ]) {
     test('forgotten Latin words with combining marks after reopen: $fact in $detail', () {
@@ -3771,7 +3771,7 @@ void main() {
       final card = write(turn, 'save-word', 'remember', {'collection': 'our_story', 'text': fact});
       expect(card.applied, isTrue);
       store.closeAgentTurn(turn['id']! as String);
-      final spoken = '读到 $detail。读完了。';
+      final spoken = 'Read $detail. Done reading.';
       final screen = store.submitMessage(
         id: 'screen:host:word', sessionId: 'light:screen', role: 'assistant', text: spoken,
         characterId: character, saidAtUtc: ++now, offsetMinutes: 0, screenSaw: detail, screenAppLabel: detail,
@@ -3800,20 +3800,20 @@ void main() {
     ('I like tea.', '“I like tea!\u2028”', true),
     ('I like tea.', '《“I like tea! ”》', true),
     ('I like tea.', '15"I like tea! "', true),
-    (timing, 'Subtitle ’This part took 1.5 seconds!’', false),
-    (timing, 'Dialogue ’This part took 1.5 seconds?’', false),
-    (timing, 'Dialogue ’This part took 1.5 seconds!’', false),
-    (timing, '片名《「这段用时1.5秒！」》', true),
-    (timing, 'Dialogue ’This part took 1.50 seconds!’', true),
-    (timing, 'Dialogue ’This part took more than 1.5 seconds!’', true),
-    ('Subtitle.', 'Subtitle ’Welcome!’', true),
-    ('Dialogue.', '’Welcome!’ dialogue', true),
-    ('Fact.', '’Welcome!’ fact! ’Goodbye!’', true),
-    ('Fact.', 'Subtitle ’She said ‘Fact!’.’', false),
-    ('New product launch.', '15’New product launch!’ has a gift!', true),
-    ('There is a gift.', '15’New product launch!’ has a gift!', false),
-    ('Fact.', '６"屏幕字幕"事实！"', false),
-    ('Fact.', '’Model 22’ is written on the screen: ’Fact!’', false),
+    (timing, 'Subtitle "This part took 1.5 seconds!"', false),
+    (timing, 'Dialogue "This part took 1.5 seconds?"', false),
+    (timing, 'Dialogue "This part took 1.5 seconds!"', false),
+    (timing, 'Title 《"This part took 1.5 seconds!"》', true),
+    (timing, 'Dialogue "This part took 1.50 seconds!"', true),
+    (timing, 'Dialogue "This part took more than 1.5 seconds!"', true),
+    ('Subtitle.', 'Subtitle "Welcome!"', true),
+    ('Dialogue.', '"Welcome!" dialogue', true),
+    ('Fact.', '"Welcome!" fact! "Goodbye!"', true),
+    ('Fact.', "Subtitle \"She said 'Fact!'.\"", false),
+    ('New product launch.', '15"New product launch!" has a gift!', true),
+    ('There is a gift.', '15"New product launch!" has a gift!', false),
+    ('Fact.', '６"screen subtitle"Fact!"', false),
+    ('Fact.', '"Model 22" is written on the screen: "Fact!"', false),
   ]) {
     test('forgetting a quoted screen sentence after reopening the archive: $fact in $detail', () {
       final original = say('user:host:timing', fact, role: 'user');
@@ -3927,7 +3927,7 @@ void main() {
       for (var i = 0; i < 8; i++) {
         final user = companionUserMessageId('host:part', 'ordinary-$i');
         now += 1000;
-        originals.add(say(user, '我今天在练笛子，第 $i 轮。', role: 'user'));
+        originals.add(say(user, 'I am practicing the flute today, round $i.', role: 'user'));
         now += 1000;
         originals.add(say('reply:$user:model-$i', 'Keep practicing slowly this round.'));
       }

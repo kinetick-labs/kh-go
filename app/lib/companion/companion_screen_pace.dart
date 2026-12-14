@@ -109,169 +109,206 @@ class CompanionScreenPace {
   static bool _hasQuipWords(String text) => _quipContent.hasMatch(_normalize(text));
 
   static String _normalize(String text) =>
-      text.toLowerCase().replaceAll(RegExp(r'[\s，。！？、；：,.．!?;:“”「」『』（）()【】\[\]—…]+'), '');
+      text.toLowerCase().replaceAll(RegExp(r'''[\s,.!?;:'"()\[\]—…\-]+'''), '');
 
-  static const _scoreNumerals = '0-9零〇一二两三四五六七八九十百千万亿';
-  static final _hanScoreDigit = RegExp('[零一二三四五六七八九]');
-
-  // Standard written scores also occur beside decimal ones in the same history.
-  // Require explicit place values to equate them. Ambiguous shorthand stays literal.
-  static String _scoreValue(String side) {
-    final digits = side
-        .replaceAll('〇', '零')
-        .replaceAll('两', '二')
-        .replaceAllMapped(_hanScoreDigit, (match) => '零一二三四五六七八九'.indexOf(match[0]!).toString());
-    final places = _scorePlaces.firstMatch(digits);
-    if (places == null) return digits.replaceFirst(_scorePadding, '');
-    final thousands = int.tryParse(places[1] ?? '') ?? 0;
-    final hundreds = int.tryParse(places[2] ?? '') ?? 0;
-    final tens = places[3] == '' ? 1 : int.tryParse(places[3] ?? '') ?? 0;
-    final ones = int.tryParse(places[4] ?? '') ?? 0;
-    return '${thousands * 1000 + hundreds * 100 + tens * 10 + ones}';
-  }
-
-  static final _scorePadding = RegExp(r'^0+(?=[0-9])');
-  static final _scorePlaces = RegExp(r'^(?!.*[千百][1-9]$)(?:([1-9])千)?(?:0?([1-9])百)?(?:0?([1-9]?)十)?(?:0?([1-9]))?$');
-  static const _scoreSpace = r'[\p{Zs}\t]*';
-  // A single Han digit ends a side unless a place marker extends it. In
-  // 二比一一度领先 the second 一 starts the next word.
-  static const _hanDigit = '零〇一二两三四五六七八九';
-  static const _hanSide = '(?:[$_hanDigit十百千万亿]*[十百千万亿](?:[零〇]?[$_hanDigit])?|[$_hanDigit])';
-  static const _scoreStart = '(?<![$_scoreNumerals])([$_scoreNumerals]+)$_scoreSpace比$_scoreSpace';
-  static final _number = RegExp(
-    '$_scoreStart([0-9]+|$_hanSide)|'
-    r'[-−]?(?:[0-9]+(?:[.,:][0-9]+)*|(?<![.．])\.[0-9]+)',
+  static const _ones = {
+    'zero': 0,
+    'oh': 0,
+    'one': 1,
+    'two': 2,
+    'three': 3,
+    'four': 4,
+    'five': 5,
+    'six': 6,
+    'seven': 7,
+    'eight': 8,
+    'nine': 9,
+    'ten': 10,
+    'eleven': 11,
+    'twelve': 12,
+    'thirteen': 13,
+    'fourteen': 14,
+    'fifteen': 15,
+    'sixteen': 16,
+    'seventeen': 17,
+    'eighteen': 18,
+    'nineteen': 19,
+  };
+  static const _tens = {
+    'twenty': 20,
+    'thirty': 30,
+    'forty': 40,
+    'fifty': 50,
+    'sixty': 60,
+    'seventy': 70,
+    'eighty': 80,
+    'ninety': 90,
+  };
+  static final _numberWordSeq = RegExp(
+    r'\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|'
+    r'fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|'
+    r'seventy|eighty|ninety|hundred|thousand)(?:[-\s]+(?:zero|oh|one|two|three|four|five|six|'
+    r'seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|'
+    r'nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand))*\b',
     unicode: true,
+    caseSensitive: false,
   );
+  static final _spokenScore = RegExp(r'\b([0-9]+)[ \t]+to[ \t]+([0-9]+)\b', unicode: true);
 
-  // 二十分 can be twenty points or two followed by the word 十分. Only
-  // split the score when the other clause identifies the same predicate.
-  static const _beforeAdverb = r'(?=十分(?!钟|制|之|出(?:胜负|高下|输赢))\p{Script=Han})';
-  static final _scoreBoundary = RegExp('$_scoreStart([0-9]+|$_hanSide$_beforeAdverb|$_hanSide)|[0-9]+:[0-9]+', unicode: true);
-  static final _followingDegree = RegExp(
-    '$_scoreSpace[，,]?$_scoreSpace(?:十分|很|非常|特别|格外|相当|尤为|极其|极为|颇为|分外|更加|挺)',
-    unicode: true,
-  );
-
-  static final _clauseBreak = RegExp(r'[，。！？；!?;\n]|[.,](?![0-9])');
-
-  static ({String text, bool sameWording}) _separateScoreWords(String text, String other) {
-    if (!text.contains('十分')) return (text: text, sameWording: true);
-    String subject(String line, int at) => _words(line.substring(0, at).split(_clauseBreak).last);
-    String predicate(String line, int at) => line.substring(at).split(_clauseBreak).first.trim();
-    final peers = _scoreBoundary.allMatches(other).iterator;
-    var sameWording = true;
-    final separated = text.replaceAllMapped(_scoreBoundary, (match) {
-      final score = match[0]!;
-      if (!peers.moveNext() || match[1] == null || !text.startsWith('十分', match.end)) return score;
-      final peer = peers.current;
-      if (subject(text, match.start) != subject(other, peer.start)) return score;
-      final peerScore = _number.matchAsPrefix(other, peer.start)!;
-      final degree = _followingDegree.matchAsPrefix(other, peerScore.end);
-      if (degree == null) return score;
-      if (predicate(text, match.end + 2) != predicate(other, degree.end)) return score;
-
-      // Both clauses describe the same team and predicate. If the shorter
-      // score agrees, 十分 is the degree word in front of that predicate.
-      final peerValue = _numbers(peerScore[0]!);
-      if (_numbers(score) == peerValue) return '$score ';
-      // A full score can leave 分胶着, which cannot stand for 很胶着
-      // just because the lines share a long introduction or trailing clause.
-      sameWording = false;
-      return score;
+  // Spoken numbers and "X to Y" scores become the same printed form as digits
+  // so the rest of the comparison has one grammar.
+  static String _spellNumbers(String text) {
+    final numeric = text.replaceAllMapped(_numberWordSeq, (match) {
+      final words = match[0]!.toLowerCase().split(RegExp(r'[-\s]+'));
+      var total = 0;
+      var current = 0;
+      var seen = false;
+      for (final word in words) {
+        if (_ones[word] case final value?) {
+          current += value;
+          seen = true;
+        } else if (_tens[word] case final value?) {
+          current += value;
+          seen = true;
+        } else if (word == 'hundred') {
+          current = (current == 0 ? 1 : current) * 100;
+          seen = true;
+        } else if (word == 'thousand') {
+          total += (current == 0 ? 1 : current) * 1000;
+          current = 0;
+          seen = true;
+        }
+      }
+      return seen ? '${total + current}' : match[0]!;
     });
-    return (text: separated, sameWording: sameWording);
+    return numeric.replaceAllMapped(_spokenScore, (match) => '${match[1]}:${match[2]}');
   }
 
-  // Only a score label licenses dropping display padding or separator spaces.
-  // A clock or duration with the same printed digits keeps its existing meaning.
-  static final _labeledScore = RegExp(
-    '((?:比分|[记计]分牌)(?:仍然|依然|目前|现在|已经|还是|仍|还)?(?:显示|写着|上是|上|为|是)?$_scoreSpace[:：]?$_scoreSpace)'
-    '([0-9]+)$_scoreSpace[:：]$_scoreSpace([0-9]+)(?![0-9:.：])',
-    unicode: true,
-  );
-  // Colon numbers need a time-of-day cue; generic prefixes alone can also
-  // introduce scores, but may lead into one (已经凌晨1:10).
-  // Point-form hours keep their existing bounded wording and sentence ending.
-  // Only 时钟显示 also counts mid-clause; 剩余时间是1:10 is a countdown.
-  static final _clockTime = RegExp(
-    r'(^|[，。！？；,.!?;\n]|(?=\s*时钟显示))(?:'
-    r'(\s*(?:(?:现在|已经|都|到了)\s*)*(?:现在|已经|都|到了|凌晨|早上|上午|中午|下午|傍晚|晚上|夜里|深夜)\s*)'
-    r'(?:[01]?[0-9]|2[0-3]|[零〇一二两三四五六七八九]|十[一二三四五六七八九]?|二十[一二三]?)点'
-    r'(?:[0-5]?[0-9]分|[0-5][0-9]|(?:[零〇]|[零〇]?[一二两三四五六七八九]|十[一二三四五六七八九]?'
-    r'|[二三四五]十[一二三四五六七八九]?)分|钟|半|一刻|三刻)?'
-    r'|(\s*(?:(?:现在|已经|都|到了)\s*)*(?:时间(?:已经|是)|(?:凌晨|早上|上午|中午|下午|傍晚|晚上|夜里|深夜|时钟显示)\s*[:：]?)\s*)'
-    r'(?:[01]?[0-9]|2[0-3])[:：][0-5][0-9](?:[:：][0-5][0-9])?)'
-    r'(?=\s*(?:$|[，。！？；!?;”」』）)\]]|[.,](?![0-9])|了|还|该|就|才|也|呢))',
-  );
-
-  // A bare 时间是 after a lap, result or running countdown can introduce its
-  // duration. A timer counts only when it ends the clause (右上角的计时器，
-  // 倒计时还在走，) and nothing earlier in it says there is none (没有一个计时器):
-  // 没结束的 negates the end of the timer. An absent timer or a nearby clock still leaves the time a clock.
-  static final _durationContext = RegExp(
-    r'(?:(?:(?:^|[，。！？；,.!?;\n])\s*用时|(?:的|总|净|实际|累计|预计|本次|这次)用时|耗时|成绩(?!单)|'
-    r'圈速|单圈|本圈|[这那上下]一?圈|一圈)(?:[^，。！？；,.!?;\n]|(?<=[0-9])[.,](?=[0-9]))*'
-    r'|(?:(?<![没无][^，。！？；,.!?;\n]*)|(?:^|[，。！？；,.!?;\n])\s*(?:还|尚)?没(?:有)?(?:结束|停止)的)'
-    r'(?:倒计时|计时器)(?:还在走|在走|还在跑|在跑)?)[，,]$',
-  );
-
-  // A standalone label can also identify the immediately preceding time.
-  static final _lapResultLabel = RegExp(
-    r'[\p{Zs}\t]*[，,][\p{Zs}\t]*(?:这是)?本圈的?成绩[\p{Zs}\t]*(?:$|[。.!！])',
-    unicode: true,
-  );
-
-  // Normalize the digits before checking adjacent signs and separators.
-  // A Chinese comma still separates observations, including adjacent counts.
   static final _nonAsciiDigit = RegExp(r'\p{Nd}(?<![0-9])', unicode: true);
-  static final _numberChar = RegExp(r'[＋－](?=[.．٫]?[0-9])|[．：٫](?=[0-9])|(?<=[0-9])٬(?=[0-9])');
+  static final _numberChar = RegExp(r'[＋－](?=[.．٫]?[0-9])|[．٫](?=[0-9])|(?<=[0-9])٬(?=[0-9])');
 
-  // Punctuation after a time label leaves the existing clock and lap cues intact.
-  static final _clockLabelSeparator = RegExp(
-    r'(?<=时间是|时间已经)[\p{Zs}\t]*[:：][\p{Zs}\t]*(?=[0-9])', unicode: true,
+  static final _timeToken =
+      r'(?:[01]?[0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?|(?<![0-9])(?:[01]?[0-9]|2[0-3])(?![0-9:.])';
+  static final _clockShows = RegExp(
+    r'(\b(?:clock|watch)\b[^.!?;\n]{0,60}?\bshows?\b[\p{Zs}\t]*:?[\p{Zs}\t]*)(' + _timeToken + r')',
+    unicode: true,
+    caseSensitive: false,
   );
+  static final _timeIsAlready = RegExp(
+    r'(\bthe time is already(?![A-Za-z])[\p{Zs}\t]*:?[\p{Zs}\t]*)(' + _timeToken + r')',
+    unicode: true,
+    caseSensitive: false,
+  );
+  static final _currentTimeIs = RegExp(
+    r'(\bthe current time is(?![A-Za-z])[\p{Zs}\t]*:?[\p{Zs}\t]*)(' + _timeToken + r')',
+    unicode: true,
+    caseSensitive: false,
+  );
+  static final _timeIsOrWas = RegExp(
+    r'(\bthe time (?:is|was)(?![A-Za-z])[\p{Zs}\t]*(?::[\p{Zs}\t]*)?)(' + _timeToken + r')',
+    unicode: true,
+    caseSensitive: false,
+  );
+  static final _clockPeriodAfter = RegExp(
+    r'(' + _timeToken + r''')(?=\s*(?:in the (?:morning|afternoon|evening)|at night|late at night|a\.m\.?|p\.m\.?|o[’']?clock)(?![A-Za-z]))''',
+    unicode: true,
+    caseSensitive: false,
+  );
+  static final _clockPeriodBefore = RegExp(
+    r'((?:\bin the (?:morning|afternoon|evening)|\bat night|\blate at night|\bmidnight|\bnoon|\ba\.m\.?|\bp\.m\.?)(?![A-Za-z])\s+(?:at\s+)?)(' +
+        _timeToken +
+        r')',
+    unicode: true,
+    caseSensitive: false,
+  );
+  static final _sentenceBoundary = RegExp(r'(?:[!?\n]|\.(?=\s|$))');
+  static final _lapResultLabel = RegExp(
+    r'''^[\p{Zs}\t]*,[\p{Zs}\t]*(?:this is )?(?:the result for this lap|this lap’s result|this lap's result)[\p{Zs}\t]*[.!?]*$''',
+    unicode: true,
+    caseSensitive: false,
+  );
+  static final _labeledScore = RegExp(
+    r'''(\b(?:scoreboard|score)\b[^.!?;\n]{0,80}?[ \t\p{Zs}]*:?[ \t\p{Zs}]*)([0-9]+)[ \t\p{Zs}]*:[ \t\p{Zs}]*([0-9]+)(?![0-9:]|\\.[0-9])''',
+    unicode: true,
+    caseSensitive: false,
+  );
+  static final _scorePadding = RegExp(r'^0+(?=[0-9])');
+
+  static bool _isDurationContext(String before) {
+    final boundaries = _sentenceBoundary.allMatches(before).toList();
+    final segment = (boundaries.isEmpty ? before : before.substring(boundaries.last.end))
+        .trim()
+        .toLowerCase()
+        .replaceAll('’', "'");
+    if (RegExp(r'\b(?:clock|watch)\b').hasMatch(segment)) return false;
+    if (RegExp(r'\b(?:elapsed\s+time|total\s+elapsed\s+time|time\s+just\s+now)\b').hasMatch(segment)) return true;
+    if (RegExp(r"\blaps?\b|\blap's\b").hasMatch(segment)) return true;
+    if (RegExp(r'\b(?:timer|countdown)\b').hasMatch(segment)) {
+      if (RegExp(r'\bno\s+(?:unfinished\s+|running\s+)?(?:timer|countdown)\b').hasMatch(segment)) return false;
+      if (RegExp(r'\bnot\s+(?:a|an|any)\b[^.!?;\n]{0,50}?\b(?:timer|countdown)\b').hasMatch(segment)) return false;
+      if (RegExp(r"\b(?:has not|hasn't|not|never)\s+(?:ended|stopped|finished|reached\s+(?:zero|0))\b").hasMatch(segment)) {
+        return true;
+      }
+      if (RegExp(r'\b(?:ended|stopped|finished)\b|\breached\s+(?:zero|0)\b').hasMatch(segment)) return false;
+      return true;
+    }
+    return false;
+  }
+
+  static bool _isLapResultAfter(String suffix) => _lapResultLabel.hasMatch(suffix);
 
   static String _withoutClockTimes(String text) {
     final digits = text.replaceAllMapped(_nonAsciiDigit, (match) {
       final code = match[0]!.runes.single;
       var first = code;
-      // Unicode decimal digits run from zero to nine. Adjacent sets can share a range.
       while (_nonAsciiDigit.hasMatch(String.fromCharCode(first - 1))) {
         first--;
       }
       return ((code - first) % 10).toString();
     });
-    final narrow = digits.replaceAllMapped(
-      _numberChar,
-      (match) => switch (match[0]!) {
-        '٫' => '.',
-        '٬' => ',',
-        final fullwidth => String.fromCharCode(fullwidth.codeUnitAt(0) - 0xfee0),
-      },
-    ).replaceAll(_clockLabelSeparator, '');
-    final withoutClocks = narrow.replaceAllMapped(_clockTime, (match) {
-      if (match[3]?.trim() == '时间是') {
-        final before = narrow.substring(0, match.start + match[1]!.length);
-        if (_durationContext.hasMatch(before) || _lapResultLabel.matchAsPrefix(narrow, match.end) != null) {
-          return match[0]!;
-        }
-      }
-      return '${match[1]}${match[2] ?? match[3]}时刻';
+    final narrow = digits
+        .replaceAll('\uFF1A', ':')
+        .replaceAllMapped(
+          _numberChar,
+          (match) => switch (match[0]!) {
+            '٫' => '.',
+            '٬' => ',',
+            final fullwidth => String.fromCharCode(fullwidth.codeUnitAt(0) - 0xfee0),
+          },
+        )
+        .replaceFirst(RegExp(r'^[\s\u2009]+'), ' ');
+    final spoken = _spellNumbers(narrow);
+    const mark = 'clocktime';
+    var clocked = spoken
+        .replaceAllMapped(_clockShows, (match) => '${match[1]}$mark')
+        .replaceAllMapped(_timeIsAlready, (match) => '${match[1]}$mark')
+        .replaceAllMapped(_currentTimeIs, (match) => '${match[1]}$mark')
+        .replaceAllMapped(_clockPeriodAfter, (match) => mark)
+        .replaceAllMapped(_clockPeriodBefore, (match) => '${match[1]}$mark');
+    clocked = clocked.replaceAllMapped(_timeIsOrWas, (match) {
+      final before = clocked.substring(0, match.start);
+      final after = clocked.substring(match.end);
+      if (_isDurationContext(before) || _isLapResultAfter(after)) return match[0]!;
+      return '${match[1]}$mark';
     });
-    return withoutClocks.replaceAllMapped(_labeledScore, (match) =>
-        '${match[1]}${match[2]!.replaceFirst(_scorePadding, '')}:${match[3]!.replaceFirst(_scorePadding, '')}');
+    return clocked.replaceAllMapped(
+      _labeledScore,
+      (match) =>
+          '${match[1]}${match[2]!.replaceFirst(_scorePadding, '')}:${match[3]!.replaceFirst(_scorePadding, '')}',
+    );
   }
 
   /// The words of [text] with every number as one mark, so 18 and 1.8 read alike here.
   static String _words(String text) => _normalize(unicodeNfc(text.replaceAll(_number, '#')));
 
+  static final _number = RegExp(
+    r'[+−-]?(?:[0-9]+(?:[.,:][0-9]+)*|(?<![.．])\.[0-9]+)',
+    unicode: true,
+  );
+
   static String _numbers(String text) => _number
       .allMatches(text)
-      .map((match) {
-        if (match[1] case final left?) return '${_scoreValue(left)}:${_scoreValue(match[2]!)}';
-        return match[0]!;
-      })
+      .map((match) => match[0]!)
       .join(' ')
       .replaceAll('−', '-');
 
@@ -300,10 +337,8 @@ class CompanionScreenPace {
     for (final old in earlier.toList().reversed) {
       if (!_hasQuipWords(old)) continue;
       final previous = _withoutClockTimes(old);
-      final oldScore = _separateScoreWords(previous, current);
-      final newScore = _separateScoreWords(current, previous);
-      if (_alike(_words(oldScore.text), newScore.text == current ? words : _words(newScore.text))) {
-        return oldScore.sameWording && newScore.sameWording && _numbers(oldScore.text) == _numbers(newScore.text);
+      if (_alike(_words(previous), words)) {
+        return _numbers(previous) == _numbers(current);
       }
     }
     return null;
@@ -355,10 +390,10 @@ List<Map<String, Object?>> companionScreenLinesInput(List<CompanionScreenLine> l
   for (final line in lines) {'text': line.text, 'minutes_ago': now > line.at ? (now - line.at) ~/ 60000 : 0},
 ];
 
-/// [lines] as her aside is told them: 「…」（N 分钟前） each.
+/// [lines] as her aside is told them: ’…’ (N minutes ago) each.
 String companionScreenLinesSaid(List<CompanionScreenLine> lines, {required int now}) =>
-    [for (final line in companionScreenLinesInput(lines, now: now)) '「${line['text']}」（${line['minutes_ago']} 分钟前）']
-        .join();
+    [for (final line in companionScreenLinesInput(lines, now: now)) '’${line['text']}’ (${line['minutes_ago']} minutes ago)']
+        .join(' ');
 
 /// Model detail is a small piece of screen data, never another spoken line.
 String companionScreenSaw(Object? value) {
@@ -372,7 +407,7 @@ String companionScreenSaw(Object? value) {
   return companionGraphemePrefix(words, 20).trim();
 }
 
-final _quipSentenceEnd = RegExp(r'[。！？!?]|\.(?=\s|$)');
+final _quipSentenceEnd = RegExp(r'[!?]|\.(?!\d)');
 
 String _screenQuip(String raw) {
   final words = companionScreenLineWords(raw);

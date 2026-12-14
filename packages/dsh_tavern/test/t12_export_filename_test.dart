@@ -10,16 +10,16 @@ void main() {
     final h = await _Fixture.open();
     addTearDown(h.dispose);
     final cases = <({String source, String? requested, String expected})>[
-      (source: '${_repeat('海', 100)}.jsonl', requested: null, expected: '${_repeat('海', 83)}.jsonl'),
+      (source: '${_repeat('€', 100)}.jsonl', requested: null, expected: '${_repeat('€', 83)}.jsonl'),
       (source: '${_repeat('🌊', 100)}.jsonl', requested: null, expected: '${_repeat('🌊', 62)}.jsonl'),
       (
         source: 'mixed-source.jsonl',
-        requested: 'aa${_repeat('海', 82)}${_repeat('🌊', 16)}.jsonl',
-        expected: 'aa${_repeat('海', 82)}.jsonl',
+        requested: 'aa${_repeat('€', 82)}${_repeat('🌊', 16)}.jsonl',
+        expected: 'aa${_repeat('€', 82)}.jsonl',
       ),
       (
         source: 'exact-source.jsonl',
-        requested: 'a${_repeat('🌊', 62)}${_repeat('海', 37)}.jsonl',
+        requested: 'a${_repeat('🌊', 62)}${_repeat('€', 37)}.jsonl',
         expected: 'a${_repeat('🌊', 62)}.jsonl',
       ),
       (source: '${_repeat('a', 110)}.JSONL', requested: null, expected: '${_repeat('a', 100)}.jsonl'),
@@ -69,7 +69,7 @@ void main() {
   test('Unicode collision suffixes retain branch links and original labels after reopen and reimport', () async {
     final h = await _Fixture.open();
     addTearDown(h.dispose);
-    final longStem = _repeat('sea', 100);
+    final longStem = _repeat('€', 100);
     final names = [for (var index = 0; index < 12; index++) '$longStem-source-$index.jsonl'];
     final links = [for (final name in names.skip(1)) _stem(name)];
     final inputs = [
@@ -95,8 +95,8 @@ void main() {
     final files = await h.engine.exportChat(chatId);
     expect(files, hasLength(12));
     final expected = [
-      '${_repeat('海', 83)}.jsonl',
-      for (var suffix = 2; suffix <= 12; suffix++) '${_repeat('海', 82)}-$suffix.jsonl',
+      '${_repeat('€', 83)}.jsonl',
+      for (var suffix = 2; suffix <= 12; suffix++) '${_repeat('€', 82)}-$suffix.jsonl',
     ];
     expect(files.map((file) => file.fileName), expected);
     expect(files.map((file) => file.fileName.toLowerCase()).toSet(), hasLength(12));

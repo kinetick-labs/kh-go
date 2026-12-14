@@ -87,7 +87,7 @@ void main() {
 
   test('resource sizes preserve native MB, including small and missing values', () {
     final cases = <(Map<String, Object?>, String)>[
-      ({'memoryMb': 11323, 'freeStorageMb': 64512}, '- Device resources: memory 11323 MB · free storage 64512 MB'),
+      ({'memoryMb': 11323, 'freeStorageMb': 64512}, '- Device resources: memory 11323 MB · remaining storage 64512 MB'),
       ({'memoryMb': 0, 'freeStorageMb': 1}, '- Device resources: memory 0 MB · remaining storage 1 MB'),
       ({'memoryMb': 2048}, '- Device resources: memory 2048 MB'),
       ({}, '- Device resources:'),
@@ -122,7 +122,7 @@ void main() {
     final many = [for (var i = 0; i < 3000; i++) 'line $i: ${'x' * 40}'];
     final text = diagnosticsMarkdown(snapshot(engineLog: many), maxBytes: 4096);
     expect(text.length, lessThanOrEqualTo(4096 + 80));
-    expect(text, contains('Truncated'));
+    expect(text, contains('truncated'));
     final capped = diagnosticsMarkdown(snapshot(engineLog: many));
     expect(capped, contains('Take the last 80 lines'));
     expect(capped, isNot(contains('line 0:')));

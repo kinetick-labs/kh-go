@@ -134,7 +134,7 @@ void main() {
     for (final raw in [
       'In the story she said: ‘Remind me to bring the book at eight tomorrow morning; remind me to bring my ID at eight tomorrow evening.’',
       'She said: ‘Remind me to bring the book at eight tomorrow morning; remind me to bring my ID at eight tomorrow evening.’',
-      '小说台词：「明早八点提醒我带书\n明晚八点提醒我带证件」',
+      'Novel dialogue: “Remind me to bring the book at eight tomorrow morning\nRemind me to bring my ID at eight tomorrow evening”',
       'In the story she said: ‘Remind me to bring the book at eight tomorrow morning; remind me to bring my ID at eight tomorrow evening’',
       'You said you could remind me to bring my ID at eight tomorrow morning.',
       'I’ll remember to bring my ID at eight tomorrow morning.',
@@ -149,7 +149,7 @@ void main() {
     const raw = 'Remind me to bring ‘ID; keys’ at eight tomorrow morning; in real life, remind me to bring the book at eight tomorrow evening.';
     final parts = parseCompanionReminders(raw);
     expect(parts.map((part) => part.itemNo), [0, 1]);
-    expect(parts.map((part) => part.command!.text), ['Bring ‘ID; keys’', 'Bring the book']);
+    expect(parts.map((part) => part.command!.text), ['bring ‘ID; keys’', 'bring the book']);
     expect(parts.map((part) => part.command!.operation), everyElement('create'));
     final english = parseCompanionReminders(
       "remind me at tomorrow 08:00 to bring dad's keys;remind me at tomorrow 09:00 to bring books",
@@ -196,7 +196,7 @@ void main() {
         'moments': [{'epochMs': due, 'offsetSeconds': expectedZone == 'Asia/Singapore' ? 28800 : -25200}],
       };
       final before = calls.where((c) => c.method == 'resolve').length;
-      final amendment = await source('amend-book', '把带书的提醒改到$wording。');
+      final amendment = await source('amend-book', 'Change the reminder to $wording.');
       if (expectedDate == null) {
         final command = parseCompanionReminders(amendment['text']! as String).single.command!;
         final spec = await reminders.specification(amendment, command, previous: original);
@@ -224,7 +224,7 @@ void main() {
       registered(task);
       final id = task['task_id']! as String;
       clock = {'utcMs': 1772877000000, 'zoneId': 'Asia/Singapore', 'offsetSeconds': 28800};
-      final amendment = await source('amend', '把带钥匙的提醒改到明天早上八点$zone。');
+      final amendment = await source('amend', 'Change the reminder to tomorrow at eight in the morning$zone.');
       final wakes = calls.where((call) => call.method == 'wake').length;
       await expectLater(
         submit(amendment, previous: store.task(id)),
@@ -260,7 +260,7 @@ void main() {
       final l10n = L10n.of(tester.element(find.byType(CompanionTasksPage)));
       await tester.tap(find.text(l10n.companionReminderEdit));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField).at(1), '$prefix明天早上八点');
+      await tester.enterText(find.byType(TextFormField).at(1), '${prefix}tomorrow at eight in the morning');
       await tester.enterText(find.byType(TextFormField).at(2), '');
       await tester.tap(find.text(l10n.commonSave));
       await tester.pumpAndSettle();
@@ -278,7 +278,7 @@ void main() {
       expect(store.task(id), containsPair('task_rev', 2));
       expect(store.task(id), containsPair('epoch_ms', next));
       expect(store.messages(), hasLength(2));
-    expect(store.messages().last['text'], '${prefix}2026-03-10 10:00提醒我带钥匙');
+    expect(store.messages().last['text'], '${prefix}2026-03-10 10:00 remind me bring the keys');
       await tester.pumpWidget(const SizedBox());
     });
   }
@@ -310,7 +310,7 @@ void main() {
     clock = {'utcMs': now.millisecondsSinceEpoch, 'zoneId': 'UTC', 'offsetSeconds': 0};
     final due = DateTime.utc(now.year, now.month, now.day + 2, 9);
     final date = due.toIso8601String().substring(0, 10);
-    final original = await source('drawer-reminder', '$date 09:00 UTC提醒我带钥匙。');
+    final original = await source('drawer-reminder', '$date 09:00 UTC remind me to bring the keys.');
     store.createReminderFromMessage(
       messageId: original['id']! as String,
       expectedSourceRev: original['source_rev']! as int,
@@ -318,7 +318,7 @@ void main() {
       roomMode: 'light',
       executorId: executor,
       reminder: CompanionReminderSpec(
-        text: 'Bring the keys',
+        text: 'bring the keys',
         localDate: date,
         localTime: '09:00',
         zoneId: 'UTC',
@@ -391,10 +391,10 @@ void main() {
       };
     });
     const when = '2026-11-01 01:30 America/Los_Angeles';
-    final created = (await submit(await source('overlap-create', '$when提醒我带伞'))).task;
+    final created = (await submit(await source('overlap-create', '$when remind me to bring the umbrella'))).task;
     expect((created['wait_reason'], created['epoch_ms']), ('time_overlap', null));
 
-    final choice = await source('overlap-select', '$when提醒我带伞，第二次');
+    final choice = await source('overlap-select', '$when remind me to bring the umbrella, second time');
     final selected = (await reminders.submit(
       store: store,
       source: choice,
@@ -414,14 +414,14 @@ void main() {
     );
 
     // The editor resubmits the same civil time with new wording, but no offset.
-    final edit = await source('overlap-wording', '$when提醒我带钥匙');
+    final edit = await source('overlap-wording', '$when remind me to bring the keys');
     final changed = (await reminders.submit(
       store: store,
       source: edit,
       part: (
         itemNo: 0,
         raw: edit['text']! as String,
-        command: (operation: 'amend', text: 'Bring the keys', when: when, target: null),
+        command: (operation: 'amend', text: 'bring the keys', when: when, target: null),
       ),
       roomMode: 'light',
       previous: selected,
@@ -429,7 +429,7 @@ void main() {
     )).task;
     expect(
       (changed['reminder_text'], changed['epoch_ms'], changed['offset_seconds']),
-      ('Bring the keys', selected['epoch_ms'], selected['offset_seconds']),
+      ('bring the keys', selected['epoch_ms'], selected['offset_seconds']),
     );
   });
 
@@ -476,7 +476,7 @@ void main() {
     executor = 'installation-B';
     calls.clear();
     await expectLater(
-      submit(await source('amend', 'Change it to four o’clock'), previous: saved),
+      submit(await source('amend', 'Change the reminder to four o’clock'), previous: saved),
       throwsA(isA<PlatformException>().having((error) => error.code, 'code', 'reminder_executor_changed')),
     );
     expect(store.task(created['task_id']! as String), saved);
@@ -488,7 +488,7 @@ void main() {
   });
 
   test('D mixed reminder clauses retain the independent original for extraction', () async {
-    final raw = '$_raw；我现在咖啡喝无糖';
+    final raw = '$_raw; I drink my coffee sugar-free now';
     final original = await source('mixed', raw);
     final parts = parseCompanionReminders(raw);
     expect(parts, hasLength(2));
@@ -675,7 +675,7 @@ void main() {
       expect(stopped['state'], 'queued');
       expect(stopped['wait_reason'], isNull);
       final command = store.messages().singleWhere((row) => row['id'] == stopped['command_message_id']);
-      expect(command['text'], l10n.companionReminderCancelSource('Bring the keys'));
+      expect(command['text'], l10n.companionReminderCancelSource('bring the keys'));
       expect(command['session_id'], created['source_session_id']);
       expect(calls.where((call) => call.method == 'wake'), hasLength(1));
       expect(store.taskReceipts(id), registeredReceipts);
@@ -702,7 +702,7 @@ void main() {
       // A never-claimed reminder is safely cancelled locally, without a wake.
       executor = 'installation-A';
       unavailable = false;
-      final unclaimed = (await submit(await source('unclaimed', _raw.replaceFirst('Bring the keys', 'Bring the book')))).task;
+      final unclaimed = (await submit(await source('unclaimed', _raw.replaceFirst('bring the keys', 'bring the book')))).task;
       final unclaimedId = unclaimed['task_id']! as String;
       await openTask(unclaimedId);
       expect(find.text(queued), findsOneWidget);
@@ -830,7 +830,7 @@ void main() {
       await source('amend', 'Change the bring-the-keys reminder to 2026-03-08 03:10 America/Los_Angeles'),
       previous: first,
     )).task;
-    await submit(await source('other', _raw.replaceFirst('Bring the keys', 'Bring the book')));
+    await submit(await source('other', _raw.replaceFirst('bring the keys', 'bring the book')));
     final before = store.tasks();
     final receipts = store.taskReceipts(first['task_id']! as String);
     owner = CompanionMemoryOwner(store, CompanionLocal.at(root));
@@ -880,8 +880,8 @@ void main() {
     final page = tester.widget<CompanionTasksPage>(find.byType(CompanionTasksPage));
     expect(page.taskId, first['task_id']);
     expect(page.openedRevision, 1);
-    expect(find.text('Bring the keys'), findsOneWidget);
-    expect(find.text('Bring the book'), findsNothing);
+    expect(find.text('bring the keys'), findsOneWidget);
+    expect(find.text('bring the book'), findsNothing);
     final l10n = L10n.of(tester.element(find.byType(CompanionTasksPage)));
     expect(find.text(l10n.companionTaskChanged), findsOneWidget);
     expect(changed['task_rev'], 2);

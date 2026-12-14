@@ -26,7 +26,7 @@ CompanionScreenReading reading({
 
 void main() {
   test('screen speech repairs isolated surrogates and preserves complete characters', () {
-    const input = '鲸🐋\uD800[表情:开心]出航\uDC00了。';
+    const input = 'The whale 🐋\uD800 [emotion:happy]set sail\uDC00.';
     const spoken = 'The whale 🐋� set sail�.';
     expect(companionScreenLineWords(input), spoken);
     expect(companionScreenLineWords(spoken), spoken);
@@ -124,12 +124,12 @@ void main() {
 
   test('invisible controls around screen punctuation leave the aside available', () {
     final pace = CompanionScreenPace();
-    for (final words in ['！\u2060', '\u200d……', '（\ufe0f）']) {
+    for (final words in ['!\u2060', '\u200d...', '(\ufe0f)']) {
       final sample = CompanionScreenReading.parse({'salience': 1, 'quip': words})!;
       expect(pace.quipIsNew(sample.quip), isFalse);
       expect(pace.seriousDue(0, sample, userBusy: false), isTrue);
     }
-    for (final words in ['👩‍🚀!', '❤️', '新进展\u2060！']) {
+    for (final words in ['👩‍🚀!', '❤️', 'New progress\u2060!']) {
       final sample = CompanionScreenReading.parse({'salience': 1, 'quip': words})!;
       expect(pace.quipIsNew(sample.quip), isTrue);
       expect(pace.seriousDue(0, sample, userBusy: false), isFalse);
@@ -138,7 +138,7 @@ void main() {
 
   test('an old punctuation-only row does not match a visible subdivision flag', () {
     const tags = '\u{e0067}\u{e0062}\u{e0065}\u{e006e}\u{e0067}\u{e007f}';
-    const old = '！$tags';
+    const old = '!$tags';
     const flag = '🏴$tags';
     final pace = CompanionScreenPace()..shown(0, reading(quip: old), quip: true);
     expect(pace.quipIsNew(flag), isTrue);
@@ -201,28 +201,28 @@ void main() {
     expect(decoded.scene, 'coding');
     expect(CompanionScreenReading.parse({...value, 'salience': double.nan})?.salience, 0);
     expect(CompanionScreenReading.parse({...value, 'busy': 'false'})?.busy, isFalse);
-    final sentence = '${List.filled(22, '鲸').join()}.';
-    final long = CompanionScreenReading.parse({...value, 'quip': '$sentence${List.filled(40, '字').join()}'})!;
+    final sentence = '${List.filled(22, 'a').join()}.';
+    final long = CompanionScreenReading.parse({...value, 'quip': '$sentence${List.filled(40, 'b').join()}'})!;
     expect(long.quip, sentence, reason: 'keep a complete sentence within the bubble instead of dropping the line');
     expect(long.scene, 'coding');
     final exact = List.filled(45, '🐳').join();
     expect(CompanionScreenReading.parse({...value, 'quip': exact})!.quip, exact);
     final unbroken = CompanionScreenReading.parse({...value, 'quip': '$exact🐳'})!.quip;
     expect(unbroken, '${List.filled(44, '🐳').join()}…', reason: 'no sentence boundary still leaves a bounded, readable line');
-    final prefix = List.filled(43, 'character').join();
+    final prefix = List.filled(43, 'x').join();
     for (final glyph in ['🇨🇳', '👍🏽', 'e\u0301', '👩‍🚀']) {
-      expect(CompanionScreenReading.parse({...value, 'quip': '$prefix$glyph继续'})!.quip, '$prefix…',
+      expect(CompanionScreenReading.parse({...value, 'quip': '$prefix$glyph continue'})!.quip, '$prefix…',
         reason: 'the ellipsis must not change the final visible character');
     }
-    final joinedEnding = List.filled(40, 'character').join();
-    expect(CompanionScreenReading.parse({...value, 'quip': '$joinedEnding!\u0301然后继续说'})!.quip,
+    final joinedEnding = List.filled(40, 'x').join();
+    expect(CompanionScreenReading.parse({...value, 'quip': '$joinedEnding!\u0301 then continue talking'})!.quip,
       '$joinedEnding!\u0301', reason: 'a sentence ending can also have a combining mark');
-    final decimalAfterSentence = '好。${List.filled(41, '鲸').join()}1.5 points';
+    final decimalAfterSentence = 'Okay.${List.filled(41, 'w').join()}1.5 points';
     expect(CompanionScreenReading.parse({...value, 'quip': decimalAfterSentence})!.quip, 'Okay.',
       reason: 'a decimal at the artificial cutoff must not replace the earlier complete sentence');
-    final decimalWithoutSentence = '${List.filled(43, '鲸').join()}1.5 points';
+    final decimalWithoutSentence = '${List.filled(43, 'w').join()}1.5 points';
     expect(CompanionScreenReading.parse({...value, 'quip': decimalWithoutSentence})!.quip,
-      '${List.filled(43, '鲸').join()}1…', reason: 'a decimal point is not a complete sentence at the cutoff');
+      '${List.filled(43, 'w').join()}1…', reason: 'a decimal point is not a complete sentence at the cutoff');
     final pace = CompanionScreenPace();
     expect(pace.quipIsNew(decoded.quip), isTrue);
     pace.shown(1000, decoded, quip: true);
@@ -237,7 +237,7 @@ void main() {
       'mood': 'calm',
       'salience': .9,
       'busy': false,
-      'quip': '[expression:happy]This move is solid',
+      'quip': '[emotion:happy]This move is solid',
       'emotion': 'neutral',
     };
     final decoded = CompanionScreenReading.parse(value)!;
@@ -251,9 +251,9 @@ void main() {
     expect(marksOnly.scene, 'coding');
     expect(pace.quipIsNew(marksOnly.quip), isFalse);
 
-    final visible = List.filled(40, 'character').join();
-    final rawLong = '[表情:开心]$visible';
-    expect(rawLong.runes, hasLength(47));
+    final visible = List.filled(40, 'a').join();
+    final rawLong = '[emotion:happy]$visible';
+    expect(rawLong.runes, hasLength(55));
     expect(CompanionScreenReading.parse({...value, 'quip': rawLong})!.quip, visible);
     // Removing the NUL must not join two lone halves into one emoji.
     expect(CompanionScreenReading.parse({...value, 'quip': '\uD83D\u0000\uDC0B'})!.quip, '��');
@@ -263,9 +263,9 @@ void main() {
     final cases = <String, String>{
       'Practical Gardening demo': 'Practical Gardening',
       '\ud800': '', '\udc00': '', '🐳': '🐳',
-      '[表情:开\n心]灯塔': 'Lighthouse',
-      '\u0000[动作:点头]\t🐳标题': '🐳Title',
-      '灯\u0080塔': 'Light house',
+      '[emotion:ha\nppy]Lighthouse': 'Lighthouse',
+      '\u0000[action:nod]\t🐳Title': '🐳Title',
+      'Light\u0080house': 'Light house',
       '${List.filled(20, '🐳').join()}Follow-up': List.filled(20, '🐳').join(),
     };
     for (final entry in cases.entries) {
@@ -280,7 +280,7 @@ void main() {
   test('one malformed screen field does not discard her usable words', () {
     const value = <String, Object?>{
       'scene': 'coding', 'mood': 'calm', 'salience': .9, 'busy': false,
-      'quip': 'This time the error has finally been pinpointed.', 'emotion': 'happy',
+      'quip': 'The error is pinpointed now.', 'emotion': 'happy',
     };
     for (final (key, input, expected) in <(String, Object?, Object)>[
       ('scene', 42, 'other'), ('scene', ' Coding ', 'coding'), ('scene', 'unknown', 'other'),
@@ -322,10 +322,10 @@ void main() {
     for (final entry in names.entries) {
       final parsed = CompanionScreenReading.parse({
         'scene': 'reading', 'mood': 'calm', 'salience': .9, 'busy': false,
-        'quip': 'There is an interesting twist in this section.', 'emotion': entry.key,
+        'quip': 'A twist appears here.', 'emotion': entry.key,
       });
       expect(parsed?.emotion, entry.value, reason: entry.key);
-      expect(parsed?.quip, 'There is an interesting twist in this section.');
+      expect(parsed?.quip, 'A twist appears here.');
     }
   });
 
@@ -353,7 +353,7 @@ void main() {
     const line = 'The wisteria has wound around the stone bridge.';
     final pace = CompanionScreenPace()..shown(0, reading(quip: line), quip: true);
     for (var i = 1; i <= 13; i++) {
-      pace.shown(i * 1000, reading(quip: '画面中第$i处新变化。'), quip: true);
+      pace.shown(i * 1000, reading(quip: 'Screen change number $i.'), quip: true);
     }
     expect(pace.quipIsNew(line), isFalse, reason: 'thirteen newer lines cannot erase a recent observation');
     pace.shown(30 * 60000, reading(quip: ''), quip: false);
@@ -387,7 +387,7 @@ void main() {
       ('The score in the upper right corner is one to zero, and the stands are all red.', 'The score in the upper right corner is 1 : 0, and the stands are all red.', true),
       ('The score in the upper right corner is one to zero, and the stands are all red.', 'The score in the upper right corner is 01:00, and the stands are all red.', true),
       ('The score on the big screen is still one to zero, and the fans are still standing in the stands waiting.', 'The score on the big screen is still 01:00, and the fans are still standing in the stands waiting.', true),
-      ('The scoreboard shows eleven to nine, and the game is still going.', '记分牌显示０１１　：　０９，比赛还在继续。', true),
+      ('The scoreboard shows eleven to nine, and the game is still going.', 'The scoreboard shows ０１１　：　０９, and the game is still going.', true),
       ('The scoreboard shows eleven to nine, and the game is still going.', 'The scoreboard shows twelve to nine, and the game is still going.', false),
       ('At 01:00 in the evening, the score in the upper right corner is one to zero.', 'At 01:01 in the evening, the score in the upper right corner is 01:00.', true),
       ('At 01:00 in the evening, the score in the upper right corner is one to zero.', 'At 01:01 in the evening, the score in the upper right corner is 01:01.', false),
@@ -419,12 +419,12 @@ void main() {
     ('Eleven to twenty points, very intense', '11:20, very intense', true),
     ('Two to one, very close; both sides are still fighting for the next ball.', '2:1 is very close; both sides are still fighting for the next ball.', true),
     ('Two to one, very close; both sides are still fighting for the next ball.', '2:10 is very close; both sides are still fighting for the next ball.', false),
-    ('Eleven to twenty, very tense; the fans on the sidelines have all stood up.', '11:2 is especially tense; the fans on the sidelines have all stood up.', true),
-    ('Eleven to twenty, very tense; the fans on the sidelines have all stood up.', '11:20 is especially tense; the fans on the sidelines have all stood up.', false),
+    ('Eleven to two, very tense; the fans on the sidelines have all stood up.', '11:2 is especially tense; the fans on the sidelines have all stood up.', true),
+    ('Eleven to two, very tense; the fans on the sidelines have all stood up.', '11:20 is especially tense; the fans on the sidelines have all stood up.', false),
   ]) {
     test('a score before the next Chinese word keeps the digits in $left and $right', () {
-      final first = '比赛还没结束，现场的比分$left。';
-      final second = '比赛还没结束，现场的比分$right。';
+      final first = 'The game is not over yet, and the live score is $left.';
+      final second = 'The game is not over yet, and the live score is $right.';
       for (final (old, next) in [(first, second), (second, first)]) {
         expect(companionScreenLineRepeats(next, [(text: old, at: 0)]), repeats, reason: '$old → $next');
         final pace = CompanionScreenPace()..shown(0, reading(quip: old), quip: true);
@@ -459,9 +459,9 @@ void main() {
   test('lap times and results keep their numbers while a clock can tick past midnight', () {
     for (final (earlier, line, repeats) in [
       ('This lap is done, and the time is 1:10.', 'This lap is done, and the time is 1:05.', false),
-      ('上一圈的成绩出来了，时间是１：１０。', '上一圈的成绩出来了，时间是１：０５。', false),
+      ('The last lap’s result is out, and the time is １：１０.', 'The last lap’s result is out, and the time is １：０５.', false),
       ('The time just now was 1:10.', 'The time just now was 1:05.', false),
-      ('This lap is done, and the time is 1:10.', '这一圈跑完了，时间是１：１０。', true),
+      ('This lap is done, and the time is 1:10.', 'This lap is done, and the time is １：１０.', true),
       ('This lap is done, and the time is already 23:59.', 'This lap is done, and the time is already 00:01.', true),
       ('This lap is done, and the clock shows 23:59.', 'This lap is done, and the clock shows 00:01.', true),
       ('I looked up, and the time was 23:59.', 'I looked up, and the time was 00:01.', true),
@@ -473,19 +473,19 @@ void main() {
       ('The total elapsed time is out, and the time is 1:10.', 'The total elapsed time is out, and the time is 1:05.', false),
       ('This lap was -1.5 seconds faster, and the time is 1:10.', 'This lap was -1.5 seconds faster, and the time is 1:09.', false),
       ('This lap covered 1,234 meters, and the time is 1:10.', 'This lap covered 1,234 meters, and the time is 1:09.', false),
-      ('The previous lap covered 1,234.5 meters, and the time is 1:10.', '上一圈跑了1,234.5米，时间是１：１０。', true),
-      ('这一圈快了１．５秒，时间是１：１０。', 'This lap was 1.5 seconds faster, and the time is 1:09.', false),
+      ('The previous lap covered 1,234.5 meters, and the time is 1:10.', 'The previous lap covered 1,234.5 meters, and the time is １：１０.', true),
+      ('This lap was １．５ seconds faster, and the time is １：１０.', 'This lap was 1.5 seconds faster, and the time is 1:09.', false),
       ('This lap took 1.5 seconds. I looked up at the watch, and the time was 23:59.', 'This lap took 1.5 seconds. I looked up at the watch, and the time was 00:01.', true),
       ('This lap covered 1,234 meters. I looked up at the watch, and the time was 23:59.', 'This lap covered 1,234 meters. I looked up at the watch, and the time was 00:01.', true),
       ('This lap was 1.5 seconds faster, and the clock shows 23:59.', 'This lap was 1.5 seconds faster, and the clock shows 00:01.', true),
       ('The time is 1:10 , this lap’s result.', 'The time is 1:05 , this lap’s result.', false),
-      ('时间是1:10　,\t这是本圈的成绩。', '时间是1:05　,\t这是本圈的成绩。', false),
-      ('时间是23:59\n，本圈成绩。', '时间是00:01\n，本圈成绩。', true),
-      ('时间是23:59，\n本圈成绩。', '时间是00:01，\n本圈成绩。', true),
+      ('The time is 1:10　,\tthis is the result for this lap.', 'The time is 1:05　,\tthis is the result for this lap.', false),
+      ('The time is 23:59\n,this lap’s result.', 'The time is 00:01\n,this lap’s result.', true),
+      ('The time is 23:59,\nthis lap’s result.', 'The time is 00:01,\nthis lap’s result.', true),
       ('The time is 23:59 , this lap’s result has just been announced.', 'The time is 00:01 , this lap’s result has just been announced.', true),
       ('The time is 1:10, the result for this lap.', 'The time is 1:05, the result for this lap.', false),
-      ('The time is 1:10, this is the result for this lap.', '时间是１：０５，这是本圈的成绩。', false),
-      ('The time is 1:10, this is the result for this lap.', '时间是１：１０，这是本圈的成绩。', true),
+      ('The time is 1:10, this is the result for this lap.', 'The time is １：０５, this is the result for this lap.', false),
+      ('The time is 1:10, this is the result for this lap.', 'The time is １：１０, this is the result for this lap.', true),
       ('The time is 23:59, this lap’s result has just been announced.', 'The time is 00:01, this lap’s result has just been announced.', true),
       ('The time is 23:59, this is the report card for this lap.', 'The time is 00:01, this is the report card for this lap.', true),
       ('The clock shows 23:59, the result for this lap.', 'The clock shows 00:01, the result for this lap.', true),
@@ -504,7 +504,7 @@ void main() {
     for (final (first, second, repeats) in [
       ('I looked up, and the time is: 23:59.', 'I looked up, and the time is: 00:01.', true),
       ('The screen is on, and the time is : 23:59.', 'The screen is on, and the time is 00:01.', true),
-      ('抬头看了一眼，时间是\u2009：\t２３：５９。', '抬头看了一眼，时间是００：０１。', true),
+      ('I looked up, and the time is\u2009：\t２３：５９.', 'I looked up, and the time is００：０１.', true),
       ('This lap is over, and the time is already: 23:59.', 'This lap is over, and the time is already: 00:01.', true),
       ('This lap is done, and the time is : 1:10.', 'This lap is done, and the time is : 1:05.', false),
       ('The time is: 1:10, this is the result for this lap.', 'The time is: 1:05, this is the result for this lap.', false),
@@ -532,7 +532,7 @@ void main() {
       ('There is no timer in the frame; the time is 23:59.', 'There is no timer in the frame; the time is 00:01.', true),
       ('Time: 1:10.', 'Time: 1:05.', false),
       ('The time is: 23:59, and the score is 12:11.', 'The time is: 00:01, and the score is 12:12.', false),
-      ('时间是：\n1:10。', '时间是：\n1:05。', false),
+      ('The time is:\n1:10.', 'The time is:\n1:05.', false),
     ]) {
       for (final (earlier, line) in [(first, second), (second, first)]) {
         expect(companionScreenLineRepeats(line, [(text: earlier, at: 0)]), repeats, reason: '$earlier → $line');
@@ -544,36 +544,36 @@ void main() {
 
   test('screen repeats compare fullwidth numbers without treating a ticking clock as progress', () {
     for (final (earlier, line, repeats) in [
-      ('这一轮构建跑完后还剩１８个失败用例。', '这一轮构建跑完后还剩１９个失败用例。', false),
-      ('这一轮构建跑完后还剩１８个失败用例。', 'After this round of build finishes, 18 failing test cases remain.', true),
-      ('CPU占用１．８%。', 'CPU usage is 1.8%.', true),
-      ('服务器的平均占用一直显示１．８%。', '服务器的平均占用一直显示１８%。', false),
-      ('时钟显示１２：０１，队伍比分１８：１１。', 'The clock shows 12:02, and the team score is 18:11.', true),
-      ('时钟显示１２：０１，队伍比分１８：１１。', '时钟显示１２：０２，队伍比分１８：１２。', false),
-      ('室外气温－１８°C', 'Outdoor temperature -18°C', true),
-      ('室外气温－１８°C', 'Outdoor temperature 18°C', false),
+      ('After this round of build finishes, １８ failing test cases remain.', 'After this round of build finishes, １９ failing test cases remain.', false),
+      ('After this round of build finishes, １８ failing test cases remain.', 'After this round of build finishes, 18 failing test cases remain.', true),
+      ('CPU usage １．８%.', 'CPU usage 1.8%.', true),
+      ('The server’s average usage has been showing １．８%.', 'The server’s average usage has been showing １８%.', false),
+      ('The clock shows １２：０１, and the team score is １８：１１.', 'The clock shows 12:02, and the team score is 18:11.', true),
+      ('The clock shows １２：０１, and the team score is １８：１１.', 'The clock shows １２：０２, and the team score is １８：１２.', false),
+      ('Outdoor temperature －１８°C', 'Outdoor temperature -18°C', true),
+      ('Outdoor temperature －１８°C', 'Outdoor temperature 18°C', false),
       ('Outdoor temperature −18°C', 'Outdoor temperature -18°C', true),
-      ('室外气温－１８°C', 'Outdoor temperature −18°C', true),
-      ('温度−．５°C', 'Temperature -.5°C', true),
+      ('Outdoor temperature －１８°C', 'Outdoor temperature −18°C', true),
+      ('Temperature −．５°C', 'Temperature -.5°C', true),
       ('Outdoor temperature −18°C', 'Outdoor temperature 18°C', false),
       ('Temperature −.5°C', 'Temperature −.6°C', false),
-      ('还剩１，５项。', '15 items remain.', false),
-      ('占用．５%', '占用５%', false),
-      ('占用＋５%', 'Usage +5%', true),
-      ('时钟显示：１２：０１', '时钟显示：１２：０２', true),
-      ('时钟显示：１２：０１', 'The clock shows 12:02', true),
-      ('比分：１８：１１，比分差距拉大。', '比分：１８：１２，比分差距拉大。', false),
-      ('剩余时间是：１：１０，快点。', '剩余时间是：０：５０，快点。', false),
-      ('室外探头一直显示当前温度－．５°C', '室外探头一直显示当前温度．５°C', false),
-      ('温度－．５°C', 'Temperature -.5°C', true),
-      ('温度＋.５°C', 'Temperature +.5°C', true),
+      ('１，５ items remain.', '15 items remain.', false),
+      ('Usage ．５%', 'Usage ５%', false),
+      ('Usage ＋５%', 'Usage +5%', true),
+      ('The clock shows：１２：０１', 'The clock shows：１２：０２', true),
+      ('The clock shows：１２：０１', 'The clock shows 12:02', true),
+      ('The score：１８：１１, the gap is widening.', 'The score：１８：１２, the gap is widening.', false),
+      ('The remaining time is：１：１０, hurry up.', 'The remaining time is：０：５０, hurry up.', false),
+      ('The outdoor sensor keeps showing the current temperature －．５°C', 'The outdoor sensor keeps showing the current temperature ．５°C', false),
+      ('Temperature －．５°C', 'Temperature -.5°C', true),
+      ('Temperature ＋.５°C', 'Temperature +.5°C', true),
       ('This lap is finished; the time is: 1:10.', 'This lap is finished; the time is: 1:05.', false),
-      ('这一圈跑完了，时间是：１：１０。', '这一圈跑完了，时间是：１：０５。', false),
+      ('This lap is finished; the time is：１：１０.', 'This lap is finished; the time is：１：０５.', false),
       ('The build has finished, with 18 failures.', 'The build has finished...18 failures.', true),
-      ('构建跑完了，１８项失败。', '构建跑完了．．．１８项失败。', true),
+      ('The build has finished, with １８ failures.', 'The build has finished...１８ failures.', true),
       ('Usage .5%', 'Usage 5%', false),
       ('There are still...18 items.', 'There are still...19 items.', false),
-      ('时钟显示：１２：０１。', '时钟显示：１２：０２。', true),
+      ('The clock shows：１２：０１.', 'The clock shows：１２：０２.', true),
     ]) {
       expect(companionScreenLineRepeats(line, [(text: earlier, at: 0)]), repeats, reason: '$earlier → $line');
       final pace = CompanionScreenPace()..shown(0, reading(quip: earlier), quip: true);
@@ -584,7 +584,7 @@ void main() {
   for (final (description, previous, latest, repeats) in [
     ('score changes', 'The scoreboard to the right of the live match shows that the away team already has १८ points.', 'The scoreboard to the right of the live match shows that the away team already has १९ points.', false),
     ('fraction changes', 'The gauge in the live feed shows the current water level is ১.৫ meters.', 'The gauge in the live feed shows the current water level is ১৫ meters.', false),
-    ('digit style changes', 'The match scoreboard shows the away team leads by 𝟙𝟠 points.', '比赛的计分板显示客队领先 １８ 分。', true),
+    ('digit style changes', 'The match scoreboard shows the away team leads by 𝟙𝟠 points.', 'The match scoreboard shows the away team leads by １８ points.', true),
     ('only the clock advances', 'The clock shows ๑๒:๐๑.', 'The clock shows 12:02.', true),
   ]) {
     test('screen compares decimal digits when $description', () {
@@ -598,18 +598,18 @@ void main() {
     for (final (earlier, line, repeats) in [
       ('After this round of build finishes, ١٢ failing test cases remain.', 'After this round of build finishes, ١٣ failing test cases remain.', false),
       ('After this round of build finishes, ۱۲ failing test cases remain.', 'After this round of build finishes, ۱۳ failing test cases remain.', false),
-      ('Score ١٢:١١.', '比分１２：１１。', true),
+      ('Score ١٢:١١.', 'Score １２：１１.', true),
       ('Score ۱۲:۱۱.', 'Score 12:11.', true),
       ('The current score of this round is ١٢:١١.', 'The current score of this round is ١٢:١٢.', false),
       ('The remaining time of this round’s countdown is ۱:۱۰.', 'The remaining time of this round’s countdown is ۱:۰۹.', false),
-      ('The current completion progress is ١٫٢%.', '当前的完成进度是１．２%。', true),
+      ('The current completion progress is ١٫٢%.', 'The current completion progress is １．２%.', true),
       ('The current completion progress is ۱٫۲%.', 'The current completion progress is ۱۲%.', false),
-      ('当前的完成进度是－٫٥%。', 'The current completion progress is -.5%.', true),
+      ('The current completion progress is －٫٥%.', 'The current completion progress is -.5%.', true),
       ('A total of ١٬٢٣٤ items have been completed.', 'A total of 1,234 items have been completed.', true),
       ('The progress table shows ۹٬۸۷۶٬۵۴۳.', 'The progress table shows 9,876,543.', true),
       ('The cumulative distance is ١٬٢٣٤٫٥ kilometers.', 'The cumulative distance is 1,234.5 kilometers.', true),
       ('Each of the two groups completed ١،٢٣٤ items.', 'Each of the two groups completed 1,234 items.', false),
-      ('两组分别完成۱，۲۳۴项。', 'Each of the two groups completed 1,234 items.', false),
+      ('Each of the two groups completed ۱，۲۳۴ items.', 'Each of the two groups completed 1,234 items.', false),
       ('Scale ٬١٢', 'Scale,12', false),
       ('The clock shows: ۱۲:۰۱.', 'The clock shows: ١٢:٠٢.', true),
       ('The clock shows ١٢:٠١, and the team score is ۱۲:۱۱.', 'The clock shows 12:02, and the team score is 12:12.', false),
@@ -623,14 +623,14 @@ void main() {
 
   test('clock changes are the same observation while other numbers remain news', () {
     for (final (earlier, line) in [
-      ('It is already 1 o’clock and you still have not gone to sleep.', 'It is already 1:05 and you still have not gone to sleep.'),
-      ('It is already 1 o’clock and you still have not gone to sleep.', 'It is already 1:05 and you still have not gone to sleep.'),
+      ('The time is already 1 o’clock and you still have not gone to sleep.', 'The time is already 1:05 and you still have not gone to sleep.'),
+      ('The time is already 1 o’clock and you still have not gone to sleep.', 'The time is already 1:05 and you still have not gone to sleep.'),
       ('It is already 1 a.m. and you still have not gone to sleep.', 'It is already 01:05 a.m. and you still have not gone to sleep.'),
-      ('It is already one o’clock and you still have not gone to sleep.', 'It is already one oh five and you still have not gone to sleep.'),
-      ('It is already 23:00 and you still have not gone to sleep.', 'It is already 00:05 and you still have not gone to sleep.'),
-      ('It is already 23:59; it is time to rest.', 'It is already 00:01; it is time to rest.'),
-      ('It is 9:30 now, and it is really bright outside the window.', 'It is a quarter past 10 now, and it is really bright outside the window.'),
-      ('时钟显示12：01：04，服务器还剩18个失败。', 'The clock shows 12:02:05, and the server still has 18 failures.'),
+      ('The time is already one o’clock and you still have not gone to sleep.', 'The time is already 1:05 and you still have not gone to sleep.'),
+      ('The time is already 23:00 and you still have not gone to sleep.', 'The time is already 00:05 and you still have not gone to sleep.'),
+      ('The time is already 23:59; it is time to rest.', 'The time is already 00:01; it is time to rest.'),
+      ('The time is 9:30, and it is really bright outside the window.', 'The time is 10:15, and it is really bright outside the window.'),
+      ('The clock shows 12：01：04, and the server still has 18 failures.', 'The clock shows 12:02:05, and the server still has 18 failures.'),
       ('It is already 1:10 a.m., and you are still scrolling.', 'It is already 1:12 a.m., and you are still scrolling.'),
       ('It is already late at night at 23:58, and you are still scrolling.', 'It is already late at night at 23:59, and you are still scrolling.'),
       ('It is already 1:10 a.m., and you are still scrolling.', 'It is already 1:12 a.m., and you are still scrolling.'),
@@ -657,7 +657,7 @@ void main() {
       ('It has already been 1.5 %.', 'It has already been 2.5 %.'),
       ('It has already been 1.5 minutes.', 'It has already been 2.5 minutes.'),
       ('It has already been 1.5 hours.', 'It has already been 2.5 hours.'),
-      ('已经01:10:05　分钟了。', '已经02:10:05　分钟了。'),
+      ('It has already been 01:10:05 minutes.', 'It has already been 02:10:05 minutes.'),
       ('There are now 1 5 items left.', 'There are now 15 items left.'),
       ('It has already been 1.5 yuan.', 'It has already been 2.5 yuan.'),
       ('It is now 1.5 kilograms.', 'It is now 2.5 kilograms.'),
@@ -1766,7 +1766,7 @@ void main() {
       expect(captures, capturesBeforeOff + 1);
 
       // Muting cancels the 2s timer; no ticks wake while muted, and unmute resumes immediately.
-      agent.onScreenUserText?.call('先别吵');
+      agent.onScreenUserText?.call('Be quiet');
       await tester.pump();
       final probesWhileMuted = probes;
       final capturesWhileMuted = captures;

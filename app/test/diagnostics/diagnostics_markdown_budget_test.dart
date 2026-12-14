@@ -32,8 +32,8 @@ void main() {
     expect(() => diagnosticsMarkdown(snapshot, maxBytes: -1), throwsRangeError);
   });
 
-  test('the default byte cap also bounds a CJK report below the code-unit cap', () {
-    final snapshot = _snapshot(engineLog: List.generate(8, (_) => 'Chinese' * 1000));
+  test('the default byte cap also bounds a 3-byte Unicode report below the code-unit cap', () {
+    final snapshot = _snapshot(engineLog: List.generate(8, (_) => '€' * 1000));
     final full = diagnosticsMarkdown(snapshot, maxBytes: 1000000);
     expect(full.length, lessThan(diagnosticsMarkdownBytes));
     expect(utf8.encode(full).length, greaterThan(diagnosticsMarkdownBytes));
@@ -44,7 +44,7 @@ void main() {
   });
 
   test('content and notice share the byte budget without splitting Unicode scalars', () {
-    for (final (character, width) in [('Chinese', 3), ('😀', 4)]) {
+    for (final (character, width) in [('€', 3), ('😀', 4)]) {
       final snapshot = _snapshot(engineLog: ['BUDGET_LOG:${character * 500}']);
       final full = diagnosticsMarkdown(snapshot, maxBytes: 1000000);
       final prefix = full.substring(0, full.indexOf('BUDGET_LOG:') + 'BUDGET_LOG:'.length);
@@ -78,7 +78,7 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(DiagnosticsPublisher.channel, null));
 
     final result = await DiagnosticsPublisher(
-      collect: (_) async => _snapshot(engineLog: List.generate(8, (_) => 'Chinese' * 1000)),
+      collect: (_) async => _snapshot(engineLog: List.generate(8, (_) => '€' * 1000)),
     ).publish();
     final markdown = received.single;
     expect(utf8.encode(markdown).length, lessThanOrEqualTo(diagnosticsMarkdownBytes));

@@ -112,37 +112,84 @@ class CompanionMapHandoff {
 /// This finite grammar does not geocode a place name or resolve multiple gates.
 MemoryRow? parseCompanionMap(String raw) {
   final text = raw.trim();
-  if (RegExp(r'^(?:[“「『"\x27]|不要|别|假设|故事|台词|他说|她说)').hasMatch(text)) {
+  if (RegExp(
+    r'''^(?:[“"'‘]|do\s+not\b|don['’]t\b|never\b|suppose\b|pretend\b|in\s+the\s+story\b|(?:he|she|they)\s+said\b)''',
+    caseSensitive: false,
+  ).hasMatch(text)) {
     return null;
   }
-  final command = text.replaceFirst(RegExp(r'[..!! ]+$'), '');
-  if (const ['Cancel opening map', 'Cancel map opening', 'Cancel this map handoff', 'No need to open the map anymore'].contains(command)) {
+  final command = text.replaceFirst(RegExp(r'[.!?]+$'), '').trim();
+  final key = command.toLowerCase();
+  if (const [
+    'cancel opening map',
+    'cancel map opening',
+    'cancel the map opening',
+    'cancel this map handoff',
+    'cancel this map opening',
+    'no need to open the map anymore',
+  ].contains(key)) {
     return {'operation': 'cancel', 'target': null};
   }
-  if (const ['Reopen map', 'Reopen the map from earlier'].contains(command)) {
+  if (const ['reopen map', 'reopen the map', 'reopen the map from earlier'].contains(key)) {
     return {'operation': 'reopen', 'target': null};
   }
-  final cancel = RegExp(r'^取消(?:打开)?“([^”]+)”的地图$').firstMatch(command);
+  final cancel =
+      RegExp(
+        r'''^cancel(?:\s+opening)?\s+(?:the\s+)?map\s+for\s+[“"]([^”"]+)[”"]$''',
+        caseSensitive: false,
+      ).firstMatch(command) ??
+      RegExp(
+        r'''^cancel\s+opening\s+[“"]([^”"]+)[”"]\s+in\s+the\s+map$''',
+        caseSensitive: false,
+      ).firstMatch(command);
   if (cancel != null) {
     return {'operation': 'cancel', 'target': cancel.group(1)};
   }
-  final reopen = RegExp(r'^重新打开“([^”]+)”的地图$').firstMatch(command);
+  final reopen =
+      RegExp(
+        r'''^reopen\s+the\s+map\s+(?:of|for)\s+[“"]([^”"]+)[”"]$''',
+        caseSensitive: false,
+      ).firstMatch(command) ??
+      RegExp(
+        r'''^reopen\s+[“"]([^”"]+)[”"]\s+in\s+the\s+map$''',
+        caseSensitive: false,
+      ).firstMatch(command);
   if (reopen != null) {
     return {'operation': 'reopen', 'target': reopen.group(1)};
   }
-  final amend = RegExp(r'^(?:把“([^”]+)”的地图地址|地图地址)改成“([^”]+)”$').firstMatch(command);
-  final direct = RegExp(r'^(?:请|帮我)?(?:在地图(?:里)?打开|用地图打开)[：:]?\s*“([^”]+)”(?:[，,]我自己看路线)?$').firstMatch(command);
-  final explicit = RegExp(r'^(?:请|帮我)?把(?:地址)?“([^”]+)”在地图(?:里)?打开(?:[，,]我自己看路线)?$').firstMatch(command);
-  final address = amend?.group(2) ?? direct?.group(1) ?? explicit?.group(1);
+  final amend = RegExp(
+    r'''^(?:please\s+)?change\s+the\s+map\s+address(?:\s+of\s+[“"]([^”"]+)[”"])?\s+to\s+[“"]([^”"]+)[”"]$''',
+    caseSensitive: false,
+  ).firstMatch(command);
+  final direct = RegExp(
+    r'''^(?:please\s+)?open\s+(?:the\s+(?:address\s+)?)?[“"]([^”"]+)[”"]\s+in\s+(?:the\s+)?map(?:\s+app)?(?:\s*[,;]\s*(?:i['’]?ll|i\s+will)\s+look\s+at\s+the\s+route\s+myself)?$''',
+    caseSensitive: false,
+  ).firstMatch(command);
+  final address = amend?.group(2) ?? direct?.group(1);
   if (address != null) {
-    if (address.trim().isEmpty ||
-        RegExp(r'或者|还是|两个|两处|两个同名').hasMatch(address) ||
-        const ['East Gate', 'West Gate', 'South Gate', 'North Gate', 'Here', 'There', 'This address', 'That address'].contains(address.trim())) {
+    final trimmed = address.trim();
+    const ambiguous = {
+      'east gate',
+      'west gate',
+      'south gate',
+      'north gate',
+      'here',
+      'there',
+      'this address',
+      'that address',
+    };
+    if (trimmed.isEmpty ||
+        RegExp(r'\b(?:or|and|two|both)\b', caseSensitive: false).hasMatch(address) ||
+        ambiguous.contains(trimmed.toLowerCase())) {
       return {'operation': 'clarify'};
     }
     return {'operation': amend == null ? 'create' : 'amend', 'address': address, 'target': amend?.group(1)};
   }
-  return RegExp(r'^(?:请|帮我)?(?:把|在地图|用地图|打开地图|地图地址|重新打开|取消)').hasMatch(command) && command.contains('地图')
+  final commandLike = RegExp(
+    r'^(?:please\s+|help\s+me\s+)?(?:open|put|show|use|reopen|cancel|change|set|on\s+the\s+map|map\s+address)\b',
+    caseSensitive: false,
+  );
+  return commandLike.hasMatch(command) && RegExp(r'\bmap\b', caseSensitive: false).hasMatch(command)
       ? {'operation': 'clarify'}
       : null;
 }

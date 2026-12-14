@@ -21,6 +21,7 @@ const _emotions = {
   'heartbroken': 'sad',
   'sad': 'sad',
   'furious': 'angry',
+  'frowning': 'angry',
   'sullen': 'angry',
   'angry': 'angry',
   'astonished': 'surprised',

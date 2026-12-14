@@ -19,7 +19,7 @@ void main() {
       'allowQueue': true,
       'afterExit': 'continue',
       'deadlineTime': '20:00',
-      'outputName': '差旅小表.xlsx',
+      'outputName': 'Travel expenses.xlsx',
     });
     expect(
       parseCompanionReceipts(
@@ -31,16 +31,16 @@ void main() {
         'allowQueue': false,
         'afterExit': 'pause',
         'deadlineTime': null,
-        'outputName': '差旅小表.xlsx',
+        'outputName': 'Travel expenses.xlsx',
       },
     );
   });
 
   for (final text in [
     '“$receiptSpokenExample”',
-    '故事里他说：$receiptSpokenExample',
-    '不要$receiptSpokenExample',
-    '假设$receiptSpokenExample',
+    'In the story he said: $receiptSpokenExample',
+    'Do not $receiptSpokenExample',
+    'Suppose $receiptSpokenExample',
   ]) {
     test('J quotation and hypothetical words do not accept a receipt task: $text', () {
       expect(parseCompanionReceipts(text), isNull);
@@ -48,10 +48,10 @@ void main() {
   }
 
   for (final text in [
-    receiptSpokenExample.replaceFirst('These four tickets', 'These five tickets'),
+    receiptSpokenExample.replaceFirst('four tickets', 'five tickets'),
     receiptSpokenExample.replaceFirst('eight tonight', 'eight'),
-    receiptSpokenExample.replaceFirst('New', 'Overwrite'),
-    receiptSpokenExample.replaceFirst('差旅小表.xlsx', '../差旅小表.xlsx'),
+    receiptSpokenExample.replaceFirst('create a new', 'overwrite'),
+    receiptSpokenExample.replaceFirst('Travel expenses.xlsx', '../Travel expenses.xlsx'),
     receiptSpokenExample.replaceFirst('I’ll go eat first.', ''),
     receiptSpokenExample.replaceFirst('I’ll go eat first', 'I’ll go eat first; stop when I leave'),
   ]) {

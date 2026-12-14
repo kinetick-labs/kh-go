@@ -62,7 +62,7 @@ MemoryRow support(String quote) => {
 };
 
 MemoryBatch batch({List<MemoryRow>? sources, List<MemoryRow> existing = const []}) =>
-    MemoryBatch(id: 'batch-1', controlRevision: 4, sources: sources ?? [source('u1', 'I now drink my coffee without sugar.')], existing: existing);
+    MemoryBatch(id: 'batch-1', controlRevision: 4, sources: sources ?? [source('u1', 'I now drink my coffee sugar-free.')], existing: existing);
 
 MemoryRow proposal({List<MemoryRow>? operations, List<String> covered = const ['u1']}) => {
   'schema_version': 2,
@@ -74,10 +74,10 @@ MemoryRow proposal({List<MemoryRow>? operations, List<String> covered = const ['
         {
           'op': 'create',
           'kind': 'preference',
-          'text': 'You now drink your coffee without sugar.',
+          'text': 'You now drink your coffee sugar-free.',
           'keywords': ['coffee', 'sugar-free'],
           'evidence': [
-            {'message_id': 'u1', 'quote': 'I now drink my coffee without sugar.'},
+            {'message_id': 'u1', 'quote': 'I now drink my coffee sugar-free.'},
           ],
         },
       ],
@@ -105,11 +105,11 @@ void main() {
       'blank line': {'action': 'line', 'text': '  '},
       'silent with words': {'action': 'silent', 'text': 'maybe next time'},
       'unknown action': {'action': 'ask', 'text': 'Want to talk about it?'},
-      'multiline': {'action': 'line', 'text': '那件事\n想聊聊吗？'},
-      'next line': {'action': 'line', 'text': '那件事\u0085想聊聊吗？'},
-      'unicode line break': {'action': 'line', 'text': '那件事\u2028想聊聊吗？'},
+      'multiline': {'action': 'line', 'text': 'That matter\nWant to talk about it?'},
+      'next line': {'action': 'line', 'text': 'That matter\u0085want to talk about it?'},
+      'unicode line break': {'action': 'line', 'text': 'That matter\u2028want to talk about it?'},
       'two questions': {'action': 'line', 'text': 'How did it go? Did it go well?'},
-      'control character': {'action': 'line', 'text': '那件事\u0000怎样了？'},
+      'control character': {'action': 'line', 'text': 'That matter\u0000how is it going?'},
       'wrong text type': {'action': 'line', 'text': 123},
       'array envelope': <Object?>[],
     }.entries) {
@@ -119,7 +119,7 @@ void main() {
     }
 
     test('prose or fenced JSON is not repaired into permission to speak', () {
-      for (final raw in ['Do you want to talk about it today?', '```json\n{"action":"line","text":"想聊聊吗？"}\n```']) {
+      for (final raw in ['Do you want to talk about it today?', '```json\n{"action":"line","text":"Want to talk about it?"}\n```']) {
         expect(() => parseFollowupProposal(raw), throwsFormatException);
       }
     });
@@ -136,7 +136,7 @@ void main() {
       int? editedAt,
     }) => qualifyMemoryFollowup(
       {
-        'text': text.split(RegExp(r'[，,。；;\n]')).first,
+        'text': text.split(RegExp(r'[,.!?;\n]')).first,
         'keywords': [
           for (final word in ['instrument repair', 'changing teams', 'instrument', 'ceramic cup', 'booklet', 'that south-facing room', 'audition'])
             if (text.contains(word)) word,
@@ -242,7 +242,7 @@ void main() {
     test('a rejected recipient head still prevents a second head from becoming unique', () {
       const own = 'On Friday you can ask me about the instrument repair progress';
       const other = 'On Saturday you can ask the doctor about the ceramic cup progress';
-      for (final raw in ['$own，$other', '$other，$own']) {
+      for (final raw in ['$own. $other', '$other. $own']) {
         expect(plan(raw, own, date: '2026-11-20'), isNull, reason: raw);
       }
     });
@@ -250,12 +250,12 @@ void main() {
     test('a model invitation label cannot authorize quotations, reminders, another person or multiple invitations', () {
       const wording = 'On Friday you can ask me about the instrument repair progress';
       for (final raw in [
-        '如果$wording',
-        '“$wording”是台词',
-        '朋友说$wording',
-        '$wording，但不要问我',
-        '$wording，提醒我带琴',
-        '$wording，周六可以问我陶杯',
+        'If $wording',
+        '“$wording” is a script line',
+        'My friend said $wording',
+        '$wording, but do not ask me',
+        '$wording, remind me to bring my instrument',
+        '$wording. On Saturday you can ask me about the ceramic cup',
       ]) {
         expect(plan(raw, wording, date: '2026-11-20'), isNull, reason: raw);
       }
@@ -277,15 +277,15 @@ void main() {
     test('card text uses the v2 bridge control-character boundary without changing verbatim evidence', () {
       for (final code in [0, 1, 8, 11, 12, 14, 31, 127]) {
         final value = proposal();
-        firstOperation(value)['text'] = '咖啡${String.fromCharCode(code)}喝无糖';
+        firstOperation(value)['text'] = 'Coffee${String.fromCharCode(code)}sugar-free';
         expect(() => parseExtractionProposal(jsonEncode(value), batch()), throwsFormatException);
       }
       for (final whitespace in ['\t', '\n', '\r']) {
         final value = proposal();
-        firstOperation(value)['text'] = '咖啡$whitespace喝无糖';
-        expect(firstOperation(parseExtractionProposal(jsonEncode(value), batch()))['text'], '咖啡$whitespace喝无糖');
+        firstOperation(value)['text'] = 'Coffee$whitespace sugar-free';
+        expect(firstOperation(parseExtractionProposal(jsonEncode(value), batch()))['text'], 'Coffee$whitespace sugar-free');
       }
-      const original = '我现在咖啡喝无糖。\u0007';
+      const original = 'I now drink my coffee sugar-free.\u0007';
       final value = proposal();
       firstOperation(value)['evidence'] = [
         {'message_id': 'u1', 'quote': original},
@@ -303,7 +303,7 @@ void main() {
       firstOperation(value).remove('keywords');
       final withoutKeywords = parseExtractionProposal(jsonEncode(value), batch());
       expect(firstOperation(withoutKeywords)['keywords'], isEmpty);
-      expect(firstOperation(withoutKeywords)['text'], 'You now drink your coffee without sugar.');
+      expect(firstOperation(withoutKeywords)['text'], 'You now drink your coffee sugar-free.');
     });
 
     test('a complete empty result still must cover every source in order', () {
@@ -342,7 +342,7 @@ void main() {
         'I don’t want to organize it.',
         '{"operations":[',
         '```json\n${jsonEncode(proposal())}\n```',
-        '${jsonEncode(proposal())}\n好了',
+        '${jsonEncode(proposal())}\nOkay',
       ]) {
         expect(() => parseExtractionProposal(text, batch()), throwsFormatException);
       }
@@ -352,7 +352,7 @@ void main() {
       for (final evidence in <Object?>[
         [],
         [
-          {'message_id': 'other', 'quote': 'I now drink my coffee without sugar.'},
+          {'message_id': 'other', 'quote': 'I now drink my coffee sugar-free.'},
         ],
         [
           {'message_id': 'u1', 'quote': 'I used to drink my coffee without sugar.'},
@@ -361,7 +361,7 @@ void main() {
           {'message_id': 'u1', 'quote': ''},
         ],
         [
-          {'message_id': 'u1', 'quote': 'I now drink my coffee without sugar.', 'source_rev': 1},
+          {'message_id': 'u1', 'quote': 'I now drink my coffee sugar-free.', 'source_rev': 1},
         ],
       ]) {
         final value = proposal();
@@ -369,15 +369,15 @@ void main() {
         expect(() => parseExtractionProposal(jsonEncode(value), batch()), throwsFormatException);
       }
       for (final changed in <MemoryRow>[
-        {...source('u1', 'I now drink my coffee without sugar.'), 'role': 'assistant'},
-        {...source('u1', 'I now drink my coffee without sugar.'), 'scope': 'story'},
+        {...source('u1', 'I now drink my coffee sugar-free.'), 'role': 'assistant'},
+        {...source('u1', 'I now drink my coffee sugar-free.'), 'scope': 'story'},
       ]) {
         expect(() => parseExtractionProposal(jsonEncode(proposal()), batch(sources: [changed])), throwsFormatException);
       }
     });
 
     test('keywords cannot borrow another message or invent an absent alias', () {
-      final two = batch(sources: [source('u1', 'I now drink my coffee without sugar.'), source('u2', 'I still play the piano.', sequence: 102)]);
+      final two = batch(sources: [source('u1', 'I now drink my coffee sugar-free.'), source('u2', 'I still play the piano.', sequence: 102)]);
       for (final words in <List<Object?>>[
         ['piano'],
         ['unsweetened'],
@@ -494,7 +494,7 @@ void main() {
       final split = proposal(covered: ['u1', 'u2']);
       firstOperation(split)
         ..['evidence'] = [
-          {'message_id': 'u1', 'quote': 'I now drink my coffee without sugar.'},
+          {'message_id': 'u1', 'quote': 'I now drink my coffee sugar-free.'},
           {'message_id': 'u2', 'quote': 'You can ask me about it on Thursday.'},
         ]
         ..['followup'] = {
@@ -503,7 +503,7 @@ void main() {
           'precision': 'day',
           'wording': 'You can ask me about it on Thursday',
         };
-      final splitBatch = batch(sources: [source('u1', 'I now drink my coffee without sugar.'), source('u2', 'You can ask me about it on Thursday.', sequence: 102)]);
+      final splitBatch = batch(sources: [source('u1', 'I now drink my coffee sugar-free.'), source('u2', 'You can ask me about it on Thursday.', sequence: 102)]);
       expect(() => parseExtractionProposal(jsonEncode(split), splitBatch), throwsFormatException);
     });
 
@@ -579,7 +579,7 @@ void main() {
         listening(id: 'p1'),
         listening(id: 'p2'),
         listening(id: 'p3'),
-        for (var i = 0; i < 6; i++) card('c$i', '练习建议$i', keywords: ['advice']),
+        for (var i = 0; i < 6; i++) card('c$i', 'Practice advice $i', keywords: ['advice']),
       ], 'give me advice');
       expect(result.ids, hasLength(6));
       expect(result.ids.take(3), ['p1', 'p2', 'p3']);
@@ -639,12 +639,12 @@ void main() {
     test('legacy malformed automatic text cannot produce a block rejected by the v2 bridge', () {
       final rows = [
         for (final code in [0, 1, 8, 11, 12, 14, 31, 127])
-          card('bad-$code', '咖啡${String.fromCharCode(code)}喝无糖', keywords: ['coffee']),
-        card('valid', '咖啡\n喝无糖', keywords: ['coffee']),
+          card('bad-$code', 'Coffee${String.fromCharCode(code)}sugar-free', keywords: ['coffee']),
+        card('valid', 'Coffee\nsugar-free', keywords: ['coffee']),
       ];
       expect(select(rows, 'coffee').ids, ['valid']);
       expect((jsonDecode(select(rows, 'coffee').block) as Map)['items'], [
-        {'id': 'valid', 'kind': 'fact', 'text': '咖啡\n喝无糖'},
+        {'id': 'valid', 'kind': 'fact', 'text': 'Coffee\nsugar-free'},
       ]);
     });
 
@@ -656,7 +656,7 @@ void main() {
         card('pin', 'Two words are pinned to the top.', keywords: ['interview', 'prepare'], pinned: true, sourceAt: 1),
         card('repeat', 'Repeated words count only once.', keywords: ['interview', 'interview'], pinned: true, sourceAt: 999),
       ];
-      expect(select(rows, 'Preparing for an interview this week').ids, ['pin', 'z', 'a', 'b', 'repeat']);
+      expect(select(rows, 'Prepare for an interview this week').ids, ['pin', 'z', 'a', 'b', 'repeat']);
     });
 
     test('matching only folds whitespace and ASCII case, with ASCII word boundaries', () {
@@ -664,12 +664,12 @@ void main() {
       expect(select([coffee], 'Have\n COFFEE today').ids, ['coffee']);
       expect(select([coffee], 'coffees').ids, isEmpty);
       expect(select([coffee], 'noncoffee').ids, isEmpty);
-      expect(select([coffee], 'COFFEE').ids, isEmpty);
-      expect(normalizeMemoryText('  A\u3000Ｂ\nÉ '), 'a B É');
+      expect(select([coffee], 'ＣＯＦＦＥＥ').ids, isEmpty);
+      expect(normalizeMemoryText('  A\u3000Ｂ\nÉ '), 'a Ｂ É');
       expect(
         select([
-          card('sugar', 'sugar', keywords: ['sugar']),
-        ], 'sugar').ids,
+          card('sugar', 's', keywords: ['s']),
+        ], 's').ids,
         isEmpty,
       );
       expect(
@@ -700,7 +700,7 @@ void main() {
       expect(
         select([
           {...manual, 'text': 'My recent coffee sweetness is sugar-free'},
-        ], 'recently').ids,
+        ], 'recent').ids,
         ['m'],
       );
       expect(
@@ -749,13 +749,13 @@ void main() {
         ],
       });
       final escapedPrefix = jsonEncode(prefix).runes.length - 2;
-      final text = prefix + List.filled(1200 - emptyEnvelope.runes.length - escapedPrefix, 'whale').join();
+      final text = prefix + List.filled(1200 - emptyEnvelope.runes.length - escapedPrefix, 'x').join();
       final long = card('long', text, keywords: ['flute'], sourceAt: 200);
       final exact = select([long], 'flute');
       expect(exact.ids, ['long']);
       expect(exact.block.runes.length, 1200);
       expect(exact.block.length, greaterThan(1200));
-      final tooLong = {...long, 'text': '$text界'};
+      final tooLong = {...long, 'text': '${text}x'};
       expect(select([tooLong], 'flute').ids, isEmpty);
       expect(
         select([
@@ -770,7 +770,7 @@ void main() {
     });
 
     test('overlong first-pass cards do not prevent later fitting preferences', () {
-      final huge = listening(id: 'a')..['text'] = '先听我讲完，再给建议。${List.filled(1300, '鲸').join()}';
+      final huge = listening(id: 'a')..['text'] = 'Listen to me finish first, then give advice.${List.filled(1300, 'x').join()}';
       expect(select([huge, listening(id: 'b'), listening(id: 'c')], 'Hello').ids, ['b', 'c']);
     });
 
@@ -791,10 +791,10 @@ void main() {
       final print = card('print', 'Two publications are called Press and Word.', keywords: ['press', 'word']);
       final web = card('web', 'Learn WordPress in the Press class.', keywords: ['press', 'wordpress']);
       for (final input in ['Press WordPress', 'Press WordPress Press']) {
-        final control = parseMemoryControl('忘掉 $input，聊天留着', [print, web])!;
+        final control = parseMemoryControl('Forget $input, keep the chat', [print, web])!;
         expect(control['target_card_ids'], ['web'], reason: input);
-        expect(explicitMemoryTopics('聊聊 $input', [print, web]), {'web'}, reason: input);
-        expect(parseMemoryControl('忘掉 $input', [print])!['ambiguous'], isTrue, reason: input);
+        expect(explicitMemoryTopics('Talk about $input', [print, web]), {'web'}, reason: input);
+        expect(parseMemoryControl('Forget $input', [print])!['ambiguous'], isTrue, reason: input);
       }
       expect(parseMemoryControl('Forget pReSs Word Press', [print, web])!['target_card_ids'], ['print']);
       expect(explicitMemoryTopics('Talk about Press Word', [print]), {'print'});
@@ -802,17 +802,17 @@ void main() {
 
     test('forgetting an errand remains chat even when a memory keyword matches', () {
       final cards = [
-        card('umbrella', 'I take an umbrella when I go out.', keywords: ['take an umbrella']),
+        card('umbrella', 'I take an umbrella when I go out.', keywords: ['taking an umbrella']),
         card('keys', 'I take keys when I go out.', keywords: ['take keys']),
       ];
-      for (final input in ['Forgot to take an umbrella.', 'Forgot to take keys', 'I forgot to take an umbrella.', 'Forget about taking an umbrella.', 'Do not misremember taking an umbrella.']) {
+      for (final input in ['Forgot to take an umbrella.', 'Forgot to take keys', 'I forgot to take an umbrella.', 'I forgot about taking an umbrella.', 'Do not misremember taking an umbrella.']) {
         expect(parseMemoryControl(input, cards), isNull, reason: input);
       }
     });
 
     test('only explicit forget requests select the resolved memory', () {
       final cards = [
-        card('umbrella', 'I take an umbrella when I go out.', keywords: ['take an umbrella']),
+        card('umbrella', 'I take an umbrella when I go out.', keywords: ['taking an umbrella']),
         card('keys', 'I take keys when I go out.', keywords: ['take keys']),
       ];
       for (final input in ['Forget taking an umbrella.', 'Please forget taking an umbrella.', 'Forget about taking an umbrella.', 'Do not remember taking an umbrella.']) {
@@ -853,7 +853,7 @@ void main() {
         ...card('morning', 'I only drink coffee in the morning.', keywords: ['coffee']),
         'topic_id': 'sugar',
       };
-      for (final input in ['Forget that I take half sugar in my coffee.', 'The half-sugar coffee is canceled.']) {
+      for (final input in ['Forget that I take half sugar in my coffee.', 'I take half sugar in my coffee is canceled.']) {
         final result = parseMemoryControl(input, [sugar, morning])!;
         expect(result['topic_ids'], ['sugar']);
         expect(result['target_card_ids'], ['sugar']);

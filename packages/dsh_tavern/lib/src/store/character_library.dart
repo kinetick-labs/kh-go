@@ -350,7 +350,7 @@ class CharacterLibrary {
     check?.call();
     prepare(before);
     if (!before.metadata.snapshot.present) {
-      throw const TavernImportError('角色不存在。');
+      throw const TavernImportError('The character does not exist.');
     }
     final digest = crypto.sha256.convert(png).toString();
     final avatarFile = 'avatar-$digest.png';
@@ -375,7 +375,7 @@ class CharacterLibrary {
     final importedAtValue = metadata['importedAt'];
     final importedAt = importedAtValue is String ? DateTime.tryParse(importedAtValue) : null;
     if (importedAt == null) {
-      throw const TavernImportError('资料库导入时间无效。');
+      throw const TavernImportError('The library import time is invalid.');
     }
     final directory = '${_characters.path}/$id';
     final pending = File('$directory/library.json.writing');
@@ -526,7 +526,7 @@ class CharacterLibrary {
         final assets = <String, Uint8List>{};
         for (final path in mediaRefs) {
           if (!isSafeCardAssetPath(path)) {
-            throw const TavernImportError('资料库资源路径无效。');
+            throw const TavernImportError('The library resource path is invalid.');
           }
           assets[path] = await File('$sourceDirectory/resources/$path').readAsBytes();
         }
@@ -672,7 +672,7 @@ class CharacterLibrary {
         await File('${staging.path}/$avatarFile').writeAsBytes(avatar, flush: true);
       }
       for (final entry in card.assets.entries) {
-        if (!isSafeCardAssetPath(entry.key)) throw const TavernImportError('角色卡资源路径无效。');
+        if (!isSafeCardAssetPath(entry.key)) throw const TavernImportError('The character card resource path is invalid.');
         final file = File('${staging.path}/resources/${entry.key}');
         await file.parent.create(recursive: true);
         await file.writeAsBytes(entry.value, flush: true);
@@ -783,7 +783,7 @@ class CharacterLibrary {
     final json = jsonDecode(await File('${directory.path}/card.json').readAsString()) as Map<String, Object?>;
     final metadata = jsonDecode(await File('${directory.path}/library.json').readAsString()) as Map<String, Object?>;
     if (metadata['version'] != 1 || metadata['resources'] is! List<Object?>) {
-      throw const TavernImportError('资料库元数据无效。');
+      throw const TavernImportError('The library metadata is invalid.');
     }
     final resources = (metadata['resources']! as List<Object?>).cast<String>();
     return report.withStale(
@@ -800,7 +800,7 @@ class CharacterLibrary {
         await _tidy();
         await _observeCharacter(id);
         final record = await _read(id);
-        if (record == null) throw const TavernImportError('角色不存在。');
+        if (record == null) throw const TavernImportError('The character does not exist.');
         final report = await inspect(record.card);
         final file = File('${_characters.path}/$id/import-report.json');
         final pending = File('${file.path}.writing');
@@ -895,10 +895,10 @@ class CharacterLibrary {
         metadata['version'] != 1 ||
         !const ['png', 'json', 'charx'].contains(metadata['sourceFormat']) ||
         metadata['resources'] is! List<Object?>) {
-      throw const TavernImportError('资料库元数据无效。');
+      throw const TavernImportError('The library metadata is invalid.');
     }
     final paths = metadata['resources']! as List<Object?>;
-    if (paths.any((path) => path is! String)) throw const TavernImportError('资料库资源目录无效。');
+    if (paths.any((path) => path is! String)) throw const TavernImportError('The library resource directory is invalid.');
     return (
       document: document,
       rawText: rawText,
@@ -926,7 +926,7 @@ class CharacterLibrary {
         metadata['version'] != 1 ||
         !const ['png', 'json', 'charx'].contains(metadata['sourceFormat']) ||
         metadata['resources'] is! List<Object?>) {
-      throw const TavernImportError('资料库元数据无效。');
+      throw const TavernImportError('The library metadata is invalid.');
     }
     final directory = '${_characters.path}/$id';
     final paths = metadata['resources']! as List<Object?>;
@@ -934,7 +934,7 @@ class CharacterLibrary {
     final media = <String, Uint8List>{};
     for (final path in paths) {
       if (path is! String || !isSafeCardAssetPath(path)) {
-        throw const TavernImportError('资料库资源路径无效。');
+        throw const TavernImportError('The library resource path is invalid.');
       }
       final value = await File('$directory/resources/$path').readAsBytes();
       assets[path] = value;
@@ -944,7 +944,7 @@ class CharacterLibrary {
     final importedAtValue = metadata['importedAt'];
     final importedAt = importedAtValue is String ? DateTime.tryParse(importedAtValue) : null;
     if (importedAt == null) {
-      throw const TavernImportError('资料库导入时间无效。');
+      throw const TavernImportError('The library import time is invalid.');
     }
     final format = TavernCardFormat.values.byName(metadata['sourceFormat']! as String);
     final png = metadata['hasPng'] == true ? await File('$directory/source.png').readAsBytes() : null;
@@ -1020,12 +1020,12 @@ class CharacterLibrary {
     _checkManagedWriter(id);
     await _tidy();
     final envelope = await _readAuthorityEnvelope(id);
-    if (envelope == null) throw const TavernImportError('角色不存在。');
+    if (envelope == null) throw const TavernImportError('The character does not exist.');
     final next = prepare(envelope['data']! as Map<String, Object?>);
     final json = <String, Object?>{...envelope, 'data': jsonDecode(jsonEncode(next)) as Map<String, Object?>};
     const CardCodec().validateAuthority(json);
     final record = await _read(id, includeMedia: false);
-    if (record == null) throw const TavernImportError('角色不存在。');
+    if (record == null) throw const TavernImportError('The character does not exist.');
     final result = await _publishCard(
       record,
       json,
@@ -1115,7 +1115,7 @@ class CharacterLibrary {
       _checkManagedWriter(id);
       await _tidy();
       final record = await _read(id, includeMedia: false);
-      if (record == null) throw const TavernImportError('角色不存在。');
+      if (record == null) throw const TavernImportError('The character does not exist.');
       if (updates.isEmpty) {
         await _observeCharacter(id);
         return record;
@@ -1145,11 +1145,11 @@ class CharacterLibrary {
       await _tidy();
       final record = await _read(id, includeMedia: false);
       if (record == null) {
-        throw const TavernImportError('角色不存在。');
+        throw const TavernImportError('The character does not exist.');
       }
       final json = await _readAuthorityEnvelope(id);
       if (json == null) {
-        throw const TavernImportError('角色不存在。');
+        throw const TavernImportError('The character does not exist.');
       }
       final data = json['data']! as Map<String, Object?>;
       final previous = data['extensions'];
@@ -1236,7 +1236,7 @@ class CharacterLibrary {
     await _tidy();
     final record = await _read(id, includeMedia: false);
     if (record == null) {
-      throw const TavernImportError('角色不存在。');
+      throw const TavernImportError('The character does not exist.');
     }
     final json = jsonDecode(jsonEncode(record.card.json)) as Map<String, Object?>;
     final data = json['data']! as Map<String, Object?>;
@@ -1374,7 +1374,7 @@ class CharacterLibrary {
     _requireId(id);
     await _tidy();
     final record = await _read(id);
-    if (record == null) throw const TavernImportError('角色不存在。');
+    if (record == null) throw const TavernImportError('The character does not exist.');
     final modifiedAt = _now().toUtc();
     final card = record.card;
     return _encodeCard(card, format, modifiedAt);
@@ -1472,20 +1472,20 @@ class CharacterLibrary {
     // any file named in the resource manifest or the original/image flags.
     final value = jsonDecode(await File('${directory.path}/library.json').readAsString());
     if (value is! Map<String, Object?> || value['version'] != 1) {
-      throw const TavernImportError('资料库元数据版本无效。');
+      throw const TavernImportError('The library metadata version is invalid.');
     }
     if (!const {'png', 'json', 'charx'}.contains(value['sourceFormat'])) {
-      throw const TavernImportError('资料库原件格式无效。');
+      throw const TavernImportError('The library original format is invalid.');
     }
     final resources = value['resources'];
-    if (resources is! List<Object?>) throw const TavernImportError('资料库资源目录无效。');
+    if (resources is! List<Object?>) throw const TavernImportError('The library resource directory is invalid.');
     for (final path in resources) {
-      if (path is! String || !isSafeCardAssetPath(path)) throw const TavernImportError('资料库资源路径无效。');
+      if (path is! String || !isSafeCardAssetPath(path)) throw const TavernImportError('The library resource path is invalid.');
     }
     final importedAtValue = value['importedAt'];
-    if (importedAtValue is! String) throw const TavernImportError('资料库导入时间无效。');
+    if (importedAtValue is! String) throw const TavernImportError('The library import time is invalid.');
     final importedAt = DateTime.tryParse(importedAtValue);
-    if (importedAt == null) throw const TavernImportError('资料库导入时间无效。');
+    if (importedAt == null) throw const TavernImportError('The library import time is invalid.');
     final card = await _decodeStored(await File('${directory.path}/card.json').readAsBytes());
     final avatarFile = _avatarSelection(value).file;
     final summary = _summarize(
@@ -1573,21 +1573,21 @@ class CharacterLibrary {
     if (type != FileSystemEntityType.directory) throw const FileSystemException('Character folder is not a directory');
     final metadataValue = jsonDecode(await File('${directory.path}/library.json').readAsString());
     if (metadataValue is! Map<String, Object?> || metadataValue['version'] != 1) {
-      throw const TavernImportError('资料库元数据版本无效。');
+      throw const TavernImportError('The library metadata version is invalid.');
     }
     final formatValue = metadataValue['sourceFormat'];
     final sourceFormat = switch (formatValue) {
       'png' => TavernCardFormat.png,
       'json' => TavernCardFormat.json,
       'charx' => TavernCardFormat.charx,
-      _ => throw const TavernImportError('资料库原件格式无效。'),
+      _ => throw const TavernImportError('The library original format is invalid.'),
     };
     final resourcePaths = metadataValue['resources'];
-    if (resourcePaths is! List<Object?>) throw const TavernImportError('资料库资源目录无效。');
+    if (resourcePaths is! List<Object?>) throw const TavernImportError('The library resource directory is invalid.');
     final assetPaths = <String>{};
     final assets = <String, Uint8List>{};
     for (final path in resourcePaths) {
-      if (path is! String || !isSafeCardAssetPath(path)) throw const TavernImportError('资料库资源路径无效。');
+      if (path is! String || !isSafeCardAssetPath(path)) throw const TavernImportError('The library resource path is invalid.');
       assetPaths.add(path);
       if (includeMedia) {
         assets[path] = await File('${directory.path}/resources/$path').readAsBytes();
@@ -1596,9 +1596,9 @@ class CharacterLibrary {
     final cardJson = await File('${directory.path}/card.json').readAsBytes();
     final parsed = await _decodeStored(cardJson);
     final importedAtValue = metadataValue['importedAt'];
-    if (importedAtValue is! String) throw const TavernImportError('资料库导入时间无效。');
+    if (importedAtValue is! String) throw const TavernImportError('The library import time is invalid.');
     final importedAt = DateTime.tryParse(importedAtValue);
-    if (importedAt == null) throw const TavernImportError('资料库导入时间无效。');
+    if (importedAt == null) throw const TavernImportError('The library import time is invalid.');
     final avatarSelection = _avatarSelection(metadataValue);
     final hasPng = metadataValue['hasPng'] == true;
     final card = TavernCard(
@@ -1648,7 +1648,7 @@ _CharacterFileVersion _characterFileVersion(FileStat stat) =>
   }
   final avatar = metadata['avatar'];
   if (avatar is! Map<String, Object?>) {
-    throw const TavernImportError('资料库头像元数据无效。');
+    throw const TavernImportError('The library avatar metadata is invalid.');
   }
   final file = avatar['file'];
   final digest = avatar['sha256'];
@@ -1657,7 +1657,7 @@ _CharacterFileVersion _characterFileVersion(FileStat stat) =>
       digest is! String ||
       !_avatarDigestPattern.hasMatch(digest) ||
       file != 'avatar-$digest.png') {
-    throw const TavernImportError('资料库头像元数据无效。');
+    throw const TavernImportError('The library avatar metadata is invalid.');
   }
   return (file: file, sha256: digest);
 }
@@ -1668,7 +1668,7 @@ CharacterAvatarMetadata _avatarMetadata(AuthoringResourceSnapshot snapshot) {
   }
   final metadata = jsonDecode(decodeAuthoringText(utf8.encode(snapshot.identityText!)).text);
   if (metadata is! Map<String, Object?> || metadata['version'] != 1) {
-    throw const TavernImportError('资料库元数据版本无效。');
+    throw const TavernImportError('The library metadata version is invalid.');
   }
   final selected = _avatarSelection(metadata);
   return CharacterAvatarMetadata(snapshot: snapshot, file: selected.file, sha256: selected.sha256);
@@ -1677,7 +1677,7 @@ CharacterAvatarMetadata _avatarMetadata(AuthoringResourceSnapshot snapshot) {
 Future<Uint8List> _readAvatarFile(String directory, String file, String? digest) async {
   final bytes = await File('$directory/$file').readAsBytes();
   if (digest != null && crypto.sha256.convert(bytes).toString() != digest) {
-    throw const TavernImportError('资料库头像内容摘要不匹配。');
+    throw const TavernImportError('The library avatar content digest does not match.');
   }
   return bytes;
 }

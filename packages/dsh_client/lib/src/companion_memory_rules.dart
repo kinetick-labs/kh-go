@@ -397,10 +397,9 @@ String normalizeMemoryText(String text) => text
     .replaceAllMapped(RegExp(r'[A-Z]'), (match) => String.fromCharCode(match.group(0)!.codeUnitAt(0) + 32));
 
 final _word = RegExp(r'[\p{L}\p{N}]', unicode: true);
-final _han = RegExp(r'\p{Script=Han}', unicode: true);
 final _asciiWord = RegExp(r'[a-z0-9_]');
 
-bool _searchable(String word) => _word.hasMatch(word) && (!_han.hasMatch(word) || word.runes.length >= 2);
+bool _searchable(String word) => _word.hasMatch(word) && word.runes.length >= 2;
 
 int _indexOfTerm(String text, String term, int start) {
   while (start <= text.length - term.length) {
@@ -428,17 +427,18 @@ int _hits(MemoryRow card, String query) {
   return keywords.where((keyword) => _containsTerm(query, keyword)).take(2).length;
 }
 
-final _pastWording = RegExp(r'以前|过去|曾经|当时|那时|之前|原来|此前|\bused to\b|\bpreviously\b|\bformerly\b|\bat the time\b');
-final _storyWording = RegExp(r'剧本|台词|扮演|假如|假设|如果|梦里|小说里|故事里|\bpretend\b|\broleplay\b|\bfiction\b');
+final _pastWording = RegExp(
+  r'\b(?:used to|previously|formerly|former|at the time|back then|in the past)\b',
+);
+final _storyWording = RegExp(
+  r'\b(?:pretend|roleplay|role-play|fiction|script|screenplay|novel|story|dream|role)\b|\bplaying a role\b',
+);
 final _responseWording = RegExp(
-  r'先[^。！？.!?\n]*(?:听|让)[^。！？.!?\n]*(?:说|讲)完|'
-  r'(?:回答|回复|建议|聊天|理思路)[^。！？.!?\n]*(?:先|不要|别|喜欢|希望|直接|简短)|'
-  r'(?:先|希望|喜欢|请|不要|别)[^。！？.!?\n]*(?:回答|回复|建议|倾听)|'
-  r'先(?:给我|告诉我|说出)[^。！？.!?\n]*(?:例子|步骤|一句结果|结论)|'
-  r'(?:练习|学习|练写作|写作|解题|理思路)[^。！？.!?\n]*(?:先看|先给)[^。！？.!?\n]*(?:例子|步骤)|'
   r'\b(?:listen|let me finish)\b[^.!?\n]*\b(?:before|first|advice)\b|'
-  r'\b(?:answer|reply|respond)\b[^.!?\n]*\b(?:briefly|short|first|directly)\b|'
-  r'\b(?:start|begin) with (?:an? )?(?:example|summary|conclusion)\b',
+  r'\b(?:answer|reply|respond|advice|suggest)\b[^.!?\n]*\b(?:briefly|short|first|directly|after)\b|'
+  r"\b(?:first|please|do not|don't|hope|like)\b[^.!?\n]*\b(?:answer|reply|respond|listen|advice)\b|"
+  r'\b(?:start|begin|give|tell|show)\b[^.!?\n]*\b(?:examples?|steps|summary|conclusion)\b|'
+  r'\b(?:practice|study|learning|writing|problem|organize)\b[^.!?\n]*\b(?:first|start|begin)\b[^.!?\n]*\b(?:examples?|steps)\b',
 );
 
 /// Deliberately narrow Chinese/English wording, grounded in the person's
@@ -582,13 +582,25 @@ MemorySelection selectMemoryContext(
 bool canApplyMemoryCurrentValue({required int proposedBasisSeq, required int? currentBasisSeq}) =>
     currentBasisSeq == null || proposedBasisSeq >= currentBasisSeq;
 
+String _stripEndingPunctuation(String value) => value.replaceAll(RegExp(r'[.!?]+$'), '').trim();
+
+String _normalizeControlTarget(String target) {
+  var value = _stripEndingPunctuation(target.trim());
+  value = value.replaceFirst(RegExp(r'^(?:(?:this|that|last)\s+time\s+)+'), '');
+  value = value.replaceFirst(RegExp(r'^(?:(?:this|that|the|a|an|my)\s+)+'), '');
+  return value.trim();
+}
+
 bool _matchesControlTarget(MemoryRow card, String target) {
-  if (normalizeMemoryText(card['text']! as String) == target) return true;
+  final text = normalizeMemoryText(card['text']! as String);
+  final normalized = _normalizeControlTarget(target);
+  if (_stripEndingPunctuation(text) == normalized) return true;
+  if (text == target.trim()) return true;
   return _matchesControlAnchors(_keywords(card), target);
 }
 
 bool _matchesControlAnchors(List<String> words, String target) {
-  var remainder = target.replaceFirst(RegExp(r'^(?:(?:这次|那次|上次|我的|那场|这场))+'), '');
+  var remainder = _normalizeControlTarget(target);
   if (remainder.isEmpty) return false;
   final keywords = [...words]..sort((a, b) => b.length.compareTo(a.length));
   for (final keyword in keywords) {
@@ -608,11 +620,20 @@ bool _matchesControlAnchors(List<String> words, String target) {
   return remainder.isEmpty;
 }
 
-String _controlInput(String input) => input.trim().replaceFirst(RegExp(r'^(?:请|麻烦你)[，, ]*'), '');
+String _controlInput(String input) => input
+    .trim()
+    .replaceFirst(RegExp(r'^(?:please|could you)\b[,;: ]*', caseSensitive: false), '');
 
 bool _nonLiteralControl(String text) =>
-    const ['"', "'", '“', '‘', '“', '‘'].any(text.startsWith) ||
-    RegExp(r'^(?:如果|假如|假设|剧本|小说|故事|台词|我在扮演|我扮演)').hasMatch(text);
+    const ['"', "'", '“', '”', '‘', '’', '「', '『'].any(text.startsWith) ||
+    RegExp(
+      r'^(?:if|suppose|assuming|script|screenplay|novel|story|line|'
+      r"i am role-playing|i'm role-playing|i role-play)\b",
+    ).hasMatch(text) ||
+    RegExp(r'\bwhat if\b|\bwhat happens if\b|\bscript\b|\bscreenplay\b').hasMatch(text);
+
+bool _isFirstPersonCorrection(String normalized) =>
+    RegExp(r"^i(?:\s|['’])").hasMatch(normalized) && !_storyWording.hasMatch(normalized);
 
 bool _correctionAnchor(MemoryRow card, String replacement) {
   final body = normalizeMemoryText(card['text']! as String);
@@ -639,9 +660,7 @@ MemoryRow _correction(String replacement, String? target, List<MemoryRow> cards)
             card['eligible'] == true &&
             card['status'] == 'current' &&
             (target == null
-                ? normalized.startsWith('我') &&
-                      !_storyWording.hasMatch(normalized) &&
-                      _correctionAnchor(card, normalized)
+                ? _isFirstPersonCorrection(normalized) && _correctionAnchor(card, normalized)
                 : _matchesControlTarget(card, target)),
       )
       .toList();
@@ -662,8 +681,10 @@ MemoryRow _correction(String replacement, String? target, List<MemoryRow> cards)
 Set<String> explicitMemoryTopics(String input, Iterable<MemoryRow> cards) {
   final text = normalizeMemoryText(_controlInput(input));
   if (_nonLiteralControl(text)) return {};
-  final match =
-      RegExp(r'^(?:聊聊|我想问)(.+?)[。！？.!?]*$').firstMatch(text) ?? RegExp(r'^(.+?)(?:怎么样|是哪天)[。！？.!?]*$').firstMatch(text);
+  final match = RegExp(
+    r"^(?:(?:let’s |let's )?(?:talk|chat) about|i want to ask(?: about)?|"
+    r'i want to know about|tell me about|what day (?:is|was)|how (?:is|was|are))\s+(.+?)[.!?]*$',
+  ).firstMatch(text);
   if (match == null) return {};
   final target = match.group(1)!.trim();
   final topics = <String>{
@@ -683,24 +704,69 @@ MemoryRow? parseMemoryControl(String input, List<MemoryRow> cards, {List<MemoryR
   final raw = _controlInput(input);
   var text = normalizeMemoryText(raw);
   if (_nonLiteralControl(text)) return null;
-  final directCorrection = RegExp(r'^(?:把|将)?(.+?)(?:改成|改为)[：: ]*(.+)$', dotAll: true).firstMatch(raw);
+  final directCorrection = RegExp(
+    r'^(?:change|make|turn)\s+(.+?)\s+(?:to|into)\s+(.+)$',
+    caseSensitive: false,
+    dotAll: true,
+  ).firstMatch(raw);
   if (directCorrection != null) {
     return _correction(directCorrection.group(2)!.trim(), normalizeMemoryText(directCorrection.group(1)!), cards);
   }
-  final correction = RegExp(r'^你记错了[，,：: ]*(.*)$', dotAll: true).firstMatch(raw);
+  final correction = RegExp(
+    r'^(?:you remembered (?:it )?wrong|you got it wrong)[,;: ]*(.*)$',
+    caseSensitive: false,
+    dotAll: true,
+  ).firstMatch(raw);
   if (correction != null) return _correction(correction.group(1)!.trim(), null, cards);
-  final deleteChat = RegExp(r'连原话(?:也)?删|聊天(?:也|一起)删|包括原话').hasMatch(text);
-  text = text.replaceFirst(RegExp(r'[，, ]*(?:聊天留着|保留聊天|连原话(?:也)?删|聊天(?:也|一起)删|包括原话)[。.!！]*$'), '');
+  final deleteChat = RegExp(
+    r'\bdelete(?: even)? the original words\b|\bdelete the chat\b|\bincluding the original words\b',
+    caseSensitive: false,
+  ).hasMatch(text);
+  text = text
+      .replaceFirst(
+        RegExp(
+          r'[, ]*(?:and\s+)?(?:keep (?:the )?(?:original )?chat(?: text)?|retain (?:the )?chat|'
+          r'delete (?:even )?the original words(?: too)?|delete the chat(?: too| as well)?|'
+          r'including the original words)[.!?]*$',
+          caseSensitive: false,
+        ),
+        '',
+      )
+      .trim();
   String? kind;
   String? target;
   for (final entry in <String, RegExp>{
-    'postpone': RegExp(r'^(.+?)(?:改期了?|延期了?)[，, ]*(?:时间还没定|时间未定|日期未定|还没定)[。.!！]*$'),
+    'postpone': RegExp(
+      r'^(.+?)\s+(?:was|is|got|has been|had been)\s+(?:rescheduled|postponed)\b[,;:\s]+'
+      r'(?:the\s+)?(?:time|date)\s+(?:is\s+|has\s+)?not\s+(?:set|decided|fixed|determined)(?:\s+yet)?[.!?]*$',
+      caseSensitive: false,
+    ),
     // 'Do not misremember/confuse it' is a reminder, not telling her to forget something.
-    'forget': RegExp(r'^(?:忘掉(.+?)|把(.+?)忘了吧|别记(?![错混漏岔反])(.+?)了)[。.!！]*$'),
-    'never': RegExp(r'^(?:别再提|别主动提|不要再提|不要主动提)(.+?)[。.!！]*$'),
-    'less': RegExp(r'^(?:少提(?:一点)?)(.+?)[。.!！]*$'),
-    'normal': RegExp(r'^(?:以后可以聊|以后可以提|可以再聊)(.+?)[。.!！]*$'),
-    'cancel': RegExp(r'^(.+?)(?:取消了|已取消|取消)[。.!！]*$'),
+    'forget': RegExp(
+      r"^(?:forget(?:\s+about)?|do not remember|don’t remember|don't remember)\s+"
+      r'(?!.*\b(?:wrong|mixed|missed|omitted|reversed)\b)(.+?)[.!?]*$',
+      caseSensitive: false,
+    ),
+    'never': RegExp(
+      r"^(?:do not|don’t|don't)\s+(?:(?:mention|talk about)\s+(.+?)\s+again|"
+      r'bring\s+(.+?)\s+up(?:\s+again)?(?:\s+on your own|\s+proactively)?|'
+      r'bring\s+up\s+(.+?)(?:\s+on your own|\s+proactively)?)[.!?]*$',
+      caseSensitive: false,
+    ),
+    'less': RegExp(
+      r'^(?:mention|talk about)\s+(.+?)\s+(?:less|a little less|a bit less)[.!?]*$',
+      caseSensitive: false,
+    ),
+    'normal': RegExp(
+      r'^(?:you can|we can|you may)\s+(?:talk about|mention|discuss|bring up)\s+'
+      r'(.+?)\s+(?:later|again|in the future)[.!?]*$',
+      caseSensitive: false,
+    ),
+    'cancel': RegExp(
+      r'^(?:(?:i\s+)?(?:have\s+|had\s+)?(?:already\s+)?(?:cancelled|canceled)\s+(.+?)'
+      r'|(.+?)\s+(?:was|is|got|has been|had been)\s+(?:already\s+)?(?:cancelled|canceled))[.!?]*$',
+      caseSensitive: false,
+    ),
   }.entries) {
     final match = entry.value.firstMatch(text);
     if (match == null) continue;
@@ -708,16 +774,11 @@ MemoryRow? parseMemoryControl(String input, List<MemoryRow> cards, {List<MemoryR
     target = (match.group(1) ?? match.group(2) ?? match.group(3))!.trim();
     break;
   }
-  final less = RegExp(r'^(.+?)(?:少提一点|少提一些)[。.!！]*$').firstMatch(text);
-  if (kind == null && less != null) {
-    kind = 'less';
-    target = less.group(1)!.trim();
-  }
   if (kind == null) return null;
   final topicIds = <String>{};
   final targetCardIds = <String>{};
-  if (!RegExp(r'^(?:这|那)(?:件事|个事|事)$').hasMatch(target!)) {
-    final ending = RegExp(r'[。.!！?？]+$');
+  if (!RegExp(r'^(?:this|that)(?:\s+(?:matter|thing|one))?$').hasMatch(target!)) {
+    final normalizedTarget = _normalizeControlTarget(target);
     for (final card in cards) {
       if (card['scope'] != 'real') {
         continue;
@@ -725,7 +786,7 @@ MemoryRow? parseMemoryControl(String input, List<MemoryRow> cards, {List<MemoryR
       // An exact stored sentence can identify one stale fact for deletion.
       // Include active identical facts too, so two targets stay ambiguous.
       if (kind == 'forget' &&
-          normalizeMemoryText(card['text'] as String).replaceFirst(ending, '') == target.replaceFirst(ending, '')) {
+          _stripEndingPunctuation(normalizeMemoryText(card['text'] as String)) == normalizedTarget) {
         topicIds.add(card['topic_id'] as String);
         targetCardIds.add(card['id'] as String);
         continue;
@@ -764,17 +825,30 @@ MemoryRow? parseMemoryControl(String input, List<MemoryRow> cards, {List<MemoryR
 }
 
 const memoryFollowupWindowMs = 72 * 60 * 60 * 1000;
-const _followupDateWord = r'(?:\d{4}-\d{2}-\d{2}|今天|明天|后天|(?:本周|下周|周|星期)[一二三四五六日天])';
+const _followupDateWord =
+    r'(?:the day after tomorrow|\d{4}-\d{2}-\d{2}|today|tomorrow|(?:(?:this|next)\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))';
 final _followupAsk = RegExp(
-  '^(?:($_followupDateWord'
-  r'(?:morning|afternoon|evening)?)|(when the time comes|by then|later|afterwards|after it ends))?'
-  r'\s*(?:你(?:可以|来)?|可以|来)?(?:再)?问(?:问)?(我)?',
+  '^(?:on\\s+)?($_followupDateWord)?[\\s,]*'
+  r'(?:you\s+(?:can|may|could)\s+|please\s+)?'
+  r'ask(?:\s+(me|us))?'
+  r'(.*)$',
+  caseSensitive: false,
+);
+final _followupDateInText = RegExp(
+  '(?:^|\\s)(?:on\\s+)?($_followupDateWord)\\b(?:\\s+(morning|afternoon|evening))?',
+  caseSensitive: false,
+);
+final _followupAfterWording = RegExp(
+  r'\b(?:afterward|afterwards|later|by then|when the time comes|after it ends|after that)\b',
+  caseSensitive: false,
 );
 
 final _otherRecipient = RegExp(
-  r'^(?:my )?(?:he|she|they|doctor|physician|nurse|teacher|coach|mentor|my mom|my dad|mom|dad|mother|father|grandpa|grandma|maternal grandpa|maternal grandma|'
-  r'older brother|older sister|younger brother|younger sister|boss|leader|supervisor|manager|colleague|classmate|friend|roommate|landlord|partner|husband|wife|boyfriend|girlfriend|customer service|property management|'
-  r'[A-Za-z]boss)',
+  r'^(?:(?:my|the)\s+)?(?:he|she|they|doctor|physician|nurse|teacher|coach|mentor|mom|dad|mother|father|grandpa|grandma|'
+  r'maternal grandpa|maternal grandma|older brother|older sister|younger brother|younger sister|boss|leader|supervisor|'
+  r'manager|colleague|classmate|friend|roommate|landlord|partner|husband|wife|boyfriend|girlfriend|customer service|'
+  r'property management)',
+  caseSensitive: false,
 );
 
 /// A small literal invitation grammar. Unsupported language remains waiting
@@ -788,33 +862,53 @@ MemoryRow? qualifyMemoryFollowup(MemoryRow card, MemoryRow source) {
   if (!text.contains(wording) ||
       _storyWording.hasMatch(text) ||
       _nonLiteralControl(text) ||
-      RegExp(r'["“”「」『』]|(?:朋友|有人|他|她)说|不可以问|别问我|不要问我|不用问我|不必问我|提醒|闹钟|通知|取消|改期|延期').hasMatch(text)) {
+      RegExp(
+        r'''["“”「」『』]|(?:^|\s)[‘’]|(?:friend|someone|somebody|he|she|they)\s+said|
+        must not ask|do not ask me|don’t ask me|don't ask me|no need to ask me|
+        you don’t need to ask me|remind|alarm|notification|cancel(?:led|ed)?|reschedule(?:d)?|postpone(?:d)?''',
+        caseSensitive: false,
+      ).hasMatch(text)) {
     return null;
   }
-  final wait = RegExp(r'^(.+?)(?:的事)?[，, ]*等我说结束再问(?:问)?我(?:想不想聊|要不要聊)?[。.!！]*$').firstMatch(text);
-  final clauses = text.split(RegExp(r'[，,。；;\n]')).map((part) => part.trim()).where((part) => part.isNotEmpty).toList();
+  final wait = RegExp(
+    r'''^(?:about\s+)?(.+?)\s*[,;]?\s*wait until i (?:say|tell you) (?:it is|it's|that it is) (?:finished|done|over)\b''',
+    caseSensitive: false,
+  ).firstMatch(text);
+  final clauses = text.split(RegExp(r'[.;!?\n]+')).map((part) => part.trim()).where((part) => part.isNotEmpty).toList();
   final asks = <String>[];
   for (final clause in clauses) {
-    final match = _followupAsk.firstMatch(clause);
-    if (match != null && !RegExp(r'^[你他她]|[?？]|吗$').hasMatch(clause.substring(match.end))) asks.add(clause);
+    if (clause.contains('?')) return null;
+    final ask = _followupAsk.firstMatch(clause);
+    if (ask == null) continue;
+    final rest = ask.group(3) ?? '';
+    if (RegExp(r'\bask\b', caseSensitive: false).hasMatch(rest)) return null;
+    if (ask.group(2) == null && _otherRecipient.hasMatch(rest.trim())) return null;
+    asks.add(clause);
   }
   if (wait == null && (asks.length != 1 || !(asks.single.contains(wording) || wording.contains(asks.single)))) {
     return null;
   }
-  final subject = wait?.group(1)?.trim();
-  final ask = subject == null ? _followupAsk.firstMatch(asks.single)! : null;
+  final subject = wait
+      ?.group(1)!
+      .trim()
+      .replaceFirst(RegExp(r'^(?:the\s+)', caseSensitive: false), '')
+      .trim();
   final at = source['said_at_utc'] as int;
   final offset = source['offset_minutes'] as int;
   final event = card['event_time'] as MemoryRow?;
   DateTime? date;
   var afterDay = false;
   var reason = subject == null ? 'date_unresolved' : 'waiting_for_completion';
-  if (ask != null) {
-    // 'Ask the doctor/ask my mom/ask the teacher...' means telling the person to ask others, not asking her to turn around and ask.
-    final recipient = '${ask.group(3) ?? ''}${asks.single.substring(ask.end)}';
-    if (_otherRecipient.hasMatch(recipient)) return null;
-    date = _followupDay(ask.group(1) ?? '', source);
-    if (date == null && event != null && ask.group(2) != null) {
+  if (subject == null) {
+    final ask = _followupAsk.firstMatch(asks.single)!;
+    final rest = ask.group(3) ?? '';
+    final preDate = ask.group(1);
+    final dateMatch = _followupDateInText.firstMatch(rest);
+    final dateWords = preDate ?? dateMatch?.group(1);
+    final partOfDay = dateMatch?.group(2);
+    date = dateWords == null ? null : _followupDay(dateWords, source);
+    final hasAfter = _followupAfterWording.hasMatch(rest);
+    if (date == null && event != null && hasAfter) {
       date = _followupDay(event['wording'] as String, source);
       afterDay = true;
       if (date != null && event['local_date'] != null && event['local_date'] != _dateLabel(date)) date = null;
@@ -833,7 +927,7 @@ MemoryRow? qualifyMemoryFollowup(MemoryRow card, MemoryRow source) {
     // local date is conservative; it does not invent 15:00 for "afternoon".
     afterDay =
         afterDay ||
-        RegExp(r'(?:上午|下午|晚上)$').hasMatch(ask.group(1) ?? '') ||
+        partOfDay != null ||
         followup['precision'] == 'part_of_day' ||
         followup['precision'] == 'clock';
   }
@@ -854,7 +948,8 @@ MemoryRow? qualifyMemoryFollowup(MemoryRow card, MemoryRow source) {
 }
 
 DateTime? _followupDay(String words, MemoryRow source) {
-  final match = RegExp('^($_followupDateWord)(?:上午|下午|晚上)?\$').firstMatch(words.trim());
+  final input = words.trim().toLowerCase().replaceFirst(RegExp(r'^on\s+'), '');
+  final match = RegExp('^($_followupDateWord)(?:\\s+(?:morning|afternoon|evening))?\$').firstMatch(input);
   if (match == null) return null;
   final word = match.group(1)!;
   if (word.contains('-')) {
@@ -868,19 +963,19 @@ DateTime? _followupDay(String words, MemoryRow source) {
   final day = DateTime.utc(local.year, local.month, local.day);
   final relative = const {'today': 0, 'tomorrow': 1, 'the day after tomorrow': 2}[word];
   if (relative != null) return day.add(Duration(days: relative));
+  final parts = word.split(RegExp(r'\s+'));
   final weekday = const {
-    'one': 1,
-    'two': 2,
-    'three': 3,
-    'four': 4,
-    'five': 5,
-    'six': 6,
-    'day': 7,
+    'monday': 1,
+    'tuesday': 2,
+    'wednesday': 3,
+    'thursday': 4,
+    'friday': 5,
+    'saturday': 6,
     'sunday': 7,
-  }[word.substring(word.length - 1)]!;
-  final days = word.startsWith('本周')
+  }[parts.last]!;
+  final days = parts.length == 2 && parts.first == 'this'
       ? weekday - day.weekday
-      : word.startsWith('下周')
+      : parts.length == 2 && parts.first == 'next'
       ? 7 + weekday - day.weekday
       : (weekday - day.weekday + 7) % 7;
   return day.add(Duration(days: days));
@@ -890,14 +985,29 @@ String _dateLabel(DateTime date) =>
     '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
 /// Accept only a direct completion of the invited noun phrase. Optional
-/// demonstratives and a single 的 between its existing words cover the narrow
-/// D4 form; no keywords are combined across unrelated completion messages.
+/// demonstratives and a possessive noun phrase cover the narrow D4 form;
+/// no keywords are combined across unrelated completion messages.
 bool isMemoryFollowupCompletion(String subject, String text) {
   final statement = normalizeMemoryText(text);
   if (_storyWording.hasMatch(statement) || _nonLiteralControl(statement)) return false;
-  final body = RegExp(r'^(?:那本|这本|那件|这件|那场|这场)?(.+?)(?:已经)?结束了[。.!！]*$').firstMatch(statement)?.group(1);
+  if (statement.contains('?') ||
+      RegExp(r'''\b(?:not|never|n[’']t|yet)\b''').hasMatch(statement)) {
+    return false;
+  }
+  final body = RegExp(
+    r'^(?:that|this|the)?\s*(.+?)\s+(?:is|are|has|have|was|were)\s+(?:already\s+)?(?:finished|done|over|completed|ended)[.!]*$',
+    caseSensitive: false,
+  ).firstMatch(statement)?.group(1)?.trim();
   if (body == null) return false;
-  return body == subject || (body.split('of').length == 2 && body.replaceFirst('of', '') == subject);
+  List<String> words(String value) => value
+      .split(RegExp(r'\s+'))
+      .map((part) => part.replaceAll(RegExp(r'[^a-z0-9]'), ''))
+      .where((part) => part.isNotEmpty && !const {'the', 'a', 'an', 'that', 'this', 'of'}.contains(part))
+      .toList()
+    ..sort();
+  final left = words(body);
+  final right = words(subject);
+  return left.length == right.length && List.generate(left.length, (index) => left[index] == right[index]).every((same) => same);
 }
 
 /// Only validates the small response envelope. Whether the line respects the

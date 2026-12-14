@@ -661,7 +661,7 @@ Map<String, Object?> _displayBatchReply(
       };
     }
     if (regexExceedsUtf8Limit(text, maxOutputBytes)) {
-      warn(slot, 'input-limit', '显示中间文本超过保护上限。');
+      warn(slot, 'input-limit', 'Displayed intermediate text exceeds the protection limit.');
       continue;
     }
     final rule = rules[slot];
@@ -670,16 +670,16 @@ Map<String, Object?> _displayBatchReply(
     try {
       program = _lookupProgram(cache, RegexDialect.script.name, pattern, true);
     } on FormatException {
-      warn(slot, 'incompatible-pattern', '当前运行时无法执行此正则，保留原文并跳过。');
+      warn(slot, 'incompatible-pattern', 'The current runtime cannot execute this regex; keeping the original text and skipping.');
       continue;
     } on ArgumentError {
-      warn(slot, 'incompatible-pattern', '当前运行时无法执行此正则，保留原文并跳过。');
+      warn(slot, 'incompatible-pattern', 'The current runtime cannot execute this regex; keeping the original text and skipping.');
       continue;
     }
     final diagnostic = program.compilation;
     final regex = program.regex;
     if (diagnostic.status != RegexCompileStatus.compatible || regex == null) {
-      warn(slot, diagnostic.code ?? 'incompatible-pattern', diagnostic.message ?? '正则不兼容或暂不可执行，已跳过。');
+      warn(slot, diagnostic.code ?? 'incompatible-pattern', diagnostic.message ?? 'Regex is incompatible or temporarily unavailable; skipped.');
       continue;
     }
     final warningBase = warnings.length;
@@ -697,7 +697,7 @@ Map<String, Object?> _displayBatchReply(
     for (final match in matches) {
       if (matched.length >= remaining) {
         skipCode = 'replacement-limit';
-        skipMessage = '本次显示累计替换次数将超过保护上限。';
+        skipMessage = 'This display would exceed the protection limit for cumulative replacements.';
         break;
       }
       bytes += 64;
@@ -720,14 +720,14 @@ Map<String, Object?> _displayBatchReply(
         }
         if (bytes > maxCaptureBytes) {
           skipCode = 'capture-limit';
-          skipMessage = '捕获数据超过内部传输上限。';
+          skipMessage = 'Captured data exceeds the internal transfer limit.';
           break;
         }
       }
       if (skipCode != null) break;
       if (bytes > maxCaptureBytes) {
         skipCode = 'capture-limit';
-        skipMessage = '匹配描述超过内部传输上限。';
+        skipMessage = 'Match description exceeds the internal transfer limit.';
         break;
       }
       matched.add(match);
@@ -750,7 +750,7 @@ Map<String, Object?> _displayBatchReply(
       for (final match in matched) {
         output.add(text.substring(previousEnd, match.start));
         if (totalReplacements + ruleReplacements >= maxReplacements) {
-          throw const RegexDisplayLimit('replacement-limit', '本次显示累计替换已达上限。');
+          throw const RegexDisplayLimit('replacement-limit', 'Cumulative replacements for this display have reached the limit.');
         }
         ruleReplacements++;
         final replacement = references.isEmpty
@@ -788,7 +788,7 @@ Map<String, Object?> _displayBatchReply(
       warn(slot, error.code, error.message);
     } catch (_) {
       totalReplacements += ruleReplacements;
-      warn(slot, 'replacement-error', '显示规则的宏或替换失败，保留前一条规则的文本。');
+      warn(slot, 'replacement-error', 'A display rule macro or replacement failed; keep the previous rule\'s text.');
     }
   }
   return {

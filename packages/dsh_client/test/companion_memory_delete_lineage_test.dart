@@ -142,10 +142,10 @@ void main() {
       final coffeeSource = say('coffee', 'I only pick sugar-free when I drink coffee.');
       extract([
         fixture.create(mixed, text: 'You have a follow-up appointment on Friday.', quote: 'I have a follow-up appointment on Friday', keywords: ['follow-up appointment']),
-        fixture.create(mixed, text: 'You’re going to the park on Saturday.', quote: 'go to the park on Saturday', keywords: ['park']),
+        fixture.create(mixed, text: 'You’re going to the park on Saturday.', quote: 'going to the park on Saturday', keywords: ['park']),
         fixture.create(coffeeSource, keywords: ['coffee']),
       ]);
-      final clinic = store.cards().singleWhere((row) => row['text'] == '你周五复诊。');
+      final clinic = store.cards().singleWhere((row) => row['text'] == 'You have a follow-up appointment on Friday.');
       final coffee = store.cards().singleWhere((row) => row['text'] == coffeeSource['text']);
       final command = say('control', 'Don’t bring up the follow-up appointment on your own');
       final control = parseMemoryControl(
@@ -196,7 +196,7 @@ void main() {
     final print = remember('paper', printText, words: ['press', 'word']);
     final web = remember('site', webText, words: ['press', 'wordpress']);
     reopen();
-    say('command', 'Forget Press and WordPress, keep the chat');
+    say('command', 'Forget Press WordPress, keep the chat');
     store.applyControl(
       kind: 'forget',
       topicIds: [web['topic_id'] as String],
@@ -319,17 +319,17 @@ void main() {
       final coffee = say('coffee', 'I pick sugar-free when I drink coffee.');
       extract([
         fixture.create(mixed, text: 'You have a follow-up appointment on Friday.', quote: 'I have a follow-up appointment on Friday', keywords: ['follow-up appointment']),
-        fixture.create(mixed, text: 'You’re going to the park on Saturday.', quote: 'go to the park on Saturday', keywords: ['park']),
+        fixture.create(mixed, text: 'You’re going to the park on Saturday.', quote: 'going to the park on Saturday', keywords: ['park']),
         fixture.create(coffee, keywords: ['coffee']),
       ]);
-      final clinic = store.cards().singleWhere((row) => row['text'] == '你周五复诊。');
+      final clinic = store.cards().singleWhere((row) => row['text'] == 'You have a follow-up appointment on Friday.');
       store.applyControl(topicIds: [clinic['topic_id'] as String], kind: 'never');
       store.editMessage(id: 'mixed', expectedSourceRev: 1, text: 'I have a follow-up appointment on Friday and I’m going to the park on Sunday.');
       reopen();
-      forget('forget', '忘掉你周五复诊，${deleteChat ? '连原话也删' : '聊天留着'}');
+      forget('forget', 'Forget that you have a follow-up appointment on Friday${deleteChat ? ', and delete the original words too' : ', keep the chat'}');
       expect(store.cards(includeInactive: true).any((row) => row['id'] == clinic['id']), isFalse);
       expect(store.cards().single['text'], coffee['text']);
-      expect(store.cards(includeInactive: true).any((row) => row['text'] == '你周六去公园。'), !deleteChat);
+      expect(store.cards(includeInactive: true).any((row) => row['text'] == 'You’re going to the park on Saturday.'), !deleteChat);
       expect(store.messages().any((row) => row['id'] == 'mixed'), !deleteChat);
       expect(store.topicControls(), isEmpty);
     });
@@ -349,8 +349,8 @@ void main() {
       fixture.create(mixed, text: 'You have a follow-up appointment on Friday. You’re going to the park on Saturday.', keywords: ['follow-up appointment', 'park']),
       fixture.create(mixed, text: 'You have a follow-up appointment on Friday.', quote: 'I have a follow-up appointment on Friday', keywords: ['follow-up appointment']),
     ]);
-    final derivative = store.cards().singleWhere((row) => row['text'] == '你周五复诊。你周六去公园。');
-    final root = store.cards().singleWhere((row) => row['text'] == '你周五复诊。');
+    final derivative = store.cards().singleWhere((row) => row['text'] == 'You have a follow-up appointment on Friday. You’re going to the park on Saturday.');
+    final root = store.cards().singleWhere((row) => row['text'] == 'You have a follow-up appointment on Friday.');
     expect((derivative['id'] as String).compareTo(root['id'] as String), lessThan(0));
     store.editMessage(id: 'mixed', expectedSourceRev: 1, text: 'I have a follow-up appointment on Friday and I’m going to the park on Sunday.');
     reopen();
@@ -626,7 +626,7 @@ void main() {
   for (final legacyHistory in [false, true]) {
     test('raw forget checks a copied-proof card that will lose its last group (legacy=$legacyHistory)', () {
       final pair = copiedRoot(legacyHistory: legacyHistory);
-      expect(pair.derived['text'], 'I don’t put sugar in my coffee.');
+      expect(pair.derived['text'], 'I drink my coffee without sugar.');
       expect(pair.derived['cleanup_history_complete'], legacyHistory ? 0 : 1);
       expect(pair.root['cleanup_history_complete'], 1);
       expect(withdrawn(pair.derived['id'] as String, 'a'), 1);
@@ -697,15 +697,15 @@ void main() {
       expect((actual['evidence'] as List<Object?>).cast<MemoryRow>().map((row) => row['message_id']), ['g4']);
       expect(store.cards().singleWhere((row) => row['id'] == legacy.oldCard)['manual'], isTrue);
       expect(store.messages().any((row) => row['id'] == 'm'), isFalse);
-      expect(store.messages().singleWhere((row) => row['id'] == 'a')['text'], '我咖啡只喝无糖。今天阳光很好。');
+      expect(store.messages().singleWhere((row) => row['id'] == 'a')['text'], 'I only drink sugar-free coffee. The sunshine is lovely today.');
       expect(store.messages().singleWhere((row) => row['id'] == 'g4')['text'], g4['text']);
     });
   }
 
   test('a newly selected raw source expands cleanup through a second nonliteral proof-dependent card', () {
     final pair = copiedRoot();
-    const weather = 'The sunshine is nice today.';
-    final l = say('l', 'I only drink sugar-free coffee. The sunshine is nice today.');
+    const weather = 'The sunshine is lovely today.';
+    final l = say('l', 'I only drink sugar-free coffee. The sunshine is lovely today.');
     extract([
       fixture.create(pair.edited, text: weather, quote: weather, keywords: ['sunshine']),
       fixture.create(l, text: weather, quote: weather, keywords: ['sunshine']),
@@ -713,7 +713,7 @@ void main() {
     final rows = store.cards().where((row) => row['text'] == weather).toList();
     expect(rows, hasLength(2));
     final weatherCard = merge(rows.first, rows.last);
-    store.editMessage(id: 'l', expectedSourceRev: 1, text: 'I only drink sugar-free coffee. The sunshine is nice today. I open the window.');
+    store.editMessage(id: 'l', expectedSourceRev: 1, text: 'I only drink sugar-free coffee. The sunshine is lovely today. I open the window.');
     final current = store.cards().singleWhere((row) => row['id'] == weatherCard['id']);
     expect((current['evidence'] as List<Object?>).cast<MemoryRow>().map((row) => row['message_id']), ['a']);
     expect(withdrawn(weatherCard['id'] as String, 'l'), 1);
@@ -815,7 +815,7 @@ void main() {
       },
       fixture.create(y, keywords: ['dinner']),
     ]);
-    final composite = store.cards().singleWhere((row) => (row['text'] as String).startsWith('我咖啡'));
+    final composite = store.cards().singleWhere((row) => (row['text'] as String).startsWith('I only drink sugar-free coffee'));
     final independent = store.cards().singleWhere((row) => row['text'] == y['text']);
     expect(withdrawn(composite['id'] as String, 'x'), 0);
     expect(withdrawn(composite['id'] as String, 'y'), 0);
@@ -826,9 +826,9 @@ void main() {
     expect(store.messages().any((row) => const ['x', 'c'].contains(row['id'])), isFalse);
   });
 
-  for (final punctuation in ['.', '!', '!', '?', '?']) {
+  for (final punctuation in ['.', '!', '?']) {
     test('new pending sentence boundary "$punctuation" does not enlarge raw deletion through a single-source card', () {
-      final independent = remember('independent', '我咖啡只喝无糖$punctuation晚饭六点吃。', words: ['dinner']);
+      final independent = remember('independent', 'I only drink sugar-free coffee$punctuation I eat dinner at six.', words: ['dinner']);
       final root = remember('root', 'I only drink sugar-free coffee.');
       expect(store.cards(), hasLength(2));
       expect(origins(independent['id'] as String), ['independent']);
@@ -865,7 +865,7 @@ void main() {
       final a = remember('a', 'I only drink sugar-free coffee. I eat dinner at six.');
       final d = remember('d', 'I only drink sugar-free coffee. Dinner is always at six.');
       final original = merge(a, d);
-      final edited = store.editMessage(id: 'a', expectedSourceRev: 1, text: '我咖啡只喝无糖$punctuation晚饭六点吃。今天阳光很好。');
+      final edited = store.editMessage(id: 'a', expectedSourceRev: 1, text: 'I only drink sugar-free coffee$punctuation I eat dinner at six. The sunshine is lovely today.');
       expect(withdrawn(original['id'] as String, 'a'), 1);
       final m3 = say('m3', 'I only drink sugar-free coffee.');
       extract([
@@ -937,9 +937,9 @@ void main() {
         ],
       },
     ]);
-    final original = store.cards().singleWhere((row) => row['text'] == '我咖啡只喝无糖。晚饭六点吃。');
+    final original = store.cards().singleWhere((row) => row['text'] == 'I only drink sugar-free coffee. I eat dinner at six.');
     final independent = store.cards().singleWhere((row) => row['text'] == d['text']);
-    final alternative = store.cards().singleWhere((row) => row['text'] == '我咖啡只喝无糖。晚饭还是六点吃。');
+    final alternative = store.cards().singleWhere((row) => row['text'] == 'I only drink sugar-free coffee. I still eat dinner at six.');
     final kept = merge(original, independent);
     store.editMessage(id: 'q', expectedSourceRev: 1, text: 'I only drink sugar-free coffee. I eat dinner at six. The sunshine is nice today.');
     expect(store.messages().singleWhere((row) => row['id'] == 'p')['source_rev'], 1);

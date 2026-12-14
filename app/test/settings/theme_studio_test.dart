@@ -89,13 +89,13 @@ void main() {
     expect(find.byType(CodeBlock), findsOneWidget);
     expect(find.byType(ChatEmptyState), findsNothing);
 
-    await tester.tap(find.text('New chat page').first);
+    await tester.tap(find.text('New chat').first);
     await tester.pumpAndSettle();
     expect(find.byType(ChatEmptyState), findsOneWidget);
     expect(find.byType(CodeBlock), findsNothing);
 
     // The jump row brings a group up from below the fold.
-    final shapes = find.text('Shapes and spacing').last;
+    final shapes = find.text('Shape & spacing').last;
     expect(tester.getTopLeft(shapes).dy, greaterThan(844));
     final jump = find.byKey(const ValueKey('theme-studio-jump-shapes'));
     await tester.ensureVisible(jump);
@@ -118,11 +118,14 @@ void main() {
     expect(preview.extension<DshThemeStyle>()!.pack!.palette.seed, 0xFF2B6A58);
 
     // A swatch of the quick fields opens the same picker as the colour list.
-    await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('theme-studio-seed-hex')), matching: find.byType(InkResponse)),
+    final seedSwatch = find.descendant(
+      of: find.byKey(const ValueKey('theme-studio-seed-hex')),
+      matching: find.byType(InkResponse),
     );
+    await tester.ensureVisible(seedSwatch);
+    await tester.tap(seedSwatch);
     await tester.pumpAndSettle();
-    expect(find.text('Choose color'), findsOneWidget);
+    expect(find.text('Pick a Color'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -142,7 +145,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Follow material · current 20'), findsOneWidget);
+    expect(find.text('Follow material · now 20'), findsOneWidget);
     expect(tester.widget<Slider>(find.byType(Slider)).value, 20);
     expect(written, -1);
     final track = tester.getRect(find.byType(Slider));
@@ -202,7 +205,7 @@ void main() {
 
   test('parser messages are said in the studio\'s words', () {
     expect(studioProblemText('shapes.cornerScale must be between 0.0 and 1.6'), '’Overall corner radius’ must be between 0 and 1.6.');
-    expect(studioProblemText('palette.light.link must be #RRGGBB or #AARRGGBB'), 'The color for ’Light · Link’ must be written as #RRGGBB.');
+    expect(studioProblemText('palette.light.link must be #RRGGBB or #AARRGGBB'), 'The color for ’Light · Links’ must be written as #RRGGBB.');
     expect(studioProblemText('components.codeBlockStyle is invalid'), '’Code block’ is filled in incorrectly.');
     expect(studioProblemText('surfaces.sparkle is not supported'), 'Unknown item ’surfaces.sparkle’.');
     expect(studioProblemText('surfaces.backdropImage must be a local .png, .webp or .gif filename'), '’Background image’ must be a file from the package.');
@@ -274,8 +277,8 @@ void main() {
     await tester.ensureVisible(more);
     await tester.tap(more);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Cut corner'));
-    await tester.tap(find.text('Cut corner'));
+    await tester.ensureVisible(find.text('Bevel'));
+    await tester.tap(find.text('Bevel'));
     await tester.pump();
 
     final save = find.byKey(const ValueKey('theme-studio-save'));
@@ -338,7 +341,7 @@ void main() {
     // Broken JSON: the status says which line, and a tap on it puts the caret there.
     await tester.enterText(field, '{\n  "schema": 1,\n  "id": oops\n}');
     await tester.pump();
-    expect(find.text('JSON has an error near line 3; tap here to jump there.'), findsOneWidget);
+    expect(find.text('Not valid JSON near line 3. Tap here to go there.'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('theme-json-status')));
     await tester.pump();
     final caret = tester.widget<EditableText>(find.byType(EditableText)).controller.selection;

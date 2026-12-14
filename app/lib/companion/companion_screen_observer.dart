@@ -431,14 +431,30 @@ class CompanionScreenObserver {
     _cancel();
     _pace.userSpoke(agent.lastUserReplyElapsedMs);
     // Match a whole request: quoted or discussed wording is not an order.
-    final command = words.trim()
-        .replaceAll(RegExp(r'\s+'), '')
-        .replaceAll(RegExp(r'[。！!？?]+$'), '')
-        .replaceFirst(RegExp(r'^(?:(?:请|麻烦)你?|你)?(?:[，,]?能不能)?[，,]?'), '')
-        .replaceFirst(RegExp(r'[，,]?(?:好吗|好不好|可以吗|行吗)$'), '');
-    final op = RegExp(r'^(?:先)?(?:别看了|(?:别|不要)(?:再)?看(?:我(?:的)?)?屏幕(?:了)?)$').hasMatch(command)
+    final folded = words.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+    // A quoted sentence, a negation or a discussion of the words is never an order.
+    final discussed = RegExp(
+      r'[“”‘’"“]|was not|were not|do not|don’t|\bnot\b|\bnever\b|'
+      r'said|explain|means|mean\b|harsh|talk about|sentence|phrase|sound',
+    ).hasMatch(folded);
+    var command = folded;
+    if (!discussed) {
+      command = command
+          .replaceFirst(RegExp(r'^(?:(?:excuse me|please|hey|ok|okay|um|so)[, ]+)*'), '')
+          .replaceFirst(RegExp(r'^(?:could you|can you|would you|will you)(?: please)?[ ,]+'), '')
+          .replaceFirst(RegExp(r'^please[, ]+'), '')
+          .replaceFirst(RegExp(r'[?!.,]+$'), '');
+      for (var pass = 0; pass < 3; pass++) {
+        command = command
+            .replaceFirst(RegExp(r'[?!.,]+$'), '')
+            .replaceFirst(RegExp(r'[ ,]+(?:please[ ,]*)*$'), '')
+            .replaceFirst(RegExp(r'(?:[ ,]+(?:for now|for a while|for a bit|now))+$'), '')
+            .replaceFirst(RegExp(r'[ ,]+(?:okay|ok)$'), '');
+      }
+    }
+    final op = !discussed && RegExp(r'^stop looking( at (?:my|the) screen)?$').hasMatch(command)
         ? 'pause'
-        : RegExp(r'^(?:先)?(?:别吵(?:我)?(?:了)?|安静(?:一)?会(?:儿)?)$').hasMatch(command)
+        : !discussed && RegExp(r'^(?:be quiet|stop bothering me|be quiet for a while)$').hasMatch(command)
         ? 'mute'
         : null;
     if (op != null) {

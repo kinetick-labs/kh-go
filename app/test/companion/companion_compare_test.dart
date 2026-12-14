@@ -21,7 +21,7 @@ void main() {
       'deadlineTime': '20:00',
     });
     final noDeadline = compareSpokenExample
-        .replaceFirst('When the computer comes online, compare it for me', 'Please have the computer compare it for me')
+        .replaceFirst('When the computer comes online check it through for me once', 'Please have the computer compare it for me')
         .replaceFirst('Before eight tonight', '')
         .replaceFirst('I am going to rehearsal first', 'Stop when I leave');
     expect(parseCompanionCompare(noDeadline), {
@@ -35,9 +35,9 @@ void main() {
 
   for (final text in [
     '“$compareSpokenExample”',
-    '故事里他说：$compareSpokenExample',
-    '不要$compareSpokenExample',
-    '假设$compareSpokenExample',
+    'In the story he said: $compareSpokenExample',
+    'Do not $compareSpokenExample',
+    'Suppose $compareSpokenExample',
   ]) {
     test('I quoted or hypothetical comparison is not an actionable command: $text', () {
       expect(parseCompanionCompare(text), isNull);
@@ -45,10 +45,10 @@ void main() {
   }
 
   for (final text in [
-    compareSpokenExample.replaceFirst('Draft A and draft B', 'Draft B and draft A'),
-    compareSpokenExample.replaceFirst('I am going to rehearsal first,', ''),
+    compareSpokenExample.replaceFirst('Draft A and Draft B', 'Draft B and Draft A'),
+    compareSpokenExample.replaceFirst('I am going to rehearsal first; ', ''),
     compareSpokenExample.replaceFirst('eight tonight', 'eight'),
-    compareSpokenExample.replaceFirst('Do not touch either original file', 'Also overwrite draft A'),
+    compareSpokenExample.replaceFirst('do not touch either original file', 'also overwrite draft A'),
     compareSpokenExample.replaceFirst('I am going to rehearsal first', 'I am going to rehearsal first; stop when I leave'),
   ]) {
     test('I unresolved ordering scope or time asks before input binding: $text', () {
@@ -58,7 +58,7 @@ void main() {
 
   test('I explicit cancellation stays finite and does not match a quoted cancellation', () {
     expect(parseCompanionCompare('Cancel the comparison.'), {'kind': 'host.compare_drafts', 'operation': 'cancel'});
-    expect(parseCompanionCompare('Cancel the comparison'), isNull);
+    expect(parseCompanionCompare('“Cancel the comparison”'), isNull);
     expect(parseCompanionCompare('Not canceling the comparison'), isNull);
   });
 

@@ -35,14 +35,14 @@ class _Memory extends CompanionMemoryOwner {
 
 void main() {
   test('G finite map grammar preserves the complete quoted address and mixed item identity', () {
-    final raw = '在地图打开“$_address”，我自己看路线；我午后练长笛';
+    final raw = 'Open “$_address” in the map, I’ll look at the route myself; I practice the flute in the afternoon';
     final parts = parseCompanionReminders(raw);
     expect(parts, hasLength(2));
     final command = parseCompanionMap(parts.first.raw)!;
     expect(command, {'operation': 'create', 'address': _address, 'target': null});
     expect(parts.first.itemNo, 0);
     expect(parseCompanionMap(parts.last.raw), isNull);
-    expect(parseCompanionMap('把“$_address”的地图地址改成“文华路 19 号南门”'), {
+    expect(parseCompanionMap('Change the map address of “$_address” to “19 Wenhua Road South Gate”'), {
       'operation': 'amend',
       'address': '19 Wenhua Road South Gate',
       'target': _address,
@@ -57,7 +57,7 @@ void main() {
   }
   for (final address in ['East Gate', 'East Gate or West Gate', 'Two entrances with the same name']) {
     test('G finite map grammar asks about an unresolved explicit target: $address', () {
-      expect(parseCompanionMap('在地图打开“$address”'), {'operation': 'clarify'});
+      expect(parseCompanionMap('Open “$address” in the map'), {'operation': 'clarify'});
     });
   }
 
@@ -104,7 +104,7 @@ void main() {
       memory.store.submitMessage(
         id: 'original',
         sessionId: 'light:original-room',
-        text: '在地图打开“$_address”',
+        text: 'Open “$_address” in the map',
         saidAtUtc: _now,
         offsetMinutes: 480,
       );
