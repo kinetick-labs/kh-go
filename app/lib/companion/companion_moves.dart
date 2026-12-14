@@ -63,7 +63,7 @@ String companionMoveLabel(String raw) {
 
 /// Parts a model switches on and off (a hidden tail, a watermark) rather than
 /// feelings: the AI isn't offered them unless the person says so.
-final _switchLike = RegExp(r'disappear|hide|watermark|toggle|switch|show|hide|toggle|switch|watermark|\boff\b', caseSensitive: false);
+final _switchLike = RegExp(r'消失|隐藏|水印|切换|开关|显示|hide|toggle|switch|watermark|\boff\b', caseSensitive: false);
 
 /// A model's idle loops: hers is her own, so they aren't offered either.
 final _idleLike = RegExp(r'^idle', caseSensitive: false);

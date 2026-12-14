@@ -460,7 +460,7 @@ class CardCodec {
     final archive = Archive()..addFile(ArchiveFile.string('card.json', jsonEncode(json)));
     for (final entry in assets.entries) {
       _requireAssetPath(entry.key);
-      if (entry.key == 'card.json') throw const TavernImportError('Resource name card.json conflicts with the character card.');
+      if (entry.key == 'card.json') throw const TavernImportError('资源名 card.json 与角色卡冲突。');
       archive.addFile(ArchiveFile(entry.key, entry.value.length, entry.value));
     }
     return Uint8List.fromList(ZipEncoder().encode(archive));
@@ -721,7 +721,7 @@ List<_PngChunk> _pngChunks(Uint8List bytes) {
     if (getCrc32(Uint8List.sublistView(bytes, offset + 4, end - 4)) != storedCrc) {
       throw const FormatException('PNG CRC check failed.');
     }
-    if (result.isEmpty && (type != 'IHDR' || size != 13)) throw const FormatException('PNG is missing IHDR.');
+    if (result.isEmpty && (type != 'IHDR' || size != 13)) throw const FormatException('PNG 缺少 IHDR。');
     result.add(
       _PngChunk(type, Uint8List.sublistView(bytes, offset + 8, end - 4), Uint8List.sublistView(bytes, offset, end)),
     );

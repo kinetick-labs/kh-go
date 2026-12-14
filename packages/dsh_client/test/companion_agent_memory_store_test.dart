@@ -535,7 +535,7 @@ void main() {
             expect(actualCard(card)['row_rev'], before['row_rev']);
             if (edit == 'same') {
               expect(actualCard(card)[tool == 'quiet' ? 'topic_mode' : 'keywords'],
-                  tool == 'quiet' ? 'normal' : ['manual tag']);
+                  tool == 'quiet' ? 'normal' : ['手动标签']);
             }
           });
         }
@@ -712,7 +712,7 @@ void main() {
         expect(show(), first.targetId!);
         now -= Duration.millisecondsPerMinute;
         reopen();
-        final nextSource = retry == 'new utterance' ? say('fresh', 'I want you to ask me again.') : source;
+        final nextSource = retry == 'new utterance' ? say('fresh', '我还想让你再问一次。') : source;
         final next = schedule('ask-again', nextSource['id'] as String, retry == 'new time' ? due + day : due);
         now = due + day - 1;
         expect(show(), isNull);
@@ -752,7 +752,7 @@ void main() {
       } else if (action == 'delete_card') {
         store.deleteCard(id: saved.targetId!, expectedRowRev: target['row_rev']! as int);
       } else if (action.startsWith('agent_')) {
-        final command = action == 'agent_forget' ? 'Forget this coffee preference, but keep the chat.' : 'Do not bring up this coffee preference on your own in the future.';
+        final command = action == 'agent_forget' ? '忘掉这条咖啡偏好，聊天保留。' : '以后别主动提这条咖啡偏好。';
         final controlling = begin(say('command', command), [target]);
         final result = action == 'agent_forget'
             ? call(controlling, 'control-target', 'forget', {'card': saved.targetId})
@@ -3624,7 +3624,7 @@ void main() {
         if (!fixture.retires) original['id'], waiting['id'],
       ]);
       final turn = extracting['id']! as String;
-      final remainingText = fixture.name == 'still contains root' ? 'I started learning the flute.' : fixture.edited;
+      final remainingText = fixture.name == 'still contains root' ? '我开始学长笛。' : fixture.edited;
       if (!fixture.retires) {
         final remembered = call(turn, 'remember-new-fact', 'remember', {'text': remainingText, 'source': original['id']});
         expect(remembered.applied, isTrue, reason: remembered.code);
@@ -4255,7 +4255,7 @@ void main() {
     final emptyTopics = starTopics.skip(1).toSet();
     final emptyControls = store.topicControls().where((row) => emptyTopics.contains(row['topic_id'])).toList();
     expect(emptyControls, hasLength(2));
-    expect(emptyControls.every((row) => row['mode'] == 'less' && jsonEncode(row['anchors']) == '[’stars’]'), isTrue);
+    expect(emptyControls.every((row) => row['mode'] == 'less' && jsonEncode(row['anchors']) == '["星星"]'), isTrue);
     final stillAmbiguous = call(restoring, 'stars-before-read', 'remember', {
       'collection': 'our_story',
       'text': starText,
@@ -5058,8 +5058,8 @@ void main() {
     );
     expect(store.commitExtraction(claimed, proposal), isTrue);
     final cards = store.cards();
-    final home = cards.singleWhere((card) => card['text'] == 'I live in Hangzhou.');
-    final cat = cards.singleWhere((card) => card['text'] == 'I have a cat.');
+    final home = cards.singleWhere((card) => card['text'] == '我住杭州。');
+    final cat = cards.singleWhere((card) => card['text'] == '我养猫。');
     final turn = begin(say('first-request', 'That residence information does not need to be kept anymore.'), cards);
     final before = store.archive;
     expect(call(turn, 'forget-home', 'forget', {'card': home['id']}).code, 'card_limit');
@@ -5085,7 +5085,7 @@ void main() {
     expect(accepted.applied, isTrue);
     expect(accepted.changedCardIds, hasLength(3));
     expect(store.cards().singleWhere((row) => row['id'] == cat['id']), cat);
-    expect(store.cards().every((row) => row['text'] == 'I have a cat.'), isTrue);
+    expect(store.cards().every((row) => row['text'] == '我养猫。'), isTrue);
     for (final retained in store.cards()) {
       expect((retained['evidence'] as List).single, containsPair('quote', original['text']));
     }

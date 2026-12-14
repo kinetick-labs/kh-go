@@ -112,7 +112,7 @@ class CompanionMapHandoff {
 /// This finite grammar does not geocode a place name or resolve multiple gates.
 MemoryRow? parseCompanionMap(String raw) {
   final text = raw.trim();
-  if (RegExp(r'^(?:[" " ""\x27]|do not|do not|suppose|story|dialogue|he said|she said)').hasMatch(text)) {
+  if (RegExp(r'^(?:[“「『"\x27]|不要|别|假设|故事|台词|他说|她说)').hasMatch(text)) {
     return null;
   }
   final command = text.replaceFirst(RegExp(r'[..!! ]+$'), '');
@@ -122,27 +122,27 @@ MemoryRow? parseCompanionMap(String raw) {
   if (const ['Reopen map', 'Reopen the map from earlier'].contains(command)) {
     return {'operation': 'reopen', 'target': null};
   }
-  final cancel = RegExp(r'^cancel(?: open)? the map for "([^"]+)"$').firstMatch(command);
+  final cancel = RegExp(r'^取消(?:打开)?“([^”]+)”的地图$').firstMatch(command);
   if (cancel != null) {
     return {'operation': 'cancel', 'target': cancel.group(1)};
   }
-  final reopen = RegExp(r'^Reopen the map of "([^"]+)"$').firstMatch(command);
+  final reopen = RegExp(r'^重新打开“([^”]+)”的地图$').firstMatch(command);
   if (reopen != null) {
     return {'operation': 'reopen', 'target': reopen.group(1)};
   }
-  final amend = RegExp(r'^(?:Change the map address of "([^"]+)"|Change the map address) to "([^"]+)"$').firstMatch(command);
-  final direct = RegExp(r'^(?:please|help-me)?(?:open-in-map(?:-inside)?|open-with-map)[::]?\s*"([^"]+)"(?:[,,]i-look-at-the-route-myself)?$').firstMatch(command);
-  final explicit = RegExp(r'^(?:please|help me)? open (?:the address)?"([^"]+)" in the map(?: app)?(?:[,] I will look at the route myself)?$').firstMatch(command);
+  final amend = RegExp(r'^(?:把“([^”]+)”的地图地址|地图地址)改成“([^”]+)”$').firstMatch(command);
+  final direct = RegExp(r'^(?:请|帮我)?(?:在地图(?:里)?打开|用地图打开)[：:]?\s*“([^”]+)”(?:[，,]我自己看路线)?$').firstMatch(command);
+  final explicit = RegExp(r'^(?:请|帮我)?把(?:地址)?“([^”]+)”在地图(?:里)?打开(?:[，,]我自己看路线)?$').firstMatch(command);
   final address = amend?.group(2) ?? direct?.group(1) ?? explicit?.group(1);
   if (address != null) {
     if (address.trim().isEmpty ||
-        RegExp(r'or|or|two|two places|two with the same name').hasMatch(address) ||
+        RegExp(r'或者|还是|两个|两处|两个同名').hasMatch(address) ||
         const ['East Gate', 'West Gate', 'South Gate', 'North Gate', 'Here', 'There', 'This address', 'That address'].contains(address.trim())) {
       return {'operation': 'clarify'};
     }
     return {'operation': amend == null ? 'create' : 'amend', 'address': address, 'target': amend?.group(1)};
   }
-  return RegExp(r'^(?:please|help me)?(?:put|on the map|use the map|open the map|map address|reopen|cancel)').hasMatch(command) && command.contains('Map')
+  return RegExp(r'^(?:请|帮我)?(?:把|在地图|用地图|打开地图|地图地址|重新打开|取消)').hasMatch(command) && command.contains('地图')
       ? {'operation': 'clarify'}
       : null;
 }

@@ -169,7 +169,7 @@ class PetEventBus {
           when alert.key == turnKey &&
               (alert.turnEndKind == 'interrupted' ||
                   // l10n:keep legacy alert text prefix when no wire reason is available
-                  (alert.turnEndKind == null && alert.text.startsWith('Interrupted'))) =>
+                  (alert.turnEndKind == null && alert.text.startsWith('已中断'))) =>
         PetEventKind.stopped,
       AlertKind.failed => PetEventKind.failed,
       AlertKind.stopped => PetEventKind.stopped,

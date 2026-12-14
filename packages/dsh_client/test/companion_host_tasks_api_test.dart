@@ -440,7 +440,7 @@ void main() {
         'artifactId': 'file-1',
         'status': status,
         'mediaType': 'text/markdown',
-        'content': status == 'available' ? '# Checked todo🙂' : null,
+        'content': status == 'available' ? '# 已核待办🙂' : null,
         'reason': status == 'available' ? null : 'observed-$status',
       });
       final artifact = await client.readCompanionHostArtifact(
@@ -450,7 +450,7 @@ void main() {
         artifactId: 'file-1',
       );
       expect(artifact['status'], status);
-      expect(artifact['content'], status == 'available' ? '# Checked todo🙂' : isNull);
+      expect(artifact['content'], status == 'available' ? '# 已核待办🙂' : isNull);
       expect(requests.single.method, 'GET');
       expect(requests.single.uri.path, '$_path/task-1/artifacts/file-1');
       expect(requests.single.uri.queryParameters, {'hostStoreId': 'original-store'});

@@ -143,11 +143,11 @@ const _join = '、'; // l10n:keep reply selection protocol delimiter
 const _fieldJoin = ';'; // l10n:keep reply form protocol delimiter
 
 /// The "Other"  row: the answer the user fills in themselves. Both Chinese and English are recognized (written according to the UI language when sent).
-final _otherLine = RegExp(r'^(other|Other)\s*[::]\s*(.*)$');
+final _otherLine = RegExp(r'^(其他|Other)\s*[：:]\s*(.*)$');
 final _newlines = RegExp(r'\s*[\r\n]+\s*');
 final _lineBreak = RegExp(r'\r?\n');
 // l10n:keep legacy reply protocol parser
-final _replyColon = RegExp(r'^(Select|Confirm|Cancel|Submit|Select|Confirm|Cancel|Submit)\s*(?:[::]\s*(.*))?$');
+final _replyColon = RegExp(r'^(选择|确认|取消|提交|Select|Confirm|Cancel|Submit)\s*(?:[：:]\s*(.*))?$');
 
 /// Collapse line breaks into spaces: both the label and title must stay on one line for the second line to be recognized.
 String? _flat(String? text) {

@@ -568,7 +568,7 @@ void main() {
       store.editMessage(id: 'stale', expectedSourceRev: 1, text: 'Change it to eight thirty, bring ID.');
       expect(() => operation == 'amend' ? amend(id, 'stale') : cancel(id, 'stale'), error('companion/conflict'));
       expect(store.task(id), accepted);
-      say('original', text: operation == 'amend' ? 'Change it to eight thirty.' : 'Cancel the reminder.');
+      say('original', text: operation == 'amend' ? '改到八点半。' : '取消提醒。');
       final revised = operation == 'amend' ? amend(id, 'original') : cancel(id, 'original');
       expect(revised['source_session_id'], 'room:original');
       expect(revised['room_mode'], 'full');

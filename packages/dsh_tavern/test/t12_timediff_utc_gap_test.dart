@@ -63,13 +63,13 @@ void main() {
         }
 
         final mode = isLegacy ? 'legacy' : 'modern';
-        final future = locale == 'en' ? 'in 3 hours' : '3 hours later';
+        final future = locale == 'en' ? 'in 3 hours' : '3 小时后';
         for (final row in futureRows) {
           expect(render(row.$2, row.$3), future, reason: '$mode $locale ${row.$1}');
         }
         expect(
           render(zero, '2024-01-01T03:00:00 Z'),
-          locale == 'en' ? '3 hours ago' : '3 hours ago',
+          locale == 'en' ? '3 hours ago' : '3 小时前',
           reason: '$mode $locale past',
         );
         for (final left in rejected) {

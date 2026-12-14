@@ -250,7 +250,7 @@ Future<PhoneOperatorResult> runPhoneOperator({
         final stream = request(phoneOperatorRules, context.takeModelInput(openingApp: launch?.app.package), round);
         final plan = parsePhoneOperatorStream(
           stream,
-          background: context.current.text.startsWith('Screen b') ? true : null,
+          background: context.current.text.startsWith('屏幕 b') ? true : null,
           onWarnings: context.warnings.addAll,
         );
         commands = StreamIterator(

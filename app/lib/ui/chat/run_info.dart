@@ -398,7 +398,7 @@ RunActivity? runActivityOf(ChatState s) {
   if (retries > 0) {
     final limited = model!.retryFailures.any(
       // l10n:keep engine rate-limit error matching
-      (f) => RegExp(r'429|rate.?limit|rate limit', caseSensitive: false).hasMatch(f),
+      (f) => RegExp(r'429|rate.?limit|限流', caseSensitive: false).hasMatch(f),
     );
     return make(
       ActivityKind.retry,

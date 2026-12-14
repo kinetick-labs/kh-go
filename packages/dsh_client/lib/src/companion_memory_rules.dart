@@ -588,7 +588,7 @@ bool _matchesControlTarget(MemoryRow card, String target) {
 }
 
 bool _matchesControlAnchors(List<String> words, String target) {
-  var remainder = target.replaceFirst(RegExp(r'^(?:(?:this time|that time|last time|my|that|this))+'), '');
+  var remainder = target.replaceFirst(RegExp(r'^(?:(?:这次|那次|上次|我的|那场|这场))+'), '');
   if (remainder.isEmpty) return false;
   final keywords = [...words]..sort((a, b) => b.length.compareTo(a.length));
   for (final keyword in keywords) {
@@ -608,11 +608,11 @@ bool _matchesControlAnchors(List<String> words, String target) {
   return remainder.isEmpty;
 }
 
-String _controlInput(String input) => input.trim().replaceFirst(RegExp(r'^(?:please|could you)[, ]*'), '');
+String _controlInput(String input) => input.trim().replaceFirst(RegExp(r'^(?:请|麻烦你)[，, ]*'), '');
 
 bool _nonLiteralControl(String text) =>
     const ['"', "'", '“', '‘', '“', '‘'].any(text.startsWith) ||
-    RegExp(r'^(?:if|suppose|assuming|script|novel|story|lines|I am role-playing|I role-play)').hasMatch(text);
+    RegExp(r'^(?:如果|假如|假设|剧本|小说|故事|台词|我在扮演|我扮演)').hasMatch(text);
 
 bool _correctionAnchor(MemoryRow card, String replacement) {
   final body = normalizeMemoryText(card['text']! as String);
@@ -639,7 +639,7 @@ MemoryRow _correction(String replacement, String? target, List<MemoryRow> cards)
             card['eligible'] == true &&
             card['status'] == 'current' &&
             (target == null
-                ? normalized.startsWith('I') &&
+                ? normalized.startsWith('我') &&
                       !_storyWording.hasMatch(normalized) &&
                       _correctionAnchor(card, normalized)
                 : _matchesControlTarget(card, target)),
@@ -689,7 +689,7 @@ MemoryRow? parseMemoryControl(String input, List<MemoryRow> cards, {List<MemoryR
   }
   final correction = RegExp(r'^你记错了[，,：: ]*(.*)$', dotAll: true).firstMatch(raw);
   if (correction != null) return _correction(correction.group(1)!.trim(), null, cards);
-  final deleteChat = RegExp(r'delete(?: even)? the original words|delete the chat(?: too| as well)?|including the original words').hasMatch(text);
+  final deleteChat = RegExp(r'连原话(?:也)?删|聊天(?:也|一起)删|包括原话').hasMatch(text);
   text = text.replaceFirst(RegExp(r'[，, ]*(?:聊天留着|保留聊天|连原话(?:也)?删|聊天(?:也|一起)删|包括原话)[。.!！]*$'), '');
   String? kind;
   String? target;
@@ -788,7 +788,7 @@ MemoryRow? qualifyMemoryFollowup(MemoryRow card, MemoryRow source) {
   if (!text.contains(wording) ||
       _storyWording.hasMatch(text) ||
       _nonLiteralControl(text) ||
-      RegExp(r'[“”‘’«»]|(?:friend|someone|he|she) said|must not ask|do not ask me|don’t ask me|no need to ask me|you don’t need to ask me|reminder|alarm|notification|cancel|reschedule|postpone').hasMatch(text)) {
+      RegExp(r'["“”「」『』]|(?:朋友|有人|他|她)说|不可以问|别问我|不要问我|不用问我|不必问我|提醒|闹钟|通知|取消|改期|延期').hasMatch(text)) {
     return null;
   }
   final wait = RegExp(r'^(.+?)(?:的事)?[，, ]*等我说结束再问(?:问)?我(?:想不想聊|要不要聊)?[。.!！]*$').firstMatch(text);
@@ -878,9 +878,9 @@ DateTime? _followupDay(String words, MemoryRow source) {
     'day': 7,
     'sunday': 7,
   }[word.substring(word.length - 1)]!;
-  final days = word.startsWith('this week')
+  final days = word.startsWith('本周')
       ? weekday - day.weekday
-      : word.startsWith('next week')
+      : word.startsWith('下周')
       ? 7 + weekday - day.weekday
       : (weekday - day.weekday + 7) % 7;
   return day.add(Duration(days: days));

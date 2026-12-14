@@ -361,7 +361,7 @@ void main() {
             turnId: turn,
             callId: 'retry',
             toolName: 'diary',
-            input: retry == 'same' ? diary : {...diary, 'text': 'Went to another place today.'},
+            input: retry == 'same' ? diary : {...diary, 'text': '今天去了另一个地方。'},
           );
           expect(result.applied, isTrue);
         }

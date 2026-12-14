@@ -176,7 +176,7 @@ List<(String, Map<String, Object?>)> tavernStageCues({required bool you, require
 /// The feeling a paragraph names first, as one of the stage's emotions; null
 /// when it names none. Words for a cold or bitter smile don't count as happy.
 String? tavernEmotionIn(String text) {
-  final plain = text.replaceAll(RegExp('cold laugh|mock|bitter laugh|sneer|forced laugh|fake smile|sneer', caseSensitive: false), '');
+  final plain = text.replaceAll(RegExp('冷笑|嘲笑|苦笑|讥笑|干笑|皮笑肉不笑|sneer', caseSensitive: false), '');
   int? first;
   String? found;
   for (final MapEntry(key: emotion, value: words) in _emotionWords.entries) {

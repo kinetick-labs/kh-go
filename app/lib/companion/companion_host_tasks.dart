@@ -433,7 +433,7 @@ MemoryRow? parseCompanionNotes(String raw) {
       continue;
     }
     if (const ['continue even if I leave first', 'continue after I leave', 'stop when I leave', 'stop when I go'].contains(clause)) {
-      final value = clause.endsWith('continue') ? 'continue' : 'pause';
+      final value = clause.endsWith('继续') ? 'continue' : 'pause';
       if (afterExit != null && afterExit != value) {
         return {'operation': 'clarify'};
       }
@@ -512,7 +512,7 @@ MemoryRow? parseCompanionFind(String raw) {
       continue;
     }
     if (const ['continue after I leave', 'continue even if I leave first', 'I’m going to set up the venue first', 'stop when I leave', 'stop when I go'].contains(clause)) {
-      final value = clause.endsWith('stop') ? 'pause' : 'continue';
+      final value = clause.endsWith('停') ? 'pause' : 'continue';
       if (afterExit != null && afterExit != value) {
         return {'kind': kind, 'operation': 'clarify'};
       }
@@ -539,10 +539,10 @@ MemoryRow? parseCompanionFind(String raw) {
     ).firstMatch(clause);
     if (deadline != null && deadlineTime == null && deadlineChoices == null) {
       final wording = deadline.group(1)!;
-      if (wording == 'seven o’clock') {
+      if (wording == '七点') {
         deadlineChoices = ['07:00', '19:00'];
       } else {
-        deadlineTime = wording.endsWith('seven o’clock') ? '19:00' : wording;
+        deadlineTime = wording.endsWith('七点') ? '19:00' : wording;
       }
       continue;
     }
@@ -631,7 +631,7 @@ MemoryRow? parseCompanionCompare(String raw) {
       if (allowQueue != null) {
         return {'kind': kind, 'operation': 'clarify'};
       }
-      allowQueue = clause.startsWith('computer comes online') || clause.startsWith('computer is turned on');
+      allowQueue = clause.startsWith('电脑上线') || clause.startsWith('电脑开了');
       continue;
     }
     final highlights = RegExp(
@@ -643,13 +643,13 @@ MemoryRow? parseCompanionCompare(String raw) {
       final deadline = highlights.group(1);
       deadlineTime = deadline == null
           ? null
-          : deadline.endsWith('eight o’clock')
+          : deadline.endsWith('八点')
           ? '20:00'
           : deadline;
       continue;
     }
     if (const ['I’m going to rehearsal first', 'continue after I leave', 'continue even if I leave first', 'stop when I leave', 'stop when I go'].contains(clause)) {
-      final value = clause.endsWith('stop') ? 'pause' : 'continue';
+      final value = clause.endsWith('停') ? 'pause' : 'continue';
       if (afterExit != null && afterExit != value) {
         return {'kind': kind, 'operation': 'clarify'};
       }
@@ -723,7 +723,7 @@ MemoryRow? parseCompanionReceipts(String raw) {
     final deadline = RegExp(r'^((?:[01]\d|2[0-3]):[0-5]\d|今晚八点|晚上八点)前$').firstMatch(clause);
     if (deadline != null && deadlineTime == null) {
       final value = deadline.group(1)!;
-      deadlineTime = value.endsWith('eight o’clock') ? '20:00' : value;
+      deadlineTime = value.endsWith('八点') ? '20:00' : value;
       continue;
     }
     final output = RegExp(r'^在这个文件夹新建《([^/\\\x00]+\.xlsx)》$').firstMatch(clause);
@@ -732,7 +732,7 @@ MemoryRow? parseCompanionReceipts(String raw) {
       continue;
     }
     if (const ['I’m going to eat first', 'continue after I leave', 'continue even if I leave first', 'stop when I leave', 'stop when I go'].contains(clause)) {
-      final value = clause.endsWith('stop') ? 'pause' : 'continue';
+      final value = clause.endsWith('停') ? 'pause' : 'continue';
       if (afterExit != null && afterExit != value) {
         return {'kind': kind, 'operation': 'clarify'};
       }
@@ -750,7 +750,7 @@ MemoryRow? parseCompanionReceipts(String raw) {
   return {
     'kind': kind,
     'operation': 'create',
-    'allowQueue': clauses.first.startsWith('wait'),
+    'allowQueue': clauses.first.startsWith('等'),
     'afterExit': afterExit,
     'deadlineTime': deadlineTime,
     'outputName': outputName,

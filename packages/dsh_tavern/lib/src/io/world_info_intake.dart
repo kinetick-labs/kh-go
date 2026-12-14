@@ -517,7 +517,7 @@ class _WorldInfoIntake {
         add(
           location,
           name == 'role' ? 'wi-outlet-role-unapplied' : 'wi-outlet-trim-unapplied',
-          name == 'role' ? 'When it ultimately remains an outlet, this role setting does not change the host message role that carries the outlet.' : 'When the final result is still an outlet string, this decorator cannot trim that fragment on its own.',
+          name == 'role' ? '最终仍为 outlet 时，此角色设置不改变承载 outlet 的宿主消息角色。' : '最终仍为 outlet 字符串时，不能按此装饰器单独裁剪该片段。',
           conditional ? TavernImportFindingKind.conditional : TavernImportFindingKind.unsupported,
           identifier: entry.uid,
           header: header,

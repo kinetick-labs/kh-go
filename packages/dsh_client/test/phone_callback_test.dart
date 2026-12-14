@@ -25,7 +25,7 @@ Map<String, Object?> _request({String tool = 'mcp__phone__clipboard'}) => {
   'sessionId': 'session-a',
   'callId': 'call-a',
   'tool': tool,
-  'args': tool == 'mcp__phone__handoff' ? {'reason': 'Please check the page'} : {'set': ''},
+  'args': tool == 'mcp__phone__handoff' ? {'reason': '请检查页面'} : {'set': ''},
   'timeoutMs': tool == 'mcp__phone__handoff' ? 600000 : 30000,
   'deadlineMs': tool == 'mcp__phone__handoff' ? 601000 : 31000,
 };

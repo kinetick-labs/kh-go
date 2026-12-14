@@ -48,7 +48,7 @@ class PhoneOperatorScreen {
         final row = line.replaceFirstMapped(_newElement, (m) => m[1]!);
         // Only ScreenFormat joins controls. Its labels collapse whitespace;
         // BackgroundTree and OCR labels can contain literal runs of spaces.
-        return text.startsWith('Screen s') && !line.trimLeft().startsWith('V') && !_numberedOcr.hasMatch(line)
+        return text.startsWith('屏幕 s') && !line.trimLeft().startsWith('V') && !_numberedOcr.hasMatch(line)
             ? row.replaceAll(_newJoinedElement, '   ')
             : row;
       })
@@ -89,7 +89,7 @@ class PhoneOperatorScreen {
 
   Iterable<String> get evidenceRows => const LineSplitter().convert(text).where(_element.hasMatch);
 
-  late final _quoted = const LineSplitter().convert(text).firstOrNull?.endsWith('(ambiguous original text in quotes)') == true;
+  late final _quoted = const LineSplitter().convert(text).firstOrNull?.endsWith('（歧义原文加引号）') == true;
 
   static bool _containsQuotedFragment(String token, String fragment) {
     final end = token.length - 1;
@@ -111,7 +111,7 @@ class PhoneOperatorScreen {
         : null;
     final fields = PhoneOperatorElement.visibleFields(
       row,
-      background: text.startsWith('Screen b'),
+      background: text.startsWith('屏幕 b'),
       quoted: _quoted,
       fragment: quote,
       quotedFields: quotedFields,

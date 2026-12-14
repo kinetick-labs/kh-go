@@ -73,7 +73,7 @@ class PhoneOperatorLegacy {
   bool _weak(_Frame frame) => const LineSplitter()
       .convert(frame.text)
       .contains(
-        frame.id.startsWith('b') ? '(Insufficient text information on this page; may be a game, canvas, or mini-program)' : 'Hint: this page has very little text (common in games and custom-drawn interfaces). A model that can see images can use screen with image; otherwise ask the user for help.',
+        frame.id.startsWith('b') ? '（本页文字信息不足，可能是游戏、画布或小程序）' : '提示：本页文字很少（游戏、自绘界面常见）。能看图的模型可以 screen 加 image；否则请用户协助。',
       );
 
   Future<({PhoneOperatorStepResult observation, Uint8List? jpeg})?> observeWeakScreen(
@@ -92,7 +92,7 @@ class PhoneOperatorLegacy {
         jpeg: null,
       );
     }
-    final notice = output.userInterjected || output.text.startsWith('User interjection: "');
+    final notice = output.userInterjected || output.text.startsWith('用户插话：「');
     final body = output.screenBody;
     // A quoted refusal can appear inside a real interjection on an ordinary failed read.
     final restricted = output.readRestricted || !output.isError && _protectedScreen(body);
@@ -228,7 +228,7 @@ class PhoneOperatorLegacy {
     if (output.readRestricted) {
       // A confirmed native disclosure restriction also applies if the parent stopped during this read.
       return PhoneOperatorStepResult(
-        task.isCancelled || output.text.startsWith('User interjection: "')
+        task.isCancelled || output.text.startsWith('用户插话：「')
             ? PhoneOperatorOutcome.stopped
             : PhoneOperatorOutcome.denied,
         PhoneOperatorScreen(''),
@@ -245,7 +245,7 @@ class PhoneOperatorLegacy {
       return PhoneOperatorStepResult(PhoneOperatorOutcome.stopped, frame ?? last, detail: notice ?? '');
     }
     // SafetyGate can replace an entire screen with a short native refusal, including after a successful action.
-    if (legacyNotice && output.text.startsWith('User interjection: "')) {
+    if (legacyNotice && output.text.startsWith('用户插话：「')) {
       // Every queued interjection is drained into this receipt. A message can
       // itself contain a closing quote, so take the whole native prefix.
       final screenStart = frame == null ? -1 : output.text.lastIndexOf(frame.text);
@@ -268,16 +268,16 @@ class PhoneOperatorLegacy {
       }.contains(reason)) {
         return PhoneOperatorStepResult(PhoneOperatorOutcome.sensitive, frame ?? last, detail: reason);
       }
-      final outcome = output.text.startsWith('This phone action was canceled and not executed')
+      final outcome = output.text.startsWith('这一条手机动作已取消，没有执行')
           ? PhoneOperatorOutcome.denied
-          : output.text.startsWith('You stopped this round of phone operations')
+          : output.text.startsWith('你停止了本轮手机操作')
           ? PhoneOperatorOutcome.stopped
           : PhoneOperatorOutcome.unknown;
       return PhoneOperatorStepResult(
         outcome,
         frame ?? last,
         detail: [
-          if (!redactReceipt && output.text.isNotEmpty && !output.text.startsWith('Screen ')) output.text.split('\n').first,
+          if (!redactReceipt && output.text.isNotEmpty && !output.text.startsWith('屏幕 ')) output.text.split('\n').first,
           frame == null ? 'The native call did not succeed; the attachment is the last screen read; do not retry the action' : 'Native call did not succeed; do not retry the action',
         ].join(' '),
       ); // l10n:keep
@@ -366,7 +366,7 @@ class PhoneOperatorLegacy {
           );
         }
       } else if (step.action == 'type') {
-        final inputs = before.elements.where((e) => e.role == 'Input box');
+        final inputs = before.elements.where((e) => e.role == '输入框');
         final focused = inputs.where((e) => e.focused).toList();
         // Unescaped quotes can leave the native focus state in an input's unparsed label.
         // A compact background receipt can omit inputs without an incomplete-tree marker.
@@ -403,7 +403,7 @@ class PhoneOperatorLegacy {
         String? interjection;
         if (step.action == 'collect' && !output.isError) {
           // PhoneCore may prepend several quoted user messages to the completed collection.
-          final header = RegExp(r'^(?:(User interjects:  "[\s\S]*")\n\n)?((Collected \d+ items ((?:read|flipped through) \d+ pages), stop reason: [^\n]*):)(?:\n|$)')
+          final header = RegExp(r'^(?:(用户插话：「[\s\S]*」)\n\n)?((收集到 \d+ 条（(?:读取|翻了) \d+ 页)，停下原因：[^\n]*）：)(?:\n|$)')
               .firstMatch(output.text);
           if (header != null) {
             interjection = header[1];

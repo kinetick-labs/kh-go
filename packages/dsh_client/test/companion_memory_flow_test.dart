@@ -303,7 +303,7 @@ void main() {
           } finally {
             lock.close();
           }
-          if (after == 'edit') store.editMessage(id: 'question', expectedSourceRev: 1, text: 'I changed this question.');
+          if (after == 'edit') store.editMessage(id: 'question', expectedSourceRev: 1, text: '我改了这个问题。');
           if (after == 'delete') store.deleteMessage(id: 'question', expectedSourceRev: 1);
           if (after == 'later control') {
             store.saveManual(CompanionMemory(id: id(), text: 'Another preference.'),
@@ -1380,14 +1380,14 @@ void main() {
             create(source, text: 'Also go to the park', quote: 'Also go to the park', keywords: ['park']),
           ]),
         );
-        final newClinic = store.cards().singleWhere((card) => card['text'] == 'I have a follow-up visit on Saturday');
-        final park = store.cards().singleWhere((card) => card['text'] == 'Also go to the park');
+        final newClinic = store.cards().singleWhere((card) => card['text'] == '我周六复诊');
+        final park = store.cards().singleWhere((card) => card['text'] == '也去公园');
         expect(newClinic['topic_id'], clinic['topic_id']);
         expect(newClinic['topic_mode'], mode);
         expect(park['topic_id'], isNot(clinic['topic_id']));
         expect(park['topic_mode'], 'normal');
         expect(select('park').ids, [park['id']]);
-        if (mode == 'never') expect(select('follow-up visit').ids, isEmpty);
+        if (mode == 'never') expect(select('复诊').ids, isEmpty);
       });
     }
 
@@ -1407,7 +1407,7 @@ void main() {
       );
       expect(store.cards(), hasLength(3));
       expect(events().last['reason'], contains('ambiguous_controlled_topic'));
-      expect(store.cards().any((card) => card['text'] == 'Music lesson after follow-up visit'), isFalse);
+      expect(store.cards().any((card) => card['text'] == '复诊后上琴课'), isFalse);
       expect(select('park').ids, hasLength(1));
     });
 
@@ -1426,8 +1426,8 @@ void main() {
             create(independent, keywords: ['coffee']),
           ]),
         );
-        final clinic = store.cards().singleWhere((card) => card['text'] == 'I have a follow-up visit on Friday');
-        final coffee = store.cards().singleWhere((card) => card['text'] == 'I drink sugar-free coffee.');
+        final clinic = store.cards().singleWhere((card) => card['text'] == '我周五复诊');
+        final coffee = store.cards().singleWhere((card) => card['text'] == '我喝无糖咖啡。');
         // A broad quote can support an independent fact. Keeping the original
         // chat must not withdraw this group's authentic proof of coffee.
         database.execute('INSERT INTO memory_card_sources VALUES(?,?,?,?,?)', [
@@ -1496,8 +1496,8 @@ void main() {
             create(mixed, text: 'I go to the park', quote: 'Also go to the park', keywords: ['park']),
           ]),
         );
-        final clinic = store.cards().singleWhere((card) => card['text'] == 'I have a follow-up visit on Friday');
-        final park = store.cards().singleWhere((card) => card['text'] == 'I go to the park');
+        final clinic = store.cards().singleWhere((card) => card['text'] == '我周五复诊');
+        final park = store.cards().singleWhere((card) => card['text'] == '我去公园');
         database.execute('INSERT INTO memory_card_sources VALUES(?,?,?,?,?)', [
           park['id'],
           'independent-park-proof',
@@ -1541,7 +1541,7 @@ void main() {
             ]),
           );
           final a = store.cards().singleWhere((card) => card['text'] == m1['text']);
-          final c = store.cards().singleWhere((card) => card['text'] == 'I go to the park');
+          final c = store.cards().singleWhere((card) => card['text'] == '我去公园');
           if (hasIndependentProof) {
             // As retained by a merge: this group is sufficient by itself.
             database.execute('INSERT INTO memory_card_sources VALUES(?,?,?,?,?)', [
@@ -1640,8 +1640,8 @@ void main() {
           },
         ]),
       );
-      final composite = store.cards().singleWhere((card) => card['text'] == 'I have a follow-up appointment on Friday and I am also going to the park');
-      final independent = store.cards().singleWhere((card) => card['text'] == 'I have plans to go out');
+      final composite = store.cards().singleWhere((card) => card['text'] == '我周五复诊，也去公园');
+      final independent = store.cards().singleWhere((card) => card['text'] == '我有外出计划');
       database.execute('INSERT INTO memory_card_sources VALUES(?,?,?,?,?)', [
         independent['id'],
         'independent-y',
@@ -1669,7 +1669,7 @@ void main() {
         ]),
       );
       final a = store.cards().singleWhere((card) => card['text'] == x['text']);
-      final park = store.cards().singleWhere((card) => card['text'] == 'I am going to the park');
+      final park = store.cards().singleWhere((card) => card['text'] == '我去公园');
       database.execute('INSERT INTO memory_card_sources VALUES(?,?,?,?,?)', [
         park['id'],
         'independent-park',
@@ -1702,7 +1702,7 @@ void main() {
       expect(store.topicControls(), beforeControls);
       expect(store.cards().where((card) => card['id'] != a['id']).toList(), keep);
       expect(store.messages().singleWhere((source) => source['id'] == 'mixed')['source_rev'], 2);
-      expect(store.messages().singleWhere((source) => source['id'] == 'mixed')['text'], 'I am learning the flute now');
+      expect(store.messages().singleWhere((source) => source['id'] == 'mixed')['text'], '我现在学长笛');
       expect(
         database.select('SELECT * FROM memory_card_sources WHERE message_id=? AND source_rev=1', ['mixed']),
         isEmpty,
@@ -1849,8 +1849,8 @@ void main() {
           isTrue,
         );
         expect(store.cards(), hasLength(6));
-        final home = store.cards().singleWhere((card) => card['text'] == 'I live in Hangzhou.');
-        final cat = store.cards().singleWhere((card) => card['text'] == 'I have a cat.');
+        final home = store.cards().singleWhere((card) => card['text'] == '我住杭州。');
+        final cat = store.cards().singleWhere((card) => card['text'] == '我养猫。');
         final bay = store.cards().singleWhere((card) => card['text'] == prefix['text']);
         final originals = store.messages();
         expect(
@@ -1951,7 +1951,7 @@ void main() {
         store.applyControl(topicIds: [topic], kind: 'less');
         final second = remember('second-plan', 'I am meeting a friend at the cafe on Saturday', keywords: ['cafe'], kind: 'episode');
         expect(second['topic_id'], topic);
-        if (scope == 'spoken') submit('cancel', 'My Friday cafe trip was canceled');
+        if (scope == 'spoken') submit('cancel', '我周五去咖啡馆取消了');
         store.applyControl(
           topicIds: [topic],
           kind: 'cancel',
@@ -2077,7 +2077,7 @@ void main() {
           create(a, text: 'a Shanghai card that depends only on a', keywords: ['Shanghai']),
         ]),
       );
-      final combined = store.cards().singleWhere((card) => card['text'] == 'live in Shanghai, drink sugar-free coffee');
+      final combined = store.cards().singleWhere((card) => card['text'] == '住上海，喝无糖咖啡');
       database.execute('INSERT INTO memory_card_sources VALUES(?,?,?,?,?)', [
         combined['id'],
         'independent-proof',

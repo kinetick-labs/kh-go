@@ -56,7 +56,7 @@ class _OcrAppendix {
 
   bool readLine(String line) {
     if (line.isEmpty) return true;
-    if (line == 'The text recognition list has been truncated; the result is incomplete and cannot be used to prove the page is safe.') {
+    if (line == '文字识别列表已截断，结果不完整；不能据此证明页面安全。') {
       truncated = true;
       return true;
     }
@@ -168,9 +168,9 @@ class _Frame extends PhoneOperatorScreen {
       }
       final trimmed = line.trimLeft();
       // Only one exact native status can prove completeness. OCR and labels cannot supply it.
-      if (background && trimmed.startsWith('(tree scan')) {
+      if (background && trimmed.startsWith('（树扫描')) {
         backgroundStatuses++;
-        if (line == '(tree scan complete; all read elements are listed)' && rows.length == count) backgroundComplete = true;
+        if (line == '（树扫描完整；已读元素全列出）' && rows.length == count) backgroundComplete = true;
         continue;
       }
       if (!PhoneOperatorElement.row.hasMatch(trimmed)) continue;
@@ -192,11 +192,11 @@ class _Frame extends PhoneOperatorScreen {
                 body.skip(1).any(_backgroundHeaderTail.hasMatch)) ||
         body.any(
           (line) =>
-              line.trimLeft().startsWith('…plus') ||
-              line.startsWith('Note: some windows or elements cannot be read') ||
-              line.startsWith('Note: too many page elements') ||
-              line.startsWith('(among the elements read this time there are also') ||
-              line == '(control tree scan did not complete fully; the number of unread nodes is unknown)',
+              line.trimLeft().startsWith('…另有 ') ||
+              line.startsWith('提示：部分窗口或元素读不到') ||
+              line.startsWith('提示：页面元素太多') ||
+              line.startsWith('（本次已读取的元素中另有 ') ||
+              line == '（控件树扫描未完整结束；未读取的节点数量未知）',
         );
     final frameText = rawBackground ?? body.join('\n') + (ocr != null && text.endsWith('\n') ? '\n' : '');
     return _Frame(frameText, id, rows, incompleteCapture, identity.join('\n'), fromRead, ocr, header[4] != null);
@@ -384,7 +384,7 @@ bool _matches(
       }
       final element = _conditionTarget(selector, frame, before);
       if (element == null) return false;
-      final text = element.role == 'Input field' ? element.value : element.label;
+      final text = element.role == '输入框' ? element.value : element.label;
       if (text == null || text.endsWith('…')) throw _unsupported;
       return text == args['text'];
     case 'any':

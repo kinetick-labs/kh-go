@@ -93,7 +93,7 @@ class ScheduleAuthorization {
         answers.length == 1 &&
         answers.single.id == request.questions.single.id &&
         answers.single.selected.length == 1 &&
-        answers.single.selected.single == 'Authorization / Authorize' &&
+        answers.single.selected.single == '授权 / Authorize' &&
         answers.single.custom == null;
     if (!authorized) return reject(request);
     await client.answerQuestion(request, answers);

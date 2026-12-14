@@ -408,7 +408,7 @@ void main() {
 
   test('a bare name nonaction suffix or quoted opening is not treated as a user action', () {
     for (final original in ['Alice', 'Alice.', 'Alice’s hat.', 'Alice2 waits.', '’Alice walks away.’', 'The forest farm.']) {
-      final name = original.startsWith('Lin') ? 'Lin' : 'Alice';
+      final name = original.startsWith('林') ? '林' : 'Alice';
       final result = sanitizeDirectorBeat(original, name);
       expect(result.text, original);
       expect(result.issues, isEmpty);

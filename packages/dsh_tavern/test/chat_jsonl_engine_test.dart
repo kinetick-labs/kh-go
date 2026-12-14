@@ -182,7 +182,7 @@ void main() {
     expect(_bodyText(model.bodies.last), contains('WI_VISIBLE'));
     final files = await engine.exportChat(chatId);
     final messages = StChatDocument.decode(files.first.fileName, files.first.bytes).messages;
-    expect(messages.firstWhere((message) => message['mes'] == 'lighthouse_secret')['is_system'], isFalse);
+    expect(messages.firstWhere((message) => message['mes'] == '灯塔_secret')['is_system'], isFalse);
     await engine.close();
     engine = await open();
     expect((await engine.path(chatId)).firstWhere((message) => message.nodeId == hidden.nodeId).hidden, isFalse);

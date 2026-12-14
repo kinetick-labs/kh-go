@@ -742,7 +742,7 @@ void main() {
             sessionId: origin['sourceSessionId']! as String,
             role: 'user',
             scope: 'real',
-            text: operation == 'cancel' ? 'Cancel this receipt sorting.' : 'Rename the unfinished agreement to the new filename.',
+            text: operation == 'cancel' ? '取消这次整理票据。' : '把未完成的约定按新文件名改好。',
             saidAtUtc: now,
             offsetMinutes: 0,
           );

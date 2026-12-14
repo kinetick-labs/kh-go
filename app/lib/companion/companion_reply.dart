@@ -251,7 +251,7 @@ class CompanionReplyStream {
     cursor = m.end;
     final kind = m[1]!.toLowerCase();
     final name = m[2]!;
-    if (kind == 'x' || kind == 'emotion') {
+    if (kind == '表情' || kind == 'emotion') {
       final hers = companionEmotionName(name);
       final own = hers == null ? _own(emotions, name) : null;
       if (hers != null) marks.add(CompanionMark(CompanionMarkKind.emotion, hers));

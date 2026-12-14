@@ -341,7 +341,7 @@ void main() {
       ]);
       final names = host.deliveries.map((event) => event.name).toList();
       expect(names.indexOf('GENERATION_BEFORE_END'), lessThan(names.indexOf('GENERATION_ENDED')));
-      expect(host.deliveries.singleWhere((event) => event.name == 'GENERATION_ENDED').args, ['', 'tool-stream', 'Thinking']);
+      expect(host.deliveries.singleWhere((event) => event.name == 'GENERATION_ENDED').args, ['', 'tool-stream', '思考']);
     },
   );
 

@@ -242,7 +242,7 @@ List<String> get universalTipPhrases => [
   appL10n.activityTipSchedules,
 ];
 
-/// Android-specific tricks (mixed in only when `operatingSystem == 'android'`).
+/// Android 专属技巧(仅在 `operatingSystem == 'android'` 混入)。
 List<String> get androidTipPhrases => [
   appL10n.activityTipAndroidFloatPet,
   appL10n.activityTipAndroidSnapAsk,
@@ -250,7 +250,7 @@ List<String> get androidTipPhrases => [
   appL10n.activityTipAndroidPhoneControl,
 ];
 
-/// iOS-specific tip (mixed in only when `operatingSystem == 'ios'`).
+/// iOS 专属技巧(仅在 `operatingSystem == 'ios'` 混入)。
 List<String> get iosTipPhrases => [
   appL10n.activityTipIosLiveActivity,
   appL10n.activityTipIosPetPip,
@@ -258,7 +258,7 @@ List<String> get iosTipPhrases => [
   appL10n.activityTipIosPhoneControl,
 ];
 
-/// HarmonyOS-specific trick (mixed in only when `operatingSystem == 'ohos'`).
+/// 鸿蒙专属技巧(仅在 `operatingSystem == 'ohos'` 混入)。
 List<String> get ohosTipPhrases => [
   appL10n.activityTipOhosSystemActions,
   appL10n.activityTipOhosLinux,

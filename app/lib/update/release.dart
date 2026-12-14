@@ -308,7 +308,7 @@ String releaseNotesFor(ReleaseInfo release, String language) {
 
 /// `### Chinese` / `### English` sections of [notes]; empty without them.
 Map<String, String> _notesSections(String notes) {
-  final heading = RegExp(r'^#{2,3}[ \t]*(Chinese|English)[ \t]*$', multiLine: true);
+  final heading = RegExp(r'^#{2,3}[ \t]*(中文|English)[ \t]*$', multiLine: true);
   final marks = heading.allMatches(notes).toList();
   if (marks.isEmpty) return const {};
   return {

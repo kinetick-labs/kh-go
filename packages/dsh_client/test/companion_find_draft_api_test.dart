@@ -37,7 +37,7 @@ Map<String, Object?> _source(String status) => {
   'version': 'original-inode-version',
   'mediaType': 'text/markdown',
   'status': status,
-  'content': status == 'available' ? '# Original draft🙂\nThe last paragraph is here too.' : null,
+  'content': status == 'available' ? '# 原稿🙂\n末段也在。' : null,
   'reason': status == 'available' ? null : 'observed-$status',
 };
 

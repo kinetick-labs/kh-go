@@ -27,7 +27,7 @@ MemoryRow? parseCompanionLookup(String raw) {
       .replaceFirst(RegExp(r'[。.!！]+$'), '')
       .replaceFirst(RegExp(r'^(?:请帮我|帮我|请)?(?:现实中|现实里)?\s*'), '');
   final cancel = RegExp(r'^取消(?:(.+?)的)?(?:查询|查证)$').firstMatch(text);
-  if (cancel != null || text == 'No need to look it up anymore' || text == 'Cancel this lookup') {
+  if (cancel != null || text == '不用查了' || text == '取消这次查询') {
     return {'operation': 'cancel', 'placeName': cancel?.group(1)};
   }
   final request = RegExp(r'^(?:再)?(?:查查|查一下|查询|查证|查)(.+)$').firstMatch(text);
@@ -89,9 +89,9 @@ MemoryRow companionLookupAgreement(MemoryRow source, MemoryRow command) {
       return {'waitReason': 'date_missing'};
     }
     final original = DateTime.fromMillisecondsSinceEpoch((source['said_at_utc']! as int) + offset * 1000, isUtc: true);
-    final days = when == 'tomorrow'
+    final days = when == '明天'
         ? 1
-        : when == 'the day after tomorrow'
+        : when == '后天'
         ? 2
         : 0;
     localDate = original.add(Duration(days: days)).toIso8601String().substring(0, 10);

@@ -98,11 +98,11 @@ String? humanizeRuntimeError(String? raw) {
     return appL10n.phoneStartupPortNotReady;
   }
   // l10n:keep native engine error prefix
-  if (text == 'Insufficient storage space') return appL10n.commonStorageFull;
+  if (text == '存储空间不足') return appL10n.commonStorageFull;
   // RuntimeInstaller supplies integer MB values. Unknown exception text must
   // not be echoed just because it begins like this known native message.
   // l10n:keep native engine error format
-  final sizes = RegExp(r'^Insufficient storage: need about ([0-9]+) MB, currently available ([0-9]+) MB$').firstMatch(text);
+  final sizes = RegExp(r'^存储空间不足：需要约 ([0-9]+) MB，当前可用 ([0-9]+) MB$').firstMatch(text);
   if (sizes != null) return appL10n.phoneEngineStorageDetails(sizes.group(1)!, sizes.group(2)!);
   // l10n:keep native engine checksum error marker
   if (text.contains('Validation failed')) return appL10n.phoneEngineRuntimeCorrupt;

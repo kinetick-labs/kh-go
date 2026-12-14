@@ -659,7 +659,7 @@ void main() {
     side.close();
     say('user::next', 'I saw it too.', role: 'user');
     expect(store.messages().map((r) => r['id']), ['user::lamp', 'reply:user::lamp:later', 'user::next']);
-    expect(store.messages().where((r) => r['text'] == 'Blue light later.'), hasLength(1));
+    expect(store.messages().where((r) => r['text'] == '蓝灯later。'), hasLength(1));
   });
 
   test('a damaged Light reply table leaves other confirmed originals in receipt order', () {
@@ -753,7 +753,7 @@ void main() {
     restore();
     store.markRequestSent(id, observedAtMs: now);
     say('user::next', 'Anything else?', role: 'user');
-    expect(store.messages().where((row) => row['id'] == 'reply:user::lamp:$id').single['text'], 'The white light is on.');
+    expect(store.messages().where((row) => row['id'] == 'reply:user::lamp:$id').single['text'], '白灯亮了。');
   });
 
   test('readable originals keep their order when a locked usage journal reopens with a damaged table', () {
@@ -1922,7 +1922,7 @@ void main() {
     test('a live callback respects the position of an authenticated legacy receipt ($kind)', () {
       final first = say('user::one', 'Where is the light?', role: 'user');
       final second = say('user::two', 'What about the boat?', role: 'user');
-      if (kind == 'old source') store.editMessage(id: 'user::two', expectedSourceRev: 1, text: 'Who has the boat?');
+      if (kind == 'old source') store.editMessage(id: 'user::two', expectedSourceRev: 1, text: '船在谁手里？');
       final revision = store.archive['control_revision'] as int;
       final request = store.reserveRequest(
         category: 'chat',
@@ -2843,7 +2843,7 @@ void main() {
         }
         open();
         say('user::later', 'I saw it too.', role: 'user', offset: 0);
-        final words = ['What is at the river mouth?', broken == 'shown_screen_lines' ? 'There is a light on the shore.' : 'The light is blue.', 'I saw it too.'];
+        final words = ['河口有什么？', broken == 'shown_screen_lines' ? '岸边有一盏灯。' : '灯是蓝色的。', '我也看见了。'];
         for (var read = 0; read < 2; read++) {
           expect(store.messages().map((r) => r['text']), words);
           if (broken != 'shown_screen_lines') expect(store.screenMessageAnswered('screen::river'), isTrue);
@@ -3075,7 +3075,7 @@ void main() {
       test('shown original keeps display permission: delayed=$delayed, $permission', () {
         const id = 'screen::draw', words = 'There is a picture in the blue drawer.';
         final path = store.databasePath;
-        if (permission == 'unrelated edit') say('other', 'Another ordinary chat.');
+        if (permission == 'unrelated edit') say('other', '另一条普通聊天。');
         if (permission == 'off at display') store.setScreenMemoryEnabled(false);
         final line = (
           history: (id: store.archiveId, cutoff: store.archive['history_after_seq']! as int),
@@ -3184,7 +3184,7 @@ void main() {
   for (final action in ['edit', 'equivalent retired edit', 'changed retired edit', 'invalid retired edit', 'delete']) {
     test('a damaged screen text can be explicitly repaired or removed: $action', () {
       const id = 'screen::bad';
-      final correction = action == 'equivalent retired edit' ? 'lamp is on.' : 'Another light came on in the distance.';
+      final correction = action == 'equivalent retired edit' ? 'lamp   亮了。' : '远处又亮起一盏灯。';
       say(id, 'Lamp is on.');
       if (action.endsWith('retired edit')) {
         store.setScreenMemoryEnabled(false);
@@ -3355,7 +3355,7 @@ void main() {
     say('user::literal', raw, role: 'user');
     final batch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
     final entries = (extractionInput(batch, processedAtUtc: now)['source']! as List).cast<MemoryRow>();
-    expect(entries.singleWhere((row) => row['id'] == 'screen::dock')['quote_parts'], ['Left🌉', 'Right.']);
+    expect(entries.singleWhere((row) => row['id'] == 'screen::dock')['quote_parts'], ['左🌉', '右。']);
     expect(entries.singleWhere((row) => row['id'] == 'user::literal')['text'], raw);
   });
 
@@ -3426,7 +3426,7 @@ void main() {
     test('screen response after restart crosses only an old invisible screen: $label', () {
       const visible = 'screen:room:lamp', user = 'user:room:answer';
       say(visible, 'A blue light came on at the door.', sourceHostKey: 'host:a');
-      say(intervening, label == 'other visible screen' ? 'Another lamp.' : '\u2060\u200b', sourceHostKey: 'host:a');
+      say(intervening, label == 'other visible screen' ? '另一盏灯。' : '\u2060\u200b', sourceHostKey: 'host:a');
       final first = begin(claim(), role: character);
       store.finishAgentMaintenance(turnId: first['id']! as String, complete: true);
       now += 3000;
@@ -3720,7 +3720,7 @@ void main() {
         'collection': collection,
         'kind': 'fact',
         'text': 'Someone on the screen lives in Shanghai.',
-        if (collection == 'person') 'aliases': ['Someone'],
+        if (collection == 'person') 'aliases': ['某个人'],
       });
       expect(rejected.code, 'source_wrong_domain');
     }

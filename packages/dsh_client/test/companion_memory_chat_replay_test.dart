@@ -207,8 +207,8 @@ void main() {
       },
     ]);
     final batch = store.nextMergeBatch(estimateTokens: estimateCompanionMemoryTokens)!;
-    final target = batch.rows.singleWhere((row) => row['text'] == 'You usually order a sugar-free latte.');
-    final from = batch.rows.singleWhere((row) => row['text'] == 'You usually drink unsweetened lattes.');
+    final target = batch.rows.singleWhere((row) => row['text'] == '你平常点无糖拿铁。');
+    final from = batch.rows.singleWhere((row) => row['text'] == '平时你喝拿铁不加糖。');
     final proposed = _mergeProposal(batch, target, from);
     final wrong = jsonDecode(jsonEncode(proposed)) as MemoryRow;
     ((wrong['operations'] as List).single as Map)['text'] = 'Add sugar every day from now on.';

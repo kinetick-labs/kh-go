@@ -1266,7 +1266,7 @@ class _DictFieldSheetState extends ConsumerState<DictFieldSheet> {
         value = num.parse(raw);
       case 'boolean':
         // l10n:keep accepted boolean input aliases
-        value = raw == 'true' || raw == '1' || raw == 'yes' || raw == 'on';
+        value = raw == 'true' || raw == '1' || raw == '是' || raw == '开';
       default:
         final error = validateText(raw, _node.meta);
         if (error != null) return setState(() => _error = error);

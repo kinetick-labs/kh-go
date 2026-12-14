@@ -176,7 +176,7 @@ class PhoneOperatorElement {
         // The clipped label may precede a short, app-provided state description.
         final rawLabel = row.firstMatch(content)?[5] ?? '';
         if (_clippedLegacyLabel(label) || _clippedLegacyLabel(rawLabel)) return null;
-        if (element.role == 'Input field') {
+        if (element.role == '输入框') {
           final confirmed = _legacyInputEvidence(rawLabel, fragment);
           if (confirmed == null) return null;
           if (confirmed.isNotEmpty) fields.add(confirmed);
@@ -239,13 +239,13 @@ class PhoneOperatorElement {
       while (parts.length > 1 && _states.contains(parts.last)) {
         states.add(parts.removeLast());
       }
-      if (parts.length == 1 && role == 'List' && parts.single.startsWith('Can') && _states.contains(parts.single)) {
+      if (parts.length == 1 && role == '列表' && parts.single.startsWith('可') && _states.contains(parts.single)) {
         states.add(parts.removeLast());
       }
       body = parts.join(' · ');
     }
     String? value;
-    if (role == 'Input field') {
+    if (role == '输入框') {
       // ScreenFormat does not escape quotes in its display of a field's value.
       final content = RegExp(r'^(?:(.*?) )?"([^"]*)"(?: ((?:已聚焦|不可用)(?: · (?:已聚焦|不可用))*))?$').firstMatch(body);
       if (content != null && !(content[1] ?? '').contains('"')) {
@@ -256,7 +256,7 @@ class PhoneOperatorElement {
         value = '';
       }
     }
-    if (role.isNotEmpty && body == '(no text)') body = '';
+    if (role.isNotEmpty && body == '(无文字)') body = '';
     return PhoneOperatorElement(id, role, body, value, states.contains('Focused'), m[3] != null);
   }
 
@@ -285,7 +285,7 @@ class PhoneOperatorElement {
       }
       String? value;
       if (tail.startsWith(' = ')) {
-        if (role != 'Input field') return null;
+        if (role != '输入框') return null;
         tail = tail.substring(3);
         final match = _quotedString.firstMatch(tail);
         if (match == null) return null;
@@ -307,8 +307,8 @@ class PhoneOperatorElement {
       }
       if (labelToken != null) quotedFields?.add((labelToken, label));
       if (valueToken != null && value != null) quotedFields?.add((valueToken, value));
-      if (role == 'Input field' && value == null && states.contains('Empty')) value = '';
-      return PhoneOperatorElement(id, role, label, value, role == 'Input field' && states.contains('Focused'), risky);
+      if (role == '输入框' && value == null && states.contains('空')) value = '';
+      return PhoneOperatorElement(id, role, label, value, role == '输入框' && states.contains('已聚焦'), risky);
     } on FormatException {
       return null;
     }

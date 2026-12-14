@@ -188,8 +188,8 @@ void main() {
       );
       expect(attempts, 1);
       expect(seen.whereType<ModelFinished>(), isEmpty);
-      if (c.$1 == 'text') expect(seen.whereType<ModelText>().single.text, 'Half sentence');
-      if (c.$1 == 'reasoning') expect(seen.whereType<ModelReasoning>().single.text, 'Thinking');
+      if (c.$1 == 'text') expect(seen.whereType<ModelText>().single.text, '半句');
+      if (c.$1 == 'reasoning') expect(seen.whereType<ModelReasoning>().single.text, '思考');
       if (c.$1 == 'usage') expect(seen.whereType<ModelUsage>().single.usage.promptTokens, 1);
     });
   }

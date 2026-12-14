@@ -654,7 +654,7 @@ String _template(CompanionSignalV1 signal, String language) {
     'run.result' => switch (p['result']) {
       'succeeded' when p['runKind'] == 'test' =>
         zh ? 'The test command ran successfully; the number of tests is unknown.' : 'The test command succeeded; test counts are unknown.',
-      'succeeded' when p['runKind'] == 'build' => zh ? 'The build command ran successfully.' : 'The build command succeeded.',
+      'succeeded' when p['runKind'] == 'build' => zh ? '构建命令执行成功。' : 'The build command succeeded.',
       'succeeded' => zh ? 'This command ran successfully.' : 'This command succeeded.',
       'failed' => zh ? 'This execution command failed.' : 'This command failed.',
       'cancelled' => zh ? 'This execution command was canceled.' : 'This command was cancelled.',

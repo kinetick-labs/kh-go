@@ -65,7 +65,7 @@ List<CompanionReminderPart> parseCompanionReminders(String input) {
     final shortAmend = RegExp(r'^改(?:到|成)?(.+)$').firstMatch(text);
     final cancel = RegExp(r'^取消(?:(.+?)的)?提醒$').firstMatch(text);
     final english = RegExp(r'^remind me at (.+?) to (.+)$', caseSensitive: false).firstMatch(text);
-    if (cancel != null || text == 'No need to remind me anymore' || text == 'Cancel that reminder') {
+    if (cancel != null || text == '不用提醒了' || text == '取消那条提醒') {
       command = (operation: 'cancel', text: null, when: null, target: cancel?.group(1));
     } else if (amend != null && _reminderTime(amend.group(2)!) != null) {
       command = (operation: 'amend', text: null, when: amend.group(2), target: amend.group(1));
@@ -81,7 +81,7 @@ List<CompanionReminderPart> parseCompanionReminders(String input) {
       command = (operation: 'create', text: after.group(1)!.trim(), when: '', target: null);
     } else if (amend != null ||
         english != null ||
-        text.startsWith('change that reminder') ||
+        text.startsWith('那条提醒改') ||
         (before != null && RegExp(r'^(今天|明天|后天|明早|明晚|周|下周|下下周|下个月|\d{4}-)').hasMatch(before.group(1)!))) {
       command = (operation: 'clarify', text: null, when: null, target: null);
     }
@@ -95,7 +95,7 @@ typedef _ReminderTime = ({String? date, String? time, String? zone});
 _ReminderTime? _reminderTime(String value) {
   final text = value.trim().replaceFirstMapped(
     RegExp(r'^(today|tomorrow)\b', caseSensitive: false),
-    (match) => match.group(1)!.toLowerCase() == 'today' ? 'today' : 'tomorrow',
+    (match) => match.group(1)!.toLowerCase() == 'today' ? '今天' : '明天',
   );
   if (text.isEmpty) {
     return (date: null, time: null, zone: null);
@@ -112,10 +112,10 @@ _ReminderTime? _reminderTime(String value) {
   }
   final date = match.group(1);
   var period = match.group(2);
-  if (date == 'tomorrow morning') {
+  if (date == '明早') {
     period = 'morning';
   }
-  if (date == 'tomorrow evening') {
+  if (date == '明晚') {
     period = 'evening';
   }
   var hour = _clockNumber(match.group(3));
@@ -133,14 +133,14 @@ _ReminderTime? _reminderTime(String value) {
   if (!RegExp(r'[:：点]').hasMatch(text)) {
     return null;
   }
-  if (period == 'afternoon' || period == 'evening') {
-    if (hour < 1 || hour > 12 || (period == 'evening' && hour == 12)) {
+  if (period == '下午' || period == '晚上') {
+    if (hour < 1 || hour > 12 || (period == '晚上' && hour == 12)) {
       return null;
     }
     if (hour < 12) {
       hour += 12;
     }
-  } else if (period == 'noon') {
+  } else if (period == '中午') {
     if (hour == 1) {
       hour = 13;
     }

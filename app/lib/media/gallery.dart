@@ -71,7 +71,7 @@ String galleryFileName(String? name, String mime, {DateTime? now}) {
   base = base.replaceAll(RegExp(r'[\x00-\x1f\\:*?"<>|]'), '_').replaceAll(RegExp(r'\s+'), ' ').trim();
   // A bare "Image" placeholder or nothing at all: a dated name instead.
   if (base.isEmpty ||
-      base == 'Image' || // l10n:keep the Chinese placeholder, whatever the app language
+      base == '图片' || // l10n:keep the Chinese placeholder, whatever the app language
       base == appL10n.fileImageName ||
       base.startsWith('.')) {
     final t = now ?? DateTime.now();

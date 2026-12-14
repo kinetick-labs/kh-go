@@ -248,7 +248,7 @@ void main() {
       expect(results.last.reportedUsage!.cacheHitTokens, 5);
       for (final query in ['middle', '%', '_', '!', 'path\\x', 'a"b']) {
         final matches = await h.engine.searchChat(h.chatId, query);
-        expect(_ids(matches), query == 'middle' ? [otherBranch.nodeId, first.nodeId] : [first.nodeId], reason: query);
+        expect(_ids(matches), query == '中' ? [otherBranch.nodeId, first.nodeId] : [first.nodeId], reason: query);
       }
       expect(await h.engine.searchChat(h.chatId, '" OR ('), isEmpty);
       expect(_ids(await h.engine.searchChat(h.chatId, 'needle', limit: 1)), [otherBranch.nodeId]);

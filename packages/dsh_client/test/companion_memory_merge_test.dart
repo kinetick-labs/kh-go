@@ -441,7 +441,7 @@ void main() {
     store.releaseMergeBatch(oldBatch, examined: true);
     reopen();
     expect(store.messages().any((row) => row['id'] == 's11'), isFalse);
-    expect(store.messages().singleWhere((row) => row['id'] == 'roleplay')['text'], 'In the story, I opened a teahouse.');
+    expect(store.messages().singleWhere((row) => row['id'] == 'roleplay')['text'], '故事里的我开了茶馆。');
     final a = source('new-a', 'I love eating sour apples.');
     final b = source('new-b', 'Sour apples are what I love to eat.');
     extract([

@@ -36,15 +36,15 @@ const workshopRecommendedTagsByKind = <String, List<String>>{
     ...pack.tags,
   ].join(' ').toLowerCase();
 
-  final isFandom = RegExp(r'doujin|fandom|cosplay|ACG|Bleach|Genshin|Honkai|Arknights|anime|anime').hasMatch(text);
-  final isRetro = RegExp(r'retro|terminal|command line|pixel|nostalgic|retro|terminal|crt|pixel|dos|matrix').hasMatch(text) ||
+  final isFandom = RegExp(r'同人|fandom|cosplay|二次元|死神|原神|崩坏|明日方舟|动漫|anime').hasMatch(text);
+  final isRetro = RegExp(r'复古|终端|命令行|像素|怀旧|retro|terminal|crt|pixel|dos|matrix').hasMatch(text) ||
       pack.typography.uiFont == 'mono' ||
       pack.typography.readingFont == 'mono' ||
       pack.shapes.cornerStyle == ThemeCornerStyle.bevel;
   final isMinimal = pack.surfaces.preset == ThemeSurfacePreset.paper ||
       pack.surfaces.preset == ThemeSurfacePreset.flat ||
       pack.surfaces.preset == ThemeSurfacePreset.outlined ||
-      RegExp(r'minimal|paper|ink|minimal|paper|ink').hasMatch(text);
+      RegExp(r'极简|纸墨|minimal|paper|ink').hasMatch(text);
 
   final String category;
   if (isFandom) {
@@ -76,8 +76,8 @@ const workshopRecommendedTagsByKind = <String, List<String>>{
       add('Card');
   }
   if (isRetro) add('Retro');
-  if (pack.typography.readingFont == 'serif' || pack.typography.headingFont == 'serif') add('Serif');
-  if (pack.typography.uiFont == 'mono' || pack.typography.readingFont == 'mono') add('Monospace');
+  if (pack.typography.readingFont == 'serif' || pack.typography.headingFont == 'serif') add('衬线');
+  if (pack.typography.uiFont == 'mono' || pack.typography.readingFont == 'mono') add('等宽');
   if (pack.surfaces.backdropImage != null) add('Wallpaper');
   if (pack.surfaces.pattern != ThemeBackdropPattern.none) add('Texture');
   if (pack.referencedFonts.isNotEmpty) add('Custom font');

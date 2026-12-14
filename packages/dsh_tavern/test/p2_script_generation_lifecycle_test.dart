@@ -49,7 +49,7 @@ void main() {
       };
       final encoded = utf8.encode('data: ${jsonEncode(payload)}\n\n');
       generationSse(response, payload, splitAt: encoded.indexOf(0xe4) + 1);
-      await first.until((event) => event.kind == TavernScriptGenerationEventKind.textDelta && event.text == 'you');
+      await first.until((event) => event.kind == TavernScriptGenerationEventKind.textDelta && event.text == '你');
       final second = ScriptEvents(generation.events);
       final resumed = await second.until((event) => event.isSnapshot);
       expect(resumed.kind, TavernScriptGenerationEventKind.snapshot);
@@ -58,7 +58,7 @@ void main() {
       expect(resumed.seq, resumed.lastSeq);
       await first.detach();
       response.delta('good');
-      await second.until((event) => event.kind == TavernScriptGenerationEventKind.textDelta && event.text == 'Hello');
+      await second.until((event) => event.kind == TavernScriptGenerationEventKind.textDelta && event.text == '你好');
       generationSse(response, {
         'choices': <Object?>[],
         'usage': {'prompt_tokens': 3, 'completion_tokens': 2, 'total_tokens': 5},

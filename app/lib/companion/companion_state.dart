@@ -848,7 +848,7 @@ const _whaleIntro = 'You are Whale Girl, a whale girl living in this phone’s l
 /// pack inside the app, her pack imported by hand ([packName] is hers), or no
 /// pack yet.
 bool companionIsWhale(String? sourceKey, String? packName) =>
-    sourceKey == companionBundledCharacterKey || packName == 'Whale Girl';
+    sourceKey == companionBundledCharacterKey || packName == '鲸鱼娘';
 
 /// Her whole persona: the person's part, then the app's rules they can't
 /// remove, then whether this request carries her tools.

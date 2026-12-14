@@ -1946,7 +1946,7 @@ class _MacroClock {
         }
         final weekNumber = week.week;
         if (weekNumber == null) {
-          if (token.endsWith('o')) return chinese ? 'NaN week' : 'NaNth';
+          if (token.endsWith('o')) return chinese ? 'NaN周' : 'NaNth';
           return token.length == 2 ? '-NaN' : 'NaN';
         }
         if (token.endsWith('o')) return _ordinal(weekNumber, token[0]);
