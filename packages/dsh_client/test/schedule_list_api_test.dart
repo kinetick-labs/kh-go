@@ -9,13 +9,13 @@ const fastMux = MuxOptions(readyTimeout: Duration(seconds: 2), retryCaps: [Durat
 
 Map<String, Object?> ok(Object? value) => {'ok': true, 'value': value};
 
-/// A `schedule/list` record as KH Go 0.2.1-rc.2 stores it: no `sessionId`,
+/// A `schedule/list` record as DSH 0.2.1-rc.2 stores it: no `sessionId`,
 /// `status` or `lastDelivery`.
 const _daily = {
   'id': 'sch-daily',
   'kind': 'daily',
   'title': 'Daily report reminder',
-  'prompt': 'Summarize today's commits and write a daily report.',
+  'prompt': 'Organize today’s commits and write a daily report paragraph.',
   'time': '21:30:00.000',
   'timeZone': 'Asia/Shanghai',
   'scheduledAt': '2026-10-24T13:30:00.000Z',
@@ -24,7 +24,7 @@ const _daily = {
 const _every = {
   'id': 'sch-every',
   'kind': 'every',
-  'title': 'Check nightly build',
+  'title': 'Check the nightly build',
   'prompt': 'Take a look at the build',
   'everySeconds': 7200,
   'scheduledAt': '2026-10-24T08:00:00.000Z',

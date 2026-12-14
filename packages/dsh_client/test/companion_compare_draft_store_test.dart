@@ -85,7 +85,7 @@ void main() {
       sessionId: session,
       role: role,
       scope: scope,
-      text: 'These two are A's old draft and B's new draft. Once the computer is online, compare them for me; continue even if I leave, and do not modify the originals.',
+      text: 'These two are old draft A and new draft B; once the computer is online, compare them for me, keep going even if I leave, and don’t modify the originals.',
       saidAtUtc: now,
       offsetMinutes: offset ~/ 60,
       zoneId: zone,
@@ -611,7 +611,7 @@ void main() {
     },
     'quote-not-contiguous-length': (value) {
       final side = ((value['differences']! as List<Object?>).first! as MemoryRow)['b']! as MemoryRow;
-      ((side['excerpts']! as List<Object?>).first! as MemoryRow)['text'] = 'The concatenated sentence... is not the original range';
+      ((side['excerpts']! as List<Object?>).first! as MemoryRow)['text'] = 'A spliced sentence…… is not the original range';
     },
     'range-outside-original-size': (value) => ((value['sources']! as List<Object?>).first! as MemoryRow)['size'] = 0,
     'whole-coverage-not-proved': (value) => (value['coverage']! as MemoryRow)['bComplete'] = false,
@@ -662,7 +662,7 @@ void main() {
     final oldReport =
         (((changedOld['steps']! as List<Object?>).single! as MemoryRow)['result']! as MemoryRow)['completion']!
             as MemoryRow;
-    (((oldReport['suggestions']! as MemoryRow)['items']! as List<Object?>).first! as MemoryRow)['practice'] = 'Rewrite old suggestion';
+    (((oldReport['suggestions']! as MemoryRow)['items']! as List<Object?>).first! as MemoryRow)['practice'] = 'Rewrite the old suggestion';
     expect(() => accept(id, changedOld), conflict);
     expect(accept(id, old)['applied_host_receipt_seq'], 2);
     expect(store.hostTask(id)!['snapshot'], next);

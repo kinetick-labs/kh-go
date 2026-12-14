@@ -265,7 +265,8 @@
                   {
                     "type": "object",
                     "required": ["title"],
-                    "properties": {                      "title": { "$ref": "#/$defs/text" },
+                    "properties": {
+                      "title": { "$ref": "#/$defs/text" },
                       "badge": { "$ref": "#/$defs/text" },
                       "rows": {
                         "anyOf": [
@@ -564,7 +565,7 @@
       "properties": {
         "card": {"anyOf": [{"enum": ["plain", "surface", "tinted", "outlined"]}, {"$ref": "#/$defs/binding"}]},
         "gap": {"$ref": "#/$defs/spacing"},
-        "padding": {"$ref": "#/$defs/spacing", "description": "Requested equal padding on all sides. The renderer reduces all four sides together when the available width cannot preserve the preferred content width."},
+        "padding": {"$ref": "#/$defs/spacing", "description": "Requested equal padding on all sides. When the available width cannot preserve the preferred content width, the renderer shrinks all four sides equally."},
         "align": {"$ref": "#/$defs/styleAlign"},
         "background": {"$ref": "#/$defs/color"},
         "columns": {
@@ -593,7 +594,7 @@
     "richSpans": {"anyOf": [{"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/richSpan"}}, {"$ref": "#/$defs/binding"}]},
     "accent": {
       "anyOf": [
-        {"const": "app", "description": "The person's accent from the app's palette (Settings › Theme); checkers assume appAccent."},
+        {"const": "app", "description": "The person's accent color from the app palette (Settings › Theme); checkers assume appAccent."},
         {"enum": ["red", "orange", "amber", "green", "teal", "blue", "indigo", "violet", "pink", "gray"]},
         {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
         {"$ref": "#/$defs/binding"}
@@ -635,7 +636,7 @@
           "type": "string",
           "maxLength": 256,
           "pattern": "^data(?:\\.[A-Za-z_][A-Za-z0-9_-]{0,63}){1,16}$",
-          "description": "Writable map field path. Reserved prototype names are refused. Duplicate bindings in one view are refused. The bound value wins over value."
+          "description": "Writable map field path. Reserved prototype names are rejected. Duplicate bindings within one view are rejected. The bound value takes precedence over value."
         },
         "value": {
           "anyOf": [

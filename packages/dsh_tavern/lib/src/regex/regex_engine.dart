@@ -121,7 +121,7 @@ final class _RegexReplacement {
     final cached = _captureReferences;
     var bytes = cached?.bytes ?? 0;
     if (bytes > maximum) {
-      throw const _DisplayLimit('capture-limit', 'Captured reference description exceeds the internal transfer limit.');
+      throw const _DisplayLimit('capture-limit', 'The capture reference description exceeds the internal transport limit.');
     }
     if (cached != null) return cached.keys;
     final keys = <String>{};
@@ -130,7 +130,7 @@ final class _RegexReplacement {
       if (!keys.add(key)) continue;
       bytes += regexUtf8Length(key, stopAfter: maximum - bytes - 16) + 16;
       if (bytes > maximum) {
-        throw const _DisplayLimit('capture-limit', 'Captured reference description exceeds the internal transfer limit.');
+        throw const _DisplayLimit('capture-limit', 'The capture reference description exceeds the internal transport limit.');
       }
     }
     final result = keys.toList();
@@ -311,7 +311,7 @@ final class RegexEngine {
           ruleName: '',
           ruleIndex: -1,
           reason: 'input-limit',
-          message: 'Displayed original text exceeds the protection limit; returning the original text.',
+          message: 'The displayed original text exceeds the protection limit; returning the original text.',
         ),
       );
       return finish();
@@ -337,7 +337,7 @@ final class RegexEngine {
       if ((min != null && min > 0) || limit.max != null) depthLimits.add(limit);
       if (!limit.allows(depth)) continue;
       if (!script._valid) {
-        warn(script, index, 'invalid-script', 'A known field type of the regex entry is incompatible; skipped.');
+        warn(script, index, 'invalid-script', 'A known field type in a regex entry is incompatible and was skipped.');
         continue;
       }
       if (script.findRegex.isEmpty) continue;
@@ -367,7 +367,7 @@ final class RegexEngine {
           return finish(cancelled: true);
         }
         if (captures.compilation.status != RegexCompileStatus.compatible || captures.skipped) {
-          warn(script, index, captures.code ?? 'incompatible-pattern', captures.message ?? 'Regex is incompatible or temporarily unavailable; skipped.');
+          warn(script, index, captures.code ?? 'incompatible-pattern', captures.message ?? 'The regex is incompatible or temporarily unexecutable and was skipped.');
           continue;
         }
         if (captures.code == 'literal-fallback') {
@@ -383,7 +383,7 @@ final class RegexEngine {
           }
           output.add(result.substring(previousEnd, match.start));
           if (replacements >= limits.maxReplacements) {
-            throw const _DisplayLimit('replacement-limit', 'Cumulative replacements for this display have reached the limit.');
+            throw const _DisplayLimit('replacement-limit', 'The cumulative replacements for this display have reached the limit.');
           }
           // Attempted replacements also count when a later macro/output check
           // fails. Effects already run remain in the detached display context.
@@ -406,7 +406,7 @@ final class RegexEngine {
       } on _DisplayLimit catch (error) {
         warn(script, index, error.code, error.message);
       } catch (_) {
-        warn(script, index, 'replacement-error', 'A display rule macro or replacement failed; keep the previous rule's text.');
+        warn(script, index, 'replacement-error', 'A macro or replacement in a display rule failed; keeping the text from the previous rule.');
       }
     }
     return finish();
@@ -419,14 +419,14 @@ final class RegexEngine {
       return const RegexCompileResult(
         status: RegexCompileStatus.incompatible,
         code: 'invalid-script',
-        message: 'Known field types of the regex entry are incompatible.',
+        message: 'A known field type in a regex entry is incompatible.',
       );
     }
     if (script.substituteRegex == 1 || script.substituteRegex == 2) {
       return const RegexCompileResult(
         status: RegexCompileStatus.skipped,
         code: 'runtime-check',
-        message: 'The pattern depends on runtime macros and is compiled under control at execution time.',
+        message: 'The pattern depends on runtime macros and will be compiled under control at execution time.',
       );
     }
     return executor.compile(script.findRegex);
@@ -741,7 +741,7 @@ final class _BoundedText {
     final correction = joinsPair ? 2 : 0;
     final size = regexUtf8Length(text, stopAfter: maximum - _bytes + correction) - correction;
     if (_bytes + size > maximum) {
-      throw const _DisplayLimit('output-limit', 'Rule output exceeded the guard limit; the previous rule's text is kept.');
+      throw const _DisplayLimit('output-limit', 'The rule output exceeds the protection limit; keeping the text from the previous rule.');
     }
     _bytes += size;
     _buffer.write(text);

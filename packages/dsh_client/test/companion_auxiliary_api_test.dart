@@ -468,7 +468,7 @@ void main() {
     host.capability['agent'] = {'v': 1, 'tools': 'return-only', 'streaming': true};
     final counted = _Counted();
     final cap = (await client.readCompanionAuxiliaryCapability(_session))!;
-    const system = 'Look🌏 "hi"\n\\';
+    const system = '看🌏 "hi"\n\\';
     final messages = [
       <String, Object?>{'role': 'user', 'content': 'Tea🍵'},
     ];
@@ -758,16 +758,16 @@ void main() {
     host.capability = _capability(generic: true);
     final cap = (await client.readCompanionAuxiliaryCapability(_session))!;
     final probe = _Probe();
-    const proposal = '{"action":"line","text":"Thursday's violin repair—want to chat today?"}';
+    const proposal = '{”action”:”line”,”text”:”Thursday’s instrument repair — do you want to talk about it today?”}';
     final input = jsonEncode({
-      'card': {'text': 'I go to repair the instrument on Thursday.'},
+      'card': {'text': 'I’m getting my instrument repaired on Thursday'},
       'persona': 'Speak naturally and briefly.',
       'invitation': {
         'message_id': 'invite-1',
         'source_rev': 1,
         'said_at_utc': '2026-11-16T04:00:00Z',
         'offset_minutes': 480,
-        'quote': 'I'm going to get my instrument repaired on Thursday; you can ask me about the repair progress on Friday',
+        'quote': 'I’m getting my instrument repaired on Thursday, you can ask me about the progress on Friday',
       },
       'support': <Object?>[],
       'now_utc': '2026-11-20T01:00:00Z',

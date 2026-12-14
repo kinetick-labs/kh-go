@@ -9,12 +9,12 @@ const fastMux = MuxOptions(readyTimeout: Duration(seconds: 2), retryCaps: [Durat
 
 Map<String, Object?> ok(Object? value) => {'ok': true, 'value': value};
 
-/// `schedule/catalog` entries as KH Go 0.2.1-rc.2 returns them.
+/// `schedule/catalog` entries as DSH 0.2.1-rc.2 returns them.
 const _daily = {
   'id': 'sch-daily',
   'kind': 'daily',
   'title': 'Daily report reminder',
-  'prompt': 'Summarize today's commits and write a daily report.',
+  'prompt': 'Organize today’s commits and write a daily report paragraph.',
   'time': '09:00',
   'timeZone': 'Asia/Shanghai',
   'scheduledAt': '2026-10-25T01:00:00.000Z',
@@ -30,7 +30,7 @@ const _daily = {
 const _legacyAt = {
   'id': 'sch-at',
   'kind': 'at',
-  'prompt': 'Check the build result\nand then tell me',
+  'prompt': '看一下构建结果\n然后告诉我',
   'scheduledAt': '2026-10-20T08:00:00.000Z',
   'sessionId': 'session-2',
   'status': 'inactive',
@@ -86,7 +86,7 @@ void main() {
       expect(daily.record['title'], 'Daily report reminder');
 
       final at = tasks.last;
-      expect(at.title, 'Check the build result');
+      expect(at.title, 'Take a look at the build result');
       expect(at.active, isFalse);
       expect(at.recurring, isFalse);
     });
@@ -104,7 +104,7 @@ void main() {
               'scheduledAt': '2026-10-24T01:00:00.000Z',
               'deliveredAt': '2026-10-24T01:00:01.200Z',
               'messageId': 'msg-1',
-              'prompt': 'Summarize today's commits and write a daily report.',
+              'prompt': 'Organize today’s commits and write a daily report paragraph.',
             },
           ],
           'earlierRecordsUnavailable': false,
@@ -136,7 +136,7 @@ void main() {
 
       final history = await client.scheduleHistory(task);
       expect(history.missing, isNull);
-      expect(history.runs.single.prompt, 'Summarize today's commits and write a daily report.');
+      expect(history.runs.single.prompt, 'Organize today’s commits and write a daily report paragraph.');
       expect(history.nextBefore, 'cursor-1');
       expect(history.pruned, isTrue);
       expect(history.retentionDays, 30);
@@ -155,7 +155,7 @@ void main() {
       host.handlers['schedule/history'] = (_) => ok({'id': 'sch-daily', 'code': 'schedule_not_found'});
       final client = await connect();
       final task = (await client.scheduleCatalog()).single;
-      final update = await client.updateSchedule(task, prompt: 'New command');
+      final update = await client.updateSchedule(task, prompt: 'New instruction');
       expect(update.updated, isFalse);
       expect(update.code, 'schedule_conflict');
       expect((await client.scheduleHistory(task)).missing, 'schedule_not_found');
@@ -249,7 +249,7 @@ void main() {
               'modelInvocable': false,
               'path': '/w/.dsh/skills/r/SKILL.md',
             },
-            {'name': 'review', 'description': 'Code review', 'whenToUse': 'Before submit'},
+            {'name': 'review', 'description': 'Code review', 'whenToUse': 'Before committing'},
             {'description': 'no name'},
           ],
         });
@@ -257,7 +257,7 @@ void main() {
       final skills = await (await connect()).listSkills('session-1');
       expect(skills.map((s) => s.name), ['release-notes', 'review']);
       expect(skills.first.modelInvocable, isFalse);
-      expect(skills.last.whenToUse, 'Before submit');
+      expect(skills.last.whenToUse, 'Before committing');
     });
 
     test('agent presets: ordered list, read, default via settings/update', () async {

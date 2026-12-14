@@ -501,7 +501,7 @@ $tavernOffscreenJs
 $tavernScopeJs
   dshWatchStyles(chat);
   var sight=dshOffscreen();
-  // 省电渲染: each newly drawn piece's styles calmed.
+  // Power-saving rendering: each newly drawn piece's styles calmed.
   var lowPower=$lowPower,webKitTextZoom=$webKitTextZoom;
 ${lowPower ? '$tavernCalmJs  dshCalm();' : ''}
   function nearBottom(){return window.innerHeight+window.scrollY>=document.body.scrollHeight-80;}

@@ -57,8 +57,8 @@ object SafePolicy {
 
     fun onFailure(
         state: SafeState, strikes: Int, failure: RunFailure, autoSafe: Boolean,
-        probationNotice: String = "Normal mode still won't start; fell back to safe mode.", // l10n:keep test default
-        autoNotice: String = "DSH failed to start twice in a row and was started in safe mode. Your conversations are all here.", // l10n:keep test default
+        probationNotice: String = "正常模式还是起不来，已回到安全模式。", // l10n:keep test default
+        autoNotice: String = "DSH 连续两次启动失败，已用安全模式启动。你的对话都在。", // l10n:keep test default
     ): Outcome {
         // Safe-mode runs never count against the main profile; uncounted kinds change nothing.
         if (failure.safeMode || !failure.kind.counts) return Outcome(state, strikes, false, null, null)
@@ -220,9 +220,9 @@ object SafeMode {
 
     fun preflight(
         rootfs: File,
-        patchDetail: String = "Global patch file: applies to all configurations (including safe mode); it may be what is preventing DSH from starting.", // l10n:keep test default
+        patchDetail: String = "全局补丁文件：对所有配置（包括安全模式）都生效，可能就是它让 DSH 起不来。", // l10n:keep test default
         envDetail: (List<String>) -> String = { names ->
-            "Set ${names.joinToString("、")}, DSH does not allow setting these variables in.env and will refuse to start." // l10n:keep test default
+            "设置了 ${names.joinToString("、")}，DSH 不允许在 .env 里设置这些变量，会拒绝启动。" // l10n:keep test default
         },
     ): List<Hazard> {
         val out = ArrayList<Hazard>()
@@ -298,7 +298,7 @@ object SafeMode {
         writeAtomic(
             File(dir, "last-failure.log"),
             // l10n:keep agent repair briefing
-            if (briefing.failureLog.isEmpty()) "(No output recorded at failure)\n" else briefing.failureLog.joinToString("\n", postfix = "\n"),
+            if (briefing.failureLog.isEmpty()) "（没有记录到失败时的输出）\n" else briefing.failureLog.joinToString("\n", postfix = "\n"),
         )
         val f = briefing.failure
         val failureFile = File(dir, "failure.json")
@@ -318,171 +318,171 @@ object SafeMode {
     fun renderBriefing(b: Briefing): String = buildString {
         val f = b.failure
         // l10n:keep agent repair briefing
-        appendLine("<!-- dsh-app:safe-mode — DSH App rewrites this file every time it enters safe mode; changes will be overwritten -->")
+        appendLine("<!-- dsh-app:safe-mode — DSH App 每次进入安全模式时重写本文件，改了也会被覆盖 -->")
         // l10n:keep agent repair briefing
-        appendLine("# You are now running in "Safe Mode"")
+        appendLine("# 你现在运行在「安全模式」")
         appendLine()
         appendLine(
             // l10n:keep agent repair briefing
-            "The user's normal configuration (profile `web`) has a problem. The app started you with a clean profile `$PROFILE`: only DSH's built-in components," +
+            "用户的正常配置（profile `web`）出了问题。App 用纯净 profile `$PROFILE` 启动了你：只有 DSH 自带组件，" +
                 // l10n:keep agent repair briefing
-                "No third-party plugins; plugin management and hot reload are both turned off. The original conversation, login and API Key are kept in the original directory and were not copied to the rescue environment; the rescue assistant may need to reconfigure the model." +
+                "没有任何第三方插件，插件管理和热加载都关掉了。原对话、登录和 API Key 保留在原目录，未复制到救援环境；救援助手可能需要重新配置模型。" +
                 // l10n:keep agent repair briefing
-                "Your task is to help the user fix `web` so it starts normally.",
+                "你的任务是帮用户把 `web` 修好，让它能正常启动。",
         )
         appendLine()
         // l10n:keep agent repair briefing
-        appendLine("## What happened this time")
+        appendLine("## 这次出了什么事")
         if (f == null) {
             // l10n:keep agent repair briefing
-            appendLine("- The user manually entered safe mode, and the app did not record a recent crash. First ask the user what problem they encountered, then investigate using the steps below.")
+            appendLine("- 用户手动进入了安全模式，App 没有记录到最近的崩溃。先问用户遇到了什么问题，再按下面的步骤查。")
         } else {
             // l10n:keep agent repair briefing
-            appendLine("- Time: ${formatTime(f.at, b.timeZone)}; Type: ${kindText(f)}; Exit code: ${f.exitCode}")
+            appendLine("- 时间：${formatTime(f.at, b.timeZone)}；类型：${kindText(f)}；退出码：${f.exitCode}")
             // l10n:keep agent repair briefing
-            f.summary?.let { appendLine("- Summary: `$it`") }
+            f.summary?.let { appendLine("- 摘要：`$it`") }
             if (f.kind != FailureKind.LAUNCH_FAILED && f.requiredRows.isNotEmpty()) {
                 appendLine(
                     // l10n:keep agent repair briefing
-                    "- Required config rows that failed to start: ${f.requiredRows.joinToString("、") { "`$it`" }}. They are official lines that were corrupted," +
+                    "- 没能启动的必需配置行：${f.requiredRows.joinToString("、") { "`$it`" }}。它们是被改坏的官方行，" +
                         // l10n:keep agent repair briefing
-                        "It may not be the culprit; use `$TOOL blame` to find out who changed them.",
+                        "不一定是元凶；用 `$TOOL blame` 查是谁改了它们。",
                 )
             }
             // l10n:keep agent repair briefing
-            val suspects = if (f.kind == FailureKind.LAUNCH_FAILED) emptyList() else f.suspects.map { "`$it` (appears in crash info)" } +
+            val suspects = if (f.kind == FailureKind.LAUNCH_FAILED) emptyList() else f.suspects.map { "`$it`（崩溃信息里出现）" } +
                 // l10n:keep agent repair briefing
-                f.recent.filter { it !in f.suspects }.map { "`$it` (newly enabled or upgraded since the last successful run)" }
+                f.recent.filter { it !in f.suspects }.map { "`$it`（上次正常运行后新启用或升级过）" }
             // l10n:keep agent repair briefing
-            appendLine("- Suspicious plugins:" + if (suspects.isEmpty()) "Could not determine automatically" else suspects.joinToString("、"))
+            appendLine("- 可疑插件：" + if (suspects.isEmpty()) "没能自动判断" else suspects.joinToString("、"))
             // l10n:keep agent repair briefing
-            appendLine("- Output before and after the failure (tokens redacted): `$GUEST_DIR/last-failure.log`")
+            appendLine("- 失败前后的输出（token 已打码）：`$GUEST_DIR/last-failure.log`")
             // l10n:keep agent repair briefing
-            appendLine("- DSH startup diagnostics:" + (f.diagnostics?.let { "`$it` (may contain secrets; do not paste the whole thing to the user)" } ?: "none"))
+            appendLine("- DSH 启动诊断：" + (f.diagnostics?.let { "`$it`（里面可能有密钥，不要整段贴给用户）" } ?: "无"))
         }
         when (b.reason) {
             // l10n:keep agent repair briefing
-            SafePolicy.REASON_AUTO -> appendLine("- How it was entered: the main configuration failed to start twice in a row, so the app automatically entered safe mode.")
+            SafePolicy.REASON_AUTO -> appendLine("- 进入方式：主配置连续两次启动失败，App 自动进入了安全模式。")
             // l10n:keep agent repair briefing
-            SafePolicy.REASON_PROBATION -> appendLine("- Entry method: the user tried "Restore normal mode", but normal mode crashed again within 2 minutes, so the app automatically returned to safe mode.")
+            SafePolicy.REASON_PROBATION -> appendLine("- 进入方式：用户试过「恢复正常模式」，但正常模式 2 分钟内又崩了，App 自动回到了安全模式。")
             // l10n:keep agent repair briefing
-            SafePolicy.REASON_MANUAL -> if (f != null) appendLine("- Entry method: user enters manually.")
+            SafePolicy.REASON_MANUAL -> if (f != null) appendLine("- 进入方式：用户手动进入。")
         }
         if (b.moved.isNotEmpty()) {
             appendLine(
                 // l10n:keep agent repair briefing
-                "- App has renamed and moved these global files out of the way (the original configuration still needs to check these files; a.env in the working directory may also affect Safe mode): ${b.moved.joinToString("；")}。" +
+                "- App 已把这些全局文件改名移开（原配置仍需检查这些文件，工作目录 .env 也可能影响安全模式）：${b.moved.joinToString("；")}。" +
                     // l10n:keep agent repair briefing
-                    "After fixing it, confirm with the user, then decide whether to change it back.",
+                    "修好后和用户确认，再决定要不要改回来。",
             )
         }
         appendLine()
         // l10n:keep agent repair briefing
-        appendLine("## Original data and rescue data")
+        appendLine("## 原数据与救援数据")
         // l10n:keep agent repair briefing
-        appendLine("- Safe Mode uses the official PTC preset by default; you can also choose the official Minimal preset. Standard and Creator depend on the disabled plugin management service and are unavailable in Safe Mode. Presets in Normal Mode are unchanged.")
+        appendLine("- 安全模式默认使用官方 PTC 预设，也可选择官方 Minimal；Standard 和 Creator 依赖已关闭的插件管理服务，在安全模式中不可用。正常模式的预设不变。")
         // l10n:keep agent repair briefing
-        appendLine(- The current rescue DSH_HOME is `$HOME`; the original data is in `$ORIGINAL_HOME`, and repair tools and trial always target the original directory. The original conversations do not appear in the rescue session list.)
+        appendLine("- 当前救援 DSH_HOME 是 `$HOME`；原数据在 `$ORIGINAL_HOME`，修复工具和 trial 始终针对原目录。原对话不会显示在救援会话列表里。")
         // l10n:keep agent repair briefing
-        appendLine("- The rescue mode App diagnostic snapshot is at `$HOME/dsh-app/diagnostics.md`; first generate diagnostics in App settings.")
+        appendLine("- 救援模式的 App 诊断快照在 `$HOME/dsh-app/diagnostics.md`；先在 App 设置里生成诊断。")
         // l10n:keep agent repair briefing
-        appendLine("- No model or message sending needed: if a rescue session already exists, open the terminal from its title details directly. On the first empty database, first switch to "Web mode"  so the official page creates an empty rescue session automatically, then use DSH's native floating handle "Switch back to the native UI"  to keep that session, and open the terminal from its title details. Run `$TOOL export \"\$PWD/dsh-recovery.tar\"`, then long-press the archive on that conversation's files page to save it to the phone. You must specify an output file that does not exist yet and is outside the original data directory.")
+        appendLine("- 无需模型或发送消息：已有救援会话可直接打开标题详情里的终端。首次空库时，先切换到「网页模式」，让官方页面自动创建空救援会话，再通过 DSH 原生悬浮手柄「切回原生界面」保留该会话，打开标题详情里的终端。运行 `$TOOL export \"\$PWD/dsh-recovery.tar\"`，再在该对话的文件页长按归档保存到手机。必须指定尚不存在、位于原数据目录之外的输出文件。")
         // l10n:keep agent repair briefing
-        appendLine(- Export preserves the original sessions, attachments, and workspace metadata, including corrupted records; it does not repair data and is not a complete plugin or workspace backup. Symlinks save only the link and do not read the target. Archives contain private conversations and images, so store them safely; for diagnostic bundles, use the diagnostic export entry in App Settings.)
+        appendLine("- 导出保留原始 sessions、attachments 和 workspace 元数据，包括损坏记录；不会修复数据，不是完整插件或工作区备份。符号链接只保存链接，不读取目标。归档含私人对话和图片，妥善保存；诊断包使用 App 设置里的诊断导出入口。")
         appendLine()
         // l10n:keep agent repair briefing
-        appendLine("## Where is the main config")
+        appendLine("## 主配置在哪")
         // l10n:keep agent repair briefing
-        appendLine("- `/root/.dsh/profiles/web/package.json`: `dependencies` lists installed packages; `dsh.profile.bundles` lists enabled bundles (stacked in order).")
+        appendLine("- `/root/.dsh/profiles/web/package.json`：`dependencies` 是装了的包，`dsh.profile.bundles` 是启用的组合包（按顺序叠加）。")
         // l10n:keep agent repair briefing
-        appendLine(- `/root/.dsh/profiles/web/cordis.patch.yml`: the web settings layer (things changed on the web version's settings page go here).)
+        appendLine("- `/root/.dsh/profiles/web/cordis.patch.yml`：web 的设置层（网页版设置页改的东西在这里）。")
         // l10n:keep agent repair briefing
-        appendLine("- `/root/.dsh/profiles/web/.plugin-manager/logs/`: plugin installation logs; `/root/.dsh/logs/`: DSH startup diagnostics.")
+        appendLine("- `/root/.dsh/profiles/web/.plugin-manager/logs/`：插件安装日志；`/root/.dsh/logs/`：DSH 的启动诊断。")
         // l10n:keep agent repair briefing
-        appendLine("- Configuration under the original data root is affected by `/root/.dsh/cordis.patch.yml` and `/root/.dsh/.env`; the rescue data root is isolated from them. The working directory's `/root/.env` still needs to be checked separately.")
+        appendLine("- 原数据根下的配置受 `/root/.dsh/cordis.patch.yml`、`/root/.dsh/.env` 影响；救援数据根与它们隔离。工作目录的 `/root/.env` 仍需单独检查。")
         if (b.lkgAt == null) {
             // l10n:keep agent repair briefing
-            appendLine("- The app has not yet recorded the plugin configuration from a normal run.")
+            appendLine("- App 还没有记录过正常运行时的插件配置。")
         } else {
             appendLine(
                 // l10n:keep agent repair briefing
-                "- Bundles enabled at the last normal run (${formatTime(b.lkgAt, b.timeZone)}):" +
+                "- 上次正常运行（${formatTime(b.lkgAt, b.timeZone)}）时启用的组合包：" +
                     b.lkgBundles.joinToString("、") { name -> "`$name`" + (b.lkgVersions[name]?.let { "@$it" } ?: "") } + "。",
             )
         }
         appendLine()
         // l10n:keep agent repair briefing
-        appendLine("## How to check")
+        appendLine("## 怎么查")
         // l10n:keep agent repair briefing
-        appendLine("1. `$TOOL list`: web plugins, whether enabled, whether third-party, and whether they changed since the last normal run.")
+        appendLine("1. `$TOOL list`：web 的插件、是否启用、是否第三方、和上次正常运行时比有没有变。")
         appendLine(
             // l10n:keep agent repair briefing
-            "2. `$TOOL blame`: list config lines added / changed by third-party plugins, settings layers, or global patches;" +
+            "2. `$TOOL blame`：列出被第三方插件、设置层或全局补丁加入 / 改过的配置行；" +
                 // l10n:keep agent repair briefing
-                "When the startup failure message says `some line (required)`, use `$TOOL blame some line`; the package after `patched by` is usually the culprit.",
+                "启动失败信息里写着 `某行 (required)` 时，用 `$TOOL blame 某行`，`patched by` 后面的包通常就是元凶。",
         )
         appendLine(
             // l10n:keep agent repair briefing
-            3. For a runtime crash, read the stack: the `/root/.dsh/profiles/web/node_modules/<package-name>/` in the path is the package that failed; +
+            "3. 运行时崩溃看栈：路径里的 `/root/.dsh/profiles/web/node_modules/<包名>/` 就是出事的包；" +
                 // l10n:keep agent repair briefing
-                "It may also just be a dependency of some plugin; use `grep -l '\"<package name>\"' /root/.dsh/profiles/web/node_modules/*/package.json` to find out who depends on it.",
+                "它也可能只是某个插件的依赖，用 `grep -l '\"<包名>\"' /root/.dsh/profiles/web/node_modules/*/package.json` 查是谁依赖它。",
         )
         appendLine()
         // l10n:keep agent repair briefing
-        appendLine("## How to fix (do reversible steps first)")
+        appendLine("## 怎么修（先做可逆的）")
         // l10n:keep agent repair briefing
-        appendLine(1. Disable suspicious plugins: `$TOOL disable <package name>`. Only changes the enabled list, doesn't delete files, no network needed; `$TOOL enable <package name>` can undo it.)
+        appendLine("1. 停用可疑插件：`$TOOL disable <包名>`。只改启用清单，不删文件，不需要网络；`$TOOL enable <包名>` 可以撤销。")
         appendLine(
             // l10n:keep agent repair briefing
-            "2. Settings got broken: first back up `cp /root/.dsh/profiles/web/cordis.patch.yml /root/.dsh/profiles/web/cordis.patch.yml.bak-\$(date +%Y%m%d%H%M)`, then edit the original file.",
+            "2. 设置写坏了：先备份 `cp /root/.dsh/profiles/web/cordis.patch.yml /root/.dsh/profiles/web/cordis.patch.yml.bak-\$(date +%Y%m%d%H%M)`，再改原文件。",
         )
         // l10n:keep agent repair briefing
-        appendLine(3. Once the user confirms they no longer want this plugin, uninstall it: `DSH_HOME=$ORIGINAL_HOME dsh plugin --profile web remove <package name>`.)
+        appendLine("3. 用户确认不要这个插件了，再卸载：`DSH_HOME=$ORIGINAL_HOME dsh plugin --profile web remove <包名>`。")
         appendLine(
             // l10n:keep agent repair briefing
-            "4. If it really can't be fixed, ask the user first, then `mv /root/.dsh/profiles/web /root/.dsh/profiles/web.broken-\$(date +%Y%m%d%H%M)`: " +
+            "4. 实在修不好，先问用户，再 `mv /root/.dsh/profiles/web /root/.dsh/profiles/web.broken-\$(date +%Y%m%d%H%M)`：" +
                 // l10n:keep agent repair briefing
-                "The next normal launch will rebuild a clean web; plugins and settings must be reinstalled, but conversations are unaffected.",
+                "下次正常启动会重建一个干净的 web，插件和设置要重新装，对话不受影响。",
         )
         // l10n:keep agent repair briefing
-        appendLine("Tell the user what was changed at each step.")
+        appendLine("每一步改了什么都告诉用户。")
         appendLine()
         // l10n:keep agent repair briefing
-        appendLine("## How to verify")
+        appendLine("## 怎么验证")
         appendLine(
             // l10n:keep agent repair briefing
-            "- `$TOOL trial`: try starting web on another port; only call it fixed once you see PASS. It uses a few hundred MB more memory and may take a minute or two;" +
+            "- `$TOOL trial`：在另一个端口试启动 web，看到 PASS 再说修好了。会多占几百 MB 内存、可能要一两分钟；" +
                 // l10n:keep agent repair briefing
-                "When `free -m` shows less than 1 GB of available memory, ask the user before running.",
+                "`free -m` 显示可用内存不到 1 GB 时，先问用户再跑。",
         )
         // l10n:keep agent repair briefing
-        appendLine("- Finally, ask the user to tap "Restore normal mode"  in the App. If normal mode crashes again within 2 minutes, the App will automatically return to safe mode, and you can continue investigating.")
+        appendLine("- 最后请用户在 App 里点「恢复正常模式」。如果正常模式 2 分钟内又崩了，App 会自动回到安全模式，你可以接着查。")
         appendLine()
         // l10n:keep agent repair briefing
-        appendLine("## Do not do")
+        appendLine("## 不要做")
         // l10n:keep agent repair briefing
-        appendLine("- Do not install plugins into `$PROFILE`, do not modify the rescue tools, instructions, `/opt/dsh`, `/opt/node`: they will be rebuilt or overwritten. New conversations in the rescue HOME are kept separate from the original conversations.")
+        appendLine("- 不要往 `$PROFILE` 装插件，不要改救援工具、说明、`/opt/dsh`、`/opt/node`：它们会被重建或覆盖。救援 HOME 内的新对话保留，与原对话分开。")
         // l10n:keep agent repair briefing
-        appendLine("- Do not kill the process in `/tmp/dsh-web.pid` (that is yourself), and do not `pkill node`.")
+        appendLine("- 不要结束 `/tmp/dsh-web.pid` 里的进程（那就是你自己），不要 `pkill node`。")
         // l10n:keep agent repair briefing
-        appendLine("- Do not delete `/root/.dsh/sessions`, `/root/.dsh/storages`, `/root/.dsh/.credentials.yaml`.")
+        appendLine("- 不要删 `/root/.dsh/sessions`、`/root/.dsh/storages`、`/root/.dsh/.credentials.yaml`。")
         // l10n:keep agent repair briefing
-        appendLine("- Diagnostic files and logs may contain keys; don't paste entire sections to the user.")
+        appendLine("- 诊断文件和日志里可能有密钥，不要整段贴给用户。")
     }
 
     private fun kindText(f: RunFailure): String = when (f.kind) {
         // l10n:keep agent repair briefing
-        FailureKind.LAUNCH_FAILED -> "The local runtime could not execute DSH (login URL not printed yet)"
+        FailureKind.LAUNCH_FAILED -> "本机运行环境未能执行 DSH（还未打印登录地址）"
         // l10n:keep agent repair briefing
-        FailureKind.STARTUP_FAILED -> "Startup failed (exited before printing the login address)"
+        FailureKind.STARTUP_FAILED -> "启动失败（还没打印登录地址就退出了）"
         // l10n:keep agent repair briefing
         FailureKind.CRASHED_EARLY -> "启动后很快崩溃（打印登录地址 ${f.upSeconds ?: 0} 秒后退出）"
         // l10n:keep agent repair briefing
         FailureKind.CRASHED_LATE -> "运行中崩溃（打印登录地址 ${f.upSeconds ?: 0} 秒后退出）"
         // l10n:keep agent repair briefing
-        FailureKind.KILLED -> "Killed by the system (no fatal DSH error message, possibly out of memory or battery-saving policy)"
+        FailureKind.KILLED -> "被系统结束（没有 DSH 的致命错误信息，可能是内存不足或省电策略）"
         // l10n:keep agent repair briefing
-        FailureKind.NO_SPACE -> "Insufficient storage"
+        FailureKind.NO_SPACE -> "存储空间不足"
     }
 
     fun formatTime(at: Long, zone: TimeZone = TimeZone.getDefault()): String =
@@ -564,11 +564,11 @@ object SafeMode {
     // l10n:keep agent repair briefing
     const val PLUGINS_SCRIPT = """#!/usr/bin/env node
 // dsh-app safe mode helper. The DSH App rewrites this file on every safe start.
-//   list plugins of the main profile (web): enabled, third-party, changed since the last good run
+//   list                 plugins of the main profile (web): enabled, third-party, changed since the last good run
 //   disable <pkg>...     drop packages from dsh.profile.bundles (files stay; enable undoes it)
 //   enable <pkg>...      put installed packages back into dsh.profile.bundles
-//   blame [row-id...] which package inserted / patched each config row (dsh --dump-config)
-//   trial [profile] boot the original profile on a spare port and report PASS / FAIL
+//   blame [row-id...]    which package inserted / patched each config row (dsh --dump-config)
+//   trial [profile]      boot the original profile on a spare port and report PASS / FAIL
 //   export <output.tar>  preserve raw original conversations outside the original HOME
 'use strict'
 const fs = require('fs')
@@ -606,24 +606,24 @@ function alive (pid) {
 
 function readManifest () {
   const m = readJson(manifestPath(), null)
-  if (!m || typeof m!== 'object') die('cannot read ' + manifestPath() + ' (file does not exist or is not valid JSON)')
+  if (!m || typeof m !== 'object') die('读不到 ' + manifestPath() + '（文件不存在或不是合法 JSON）')
   return m
 }
 function bundlesOf (m) {
   const b = m.dsh && m.dsh.profile && m.dsh.profile.bundles
-  return Array.isArray(b)? b.slice(): []
+  return Array.isArray(b) ? b.slice() : []
 }
-function depsOf (m) { return m.dependencies && typeof m.dependencies === 'object'? m.dependencies: {} }
+function depsOf (m) { return m.dependencies && typeof m.dependencies === 'object' ? m.dependencies : {} }
 function installedVersion (name) {
   const pkg = readJson(path.join(profileDir(), 'node_modules', name, 'package.json'), null)
-  return pkg && typeof pkg.version === 'string'? pkg.version: null
+  return pkg && typeof pkg.version === 'string' ? pkg.version : null
 }
 
 // Match DSH's installation-first package lookup without requiring a package
 // to export package.json. Resolve metadata only; enabling does not boot code.
 function requireInstalledBundle (name) {
   if (!/^(@[^/\\]+\/)?[^/\\]+$/.test(name) || name.split('/').some(function (part) { return part === '.' || part === '..' })) {
-    throw new Error('not a valid package name: ' + name)
+    throw new Error('不是有效的包名：' + name)
   }
   const createRequire = require('module').createRequire
   const anchors = ['/opt/dsh/node_modules/@deepseek-ai/dsh/package.json', manifestPath()]
@@ -640,10 +640,10 @@ function requireInstalledBundle (name) {
       // A broken installation copy must not silently select a profile copy.
       const pkg = JSON.parse(fs.readFileSync(file, 'utf8'))
       const bundle = pkg && pkg.dsh && pkg.dsh.bundle
-      if (!bundle || typeof bundle!== 'object' || Array.isArray(bundle)) {
-        throw new Error(name + ' package.json has no valid dsh.bundle; cannot enable')
+      if (!bundle || typeof bundle !== 'object' || Array.isArray(bundle)) {
+        throw new Error(name + ' 的 package.json 没有有效的 dsh.bundle，不能启用')
       }
-      // Reuse the installed runtime's read-only patch dialect (including!!js
+      // Reuse the installed runtime's read-only patch dialect (including !!js
       // data and ordered/empty arrays). Never boot plugins or rewrite layers.
       // Keep this import lazy: a damaged runtime must not break list/disable.
       const boot = createRequire(anchors[0])('@deepseek-ai/dsh-app-boot')
@@ -653,7 +653,7 @@ function requireInstalledBundle (name) {
       return
     }
   }
-  throw new Error(name + ' cannot be resolved in either the DSH installation or the web profile; cannot enable')
+  throw new Error(name + ' 在 DSH 安装和 web profile 中都无法解析，不能启用')
 }
 
 // Publish a complete pid record at <file>.lock; the other writers follow symlinks.
@@ -672,9 +672,9 @@ function withLock (file, fn) {
         published = true
         break
       } catch (e) {
-        if (e.code!== 'EEXIST') throw e
+        if (e.code !== 'EEXIST') throw e
         const pid = parseInt(String(readText(lock) || '').trim(), 10)
-        if (pid > 0 &&!alive(pid)) {
+        if (pid > 0 && !alive(pid)) {
           fs.rmSync(lock, { force: true })
           continue
         }
@@ -688,7 +688,7 @@ function withLock (file, fn) {
     if (published) fs.rmSync(lock, { force: true })
     fs.rmSync(owner, { force: true })
   }
-  die('package.json is being modified by another process (lock file ' + lock + '), try again later')
+  die('package.json 正被别的进程修改（锁文件 ' + lock + '），稍后再试')
 }
 function writeAtomic (file, text) {
   const tmp = file + '.' + process.pid + '.' + Date.now() + '.tmp'
@@ -706,8 +706,8 @@ function updateBundles (change) {
     const before = bundlesOf(m)
     const after = change(before, depsOf(m))
     if (JSON.stringify(before) === JSON.stringify(after)) return false
-    if (!m.dsh || typeof m.dsh!== 'object') m.dsh = {}
-    if (!m.dsh.profile || typeof m.dsh.profile!== 'object') m.dsh.profile = {}
+    if (!m.dsh || typeof m.dsh !== 'object') m.dsh = {}
+    if (!m.dsh.profile || typeof m.dsh.profile !== 'object') m.dsh.profile = {}
     m.dsh.profile.bundles = after
     writeAtomic(file, JSON.stringify(m, null, 2) + '\n')
     return true
@@ -716,7 +716,7 @@ function updateBundles (change) {
 
 function lastGood () {
   const lkg = readJson(path.join(SAFE, 'lkg.json'), null)
-  return lkg && Array.isArray(lkg.bundles)? lkg: null
+  return lkg && Array.isArray(lkg.bundles) ? lkg : null
 }
 
 function list () {
@@ -725,46 +725,46 @@ function list () {
   const deps = depsOf(m)
   const lkg = lastGood()
   const names = bundles.concat(Object.keys(deps).filter(function (n) { return bundles.indexOf(n) < 0 }))
-  out('web bundles (' + manifestPath() + ', dsh.profile.bundles layered in order):')
+  out('web 的组合包（' + manifestPath() + '，dsh.profile.bundles 按顺序叠加）：')
   for (const name of names) {
     const enabled = bundles.indexOf(name) >= 0
-    const thirdParty = Object.prototype.hasOwnProperty.call(deps, name) || name.indexOf(SHIPPED)!== 0
+    const thirdParty = Object.prototype.hasOwnProperty.call(deps, name) || name.indexOf(SHIPPED) !== 0
     const version = installedVersion(name) || deps[name] || ''
     const notes = []
-    if (!thirdParty) notes.push('Bundled with DSH')
-    if (thirdParty &&!Object.prototype.hasOwnProperty.call(deps, name)) notes.push('Enabled but not installed')
+    if (!thirdParty) notes.push('DSH 自带')
+    if (thirdParty && !Object.prototype.hasOwnProperty.call(deps, name)) notes.push('启用了但没安装')
     if (lkg) {
       const was = lkg.bundles.indexOf(name) >= 0
       const lkgVersion = lkg.versions && lkg.versions[name]
-      if (enabled &&!was) notes.push('Newly enabled since last good run')
-      if (enabled && was && lkgVersion && version && lkgVersion!== version) notes.push('Was ' + lkgVersion + ' at last good run')
-      if (!enabled && was) notes.push('Was enabled at last good run')
+      if (enabled && !was) notes.push('上次正常运行后新启用')
+      if (enabled && was && lkgVersion && version && lkgVersion !== version) notes.push('上次正常时是 ' + lkgVersion)
+      if (!enabled && was) notes.push('上次正常时是启用的')
     }
-    out((enabled? '  [enabled] ': '  [disabled] ') + name + (version? '@' + version: '') + (notes.length? '  — ' + notes.join('; '): ''))
+    out((enabled ? '  [启用] ' : '  [停用] ') + name + (version ? '@' + version : '') + (notes.length ? '  — ' + notes.join('；') : ''))
   }
-  if (!names.length) out('  (empty)')
-  out(lkg? 'Last good configuration recorded at ' + when(lkg.at) + '.': 'No last good configuration recorded.')
+  if (!names.length) out('  （空）')
+  out(lkg ? '上次正常运行的配置记录于 ' + when(lkg.at) + '。' : '没有上次正常运行的配置记录。')
 }
 
 function disable (names) {
-  if (!names.length) die('Usage: dsh-app-plugins disable <package>...')
-  for (const name of names) if (CORE.indexOf(name) >= 0) die(name + ' is a core DSH component and cannot be disabled')
+  if (!names.length) die('用法：dsh-app-plugins disable <包名>...')
+  for (const name of names) if (CORE.indexOf(name) >= 0) die(name + ' 是 DSH 的核心组件，不能停用')
   const notEnabled = []
   const changed = updateBundles(function (bundles) {
     for (const name of names) if (bundles.indexOf(name) < 0) notEnabled.push(name)
     return bundles.filter(function (b) { return names.indexOf(b) < 0 })
   })
-  for (const name of notEnabled) out(name + ' was already not enabled')
-  if (changed) out('Disabled: ' + names.filter(function (n) { return notEnabled.indexOf(n) < 0 }).join(', ') + '. Files were not deleted; use enable to undo. Takes effect after restarting in normal mode.')
+  for (const name of notEnabled) out(name + ' 本来就没有启用')
+  if (changed) out('已停用：' + names.filter(function (n) { return notEnabled.indexOf(n) < 0 }).join('、') + '。文件没有删除，可以用 enable 撤销；重启到正常模式后生效。')
 }
 
 function enable (names) {
-  if (!names.length) die('Usage: dsh-app-plugins enable <package>...')
+  if (!names.length) die('用法：dsh-app-plugins enable <包名>...')
   let changed
   try {
     changed = updateBundles(function (bundles, deps) {
       for (const name of names) {
-        if (!Object.prototype.hasOwnProperty.call(deps, name) && name.indexOf(SHIPPED)!== 0) throw new Error(name + ' is not installed in web (not in dependencies) and cannot be enabled')
+        if (!Object.prototype.hasOwnProperty.call(deps, name) && name.indexOf(SHIPPED) !== 0) throw new Error(name + ' 没有安装在 web 里（不在 dependencies 中），不能启用')
         requireInstalledBundle(name)
       }
       const next = bundles.slice()
@@ -774,12 +774,12 @@ function enable (names) {
   } catch (e) {
     die(e.message)
   }
-  out(changed? 'Enabled: ' + names.join(', ') + '. Takes effect after restarting in normal mode.': 'These packages were already enabled')
+  out(changed ? '已启用：' + names.join('、') + '。重启到正常模式后生效。' : '这些包本来就是启用的')
 }
 
 // A raw rescue copy, independent of session parsing and model credentials.
 function exportOriginal (args) {
-  if (args.length!== 1 ||!args[0]) die('Usage: dsh-app-plugins export <output.tar>')
+  if (args.length !== 1 || !args[0]) die('用法：dsh-app-plugins export <output.tar>')
   let output
   let fd
   try {
@@ -787,11 +787,11 @@ function exportOriginal (args) {
     const requested = path.resolve(args[0])
     output = path.join(fs.realpathSync(path.dirname(requested)), path.basename(requested))
     const relative = path.relative(home, output)
-    if (!relative || (relative!== '..' &&!relative.startsWith('..' + path.sep) &&!path.isAbsolute(relative))) {
-      throw new Error('Output file must be outside the original DSH_HOME')
+    if (!relative || (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative))) {
+      throw new Error('输出文件必须位于原 DSH_HOME 之外')
     }
     const sessions = fs.lstatSync(path.join(home, 'sessions'))
-    if (!sessions.isDirectory()) throw new Error('The original sessions must be a real directory, not a symbolic link')
+    if (!sessions.isDirectory()) throw new Error('原 sessions 必须是真实目录，不能是符号链接')
     const entries = ['sessions']
     function optional (name, directory) {
       let info
@@ -799,17 +799,17 @@ function exportOriginal (args) {
         if (e.code === 'ENOENT') return
         throw e
       }
-      if (info.isSymbolicLink()) throw new Error('Refusing to read symbolic link: ' + name)
-      if (directory?!info.isDirectory():!info.isFile()) throw new Error('Unsupported file type: ' + name)
+      if (info.isSymbolicLink()) throw new Error('不读取符号链接：' + name)
+      if (directory ? !info.isDirectory() : !info.isFile()) throw new Error('不支持的文件类型：' + name)
       entries.push(name)
     }
     optional('attachments', true)
     let storage
     try { storage = fs.lstatSync(path.join(home, 'storages')) } catch (e) {
-      if (e.code!== 'ENOENT') throw e
+      if (e.code !== 'ENOENT') throw e
     }
     if (storage) {
-      if (!storage.isDirectory()) throw new Error('The original storages must be a real directory, not a symbolic link')
+      if (!storage.isDirectory()) throw new Error('原 storages 必须是真实目录，不能是符号链接')
       optional('storages/workspace.json', false)
       optional('storages/workspace', true)
     }
@@ -820,18 +820,18 @@ function exportOriginal (args) {
       env: env, stdio: ['ignore', fd, 'pipe'], encoding: 'utf8'
     })
     if (result.error) throw result.error
-    if (result.status!== 0) throw new Error('tar export failed: ' + (result.stderr || result.signal || result.status))
+    if (result.status !== 0) throw new Error('tar 导出失败：' + (result.stderr || result.signal || result.status))
     fs.fsyncSync(fd)
     fs.closeSync(fd)
     fd = undefined
-    out('Exported raw conversation backup: ' + output)
-    out('Includes: ' + entries.join(', ') + '. Excludes the full workspace, plugins, credentials, and diagnostic logs; symbolic link targets are not read.')
+    out('已导出原始对话备份：' + output)
+    out('包含：' + entries.join('、') + '。不含完整工作区、插件、凭据和诊断日志；符号链接不读取目标。')
   } catch (e) {
-    if (fd!== undefined) {
+    if (fd !== undefined) {
       try { fs.closeSync(fd) } catch (_) {}
       try { fs.unlinkSync(output) } catch (_) {}
     }
-    die('Export failed: ' + e.message)
+    die('导出失败：' + e.message)
   }
 }
 
@@ -843,11 +843,11 @@ function cleanEnv () {
   env.DSH_HOME = HOME
   return env
 }
-function patchArgs () { return fs.existsSync(APP_PATCH)? ['--patch', APP_PATCH]: [] }
+function patchArgs () { return fs.existsSync(APP_PATCH) ? ['--patch', APP_PATCH] : [] }
 
 function describeSource (src) {
-  if (src === path.join(profileDir(), 'cordis.patch.yml')) return 'web settings layer (' + src + ')'
-  if (src === path.join(HOME, 'cordis.patch.yml')) return 'global patch (' + src + ', applies to all profiles)'
+  if (src === path.join(profileDir(), 'cordis.patch.yml')) return 'web 的设置层（' + src + '）'
+  if (src === path.join(HOME, 'cordis.patch.yml')) return '全局补丁（' + src + '，对所有 profile 生效）'
   return src
 }
 function isOwnSource (src) { return src.indexOf(SHIPPED) === 0 || src === APP_PATCH }
@@ -860,9 +860,9 @@ function blame (ids) {
   const r = cp.spawnSync('dsh', ['--profile', PROFILE].concat(patchArgs(), ['--dump-config']), {
     encoding: 'utf8', env: cleanEnv(), maxBuffer: 64 * 1024 * 1024
   })
-  if (r.error) die('Failed to run dsh: ' + r.error.message)
-  if (r.status!== 0) {
-    out('dsh --dump-config failed (exit code ' + r.status + '); the patch layer of the main configuration may itself contain a syntax error:')
+  if (r.error) die('运行 dsh 失败：' + r.error.message)
+  if (r.status !== 0) {
+    out('dsh --dump-config 失败（退出码 ' + r.status + '），主配置的补丁层本身可能有语法错误：')
     out(redact(String(r.stderr || '').split('\n').slice(-30).join('\n')))
     process.exit(1)
   }
@@ -873,30 +873,30 @@ function blame (ids) {
     if (line.indexOf('- id: ') === 0) {
       const id = line.slice(6).trim().replace(/['"]/g, '')
       const parts = (header || '').split(', patched by ')
-      const by = parts.length > 1? parts.slice(1).join(', patched by ').split(', '): []
+      const by = parts.length > 1 ? parts.slice(1).join(', patched by ').split(', ') : []
       rows.push({ id: id, inserted: parts[0] || '?', patched: by })
     }
   }
   const describe = function (row) {
-    let text = row.id + ': added by ' + describeSource(row.inserted)
-    if (row.patched.length) text += ', modified by ' + row.patched.map(describeSource).join(', ')
-    const suspects = [row.inserted].concat(row.patched).filter(function (s) { return!isOwnSource(s) })
-    if (suspects.length) text += ' → suspicious: ' + suspects.map(describeSource).join(', ')
+    let text = row.id + '：由 ' + describeSource(row.inserted) + ' 加入'
+    if (row.patched.length) text += '，被 ' + row.patched.map(describeSource).join('、') + ' 改过'
+    const suspects = [row.inserted].concat(row.patched).filter(function (s) { return !isOwnSource(s) })
+    if (suspects.length) text += ' → 可疑：' + suspects.map(describeSource).join('、')
     return text
   }
   if (ids.length) {
     for (const id of ids) {
       const row = rows.find(function (x) { return x.id === id })
-      out(row? describe(row): id + ': no such line in the current web configuration')
+      out(row ? describe(row) : id + '：当前 web 配置里没有这一行')
     }
     return
   }
   const touched = rows.filter(function (row) {
-    return [row.inserted].concat(row.patched).some(function (s) { return!isOwnSource(s) })
+    return [row.inserted].concat(row.patched).some(function (s) { return !isOwnSource(s) })
   })
-  out('Configuration lines added / modified by third-party plugins, the settings layer, or global patches (total ' + rows.length + ' lines):')
+  out('被第三方插件、设置层或全局补丁加入 / 改过的配置行（共 ' + rows.length + ' 行）：')
   for (const row of touched) out('  ' + describe(row))
-  if (!touched.length) out('  (none; all web configuration lines come from DSH\'s bundled components)')
+  if (!touched.length) out('  （没有，web 的配置行都来自 DSH 自带组件）')
 }
 
 function trial (args) {
@@ -917,7 +917,7 @@ function trial (args) {
     let line = ''
     const saveLine = function () {
       if (line) {
-        const text = line.length > 2000? line.slice(0, 2000).replace(/[\uD800-\uDBFF]$/, '') + '...': line
+        const text = line.length > 2000 ? line.slice(0, 2000).replace(/[\uD800-\uDBFF]$/, '') + '…' : line
         tail.push(redact(text))
         if (tail.length > 60) tail.shift()
       }
@@ -952,21 +952,21 @@ function trial (args) {
     }
     process.exit(code)
   }
-  child.on('error', function (e) { finish(1, 'FAIL: Could not run dsh: ' + e.message, false) })
+  child.on('error', function (e) { finish(1, 'FAIL: 无法运行 dsh：' + e.message, false) })
   child.on('exit', function (code, signal) {
-    if (passed) return finish(0, 'PASS: ' + profile + ' started in ' + seconds(upAt - started) + ' seconds and ran stably for ' + hold + ' seconds', false)
-    finish(1, 'FAIL: ' + profile + ' exited after ' + seconds(Date.now() - started) + ' seconds (' + (signal? 'signal ' + signal: 'exit code ' + code) + ')' +
-      (upAt? ', it had already printed the login address at ' + seconds(upAt - started) + ' seconds': ', it did not print the login address') + '. Last output:', true)
+    if (passed) return finish(0, 'PASS: ' + profile + ' 在 ' + seconds(upAt - started) + ' 秒内启动，并稳定运行了 ' + hold + ' 秒', false)
+    finish(1, 'FAIL: ' + profile + ' 在 ' + seconds(Date.now() - started) + ' 秒时退出（' + (signal ? '信号 ' + signal : '退出码 ' + code) + '）' +
+      (upAt ? '，它在 ' + seconds(upAt - started) + ' 秒时已经打印了登录地址' : '，没打印登录地址') + '。最后的输出：', true)
   })
   const stop = function () {
     child.kill('SIGTERM')
     setTimeout(function () { try { child.kill('SIGKILL') } catch (e) {} }, 5000).unref()
   }
   const timer = setInterval(function () {
-    if (upAt && Date.now() - upAt >= hold * 1000 &&!passed) { passed = true; stop() }
-    if (!upAt && Date.now() - started >= limit * 1000 &&!finished) {
+    if (upAt && Date.now() - upAt >= hold * 1000 && !passed) { passed = true; stop() }
+    if (!upAt && Date.now() - started >= limit * 1000 && !finished) {
       child.kill('SIGKILL')
-      finish(1, 'FAIL: ' + profile + ' did not print the login address within ' + limit + ' seconds (it may be stuck). Last output:', true)
+      finish(1, 'FAIL: ' + profile + ' 在 ' + limit + ' 秒内没有打印登录地址（可能卡住了）。最后的输出：', true)
     }
   }, 500)
 }
@@ -981,8 +981,8 @@ else if (command === 'blame') blame(rest)
 else if (command === 'trial') trial(rest)
 else if (command === 'export') exportOriginal(rest)
 else {
-  out('Usage: dsh-app-plugins list | disable <package name>... | enable <package name>... | blame [config line id...] | trial [profile] | export <output.tar>')
-  process.exit(command? 1: 0)
+  out('用法：dsh-app-plugins list | disable <包名>... | enable <包名>... | blame [配置行 id...] | trial [profile] | export <output.tar>')
+  process.exit(command ? 1 : 0)
 }
 """
 }

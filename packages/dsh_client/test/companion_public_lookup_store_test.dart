@@ -7,10 +7,10 @@ import 'package:test/test.dart';
 
 import 'support/old_memory_schema.dart';
 
-const _query = 'Qingqiao Art Museum 2026-11-21 Opening Announcement';
+const _query = 'Qingqiao Art Museum 2026-11-21 opening announcement';
 const _url = 'https://gallery.example/notice/20261121';
 const _otherUrl = 'https://gallery.example/hours';
-const _page = <String, Object?>{'title': 'Venue announcement', 'content': 'Temporarily closed on November 21, 2026; reopening on November 22.'};
+const _page = <String, Object?>{'title': 'Official museum announcement', 'content': 'Temporarily closed on November 21, 2026; reopening on November 22.'};
 
 void main() {
   late Directory directory;
@@ -34,7 +34,7 @@ void main() {
     String role = 'user',
     String scope = 'real',
     String session = 'room-one',
-    String text = 'Help me check whether Qingqiao Art Museum is open today and give me the museum's announcement.',
+    String text = 'Help me check whether Qingqiao Art Museum is open today and give me the official museum announcement.',
   }) => store.submitMessage(
     id: id,
     sessionId: session,
@@ -60,7 +60,7 @@ void main() {
           placeName: 'Qingqiao Art Museum',
           localDate: '2026-11-21',
           zoneId: 'Asia/Shanghai',
-          question: 'Whether it is open or not, give me the museum announcement',
+          question: 'Is it open? Give me the official museum announcement',
           deadlineAtMs: deadline ?? 1795219320000,
         ),
       );
@@ -100,7 +100,7 @@ void main() {
 
   MemoryRow search(MemoryRow task, {List<String> urls = const [_url]}) => finishTool(claim(task), {
     'results': [
-      for (final url in urls) {'url': url, 'title': 'Venue announcement', 'snippet': 'Original text to verify', 'date': '2026-11-20'},
+      for (final url in urls) {'url': url, 'title': 'Official museum announcement', 'snippet': 'Original text to be verified', 'date': '2026-11-20'},
     ],
   });
 
@@ -182,7 +182,7 @@ void main() {
       String executor = 'phone-installation',
       bool full = false,
     }) {
-      say(source, session: room, text: 'Help me check whether $place is open today and give me the museum's announcement.');
+      say(source, session: room, text: '帮我查今天$place开不开，给我馆方公告。');
       return store.createLookupFromMessage(
         messageId: source,
         expectedSourceRev: 1,
@@ -195,7 +195,7 @@ void main() {
           placeName: place,
           localDate: '2026-11-21',
           zoneId: 'Asia/Shanghai',
-          question: 'Whether it is open or not, give me the museum announcement',
+          question: 'Is it open? Give me the official museum announcement',
           deadlineAtMs: now + 120000,
         ),
       );
@@ -226,7 +226,7 @@ void main() {
       for (var index = 0; index < 99; index++) {
         now++;
         final source = 'later-reminder-$index';
-        say(source, text: '2026-11-22 08:00 remind me to handle item $index');
+        say(source, text: '2026-11-22 08:00提醒我处理第$index件事');
         store.createReminderFromMessage(
           messageId: source,
           expectedSourceRev: 1,
@@ -234,7 +234,7 @@ void main() {
           roomMode: 'light',
           executorId: 'phone-installation',
           reminder: CompanionReminderSpec(
-            text: 'Handle item $index',
+            text: '处理第$index件事',
             localDate: '2026-11-22',
             localTime: '08:00',
             zoneId: 'Asia/Shanghai',
@@ -346,15 +346,15 @@ void main() {
         store.lookupTargets(sourceSessionId: 'room-one', placeName: 'Qingqiao Art Museum').map((row) => row['executor_id']),
         unorderedEquals(['phone-installation', 'another-phone']),
       );
-      for (final text in ['Qingqiao Art Museum ', '', "' OR 1=1 --"]) {
+      for (final text in ['Qingqiao Art Museum', '', "' OR 1=1 --"]) {
         expect(store.lookupTargets(sourceSessionId: 'room-one', placeName: text), isEmpty);
       }
       expect(store.lookupTargets(sourceSessionId: 'room-one '), isEmpty);
       expect(store.lookupTargets(sourceSessionId: 'missing-room'), isEmpty);
       expect(ledger(), before);
-      final exact = target('quoted-name', place: "O'Neil Art Museum");
+      final exact = target('quoted-name', place: "O’Neil Art Museum");
       expect(
-        store.lookupTargets(sourceSessionId: 'room-one', placeName: "O'Neil Art Museum").single['task_id'],
+        store.lookupTargets(sourceSessionId: 'room-one', placeName: "O’Neil Art Museum").single['task_id'],
         exact['task_id'],
       );
     });
@@ -455,7 +455,7 @@ void main() {
     expect(first['valid_result'], 1);
     expect(first['tool_success_units'], 0);
     expect(() => claim(task), failure()); // Same successful input is not retried.
-    finishTool(claim(task, input: const {'query': 'Qingqiao Art Museum 2026-11-21 Temporary Announcement'}), const {'results': []});
+    finishTool(claim(task, input: const {'query': 'Qingqiao Art Museum 2026-11-21 temporary announcement'}), const {'results': []});
     expect(() => claim(task, input: const {'query': 'third query'}), failure('companion/lookup-attempt-limit'));
     expect(() => fetch(task), failure());
   });
@@ -463,7 +463,7 @@ void main() {
   test('same-clock attempts retain claim order rather than sorting their random request ids', () {
     final task = accept();
     finishTool(claim(task, requestId: 'z-first'), const {'results': []});
-    finishTool(claim(task, requestId: 'a-second', input: const {'query': 'Qingqiao Art Museum 2026-11-21 Temporary Announcement'}), const {
+    finishTool(claim(task, requestId: 'a-second', input: const {'query': 'Qingqiao Art Museum 2026-11-21 temporary announcement'}), const {
       'results': [],
     });
     reopen();
@@ -577,7 +577,7 @@ void main() {
     final request = claim(task)['request_id'] as String;
     const raw = <String, Object?>{
       'results': [
-        {'url': _url, 'title': 'Venue announcement'},
+        {'url': _url, 'title': 'Official museum announcement'},
       ],
     };
     const firstUsage = <String, Object?>{
@@ -708,7 +708,7 @@ void main() {
       httpStatus: 200,
       toolResponse: const {
         'results': [
-          {'url': _url, 'title': 'Announcement'},
+          {'url': _url, 'title': 'announcement'},
         ],
       },
     );
@@ -735,7 +735,7 @@ void main() {
       httpStatus: 200,
       toolResponse: const {
         'results': [
-          {'url': _url, 'title': 'Announcement'},
+          {'url': _url, 'title': 'announcement'},
         ],
       },
     );
@@ -746,7 +746,7 @@ void main() {
       complete: true,
       toolResponse: const {
         'results': [
-          {'url': _url, 'title': 'Announcement'},
+          {'url': _url, 'title': 'announcement'},
         ],
       },
       rawUsage: const {'observed': 1},
@@ -793,7 +793,7 @@ void main() {
       roomMode: 'light',
       executorId: 'phone-installation',
       reminder: const CompanionReminderSpec(
-        text: 'With ID',
+        text: 'bring ID',
         localDate: '2026-11-21',
         localTime: '08:00',
         zoneId: 'Asia/Shanghai',

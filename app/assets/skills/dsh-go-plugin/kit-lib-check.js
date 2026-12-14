@@ -25,45 +25,45 @@ const ICONS = new Set(JSON.parse(readFileSync(new URL('../schema/view.schema.jso
 
 const WORDS = {
   zh: {
-    error: 'Error', warn: 'Prompt', note: 'Prompt', fatal: 'Error',
+    error: '错误', warn: '提示', note: '提示', fatal: '错误',
     plugin: (name, version) => `${name}${version ? ` ${version}` : ''}`,
-    noDshGo: 'No dshGo manifest: only zero-cost extensions like tool cards (presentationMeta)',
-    manifest: { ok: 'Native interface can display', invalid: 'Invalid list; the native part will not be displayed', unsupported: 'Protocol version is not supported; native parts are hidden', 'needs-app': 'App version is too low; native parts are hidden', degraded: 'Degraded' },
+    noDshGo: '没有 dshGo 清单：只有工具卡（presentationMeta）这类零成本扩展',
+    manifest: { ok: '原生界面能显示', invalid: '清单无效，原生部分不显示', unsupported: '协议版本不被支持，原生部分不显示', 'needs-app': 'App 版本太低，原生部分不显示', degraded: '已降级' },
     counts: (c) => [
-      c['composer.actions'] && `Capsule ${c['composer.actions']}`,
-      c['message.actions'] && `Menu ${c['message.actions']}`,
-      c['composer.strip'] && `Status bar ${c['composer.strip']}`,
-      c.panels && `Panel ${c.panels}`,
-      c['composer.tools'] && `Plus tools ${c['composer.tools']}`,
-      c['session.actions'] && `Conversation actions ${c['session.actions']}`,
-      c['turn.note'] && `Turn footnote ${c['turn.note']}`,
+      c['composer.actions'] && `胶囊 ${c['composer.actions']}`,
+      c['message.actions'] && `菜单 ${c['message.actions']}`,
+      c['composer.strip'] && `状态条 ${c['composer.strip']}`,
+      c.panels && `面板 ${c.panels}`,
+      c['composer.tools'] && `加号工具 ${c['composer.tools']}`,
+      c['session.actions'] && `对话操作 ${c['session.actions']}`,
+      c['turn.note'] && `回合尾注 ${c['turn.note']}`,
     ].filter(Boolean).join(' · '),
-    view: (where, budget) => `View ${where} (${{ toolCard: 'Tool card', panel: 'Panel', strip: 'Status bar' }[budget]})`,
-    viewOk: 'Can display', viewFatal: 'The whole block cannot be displayed:', viewProblems: (n) => `, ${n} problems`,
-    unknownIcon: 'Unrecognized icon; replaced with the default icon',
-    notBundle: 'Not a KH Go bundle: package.json is missing dsh.bundle.patch, so KH Go cannot install it',
-    patchMissing: (p) => `Kit patch file not found: ${p}`,
-    noEngines: 'No engines.dsh specified: KH Go doesn't check versions, so installing on an incompatible KH Go will fail at runtime',
-    noName: 'Missing name',
-    cardBindings: 'The tool card has no data model; bindings will all display as "—" ',
-    cardTaps: 'Tool card (round 0) is not clickable: buttons and confirmation are hidden, options are read-only',
-    loadHint: 'Add --load to also inspect handlers and view functions',
-    loaded: (n) => `Host half loaded: ${n} items available`,
-    loadedTools: 'Loaded',
-    loadFailed: (m) => `Failed to load host half: ${m}`,
-    optionalInject: "Written as ctx.inject(['dshGo?']): cordis has no optional-dependency syntax, so this callback never runs; change it to ['dshGo']",
-    topInject: 'If the plugin's top-level inject contains dshGo: on a host without the bridge the whole plugin cannot start, so use ctx.inject([\'dshGo\'],...)',
-    viewFailed: (id, m) => `View function for panel ${id} failed: ${m}`,
-    stripText: (id, n) => `Status bar ${id} text exceeds 24 characters (${n} characters) and will be truncated`,
-    stripEmit: (id, m) => `Status bar ${id}: ${m}`,
-    tools: (names) => `Registered tools: ${names}`,
-    missing: (p) => `Not found: ${p}`,
-    readFailed: (p, m) => `Cannot read ${p}: ${m}`,
-    notJson: (m) => `Not valid JSON (${m})`,
-    packageObject: 'package.json must be a JSON object',
-    optionValue: (name) => `${name} is missing a value`,
-    unknownOption: (name) => `Unknown option ${name}; put file names starting with - after --`,
-    invalidOption: (name, values) => `${name} must be ${values}`,
+    view: (where, budget) => `视图 ${where}（${{ toolCard: '工具卡', panel: '面板', strip: '状态条' }[budget]}）`,
+    viewOk: '能显示', viewFatal: '整块无法显示：', viewProblems: (n) => `，${n} 处问题`,
+    unknownIcon: '不认识的图标，已换成默认图标',
+    notBundle: '不是 DSH 组合包：package.json 缺 dsh.bundle.patch，DSH 装不上',
+    patchMissing: (p) => `找不到组合包补丁文件 ${p}`,
+    noEngines: '没写 engines.dsh：DSH 不检查版本，装到不兼容的 DSH 上会在运行时出错',
+    noName: '缺少 name',
+    cardBindings: '工具卡没有数据模型，绑定都会显示成「—」',
+    cardTaps: '工具卡（第 0 期）不能点：按钮、确认不显示，选项只读',
+    loadHint: '加 --load 再查处理函数和视图函数',
+    loaded: (n) => `已加载宿主半侧：${n} 项可用`,
+    loadedTools: '已加载',
+    loadFailed: (m) => `宿主半侧加载失败：${m}`,
+    optionalInject: "写成了 ctx.inject(['dshGo?'])：cordis 没有可选依赖语法，这个回调永远不执行，改成 ['dshGo']",
+    topInject: '插件顶层的 inject 里有 dshGo：没有桥接的主机上整个插件起不来，改用 ctx.inject([\'dshGo\'], …)',
+    viewFailed: (id, m) => `面板 ${id} 的视图函数出错：${m}`,
+    stripText: (id, n) => `状态条 ${id} 的文字超过 24 字（${n} 字），会被截断`,
+    stripEmit: (id, m) => `状态条 ${id}：${m}`,
+    tools: (names) => `注册了工具：${names}`,
+    missing: (p) => `找不到 ${p}`,
+    readFailed: (p, m) => `读不了 ${p}：${m}`,
+    notJson: (m) => `不是合法的 JSON（${m}）`,
+    packageObject: 'package.json 必须是 JSON 对象',
+    optionValue: (name) => `${name} 缺少值`,
+    unknownOption: (name) => `不认识的选项 ${name}；以 - 开头的文件名请放在 -- 后面`,
+    invalidOption: (name, values) => `${name} 必须是 ${values}`,
   },
   en: {
     error: 'error', warn: 'note', note: 'note', fatal: 'error',
@@ -82,9 +82,9 @@ const WORDS = {
     view: (where, budget) => `View ${where} (${{ toolCard: 'tool card', panel: 'panel', strip: 'strip' }[budget]})`,
     viewOk: 'renders', viewFatal: 'does not render: ', viewProblems: (n) => `, ${n} problem(s)`,
     unknownIcon: 'Unknown icon; drawn as the default icon',
-    notBundle: 'Not a KH Go bundle: package.json lacks dsh.bundle.patch, KH Go cannot install it',
+    notBundle: 'Not a DSH bundle: package.json lacks dsh.bundle.patch, DSH cannot install it',
     patchMissing: (p) => `Bundle patch file ${p} not found`,
-    noEngines: 'No engines.dsh: KH Go does not check versions and an incompatible KH Go fails at run time',
+    noEngines: 'No engines.dsh: DSH does not check versions and an incompatible DSH fails at run time',
     noName: 'Missing name',
     cardBindings: 'A tool card has no data model; every binding shows as "—"',
     cardTaps: 'Tool cards (phase 0) are not tappable: buttons and confirms are hidden, options read-only',
@@ -184,7 +184,7 @@ function packageIssues(pkgJson, dir, w) {
 let hooksInstalled = false
 
 /**
- * Let the plugin's `import … from '@deepseek-ai/…'` resolve: from an installed KH Go (DSH_DIR,
+ * Let the plugin's `import … from '@deepseek-ai/…'` resolve: from an installed DSH (DSH_DIR,
  * or the `dsh` on PATH) by resolving as if imported from inside it; `dsh-tools` falls back to a
  * stub whose defineTool returns the definition.
  */
@@ -234,7 +234,7 @@ function entryOf(pkgJson, dir) {
 const SAMPLE_SCOPES = { 'session.tab': { sessionId: 'check-session' }, 'chat.panel': { sessionId: 'check-session' }, features: {}, plugin: {} }
 
 async function loadHostHalf(pkgJson, dir, w) {
-  // The plugin's code runs here: keep it away from the real KH Go home.
+  // The plugin's code runs here: keep it away from the real DSH home.
   const saved = process.env.DSH_HOME
   const { mkdtempSync, rmSync } = await import('node:fs')
   const { tmpdir } = await import('node:os')
@@ -434,7 +434,7 @@ export function formatReport(report, lang) {
   const line = (i, indent = '  ') => {
     const sev = sevOf(i)
     const label = w[sev] ?? w.error
-    const colon = lang === 'en' ? ': ' : ':'
+    const colon = lang === 'en' ? ': ' : '：'
     if (i.code !== undefined) out.push(`${indent}${label} ${i.path ? `${i.path}${colon}` : ''}${i.message}`)
     else out.push(`${indent}${label} ${labeled(i, lang)}`)
   }
@@ -456,7 +456,7 @@ export function formatReport(report, lang) {
     if (report.load) {
       if (!report.load.ok) out.push(`  ${w.error} ${report.load.error}`)
       else {
-        const sep = lang === 'en' ? '; ' : ';'
+        const sep = lang === 'en' ? '; ' : '；'
         const toolText = report.load.tools.length ? w.tools(report.load.tools.join(lang === 'en' ? ', ' : '、')) : ''
         if (report.manifest) out.push(`  ${w.loaded(report.load.registered)}${toolText ? `${sep}${toolText}` : ''}`)
         else out.push(`  ${w.loadedTools}${toolText ? `${sep}${toolText}` : ''}`)
@@ -473,10 +473,10 @@ export function formatReport(report, lang) {
     }
     const head = w.view(v.where, v.budget)
     if (v.fatal) {
-      out.push(`  ${head}${lang === 'en' ? ': ' : ':'}${w.viewFatal}${labeled(v.issues.find((i) => i.kind === 'fatal'), lang)}`)
+      out.push(`  ${head}${lang === 'en' ? ': ' : '：'}${w.viewFatal}${labeled(v.issues.find((i) => i.kind === 'fatal'), lang)}`)
       continue
     }
-    out.push(`  ${head}${lang === 'en' ? ': ' : ':'}${w.viewOk}${v.issues.length ? w.viewProblems(v.issues.length) : ''}`)
+    out.push(`  ${head}${lang === 'en' ? ': ' : '：'}${w.viewOk}${v.issues.length ? w.viewProblems(v.issues.length) : ''}`)
     for (const i of v.issues) line(i, '    ')
   }
   return out.join('\n')

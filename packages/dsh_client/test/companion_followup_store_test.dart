@@ -51,11 +51,11 @@ void main() {
       );
   MemoryRow invite({
     String id = 'invitation',
-    String raw = 'I'm going to get my instrument repaired on Thursday; you can ask me about the repair progress on Friday',
-    String text = 'I go to repair the instrument on Thursday.',
-    String? keyword = 'Instrument repair',
+    String raw = 'I’m getting my instrument repaired on Thursday, you can ask me about the progress on Friday',
+    String text = 'I’m getting my instrument repaired on Thursday',
+    String? keyword = 'instrument repair',
     String kind = 'episode',
-    String wording = 'On Friday you can ask me about the instrument repair progress',
+    String wording = 'You can ask me about the repair progress on Friday',
     String? date = '2026-11-20',
     String precision = 'day',
     MemoryRow? eventTime,
@@ -206,7 +206,7 @@ void main() {
       store.finishRequest(sent, terminal: 'incomplete');
       final uncertain = request('organize')!;
       store.markRequestUncertain(uncertain);
-      database.execute("UPDATE memory_followups SET local_line='That thing you mentioned last time—want to talk about it now?'");
+      database.execute("UPDATE memory_followups SET local_line=’That thing I mentioned last time, do you want to talk about it now?’");
       final beforeRequests = store.requests();
       final beforeSpends = spends();
       final beforeCards = store.cards();
@@ -358,7 +358,7 @@ void main() {
     test('followup independently caps one per rolling day, without making ordinary invitations free', () {
       store.initializeInitiative(emptyInitiative());
       invite();
-      invite(id: 'second', raw: 'I'm going to see the ceramic cup on Thursday; you can ask me on Friday', text: 'I'll go see the ceramic cup on Thursday', keyword: 'Ceramic cup', wording: 'You can ask me on Friday');
+      invite(id: 'second', raw: 'I’m going to see the ceramic cup on Thursday, you can ask me about it on Friday', text: 'I’m going to see the ceramic cup on Thursday', keyword: 'ceramic cup', wording: 'You can ask me on Friday');
       now = utc('2026-11-20T01:00:00Z');
       final first = store.nextFollowup(nowMs: now)!;
       store.settleInitiative(reserve(opportunity: first, maximum: 6)!, outcome: 'shown');
@@ -420,18 +420,18 @@ void main() {
     });
 
     test('fixture 9 authorizes a direct question but a date with a mistaken model label does not', () {
-      invite(id: 'authorized', raw: 'On Friday you can ask me if the instrument is repaired', text: 'On Friday you can ask me if the instrument is repaired', keyword: 'piano', wording: 'On Friday you can ask me if the instrument is repaired');
-      invite(id: 'plan-only', raw: 'Go to repair the instrument on Friday', text: 'Go to repair the instrument on Friday', wording: 'Friday');
+      invite(id: 'authorized', raw: 'You can ask me on Friday whether the instrument is fixed', text: 'You can ask me on Friday whether the instrument is fixed', keyword: 'instrument', wording: 'You can ask me on Friday whether the instrument is fixed');
+      invite(id: 'plan-only', raw: 'Get the instrument repaired on Friday', text: 'Get the instrument repaired on Friday', wording: 'Friday');
       now = utc('2026-11-20T01:00:00Z');
       expect(store.nextFollowup(nowMs: now)!['message_id'], 'authorized');
       expect(store.followups(), hasLength(1));
     });
 
-    for (final recipient in ['Doctor', 'My mom', 'Teacher', 'he', 'Mr. Wang', 'My teacher']) {
+    for (final recipient in ['doctor', 'my mom', 'teacher', 'he', 'Mr. Wang', 'my teacher']) {
       test('a question to $recipient keeps its factual card without creating a followup', () {
-        const fact = 'I go to repair the instrument on Thursday.';
-        final wording = 'On Friday you can ask $recipient about the progress on fixing the instrument';
-        final raw = '$fact, $wording';
+        const fact = 'I’m getting my instrument repaired on Thursday';
+        final wording = '周五可以问$recipient修琴的进展';
+        final raw = '$fact，$wording';
         final saved = invite(raw: raw, text: fact, wording: wording);
         expect(store.cards(), hasLength(1));
         expect(saved['text'], fact);
@@ -452,21 +452,21 @@ void main() {
     }
 
     test('wording limits stay in the complete invitation for generation; no local question is substituted', () {
-      const question = 'On Friday you can ask me if the instrument is repaired';
-      final examples = ['$question, only ask whether it's fixed, not whether they want to chat.', 'Only ask whether it's fixed, not whether they want to chat. $question.', '$question but don't ask whether I want to chat'];
+      const question = 'You can ask me on Friday whether the instrument is fixed';
+      final examples = ['$question，只问修好没，不问想不想聊。', '只问修好没，不问想不想聊。$question。', '$question但不问想不想聊'];
       for (var index = 0; index < examples.length; index++) {
         invite(
           id: 'limited-$index',
           raw: examples[index],
           text: question,
-          keyword: 'piano',
+          keyword: 'instrument',
           wording: index == 2 ? examples[index] : question,
         );
       }
       invite(
         id: 'constraint-card',
-        raw: 'You can ask me on Friday; don't ask whether I want to chat.',
-        text: 'Do not ask whether they want to chat',
+        raw: 'You can ask me on Friday, but don’t ask whether I want to talk about it.',
+        text: 'don’t ask whether I want to talk about it',
         keyword: null,
         kind: 'preference',
         wording: 'You can ask me on Friday',
@@ -478,7 +478,7 @@ void main() {
         expect(opportunity['state'], 'pending');
         expect(opportunity['reason'], isNull);
         expect(opportunity['local_line'], isNull);
-        expect(opportunity['invitation'], contains('Do not ask whether they want to chat'));
+        expect(opportunity['invitation'], contains('don’t ask whether I want to talk about it'));
       }
       expect(store.requests(), isEmpty);
       expect(spends(), isEmpty);
@@ -486,13 +486,13 @@ void main() {
 
     test('an unsupported longer time token cannot be shortened to a familiar weekday', () {
       invite(
-        raw: 'I'm going to an interview the Friday after next; you can ask me about it afterward.',
-        text: 'Interview on the Friday after next',
-        keyword: 'Interview',
-        wording: 'You can ask me later',
+        raw: 'I have an interview the Friday after next, you can ask me about it afterward.',
+        text: 'Interview the Friday after next',
+        keyword: 'interview',
+        wording: 'you can ask me afterward',
         date: null,
         precision: 'unspecified',
-        eventTime: {'local_date': null, 'precision': 'unspecified', 'wording': 'Friday after next'},
+        eventTime: {'local_date': null, 'precision': 'unspecified', 'wording': 'the Friday after next'},
       );
       now = utc('2026-11-28T01:00:00Z');
       expect(store.nextFollowup(nowMs: now), isNull);
@@ -525,7 +525,7 @@ void main() {
       now = utc('2026-11-20T01:00:00Z');
       final opportunity = store.nextFollowup(nowMs: now)!;
       final reservation = reserve(opportunity: opportunity)!;
-      submit('cancel', 'Instrument repair cancelled');
+      submit('cancel', 'The instrument repair is canceled');
       store.applyControl(topicIds: [card['topic_id'] as String], kind: 'cancel', controlMessageId: 'cancel');
       expect(store.isFollowupCurrent(opportunity, nowMs: now), isFalse);
       store.settleInitiative(reservation, outcome: 'released');
@@ -556,7 +556,7 @@ void main() {
       final card = invite(eventTime: {'local_date': '2026-11-19', 'precision': 'day', 'wording': 'Thursday'});
       now = utc('2026-11-20T01:00:00Z');
       final opportunity = store.nextFollowup(nowMs: now)!;
-      final command = submit('postpone', 'The instrument repair was rescheduled; the time is not set yet');
+      final command = submit('postpone', 'The instrument repair has been rescheduled, the time is not set yet');
       final parsed = parseMemoryControl(command['text'] as String, store.cards())!;
       expect(parsed['kind'], 'postpone');
       expect(parsed['target_card_ids'], [card['id']]);
@@ -575,13 +575,13 @@ void main() {
       expect(
         selectMemoryContext(
           store.cards(),
-          input: 'Instrument repair',
+          input: 'instrument repair',
           nowMs: now,
           controlRevision: store.archive['control_revision'] as int,
         ).ids,
         isEmpty,
       );
-      invite(id: 'rescheduled', raw: 'I'm going to get my instrument repaired on Sunday; you can ask me about the repair progress on Monday', date: '2026-11-23', text: 'I go to repair the instrument on Sunday.', wording: 'On Monday you can ask me about the instrument repair progress');
+      invite(id: 'rescheduled', raw: 'I’m getting my instrument repaired on Sunday, you can ask me about the progress on Monday', date: '2026-11-23', text: 'I’m getting my instrument repaired on Sunday', wording: 'You can ask me about the repair progress on Monday');
       now = utc('2026-11-23T01:00:00Z');
       expect(store.nextFollowup(nowMs: now)!['message_id'], 'rescheduled');
     });
@@ -591,7 +591,7 @@ void main() {
       now = utc('2026-11-20T01:00:00Z');
       final opportunity = store.nextFollowup(nowMs: now)!;
       final before = store.archive;
-      submit('unclear', 'Forget that matter');
+      submit('unclear', 'Forget that thing');
       store.finishUnresolvedControl(messageId: 'unclear', expectedSourceRev: 1);
       expect(store.cards(), [card]);
       expect(store.archive['history_after_seq'], before['history_after_seq']);
@@ -599,16 +599,16 @@ void main() {
       expect(store.isFollowupCurrent(opportunity, nowMs: now), isFalse);
       store.applyControl(topicIds: [card['topic_id'] as String], kind: 'normal');
       expect(store.nextFollowup(nowMs: now), isNull);
-      invite(id: 'renewed', raw: 'I'm going to get my instrument repaired on Thursday; you can ask me about the repair progress on Saturday', wording: 'On Saturday you can ask me about the instrument repair progress', date: '2026-11-21', replace: card);
+      invite(id: 'renewed', raw: 'I’m getting my instrument repaired on Thursday, you can ask me about the progress on Saturday', wording: 'You can ask me about the repair progress on Saturday', date: '2026-11-21', replace: card);
       now = utc('2026-11-21T01:00:00Z');
       expect(store.nextFollowup(nowMs: now)!['message_id'], 'renewed');
     });
 
     test('unresolved scope also fences unmaterialized invitations and ones extracted only after restart', () {
       final existing = invite(id: 'not-refreshed');
-      const lateRaw = 'On Friday you can ask me if the instrument is repaired';
+      const lateRaw = 'You can ask me on Friday whether the instrument is fixed';
       submit('late-extraction', lateRaw);
-      final command = submit('unclear', 'Forget that matter');
+      final command = submit('unclear', 'Forget that thing');
       store.finishUnresolvedControl(messageId: 'unclear', expectedSourceRev: 1);
       expect(store.archive['history_after_seq'], 0);
       expect(store.archive['followup_after_seq'], command['first_seq']);
@@ -619,7 +619,7 @@ void main() {
         id: 'late-extraction',
         raw: lateRaw,
         text: lateRaw,
-        keyword: 'piano',
+        keyword: 'instrument',
         wording: lateRaw,
         submitSource: false,
       );
@@ -628,10 +628,10 @@ void main() {
       expect(store.nextFollowup(nowMs: now), isNull);
       invite(
         id: 'new-invitation',
-        raw: 'On Saturday you can ask me if the instrument is repaired',
-        text: 'On Saturday you can ask me if the instrument is repaired',
-        keyword: 'piano',
-        wording: 'On Saturday you can ask me if the instrument is repaired',
+        raw: 'You can ask me on Saturday whether the instrument is fixed',
+        text: 'You can ask me on Saturday whether the instrument is fixed',
+        keyword: 'instrument',
+        wording: 'You can ask me on Saturday whether the instrument is fixed',
         date: '2026-11-21',
         replace: late,
       );
@@ -675,8 +675,8 @@ void main() {
 
     test('a second invitation for the known same card and date cannot reset asked; a new explicit date can', () {
       var card = invite(
-        raw: 'I'm going to get my instrument repaired on Thursday; you can ask me later',
-        wording: 'You can ask me later',
+        raw: 'I’m getting my instrument repaired on Thursday, you can ask me afterward',
+        wording: 'you can ask me afterward',
         date: null,
         precision: 'unspecified',
         eventTime: {'local_date': '2026-11-19', 'precision': 'day', 'wording': 'Thursday'},
@@ -688,7 +688,7 @@ void main() {
       card = invite(id: 'repeat', replace: card);
       expect(store.nextFollowup(nowMs: now), isNull);
       expect(store.followups().where((row) => row['reason'] == 'already_presented'), hasLength(1));
-      invite(id: 'new-date', raw: 'I'm going to get my instrument repaired on Thursday; you can ask me about the repair progress on Saturday', wording: 'On Saturday you can ask me about the instrument repair progress', date: '2026-11-21', replace: card);
+      invite(id: 'new-date', raw: 'I’m getting my instrument repaired on Thursday, you can ask me about the progress on Saturday', wording: 'You can ask me about the repair progress on Saturday', date: '2026-11-21', replace: card);
       now = utc('2026-11-21T01:00:00Z');
       final next = store.nextFollowup(nowMs: now)!;
       expect(next['id'], isNot(first['id']));
@@ -698,17 +698,17 @@ void main() {
     test('D4 waits for a later firsthand completion and an edit invalidates that exact support', () {
       submit('older', 'The proofreading of that booklet is finished.', saidAt: now - 1000);
       invite(
-        raw: 'About the booklet proofreading, wait until I say it's over before asking whether I want to talk.',
-        text: 'I am proofreading the booklet',
-        keyword: 'Booklet',
-        wording: 'Wait until I say it's over before asking if I want to chat',
+        raw: 'About the booklet proofreading, wait until I say it’s finished before asking whether I want to talk about it.',
+        text: 'I’m proofreading the booklet',
+        keyword: 'booklet',
+        wording: 'wait until I say it’s finished before asking whether I want to talk about it',
         date: null,
         precision: 'unspecified',
       );
       now = utc('2026-11-19T09:30:00Z');
       submit('assistant', 'The proofreading of that booklet is finished.', role: 'assistant');
       submit('story', 'The proofreading of that booklet is finished.', scope: 'story');
-      submit('unrelated', 'The repair of that coat is finished.');
+      submit('unrelated', 'The mending of that jacket is finished.');
       expect(store.nextFollowup(nowMs: now), isNull);
       expect(store.followups().single['reason'], 'waiting_for_completion');
       final completionAt = now;
@@ -742,10 +742,10 @@ void main() {
       expect(store.isFollowupCurrent(reservedOpportunity, nowMs: now), isTrue);
       final second = invite(
         id: 'second-book-invitation',
-        raw: 'About the booklet proofreading, wait until I say it's over before asking whether I want to talk.',
-        text: 'I am proofreading the booklet',
-        keyword: 'Booklet',
-        wording: 'Wait until I say it's over before asking if I want to chat',
+        raw: 'About the booklet proofreading, wait until I say it’s finished before asking whether I want to talk about it.',
+        text: 'I’m proofreading the booklet',
+        keyword: 'booklet',
+        wording: 'wait until I say it’s finished before asking whether I want to talk about it',
         date: null,
         precision: 'unspecified',
       );
@@ -772,10 +772,10 @@ void main() {
 
     test('D5 retains the missing-name restriction for generation without inventing a local line', () {
       invite(
-        raw: 'On Saturday you can ask how the pottery cup firing went. The first sentence must call it the nickname I gave it; do not use another name.',
-        text: 'I am waiting for the pottery cups to finish firing',
-        keyword: 'Ceramic cup',
-        wording: 'On Saturday you can ask how the pottery cups fired',
+        raw: 'On Saturday you can ask how the ceramic cup is firing. The first sentence must call it by the nickname I gave it, don’t make up another name.',
+        text: 'I’m waiting for the ceramic cup to finish firing',
+        keyword: 'ceramic cup',
+        wording: 'On Saturday you can ask how the ceramic cup is firing',
         date: '2026-11-21',
       );
       now = utc('2026-11-21T03:00:00Z');
@@ -783,7 +783,7 @@ void main() {
       expect(store.followups().single['state'], 'pending');
       expect(store.followups().single['reason'], isNull);
       expect(store.followups().single['local_line'], isNull);
-      expect(store.followups().single['invitation'], contains('You must first call it the nickname I gave it; don't make up another name'));
+      expect(store.followups().single['invitation'], contains('you must first call it by the nickname I gave it, don’t make up another name'));
       expect(store.requests(), isEmpty);
       expect(spends(), isEmpty);
     });

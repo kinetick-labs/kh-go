@@ -431,7 +431,7 @@ void main() {
   });
 
   test('CSS source positions survive masked comments and quoted declaration values', () {
-    const content = 🙂<style>/* sea */\r\n.x { content: "#chat.mes {}"; }\n#chat.mes {color:red}</style>;
+    const content = '🙂<style>/* sea */\r\n.x { content: "#chat.mes {}"; }\n#chat.mes {color:red}</style>';
     final finding = _code(_card({'first_mes': content}), 'cross-message-style').single;
     expect(finding.offset, content.lastIndexOf('#chat .mes'));
     expect(finding.line, 3);

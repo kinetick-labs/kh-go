@@ -2,7 +2,7 @@
 // Do not edit: change the sources and run the tool again.
 // ignore_for_file: lines_longer_than_80_chars
 
-/// The self-contained conversation page "Export as Web Page"  fills in
+/// The self-contained conversation page "Export as web page"  fills in
 /// (`__DSHGO_TITLE__`, `__DSHGO_DATA__`; see conversation_html.dart).
 const replayViewerPage = r'''<!doctype html>
 <html lang="zh-CN">
@@ -11,12 +11,12 @@ const replayViewerPage = r'''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-e8xXjviDvy6rniQBfIzuyjs+lrzHeV6UiAuXdX5I2Qg='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5fGRRdS93O/jF7zWS/o1IkS1yMlJODl6adD2AanjRdc='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <title>__DSHGO_TITLE__</title>
 <style>/* dsh-go conversation viewer (viewer.js). Shared by the landing page and the
    self-contained page the app exports (app/tool/make_replay_viewer.py inlines
-   it). Colours follow the app's default theme (Mist Blue), light and dark. */
+   it). Colours follow the app's default theme (Fog Blue), light and dark. */
 
 .dv {
   --dv-bg-top: #ebf1fe;
@@ -55,7 +55,7 @@ const replayViewerPage = r'''<!doctype html>
   -webkit-text-size-adjust: 100%;
 }
 @media (prefers-color-scheme: dark) {
-.dv {
+  .dv {
     --dv-bg-top: #1d222c;
     --dv-bg-bottom: #1b1c23;
     --dv-ink: #e6e9f0;
@@ -90,12 +90,12 @@ const replayViewerPage = r'''<!doctype html>
 }
 
 .dv-page { margin: 0; min-height: 100vh; background: linear-gradient(180deg, var(--dv-bg-top), var(--dv-bg-bottom)) fixed; }
-.dv *,.dv *::before,.dv *::after { box-sizing: border-box; }
+.dv *, .dv *::before, .dv *::after { box-sizing: border-box; }
 .dv { min-height: 100vh; display: flex; flex-direction: column; background: linear-gradient(180deg, var(--dv-bg-top), var(--dv-bg-bottom)); }
 /* Reset at zero specificity, so the component classes below win. */
-.dv:where(button) { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.dv button:focus-visible,.dv a:focus-visible,.dv input:focus-visible { outline: 2px solid var(--dv-primary); outline-offset: 2px; }
-.dv [hidden] { display: none!important; }
+.dv :where(button) { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dv button:focus-visible, .dv a:focus-visible, .dv input:focus-visible { outline: 2px solid var(--dv-primary); outline-offset: 2px; }
+.dv [hidden] { display: none !important; }
 
 /* ── Top bar: title, then the transport capsule ─────────────────────────── */
 .dv-bar {
@@ -136,9 +136,9 @@ const replayViewerPage = r'''<!doctype html>
 .dv-row.dv-quiet { animation: none; }
 .dv-row.dv-user { margin-top: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .dv-row.dv-user:first-child { margin-top: 4px; }
-.dv-row.dv-proc +.dv-row.dv-proc { margin-top: 0; }
+.dv-row.dv-proc + .dv-row.dv-proc { margin-top: 0; }
 @keyframes dv-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) {.dv-row { animation: none; }.dv-caret { animation: none!important; } }
+@media (prefers-reduced-motion: reduce) { .dv-row { animation: none; } .dv-caret { animation: none !important; } }
 
 .dv-bubble { max-width: min(85%, 560px); padding: 10px 14px; border-radius: 20px; background: var(--dv-bubble); white-space: pre-wrap; overflow-wrap: anywhere; }
 .dv-shots { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 85%; }
@@ -154,31 +154,31 @@ const replayViewerPage = r'''<!doctype html>
 
 /* Replies: full-width Markdown, no frame. */
 .dv-md { overflow-wrap: anywhere; }
-.dv-md >:first-child { margin-top: 0; }
-.dv-md >:last-child { margin-bottom: 0; }
+.dv-md > :first-child { margin-top: 0; }
+.dv-md > :last-child { margin-bottom: 0; }
 .dv-md p { margin: 0 0 12px; }
-.dv-md h1,.dv-md h2,.dv-md h3,.dv-md h4,.dv-md h5,.dv-md h6 { margin: 20px 0 8px; line-height: 1.35; font-weight: 600; }
-.dv-md h1 { font-size: 22px; }.dv-md h2 { font-size: 19px; }.dv-md h3 { font-size: 17px; }.dv-md h4,.dv-md h5,.dv-md h6 { font-size: 16px; }
-.dv-md ul,.dv-md ol { margin: 0 0 12px; padding-left: 24px; }
+.dv-md h1, .dv-md h2, .dv-md h3, .dv-md h4, .dv-md h5, .dv-md h6 { margin: 20px 0 8px; line-height: 1.35; font-weight: 600; }
+.dv-md h1 { font-size: 22px; } .dv-md h2 { font-size: 19px; } .dv-md h3 { font-size: 17px; } .dv-md h4, .dv-md h5, .dv-md h6 { font-size: 16px; }
+.dv-md ul, .dv-md ol { margin: 0 0 12px; padding-left: 24px; }
 .dv-md li { margin: 2px 0; }
-.dv-md li > ul,.dv-md li > ol { margin: 2px 0 0; }
+.dv-md li > ul, .dv-md li > ol { margin: 2px 0 0; }
 .dv-md blockquote { margin: 0 0 12px; padding: 0 0 0 12px; border-left: 3px solid var(--dv-line); color: var(--dv-ink-2); }
 .dv-md hr { border: 0; border-top: 1px solid var(--dv-line); margin: 16px 0; }
 .dv-md a { color: var(--dv-primary); text-decoration: none; }
 .dv-md a:hover { text-decoration: underline; }
 .dv-md code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86em; padding: 1px 5px; border-radius: 6px; background: var(--dv-code-bg); }
 .dv-md table { border-collapse: collapse; margin: 0 0 12px; display: block; overflow-x: auto; max-width: 100%; font-size: 14px; }
-.dv-md th,.dv-md td { border: 1px solid var(--dv-line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.dv-md th, .dv-md td { border: 1px solid var(--dv-line); padding: 6px 10px; text-align: left; vertical-align: top; }
 .dv-md th { font-weight: 600; background: var(--dv-tint); }
-.dv-md.dv-math { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 14px; color: var(--dv-ink-2); }
+.dv-md .dv-math { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 14px; color: var(--dv-ink-2); }
 .dv-code { margin: 0 0 12px; border-radius: 14px; overflow: hidden; background: var(--dv-code-bg); border: 0.5px solid var(--dv-code-line); }
 .dv-code-head { display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 8px 0 14px; background: var(--dv-code-head); font-size: 12px; color: var(--dv-ink-3); }
 .dv-code-head button { height: 28px; padding: 0 8px; border-radius: 8px; font-size: 12px; color: var(--dv-ink-3); }
 .dv-code pre { margin: 0; padding: 12px 14px; overflow-x: auto; font: 13px/1.55 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .dv-code pre code { padding: 0; background: none; font-size: inherit; border-radius: 0; }
-.dv-k { color: var(--dv-hl-k); }.dv-s { color: var(--dv-hl-s); }.dv-c { color: var(--dv-hl-c); font-style: italic; }
-.dv-n { color: var(--dv-hl-n); }.dv-t { color: var(--dv-hl-t); }.dv-f { color: var(--dv-hl-f); }
-.dv-add { color: var(--dv-success); }.dv-del { color: var(--dv-danger); }
+.dv-k { color: var(--dv-hl-k); } .dv-s { color: var(--dv-hl-s); } .dv-c { color: var(--dv-hl-c); font-style: italic; }
+.dv-n { color: var(--dv-hl-n); } .dv-t { color: var(--dv-hl-t); } .dv-f { color: var(--dv-hl-f); }
+.dv-add { color: var(--dv-success); } .dv-del { color: var(--dv-danger); }
 .dv-caret { display: inline-block; width: 8px; height: 1.05em; margin-left: 2px; vertical-align: -0.15em; border-radius: 2px; background: var(--dv-primary); animation: dv-blink 1s steps(2, start) infinite; }
 @keyframes dv-blink { to { visibility: hidden; } }
 .dv-cut { margin-top: 8px; font-size: 13px; color: var(--dv-danger); }
@@ -186,13 +186,13 @@ const replayViewerPage = r'''<!doctype html>
 
 /* Process lines: thinking, tools, the folded turn. */
 .dv-line { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 0; font-size: 14px; color: var(--dv-ink-2); cursor: pointer; user-select: none; }
-.dv-line.dv-label { flex: none; }
-.dv-line.dv-detail { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dv-ink-3); }
-.dv-line.dv-detail.dv-mono { font: 13px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; }
-.dv-line.dv-state { flex: none; font-size: 12px; color: var(--dv-ink-3); }
-.dv-line.dv-state.dv-bad { color: var(--dv-danger); }
+.dv-line .dv-label { flex: none; }
+.dv-line .dv-detail { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dv-ink-3); }
+.dv-line .dv-detail.dv-mono { font: 13px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; }
+.dv-line .dv-state { flex: none; font-size: 12px; color: var(--dv-ink-3); }
+.dv-line .dv-state.dv-bad { color: var(--dv-danger); }
 .dv-chev { flex: none; width: 16px; height: 16px; fill: var(--dv-ink-3); transition: transform 0.2s ease; }
-.dv-open >.dv-line.dv-chev { transform: rotate(180deg); }
+.dv-open > .dv-line .dv-chev { transform: rotate(180deg); }
 .dv-glyph { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; }
 .dv-glyph svg { width: 13px; height: 13px; fill: currentColor; }
 .dv-spin { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--dv-tint); border-top-color: var(--dv-primary); animation: dv-rot 0.8s linear infinite; }
@@ -212,9 +212,9 @@ const replayViewerPage = r'''<!doctype html>
 .dv-bottom-inner { max-width: 744px; margin: 0 auto; display: grid; gap: 8px; }
 .dv-dock { border-radius: 20px; background: var(--dv-glass); box-shadow: var(--dv-shadow); border: 0.5px solid var(--dv-line); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); overflow: hidden; }
 .dv-dock-row { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px; font-size: 13px; cursor: pointer; }
-.dv-dock-row +.dv-dock-row { border-top: 0.5px solid var(--dv-line); }
+.dv-dock-row + .dv-dock-row { border-top: 0.5px solid var(--dv-line); }
 .dv-dock-row b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.dv-dock-row.dv-detail { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dv-ink-2); }
+.dv-dock-row .dv-detail { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dv-ink-2); }
 .dv-todos { list-style: none; margin: 0; padding: 0 14px 10px 36px; font-size: 13px; max-height: 30vh; overflow: auto; }
 .dv-todos li { padding: 3px 0; }
 .dv-todos li.dv-done { color: var(--dv-ink-3); text-decoration: line-through; }
@@ -232,13 +232,13 @@ const replayViewerPage = r'''<!doctype html>
 .dv-open-card { width: calc(100% - 32px); max-width: 440px; margin: 15vh auto 0; padding: 32px 20px 24px; border-radius: 28px; background: var(--dv-solid); box-shadow: var(--dv-shadow); border: 0.5px solid var(--dv-line); text-align: center; }
 .dv-open-card h1 { font-size: 21px; margin: 0 0 6px; font-weight: 600; }
 .dv-open-card p { margin: 0 0 20px; color: var(--dv-ink-3); font-size: 14px; }
-.dv-open-card.dv-btn { width: 100%; }
-.dv-open-card.dv-error { color: var(--dv-danger); font-size: 13px; margin: 12px 0 0; }
+.dv-open-card .dv-btn { width: 100%; }
+.dv-open-card .dv-error { color: var(--dv-danger); font-size: 13px; margin: 12px 0 0; }
 .dv-drop { position: fixed; inset: 12px; z-index: 30; border-radius: 28px; border: 2px dashed var(--dv-primary); background: color-mix(in srgb, var(--dv-bg-top) 85%, transparent); display: grid; place-items: center; font-size: 17px; font-weight: 600; color: var(--dv-primary); pointer-events: none; }
 
 @media (max-width: 380px) {
-.dv-time { min-width: 0; font-size: 11px; }
-.dv-transport { gap: 6px; }
+  .dv-time { min-width: 0; font-size: 11px; }
+  .dv-transport { gap: 6px; }
 }</style>
 </head>
 <body class="dv-page">
@@ -248,7 +248,7 @@ const replayViewerPage = r'''<!doctype html>
 // three ways a conversation arrives ([boot]):
 //
 //   - a `.dshgo` file picked or dropped on the landing page (site/share/);
-//   - the app's "Export as Web Page": this script inlined into one self-contained
+//   - the app's "Export as web page": this script inlined into one self-contained
 //     page with the file in it (app/tool/make_replay_viewer.py →
 //     app/lib/share_code/replay_viewer.g.dart);
 //   - a hosted link `https://<host>/c/<id>#k=<key>`: the page fetches
@@ -263,70 +263,70 @@ const replayViewerPage = r'''<!doctype html>
 
 (function (root) {
   // A non-browser runtime may expose a default navigator; keep tests in Chinese.
-  var browserLanguage = typeof document!== 'undefined' && typeof navigator!== 'undefined'? navigator.language || '': '';
-  var lang =!browserLanguage || /^zh/i.test(browserLanguage)? 'zh': 'en';
-  if (typeof document!== 'undefined' && document.documentElement) document.documentElement.lang = lang === 'zh'? 'zh-CN': 'en';
+  var browserLanguage = typeof document !== 'undefined' && typeof navigator !== 'undefined' ? navigator.language || '' : '';
+  var lang = !browserLanguage || /^zh/i.test(browserLanguage) ? 'zh' : 'en';
+  if (typeof document !== 'undefined' && document.documentElement) document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   var I18N = {
     "zh": {
-      "chat": "Chat",
+      "chat": "Dialogue",
       "copy": "Copy",
       "copied": "Copied",
-      "allText": "All text",
-      "progress": "Replay progress",
+      "allText": "Full Text",
+      "progress": "Playback progress",
       "speed": "Speed",
-      "openApp": "Open in dsh-go",
+      "openApp": "Open with dsh-go",
       "download": "Download dsh-go",
-      "saveChat": "Save as chat file",
+      "saveChat": "Save as conversation file",
       "pause": "Pause",
       "replay": "Replay",
       "play": "Play",
-      "goalResume": "Resume goal",
+      "goalResume": "Resume target",
       "schedule": "Scheduled task",
       "auto": "Auto",
       "image": "Image",
       "thinkingActive": "Thinking",
       "thinking": "Thinking",
       "interrupted": "Interrupted",
-      "declined": "Declined",
+      "declined": "Rejected",
       "failed": "Failed",
-      "cancelled": "Cancelled",
+      "cancelled": "Canceled",
       "outputCut": "Output (truncated)",
       "output": "Output",
       "stopped": "Stopped",
       "error": "Something went wrong",
       "completed": "Completed",
       "allDone": "All done",
-      "now": "Now: ",
-      "next": "Next: ",
-      "goal": "Goal",
+      "now": "Doing:",
+      "next": "Next:",
+      "goal": "Target",
       "paused": "Paused",
       "blocked": "Blocked",
       "achieved": "Achieved",
       "pickFile": "Choose file",
-      "viewChat": "View chat",
-      "pickHint": "Choose or drop a.dshgo file",
+      "viewChat": "View conversation",
+      "pickHint": "Select or drag in a.dshgo file",
       "fileTooLarge": "File too large",
-      "drop": "Drop to open",
+      "drop": "Release to open",
       "opening": "Opening...",
-      "errorNewer": "Update dsh-go to open this",
-      "errorBrowser": "This browser can't open it. Try a newer browser",
-      "errorKind": "This isn't a chat file",
-      "errorGone": "The link has expired or was deleted",
-      "errorNetwork": "Couldn't open it. Check your network and try again",
-      "errorKey": "The link is incomplete",
-      "errorFormat": "This file is incomplete or damaged",
-      "seconds": "{n} s",
-      "minutes": "{n} min",
-      "hours": "{n} h",
-      "date": "{year}-{month}-{day}",
-      "turnRangeOne": "Turn {from} of {total}",
+      "errorNewer": "Update dsh-go to open",
+      "errorBrowser": "This browser can't open it; try a newer version",
+      "errorKind": "This is not a conversation file",
+      "errorGone": "The link has expired or been deleted",
+      "errorNetwork": "Could not open; check your network and try again",
+      "errorKey": "Incomplete link",
+      "errorFormat": "This file is incomplete or corrupted",
+      "seconds": "{n} seconds",
+      "minutes": "{n} minutes",
+      "hours": "{n} hours",
+      "date": "{month} {day}, {year}",
+      "turnRangeOne": "Round {from} of {total}",
       "turnRange": "Turns {from}–{to} of {total}",
       "steps": "{n} steps",
       "toolCalls": "{n} tool calls",
       "messages": "{n} messages",
-      "thoughts": "{n} thoughts",
+      "thoughts": "{n} thought segments",
       "tokenCount": "{count} tokens",
-      "viewerTitle": "View chat · dsh-go"
+      "viewerTitle": "View conversation · dsh-go"
     },
     "en": {
       "chat": "Chat",
@@ -345,7 +345,7 @@ const replayViewerPage = r'''<!doctype html>
       "schedule": "Automation",
       "auto": "Automatic",
       "image": "Image",
-      "thinkingActive": "Thinking...",
+      "thinkingActive": "Thinking…",
       "thinking": "Thinking",
       "interrupted": "Interrupted",
       "declined": "Declined",
@@ -365,15 +365,15 @@ const replayViewerPage = r'''<!doctype html>
       "achieved": "Achieved",
       "pickFile": "Choose file",
       "viewChat": "View chat",
-      "pickHint": "Choose or drop a.dshgo file",
+      "pickHint": "Choose or drop a .dshgo file",
       "fileTooLarge": "File is too large",
       "drop": "Drop to open",
-      "opening": "Opening...",
+      "opening": "Opening…",
       "errorNewer": "Update dsh-go to open this",
-      "errorBrowser": "Can't open this in your browser. Try a newer one.",
-      "errorKind": "This isn't a chat file",
+      "errorBrowser": "Can’t open this in your browser. Try a newer one.",
+      "errorKind": "This isn’t a chat file",
       "errorGone": "This link has expired or was deleted",
-      "errorNetwork": "Couldn't open. Check your network and try again.",
+      "errorNetwork": "Couldn’t open. Check your network and try again.",
       "errorKey": "This link is incomplete",
       "errorFormat": "This file is incomplete or damaged",
       "seconds": "{n} s",
@@ -409,7 +409,7 @@ const replayViewerPage = r'''<!doctype html>
   function tr(key, values) {
     var value = I18N[lang][key];
     values = values || {};
-    if (typeof value === 'object') value = value[values.n === 1? 'one': 'other'];
+    if (typeof value === 'object') value = value[values.n === 1 ? 'one' : 'other'];
     return value.replace(/\{(\w+)\}/g, function (_, name) { return values[name]; });
   }
 
@@ -469,7 +469,7 @@ const replayViewerPage = r'''<!doctype html>
     return out;
   }
 
-  function canHash() { return!!(root.crypto && root.crypto.subtle); }
+  function canHash() { return !!(root.crypto && root.crypto.subtle); }
 
   async function sha256(bytes) { return new Uint8Array(await root.crypto.subtle.digest('SHA-256', bytes)); }
 
@@ -480,36 +480,36 @@ const replayViewerPage = r'''<!doctype html>
     opts = opts || {};
     if (typeof DecompressionStream === 'undefined') throw new Error('browser');
     var parts = String(code).trim().split('.');
-    if (parts.length!== 2 ||!parts[0] ||!/^[A-Za-z0-9_-]{8}$/.test(parts[1])) throw new Error('format');
+    if (parts.length !== 2 || !parts[0] || !/^[A-Za-z0-9_-]{8}$/.test(parts[1])) throw new Error('format');
     var body = await inflate(b64urlToBytes(parts[0]), MAX_BODY);
     if (canHash()) {
-      if (bytesToB64url((await sha256(body)).slice(0, 6))!== parts[1]) throw new Error('format');
+      if (bytesToB64url((await sha256(body)).slice(0, 6)) !== parts[1]) throw new Error('format');
     } else if (!opts.trust) {
       throw new Error('browser');
     }
     var json;
     try { json = JSON.parse(new TextDecoder().decode(body)); } catch (e) { throw new Error('format'); }
-    if (!json || typeof json!== 'object' || Array.isArray(json)) throw new Error('format');
-    if (body.length > MAX_SMALL_BODY && json.kind!== 'conversation') throw new Error('format');
+    if (!json || typeof json !== 'object' || Array.isArray(json)) throw new Error('format');
+    if (body.length > MAX_SMALL_BODY && json.kind !== 'conversation') throw new Error('format');
     return json;
   }
 
   /** A `.dshgo` file's text (or a bare code): {code, kind, name, assets}. */
   function readEnvelope(text) {
     var t = String(text).trim();
-    if (t.charAt(0)!== '{') return { code: t, assets: null };
+    if (t.charAt(0) !== '{') return { code: t, assets: null };
     var json;
     try { json = JSON.parse(t); } catch (e) { throw new Error('format'); }
-    if (!json || typeof json.dshgo!== 'number' || typeof json.code!== 'string') throw new Error('format');
+    if (!json || typeof json.dshgo !== 'number' || typeof json.code !== 'string') throw new Error('format');
     return {
       code: json.code,
-      kind: typeof json.kind === 'string'? json.kind: null,
-      name: typeof json.name === 'string'? json.name: null,
-      assets: json.assets && typeof json.assets === 'object'? json.assets: null
+      kind: typeof json.kind === 'string' ? json.kind : null,
+      name: typeof json.name === 'string' ? json.name : null,
+      assets: json.assets && typeof json.assets === 'object' ? json.assets : null
     };
   }
 
-  function num(v) { return typeof v === 'number' && isFinite(v) && v >= 0? Math.round(v): null; }
+  function num(v) { return typeof v === 'number' && isFinite(v) && v >= 0 ? Math.round(v) : null; }
 
   // Keep the UTF-16 budget without cutting a valid surrogate pair.
   function textPrefix(v, end) {
@@ -520,19 +520,19 @@ const replayViewerPage = r'''<!doctype html>
   }
 
   function str(v, max) {
-    if (typeof v!== 'string' ||!v) return null;
-    return v.length <= max? v: textPrefix(v, max) + '...';
+    if (typeof v !== 'string' || !v) return null;
+    return v.length <= max ? v : textPrefix(v, max) + '…';
   }
 
   function line(v, max) {
-    if (typeof v!== 'string') return null;
+    if (typeof v !== 'string') return null;
     var t = v.replace(/\s+/g, ' ').trim();
     if (!t) return null;
-    return t.length <= max? t: textPrefix(t, max - 1) + '...';
+    return t.length <= max ? t : textPrefix(t, max - 1) + '…';
   }
 
   function readEntry(e) {
-    if (!e || typeof e!== 'object') throw new Error('format');
+    if (!e || typeof e !== 'object') throw new Error('format');
     var t = num(e.t) || 0;
     var d = num(e.d);
     switch (e.type) {
@@ -540,10 +540,10 @@ const replayViewerPage = r'''<!doctype html>
       case 'user':
         return {
           type: 'user', t: t, text: str(e.text, MAX_TEXT) || '', source: str(e.source, 32),
-          images: (Array.isArray(e.images)? e.images.slice(0, 20): []).filter(function (i) {
+          images: (Array.isArray(e.images) ? e.images.slice(0, 20) : []).filter(function (i) {
             return i && typeof i.id === 'string' && /^[A-Za-z0-9_-]{8,32}$/.test(i.id);
           }).map(function (i) { return { id: i.id, w: num(i.w), h: num(i.h), name: str(i.name, 200) }; }),
-          files: (Array.isArray(e.files)? e.files.slice(0, 20): []).filter(function (f) {
+          files: (Array.isArray(e.files) ? e.files.slice(0, 20) : []).filter(function (f) {
             return f && str(f.name, 200);
           }).map(function (f) { return { name: str(f.name, 200), size: num(f.size) }; })
         };
@@ -552,42 +552,42 @@ const replayViewerPage = r'''<!doctype html>
       case 'tool':
         return {
           type: 'tool', t: t, d: d, name: str(e.name, 80) || 'tool', summary: str(e.summary, 500) || '', verb: str(e.verb, 40),
-          status: ({ failed: 1, denied: 1, cancelled: 1 })[e.status]? e.status: 'ok',
+          status: ({ failed: 1, denied: 1, cancelled: 1 })[e.status] ? e.status : 'ok',
           result: str(e.result, MAX_TOOL_TEXT), more: num(e.more) || 0, error: str(e.error, 2000),
-          args: e.args && typeof e.args === 'object' &&!Array.isArray(e.args)? e.args: {}
+          args: e.args && typeof e.args === 'object' && !Array.isArray(e.args) ? e.args : {}
         };
       case 'notice': return { type: 'notice', t: t, kind: str(e.kind, 32) || 'error', text: str(e.text, 4000) || '' };
       case 'todos':
         return {
           type: 'todos', t: t,
-          items: (Array.isArray(e.items)? e.items.slice(0, 200): []).filter(function (i) { return i && str(i.text, 500); })
-.map(function (i) { return { text: str(i.text, 500), status: str(i.status, 20) || 'pending' }; })
+          items: (Array.isArray(e.items) ? e.items.slice(0, 200) : []).filter(function (i) { return i && str(i.text, 500); })
+            .map(function (i) { return { text: str(i.text, 500), status: str(i.status, 20) || 'pending' }; })
         };
       case 'goal': return { type: 'goal', t: t, text: str(e.text, 4000), phase: str(e.phase, 20) };
-      case 'command': return { type: 'command', t: t, line: str(e.line, 2000) || '/', ok: e.ok!== false, text: str(e.text, 8000) };
+      case 'command': return { type: 'command', t: t, line: str(e.line, 2000) || '/', ok: e.ok !== false, text: str(e.text, 8000) };
       default: return null;
     }
   }
 
   /** Validates a decoded conversation body (as ConversationShare.fromJson). */
   function readConversation(json) {
-    if (typeof json.v!== 'number' || json.v < 1) throw new Error('format');
+    if (typeof json.v !== 'number' || json.v < 1) throw new Error('format');
     if (json.v > BODY_VERSION) throw new Error('newer');
-    if (json.kind!== 'conversation') throw new Error('kind');
-    if (typeof json.schema!== 'number' || json.schema < 1) throw new Error('format');
+    if (json.kind !== 'conversation') throw new Error('kind');
+    if (typeof json.schema !== 'number' || json.schema < 1) throw new Error('format');
     if (json.schema > SCHEMA) throw new Error('newer');
-    var start = typeof json.start === 'string'? Date.parse(json.start): NaN;
+    var start = typeof json.start === 'string' ? Date.parse(json.start) : NaN;
     if (isNaN(start)) throw new Error('format');
     if (!Array.isArray(json.entries) || json.entries.length > MAX_ENTRIES) throw new Error('format');
     var entries = [];
     json.entries.forEach(function (e) { var r = readEntry(e); if (r) entries.push(r); });
-    var range = json.range && num(json.range.from) && num(json.range.to) && num(json.range.of)? json.range: null;
+    var range = json.range && num(json.range.from) && num(json.range.to) && num(json.range.of) ? json.range : null;
     return {
       title: line(json.title, 120) || tr('chat'),
       model: line(json.model, 80),
       app: line(json.app, 40),
       start: start,
-      created: typeof json.created === 'string'? Date.parse(json.created): NaN,
+      created: typeof json.created === 'string' ? Date.parse(json.created) : NaN,
       range: range,
       entries: entries
     };
@@ -604,11 +604,11 @@ const replayViewerPage = r'''<!doctype html>
     for (var k = 0; k < ids.length; k++) {
       var id = ids[k];
       var a = raw[id];
-      if (!wanted[id] ||!a ||!IMAGE_TYPES[a.type] || typeof a.data!== 'string') continue;
+      if (!wanted[id] || !a || !IMAGE_TYPES[a.type] || typeof a.data !== 'string') continue;
       var bytes;
       try { bytes = b64ToBytes(a.data); } catch (e) { continue; }
       if (canHash()) {
-        if (bytesToB64url((await sha256(bytes)).slice(0, 9))!== id) continue;
+        if (bytesToB64url((await sha256(bytes)).slice(0, 9)) !== id) continue;
       } else if (!(opts && opts.trust)) {
         continue;
       }
@@ -635,11 +635,11 @@ const replayViewerPage = r'''<!doctype html>
   async function decryptHosted(buffer, keyText) {
     var bytes = new Uint8Array(buffer);
     if (bytes.length < 4 + 12 + 16) throw new Error('format');
-    for (var i = 0; i < 4; i++) if (bytes[i]!== MAGIC[i]) throw new Error('format');
+    for (var i = 0; i < 4; i++) if (bytes[i] !== MAGIC[i]) throw new Error('format');
     if (!canHash() || typeof DecompressionStream === 'undefined') throw new Error('browser');
     var raw;
     try { raw = b64urlToBytes(String(keyText || '')); } catch (e) { throw new Error('key'); }
-    if (raw.length!== 32) throw new Error('key');
+    if (raw.length !== 32) throw new Error('key');
     var key = await root.crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['decrypt']);
     var plain;
     try {
@@ -687,10 +687,10 @@ const replayViewerPage = r'''<!doctype html>
     turnTail: 150
   };
 
-  function clamp(v, lo, hi) { return v < lo? lo: (v > hi? hi: v); }
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
   function chars(s) {
     var n = 0;
-    for (var i = 0; s && i < s.length; n++) i += s.codePointAt(i) > 0xffff? 2: 1;
+    for (var i = 0; s && i < s.length; n++) i += s.codePointAt(i) > 0xffff ? 2 : 1;
     return n;
   }
 
@@ -700,7 +700,7 @@ const replayViewerPage = r'''<!doctype html>
     return Math.min(cap, PACE.gapKnee + (g - PACE.gapKnee) * PACE.gapRate);
   }
 
-  function origRun(e) { return (e.type === 'reply' || e.type === 'tool')? (e.d || 0): 0; }
+  function origRun(e) { return (e.type === 'reply' || e.type === 'tool') ? (e.d || 0) : 0; }
 
   function durations(e) {
     if (e.type === 'reply') {
@@ -708,10 +708,10 @@ const replayViewerPage = r'''<!doctype html>
       var thinkChars = chars(e.think);
       var total = textChars + thinkChars;
       if (total === 0) return [0, 0];
-      var orig = e.d!= null? e.d: total / PACE.assumedCps * 1000;
+      var orig = e.d != null ? e.d : total / PACE.assumedCps * 1000;
       var thinkOrig = orig * thinkChars / total;
       var textOrig = orig - thinkOrig;
-      var think = thinkChars === 0? 0: clamp(thinkOrig, PACE.minThinking, PACE.maxThinking);
+      var think = thinkChars === 0 ? 0 : clamp(thinkOrig, PACE.minThinking, PACE.maxThinking);
       if (textChars === 0) return [think, 0];
       var fastest = textChars / PACE.fastestCps * 1000;
       var slowest = textChars / PACE.slowestCps * 1000;
@@ -720,7 +720,7 @@ const replayViewerPage = r'''<!doctype html>
     }
     if (e.type === 'tool') {
       if (e.d == null) return [0, PACE.assumedTool];
-      var r = e.d <= PACE.toolKnee? e.d: PACE.toolKnee + (e.d - PACE.toolKnee) * PACE.toolRate;
+      var r = e.d <= PACE.toolKnee ? e.d : PACE.toolKnee + (e.d - PACE.toolKnee) * PACE.toolRate;
       return [0, clamp(r, PACE.minTool, PACE.maxTool)];
     }
     return [0, 0];
@@ -735,24 +735,24 @@ const replayViewerPage = r'''<!doctype html>
       var dur = durations(e);
       var start;
       if (i === 0) start = 0;
-      else if (t >= lastEndOrig) start = lastEndV + gap(t - lastEndOrig, e.type === 'user' || e.type === 'turn'? PACE.maxGapBeforePrompt: PACE.maxGap);
+      else if (t >= lastEndOrig) start = lastEndV + gap(t - lastEndOrig, e.type === 'user' || e.type === 'turn' ? PACE.maxGapBeforePrompt : PACE.maxGap);
       else start = prevStartV + clamp(t - prevStartOrig, PACE.minStagger, PACE.maxStagger);
       start = Math.max(start, prevStartV);
       var beat = { start: start, think: start + dur[0], end: start + dur[0] + dur[1] };
       beats.push(beat);
       prevStartOrig = t;
       prevStartV = start;
-      if (e.type!== 'turn') {
+      if (e.type !== 'turn') {
         lastEndOrig = Math.max(lastEndOrig, t + origRun(e));
         lastEndV = Math.max(lastEndV, beat.end);
       }
     });
     var turnEnds = {};
     entries.forEach(function (e, i) {
-      if (e.type!== 'turn' || e.d == null) return;
+      if (e.type !== 'turn' || e.d == null) return;
       var close = e.t + e.d;
       var end = beats[i].start;
-      for (var j = i + 1; j < entries.length && entries[j].type!== 'turn'; j++) {
+      for (var j = i + 1; j < entries.length && entries[j].type !== 'turn'; j++) {
         if (entries[j].t > close) break;
         end = Math.max(end, beats[j].end);
       }
@@ -769,18 +769,18 @@ const replayViewerPage = r'''<!doctype html>
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
-    if (text!= null) n.textContent = text;
+    if (text != null) n.textContent = text;
     return n;
   }
 
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var ICONS = {
-    play: 'M8 5.6v12.8c0.8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.3 0-1.7l-10-6.4C8.9 4.3 8 4.8 8 5.6Z',
+    play: 'M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.3 0-1.7l-10-6.4C8.9 4.3 8 4.8 8 5.6Z',
     pause: 'M7 5h3a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm7 0h3a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z',
     replay: 'M12 5a7 7 0 1 1-7 7 1 1 0 1 1 2 0 5 5 0 1 0 1.6-3.7l1.1 1.1A.6.6 0 0 1 9.3 10.4H5.6A.6.6 0 0 1 5 9.8V6.1a.6.6 0 0 1 1-.4l1.2 1.2A7 7 0 0 1 12 5Z',
     chevron: 'M6.3 9.3a1 1 0 0 1 1.4 0L12 13.6l4.3-4.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 0-1.4Z',
     check: 'M9.5 16.2 5.8 12.5a1 1 0 0 0-1.4 1.4l4.4 4.4a1 1 0 0 0 1.4 0l9.6-9.6a1 1 0 0 0-1.4-1.4l-8.9 8.9Z',
-    think: 'M12 3a6 6 0 0 0-3.6 10.8c.4.3.6.8.6 1.3V16a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-.9c0-.5.2-1.6-1.3A6 6 0 0 0 12 3Zm-2 16a1 1 0 0 0 0 2h4a1 1 0 0 0 0-2h-4Z',
+    think: 'M12 3a6 6 0 0 0-3.6 10.8c.4.3.6.8.6 1.3V16a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-.9c0-.5.2-1 .6-1.3A6 6 0 0 0 12 3Zm-2 16a1 1 0 0 0 0 2h4a1 1 0 0 0 0-2h-4Z',
     terminal: 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2.3 4.3a1 1 0 0 0 0 1.4L9.6 12l-2.3 2.3a1 1 0 1 0 1.4 1.4l3-3a1 1 0 0 0 0-1.4l-3-3a1 1 0 0 0-1.4 0ZM13 14a1 1 0 0 0 0 2h4a1 1 0 0 0 0-2h-4Z',
     read: 'M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 9a1 1 0 0 0 0 2h6a1 1 0 0 0 0-2H9Zm0 4a1 1 0 0 0 0 2h4a1 1 0 0 0 0-2H9Z',
     edit: 'M16.6 3.6a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8L9.8 18 5 19l1-4.8L16.6 3.6Z',
@@ -821,7 +821,7 @@ const replayViewerPage = r'''<!doctype html>
       else if (m[3] || m[4]) { var b = el('strong'); inline(m[3] || m[4], b); parent.appendChild(b); }
       else if (m[5]) { var s = el('del'); inline(m[5], s); parent.appendChild(s); }
       else if (m[6] || m[7]) {
-        if (m[7] && m[0].charAt(0)!== '_') parent.appendChild(document.createTextNode(m[0].charAt(0)));
+        if (m[7] && m[0].charAt(0) !== '_') parent.appendChild(document.createTextNode(m[0].charAt(0)));
         var i = el('em'); inline(m[6] || m[7], i); parent.appendChild(i);
       }
       else if (m[8]) {
@@ -850,11 +850,11 @@ const replayViewerPage = r'''<!doctype html>
   function paragraph(lines, parent) {
     var p = el('p');
     lines.forEach(function (l, i) {
-      if (i > 0) p.appendChild(/ {2}$|\\$/.test(lines[i - 1])? el('br'): document.createTextNode('\n'));
+      if (i > 0) p.appendChild(/ {2}$|\\$/.test(lines[i - 1]) ? el('br') : document.createTextNode('\n'));
       if (i + 1 < lines.length) l = l.replace(/\\$/, '');
       var end = l.length;
       while (end > 0 && l.charAt(end - 1) === ' ') end--;
-      inline(l.length - end > 1? l.slice(0, end): l, p);
+      inline(l.length - end > 1 ? l.slice(0, end) : l, p);
     });
     parent.appendChild(p);
   }
@@ -863,7 +863,7 @@ const replayViewerPage = r'''<!doctype html>
     var t = row.trim().replace(/^\|/, '').replace(/\|$/, '');
     var cells = [], at = 0;
     for (var i = 0; i < t.length; i++) {
-      if (t.charAt(i) === '|' && t.charAt(i - 1)!== '\\') {
+      if (t.charAt(i) === '|' && t.charAt(i - 1) !== '\\') {
         cells.push(t.slice(at, i));
         at = i + 1;
       }
@@ -895,13 +895,13 @@ const replayViewerPage = r'''<!doctype html>
     lines.forEach(function (item) {
       while (stack.length && item.indent < stack[stack.length - 1].indent) stack.pop();
       var top = stack[stack.length - 1];
-      if (top && item.indent === top.indent && (top.el.tagName === 'OL')!== item.ordered) {
+      if (top && item.indent === top.indent && (top.el.tagName === 'OL') !== item.ordered) {
         stack.pop();
         top = stack[stack.length - 1];
       }
       if (!top || item.indent > top.indent) {
-        var listEl = el(item.ordered? 'ol': 'ul');
-        if (item.ordered && item.start!== 1) listEl.start = item.start;
+        var listEl = el(item.ordered ? 'ol' : 'ul');
+        if (item.ordered && item.start !== 1) listEl.start = item.start;
         if (top && top.lastLi) top.lastLi.appendChild(listEl); else parent.appendChild(listEl);
         top = { indent: item.indent, el: listEl, lastLi: null };
         stack.push(top);
@@ -926,7 +926,7 @@ const replayViewerPage = r'''<!doctype html>
   /** What closes the code fence [line] opens (marker, length and indentation), or null. */
   function fenceCloser(line) {
     var fence = /^\s{0,3}(`{3,}|~{3,})/.exec(line);
-    if (!fence || (fence[1].charAt(0) === '`' && line.indexOf('`', fence[0].length)!== -1)) return null;
+    if (!fence || (fence[1].charAt(0) === '`' && line.indexOf('`', fence[0].length) !== -1)) return null;
     var closing = new RegExp('^' + fence[1].charAt(0) + '{' + fence[1].length + ',}$');
     var maxIndent = Math.max(3, indentWidth(line));
     return function (candidate) { return closing.test(candidate.trim()) && indentWidth(candidate) <= maxIndent; };
@@ -936,7 +936,7 @@ const replayViewerPage = r'''<!doctype html>
   function headingText(s) {
     var t = s.trim(), k = t.length;
     while (k && t.charAt(k - 1) === '#') k--;
-    return k === 0 || /\s/.test(t.charAt(k - 1))? t.slice(0, k).trim(): t;
+    return k === 0 || /\s/.test(t.charAt(k - 1)) ? t.slice(0, k).trim() : t;
   }
 
   function tableSeparator(line) {
@@ -960,7 +960,7 @@ const replayViewerPage = r'''<!doctype html>
         var lang = (fence[2] || '').toLowerCase();
         var body = [];
         i++;
-        while (i < lines.length &&!closing(lines[i])) {
+        while (i < lines.length && !closing(lines[i])) {
           body.push(lines[i]);
           i++;
         }
@@ -973,7 +973,7 @@ const replayViewerPage = r'''<!doctype html>
         flush();
         var math = [];
         i++;
-        while (i < lines.length &&!/^\s*\$\$\s*$/.test(lines[i])) { math.push(lines[i]); i++; }
+        while (i < lines.length && !/^\s*\$\$\s*$/.test(lines[i])) { math.push(lines[i]); i++; }
         i++;
         var mp = el('p', 'dv-math', math.join('\n'));
         mp.style.whiteSpace = 'pre-wrap';
@@ -1008,7 +1008,7 @@ const replayViewerPage = r'''<!doctype html>
         while (i < lines.length) {
           var m = /^(\s*)([-*+]|(\d{1,9})[.)])\s+(.*)$/.exec(lines[i]);
           if (m) {
-            items.push({ indent: m[1].replace(/\t/g, '    ').length, ordered:!!m[3], start: m[3]? parseInt(m[3], 10): 1, text: m[4] });
+            items.push({ indent: m[1].replace(/\t/g, '    ').length, ordered: !!m[3], start: m[3] ? parseInt(m[3], 10) : 1, text: m[4] });
             i++;
           } else if (lines[i].trim() && /^\s{2,}/.test(lines[i]) && items.length) {
             items[items.length - 1].text += ' ' + lines[i].trim();
@@ -1080,22 +1080,22 @@ const replayViewerPage = r'''<!doctype html>
     if (lang === 'diff' || lang === 'patch') {
       code.split('\n').forEach(function (l, i) {
         if (i > 0) parent.appendChild(document.createTextNode('\n'));
-        var cls = /^\+(?!\+\+)/.test(l)? 'dv-add': /^-(?!--)/.test(l)? 'dv-del': /^@@/.test(l)? 'dv-t': null;
-        parent.appendChild(cls? el('span', cls, l): document.createTextNode(l));
+        var cls = /^\+(?!\+\+)/.test(l) ? 'dv-add' : /^-(?!--)/.test(l) ? 'dv-del' : /^@@/.test(l) ? 'dv-t' : null;
+        parent.appendChild(cls ? el('span', cls, l) : document.createTextNode(l));
       });
       return;
     }
     if (!family || code.length > 60000) { parent.textContent = code; return; }
     var hash = family === 'py' || family === 'sh' || family === 'yaml';
-    var slash = family!== 'py' && family!== 'sh' && family!== 'yaml' && family!== 'sql';
+    var slash = family !== 'py' && family !== 'sh' && family !== 'yaml' && family !== 'sql';
     var words = Object.create(null);
     (KW[family] || '').split(' ').forEach(function (w) { words[w] = 1; });
     var ci = family === 'sql';
     var re = new RegExp([
-      slash? '\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?(?:\\*\\/|$)': null,
-      hash? '#[^\\n]*': null,
-      family === 'sql'? '--[^\\n]*': null,
-      family === 'py'? '"""[\\s\\S]*?(?:"""|$)|\'\'\'[\\s\\S]*?(?:\'\'\'|$)': null,
+      slash ? '\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?(?:\\*\\/|$)' : null,
+      hash ? '#[^\\n]*' : null,
+      family === 'sql' ? '--[^\\n]*' : null,
+      family === 'py' ? '"""[\\s\\S]*?(?:"""|$)|\'\'\'[\\s\\S]*?(?:\'\'\'|$)' : null,
       '"(?:[^"\\\\\\n]|\\\\.)*"?|\'(?:[^\'\\\\\\n]|\\\\.)*\'?|`(?:[^`\\\\]|\\\\.)*`?',
       '\\b\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?\\b|\\b0x[\\da-fA-F]+\\b',
       '[A-Za-z_$][\\w$]*'
@@ -1110,11 +1110,11 @@ const replayViewerPage = r'''<!doctype html>
       if ((slash && (t.indexOf('//') === 0 || t.indexOf('/*') === 0)) || (hash && c0 === '#') || (family === 'sql' && t.indexOf('--') === 0)) cls = 'dv-c';
       else if (c0 === '"' || c0 === "'" || c0 === '`') cls = 'dv-s';
       else if (/^\d|^0x/.test(t)) cls = 'dv-n';
-      else if (words[ci? t.toLowerCase(): t]) cls = 'dv-k';
+      else if (words[ci ? t.toLowerCase() : t]) cls = 'dv-k';
       else if (LIT[t]) cls = 'dv-n';
-      else if (/^[A-Z]/.test(t) && family!== 'sh') cls = 'dv-t';
+      else if (/^[A-Z]/.test(t) && family !== 'sh') cls = 'dv-t';
       else if (code.charAt(re.lastIndex) === '(') cls = 'dv-f';
-      parent.appendChild(cls? el('span', cls, t): document.createTextNode(t));
+      parent.appendChild(cls ? el('span', cls, t) : document.createTextNode(t));
       at = re.lastIndex;
     }
     if (at < code.length) parent.appendChild(document.createTextNode(code.slice(at)));
@@ -1127,7 +1127,7 @@ const replayViewerPage = r'''<!doctype html>
     var copy = el('button', null, tr('copy'));
     copy.type = 'button';
     copy.addEventListener('click', function () {
-      if (typeof navigator!== 'undefined' && navigator.clipboard) navigator.clipboard.writeText(code).then(function () {
+      if (typeof navigator !== 'undefined' && navigator.clipboard) navigator.clipboard.writeText(code).then(function () {
         copy.textContent = tr('copied');
         setTimeout(function () { copy.textContent = tr('copy'); }, 1400);
       }, function () {});
@@ -1159,7 +1159,7 @@ const replayViewerPage = r'''<!doctype html>
     var s = Math.max(0, Math.round(ms / 1000));
     var m = Math.floor(s / 60);
     s %= 60;
-    return m + ':' + (s < 10? '0': '') + s;
+    return m + ':' + (s < 10 ? '0' : '') + s;
   }
 
   function span(ms) {
@@ -1168,28 +1168,28 @@ const replayViewerPage = r'''<!doctype html>
     var m = Math.round(s / 60);
     if (m < 60) return tr('minutes', {n: m});
     var h = Math.floor(m / 60);
-    return tr('hours', {n: h}) + (m % 60? ' ' + tr('minutes', {n: m % 60}): '');
+    return tr('hours', {n: h}) + (m % 60 ? ' ' + tr('minutes', {n: m % 60}) : '');
   }
 
   function tokens(n) {
     if (n < 1000) return n + '';
-    if (n < 1000000) return (n / 1000).toFixed(n < 10000? 1: 0).replace(/\.0$/, '') + 'k';
+    if (n < 1000000) return (n / 1000).toFixed(n < 10000 ? 1 : 0).replace(/\.0$/, '') + 'k';
     return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
   }
 
   function bytes(n) {
     if (n == null) return '';
     if (n < 1024) return n + ' B';
-    if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240? 1: 0).replace(/\.0$/, '') + ' KB';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0).replace(/\.0$/, '') + ' KB';
     return (n / 1024 / 1024).toFixed(1).replace(/\.0$/, '') + ' MB';
   }
 
   function prefix(text, f) {
     if (f >= 1) return text;
-    if (f <= 0 ||!text) return '';
+    if (f <= 0 || !text) return '';
     var n = Math.floor(chars(text) * f);
     var end = 0;
-    for (var i = 0; i < n; i++) end += text.codePointAt(end) > 0xffff? 2: 1;
+    for (var i = 0; i < n; i++) end += text.codePointAt(end) > 0xffff ? 2 : 1;
     return text.slice(0, end);
   }
 
@@ -1226,12 +1226,12 @@ const replayViewerPage = r'''<!doctype html>
     var sub = el('div', 'dv-sub');
     var subParts = [];
     var started = new Date(conv.start);
-    subParts.push(lang === 'zh'? tr('date', {year: started.getFullYear(), month: started.getMonth() + 1, day: started.getDate()}): started.toLocaleDateString('en', {year: 'numeric', month: 'short', day: 'numeric'}));
+    subParts.push(lang === 'zh' ? tr('date', {year: started.getFullYear(), month: started.getMonth() + 1, day: started.getDate()}) : started.toLocaleDateString('en', {year: 'numeric', month: 'short', day: 'numeric'}));
     if (conv.model) subParts.push(modelName(conv.model));
     var last = 0;
     entries.forEach(function (e) { last = Math.max(last, e.t + (e.d || 0)); });
     if (last > 0) subParts.push(span(last));
-    if (conv.range) subParts.push(tr(conv.range.to === conv.range.from? 'turnRangeOne': 'turnRange', {from: conv.range.from, to: conv.range.to, total: conv.range.of}));
+    if (conv.range) subParts.push(tr(conv.range.to === conv.range.from ? 'turnRangeOne' : 'turnRange', {from: conv.range.from, to: conv.range.to, total: conv.range.of}));
     sub.textContent = subParts.join(' · ');
     headText.appendChild(title);
     headText.appendChild(sub);
@@ -1278,8 +1278,8 @@ const replayViewerPage = r'''<!doctype html>
       open.href = opts.appLink;
       actions.appendChild(open);
     }
-    if (opts.download!== false) {
-      var dl = el('a', 'dv-btn ' + (opts.appLink? 'dv-secondary': 'dv-primary'), tr('download'));
+    if (opts.download !== false) {
+      var dl = el('a', 'dv-btn ' + (opts.appLink ? 'dv-secondary' : 'dv-primary'), tr('download'));
       dl.href = opts.download || 'https://github.com/ccch1mneyyy/dsh-go/releases/latest';
       dl.rel = 'noopener';
       dl.target = '_blank';
@@ -1322,33 +1322,33 @@ const replayViewerPage = r'''<!doctype html>
 
     function setPlayIcon() {
       playBtn.textContent = '';
-      var ended = now >= duration &&!playing;
-      playBtn.appendChild(icon(playing? 'pause': ended? 'replay': 'play'));
-      playBtn.setAttribute('aria-label', playing? tr('pause'): ended? tr('replay'): tr('play'));
+      var ended = now >= duration && !playing;
+      playBtn.appendChild(icon(playing ? 'pause' : ended ? 'replay' : 'play'));
+      playBtn.setAttribute('aria-label', playing ? tr('pause') : ended ? tr('replay') : tr('play'));
     }
 
     function setClock() {
       seek.value = String(Math.round(now));
-      seek.style.setProperty('--dv-p', (duration? now / duration * 100: 100) + '%');
+      seek.style.setProperty('--dv-p', (duration ? now / duration * 100 : 100) + '%');
       time.textContent = clock(now) + ' / ' + clock(duration);
     }
 
     function turnClosed(ti) {
       var end = plan.turnEnds[ti];
-      return end!= null && now >= end;
+      return end != null && now >= end;
     }
 
     // ── Rows ──
     function bubbleRow(e) {
       var row = el('div', 'dv-row dv-user');
-      if (e.source && e.source!== 'user') row.appendChild(el('div', 'dv-source', e.source === 'goal'? tr('goalResume'): e.source === 'schedule'? tr('schedule'): tr('auto')));
+      if (e.source && e.source !== 'user') row.appendChild(el('div', 'dv-source', e.source === 'goal' ? tr('goalResume') : e.source === 'schedule' ? tr('schedule') : tr('auto')));
       if (e.images.length) {
         var shots = el('div', 'dv-shots');
         var one = e.images.length === 1;
         e.images.forEach(function (img) {
           var url = assets[img.id];
           if (!url) { shots.appendChild(el('div', 'dv-shot dv-missing', tr('image'))); return; }
-          var b = el('button', 'dv-shot ' + (one? 'dv-one': 'dv-many'));
+          var b = el('button', 'dv-shot ' + (one ? 'dv-one' : 'dv-many'));
           b.type = 'button';
           b.setAttribute('aria-label', img.name || tr('image'));
           var im = el('img');
@@ -1365,7 +1365,7 @@ const replayViewerPage = r'''<!doctype html>
         var chip = el('div', 'dv-file');
         chip.appendChild(icon('file', 'dv-chev'));
         chip.appendChild(el('span', null, f.name));
-        if (f.size!= null) chip.appendChild(el('span', null, bytes(f.size)));
+        if (f.size != null) chip.appendChild(el('span', null, bytes(f.size)));
         row.appendChild(chip);
       });
       if (e.text.trim()) row.appendChild(el('div', 'dv-bubble', e.text));
@@ -1373,7 +1373,7 @@ const replayViewerPage = r'''<!doctype html>
     }
 
     function thinkRow(key, text, active, ms) {
-      var row = el('div', 'dv-row dv-proc' + (openKeys[key]? ' dv-open': ''));
+      var row = el('div', 'dv-row dv-proc' + (openKeys[key] ? ' dv-open' : ''));
       var ln = el('div', 'dv-line');
       ln.setAttribute('role', 'button');
       ln.tabIndex = 0;
@@ -1382,13 +1382,13 @@ const replayViewerPage = r'''<!doctype html>
       g.style.color = 'var(--dv-o3)';
       g.appendChild(icon('think'));
       ln.appendChild(g);
-      ln.appendChild(el('span', 'dv-label', active? tr('thinkingActive'): tr('thinking')));
+      ln.appendChild(el('span', 'dv-label', active ? tr('thinkingActive') : tr('thinking')));
       ln.appendChild(el('span', 'dv-detail', textPrefix(text.replace(/\s+/g, ' '), 160)));
       if (active) ln.appendChild(el('span', 'dv-spin'));
       ln.appendChild(icon('chevron', 'dv-chev'));
       row.appendChild(ln);
       var body = el('div', 'dv-body');
-      body.hidden =!openKeys[key];
+      body.hidden = !openKeys[key];
       body.appendChild(el('div', 'dv-think', text));
       row.appendChild(body);
       toggle(ln, row, body, key);
@@ -1398,7 +1398,7 @@ const replayViewerPage = r'''<!doctype html>
     function replyRow(e, text, streaming, done, foot) {
       var row = el('div', 'dv-row');
       var md = el('div', 'dv-md');
-      markdown(streaming? repairStream(text): text, md);
+      markdown(streaming ? repairStream(text) : text, md);
       if (streaming) caret(md);
       row.appendChild(md);
       if (done && e.cut) row.appendChild(el('div', 'dv-cut', tr('interrupted')));
@@ -1407,27 +1407,27 @@ const replayViewerPage = r'''<!doctype html>
     }
 
     function toolRow(key, e, running) {
-      var bad =!running && (e.status === 'failed' || e.status === 'denied');
-      var row = el('div', 'dv-row dv-proc' + (openKeys[key]? ' dv-open': ''));
+      var bad = !running && (e.status === 'failed' || e.status === 'denied');
+      var row = el('div', 'dv-row dv-proc' + (openKeys[key] ? ' dv-open' : ''));
       var ln = el('div', 'dv-line');
       ln.setAttribute('role', 'button');
       ln.tabIndex = 0;
-      var tone = TONES[e.name]!= null? TONES[e.name]: 7;
+      var tone = TONES[e.name] != null ? TONES[e.name] : 7;
       var g = el('span', 'dv-glyph');
       g.style.background = 'var(--dv-t' + tone + ')';
       g.style.color = 'var(--dv-o' + tone + ')';
-      g.appendChild(icon(e.name.indexOf('mcp__') === 0? 'tool': TONE_ICON[tone]));
+      g.appendChild(icon(e.name.indexOf('mcp__') === 0 ? 'tool' : TONE_ICON[tone]));
       ln.appendChild(g);
       ln.appendChild(el('span', 'dv-label', e.verb || e.name));
-      ln.appendChild(el('span', 'dv-detail' + (CODE_TOOLS[e.name]? ' dv-mono': ''), e.summary));
+      ln.appendChild(el('span', 'dv-detail' + (CODE_TOOLS[e.name] ? ' dv-mono' : ''), e.summary));
       if (running) ln.appendChild(el('span', 'dv-spin'));
-      else if (bad) ln.appendChild(el('span', 'dv-state dv-bad', e.status === 'denied'? tr('declined'): tr('failed')));
+      else if (bad) ln.appendChild(el('span', 'dv-state dv-bad', e.status === 'denied' ? tr('declined') : tr('failed')));
       else if (e.status === 'cancelled') ln.appendChild(el('span', 'dv-state', tr('cancelled')));
       ln.appendChild(icon('chevron', 'dv-chev'));
       row.appendChild(ln);
       var body = el('div', 'dv-body');
-      body.hidden =!openKeys[key];
-      var cmd = typeof e.args.command === 'string'? e.args.command: null;
+      body.hidden = !openKeys[key];
+      var cmd = typeof e.args.command === 'string' ? e.args.command : null;
       if (cmd) body.appendChild(el('div', 'dv-out', '$ ' + cmd));
       else {
         var keys = Object.keys(e.args);
@@ -1442,7 +1442,7 @@ const replayViewerPage = r'''<!doctype html>
       if (!running) {
         if (e.error) body.appendChild(el('div', 'dv-out', e.error));
         if (e.result) {
-          body.appendChild(el('div', 'dv-out-label', e.more? tr('outputCut'): tr('output')));
+          body.appendChild(el('div', 'dv-out-label', e.more ? tr('outputCut') : tr('output')));
           body.appendChild(el('div', 'dv-out', e.result));
         }
       }
@@ -1456,7 +1456,7 @@ const replayViewerPage = r'''<!doctype html>
       function flip() {
         var open = body.hidden;
         if (open && onOpen) onOpen();
-        body.hidden =!open;
+        body.hidden = !open;
         ln.setAttribute('aria-expanded', String(open));
         row.classList.toggle('dv-open', open);
         if (open) { openKeys[key] = 1; delete closedKeys[key]; } else { delete openKeys[key]; closedKeys[key] = 1; }
@@ -1468,9 +1468,9 @@ const replayViewerPage = r'''<!doctype html>
     function noticeRow(e) {
       var bad = e.kind === 'error' || e.kind === 'blocked';
       var row = el('div', 'dv-row dv-proc');
-      var n = el('div', 'dv-notice' + (bad? ' dv-bad': ''));
+      var n = el('div', 'dv-notice' + (bad ? ' dv-bad' : ''));
       n.appendChild(icon('warn', 'dv-chev'));
-      n.appendChild(el('span', null, e.text || (e.kind === 'aborted'? tr('stopped'): tr('error'))));
+      n.appendChild(el('span', null, e.text || (e.kind === 'aborted' ? tr('stopped') : tr('error'))));
       row.appendChild(n);
       return row;
     }
@@ -1485,14 +1485,14 @@ const replayViewerPage = r'''<!doctype html>
 
     function footnote(turn) {
       var parts = [];
-      if (turn.d!= null) parts.push(span(turn.d));
+      if (turn.d != null) parts.push(span(turn.d));
       if (turn.steps) parts.push(tr('steps', {n: turn.steps}));
       if (turn.tokens) parts.push(tr('tokenCount', {n: turn.tokens, count: tokens(turn.tokens)}));
       return parts.join(' · ');
     }
 
     function foldRow(key, tools, messages, thoughts, buildChildren) {
-      var row = el('div', 'dv-row dv-proc' + (openKeys[key]? ' dv-open': ''));
+      var row = el('div', 'dv-row dv-proc' + (openKeys[key] ? ' dv-open' : ''));
       var ln = el('div', 'dv-line');
       ln.setAttribute('role', 'button');
       ln.tabIndex = 0;
@@ -1500,13 +1500,13 @@ const replayViewerPage = r'''<!doctype html>
       var label = [tr('completed')];
       if (tools) label.push(tr('toolCalls', {n: tools}));
       if (messages) label.push(tr('messages', {n: messages}));
-      if (!tools &&!messages && thoughts) label.push(tr('thoughts', {n: thoughts}));
+      if (!tools && !messages && thoughts) label.push(tr('thoughts', {n: thoughts}));
       ln.appendChild(el('span', 'dv-label', label.join(' · ')));
       ln.appendChild(el('span', 'dv-detail', ''));
       ln.appendChild(icon('chevron', 'dv-chev'));
       row.appendChild(ln);
       var body = el('div', 'dv-body');
-      body.hidden =!openKeys[key];
+      body.hidden = !openKeys[key];
       function fill() {
         if (!buildChildren) return;
         buildChildren().forEach(function (c) { c.classList.add('dv-quiet'); body.appendChild(c); });
@@ -1529,17 +1529,17 @@ const replayViewerPage = r'''<!doctype html>
         if (e.type === 'turn') {
           // The turn's parts up to the next turn (or what has appeared).
           var j = i + 1;
-          while (j < n && entries[j].type!== 'turn') j++;
+          while (j < n && entries[j].type !== 'turn') j++;
           var closed = turnClosed(i) && e.end === 'completed';
           if (closed) foldTurn(out, i, j); else liveRange(out, i + 1, j);
-          if (turnClosed(i) &&!closed) {
+          if (turnClosed(i) && !closed) {
             var foot = footnote(e);
             if (foot) out.push(footPart(i, foot));
           }
           i = j;
         } else {
           var k = i + 1;
-          while (k < n && entries[k].type!== 'turn') k++;
+          while (k < n && entries[k].type !== 'turn') k++;
           liveRange(out, i, k);
           i = k;
         }
@@ -1557,17 +1557,17 @@ const replayViewerPage = r'''<!doctype html>
           var parts = [];
           if (e.think) {
             var tActive = now < b.think;
-            var tText = tActive? prefix(e.think, (now - b.start) / Math.max(1, b.think - b.start)): e.think;
-            parts.push({ key: 'k' + i, sig: (tActive? 'a': 'd') + tText.length + (openKeys['k' + i]? 'o': ''), build: function () { return thinkRow('k' + i, tText, tActive, b.think - b.start); } });
+            var tText = tActive ? prefix(e.think, (now - b.start) / Math.max(1, b.think - b.start)) : e.think;
+            parts.push({ key: 'k' + i, sig: (tActive ? 'a' : 'd') + tText.length + (openKeys['k' + i] ? 'o' : ''), build: function () { return thinkRow('k' + i, tText, tActive, b.think - b.start); } });
           }
           var body = e.plain || e.text;
           if (body.trim() || (done && e.cut)) {
-            var shown = done? body: now < b.think? '': prefix(body, (now - b.think) / Math.max(1, b.end - b.think));
-            if (shown || done) parts.push({ key: 'r' + i, sig: (done? 'd': 's') + shown.length, build: function () { return replyRow(e, shown,!done, done, null); } });
+            var shown = done ? body : now < b.think ? '' : prefix(body, (now - b.think) / Math.max(1, b.end - b.think));
+            if (shown || done) parts.push({ key: 'r' + i, sig: (done ? 'd' : 's') + shown.length, build: function () { return replyRow(e, shown, !done, done, null); } });
           }
           return parts;
         }
-        case 'tool': return { key: 't' + i, sig: (done? 'd': 'r') + (openKeys['t' + i]? 'o': ''), build: function () { return toolRow('t' + i, e,!done); } };
+        case 'tool': return { key: 't' + i, sig: (done ? 'd' : 'r') + (openKeys['t' + i] ? 'o' : ''), build: function () { return toolRow('t' + i, e, !done); } };
         case 'notice': return { key: 'n' + i, sig: '1', build: function () { return noticeRow(e); } };
         case 'command': return { key: 'c' + i, sig: '1', build: function () { return commandRow(e); } };
         default: return null;
@@ -1602,7 +1602,7 @@ const replayViewerPage = r'''<!doctype html>
         if (e.type === 'reply' && (e.plain || e.text).trim()) { answer = i; break; }
         if (e.type === 'tool' || e.type === 'reply') break;
       }
-      var processEnd = answer < 0? to: answer;
+      var processEnd = answer < 0 ? to : answer;
       var procParts = [];
       var kept = [];
       var tools = 0, messages = 0, thoughts = 0;
@@ -1615,10 +1615,10 @@ const replayViewerPage = r'''<!doctype html>
         if (!p) continue;
         if (Array.isArray(p)) p.forEach(function (x) { procParts.push(x); }); else procParts.push(p);
       }
-      var answerThink = answer >= 0 &&!!entries[answer].think;
+      var answerThink = answer >= 0 && !!entries[answer].think;
       if (answerThink) thoughts++;
       var keptParts = kept.map(function (k) { return partOf(k); }).filter(Boolean);
-      if (tools === 0 && messages === 0 && procParts.length + (answerThink? 1: 0) <= 1) {
+      if (tools === 0 && messages === 0 && procParts.length + (answerThink ? 1 : 0) <= 1) {
         // A plain answer: its thinking pill is one line already.
         procParts.forEach(function (x) { out.push(x); });
         keptParts.forEach(function (x) { out.push(x); });
@@ -1631,7 +1631,7 @@ const replayViewerPage = r'''<!doctype html>
       }
       if (answerThink) procParts.push(thinkPart(answer));
       var key = 'f' + ti;
-      var sig = 'f' + procParts.length + (openKeys[key]? 'o': '') + procParts.map(function (p) { return p.key + p.sig; }).join(',');
+      var sig = 'f' + procParts.length + (openKeys[key] ? 'o' : '') + procParts.map(function (p) { return p.key + p.sig; }).join(',');
       out.push({
         key: key, sig: sig, build: function () {
           return foldRow(key, tools, messages, thoughts, function () {
@@ -1648,7 +1648,7 @@ const replayViewerPage = r'''<!doctype html>
 
     function thinkPart(i) {
       var e = entries[i];
-      return { key: 'k' + i, sig: 'd' + (openKeys['k' + i]? 'o': ''), build: function () { return thinkRow('k' + i, e.think, false, 0); } };
+      return { key: 'k' + i, sig: 'd' + (openKeys['k' + i] ? 'o' : ''), build: function () { return thinkRow('k' + i, e.think, false, 0); } };
     }
 
     function footPart(ti, foot) {
@@ -1668,7 +1668,7 @@ const replayViewerPage = r'''<!doctype html>
         var e = entries[n];
         if (e.type === 'turn') { todos = null; if (!turnClosed(n)) running = true; }
         else if (e.type === 'todos') todos = e.items;
-        else if (e.type === 'goal') goal = e.text? e: null;
+        else if (e.type === 'goal') goal = e.text ? e : null;
         n++;
       }
       var sig = JSON.stringify([todos, goal && goal.text, goal && goal.phase, running, todoOpen]);
@@ -1676,10 +1676,10 @@ const replayViewerPage = r'''<!doctype html>
       var refocus = document.activeElement === dock.firstChild;
       dock.dataset.sig = sig;
       dock.textContent = '';
-      dock.hidden =!(todos && todos.length) &&!goal;
+      dock.hidden = !(todos && todos.length) && !goal;
       if (todos && todos.length) {
         var done = todos.filter(function (t) { return t.status === 'completed'; }).length;
-        var cur = todos.filter(function (t) { return t.status === 'in_progress'; })[0] || todos.filter(function (t) { return t.status!== 'completed'; })[0];
+        var cur = todos.filter(function (t) { return t.status === 'in_progress'; })[0] || todos.filter(function (t) { return t.status !== 'completed'; })[0];
         var row = el('div', 'dv-dock-row');
         row.setAttribute('role', 'button');
         row.tabIndex = 0;
@@ -1690,9 +1690,9 @@ const replayViewerPage = r'''<!doctype html>
         g.appendChild(icon('plan'));
         row.appendChild(g);
         row.appendChild(el('b', null, done + '/' + todos.length));
-        row.appendChild(el('span', 'dv-detail', done === todos.length? tr('allDone'): ((running && cur.status === 'in_progress')? tr('now'): tr('next')) + cur.text));
+        row.appendChild(el('span', 'dv-detail', done === todos.length ? tr('allDone') : ((running && cur.status === 'in_progress') ? tr('now') : tr('next')) + cur.text));
         row.appendChild(icon('chevron', 'dv-chev'));
-        function flip() { todoOpen =!todoOpen; renderDock(); }
+        function flip() { todoOpen = !todoOpen; renderDock(); }
         row.addEventListener('click', flip);
         row.addEventListener('keydown', function (ev) {
           if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); flip(); }
@@ -1703,7 +1703,7 @@ const replayViewerPage = r'''<!doctype html>
         if (todoOpen) {
           var ul = el('ul', 'dv-todos');
           todos.forEach(function (t) {
-            ul.appendChild(el('li', t.status === 'completed'? 'dv-done': t.status === 'in_progress'? 'dv-now': null, t.text));
+            ul.appendChild(el('li', t.status === 'completed' ? 'dv-done' : t.status === 'in_progress' ? 'dv-now' : null, t.text));
           });
           dock.appendChild(ul);
         }
@@ -1718,7 +1718,7 @@ const replayViewerPage = r'''<!doctype html>
         gr.appendChild(el('b', null, tr('goal')));
         gr.appendChild(el('span', 'dv-detail', goal.text.replace(/\s+/g, ' ')));
         var phase = { paused: tr('paused'), blocked: tr('blocked'), complete: tr('achieved') }[goal.phase];
-        if (phase) gr.appendChild(el('span', 'dv-state' + (goal.phase === 'blocked'? ' dv-bad': ''), phase));
+        if (phase) gr.appendChild(el('span', 'dv-state' + (goal.phase === 'blocked' ? ' dv-bad' : ''), phase));
         dock.appendChild(gr);
       }
     }
@@ -1730,14 +1730,14 @@ const replayViewerPage = r'''<!doctype html>
       want.forEach(function (w) {
         keep[w.key] = 1;
         var have = rows[w.key];
-        if (!have || have.sig!== w.sig) {
+        if (!have || have.sig !== w.sig) {
           var node = w.build();
           if (!animate || have) node.classList.add('dv-quiet');
           if (have) list.replaceChild(node, have.el);
           rows[w.key] = have = { el: node, sig: w.sig };
         }
-        var next = prev? prev.nextSibling: list.firstChild;
-        if (next!== have.el) list.insertBefore(have.el, next);
+        var next = prev ? prev.nextSibling : list.firstChild;
+        if (next !== have.el) list.insertBefore(have.el, next);
         prev = have.el;
       });
       Object.keys(rows).forEach(function (k) {
@@ -1751,7 +1751,7 @@ const replayViewerPage = r'''<!doctype html>
     function tick(ts) {
       raf = 0;
       if (!playing) return;
-      var dt = lastTick? Math.min(250, ts - lastTick): 16;
+      var dt = lastTick ? Math.min(250, ts - lastTick) : 16;
       lastTick = ts;
       now = Math.min(duration, now + dt * speed);
       animate = true;
@@ -1795,13 +1795,13 @@ const replayViewerPage = r'''<!doctype html>
 
     playBtn.addEventListener('click', function () { if (playing) pause(); else play(); });
     speedBtn.addEventListener('click', function () {
-      speed = speed === 1? 2: speed === 2? 4: 1;
+      speed = speed === 1 ? 2 : speed === 2 ? 4 : 1;
       speedBtn.textContent = speed + '×';
     });
     seek.addEventListener('input', function () {
       follow = true;
       var value = Number(seek.value);
-      seekTo(value === Number(seek.max)? duration: value);
+      seekTo(value === Number(seek.max) ? duration : value);
     });
     allBtn.addEventListener('click', function () { showAll(); window.scrollTo(0, 0); });
     function onScroll() {
@@ -1818,7 +1818,7 @@ const replayViewerPage = r'''<!doctype html>
 
     setPlayIcon();
     render();
-    if (opts.autoplay!== false && duration > 0) autoplayTimer = setTimeout(play, 500);
+    if (opts.autoplay !== false && duration > 0) autoplayTimer = setTimeout(play, 500);
     else if (duration <= 0) showAll();
 
     return {
@@ -1864,7 +1864,7 @@ const replayViewerPage = r'''<!doctype html>
     return c;
   }
 
-  /** "View Chat": pick a `.dshgo` file or drop one anywhere on the page. */
+  /** "View conversation": pick a `.dshgo` file or drop one anywhere on the page. */
   function opener(host, opts) {
     opts = opts || {};
     var selection = 0;
@@ -1887,12 +1887,12 @@ const replayViewerPage = r'''<!doctype html>
       try {
         var text = await file.text();
         var opened = await openFile(text);
-        if (selected!== selection) return;
+        if (selected !== selection) return;
         mount(host, opened.conversation, { assets: opened.assets, fileText: text, download: opts.download });
         document.title = opened.conversation.title + ' · dsh-go';
         detachDrop();
       } catch (e) {
-        if (selected!== selection) return;
+        if (selected !== selection) return;
         error.textContent = errorText(e);
         error.hidden = false;
       }
@@ -1926,11 +1926,11 @@ const replayViewerPage = r'''<!doctype html>
   async function boot(host) {
     host = host || document.getElementById('dv-root');
     var data = document.getElementById('dshgo-data');
-    var embedded = data? data.textContent.trim(): '';
+    var embedded = data ? data.textContent.trim() : '';
     try {
       // The exported page has the file here; the template's own marker is
       // split so filling it in can't touch this line.
-      if (embedded && embedded!== '__DSHGO_' + 'DATA__') {
+      if (embedded && embedded !== '__DSHGO_' + 'DATA__') {
         var opened = await openFile(embedded, { trust: true });
         mount(host, opened.conversation, { assets: opened.assets, fileText: embedded });
         return;
@@ -1964,13 +1964,13 @@ const replayViewerPage = r'''<!doctype html>
   /** An error's short text. */
   function errorText(e) {
     var m = String(e && e.message);
-    return m === 'newer'? tr('errorNewer')
-: m === 'browser'? tr('errorBrowser')
-: m === 'kind'? tr('errorKind')
-: m === 'gone'? tr('errorGone')
-: m === 'network'? tr('errorNetwork')
-: m === 'key'? tr('errorKey')
-: tr('errorFormat');
+    return m === 'newer' ? tr('errorNewer')
+      : m === 'browser' ? tr('errorBrowser')
+      : m === 'kind' ? tr('errorKind')
+      : m === 'gone' ? tr('errorGone')
+      : m === 'network' ? tr('errorNetwork')
+      : m === 'key' ? tr('errorKey')
+      : tr('errorFormat');
   }
 
   root.DshgoViewer = {
@@ -1990,7 +1990,7 @@ const replayViewerPage = r'''<!doctype html>
     errorText: errorText,
     PACE: PACE
   };
-})(typeof window!== 'undefined'? window: globalThis);
+})(typeof window !== 'undefined' ? window : globalThis);
 DshgoViewer.boot();
 </script>
 </body>
@@ -1998,4 +1998,4 @@ DshgoViewer.boot();
 ''';
 
 /// What the page was built from (test/share_code/replay_viewer_sync_test.dart).
-const replayViewerSourceHash = '0cd8e665d47c7b51a809a078b82ff2de0b91218e4f26584468e1a1955053e307';
+const replayViewerSourceHash = 'bc412c57bf410f35f4d2f2f59489db108d44eaef377dfdd4049653894f7c29b7';

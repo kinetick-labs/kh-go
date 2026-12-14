@@ -31,7 +31,7 @@ const _sample = {
 };
 
 void main() {
-  test('Worker path relocation is a separate protocol value; Dart enum spellings are not treated as valid wire values', () {
+  test('Worker path relocation is an independent protocol value; do not treat Dart enum spellings as valid wire values', () {
     final cases = {
       'worker': RuntimeNodeScripts.worker,
       'worker-rebased': RuntimeNodeScripts.workerRebased,
@@ -45,7 +45,7 @@ void main() {
     }
   });
 
-  test('Full v1, release circuit breaker, and future optional fields', () {
+  test('Complete v1, release circuit breaker, and future optional fields', () {
     final value = RuntimeCapabilities.fromJson(_sample)!;
     expect(
       (value.bootId, value.platform, value.arch, value.nodeVersion, value.simulated),
@@ -70,7 +70,7 @@ void main() {
     expect(() => value.nativeModules!.clear(), throwsUnsupportedError);
   });
 
-  test(Missing fields are unknown; an empty list differs from an unknown list; booleans and strings are not forcibly converted, () {
+  test('Missing fields are unknown; an empty list differs from an unknown list; booleans and strings are not forcibly converted to each other', () {
     final empty = RuntimeCapabilities.fromJson({'v': 1})!;
     expect(empty.shell.kind, RuntimeShellKind.unknown);
     expect(empty.shell.commands, isNull);
@@ -104,7 +104,7 @@ void main() {
     );
   });
 
-  test('Strict protocol version; no guessing on unknown enums; new boot does not reuse old snapshots', () {
+  test('Protocol version is strict; unknown enums are not guessed; a new boot does not reuse the old snapshot', () {
     for (final raw in [
       null,
       [],
@@ -132,7 +132,7 @@ void main() {
     expect(unknown.bootId, isNot(RuntimeCapabilities.fromJson(_sample)!.bootId));
   });
 
-  test(Native modules are resolved by status only: duplicate names conservatively become unknown; bad lines don't turn into a known empty array, () {
+  test('Native modules are parsed by status only: duplicate names conservatively become unknown; bad lines do not become a known empty array', () {
     final modules = RuntimeCapabilities.fromJson({
       'v': 1,
       'nativeModules': [
@@ -203,7 +203,7 @@ void main() {
       await server.close(force: true);
     });
 
-    test('Reuse the cookie and mount path, re-fetching each time, keeping the old immutable snapshot', () async {
+    test('Reuse cookies and mount paths, fetch fresh each time, and keep the old immutable snapshot', () async {
       expect(client.canReadRuntimeCapabilities, isTrue);
       final first = await client.readRuntimeCapabilities();
       body = {
@@ -221,7 +221,7 @@ void main() {
       expect(origins, everyElement(isNull));
     });
 
-    test('Capability reads reuse the injected HttpClient and its proxy policy', () async {
+    test('Capability reads use the injected HttpClient and its proxy policy', () async {
       var proxyChecks = 0;
       final transport = HttpClient()
         ..findProxy = (uri) {
@@ -244,7 +244,7 @@ void main() {
       }
     });
 
-    test('404/405/501 and unknown major versions mean unknown protocol; 401/403/5xx still throw the original status', () async {
+    test('404/405/501 and unknown major versions are protocol-unknown; 401/403/5xx still throw the original status', () async {
       for (final code in [404, 405, 501]) {
         status = code;
         expect(await client.readRuntimeCapabilities(), isNull);

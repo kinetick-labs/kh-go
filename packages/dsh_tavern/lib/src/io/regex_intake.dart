@@ -15,7 +15,7 @@ Future<List<TavernRegexDiagnostic>> inspectRegexScripts(
         path: path,
         status: TavernRegexCompatibility.incompatible,
         code: 'invalid-rule-list',
-        message: 'The regex list must be an array; the original value is retained but not executed.',
+        message: 'The regex list must be an array; the original value is preserved but not executed.',
       ),
     ];
   }
@@ -29,7 +29,7 @@ Future<List<TavernRegexDiagnostic>> inspectRegexScripts(
           path: itemPath,
           status: TavernRegexCompatibility.incompatible,
           code: 'invalid-rule',
-          message: 'Regex entries must be objects; the original value is retained but not executed.',
+          message: 'Regex entries must be objects; the original value is preserved but not executed.',
         ),
       );
       continue;
@@ -83,6 +83,6 @@ TavernRegexDiagnostic regexCompileDiagnostic(
     conditional: conditional,
     fallback: fallback,
     code: result.code ?? 'compiled',
-    message: result.message ?? 'Trial-compiled using this source's parsing rules.',
+    message: result.message ?? 'Test compilation was attempted using this source’s parsing rules.',
   );
 }

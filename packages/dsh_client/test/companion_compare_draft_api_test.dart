@@ -74,15 +74,15 @@ void main() {
     expect(capability.sourceRead, isFalse);
     expect(capability.notes, isFalse);
     respond = (request, body) {
-      expect(body, {'v': 1, 'hostStoreId': 'original-store', 'path': '/MySelectedDraft'});
+      expect(body, {'v': 1, 'hostStoreId': 'original-store', 'path': '/my chosen draft'});
       return _json(request, {
         'v': 1,
         'hostStoreId': 'original-store',
         'folderRef': 'original-folder',
-        'displayPath': '/MySelectedDraft',
+        'displayPath': '/my chosen draft',
       }, status: 201);
     };
-    expect((await client.bindCompanionNotesDirectory(capability, '/MySelectedDraft'))['folderRef'], 'original-folder');
+    expect((await client.bindCompanionNotesDirectory(capability, '/my chosen draft'))['folderRef'], 'original-folder');
     expect(requests.map((request) => request.uri.path), ['$_path/capabilities', '$_path/folders']);
   });
 
@@ -130,7 +130,7 @@ void main() {
         sessionId: 'light:room',
         role: 'user',
         scope: 'real',
-        text: 'I selected these two manuscripts; compare them for me, then leave to continue.',
+        text: 'I’ve picked these two original drafts, compare them for me and keep going even if I leave.',
         saidAtUtc: 1795219200000,
         offsetMinutes: 480,
         zoneId: 'Asia/Shanghai',
@@ -377,7 +377,7 @@ void main() {
         sessionId: origin['sourceSessionId']! as String,
         role: 'user',
         scope: 'real',
-        text: 'Selected A old draft and B new draft; comparison continues even if you leave; don't touch the originals.',
+        text: 'Old draft A and new draft B are chosen, keep comparing even if I leave, don’t touch the originals.',
         saidAtUtc: now,
         offsetMinutes: 0,
         zoneId: 'UTC',
@@ -480,7 +480,7 @@ void main() {
           sessionId: origin['sourceSessionId']! as String,
           role: 'user',
           scope: 'real',
-          text: 'Compare these two drafts I selected; leave to continue.',
+          text: 'Compare these two drafts I’ve chosen, keep going if I leave.',
           saidAtUtc: now,
           offsetMinutes: 0,
         );
@@ -507,7 +507,7 @@ void main() {
           sessionId: origin['sourceSessionId']! as String,
           role: 'user',
           scope: 'real',
-          text: 'Cancel this design competition.',
+          text: 'Cancel this comparison.',
           saidAtUtc: now,
           offsetMinutes: 0,
         );
@@ -608,7 +608,7 @@ void main() {
           sessionId: origin['sourceSessionId']! as String,
           role: 'user',
           scope: 'real',
-          text: 'Compare these two selected original drafts; leave to continue.',
+          text: 'Compare these two chosen original drafts, keep going if I leave.',
           saidAtUtc: now,
           offsetMinutes: 0,
         );
@@ -668,7 +668,7 @@ void main() {
             final report = (attempted.first['result']! as Map<String, Object?>)['completion']! as Map<String, Object?>;
             (((report['suggestions']! as Map<String, Object?>)['items']! as List<Object?>).first!
                     as Map<String, Object?>)['practice'] =
-                'Rewrite old suggestion';
+                'Rewrite the old suggestion';
           }
           expect(
             () => store.importHostTaskSnapshot(taskId: id, hostKey: 'fixture-original-host', snapshot: malformed),

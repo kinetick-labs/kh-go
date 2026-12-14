@@ -102,7 +102,7 @@ void main() {
     expect(result.scripts.last.compatible, isFalse);
     await h.engine.setRegexEnabled(result.scripts.last.id, true);
     final chat = await h.chat();
-    expect((await h.engine.displayText(chat, text: 'Kitty')).text, 'CatX');
+    expect((await h.engine.displayText(chat, text: 'catmeow')).text, 'catX');
     expect((await h.engine.send(chat, 'Q').toList()).whereType<TavernTurnDone>(), hasLength(1));
   });
 
@@ -445,14 +445,14 @@ void main() {
         'path': r'$.extensions.regex_scripts[0].findRegex',
         'status': 'compatible',
         'code': 'compiled',
-        'message': 'Trial-compiled using this source's parsing rules.',
+        'message': 'Test compilation was attempted using this source’s parsing rules.',
         'identifier': '10000000-0000-4000-8000-000000000001',
       },
       {
         'path': r'$.extensions.regex_scripts[1].findRegex',
         'status': 'compatible',
         'code': 'compiled',
-        'message': 'Trial-compiled using this source's parsing rules.',
+        'message': 'Test compilation was attempted using this source’s parsing rules.',
         'identifier': '10000000-0000-4000-8000-000000000002',
       },
     ]);
@@ -554,7 +554,7 @@ void main() {
         'kept': [null, 9],
       },
     };
-    final result = await h.engine.importLorebook(jsonEncode(raw), fileName: 'World.json');
+    final result = await h.engine.importLorebook(jsonEncode(raw), fileName: '世界.json');
     expect(result.book.name, 'World');
     expect(result.book.stWorldName, 'World');
     expect(result.diagnostics.where((issue) => issue.status == TavernRegexCompatibility.incompatible), hasLength(2));

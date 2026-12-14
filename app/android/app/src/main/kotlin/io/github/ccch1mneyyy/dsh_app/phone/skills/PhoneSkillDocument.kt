@@ -77,8 +77,8 @@ internal data class PhoneSkillDocument(
     companion object {
         private const val MAX_MARKDOWN_LENGTH = 32 * 1024
         private const val MAX_STATE_GROWTH = 4 // suspended is four characters longer than trial.
-        val chineseHeadings = linkedMapOf("entry" to "Entry", "steps" to "Step", "pitfalls" to "Places prone to errors",
-            "success" to "What counts as done", "handoff" to "When to stop is up to you")
+        val chineseHeadings = linkedMapOf("entry" to "入口", "steps" to "步骤", "pitfalls" to "容易出错的地方",
+            "success" to "怎样算办成", "handoff" to "什么时候停下交给你")
         val englishHeadings = linkedMapOf("entry" to "Entry", "steps" to "Steps", "pitfalls" to "Pitfalls",
             "success" to "Success criteria", "handoff" to "When to hand off")
         private val fields = setOf("name", "description", "when-to-use", "display", "apps", "source", "state",
@@ -136,8 +136,8 @@ internal data class PhoneSkillDocument(
             val headings = starts.map {
                 val heading = body[it].removePrefix("## ").trim()
                 if (importing) when (heading) {
-                    "Precondition" -> chineseHeadings.getValue("entry")
-                    "Flow" -> chineseHeadings.getValue("steps")
+                    "前提" -> chineseHeadings.getValue("entry")
+                    "流程" -> chineseHeadings.getValue("steps")
                     else -> heading
                 } else heading
             }

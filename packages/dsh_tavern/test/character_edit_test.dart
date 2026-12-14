@@ -61,18 +61,18 @@ void main() {
     final expected = _copy(record.card.json);
     final patch = <String, Object?>{
       'name': 'New name 🐋',
-      'nickname': 'whale',
+      'nickname': 'Whale',
       'description':
-          ' Description\r\n{{user}} and '
+          ' 描述\r\n{{user}} 与 '
           r'$1 ',
       'personality': 'Quiet and curious',
       'scenario': 'Harbor at dusk',
       'first_mes': '{{user}}, welcome.',
-      'alternate_greetings': ['First candidate', '', 'Third candidate\nNext line'],
-      'mes_example': '<START>\n{{char}}: Example',
-      'system_prompt': '{{original}}\nKeep the original system prompt.',
-      'post_history_instructions': 'End instruction.',
-      'creator_notes': '<b>Author's note</b>',
+      'alternate_greetings': ['First candidate', '', '第三候选\n下一行'],
+      'mes_example': '<START>\n{{char}}: 例子',
+      'system_prompt': '{{original}}\n保留原系统提示。',
+      'post_history_instructions': 'Trailing instruction.',
+      'creator_notes': '<b>Author’s note</b>',
       'tags': ['Chinese', 'Island', 'Chinese'],
       'creator': 'Test author',
       'character_version': '2.1',

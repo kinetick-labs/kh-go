@@ -59,7 +59,7 @@ final class PresetCodec {
           validation.add(
             r'$.preset.data.extensions.dshgo.presetEnvelope',
             'conflicting-envelope-carrier',
-            'The embedded carrier differs from the current share wrapper; the wrapper's origin cannot be determined losslessly.',
+            'The embedded carrier differs from the current share wrapper; the wrapper origin cannot be determined losslessly.',
           );
         }
       }
@@ -104,11 +104,11 @@ final class PresetCodec {
       validation.envelope(retained, requireData: false);
       final extensions = value['extensions'];
       if (extensions != null && extensions is! Map<String, Object?>) {
-        validation.add(r'$.extensions', 'object-required', 'Saving the share wrapper requires object-type extensions.');
+        validation.add(r'$.extensions', 'object-required', 'Saving the share wrapper requires an object-type extensions.');
       }
       final dshgo = extensions is Map<String, Object?> ? extensions['dshgo'] : null;
       if (dshgo != null && dshgo is! Map<String, Object?>) {
-        validation.add(r'$.extensions.dshgo', 'object-required', 'Saving the share shell requires an object-type dshgo.');
+        validation.add(r'$.extensions.dshgo', 'object-required', 'Saving the share wrapper requires an object-type dshgo.');
       }
       validation.throwIfInvalid();
       (retained['preset']! as Map<String, Object?>).remove('data');
@@ -151,12 +151,12 @@ final class _Validation {
     }
     final dshgo = extension is Map<String, Object?> ? extension['dshgo'] : null;
     if (dshgo != null && dshgo is! Map<String, Object?>) {
-      add('$path.extensions.dshgo', 'object-required', 'dshgo extension must be an object or null.');
+      add('$path.extensions.dshgo', 'object-required', 'The dshgo extension must be an object or null.');
     }
     if (dshgo is Map<String, Object?> && dshgo.containsKey('prefill')) {
       final prefill = dshgo['prefill'];
       if (prefill is! Map<String, Object?>) {
-        add('$path.extensions.dshgo.prefill', 'object-required', 'Enhanced prefilled settings must be an object.');
+        add('$path.extensions.dshgo.prefill', 'object-required', 'The enhanced prefill setting must be an object.');
       } else {
         if (prefill.containsKey('enabled') && prefill['enabled'] is! bool) {
           add('$path.extensions.dshgo.prefill.enabled', 'boolean-required', 'enabled must be a boolean.');
@@ -172,12 +172,12 @@ final class _Validation {
     }
     if (value.containsKey('assistant_prefill') && value['assistant_prefill'] is! String) {
       value['assistant_prefill'] = presetContent(value['assistant_prefill']);
-      normalized('$path.assistant_prefill', 'assistant_prefill has been converted to a string according to ST text reading rules.');
+      normalized('$path.assistant_prefill', 'assistant_prefill has been converted to a string using ST text-reading rules.');
     }
     final identifiers = <String>{};
     final prompts = value['prompts'];
     if (value.containsKey('prompts') && prompts is! List<Object?>) {
-      add('$path.prompts', 'array-required', 'prompts must be an array; the old format may omit this field.');
+      add('$path.prompts', 'array-required', 'prompts must be an array; older formats may omit this field.');
     }
     if (prompts is List<Object?>) {
       for (var index = 0; index < prompts.length; index++) {
@@ -192,11 +192,11 @@ final class _Validation {
         if (id == null) {
           add('$location.identifier', 'invalid-identifier', 'identifier must be a non-empty string.');
         } else if (!identifiers.add(id)) {
-          add('$location.identifier', 'duplicate-identifier', 'Prompt identifier is duplicated.', identifier: id);
+          add('$location.identifier', 'duplicate-identifier', 'Duplicate prompt identifier.', identifier: id);
         }
         if (!prompt.containsKey('role')) {
           prompt['role'] = 'system';
-          normalized('$location.role', 'Default role has been set to system.', identifier: id);
+          normalized('$location.role', 'The missing role has been set to system.', identifier: id);
         } else {
           final role = prompt['role'];
           final canonical = role is String ? role.trim().toLowerCase() : null;
@@ -206,7 +206,7 @@ final class _Validation {
             final result = canonical == 'model' ? 'assistant' : canonical!;
             if (result != role) {
               prompt['role'] = result;
-              normalized('$location.role', 'role has been normalized to $result.', identifier: id);
+              normalized('$location.role', 'role 已规范为 $result。', identifier: id);
             }
           }
         }
@@ -214,7 +214,7 @@ final class _Validation {
         _integer(prompt, 'injection_depth', location, id);
         if (prompt.containsKey('content') && prompt['content'] is! String) {
           prompt['content'] = presetContent(prompt['content']);
-          normalized('$location.content', 'content has been converted to a string according to ST text reading rules.', identifier: id);
+          normalized('$location.content', 'content has been converted to a string using ST text-reading rules.', identifier: id);
         }
         if (prompt.containsKey('contextFiles') || prompt.containsKey('contextFile')) {
           warning(location, 'attachments-preserved', 'Preset attachments are preserved as-is; this interface does not yet inject images or files.', identifier: id);
@@ -237,12 +237,12 @@ final class _Validation {
       final group = groups[groupIndex];
       final groupPath = '$path.prompt_order[$groupIndex]';
       if (group is! Map<String, Object?>) {
-        add(groupPath, 'object-required', 'Sequential groups must be objects.');
+        add(groupPath, 'object-required', 'Order groups must be objects.');
         continue;
       }
       final order = group['order'];
       if (order == null) {
-        warning('$groupPath.order', 'empty-order', 'A missing or null order list keeps an empty group and does not borrow from other groups.');
+        warning('$groupPath.order', 'empty-order', 'A missing or null order list stays an empty group and does not borrow from other groups.');
         continue;
       }
       if (order is! List<Object?>) {
@@ -254,17 +254,17 @@ final class _Validation {
         final entry = order[index];
         final location = '$groupPath.order[$index]';
         if (entry is! Map<String, Object?>) {
-          add(location, 'object-required', 'Sequence entries must be objects.');
+          add(location, 'object-required', 'Order entries must be objects.');
           continue;
         }
         final candidate = entry['identifier'];
         final id = candidate is String && candidate.isNotEmpty ? candidate : null;
         if (id == null) {
-          add('$location.identifier', 'invalid-identifier', 'The sequential identifier must be a non-empty string.');
+          add('$location.identifier', 'invalid-identifier', 'The order identifier must be a non-empty string.');
         } else if (!seen.add(id)) {
-          add('$location.identifier', 'duplicate-order-identifier', 'Duplicate identifier in the same group order.', identifier: id);
+          add('$location.identifier', 'duplicate-order-identifier', 'Duplicate order identifier in the same group.', identifier: id);
         } else if (!identifiers.contains(id)) {
-          warning('$location.identifier', 'missing-prompt', 'The sequence table references a nonexistent prompt.', identifier: id);
+          warning('$location.identifier', 'missing-prompt', 'The order list references a prompt that does not exist.', identifier: id);
         }
         if (entry['enabled'] is! bool) {
           entry['enabled'] = presetTruthy(entry['enabled']);
@@ -292,7 +292,7 @@ final class _Validation {
       add(
         '$path.$key',
         position ? 'invalid-injection-position' : 'invalid-injection-depth',
-        position ? 'Injection position must be integer 0 or 1.' : 'Injection depth must be a finite non-negative integer.',
+        position ? 'The injection position must be the integer 0 or 1.' : 'The injection depth must be a finite non-negative integer.',
         identifier: id,
       );
       return;
@@ -301,10 +301,10 @@ final class _Validation {
     // double-to-int conversion. They are preserved and diagnosed below.
     if (input is String || (input is double && number <= 10000)) {
       entry[key] = number <= 10000 ? number.toInt() : number;
-      normalized('$path.$key', '$key was normalized to an integer.', identifier: id);
+      normalized('$path.$key', '$key 已规范为整数。', identifier: id);
     }
     if (!position && number > 10000) {
-      warning('$path.$key', 'depth-outside-st-range', 'Depth exceeds the current ST injection range 10000; data is retained but will not be injected.', identifier: id);
+      warning('$path.$key', 'depth-outside-st-range', 'The depth exceeds the current ST injection range of 10000; the data is preserved but will not be injected.', identifier: id);
     }
   }
 
@@ -315,14 +315,14 @@ final class _Validation {
     bool reportFeatures = true,
   }) {
     if (value['format'] != 'dsh-preset-enhance') {
-      add('$path.format', 'unknown-envelope-format', 'Unable to recognize preset share format.');
+      add('$path.format', 'unknown-envelope-format', 'Unable to recognize the preset share format.');
     }
     if (value['version'] != 1) {
-      add('$path.version', 'unsupported-envelope-version', 'This share package major version is not supported; it was not downgraded and read as a regular ST file.');
+      add('$path.version', 'unsupported-envelope-version', 'This share package major version is unsupported; it was not downgraded and read as a regular ST file.');
     }
     final preset = value['preset'];
     if (preset is! Map<String, Object?>) {
-      add('$path.preset', 'object-required', 'preset wrapper must be an object.');
+      add('$path.preset', 'object-required', 'The preset wrapper must be an object.');
     } else {
       if (preset['format'] != 'sillytavern') {
         add('$path.preset.format', 'unknown-preset-format', 'preset.format must be sillytavern.');
@@ -335,10 +335,10 @@ final class _Validation {
     if (value.containsKey('metadata') && metadata is! Map<String, Object?>) {
       add('$path.metadata', 'object-required', 'metadata must be an object.');
     } else if (metadata is Map<String, Object?> && metadata.containsKey('name') && metadata['name'] is! String) {
-      add('$path.metadata.name', 'string-required', 'Share name must be a string.');
+      add('$path.metadata.name', 'string-required', 'The share name must be a string.');
     }
     if (value.containsKey('extensions') && value['extensions'] is! Map<String, Object?>) {
-      add('$path.extensions', 'object-required', 'Share package extensions must be an object.');
+      add('$path.extensions', 'object-required', 'The share package extensions must be an object.');
     }
     final prefill = value['prefill'];
     if (prefill != null) {
@@ -347,7 +347,7 @@ final class _Validation {
       } else {
         for (final key in ['enabled', 'toolCalls', 'removeNonOfficialTools']) {
           if (prefill[key] is! bool) {
-            add('$path.prefill.$key', 'boolean-required', '$key must be a boolean.');
+            add('$path.prefill.$key', 'boolean-required', '$key 必须是布尔值。');
           }
         }
         if (prefill.containsKey('extractOutput') && prefill['extractOutput'] is! bool) {
@@ -360,19 +360,19 @@ final class _Validation {
           add(
             '$path.prefill.postToolPrefix',
             'invalid-post-tool-prefix',
-            'postToolPrefix must contain inherit/custom mode and the string text.',
+            'postToolPrefix must contain mode inherit/custom and a string text.',
           );
         }
         if (reportFeatures &&
             (prefill['toolCalls'] == true ||
                 prefill['extractOutput'] == true ||
                 (post is Map<String, Object?> && post['mode'] == 'custom'))) {
-          warning('$path.prefill', 'prefill-features-preserved', 'Tool conversion, body extraction, and post-tool custom prefixes are preserved only and are not executed in this project.');
+          warning('$path.prefill', 'prefill-features-preserved', 'Tool conversion, body extraction, and the post-tool custom prefix are preserved only; they are not executed in this project.');
         }
       }
     }
     if (reportFeatures && value.containsKey('tools')) {
-      warning('$path.tools', 'tools-preserved', 'Bundled tool config is kept as-is; not automatically enabled or executed.');
+      warning('$path.tools', 'tools-preserved', 'Bundled tool configuration is preserved as-is and is not automatically enabled or executed.');
     }
   }
 
@@ -391,7 +391,7 @@ final class _Validation {
     final target = raw['dsh_prefill_target'] ?? 'content';
     if ((current.containsKey('enabled') && current['enabled'] != enabled) ||
         (current.containsKey('target') && current['target'] != target)) {
-      normalized(r'$.preset.data.extensions.dshgo.prefill', 'The accompanying interface switches and targets have replaced the old enhancement configuration; unknown enhancement fields are preserved.');
+      normalized(r'$.preset.data.extensions.dshgo.prefill', 'The bundled interface switch and target have replaced the old enhanced configuration; unknown enhancement fields are preserved.');
     }
     dshgo['prefill'] = {...current, 'enabled': enabled, 'target': target};
   }
@@ -405,14 +405,14 @@ final class _Validation {
     final saved = dshgo['presetEnvelope'];
     final path = '$rawPath.extensions.dshgo.presetEnvelope';
     if (saved is! Map<String, Object?>) {
-      add(path, 'object-required', 'The saved share shell must be an object.');
+      add(path, 'object-required', 'The saved share wrapper must be an object.');
       return null;
     }
     final result = _copy(saved);
     envelope(result, requireData: false, path: path, reportFeatures: reportFeatures);
     final preset = result['preset'];
     if (preset is Map<String, Object?> && preset.containsKey('data')) {
-      add('$path.preset.data', 'noncanonical-envelope-carrier', 'A saved share shell cannot contain preset.data again.');
+      add('$path.preset.data', 'noncanonical-envelope-carrier', 'The saved share wrapper cannot contain preset.data again.');
       return null;
     }
     return result;

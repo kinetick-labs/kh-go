@@ -1,661 +1,661 @@
 {
- "zh": {
-  "commonCancel": "Cancel",
-  "commonConfirm": "Confirm",
-  "plugInputBadBinding": "Input binding must be a field path under data",
-  "plugInputBounds": "Enter a value between {min} and {max}",
-  "plugInputCheckFields": "Check the highlighted fields",
-  "plugInputChoices": "Plugin options",
-  "plugInputChoose": "Select",
-  "plugInputDate": "Select a valid date",
-  "plugInputDatePicker": "Plugin date",
-  "plugInputDecrease": "Decrease {label}",
-  "plugInputDuplicateBinding": "A field can be bound to only one input component",
-  "plugInputFailed": "Not saved. Try again.",
-  "plugInputFormula": "Invalid formula or over the limit",
-  "plugInputGestureRequired": "This effect requires a user tap",
-  "plugInputIncrease": "Increase {label}",
-  "plugInputInvalidValue": "The value here is invalid",
-  "plugInputLength": "Length must be {min}–{max} characters",
-  "plugInputNamedPattern": "Only built-in format checks are supported",
-  "plugInputNestedForm": "Forms can't be nested",
-  "plugInputNext": "Next page",
-  "plugInputNoPassword": "Plugins can't use password fields",
-  "plugInputNumber": "Enter a valid number",
-  "plugInputPattern": "Incorrect format",
-  "plugInputPrevious": "Previous page",
-  "plugInputRating": "{label}: {value} out of {max} points",
-  "plugInputRequired": "This field is required",
-  "plugInputSubmit": "Save",
-  "plugInputSubmitMissing": "Form is missing a submit action",
-  "plugInputTime": "Select a valid time",
-  "plugInputTimePicker": "Plugin time",
-  "plugInputTooLarge": "Too much content. Shorten it and try again.",
-  "plugInputUnavailable": "This component isn't supported here",
-  "plugViewArgsLimit": "Action arguments exceed {limit} bytes and were ignored",
-  "plugViewBadAction": "Action must be an id string or {shape}; ignored",
-  "plugViewBadActionId": "Invalid action id {value}; this element isn't tappable",
-  "plugViewBadAspect": "aspect must be a number between 0.25 and 4; ignored",
-  "plugViewBadImageSource": "Images only accept plugin assets asset:<path> (png, jpg, webp, gif) or data:image/...",
-  "plugViewBadMax": "max must be a number greater than 0; using 100",
-  "plugViewBadTrend": "trend must have 2–{max} numbers (null allowed); ignored",
-  "plugViewColumnLimit": "{first} columns; limit is {second}",
-  "plugViewContrastAdjusted": "{mode}: {before} adjusted to {after} for at least {minimum}:1 contrast",
-  "plugViewEmpty": "No data",
-  "plugViewExpectedItems": "Must be an array; each item is {shape}",
-  "plugViewFirstColumns": "Showing only the first {limit} columns",
-  "plugViewFirstRows": "Showing only the first {limit} rows",
-  "plugViewFrom": "From {name}",
-  "plugViewGalleryPicture": "Image {index}",
-  "plugViewImageDecode": "Image can't be decoded (only PNG, JPEG, WebP, GIF accepted)",
-  "plugViewImagePixels": "Image dimensions exceed the limit: 4096 per side, 4 million pixels total",
-  "plugViewImageTooLarge": "data: image exceeds {limit} bytes",
-  "plugViewImageUnavailable": "Image can't be displayed",
-  "plugViewInvalid": "Plugin interface has an error",
-  "plugViewOnePrimary": "A view can have only one primary button; this will be drawn as a normal button",
-  "plugViewRichLimit": "Rich text exceeded the limit and was truncated",
-  "plugViewSkippedItem": "Must be {shape}; this item was skipped",
-  "plugViewStyleContainerOnly": "This style is only for stack and row",
-  "plugViewStyleInvalid": "Invalid style; supported: {values}",
-  "plugViewStyleReserved": "This style is reserved by the app and was ignored",
-  "plugViewStyleTextOnly": "This style is only for text, metric, and callout",
-  "plugViewTooDeep": "JSON nesting exceeds {limit} levels",
-  "plugViewUnavailableActions": "Buttons can't be displayed",
-  "plugViewUnavailableKeyValue": "Info can't be displayed",
-  "plugViewUnavailableList": "List can't be displayed",
-  "plugViewUnavailableProgress": "Progress can't be displayed",
-  "plugViewUnavailableTable": "Table can't be displayed",
-  "plugViewUnknownIcon": "Unknown icon {value}; using the default icon",
-  "plugViewUnknownTone": "Unknown tone {value}; ignored. Available: good, warn, bad, info, muted",
-  "plugViewV2Content": "Plugin content",
-  "plugViewVersionFallback": "View version {version} isn't supported yet; using a compatible display",
-  "viewLabeledValue": "{label}: {value}",
-  "viewListSeparator": ",",
-  "viewSemicolonSeparator": ";",
-  "viewUiAvailableTypes": "{first}; available: {second}",
-  "viewUiBytesLimit": "View is {first} bytes; limit is {second} bytes",
-  "viewUiCancelledValue": "Cancelled: {value}",
-  "viewUiCategoryLimit": "{first} categories; limit is {second}",
-  "viewUiChildLimit": "Over {first} items; the last {second} were truncated",
-  "viewUiChosen": "Selected: {value}",
-  "viewUiChosenOther": "Entered: {value}",
-  "viewUiConfirmed": "Confirmed",
-  "viewUiConfirmedValue": "Confirmed: {value}",
-  "viewUiDepthLimit": "Level {first}; limit is {second} levels",
-  "viewUiDialectInvalid": "View this content on the web",
-  "viewUiDialectKindAudio": "Audio",
-  "viewUiDialectKindChart": "Chart",
-  "viewUiDialectKindDiagram": "Diagram",
-  "viewUiDialectKindFiles": "File tree",
-  "viewUiDialectKindImage": "Image",
-  "viewUiDialectKindInteractive": "Interactive content",
-  "viewUiDialectKindMap": "Map",
-  "viewUiDialectKindOther": "This part",
-  "viewUiDialectKindScene": "3D scene",
-  "viewUiDialectKindVideo": "Video",
-  "viewUiDialectNote": "View on the web",
-  "viewUiDialectWebOnly": "{kind} · View on the web",
-  "viewUiDonutSeries": "Donut charts draw only one series; the other {count} were ignored",
-  "viewUiDuplicateLabel": "Duplicate label {value}; skipped",
-  "viewUiEmptyCode": "Code block is empty",
-  "viewUiExpectedCategories": "Must be a non-empty array of labels",
-  "viewUiExpectedChildren": "Must be an array of 1 to {limit} components",
-  "viewUiExpectedCompare": "Must be an array of 2 to {limit} items; each item is {shape}",
-  "viewUiExpectedFinite": "Must be a finite number",
-  "viewUiExpectedObject": "Must be a component object",
-  "viewUiExpectedOptions": "Must be an array of 1 to {limit} options; each option is {shape}",
-  "viewUiExpectedSeries": "Must be a non-empty array; each item is {shape}",
-  "viewUiExpectedSteps": "Must be a non-empty array; each item is {shape}",
-  "viewUiExpectedString": "Must be a string",
-  "viewUiExpectedStringNumber": "Must be a string or number",
-  "viewUiExpired": "Expired",
-  "viewUiFirstItems": "Showing only the first {limit} items",
-  "viewUiFirstOptions": "Truncated: showing only the first {limit} options",
-  "viewUiFirstPoints": "Showing only the first {limit} points",
-  "viewUiFirstRows": "Showing only the first {limit} rows per item",
-  "viewUiFirstSeries": "Drawing only the first series",
-  "viewUiFirstSeriesCount": "Showing only the first {limit} series",
-  "viewUiFirstSteps": "Truncated: showing only the first {limit} steps",
-  "viewUiFreeTextHint": "Other (enter your own)",
-  "viewUiGenerating": "Generating view",
-  "viewUiHiddenItems": "Truncated: {count} items not shown",
-  "viewUiHundredMillion": "{value}00M",
-  "viewUiIncomplete": "View didn't finish rendering",
-  "viewUiInvalid": "This view has an invalid format",
-  "viewUiInvalidJson": "Invalid JSON ({message})",
-  "viewUiInvalidJsonOffset": "Invalid JSON ({message}, near character {offset})",
-  "viewUiItemLimit": "{first} items, over the limit of {second}",
-  "viewUiJsonRepaired": "Contained comments or trailing commas; ignored",
-  "viewUiMillion": "{value}M",
-  "viewUiMissingType": "Missing type",
-  "viewUiMultiple": "Multiple selections allowed",
-  "viewUiNo": "No",
-  "viewUiNoFiniteValues": "No finite values",
-  "viewUiNoItems": "No items to draw",
-  "viewUiNoOptions": "No usable options",
-  "viewUiNoSeries": "No series to draw",
-  "viewUiNoSteps": "No steps to draw",
-  "viewUiNodeLimit": "Exceeded {first} components; last {second} items truncated",
-  "viewUiNonFiniteValues": "{count} values aren't finite numbers; left blank",
-  "viewUiNotStarted": "Not started",
-  "viewUiOptionLimit": "{first} options, over the limit of {second}",
-  "viewUiReplied": "Replied",
-  "viewUiReplyAfterEnd": "Selectable after replies end",
-  "viewUiReplyCancel": "Cancel: {value}",
-  "viewUiReplyChoice": "Choose: {value}",
-  "viewUiReplyConfirm": "Confirm: {value}",
-  "viewUiReplyOther": "Other: {value}",
-  "viewUiResend": "Ask it to resend",
-  "viewUiResendMessage": "The last dsh-ui view couldn't be displayed: {value}. Fix it and resend.",
-  "viewUiRowLimit": "{first} rows, over the limit of {second}",
-  "viewUiSeriesLimit": "{first} series, over the limit of {second}",
-  "viewUiSkippedCompare": "Expected {shape}; skipped",
-  "viewUiSkippedItemLabel": "Expected a non-empty string; this item was skipped",
-  "viewUiSkippedRow": "Expected [name, value]; skipped",
-  "viewUiSkippedSeries": "Expected an array of numbers; this series was skipped",
-  "viewUiSkippedStep": "Expected {shape}; skipped",
-  "viewUiSkippedStepLabel": "Expected a string; this step was skipped",
-  "viewUiStepLimit": "{first} steps, over the limit of {second}",
-  "viewUiSummaryBody": "[View] {value}",
-  "viewUiSummaryCallout": "Note: {value}",
-  "viewUiSummaryChart": "Chart: {summary}",
-  "viewUiSummaryCompare": "Comparison: {value}",
-  "viewUiSummaryConfirm": "Confirm: {first}/{second}",
-  "viewUiSummaryInvalid": "[View] (malformed; couldn't display)",
-  "viewUiSummaryOptions": "Options: {value}",
-  "viewUiSummarySteps": "Steps: {value}",
-  "viewUiSummaryText": "Text: {value}",
-  "viewUiSummaryTitleBody": "[View] {first}: {second}",
-  "viewUiTenThousand": "{value}0K",
-  "viewUiTextLimit": "{first} characters, over the limit of {second}",
-  "viewUiTextTruncated": "Truncated: text too long",
-  "viewUiTruncated": "Truncated: {value}",
-  "viewUiUnavailableCallout": "Callout unavailable",
-  "viewUiUnavailableChart": "Chart unavailable",
-  "viewUiUnavailableCompare": "Comparison unavailable",
-  "viewUiUnavailableConfirm": "Confirm unavailable",
-  "viewUiUnavailableGroup": "This group can't be displayed",
-  "viewUiUnavailableMetric": "Metric unavailable",
-  "viewUiUnavailableOptions": "Options unavailable",
-  "viewUiUnavailablePart": "This part can't be displayed",
-  "viewUiUnavailableSteps": "Steps unavailable",
-  "viewUiUnavailableText": "Text unavailable",
-  "viewUiUnknownCalloutTone": "Unknown tone {value}; drawing as info. Available: info, good, warn, bad",
-  "viewUiUnknownChart": "Unknown chart {value}; drawing as bar. Available: bar, hbar, line, donut",
-  "viewUiUnknownComponent": "Unknown component {value}",
-  "viewUiUnknownStatus": "Unknown status {value}; drawing as todo. Available: done, current, todo, failed",
-  "viewUiUnknownTone": "Unknown tone {value}; ignored. Available: good, warn, bad",
-  "viewUiValuesCategories": "{first} values for {second} categories; extras truncated, missing left blank",
-  "viewUiYes": "Yes"
- },
- "en": {
-  "commonCancel": "Cancel",
-  "commonConfirm": "Confirm",
-  "plugInputBadBinding": "Input binding must be a field path under data",
-  "plugInputBounds": "Enter a value from {min} to {max}",
-  "plugInputCheckFields": "Check the highlighted fields",
-  "plugInputChoices": "Plugin choices",
-  "plugInputChoose": "Choose",
-  "plugInputDate": "Choose a valid date",
-  "plugInputDatePicker": "Plugin date",
-  "plugInputDecrease": "Decrease {label}",
-  "plugInputDuplicateBinding": "Each field can bind to only one input",
-  "plugInputFailed": "Not saved. Try again",
-  "plugInputFormula": "Invalid formula or formula limit exceeded",
-  "plugInputGestureRequired": "This effect requires a user tap",
-  "plugInputIncrease": "Increase {label}",
-  "plugInputInvalidValue": "Invalid value",
-  "plugInputLength": "Use {min}–{max} characters",
-  "plugInputNamedPattern": "Use a built-in validation pattern",
-  "plugInputNestedForm": "Forms cannot be nested",
-  "plugInputNext": "Next",
-  "plugInputNoPassword": "Plugins cannot use password fields",
-  "plugInputNumber": "Enter a valid number",
-  "plugInputPattern": "Check the format",
-  "plugInputPrevious": "Previous",
-  "plugInputRating": "{label}: {value} out of {max}",
-  "plugInputRequired": "Complete this field",
-  "plugInputSubmit": "Save",
-  "plugInputSubmitMissing": "Form needs a submit action",
-  "plugInputTime": "Choose a valid time",
-  "plugInputTimePicker": "Plugin time",
-  "plugInputTooLarge": "Too much content. Shorten it and try again",
-  "plugInputUnavailable": "This component is not supported here",
-  "plugViewArgsLimit": "Action args exceed {limit, plural, =1{1 byte} other{{limit} bytes}}; ignored",
-  "plugViewBadAction": "An action must be an id string or {shape}; ignored",
-  "plugViewBadActionId": "Invalid action id {value}; this element isn't tappable",
-  "plugViewBadAspect": "aspect must be a number from 0.25 to 4; ignored",
-  "plugViewBadImageSource": "Images take a plugin asset (asset:<path>, png, jpg, webp or gif) or a data:image/... URL",
-  "plugViewBadMax": "max must be a number above 0; using 100",
-  "plugViewBadTrend": "trend takes 2–{max} numbers (nulls allowed); ignored",
-  "plugViewColumnLimit": "{first, plural, =1{1 column} other{{first} columns}}, exceeding the limit of {second}",
-  "plugViewContrastAdjusted": "{mode}: {before} adjusted to {after}, contrast at least {minimum}:1",
-  "plugViewEmpty": "No data yet",
-  "plugViewExpectedItems": "Expected an array of {shape}",
-  "plugViewFirstColumns": "Showing only the first {limit, plural, =1{1 column} other{{limit} columns}}",
-  "plugViewFirstRows": "Showing only the first {limit, plural, =1{1 row} other{{limit} rows}}",
-  "plugViewFrom": "From {name}",
-  "plugViewGalleryPicture": "Picture {index}",
-  "plugViewImageDecode": "Image can't be decoded (PNG, JPEG, WebP or GIF only)",
-  "plugViewImagePixels": "Image exceeds the size limit: 4096 per side, 4 million pixels in total",
-  "plugViewImageTooLarge": "data: image exceeds {limit, plural, =1{1 byte} other{{limit} bytes}}",
-  "plugViewImageUnavailable": "Can't display image",
-  "plugViewInvalid": "Plugin view has an error",
-  "plugViewOnePrimary": "A view has at most one primary button; this one is drawn as plain",
-  "plugViewRichLimit": "Rich text exceeds the limit; truncated",
-  "plugViewSkippedItem": "Expected {shape}; item skipped",
-  "plugViewStyleContainerOnly": "This style is only available on stack and row",
-  "plugViewStyleInvalid": "Invalid style; expected {values}",
-  "plugViewStyleReserved": "This appearance is reserved for the app; ignored",
-  "plugViewStyleTextOnly": "This style is only available on text, metric and callout",
-  "plugViewTooDeep": "JSON nested deeper than {limit, plural, =1{1 level} other{{limit} levels}}",
-  "plugViewUnavailableActions": "Can't display buttons",
-  "plugViewUnavailableKeyValue": "Can't display details",
-  "plugViewUnavailableList": "Can't display list",
-  "plugViewUnavailableProgress": "Can't display progress",
-  "plugViewUnavailableTable": "Can't display table",
-  "plugViewUnknownIcon": "Unknown icon {value}; drawn with the default icon",
-  "plugViewUnknownTone": "Unknown tone {value}, ignored; available: good, warn, bad, info, muted",
-  "plugViewV2Content": "Plugin content",
-  "plugViewVersionFallback": "View version {version} is not supported; using the compatible view",
-  "viewLabeledValue": "{label}: {value}",
-  "viewListSeparator": ", ",
-  "viewSemicolonSeparator": "; ",
-  "viewUiAvailableTypes": "{first}; available: {second}",
-  "viewUiBytesLimit": "View is {first, plural, =1{1 byte} other{{first} bytes}}, exceeding the limit of {second, plural, =1{1 byte} other{{second} bytes}}",
-  "viewUiCancelledValue": "Cancelled: {value}",
-  "viewUiCategoryLimit": "{first, plural, =1{1 category} other{{first} categories}}, exceeding the limit of {second}",
-  "viewUiChildLimit": "Exceeded {first, plural, =1{1 item} other{{first} items}}; last {second, plural, =1{1 item truncated} other{{second} items truncated}}",
-  "viewUiChosen": "Selected: {value}",
-  "viewUiChosenOther": "Wrote: {value}",
-  "viewUiConfirmed": "Confirmed",
-  "viewUiConfirmedValue": "Confirmed: {value}",
-  "viewUiDepthLimit": "Depth {first} exceeds the limit of {second}",
-  "viewUiDialectInvalid": "This block shows in KH Go Web",
-  "viewUiDialectKindAudio": "Audio",
-  "viewUiDialectKindChart": "Chart",
-  "viewUiDialectKindDiagram": "Diagram",
-  "viewUiDialectKindFiles": "File tree",
-  "viewUiDialectKindImage": "Image",
-  "viewUiDialectKindInteractive": "Interactive part",
-  "viewUiDialectKindMap": "Map",
-  "viewUiDialectKindOther": "This part",
-  "viewUiDialectKindScene": "3D scene",
-  "viewUiDialectKindVideo": "Video",
-  "viewUiDialectNote": "Shown in KH Go Web",
-  "viewUiDialectWebOnly": "{kind} · View in KH Go Web",
-  "viewUiDonutSeries": "Donut chart uses one series; {count, plural, =1{1 other series ignored} other{{count} other series ignored}}",
-  "viewUiDuplicateLabel": "Duplicate label {value}; skipped",
-  "viewUiEmptyCode": "Code block is empty",
-  "viewUiExpectedCategories": "Expected a non-empty array of labels",
-  "viewUiExpectedChildren": "Expected an array of 1 to {limit} components",
-  "viewUiExpectedCompare": "Expected an array of 2 to {limit} {shape} objects",
-  "viewUiExpectedFinite": "Expected a finite number",
-  "viewUiExpectedObject": "Expected a component object",
-  "viewUiExpectedOptions": "Expected an array of 1 to {limit} {shape} options",
-  "viewUiExpectedSeries": "Expected a non-empty array of {shape} objects",
-  "viewUiExpectedSteps": "Expected a non-empty array of {shape} objects",
-  "viewUiExpectedString": "Expected a string",
-  "viewUiExpectedStringNumber": "Expected a string or number",
-  "viewUiExpired": "Expired",
-  "viewUiFirstItems": "Showing only the first {limit, plural, =1{1 item} other{{limit} items}}",
-  "viewUiFirstOptions": "Truncated: showing only the first {limit, plural, =1{1 option} other{{limit} options}}",
-  "viewUiFirstPoints": "Showing only the first {limit, plural, =1{1 point} other{{limit} points}}",
-  "viewUiFirstRows": "Showing only the first {limit, plural, =1{1 row} other{{limit} rows}} per item",
-  "viewUiFirstSeries": "Drawing only the first series",
-  "viewUiFirstSeriesCount": "Showing only the first {limit, plural, =1{1 series} other{{limit} series}}",
-  "viewUiFirstSteps": "Truncated: showing only the first {limit, plural, =1{1 step} other{{limit} steps}}",
-  "viewUiFreeTextHint": "Other (type your own)",
-  "viewUiGenerating": "Generating view",
-  "viewUiHiddenItems": "Truncated: {count, plural, =1{1 more item hidden} other{{count} more items hidden}}",
-  "viewUiHundredMillion": "{value}B",
-  "viewUiIncomplete": "View is still generating",
-  "viewUiInvalid": "This view has a formatting error",
-  "viewUiInvalidJson": "Invalid JSON ({message})",
-  "viewUiInvalidJsonOffset": "Invalid JSON ({message}, near character {offset})",
-  "viewUiItemLimit": "{first, plural, =1{1 item} other{{first} items}}, exceeding the limit of {second}",
-  "viewUiJsonRepaired": "Comments or trailing commas ignored",
-  "viewUiMillion": "{value}M",
-  "viewUiMissingType": "Missing type",
-  "viewUiMultiple": "Select multiple",
-  "viewUiNo": "No",
-  "viewUiNoFiniteValues": "No finite values",
-  "viewUiNoItems": "No items to draw",
-  "viewUiNoOptions": "No usable options",
-  "viewUiNoSeries": "No series to draw",
-  "viewUiNoSteps": "No steps to draw",
-  "viewUiNodeLimit": "Exceeded {first, plural, =1{1 component} other{{first} components}}; last {second, plural, =1{1 item truncated} other{{second} items truncated}}",
-  "viewUiNonFiniteValues": "{count, plural, =1{1 non-finite value} other{{count} non-finite values}} left blank",
-  "viewUiNotStarted": "Not started",
-  "viewUiOptionLimit": "{first, plural, =1{1 option} other{{first} options}}, exceeding the limit of {second}",
-  "viewUiReplied": "Replied",
-  "viewUiReplyAfterEnd": "Choose when the reply is complete",
-  "viewUiReplyCancel": "Cancel: {value}",
-  "viewUiReplyChoice": "Select: {value}",
-  "viewUiReplyConfirm": "Confirm: {value}",
-  "viewUiReplyOther": "Other: {value}",
-  "viewUiResend": "Ask to resend",
-  "viewUiResendMessage": "The previous dsh-ui view couldn't be displayed: {value}. Fix it and resend.",
-  "viewUiRowLimit": "{first, plural, =1{1 row} other{{first} rows}}, exceeding the limit of {second}",
-  "viewUiSeriesLimit": "{first, plural, =1{1 series} other{{first} series}}, exceeding the limit of {second}",
-  "viewUiSkippedCompare": "Expected {shape}; item skipped",
-  "viewUiSkippedItemLabel": "Expected a non-empty string; item skipped",
-  "viewUiSkippedRow": "Expected [name, value]; row skipped",
-  "viewUiSkippedSeries": "Expected an array of numbers; series skipped",
-  "viewUiSkippedStep": "Expected {shape}; step skipped",
-  "viewUiSkippedStepLabel": "Expected a string; step skipped",
-  "viewUiStepLimit": "{first, plural, =1{1 step} other{{first} steps}}, exceeding the limit of {second}",
-  "viewUiSummaryBody": "[View] {value}",
-  "viewUiSummaryCallout": "Note: {value}",
-  "viewUiSummaryChart": "Chart: {summary}",
-  "viewUiSummaryCompare": "Compare: {value}",
-  "viewUiSummaryConfirm": "Confirm: {first}/{second}",
-  "viewUiSummaryInvalid": "[View] (formatting error, couldn't display)",
-  "viewUiSummaryOptions": "Options: {value}",
-  "viewUiSummarySteps": "Steps: {value}",
-  "viewUiSummaryText": "Text: {value}",
-  "viewUiSummaryTitleBody": "[View] {first}: {second}",
-  "viewUiTenThousand": "{value}K",
-  "viewUiTextLimit": "{first, plural, =1{1 character} other{{first} characters}}, exceeding the limit of {second}",
-  "viewUiTextTruncated": "Truncated: text too long",
-  "viewUiTruncated": "Truncated: {value}",
-  "viewUiUnavailableCallout": "Can't display note",
-  "viewUiUnavailableChart": "Can't display chart",
-  "viewUiUnavailableCompare": "Can't display comparison",
-  "viewUiUnavailableConfirm": "Can't display confirmation",
-  "viewUiUnavailableGroup": "Can't display this group",
-  "viewUiUnavailableMetric": "Can't display metric",
-  "viewUiUnavailableOptions": "Can't display options",
-  "viewUiUnavailablePart": "Can't display this section",
-  "viewUiUnavailableSteps": "Can't display steps",
-  "viewUiUnavailableText": "Can't display text",
-  "viewUiUnknownCalloutTone": "Unknown tone {value}, drawn as info; available: info, good, warn, bad",
-  "viewUiUnknownChart": "Unknown chart {value}, drawn as bars; available: bar, hbar, line, donut",
-  "viewUiUnknownComponent": "Unknown component {value}",
-  "viewUiUnknownStatus": "Unknown status {value}, drawn as todo; available: done, current, todo, failed",
-  "viewUiUnknownTone": "Unknown tone {value}, ignored; available: good, warn, bad",
-  "viewUiValuesCategories": "{first, plural, =1{1 value} other{{first} values}} for {second, plural, =1{1 category} other{{second} categories}}; extra values dropped, missing values left blank",
-  "viewUiYes": "Yes"
- },
- "params": {
-  "plugInputBounds": [
-   "min",
-   "max"
-  ],
-  "plugInputDecrease": [
-   "label"
-  ],
-  "plugInputIncrease": [
-   "label"
-  ],
-  "plugInputLength": [
-   "min",
-   "max"
-  ],
-  "plugInputRating": [
-   "label",
-   "value",
-   "max"
-  ],
-  "plugViewArgsLimit": [
-   "limit"
-  ],
-  "plugViewBadAction": [
-   "shape"
-  ],
-  "plugViewBadActionId": [
-   "value"
-  ],
-  "plugViewBadTrend": [
-   "max"
-  ],
-  "plugViewColumnLimit": [
-   "first",
-   "second"
-  ],
-  "plugViewContrastAdjusted": [
-   "mode",
-   "before",
-   "after",
-   "minimum"
-  ],
-  "plugViewExpectedItems": [
-   "shape"
-  ],
-  "plugViewFirstColumns": [
-   "limit"
-  ],
-  "plugViewFirstRows": [
-   "limit"
-  ],
-  "plugViewFrom": [
-   "name"
-  ],
-  "plugViewGalleryPicture": [
-   "index"
-  ],
-  "plugViewImageTooLarge": [
-   "limit"
-  ],
-  "plugViewSkippedItem": [
-   "shape"
-  ],
-  "plugViewStyleInvalid": [
-   "values"
-  ],
-  "plugViewTooDeep": [
-   "limit"
-  ],
-  "plugViewUnknownIcon": [
-   "value"
-  ],
-  "plugViewUnknownTone": [
-   "value"
-  ],
-  "plugViewVersionFallback": [
-   "version"
-  ],
-  "viewLabeledValue": [
-   "label",
-   "value"
-  ],
-  "viewUiAvailableTypes": [
-   "first",
-   "second"
-  ],
-  "viewUiBytesLimit": [
-   "first",
-   "second"
-  ],
-  "viewUiCancelledValue": [
-   "value"
-  ],
-  "viewUiCategoryLimit": [
-   "first",
-   "second"
-  ],
-  "viewUiChildLimit": [
-   "first",
-   "second"
-  ],
-  "viewUiChosen": [
-   "value"
-  ],
-  "viewUiChosenOther": [
-   "value"
-  ],
-  "viewUiConfirmedValue": [
-   "value"
-  ],
-  "viewUiDepthLimit": [
-   "first",
-   "second"
-  ],
-  "viewUiDialectWebOnly": [
-   "kind"
-  ],
-  "viewUiDonutSeries": [
-   "count"
-  ],
-  "viewUiDuplicateLabel": [
-   "value"
-  ],
-  "viewUiExpectedChildren": [
-   "limit"
-  ],
-  "viewUiExpectedCompare": [
-   "limit",
-   "shape"
-  ],
-  "viewUiExpectedOptions": [
-   "limit",
-   "shape"
-  ],
-  "viewUiExpectedSeries": [
-   "shape"
-  ],
-  "viewUiExpectedSteps": [
-   "shape"
-  ],
-  "viewUiFirstItems": [
-   "limit"
-  ],
-  "viewUiFirstOptions": [
-   "limit"
-  ],
-  "viewUiFirstPoints": [
-   "limit"
-  ],
-  "viewUiFirstRows": [
-   "limit"
-  ],
-  "viewUiFirstSeriesCount": [
-   "limit"
-  ],
-  "viewUiFirstSteps": [
-   "limit"
-  ],
-  "viewUiHiddenItems": [
-   "count"
-  ],
-  "viewUiHundredMillion": [
-   "value"
-  ],
-  "viewUiInvalidJson": [
-   "message"
-  ],
-  "viewUiInvalidJsonOffset": [
-   "message",
-   "offset"
-  ],
-  "viewUiItemLimit": [
-   "first",
-   "second"
-  ],
-  "viewUiMillion": [
-   "value"
-  ],
-  "viewUiNodeLimit": [
-   "first",
-   "second"
-  ],
-  "viewUiNonFiniteValues": [
-   "count"
-  ],
-  "viewUiOptionLimit": [
-   "first",
-   "second"
-  ],
-  "viewUiReplyCancel": [
-   "value"
-  ],
-  "viewUiReplyChoice": [
-   "value"
-  ],
-  "viewUiReplyConfirm": [
-   "value"
-  ],
-  "viewUiReplyOther": [
-   "value"
-  ],
-  "viewUiResendMessage": [
-   "value"
-  ],
-  "viewUiRowLimit": [
-   "first",
-   "second"
-  ],
-  "viewUiSeriesLimit": [
-   "first",
-   "second"
-  ],
-  "viewUiSkippedCompare": [
-   "shape"
-  ],
-  "viewUiSkippedStep": [
-   "shape"
-  ],
-  "viewUiStepLimit": [
-   "first",
-   "second"
-  ],
-  "viewUiSummaryBody": [
-   "value"
-  ],
-  "viewUiSummaryCallout": [
-   "value"
-  ],
-  "viewUiSummaryChart": [
-   "summary"
-  ],
-  "viewUiSummaryCompare": [
-   "value"
-  ],
-  "viewUiSummaryConfirm": [
-   "first",
-   "second"
-  ],
-  "viewUiSummaryOptions": [
-   "value"
-  ],
-  "viewUiSummarySteps": [
-   "value"
-  ],
-  "viewUiSummaryText": [
-   "value"
-  ],
-  "viewUiSummaryTitleBody": [
-   "first",
-   "second"
-  ],
-  "viewUiTenThousand": [
-   "value"
-  ],
-  "viewUiTextLimit": [
-   "first",
-   "second"
-  ],
-  "viewUiTruncated": [
-   "value"
-  ],
-  "viewUiUnknownCalloutTone": [
-   "value"
-  ],
-  "viewUiUnknownChart": [
-   "value"
-  ],
-  "viewUiUnknownComponent": [
-   "value"
-  ],
-  "viewUiUnknownStatus": [
-   "value"
-  ],
-  "viewUiUnknownTone": [
-   "value"
-  ],
-  "viewUiValuesCategories": [
-   "first",
-   "second"
-  ]
- }
+  "zh": {
+    "commonCancel": "Cancel",
+    "commonConfirm": "Confirm",
+    "plugInputBadBinding": "Input binding must be a field path under data",
+    "plugInputBounds": "Enter a value between {min}–{max}",
+    "plugInputCheckFields": "Please check the highlighted items",
+    "plugInputChoices": "Plugin options",
+    "plugInputChoose": "Select",
+    "plugInputDate": "Please select a valid date",
+    "plugInputDatePicker": "Plugin date",
+    "plugInputDecrease": "Decrease {label}",
+    "plugInputDuplicateBinding": "A field can bind to only one input component",
+    "plugInputFailed": "Not saved. Please try again",
+    "plugInputFormula": "Invalid formula or exceeds the limit",
+    "plugInputGestureRequired": "This effect requires a user tap",
+    "plugInputIncrease": "Increase {label}",
+    "plugInputInvalidValue": "The value here is invalid",
+    "plugInputLength": "Length must be {min}–{max} characters",
+    "plugInputNamedPattern": "Only built-in format validation is supported",
+    "plugInputNestedForm": "Forms cannot be nested",
+    "plugInputNext": "Next page",
+    "plugInputNoPassword": "Plugins cannot use password input fields",
+    "plugInputNumber": "Please enter a valid number",
+    "plugInputPattern": "Incorrect format",
+    "plugInputPrevious": "Previous page",
+    "plugInputRating": "{label}: {value} points out of {max}",
+    "plugInputRequired": "Please fill in this field",
+    "plugInputSubmit": "Save",
+    "plugInputSubmitMissing": "Form is missing a submit action",
+    "plugInputTime": "Please select a valid time",
+    "plugInputTimePicker": "Plugin time",
+    "plugInputTooLarge": "Too much content. Please shorten it and try again",
+    "plugInputUnavailable": "This component is not supported here",
+    "plugViewArgsLimit": "Action parameters exceed {limit} bytes and were ignored",
+    "plugViewBadAction": "Action should be an id string or {shape}; ignored",
+    "plugViewBadActionId": "Action id {value} is invalid; this element is not clickable",
+    "plugViewBadAspect": "aspect should be a number between 0.25 and 4; ignored",
+    "plugViewBadImageSource": "Images accept only plugin resources asset:<path> (png, jpg, webp, gif) or data:image/…",
+    "plugViewBadMax": "max should be a number greater than 0; using 100 instead",
+    "plugViewBadTrend": "trend must contain 2–{max} numbers (null allowed); ignored",
+    "plugViewColumnLimit": "{first} columns, exceeding the limit of {second}",
+    "plugViewContrastAdjusted": "{mode}: {before} was adjusted to {after}; contrast must be at least {minimum}:1",
+    "plugViewEmpty": "No data",
+    "plugViewExpectedItems": "Should be an array, each item being {shape}",
+    "plugViewFirstColumns": "Showing only the first {limit} columns",
+    "plugViewFirstRows": "Showing only the first {limit} rows",
+    "plugViewFrom": "From {name}",
+    "plugViewGalleryPicture": "Image {index}",
+    "plugViewImageDecode": "Image could not be decoded (only PNG, JPEG, WebP, GIF are accepted)",
+    "plugViewImagePixels": "Image dimensions exceed the limit: 4096 per side, 4 million pixels total",
+    "plugViewImageTooLarge": "data: image exceeds {limit} bytes",
+    "plugViewImageUnavailable": "Image cannot be displayed",
+    "plugViewInvalid": "Plugin UI error",
+    "plugViewOnePrimary": "A view can have only one primary button; this will be drawn as a regular button",
+    "plugViewRichLimit": "Rich text exceeds the limit and was truncated",
+    "plugViewSkippedItem": "Should be {shape}; this item was skipped",
+    "plugViewStyleContainerOnly": "This style is only for stack and row",
+    "plugViewStyleInvalid": "Invalid style; supported values: {values}",
+    "plugViewStyleReserved": "This style is reserved by the App and was ignored",
+    "plugViewStyleTextOnly": "This style is only for text, metric, and callout",
+    "plugViewTooDeep": "JSON nesting exceeds {limit} levels",
+    "plugViewUnavailableActions": "Button cannot be displayed",
+    "plugViewUnavailableKeyValue": "Information cannot be displayed",
+    "plugViewUnavailableList": "List cannot be displayed",
+    "plugViewUnavailableProgress": "Progress cannot be displayed",
+    "plugViewUnavailableTable": "Table cannot be displayed",
+    "plugViewUnknownIcon": "Unknown icon {value}; drawing the default icon",
+    "plugViewUnknownTone": "Unknown tone {value}; ignored. Available: good, warn, bad, info, muted",
+    "plugViewV2Content": "Plugin content",
+    "plugViewVersionFallback": "View version {version} is not supported yet; using compatible display",
+    "viewLabeledValue": "{label}: {value}",
+    "viewListSeparator": ",",
+    "viewSemicolonSeparator": ";",
+    "viewUiAvailableTypes": "{first}; available: {second}",
+    "viewUiBytesLimit": "View is {first} bytes, exceeding the limit of {second} bytes",
+    "viewUiCancelledValue": "Canceled: {value}",
+    "viewUiCategoryLimit": "{first} categories, exceeding the limit of {second}",
+    "viewUiChildLimit": "More than {first} items; the last {second} items were truncated",
+    "viewUiChosen": "Selected: {value}",
+    "viewUiChosenOther": "Filled in: {value}",
+    "viewUiConfirmed": "Confirmed",
+    "viewUiConfirmedValue": "Confirmed: {value}",
+    "viewUiDepthLimit": "Level {first}, exceeding the limit of {second} levels",
+    "viewUiDialectInvalid": "View this content in the web version",
+    "viewUiDialectKindAudio": "Audio",
+    "viewUiDialectKindChart": "Chart",
+    "viewUiDialectKindDiagram": "Diagram",
+    "viewUiDialectKindFiles": "File tree",
+    "viewUiDialectKindImage": "Image",
+    "viewUiDialectKindInteractive": "Interactive content",
+    "viewUiDialectKindMap": "Map",
+    "viewUiDialectKindOther": "This section",
+    "viewUiDialectKindScene": "3D scene",
+    "viewUiDialectKindVideo": "Video",
+    "viewUiDialectNote": "View in web version",
+    "viewUiDialectWebOnly": "{kind} · View in web version",
+    "viewUiDonutSeries": "The donut chart draws only one data series; the other {count} series were ignored",
+    "viewUiDuplicateLabel": "Duplicate label {value}; skipped",
+    "viewUiEmptyCode": "Code block is empty",
+    "viewUiExpectedCategories": "Should be a non-empty array of labels",
+    "viewUiExpectedChildren": "Should be an array of 1 to {limit} components",
+    "viewUiExpectedCompare": "Should be an array of 2 to {limit} items, each being {shape}",
+    "viewUiExpectedFinite": "Should be a finite number",
+    "viewUiExpectedObject": "Should be a component object",
+    "viewUiExpectedOptions": "Should be an array of 1 to {limit} options, each being {shape}",
+    "viewUiExpectedSeries": "Should be a non-empty array, each item being {shape}",
+    "viewUiExpectedSteps": "Should be a non-empty array, each item being {shape}",
+    "viewUiExpectedString": "Should be a string",
+    "viewUiExpectedStringNumber": "Should be a string or number",
+    "viewUiExpired": "Expired",
+    "viewUiFirstItems": "Showing only the first {limit} items",
+    "viewUiFirstOptions": "Truncated: showing only the first {limit} options",
+    "viewUiFirstPoints": "Showing only the first {limit} points",
+    "viewUiFirstRows": "Each item shows only the first {limit} rows",
+    "viewUiFirstSeries": "Drawing only the first data series",
+    "viewUiFirstSeriesCount": "Showing only the first {limit} data series",
+    "viewUiFirstSteps": "Truncated: showing only the first {limit} steps",
+    "viewUiFreeTextHint": "Other (enter your own)",
+    "viewUiGenerating": "Generating view",
+    "viewUiHiddenItems": "Truncated: {count} more items are hidden",
+    "viewUiHundredMillion": "{value} hundred million",
+    "viewUiIncomplete": "View generation did not finish",
+    "viewUiInvalid": "This view has an invalid format",
+    "viewUiInvalidJson": "Not valid JSON ({message})",
+    "viewUiInvalidJsonOffset": "Not valid JSON ({message}, near character {offset})",
+    "viewUiItemLimit": "{first} items, exceeding the limit of {second}",
+    "viewUiJsonRepaired": "Contains comments or trailing commas; ignored",
+    "viewUiMillion": "{value}M",
+    "viewUiMissingType": "Missing type",
+    "viewUiMultiple": "Multiple selection allowed",
+    "viewUiNo": "No",
+    "viewUiNoFiniteValues": "No finite numeric value",
+    "viewUiNoItems": "No items can be rendered",
+    "viewUiNoOptions": "No usable option",
+    "viewUiNoSeries": "No data series can be drawn",
+    "viewUiNoSteps": "No step can be drawn",
+    "viewUiNodeLimit": "More than {first} components; the last {second} items were truncated",
+    "viewUiNonFiniteValues": "{count} values are not finite numbers and were left blank",
+    "viewUiNotStarted": "Not started",
+    "viewUiOptionLimit": "{first} options, exceeding the limit of {second}",
+    "viewUiReplied": "Replied",
+    "viewUiReplyAfterEnd": "Available after the reply ends",
+    "viewUiReplyCancel": "Cancel: {value}",
+    "viewUiReplyChoice": "Select: {value}",
+    "viewUiReplyConfirm": "Confirm: {value}",
+    "viewUiReplyOther": "Other: {value}",
+    "viewUiResend": "Ask it to resend",
+    "viewUiResendMessage": "The previous dsh-ui view could not be displayed: {value}. Please fix it and resend.",
+    "viewUiRowLimit": "{first} rows, exceeding the limit of {second}",
+    "viewUiSeriesLimit": "{first} data series, exceeding the limit of {second}",
+    "viewUiSkippedCompare": "Should be {shape}; skipped",
+    "viewUiSkippedItemLabel": "Should be a non-empty string; this item was skipped",
+    "viewUiSkippedRow": "Should be [name, value]; skipped",
+    "viewUiSkippedSeries": "Should be an array of numbers; this series was skipped",
+    "viewUiSkippedStep": "Should be {shape}; skipped",
+    "viewUiSkippedStepLabel": "Should be a string; this step was skipped",
+    "viewUiStepLimit": "{first} steps, exceeding the limit of {second}",
+    "viewUiSummaryBody": "[View] {value}",
+    "viewUiSummaryCallout": "Hint: {value}",
+    "viewUiSummaryChart": "Chart: {summary}",
+    "viewUiSummaryCompare": "Comparison: {value}",
+    "viewUiSummaryConfirm": "Confirm: {first}/{second}",
+    "viewUiSummaryInvalid": "[View] (invalid format; could not be displayed)",
+    "viewUiSummaryOptions": "Options: {value}",
+    "viewUiSummarySteps": "Steps: {value}",
+    "viewUiSummaryText": "Text: {value}",
+    "viewUiSummaryTitleBody": "[View] {first}: {second}",
+    "viewUiTenThousand": "{value} ten thousand",
+    "viewUiTextLimit": "{first} characters, exceeding the limit of {second}",
+    "viewUiTextTruncated": "Truncated: text too long",
+    "viewUiTruncated": "Truncated: {value}",
+    "viewUiUnavailableCallout": "Hint cannot be displayed",
+    "viewUiUnavailableChart": "Chart cannot be displayed",
+    "viewUiUnavailableCompare": "Comparison cannot be displayed",
+    "viewUiUnavailableConfirm": "Confirmation cannot be displayed",
+    "viewUiUnavailableGroup": "This group cannot be displayed",
+    "viewUiUnavailableMetric": "Metric cannot be displayed",
+    "viewUiUnavailableOptions": "Options cannot be displayed",
+    "viewUiUnavailablePart": "This section cannot be displayed",
+    "viewUiUnavailableSteps": "Steps cannot be displayed",
+    "viewUiUnavailableText": "Text cannot be displayed",
+    "viewUiUnknownCalloutTone": "Unknown tone {value}; drawing as info. Available: info, good, warn, bad",
+    "viewUiUnknownChart": "Unknown chart {value}; drawing as bar. Available: bar, hbar, line, donut",
+    "viewUiUnknownComponent": "Unknown component {value}",
+    "viewUiUnknownStatus": "Unknown status {value}; drawing as todo. Available: done, current, todo, failed",
+    "viewUiUnknownTone": "Unknown tone {value}; ignored. Available: good, warn, bad",
+    "viewUiValuesCategories": "{first} values for {second} categories; extras are truncated and missing ones are left blank",
+    "viewUiYes": "Yes"
+  },
+  "en": {
+    "commonCancel": "Cancel",
+    "commonConfirm": "Confirm",
+    "plugInputBadBinding": "Input binding must be a field path under data",
+    "plugInputBounds": "Enter a value from {min} to {max}",
+    "plugInputCheckFields": "Check the highlighted fields",
+    "plugInputChoices": "Plugin choices",
+    "plugInputChoose": "Choose",
+    "plugInputDate": "Choose a valid date",
+    "plugInputDatePicker": "Plugin date",
+    "plugInputDecrease": "Decrease {label}",
+    "plugInputDuplicateBinding": "Each field can bind to only one input",
+    "plugInputFailed": "Not saved. Try again",
+    "plugInputFormula": "Invalid formula or formula limit exceeded",
+    "plugInputGestureRequired": "This effect requires a user tap",
+    "plugInputIncrease": "Increase {label}",
+    "plugInputInvalidValue": "Invalid value",
+    "plugInputLength": "Use {min}–{max} characters",
+    "plugInputNamedPattern": "Use a built-in validation pattern",
+    "plugInputNestedForm": "Forms cannot be nested",
+    "plugInputNext": "Next",
+    "plugInputNoPassword": "Plugins cannot use password fields",
+    "plugInputNumber": "Enter a valid number",
+    "plugInputPattern": "Check the format",
+    "plugInputPrevious": "Previous",
+    "plugInputRating": "{label}: {value} out of {max}",
+    "plugInputRequired": "Complete this field",
+    "plugInputSubmit": "Save",
+    "plugInputSubmitMissing": "Form needs a submit action",
+    "plugInputTime": "Choose a valid time",
+    "plugInputTimePicker": "Plugin time",
+    "plugInputTooLarge": "Too much content. Shorten it and try again",
+    "plugInputUnavailable": "This component is not supported here",
+    "plugViewArgsLimit": "Action args exceed {limit, plural, =1{1 byte} other{{limit} bytes}}; ignored",
+    "plugViewBadAction": "An action must be an id string or {shape}; ignored",
+    "plugViewBadActionId": "Invalid action id {value}; this element isn’t tappable",
+    "plugViewBadAspect": "aspect must be a number from 0.25 to 4; ignored",
+    "plugViewBadImageSource": "Images take a plugin asset (asset:<path>, png, jpg, webp or gif) or a data:image/… URL",
+    "plugViewBadMax": "max must be a number above 0; using 100",
+    "plugViewBadTrend": "trend takes 2–{max} numbers (nulls allowed); ignored",
+    "plugViewColumnLimit": "{first, plural, =1{1 column} other{{first} columns}}, exceeding the limit of {second}",
+    "plugViewContrastAdjusted": "{mode}: {before} adjusted to {after}, contrast at least {minimum}:1",
+    "plugViewEmpty": "No data yet",
+    "plugViewExpectedItems": "Expected an array of {shape}",
+    "plugViewFirstColumns": "Showing only the first {limit, plural, =1{1 column} other{{limit} columns}}",
+    "plugViewFirstRows": "Showing only the first {limit, plural, =1{1 row} other{{limit} rows}}",
+    "plugViewFrom": "From {name}",
+    "plugViewGalleryPicture": "Picture {index}",
+    "plugViewImageDecode": "Image can’t be decoded (PNG, JPEG, WebP or GIF only)",
+    "plugViewImagePixels": "Image exceeds the size limit: 4096 per side, 4 million pixels in total",
+    "plugViewImageTooLarge": "data: image exceeds {limit, plural, =1{1 byte} other{{limit} bytes}}",
+    "plugViewImageUnavailable": "Can’t display image",
+    "plugViewInvalid": "Plugin view has an error",
+    "plugViewOnePrimary": "A view has at most one primary button; this one is drawn as plain",
+    "plugViewRichLimit": "Rich text exceeds the limit; truncated",
+    "plugViewSkippedItem": "Expected {shape}; item skipped",
+    "plugViewStyleContainerOnly": "This style is only available on stack and row",
+    "plugViewStyleInvalid": "Invalid style; expected {values}",
+    "plugViewStyleReserved": "This appearance is reserved for the app; ignored",
+    "plugViewStyleTextOnly": "This style is only available on text, metric and callout",
+    "plugViewTooDeep": "JSON nested deeper than {limit, plural, =1{1 level} other{{limit} levels}}",
+    "plugViewUnavailableActions": "Can’t display buttons",
+    "plugViewUnavailableKeyValue": "Can’t display details",
+    "plugViewUnavailableList": "Can’t display list",
+    "plugViewUnavailableProgress": "Can’t display progress",
+    "plugViewUnavailableTable": "Can’t display table",
+    "plugViewUnknownIcon": "Unknown icon {value}; drawn with the default icon",
+    "plugViewUnknownTone": "Unknown tone {value}, ignored; available: good, warn, bad, info, muted",
+    "plugViewV2Content": "Plugin content",
+    "plugViewVersionFallback": "View version {version} is not supported; using the compatible view",
+    "viewLabeledValue": "{label}: {value}",
+    "viewListSeparator": ", ",
+    "viewSemicolonSeparator": "; ",
+    "viewUiAvailableTypes": "{first}; available: {second}",
+    "viewUiBytesLimit": "View is {first, plural, =1{1 byte} other{{first} bytes}}, exceeding the limit of {second, plural, =1{1 byte} other{{second} bytes}}",
+    "viewUiCancelledValue": "Cancelled: {value}",
+    "viewUiCategoryLimit": "{first, plural, =1{1 category} other{{first} categories}}, exceeding the limit of {second}",
+    "viewUiChildLimit": "Exceeded {first, plural, =1{1 item} other{{first} items}}; last {second, plural, =1{1 item truncated} other{{second} items truncated}}",
+    "viewUiChosen": "Selected: {value}",
+    "viewUiChosenOther": "Wrote: {value}",
+    "viewUiConfirmed": "Confirmed",
+    "viewUiConfirmedValue": "Confirmed: {value}",
+    "viewUiDepthLimit": "Depth {first} exceeds the limit of {second}",
+    "viewUiDialectInvalid": "This block shows in KH Go Web",
+    "viewUiDialectKindAudio": "Audio",
+    "viewUiDialectKindChart": "Chart",
+    "viewUiDialectKindDiagram": "Diagram",
+    "viewUiDialectKindFiles": "File tree",
+    "viewUiDialectKindImage": "Image",
+    "viewUiDialectKindInteractive": "Interactive part",
+    "viewUiDialectKindMap": "Map",
+    "viewUiDialectKindOther": "This part",
+    "viewUiDialectKindScene": "3D scene",
+    "viewUiDialectKindVideo": "Video",
+    "viewUiDialectNote": "Shown in KH Go Web",
+    "viewUiDialectWebOnly": "{kind} · View in KH Go Web",
+    "viewUiDonutSeries": "Donut chart uses one series; {count, plural, =1{1 other series ignored} other{{count} other series ignored}}",
+    "viewUiDuplicateLabel": "Duplicate label {value}; skipped",
+    "viewUiEmptyCode": "Code block is empty",
+    "viewUiExpectedCategories": "Expected a non-empty array of labels",
+    "viewUiExpectedChildren": "Expected an array of 1 to {limit} components",
+    "viewUiExpectedCompare": "Expected an array of 2 to {limit} {shape} objects",
+    "viewUiExpectedFinite": "Expected a finite number",
+    "viewUiExpectedObject": "Expected a component object",
+    "viewUiExpectedOptions": "Expected an array of 1 to {limit} {shape} options",
+    "viewUiExpectedSeries": "Expected a non-empty array of {shape} objects",
+    "viewUiExpectedSteps": "Expected a non-empty array of {shape} objects",
+    "viewUiExpectedString": "Expected a string",
+    "viewUiExpectedStringNumber": "Expected a string or number",
+    "viewUiExpired": "Expired",
+    "viewUiFirstItems": "Showing only the first {limit, plural, =1{1 item} other{{limit} items}}",
+    "viewUiFirstOptions": "Truncated: showing only the first {limit, plural, =1{1 option} other{{limit} options}}",
+    "viewUiFirstPoints": "Showing only the first {limit, plural, =1{1 point} other{{limit} points}}",
+    "viewUiFirstRows": "Showing only the first {limit, plural, =1{1 row} other{{limit} rows}} per item",
+    "viewUiFirstSeries": "Drawing only the first series",
+    "viewUiFirstSeriesCount": "Showing only the first {limit, plural, =1{1 series} other{{limit} series}}",
+    "viewUiFirstSteps": "Truncated: showing only the first {limit, plural, =1{1 step} other{{limit} steps}}",
+    "viewUiFreeTextHint": "Other (type your own)",
+    "viewUiGenerating": "Generating view",
+    "viewUiHiddenItems": "Truncated: {count, plural, =1{1 more item hidden} other{{count} more items hidden}}",
+    "viewUiHundredMillion": "{value}B",
+    "viewUiIncomplete": "View is still generating",
+    "viewUiInvalid": "This view has a formatting error",
+    "viewUiInvalidJson": "Invalid JSON ({message})",
+    "viewUiInvalidJsonOffset": "Invalid JSON ({message}, near character {offset})",
+    "viewUiItemLimit": "{first, plural, =1{1 item} other{{first} items}}, exceeding the limit of {second}",
+    "viewUiJsonRepaired": "Comments or trailing commas ignored",
+    "viewUiMillion": "{value}M",
+    "viewUiMissingType": "Missing type",
+    "viewUiMultiple": "Select multiple",
+    "viewUiNo": "No",
+    "viewUiNoFiniteValues": "No finite values",
+    "viewUiNoItems": "No items to draw",
+    "viewUiNoOptions": "No usable options",
+    "viewUiNoSeries": "No series to draw",
+    "viewUiNoSteps": "No steps to draw",
+    "viewUiNodeLimit": "Exceeded {first, plural, =1{1 component} other{{first} components}}; last {second, plural, =1{1 item truncated} other{{second} items truncated}}",
+    "viewUiNonFiniteValues": "{count, plural, =1{1 non-finite value} other{{count} non-finite values}} left blank",
+    "viewUiNotStarted": "Not started",
+    "viewUiOptionLimit": "{first, plural, =1{1 option} other{{first} options}}, exceeding the limit of {second}",
+    "viewUiReplied": "Replied",
+    "viewUiReplyAfterEnd": "Choose when the reply is complete",
+    "viewUiReplyCancel": "Cancel: {value}",
+    "viewUiReplyChoice": "Select: {value}",
+    "viewUiReplyConfirm": "Confirm: {value}",
+    "viewUiReplyOther": "Other: {value}",
+    "viewUiResend": "Ask to resend",
+    "viewUiResendMessage": "The previous dsh-ui view couldn’t be displayed: {value}. Fix it and resend.",
+    "viewUiRowLimit": "{first, plural, =1{1 row} other{{first} rows}}, exceeding the limit of {second}",
+    "viewUiSeriesLimit": "{first, plural, =1{1 series} other{{first} series}}, exceeding the limit of {second}",
+    "viewUiSkippedCompare": "Expected {shape}; item skipped",
+    "viewUiSkippedItemLabel": "Expected a non-empty string; item skipped",
+    "viewUiSkippedRow": "Expected [name, value]; row skipped",
+    "viewUiSkippedSeries": "Expected an array of numbers; series skipped",
+    "viewUiSkippedStep": "Expected {shape}; step skipped",
+    "viewUiSkippedStepLabel": "Expected a string; step skipped",
+    "viewUiStepLimit": "{first, plural, =1{1 step} other{{first} steps}}, exceeding the limit of {second}",
+    "viewUiSummaryBody": "[View] {value}",
+    "viewUiSummaryCallout": "Note: {value}",
+    "viewUiSummaryChart": "Chart: {summary}",
+    "viewUiSummaryCompare": "Compare: {value}",
+    "viewUiSummaryConfirm": "Confirm: {first}/{second}",
+    "viewUiSummaryInvalid": "[View] (formatting error, couldn’t display)",
+    "viewUiSummaryOptions": "Options: {value}",
+    "viewUiSummarySteps": "Steps: {value}",
+    "viewUiSummaryText": "Text: {value}",
+    "viewUiSummaryTitleBody": "[View] {first}: {second}",
+    "viewUiTenThousand": "{value}K",
+    "viewUiTextLimit": "{first, plural, =1{1 character} other{{first} characters}}, exceeding the limit of {second}",
+    "viewUiTextTruncated": "Truncated: text too long",
+    "viewUiTruncated": "Truncated: {value}",
+    "viewUiUnavailableCallout": "Can’t display note",
+    "viewUiUnavailableChart": "Can’t display chart",
+    "viewUiUnavailableCompare": "Can’t display comparison",
+    "viewUiUnavailableConfirm": "Can’t display confirmation",
+    "viewUiUnavailableGroup": "Can’t display this group",
+    "viewUiUnavailableMetric": "Can’t display metric",
+    "viewUiUnavailableOptions": "Can’t display options",
+    "viewUiUnavailablePart": "Can’t display this section",
+    "viewUiUnavailableSteps": "Can’t display steps",
+    "viewUiUnavailableText": "Can’t display text",
+    "viewUiUnknownCalloutTone": "Unknown tone {value}, drawn as info; available: info, good, warn, bad",
+    "viewUiUnknownChart": "Unknown chart {value}, drawn as bars; available: bar, hbar, line, donut",
+    "viewUiUnknownComponent": "Unknown component {value}",
+    "viewUiUnknownStatus": "Unknown status {value}, drawn as todo; available: done, current, todo, failed",
+    "viewUiUnknownTone": "Unknown tone {value}, ignored; available: good, warn, bad",
+    "viewUiValuesCategories": "{first, plural, =1{1 value} other{{first} values}} for {second, plural, =1{1 category} other{{second} categories}}; extra values dropped, missing values left blank",
+    "viewUiYes": "Yes"
+  },
+  "params": {
+    "plugInputBounds": [
+      "min",
+      "max"
+    ],
+    "plugInputDecrease": [
+      "label"
+    ],
+    "plugInputIncrease": [
+      "label"
+    ],
+    "plugInputLength": [
+      "min",
+      "max"
+    ],
+    "plugInputRating": [
+      "label",
+      "value",
+      "max"
+    ],
+    "plugViewArgsLimit": [
+      "limit"
+    ],
+    "plugViewBadAction": [
+      "shape"
+    ],
+    "plugViewBadActionId": [
+      "value"
+    ],
+    "plugViewBadTrend": [
+      "max"
+    ],
+    "plugViewColumnLimit": [
+      "first",
+      "second"
+    ],
+    "plugViewContrastAdjusted": [
+      "mode",
+      "before",
+      "after",
+      "minimum"
+    ],
+    "plugViewExpectedItems": [
+      "shape"
+    ],
+    "plugViewFirstColumns": [
+      "limit"
+    ],
+    "plugViewFirstRows": [
+      "limit"
+    ],
+    "plugViewFrom": [
+      "name"
+    ],
+    "plugViewGalleryPicture": [
+      "index"
+    ],
+    "plugViewImageTooLarge": [
+      "limit"
+    ],
+    "plugViewSkippedItem": [
+      "shape"
+    ],
+    "plugViewStyleInvalid": [
+      "values"
+    ],
+    "plugViewTooDeep": [
+      "limit"
+    ],
+    "plugViewUnknownIcon": [
+      "value"
+    ],
+    "plugViewUnknownTone": [
+      "value"
+    ],
+    "plugViewVersionFallback": [
+      "version"
+    ],
+    "viewLabeledValue": [
+      "label",
+      "value"
+    ],
+    "viewUiAvailableTypes": [
+      "first",
+      "second"
+    ],
+    "viewUiBytesLimit": [
+      "first",
+      "second"
+    ],
+    "viewUiCancelledValue": [
+      "value"
+    ],
+    "viewUiCategoryLimit": [
+      "first",
+      "second"
+    ],
+    "viewUiChildLimit": [
+      "first",
+      "second"
+    ],
+    "viewUiChosen": [
+      "value"
+    ],
+    "viewUiChosenOther": [
+      "value"
+    ],
+    "viewUiConfirmedValue": [
+      "value"
+    ],
+    "viewUiDepthLimit": [
+      "first",
+      "second"
+    ],
+    "viewUiDialectWebOnly": [
+      "kind"
+    ],
+    "viewUiDonutSeries": [
+      "count"
+    ],
+    "viewUiDuplicateLabel": [
+      "value"
+    ],
+    "viewUiExpectedChildren": [
+      "limit"
+    ],
+    "viewUiExpectedCompare": [
+      "limit",
+      "shape"
+    ],
+    "viewUiExpectedOptions": [
+      "limit",
+      "shape"
+    ],
+    "viewUiExpectedSeries": [
+      "shape"
+    ],
+    "viewUiExpectedSteps": [
+      "shape"
+    ],
+    "viewUiFirstItems": [
+      "limit"
+    ],
+    "viewUiFirstOptions": [
+      "limit"
+    ],
+    "viewUiFirstPoints": [
+      "limit"
+    ],
+    "viewUiFirstRows": [
+      "limit"
+    ],
+    "viewUiFirstSeriesCount": [
+      "limit"
+    ],
+    "viewUiFirstSteps": [
+      "limit"
+    ],
+    "viewUiHiddenItems": [
+      "count"
+    ],
+    "viewUiHundredMillion": [
+      "value"
+    ],
+    "viewUiInvalidJson": [
+      "message"
+    ],
+    "viewUiInvalidJsonOffset": [
+      "message",
+      "offset"
+    ],
+    "viewUiItemLimit": [
+      "first",
+      "second"
+    ],
+    "viewUiMillion": [
+      "value"
+    ],
+    "viewUiNodeLimit": [
+      "first",
+      "second"
+    ],
+    "viewUiNonFiniteValues": [
+      "count"
+    ],
+    "viewUiOptionLimit": [
+      "first",
+      "second"
+    ],
+    "viewUiReplyCancel": [
+      "value"
+    ],
+    "viewUiReplyChoice": [
+      "value"
+    ],
+    "viewUiReplyConfirm": [
+      "value"
+    ],
+    "viewUiReplyOther": [
+      "value"
+    ],
+    "viewUiResendMessage": [
+      "value"
+    ],
+    "viewUiRowLimit": [
+      "first",
+      "second"
+    ],
+    "viewUiSeriesLimit": [
+      "first",
+      "second"
+    ],
+    "viewUiSkippedCompare": [
+      "shape"
+    ],
+    "viewUiSkippedStep": [
+      "shape"
+    ],
+    "viewUiStepLimit": [
+      "first",
+      "second"
+    ],
+    "viewUiSummaryBody": [
+      "value"
+    ],
+    "viewUiSummaryCallout": [
+      "value"
+    ],
+    "viewUiSummaryChart": [
+      "summary"
+    ],
+    "viewUiSummaryCompare": [
+      "value"
+    ],
+    "viewUiSummaryConfirm": [
+      "first",
+      "second"
+    ],
+    "viewUiSummaryOptions": [
+      "value"
+    ],
+    "viewUiSummarySteps": [
+      "value"
+    ],
+    "viewUiSummaryText": [
+      "value"
+    ],
+    "viewUiSummaryTitleBody": [
+      "first",
+      "second"
+    ],
+    "viewUiTenThousand": [
+      "value"
+    ],
+    "viewUiTextLimit": [
+      "first",
+      "second"
+    ],
+    "viewUiTruncated": [
+      "value"
+    ],
+    "viewUiUnknownCalloutTone": [
+      "value"
+    ],
+    "viewUiUnknownChart": [
+      "value"
+    ],
+    "viewUiUnknownComponent": [
+      "value"
+    ],
+    "viewUiUnknownStatus": [
+      "value"
+    ],
+    "viewUiUnknownTone": [
+      "value"
+    ],
+    "viewUiValuesCategories": [
+      "first",
+      "second"
+    ]
+  }
 }

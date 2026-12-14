@@ -132,7 +132,7 @@ void main() {
       _sprites,
       castFor: cast,
     );
-    // Your page keeps the last speaker on stage: 星图, smiling.
+    // Your page keeps the last speaker on stage: Star Map, smiling.
     expect(find.byKey(const ValueKey('/t/joy.png')), findsOneWidget);
     await _back(tester);
     expect(find.byKey(const ValueKey('/t/joy.png')), findsOneWidget);

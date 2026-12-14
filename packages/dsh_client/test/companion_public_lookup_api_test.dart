@@ -10,7 +10,7 @@ const _task = <String, Object?>{
   'city': null,
   'localDate': '2026-11-21',
   'zoneId': 'Asia/Shanghai',
-  'question': 'Whether it's open today, give me the museum's announcement',
+  'question': 'Is it open today? Give me the official museum announcement.',
 };
 const _identity = {'requestId': 'request-1', 'taskId': 'task-1', 'taskRev': 1};
 const _capability = <String, Object?>{
@@ -106,7 +106,7 @@ void main() {
   Future<Map<String, Object?>> call(
     CompanionLookupCapability capability, {
     String kind = 'search',
-    Map<String, Object?> payload = const {'query': 'Qingqiao Art Museum 2026-11-21 opening announcement'},
+    Map<String, Object?> payload = const {'query': 'Qingqiao Art Museum 2026-11-21 open announcement'},
     DshHttpAbort? abort,
     void Function()? handoff,
   }) => client.callCompanionLookup(
@@ -132,9 +132,9 @@ void main() {
       'results': [
         {
           'url': 'https://museum.example/notice',
-          'title': 'Museum announcement🙂',
-          'snippet': 'Summary',
-          'summary': 'Long summary',
+          'title': 'Official museum announcement 🙂',
+          'snippet': 'summary',
+          'summary': 'long summary',
           'content': '',
           'authority': 4,
           'rerank_score': 2.8,
@@ -158,7 +158,7 @@ void main() {
         'model': 'deepseek-flash',
         'kind': 'search',
         'task': _task,
-        'payload': {'query': 'Qingqiao Art Museum 2026-11-21 opening announcement'},
+        'payload': {'query': 'Qingqiao Art Museum 2026-11-21 open announcement'},
       });
       return _frames(request, [
         _accepted(),
@@ -200,14 +200,14 @@ void main() {
       {
         ..._identity,
         'type': 'provider-result',
-        'raw': {'title': 'Venue', 'content': 'Actual full text'},
+        'raw': {'title': 'official museum', 'content': 'actual full body'},
       },
       finished,
     ]);
     await call(capability, kind: 'fetch', payload: {'url': 'https://museum.example/notice'});
     expect(events.singleWhere((event) => event['type'] == 'provider-result')['raw'], {
-      'title': 'Venue',
-      'content': 'Actual full text',
+      'title': 'official museum',
+      'content': 'actual full body',
     });
     host.answer = (request) => _json(request, {
       'v': 1,
@@ -226,7 +226,7 @@ void main() {
       taskRev: 1,
     );
     expect(receipt!['bodyRetained'], isFalse);
-    expect(jsonEncode(receipt), isNot(contains('Actual full text')));
+    expect(jsonEncode(receipt), isNot(contains('actual full body')));
     expect(host.requests.where((request) => request.method == 'POST'), hasLength(1));
     expect(host.requests.last.uri.path, '$_path/requests/request-1');
   });
@@ -373,7 +373,7 @@ void main() {
             'fetchRequestId': 'fetch-1',
             'url': 'https://museum.example/notice',
             'title': '',
-            'content': 'Actual full text',
+            'content': 'actual full body',
             'fetchedAtMs': 1000,
           },
         ],
@@ -431,7 +431,7 @@ void main() {
             'fetchRequestId': 'fetch-1',
             'url': 'https://museum.example/notice',
             'title': '',
-            'content': 'Material',
+            'content': 'material',
             'fetchedAtMs': 1000,
           },
         ],

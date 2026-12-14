@@ -392,11 +392,11 @@ void main() {
   });
 
   test('chat search treats Chinese punctuation and wildcard characters as literal text', () {
-    final target = _add(store, chat, null, 'People's Republic of China 100%_done!marker a"b path\\x [box] 🙂', speaker: 'Speaker');
-    _add(store, chat, null, People's Park 100ZZdone marker ab path/x box, makeCurrent: false);
+    final target = _add(store, chat, null, '中华人民共和国 100%_done !marker a"b path\\x [box] 🙂', speaker: 'Speaker');
+    _add(store, chat, null, 'People’s Park 100ZZdone marker ab path/x box', makeCurrent: false);
     final otherChat = store.createChat(characterId: 'other');
-    _add(store, otherChat, null, 'People's Republic of China 100%_done!marker a"b path\\x [box] 🙂', speaker: 'Speaker');
-    for (final query in ['Hua', 'Republic', 'People's Republic', '%', '_', '!', 'a"b', 'path\\x', '[box]', '🙂', 'Speaker']) {
+    _add(store, otherChat, null, '中华人民共和国 100%_done !marker a"b path\\x [box] 🙂', speaker: 'Speaker');
+    for (final query in ['Hua', 'Republic', 'People’s Republic', '%', '_', '!', 'a"b', 'path\\x', '[box]', '🙂', 'Speaker']) {
       expect(store.searchChat(chat, query).map((node) => node.nodeId), [target], reason: query);
     }
     expect(store.searchChat(chat, '" OR ('), isEmpty);

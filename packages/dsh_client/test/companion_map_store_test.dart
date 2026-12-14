@@ -8,17 +8,17 @@ import 'package:test/test.dart';
 import 'companion_memory_flow_test.dart' as fixture;
 import 'support/old_memory_schema.dart';
 
-const _address = 'No. 18 KeChuang Road, Shanghai & Exhibition Hall (East Gate)';
+const _address = 'Shanghai 18 Kechuang Road & Exhibition Hall (East Gate)';
 const _selected = CompanionMapSpec(
   address: _address,
-  placeName: 'East gate',
+  placeName: 'East Gate',
   targetKind: 'selected',
   packageName: 'example.maps',
   componentName: 'example.maps.GeoActivity',
   packageUid: 10234,
-  targetLabel: 'Test map',
+  targetLabel: 'test map',
 );
-const _choice = CompanionMapSpec(address: _address, placeName: 'East gate');
+const _choice = CompanionMapSpec(address: _address, placeName: 'East Gate');
 
 void main() {
   late Directory directory;
@@ -38,7 +38,7 @@ void main() {
 
   MemoryRow say(
     String id, {
-    String text = 'Open $_address in the map.',
+    String text = '把 $_address 在地图打开。',
     String session = 'light:map-room',
     String role = 'user',
     String scope = 'real',
@@ -214,11 +214,11 @@ void main() {
     final id = accepted['task_id']! as String;
     expect(accepted['kind'], 'phone.map_open');
     expect(accepted['address'], _address);
-    expect(accepted['place_name'], 'East gate');
+    expect(accepted['place_name'], 'East Gate');
     expect(accepted['package_name'], 'example.maps');
     expect(accepted['component_name'], 'example.maps.GeoActivity');
     expect(accepted['package_uid'], 10234);
-    expect(accepted['target_label'], 'Test map');
+    expect(accepted['target_label'], 'test map');
     expect(accepted['state'], 'queued');
     expect(accepted['reminder_text'], isNull);
     expect(accepted['lookup_question'], isNull);
@@ -233,7 +233,7 @@ void main() {
   });
 
   test('another item and an independent identical message each create a new action', () {
-    say('original', text: Open $_address in the map; then open $_address again.);
+    say('original', text: '把 $_address 在地图打开；然后再次打开 $_address。');
     say('separate');
     final first = create('original');
     final second = create('original', itemNo: 1);
@@ -263,14 +263,14 @@ void main() {
 
   test('current original words are required for a new address and optional place name', () {
     say('original');
-    store.editMessage(id: 'original', expectedSourceRev: 1, text: 'Let's not open the map today.');
+    store.editMessage(id: 'original', expectedSourceRev: 1, text: 'Don’t open the map today.');
     expect(() => create('original'), error('companion/conflict'));
     expect(() => create('original', sourceRev: 2), error('companion/task-invalid-request'));
     say('other');
     expect(
       () => create(
         'other',
-        map: const CompanionMapSpec(address: _address, placeName: 'West gate'),
+        map: const CompanionMapSpec(address: _address, placeName: 'West Gate'),
       ),
       error('companion/task-invalid-request'),
     );
@@ -311,7 +311,7 @@ void main() {
   test('explicit target selection amends only an unperformed agreement and repeats idempotently', () {
     say('original');
     final id = create('original', map: _choice)['task_id']! as String;
-    say('selection', text: 'Open with this map.');
+    say('selection', text: 'Open it with this map.');
     final selected = amend(id, 'selection');
     expect(selected['task_rev'], 2);
     expect(selected['address'], _address);
@@ -326,7 +326,7 @@ void main() {
   test('cross-room amendment and cancellation cannot act on the original task', () {
     say('original');
     final id = create('original')['task_id']! as String;
-    say('other', text: 'Change map and cancel.', session: 'light:unrelated');
+    say('other', text: 'Switch the map and cancel.', session: 'light:unrelated');
     expect(() => amend(id, 'other'), error('companion/conflict'));
     expect(() => cancel(id, 'other'), error('companion/conflict'));
     expect(store.mapTask(id)!['task_rev'], 1);
@@ -357,13 +357,13 @@ void main() {
     receipt(id);
     receipt(id, event: 'blocked', outcome: 'not_performed', result: 'locked');
     nativeState(id, 'waiting', reason: 'locked');
-    say('change', text: 'Now using the system default map.');
+    say('change', text: 'Use the system default map now.');
     final changed = amend(
       id,
       'change',
       map: const CompanionMapSpec(
         address: _address,
-        placeName: 'East gate',
+        placeName: 'East Gate',
         targetKind: 'default',
         packageName: 'another.maps',
         componentName: 'another.maps.Geo',
@@ -408,7 +408,7 @@ void main() {
     nativeState(oldId, 'unknown', reason: 'map_handoff_pending');
     final before = store.mapTask(oldId);
     final receipts = store.taskReceipts(oldId);
-    say('again', text: 'Reopen.');
+    say('again', text: 'Open it again.');
     final fresh = reopen(oldId, 'again');
     expect(fresh['task_id'], isNot(oldId));
     expect(fresh['task_rev'], 1);
@@ -428,9 +428,9 @@ void main() {
   test('reopen is bound to the original room, explicit old task revision and a new command', () {
     say('original');
     final id = create('original')['task_id']! as String;
-    say('wrong-room', text: 'Reopen.', session: 'light:other');
+    say('wrong-room', text: 'Open it again.', session: 'light:other');
     expect(() => reopen(id, 'wrong-room'), error('companion/conflict'));
-    say('new', text: 'Reopen.');
+    say('new', text: 'Open it again.');
     expect(() => reopen(id, 'new', revision: 2), error('companion/conflict'));
     expect(() => reopen(id, 'original'), error('companion/conflict'));
     expect(store.tasks(), hasLength(1));
@@ -439,7 +439,7 @@ void main() {
   test('accepted reopen remains independent if its old task is later removed', () {
     say('original');
     final old = create('original')['task_id']! as String;
-    say('again', text: 'Reopen.');
+    say('again', text: 'Open it again.');
     final accepted = reopen(old, 'again');
     database.execute('DELETE FROM companion_tasks WHERE task_id=?', [old]);
     restart();
@@ -450,7 +450,7 @@ void main() {
   });
 
   test('raw memory forget removes the source but preserves its independent map agreement and receipt', () {
-    final source = say('mixed', text: 'I only drink unsweetened coffee. Open $_address in Maps.');
+    final source = say('mixed', text: '我咖啡只喝无糖。把 $_address 在地图打开。');
     final id = create('mixed')['task_id']! as String;
     receipt(id);
     final batch = store.nextBatch(forceTail: true, estimateTokens: fixture.estimate)!;
@@ -458,12 +458,12 @@ void main() {
       store.commitExtraction(
         batch,
         fixture.parsed(batch, [
-          fixture.create(source, text: 'I only drink unsweetened coffee.', quote: 'I only drink unsweetened coffee.', keywords: ['Coffee']),
+          fixture.create(source, text: 'I only drink sugar-free coffee.', quote: 'I only drink sugar-free coffee.', keywords: ['coffee']),
         ]),
       ),
       isTrue,
     );
-    const words = 'Forget that I only drink unsweetened coffee, and delete the original text too';
+    const words = 'Forget that I only drink sugar-free coffee, delete the original words too';
     say('forget', text: words);
     final control = parseMemoryControl(
       words,
@@ -506,7 +506,7 @@ void main() {
       itemNo: 0,
       roomMode: 'light',
       executorId: 'this-installation',
-      reminder: const CompanionReminderSpec(text: 'With ID', waitReason: 'date_missing'),
+      reminder: const CompanionReminderSpec(text: 'bring my ID', waitReason: 'date_missing'),
     );
     restoreOldMemorySchema(database, 13);
     final eventColumns = database.select('PRAGMA table_info(memory_events)')

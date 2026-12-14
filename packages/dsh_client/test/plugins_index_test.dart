@@ -10,22 +10,22 @@ const _commit = '0123456789abcdef0123456789abcdef01234567';
 
 Map<String, Object?> _index(List<Object?> plugins, {Object? metadata}) => {
   'format': 1,
-  'title': {'en': 'dshfind · KH Go Plugin Directory', 'zh': 'dshfind · KH Go plugin directory'},
-  'description': {'en': 'Community plugins', 'zh': 'Community plugin'},
+  'title': {'en': 'dshfind · DSH Plugin Directory', 'zh': 'dshfind · DSH plugin directory'},
+  'description': {'en': 'Community plugins', 'zh': 'Community plugins'},
   'metadata':
       metadata ??
       {
         'categories': {
           'tools': {
-            'title': {'en': 'Tools & Integrations', 'zh': 'Tool integration'},
+            'title': {'en': 'Tools & Integrations', 'zh': 'Tool integrations'},
           },
           'skin': {
-            'title': {'en': 'Skins & Themes', 'zh': 'Skin theme'},
+            'title': {'en': 'Skins & Themes', 'zh': 'Skin themes'},
           },
         },
         'labels': {
           'featured': {
-            'title': {'en': "Editor's pick", 'zh': 'Editor's pick'},
+            'title': {'en': "Editor's pick", 'zh': 'Editor’s picks'},
           },
         },
         'sortKeys': {
@@ -53,7 +53,7 @@ void main() {
           {
             'name': 'novel-writer',
             'title': 'novel-writer',
-            'description': 'Novel creation mode: one coordinating captain leads the whole effort',
+            'description': 'Novel writing mode: one coordinating captain commands the whole picture.',
             'icon': 'https://avatars.githubusercontent.com/sailoumili?s=96',
             'author': 'sailoumili',
             'homepage': 'https://dshfind.com/en/plugins/sailoumili/novel-writer',
@@ -69,11 +69,11 @@ void main() {
         ]),
         _url,
       );
-      expect(index.title.resolve('zh'), 'dshfind · KH Go plugin directory');
-      expect(index.description!.resolve(), 'Community plugin');
+      expect(index.title.resolve('zh'), 'dshfind · DSH plugin directory');
+      expect(index.description!.resolve(), 'Community plugins');
       expect(index.categories.keys, ['tools', 'skin']);
-      expect(index.categories['tools']!.title.resolve(), 'Tool integration');
-      expect(index.labels['featured']!.title.resolve(), 'Editor's pick');
+      expect(index.categories['tools']!.title.resolve(), 'Tool integrations');
+      expect(index.labels['featured']!.title.resolve(), 'Editor’s picks');
       expect(index.sortKeys['stars']!.descending, isTrue);
       expect(index.issues, isEmpty);
 
@@ -100,7 +100,7 @@ void main() {
         _index([
           {
             'name': '@scope/pkg',
-            'title': {'en': 'Pkg', 'zh': 'bag'},
+            'title': {'en': 'Pkg', 'zh': 'Package'},
             'versions': [
               _npm('1.0.0-rc.1'),
               _npm('1.0.0', registry: 'https://registry.npmmirror.com/', engines: '>=0.2.1'),
@@ -123,7 +123,7 @@ void main() {
       );
       final scoped = index.plugins[0];
       expect(scoped.versions.map((v) => v.version), ['1.0.0', '1.0.0-rc.10', '1.0.0-rc.1', '0.9.10']);
-      expect(scoped.displayTitle('zh'), 'bag');
+      expect(scoped.displayTitle('zh'), 'Package');
       expect(scoped.latest.enginesDsh, '>=0.2.1');
       final npm = scoped.latest.installTarget(scoped.name);
       expect(npm.spec, '@scope/pkg@1.0.0');
