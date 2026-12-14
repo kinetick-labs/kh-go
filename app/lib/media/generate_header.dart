@@ -142,11 +142,11 @@ class GenerateHeader {
   static const open = '〔';
   static const close = '〕';
   static const separator = ' · ';
-  static const imageWord = 'Generate image';
-  static const videoWord = 'Generate video';
-  static const qualityPrefix = 'quality=';
-  static const countUnit = ' photos';
-  static const secondsUnit = ' sec';
+  static const imageWord = '生成图像';
+  static const videoWord = '生成视频';
+  static const qualityPrefix = '质量=';
+  static const countUnit = ' 张';
+  static const secondsUnit = ' 秒';
   static const maxHeaderBytes = 1024;
   static const maxDescriptionBytes = 4096;
   static const maxLabelBytes = 160;
@@ -198,16 +198,16 @@ class GenerateHeader {
 
   static final _aspectShape = RegExp(r'^[+-]?\d+(?:\.\d+)?:[+-]?\d+(?:\.\d+)?$');
   static final _aspect = RegExp(r'^[1-9]\d?:[1-9]\d?$');
-  static final _countShape = RegExp(r'^[+-]?\d+(?:\.\d+)?\s*sheets?$');
-  static final _count = RegExp(r'^[1-4] images$');
-  static final _secondsShape = RegExp(r'^[+-]?\d+(?:\.\d+)?\s*seconds?$');
-  static final _seconds = RegExp(r'^[1-9]\d? sec$');
+  static final _countShape = RegExp(r'^[+-]?\d+(?:\.\d+)?\s*张$');
+  static final _count = RegExp(r'^[1-4] 张$');
+  static final _secondsShape = RegExp(r'^[+-]?\d+(?:\.\d+)?\s*秒$');
+  static final _seconds = RegExp(r'^[1-9]\d? 秒$');
   static final _quality = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_.-]{0,31}$');
   static final _resolutionShape = RegExp(r'^[+-]?\d+(?:\.\d+)?[pPkK]$');
   static final _resolution = RegExp(r'^[1-9]\d{2,3}p$');
   static final _modelToken = RegExp(r'^([^〈〉]+?)(?:〈([a-z][a-z0-9_]{0,31})/([A-Za-z0-9][A-Za-z0-9_.:/-]{0,159})〉)?$');
   static final _labelForbidden = RegExp(r'[〔〕·\x00-\x1f\x7f-\x9f]');
-  static final _labelLooksLikeField = RegExp(r'^\d+(?::\d+|\s*(?:sheet|seconds|p|k))$', caseSensitive: false);
+  static final _labelLooksLikeField = RegExp(r'^\d+(?::\d+|\s*(?:张|秒|p|k))$', caseSensitive: false);
   static final _structural = RegExp('[〔〕·]');
 
   /// The header line (§4.6.3 steps 5–7).

@@ -113,7 +113,7 @@ void main() {
         quality: '2k',
         model: GenerateModelTag('Seedream 5.0', service: 'ark', id: 'doubao-seedream-5-0-pro'),
       );
-      expect(header.message('Draw a cat'), '〔Generate image · 1:1 · 1 image · Quality=2k · Seedream 5.0〈ark/doubao-seedream-5-0-pro〉〕\nDraw a cat');
+      expect(header.message('Draw a cat'), '〔生成图像 · 1:1 · 1 张 · 质量=2k · Seedream 5.0〈ark/doubao-seedream-5-0-pro〉〕\nDraw a cat');
     });
 
     test('video: aspect, then length, then resolution, then the model; no sound', () {
@@ -124,7 +124,7 @@ void main() {
         resolution: '720p',
         model: GenerateModelTag('Seedance 2.0', service: 'ark', id: 'doubao-seedance-2-0'),
       );
-      expect(header.message('Zoom in'), '〔Generate Video · 16:9 · 5 seconds · 720p · Seedance 2.0〈ark/doubao-seedance-2-0〉〕\nCamera pushes in');
+      expect(header.message('Zoom in'), '〔生成视频 · 16:9 · 5 秒 · 720p · Seedance 2.0〈ark/doubao-seedance-2-0〉〕\nZoom in');
     });
 
     test('empty option sets: those fields are left out, nothing made up', () {
@@ -133,7 +133,7 @@ void main() {
         count: 1,
         model: GenerateModelTag('Gemini 2.5 Flash Image', service: 'google', id: 'gemini-2.5-flash-image'),
       );
-      expect(header.message('Cat'), '〔Generate image · 1 image · Gemini 2.5 Flash Image〈google/gemini-2.5-flash-image〉〕\nCat');
+      expect(header.message('Cat'), '〔生成图像 · 1 张 · Gemini 2.5 Flash Image〈google/gemini-2.5-flash-image〉〕\nCat');
     });
 
     test('the description goes as it is, and comes back as it is', () {
@@ -146,7 +146,7 @@ void main() {
 
     test('a value the grammar can\'t carry is refused, never bent to fit', () {
       for (final header in const [
-        GenerateHeader(kind: GenerateKind.image, quality: 'HD'),
+        GenerateHeader(kind: GenerateKind.image, quality: '高清'),
         GenerateHeader(kind: GenerateKind.image, aspect: '0:1'),
         GenerateHeader(kind: GenerateKind.image, count: 5),
         GenerateHeader(kind: GenerateKind.video, resolution: '4k'),
@@ -168,7 +168,7 @@ void main() {
       expect(GenerateModelTag.expressible('Qwen Image 3.0'), isTrue);
       expect(GenerateModelTag.expressible('1.5p'), isFalse);
       expect(GenerateModelTag.expressible('3:4'), isFalse);
-      expect(GenerateModelTag.expressible('Quality=high'), isFalse);
+      expect(GenerateModelTag.expressible('质量=high'), isFalse);
       expect(GenerateModelTag.expressible(' padded'), isFalse);
       expect(GenerateModelTag.expressible('a · b'), isFalse);
     });

@@ -1,6 +1,6 @@
 {
   "grammar": "dsh-go/media generation header v1",
-  "spec": "docs/design/media-generation.md \u00a74.6",
+  "spec": "docs/design/media-generation.md §4.6",
   "base": "dsh-media M0 candidate R1 (runtime/media/dsh-media/test/fixtures/header-v1.json); every candidate case is here with the same result",
   "shape": "valid[].expected and format[].value use the candidate parser's shape: kind, prompt, aspect, n, seconds, quality (a video's resolution too), model {label, serviceId, id}; an absent key is an absent field",
   "groups": {
@@ -9,15 +9,15 @@
     "invalid": "parse(text) fails with code",
     "format": "format(value) == text; parse(text) == value",
     "formatRejects": "format(value) fails with code",
-    "titles": "app only: a KH Go fallback title split into kind and what follows the header; kind null = shown as it is"
+    "titles": "app only: a DSH fallback title split into kind and what follows the header; kind null = shown as it is"
   },
   "valid": [
     {
       "id": "candidate-image",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 3:4 \u00b7 2 \u5f20 \u00b7 Seedream 5.0\u3015\n\u753b\u4e00\u53ea\u732b",
+      "text": "〔生成图像 · 3:4 · 2 张 · Seedream 5.0〕\n画一只猫",
       "expected": {
         "kind": "image",
-        "prompt": "\u753b\u4e00\u53ea\u732b",
+        "prompt": "画一只猫",
         "aspect": "3:4",
         "n": 2,
         "model": {
@@ -27,10 +27,10 @@
     },
     {
       "id": "candidate-video",
-      "text": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 5 \u79d2 \u00b7 720p \u00b7 Seedance\u3015\n\u6d77\u8fb9",
+      "text": "〔生成视频 · 5 秒 · 720p · Seedance〕\n海边",
       "expected": {
         "kind": "video",
-        "prompt": "\u6d77\u8fb9",
+        "prompt": "海边",
         "seconds": 5,
         "quality": "720p",
         "model": {
@@ -40,19 +40,19 @@
     },
     {
       "id": "candidate-bare-verbatim",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf\u3015\n\u732b\n  \u4fdd\u7559\u8fd9\u4e9b\u7a7a\u683c  \n",
+      "text": "〔生成图像〕\n猫\n  保留这些空格  \n",
       "expected": {
         "kind": "image",
-        "prompt": "\u732b\n  \u4fdd\u7559\u8fd9\u4e9b\u7a7a\u683c  \n"
+        "prompt": "猫\n  保留这些空格  \n"
       }
     },
     {
       "id": "candidate-crlf-quality-marker",
       "canonical": false,
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 \u8d28\u91cf=high \u00b7 GPT Image 2\u3008office/gpt-image-2\u3009\u3015\r\n\u732b",
+      "text": "〔生成图像 · 质量=high · GPT Image 2〈office/gpt-image-2〉〕\r\n猫",
       "expected": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "quality": "high",
         "model": {
           "label": "GPT Image 2",
@@ -63,10 +63,10 @@
     },
     {
       "id": "candidate-video-full-marker",
-      "text": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 16:9 \u00b7 60 \u79d2 \u00b7 1080p \u00b7 Model\u3008work/a/b:1\u3009\u3015\n\u96ea",
+      "text": "〔生成视频 · 16:9 · 60 秒 · 1080p · Model〈work/a/b:1〉〕\n雪",
       "expected": {
         "kind": "video",
-        "prompt": "\u96ea",
+        "prompt": "雪",
         "aspect": "16:9",
         "seconds": 60,
         "quality": "1080p",
@@ -79,10 +79,10 @@
     },
     {
       "id": "app-image",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 1:1 \u00b7 1 \u5f20 \u00b7 \u8d28\u91cf=2k \u00b7 Seedream 5.0\u3008ark/doubao-seedream-5-0-pro\u3009\u3015\n\u753b\u4e00\u53ea\u5728\u7a97\u53f0\u4e0a\u6253\u76f9\u7684\u6a58\u732b",
+      "text": "〔生成图像 · 1:1 · 1 张 · 质量=2k · Seedream 5.0〈ark/doubao-seedream-5-0-pro〉〕\n画一只在窗台上打盹的橘猫",
       "expected": {
         "kind": "image",
-        "prompt": "\u753b\u4e00\u53ea\u5728\u7a97\u53f0\u4e0a\u6253\u76f9\u7684\u6a58\u732b",
+        "prompt": "画一只在窗台上打盹的橘猫",
         "aspect": "1:1",
         "n": 1,
         "quality": "2k",
@@ -95,10 +95,10 @@
     },
     {
       "id": "app-video",
-      "text": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 16:9 \u00b7 5 \u79d2 \u00b7 720p \u00b7 Seedance 2.0\u3008ark/doubao-seedance-2-0\u3009\u3015\n\u955c\u5934\u7f13\u6162\u63a8\u8fd1\uff0c\u732b\u62ac\u5934\u770b\u5411\u7a97\u5916",
+      "text": "〔生成视频 · 16:9 · 5 秒 · 720p · Seedance 2.0〈ark/doubao-seedance-2-0〉〕\n镜头缓慢推近，猫抬头看向窗外",
       "expected": {
         "kind": "video",
-        "prompt": "\u955c\u5934\u7f13\u6162\u63a8\u8fd1\uff0c\u732b\u62ac\u5934\u770b\u5411\u7a97\u5916",
+        "prompt": "镜头缓慢推近，猫抬头看向窗外",
         "aspect": "16:9",
         "seconds": 5,
         "quality": "720p",
@@ -111,10 +111,10 @@
     },
     {
       "id": "app-empty-option-sets",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 1 \u5f20 \u00b7 Gemini 2.5 Flash Image\u3008google/gemini-2.5-flash-image\u3009\u3015\n\u732b",
+      "text": "〔生成图像 · 1 张 · Gemini 2.5 Flash Image〈google/gemini-2.5-flash-image〉〕\n猫",
       "expected": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "n": 1,
         "model": {
           "label": "Gemini 2.5 Flash Image",
@@ -125,56 +125,56 @@
     },
     {
       "id": "quality-only",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 \u8d28\u91cf=low\u3015\n\u732b",
+      "text": "〔生成图像 · 质量=low〕\n猫",
       "expected": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "quality": "low"
       }
     },
     {
       "id": "video-bare",
-      "text": "\u3014\u751f\u6210\u89c6\u9891\u3015\n\u6d77\u6d6a",
+      "text": "〔生成视频〕\n海浪",
       "expected": {
         "kind": "video",
-        "prompt": "\u6d77\u6d6a"
+        "prompt": "海浪"
       }
     },
     {
       "id": "prompt-kept-verbatim",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 4:3\u3015\n  \u524d\u5bfc\u7a7a\u683c\u548c\u672b\u5c3e\u7684\u7a7a\u884c\u90fd\u4fdd\u7559\n\n",
+      "text": "〔生成图像 · 4:3〕\n  前导空格和末尾的空行都保留\n\n",
       "expected": {
         "kind": "image",
-        "prompt": "  \u524d\u5bfc\u7a7a\u683c\u548c\u672b\u5c3e\u7684\u7a7a\u884c\u90fd\u4fdd\u7559\n\n",
+        "prompt": "  前导空格和末尾的空行都保留\n\n",
         "aspect": "4:3"
       }
     },
     {
       "id": "prompt-may-look-like-a-header",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf\u3015\n\u3014\u751f\u6210\u89c6\u9891 \u00b7 5 \u79d2\u3015\n\u7b2c\u4e8c\u884c\u50cf\u53c2\u6570\u5934\u4e5f\u53ea\u662f\u63cf\u8ff0",
+      "text": "〔生成图像〕\n〔生成视频 · 5 秒〕\n第二行像参数头也只是描述",
       "expected": {
         "kind": "image",
-        "prompt": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 5 \u79d2\u3015\n\u7b2c\u4e8c\u884c\u50cf\u53c2\u6570\u5934\u4e5f\u53ea\u662f\u63cf\u8ff0"
+        "prompt": "〔生成视频 · 5 秒〕\n第二行像参数头也只是描述"
       }
     },
     {
       "id": "label-cjk",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 2 \u5f20 \u00b7 \u901a\u4e49\u5343\u95ee\u56fe\u50cf 3.0\u3015\n\u732b",
+      "text": "〔生成图像 · 2 张 · 通义千问图像 3.0〕\n猫",
       "expected": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "n": 2,
         "model": {
-          "label": "\u901a\u4e49\u5343\u95ee\u56fe\u50cf 3.0"
+          "label": "通义千问图像 3.0"
         }
       }
     },
     {
       "id": "label-160-bytes",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\u3015\n\u732b",
+      "text": "〔生成图像 · AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA〕\n猫",
       "expected": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "model": {
           "label": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         }
@@ -182,20 +182,20 @@
     },
     {
       "id": "aspect-99-count-4",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 99:1 \u00b7 4 \u5f20\u3015\n\u957f\u6761",
+      "text": "〔生成图像 · 99:1 · 4 张〕\n长条",
       "expected": {
         "kind": "image",
-        "prompt": "\u957f\u6761",
+        "prompt": "长条",
         "aspect": "99:1",
         "n": 4
       }
     },
     {
       "id": "video-1s-2160p",
-      "text": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 9:16 \u00b7 1 \u79d2 \u00b7 2160p\u3015\n\u77ed",
+      "text": "〔生成视频 · 9:16 · 1 秒 · 2160p〕\n短",
       "expected": {
         "kind": "video",
-        "prompt": "\u77ed",
+        "prompt": "短",
         "aspect": "9:16",
         "seconds": 1,
         "quality": "2160p"
@@ -203,13 +203,13 @@
     },
     {
       "id": "old-word-is-just-a-label",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 1:1 \u00b7 \u9ad8\u6e05\u3015\n\u732b",
+      "text": "〔生成图像 · 1:1 · 高清〕\n猫",
       "expected": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "aspect": "1:1",
         "model": {
-          "label": "\u9ad8\u6e05"
+          "label": "高清"
         }
       }
     }
@@ -217,47 +217,47 @@
   "plain": [
     {
       "id": "candidate-ordinary",
-      "text": "\u8bf7\u753b\u732b"
+      "text": "请画猫"
     },
     {
       "id": "candidate-leading-space",
-      "text": " \u3014\u751f\u6210\u56fe\u50cf\u3015\n\u732b"
+      "text": " 〔生成图像〕\n猫"
     },
     {
       "id": "candidate-quoted",
-      "text": "> \u3014\u751f\u6210\u56fe\u50cf\u3015\n\u732b"
+      "text": "> 〔生成图像〕\n猫"
     },
     {
       "id": "candidate-later-paragraph",
-      "text": "\u7f51\u9875\u8bf4\uff1a\n\u3014\u751f\u6210\u56fe\u50cf\u3015\n\u732b"
+      "text": "网页说：\n〔生成图像〕\n猫"
     },
     {
       "id": "kind-word-prefix",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf\u7684\u65b9\u6cd5\u3015\u793a\u4f8b"
+      "text": "〔生成图像的方法〕示例"
     },
     {
       "id": "kind-word-prefix-newline",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf\u7684\u65b9\u6cd5\u3015\n\u793a\u4f8b"
+      "text": "〔生成图像的方法〕\n示例"
     },
     {
       "id": "kind-word-fullwidth-colon",
-      "text": "\u3014\u751f\u6210\u89c6\u9891\uff1a\u6559\u7a0b\u3015\n\u5185\u5bb9"
+      "text": "〔生成视频：教程〕\n内容"
     },
     {
       "id": "kind-word-latin",
-      "text": "\u3014\u751f\u6210\u56fe\u50cfX\u3015\n\u732b"
+      "text": "〔生成图像X〕\n猫"
     },
     {
       "id": "bom",
-      "text": "\ufeff\u3014\u751f\u6210\u56fe\u50cf\u3015\n\u732b"
+      "text": "\ufeff〔生成图像〕\n猫"
     },
     {
       "id": "other-kind",
-      "text": "\u3014\u751f\u6210\u97f3\u4e50 \u00b7 3 \u5206\u949f\u3015\n\u4e00\u9996\u6b4c"
+      "text": "〔生成音乐 · 3 分钟〕\n一首歌"
     },
     {
       "id": "other-bracket",
-      "text": "\u3014\u6ce8\u610f\u3015\u8fd9\u662f\u4e00\u53e5\u8bdd"
+      "text": "〔注意〕这是一句话"
     },
     {
       "id": "empty",
@@ -267,262 +267,262 @@
   "invalid": [
     {
       "id": "candidate-no-newline",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf\u3015",
+      "text": "〔生成图像〕",
       "code": "missing_prompt"
     },
     {
       "id": "candidate-blank-prompt",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf\u3015\n \n",
+      "text": "〔生成图像〕\n \n",
       "code": "missing_prompt"
     },
     {
       "id": "candidate-no-separator-spaces",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf\u00b71:1\u3015\n\u732b",
+      "text": "〔生成图像·1:1〕\n猫",
       "code": "invalid_header"
     },
     {
       "id": "candidate-count-before-aspect",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 2 \u5f20 \u00b7 1:1\u3015\n\u732b",
+      "text": "〔生成图像 · 2 张 · 1:1〕\n猫",
       "code": "invalid_order"
     },
     {
       "id": "candidate-duplicate-aspect",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 1:1 \u00b7 1:1\u3015\n\u732b",
+      "text": "〔生成图像 · 1:1 · 1:1〕\n猫",
       "code": "invalid_order"
     },
     {
       "id": "candidate-zero-aspect",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 0:1\u3015\n\u732b",
+      "text": "〔生成图像 · 0:1〕\n猫",
       "code": "invalid_aspect"
     },
     {
       "id": "candidate-leading-zero-aspect",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 01:1\u3015\n\u732b",
+      "text": "〔生成图像 · 01:1〕\n猫",
       "code": "invalid_aspect"
     },
     {
       "id": "candidate-aspect-100",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 100:1\u3015\n\u732b",
+      "text": "〔生成图像 · 100:1〕\n猫",
       "code": "invalid_aspect"
     },
     {
       "id": "candidate-fractional-aspect",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 1.5:1\u3015\n\u732b",
+      "text": "〔生成图像 · 1.5:1〕\n猫",
       "code": "invalid_aspect"
     },
     {
       "id": "candidate-zero-count",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 0 \u5f20\u3015\n\u732b",
+      "text": "〔生成图像 · 0 张〕\n猫",
       "code": "invalid_count"
     },
     {
       "id": "candidate-count-5",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 5 \u5f20\u3015\n\u732b",
+      "text": "〔生成图像 · 5 张〕\n猫",
       "code": "invalid_count"
     },
     {
       "id": "candidate-count-no-space",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 2\u5f20\u3015\n\u732b",
+      "text": "〔生成图像 · 2张〕\n猫",
       "code": "invalid_count"
     },
     {
       "id": "candidate-count-leading-zero",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 02 \u5f20\u3015\n\u732b",
+      "text": "〔生成图像 · 02 张〕\n猫",
       "code": "invalid_count"
     },
     {
       "id": "candidate-negative-count",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 -1 \u5f20\u3015\n\u732b",
+      "text": "〔生成图像 · -1 张〕\n猫",
       "code": "invalid_count"
     },
     {
       "id": "candidate-fractional-count",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 1.5 \u5f20\u3015\n\u732b",
+      "text": "〔生成图像 · 1.5 张〕\n猫",
       "code": "invalid_count"
     },
     {
       "id": "candidate-seconds-61",
-      "text": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 61 \u79d2\u3015\n\u732b",
+      "text": "〔生成视频 · 61 秒〕\n猫",
       "code": "invalid_seconds"
     },
     {
       "id": "candidate-seconds-leading-zero",
-      "text": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 05 \u79d2\u3015\n\u732b",
+      "text": "〔生成视频 · 05 秒〕\n猫",
       "code": "invalid_seconds"
     },
     {
       "id": "candidate-fractional-seconds",
-      "text": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 1.5 \u79d2\u3015\n\u732b",
+      "text": "〔生成视频 · 1.5 秒〕\n猫",
       "code": "invalid_seconds"
     },
     {
       "id": "candidate-video-count",
-      "text": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 2 \u5f20\u3015\n\u732b",
+      "text": "〔生成视频 · 2 张〕\n猫",
       "code": "invalid_count"
     },
     {
       "id": "candidate-image-seconds",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 5 \u79d2\u3015\n\u732b",
+      "text": "〔生成图像 · 5 秒〕\n猫",
       "code": "invalid_seconds"
     },
     {
       "id": "candidate-image-resolution",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 720p\u3015\n\u732b",
+      "text": "〔生成图像 · 720p〕\n猫",
       "code": "invalid_quality"
     },
     {
       "id": "candidate-uppercase-p",
-      "text": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 720P\u3015\n\u732b",
+      "text": "〔生成视频 · 720P〕\n猫",
       "code": "invalid_quality"
     },
     {
       "id": "candidate-video-quality",
-      "text": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 \u8d28\u91cf=high\u3015\n\u732b",
+      "text": "〔生成视频 · 质量=high〕\n猫",
       "code": "invalid_quality"
     },
     {
       "id": "candidate-empty-quality",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 \u8d28\u91cf=\u3015\n\u732b",
+      "text": "〔生成图像 · 质量=〕\n猫",
       "code": "invalid_quality"
     },
     {
       "id": "candidate-model-before-count",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 \u6a21\u578b \u00b7 2 \u5f20\u3015\n\u732b",
+      "text": "〔生成图像 · 模型 · 2 张〕\n猫",
       "code": "invalid_order"
     },
     {
       "id": "candidate-uppercase-service",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 M\u3008Work/id\u3009\u3015\n\u732b",
+      "text": "〔生成图像 · M〈Work/id〉〕\n猫",
       "code": "invalid_model"
     },
     {
       "id": "candidate-empty-model-id",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 M\u3008work/\u3009\u3015\n\u732b",
+      "text": "〔生成图像 · M〈work/〉〕\n猫",
       "code": "invalid_model"
     },
     {
       "id": "candidate-text-after-marker",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 M\u3008work/id\u3009\u5c3e\u5df4\u3015\n\u732b",
+      "text": "〔生成图像 · M〈work/id〉尾巴〕\n猫",
       "code": "invalid_model"
     },
     {
       "id": "candidate-two-models",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 M\u3008work/id\u3009 \u00b7 Other\u3015\n\u732b",
+      "text": "〔生成图像 · M〈work/id〉 · Other〕\n猫",
       "code": "invalid_order"
     },
     {
       "id": "candidate-text-after-header",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf\u3015extra\n\u732b",
+      "text": "〔生成图像〕extra\n猫",
       "code": "invalid_header"
     },
     {
       "id": "candidate-prompt-too-long",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf\u3015\n\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b",
+      "text": "〔生成图像〕\n猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫",
       "code": "too_long"
     },
     {
       "id": "candidate-label-del",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 Demo\u007f\u3015\n\u732b",
+      "text": "〔生成图像 · Demo\u007f〕\n猫",
       "code": "invalid_model"
     },
     {
       "id": "candidate-label-c1",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 Demo\u0085\u3015\n\u732b",
+      "text": "〔生成图像 · Demo\u0085〕\n猫",
       "code": "invalid_model"
     },
     {
       "id": "candidate-lone-surrogate",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf\u3015\n\ud800",
+      "text": "〔生成图像〕\n\ud800",
       "code": "invalid_message"
     },
     {
       "id": "old-app-image",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 1:1 \u00b7 1 \u5f20 \u00b7 \u9ad8\u6e05 \u00b7 Seedream 5.0\u3015\ncat",
+      "text": "〔生成图像 · 1:1 · 1 张 · 高清 · Seedream 5.0〕\ncat",
       "code": "invalid_order"
     },
     {
       "id": "old-app-video",
-      "text": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 5 \u79d2 \u00b7 720p \u00b7 16:9 \u00b7 Seedance 2.0\u3015\ncat",
+      "text": "〔生成视频 · 5 秒 · 720p · 16:9 · Seedance 2.0〕\ncat",
       "code": "invalid_order"
     },
     {
       "id": "old-app-video-audio",
-      "text": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 5 \u79d2 \u00b7 720p \u00b7 \u6709\u58f0 \u00b7 Seedance 2.0\u3015\n\u732b",
+      "text": "〔生成视频 · 5 秒 · 720p · 有声 · Seedance 2.0〕\n猫",
       "code": "invalid_order"
     },
     {
       "id": "old-app-4k-word",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 4K\u3015\n\u732b",
+      "text": "〔生成图像 · 4K〕\n猫",
       "code": "invalid_quality"
     },
     {
       "id": "no-newline-before-description",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 1:1\u3015 \u732b",
+      "text": "〔生成图像 · 1:1〕 猫",
       "code": "missing_prompt"
     },
     {
       "id": "unclosed",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 1:1\n\u732b",
+      "text": "〔生成图像 · 1:1\n猫",
       "code": "invalid_header"
     },
     {
       "id": "double-space",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7  1:1\u3015\n\u732b",
+      "text": "〔生成图像 ·  1:1〕\n猫",
       "code": "invalid_header"
     },
     {
       "id": "trailing-separator",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 3:4 \u00b7 \u3015\n\u732b",
+      "text": "〔生成图像 · 3:4 · 〕\n猫",
       "code": "invalid_header"
     },
     {
       "id": "ideographic-space",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf\u30001:1\u3015\n\u732b",
+      "text": "〔生成图像　1:1〕\n猫",
       "code": "invalid_header"
     },
     {
       "id": "too-many-fields",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 1:1 \u00b7 1 \u5f20 \u00b7 \u8d28\u91cf=2k \u00b7 A \u00b7 B\u3015\n\u732b",
+      "text": "〔生成图像 · 1:1 · 1 张 · 质量=2k · A · B〕\n猫",
       "code": "invalid_header"
     },
     {
       "id": "quality-before-count",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 3:4 \u00b7 \u8d28\u91cf=2k \u00b7 2 \u5f20\u3015\n\u732b",
+      "text": "〔生成图像 · 3:4 · 质量=2k · 2 张〕\n猫",
       "code": "invalid_order"
     },
     {
       "id": "resolution-before-seconds",
-      "text": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 720p \u00b7 5 \u79d2\u3015\n\u732b",
+      "text": "〔生成视频 · 720p · 5 秒〕\n猫",
       "code": "invalid_order"
     },
     {
       "id": "duplicate-quality",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 \u8d28\u91cf=2k \u00b7 \u8d28\u91cf=4k\u3015\n\u732b",
+      "text": "〔生成图像 · 质量=2k · 质量=4k〕\n猫",
       "code": "invalid_order"
     },
     {
       "id": "label-161-bytes",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\u3015\n\u732b",
+      "text": "〔生成图像 · AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA〕\n猫",
       "code": "invalid_model"
     },
     {
       "id": "header-too-long",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\u3015\n\u732b",
+      "text": "〔生成图像 · AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA〕\n猫",
       "code": "too_long"
     },
     {
       "id": "model-id-with-space",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 GPT\u3008office/gpt image\u3009\u3015\n\u732b",
+      "text": "〔生成图像 · GPT〈office/gpt image〉〕\n猫",
       "code": "invalid_model"
     },
     {
       "id": "label-like-resolution",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 1.5p\u3015\n\u732b",
+      "text": "〔生成图像 · 1.5p〕\n猫",
       "code": "invalid_quality"
     },
     {
       "id": "cr-inside-header",
-      "text": "\u3014\u751f\u6210\u56fe\u50cf\r\u3015\n\u732b",
+      "text": "〔生成图像\r〕\n猫",
       "code": "invalid_header"
     }
   ],
@@ -531,7 +531,7 @@
       "id": "app-image",
       "value": {
         "kind": "image",
-        "prompt": "\u753b\u4e00\u53ea\u5728\u7a97\u53f0\u4e0a\u6253\u76f9\u7684\u6a58\u732b",
+        "prompt": "画一只在窗台上打盹的橘猫",
         "aspect": "1:1",
         "n": 1,
         "quality": "2k",
@@ -541,13 +541,13 @@
           "id": "doubao-seedream-5-0-pro"
         }
       },
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 1:1 \u00b7 1 \u5f20 \u00b7 \u8d28\u91cf=2k \u00b7 Seedream 5.0\u3008ark/doubao-seedream-5-0-pro\u3009\u3015\n\u753b\u4e00\u53ea\u5728\u7a97\u53f0\u4e0a\u6253\u76f9\u7684\u6a58\u732b"
+      "text": "〔生成图像 · 1:1 · 1 张 · 质量=2k · Seedream 5.0〈ark/doubao-seedream-5-0-pro〉〕\n画一只在窗台上打盹的橘猫"
     },
     {
       "id": "app-video",
       "value": {
         "kind": "video",
-        "prompt": "\u955c\u5934\u7f13\u6162\u63a8\u8fd1",
+        "prompt": "镜头缓慢推近",
         "aspect": "16:9",
         "seconds": 5,
         "quality": "720p",
@@ -557,13 +557,13 @@
           "id": "doubao-seedance-2-0"
         }
       },
-      "text": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 16:9 \u00b7 5 \u79d2 \u00b7 720p \u00b7 Seedance 2.0\u3008ark/doubao-seedance-2-0\u3009\u3015\n\u955c\u5934\u7f13\u6162\u63a8\u8fd1"
+      "text": "〔生成视频 · 16:9 · 5 秒 · 720p · Seedance 2.0〈ark/doubao-seedance-2-0〉〕\n镜头缓慢推近"
     },
     {
       "id": "app-empty-option-sets",
       "value": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "n": 1,
         "model": {
           "label": "Gemini 2.5 Flash Image",
@@ -571,13 +571,13 @@
           "id": "gemini-2.5-flash-image"
         }
       },
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 1 \u5f20 \u00b7 Gemini 2.5 Flash Image\u3008google/gemini-2.5-flash-image\u3009\u3015\n\u732b"
+      "text": "〔生成图像 · 1 张 · Gemini 2.5 Flash Image〈google/gemini-2.5-flash-image〉〕\n猫"
     },
     {
       "id": "gpt-high",
       "value": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "aspect": "3:2",
         "n": 4,
         "quality": "high",
@@ -587,35 +587,35 @@
           "id": "gpt-image-2"
         }
       },
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 3:2 \u00b7 4 \u5f20 \u00b7 \u8d28\u91cf=high \u00b7 GPT Image 2\u3008office/gpt-image-2\u3009\u3015\n\u732b"
+      "text": "〔生成图像 · 3:2 · 4 张 · 质量=high · GPT Image 2〈office/gpt-image-2〉〕\n猫"
     },
     {
       "id": "prompt-verbatim",
       "value": {
         "kind": "image",
-        "prompt": "  \u732b\n"
+        "prompt": "  猫\n"
       },
-      "text": "\u3014\u751f\u6210\u56fe\u50cf\u3015\n  \u732b\n"
+      "text": "〔生成图像〕\n  猫\n"
     },
     {
       "id": "video-seconds-only",
       "value": {
         "kind": "video",
-        "prompt": "\u96ea",
+        "prompt": "雪",
         "seconds": 10
       },
-      "text": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 10 \u79d2\u3015\n\u96ea"
+      "text": "〔生成视频 · 10 秒〕\n雪"
     },
     {
       "id": "label-only",
       "value": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "model": {
-          "label": "\u901a\u4e49\u5343\u95ee\u56fe\u50cf 3.0"
+          "label": "通义千问图像 3.0"
         }
       },
-      "text": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 \u901a\u4e49\u5343\u95ee\u56fe\u50cf 3.0\u3015\n\u732b"
+      "text": "〔生成图像 · 通义千问图像 3.0〕\n猫"
     }
   ],
   "formatRejects": [
@@ -623,8 +623,8 @@
       "id": "candidate-aspect-is-count",
       "value": {
         "kind": "image",
-        "prompt": "\u732b",
-        "aspect": "2 \u5f20"
+        "prompt": "猫",
+        "aspect": "2 张"
       },
       "code": "invalid_aspect"
     },
@@ -632,8 +632,8 @@
       "id": "candidate-aspect-injects",
       "value": {
         "kind": "image",
-        "prompt": "\u732b",
-        "aspect": "1:1 \u00b7 2 \u5f20"
+        "prompt": "猫",
+        "aspect": "1:1 · 2 张"
       },
       "code": "invalid_aspect"
     },
@@ -641,8 +641,8 @@
       "id": "candidate-quality-injects",
       "value": {
         "kind": "image",
-        "prompt": "\u732b",
-        "quality": "high \u00b7 Demo"
+        "prompt": "猫",
+        "quality": "high · Demo"
       },
       "code": "invalid_quality"
     },
@@ -650,9 +650,9 @@
       "id": "candidate-label-injects-fields",
       "value": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "model": {
-          "label": "3:4 \u00b7 2 \u5f20 \u00b7 Demo"
+          "label": "3:4 · 2 张 · Demo"
         }
       },
       "code": "invalid_model"
@@ -661,9 +661,9 @@
       "id": "candidate-label-injects-prompt",
       "value": {
         "kind": "image",
-        "prompt": "\u539fprompt",
+        "prompt": "原prompt",
         "model": {
-          "label": "Demo\u3015\n\u6ce8\u5165\u63cf\u8ff0"
+          "label": "Demo〕\n注入描述"
         }
       },
       "code": "invalid_model"
@@ -672,7 +672,7 @@
       "id": "candidate-service-with-slash",
       "value": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "model": {
           "label": "Demo",
           "serviceId": "office/gpt",
@@ -685,9 +685,9 @@
       "id": "candidate-label-carries-marker",
       "value": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "model": {
-          "label": "Demo\u3008office/gpt-image-2\u3009"
+          "label": "Demo〈office/gpt-image-2〉"
         }
       },
       "code": "invalid_model"
@@ -696,8 +696,8 @@
       "id": "candidate-resolution-injects",
       "value": {
         "kind": "video",
-        "prompt": "\u732b",
-        "quality": "720p \u00b7 Demo"
+        "prompt": "猫",
+        "quality": "720p · Demo"
       },
       "code": "invalid_quality"
     },
@@ -705,7 +705,7 @@
       "id": "candidate-unknown-key",
       "value": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "unknown": "ignored"
       },
       "code": "invalid_message"
@@ -714,7 +714,7 @@
       "id": "image-seconds",
       "value": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "seconds": 5
       },
       "code": "invalid_order"
@@ -723,7 +723,7 @@
       "id": "video-count",
       "value": {
         "kind": "video",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "n": 2
       },
       "code": "invalid_order"
@@ -732,7 +732,7 @@
       "id": "count-as-string",
       "value": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "n": "2"
       },
       "code": "invalid_count"
@@ -741,7 +741,7 @@
       "id": "half-marker",
       "value": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "model": {
           "label": "Model",
           "serviceId": "office"
@@ -753,8 +753,8 @@
       "id": "old-quality-word",
       "value": {
         "kind": "image",
-        "prompt": "\u732b",
-        "quality": "\u9ad8\u6e05"
+        "prompt": "猫",
+        "quality": "高清"
       },
       "code": "invalid_quality"
     },
@@ -762,7 +762,7 @@
       "id": "zero-aspect",
       "value": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "aspect": "0:1"
       },
       "code": "invalid_aspect"
@@ -771,7 +771,7 @@
       "id": "audio-not-in-v1",
       "value": {
         "kind": "video",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "audio": true
       },
       "code": "invalid_message"
@@ -788,7 +788,7 @@
       "id": "prompt-too-long",
       "value": {
         "kind": "image",
-        "prompt": "\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b\u732b"
+        "prompt": "猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫"
       },
       "code": "too_long"
     },
@@ -796,7 +796,7 @@
       "id": "label-reads-as-resolution",
       "value": {
         "kind": "image",
-        "prompt": "\u732b",
+        "prompt": "猫",
         "model": {
           "label": "1.5p"
         }
@@ -807,68 +807,68 @@
   "titles": [
     {
       "id": "header-then-description",
-      "title": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 3:4 \u00b7 2 \u5f20 \u00b7 Seedream 5.0\u3015 \u753b\u4e00\u53ea\u6a58\u732b",
+      "title": "〔生成图像 · 3:4 · 2 张 · Seedream 5.0〕 画一只橘猫",
       "kind": "image",
-      "rest": "\u753b\u4e00\u53ea\u6a58\u732b"
+      "rest": "画一只橘猫"
     },
     {
       "id": "app-header-then-description",
-      "title": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 1:1 \u00b7 1 \u5f20 \u00b7 \u8d28\u91cf=2k \u00b7 GPT Image 2\u3008office/gpt-image-2\u3009\u3015 \u753b\u4e00\u53ea\u732b",
+      "title": "〔生成图像 · 1:1 · 1 张 · 质量=2k · GPT Image 2〈office/gpt-image-2〉〕 画一只猫",
       "kind": "image",
-      "rest": "\u753b\u4e00\u53ea\u732b"
+      "rest": "画一只猫"
     },
     {
       "id": "cut-inside-header",
-      "title": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 3:4 \u00b7 2 \u5f20 \u00b7 Seedream",
+      "title": "〔生成图像 · 3:4 · 2 张 · Seedream",
       "kind": "image",
       "rest": ""
     },
     {
       "id": "cut-after-dot",
-      "title": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 16:9 \u00b7",
+      "title": "〔生成视频 · 16:9 ·",
       "kind": "video",
       "rest": ""
     },
     {
       "id": "cut-after-kind",
-      "title": "\u3014\u751f\u6210\u56fe\u50cf",
+      "title": "〔生成图像",
       "kind": "image",
       "rest": ""
     },
     {
       "id": "header-only",
-      "title": "\u3014\u751f\u6210\u89c6\u9891 \u00b7 5 \u79d2 \u00b7 720p\u3015",
+      "title": "〔生成视频 · 5 秒 · 720p〕",
       "kind": "video",
       "rest": ""
     },
     {
       "id": "ordinary",
-      "title": "\u7a97\u53f0\u4e0a\u7684\u6a58\u732b",
+      "title": "窗台上的橘猫",
       "kind": null
     },
     {
       "id": "other-bracket",
-      "title": "\u3014\u8349\u7a3f\u3015\u5468\u62a5",
+      "title": "〔草稿〕周报",
       "kind": null
     },
     {
       "id": "kind-word-prefix",
-      "title": "\u3014\u751f\u6210\u56fe\u50cf\u7684\u65b9\u6cd5\u3015\u793a\u4f8b",
+      "title": "〔生成图像的方法〕示例",
       "kind": null
     },
     {
       "id": "no-space-after-bracket",
-      "title": "\u3014\u751f\u6210\u56fe\u50cf\u3015\u8fd9\u4e2a\u8bcd\u662f\u4ec0\u4e48\u610f\u601d",
+      "title": "〔生成图像〕这个词是什么意思",
       "kind": null
     },
     {
       "id": "invalid-header-line",
-      "title": "\u3014\u751f\u6210\u56fe\u50cf \u00b7 1:1 \u00b7 \u9ad8\u6e05 \u00b7 Seedream 5.0\u3015 \u732b",
+      "title": "〔生成图像 · 1:1 · 高清 · Seedream 5.0〕 猫",
       "kind": null
     },
     {
       "id": "fullwidth-colon",
-      "title": "\u3014\u751f\u6210\u89c6\u9891\uff1a\u6559\u7a0b\u3015 \u5185\u5bb9",
+      "title": "〔生成视频：教程〕 内容",
       "kind": null
     }
   ]
