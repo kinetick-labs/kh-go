@@ -63,7 +63,7 @@ void main() {
     return l;
   }
 
-  test('a mux stuck reconnecting over live SSH restarts a dead DSH', () async {
+  test('a mux stuck reconnecting over live SSH restarts a dead KH Go', () async {
     final l = link();
     final original = await l.open();
     final replaced = l.clients.first;
@@ -75,11 +75,11 @@ void main() {
     expect(connector.calls.last.hostHeader, '127.0.0.1:${server.remote.port}');
   });
 
-  test('a live DSH is left alone while the mux retries', () async {
+  test('a live KH Go is left alone while the mux retries', () async {
     final l = link();
     final original = await l.open();
     original.mux.ready().ignore();
-    // A few keepalive ticks, each probing the DSH port.
+    // A few keepalive ticks, each probing the KH Go port.
     await Future<void>.delayed(const Duration(milliseconds: 100));
     expect(server.last.tunnels.length, greaterThan(2));
     expect(server.transports, hasLength(1));
@@ -112,7 +112,7 @@ void main() {
     expect(server.remote.launches, 1);
   });
 
-  test('a token rejected by a reused DSH is final and never kills it', () async {
+  test('a token rejected by a reused KH Go is final and never kills it', () async {
     server.remote.pid = 500;
     connector.failNext.add(const DshHttpException(401, 'stale'));
     final l = link();
@@ -237,7 +237,7 @@ void main() {
     expect(
       seen.map((s) => s.step).whereType<HostLinkStep>().toSet().toList(),
       HostLinkStep.values,
-      reason: 'connect → 验证主机指纹 → 启动 DSH → 建立隧道 → 登录',
+      reason: 'connect → verify host fingerprint → start KH Go → establish tunnel → log in',
     );
     expect(identical(client, connector.clients.single), isTrue);
     final call = connector.calls.single;
@@ -268,7 +268,7 @@ void main() {
         pin: (k) async => pinned = k,
       );
       await l.open();
-      expect(asked?.hostName, '电脑');
+      expect(asked?.hostName, 'Computer');
       expect(asked?.key.fingerprint, server.hostKey.fingerprint);
       expect(pinned?.fingerprint, server.hostKey.fingerprint);
       expect(l.config.hostKeyFingerprint, server.hostKey.fingerprint);
@@ -305,7 +305,7 @@ void main() {
           isA<HostLinkError>()
               .having((e) => e.kind, 'kind', HostLinkErrorKind.hostKeyMismatch)
               .having((e) => e.retryable, 'retryable', isFalse)
-              .having((e) => e.detail, 'detail', contains('重置指纹'))
+              .having((e) => e.detail, 'detail', contains('Reset fingerprint'))
               .having((e) => e.detail, 'detail', contains('SHA256:evil')),
         ),
       );
@@ -316,7 +316,7 @@ void main() {
     });
   });
 
-  test('missing dsh is reported at 启动 DSH, without retries', () async {
+  test('missing dsh is reported at Start KH Go, without retries', () async {
     server.remote.dshInstalled = false;
     final l = link();
     await expectLater(
@@ -328,14 +328,14 @@ void main() {
   });
 
   test('auth failure is final', () async {
-    server.failNext.add(const HostLinkError(HostLinkErrorKind.authFailed, '登录被拒绝'));
+    server.failNext.add(const HostLinkError(HostLinkErrorKind.authFailed, 'Login rejected'));
     final l = link();
     await expectLater(l.open(), throwsA(isA<HostLinkError>()));
     expect(l.status.phase, HostLinkPhase.failed);
     expect(server.connects, hasLength(1));
   });
 
-  test('"测试连接" mode reports a network failure instead of retrying', () async {
+  test('"Test connection" mode reports a network failure instead of retrying', () async {
     server.failNext.add(const HostLinkError(HostLinkErrorKind.unreachable, 'x', retryable: true));
     final l = link(retryFirstOpen: false);
     await expectLater(l.open(), throwsA(isA<HostLinkError>()));
@@ -358,10 +358,10 @@ void main() {
 
   test('gives up after the attempt budget', () async {
     server.failNext.addAll(
-      List.filled(10, const HostLinkError(HostLinkErrorKind.unreachable, '连不上。', retryable: true)),
+      List.filled(10, const HostLinkError(HostLinkErrorKind.unreachable, 'Cannot connect.', retryable: true)),
     );
     final l = link(backoff: quick(maxAttempts: 2));
-    await expectLater(l.open(), throwsA(isA<HostLinkError>().having((e) => e.detail, 'detail', contains('已重试'))));
+    await expectLater(l.open(), throwsA(isA<HostLinkError>().having((e) => e.detail, 'detail', contains('Retried'))));
     expect(l.status.phase, HostLinkPhase.failed);
     expect(server.connects, hasLength(3));
   });
@@ -372,7 +372,7 @@ void main() {
     final published = <Object>[];
     l.clients.listen(published.add);
 
-    final connected = nextStatus(l, (s) => s.isConnected, what: 'SSH 断线后重连');
+    final connected = nextStatus(l, (s) => s.isConnected, what: 'Reconnect SSH after disconnect');
     server.last.drop();
     await connected;
 
@@ -390,7 +390,7 @@ void main() {
     l.clients.listen(published.add);
 
     final changed = l.clients.first;
-    final connected = nextStatus(l, (s) => s.isConnected, what: 'DSH 重启后连接');
+    final connected = nextStatus(l, (s) => s.isConnected, what: 'Connect KH Go after restart');
     server.remote.killServer();
     server.last.drop();
     await connected;
@@ -410,7 +410,7 @@ void main() {
   test('missed keepalives trigger a reconnect', () async {
     final l = link();
     await l.open();
-    final connected = nextStatus(l, (s) => s.isConnected, what: '保活失败后重连');
+    final connected = nextStatus(l, (s) => s.isConnected, what: 'Reconnect after keepalive failure');
     server.last.pingOk = false;
     await connected;
     expect(server.transports.length, greaterThanOrEqualTo(2));
@@ -425,7 +425,7 @@ void main() {
     );
     await l.open();
     server.failNext.add(const HostLinkError(HostLinkErrorKind.unreachable, 'down', retryable: true));
-    final reconnecting = nextStatus(l, (s) => s.phase == HostLinkPhase.reconnecting, what: 'SSH 开始退避');
+    final reconnecting = nextStatus(l, (s) => s.phase == HostLinkPhase.reconnecting, what: 'SSH backing off');
     server.last.drop();
     await reconnecting;
     expect(l.status.phase, HostLinkPhase.reconnecting);
@@ -433,12 +433,12 @@ void main() {
     final failedAttempt = nextStatus(
       l,
       (s) => s.phase == HostLinkPhase.reconnecting && s.error?.message == 'down',
-      what: '第一次立即重试失败',
+      what: 'First immediate retry failed',
     );
     kicks.add(null);
     await failedAttempt;
     // The kicked attempt hit failNext; kick again for the one that works.
-    final connected = nextStatus(l, (s) => s.isConnected, what: '第二次立即重试成功');
+    final connected = nextStatus(l, (s) => s.isConnected, what: 'Second immediate retry succeeded');
     kicks.add(null);
     await connected;
     expect(l.status.isConnected, isTrue);

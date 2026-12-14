@@ -2,17 +2,17 @@
 
 [Chinese](../from-zero.md)
 
-Build an installable DSH plugin from an empty directory. It counts Unicode code points, UTF-8 bytes and lines, displays a native card in dsh-go, and keeps an ordinary tool result for the model and the DSH web client. The example does not make network requests, write files or read the clipboard. Its output contains counts only.
+Build an installable KH Go plugin from an empty directory. It counts Unicode code points, UTF-8 bytes and lines, displays a native card in dsh-go, and keeps an ordinary tool result for the model and the KH Go web client. The example does not make network requests, write files or read the clipboard. Its output contains counts only.
 
 The sequence is: write the bundle, test and check its view, install it on a host, inspect the release tarball, publish your package, then verify the market index. Each step has an observable result.
 
 ## 1. Prepare the development environment
 
-The development baseline is **DSH and dsh-tools 0.3.0-rc.1**, whose host requires Node `^24.22.3 || >=26.13.1`. The manifest retains the old 0.2.x range starting at 0.2.1-rc.2; declared admission does not replace validation of the services used on each target host. HarmonyOS does not support installing or removing third-party plugin packages on-device—develop and test on a desktop or Android host.
+The development baseline is **KH Go and dsh-tools 0.3.0-rc.1**, whose host requires Node `^24.22.3 || >=26.13.1`. The manifest retains the old 0.2.x range starting at 0.2.1-rc.2; declared admission does not replace validation of the services used on each target host. HarmonyOS does not support installing or removing third-party plugin packages on-device—develop and test on a desktop or Android host.
 
-`engines.dsh` and the dsh-tools dependencies name the **version range you intend to support and validate**, the same as the example plugins in this repository: `">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"`. DSH compares versions with semver when it installs a plugin, so a single exact version gets the plugin refused as soon as the engine moves on (rc.2 → rc.4, say) even if not a line changed. The lower bound is the oldest version you tested; each range stops before the next minor version, because a 0.x minor may break things. Include an explicit lower bound for prereleases. To support a version outside the range, run the same tests on it first, then widen the range.
+`engines.dsh` and the dsh-tools dependencies name the **version range you intend to support and validate**, the same as the example plugins in this repository: `">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"`. KH Go compares versions with semver when it installs a plugin, so a single exact version gets the plugin refused as soon as the engine moves on (rc.2 → rc.4, say) even if not a line changed. The lower bound is the oldest version you tested; each range stops before the next minor version, because a 0.x minor may break things. Include an explicit lower bound for prereleases. To support a version outside the range, run the same tests on it first, then widen the range.
 
-You need an installed `dsh` CLI and a complete dsh-go development checkout containing `sdk/plugin-kit/`. The SDK is distributed with the repository and is not published to npm. The name `@dsh-go/plugin-kit` in examples is not an instruction to install a public npm package. This guide invokes the checker from the checkout; the plugin itself uses DSH's `dsh-tools` at runtime.
+You need an installed `dsh` CLI and a complete dsh-go development checkout containing `sdk/plugin-kit/`. The SDK is distributed with the repository and is not published to npm. The name `@dsh-go/plugin-kit` in examples is not an instruction to install a public npm package. This guide invokes the checker from the checkout; the plugin itself uses KH Go's `dsh-tools` at runtime.
 
 ```sh
 node --version
@@ -172,8 +172,8 @@ import { measure } from '../lib/measure.js'
 import { metricsView, toolCard } from '../lib/view.js'
 
 test('Unicode code points, UTF-8 bytes and CRLF are counted explicitly', () => {
-  assert.deepEqual(measure('你好\nA'), { codePoints: 4, utf8Bytes: 8, lines: 2 })
-  assert.deepEqual(measure('A😀\r\n中'), { codePoints: 5, utf8Bytes: 10, lines: 2 })
+  assert.deepEqual(measure('hello\nA'), { codePoints: 4, utf8Bytes: 8, lines: 2 })
+  assert.deepEqual(measure('A😀\r\nChinese'), { codePoints: 5, utf8Bytes: 10, lines: 2 })
   assert.deepEqual(measure('e\u0301'), { codePoints: 2, utf8Bytes: 3, lines: 1 })
 })
 
@@ -191,7 +191,7 @@ test('real defineTool output validates and carries both model text and a card', 
   const tool = registered[0]
   assert.equal(tool.name, 'text_metrics')
   for (const language of ['zh', 'en']) {
-    const args = { text: '你好\nA', language }
+    const args = { text: 'Hello\nA', language }
     const value = await tool.execute(args)
     assert.deepEqual(validateJsonSchemaValue(tool.output.schema, value, 'value'), [])
     const meta = tool.output.presentationMeta(args, value)
@@ -245,7 +245,7 @@ Export a deterministic result as JSON for the checker and preview:
 node --input-type=module > card.json <<'JS'
 import { measure } from './lib/measure.js'
 import { metricsView, toolCard } from './lib/view.js'
-const args = { text: '你好\nA', language: 'en' }
+const args = { text: 'Hello\nA', language: 'en' }
 const value = { ...measure(args.text), language: args.language }
 console.log(JSON.stringify(toolCard((_args, v) => metricsView(v))(args, value), null, 2))
 JS
@@ -281,7 +281,7 @@ dsh --profile web --dump-config
 |---|---|
 | On-device engine | Use the app's local terminal and keep the directory inside that environment |
 | SSH host | Use the remote terminal; a development-computer path is not automatically copied there |
-| Relay host | Install on the machine running DSH; tool cards travel with existing tool records and this example needs no additional REST tunnel |
+| Relay host | Install on the machine running KH Go; tool cards travel with existing tool records and this example needs no additional REST tunnel |
 
 This release links a local directory, so removing it breaks the entry point. After editing `lib/`, follow [local reloading](local-development.md). Restarting the on-device engine interrupts current work. Uninstalling and reinstalling is not a guarantee that an already loaded module is invalidated. Existing conversation records do not recompute presentation metadata; make a new tool call.
 
@@ -360,13 +360,13 @@ The example has no `prepare` or `prepublishOnly` build scripts, so these command
 
 > Submission rules for the official market (`dsh-go-market`) — including the 10 categories, 18 tags, local single-file pre-check (`node scripts/check.mjs plugins/<filename>.json`), and auto-merge rollout — are covered in [Publishing and listing](market.md).
 
-The app's plugin market has two independent views — **DSH Go Market** and **Community** — that load without blocking each other and consume the following **format-1 indexes**:
+The app's plugin market has two independent views — **KH Go Market** and **Community** — that load without blocking each other and consume the following **format-1 indexes**:
 
 - **Official market (`DSH Go Market` view)**: `https://dl.chimneys.ai/market/index.json` (fallback `https://go.chimneys.ai/market/index.json`). After a `dsh-go-market` PR auto-merges, wait for GitHub Pages (~10 min) and the CDN/Worker refresh (~10 min); the app caches locally for 6 hours and pull-to-refresh revalidates immediately.
-- **Default community source (`Community` view — DSH Market Pro)**: `https://dsh-market-pro.com/index.json` (with built-in Fastly/jsDelivr mirror fallbacks and local ETag caching). Maintained open-source under the MIT License by Bruce Van, not affiliated with DeepSeek or DSH Go, and listing does not imply a security audit. It provides clear categories, China-accessible mirrors, and both npm and Git sources (Git-sourced installs require GitHub access on the target host).
+- **Default community source (`Community` view — KH Go Market Pro)**: `https://dsh-market-pro.com/index.json` (with built-in Fastly/jsDelivr mirror fallbacks and local ETag caching). Maintained open-source under the MIT License by Bruce Van, not affiliated with DeepSeek or KH Go, and listing does not imply a security audit. It provides clear categories, China-accessible mirrors, and both npm and Git sources (Git-sourced installs require GitHub access on the target host).
 - **Alternative community source (`Community` view — dshfind, one-tap switch)**: `https://api.dshfind.com/market/dsh-index.json`. Covers the broad npm package ecosystem, though direct access from mainland China may be blocked. To be discovered by dshfind, add the `dsh-plugin` topic to your public GitHub repository and verify the npm package's `repository` backlink (processed on a subsequent refresh with no fixed delivery-time guarantee; discovery also checks npm's `dsh-plugin` and `dsh-bundle` keywords). Inclusion rules (as of October 2026): recognized as a plugin, no risk flag, ships a bundle, published to npm, matching repository backlink, valid package name and exact version, excluding `@deepseek-ai/*`; runtime compatibility is checked by the installer, and risk flags come from the market.
 
-Look up the exact package name in any format-1 index (defaults to DSH Market Pro; swap `DSH_MARKET_INDEX_URL` as needed):
+Look up the exact package name in any format-1 index (defaults to KH Go Market Pro; swap `DSH_MARKET_INDEX_URL` as needed):
 
 ```sh
 # Official market: https://dl.chimneys.ai/market/index.json
@@ -401,4 +401,4 @@ Finally search for the package in the app, check the active view, community sour
 
 Compare the implementation with this repository's [quick start](quickstart.md), [host support](hosts.md), [checklist](checklist.md), the SDK and the [weather example](../../../examples/plugins/dsh-go-example-weather/).
 
-Bundle/profile behavior is documented in the [official DSH publishing guide](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.md). Official market: [dsh-go-market](https://github.com/ccch1mneyyy/dsh-go-market). Third-party community sources: [DSH Market Pro / awesome-dsh-plugin-pro](https://github.com/bruc3van/awesome-dsh-plugin-pro) (MIT, Bruce Van), plus [dshfind's discovery documentation](https://github.com/hikariming/dshfind/blob/3ee8543f3ec60792cae0523d4a149cba0d68770c/README.zh-CN.md) and its [index generator](https://github.com/hikariming/dshfind/blob/3ee8543f3ec60792cae0523d4a149cba0d68770c/scripts/lib/dsh-index.mjs).
+Bundle/profile behavior is documented in the [official KH Go publishing guide](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.md). Official market: [dsh-go-market](https://github.com/ccch1mneyyy/dsh-go-market). Third-party community sources: [KH Go Market Pro / awesome-dsh-plugin-pro](https://github.com/bruc3van/awesome-dsh-plugin-pro) (MIT, Bruce Van), plus [dshfind's discovery documentation](https://github.com/hikariming/dshfind/blob/3ee8543f3ec60792cae0523d4a149cba0d68770c/README.zh-CN.md) and its [index generator](https://github.com/hikariming/dshfind/blob/3ee8543f3ec60792cae0523d4a149cba0d68770c/scripts/lib/dsh-index.mjs).

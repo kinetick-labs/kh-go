@@ -27,14 +27,14 @@
 +let ohosCacheProof;
 +function requireOhosImageCodec() {
 +	const codec = globalThis[Symbol.for("dsh.go.ohos.image-codec")];
-+	if (codec?.protocolVersion !== 1 || typeof codec.identity !== "function" || typeof codec.probe !== "function" || typeof codec.detect !== "function" || typeof codec.encode !== "function") throw new AttachmentError("鸿蒙图像组件尚未就绪；普通文件仍可上传或保存。", "OHOS_IMAGE_CODEC_UNAVAILABLE");
++	if (codec?.protocolVersion !== 1 || typeof codec.identity !== "function" || typeof codec.probe !== "function" || typeof codec.detect !== "function" || typeof codec.encode !== "function") throw new AttachmentError("The HarmonyOS image component is not ready yet; regular files can still be uploaded or saved.", "OHOS_IMAGE_CODEC_UNAVAILABLE");
 +	return codec;
 +}
 +function ohosImageError(error, fallback, message) {
 +	if (error instanceof AttachmentError) return error;
 +	const known = ["OHOS_IMAGE_CODEC_UNAVAILABLE", "INVALID_IMAGE", "IMAGE_TOO_MANY_PIXELS", "IMAGE_DIMENSION_TOO_LARGE", "ATTACHMENT_WRITE_FAILED"];
 +	const code = known.includes(error?.code) ? error.code : error?.code === "OHOS_IMAGE_CLEANUP_UNCONFIRMED" ? "ATTACHMENT_WRITE_FAILED" : fallback;
-+	const mapped = new AttachmentError(code === "OHOS_IMAGE_CODEC_UNAVAILABLE" ? "鸿蒙图像组件或必要能力尚未就绪。" : message, code, { cause: error });
++	const mapped = new AttachmentError(code === "OHOS_IMAGE_CODEC_UNAVAILABLE" ? "HarmonyOS image component or required capability is not ready yet." : message, code, { cause: error });
 +	if (typeof error?.code === "string") mapped.nativeCode = error.code;
 +	if (typeof error?.stage === "string") mapped.nativeStage = error.stage;
 +	if (typeof error?.nativeStatus === "number") mapped.nativeStatus = error.nativeStatus;

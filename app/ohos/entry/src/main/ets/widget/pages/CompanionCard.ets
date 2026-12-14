@@ -1,4 +1,4 @@
-// 伙伴小屋 on the home screen, as Android's companion_widget.xml draws it: the pixel whale,
+// Companion Cabin on the home screen, as Android's companion_widget.xml draws it: the pixel whale,
 // her name and how well she knows you, what she is doing, the last thing she said.
 // CompanionFormAbility binds widgetView's fields; tapping opens the room.
 

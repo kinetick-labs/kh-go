@@ -170,8 +170,8 @@ void main() {
       );
       expect(find.byKey(const ValueKey('share-qr')), findsNothing);
       expect(find.byType(QrCodeView), findsNothing);
-      expect(find.text('手机上的 DSH'), findsOneWidget);
-      expect(find.textContaining('扫码'), findsNothing);
+      expect(find.text('KH Go on phone'), findsOneWidget);
+      expect(find.textContaining('Scan'), findsNothing);
       final card = tester.getRect(find.byType(ShareCard));
       final brand = _rect(tester, 'share-brand');
       if (template.onField) {
@@ -191,7 +191,7 @@ void main() {
   testWidgets('meta capsules: 10 either side of the text, one height, 6 apart', (tester) async {
     await pumpShareCard(tester, ShareCard(content: sampleReplyContent()));
     final pills = [for (final text in sampleReplyContent().metaPills) (text, _rect(tester, 'share-pill-$text'))];
-    expect(pills.map((p) => p.$1), ['deepseek-v4-pro', '53 秒', '8 步']);
+    expect(pills.map((p) => p.$1), ['deepseek-v4-pro', '53 seconds', '8 steps']);
     for (final (text, pill) in pills) {
       final label = tester.getRect(find.text(text));
       expect(pill.height, 24);
@@ -210,16 +210,16 @@ void main() {
   testWidgets('galleries: even gaps, flush with the bubble and the column', (tester) async {
     final p = await photos(tester);
     final markdown = shareMarkdown(
-      '三张：\n\n${[for (final b in p.take(3)) dataImage(b)].join('\n')}\n\n六张：\n\n${[for (final b in p) dataImage(b)].join('\n')}',
+      'Three images:\n\n${[for (final b in p.take(3)) dataImage(b)].join('\n')}\n\nSix images:\n\n${[for (final b in p) dataImage(b)].join('\n')}',
       images: true,
     );
     await pumpShareCard(
       tester,
       ShareCard(
         content: ShareContent(
-          title: '照片',
+          title: 'Photo',
           blocks: [
-            ShareQuestion('两张', images: [for (final b in p.take(2)) ShareProvidedImage(MemoryImage(b))]),
+            ShareQuestion('Two', images: [for (final b in p.take(2)) ShareProvidedImage(MemoryImage(b))]),
             ShareAnswer(markdown),
           ],
         ),
@@ -286,7 +286,7 @@ void main() {
       tester,
       ShareCard(
         content: ShareContent(
-          blocks: [ShareAnswer(shareMarkdown('${dataImage(tall)}\n\n文字\n\n${dataImage(wide)}', images: true))],
+          blocks: [ShareAnswer(shareMarkdown('${dataImage(tall)}\n\nText\n\n${dataImage(wide)}', images: true))],
         ),
       ),
     );

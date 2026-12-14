@@ -89,7 +89,7 @@ for (const count of [0, 1, 200, 250, 2000, 10000]) {
 test('UTF-8 previews preserve file order and canonical values', async t => {
   const { tool } = await fixture(t, 3, 7);
   const matches = Object.freeze([
-    Object.freeze({ path: 'b', lineNumber: 4, line: '你好🙂tail' }),
+    Object.freeze({ path: 'b', lineNumber: 4, line: 'Hello🙂tail' }),
     Object.freeze({ path: 'a', lineNumber: 9, line: 'short' }),
     Object.freeze({ path: 'b', lineNumber: 5, line: '🙂🙂' }),
     Object.freeze({ path: 'c', lineNumber: 1, line: 'discard' }),
@@ -98,12 +98,12 @@ test('UTF-8 previews preserve file order and canonical values', async t => {
   assert.deepEqual(tool.output.presentationMeta({}, { matches }), {
     shape: 'matches', total: 4, truncated: true,
     files: [
-      { path: 'b', matches: [{ lineNumber: 4, line: '你好 (line truncated)' }, { lineNumber: 5, line: '🙂 (line truncated)' }] },
+      { path: 'b', matches: [{ lineNumber: 4, line: 'Hello (line truncated)' }, { lineNumber: 5, line: '🙂 (line truncated)' }] },
       { path: 'a', matches: [{ lineNumber: 9, line: 'short' }] },
     ],
   });
   assert.equal(tool.output.render({}, { matches })[0].text,
-    'Found 3 of 4 matches\n\nb\nLine 4: 你好 (line truncated)\nLine 5: 🙂 (line truncated)\n\na\nLine 9: short\n\n(The complete result could not be saved; narrow pattern, path, or include to see more.)');
+    'Found 3 of 4 matches\n\nb\nLine 4: hello (line truncated)\nLine 5: 🙂 (line truncated)\n\na\nLine 9: short\n\n(The complete result could not be saved; narrow pattern, path, or include to see more.)');
   assert.equal(JSON.stringify(matches), before);
 });
 
@@ -116,7 +116,7 @@ test('actual post-execute spill saves every previewed match while inline stays c
   let saved;
   t.mock.method(ctx.spillStore, 'saveText', async input => saved = await saveText(input));
   const matches = Object.freeze(Array.from({ length: 8 }, (_, i) => Object.freeze({
-    path: 'all.txt', lineNumber: i + 1, line: '你好🙂tail',
+    path: 'all.txt', lineNumber: i + 1, line: 'Hello🙂tail',
   })));
   const counts = observe(t), before = JSON.stringify(matches);
   const definition = ctx.tools.get('grep');
@@ -131,8 +131,8 @@ test('actual post-execute spill saves every previewed match while inline stays c
   assert.notEqual(result.isError, true, JSON.stringify(result));
   assert.ok(saved);
   assert.equal(await readFile(saved.locator, 'utf8'),
-    `Found 8 matches\n\nall.txt\n${matches.map(m => `Line ${m.lineNumber}: 你好 (line truncated)`).join('\n')}`);
-  assert.ok(result.content[0].text.startsWith('Found 2 of 8 matches\n\nall.txt\nLine 1: 你好 (line truncated)\nLine 2: 你好 (line truncated)\n\n('));
+    `Found 8 matches\n\nall.txt\n${matches.map(m => `Line ${m.lineNumber}: Hello (line truncated)`).join('\n')}`);
+  assert.ok(result.content[0].text.startsWith('Found 2 of 8 matches\n\nall.txt\nLine 1: Hello (line truncated)\nLine 2: Hello (line truncated)\n\n('));
   assert.ok(result.content[0].text.includes(saved.locator));
   assert.deepEqual(result.value.matches, matches);
   assert.equal(JSON.stringify(matches), before);

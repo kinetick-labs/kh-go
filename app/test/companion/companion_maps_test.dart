@@ -21,7 +21,7 @@ import '../support/companion_map_platform_peer.dart';
 import 'companion_test_settle.dart';
 
 const _now = 1795219200000;
-const _address = ' 文华路 18 号东门 & A座（入口😀）；不走西门 ';
+const _address = '18 Wenhua Road East Gate & Building A (entrance 😀); do not use the West Gate';
 
 class _Memory extends CompanionMemoryOwner {
   _Memory(super.store, super.legacy);
@@ -44,18 +44,18 @@ void main() {
     expect(parseCompanionMap(parts.last.raw), isNull);
     expect(parseCompanionMap('把“$_address”的地图地址改成“文华路 19 号南门”'), {
       'operation': 'amend',
-      'address': '文华路 19 号南门',
+      'address': '19 Wenhua Road South Gate',
       'target': _address,
     });
-    expect(parseCompanionMap('重新打开地图'), {'operation': 'reopen', 'target': null});
+    expect(parseCompanionMap('Reopen the map'), {'operation': 'reopen', 'target': null});
   });
 
-  for (final raw in ['“在地图打开“文华路 18 号””', '不要在地图打开“文华路 18 号”', '故事里，在地图打开“文华路 18 号”', '他说在地图打开“文华路 18 号”']) {
+  for (final raw in ['“Open 18 Wenhua Road in the map”', 'Do not open “18 Wenhua Road” in the map', 'In the story, open “18 Wenhua Road” in the map', 'He said to open “18 Wenhua Road” in the map']) {
     test('G finite map grammar does not execute quoted denied or story wording: $raw', () {
       expect(parseCompanionMap(raw), isNull);
     });
   }
-  for (final address in ['东门', '东门或者西门', '两个同名入口']) {
+  for (final address in ['East Gate', 'East Gate or West Gate', 'Two entrances with the same name']) {
     test('G finite map grammar asks about an unresolved explicit target: $address', () {
       expect(parseCompanionMap('在地图打开“$address”'), {'operation': 'clarify'});
     });
@@ -120,7 +120,7 @@ void main() {
           packageName: 'test.maps',
           componentName: 'test.maps.View',
           packageUid: 12001,
-          targetLabel: '实际候选地图',
+          targetLabel: 'Actual candidate map',
         ),
       );
     }
@@ -159,7 +159,7 @@ void main() {
         restore();
         await open(tester, id);
         expect(peer.calls.map((call) => call.method), ['capabilities']);
-        expect(find.text('不确定地图开没开，先不自动重开。'), findsOneWidget);
+        expect(find.text('Not sure whether the map opened; do not reopen automatically for now.'), findsOneWidget);
         String? copied;
         binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
           if (call.method == 'Clipboard.setData') {
@@ -167,12 +167,12 @@ void main() {
           }
           return null;
         });
-        await tester.tap(find.text('复制原地址'));
+        await tester.tap(find.text('Copy original address'));
         await tester.pump();
         expect(copied, _address);
         expect(peer.calls.where((call) => call.method == 'handoff'), isEmpty);
         peer.onHandoff = (row) async => peer.returned(row, peer.claim(row));
-        await tester.tap(find.text(action == 'reopen' ? '再打开一次' : '取消这次打开'));
+        await tester.tap(find.text(action == 'reopen' ? 'Open again' : 'Cancel this opening'));
         await settleMixed(tester, memory.settled);
         await tester.pumpAndSettle();
         final rows = memory.store.tasks();
@@ -193,13 +193,13 @@ void main() {
           expect(created['source_message_id'], source['id']);
           expect(memory.store.mapTask(id)!['state'], 'unknown');
           expect(peer.calls.where((call) => call.method == 'handoff'), hasLength(1));
-          expect(find.text('地址已交给地图打开。'), findsOneWidget);
+          expect(find.text('The address was handed to the map to open.'), findsOneWidget);
         } else {
           expect(rows, hasLength(1));
           expect(memory.store.mapTask(id)!['state'], 'cancelled');
           expect(memory.store.mapTask(id)!['task_rev'], 2);
           expect(peer.calls.where((call) => call.method == 'handoff'), isEmpty);
-          expect(find.text('已取消打开（若地图已经开了，不会替你关掉）。'), findsOneWidget);
+          expect(find.text('Opening was canceled (if the map is already open, it will not be closed for you).'), findsOneWidget);
           expect(find.byType(ExpansionTile), findsNothing);
         }
         final originalReceipts = memory.store.taskReceipts(id).where((row) => row['attempt_id'] == attempt).toList();
@@ -215,15 +215,15 @@ void main() {
       final task = original();
       final id = task['task_id']! as String;
       await open(tester, id);
-      await tester.tap(find.text('再打开一次'));
+      await tester.tap(find.text('Open again'));
       await settleMixed(tester, memory.settled);
       await tester.pumpAndSettle();
       final created = memory.store.tasks().singleWhere((row) => row['task_id'] != id);
       expect(peer.calls.where((call) => call.method == 'handoff'), hasLength(1));
       expect(created['state'], 'queued');
       expect(memory.store.taskReceipts(created['task_id']! as String), isEmpty);
-      expect(find.text('地址记下了，还没打开地图。'), findsOneWidget);
-      expect(find.text('地址已交给地图打开。'), findsNothing);
+      expect(find.text('The address was noted, but the map has not been opened yet.'), findsOneWidget);
+      expect(find.text('The address was handed to the map to open.'), findsNothing);
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
     });
@@ -233,8 +233,8 @@ void main() {
       peer.returned(task, peer.claim(task));
       peer.executorId = 'new-installation';
       await open(tester, task['task_id']! as String);
-      expect(find.text('地址已交给地图打开。'), findsOneWidget);
-      expect(find.text('这是早先的记录，需要的话可以复制地址或再打开。'), findsOneWidget);
+      expect(find.text('The address was handed to the map to open.'), findsOneWidget);
+      expect(find.text('This is an earlier record; if needed, you can copy the address or open it again.'), findsOneWidget);
       expect(find.text(_address), findsOneWidget);
       expect(peer.calls.where((call) => call.method == 'handoff'), isEmpty);
       await tester.pumpWidget(const SizedBox());

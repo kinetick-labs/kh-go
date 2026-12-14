@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:test/test.dart';
 
-/// The boot graph as DSH 0.2.1-rc.2 serves it (`dsh-client-modules` graph,
+/// The boot graph as KH Go 0.2.1-rc.2 serves it (`dsh-client-modules` graph,
 /// trimmed), with a string that carries every character the scanner must
 /// skip.
 const _graph = {
@@ -49,7 +49,7 @@ String _indexHtml(Object? graph, {String assignment = 'globalThis["__DSH_BOOT__"
       '<link rel="preload" as="script" href="plugins/??app&amp;rev=y">'
       '<script src="plugins/??boot&amp;rev=z"></script>'
       '<script>$assignment$json</script>'
-      '<title>DSH</title></head><body><div id="root"></div>'
+      '<title>KH Go</title></head><body><div id="root"></div>'
       '<script>(globalThis.__DSH_BOOT_READY__ ??= Promise.withResolvers()).resolve()</script></body></html>';
 }
 
@@ -98,13 +98,13 @@ const _bridge = {
         'package': 'dsh-pet',
         'cell': 'pet',
         'order': 40,
-        'label': {'en': 'Desktop pet', 'zh': '桌宠'},
+        'label': {'en': 'Desktop pet', 'zh': 'Desktop pet'},
       },
       {'package': 'dsh-go-bridge', 'cell': 'general', 'order': -1},
       {'cell': 'nameless'},
     ],
     'conversation.input.dock': [
-      {'package': 'dsh-cost-meter', 'cell': 'cost', 'label': '用量'},
+      {'package': 'dsh-cost-meter', 'cell': 'cost', 'label': 'Usage'},
       {'package': 'novel-writer', 'cell': 'nw', 'official': true},
     ],
     '': [
@@ -158,7 +158,7 @@ void main() {
     });
 
     test('pages without a usable graph give null', () {
-      expect(parseWebBootGraph('<html><body>DSH</body></html>'), isNull);
+      expect(parseWebBootGraph('<html><body>KH Go</body></html>'), isNull);
       expect(parseWebBootGraph(''), isNull);
       expect(parseWebBootGraph(_indexHtml({'rev': 'x'})), isNull, reason: 'no entries array');
       expect(parseWebBootGraph(_indexHtml(['not', 'an', 'object'])), isNull);
@@ -206,9 +206,9 @@ void main() {
         ('@deepseek-ai/dsh-client-ui-settings-general', 'general', 0),
         ('dsh-pet', 'pet', 40),
       ]);
-      expect(sections[1].label?.resolve('zh'), '桌宠');
+      expect(sections[1].label?.resolve('zh'), 'Desktop pet');
       expect(sections[1].label?.resolve('en'), 'Desktop pet');
-      expect(inventory.slots!['conversation.input.dock']!.first.label?.resolve(), '用量');
+      expect(inventory.slots!['conversation.input.dock']!.first.label?.resolve(), 'Usage');
       expect(inventory.slots!.containsKey(''), isFalse);
     });
 

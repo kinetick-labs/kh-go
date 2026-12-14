@@ -22,19 +22,19 @@ internal class OperatorWriteRetry(
 
     @Synchronized fun needsConfirmation(pkg: String?, word: String?): Boolean {
         val kind = when (word) {
-            "发送", "提交", "send", "submit" -> "submit" // l10n:keep native target classification
-            "付款", "支付", "pay", "payment" -> "pay" // l10n:keep native target classification
-            "删除", "delete" -> "delete" // l10n:keep native target classification
-            "发布", "publish", "post" -> "publish" // l10n:keep native target classification
-            "购买", "purchase", "buy" -> "buy" // l10n:keep native target classification
-            "下单", "place order" -> "place order" // l10n:keep native target classification
-            "转账", "transfer" -> "transfer" // l10n:keep native target classification
-            "清空", "clear all" -> "clear all" // l10n:keep native target classification
-            "卸载", "uninstall" -> "uninstall" // l10n:keep native target classification
-            "注销", "unregister" -> "unregister" // l10n:keep native target classification
-            "退出登录", "logout", "signout", "log out", "sign out" -> "logout" // l10n:keep native target classification
-            "授权", "authorize" -> "authorize" // l10n:keep native target classification
-            "拨打", "dial", "call" -> "dial" // l10n:keep native target classification
+            "Send", "Submit", "send", "submit" -> "submit" // l10n:keep native target classification
+            "Payment", "Pay", "pay", "payment" -> "pay" // l10n:keep native target classification
+            "Delete", "delete" -> "delete" // l10n:keep native target classification
+            "Publish", "publish", "post" -> "publish" // l10n:keep native target classification
+            "Buy", "purchase", "buy" -> "buy" // l10n:keep native target classification
+            "Place order", "place order" -> "place order" // l10n:keep native target classification
+            "Transfer", "transfer" -> "transfer" // l10n:keep native target classification
+            "Clear", "clear all" -> "clear all" // l10n:keep native target classification
+            "Uninstall", "uninstall" -> "uninstall" // l10n:keep native target classification
+            "Deactivate", "unregister" -> "unregister" // l10n:keep native target classification
+            "Log out", "logout", "signout", "log out", "sign out" -> "logout" // l10n:keep native target classification
+            "Authorize", "authorize" -> "authorize" // l10n:keep native target classification
+            "Call", "dial", "call" -> "dial" // l10n:keep native target classification
             else -> word
         }
         selected = kind?.let { pkg to it }
@@ -79,7 +79,7 @@ internal class OperatorWriteRetry(
  * and ends on stop (overlay, notification, Flutter, screen off), or after [idleMs] without calls.
  * A paused task is never idle, nor is one with a call still running: a pause holds the task — its
  * waiver included — until the person resumes or stops it, and the idle clock restarts on resume.
- * Holds the per-task app approvals and 本任务免确认 waiver, pause, and the person's interjections
+ * Holds the per-task app approvals and the skip-confirmation-for-this-task waiver, pause, and the person's interjections
  * for the agent.
  *
  * A system stop blocks calls for [stopHoldMs]. After a user stop, retries extend the hold so
@@ -102,7 +102,7 @@ class PhoneTasks(
         /** Within the hold after a stop. */
         val stopped: Boolean,
         val stopReason: String?,
-        /** 本任务免确认 granted for this task. */
+        /** This task is exempt from confirmation, granted for this task. */
         val waived: Boolean = false,
         /** Native-only lifetime; never inferred from a session id or a Flutter page. */
         internal val lifecycle: Long = 0,
@@ -134,7 +134,7 @@ class PhoneTasks(
     private var stopSource: StopSource? = null
     private var interrupted = false
     private val approved = LinkedHashSet<String>()
-    // 本轮允许: app + 动作类别 granted for this turn only; endLocked clears it.
+    // Allow for this turn: app + action category granted for this turn only; endLocked clears it.
     private val grants = LinkedHashSet<String>()
     private val uncertainOperatorWrites = mutableMapOf<Pair<String?, String>, Any>()
     private var waived = false
@@ -420,7 +420,7 @@ class PhoneTasks(
         fire()
     }
 
-    /** Exact host run end wakes queued work and drops the stop hold: 停止只作用于本轮. */
+    /** Exact host run end wakes queued work and drops the stop hold: Stop only applies to this turn. */
     fun cancelPending() {
         synchronized(lock) {
             lifecycle++
@@ -449,7 +449,7 @@ class PhoneTasks(
         return true
     }
 
-    /** 本轮允许 already granted for this app and kind of action. */
+    /** This round's allow already granted for this app and kind of action. */
     fun hasGrant(pkg: String?, kind: String): Boolean = synchronized(lock) { grantKey(pkg, kind) in grants }
 
     /** All consumers hold the original owner; scope changes revoke rather than restore history. */
@@ -581,7 +581,7 @@ class PhoneTasks(
                 }
             }
             // l10n:keep agent interruption result
-            "原任务或本次调用已失效，本次操作没有继续执行。" to "interrupted"
+            "The original task or this call is no longer valid; this operation was not continued." to "interrupted"
         }
 
     /** A task is running (an idle one counts until [expireIdle] or the next call ends it). */
@@ -595,7 +595,7 @@ class PhoneTasks(
         approved += pkg
     }
 
-    /** 本任务免确认 granted: the rest of this task asks nothing. Cleared when the task ends. */
+    /** No confirmation for this task granted: the rest of this task asks nothing. Cleared when the task ends. */
     val isWaived: Boolean get() = synchronized(lock) { waived }
 
     fun waive() {
@@ -691,31 +691,31 @@ class PhoneTasks(
     }
 
     companion object {
-        /** 本轮不再执行: the person stopped this turn. The next turn starts fresh and asks again. */
+        /** Do not run again this turn: the person stopped this turn. The next turn starts fresh and asks again. */
         // l10n:keep agent stop protocol
-        const val STOPPED_MESSAGE = "你停止了本轮手机操作，本轮不再执行手机动作；下一轮会恢复，届时会重新向你确认"
+        const val STOPPED_MESSAGE = "You stopped phone operations for this round; no more phone actions will run this round. They will resume next round, and you will be asked to confirm again then."
 
         /** This one action was cancelled; the rest of the turn is unaffected. */
         // l10n:keep agent cancel protocol
-        const val CANCELLED_MESSAGE = "这一条手机动作已取消，没有执行；本轮其他手机操作不受影响"
+        const val CANCELLED_MESSAGE = "This phone action was canceled and not executed; other phone operations in this round are unaffected"
 
-        /** 熄屏 / 无障碍断开 stopped this turn (not the person). */
+        /** Screen off / accessibility disconnected stopped this turn (not the person). */
         // l10n:keep agent environment-stop protocol
-        const val ENV_STOPPED_MESSAGE = "手机操控被系统中断（熄屏或无障碍断开），本轮不再执行手机动作；恢复后下一轮会重新向你确认"
+        const val ENV_STOPPED_MESSAGE = "Phone control was interrupted by the system (screen off or accessibility disconnected); no more phone actions will be performed in this round. After recovery, confirmation will be requested again in the next round."
 
         /** The call reached its pause wait deadline without observing a resume. */
         // l10n:keep agent pause timeout protocol
-        const val PAUSE_TIMEOUT_MESSAGE = "本次手机操作等待恢复已满 10 分钟，没有继续执行。请告诉用户，恢复后可以继续。"
+        const val PAUSE_TIMEOUT_MESSAGE = "This phone operation has waited 10 minutes for recovery and did not continue. Tell the user they can continue after recovery."
 
         /** The host ended this turn; the next turn asks again. */
         // l10n:keep agent run-end protocol
-        const val RUN_ENDED_MESSAGE = "本轮已结束，这条手机动作没有执行；下一轮会恢复，届时会重新向你确认"
+        const val RUN_ENDED_MESSAGE = "This turn has ended; this phone action was not executed. It will resume in the next turn and will ask you for confirmation again at that time."
 
         /** No confirmation surface is reachable, so this one action did not run. */
         // l10n:keep agent no-gate protocol
-        const val NO_CONFIRM_MESSAGE = "这一条需要你确认，但现在无法弹出确认界面，没有执行；本轮其他手机操作不受影响。请允许 DSH 发通知，或开启无障碍"
+        const val NO_CONFIRM_MESSAGE = "This action needs your confirmation, but the confirmation UI cannot be shown right now, so it was not executed; other phone operations in this run are unaffected. Please allow DSH notifications, or enable accessibility"
 
-        /** 本轮授权 key: the app plus the kind of action the person allowed for this turn. */
+        /** This turn's authorization key: the app plus the kind of action the person allowed for this turn. */
         fun grantKey(pkg: String?, kind: String): String = (pkg ?: "") + "\u0000" + kind
     }
 }

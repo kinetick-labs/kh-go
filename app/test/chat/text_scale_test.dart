@@ -69,7 +69,7 @@ void main() {
   });
 
   for (final scale in scales) {
-    testWidgets('对话字号 $scale scales the chat only', (tester) async {
+    testWidgets('Chat font size $scale scales the chat only', (tester) async {
       await pumpScreen(
         tester,
         ChatHarness(

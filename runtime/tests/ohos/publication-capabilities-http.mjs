@@ -1,4 +1,4 @@
-// Coordinator runs outside O0; its real DSH children run under the strict O0
+// Coordinator runs outside O0; its real KH Go children run under the strict O0
 // preload, actual locked dependencies, and the current publication service.
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -102,7 +102,7 @@ for (const name of ['before-route', 'available', 'unsupported', 'disabled-after-
       stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
     closed = new Promise(resolve => child.once('close', (code, signal) => resolve({ code, signal })));
     const ready = Promise.withResolvers();
-    const timer = setTimeout(() => ready.reject(new Error('DSH readiness deadline')), 45000);
+    const timer = setTimeout(() => ready.reject(new Error('KH Go readiness deadline')), 45000);
     const consume = bytes => {
       log += bytes;
       if (log.length > 4 * 1024 * 1024) ready.reject(new Error('engine log limit'));
@@ -110,7 +110,7 @@ for (const name of ['before-route', 'available', 'unsupported', 'disabled-after-
       if (match) ready.resolve(new URL(match[1]));
     };
     child.stdout.on('data', consume); child.stderr.on('data', consume);
-    child.once('error', ready.reject); child.once('exit', (code, signal) => ready.reject(new Error(`DSH exited before readiness: ${code ?? signal}`)));
+    child.once('error', ready.reject); child.once('exit', (code, signal) => ready.reject(new Error(`KH Go exited before readiness: ${code ?? signal}`)));
     let launch;
     try { launch = await ready.promise; } finally { clearTimeout(timer); }
     launchToken = launch.searchParams.get('token');
@@ -131,7 +131,7 @@ for (const name of ['before-route', 'available', 'unsupported', 'disabled-after-
     if (name === 'before-route') {
       const response = await exchange(base, { cookie });
       assert.equal(response.status, 404);
-      row.assertions.push('same real DSH without the new plugin returns authenticated 404');
+      row.assertions.push('same real KH Go without the new plugin returns authenticated 404');
       row.status = 'PASS_EXPECTED_BEFORE_FAILURE';
       continue;
     }
@@ -185,7 +185,7 @@ for (const name of ['before-route', 'available', 'unsupported', 'disabled-after-
     row.assertions.push('HTTP dynamically reports the actual completed service state and publication method');
     if (name === 'disabled-after-crash') {
       assert.equal(after.publication.systemVersion, row.preparation.state.systemVersion);
-      row.assertions.push('actual SIGKILL after durable trying; same-home DSH restart persists disabled and skips native');
+      row.assertions.push('actual SIGKILL after durable trying; same-home KH Go restart persists disabled and skips native');
     }
     row.status = 'PASS';
   } catch (error) { row.error = { name: error.name, message: error.message, code: error.code, detail: error.detail, stack: error.stack }; }
@@ -210,7 +210,7 @@ const inputs = [process.execPath, linked, ...addons, entry, profile,
   join(tree, 'runtime/ohos/publication/index.mjs'), join(tree, 'runtime/ohos/publication/atomic-fuse.mjs'),
   join(tree, 'runtime/ohos/publication/ledger.mjs'), join(tree, 'runtime/ohos/publication/atomic.mjs'),
   fileURLToPath(import.meta.url), join(here, 'publication-capabilities-arm.mjs'), join(here, 'publication-capabilities-test-preload.mjs')];
-const report = { scope: 'Real locked DSH/Cordis/connection and authenticated HTTP under Linux O0; explicit deviceinfo fixture and EINVAL fault injection; no target device or Dart claim',
+const report = { scope: 'Real locked KH Go/Cordis/connection and authenticated HTTP under Linux O0; explicit deviceinfo fixture and EINVAL fault injection; no target device or Dart claim',
   inputSHA256: Object.fromEntries(await Promise.all(inputs.map(async path => [path, digest(await readFile(path))]))),
   counts: { cases: rows.length, passed: rows.filter(row => row.status.startsWith('PASS')).length,
     failed: rows.filter(row => row.status === 'FAIL').length }, cases: rows };

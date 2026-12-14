@@ -38,7 +38,7 @@ The page has three tabs — **Members**, **Tasks** and **Messages**:
 
 ## Turning the team on or off
 
-Agent teams are a host engine capability. On hosts that support per-chat team switching (DSH 0.3.0 and later), tap **Turn on team mode** or **Turn off team mode** right on the team page for the current chat; turning it off keeps earlier teammates and tasks intact so you can turn it back on anytime. On older hosts where the host switch is off, the page says **Agent team is off** and offers **Turn on team**; when unsupported it says **No agent team on this host**; it cannot be turned on in Safe mode. Without an open chat it asks you to **Open a chat first**, and load failures show **Couldn’t load the team** with **Retry**.
+Agent teams are a host engine capability. On hosts that support per-chat team switching (KH Go 0.3.0 and later), tap **Turn on team mode** or **Turn off team mode** right on the team page for the current chat; turning it off keeps earlier teammates and tasks intact so you can turn it back on anytime. On older hosts where the host switch is off, the page says **Agent team is off** and offers **Turn on team**; when unsupported it says **No agent team on this host**; it cannot be turned on in Safe mode. Without an open chat it asks you to **Open a chat first**, and load failures show **Couldn’t load the team** with **Retry**.
 
 Ask the AI in a chat to form a team and assign work on the task board.
 

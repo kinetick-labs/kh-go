@@ -45,7 +45,7 @@ Future<void> _pick(WidgetTester tester, String tile, String label) async {
 Map<String, Object?> _preset(Map<String, Object?> settings) => settings['preset']! as Map<String, Object?>;
 
 void main() {
-  testWidgets('生成 writes the whole default preset with the one value changed', (tester) async {
+  testWidgets('Generate writes the whole default preset with the one value changed', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
     await _openSettings(tester, tavern);
 

@@ -36,7 +36,7 @@ Future<(PreviewTavern, String, List<TavernTreeNode>)> _forked(WidgetTester teste
   final tavern = PreviewTavern(tick: Duration.zero);
   final (chat, tree) = (await tester.runAsync(() async {
     final chat = await tavern.createChat('sample-innkeeper');
-    await tavern.send(chat, '外面怎么了？').drain<void>();
+    await tavern.send(chat, 'What is going on outside?').drain<void>();
     final reply = (await tavern.path(chat)).last;
     await tavern.regenerate(chat, reply.nodeId).drain<void>();
     return (chat, await tavern.tree(chat));
@@ -64,7 +64,7 @@ Future<void> _pump(WidgetTester tester, PreviewTavern tavern, Widget home) async
   await tester.pumpAndSettle();
 }
 
-/// 舞台 › 本局 › 分支, from the story.
+/// Stage › This session › Branches, from the story.
 Future<void> _openFromStory(WidgetTester tester) async {
   await tester.tap(find.byKey(const ValueKey('bot-action')));
   await tester.pumpAndSettle();
@@ -130,8 +130,8 @@ void main() {
 
     final order = [opening, old, reply, other].map((n) => tester.getTopLeft(_row(n.nodeId)).dy).toList();
     expect(order, orderedEquals([...order]..sort()));
-    expect(find.descendant(of: _row(opening.nodeId), matching: find.text('2 条 · 到「外面怎么了？」')), findsOneWidget);
-    expect(find.text('正在看'), findsNWidgets(2));
+    expect(find.descendant(of: _row(opening.nodeId), matching: find.text('2 lines · up to “What is going on outside?”')), findsOneWidget);
+    expect(find.text('Viewing'), findsNWidgets(2));
     expect(tester.getTopLeft(_row(old.nodeId)).dx, tester.getTopLeft(_row(reply.nodeId)).dx);
     // Indented: its dot sits further right than the current reply's.
     double dot(TavernTreeNode n) =>
@@ -153,7 +153,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(TavernBranchesPage), findsNothing);
-    expect(find.text('切到了这条分支'), findsOneWidget);
+    expect(find.text('Switched to this branch'), findsOneWidget);
     // Felt as a swipe to another reply is: one light tick.
     expect(felt, ['HapticFeedbackType.selectionClick']);
     final now = (await tester.runAsync(() => tavern.path(chat)))!;
@@ -178,15 +178,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-branch-delete')));
     await tester.pumpAndSettle();
-    expect(find.text('删掉这条分支？'), findsOneWidget);
-    expect(find.textContaining('此分支及子分支共 1 条消息'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, '删除'));
+    expect(find.text('Delete this branch?'), findsOneWidget);
+    expect(find.textContaining('1 message in this branch and its children'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(_row(old.nodeId), findsNothing);
     expect((await tester.runAsync(() => tavern.tree(chat)))!.any((n) => n.nodeId == old.nodeId), isFalse);
     expect((await tester.runAsync(() => tavern.path(chat)))!.last.nodeId, reply.nodeId); // the story untouched
 
-    await tester.tap(find.text('撤销'));
+    await tester.tap(find.text('Undo'));
     for (var i = 0; i < 10; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
       await tester.pump(const Duration(milliseconds: 50));
@@ -208,18 +208,18 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('tavern-branch-name')));
       await tester.pumpAndSettle();
       await tester.enterText(find.descendant(of: find.byType(Dialog), matching: find.byType(TextField)), text);
-      await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text('保存')));
+      await tester.tap(find.descendant(of: find.byType(Dialog), matching: find.text('Save')));
       await tester.pumpAndSettle();
     }
 
-    await name('她先说了地下室');
-    expect(find.descendant(of: _row(reply.nodeId), matching: find.text('她先说了地下室')), findsOneWidget);
+    await name('She mentioned the basement first');
+    expect(find.descendant(of: _row(reply.nodeId), matching: find.text('She mentioned the basement first')), findsOneWidget);
     expect(
       (await tester.runAsync(() => tavern.tree(chat)))!.firstWhere((n) => n.nodeId == reply.nodeId).branchName,
-      '她先说了地下室',
+      'She mentioned the basement first',
     );
 
     await name('');
-    expect(find.text('她先说了地下室'), findsNothing);
+    expect(find.text('She mentioned the basement first'), findsNothing);
   });
 }

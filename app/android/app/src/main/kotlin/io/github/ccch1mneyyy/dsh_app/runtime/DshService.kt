@@ -23,7 +23,7 @@ import io.github.ccch1mneyyy.dsh_app.R
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneControl
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneNotificationMarker
 
-/** Foreground service that keeps the local DSH process alive in the background. */
+/** Foreground service that keeps the local KH Go process alive in the background. */
 class DshService : Service() {
 
     private val protection by lazy { AndroidBackgroundProtection.get(this) }
@@ -78,18 +78,18 @@ class DshService : Service() {
                 postInstallAlert(this, intent.getBooleanExtra(EXTRA_INSTALL_OK, true))
             }
             ACTION_PHONE_STOP -> {
-                // 「停止操作」 on the notification: stop the task it was shown for, keep the engine.
+                //  "Stop operation"  on the notification: stop the task it was shown for, keep the engine.
                 val taskId = intent.data?.takeIf { it.scheme == PHONE_TASK_SCHEME }?.schemeSpecificPart?.toLongOrNull()
                 // l10n:keep agent stop reason
-                if (taskId != null) PhoneControl.get(this).stopShownTask("用户在通知里停止", taskId)
+                if (taskId != null) PhoneControl.get(this).stopShownTask("User stopped from notification", taskId)
             }
             ACTION_PHONE_PAUSE -> {
-                // 暂停 / 继续 on the live activity (the phone's own island): only the task it was shown for.
+                // Pause / Resume on the live activity (the phone's own island): only the task it was shown for.
                 val taskId = intent.data?.takeIf { it.scheme == PHONE_TASK_SCHEME }?.schemeSpecificPart?.toLongOrNull()
                 if (taskId != null) PhoneControl.get(this).pauseTask(taskId, intent.getBooleanExtra(EXTRA_PAUSE, true))
             }
             ACTION_PHONE_BACK -> {
-                // A tap on the live activity: back to the chat, as the floating bar's 回到 KH Go — a task on
+                // A tap on the live activity: back to the chat, as the floating bar's Back to KH Go — a task on
                 // the person's own screen pauses first, or it would go on tapping in KH Go itself.
                 val taskId = intent.data?.takeIf { it.scheme == PHONE_TASK_SCHEME }?.schemeSpecificPart?.toLongOrNull()
                 if (taskId != null) {
@@ -229,12 +229,12 @@ class DshService : Service() {
         private const val EXTRA_STOP_GENERATION = "stopGeneration"
         private const val EXTRA_STOP_OWNER = "stopOwner"
 
-        /** 停止操作 for exactly [taskId]. The id is the intent's data, so every task gets its own
+        /** Stop action for exactly [taskId]. The id is the intent's data, so every task gets its own
          * PendingIntent: a newer task's button never rewrites the one still on screen. */
         fun phoneStopIntent(context: Context, taskId: Long): Intent = Intent(context, DshService::class.java)
             .setAction(ACTION_PHONE_STOP).setData(Uri.fromParts(PHONE_TASK_SCHEME, taskId.toString(), null))
 
-        /** 暂停 ([pause]) or 继续 for exactly [taskId], from the live activity. */
+        /** Pause ([pause]) or Resume for exactly [taskId], from the live activity. */
         fun phonePauseIntent(context: Context, taskId: Long, pause: Boolean): Intent = Intent(context, DshService::class.java)
             .setAction(ACTION_PHONE_PAUSE).setData(Uri.fromParts(PHONE_TASK_SCHEME, taskId.toString(), null)).putExtra(EXTRA_PAUSE, pause)
 
@@ -281,7 +281,7 @@ class DshService : Service() {
             (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(ALERT_ID)
         }
 
-        /** DSH died and won't come back by itself; in the app the failure card says so instead. */
+        /** KH Go died and won't come back by itself; in the app the failure card says so instead. */
         fun postStoppedAlert(context: Context) {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (MainActivity.inForeground || !nm.areNotificationsEnabled()) return
@@ -299,7 +299,7 @@ class DshService : Service() {
             nm.notify(ALERT_ID, notification)
         }
 
-        /** Unpacking the runtime: progress, no 停止 (an interrupted unpack only starts over). */
+        /** Unpacking the runtime: progress, no Stop (an interrupted unpack only starts over). */
         private fun buildInstallNotification(context: Context, upgrade: Boolean, percent: Int): Notification =
             Notification.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_dsh)
@@ -328,7 +328,7 @@ class DshService : Service() {
             updateNotification(context)
         }
 
-        /** The service is in the foreground (so the controller may start DSH directly). */
+        /** The service is in the foreground (so the controller may start KH Go directly). */
         val isRunning: Boolean get() = running
 
         fun updateNotification(context: Context) {
@@ -380,7 +380,7 @@ class DshService : Service() {
             } else {
                 @Suppress("DEPRECATION") Notification.Builder(context)
             }
-            // While DSH operates the phone: say what it does and offer 停止操作 for that task.
+            // While KH Go operates the phone: say what it does and offer Stop operation for that task.
             val phone = PhoneControl.peek()
             val phoneTask = phone?.liveTask()
             val phoneLine = phoneTask?.let { phone?.foregroundLine(it) }

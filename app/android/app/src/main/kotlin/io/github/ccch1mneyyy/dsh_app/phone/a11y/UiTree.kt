@@ -167,7 +167,7 @@ class CollectedItems {
             if (until != null && text.contains(until, ignoreCase = true)) found = true
         }
         // l10n:keep agent screen result
-        val stop = if (incomplete) "页面只读了一部分，无法确认列表是否到底" else null
+        val stop = if (incomplete) "Only part of the page was read; cannot confirm whether the list reached the end" else null
         return PageRead(added, found, stop)
     }
 

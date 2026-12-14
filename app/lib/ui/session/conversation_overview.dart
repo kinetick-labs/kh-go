@@ -1,9 +1,9 @@
-// 信息: the conversation's basics first, all in view and the settable ones a tap from
+// Info: the conversation's basics first, all in view and the settable ones a tap from
 // changing: the title, its figures (time, steps, changed files, output speed) and
 // context use, then where and how it runs (workspace and its branch's pull request,
 // model, thinking depth, permissions, plan mode, preset, host, version). Below them, a card for each thing
 // it has going (progress, background jobs, subagents), only once there is one; a
-// card's title opens the matching tab of 对话详情, which keeps the long lists.
+// card's title opens the matching tab of Conversation Details, which keeps the long lists.
 
 import 'dart:async';
 
@@ -50,7 +50,7 @@ import 'exec_host_sheet.dart';
 import 'pull_request_panel.dart';
 import 'session_detail_page.dart';
 
-/// How many rows a card lists before 「还有 N 个」.
+/// How many rows a card lists before "N more".
 const _rows = 3;
 
 class ConversationOverview extends ConsumerWidget {
@@ -90,7 +90,7 @@ class ConversationPanelClose extends InheritedWidget {
   bool updateShouldNotify(ConversationPanelClose old) => false;
 }
 
-/// Opens [tab] (null: the one last shown) of 对话详情 from the side panel. On a wide
+/// Opens [tab] (null: the one last shown) of Chat Details from the side panel. On a wide
 /// window the details show beside the chat or as a sheet, under or over the panel:
 /// it slides away. Over a page it stays, for back to land on.
 void openConversationTab(BuildContext context, String sessionId, SessionTab? tab) {
@@ -186,7 +186,7 @@ class _Card extends StatelessWidget {
   }
 }
 
-/// 「还有 N 个」 at a card's foot, to the full tab.
+///  "N more"  at a card's foot, to the full tab.
 class _More extends StatelessWidget {
   const _More({required this.label, required this.onTap});
 
@@ -642,7 +642,7 @@ class _Basics extends ConsumerWidget {
             key: const ValueKey('overview-version'),
             icon: AppIcons.info,
             title: l10n.commonVersion,
-            value: 'DSH v$version',
+            value: 'KH Go v$version',
           ),
         if (schedules.isNotEmpty)
           setting(
@@ -669,7 +669,7 @@ class _Basics extends ConsumerWidget {
 }
 
 // -----------------------------------------------------------------------------
-// 进度: the goal, plan mode, and what is left on the to-do list.
+// Progress: the goal, plan mode, and what is left on the to-do list.
 
 class _Progress extends ConsumerWidget {
   const _Progress({required this.sessionId});
@@ -740,7 +740,7 @@ class _Progress extends ConsumerWidget {
 }
 
 // -----------------------------------------------------------------------------
-// 后台任务: dev servers, watchers — what keeps running after the turn ends.
+// Background tasks: dev servers, watchers — what keeps running after the turn ends.
 
 class _Jobs extends ConsumerWidget {
   const _Jobs({required this.sessionId});
@@ -772,7 +772,7 @@ class _Jobs extends ConsumerWidget {
 }
 
 // -----------------------------------------------------------------------------
-// 子代理: who this conversation sent out, and how each is doing.
+// Subagents: who this conversation sent out, and how each is doing.
 
 class _Subagents extends ConsumerWidget {
   const _Subagents({required this.sessionId});

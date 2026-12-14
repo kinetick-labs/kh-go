@@ -28,7 +28,7 @@ ConversationShare _share() =>
 void main() {
   test('streamed prefixes keep rune boundaries when seeking in either direction', () {
     final body = String.fromCharCodes([0xdc01, 0x41, 0x1f642, 0xd801, 0x301, 0x1f64a]);
-    const thinking = '中文👩‍💻';
+    const thinking = 'Chinese👩‍💻';
     final frames = ReplayFrames(
       ConversationShare(
         title: 'seek',
@@ -100,7 +100,7 @@ void main() {
     final streaming = frames.at((reply.thinkEnd + reply.end) / 2);
     final half = streaming.items.whereType<AssistantChatItem>().single;
     expect(half.text.length, greaterThan(0));
-    expect(half.text.length, lessThan('我先跑一下测试。'.length));
+    expect(half.text.length, lessThan('Let me run the tests first.'.length));
 
     final bash = plan.beats[3];
     final running = frames.at(bash.start + 1).items.whereType<ToolChatItem>().single;
@@ -115,7 +115,7 @@ void main() {
     // The todo list appears with its write and goes when the next turn starts.
     expect(frames.at(plan.beats[4].start).todos, hasLength(2));
     expect(frames.at(plan.beats[7].start).todos, isNull);
-    expect(frames.at(plan.beats[11].start).goal?.text, '登录不再重复提交');
+    expect(frames.at(plan.beats[11].start).goal?.text, 'Login no longer submits twice');
 
     final end = frames.end;
     expect(end.running, isFalse);
@@ -150,7 +150,7 @@ void main() {
       created: share.created,
       entries: [
         for (final e in share.entries)
-          if (e is UserEntry && e.text.startsWith('帮我'))
+          if (e is UserEntry && e.text.startsWith('Help me'))
             UserEntry(
               t: e.t,
               text: e.text,
@@ -183,9 +183,9 @@ void main() {
 
   test('the sample conversation as a file and a page (WRITE_PREVIEW=<dir>)', () {
     final text = richFileText();
-    final html = conversationHtml(text, title: '修复登录重复提交');
+    final html = conversationHtml(text, title: 'Fix duplicate login submission');
     expect(decodeConversationFile(text).assets, hasLength(1));
-    expect(html, contains('<title>修复登录重复提交 · KH Go</title>'));
+    expect(html, contains('<title>Fix duplicate login submission · KH Go</title>'));
     final dir = Platform.environment['WRITE_PREVIEW'];
     if (dir != null && dir.isNotEmpty) {
       Directory(dir).createSync(recursive: true);

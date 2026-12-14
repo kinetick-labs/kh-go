@@ -1,4 +1,4 @@
-// 轻量模式 (docs/design/companion.md §7): she talks to DeepSeek straight from
+// Lightweight mode (docs/design/companion.md §7): she talks to DeepSeek straight from
 // the phone, with no engine and no host. The same Messages API the engine's
 // DeepSeek adapter uses (@deepseek-ai/dsh-llm-deepseek), with the API key
 // saved in the app. The room writes new source lines to its shared SQLite
@@ -23,7 +23,7 @@ const companionLightEndpoint = 'https://api.deepseek.com/anthropic/v1/messages';
 const companionLightModels = ['deepseek-flash', 'deepseek-v4-pro'];
 
 /// Her light-mode model for every phone request (chat, screen, memory,
-/// notices, lookup): the person's choice in 伙伴小屋, set by
+/// notices, lookup): the person's choice in Companion Cabin, set by
 /// `companionAgentProvider` from the app's settings.
 String companionLightModel = companionLightModels.first;
 

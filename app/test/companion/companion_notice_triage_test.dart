@@ -117,7 +117,7 @@ class _Model implements CompanionNoticeModelTransport {
         action: CompanionNoticeAction.say,
         pkg: batch.pkg,
         appName: batch.appName,
-        text: '稍后取件。',
+        text: 'Pick up later.',
         key: batch.items.first.key,
         eventId: 'event',
         personId: null,
@@ -164,12 +164,12 @@ void main() {
 
   test('first arrival opens a 20 second same-app window and each request takes at most eight keys', () async {
     for (var i = 0; i < 9; i++) {
-      channel.post('a', 'a$i', clock, '消息$i');
+      channel.post('a', 'a$i', clock, 'Message $i');
     }
     triage.start();
     clock = clock.add(const Duration(seconds: 19));
-    channel.post('b', 'b0', clock, '稍后来信');
-    channel.post('a', 'a9', clock, '同一 App 的晚到消息');
+    channel.post('b', 'b0', clock, 'Letter later');
+    channel.post('a', 'a9', clock, 'Late message from the same app');
     await flush();
     expect(model.calls, isEmpty);
     clock = clock.add(const Duration(seconds: 1));
@@ -184,14 +184,14 @@ void main() {
 
   test('failure discards taken originals and delays only new work', () async {
     triage.start();
-    channel.post('a', 'old', clock.subtract(const Duration(minutes: 1)), '只尝试一次');
+    channel.post('a', 'old', clock.subtract(const Duration(minutes: 1)), 'Try only once');
     model.fail = true;
     await flush();
     expect(failures, ['model_network']);
     expect(channel.judged, 0);
     expect(channel.inbox, isEmpty);
     model.fail = false;
-    channel.post('a', 'new', clock, '后来的一条');
+    channel.post('a', 'new', clock, 'A later one');
     clock = clock.add(const Duration(seconds: 119));
     triage.wake();
     await flush();
@@ -205,7 +205,7 @@ void main() {
 
   test('lock during a physical call cancels it and retires even a late successful result', () async {
     model.block = Completer<void>();
-    channel.post('a', 'key', clock.subtract(const Duration(minutes: 1)), '测试资料');
+    channel.post('a', 'key', clock.subtract(const Duration(minutes: 1)), 'Test data');
     triage.start();
     await flush();
     expect(model.calls, hasLength(1));
@@ -219,7 +219,7 @@ void main() {
 
   test('unconfigured model keeps native custody until the credential changes', () async {
     model.configured = false;
-    channel.post('a', 'key', clock.subtract(const Duration(minutes: 1)), '测试资料');
+    channel.post('a', 'key', clock.subtract(const Duration(minutes: 1)), 'Test data');
     triage.start();
     await flush();
     expect(channel.inbox, hasLength(1));
@@ -233,7 +233,7 @@ void main() {
     final folder = await Directory.systemTemp.createTemp('notice-rate-');
     var ledger = CompanionNoticeRate.open(folder.path);
     try {
-      final stable = ledger.fingerprint('event/a', '示例');
+      final stable = ledger.fingerprint('event/a', 'Example');
       expect(ledger.reserve(clock, ['key']), isTrue);
       expect(ledger.reserve(clock, ['key']), isFalse);
       for (var n = 1; n < 300; n++) {
@@ -241,7 +241,7 @@ void main() {
       }
       ledger.close();
       ledger = CompanionNoticeRate.open(folder.path);
-      expect(ledger.fingerprint('event/a', '示例'), stable);
+      expect(ledger.fingerprint('event/a', 'Example'), stable);
       expect(ledger.cooldowns(clock)['key'], clock.add(const Duration(minutes: 2)).millisecondsSinceEpoch);
       expect(ledger.reserve(clock, ['301']), isFalse);
       clock = DateTime(clock.year, clock.month, clock.day + 1);
@@ -264,13 +264,13 @@ void main() {
 
   test('a pending notice reaches the model after the first backoff on a corrected clock', () async {
     triage.start();
-    channel.post('a', 'early-clock', clock.subtract(const Duration(minutes: 1)), '先到');
+    channel.post('a', 'early-clock', clock.subtract(const Duration(minutes: 1)), 'First');
     model.fail = true;
     await flush();
     expect(failures, ['model_network']);
     model.fail = false;
     clock = clock.subtract(const Duration(hours: 1));
-    channel.post('a', 'corrected-clock', clock, '校时后到达');
+    channel.post('a', 'corrected-clock', clock, 'Arrives after time sync');
     await flush();
     clock = clock.add(const Duration(seconds: 119));
     triage.wake();

@@ -107,10 +107,10 @@ export async function scanInstalled(prefix) {
 }
 
 function table(rows) {
-  const text = ['| 包 | 版本 | 静态判断 | 主要证据 | 依赖覆盖 |', '| --- | --- | --- | --- | --- |'];
+  const text = ['| Package | Version | Static assessment | Main evidence | Dependency coverage |', '| --- | --- | --- | --- | --- |'];
   for (const row of rows) {
     const report = row.report ?? row.platforms?.ohos;
-    text.push(`| ${row.name} | ${row.version} | ${report?.label ?? '部分可用（未完成扫描）'} | ${(report?.reasons?.map(item => item.code) ?? [row.error]).join('、')} | ${report?.dependencies?.coverage ?? 'not-scanned'} |`);
+    text.push(`| ${row.name} | ${row.version} | ${report?.label ?? 'Partially available (scan not finished)'} | ${(report?.reasons?.map(item => item.code) ?? [row.error]).join('、')} | ${report?.dependencies?.coverage ?? 'not-scanned'} |`);
   }
   return text.join('\n') + '\n';
 }
@@ -131,9 +131,9 @@ export async function scanSnapshot(path) {
     } catch (error) {
       if (row.category !== 'candidates') throw error;
       blocked.push({ name: row.name, version: row.version, category: row.category, error: error.message,
-        status: 'partial', label: '部分可用（证据不足）', runtimeVerdict: 'unknown', scanCompleted: false,
+        status: 'partial', label: 'Partially available (insufficient evidence)', runtimeVerdict: 'unknown', scanCompleted: false,
         source: row.source, integrity: row.integrity, tarballSha256: row.sha256,
-        note: '候选包触发既有归档检查上限或身份校验；没有降低上限，也没有推断代码可运行。' });
+        note: 'The candidate package triggered the existing archive check limit or identity verification; the limit was not lowered, nor was the code inferred to be runnable.' });
     }
   }
   return { schema: 1, scanner: OHOS_SCANNER, inputManifestSha256: hash(await readFile(join(path, 'manifest.json'))), packages, blocked };

@@ -5,7 +5,7 @@ import org.junit.Test
 
 /** Tests the same pure boundary called by ScreenShooter; no fake Android classes or bitmap claims. */
 class LocalOcrBoundaryTest {
-    private fun line(text: String = "合成文字") = LocalOcrResult.Line(text, 1, 1, 20, 10)
+    private fun line(text: String = "Composite text") = LocalOcrResult.Line(text, 1, 1, 20, 10)
     private fun read(requested: Boolean = true, privacy: Boolean = true,
         clock: () -> Long = { 1 }, cancelled: () -> Boolean = { false },
         recognize: () -> LocalOcrResult) = LocalOcrBoundary.read(
@@ -43,8 +43,8 @@ class LocalOcrBoundaryTest {
         val empty = LocalOcrResult.Recognized(emptyList())
         assertEquals(missing, read { missing })
         assertEquals(empty, read { empty })
-        assertTrue(LocalOcrBoundary.message(missing).contains("尚未安装"))
-        assertTrue(LocalOcrBoundary.message(empty).contains("未提供视觉元素"))
+        assertTrue(LocalOcrBoundary.message(missing).contains("Not installed yet"))
+        assertTrue(LocalOcrBoundary.message(empty).contains("No visual elements provided"))
     }
 
     @Test fun exceptionsBecomeFixedFailureWithoutTheirMessage() {
@@ -61,7 +61,7 @@ class LocalOcrBoundaryTest {
     }
 
     @Test fun resultBudgetUsesActualUtf8AndLimitsCountBeforeCopy() {
-        val chinese = line("中".repeat(6000)) // 6000 chars, 18000 UTF-8 bytes.
+        val chinese = line("middle".repeat(6000)) // 6000 chars, 18000 UTF-8 bytes.
         assertEquals(LocalOcrResult.Failed(LocalOcrResult.Failure.RESULT_LIMIT), read { LocalOcrResult.Recognized(listOf(chinese)) })
         assertEquals(LocalOcrResult.Failed(LocalOcrResult.Failure.RESULT_LIMIT), read { LocalOcrResult.Recognized(List(257) { line() }) })
     }

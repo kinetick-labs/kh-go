@@ -461,7 +461,7 @@ class _SocialUsage extends UsageStatsController {
 }
 
 MemoryRow _pendingFollowup(CompanionMemoryStore store) {
-  const raw = '今天去修琴，今天可以问我琴修好没。';
+  const raw = 'I am going to get the instrument repaired today; you can ask me today whether it is fixed.';
   store.submitMessage(id: 'full-invite', sessionId: 'full-session', text: raw, saidAtUtc: _time, offsetMinutes: 0);
   final batch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.runes.length)!;
   final proposal = parseExtractionProposal(
@@ -474,15 +474,15 @@ MemoryRow _pendingFollowup(CompanionMemoryStore store) {
         {
           'op': 'create',
           'kind': 'episode',
-          'text': '今天去修琴',
-          'keywords': ['修琴'],
+          'text': 'Going to get the instrument repaired today',
+          'keywords': ['Instrument repair'],
           'evidence': [
             {'message_id': 'full-invite', 'quote': raw},
           ],
           'followup': {
             'local_date': DateTime.fromMillisecondsSinceEpoch(_time, isUtc: true).toIso8601String().substring(0, 10),
             'precision': 'day',
-            'wording': '今天可以问我琴修好没',
+            'wording': 'You can ask me today whether the instrument is fixed',
             'basis': 'explicit_invitation',
           },
         },
@@ -566,7 +566,7 @@ void main() {
           await worker.stop();
           store.close();
         });
-        const raw = '今天去修琴，今天可以问我琴修好没。';
+        const raw = 'I am going to get the instrument repaired today; you can ask me today whether it is fixed.';
         store.submitMessage(
           id: 'full-invite',
           sessionId: 'full-session',
@@ -585,8 +585,8 @@ void main() {
               {
                 'op': 'create',
                 'kind': 'episode',
-                'text': '今天去修琴',
-                'keywords': ['修琴'],
+                'text': 'Going to get the instrument repaired today',
+                'keywords': ['Instrument repair'],
                 'evidence': [
                   {'message_id': 'full-invite', 'quote': raw},
                 ],
@@ -596,7 +596,7 @@ void main() {
                     isUtc: true,
                   ).toIso8601String().substring(0, 10),
                   'precision': 'day',
-                  'wording': '今天可以问我琴修好没',
+                  'wording': 'You can ask me today whether the instrument is fixed',
                   'basis': 'explicit_invitation',
                 },
               },
@@ -616,8 +616,8 @@ void main() {
           expect(sent.containsKey('messages'), isFalse);
           expect(sent.containsKey('tools'), isFalse);
           final input = jsonDecode(sent['input'] as String) as Map;
-          expect(input['persona'], '鲸鱼娘，说话自然简短。');
-          expect(input['card'], {'text': '今天去修琴'});
+          expect(input['persona'], 'Whale Girl, speak naturally and briefly.');
+          expect(input['card'], {'text': 'Going to get the instrument repaired today'});
           expect(input['invitation'], {
             'message_id': 'full-invite',
             'source_rev': 1,
@@ -653,13 +653,13 @@ void main() {
             host.frames = [
               {...host.accepted, 'requestId': id},
               {'type': 'dispatch', 'requestId': id, 'boundary': 'fetch-invoked', 'atMs': _time},
-              {'type': 'text', 'requestId': id, 'text': '{"action":"line","text":"那把琴修好了吗？"}'},
+              {'type': 'text', 'requestId': id, 'text': '{action: line, text: Is that instrument fixed yet?}'},
               {...finish, 'requestId': id},
             ];
           }
         };
-        final line = await worker.followup(captured, persona: '鲸鱼娘，说话自然简短。', offsetMinutes: 0, isCurrent: () => true);
-        expect(line, rejected ? isNull : '那把琴修好了吗？');
+        final line = await worker.followup(captured, persona: 'Whale Girl, speak naturally and briefly.', offsetMinutes: 0, isCurrent: () => true);
+        expect(line, rejected ? isNull : 'Is that instrument fixed yet?');
         expect(host.posts, hasLength(1), reason: 'no chat fallback or retry');
         final receipt = store.requests().single;
         expect(receipt['category'], 'followup');
@@ -727,7 +727,7 @@ void main() {
         addTearDown(guard.close);
         final room = Object();
         owner.enter(room, transport: () => route, estimateTokens: estimateCompanionMemoryTokens);
-        store.submitMessage(id: 'ask', sessionId: 'full-session', text: '我们在咖啡馆看了鲸鱼摄影集。',
+        store.submitMessage(id: 'ask', sessionId: 'full-session', text: 'We looked at a whale photography book in the cafe.',
           saidAtUtc: kind == 'extract' ? _time : _time - Duration.millisecondsPerDay, offsetMinutes: 0);
         db.execute('PRAGMA busy_timeout=0');
         int? commit;
@@ -816,7 +816,7 @@ void main() {
         'body': [host.accepted, host.finish(dispatched: proven ? false : null, terminal: 'preflight_error',
           complete: false, code: 'INVALID_CREDENTIAL')],
       };
-      final source = store.submitMessage(id: 'ask', sessionId: 'full-session', text: '还记得吗？',
+      final source = store.submitMessage(id: 'ask', sessionId: 'full-session', text: 'Do you remember?',
         saidAtUtc: _time, offsetMinutes: 0);
       try {
         await agent.say(memory: owner, source: source, system: 'test', isCurrent: () => true, tools: const []);
@@ -1000,7 +1000,7 @@ void main() {
           expect(request['sent_at_ms'], isNull);
         };
         expect(
-          await worker.followup(captured, persona: '鲸鱼娘，说话自然简短。', offsetMinutes: 0, isCurrent: () => true),
+          await worker.followup(captured, persona: 'Whale Girl, speak naturally and briefly.', offsetMinutes: 0, isCurrent: () => true),
           isNull,
         );
         final receipt = store.requests().single;

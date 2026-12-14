@@ -60,7 +60,7 @@ test('real npm pack archive preserves JS, bin, prepare/build and long UTF-8 path
   assert.equal(await readFile(join(result.directory, 'index.js'), 'utf8'), 'export const answer = 42;\n');
   assert.equal((await import(pathToFileURL(join(result.directory, 'index.js')))).answer, 42);
   assert.equal(await readFile(join(result.directory, 'cli.js'), 'utf8'), '#!/usr/bin/env node\nconsole.log(42);\n');
-  assert.equal(await readFile(join(result.directory, 'long-segment-'.repeat(10), 'unicode-中文.txt'), 'utf8'), 'Long path preserved.\n');
+  assert.equal(await readFile(join(result.directory, 'long-segment-'.repeat(10), 'unicode-Chinese.txt'), 'utf8'), 'Long path preserved.\n');
 }));
 
 test('raw SRI is checked before gzip and strongest supported algorithm cannot downgrade', async () => fixture(async f => {

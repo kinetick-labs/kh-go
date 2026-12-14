@@ -40,7 +40,7 @@ void main() {
         turnId: turn,
         callId: 'remember-long-card',
         toolName: 'remember',
-        input: {'text': original, 'keywords': ['剧情']},
+        input: {'text': original, 'keywords': ['Story']},
       );
       expect(created.applied, isTrue);
       store.closeAgentTurn(turn);
@@ -69,12 +69,12 @@ void main() {
       expect(draft(), original);
 
       // The keyboard submits the complete edit; the actual field applies its formatters.
-      final edited = '改${original.substring(1)}';
+      final edited = 'Change ${original.substring(1)}';
       await tester.enterText(field, edited);
       await tester.pump();
       expect(draft(), edited);
 
-      await tester.tap(find.widgetWithText(FilledButton, '保存'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(tester.widget<TextField>(find.byType(TextField)).decoration?.errorText, isNotEmpty);
@@ -82,9 +82,9 @@ void main() {
       expect(card()['text'], original);
       expect(card()['row_rev'], revision);
 
-      const shortened = '我们一起看完的这段剧情已经改正。';
+      const shortened = 'The plot we finished watching together has been corrected.';
       await tester.enterText(field, shortened);
-      await tester.tap(find.widgetWithText(FilledButton, '保存'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
       expect(card()['text'], shortened);

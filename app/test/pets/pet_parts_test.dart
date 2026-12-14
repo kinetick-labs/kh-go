@@ -1,7 +1,7 @@
 // The pieces around the pet: the run strip giving up its whale tail
 // (symmetric insets once it is gone), the bubble's capsule, the alert routing
 // (the pet's bubble replaces the glass banner while it is on screen), the
-// empty state's whale, and 宠物设置.
+// empty state's whale, and Pet settings.
 
 import 'package:dsh_app/pets/pet_prefs.dart';
 import 'package:dsh_app/pets/pet_signals.dart';
@@ -24,7 +24,7 @@ import '../support/english_preview.dart';
 import 'support.dart';
 
 ChatAlert alert(AlertKind kind, String id) =>
-    ChatAlert(host: HostRef.local, sessionId: id, kind: kind, key: turnKey, title: '标题', text: '这一轮已完成');
+    ChatAlert(host: HostRef.local, sessionId: id, kind: kind, key: turnKey, title: 'Title', text: 'This round is done');
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -61,7 +61,7 @@ void main() {
       await strip(tester, whale: false);
       expect(find.byType(WhaleTail), findsNothing, reason: 'unmounted: its ticker stops');
       final glass = tester.getRect(find.byType(ActivityStrip));
-      final title = tester.getRect(find.text('跑'));
+      final title = tester.getRect(find.text('Running'));
       final clock = tester.getRect(find.text('0:47'));
       expect(title.left - glass.left, closeTo(14, 0.01));
       expect(glass.right - clock.right, closeTo(14, 0.01));
@@ -69,7 +69,7 @@ void main() {
 
     testWidgets('the tail folds away smoothly (no jump)', (tester) async {
       await strip(tester, whale: true);
-      final before = tester.getRect(find.text('跑')).left;
+      final before = tester.getRect(find.text('Running')).left;
       await tester.pumpWidget(
         testApp(
           Scaffold(
@@ -83,9 +83,9 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 100));
-      final mid = tester.getRect(find.text('跑')).left;
+      final mid = tester.getRect(find.text('Running')).left;
       await tester.pump(const Duration(milliseconds: 400));
-      final after = tester.getRect(find.text('跑')).left;
+      final after = tester.getRect(find.text('Running')).left;
       expect(mid, lessThan(before));
       expect(mid, greaterThan(after));
     });
@@ -97,7 +97,7 @@ void main() {
       final bubble = PetBubble(
         id: 'b',
         kind: PetBubbleKind.done,
-        title: '修复登录重复提交',
+        title: 'Fix duplicate login submission',
         target: target('s'),
         until: DateTime(2030),
       );
@@ -128,7 +128,7 @@ void main() {
         kind: PetBubbleKind.question,
         target: target('s'),
         until: DateTime(2030),
-        title: '标题',
+        title: 'Title',
       );
       await tester.pumpWidget(
         testApp(
@@ -140,9 +140,9 @@ void main() {
         ),
       );
       final node = tester.getSemantics(find.byType(PetBubbleView));
-      expect(node.label, '标题 · 等你回答');
+      expect(node.label, 'Title · Waiting for your answer');
       expect(node.flagsCollection.isLiveRegion, isTrue);
-      tester.semantics.tap(find.semantics.byLabel('标题 · 等你回答'));
+      tester.semantics.tap(find.semantics.byLabel('Title · Waiting for your answer'));
       expect(taps, 1);
       handle.dispose();
     });
@@ -198,7 +198,7 @@ void main() {
   });
 
   group('one mascot a screen', () {
-    test('the empty state’s whale fades while the pet is drawn (hidden, 不显示, 网页模式: back)', () {
+    test('the empty state’s whale fades while the pet is drawn (hidden, Hidden, web mode: back)', () {
       final c = ProviderContainer();
       addTearDown(c.dispose);
       expect(c.read(petTakesWhaleProvider), isFalse);
@@ -209,7 +209,7 @@ void main() {
     });
   });
 
-  group('宠物设置', () {
+  group('Pet settings', () {
     Future<ProviderContainer> page(WidgetTester tester) async {
       usePhoneView(tester);
       final clock = TestClock();
@@ -283,44 +283,44 @@ void main() {
 
     testWidgets('three choices with names, the source line, size and quiet mode', (tester) async {
       await page(tester);
-      expect(find.text('Deepy 小鲸鱼'), findsOneWidget);
-      expect(find.text('鲸娘'), findsOneWidget);
-      expect(find.text('不显示'), findsOneWidget);
-      expect(find.textContaining('来自 DSH-TUI'), findsOneWidget);
-      expect(find.text('大小'), findsOneWidget);
-      for (final s in ['小', '标准', '大', '自定义']) {
+      expect(find.text('Deepy the little whale'), findsOneWidget);
+      expect(find.text('Whale Girl'), findsOneWidget);
+      expect(find.text('Hidden'), findsOneWidget);
+      expect(find.textContaining('From DSH-TUI'), findsOneWidget);
+      expect(find.text('Size'), findsOneWidget);
+      for (final s in ['Small', 'Standard', 'Large', 'Custom']) {
         expect(find.text(s), findsOneWidget);
       }
-      expect(find.text('安静模式'), findsOneWidget);
-      expect(find.text('只做动作，不冒气泡'), findsOneWidget);
+      expect(find.text('Quiet mode'), findsOneWidget);
+      expect(find.text('Moves only, no speech bubbles'), findsOneWidget);
     });
 
-    testWidgets('choosing: the pet, its size, quiet; 不显示 folds the rest away', (tester) async {
+    testWidgets('choosing: the pet, its size, quiet; Hidden folds the rest away', (tester) async {
       final c = await page(tester);
-      await tester.tap(find.text('鲸娘'));
+      await tester.tap(find.text('Whale Girl'));
       await tester.pump();
       expect(c.read(petPrefsProvider).packId, 'whale-girl');
-      await tester.ensureVisible(find.text('大'));
-      await tester.tap(find.text('大'));
+      await tester.ensureVisible(find.text('Large'));
+      await tester.tap(find.text('Large'));
       await tester.pump();
       expect(c.read(petPrefsProvider).size, PetSize.large);
-      await tester.ensureVisible(find.text('安静模式'));
-      await tester.tap(find.text('安静模式'));
+      await tester.ensureVisible(find.text('Quiet mode'));
+      await tester.tap(find.text('Quiet mode'));
       await tester.pump();
       expect(c.read(petPrefsProvider).quiet, isTrue);
-      await tester.ensureVisible(find.text('不显示'));
-      await tester.tap(find.text('不显示'));
+      await tester.ensureVisible(find.text('Hidden'));
+      await tester.tap(find.text('Hidden'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(c.read(petPrefsProvider).packId, noPetId);
-      expect(find.text('安静模式'), findsNothing);
+      expect(find.text('Quiet mode'), findsNothing);
       expect(find.byType(PetPreview), findsNWidgets(builtInPets.length + 1));
     });
 
-    testWidgets('自定义: a slider under the sizes, saved on release, the pet at that height', (tester) async {
+    testWidgets('Custom: a slider under the sizes, saved on release, the pet at that height', (tester) async {
       final c = await page(tester);
       expect(find.byKey(const ValueKey('pet-custom-size')), findsNothing);
-      await tester.tap(find.text('自定义'));
+      await tester.tap(find.text('Custom'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(c.read(petPrefsProvider).size, PetSize.custom);
@@ -333,10 +333,10 @@ void main() {
       expect(c.read(petPrefsProvider).customHeight, PetSize.customMax);
       expect(c.read(petPrefsProvider).bodyHeight, PetSize.customMax);
       expect(find.text('300%'), findsOneWidget);
-      await tester.tap(find.text('标准'));
+      await tester.tap(find.text('Standard'));
       await tester.pump();
       expect(c.read(petPrefsProvider).bodyHeight, 30);
-      expect(c.read(petPrefsProvider).customHeight, PetSize.customMax, reason: 'kept for the next 自定义');
+      expect(c.read(petPrefsProvider).customHeight, PetSize.customMax, reason: 'kept for the next Custom');
     });
   });
 }

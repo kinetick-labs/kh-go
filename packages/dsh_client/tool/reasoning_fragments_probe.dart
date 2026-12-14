@@ -32,7 +32,7 @@ void _oracle() {
   for (final source in [
     'First paragraph.\n\nSecond one is longer.\n \nTail still grows',
     '  lead\tword\u00A0word\r\nline\r\n \t\r\n\nend   ',
-    'a😀b 👩‍💻 c e\u0301 中文\u2028\u2029',
+    'a😀b 👩‍💻 c e\u0301 Chinese\u2028\u2029',
     '\uD800x\uDC00\uD800\uD800y\uDC00\uDC00\u0000z',
   ]) {
     for (var end = 0; end <= source.length; end++) {
@@ -40,7 +40,7 @@ void _oracle() {
     }
   }
   final random = Random(457);
-  const pieces = ['word', ' ', '\t', '\r', '\n', '\r\n', '\u00A0', '\u2003', '😀', '中', '\uD800', '\uDC00'];
+  const pieces = ['word', ' ', '\t', '\r', '\n', '\r\n', '\u00A0', '\u2003', '😀', 'middle', '\uD800', '\uDC00'];
   for (var i = 0; i < 2048; i++) {
     final text = StringBuffer();
     final length = random.nextInt(160);

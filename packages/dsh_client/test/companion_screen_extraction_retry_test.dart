@@ -5,8 +5,8 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
 void main() {
-  const firstFact = '企鹅穿着黄色雨衣。';
-  const secondFact = '它坐上了纸船。';
+  const firstFact = 'The penguin is wearing a yellow raincoat.';
+  const secondFact = 'It got on the paper boat.';
   late Directory directory;
   late CompanionMemoryStore store;
   late String character;
@@ -123,7 +123,7 @@ void main() {
       final before = {
         ...base,
         if (shape == 'event time fields')
-          'event_time': {'local_date': null, 'precision': 'unspecified', 'wording': '纸船'},
+          'event_time': {'local_date': null, 'precision': 'unspecified', 'wording': 'Paper boat'},
         if (shape == 'list to one') 'sources': [source]
         else if (another != null) 'sources': [source, another]
         else 'source': source,
@@ -131,7 +131,7 @@ void main() {
       final after = {
         ...base,
         if (shape == 'event time fields')
-          'event_time': {'wording': '纸船', 'precision': 'unspecified', 'local_date': null},
+          'event_time': {'wording': 'Paper boat', 'precision': 'unspecified', 'local_date': null},
         if (shape == 'one to list' || shape == 'event time fields') 'sources': [source]
         else if (another != null) 'sources': [another, source, another]
         else 'source': source,
@@ -152,8 +152,8 @@ void main() {
       final distinct = apply(retry, 'changed-create', {
         ...after,
         if (shape == 'event time fields')
-          'event_time': {'local_date': '2026-12-02', 'precision': 'day', 'wording': '纸船'}
-        else ...{'kind': 'preference', 'keywords': ['纸船']},
+          'event_time': {'local_date': '2026-12-02', 'precision': 'day', 'wording': 'Paper boat'}
+        else ...{'kind': 'preference', 'keywords': ['Paper boat']},
       });
       expect(distinct.changedCardIds, hasLength(1));
       expect(distinct.targetId, isNot(original.targetId));
@@ -204,7 +204,7 @@ void main() {
       final plural = {'sources': [source]};
       final before = edit == 'pin' ? singular : plural;
       final after = edit == 'pin' ? plural : singular;
-      final fact = {'collection': 'our_story', 'kind': 'episode', 'text': firstFact, 'keywords': ['雨衣']};
+      final fact = {'collection': 'our_story', 'kind': 'episode', 'text': firstFact, 'keywords': ['Raincoat']};
       CompanionAgentMemoryResult apply(String turn, String call, MemoryRow input) =>
           store.applyAgentMemoryTool(turnId: turn, callId: call, toolName: 'remember', input: input);
 
@@ -217,7 +217,7 @@ void main() {
         store.setPinned(id: cardId, expectedRowRev: revision, pinned: true);
       } else {
         store.saveManual(
-          CompanionMemory(id: cardId, text: firstFact, kind: 'episode', keywords: ['企鹅']),
+          CompanionMemory(id: cardId, text: firstFact, kind: 'episode', keywords: ['Penguin']),
           expectedRowRev: revision, currentValueChange: false, realityKnown: true,
         );
       }
@@ -230,9 +230,9 @@ void main() {
       expect(replayed.targetId, isNull);
       expect(store.cards().single['id'], cardId);
       expect(store.cards().single['pinned'], edit == 'pin');
-      expect(store.cards().single['keywords'], [edit == 'pin' ? '雨衣' : '企鹅']);
+      expect(store.cards().single['keywords'], [edit == 'pin' ? 'Raincoat' : 'Penguin']);
       // A new creation can coincide with the owner's edited card.
-      final distinct = apply(retry, 'new-creation', {...fact, ...after, 'keywords': ['企鹅']});
+      final distinct = apply(retry, 'new-creation', {...fact, ...after, 'keywords': ['Penguin']});
       expect(distinct.changedCardIds, hasLength(1));
       expect(distinct.targetId, isNot(cardId));
       store.finishAgentMaintenance(turnId: retry, complete: true);
@@ -250,11 +250,11 @@ void main() {
         final reply = companionUserMessageId('host', 'raincoat');
         if (paired) {
           store.submitMessage(
-            id: reply, sessionId: store.lightSessionId, role: 'user', text: '我也喜欢它那件黄色雨衣。',
+            id: reply, sessionId: store.lightSessionId, role: 'user', text: 'I also like its yellow raincoat.',
             saidAtUtc: now + 1, offsetMinutes: 480, characterId: character,
           );
         }
-        final base = {'collection': 'our_story', 'text': paired ? '我们都注意到了企鹅的黄色雨衣。' : firstFact};
+        final base = {'collection': 'our_story', 'text': paired ? 'We all noticed the penguin's yellow raincoat.' : firstFact};
         final original = {
           ...base,
           if (paired) 'sources': [source, reply] else 'source': source,
@@ -291,7 +291,7 @@ void main() {
         expect(store.messages().map((row) => row['extraction_state']), ['pending', if (paired) 'pending']);
 
         final changedKind = apply(retry, 'changed-kind', {...replay, 'kind': 'preference'});
-        final changedKeywords = apply(retry, 'changed-keywords', {...replay, 'keywords': ['雨衣']});
+        final changedKeywords = apply(retry, 'changed-keywords', {...replay, 'keywords': ['Raincoat']});
         expect(changedKind.changedCardIds, hasLength(1));
         expect(changedKeywords.changedCardIds, hasLength(1));
         expect({created.targetId, changedKind.targetId, changedKeywords.targetId}, hasLength(3));
@@ -308,7 +308,7 @@ void main() {
       expect(saved.applied, isTrue);
       reopen();
       final card = store.cards().single;
-      const replacement = '它穿着蓝色雨衣。';
+      const replacement = 'It is wearing a blue raincoat.';
       if (action == 'delete') {
         store.deleteCard(id: saved.targetId!, expectedRowRev: card['row_rev']! as int);
       } else {
@@ -344,13 +344,13 @@ void main() {
       final reply = companionUserMessageId('host', 'raincoat');
       store.submitMessage(
         id: reply, sessionId: store.lightSessionId, role: 'user',
-        text: replay == 'different time anchor' ? '企鹅的雨衣真可爱。' : '我也喜欢那件黄色雨衣。',
+        text: replay == 'different time anchor' ? 'The penguin's raincoat is really cute.' : 'I also like that yellow raincoat.',
         saidAtUtc: now + 1, offsetMinutes: 480, characterId: character,
       );
       final timed = replay.endsWith('time anchor');
       final story = {
-        'collection': 'our_story', 'text': '我们都喜欢企鹅的黄色雨衣。', 'keywords': ['雨衣'],
-        if (timed) 'event_time': {'local_date': null, 'precision': 'unspecified', 'wording': '企鹅'},
+        'collection': 'our_story', 'text': 'We both like the penguin's yellow raincoat.', 'keywords': ['Raincoat'],
+        if (timed) 'event_time': {'local_date': null, 'precision': 'unspecified', 'wording': 'Penguin'},
       };
       final original = {
         ...story, 'sources': timed ? [screen, reply] : [reply, screen],
@@ -364,7 +364,7 @@ void main() {
       final card = store.cards().single;
       expect((card['evidence'] as List).map((row) => row['message_id']), [screen, reply]);
       store.saveManual(
-        CompanionMemory(id: saved.targetId!, text: card['text'] as String, keywords: ['企鹅'], pinned: true),
+        CompanionMemory(id: saved.targetId!, text: card['text'] as String, keywords: ['Penguin'], pinned: true),
         expectedRowRev: card['row_rev'] as int, currentValueChange: false, realityKnown: true,
       );
       reopen();
@@ -388,11 +388,11 @@ void main() {
         expect(result.targetId, isNull);
       }
       final retained = store.cards().singleWhere((row) => row['id'] == saved.targetId);
-      expect(retained['keywords'], ['企鹅']);
+      expect(retained['keywords'], ['Penguin']);
       expect(retained['pinned'], isTrue);
       expect(store.cards(), hasLength(replay == 'different time anchor' ? 2 : 1));
       if (!timed) {
-        final distinct = apply(retry, 'different-keywords', {...after, 'keywords': ['企鹅']});
+        final distinct = apply(retry, 'different-keywords', {...after, 'keywords': ['Penguin']});
         expect(distinct.changedCardIds, hasLength(1)); // Coinciding with the user's edit is a new creation.
       }
       store.finishAgentMaintenance(turnId: retry, complete: true);
@@ -406,7 +406,7 @@ void main() {
     expect(original.applied, isTrue);
     reopen();
 
-    store.editMessage(id: source, expectedSourceRev: 1, text: '$firstFact 它打开了伞。');
+    store.editMessage(id: source, expectedSourceRev: 1, text: '$firstFact It opened an umbrella.');
     final editedTurn = start(character);
     final edited = remember(editedTurn, 'revised', source, firstFact);
     expect(edited.applied, isTrue, reason: edited.code);

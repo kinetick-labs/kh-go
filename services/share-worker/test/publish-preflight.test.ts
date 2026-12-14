@@ -85,7 +85,7 @@ describe.each(['ordinary', 'run'])('publish-release.sh %s preflight', (mode) => 
         version: '0.0.0', channel: mode === 'run' ? 'run' : 'release', notes: 'Local preflight fixture',
         assets: { arm64: { name, size: payload.length, sha256: digest } },
       }));
-      writeFileSync(join(dir, 'changelog.md'), '## 0.0.0\n### 中文\n本地夹具\n### English\nLocal fixture\n');
+      writeFileSync(join(dir, 'changelog.md'), '## 0.0.0\n### Chinese\nLocal fixture\n### English\nLocal fixture\n');
       if (existing) {
         writeFileSync(target, status === 200 ? payload : previous);
         utimesSync(target, 1, 1); // A same-size 200 must reuse, not copy identical bytes again.
@@ -179,7 +179,7 @@ fi
         schema: 1, version: '0.0.0+12345678',
         assets: { arm64: { name, size: payload.length, sha256: digest } },
       }));
-      writeFileSync(join(dir, 'changelog.md'), '## 0.0.0\n### 中文\n本地夹具\n### English\nLocal fixture\n');
+      writeFileSync(join(dir, 'changelog.md'), '## 0.0.0\n### Chinese\nLocal fixture\n### English\nLocal fixture\n');
       const clean = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
         ['PATH', 'HOME', 'SystemRoot', 'WINDIR'].includes(key)));
       const publish = (noDigest = false) => new Promise<{ code: number | null; signal: string | null; out: string }>(done => {

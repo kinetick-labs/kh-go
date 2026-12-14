@@ -13,8 +13,8 @@ const [{ initProfile, readProfileManifest, resolveProfileDir }, { PROFILE_TEMPLA
     import('../dsh/node_modules/yaml/dist/index.js'),
   ]);
 
-// DSH 0.2.x settings writes persisted inherited non-volatile defaults (such as
-// agent-loop.agents: []) into cordis.patch.yml; DSH 0.3.0-rc.1 rejects them with z.never().
+// KH Go 0.2.x settings writes persisted inherited non-volatile defaults (such as
+// agent-loop.agents: []) into cordis.patch.yml; KH Go 0.3.0-rc.1 rejects them with z.never().
 const REMOVED_CONFIG_KEYS = {
   'agent-loop': ['agents'],
   tools: ['mode', 'maxParallelSubCalls'],

@@ -10,13 +10,13 @@ import 'dsh_ui_app_view.dart';
 /// A ```` ```dsh-app ```` fence: a small web app (HTML) the model hands over,
 /// run in a sandboxed WebView in the reply.
 ///
-/// | 情况 | 显示 |
+/// | Case | Display |
 /// |---|---|
-/// | 没闭合、还在流式 | 卡片：名字 + 「正在编写 · N 行」 + 骨架 |
-/// | 没闭合、不在流式（被中断） | 「小应用没有写完」+ 源码 |
-/// | 闭合，超过 [DshAppLimits.maxBytes] | 「太大」+ 查看源码 |
-/// | 闭合，这台设备没有 WebView | 「不能运行」+ 源码 |
-/// | 闭合 | 运行中的卡片（[DshAppLive]） |
+/// | Not closed, still streaming | Card: name + "Writing · N lines" + skeleton |
+/// | Not closed, not streaming (interrupted) | 'The mini app wasn't finished' + source |
+/// | Closed, exceeds [DshAppLimits.maxBytes] | "Too large" + View source |
+/// | Closed, this device has no WebView | "Cannot run" + source |
+/// | Closed | Running card ([DshAppLive]) |
 class DshUiAppBlock extends StatelessWidget {
   const DshUiAppBlock({super.key, required this.source, this.streaming = false, this.closed = true});
 

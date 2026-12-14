@@ -74,7 +74,7 @@ Future<FakeChatController> _open(WidgetTester tester, ChatState state) async {
 
 void main() {
   testWidgets('at rest: the bubble sits right, reply and notice left', (tester) async {
-    await _open(tester, ChatState(loading: false, items: [_user(1, '你好'), _reply(2, '在的'), _stopped(3)]));
+    await _open(tester, ChatState(loading: false, items: [_user(1, 'Hello'), _reply(2, 'Here'), _stopped(3)]));
     expect(find.byType(ChatList), findsOneWidget);
     _expectRight(tester, 'at rest');
     _expectLeft(tester, _replyText(), 'reply at rest');
@@ -82,18 +82,18 @@ void main() {
   });
 
   testWidgets('a sent bubble stays right while it eases in and after the echo', (tester) async {
-    final first = [_user(1, '你好'), _reply(2, '在的')];
+    final first = [_user(1, 'Hello'), _reply(2, 'Here')];
     final chat = await _open(tester, ChatState(loading: false, items: first));
 
     chat.emit(
       ChatState(
         loading: false,
         items: first,
-        pending: [PendingPrompt(requestId: 'r2', text: '好', time: _time)],
+        pending: [PendingPrompt(requestId: 'r2', text: 'good', time: _time)],
       ),
     );
     await tester.pump();
-    expect(find.text('发送中'), findsOneWidget);
+    expect(find.text('Sending'), findsOneWidget);
     _expectRight(tester, 'right after send');
 
     await tester.pump(const Duration(milliseconds: 120));
@@ -109,21 +109,21 @@ void main() {
         running: true,
         items: [
           ...first,
-          _user(3, '好', requestId: 'r2'),
+          _user(3, 'good', requestId: 'r2'),
         ],
       ),
     );
     await pumpFrames(tester);
-    expect(find.text('发送中'), findsNothing);
+    expect(find.text('Sending'), findsNothing);
     _expectRight(tester, 'after the echo');
   });
 
   testWidgets('fresh rows ease in on their own side', (tester) async {
-    final first = [_user(1, '你好'), _reply(2, '在的')];
+    final first = [_user(1, 'Hello'), _reply(2, 'Here')];
     final chat = await _open(tester, ChatState(loading: false, items: first));
 
     // A message sent from another device: no pending bubble, it eases in.
-    final withUser = [...first, _user(3, '好')];
+    final withUser = [...first, _user(3, 'good')];
     chat.emit(ChatState(loading: false, running: true, items: withUser));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
@@ -132,7 +132,7 @@ void main() {
     await pumpFrames(tester);
     _expectRight(tester, 'fresh, settled');
 
-    chat.emit(ChatState(loading: false, items: [...withUser, _reply(4, '收到'), _stopped(5)]));
+    chat.emit(ChatState(loading: false, items: [...withUser, _reply(4, 'Got it'), _stopped(5)]));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
     expect(_fade(tester, _noticeIcon()), inExclusiveRange(0, 1));

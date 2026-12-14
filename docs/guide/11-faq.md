@@ -76,11 +76,11 @@ See [Pets](06-pets.md).
 
 ## A plugin is installed but doesn't show up
 
-Ensure the plugin is enabled and restart the engine if prompted. Native UI requires the dsh-go bridge (built into the local engine, usually absent on remote hosts, and not shown over DSH Remote); also check whether a display slot was turned off in the plugin's details. Panels without native UI appear under Plugins in All features; see [Plugins](08-plugins.md).
+Ensure the plugin is enabled and restart the engine if prompted. Native UI requires the dsh-go bridge (built into the local engine, usually absent on remote hosts, and not shown over KH Go Remote); also check whether a display slot was turned off in the plugin's details. Panels without native UI appear under Plugins in All features; see [Plugins](08-plugins.md).
 
 ## What the app sends
 
-Nothing. KH Go is a privacy-first fork of DSH Go: it has no product analytics, no anonymous usage statistics, no chat-log upload to DeepSeek, and no OpenTelemetry exporter. The local runtime is started with `DSH_TELEMETRY_DISABLED=1`, and every telemetry plugin is disabled by id in the bundled profile.
+Nothing. KH Go is a privacy-first fork of KH Go: it has no product analytics, no anonymous usage statistics, no chat-log upload to DeepSeek, and no OpenTelemetry exporter. The local runtime is started with `DSH_TELEMETRY_DISABLED=1`, and every telemetry plugin is disabled by id in the bundled profile.
 
 The app still talks to the model provider, hosts and services you configure. It contacts GitHub only when you check for updates (automatic checks are off by default).
 

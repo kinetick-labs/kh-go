@@ -168,9 +168,9 @@ void main() {
 
   testWidgets('ordinary output has no clip marker and no view-all bar', (tester) async {
     await tester.pumpWidget(_detail(_numbered(40)));
-    expect(find.text('查看全部'), findsNothing);
+    expect(find.text('View all'), findsNothing);
     expect(_shown(tester), contains('line 40'));
-    expect(_shown(tester), isNot(contains('省略')));
+    expect(_shown(tester), isNot(contains('Omit')));
   });
 
   testWidgets('long output lays out only its head and tail, and opens whole', (tester) async {
@@ -182,25 +182,25 @@ void main() {
     expect(shown, contains('line 1\n'));
     expect(shown, contains('line 5000'));
     expect(shown, isNot(contains('line 2500')));
-    expect(find.text('中间省略 4,800 行'), findsOneWidget);
+    expect(find.text('4,800 lines omitted in the middle'), findsOneWidget);
     expect(
-      find.text('共 5,000 行 · ${output.length ~/ 1000},${'${output.length % 1000}'.padLeft(3, '0')} 字'),
+      find.text('5,000 lines total · ${output.length ~/ 1000},${'${output.length % 1000}'.padLeft(3, '0')} chars'),
       findsOneWidget,
     );
 
-    await tester.tap(find.text('查看全部'));
+    await tester.tap(find.text('View all'));
     await tester.pumpAndSettle();
     expect(find.byType(OutputPage), findsOneWidget);
-    expect(find.text('输出'), findsOneWidget);
+    expect(find.text('Output'), findsOneWidget);
     expect(find.text('line 1', findRichText: true), findsOneWidget);
     // Rows are built as they scroll into view, not all 5000 at once.
     expect(find.text('line 2500', findRichText: true), findsNothing);
 
-    await tester.tap(find.byTooltip('跳到末尾'));
+    await tester.tap(find.byTooltip('Jump to end'));
     await tester.pumpAndSettle();
     expect(find.text('line 5000', findRichText: true), findsOneWidget);
-    expect(find.byTooltip('回到开头'), findsOneWidget);
-    await tester.tap(find.byTooltip('回到开头'));
+    expect(find.byTooltip('Back to start'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back to start'));
     await tester.pumpAndSettle();
     expect(find.text('line 1', findRichText: true), findsOneWidget);
 
@@ -209,7 +209,7 @@ void main() {
       if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
       return null;
     });
-    await tester.tap(find.byTooltip('复制全文'));
+    await tester.tap(find.byTooltip('Copy full text'));
     await tester.pump();
     expect(copied, output);
     await tester.pump(const Duration(seconds: 5));
@@ -217,9 +217,9 @@ void main() {
 
   testWidgets('the gap marker opens the full page too', (tester) async {
     await tester.pumpWidget(_detail(_numbered(3000)));
-    await tester.ensureVisible(find.text('中间省略 2,800 行'));
+    await tester.ensureVisible(find.text('2,800 lines omitted in the middle'));
     await tester.pump();
-    await tester.tap(find.text('中间省略 2,800 行'));
+    await tester.tap(find.text('2,800 lines omitted in the middle'));
     await tester.pumpAndSettle();
     expect(find.byType(OutputPage), findsOneWidget);
   });
@@ -228,19 +228,19 @@ void main() {
     final command = _numbered(2000);
     await tester.pumpWidget(_detail('ok', args: {'command': command}));
     expect(_shown(tester), contains(r'$ line 1'));
-    expect(find.text('中间省略 1,800 行'), findsOneWidget);
-    await tester.tap(find.text('查看全部'));
+    expect(find.text('1,800 lines omitted in the middle'), findsOneWidget);
+    await tester.tap(find.text('View all'));
     await tester.pumpAndSettle();
-    expect(find.text('命令'), findsOneWidget);
+    expect(find.text('Command'), findsOneWidget);
     // The prompt is decoration: the full page (and its copy) is the command itself.
     expect(tester.widget<OutputPage>(find.byType(OutputPage)).text, command);
   });
 
   testWidgets('the full page splits one enormous line into rows', (tester) async {
     final text = 'x' * 50000;
-    await tester.pumpWidget(testApp(OutputPage(title: '输出', text: text)));
+    await tester.pumpWidget(testApp(OutputPage(title: 'Output', text: text)));
     await tester.pump();
-    expect(find.text('共 1 行 · 50,000 字'), findsOneWidget);
+    expect(find.text('1 line total · 50,000 characters'), findsOneWidget);
     final longest = tester
         .widgetList<RichText>(find.byType(RichText))
         .map((w) => w.text.toPlainText().length)
@@ -255,7 +255,7 @@ void main() {
       return null;
     });
     await tester.pumpWidget(
-      testApp(const OutputPage(title: '输出', text: 'ok\n\x1B[31mfailed\nhere\x1B[0m', ansi: true)),
+      testApp(const OutputPage(title: 'Output', text: 'ok\n\x1B[31mfailed\nhere\x1B[0m', ansi: true)),
     );
     await tester.pump();
     expect(find.text('failed', findRichText: true), findsOneWidget);
@@ -275,8 +275,8 @@ void main() {
     expect(colourOf('here'), colourOf('failed'));
     expect(colourOf('ok'), isNot(colourOf('failed')));
     // Characters counted without the colour codes.
-    expect(find.text('共 3 行 · 14 字'), findsOneWidget);
-    await tester.tap(find.byTooltip('复制全文'));
+    expect(find.text('3 lines total · 14 characters'), findsOneWidget);
+    await tester.tap(find.byTooltip('Copy full text'));
     await tester.pump();
     expect(copied, 'ok\nfailed\nhere');
     await tester.pump(const Duration(seconds: 5));
@@ -284,7 +284,7 @@ void main() {
 
   testWidgets('the full page splits an enormous coloured line too, colour kept', (tester) async {
     final text = '\x1B[31m${'ab\x1B[1mcd' * 20000}';
-    await tester.pumpWidget(testApp(OutputPage(title: '输出', text: text, ansi: true)));
+    await tester.pumpWidget(testApp(OutputPage(title: 'Output', text: text, ansi: true)));
     await tester.pump();
     final rows = tester.widgetList<RichText>(find.byType(RichText)).map((w) => w.text.toPlainText()).toList();
     final body = rows.where((r) => RegExp(r'^(ab|cd)').hasMatch(r)).toList();
@@ -298,18 +298,18 @@ void main() {
   // to) these sizes would take minutes rather than a moment.
   testWidgets('opening the full page stays one pass over a huge output', (tester) async {
     final sparse = '\x1B[31monce\n${'plain line\n' * 300000}end';
-    await tester.pumpWidget(testApp(OutputPage(title: '输出', text: sparse, ansi: true)));
+    await tester.pumpWidget(testApp(OutputPage(title: 'Output', text: sparse, ansi: true)));
     await tester.pump();
-    expect(find.text('共 300,002 行 · 3,300,008 字'), findsOneWidget);
+    expect(find.text('Total 300,002 lines · 3,300,008 characters'), findsOneWidget);
 
     final oneLine = '\x1B[32m${'x' * 8000000}';
-    await tester.pumpWidget(testApp(OutputPage(key: UniqueKey(), title: '输出', text: oneLine, ansi: true)));
+    await tester.pumpWidget(testApp(OutputPage(key: UniqueKey(), title: 'Output', text: oneLine, ansi: true)));
     await tester.pump();
-    expect(find.text('共 1 行 · 8,000,000 字'), findsOneWidget);
+    expect(find.text('1 line total · 8,000,000 characters'), findsOneWidget);
 
     // Megabytes of digits after ESC[ are not a colour: plain text, in bounded rows.
     final runaway = '\x1B[${'1;' * 2000000}m tail';
-    await tester.pumpWidget(testApp(OutputPage(key: UniqueKey(), title: '输出', text: runaway, ansi: true)));
+    await tester.pumpWidget(testApp(OutputPage(key: UniqueKey(), title: 'Output', text: runaway, ansi: true)));
     await tester.pump();
     final rows = tester.widgetList<RichText>(find.byType(RichText)).map((w) => w.text.toPlainText().length);
     expect(rows.every((length) => length <= 4000), isTrue);

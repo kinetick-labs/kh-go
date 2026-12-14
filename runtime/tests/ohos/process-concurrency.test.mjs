@@ -8,7 +8,7 @@ import { VirtualSubprocessRuntime } from '../../ohos/process/runtime.mjs';
 
 async function fixture(t) {
   const base = await fs.mkdtemp(join(tmpdir(), 'ohos-queues-'));
-  const work = join(base, '工作区'), temporaryRoot = join(base, '临时');
+  const work = join(base, '"Workspace"'), temporaryRoot = join(base, '"Temp"');
   await Promise.all([fs.mkdir(work), fs.mkdir(temporaryRoot)]);
   const runtime = new VirtualSubprocessRuntime({ workspaceRoots: [work], temporaryRoot });
   t.after(async () => { await runtime.dispose(); await fs.rm(base, { recursive: true, force: true }); });
@@ -24,7 +24,7 @@ async function fixture(t) {
 async function ready(path) {
   const end = Date.now() + 10000;
   while (!await fs.stat(path).then(() => true, () => false)) {
-    assert.ok(Date.now() < end, '真实 worker 未到达 ready 文件');
+    assert.ok(Date.now() < end, '"The real worker did not reach the ready file"');
     await delay(20);
   }
 }
@@ -33,7 +33,7 @@ async function within(promise, milliseconds) {
   let timer;
   try {
     return await Promise.race([promise, new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error('直接搜索仍在等待长 shell')), milliseconds);
+      timer = setTimeout(() => reject(new Error('"Direct search is still waiting for the long shell"')), milliseconds);
     })]);
   } finally { clearTimeout(timer); }
 }
@@ -41,7 +41,7 @@ async function within(promise, milliseconds) {
 const grep = (name = 'rg') => [name, '--json', '--regexp=needle', '--', '中文.txt'];
 const text = handle => handle.collected.stdout.readFrom(0).text;
 
-test('长 bash 不阻塞直接 rg，另外两个写任务保持 FIFO', { timeout: 20000 }, async t => {
+test('"Long bash does not block direct rg, and the other two write tasks remain FIFO"', { timeout: 20000 }, async t => {
   const { work, spawn } = await fixture(t);
   const shell = spawn(['bash', '-c', 'echo ready > ready; sleep 30; echo late > late']);
   await ready(join(work, 'ready'));
@@ -62,7 +62,7 @@ test('长 bash 不阻塞直接 rg，另外两个写任务保持 FIFO', { timeout
   assert.equal(await fs.stat(join(work, 'late')).then(() => true, () => false), false);
 });
 
-test('只读 prepare 和允许的 rg 绝对路径仍走搜索队列，bash 内的 rg 留在执行队列', { timeout: 20000 }, async t => {
+test('"Read-only prepare and allowed absolute rg paths still go through the search queue; rg inside bash stays in the execution queue"', { timeout: 20000 }, async t => {
   const { work, runtime, spawn } = await fixture(t);
   const shell = spawn(['bash', '-c', 'echo ready > ready; sleep 30']);
   await ready(join(work, 'ready'));
@@ -80,7 +80,7 @@ test('只读 prepare 和允许的 rg 绝对路径仍走搜索队列，bash 内�
   assert.equal(await fs.readFile(join(work, 'mixed'), 'utf8'), 'wrote\n');
 });
 
-test('搜索按提交顺序完成，排队取消不运行并且不阻塞后一搜索', async t => {
+test('"Searches complete in submission order; queued cancellations do not run and do not block the next search"', async t => {
   const { spawn } = await fixture(t);
   const order = [];
   const first = spawn(grep());
@@ -97,7 +97,7 @@ test('搜索按提交顺序完成，排队取消不运行并且不阻塞后一�
   assert.deepEqual(order, ['first', 'last']);
 });
 
-test('执行和搜索失败各自释放队列，之后仍可运行', async t => {
+test('"Execution and search failures each release their queue, and later runs can still proceed"', async t => {
   const { spawn } = await fixture(t);
   const unavailable = spawn(['not-an-ohos-command']);
   const badSearch = spawn(['rg', '--json', '--regexp=[', '--', '中文.txt']);
@@ -110,11 +110,11 @@ test('执行和搜索失败各自释放队列，之后仍可运行', async t => 
   assert.equal(text(shell), 'recovered');
 });
 
-test('dispose 等待两类已启动任务退出，并取消两类队列中尚未启动的任务', async t => {
+test('"dispose waits for started tasks in both categories to exit and cancels not-yet-started tasks in both queues"', async t => {
   const { runtime, spawn } = await fixture(t);
   const handles = [spawn(['bash', '-c', 'sleep 30']), spawn(grep())];
   const queued = [spawn(['bash', '-c', 'echo must-not-run']), spawn(grep())];
-  // startNext 的 microtask 已创建实际 Worker；其模块初始化尚未完成。
+  // The startNext microtask has created the actual Worker; its module initialization is not yet complete.
   await Promise.resolve();
   await runtime.dispose();
   for (const handle of [...handles, ...queued]) {

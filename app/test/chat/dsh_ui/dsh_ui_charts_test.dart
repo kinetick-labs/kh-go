@@ -79,9 +79,9 @@ void main() {
       final chart = chartOf({
         'type': 'chart',
         'kind': 'bubble',
-        'xLabel': '身高',
+        'xLabel': 'Height',
         'xUnit': 'cm',
-        'yLabel': '体重',
+        'yLabel': 'Weight',
         'unit': 'kg',
         'trend': true,
         'series': [
@@ -90,7 +90,7 @@ void main() {
             'points': [
               [170, 60],
               [180, '72', 3],
-              {'x': '1,75', 'y': 66, 'size': 2, 'label': '小王'},
+              {'x': '1,75', 'y': 66, 'size': 2, 'label': 'Xiao Wang'},
               ['x', 1],
               'nope',
             ],
@@ -100,11 +100,11 @@ void main() {
       expect(chart.kind, DshUiChartKind.scatter);
       expect(chart.bubble, isTrue);
       expect(chart.trend, isTrue);
-      expect((chart.xLabel, chart.xUnit, chart.yLabel, chart.unit), ('身高', 'cm', '体重', 'kg'));
+      expect((chart.xLabel, chart.xUnit, chart.yLabel, chart.unit), ('Height', 'cm', 'Weight', 'kg'));
       final points = chart.series.single.points;
       expect(
         [for (final p in points) (p.x, p.y, p.size, p.label)],
-        [(170.0, 60.0, null, null), (180.0, 72.0, 3.0, null), (175.0, 66.0, 2.0, '小王')],
+        [(170.0, 60.0, null, null), (180.0, 72.0, 3.0, null), (175.0, 66.0, 2.0, 'Xiao Wang')],
       );
 
       // Points straight on the chart, or a series that is just its points.
@@ -162,7 +162,7 @@ void main() {
             },
           ],
         }).message,
-        '没有一个有限的数值',
+        'There is no finite value',
       );
     });
 
@@ -182,7 +182,7 @@ void main() {
       expect(chart.kind, DshUiChartKind.radar);
       expect(chart.max, 10);
       expect(chart.series, hasLength(4));
-      expect(chart.truncation, '已截断：只显示前 4 组数据');
+      expect(chart.truncation, 'Truncated: showing only the first 4 data groups');
 
       final two = ok({
         'type': 'chart',
@@ -193,7 +193,7 @@ void main() {
         ],
       });
       expect((two.root as DshUiChart).kind, DshUiChartKind.bar);
-      expect(two.issues.single.message, contains('按柱状图画'));
+      expect(two.issues.single.message, contains('Draw as bar chart'));
     });
 
     test('gauge: defaults, a range read the other way, bands in order', () {
@@ -238,7 +238,7 @@ void main() {
         summary({
           'type': 'chart',
           'kind': 'bar',
-          'unit': '亿元',
+          'unit': '100m yuan',
           'unitRight': '%',
           'categories': ['a'],
           'series': [
@@ -252,7 +252,7 @@ void main() {
             },
           ],
         }),
-        '[视图] 图表：a=5%',
+        '[View] Chart: a=5%',
       );
       // Everything on the right is one axis, on the left, in its unit.
       final all = chartOf({
@@ -283,8 +283,8 @@ void main() {
       final chart = chartOf({
         'type': 'chart',
         'kind': 'heatmap',
-        'x': ['一', '二', '三'],
-        'y': ['早', '晚'],
+        'x': ['one', 'two', 'three'],
+        'y': ['morning', 'evening'],
         'values': [
           [1, null, '3'],
           [4, 5],
@@ -292,8 +292,8 @@ void main() {
         'min': 0,
       });
       final h = chart.heatmap!;
-      expect(h.columns, ['一', '二', '三']);
-      expect(h.rows, ['早', '晚']);
+      expect(h.columns, ['one', 'two', 'three']);
+      expect(h.rows, ['morning', 'evening']);
       expect(h.values, [
         [1, null, 3],
         [4, 5, null],
@@ -341,7 +341,7 @@ void main() {
             [null],
           ],
         }).message,
-        '没有一个有限的数值',
+        'There is no finite value',
       );
       expect(broken({'type': 'chart', 'kind': 'heatmap', 'values': 3}).path, 'view.children[0].values');
     });
@@ -375,11 +375,11 @@ void main() {
         ...bars(
           series: [
             {
-              'name': '营收',
+              'name': 'Revenue',
               'values': [1, 2, 3],
             },
             {
-              'name': '增速',
+              'name': 'Growth',
               'kind': 'line',
               'axis': 'right',
               'values': [10, 20, 30],
@@ -444,7 +444,7 @@ void main() {
       expect(chart.kind, DshUiChartKind.bar);
       expect(chart.stacked, isFalse);
       expect([for (final s in chart.series) (s.line, s.right)], [(false, false), (false, false)]);
-      expect(view.issues.single.message, '未知图表 "scatter"，按柱状图画；可用：bar, hbar, line, donut');
+      expect(view.issues.single.message, 'Unknown chart "scatter"; drawing as a bar chart. Available: bar, hbar, line, donut');
     });
 
     test('live cards have the new kinds too', () {
@@ -462,7 +462,7 @@ void main() {
 
     test('a chart reads as one line', () {
       String summary(Object json) => dshUiSummaryOf(jsonEncode(json));
-      expect(summary({'type': 'chart', 'kind': 'gauge', 'value': 72, 'unit': '%', 'label': 'CPU'}), '[视图] 图表：CPU=72%');
+      expect(summary({'type': 'chart', 'kind': 'gauge', 'value': 72, 'unit': '%', 'label': 'CPU'}), '[View] Chart: CPU=72%');
       expect(
         summary({
           'type': 'chart',
@@ -472,19 +472,19 @@ void main() {
             [2, 3],
           ],
         }),
-        '[视图] 图表：散点图，2 个点',
+        '[View] Chart: scatter plot, 2 points',
       );
       expect(
         summary({
           'type': 'chart',
           'kind': 'heatmap',
-          'x': ['一', '二'],
-          'y': ['早'],
+          'x': ['one', 'two'],
+          'y': ['morning'],
           'values': [
             [1, 9],
           ],
         }),
-        '[视图] 图表：热力图 1×2，最高 早 二=9',
+        '[View] Chart: heatmap 1×2, max Morning Tue=9',
       );
     });
   });
@@ -605,7 +605,7 @@ void main() {
     final box = tester.getRect(painter('_XYPainter'));
     await tester.tapAt(Offset(box.right - 20, box.center.dy));
     await tester.pump();
-    expect(find.text('合计'), findsOneWidget);
+    expect(find.text('Total'), findsOneWidget);
     final before = tester.widget<CustomPaint>(painter('_XYPainter')).painter;
 
     final again = parsed();
@@ -613,7 +613,7 @@ void main() {
     shown.value = again;
     await tester.pump();
     expect(tester.binding.transientCallbackCount, 0);
-    expect(find.text('合计'), findsOneWidget);
+    expect(find.text('Total'), findsOneWidget);
     // Same geometry: nothing is measured or painted again.
     final after = tester.widget<CustomPaint>(painter('_XYPainter')).painter!;
     expect(after.shouldRepaint(before!), isFalse);
@@ -760,8 +760,8 @@ void main() {
       ],
     });
     await tester.pumpWidget(host(DshUiChartView(chart: chart)));
-    expect(find.bySemanticsLabel(RegExp('3 个点')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('趋势')), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('3 points')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Trend')), findsNothing);
     handle.dispose();
   });
 
@@ -835,49 +835,49 @@ void main() {
         'xUnit': 'cm',
         'unit': 'kg',
         'points': [
-          {'x': 5, 'y': 5, 'size': 3, 'label': '小王'},
+          {'x': 5, 'y': 5, 'size': 3, 'label': 'Xiao Wang'},
         ],
       });
       await tester.pumpWidget(host(DshUiChartView(chart: chart)));
       final box = tester.getRect(painter('_ScatterPainter'));
       await tester.tapAt(box.center + const Offset(10, -8));
       await tester.pump();
-      expect(find.text('小王'), findsOneWidget);
+      expect(find.text('Xiao Wang'), findsOneWidget);
       expect(find.textContaining('5 cm', findRichText: true), findsOneWidget);
       expect(find.textContaining('5 kg', findRichText: true), findsOneWidget);
-      expect(find.text('大小'), findsOneWidget);
+      expect(find.text('Size'), findsOneWidget);
       // Far from any point: nothing.
       await tester.tapAt(box.topLeft + const Offset(40, 4));
       await tester.pump();
-      expect(find.text('小王'), findsNothing);
+      expect(find.text('Xiao Wang'), findsNothing);
     });
 
     testWidgets('a cell reads its row, column and value', (tester) async {
       final chart = chartOf({
         'type': 'chart',
         'kind': 'heatmap',
-        'x': ['一', '二'],
-        'y': ['早', '晚'],
+        'x': ['one', 'two'],
+        'y': ['morning', 'evening'],
         'values': [
           [1, null],
           [3, 4],
         ],
-        'unit': '次',
+        'unit': 'times',
       });
       await tester.pumpWidget(host(DshUiChartView(chart: chart)));
       final box = tester.getRect(painter('_HeatPainter'));
       // The second column of the first row: empty.
       await tester.tapAt(Offset(box.right - 20, box.top + 40));
       await tester.pump();
-      expect(find.text('早 · 二'), findsOneWidget);
-      expect(find.text('无数据'), findsOneWidget);
+      expect(find.text('Morning · Two'), findsOneWidget);
+      expect(find.text('No data'), findsOneWidget);
     });
 
     testWidgets('a spoke reads every series; a stack ends with its total', (tester) async {
       final radar = chartOf({
         'type': 'chart',
         'kind': 'radar',
-        'categories': ['性能', '续航', '影像'],
+        'categories': ['Performance', 'Battery life', 'Camera'],
         'series': [
           {
             'name': 'A',
@@ -893,14 +893,14 @@ void main() {
       final box = tester.getRect(painter('_RadarPainter'));
       await tester.tapAt(box.center - const Offset(0, 60));
       await tester.pump();
-      expect(find.text('性能'), findsOneWidget);
+      expect(find.text('Performance'), findsOneWidget);
       expect(find.textContaining('9', findRichText: true), findsWidgets);
 
       await tester.pumpWidget(host(DshUiChartView(chart: chartOf(bars(stacked: true)))));
       final bar = tester.getRect(painter('_XYPainter'));
       await tester.tapAt(Offset(bar.right - 20, bar.center.dy));
       await tester.pump();
-      expect(find.text('合计'), findsOneWidget);
+      expect(find.text('Total'), findsOneWidget);
       expect(find.textContaining('9', findRichText: true), findsOneWidget);
     });
   });
@@ -959,10 +959,10 @@ void main() {
   testWidgets('each kind says what it is', (tester) async {
     final handle = tester.ensureSemantics();
     final cases = <(Object, Pattern)>[
-      (bars(stacked: true), '堆叠柱状图。'),
+      (bars(stacked: true), 'Stacked bar chart.'),
       (
         {'type': 'chart', 'kind': 'gauge', 'value': 72, 'unit': '%', 'label': 'CPU', 'target': 80},
-        'CPU：72%，范围 0 到 100，目标 80%',
+        'CPU: 72%, range 0 to 100, target 80%',
       ),
       (
         {
@@ -974,7 +974,7 @@ void main() {
             [2, 4],
           ],
         },
-        '2 个点，x 从 1 到 2，y 从 2 到 4，趋势斜率 2',
+        '2 points, x from 1 to 2, y from 2 to 4, trend slope 2',
       ),
       (
         {
@@ -985,7 +985,7 @@ void main() {
             [1, 5],
           ],
         },
-        '1 行 × 2 列，最高 b 5，最低 a 1',
+        '1 row × 2 columns, max b 5, min a 1',
       ),
       (
         {
@@ -994,7 +994,7 @@ void main() {
           'categories': ['a', 'b', 'c'],
           'values': [1, 2, 3],
         },
-        '雷达图。a 1',
+        'Radar chart. a 1',
       ),
     ];
     for (final (json, label) in cases) {

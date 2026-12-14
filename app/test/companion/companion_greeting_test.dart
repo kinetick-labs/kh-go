@@ -468,7 +468,7 @@ void main() {
       final phonePosts = room.asked.length;
       room.bridge.selectionChanged = true;
       final source = room.memory.store.submitMessage(
-        id: 'auxiliary-discovery-changed', sessionId: 'existing-role-session', text: '这轮已经换了模型。',
+        id: 'auxiliary-discovery-changed', sessionId: 'existing-role-session', text: 'This round has already switched models.',
         saidAtUtc: _now, offsetMinutes: 0,
       );
       await settleMixed(tester, agent.say(memory: room.memory, source: source, system: 'test',
@@ -494,7 +494,7 @@ void main() {
         final owner = room.container;
         final agent = owner.read(companionAgentProvider);
         final scope = owner.read(modelSelectionScopeProvider);
-        const words = '连接重建时保留这一句。';
+        const words = 'Keep this line when the connection is rebuilt.';
         await tester.enterText(find.byType(TextField), words);
         tester.widget<CompanionComposer>(find.byType(CompanionComposer)).onSend();
         await settleMixed(tester, room.client.projectionStarted.future);
@@ -582,13 +582,13 @@ void main() {
     final room = _Room(temporary);
     await room.open(tester, dropHostOnSend: true);
     try {
-      await room.send('稍等这一句');
+      await room.send('Wait a moment for this line');
       expect(room.running, isTrue);
       room.phone.release();
       await flush(tester);
       room.expectVisitAndVitals();
       expect(room.speech(tester), isNull);
-      expect(tester.widget<CompanionMyLine>(find.byType(CompanionMyLine)).text, '稍等这一句');
+      expect(tester.widget<CompanionMyLine>(find.byType(CompanionMyLine)).text, 'Wait a moment for this line');
       expect(room.commands.where((command) => command.$1 == 'say'), isEmpty);
     } finally {
       await room.close(tester);
@@ -599,7 +599,7 @@ void main() {
     final room = _Room(temporary);
     await room.open(tester, dropHostOnSend: true);
     try {
-      await room.send('说一句。');
+      await room.send('Say a line.');
       expect(room.running, isTrue);
       expect(room.speech(tester), isNull);
       // The turn ends without a word.
@@ -622,12 +622,12 @@ void main() {
     final room = _Room(temporary);
     await room.open(tester, dropHostOnSend: true);
     try {
-      await room.send('说一句。');
-      room.words('[表情:担心]');
+      await room.send('Say a line.');
+      room.words('[emotion:worried]');
       await room.finish();
       expect(room.running, isFalse);
       expect(room.memory.store.messages().where((row) => row['role'] == 'assistant').map((row) => row['text']), [
-        '[表情:担心]',
+        '[emotion:worried]',
       ]);
       expect(room.speech(tester), isNull);
       room.phone.release();
@@ -649,7 +649,7 @@ void main() {
     await room.open(
       tester,
       seed: (memory) {
-        for (final (id, role, text) in [('old-user', 'user', '说一句。'), ('old-her', 'assistant', '[表情:开心]以前说过。')]) {
+        for (final (id, role, text) in [('old-user', 'user', 'Say a line.'), ('old-her', 'assistant', '[emotion:happy] said before.')]) {
           memory.store.submitMessage(
             id: id,
             sessionId: memory.store.lightSessionId,
@@ -663,7 +663,7 @@ void main() {
     );
     try {
       expect(room.running, isFalse);
-      expect(room.memory.store.messages().where((row) => row['role'] == 'assistant').single['text'], '[表情:开心]以前说过。');
+      expect(room.memory.store.messages().where((row) => row['role'] == 'assistant').single['text'], '[emotion:happy] said before.');
       expect(room.speech(tester), isNull);
       // The process-level agent repeats its unchanged idle state to the window.
       room.container.read(companionAgentProvider).changed();

@@ -325,7 +325,7 @@
             "2": {
               "uid": 2,
               "key": [
-                "灯塔"
+                "Lighthouse"
               ],
               "keysecondary": [],
               "content": "entry 2",
@@ -399,7 +399,7 @@
     ],
     "messages": [
       {
-        "text": "CAP beaconish red seawall 超灯塔旁 🐳",
+        "text": "CAP beaconish red seawall next to the super lighthouse 🐳",
         "speaker": "Keeper"
       }
     ],
@@ -431,7 +431,7 @@
       "expandCalls": [
         "beacon",
         "red sea",
-        "灯塔",
+        "Lighthouse",
         "cap",
         "cap",
         "🐳",
@@ -4154,11 +4154,11 @@
         "id": "cardbook",
         "source": "character",
         "json": {
-          "name": "自制 V3 世界书",
+          "name": "Custom V3 world book",
           "unknown_root": {
             "keep": [
               null,
-              "鲸鱼"
+              "Whale"
             ]
           },
           "entries": [
@@ -4200,7 +4200,7 @@
       }
     ],
     "macros": {
-      "{{value}}": "原文 🐳"
+      "{{value}}": "Original text 🐳"
     },
     "mustActivate": [
       "cardbook.7"
@@ -4219,7 +4219,7 @@
         {
           "depth": 2,
           "entries": [
-            "原文 🐳"
+            "Original text 🐳"
           ],
           "role": 1
         }

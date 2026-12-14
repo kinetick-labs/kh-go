@@ -9,7 +9,7 @@ class ScreenTextPrefixTest {
     @Test fun crossingPairStopsBeforeItsHighSurrogate() {
         val prefix = "x".repeat(2999)
         assertEquals(prefix, screenTextPrefix(prefix + pair, 3000))
-        val firstLine = "字".repeat(2998) + "\n"
+        val firstLine = "character".repeat(2998) + "\n"
         assertEquals(firstLine, screenTextPrefix(firstLine + pair + "next", 3000))
     }
 

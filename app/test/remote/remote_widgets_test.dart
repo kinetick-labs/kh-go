@@ -1,5 +1,5 @@
 // Interaction: switching hosts from the sheet (with the first-use host-key
-// check), relay trust, saving an SSH host, and going back to 本机.
+// check), relay trust, saving an SSH host, and going back to This device.
 
 import 'dart:convert';
 import 'dart:ui' show Tristate;
@@ -24,7 +24,7 @@ import '../shell/golden_harness.dart';
 import 'support/fake_relay.dart';
 import 'support/fake_ssh.dart';
 
-const _unpinned = SshHostConfig(id: 'ssh-lab', name: '实验室服务器', host: 'lab.example.com', user: 'root');
+const _unpinned = SshHostConfig(id: 'ssh-lab', name: 'Lab server', host: 'lab.example.com', user: 'root');
 
 void main() {
   late MemorySecretStore secrets;
@@ -41,7 +41,7 @@ void main() {
       hosts: const [
         RelayHost(
           id: 'mac',
-          name: '家里的 Mac',
+          name: 'Home Mac',
           online: true,
           platform: 'darwin',
           fingerprint: '3F2A 9C41 07BE',
@@ -85,28 +85,28 @@ void main() {
     }
   }
 
-  testWidgets('expired relay login offers 重新登录 even after account sign-out', (tester) async {
+  testWidgets('expired relay login offers Log in again even after account sign-out', (tester) async {
     relay.user = null;
     linkStatus = const HostLinkStatus(
       HostLinkPhase.failed,
-      error: HostLinkError(HostLinkErrorKind.notLoggedIn, '登录已失效'),
+      error: HostLinkError(HostLinkErrorKind.notLoggedIn, 'Login expired'),
     );
     SharedPreferences.setMockInitialValues({ActiveHostController.prefsKey: const HostRef.relay('mac').encode()});
     await pump(tester, const RemoteScreen());
     await frames(tester, 3);
-    expect(find.text('重新登录'), findsOneWidget);
-    expect(find.text('登录 DSH Remote'), findsOneWidget);
+    expect(find.text('Log in again'), findsOneWidget);
+    expect(find.text('Log in to KH Go Remote'), findsOneWidget);
   });
 
   testWidgets('signed-out card offers one button per sign-in provider, GitHub first', (tester) async {
     relay.user = null;
     await pump(tester, const RemoteScreen());
     await frames(tester, 3);
-    for (final provider in ['GitHub', '知乎', 'Google']) {
-      expect(find.widgetWithText(FilledButton, '使用 $provider 登录'), findsOneWidget);
+    for (final provider in ['GitHub', 'Zhihu', 'Google']) {
+      expect(find.widgetWithText(FilledButton, 'Sign in with $provider'), findsOneWidget);
     }
-    expect(tester.getTopLeft(find.text('使用 GitHub 登录')).dy, lessThan(tester.getTopLeft(find.text('使用 知乎 登录')).dy));
-    await tester.tap(find.text('使用 GitHub 登录'));
+    expect(tester.getTopLeft(find.text('Sign in with GitHub')).dy, lessThan(tester.getTopLeft(find.text('Log in with Zhihu')).dy));
+    await tester.tap(find.text('Sign in with GitHub'));
     await tester.pump();
     expect(relay.loginProviderIds, ['github']);
     // Let the flow finish so nothing keeps the controller alive after teardown.
@@ -119,14 +119,14 @@ void main() {
     relay.listError = StateError('raw server error');
     await pump(tester, const RemoteScreen());
     await frames(tester, 3);
-    expect(find.text('没能获取主机列表 · 轻点重试'), findsOneWidget);
-    expect(find.text('还没有主机'), findsNothing);
+    expect(find.text('Could not get host list · tap to retry'), findsOneWidget);
+    expect(find.text('No hosts yet'), findsNothing);
     expect(find.textContaining('raw server'), findsNothing);
   });
 
   testWidgets('remote rows announce selection and align their status right edges', (tester) async {
     final semantics = tester.ensureSemantics();
-    relay.hosts = [sampleRelayHosts.first, const RelayHost(id: 'second', name: '另一台主机', online: true)];
+    relay.hosts = [sampleRelayHosts.first, const RelayHost(id: 'second', name: 'Another host', online: true)];
     SharedPreferences.setMockInitialValues({ActiveHostController.prefsKey: const HostRef.relay('mac').encode()});
     await pump(tester, const RemoteScreen());
     await frames(tester, 3);
@@ -149,17 +149,17 @@ void main() {
     await frames(tester, 3);
     final account = find.byKey(const ValueKey('remote-account'));
     expect(account, findsOneWidget);
-    expect(find.descendant(of: account, matching: find.text('退出')), findsOneWidget);
-    expect(find.descendant(of: account, matching: find.text('家里的 Mac')), findsNothing);
-    expect(tester.getRect(account).bottom, lessThan(tester.getTopLeft(find.text('家里的 Mac')).dy));
-    expect(find.byTooltip('刷新主机列表'), findsOneWidget, reason: 'refresh lives in the bar now');
+    expect(find.descendant(of: account, matching: find.text('Exit')), findsOneWidget);
+    expect(find.descendant(of: account, matching: find.text('Home Mac')), findsNothing);
+    expect(tester.getRect(account).bottom, lessThan(tester.getTopLeft(find.text('Home Mac')).dy));
+    expect(find.byTooltip('Refresh host list'), findsOneWidget, reason: 'refresh lives in the bar now');
   });
 
   testWidgets('an offline host is checked again when tapped, then used once it is online', (tester) async {
     relay.hosts = [
       const RelayHost(
         id: 'nas',
-        name: '书房 NAS',
+        name: 'Study NAS',
         online: false,
         fingerprint: 'A1B2 C3D4 E5F6',
         trust: RelayTrust.unpinned,
@@ -167,21 +167,21 @@ void main() {
     ];
     await pump(tester, const RemoteScreen());
     await frames(tester, 3);
-    await tester.tap(find.text('书房 NAS'));
+    await tester.tap(find.text('Study NAS'));
     await frames(tester);
-    expect(find.text(appL10n.remoteHostOfflineHint('书房 NAS')), findsOneWidget);
+    expect(find.text(appL10n.remoteHostOfflineHint('Study NAS')), findsOneWidget);
     relay.hosts = [
       const RelayHost(
         id: 'nas',
-        name: '书房 NAS',
+        name: 'Study NAS',
         online: true,
         fingerprint: 'A1B2 C3D4 E5F6',
         trust: RelayTrust.unpinned,
       ),
     ];
-    await tester.tap(find.text('书房 NAS'));
+    await tester.tap(find.text('Study NAS'));
     await frames(tester);
-    expect(find.text('信任这台主机？'), findsOneWidget);
+    expect(find.text('Trust this host?'), findsOneWidget);
   });
 
   testWidgets('host switcher exposes the active row as selected', (tester) async {
@@ -198,20 +198,20 @@ void main() {
   testWidgets('picking a host with a pinned key switches right away', (tester) async {
     final c = await pump(tester, const _Launcher());
     await openSheet(tester);
-    await tester.tap(find.text('电脑'));
+    await tester.tap(find.text('Computer'));
     await frames(tester);
     expect(c.read(activeHostProvider), HostRef.ssh(sampleSsh.id));
-    expect(find.text('切换主机'), findsNothing, reason: 'sheet closed');
+    expect(find.text('Switch host'), findsNothing, reason: 'sheet closed');
   });
 
   testWidgets('first use of an SSH host asks to trust its key, then pins it', (tester) async {
     final c = await pump(tester, const _Launcher());
     await openSheet(tester);
-    await tester.tap(find.text('实验室服务器'));
+    await tester.tap(find.text('Lab server'));
     await frames(tester);
-    expect(find.text('信任这台主机？'), findsOneWidget);
+    expect(find.text('Trust this host?'), findsOneWidget);
     expect(find.text(server.hostKey.fingerprint), findsOneWidget);
-    await tester.tap(find.text('信任并连接'));
+    await tester.tap(find.text('Trust and connect'));
     await frames(tester);
     expect(c.read(hostsProvider).sshById('ssh-lab')!.hostKeyFingerprint, server.hostKey.fingerprint);
     expect(c.read(activeHostProvider), const HostRef.ssh('ssh-lab'));
@@ -220,9 +220,9 @@ void main() {
   testWidgets('declining the key keeps the current host', (tester) async {
     final c = await pump(tester, const _Launcher());
     await openSheet(tester);
-    await tester.tap(find.text('实验室服务器'));
+    await tester.tap(find.text('Lab server'));
     await frames(tester);
-    await tester.tap(find.text('取消'));
+    await tester.tap(find.text('Cancel'));
     await frames(tester);
     expect(c.read(activeHostProvider), HostRef.local);
     expect(c.read(hostsProvider).sshById('ssh-lab')!.hostKeyFingerprint, isNull);
@@ -232,11 +232,11 @@ void main() {
     final c = await pump(tester, const _Launcher());
     await c.read(relayAccountProvider.future);
     await openSheet(tester);
-    await tester.tap(find.text('家里的 Mac'));
+    await tester.tap(find.text('Home Mac'));
     await frames(tester);
-    expect(find.text('信任这台主机？'), findsOneWidget);
+    expect(find.text('Trust this host?'), findsOneWidget);
     expect(find.text('3F2A 9C41 07BE'), findsOneWidget);
-    await tester.tap(find.text('信任并连接'));
+    await tester.tap(find.text('Trust and connect'));
     await frames(tester);
     expect(relay.approved, {'mac'});
     expect(c.read(activeHostProvider), const HostRef.relay('mac'));
@@ -246,30 +246,30 @@ void main() {
     relay.user = null;
     final c = await pump(tester, const RemoteScreen());
     await frames(tester, 3);
-    await tester.tap(find.text('自建服务器 · 邮箱登录'));
+    await tester.tap(find.text('Self-hosted server · email login'));
     await frames(tester);
     await tester.enterText(find.byType(TextField).at(0), 'remote.example.com');
     await tester.enterText(find.byType(TextField).at(1), 'me@example.com');
     await tester.enterText(find.byType(TextField).at(2), 'pw');
-    await tester.tap(find.widgetWithText(FilledButton, '登录'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
     await frames(tester);
     expect(relay.passwordLogins, [('me@example.com', 'pw')]);
     expect(c.read(relayServerProvider), 'https://remote.example.com');
-    expect(find.text('自建服务器'), findsNothing, reason: 'sheet closed');
+    expect(find.text('Self-hosted server'), findsNothing, reason: 'sheet closed');
   });
 
   testWidgets('self-hosted server: a bad address is explained, nothing is sent', (tester) async {
     relay.user = null;
     await pump(tester, const RemoteScreen());
     await frames(tester, 3);
-    await tester.tap(find.text('自建服务器 · 邮箱登录'));
+    await tester.tap(find.text('Self-hosted server · email login'));
     await frames(tester);
     await tester.enterText(find.byType(TextField).at(0), 'http://public.example.com');
     await tester.enterText(find.byType(TextField).at(1), 'me@example.com');
     await tester.enterText(find.byType(TextField).at(2), 'pw');
-    await tester.tap(find.widgetWithText(FilledButton, '登录'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
     await frames(tester);
-    expect(find.textContaining('服务器地址无效'), findsOneWidget);
+    expect(find.textContaining('Invalid server address'), findsOneWidget);
     expect(relay.passwordLogins, isEmpty);
   });
 
@@ -303,15 +303,15 @@ void main() {
 
   testWidgets('saving a new SSH host keeps the password out of preferences', (tester) async {
     final c = await pump(tester, const SshHostFormPage());
-    await tester.enterText(find.byType(TextField).at(0), '书房电脑');
+    await tester.enterText(find.byType(TextField).at(0), 'Study computer');
     await tester.enterText(find.byType(TextField).at(1), '10.0.0.8');
     await tester.enterText(find.byType(TextField).at(2), 'me');
     await tester.enterText(find.byType(TextField).at(4), 's3cret');
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
     await frames(tester);
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await frames(tester);
-    final saved = c.read(hostsProvider).ssh.firstWhere((h) => h.name == '书房电脑');
+    final saved = c.read(hostsProvider).ssh.firstWhere((h) => h.name == 'Study computer');
     expect(saved.host, '10.0.0.8');
     expect(saved.user, 'me');
     expect(saved.launchCommand, 'dsh web');
@@ -329,8 +329,8 @@ void main() {
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
     await frames(tester);
     expect(find.text(sampleSsh.hostKeyFingerprint!), findsNothing);
-    expect(find.textContaining('还没有确认'), findsOneWidget);
-    await tester.tap(find.text('保存'));
+    expect(find.textContaining('Not confirmed yet'), findsOneWidget);
+    await tester.tap(find.text('Save'));
     await frames(tester);
     final saved = c.read(hostsProvider).sshById(sampleSsh.id)!;
     expect(saved.host, '10.0.0.99');
@@ -344,7 +344,7 @@ void main() {
       goldenApp(home: const SshHostFormPage(), brightness: Brightness.dark, overrides: overrides()),
     );
     await frames(tester);
-    for (final label in ['测试连接', '保存']) {
+    for (final label in ['Test connection', 'Save']) {
       final key = tester.getRect(
         find.ancestor(of: find.text(label), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)),
       );
@@ -367,12 +367,12 @@ void main() {
     await pump(tester, const SshHostFormPage());
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
     await frames(tester);
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await frames(tester);
-    expect(find.text('填写主机地址（IP 或域名）'), findsOneWidget, reason: 'shown under the field it is about');
+    expect(find.text('Enter the host address (IP or domain name)'), findsOneWidget, reason: 'shown under the field it is about');
   });
 
-  testWidgets('切回本机 from the remote page', (tester) async {
+  testWidgets('Switch back to local from the remote page', (tester) async {
     SharedPreferences.setMockInitialValues({
       HostsController.prefsKey: jsonEncode([sampleSsh.toJson()]),
       ActiveHostController.prefsKey: HostRef.ssh(sampleSsh.id).encode(),
@@ -380,7 +380,7 @@ void main() {
     final c = await pump(tester, const RemoteScreen());
     await frames(tester, 3);
     expect(c.read(activeHostProvider), HostRef.ssh(sampleSsh.id));
-    await tester.tap(find.text('切回本机'));
+    await tester.tap(find.text('Switch back to this device'));
     await tester.pump();
     expect(c.read(activeHostProvider), HostRef.local);
   });

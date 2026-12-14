@@ -16,7 +16,7 @@ class OverlayMachineTest {
 
     private val hold = BubbleSlot.RESULT_HOLD_MS
 
-    private fun bubble(id: String, until: Long, kind: String = "done") = PetBubble(id, kind, "做完了", "修复登录", "s1", null, until)
+    private fun bubble(id: String, until: Long, kind: String = "done") = PetBubble(id, kind, "Done", "Fix login", "s1", null, until)
 
     /** Enabled, permitted, pack loaded, app in the background, nothing going on. */
     private fun ready(): OverlayMachine = OverlayMachine().apply {
@@ -202,7 +202,7 @@ class OverlayMachineTest {
         m.onPush(push("idle", bubble = bubble("r1", t0 + 8_000)), t0 + 5_000)
         assertEquals(t0 + hold, m.decide(t0 + 5_001).wakeAt)
         assertNull(m.decide(t0 + hold).bubble)
-        // A new one replaces it at once; 安静模式 takes it down.
+        // A new one replaces it at once; Quiet mode takes it down.
         m.onPush(push("idle", bubble = bubble("r2", t0 + hold + 4_000, kind = "failed")), t0 + hold)
         assertEquals("r2", m.decide(t0 + hold + 1).bubble?.id)
         m.onPush(push("idle").copy(quiet = true), t0 + hold + 2)

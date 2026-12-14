@@ -32,14 +32,14 @@ import 'tool_images.dart';
 
 const _kDetailMaxHeight = 280.0;
 
-/// 一次工具调用:**32dp 单行**,点开在下方长出代码井详情。
+/// One tool call: **32dp single line**; tapping opens a code well detail below.
 ///
 /// ```
-/// ▣ 运行 · flutter test test/auth          ◌
-/// ▣ 编辑 · lib/auth/login_controller.dart   +18 −4
+/// ▣ Run · flutter test test/auth ◌
+/// ▣ Edit · lib/auth/login_controller.dart +18 −4
 /// ```
 ///
-/// 几何见 [StreamRow]:图标块贴正文左缘,行尾贴正文右缘。
+/// See [StreamRow] for geometry: the icon block hugs the body's left edge, and the row end hugs the body's right edge.
 /// Opens the subagent conversation [id]; false when it isn't known yet.
 typedef SubagentOpener = bool Function(String id);
 
@@ -77,17 +77,17 @@ class ToolRow extends StatefulWidget {
   final ToolChatItem item;
   final ApprovalResponder onRespond;
 
-  /// 带原生卡片(`meta["dsh-go/view"]`)时卡片画在哪,见 [ToolCardPlacement]。
-  /// 不带卡片的调用不受影响。
+  /// Where the card is drawn when there is a native card (`meta["dsh-go/view"]`); see [ToolCardPlacement].
+  /// Calls without a card are unaffected.
   final ToolCardPlacement card;
 
-  /// 审批卡上的"本对话都允许";null 时不显示。
+  /// The approval card's "Allow for this conversation"; not shown when null.
   final ApprovalAllowAll? onAllowAll;
 
-  /// 本机已自动允许、正等 Host 撤回的审批:不再出卡片,行尾按运行中显示。
+  /// Approval already auto-allowed locally and waiting for the Host to withdraw: no card is shown; display as running at the end of the row.
   final Set<String> autoAnswered;
 
-  /// 「子代理 · …」行:点开那个子代理的对话(还不认识它时照常展开详情)。
+  /// The "Subagent ·..."  row: opens that subagent's conversation (if it is not recognized yet, expand details as usual).
   final SubagentOpener? onOpenSubagent;
 
   @override
@@ -99,8 +99,8 @@ class _ToolRowState extends State<ToolRow> {
   _ToolHeader? _header;
   VoidCallback? _onHeaderTap;
 
-  /// 用户点过之后的展开状态;没点过时按内容定:带原生卡片的默认展开
-  /// (结果到了、卡片出现时也随之展开),其余默认收起。
+  /// Expanded state after the user taps; if not tapped, determined by content: those with native cards default to expanded
+  /// (expands along with it when the result arrives and the card appears), everything else collapsed by default.
   bool? _toggled;
 
   ToolView get view => _view = ToolView.of(widget.item, _view);
@@ -113,7 +113,7 @@ class _ToolRowState extends State<ToolRow> {
   @override
   Widget build(BuildContext context) {
     final v = view;
-    // 一轮折叠后:只露卡片本身,工具行收在过程里。
+    // After a turn is collapsed: only the card itself is shown; tool rows are tucked into the process.
     if (widget.card == ToolCardPlacement.cardOnly) {
       if (v.questionReplies.isNotEmpty) return QuestionReplyCard(replies: v.questionReplies);
       if (v.media case final media?) {
@@ -178,10 +178,10 @@ class _ToolRowState extends State<ToolRow> {
           child: Padding(
             padding: const EdgeInsets.only(top: 4, bottom: 8),
             child: switch (v.pluginView) {
-              // 生成的图片 / 视频:媒体卡(折进过程里的那一行不画,卡片在外面)。
+              // Generated images / videos: media cards (the row folded into the process isn't drawn; the card is outside).
               _ when v.media != null && widget.card == ToolCardPlacement.inline => MediaCard(meta: v.media!),
-              // 插件工具带了原生卡片(meta["dsh-go/view"]);折进过程里的
-              // 那一行不再画卡片(卡片在外面)。
+              // The plugin tool has a native card (meta["dsh-go/view"]); when folded into the process
+              // That row no longer draws a card (the card is outside).
               final parse? when widget.card == ToolCardPlacement.inline => PluginToolCard(
                 parse: parse,
                 fallback: ToolDetail(view: v, showImages: !inlineImages),
@@ -294,7 +294,7 @@ class _ToolHeader extends StatelessWidget {
   }
 }
 
-/// 被拒的第一次尝试:中性的锁,不是红叉。
+/// First rejected attempt: a neutral lock, not a red X.
 class _LockGlyph extends StatelessWidget {
   const _LockGlyph();
 
@@ -372,8 +372,8 @@ class _FluidTrailState extends State<_FluidTrail> {
   }
 }
 
-/// 行尾画的是哪一种:只有换了种类才淡入淡出,streaming → running 还是
-/// 同一个小环,不闪。
+/// Which kind is drawn at the end of the line: only fade when the kind changes; streaming → running still
+/// Same small ring, no flicker.
 String _trailKind(ToolView view, bool autoAllowing) => switch (view.item.status) {
   _ when view.phoneResult != null => 'phone',
   ToolStatus.streaming || ToolStatus.running => 'spinner',
@@ -383,8 +383,8 @@ String _trailKind(ToolView view, bool autoAllowing) => switch (view.item.status)
   final status => status.name,
 };
 
-/// 运行中的工具演哪段光球:跑命令是解题,改文件是写作,读和搜是检索,子任务是干活,
-/// 待办是规划,其余(多是 MCP)是连接服务。
+/// Which orb animation a running tool plays: running commands is solving, editing files is writing, reading and searching is retrieval, subagents are working,
+/// Todos are planning; the rest (mostly MCP) are connected services.
 OrbState _orbFor(ToolKind kind) => switch (kind) {
   ToolKind.command => OrbState.solving,
   ToolKind.edit => OrbState.composing,
@@ -394,7 +394,7 @@ OrbState _orbFor(ToolKind kind) => switch (kind) {
   ToolKind.other => OrbState.connecting,
 };
 
-/// 行尾状态:运行中小光球 / 失败 ✕ / 已拒绝 / 已取消 / diff 统计。成功默认安静。
+/// End-of-line status: running orb / failed ✕ / rejected / canceled / diff stats. Success is quiet by default.
 class _StatusTrail extends StatelessWidget {
   const _StatusTrail({super.key, required this.trail});
   final _TrailData trail;
@@ -412,7 +412,7 @@ class _StatusTrail extends StatelessWidget {
     switch (trail.status) {
       case ToolStatus.streaming || ToolStatus.running:
       case ToolStatus.awaitingApproval when trail.kind == 'spinner':
-        // 点阵小光球(Libraries.dev 思考光球),按工具在做的事选一段。
+        // Dot-matrix orb (Libraries.dev thinking orb); choose a segment based on what the tool is doing.
         return ThinkingOrb(state: trail.orb!, size: OrbSize.px20, displaySize: 18);
       case ToolStatus.awaitingApproval:
         return Text(l10n.commonWaitingApproval, style: label?.copyWith(color: dsh.warning));
@@ -431,8 +431,8 @@ class _StatusTrail extends StatelessWidget {
   }
 }
 
-/// 工具详情:参数 + 结果,铺在代码井里。按工具类型选渲染:
-/// read 行号、edit/write diff、write 新文件代码、bash ANSI 输出。
+/// Tool details: parameters + results, laid out in a code well. Rendering is chosen by tool type:
+/// read line numbers, edit/write diffs, write new-file code, bash ANSI output.
 class ToolDetail extends StatelessWidget {
   const ToolDetail({super.key, required this.view, this.showImages = true});
 
@@ -467,7 +467,7 @@ class ToolDetail extends StatelessWidget {
       sections.add(body);
     }
 
-    // 限高滚动的文本井;太长的只排头尾,井底给「查看全部」。
+    // Height-limited scrolling text well; for too-long text, only lay out the head and tail, with "View all" at the bottom.
     Widget textWell(String title, String text, {bool ansi = false, TextStyle? style, InlineSpan? prompt}) =>
         LongTextWell(
           title: title,
@@ -478,7 +478,7 @@ class ToolDetail extends StatelessWidget {
           prompt: prompt,
         );
 
-    // —— 参数 ——
+    // —— Parameters ——
     if (view.command case final command?) {
       section(
         l10n.chatCommand,
@@ -492,12 +492,12 @@ class ToolDetail extends StatelessWidget {
         ),
       );
     } else if (view.isFileTool && view.path != null) {
-      // 文件类工具:参数里的大段 old/new 文本已经体现在下面的 diff 里,
-      // 这里只给路径(read 再带上行号范围)。
+      // File tools: the large old/new texts in the parameters are already reflected in the diff below,
+      // Only the path is given here (read also includes a line number range).
       final window = view.readWindow;
       final last = window == null ? 0 : window.firstLine + '\n'.allMatches(window.code).length;
-      // 「· 第 40–44 行」整段不折开,也不和路径断开(折行时整段连同路径的
-      // 末一节换到下一行,行首不会是「·」):不断行空格,连接号两边加 word
+      //  "· lines 40–44"  is not split as a whole and is not broken off from the path (when wrapping, the whole segment together with the path's
+      // the last section moves to the next line so the line doesn't start with "·"): non-breaking space, add word around the hyphen
       // joiner。
       final lines = window == null ? '' : l10n.chatToolLineRange(window.firstLine, last);
       section(
@@ -522,11 +522,11 @@ class ToolDetail extends StatelessWidget {
       section(l10n.chatParameters, textWell(l10n.chatParameters, view.prettyArguments));
     }
 
-    // —— 结果 ——
+    // —— Result ——
     var imagesShown = false;
     final resultTitle = view.isTerminal ? l10n.chatOutput : l10n.chatResult;
     if (view.sandboxBlocked) {
-      // 被沙箱拦下的第一次尝试:行首的锁已经说明了,不另起一段。
+      // The first attempt blocked by the sandbox: the lock at the start of the line already says it, so don't add another paragraph.
     } else if (view.phoneResult case final phone?) {
       section(
         resultTitle,
@@ -688,10 +688,10 @@ class ToolDetail extends StatelessWidget {
   }
 }
 
-/// 连续 ≥ 3 次工具调用:**一行摘要**,"执行 2 条命令 · 读了 3 个文件"。
+/// 3 or more consecutive tool calls: **one-line summary**, "ran 2 commands · read 3 files".
 ///
-/// 正在运行 / 等待确认的那一行始终露在摘要下面(实时进度不能藏);
-/// 展开后所有行挂在左边细线下([StreamThread])。
+/// The running / waiting-for-confirmation row always stays visible below the summary (live progress must not be hidden);
+/// When expanded, all rows hang under the thin line on the left ([StreamThread]).
 class ToolGroup extends StatefulWidget {
   const ToolGroup({
     super.key,
@@ -717,8 +717,8 @@ class ToolGroup extends StatefulWidget {
 class _ToolGroupState extends State<ToolGroup> {
   bool _expanded = false;
 
-  /// 收起时露在外面的那一批:新来的调用和还在跑的。这一批都结束了也先
-  /// 留着,下一批来了再平滑换掉,而不是先缩回去、再长出来。
+  /// The batch exposed when collapsed: new calls and still-running ones. Even if this batch has all ended, first
+  /// Keep it and swap it in smoothly when the next batch arrives, rather than shrinking back first and then growing out again.
   late List<String> _liveKeys = [
     for (final tool in widget.tools)
       if (_active(tool)) tool.key,
@@ -826,7 +826,7 @@ class _ToolGroupState extends State<ToolGroup> {
             ),
           ),
         ),
-        // 收起时露在外面的实时行;展开时它们在细线下面,这里随之收起。
+        // Live rows exposed when collapsed; when expanded they're below the thin line, and collapse along with it here.
         ExpandReveal(
           open: !_expanded && (active.isNotEmpty || (widget.live && shown.isNotEmpty)),
           child: SmoothSize(
@@ -851,8 +851,8 @@ class _ToolGroupState extends State<ToolGroup> {
   }
 }
 
-/// 胶囊前面的类别方块:摘要第一段对应的那一类(摘要按命令 → 改文件 →
-/// 读文件 → … 排),同一类里取第一个调用。数量与其他类别已经写在文字里。
+/// The category square before the capsule: the category corresponding to the first summary segment (summary order: command → file change →
+/// read file →... arranged), take the first call in the same category. The count and other categories are already written in the text.
 String _leadingTool(List<ToolChatItem> tools) {
   const order = [
     ToolKind.command,

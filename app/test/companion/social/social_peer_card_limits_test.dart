@@ -4,11 +4,11 @@ import 'package:dsh_app/companion/social/diplomatic_runner.dart';
 import 'package:dsh_app/companion/social/social_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _guest = SocialCard(fishId: 'a', fishName: '籽', ownerAlias: '小满');
+const _guest = SocialCard(fishId: 'a', fishName: 'seed', ownerAlias: 'Xiaoman');
 
 Future<List<Map<String, dynamic>>> _hostSeenByModel(SocialCard host) async {
   final seen = <Map<String, dynamic>>[];
-  final note = '等雨小了就回来。' * 24;
+  final note = 'Come back when the rain lets up.' * 24;
   final runner = DiplomaticRunner(({required system, required input, required maxTokens, cancelled}) async {
     final local = jsonDecode(input.split('\n').first) as Map;
     expect(local['note'], note);
@@ -19,15 +19,15 @@ Future<List<Map<String, dynamic>>> _hostSeenByModel(SocialCard host) async {
     if (seen.length == 1) {
       return jsonEncode({
         'rounds': [
-          {'guest': '茶还温着。', 'host': '拿好这枚书签。'},
+          {'guest': 'The tea is still warm.', 'host': 'Hold this bookmark carefully.'},
         ],
-        'guestGift': '麦茶',
-        'hostGift': '书签',
+        'guestGift': 'Barley Tea',
+        'hostGift': 'Bookmark',
       });
     }
     return jsonEncode({
-      'reportForGuestOwner': ['我带了麦茶。', '我收了书签。', '窗外正滴雨。'],
-      'reportForHostOwner': ['我在檐下坐了一会儿。', '茶凉了再喝。'],
+      'reportForGuestOwner': ['I brought barley tea.', 'I put away the bookmark.', 'Rain is dripping outside the window.'],
+      'reportForHostOwner': ['I sat under the eaves for a while.', 'Drink when the tea cools.'],
     });
   }, () => 'zh_CN');
   await runner.run(guest: _guest, host: host, gift: VisitGift.tea, note: note);
@@ -42,15 +42,15 @@ void main() {
     final persona = '${'苇' * 57}。';
     final host = SocialCard(
       fishId: 'b',
-      fishName: '芽' * 70,
-      ownerAlias: '青' * 70,
+      fishName: 'sprout' * 70,
+      ownerAlias: 'cyan' * 70,
       publicPersona: '$persona\n${'风' * 200}\n${'叶' * 200}',
-      tags: [family * 13, accent * 14, '听雨', '第四枚'],
+      tags: [family * 13, accent * 14, 'Listening to Rain', 'Fourth one'],
       greetingLine: family * 31,
     );
     for (final data in await _hostSeenByModel(host)) {
       expect(data['publicPersona'], persona);
-      expect(data['tags'], [family * 12, accent * 12, '听雨']);
+      expect(data['tags'], [family * 12, accent * 12, 'Listening to Rain']);
       expect(data['greetingLine'], family * 30);
       expect(data['fishName'], host.fishName);
       expect(data['ownerAlias'], host.ownerAlias);
@@ -60,8 +60,8 @@ void main() {
   test('published fields at the exact grapheme limits keep all of their text', () async {
     final host = SocialCard(
       fishId: 'b',
-      fishName: '芦',
-      ownerAlias: '阿苗',
+      fishName: 'reed',
+      ownerAlias: 'Ah Miao',
       publicPersona: family * 60,
       tags: [accent * 12, '🫖', '🌾'],
       greetingLine: family * 30,

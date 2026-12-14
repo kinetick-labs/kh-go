@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/motion.dart';
 
-/// 全 App 弹对话框的唯一入口,用法和 [showDialog] 一样。
+/// The only entry point for showing dialogs app-wide; usage is the same as [showDialog].
 ///
-/// 标准档就是 [showDialog]。灵动档([AppMotion.fluid])下对话框带一点回弹地弹出来,
-/// 收起时快速缩小淡出;只多一个缩放,不多离屏层。
+/// The standard tier is just [showDialog]. In the fluid tier ([AppMotion.fluid]), the dialog pops out with a bit of bounce,
+/// Quickly shrink and fade out when collapsing; only one extra scale, no extra offscreen layer.
 Future<T?> showAppDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -36,7 +36,7 @@ Future<T?> showAppDialog<T>({
     animationStyle: AnimationStyle(
       duration: AppMotion.popCurve.duration,
       reverseDuration: AppMotion.quick,
-      // 这是路由整体的淡入:弹簧要走满,淡入不用等它。
+      // This is the route's overall fade-in: the spring must complete, but the fade-in doesn't need to wait for it.
       curve: const Interval(0, 0.35, curve: Curves.easeOut),
       reverseCurve: Curves.easeOut,
     ),

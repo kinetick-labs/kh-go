@@ -220,7 +220,7 @@ test('native memory ownership is not cleared by an unconfirmed native retirement
   assert.equal(closed.retirement.native.joined, false); assert.equal(closed.nativeMemoryRelease, 'process-exit');
 });
 
-// 重新安装 Linux. A retained instance of this fixture's own asset generation,
+// Reinstall Linux. A retained instance of this fixture's own asset generation,
 // installed and cleanly closed by an independent owner on the same root.
 async function retained(t, f, mutate) {
   const seed = await ownerFixture(t), owner = seed.createOwner({ directory: f.data }), { active } = await owner.install();

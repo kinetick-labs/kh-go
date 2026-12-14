@@ -75,7 +75,7 @@ try {
           assert.equal(request.params.name, 'screen');
           assert.deepEqual(request.params.arguments, {});
           phoneCalls++;
-          result = { content: [{ type: 'text', text: 'OWN_SCREEN_IMAGE 中文🙂' },
+          result = { content: [{ type: 'text', text: 'OWN_SCREEN_IMAGE Chinese🙂' },
             { type: 'image', mimeType: 'image/png', data: png.toString('base64') }] };
         } else {
           socket.write(JSON.stringify({ jsonrpc: '2.0', id: request.id, error: { code: -32601, message: 'Method not found' } }) + '\n');
@@ -143,7 +143,7 @@ try {
             return;
           }
           frames.push({ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
-            { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: messages.length === 2 ? '旧版已收到自有截图🙂' : '新版续聊保留截图🙂' } });
+            { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: messages.length === 2 ? 'Old version received its own screenshot🙂' : 'New version continued chat keeps screenshots🙂' } });
         }
         frames.push({ type: 'content_block_stop', index: 0 },
           { type: 'message_delta', delta: { stop_reason: first ? 'tool_use' : 'end_turn', stop_sequence: null }, usage: { output_tokens: 5 } },
@@ -181,7 +181,7 @@ try {
         Object.assign(env, { HOME: home, DSH_HOME: home, DSH_TELEMETRY_DISABLED: '1', OWN_MODEL_FIXTURE_KEY: 'synthetic-local-only' });
         child = spawn(process.execPath, [join(generation === 'old' ? oldPrefix : prefix, 'node_modules/@deepseek-ai/dsh/lib/bin.js'), 'headless',
           '--patch', patchFile, '--patch', phonePatch, '--json', ...(sessionId ? ['--session-id', sessionId] : []),
-            generation === 'old' ? '旧版读取自有测试截图一次。' : '新版根据已保存截图继续，不要重新调用工具。'],
+            generation === 'old' ? 'The old version reads its own test screenshot once.' : 'The new version continues from the saved screenshot; do not call the tool again.'],
           { cwd: workspace, env, stdio: ['ignore', 'pipe', 'pipe'] });
         let stdout = '', stderr = '';
         child.stdout.setEncoding('utf8'); child.stderr.setEncoding('utf8');
@@ -217,7 +217,7 @@ try {
         assert.ok(final);
         assert.equal(events.filter(event => event.type === 'final').length, 1);
         if (!shouldFail) {
-          assert.equal(final.text, generation === 'old' ? '旧版已收到自有截图🙂' : '新版续聊保留截图🙂');
+          assert.equal(final.text, generation === 'old' ? 'Old version received its own screenshot🙂' : 'New version continued chat keeps screenshots🙂');
           assert.deepEqual(generation === 'old' ? events.find(event => event.phase === 'turn_end').reason : final.reason, { kind: 'completed' });
         } else {
           assert.equal(final.reason.kind, 'error');

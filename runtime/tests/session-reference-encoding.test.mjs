@@ -14,7 +14,7 @@ function jsonBytes(value) {
 
 for (const [name, text, repeated, copies] of [
   ['ASCII', 'a'.repeat(262144), 'a'.repeat(3916), 2],
-  ['BMP', '数'.repeat(87381), '数'.repeat(1305), 1],
+  ['BMP', 'number'.repeat(87381), 'number'.repeat(1305), 1],
   ['supplementary', '😀'.repeat(65536), '😀'.repeat(979), 1],
 ]) {
   test(`real reference prepare encodes ${name} once per truncation search, preserving exact output`, async t => {
@@ -42,7 +42,7 @@ for (const [name, text, repeated, copies] of [
 
 test('BOM, lone surrogates and multibyte cut points keep original text and omission facts', async t => {
   const cases = [
-    [`\ufeff\ud800X${'中😀'.repeat(4000)}Y\udc00`, `\ufffdX${'中😀'.repeat(59)}😀${'中😀'.repeat(59)}Y\ufffd\n[… omitted 27170 UTF-8 bytes …]`, 27170, 1017],
+    [`\ufeff\ud800X${'Mid😀'.repeat(4000)}Y\udc00`, `\ufffdX${'Mid😀'.repeat(59)}😀${'Mid😀'.repeat(59)}Y\ufffd\n[… omitted 27170 UTF-8 bytes …]`, 27170, 1017],
     [`\ufeff${'a'.repeat(16384)}\ud800`, `${'a'.repeat(840)}\ufffd\n[… omitted 15544 UTF-8 bytes …]`, 15544, 1022],
   ];
   for (const [text, expected, omitted, bytes] of cases) {

@@ -87,8 +87,8 @@ class ThemeStudioController extends ChangeNotifier {
   /// A clean, override-free canvas so creators can build a theme from scratch without inherited tokens.
   static const blankTemplate = ThemePack(
     id: 'blank-canvas',
-    name: '纯净空白',
-    titleZh: '纯净空白',
+    name: 'Pure blank',
+    titleZh: 'Pure blank',
     titleEn: 'Blank Canvas',
     description: 'Clean default surfaces with no pre-filled overrides.',
   );
@@ -533,7 +533,7 @@ class ThemeStudioController extends ChangeNotifier {
     } on ThemeImportException catch (e) {
       fail(themeImportProblemText(e, english: AppLocale.isEnglish));
     } on Object {
-      fail(_t('读取图片失败。', 'Could not read the image.'));
+      fail(_t('Failed to read the image.', 'Could not read the image.'));
     }
   }
 
@@ -541,7 +541,7 @@ class ThemeStudioController extends ChangeNotifier {
   void useImage(ThemeImageSlot slot, Uint8List bytes) {
     // The stored name takes the type the bytes really are, whatever the picked file was called.
     final extension = themeImageExtensions.where((e) => themeImageHeaderMatches('x$e', bytes)).firstOrNull;
-    if (extension == null) return fail(_t('这不是 PNG、WebP 或 GIF 图片。', 'Not a PNG, WebP or GIF image.'));
+    if (extension == null) return fail(_t('This is not a PNG, WebP or GIF image.', 'Not a PNG, WebP or GIF image.'));
     final name = '${slot.stem}$extension';
     try {
       ThemePackValidator.validateParts(
@@ -590,13 +590,13 @@ class ThemeStudioController extends ChangeNotifier {
     } on ThemeImportException catch (e) {
       fail(themeImportProblemText(e, english: AppLocale.isEnglish));
     } on Object {
-      fail(_t('读取字体失败。', 'Could not read the font.'));
+      fail(_t('Failed to read the font.', 'Could not read the font.'));
     }
   }
 
   /// Makes [bytes], picked as the file [pickedName], the font of [role].
   Future<void> useFont(ThemeFontRole role, String pickedName, Uint8List bytes) async {
-    if (!isValidThemeFontBytes(bytes)) return fail(_t('这不是有效的 TTF/OTF 字体。', 'Not a valid TTF/OTF font.'));
+    if (!isValidThemeFontBytes(bytes)) return fail(_t('This is not a valid TTF/OTF font.', 'Not a valid TTF/OTF font.'));
     final extension = String.fromCharCodes(bytes.sublist(0, 4)) == 'OTTO' ? '.otf' : '.ttf';
     final stem = pickedName
         .replaceFirst(RegExp(r'\.[^.]*$'), '')
@@ -656,10 +656,10 @@ class ThemeStudioController extends ChangeNotifier {
   /// What stops a save, in the user's words; null when the draft can go to the library.
   String? get saveBlocker {
     final pack = forSave;
-    if (pack.name.isEmpty) return _t('请填写主题名称。', 'Please enter a theme name.');
+    if (pack.name.isEmpty) return _t('Please enter a theme name.', 'Please enter a theme name.');
     if (!isValidThemeId(pack.id) || ThemePack.builtInById(pack.id) != null) {
       return _t(
-        '主题 ID 只能用小写字母、数字和连字符，且不能和内置主题重名。',
+        'Theme ID may only use lowercase letters, digits and hyphens, and must not clash with a built-in theme.',
         'The ID takes lower-case letters, digits and hyphens, and cannot be a built-in theme\'s.',
       );
     }
@@ -672,15 +672,15 @@ class ThemeStudioController extends ChangeNotifier {
     final empty = pack.emptyState;
     final drawsGlyph = empty.heroStyle == ThemeHeroStyle.glyph || empty.heroStyle == ThemeHeroStyle.seal;
     if (drawsGlyph && empty.heroGlyph == null) {
-      return _t('文字和印章样式要先填 1–4 个字。', 'The glyph and seal styles need 1–4 characters.');
+      return _t('The wordmark and seal styles need 1–4 characters first.', 'The glyph and seal styles need 1–4 characters.');
     }
     if (empty.heroStyle == ThemeHeroStyle.customImage && empty.heroImage == null) {
-      return _t('请先选一张主视觉图。', 'Pick a hero image first.');
+      return _t('Please choose a key visual first.', 'Pick a hero image first.');
     }
     final missing = missingAssets;
     if (missing.isNotEmpty) {
       return _t(
-        '还缺素材文件：${missing.join('、')}。请在用到它的地方重新选一个。',
+        '还缺素材文件：${missing.join('、')}. Please pick a new one wherever it is used.',
         'Missing files: ${missing.join(', ')}. Pick them again where they are used.',
       );
     }

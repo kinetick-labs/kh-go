@@ -54,7 +54,7 @@ for (const damage of cases) test(`attachment ${damage}: recorded diagnostic and 
     const buffers = []; for await (const b of req) buffers.push(b);
     requests.push(JSON.parse(Buffer.concat(buffers)));
     res.writeHead(200, { 'content-type': 'text/event-stream' });
-    res.end(chunk({ content: '文字请求完成' }) + chunk({}, 'stop') + 'data: [DONE]\n\n');
+    res.end(chunk({ content: 'Text request completed' }) + chunk({}, 'stop') + 'data: [DONE]\n\n');
   });
   server.listen(0, '127.0.0.1'); await once(server, 'listening');
   const dispatcher = createHttpDispatcher({ proxyEnv: {}, bodyTimeout: 1000, headersTimeout: 1000 });

@@ -1,10 +1,10 @@
 // One installed row, opened: what this phone knows about it, what is wrong
-// with it in plain words, and 更新 / 卸载 (docs/design/workshop.md).
+// with it in plain words, and Update / Uninstall (docs/design/workshop.md).
 //
 // Everything shown comes from the local record (the receipt) plus whatever
 // the public catalogue added to the row; a row without a trusted receipt
 // shows its local id and its problem, nothing guessed. The sheet does the
-// asking (卸载 is confirmed here) and hands the choice back; the list is the
+// asking (Uninstall is confirmed here) and hands the choice back; the list is the
 // one that calls the controllers.
 
 import 'dart:async';
@@ -31,14 +31,14 @@ sealed class WorkshopInstalledChoice {
   const WorkshopInstalledChoice();
 }
 
-/// 更新: open [entry]'s detail, where installing is done.
+/// Update: open [entry]'s detail, where installing is done.
 class WorkshopInstalledUpdate extends WorkshopInstalledChoice {
   const WorkshopInstalledUpdate(this.entry);
 
   final WorkshopEntry entry;
 }
 
-/// 卸载, already confirmed: [local] is the row's own object, to be passed on
+/// Uninstall, already confirmed: [local] is the row's own object, to be passed on
 /// as it is.
 class WorkshopInstalledUninstall extends WorkshopInstalledChoice {
   const WorkshopInstalledUninstall(this.local);

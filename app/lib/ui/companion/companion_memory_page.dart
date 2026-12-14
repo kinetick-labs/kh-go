@@ -42,7 +42,7 @@ class CompanionMemoryPage extends ConsumerStatefulWidget {
 class _CompanionMemoryPageState extends ConsumerState<CompanionMemoryPage> {
   bool _busy = false;
 
-  /// 从通知看到的: only her notes from notifications, with where each came from.
+  /// Seen from notifications: only her notes from notifications, with where each came from.
   bool _fromNotices = false;
 
   /// Why she can't save new memories on her own right now; null while she can.
@@ -237,7 +237,7 @@ class _CompanionMemoryPageState extends ConsumerState<CompanionMemoryPage> {
     await _write((store) => store.clearNoticeMemories());
   }
 
-  /// 微信 · 11月23日 14:05 for a note from a notification; null for any other card.
+  /// WeChat · Nov 23 14:05 for a note from a notification; null for any other card.
   String? _noticeSource(MemoryRow row) {
     if (row['source'] case {'kind': 'notice', 'app': final String app, 'observed_at_ms': final int at}) {
       final local = DateTime.fromMillisecondsSinceEpoch(at).toLocal();

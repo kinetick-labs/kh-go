@@ -28,7 +28,7 @@ The bottom bar has five tabs:
 
 - **How she talks** and **Her model**:
   - **Light**: chat only, calling DeepSeek directly with the API key saved in Settings (no local engine needed). History stays on this phone, and **Start over** begins fresh. Unavailable if signed in with a DeepSeek account without a saved API key.
-  - **Full**: runs as a dedicated conversation on the active host's DSH (kept out of the main chat list). Supports host tools and third-party providers configured on the local engine (switch under **Her model**, or adopt an existing bound chat); actions ask you first. **Start over** archives the old chat and starts clean.
+  - **Full**: runs as a dedicated conversation on the active host's KH Go (kept out of the main chat list). Supports host tools and third-party providers configured on the local engine (switch under **Her model**, or adopt an existing bound chat); actions ask you first. **Start over** archives the old chat and starts clean.
   - Defaults to **Full** while a host is connected and **Light** otherwise.
 - **Her voice**: open under the **Her** tab and enable **Let her speak** (mutes immediately when you type or speak). On HarmonyOS she uses **The phone's own** offline voice (DeepSeek, external speech services and voice cloning are not available yet); test with **Preview**.
 - Persona, bond and pace: edit her name, what she calls you and her full persona (with **Reset**) under **Her**; **You two** tracks closeness; **How often she speaks up** sets spontaneous prompts and other-chat alerts (**Now and then** by default, or **Often**, **Chatty** or **Quiet**).

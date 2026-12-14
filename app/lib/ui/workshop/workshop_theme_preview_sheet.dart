@@ -30,7 +30,7 @@ import '../theme/theme.dart';
 import 'workshop_text.dart';
 
 /// Opens the temporary theme preview sheet for [entry].
-/// Returns `true` if the user chose "直接安装 / Install now", else `null`.
+/// Returns `true` if the user chose "Direct install / Install now", else `null`.
 Future<bool?> showWorkshopThemePreviewSheet(
   BuildContext context,
   WorkshopEntry entry, {

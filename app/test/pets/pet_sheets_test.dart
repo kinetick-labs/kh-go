@@ -39,7 +39,7 @@ const _anim = PetAnimation(
 
 const _pack = PetPack(
   id: 'user-cat',
-  name: '小猫',
+  name: 'Little Cat',
   canvas: Size(8, 8),
   anchorX: 4,
   baseline: 8,

@@ -6,13 +6,13 @@
 
 ## 0.3.2 — 2026-12-12
 
-- Accept DSH `0.3.0-alpha.1` and later `0.3.x` hosts while preserving the two existing old-host baselines. Include the matching Cordis and Schemastery versions.
+- Accept KH Go `0.3.0-alpha.1` and later `0.3.x` hosts while preserving the two existing old-host baselines. Include the matching Cordis and Schemastery versions.
 - Prepare headless tests from the pinned 0.3 runtime lock and select its public native tool registry. Keep the old host preparation and lifecycle paths.
 - Keep the existing media runtime source and protocol. Package publication and market updates follow the verified release process.
 
 ## 0.3.0 — unreleased (updated 2026-11-07)
 
-- Support the exact DSH `0.2.1-rc.4` and `0.2.2-rc.1` versions, with the matching Cordis/Schemastery versions. Preserve upstream job ownership and storage cleanup fixes.
+- Support the exact KH Go `0.2.1-rc.4` and `0.2.2-rc.1` versions, with the matching Cordis/Schemastery versions. Preserve upstream job ownership and storage cleanup fixes.
 - Verify both versions using their existing pinned runtime locks, the real host compatibility evaluator, and headless image/video sessions. Wait for actual video settlement rather than a fixed post-download delay. Preserve the explicit native executor selection for rc.1; only rc.4 uses the legacy tools mode.
 
 - Publish eight provider presets in `data/models.json` (`presets[]`), carried to the App through the existing services catalog metadata: Ark, Alibaba Model Studio, SiliconFlow, OpenAI and Gemini image/video templates with their profile, API root, response format, model list and shared `keyGroup`.
@@ -28,9 +28,9 @@
 
 ## 0.2.0 — 2026-10-31
 
-- Prepare public package `@ccch1mneyyy/dsh-media`; keep settings namespace `dsh-media` and frozen media metadata v1. Add DSH Go compatibility manifest for app 1.0.2.
+- Prepare public package `@ccch1mneyyy/dsh-media`; keep settings namespace `dsh-media` and frozen media metadata v1. Add KH Go compatibility manifest for app 1.0.2.
 - Add verified native Ark, Alibaba and SiliconFlow image/video adapters; preserve OpenAI and Gemini-compatible image generation. Enable one-reference edits where supported.
-- Run video producers through DSH rc.4 jobs with completion delivery, bounded MP4 downloads, actual file metadata and provider-confirmed cancellation where available.
+- Run video producers through KH Go rc.4 jobs with completion delivery, bounded MP4 downloads, actual file metadata and provider-confirmed cancellation where available.
 - Persist paid task identity and explicit session-bound `resume_media` recovery without another create request, including settlement-before-output crash recovery.
 - Connect the existing durable budget ledger and explicit per-request approval for unknown prices. Local reservations are not a provider billing cap.
 - Pin approved workspace references; reject FIFOs, symlinks and replaced files. Preflight media metadata before paid submission and distinguish unknown submission / remote continuation from confirmed cancellation.

@@ -3,25 +3,25 @@ package io.github.ccch1mneyyy.dsh_app.phone.a11y
 /**
  * What an action may honestly say about the screen after it.
  *
- * The one rule: **缺少观测依据不等于界面没变**。Empty fingerprints on both sides, or a screen
+ * The one rule: **lack of observable evidence does not mean the UI did not change**. Empty fingerprints on both sides, or a screen
  * whose content is filtered (see [TreeCapture] `unreadableWindowTitle`), mean "cannot verify" —
- * saying 「没有明显变化」 there makes the model retry an action that already worked, and saying
- * 「可能已经到头了」 after a scroll makes it give up on a list it never reached the end of.
+ * saying "no obvious change" there makes the model retry an action that already worked, and saying
+ * "it may already be at the end" after a scroll makes it give up on a list it never reached the end of.
  */
 internal object ScreenVerdict {
-    const val UNCHANGED = "界面没有明显变化。"
-    const val SCROLL_END = "内容没有变化，可能已经到头了。"
+    const val UNCHANGED = "The interface has no obvious change."
+    const val SCROLL_END = "Content hasn't changed; you may have reached the end."
     // l10n:keep agent screen result
-    const val UNVERIFIABLE = "（动作已提交，但无法验证结果：缺少足够的可读内容，可能受敏感视图策略限制。）"
+    const val UNVERIFIABLE = "(Action submitted, but the result could not be verified: not enough readable content, possibly restricted by the sensitive view policy.)"
     // vivo's calculator: its display EditText always reads "" while the digits change on screen.
     // l10n:keep agent screen result
-    const val UNSEEN_CHANGE = "（读到的文字没变，但这个应用刚报告了界面更新：有些显示（比如计算器的数字屏）读屏读不到，" +
-        "不能据此认为没生效。能截图就截图核对；不能就按计划继续，最后请用户核对。不要直接重复这一步。）"
-    const val KEYBOARD_HIDDEN = "键盘已收起。"
-    const val KEYBOARD_SHOWN = "键盘已弹出。"
+    const val UNSEEN_CHANGE = "(The text read has not changed, but this app just reported a UI update: some displays (such as the calculator's numeric screen) cannot be read by the screen reader," +
+        "Do not conclude from this that it did not take effect. If you can take a screenshot, take one to verify; if not, continue as planned and have the user verify at the end. Do not directly repeat this step.)"
+    const val KEYBOARD_HIDDEN = "Keyboard collapsed."
+    const val KEYBOARD_SHOWN = "Keyboard shown."
 
     /**
-     * The sentence to append after 「已点击…」/「已返回…」. Empty when the tree changed (or the
+     * The sentence to append after "Tapped..."/"Returned...". Empty when the tree changed (or the
      * window insets did) and both screens are readable: the new screen speaks for itself.
      *
      * @param comparable both before and after had readable elements to compare
@@ -68,4 +68,4 @@ internal object ScreenVerdict {
 /** No completed-request receipt: unchanged content is not evidence that scrolling reached its end. */
 internal fun unconfirmedActionNote(comparable: Boolean, changed: Boolean, keyboard: String?): String =
     keyboard ?: if (comparable && changed) "" else
-        "（本次结果仍未确认，请先核对屏幕，不要自动重试。）" // l10n:keep agent result
+        "(This run's result is still unconfirmed; check the screen first and do not retry automatically.)" // l10n:keep agent result

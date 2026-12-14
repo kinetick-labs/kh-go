@@ -7,15 +7,15 @@ import { tmpdir } from 'node:os';
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
 const cases = [
-  ['BOM replacement', '\uFEFFalpha\n中文\n', {command:'str_replace',old_str:'alpha',new_str:'beta'}, '\uFEFFbeta\n中文\n'],
-  ['BOM insertion', '\uFEFFalpha\n中文\n', {command:'insert',insert_line:1,new_str:'beta'}, '\uFEFFalpha\nbeta\n中文\n'],
-  ['plain replacement', 'alpha\n中文\n', {command:'str_replace',old_str:'alpha',new_str:'beta'}, 'beta\n中文\n'],
-  ['plain insertion', 'alpha\n中文\n', {command:'insert',insert_line:1,new_str:'beta'}, 'alpha\nbeta\n中文\n'],
+  ['BOM replacement', '\uFEFFalpha\nChinese\n', {command:'str_replace',old_str:'alpha',new_str:'beta'}, '\uFEFFbeta\nChinese\n'],
+  ['BOM insertion', '\uFEFFalpha\nChinese\n', {command:'insert',insert_line:1,new_str:'beta'}, '\uFEFFalpha\nbeta\nChinese\n'],
+  ['plain replacement', 'alpha\nChinese\n', {command:'str_replace',old_str:'alpha',new_str:'beta'}, 'beta\nChinese\n'],
+  ['plain insertion', 'alpha\nChinese\n', {command:'insert',insert_line:1,new_str:'beta'}, 'alpha\nbeta\nChinese\n'],
   ['double BOM replacement', '\uFEFF\uFEFFalpha\n', {command:'str_replace',old_str:'alpha',new_str:'beta'}, '\uFEFF\uFEFFbeta\n'],
   ['double BOM insertion', '\uFEFF\uFEFFalpha\n', {command:'insert',insert_line:1,new_str:'beta'}, '\uFEFF\uFEFFalpha\nbeta\n'],
   ['explicit FEFF replacement remains content', '\uFEFFalpha\n', {command:'str_replace',old_str:'alpha',new_str:'\uFEFFbeta'}, '\uFEFF\uFEFFbeta\n'],
   ['explicit FEFF insertion without original BOM', 'alpha\n', {command:'insert',insert_line:0,new_str:'\uFEFFbeta'}, '\uFEFFbeta\nalpha\n'],
-  ['CRLF is not an LF-only verbatim match', '\uFEFFalpha\r\n中文\r\n', {command:'str_replace',old_str:'alpha\n中文',new_str:'beta'}, '\uFEFFalpha\r\n中文\r\n', true],
+  ['CRLF is not an LF-only verbatim match', '\uFEFFalpha\r\nChinese\r\n', {command:'str_replace',old_str:'alpha\nChinese',new_str:'beta'}, '\uFEFFalpha\r\nChinese\r\n', true],
 ];
 for (const [name, before, args, expected, failure = false] of cases) {
   test(name, {skip: !prefix}, async () => {

@@ -1,12 +1,12 @@
-// 设置 › 主题 › 启动画面 › 调整位置: the picture over the whole screen, as a [LaunchFit.fill]
-// launch screen frames it. Drag to move it, pinch to zoom (it always covers the screen); 完成
+// Settings › Theme › Launch screen › Adjust position: the picture over the whole screen, as a [LaunchFit.fill]
+// launch screen frames it. Drag to move it, pinch to zoom (it always covers the screen); Done
 // keeps the framing.
 //
-//   (×)                                  ( 完成 )
+//   (×) ( Done)
 //
 //               the picture, sharp
 //
-//              ( 拖动、双指缩放 · 复原 )
+//              ( drag, pinch zoom · reset)
 
 import 'dart:async';
 import 'dart:math' as math;

@@ -16,7 +16,7 @@ import '../shell/golden_harness.dart';
 
 final _zh = lookupL10n(AppLocale.en);
 
-String _json(String status, String effect, String evidence, bool dispatched, String code, [String message = '原生说明']) =>
+String _json(String status, String effect, String evidence, bool dispatched, String code, [String message = 'Native description']) =>
     jsonEncode({
       'status': status,
       'effect': effect,
@@ -97,7 +97,7 @@ void main() {
       ToolStatus.failed,
       'Error: ${_json('failed', 'none', 'unknown', true, 'reminder_refused', '系统没有接受提醒：有效提醒已达上限，或这个版本还没开通系统代理提醒。')}',
       _zh.systemActionsNotRun,
-      '系统没有接受提醒：有效提醒已达上限，或这个版本还没开通系统代理提醒。',
+      'The system did not accept the reminder: the valid reminder limit has been reached, or this version has not enabled system proxy reminders.',
       true,
     ),
     (
@@ -105,7 +105,7 @@ void main() {
       ToolStatus.failed,
       'Error: ${_json('failed', 'none', 'unknown', false, 'permission_denied', '系统提醒权限尚未授予；请检查应用签名和提醒权限。')}',
       _zh.systemActionsNotRun,
-      '系统提醒权限尚未授予；请检查应用签名和提醒权限。',
+      'System reminder permission has not been granted; check the app signature and reminder permission.',
       true,
     ),
     (
@@ -159,7 +159,7 @@ void main() {
 
   group('everything else is untouched', () {
     for (final (what, item) in <(String, ToolChatItem)>[
-      ('Android\'s prose', _item(ToolStatus.succeeded, '已打开 微信')),
+      ('Android\'s prose', _item(ToolStatus.succeeded, 'WeChat opened')),
       ('Android\'s JSON of another shape', _item(ToolStatus.succeeded, '{"ok":true,"screen":"x"}')),
       (
         'another tool with the same text',

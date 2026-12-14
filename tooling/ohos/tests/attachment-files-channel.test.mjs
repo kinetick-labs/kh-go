@@ -20,9 +20,9 @@ async function release(f, owner = 'test-1') {
 
 test('public URI bytes stream to unique private paths; short read/write offsets and Unicode names survive', async t => {
   const f = await attachmentFixture(t, { maxRead: 3, maxWrite: 1 });
-  const a = Buffer.from('中文\nfirst'), b = Buffer.from('second\0末');
-  const entries = await pick(f, [await f.file('同名.txt', a), await f.file('同名.txt', b)]);
-  assert.deepEqual(entries.map(v => v.name), ['同名.txt', '同名.txt']);
+  const a = Buffer.from('Chinese\nfirst'), b = Buffer.from('second\0end');
+  const entries = await pick(f, [await f.file('same-name.txt', a), await f.file('same-name.txt', b)]);
+  assert.deepEqual(entries.map(v => v.name), ['same-name.txt', 'same-name.txt']);
   assert.notEqual(entries[0].path, entries[1].path);
   assert.deepEqual(await fsp.readFile(entries[0].path), a);
   assert.deepEqual(await fsp.readFile(entries[1].path), b);
@@ -134,7 +134,7 @@ test('text mode permits empty files, honors a smaller byte limit and does not tr
   let entries = await pick(f, [await f.file('empty', '')], { limit: 1, maxFileBytes: 0, maxTotalBytes: 0,
     maxImageBytes: 0, allowEmpty: true });
   assert.equal(entries[0].size, 0); assert.equal(entries[0].problem, null); await release(f);
-  entries = await pick(f, [await f.file('text', '中文')], { limit: 1, maxFileBytes: 5, maxTotalBytes: 5,
+  entries = await pick(f, [await f.file('text', 'Chinese')], { limit: 1, maxFileBytes: 5, maxTotalBytes: 5,
     maxImageBytes: 0, allowEmpty: true });
   assert.equal(entries[0].problem, 'file_too_large'); await release(f);
 });

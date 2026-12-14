@@ -2,12 +2,12 @@
   "name": "dsh-free-buddy-fix",
   "version": "0.4.0",
   "title": {
-    "zh": "免费 buddy 渠道修复",
+    "zh": "Free buddy channel fix",
     "en": "Free buddy channel fix"
   },
   "summary": {
-    "zh": "修复 DSH 里腾讯 buddy / workbuddy 免费渠道的 400（code 11128）：国内版改写提示词指纹，国际版补齐渠道身份请求头与首条 system。原生面板可查看修复效果。",
-    "en": "Fixes the Tencent buddy and workbuddy free channels in DSH: rewrites the domestic prompt fingerprint and injects the WorkBuddy international channel-identity headers plus a leading system message. A native panel shows the live effect."
+    "zh": "Fixes the 400 (code 11128) on Tencent buddy/workbuddy free channels in KH Go: for the domestic version it rewrites the prompt fingerprint, and for the international version it adds the channel-identity request headers and a leading system message. A native panel shows the fix's effect.",
+    "en": "Fixes the Tencent buddy and workbuddy free channels in KH Go: rewrites the domestic prompt fingerprint and injects the WorkBuddy international channel-identity headers plus a leading system message. A native panel shows the live effect."
   },
   "category": "models",
   "tags": [
@@ -16,7 +16,7 @@
   "keywords": [
     "WorkBuddy",
     "Buddy",
-    "渠道修复",
+    "channel fix",
     "400"
   ],
   "screenshots": [],

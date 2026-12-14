@@ -30,10 +30,10 @@ enum SendMode {
   /// Idle session: starts a turn.
   now,
 
-  /// Joins the running turn at its next step; the work goes on (DSH `steer`).
+  /// Joins the running turn at its next step; the work goes on (KH Go `steer`).
   steer,
 
-  /// Waits for the running turn to finish (DSH `queue`).
+  /// Waits for the running turn to finish (KH Go `queue`).
   queue,
 
   /// Stops the running turn, then starts a new one with this message.
@@ -49,15 +49,15 @@ enum InboxSlot {
   nextTurn,
 }
 
-/// `source.kind`s DSH (0.2.1-rc.4) puts in an agent inbox on its own, through
+/// `source.kind`s KH Go (0.2.1-rc.4) puts in an agent inbox on its own, through
 /// `agent.inject` / `steer` / `followup`: context for the model that the
-/// next turn takes along. DSH Web leaves them out of the chat (it shows only
+/// next turn takes along. KH Go Web leaves them out of the chat (it shows only
 /// `user` interjections), and the transcript hides them once they land, so
 /// they are not drawn while they wait either. `tool-jobs` is not one of them:
 /// it has its own quiet row ([PendingPrompt.isBackgroundTask]). A source the
 /// app does not know keeps the ordinary waiting bubble.
 const engineNoteSources = {
-  // dsh-user-approval: 「权限」 switched (ApprovalService.setPolicy).
+  // dsh-user-approval:  "Permissions"  switched (ApprovalService.setPolicy).
   'user-approval',
   // dsh-plan-mode: plan mode switched on or off (form `notice`).
   'plan-mode',
@@ -86,7 +86,7 @@ const engineNoteSources = {
 /// A prompt the transcript has not echoed yet: sent from this device, or seen
 /// waiting in the agent inbox (sent elsewhere, or before the app restarted).
 ///
-/// DSH only writes `user/message` once the prompt leaves the Agent inbox, which
+/// KH Go only writes `user/message` once the prompt leaves the Agent inbox, which
 /// is immediate when idle but waits for the running turn when queued. The chat
 /// shows these as optimistic bubbles until the matching [UserChatItem]
 /// (same `requestId`) arrives.
@@ -110,7 +110,7 @@ class PendingPrompt {
   final DateTime time;
   final SendMode mode;
 
-  /// What was attached, shown from local bytes until DSH echoes the message.
+  /// What was attached, shown from local bytes until KH Go echoes the message.
   final List<DraftAttachment> attachments;
 
   /// The inbox item id once the Host reports it (for `session/updateQueue`).
@@ -120,7 +120,7 @@ class PendingPrompt {
   final InboxSlot? slot;
 
   /// Its whole content is at hand, so it can be taken out of the inbox and
-  /// sent again (「立即发送」): sent from here, or plain text sent elsewhere.
+  /// sent again ("Send Now"): sent from here, or plain text sent elsewhere.
   final bool resendable;
 
   /// Host producer metadata, independent of the message's role or text.
@@ -136,11 +136,11 @@ class PendingPrompt {
 
   bool get isBackgroundTask => sourceKind == 'tool-jobs';
 
-  /// Context DSH put in the inbox for the model ([engineNoteSources]), not
+  /// Context KH Go put in the inbox for the model ([engineNoteSources]), not
   /// the person's words: it never shows in the chat and is never moved.
   bool get isEngineNote => engineNoteSources.contains(sourceKind);
 
-  /// Written by DSH, not the person: nothing may send, steer or withdraw it.
+  /// Written by KH Go, not the person: nothing may send, steer or withdraw it.
   bool get isAutomatic => isBackgroundTask || isEngineNote;
 
   /// Waiting for the running turn to end.
@@ -249,7 +249,7 @@ class CommandNotice {
     this.text,
   });
 
-  /// DSH `commandId`, or `local-N` until the Host answers.
+  /// KH Go `commandId`, or `local-N` until the Host answers.
   final String id;
 
   /// Registered command name without the slash (`compact`).
@@ -263,7 +263,7 @@ class CommandNotice {
   final bool done;
   final bool success;
 
-  /// The handler's result text (English from DSH's built-in commands).
+  /// The handler's result text (English from KH Go's built-in commands).
   final String? text;
 
   String get key => 'cmd$id';
@@ -361,7 +361,7 @@ class ChatState {
   /// Prompts sent from here and not yet echoed by the transcript.
   final List<PendingPrompt> pending;
 
-  /// "本对话都允许": this client answers every approval of the session with
+  /// 'Allow all for this conversation': this client answers every approval of the session with
   /// allow-once as soon as it arrives. In memory only (reset on app restart).
   final bool autoApprove;
 
@@ -521,7 +521,7 @@ class ChatController extends Notifier<ChatState> {
   final _inboxSeen = <String, DateTime>{};
 
   /// Prompts removed elsewhere or consumed by a finished turn: dropped at
-  /// the next publish unless they are back by then (「改为插话」 removes,
+  /// the next publish unless they are back by then ("Switch to interjection" removes,
   /// then adds).
   final _withdrawn = <String>{};
 
@@ -536,7 +536,7 @@ class ChatController extends Notifier<ChatState> {
   final _delivering = <String>{};
 
   /// Our prompts taken out of the inbox to be sent again ([_takeOut]): their
-  /// bubbles stay, as 「发送中」, until they are back.
+  /// bubbles stay, as "Sending", until they are back.
   final _moving = <String, _ChatOperation>{};
   var _stopAttempt = 0;
   Object _listenOwner = Object();
@@ -558,7 +558,7 @@ class ChatController extends Notifier<ChatState> {
   var _localCommands = 0;
 
   /// A send whose outcome is unknown (the connection dropped mid-call).
-  /// Retrying its draft reuses the request id, which DSH dedups; on iOS a
+  /// Retrying its draft reuses the request id, which KH Go dedups; on iOS a
   /// replacement attachment is a new submission even with the same name.
   ({String content, String requestId})? _unsettled;
 
@@ -1144,7 +1144,7 @@ class ChatController extends Notifier<ChatState> {
     }
   }
 
-  /// "本对话都允许": allows [request] (and anything else pending) once, then
+  /// "Allow for this conversation": allows [request] (and anything else pending) once, then
   /// keeps allowing every new approval of this conversation.
   Future<void> allowAll(ApprovalRequest request) async {
     setAutoApprove(true);
@@ -1200,7 +1200,7 @@ class ChatController extends Notifier<ChatState> {
     final name = trimmed.substring(1, space < 0 ? trimmed.length : space);
     final args = space < 0 ? null : trimmed.substring(space);
     final localId = 'local-${_localCommands++}';
-    // DSH logs command/run before executing, with its own commandId. The
+    // KH Go logs command/run before executing, with its own commandId. The
     // execute response only returns that id after completion, so an optimistic
     // local row cannot be safely paired with a concurrent durable event.
     state = state.copyWith(clearError: true);
@@ -1209,7 +1209,7 @@ class ChatController extends Notifier<ChatState> {
       if (!owner.mounted) return false;
       final id = result.commandId;
       if (id == null) {
-        // Invalid syntax or an unknown name: DSH logs nothing.
+        // Invalid syntax or an unknown name: KH Go logs nothing.
         _commands[localId] = CommandNotice(
           id: localId,
           name: name,
@@ -1361,7 +1361,7 @@ class ChatController extends Notifier<ChatState> {
 
   /// Our pending prompts with their inbox slot, plus prompts waiting in the
   /// inbox that this device didn't send (another client, or before a restart).
-  /// What DSH put there itself for the model ([PendingPrompt.isEngineNote])
+  /// What KH Go put there itself for the model ([PendingPrompt.isEngineNote])
   /// is left out: it is not anyone's message waiting to be sent, and nothing
   /// here may move it.
   List<PendingPrompt> _placePending() {
@@ -1432,7 +1432,7 @@ class ChatController extends Notifier<ChatState> {
   /// empty): the pending bubble, the retry key and the prompt all carry it.
   /// [beforeDeliver] runs once this send has chosen its request id (a retry of
   /// an unsettled send keeps the old one) and before anything goes out, for a
-  /// side channel keyed by that id (伙伴小屋's context). Its failure fails the
+  /// side channel keyed by that id (Companion Cabin's context). Its failure fails the
   /// send like any other; false drops the send quietly.
   Future<bool> send(
     String text, {
@@ -1491,7 +1491,7 @@ class ChatController extends Notifier<ChatState> {
         final go = await beforeDeliver(requestId);
         if (!_currentOperation(operation)) return retire();
         if (!go) {
-          // The caller let it go (伙伴小屋 left this conversation meanwhile):
+          // The caller let it go (Companion Hut left this conversation meanwhile):
           // nothing went out, so nothing waits and nothing failed.
           _pending = List.unmodifiable(_pending.where((p) => p.requestId != requestId));
           state = state.copyWith(pending: _placePending());
@@ -1513,7 +1513,7 @@ class ChatController extends Notifier<ChatState> {
       if (!_currentOperation(operation)) return retire();
       var promptMode = effective == SendMode.steer ? PromptMode.steer : PromptMode.queue;
       String? stopFailed;
-      // Interrupt stops first, then sends: DSH keeps the inbox across a stop
+      // Interrupt stops first, then sends: KH Go keeps the inbox across a stop
       // but only starts the next turn for a prompt that arrives after it (one
       // queued before the stop would wait for whatever is sent next). After
       // the turn has ended, too: an accepted cancel returns while the turn is
@@ -1641,7 +1641,7 @@ class ChatController extends Notifier<ChatState> {
   /// Host, a later stop): its answer can no longer be matched to the bubble.
   /// The optimistic bubble goes with it instead of waiting forever — a Host
   /// that did take the prompt still echoes it, and a send that never went out
-  /// leaves its text to the screen (「没发出去」 hands it back to the composer).
+  /// leaves its text to the screen ( "Not sent"  hands it back to the composer).
   bool _retireSend(String requestId) {
     if (!ref.mounted) return false;
     if (_pending.any((p) => p.requestId == requestId)) {
@@ -1663,7 +1663,7 @@ class ChatController extends Notifier<ChatState> {
   }
 
   /// A message went out: one more turn in the usage statistics (only how
-  /// many), and in today's square of 过去一年的对话 — unless it was to her in
+  /// many), and in today's square of Conversations from the past year — unless it was to her in
   /// the companion room, which counts her lines itself.
   void _sent() {
     if (!ref.mounted) return;
@@ -1825,7 +1825,7 @@ class ChatController extends Notifier<ChatState> {
         fileReceiptIds: files.receipts,
         requestId: requestId,
         mode: mode,
-        // No clientTimeZone: DSH needs an IANA name, which Dart can't provide; the
+        // No clientTimeZone: KH Go needs an IANA name, which Dart can't provide; the
         // local process already runs with TZ set from the device (RuntimeController).
       );
     }
@@ -1895,7 +1895,7 @@ class ChatController extends Notifier<ChatState> {
 
   void dismissNotice() => state = state.copyWith(clearNotice: true);
 
-  /// 「正在停止」 until the turn ends; a turn still going after 10 s gets its
+  /// "Stopping" until the turn ends; a turn still going after 10 s gets its
   /// stop key back.
   void _beginStopping(_ChatOperation operation) {
     operation.stopAttempt = ++_stopAttempt;
@@ -1912,14 +1912,14 @@ class ChatController extends Notifier<ChatState> {
     });
   }
 
-  /// 「正在停止」 is over: the turn ended, or the stop failed ([error]).
+  /// "Stopping" is over: the turn ended, or the stop failed ([error]).
   void _endStopping([String? error]) {
     _stopTimeout?.cancel();
     _stoppingOperation = null;
     state = state.copyWith(stopping: false, error: error);
   }
 
-  /// `session/cancel` behind 「正在停止」; false, with the stop key back and
+  /// `session/cancel` behind "Stopping"; false, with the stop key back and
   /// [failure] in the banner, when it did not go through.
   Future<bool> _stop(_ChatOperation operation, {String? failure}) async {
     if (!_currentOperation(operation)) return false;
@@ -1933,7 +1933,7 @@ class ChatController extends Notifier<ChatState> {
     }
   }
 
-  /// Resolves when 「正在停止」 is over: the stopped turn ended, the stop key
+  /// Resolves when "Stopping" is over: the stopped turn ended, the stop key
   /// came back after ten seconds, or the follow started over. Also when this
   /// build goes away (its listeners and stop timer go with it); the caller's
   /// operation is retired then.
@@ -2059,7 +2059,7 @@ class ChatController extends Notifier<ChatState> {
   bool awaitingPromptOutcome(String requestId) => _unsettled?.requestId == requestId;
 
   /// The stop key. What waits in the inbox then goes right away, as if the
-  /// turn had ended: DSH keeps the inbox across a stop but starts no turn
+  /// turn had ended: KH Go keeps the inbox across a stop but starts no turn
   /// for it, so the last waiting prompt is taken out and put back, which
   /// wakes it with the order unchanged. Resolves to what could not be put
   /// back (the screen returns it to the composer).
@@ -2076,8 +2076,8 @@ class ChatController extends Notifier<ChatState> {
     return _putBack(operation, [last]);
   }
 
-  /// 「立即发送」: stops the running turn so [prompt] goes right away, in its
-  /// place among what else waits (「发送」 does the same for a prompt left
+  /// "Send Now": stops the running turn so [prompt] goes right away, in its
+  /// place among what else waits ("Send" does the same for a prompt left
   /// waiting with no turn running). It is taken out of the inbox first: gone
   /// already means the agent has read it, and nothing is stopped. After the
   /// old turn ends it goes back, which starts the next turn. If the stop
@@ -2449,7 +2449,7 @@ class ChatController extends Notifier<ChatState> {
   }
 
   // ---------------------------------------------------------------------------
-  // Message actions. DSH 0.2.1 cannot edit, regenerate or rewind a session in
+  // Message actions. KH Go 0.2.1 cannot edit, regenerate or rewind a session in
   // place (the log is append-only); branching is `session/fork` at an exact
   // event prefix, and the fork opens as a new conversation.
 
@@ -2470,7 +2470,7 @@ class ChatController extends Notifier<ChatState> {
     _replyIds.clear();
   }
 
-  /// Where "从这里分叉" cuts for [item]: the `turn/end` of the turn it
+  /// Where "Fork from here" cuts for [item]: the `turn/end` of the turn it
   /// closes; null when it is not the last thing of a finished turn (the
   /// official web client's rule).
   int? branchPointAfter(AssistantChatItem item) {
@@ -2480,7 +2480,7 @@ class ChatController extends Notifier<ChatState> {
     return _branchPoints.putIfAbsent(seq, () => forkPointAfterReply(_transcript.eventsFrom(seq), seq));
   }
 
-  /// DSH `message.id` of the durable reply [item] (the feedback target).
+  /// KH Go `message.id` of the durable reply [item] (the feedback target).
   String? replyMessageId(AssistantChatItem item) {
     final seq = item.seq;
     if (seq == null || item.streaming) return null;
@@ -2497,7 +2497,7 @@ class ChatController extends Notifier<ChatState> {
     });
   }
 
-  /// "从这里分叉": a new conversation with everything through [item]'s turn.
+  /// "Fork from Here": a new conversation with everything through [item]'s turn.
   /// Null on failure (the reason is in [ChatState.error]).
   Future<ForkOutcome?> branchAfter(AssistantChatItem item) async {
     final cut = branchPointAfter(item);
@@ -2508,8 +2508,8 @@ class ChatController extends Notifier<ChatState> {
     return _forkAt(cut);
   }
 
-  /// "编辑后重发": a new conversation with everything before [item], so the
-  /// prompt can be rewritten and sent again there (「重新回答」 sends it
+  /// "Edit and resend": a new conversation with everything before [item], so the
+  /// prompt can be rewritten and sent again there ("Answer again" sends it
   /// again as it was). Null on failure; [action] names what failed in the
   /// error banner.
   Future<ForkOutcome?> forkBeforePrompt(UserChatItem item, {String? action}) async {
@@ -2648,7 +2648,7 @@ class _UploadFailed implements Exception {
 final _random = Random.secure();
 
 /// RFC 4122 v4 id for `session/prompt` (lets the echo be matched to the
-/// optimistic bubble; retries with the same id are idempotent on DSH).
+/// optimistic bubble; retries with the same id are idempotent on KH Go).
 String _requestId() {
   final bytes = List<int>.generate(16, (_) => _random.nextInt(256));
   bytes[6] = (bytes[6] & 0x0f) | 0x40;

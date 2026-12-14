@@ -1,6 +1,6 @@
 // The official market's copy on the phone (docs/design/plugin-seams.md):
 // read from the public bucket first, then the Worker; kept six hours without
-// asking, then revalidated with its ETags (304); a pull or 重试 always asks;
+// asking, then revalidated with its ETags (304); a pull or Retry always asks;
 // offline uses the copy. And over real HTTP: a 304, and the 302 that sends
 // released apps from go.chimneys.ai to the bucket.
 
@@ -102,7 +102,7 @@ void main() {
       expect(server.requests, isEmpty);
     });
 
-    test('a pull or 重试 always asks, with the ETags', () async {
+    test('a pull or Retry always asks, with the ETags', () async {
       final server = _Server();
       await fetchOfficialMarket(get: server.get);
       server.requests.clear();
@@ -139,7 +139,7 @@ void main() {
       expect(server.requests, hasLength(2));
     });
 
-    test('the provider: the first read may use the copy, a re-read (pull, 重试) asks', () async {
+    test('the provider: the first read may use the copy, a re-read (pull, Retry) asks', () async {
       final server = _Server();
       await fetchOfficialMarket(get: server.get);
       server.requests.clear();

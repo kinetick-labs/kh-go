@@ -21,7 +21,7 @@ On a phone, tap into the composer, then tap the model under it. On a tablet or w
 
 Tap the plus button next to the composer and choose **Photos**, **Take photo** or **File**. You can attach up to 9 items per message. Under **This chat** in the same panel you can change this chat's **Permissions** and turn **Plan mode** on or off; while phone control is on, **Confirmation** is there too.
 
-- On DSH Remote, **File** appears when the host's Remote plugin supports uploads. The normal 200 MB per-file attachment limit applies, while the host checks its plugin version and network path (Relay/TURN typically allow up to 20 MB). Files upload in chunks to the current chat's working folder and auto-rename on collision without overwriting; if an upload fails, the message is not sent. Older hosts accept images only — update their Remote plugin and reconnect.
+- On KH Go Remote, **File** appears when the host's Remote plugin supports uploads. The normal 200 MB per-file attachment limit applies, while the host checks its plugin version and network path (Relay/TURN typically allow up to 20 MB). Files upload in chunks to the current chat's working folder and auto-rename on collision without overwriting; if an upload fails, the message is not sent. Older hosts accept images only — update their Remote plugin and reconnect.
 - If the current model can't view images, they're sent to the AI as files. Switch to a vision-capable model to let the AI see them.
 
 Tap an image to view it full screen: pinch to zoom up to 8x, or double-tap to zoom to 2.5x and double-tap again to fit. Swipe left or right through images in the same attachment group, reply or tool output; tool image reads also preview inline in the chat stream, with thumbnail strips on folded tool groups and turn summaries. Workspace and web images in a reply form separate groups; while zoomed in, dragging pans instead of swiping. Save and the long-press menu apply to the current picture.
@@ -79,10 +79,10 @@ Steered and queued messages sit at the bottom of the chat where you can **Send n
 
 ## Timeline (task tree and mid-run controls)
 
-On DSH 0.3.0 or newer hosts, multi-step work shows a **Timeline** bar above the composer with the active task title and progress percentage. Tap it to open **Tasks** and **Reports**:
+On KH Go 0.3.0 or newer hosts, multi-step work shows a **Timeline** bar above the composer with the active task title and progress percentage. Tap it to open **Tasks** and **Reports**:
 
 - Inspect the full task tree (**In progress**, **Not started**, **Done**, **Blocked**, **For you to do**, **Still uncertain**) and periodic progress reports.
-- On supporting hosts, **Pause** or **Resume** a single task or the whole plan (DSH stops at a safe checkpoint and keeps progress), adjust **Priority**, or send a **Note** that DSH reads and answers at a safe point.
+- On supporting hosts, **Pause** or **Resume** a single task or the whole plan (KH Go stops at a safe checkpoint and keeps progress), adjust **Priority**, or send a **Note** that KH Go reads and answers at a safe point.
 
 ## Answer questions and approvals
 
@@ -103,7 +103,7 @@ Hold your sent message text and tap **Edit and resend** in the toolbar, or **Mor
 
 ## All features
 
-The round button at the bottom of the chat list opens **All features** for DSH Web features on the phone; see [All features](14-all-features.md).
+The round button at the bottom of the chat list opens **All features** for KH Go Web features on the phone; see [All features](14-all-features.md).
 
 ## Organize the chat list and Days you came by
 
@@ -123,7 +123,7 @@ Swipe right to left over a chat to slide in **Shortcuts** (horizontally scrollab
 With a chat open, the panel shows **Info** and **Plugins** tabs, with terminal and full chat details at the top right:
 
 - **Basics**: full title (tap to rename), time, steps, changed files, output speed (tokens/sec), context use and tokens spent — each number jumps to its tab in chat details. On the Trajectory tab of **Chat details**, finished turns start collapsed with their start time; tap a turn card to jump straight back to that turn in chat, or tap the right-hand arrow to expand its steps.
-- Quick controls: workspace, **Runs on** (choose whether this chat runs commands and reads/writes files on this host or a chosen folder on an SSH host), model, thinking depth, permissions, plan mode, agent preset, host and DSH version; model, thinking depth, permissions and plan mode can be changed right here.
+- Quick controls: workspace, **Runs on** (choose whether this chat runs commands and reads/writes files on this host or a chosen folder on an SSH host), model, thinking depth, permissions, plan mode, agent preset, host and KH Go version; model, thinking depth, permissions and plan mode can be changed right here.
 - GitHub PR tracking: when the workspace is a GitHub repo and its branch has a pull request, a **PR** row shows state (open/draft/closed/merged) and CI status dot. Tap for failed checks (with the rest folded up to 100), review/merge status and Open on GitHub; closed or merged PRs show only while the branch's current commit is in them. Public repos need no sign-in (60 req/hr, 5-minute refresh); private repos can sign in to GitHub (`repo` scope, token kept on device, refreshes every minute and after each turn).
 - Status cards: **Progress** (goal and open to-dos), **Background jobs** (running first; tap for output) and **Subagents** appear when present; tap a card title to open chat details.
 - **Plugins**: holds all plugin panels (switch along the top when there are several), with your shortcut entries at the bottom.

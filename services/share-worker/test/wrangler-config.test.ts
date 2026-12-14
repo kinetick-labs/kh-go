@@ -17,7 +17,7 @@ const original = {
   durable_objects: { bindings: [{ name: 'BLIND_MAILBOX', class_name: 'BlindMailbox' }] },
   migrations: [{ tag: 'v5', new_sqlite_classes: ['BlindMailbox', 'FishMailQuota'] }],
   analytics_engine_datasets: [{ binding: 'USAGE_V4', dataset: 'local_usage_v4' }],
-  vars: { WINDOWS_PATH: 'C:\\Users\\名字\\folder with spaces\\,}file', URL: 'https://example.test/a/*literal*/,]' },
+  vars: { WINDOWS_PATH: 'C:\\Users\\name\\folder with spaces\\,}file', URL: 'https://example.test/a/*literal*/,]' },
 };
 
 function fixture() {

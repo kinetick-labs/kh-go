@@ -140,7 +140,7 @@ class PhoneTaskSessionsTest {
             caller.interrupt()
             val out = result.get(5, TimeUnit.SECONDS)
             assertTrue(out.isError)
-            assertEquals("本次手机调用被中断。请先核对回执和当前状态，不要自动重试。", out.text)
+            assertEquals("This phone call was interrupted. Please check the receipt and current state first; do not retry automatically.", out.text)
             assertEquals(1L, calls.get())
             assertTrue(legacy.isCurrent(owner))
             assertFalse(legacy.isStopped())
@@ -276,7 +276,7 @@ class PhoneTaskSessionsTest {
             if (interrupt) caller.interrupt() else time.addAndGet(PhoneCore.PAUSE_WAIT_MS)
             val out = result.get(5, TimeUnit.SECONDS)
             assertTrue(out.isError)
-            if (interrupt) assertEquals("原任务或本次调用已失效，本次操作没有继续执行。", out.text)
+            if (interrupt) assertEquals("The original task or this call is no longer valid; this operation was not continued.", out.text)
             else assertEquals(PhoneTasks.PAUSE_TIMEOUT_MESSAGE, out.text)
             assertEquals(0, appLists)
             assertTrue(tasks.isCurrent(owner))
@@ -1156,10 +1156,10 @@ class PhoneTaskSessionsTest {
         val a = task("A")
         sessions.stop(a, "user")
         time.addAndGet(10 * 60_000)
-        assertTrue(invoke("A", "2").isError) // 本轮未结束，时间过去也不放行。
+        assertTrue(invoke("A", "2").isError) // This round is not over; time passing does not let it through.
         end("A")
-        assertFalse(invoke("A", "2").isError) // 下一轮恢复。
-        assertTrue(invoke("A", "1").isError) // 已结束的 run 不会被重开。
+        assertFalse(invoke("A", "2").isError) // Restore next round.
+        assertTrue(invoke("A", "1").isError) // Finished runs will not be reopened.
     }
 
     @Test fun duplicateSkillFinishForEarlierRunCannotClearSuccessorStop() {
@@ -1180,7 +1180,7 @@ class PhoneTaskSessionsTest {
         assertTrue(record.tasks.isStopped())
         assertTrue(invoke("A", "2").isError)
         end("A")
-        assertFalse(record.tasks.isStopped()) // cancelPending 清掉停止 hold。
+        assertFalse(record.tasks.isStopped()) // cancelPending clears the stop hold.
         assertFalse(invoke("A", "2").isError)
     }
 
@@ -1554,7 +1554,7 @@ class PhoneTaskSessionsTest {
             end("main") // notify the actual wait; BACKGROUND still belongs to its original task.
             val timedOut = result.get(5, TimeUnit.SECONDS)
             assertTrue(timedOut.isError)
-            assertTrue(timedOut.text.contains("30 秒"))
+            assertTrue(timedOut.text.contains("30 seconds"))
             assertTrue(task("open").resourcesReleased)
             assertTrue(task("open").waitingScreens.isEmpty())
             // The expired compound request did not inherit the just-released MAIN.
@@ -1574,7 +1574,7 @@ class PhoneTaskSessionsTest {
             time.addAndGet(30_001)
             // A metadata run completes and notifies the registry without freeing either screen.
             assertFalse(invoke("wake").isError)
-            assertTrue(result.get(5, TimeUnit.SECONDS).text.contains("30 秒"))
+            assertTrue(result.get(5, TimeUnit.SECONDS).text.contains("30 seconds"))
             assertFalse(task("A").resourcesReleased)
             assertEquals(originalId, task("A").resourceTaskId)
             val cWaiting = CountDownLatch(1)
@@ -1603,7 +1603,7 @@ class PhoneTaskSessionsTest {
             assertTrue(waiting.await(5, TimeUnit.SECONDS))
             val rejected = pool.submit<ToolOutput> { openBackground("B") }.get(5, TimeUnit.SECONDS)
             assertTrue(rejected.isError)
-            assertTrue(rejected.text.contains("等待环"))
+            assertTrue(rejected.text.contains("Waiting ring"))
             assertFalse(task("A").resourcesReleased)
             assertFalse(task("B").resourcesReleased)
             assertTrue(task("B").waitingScreens.isEmpty())
@@ -1873,10 +1873,10 @@ class PhoneTaskSessionsTest {
         sessions.stop(task("A"), "user A"); sessions.stop(b, "user B")
         end("A")
         time.addAndGet(120_000)
-        // A 的那一轮已被 host 结束：停止不再拦下一轮，已结束的旧 run 也不会重开。
+        // A's turn has already been ended by the host: stop no longer blocks the next turn, and a finished old run won't restart.
         assertFalse(invoke("A", "next").isError)
         assertTrue(invoke("A", "1").isError)
-        // B 的停止还没结束：必须显式 resume 才能继续。
+        // B's stop has not finished yet: an explicit resume is required to continue.
         assertTrue(invoke("B", "next").isError)
         assertTrue(sessions.resume(b))
         assertFalse(invoke("B", "next").isError)
@@ -1940,7 +1940,7 @@ class PhoneTaskSessionsTest {
     private fun openApp(session: String, pkg: String, background: Boolean = true): ToolOutput =
         sessions.run(admit(session), PhoneToolCatalog.OPEN, mapOf("app" to pkg, "background" to background))
 
-    private val recoveryNotice = "计划参数已调整：plan.steps[0]：已忽略 1 个未知字段（[\"extra\"]）"
+    private val recoveryNotice = "Plan parameters adjusted: plan.steps[0]: ignored 1 unknown field ([\"extra\"])"
     private fun recoveryArgs(action: Map<String, Any?> = mapOf("do" to "key", "key" to "back"),
                              recover: Boolean = true, screen: String = "main") =
         mapOf("screen" to screen, "steps" to listOf(action + if (recover) mapOf("extra" to "ignored-value") else emptyMap()))
@@ -1963,7 +1963,7 @@ class PhoneTaskSessionsTest {
             val output = sessions.run(admit(session), PhoneToolCatalog.RUN,
                 recoveryArgs(recover = recover, screen = "background"))
             assertAdmissionRefusal(output, "fixture background unavailable", recover)
-            assertEquals(if (recover) listOf(recoveryNotice.substringAfter("计划参数已调整：")) else emptyList<String>(),
+            assertEquals(if (recover) listOf(recoveryNotice.substringAfter("Plan parameters adjusted:")) else emptyList<String>(),
                 recordedPlans.last().warnings)
             assertEquals(PlanOutcome.STOPPED, recordedPlans.last().outcome)
             assertTrue(task(session).resourcesReleased)
@@ -2058,7 +2058,7 @@ class PhoneTaskSessionsTest {
             assertTrue(entered.await(5, TimeUnit.SECONDS))
             time.addAndGet(PhoneCore.MAX_TOTAL_MS)
             val expired = sessions.expire(admitted)
-            assertFalse(expired.text.contains("计划参数已调整"))
+            assertFalse(expired.text.contains("Plan parameters adjusted"))
             assertEquals(1, task("late").pending)
             assertTrue(task("late").running)
             release.countDown()
@@ -2080,7 +2080,7 @@ class PhoneTaskSessionsTest {
         assertEquals(PlanOutcome.DONE, result.outcome)
         assertEquals(1, result.steps.size)
         assertTrue(result.steps.single().completed)
-        assertEquals(1, Regex("计划参数已调整：").findAll(output.text).count())
+        assertEquals(1, Regex("Plan parameters adjusted:").findAll(output.text).count())
         assertEquals(result.toJson(), recordedPlans.single().toJson())
         assertEquals(1L, actions.get())
         assertEquals(0L, reads.get())
@@ -2092,7 +2092,7 @@ class PhoneTaskSessionsTest {
         time.addAndGet(PhoneCore.MAX_TOTAL_MS)
         val output = sessions.run(admitted, PhoneToolCatalog.RUN, recoveryArgs())
         assertTrue(output.isError)
-        assertFalse(output.text.contains("计划参数已调整"))
+        assertFalse(output.text.contains("Plan parameters adjusted"))
         assertNull(output.nativePlanResult)
         assertTrue(recordedPlans.isEmpty())
         assertEquals(0L, actions.get())
@@ -2366,7 +2366,7 @@ class PhoneTaskSessionsTest {
         assertTrue(waiting.await(5, TimeUnit.SECONDS))
         time.addAndGet(30_001)
         val out = b.get(5, TimeUnit.SECONDS)
-        assertTrue(out.isError); assertTrue(out.text.contains("屏幕或应用"))
+        assertTrue(out.isError); assertTrue(out.text.contains("Screen or app"))
         assertEquals(setOf(identity), task("A").heldApps)
         assertTrue(task("B").heldApps.isEmpty())
     }
@@ -2475,7 +2475,7 @@ class PhoneTaskSessionsTest {
         val f = backgroundReplay("empty")
         val result = sessions.runReplay(admit("empty"), f.selection, f.selections, f.outcomes)
         assertTrue(result.isError)
-        assertTrue(result.text.contains("原任务没有已就绪"))
+        assertTrue(result.text.contains("Original task is not ready"))
         assertEquals(0L, backgroundPreparations.get())
         assertEquals(0L, actions.get())
         assertNull(lastOpenedDriver)
@@ -2518,7 +2518,7 @@ class PhoneTaskSessionsTest {
         val next = backgroundReplay("A", "2")
         val rejected = sessions.runReplay(admit("A", "2"), next.selection, next.selections, next.outcomes)
         assertTrue(rejected.isError)
-        assertTrue(rejected.text.contains("原任务没有已就绪"))
+        assertTrue(rejected.text.contains("Original task is not ready"))
         assertEquals(opensBefore, backgroundPreparations.get())
         assertTrue(task("A", "2").heldApps.isEmpty())
     }

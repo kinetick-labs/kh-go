@@ -51,7 +51,7 @@ void main() {
   test('pack digest preserves raw manifest bytes and canonical path framing', () {
     final asset = Uint8List(65537)..last = 255;
     final entries = [
-      ArchiveFile.bytes('资源.bin', asset),
+      ArchiveFile.bytes('resource.bin', asset),
       ArchiveFile.string('pack.json', '\uFEFF{"formatVersion":1,"packId":"demo","packVersion":"1"}\n'),
       ArchiveFile.bytes('a/empty', Uint8List(0)),
     ];

@@ -123,7 +123,7 @@ void main() {
     Timer(const Duration(seconds: 3), () => waiting.complete(response));
     await tester.pump(const Duration(milliseconds: 16));
     expect(find.text('A Model 0'), findsOneWidget);
-    expect(find.textContaining('更新中'), findsOneWidget);
+    expect(find.textContaining('Updating'), findsOneWidget);
     await tester.tap(find.text('A Model 0'));
     expect(picks, 0, reason: 'stale display rows do not select a model');
     await tester.tap(find.text('Secondary'));
@@ -163,7 +163,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 16));
     await tester.pump();
     expect(find.widgetWithText(BundleTile, 'plugin-0'), findsOneWidget);
-    expect(find.textContaining('离线'), findsWidgets);
+    expect(find.textContaining('Offline'), findsWidgets);
     expect(tester.widget<Switch>(find.byType(Switch).first).onChanged, isNull);
     c.read(switchConnectionProvider.notifier).set(other.connection);
     c.read(installedPluginsProvider.future);
@@ -266,7 +266,7 @@ void main() {
     final workspace = Workspace(
       workspaceId: 'w',
       path: '/project',
-      title: '研究工作区',
+      title: 'Research Workspace',
       sessionIds: [for (var i = 0; i < 50; i++) 'A-$i'],
     );
     final ready = WorkspacesState(status: WorkspacesStatus.ready, workspaces: [workspace]);
@@ -296,7 +296,7 @@ void main() {
     registry.set(const WorkspacesState());
     await tester.pump(const Duration(milliseconds: 16));
     await tester.pumpAndSettle();
-    expect(find.text('研究工作区'), findsOneWidget);
+    expect(find.text('Research Workspace'), findsOneWidget);
     expect(tester.getTopLeft(find.byType(WorkspaceSwitcher)).dy, closeTo(workspaceTop, 0.01));
     expect(tester.getTopLeft(find.byType(DrawerConversationList)).dy, closeTo(listTop, 0.01));
     expect(tester.widget<SessionTile>(find.byType(SessionTile).first).onLongPress, isNull);
@@ -309,7 +309,7 @@ void main() {
       waiting.complete(response);
     });
     await tester.pump(const Duration(milliseconds: 16));
-    expect(find.textContaining('上次结果'), findsWidgets);
+    expect(find.textContaining('Last result'), findsWidgets);
     final before = scroll.position.pixels;
     await tester.drag(_scrollFinder(scroll), const Offset(0, -250));
     await tester.pump(const Duration(milliseconds: 200));
@@ -371,7 +371,7 @@ void main() {
     await tester.tap(find.text('open-providers'));
     await tester.pumpAndSettle();
     expect(find.text('Provider 0'), findsOneWidget);
-    expect(find.textContaining('上次结果'), findsOneWidget);
+    expect(find.textContaining('Last result'), findsOneWidget);
     expect(waiting.isCompleted, isFalse);
     // ignore: avoid_print
     print(

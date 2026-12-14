@@ -34,11 +34,11 @@ internal object ShareNames {
     /** What to call an item whose sender gave no name. */
     fun fallbackName(
         mime: String?,
-        file: String = "文件", // l10n:keep test default
-        image: String = "图片", // l10n:keep test default
-        video: String = "视频", // l10n:keep test default
-        audio: String = "音频", // l10n:keep test default
-        text: String = "文本", // l10n:keep test default
+        file: String = "File", // l10n:keep test default
+        image: String = "Image", // l10n:keep test default
+        video: String = "Video", // l10n:keep test default
+        audio: String = "Audio", // l10n:keep test default
+        text: String = "Text", // l10n:keep test default
     ): String = when {
         mime == null -> file
         mime.startsWith("image/") -> image

@@ -83,11 +83,11 @@ void main() {
             final capture = GlobalKey();
             final body =
                 '$backgroundNoticeBody\n\n'
-                '命令、日志和任务标识仅作为文字显示。\n'
+                'Commands, logs, and task identifiers are displayed as text only.\n'
                 'job-${'0123456789abcdef' * 8}\n'
                 '[View output](https://example.test/output)\n'
                 '{"source":{"kind":"user"}}';
-            final title = locale == AppLocale.en ? 'Background task notice' : '后台任务通知';
+            final title = locale == AppLocale.en ? 'Background task notice' : 'Background task notification';
             final name = '${locale.languageCode}-${brightness.name}-$scale';
             final captureCase =
                 (locale == AppLocale.en && brightness == Brightness.light && scale == 1) ||
@@ -109,7 +109,7 @@ void main() {
             expect(closed.flagsCollection.isButton, isTrue);
             expect(closed.flagsCollection.isExpanded, ui.Tristate.isFalse);
             expect(closed.hasAction(ui.SemanticsAction.tap), isTrue);
-            expect(find.bySemanticsLabel(RegExp(r'^我(?:\n|$)')), findsNothing);
+            expect(find.bySemanticsLabel(RegExp(r'^I(?:\n|$)')), findsNothing);
             if (captureCase) await preview(tester, capture, '$name-collapsed');
 
             await tester.tap(find.text(title));
@@ -167,7 +167,7 @@ void main() {
         'sk-0123456789abcdef0123456789abcdef';
     final prompt = notice(body);
     await tester.pumpWidget(noticeApp(prompt));
-    await tester.tap(find.text('后台任务通知'));
+    await tester.tap(find.text('Background task notification'));
     await tester.pumpAndSettle();
     final displayed = tester.widget<SelectableText>(find.byType(SelectableText)).data!;
     expect(displayed, maskSecrets(body, mark: '•'));
@@ -179,7 +179,7 @@ void main() {
   testWidgets('an empty message has a stable non-actionable title', (tester) async {
     narrowView(tester);
     await tester.pumpWidget(noticeApp(notice('', form: null)));
-    expect(find.text('后台任务消息'), findsOneWidget);
+    expect(find.text('Background task message'), findsOneWidget);
     expect(tester.widget<TextButton>(find.byType(TextButton)).onPressed, isNull);
     expect(find.byType(SelectableText), findsNothing);
     expect(tester.getSize(find.byType(TextButton)).height, greaterThanOrEqualTo(48));
@@ -200,12 +200,12 @@ void main() {
     );
     await tester.pumpWidget(screen('a'));
     await pumpFrames(tester);
-    await tester.tap(find.text('后台任务通知'));
+    await tester.tap(find.text('Background task notification'));
     await pumpFrames(tester);
     expect(find.byType(SelectableText), findsOneWidget);
     await tester.pumpWidget(screen('b'));
     await tester.pump();
-    expect(find.text('后台任务通知'), findsOneWidget);
+    expect(find.text('Background task notification'), findsOneWidget);
     expect(find.byType(SelectableText), findsNothing);
   });
 }

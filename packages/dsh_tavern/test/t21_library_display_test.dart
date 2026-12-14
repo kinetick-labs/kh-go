@@ -15,7 +15,7 @@ void main() {
       extra: {
         'id': 'same',
         'foreign': {
-          'keep': [false, null, '猫'],
+          'keep': [false, null, 'cat'],
         },
       },
     );
@@ -91,7 +91,7 @@ void main() {
   test('import checks actual lookbehind named groups and incompatible patterns', () async {
     final h = await _open();
     final result = await h.engine.importRegexScripts(
-      jsonEncode([_rule('(?<=猫)咪', 'X'), _rule('(?<cat>猫)', r'$<cat>'), _rule('[', 'broken')]),
+      jsonEncode([_rule('(?<=cat)meow', 'X'), _rule('(?<cat>cat)', r'$<cat>'), _rule('[', 'broken')]),
     );
     expect(result.diagnostics.map((issue) => issue.status), [
       TavernRegexCompatibility.compatible,
@@ -102,7 +102,7 @@ void main() {
     expect(result.scripts.last.compatible, isFalse);
     await h.engine.setRegexEnabled(result.scripts.last.id, true);
     final chat = await h.chat();
-    expect((await h.engine.displayText(chat, text: '猫咪')).text, '猫X');
+    expect((await h.engine.displayText(chat, text: 'Kitty')).text, 'CatX');
     expect((await h.engine.send(chat, 'Q').toList()).whereType<TavernTurnDone>(), hasLength(1));
   });
 
@@ -445,14 +445,14 @@ void main() {
         'path': r'$.extensions.regex_scripts[0].findRegex',
         'status': 'compatible',
         'code': 'compiled',
-        'message': '已按本来源的解析规则试编译。',
+        'message': 'Trial-compiled using this source's parsing rules.',
         'identifier': '10000000-0000-4000-8000-000000000001',
       },
       {
         'path': r'$.extensions.regex_scripts[1].findRegex',
         'status': 'compatible',
         'code': 'compiled',
-        'message': '已按本来源的解析规则试编译。',
+        'message': 'Trial-compiled using this source's parsing rules.',
         'identifier': '10000000-0000-4000-8000-000000000002',
       },
     ]);
@@ -546,7 +546,7 @@ void main() {
           'use_regex': true,
           'content': '@@additional_keys [\nbody',
           'extensions': {
-            'foreign': [false, '猫'],
+            'foreign': [false, 'cat'],
           },
         },
       ],
@@ -554,16 +554,16 @@ void main() {
         'kept': [null, 9],
       },
     };
-    final result = await h.engine.importLorebook(jsonEncode(raw), fileName: '世界.json');
-    expect(result.book.name, '世界');
-    expect(result.book.stWorldName, '世界');
+    final result = await h.engine.importLorebook(jsonEncode(raw), fileName: 'World.json');
+    expect(result.book.name, 'World');
+    expect(result.book.stWorldName, 'World');
     expect(result.diagnostics.where((issue) => issue.status == TavernRegexCompatibility.incompatible), hasLength(2));
     result.book.raw['opaque'] = false;
-    expect(jsonDecode(await h.engine.exportLorebook(result.book.id)), {...raw, 'name': '世界'});
+    expect(jsonDecode(await h.engine.exportLorebook(result.book.id)), {...raw, 'name': 'World'});
     expect((await h.engine.listLorebooks()).single.entryCount, 1);
     await h.reopen();
-    expect((await h.engine.listLorebooks()).single.name, '世界');
-    expect((await h.engine.listLorebooks()).single.stWorldName, '世界');
+    expect((await h.engine.listLorebooks()).single.name, 'World');
+    expect((await h.engine.listLorebooks()).single.stWorldName, 'World');
     expect((await h.engine.lorebook(result.book.id))!['opaque'], {
       'kept': [null, 9],
     });

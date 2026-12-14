@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicReference
 
 /**
  * [UserGate] without the accessibility overlay: a heads-up notification with
- * 允许一次 / 拒绝 / 停止 (120 s → timeout), and for `handoff` 继续 / 停止.
+ * Allow once / Deny / Stop (120 s → timeout), and for `handoff` Continue / Stop.
  *
  * The buttons fire broadcasts to a receiver registered for this one question, under an action
  * name that carries a fresh random nonce. Shared presentations also bind that nonce to the
@@ -31,7 +31,7 @@ import java.util.concurrent.atomic.AtomicReference
  */
 class NotificationGate(
     private val app: Context,
-    /** The one-line status ("DSH 正在操作 · …"); the app shows it on the engine's notification. */
+    /** The one-line status ("KH Go is operating ·..."); the app shows it on the engine's notification. */
     private val onStatus: (String?, (() -> Unit) -> Boolean) -> Unit,
 ) : UserGate, PhonePromptPresenter {
     private val nm = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -54,8 +54,8 @@ class NotificationGate(
     override fun confirm(request: ConfirmRequest): Decision {
         PhoneRegistry.promptGate?.let { return it.confirm(request) }
         if (!available()) return Decision.UNAVAILABLE
-        // A heads-up fits three answers: 允许一次 / 本轮允许 / 取消. A visual scope only ever
-        // authorizes one step, so it gets the two-answer form instead of a 本轮 grant.
+        // A heads-up fits three answers: Allow once / Allow this round / Cancel. A visual scope only ever
+        // authorizes one step, so it gets the two-answer form instead of a grant for this round.
         val round = request.allowRound && request.visualScope == null
         val buttons = buildList {
             if (request.appPackages.isEmpty()) add(AppStrings.get(app, R.string.overlay_allow_once) to "allow")

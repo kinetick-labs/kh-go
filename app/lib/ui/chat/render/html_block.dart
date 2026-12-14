@@ -1,6 +1,6 @@
 // A ```html fence in a reply: the code, or the page it makes. A whole page
 // (doctype, <html> or <body>) opens as the page once written; a fragment
-// opens as code with 「预览」 in its header. Either way the other is one tap
+// opens as code with "Preview"  in its header. Either way the other is one tap
 // away, and the choice stays while the reply is on screen. The page runs in
 // the same sandboxed card as a ```dsh-app (no bridge into the app, https
 // only, measured height, a few live at once).

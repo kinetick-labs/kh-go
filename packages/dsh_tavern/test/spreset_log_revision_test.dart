@@ -250,7 +250,7 @@ void main() {
   for (final streaming in [false, true]) {
     for (final disableWhileKeyPending in [false, true]) {
       test('actual HTTP log key redaction, stream=$streaming disableWhileKeyPending=$disableWhileKeyPending', () async {
-        const secret = 'configured-key-猫';
+        const secret = 'configured-key-cat';
         var keyReads = 0;
         final keyEntered = Completer<void>(), keyReady = Completer<void>();
         final root = await Directory.systemTemp.createTemp('dsh-log-redaction-');

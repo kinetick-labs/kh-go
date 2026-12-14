@@ -1,4 +1,4 @@
-// A conversation as a share code (对话文件, docs/design/sharing.md). Not DSH's
+// A conversation as a share code (conversation file, docs/design/sharing.md). Not KH Go's
 // event log: a small, versioned, normalised schema that the app's replay page
 // and the web viewer (site/share/viewer.js) both render, with times for
 // replaying it.
@@ -19,7 +19,7 @@ import 'share_codec.dart';
 import 'share_models.dart';
 
 /// Body version a conversation is written with. Older apps read `v: 1`
-/// only, so they say 「需要更新」 instead of failing on an unknown kind.
+/// only, so they say "Update required" instead of failing on an unknown kind.
 const conversationBodyVersion = 2;
 
 /// Version of the conversation schema below. A reader refuses newer ones.
@@ -148,14 +148,14 @@ sealed class ConversationEntry {
   }
 }
 
-/// A turn starts here (before its prompt, as DSH logs it); [d] is how long it
+/// A turn starts here (before its prompt, as KH Go logs it); [d] is how long it
 /// ran. The entries after it, up to the next turn, are its own.
 final class TurnEntry extends ConversationEntry {
   const TurnEntry({required int t, this.d, this.end, this.steps, this.tokens}) : super(t);
 
   final int? d;
 
-  /// How it ended: `completed`, `aborted`, `error`, `max-tokens`, … (DSH's
+  /// How it ended: `completed`, `aborted`, `error`, `max-tokens`, … (KH Go's
   /// `turn/end` reason); null when it was still running.
   final String? end;
   final int? steps;
@@ -295,7 +295,7 @@ final class ToolEntry extends ConversationEntry {
   /// One line, as the app's tool row shows it (command, path, query…).
   final String summary;
 
-  /// The row's verb (「运行」「读取」…).
+  /// The row's verb ( "run"  "read"...).
   final String? verb;
   final ToolOutcome status;
 
@@ -341,7 +341,7 @@ final class NoticeEntry extends ConversationEntry {
   Map<String, Object?> toJson() => {'type': type, 't': t, 'kind': kind, 'text': text};
 }
 
-/// The todo list replaced (a new turn clears it, as DSH's projection does).
+/// The todo list replaced (a new turn clears it, as KH Go's projection does).
 final class TodosEntry extends ConversationEntry {
   const TodosEntry({required int t, required this.items}) : super(t);
 

@@ -18,14 +18,14 @@ import kotlin.concurrent.thread
 
 /**
  * Which theme the system's launch window is drawn from, so that it never shows an icon other than
- * the one the person chose (桌面图标) or a colour that doesn't lead into their launch screen.
+ * the one the person chose (desktop icon) or a colour that doesn't lead into their launch screen.
  * Pure, unit-tested on the JVM; [LaunchThemeSync] applies it.
  *
  * A theme is fixed per activity, and an activity-alias can't have its own, so the manifest's
  * LaunchTheme can't know which icon is on the launcher. It shows none: the page colour alone
  * (12+: a transparent splash icon; 8–11: a window background without the icon). Android 13
  * lets an app choose the splash theme of its next launches (SplashScreen.setSplashScreenTheme):
- * there the chosen icon's own theme (LaunchTheme.Night …) is kept in place, so from then on the
+ * there the chosen icon's own theme (LaunchTheme.Night...) is kept in place, so from then on the
  * splash shows that icon. A system that ignores the choice falls back to the blank theme, never
  * to another icon.
  *

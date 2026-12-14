@@ -10,52 +10,52 @@ import '../../common/expand_reveal.dart';
 import '../../pets/pet_perch.dart';
 import '../../theme/theme.dart';
 
-/// 停靠在输入条上方的一组条:和思考胶囊同高、同字号、同左右边,一根接一根
-/// 往上叠,间距都是 [gap]。
+/// A group of bars docked above the input bar: same height, font size, and left/right edges as the thinking capsule, one after another
+/// Stack upward; spacing is [gap].
 ///
 /// ```
-/// ( ☑  3/7 · 正在：跑测试                ▰▰▱  ˄ )   待办
-/// ( ⚑  目标  把登录迁到新接口…                ⋯ )   目标
-/// ( 🐋 跑  flutter test test/auth          0:19 )   思考胶囊
-/// [ ＋  给 DSH 发消息…                      🎤 ]    输入条
+/// ( ☑  3/7 · In progress: running tests ▰▰▱  ˄) To-do
+/// ( ⚑  Goal migrate login to the new API...                ⋯) Goal
+/// ( 🐋 running flutter test test/auth 0:19) Thinking capsule
+/// [ ＋  Send a message to KH Go...                      🎤 ] input bar
 /// ```
 ///
-/// 胶囊两端的图形都放在 [glyph] 见方的格子里,格子离胶囊边 [edge]:
-/// 图形中心正好落在端盖圆心上(离边 [height] / 2),左右镜像。正文从
-/// [textStart] 起,和思考胶囊的正文左边对齐。
+/// The glyphs at both ends of the capsule are placed in [glyph] square cells, with the cell [edge] from the capsule edge:
+/// The glyph center falls exactly on the end-cap circle center ([height] / 2 from the edge), mirrored left/right. Body text from
+/// From [textStart], aligned with the left edge of the thinking capsule's body text.
 abstract final class DockMetrics {
-  /// 一根条的高度(= 思考胶囊)。
+  /// Height of one bar (= thinking capsule).
   static const height = 36.0;
 
-  /// 端盖半径;展开的待办卡片也用它。
+  /// End cap radius; also used by expanded to-do cards.
   static const radius = height / 2;
 
-  /// 两端图形的格子。
+  /// Cells for the graphics at both ends.
   static const glyph = 20.0;
 
-  /// 图形格子到胶囊边。
+  /// From the graphic cell to the capsule edge.
   static const edge = (height - glyph) / 2;
 
-  /// 正文左边(= 思考胶囊:9 + 鲸尾 25 + 6)。
+  /// The body text's left edge (= thinking capsule: 9 + whale tail 25 + 6).
   static const textStart = 40.0;
 
-  /// 图形到正文。
+  /// From graphic to body text.
   static const glyphGap = textStart - edge - glyph;
 
-  /// 正文与右端件之间。
+  /// Between the body text and the right-end component.
   static const trailingGap = 10.0;
 
-  /// 上下相邻两根条之间(= 思考胶囊到输入条)。
+  /// Between two vertically adjacent bars (= from thinking capsule to input bar).
   static const gap = 6.0;
 
   static const shape = BorderRadius.all(Radius.circular(radius));
 }
 
-/// 条两端的图形格子([DockMetrics.glyph] 见方,内容居中)。
+/// The glyph cells at both ends of the bar ([DockMetrics.glyph] square, content centered).
 class DockGlyph extends StatelessWidget {
   const DockGlyph({super.key, required this.child});
 
-  /// 一个 [iconSize] 的图标。
+  /// An icon of [iconSize].
   DockGlyph.icon(IconData icon, {Key? key, required Color color})
     : this(
         key: key,
@@ -73,18 +73,18 @@ class DockGlyph extends StatelessWidget {
   );
 }
 
-/// 一根条的一行:左图形 · 正文 · 右端件 · 右图形,高 [DockMetrics.height]
-/// (随系统字号可以长高)。
+/// One row of a bar: left graphic · body · right end piece · right graphic, height [DockMetrics.height]
+/// (Can grow taller with the system font size).
 class DockRow extends StatelessWidget {
   const DockRow({super.key, required this.leading, required this.content, this.accessory, this.trailing});
 
   final Widget leading;
   final Widget content;
 
-  /// 右图形左边的小件(进度细条、状态字)。
+  /// Small element to the left of the right graphic (thin progress bar, status text).
   final Widget? accessory;
 
-  /// 右端的图形(展开箭头、更多)。
+  /// Graphic at the right end (expand arrow, more).
   final Widget? trailing;
 
   @override
@@ -112,7 +112,7 @@ class DockRow extends StatelessWidget {
   }
 }
 
-/// 条里的字:标题(12 / 600)+ 第二段(12 / 次要色),和思考胶囊一样的两档。
+/// Text in the row: title (12 / 600) + second line (12 / secondary color), the same two levels as the thinking capsule.
 abstract final class DockText {
   static TextStyle title(BuildContext context, {Color? color}) {
     final theme = Theme.of(context);
@@ -125,7 +125,7 @@ abstract final class DockText {
   }
 }
 
-/// 一根细进度条:3 高的胶囊槽,完成时变成功色;数值变化时平滑走过去。
+/// A thin progress bar: 3-high pill track, turns success color when complete; animates smoothly when the value changes.
 class DockProgressLine extends StatelessWidget {
   const DockProgressLine({super.key, required this.fraction, this.width = 28});
 
@@ -337,8 +337,8 @@ class _RenderPeekPaint extends RenderProxyBox {
   }
 }
 
-/// 停靠条的位置:有内容时长出来(内容先让出空间再淡入,从下面那根条的背后
-/// 升起),没有时收回去;收回的过程里仍画着最后的内容。节奏和思考胶囊同步
+/// Position of the docked bars: when there is content, grow out (content makes space first, then fades in from behind the bar below
+/// rises), and retract when there is none; during retraction it still draws the last content. The rhythm is synced with the thinking capsule
 /// ([AppMotion.standard] / [AppMotion.std])。
 class DockSlot extends ConsumerStatefulWidget {
   const DockSlot({super.key, this.child});

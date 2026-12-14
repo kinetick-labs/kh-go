@@ -45,7 +45,7 @@ void main() {
       'preferences': {'provider': 'bing', 'targetLanguage': 'zh'},
       'availableProviders': ['bing'],
     });
-    host.handlers['cotTranslation/translate'] = (_) => _ok('草稿');
+    host.handlers['cotTranslation/translate'] = (_) => _ok('Draft');
     expect(client.canReadGoal, isTrue);
     expect((await client.goal('s'))?.activation, GoalActivation.disarmed);
     expect(argsOf('goals/get'), {'agentId': 's'});
@@ -58,7 +58,7 @@ void main() {
       targetLanguage: limits.targetLanguage,
       sessionId: 's',
     );
-    expect(text, '草稿');
+    expect(text, 'Draft');
     expect(argsOf('cotTranslation/translate'), {
       'request': {'text': 'draft', 'provider': 'bing', 'targetLanguage': 'zh', 'sessionId': 's'},
     });

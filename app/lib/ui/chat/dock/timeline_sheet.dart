@@ -1,5 +1,5 @@
-// The Timeline sheet: the task tree the agent keeps (DSH 0.3 `dsh-timeline`)
-// under an overview of the plan, and the chronicle (时间脉络): reports, task
+// The Timeline sheet: the task tree the agent keeps (KH Go 0.3 `dsh-timeline`)
+// under an overview of the plan, and the chronicle (chronology): reports, task
 // updates and discussions on one axis. A task or a report opens on a page of
 // its own inside the sheet. It follows the session live; editing the plan
 // stays with the agent.
@@ -693,7 +693,7 @@ class _OverviewState extends State<_Overview> {
   }
 }
 
-/// 「● 正在做  错误码映射        2/5」 in the overview: one line, or the whole
+///  "● Working on Error Code Mapping 2/5"  in the overview: one line, or the whole
 /// text when the facts are open.
 class _Fact extends StatelessWidget {
   const _Fact({
@@ -801,7 +801,7 @@ class _TaskRow extends StatelessWidget {
   final List<TimelineAnnotation> notes;
   final VoidCallback onTap;
 
-  /// Opens the task's own page (a long press, or 「详情」).
+  /// Opens the task's own page (a long press, or "Details").
   final VoidCallback onOpen;
 
   /// Takes one of the task's actions; null where the Timeline cannot be changed.
@@ -1523,7 +1523,7 @@ class _NoteComposerState extends State<_NoteComposer> {
   }
 }
 
-/// 「⏸ 暂停」: a small tonal capsule under an open task.
+///  "⏸ Pause": a small tonal capsule under an open task.
 class _ActionChip extends StatelessWidget {
   const _ActionChip({required this.icon, required this.label, required this.onTap});
 
@@ -1557,7 +1557,7 @@ class _ActionChip extends StatelessWidget {
   }
 }
 
-/// 「› 展开其余 3 项」 / 「⌄ 收起」: a quiet text toggle in the primary colour.
+///  "› Show 3 More Items"  /  "⌄ Collapse": a quiet text toggle in the primary colour.
 /// [forward] makes it a link to another page instead.
 class _MoreToggle extends StatelessWidget {
   const _MoreToggle({required this.open, required this.label, required this.onTap, this.forward = false});
@@ -1607,7 +1607,7 @@ class _MoreToggle extends StatelessWidget {
   }
 }
 
-/// A small tinted word: 「已回复」, 「进行中」.
+/// A small tinted word: "Replied", "In progress".
 class _Badge extends StatelessWidget {
   const _Badge(this.text, {required this.color});
 

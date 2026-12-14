@@ -16,12 +16,12 @@ void main() {
 
   test('a pack brings lines for known moments only', () {
     final lines = CompanionLines.parse({
-      'pat': ['  嘿嘿 ', ''],
-      'tapTail': '别碰我的翅膀！',
-      'dance': ['不认识的场景'],
+      'pat': ['Hehe', ''],
+      'tapTail': 'Do not touch my wings!',
+      'dance': ['Unknown scene'],
     });
-    expect(lines['pat'], ['嘿嘿']);
-    expect(lines['tapTail'], ['别碰我的翅膀！']);
+    expect(lines['pat'], ['Hehe']);
+    expect(lines['tapTail'], ['Do not touch my wings!']);
     expect(lines['dance'], isNull);
     expect(CompanionLines.parse(null).isEmpty, isTrue);
   });
@@ -94,13 +94,13 @@ void main() {
   });
 
   test('her marks come out of the words, half- and full-width', () {
-    const text = '【表情：歪头】嗯？[动作:点头] 好呀。';
+    const text = '[emotion:tilt head] Hmm? [action:nod] Sure.';
     expect(companionHasMarks(text), isTrue);
-    expect(companionWithoutMarks(text), '嗯？好呀。');
-    expect(companionHasMarks('普通的话'), isFalse);
+    expect(companionWithoutMarks(text), 'Hmm? Sure.');
+    expect(companionHasMarks('Ordinary sentence'), isFalse);
     // While she is still talking, a mark half arrived stays out of sight.
-    expect(companionWithoutMarks('好呀。[表情:开', streaming: true), '好呀。');
-    expect(companionWithoutMarks('好呀。[表情:开'), '好呀。[表情:开');
+    expect(companionWithoutMarks('Sure.[emotion:ha', streaming: true), 'Sure.');
+    expect(companionWithoutMarks('Sure.[emotion:ha'), 'Sure.[emotion:ha');
   });
 
   test('a tool-only call completes without words and follows the live room binding', () async {
@@ -109,7 +109,7 @@ void main() {
     final call = CompanionCallConversation((_) async => true, () async {},
         session: () => session, waitingForOwner: () => waiting, fullMode: () => true);
     expect(call.sessionId, isNull);
-    await call.send('检查一下');
+    await call.send('Check it');
     session = 'owner-session';
     waiting = true;
     expect(call.sessionId, 'owner-session');
@@ -128,14 +128,14 @@ void main() {
     }, () async {});
     final replies = <CallReplyView>[];
     final sub = call.replies.listen((r) => replies.add((r.text, r.done)));
-    call.reply('早', running: true);
-    expect(await call.send('你好'), isTrue);
-    call.reply('你', running: true);
-    call.reply('你好呀', running: false);
-    call.reply('你好呀', running: false);
+    call.reply('Morning', running: true);
+    expect(await call.send('Hello'), isTrue);
+    call.reply('you', running: true);
+    call.reply('Hello there', running: false);
+    call.reply('Hello there', running: false);
     await Future<void>.delayed(Duration.zero);
-    expect(sent, ['你好']);
-    expect(replies, [('你', false), ('你好呀', false), ('你好呀', true)]);
+    expect(sent, ['Hello']);
+    expect(replies, [('you', false), ('Hello there', false), ('Hello there', true)]);
     await sub.cancel();
     call.dispose();
   });

@@ -39,7 +39,7 @@ test('real file sync precedes resolved records; one native flock rejects another
 
 test('outcomes reference synced exact JSON bytes; identical concurrent results share verified content', async t => {
   const f = await fixture(t);
-  const result = { content: [{ type: 'text', text: '中文\u0000完整结果' }], isError: false };
+  const result = { content: [{ type: 'text', text: 'Chinese\u0000complete result' }], isError: false };
   const [a, b] = await Promise.all([
     f.journal.appendResult(body('returned'), result),
     f.journal.appendResult(body('outcome'), result),
@@ -117,7 +117,7 @@ test('closing seals admission before waiting; late append cannot race a closed f
 });
 
 test('snapshot rejects getter/cycle/exotic/sparse data and copies exact JSON without mutation', () => {
-  const value = { ['__proto__']: { preserved: true }, list: ['中文', null, 2, false] };
+  const value = { ['__proto__']: { preserved: true }, list: ['Chinese', null, 2, false] };
   const copy = snapshot(value);
   assert.deepEqual(copy, value); assert.notEqual(copy.list, value.list);
   let reads = 0; const getter = { get secret() { reads++; return 'must not read'; } };

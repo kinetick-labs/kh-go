@@ -45,10 +45,10 @@ object PhoneStorage {
         return listOf("${hostRoot()}:$GUEST_PATH", "/storage")
     }
 
-    /** `/root/手机存储` → `/sdcard` inside the rootfs, present only while the mode is on. */
+    /** `/root/phone storage` → `/sdcard` inside the rootfs, present only while the mode is on. */
     fun syncShortcut(rootfs: java.io.File, enabled: Boolean) {
         // l10n:keep guest filesystem path
-        val link = java.io.File(rootfs, "root/手机存储")
+        val link = java.io.File(rootfs, "root/Phone storage")
         try {
             val info = android.system.Os.lstat(link.path)
             if (!enabled && android.system.OsConstants.S_ISLNK(info.st_mode) &&

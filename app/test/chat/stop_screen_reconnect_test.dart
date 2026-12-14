@@ -39,7 +39,7 @@ class _LateChat extends FakeChatController {
   }
 }
 
-const _text = '只属于旧主机的消息';
+const _text = 'Messages belonging only to the old host';
 final _prompt = PendingPrompt(
   requestId: 'old-prompt',
   text: _text,
@@ -114,7 +114,7 @@ void main() {
       );
       final container = await _screen(tester, chat);
       if (sendNow) {
-        await tester.tap(find.text('立即发送'));
+        await tester.tap(find.text('Send now'));
       } else {
         await tester.tap(find.byIcon(AppIcons.stopGenerating));
       }

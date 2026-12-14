@@ -50,10 +50,10 @@ object PhonePlanParser {
             val steps = array(plan["steps"], "plan.steps", MAX_STEPS)
                 .mapIndexed { index, item -> step(item, "plan.steps[$index]") }
             val warnings = adjustments.entries.take(MAX_WARNING_PATHS)
-                .map { (path, change) -> "$path：${change.notes.joinToString("；")}" }.toMutableList() // l10n:keep
+                .map { (path, change) -> "$path: ${change.notes.joinToString("；")}" }.toMutableList() // l10n:keep
             val omitted = adjustments.entries.drop(MAX_WARNING_PATHS)
             if (omitted.isNotEmpty()) warnings +=
-                "另有 ${omitted.size} 处路径的 ${omitted.sumOf { it.value.count }} 项调整，详情已省略。" // l10n:keep
+                "There are also ${omitted.size} paths with ${omitted.sumOf { it.value.count }} adjustments; details omitted." // l10n:keep
             return PhonePlan(steps, screen, warnings.toList())
         }
 
@@ -191,8 +191,8 @@ object PhonePlanParser {
                 if (name.codePointCount(0, name.length) <= 64) name
                     else name.substring(0, name.offsetByCodePoints(0, 63)) + "…"
             }
-            val rest = if (unknown.size > names.size) "，另有 ${unknown.size - names.size} 个" else "" // l10n:keep
-            note(path, "已忽略 ${unknown.size} 个未知字段（${Json.write(names)}$rest）", unknown.size) // l10n:keep
+            val rest = if (unknown.size > names.size) ", plus ${unknown.size - names.size} more" else "" // l10n:keep
+            note(path, "Ignored ${unknown.size} unknown fields (${Json.write(names)}$rest)", unknown.size) // l10n:keep
             return raw.filterKeys { it in allowed }
         }
 
@@ -205,7 +205,7 @@ object PhonePlanParser {
             if ((!recover || !clamp) && n !in min..max) fail(path, "integer outside $min..$max")
             val clamped = n.coerceIn(min, max)
             if (clamped != n) note(path.substringBeforeLast('.'),
-                "${path.substringAfterLast('.')} 从 $n 调整为 $clamped（范围 $min..$max）") // l10n:keep
+                "${path.substringAfterLast('.')} changed from $n to $clamped (range $min..$max)") // l10n:keep
             return clamped
         }
 

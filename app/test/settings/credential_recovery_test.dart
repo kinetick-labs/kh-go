@@ -1,4 +1,4 @@
-// 清除已保存的密钥 on HarmonyOS: asked for, once, in the person's own words; what
+// Clear Saved Keys on HarmonyOS: asked for, once, in the person's own words; what
 // was read from the vault doesn't come back; Android never sees any of it.
 
 import 'package:dsh_app/forum/forum_auth.dart';
@@ -201,7 +201,7 @@ void main() {
       vault.failure = 'secrets_unreadable';
       await pumpPrivacy(tester, 'ohos');
       await openDialog(tester);
-      for (final words in ['API Key', 'DSH Remote 登录', 'SSH 密码', '重填', '对话与主机列表保留']) {
+      for (final words in ['API Key', 'KH Go Remote Login', 'SSH password', 'Refill', 'Conversation and host list are kept']) {
         expect(_zh.harmonyCredentialsClearBody, contains(words));
       }
       final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, _zh.harmonyCredentialsClearAction));
@@ -400,7 +400,7 @@ void main() {
           id: 'l1',
           key: 'old-key',
           deleteToken: 'old-token',
-          title: '旧链接',
+          title: 'Old link',
           createdAt: DateTime.utc(2026, 10, 1),
           ttl: HostedTtl.month,
           origin: 'https://go.example',

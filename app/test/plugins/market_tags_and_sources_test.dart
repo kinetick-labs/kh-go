@@ -25,10 +25,10 @@ Map<String, Object?> _proSampleIndex() {
   final labels = <String, Object?>{
     'npm': {'title': {'en': 'npm', 'zh': 'npm'}},
     'git': {'title': {'en': 'Git', 'zh': 'Git'}},
-    'featured': {'title': {'en': "Editor's pick", 'zh': '编辑推荐'}},
+    'featured': {'title': {'en': "Editor's pick", 'zh': 'Editor’s pick'}},
     'mcp': {'title': {'en': 'MCP', 'zh': 'MCP'}},
-    'voice': {'title': {'en': 'Voice', 'zh': '语音'}},
-    'memory': {'title': {'en': 'Memory', 'zh': '记忆'}},
+    'voice': {'title': {'en': 'Voice', 'zh': 'Voice'}},
+    'memory': {'title': {'en': 'Memory', 'zh': 'Memory'}},
     for (final s in [50, 100, 500, 1000, 5000]) 'stars-$s': {'title': {'en': '$s+ stars'}},
     for (var i = 1; i <= 20; i++) 'extra-$i': {'title': {'en': 'Extra $i', 'zh': '扩展$i'}},
   };
@@ -37,16 +37,16 @@ Map<String, Object?> _proSampleIndex() {
     'title': {'en': 'dsh-market-pro.com', 'zh': 'DSH Market Pro'},
     'metadata': {
       'categories': {
-        'agents-workflows': {'title': {'en': 'Agents & Workflows', 'zh': 'Agent 工作流'}},
-        'developer-tools': {'title': {'en': 'Developer Tools', 'zh': '开发者工具'}},
+        'agents-workflows': {'title': {'en': 'Agents & Workflows', 'zh': 'Agent workflow'}},
+        'developer-tools': {'title': {'en': 'Developer Tools', 'zh': 'Developer tools'}},
       },
       'labels': labels,
     },
     'plugins': [
       {
         'name': 'pro-mcp-bridge',
-        'title': {'en': 'MCP Bridge', 'zh': 'MCP 桥接'},
-        'description': {'en': 'Connect MCP servers', 'zh': '连接 MCP 服务'},
+        'title': {'en': 'MCP Bridge', 'zh': 'MCP bridge'},
+        'description': {'en': 'Connect MCP servers', 'zh': 'Connect to MCP service'},
         'repository': {'url': 'https://github.com/acme/pro-mcp-bridge'},
         'metadata': {
           'category': 'developer-tools',
@@ -63,8 +63,8 @@ Map<String, Object?> _proSampleIndex() {
       },
       {
         'name': 'pro-voice-notes',
-        'title': {'en': 'Voice Notes', 'zh': '语音笔记'},
-        'description': {'en': 'Record voice notes', 'zh': '语音记事'},
+        'title': {'en': 'Voice Notes', 'zh': 'Voice notes'},
+        'description': {'en': 'Record voice notes', 'zh': 'Voice memo'},
         'author': 'voice-dev',
         'metadata': {
           'category': 'agents-workflows',
@@ -334,7 +334,7 @@ void main() {
     test('haystack searches category titles, label titles/ids and dshGo.features', () {
       final official = officialFixtureMarket();
       // Category title in zh/en
-      expect(filterOfficialMarket(official, const MarketFilter(query: '媒体')).map((e) => e.name), ['@dsh-go/media']);
+      expect(filterOfficialMarket(official, const MarketFilter(query: 'Media')).map((e) => e.name), ['@dsh-go/media']);
       expect(filterOfficialMarket(official, const MarketFilter(query: 'Tools')).map((e) => e.name), [
         '@dsh-go/translate',
         '@someone/dsh-weather',
@@ -342,8 +342,8 @@ void main() {
         'dsh-approval-gate',
       ]);
       // Label title & id
-      expect(filterOfficialMarket(official, const MarketFilter(query: '图像与视觉')).map((e) => e.name), ['@dsh-go/media']);
-      expect(filterOfficialMarket(official, const MarketFilter(query: '开发与调试')).map((e) => e.name), [
+      expect(filterOfficialMarket(official, const MarketFilter(query: 'Image & Vision')).map((e) => e.name), ['@dsh-go/media']);
+      expect(filterOfficialMarket(official, const MarketFilter(query: 'Development & Debugging')).map((e) => e.name), [
         '@someone/dsh-weather',
       ]);
       // dshGo.features
@@ -391,48 +391,48 @@ void main() {
             official: () async => officialFixtureMarket(),
             fetchIndex: (url) async {
               if (url.host == 'api.dshfind.com') return parseMarketIndex(sampleIndex, url);
-              throw const MarketFetchException('社区源暂不可达');
+              throw const MarketFetchException('Community source is temporarily unreachable');
             },
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      // Default view is DSH Go 市场 and works despite Pro failing.
-      expect(find.widgetWithText(MarketCard, '生图生视频'), findsOneWidget);
-      expect(find.text('插件目录没打开'), findsNothing);
+      // Default view is DSH Go Market and works despite Pro failing.
+      expect(find.widgetWithText(MarketCard, 'Image & Video Generation'), findsOneWidget);
+      expect(find.text('The plugin catalog did not open'), findsNothing);
 
       // Filter official view by category & tag.
-      await tester.tap(find.widgetWithText(ChoiceChip, '媒体'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Media'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, '图像与视觉'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Image & Vision'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(MarketCard, '生图生视频'), findsOneWidget);
-      expect(find.widgetWithText(MarketCard, '天气'), findsNothing);
+      expect(find.widgetWithText(MarketCard, 'Image & Video Generation'), findsOneWidget);
+      expect(find.widgetWithText(MarketCard, 'Weather'), findsNothing);
 
-      // Switch to 社区目录: Pro failed, shows retry + 切换数据源; switching to dshfind works!
-      await tester.tap(find.text('社区目录'));
+      // Switch to Community directory: Pro failed, shows retry + Switch data source; switching to dshfind works!
+      await tester.tap(find.text('Community catalog'));
       await tester.pumpAndSettle();
-      expect(find.text('插件目录没打开'), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, '切换数据源'));
+      expect(find.text('The plugin catalog did not open'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Switch data source'));
       await tester.pumpAndSettle();
-      expect(find.text('7 个插件 · 来自 dshfind'), findsOneWidget);
+      expect(find.text('7 plugins · from dshfind'), findsOneWidget);
       expect(find.widgetWithText(MarketCard, 'novel-writer'), findsOneWidget);
 
       // Filter community view independently.
-      await tester.tap(find.widgetWithText(ChoiceChip, '工具集成'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Tool integration'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(MarketCard, '同声翻译'), findsOneWidget);
+      expect(find.widgetWithText(MarketCard, 'Simultaneous translation'), findsOneWidget);
       expect(find.widgetWithText(MarketCard, 'novel-writer'), findsNothing);
 
-      // Switch back to DSH Go 市场: previous category+tag filter stayed intact; 重置筛选 restores all 5.
-      await tester.tap(find.text('DSH Go 市场'));
+      // Switch back to DSH Go Market: previous category+tag filter stayed intact; Reset filters restores all 5.
+      await tester.tap(find.text('DSH Go Market'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(MarketCard, '生图生视频'), findsOneWidget);
-      expect(find.widgetWithText(MarketCard, '天气'), findsNothing);
-      await tester.tap(find.widgetWithText(TextButton, '重置筛选'));
+      expect(find.widgetWithText(MarketCard, 'Image & Video Generation'), findsOneWidget);
+      expect(find.widgetWithText(MarketCard, 'Weather'), findsNothing);
+      await tester.tap(find.widgetWithText(TextButton, 'Reset filters'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(MarketCard, '天气'), findsOneWidget);
+      expect(find.widgetWithText(MarketCard, 'Weather'), findsOneWidget);
     });
 
     testWidgets('detail sheet renders official features & tags, and strips noise + shows Git note for community', (
@@ -452,37 +452,37 @@ void main() {
       await tester.pumpAndSettle();
 
       // Official plugin detail: features + tags.
-      await tester.tap(find.widgetWithText(MarketCard, '生图生视频'));
+      await tester.tap(find.widgetWithText(MarketCard, 'Image & Video Generation'));
       await tester.pumpAndSettle();
       final sheet = find.byType(MarketPluginSheet);
       expect(sheet, findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('适配能力')), findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('原生卡片')), findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('原生设置页')), findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('媒体生成')), findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('标签')), findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('图像与视觉')), findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('视频')), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('Supported capabilities')), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('Native card')), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('Native settings page')), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('Media generation')), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('Tags')), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('Image & Vision')), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('Video')), findsOneWidget);
 
       // Close sheet and inspect a Git-sourced community plugin from DSH Market Pro.
       Navigator.of(tester.element(sheet)).pop();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('社区目录'));
+      await tester.tap(find.text('Community catalog'));
       await tester.pumpAndSettle();
-      expect(find.text('7 个插件 · 来自 DSH Market Pro'), findsOneWidget);
-      expect(find.descendant(of: find.widgetWithText(MarketCard, 'MCP 桥接'), matching: find.text('Git')), findsOneWidget);
+      expect(find.text('7 plugins · from DSH Market Pro'), findsOneWidget);
+      expect(find.descendant(of: find.widgetWithText(MarketCard, 'MCP bridge'), matching: find.text('Git')), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(MarketCard, 'MCP 桥接'));
+      await tester.tap(find.widgetWithText(MarketCard, 'MCP bridge'));
       await tester.pumpAndSettle();
       final proSheet = find.byType(MarketPluginSheet);
-      expect(find.descendant(of: proSheet, matching: find.text('编辑推荐')), findsOneWidget);
-      expect(find.descendant(of: proSheet, matching: find.text('dshfind 推荐')), findsNothing);
-      expect(find.descendant(of: proSheet, matching: find.text('标签')), findsOneWidget);
+      expect(find.descendant(of: proSheet, matching: find.text('Editor’s pick')), findsOneWidget);
+      expect(find.descendant(of: proSheet, matching: find.text('Recommended by dshfind')), findsNothing);
+      expect(find.descendant(of: proSheet, matching: find.text('Tags')), findsOneWidget);
       expect(find.descendant(of: proSheet, matching: find.text('MCP')), findsOneWidget);
       expect(find.descendant(of: proSheet, matching: find.text('1000+ stars')), findsNothing);
       final sheetScroll = find.descendant(of: proSheet, matching: find.byType(Scrollable)).first;
-      await tester.scrollUntilVisible(find.text('此插件来自 Git 仓库，安装时需要连接 GitHub。'), 200, scrollable: sheetScroll);
-      expect(find.descendant(of: proSheet, matching: find.text('此插件来自 Git 仓库，安装时需要连接 GitHub。')), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('This plugin comes from a Git repository; installing it requires a connection to GitHub.'), 200, scrollable: sheetScroll);
+      expect(find.descendant(of: proSheet, matching: find.text('This plugin comes from a Git repository; installing it requires a connection to GitHub.')), findsOneWidget);
     });
 
     testWidgets('CommunityPage resolves picks from both official and community catalogs with dynamic attribution', (
@@ -505,8 +505,8 @@ void main() {
                 'schema': 1,
                 'revision': 1,
                 'plugins': [
-                  {'name': '@dsh-go/media', 'note': '官方媒体插件'},
-                  {'name': 'pro-mcp-bridge', 'note': '社区 MCP 桥接'},
+                  {'name': '@dsh-go/media', 'note': 'Official media plugin'},
+                  {'name': 'pro-mcp-bridge', 'note': 'Community MCP bridge'},
                 ],
               }),
             ),
@@ -514,9 +514,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('官方媒体插件'), findsOneWidget);
-      expect(find.text('社区 MCP 桥接'), findsOneWidget);
-      expect(find.text('插件信息来自 DSH Market Pro'), findsOneWidget);
+      expect(find.text('Official media plugin'), findsOneWidget);
+      expect(find.text('Community MCP bridge'), findsOneWidget);
+      expect(find.text('Plugin information comes from DSH Market Pro'), findsOneWidget);
     });
 
     testWidgets('PluginsScreen refresh only awaits active view and never blocks on slow inactive source', (
@@ -557,10 +557,10 @@ void main() {
       expect(officialCalls, 2);
       expect(communityCalls, 0);
 
-      // Switch to 社区目录 (satisfy initial community load), then make official hang on refresh:
-      // refreshing in 社区目录 completes immediately via community without waiting for official.
+      // Switch to Community directory (satisfy initial community load), then make official hang on refresh:
+      // refreshing in Community directory completes immediately via community without waiting for official.
       hangCommunity.complete(parseMarketIndex(sampleIndex, Uri.parse(dshMarketProIndexUrl)));
-      await tester.tap(find.text('社区目录'));
+      await tester.tap(find.text('Community catalog'));
       await tester.pumpAndSettle();
       expect(communityCalls, 1);
       expect(find.widgetWithText(MarketCard, 'novel-writer'), findsOneWidget);
@@ -569,7 +569,7 @@ void main() {
       await tester.tap(find.byIcon(AppIcons.refresh));
       await tester.pumpAndSettle();
       expect(communityCalls, 2);
-      expect(find.widgetWithText(MarketCard, 'MCP 桥接'), findsOneWidget);
+      expect(find.widgetWithText(MarketCard, 'MCP bridge'), findsOneWidget);
 
       // Complete pending official future cleanly before teardown.
       officialHang.complete(officialFixtureMarket());

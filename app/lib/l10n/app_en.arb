@@ -120,10 +120,10 @@
   "accessOverlayWhy": "Lets your pet appear over other apps",
   "accessOverlayGreyed": "Switch greyed out?",
   "accessRestrictedTitle": "Allow restricted settings first",
-  "accessRestrictedTap": "In Accessibility, tap “DSH Phone Control”; when “Restricted setting” appears, tap OK",
+  "accessRestrictedTap": "In Accessibility, tap “KH Go Phone Control”; when “Restricted setting” appears, tap OK",
   "accessRestrictedMenu": "In App info, tap the three dots at the top right and choose “Allow restricted settings”",
   "accessRestrictedAdvanced": "In App info, open “Advanced settings” and turn on “Allow restricted settings”",
-  "accessRestrictedBack": "Back in Accessibility, turn on “DSH Phone Control”",
+  "accessRestrictedBack": "Back in Accessibility, turn on “KH Go Phone Control”",
   "accessRestrictedHelp": "See how",
   "accessOpenA11y": "Open accessibility",
   "accessOpenAppInfo": "Open app info",
@@ -999,7 +999,7 @@
   "activityTipReadAloud": "Tap Read Aloud below any reply",
   "activityTipShareReplay": "Shared links can replay & continue",
   "activityTipArchiveRestore": "Find archived chats via search",
-  "activityTipWebMode": "Switch to full DSH Web anytime",
+  "activityTipWebMode": "Switch to full KH Go Web anytime",
   "activityTipRemoteHosts": "Connect PCs via Remote or SSH",
   "activityTipAllFeatures": "Use the hub button for all tools",
   "activityTipPetDrag": "Drag the pet, or hold to swap it",
@@ -1883,7 +1883,7 @@
   "botsPetPinkFish": "Pink fish",
   "botsPetNone": "None",
   "botsPets": "Pets",
-  "botsPetSource": "From DSH-TUI",
+  "botsPetSource": "From KH Go-TUI",
   "botsPetImport": "Import",
   "botsPetImportHint": "Bring your own pixel pet: a zip with pack.json and PNG frame sheets; the format is in docs/design/pets.md in the repository. Long-press an imported pet to delete it.",
   "botsPetMake": "Make a pet with AI",
@@ -1914,7 +1914,7 @@
   "botsPetCodexWebp": "The WebP sheet was converted to PNG",
   "botsPetCodexCustomTracks": "Custom motion rows are not tied to any state",
   "botsPetCodexFps": "Frame rates were rounded to whole milliseconds",
-  "botsPetCodexOneShot": "Where a play-once motion returns to is decided by DSH",
+  "botsPetCodexOneShot": "Where a play-once motion returns to is decided by KH Go",
   "botsPetCodexMissingAuthor": "The pack names no author",
   "botsPetCodexMissingLicense": "The pack names no license",
   "botsPetCodexMissingSource": "The pack names no source",
@@ -2197,8 +2197,8 @@
   "botsRelayLimitRestore": "Restore default",
   "botsRelayLimitConnectionChanged": "The connection changed. Close this sheet and open it again.",
   "botsMobileUnsupportedTitle": "DS Bot isn't on mobile yet",
-  "botsMobileApiRequired": "Use it in DSH Web for now",
-  "botsMobileApiMissing": "Not on mobile yet. Use it in DSH Web for now",
+  "botsMobileApiRequired": "Use it in KH Go Web for now",
+  "botsMobileApiMissing": "Not on mobile yet. Use it in KH Go Web for now",
   "botsCreationConnectionChanged": "The connection changed. Reopen this form to create on the current host.",
   "botsTeamModeOff": "Team mode is off for this conversation",
   "botsTeamModeHint": "With it on, the lead agent can bring in teammates to split the work, all sharing one task board.",
@@ -2295,11 +2295,11 @@
   "catalogEngineSummary": "Engine status and logs on this phone",
   "catalogDiagnostics": "Diagnostics",
   "catalogDiagnosticsSummary": "Export diagnostics bundle",
-  "catalogWebSummary": "Official DSH interface",
+  "catalogWebSummary": "Official KH Go interface",
   "catalogPluginPanel": "Plugin panel",
   "catalogHostPluginMissing": "This host doesn’t have this plugin",
   "catalogAllFeatures": "All features",
-  "catalogAllFeaturesSubtitle": "DSH Web features, all here",
+  "catalogAllFeaturesSubtitle": "KH Go Web features, all here",
   "catalogOpenChatFirst": "Open a chat first",
   "catalogNoOpenChat": "No chat open",
   "catalogOpenChat": "Currently open chat",
@@ -2449,7 +2449,7 @@
   "chatTranscribingEllipsis": "Transcribing…",
   "chatConnectToSend": "Connect to the engine to send",
   "chatGeneratingSteerHint": "Generating · Type to steer",
-  "chatComposerHint": "Message DSH…",
+  "chatComposerHint": "Message KH Go…",
   "chatStopGenerating": "Stop generating",
   "chatVoiceInput": "Voice input",
   "chatStopVoiceInput": "Stop voice input",
@@ -2588,7 +2588,7 @@
   "chatAlertCaution": "Caution",
   "chatImage": "Image",
   "chatImageNotFound": "Image not found",
-  "chatImageOffline": "Not connected to DSH",
+  "chatImageOffline": "Not connected to KH Go",
   "chatImageTooLarge": "Image too large",
   "chatImageReadFailed": "Can’t read file",
   "chatImageDisplayFailed": "Can’t display",
@@ -3216,10 +3216,10 @@
   "chatTimelineResume": "Resume",
   "chatTimelinePausePlan": "Pause the whole plan",
   "chatTimelineResumePlan": "Resume the whole plan",
-  "chatTimelinePauseHint": "DSH stops at a safe point and keeps the progress made",
-  "chatTimelineResumeHint": "DSH picks up where it stopped",
+  "chatTimelinePauseHint": "KH Go stops at a safe point and keeps the progress made",
+  "chatTimelineResumeHint": "KH Go picks up where it stopped",
   "chatTimelineDiscuss": "Note",
-  "chatTimelineDiscussHint": "Saved on the timeline; DSH reads and replies at a safe point",
+  "chatTimelineDiscussHint": "Saved on the timeline; KH Go reads and replies at a safe point",
   "chatTimelinePriority": "Priority",
   "chatTimelinePriorityNone": "None",
   "chatTimelineActions": "More actions",
@@ -3231,15 +3231,15 @@
       }
     }
   },
-  "chatTimelineNoteHint": "What should DSH know…",
+  "chatTimelineNoteHint": "What should KH Go know…",
   "chatTimelineNoteSend": "Send",
   "chatTimelineYou": "You",
-  "chatTimelineAsked": "DSH will act on it at a safe point",
-  "chatTimelineNoted": "Note sent to DSH",
-  "chatTimelineSavedOnly": "Saved on the timeline, but DSH wasn’t told. You can tell it again later",
+  "chatTimelineAsked": "KH Go will act on it at a safe point",
+  "chatTimelineNoted": "Note sent to KH Go",
+  "chatTimelineSavedOnly": "Saved on the timeline, but KH Go wasn’t told. You can tell it again later",
   "chatTimelineUnavailable": "This host can’t change the timeline from the phone",
   "chatTimelineEditFailed": "That didn’t go through. Try again",
-  "chatTimelineReceiptWaiting": "Waiting for DSH",
+  "chatTimelineReceiptWaiting": "Waiting for KH Go",
   "chatTimelineReceiptSending": "Sending",
   "chatTimelineReceiptUnknown": "May not have arrived",
   "chatTimelineOutcomeApplied": "Done",
@@ -3308,7 +3308,7 @@
       }
     }
   },
-  "chatTimelineAwaitingReply": "Waiting for DSH",
+  "chatTimelineAwaitingReply": "Waiting for KH Go",
   "chatTimelineOpenDetails": "Details",
   "chatTimelineHistory": "History",
   "chatTimelineRelatedReports": "Related reports",
@@ -3440,7 +3440,7 @@
   "commonConnectionFailed": "Couldn’t connect",
   "commonCopyLink": "Copy link",
   "commonOpenWith": "Open in another app",
-  "commonOpenInWeb": "Open in DSH Web",
+  "commonOpenInWeb": "Open in KH Go Web",
   "commonUntitledChat": "Untitled chat",
   "commonNewChat": "New chat",
   "commonYesterday": "Yesterday",
@@ -3751,7 +3751,7 @@
   "companionMemoryEmpty": "Nothing saved yet",
   "companionMemoryEmptyHint": "She picks things up as you chat—or jot down anything you want her to remember.",
   "companionMemoryUnsupported": "This host can't keep her memories yet",
-  "companionMemoryUnsupportedHint": "Unavailable over DSH Remote relay, or this host’s dsh-go bridge needs an update.",
+  "companionMemoryUnsupportedHint": "Unavailable over KH Go Remote relay, or this host’s dsh-go bridge needs an update.",
   "companionMemoryLoadFailed": "Couldn't load",
   "companionMemoryRetry": "Retry",
   "companionMemoryConflict": "It was just changed elsewhere, so it's been refreshed",
@@ -3773,7 +3773,7 @@
   "companionModeLight": "Light",
   "companionModeLightHint": "Chat only. The phone talks to the model; no engine",
   "companionModeFull": "Full",
-  "companionModeFullHint": "DSH on the host, with tools and phone control",
+  "companionModeFullHint": "KH Go on the host, with tools and phone control",
   "companionModelTitle": "Her model",
   "companionModelFullHint": "Screen remarks and memory use it too",
   "companionModelFlash": "DeepSeek Flash",
@@ -4294,7 +4294,7 @@
   "companionMapChoiceWaiting": "The app chooser opened; not sure which map got the address yet.",
   "companionMapWaiting": "The map has not opened this time. The address is saved.",
   "companionMapQueued": "The address is saved. The map has not opened yet.",
-  "companionMapSyntax": "Give one full address, e.g. 在地图打开「文华路 18 号东门」 (pick one if there are several).",
+  "companionMapSyntax": "Give one full address, e.g. open “East Gate, 18 Wenhua Road” on the map (pick one if there are several).",
   "companionMapWhich": "Which address? Pick it in Errands.",
   "companionMapNoTarget": "No map was selected, so nothing has opened.",
   "companionMapSaveFailed": "I could not confirm whether the map opened. I will not retry automatically.",
@@ -5118,7 +5118,7 @@
   "engineAccountSigningIn": "Signing in",
   "engineAccountSignedOut": "Signed out",
   "engineAccountUsageFact": "Usage is charged to your account balance",
-  "engineAccountBrowserFact": "Sign in with your browser. DSH never sees your password",
+  "engineAccountBrowserFact": "Sign in with your browser. KH Go never sees your password",
   "engineAccountCredentialsFact": "Sign-in credentials stay on this phone",
   "engineSubagentTitle": "Subagent",
   "engineAgentLoopTitle": "Agent loop",
@@ -5148,7 +5148,7 @@
   "engineFieldNew": "New",
   "engineFieldRequired": "Required",
   "engineGeneralMissing": "This host has no general settings",
-  "engineSettingsVersionRequired": "Requires DSH 0.2.1 or later",
+  "engineSettingsVersionRequired": "Requires KH Go 0.2.1 or later",
   "engineGeneralWebDisplay": "Web display",
   "engineGeneralWebSending": "Web sending",
   "engineGeneralWebOnlyHint": "Affects this host’s web app only, not native chat",
@@ -5795,7 +5795,7 @@
   "engineActionCardsHint": "Cards below answers",
   "featuresCordisSubtitle": "Dynamic plugins · Cleared when the engine restarts",
   "featuresCordisUnavailable": "Cordis isn’t available here",
-  "featuresCordisRemoteUnavailable": "Unavailable over DSH Remote",
+  "featuresCordisRemoteUnavailable": "Unavailable over KH Go Remote",
   "featuresCordisReadFailed": "Couldn’t load plugins",
   "featuresCordisEmpty": "No dynamic plugins yet",
   "featuresCordisEmptyHint": "Plugins appear here once created",
@@ -5910,7 +5910,7 @@
   "featuresPresetStandardDescription": "Code, files, and research for most tasks",
   "featuresPresetPtcDescription": "Batch tool calls, then filter, analyze, and summarize",
   "featuresPresetMinimalDescription": "Terminal and image viewing only, for testing and comparison",
-  "featuresPresetCreatorDescription": "Have the agent write plugins to customize DSH",
+  "featuresPresetCreatorDescription": "Have the agent write plugins to customize KH Go",
   "featuresHostUnreachable": "Can’t connect to “{name}”",
   "@featuresHostUnreachable": {
     "placeholders": {
@@ -5953,7 +5953,7 @@
       }
     }
   },
-  "featuresJobOutputSubject": "DSH job output",
+  "featuresJobOutputSubject": "KH Go job output",
   "featuresJobOutputReadFailed": "Couldn’t read output",
   "featuresJobOutputWaiting": "Waiting for output…",
   "featuresJobOutputEmpty": "No output",
@@ -6452,7 +6452,7 @@
   "featuresExportTitle": "Export chat logs",
   "featuresExportSubtitle": "A ZIP for feedback or backup",
   "featuresExportUnavailable": "Can’t export over this connection",
-  "featuresExportRemoteHint": "Logs aren’t available over DSH Remote. Export them from DSH Web on your computer.",
+  "featuresExportRemoteHint": "Logs aren’t available over KH Go Remote. Export them from KH Go Web on your computer.",
   "featuresExportShareHint": "Attach to feedback or send to yourself",
   "featuresExportSaveDownloads": "Save to Downloads",
   "featuresExportDownloadsHint": "Save in Downloads/KH-Go",
@@ -6747,7 +6747,7 @@
   "fileSharingOpenFilesHint": "Exposed via Android SAF only; this directory will not appear over USB (MTP).",
   "fileSharingWorking": "Working…",
   "fileSharingEnableRootTitle": "Turn on Ubuntu rootfs maintenance mode?",
-  "fileSharingEnableRootBody": "This stops Ubuntu and the DSH engine completely and locks engine startup so external edits won't collide with a running container.\n\nThe full rootfs (including system libraries, scripts, and config) will be exposed to SAF file managers you authorize. Turn maintenance mode off right after repairs to resume starting the engine.",
+  "fileSharingEnableRootBody": "This stops Ubuntu and the KH Go engine completely and locks engine startup so external edits won't collide with a running container.\n\nThe full rootfs (including system libraries, scripts, and config) will be exposed to SAF file managers you authorize. Turn maintenance mode off right after repairs to resume starting the engine.",
   "fileSharingEnableRootConfirm": "Stop engine and enable",
   "fileSharingDisableRootTitle": "Turn off maintenance mode and resume",
   "fileSharingBannerTitle": "Ubuntu rootfs maintenance mode is on",
@@ -6755,8 +6755,8 @@
   "fileSharingBannerOpen": "Mount guide",
   "fileSharingBannerExitAndStart": "Exit and start engine",
   "fileSharingBannerExitOnly": "Exit maintenance",
-  "fileSharingMountGuideTitle": "How to mount DSH Go folders",
-  "fileSharingMountGuideBody": "Your system doesn't expose a built-in DocumentsUI picker (common on some custom Android ROMs). Mount manually with a SAF file manager:\n\n1. Open MT Manager or Material Files\n2. Choose \"Add local storage\" / \"Storage Access Framework\" in the sidebar\n3. Select the DSH Go workspace or rootfs entry to grant access\n\nNote: this folder won't appear over USB (MTP). Turning the switch off immediately revokes access for saved bookmarks.",
+  "fileSharingMountGuideTitle": "How to mount KH Go folders",
+  "fileSharingMountGuideBody": "Your system doesn't expose a built-in DocumentsUI picker (common on some custom Android ROMs). Mount manually with a SAF file manager:\n\n1. Open MT Manager or Material Files\n2. Choose \"Add local storage\" / \"Storage Access Framework\" in the sidebar\n3. Select the KH Go workspace or rootfs entry to grant access\n\nNote: this folder won't appear over USB (MTP). Turning the switch off immediately revokes access for saved bookmarks.",
   "fileSharingMountGuideEnableFirst": "Turn on Workspace sharing or Ubuntu rootfs maintenance mode first, then mount from your file manager.",
   "fileSharingFailureAction": "Rootfs maintenance",
   "fileSharingEngineLocked": "Rootfs maintenance mode (startup locked)",
@@ -6803,7 +6803,7 @@
   "harmonyCredentialsUnreadable": "Saved keys can’t be read",
   "harmonyCredentialsUnreadableHint": "Saved keys can’t be read. Clear them in Settings → Privacy and sharing, then try again.",
   "harmonyCredentialsClear": "Clear saved keys",
-  "harmonyCredentialsClearBody": "Retrying won't fix this—you'll need to clear and start fresh.\n\nRemoves saved API keys, DSH Remote and forum sign-ins, and SSH passwords/keys (you'll need to re-enter them). Existing shared links stay up, but this phone can't delete them anymore. Chats and hosts stay. Can't be undone.",
+  "harmonyCredentialsClearBody": "Retrying won't fix this—you'll need to clear and start fresh.\n\nRemoves saved API keys, KH Go Remote and forum sign-ins, and SSH passwords/keys (you'll need to re-enter them). Existing shared links stay up, but this phone can't delete them anymore. Chats and hosts stay. Can't be undone.",
   "harmonyCredentialsClearAction": "Clear keys",
   "harmonyCredentialsCleared": "Cleared. Enter them or sign in again.",
   "harmonyCredentialsClearFailed": "Couldn’t clear. Try again.",
@@ -6879,7 +6879,7 @@
   "harmonySafeEnterBody": "Starts with bundled defaults and skips your installed plugins. Your chats and original settings remain untouched.",
   "harmonySafeReopenNote": "Replies in progress stop, and the app reopens.",
   "harmonyRestoredReopening": "Restored the last good configuration. The app is reopening",
-  "harmonySafeRepairPrompt": "My DSH has a problem in normal mode ({what}). It's in Safe mode now, on the default configuration that comes with the app, and my own configuration is untouched. Find the cause, and tell me what you'd change before changing it.",
+  "harmonySafeRepairPrompt": "My KH Go has a problem in normal mode ({what}). It's in Safe mode now, on the default configuration that comes with the app, and my own configuration is untouched. Find the cause, and tell me what you'd change before changing it.",
   "@harmonySafeRepairPrompt": {
     "placeholders": {
       "what": {
@@ -6956,7 +6956,7 @@
   "hubSettingsCollapseSteps": "Collapse steps when done",
   "hubSettingsCollapseStepsHint": "Fold thinking and tool calls into one line",
   "hubSettingsWebPhoneLayout": "Web phone layout",
-  "hubSettingsWebPhoneLayoutHint": "Adapt DSH Web to phone screens",
+  "hubSettingsWebPhoneLayoutHint": "Adapt KH Go Web to phone screens",
   "hubSettingsEngineExtensions": "Engine and extensions",
   "hubSettingsEngine": "Local engine",
   "hubSettingsProviders": "Models",
@@ -6980,7 +6980,7 @@
   "hubPluginStars": "Stars",
   "hubPluginSource": "Source",
   "hubPluginInstalledVersion": "Installed version",
-  "hubPluginRequiresDsh": "Requires DSH",
+  "hubPluginRequiresDsh": "Requires KH Go",
   "hubPluginPackageName": "Package name",
   "hubPluginHomepage": "Homepage",
   "hubPluginRepository": "Repository",
@@ -6992,7 +6992,7 @@
   "hubPluginInstalling": "Installing…",
   "hubPluginAllowBuilds": "Allow scripts and retry",
   "hubPluginRetryInstall": "Retry install",
-  "hubPluginOfficial": "Official DSH",
+  "hubPluginOfficial": "Official KH Go",
   "hubPluginNotLoaded": "Couldn’t load",
   "hubPluginComponents": "Components",
   "hubPluginSafeModeRemove": "Can’t uninstall in Safe mode",
@@ -7190,7 +7190,7 @@
   "hubPrivacy": "Privacy and sharing",
   "hubPrivacySharing": "Sharing",
   "hubInterfaceHome": "Home",
-  "hubInterfaceWebHint": "DSH's own web app",
+  "hubInterfaceWebHint": "KH Go's own web app",
   "hubInterfaceOpenWeb": "Open the web app",
   "hubInterfacePhoneLayout": "Phone layout",
   "hubTableTint": "Table tint",
@@ -7442,8 +7442,8 @@
   "iosNotificationSettingsFailed": "Couldn’t open system settings. Turn on notifications in Settings → KH Go → Notifications.",
   "iosVoiceSystemHint": "Use the system’s speech recognition",
   "iosVoiceAllowSystem": "Allow speech recognition in Settings",
-  "iosPluginsPermissionLocalThirdParty": "Runs with DSH's permissions: can read/write files, run commands, and read API keys outside the sandbox.\n\nThird-party; not reviewed by DSH.",
-  "iosPluginsPermissionLocalTrusted": "Runs with DSH's permissions: can read/write files, run commands, and read API keys outside the sandbox.\n\nOnly install plugins you trust.",
+  "iosPluginsPermissionLocalThirdParty": "Runs with KH Go's permissions: can read/write files, run commands, and read API keys outside the sandbox.\n\nThird-party; not reviewed by KH Go.",
+  "iosPluginsPermissionLocalTrusted": "Runs with KH Go's permissions: can read/write files, run commands, and read API keys outside the sandbox.\n\nOnly install plugins you trust.",
   "iosIconChanged": "Icon changed",
   "iosPhotosDenied": "Couldn’t save. Photos access is off.",
   "iosRelocationOriginUnavailable": "Found older chats, but their original location is missing. Your data is safe, though they can't resume yet.",
@@ -7537,7 +7537,7 @@
   "iosPhoneLinkErrorPairingRequired": "Import a pairing record first.",
   "iosPhoneLinkErrorTunnel": "Can't reach on-device services. Confirm LocalDevVPN is connected and Developer Mode is on, then check again.",
   "iosSpeechCallEndNoRecognizer": "No speech recognizer available: sign in to DeepSeek, add an API key, or set up another cloud recognizer.\n\nLocal voice model downloads aren't available on iOS yet.",
-  "iosSpeechCallEndNoRecognizerSignedIn": "This connection can't use your signed-in account for call audio (e.g., via DSH Remote).\n\nAdd a DeepSeek API key or another cloud recognizer (local voice models aren't available on iOS yet).",
+  "iosSpeechCallEndNoRecognizerSignedIn": "This connection can't use your signed-in account for call audio (e.g., via KH Go Remote).\n\nAdd a DeepSeek API key or another cloud recognizer (local voice models aren't available on iOS yet).",
   "iosPhoneLinkErrorPairingRejected": "The phone didn't accept this pairing record. Make a new one and import it.",
   "iosPhoneLinkErrorDdiNeeded": "The developer disk image needs preparing first.",
   "iosPhoneLinkErrorDdiDownload": "The download didn't work. Check the network and try again.",
@@ -7717,13 +7717,13 @@
   "liveChipQuestion": "Reply",
   "liveChipDone": "Done",
   "liveChipFailed": "Failed",
-  "livePublicRunning": "DSH is working",
-  "livePublicWaiting": "DSH is waiting for you",
-  "livePublicDone": "DSH is done",
-  "livePublicFailed": "DSH ran into an error",
+  "livePublicRunning": "KH Go is working",
+  "livePublicWaiting": "KH Go is waiting for you",
+  "livePublicDone": "KH Go is done",
+  "livePublicFailed": "KH Go ran into an error",
   "liveSettingsTitle": "Live activity",
   "liveSettingsSwitch": "Show live activity",
-  "liveSettingsSubtitle": "Show progress in the status bar, lock screen, or island while DSH works, waits on you, or controls the phone",
+  "liveSettingsSubtitle": "Show progress in the status bar, lock screen, or island while KH Go works, waits on you, or controls the phone",
   "liveSettingsFooter": "Uses Android 16 Live Updates. Supported on Xiaomi HyperOS 3.1+, OPPO/OnePlus ColorOS 16, Honor MagicOS 10, and Pixel. vivo Atomic Island and Samsung Now Bar currently require vendor partnerships.",
   "liveUnsupported": "Not supported on this system",
   "liveBlockedTitle": "Live Activities are off",
@@ -7734,7 +7734,7 @@
   "liveIosFooter": "Requires iOS 16.2+ (Dynamic Island or lock screen; titles stay hidden on lock screen). iOS 17+ lets you stop a turn from the card; suspended apps show “Not updating”.",
   "liveIosUnsupported": "Needs iOS 16.2 or later",
   "liveIosBlockedText": "Turn on Live Activities in Settings → KH Go",
-  "localEnvChooseTitle": "Where should DSH run?",
+  "localEnvChooseTitle": "Where should KH Go run?",
   "localEnvChooseMessage": "You can change this later in Settings",
   "localEnvThisPhoneDetail": "{storage} MB storage · {memory} MB memory",
   "@localEnvThisPhoneDetail": {
@@ -7763,12 +7763,12 @@
       }
     }
   },
-  "localEnvRemoteDetail": "Use DSH on your computer or server",
-  "localEnvUnavailable": "DSH can't run on this device yet",
+  "localEnvRemoteDetail": "Use KH Go on your computer or server",
+  "localEnvUnavailable": "KH Go can't run on this device yet",
   "localEnvUnsupported": "Not supported",
   "localEnvRecommended": "Recommended",
   "localEnvInstallTitle": "Install on this phone",
-  "localEnvInstallMessage": "Run DSH right on this phone",
+  "localEnvInstallMessage": "Run KH Go right on this phone",
   "localEnvFactStorage": "About {storage} MB of storage",
   "@localEnvFactStorage": {
     "placeholders": {
@@ -7794,7 +7794,7 @@
   "localEnvUninstallConfirm": "Uninstall",
   "localEnvUninstallFailed": "Couldn’t uninstall. Try again.",
   "localEnvPhoneNeedsRuntime": "Available after installing on this phone",
-  "localEnvSignInNeedsRuntime": "Needs DSH on this phone",
+  "localEnvSignInNeedsRuntime": "Needs KH Go on this phone",
   "localEnvSignInInstallFirst": "Install it to sign in",
   "engineStartReopensApp": "The engine starts once each time the app opens, so starting it again reopens the app.",
   "engineReopenFailed": "The engine needs the app reopened before it can start again. Please reopen it.",
@@ -7933,7 +7933,7 @@
   "marketAllCategories": "All categories",
   "marketResetFilters": "Reset filters",
   "marketNoFilteredPlugins": "No matching plugins",
-  "marketSourcePro": "DSH Market Pro",
+  "marketSourcePro": "KH Go Market Pro",
   "marketSourceDshfind": "dshfind",
   "marketSwitchSource": "Switch source",
   "marketSourceNotePro": "Third-party community directory maintained by Bruce Van (MIT). Not an official KH Go service; listing is not a security review.",
@@ -7974,7 +7974,7 @@
   "mcpUnrecognized": "Unrecognized entry; edit it on the host",
   "mcpNotEditable": "A connector provides this server, so it can’t be edited here",
   "mcpEnableFailed": "Couldn’t switch on the Connectors plugin",
-  "mcpUnsupported": "This host’s DSH can’t manage MCP servers here",
+  "mcpUnsupported": "This host’s KH Go can’t manage MCP servers here",
   "mcpChangedElsewhere": "This server was just changed elsewhere. Close it and open it again",
   "mcpConflict": "The server list just changed. Try again",
   "mcpSignIn": "Sign-in",
@@ -8091,7 +8091,7 @@
     }
   },
   "mcpBlockedAppEntry": "The Codex app provides it, and it runs only in Codex",
-  "mcpBlockedTemplate": "It holds a ${…} expression DSH can’t keep",
+  "mcpBlockedTemplate": "It holds a ${…} expression KH Go can’t keep",
   "mcpBlockedDirectory": "Its project folder no longer exists",
   "mcpBlockedTransport": "The {detail} connection type isn’t supported",
   "@mcpBlockedTransport": {
@@ -8125,7 +8125,7 @@
       }
     }
   },
-  "mcpBlockedDraft": "DSH doesn’t accept this configuration:",
+  "mcpBlockedDraft": "KH Go doesn’t accept this configuration:",
   "connectorsOfficial": "Official connectors",
   "connectorFeishu": "Feishu",
   "connectorWecom": "WeCom",
@@ -8498,7 +8498,7 @@
   "modeSheetTitle": "Mode",
   "modeKeyTooltip": "Switch mode",
   "modeWork": "Work",
-  "modeWorkSubtitle": "Get things done with DSH",
+  "modeWorkSubtitle": "Get things done with KH Go",
   "modeCompanionShort": "Companion",
   "modeTavernSubtitle": "Import a character card and start a story",
   "modeStartup": "Open on launch",
@@ -8621,13 +8621,13 @@
   "phoneEngineCrashed": "Crashed",
   "phoneEngineKilled": "Stopped by Android",
   "phoneEngineError": "Something went wrong",
-  "phoneEngineRuntimeCorrupt": "The bundled runtime is damaged. Reinstall DSH.",
+  "phoneEngineRuntimeCorrupt": "The bundled runtime is damaged. Reinstall KH Go.",
   "phoneEngineExited": "The engine quit unexpectedly",
   "phoneEngineRuntimeMissing": "The runtime isn’t installed yet",
-  "phoneEngineSafeUnsupported": "This runtime doesn’t support Safe mode. Update DSH.",
-  "phoneEngineRuntimeIncomplete": "The bundled runtime is incomplete. Reinstall DSH.",
+  "phoneEngineSafeUnsupported": "This runtime doesn’t support Safe mode. Update KH Go.",
+  "phoneEngineRuntimeIncomplete": "The bundled runtime is incomplete. Reinstall KH Go.",
   "phoneLogEmpty": "No logs yet",
-  "phoneLogShareTitle": "DSH engine logs",
+  "phoneLogShareTitle": "KH Go engine logs",
   "phoneLogCopyAll": "Copy all",
   "phoneBackgroundAllow": "Allow access",
   "phoneToolScreen": "Read screen",
@@ -8657,7 +8657,7 @@
   "phoneActionLogSubtitle": "Records actions, never screen contents",
   "phoneActionLogRefresh": "Refresh",
   "phoneActionLogEmpty": "No actions yet",
-  "phoneActionLogEmptyHint": "Every step DSH takes on your phone appears here",
+  "phoneActionLogEmptyHint": "Every step KH Go takes on your phone appears here",
   "phoneAppRuleDeny": "Hands off",
   "phoneAppRuleConfirm": "Every step",
   "phoneAppRuleNormal": "As usual",
@@ -8687,7 +8687,7 @@
     }
   },
   "phoneAlwaysAllowSwitchHint": "Send content to the apps you pick without asking",
-  "phoneAlwaysAllowWarning": "Once on, DSH sends content to these apps without asking—and sent items can’t be undone.",
+  "phoneAlwaysAllowWarning": "Once on, KH Go sends content to these apps without asking—and sent items can’t be undone.",
   "phoneAlwaysAllowConfirm": "Turn on",
   "phoneAlwaysAllowAdd": "Add app",
   "phoneAlwaysAllowEmpty": "No apps allowed yet",
@@ -8751,9 +8751,9 @@
   "phoneDndConnected": "Connected",
   "phoneDndDeveloperOptionsStep": "Enable Developer options: tap “Build number” 7 times in “About phone”.\n\nOn Xiaomi, tap “OS version” in “My device → Detailed info and specs”; on vivo, tap “Software version”.",
   "phoneDndWirelessDebuggingStep": "On Wi-Fi, turn on “Wireless debugging” in Developer options (usually under “System” or “Additional settings”).",
-  "phoneDndStartPairingStep": "Return here and tap “Start pairing”. DSH sends a notification.",
+  "phoneDndStartPairingStep": "Return here and tap “Start pairing”. KH Go sends a notification.",
   "phoneDndGetPairingCodeStep": "In “Wireless debugging”, tap “Pair device with pairing code” to get the 6-digit code.",
-  "phoneDndEnterPairingCodeStep": "Enter the code in DSH’s notification, then tap “Connect” once paired.",
+  "phoneDndEnterPairingCodeStep": "Enter the code in KH Go’s notification, then tap “Connect” once paired.",
   "phoneDndStartPairing": "Start pairing",
   "phoneDndPairingNotificationSent": "Notification sent. Get the code in “Wireless debugging”.",
   "phoneDndManualEntry": "Enter manually",
@@ -8779,7 +8779,7 @@
   "phoneDisableFailed": "Couldn’t turn off. Try again later.",
   "phoneEnabled": "On",
   "phoneDisabled": "Off",
-  "phoneOpenAccessibilityFailed": "Can’t open settings. Find DSH in Settings → Accessibility.",
+  "phoneOpenAccessibilityFailed": "Can’t open settings. Find KH Go in Settings → Accessibility.",
   "phoneOpenAppInfoFailed": "Can’t open app info. Find KH Go in Settings → Apps.",
   "phoneStopFailed": "Couldn’t stop. Tap “Stop” on the floating bar or notification.",
   "phoneControlTitle": "Phone control",
@@ -8818,7 +8818,7 @@
   "phoneControlAllowed": "Allowed",
   "phoneControlTry": "Try it",
   "phoneControlReadScreen": "Read current screen",
-  "phoneControlReadScreenHint": "See what DSH reads, without sending it to the model",
+  "phoneControlReadScreenHint": "See what KH Go reads, without sending it to the model",
   "phoneControlEnableAccessibilityFirst": "Turn on the accessibility service first",
   "phoneControlLoading": "Loading",
   "phoneControlRules": "Rules",
@@ -8847,7 +8847,7 @@
   "phoneDisclosureStopTitle": "Stop anytime",
   "phoneDisclosureStopBody": "Use the floating bar anytime to pause, stop, or steer. Keep your phone unlocked and screen on.",
   "phoneDisclosureTitle": "Before turning on Phone control",
-  "phoneDisclosureIntro": "DSH reads your screen and taps for you to get tasks done. Here’s what to know first:",
+  "phoneDisclosureIntro": "KH Go reads your screen and taps for you to get tasks done. Here’s what to know first:",
   "phoneDisclosureRestartNote": "The engine will restart, interrupting any reply in progress",
   "phoneDisclosureNotNow": "Not now",
   "phoneDisclosureAgreeEnable": "Agree",
@@ -8859,17 +8859,17 @@
   "phoneRestrictedOpenAccessibility": "Turn on accessibility",
   "phoneRestrictedOverlay": "Floating window",
   "phoneRestrictedOpenOverlay": "Turn on floating window",
-  "phoneRestrictedTryAccessibility": "First tap DSH in “Accessibility”, then tap “OK” on the “Restricted setting” alert so the option below appears.",
+  "phoneRestrictedTryAccessibility": "First tap KH Go in “Accessibility”, then tap “OK” on the “Restricted setting” alert so the option below appears.",
   "phoneRestrictedOpenInfoStep": "Return here and tap “Open app info”.",
-  "phoneRestrictedBackAccessibility": "Return to “Accessibility” and turn on DSH.",
+  "phoneRestrictedBackAccessibility": "Return to “Accessibility” and turn on KH Go.",
   "phoneRestrictedMenuStep": "Tap the three dots at the top right, choose “Allow restricted settings”, and verify your screen lock.",
   "phoneRestrictedTryOverlay": "First tap KH Go in floating window settings, then tap “OK” on the “Restricted setting” alert so the option below appears.",
   "phoneRestrictedBackOverlay": "Return to floating window settings and turn on KH Go.",
   "phoneRestrictedHuaweiOverlay": "HarmonyOS 4 and earlier usually skip this—just enable KH Go in floating window settings.",
-  "phoneRestrictedHuaweiAccessibility": "HarmonyOS 4 and earlier usually skip this—just enable DSH in “Accessibility”.",
+  "phoneRestrictedHuaweiAccessibility": "HarmonyOS 4 and earlier usually skip this—just enable KH Go in “Accessibility”.",
   "phoneRestrictedVivoNote": "Location varies by OriginOS version—if there are no three dots, scroll to the bottom of App info.",
   "phoneRestrictedAdvancedStep": "In “Advanced settings”, find “Allow restricted settings” and turn it on.",
-  "phoneRestrictedOppoNote": "If ColorOS hides this option, reinstall the DSH APK over the existing app via the built-in Files app (no uninstall needed; data stays), then enable Accessibility.",
+  "phoneRestrictedOppoNote": "If ColorOS hides this option, reinstall the KH Go APK over the existing app via the built-in Files app (no uninstall needed; data stays), then enable Accessibility.",
   "phoneRestrictedHuaweiNote": "If “Restricted setting” appears in Accessibility, follow the “Stock / Other” steps.",
   "phoneRestrictedTitle": "Allow restricted settings",
   "phoneRestrictedSteps": "Steps",
@@ -8905,9 +8905,9 @@
   "phoneFailureTawcHint": "PRoot couldn’t start the local engine. Try launching with tawcroot—your existing runtime and data stay intact.",
   "phoneFailureRetryWithTawcroot": "Start with tawcroot",
   "phoneFailureNoSpaceHint": "Free up some space and try again",
-  "phoneFailureStartup": "DSH couldn’t start",
-  "phoneFailureCrashedEarly": "DSH crashed soon after starting",
-  "phoneFailureCrashedLate": "DSH crashed while running",
+  "phoneFailureStartup": "KH Go couldn’t start",
+  "phoneFailureCrashedEarly": "KH Go crashed soon after starting",
+  "phoneFailureCrashedLate": "KH Go crashed while running",
   "phoneFailureFatal": "The engine reported a fatal error",
   "phoneFailureRestore": "Restore configuration",
   "phoneFailureDisableThirdParty": "Disable third-party plugins",
@@ -8928,7 +8928,7 @@
   "phoneSafeRestoreFailed": "Couldn’t restore",
   "phoneSafeStopIncomplete": "Couldn’t confirm the engine stopped, so settings weren’t changed. Check the logs and retry.",
   "phoneSafeRestartIncomplete": "Configuration updated, but the engine hasn’t stopped yet. Wait for it to stop, then start it again.",
-  "phoneSafeRestoreIntro": "DSH will restore the last working configuration:",
+  "phoneSafeRestoreIntro": "KH Go will restore the last working configuration:",
   "phoneSafeRestoreSettings": "• Restore settings to that version (save current settings as a backup)",
   "phoneSafeRestoreNote": "No plugins are uninstalled and no internet is needed. Re-enable disabled plugins anytime.",
   "phoneSafeDisableThirdPartyTitle": "Disable third-party plugins and restart normally?",
@@ -9020,7 +9020,7 @@
       }
     }
   },
-  "phoneAppRulesLoosenTitle": "Let DSH operate “{app}”?",
+  "phoneAppRulesLoosenTitle": "Let KH Go operate “{app}”?",
   "@phoneAppRulesLoosenTitle": {
     "placeholders": {
       "app": {
@@ -9106,7 +9106,7 @@
       }
     }
   },
-  "phoneControlRemoteHint": "DSH on “{host}” can’t control this phone. Switch to “This phone” to use it.",
+  "phoneControlRemoteHint": "KH Go on “{host}” can’t control this phone. Switch to “This phone” to use it.",
   "@phoneControlRemoteHint": {
     "placeholders": {
       "host": {
@@ -9146,7 +9146,7 @@
       }
     }
   },
-  "phoneSafeRestoreAt": "DSH will restore the working configuration from {when}:",
+  "phoneSafeRestoreAt": "KH Go will restore the working configuration from {when}:",
   "@phoneSafeRestoreAt": {
     "placeholders": {
       "when": {
@@ -9212,7 +9212,7 @@
       }
     }
   },
-  "phoneAppRulesLoosenBody": "Banking and payment apps may detect automation and restrict or freeze accounts. By default, DSH never enters passwords or pays.",
+  "phoneAppRulesLoosenBody": "Banking and payment apps may detect automation and restrict or freeze accounts. By default, KH Go never enters passwords or pays.",
   "phoneAppRulesSkipStepsBody": "Apps like WeChat monitor for automation and may force-log out accounts.\n\nUnder “As usual”, only sensitive actions like sending messages still ask first.",
   "phoneResetDeletesChatsWorkspaces": "chats and workspaces",
   "phoneResetBodyChatsWorkspaces": "This will delete chats and workspaces, then reinstall the runtime.",
@@ -9243,7 +9243,7 @@
   "phoneAutoCollapse": "Collapse when idle",
   "phoneAutoCollapseHint": "Shrinks to a floating dot when idle; when off, collapses only when tapped",
   "phoneEdgeGlow": "Screen edge glow",
-  "phoneEdgeGlowHint": "Light round the screen while DSH works",
+  "phoneEdgeGlowHint": "Light round the screen while KH Go works",
   "phoneSystemIsland": "Show in the system island",
   "phoneSystemIslandHint": "Uses the system island instead of the floating bar on HyperOS, ColorOS, and MagicOS",
   "phoneSystemIslandOff": "Enable “Live activity” in notification settings first; falls back to the floating bar until then",
@@ -9582,7 +9582,7 @@
   "phoneSkillImportInvalid": "This is not a valid phone skill. Check the skill metadata and body format.",
   "phoneSkillImportDuplicate": "A skill with this name already exists and was not overwritten. Change the skill name in the file and import again.",
   "phoneSkillImportCheckList": "There was a problem saving. Check the list first to see if the skill was imported.",
-  "phoneSkillsSummaryNone": "Things DSH gets done become skills here",
+  "phoneSkillsSummaryNone": "Things KH Go gets done become skills here",
   "phoneSkillsSummary": "{count, plural, =1{1 skill learned} other{{count} skills learned}}",
   "@phoneSkillsSummary": {
     "placeholders": {
@@ -9602,8 +9602,8 @@
       }
     }
   },
-  "phoneSkillsLearn": "Learn from what DSH does",
-  "phoneSkillsLearnHint": "Tasks that work out become drafts; DSH uses one only after you accept it",
+  "phoneSkillsLearn": "Learn from what KH Go does",
+  "phoneSkillsLearnHint": "Tasks that work out become drafts; KH Go uses one only after you accept it",
   "phoneSkillsLearnOffHint": "While off, no new drafts; accepted skills still work",
   "phoneSkillsTabMine": "My skills",
   "phoneSkillsTabDrafts": "To review {count}",
@@ -9615,9 +9615,9 @@
     }
   },
   "phoneSkillsTabDraftsNone": "To review",
-  "phoneSkillsEmpty": "No skills yet. When phone control gets something done, DSH drafts a skill for you to accept.",
+  "phoneSkillsEmpty": "No skills yet. When phone control gets something done, KH Go drafts a skill for you to accept.",
   "phoneSkillsDraftsEmpty": "Nothing to review",
-  "phoneSkillsFootnote": "A skill is a how-to note for DSH: next time it does the same kind of thing, it reads the note first. The more it's used, the better DSH gets.",
+  "phoneSkillsFootnote": "A skill is a how-to note for KH Go: next time it does the same kind of thing, it reads the note first. The more it's used, the better KH Go gets.",
   "phoneSkillStateActive": "{uses, plural, =1{In use · used once} other{In use · used {uses} times}}",
   "@phoneSkillStateActive": {
     "placeholders": {
@@ -9631,8 +9631,8 @@
   "phoneSkillStateSuspendedMisses": "Turned off · not working lately",
   "phoneSkillSourceWritten": "Added manually",
   "phoneSkillUse": "Use this skill",
-  "phoneSkillLearnedTitle": "DSH learned a new way to do this",
-  "phoneSkillUpdateTitle": "DSH wants to improve “{name}”",
+  "phoneSkillLearnedTitle": "KH Go learned a new way to do this",
+  "phoneSkillUpdateTitle": "KH Go wants to improve “{name}”",
   "@phoneSkillUpdateTitle": {
     "placeholders": {
       "name": {
@@ -9655,7 +9655,7 @@
   },
   "phoneSkillOpenSource": "Open that chat",
   "phoneSkillLegacyTitle": "Saved earlier",
-  "phoneSkillLegacyHint": "Templates from the old version. DSH doesn't use them; you can delete them",
+  "phoneSkillLegacyHint": "Templates from the old version. KH Go doesn't use them; you can delete them",
   "phoneSkillDelete": "Delete skill",
   "phoneSkillDeleteTitle": "Delete “{name}”?",
   "@phoneSkillDeleteTitle": {
@@ -9665,7 +9665,7 @@
       }
     }
   },
-  "phoneSkillDeleteBody": "DSH will stop using it.",
+  "phoneSkillDeleteBody": "KH Go will stop using it.",
   "phoneSkillRestore": "Restore previous version",
   "phoneSkillRestored": "Previous version restored",
   "phoneSkillUseInChat": "Use in a chat",
@@ -9678,7 +9678,7 @@
   "phoneSkillFieldName": "Name",
   "phoneSkillFieldDescription": "What it does",
   "phoneSkillFieldWhen": "When to use it",
-  "phoneSkillEditHint": "Write specific names, numbers and text as <placeholder>; DSH fills them in from each request.",
+  "phoneSkillEditHint": "Write specific names, numbers and text as <placeholder>; KH Go fills them in from each request.",
   "phoneSkillRecent": "Recent runs",
   "phoneSkillRecentNone": "Not used yet",
   "phoneSkillRecentOk": "worked",
@@ -9955,7 +9955,7 @@
   "phoneSkillScriptRenameHint": "The model passes the value under this name when replaying",
   "phoneSkillScriptRenamed": "Renamed",
   "phoneSkillScriptGone": "This skill no longer has a replay script.",
-  "phoneModeTitle": "How DSH confirms",
+  "phoneModeTitle": "How KH Go confirms",
   "phoneModeMessage": "You can change this in Settings anytime",
   "phoneModeAsk": "Ask me at key steps",
   "phoneModeAskHint": "Before a new app, sending, deleting or paying",
@@ -10285,7 +10285,7 @@
       }
     }
   },
-  "pluginsImportLocalInvalid": "Choose a .tgz DSH plugin built with npm pack.",
+  "pluginsImportLocalInvalid": "Choose a .tgz KH Go plugin built with npm pack.",
   "pluginsImportLocalTooLarge": "Package too large: max 32 MB compressed, 128 MB unpacked.",
   "pluginsImportLocalReadFailed": "Couldn’t read or save the package. Pick the file again.",
   "pluginsImportLocalOnly": "Can only import to this phone",
@@ -10318,11 +10318,11 @@
   "pluginsGistReadFailed": "Couldn’t read Gist",
   "pluginsListReadFailed": "Couldn’t read the plugin list",
   "pluginsReadingPlugins": "Reading plugins…",
-  "pluginsDshOfficial": "DSH official",
+  "pluginsDshOfficial": "KH Go official",
   "pluginsOfficialToggleOnly": "Official components can only be toggled, and apply to all chats on this host",
   "pluginsOfficial": "Official",
   "pluginsNoThirdParty": "No third-party plugins yet",
-  "pluginsPluginsDescription": "Add tools, memory, and models to DSH",
+  "pluginsPluginsDescription": "Add tools, memory, and models to KH Go",
   "pluginsBrowseMarket": "Browse plugins",
   "pluginsLoading": "Loading",
   "pluginsIslandClosed": "Plugin interface closed",
@@ -10378,7 +10378,7 @@
     }
   },
   "pluginsFeatured": "Recommended",
-  "pluginsInstalledRemoteRestart": "Installed “{name}”. Restart DSH on {host} to apply.",
+  "pluginsInstalledRemoteRestart": "Installed “{name}”. Restart KH Go on {host} to apply.",
   "@pluginsInstalledRemoteRestart": {
     "placeholders": {
       "name": {
@@ -10421,7 +10421,7 @@
   "pluginsRestartEngine": "Restart engine",
   "pluginsAllowBuildScripts": "Allow build scripts?",
   "pluginsBuildScriptPackages": "These packages run scripts during installation:",
-  "pluginsBuildScriptWarning": "Scripts run with DSH’s permissions on {host} and can read/write files or access the network.\n\nAllow only if you trust this plugin.",
+  "pluginsBuildScriptWarning": "Scripts run with KH Go’s permissions on {host} and can read/write files or access the network.\n\nAllow only if you trust this plugin.",
   "@pluginsBuildScriptWarning": {
     "placeholders": {
       "host": {
@@ -10468,7 +10468,7 @@
   "pluginsRestartNow": "Restart now",
   "pluginsUninstallFailed": "Couldn’t uninstall",
   "pluginsThatComputer": "That computer",
-  "pluginsCommandAfterInstall": "After installing, restart DSH on that computer, then refresh here",
+  "pluginsCommandAfterInstall": "After installing, restart KH Go on that computer, then refresh here",
   "pluginsError": "Error",
   "pluginsInventoryTitle": "Plugin inventory",
   "pluginsGlobalPlugins": "Global plugins",
@@ -10542,9 +10542,9 @@
   "pluginsCopyCommand": "Copy command",
   "pluginsCommandCopied": "Command copied",
   "pluginsMissingFiles": "Plugin files are missing. Reinstall to fix.",
-  "pluginsNotDshPlugin": "Not a DSH plugin, can’t load",
-  "pluginsIncompatible": "Incompatible with this DSH version, not loaded",
-  "pluginsRequiresDshVersion": "Requires DSH {requiredVersion}, currently {currentVersion}, not loaded",
+  "pluginsNotDshPlugin": "Not a KH Go plugin, can’t load",
+  "pluginsIncompatible": "Incompatible with this KH Go version, not loaded",
+  "pluginsRequiresDshVersion": "Requires KH Go {requiredVersion}, currently {currentVersion}, not loaded",
   "@pluginsRequiresDshVersion": {
     "placeholders": {
       "requiredVersion": {
@@ -10821,7 +10821,7 @@
   },
   "pluginsCouldNotInstall": "Couldn’t install",
   "pluginsEngineRestartToApply": "Restart the engine to apply",
-  "pluginsRemoteRestartToApply": "Restart DSH on {host} to apply",
+  "pluginsRemoteRestartToApply": "Restart KH Go on {host} to apply",
   "@pluginsRemoteRestartToApply": {
     "placeholders": {
       "host": {
@@ -10928,7 +10928,7 @@
       }
     }
   },
-  "pluginsUninstalledRestartRemote": "Uninstalled “{title}”. Restart DSH on {host} to finish removing it.",
+  "pluginsUninstalledRestartRemote": "Uninstalled “{title}”. Restart KH Go on {host} to finish removing it.",
   "@pluginsUninstalledRestartRemote": {
     "placeholders": {
       "title": {
@@ -10942,7 +10942,7 @@
   "pluginsEnableFailed": "Couldn’t enable",
   "pluginsDisableFailed": "Couldn’t disable",
   "pluginsEnabledRestartLocal": "Enabled. Restart the engine to apply.",
-  "pluginsEnabledRestartRemote": "Enabled. Restart DSH on {host} to apply.",
+  "pluginsEnabledRestartRemote": "Enabled. Restart KH Go on {host} to apply.",
   "@pluginsEnabledRestartRemote": {
     "placeholders": {
       "host": {
@@ -10951,7 +10951,7 @@
     }
   },
   "pluginsDisabledRestartLocal": "Disabled. Restart the engine to apply.",
-  "pluginsDisabledRestartRemote": "Disabled. Restart DSH on {host} to apply.",
+  "pluginsDisabledRestartRemote": "Disabled. Restart KH Go on {host} to apply.",
   "@pluginsDisabledRestartRemote": {
     "placeholders": {
       "host": {
@@ -10959,7 +10959,7 @@
       }
     }
   },
-  "pluginsRelayCommandInstruction": "Over DSH Remote relay, plugins can only be toggled. Run this in a terminal on {host}:",
+  "pluginsRelayCommandInstruction": "Over KH Go Remote relay, plugins can only be toggled. Run this in a terminal on {host}:",
   "@pluginsRelayCommandInstruction": {
     "placeholders": {
       "host": {
@@ -10967,10 +10967,10 @@
       }
     }
   },
-  "pluginsPermissionLocalThirdParty": "Runs with DSH’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys and granted phone storage.\nThird-party plugin — not reviewed by DSH.",
-  "pluginsPermissionLocalTrusted": "Runs with DSH’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys and granted phone storage.\nOnly install plugins you trust.",
-  "pluginsPermissionRemoteThirdParty": "Runs with DSH’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys.\nThird-party plugin — not reviewed by DSH.",
-  "pluginsPermissionRemoteTrusted": "Runs with DSH’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys.\nOnly install plugins you trust.",
+  "pluginsPermissionLocalThirdParty": "Runs with KH Go’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys and granted phone storage.\nThird-party plugin — not reviewed by KH Go.",
+  "pluginsPermissionLocalTrusted": "Runs with KH Go’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys and granted phone storage.\nOnly install plugins you trust.",
+  "pluginsPermissionRemoteThirdParty": "Runs with KH Go’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys.\nThird-party plugin — not reviewed by KH Go.",
+  "pluginsPermissionRemoteTrusted": "Runs with KH Go’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys.\nOnly install plugins you trust.",
   "pluginsSelectedQrCount": "{count, plural, =1{1 item selected} other{{count} items selected}} · QR code available",
   "@pluginsSelectedQrCount": {
     "placeholders": {
@@ -11318,7 +11318,7 @@
     }
   },
   "plugslotsPickerFailed": "Could not share the files with this plugin. Try again",
-  "plugslotsWebPlacesTitle": "In DSH Web",
+  "plugslotsWebPlacesTitle": "In KH Go Web",
   "plugslotsPlaceBesideComposer": "Beside the composer",
   "plugslotsPlaceHeader": "Conversation header",
   "plugslotsPlaceMessages": "In messages",
@@ -11661,25 +11661,25 @@
   "remoteDshMode": "Instance management",
   "remoteManaged": "Managed",
   "remoteAttachOnly": "Attach only",
-  "remoteManagedHelp": "Starts or reuses app-managed DSH. Never auto-replaces a live instance that can’t be reused.",
-  "remoteAttachOnlyHelp": "Forwards to a fixed port on remote 127.0.0.1 only—never starts, stops, or restarts DSH.",
-  "remoteDshPort": "Remote DSH port",
-  "remoteDshToken": "DSH launch token",
+  "remoteManagedHelp": "Starts or reuses app-managed KH Go. Never auto-replaces a live instance that can’t be reused.",
+  "remoteAttachOnlyHelp": "Forwards to a fixed port on remote 127.0.0.1 only—never starts, stops, or restarts KH Go.",
+  "remoteDshPort": "Remote KH Go port",
+  "remoteDshToken": "KH Go launch token",
   "remoteDshTokenHelp": "Paste the token from the existing instance’s launch URL. Stored securely on this phone only.",
-  "remoteAttachWorkingDirectoryHelp": "Existing instances aren’t probed for a home folder. Enter a remote absolute path, or leave blank for DSH’s default.",
+  "remoteAttachWorkingDirectoryHelp": "Existing instances aren’t probed for a home folder. Enter a remote absolute path, or leave blank for KH Go’s default.",
   "remoteSshCompression": "SSH compression",
   "remoteSshCompressionHelp": "On by default. Enables compression after auth, falling back to uncompressed if unsupported.",
-  "remoteRestartManaged": "Restart managed DSH",
-  "remoteRestartManagedWarning": "Stops and restarts the remote DSH tracked by the app, which may interrupt other clients and active chats.\n\nMake sure no one else is using it first. Regular connection tests never do this.",
-  "remoteErrSharedInstance": "Managed DSH is running on the host, but its start command differs or its launch log is missing.\n\nIt wasn’t auto-restarted to protect shared use. Check settings, switch to “Attach only”, or choose “Restart managed DSH” in Edit host.",
-  "remoteErrAttachSettings": "Enter a valid remote DSH port and launch token",
-  "remoteDshAttached": "Connected to existing DSH",
+  "remoteRestartManaged": "Restart managed KH Go",
+  "remoteRestartManagedWarning": "Stops and restarts the remote KH Go tracked by the app, which may interrupt other clients and active chats.\n\nMake sure no one else is using it first. Regular connection tests never do this.",
+  "remoteErrSharedInstance": "Managed KH Go is running on the host, but its start command differs or its launch log is missing.\n\nIt wasn’t auto-restarted to protect shared use. Check settings, switch to “Attach only”, or choose “Restart managed KH Go” in Edit host.",
+  "remoteErrAttachSettings": "Enter a valid remote KH Go port and launch token",
+  "remoteDshAttached": "Connected to existing KH Go",
   "remoteConnectionSettings": "Connection settings",
   "remoteAutoConnectOnStartup": "Connect to the last host",
   "remoteAutoConnectOnStartupHint": "When off, start on this phone",
   "remoteStepConnect": "Connect to server",
   "remoteStepVerifyHostKey": "Verify host fingerprint",
-  "remoteStepStartDsh": "Start DSH",
+  "remoteStepStartDsh": "Start KH Go",
   "remoteStepTunnel": "Create tunnel",
   "remoteConnecting": "Connecting",
   "remoteConnected": "Connected",
@@ -11697,7 +11697,7 @@
   "remoteErrHostNotInAccount": "This host isn’t in your account",
   "remoteHostFallback": "This host",
   "remoteErrHostOffline": "Host is offline",
-  "remoteErrHostRemoved": "{name} is no longer in your DSH Remote account",
+  "remoteErrHostRemoved": "{name} is no longer in your KH Go Remote account",
   "@remoteErrHostRemoved": {
     "placeholders": {
       "name": {
@@ -11705,14 +11705,14 @@
       }
     }
   },
-  "remoteErrRelaySignInExpired": "DSH Remote sign-in expired",
+  "remoteErrRelaySignInExpired": "KH Go Remote sign-in expired",
   "remoteErrIdentityKeyChanged": "Host identity key has changed",
   "remoteErrIdentityUnconfirmed": "Host identity fingerprint hasn’t been confirmed",
   "remoteErrConnectionReplaced": "Remote connection was replaced",
   "remoteErrHostRejected": "Host declined the connection",
-  "remoteErrHostNotOwned": "Host isn’t in your DSH Remote account",
+  "remoteErrHostNotOwned": "Host isn’t in your KH Go Remote account",
   "remoteErrUpdateNeeded": "Version mismatch. Update KH Go and the host’s remote plugin",
-  "remoteErrVersionIncompatible": "Update DSH or the remote plugin on the host",
+  "remoteErrVersionIncompatible": "Update KH Go or the remote plugin on the host",
   "remoteErrSignInTimeout": "Sign-in timed out",
   "remoteSignInCancelled": "Sign-in cancelled",
   "remoteErrBrowserSignInUnsupported": "Server doesn’t support browser sign-in",
@@ -11724,7 +11724,7 @@
   "remoteUnavailable": "Unavailable",
   "remoteErrHostNotFound": "Host not found",
   "remoteConnectionStopped": "Remote connection stopped",
-  "remoteBootstrapReusePort": "Using running DSH (port {port})",
+  "remoteBootstrapReusePort": "Using running KH Go (port {port})",
   "@remoteBootstrapReusePort": {
     "placeholders": {
       "port": {
@@ -11732,7 +11732,7 @@
       }
     }
   },
-  "remoteBootstrapStarting": "Starting remote DSH…",
+  "remoteBootstrapStarting": "Starting remote KH Go…",
   "remoteErrCommandNotFound": "“{command}” not found on the host",
   "@remoteErrCommandNotFound": {
     "placeholders": {
@@ -11743,9 +11743,9 @@
   },
   "remoteErrDshMissing": "dsh isn’t installed on this host. Install it first, or enter its full path as the start command.",
   "remoteStartCommandExample": "Example start command: ~/.nvm/versions/node/v22.0.0/bin/dsh web",
-  "remoteErrDshStartTimeout": "Remote DSH took too long to start",
-  "remoteErrDshExited": "Remote DSH exited right after starting",
-  "remoteErrDshStart": "Couldn’t start remote DSH",
+  "remoteErrDshStartTimeout": "Remote KH Go took too long to start",
+  "remoteErrDshExited": "Remote KH Go exited right after starting",
+  "remoteErrDshStart": "Couldn’t start remote KH Go",
   "remoteExitCode": "Exit code {code}",
   "@remoteExitCode": {
     "placeholders": {
@@ -11758,15 +11758,15 @@
   "remoteErrFingerprintChanged": "Host fingerprint changed. Disconnected.",
   "remoteErrFingerprintUnconfirmed": "Host fingerprint hasn’t been confirmed",
   "remoteHostTrustCancelled": "Host trust cancelled",
-  "remoteCheckingDsh": "Checking remote DSH…",
-  "remoteErrDshPort": "Can’t reach the remote DSH port",
-  "remoteDshReused": "Using DSH already running on the host",
-  "remoteDshStarted": "Started DSH on the host",
-  "remoteErrDshTokenRejected": "Remote DSH rejected the token and wasn’t auto-restarted. Check the token, or manually restart the managed instance in Edit host.",
-  "remoteErrDshSignIn": "Couldn’t sign in to remote DSH",
-  "remoteErrDshTunnel": "Couldn’t connect to DSH through the tunnel",
-  "remoteErrDshSignInExpired": "Remote DSH sign-in expired",
-  "remoteErrDshStopped": "Remote DSH stopped running",
+  "remoteCheckingDsh": "Checking remote KH Go…",
+  "remoteErrDshPort": "Can’t reach the remote KH Go port",
+  "remoteDshReused": "Using KH Go already running on the host",
+  "remoteDshStarted": "Started KH Go on the host",
+  "remoteErrDshTokenRejected": "Remote KH Go rejected the token and wasn’t auto-restarted. Check the token, or manually restart the managed instance in Edit host.",
+  "remoteErrDshSignIn": "Couldn’t sign in to remote KH Go",
+  "remoteErrDshTunnel": "Couldn’t connect to KH Go through the tunnel",
+  "remoteErrDshSignInExpired": "Remote KH Go sign-in expired",
+  "remoteErrDshStopped": "Remote KH Go stopped running",
   "remoteErrSshDisconnected": "SSH disconnected",
   "remoteErrSshUnresponsive": "SSH isn’t responding",
   "remoteRetryCount": "{count, plural, =1{Retried once} other{Retried {count} times}}",
@@ -12211,7 +12211,7 @@
       }
     }
   },
-  "remoteHostKeyChangeWarning": "DSH will refuse to connect if the fingerprint changes.",
+  "remoteHostKeyChangeWarning": "KH Go will refuse to connect if the fingerprint changes.",
   "remoteHostKeyTrustAgain": "Trust again",
   "remoteHostKeyReading": "Reading host fingerprint…",
   "remoteHostSwitcherSemantics": "Current host: {name}, {status}. Switch host",
@@ -12226,7 +12226,7 @@
     }
   },
   "remoteSwitchHost": "Switch host",
-  "remoteThisPhoneDsh": "DSH on this phone",
+  "remoteThisPhoneDsh": "KH Go on this phone",
   "remoteRemoteLabel": "Remote",
   "remoteRemotePlatform": "Remote · {platform}",
   "@remoteRemotePlatform": {
@@ -12236,10 +12236,10 @@
       }
     }
   },
-  "remoteRelaySwitchWarning": "DSH Remote connects to one host at a time. Switching disconnects the previous host.",
+  "remoteRelaySwitchWarning": "KH Go Remote connects to one host at a time. Switching disconnects the previous host.",
   "remoteConnectComputer": "Connect a computer or server",
   "remoteManageHosts": "Manage remote hosts",
-  "remoteConnectionMethods": "Via SSH or DSH Remote",
+  "remoteConnectionMethods": "Via SSH or KH Go Remote",
   "remoteRelayLoginRequired": "Enter the server address, email and password",
   "remoteErrSignIn": "Couldn’t sign in",
   "remoteSelfHostedServer": "Self-hosted server",
@@ -12250,9 +12250,9 @@
   "remotePassword": "Password",
   "remoteRestoreServer": "Restore default server dsh.r2049.cn",
   "remoteConsole": "Remote console",
-  "remoteHostsIntro": "Keep using DSH from your computer or server on your phone",
+  "remoteHostsIntro": "Keep using KH Go from your computer or server on your phone",
   "remoteSshHosts": "SSH hosts",
-  "remoteSshRequirements": "Host needs SSH enabled and DSH installed",
+  "remoteSshRequirements": "Host needs SSH enabled and KH Go installed",
   "remoteAddSshHost": "Add SSH host",
   "remoteSshDirect": "No third-party server",
   "remoteWebConsole": "Web remote console",
@@ -12300,7 +12300,7 @@
   },
   "remoteErrRefreshHosts": "Couldn’t refresh host list",
   "remoteSwitchWarning": "Connects to one host at a time. Switching disconnects the previous host.",
-  "remoteHostOfflineHint": "“{name}” is offline. Start DSH on that computer and try again.",
+  "remoteHostOfflineHint": "“{name}” is offline. Start KH Go on that computer and try again.",
   "@remoteHostOfflineHint": {
     "placeholders": {
       "name": {
@@ -12312,10 +12312,10 @@
   "remoteSignOut": "Sign out",
   "remoteErrHostsRetry": "Couldn’t load hosts · Tap to retry",
   "remoteNoHosts": "No hosts yet",
-  "remoteRelaySetupHelp": "Install the remote plugin in the host’s DSH and sign in",
-  "remoteRelaySignOutTitle": "Sign out of DSH Remote?",
-  "remoteRelaySignOutBody": "Removes this phone from your account. DSH and chats on your hosts stay intact, and you can sign in again anytime.",
-  "remoteRelaySignInTitle": "Sign in to DSH Remote",
+  "remoteRelaySetupHelp": "Install the remote plugin in the host’s KH Go and sign in",
+  "remoteRelaySignOutTitle": "Sign out of KH Go Remote?",
+  "remoteRelaySignOutBody": "Removes this phone from your account. KH Go and chats on your hosts stay intact, and you can sign in again anytime.",
+  "remoteRelaySignInTitle": "Sign in to KH Go Remote",
   "remoteRelaySignInHelp": "No network setup. End-to-end encrypted connection.",
   "remoteBrowserSignIn": "Sign in in browser",
   "remoteSignInWithProvider": "Continue with {provider}",
@@ -12345,7 +12345,7 @@
       }
     }
   },
-  "remoteDeleteHostBody": "Deletes this host’s settings, saved password, and private key from this phone. DSH and chats on the host stay intact.",
+  "remoteDeleteHostBody": "Deletes this host’s settings, saved password, and private key from this phone. KH Go and chats on the host stay intact.",
   "remoteErrReadKey": "Couldn’t read: {error}",
   "@remoteErrReadKey": {
     "placeholders": {
@@ -12357,7 +12357,7 @@
   "remoteErrPublicKeyFile": "This isn’t a private key. Choose the file without .pub (such as id_ed25519).",
   "remotePrivateKeyImported": "Private key imported. You can delete the original file.",
   "remoteEditHost": "Edit host",
-  "remoteSshHostIntro": "Connect to DSH on your computer or server",
+  "remoteSshHostIntro": "Connect to KH Go on your computer or server",
   "remoteHostBasicInfo": "Basic information",
   "remoteHostNameHint": "For example: computer, home Mac",
   "remoteHost": "Host",
@@ -12383,7 +12383,7 @@
   "remoteDeleteHost": "Delete this host",
   "remoteTesting": "Testing",
   "remoteTestConnection": "Test",
-  "remoteHostedUpdateRequired": "Update DSH to open this link",
+  "remoteHostedUpdateRequired": "Update KH Go to open this link",
   "remoteHostedCannotOpen": "Can’t open this link",
   "remoteOpening": "Opening…",
   "remoteHostedNeverExpires": "Never expires",
@@ -12632,7 +12632,7 @@
     }
   },
   "remoteForumSemanticsSeparator": ", ",
-  "remoteHostKeyVerifyCommand": "Run {command} on the host to verify this fingerprint. DSH will block connections if it ever changes.",
+  "remoteHostKeyVerifyCommand": "Run {command} on the host to verify this fingerprint. KH Go will block connections if it ever changes.",
   "@remoteHostKeyVerifyCommand": {
     "placeholders": {
       "command": {
@@ -12640,7 +12640,7 @@
       }
     }
   },
-  "remoteSshInstallCommand": "DSH not installed? Run {command} on the host.",
+  "remoteSshInstallCommand": "KH Go not installed? Run {command} on the host.",
   "@remoteSshInstallCommand": {
     "placeholders": {
       "command": {
@@ -12650,7 +12650,7 @@
   },
   "remoteRelayProvider": "Service by {project}",
   "@remoteRelayProvider": {
-    "description": "Under the DSH Remote card; project is the upstream GitHub project (liguobao/ds-harness-remote), drawn as a link.",
+    "description": "Under the KH Go Remote card; project is the upstream GitHub project (liguobao/ds-harness-remote), drawn as a link.",
     "placeholders": {
       "project": {
         "type": "String"
@@ -12866,7 +12866,7 @@
   "devicesSignOutShort": "Sign out",
   "execHostTitle": "Runs on",
   "execHostLocal": "This host",
-  "execHostLocalHint": "Commands and files stay on the machine DSH runs on",
+  "execHostLocalHint": "Commands and files stay on the machine KH Go runs on",
   "execHostHint": "Where this session’s commands and file reads and writes happen. Other computers connect over SSH: pick one, then a folder.",
   "execHostPickFolder": "Pick a folder",
   "execHostFailed": "That didn’t change. Try again",
@@ -12885,7 +12885,7 @@
   "execHostLocalPhone": "This phone",
   "execHostLocalPhoneHint": "Commands and files stay on this phone",
   "execHostEmptyTitle": "No computers to run on yet",
-  "execHostEmptyRemote": "Add a Host to ~/.ssh/config on the computer DSH runs on, and it shows up here.",
+  "execHostEmptyRemote": "Add a Host to ~/.ssh/config on the computer KH Go runs on, and it shows up here.",
   "execHostEmptyLocal": "Computers you add under Remote show up here. Pick one and commands run there while the conversation stays on your phone.",
   "execHostAdd": "Add a computer",
   "execHostConnecting": "Connecting to {host}…",
@@ -13014,13 +13014,13 @@
   "stateRemoteUploadLimit": "The host refused the upload. Check the file size or try again later.",
   "stateRemoteUploadUnsupported": "This host does not support file uploads. Update its Remote plugin and reconnect.",
   "stateRemoteUploadTooLarge": "The file exceeds the remote upload protocol's size limit",
-  "remoteWebTitle": "DSH Web",
-  "remoteWebOpening": "Opening DSH Web…",
-  "remoteWebFailed": "Couldn’t open DSH Web",
+  "remoteWebTitle": "KH Go Web",
+  "remoteWebOpening": "Opening KH Go Web…",
+  "remoteWebFailed": "Couldn’t open KH Go Web",
   "remoteWebRefresh": "Refresh home page",
   "remoteWebBusy": "Too many people are using this right now. Please try again later.",
   "remoteWebPairingRequired": "Connection authorization expired. Reconnect or pair the Host again.",
-  "remoteWebHostNotReady": "The Host web page is not ready. Start DSH Web and update the Remote plugin to 0.6.6 or later.",
+  "remoteWebHostNotReady": "The Host web page is not ready. Start KH Go Web and update the Remote plugin to 0.6.6 or later.",
   "remoteWebReconnect": "Disconnected. Reconnect to the Host before reopening.",
   "remoteWebUnsafeUrl": "The web address could not be verified. Opening was stopped. Check the Host configuration.",
   "remoteWebExchangeRejected": "Access verification failed. Try again.",
@@ -13111,7 +13111,7 @@
   "searchKwPhone": "accessibility,automation,tap,control phone",
   "searchKwAppRules": "apps,blocklist,allowlist,deny,app list",
   "searchKwDnd": "dnd,shizuku,sui,root,adb,background",
-  "searchKwEngine": "engine,runtime,start,stop,restart,DSH",
+  "searchKwEngine": "engine,runtime,start,stop,restart,KH Go",
   "searchKwBackground": "keep alive,background activity,battery optimization,autostart,killed",
   "searchKwSystemAccess": "permissions,grant,overlay,display over other apps,accessibility,background pop-ups,microphone,file access,notification permission,restricted settings",
   "searchKwDiagnostics": "logs,troubleshoot,report,bug,errors",
@@ -13126,7 +13126,7 @@
   "searchKwPlugins": "extensions,market,install,marketplace",
   "searchKwAllFeatures": "features,catalog,everything",
   "searchKwAccount": "account,balance,top up,sign in,sign out,api key,usage,DeepSeek",
-  "searchKwRemote": "remote,ssh,computer,server,DSH Remote,connect",
+  "searchKwRemote": "remote,ssh,computer,server,KH Go Remote,connect",
   "searchKwPermission": "permissions,approval,don't ask,read only,full access,auto-run commands",
   "searchKwAgentPresets": "presets,mode,agent mode",
   "searchKwUiMode": "native,web,web mode,interface",
@@ -13516,7 +13516,7 @@
   "shellOfficialChannelsContinue": "I understand, continue",
   "shellUsagePrivacyNotice": "Use and privacy notice",
   "shellUsageTermsTitle": "Open-source license and use",
-  "shellUsageTermsBody": "KH Go is an unofficial open-source app built on DeepSeek Harness (AGPL-3.0). Models, remote hosts, and plugins use their own terms.",
+  "shellUsageTermsBody": "KH Go is an unofficial open-source app built on KH Go (AGPL-3.0). Models, remote hosts, and plugins use their own terms.",
   "shellUsageDisclaimerTitle": "Risks and disclaimer",
   "shellUsageDisclaimerBody": "AI can make mistakes. Review key actions before running commands, editing files, or controlling your phone, and grant only needed permissions. Provided as is where permitted by law, without limiting your statutory rights.",
   "shellUsagePrivacyTitle": "Privacy notice",
@@ -13777,7 +13777,7 @@
   "shellEarlier": "Earlier",
   "shellSeatNative": "Native",
   "shellSeatIsland": "Embedded Web",
-  "shellSeatWeb": "Open in DSH Web",
+  "shellSeatWeb": "Open in KH Go Web",
   "shellPlugins": "Plugins",
   "shellHeaderActions": "Header buttons",
   "shellAllHidden": "All hidden",
@@ -13901,7 +13901,7 @@
     }
   },
   "shellConfigSlotName": "Invalid slot name format",
-  "shellConfigUnknownSlot": "This slot isn’t in DSH yet, kept for later",
+  "shellConfigUnknownSlot": "This slot isn’t in KH Go yet, kept for later",
   "shellConfigUnseatableSlot": "Plugins aren’t supported here",
   "shellConfigPackageName": "Invalid package name format",
   "shellConfigActionNoun": "action",
@@ -14095,7 +14095,7 @@
       }
     }
   },
-  "autoResumeWaitingBody": "Pick them up and DSH carries on where it stopped",
+  "autoResumeWaitingBody": "Pick them up and KH Go carries on where it stopped",
   "autoResumeMoving": "{count, plural, =1{Bringing 1 session back} other{Bringing {count} sessions back}}",
   "@autoResumeMoving": {
     "placeholders": {
@@ -14167,7 +14167,7 @@
   "slimWhaleIslandDetail": "A one-of-a-kind 3D island, just yours",
   "slimCommunityDetail": "The forum and the groups",
   "slimStepTitle": "Keep it simple?",
-  "slimStepMessage": "DSH Go does a lot. Put away what you won't use; change it anytime in Settings › Interface.",
+  "slimStepMessage": "KH Go does a lot. Put away what you won't use; change it anytime in Settings › Interface.",
   "slimStepFull": "Everything",
   "slimStepFullDetail": "Every feature stays",
   "slimStepSlimDetail": "Leave out what you won't use",
@@ -14463,7 +14463,7 @@
       }
     }
   },
-  "porchPairWaitingBody": "They'll answer next time they open DSH Go, then show up under Neighbors",
+  "porchPairWaitingBody": "They'll answer next time they open KH Go, then show up under Neighbors",
   "porchPairRefused": "That didn't go through",
   "porchPairRefusedInvalid": "They didn't recognize this code — ask your friend for a new one",
   "porchPairScanAgain": "Scan another",
@@ -14601,7 +14601,7 @@
   "speechCallEnded": "Call ended",
   "speechCallEndPermission": "No microphone permission",
   "speechCallEndMicrophone": "The microphone is busy or can't be opened",
-  "speechCallEndNoRecognizerSignedIn": "Can't recognize call audio: your signed-in account can't pay for DeepSeek speech on this connection (older DSH or via DSH Remote).\n\nAdd a DeepSeek API key in Settings, or download the voice model in Settings › Voice.",
+  "speechCallEndNoRecognizerSignedIn": "Can't recognize call audio: your signed-in account can't pay for DeepSeek speech on this connection (older KH Go or via KH Go Remote).\n\nAdd a DeepSeek API key in Settings, or download the voice model in Settings › Voice.",
   "speechCallEndNoRecognizer": "Calls need speech recognition: sign in to DeepSeek, add an API key, or download the voice model.",
   "speechCallEndBackground": "Calls end when the app goes to the background",
   "speechCallEndFailed": "Recording failed; the call has ended",
@@ -14640,7 +14640,7 @@
   "speechCallVisualMono": "Line",
   "speechCallVisualGlass": "Orb",
   "speechInsecure": "Service URL isn't HTTPS—won't send your key.",
-  "starPromptTitle": "{hours, plural, =0{I’ve kept you company in KH Go for half an hour now~} =1{I’ve kept you company in KH Go for an hour now~} other{I’ve kept you company in KH Go for {hours} hours now~}}",
+  "starPromptTitle": "{hours, plural, =0{I've kept you company in KH Go for half an hour now~} =1{I've kept you company in KH Go for an hour now~} other{I've kept you company in KH Go for {hours} hours now~}}",
   "@starPromptTitle": {
     "placeholders": {
       "hours": {
@@ -14648,24 +14648,24 @@
       }
     }
   },
-  "starPromptBody": "KH Go is free and open source. If it’s made your phone a little nicer to use, please give it a Star — it means so much to this little whale!",
+  "starPromptBody": "KH Go is free and open source. If it's made your phone a little nicer to use, please give it a Star — it means so much to this little whale!",
   "starPromptPlea": "Pretty please~ It really matters!!",
   "starPromptBody2": "Looks like you like it here! A Star takes a few seconds, helps more people find KH Go, and keeps this little whale going!",
   "@starPromptBody2": {
-    "description": "The star prompt's second ask (2 hours of use, after 下次再说), in place of starPromptBody."
+    "description": "The star prompt's second ask (2 hours of use, after Maybe later), in place of starPromptBody."
   },
   "starPromptPlea2": "Just one star from you~",
-  "starPromptBody3": "KH Go is free, with no ads — Stars are how more people get to see it. If it’s helped you, would you give this little whale a star?",
+  "starPromptBody3": "KH Go is free, with no ads — Stars are how more people get to see it. If it's helped you, would you give this little whale a star?",
   "@starPromptBody3": {
     "description": "The third ask (5 hours)."
   },
   "starPromptPlea3": "Waiting here with hopeful eyes~",
-  "starPromptBody4": "I’ve been here all along. If KH Go is something you open every day now, a Star is the best thank-you its author could get.",
+  "starPromptBody4": "I've been here all along. If KH Go is something you open every day now, a Star is the best thank-you its author could get.",
   "@starPromptBody4": {
     "description": "The fourth ask (10 hours)."
   },
   "starPromptPlea4": "Pretty please, just one tap~",
-  "starPromptBody5": "This is the last time I’ll ask. Star or not, I’ll keep you company all the same. But if you’d like, a Star would make this little whale very happy!",
+  "starPromptBody5": "This is the last time I'll ask. Star or not, I'll keep you company all the same. But if you'd like, a Star would make this little whale very happy!",
   "@starPromptBody5": {
     "description": "The fifth and last ask (20 hours): it says so."
   },
@@ -14678,7 +14678,7 @@
   "@starMonthTitle": {
     "description": "The one-month anniversary ask's title (shown once to everyone, the public beta's first month). The word joiner keeps the ~ with the word before it."
   },
-  "starMonthBody": "In its first month of public beta, KH Go shipped 20+ releases and loads of new features, and it’s still free and open source. The more Stars, the more people find it — on its one-month birthday, would you give it one?",
+  "starMonthBody": "In its first month of public beta, KH Go shipped 20+ releases and loads of new features, and it's still free and open source. The more Stars, the more people find it — on its one-month birthday, would you give it one?",
   "starMonthPlea": "Over 35,000 people have starred it already — yours is the one missing⁠~ Help make AI for everyone!",
   "hubStartPage": "Start page",
   "hubChatSuggestions": "Chat suggestions",
@@ -14772,7 +14772,7 @@
   "stateIconNight": "Nightfall",
   "stateIconFrost": "Frost white",
   "stateIconInk": "Ink",
-  "stateAppDisclaimer": "Built on DeepSeek Harness · Unofficial DeepSeek app",
+  "stateAppDisclaimer": "Built on KH Go · Unofficial DeepSeek app",
   "stateWallpaper": "Wallpaper",
   "stateFileMissing": "File not found. It may have been deleted or moved.",
   "stateFileNoApp": "No app on this phone can open this file type",
@@ -14789,7 +14789,7 @@
   "stateArtifactText": "Text",
   "stateArtifactFile": "File",
   "statePrivateKeyTooLarge": "File is too large to be a private key",
-  "stateBotTeamBusy": "Another DSH is using this team",
+  "stateBotTeamBusy": "Another KH Go is using this team",
   "stateBotOperationFailed": "Couldn’t finish. Try again.",
   "stateBotMissing": "This host doesn’t have DS Bot",
   "stateHostAuthFailed": "Host authentication failed",
@@ -14833,7 +14833,7 @@
   "stateCommandExportLabel": "Export logs",
   "stateCommandExportDescription": "Export this chat’s full history as a ZIP to share or save to Downloads",
   "stateAllFeatures": "All features",
-  "stateCommandFeaturesDescription": "Access every feature in DSH Web",
+  "stateCommandFeaturesDescription": "Access every feature in KH Go Web",
   "stateCompactLabel": "Compact",
   "stateCommandCompactDescription": "Compact the chat above to free up context",
   "statePermissionLabel": "Permission",
@@ -14884,7 +14884,7 @@
   "stateLoading": "Loading",
   "stateInventoryWaiting": "Waiting for dependencies",
   "stateInventoryConditional": "Conditional",
-  "stateBundleBuiltIn": "Built into DSH",
+  "stateBundleBuiltIn": "Built into KH Go",
   "stateBundleHeadless": "Headless",
   "stateConfigFile": "Configuration file",
   "stateGoalEmpty": "Goal can’t be empty",
@@ -14908,10 +14908,10 @@
   "stateRegistryDefault": "Default registry",
   "stateRegistryNpm": "Official npm registry",
   "stateRegistryMirror": "npmmirror mirror",
-  "statePluginIncompatible": "This plugin doesn’t support the current DSH version.",
+  "statePluginIncompatible": "This plugin doesn’t support the current KH Go version.",
   "statePluginInstallCancelled": "Installation cancelled",
   "statePluginNoChanges": "Nothing was changed",
-  "statePluginIncompatibleTitle": "Incompatible with this DSH",
+  "statePluginIncompatibleTitle": "Incompatible with this KH Go",
   "statePluginNetworkFailed": "Can’t connect",
   "statePluginSourceUnreachable": "Can’t reach the plugin’s source website",
   "statePluginDownloadTimeout": "Download timed out",
@@ -14934,7 +14934,7 @@
   "statePluginBuildApproval": "Build scripts need approval",
   "statePluginAlreadyInstalled": "Already installed",
   "statePluginUninstallFirst": "Uninstall before switching versions",
-  "statePluginInvalid": "Not a DSH plugin",
+  "statePluginInvalid": "Not a KH Go plugin",
   "statePluginNoEntry": "This package has no plugin entry. Installation rolled back.",
   "statePluginInUse": "Plugin is in use",
   "statePluginHasDependents": "Other plugins depend on it",
@@ -15298,7 +15298,7 @@
       }
     }
   },
-  "statePluginRuntimeIncompatible": "This plugin doesn’t support the current DSH version ({version}).",
+  "statePluginRuntimeIncompatible": "This plugin doesn’t support the current KH Go version ({version}).",
   "@statePluginRuntimeIncompatible": {
     "placeholders": {
       "version": {
@@ -15306,7 +15306,7 @@
       }
     }
   },
-  "statePluginRequiredVersion": "This plugin requires DSH {wanted}. Current version: {current}.",
+  "statePluginRequiredVersion": "This plugin requires KH Go {wanted}. Current version: {current}.",
   "@statePluginRequiredVersion": {
     "placeholders": {
       "wanted": {
@@ -15395,7 +15395,7 @@
     }
   },
   "stateListSeparator": ", ",
-  "stateSafeRepairPrompt": "My DSH has a problem in normal mode ({what}). Follow the Safe mode instructions to find the cause. Fix the web configuration using reversible changes, verify startup with dsh-app-plugins trial, then tell me what changed.",
+  "stateSafeRepairPrompt": "My KH Go has a problem in normal mode ({what}). Follow the Safe mode instructions to find the cause. Fix the web configuration using reversible changes, verify startup with dsh-app-plugins trial, then tell me what changed.",
   "@stateSafeRepairPrompt": {
     "placeholders": {
       "what": {
@@ -16636,7 +16636,7 @@
   "tavernCharacterTabCard": "Card",
   "tavernCharacterTabSetup": "Setup",
   "tavernCharacterNoDefinition": "This card has no definition or notes.",
-  "tavernNovelIndent": "Indent paragraphs in 小说",
+  "tavernNovelIndent": "Indent paragraphs in novels",
   "tavernNovelIndentSubtitle": "Each paragraph opens two characters in, as in a book",
   "tavernShelfSelect": "Select",
   "tavernShelfPicked": "{count} selected",
@@ -18105,10 +18105,10 @@
   "updateInstallUnconfirmedMessage": "The package is saved. Check any system prompts, then retry or open it with the system installer.",
   "updateSignatureMismatch": "App signatures don’t match",
   "updateSignatureMismatchMessage": "The installed version has a different signature (likely a test build), so uninstall it before installing this update.\n\nNote: uninstalling erases chats, Linux, and settings.",
-  "updateWrongPackage": "This isn’t a DSH package",
+  "updateWrongPackage": "This isn’t a KH Go package",
   "updateWrongPackageMessage": "The wrong file was downloaded and deleted. Try again later.",
   "updateDowngradeBlocked": "Can’t install an older version",
-  "updateDowngradeBlockedMessage": "The DSH on your phone is newer than this package.",
+  "updateDowngradeBlockedMessage": "The KH Go on your phone is newer than this package.",
   "updateIncompatible": "Incompatible with this phone",
   "updateIncompatibleMessage": "The package’s required Android version or processor architecture doesn’t match your phone.",
   "updatePackageCorrupt": "Package is damaged",
@@ -18914,7 +18914,7 @@
   "viewTipSettingsSearch": "Long-press Settings in the sidebar to search settings",
   "viewTipQuickPanel": "Swipe left on a chat to open the quick panel",
   "viewTipFolderNewChat": "Long-press a folder in the sidebar to start a chat inside it",
-  "viewTipSwitchHost": "Tap the host name at the sidebar's foot to switch to DSH on your computer",
+  "viewTipSwitchHost": "Tap the host name at the sidebar's foot to switch to KH Go on your computer",
   "viewTipPasteImage": "Screenshots and stickers from your keyboard can go straight into the composer",
   "viewTipLauncher": "Long-press the app icon to ask by voice or start a new chat",
   "viewTipPetBubble": "When the pet pops a bubble, tap it to jump to the chat that's waiting",
@@ -19241,8 +19241,8 @@
   "viewTemplateGlass": "Glass",
   "viewTemplateCard": "Card",
   "viewShareProjectQr": "Project QR code",
-  "viewShareBrandLine": "DSH on your phone · Scan to get it",
-  "viewShareBrandLineNoQr": "DSH on your phone",
+  "viewShareBrandLine": "KH Go on your phone · Scan to get it",
+  "viewShareBrandLineNoQr": "KH Go on your phone",
   "viewShareSteps": "{count, plural, =1{1 step} other{{count} steps}}",
   "@viewShareSteps": {
     "placeholders": {
@@ -19262,7 +19262,7 @@
   "viewShareWorkflow": "Workflow",
   "viewSharePlugin": "Call plugin",
   "viewShareStars": "Stars",
-  "viewSharePluginTitle": "DSH plugin “{value}”",
+  "viewSharePluginTitle": "KH Go plugin “{value}”",
   "@viewSharePluginTitle": {
     "placeholders": {
       "value": {
@@ -19582,7 +19582,7 @@
     }
   },
   "viewModelThinkingXhigh": "Extra high",
-  "viewUiDialectWebOnly": "{kind} · View in DSH Web",
+  "viewUiDialectWebOnly": "{kind} · View in KH Go Web",
   "@viewUiDialectWebOnly": {
     "placeholders": {
       "kind": {
@@ -19600,8 +19600,8 @@
   "viewUiDialectKindFiles": "File tree",
   "viewUiDialectKindMap": "Map",
   "viewUiDialectKindOther": "This part",
-  "viewUiDialectInvalid": "This block shows in DSH Web",
-  "viewUiDialectNote": "Shown in DSH Web",
+  "viewUiDialectInvalid": "This block shows in KH Go Web",
+  "viewUiDialectNote": "Shown in KH Go Web",
   "viewShowSource": "View source",
   "viewShowRendered": "View rendered",
   "viewPageClosed": "Page closed",
@@ -20340,7 +20340,7 @@
     }
   },
   "viewTimerAlarmChannel": "Timers",
-  "viewTimerAlarmOff": "Notifications are off, so a timer can't tell you it's done while DSH Go is in the background",
+  "viewTimerAlarmOff": "Notifications are off, so a timer can't tell you it's done while KH Go is in the background",
   "viewTimerAlarmSettings": "Turn on",
   "viewUiTimerStart": "Start",
   "viewUiTimerPause": "Pause",
@@ -20710,9 +20710,9 @@
   "wallpaperSampleNote": "It cools down fast in the evening, so bring a light jacket.",
   "wallpaperSampleTool": "Checked 3 weather sources",
   "searchKwWallpaper": "background,background image,chat background,custom background,backdrop,blur,photo,animated,gif,live wallpaper,video wallpaper,mp4,wallpaper sound",
-  "webTitle": "DSH Web",
+  "webTitle": "KH Go Web",
   "webSshAppOnly": "SSH tunnel links only open in the app",
-  "webRelayUnavailable": "DSH Web isn’t available through DSH Remote. Open it on that computer.",
+  "webRelayUnavailable": "KH Go Web isn’t available through KH Go Remote. Open it on that computer.",
   "webSshHost": "SSH host",
   "webLocalAppOnly": "This phone’s link has a launch token and only opens in the app",
   "webEngineStatus": "Engine status",
@@ -20720,8 +20720,8 @@
   "webEngineStartFailed": "Couldn’t start the engine",
   "webEngineNotRunning": "Engine isn’t running",
   "webEngineProblem": "The engine ran into a problem",
-  "webStartingSoon": "DSH Web will be ready in a moment",
-  "webStartToOpen": "Start this phone’s engine to open DSH Web",
+  "webStartingSoon": "KH Go Web will be ready in a moment",
+  "webStartToOpen": "Start this phone’s engine to open KH Go Web",
   "webRestart": "Restart",
   "webStartEngine": "Start engine",
   "webSwitchToWeb": "Switch to Web",
@@ -20729,10 +20729,10 @@
   "webSwitchToNative": "Switch to native",
   "webAppSettings": "App settings",
   "webSwitchHost": "Switch host",
-  "webAttachmentTooLarge": "Attachment is too large for DSH Web",
+  "webAttachmentTooLarge": "Attachment is too large for KH Go Web",
   "webTextCopied": "Text copied. Paste it into the input box.",
-  "webAttachmentFailed": "Couldn’t add attachments to DSH Web",
-  "webHostUnavailable": "DSH Web isn’t available on this host",
+  "webAttachmentFailed": "Couldn’t add attachments to KH Go Web",
+  "webHostUnavailable": "KH Go Web isn’t available on this host",
   "webChatGone": "This chat is gone",
   "webPageClosed": "Page closed",
   "webChatsWorkspaces": "Chats and workspaces",
@@ -20742,15 +20742,15 @@
   "webReopen": "Reopen",
   "webPageNotOpened": "Couldn’t open the page",
   "webCheckConnection": "Check your network or engine status and try again",
-  "webTargetSessionMissing": "Couldn’t find this chat in DSH Web. You’re on the home page.",
-  "webTargetNotLoaded": "DSH Web hasn’t finished loading",
+  "webTargetSessionMissing": "Couldn’t find this chat in KH Go Web. You’re on the home page.",
+  "webTargetNotLoaded": "KH Go Web hasn’t finished loading",
   "webTargetSettingsMissing": "Couldn’t find these settings. You may need to sign in or enable the plugin.",
   "webTargetPluginMissing": "Couldn’t find this plugin. It may be missing from this profile.",
-  "webTargetSidebarFailed": "Couldn’t open the sidebar. Open this chat in DSH Web and try again.",
+  "webTargetSidebarFailed": "Couldn’t open the sidebar. Open this chat in KH Go Web and try again.",
   "webTargetCordisMissing": "Couldn’t find the Cordis panel. The plugin may have been removed.",
-  "webTargetNewChatFailed": "Couldn’t start a chat. You’re on the DSH Web home page.",
-  "webTargetPageFailed": "Couldn’t open this page. You’re on the DSH Web home page.",
-  "webConnectHostFirst": "Connect to “{name}” to open DSH Web",
+  "webTargetNewChatFailed": "Couldn’t start a chat. You’re on the KH Go Web home page.",
+  "webTargetPageFailed": "Couldn’t open this page. You’re on the KH Go Web home page.",
+  "webConnectHostFirst": "Connect to “{name}” to open KH Go Web",
   "@webConnectHostFirst": {
     "placeholders": {
       "name": {
@@ -20774,7 +20774,7 @@
   "workshopCategoryGame": "Games",
   "workshopCategoryAnimal": "Animals",
   "workshopCategoryAnime": "Anime",
-  "workshopCategoryDsh": "DSH",
+  "workshopCategoryDsh": "KH Go",
   "workshopCategoryFandom": "Fandom",
   "workshopCategoryMinimal": "Minimal",
   "workshopCategoryGlass": "Glass",

@@ -56,13 +56,13 @@ final pluginHostProvider = Provider<PluginHost?>((ref) {
 
 // ── Installed bundles ────────────────────────────────────────────────────────
 
-/// How a bundle shows up on 「已安装」.
+/// How a bundle shows up on "Installed".
 enum BundleGroup {
   /// Third-party bundles the profile depends on (and selected names with a
   /// problem).
   installed,
 
-  /// Official optional bundles shipped with DSH: switch only.
+  /// Official optional bundles shipped with KH Go: switch only.
   official,
 
   /// Official on-demand entries not installed yet.
@@ -107,7 +107,7 @@ class PendingPluginRemoval {
   /// The Host's answer; null when the plan was dropped before sending.
   Future<PluginOperationResult?> get done => _done.future;
 
-  /// 撤销: [cancel], remembered as the user's choice.
+  /// Undo: [cancel], remembered as the user's choice.
   bool undo() {
     if (!canUndo || _committing) return false;
     _undone = true;
@@ -120,7 +120,7 @@ class PendingPluginRemoval {
   /// screen, or a newer undo notice takes this one's place.
   bool commitNow() => _commitNow();
 
-  /// Dropped with 撤销.
+  /// Dropped with undo.
   bool get undone => _undone;
 
   /// The removal has been sent to the Host; it can no longer be taken back.
@@ -271,7 +271,7 @@ class InstalledPluginsController extends AsyncNotifier<List<PluginBundle>?> {
     };
     _removals[bundle.name] = pending;
     // Leaving the screen (Home, recents, another app on top; the process may be
-    // killed from there) uninstalls at once: the notice said 已卸载, and the
+    // killed from there) uninstalls at once: the notice said Uninstalled, and the
     // undo it offered is gone with the screen.
     final lifecycle = AppLifecycleListener(
       onStateChange: (state) {
@@ -362,7 +362,7 @@ class InstalledPluginsController extends AsyncNotifier<List<PluginBundle>?> {
     return _visible(bundles);
   }
 
-  /// How many plugins 「已安装」 lists, for the usage statistics.
+  /// How many plugins "Installed" lists, for the usage statistics.
   void _counted(List<PluginBundle> bundles) => ref
       .read(usageStatsProvider.notifier)
       .plugins(bundles.where((b) => bundleGroup(b) == BundleGroup.installed && b.installed).length);

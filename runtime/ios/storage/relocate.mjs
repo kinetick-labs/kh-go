@@ -1,7 +1,7 @@
 // iOS container relocation. Called once, under the main engine's ownership lock,
 // before Cordis or session storage reads any on-disk state. Never edit log bodies.
 // Path encodings and frame grammar follow @deepseek-ai/dsh-session-persistence-jsonl
-// 0.2.1-rc.4. Portions derived from DeepSeek Harness, Copyright (c) 2026 DeepSeek,
+// 0.2.1-rc.4. Portions derived from KH Go, Copyright (c) 2026 DeepSeek,
 // MIT; the existing THIRD_PARTY_NOTICES.md retains the full notice and terms.
 import * as fs from 'node:fs/promises';
 import { constants, createWriteStream } from 'node:fs';

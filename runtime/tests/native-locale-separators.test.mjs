@@ -19,13 +19,13 @@ function render(text, locale) {
 }
 
 for (const [name, text, locale, expected] of [
-  ['underscore manifest keys', { zh_Hans_CN: '简体', zh_Hant_TW: '繁體' }, 'zh-Hant-TW', '繁體'],
-  ['underscore request', { 'zh-Hans-CN': '简体', 'zh-Hant-TW': '繁體' }, 'zh_Hant_TW', '繁體'],
+  ['underscore manifest keys', { zh_Hans_CN: 'Simplified', zh_Hant_TW: 'Traditional' }, 'zh-Hant-TW', 'Traditional'],
+  ['underscore request', { 'zh-Hans-CN': 'Simplified', 'zh-Hant-TW': 'Traditional' }, 'zh_Hant_TW', 'Traditional'],
   ['mixed separators and case', { sr_Cyrl_RS: 'Cyrillic', 'sr_Latn-RS': 'Latin' }, 'SR-lAtN_rs', 'Latin'],
   ['several subtags', { en: 'Default', en_Latn_US_posix: 'Exact' }, 'en-Latn-US-posix', 'Exact'],
   ['one underscore remains supported', { en: 'Default', pt_BR: 'Brasil' }, 'pt-BR', 'Brasil'],
-  ['language fallback remains supported', { zh: '中文', en: 'English' }, 'zh-HK', '中文'],
-  ['English fallback remains supported', { zh: '中文', en: 'English' }, 'fr-FR', 'English'],
+  ['language fallback remains supported', { zh: 'Chinese', en: 'English' }, 'zh-HK', 'Chinese'],
+  ['English fallback remains supported', { zh: 'Chinese', en: 'English' }, 'fr-FR', 'English'],
 ]) {
   test(`native locale: ${name}`, () => {
     const plugin = render(text, locale);

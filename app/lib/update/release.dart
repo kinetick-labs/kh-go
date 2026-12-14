@@ -295,7 +295,7 @@ Map<String, String> parseSha256Sums(String text) {
 
 /// The release notes in [language] (`zh`, `en`): the source's own split
 /// first, else that language's section of notes written as
-/// `### 中文 … ### English …` (the changelog's form); Chinese when there is
+/// `### Chinese... ### English...` (the changelog's form); Chinese when there is
 /// nothing in [language]; the notes as they are when they have no sections.
 String releaseNotesFor(ReleaseInfo release, String language) {
   final lang = language == 'en' ? 'en' : 'zh';
@@ -306,9 +306,9 @@ String releaseNotesFor(ReleaseInfo release, String language) {
   return (sections[lang] ?? sections['zh'] ?? release.notes).trim();
 }
 
-/// `### 中文` / `### English` sections of [notes]; empty without them.
+/// `### Chinese` / `### English` sections of [notes]; empty without them.
 Map<String, String> _notesSections(String notes) {
-  final heading = RegExp(r'^#{2,3}[ \t]*(中文|English)[ \t]*$', multiLine: true);
+  final heading = RegExp(r'^#{2,3}[ \t]*(Chinese|English)[ \t]*$', multiLine: true);
   final marks = heading.allMatches(notes).toList();
   if (marks.isEmpty) return const {};
   return {

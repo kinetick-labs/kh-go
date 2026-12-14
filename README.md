@@ -1,8 +1,8 @@
 # KH Go
 
-KH Go is the **telemetry-free fork of [DSH Go](https://github.com/ccch1mneyyy/dsh-Go)** — a mobile client for DeepSeek Harness. It keeps the local runtime, remote hosts, phone control, plugins, voice and companion features, and removes the upstream product telemetry.
+KH Go is the **telemetry-free fork of [KH Go](https://github.com/ccch1mneyyy/dsh-Go)** — a mobile client for KH Go. It keeps the local runtime, remote hosts, phone control, plugins, voice and companion features, and removes the upstream product telemetry.
 
-> Unofficial fork. Not affiliated with DeepSeek or the DSH Go author. The upstream client is AGPL-3.0; this fork stays under the same licence.
+> Unofficial fork. Not affiliated with DeepSeek or the KH Go author. The upstream client is AGPL-3.0; this fork stays under the same licence.
 
 <p align="center">
   <a href="https://github.com/kinetick-labs/kh-go/releases/latest"><img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-4B67B4?style=flat-square&logo=android&logoColor=white&labelColor=2B3245"></a>
@@ -21,7 +21,7 @@ KH Go is the **telemetry-free fork of [DSH Go](https://github.com/ccch1mneyyy/ds
 
 <h3 align="center">Deepy and Whale girl keep you company</h3>
 
-<p align="center">They code, flip, wave and nap along with DSH, and can follow you to the home screen.</p>
+<p align="center">They code, flip, wave and nap along with KH Go, and can follow you to the home screen.</p>
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/pet-deepy-typing-en-dark.gif"><img src="docs/assets/pet-deepy-typing-en-light.gif" width="168" alt="Deepy coding"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/pet-deepy-happy-en-dark.gif"><img src="docs/assets/pet-deepy-happy-en-light.gif" width="168" alt="Deepy done"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/pet-deepy-notification-en-dark.gif"><img src="docs/assets/pet-deepy-notification-en-light.gif" width="168" alt="Deepy needs you"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/pet-deepy-sleeping-en-dark.gif"><img src="docs/assets/pet-deepy-sleeping-en-light.gif" width="168" alt="Deepy asleep"></picture>
@@ -59,7 +59,7 @@ KH Go is the **telemetry-free fork of [DSH Go](https://github.com/ccch1mneyyy/ds
 
 <h3 align="center">Runs on your phone. Drives your computer.</h3>
 
-<p align="center">A Linux environment built in, no root and no Termux. Switch to the DSH on your computer in one tap.</p>
+<p align="center">A Linux environment built in, no root and no Termux. Switch to the KH Go on your computer in one tap.</p>
 
 <p align="center">
   <picture>
@@ -72,7 +72,7 @@ KH Go is the **telemetry-free fork of [DSH Go](https://github.com/ccch1mneyyy/ds
 
 <h3 align="center">Chime in, interrupt, stay tidy</h3>
 
-<p align="center">Send a message while DSH is replying, and tap "Send now" whenever you like. Finished steps fold into one line.</p>
+<p align="center">Send a message while KH Go is replying, and tap "Send now" whenever you like. Finished steps fold into one line.</p>
 
 <p align="center">
   <picture>
@@ -150,7 +150,7 @@ KH Go is the **telemetry-free fork of [DSH Go](https://github.com/ccch1mneyyy/ds
 
 <h3 align="center">Phone control</h3>
 
-<p align="center">DSH reads the screen and taps for you. Sensitive actions stay with you by default; understand the risks before relaxing app rules or lifting limits.</p>
+<p align="center">KH Go reads the screen and taps for you. Sensitive actions stay with you by default; understand the risks before relaxing app rules or lifting limits.</p>
 
 <p align="center">
   <picture>
@@ -163,10 +163,10 @@ KH Go is the **telemetry-free fork of [DSH Go](https://github.com/ccch1mneyyy/ds
 
 ## Features
 
-KH Go combines a chat interface, an on-device runtime and remote connections. It is a third-party project built on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). The DSH engine runs on your phone; model requests are still handled by the model provider you configure.
+KH Go combines a chat interface, an on-device runtime and remote connections. It is a third-party project built on [KH Go](https://github.com/deepseek-ai/deepseek-harness). The KH Go engine runs on your phone; model requests are still handled by the model provider you configure.
 
-- **On-device runtime:** install Ubuntu, Node.js and DSH from the app without Root or a separate Termux installation.
-- **Remote connections:** use DSH on a computer or server through SSH or [DSHarness Remote](https://github.com/liguobao/ds-harness-remote), developed by Li Guobao (liguobao).
+- **On-device runtime:** install Ubuntu, Node.js and KH Go from the app without Root or a separate Termux installation.
+- **Remote connections:** use KH Go on a computer or server through SSH or [DSHarness Remote](https://github.com/liguobao/ds-harness-remote), developed by Li Guobao (liguobao).
 - **Chat and tools:** switch models, send images, use voice input, and respond to tool approvals and questions. Chat and web interfaces are available.
 - **Plugin interfaces:** use native tool cards, forms and panels from plugins adapted for KH Go. This repository includes an SDK, guides and examples.
 - **Phone control:** after you enable the required permissions, let the local engine read the screen, tap and type. You can stop it at any time.
@@ -208,7 +208,7 @@ KH Go is an unofficial community project. It is not affiliated with, endorsed by
 <summary><b>Is this an official DeepSeek app?</b></summary>
 <br>
 
-No. KH Go is an unofficial client made by the community, built on the open-source [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). DSH itself runs on your phone; model requests go to the provider you configure, so it needs a connection and bills your account with that provider.
+No. KH Go is an unofficial client made by the community, built on the open-source [KH Go](https://github.com/deepseek-ai/deepseek-harness). KH Go itself runs on your phone; model requests go to the provider you configure, so it needs a connection and bills your account with that provider.
 
 </details>
 
@@ -232,7 +232,7 @@ Some battery savers hold apps back. When that happens, KH Go tells you and opens
 <summary><b>What phone do I need?</b></summary>
 <br>
 
-Android 8 or later. On a phone, download the package on the Releases page; the x86_64 build for emulators is under "Other builds" at the end of the release notes. Running DSH on the phone needs the built-in environment, so keep about 1 GB free; connecting to DSH on a computer or server doesn't.
+Android 8 or later. On a phone, download the package on the Releases page; the x86_64 build for emulators is under "Other builds" at the end of the release notes. Running KH Go on the phone needs the built-in environment, so keep about 1 GB free; connecting to KH Go on a computer or server doesn't.
 
 </details>
 
@@ -250,7 +250,7 @@ The following workflow targets **Linux x86_64**. The toolchain script currently 
 
 Start with the complete source tree and project assets. Fonts, images and other files declared in `app/pubspec.yaml` are build inputs. The following script generates the runtime bundle.
 
-The default Android runtime uses DSH `0.3.0-rc.1` and Node.js `24.22.3`. Versions are set in `runtime/build-runtime.sh`, with npm dependencies pinned in `runtime/locks/dsh-0.3.0-rc.1/`.
+The default Android runtime uses KH Go `0.3.0-rc.1` and Node.js `24.22.3`. Versions are set in `runtime/build-runtime.sh`, with npm dependencies pinned in `runtime/locks/dsh-0.3.0-rc.1/`.
 
 ```bash
 git clone https://github.com/kinetick-labs/kh-go.git
@@ -289,7 +289,7 @@ DSH_BETA_TOKEN_FILE= bash tooling/build-apk.sh --dry-run -f all
 | Path | Contents |
 | --- | --- |
 | `app/` | Flutter interface, plus Android (Kotlin), iOS (Swift/WidgetKit), and HarmonyOS (ArkTS) native hosts |
-| `packages/` | Pure-Dart packages: `dsh_client` (DSH Web API), `dsh_remote` (DSH Remote), `dsh_tavern` (tavern engine), and `dartssh2` (vendored patches) |
+| `packages/` | Pure-Dart packages: `dsh_client` (KH Go Web API), `dsh_remote` (KH Go Remote), `dsh_tavern` (tavern engine), and `dartssh2` (vendored patches) |
 | `runtime/` | Android/iOS/HarmonyOS runtime assembly, engine patches, the app bridge, and the host media plugin (`runtime/media/`) |
 | `sdk/plugin-kit/` | Native plugin authoring kit, used from the repository and not published to npm |
 | `examples/plugins/` | Example plugins |
@@ -324,7 +324,7 @@ Report security issues through [SECURITY.md](SECURITY.md). Keep vulnerability de
 
 ## Friends' Links
 
-- **[DSH-TUI](https://tui.chimneys.ai/)**: the interactive terminal UI for DeepSeek Harness by the same author — the desktop counterpart to KH Go, with a pixel whale, live status and time travel ([GitHub](https://github.com/ccch1mneyyy/dsh-TUI)).
+- **[KH Go-TUI](https://tui.chimneys.ai/)**: the interactive terminal UI for KH Go by the same author — the desktop counterpart to KH Go, with a pixel whale, live status and time travel ([GitHub](https://github.com/ccch1mneyyy/dsh-TUI)).
 
 ## License scope and redistribution
 
@@ -354,4 +354,4 @@ Read [KH-GO.md](KH-GO.md) before rebasing on upstream: it lists the files that c
 
 ## Licence and credits
 
-KH Go is distributed under **AGPL-3.0**, like DSH Go. Upstream source: <https://github.com/ccch1mneyyy/dsh-Go>. Upstream author: [ccch1mneyyy](https://github.com/ccch1mneyyy). Brand artwork and third-party notices remain subject to their upstream terms ([ASSETS.md](ASSETS.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+KH Go is distributed under **AGPL-3.0**, like KH Go. Upstream source: <https://github.com/ccch1mneyyy/dsh-Go>. Upstream author: [ccch1mneyyy](https://github.com/ccch1mneyyy). Brand artwork and third-party notices remain subject to their upstream terms ([ASSETS.md](ASSETS.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).

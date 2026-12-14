@@ -56,7 +56,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         activeConnectionProvider.overrideWithValue(
-          AsyncData<HostConnection?>(HostConnection(client: client, label: '本机', isLocal: true)),
+          AsyncData<HostConnection?>(HostConnection(client: client, label: 'Local', isLocal: true)),
         ),
       ],
     );
@@ -129,8 +129,8 @@ void main() {
           'id': 'dsh-go-schedule-authorization-one',
           'question': 'Session: s\nCreate\nAutonomous execution risk\n{"prompt":"full prompt","at":"tomorrow"}',
           'options': [
-            {'label': '授权 / Authorize'},
-            {'label': '拒绝 / Reject'},
+            {'label': 'Authorize / Authorize'},
+            {'label': 'Reject / Reject'},
           ],
         },
       ],
@@ -163,6 +163,6 @@ void main() {
     expect(client.answered, isEmpty);
     expect(state().autoAnswered, isEmpty);
     expect(state().approvals.single.eventId, 'e');
-    expect(state().error, '自动允许失败');
+    expect(state().error, 'Auto-allow failed');
   });
 }

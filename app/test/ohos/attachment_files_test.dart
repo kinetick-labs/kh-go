@@ -78,12 +78,12 @@ void main() {
   });
 
   test('chat reads private paths, preserves same display names and actual Unicode bytes, then releases', () async {
-    await file('中文.txt', utf8.encode('第一份'));
-    await file('中文.txt', utf8.encode('second'));
+    await file('Chinese.txt', utf8.encode('First one'));
+    await file('Chinese.txt', utf8.encode('second'));
     final result = await picker.pickFiles();
     expect(result.problem, isNull);
-    expect(result.attachments.map((value) => value.name), ['中文.txt', '中文.txt']);
-    expect(utf8.decode(result.attachments.first.bytes), '第一份');
+    expect(result.attachments.map((value) => value.name), ['Chinese.txt', 'Chinese.txt']);
+    expect(utf8.decode(result.attachments.first.bytes), 'First one');
     expect(utf8.decode(result.attachments.last.bytes), 'second');
     final args = calls.first.arguments as Map;
     expect(args['maxFileBytes'], 200 * 1024 * 1024);
@@ -143,8 +143,8 @@ void main() {
   });
 
   test('text uses the existing 64 KiB budget, preserves Unicode and malformed UTF8 replacement', () async {
-    await file('key', [...utf8.encode('中文\n'), 255]);
-    expect(await picker.pickTextFile(), '中文\n�');
+    await file('key', [...utf8.encode('Chinese\n'), 255]);
+    expect(await picker.pickTextFile(), 'Chinese\n�');
     expect((calls.first.arguments as Map)['maxFileBytes'], 64 * 1024);
     expect((calls.first.arguments as Map)['maxTotalBytes'], 64 * 1024);
     expect((calls.first.arguments as Map)['maxImageBytes'], 0);
@@ -196,11 +196,11 @@ void main() {
   });
   test('release failure preserves successful attachment bytes and text', () async {
     releaseError = PlatformException(code: 'ohos_attachment_cleanup');
-    await file('good.txt', utf8.encode('中文'));
+    await file('good.txt', utf8.encode('Chinese'));
     final files = await picker.pickFiles();
-    expect(utf8.decode(files.attachments.single.bytes), '中文');
+    expect(utf8.decode(files.attachments.single.bytes), 'Chinese');
     expect(files.problem, isNull);
-    expect(await picker.pickTextFile(), '中文');
+    expect(await picker.pickTextFile(), 'Chinese');
     expect(await root.list().toList(), isNotEmpty);
     expect(calls.where((call) => call.method == 'release').length, 2);
   });

@@ -20,9 +20,9 @@ import 'workshop_publication.dart';
 
 /// Recommended starter tags per Workshop kind (augmented by pack features for themes).
 const workshopRecommendedTagsByKind = <String, List<String>>{
-  'pet': ['像素', '萌宠', '动漫', '游戏', '原创', '桌面'],
-  'companion': ['Live2D', '原创', '同人', '治愈', '赛博'],
-  'theme': ['极简', '毛玻璃', '复古', '纸墨', '浅色', '深色'],
+  'pet': ['Pixel', 'Cute pet', 'Anime', 'Game', 'Original', 'Desktop'],
+  'companion': ['Live2D', 'Original', 'Fan art', 'Healing', 'Cyber'],
+  'theme': ['Minimal', 'Frosted glass', 'Retro', 'Paper & ink', 'Light', 'Dark'],
 };
 
 /// Infers a recommended controlled category and tag suggestions from a parsed
@@ -36,15 +36,15 @@ const workshopRecommendedTagsByKind = <String, List<String>>{
     ...pack.tags,
   ].join(' ').toLowerCase();
 
-  final isFandom = RegExp(r'同人|fandom|cosplay|二次元|死神|原神|崩坏|明日方舟|动漫|anime').hasMatch(text);
-  final isRetro = RegExp(r'复古|终端|命令行|像素|怀旧|retro|terminal|crt|pixel|dos|matrix').hasMatch(text) ||
+  final isFandom = RegExp(r'doujin|fandom|cosplay|ACG|Bleach|Genshin|Honkai|Arknights|anime|anime').hasMatch(text);
+  final isRetro = RegExp(r'retro|terminal|command line|pixel|nostalgic|retro|terminal|crt|pixel|dos|matrix').hasMatch(text) ||
       pack.typography.uiFont == 'mono' ||
       pack.typography.readingFont == 'mono' ||
       pack.shapes.cornerStyle == ThemeCornerStyle.bevel;
   final isMinimal = pack.surfaces.preset == ThemeSurfacePreset.paper ||
       pack.surfaces.preset == ThemeSurfacePreset.flat ||
       pack.surfaces.preset == ThemeSurfacePreset.outlined ||
-      RegExp(r'极简|纸墨|minimal|paper|ink').hasMatch(text);
+      RegExp(r'minimal|paper|ink|minimal|paper|ink').hasMatch(text);
 
   final String category;
   if (isFandom) {
@@ -66,23 +66,23 @@ const workshopRecommendedTagsByKind = <String, List<String>>{
 
   switch (pack.surfaces.preset) {
     case ThemeSurfacePreset.glass:
-      add('毛玻璃');
+      add('Frosted glass');
     case ThemeSurfacePreset.paper:
-      add('纸墨');
+      add('Paper & ink');
     case ThemeSurfacePreset.flat:
     case ThemeSurfacePreset.outlined:
-      add('极简');
+      add('Minimal');
     case ThemeSurfacePreset.elevated:
-      add('卡片');
+      add('Card');
   }
-  if (isRetro) add('复古');
-  if (pack.typography.readingFont == 'serif' || pack.typography.headingFont == 'serif') add('衬线');
-  if (pack.typography.uiFont == 'mono' || pack.typography.readingFont == 'mono') add('等宽');
-  if (pack.surfaces.backdropImage != null) add('壁纸');
-  if (pack.surfaces.pattern != ThemeBackdropPattern.none) add('纹理');
-  if (pack.referencedFonts.isNotEmpty) add('自定义字体');
-  if (!pack.palette.light.isEmpty) add('浅色');
-  if (!pack.palette.dark.isEmpty) add('深色');
+  if (isRetro) add('Retro');
+  if (pack.typography.readingFont == 'serif' || pack.typography.headingFont == 'serif') add('Serif');
+  if (pack.typography.uiFont == 'mono' || pack.typography.readingFont == 'mono') add('Monospace');
+  if (pack.surfaces.backdropImage != null) add('Wallpaper');
+  if (pack.surfaces.pattern != ThemeBackdropPattern.none) add('Texture');
+  if (pack.referencedFonts.isNotEmpty) add('Custom font');
+  if (!pack.palette.light.isEmpty) add('Light');
+  if (!pack.palette.dark.isEmpty) add('Dark');
   for (final fallback in workshopRecommendedTagsByKind['theme']!) {
     add(fallback);
   }

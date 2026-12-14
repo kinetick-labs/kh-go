@@ -9,7 +9,7 @@ export const hash = value => createHash('sha256').update(JSON.stringify(value)).
 
 /** Released-codec fixtures, not an execution of an old engine binary. */
 export async function seedRecovery(root, { phase = 'outcome', current = false, count = 1,
-  damage, content = [{ type: 'text', text: 'old durable result 中文' }] } = {}) {
+  damage, content = [{ type: 'text', text: 'old durable result Chinese' }] } = {}) {
   const [{ Context }, jsonl, { releasedV3SessionFormatCodec }, { createSessionFormatCatalogWithChildren }] = await Promise.all([
     'cordis', 'dsh-session-persistence-jsonl', 'dsh-session-format-v2-to-v3', 'dsh-session-format-catalog',
   ].map(load));

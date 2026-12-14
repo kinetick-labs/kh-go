@@ -65,14 +65,14 @@ class CompanionScreenBridge(context: Context, private val control: PhoneControl,
             "get" -> {}
             "resident" -> {
                 shared.resident(owner, args?.get("active") == true)
-                // Turned on together with 她一直在: the recording consent waited for her to be around.
+                // Turned on together with Always here: the recording consent waited for her to be around.
                 if (shared.active(owner, shared.generation) && shared.takeCaptureWanted() &&
                     !PhoneA11yService.isConnected()) shared.requestCapture()
             }
             "configure" -> {
                 val was = shared.enabled
                 if (!shared.configure(args!!)) return snapshot() + mapOf("error" to "invalid_or_unsaved_settings")
-                // Turning her back on also ends a 先别吵 still running.
+                // Turning her back on also ends a quiet-for-now run that is still running.
                 if (!was && shared.enabled) resume()
             }
             "pause" -> shared.pause()
@@ -218,7 +218,7 @@ class CompanionScreenBridge(context: Context, private val control: PhoneControl,
         private fun settings(context: Context): ScreenSettings = state ?: synchronized(this) {
             state ?: ScreenSettings(context.applicationContext).also { settings ->
                 state = settings
-                // The conversation notification's 「先别看屏幕」 follows the switch, wherever it was flipped.
+                // The conversation notification's "Don't look at the screen yet" follows the switch, wherever it was flipped.
                 var shown = settings.enabled
                 settings.listeners.add {
                     if (settings.enabled != shown) {
@@ -231,7 +231,7 @@ class CompanionScreenBridge(context: Context, private val control: PhoneControl,
         fun isEnabled(context: Context): Boolean = settings(context).enabled
         fun pause(context: Context) = settings(context).pause()
 
-        /** 再陪我看 from her float: on again with any 先别吵 ended; without accessibility the system asks to record. */
+        /** Watch with me again from her float: on again with any Quiet for now ended; without accessibility the system asks to record. */
         fun watch(context: Context) {
             val shared = settings(context)
             if (!shared.configure(mapOf("enabled" to true))) return

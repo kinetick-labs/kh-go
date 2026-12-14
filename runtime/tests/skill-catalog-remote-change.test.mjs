@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
 
 test('a new local skill invalidates the catalog across the registered Remote event source', {
-  skip: !prefix && '缺少引擎前缀',
+  skip: !prefix && 'Missing engine prefix',
   timeout: 10000,
 }, async t => {
   const require = createRequire(join(resolve(prefix), 'package.json'));

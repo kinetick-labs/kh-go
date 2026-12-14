@@ -21,10 +21,10 @@ export function createFilesystem(roots, policy, aliases = []) {
   const permitted = path => permittedRoots.some(root => isInside(root, resolve(path)));
   const requirePath = path => {
     if (!permitted(path)) {
-      throw Object.assign(new Error('EACCES: 路径不在工作区或本次运行的临时目录内'), { code: 'EACCES' });
+      throw Object.assign(new Error('"EACCES: path is outside the workspace or this run’s temporary directory"'), { code: 'EACCES' });
     }
   };
-  // 不把未挂载路径默默写进 MountableFs 的内存后端。
+  // Do not silently write unmounted paths into the MountableFs memory backend.
   const metadata = new Set(['stat', 'lstat', 'exists', 'readdir', 'readdirWithFileTypes', 'realpath']);
   const readOnly = new Set([...metadata, 'readFile', 'readFileBytes', 'readFileBuffer', 'readlink']);
   const virtualRoots = ['/bin', '/usr/bin', '/dev', '/proc'];
@@ -35,10 +35,10 @@ export function createFilesystem(roots, policy, aliases = []) {
       if (typeof method !== 'function') return method;
       if (key === 'resolvePath' || key === 'getAllPaths') return method.bind(target);
       return (...args) => {
-        // Bash 构造器只在内存底层建立 /bin、/dev、/proc 的虚拟条目。
+        // The Bash constructor only creates virtual entries for /bin, /dev, /proc in the memory layer.
         if (!ready) return method.apply(target, args);
         if (policy?.mode === 'read-only' && mutations.has(key) && args[0] !== '/dev/null') {
-          throw Object.assign(new Error('EACCES: OHOS_SANDBOX_DENIED: 当前调用是 read-only，不能修改文件'), { code: 'EACCES' });
+          throw Object.assign(new Error('"EACCES: OHOS_SANDBOX_DENIED: current call is read-only and cannot modify files"'), { code: 'EACCES' });
         }
         if ((key === 'writeFile' || key === 'appendFile') && args[0] === '/dev/null') return Promise.resolve();
         if (key === 'symlink') {

@@ -56,9 +56,9 @@ test('public tool small ASCII header cap stays unchanged', async t => {
 
 test('public tool complete Unicode body has no truncation notice', async t => {
   const f = await fixture(t);
-  f.set('普通🙂正文');
+  f.set('Normal🙂Body');
   const result = await f.execute();
-  assert.equal(result.content[0].text, f.header + '普通🙂正文');
+  assert.equal(result.content[0].text, f.header + 'Normal🙂Body');
   assert.equal(result.meta.truncated, false);
 });
 

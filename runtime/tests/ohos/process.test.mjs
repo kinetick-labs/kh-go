@@ -27,7 +27,7 @@ async function run(argv, extra) {
   return { ...outcome, stdout: handle.collected.stdout.readFrom(0).text, stderr: handle.collected.stderr.readFrom(0).text, handle };
 }
 
-test('原生全局构造器和子进程入口不由虚拟后端改写', async () => {
+test('"Native global constructors and child process entry points are not rewritten by the virtual backend"', async () => {
   const cp = await import('node:child_process');
   const original = cp.spawn;
   const constructors = [Request, Response, Headers, FormData];
@@ -36,7 +36,7 @@ test('原生全局构造器和子进程入口不由虚拟后端改写', async ()
   assert.deepEqual([Request, Response, Headers, FormData], constructors);
 });
 
-test('真实中文文件、管道、重定向、变量和退出码', async () => {
+test('"Real Chinese files, pipes, redirection, variables, and exit codes"', async () => {
   const result = await run(['bash', '-c', 'printf "甲\\n乙\\n" > "中文 文件.txt"; cat "中文 文件.txt" | grep 乙; echo err >&2; exit 7']);
   assert.equal(result.exitCode, 7);
   assert.equal(result.stdout, '乙\n');
@@ -44,7 +44,7 @@ test('真实中文文件、管道、重定向、变量和退出码', async () =>
   assert.equal(await fs.readFile(join(work, '中文 文件.txt'), 'utf8'), '甲\n乙\n');
 });
 
-test('sh -c 的 argv 不做第二次插值，stdin 是批量字节', async () => {
+test('"sh -c argv is not interpolated a second time; stdin is batch bytes"', async () => {
   const result = await run(['sh', '-c', 'printf "%s\\n" "$1"; cat', 'zero', '$(echo UNSAFE)'], {
     stdio: { stdin: { data: '输入中文\n' }, stdout: { maxBytes: 65536 }, stderr: { maxBytes: 65536 } },
   });
@@ -52,7 +52,7 @@ test('sh -c 的 argv 不做第二次插值，stdin 是批量字节', async () =>
   assert.equal(result.stdout, '$(echo UNSAFE)\n输入中文\n');
 });
 
-test('环境复用原有 scrub 规则并保留显式值与删除标记', async () => {
+test('"Environment reuses existing scrub rules and preserves explicit values and deletion markers"', async () => {
   const names = ['OHOS_TEST_SECRET', 'DSH_TEST_ID', 'OHOS_TEST_NORMAL'];
   const prior = Object.fromEntries(names.map(name => [name, process.env[name]]));
   process.env.OHOS_TEST_SECRET = 'ambient-sensitive';
@@ -66,7 +66,7 @@ test('环境复用原有 scrub 规则并保留显式值与删除标记', async (
   }
 });
 
-test('直接和上级越界读写均拒绝；外部文件保持原内容', async () => {
+test('"Direct and parent-traversal out-of-bounds reads/writes are rejected; external files keep their original content"', async () => {
   const secret = join(outside, 'secret');
   await fs.writeFile(secret, 'outside');
   for (const command of [`cat '${secret}'`, `printf changed > '${secret}'`, "printf changed > '../外部/secret'", 'printf fake > /not-mounted']) {
@@ -77,7 +77,7 @@ test('直接和上级越界读写均拒绝；外部文件保持原内容', async
   assert.equal(await fs.readFile(secret, 'utf8'), 'outside');
 });
 
-test('预植符号链接越界不能读写，内部符号链接正常', async () => {
+test('"Pre-planted symlinks that escape bounds cannot be read or written; internal symlinks work normally"', async () => {
   await symlinkFixture(outside, join(work, 'escape'));
   await fs.writeFile(join(work, 'inside'), 'inside');
   await symlinkFixture('inside', join(work, 'safe-link'));
@@ -91,7 +91,7 @@ test('预植符号链接越界不能读写，内部符号链接正常', async ()
   assert.equal(await fs.stat(join(outside, 'new-dir')).then(() => true, () => false), false);
 });
 
-test('合法临时目录可写，未挂载的 /tmp 路径拒绝', async () => {
+test('"Writable in a valid temporary directory; unmounted /tmp paths are rejected"', async () => {
   const result = await run(['bash', '-c', 'echo temp > "$TMPDIR/file"; cat "$TMPDIR/file"']);
   assert.equal(result.stdout, 'temp\n');
   assert.equal(await fs.readFile(join(temp, 'file'), 'utf8'), 'temp\n');
@@ -99,7 +99,7 @@ test('合法临时目录可写，未挂载的 /tmp 路径拒绝', async () => {
   assert.notEqual(denied.exitCode, 0);
 });
 
-test('已abort不运行，取消等待与等待退出分开', async () => {
+test('"Already aborted does not run; cancel-wait and wait-for-exit are separate"', async () => {
   const signal = AbortSignal.abort();
   assert.throws(() => spawn(['bash', '-c', 'echo late > forbidden'], { signal }), /aborted before spawn/);
   for (const graceMs of [0, -1, Infinity, 2147483648]) assert.throws(() => spawn(['bash', '-c', 'true'], { graceMs }), /subprocess graceMs/);
@@ -111,7 +111,7 @@ test('已abort不运行，取消等待与等待退出分开', async () => {
   assert.equal((await handle.done).signal, 'SIGTERM');
 });
 
-test('运行中的worker在取消后退出，之后无排队写入', async () => {
+test('"A running worker exits after cancellation, with no queued writes afterward"', async () => {
   const controller = new AbortController();
   const handle = spawn(['bash', '-c', 'echo ready > ready; sleep 30; echo late > late'], { signal: controller.signal });
   const deadline = Date.now() + 5000;
@@ -126,7 +126,7 @@ test('运行中的worker在取消后退出，之后无排队写入', async () =>
   assert.equal(await fs.stat(join(work, 'late')).then(() => true, () => false), false);
 });
 
-test('原 OutputCollector 保留尾部、完整spill及独立偏移读取', async () => {
+test('"Original OutputCollector preserves the tail, full spill, and independent offset reads"', async () => {
   const handle = spawn(['bash', '-c', 'printf 0123456789ABCDEFGHIJ'], {
     stdio: { stdin: 'ignore', stdout: { maxBytes: 8, spill: { maxBytes: 100 } }, stderr: { maxBytes: 8 } },
   });
@@ -140,7 +140,7 @@ test('原 OutputCollector 保留尾部、完整spill及独立偏移读取', asyn
   assert.equal(handle.collected.stdout.readFrom(17).text, 'HIJ');
 });
 
-test('超过spill cap不宣传不完整文件', async () => {
+test('"Exceeding the spill cap does not advertise an incomplete file"', async () => {
   const result = await run(['bash', '-c', 'printf 01234567890123456789'], {
     stdio: { stdin: 'ignore', stdout: { maxBytes: 4, spill: { maxBytes: 10 } }, stderr: { maxBytes: 8 } },
   });
@@ -150,7 +150,7 @@ test('超过spill cap不宣传不完整文件', async () => {
   assert.equal(read.spillPath, undefined);
 });
 
-test('原始输出pipe延后消费时仍完整交付大于高水位的stdout与stderr', async () => {
+test('"When the raw output pipe is consumed later, stdout and stderr larger than the high-water mark are still delivered completely"', async () => {
   const out = '中'.repeat(200000), err = 'e'.repeat(200000);
   await fs.writeFile(join(work, 'large-out'), out);
   await fs.writeFile(join(work, 'large-err'), err);
@@ -169,7 +169,7 @@ test('原始输出pipe延后消费时仍完整交付大于高水位的stdout与s
   assert.equal(stderr, err);
 });
 
-test('伪造绝对可执行文件路径不会按basename执行', async () => {
+test('"A forged absolute executable path is not executed by basename"', async () => {
   for (const command of ['/unapproved/bash', './rg']) {
     const result = await run([command, '-c', 'echo wrong > alias-bypass']);
     assert.equal(result.exitCode, 127);
@@ -177,7 +177,7 @@ test('伪造绝对可执行文件路径不会按basename执行', async () => {
   assert.equal(await fs.stat(join(work, 'alias-bypass')).then(() => true, () => false), false);
 });
 
-test('未知命令返回127与中文替代路径；不加载Python/SQLite/WASM', async () => {
+test('"Unknown commands return 127 with a Chinese fallback path; Python/SQLite/WASM are not loaded"', async () => {
   for (const command of ['apt-get', 'python', 'sqlite3']) {
     const direct = await run([command, '--help']);
     assert.equal(direct.exitCode, 127);
@@ -188,7 +188,7 @@ test('未知命令返回127与中文替代路径；不加载Python/SQLite/WASM',
   assert.ok(!runtime.capabilities.commands.includes('sqlite3'));
 });
 
-test('交互stdin/control显式拒绝，不假装是可用协议通道', async () => {
+test('"Interactive stdin/control is explicitly rejected; do not pretend it is a usable protocol channel"', async () => {
   for (const changes of [{ stdin: 'pipe' }, { control: 'pipe' }]) {
     const handle = spawn(['bash', '-c', 'cat'], { stdio: { stdin: 'ignore', stdout: 'pipe', stderr: 'pipe', ...changes } });
     await assert.rejects(handle.done, { code: 'ERR_OHOS_STREAM_UNAVAILABLE' });
@@ -196,7 +196,7 @@ test('交互stdin/control显式拒绝，不假装是可用协议通道', async (
   }
 });
 
-test('DSH grep固定argv得到大小写敏感的NDJSON', async () => {
+test('"DSH grep with fixed argv yields case-sensitive NDJSON"', async () => {
   await fs.writeFile(join(work, 'case.txt'), 'ABC\nabc\n中文abc\n');
   const result = await run(['rg', '--no-config', '--json', '--regexp=abc', '--', 'case.txt']);
   assert.equal(result.exitCode, 0, result.stderr);
@@ -210,7 +210,7 @@ test('DSH grep固定argv得到大小写敏感的NDJSON', async () => {
   assert.match(invalid.stderr, /regex parse error/);
 });
 
-test('rg的中文JSON使用UTF-8字节偏移并保留末行无LF', async () => {
+test('"rg Chinese JSON uses UTF-8 byte offsets and preserves a final line without LF"', async () => {
   await fs.writeFile(join(work, 'json-offset.txt'), '第一行\n中文abc\r\n中文abc');
   const result = await run(['rg', '--no-config', '--json', '--regexp=abc', '--', 'json-offset.txt']);
   assert.equal(result.exitCode, 0, result.stderr);
@@ -220,14 +220,14 @@ test('rg的中文JSON使用UTF-8字节偏移并保留末行无LF', async () => {
   ]);
 });
 
-test('rg开头单一内联大小写标志不被默认case-sensitive吞掉', async () => {
+test('"A single inline case-sensitivity flag at the start of rg is not swallowed by the default case-sensitive mode"', async () => {
   await fs.writeFile(join(work, 'inline-case.txt'), 'ABC\nabc\n');
   const result = await run(['rg', '--json', '--regexp=(?i)abc', '--', 'inline-case.txt']);
   assert.equal(result.exitCode, 0, result.stderr);
   assert.deepEqual(result.stdout.trim().split('\n').map(JSON.parse).map(record => record.data.line_number), [1, 2]);
 });
 
-test('rg零宽UTF-8匹配覆盖每个字节坐标、CRLF及无LF末行', async () => {
+test('"rg zero-width UTF-8 matches cover every byte coordinate, CRLF, and a final line without LF"', async () => {
   const lines = ['😀中abc\r\n', '\n', '中abc'];
   await fs.writeFile(join(work, 'zero-byte.txt'), lines.join(''));
   for (const pattern of ['^', '$', '']) {
@@ -244,7 +244,7 @@ test('rg零宽UTF-8匹配覆盖每个字节坐标、CRLF及无LF末行', async (
   }
 });
 
-test('rg非JSON新语义和未实现的files复杂glob仍明确拒绝', async () => {
+test('"rg non-JSON new semantics and unimplemented complex globs for files are still explicitly rejected"', async () => {
   for (const args of [
     ['--regexp=abc', '--glob=*.txt'],
     ['--regexp=\\w+', '--', 'case.txt'],
@@ -258,7 +258,7 @@ test('rg非JSON新语义和未实现的files复杂glob仍明确拒绝', async ()
   }
 });
 
-test('rg默认二进制搜索明确拒绝，显式--text仍可读NUL正文', async () => {
+test('"rg default binary search is explicitly rejected; explicit --text can still read NUL content"', async () => {
   await fs.writeFile(join(work, 'nul.txt'), 'abc\0tail\n');
   const args = ['--json', '--regexp=abc', '--', 'nul.txt'];
   assert.equal((await run(['rg', ...args])).exitCode, 2);
@@ -267,7 +267,7 @@ test('rg默认二进制搜索明确拒绝，显式--text仍可读NUL正文', asy
   assert.equal(JSON.parse(result.stdout).data.lines.text, 'abc\0tail\n');
 });
 
-test('rg的--之后与选项同名的路径不改变解析模式', async () => {
+test('"For rg, a path named like an option after -- does not change parsing mode"', async () => {
   for (const path of ['--files', '-F']) {
     await fs.writeFile(join(work, path), 'abc\n');
     const result = await run(['rg', '--json', '--regexp=abc', '--', path]);
@@ -277,7 +277,7 @@ test('rg的--之后与选项同名的路径不改变解析模式', async () => {
   }
 });
 
-test('DSH glob固定argv覆盖隐藏和忽略文件，按mtime排序，排除VCS', async () => {
+test('"DSH glob with fixed argv covers hidden and ignored files, sorts by mtime, and excludes VCS"', async () => {
   const dir = join(work, 'glob-fixture');
   await fs.mkdir(join(dir, '.git'), { recursive: true });
   await fs.writeFile(join(dir, '.git', 'secret.txt'), 'x');
@@ -291,7 +291,7 @@ test('DSH glob固定argv覆盖隐藏和忽略文件，按mtime排序，排除VCS
   assert.deepEqual(result.stdout.trim().split('\n'), ['glob-fixture/old.txt', 'glob-fixture/.new.txt']);
 });
 
-test('dispose取消运行与排队任务并等待全部线程退出', async () => {
+test('"dispose cancels running and queued tasks and waits for all threads to exit"', async () => {
   const separate = new VirtualSubprocessRuntime({ workspaceRoots: [work], temporaryRoot: temp });
   const spec = { argv: ['bash', '-c', 'sleep 30'], cwd: work, stdio: { stdin: 'ignore', stdout: { maxBytes: 8 }, stderr: { maxBytes: 8 } }, graceMs: 50 };
   const handles = [separate.spawn(spec), separate.spawn(spec)];

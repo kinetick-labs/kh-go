@@ -19,7 +19,7 @@ import 'support/fake_engine.dart';
 
 const _integrity = 'sha512-41Cifkg6e8TylSpdtTpeLVMqvSBEVzTttHvERD741+pnZ8ANv0004MRL43QKPDlK9cGvNp6NZWZUBlbGXYxxng==';
 
-HostConnection _host(DshClient client, {bool local = true, String label = '本机'}) => HostConnection(
+HostConnection _host(DshClient client, {bool local = true, String label = 'Local'}) => HostConnection(
   client: client,
   label: label,
   isLocal: local,
@@ -41,7 +41,7 @@ FakeEngine _sourceEngine() {
       'dsh-notes',
       version: '1.4.2',
       source: 'dsh-notes@^1.4.0',
-      title: '读书笔记',
+      title: 'Reading notes',
       rows: [
         {'rowId': 'preset-writer', 'moduleName': agentPresetModule},
         {'rowId': 'notes', 'moduleName': 'dsh-notes'},
@@ -64,7 +64,7 @@ FakeEngine _sourceEngine() {
       installed: false,
     )
     ..addBundle('@deepseek-ai/dsh-base', installed: false);
-  e.presets.add({'id': 'writer', 'name': '写作'});
+  e.presets.add({'id': 'writer', 'name': 'Writing'});
   return e;
 }
 
@@ -73,18 +73,18 @@ void main() {
     late GuestFs fs;
     setUp(() {
       fs = tempGuest();
-      writeGuest(fs, '/root/.dsh/skills/outline/SKILL.md', '---\nname: outline\ndescription: 列提纲\n---\n先列提纲。');
+      writeGuest(fs, '/root/.dsh/skills/outline/SKILL.md', '---\nname: outline\ndescription: Create an outline\n---\nStart with an outline.');
       writeGuest(fs, '/root/.dsh/skills/outline/scripts/count.sh', 'wc -l "\$1"');
-      writeGuest(fs, '/root/.dsh/skills/quick.md', '---\nname: quick\ndescription: "快速回答"\n---\n简短。');
+      writeGuest(fs, '/root/.dsh/skills/quick.md', '---\nname: quick\ndescription: "Quick answer"\n---\nBrief.');
       writeGuest(fs, '/root/.dsh/skills/.system/hidden/SKILL.md', 'x');
-      writeGuest(fs, '/root/.dsh/AGENTS.md', '<!-- dsh-app:managed -->\n托管内容');
-      writeGuest(fs, '/root/.agents/AGENTS.md', '# 我的习惯\n回答用中文。\n');
+      writeGuest(fs, '/root/.dsh/AGENTS.md', '<!-- dsh-app:managed -->\nManaged content');
+      writeGuest(fs, '/root/.agents/AGENTS.md', '# My habits\nAnswer in Chinese.\n');
     });
     tearDown(() => fs.root.parent.deleteSync(recursive: true));
 
     test('lists what can travel, with sizes, and builds the share from the ticks', () async {
       final client = DshClient.withCarrier(_sourceEngine());
-      final source = await loadProfileExport(client, hostLabel: '本机', isLocal: true, fs: fs);
+      final source = await loadProfileExport(client, hostLabel: 'Local', isLocal: true, fs: fs);
 
       expect(source.section(ExportSection.settings).map((i) => i.id), [
         'settings:subagent',
@@ -98,11 +98,11 @@ void main() {
         'plugin:my-local',
         'plugin:@deepseek-ai/dsh-experimental-session-titles-bundle',
       ]);
-      expect(plugins['plugin:dsh-notes']!.subtitle, 'npm · 1.4.2 · 含预设「写作」');
+      expect(plugins['plugin:dsh-notes']!.subtitle, 'npm · 1.4.2 · includes preset "Writing"');
       expect(plugins['plugin:dsh-writer']!.subtitle, 'GitHub · acme/dsh-writer');
       expect(plugins['plugin:my-local']!.available, isFalse);
       expect(source.section(ExportSection.skills).map((i) => i.title), ['outline', 'quick']);
-      expect(source.section(ExportSection.skills).first.subtitle, '列提纲');
+      expect(source.section(ExportSection.skills).first.subtitle, 'Outline');
       expect(source.section(ExportSection.agentsMd).single.defaultOn, isFalse);
       expect(source.items.every((i) => !i.available || i.bytes > 0), isTrue);
 
@@ -116,7 +116,7 @@ void main() {
         share.skills.firstWhere((s) => s.name == 'outline').files.keys,
         unorderedEquals(['SKILL.md', 'scripts/count.sh']),
       );
-      expect(share.agentsMd, contains('回答用中文'));
+      expect(share.agentsMd, contains('Answer in Chinese'));
 
       final back = decodeShareCode(encodeShareCode(share)) as ProfileShare;
       expect(back.toJson(), share.toJson());
@@ -166,29 +166,29 @@ void main() {
           spec: 'dsh-notes@1.4.2',
           version: '1.4.2',
           integrity: integrity,
-          title: '读书笔记',
+          title: 'Reading notes',
         ),
         const SharedPlugin(name: 'dsh-writer', source: PluginSourceKind.github, spec: 'github:acme/dsh-writer#v2.0.0'),
         const SharedPlugin(
           name: '@deepseek-ai/dsh-experimental-session-titles-bundle',
           source: PluginSourceKind.official,
-          title: '对话标题',
+          title: 'Conversation title',
         ),
       ],
       presets: const [
-        SharedPreset(id: 'writer', name: '写作', bundle: 'dsh-notes'),
+        SharedPreset(id: 'writer', name: 'Writing', bundle: 'dsh-notes'),
         SharedPreset(id: 'standard', bundle: 'dsh-notes'),
       ],
       skills: const [
-        SharedSkill(name: 'outline', files: {'SKILL.md': '新的提纲技能'}),
-        SharedSkill(name: 'quick', files: {'SKILL.md': '简短'}),
+        SharedSkill(name: 'outline', files: {'SKILL.md': 'New outline skill'}),
+        SharedSkill(name: 'quick', files: {'SKILL.md': 'Short'}),
       ],
-      agentsMd: '回答用中文。',
+      agentsMd: 'Answer in Chinese.',
     );
 
     setUp(() {
       fs = tempGuest();
-      writeGuest(fs, '/root/.dsh/skills/outline/SKILL.md', '旧的提纲技能');
+      writeGuest(fs, '/root/.dsh/skills/outline/SKILL.md', 'Old outline skill');
       writeGuest(
         fs,
         '/root/.dsh/profiles/web/package.json',
@@ -244,7 +244,7 @@ void main() {
       expect(byId['settings:subagent']!.detail, 'maxDepth 1 → 3');
       expect(byId['settings:subagent']!.kind, ChangeKind.change);
       expect(byId.containsKey('settings:ui-theme'), isFalse, reason: 'already the same');
-      expect(byId['settings:cot-translation']!.detail, startsWith('装好插件后应用'));
+      expect(byId['settings:cot-translation']!.detail, startsWith('Apply after installing the plugin'));
 
       expect(byId['skill:outline']!.kind, ChangeKind.change);
       expect(byId['skill:outline']!.defaultOn, isFalse);
@@ -264,7 +264,7 @@ void main() {
         net: net,
         fs: fs,
       );
-      expect(plan.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, '这个引擎不能安装市场插件');
+      expect(plan.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, 'This engine cannot install marketplace plugins');
     });
 
     test('a changed package or a host that cannot install blocks the plugin rows', () async {
@@ -274,18 +274,18 @@ void main() {
         net: net,
         fs: fs,
       );
-      expect(mismatch.changes.firstWhere((c) => c.id == 'plugin:dsh-notes').blocked, '与分享时的版本不一致');
+      expect(mismatch.changes.firstWhere((c) => c.id == 'plugin:dsh-notes').blocked, 'Version differs from when shared');
       expect(mismatch.changes.firstWhere((c) => c.id == 'plugin:dsh-notes').integrity, IntegrityStatus.mismatch);
 
       final relay = DshClient.withCarrier(FakeEngine(allowInstall: false)..addSettings('subagent'));
       final plan = await planImport(
         profile(),
-        ImportTarget(_host(relay, local: false, label: 'Mac · 远程'), isActive: true),
+        ImportTarget(_host(relay, local: false, label: 'Mac · Remote'), isActive: true),
         net: net,
         fs: fs,
       );
-      expect(plan.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, '这台主机不能从这里安装插件');
-      expect(plan.changes.firstWhere((c) => c.id == 'skill:quick').blocked, '只能导入到本机');
+      expect(plan.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, 'This host cannot install plugins from here');
+      expect(plan.changes.firstWhere((c) => c.id == 'skill:quick').blocked, 'Can only import to this device');
       expect(plan.changes.firstWhere((c) => c.id == 'agents-md').toggleable, isFalse);
 
       final safe = await planImport(
@@ -294,7 +294,7 @@ void main() {
         net: net,
         fs: fs,
       );
-      expect(safe.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, '安全模式下不能安装插件');
+      expect(safe.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, 'Plugins cannot be installed in safe mode');
     });
 
     test('applies in order, pins a restore point first, backs up replaced files', () async {
@@ -314,7 +314,7 @@ void main() {
       expect(result.restorePoint, isTrue);
       // The upgrade replaced a loaded bundle: restart to apply, though `applied`.
       expect(result.needsRestart, isTrue);
-      expect(result.statuses['plugin:dsh-notes']!.message, '重启后生效');
+      expect(result.statuses['plugin:dsh-notes']!.message, 'Takes effect after restart');
       expect(result.statuses['plugin:dsh-writer']!.message, isNull);
       expect(steps, [
         'plugin:dsh-notes',
@@ -336,12 +336,12 @@ void main() {
       // cot-translation never appeared on this host: skipped, not failed.
       expect(result.statuses['settings:cot-translation']?.state, ImportStepState.skipped);
 
-      expect(fs.readSkill('outline'), {'SKILL.md': '新的提纲技能'});
+      expect(fs.readSkill('outline'), {'SKILL.md': 'New outline skill'});
       expect(
         fs.file('/root/.dsh/backups/share-import-20261024-153012/skills/outline/SKILL.md').readAsStringSync(),
-        '旧的提纲技能',
+        'Old outline skill',
       );
-      expect(fs.file(GuestFs.importedAgentsMd).readAsStringSync(), '回答用中文。');
+      expect(fs.file(GuestFs.importedAgentsMd).readAsStringSync(), 'Answer in Chinese.');
 
       final lkg = jsonDecode(RestorePoint(fs).lkgFile.readAsStringSync()) as Map<String, Object?>;
       expect(lkg['bundles'], ['@deepseek-ai/dsh-web-app', 'dsh-notes']);

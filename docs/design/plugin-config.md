@@ -12,7 +12,7 @@ Responsibility: Define the dual-data-source protocol, security allowlist, and cr
 
 ## 1. Dual data sources and capability detection
 
-The DSH kernel's `settings/describe` and `settings/mutate` only project/write `.volatile()` fields. The App automatically selects between the two data sources:
+The KH Go kernel's `settings/describe` and `settings/mutate` only project/write `.volatile()` fields. The App automatically selects between the two data sources:
 
 - **Bridge mode (`BridgePluginConfigApi`)**: Used when the host provides `/dsh-go/v1/plugin-config`; behind the scenes, it writes `cordis.patch.yml` via the engine `ConfigEditor` and takes effect under Loader coordination (supports regular and volatile fields).
 - **Volatile fallback (`EngineSettingsPluginConfigApi`)**: Used when the first probe returns a 404 with no code (old bridge/no bridge) or when routed through Relay (no HTTP channel); it goes directly through `settings/describe` + `settings/mutate`. It re-probes only after the host restarts (`HostReady`); non-404 errors (such as 503) are reported explicitly and do not silently degrade.

@@ -1,20 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the SYNTHETIC media fixtures (session-log JSONL, one event a line).
-
-They follow the v1 contract of docs/design/media-generation.md §2.5 (the tool
-result's meta["dsh-go/media"]) and the 2026-10-28 revision (generation mode
-sends an ordinary user message with a parameter header). The event shapes copy
-a real DSH 0.2.1-rc.2 log (test/plugins/view/fixtures/live_tool_card.jsonl).
-They are stand-ins until Pro's live `dsh headless` transcripts arrive: replace
-each `synthetic_*.jsonl` with its `live_*.jsonl` and keep the tests.
-
-  synthetic_header_image.jsonl  generation mode: header message → generate_image (n = 2, 3:4)
-  synthetic_plain_image.jsonl   「画一只猫」 → the same tool result (n = 1, 1:1)
-  synthetic_video_running.jsonl a video job still running (status running, job id)
-  synthetic_failed.jsonl        a refused description (status failed, policy)
-
-Run from app/: python3 test/media/fixtures/make_synthetic.py
-"""
+"Writes the SYNTHETIC media fixtures (session-log JSONL, one event a line). They follow the v1 contract of docs/design/media-generation.md §2.5 (the tool result's meta[\"dsh-go/media\"]) and the 2026-10-28 revision (generation mode sends an ordinary user message with a parameter header). The event shapes copy a real DSH 0.2.1-rc.2 log (test/plugins/view/fixtures/live_tool_card.jsonl). They are stand-ins until Pro's live `dsh headless` transcripts arrive: replace each `synthetic_*.jsonl` with its `live_*.jsonl` and keep the tests. synthetic_header_image.jsonl generation mode: header message → generate_image (n = 2, 3:4) synthetic_plain_image.jsonl \"Draw a cat\" → the same tool result (n = 1, 1:1) synthetic_video_running.jsonl a video job still running (status running, job id) synthetic_failed.jsonl a refused description (status failed, policy) Run from app/: python3 test/media/fixtures/make_synthetic.py"
 import json
 import os
 
@@ -103,41 +88,41 @@ write('synthetic_header_image.jsonl', turn(
     0, 1,
     '〔生成图像 · 3:4 · 2 张 · Seedream 5.0〕\n画一只在窗台上打盹的橘猫',
     'call-img-1',
-    {'prompt': '画一只在窗台上打盹的橘猫', 'aspect': '3:4', 'n': 2, 'model': 'doubao-seedream-5-0-pro'},
+    {'prompt': "Draw an orange cat napping on the windowsill", 'aspect': '3:4', 'n': 2, 'model': 'doubao-seedream-5-0-pro'},
     f'Generated 2 images: {cats[0]["path"]}, {cats[1]["path"]} (1536×2048, 14 s).',
     media('m_7f3a9c', cats,
           {'provider': 'ark', 'model': 'doubao-seedream-5-0-pro', 'label': 'Seedream 5.0', 'aspect': '3:4', 'n': 2,
            'quality': '2k', 'refs': 0},
-          '画一只在窗台上打盹的橘猫', revised='午后逆光，一只橘猫蜷在木窗台上打盹，窗外是模糊的绿植', cost=0.6),
+          "Draw an orange cat napping on the windowsill", revised="Afternoon backlight, an orange cat curled up napping on a wooden windowsill, with blurred greenery outside the window", cost=0.6),
     f'画好了，两张都在 `generated/2026-10-28/`。\n\n![橘猫]({cats[0]["path"]})',
 ))
 
 cat = [picture('cat-3.png', 2048, 2048, 4_200_000)]
 write('synthetic_plain_image.jsonl', turn(
-    0, 1, '画一只猫', 'call-img-2',
-    {'prompt': '一只猫', 'aspect': '1:1', 'n': 1},
+    0, 1, "Draw a cat", 'call-img-2',
+    {'prompt': "A cat", 'aspect': '1:1', 'n': 1},
     f'Generated 1 image: {cat[0]["path"]} (2048×2048, 9 s).',
     media('m_1b2c3d', cat,
           {'provider': 'ark', 'model': 'doubao-seedream-5-0-pro', 'label': 'Seedream 5.0', 'aspect': '1:1', 'n': 1,
            'quality': '2k'},
-          '一只猫'),
-    '画好了。要换成黄昏的光线吗？',
+          "A cat"),
+    "Done. Want to switch to dusk lighting?",
 ))
 
 write('synthetic_video_running.jsonl', turn(
     0, 1, '〔生成视频 · 5 秒 · 720p · Seedance 2.0〕\n镜头缓慢推近，猫抬头看向窗外', 'call-vid-1',
-    {'prompt': '镜头缓慢推近，猫抬头看向窗外', 'seconds': 5, 'resolution': '720p'},
+    {'prompt': "The camera slowly pushes in; the cat looks up and out the window", 'seconds': 5, 'resolution': '720p'},
     'Started video job media-1c2d.',
     media('m_9e8d7c', [], {'provider': 'ark', 'model': 'doubao-seedance-2-0', 'label': 'Seedance 2.0', 'aspect': '16:9',
                            'seconds': 5, 'resolution': '720p'},
-          '镜头缓慢推近，猫抬头看向窗外', status='running', job='media-1c2d', kind='video'),
-    '视频开始生成了，好了会告诉你。',
+          "The camera slowly pushes in; the cat looks up and out the window", status='running', job='media-1c2d', kind='video'),
+    "The video has started generating; I'll let you know when it's ready.",
 ))
 
 write('synthetic_failed.jsonl', turn(
-    0, 1, '画一张不该画的图', 'call-img-3', {'prompt': '不该画的图'},
+    0, 1, "Draw an image that shouldn't be drawn", 'call-img-3', {'prompt': "An image that shouldn't be drawn"},
     'Refused by the provider: input moderation.',
-    media('m_0f0f0f', [], {'provider': 'ark', 'label': 'Seedream 5.0', 'aspect': '1:1', 'n': 1}, '不该画的图',
+    media('m_0f0f0f', [], {'provider': 'ark', 'label': 'Seedream 5.0', 'aspect': '1:1', 'n': 1}, "An image that shouldn't be drawn",
           status='failed', error={'code': 'policy', 'text': 'input'}),
     None, error=True,
 ))

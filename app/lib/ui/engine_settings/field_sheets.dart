@@ -151,7 +151,7 @@ Future<T?> showFieldSheet<T>(
   SheetDismissal dismissal = SheetDismissal.button,
 }) => showAppSheet<T>(context, isScrollControlled: true, dismissal: dismissal, builder: builder);
 
-/// The action row of a sheet that edits one value: 完成, with 恢复默认 on
+/// The action row of a sheet that edits one value: Done, with Restore defaults on
 /// its left while the value is the user's own ([onRestore]). Both wait while
 /// a save is in flight.
 class EditorSheetActions extends StatelessWidget {
@@ -1266,7 +1266,7 @@ class _DictFieldSheetState extends ConsumerState<DictFieldSheet> {
         value = num.parse(raw);
       case 'boolean':
         // l10n:keep accepted boolean input aliases
-        value = raw == 'true' || raw == '1' || raw == '是' || raw == '开';
+        value = raw == 'true' || raw == '1' || raw == 'yes' || raw == 'on';
       default:
         final error = validateText(raw, _node.meta);
         if (error != null) return setState(() => _error = error);

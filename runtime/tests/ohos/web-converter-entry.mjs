@@ -37,11 +37,11 @@ const observed=()=>({loaded:state.loads.length,constructs:state.constructs,conve
 const checkpoint=phase=>{state.phase=phase;report.checkpoints.push({phase,...observed()});};
 const load=name=>import(pathToFileURL(require.resolve('@deepseek-ai/'+name)));
 const fixtures={
- text:{type:'text/plain',body:'Plain 中文🙂 <b>literal</b>.'},
+ text:{type:'text/plain',body:'Plain Chinese🙂 <b>literal</b>.'},
  deep:{type:'text/html',body:'<div>'.repeat(513)+'secret<script>never expose</script>'+'</div>'.repeat(513)},
- first:{type:'text/html',body:'<h1>标题🙂</h1><p>Visible <strong>bold</strong> <del>old</del> <a href="https://example.test/a">link</a>.</p><script>SECRET_SCRIPT</script><span hidden>SECRET_HIDDEN</span><p style="display:none !important">SECRET_STYLE</p><pre><code>line1\nline2</code></pre>'},
- table:{type:'text/html',body:'<table><thead><tr><th align="left">A|B</th><th style="text-align:right">C</th></tr></thead><tbody><tr><td rowspan="999999">一<br>二</td><td colspan="999999"><del>x</del></td></tr></tbody></table>'},
- malformed:{type:'text/html',body:'<ul><li>one<li>two</ul><p><em>open &amp; 中文🙂'},
+ first:{type:'text/html',body:'<h1>Title🙂</h1><p>Visible <strong>bold</strong> <del>old</del> <a href="https://example.test/a">link</a>.</p><script>SECRET_SCRIPT</script><span hidden>SECRET_HIDDEN</span><p style="display:none!important">SECRET_STYLE</p><pre><code>line1\nline2</code></pre>'},
+ table:{type:'text/html',body:'<table><thead><tr><th align="left">A|B</th><th style="text-align:right">C</th></tr></thead><tbody><tr><td rowspan="999999">One<br>Two</td><td colspan="999999"><del>x</del></td></tr></tbody></table>'},
+ malformed:{type:'text/html',body:'<ul><li>one<li>two</ul><p><em>open &amp; Chinese🙂'},
  empty:{type:'text/html',body:''},
  unicode:{type:'text/html',body:'<p>'+'a'.repeat(4090)+'🙂tail</p>'},
 };
@@ -81,7 +81,7 @@ try {
   const first=await execute('first');assert(first.content[0].text.includes('[HTML content omitted: unable to convert safely.]'));assert(!first.content[0].text.includes('SECRET_SCRIPT'));
   report.firstFaultState=observed();assert.equal(state.constructs,1,'render/presentationMeta must not retry a failed frozen result');
   assert.equal(state.conversions,fault==='conversion'?1:0);
-  const second=await execute('first');assert(second.content[0].text.includes('# 标题🙂'));assert(!second.content[0].text.includes('SECRET_SCRIPT'));
+  const second=await execute('first');assert(second.content[0].text.includes('# Title🙂'));assert(!second.content[0].text.includes('SECRET_SCRIPT'));
   assert.equal(state.constructs,fault==='conversion'?1:2);assert.equal(state.customRuleAttempts,fault==='constructor'?1:fault==='rule'?2:1);
   report.outputs.push({case:'injected-failure',value:first},{case:'recovered-new-result',value:second});
   report.recovered=true;checkpoint('after-fault-recovery');
@@ -90,7 +90,7 @@ try {
   const values=await Promise.all([execute('first'),execute('table')]);
   report.firstHTMLPairMs=performance.now()-firstStart;report.firstHTMLCallMs=report.publicCallTimings.find(row=>row.name==='first').durationMs;assert.equal(maxInFlight,2,'both real provider requests must overlap before conversion');
   report.outputs.push({case:'first',value:values[0]},{case:'table',value:values[1]});
-  assert(values[0].content[0].text.includes('# 标题🙂'));assert(!/SECRET_SCRIPT|SECRET_HIDDEN|SECRET_STYLE/.test(values[0].content[0].text));assert(values[1].content[0].text.includes('\\|'));
+  assert(values[0].content[0].text.includes('# Title🙂'));assert(!/SECRET_SCRIPT|SECRET_HIDDEN|SECRET_STYLE/.test(values[0].content[0].text));assert(values[1].content[0].text.includes('\\|'));
   if(!timing){assert.equal(state.constructs,1);assert.equal(state.customRuleAttempts,1);assert.equal(state.conversions,2);}
   checkpoint('after-first-html-pair');
   const again=performance.now();report.outputs.push({case:'first-repeat',value:await execute('first')});report.repeatedHTMLMs=performance.now()-again;

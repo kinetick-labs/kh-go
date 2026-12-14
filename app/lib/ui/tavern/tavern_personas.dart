@@ -1,4 +1,4 @@
-// 人设 (docs/design/roleplay.md): who you are in the tavern. A
+// Persona (docs/design/roleplay.md): who you are in the tavern. A
 // persona is a name and a description the model reads. One can be the
 // default; a chat can pick its own. The composer's left key shows whose
 // voice you are writing in and switches it.
@@ -167,7 +167,7 @@ Future<bool> deleteTavernPersona(BuildContext context, WidgetRef ref, TavernPers
 }
 
 /// One persona in a list: its picture, name and first line, and what is
-/// true of it at the end (默认, or a tick in the picker).
+/// true of it at the end (default, or a tick in the picker).
 class _PersonaRow extends StatelessWidget {
   const _PersonaRow({
     super.key,
@@ -202,7 +202,7 @@ class _PersonaRow extends StatelessWidget {
 }
 
 /// A settings-height row led by a 36 round picture, so persona rows and the
-/// 跟随默认 row line up.
+/// Follow the default row line up.
 class _AvatarRow extends StatelessWidget {
   const _AvatarRow({
     super.key,

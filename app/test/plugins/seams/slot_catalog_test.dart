@@ -75,7 +75,7 @@ void main() {
     expect(slotInfo(Slots.pluginDetailSection)!.kind, SlotKind.list);
   });
 
-  test("rc.4's three 「更多」 menus are known, seatable at most as a web entry, and get no seat", () {
+  test("rc.4’s three More menus are known, seatable at most as a web entry, and get no seat", () {
     for (final key in [Slots.headerViewsActions, Slots.panelListActions, Slots.guideActions]) {
       final info = slotInfo(key)!;
       expect(info.kind, SlotKind.list, reason: key);

@@ -1,6 +1,6 @@
 // Subscription sign-in (`appAuth/*`, dsh-app's engine-side auth bridge):
 // request shapes and parsing. The scripted values are what the bridge answered
-// on a real DSH 0.2.1-rc.2 (authorize URLs shortened).
+// on a real KH Go 0.2.1-rc.2 (authorize URLs shortened).
 
 import 'package:dsh_client/dsh_client.dart';
 import 'package:test/test.dart';
@@ -292,7 +292,7 @@ void main() {
     test('a bridge refusal keeps its code and Chinese message', () async {
       final client = DshClient.withCarrier(
         _ScriptedCarrier({
-          'appAuth/begin': (_) => const RpcError(DshRemoteException('app-auth/unknown-provider', '不支持这个登录方式')),
+          'appAuth/begin': (_) => const RpcError(DshRemoteException('app-auth/unknown-provider', 'This login method is not supported')),
         }),
       );
       await expectLater(
@@ -300,7 +300,7 @@ void main() {
         throwsA(
           isA<DshRemoteException>()
               .having((e) => e.code, 'code', 'app-auth/unknown-provider')
-              .having((e) => e.message, 'message', '不支持这个登录方式'),
+              .having((e) => e.message, 'message', 'This login method is not supported'),
         ),
       );
     });
@@ -324,12 +324,12 @@ void main() {
         'phase': 'open',
         'url': 'https://auth.openai.com/oauth/authorize?response_type=code&client_id=app_x',
         'placeholder': 'http://localhost:1455/auth/callback',
-        'message': '在浏览器里完成登录',
+        'message': 'Complete login in the browser',
       });
       expect(step.phase, LoginPhase.open);
       expect(step.url, startsWith('https://auth.openai.com/oauth/authorize'));
       expect(step.placeholder, 'http://localhost:1455/auth/callback');
-      expect(step.message, '在浏览器里完成登录');
+      expect(step.message, 'Complete login in the browser');
       expect(step.userCode, isNull);
       expect(step.error, isNull);
       expect(step.phase.finished, isFalse);
@@ -340,7 +340,7 @@ void main() {
         'phase': 'prompt',
         'url': 'https://claude.ai/oauth/authorize?code=true',
         'placeholder': 'http://localhost:53692/callback',
-        'message': '在浏览器里登录后，把地址栏里的完整网址复制下来，粘贴到这里',
+        'message': 'After logging in in the browser, copy the full URL from the address bar and paste it here',
       });
       expect(prompt.phase, LoginPhase.prompt);
       expect(prompt.url, startsWith('https://claude.ai/oauth/authorize'));
@@ -348,24 +348,24 @@ void main() {
         'phase': 'device',
         'url': 'https://auth.openai.com/codex/device',
         'userCode': 'ABCD-1234',
-        'message': '在打开的网页里输入下面的代码',
+        'message': 'Enter the following code in the opened webpage',
       });
       expect(device.phase, LoginPhase.device);
       expect(device.userCode, 'ABCD-1234');
     });
 
     test('starting, then the terminal phases with their error copy', () async {
-      expect((await poll({'phase': 'starting', 'message': '正在完成登录…'})).phase, LoginPhase.starting);
+      expect((await poll({'phase': 'starting', 'message': 'Completing login...'})).phase, LoginPhase.starting);
       final done = await poll({'phase': 'done'});
       expect(done.phase, LoginPhase.done);
       expect(done.phase.finished, isTrue);
-      final cancelled = await poll({'phase': 'cancelled', 'error': '登录已取消'});
+      final cancelled = await poll({'phase': 'cancelled', 'error': 'Login cancelled'});
       expect(cancelled.phase, LoginPhase.cancelled);
-      expect(cancelled.error, '登录已取消');
+      expect(cancelled.error, 'Login cancelled');
       expect(cancelled.phase.finished, isTrue);
-      final failed = await poll({'phase': 'failed', 'error': '授权没有完成，再试一次'});
+      final failed = await poll({'phase': 'failed', 'error': 'Authorization was not completed, try again'});
       expect(failed.phase, LoginPhase.failed);
-      expect(failed.error, '授权没有完成，再试一次');
+      expect(failed.error, 'Authorization was not completed, try again');
     });
 
     test('an unknown, missing or non-string phase reads as failed', () async {
@@ -435,8 +435,8 @@ void main() {
     test('answer and signOut refusals surface with their code', () async {
       final client = DshClient.withCarrier(
         _ScriptedCarrier({
-          'appAuth/answer': (_) => const RpcError(DshRemoteException('app-auth/not-waiting', '现在不需要粘贴内容')),
-          'appAuth/signOut': (_) => const RpcError(DshRemoteException('app-auth/sign-out-failed', '退出登录没有完成，再试一次')),
+          'appAuth/answer': (_) => const RpcError(DshRemoteException('app-auth/not-waiting', 'No need to paste content now')),
+          'appAuth/signOut': (_) => const RpcError(DshRemoteException('app-auth/sign-out-failed', 'Sign-out did not complete; try again')),
         }),
       );
       await expectLater(

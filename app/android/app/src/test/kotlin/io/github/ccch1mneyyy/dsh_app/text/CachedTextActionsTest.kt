@@ -8,7 +8,7 @@ import org.junit.Test
 class CachedTextActionsTest {
     private class Engine : ProcessTextChannel.ProcessTextMethodHandler {
         var asked = 0
-        var label = "翻译"
+        var label = "Translate"
         val processed = mutableListOf<Triple<String, String, Boolean>>()
 
         override fun queryTextActions(): Map<String, String> {
@@ -37,7 +37,7 @@ class CachedTextActionsTest {
     @Test fun theEngineIsAskedOnceUntilForgotten() {
         val engine = Engine()
         val cache = CachedTextActions(engine)
-        repeat(20) { assertEquals(mapOf("translate" to "翻译"), cache.queryTextActions()) }
+        repeat(20) { assertEquals(mapOf("translate" to "Translate"), cache.queryTextActions()) }
         assertEquals(1, engine.asked)
 
         engine.label = "Translate"
@@ -51,8 +51,8 @@ class CachedTextActionsTest {
         val engine = Engine()
         val cache = CachedTextActions(engine)
         val result = Result()
-        cache.processTextAction("translate", "你好", true, result)
-        assertEquals(listOf(Triple("translate", "你好", true)), engine.processed)
+        cache.processTextAction("translate", "Hello", true, result)
+        assertEquals(listOf(Triple("translate", "Hello", true)), engine.processed)
         assertEquals("done", result.value)
         assertEquals(0, engine.asked)
     }

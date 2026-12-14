@@ -17,8 +17,8 @@ class CollectedItemsPageTest {
         assertEquals(listOf("Earlier page row", "Row alpha", "Row beta"), collected.list())
         assertEquals(2, page.added)
         assertFalse(page.found)
-        assertEquals("页面只读了一部分，无法确认列表是否到底", page.stopReason)
-        assertFalse(page.stopReason!!.contains("到底了"))
+        assertEquals("Only part of the page was read; cannot confirm whether the list reached the end", page.stopReason)
+        assertFalse(page.stopReason!!.contains("At the bottom"))
     }
 
     @Test fun completePageKeepsDeduplicationAndCaseInsensitiveUntil() {
@@ -36,6 +36,6 @@ class CollectedItemsPageTest {
         assertEquals(listOf("Earlier page row"), collected.list())
         assertEquals(0, page.added)
         assertFalse(page.found)
-        assertEquals("页面只读了一部分，无法确认列表是否到底", page.stopReason)
+        assertEquals("Only part of the page was read; cannot confirm whether the list reached the end", page.stopReason)
     }
 }

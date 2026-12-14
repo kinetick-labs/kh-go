@@ -22,7 +22,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * 声音与触感: MethodChannel `dsh/feel` (lib/feel/feel.dart).
+ * Sound & Haptics: MethodChannel `dsh/feel` (lib/feel/feel.dart).
  *
  * Every haptic is a few beats (lib/feel/feel_patterns.dart): when, how strong, how sharp, and for a
  * swell how long it builds. `patterns` hands them all over once; `haptic` plays one by name, built

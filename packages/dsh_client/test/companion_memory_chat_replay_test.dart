@@ -86,7 +86,7 @@ void main() {
       explicitTopicIds: explicitMemoryTopics(input, cards),
     );
     final cap = (await client.companionPromptCapability(session))!;
-    const profile = CompanionContextProfile(name: '小露');
+    const profile = CompanionContextProfile(name: 'Xiaolu');
     final plan = companionFullContextPlan(
       text: input,
       sessionId: session,
@@ -189,29 +189,29 @@ void main() {
   });
 
   test('fixture 13 reopened merge keeps daily and birthday conditions in actual SDK chat requests', () async {
-    final first = source('daily-a', '我平常喝拿铁不加糖。');
-    final second = source('daily-b', '拿铁我平时都选无糖。');
-    final birthday = source('birthday', '生日这杯拿铁，我想喝半糖。');
+    final first = source('daily-a', 'I usually drink unsweetened lattes.');
+    final second = source('daily-b', 'I usually choose sugar-free lattes.');
+    final birthday = source('birthday', 'For this birthday latte, I want it half-sweet.');
     extract([
       {
-        ...fixture.create(first, text: '你平常点无糖拿铁。', keywords: ['拿铁']),
+        ...fixture.create(first, text: 'You usually order a sugar-free latte.', keywords: ['Latte']),
         'kind': 'preference',
       },
       {
-        ...fixture.create(second, text: '平时你喝拿铁不加糖。', keywords: ['拿铁']),
+        ...fixture.create(second, text: 'You usually drink unsweetened lattes.', keywords: ['Latte']),
         'kind': 'preference',
       },
       {
-        ...fixture.create(birthday, text: '你生日这杯拿铁要半糖。', keywords: ['拿铁']),
+        ...fixture.create(birthday, text: 'For your birthday, this latte should be half sugar.', keywords: ['Latte']),
         'kind': 'preference',
       },
     ]);
     final batch = store.nextMergeBatch(estimateTokens: estimateCompanionMemoryTokens)!;
-    final target = batch.rows.singleWhere((row) => row['text'] == '你平常点无糖拿铁。');
-    final from = batch.rows.singleWhere((row) => row['text'] == '平时你喝拿铁不加糖。');
+    final target = batch.rows.singleWhere((row) => row['text'] == 'You usually order a sugar-free latte.');
+    final from = batch.rows.singleWhere((row) => row['text'] == 'You usually drink unsweetened lattes.');
     final proposed = _mergeProposal(batch, target, from);
     final wrong = jsonDecode(jsonEncode(proposed)) as MemoryRow;
-    ((wrong['operations'] as List).single as Map)['text'] = '以后所有日子都加糖。';
+    ((wrong['operations'] as List).single as Map)['text'] = 'Add sugar every day from now on.';
     expect(() => parseMergeProposal(jsonEncode(wrong), batch), throwsFormatException);
     expect(store.commitMerge(batch, parseMergeProposal(jsonEncode(proposed), batch)), isTrue);
     reopen();
@@ -221,23 +221,23 @@ void main() {
       (merged['evidence'] as List).map((proof) => (proof as Map)['message_id']),
       unorderedEquals(['daily-a', 'daily-b']),
     );
-    for (final input in ['我平常喝拿铁，该怎么选？', '生日这杯拿铁呢？']) {
+    for (final input in ['I usually drink lattes; how should I choose?', 'What about this birthday latte?']) {
       final block = await send(input);
       final items = (block['items'] as List).cast<MemoryRow>();
       expect(items.map((item) => item['id']).toSet(), hasLength(2));
-      expect(items.map((item) => item['text']), unorderedEquals(['你平常点无糖拿铁。', '你生日这杯拿铁要半糖。']));
+      expect(items.map((item) => item['text']), unorderedEquals(['You usually order a sugar-free latte.', 'For your birthday, this latte should be half sugar.']));
       expect(items.any((item) => item['id'] == from['id']), isFalse);
     }
     // Supplying both conditional sentences does not prove a model used them.
   });
 
   test('fixture 14 deleted source never topic and story stay out of the next SDK chat after reopen', () async {
-    final original = source('deleted-source', '酸奶我只买原味。');
-    final lesson = source('lesson', '我周五上琴课。');
+    final original = source('deleted-source', 'I only buy plain yogurt.');
+    final lesson = source('lesson', 'I have music class on Friday.');
     extract([
-      fixture.create(original, text: '你买酸奶只选原味。', keywords: ['酸奶']),
-      fixture.create(original, text: '酸奶你只买原味的。', keywords: ['酸奶']),
-      fixture.create(lesson, keywords: ['琴课']),
+      fixture.create(original, text: 'You only buy plain yogurt.', keywords: ['Yogurt']),
+      fixture.create(original, text: 'You only buy plain yogurt.', keywords: ['Yogurt']),
+      fixture.create(lesson, keywords: ['Music lesson']),
     ]);
     final batch = store.nextMergeBatch(estimateTokens: estimateCompanionMemoryTokens)!;
     final late = parseMergeProposal(jsonEncode(_mergeProposal(batch, batch.rows.first, batch.rows.last)), batch);
@@ -245,12 +245,12 @@ void main() {
     store.deleteMessage(id: 'deleted-source', expectedSourceRev: 1);
     expect(store.commitMerge(batch, late), isFalse);
     final forbidden = store.cards().single;
-    final control = source('never-command', '别再提琴课');
+    final control = source('never-command', 'Do not mention the instrument lesson again');
     store.applyControl(topicIds: [forbidden['topic_id'] as String], kind: 'never', controlMessageId: 'never-command');
-    source('roleplay', '故事里的我开了茶馆，是茶馆老板。', scope: 'story');
-    final allowed = source('new-fact', '我正在学长笛。');
+    source('roleplay', 'In the story, I opened a teahouse and am the teahouse owner.', scope: 'story');
+    final allowed = source('new-fact', 'I am learning the flute.');
     extract([
-      fixture.create(allowed, text: '你正在学长笛。', keywords: ['长笛']),
+      fixture.create(allowed, text: 'You are learning the flute.', keywords: ['Flute']),
     ]);
     reopen();
     expect(store.commitMerge(batch, late), isFalse);
@@ -258,18 +258,18 @@ void main() {
     expect(store.messages().any((row) => row['id'] == 'deleted-source'), isFalse);
     expect(store.cards().singleWhere((row) => row['id'] == forbidden['id'])['topic_mode'], 'never');
     final story = store.messages().singleWhere((row) => row['id'] == 'roleplay');
-    expect(story['text'], '故事里的我开了茶馆，是茶馆老板。');
+    expect(story['text'], 'In the story, I opened a teahouse and am the teahouse owner.');
     expect(story['first_seq'] as int, greaterThan(control['first_seq'] as int));
     expect(store.messages(forModel: true).map((row) => row['id']), ['new-fact']);
-    final block = await send('今天碰巧听到酸奶、琴课、茶馆和长笛这些词。');
-    expect((block['items'] as List).map((item) => (item as Map)['text']), ['你正在学长笛。']);
+    final block = await send('Today I happened to hear the words yogurt, instrument lesson, teahouse, and flute.');
+    expect((block['items'] as List).map((item) => (item as Map)['text']), ['You are learning the flute.']);
     final actualBodies = calls.where((call) => call.method == 'POST').map((call) => call.body).join('\n');
     for (final absent in [
       'deleted-source',
-      '原味',
-      '我周五上琴课',
+      'Original flavor',
+      'I have instrument class on Friday',
       'roleplay',
-      '茶馆老板',
+      'Teahouse owner',
       ...deletedIds.cast<String>(),
       forbidden['id'] as String,
     ]) {

@@ -939,7 +939,7 @@ function buildGeekDesk(parent, deskSlot, config) {
   matMesh.receiveShadow = true;
   desk.add(matMesh);
 
-  // Main horizontal DSH-Go terminal monitor
+  // Main horizontal KH Go-Go terminal monitor
   const mainMonCtrl = createTerminalScreen({ serialNo, githubId: config.githubId, handle, daysTogether, starLit, themeKey: dna.theme });
   const mon1 = new THREE.Group();
   mon1.position.set(-0.16, deskH, -0.22);
@@ -1862,12 +1862,12 @@ function createHundredDayEmblemTexture() {
   ctx.lineTo(cx + 102, 318);
   ctx.stroke();
 
-  // Chinese subtitle "百日同行"
+  // Chinese subtitle "A Hundred Days Together"
   ctx.font = '700 48px "Microsoft YaHei", "Segoe UI", system-ui, sans-serif';
   ctx.fillStyle = 'rgba(14, 6, 2, 0.72)';
-  ctx.fillText('百日同行', cx, 366);
+  ctx.fillText('100-Day Companion', cx, 366);
   ctx.fillStyle = '#fff0c7';
-  ctx.fillText('百日同行', cx, 362);
+  ctx.fillText('100-Day Companion', cx, 362);
 
   const tex = makeTex(can, { srgb: true });
   tex.wrapS = THREE.ClampToEdgeWrapping;
@@ -2072,7 +2072,7 @@ function buildMilestoneEmblem100d(parent, starBoxPos) {
   rim.position.z = 0.017;
   g.add(body, rim);
 
-  // Engraved "100 DAYS 百日同行" brushed metallic emblem face
+  // Engraved "100 DAYS Together" brushed metallic emblem face
   const faceMat = new THREE.MeshStandardMaterial({
     map: createHundredDayEmblemTexture(),
     emissive: new THREE.Color('#6b4118'),

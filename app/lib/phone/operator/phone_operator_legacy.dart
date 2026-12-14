@@ -39,7 +39,7 @@ class PhoneOperatorToolOutput {
   final String? partialInputAcknowledgedOn;
   final bool? targetSensitive, expectMetAtDispatch;
   final List<String> userInterjections;
-  String get directNotice => userInterjections.map((text) => '用户插话：「$text」').join('\n\n'); // l10n:keep native receipt
+  String get directNotice => userInterjections.map((text) => 'User interjects: "$text"').join('\n\n'); // l10n:keep native receipt
   final int? screenBodyOffset;
 
   // A successful native SCREEN can attest the UTF-16 boundary after its queued user notices.
@@ -73,7 +73,7 @@ class PhoneOperatorLegacy {
   bool _weak(_Frame frame) => const LineSplitter()
       .convert(frame.text)
       .contains(
-        frame.id.startsWith('b') ? '（本页文字信息不足，可能是游戏、画布或小程序）' : '提示：本页文字很少（游戏、自绘界面常见）。能看图的模型可以 screen 加 image；否则请用户协助。',
+        frame.id.startsWith('b') ? '(Insufficient text information on this page; may be a game, canvas, or mini-program)' : 'Hint: this page has very little text (common in games and custom-drawn interfaces). A model that can see images can use screen with image; otherwise ask the user for help.',
       );
 
   Future<({PhoneOperatorStepResult observation, Uint8List? jpeg})?> observeWeakScreen(
@@ -88,11 +88,11 @@ class PhoneOperatorLegacy {
       output = await call('screen', {if (background) 'background': true});
     } catch (_) {
       return (
-        observation: PhoneOperatorStepResult(PhoneOperatorOutcome.unknown, current, detail: '没有收到本次读屏结果'),
+        observation: PhoneOperatorStepResult(PhoneOperatorOutcome.unknown, current, detail: 'No screen-reading result received for this run'),
         jpeg: null,
       );
     }
-    final notice = output.userInterjected || output.text.startsWith('用户插话：「');
+    final notice = output.userInterjected || output.text.startsWith('User interjection: "');
     final body = output.screenBody;
     // A quoted refusal can appear inside a real interjection on an ordinary failed read.
     final restricted = output.readRestricted || !output.isError && _protectedScreen(body);
@@ -119,7 +119,7 @@ class PhoneOperatorLegacy {
         observation: PhoneOperatorStepResult(
           PhoneOperatorOutcome.stopped,
           sameRoute ? frame : current,
-          detail: '未取得同一路线的当前读屏，已停止',
+          detail: 'Could not get the current screen reader for the same route; stopped',
         ),
         jpeg: null,
       );
@@ -206,10 +206,10 @@ class PhoneOperatorLegacy {
       return PhoneOperatorStepResult(
         PhoneOperatorOutcome.unknown,
         frame is _Frame && frame.id.startsWith('b') != background ? before : frame,
-        detail: '原生未确认目标应用和同路线后屏，勿重试打开',
+        detail: 'Native did not confirm the target app and the next screen on the same route; do not retry opening',
       );
     } catch (_) {
-      return PhoneOperatorStepResult(PhoneOperatorOutcome.unknown, before, detail: '未收到打开结果，勿重试');
+      return PhoneOperatorStepResult(PhoneOperatorOutcome.unknown, before, detail: 'No open result received; do not retry');
     }
     // l10n:keep-end
   }
@@ -228,7 +228,7 @@ class PhoneOperatorLegacy {
     if (output.readRestricted) {
       // A confirmed native disclosure restriction also applies if the parent stopped during this read.
       return PhoneOperatorStepResult(
-        task.isCancelled || output.text.startsWith('用户插话：「')
+        task.isCancelled || output.text.startsWith('User interjection: "')
             ? PhoneOperatorOutcome.stopped
             : PhoneOperatorOutcome.denied,
         PhoneOperatorScreen(''),
@@ -245,46 +245,46 @@ class PhoneOperatorLegacy {
       return PhoneOperatorStepResult(PhoneOperatorOutcome.stopped, frame ?? last, detail: notice ?? '');
     }
     // SafetyGate can replace an entire screen with a short native refusal, including after a successful action.
-    if (legacyNotice && output.text.startsWith('用户插话：「')) {
+    if (legacyNotice && output.text.startsWith('User interjection: "')) {
       // Every queued interjection is drained into this receipt. A message can
       // itself contain a closing quote, so take the whole native prefix.
       final screenStart = frame == null ? -1 : output.text.lastIndexOf(frame.text);
       final end = output.text.lastIndexOf('」\n\n', screenStart < 0 ? output.text.length : screenStart);
-      final message = interjection ?? (end < 0 ? '用户在任务中插话，请核对后继续' : output.text.substring(0, end + 1)); // l10n:keep
+      final message = interjection ?? (end < 0 ? 'User interjected during the task; verify and continue' : output.text.substring(0, end + 1)); // l10n:keep
       return PhoneOperatorStepResult(PhoneOperatorOutcome.stopped, frame ?? last, detail: message);
     }
     if (_protectedScreen(output.text)) {
       return PhoneOperatorStepResult(
         PhoneOperatorOutcome.sensitive,
         frame ?? PhoneOperatorScreen(''),
-        detail: '原生读屏报告受保护页面，已交还',
+        detail: 'Native screen reader reported a protected page; handed back',
       ); // l10n:keep
     }
     if (output.isError) {
       final reason = output.text.split('\n').first;
       if (const {
-        '这是密码 / 验证码一类的输入框，DSH 不替用户点或填。请用 handoff 让用户自己来。',
-        '这是密码框，DSH 不代填。请用 handoff 让用户自己输入。',
+        'This is a password / verification code input; KH Go does not tap or fill it for the user. Use handoff and let the user do it.',
+        'This is a password field; KH Go does not fill it in. Use handoff to let the user enter it themselves.',
       }.contains(reason)) {
         return PhoneOperatorStepResult(PhoneOperatorOutcome.sensitive, frame ?? last, detail: reason);
       }
-      final outcome = output.text.startsWith('这一条手机动作已取消，没有执行')
+      final outcome = output.text.startsWith('This phone action was canceled and not executed')
           ? PhoneOperatorOutcome.denied
-          : output.text.startsWith('你停止了本轮手机操作')
+          : output.text.startsWith('You stopped this round of phone operations')
           ? PhoneOperatorOutcome.stopped
           : PhoneOperatorOutcome.unknown;
       return PhoneOperatorStepResult(
         outcome,
         frame ?? last,
         detail: [
-          if (!redactReceipt && output.text.isNotEmpty && !output.text.startsWith('屏幕 ')) output.text.split('\n').first,
-          frame == null ? '原生调用未成功；所附为上次读屏，勿重试动作' : '原生调用未成功，勿重试动作',
+          if (!redactReceipt && output.text.isNotEmpty && !output.text.startsWith('Screen ')) output.text.split('\n').first,
+          frame == null ? 'The native call did not succeed; the attachment is the last screen read; do not retry the action' : 'Native call did not succeed; do not retry the action',
         ].join(' '),
       ); // l10n:keep
     }
     if (frame != null) return PhoneOperatorStepResult(PhoneOperatorOutcome.done, frame);
     if (fromRead || wrongRoute || _ambiguousHeaders(const LineSplitter().convert(output.text))) {
-      return PhoneOperatorStepResult(PhoneOperatorOutcome.unknown, last, detail: '未取得完整的当前屏幕'); // l10n:keep
+      return PhoneOperatorStepResult(PhoneOperatorOutcome.unknown, last, detail: 'Could not get the full current screen'); // l10n:keep
     }
     return _read(task, last, background: background);
   }
@@ -302,7 +302,7 @@ class PhoneOperatorLegacy {
       return PhoneOperatorStepResult(
         task.isCancelled ? PhoneOperatorOutcome.stopped : PhoneOperatorOutcome.unknown,
         last,
-        detail: '读屏失败；所附为上次读屏，已完成的动作勿重试',
+        detail: 'Screen read failed; attached is the previous screen read; do not retry completed actions',
       ); // l10n:keep
     }
     return _observe(output, task, last, fromRead: true, background: background);
@@ -316,7 +316,7 @@ class PhoneOperatorLegacy {
     final before = current is _Frame ? current : _Frame.parse(current.text);
     if (task.isCancelled) return PhoneOperatorStepResult(PhoneOperatorOutcome.stopped, current);
     if (before == null) {
-      return PhoneOperatorStepResult(PhoneOperatorOutcome.unknown, current, detail: '当前屏幕不完整'); // l10n:keep
+      return PhoneOperatorStepResult(PhoneOperatorOutcome.unknown, current, detail: 'Current screen is incomplete'); // l10n:keep
     }
     if (supportsRun && (!step.verificationOnly || supportsVerificationWait)) {
       return _runOne(this, step, before, current, task);
@@ -346,7 +346,7 @@ class PhoneOperatorLegacy {
       return PhoneOperatorStepResult(
         PhoneOperatorOutcome.unknown,
         fresh.screen,
-        detail: '上一步可能已执行，结果未核实。请核对当前屏幕后再继续，勿重复操作。',
+        detail: 'The previous step may have executed, but the result has not been verified. Check the current screen before continuing, and do not repeat the operation.',
       );
     }
     try {
@@ -366,7 +366,7 @@ class PhoneOperatorLegacy {
           );
         }
       } else if (step.action == 'type') {
-        final inputs = before.elements.where((e) => e.role == '输入框');
+        final inputs = before.elements.where((e) => e.role == 'Input box');
         final focused = inputs.where((e) => e.focused).toList();
         // Unescaped quotes can leave the native focus state in an input's unparsed label.
         // A compact background receipt can omit inputs without an incomplete-tree marker.
@@ -374,7 +374,7 @@ class PhoneOperatorLegacy {
             !background &&
             focused.isEmpty &&
             !before.partial &&
-            !inputs.any((e) => e.value == null && e.label.contains('已聚焦'))) {
+            !inputs.any((e) => e.value == null && e.label.contains('Focused'))) {
           return PhoneOperatorStepResult(PhoneOperatorOutcome.skipped, current);
         }
         if (focused.length != 1) throw _unsupported;
@@ -382,7 +382,7 @@ class PhoneOperatorLegacy {
       }
       if (!conditions.every(_canCheck)) throw _unsupported;
       if (background && step.action == 'open' && json.containsKey('url')) {
-        throw const _StepStop(PhoneOperatorOutcome.unknown, '后台屏不支持打开链接，请核对目标屏幕');
+        throw const _StepStop(PhoneOperatorOutcome.unknown, 'The background screen does not support opening links; please verify the target screen');
       }
       PhoneOperatorStepResult observed;
       if (step.action == 'read' || wait) {
@@ -403,11 +403,11 @@ class PhoneOperatorLegacy {
         String? interjection;
         if (step.action == 'collect' && !output.isError) {
           // PhoneCore may prepend several quoted user messages to the completed collection.
-          final header = RegExp(r'^(?:(用户插话：「[\s\S]*」)\n\n)?((收集到 \d+ 条（(?:读取|翻了) \d+ 页)，停下原因：[^\n]*）：)(?:\n|$)')
+          final header = RegExp(r'^(?:(User interjects:  "[\s\S]*")\n\n)?((Collected \d+ items ((?:read|flipped through) \d+ pages), stop reason: [^\n]*):)(?:\n|$)')
               .firstMatch(output.text);
           if (header != null) {
             interjection = header[1];
-            detail = '${header[3]}）'; // l10n:keep
+            detail = '${header[3]})'; // l10n:keep
             final rows = const LineSplitter().convert(output.text.substring(header.end));
             data = [header[2]!, ...rows.takeWhile((line) => line.isNotEmpty)].join('\n');
           }
@@ -431,7 +431,7 @@ class PhoneOperatorLegacy {
       Future<PhoneOperatorStepResult> timedOut() async => writeIssued ? unverifiedWrite() : PhoneOperatorStepResult(
         PhoneOperatorOutcome.expectFailed,
         screen,
-        detail: '当前屏幕未达到预期',
+        detail: 'Current screen does not match expectations',
         data: data,
       ); // l10n:keep
       while (true) {

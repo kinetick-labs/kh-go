@@ -25,7 +25,7 @@ import io.github.ccch1mneyyy.dsh_app.phone.PhoneRegistry
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneTasks
 
 /**
- * DSH's accessibility service (same process as the app). While connected it is the MAIN
+ * KH Go's accessibility service (same process as the app). While connected it is the MAIN
  * [io.github.ccch1mneyyy.dsh_app.phone.PhoneDriver] and the overlay
  * [io.github.ccch1mneyyy.dsh_app.phone.UserGate]. The tree is read when the bridge calls
  * the driver; input callbacks observe the focused window without reading its text.
@@ -91,7 +91,7 @@ class PhoneA11yService : AccessibilityService() {
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             // l10n:keep agent stop reason
-            if (intent.action == Intent.ACTION_SCREEN_OFF) stopAll("屏幕关闭了", PhoneTasks.StopSource.SCREEN_OFF)
+            if (intent.action == Intent.ACTION_SCREEN_OFF) stopAll("Screen turned off", PhoneTasks.StopSource.SCREEN_OFF)
         }
     }
 
@@ -100,8 +100,8 @@ class PhoneA11yService : AccessibilityService() {
         super.onServiceConnected()
         // Re-init can reuse this service object. Retire the old driver/handler before publishing
         // the new one; coordinate starts are on this same main queue and check exact publication.
-        instance?.takeIf { it !== this }?.teardown("无障碍连接已更换") // l10n:keep agent stop reason
-        if (driver != null) teardown("无障碍连接已更换") // l10n:keep agent stop reason
+        instance?.takeIf { it !== this }?.teardown("Accessibility connection changed") // l10n:keep agent stop reason
+        if (driver != null) teardown("Accessibility connection changed") // l10n:keep agent stop reason
         if (focusInputRetired) {
             if (Build.VERSION.SDK_INT >= 33) focusInputMethod?.reconnect()
             focusInputRetired = false
@@ -134,7 +134,7 @@ class PhoneA11yService : AccessibilityService() {
         // A keyboard coming or going moves the control clear of it.
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) overlay?.onWindowsChanged()
         // Readable images need source/local revalidation; unreadable images retire on a window event.
-        // Only an identified control window is exempt; switching to DSH itself is still a transition.
+        // Only an identified control window is exempt; switching to KH Go itself is still a transition.
         if (event != null && invalidatesVisual(event.eventType) {
             overlay?.ownsWindow(event.windowId) == true
         }) driver?.windowChanged()
@@ -156,14 +156,14 @@ class PhoneA11yService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         // l10n:keep agent stop reason
-        teardown("无障碍服务已关闭")
+        teardown("Accessibility service is off")
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
         destroyed = true
         // l10n:keep agent stop reason
-        teardown("无障碍服务已停止")
+        teardown("Accessibility service stopped")
         super.onDestroy()
     }
 

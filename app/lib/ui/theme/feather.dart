@@ -39,13 +39,13 @@ class TopFade extends StatelessWidget {
 
   final double height;
 
-  /// 底部羽化过渡高度（默认 16dp，聊天顶栏等可加宽以消除硬分界）。
+  /// Bottom feather transition height (default 16dp; chat top bars etc. can widen it to remove a hard boundary).
   final double feather;
 
-  /// 是否在羽化过渡区叠加渐进模糊（受 `AppMotion.progressiveBlur` 门控）。
+  /// Whether to overlay progressive blur in the feathered transition area (gated by `AppMotion.progressiveBlur`).
   final bool progressiveBlur;
 
-  /// [progressiveBlur] 开启时的最贴边最大模糊半径 σ。
+  /// Maximum blur radius σ at the very edge when [progressiveBlur] is enabled.
   final double blurSigma;
 
   @override

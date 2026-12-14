@@ -1,4 +1,4 @@
-// 隐私与分享: what leaves this phone — the links you shared, a configuration
+// Privacy and sharing: what leaves this phone — the links you shared, a configuration
 // to share, and local OCR. KH Go has no usage statistics and no chat-log upload.
 // On HarmonyOS, while the saved credentials can't be read, also the way to clear them.
 

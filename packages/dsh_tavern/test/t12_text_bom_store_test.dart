@@ -32,9 +32,9 @@ void main() {
   }
 
   test('all full message read projections preserve BOM content and original TEXT bytes', () {
-    const speaker = '\ufeff\ufeff鲸\u0001';
-    const text = '\ufeffbeacon 海🐋\r\n第二行\ufeff';
-    const reasoning = '\ufeff\ufeff思考\u0000尾';
+    const speaker = '\ufeff\ufeffWhale\u0001';
+    const text = '\ufeffbeacon sea🐋\r\nSecond line\ufeff';
+    const reasoning = '\ufeff\ufeffThought\u0000end';
     final saved = store.append(
       chat,
       parentId: null,
@@ -104,7 +104,7 @@ void main() {
 
   test('single deletion gives its portable-state callback the exact child text', () {
     final parent = store.append(chat, parentId: null, role: TavernRole.user, speaker: 'User', text: 'parent');
-    const text = '\ufeff\ufeffchild 海🐋\r\n';
+    const text = '\ufeff\ufeffchild sea🐋\r\n';
     const speaker = '\ufeffSpeaker';
     const reasoning = '\ufeffReasoning';
     final child = store.append(
@@ -149,7 +149,7 @@ void main() {
       text: oldText,
       reasoning: oldReasoning,
     );
-    const draft = '\ufeff\ufeffdraftword 海🐋\r\n';
+    const draft = '\ufeff\ufeffdraftword sea🐋\r\n';
     const draftReasoning = '\ufeff\u0001draft reason';
     store.beginStreamingWrites();
     try {
@@ -192,7 +192,7 @@ void main() {
   });
 
   test('reopening promotes exact pending bytes including empty body and null reasoning', () async {
-    const speaker = '\ufeff鲸';
+    const speaker = '\ufeffWhale';
     final first = store.append(
       chat,
       parentId: null,
@@ -209,8 +209,8 @@ void main() {
       text: 'secondword',
       reasoning: '\ufeffold reasoning',
     );
-    const recoveredText = '\ufeff\ufeffrecoveredword 海🐋\r\n';
-    const recoveredReasoning = '\ufeff思考\u0000尾';
+    const recoveredText = '\ufeff\ufeffrecoveredword sea🐋\r\n';
+    const recoveredReasoning = '\ufeffThinking\u0000End';
     store.beginStreamingWrites();
     try {
       store.writeStreamingBody(chat, first.nodeId, text: recoveredText, reasoning: recoveredReasoning);
@@ -236,9 +236,9 @@ void main() {
   });
 
   test('titles and preset names survive unrelated edits lists and reopening without stored guards', () async {
-    const title = '\ufeff\ufeff标题🐋\r\n\u0001\u0000尾';
-    const name = '\ufeff预设🐋\u0001\u0000尾';
-    const source = '\ufeff{\r\n"unknown":"海"\r\n}';
+    const title = '\ufeff\ufeffTitle🐋\r\n\u0001\u0000tail';
+    const name = '\ufeffPreset🐋\u0001\u0000Tail';
+    const source = '\ufeff{\r\n"unknown":"sea"\r\n}';
     store.updateChat(chat, title: title);
     expect(store.chat(chat).title, title);
     expect(store.listChats().single.title, title);

@@ -403,7 +403,7 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
             "actionLog" -> result.success(control.log.toMaps(call.argument<Int>("limit") ?: 100))
             // l10n:keep agent stop reason
             "stopTask" -> result.success(if (call.hasArgument("taskId") && taskId(call) == null) false
-                else control.stopTask("用户在 App 里停止", taskId(call)))
+                else control.stopTask("The user stopped in the App", taskId(call)))
             "parkedBackgroundDisplay" -> result.success(taskId(call)?.let(control::parkedDisplay))
             "localSessionRemoved", "localTurnStarted" -> {
                 val launch = when (val value = call.argument<Any>("launch")) {
@@ -441,14 +441,14 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
                 val id = call.argument<String>("requestId")
                 result.success(id != null && id.length in 1..200 && control.prompts.cancel(id))
             }
-            // 设置 → 手机操控 → 悬浮条: {idleOpacity 0.3–1, autoCollapse, edgeGlow, systemIsland}; a showing overlay follows at once.
+            // Settings → Phone control → Floating bar: {idleOpacity 0.3–1, autoCollapse, edgeGlow, systemIsland}; a showing overlay follows at once.
             "overlayPrefs" -> result.success(OverlayPrefs.read(appContext).toMap())
             "setOverlayPrefs" -> result.success(OverlayPrefs.write(appContext, call.arguments as? Map<*, *>).toMap())
-            // Whether the phone has its own island for the task (「用系统灵动岛显示」 shows only then). Off the main thread: a binder call on HyperOS.
+            // Whether the phone has its own island for the task ( "Show with system Dynamic Island"  appears only then). Off the main thread: a binder call on HyperOS.
             "systemIsland" -> async(result) { LiveActivity.islandSupport(appContext) }
             // {packages}: each installed app's name and icon (PNG, 96 px, unmasked) for the skills page; missing apps are left out.
             "appInfo" -> async(result) { PhoneAppInfo.read(appContext, call.argument<List<String>>("packages").orEmpty()) }
-            // {sessionId, text}: what DSH last said in the conversation driving the phone, for the island's card; null text forgets it.
+            // {sessionId, text}: what KH Go last said in the conversation driving the phone, for the island's card; null text forgets it.
             "setPhoneThought" -> {
                 val session = call.argument<String>("sessionId")?.takeIf { it.length in 1..200 }
                 if (session != null) PhoneThoughts.set(session, call.argument<String>("text"))

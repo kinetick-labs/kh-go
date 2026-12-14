@@ -1,4 +1,4 @@
-// The 我的投稿 and 举报 widget tests run the real workshop controllers over a
+// The My Submissions and Reports widget tests run the real workshop controllers over a
 // client that never opens a socket (test/state/workshop_personal_test_support):
 // what the page shows is what the state layer really does with each answer.
 

@@ -36,19 +36,19 @@ void main() {
   });
 
   test('raw text, optional avatar and field-only edits survive reopening', () async {
-    const name = '  海鸥 🌊\t';
-    const description = ' \r\n{{user}}：第一行\r\n{{incvar::visits}}\n末行  ';
-    final original = await personas.create(name: name, description: description, avatarPath: '/caller/owned/头像.png');
+    const name = '  Seagull 🌊\t';
+    const description = ' \r\n{{user}}: first line\r\n{{incvar::visits}}\nlast line ';
+    final original = await personas.create(name: name, description: description, avatarPath: '/caller/owned/avatar.png');
     expect(personas.list().single.name, name);
     expect(original.description, description);
     expect(original.inPrompt, isTrue);
-    final updated = await personas.update(original.id, name: '后来的名字');
+    final updated = await personas.update(original.id, name: 'The later name');
     expect(updated.description, description);
-    expect(updated.avatarPath, '/caller/owned/头像.png');
+    expect(updated.avatarPath, '/caller/owned/avatar.png');
     expect(original.name, name);
     await reopenPersonas();
     expect(personas.get(original.id)!.description, description);
-    expect(personas.get(original.id)!.name, '后来的名字');
+    expect(personas.get(original.id)!.name, 'The later name');
     await personas.update(original.id, description: '', clearAvatar: true);
     await reopenPersonas();
     expect(personas.get(original.id)!.description, '');
@@ -65,13 +65,13 @@ void main() {
       jsonEncode({
         'version': 1,
         'futureRoot': {
-          'nested': [1, null, '雪'],
+          'nested': [1, null, 'snow'],
         },
         'personas': [
           {
             'id': 'external',
-            'name': '旧名字',
-            'description': ' 未展开的 {{user}} ',
+            'name': 'Old name',
+            'description': ' Unexpanded {{user}} ',
             'extensions': {
               'vendor': {'level': 4},
             },
@@ -88,11 +88,11 @@ void main() {
           as Map<String, Object?>)['level'],
       4,
     );
-    await personas.update('external', name: '新名字');
+    await personas.update('external', name: 'New name');
     await reopenPersonas();
     final persisted = jsonDecode(await file.readAsString()) as Map<String, Object?>;
     expect(persisted['futureRoot'], {
-      'nested': [1, null, '雪'],
+      'nested': [1, null, 'snow'],
     });
     expect(personas.get('external')!.toJson()['extensions'], {
       'vendor': {'level': 4},
@@ -107,7 +107,7 @@ void main() {
     expect(PersonaDescriptionPosition.bottomAuthorNote, 3);
     expect(PersonaDescriptionPosition.atDepth, 4);
     expect(PersonaDescriptionPosition.none, 9);
-    final old = TavernPersona.fromJson({'id': 'old', 'name': '旧', 'descriptionPosition': 1});
+    final old = TavernPersona.fromJson({'id': 'old', 'name': 'old', 'descriptionPosition': 1});
     expect(old.descriptionPosition, 0);
     expect(old.inPrompt, isTrue);
     for (final position in [2, 3, 4, 9, 42]) {
@@ -116,13 +116,13 @@ void main() {
       expect(persona.inPrompt, isFalse);
       expect(TavernPersona.fromJson(persona.toJson()).descriptionPosition, position);
     }
-    expect(() => TavernPersona.fromJson({'id': 'bad', 'name': '错', 'descriptionPosition': 1.5}), throwsFormatException);
+    expect(() => TavernPersona.fromJson({'id': 'bad', 'name': 'wrong', 'descriptionPosition': 1.5}), throwsFormatException);
   });
 
   test('model validation rejects malformed known fields without altering input', () {
     final data = <String, Object?>{
       'id': 'raw',
-      'name': ' 名字 ',
+      'name': ' Name ',
       'description': '\r\n',
       'extra': {
         'values': [1, 2],
@@ -147,9 +147,9 @@ void main() {
   test('binding takes precedence over default and null binding inherits', () async {
     final chat = chats.createChat(characterId: 'card');
     expect(personas.forChat(chats, chat).source, PersonaSelectionSource.none);
-    final first = await personas.create(name: '默认一');
-    final second = await personas.create(name: '绑定');
-    final third = await personas.create(name: '默认二');
+    final first = await personas.create(name: 'Default one');
+    final second = await personas.create(name: 'Bind');
+    final third = await personas.create(name: 'Default two');
     await personas.setDefault(first.id);
     expect(personas.forChat(chats, chat).persona!.id, first.id);
     expect(personas.forChat(chats, chat).source, PersonaSelectionSource.globalDefault);
@@ -169,8 +169,8 @@ void main() {
   });
 
   test('global default and SQLite binding both survive independent reopening', () async {
-    final first = await personas.create(name: '默认');
-    final second = await personas.create(name: '绑定');
+    final first = await personas.create(name: 'Default');
+    final second = await personas.create(name: 'Bind');
     final chat = chats.createChat(characterId: 'card');
     await personas.setDefault(first.id);
     await personas.bindChat(chats, chat, second.id);
@@ -184,7 +184,7 @@ void main() {
   });
 
   test('unknown ids fail without changing profiles, defaults or chat metadata', () async {
-    final persona = await personas.create(name: '有名');
+    final persona = await personas.create(name: 'Named');
     final chat = chats.createChat(characterId: 'card', metadata: {'retained': true});
     await personas.setDefault(persona.id);
     await personas.bindChat(chats, chat, persona.id);
@@ -201,20 +201,20 @@ void main() {
   test('delete clears all matching bindings and preserves history and avatar', () async {
     final avatar = File('${directory.path}/caller-avatar.png');
     await avatar.writeAsBytes([1, 2, 3]);
-    final removed = await personas.create(name: '旧人设', avatarPath: avatar.path);
-    final fallback = await personas.create(name: '剩下的人设');
+    final removed = await personas.create(name: 'Old persona', avatarPath: avatar.path);
+    final fallback = await personas.create(name: 'Remaining persona');
     await personas.setDefault(fallback.id);
     final a = chats.createChat(characterId: 'card', personaId: removed.id);
     final b = chats.createChat(characterId: 'other-card', personaId: removed.id);
     final c = chats.createChat(characterId: 'card', personaId: fallback.id);
-    final old = chats.append(a, parentId: null, role: TavernRole.user, speaker: removed.name, text: '当时的消息');
+    final old = chats.append(a, parentId: null, role: TavernRole.user, speaker: removed.name, text: 'Message at the time');
     expect(await personas.delete(removed.id, chats: chats), isTrue);
     expect(chats.chat(a).personaId, isNull);
     expect(chats.chat(b).personaId, isNull);
     expect(chats.chat(c).personaId, fallback.id);
     expect(personas.forChat(chats, a).persona!.id, fallback.id);
-    expect(chats.message(a, old.nodeId).speaker, '旧人设');
-    expect(chats.message(a, old.nodeId).text, '当时的消息');
+    expect(chats.message(a, old.nodeId).speaker, 'Old persona');
+    expect(chats.message(a, old.nodeId).text, 'Message at the time');
     expect(await avatar.readAsBytes(), [1, 2, 3]);
     expect(personas.get(removed.id), isNull);
     await reopenPersonas();
@@ -223,8 +223,8 @@ void main() {
   });
 
   test('deleting the global default leaves null and never picks an arbitrary profile', () async {
-    final selected = await personas.create(name: '默认');
-    await personas.create(name: '没有被选中的另一个');
+    final selected = await personas.create(name: 'Default');
+    await personas.create(name: 'The other one not selected');
     final chat = chats.createChat(characterId: 'card', personaId: selected.id);
     await personas.setDefault(selected.id);
     await personas.delete(selected.id, chats: chats);
@@ -236,7 +236,7 @@ void main() {
   });
 
   test('dangling bindings safely fall back and repeated delete clears them', () async {
-    final fallback = await personas.create(name: '默认');
+    final fallback = await personas.create(name: 'Default');
     await personas.setDefault(fallback.id);
     final chat = chats.createChat(characterId: 'card', personaId: 'previously-deleted');
     final selection = personas.forChat(chats, chat);
@@ -249,46 +249,46 @@ void main() {
   });
 
   test('queued field edits read the latest commit instead of losing earlier edits', () async {
-    final persona = await personas.create(name: '开始', description: '旧描述');
-    final rename = personas.update(persona.id, name: '新名字');
-    final describe = personas.update(persona.id, description: '新描述');
+    final persona = await personas.create(name: 'Start', description: 'Old description');
+    final rename = personas.update(persona.id, name: 'New name');
+    final describe = personas.update(persona.id, description: 'New description');
     final choose = personas.setDefault(persona.id);
     await Future.wait([rename, describe, choose]);
-    expect(personas.get(persona.id)!.name, '新名字');
-    expect(personas.get(persona.id)!.description, '新描述');
+    expect(personas.get(persona.id)!.name, 'New name');
+    expect(personas.get(persona.id)!.description, 'New description');
     expect(personas.defaultPersonaId, persona.id);
     await reopenPersonas();
-    expect(personas.get(persona.id)!.name, '新名字');
-    expect(personas.get(persona.id)!.description, '新描述');
+    expect(personas.get(persona.id)!.name, 'New name');
+    expect(personas.get(persona.id)!.description, 'New description');
   });
 
   test('temporary-file failure preserves committed bytes and recovers the queue', () async {
-    final persona = await personas.create(name: '已提交');
+    final persona = await personas.create(name: 'Submitted');
     final before = await indexFile().readAsBytes();
     final obstruction = Directory('${indexFile().path}.writing');
     await obstruction.create();
     var events = 0;
     final subscription = personas.changes.listen((_) => events++);
     addTearDown(subscription.cancel);
-    await expectLater(personas.update(persona.id, name: '未提交'), throwsA(isA<FileSystemException>()));
+    await expectLater(personas.update(persona.id, name: 'Not submitted'), throwsA(isA<FileSystemException>()));
     await Future<void>.delayed(Duration.zero);
-    expect(personas.get(persona.id)!.name, '已提交');
+    expect(personas.get(persona.id)!.name, 'Submitted');
     expect(await indexFile().readAsBytes(), before);
     expect(events, 0);
     await obstruction.delete();
-    await personas.update(persona.id, name: '恢复后提交');
+    await personas.update(persona.id, name: 'Submit after recovery');
     await Future<void>.delayed(Duration.zero);
     expect(events, 1);
-    expect(personas.get(persona.id)!.name, '恢复后提交');
+    expect(personas.get(persona.id)!.name, 'Submit after recovery');
     await reopenPersonas();
-    expect(personas.get(persona.id)!.name, '恢复后提交');
+    expect(personas.get(persona.id)!.name, 'Submit after recovery');
   });
 
   test('failed SQLite cleanup rolls every binding back and repeated delete repairs it', () async {
     await chats.close();
     final database = sqlite3.openInMemory();
     chats = ChatStore.fromDatabase(database, clock: () => DateTime.utc(2026));
-    final persona = await personas.create(name: '待删除');
+    final persona = await personas.create(name: 'Pending deletion');
     await personas.setDefault(persona.id);
     chats.createChat(id: 'a-first', characterId: 'card', personaId: persona.id);
     chats.createChat(id: 'z-blocked', characterId: 'card', personaId: persona.id);
@@ -310,27 +310,27 @@ void main() {
   });
 
   test('a closed database is rejected before committing profile deletion', () async {
-    final persona = await personas.create(name: '保留');
+    final persona = await personas.create(name: 'Keep');
     await personas.setDefault(persona.id);
     final before = await indexFile().readAsBytes();
     await chats.close();
     await expectLater(personas.delete(persona.id, chats: chats), throwsStateError);
-    expect(personas.get(persona.id)!.name, '保留');
+    expect(personas.get(persona.id)!.name, 'Keep');
     expect(personas.defaultPersonaId, persona.id);
     expect(await indexFile().readAsBytes(), before);
   });
 
   test('committed index wins over a leftover staging file and BOM is accepted', () async {
-    final persona = await personas.create(name: '有效提交');
+    final persona = await personas.create(name: 'Valid submission');
     await personas.close();
     final committed = await indexFile().readAsString();
     await indexFile().writeAsString('\uFEFF$committed');
     await File('${indexFile().path}.writing').writeAsString('{"version":1,"personas":[');
     personas = await PersonaStore.open(directory, createId: nextId);
-    expect(personas.get(persona.id)!.name, '有效提交');
-    await personas.update(persona.id, name: '再次提交');
+    expect(personas.get(persona.id)!.name, 'Valid submission');
+    await personas.update(persona.id, name: 'Submit again');
     await reopenPersonas();
-    expect(personas.get(persona.id)!.name, '再次提交');
+    expect(personas.get(persona.id)!.name, 'Submit again');
     expect(await File('${indexFile().path}.writing').exists(), isFalse);
   });
 
@@ -338,7 +338,7 @@ void main() {
     await personas.close();
     final file = indexFile();
     await file.parent.create(recursive: true);
-    final profile = {'id': 'p', 'name': '有效'};
+    final profile = {'id': 'p', 'name': 'Valid'};
     final cases = [
       '{broken',
       '[]',
@@ -376,7 +376,7 @@ void main() {
   });
 
   test('a captured persona snapshot is stable while later turns see edits', () async {
-    final persona = await personas.create(name: '本回合', description: '旧 {{user}}');
+    final persona = await personas.create(name: 'This turn', description: 'Old {{user}}');
     final chat = chats.createChat(characterId: 'card');
     await personas.setDefault(persona.id);
     final captured = personas.forChat(chats, chat);
@@ -385,38 +385,38 @@ void main() {
       parentId: null,
       role: TavernRole.user,
       speaker: captured.persona!.name,
-      text: '旧话',
+      text: 'Old words',
     );
-    await personas.update(persona.id, name: '下回合', description: '新 {{user}}');
-    expect(captured.persona!.name, '本回合');
-    expect(captured.persona!.description, '旧 {{user}}');
-    expect(personas.forChat(chats, chat).persona!.name, '下回合');
-    expect(personas.forChat(chats, chat).persona!.description, '新 {{user}}');
-    expect(chats.message(chat, message.nodeId).speaker, '本回合');
+    await personas.update(persona.id, name: 'Next turn', description: 'New {{user}}');
+    expect(captured.persona!.name, 'This turn');
+    expect(captured.persona!.description, 'Old {{user}}');
+    expect(personas.forChat(chats, chat).persona!.name, 'Next turn');
+    expect(personas.forChat(chats, chat).persona!.description, 'New {{user}}');
+    expect(chats.message(chat, message.nodeId).speaker, 'This turn');
   });
 
   test('close drains queued writes without waiting for paused notification listeners', () async {
     final subscription = personas.changes.listen((_) {})..pause();
     addTearDown(subscription.cancel);
-    final created = personas.create(name: '关闭前排队');
+    final created = personas.create(name: 'Queued before closing');
     final closing = personas.close();
-    expect(() => personas.create(name: '太晚'), throwsStateError);
+    expect(() => personas.create(name: 'Too late'), throwsStateError);
     expect(() => personas.list(), throwsStateError);
     final persona = await created;
     await closing.timeout(const Duration(seconds: 5));
     await subscription.cancel();
     await personas.close();
     personas = await PersonaStore.open(directory, createId: nextId);
-    expect(personas.get(persona.id)!.name, '关闭前排队');
+    expect(personas.get(persona.id)!.name, 'Queued before closing');
   });
 
   test('a duplicate generated id fails without overwriting an existing persona', () async {
     await personas.close();
     personas = await PersonaStore.open(directory, createId: () => 'fixed-id');
-    await personas.create(name: '原有');
-    await expectLater(personas.create(name: '冲突'), throwsStateError);
-    expect(personas.list().map((persona) => persona.name), ['原有']);
-    await personas.update('fixed-id', name: '队列仍可用');
-    expect(personas.get('fixed-id')!.name, '队列仍可用');
+    await personas.create(name: 'Existing');
+    await expectLater(personas.create(name: 'Conflict'), throwsStateError);
+    expect(personas.list().map((persona) => persona.name), ['Existing']);
+    await personas.update('fixed-id', name: 'Queue still available');
+    expect(personas.get('fixed-id')!.name, 'Queue still available');
   });
 }

@@ -21,18 +21,18 @@ import 'surfaces.dart';
 import 'theme_style.dart';
 import 'typography.dart';
 
-/// 浅色主题。
+/// Light theme.
 ///
-/// [accent] 是整套配色(强调色 + 中性色的色调),见 `accent.dart`。
-/// [glassBlur] 关掉后所有玻璃改用近乎不透明的填充(设置里的"减少透明效果",
-/// 或性能探测判定为低端机时)。
+/// [accent] is the whole palette (accent color + neutral color hue), see `accent.dart`.
+/// When [glassBlur] is off, all glass switches to an almost opaque fill ("Reduce transparency" in settings,
+/// or when performance detection determines it's a low-end device).
 ///
 /// [glyphLocale] pins the locale CJK glyphs are picked by (the English UI
 /// passes zh_CN so Chinese content keeps Chinese shapes).
 ///
-/// [instantPages] 让二级页的推入 / 退出不花时间(动画开关关掉时)。
+/// [instantPages] makes push/exit of secondary pages take no time (when animations are turned off).
 ///
-/// [fluid] 灵动档:默认水波换成按压光晕([AppInkGlow])。
+/// [fluid] Fluid preset: the default ripple is replaced with a press glow ([AppInkGlow]).
 ThemeData buildLightTheme({
   AppAccent accent = AppAccent.mist,
   bool glassBlur = true,
@@ -58,7 +58,7 @@ ThemeData buildLightTheme({
   loadedFonts,
 );
 
-/// 深色主题。
+/// Dark theme.
 ThemeData buildDarkTheme({
   AppAccent accent = AppAccent.mist,
   bool glassBlur = true,
@@ -84,11 +84,11 @@ ThemeData buildDarkTheme({
   loadedFonts,
 );
 
-/// 边到边(edge-to-edge)的系统栏样式:状态栏、导航栏全透明,图标随明暗。
+/// Edge-to-edge system bar style: status bar and navigation bar fully transparent, icons follow light/dark.
 ///
-/// 自绘顶栏的页面(聊天页没有 AppBar)要自己包一层
+/// Pages that draw their own top bar (the chat page has no AppBar) must wrap one themselves
 /// `AnnotatedRegion<SystemUiOverlayStyle>(value: dshSystemOverlay(...))`,
-/// 并在 `main()` 里 `SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge)`。
+/// and in `main()` `SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge)`.
 SystemUiOverlayStyle dshSystemOverlay(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   return SystemUiOverlayStyle(
@@ -109,14 +109,14 @@ SystemUiOverlayStyle dshSystemOverlay(Brightness brightness) {
 @visibleForTesting
 TargetPlatform? themePlatformFor(String os) => os == 'ohos' ? TargetPlatform.android : null;
 
-/// 雾蓝玻璃主题。三条铁律:
+/// Mist-blue glass theme. Three hard rules:
 ///
-/// 1. **层次靠材质,不靠阴影。** 页面是渐变,浮在内容上的(顶栏、输入条、
-///    弹层)是真模糊玻璃,躺在页面上的(卡片、胶囊)是半透明白;M3 的
-///    elevation 一律 0,`surfaceTint` 透明。唯一的投影在玻璃外沿,且很淡。
-/// 2. **细线是骨架。** 卡片、Chip、输入框、对话框都有 0.5–1px 的线;
-///    它比阴影安静,在浅色雾蓝底上又比纯色块清楚。
-/// 3. **连续圆角。** 全部走 `AppShape` 的五档 + 胶囊,不手写半径。
+/// 1. **Hierarchy relies on material, not shadows.** Pages are gradients; things floating above content (top bar, input bar,
+///    overlays) are truly blurred glass, while those lying on the page (cards, pills) are translucent white; M3's
+///    elevation always 0, `surfaceTint` transparent. The only shadow is on the outer edge of the glass, and it is very faint.
+/// 2. **Thin lines are the skeleton.** Cards, Chips, input fields, and dialogs all have 0.5–1px lines;
+///    It is quieter than a shadow, and clearer than a solid block on a light mist-blue background.
+/// 3. **Continuous corner radii.** Everything uses `AppShape`'s five levels + capsule, no hand-written radii.
 ThemeData _build(
   ColorScheme scheme,
   DshColors colors,
@@ -128,8 +128,8 @@ ThemeData _build(
   ThemePack? themePack,
   Map<String, String> loadedFonts = const {},
 ]) {
-  // iOS 式水平推入,上一页左移变暗;系统预测返回与边缘右滑都跟手
-  // (见 page_transitions.dart)。全平台同一套,二级页的观感只此一处。
+  // iOS-style horizontal push: previous page slides left and dims; system predictive back and edge swipe right both track the finger
+  // (see page_transitions.dart). Same set on all platforms; the second-level page's look comes only from here.
   final pages = instantPages
       ? const AppPageTransitionsBuilder.instant()
       : fluid
@@ -139,8 +139,8 @@ ThemeData _build(
 
   final isDark = scheme.brightness == Brightness.dark;
   final hairline = scheme.outlineVariant;
-  // 开关的圆钮:平时是一颗浅色钮。主色本身就近白(石墨的深色)时,开态轨道
-  // 和浅色钮糊成一片,开态换成主色上的深墨钮,勾换回主色。
+  // The switch knob: normally a light-colored knob. When the primary color itself is near-white (Graphite's dark mode), the on-state track
+  // It blends into the light-colored button; when on, use a dark ink button on the primary color, and switch the check back to the primary color.
   final lightKnob = isDark ? scheme.onSurface : Colors.white;
   final knobBlends = contrastRatio(lightKnob, scheme.primary) < 1.6;
   final onKnob = knobBlends ? scheme.onPrimary : lightKnob;
@@ -160,9 +160,9 @@ ThemeData _build(
   final sheetBorder = themePack == null
       ? AppShape.sheet
       : SquircleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(rXl)));
-  // 输入框 / Chip 的填充:与卡片玻璃同值,保证"表单是长在页面上的"。
+  // Fill for input fields / Chips: same value as card glass, ensuring "forms grow out of the page".
   final fieldFill = surfaces.card.fallbackFill;
-  // 弹出层(对话框、菜单)用不透明面:它们压在遮罩上,不需要也不应该透。
+  // Popups (dialogs, menus) use opaque surfaces: they sit on the scrim, so they don't need to and shouldn't be translucent.
   final popupFill = isDark ? scheme.surfaceContainerHigh : scheme.surfaceContainerLowest;
 
   return ThemeData(
@@ -176,8 +176,8 @@ ThemeData _build(
     extensions: [colors, surfaces, themeStyle],
     pageTransitionsTheme: transitions,
     visualDensity: VisualDensity.standard,
-    // 水波保留但更含蓄。
-    // iOS 的控件按下只变一层底色,没有水波。
+    // Keep the ripple but make it subtler.
+    // Pressing an iOS control only changes a background layer; there is no ripple.
     splashFactory: fluid
         ? AppInkGlow.splashFactory
         : (defaultTargetPlatform == TargetPlatform.iOS ? NoSplash.splashFactory : null),
@@ -187,7 +187,7 @@ ThemeData _build(
     focusColor: scheme.primary.withValues(alpha: 0.12),
     iconTheme: IconThemeData(color: scheme.onSurfaceVariant, size: 22),
 
-    // 顶栏透明:页面背景就是顶栏背景,需要分隔时由玻璃或细线承担。
+    // Top bar is transparent: the page background is the top bar background; when separation is needed, glass or a thin line handles it.
     appBarTheme: AppBarThemeData(
       backgroundColor: Colors.transparent,
       foregroundColor: scheme.onSurface,
@@ -199,7 +199,7 @@ ThemeData _build(
       systemOverlayStyle: dshSystemOverlay(scheme.brightness),
     ),
 
-    // 卡片 = 半透明白玻璃(不模糊)+ 0.5px 细线 + 零阴影。
+    // Card = translucent white glass (no blur) + 0.5px hairline + zero shadow.
     cardTheme: CardThemeData(
       color: surfaces.card.fill,
       elevation: 0,
@@ -210,8 +210,8 @@ ThemeData _build(
           : themeStyle.cardShape(hairline, borderW),
     ),
 
-    // 输入框:长在页面上的玻璃片。描边用 outline(≥ 3:1,WCAG 1.4.11),
-    // 聚焦时换主色。
+    // Input box: a glass pane that grows on the page. The outline uses outline (≥ 3:1, WCAG 1.4.11),
+    // Switch primary color on focus.
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
       fillColor: fieldFill,
@@ -248,7 +248,7 @@ ThemeData _build(
       suffixIconColor: scheme.onSurfaceVariant,
     ),
 
-    // 主按钮:主色实心 + 连续圆角(不是胶囊)。按下换更深一档,不只靠水波。
+    // Primary button: solid primary color + continuous rounded corners (not a pill). On press, switch to a darker shade, not just rely on the ripple.
     filledButtonTheme: FilledButtonThemeData(
       style:
           // No background here: a theme colour would override every
@@ -275,8 +275,8 @@ ThemeData _build(
       ),
     ),
 
-    // 次按钮:描边是 outline 的 40%,卡片上、弹层上都看得见,又比主按钮安静
-    // (发丝色在浅色弹层上和底色几乎一样)。禁用时描边减半。
+    // Secondary button: stroke is 40% of outline; visible on cards and popovers, yet quieter than the primary button
+    // (The hairline color is almost the same as the background on light popovers.) When disabled, the stroke is halved.
     outlinedButtonTheme: OutlinedButtonThemeData(
       style:
           OutlinedButton.styleFrom(
@@ -340,7 +340,7 @@ ThemeData _build(
       constraints: const BoxConstraints(minHeight: 48),
     ),
 
-    // 角标默认主色:默认的 error 红会让"当前"读起来像出错。
+    // Badge default primary color: the default error red makes "current" read like an error.
     badgeTheme: BadgeThemeData(
       backgroundColor: scheme.primary,
       textColor: scheme.onPrimary,
@@ -349,7 +349,7 @@ ThemeData _build(
       textStyle: AppType.tabular(textTheme.labelSmall!.copyWith(fontWeight: FontWeight.w600)),
     ),
 
-    // 折叠面板不画框:它通常已经在一张卡里。
+    // Collapsible panel doesn't draw a frame: it's usually already inside a card.
     expansionTileTheme: ExpansionTileThemeData(
       shape: const Border(),
       collapsedShape: const Border(),
@@ -373,8 +373,8 @@ ThemeData _build(
       contentTextStyle: textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
     ),
 
-    // 默认弹层是不透明的;要玻璃弹层用 common/app_sheet.dart 的
-    // `showAppSheet(glass: true)`(背景透明 + GlassSurface)。
+    // The default sheet is opaque; for a glass sheet, use common/app_sheet.dart's
+    // `showAppSheet(glass: true)` (transparent background + GlassSurface).
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: surfaces.sheet.fallbackFill,
       modalBackgroundColor: surfaces.sheet.fallbackFill,
@@ -401,7 +401,7 @@ ThemeData _build(
 
     dividerTheme: DividerThemeData(color: hairline, thickness: 0.5, space: 1),
 
-    // 2024 版 M3 进度条(轨道留缝 + 端点),主色细条。
+    // 2024 M3 progress bar (gap in track + end stops), thin primary-color bar.
     progressIndicatorTheme: ProgressIndicatorThemeData(
       color: scheme.primary,
       linearTrackColor: scheme.primary.withValues(alpha: 0.16),
@@ -453,7 +453,7 @@ ThemeData _build(
       shape: AppShape.bubble,
     ),
 
-    // 抽屉默认不透明兜底;会话抽屉自己用 sheet 玻璃画。
+    // The drawer falls back to being opaque; the conversation drawer draws its own sheet glass.
     drawerTheme: DrawerThemeData(
       backgroundColor: surfaces.sheet.fallbackFill,
       surfaceTintColor: Colors.transparent,
@@ -468,7 +468,7 @@ ThemeData _build(
       ),
     ),
 
-    // 底栏透明:外壳把它放进 chrome 玻璃里。
+    // Bottom bar is transparent: the shell puts it in the chrome glass.
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
@@ -501,11 +501,11 @@ ThemeData _build(
       unselectedLabelStyle: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w400),
     ),
 
-    // iOS 式开关:两态都是同一颗浅色圆钮;开 = 主色轨道,关 = 看得见的
-    // 中性轨道。禁用不另起配色,整颗淡下去,和"关"一眼分开。
+    // iOS-style switch: both states use the same light-colored round knob; on = primary-colored track, off = visible
+    // Neutral track. Disabled state doesn't get its own colors; the whole thing just fades, clearly distinct from "off" at a glance.
     switchTheme: SwitchThemeData(
-      // 关态也给一颗透明图标:M3 只有带图标时才把关态圆钮画得和开态一样大。
-      // 勾用主色的深一档(深色主题的 primary 太浅,在浅色圆钮上看不清)。
+      // Give the off state a transparent icon too: only with an icon does M3 draw the off-state knob the same size as the on-state one.
+      // The check uses one shade darker than the primary color (in dark theme, primary is too light to see clearly on the light knob).
       thumbIcon: WidgetStateProperty.resolveWith(
         (states) => Icon(
           AppIcons.selected,
@@ -521,7 +521,7 @@ ThemeData _build(
         if (states.contains(WidgetState.selected)) {
           return scheme.primary.withValues(alpha: disabled ? 0.38 : 1);
         }
-        // 关态轨道在卡片上约 1.5:1:看得出是个开关,不像禁用。
+        // The off-state track is about 1.5:1 on the card: it looks like a switch, not disabled.
         return scheme.onSurface.withValues(alpha: disabled ? 0.09 : 0.22);
       }),
       thumbColor: WidgetStateProperty.resolveWith((states) {
@@ -539,8 +539,8 @@ ThemeData _build(
 
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: scheme.primary,
-      // 选中底色只能是一个颜色，做不了模糊；把主色往白里提一点，深色下更亮，
-      // 和玻璃手柄一起读作一块被光透过的玻璃。
+      // The selected background can only be one color and can't be blurred; lighten the primary color a bit so it's brighter in dark mode,
+      // Read together with the glass handle as a piece of glass that light passes through.
       selectionColor: Color.lerp(
         scheme.primary,
         Colors.white,

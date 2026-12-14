@@ -1,4 +1,4 @@
-// 触感语法: every haptic in the app is a few beats, and the beats say what
+// Haptic grammar: every haptic in the app is a few beats, and the beats say what
 // happened. Three things carry it:
 //
 //   strength   how much it matters
@@ -8,7 +8,7 @@
 //              outcome (done, waiting on you, failed)       .7–1
 //   sharpness  what kind of thing it is: crisp for the machine's own (code, tools,
 //              switches, the work mode), round for the living and warm (a reply's
-//              words, 伙伴小屋, the tavern's wood)
+//              words, Companion Cabin, the tavern's wood)
 //   rhythm     what it means
 //              one beat                    acknowledged
 //              weak → strong               landed: done
@@ -73,7 +73,7 @@ enum Haptic {
   /// A message leaving: a small lift, then the click.
   send([Beat.swell(0, 40, .30, .50), Beat(45, .62, .70)]),
 
-  // ── A reply coming in (under 回复输出时轻震) ──
+  // ── A reply coming in (light haptic when a reply is output) ──
 
   /// Words: the faintest round tick.
   stream([Beat(0, .26, .35)]),
@@ -127,10 +127,10 @@ enum Haptic {
     Beat(2250, .30, .85),
   ]),
 
-  /// Back to 工作: crisp, like the tools it holds.
+  /// Back to Work: crisp, like the tools it holds.
   modeWork([Beat.swell(0, 420, .25, .60), Beat(480, .78, .85)]),
 
-  /// Into 伙伴小屋: a heartbeat, lub — dub.
+  /// Into Companion Home: a heartbeat, lub — dub.
   modeCompanion([Beat.swell(0, 420, .22, .15), Beat(480, .65, .20), Beat(630, .42, .15)]),
 
   /// Into the tavern: a mug set down on wood, and its small rattle.
@@ -145,7 +145,7 @@ enum Haptic {
   const Haptic(this.beats);
   final List<Beat> beats;
 
-  /// The texture a reply makes as it comes in: off with 回复输出时轻震.
+  /// The texture a reply makes as it comes in: off with Light vibration on reply output.
   bool get isTexture => switch (this) {
     stream || streamBreak || streamCode || toolStart || toolDone || toolFail => true,
     _ => false,

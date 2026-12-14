@@ -74,7 +74,7 @@ describe('beta unlock body read budget', () => {
   });
 
   it('preserves the 1024-code-unit limit for ASCII and multibyte text, including a BOM', async () => {
-    for (const character of ['a', '界']) {
+    for (const character of ['a', 'World']) {
       for (const bom of ['', '\uFEFF']) {
         const ctx = await seeded();
         const bytes = encode(bom + padded(character, 1024));
@@ -90,7 +90,7 @@ describe('beta unlock body read budget', () => {
 
   it('still rejects 1025 decoded code units below the byte cap', async () => {
     const ctx = await seeded();
-    const source = streamed(encode(padded('界', 1025)), 17);
+    const source = streamed(encode(padded('World', 1025)), 17);
     const res = await send(ctx, source.stream);
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({ error: 'invalid_key' });

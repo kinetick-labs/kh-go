@@ -14,11 +14,11 @@ class LinkSurrogateNameTest {
     }
 
     @Test fun replacementBytesAreCountedBeforeTheLengthDecision() {
-        val input = "界".repeat(84) + "\uDC00\uD800"
+        val input = "world".repeat(84) + "\uDC00\uD800"
         val name = LinksPlugin.safeName(input)
-        assertEquals("界".repeat(84) + "\uFFFD", name)
+        assertEquals("world".repeat(84) + "\uFFFD", name)
         assertEquals(255, name.toByteArray(Charsets.UTF_8).size)
-        assertEquals("界".repeat(83) + ".dshgo", LinksPlugin.safeName(input + ".dshgo"))
+        assertEquals("world".repeat(83) + ".dshgo", LinksPlugin.safeName(input + ".dshgo"))
         assertEquals("a".repeat(118) + ".\uFFFD", LinksPlugin.safeName("a".repeat(120) + ".\uD800"))
     }
 
@@ -26,13 +26,13 @@ class LinkSurrogateNameTest {
         val emoji = "\uD83D\uDE00"
         assertEquals("a" + emoji + ".dshgo", LinksPlugin.safeName("a" + emoji + ".dshgo"))
         assertEquals(emoji.repeat(60), LinksPlugin.safeName(emoji.repeat(100)))
-        assertEquals("界".repeat(83) + ".dshgo", LinksPlugin.safeName("界".repeat(120) + ".dshgo"))
+        assertEquals("world".repeat(83) + ".dshgo", LinksPlugin.safeName("world".repeat(120) + ".dshgo"))
     }
 
     @Test fun normalizedReturnedNamesCreateRealFiles() {
         val root = Files.createTempDirectory("link-surrogate-name").toFile()
         try {
-            for (input in listOf("x\uD800.txt", "界".repeat(84) + "\uDC00\uD800")) {
+            for (input in listOf("x\uD800.txt", "world".repeat(84) + "\uDC00\uD800")) {
                 val name = LinksPlugin.safeName(input)
                 assertTrue(name.toByteArray(Charsets.UTF_8).size <= 255)
                 assertFalse(name.any { Character.isSurrogate(it) })

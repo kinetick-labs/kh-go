@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { fixture, name, selectedPackage } from './plugin-package-harness.mjs';
 import { tarFile, toolSource } from './plugin-package-fixture.mjs';
 
-test('real inherited DSH Worker resolver preserves old private imports and selects new active files', { timeout: 30000 }, async t => {
+test('real inherited KH Go Worker resolver preserves old private imports and selects new active files', { timeout: 30000 }, async t => {
   const dependency = 'ohos-worker-private', versions = {}, archives = {};
   const hostPeers = Object.fromEntries(await Promise.all(['@deepseek-ai/dsh-app-boot', '@deepseek-ai/cordis'].map(async name =>
     [name, JSON.parse(await readFile(join(process.env.DSH_PREFIX, 'node_modules', name, 'package.json'), 'utf8')).version])));

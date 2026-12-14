@@ -6,11 +6,11 @@ import org.junit.Test
 
 class BackgroundSensitiveParityTest {
     @Test fun backgroundAndMainUseTheSameActionAndHintRules() {
-        for (label in listOf("Send", "Delete", "Submit", "Buy now", "发送", "Buyer guide",
+        for (label in listOf("Send", "Delete", "Submit", "Buy now", "Send", "Buyer guide",
             "A guide showing how to buy supplies from local shops")) {
             assertEquals(label, SensitiveWords.confirmHit(label, null) != null, BackgroundTree.isSensitiveLabel(label))
         }
-        for (hint in listOf("Verification code", "Passcode", "OTP", "One-time code", "验证码", "hotpot search", "搜索")) {
+        for (hint in listOf("Verification code", "Passcode", "OTP", "One-time code", "Verification code", "hotpot search", "Search")) {
             assertEquals(hint, SensitiveWords.secretHit(hint, null, null) != null, BackgroundTree.isSecretHint(hint))
         }
     }
@@ -23,7 +23,7 @@ class BackgroundSensitiveParityTest {
             val label = BackgroundTree.label(code, hint, true, false, secret)
             assertFalse(hint, label.contains(code))
             assertTrue(label.contains(SafetyRules.MASK))
-            val field = TargetInfo("b1", 1, "输入框", label, "example.app", "Example", false, secret, true)
+            val field = TargetInfo("b1", 1, "Input box", label, "example.app", "Example", false, secret, true)
             val locked = SafetyGate({ PhonePolicies() }, tasks, { null })
             val refused = locked.checkWrite(WriteKind.TYPE, field, "example.app", null, typed = code)
             assertEquals("secret-field", (refused as SafetyGate.Verdict.Refuse).rule)

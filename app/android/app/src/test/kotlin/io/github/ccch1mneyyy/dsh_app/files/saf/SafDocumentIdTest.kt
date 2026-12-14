@@ -13,9 +13,9 @@ class SafDocumentIdTest {
             assertEquals(scope.guestRoot, root.guestPath)
             assertTrue(root.isRoot)
             assertNull(root.parent())
-            val file = root.child("中文 文件").child(".config%2fbackup")
+            val file = root.child("Chinese file").child(".config%2fbackup")
             assertEquals(file, SafDocumentId.parse(file.toString()))
-            assertEquals(root.child("中文 文件"), file.parent())
+            assertEquals(root.child("Chinese file"), file.parent())
             assertEquals(".config%2fbackup", file.segments.last())
         }
     }

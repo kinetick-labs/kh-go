@@ -24,7 +24,7 @@ class PhoneSelectorTest {
 
     private fun row(name: String, y: Int, ref: Int) = UiNode(
         text = name, clickable = true, bounds = Box(0, y, 400, y + 110), children = listOf(
-            button("电话", y + 50, ref = ref),
+            button("Phone", y + 50, ref = ref),
         ),
     )
 
@@ -36,8 +36,8 @@ class PhoneSelectorTest {
     private fun found(result: SelectorResolution) = result as SelectorResolution.Found
 
     @Test fun aPartialScreenNeverCountsAnOrdinalFromOnlyTheVisibleMatches() {
-        val partial = format(button("删除", 200, ref = 2), button("删除", 300, ref = 3))
-        val selector = PlanSelector.Literal(text = "删除", index = 1)
+        val partial = format(button("Delete", 200, ref = 2), button("Delete", 300, ref = 3))
+        val selector = PlanSelector.Literal(text = "Delete", index = 1)
         assertEquals(3, found(PhoneSelector.resolve(selector, partial)).element.ref)
         val result = PhoneSelector.resolve(selector, partial, complete = false) as SelectorResolution.Ambiguous
         assertEquals(2, result.candidates.size)
@@ -45,27 +45,27 @@ class PhoneSelectorTest {
     }
 
     @Test fun aPartialScreenRejectsAnOrdinalEvenWhenOnlyOneMatchIsVisible() {
-        val partial = format(button("删除", 200, ref = 2))
+        val partial = format(button("Delete", 200, ref = 2))
         for (index in listOf(0, 1)) {
-            val result = PhoneSelector.resolve(PlanSelector.Literal(text = "删除", index = index),
+            val result = PhoneSelector.resolve(PlanSelector.Literal(text = "Delete", index = index),
                 partial, complete = false) as SelectorResolution.Ambiguous
             assertEquals(listOf(1), result.candidates.map { it.id })
         }
-        assertEquals(2, found(PhoneSelector.resolve(PlanSelector.Literal(text = "删除"),
+        assertEquals(2, found(PhoneSelector.resolve(PlanSelector.Literal(text = "Delete"),
             partial, complete = false)).element.ref)
     }
 
     @Test fun partialScopeAndWireOrdinalsStayAmbiguous() {
-        val partial = format(list(row("同名行", 100, 1), row("同名行", 300, 2)))
-        val scoped = PlanSelector.Literal(text = "电话", within = PlanSelector.Literal(text = "同名行", index = 1))
+        val partial = format(list(row("Same-name row", 100, 1), row("Same-name row", 300, 2)))
+        val scoped = PlanSelector.Literal(text = "Phone", within = PlanSelector.Literal(text = "Same-name row", index = 1))
         assertTrue(PhoneSelector.resolve(scoped, partial, complete = false) is SelectorResolution.Ambiguous)
-        val bound = PlanSelector.Literal(text = "电话", bound = PlanSelector.Literal(text = "电话", index = 0))
+        val bound = PlanSelector.Literal(text = "Phone", bound = PlanSelector.Literal(text = "Phone", index = 0))
         assertTrue(PhoneSelector.resolve(bound, partial, complete = false) is SelectorResolution.Ambiguous)
     }
 
-    private fun deepRows(tailText: String = "尾项"): FormattedScreen {
+    private fun deepRows(tailText: String = "Tail item"): FormattedScreen {
         var child = UiNode(text = tailText, clickable = true, ref = 100, bounds = frame)
-        for (id in 12 downTo 1) child = UiNode(text = "同名行", clickable = true, ref = id,
+        for (id in 12 downTo 1) child = UiNode(text = "Same-name row", clickable = true, ref = id,
             bounds = frame, children = listOf(child))
         return format(child)
     }
@@ -95,9 +95,9 @@ class PhoneSelectorTest {
             val ancestor = screen.elements.single { it.ref == 13 - outerDepth }
             var selector: PlanSelector = PlanSelector.Id("s1", ancestor.id)
             repeat(outerDepth - 1) {
-                selector = PlanSelector.Literal(text = "同名行", within = selector, index = 0)
+                selector = PlanSelector.Literal(text = "Same-name row", within = selector, index = 0)
             }
-            selector = PlanSelector.Literal(text = "尾项", within = selector)
+            selector = PlanSelector.Literal(text = "Tail item", within = selector)
             val result = found(PhoneSelector.resolve(parseTap(selector), screen, "s1"))
             assertEquals(100, result.element.ref)
             assertTrue(selectorDepth(result.resolved) <= PhonePlanParser.MAX_DEPTH)
@@ -107,8 +107,8 @@ class PhoneSelectorTest {
 
     @Test fun numberedTargetsWithLongViewIdsStillReturnAUniqueParseableLiteral() {
         val longId = "example.app:id/" + "a".repeat(PhonePlanParser.MAX_SELECTOR_CHARS)
-        val screen = format(button("继续", 100, "$longId.first", ref = 1),
-            button("继续", 200, "$longId.second", ref = 2))
+        val screen = format(button("Continue", 100, "$longId.first", ref = 1),
+            button("Continue", 200, "$longId.second", ref = 2))
         val element = screen.elements.single { it.ref == 2 }
         val result = found(PhoneSelector.resolve(PlanSelector.Id("s1", element.id), screen, "s1"))
         assertNull(result.resolved.viewId) // Omitting an unrepresentable attribute must not truncate-match it.
@@ -119,34 +119,34 @@ class PhoneSelectorTest {
     @Test fun bindingFreezesTheNumberedScopeBeforeTheLiteralTargetAppears() {
         val reference = deepRows()
         val container = reference.elements.single { it.ref == 12 }
-        val selector = PlanSelector.Literal(text = "新项", within = PlanSelector.Id("s1", container.id))
+        val selector = PlanSelector.Literal(text = "New item", within = PlanSelector.Id("s1", container.id))
         val bound = checkNotNull(PhoneSelector.bind(selector, "s1", reference))
         assertTrue(selectorDepth(bound) <= PhonePlanParser.MAX_DEPTH)
         assertSame(SelectorResolution.NotFound, PhoneSelector.resolve(bound, reference))
-        assertEquals(100, found(PhoneSelector.resolve(parseTap(bound), deepRows("新项"))).element.ref)
+        assertEquals(100, found(PhoneSelector.resolve(parseTap(bound), deepRows("New item"))).element.ref)
         assertNull(PhoneSelector.bind(selector, "s2", reference))
     }
 
     @Test fun literalPropertiesAreConjoinedAndNeverMatchedSemantically() {
         val screen = format(
-            button("继续", 100, "example.app:id/next", "下一页", ref = 11),
-            button("继续", 200, "example.app:id/other", "其他页", ref = 12),
+            button("Continue", 100, "example.app:id/next", "Next page", ref = 11),
+            button("Continue", 200, "example.app:id/other", "Other page", ref = 12),
         )
-        val exact = PlanSelector.Literal(text = "继续", desc = "下一页", viewId = "example.app:id/next", role = "button")
+        val exact = PlanSelector.Literal(text = "Continue", desc = "Next page", viewId = "example.app:id/next", role = "button")
         assertEquals(11, found(PhoneSelector.resolve(exact, screen)).element.ref)
-        assertEquals(11, found(PhoneSelector.resolve(exact.copy(role = "按钮"), screen)).element.ref)
+        assertEquals(11, found(PhoneSelector.resolve(exact.copy(role = "Button"), screen)).element.ref)
         for (miss in listOf(
-            exact.copy(text = "继"), exact.copy(text = "Continue"), exact.copy(text = " 继续 "),
-            exact.copy(desc = "其他页"), exact.copy(viewId = "next"), exact.copy(role = "tab"),
+            exact.copy(text = "continue"), exact.copy(text = "Continue"), exact.copy(text = " Continue "),
+            exact.copy(desc = "Other page"), exact.copy(viewId = "next"), exact.copy(role = "tab"),
         )) assertSame(SelectorResolution.NotFound, PhoneSelector.resolve(miss, screen))
     }
 
     @Test fun aDuplicateNeedsAnExplicitZeroBasedIndex() {
-        val screen = format(button("继续", 100, ref = 1), button("继续", 200, ref = 2))
-        val selector = PlanSelector.Literal(text = "继续")
+        val screen = format(button("Continue", 100, ref = 1), button("Continue", 200, ref = 2))
+        val selector = PlanSelector.Literal(text = "Continue")
         val ambiguous = PhoneSelector.resolve(selector, screen) as SelectorResolution.Ambiguous
         assertEquals(listOf(1, 2), ambiguous.candidates.map { it.id })
-        assertEquals(listOf("继续", "继续"), ambiguous.candidates.map { it.text })
+        assertEquals(listOf("Continue", "Continue"), ambiguous.candidates.map { it.text })
         assertEquals(listOf("button", "button"), ambiguous.candidates.map { it.role })
         assertFalse(ambiguous.scope)
         assertTrue(ambiguous.candidates.all { it.region?.contains("window=w1") == true })
@@ -156,60 +156,60 @@ class PhoneSelectorTest {
     }
 
     @Test fun rowAndListScopesUseTheFormattedStructure() {
-        val screen = format(list(row("科技园店", 100, 11), row("火车站店", 300, 22)))
-        val selector = PlanSelector.Literal(text = "电话", within = PlanSelector.Literal(text = "火车站店"))
+        val screen = format(list(row("Science Park store", 100, 11), row("Train Station store", 300, 22)))
+        val selector = PlanSelector.Literal(text = "Phone", within = PlanSelector.Literal(text = "Train Station store"))
         assertEquals(22, found(PhoneSelector.resolve(selector, screen)).element.ref)
-        val scopedByList = PlanSelector.Literal(text = "电话", within = PlanSelector.Literal(role = "list"), index = 1)
+        val scopedByList = PlanSelector.Literal(text = "Phone", within = PlanSelector.Literal(role = "list"), index = 1)
         assertEquals(22, found(PhoneSelector.resolve(scopedByList, screen)).element.ref)
-        val ambiguous = PhoneSelector.resolve(PlanSelector.Literal(text = "电话"), screen) as SelectorResolution.Ambiguous
-        assertTrue(ambiguous.candidates[0].region!!.contains("row=科技园店"))
-        assertTrue(ambiguous.candidates[1].region!!.contains("row=火车站店"))
+        val ambiguous = PhoneSelector.resolve(PlanSelector.Literal(text = "Phone"), screen) as SelectorResolution.Ambiguous
+        assertTrue(ambiguous.candidates[0].region!!.contains("row=Science Park Store"))
+        assertTrue(ambiguous.candidates[1].region!!.contains("row=Train Station Store"))
     }
 
     @Test fun ambiguousOrMissingContainersAreNotPooled() {
-        val screen = format(list(row("同名店", 100, 11), row("同名店", 300, 22)))
-        val selector = PlanSelector.Literal(text = "电话", within = PlanSelector.Literal(text = "同名店"))
+        val screen = format(list(row("Same-name shop", 100, 11), row("Same-name shop", 300, 22)))
+        val selector = PlanSelector.Literal(text = "Phone", within = PlanSelector.Literal(text = "Same-name shop"))
         val result = PhoneSelector.resolve(selector, screen) as SelectorResolution.Ambiguous
         assertTrue(result.scope)
-        assertEquals(listOf("同名店", "同名店"), result.candidates.map { it.text })
+        assertEquals(listOf("Same-name shop", "Same-name shop"), result.candidates.map { it.text })
         assertSame(SelectorResolution.NotFound,
-            PhoneSelector.resolve(selector.copy(within = PlanSelector.Literal(text = "已关闭店")), screen))
+            PhoneSelector.resolve(selector.copy(within = PlanSelector.Literal(text = "Closed store")), screen))
     }
 
     @Test fun scopeCanFollowNestedListAndRowAncestors() {
-        val nested = UiNode(text = "外层卡片", clickable = true, bounds = frame, children = listOf(
-            list(row("内层卡片", 100, 44)),
+        val nested = UiNode(text = "Outer card", clickable = true, bounds = frame, children = listOf(
+            list(row("Inner card", 100, 44)),
         ))
         val screen = format(nested)
-        val selector = PlanSelector.Literal(text = "电话", within = PlanSelector.Literal(text = "外层卡片"))
+        val selector = PlanSelector.Literal(text = "Phone", within = PlanSelector.Literal(text = "Outer card"))
         assertEquals(44, found(PhoneSelector.resolve(selector, screen)).element.ref)
     }
 
     @Test fun numberedTargetsBindToRowLabelsBeforeCurrentPositionsAreResolved() {
-        val previous = format(list(row("科技园店", 100, 11), row("火车站店", 300, 22)))
+        val previous = format(list(row("Science Park store", 100, 11), row("Train Station store", 300, 22)))
         val oldElement = previous.elements.single { it.ref == 22 }
-        val current = format(list(row("火车站店", 100, 77), row("科技园店", 300, 88)))
+        val current = format(list(row("Train Station store", 100, 77), row("Science Park store", 300, 88)))
         val result = found(PhoneSelector.resolve(PlanSelector.Id("s7", oldElement.id), current, "s7", previous))
         assertEquals(77, result.element.ref)
-        assertEquals("电话", result.resolved.text)
+        assertEquals("Phone", result.resolved.text)
         assertEquals("button", result.resolved.role)
         val container = result.resolved.within as PlanSelector.Literal
-        assertEquals("火车站店", container.text)
+        assertEquals("Train Station store", container.text)
         assertNull(result.resolved.index)
         assertEquals(77, found(PhoneSelector.resolve(result.resolved, current)).element.ref)
     }
 
     @Test fun aNumberedContainerAlsoBecomesLiteral() {
-        val screen = format(list(row("科技园店", 100, 11), row("火车站店", 300, 22)))
-        val container = screen.elements.single { it.label == "科技园店" }
-        val selector = PlanSelector.Literal(text = "电话", within = PlanSelector.Id("s7", container.id))
+        val screen = format(list(row("Science Park store", 100, 11), row("Train Station store", 300, 22)))
+        val container = screen.elements.single { it.label == "Science Park store" }
+        val selector = PlanSelector.Literal(text = "Phone", within = PlanSelector.Id("s7", container.id))
         val result = found(PhoneSelector.resolve(selector, screen, "s7"))
         assertEquals(11, result.element.ref)
         assertTrue(result.resolved.within is PlanSelector.Literal)
     }
 
     @Test fun duplicateNumberedTargetsUseAnIndexOnlyWhenLabelsAndStructureCannotSeparateThem() {
-        val screen = format(button("继续", 100, ref = 1), button("继续", 200, ref = 2))
+        val screen = format(button("Continue", 100, ref = 1), button("Continue", 200, ref = 2))
         for (element in screen.elements) {
             val resolved = found(PhoneSelector.resolve(PlanSelector.Id("s7", element.id), screen, "s7"))
             assertEquals(element.id, resolved.element.id)
@@ -219,8 +219,8 @@ class PhoneSelectorTest {
     }
 
     @Test fun staleUnknownOrReusedNumbersNeverAddressTheCurrentNumber() {
-        val previous = format(button("继续", 100))
-        val current = format(button("支付", 100))
+        val previous = format(button("Continue", 100))
+        val current = format(button("Pay", 100))
         assertSame(SelectorResolution.NotFound, PhoneSelector.resolve(PlanSelector.Id("s6", 1), current, "s7", previous))
         assertSame(SelectorResolution.NotFound, PhoneSelector.resolve(PlanSelector.Id("s7", 9), current, "s7", previous))
         assertSame(SelectorResolution.NotFound, PhoneSelector.resolve(PlanSelector.Id("s7", 1), current, "s7", previous))
@@ -228,17 +228,17 @@ class PhoneSelectorTest {
     }
 
     @Test fun aNewDuplicateInTheCurrentScreenStopsAnOriginallyUniqueNumberedTarget() {
-        val previous = format(button("继续", 100))
-        val current = format(button("继续", 100), button("继续", 200))
+        val previous = format(button("Continue", 100))
+        val current = format(button("Continue", 100), button("Continue", 200))
         assertTrue(PhoneSelector.resolve(PlanSelector.Id("s7", 1), current, "s7", previous) is SelectorResolution.Ambiguous)
     }
 
     @Test fun popupAndMainWindowDuplicatesRemainAmbiguous() {
         val screen = formatWindows(
-            window(2, button("继续", 300, ref = 20)),
-            window(1, button("继续", 100, ref = 10)),
+            window(2, button("Continue", 300, ref = 20)),
+            window(1, button("Continue", 100, ref = 10)),
         )
-        val result = PhoneSelector.resolve(PlanSelector.Literal(text = "继续"), screen) as SelectorResolution.Ambiguous
+        val result = PhoneSelector.resolve(PlanSelector.Literal(text = "Continue"), screen) as SelectorResolution.Ambiguous
         assertEquals(2, result.candidates.size)
         assertEquals(listOf("window=w2", "window=w1"), result.candidates.map { it.region })
         val first = found(PhoneSelector.resolve(PlanSelector.Id("s1", 1), screen, "s1"))
@@ -247,45 +247,45 @@ class PhoneSelectorTest {
     }
 
     @Test fun aScopeNeverCrossesWindows() {
-        val screen = formatWindows(window(2, button("电话", 100)), window(1, row("科技园店", 300, 12)))
-        val selector = PlanSelector.Literal(text = "电话", within = PlanSelector.Literal(text = "科技园店"))
+        val screen = formatWindows(window(2, button("Phone", 100)), window(1, row("Science Park store", 300, 12)))
+        val selector = PlanSelector.Literal(text = "Phone", within = PlanSelector.Literal(text = "Science Park store"))
         assertEquals(12, found(PhoneSelector.resolve(selector, screen)).element.ref)
     }
 
     @Test fun textNamesInputsWithoutSearchingTheirCurrentContents() {
-        val screen = format(UiNode(className = "android.widget.EditText", hint = "搜索", text = "耳机",
+        val screen = format(UiNode(className = "android.widget.EditText", hint = "Search", text = "Headphones",
             editable = true, bounds = Box(0, 100, 400, 150)))
-        assertTrue(PhoneSelector.resolve(PlanSelector.Literal(text = "搜索", role = "input"), screen) is SelectorResolution.Found)
-        assertSame(SelectorResolution.NotFound, PhoneSelector.resolve(PlanSelector.Literal(text = "耳机"), screen))
+        assertTrue(PhoneSelector.resolve(PlanSelector.Literal(text = "Search", role = "input"), screen) is SelectorResolution.Found)
+        assertSame(SelectorResolution.NotFound, PhoneSelector.resolve(PlanSelector.Literal(text = "Headphones"), screen))
     }
 
     @Test fun descriptionsRemainMaskedAndDoNotChangeTheScreenText() {
-        val plain = format(button("账户", 100))
-        val described = format(button("账户", 100, desc = "\n银行卡 4111 1111 1111 1111\t"))
+        val plain = format(button("Account", 100))
+        val described = format(button("Account", 100, desc = "\nBank card 4111 1111 1111 1111\t"))
         assertEquals(plain.text, described.text)
-        assertEquals("银行卡 «银行卡 ****1111»", described.elements.single().description)
+        assertEquals("Bank card «Bank card ****1111»", described.elements.single().description)
         assertSame(SelectorResolution.NotFound,
-            PhoneSelector.resolve(PlanSelector.Literal(desc = "银行卡 4111 1111 1111 1111"), described))
-        assertTrue(PhoneSelector.resolve(PlanSelector.Literal(desc = "银行卡 «银行卡 ****1111»"), described) is SelectorResolution.Found)
+            PhoneSelector.resolve(PlanSelector.Literal(desc = "Bank card 4111 1111 1111 1111"), described))
+        assertTrue(PhoneSelector.resolve(PlanSelector.Literal(desc = "Bank card «Bank card ****1111»"), described) is SelectorResolution.Found)
     }
 
     @Test fun inputValueIsIndependentFromItsNameAndKeepsReadableTextBeyondTheLabelBudget() {
-        val text = "段落\n" + "内容".repeat(200)
-        val screen = format(UiNode(className = "android.widget.EditText", hint = "正文", text = text,
+        val text = "Paragraph\n" + "Content".repeat(200)
+        val screen = format(UiNode(className = "android.widget.EditText", hint = "Body", text = text,
             editable = true, focused = true, bounds = Box(0, 100, 400, 150)))
         val input = screen.elements.single()
-        assertEquals("正文", input.label)
-        assertEquals("段落 " + "内容".repeat(200), input.value)
+        assertEquals("Body", input.label)
+        assertEquals("Paragraph " + "Content".repeat(200), input.value)
         assertTrue(input.focused)
         assertTrue(input.value!!.length > ScreenFormat.FULL_CAP)
     }
 
     @Test fun onlyAnObservedHintEstablishesAnEmptyInputValue() {
-        val hint = format(UiNode(className = "android.widget.EditText", text = "搜索", showingHint = true,
+        val hint = format(UiNode(className = "android.widget.EditText", text = "Search", showingHint = true,
             editable = true, bounds = Box(0, 100, 400, 150))).elements.single()
         assertEquals("", hint.value)
         for (text in listOf(null, "", "  ")) {
-            val unknown = format(UiNode(className = "android.widget.EditText", text = text, hint = "搜索",
+            val unknown = format(UiNode(className = "android.widget.EditText", text = text, hint = "Search",
                 editable = true, bounds = Box(0, 100, 400, 150))).elements.single()
             assertNull(unknown.value)
         }
@@ -294,9 +294,9 @@ class PhoneSelectorTest {
     @Test fun secretInputsNeverExposeValuesIncludingWhenAHintIsShown() {
         for (showingHint in listOf(false, true)) {
             val screen = format(
-                UiNode(className = "android.widget.EditText", text = "private-password", hint = "密码",
+                UiNode(className = "android.widget.EditText", text = "private-password", hint = "Password",
                     showingHint = showingHint, editable = true, password = true, bounds = Box(0, 100, 400, 150)),
-                UiNode(className = "android.widget.EditText", text = "123456", hint = "验证码",
+                UiNode(className = "android.widget.EditText", text = "123456", hint = "Verification code",
                     showingHint = showingHint, editable = true, bounds = Box(0, 200, 400, 250)),
             )
             assertTrue(screen.elements.all { it.value == null })
@@ -307,15 +307,15 @@ class PhoneSelectorTest {
 
     @Test fun readableInputValuesUseTheSameMaskAsTheScreen() {
         val screen = format(UiNode(className = "android.widget.EditText", text = "4111 1111 1111 1111",
-            hint = "卡号", editable = true, bounds = Box(0, 100, 400, 150)))
-        assertEquals("«银行卡 ****1111»", screen.elements.single().value)
+            hint = "Card number", editable = true, bounds = Box(0, 100, 400, 150)))
+        assertEquals("«Bank card ****1111»", screen.elements.single().value)
         assertFalse(screen.text.contains("4111 1111 1111 1111"))
     }
 
     @Test fun focusAndInputContentAreNotInferredFromNonInputNodes() {
         val screen = format(
-            UiNode(text = "菜单", clickable = true, focused = true, bounds = Box(0, 100, 400, 150)),
-            UiNode(className = "android.widget.EditText", hint = "搜索", text = "耳机", editable = true,
+            UiNode(text = "Menu", clickable = true, focused = true, bounds = Box(0, 100, 400, 150)),
+            UiNode(className = "android.widget.EditText", hint = "Search", text = "Headphones", editable = true,
                 bounds = Box(0, 200, 400, 250)),
         )
         assertFalse(screen.elements.first().focused)

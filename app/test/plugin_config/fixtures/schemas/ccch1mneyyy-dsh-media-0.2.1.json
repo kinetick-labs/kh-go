@@ -14,7 +14,7 @@
       "flags": ""
      },
      "required": true,
-     "description": "服务 ID（唯一小写标识）"
+     "description": "Service ID (unique lowercase identifier)"
     }
    },
    "7": {
@@ -22,14 +22,14 @@
     "meta": {
      "max": 80,
      "default": "",
-     "description": "显示名称"
+     "description": "Display name"
     }
    },
    "10": {
     "type": "boolean",
     "meta": {
      "default": false,
-     "description": "启用"
+     "description": "Enabled"
     }
    },
    "14": {
@@ -37,7 +37,7 @@
     "meta": {
      "max": 80,
      "default": "openai",
-     "description": "服务商标识"
+     "description": "Provider identifier"
     }
    },
    "18": {
@@ -45,7 +45,7 @@
     "meta": {
      "max": 2048,
      "default": "https://api.openai.com/v1",
-     "description": "服务地址（HTTPS API 根路径）"
+     "description": "Service URL (HTTPS API root path)"
     }
    },
    "21": {
@@ -108,7 +108,7 @@
     "type": "union",
     "meta": {
      "default": "openai-gpt-image",
-     "description": "请求协议"
+     "description": "Request protocol"
     },
     "list": [
      21,
@@ -146,7 +146,7 @@
     "type": "union",
     "meta": {
      "default": "",
-     "description": "兼容接口返回格式（按模型目录；GPT Image 留空）"
+     "description": "Compatible API response format (per model catalog; leave blank for GPT Image)"
     },
     "list": [
      40,
@@ -159,7 +159,7 @@
     "meta": {
      "max": 2048,
      "default": "gpt-image-2.5-flare",
-     "description": "允许的模型 ID（英文逗号分隔，来自已安装目录）"
+     "description": "Allowed model IDs (comma-separated, from installed catalog)"
     }
    },
    "54": {
@@ -170,7 +170,7 @@
       "flags": ""
      },
      "required": true,
-     "description": "凭据引用（必填；选择固定槽或已知引用）"
+     "description": "Credential reference (required; select a fixed slot or known reference)"
     }
    },
    "55": {
@@ -207,17 +207,17 @@
     "meta": {
      "default": "",
      "role": "secret",
-     "description": "写入密钥：DSH_MEDIA_SLOT_1_API_KEY"
+     "description": "Write secret: DSH_MEDIA_SLOT_1_API_KEY"
     },
     "inner": 56,
-    "callback": "value => {\n    if (value !== '') throw new Error('密钥只能通过凭据服务写入。');\n    return '';\n  }",
+    "callback": "value => {\n if (value!== '') throw new Error('Secrets can only be written through the credential service.');\n return '';\n }",
     "preserve": true
    },
    "65": {
     "type": "object",
     "meta": {
      "default": {},
-     "description": "凭据槽 1：DSH_MEDIA_SLOT_1_API_KEY"
+     "description": "Credential slot 1: DSH_MEDIA_SLOT_1_API_KEY"
     },
     "dict": {
      "credentialRef": 62,
@@ -237,17 +237,17 @@
     "meta": {
      "default": "",
      "role": "secret",
-     "description": "写入密钥：DSH_MEDIA_SLOT_2_API_KEY"
+     "description": "Write secret: DSH_MEDIA_SLOT_2_API_KEY"
     },
     "inner": 56,
-    "callback": "value => {\n    if (value !== '') throw new Error('密钥只能通过凭据服务写入。');\n    return '';\n  }",
+    "callback": "value => {\n if (value!== '') throw new Error('Secrets can only be written through the credential service.');\n return '';\n }",
     "preserve": true
    },
    "71": {
     "type": "object",
     "meta": {
      "default": {},
-     "description": "凭据槽 2：DSH_MEDIA_SLOT_2_API_KEY"
+     "description": "Credential slot 2: DSH_MEDIA_SLOT_2_API_KEY"
     },
     "dict": {
      "credentialRef": 68,
@@ -267,17 +267,17 @@
     "meta": {
      "default": "",
      "role": "secret",
-     "description": "写入密钥：DSH_MEDIA_SLOT_3_API_KEY"
+     "description": "Write secret: DSH_MEDIA_SLOT_3_API_KEY"
     },
     "inner": 56,
-    "callback": "value => {\n    if (value !== '') throw new Error('密钥只能通过凭据服务写入。');\n    return '';\n  }",
+    "callback": "value => {\n if (value!== '') throw new Error('The key can only be written through the credential service.');\n return '';\n }",
     "preserve": true
    },
    "77": {
     "type": "object",
     "meta": {
      "default": {},
-     "description": "凭据槽 3：DSH_MEDIA_SLOT_3_API_KEY"
+     "description": "Credential slot 3: DSH_MEDIA_SLOT_3_API_KEY"
     },
     "dict": {
      "credentialRef": 74,
@@ -297,17 +297,17 @@
     "meta": {
      "default": "",
      "role": "secret",
-     "description": "写入密钥：DSH_MEDIA_SLOT_4_API_KEY"
+     "description": "Write key: DSH_MEDIA_SLOT_4_API_KEY"
     },
     "inner": 56,
-    "callback": "value => {\n    if (value !== '') throw new Error('密钥只能通过凭据服务写入。');\n    return '';\n  }",
+    "callback": "value => {\n if (value!== '') throw new Error('The key can only be written through the credential service.');\n return '';\n }",
     "preserve": true
    },
    "83": {
     "type": "object",
     "meta": {
      "default": {},
-     "description": "凭据槽 4：DSH_MEDIA_SLOT_4_API_KEY"
+     "description": "Credential slot 4: DSH_MEDIA_SLOT_4_API_KEY"
     },
     "dict": {
      "credentialRef": 80,
@@ -317,7 +317,7 @@
    "86": {
     "type": "string",
     "meta": {
-     "description": "DSH 数据根（仅主机部署配置）"
+     "description": "KH Go data root (host deployment configuration only)"
     }
    },
    "88": {
@@ -333,7 +333,7 @@
     "meta": {
      "default": [],
      "volatile": true,
-     "description": "媒体服务"
+     "description": "Media services"
     },
     "inner": 88,
     "callback": "(services) => services",
@@ -344,7 +344,7 @@
     "meta": {
      "default": {},
      "volatile": true,
-     "description": "密钥（固定目标，只写）"
+     "description": "Key (fixed target, write-only)"
     },
     "dict": {
      "slot1": 65,
@@ -358,7 +358,7 @@
     "meta": {
      "max": 32,
      "default": "",
-     "description": "默认服务 ID（留空使用首个已配置服务）"
+     "description": "Default service ID (leave blank to use the first configured service)"
     }
    },
    "102": {
@@ -366,7 +366,7 @@
     "meta": {
      "max": 160,
      "default": "",
-     "description": "默认模型 ID（留空使用所选服务首项）"
+     "description": "Default model ID (leave blank to use the first item of the selected service)"
     }
    },
    "105": {
@@ -374,7 +374,7 @@
     "meta": {
      "default": {},
      "volatile": true,
-     "description": "默认值"
+     "description": "Defaults"
     },
     "dict": {
      "serviceId": 98,
@@ -385,14 +385,14 @@
     "type": "string",
     "meta": {
      "default": "20",
-     "description": "每日本地预算（人民币，上海日期）"
+     "description": "Daily local budget (CNY, Shanghai date)"
     }
    },
    "111": {
     "type": "string",
     "meta": {
      "default": "20",
-     "description": "无可靠价格时每次预留金额；逐次确认，非供应商收费上限"
+     "description": "Amount reserved per request when no reliable price is available; confirmed per request, not a provider charge cap"
     }
    },
    "114": {
@@ -400,7 +400,7 @@
     "meta": {
      "default": {},
      "volatile": true,
-     "description": "费用保护"
+     "description": "Cost protection"
     },
     "dict": {
      "dailyCny": 108,
@@ -414,7 +414,7 @@
      "min": 1,
      "max": 314572800,
      "default": 314572800,
-     "description": "视频原件字节上限"
+     "description": "Max video source bytes"
     }
    },
    "126": {
@@ -424,7 +424,7 @@
      "min": 1,
      "max": 4,
      "default": 4,
-     "description": "单次图片张数上限"
+     "description": "Max images per request"
     }
    },
    "132": {
@@ -434,7 +434,7 @@
      "min": 1,
      "max": 20971520,
      "default": 20971520,
-     "description": "单张原件字节上限"
+     "description": "Max bytes per source image"
     }
    },
    "138": {
@@ -444,7 +444,7 @@
      "min": 1,
      "max": 33554432,
      "default": 33554432,
-     "description": "服务响应字节上限"
+     "description": "Max service response bytes"
     }
    },
    "144": {
@@ -454,7 +454,7 @@
      "min": 1,
      "max": 67108864,
      "default": 67108864,
-     "description": "单次原件总字节上限"
+     "description": "Max total source bytes per request"
     }
    },
    "147": {
@@ -462,7 +462,7 @@
     "meta": {
      "default": {},
      "volatile": true,
-     "description": "请求与存储上限（不含每日费用预算）"
+     "description": "Request and storage limits (excluding daily cost budget)"
     },
     "dict": {
      "maxVideoBytes": 120,

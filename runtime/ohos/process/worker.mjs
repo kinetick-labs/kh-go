@@ -19,9 +19,9 @@ const filesystem = createFilesystem(roots, policy);
 if (workspaceGrant && !(await filesystem.fs.stat(cwd)).isDirectory) throw Object.assign(new Error('ENOTDIR'), { code: 'ENOTDIR' });
 const nodeAvailable = !workspaceGrant && nodeScriptAvailable();
 const unsupportedGrantCommand = async () => ({ stdout: '', stderr:
-  'ERR_WORKSPACE_SCOPE_UNSUPPORTED: Node 脚本与 owned-git 尚未接入目录租约\n', exitCode: 126 });
+  'ERR_WORKSPACE_SCOPE_UNSUPPORTED: Node scripts and owned-git are not yet connected to the directory lease\n', exitCode: 126 });
 const unsupportedGrantLinux = async () => ({ stdout: '', stderr:
-  'ERR_WORKSPACE_SCOPE_UNSUPPORTED: Linux 命令尚未接入用户授权的目录\n', exitCode: 126 });
+  'ERR_WORKSPACE_SCOPE_UNSUPPORTED: Linux commands are not yet connected to a user-authorized directory\n', exitCode: 126 });
 const bash = new Bash({
   fs: filesystem.fs,
   cwd,
@@ -58,16 +58,16 @@ const deliver = result => {
 };
 
 try {
-  // argv 通过 args 原样传递；脚本仅在 bash/sh -c 的语法位置由解释器解析。
-  // 私有构建只在该外层 shell 的语句完成后调用 deliver；内部管道、替换、
-  // 重定向及复合语句仍先完成路由。await write 回调保留真实管道背压。
+  // argv is passed through args as-is; the script is parsed by the interpreter only in a bash/sh -c syntax position.
+  // A private build calls deliver only after the statement of that outer shell completes; internal pipes, substitutions,
+  // Redirections and compound statements still complete routing first. The await write callback preserves real pipe backpressure.
   const result = await bash.exec(argv[0], {
     args: argv.slice(1), cwd, env, replaceEnv: true, stdin, rawScript: true,
     ohosStatementOutput: argv[0] === 'bash' || argv[0] === 'sh' ? deliver : undefined,
   });
   if (result.exitCode === 127 && !linuxClient.unavailable) result.stderr += result.stderrKind === 'bytes'
     ? Buffer.from(unavailableMessage + '\n').toString('latin1') : unavailableMessage + '\n';
-  // 已交付语句已从私有累积器移除；此处只剩退出/错误等尚未交付的尾部。
+  // Delivered statements have been removed from the private accumulator; only the undelivered tail such as exit/error remains here.
   await deliver(result);
   parentPort.postMessage({ exitCode: result.exitCode });
 } catch (error) {

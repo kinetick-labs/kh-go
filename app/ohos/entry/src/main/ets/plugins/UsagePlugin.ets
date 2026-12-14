@@ -32,7 +32,7 @@ export default class UsagePlugin implements FlutterPlugin {
   }
 
   private fail(result: MethodResult, code: string): void {
-    try { result.error(code, '设备信息暂时不可用。', null); } catch (_) {}
+    try { result.error(code, 'Device information is temporarily unavailable.', null); } catch (_) {}
   }
 
   private async device(): Promise<Map<string, Any>> {

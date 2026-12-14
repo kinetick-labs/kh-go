@@ -54,7 +54,7 @@ class DistributionTests(unittest.TestCase):
                 (root / name).touch()
             env = {'DSH_OHOS_SIGN_KEYSTORE': str(root / 'keystore'), 'DSH_OHOS_SIGN_PROFILE': str(root / 'profile'),
                    'DSH_OHOS_SIGN_CERTIFICATE': str(root / 'cert'), 'DSH_OHOS_SIGN_KEY_ALIAS': 'test-alias',
-                   'DSH_OHOS_SIGN_KEY_PASSWORD': 'fake-Password-雪\\"', 'DSH_OHOS_SIGN_STORE_PASSWORD': 'fake-store',
+                   'DSH_OHOS_SIGN_KEY_PASSWORD': 'fake-Password-Snow\\"', 'DSH_OHOS_SIGN_STORE_PASSWORD': 'fake-store',
                    'DSH_OHOS_SIGN_TOOL': str(root / 'tool.jar')}
             calls = []
             def run(argv, **kwargs):

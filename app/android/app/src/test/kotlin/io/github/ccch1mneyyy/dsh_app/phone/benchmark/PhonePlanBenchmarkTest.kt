@@ -68,7 +68,7 @@ class PhonePlanBenchmarkTest {
         assertEquals(mapOf("steps" to listOf(
             mapOf("do" to "type", "on" to mapOf("text" to "Name", "role" to "input"), "text" to "Alice"),
             mapOf("do" to "type", "on" to mapOf("text" to "City", "role" to "input"), "text" to "Shanghai"),
-            mapOf("do" to "tap", "on" to mapOf("text" to "提交")),
+            mapOf("do" to "tap", "on" to mapOf("text" to "Submit")),
         )), sent.last().second)
         assertEquals(4, before.modelCalls)
         assertEquals(2, after.modelCalls)
@@ -127,7 +127,7 @@ class PhonePlanBenchmarkTest {
         }
         val draft = PhoneDeviceBenchmarks.scenarios().single { it.id == "draft-save" }
         val plan = PhonePlanRequests.batch(draft.model).filterIsInstance<BenchmarkRequest.Plan>().single()
-        assertEquals(mapOf("text" to "草稿", "role" to "input"), PhonePlanRequests.action(plan.steps.first())["on"])
+        assertEquals(mapOf("text" to "Draft", "role" to "input"), PhonePlanRequests.action(plan.steps.first())["on"])
     }
 
     @Test fun planReportsAreIndependentOfScenarioOrder() {

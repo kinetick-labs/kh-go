@@ -11,7 +11,7 @@ void main() {
     (label: 'complete pair ending at 40 code units', title: '${'a' * 38}😀', stem: '${'a' * 38}😀'),
     (label: 'complete pair retained when longer title is truncated', title: '${'a' * 38}😀b', stem: '${'a' * 38}😀'),
     (label: 'pair after the limit is excluded', title: '${'a' * 40}😀', stem: 'a' * 40),
-    (label: 'ordinary BMP still uses the 40-code-unit budget', title: '字' * 45, stem: '字' * 40),
+    (label: 'ordinary BMP still uses the 40-code-unit budget', title: 'character' * 45, stem: 'character' * 40),
     (label: 'path characters and whitespace are still cleaned', title: '  a/b:*?"<>|\x00\t c  ', stem: 'a b c'),
   ];
   for (final sample in cases) {

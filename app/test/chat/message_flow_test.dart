@@ -1,9 +1,9 @@
 // In-chat message actions end to end on the chat screen: the reply row's ↻
-// (重新回答: fork just before the prompt, open the fork, send the prompt
+// (Answer again: fork just before the prompt, open the fork, send the prompt
 // there — text and images — and give it back to that composer if the send
-// fails) and ⋯ (the same menu as a long-press); 引用 (the chip above the
+// fails) and ⋯ (the same menu as a long-press); Quote (the chip above the
 // composer, sent as a blockquote, shown as a quote in the bubble, split back
-// out on 编辑后重发); and 保存到相册 on a picture in a message.
+// out on Resend after editing); and Save to Photos on a picture in a message.
 
 import 'dart:async';
 
@@ -29,8 +29,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/harness.dart';
 
-const _question = '帮我看看测试为什么失败';
-const _answer = '是**超时重试**多发了一次请求。';
+const _question = 'Help me see why the test failed';
+const _answer = 'It was **timeout retry** that sent one extra request.';
 
 UserChatItem _user(
   int seq,
@@ -43,9 +43,9 @@ AssistantChatItem _assistant(int seq, String text) =>
     AssistantChatItem(id: 'a$seq', seq: seq, time: DateTime(2026, 10, 24, 9), text: text, reasoning: '');
 
 ChatState _state({UserChatItem? prompt}) =>
-    ChatState(items: [prompt ?? _user(1, _question), _assistant(2, _answer)], title: '测试失败', loading: false);
+    ChatState(items: [prompt ?? _user(1, _question), _assistant(2, _answer)], title: 'Test failed', loading: false);
 
-const _image = ImageAttachment(attachmentId: 'i1', mediaType: 'image/png', name: '截图.png');
+const _image = ImageAttachment(attachmentId: 'i1', mediaType: 'image/png', name: 'screenshot.png');
 
 /// The chat screen on [state]; the last reply's turn is over (branchable).
 Future<ChatHarness> _pump(
@@ -115,7 +115,7 @@ Future<ProviderContainer> _openPagedVersion(WidgetTester tester, _PagedVersionCh
       );
   await pumpFrames(tester);
   await record;
-  await tester.tap(find.byTooltip('下一版回答'));
+  await tester.tap(find.byTooltip('Next answer version'));
   await tester.pump();
   expect(container.read(currentSessionProvider), chat.sessionId);
   expect(chat.loadOlderCalls, 0, reason: 'wait for the first snapshot');
@@ -126,32 +126,32 @@ void main() {
   setUpAll(loadTestFonts);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  group('重新回答', () {
+  group('Regenerate answer', () {
     testWidgets('forks before the prompt, opens the fork, sends it there', (tester) async {
       final harness = await _pump(tester);
-      expect(find.byTooltip('重新回答'), findsOneWidget);
-      await tester.tap(find.byTooltip('重新回答'));
+      expect(find.byTooltip('Regenerate answer'), findsOneWidget);
+      await tester.tap(find.byTooltip('Regenerate answer'));
       await pumpFrames(tester);
 
       final source = harness.controllers['s1']!;
       expect(source.edited, [1]);
-      expect(source.forkActions, ['重新回答失败']);
+      expect(source.forkActions, ['Failed to regenerate answer']);
       expect(_container(tester).read(currentSessionProvider), 'fork-session');
-      expect(find.text('正在重新回答'), findsOneWidget);
+      expect(find.text('Regenerating answer'), findsOneWidget);
       final fork = harness.controllers['fork-session']!;
       expect(fork.sent, [_question]);
       expect(fork.sentAttachments.single, isEmpty);
       // Nothing waits in the fork's composer: it went out.
       expect(_composerTexts(tester), isNot(contains(_question)));
 
-      await tester.tap(find.text('返回原对话'));
+      await tester.tap(find.text('Return to original conversation'));
       await pumpFrames(tester);
       expect(_container(tester).read(currentSessionProvider), 's1');
     });
 
     testWidgets('an independent screen line keeps the version and resend on the human reply', (tester) async {
       const screen = AssistantChatItem(
-        id: 'a7', seq: 7, text: '赛道旁的灯亮了。', reasoning: '', screenLine: true,
+        id: 'a7', seq: 7, text: 'The lights beside the track came on.', reasoning: '', screenLine: true,
       );
       final time = DateTime.utc(2026, 11, 30);
       TurnTrace turn(int id, int start, int end) => TurnTrace(
@@ -168,7 +168,7 @@ void main() {
       source.emit(state.copyWith());
       await pumpFrames(tester);
 
-      final regen = find.byTooltip('重新回答');
+      final regen = find.byTooltip('Regenerate answer');
       final target = tester.widget<AssistantMessage>(find.ancestor(of: regen, matching: find.byType(AssistantMessage)));
       expect(target.item.seq, 2);
       await tester.tap(regen);
@@ -181,19 +181,19 @@ void main() {
       await pumpFrames(tester);
       await bind;
       harness.controllers['fork-session']!.emit(
-        ChatState(items: [_user(10, _question), _assistant(11, '新版回答')], loading: false),
+        ChatState(items: [_user(10, _question), _assistant(11, 'New answer')], loading: false),
       );
       await pumpFrames(tester);
-      await tester.tap(find.byTooltip('上一版回答'));
+      await tester.tap(find.byTooltip('Previous answer version'));
       await pumpFrames(tester);
-      final next = find.byTooltip('下一版回答');
+      final next = find.byTooltip('Next answer version');
       final reply = tester.widget<DshUiScope>(find.ancestor(of: next, matching: find.byType(DshUiScope)).first);
       expect(reply.messageId, 'a2');
     });
 
     testWidgets('arrows switch the actual conversation that receives the next prompt', (tester) async {
       final harness = await _pump(tester);
-      await tester.tap(find.byTooltip('重新回答'));
+      await tester.tap(find.byTooltip('Regenerate answer'));
       await pumpFrames(tester);
       final container = _container(tester);
       final index = container.read(replyVersionsProvider.notifier);
@@ -201,38 +201,38 @@ void main() {
       await pumpFrames(tester);
       await bind;
       harness.controllers['fork-session']!.emit(
-        ChatState(items: [_user(10, _question), _assistant(11, '新版回答')], loading: false),
+        ChatState(items: [_user(10, _question), _assistant(11, 'New answer')], loading: false),
       );
       await pumpFrames(tester);
       expect(find.text('2/2'), findsOneWidget);
-      expect(find.text('新版回答', findRichText: true), findsOneWidget);
+      expect(find.text('New answer', findRichText: true), findsOneWidget);
 
-      await tester.tap(find.byTooltip('上一版回答'));
+      await tester.tap(find.byTooltip('Previous answer version'));
       await pumpFrames(tester);
       expect(container.read(currentSessionProvider), 's1');
       expect(find.text('1/2'), findsOneWidget);
-      await tester.tap(find.byTooltip('下一版回答'));
+      await tester.tap(find.byTooltip('Next answer version'));
       await pumpFrames(tester);
       expect(container.read(currentSessionProvider), 'fork-session');
-      await tester.enterText(find.byType(TextField), '接着这个版本问');
+      await tester.enterText(find.byType(TextField), 'Continue asking from this version');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       expect(harness.controllers['s1']!.sent, isEmpty);
-      expect(harness.controllers['fork-session']!.sent, [_question, '接着这个版本问']);
+      expect(harness.controllers['fork-session']!.sent, [_question, 'Continue asking from this version']);
     });
 
     testWidgets('the prompt\'s images go again, read back from the session', (tester) async {
       final harness = await _pump(
         tester,
-        state: _state(prompt: _user(1, '看看这张图', images: const [_image])),
+        state: _state(prompt: _user(1, 'Look at this image', images: const [_image])),
         overrides: [sessionImageProvider.overrideWith((ref, key) async => tinyPng)],
       );
-      await tester.tap(find.byTooltip('重新回答'));
+      await tester.tap(find.byTooltip('Regenerate answer'));
       await pumpFrames(tester);
       final sent = harness.controllers['fork-session']!.sentAttachments.single;
       expect(sent, hasLength(1));
-      expect(sent.single.name, '截图.png');
+      expect(sent.single.name, 'screenshot.png');
       expect(sent.single.mediaType, 'image/png');
       expect(sent.single.bytes, tinyPng);
     });
@@ -240,14 +240,14 @@ void main() {
     testWidgets('an image that cannot be read back: no fork, the reason', (tester) async {
       final harness = await _pump(
         tester,
-        state: _state(prompt: _user(1, '看看这张图', images: const [_image])),
+        state: _state(prompt: _user(1, 'Look at this image', images: const [_image])),
         overrides: [sessionImageProvider.overrideWith((ref, key) async => throw StateError('gone'))],
       );
-      await tester.tap(find.byTooltip('重新回答'));
+      await tester.tap(find.byTooltip('Regenerate answer'));
       await pumpFrames(tester);
       final source = harness.controllers['s1']!;
       expect(source.edited, isEmpty);
-      expect(source.reported, ['读取原图失败，请重试']);
+      expect(source.reported, ['Failed to read the original image. Please try again.']);
       expect(_container(tester).read(currentSessionProvider), 's1');
     });
 
@@ -256,7 +256,7 @@ void main() {
       // The fork's controller exists before the send reaches it.
       _container(tester).read(chatProvider('fork-session').notifier);
       harness.controllers['fork-session']!.sendResult = Future.value(false);
-      await tester.tap(find.byTooltip('重新回答'));
+      await tester.tap(find.byTooltip('Regenerate answer'));
       await pumpFrames(tester);
       expect(harness.controllers['fork-session']!.sent, [_question]);
       expect(_container(tester).read(currentSessionProvider), 'fork-session');
@@ -266,7 +266,7 @@ void main() {
     testWidgets('a failed fork stays put', (tester) async {
       final harness = await _pump(tester);
       harness.controllers['s1']!.forkOutcome = null;
-      await tester.tap(find.byTooltip('重新回答'));
+      await tester.tap(find.byTooltip('Regenerate answer'));
       await pumpFrames(tester);
       expect(_container(tester).read(currentSessionProvider), 's1');
       expect(harness.controllers.containsKey('fork-session'), isFalse);
@@ -278,23 +278,23 @@ void main() {
         state: _state(
           prompt: _user(
             1,
-            '看看这个表',
+            'Look at this table',
             files: const [FileAttachment(attachmentId: 'f1', name: 'a.xlsx')],
           ),
         ),
       );
-      expect(find.byTooltip('重新回答'), findsNothing);
+      expect(find.byTooltip('Regenerate answer'), findsNothing);
       // Branching is still there.
-      expect(find.byTooltip('从这里分叉'), findsOneWidget);
+      expect(find.byTooltip('Fork from here'), findsOneWidget);
     });
 
     testWidgets('also in the long-press menu, with the same result', (tester) async {
       final harness = await _pump(tester);
-      await tester.longPress(find.textContaining('多发了一次请求', findRichText: true).first);
+      await tester.longPress(find.textContaining('Sent one extra request', findRichText: true).first);
       await pumpFrames(tester);
-      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, '更多'));
+      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
       await pumpFrames(tester);
-      await tester.tap(find.widgetWithText(SettingsTile, '重新回答'));
+      await tester.tap(find.widgetWithText(SettingsTile, 'Regenerate answer'));
       await pumpFrames(tester);
       expect(harness.controllers['fork-session']!.sent, [_question]);
     });
@@ -312,7 +312,7 @@ void main() {
 
     expect(chat.loadOlderCalls, 2, reason: 'stop on a hit even with more history');
     expect(find.text('Older version prompt').hitTestable(), findsOneWidget);
-    expect(find.byTooltip('上一版回答').hitTestable(), findsOneWidget);
+    expect(find.byTooltip('Previous answer version').hitTestable(), findsOneWidget);
   });
 
   testWidgets('a version lookup with no cursor progress falls back without reloading', (tester) async {
@@ -348,43 +348,43 @@ void main() {
 
   testWidgets('⋯ opens the same menu as a long-press', (tester) async {
     await _pump(tester);
-    await tester.tap(find.byTooltip('更多'));
+    await tester.tap(find.byTooltip('More'));
     await pumpFrames(tester);
-    for (final label in ['复制', '选择文字', '引用', '分享', '重新回答', '从这里分叉']) {
+    for (final label in ['Copy', 'Select text', 'Quote', 'Share', 'Regenerate answer', 'Fork from here']) {
       expect(find.widgetWithText(SettingsTile, label), findsOneWidget);
     }
-    expect(find.widgetWithText(SettingsTile, '分享图片'), findsNothing, reason: 'one 分享 for every form');
+    expect(find.widgetWithText(SettingsTile, 'Share image'), findsNothing, reason: 'one share for every form');
   });
 
-  group('引用', () {
+  group('Quote', () {
     testWidgets('quote a reply, ask, and it goes as a blockquote', (tester) async {
       final harness = await _pump(tester);
-      await tester.tap(find.byTooltip('更多'));
+      await tester.tap(find.byTooltip('More'));
       await pumpFrames(tester);
-      await tester.tap(find.widgetWithText(SettingsTile, '引用'));
+      await tester.tap(find.widgetWithText(SettingsTile, 'Quote'));
       await pumpFrames(tester);
-      expect(find.descendant(of: find.byType(QuoteChip), matching: find.text('是超时重试多发了一次请求。')), findsOneWidget);
+      expect(find.descendant(of: find.byType(QuoteChip), matching: find.text('It was a timeout retry that sent one extra request.')), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField), '为什么会重试？');
+      await tester.enterText(find.byType(TextField), 'Why did it retry?');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
-      expect(harness.controllers['s1']!.sent, ['> $_answer\n\n为什么会重试？']);
+      expect(harness.controllers['s1']!.sent, ['> $_answer\n\nWhy retry?']);
       expect(find.byType(QuoteChip), findsNothing);
     });
 
     testWidgets('✕ drops the quote; a quote alone does not send', (tester) async {
       final harness = await _pump(tester);
-      await tester.longPress(find.textContaining('多发了一次请求', findRichText: true).first);
+      await tester.longPress(find.textContaining('Sent one extra request', findRichText: true).first);
       await pumpFrames(tester);
-      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, '更多'));
+      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
       await pumpFrames(tester);
-      await tester.tap(find.widgetWithText(SettingsTile, '引用'));
+      await tester.tap(find.widgetWithText(SettingsTile, 'Quote'));
       await pumpFrames(tester);
       await tester.tap(find.byIcon(AppIcons.send), warnIfMissed: false);
       await pumpFrames(tester);
       expect(harness.controllers['s1']!.sent, isEmpty);
-      await tester.tap(find.bySemanticsLabel('移除引用'));
+      await tester.tap(find.bySemanticsLabel('Remove citation'));
       await pumpFrames(tester);
       expect(find.byType(QuoteChip), findsNothing);
     });
@@ -392,36 +392,36 @@ void main() {
     testWidgets('a failed send gives the quote back as the chip', (tester) async {
       final harness = await _pump(tester);
       harness.controllers['s1']!.sendResult = Future.value(false);
-      await tester.tap(find.byTooltip('更多'));
+      await tester.tap(find.byTooltip('More'));
       await pumpFrames(tester);
-      await tester.tap(find.widgetWithText(SettingsTile, '引用'));
+      await tester.tap(find.widgetWithText(SettingsTile, 'Quote'));
       await pumpFrames(tester);
-      await tester.enterText(find.byType(TextField), '为什么？');
+      await tester.enterText(find.byType(TextField), 'Why?');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
-      expect(harness.controllers['s1']!.sent, ['> $_answer\n\n为什么？']);
+      expect(harness.controllers['s1']!.sent, ['> $_answer\n\nWhy?']);
       expect(find.byType(QuoteChip), findsOneWidget);
-      expect(_composerTexts(tester), contains('为什么？'));
+      expect(_composerTexts(tester), contains('Why?'));
     });
 
-    testWidgets('the sent message shows its quote; 编辑后重发 splits it back', (tester) async {
-      final quoted = _user(1, '> 第一次在 30 秒时超时\n\n那为什么会重试？');
+    testWidgets('the sent message shows its quote; Edit and Resend splits it back', (tester) async {
+      final quoted = _user(1, '> Timed out at 30 seconds the first time\n\nThen why retry?');
       final harness = await _pump(tester, state: _state(prompt: quoted));
       expect(find.byType(BubbleQuote), findsOneWidget);
-      expect(find.text('第一次在 30 秒时超时'), findsOneWidget);
-      expect(find.text('那为什么会重试？'), findsOneWidget);
+      expect(find.text('The first one timed out at 30 seconds'), findsOneWidget);
+      expect(find.text('Then why retry?'), findsOneWidget);
 
-      await tester.longPress(find.text('那为什么会重试？'));
+      await tester.longPress(find.text('Then why retry?'));
       await pumpFrames(tester);
-      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, '更多'));
+      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
       await pumpFrames(tester);
-      await tester.tap(find.widgetWithText(SettingsTile, '编辑后重发'));
+      await tester.tap(find.widgetWithText(SettingsTile, 'Edit and resend'));
       await pumpFrames(tester);
       expect(harness.controllers['s1']!.edited, [1]);
       expect(_container(tester).read(currentSessionProvider), 'fork-session');
-      expect(_composerTexts(tester), contains('那为什么会重试？'));
-      expect(find.descendant(of: find.byType(QuoteChip), matching: find.text('第一次在 30 秒时超时')), findsOneWidget);
+      expect(_composerTexts(tester), contains('Then why retry?'));
+      expect(find.descendant(of: find.byType(QuoteChip), matching: find.text('The first one timed out at 30 seconds')), findsOneWidget);
     });
   });
 
@@ -429,10 +429,10 @@ void main() {
     final harness = await _pump(tester);
     await tester.longPress(find.text(_question));
     await pumpFrames(tester);
-    await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, '编辑后重发').hitTestable());
+    await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'Edit and resend').hitTestable());
     await pumpFrames(tester);
     expect(find.text('2/2'), findsNothing, reason: 'an unsent edit is still just a draft');
-    await tester.enterText(find.byType(TextField), '改一下这条提问');
+    await tester.enterText(find.byType(TextField), 'Edit this question');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await pumpFrames(tester);
@@ -442,51 +442,51 @@ void main() {
     await pumpFrames(tester);
     await bind;
     final edited = harness.controllers['fork-session']!;
-    expect(edited.sent, ['改一下这条提问']);
-    edited.emit(ChatState(items: [_user(10, '改一下这条提问'), _assistant(11, '新版回答')], loading: false));
+    expect(edited.sent, ['Edit this question']);
+    edited.emit(ChatState(items: [_user(10, 'Edit this question'), _assistant(11, 'New answer')], loading: false));
     await pumpFrames(tester);
     expect(find.text('2/2'), findsOneWidget);
-    await tester.tap(find.byTooltip('上一版回答'));
+    await tester.tap(find.byTooltip('Previous answer version'));
     await pumpFrames(tester);
     expect(container.read(currentSessionProvider), 's1');
     expect(find.text(_question), findsOneWidget);
-    expect(find.text('改一下这条提问'), findsNothing);
-    expect(find.byTooltip('下一版回答'), findsOneWidget);
+    expect(find.text('Edit this question'), findsNothing);
+    expect(find.byTooltip('Next answer version'), findsOneWidget);
   });
 
-  testWidgets('long-press a sent picture: 保存到相册', (tester) async {
+  testWidgets('long-press a sent picture: Save to album', (tester) async {
     final saved = <MethodCall>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('dsh/media'), (call) async {
       saved.add(call);
-      return 'Pictures/KH Go/截图.png';
+      return 'Pictures/KH Go/screenshot.png';
     });
     addTearDown(
       () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('dsh/media'), null),
     );
     await _pump(
       tester,
-      state: _state(prompt: _user(1, '看看这张图', images: const [_image])),
+      state: _state(prompt: _user(1, 'Look at this image', images: const [_image])),
       overrides: [sessionImageProvider.overrideWith((ref, key) async => tinyPng)],
     );
-    await tester.longPress(find.bySemanticsLabel('图片').first);
+    await tester.longPress(find.bySemanticsLabel('Image').first);
     await pumpFrames(tester);
-    await tester.tap(find.widgetWithText(SettingsTile, '保存到相册'));
+    await tester.tap(find.widgetWithText(SettingsTile, 'Save to album'));
     await pumpFrames(tester);
     expect(saved.single.method, 'saveImage');
     final args = saved.single.arguments as Map;
-    expect(args['name'], '截图.png');
+    expect(args['name'], 'screenshot.png');
     expect(args['bytes'], tinyPng);
-    expect(find.text('已保存到相册'), findsOneWidget);
+    expect(find.text('Saved to album'), findsOneWidget);
   });
 
   testWidgets('the row: ↻ and ⋯ are the same 36 keys, in one line', (tester) async {
     await _pump(tester);
     Rect key(String tooltip) =>
         tester.getRect(find.ancestor(of: find.byTooltip(tooltip), matching: find.byType(IconButton)).first);
-    final copy = key('复制');
-    final branch = key('从这里分叉');
-    final regenerate = key('重新回答');
-    final more = key('更多');
+    final copy = key('Copy');
+    final branch = key('Fork from here');
+    final regenerate = key('Regenerate answer');
+    final more = key('More');
     for (final r in [branch, regenerate, more]) {
       expect(r.size, copy.size);
       expect(r.center.dy, moreOrLessEquals(copy.center.dy, epsilon: 0.5));
@@ -510,8 +510,8 @@ void main() {
         state: _state(
           prompt: _user(
             1,
-            '> 第一次请求在 30 秒时超时，客户端重试，而服务端其实已经处理完了第一次。\n\n'
-            '那该怎么避免重复提交？',
+            '> The first request timed out at 30 seconds, the client retried, but the server had actually already finished processing the first one.\n\n'
+            'Then how can we avoid duplicate submission?',
           ),
         ),
       );

@@ -102,7 +102,7 @@ void main() {
       expect(pluginConfigEntries(_state(rig.c)), isEmpty);
       await expectLater(
         _api(rig).read(_ns),
-        throwsA(isA<PluginConfigFailure>().having((f) => f.message, 'message', '插件清单读取失败，稍后重试')),
+        throwsA(isA<PluginConfigFailure>().having((f) => f.message, 'message', 'Failed to read the plugin manifest. Try again later.')),
       );
       expect(await rig.controller.set(_language, 'zh'), isFalse);
       await expectLater(
@@ -144,7 +144,7 @@ void main() {
       final before = rig.host.requests.length;
       await expectLater(
         _api(rig).read(_ns),
-        throwsA(isA<PluginConfigFailure>().having((f) => f.message, 'message', '插件清单正在更新，请稍后再试')),
+        throwsA(isA<PluginConfigFailure>().having((f) => f.message, 'message', 'Plugin list is being updated; please try again later')),
       );
       expect(await rig.controller.set(_language, 'zh'), isFalse);
       expect(_touched(rig, before), isEmpty);

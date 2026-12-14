@@ -1,6 +1,6 @@
-// 设置 › 语音: whose voice reads replies aloud (the same choices as her voice
-// in 伙伴小屋, DeepSeek's first), the cloud recognizer for 语音输入 when it
-// isn't DeepSeek's, and how a 语音通话 behaves.
+// Settings › Voice: whose voice reads replies aloud (the same choices as her voice
+// in Companion Cottage, DeepSeek's first), the cloud recognizer for Voice input when it
+// isn't DeepSeek's, and how a voice call behaves.
 
 import 'dart:async';
 import 'dart:convert';
@@ -21,7 +21,7 @@ const speechVoiceKeys = VoiceSettingsKeys(
   presetKeys: 'speech_voice_preset_keys',
 );
 
-/// The 朗读 voice: DeepSeek's until the person picks another. Its `on` is
+/// The Read aloud voice: DeepSeek's until the person picks another. Its `on` is
 /// unused (reading aloud is a button, not a switch).
 class SpeechVoiceSettingsController extends VoiceOutputSettingsController {
   @override
@@ -35,7 +35,7 @@ final speechVoiceSettingsProvider = NotifierProvider<SpeechVoiceSettingsControll
   SpeechVoiceSettingsController.new,
 );
 
-/// Her voice as it is used: her own settings, or 朗读's when she follows them
+/// Her voice as it is used: her own settings, or Read Aloud's when she follows them
 /// (still only when she is switched on, and never cloned). On HarmonyOS the
 /// room's speaker plays only the phone's own voice: an external one would be
 /// fetched (and paid for) and then have no player.
@@ -126,7 +126,7 @@ final cloudAsrProvider = NotifierProvider<CloudAsrController, CloudAsrSettings>(
 // ── Calls ──────────────────────────────────────────────────────────────────
 
 /// What a call shows behind its light: deep water, the person's own picture,
-/// or her (伙伴小屋's character, speaking with the call's voice).
+/// or her (Companion Cabin's character, speaking with the call's voice).
 enum CallBackdrop { sea, image, companion }
 
 /// The light in the middle of a call: the glass orb (the default), or

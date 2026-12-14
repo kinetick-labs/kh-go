@@ -1,4 +1,4 @@
-// 发送匿名使用统计: anonymous, per-day counts kept on the phone and sent once
+// Send anonymous usage statistics: anonymous, per-day counts kept on the phone and sent once
 // each, the day after (contracts v1–v3, usage_ledger.dart, and Android's v4
 // daily ledger). On by default; seeing the switch only records that it was
 // shown. Android daily activity is counted for every install, the switch on or
@@ -427,7 +427,7 @@ class UsageStatsController extends Notifier<UsageStatsState> {
     unawaited(foreground());
   }
 
-  /// 发送匿名使用统计. Off drops the full statistics and their local data at
+  /// Send anonymous usage statistics. Off drops the full statistics and their local data at
   /// once; Android's daily activity keeps going, carrying just the foreground
   /// flags (see [observesDaily]).
   Future<void> setEnabled(bool enabled) async {

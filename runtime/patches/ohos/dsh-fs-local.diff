@@ -15,7 +15,7 @@
 +	let kind = "FS_IO_ERROR", detail = directory ? "authorized workspace directory operation unavailable" : "authorized workspace read unavailable";
 +	if (code === "ERR_WORKSPACE_DRAIN") detail = "workspace lease retirement was not confirmed";
 +	else if (signal?.aborted || error?.name === "AbortError") return new FsError(`${verb} aborted`, "FS_ABORTED", { cause: error });
-+	else if (error?.reason === "ERR_WORKSPACE_REAUTHORIZATION_REQUIRED") detail = "文件夹授权当前不可用，请在系统选择器中重新选择该文件夹。";
++	else if (error?.reason === "ERR_WORKSPACE_REAUTHORIZATION_REQUIRED") detail = "Folder authorization is currently unavailable; please reselect the folder in the system picker.";
 +	else if (directory && code === "ERR_WORKSPACE_NOT_DIRECTORY") { kind = "FS_NOT_DIRECTORY"; detail = "not a directory"; }
 +	else if (code === "ENOENT" || code === "ENOTDIR") { kind = "FS_NOT_FOUND"; detail = "not found"; }
 +	else if (!directory && (code === "EISDIR" || code === "ERR_WORKSPACE_NOT_REGULAR_FILE")) { kind = "FS_NOT_REGULAR_FILE"; detail = "not a regular file"; }

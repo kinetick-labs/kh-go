@@ -175,7 +175,7 @@ Future<int> _sendCountingRows(WidgetTester tester) async {
     if (element.widget.runtimeType.toString() == '_MessageRow') rows++;
   };
   addTearDown(() => debugOnRebuildDirtyWidget = null);
-  await tester.enterText(find.byType(TextField), '外面怎么了？');
+  await tester.enterText(find.byType(TextField), 'What is going on outside?');
   await tester.pump();
   await tester.tap(find.byIcon(AppIcons.send));
   for (var i = 0; i < 150; i++) {
@@ -371,7 +371,7 @@ void main() {
     expect(shade(), 0);
 
     await _sendCountingRows(tester);
-    expect(find.textContaining('地下室'), findsOneWidget);
+    expect(find.textContaining('The basement'), findsOneWidget);
     expect(shade(), greaterThan(0));
 
     // Scrolled back to the oldest message, and pulled past it: still shaded.
@@ -387,7 +387,7 @@ void main() {
       nodeId: 'history59',
       role: TavernRole.character,
       speaker: 'Reader',
-      text: '窗外下着雨。' * 400,
+      text: 'It is raining outside the window.' * 400,
       at: DateTime(0),
     );
     await _open(tester, tavern);
@@ -395,11 +395,11 @@ void main() {
     expect(list.controller!.offset, 0);
     await tester.tap(find.byKey(const ValueKey('tavern-write-for-me')));
     await tester.pump();
-    tavern.events.add(const TavernTextDelta('', '我推开门。'));
+    tavern.events.add(const TavernTextDelta('', 'I pushed the door open.'));
     await tester.pump();
     tavern.events.add(
       TavernTurnDone(
-        TavernMessage(nodeId: '', role: TavernRole.user, speaker: 'You', text: '我推开门。', at: DateTime(0)),
+        TavernMessage(nodeId: '', role: TavernRole.user, speaker: 'You', text: 'I pushed the door open.', at: DateTime(0)),
       ),
     );
     // The composer takes focus on completion. Inspect the settled tray without
@@ -408,7 +408,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
     expect(find.byKey(const ValueKey('tavern-send-as')), findsOneWidget);
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '我推开门。');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'I pushed the door open.');
     expect(list.controller!.offset, 0);
   });
 
@@ -417,7 +417,7 @@ void main() {
       final tavern = _StreamingHistory();
       addTearDown(tavern.events.close);
       await _open(tester, tavern, prefs: {'tavern.layout': layout});
-      await tester.enterText(find.byType(TextField), '继续');
+      await tester.enterText(find.byType(TextField), 'Continue');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await tester.pump();
@@ -470,7 +470,7 @@ void main() {
     await _open(tester, tavern);
     final rows = await _sendCountingRows(tester);
 
-    expect(find.textContaining('地下室'), findsOneWidget); // the whole reply arrived
+    expect(find.textContaining('The basement'), findsOneWidget); // the whole reply arrived
     expect(tavern.pieces, greaterThan(10));
     // The rows rebuild when the turn starts, settles and ends, not once per
     // piece (two rows on screen, a rebuild each piece, would be twice the pieces).
@@ -490,16 +490,16 @@ void main() {
         return 'display ${m.nodeId}';
       },
     );
-    final first = pages('[表情:平静]一句。');
+    final first = pages('[expression:calm] One line.');
     final second = pages('[表情:平静]一句。\n\n[表情:惊讶]两句。');
     expect(reads, 2);
-    expect(second.map((p) => p.text), ['display before', '一句。', '两句。', 'display after']);
-    expect(second.map((p) => p.marker), [null, '平静', '惊讶', null]);
+    expect(second.map((p) => p.text), ['display before', 'One line.', 'Two lines.', 'display after']);
+    expect(second.map((p) => p.marker), [null, 'Calm', 'Surprised', null]);
     expect(second.map((p) => p.streaming), [false, true, true, false]);
     expect(first, hasLength(3));
     expect(second.first, same(first.first));
     expect(second.last, same(first.last));
-    expect(first[1].text, '一句。');
+    expect(first[1].text, 'One line.');
     expect(pages('').map((p) => p.message.nodeId), ['before', 'after']);
   });
 
@@ -507,43 +507,43 @@ void main() {
     final tavern = _StreamingHistory();
     addTearDown(tavern.events.close);
     await _open(tester, tavern, prefs: {'tavern.layout': 'visualNovel'});
-    await tester.enterText(find.byType(TextField), '继续');
+    await tester.enterText(find.byType(TextField), 'Continue');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await tester.pump();
-    tavern.events.add(const TavernTextDelta('draft', '第一段'));
+    tavern.events.add(const TavernTextDelta('draft', 'First paragraph'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 160));
     List<TavernPage> pages() => tester.widget<TavernVisualNovelView>(find.byType(TavernVisualNovelView)).pages;
     final before = pages();
     expect(before, hasLength(61));
-    expect(before.last.text, '第一段');
+    expect(before.last.text, 'First paragraph');
     tavern.history.reads = 0;
-    tavern.events.add(const TavernTextDelta('draft', ' 第二段'));
+    tavern.events.add(const TavernTextDelta('draft', 'Second paragraph'));
     await tester.pump();
     final after = pages();
-    expect(after.last.text, '第一段 第二段');
+    expect(after.last.text, 'First paragraph Second paragraph');
     expect(after.first, same(before.first));
-    expect(before.last.text, '第一段');
+    expect(before.last.text, 'First paragraph');
     expect(tavern.history.reads, 0);
   });
 
-  testWidgets('in 视觉小说 the page being written still follows the reply', (tester) async {
+  testWidgets('in the visual novel the page being written still follows the reply', (tester) async {
     final tavern = _Counted();
     await _open(tester, tavern, prefs: {'tavern.layout': 'visualNovel'});
-    await tester.enterText(find.byType(TextField), '外面怎么了？');
+    await tester.enterText(find.byType(TextField), 'What is going on outside?');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     // Part way: the reply's first page is there, still being written.
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 10));
     }
-    expect(find.textContaining('这个问题', findRichText: true), findsWidgets);
+    expect(find.textContaining('this question', findRichText: true), findsWidgets);
     for (var i = 0; i < 150; i++) {
       await tester.pump(const Duration(milliseconds: 10));
     }
     await tester.pumpAndSettle();
-    expect(find.textContaining('地下室', findRichText: true), findsWidgets);
+    expect(find.textContaining('basement', findRichText: true), findsWidgets);
   });
 
   for (final action in ['continue', 'regenerate']) {

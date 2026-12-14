@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import '../theme/theme.dart';
 import 'pressable.dart';
 
-/// 磁贴网格:默认两列,列宽相等,同一行的磁贴等高(按较高的那块),
-/// 行距与列距相同([spacing])。最后一行不满时空位留白,列宽不变。
+/// Tile grid: default two columns, equal column width, tiles in the same row have equal height (by the taller one),
+/// Row spacing equals column spacing ([spacing]). If the last row is not full, leave blank space; column width stays unchanged.
 class TileGrid extends StatelessWidget {
   const TileGrid({
     super.key,
@@ -45,22 +45,22 @@ class TileGrid extends StatelessWidget {
   }
 }
 
-/// 功能卡片:
+/// Feature cards:
 ///
 /// ```
 /// ╭──────────────────────╮
-/// │ (◎)           [网页版] │  36 图形 · 右上角标或小圆钮,与图形同一中线
+/// │ (◎) [Web version] │  36 graphic · top-right badge or small round button, on the same centerline as the graphic
 /// │                      │
-/// │ 自动化任务             │  标题 15 / 600
-/// │ 定时提醒和周期任务       │  一行说明(大字号时最多两行)
+/// │ Automated tasks │  Title 15 / 600
+/// │ Scheduled reminders and recurring tasks │  One line of explanation (up to two lines at large text sizes)
 /// ╰──────────────────────╯
 /// ```
 ///
-/// 图形:[art](功能磁贴 `FeatureTile`,36)或圆底图标 [icon]。圆底默认跟随
-/// 强调色;[tint] 改用 8 个 identity 色相之一。
+/// Graphic: [art] (feature tile `FeatureTile`, 36) or a round icon [icon]. The round background follows by default
+/// Accent color; [tint] switches to one of the 8 identity hues.
 ///
-/// 四周内边距相等(14);按下缩到 0.97。[enabled] 为 false 时整块淡到 45%,
-/// 不响应点击。
+/// Equal padding on all sides (14); on press it shrinks to 0.97. When [enabled] is false, the whole block fades to 45%,
+/// Does not respond to clicks.
 class FeatureCard extends StatelessWidget {
   const FeatureCard({
     super.key,
@@ -86,7 +86,7 @@ class FeatureCard extends StatelessWidget {
   /// follows the accent.
   final int? tint;
 
-  /// Small label in the top-right corner (「网页版」).
+  /// Small label in the top-right corner ( "Web version").
   final String? badge;
 
   /// A 36 × 36 widget in the top-right corner instead of [badge] (a second

@@ -22,7 +22,7 @@ const MP4 = Buffer.from((await readFile(new URL('./fixtures/video.base64', impor
 const modelFor = profile => CATALOG.models.find(m => m.profile === profile && !m.editOnly);
 function request(profile, extra = {}) {
   const model = extra.model ?? modelFor(profile);
-  return { prompt: '蓝色圆形', n: 1, refs: [], service: { id: 'probe', provider: profile, profile, baseUrl: CATALOG.profiles[profile]?.origin ?? 'https://api.openai.com/v1' }, model, ...extra };
+  return { prompt: 'Blue circle', n: 1, refs: [], service: { id: 'probe', provider: profile, profile, baseUrl: CATALOG.profiles[profile]?.origin ?? 'https://api.openai.com/v1' }, model, ...extra };
 }
 async function fixture(t, profile, behavior = {}) {
   const directory = await mkdtemp(join(tmpdir(), 'media-v2-'));
@@ -302,7 +302,7 @@ for (const profile of ['ark-video', 'ali-video', 'silicon-video']) {
   });
   test(`${profile}: cancellation uses actual transport and requires a confirmed provider cancel`, async t => {
     const f = await fixture(t, profile, { state: 'queued' });
-    f.context.job = { id: 'media-test', updateProgress(line) { if (line.includes('排队')) f.controller.abort(); } };
+    f.context.job = { id: 'media-test', updateProgress(line) { if (line.includes('Queue')) f.controller.abort(); } };
     await assert.rejects(generateMedia(request(profile), f.context), { code: profile === 'silicon-video' ? 'remote_may_continue' : 'cancelled' });
     const cancels = f.wires.filter(w => w.method === 'DELETE' || w.path.endsWith('/cancel'));
     assert.equal(cancels.length, profile === 'silicon-video' ? 0 : 1);
@@ -311,7 +311,7 @@ for (const profile of ['ark-video', 'ali-video', 'silicon-video']) {
   });
   test(`${profile}: running tasks do not claim remote cancellation`, async t => {
     const f = await fixture(t, profile, { state: 'running' });
-    f.context.job = { id: 'media-test', updateProgress(line) { if (line === '视频正在生成') f.controller.abort(); } };
+    f.context.job = { id: 'media-test', updateProgress(line) { if (line === 'Video is generating') f.controller.abort(); } };
     await assert.rejects(generateMedia(request(profile), f.context), { code: 'remote_may_continue' });
     assert.equal(f.wires.filter(w => w.method === 'DELETE' || w.path.endsWith('/cancel')).length, 0);
   });
@@ -374,7 +374,7 @@ test('unknown price needs exact approval and request exposes no fake estimate', 
   const f = await fixture(t, 'ark-image'); let reason;
   f.context.approve = async text => { reason = text; return 'rejected'; };
   await assert.rejects(admitGeneration(request('ark-image', { refs: [join(f.workspace, 'private.png')] }), f.context), { code: 'approval_required' });
-  assert.ok(reason.includes('private.png')); assert.ok(reason.includes('https://ark.cn-beijing.volces.com')); assert.ok(reason.includes('不是报价'));
+  assert.ok(reason.includes('private.png')); assert.ok(reason.includes('https://ark.cn-beijing.volces.com')); assert.ok(reason.includes('Not a quote'));
   assert.equal(f.wires.length, 0);
   assert.equal((await createBudgetLedger(join(f.context.hostStateDir, 'budget')).snapshot()).requests.length, 0);
 });
@@ -497,13 +497,13 @@ test('per-kind defaults select the image or video target and model', () => {
     imageServiceId: 'img', imageModelId: 'gpt-image-2.5-flare',
     videoServiceId: 'vid', videoModelId: 'doubao-seedance-2-5-260628',
   });
-  const image = selectedRequest({ prompt: '猫' }, snapshot, snapshot.services, 'generate_image');
+  const image = selectedRequest({ prompt: 'cat' }, snapshot, snapshot.services, 'generate_image');
   assert.equal(image.request.service.id, 'img');
   assert.equal(image.request.model.id, 'gpt-image-2.5-flare');
-  const edit = selectedRequest({ prompt: '猫', refs: ['/work/reference.png'] }, snapshot, snapshot.services, 'edit_image');
+  const edit = selectedRequest({ prompt: 'cat', refs: ['/work/reference.png'] }, snapshot, snapshot.services, 'edit_image');
   assert.equal(edit.request.service.id, 'img');
   assert.equal(edit.request.model.id, 'gpt-image-2.5-flare');
-  const video = selectedRequest({ prompt: '猫' }, snapshot, snapshot.services, 'generate_video');
+  const video = selectedRequest({ prompt: 'cat' }, snapshot, snapshot.services, 'generate_video');
   assert.equal(video.request.service.id, 'vid');
   assert.equal(video.request.model.id, 'doubao-seedance-2-5-260628');
 });
@@ -514,33 +514,33 @@ test('invalid per-kind defaults fall back to the legacy pair and then the first 
     imageServiceId: 'removed', imageModelId: 'removed-model',
     videoServiceId: 'removed', videoModelId: 'removed-model',
   });
-  const image = selectedRequest({ prompt: '猫' }, snapshot, snapshot.services, 'generate_image');
+  const image = selectedRequest({ prompt: 'cat' }, snapshot, snapshot.services, 'generate_image');
   assert.equal(image.request.service.id, 'img');
   assert.equal(image.request.model.id, 'gpt-image-2');
-  const video = selectedRequest({ prompt: '猫' }, snapshot, snapshot.services, 'generate_video');
+  const video = selectedRequest({ prompt: 'cat' }, snapshot, snapshot.services, 'generate_video');
   assert.equal(video.request.service.id, 'vid');
   assert.equal(video.request.model.id, 'doubao-seedance-2-5-260628');
   // A kind service that exists but cannot serve this tool falls back silently.
   const unsupported = defaultSnapshot({ videoServiceId: 'img' });
-  assert.equal(selectedRequest({ prompt: '猫' }, unsupported, unsupported.services, 'generate_video')
+  assert.equal(selectedRequest({ prompt: 'cat' }, unsupported, unsupported.services, 'generate_video')
     .request.service.id, 'vid');
 });
 
 test('legacy-only defaults keep the old selection and fail-closed behavior', () => {
   const snapshot = defaultSnapshot({ serviceId: 'img', modelId: 'gpt-image-2.5-flare' });
-  const image = selectedRequest({ prompt: '猫' }, snapshot, snapshot.services, 'generate_image');
+  const image = selectedRequest({ prompt: 'cat' }, snapshot, snapshot.services, 'generate_image');
   assert.equal(image.request.service.id, 'img');
   assert.equal(image.request.model.id, 'gpt-image-2.5-flare');
   // The legacy service is ready but cannot serve video, so selection moves on.
-  const video = selectedRequest({ prompt: '猫' }, snapshot, snapshot.services, 'generate_video');
+  const video = selectedRequest({ prompt: 'cat' }, snapshot, snapshot.services, 'generate_video');
   assert.equal(video.request.service.id, 'vid');
   assert.equal(video.request.model.id, 'doubao-seedance-2-5-260628');
   // A missing legacy target still fails closed instead of silently changing service.
   const missing = defaultSnapshot({ serviceId: 'gone', modelId: 'gpt-image-2' });
-  assert.throws(() => selectedRequest({ prompt: '猫' }, missing, missing.services, 'generate_image'),
+  assert.throws(() => selectedRequest({ prompt: 'cat' }, missing, missing.services, 'generate_image'),
     error => error.code === 'not_configured');
   // Explicit arguments still win over every default.
-  const explicit = selectedRequest({ prompt: '猫', serviceId: 'vid' }, snapshot, snapshot.services, 'generate_video');
+  const explicit = selectedRequest({ prompt: 'cat', serviceId: 'vid' }, snapshot, snapshot.services, 'generate_video');
   assert.equal(explicit.request.service.id, 'vid');
 });
 

@@ -12,7 +12,7 @@ typedef CompanionReminderResult = ({MemoryRow task, int acceptedRev, String exec
 final companionRemindersProvider = Provider((_) => const CompanionReminders());
 
 // These complete command forms are deliberately small. Unparsed clauses are
-// retained for clarification; a word such as “提醒” alone grants no action.
+// retained for clarification; a word such as “reminder” alone grants no action.
 List<CompanionReminderPart> parseCompanionReminders(String input) {
   // A separator inside quoted dialogue is not a new instruction to the phone.
   // An unfinished quote stays one clause; do not guess where it ends.
@@ -65,7 +65,7 @@ List<CompanionReminderPart> parseCompanionReminders(String input) {
     final shortAmend = RegExp(r'^改(?:到|成)?(.+)$').firstMatch(text);
     final cancel = RegExp(r'^取消(?:(.+?)的)?提醒$').firstMatch(text);
     final english = RegExp(r'^remind me at (.+?) to (.+)$', caseSensitive: false).firstMatch(text);
-    if (cancel != null || text == '不用提醒了' || text == '取消那条提醒') {
+    if (cancel != null || text == 'No need to remind me anymore' || text == 'Cancel that reminder') {
       command = (operation: 'cancel', text: null, when: null, target: cancel?.group(1));
     } else if (amend != null && _reminderTime(amend.group(2)!) != null) {
       command = (operation: 'amend', text: null, when: amend.group(2), target: amend.group(1));
@@ -81,7 +81,7 @@ List<CompanionReminderPart> parseCompanionReminders(String input) {
       command = (operation: 'create', text: after.group(1)!.trim(), when: '', target: null);
     } else if (amend != null ||
         english != null ||
-        text.startsWith('那条提醒改') ||
+        text.startsWith('change that reminder') ||
         (before != null && RegExp(r'^(今天|明天|后天|明早|明晚|周|下周|下下周|下个月|\d{4}-)').hasMatch(before.group(1)!))) {
       command = (operation: 'clarify', text: null, when: null, target: null);
     }
@@ -95,7 +95,7 @@ typedef _ReminderTime = ({String? date, String? time, String? zone});
 _ReminderTime? _reminderTime(String value) {
   final text = value.trim().replaceFirstMapped(
     RegExp(r'^(today|tomorrow)\b', caseSensitive: false),
-    (match) => match.group(1)!.toLowerCase() == 'today' ? '今天' : '明天',
+    (match) => match.group(1)!.toLowerCase() == 'today' ? 'today' : 'tomorrow',
   );
   if (text.isEmpty) {
     return (date: null, time: null, zone: null);
@@ -112,11 +112,11 @@ _ReminderTime? _reminderTime(String value) {
   }
   final date = match.group(1);
   var period = match.group(2);
-  if (date == '明早') {
-    period = '早上';
+  if (date == 'tomorrow morning') {
+    period = 'morning';
   }
-  if (date == '明晚') {
-    period = '晚上';
+  if (date == 'tomorrow evening') {
+    period = 'evening';
   }
   var hour = _clockNumber(match.group(3));
   final minuteText = match.group(4) ?? match.group(7);
@@ -133,14 +133,14 @@ _ReminderTime? _reminderTime(String value) {
   if (!RegExp(r'[:：点]').hasMatch(text)) {
     return null;
   }
-  if (period == '下午' || period == '晚上') {
-    if (hour < 1 || hour > 12 || (period == '晚上' && hour == 12)) {
+  if (period == 'afternoon' || period == 'evening') {
+    if (hour < 1 || hour > 12 || (period == 'evening' && hour == 12)) {
       return null;
     }
     if (hour < 12) {
       hour += 12;
     }
-  } else if (period == '中午') {
+  } else if (period == 'noon') {
     if (hour == 1) {
       hour = 13;
     }
@@ -167,11 +167,13 @@ int? _clockNumber(String? text) {
   if (digits != null) {
     return digits;
   }
-  const numbers = {'零': 0, '一': 1, '二': 2, '两': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9};
+  const numbers = {'零': 0, '一': 1, '二': 2, '两': 2, '三': 3, '四': 4, '五': 5,
+      '六': 6, '七': 7, '八': 8, '九': 9, 'zero': 0, 'one': 1, 'two': 2,
+      'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9};
   if (numbers.containsKey(text)) {
     return numbers[text];
   }
-  final parts = text.split('十');
+  final parts = text.split('ten');
   if (parts.length != 2) {
     return null;
   }
@@ -194,9 +196,9 @@ String? _reminderDate(String? word, MemoryRow source) {
     return null;
   }
   final days = switch (word) {
-    '今天' => 0,
-    '明天' || '明早' || '明晚' => 1,
-    '后天' => 2,
+    'today' => 0,
+    'tomorrow' || 'tomorrow morning' || 'tomorrow evening' => 1,
+    'the day after tomorrow' => 2,
     _ => null,
   };
   if (days != null) {

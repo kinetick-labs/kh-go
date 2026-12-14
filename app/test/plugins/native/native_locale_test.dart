@@ -21,7 +21,7 @@ final _bilingualBundle = PluginBundle.fromJson({
   'enabled': true,
   'installed': true,
   'meta': {
-    'title': {'en': 'Bilingual plugin', 'zh': '双语插件'},
+    'title': {'en': 'Bilingual plugin', 'zh': 'Bilingual plugin'},
   },
 });
 

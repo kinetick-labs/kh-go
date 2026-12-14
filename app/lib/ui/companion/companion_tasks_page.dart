@@ -36,7 +36,7 @@ import 'companion_draft_inputs.dart';
 import 'companion_receipt_inputs.dart';
 import '../../companion/companion_memory_id.dart';
 
-/// 「11月21日 08:00」 in this phone's local time; the year only when it is not this one.
+///  "Nov 21, 08:00"  in this phone's local time; the year only when it is not this one.
 String _moment(L10n l10n, int epochMs) {
   final at = DateTime.fromMillisecondsSinceEpoch(epochMs).toLocal();
   String two(int value) => value.toString().padLeft(2, '0');
@@ -755,7 +755,7 @@ class _CompanionTasksPageState extends ConsumerState<CompanionTasksPage> {
                   ? null
                   : () async {
                       final expression = '$when ${zone.trim()}'.trim();
-                      final raw = '$expression提醒我$text';
+                      final raw = '$expression remind me $text';
                       final parts = parseCompanionReminders(raw);
                       final parsed = parts.length == 1 ? parts.single.command : null;
                       if (parsed == null || parsed.operation != 'create') {
@@ -825,7 +825,7 @@ class _CompanionTasksPageState extends ConsumerState<CompanionTasksPage> {
       final expression = '${task['local_date']} ${task['local_time']} ${task['zone_id']}';
       final first = selected == (moments.first as Map)['offsetSeconds'];
       final choice = first ? context.l10n.companionReminderFirst : context.l10n.companionReminderSecond;
-      final raw = '$expression提醒我${task['reminder_text']}，$choice';
+      final raw = '$expression remind me ${task['reminder_text']}, $choice';
       await _apply(
         task,
         (operation: 'amend', text: null, when: expression, target: null),
@@ -2483,7 +2483,7 @@ class _CompanionTasksPageState extends ConsumerState<CompanionTasksPage> {
           Text(args['outputName']! as String, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),
           for (final (index, input) in inputs.indexed)
-            Text('${l10n.companionReceiptInput('${index + 1}')}：${input['displayName']}'),
+            Text('${l10n.companionReceiptInput('${index + 1}')}: ${input['displayName']}'),
           Text(l10n.companionNotesOutputDirectory((labels['outputDirectory']! as MemoryRow)['displayPath']! as String)),
           Text(agreement['afterExit'] == 'pause' ? l10n.companionNotesPause : l10n.companionNotesContinue),
           if (agreement['allowQueue'] == true) Text(l10n.companionNotesAllowQueue),
@@ -2583,7 +2583,7 @@ class _CompanionTasksPageState extends ConsumerState<CompanionTasksPage> {
             Text(l10n.companionReceiptChanged),
           for (final key in labels.keys) ...[
             SelectableText(
-              '${labels[key]}：${(rows[index][key]! as MemoryRow)['state'] == 'verified' ? (rows[index][key]! as MemoryRow)['value'] : l10n.companionReceiptUnverified(_receiptReason((rows[index][key]! as MemoryRow)['reason']! as String))}',
+              '${labels[key]}: ${(rows[index][key]! as MemoryRow)['state'] == 'verified' ? (rows[index][key]! as MemoryRow)['value'] : l10n.companionReceiptUnverified(_receiptReason((rows[index][key]! as MemoryRow)['reason']! as String))}',
             ),
             if ((rows[index][key]! as MemoryRow)['evidence'] case final MemoryRow evidence) ...[
               Text(
@@ -2660,7 +2660,7 @@ class _CompanionTasksPageState extends ConsumerState<CompanionTasksPage> {
           const SizedBox(height: 12),
           for (final side in ['a', 'b'])
             Text(
-              '${side == 'a' ? l10n.companionCompareA : l10n.companionCompareB}：${(inputs[side]! as MemoryRow)['displayName']}',
+              '${side == 'a'? l10n.companionCompareA: l10n.companionCompareB}:${(inputs[side]! as MemoryRow)['displayName']}',
             ),
           Text(agreement['afterExit'] == 'pause' ? l10n.companionNotesPause : l10n.companionNotesContinue),
           if (agreement['allowQueue'] == true) Text(l10n.companionNotesAllowQueue),
@@ -2741,7 +2741,7 @@ class _CompanionTasksPageState extends ConsumerState<CompanionTasksPage> {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         for (final source in (report['sources']! as List<Object?>).cast<MemoryRow>()) ...[
-          Text('${source['side'] == 'a' ? l10n.companionCompareA : l10n.companionCompareB}：${source['displayName']}'),
+          Text('${source['side'] == 'a'? l10n.companionCompareA: l10n.companionCompareB}:${source['displayName']}'),
           if (source['readComplete'] != true)
             Text(l10n.companionCompareUnread)
           else if (source['verifiedAtPublish'] != true)

@@ -164,8 +164,8 @@ test('recognizer exact zh-CN offline microphone options, result session gate, si
  assert.equal(e.config.language,'zh-CN');assert.equal(e.config.online,1);assert.equal(e.config.extraParams.locate,'CN');
  assert.match(p.sessionId,/^[A-Za-z0-9_-]{1,63}$/);assert.equal(p.extraParams.recognitionMode,0);assert.equal(p.extraParams.maxAudioDuration,60000);
  assert.equal(p.extraParams.recognizerOption.enablePartialResult,true);assert.equal(p.audioInfo.sampleRate,16000);
- e.result('other',false,'wrong');e.result('中');e.result('中文',true);e.result('duplicate',true);e.complete();e.complete();
- assert.deepEqual(f.events.map(x=>[x.type,x.text,x.sessionId]),[['partial','中',7],['final','中文',7],['end',undefined,7]]);
+ e.result('other',false,'wrong');e.result('middle');e.result('Chinese',true);e.result('duplicate',true);e.complete();e.complete();
+ assert.deepEqual(f.events.map(x=>[x.type,x.text,x.sessionId]),[['partial','middle',7],['final','Chinese',7],['end',undefined,7]]);
  ok(await recognize(f,8).done);assert.equal(f.engines.length,1,'reuse singleton after completion');ok(await call(f,'cancel'));
 });
 
@@ -175,13 +175,13 @@ test('explicit foreign language rejects before opening factory/microphone',async
 
 test('recognizer stop means finish, holds lease through final until complete',async()=>{
  const f=voiceFixture();ok(await recognize(f).done);const e=f.engines[0];
- assert.deepEqual(await call(f,'stop'),{value:null});assert.equal(e.finishes.length,1);e.result('完成',true);
+ assert.deepEqual(await call(f,'stop'),{value:null});assert.equal(e.finishes.length,1);e.result('Done',true);
  assert.equal((await start(f,2).done).details.code,8);e.complete();ok(await start(f,2).done);ok(await call(f,'cancel'));
 });
 
 test('completion without isLast returns latest hypothesis and end once',async()=>{
- const f=voiceFixture();ok(await recognize(f).done);const e=f.engines[0];e.result('假设',false);e.complete();
- assert.deepEqual(f.events.map(x=>x.type),['partial','final','end']);assert.equal(f.events[1].text,'假设');
+ const f=voiceFixture();ok(await recognize(f).done);const e=f.engines[0];e.result('Assumption',false);e.complete();
+ assert.deepEqual(f.events.map(x=>x.type),['partial','final','end']);assert.equal(f.events[1].text,'Assumption');
 });
 
 test('recognizer cancel invalidates late callbacks before cancel/shutdown',async()=>{
@@ -243,7 +243,7 @@ test('late granted permission check from a retired engine does not claim a curre
 });
 
 test('completion synchronously delivered from start is a completed session, not a start cancellation error',async()=>{
- const f=voiceFixture({recognizerStart:(e,p)=>{e.result('同步完成',true,p.sessionId);e.complete(p.sessionId);}});
+ const f=voiceFixture({recognizerStart:(e,p)=>{e.result('Sync complete',true,p.sessionId);e.complete(p.sessionId);}});
  ok(await recognize(f).done);assert.deepEqual(f.events.map(e=>e.type),['final','end']);
 });
 

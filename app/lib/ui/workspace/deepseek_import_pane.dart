@@ -1,5 +1,5 @@
-// 从 DeepSeek 导入对话: the conversations of a DeepSeek account (or of the ZIP
-// its 「导出所有历史对话」gives) become work sessions in one workspace. The
+// Import Chats from DeepSeek: the conversations of a DeepSeek account (or of the ZIP
+// its "Export all chat history" gives) become work sessions in one workspace. The
 // host does the work and reports as it goes; what it already wrote stays even
 // when the import is cancelled or the connection drops.
 
@@ -406,7 +406,7 @@ class _RunningView extends StatelessWidget {
   }
 }
 
-/// 「● 导出 ── ● 下载 ── ○ 写入」: past phases checked, the current one lit.
+/// "● Export ── ● Download ── ○ Write": past phases checked, the current one lit.
 class _Phases extends StatelessWidget {
   const _Phases({required this.labels, required this.current});
 

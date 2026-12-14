@@ -1,5 +1,5 @@
-// The "open in DSH Web" end of the plugin seats (docs/design/plugin-seams.md
-// §2): where an occupant lands in DSH Web, what it is called, and the entry a
+// The "open in KH Go Web" end of the plugin seats (docs/design/plugin-seams.md
+// §2): where an occupant lands in KH Go Web, what it is called, and the entry a
 // seat draws for it when it can't be a native form or an island in place.
 
 import 'package:dsh_client/dsh_client.dart' show PluginBundle;
@@ -19,7 +19,7 @@ import '../../web/web_target.dart';
 import 'plugin_seat_page.dart';
 import 'seat_island.dart' show seatIslandLabels;
 
-/// Opens DSH Web on a target (in 网页模式 the web home itself goes there);
+/// Opens KH Go Web on a target (in Web mode the web home itself goes there);
 /// tests swap it for a recorder.
 final seatWebOpenerProvider = Provider<void Function(BuildContext context, WidgetRef ref, DshWebTarget target)>(
   (ref) =>
@@ -39,7 +39,7 @@ String seatOccupantTitle(SlotOccupant o, {PluginBundle? bundle}) {
 }
 
 /// What to call [o] where the app lists it: its label, else the label of
-/// the entry that names it in DSH Web (a panel's sidebar entry, a tab's
+/// the entry that names it in KH Go Web (a panel's sidebar entry, a tab's
 /// title; the `main` or tab body itself is registered without one), else
 /// its bundle's title, else the package name.
 String seatEntryTitle(SlotOccupant o, {SeatInventory? inventory, PluginBundle? bundle}) {
@@ -61,7 +61,7 @@ String seatEntryTitle(SlotOccupant o, {SeatInventory? inventory, PluginBundle? b
   return seatOccupantTitle(o, bundle: bundle);
 }
 
-/// A config occupant's row title: 「设置」, or the row's own name for one of
+/// A config occupant's row title:  "Settings", or the row's own name for one of
 /// several rows (`plugins.row.config`).
 String seatConfigTitle(SlotOccupant o, {PluginBundle? bundle}) {
   if (o.slot != Slots.rowConfig) return appL10n.commonSettings;
@@ -69,7 +69,7 @@ String seatConfigTitle(SlotOccupant o, {PluginBundle? bundle}) {
   return bundle?.rows.where((r) => r.rowId == row).firstOrNull?.meta?.title?.resolve() ?? appL10n.commonSettings;
 }
 
-/// Where [o] lands in DSH Web. The open bridge (`assets/web/dsh_web_open.js`)
+/// Where [o] lands in KH Go Web. The open bridge (`assets/web/dsh_web_open.js`)
 /// opens a settings section by its registered names (not its bundle title).
 /// Third-party panels and tabs still land one step short.
 DshWebTarget seatWebTarget(SlotOccupant o, {String? sessionId, PluginBundle? bundle, List<String> labels = const []}) {
@@ -80,7 +80,7 @@ DshWebTarget seatWebTarget(SlotOccupant o, {String? sessionId, PluginBundle? bun
     case Slots.generalItem:
       return const DshWebTarget(settings: DshWebSettings.general);
     case Slots.settingsPluginsTab:
-      // Only hosts before 0.3 report it; their settings dialog keeps 插件.
+      // Only hosts before 0.3 report it; their settings dialog keeps Plugins.
       return const DshWebTarget(settingsSection: 'plugins');
     case Slots.sidebarFooter:
       return const DshWebTarget(sidebar: true);
@@ -101,13 +101,13 @@ DshWebTarget seatWebTarget(SlotOccupant o, {String? sessionId, PluginBundle? bun
 class SeatRowEntry {
   const SeatRowEntry({required this.web, required this.open});
 
-  /// It leaves for DSH Web (the row says 「网页版」).
+  /// It leaves for KH Go Web (the row says "Web version").
   final bool web;
   final void Function(BuildContext context) open;
 }
 
 /// A row's way into [item] (from a [SeatPlacement.row] seat): the occupant's
-/// own page when it can be a native form or an island at page size, DSH Web
+/// own page when it can be a native form or an island at page size, KH Go Web
 /// otherwise. Call from a build: it watches the page's plan.
 SeatRowEntry seatRowEntry(WidgetRef ref, SeatContext seat, SeatItem item, {required String title}) {
   final o = item.occupant;
@@ -138,12 +138,12 @@ SeatRowEntry seatRowEntry(WidgetRef ref, SeatContext seat, SeatItem item, {requi
   return SeatRowEntry(web: true, open: (context) => ref.read(seatWebOpenerProvider)(context, ref, target));
 }
 
-/// The seats' "open in DSH Web" entry (`SeatRenderers.webLink`).
+/// The seats' "open in KH Go Web" entry (`SeatRenderers.webLink`).
 ///
 /// - In a list ([SeatPlacement.row], [SeatPlacement.panel]): a row named for
-///   the occupant, 「网页版」 at its end. When an island fits at page size the
+///   the occupant, "Web Version" at its end. When an island fits at page size the
 ///   row opens that page instead, and says nothing about the web.
-/// - Filling a page: the occupant's name over 「在网页版打开」.
+/// - Filling a page: the occupant's name over "Open in Web Version".
 class SeatWebLink extends ConsumerWidget {
   const SeatWebLink({super.key, required this.seat, required this.item});
 

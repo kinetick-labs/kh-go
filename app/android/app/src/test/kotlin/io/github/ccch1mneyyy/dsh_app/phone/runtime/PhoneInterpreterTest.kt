@@ -205,7 +205,7 @@ class PhoneInterpreterTest {
             assertEquals(1, host.awaits)
             assertTrue(checkNotNull(result.message).contains("key accepted without a postread"))
             assertEquals(10L, host.now)
-            if (!complete) assertTrue(checkNotNull(result.message).contains("尚不能确认计划完成"))
+            if (!complete) assertTrue(checkNotNull(result.message).contains("Cannot yet confirm the plan is complete"))
         }
     }
 
@@ -297,19 +297,19 @@ class PhoneInterpreterTest {
             val rows = listOf("Left" to short, "Right" to wire).let { if (reversed) it.reversed() else it }
             val elements = rows.flatMapIndexed { index, row ->
                 val top = 80 + index * 240
-                listOf(Element(index * 2 + 1, "列表", row.first, Region.MIDDLE, isScrollable = true,
+                listOf(Element(index * 2 + 1, "List", row.first, Region.MIDDLE, isScrollable = true,
                     bounds = ElementBounds(0, top, 400, top + 200), packageName = "example.app"),
-                    Element(index * 2 + 2, "按钮", row.second, Region.MIDDLE, indent = 1,
+                    Element(index * 2 + 2, "Button", row.second, Region.MIDDLE, indent = 1,
                         viewId = "example.app:id/row", bounds = ElementBounds(0, top + 20, 400, top + 70),
                         packageName = "example.app"))
-            } + listOf(Element(5, "文本", "Other 5", Region.MIDDLE,
+            } + listOf(Element(5, "Text", "Other 5", Region.MIDDLE,
                 bounds = ElementBounds(0, 600, 400, 650), packageName = "example.app"),
-                Element(6, "文本", "Other 6", Region.MIDDLE,
+                Element(6, "Text", "Other 6", Region.MIDDLE,
                     bounds = ElementBounds(0, 700, 400, 750), packageName = "example.app"))
             val text = BackgroundTree.render(id, "Example", true, false, elements,
                 background = true, poorTree = false, overflow = 0, detailed = true, treeComplete = true)
             return BackgroundRuntime.frame(ScreenSnapshot(id, text, "Example", "example.app"), elements.map {
-                BackgroundRuntime.Fact(it, clickable = it.role == "按钮", longClickable = false, focused = false)
+                BackgroundRuntime.Fact(it, clickable = it.role == "Button", longClickable = false, focused = false)
             }, complete = true, hidden = 0, portrait = true, keyboardUp = false)
         }
         val before = page("b1", reversed = false)
@@ -538,19 +538,19 @@ class PhoneInterpreterTest {
             "do" to "tap", "on" to selector.toJson()))))).steps.single().action as PlanAction.Tap).on as PlanSelector.Literal
 
     private fun backgroundFrame(id: String, rawRows: List<String>, rowOffset: Int = 0): RuntimeFrame {
-        val elements = listOf(Element(1, "列表", "Rows", Region.MIDDLE, isScrollable = true,
+        val elements = listOf(Element(1, "List", "Rows", Region.MIDDLE, isScrollable = true,
             bounds = ElementBounds(0, 80, 400, 300), packageName = "example.app")) +
-            rawRows.mapIndexed { index, raw -> Element(index + 2, "按钮",
+            rawRows.mapIndexed { index, raw -> Element(index + 2, "Button",
                 BackgroundTree.label(raw, "", filled = false, password = false, secret = false), Region.MIDDLE, indent = 1,
                 viewId = "example.app:id/row", bounds = ElementBounds(0, 100 + rowOffset + index * 60, 400, 150 + rowOffset + index * 60),
                 packageName = "example.app") } + listOf(
-                Element(rawRows.size + 2, "按钮", "Sort", Region.MIDDLE, bounds = ElementBounds(0, 400, 400, 450), packageName = "example.app"),
-                Element(rawRows.size + 3, "文本", "Other 5", Region.MIDDLE, bounds = ElementBounds(0, 500, 400, 550), packageName = "example.app"),
-                Element(rawRows.size + 4, "文本", "Other 6", Region.MIDDLE, bounds = ElementBounds(0, 600, 400, 650), packageName = "example.app"))
+                Element(rawRows.size + 2, "Button", "Sort", Region.MIDDLE, bounds = ElementBounds(0, 400, 400, 450), packageName = "example.app"),
+                Element(rawRows.size + 3, "Text", "Other 5", Region.MIDDLE, bounds = ElementBounds(0, 500, 400, 550), packageName = "example.app"),
+                Element(rawRows.size + 4, "Text", "Other 6", Region.MIDDLE, bounds = ElementBounds(0, 600, 400, 650), packageName = "example.app"))
         val text = BackgroundTree.render(id, "Example", true, false, elements,
             background = true, poorTree = false, overflow = 0, detailed = true, treeComplete = true)
         return BackgroundRuntime.frame(ScreenSnapshot(id, text, "Example", "example.app"), elements.map {
-            BackgroundRuntime.Fact(it, clickable = it.role == "按钮", longClickable = false, focused = false)
+            BackgroundRuntime.Fact(it, clickable = it.role == "Button", longClickable = false, focused = false)
         }, complete = true, hidden = 0, portrait = true, keyboardUp = false)
     }
 
@@ -978,7 +978,7 @@ class PhoneInterpreterTest {
             assertEquals(2, result.candidates.size)
             assertFalse(result.steps.last().skipped)
             assertEquals(partial.snapshot.text, result.screen)
-            assertTrue(result.message.orEmpty().contains("页面观测不完整"))
+            assertTrue(result.message.orEmpty().contains("Page observation incomplete"))
         }
     }
 
@@ -992,7 +992,7 @@ class PhoneInterpreterTest {
         assertEquals(PlanOutcome.STOPPED, result.outcome)
         assertEquals(1, host.actions.size)
         assertEquals(partial.snapshot.text, result.screen)
-        assertTrue(result.message.orEmpty().contains("尚不能确认计划完成"))
+        assertTrue(result.message.orEmpty().contains("Cannot yet confirm the plan is complete"))
     }
 
     @Test fun recoveredPlansKeepThePartialFrameCompletionAndOrdinalGuards() {
@@ -1031,7 +1031,7 @@ class PhoneInterpreterTest {
             val host = Host(current)
             val result = execute(host, PlanStep(PlanAction.Tap(selector), optional = true))
             assertEquals(PlanOutcome.AMBIGUOUS, result.outcome)
-            assertTrue(result.message.orEmpty().contains("页面观测不完整"))
+            assertTrue(result.message.orEmpty().contains("Page observation incomplete"))
             assertTrue(host.actions.isEmpty())
             assertEquals(1, host.observes)
             assertEquals(2L, host.now)
@@ -1313,7 +1313,7 @@ class PhoneInterpreterTest {
             assertEquals(PlanOutcome.DENIED, result.outcome)
             assertEquals(1, result.stoppedAt)
             assertFalse(result.steps.single().skipped)
-            assertTrue(result.message.orEmpty().contains("编号授权已不可用"))
+            assertTrue(result.message.orEmpty().contains("Number authorization is no longer available"))
             assertEquals(1, host.observes)
             assertEquals(0, host.awaits)
             assertTrue(host.actions.isEmpty())
@@ -1517,7 +1517,7 @@ class PhoneInterpreterTest {
         assertNull(result.steps.last().actMs)
         assertNull(result.steps.last().waitMs)
         assertEquals(2, host.actions.size)
-        assertEquals("手机操作出错：IllegalStateException：disconnected", result.message)
+        assertEquals("Phone action error: IllegalStateException: disconnected", result.message)
         assertEquals(host.current.snapshot.text, result.screen)
         val legacy = Host(frame()).apply { platformFailureAt = 1 }
         assertThrows(IllegalStateException::class.java) { execute(legacy, tap(), legacy = true) }
@@ -1751,17 +1751,17 @@ class PhoneInterpreterTest {
     @Test fun aSubmittedInputKeepsTheActualUnrecordableScopeWithoutADispatchObservation() {
         data class Page(val frame: RuntimeFrame, val facts: List<BackgroundRuntime.Fact>)
         fun page(id: String, duplicate: Boolean): Page {
-            val raw = "甲".repeat(47) + "1234567890123"
+            val raw = "A".repeat(47) + "1234567890123"
             val longWire = BackgroundTree.label(raw, "", false, false, false)
             val short = BackgroundTree.cap(longWire)
             val parents = if (duplicate) listOf(short, raw) else listOf(short)
             val elements = parents.flatMapIndexed { index, parent -> listOf(
-                Element(index * 2 + 1, "列表", BackgroundTree.label(parent, "", false, false, false), Region.MIDDLE,
+                Element(index * 2 + 1, "List", BackgroundTree.label(parent, "", false, false, false), Region.MIDDLE,
                     isScrollable = true, packageName = "example.app"),
-                Element(index * 2 + 2, "输入框", BackgroundTree.label("Query", "Query", false, false, false), Region.MIDDLE,
+                Element(index * 2 + 2, "Input box", BackgroundTree.label("Query", "Query", false, false, false), Region.MIDDLE,
                     indent = 1, isEditable = true, viewId = "example.app:id/query", inputLabel = "Query",
                     packageName = "example.app"))
-            } + (1..3).map { Element(parents.size * 2 + it, "文本", "Other $it", Region.BOTTOM, packageName = "example.app") }
+            } + (1..3).map { Element(parents.size * 2 + it, "Text", "Other $it", Region.BOTTOM, packageName = "example.app") }
             val text = BackgroundTree.render(id, "Example", true, false, elements, true, false)
             val facts = elements.map { BackgroundRuntime.Fact(it, it.isEditable, false, it.isEditable) }
             return Page(BackgroundRuntime.frame(ScreenSnapshot(id, text, "Example", "example.app"), facts,
@@ -1821,16 +1821,16 @@ class PhoneInterpreterTest {
         data class Page(val frame: RuntimeFrame, val facts: List<BackgroundRuntime.Fact>)
         fun page(id: String, changed: Boolean, scoped: Boolean): Page {
             val name = if (changed) "Filter" else "Search"
-            fun input(id: Int, name: String, viewId: String?, indent: Int = 0) = Element(id, "输入框",
+            fun input(id: Int, name: String, viewId: String?, indent: Int = 0) = Element(id, "Input box",
                 BackgroundTree.label(name, name, false, false, false), Region.MIDDLE, indent = indent,
                 isEditable = true, packageName = "example.app", viewId = viewId, inputLabel = name)
             val elements = (if (scoped) listOf(
-                Element(1, "列表", "Active", Region.MIDDLE, isScrollable = true, packageName = "example.app"),
+                Element(1, "List", "Active", Region.MIDDLE, isScrollable = true, packageName = "example.app"),
                 input(2, name, "example.app:id/shared", 1),
-                Element(3, "列表", "Other", Region.BOTTOM, isScrollable = true, packageName = "example.app"),
+                Element(3, "List", "Other", Region.BOTTOM, isScrollable = true, packageName = "example.app"),
                 input(4, "Filter", "example.app:id/shared", 1),
             ) else listOf(input(1, name, "example.app:id/${name.lowercase()}"))) +
-                (1..3).map { Element((if (scoped) 4 else 1) + it, "文本", "Row $it", Region.BOTTOM,
+                (1..3).map { Element((if (scoped) 4 else 1) + it, "Text", "Row $it", Region.BOTTOM,
                     packageName = "example.app") }
             val facts = elements.map { BackgroundRuntime.Fact(it, it.isEditable, false, it.isEditable) }
             val text = BackgroundTree.render(id, "Example", true, false, elements, true, false)
@@ -1921,12 +1921,12 @@ class PhoneInterpreterTest {
             val parentId = index * 2 + 1
             val top = 80 + index * 240
             val region = if (index == 0) Region.TOP else Region.MIDDLE
-            listOf(Element(parentId, "列表", BackgroundTree.label(parent, "", filled = false,
-                password = false, secret = false), region, states = listOf("可滚动"), isScrollable = true,
+            listOf(Element(parentId, "List", BackgroundTree.label(parent, "", filled = false,
+                password = false, secret = false), region, states = listOf("Scrollable"), isScrollable = true,
                 viewId = "example.app:id/group", bounds = ElementBounds(0, top, 400, top + 200), packageName = "example.app"),
-                Element(parentId + 1, "输入框", BackgroundTree.label(inputName, inputName, filled = false,
+                Element(parentId + 1, "Input box", BackgroundTree.label(inputName, inputName, filled = false,
                     password = false, secret = false), region, indent = 1,
-                    states = if (parentId + 1 == focusedInput) listOf("已聚焦") else emptyList(),
+                    states = if (parentId + 1 == focusedInput) listOf("Focused") else emptyList(),
                     isEditable = true, viewId = inputId, inputLabel = inputName,
                     bounds = ElementBounds(20, top + 20, 380, top + 70), packageName = "example.app"))
         }

@@ -1,4 +1,4 @@
-// 测试连接 / 重启 of one MCP server the Host manages, shared by the
+// Test connection / Restart of one MCP server the Host manages, shared by the
 // connectors list and a custom server's page.
 
 import 'dart:async';

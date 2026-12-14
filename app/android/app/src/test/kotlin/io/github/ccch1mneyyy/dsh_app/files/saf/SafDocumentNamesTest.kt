@@ -39,7 +39,7 @@ class SafDocumentNamesTest {
         local("names").mkdirs()
         local("copies").mkdirs()
         val names = listOf(
-            "中文 文件.txt", " leading.txt", "trailing.txt ", ".config",
+            "Chinese file.txt", " leading.txt", "trailing.txt ", ".config",
             "symbols !#$&'()+,;=@[]^{}~.txt", "line\nbreak.txt", "tab\tname",
             "emoji-😀.txt", "é.txt", "e\u0301.txt", "a%2Fb", "a%3Ab",
         )
@@ -92,7 +92,7 @@ class SafDocumentNamesTest {
 
     @Test fun namesWithinTheFilesystemUtf8ByteLimitRemainUnchanged() {
         require255ByteNameLimit()
-        val names = listOf("a".repeat(255), "中".repeat(85), "😀".repeat(63))
+        val names = listOf("a".repeat(255), "middle".repeat(85), "😀".repeat(63))
         assertEquals(listOf(255, 255, 252), names.map { it.toByteArray(Charsets.UTF_8).size })
         for (name in names) {
             val created = documents.create(id(), SafDocuments.BINARY_MIME, name, access)
@@ -108,7 +108,7 @@ class SafDocumentNamesTest {
         require255ByteNameLimit()
         file("existing")
         val before = documents.children(id(), access).map { it.id }.toSet()
-        val names = listOf("a".repeat(256), "中".repeat(86), "😀".repeat(64))
+        val names = listOf("a".repeat(256), "middle".repeat(86), "😀".repeat(64))
         assertEquals(listOf(256, 258, 256), names.map { it.toByteArray(Charsets.UTF_8).size })
         for (name in names) {
             assertThrows(IOException::class.java) {

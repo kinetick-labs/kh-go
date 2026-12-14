@@ -24,10 +24,10 @@ function globRule(pattern, ignoreFile = false) {
     let out = '';
     while (i < pattern.length) {
       const char = pattern[i++];
-      if (char === '}') { if (!inBrace) throw new Error('rg: error parsing glob: 有未配对的 }'); i--; break; }
+      if (char === '}') { if (!inBrace) throw new Error('rg: error parsing glob: unmatched }'); i--; break; }
       if (char === ',' && inBrace) { i--; break; }
       if (char === '\\') {
-        if (i === pattern.length) throw new Error('rg: error parsing glob: 有不完整的转义');
+        if (i === pattern.length) throw new Error('rg: error parsing glob: incomplete escape');
         out += escape(pattern[i++]);
       } else if (char === '*') {
         const before = i - 2;
@@ -50,14 +50,14 @@ function globRule(pattern, ignoreFile = false) {
           else if (c === '[' || c === '^') cls += '\\' + c;
           else cls += c;
         }
-        if (!closed) throw new Error('rg: error parsing glob: 有未闭合的字符类');
+        if (!closed) throw new Error('rg: error parsing glob: unclosed character class');
         out += '[' + cls + ']';
       } else if (char === '{') {
         const parts = [];
         while (true) {
           parts.push(sequence(true));
           if (pattern[i] === '}') { i++; break; }
-          if (pattern[i] !== ',') throw new Error('rg: error parsing glob: 有未闭合的花括号');
+          if (pattern[i] !== ',') throw new Error('rg: error parsing glob: unclosed brace');
           i++;
         }
         out += '(?:' + parts.join('|') + ')';
@@ -103,9 +103,9 @@ export async function selectRgFiles(ctx, options, globs, roots, sortByPath = fal
   const contexts = new Map(), result = [], diagnostics = [];
   const diagnostic = error => diagnostics.push(rgDiagnostic(error));
   let visited = 0;
-  const checkpoint = () => { if (++visited > ctx.limits.maxGlobOperations) throw new SelectionLimitError(`遍历检查超过鸿蒙本机上限（${ctx.limits.maxGlobOperations}）；结果不完整`); };
+  const checkpoint = () => { if (++visited > ctx.limits.maxGlobOperations) throw new SelectionLimitError(`Traversal check exceeded the HarmonyOS local limit (${ctx.limits.maxGlobOperations}); results are incomplete`); };
   const admit = path => {
-    if (result.length >= ctx.limits.maxArrayElements) throw new SelectionLimitError(`候选文件数超过鸿蒙本机上限（${ctx.limits.maxArrayElements}）；结果不完整`);
+    if (result.length >= ctx.limits.maxArrayElements) throw new SelectionLimitError(`The number of candidate files exceeds the HarmonyOS local limit (${ctx.limits.maxArrayElements}); results are incomplete`);
     result.push(path);
   };
   async function readRules(base, name) {
@@ -122,7 +122,7 @@ export async function selectRgFiles(ctx, options, globs, roots, sortByPath = fal
     if (!noIgnore) {
       if (await ctx.fs.exists(join(base, '.git'))) {
         const stat = await ctx.fs.stat(join(base, '.git'));
-        if (!stat.isDirectory && !stat.isFile) throw new Error('rg: .git 不是普通文件或目录');
+        if (!stat.isDirectory && !stat.isFile) throw new Error('rg:.git is not a regular file or directory');
         value.repo = true;
         // Worktree/submodule gitdir can lie outside the authorized workspace.
         // A .git file starts a repository boundary; do not follow its pointer.

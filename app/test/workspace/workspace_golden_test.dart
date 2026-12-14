@@ -68,14 +68,14 @@ void main() {
 
   goldenBoth(
     'directory_locations',
-    () => _Launcher((context) => showDirectoryPicker(context, title: '添加工作区', confirmLabel: '添加')),
+    () => _Launcher((context) => showDirectoryPicker(context, title: 'Add workspace', confirmLabel: 'Add')),
     overrides: () => workspaceOverrides(sampleWorkspaceHost()),
     before: _open,
   );
 
   goldenBoth(
     'directory_browser',
-    () => const DirectoryBrowserPage(start: '/root/code', confirmLabel: '添加'),
+    () => const DirectoryBrowserPage(start: '/root/code', confirmLabel: 'Add'),
     overrides: () => workspaceOverrides(sampleWorkspaceHost()),
     before: _settle,
   );

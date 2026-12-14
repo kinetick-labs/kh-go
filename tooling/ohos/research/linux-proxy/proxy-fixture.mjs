@@ -29,7 +29,7 @@ export async function createProxyFixtures({ directory, openssl = '/usr/bin/opens
     env: { PATH: '/usr/bin:/bin', HOME: directory, TMPDIR: directory, LANG: 'C' } }); }
     catch { throw fixedError('ERR_PROXY_FIXTURE_CERTIFICATE'); } };
   execute(['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', caKey, '-out', ca,
-    '-days', '1', '-subj', '/CN=DSH-Proxy-Research-CA']);
+    '-days', '1', '-subj', '/CN=KH Go-Proxy-Research-CA']);
   execute(['req', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', csr, '-subj', '/CN=' + target]);
   execute(['x509', '-req', '-in', csr, '-CA', ca, '-CAkey', caKey, '-CAcreateserial', '-out', cert,
     '-days', '1', '-extfile', extensions]);

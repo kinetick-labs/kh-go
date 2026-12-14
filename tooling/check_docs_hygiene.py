@@ -81,15 +81,14 @@ HASH_LOCKED_DOCS = frozenset({
 })
 
 FORBIDDEN_PRIVATE_PHRASES = (
-    "这台开发机是手机",
+    "This development machine is a phone",
     "DEVICE_TEST_PROGRESS",
-    "见 `AGENTS.local.md`",
-    "见 AGENTS.local.md",
-    "（`AGENTS.local.md`）",
+    "See `AGENTS.local.md`",
+    "See AGENTS.local.md",
     "(`AGENTS.local.md`)",
     "(AGENTS.local.md)",
-    "本机（手机）",
-    "本机禁止全量",
+    "This device (phone)",
+    "Full sync prohibited on this device",
 )
 
 SOURCE_SCAN_ROOTS = (
@@ -661,7 +660,7 @@ def check_private_residue(repo_root: Path) -> list[Violation]:
         text = _read_text(md_file)
         for lineno, line in enumerate(text.splitlines(), 1):
             for phrase in FORBIDDEN_PRIVATE_PHRASES:
-                if phrase in line:
+                if phrase.lower() in line.lower():
                     violations.append(Violation(
                         rel, lineno, "private-residue",
                         f"private dev-machine residue `{phrase}` found in tracked doc",

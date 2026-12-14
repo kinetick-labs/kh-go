@@ -16,7 +16,7 @@ const plain = value => value && typeof value === 'object' && !Array.isArray(valu
 const bounded = (value, limit, nul = false) => typeof value === 'string' && Buffer.byteLength(value) <= limit && (nul || !value.includes('\0'));
 // A routed command that cannot run ends with this shell status and message.
 const routed = (exitCode, code, message) => Object.assign(new Error(message), { code, exitCode });
-const settings = '设置 · 能力 · Linux 环境';
+const settings = 'Settings · Capabilities · Linux environment';
 const emptyOutput = () => ({ encoding: 'base64', data: '', totalBytes: 0, retainedBytes: 0, truncated: false });
 const output = collector => {
   if (!collector) return emptyOutput();
@@ -209,7 +209,7 @@ export class LinuxControl {
     } finally { this.#installSettled = true; }
   }
   /**
-   * The explicit 重新安装 Linux: deletes the retained instance, for one that
+   * The explicit Reinstall Linux: deletes the retained instance, for one that
    * openLinuxInstance refuses to resume. Only while Linux is off (or its
    * install has settled as failed), nothing is in flight, and an owner of
    * this process, if any, never created a VM and is confirmed retired; one
@@ -277,22 +277,22 @@ export class LinuxControl {
       signal?.throwIfAborted();
       const status = this.status(), busy = (this.#job && this.#job.state !== 'settled') || this.#routed;
       if (status.admission && !busy) break;
-      if (!status.enabled && !this.#closing) throw routed(127, 'ERR_OHOS_LINUX_DISABLED', `Linux 环境未开启：请在 ${settings} 中打开后重试。`);
+      if (!status.enabled && !this.#closing) throw routed(127, 'ERR_OHOS_LINUX_DISABLED', `The Linux environment is not enabled: enable it in ${settings} and try again.`);
       if (!status.admission) {
         if (status.state === 'installing' && this.#owner?.bootMode === 'install') {
-          throw routed(127, 'ERR_OHOS_LINUX_INSTALLING', `Linux 环境正在首次安装，完成后重试；进度见 ${settings}。`);
+          throw routed(127, 'ERR_OHOS_LINUX_INSTALLING', `The Linux environment is installing for the first time; retry after it completes. See ${settings} for progress.`);
         }
         if (status.state !== 'installing' || performance.now() >= resumeBy) {
-          throw routed(127, 'ERR_OHOS_LINUX_UNAVAILABLE', `Linux 环境当前不可用（${status.state}${status.lastErrorCode ? '，' + status.lastErrorCode : ''}）：请在 ${settings} 查看，必要时重启 App。`);
+          throw routed(127, 'ERR_OHOS_LINUX_UNAVAILABLE', `The Linux environment is currently unavailable (${status.state}${status.lastErrorCode ? ',' + status.lastErrorCode : ''}): check ${settings}; restart the app if necessary.`);
         }
       } else if (performance.now() >= busyBy) {
-        throw routed(126, 'ERR_OHOS_LINUX_BUSY', `Linux 环境同一时间只运行一个命令，现在被 ${this.#routed?.label ?? '另一个命令'} 占用；请等它结束后重试。`);
+        throw routed(126, 'ERR_OHOS_LINUX_BUSY', `The Linux environment runs only one command at a time; it is currently occupied by ${this.#routed?.label ?? 'Another command'}. Wait for it to finish and retry.`);
       }
       await delay(100, undefined, { signal });
     }
     let env;
     try { env = this.#proxy.forRequest(withoutInheritedProxy(spec.env)).environment; }
-    catch (cause) { throw routed(126, codeOf(cause), `命令自带的代理变量与 ${settings} 的代理设置冲突；去掉它们，或把代理改回“继承”。`); }
+    catch (cause) { throw routed(126, codeOf(cause), `The command's own proxy variables conflict with the proxy settings in ${settings}; remove them, or change the proxy back to “Inherit”.`); }
     const handle = this.#backend.spawn({ ...spec, env });
     const job = this.#routed = { handle, label };
     handle.done.catch(() => {}).finally(() => { if (this.#routed === job) this.#routed = null; });

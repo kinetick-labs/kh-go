@@ -434,7 +434,7 @@ void main() {
       expect(harness.client.creates.last.requestId, first.requestId);
       await harness.controller.requestPendingAbandonment();
       await harness.controller.confirmPendingAbandonment(harness.state.abandonOffer!);
-      expect(harness.controller.setInput(harness.state.input.copyWith(titleZh: '重新整理的小猫', rightsConfirmed: true)), isTrue);
+      expect(harness.controller.setInput(harness.state.input.copyWith(titleZh: 'Rearranged kitten', rightsConfirmed: true)), isTrue);
       await harness.controller.prepare();
       await harness.controller.submit();
       expect(harness.client.creates.last.requestId, isNot(first.requestId));

@@ -1,6 +1,6 @@
 // Exercise producer cleanup through the real bridge and WebSocket protocol. Each
 // case has its own Node process, without a handler for unhandled rejections. The
-// loader/context and authorization are fixtures; this does not boot a DSH Host.
+// loader/context and authorization are fixtures; this does not boot a KH Go Host.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';

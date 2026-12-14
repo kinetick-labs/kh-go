@@ -12,7 +12,7 @@ export class SecretStorageError extends Error {
 
 // These failures describe the service call, not invalid ciphertext or key material.
 class RetryableSecretStorageError extends SecretStorageError {
-  constructor() { super('secrets_unavailable', '系统安全密钥暂不可用，请重试。'); }
+  constructor() { super('secrets_unavailable', 'The system security key is temporarily unavailable. Try again.'); }
 }
 
 class SecretRecord {
@@ -26,7 +26,7 @@ class SecretRecord {
 export class SecretVault {
   private static tail: Promise<void> = Promise.resolve();
   private static durabilityWarned: boolean = false;
-  private static readonly alias: string = 'DSH.Go.Secrets.AES256.GCM.v1';
+  private static readonly alias: string = 'KH Go.Go.Secrets.AES256.GCM.v1';
   private static readonly chunkSize: number = 64 * 1024;
   private readonly filesDir: string;
   private readonly directory: string;
@@ -39,15 +39,15 @@ export class SecretVault {
   }
 
   private unreadable(): SecretStorageError {
-    return new SecretStorageError('secrets_unreadable', '已保存的凭据无法验证或读取，原加密数据未被覆盖。');
+    return new SecretStorageError('secrets_unreadable', 'The saved credentials cannot be verified or read; the original encrypted data was not overwritten.');
   }
 
   private unavailable(): SecretStorageError {
-    return new SecretStorageError('secrets_unavailable', '系统安全密钥暂不可用，请重试。');
+    return new SecretStorageError('secrets_unavailable', 'The system security key is temporarily unavailable. Try again.');
   }
 
   private keyUnusable(): SecretStorageError {
-    return new SecretStorageError('secrets_key_unusable', '本应用的系统密钥无法使用，需要清除后重新保存凭据。');
+    return new SecretStorageError('secrets_key_unusable', 'This app's system key is unavailable; clear it and save the credentials again.');
   }
 
   private queue<T>(operation: () => Promise<T>): Promise<T> {
@@ -55,12 +55,12 @@ export class SecretVault {
     SecretVault.tail = work.then((): void => {}, (): void => {});
     return work.catch((error: Error): T => {
       if (error instanceof SecretStorageError) throw error;
-      throw new SecretStorageError('secrets_io', '无法读写本机加密凭据，请重试。');
+      throw new SecretStorageError('secrets_io', 'Cannot read or write local encrypted credentials. Try again.');
     });
   }
 
   private header(): Uint8Array { return new Uint8Array([68, 83, 72, 83, 1, 0, 0, 0]); }
-  private aad(): Uint8Array { return new util.TextEncoder().encodeInto('DSH-Go private secrets vault v1'); }
+  private aad(): Uint8Array { return new util.TextEncoder().encodeInto('KH Go-Go private secrets vault v1'); }
 
   private generationParameters(): huks.HuksParam[] {
     return [
@@ -80,7 +80,7 @@ export class SecretVault {
     try {
       if (await this.hasKey()) return;
       if (existingCiphertext) {
-        throw new SecretStorageError('secrets_key_missing', '已保存的凭据缺少系统密钥，原加密数据已保留。');
+        throw new SecretStorageError('secrets_key_missing', 'The saved credentials are missing the system key; the original encrypted data has been retained.');
       }
       const generation: huks.HuksOptions = { properties: this.generationParameters() };
       try { await huks.generateKeyItem(SecretVault.alias, generation); }
@@ -301,7 +301,7 @@ export class SecretVault {
           const part = bytes.slice(offset, offset + SecretVault.chunkSize);
           const count = await fs.write(file.fd, part.buffer, { offset: offset });
           if (!Number.isSafeInteger(count) || count <= 0 || count > part.byteLength) {
-            throw new SecretStorageError('secrets_io', '加密凭据未完整保存，请重试。');
+            throw new SecretStorageError('secrets_io', 'The encrypted credential was not fully saved. Please try again.');
           }
           offset += count;
         }
@@ -353,7 +353,7 @@ export class SecretVault {
       try { await huks.deleteKeyItem(SecretVault.alias, options); }
       catch (error) {
         if ((error as BusinessError).code !== 12000011) {
-          throw new SecretStorageError('secrets_recovery_failed', '凭据恢复未完成，请重试以清理本应用的系统密钥。');
+          throw new SecretStorageError('secrets_recovery_failed', 'Credential recovery did not complete; retry to clean up this app's system key.');
         }
       }
     });

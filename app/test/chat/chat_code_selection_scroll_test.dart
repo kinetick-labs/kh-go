@@ -13,7 +13,7 @@ import 'support/harness.dart';
 import 'support/sample_chat.dart';
 
 final code = 'final selectedWord = ${List.generate(30, (i) => 'segment$i').join(' ')};\nreturn selectedWord;';
-final markdown = '代码示例。\n\n```dart\n$code\n```';
+final markdown = 'Code example.\n\n```dart\n$code\n```';
 
 Finder codeParagraph() => find.descendant(
   of: find.byType(CodeBlock),
@@ -98,7 +98,7 @@ Future<FocusNode> focusedInput(WidgetTester tester, {bool separateScope = false}
   final harness = ChatHarness(
     session: 's1',
     states: {
-      's1': ChatState(loading: false, items: [assistant(1, List.filled(45, '可滚动的回复内容。').join('\n\n'))]),
+      's1': ChatState(loading: false, items: [assistant(1, List.filled(45, 'Scrollable reply content.').join('\n\n'))]),
     },
   );
   const list = ChatList(sessionId: 's1', topInset: 24, bottomInset: 0);
@@ -168,14 +168,14 @@ void main() {
             builder: (context) => Center(
               child: TextButton(
                 onPressed: () => showSelectTextSheet(context, markdown, markdown: true),
-                child: const Text('打开'),
+                child: const Text('Open'),
               ),
             ),
           ),
         ),
       ),
     );
-    await tester.tap(find.text('打开'));
+    await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     await selectThenScroll(tester, 'sheet');
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));

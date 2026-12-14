@@ -1,5 +1,5 @@
-// 手机技能 (docs/design/phone-control.md): the skills page, a draft's
-// 收下 / 不要, and the draft card in the chat the task ran in.
+// Phone skills (docs/design/phone-control.md): the skills page, a draft's
+// Accept / Decline, and the draft card in the chat the task ran in.
 import 'dart:async';
 
 import 'package:dsh_app/phone/phone_skill.dart';
@@ -20,18 +20,18 @@ import 'harness.dart';
 import 'support.dart';
 
 const _sections = {
-  'entry': '打开微信',
-  'steps': '1. 进入对话\n2. 按住说话',
-  'pitfalls': '- 松手太快会取消',
-  'success': '对话里出现语音条',
-  'handoff': '找不到联系人时',
+  'entry': 'Open WeChat',
+  'steps': '1. Enter the conversation\n2. Hold to talk',
+  'pitfalls': '- Releasing too early will cancel',
+  'success': 'Voice message appears in conversation',
+  'handoff': 'When contact is not found',
 };
 
 Map<String, Object?> _skill({String state = 'trial', int uses = 0}) => {
   'name': 'phone-wechat-voice',
-  'display': '微信发语音',
-  'description': '在微信里给某人发语音消息',
-  'whenToUse': '用户要在微信里发语音时',
+  'display': 'Send voice on WeChat',
+  'description': 'Send a voice message to someone in WeChat',
+  'whenToUse': 'When the user wants to send voice messages in WeChat',
   'apps': ['com.tencent.mm'],
   'source': 'learned',
   'state': state,
@@ -45,9 +45,9 @@ Map<String, Object?> _skill({String state = 'trial', int uses = 0}) => {
 Map<String, Object?> _draft({String session = 'session-A'}) => {
   'id': 'd1',
   'name': 'phone-wechat-voice',
-  'display': '微信发语音',
-  'description': '在微信里给某人发语音消息',
-  'whenToUse': '用户要在微信里发语音时',
+  'display': 'Send voice on WeChat',
+  'description': 'Send a voice message to someone in WeChat',
+  'whenToUse': 'When the user wants to send voice messages in WeChat',
   'apps': ['com.tencent.mm'],
   'kind': 'new',
   'sections': _sections,
@@ -92,19 +92,19 @@ void main() {
     testWidgets('saved form sends only the edited field ($field)', (tester) async {
       final initial = _skill();
       final name = initial['name']! as String;
-      final native = FakePhoneNative()..results['skills.save'] = {...initial, 'description': '另一版的说明'};
+      final native = FakePhoneNative()..results['skills.save'] = {...initial, 'description': 'Description of another version'};
       await pumpPhone(tester, PhoneSkillEditPage.skill(skill: PhoneSkill.fromMap(initial)), native: native);
       if (field >= 0) {
         final input = find.byType(TextField).at(field);
         await tester.ensureVisible(input);
-        await tester.enterText(input, '  新内容  ');
+        await tester.enterText(input, '  New content ');
       }
       await tester.tap(find.byKey(const ValueKey('phone-skill-save')));
       await settlePhone(tester);
       expect(native.callsOf('skills.save').single.arguments, {
         'name': name,
-        if (field == 0) 'display': '新内容',
-        if (field == 4) 'sectionEdits': {'steps': '新内容'},
+        if (field == 0) 'display': 'New content',
+        if (field == 4) 'sectionEdits': {'steps': 'New content'},
       });
       expect(native.callsOf('skills.get'), isEmpty);
     });
@@ -120,7 +120,7 @@ void main() {
       ))), native: native);
       await tester.tap(find.text('Open skills'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('微信发语音'));
+      await tester.tap(find.text('Send voice on WeChat'));
       await tester.pumpAndSettle();
       final response = Completer<void>();
       var deletes = 0;
@@ -144,7 +144,7 @@ void main() {
       });
       await tester.tap(find.byKey(const ValueKey('phone-skill-delete')));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(TextButton, '删除'));
+      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
       await tester.pumpAndSettle();
       expect(deletes, 1);
       if (leave) {
@@ -162,11 +162,11 @@ void main() {
   testWidgets('draft editing still submits all five sections when accepted', (tester) async {
     final native = FakePhoneNative()..results['skills.accept'] = _skill();
     await pumpPhone(tester, PhoneSkillEditPage.draft(draft: PhoneSkillDraft.fromMap(_draft())), native: native);
-    await tester.enterText(find.byType(TextField).first, '新的起点');
+    await tester.enterText(find.byType(TextField).first, 'A new beginning');
     await tester.tap(find.byKey(const ValueKey('phone-skill-save')));
     await settlePhone(tester);
     expect(native.callsOf('skills.accept').single.arguments, {
-      'draftId': 'd1', 'edited': {..._sections, 'entry': '新的起点'},
+      'draftId': 'd1', 'edited': {..._sections, 'entry': 'A new beginning'},
     });
     expect(native.callsOf('skills.save'), isEmpty);
   });
@@ -194,7 +194,7 @@ void main() {
       await tester.tap(find.text('Open skills'));
       await tester.pumpAndSettle();
       if (saved) {
-        await tester.tap(find.text('微信发语音'));
+        await tester.tap(find.text('Send voice on WeChat'));
         await tester.pumpAndSettle();
       }
       await tester.tap(find.byKey(ValueKey(saved ? 'phone-skill-edit' : 'phone-skill-draft-edit')));
@@ -237,8 +237,8 @@ void main() {
       if (!staysInEditor) {
         expect(find.byType(saved ? PhoneSkillDetailPage : PhoneSkillsPage), findsOneWidget);
       }
-      final notice = fails ? '这项技能在你改的时候变了，这次修改没有覆盖它。回去重新看看。' :
-          saved ? '已保存' : '已收下「微信发语音」，先试用';
+      final notice = fails ? 'This skill changed while you were editing; this modification did not overwrite it. Go back and look again.' :
+          saved ? 'Saved' : 'Received "WeChat send voice"; try it first';
       expect(find.text(notice), timing == 'current' ? findsOneWidget : findsNothing);
       expect(changes, hasLength(1));
       expect(tester.takeException(), isNull);
@@ -256,10 +256,10 @@ void main() {
       await tester.tap(find.text('Open editor'));
       await tester.pumpAndSettle();
       final input = find.byType(TextField).at(saved ? 3 : 0);
-      if (saved) await tester.enterText(find.byType(TextField).first, '亲手改名');
-      await tester.enterText(input, '第');
+      if (saved) await tester.enterText(find.byType(TextField).first, 'Rename manually');
+      await tester.enterText(input, 'No.');
       tester.testTextInput.updateEditingValue(const TextEditingValue(
-        text: '第一次', selection: TextSelection.collapsed(offset: 3), composing: TextRange(start: 0, end: 3),
+        text: 'First time', selection: TextSelection.collapsed(offset: 3), composing: TextRange(start: 0, end: 3),
       ));
       await tester.pump();
       final requests = <MethodCall>[];
@@ -278,7 +278,7 @@ void main() {
       await tester.tap(save);
       expect(tester.testTextInput.hasAnyClients, isTrue);
       tester.testTextInput.updateEditingValue(const TextEditingValue(
-        text: '第二', selection: TextSelection.collapsed(offset: 2), composing: TextRange(start: 0, end: 2),
+        text: 'Second', selection: TextSelection.collapsed(offset: 2), composing: TextRange(start: 0, end: 2),
       ));
       await tester.pump();
       expect(tester.widget<TextField>(input).controller!.value.composing, const TextRange(start: 0, end: 2));
@@ -286,9 +286,9 @@ void main() {
       tester.testTextInput.enterText(_sections['entry']!);
       await tester.pump();
       expect(requests.single.method, saved ? 'skills.save' : 'skills.accept');
-      expect((requests.single.arguments as Map)[saved ? 'sectionEdits' : 'edited']['entry'], '第一次');
-      if (saved) expect((requests.single.arguments as Map)['display'], '亲手改名');
-      replies[0].complete({..._skill(), 'display': '后来改的名称', 'description': '另一处改的说明'});
+      expect((requests.single.arguments as Map)[saved ? 'sectionEdits' : 'edited']['entry'], 'First time');
+      if (saved) expect((requests.single.arguments as Map)['display'], 'Rename manually');
+      replies[0].complete({..._skill(), 'display': 'Name changed later', 'description': 'Description of another change'});
       await settlePhone(tester);
       await tester.pumpAndSettle();
       expect(find.byType(PhoneSkillEditPage), findsOneWidget);
@@ -303,10 +303,10 @@ void main() {
       replies[1].complete({'error': 'changed', 'detail': 'The skill changed.'});
       await settlePhone(tester);
       expect(find.byType(PhoneSkillEditPage), findsOneWidget);
-      await tester.enterText(input, '明确重试');
+      await tester.enterText(input, 'Retry explicitly');
       await tester.tap(save);
       await tester.pump();
-      expect(requests.last.arguments, {'name': _skill()['name'], 'sectionEdits': {'entry': '明确重试'}});
+      expect(requests.last.arguments, {'name': _skill()['name'], 'sectionEdits': {'entry': 'Retry explicitly'}});
       replies[2].complete(_skill());
       await tester.pumpAndSettle();
       expect(find.text('Open editor'), findsOneWidget);
@@ -315,16 +315,16 @@ void main() {
     });
   }
 
-  testWidgets('the page: 从做过的事里学 on by default, a learned skill with its state, turning learning off', (tester) async {
+  testWidgets('the page: Learn from what you have done on by default, a learned skill with its state, turning learning off', (tester) async {
     final native = FakePhoneNative()..skills['phone-wechat-voice'] = _skill(state: 'active', uses: 12);
     await pumpPhone(tester, const PhoneSkillsPage(), native: native);
-    expect(find.text('从做过的事里学'), findsOneWidget);
-    expect(find.text('微信发语音'), findsOneWidget);
-    expect(find.text('常用 · 用了 12 次'), findsOneWidget);
-    await tester.tap(find.text('从做过的事里学'));
+    expect(find.text('Learn from what was done'), findsOneWidget);
+    expect(find.text('Send voice on WeChat'), findsOneWidget);
+    expect(find.text('Frequently used · used 12 times'), findsOneWidget);
+    await tester.tap(find.text('Learn from what was done'));
     await settlePhone(tester);
     expect(native.learn, isFalse);
-    expect(find.text('关着时不再起草新技能，已收下的照常用'), findsOneWidget);
+    expect(find.text('When off, no new skills are drafted; those already accepted are still used as usual'), findsOneWidget);
   });
 
   testWidgets('adding a tied skill leaves the other rows in place', (tester) async {
@@ -382,7 +382,7 @@ void main() {
     expect(native.callsOf('skills.setEnabled').single.arguments, {'name': name, 'on': false});
     expect(native.callsOf('skills.list').length, reads + 1);
     expect(tester.widget<Switch>(toggle).value, isFalse);
-    expect(find.text('手机技能暂时用不了，稍后再试。'), findsOneWidget);
+    expect(find.text('Phone skills are temporarily unavailable, try again later.'), findsOneWidget);
   });
 
   for (final (host, selected) in [
@@ -419,18 +419,18 @@ void main() {
     });
   }
 
-  testWidgets('待确认: 收下 accepts the draft natively', (tester) async {
+  testWidgets('Pending confirmation: accept takes the draft natively', (tester) async {
     final native = FakePhoneNative()
       ..drafts['d1'] = _draft()
       ..results['skills.accept'] = _skill();
     await pumpPhone(tester, const PhoneSkillsPage(drafts: true), native: native);
-    expect(find.text('待确认 1'), findsOneWidget);
-    expect(find.text('DSH 学会了一个新做法'), findsOneWidget);
+    expect(find.text('Pending confirmation 1'), findsOneWidget);
+    expect(find.text('KH Go learned a new approach'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('phone-skill-draft-accept')));
     await settlePhone(tester);
     expect(native.calls.where((c) => c.method == 'skills.accept'), hasLength(1));
     expect(native.drafts, isEmpty);
-    expect(find.text('没有要确认的草稿'), findsOneWidget);
+    expect(find.text('No draft to confirm'), findsOneWidget);
   });
 
   for (final (error, expired, extraReads) in [('changed', true, 1), ('changed', false, 1), ('sensitive', false, 0)]) {
@@ -489,7 +489,7 @@ void main() {
       ),
       native: native,
     );
-    expect(find.text('微信发语音'), findsOneWidget);
+    expect(find.text('Send voice on WeChat'), findsOneWidget);
     expect(find.byType(PhoneSkillDraftCard), findsOneWidget);
   });
 
@@ -563,20 +563,20 @@ void main() {
       ),
       native: native,
     );
-    expect(find.text('微信发语音'), findsOneWidget);
-    expect(find.text('在微信里给某人发语音消息'), findsNothing);
+    expect(find.text('Send voice on WeChat'), findsOneWidget);
+    expect(find.text('Send a voice message to someone in WeChat'), findsNothing);
     expect(find.byKey(const ValueKey('phone-skill-draft-accept')), findsOneWidget);
 
     tester.view.resetViewInsets();
     await tester.pumpAndSettle();
-    expect(find.text('在微信里给某人发语音消息'), findsOneWidget);
+    expect(find.text('Send a voice message to someone in WeChat'), findsOneWidget);
   });
 
   for (final (presses, undo) in [(1, false), (1, true), (2, false), (2, true)]) {
     testWidgets('one discard decision per displayed draft (presses=$presses, undo=$undo)', (tester) async {
       final native = FakePhoneNative()
         ..drafts['d1'] = _draft()
-        ..drafts['d2'] = {..._draft(session: 'session-B'), 'id': 'd2', 'name': 'phone-read-calendar', 'display': '另一份草稿'};
+        ..drafts['d2'] = {..._draft(session: 'session-B'), 'id': 'd2', 'name': 'phone-read-calendar', 'display': 'Another draft'};
       final session = ValueNotifier('session-A');
       addTearDown(session.dispose);
       await pumpPhone(
@@ -596,9 +596,9 @@ void main() {
       expect(native.callsOf('skills.discard'), isEmpty);
       session.value = 'session-B';
       await settlePhone(tester);
-      expect(find.text('另一份草稿'), findsOneWidget);
+      expect(find.text('Another draft'), findsOneWidget);
       if (undo) {
-        await tester.tap(find.text('撤销'));
+        await tester.tap(find.text('Undo'));
         await tester.pumpAndSettle();
       }
       // Drive both potential windows, including their enter and exit animations.
@@ -608,7 +608,7 @@ void main() {
       }
       expect([for (final call in native.callsOf('skills.discard')) call.arguments], undo ? [] : [{'draftId': 'd1'}]);
       expect(native.drafts.keys, unorderedEquals(undo ? ['d1', 'd2'] : ['d2']));
-      expect(find.text('另一份草稿'), findsOneWidget);
+      expect(find.text('Another draft'), findsOneWidget);
       session.value = 'session-A';
       await settlePhone(tester);
       expect(find.byType(PhoneSkillDraftCard), undo ? findsOneWidget : findsNothing);
@@ -634,7 +634,7 @@ void main() {
     native.pushSkill({
       'type': 'skillOutcome',
       'name': 'phone-wechat-voice',
-      'display': '微信发语音',
+      'display': 'Send voice on WeChat',
       'state': 'active',
       'change': 'promoted',
       'from': {'sessionId': 'session-A', 'taskId': 7},
@@ -667,7 +667,7 @@ void main() {
     expect(native.callsOf('skills.list'), isEmpty);
     await tester.tap(find.byKey(const ValueKey('open-skills')));
     await tester.pumpAndSettle();
-    expect(find.text('没有要确认的草稿'), findsOneWidget);
+    expect(find.text('No draft to confirm'), findsOneWidget);
     final reads = native.callsOf('skills.list').length;
     expect(reads, 1);
     Navigator.of(tester.element(find.byType(PhoneSkillsPage))).pop();
@@ -677,7 +677,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('open-skills')));
     await tester.pumpAndSettle();
     expect(native.callsOf('skills.list').length, reads + 1);
-    expect(find.text('待确认 1'), findsOneWidget);
+    expect(find.text('Pending confirmation 1'), findsOneWidget);
     expect(find.byType(PhoneSkillDraftCard), findsOneWidget);
   });
 
@@ -708,7 +708,7 @@ void main() {
       native.pushSkill({
         'type': 'skillOutcome',
         'name': 'phone-wechat-voice',
-        'display': '微信发语音',
+        'display': 'Send voice on WeChat',
         'state': 'suspended',
         'change': 'suspended',
         'from': {'sessionId': 'session-A', 'taskId': 7},
@@ -717,7 +717,7 @@ void main() {
       inChat.value = false;
       await tester.pumpAndSettle();
       expect(banner.mounted, isFalse);
-      await tester.tap(find.text('恢复'));
+      await tester.tap(find.text('Restore'));
       await settlePhone(tester);
       if (disposeScope) {
         expect(native.callsOf('skills.setEnabled'), isEmpty);
@@ -726,7 +726,7 @@ void main() {
       }
       expect(native.callsOf('skills.setEnabled').single.arguments, {'name': 'phone-wechat-voice', 'on': true});
       expect(native.skills['phone-wechat-voice']!['state'], refused ? 'suspended' : 'active');
-      expect(find.text('这项技能在你改的时候变了，这次修改没有覆盖它。回去重新看看。'), refused ? findsOneWidget : findsNothing);
+      expect(find.text('This skill changed while you were editing; this modification did not overwrite it. Go back and look again.'), refused ? findsOneWidget : findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

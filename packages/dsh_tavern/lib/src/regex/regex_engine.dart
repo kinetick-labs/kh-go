@@ -121,7 +121,7 @@ final class _RegexReplacement {
     final cached = _captureReferences;
     var bytes = cached?.bytes ?? 0;
     if (bytes > maximum) {
-      throw const _DisplayLimit('capture-limit', '捕获引用描述超过内部传输上限。');
+      throw const _DisplayLimit('capture-limit', 'Captured reference description exceeds the internal transfer limit.');
     }
     if (cached != null) return cached.keys;
     final keys = <String>{};
@@ -130,7 +130,7 @@ final class _RegexReplacement {
       if (!keys.add(key)) continue;
       bytes += regexUtf8Length(key, stopAfter: maximum - bytes - 16) + 16;
       if (bytes > maximum) {
-        throw const _DisplayLimit('capture-limit', '捕获引用描述超过内部传输上限。');
+        throw const _DisplayLimit('capture-limit', 'Captured reference description exceeds the internal transfer limit.');
       }
     }
     final result = keys.toList();
@@ -311,7 +311,7 @@ final class RegexEngine {
           ruleName: '',
           ruleIndex: -1,
           reason: 'input-limit',
-          message: '显示原文超过保护上限，返回原文。',
+          message: 'Displayed original text exceeds the protection limit; returning the original text.',
         ),
       );
       return finish();
@@ -337,12 +337,12 @@ final class RegexEngine {
       if ((min != null && min > 0) || limit.max != null) depthLimits.add(limit);
       if (!limit.allows(depth)) continue;
       if (!script._valid) {
-        warn(script, index, 'invalid-script', '正则条目的已知字段类型不兼容，已跳过。');
+        warn(script, index, 'invalid-script', 'A known field type of the regex entry is incompatible; skipped.');
         continue;
       }
       if (script.findRegex.isEmpty) continue;
       if (rules >= limits.maxRules) {
-        warn(script, index, 'rule-limit', '本次显示已达规则上限，后续规则跳过。');
+        warn(script, index, 'rule-limit', 'This display has reached the rule limit; subsequent rules are skipped.');
         break;
       }
       rules++;
@@ -367,7 +367,7 @@ final class RegexEngine {
           return finish(cancelled: true);
         }
         if (captures.compilation.status != RegexCompileStatus.compatible || captures.skipped) {
-          warn(script, index, captures.code ?? 'incompatible-pattern', captures.message ?? '正则不兼容或暂不可执行，已跳过。');
+          warn(script, index, captures.code ?? 'incompatible-pattern', captures.message ?? 'Regex is incompatible or temporarily unavailable; skipped.');
           continue;
         }
         if (captures.code == 'literal-fallback') {
@@ -383,7 +383,7 @@ final class RegexEngine {
           }
           output.add(result.substring(previousEnd, match.start));
           if (replacements >= limits.maxReplacements) {
-            throw const _DisplayLimit('replacement-limit', '本次显示累计替换已达上限。');
+            throw const _DisplayLimit('replacement-limit', 'Cumulative replacements for this display have reached the limit.');
           }
           // Attempted replacements also count when a later macro/output check
           // fails. Effects already run remain in the detached display context.
@@ -406,7 +406,7 @@ final class RegexEngine {
       } on _DisplayLimit catch (error) {
         warn(script, index, error.code, error.message);
       } catch (_) {
-        warn(script, index, 'replacement-error', '显示规则的宏或替换失败，保留前一条规则的文本。');
+        warn(script, index, 'replacement-error', 'A display rule macro or replacement failed; keep the previous rule's text.');
       }
     }
     return finish();
@@ -419,14 +419,14 @@ final class RegexEngine {
       return const RegexCompileResult(
         status: RegexCompileStatus.incompatible,
         code: 'invalid-script',
-        message: '正则条目的已知字段类型不兼容。',
+        message: 'Known field types of the regex entry are incompatible.',
       );
     }
     if (script.substituteRegex == 1 || script.substituteRegex == 2) {
       return const RegexCompileResult(
         status: RegexCompileStatus.skipped,
         code: 'runtime-check',
-        message: '模式依赖运行时宏，执行时再受控编译。',
+        message: 'The pattern depends on runtime macros and is compiled under control at execution time.',
       );
     }
     return executor.compile(script.findRegex);
@@ -741,7 +741,7 @@ final class _BoundedText {
     final correction = joinsPair ? 2 : 0;
     final size = regexUtf8Length(text, stopAfter: maximum - _bytes + correction) - correction;
     if (_bytes + size > maximum) {
-      throw const _DisplayLimit('output-limit', '规则输出超过保护上限，保留前一条规则的文本。');
+      throw const _DisplayLimit('output-limit', 'Rule output exceeded the guard limit; the previous rule's text is kept.');
     }
     _bytes += size;
     _buffer.write(text);

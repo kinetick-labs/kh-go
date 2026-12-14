@@ -3,7 +3,7 @@
 /// `schedule_create` selector the creation request carries, the bundle that
 /// declares a preset, and `agentPresets/select`.
 ///
-/// Verified against DSH 0.2.1-rc.2 (`@deepseek-ai/dsh-schedule` update and
+/// Verified against KH Go 0.2.1-rc.2 (`@deepseek-ai/dsh-schedule` update and
 /// create validators, `dsh-agent-preset-registry` Remote typings,
 /// `dsh-plugin-manager` `listBundles`) and a throwaway `dsh web`.
 ///
@@ -198,7 +198,7 @@ extension EditorsApi on DshClient {
   }
 
   /// `agentPresets/select`: switches a blank session's preset (how the
-  /// official creator entry turns a new conversation into 创造模式).
+  /// official creator entry turns a new conversation into Create mode).
   Future<String> selectAgentPreset(String sessionId, String preset) async {
     final value = await rpc.call('agentPresets/select', {'agentId': sessionId, 'agentPreset': preset});
     return asString(value) ?? preset;

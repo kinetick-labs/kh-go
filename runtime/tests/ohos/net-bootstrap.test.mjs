@@ -28,13 +28,13 @@ async function run(name, mode) {
 }
 
 for (const mode of ['jit', 'strict']) {
-  test(`${mode}: actual DSH argv entry primes a safe default before policy installation and disposal`, async () => {
+  test(`${mode}: actual KH Go argv entry primes a safe default before policy installation and disposal`, async () => {
     assert.deepEqual(await run('fresh', mode), { beforeEntry: true, restoredSame: true, external: 'ok', native: 'ok' });
   });
   test(`${mode}: custom dispatcher installed after the owned base survives repeat bootstrap and disposal`, async () => {
     assert.deepEqual(await run('custom', mode), { beforeEntry: true, restoredSame: true, repeatedPreserved: true, external: 'ok', native: 'ok', customCalls: 2 });
   });
-  test(`${mode}: a real Worker inherits the DSH preload without interpreting its own entry as the CLI`, async () => {
+  test(`${mode}: a real Worker inherits the KH Go preload without interpreting its own entry as the CLI`, async () => {
     assert.deepEqual(await run('worker', mode), { body: 'ok', installed: true, hasDshApi: false, simulated: true, workerEntry: true, exitCode: 0, beforeEntry: true });
   });
   for (const name of ['cached-default', 'cached-explicit', 'esm-cached']) test(`${mode}: ${name} causes a startup-order error without replacing the existing dispatcher`, async () => {
@@ -46,7 +46,7 @@ for (const mode of ['jit', 'strict']) {
   test(`${mode}: an unrelated main entry fails before changing fetch or loading Undici`, async () => {
     assert.deepEqual(await run('wrong-entry', mode), { code: 'ERR_OHOS_NET_DSH_ENTRY', fetchSame: true, externalUndiciLoaded: false });
   });
-  test(`${mode}: Android with the obsolete environment variable does not install the DSH bootstrap`, async () => {
+  test(`${mode}: Android with the obsolete environment variable does not install the KH Go bootstrap`, async () => {
     assert.deepEqual(await run('android-env', mode), { fetchSame: true, networkInstalled: false, externalUndiciLoaded: false });
   });
 }

@@ -17,13 +17,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'golden_harness.dart';
 
 List<Widget> _rows() => [
-  const PageSectionLabel('常用'),
+  const PageSectionLabel('Common'),
   SheetGroup(
     children: [
       for (final (icon, title) in const [
-        (AppIcons.automation, '自动化'),
-        (AppIcons.history, '后台任务'),
-        (AppIcons.plugin, '插件'),
+        (AppIcons.automation, 'Automation'),
+        (AppIcons.history, 'Background tasks'),
+        (AppIcons.plugin, 'Plugin'),
       ])
         // Plain rows: ListTile's theme style has no font family, which the
         // test renderer draws as boxes.
@@ -47,12 +47,12 @@ List<Widget> _rows() => [
 void _noop() {}
 
 void main() {
-  goldenBoth('page_large_title', () => AppPage.list(title: '全部功能', children: _rows()));
+  goldenBoth('page_large_title', () => AppPage.list(title: 'All features', children: _rows()));
 
   goldenBoth(
     'page_hero',
     () => AppPage(
-      title: '引擎',
+      title: 'Engine',
       hero: PageHero(
         leading: SizedBox.square(
           dimension: 56,
@@ -66,15 +66,15 @@ void main() {
             ),
           ),
         ),
-        title: '本机引擎',
+        title: 'Local engine',
         subtitle: const Row(
           children: [
             StatusDot(tone: StatusTone.ok, size: 7),
             SizedBox(width: 6),
-            Text('运行中 · DSH 0.2.1'),
+            Text('Running · KH Go 0.2.1'),
           ],
         ),
-        stats: const [('2 小时', '已运行'), ('34', '对话'), ('1.2 GB', '占用')],
+        stats: const [('2 hours', 'Ran'), ('34', 'Dialogue'), ('1.2 GB', 'Usage')],
       ),
       slivers: [SliverList.list(children: _rows())],
     ),
@@ -84,8 +84,8 @@ void main() {
   goldenBoth(
     'page_hero_scrolled',
     () => AppPage(
-      title: '引擎',
-      hero: const PageHero(title: '本机引擎', subtitle: Text('运行中'), stats: [('2 小时', '已运行'), ('34', '对话')]),
+      title: 'Engine',
+      hero: const PageHero(title: 'Local engine', subtitle: Text('Running'), stats: [('2 hours', 'Ran'), ('34', 'Dialogue')]),
       slivers: [
         SliverList.list(children: [for (var i = 0; i < 4; i++) ..._rows()]),
       ],
@@ -109,12 +109,12 @@ void main() {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const SheetHeader('切换主机'),
+                    const SheetHeader('Switch host'),
                     SheetGroup(
                       children: [
                         for (final (icon, title, on) in const [
-                          (AppIcons.thisPhone, '本机', true),
-                          (AppIcons.terminal, '电脑', false),
+                          (AppIcons.thisPhone, 'Local', true),
+                          (AppIcons.terminal, 'Computer', false),
                         ])
                           SizedBox(
                             height: 52,
@@ -159,18 +159,18 @@ void main() {
           children: [
             EmptyView(
               icon: AppIcons.time,
-              title: '还没有自动化任务',
-              message: '定时让 DSH 帮你跑一遍',
-              actionLabel: '新建',
+              title: 'No automation tasks yet',
+              message: 'Schedule KH Go to run it for you',
+              actionLabel: 'New',
               onAction: _noop,
             ),
             const SizedBox(height: 64),
             EmptyView(
               compact: true,
               icon: AppIcons.offline,
-              title: '对话列表加载失败',
-              message: '与主机的连接可能已断开',
-              actionLabel: '重试',
+              title: 'Failed to load conversation list',
+              message: 'The connection to the host may have been lost',
+              actionLabel: 'Retry',
               onAction: () {},
             ),
           ],

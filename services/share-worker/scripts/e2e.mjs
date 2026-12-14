@@ -61,7 +61,7 @@ export async function runSocial(base, { log = console.log } = {}) {
     const id = sha256(Buffer.concat([Buffer.from('dsh.fish.id.v1\n'), Buffer.from(signingKey, 'base64url')])).slice(0, 20);
     const payload = { schema: 'dsh.fish.card.v2', fishId: id, signingKey,
       publicKey: generateKeyPairSync('x25519').publicKey.export({ format: 'jwk' }).x,
-      fishName, ownerAlias: '', publicPersona: '远游', greetingLine: '你好', tags: [], whaleIsland: null, updatedAtMs: Date.now() };
+      fishName, ownerAlias: '', publicPersona: 'Roam', greetingLine: 'Hello', tags: [], whaleIsland: null, updatedAtMs: Date.now() };
     // This fixture has only scalar fields, an empty tags array, and a null island.
     const canonical = JSON.stringify(Object.fromEntries(Object.keys(payload).sort().map(key => [key, payload[key]])));
     const card = { ...payload, signature: sign(null, Buffer.from(canonical), privateKey).toString('base64url') };
@@ -78,7 +78,7 @@ export async function runSocial(base, { log = console.log } = {}) {
     };
     return { card, url, request };
   };
-  const fish = [identity('小汐'), identity('泡泡')];
+  const fish = [identity('Xiao Xi'), identity('Bubble')];
   const inbox = async (target) => (await checked(target.request('GET', 'mail'), 200, 'read mail')).json();
   const exchange = async (target, label) => {
     // Test opaque transport at the frame ceiling. Noise interoperability is
@@ -186,7 +186,7 @@ export async function run(base, { adminKey = null, log = console.log } = {}) {
   assert.match(homeCsp, /default-src 'none'/);
   assert.match(homeCsp, /frame-ancestors 'none'/);
   assert.doesNotMatch(homeCsp, /unsafe-eval/);
-  assert.match(await home.text(), /<title>DSH Go/);
+  assert.match(await home.text(), /<title>KH Go/);
   const shot = await fetch(`${base}/assets/features/01-local-engine.webp`);
   assert.equal(shot.status, 200);
   assert.equal(shot.headers.get('content-type'), 'image/webp');

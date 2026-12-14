@@ -24,12 +24,12 @@ dsh plugin --profile web add /absolute/path/to/my-plugin
 | On-device engine | The app's Terminal (a shell in the on-device environment) | `web` (the app starts the engine with it) |
 | Remote host | The host's own shell | The profile that host's `dsh` uses, usually `web` |
 
-- Hot installation was measured on DSH 0.2.2-rc.1 / 0.2.1-rc.2: `add` while `dsh web` runs, and the app receives the new manifest within seconds. Validate installation and hot reload on the actual 0.3 profile; the earlier measurements do not establish the new behavior.
+- Hot installation was measured on KH Go 0.2.2-rc.1 / 0.2.1-rc.2: `add` while `dsh web` runs, and the app receives the new manifest within seconds. Validate installation and hot reload on the actual 0.3 profile; the earlier measurements do not establish the new behavior.
 - What gets installed is **a link to the directory**: keep the directory.
 - Changed the `dshGo` manifest: the bridge re-reads `package.json` by modification time.
 - Changed code under `lib/`: restart the engine (on-device: the app's Engine page; dev machine: restart `dsh web`). Removing and re-adding does not reload code already loaded.
 - Uninstall: `dsh plugin --profile web remove <package name>`.
-- Declare the DSH versions you support in `engines.dsh` (e.g. `>=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0`); DSH refuses incompatible installs and says why.
+- Declare the KH Go versions you support in `engines.dsh` (e.g. `>=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0`); KH Go refuses incompatible installs and says why.
 
 ### Getting the folder into the on-device environment
 
@@ -52,8 +52,8 @@ The on-device engine runs in the app's own Linux environment (`/root` is home). 
 | 5 violations in a row | Degraded to the web version for this run; back after an engine restart or re-enabling the plugin |
 | No handler registered | That entry is greyed out (`ready: false`) |
 | A component the app does not know | A grey placeholder for that component; the rest draws |
-| DSH web UI | The official generic tool card; the other slots do not appear |
+| KH Go web UI | The official generic tool card; the other slots do not appear |
 
 ## One plugin, both UIs
 
-The `dshGo` manifest and `ctx.dshGo` only matter to the app; the DSH web UI ignores them. So a plugin can carry a web half (`dsh.client`) and a `dshGo` manifest at once: web UI on the web, native UI in the app.
+The `dshGo` manifest and `ctx.dshGo` only matter to the app; the KH Go web UI ignores them. So a plugin can carry a web half (`dsh.client`) and a `dshGo` manifest at once: web UI on the web, native UI in the app.

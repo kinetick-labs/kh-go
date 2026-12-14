@@ -58,8 +58,8 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   Future<(_ArchiveHost, ProviderContainer)> start(WidgetTester tester, {bool running = false}) async {
     final host = _ArchiveHost();
-    host.seedSession('s1', '归档测试', DateTime.now(), running: running);
-    host.seedWorkspace('/root/code', title: '项目', sessionIds: ['s1']);
+    host.seedSession('s1', 'Archive test', DateTime.now(), running: running);
+    host.seedWorkspace('/root/code', title: 'Project', sessionIds: ['s1']);
     host.pinned = ['s1'];
     final initialConnection = workspaceHost(host);
     usePhoneSurface(tester);
@@ -86,9 +86,9 @@ void main() {
   }
 
   Future<void> archive(WidgetTester tester) async {
-    await tester.longPress(find.widgetWithText(SessionTile, '归档测试'));
+    await tester.longPress(find.widgetWithText(SessionTile, 'Archive test'));
     await _settle(tester);
-    await tester.tap(find.text('归档'));
+    await tester.tap(find.text('Archive'));
     await _settle(tester);
   }
 
@@ -112,23 +112,23 @@ void main() {
       if (bulk) {
         container.read(drawerSelectionProvider.notifier).start('s1');
         await _settle(tester);
-        await tester.tap(find.text('归档'));
+        await tester.tap(find.text('Archive'));
         await _settle(tester);
       } else {
         await archive(tester);
       }
       expect(host.argsOf('workspace/archiveSession'), isEmpty);
-      expect(find.widgetWithText(SessionTile, '归档测试'), findsNothing);
-      expect(find.text(bulk ? '已归档 1 个对话' : '已归档「归档测试」'), findsOneWidget);
+      expect(find.widgetWithText(SessionTile, 'Archive test'), findsNothing);
+      expect(find.text(bulk ? 'Archived 1 conversation' : 'Archived "Archive test"'), findsOneWidget);
       expect(container.read(currentSessionProvider), isNull);
-      await tester.tap(find.widgetWithText(SnackBarAction, '撤销'));
+      await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
       await _settle(tester);
       await tester.pump(const Duration(seconds: 5));
       expect(host.argsOf('workspace/archiveSession'), isEmpty);
       expect(host.argsOf('workspace/unarchiveSession'), isEmpty);
       expect(container.read(currentSessionProvider), 's1');
       expect(host.pinned, ['s1']);
-      expect(find.widgetWithText(SessionTile, '归档测试'), findsOneWidget);
+      expect(find.widgetWithText(SessionTile, 'Archive test'), findsOneWidget);
     });
   }
 
@@ -293,7 +293,7 @@ void main() {
   }
 
   testWidgets('leaving the screen sends a waiting plan at once, and only once', (tester) async {
-    // The notice said 已归档 and its 撤销 leaves with the screen; the process
+    // The notice said Archived and its Undo leaves with the screen; the process
     // may be killed from recents before the window would have ended.
     final (host, container) = await start(tester);
     final p = plan(container, ['s1']);
@@ -314,21 +314,21 @@ void main() {
   testWidgets('a plan dropped by a reconnect says it was not archived and brings the row back', (tester) async {
     final (host, container) = await start(tester);
     await archive(tester);
-    expect(find.text('已归档「归档测试」'), findsOneWidget);
+    expect(find.text('Archived "Archive test"'), findsOneWidget);
     container.read(activeConnectionProvider).value!.client.mux.reconnect();
     await _settle(tester);
-    expect(find.text('没能归档，稍后再试'), findsOneWidget);
-    expect(find.widgetWithText(SnackBarAction, '撤销'), findsNothing);
-    expect(find.widgetWithText(SessionTile, '归档测试'), findsOneWidget);
+    expect(find.text('Could not archive. Try again later.'), findsOneWidget);
+    expect(find.widgetWithText(SnackBarAction, 'Undo'), findsNothing);
+    expect(find.widgetWithText(SessionTile, 'Archive test'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     await _settle(tester);
     expect(host.argsOf('workspace/archiveSession'), isEmpty);
   });
 
-  testWidgets('撤销 says nothing more', (tester) async {
+  testWidgets('Undo says nothing more', (tester) async {
     final (host, _) = await start(tester);
     await archive(tester);
-    await tester.tap(find.widgetWithText(SnackBarAction, '撤销'));
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
     await _settle(tester);
     await tester.pump(const Duration(seconds: 5));
     await _settle(tester);
@@ -398,22 +398,22 @@ void main() {
       expect(host.argsOf('workspace/archiveSession'), hasLength(1));
       await tester.longPress(find.widgetWithText(SessionTile, 'Second'));
       await _settle(tester);
-      await tester.tap(find.text('归档'));
+      await tester.tap(find.text('Archive'));
       await _settle(tester);
-      final oldUndo = tester.widget<SnackBarAction>(find.widgetWithText(SnackBarAction, '撤销')).onPressed;
+      final oldUndo = tester.widget<SnackBarAction>(find.widgetWithText(SnackBarAction, 'Undo')).onPressed;
       if (outcome == 'failure') host.failArchiveIds.add('s1');
       gate.complete();
       await _settle(tester);
-      expect(find.widgetWithText(SnackBarAction, '撤销'), findsOneWidget);
+      expect(find.widgetWithText(SnackBarAction, 'Undo'), findsOneWidget);
       if (outcome == 'third') {
         await tester.longPress(find.widgetWithText(SessionTile, 'Third'));
         await _settle(tester);
-        await tester.tap(find.text('归档'));
+        await tester.tap(find.text('Archive'));
         await _settle(tester);
-        expect(find.text('已归档「Third」'), findsOneWidget);
+        expect(find.text('Archived "Third" '), findsOneWidget);
         oldUndo(); // Second was sent when Third took the window.
         await tester.pump();
-        expect(find.widgetWithText(SnackBarAction, '撤销'), findsOneWidget);
+        expect(find.widgetWithText(SnackBarAction, 'Undo'), findsOneWidget);
       } else if (outcome == 'route') {
         final navigator = Navigator.of(tester.element(find.byType(HomeShell)));
         unawaited(navigator.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('new route')))));
@@ -436,12 +436,12 @@ void main() {
         expect(b.argsOf('workspace/archiveSession'), isEmpty);
         return;
       }
-      await tester.tap(find.widgetWithText(SnackBarAction, '撤销'));
+      await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
       await tester.pump(const Duration(seconds: 5));
       await _settle(tester);
       expect(host.argsOf('workspace/archiveSession'), hasLength(outcome == 'third' ? 2 : 1));
       expect(host.argsOf('workspace/unarchiveSession'), isEmpty);
-      if (outcome == 'failure') expect(find.text('没能归档，稍后再试'), findsOneWidget);
+      if (outcome == 'failure') expect(find.text('Could not archive. Try again later.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

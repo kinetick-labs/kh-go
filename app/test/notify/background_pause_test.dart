@@ -320,10 +320,10 @@ void main() {
       await tester.pumpWidget(app(true));
       await tester.pumpAndSettle();
       Navigator.of(tester.element(find.byType(BackgroundPauseHost)))
-          .push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('设置'))));
+          .push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('Settings'))));
       await tester.pumpAndSettle();
       expect(find.byType(BackgroundLinePill), findsNothing);
-      Navigator.of(tester.element(find.text('设置'))).pop();
+      Navigator.of(tester.element(find.text('Settings'))).pop();
       await tester.pumpAndSettle();
       expect(find.byType(BackgroundLinePill), findsOneWidget);
     });

@@ -24,10 +24,10 @@ class _Moving extends PreviewTavern {
   Future<List<TavernDeepSeekSession>> inspectDeepSeekExport(String zipPath) async {
     inspected = zipPath;
     return const [
-      TavernDeepSeekSession(id: 'long', title: '小满', messageCount: 4200),
+      TavernDeepSeekSession(id: 'long', title: 'Xiaoman', messageCount: 4200),
       TavernDeepSeekSession(
         id: 'here',
-        title: '旧的',
+        title: 'Old',
         messageCount: 900,
         imported: TavernDeepSeekImported(sessionId: 'here', characterId: 'c', chatId: 'k'),
       ),
@@ -43,7 +43,7 @@ class _Moving extends PreviewTavern {
 }
 
 void main() {
-  testWidgets('导入 › 从 DeepSeek 接回来 ticks the longest conversation and takes in what is ticked', (tester) async {
+  testWidgets('Import › Restore from DeepSeek ticks the longest conversation and takes in what is ticked', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(390, 844) * 2;
     tester.view.devicePixelRatio = 2;
@@ -72,13 +72,13 @@ void main() {
 
     expect(tavern.inspected, '/downloads/deepseek_data.zip');
     // The longest is ticked from the start; one tap would bring it over.
-    expect(find.text('接回来（1）'), findsOneWidget);
-    expect(find.text('已经接回来了，点开继续'), findsOneWidget);
-    expect(find.text('没有标题的对话'), findsOneWidget);
+    expect(find.text('Bring back (1)'), findsOneWidget);
+    expect(find.text('It has been reconnected; tap to continue'), findsOneWidget);
+    expect(find.text('Untitled conversation'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-deepseek-short')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('接回来（2）'));
+    await tester.tap(find.text('Bring back (2)'));
     await tester.pumpAndSettle();
     expect(tavern.taken, ['long', 'short']);
   });

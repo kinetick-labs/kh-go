@@ -31,13 +31,13 @@ export async function apply(ctx, config) {
   assert.deepEqual(fs.readdirSync(directory), [], 'fixture only initializes a new empty O0 workspace');
   const output = resolve(config.output);
   assert(!output.startsWith(directory + '/'), 'fixture report must be outside the Git work tree');
-  const externalFile = '仅快照可见.txt';
+  const externalFile = 'Visible only in snapshot.txt';
   fs.writeFileSync(join(directory, externalFile), 'before\n', { flag: 'wx' });
-  fs.writeFileSync(join(directory, '未改动.txt'), 'unchanged\n', { flag: 'wx' });
+  fs.writeFileSync(join(directory, 'Unchanged.txt'), 'unchanged\n', { flag: 'wx' });
   fs.writeFileSync(join(directory, '.gitignore'), 'ignored.txt\nignored-nested/\n', { flag: 'wx' });
   fs.writeFileSync(join(directory, 'ignored.txt'), 'ignored-before\n', { flag: 'wx' });
   await git.init({ fs, dir: directory, defaultBranch: 'main' });
-  for (const filepath of [externalFile, '未改动.txt', '.gitignore']) await git.add({ fs, dir: directory, filepath });
+  for (const filepath of [externalFile, 'Unchanged.txt', '.gitignore']) await git.add({ fs, dir: directory, filepath });
   await git.commit({ fs, dir: directory, message: 'O0 workspace snapshot fixture', author: { name: 'OHOS fixture', email: 'fixture@example.invalid', timestamp: 1, timezoneOffset: 0 } });
   const metadataBefore = gitState(join(directory, '.git'));
   // Prepare outside the worktree, then move in synchronously after baseline.
@@ -76,9 +76,9 @@ export async function apply(ctx, config) {
       assert.match(summary.snapshot?.after ?? '', /^[0-9a-f]{40}$/u, 'repository end snapshot is required');
       assert.notEqual(summary.snapshot.before, summary.snapshot.after);
       const index = summary.files.findIndex(file => file.path === externalFile);
-      assert(index >= 0, 'snapshot must include a mutation outside DSH file tools');
-      assert(summary.files.some(file => file.path === '中文 测试.txt'));
-      assert(!summary.files.some(file => file.path === 'ignored.txt' || file.path === '未改动.txt'));
+      assert(index >= 0, 'snapshot must include a mutation outside KH Go file tools');
+      assert(summary.files.some(file => file.path === 'Chinese test.txt'));
+      assert(!summary.files.some(file => file.path === 'ignored.txt' || file.path === 'Unchanged.txt'));
       assert(!summary.files.some(file => file.path === 'ignored-nested' || file.path.startsWith('ignored-nested/')),
         'an ignored nested repository arriving after baseline must not enter the snapshot');
       record.ignoredNestedArrivedAfterBaseline = changed;

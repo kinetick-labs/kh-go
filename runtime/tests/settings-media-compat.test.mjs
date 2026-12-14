@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
 
 test('settings root emits its narrow layout with a classic max-width query', {
-  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的引擎',
+  skip: !prefix && 'Please set DSH_PREFIX to point to the prepared engine',
 }, async () => {
   const registrations = [];
   const filename = join(resolve(prefix), 'node_modules/@deepseek-ai/dsh-client-ui-settings-general/lib/client.js');

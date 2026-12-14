@@ -2,8 +2,8 @@
   "name": "dsh-go-example-usage",
   "version": "0.1.0",
   "private": true,
-  "description": "DSH plugin example for the dsh-go app: token usage of this chat and today as a status strip and a native panel.",
-  "author": "DSH-TUI (ccch1mneyyy)",
+  "description": "KH Go plugin example for the dsh-go app: token usage of this chat and today as a status strip and a native panel.",
+  "author": "KH Go-TUI (ccch1mneyyy)",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
@@ -21,7 +21,7 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.js",
-    "check": "node ../../../sdk/plugin-kit/bin/check.mjs ."
+    "check": "node../../../sdk/plugin-kit/bin/check.mjs."
   },
   "dsh": {
     "bundle": {
@@ -30,14 +30,14 @@
   },
   "dshGo": {
     "v": 1,
-    "title": { "zh": "用量", "en": "Usage" },
+    "title": { "zh": "Usage", "en": "Usage" },
     "icon": "chart",
     "contributes": {
       "composer.strip": [
         { "id": "today", "icon": "chart", "panel": "usage" }
       ],
       "panels": [
-        { "id": "usage", "title": { "zh": "用量", "en": "Usage" }, "icon": "chart", "placement": ["session.tab", "features"] }
+        { "id": "usage", "title": { "zh": "Usage", "en": "Usage" }, "icon": "chart", "placement": ["session.tab", "features"] }
       ]
     }
   },

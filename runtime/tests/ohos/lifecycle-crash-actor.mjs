@@ -54,7 +54,7 @@ try {
       }
       await effect(label);
       await signalStage('effect', { label });
-      return [{ type: 'text', text: 'durable final ' + label + ' 中文' + (scenario === 'policy-spill' ? ' large complete output 中文'.repeat(2000) : '') }];
+      return [{ type: 'text', text: 'durable final ' + label + ' Chinese' + (scenario === 'policy-spill' ? ' large complete output Chinese'.repeat(2000) : '') }];
     }, { isConcurrencySafe: () => scenario === 'parallel' });
     if (scenario === 'search-spill') {
       const [{ LocalFileSystem }, { WorkingDirectoryService }, search, { default: subprocess }] = await Promise.all([
@@ -65,7 +65,7 @@ try {
       await fs.mkdir(join(root, 'temporary'), { mode: 0o700 });
       await f.ctx.plugin(subprocess, { workspaceRoots: [join(root, 'workspace')], temporaryRoot: join(root, 'temporary') });
       await f.ctx.plugin(search, { sampleOverCapGlobResults: false, globMaxResults: 1 });
-      await Promise.all(['一.txt', '二.txt', '三.txt'].map(name => fs.writeFile(join(root, 'workspace', name), name)));
+      await Promise.all(['one.txt', 'two.txt', 'three.txt'].map(name => fs.writeFile(join(root, 'workspace', name), name)));
       f.ctx.on('tools/execute', async (_exec, next) => { await effect('A'); return next(); });
       await owner.run([{ id: 'A', name: 'glob', arguments: { pattern: '*.txt' } }]);
     } else await owner.run((scenario === 'parallel' ? ['A', 'B'] : ['A']).map(label => ({ id: label, arguments: { label } })));

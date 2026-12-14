@@ -1,4 +1,4 @@
-// 连接器与 MCP (DSH 0.3): the official connectors (installed, switched and
+// Connectors and MCP (KH Go 0.3): the official connectors (installed, switched and
 // signed in here, official_connectors.dart), other accounts (connector_accounts
 // .dart), and the MCP servers the Host runs with how each is doing. Custom
 // servers (the profile's own rows) are added, edited, switched, removed and
@@ -85,7 +85,7 @@ class _ConnectorsPageState extends ConsumerState<ConnectorsPage> {
 
   DshClient? get _client => ref.read(activeConnectionProvider).value?.client;
 
-  /// An account's 「打开」: its plugin's sheet.
+  /// An account's "Open": its plugin's sheet.
   void _openPlugin(ConnectorAccount account) {
     final bundle = ref.read(installedPluginsProvider).value?.where((b) => b.name == account.packageName).firstOrNull;
     if (bundle != null) unawaited(showBundleSheet(context, bundle));

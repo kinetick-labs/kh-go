@@ -9,9 +9,9 @@ class SafHostPathsTest {
     private val paths = SafHostPaths(root)
 
     @Test fun normalGuestFilesAreRelativeToTheTrustedFilesDirectory() {
-        val plan = paths.plan(File(root, "root/workspace/中文 file"), SafHostAccess.WRITE)
+        val plan = paths.plan(File(root, "root/workspace/Chinese file"), SafHostAccess.WRITE)
         assertEquals(File("/app/files"), paths.base)
-        assertEquals(listOf("runtime", "rootfs", "root", "workspace", "中文 file"), plan.segments)
+        assertEquals(listOf("runtime", "rootfs", "root", "workspace", "Chinese file"), plan.segments)
         assertFalse(plan.pool)
     }
 

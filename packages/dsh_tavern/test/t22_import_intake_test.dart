@@ -175,7 +175,7 @@ void main() {
       'unknown': <Object?>[
         false,
         null,
-        {'bytes': '\uFEFF\r\n海'},
+        {'bytes': '\uFEFF\r\nsea'},
       ],
     };
     final envelope = <String, Object?>{
@@ -190,7 +190,7 @@ void main() {
   });
 
   test('each banned occurrence has an original UTF16 offset and CRLF aware line', () {
-    const value = '🙂海{{banned::one}}\r\n{{ BANNED : two }}\r{{banned}}';
+    const value = '🙂sea{{banned::one}}\r\n{{ BANNED: two }}\r{{banned}}';
     final report = _card({'first_mes': value});
     final issues = _code(report, 'macro-banned-no-effect');
     expect(issues, hasLength(3));
@@ -431,7 +431,7 @@ void main() {
   });
 
   test('CSS source positions survive masked comments and quoted declaration values', () {
-    const content = '🙂<style>/* 海 */\r\n.x { content: "#chat .mes {}"; }\n#chat .mes {color:red}</style>';
+    const content = 🙂<style>/* sea */\r\n.x { content: "#chat.mes {}"; }\n#chat.mes {color:red}</style>;
     final finding = _code(_card({'first_mes': content}), 'cross-message-style').single;
     expect(finding.offset, content.lastIndexOf('#chat .mes'));
     expect(finding.line, 3);

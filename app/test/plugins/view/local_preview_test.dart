@@ -55,7 +55,7 @@ void main() {
                         controller: scroll,
                         padding: const EdgeInsets.all(16),
                         child: PluginFrame(
-                          pluginName: locale.languageCode == 'en' ? 'Local preview' : '本地预览',
+                          pluginName: locale.languageCode == 'en' ? 'Local preview' : 'Local preview',
                           child: PluginView(
                             view: request['view'],
                             data: request['data'],

@@ -1,9 +1,9 @@
-// Switching 模式 (lib/state/app_mode_state.dart): the 模式 sheet, its key in
+// Switching Mode (lib/state/app_mode_state.dart): the Mode sheet, its key in
 // the drawer, and opening the startup mode on launch.
 //
-// 工作 is the home. 伙伴 and 酒馆 are full pages pushed over it, one at a
+// Work is the home. Companion and Tavern are full pages pushed over it, one at a
 // time: switching pops back to the home first, so back from a mode always
-// lands in 工作.
+// lands in Work.
 
 import 'dart:async';
 
@@ -25,11 +25,11 @@ import '../fx/waves/distortion_wave.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 
-/// The page of a mode other than 工作.
+/// The page of a mode other than Work.
 Widget appModePage(AppMode mode) => switch (mode) {
   AppMode.companion => const CompanionPage(sections: true),
   AppMode.tavern => const TavernHomePage(),
-  AppMode.work => throw ArgumentError.value(mode, 'mode', '工作 is the home, not a page'),
+  AppMode.work => throw ArgumentError.value(mode, 'mode', 'Work is the home, not a page'),
 };
 
 const _modeRoutePrefix = 'mode:';
@@ -65,8 +65,8 @@ void openAppMode(BuildContext context, AppMode mode) {
   );
 }
 
-/// 声音与触感 for arriving in [mode]: a swell over the switch's wind-up, then each mode its own
-/// beat — 工作 crisp, 伙伴小屋 a heartbeat, 酒馆 a mug set down on wood (lib/feel/feel_patterns.dart).
+/// Sound & Haptics for arriving in [mode]: a swell over the switch's wind-up, then each mode its own
+/// beat — Work crisp, Companion Cabin a heartbeat, Tavern a mug set down on wood (lib/feel/feel_patterns.dart).
 void feelAppMode(AppMode mode) => switch (mode) {
   AppMode.work => Feel.moment(Haptic.modeWork, Cue.modeWork),
   AppMode.companion => Feel.moment(Haptic.modeCompanion, Cue.modeCompanion),
@@ -85,7 +85,7 @@ IconData appModeIcon(AppMode mode) => switch (mode) {
   AppMode.tavern => AppIcons.tavern,
 };
 
-/// 模式: the three modes, [current] marked, and which one a launch opens in.
+/// Modes: the three modes, [current] marked, and which one a launch opens in.
 Future<void> showModeSheet(BuildContext context, {required AppMode current}) => showAppSheet<void>(
   context,
   isScrollControlled: true,
@@ -103,7 +103,7 @@ class ModeSheet extends ConsumerWidget {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final startup = ref.watch(appModeProvider.select((s) => s.startup));
-    // 精简模式 leaves out the modes put away; a launch into one of them opens 工作.
+    // Simplified mode leaves out the modes that are put away; a launch into one of them opens Work.
     final modes = ref.watch(slimModeProvider.select((s) => s.modes));
     String subtitle(AppMode mode) => switch (mode) {
       AppMode.work => l10n.modeWorkSubtitle,
@@ -144,7 +144,7 @@ class ModeSheet extends ConsumerWidget {
                         ),
                     ],
                   ),
-                  // 网页界面 is how the home looks rather than a fourth mode: one row
+                  // Web UI is how the home looks rather than a fourth mode: one row
                   // under them, so the drawer needs no key of its own for it.
                   SheetGroup(
                     margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
@@ -171,7 +171,7 @@ class ModeSheet extends ConsumerWidget {
                         tinted: false,
                         segments: [for (final mode in modes) PillSegment(mode, appModeShortLabel(l10n, mode))],
                         selected: modes.contains(startup) ? startup : AppMode.work,
-                        // 工作 stands in for a mode put away: tapping it makes it the choice.
+                        // Work stands in for a mode put away: tapping it makes it the choice.
                         onReselect: modes.contains(startup)
                             ? null
                             : (m) => unawaited(ref.read(appModeProvider.notifier).setStartup(m)),
@@ -197,7 +197,7 @@ String appModeShortLabel(L10n l10n, AppMode mode) => switch (mode) {
   AppMode.tavern => l10n.tavernTitle,
 };
 
-/// The drawer's key to 模式 (and from there to 网页界面).
+/// The drawer's key to Mode (and from there to Web interface).
 class ModeKey extends StatelessWidget {
   const ModeKey({super.key, this.current = AppMode.work, this.size = 36, this.tier = GlassTier.pill});
 
@@ -217,7 +217,7 @@ class ModeKey extends StatelessWidget {
 }
 
 /// Opens the startup mode once per launch, before the home shows: until then
-/// it draws the backdrop, so a launch into 酒馆 doesn't flash 工作 first.
+/// it draws the backdrop, so a launch into Tavern doesn't flash Work first.
 class ModeLaunch extends ConsumerStatefulWidget {
   const ModeLaunch({super.key, required this.child});
 
@@ -243,10 +243,10 @@ class _ModeLaunchState extends ConsumerState<ModeLaunch> {
     final mode = ref.watch(appModeProvider);
     final launched = ref.watch(modeLaunchedProvider);
     if (launched) return widget.child;
-    // 精简模式 too, so nothing put away shows for a frame.
+    // Compact mode too, so nothing put away shows for a frame.
     final slim = ref.watch(slimModeProvider);
     if (!mode.loaded || !slim.loaded) return const AppBackdrop(child: SizedBox.expand());
-    // A mode put away opens 工作 instead (the choice stays for when it is back).
+    // A mode put away opens Work instead (the choice stays for when it is back).
     final startup = slim.showsMode(mode.startup) ? mode.startup : AppMode.work;
     if (startup == AppMode.work) {
       WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(modeLaunchedProvider.notifier).mark());

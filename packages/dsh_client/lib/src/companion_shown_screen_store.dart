@@ -7,7 +7,7 @@ final _screenTextContent = RegExp(r'[^\s\p{Cc}\p{Default_Ignorable_Code_Point}]'
 bool companionScreenHasText(String text) => _screenTextContent.hasMatch(text);
 
 /// A complete action or expression in the stored or displayed reply.
-final companionReplyMark = RegExp(r'[\[【]\s*(表情|动作|emotion|action)\s*[:：]\s*([^\]】\n]{1,40}?)\s*[\]】]', caseSensitive: false);
+final companionReplyMark = RegExp(r'[\[ []\s*(expression|action|emotion|action)\s*[:: ]\s*([^\]] \n]{1,40}?)\s*[\]] ]', caseSensitive: false);
 final _markAndSpace = RegExp('${companionReplyMark.pattern}[ \\t]*', caseSensitive: false);
 
 /// Removes complete marks and their following horizontal space. A streaming

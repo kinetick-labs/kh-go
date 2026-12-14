@@ -72,17 +72,17 @@ function workspaceOperationScope(target, policy, requestSignal, destination) {
     if (destination) {
       if (!moveBinding) throw fail('ERR_WORKSPACE_MOVE_ABI');
       const to = posix.resolve(String(destination.targetKey));
-      if (!isLogicalWorkspacePath(to) || to.split('/').slice(0, 3).join('/') !== root) throw fail('ERR_WORKSPACE_MOVE_SCOPE', '暂不支持在两个授权文件夹之间移动。请先复制到目标文件夹，确认成功后再删除原文件。');
+      if (!isLogicalWorkspacePath(to) || to.split('/').slice(0, 3).join('/') !== root) throw fail('ERR_WORKSPACE_MOVE_SCOPE', 'Moving between two authorized folders is not supported yet. Copy to the target folder first, and delete the original file only after confirming success.');
       destinationRelative = to.slice(root.length + 1);
     }
     let grant;
     try { grant = processWorkspaceGrant(root); }
     catch (error) {
       if (error.code !== 'ERR_WORKSPACE_UNAVAILABLE') throw error;
-      throw Object.assign(new Error('文件夹授权当前不可用，请在系统选择器中重新选择该文件夹。', { cause: error }),
+      throw Object.assign(new Error('Folder authorization is currently unavailable; please reselect the folder in the system picker.', { cause: error }),
         { code: 'ENOENT', reason: 'ERR_WORKSPACE_REAUTHORIZATION_REQUIRED' });
     }
-    if (policy.mode === 'read-only' || !grant.writable) throw fail('EACCES', '授权文件夹没有本次编辑所需的写入权限。');
+    if (policy.mode === 'read-only' || !grant.writable) throw fail('EACCES', 'The authorized folder does not have the write permission required for this edit.');
     const lease = borrowProcessGrantAuthority().issue([grant], { readOnly: false, workspaceRoot: root });
     let handle, result, failure, failed = false, committed = false, publicationAttempted = false, cleanupFailed = false, wholeWritePartial = false;
     let wholeAttempted = false, wholeEffectUnknown = false;
@@ -385,11 +385,11 @@ export function workspaceMoveScope(source, destination, policy, signal) {
   const fromLogical = isLogicalWorkspacePath(String(source.targetKey));
   const toLogical = isLogicalWorkspacePath(String(destination.targetKey));
   if (!fromLogical && !toLogical) return;
-  if (!fromLogical || !toLogical) throw fail('ERR_WORKSPACE_MOVE_SCOPE', '暂不支持在授权文件夹与普通路径之间直接移动。请先复制到目标位置，确认成功后再删除原文件。');
+  if (!fromLogical || !toLogical) throw fail('ERR_WORKSPACE_MOVE_SCOPE', 'Moving directly between authorized folders and normal paths is not supported yet. Please copy to the target location first, and delete the original file only after confirming success.');
   return workspaceOperationScope(source, policy, signal, destination);
 }
 
-// Patched DSH reaches this through a registered symbol, like workspace-paths,
+// Patched KH Go reaches this through a registered symbol, like workspace-paths,
 // so the provider loads the same way in every runtime layout.
 if (isMainThread && process.platform === 'openharmony') {
   Object.defineProperty(globalThis, Symbol.for('dsh.go.ohos.workspace-edit'), {

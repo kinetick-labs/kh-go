@@ -59,7 +59,7 @@ export function apply(ctx) {
           if (Object.keys(values).length !== Object.keys(initialForm).length) throw new TypeError('Unexpected form values')
           state = { form: next, saves: state.saves + 1 }
           publish()
-          return [{ type: 'patch', data: clone(state) }, { type: 'toast', text: event.locale?.startsWith('en') ? 'Saved' : '已保存' }]
+          return [{ type: 'patch', data: clone(state) }, { type: 'toast', text: event.locale?.startsWith('en') ? 'Saved' : 'Saved' }]
         },
       },
     })

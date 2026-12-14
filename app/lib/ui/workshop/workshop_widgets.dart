@@ -163,7 +163,7 @@ class WorkshopPreviewPanel extends ConsumerWidget {
 /// What the capsule at the end of a row offers.
 enum WorkshopGetState { get, update, installed, running }
 
-/// 获取 / 更新 / 已安装, or a small ring while this item is being installed.
+/// Get / Update / Installed, or a small ring while this item is being installed.
 /// Every state opens the detail sheet; installing always goes through it.
 class WorkshopGetButton extends StatelessWidget {
   const WorkshopGetButton({super.key, required this.state, this.onPressed});

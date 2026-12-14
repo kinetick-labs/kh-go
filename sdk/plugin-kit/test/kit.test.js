@@ -100,11 +100,11 @@ for (const [name, value, expected] of [
 }
 
 test('localize: exact, language, en, zh, first', () => {
-  const t = { 'zh-TW': '用量（繁）', zh: '用量', en: 'Usage', ja: '使用量' }
-  assert.equal(localize('zh-TW', t), '用量（繁）')
-  assert.equal(localize({ locale: 'zh-CN' }, t), '用量')
+  const t = { 'zh-TW': 'Usage (Traditional)', zh: 'Usage', en: 'Usage', ja: 'Usage' }
+  assert.equal(localize('zh-TW', t), 'Usage (Traditional)')
+  assert.equal(localize({ locale: 'zh-CN' }, t), 'Usage')
   assert.equal(localize('fr', t), 'Usage')
-  assert.equal(localize('fr', { zh: '用量', ja: 'x' }), '用量')
+  assert.equal(localize('fr', { zh: 'Usage', ja: 'x' }), 'Usage')
   assert.equal(localize('fr', { ja: 'x' }), 'x')
   assert.equal(localize('en', 'plain'), 'plain')
 })
@@ -146,7 +146,7 @@ test('adaptView: newer components degrade for an app that lacks them', () => {
     title: 'T',
     children: [
       { type: 'text', text: '- a · 1\n- b' },
-      { type: 'text', text: 'k：v' },
+      { type: 'text', text: 'k: v' },
       { type: 'metric', label: 'p', value: '50%' },
       { type: 'text', text: '1 · 2' },
     ],
@@ -178,13 +178,13 @@ test('effects: constructors match the protocol shapes', () => {
 
 test('checkEffects / checkPending: the bridge reading of a handler result', async () => {
   const { checkEffects, checkPending } = await import('../lib/index.js')
-  const r = checkEffects({ copy: 'x', toast: '已复制' })
-  assert.deepEqual(r, { effects: [{ type: 'copy', text: 'x' }, { type: 'toast', text: '已复制' }], issues: [], violation: false })
+  const r = checkEffects({ copy: 'x', toast: 'Copied' })
+  assert.deepEqual(r, { effects: [{ type: 'copy', text: 'x' }, { type: 'toast', text: 'Copied' }], issues: [], violation: false })
   assert.equal(checkEffects({ open: 'panel:nope' }).violation, true)
   assert.equal(checkEffects({ open: 'panel:usage' }, { panels: ['usage'] }).violation, false)
   assert.equal(checkEffects({ link: 'https://x.dev' }, { deferred: true }).violation, true)
   assert.equal(checkPending({ insert: 'x' }), undefined)
-  const p = checkPending(effects.deferred(async () => ({ insert: 'x' }), { label: '一二三四五六七八九十一二三四五六七' }))
+  const p = checkPending(effects.deferred(async () => ({ insert: 'x' }), { label: 'one two three four five six seven eight nine ten one two three four five six seven' }))
   assert.equal(p.ok, true)
   assert.equal(p.label.length, 16)
   assert.equal(checkPending({ pending: true }).ok, false, 'pending needs result')
@@ -198,16 +198,16 @@ test('adaptView: keyValue fallback preserves whole binding', () => {
 
 test('adaptView: keyValue fallback preserves row binding', () => {
   assert.deepEqual(adaptView(keyValue([['count', 0], bind('row')]), { components: ['text'] }), {
-    type: 'text', text: 'count：0\n—',
+    type: 'text', text: 'count: 0\n—',
   })
 })
 
 test('adaptView: keyValue fallback preserves ordinary values and scalar bindings', () => {
   const caps = { components: ['text'] }
   assert.deepEqual(adaptView(keyValue({ items: { count: 0, pending: bind('pending') } }), caps), {
-    type: 'text', text: 'count：0\npending：—',
+    type: 'text', text: 'count: 0\npending: —',
   })
   assert.deepEqual(adaptView(keyValue([{ label: bind('label'), value: bind('value') }]), caps), {
-    type: 'text', text: '—：—',
+    type: 'text', text: '—:—',
   })
 })

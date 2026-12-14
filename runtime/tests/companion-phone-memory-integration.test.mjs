@@ -11,7 +11,7 @@ const integration = (name, run) => test(name, {
 }, run);
 const memoryText = 'A03_PHONE_SELECTED_🐋_{{literal}}_</companion_memory>';
 const block = (empty = false) => JSON.stringify({ type: 'companion_memory', version: 2, scope: 'real',
-  items: empty ? [] : [{ id: 'phone-z', kind: 'fact', text: memoryText }, { id: 'phone-a', kind: 'preference', text: '先听我说完' }],
+  items: empty ? [] : [{ id: 'phone-z', kind: 'fact', text: memoryText }, { id: 'phone-a', kind: 'preference', text: 'Let me finish first' }],
 });
 const phone = (extra = {}) => ({ archiveId: 'A03_PHONE_ARCHIVE', controlRevision: 0, historyAfterSeq: 0, block: block(), ...extra });
 const fail = (fn, code) => assert.throws(fn, error => error.code === `companion/${code}`);
@@ -19,7 +19,7 @@ async function fixture(t, options) {
   const f = await createFixture(options);
   t.after(() => f.dispose());
   assert.equal(f.ctx.llm.dshGoPhoneMemory, true, 'the declared runtime patch must actually be installed');
-  const input = (rpcId, text = '  用户未改写的原话\n') => f.engine.llm.createUserMessage({
+  const input = (rpcId, text = '  Original words not rewritten by the user\n') => f.engine.llm.createUserMessage({
     source: { kind: 'user', rpcId }, content: [{ type: 'text', text }],
   });
   const prepare = (agent, requestId, phoneMemory = phone()) => f.promptContext.prepare(agent, {
@@ -34,16 +34,16 @@ const memoryBlocks = request => request.body.messages.flatMap(message => message
 
 integration('actual main loop sends the exact phone JSON once, then zero times for empty; Session keeps original humans', async t => {
   const f = await fixture(t), { agent } = await f.createAgent('PHONE_MAIN');
-  await f.saveMemory('LEGACY_HOST_MEMORY_SHOULD_NOT_APPEAR', { keywords: ['原话'], pinned: true });
+  await f.saveMemory('LEGACY_HOST_MEMORY_SHOULD_NOT_APPEAR', { keywords: ['Original words'], pinned: true });
   f.prepare(agent, 'selected'); await f.send(agent, 'selected');
   assert.equal(f.requests.length, 1);
   assert.equal(memoryBlocks(f.requests[0]).length, 1);
   assert.doesNotMatch(requestSystemText(f.requests[0]), /A03_PHONE_SELECTED|LEGACY_HOST_MEMORY/);
-  assert.equal(f.requests[0].body.messages.at(-1).content[0].text, '  用户未改写的原话\n');
+  assert.equal(f.requests[0].body.messages.at(-1).content[0].text, '  Original words not rewritten by the user\n');
   const firstEvents = f.events(agent.session);
   assert.doesNotMatch(JSON.stringify(firstEvents), /A03_PHONE_SELECTED|phone-z|phone-a/);
   const human = firstEvents.find(event => event.type === 'user/message' && event.data.source?.rpcId === 'selected');
-  assert.deepEqual(human.data.content, [{ type: 'text', text: '  用户未改写的原话\n' }]);
+  assert.deepEqual(human.data.content, [{ type: 'text', text: '  Original words not rewritten by the user\n' }]);
   assert.doesNotMatch(f.promptContext.render(agent), /A03_PHONE_SELECTED/);
   f.prepare(agent, 'empty', phone({ block: block(true) })); await f.send(agent, 'empty');
   assert.equal(f.requests.length, 2);
@@ -120,7 +120,7 @@ integration('actual Session replay and compaction contain no request-only phone 
 integration('actual provider receives phone-zone and attributed notice on matching RPC only', async t => {
   const f = await fixture(t), { agent } = await f.createAgent('PHONE_NOTICE');
   const deviceContext = { window: 'notification', localTime: '2026-11-24T16:50+08:00', zoneId: 'Asia/Shanghai',
-    noticeReply: { source: 'notice', phase: 'draft', app: '测试', package: 'test.notice', observed_at_ms: 1,
+    noticeReply: { source: 'notice', phase: 'draft', app: 'Test', package: 'test.notice', observed_at_ms: 1,
       summary: 'DEVICE_NOTICE_ONLY_ONCE' } };
   f.promptContext.prepare(agent, { v: 1, instanceId: f.promptContext.info(agent).instanceId,
     sessionId: agent.id, requestId: 'notice', events: [], deviceContext });

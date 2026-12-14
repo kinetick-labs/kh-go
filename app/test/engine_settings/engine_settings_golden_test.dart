@@ -79,14 +79,14 @@ void main() {
     local: false,
   );
 
-  engineGolden('plugin_settings_generated', () => const EngineSettingsPage(ns: 'cot-translation', title: '思考过程机器翻译'));
+  engineGolden('plugin_settings_generated', () => const EngineSettingsPage(ns: 'cot-translation', title: 'Machine translation of reasoning process'));
 
   engineGolden(
     'number_sheet',
     () => const ShellSettingsPage(),
     host: customized,
     before: (tester) async {
-      await tester.tap(find.text('命令超时'));
+      await tester.tap(find.text('Command timeout'));
       await settle(tester);
     },
   );
@@ -113,9 +113,9 @@ void main() {
       ..inventory = recordedInventory()
       ..bundles = sampleBundles(),
     before: (tester) async {
-      await tester.enterText(find.byType(TextField), '循环');
+      await tester.enterText(find.byType(TextField), 'Loop');
       await settle(tester);
-      await tester.tap(find.text('智能体运行循环'));
+      await tester.tap(find.text('Agent run loop'));
       await settle(tester);
     },
   );

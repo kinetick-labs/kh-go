@@ -100,7 +100,7 @@ class DshAppHeader extends StatelessWidget {
   }
 }
 
-/// 「正在编写 · 42 行」 at the header's end while the fence streams.
+/// "Writing · 42 lines" at the header's end while the fence streams.
 class DshAppWriting extends StatelessWidget {
   const DshAppWriting({super.key, required this.lines});
 
@@ -243,7 +243,7 @@ class _DshAppGhostState extends State<DshAppGhost> with SingleTickerProviderStat
   }
 }
 
-/// The body when the app isn't running here: 「点按运行」 (with [onTap]) or
+/// The body when the app isn't running here:  "Tap to run"  (with [onTap]) or
 /// a note (running full screen).
 class DshAppStill extends StatelessWidget {
   const DshAppStill({super.key, required this.height, required this.icon, required this.label, this.onTap});
@@ -290,7 +290,7 @@ class DshAppStill extends StatelessWidget {
   }
 }
 
-/// 「2 个错误」 in the header: quiet, tap to see them.
+/// "2 errors" in the header: quiet, tap to see them.
 class DshAppErrorPill extends StatelessWidget {
   const DshAppErrorPill({super.key, required this.count, required this.open, required this.onTap});
 
@@ -333,7 +333,7 @@ class DshAppErrorPill extends StatelessWidget {
   }
 }
 
-/// The errors under the header: each on a few lines, copy, and 「让 AI 修复」
+/// The errors under the header: each on a few lines, copy, and "Let AI fix" 
 /// when the reply can be answered.
 class DshAppErrorPanel extends StatelessWidget {
   const DshAppErrorPanel({super.key, required this.errors, this.onFix, this.busy = false});

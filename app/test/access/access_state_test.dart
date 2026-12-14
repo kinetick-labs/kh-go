@@ -99,7 +99,7 @@ void main() {
     });
   });
 
-  group('「先允许受限制的设置」', () {
+  group('"Allow restricted settings first"', () {
     int? step(RestrictedSettingsState? state, {bool mayNeed = true, bool tried = false, bool was = false, bool info = false}) =>
         restrictedStep(state: state, mayNeed: mayNeed, tried: tried, wasRestricted: was, appInfoVisited: info);
 

@@ -136,7 +136,7 @@ void main() {
 
   test('HTTP log cap counts decoded UTF-16 units across split UTF-8 chunks', () {
     const limit = 1024 * 1024;
-    final cjk = '猫' * limit;
+    final cjk = 'cat' * limit;
     final bytes = utf8.encode('$cjk🌊');
     final capture = SPresetResponseLogCapture()
       ..add(bytes.sublist(0, 1))

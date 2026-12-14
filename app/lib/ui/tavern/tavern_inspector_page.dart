@@ -1,4 +1,4 @@
-// 检视 (docs/design/roleplay.md): what one turn actually sent. Every part
+// Inspect (docs/design/roleplay.md): what one turn actually sent. Every part
 // of the prompt with where it came from and how many tokens it took, the
 // lorebook entries that matched and why, what was left out and why, and the
 // usage the model reported. Read from the engine's record (Tavern.inspectTurn);
@@ -32,7 +32,7 @@ class TavernInspectorPage extends ConsumerStatefulWidget {
   final String chatId;
 
   /// The reply to look at; null for the chat's latest attempt (failed ones
-  /// and 代写 included).
+  /// and ghostwriting included).
   final String? nodeId;
 
   static Route<void> route(String chatId, {String? nodeId}) => MaterialPageRoute<void>(
@@ -448,7 +448,7 @@ String _reason(L10n l10n, String reason) => switch (reason) {
   _ => reason,
 };
 
-/// 「预设 · Main Prompt」, 「世界书 · 雨夜旅店」: where a part came from.
+///  "Preset · Main Prompt",  "World Book · Rainy Night Inn": where a part came from.
 String _sources(L10n l10n, List<PromptSource> sources, {required String fallback}) {
   if (sources.isEmpty) return fallback;
   return {
@@ -465,5 +465,5 @@ String _sources(L10n l10n, List<PromptSource> sources, {required String fallback
         },
         if (s.label.isNotEmpty) s.label,
       ].join(' · '),
-  }.join(l10n.localeName.startsWith('zh') ? '，' : ', ');
+  }.join(l10n.localeName.startsWith('zh') ? ',' : ', ');
 }

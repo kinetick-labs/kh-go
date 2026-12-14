@@ -1,4 +1,4 @@
-// The runtime pack format (docs/design/pets.md §3): the two whale packs (鲸娘,
+// The runtime pack format (docs/design/pets.md §3): the two whale packs (Whale Girl,
 // Deepy) parse with their measured values, animations resolve by state and
 // tier, hit boxes by the documented lookup order, and broken packs are refused
 // whole.
@@ -34,10 +34,10 @@ class _Pick implements math.Random {
 }
 
 void main() {
-  group('Deepy 小鲸鱼', () {
+  group('Deepy the Little Whale', () {
     test('canvas, 5× sheets, foot point, body', () {
       expect(deepy.id, 'deepy-whale');
-      expect(deepy.name, 'Deepy 小鲸鱼');
+      expect(deepy.name, 'Deepy the Little Whale');
       expect(deepy.scale, 5);
       expect(deepy.pixelArt, isTrue);
       expect(deepy.canvas, const Size(52, 52));
@@ -141,9 +141,9 @@ void main() {
     });
   });
 
-  group('鲸娘', () {
+  group('Whale Girl', () {
     test('1× pixel art, front-facing swim, attention extras', () {
-      expect(girl.name, '鲸娘');
+      expect(girl.name, 'Whale Girl');
       expect(girl.scale, 1);
       expect(girl.canvas, const Size(69, 66));
       expect(girl.anchorX, 35.5);

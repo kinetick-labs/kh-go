@@ -127,13 +127,13 @@ test('stored selection and whole input are private and cannot change on recovery
   await store.saveSelection(select,{directory,entries:[{name:'one.md',version:'opaque'}],scope:{dateBy:'modified'}});
   await store.finishStep(select,finish);
   const read=await store.claimStep('t-1',1,'readInputs',{reserveMs:100});
-  await store.saveInputs(read,{directory,entries:[{name:'one.md',version:'opaque',text:'独有正文'}],scope:{}});
-  assert.equal(JSON.stringify(store.snapshot('t-1')).includes('独有正文'),false);
+  await store.saveInputs(read,{directory,entries:[{name:'one.md',version:'opaque',text:'"Unique body"'}],scope:{}});
+  assert.equal(JSON.stringify(store.snapshot('t-1')).includes('"Unique body"'),false);
   const record=store.read('t-1'),input=record.notes['1'].inputs.entries[0];
-  assert.equal(input.text,'独有正文');
+  assert.equal(input.text,'"Unique body"');
   // The public projection must not walk private notes (they may hold a whole workbook).
   let bodyReads=0;
-  Object.defineProperty(input,'text',{enumerable:true,get(){bodyReads++;return '独有正文';}});
+  Object.defineProperty(input,'text',{enumerable:true,get(){bodyReads++;return '"Unique body"';}});
   store.project(record);
   assert.equal(bodyReads,0);
   await assert.rejects(store.saveSelection(select,{directory,entries:[],scope:{}}),/already saved/);
@@ -253,7 +253,7 @@ test('publication rechecks absolute deadline after the real possible-send commit
   const {store,backend}=await opened(t);let clock=100;store.now=()=>clock;
   const body={...create(store),deadlineAtMs:200};await store.create(body);
   const model=await store.claimStep('t-1',1,'model',{reserveMs:20});
-  await store.saveCandidate(model,{content:'候选',mediaType:'text/markdown',sourceCount:1,usage:null});await store.finishStep(model,finish);
+  await store.saveCandidate(model,{content:'"candidate"',mediaType:'text/markdown',sourceCount:1,usage:null});await store.finishStep(model,finish);
   const claim=await store.claimStep('t-1',1,'writePage',{reserveMs:20});
   await store.savePublishIntent(claim,{directory,outputName:'今日待办.md'});
   const unit=backend.open.get('companion_tasks'),put=unit.putRecord.bind(unit);
@@ -291,7 +291,7 @@ test('known preflight model-finish false allows waiting retry but any physical o
 test('unknown dispatch and saved candidate never qualify as a known preflight retry',async t=>{
  for(const kind of ['unknown','candidate']){
   const {store}=await opened(t);await store.create(create(store));const first=await store.claimStep('t-1',1,'model',{reserveMs:100});
-  if(kind==='candidate')await store.saveCandidate(first,{content:'原候选',mediaType:'text/markdown',sourceCount:1,usage:null});
+  if(kind==='candidate')await store.saveCandidate(first,{content:'"Original candidate"',mediaType:'text/markdown',sourceCount:1,usage:null});
   await store.observeStep(first,{type:'model-finish',dispatched:kind==='unknown'?null:false,usage:null});
   await store.finishStep(first,{state:'waiting',reason:'configuration',result:{preflightDispatched:false,streamEntered:false},elapsedMs:4});
   await assert.rejects(store.claimStep('t-1',1,'model',{reserveMs:100,retryKnownSafe:true}),/original step/);
@@ -305,7 +305,7 @@ test('read retries keep immutable selection; saved input and writes without proo
  await store.saveSelection(b,selected);await store.finishStep(b,finish);
  const read=await store.claimStep('t-1',1,'readInputs',{reserveMs:100});await store.finishStep(read,{state:'waiting',reason:'permission',result:null,elapsedMs:3});
  const reread=await store.claimStep('t-1',1,'readInputs',{reserveMs:100,retryKnownSafe:true});assert.deepEqual(store.read('t-1').notes['1'].selection,selected);
- await store.saveInputs(reread,{...selected,entries:[{...selected.entries[0],text:'完整原文'}]});await store.finishStep(reread,{state:'waiting',reason:'later',result:null,elapsedMs:3});
+ await store.saveInputs(reread,{...selected,entries:[{...selected.entries[0],text:'"Full original text"'}]});await store.finishStep(reread,{state:'waiting',reason:'later',result:null,elapsedMs:3});
  await assert.rejects(store.claimStep('t-1',1,'readInputs',{reserveMs:100,retryKnownSafe:true}),/original step/);
  const write=await store.claimStep('t-1',1,'writePage',{reserveMs:100});await store.finishStep(write,{state:'waiting',reason:'permission',result:null,elapsedMs:3});
  await assert.rejects(store.claimStep('t-1',1,'writePage',{reserveMs:100,retryKnownSafe:true}),/original step/);

@@ -28,7 +28,7 @@ class CompanionWidgetMemoryTest : AndroidTestCase() {
 
     fun testClearRemovesBothKeysAndPreservesTheOtherWidgetState() {
         assertTrue(CompanionWidgetProvider.store(isolated, mapOf(
-            "name" to "她", "bond" to 2, "line" to "未被标注主题的旧回答", "saidAt" to 42L,
+            "name" to "she", "bond" to 2, "line" to "Old answer without a labeled topic", "saidAt" to 42L,
         )))
         assertTrue(CompanionWidgetProvider.store(isolated, mapOf(
             "memoryArchiveId" to "phone", "memoryControlRevision" to 1,
@@ -36,7 +36,7 @@ class CompanionWidgetMemoryTest : AndroidTestCase() {
         )))
         assertFalse(prefs.contains("line"))
         assertFalse(prefs.contains("saidAt"))
-        assertEquals("她", prefs.getString("name", null))
+        assertEquals("she", prefs.getString("name", null))
         assertEquals(2L, prefs.getLong("bond", -1))
         assertEquals(1L, prefs.getLong("memoryControlRevision", -1))
     }
@@ -48,16 +48,16 @@ class CompanionWidgetMemoryTest : AndroidTestCase() {
         )))
         assertFalse(CompanionWidgetProvider.store(isolated, mapOf(
             "memoryArchiveId" to "phone", "memoryControlRevision" to 3,
-            "line" to "排队的旧回答", "saidAt" to 43L,
+            "line" to "Queued old answer", "saidAt" to 43L,
         )))
-        assertFalse(CompanionWidgetProvider.store(isolated, mapOf("line" to "无版本旧写入", "saidAt" to 44L)))
+        assertFalse(CompanionWidgetProvider.store(isolated, mapOf("line" to "Versionless old write", "saidAt" to 44L)))
         assertFalse(prefs.contains("line"))
         assertFalse(prefs.contains("saidAt"))
         assertTrue(CompanionWidgetProvider.store(isolated, mapOf(
             "memoryArchiveId" to "phone", "memoryControlRevision" to 4,
-            "line" to "新一轮的话", "saidAt" to 45L,
+            "line" to "New round message", "saidAt" to 45L,
         )))
-        assertEquals("新一轮的话", prefs.getString("line", null))
+        assertEquals("New round message", prefs.getString("line", null))
         assertEquals(45L, prefs.getLong("saidAt", 0))
     }
 }

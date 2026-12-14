@@ -58,7 +58,7 @@ void main() {
     expect(signed.canonical, decoded.canonical);
     final copy = signed.json..['fishName'] = 'changed';
     await expectLater(codec.verify(copy), throwsFormatException);
-    expect(signed.card.fishName, '小汐🐳');
+    expect(signed.card.fishName, 'Xiaoxi🐳');
     await expectLater(codec.verify({...wire, 'fishId': '00000000000000000000'}), throwsFormatException);
   });
 
@@ -67,9 +67,9 @@ void main() {
       canonicalSocialJson({
         '\ue000': 2,
         '😀': 1,
-        'a': [true, null, '"\n中'],
+        'a': [true, null, '"\nMiddle'],
       }),
-      '{"a":[true,null,"\\"\\n中"],"😀":1,"\ue000":2}',
+      '{"a":[true,null,"\\"\\nmiddle"],"😀":1,"\ue000":2}',
     );
     expect(() => canonicalSocialJson({'at': 1.25}), throwsFormatException);
     expect(() => decodeSocialBase64('AA==', 1), throwsFormatException);
@@ -114,7 +114,7 @@ void main() {
     final issuer = await SocialIdentity.load(MemorySecretStore());
     final signer = await SocialIdentity.load(MemorySecretStore());
     final pinned = SocialCardCodec(islandPublicKey: issuer.signingKey);
-    final base = SocialCard(fishId: signer.fishId, fishName: '鱼', ownerAlias: '');
+    final base = SocialCard(fishId: signer.fishId, fishName: 'fish', ownerAlias: '');
     const dna = WhaleIslandDna.defaultPreview;
     final island = <String, dynamic>{
       'serialNo': 42,
@@ -131,7 +131,7 @@ void main() {
     expect(signed.canonical, isNot(contains('claim metadata')));
     expect((signed.json['whaleIsland'] as Map)['fishId'], signer.fishId);
     final other = await SocialIdentity.load(MemorySecretStore());
-    final second = SocialCard(fishId: other.fishId, fishName: '另一条鱼', ownerAlias: '');
+    final second = SocialCard(fishId: other.fishId, fishName: 'Another fish', ownerAlias: '');
     final borrowed = await pinned.sign(second, other, updatedAtMs: 2, whaleIsland: island);
     expect((await pinned.verify(borrowed.json)).card.island, isNull);
     expect(borrowed.card.fishId, other.fishId);

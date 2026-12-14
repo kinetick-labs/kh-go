@@ -94,7 +94,7 @@ class PhoneReadPlanBenchmarkTest {
             assertNull(result.stoppedAt)
             assertEquals(WaitedFor.TIMEOUT, result.steps.last().waitedFor)
             assertTrue(result.steps.last().completed)
-            assertTrue(output.text, "屏幕还在变化" in output.text)
+            assertTrue(output.text, "Screen is still changing" in output.text)
             assertTrue(output.text, "Loading" in output.text)
             assertFalse(output.text, "Search results" in output.text)
             assertEquals(1, fixture.driver.actions)

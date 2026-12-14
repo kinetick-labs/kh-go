@@ -18,7 +18,7 @@
       "meta": {
         "description": {
           "": "Fallback plain description",
-          "zh-CN": "**按住快捷键**开始录音。\n\n- 松开后发送。\n- 空字符串会禁用快捷键。\n\n[帮助](https://example.test/help)",
+          "zh-CN": "**Hold the shortcut** to record.\n\n- Release to send.\n- An empty string disables the shortcut.\n\n[Help](https://example.test/help)",
           "en": "**Hold the shortcut** to record.\n\n- Release to send.\n- An empty string disables the shortcut.\n\n[Help](https://example.test/help)"
         },
         "comment": "Use `Control` or `Alt`.",

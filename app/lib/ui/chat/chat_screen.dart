@@ -173,17 +173,17 @@ String? _streamingText(ChatState s) => switch (s.items.lastOrNull) {
   return (started, done, failed);
 }
 
-/// 聊天页:玻璃顶栏 + 消息列表 + 玻璃输入条。
+/// Chat page: glass top bar + message list + glass input bar.
 ///
-/// 读 [currentSessionProvider];为 null 时是"新对话"空状态,第一次发送时
-/// 才建会话(create → select → send)。
+/// Reads [currentSessionProvider]; when null it is the "New Chat" empty state, and on the first send
+/// Then create the session (create → select → send).
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key, this.onOpenDrawer, this.back, this.backdrop = true});
 
   /// Opens the sessions drawer (the shell owns the drawer).
   final VoidCallback? onOpenDrawer;
 
-  /// Opened over another page (伙伴小屋): the header's 「‹」 returns to it.
+  /// Opened over another page (Companion Cottage): the header's '‹' returns to it.
   final HeaderBack? back;
 
   /// False when the shell already paints the page backdrop.
@@ -209,7 +209,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     if (current == _routeCurrent) return;
     _routeCurrent = current;
     if (current) {
-      // A chat opened over this one (伙伴小屋's) may have changed the same draft.
+      // A chat opened over this one (Companion Cabin's) may have changed the same draft.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || !_routeCurrent) return;
         final stored = ref.read(draftStoreProvider).drafts[_draftKey];
@@ -258,7 +258,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
 
   final _input = MentionTextController();
 
-  /// The reply streaming in, as its pieces feel (声音与触感).
+  /// The reply streaming in, as its pieces feel (Sound & Haptics).
   final _texture = StreamTexture();
 
   /// The composer as plugin controls and ui.json capsules see it.
@@ -341,7 +341,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     return KeyEventResult.ignored;
   }
 
-  /// 底色遮罩的实心高度:页面布局排好输入条时写入(见 [_ChatLayout])。
+  /// Solid height of the background mask: written when the page layout lays out the input bar (see [_ChatLayout]).
   final _veilHeight = ValueNotifier<double>(0);
 
   /// How far the list has scrolled under the header (0..1), for its fade.
@@ -400,7 +400,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
   /// How the last turn ended, for the header's live region.
   String? _spoken;
 
-  /// 每个对话一份草稿:换对话时输入条换成那个对话的字和附件。
+  /// One draft per conversation: when switching conversations, the input bar switches to that conversation's text and attachments.
   late final DraftStore _draftStore;
 
   /// The open conversation's id, or `new`.
@@ -483,7 +483,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     setState(() => _showDraft(ref.read(draftStoreProvider).drafts[key]));
   }
 
-  /// 没有会话时的错误(建会话失败),会话内的错误走 ChatState.error。
+  /// Error when there is no session (session creation failed); errors within a session go through ChatState.error.
   String? _localError;
 
   @override
@@ -597,12 +597,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     _focus.requestFocus();
   }
 
-  /// Skills handed over from 技能: `/name` alone is then a message, never a
+  /// Skills handed over from Skills: `/name` alone is then a message, never a
   /// command whose name merely starts the same way (a new chat has no skill
   /// list to tell them apart).
   final _handedSkills = <String>{};
 
-  /// 技能 › 「在对话里用」/「新对话里用」: the word into that conversation's
+  /// Skills ›  "Use in conversation" / "Use in new conversation": the word into that conversation's
   /// composer (null: a new one) at the caret, focused, confirmed above it.
   void _takeComposerInsert() {
     final insert = ref.read(composerInsertProvider.notifier).take();
@@ -630,8 +630,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     _composerToast(composerInsertedText);
   }
 
-  /// A toast about the composer (a fork's 「返回原对话」, an inserted skill): above
-  /// it, once the frame has laid out whatever just went into it (编辑后重发's text)
+  /// A toast about the composer (a fork's "Back to Original Conversation", an inserted skill): above
+  /// it, once the frame has laid out whatever just went into it (the text from Resend after editing)
   /// and the capsule has finished growing to it.
   void _composerToast(String message, {String? actionLabel, VoidCallback? onAction}) {
     void show() {
@@ -659,7 +659,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
   Timer? _composerToastWait;
 
   /// A phone's composer opens into two rows while typing. A window too short for the
-  /// extra row keeps it on one: the model is on the side panel's 信息 there.
+  /// extra row keeps it on one: the model is on the side panel's Info there.
   bool _composerOpens(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     return size.width < WindowClass.mediumMin && size.height >= WindowClass.compactHeight;
@@ -843,7 +843,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     final generation = client.mux.generation;
     final scope = _draftScope;
     bool ownsDraft() => identical(_draftScope, scope) && _sameConnection(client, generation);
-    // 引用追问: the passage above the composer goes in front, as a quote.
+    // Quote follow-up: the passage above the composer goes in front, as a quote.
     final quote = ref.read(composerQuoteProvider)[_draftKey];
     final asked = quote == null ? typed : withQuote(quote, typed);
     // The header grammar refuses what it can't carry (§4.6.4): nothing goes.
@@ -949,7 +949,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
   /// it, over a reconnect too (#1416); never into a replacement Host.
   bool _sameHost(DshClient client) => mounted && identical(ref.read(activeConnectionProvider).value?.client, client);
 
-  /// 没发出去:把字、附件和引用还给那个对话(用户还没开始打新的才还)。
+  /// Not sent: give the text, attachments, and references back to that conversation (only if the user hasn't started typing something new).
   void _giveBack(String sessionId, String text, List<DraftAttachment> attachments, {String? quote}) {
     final quotes = ref.read(composerQuoteProvider.notifier);
     if (quote != null && ref.read(composerQuoteProvider)[sessionId] == null) {
@@ -1037,14 +1037,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     _giveBack(sessionId, quote == null ? text : body, images, quote: quote);
   }
 
-  /// 「引用」 on a reply of [sessionId]: the passage above its composer.
+  /// "Quote" on a reply of [sessionId]: the passage above its composer.
   void _quote(String sessionId, String passage) {
     ref.read(composerQuoteProvider.notifier).set(sessionId, passage);
     _focus.requestFocus();
   }
 
   /// [message] into the composer, its leading quote back above it as the
-  /// chip (「编辑后重发」 of a message that quoted something), a generation
+  /// chip ("Edit and resend" of a message that quoted something), a generation
   /// request's header back as the mode. [quoteChip] false
   /// keeps it all as text (shared text: the chip would cut a long quote);
   /// [restoreMode] false takes a leading header as text too (a description
@@ -1075,9 +1075,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
   bool _takingCompose = false;
 
   /// The share sheet, a launcher shortcut, the tile, a file opened with the
-  /// app (ui/shell/system_entry_host.dart): 新对话, its composer filled — the
+  /// app (ui/shell/system_entry_host.dart): New chat, its composer filled — the
   /// shared text under what was there, attachments after its own — and
-  /// focused, or listening for 「语音输入」. Nothing is sent.
+  /// focused, or listening for "Voice input". Nothing is sent.
   void _takeCompose() {
     if (_takingCompose) return;
     _takingCompose = true;
@@ -1199,7 +1199,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     await _send(mode: mode);
   }
 
-  /// 「立即发送」 / 「发送」 on a waiting message.
+  ///  "Send now"  /  "Send"  on a waiting message.
   Future<void> _sendNow(PendingPrompt prompt) async {
     final sessionId = ref.read(currentSessionProvider);
     if (sessionId == null) return;
@@ -1219,7 +1219,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     _giveBack(sessionId, quote == null ? prompt.text : body, prompt.attachments, quote: quote);
   }
 
-  /// "撤回" on a queued message: out of the inbox and back into the composer
+  /// "Recall" on a queued message: out of the inbox and back into the composer
   /// (unless the person already started typing something new).
   Future<void> _withdraw(PendingPrompt prompt) async {
     final sessionId = ref.read(currentSessionProvider);
@@ -1262,7 +1262,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
   }
 
   // ---------------------------------------------------------------------------
-  // 附件
+  // attachments
 
   Future<void> _attach() async {
     final room = maxAttachments - _drafts.length;
@@ -1398,9 +1398,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
   }
 
   // ---------------------------------------------------------------------------
-  // 生成模式 (docs/design/media-generation.md §4.2)
+  // Generation mode (docs/design/media-generation.md §4.2)
 
-  /// The last mode came from 编辑: the hint asks how to change it.
+  /// The last mode came from Edit: the hint asks how to change it.
   bool _editing = false;
 
   /// This host can generate now: the plugin runs, its catalogue reads, and a
@@ -1410,8 +1410,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
 
   /// Into generation mode for this conversation: its own mode if it has one,
   /// else the kind used last ([kind] picks one). A host that only offers the
-  /// plugin gets 「在此主机上安装」; a catalogue that is missing, damaged or
-  /// of an unknown version, 「生成模式不可用」 (chat goes on as usual).
+  /// plugin gets "Install on this host"; a catalogue that is missing, damaged or
+  /// of an unknown version,  "Generation mode unavailable"  (chat goes on as usual).
   void _enterGenerate({GenerateKind? kind, bool edit = false}) {
     if (ref.read(mediaPluginProvider) != MediaPluginState.ready) {
       unawaited(showMediaInstallSheet(context));
@@ -1457,7 +1457,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     );
   }
 
-  /// The plugin is there with no service yet: 图像与视频 first, then the
+  /// The plugin is there with no service yet: Image and video first, then the
   /// mode once a service is set up.
   Future<void> _configureMedia({GenerateKind? kind, bool edit = false}) async {
     final key = _draftKey;
@@ -1466,7 +1466,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     _enterGenerate(kind: kind, edit: edit);
   }
 
-  /// A generation request back in the composer (编辑后重发): exactly its
+  /// A generation request back in the composer (Resend after editing): exactly its
   /// values become this conversation's mode, its model by marker or by a
   /// name only one choice has; otherwise the sheet asks (§4.6.5).
   void _restoreGenerate(GenerateHeader header) {
@@ -1526,7 +1526,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
   }
 
   /// ↻ on a card: the same request again, as a new generation message — when
-  /// the card's model pins one of this host's choices. Otherwise it is 修改:
+  /// the card's model pins one of this host's choices. Otherwise it is Modify:
   /// the person sees the values and picks.
   Future<void> _regenerateMedia(String sessionId, MediaMeta meta) async {
     final prompt = meta.prompt ?? '';
@@ -1544,7 +1544,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     _reviseMedia(meta);
   }
 
-  /// 修改: the card's description back in the composer as it was, in
+  /// Edit: the card's description back in the composer as it was, in
   /// generation mode with the card's values where this host can generate.
   void _reviseMedia(MediaMeta meta) {
     final prompt = meta.prompt ?? '';
@@ -1558,7 +1558,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     _compose(prompt, restoreMode: false);
   }
 
-  /// ⋯ › 编辑 / 做成视频: the picture into the tray, generation mode on.
+  /// ⋯ › Edit / Make into video: the picture into the tray, generation mode on.
   Future<void> _reuseMedia(String sessionId, MediaMeta meta, MediaItem item, {required bool video}) async {
     final scope = _draftScope;
     try {
@@ -1606,7 +1606,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
   }
 
   // ---------------------------------------------------------------------------
-  // 斜杠指令
+  // Slash commands
 
   List<SlashCommand> get _commands => ref.read(slashCommandsProvider(ref.read(currentSessionProvider)));
 
@@ -1703,14 +1703,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     showUsageSheet(context, sessionId: sessionId, model: model, speed: speedFigure(tracesTokensPerSecond(turns)));
   }
 
-  /// The header's 语音通话 key: a call with the conversation on screen.
+  /// The header's Voice call key: a call with the conversation on screen.
   void _callFromHeader() {
     Feel.tick();
     final scope = _draftScope;
     unawaited(_startCall(() => mounted && identical(_draftScope, scope)));
   }
 
-  /// 「语音通话」 with this conversation (a new chat gets its conversation
+  /// "Voice call" with this conversation (a new chat gets its conversation
   /// with the first thing said); [ownsDraft]: still the conversation it was asked from.
   Future<void> _startCall(bool Function() ownsDraft) async {
     final host = ref.read(activeHostProvider);
@@ -1788,7 +1788,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     );
   }
 
-  /// 「换模型」 after the engine refused the model. DSH follows the official
+  ///  "Switch model"  after the engine refused the model. KH Go follows the official
   /// model listing, so the catalog read earlier may be stale: read it again.
   void _switchModel() {
     ref.invalidate(modelCatalogProvider);
@@ -1839,7 +1839,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     // The engine stopped on its own: the failure card above the empty state
     // carries the recovery, so the empty state offers no second one.
     final failureCard = local && ref.watch(localRuntimeProvider.select((s) => EngineFailureCard.visibleFor(s.status)));
-    // 本机 down for good: no runtime (notInstalled), or stopped with auto
+    // Local engine down for good: no runtime (notInstalled), or stopped with auto
     // start off (installed). Null otherwise.
     final localMaintenance = local && ref.watch(localRuntimeProvider.select((s) => s.status.rootMaintenanceEnabled));
     final localIdle = local && !failureCard
@@ -1877,13 +1877,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
             ),
             _ => null,
           };
-    // A conversation open with nothing loaded while 本机 is down (a cold
+    // A conversation open with nothing loaded while Local is down (a cold
     // start back into the last one, auto start off): the empty page with its
     // one fix rather than a blank list.
     final idleBlank =
         idle != null && sessionId != null && ref.watch(chatProvider(sessionId).select((s) => s.items.isEmpty));
 
-    // 只盯顶栏 / 输入条需要的几个字段:流式增量不重建整页。
+    // Only watches the few fields the top bar / input bar need: streaming deltas don't rebuild the whole page.
     final chat = sessionId == null
         ? null
         : ref.watch(
@@ -1923,7 +1923,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     final contextFraction = sessionId == null
         ? null
         : ref.watch(sessionUsageProvider(sessionId).select((u) => u.contextFraction));
-    // 「帮我修复」: a fresh chat with the repair prompt in the composer,
+    //  "Help me fix it": a fresh chat with the repair prompt in the composer,
     // not sent — the person reads it first.
     ref.listen(repairDraftProvider, (_, next) {
       if (next != null) _takeRepairDraft();
@@ -1954,7 +1954,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
             AlertKind.done => l10n.chatTurnCompleted,
             _ => l10n.chatTurnError,
           };
-          // 声音与触感, while this conversation is the page in front (under a sheet the alerts
+          // Sounds & Haptics, while this conversation is the page in front (under a sheet the alerts
           // say it, notify_state.dart): a failure always; a finish in full only after a turn
           // long enough to have looked away from, else barely; a stop was the person's own, felt
           // and heard at the stop key (composer.dart).
@@ -2058,14 +2058,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     final workspace =
         ref.watch(selectedWorkspaceProvider) ?? (newChat ? ref.watch(recentWorkspaceForNewChatProvider) : null);
     final inHostDefault = newChat && workspace == null && ref.watch(newChatInHostDefaultProvider);
-    // A one-shot subagent takes no messages: DSH Web shows it read-only.
+    // A one-shot subagent takes no messages: KH Go Web shows it read-only.
     final readOnly =
         sessionId != null &&
         ref.watch(subagentParentProvider(sessionId).select((p) => p?.address.mode == SubagentMode.oneShot));
-    // A subagent conversation: 「‹ 上级对话」 takes the menu key's place, so
-    // the 新对话 key would have nothing to mirror.
+    // A subagent conversation: "‹ Parent conversation" takes the menu key's place, so
+    // the New chat key would have nothing to mirror.
     final isChild = sessionId != null && ref.watch(subagentParentProvider(sessionId).select((p) => p != null));
-    // A dev server still running after the turn: said under the title, as DSH Web's header does.
+    // A dev server still running after the turn: said under the title, as KH Go Web's header does.
     final liveJobs = sessionId == null
         ? 0
         : ref.watch(jobsProvider(sessionId).select((jobs) => jobs.value?.where((job) => job.live).length ?? 0));
@@ -2089,7 +2089,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
           ),
         ),
     ];
-    // 生成模式: this conversation's, and what the host can do.
+    // Generation mode: this conversation's, and what the host can do.
     final generate = ref.watch(generateModeProvider.select((m) => m.byKey[_draftKey]));
     final mediaReady = ref.watch(mediaPluginProvider) == MediaPluginState.ready;
     // What the catalogue really offers here (§4.3): a picture can go in as a
@@ -2109,7 +2109,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     final generateModel = generate == null
         ? null
         : ref.watch(mediaCatalogProvider.select((c) => c.resolve(generate.model, generate.kind)?.model));
-    // 引用追问: the passage waiting above this conversation's composer.
+    // Quote follow-up: the passage waiting above this conversation's composer.
     final quote = ref.watch(composerQuoteProvider.select((quotes) => quotes[_draftKey]));
     // Mirror _send for ordinary text; attachments, quotes and generation
     // stay messages even while a question is waiting.
@@ -2126,7 +2126,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     // messages stay in sight above the composer.
     final typing =
         MediaQuery.sizeOf(context).height < WindowClass.compactHeight && MediaQuery.viewInsetsOf(context).bottom > 0;
-    // 「自动允许中」/「完全权限」 ride on the bar right above the composer, not a
+    // "Auto-allowing" / "Full permissions" ride on the bar right above the composer, not a
     // row of their own: beside the activity strip while a reply generates, at
     // the start of the capsule row otherwise. Their own row only where neither
     // shows (read only; a phone on its side typing folds both away).
@@ -2352,7 +2352,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                             : () => SessionDetailPage.open(context, sessionId, toggle: true),
                         // A phone's conversation has no room for it beside its title: the
                         // model is shown and picked at the composer's foot while typing.
-                        // A new chat's title is only 「新对话」, so the model takes the
+                        // A new chat's title is only "New conversation", so the model takes the
                         // header's right like on a wide window — picked before typing,
                         // once there is an engine to send to.
                         trailing: narrow && (sessionId != null || !connected)
@@ -2781,9 +2781,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     return UiTrace(scope: 'chat', child: screen);
   }
 
-  /// What sits on the composer's top-left edge: 「自动允许中 ×」 while this
-  /// client allows everything, else 「⚠ 完全权限 ›」 for a conversation looser
-  /// than 工作区内修改 (unless [risk] is false: they are beside the activity
+  /// What sits on the composer's top-left edge: "Auto-allow on ×" while this
+  /// client allows everything, else "⚠ Full permissions ›" for a conversation looser
+  /// than Edits Within the Workspace (unless [risk] is false: they are beside the activity
   /// strip), then the generation mode's capsule; nothing otherwise.
   Widget? _composerPills(String? sessionId, {required bool autoApprove, GenerateParams? generate, bool risk = true}) {
     final capsule = generate == null
@@ -2817,7 +2817,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     );
   }
 
-  /// 「自动允许中」/「完全权限」 beside the activity strip while a reply generates.
+  ///  "Auto-Allowed" / "Full Permissions"  beside the activity strip while a reply generates.
   Widget? _stripRisk(String sessionId, {required bool autoApprove}) {
     if (autoApprove) {
       return StripRiskChip.autoApprove(
@@ -2911,7 +2911,7 @@ class _ChatComposerHost implements NativeComposerHost {
   BuildContext? get context => _state.mounted ? _state.context : null;
 }
 
-/// 低余额横幅的位置:没有要说的时候是零高。
+/// Position of the low-balance banner: zero height when there is nothing to say.
 class _BalanceBannerSlot extends ConsumerWidget {
   const _BalanceBannerSlot();
 
@@ -3035,31 +3035,31 @@ class _HeaderAside extends StatelessWidget {
 
 enum _Slot { body, pluginOverlay, veilBlur, veil, header, palette, composer }
 
-/// 整页布局:先排输入条区域,挂在它上沿的东西(列表的下沿、底色遮罩、
-/// 斜杠面板)在同一次布局里跟上。
+/// Full-page layout: lay out the input bar area first; things attached to its top edge (the list's bottom edge, background scrim,
+/// Slash panel) catches up in the same layout.
 ///
-/// 不走「帧后报高度、下一帧再 setState」:那样胶囊升起 / 收回的每一帧列表
-/// 都晚一拍,最后一条消息和胶囊之间时而压住、时而露出一道缝。
+/// Avoid "report height after the frame, then setState on the next frame": that way, every frame while the capsule rises / retracts, the list
+/// both lag by a beat; between the last message and the capsule it sometimes overlaps and sometimes leaves a gap.
 class _ChatLayout extends MultiChildLayoutDelegate {
   _ChatLayout(this.veilHeight);
 
-  /// 列表视口伸到输入条上沿以下的距离:底色从这里往下实心;静止贴底时向上羽化
-  /// [bottomRestFeather]（恰好落在列表 8dp 底部留白内,末条消息保持清晰）,
-  /// 向上回看有内容滑入底栏时平滑拓宽至 [bottomFeather]（32dp）并叠渐进模糊。
+  /// Distance the list viewport extends below the top edge of the input bar: the base color is solid from here downward; when resting at the bottom, it feathers upward
+  /// [bottomRestFeather] (falls exactly within the list's 8dp bottom padding, keeping the last message crisp),
+  /// When scrolling back up and content slides into the bottom bar, smoothly widen to [bottomFeather] (32dp) and overlay a progressive blur.
   static const overlap = 12.0;
 
-  /// 底部羽化与渐进模糊带高度（静止 20dp 不碰末条消息，滚动延伸时扩至 44dp 平滑溶解）。
+  /// Height of the bottom feather and progressive blur band (20dp at rest without touching the last message, expanding to 44dp for a smooth dissolve while scrolling).
   static const bottomRestFeather = 20.0;
   static const bottomFeather = 44.0;
   static const bottomBlurOverlap = 6.0;
   static const bottomBlurHeight = bottomFeather + bottomBlurOverlap;
 
-  /// 斜杠面板离屏幕两边、离输入条上沿的距离。
+  /// Distance of the slash panel from both screen edges and from the top edge of the input bar.
   static const _side = 12.0;
   static const _gap = 6.0;
 
-  /// 写给底色遮罩:从输入条上沿往下 [overlap] 起实心,到页面底。遮罩在
-  /// 布局之后才画,这一帧就按新高度画。
+  /// For the background mask: solid from [overlap] below the input bar's top edge down to the page bottom. The mask is
+  /// Draw only after layout; this frame draws at the new height.
   final ValueNotifier<double> veilHeight;
 
   @override
@@ -3223,7 +3223,7 @@ class _SendModeToolbar extends StatelessWidget {
   }
 }
 
-/// Applies the 对话字号 setting to chat content only (header and composer
+/// Applies the Chat font size setting to chat content only (header and composer
 /// keep the system size), on top of the system font scale.
 class _ChatTextScale extends ConsumerWidget {
   const _ChatTextScale({required this.child});

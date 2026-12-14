@@ -12,70 +12,70 @@ import io.github.ccch1mneyyy.dsh_app.pet.SafeArea
 
 class OverlayModelTest {
     // The core's own formats (values-zh/i18n_strings.xml, values/i18n_strings.xml).
-    private val zh = StatusLines("免确认 · %1\$s", "DSH 正在操作 · %1\$s")
-    private val en = StatusLines("No approval needed · %1\$s", "DSH is acting · %1\$s")
+    private val zh = StatusLines("No confirmation · %1\$s", "KH Go is operating · %1\$s")
+    private val en = StatusLines("No approval needed · %1\$s", "KH Go is acting · %1\$s")
 
-    // ---- 状态行：胶囊只说正在做的事 ------------------------------------------------------------------
+    // ---- Status row: the capsule only says what is being done ------------------------------------------------------------------
 
     @Test fun theCapsuleShowsTheActionWithoutTheCoresPrefixes() {
-        assertEquals(StatusLine("点「发送」", waived = false, acting = true), zh.parse("DSH 正在操作 · 点「发送」"))
-        assertEquals(StatusLine("点「发送」", waived = true, acting = true), zh.parse("免确认 · DSH 正在操作 · 点「发送」"))
+        assertEquals(StatusLine("Tap "Send" ", waived = false, acting = true), zh.parse("KH Go is operating · Tap "Send" "))
+        assertEquals(StatusLine("Tap "Send" ", waived = true, acting = true), zh.parse("No confirmation · KH Go is operating · tap "Send" "))
         // Keys come through the same prefix (phone_status_press).
-        assertEquals("按返回", zh.parse("DSH 正在操作 · 按返回").text)
-        assertEquals(StatusLine("Tap “Send”", waived = true, acting = true), en.parse("No approval needed · DSH is acting · Tap “Send”"))
+        assertEquals("Press back", zh.parse("KH Go is operating · Press Back").text)
+        assertEquals(StatusLine("Tap “Send”", waived = true, acting = true), en.parse("No approval needed · KH Go is acting · Tap “Send”"))
     }
 
     @Test fun readingTheScreenStaysAsItIsAndIsNotAStep() {
-        assertEquals(StatusLine("DSH 正在看屏幕", waived = false, acting = false), zh.parse("DSH 正在看屏幕"))
-        assertEquals(StatusLine("DSH 正在看屏幕", waived = true, acting = false), zh.parse("免确认 · DSH 正在看屏幕"))
+        assertEquals(StatusLine("KH Go is looking at the screen", waived = false, acting = false), zh.parse("KH Go is looking at the screen"))
+        assertEquals(StatusLine("KH Go is looking at the screen", waived = true, acting = false), zh.parse("No confirmation · KH Go is watching the screen"))
     }
 
     @Test fun aLineThatIsOnlyAPrefixKeepsItsWords() {
-        assertEquals("DSH 正在操作 ·", zh.parse("DSH 正在操作 · ").text)
+        assertEquals("KH Go is operating ·", zh.parse("KH Go is operating · ").text)
         assertEquals("", StatusLines("", "").parse("").text)
     }
 
     @Test fun prefixesComeFromOneArgumentFormatsOnly() {
-        assertEquals("免确认 · ", StatusLines.prefixOf("免确认 · %1\$s"))
+        assertEquals("No confirmation · ", StatusLines.prefixOf("No confirmation · %1\$s"))
         assertEquals("A ", StatusLines.prefixOf("A %s"))
         assertNull(StatusLines.prefixOf("%1\$s · B"))
         assertNull(StatusLines.prefixOf("%1\$s"))
         // A broken translation takes nothing off rather than the wrong thing.
-        assertEquals("DSH 正在操作 · 点「发送」", StatusLines("x", "y").parse("DSH 正在操作 · 点「发送」").text)
+        assertEquals("KH Go is operating · Tap "Send" ", StatusLines("x", "y").parse("KH Go is operating · Tap "Send" ").text)
     }
 
-    // ---- 最近几步 ------------------------------------------------------------------------------------
+    // ---- Recent steps ------------------------------------------------------------------------------------
 
     @Test fun theCardListsTheActionsBeforeTheLineNewestFirst() {
         val h = StepHistory()
-        val lines = listOf("DSH 正在看屏幕", "DSH 正在操作 · 点「搜索」", "DSH 正在看屏幕", "DSH 正在操作 · 输入「张三」", "DSH 正在看屏幕")
+        val lines = listOf("KH Go is looking at the screen", "KH Go is operating · Tap "Search" ", "KH Go is looking at the screen", "KH Go is operating · Enter "Zhang San" ", "KH Go is looking at the screen")
         lines.forEach { h.add(zh.parse(it)) }
         // The header reads the screen: both actions are behind it.
-        assertEquals(listOf("输入「张三」", "点「搜索」"), h.before(zh.parse("DSH 正在看屏幕"), 3))
+        assertEquals(listOf("Enter 'Zhang San'", "Tap "Search" "), h.before(zh.parse("KH Go is looking at the screen"), 3))
         // The header is the newest action: it isn't listed twice.
-        val now = zh.parse("DSH 正在操作 · 点「张三」")
+        val now = zh.parse("KH Go is operating · Tap "Zhang San" ")
         h.add(now)
-        assertEquals(listOf("输入「张三」", "点「搜索」"), h.before(now, 3))
-        assertEquals(listOf("输入「张三」"), h.before(now, 1))
+        assertEquals(listOf("Enter 'Zhang San'", "Tap "Search" "), h.before(now, 3))
+        assertEquals(listOf("Enter 'Zhang San'"), h.before(now, 1))
     }
 
     @Test fun repeatsAndOverflowAreDropped() {
         val h = StepHistory()
-        repeat(3) { h.add(zh.parse("DSH 正在操作 · 滚动")) }
-        assertEquals(listOf("滚动"), h.before(null, 3))
-        for (i in 1..10) h.add(zh.parse("DSH 正在操作 · 点「$i」"))
-        assertEquals(listOf("点「10」", "点「9」", "点「8」"), h.before(null, 3))
-        assertEquals(listOf("点「9」", "点「8」", "点「7」"), h.before(zh.parse("DSH 正在操作 · 点「10」"), 3))
+        repeat(3) { h.add(zh.parse("KH Go is operating · scrolling")) }
+        assertEquals(listOf("Scroll"), h.before(null, 3))
+        for (i in 1..10) h.add(zh.parse("KH Go is operating · Tap "$i" "))
+        assertEquals(listOf("Tap "10" ", "Tap "9" ", "Tap "8" "), h.before(null, 3))
+        assertEquals(listOf("Tap "9" ", "Tap "8" ", "Tap "7" "), h.before(zh.parse("KH Go is operating · Tap "10" "), 3))
         h.clear()
         assertEquals(emptyList<String>(), h.before(null, 3))
     }
 
-    // ---- 头部：暂停（按住停止）和回到 KH Go，位置不变 -------------------------------------------------
+    // ---- Header: pause (hold Stop) and return to KH Go, position unchanged -------------------------------------------------
 
     @Test fun pauseAndBackAreTheKeysAndNeverMove() {
         val running = CapsuleMetrics.slots(stopped = false)
         assertEquals(listOf(Slot.MARK, Slot.LINE, Slot.PAUSE, Slot.BACK), running)
-        // 回到 KH Go at the right end, 暂停 (held a second: 停止) beside it, the same in the capsule and the card.
+        // Back to KH Go at the right end, Pause (held a second: Stop) beside it, the same in the capsule and the card.
         assertEquals(Slot.BACK, running.last())
         // Once stopped there is nothing left to pause or go back from here.
         assertEquals(listOf(Slot.MARK, Slot.LINE), CapsuleMetrics.slots(stopped = true))
@@ -83,12 +83,12 @@ class OverlayModelTest {
 
     @Test fun stepsAreCountedPastWhatIsKept() {
         val h = StepHistory()
-        for (i in 1..5) h.add(StatusLine("点「$i」", acting = true, waived = false))
+        for (i in 1..5) h.add(StatusLine("Tap "$i" ", acting = true, waived = false))
         // Only the last few are kept for the card, but the island counts them all.
         assertEquals(5, h.count)
-        h.add(StatusLine("点「5」", acting = true, waived = false))
+        h.add(StatusLine("Tap "5" ", acting = true, waived = false))
         assertEquals(5, h.count) // the same line again is the same step
-        h.add(StatusLine("正在看屏幕", acting = false, waived = false))
+        h.add(StatusLine("Viewing screen", acting = false, waived = false))
         assertEquals(5, h.count) // looking isn't a step
         h.clear()
         assertEquals(0, h.count)
@@ -103,7 +103,7 @@ class OverlayModelTest {
         assertTrue(Elapsed.WIDEST.length >= Elapsed.format(59 * 60_000L + 59_000).length)
     }
 
-    // ---- 后台屏小窗 ---------------------------------------------------------------------------------
+    // ---- Background-screen mini window ---------------------------------------------------------------------------------
 
     @Test fun theScreenWindowFollowsTheBackgroundScreensShape() {
         assertEquals(240, ScreenWindow.viewHeight(120, 2f, 1000))
@@ -140,7 +140,7 @@ class OverlayModelTest {
         assertTrue(CapsuleMetrics.KEY_GAP_DP > 0)
     }
 
-    // ---- 宽度：跟着这行字，长了立刻长，短了过一会儿再缩 ------------------------------------------------
+    // ---- Width: follows this line of text, grows immediately when longer, shrinks after a moment when shorter ------------------------------------------------
 
     private val d = 2.625f
     private val screen = 1080
@@ -192,7 +192,7 @@ class OverlayModelTest {
     @Test fun theAlternatingLinesKeepItSteady() {
         val w = CapsuleWidth(slack = 60)
         w.offer(800, 0)
-        // 「正在看屏幕」, 「点「…」」, every second: a wide line back in time keeps the width.
+        // "Watching the Screen", "Tap "..."", every second: a wide line back in time keeps the width.
         var t = 0L
         repeat(10) {
             t += 500
@@ -223,7 +223,7 @@ class OverlayModelTest {
         assertEquals(0, w.width)
     }
 
-    // ---- 按住小球停止 ---------------------------------------------------------------------------------
+    // ---- Hold the ball to stop ---------------------------------------------------------------------------------
 
     private val arm = HoldToStop.ARM_MS
     private val full = HoldToStop.ARM_MS + HoldToStop.FILL_MS
@@ -287,7 +287,7 @@ class OverlayModelTest {
         assertEquals(Release.NONE, h.up(10 * full))
     }
 
-    // ---- 卡片列几步 -----------------------------------------------------------------------------------
+    // ---- Card column steps -----------------------------------------------------------------------------------
 
     @Test fun aShortScreenListsOneStepATallOneFive() {
         assertEquals(1, CapsuleMetrics.steps(411f))
@@ -295,11 +295,11 @@ class OverlayModelTest {
         assertEquals(5, CapsuleMetrics.steps(914f))
         // Five kept, plus the one the header may be showing.
         val h = StepHistory()
-        for (i in 1..9) h.add(zh.parse("DSH 正在操作 · 点「$i」"))
-        assertEquals(listOf("点「8」", "点「7」", "点「6」", "点「5」", "点「4」"), h.before(zh.parse("DSH 正在操作 · 点「9」"), 5))
+        for (i in 1..9) h.add(zh.parse("KH Go is operating · Tap "$i" "))
+        assertEquals(listOf("Tap "8" ", "Tap "7" ", "Tap "6" ", "Tap "5" ", "Tap "4" "), h.before(zh.parse("KH Go is operating · tap "9" "), 5))
     }
 
-    // ---- 确认卡 / 交还卡的窗口宽度 ---------------------------------------------------------------------
+    // ---- Window width of the confirmation card / hand-back card ---------------------------------------------------------------------
 
     @Test fun theCardsFitTheScreenAndStopAtTheCap() {
         val density = 2.525f

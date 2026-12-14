@@ -518,7 +518,7 @@ void main() {
         here.onVoice();
         await settleMixed(tester, voice.started.future);
         await tester.pump();
-        const words = '只交给原来的小屋。';
+        const words = 'Only deliver to the original room.';
         voice.emit(const VoicePartial(words));
         await tester.pump();
         expect(field.text, words);
@@ -533,7 +533,7 @@ void main() {
           await flush(tester);
           expect(room.container.read(activeConnectionProvider).value!.client, same(hostB));
           expect(tester.widget<TextField>(find.byType(TextField)).controller, same(field));
-          await tester.enterText(find.byType(TextField), '新小屋未发送的草稿。');
+          await tester.enterText(find.byType(TextField), 'Unsent draft in the new room.');
         }
         voice.release.complete();
         await settleMixed(tester, send);
@@ -543,7 +543,7 @@ void main() {
         expect(hostB.prompts, isEmpty);
         expect(memory.store.messages().where((row) => row['text'] == words), hasLength(switchHost ? 0 : 1));
         expect(room.lightAsked, isEmpty);
-        if (switchHost) expect(field.text, '新小屋未发送的草稿。');
+        if (switchHost) expect(field.text, 'Unsent draft in the new room.');
       } finally {
         if (!voice.release.isCompleted) voice.release.complete();
         await room.close(tester);
@@ -565,12 +565,12 @@ void main() {
     addTearDown(() {
       if (!response.isCompleted) response.complete();
     });
-    await tester.enterText(find.byType(TextField), '属于 A 的句子');
+    await tester.enterText(find.byType(TextField), 'A sentence belonging to A');
     tester.widget<CompanionComposer>(find.byType(CompanionComposer)).onSend();
     await settleMixed(tester, hostA.firstPrompt.future);
     final sent = hostA.prompts.single;
     expect(sent.session, room.sessions.of(HostRef.local)!.sessionId);
-    expect(sent.text, '属于 A 的句子');
+    expect(sent.text, 'A sentence belonging to A');
     expect(sent.requestId, isNotEmpty);
     expect(room.lightAsked, isEmpty);
     final memory = room.container.read(companionMemoryOwnerProvider(room.root.absolute.path)).value!;
@@ -587,9 +587,9 @@ void main() {
     await flush(tester);
     final messages = hostA.records[sent.session]!.where((row) => row['type'] == 'assistant/message');
     expect(messages, hasLength(1));
-    expect(jsonEncode(messages.single), contains('会话回复'));
+    expect(jsonEncode(messages.single), contains('conversation reply'));
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
-    expect(find.textContaining('会话回复'), findsNothing);
+    expect(find.textContaining('conversation reply'), findsNothing);
     expect(memory.store.messages().where((row) => row['role'] == 'assistant'), isEmpty);
     expect(hostA.prompts, hasLength(1));
     expect(hostB.prompts, isEmpty);
@@ -717,21 +717,21 @@ void main() {
     final room = _Room(temporary);
     await room.open(tester);
     await tester.pump(const Duration(seconds: 9)); // The greeting goes.
-    await say(tester, '你好');
+    await say(tester, 'Hello');
     expect(room.lightAsked, hasLength(1));
-    room.lightSays('你来啦。');
+    room.lightSays('You are here.');
     await flush(tester);
 
     room.connect(const HostRef.ssh('b'));
     room.host.change(const HostRef.ssh('b'));
     await flush(tester);
-    room.lightSays('我在这儿。');
+    room.lightSays('I am here.');
     room.lightDone();
     for (var i = 0; i < 4; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
       await tester.pump(const Duration(milliseconds: 50));
     }
-    expect(find.text('你来啦。我在这儿。'), findsOneWidget);
+    expect(find.text('You are here. I am here.'), findsOneWidget);
     expect(room.a.posts, isEmpty);
     expect(room.chats.values.expand((chat) => chat.sent), isEmpty);
     await room.close(tester);
@@ -744,16 +744,16 @@ void main() {
     room.connections.remove(HostRef.local);
     room.host.change(const HostRef.ssh('gone'));
     await flush(tester);
-    await say(tester, '你还在吗');
+    await say(tester, 'Are you still there?');
     expect(room.lightAsked, hasLength(1));
     expect(room.chats.values.expand((chat) => chat.sent), isEmpty);
-    room.lightSays('在呀。');
+    room.lightSays('I am here.');
     room.lightDone();
     for (var i = 0; i < 4; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
       await tester.pump(const Duration(milliseconds: 50));
     }
-    expect(find.text('在呀。'), findsOneWidget);
+    expect(find.text('I am here.'), findsOneWidget);
     await room.close(tester);
   });
 }

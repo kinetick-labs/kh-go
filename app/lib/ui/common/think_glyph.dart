@@ -6,20 +6,20 @@ import 'package:flutter/material.dart';
 
 import '../theme/motion.dart';
 
-/// 思考的图标:官方 Web 的"原子"(两道交叉轨道 + 中心点),与官方界面一致。
+/// Thinking icon: the "atom" from the official Web (two crossed orbits + center dot), consistent with the official UI.
 ///
-/// [spinning] 时轨道慢慢转(思考中),慢到不和标签上的扫光抢眼,只表示还活着;
-/// 系统关了动画就静止。
+/// When [spinning], the track turns slowly (thinking), slow enough not to compete with the sweep on the label; it only says it's still alive;
+/// Stays still when system animations are off.
 class ThinkGlyph extends StatefulWidget {
   const ThinkGlyph({super.key, this.size = 16, this.color, this.spinning = false, this.strokeWidth = 1.25});
 
   final double size;
 
-  /// 默认取 [IconTheme] 的颜色,和 [Icon] 一样。
+  /// Defaults to the color from [IconTheme], same as [Icon].
   final Color? color;
   final bool spinning;
 
-  /// 线宽,单位是图标的 16 格坐标(官方 Regular 是 1)。
+  /// Stroke width, in the icon's 16-unit coordinate system (official Regular is 1).
   final double strokeWidth;
 
   @override
@@ -95,7 +95,7 @@ class _ThinkPainter extends CustomPainter {
     ..addPath(_parse(_orbitA), Offset.zero)
     ..addPath(_parse(_orbitB), Offset.zero);
 
-  /// 只认 M / C / Z(绝对坐标),这两条路径用到的就这些。
+  /// Only recognizes M / C / Z (absolute coordinates); that's all these two paths use.
   static Path _parse(String d) {
     final path = Path();
     final tokens = RegExp(r'[MCZ]|-?\d*\.?\d+').allMatches(d).map((m) => m[0]!);
@@ -129,7 +129,7 @@ class _ThinkPainter extends CustomPainter {
         ..color = color
         ..isAntiAlias = true,
     );
-    // 中心点:官方是半径 0.86 的实心圆。
+    // Center point: the official one is a solid circle with radius 0.86.
     canvas.drawCircle(const Offset(8.0022, 8.0002), 0.8607, Paint()..color = color);
   }
 

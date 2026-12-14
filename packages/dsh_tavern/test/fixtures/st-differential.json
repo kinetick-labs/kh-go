@@ -2,7 +2,7 @@
   {
     "id": "01-default",
     "name": "DSH_DIFF_01",
-    "coverage": "Default 预设与最小一问一答",
+    "coverage": "Default preset and minimal one-question, one-answer",
     "recordingStatus": "recorded-ST-1.19-reply-020",
     "generationType": "normal",
     "card": {
@@ -20,7 +20,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -335,10 +335,10 @@
       "spec": "chara_card_v2",
       "spec_version": "2.0",
       "data": {
-        "name": "云鲸",
-        "description": "  蓝色的鲸鱼。\r\n住在深海。  ",
-        "personality": "温和，喜欢诗。",
-        "scenario": "你们站在海边。",
+        "name": "Cloud Whale",
+        "description": "  A blue whale.\r\nLives in the deep sea.  ",
+        "personality": "Gentle, likes poetry.",
+        "scenario": "You stand by the sea.",
         "first_mes": "Hello.",
         "mes_example": "",
         "creator_notes": "",
@@ -346,7 +346,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -599,8 +599,8 @@
       "show_thoughts": false
     },
     "settings": {
-      "userName": "旅人",
-      "persona": "  喜欢航海的旅人。\r\n带着地图。  ",
+      "userName": "Traveler",
+      "persona": "  A traveler who loves sailing.\r\nCarrying a map.  ",
       "personaInPrompt": true,
       "locale": "en",
       "pinExamples": false,
@@ -633,19 +633,19 @@
     },
     "messages": [
       {
-        "name": "云鲸",
+        "name": "Cloud Whale",
         "is_user": false,
         "is_system": false,
         "send_date": "2024-02-29T12:00:00.000Z",
-        "mes": "你好，旅人。",
+        "mes": "Hello, traveler.",
         "extra": {}
       },
       {
-        "name": "旅人",
+        "name": "Traveler",
         "is_user": true,
         "is_system": false,
         "send_date": "2024-02-29T12:00:00.000Z",
-        "mes": "海面有什么？🐋",
+        "mes": "What's on the sea? 🐋",
         "extra": {}
       }
     ],
@@ -672,7 +672,7 @@
         "post_history_instructions": "POST[{{original}}]",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -998,7 +998,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -1354,7 +1354,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -1763,7 +1763,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -2089,7 +2089,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -2434,7 +2434,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -2760,7 +2760,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -3086,7 +3086,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -3420,7 +3420,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -3903,7 +3903,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -4346,7 +4346,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -4760,7 +4760,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -5172,7 +5172,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -5502,7 +5502,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -5832,7 +5832,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -6248,7 +6248,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -6590,7 +6590,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -6917,7 +6917,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -7210,7 +7210,7 @@
     },
     "messages": [
       {
-        "name": "鲸",
+        "name": "Whale",
         "is_user": false,
         "is_system": false,
         "send_date": "2024-02-29T12:00:00.000Z",

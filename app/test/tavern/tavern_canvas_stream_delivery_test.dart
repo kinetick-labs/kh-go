@@ -64,7 +64,7 @@ void main() {
     }
 
     await ready(1);
-    final draft = await send(('旧"名', '<p>旧楼</p>'));
+    final draft = await send(('Old "name', '<p>Old building</p>'));
     final cancel = await send(null);
     final scope = ProviderScope.containerOf(tester.element(find.byType(TavernCanvasView)));
     (scope.read(tavernSettingsProvider.notifier) as _Settings).changeDocument();
@@ -72,7 +72,7 @@ void main() {
     expect(web.controllers, hasLength(1));
     expect(controller.calls.where((s) => s == 'loadHtmlString'), hasLength(2));
     await ready(2);
-    final next = await send(('新名', '<p>新楼</p>'));
+    final next = await send(('New name', '<p>New building</p>'));
     final end = await send(null);
     final result = await tester.runAsync(
       () => Process.run('node', [
@@ -96,9 +96,9 @@ console.log(JSON.stringify(calls));
     );
     expect(result!.exitCode, 0, reason: result.stderr.toString());
     expect(jsonDecode(result.stdout as String), [
-      ['旧"名', '<p>旧楼</p>'],
+      ['Old "name', '<p>Old building</p>'],
       ['', null],
-      ['新名', '<p>新楼</p>'],
+      ['New name', '<p>New building</p>'],
       ['', null],
     ]);
     await tester.pumpWidget(const SizedBox());

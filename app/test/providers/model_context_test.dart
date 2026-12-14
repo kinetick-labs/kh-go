@@ -1,7 +1,7 @@
-// 订阅渠道模型的「上下文长度」：目录给的值不对时（例如 GPT-6.1 Sol 的目录写
-// 500K），用户可以在订阅详情里给单个模型覆盖——写到
-// `llm-pi-ai.providers.<route>.modelOverrides.<modelId>`，引擎下一请求就按新值
-// 计算上下文占用与压缩。留空 = 回到目录值。
+// The "context length" of subscription channel models: when the catalog value is wrong (e.g. GPT-6.1 Sol's catalog says
+// 500K), users can override it for an individual model in the subscription details—write to
+// `llm-pi-ai.providers.<route>.modelOverrides.<modelId>`, the engine uses the new value on its next request
+// Compute context usage and compaction. Leave blank = return to catalog value.
 
 import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/state/models_state.dart';

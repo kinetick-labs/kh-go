@@ -1,6 +1,6 @@
 // The dock above the composer (light + dark): every state of the todo and
 // goal bars, the whole stack over the activity strip and the composer, and
-// the goal sheet and its 清除 confirmation.
+// the goal sheet and its Clear confirmation.
 // Regenerate with
 // `flutter test --update-goldens test/chat/dock/dock_golden_test.dart`.
 
@@ -31,9 +31,9 @@ Widget _behind(BuildContext context) {
   return Padding(
     padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
     child: Text(
-      '登录按钮连点会重复提交，是因为提交期间没有禁用按钮，'
-      '而且接口没有做幂等。先给提交加一把锁，再补一个连点测试。'
-      '测试跑完之后，我会更新 README 里的运行说明。',
+      'Clicking the login button repeatedly causes duplicate submissions because the button isn’t disabled during submission,'
+      'and the API isn’t idempotent. Add a lock to submission first, then add a repeated-click test.'
+      'After the tests finish, I’ll update the run instructions in the README.',
       style: theme.textTheme.bodyLarge,
     ),
   );
@@ -63,7 +63,7 @@ Future<void> _pumpStates(WidgetTester tester, Brightness brightness) async {
     ),
     GoalBar(
       goal: DockGoal(
-        projection: goalOf(phase: GoalPhase.blocked, blocked: '需要你确认数据库'),
+        projection: goalOf(phase: GoalPhase.blocked, blocked: 'Need you to confirm the database'),
       ),
       onTap: () {},
     ),
@@ -238,7 +238,7 @@ void main() {
         await DockHarness(
           state: ChatState(
             loading: false,
-            goal: goalOf(phase: GoalPhase.blocked, rounds: 12, max: 12, blocked: '轮次用完了，提高上限后再继续'),
+            goal: goalOf(phase: GoalPhase.blocked, rounds: 12, max: 12, blocked: 'Rounds are used up; raise the limit before continuing'),
           ),
         ).pump(tester, brightness: brightness);
         await tester.tap(find.byType(GoalBar));
@@ -246,15 +246,15 @@ void main() {
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/dock_goal_blocked_$suffix.png'));
       });
 
-      testWidgets('清除 confirmation', (tester) async {
+      testWidgets('Clear confirmation', (tester) async {
         await DockHarness(
-          state: ChatState(loading: false, goal: goalOf(objective: '把登录迁到新接口，并补齐连点测试')),
+          state: ChatState(loading: false, goal: goalOf(objective: 'Migrate login to the new API and add the repeated-click tests')),
         ).pump(tester, brightness: brightness);
         await tester.tap(find.byType(GoalBar));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('清除目标'));
+        await tester.tap(find.text('Clear goal'));
         await tester.pumpAndSettle();
-        expect(find.text('清除目标？'), findsOneWidget);
+        expect(find.text('Clear goal?'), findsOneWidget);
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/dock_goal_clear_$suffix.png'));
       });
     });

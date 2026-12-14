@@ -32,7 +32,7 @@ void main() {
     expect(group.hostCharacterId, _lin);
     expect(group.members.map((m) => m.characterId), [_lin, _star]);
     expect(group.maxSpeakersPerTurn, 3);
-    expect(group.title, '林晚、星图');
+    expect(group.title, 'Lin Wan, Star Map');
 
     final summary = (await tavern.watchChats(characterId: _star).first).single;
     expect(summary.kind, TavernChatKind.group);
@@ -44,7 +44,7 @@ void main() {
     expect(updated.members.last.muted, isTrue);
     expect(updated.members.last.modelRole, TavernGroupModelRole.helper);
     expect((await tavern.reorderGroupMembers(chat, [_star, _lin])).members.first.characterId, _star);
-    expect((await tavern.updateGroupChat(chat, title: '旅店', maxSpeakersPerTurn: 1)).title, '旅店');
+    expect((await tavern.updateGroupChat(chat, title: 'Inn', maxSpeakersPerTurn: 1)).title, 'Inn');
     expect((await tavern.removeGroupMember(chat, _star)).members.map((m) => m.characterId), [_lin]);
 
     Future<void> refused(Future<Object?> call, TavernGroupError code) =>
@@ -66,7 +66,7 @@ void main() {
       activation: TavernGroupActivation.listOrder,
       addGreetings: false,
     );
-    final events = await tavern.sendGroup(chat, '大家好').toList();
+    final events = await tavern.sendGroup(chat, 'Hello everyone').toList();
     expect(
       _shape(events),
       'started ready speaking:$_lin done settling:$_lin speaking:$_star done settling:$_star finished:completed',
@@ -88,7 +88,7 @@ void main() {
     expect(first.progress.remainingCount, 1);
   });
 
-  test('手动 replies only when someone is named; a named member speaks even when muted', () async {
+  test('Manual replies only when someone is named; a named member speaks even when muted', () async {
     final tavern = PreviewTavern(tick: Duration.zero);
     final chat = await tavern.createGroupChat(
       [_lin, _star],
@@ -96,7 +96,7 @@ void main() {
       addGreetings: false,
     );
     await tavern.updateGroupMember(chat, _star, muted: true);
-    expect(_shape(await tavern.sendGroup(chat, '有人吗').toList()), 'started finished:noSpeakers');
+    expect(_shape(await tavern.sendGroup(chat, 'Anyone there?').toList()), 'started finished:noSpeakers');
     expect((await tavern.path(chat)).single.role, TavernRole.user); // your line stays
     expect(
       _shape(await tavern.sendGroup(chat, '', speakerCharacterId: _star).toList()),
@@ -113,7 +113,7 @@ void main() {
     );
     final events = <TavernGroupEvent>[];
     final done = Completer<void>();
-    tavern.sendGroup(chat, '开始').listen(events.add, onDone: done.complete);
+    tavern.sendGroup(chat, 'Start').listen(events.add, onDone: done.complete);
     // A page coming back mid-reply sees where it is, then what follows.
     while (!events.any((e) => e is TavernGroupMemberEvent && e.event is TavernTextDelta)) {
       await Future<void>.delayed(const Duration(milliseconds: 2));
@@ -158,7 +158,7 @@ void main() {
       activation: TavernGroupActivation.listOrder,
       addGreetings: false,
     );
-    await tavern.sendGroup(chat, '大家好').toList();
+    await tavern.sendGroup(chat, 'Hello everyone').toList();
     final path = await tavern.path(chat);
     await tavern.deleteMessage(chat, path[1].nodeId);
     expect((await tavern.path(chat)).map((m) => (m.role, m.speakerCharacterId)), [
@@ -174,8 +174,8 @@ void main() {
       activation: TavernGroupActivation.randomPool,
       addGreetings: false,
     );
-    await tavern.sendGroup(chat, '你好').toList();
-    await tavern.sendGroup(chat, '还有谁').toList();
+    await tavern.sendGroup(chat, 'Hello').toList();
+    await tavern.sendGroup(chat, 'Who else').toList();
     final speakers = [
       for (final m in await tavern.path(chat))
         if (m.role == TavernRole.character) m.speakerCharacterId,

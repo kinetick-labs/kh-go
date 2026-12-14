@@ -23,9 +23,9 @@ void main() {
             {
               'index': 0,
               'delta': {
-                'reasoning_content': '想一想',
-                'content': '正文',
-                'tool_calls': [_wire(7, arguments: '{"ops":['), _wire(2, arguments: '{"text":"海')],
+                'reasoning_content': 'Think',
+                'content': 'Body',
+                'tool_calls': [_wire(7, arguments: '{"ops":['), _wire(2, arguments: '{"text":"Sea')],
               },
             },
           ],
@@ -75,14 +75,14 @@ void main() {
         final before = jsonEncode(body);
         final events = await h.model.generate(config: h.config, body: body, cancellation: ModelCancellation()).toList();
         final batch = _collect(events);
-        expect(events.whereType<ModelReasoning>().single.text, '想一想');
-        expect(events.whereType<ModelText>().single.text, '正文');
+        expect(events.whereType<ModelReasoning>().single.text, 'Think');
+        expect(events.whereType<ModelText>().single.text, 'Body');
         expect(events.whereType<ModelUsage>().single.usage.promptTokens, 8);
         expect(events.last, isA<ModelFinished>());
         expect(events.whereType<ModelFinished>().single.reason, 'tool_calls');
         expect(batch.calls.map((call) => call.index), [2, 7]);
         expect(batch.calls.every((call) => call.valid), isTrue);
-        expect(batch.calls.first.parameters, {'text': '海🐋'});
+        expect(batch.calls.first.parameters, {'text': 'Sea🐋'});
         expect(batch.calls.last.parameters, {
           'ops': [1, 2],
         });
@@ -100,8 +100,8 @@ void main() {
         'choices': [
           {
             'message': {
-              'reasoning_content': '思',
-              'content': '答',
+              'reasoning_content': 'think',
+              'content': 'answer',
               'tool_calls': [
                 _wire(99, id: 'first', arguments: '{"ops":[]}'),
                 {
@@ -124,8 +124,8 @@ void main() {
         expect(batch.calls.map((call) => call.valid), [true, true, false]);
         expect(batch.calls[1].name, 'future_tool');
         expect(_codes(batch.calls[2].issues), contains('invalid_tool_call'));
-        expect(events.whereType<ModelText>().single.text, '答');
-        expect(events.whereType<ModelReasoning>().single.text, '思');
+        expect(events.whereType<ModelText>().single.text, 'answer');
+        expect(events.whereType<ModelReasoning>().single.text, 'think');
         expect(events.whereType<ModelUsage>().single.usage.completionTokens, 2);
         expect(events.whereType<ModelFinished>().single.reason, 'stop');
         expect(h.requestCount, 1);
@@ -244,14 +244,14 @@ void main() {
         {
           'choices': [
             {
-              'delta': {'content': '旧'},
+              'delta': {'content': 'old'},
             },
           ],
         },
         {
           'choices': [
             {
-              'delta': {'content': '卡', 'tool_calls': null},
+              'delta': {'content': 'card', 'tool_calls': null},
               'finish_reason': 'stop',
             },
           ],
@@ -260,7 +260,7 @@ void main() {
       (h) async {
         final events = await h.generate();
         expect(events.whereType<ModelToolFragment>(), isEmpty);
-        expect(events.whereType<ModelText>().map((event) => event.text).join(), '旧卡');
+        expect(events.whereType<ModelText>().map((event) => event.text).join(), 'Old card');
         expect(events.whereType<ModelFinished>().single.reason, 'stop');
         expect(h.requests.single.containsKey('tools'), isFalse);
         expect(h.requests.single.containsKey('tool_choice'), isFalse);

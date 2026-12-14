@@ -1,4 +1,4 @@
-// The room's own panel (the ⋯ key / Her tab in 伙伴小屋): hero identity card with
+// The room's own panel (the ⋯ key / Her tab in Companion Cabin): hero identity card with
 // avatar and bond progression, color-coded shortcut tiles, fluid sliding bottom
 // navigation bar, and roster rows — all harmonized with the active room theme.
 
@@ -41,13 +41,13 @@ class CompanionPanelHeader extends StatelessWidget {
 
   final String name;
 
-  /// How she talks: 轻量 or 完整.
+  /// How she talks: Light or Full.
   final String mode;
 
   /// Optional portrait cover file for the active companion.
   final File? cover;
 
-  /// 「你们的关系」 and the tier's name; both null while she has no bond yet.
+  /// "Your relationship" and the tier's name; both null while she has no bond yet.
   final String? bondTitle;
   final String? bondLabel;
   final int bondStep;
@@ -259,7 +259,7 @@ class _AvatarMonogram extends StatelessWidget {
   }
 }
 
-/// One page of the 伙伴小屋 section, as its bar shows it.
+/// One page of the Companion Cabin section, as its bar shows it.
 typedef CompanionSectionItem = ({IconData icon, IconData? activeIcon, String label});
 
 /// The section's floating bottom navigation pill: concentric glass dock with a
@@ -598,7 +598,7 @@ class CompanionPanelTiles extends StatelessWidget {
 /// path when another moves in, so her page drops it before a new roster shows.
 ImageProvider companionRosterCover(File file) => ResizeImage(FileImage(file), width: 96);
 
-/// One of the companions on this phone, in her page's 伙伴 group: her cover
+/// One of the companions on this phone, in her page's Companions group: her cover
 /// (or her initial), her name, an active capsule on the one in the room.
 class CompanionRosterRow extends StatelessWidget {
   const CompanionRosterRow({

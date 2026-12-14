@@ -1,4 +1,4 @@
-// The 酒馆助手 scripts that run in a chat (docs/design/roleplay.md),
+// The TavernHelper scripts that run in a chat (docs/design/roleplay.md),
 // as the engine chooses them: the global library's, the current
 // preset's, then the card's — each in a hidden frame of the whole-story
 // canvas — and what the canvas needs to know about the card itself.
@@ -79,7 +79,7 @@ Map<String, Object?>? tavernCardData(Object? card) {
 const tavernMvuOnKey = 'tavern.mvuOn.';
 
 /// Where it is kept, per character, that the word over the composer about
-/// its card's scripts waiting on 整页画布 was put away.
+/// its card's scripts waiting on full-page canvas was put away.
 const tavernScriptsHintOffKey = 'tavern.scriptsHintOff.';
 
 /// Whether that word was put away for [characterId]'s card: then it is not

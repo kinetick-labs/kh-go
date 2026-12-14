@@ -132,12 +132,12 @@ void main() {
   test('actual OH companion provider keeps a normal system preview and its original wire', () async {
     final rig = _Rig(await _Native.start());
     try {
-      final result = await rig.speaker.preview(_system, '正常试听。');
+      final result = await rig.speaker.preview(_system, 'Normal preview.');
       final state = await rig.native.snapshot();
       expect(result, isNull);
-      expect(_texts(state), ['正常试听。']);
+      expect(_texts(state), ['Normal preview.']);
       expect(rig.wire.singleWhere((row) => row['method'] == 'speak')['arguments'],
-        {'id': 'preview-1', 'text': '正常试听。', 'flush': true, 'pitch': 1.12, 'rate': 1.0});
+        {'id': 'preview-1', 'text': 'Normal preview.', 'flush': true, 'pitch': 1.12, 'rate': 1.0});
       expect(rig.httpRequests, 0);
       rig.record('normal-oh', result, state, state);
     } finally { await rig.close(); }
@@ -147,14 +147,14 @@ void main() {
     test('actual OH companion $action retires a preview whose ready delivery is pending', () async {
       final rig = _Rig(await _Native.start(), hold: 'ready');
       try {
-        final old = rig.speaker.preview(_system, '旧系统试听。');
+        final old = rig.speaker.preview(_system, 'Old system preview.');
         await rig.computed.future.timeout(const Duration(seconds: 10));
         final before = await rig.native.snapshot();
         if (action == 'stop') rig.speaker.stop();
         if (action == 'dispose') rig.disposeProvider();
-        if (action == 'replace-system') expect(await rig.speaker.preview(_system, '新系统试听。'), isNull);
+        if (action == 'replace-system') expect(await rig.speaker.preview(_system, 'New system preview.'), isNull);
         if (action == 'replace-deepseek') {
-          expect(await rig.speaker.preview(_deepseek, '新的外部音色试听。'), 'unsupported voice format');
+          expect(await rig.speaker.preview(_deepseek, 'Preview of the new external voice.'), 'unsupported voice format');
         }
         await pumpEventQueue();
         final stopCount = rig.wire.where((row) => row['method'] == 'stop').length;
@@ -162,7 +162,7 @@ void main() {
         final result = await old.timeout(const Duration(seconds: 10));
         final after = await rig.native.snapshot();
         rig.record(action, result, before, after);
-        expect(_texts(after), action == 'replace-system' ? ['新系统试听。'] : <String>[],
+        expect(_texts(after), action == 'replace-system' ? ['New system preview.'] : <String>[],
           reason: 'retired ready continuation must not submit old SDK speak');
         expect(result, 'cancelled');
         expect(rig.wire.where((row) => row['method'] == 'stop').length, stopCount,
@@ -176,17 +176,17 @@ void main() {
   test('OH replacement keeps a retired accepted preview from reporting success after its late speak ACK', () async {
     final rig = _Rig(await _Native.start(), hold: 'speak');
     try {
-      final old = rig.speaker.preview(_system, '旧句已被接受。');
+      final old = rig.speaker.preview(_system, 'Old sentence was accepted.');
       await rig.computed.future.timeout(const Duration(seconds: 10));
       final before = await rig.native.snapshot();
-      expect(_texts(before), ['旧句已被接受。']);
-      expect(await rig.speaker.preview(_system, '新试听保持播放。'), isNull);
+      expect(_texts(before), ['Old sentence was accepted.']);
+      expect(await rig.speaker.preview(_system, 'New preview continues playing.'), isNull);
       final stopCount = rig.wire.where((row) => row['method'] == 'stop').length;
       rig.delivery.complete();
       final result = await old.timeout(const Duration(seconds: 10));
       final after = await rig.native.snapshot();
       rig.record('late-speak-ack', result, before, after);
-      expect(_texts(after), ['旧句已被接受。', '新试听保持播放。']);
+      expect(_texts(after), ['Old sentence was accepted.', 'New preview continues playing.']);
       expect((after['engines'] as List).last['closed'], isFalse);
       expect(rig.wire.where((row) => row['method'] == 'stop').length, stopCount);
       expect(result, 'cancelled', reason: 'retired old acceptance must not report null success to the settings producer');
@@ -197,7 +197,7 @@ void main() {
     test('${defaultConstructor ? "default constructor" : "actual Android companion provider"} preserves its original late-ready fallback and wire', () async {
       final rig = _Rig(await _Native.start(), hold: 'ready', platform: 'android', defaultConstructor: defaultConstructor);
       try {
-        final old = rig.speaker.preview(_system, '原默认行为。');
+        final old = rig.speaker.preview(_system, 'Original default behavior.');
         await rig.computed.future.timeout(const Duration(seconds: 10));
         final before = await rig.native.snapshot();
         rig.speaker.stop();
@@ -207,9 +207,9 @@ void main() {
         final after = await rig.native.snapshot();
         rig.record(defaultConstructor ? 'default' : 'android', result, before, after);
         expect(result, isNull);
-        expect(_texts(after), ['原默认行为。']);
+        expect(_texts(after), ['Original default behavior.']);
         expect(rig.wire.singleWhere((row) => row['method'] == 'speak')['arguments'],
-          {'id': 'preview-1', 'text': '原默认行为。', 'flush': true, 'pitch': 1.12, 'rate': 1.0});
+          {'id': 'preview-1', 'text': 'Original default behavior.', 'flush': true, 'pitch': 1.12, 'rate': 1.0});
       } finally { await rig.close(); }
     });
   }
@@ -218,7 +218,7 @@ void main() {
     final rig = _Rig(await _Native.start());
     try {
       await rig.native.request('unavailable');
-      expect(await rig.speaker.preview(_system, '服务不可用。'), 'no-phone-voice');
+      expect(await rig.speaker.preview(_system, 'Service unavailable.'), 'no-phone-voice');
       expect(_texts(await rig.native.snapshot()), isEmpty);
       expect(rig.httpRequests, 0);
       expect(rig.resolverCalls, 0);

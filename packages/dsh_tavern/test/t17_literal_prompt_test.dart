@@ -3,7 +3,7 @@ import 'package:dsh_tavern/src/prompt/prompt_assembler.dart';
 import 'package:dsh_tavern/src/prompt/prompt_types.dart';
 import 'package:test/test.dart';
 
-const _literal = '【状态】{"value":"{{incvar::must_not_run}}","label":"{{char}}"}';
+const _literal = '[Status]{"value":"{{incvar::must_not_run}}","label":"{{char}}"}';
 ChatPreset _preset() =>
     ChatPreset({...ChatPreset.stDefault().raw, 'openai_max_context': 16000, 'openai_max_tokens': 100});
 String _bodyText(PromptAssembly value) => (value.body['messages']! as List<Object?>)

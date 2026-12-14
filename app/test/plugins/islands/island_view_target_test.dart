@@ -1,5 +1,5 @@
 // A conversation view's island (island.js `then.view`, CR-7881a22), run
-// against a model of DSH Web's conversation page under node
+// against a model of KH Go Web's conversation page under node
 // (test/plugins/islands/support/island_page_harness.mjs). View tabs carry
 // no ids, so a name only picks the control to press; the view counts as
 // open when the client's own record of the conversation's view
@@ -7,7 +7,7 @@
 // it. A longer name that starts with this one is not this one; two views
 // under one name, another view by this name already on screen, or a pick
 // the client never recorded: the island says `empty` and the app falls back
-// to 在网页版打开, never `ready` over another view. Needs `node` on PATH;
+// to Open in web version, never `ready` over another view. Needs `node` on PATH;
 // skipped without it.
 
 import 'dart:convert';
@@ -58,7 +58,7 @@ void main() {
   }
 
   /// No `ready`: one `empty` (the slot is there, the view isn't), which
-  /// falls back to DSH Web.
+  /// falls back to KH Go Web.
   void fellBack(Map<String, Object?> out) {
     expect(messages(out), [
       {'t': 'empty', 'slot': 'conversation.view', 'code': 'empty', 'detail': 'navigation', 'load': 1},
@@ -145,7 +145,7 @@ void main() {
     }, skip: skip);
   });
 
-  group('found under 更多会话视图', () {
+  group('found under More conversation views', () {
     test('control: the one row under its name opens it', () async {
       final out = await open({
         'views': [
@@ -197,7 +197,7 @@ void main() {
     }, skip: skip);
 
     test(
-      'a different choice stored later (another DSH Web on the same storage) is not overwritten on the way out',
+      'a different choice stored later (another KH Go Web on the same storage) is not overwritten on the way out',
       () async {
         final out = await open({
           'views': [chat, target],

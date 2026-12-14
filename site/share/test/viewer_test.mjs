@@ -29,7 +29,7 @@ async function test(name, body) {
 
 await test('opens the file the app wrote', async () => {
   const { conversation, assets } = await V.openFile(fixture.file);
-  assert.equal(conversation.title, '修复登录重复提交');
+  assert.equal(conversation.title, '"Fix duplicate login submission"');
   assert.equal(conversation.model, 'deepseek-v4-pro');
   assert.equal(conversation.entries.length, 14);
   assert.deepEqual(conversation.entries.map((e) => e.type).slice(0, 4), ['turn', 'user', 'reply', 'tool']);
@@ -88,7 +88,7 @@ await test('completed turns keep trailing commands visible in order', async () =
     const beforeTime = viewer.timeline(conv.entries).beats[first].start - 1;
     control.seek(beforeTime);
     const before = commands();
-    walk(host).find((n) => n.tagName === 'BUTTON' && n.textContent === '全文').listeners.click();
+    walk(host).find((n) => n.tagName === 'BUTTON' && n.textContent === '"Full text"').listeners.click();
     const full = commands();
     const rows = list.children.map((n) => n.textContent);
     control.seek(beforeTime);
@@ -256,7 +256,7 @@ await test('initial autoplay respects full-text and pause choices', () => {
     const host = node('div');
     const control = viewer.mount(host, conv, { download: false, autoplay: action !== 'disabled' });
     const walk = (n) => [n, ...n.children.flatMap(walk)];
-    if (action === 'full' || action === 'disclosure') walk(host).find((n) => n.tagName === 'BUTTON' && n.textContent === '全文').click();
+    if (action === 'full' || action === 'disclosure') walk(host).find((n) => n.tagName === 'BUTTON' && n.textContent === '"Full text"').click();
     if (action === 'paused') {
       const play = walk(host).find((n) => n.className === 'dv-key');
       play.click();
@@ -346,7 +346,7 @@ await test('closed turn processes build on disclosure and preserve seek state', 
     control.showAll();
     assert.equal(list.children.length, 3);
     assert.equal(list.children[0].textContent, 'Question');
-    assert.equal(list.children[2].textContent, 'Answer1 秒');
+    assert.equal(list.children[2].textContent, '"Answer1 sec"');
     const fold = list.children[1], line = fold.firstChild, body = bodyOf(fold);
     assert.equal(body.hidden, true);
     assert.equal(line.attrs['aria-expanded'], 'false');
@@ -359,7 +359,7 @@ await test('closed turn processes build on disclosure and preserve seek state', 
     assert.equal(line.attrs['aria-expanded'], 'true');
     assert.equal(body.children.length, 1);
     const tool = body.firstChild;
-    assert.equal(tool.textContent, 'Runprintf ok$ printf ok输出ok');
+    assert.equal(tool.textContent, '"Runprintf ok$ printf ok output ok"');
     tool.firstChild.click();
     assert.equal(bodyOf(tool).hidden, false);
     activate(line);
@@ -378,7 +378,7 @@ await test('closed turn processes build on disclosure and preserve seek state', 
     assert.equal(restored.hidden, false, 'an opened fold rebuilds its children immediately after seeking');
     assert.equal(restored.children.length, 1);
     assert.equal(bodyOf(restored.firstChild).hidden, false);
-    assert.equal(restored.firstChild.textContent, 'Runprintf ok$ printf ok输出ok');
+    assert.equal(restored.firstChild.textContent, '"Runprintf ok$ printf ok output ok"');
     assert.equal(control.time, control.duration);
     assert.equal(timers.size, 0);
     assert.equal(frames.size, 0);
@@ -529,7 +529,7 @@ await test('a tampered file or picture is refused', async () => {
   // A reserved DEFLATE block type fails after the stream was constructed.
   await assert.rejects(V.decodeCode('Bw.AAAAAAAA'), (error) => {
     assert.equal(error.message, 'format');
-    assert.equal(V.errorText(error), '这个文件不完整或已损坏');
+    assert.equal(V.errorText(error), '"This file is incomplete or corrupted"');
     return true;
   });
 });
@@ -552,7 +552,7 @@ await test('unsupported raw decompression asks for a newer browser', async () =>
   const raw = crypto.getRandomValues(new Uint8Array(32));
   const blob = await encrypt(fixture.file, raw);
   const browserError = (error) => {
-    assert.equal(V.errorText(error), '这个浏览器打不开，换个新版浏览器试试');
+    assert.equal(V.errorText(error), '"This browser can’t open it; try a newer browser"');
     assert.equal(error.message, 'browser');
     return true;
   };
@@ -601,8 +601,8 @@ await test('hosted links: wrong key, missing blob, network, bad magic', async ()
   await assert.rejects(V.openHosted('a1B2c3D4e5', b64url(raw), async () => new Response(bad)), /format/);
   await assert.rejects(V.openHosted('a1B2c3D4e5', b64url(raw), async () => new Response('', { status: 404 })), /gone/);
   await assert.rejects(V.openHosted('a1B2c3D4e5', b64url(raw), async () => { throw new TypeError('offline'); }), /network/);
-  assert.equal(V.errorText(new Error('gone')), '链接已过期或被删除');
-  assert.equal(V.errorText(new Error('key')), '链接不完整');
+  assert.equal(V.errorText(new Error('gone')), '"Link expired or deleted"');
+  assert.equal(V.errorText(new Error('key')), '"Link is incomplete"');
 });
 
 await test('hosted links: body read failure is a network error', async () => {
@@ -615,7 +615,7 @@ await test('hosted links: body read failure is a network error', async () => {
   }, { highWaterMark: 0 });
   await assert.rejects(V.openHosted('a1B2c3D4e5', b64url(new Uint8Array(32)), async () =>
     new Response(body, { status: 200 })), (error) => {
-    assert.equal(V.errorText(error), '没能打开，检查网络后重试');
+    assert.equal(V.errorText(error), '"Couldn’t open; check your network and try again"');
     assert.equal(error.message, 'network');
     return true;
   });
@@ -625,7 +625,7 @@ await test('hosted links: body read failure is a network error', async () => {
 await test('hosted links reject gzip output over the byte limit', async () => {
   const limit = 64 * 1024 * 1024;
   const envelope = JSON.parse(fixture.file);
-  envelope.name = '中'.repeat(Math.floor(limit / 3) + 1);
+  envelope.name = '"middle"'.repeat(Math.floor(limit / 3) + 1);
   const text = JSON.stringify(envelope);
   assert.ok(text.length < limit);
   assert.ok(Buffer.byteLength(text, 'utf8') > limit);
@@ -638,7 +638,7 @@ await test('hosted links reject gzip output over the byte limit', async () => {
 await test('newer files ask for an update', async () => {
   const body = { v: 2, kind: 'conversation', schema: 2, title: 'x', start: '2026-10-24T00:00:00Z', entries: [] };
   await assert.rejects(Promise.resolve().then(() => V.readConversation(body)), /newer/);
-  assert.equal(V.errorText(new Error('newer')), '需要更新 dsh-go 才能打开');
+  assert.equal(V.errorText(new Error('newer')), '"Need to update dsh-go to open"');
 });
 
 
@@ -774,7 +774,7 @@ await test('table separators retain their grammar with long whitespace', () => {
   const header = '--' + ' '.repeat(16384) + 'x';
   const host = render('| 名称 |\n| ' + header + ' |\n| -- |');
   assert.deepEqual(host.children.map((block) => block.tagName), ['P', 'TABLE']);
-  assert.equal(host.children[0].textContent, '| 名称 |');
+  assert.equal(host.children[0].textContent, '"| Name |"');
   const table = host.children[1];
   assert.equal(table.children[0].children[0].children[0].textContent, header);
   assert.equal(table.children[1].children.length, 0);
@@ -825,7 +825,7 @@ await test('export filename keeps complete Unicode pairs after existing cleaning
   assert.equal(fileName('a'.repeat(38) + '😀x'), 'a'.repeat(38) + '😀.dshgo');
   assert.equal(fileName('a'.repeat(41)), 'a'.repeat(40) + '.dshgo');
   assert.equal(fileName(' / ' + 'a'.repeat(39) + '😀x'), 'a'.repeat(39) + '.dshgo');
-  assert.equal(fileName(' /:*?"<>| '), '对话.dshgo');
+  assert.equal(fileName(' /:*?"<>| '), '"conversation.dshgo"');
   assert.ok(fileName('a'.repeat(39) + '😀x').isWellFormed());
 });
 
@@ -895,11 +895,11 @@ await test('only the latest file selection may deliver a result', async () => {
   }
   assert.deepEqual(results, [
     {
-      mounts: [{ title: '修复登录重复提交', entries: 14, images: 1, latestText: true }],
-      titles: ['修复登录重复提交 · dsh-go'], detached: ['dragenter', 'dragover', 'dragleave', 'drop'], error: null,
+      mounts: [{ title: '"Fix duplicate login submission"', entries: 14, images: 1, latestText: true }],
+      titles: ['"Fix duplicate login submission · dsh-go"'], detached: ['dragenter', 'dragover', 'dragleave', 'drop'], error: null,
     },
-    { mounts: [], titles: [], detached: [], error: '文件太大' },
-    { mounts: [], titles: [], detached: [], error: '文件太大' },
+    { mounts: [], titles: [], detached: [], error: '"File too large"' },
+    { mounts: [], titles: [], detached: [], error: '"File too large"' },
   ]);
 });
 
@@ -1024,17 +1024,17 @@ await test('markdown starts a sibling list when its ordered kind changes', () =>
   ];
   const cases = [
     { source: '1. 打开设置\n2. 保存\n- 提示', lists: [
-      ['OL', 1, [['打开设置'], ['保存']]], ['UL', null, [['提示']]],
+      ['OL', 1, [['"Open settings"'], ['"Save"']]], ['UL', null, [['"Tip"']]],
     ] },
     { source: '- 提示\n3. 第三步\n4. 第四步', lists: [
-      ['UL', null, [['提示']]], ['OL', 3, [['第三步'], ['第四步']]],
+      ['UL', null, [['"Tip"']]], ['OL', 3, [['"Step 3"'], ['"Step 4"']]],
     ] },
     { source: '1. 主项\n   - 子提示\n   2. 子步骤\n2. 下一项', lists: [
-      ['OL', 1, [['主项子提示子步骤', ['UL', null, [['子提示']]], ['OL', 2, [['子步骤']]]], ['下一项']]],
+      ['OL', 1, [['"Main item sub-tip sub-step"', ['UL', null, [['"Sub-tip"']]], ['OL', 2, [['"Sub-step"']]]], ['"Next item"']]],
     ] },
-    { source: '1. 一\n2. 二', lists: [['OL', 1, [['一'], ['二']]]] },
-    { source: '- 概览\n0. 准备\n1. 运行', lists: [['UL', null, [['概览']]], ['OL', 0, [['准备'], ['运行']]]] },
-    { source: '- 一\n- 二', lists: [['UL', null, [['一'], ['二']]]] },
+    { source: '1. 一\n2. 二', lists: [['OL', 1, [['"One"'], ['"Two"']]]] },
+    { source: '- 概览\n0. 准备\n1. 运行', lists: [['UL', null, [['"Overview"']]], ['OL', 0, [['"Prepare"'], ['"Run"']]]] },
+    { source: '- 一\n- 二', lists: [['UL', null, [['"One"'], ['"Two"']]]] },
   ];
   const actual = cases.map(({ source }) => {
     const reply = context.DshgoViewer.readConversation(conversation({ entries: [{ type: 'reply', text: source }] })).entries[0];

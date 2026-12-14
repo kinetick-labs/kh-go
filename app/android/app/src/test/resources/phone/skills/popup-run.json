@@ -37,7 +37,7 @@
         "step": 2,
         "do": "tap",
         "resolved": {
-          "text": "以后再说",
+          "text": "Not now",
           "role": "button"
         }
       },
@@ -45,7 +45,7 @@
         "step": 3,
         "do": "tap",
         "resolved": {
-          "text": "搜索",
+          "text": "Search",
           "role": "input"
         }
       },
@@ -56,7 +56,7 @@
           "view_id": "com.example.shop:id/query",
           "role": "input"
         },
-        "text_parameter": "搜索"
+        "text_parameter": "Search"
       }
     ]
   },
@@ -71,7 +71,7 @@
       "step": 2,
       "observedExpect": {
         "gone": {
-          "text": "以后再说",
+          "text": "Not now",
           "role": "button"
         }
       },
@@ -90,7 +90,7 @@
       "step": 4,
       "observedExpect": {
         "exists": {
-          "text": "综合",
+          "text": "All",
           "role": "tab"
         }
       }

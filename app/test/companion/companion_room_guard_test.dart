@@ -1,5 +1,5 @@
 // The room around a stage that left (docs/design/companion.md,
-// 小屋接线): a dead renderer shows the failed screen, and 重试 there brings a
+// Cabin wiring): a dead renderer shows the failed screen, and Retry there brings a
 // new stage, never the old one; without her pack there is nothing to retry;
 // a pack that can't be removed while something still reads it stays, and the
 // room says so instead of crashing.
@@ -39,7 +39,7 @@ final _files = <String, List<int>>{
   'runtime/cubism-framework.js': utf8.encode('fw'),
   'character/m.model3.json': utf8.encode('{}'),
   'character/m.moc3': [1, 2, 3],
-  'character/character.json': utf8.encode('{"name":"鲸鱼娘"}'),
+  'character/character.json': utf8.encode('{’name’:’Whale Girl’}'),
 };
 
 String get _runtime => runtimeDigest({
@@ -168,7 +168,7 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   }
 
-  testWidgets('a dead renderer: the failed screen in plain words, the old server closed; 重试 builds a new stage', (
+  testWidgets('a dead renderer: the failed screen in plain words, the old server closed; Retry builds a new stage', (
     tester,
   ) async {
     final web = _Web();
@@ -184,29 +184,29 @@ void main() {
     expect(find.byKey(fakeWebViewKey), findsOneWidget);
 
     islands.emit(IslandRendererGone(webViewId: first.webViewIdentifier, crashed: true));
-    await settle(tester, until: () => find.text('重试').evaluate().isNotEmpty);
-    expect(find.text('她没能出来'), findsOneWidget);
+    await settle(tester, until: () => find.text('Retry').evaluate().isNotEmpty);
+    expect(find.text('She couldn’t come out'), findsOneWidget);
     // The stage's own reason stays out of what the person reads.
-    expect(find.text('她刚才没加载出来。先重试，还不行再重新导入素材包。'), findsOneWidget);
+    expect(find.text('She didn’t load just now. Try again first; if that still doesn’t work, re-import the asset pack.'), findsOneWidget);
     expect(find.textContaining('renderer gone'), findsNothing);
-    expect(find.text('导入素材包'), findsOneWidget);
+    expect(find.text('Import asset pack'), findsOneWidget);
     expect(find.byKey(fakeWebViewKey), findsNothing);
     expect(islands.destroyed, [first.webViewIdentifier]);
     expect(await tester.runAsync(() => _listening(firstUrl)), isFalse);
 
-    await tester.tap(find.text('重试'));
+    await tester.tap(find.text('Retry'));
     await settle(tester, until: () => web.controllers.length == 2 && web.controllers.last.loads.isNotEmpty);
     expect(web.controllers, hasLength(2));
     final second = web.controllers.last as _Page;
     expect(islands.attached, [first.webViewIdentifier, second.webViewIdentifier]);
     expect(second.loads.single, isNot(firstUrl));
     expect(first.loads, hasLength(1), reason: 'the dead WebView is not loaded again');
-    expect(find.text('她没能出来'), findsNothing);
+    expect(find.text('She couldn’t come out'), findsNothing);
     expect(find.byKey(fakeWebViewKey), findsOneWidget);
     await close(tester);
   });
 
-  testWidgets('a failure with her pack gone offers no 重试; other reasons are still shown as they were', (tester) async {
+  testWidgets('a failure with her pack gone offers no Retry; other reasons are still shown as they were', (tester) async {
     await install(tester);
     CompanionStageEvents? stageEvents;
     await open(
@@ -220,10 +220,10 @@ void main() {
     await tester.runAsync(() => store.pack.delete(recursive: true));
     stageEvents!.onFailed('timeout');
     await settle(tester, rounds: 6);
-    expect(find.text('她没能出来'), findsOneWidget);
-    expect(find.text('角色加载失败（timeout），试试重新导入素材包。'), findsOneWidget);
-    expect(find.text('导入素材包'), findsOneWidget);
-    expect(find.text('重试'), findsNothing);
+    expect(find.text('She couldn’t come out'), findsOneWidget);
+    expect(find.text('Character loading failed (timeout). Try reimporting the asset pack.'), findsOneWidget);
+    expect(find.text('Import asset pack'), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
     await close(tester);
   });
 
@@ -249,8 +249,8 @@ void main() {
 
     await tester.tap(find.byIcon(AppIcons.more));
     await settle(tester, rounds: 6);
-    await tester.ensureVisible(find.text('创意工坊'));
-    await tester.tap(find.text('创意工坊'));
+    await tester.ensureVisible(find.text('Creative Workshop'));
+    await tester.tap(find.text('Creative Workshop'));
     await settle(tester, rounds: 6);
     expect(find.byType(WorkshopScreen), findsOneWidget);
 
@@ -263,7 +263,7 @@ void main() {
     await settle(tester, until: () => stages > before, rounds: 20);
     await settle(tester, rounds: 6);
     expect(find.byType(WorkshopScreen), findsNothing);
-    expect(find.text('她没能出来'), findsNothing);
+    expect(find.text('She could not make it out'), findsNothing);
     expect(stages, greaterThan(before));
     await close(tester);
   });
@@ -287,18 +287,18 @@ void main() {
 
     await tester.tap(find.byIcon(AppIcons.more));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('移除素材'));
-    await tester.tap(find.text('移除素材'));
+    await tester.ensureVisible(find.text('Remove asset'));
+    await tester.tap(find.text('Remove asset'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, '移除素材'));
-    await settle(tester, until: () => find.text('写入失败，看看手机存储空间够不够。').evaluate().isNotEmpty);
+    await tester.tap(find.widgetWithText(FilledButton, 'Remove asset'));
+    await settle(tester, until: () => find.text('Write failed. Check whether the phone has enough storage space.').evaluate().isNotEmpty);
     expect(tester.takeException(), isNull);
-    expect(find.text('写入失败，看看手机存储空间够不够。'), findsOneWidget);
+    expect(find.text('Write failed. Check whether the phone has enough storage space.'), findsOneWidget);
     expect(File('${store.pack.path}/character/index.json').existsSync(), isTrue);
     // A stage that fails on its way out doesn't turn the setup screen into the failed one.
     stageEvents!.onFailed('pack changed');
     await tester.pump();
-    expect(find.text('她没能出来'), findsNothing);
+    expect(find.text('She could not make it out'), findsNothing);
     unhook();
     await close(tester);
   });

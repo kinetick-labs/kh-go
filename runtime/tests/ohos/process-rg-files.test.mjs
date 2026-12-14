@@ -54,11 +54,11 @@ test('0.3 default-root glob pruning reaches the real virtual rg',async t=>{
 });
 
 test('NUL-separated path-sorted listing preserves newline and Unicode filenames',async t=>{
-  const f=await fixture(t,{'a\nline.txt':'a','z.txt':'z','中.txt':'c','😀.txt':'d','\uE000.txt':'e','-dash.txt':'f'});
+  const f=await fixture(t,{'a\nline.txt':'a','z.txt':'z','Chinese.txt':'c','😀.txt':'d','\uE000.txt':'e','-dash.txt':'f'});
   const argv=['--files','--null','--path-separator=/','--sort=path'];
   const actual=await f.run(argv);
   assert.equal(actual.exitCode,0,actual.stderr);
-  assert.deepEqual(actual.stdout,Buffer.from(['-dash.txt','a\nline.txt','z.txt','中.txt','\uE000.txt','😀.txt',''].join('\0')));
+  assert.deepEqual(actual.stdout,Buffer.from(['-dash.txt','a\nline.txt','z.txt','Chinese.txt','\uE000.txt','😀.txt',''].join('\0')));
   assert.ok(actual.stdout.toString().split('\0').includes('a\nline.txt'));
 });
 

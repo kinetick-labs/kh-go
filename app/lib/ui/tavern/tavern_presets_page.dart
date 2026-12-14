@@ -1,4 +1,4 @@
-// 资源库 › 预设: presets exported from SillyTavern, and dsh-preset-enhance share packages, imported
+// Library › Presets: presets exported from SillyTavern, and dsh-preset-enhance share packages, imported
 // as they are; which one chats use by default; export and delete.
 
 import 'dart:async';
@@ -61,7 +61,7 @@ Future<void> importTavernPresets(BuildContext context, WidgetRef ref) async {
     } on FormatException {
       notice = l10n.tavernPresetImportFailed(l10n.tavernPresetNotText);
     } on TavernPresetImportError catch (e) {
-      notice = l10n.tavernPresetImportFailed(e.issues.map((i) => '${i.path} ${i.message}').join('；'));
+      notice = l10n.tavernPresetImportFailed(e.issues.map((i) => '${i.path} ${i.message}').join(';'));
     } on Object catch (e) {
       notice = l10n.tavernPresetImportFailed('$e');
     }
@@ -147,7 +147,7 @@ Future<void> showTavernPresetPicker(BuildContext context, String chatId) => show
   ),
 );
 
-/// The sheet where new chats' preset is picked (酒馆设置 › 生成): SillyTavern's
+/// The sheet where new chats' preset is picked (Tavern Settings › Generation): SillyTavern's
 /// own or one from the library.
 Future<void> showTavernDefaultPresetPicker(BuildContext context) => showAppSheet<void>(
   context,

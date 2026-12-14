@@ -87,20 +87,20 @@ void main() {
     ]);
   });
 
-  testWidgets('排序 picks another order, and it is kept', (tester) async {
+  testWidgets('Sorting picks another order, and it is kept', (tester) async {
     await _open(tester);
-    expect(find.text('最近聊过'), findsOneWidget);
+    expect(find.text('Recently chatted'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-shelf-sort')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('名字'));
+    await tester.tap(find.text('Name'));
     await tester.pumpAndSettle();
 
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-shelf-sort')), matching: find.text('名字')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-shelf-sort')), matching: find.text('Name')),
       findsOneWidget,
     );
-    expect(_innkeeperFirst(tester), isFalse); // 星 before 林
+    expect(_innkeeperFirst(tester), isFalse); // Star before Lin
     expect((await SharedPreferences.getInstance()).getString(TavernShelfController.orderKey), 'name');
   });
 
@@ -110,7 +110,7 @@ void main() {
 
     await tester.longPress(_tile('sample-innkeeper'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('收藏'));
+    await tester.tap(find.text('Favorite'));
     await tester.pumpAndSettle();
     expect(_innkeeperFirst(tester), isTrue);
     expect(find.byKey(const ValueKey('tavern-favorite-sample-innkeeper')), findsOneWidget);
@@ -120,7 +120,7 @@ void main() {
 
     await tester.longPress(_tile('sample-innkeeper'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('取消收藏'));
+    await tester.tap(find.text('Remove from favorites'));
     await tester.pumpAndSettle();
     expect(_innkeeperFirst(tester), isFalse);
     expect(find.byKey(const ValueKey('tavern-favorite-sample-innkeeper')), findsNothing);
@@ -142,11 +142,11 @@ void main() {
       if (changeOrder) {
         await tester.tap(find.byKey(const ValueKey('tavern-shelf-sort')));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('最近导入'));
+        await tester.tap(find.text('Recently imported'));
       } else {
         await tester.longPress(_tile('sample-innkeeper'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('收藏'));
+        await tester.tap(find.text('Favorite'));
       }
       await tester.pumpAndSettle();
       if (!changeOrder) expect(find.byKey(const ValueKey('tavern-favorite-sample-innkeeper')), findsOneWidget);
@@ -159,7 +159,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('tavern-shelf-sort')),
-          matching: find.text(changeOrder ? '最近导入' : '名字'),
+          matching: find.text(changeOrder ? 'Recently imported' : 'Name'),
         ),
         findsOneWidget,
       );
@@ -182,7 +182,7 @@ void main() {
     expect(_innkeeperFirst(tester), isTrue);
     expect(find.byKey(const ValueKey('tavern-favorite-sample-innkeeper')), findsOneWidget);
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-shelf-sort')), matching: find.text('名字')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-shelf-sort')), matching: find.text('Name')),
       findsOneWidget,
     );
   });

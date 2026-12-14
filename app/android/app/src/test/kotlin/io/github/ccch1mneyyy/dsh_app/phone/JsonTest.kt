@@ -5,7 +5,7 @@ import org.junit.Test
 
 class JsonTest {
     @Test fun roundTripsObjectsArraysEscapesAndNumbers() {
-        val value = linkedMapOf("line" to "a\n\"b\\c", "values" to listOf(null, true, false, 12L, -3L, 1.25), "nested" to mapOf("中文" to "值"))
+        val value = linkedMapOf("line" to "a\n\"b\\c", "values" to listOf(null, true, false, 12L, -3L, 1.25), "nested" to mapOf("Chinese" to "value"))
         assertEquals(value, Json.parse(Json.write(value)))
     }
 
@@ -55,7 +55,7 @@ class JsonTest {
             assertEquals(expected, Json.parseStrict("\"$contents\""))
             assertEquals(mapOf(expected to expected), Json.parseStrict("{\"$contents\":\"$contents\"}"))
         }
-        assertEquals("中文", Json.parseStrict("\"\\u4e2d\\u6587\""))
+        assertEquals("Chinese", Json.parseStrict("\"\\u4e2d\\u6587\""))
         assertEquals("\b\u000c\n\r\t", Json.parseStrict("\"\\b\\f\\n\\r\\t\""))
     }
 

@@ -33,10 +33,10 @@ void main() {
     final record = await library.importCard(_jsonBytes(_sampleCard()));
     final summary = (await CharacterLibrary(root).list()).single;
     expect(summary.id, record.id);
-    expect(summary.name, '摘要测试 🐳');
-    expect(summary.nickname, '昵称');
-    expect(summary.creator, '作者');
-    expect(summary.tags, ['中文', 'fixture']);
+    expect(summary.name, 'Summary test 🐳');
+    expect(summary.nickname, 'Nickname');
+    expect(summary.creator, 'Author');
+    expect(summary.tags, ['Chinese', 'fixture']);
     expect(summary.importedAt, importedAt);
     expect(summary.avatarPath, isNull);
     expect(summary.regexCount, 2);
@@ -89,7 +89,7 @@ void main() {
     }
     final summary = (await CharacterLibrary(root).list()).single;
     expect(summary.id, record.id);
-    expect(summary.name, '知更');
+    expect(summary.name, 'Robin');
     expect(summary.avatarPath, '${directory.path}/portrait.png');
     await expectLater(CharacterLibrary(root).read(record.id), throwsA(isA<FileSystemException>()));
   });
@@ -106,14 +106,14 @@ void main() {
     }
     final summary = (await CharacterLibrary(root).list()).single;
     expect(summary.id, record.id);
-    expect(summary.name, '知更');
+    expect(summary.name, 'Robin');
     expect(summary.avatarPath, record.avatarPath);
     expect(await _index(root, record.id).exists(), true);
     expect(await File('${directory.path}/card.json').readAsBytes(), orderedEquals(sourceBefore));
     expect(await File('${directory.path}/library.json').readAsBytes(), orderedEquals(metadataBefore));
     // The rebuilt index, rather than a hidden in-memory cache, serves reopen.
     await File('${directory.path}/card.json').writeAsString('{broken after recovery');
-    expect((await CharacterLibrary(root).list()).single.name, '知更');
+    expect((await CharacterLibrary(root).list()).single.name, 'Robin');
   });
 
   test('invalid JSON and UTF-8 in a derived index recover without discarding the card', () async {
@@ -126,7 +126,7 @@ void main() {
       [0xff, 0xfe, 0xfd],
     ]) {
       await file.writeAsBytes(bytes);
-      expect((await CharacterLibrary(root).list()).single.name, '知更');
+      expect((await CharacterLibrary(root).list()).single.name, 'Robin');
       expect((await _readJson(file))['id'], record.id);
     }
   });
@@ -163,7 +163,7 @@ void main() {
       final value = invalid[index];
       if (value['name'] is String) value['name'] = 'must not trust this cache';
       await file.writeAsString(jsonEncode(value));
-      expect((await CharacterLibrary(root).list()).single.name, '知更', reason: 'invalid index $index');
+      expect((await CharacterLibrary(root).list()).single.name, 'Robin', reason: 'invalid index $index');
       expect(await _readJson(file), valid, reason: 'repaired index $index');
     }
   });
@@ -175,7 +175,7 @@ void main() {
     final obstruction = await Directory(file.path).create();
     final sentinel = File('${obstruction.path}/keep.txt');
     await sentinel.writeAsString('unrelated directory contents');
-    expect((await library.list()).single.name, '知更');
+    expect((await library.list()).single.name, 'Robin');
     await library.updateFields(record.id, {'name': 'current source'});
     expect((await CharacterLibrary(root).list()).single.name, 'current source');
     expect(await sentinel.readAsString(), 'unrelated directory contents');
@@ -205,7 +205,7 @@ void main() {
       expect(await file.exists(), false);
     }
     await metadata.writeAsString(jsonEncode(valid));
-    expect((await library.list()).single.name, '知更');
+    expect((await library.list()).single.name, 'Robin');
   });
 
   test('index recovery exposes corrupt source JSON and can recover after the source is repaired', () async {
@@ -217,7 +217,7 @@ void main() {
     await expectLater(library.list(), throwsA(isA<TavernImportError>()));
     expect(await _index(root, record.id).exists(), false);
     await source.writeAsBytes(valid);
-    expect((await library.list()).single.name, '知更');
+    expect((await library.list()).single.name, 'Robin');
   });
 
   test('editing replaces only its own summary and preserves every non-card source file and T22 report', () async {
@@ -232,17 +232,17 @@ void main() {
     final secondBefore = await secondIndex.readAsBytes();
     now = editedAt;
     await library.updateFields(first.id, {
-      'name': '更新后的角色',
-      'nickname': '新昵称',
-      'creator': '新作者',
-      'tags': ['new', '中文'],
+      'name': 'Updated role',
+      'nickname': 'New nickname',
+      'creator': 'New author',
+      'tags': ['new', 'Chinese'],
       'first_mes': 'updated detail greeting',
     });
     final summary = (await CharacterLibrary(root).list()).singleWhere((item) => item.id == first.id);
-    expect(summary.name, '更新后的角色');
-    expect(summary.nickname, '新昵称');
-    expect(summary.creator, '新作者');
-    expect(summary.tags, ['new', '中文']);
+    expect(summary.name, 'Updated role');
+    expect(summary.nickname, 'New nickname');
+    expect(summary.creator, 'New author');
+    expect(summary.tags, ['new', 'Chinese']);
     expect(summary.importedAt, importedAt);
     expect(summary.avatarPath, first.avatarPath);
     expect((await library.read(first.id))!.toCharacter().greetings.first, 'updated detail greeting');
@@ -283,8 +283,8 @@ void main() {
       throwsArgumentError,
     );
     expect(await file.readAsBytes(), orderedEquals(before));
-    expect((await library.list()).single.name, '知更');
-    expect((await library.read(record.id))!.card.name, '知更');
+    expect((await library.list()).single.name, 'Robin');
+    expect((await library.read(record.id))!.card.name, 'Robin');
   });
 
   test('a card publication failure leaves no stale index and rebuilds the still-current source', () async {
@@ -295,7 +295,7 @@ void main() {
     await expectLater(library.updateFields(record.id, {'name': 'not committed'}), throwsA(isA<FileSystemException>()));
     expect(await _index(root, record.id).exists(), false);
     expect(await source.readAsBytes(), orderedEquals(sourceBefore));
-    expect((await CharacterLibrary(root).list()).single.name, '知更');
+    expect((await CharacterLibrary(root).list()).single.name, 'Robin');
     await blocked.delete();
     await library.updateFields(record.id, {'name': 'committed after failure'});
     expect((await CharacterLibrary(root).list()).single.name, 'committed after failure');
@@ -305,7 +305,7 @@ void main() {
     final obstruction = File('${root.path}/character-index');
     await obstruction.writeAsString('keep this file');
     final record = await importFixture();
-    expect((await library.read(record.id))!.card.name, '知更');
+    expect((await library.read(record.id))!.card.name, 'Robin');
     expect((await CharacterLibrary(root).list()).single.id, record.id);
     expect(await obstruction.readAsString(), 'keep this file');
     await obstruction.delete();
@@ -424,9 +424,9 @@ void main() {
     final file = _index(root, record.id);
     final pending = File('${file.path}.writing');
     await pending.writeAsString('{uncommitted');
-    expect((await CharacterLibrary(root).list()).single.name, '知更');
+    expect((await CharacterLibrary(root).list()).single.name, 'Robin');
     await file.delete();
-    expect((await CharacterLibrary(root).list()).single.name, '知更');
+    expect((await CharacterLibrary(root).list()).single.name, 'Robin');
     expect(await pending.exists(), false);
     expect((await _readJson(file))['id'], record.id);
   });
@@ -438,7 +438,7 @@ void main() {
     await _index(root, record.id).delete();
     final summary = (await CharacterLibrary(root).list()).single;
     expect(summary.id, record.id);
-    expect(summary.name, '灯塔守望者 🐳');
+    expect(summary.name, 'Lighthouse Keeper 🐳');
     final after = await _files(directory);
     expect(after.keys, unorderedEquals(before.keys));
     for (final path in before.keys) {
@@ -479,10 +479,10 @@ Map<String, Object?> _sampleCard() => {
   'spec': 'chara_card_v3',
   'spec_version': '3.0',
   'data': {
-    'name': '摘要测试 🐳',
-    'nickname': '昵称',
-    'creator': '作者',
-    'tags': ['中文', 'fixture'],
+    'name': 'Summary test 🐳',
+    'nickname': 'Nickname',
+    'creator': 'Author',
+    'tags': ['Chinese', 'fixture'],
     'description': 'detail-description-only',
     'creator_notes': 'detail-note-only',
     'first_mes': 'detail-greeting-only',

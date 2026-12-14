@@ -64,8 +64,8 @@ class MainTapAdmissionTest {
             assertEquals(if (captured) 1 else 0, f.captures)
             assertEquals(0, f.writes)
             assertSame(fresh, result.screen)
-            assertTrue(result.message.contains(if (long) "长按" else "点击"))
-            assertEquals(!captured, result.message.contains("先用 screen"))
+            assertTrue(result.message.contains(if (long) "Long press" else "Tap"))
+            assertEquals(!captured, result.message.contains("Use screen first"))
         }
     }
 

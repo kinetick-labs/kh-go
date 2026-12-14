@@ -30,7 +30,7 @@ Widget _app(Widget home, {PreviewTavern? tavern}) => ProviderScope(
   ),
 );
 
-/// The sample chat in 视觉小说, its greeting's two pages, the newest showing.
+/// The sample chat in Visual Novel, its greeting's two pages, the newest showing.
 Future<void> _open(WidgetTester tester, {Map<String, Object> prefs = const {}}) async {
   SharedPreferences.setMockInitialValues({'tavern.layout': 'visualNovel', ...prefs});
   final tavern = PreviewTavern(tick: const Duration(milliseconds: 1));
@@ -136,7 +136,7 @@ void main() {
   });
 
   testWidgets('the held paragraph keeps its expression when equal words appear on another page', (tester) async {
-    const calm = '[表情:平静]同一句。', excited = '[表情:兴奋]同一句。';
+    const calm = '[emotion:calm]Same sentence.', excited = '[emotion:excited]Same sentence.';
     final text = ValueNotifier<Map<String, String>>({'a': 'A', 'b': '$calm\n\n$excited', 'c': 'C'});
     addTearDown(text.dispose);
     final markers = <String?>[];
@@ -144,9 +144,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.fling(find.byKey(_box), const Offset(300, 0), 1000);
     await tester.pumpAndSettle();
-    expect(markers.last, '兴奋');
+    expect(markers.last, 'Excited');
     final calls = markers.length;
-    text.value = {'a': 'A', 'b': '[表情:新增]同一句。\n\n$calm\n\n$excited', 'c': 'C'};
+    text.value = {'a': 'A', 'b': '[Emoji: added]Same sentence.\n\n$calm\n\n$excited', 'c': 'C'};
     await tester.pumpAndSettle();
     expect(find.text('4/5'), findsOneWidget);
     expect(markers, hasLength(calls));
@@ -242,7 +242,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-vn-auto')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 900));
-    final long = List.filled(168, '字').join();
+    final long = List.filled(168, 'Character').join();
     text.value = {'a': 'A', 'b': long, 'c': 'C'};
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -308,7 +308,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('自动 turns the page once it has been read', (tester) async {
+  testWidgets('Auto turns the page once it has been read', (tester) async {
     await _open(tester);
     await _back(tester);
     await tester.tap(find.byKey(const ValueKey('tavern-vn-auto')));
@@ -344,7 +344,7 @@ void main() {
     expect(hidden('tavern-chrome-bottom'), isFalse);
   });
 
-  testWidgets("the backlog follows the story's look, not 伙伴小屋's night blue", (tester) async {
+  testWidgets("the backlog follows the story's look, not Companion Cabin's night blue", (tester) async {
     await _open(tester);
     await tester.tap(find.byKey(const ValueKey('tavern-vn-log')));
     await tester.pumpAndSettle();
@@ -356,7 +356,7 @@ void main() {
     expect(log.herTone, theme.colorScheme.primary);
   });
 
-  testWidgets('跳过 goes to the newest page, whole; on it there is nothing to skip', (tester) async {
+  testWidgets('Skip goes to the newest page, whole; on it there is nothing to skip', (tester) async {
     await _open(tester);
     expect(find.byKey(const ValueKey('tavern-vn-skip')), findsNothing);
     await _back(tester);
@@ -367,7 +367,7 @@ void main() {
     expect(find.byKey(const ValueKey('tavern-vn-skip')), findsNothing);
   });
 
-  testWidgets('at 立即 each page shows whole', (tester) async {
+  testWidgets('at once each page shows whole', (tester) async {
     await _open(tester, prefs: {TavernSettingsController.textSpeedKey: 'instant'});
     await _back(tester);
     await tester.tap(find.byKey(_box));
@@ -377,15 +377,15 @@ void main() {
   });
 
   test('a tag, an image or a link is typed at once, whole', () {
-    const text = '她<b>笑</b>了![图](a.png)';
+    const text = 'She <b>smiled</b>![image](a.png)';
     final cuts = tavernTypingCuts(text);
     final pieces = [for (final c in cuts) text.substring(0, c)];
-    expect(pieces, ['她', '她<b>', '她<b>笑', '她<b>笑</b>', '她<b>笑</b>了', '她<b>笑</b>了![图](a.png)']);
+    expect(pieces, ['She', 'She <b>', 'She<b>laughs', 'She <b>laughs</b>', 'She <b>laughed</b>', 'She <b>smiled</b>![image](a.png)']);
     // Characters, not code units: an emoji is never cut in half.
     expect(tavernTypingCuts('a👋🏽b'), ['a'.length, 'a👋🏽'.length, 'a👋🏽b'.length]);
   });
 
-  testWidgets('酒馆设置 picks the speed, kept', (tester) async {
+  testWidgets('Tavern settings picks the speed, kept', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(_app(const TavernSettingsPage()));
     await tester.pumpAndSettle();
@@ -397,7 +397,7 @@ void main() {
     );
     await tester.ensureVisible(find.byKey(const ValueKey('tavern-text-speed')));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-text-speed')), matching: find.text('快')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-text-speed')), matching: find.text('Fast')));
     await tester.pumpAndSettle();
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(TavernSettingsController.textSpeedKey), 'fast');

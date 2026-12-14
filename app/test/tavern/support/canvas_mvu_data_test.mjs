@@ -222,7 +222,7 @@ test('a prior floor can still contribute to the native phase of a newly created 
 test('explicit null message and swipe data are distinct from absent data', async () => {
   const { w, sent, snapshot } = page();
   const ready = w.dsh.scripts.ready();
-  const first = { ...floor(0), data: null, swipes: [{ text: '一', data: null }, { text: '二' }] };
+  const first = { ...floor(0), data: null, swipes: [{ text: 'One', data: null }, { text: 'Two' }] };
   const second = floor(1);
   delete second.data;
   snapshot(sent.at(-1), 0, 'r', [first, second]);

@@ -12,11 +12,11 @@ The package is the base. Build and publish steps are in [From zero to market](fr
 - Choose an OSI-approved licence and ship a LICENSE; keep metadata truthful.
 - Publish with `npm publish --access public --ignore-scripts` only if the plugin has no build scripts such as `prepare` or `prepublishOnly`; if it depends on them, finish the build and tests first as in [From zero to market](from-zero.md) §6. Then check with `npm view <name> name version repository dist.integrity --json`.
 
-## 2. Enter third-party community catalogs (DSH Market Pro & dshfind)
+## 2. Enter third-party community catalogs (KH Go Market Pro & dshfind)
 
-The app's plugin market has two independent views that never block each other: **DSH Go Market** (the curated pinned-version official index) and **Community** (third-party discovery indexes). By default, **Community** reads **DSH Market Pro** and keeps **dshfind** available for one-tap switching. Both are independently maintained third-party format-1 indexes — **not affiliated with DeepSeek or DSH Go, and listing does not imply a security audit**.
+The app's plugin market has two independent views that never block each other: **KH Go Market** (the curated pinned-version official index) and **Community** (third-party discovery indexes). By default, **Community** reads **KH Go Market Pro** and keeps **dshfind** available for one-tap switching. Both are independently maintained third-party format-1 indexes — **not affiliated with DeepSeek or KH Go, and listing does not imply a security audit**.
 
-- **DSH Market Pro (default community source)**:
+- **KH Go Market Pro (default community source)**:
   - Format-1 index: `https://dsh-market-pro.com/index.json` (the app adds Fastly/jsDelivr mirror fallbacks and local ETag file caching).
   - Maintained open-source under the MIT License by Bruce Van ([awesome-dsh-plugin-pro](https://github.com/bruc3van/awesome-dsh-plugin-pro)).
   - Characteristics: clear bilingual categories, China-accessible CDN mirrors, and both npm packages and Git repository sources (Git-sourced plugins require GitHub access on the target host during installation).
@@ -27,7 +27,7 @@ The app's plugin market has two independent views that never block each other: *
 
 ## 3. List in the official market (dsh-go-market)
 
-The **DSH Go Market** view displays every package listed in the official index, with scope filters (**All** / **Official** / **Made for DSH Go**) plus category and tag filtering. For packages with the same name in **Community**, the official index's reviewed, pinned version takes precedence. Details display tags, native adaptation capabilities (`dshGo.features`), risk flags, the minimum app version, screenshots, and bilingual descriptions.
+The **KH Go Market** view displays every package listed in the official index, with scope filters (**All** / **Official** / **Made for KH Go**) plus category and tag filtering. For packages with the same name in **Community**, the official index's reviewed, pinned version takes precedence. Details display tags, native adaptation capabilities (`dshGo.features`), risk flags, the minimum app version, screenshots, and bilingual descriptions.
 
 ### To submit
 
@@ -76,9 +76,9 @@ A web page, an npm release, a market index entry and an installable app are four
 | State | How to confirm |
 |---|---|
 | Published on npm | `npm view... --json` |
-| In a community catalog index | query DSH Market Pro's format-1 index `https://dsh-market-pro.com/index.json` (default) or dshfind's `https://api.dshfind.com/market/dsh-index.json` by exact name (see the from-zero example); it feeds the **Community** view |
-| In the official market index | query the official market's format-1 index `https://dl.chimneys.ai/market/index.json` (or Worker fallback `https://go.chimneys.ai/market/index.json`) by exact name; it feeds the **DSH Go Market** view and pinned overrides |
-| Visible in the app | search the app, check the active view (**DSH Go Market** vs. **Community**), community source, category/tag filters, and version; pull to refresh if newly merged |
+| In a community catalog index | query KH Go Market Pro's format-1 index `https://dsh-market-pro.com/index.json` (default) or dshfind's `https://api.dshfind.com/market/dsh-index.json` by exact name (see the from-zero example); it feeds the **Community** view |
+| In the official market index | query the official market's format-1 index `https://dl.chimneys.ai/market/index.json` (or Worker fallback `https://go.chimneys.ai/market/index.json`) by exact name; it feeds the **KH Go Market** view and pinned overrides |
+| Visible in the app | search the app, check the active view (**KH Go Market** vs. **Community**), community source, category/tag filters, and version; pull to refresh if newly merged |
 | Installs and runs | install on the target host and make one real tool call |
 
 ## Troubleshooting
@@ -90,4 +90,4 @@ A web page, an npm release, a market index entry and an installable app are four
 | A risk confirmation appears | the flag comes from an automatic scan of the package contents (install scripts, native binaries, subprocesses, file writes, network use), not only declared capabilities; look up the exact file paths for your package in `https://ccch1mneyyy.github.io/dsh-go-market/audit.json`; install can continue after confirming |
 | An installed version was delisted | the details page warns; publish a fixed version and update the entry |
 
-General publishing rules are in the [official DSH bundle publishing guide](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.md).
+General publishing rules are in the [official KH Go bundle publishing guide](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.md).

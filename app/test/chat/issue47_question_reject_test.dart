@@ -62,17 +62,17 @@ void main() {
     expect(declined, 0);
     // Decline and submit mirror each other like the approval card's pair.
     final card = tester.getRect(find.byType(QuestionCard));
-    final decline = tester.getRect(find.widgetWithText(OutlinedButton, '不回答'));
-    final submit = tester.getRect(find.widgetWithText(FilledButton, '提交'));
+    final decline = tester.getRect(find.widgetWithText(OutlinedButton, 'Don’t answer'));
+    final submit = tester.getRect(find.widgetWithText(FilledButton, 'Submit'));
     expect(decline.size, submit.size);
     expect(decline.top, submit.top);
     expect(submit.left - decline.right, 12);
     expect(decline.left - card.left, card.right - submit.right);
-    await tester.tap(find.text('不回答'));
+    await tester.tap(find.text('Don’t answer'));
     await tester.pump();
     expect(declined, 1);
     expect(answered, 0);
-    expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, '不回答')).onPressed, isNull);
+    expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Don’t answer')).onPressed, isNull);
     expect(find.byType(QuestionCard), findsOneWidget);
     done.complete();
     await tester.pumpAndSettle();

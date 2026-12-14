@@ -1,4 +1,4 @@
-// 始终允许: the two wire fields, the copies that must carry them, the
+// Always allow: the two wire fields, the copies that must carry them, the
 // controller write, and the page (danger notice first, list and removal).
 
 import 'package:dsh_app/runtime/runtime_state.dart';
@@ -47,7 +47,7 @@ void main() {
       const p = PhonePolicies(
         denyPackages: ['cmb.pb'],
         confirmEveryWritePackages: ['com.tencent.mm'],
-        labels: {'cmb.pb': '招商银行'},
+        labels: {'cmb.pb': 'China Merchants Bank'},
         defaultDeny: ['com.icbc'],
         defaultConfirm: ['com.tencent.mm'],
         confirmMode: PhoneConfirmMode.always,
@@ -67,7 +67,7 @@ void main() {
       expect(next.localOcrEnabled, p.localOcrEnabled);
     });
 
-    test('the existing with* keep both 始终允许 fields', () {
+    test('the existing with* keep both Always allow fields', () {
       const p = PhonePolicies(alwaysAllowEnabled: true, alwaysAllowPackages: ['com.taobao.taobao']);
       for (final next in [
         p.withRule('com.taobao.taobao', AppRule.deny),
@@ -138,23 +138,23 @@ void main() {
   group('page', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
-    testWidgets('turning it on warns first; 取消 changes nothing', (tester) async {
+    testWidgets('turning it on warns first; Cancel changes nothing', (tester) async {
       final h = await pumpPhone(tester, const PhoneAlwaysAllowPage());
       await tester.tap(find.byKey(const ValueKey('always-allow-switch')));
       await tester.pumpAndSettle();
-      expect(find.text('开启后，DSH 会跳过确认直接向这些应用发送内容，且发出无法撤回。'), findsOneWidget);
-      await tester.tap(find.text('取消'));
+      expect(find.text('When enabled, KH Go will skip confirmation and send content directly to these apps; sending cannot be undone.'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(h.native!.callsOf('setPolicies'), isEmpty);
 
       await tester.tap(find.byKey(const ValueKey('always-allow-switch')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('确认开启'));
+      await tester.tap(find.text('Confirm enable'));
       await tester.pumpAndSettle();
       final args = h.native!.callsOf('setPolicies').single.arguments as Map;
       expect(args['alwaysAllowEnabled'], isTrue);
       expect(args['alwaysAllowPackages'], isEmpty);
-      expect(find.text('还没有允许的应用'), findsOneWidget);
+      expect(find.text('No allowed apps yet'), findsOneWidget);
     });
 
     testWidgets('an allowed app can be removed', (tester) async {
@@ -166,19 +166,19 @@ void main() {
         },
       );
       final h = await pumpPhone(tester, const PhoneAlwaysAllowPage(), native: native);
-      expect(find.text('淘宝'), findsOneWidget);
-      await tester.tap(find.text('移除'));
+      expect(find.text('Taobao'), findsOneWidget);
+      await tester.tap(find.text('Remove'));
       await tester.pumpAndSettle();
       final args = h.native!.callsOf('setPolicies').single.arguments as Map;
       expect(args['alwaysAllowEnabled'], isTrue);
       expect(args['alwaysAllowPackages'], isEmpty);
-      expect(find.text('还没有允许的应用'), findsOneWidget);
+      expect(find.text('No allowed apps yet'), findsOneWidget);
     });
 
-    testWidgets('the settings row says 未开启 when off', (tester) async {
+    testWidgets('the settings row says Not enabled when off', (tester) async {
       await pumpPhone(tester, const PhoneControlScreen(), native: FakePhoneNative());
-      expect(find.text('始终允许'), findsOneWidget);
-      expect(find.text('未开启'), findsOneWidget);
+      expect(find.text('Always allow'), findsOneWidget);
+      expect(find.text('Not enabled'), findsOneWidget);
     });
 
     testWidgets('the settings row counts the allowed apps', (tester) async {
@@ -193,7 +193,7 @@ void main() {
           },
         ),
       );
-      expect(find.text('已允许 2 个应用'), findsOneWidget);
+      expect(find.text('Allowed 2 apps'), findsOneWidget);
     });
   });
 }

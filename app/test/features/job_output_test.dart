@@ -94,7 +94,7 @@ void main() {
       ),
     );
     await pumpFrames(tester, 6);
-    expect(find.text('等待输出…'), findsOneWidget);
+    expect(find.text('Waiting for output...'), findsOneWidget);
     carrier.jobs.output('hel');
     await tester.pump();
     carrier.jobs.output('lo\n');
@@ -108,7 +108,7 @@ void main() {
     final card = tester.widget<TerminalCard>(find.byType(TerminalCard));
     expect(card.lines.length, 1000);
     expect(card.lines.first, 'line 500');
-    expect(find.text('最近 1000 行'), findsOneWidget);
+    expect(find.text('Last 1000 lines'), findsOneWidget);
     expect(find.text('line 1499'), findsOneWidget);
     expect(find.textContaining('\x1b'), findsNothing);
     expect(tester.widget<ListView>(find.byType(ListView)).reverse, isTrue);
@@ -133,6 +133,6 @@ void main() {
     await pumpFrames(tester, 6);
     carrier.jobs.output('latest\n', gap: true, lossy: true);
     await pumpFrames(tester);
-    expect(find.text('最近 1000 行'), findsOneWidget);
+    expect(find.text('Last 1000 lines'), findsOneWidget);
   });
 }

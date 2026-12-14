@@ -67,8 +67,8 @@ void main() {
       final prompt = h.state.pending.single;
       expect(prompt.sourceKind, 'tool-jobs');
       expect(prompt.sourceForm, form is String ? form : null);
-      expect(find.text('后台任务消息'), findsOneWidget);
-      expect(find.text('后台任务通知'), findsNothing);
+      expect(find.text('Background task message'), findsOneWidget);
+      expect(find.text('Background task notification'), findsNothing);
       expect(find.byType(UserBubble), findsNothing);
       expect(await h.chat.sendNow(prompt), isEmpty);
       expect(await h.chat.steerQueued(prompt), isFalse);
@@ -90,7 +90,7 @@ void main() {
     expect(h.state.pending.single.isBackgroundTask, isFalse);
     expect(find.byType(UserBubble), findsOneWidget);
     expect(find.byType(BackgroundTaskNotice), findsNothing);
-    expect(find.text('立即发送'), findsOneWidget);
+    expect(find.text('Send now'), findsOneWidget);
     expect(await h.chat.withdrawQueued(h.state.pending.single), isTrue);
     expect(h.client.calls, ['remove:notice-1']);
   });
@@ -115,7 +115,7 @@ void main() {
     expect(h.state.pending, hasLength(1));
     expect(h.state.pending.single.sourceKind, 'user');
     expect(h.state.pending.single.inboxId, 'notice-1');
-    expect(find.text('立即发送'), findsOneWidget);
+    expect(find.text('Send now'), findsOneWidget);
   });
 
   testWidgets('producer branch takes precedence over a reply-marker body', (tester) async {
@@ -127,7 +127,7 @@ void main() {
     await h.settle(tester);
     expect(find.byType(DshUiReplyChip), findsNothing);
     expect(find.byType(BackgroundTaskNotice), findsOneWidget);
-    await tester.tap(find.text('后台任务通知'));
+    await tester.tap(find.text('Background task notification'));
     await h.settle(tester);
     expect(tester.widget<SelectableText>(find.byType(SelectableText)).data, body);
     expect(find.byType(DshUiReplyChip), findsNothing);
@@ -141,7 +141,7 @@ void main() {
       await h.mount(tester);
       h.snapshot([pendingMessage(text: 'old technical details')]);
       await h.settle(tester);
-      await tester.tap(find.text('后台任务通知'));
+      await tester.tap(find.text('Background task notification'));
       await h.settle(tester);
       expect(find.text('old technical details'), findsOneWidget);
       final replacement = pendingMessage(text: 'new technical details');
@@ -159,7 +159,7 @@ void main() {
         reason: 'Check the first replacement frame, not a settled animation.',
       );
       expect(find.text('old technical details'), findsNothing);
-      await tester.tap(find.text('后台任务通知'));
+      await tester.tap(find.text('Background task notification'));
       await h.settle(tester);
       expect(find.text('new technical details'), findsOneWidget);
       expect(h.client.calls, isEmpty);
@@ -172,7 +172,7 @@ void main() {
     await h.mount(tester);
     h.snapshot([pendingMessage()]);
     await h.settle(tester);
-    await tester.tap(find.text('后台任务通知'));
+    await tester.tap(find.text('Background task notification'));
     await h.settle(tester);
     h.splice(const [], removed: 1);
     h.log('user/message', pendingMessage());
@@ -197,7 +197,7 @@ void main() {
     await h.mount(tester);
     h.snapshot([pendingMessage(text: 'old host details')]);
     await h.settle(tester);
-    await tester.tap(find.text('后台任务通知'));
+    await tester.tap(find.text('Background task notification'));
     await h.settle(tester);
     expect(find.text('old host details'), findsOneWidget);
     h.container.updateOverrides([
@@ -261,7 +261,7 @@ void main() {
     expect(h.client.calls, isEmpty);
   });
 
-  for (final draft in ['', '保留我正在编辑的内容']) {
+  for (final draft in ['', 'Keep what I am editing']) {
     testWidgets('ChatScreen consumption leaves the composer unchanged: ${draft.isEmpty ? 'empty' : 'draft'}', (
       tester,
     ) async {
@@ -287,14 +287,14 @@ void main() {
       await tester.pumpWidget(testApp(const ChatScreen(), overrides: h.overrides));
       await pumpFrames(tester);
       expect(find.byType(BackgroundTaskNotice), findsOneWidget);
-      expect(find.text('撤回'), findsNothing);
-      expect(find.text('改为插话'), findsNothing);
-      expect(find.text('立即发送'), findsNothing);
+      expect(find.text('Withdraw'), findsNothing);
+      expect(find.text('Change to interjection'), findsNothing);
+      expect(find.text('Send now'), findsNothing);
       if (draft.isNotEmpty) {
         await tester.enterText(find.byType(TextField), draft);
         await pumpFrames(tester, 2);
       }
-      await tester.tap(find.text('后台任务通知'));
+      await tester.tap(find.text('Background task notification'));
       await pumpFrames(tester);
       final controller = h.controllers['s']!;
       controller.emit(initial.copyWith(pending: const []));
@@ -305,7 +305,7 @@ void main() {
       expect(controller.sentNow, isEmpty);
       expect(controller.steered, isEmpty);
       expect(controller.sent, isEmpty);
-      expect(find.text('已撤回，可修改后再发'), findsNothing);
+      expect(find.text('Withdrawn; you can edit and send again'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

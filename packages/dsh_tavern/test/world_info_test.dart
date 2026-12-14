@@ -65,9 +65,9 @@ void main() {
 
   test('V3 raw documents remain detached and retain unused fields', () async {
     final source = <String, Object?>{
-      'name': '原书',
+      'name': 'Original book',
       'unknown': {
-        'x': [null, '鲸鱼 🐳'],
+        'x': [null, 'Whale 🐳'],
       },
       'entries': [
         {
@@ -86,8 +86,8 @@ void main() {
     };
     final original = jsonEncode(source);
     final book = WorldInfoBook.fromJson(id: 'card', source: WorldInfoSource.character, json: source);
-    final result = await engine.evaluate(_input([book], expand: (text) => text.replaceAll('{{line}}', '展开')));
-    expect(result.afterText, '展开');
+    final result = await engine.evaluate(_input([book], expand: (text) => text.replaceAll('{{line}}', 'Expand')));
+    expect(result.afterText, 'Expand');
     expect(result.activated.single.originalContent, '{{line}}');
     expect(result.activated.single.uid, '0');
     expect(result.activated.single.reason, 'keywords');
@@ -95,8 +95,8 @@ void main() {
     expect(result.activated.single.phase, WorldInfoScanPhase.initial);
     expect(jsonEncode(book.raw), original);
     expect(jsonEncode(source), original);
-    source['name'] = '外部修改';
-    expect(book.name, '原书');
+    source['name'] = 'External modification';
+    expect(book.name, 'Original book');
   });
 
   test('ST object-key order is independent from the entries uid order', () async {

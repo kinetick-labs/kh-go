@@ -71,7 +71,7 @@ Future<void> _act(WidgetTester tester, String id, String action) async {
   await tester.pumpAndSettle();
 }
 
-Finder _defaultMark(String key) => find.descendant(of: find.byKey(ValueKey(key)), matching: find.text('默认'));
+Finder _defaultMark(String key) => find.descendant(of: find.byKey(ValueKey(key)), matching: find.text('Default'));
 
 void main() {
   testWidgets('with none yet, SillyTavern\'s own is the default and the page says what imports', (tester) async {
@@ -82,24 +82,24 @@ void main() {
 
   testWidgets('an imported preset keeps its text exactly, BOM included, named after its file', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
-    await _open(tester, tavern, picked: [_file('社区预设.json', _source)]);
+    await _open(tester, tavern, picked: [_file('CommunityPreset.json', _source)]);
     await _import(tester);
 
     final presets = await tavern.listPresets();
-    expect(presets.single.name, '社区预设');
+    expect(presets.single.name, 'Community presets');
     expect((await tavern.preset(presets.single.id))!.sourceText, _source);
     expect(find.byKey(ValueKey('tavern-preset-${presets.single.id}')), findsOneWidget);
-    expect(find.text('已导入「社区预设」'), findsOneWidget);
+    expect(find.text('Imported "Community preset" '), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-presets-empty')), findsNothing);
   });
 
   testWidgets('one is made the default, then SillyTavern\'s own again', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
-    await _open(tester, tavern, picked: [_file('社区预设.json', _source)]);
+    await _open(tester, tavern, picked: [_file('CommunityPreset.json', _source)]);
     await _import(tester);
     final id = (await tavern.listPresets()).single.id;
 
-    await _act(tester, id, '设为默认');
+    await _act(tester, id, 'Set as default');
     expect(_defaultMark('tavern-preset-$id'), findsOneWidget);
     expect(_defaultMark('tavern-preset-st'), findsNothing);
     expect((await tavern.presetSelection()).defaultPresetId, id);
@@ -136,17 +136,17 @@ void main() {
 
   testWidgets('export hands over the source as it came; delete asks first', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
-    final shared = await _open(tester, tavern, picked: [_file('社区预设.json', _source)]);
+    final shared = await _open(tester, tavern, picked: [_file('CommunityPreset.json', _source)]);
     await _import(tester);
     final id = (await tavern.listPresets()).single.id;
 
-    await _act(tester, id, '导出预设');
-    expect(shared.single.single.fileName, '社区预设.json');
+    await _act(tester, id, 'Export preset');
+    expect(shared.single.single.fileName, 'CommunityPreset.json');
     expect(utf8.decode(shared.single.single.bytes, allowMalformed: true), contains('"temperature": 1.3'));
 
-    await _act(tester, id, '删除预设');
-    expect(find.text('删除预设「社区预设」？'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, '删除'));
+    await _act(tester, id, 'Delete preset');
+    expect(find.text('Delete preset "Community preset"?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(await tavern.listPresets(), isEmpty);
     expect(find.byKey(ValueKey('tavern-preset-$id')), findsNothing);
@@ -154,9 +154,9 @@ void main() {
 
   testWidgets('a file that is not a preset says why it could not be imported', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
-    await _open(tester, tavern, picked: [_file('笔记.txt', '这不是预设')]);
+    await _open(tester, tavern, picked: [_file('notes.txt', 'This is not a preset')]);
     await _import(tester);
     expect(await tavern.listPresets(), isEmpty);
-    expect(find.textContaining('没能导入'), findsOneWidget);
+    expect(find.textContaining('Import failed'), findsOneWidget);
   });
 }

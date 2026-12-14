@@ -355,28 +355,28 @@ function buildPetLines(cfg, timeBucket) {
   const themeLabel = (THEME_PRESETS[cfg.dna.theme] || THEME_PRESETS.cream_studio).labelZh;
   const serialText = cfg.starLit && cfg.serialNo
     ? `第 ${String(cfg.serialNo).padStart(5, '0')} 号鲸屿`
-    : '这间鲸屿小屋';
+    : '"This Whale Island cabin"';
 
   const byTime = {
     lateNight: [
-      '🐋 这么晚还在忙呀，我把台灯调暖了一档，留着热拿铁陪你',
+      '"🐋 Still busy so late? I turned the desk lamp one notch warmer and left a hot latte to keep you company"',
       `✨ ${serialText}的暖灯今晚一直为你亮着哦`,
-      '☕ 桌上的心形拿铁还是 68°C 的，写完这段早点休息呀',
+      '"☕ The heart-shaped latte on the desk is still 68°C; finish this part and rest early"',
     ],
     morning: [
-      '🐋 早安呀！窗外刚刚亮起来，今天也要顺顺利利',
+      '"🐋 Good morning! It just got light outside; may today go smoothly too"',
       `✨ 欢迎回到${themeLabel}，小鲸鱼已经醒来等你啦`,
-      '☕ 新鲜冲好的热拿铁在桌上，慢慢来不着急',
+      '"☕ Freshly brewed hot latte is on the desk; take your time, no rush"',
     ],
     afternoon: [
-      '🐋 呼噜… 午后晒着柔光打盹最舒服了，要不要歇三分钟？',
+      '"🐋 Zzz... napping in the soft afternoon light is the coziest; want to take a three-minute break?"',
       `✨ 在${themeLabel}里陪你度过第 ${cfg.daysTogether} 个温暖的日子`,
-      '🍪 桌上有刚烤好的巧克力曲奇，犒劳一下自己吧',
+      '"🍪 Freshly baked chocolate cookies are on the desk; treat yourself"',
     ],
     evening: [
-      '🐋 辛苦一天回来啦，串灯已经提前为你点亮咯',
+      '"🐋 You’re back after a hard day; the string lights have already been lit for you"',
       `✨ ${serialText}的晚风好温柔，今晚也静静陪着你`,
-      '☕ 歇口气喝口热拿铁，剩下的交给我守着吧',
+      '"☕ Take a breather and sip some hot latte; leave the rest to me to watch over"',
     ],
   };
   return byTime[timeBucket] || byTime.lateNight;
@@ -607,7 +607,7 @@ export async function mountWhaleIsland(container, initialConfig = {}) {
         const pad = String(currentConfig.serialNo).padStart(5, '0');
         badgeEl.innerHTML = `🐋 <strong>NO. ${pad} · 第 ${currentConfig.serialNo} 号鲸屿</strong> · @${escapeHtml(currentConfig.handle)}${ghIdPart}`;
       } else {
-        badgeEl.innerHTML = `🐋 <strong>NO. ????? · 鲸屿预览</strong> · 点亮 Star 领取专属编号`;
+        badgeEl.innerHTML = `"🐋 <strong>NO. ????? · Whale Island Preview</strong> · Light up a Star to claim your exclusive number"`;
       }
     }
 
@@ -648,7 +648,7 @@ export async function mountWhaleIsland(container, initialConfig = {}) {
     document.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('active', b.dataset.cam === currentCam));
     const starBtn = document.getElementById('btnStar');
     if (starBtn) {
-      starBtn.textContent = currentConfig.starLit ? '★ 星章已点亮' : '☆ 素体预览';
+      starBtn.textContent = currentConfig.starLit ? '"★ Star badge lit"' : '"☆ Plain preview"';
     }
   }
 
@@ -871,7 +871,7 @@ export async function mountWhaleIsland(container, initialConfig = {}) {
     props?.triggerStarUnlockCelebration();
     const msg = currentConfig.serialNo
       ? `★ 欢迎回家，第 ${currentConfig.serialNo} 号鲸屿的主人！`
-      : '★ GitHub Star 鎏金星章已点亮！';
+      : '"★ GitHub Star gilded badge is lit!"';
     showToast(msg);
     postBridgeMessage({
       type: 'event',
@@ -964,7 +964,7 @@ export async function mountWhaleIsland(container, initialConfig = {}) {
 
     props?.triggerPet(petComboCount);
     if (petComboCount >= 3) {
-      showToast('💖 小鲸鱼开心得吹散了星光泡泡！“最喜欢被你轻轻撸脑袋啦 ✧”');
+      showToast('"💖 The little whale is so happy it blew starlight bubbles away! “I love having my head gently petted by you the most ✧”"');
       postBridgeMessage({ type: 'event', name: 'whale_pet', combo: petComboCount });
       petComboCount = 0;
     } else {
@@ -984,8 +984,8 @@ export async function mountWhaleIsland(container, initialConfig = {}) {
     lastInteractionMs = performance.now();
     const playing = props.toggleVinyl();
     showToast(playing
-      ? '🎵 黑胶唱机继续旋转，温暖旋律重新流淌'
-      : '⏸️ 黑胶唱机已轻停，小屋安静下来了');
+      ? '"🎵 The vinyl player spins again, and warm melodies flow once more"'
+      : '"⏸️ The vinyl player has gently stopped, and the cabin is quiet now"');
     postBridgeMessage({ type: 'event', name: 'vinyl_toggle', playing });
   }
 
@@ -993,7 +993,7 @@ export async function mountWhaleIsland(container, initialConfig = {}) {
     if (!props) return;
     lastInteractionMs = performance.now();
     if (!props.stokeFireplace()) return;
-    showToast('🔥 添了一块松木柴，壁炉火苗噼啪旺起来了');
+    showToast('"🔥 Added a pine log; the fireplace flames are crackling brightly"');
     postBridgeMessage({ type: 'event', name: 'fireplace_stoke' });
   }
 
@@ -1002,8 +1002,8 @@ export async function mountWhaleIsland(container, initialConfig = {}) {
     lastInteractionMs = performance.now();
     const on = props.toggleFloorLamp();
     showToast(on
-      ? '💡 落地灯已点亮，暖橘光晕重新洒满角落'
-      : '🌙 落地灯已轻熄，房间进入静谧柔光模式');
+      ? '"💡 The floor lamp is on; a warm orange glow fills the corners again"'
+      : '"🌙 The floor lamp has softly turned off; the room enters quiet soft-light mode"');
     postBridgeMessage({ type: 'event', name: 'lamp_toggle', on });
   }
 
@@ -1064,14 +1064,14 @@ export async function mountWhaleIsland(container, initialConfig = {}) {
           if (isEmbeddedMode) {
             // In embedded Flutter app mode, never allow locally spoofing an unverified Star unlock
             showToast(currentConfig.starLit
-              ? '★ 已认证 GitHub Star 鎏金星章'
-              : '☆ 在应用内一键点亮 GitHub Star，即可领取专属编号与星章');
+              ? '"★ Verified GitHub Star gilded badge"'
+              : '"☆ Light up a GitHub Star in the app with one click to claim your exclusive number and star badge"');
             postBridgeMessage({ type: 'event', name: 'plaque_tap', starLit: currentConfig.starLit });
             return;
           }
           const nextLit = !currentConfig.starLit;
           setStarLit(nextLit, nextLit);
-          if (!nextLit) showToast('☆ 已切换为未点星素体预览（点击再次点亮）');
+          if (!nextLit) showToast('"☆ Switched to unstarred plain preview (click to light up again)"');
           return;
         }
         cur = cur.parent;
@@ -1128,7 +1128,7 @@ export async function mountWhaleIsland(container, initialConfig = {}) {
   bindClick(document.getElementById('btnStar'), () => {
     const nextLit = !currentConfig.starLit;
     setStarLit(nextLit, nextLit);
-    if (!nextLit) showToast('☆ 已切换为未点星素体预览');
+    if (!nextLit) showToast('"☆ Switched to unstarred plain preview"');
   });
   bindClick(document.getElementById('btnRandomize'), () => {
     api.randomizePreview();

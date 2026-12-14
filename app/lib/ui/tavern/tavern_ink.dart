@@ -1,7 +1,7 @@
 // The story's colours (docs/design/roleplay.md, the colours an ST theme
 // sets most): what is said in quotes, and what is done in *italics*, each in a
 // colour of its own; the narration stays the page's text. A few sets to pick
-// from in 酒馆设置; 素 leaves the text as the app draws it.
+// from in Tavern Settings; plain leaves the text as the app draws it.
 
 import 'package:dsh_tavern/dsh_tavern.dart';
 import 'package:flutter/foundation.dart';
@@ -30,7 +30,7 @@ class TavernInk {
     Color pick(int light, int night) => Color(dark ? night : light);
     return switch (palette) {
       TavernPalette.plain => const TavernInk(),
-      // ST without a theme taken in: 暖's (TavernInk.st draws one that is).
+      // ST without a theme applied: Nuan's (TavernInk.st draws one that is).
       TavernPalette.ember ||
       TavernPalette.st => TavernInk(dialogue: pick(0xFF9A5508, 0xFFF0B868), action: pick(0xFF5F6577, 0xFFA5ABBD)),
       TavernPalette.ocean => TavernInk(dialogue: pick(0xFF1C5FA8, 0xFF8CC2F5), action: pick(0xFF56676C, 0xFF9FB2B8)),
@@ -101,7 +101,7 @@ List<InlineSpan> _sayings(String text, TextStyle style, TavernInk? ink) {
 
 /// Colours the story by [TavernInkScope]: what is said as dialogue, what is
 /// done (`*…*`, in italics as ever) as action, and quotes inside an action
-/// still as dialogue. Without a scope, or with 素, it draws them as the app
+/// still as dialogue. Without a scope, or with Plain, it draws them as the app
 /// does: the quote as it is, the action in italics.
 final tavernInkPattern = InlinePattern(
   pattern: _story,
@@ -127,7 +127,7 @@ const _nameColorsDark = [0xFF6FD3C2, 0xFFC0A3F2, 0xFFF29BC0, 0xFFF0B868, 0xFFA6D
 /// narrator by name, the others of a group) in a colour of their own, the same
 /// every time.
 /// Who a message is from, as the story names them: narration the engine
-/// files under ST's default "System" (or no name) reads as 旁白.
+/// files under ST's default "System" (or no name) reads as Narrator.
 String tavernSpeaker(BuildContext context, TavernMessage message) =>
     message.role == TavernRole.narrator && (message.speaker.isEmpty || message.speaker == 'System')
     ? context.l10n.tavernNarrator
@@ -143,7 +143,7 @@ final _structure = RegExp(r'^(#{1,6}\s|>|[-+*]\s|\d+[.)]\s|\||<|!\[|\[\^|(-{3,}|
 const tavernIndent = '​　　';
 
 /// [text] with each prose line opening on [tavernIndent], as Chinese fiction
-/// sets its paragraphs (小说). Blank lines, Markdown structure, code (fenced
+/// sets its paragraphs (Novel). Blank lines, Markdown structure, code (fenced
 /// or indented) and lines already indented are left as they are.
 String tavernIndentParagraphs(String text) {
   var fenced = false;

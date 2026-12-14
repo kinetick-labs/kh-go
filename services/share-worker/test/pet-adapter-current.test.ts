@@ -8,8 +8,8 @@ const checked = (extra: object) => validateAdapter({ adapter: 1, moc, ...extra }
 it('preserves current stage id lists, pose and horizontal touch zones', () => {
   expect(checked({
     params: { ParamEyeLOpen: { id: ['EyeL', 'EyeL2'], scale: -1000, offset: 1000 } },
-    emotions: { shy: { expression: '笑顔', face: { ParamAngleZ: 30, 眉: -1000 } } },
-    actions: { wave: { motion: '挥手' } },
+    emotions: { shy: { expression: 'Smile', face: { ParamAngleZ: 30, Brow: -1000 } } },
+    actions: { wave: { motion: 'Wave' } },
     zones: [{ id: 'head', from: 0, to: 0.3, xFrom: -1.5, xTo: 1.5 }],
     framing: { zoom: 0.3, y: -1 }, tail: ['Tail'], pose: { Watermark: 0 },
   })).toBe(true);

@@ -34,10 +34,10 @@ final previousOfficialModelsProvider = Provider.autoDispose<List<ModelInfo>>((re
 
 /// `models/catalog` of the active host (null while disconnected).
 ///
-/// DSH 0.2.1 lists no models until a provider credential exists, so the
+/// KH Go 0.2.1 lists no models until a provider credential exists, so the
 /// catalog is re-read when the key saved in the app changes and again when
 /// the Host confirms the credential (`credentials/reference-updated`) or its
-/// adapters change (`llm/adapters-updated`): the app pushes the key to DSH
+/// adapters change (`llm/adapters-updated`): the app pushes the key to KH Go
 /// asynchronously, and the first re-read can beat it. A custom provider's
 /// model edits (thinking levels, names) change no route, so the pi-ai
 /// section's own update counts too.
@@ -181,7 +181,7 @@ bool isValidModelSelection(ModelCatalog? catalog, ModelSelection? selection) {
 }
 
 /// The effort [model] starts at when it is picked: the engine's own default
-/// when the model names one (DeepSeek: 高), else 中, else its lowest level
+/// when the model names one (DeepSeek: High), else Medium, else its lowest level
 /// that thinks, else the first. A custom provider's models name no default
 /// (the adapter only knows a route-wide one), and the engine runs a selection
 /// without an effort as not thinking: so picking one must say which.

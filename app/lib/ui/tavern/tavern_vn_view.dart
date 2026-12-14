@@ -1,7 +1,7 @@
-// 视觉小说 layout (docs/design/roleplay.md): the character's picture on
+// Visual novel layout (docs/design/roleplay.md): the character's picture on
 // the stage, one paragraph at a time in a glass box at the bottom; tap the box
-// for the next one, typed out at 酒馆设置's speed (a tap while it types shows
-// it whole). 自动 turns the pages on their own; 跳过 goes to the newest. A card
+// for the next one, typed out at Tavern Settings' speed (a tap while it types shows
+// it whole). Auto turns the pages on their own; Skip goes to the newest. A card
 // with expression pictures shows the one each page's words call for.
 
 import 'dart:async';
@@ -32,7 +32,7 @@ class TavernPage {
   final String text;
   final bool streaming;
 
-  /// The expression marker in force on this page ([表情:x]): the last one
+  /// The expression marker in force on this page ([expression:x]): the last one
   /// before it in its message, else the message's first.
   final String? marker;
 }
@@ -140,13 +140,13 @@ Iterable<String> _paragraphs(String text) =>
     text.split(RegExp(r'\n\s*\n')).map((p) => p.trim()).where((p) => p.isNotEmpty);
 
 /// About what the box shows without scrolling on a phone: some six lines at
-/// 酒馆设置's middle text size.
+/// Tavern settings' middle text size.
 const tavernPageChars = 120;
 
-/// What ends a sentence; a run of them ends it once (「……」, 「？！」).
-const _sentenceEnds = '。！？!?…';
-const _opens = '「『“（(';
-const _closes = '」』”）)';
+/// What ends a sentence; a run of them ends it once ("......", "?!").
+const _sentenceEnds = '.!?!?...';
+const _opens = ' " "" ((';
+const _closes = '" " "))';
 
 /// [paragraph] as pages of about [tavernPageChars] characters, each ending
 /// where a sentence does: never inside a quote, an `*action*`, a tag or code,
@@ -187,7 +187,7 @@ List<String> tavernParagraphPages(String paragraph) {
     final ends =
         _sentenceEnds.contains(c) ||
         (c == '.' && (next == ' ' || next == '')) ||
-        // A quote that ends a sentence: 「好。」
+        // A quote that ends a sentence: 'Okay.'
         (_closes.contains(c) && i > 0 && _sentenceEnds.contains(paragraph[i - 1]));
     if (ends) cuts.add(i + 1);
   }
@@ -325,7 +325,7 @@ class _TavernVisualNovelViewState extends State<TavernVisualNovelView> with Sing
   /// The backlog is open over the stage.
   bool _log = false;
 
-  /// 自动: each page, once whole, waits as long as it takes to read and turns.
+  /// Auto: each page, once whole, waits as long as it takes to read and turns.
   bool _auto = false;
   Timer? _autoTimer;
 
@@ -530,7 +530,7 @@ class _TavernVisualNovelViewState extends State<TavernVisualNovelView> with Sing
     if (at > 0) _go(at - 1);
   }
 
-  /// 跳过: to the newest page, whole.
+  /// Skip: to the newest page, whole.
   void _skip() => _go(null);
 
   /// A tap on the box: the page whole while it types, else the next one.
@@ -545,7 +545,7 @@ class _TavernVisualNovelViewState extends State<TavernVisualNovelView> with Sing
     setState(() => _log = true);
   }
 
-  /// Starts typing out page [at], unless pages show whole: at 立即, with
+  /// Starts typing out page [at], unless pages show whole: at Immediately, with
   /// motion reduced, for a reply still being written (it types itself) and
   /// for your own lines.
   void _type(int at) {
@@ -593,7 +593,7 @@ class _TavernVisualNovelViewState extends State<TavernVisualNovelView> with Sing
     setState(() => _auto = on);
   }
 
-  /// With 自动 on, page [at], whole and not the last, waits as long as it
+  /// With Auto on, page [at], whole and not the last, waits as long as it
   /// takes to read, then turns.
   void _schedule(TavernPage? page, int at) {
     if (!_auto || _autoTimer != null || _typing != null || _log) return;
@@ -925,7 +925,7 @@ List<int> _cuts(String text) {
   return cuts;
 }
 
-/// One of the box's keys (自动, 跳过), as a visual novel labels them: a word,
+/// One of the box's keys (Auto, Skip), as a visual novel labels them: a word,
 /// in the accent while it is on.
 class _BoxKey extends StatelessWidget {
   const _BoxKey({super.key, required this.label, required this.onTap, this.on = false});
@@ -970,7 +970,7 @@ class _BoxKey extends StatelessWidget {
 String _plain(String text) => text.replaceAll(RegExp(r'(\*\*|\*|__)'), '');
 
 /// A line not yours in the backlog, under whoever says it: in a group each
-/// member (the name over the story is the group's), the narrator as 旁白;
+/// member (the name over the story is the group's), the narrator as Narrator;
 /// named and coloured as in the chat.
 CompanionLogEntry _logLine(BuildContext context, TavernMessage message, String text, {required String lead}) {
   final who = tavernSpeaker(context, message);

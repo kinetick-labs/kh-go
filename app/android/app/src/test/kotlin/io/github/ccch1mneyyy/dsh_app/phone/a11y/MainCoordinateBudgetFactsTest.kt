@@ -27,8 +27,8 @@ class MainCoordinateBudgetFactsTest {
 
     @Test fun budgetHiddenActionsKeepLabelsDescriptionsAndIconIds() {
         val targets = listOf(
-            UiNode(className = "android.widget.Button", text = "确认支付 ¥23.50", clickable = true, bounds = targetBounds),
-            UiNode(className = "android.widget.Button", text = "继续", desc = "删除", clickable = true, bounds = targetBounds),
+            UiNode(className = "android.widget.Button", text = "Confirm payment ¥23.50", clickable = true, bounds = targetBounds),
+            UiNode(className = "android.widget.Button", text = "Continue", desc = "Delete", clickable = true, bounds = targetBounds),
             UiNode(className = "android.widget.ImageButton", viewId = "example:id/iv_delete", clickable = true, bounds = targetBounds))
         for (target in targets) {
             val windows = windows(target)
@@ -43,8 +43,8 @@ class MainCoordinateBudgetFactsTest {
 
     @Test fun hiddenSecretKeepsItsMaskedFactsBeforeOverlappingAction() {
         val windows = windows(
-            UiNode(className = "android.widget.Button", text = "支付", clickable = true, bounds = targetBounds),
-            UiNode(className = "android.widget.EditText", hint = "验证码", text = "123456",
+            UiNode(className = "android.widget.Button", text = "Pay", clickable = true, bounds = targetBounds),
+            UiNode(className = "android.widget.EditText", hint = "Verification code", text = "123456",
                 editable = true, bounds = targetBounds))
         val shown = formatted(windows)
         assertFalse(shown.elements.any { it.bounds == targetBounds })
@@ -55,24 +55,24 @@ class MainCoordinateBudgetFactsTest {
     }
 
     @Test fun hiddenOrdinaryTargetStaysOrdinaryAndSameImageOcrCanAddRisk() {
-        val windows = windows(UiNode(className = "android.widget.Button", text = "继续",
+        val windows = windows(UiNode(className = "android.widget.Button", text = "Continue",
             clickable = true, bounds = targetBounds))
         val shown = formatted(windows)
         val elements = ScreenFormat.index(windows).map { it.element }
         assertFalse(shown.elements.any { it.bounds == targetBounds })
         assertNull(mainCoordinateSafetyTarget("s1", elements, 50, 500))
         val ocr = LocalOcrVisual.format(LocalOcrResult.Recognized(listOf(
-            LocalOcrResult.Line("发送", 20, 480, 180, 520))), 400, 800,
+            LocalOcrResult.Line("Send", 20, 480, 180, 520))), 400, 800,
             VisualBounds(0, 0, 400, 800), ImageGeometry(0, 0, 1f, 1f, 400, 800))
             .numbered(shown.elements.size + 1, 1, "example.app").appendTo(shown)
         val risk = mainCoordinateSafetyTarget("s1", elements, 50, 500, ocr)!!
-        assertEquals("发送", SafetyRules.sensitiveWord(risk.label, risk.viewId))
+        assertEquals("Send", SafetyRules.sensitiveWord(risk.label, risk.viewId))
     }
 
     @Test fun aChangedHiddenDescriptionInvalidatesCoordinatesWithoutChangingTheTargetFingerprint() {
-        val prefix = "普通说明".repeat(90)
-        for ((beforeDescription, afterDescription) in listOf(null to "支付", prefix + "继续" to prefix + "支付")) {
-            fun capture(description: String?) = windows(UiNode(className = "android.widget.Button", text = "继续",
+        val prefix = "Regular description".repeat(90)
+        for ((beforeDescription, afterDescription) in listOf(null to "Pay", prefix + "Continue" to prefix + "Pay")) {
+            fun capture(description: String?) = windows(UiNode(className = "android.widget.Button", text = "Continue",
                 desc = description, clickable = true, bounds = targetBounds))
             val before = capture(beforeDescription)
             val after = capture(afterDescription)
@@ -83,21 +83,21 @@ class MainCoordinateBudgetFactsTest {
             assertEquals(oldTarget.fingerprint, freshTarget.fingerprint)
             assertFalse(observation(after).reusableCoordinates(observation(before)))
             val risk = mainCoordinateSafetyTarget("s1", listOf(freshTarget.element), 50, 500)!!
-            assertEquals("支付", SafetyRules.sensitiveWord(risk.label, risk.viewId))
+            assertEquals("Pay", SafetyRules.sensitiveWord(risk.label, risk.viewId))
         }
     }
 
     @Test fun anUnchangedHiddenDescriptionKeepsCoordinateReuse() {
-        fun capture() = windows(UiNode(className = "android.widget.Button", text = "继续", desc = "更多选项",
+        fun capture() = windows(UiNode(className = "android.widget.Button", text = "Continue", desc = "More options",
             clickable = true, bounds = targetBounds))
         assertTrue(observation(capture()).reusableCoordinates(observation(capture())))
     }
 
     @Test fun observationDescriptionsKeepNumberMasking() {
-        val captured = windows(UiNode(className = "android.widget.Button", text = "继续", desc = "4111111111111111",
+        val captured = windows(UiNode(className = "android.widget.Button", text = "Continue", desc = "4111111111111111",
             clickable = true, bounds = targetBounds))
         val keys = ScreenFormat.observationKeys(captured).joinToString("\n")
         assertFalse(keys.contains("4111111111111111"))
-        assertTrue(keys.contains("«银行卡 ****1111»"))
+        assertTrue(keys.contains("«Bank card ****1111»"))
     }
 }

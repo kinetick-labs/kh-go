@@ -8,8 +8,8 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-test('同一同步预检只读一次引擎版本，下一次预检重新读取', {
-  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的引擎',
+test('The same sync precheck reads the engine version only once; the next precheck reads it again', {
+  skip: !prefix && 'Please set DSH_PREFIX to point to the prepared engine',
 }, async t => {
   const boot = join(resolve(prefix), 'node_modules/@deepseek-ai/dsh-app-boot');
   const { prepareProfileEntries } = await import(pathToFileURL(join(boot, 'lib/index.js')));
@@ -38,7 +38,7 @@ test('同一同步预检只读一次引擎版本，下一次预检重新读取',
 });
 
 test('preflight without a located manifest never reads or validates the runtime version', {
-  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的引擎',
+  skip: !prefix && 'Please set DSH_PREFIX to point to the prepared engine',
 }, async t => {
   const boot = join(resolve(prefix), 'node_modules/@deepseek-ai/dsh-app-boot');
   const { prepareProfileEntries } = await import(pathToFileURL(join(boot, 'lib/index.js')));

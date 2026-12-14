@@ -24,7 +24,7 @@ final entries = (jsonDecode(File('test/plugins/fixtures/wave7-voice-market.json'
     .cast<Map<String, dynamic>>();
 const metadataFailure =
     'Could not read package metadata: connection closed while resolving package information. '
-    '获取插件说明失败，请重试。';
+    'Failed to read the plugin manifest. Please try again.';
 
 void main() {
   for (final brightness in Brightness.values) {
@@ -155,7 +155,7 @@ void main() {
         final fallback = find.byType(SchemaUnsupportedField);
         final data = tester.getSemantics(fallback).getSemanticsData();
         expect(data.label, contains('Callable'));
-        expect(data.label, contains('在网页版编辑此项'));
+        expect(data.label, contains('Edit this item in the web version'));
         expect(data.flagsCollection.isButton, isTrue);
         expect(data.hasAction(ui.SemanticsAction.tap), isTrue);
         expect(tester.getSize(fallback).height, greaterThanOrEqualTo(48));

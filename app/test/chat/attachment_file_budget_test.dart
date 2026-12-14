@@ -110,9 +110,9 @@ Future<void> _screen(WidgetTester tester, ChatHarness harness) async {
 }
 
 Future<void> _choose(WidgetTester tester) async {
-  await tester.tap(find.bySemanticsLabel('添加图片或文件'));
+  await tester.tap(find.bySemanticsLabel('Add image or file'));
   await pumpFrames(tester);
-  await tester.tap(find.text('文件'));
+  await tester.tap(find.text('File'));
   await pumpFrames(tester);
 }
 

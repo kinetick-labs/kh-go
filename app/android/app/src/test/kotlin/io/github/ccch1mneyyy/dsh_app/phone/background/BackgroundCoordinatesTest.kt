@@ -14,9 +14,9 @@ class BackgroundCoordinatesTest {
     @Test fun sameAcceptedImageRetainsBothNativeActionFactsAndOcrSecretRegions() {
         val image = BackgroundCoordinateImage()
         val action = BackgroundCoordinateTarget.from(301, VisualBounds(60, 60, 90, 90),
-            VisualBounds(0, 0, 100, 200), "支付", null, null, null)!!
+            VisualBounds(0, 0, 100, 200), "Pay", null, null, null)!!
         val privateText = LocalOcrResult.Recognized(listOf(
-            LocalOcrResult.Line("密码", 5, 10, 30, 30), LocalOcrResult.Line("Cedar-9", 40, 10, 95, 30)))
+            LocalOcrResult.Line("Password", 5, 10, 30, 30), LocalOcrResult.Line("Cedar-9", 40, 10, 95, 30)))
         val regions = LocalOcrVisual.redactions(privateText, 100, 200, 100, 200).secretBounds
             .map { VisualBounds(it.left, it.top, it.right, it.bottom) }
         image.publishScope("b1", true, "owner", PhoneAppIdentity("example.app", 10123))

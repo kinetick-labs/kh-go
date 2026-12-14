@@ -13,7 +13,7 @@ try {
   assert.equal(f.ctx.llm.dshGoPhoneMemory, true);
   http = await phoneHttp(f);
   if (stage === 'first') {
-    await f.saveMemory('R07_LEGACY_NOT_SELECTED', { pinned: true, keywords: ['长笛'] });
+    await f.saveMemory('R07_LEGACY_NOT_SELECTED', { pinned: true, keywords: ['Flute'] });
     const { agent } = await f.createAgent('R07_RESTART');
     const capability = await http.request(agent.id);
     assert.equal(capability.status, 200);

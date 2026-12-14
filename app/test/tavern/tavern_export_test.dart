@@ -57,23 +57,23 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   test('card file names drop path and reserved characters', () {
-    expect(tavernCardFileName('林晚', TavernCardFormat.png), '林晚.png');
+    expect(tavernCardFileName('Lin Wan', TavernCardFormat.png), 'Lin Wan.png');
     expect(tavernCardFileName('a/b:c?', TavernCardFormat.json), 'a_b_c_.json');
     expect(tavernCardFileName('  ', TavernCardFormat.json), 'character.json');
   });
 
-  testWidgets('导出为 JSON hands the card file to the share sheet', (tester) async {
+  testWidgets('Export as JSON hands the card file to the share sheet', (tester) async {
     final tavern = _Exporting();
     final shared = await _open(tester, tavern);
 
     await tester.tap(find.byKey(const ValueKey('tavern-character-more')));
     await tester.pumpAndSettle();
-    expect(find.text('导出角色卡（PNG）'), findsOneWidget);
+    expect(find.text('Export character card (PNG)'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tavern-export-json')));
     await tester.pumpAndSettle();
 
     expect(tavern.formats, [TavernCardFormat.json]);
-    expect(shared.single.name, '林晚.json');
+    expect(shared.single.name, 'Lin Wan.json');
     expect(shared.single.mime, 'application/json');
     expect(utf8.decode(shared.single.bytes), contains('chara_card_v3'));
   });
@@ -88,6 +88,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(shared, isEmpty);
-    expect(find.text('没能导出这张卡'), findsOneWidget);
+    expect(find.text('Could not export this card'), findsOneWidget);
   });
 }

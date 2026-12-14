@@ -1,6 +1,6 @@
 // Hosted links opened in the app (link router, shared text, `dshgo://`), the
 // landing page on the share host (old github.io links still read), and the
-// two entries to 「我的分享链接」.
+// two entries to "My shared links".
 
 import 'dart:convert';
 import 'dart:io';
@@ -41,7 +41,7 @@ void main() {
         final uri = Uri.parse('$base#p=$code');
         expect(isLandingUri(uri), isTrue, reason: base);
         expect(ShareLink.parse(uri)?.code, code, reason: base);
-        expect(ShareLink.find('看看这个 $base#p=$code 很好用')?.code, code, reason: base);
+        expect(ShareLink.find('Check out this $base#p=$code; it works well')?.code, code, reason: base);
       }
       expect(isLandingUri(Uri.parse('https://ccch1mneyyy.github.io/dsh-go/other/')), isFalse);
       expect(isLandingUri(Uri.parse('https://go.dshtui.com/c/')), isFalse);
@@ -65,8 +65,8 @@ void main() {
 
     test('in forwarded text, punctuation and all', () {
       final url = 'https://go.dshtui.com/c/Ab3dE5gH9k#k=$key';
-      expect(findHostedUrl('「修复登录」· dsh-go 对话\n$url'), Uri.parse(url));
-      expect(findHostedUrl('看这个：$url。'), Uri.parse(url));
+      expect(findHostedUrl(' "Fix login" · dsh-go conversation\n$url'), Uri.parse(url));
+      expect(findHostedUrl('Look at this: $url.'), Uri.parse(url));
       expect(findHostedUrl('dshgo://go.dshtui.com/c/Ab3dE5gH9k#k=$key'), Uri.parse(url));
       expect(findHostedUrl('https://evil.example/c/Ab3dE5gH9k#k=$key'), isNull);
       expect(findHostedUrl('https://go.dshtui.com/c/Ab3dE5gH9k#k=short'), isNull);
@@ -75,7 +75,7 @@ void main() {
 
     test('a shared text with one goes to its replay, not the composer', () {
       final url = 'https://go.dshtui.com/c/Ab3dE5gH9k#k=$key';
-      expect(IncomingShare(text: '「修复登录」· dsh-go 对话\n$url').hostedLink, Uri.parse(url));
+      expect(IncomingShare(text: ' "Fix login" · dsh-go conversation\n$url').hostedLink, Uri.parse(url));
       expect(
         IncomingShare(
           text: url,
@@ -83,7 +83,7 @@ void main() {
         ).hostedLink,
         isNull,
       );
-      expect(IncomingShare(text: '随便聊聊').hostedLink, isNull);
+      expect(IncomingShare(text: 'Just chat').hostedLink, isNull);
     });
   });
 
@@ -127,7 +127,7 @@ void main() {
         }
         await pumpFrames(tester, 6);
         expect(find.byType(ReplayPage), findsOneWidget);
-        expect(find.text('修复登录重复提交'), findsWidgets);
+        expect(find.text('Fix duplicate login submission'), findsWidgets);
         expect(host.requests.single.url.toString(), 'https://go.chimneys.ai/api/v1/c/M000000001');
       });
     }
@@ -136,18 +136,18 @@ void main() {
       final links = await pumpHome(tester);
       links.add(Uri.parse('https://go.dshtui.com/c/M000000002#k=$key'));
       await pumpFrames(tester, 4);
-      expect(find.text('链接已过期或被删除'), findsOneWidget);
+      expect(find.text('The link has expired or been deleted'), findsOneWidget);
       expect(find.byType(ReplayPage), findsNothing);
       await tester.pump(const Duration(seconds: 5));
       links.add(Uri.parse('https://go.dshtui.com/c/M000000001#k=${encodeHostedKey(newHostedKey())}'));
       await pumpFrames(tester, 4);
-      expect(find.text('链接不完整或已损坏'), findsOneWidget);
+      expect(find.text('Link is incomplete or broken'), findsOneWidget);
       expect(find.byType(ReplayPage), findsNothing);
       await tester.pump(const Duration(seconds: 5));
     });
   });
 
-  group('entries to 「我的分享链接」', () {
+  group('entries to "My Share Links"', () {
     final saved = [link('M000000001'), link('M000000002')];
 
     testWidgets('settings row shows the count and opens the page', (tester) async {
@@ -159,9 +159,9 @@ void main() {
         ),
       );
       await pumpFrames(tester, 2);
-      expect(find.text('我的分享链接'), findsOneWidget);
+      expect(find.text('My share link'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
-      await tester.tap(find.text('我的分享链接'));
+      await tester.tap(find.text('My share link'));
       await tester.pumpAndSettle();
       expect(find.byType(HostedLinksPage), findsOneWidget);
       expect(find.text(saved.first.title), findsOneWidget);
@@ -179,7 +179,7 @@ void main() {
       expect(find.text('0'), findsNothing);
     });
 
-    testWidgets('「我的分享链接」 closes the sheet and opens the page', (tester) async {
+    testWidgets(' "My share link"  closes the sheet and opens the page', (tester) async {
       usePhoneView(tester);
       await tester.pumpWidget(
         testApp(
@@ -201,7 +201,7 @@ void main() {
       );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('我的分享链接'));
+      await tester.tap(find.text('My share link'));
       await tester.pumpAndSettle();
       expect(find.byType(HostedLinksPage), findsOneWidget);
       expect(find.byType(BottomSheet), findsNothing);

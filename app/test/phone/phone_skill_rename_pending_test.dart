@@ -14,11 +14,11 @@ import 'support.dart';
 const _name = 'phone-search';
 const _unavailable = <String, Object?>{'error': 'unavailable', 'detail': 'Readback unavailable.'};
 
-Map<String, Object?> _skill(String query, {String label = '搜索词', String field = 'query'}) => {
+Map<String, Object?> _skill(String query, {String label = 'Search term', String field = 'query'}) => {
   'name': _name,
-  'display': '搜索',
-  'description': '在应用里搜索',
-  'whenToUse': '需要搜索时',
+  'display': 'Search',
+  'description': 'Search in app',
+  'whenToUse': 'When search is needed',
   'apps': ['example.app'],
   'source': 'learned',
   'state': 'trial',
@@ -33,7 +33,7 @@ Map<String, Object?> _skill(String query, {String label = '搜索词', String fi
     'screen': 'main',
     'parameters': [
       {'name': query, 'label': label},
-      {'name': 'scope', 'label': '范围'},
+      {'name': 'scope', 'label': 'Range'},
     ],
     'apps': [
       {'package': 'example.app', 'version': 3, 'signature': 'known'},
@@ -96,7 +96,7 @@ Map<String, Object?> _request(String parameter, String next) {
   return {
     'name': _name, 'parameter': parameter, 'newName': next,
     'expectedTarget': {
-      'label': scope ? '范围' : '搜索词',
+      'label': scope ? 'Range' : 'Search term',
       'screen': 'main',
       'apps': ['example.app'],
       'steps': [
@@ -121,7 +121,7 @@ Future<bool> _tryRename(WidgetTester tester, String parameter, String next) asyn
   await tester.pumpAndSettle();
   if (find.byType(TextField).evaluate().isEmpty) return false;
   await tester.enterText(find.byType(TextField), next);
-  await tester.tap(find.widgetWithText(FilledButton, '保存'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Save'));
   await tester.pumpAndSettle();
   return true;
 }
@@ -215,14 +215,14 @@ void main() {
     await tester.tap(find.text('〔query〕'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'term');
-    native.current = _skill('query', label: '分类', field: 'category');
+    native.current = _skill('query', label: 'Category', field: 'category');
     restore.complete(native.current);
     await settlePhone(tester);
-    expect(containerOf(tester).read(phoneSkillDetailProvider(_name)).value!.script!.parameters.first.label, '分类');
-    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    expect(containerOf(tester).read(phoneSkillDetailProvider(_name)).value!.script!.parameters.first.label, 'Category');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
     expect(native.renames, [_request('query', 'term')]);
-    expect(find.textContaining('这次修改没有覆盖它'), findsOneWidget);
+    expect(find.textContaining('This change did not overwrite it'), findsOneWidget);
     expect(find.text('〔query〕'), findsOneWidget);
     expect(find.text('〔term〕'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -324,7 +324,7 @@ void main() {
     await pumpPhone(tester, const PhoneSkillScriptPage(name: _name), native: native);
     await tester.tap(find.text('〔query〕'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('关闭'));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(native.renames, isEmpty);
 
@@ -367,11 +367,11 @@ void main() {
       expect(await _tryRename(tester, 'query', 'desired'), isFalse);
       expect(find.text('〔query〕'), findsNothing);
       expect(find.text('〔scope〕'), findsNothing);
-      expect(find.text('重试'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
 
       native.detailReply = null;
       native.listReply = null;
-      await tester.tap(find.text('重试'));
+      await tester.tap(find.text('Retry'));
       await settlePhone(tester);
       expect(find.text('〔tmp〕'), findsOneWidget);
       native.renameReply = Future.value(_unavailable);

@@ -5,10 +5,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The 悬浮条 settings: defaults and the 30–100 % range (the overlay applies whatever this gives). */
+/** The floating bar settings: defaults and the 30–100 % range (the overlay applies whatever this gives). */
 class OverlayPrefsTest {
     @Test fun defaultsKeepTheIslandAsLeftAndFadeTheBallTo70Percent() {
-        // 闲置时自动收起 is off unless the person turns it on: the island folds into the ball only by hand.
+        // Auto-collapse when idle is off unless the person turns it on: the island folds into the ball only by hand.
         val p = OverlayPrefs()
         assertEquals(0.7f, p.idleOpacity)
         assertFalse(p.autoFold)

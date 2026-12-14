@@ -54,7 +54,7 @@ void main() {
     final summary = card.toCharacter('one');
     expect(summary.regexCount, 1);
     expect(summary.scriptCount, 1);
-    expect(summary.greetings, ['第一句', '第二句']);
+    expect(summary.greetings, ['First sentence', 'Second sentence']);
     expect(summary.hasLorebook, true);
   });
 
@@ -76,27 +76,27 @@ void main() {
 
   test('nickname and language projection do not overwrite raw card fields', () {
     final card = codec.decode(_fixture('card-v3.json'));
-    expect(card.promptName, '小知');
-    expect(card.toCharacter('one', language: 'zh-CN').creatorNotes, '中文说明');
+    expect(card.promptName, 'Xiaozhi');
+    expect(card.toCharacter('one', language: 'zh-CN').creatorNotes, 'Chinese description');
     expect(card.toCharacter('one', language: 'ja').creatorNotes, 'English fallback');
     expect(card.toCharacter('one', language: 'en-US').creatorNotes, 'English note');
     expect(card.data['creator_notes'], 'English fallback');
     card.data['nickname'] = '';
-    expect(card.promptName, '知更');
+    expect(card.promptName, 'Robin');
   });
 
   test('JSON accepts BOM, CRLF, CJK and emoji', () {
     final bytes = _fixture('card-v1.json');
     final text = '\ufeff${utf8.decode(bytes).replaceAll('\n', '\r\n')}';
     final card = codec.decode(Uint8List.fromList(utf8.encode(text)));
-    expect(card.name, '灯塔守望者 🐳');
+    expect(card.name, 'Lighthouse Keeper 🐳');
     expect(card.data['description'], contains('🌊'));
   });
 
   test('worldbooks are classified independently from bad cards', () {
     for (final input in [
       {'entries': <String, Object?>{}},
-      {'name': '独立世界书', 'entries': <Object?>[]},
+      {'name': 'Independent world book', 'entries': <Object?>[]},
       {'spec': 'lorebook_v3', 'data': <String, Object?>{}},
     ]) {
       expect(
@@ -106,8 +106,8 @@ void main() {
     }
     final card = codec.decode(
       _bytes({
-        'name': '卡',
-        'first_mes': '问候',
+        'name': 'card',
+        'first_mes': 'Greeting',
         'entries': {'unknown': 1},
       }),
     );
@@ -130,7 +130,7 @@ void main() {
 
   test('PNG ccv3 wins even when chara appears first and casing differs', () {
     final card = codec.decode(_fixture('card-both.png'));
-    expect(card.name, '知更');
+    expect(card.name, 'Robin');
     expect(card.sourceFormat, TavernCardFormat.png);
     expect(card.png, orderedEquals(_fixture('card-both.png')));
   });
@@ -138,7 +138,7 @@ void main() {
   test('PNG chara-only input upgrades V2', () {
     final source = _fixture('card-both.png');
     final card = codec.decode(_removeText(source, 'ccv3'));
-    expect(card.name, '不应选中的旧名字');
+    expect(card.name, 'Old name that should not be selected');
     expect(card.json['spec'], 'chara_card_v3');
   });
 
@@ -169,10 +169,10 @@ void main() {
     final v2Data = v2['data'] as Map<String, Object?>;
     final v2Book = v2Data['character_book'] as Map<String, Object?>;
     final v2Entry = (v2Book['entries'] as List<Object?>).single as Map<String, Object?>;
-    expect(v2Entry['content'], '世界书正文\n第二行');
+    expect(v2Entry['content'], 'World book body\nSecond line');
     expect(v2Entry.containsKey('use_regex'), false);
     expect((v3['data'] as Map<String, Object?>)['character_book'], card.data['character_book']);
-    expect(codec.decode(exported).name, '知更');
+    expect(codec.decode(exported).name, 'Robin');
   });
 
   test('PNG V2 preserves opaque world-book entries without modifying the V3 book', () {
@@ -188,7 +188,7 @@ void main() {
           'use_regex': true,
         },
         {
-          'content': '@@depth 2\r\n正文',
+          'content': '@@depth 2\r\nBody',
           'use_regex': false,
           'other': [1, 2],
         },
@@ -211,7 +211,7 @@ void main() {
         'content': {'opaque': 1},
       },
       {
-        'content': '正文',
+        'content': 'Body',
         'other': [1, 2],
       },
     ]);
@@ -222,7 +222,7 @@ void main() {
     final source = _fixture('card-both.png');
     final padded = Uint8List(source.length + 11)..setRange(7, 7 + source.length, source);
     final bytes = Uint8List.sublistView(padded, 7, 7 + source.length);
-    expect(codec.decode(bytes).name, '知更');
+    expect(codec.decode(bytes).name, 'Robin');
     expect(() => codec.decode(Uint8List.sublistView(bytes, 0, bytes.length - 2)), throwsA(isA<TavernImportError>()));
     bytes[20] ^= 1;
     expect(() => codec.decode(bytes), throwsA(isA<TavernImportError>()));

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 DSH Remote contributors
+// SPDX-FileCopyrightText: 2026 KH Go Remote contributors
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
 // Noise_IK_25519_ChaChaPoly_SHA256 for ds-harness-remote. The IK state machine
@@ -272,7 +272,7 @@ class _SymmetricState {
 
 enum NoiseRole { initiator, responder }
 
-/// A narrow DSH Remote Noise session: only the fixed v1 IK suite, and the
+/// A narrow KH Go Remote Noise session: only the fixed v1 IK suite, and the
 /// remote static key must equal the locally pinned one before transport
 /// messages can be used.
 ///
@@ -552,7 +552,7 @@ class NoiseIkSession {
   }
 }
 
-/// UTF-8 `DSH-REMOTE\0v=1\0connection=<id>\0host=<id>\0client=<id>`: binds
+/// UTF-8 `KH Go-REMOTE\0v=1\0connection=<id>\0host=<id>\0client=<id>`: binds
 /// the handshake to protocol v1, the Server connection and both devices.
 Uint8List createNoisePrologue(String connectionId, String hostDeviceId, String clientDeviceId) {
   for (final (name, value) in [
@@ -566,7 +566,7 @@ Uint8List createNoisePrologue(String connectionId, String hostDeviceId, String c
   }
   return Uint8List.fromList(
     utf8.encode(
-      'DSH-REMOTE\u0000v=1\u0000connection=$connectionId\u0000host=$hostDeviceId\u0000client=$clientDeviceId',
+      'KH Go-REMOTE\u0000v=1\u0000connection=$connectionId\u0000host=$hostDeviceId\u0000client=$clientDeviceId',
     ),
   );
 }

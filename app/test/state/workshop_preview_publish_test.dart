@@ -263,9 +263,9 @@ void main() {
   });
 
   test('publication input adds only the explicit preview mode and does not rewrite author fields', () {
-    final input = WorkshopPublicationInput(id: 'cat', titleZh: '雨夜的小猫', titleEn: 'Rainy Cat',
-      author: '作者甲', license: 'CC-BY-4.0', source: 'https://source.example/%E7%8C%AB',
-      description: 'A chosen public preview', tags: ['夜晚', 'cat']);
+    final input = WorkshopPublicationInput(id: 'cat', titleZh: 'Rainy Night Kitten', titleEn: 'Rainy Cat',
+      author: 'Author A', license: 'CC-BY-4.0', source: 'https://source.example/%E7%8C%AB',
+      description: 'A chosen public preview', tags: ['Night', 'cat']);
     final old = input.publication('pet').withArchive('a' * 64, 4);
     final next = input.publication('pet', previewSource: 'pet-idle').withArchive('a' * 64, 4);
     expect(old.previewSource, isNull);

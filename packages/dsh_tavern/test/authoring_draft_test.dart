@@ -32,7 +32,7 @@ void main() {
       'vendorBook': [1, 'kept'],
     };
     card['vendorEnvelope'] = {
-      'nested': [null, true, '保留'],
+      'nested': [null, true, 'Keep'],
     };
     final cardText = '\uFEFF${jsonEncode(card)}';
     await cardFile.writeAsBytes(utf8.encode(cardText));

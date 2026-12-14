@@ -112,8 +112,8 @@ void main() {
         expect(composer.connected, isTrue);
         expect(composer.running, isTrue);
         expect(composer.sessionReady, isFalse);
-        expect(find.text('重新同步'), findsOneWidget);
-        final size = tester.getSize(find.widgetWithText(TextButton, '重新同步'));
+        expect(find.text('Resync'), findsOneWidget);
+        final size = tester.getSize(find.widgetWithText(TextButton, 'Resync'));
         expect(size.width, greaterThanOrEqualTo(48));
         expect(size.height, greaterThanOrEqualTo(48));
         if (scenario.input == 'button') {
@@ -136,7 +136,7 @@ void main() {
   }
 
   for (final (locale, reason) in const [
-    (AppLocale.en, '对话同步中断：当前引擎不兼容此对话格式，请导出诊断包排查'),
+    (AppLocale.en, 'Conversation sync interrupted: the current engine is incompatible with this conversation format; please export a diagnostics package to troubleshoot'),
     (
       AppLocale.en,
       'Chat sync interrupted: This engine can’t read this chat’s log format. Export diagnostics to check.',
@@ -214,7 +214,7 @@ void main() {
       h.chat.reportError('synthetic late action error');
       await pumpFrames(tester);
       expect(h.state.error, 'synthetic late action error');
-      expect(find.text('对话同步中断'), findsOneWidget);
+      expect(find.text('Conversation sync interrupted'), findsOneWidget);
       expect(find.text('synthetic late action error'), findsNothing);
       expect(tester.widget<Composer>(find.byType(Composer)).sessionReady, isFalse);
       expect(_writes(h), isEmpty);
@@ -255,7 +255,7 @@ void main() {
       });
       await _pumpUntil(tester, () => h.state.streamLost);
       await pumpFrames(tester);
-      const reason = '对话同步中断：当前引擎不兼容此对话格式，请导出诊断包排查';
+      const reason = 'Conversation sync interrupted: the current engine is incompatible with this conversation format; please export a diagnostics package to troubleshoot';
       expect(find.text(reason), findsOneWidget);
       release.complete();
       await _pumpUntil(tester, () => accepted != null);
@@ -277,7 +277,7 @@ void main() {
     final h = await _start(tester, runtime: runtime, phase: 'terminal-follow-error');
     try {
       h.followMode = 'hold';
-      await tester.tap(find.text('重新同步'));
+      await tester.tap(find.text('Resync'));
       await _pumpUntil(tester, () => h.follows.length == 7);
       expect(tester.widget<Composer>(find.byType(Composer)).sessionReady, isFalse);
       expect(_writes(h), isEmpty);

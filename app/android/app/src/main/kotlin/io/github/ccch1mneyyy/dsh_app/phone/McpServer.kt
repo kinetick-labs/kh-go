@@ -46,7 +46,7 @@ data class PhoneCaller(val sessionId: String, val runId: String, val callId: Str
  * The MCP side of the bridge: newline-delimited JSON-RPC 2.0 as MCP's stdio transport speaks it
  * (the guest relay forwards the bytes unchanged). Serves `initialize`, `ping`, `tools/list` and
  * `tools/call`; notifications and responses are ignored; anything else is "method not found"
- * (that is also how DSH 0.2.1's `server/discover` probe falls back to `initialize`).
+ * (that is also how KH Go 0.2.1's `server/discover` probe falls back to `initialize`).
  *
  * [dispatch] answers cheap methods immediately and hands tool calls back as a [Dispatch.Call], so
  * the connection keeps reading (and answering pings) while a call waits for the person.
@@ -176,7 +176,7 @@ class McpServer(
             else (handler ?: call)(name, args, caller)
         } catch (e: Throwable) {
             // l10n:keep agent tool error
-            ToolOutput("手机操控出错：${e.javaClass.simpleName}${e.message?.let { "：$it" } ?: ""}", isError = true)
+            ToolOutput("Phone control error: ${e.javaClass.simpleName}${e.message?.let { "：$it" } ?: ""}", isError = true)
         }
         val line = result(id, toolResult(out))
         // Only the exact, fully encoded original response can bind its displayed focus evidence.

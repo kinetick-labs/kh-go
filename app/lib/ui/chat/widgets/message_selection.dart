@@ -24,7 +24,7 @@ import 'message_menu.dart';
 /// the message menu), and select all. Editable prompts put [onEdit] first.
 ///
 /// It copies and shares what is drawn (a masked credential stays
-/// masked; the eye shows it, the menu's 「复制」 takes the original); 朗读
+/// masked; the eye shows it, the menu's "Copy"  takes the original); Read Aloud
 /// leaves credentials out ([speakableSelection]).
 class MessageSelection extends StatefulWidget {
   const MessageSelection({
@@ -38,7 +38,7 @@ class MessageSelection extends StatefulWidget {
     this.live = false,
   });
 
-  /// The whole message: 朗读 finds its credentials here, where a selected
+  /// The whole message: Read aloud finds its credentials here, where a selected
   /// piece of one would no longer look like one.
   final String text;
 
@@ -107,7 +107,7 @@ class _MessageSelectionState extends State<MessageSelection> with AutomaticKeepA
     final had = _selected.isNotEmpty;
     _selected = content?.plainText ?? '';
     final has = _selected.isNotEmpty;
-    // 选词的那一下给个轻触觉:手柄弹出来的动画对不上手指,震动对得上。
+    // Give a light haptic when selecting a word: the handle pop-up animation doesn't match the finger, but vibration does.
     if (!had && has) Feel.tick();
     if (had != has) updateKeepAlive();
   }

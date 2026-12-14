@@ -63,7 +63,7 @@ Map<String, Object?> notice(int seq, String kind, String text, {String? roomId})
   'botId': 'b2',
   'name': 'Writer',
   'roomId': ?roomId,
-  'title': roomId == null ? null : '发布会',
+  'title': roomId == null ? null : 'Launch event',
   'text': text,
   // Today at a fixed clock time, so the row's time reads the same on every run.
   'time': todayAt(9, 40 + seq).millisecondsSinceEpoch,
@@ -76,9 +76,9 @@ void main() {
     transport: FakeDsBotTransport.new,
     before: (tester, fake) async {
       fake
-        ..emit('notice', notice(1, 'message', '海报文案我今晚给出，先发你一版提纲。'))
-        ..emit('notice', notice(2, 'message', '提纲在 docs/poster.md'))
-        ..emit('notice', notice(3, 'group', '初稿写好了，放在 docs/launch.md', roomId: 'r1'));
+        ..emit('notice', notice(1, 'message', 'I will give you the poster copy tonight; first I am sending you a draft outline.'))
+        ..emit('notice', notice(2, 'message', 'The outline is in docs/poster.md'))
+        ..emit('notice', notice(3, 'group', 'First draft is ready, placed in docs/launch.md', roomId: 'r1'));
       await tester.pump(const Duration(milliseconds: 100));
     },
   );
@@ -98,10 +98,10 @@ void main() {
         questions: {
           'm1c': {
             'id': 'q1',
-            'question': '演示脚本交给 Coder 吗？',
+            'question': 'Should the demo script go to Coder?',
             'options': [
-              {'label': '交给 Coder'},
-              {'label': '我自己写'},
+              {'label': 'Give it to Coder'},
+              {'label': 'I will write it myself'},
             ],
           },
         },

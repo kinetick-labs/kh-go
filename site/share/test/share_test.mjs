@@ -94,15 +94,15 @@ await test('profile without workshop keeps existing subtitle and groups unchange
     {
       v: 1,
       kind: 'profile',
-      name: '基础配置',
-      plugins: [{ name: '@dsh-go/media', source: 'npm', spec: '@dsh-go/media@1.0.0', version: '1.0.0', title: '媒体' }],
+      name: 'Basic configuration',
+      plugins: [{ name: '@dsh-go/media', source: 'npm', spec: '@dsh-go/media@1.0.0', version: '1.0.0', title: 'Media' }],
     },
     'zh-CN',
   );
-  assert.equal(nodes.title.textContent, '基础配置');
-  assert.equal(nodes.sub.textContent, '1 个插件');
+  assert.equal(nodes.title.textContent, 'Basic configuration');
+  assert.equal(nodes.sub.textContent, '1 plugin');
   assert.equal(nodes.groups.children.length, 1);
-  assert.equal(nodes.groups.children[0].children[0].textContent, '插件');
+  assert.equal(nodes.groups.children[0].children[0].textContent, 'Plugin');
 });
 
 await test('profile with workshop renders workshop items in zh with kind, title/id, and author', async () => {
@@ -110,25 +110,25 @@ await test('profile with workshop renders workshop items in zh with kind, title/
     {
       v: 1,
       kind: 'profile',
-      name: '桌搭合集',
-      plugins: [{ name: '@dsh-go/media', source: 'npm', spec: '@dsh-go/media@1.0.0', version: '1.0.0', title: '媒体' }],
+      name: 'Desktop setup collection',
+      plugins: [{ name: '@dsh-go/media', source: 'npm', spec: '@dsh-go/media@1.0.0', version: '1.0.0', title: 'Media' }],
       workshop: [
-        { kind: 'pet', id: 'deepy-whale', title: '大肥鱼', author: '林小满' },
+        { kind: 'pet', id: 'deepy-whale', title: 'Big fat fish', author: 'Lin Xiaoman' },
         { kind: 'theme', id: 'claude-paper', author: 'YOUNG-FELIX' },
-        { kind: 'companion', id: 'chtholly', title: '珂朵莉' },
+        { kind: 'companion', id: 'chtholly', title: 'Cordelia' },
       ],
     },
     'zh-CN',
   );
-  assert.equal(nodes.sub.textContent, '1 个插件 · 3 个工坊作品');
+  assert.equal(nodes.sub.textContent, '1 plugin · 3 workshop works');
   assert.equal(nodes.groups.children.length, 2);
   const wsGroup = nodes.groups.children[1];
-  assert.equal(wsGroup.children[0].textContent, '创意工坊');
+  assert.equal(wsGroup.children[0].textContent, 'Creative Workshop');
   const rows = wsGroup.children[1].children.map((li) => [li.children[0].textContent, li.children[1].textContent]);
   assert.deepEqual(rows, [
-    ['大肥鱼', '像素宠物 · 林小满'],
-    ['claude-paper', '主题包 · YOUNG-FELIX'],
-    ['珂朵莉', '伙伴'],
+    ['Big fat fish', 'Pixel Pet · Lin Xiaoman'],
+    ['claude-paper', 'Theme pack · YOUNG-FELIX'],
+    ['Cordelia', 'Partner'],
   ]);
 });
 
@@ -171,11 +171,11 @@ class NoRawDecompressionStream {
 }
 
 await test('browsers without raw decompression retain the inline app link', async () => {
-  const payload = { v: 1, kind: 'profile', name: '基础配置', settings: { locale: { language: 'zh' } } };
+  const payload = { v: 1, kind: 'profile', name: 'Basic configuration', settings: { locale: { language: 'zh' } } };
   for (const decompressionStream of [undefined, NoRawDecompressionStream]) {
     const { nodes } = await runSharePage(payload, 'zh-CN', { DecompressionStream: decompressionStream });
-    assert.equal(nodes.title.textContent, 'dsh-go 分享');
-    assert.equal(nodes.sub.textContent, '在 dsh-go 里查看内容');
+    assert.equal(nodes.title.textContent, 'dsh-go share');
+    assert.equal(nodes.sub.textContent, "View content in dsh-go");
     assert.equal(nodes.open.hidden, false);
     assert.equal(nodes.open.href, 'dshgo://share/plugin?p=' + encodeShareCode(payload));
   }
@@ -204,7 +204,7 @@ await test('a damaged checksum still hides the app link when raw decompression i
 
 await test('custom settings namespaces keep their names when they match object properties', async () => {
   const settings = JSON.parse('{"locale":{"language":"zh"},"custom-settings":{"level":1},"constructor":{"level":1},"toString":{"level":1},"__proto__":{"level":1}}');
-  for (const [language, knownLabel, count] of [['zh-CN', '语言', '1 项'], ['en-US', 'Language', '1 item']]) {
+  for (const [language, knownLabel, count] of [['zh-CN', 'Language', '1 item'], ['en-US', 'Language', '1 item']]) {
     const { nodes } = await runSharePage({ v: 1, kind: 'profile', name: 'Custom settings', settings }, language);
     const rows = nodes.groups.children[0].children[1].children;
     assert.deepEqual(rows.map((li) => [li.children[0].textContent, li.children[0].className, li.children[1].textContent]), [
@@ -221,7 +221,7 @@ const gistId = '1234567890abcdef1234567890abcdef';
 
 await test('Gist request failures use the existing Gist message in both languages', async () => {
   for (const [language, message] of [
-    ['zh-CN', '没能读取这个 Gist'],
+    ['zh-CN', 'Unable to read this Gist'],
     ['en-US', 'Couldn’t read this Gist'],
   ]) {
     for (const mode of ['http', 'network']) {
@@ -251,7 +251,7 @@ await test('Gist response and raw-file failures stay in the retrieval stage', as
     start(controller) { controller.error(new TypeError('connection reset')); },
   }));
   for (const [language, message] of [
-    ['zh-CN', '没能读取这个 Gist'],
+    ['zh-CN', 'Unable to read this Gist'],
     ['en-US', 'Couldn’t read this Gist'],
   ]) {
     for (const mode of ['metadata-body', 'metadata-json', 'raw-network', 'raw-body', 'raw-http', 'raw-ok']) {

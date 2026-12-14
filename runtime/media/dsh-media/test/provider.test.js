@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { PROVIDERS, buildProviderCreate, buildProviderQuery, normalizeProviderImage, normalizeProviderCreated, normalizeProviderTask } from '../src/provider-protocol.js';
 import { createProviderClient } from '../src/provider-client.js';
-const input = name => ({ model: PROVIDERS[name].model, prompt: '合成协议夹具', ...(name.endsWith('video') ? { duration: 5, resolution: '720p', ratio: '16:9', ...(name === 'ark-video' ? { generateAudio: false } : { promptExtend: false }) } : { n: 1, size: name === 'ali-qwen-image' ? '1024x1024' : '2048x2048', ...(name === 'ark-image' ? { responseFormat: 'url' } : {}) }) });
+const input = name => ({ model: PROVIDERS[name].model, prompt: 'Synthetic protocol fixture', ...(name.endsWith('video') ? { duration: 5, resolution: '720p', ratio: '16:9', ...(name === 'ark-video' ? { generateAudio: false } : { promptExtend: false }) } : { n: 1, size: name === 'ali-qwen-image' ? '1024x1024' : '2048x2048', ...(name === 'ark-image' ? { responseFormat: 'url' } : {}) }) });
 const target = { baseUrl: 'https://ark.cn-beijing.volces.com', apiKey: 'synthetic-key' };
 const url = 'https://example.com/synthetic-output?signature=private';
 for (const name of Object.keys(PROVIDERS)) {
@@ -16,9 +16,9 @@ for (const name of Object.keys(PROVIDERS)) {
   });
 }
 test('protocols have independent exact request shapes', () => {
- assert.deepEqual(buildProviderCreate('ark-image',input('ark-image')).body,{model:PROVIDERS['ark-image'].model,prompt:'合成协议夹具',size:'2048x2048',sequential_image_generation:'disabled',response_format:'url'});
+ assert.deepEqual(buildProviderCreate('ark-image',input('ark-image')).body,{model:PROVIDERS['ark-image'].model,prompt:'Synthetic protocol fixture',size:'2048x2048',sequential_image_generation:'disabled',response_format:'url'});
  assert.deepEqual(buildProviderCreate('ali-qwen-image',input('ali-qwen-image')).headers,{});
- assert.deepEqual(buildProviderCreate('ali-wan-image',input('ali-wan-image')).body,{model:'wan2.7-image',input:{messages:[{role:'user',content:[{text:'合成协议夹具'}]}]},parameters:{n:1,size:'2048*2048',enable_sequential:false}});
+ assert.deepEqual(buildProviderCreate('ali-wan-image',input('ali-wan-image')).body,{model:'wan2.7-image',input:{messages:[{role:'user',content:[{text:'Synthetic protocol fixture'}]}]},parameters:{n:1,size:'2048*2048',enable_sequential:false}});
  assert.equal(buildProviderCreate('ali-video',input('ali-video')).headers['X-DashScope-Async'],'enable');
  assert.equal(buildProviderCreate('ali-video',input('ali-video')).body.parameters.resolution,'720P');
  assert.throws(()=>buildProviderCreate('ali-video',{...input('ali-video'),promptExtend:true}));

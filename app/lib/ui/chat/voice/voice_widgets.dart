@@ -39,8 +39,8 @@ class VoicePressTarget extends StatelessWidget {
   );
 }
 
-/// 听写中的音量条:5 根圆头竖条,最新的音量从右边进来。最高 24,比两侧
-/// 的 36 圆键矮;占发送键左边那个 36 高的小件位。
+/// Volume bar during dictation: 5 rounded vertical bars; the newest volume enters from the right. Maximum 24, taller than the two sides
+/// shorter than the 36 round key; it occupies the 36-high small slot to the left of the send key.
 class VoiceWaveform extends StatefulWidget {
   const VoiceWaveform({super.key, required this.level, this.active = true});
 
@@ -125,7 +125,7 @@ class _VoiceWaveformState extends State<VoiceWaveform> {
   }
 }
 
-/// 听写中替换 ＋ 键的 ✕:同样 36 的圆、同样的淡底,镜像右边的停止键。
+/// The ✕ that replaces the + key during dictation: same 36 circle, same light background, mirroring the stop button on the right.
 class VoiceCancelKey extends StatelessWidget {
   const VoiceCancelKey({super.key, required this.onPressed});
 

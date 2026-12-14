@@ -165,14 +165,14 @@ test('guest diagnostics records logical and turn errors without changing approva
 });
 
 test('guest diagnostics line decoding preserves UTF8 CRLF and EOF across every split', () => {
-  const text = '中文💫\r\n尾行', bytes = Buffer.from(text);
+  const text = 'Chinese💫\r\nlast line', bytes = Buffer.from(text);
   for (let split = 0; split <= bytes.length; split++) {
     const lines = [], discarded = [];
     const decoder = new BoundedLineDecoder(100, (line, size) => lines.push([line, size]), size => discarded.push(size));
     decoder.write(bytes.subarray(0, split)); decoder.write(bytes.subarray(split));
-    assert.equal(decoder.snapshot().pendingBytes, Buffer.byteLength('尾行'));
+    assert.equal(decoder.snapshot().pendingBytes, Buffer.byteLength('Trailing Line'));
     decoder.end(); decoder.end(); decoder.write(Buffer.from(marker));
-    assert.deepEqual(lines, [['中文💫', Buffer.byteLength('中文💫\r')], ['尾行', Buffer.byteLength('尾行')]]);
+    assert.deepEqual(lines, [['Chinese💫', Buffer.byteLength('Chinese💫\r')], ['Trailing Line', Buffer.byteLength('Trailing Line')]]);
     assert.deepEqual(discarded, []);
     assert.deepEqual(decoder.snapshot(), { ended: true, pendingBytes: 0, pendingOversized: false, pendingTextWithheld: false });
   }
@@ -180,9 +180,9 @@ test('guest diagnostics line decoding preserves UTF8 CRLF and EOF across every s
 
 test('guest diagnostics separates both stderr channels and withholds split secrets at EOF', () => {
   const f = fixture();
-  const child = Buffer.from('Error: ' + marker + ' ?token=跨块秘密\n尾部 ' + marker);
+  const child = Buffer.from('Error: ' + marker + '?token=cross-chunk-secret\nTail ' + marker);
   for (const byte of child) f.diagnostic.childStderr(Buffer.from([byte]));
-  const row = { kind: 'log', stream: 'stderr', line: 'TypeError: 中文 ' + marker };
+  const row = { kind: 'log', stream: 'stderr', line: 'TypeError: Chinese ' + marker };
   const hostWire = Buffer.from(JSON.stringify([row]));
   const host = new BoundedLineDecoder(diagnosticLimits.hostJsonLineBytes,
     line => JSON.parse(line).forEach(value => f.diagnostic.hostRecord(value)), () => assert.fail('unexpected transport truncation'));
@@ -201,7 +201,7 @@ test('guest diagnostics separates both stderr channels and withholds split secre
   assert.equal(s.stderr.host.entries[0].source, 'host');
   assert.equal(s.stderr.host.entries[0].name, 'TypeError');
   assert.equal(s.stderr.child.eof, true); assert.equal(s.stderr.host.eof, true);
-  noMarker(f.diagnostic, f.log, [marker, '跨块秘密', '尾部']);
+  noMarker(f.diagnostic, f.log, [marker, 'Cross-block secret', 'Tail']);
 });
 
 test('guest diagnostics discards whole oversized lines and resumes only at the next line', () => {

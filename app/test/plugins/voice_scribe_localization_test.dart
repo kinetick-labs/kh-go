@@ -18,9 +18,9 @@ void main() {
     await controller.refresh();
     expect(controller.error, 'Could not read voice settings. Retry.');
     AppLocale.use(AppLocale.en);
-    expect(voiceScribePageTitle, '语音设置');
-    expect(appL10n.voiceScribeHotwordRules(3), '3 条规则');
+    expect(voiceScribePageTitle, 'Voice settings');
+    expect(appL10n.voiceScribeHotwordRules(3), '3 rules');
     await controller.refresh();
-    expect(controller.error, '没能读取语音设置，请重试。');
+    expect(controller.error, 'Failed to read voice settings. Please try again.');
   });
 }

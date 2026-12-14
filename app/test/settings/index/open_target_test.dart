@@ -1,5 +1,5 @@
 // A ui.json or native plugin `open` target that named a settings card of
-// 全部功能 before the cards moved to 设置 still opens the same page: every
+// All features before the cards moved to Settings still opens the same page: every
 // such id resolves through the settings index.
 
 import 'package:dsh_app/runtime/runtime_state.dart';
@@ -19,7 +19,7 @@ import '../../shell/golden_harness.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('every ui.json target is a 全部功能 card or a settings link', () {
+  test('every ui.json target is an All Features card or a settings link', () {
     final cards = {
       for (final s in featureSections)
         for (final i in s.items) i.id,
@@ -30,7 +30,7 @@ void main() {
     }
   });
 
-  testWidgets('an id that left 全部功能 opens its settings page', (tester) async {
+  testWidgets('an id that left All features opens its settings page', (tester) async {
     usePhoneSurface(tester);
     await tester.pumpWidget(
       goldenApp(

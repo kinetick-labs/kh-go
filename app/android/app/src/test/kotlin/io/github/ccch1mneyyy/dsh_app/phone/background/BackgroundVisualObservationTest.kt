@@ -72,15 +72,15 @@ class BackgroundVisualObservationTest {
         for (value in listOf(null, 1, true, "CHANGED", "PRIVATE_PEER_TEXT", byteArrayOf(1))) {
             assertEquals("", backgroundVisualNote(value))
         }
-        assertTrue(backgroundVisualNote("changed").contains("与最近观察相比"))
-        assertTrue(backgroundVisualNote("changed").contains("不表示操作成功"))
+        assertTrue(backgroundVisualNote("changed").contains("Compared with the latest observation"))
+        assertTrue(backgroundVisualNote("changed").contains("Does not mean the operation succeeded"))
         for (value in listOf("unchanged", "unavailable")) {
-            assertTrue(backgroundVisualNote(value).contains("请勿据此重试"))
+            assertTrue(backgroundVisualNote(value).contains("Do not retry based on this"))
         }
     }
     @Test fun additionalPrivacyScanRejectsSensitiveAndOversizedFieldsWithoutTruncating() {
         assertFalse(backgroundVisualSensitive("Next", "", "", "example:id/next"))
-        assertTrue(backgroundVisualSensitive("支付", "", "", null))
+        assertTrue(backgroundVisualSensitive("Pay", "", "", null))
         assertTrue(backgroundVisualSensitive(" ".repeat(4097), "Next", "", null))
         assertTrue(backgroundVisualSensitive("Next", "Payment", "", null))
         assertTrue(backgroundVisualSensitive("Next", "", "", "example:id/payButton"))

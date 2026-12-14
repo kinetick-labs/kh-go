@@ -69,4 +69,4 @@ The same file adds `DSH_TELEMETRY_DISABLED=1` and `DSH_TELEMETRY_MODE=DISABLED` 
 
 ## Licence and branding
 
-The code is AGPL-3.0. Upstream author: [ccch1mneyyy](https://github.com/ccch1mneyyy), source <https://github.com/ccch1mneyyy/dsh-Go>. The upstream `ASSETS.md` says the DSH Go name, logo and mascots are outside the AGPL; KH Go renames the product but still ships upstream artwork. Replace the artwork before any public distribution that relies on this fork's own branding.
+The code is AGPL-3.0. Upstream author: [ccch1mneyyy](https://github.com/ccch1mneyyy), source <https://github.com/ccch1mneyyy/dsh-Go>. The upstream `ASSETS.md` says the KH Go name, logo and mascots are outside the AGPL; KH Go renames the product but still ships upstream artwork. Replace the artwork before any public distribution that relies on this fork's own branding.

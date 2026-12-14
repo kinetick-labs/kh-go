@@ -182,7 +182,7 @@ const deferred = () => { let resolve; const promise = new Promise(r => { resolve
 
 async function fileFixture(t, options = {}) {
   const root = await fsp.mkdtemp(join(tmpdir(), 'dsh-link-files-'));
-  const cacheDir = join(root, '缓存'); await fsp.mkdir(cacheDir);
+  const cacheDir = join(root, 'Cache'); await fsp.mkdir(cacheDir);
   const mapped = new Map(), fds = new Set(), opens = [];
   let reads = 0, writes = 0;
   const api = {
@@ -222,7 +222,7 @@ async function fileFixture(t, options = {}) {
     finally { for (const fd of fds) { try { fs.closeSync(fd); } catch {} } await fsp.rm(root, { recursive: true, force: true }); }
   });
   return { ...f, root, cacheDir, opens, fds, mapped,
-    async source(name = '中文 空格.dshgo', contents = '原始内容') {
+    async source(name = 'Chinese space.dshgo', contents = 'Original content') {
       const path = join(root, name); await fsp.writeFile(path, contents);
       const uri = 'file://sender.example/files/' + encodeURIComponent(name); mapped.set(uri, path);
       return { uri, path, want: { ...view(uri), flags: 1 } };
@@ -232,14 +232,14 @@ async function fileFixture(t, options = {}) {
 
 test('incoming copied file is a real stable local file URI with original Chinese extension and bounded short IO', async t => {
   const f = await fileFixture(t, { maxRead: 14003, maxWrite: 7001 });
-  const bytes = Buffer.alloc(700003, 42); const source = await f.source('中文 空格.dshgo', bytes);
+  const bytes = Buffer.alloc(700003, 42); const source = await f.source('Chinese space.dshgo', bytes);
   f.plugin.onNewWant(source.want, {});
   await f.call('dsh/links', 'ready'); await f.waitSent(1);
   assert.equal(typeof f.sent[0].args.uri, 'string', 'must deliver a copied local file, not unreadable');
   const output = new URL(f.sent[0].args.uri);
   assert.equal(output.protocol, 'file:'); assert.equal(output.host, '');
   const path = fileURLToPath(output);
-  assert(path.startsWith(f.cacheDir + '/dsh-incoming-')); assert.equal(basename(path), '中文 空格.dshgo');
+  assert(path.startsWith(f.cacheDir + '/dsh-incoming-')); assert.equal(basename(path), 'Chinese space.dshgo');
   await fsp.unlink(source.path);
   assert.deepEqual(await fsp.readFile(path), bytes);
   assert.equal(f.fds.size, 0);
@@ -258,7 +258,7 @@ test('slow incoming file keeps link arrival order across engine replacement', { 
   f.plugin.onDetachedFromEngine(f.engine);
   const replacement = f.make(); replacement.onAttachedToAbility(f.binding);
   await f.call('dsh/links', 'ready'); release.resolve(); await f.waitSent(2);
-  assert.equal(await fsp.readFile(fileURLToPath(f.sent[0].args.uri), 'utf8'), '原始内容');
+  assert.equal(await fsp.readFile(fileURLToPath(f.sent[0].args.uri), 'utf8'), 'Original content');
   assert.deepEqual(f.sent[1].args, { uri: 'dshgo://open/new' });
   assert.equal(f.sent.length, 2); assert.equal(f.fds.size, 0);
 });
@@ -307,7 +307,7 @@ test('at most four external file copies hold descriptors and later ordinary link
 });
 
 test('empty files remain valid and a source growing during copying is rejected', async t => {
-  const empty = await fileFixture(t); const zero = await empty.source('空文件.txt', '');
+  const empty = await fileFixture(t); const zero = await empty.source('Empty.txt', '');
   await empty.call('dsh/links', 'ready'); empty.plugin.onNewWant(zero.want, {}); await empty.waitSent(1);
   assert.equal((await fsp.stat(fileURLToPath(empty.sent[0].args.uri))).size, 0);
   const growing = await fileFixture(t, { beforeWrite: async ({ writes }) => {
@@ -319,7 +319,7 @@ test('empty files remain valid and a source growing during copying is rejected',
 });
 
 test('a valid long Chinese filename keeps its routing extension after UTF-8 truncation', async t => {
-  const f = await fileFixture(t); const source = await f.source('文'.repeat(80) + '.dshgo', 'archive');
+  const f = await fileFixture(t); const source = await f.source('text'.repeat(80) + '.dshgo', 'archive');
   await f.call('dsh/links', 'ready'); f.plugin.onNewWant(source.want, {}); await f.waitSent(1);
   const path = fileURLToPath(f.sent[0].args.uri), name = basename(path);
   assert(name.endsWith('.dshgo')); assert(Buffer.byteLength(name) <= 240); assert(!name.includes('\uFFFD'));

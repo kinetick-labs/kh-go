@@ -1,4 +1,4 @@
-// 掷骰 (docs/design/roleplay.md): pick the dice, roll, and put
+// Roll dice (docs/design/roleplay.md): pick the dice, roll, and put
 // what came up into the composer. The number tumbles a moment before it
 // settles (not with reduced motion), with a light tap when it does.
 
@@ -29,7 +29,7 @@ import '../theme/theme.dart';
 Future<String?> showTavernDice(BuildContext context, {String? chatId}) =>
     showAppSheet<String>(context, isScrollControlled: true, builder: (_) => TavernDiceSheet(chatId: chatId));
 
-/// The line a roll goes into the chat as: 🎲 2d6+1 掷出 9（3 + 5 + 1）.
+/// The line a roll goes into the chat as: 🎲 2d6+1 rolled 9 (3 + 5 + 1).
 String tavernRollLine(L10n l10n, TavernRoll roll) =>
     l10n.tavernDiceLine(roll.dice.notation, roll.total, switch (roll.working) {
       final working? => l10n.tavernDiceWorking(working),
@@ -64,7 +64,7 @@ class _TavernDiceSheetState extends ConsumerState<TavernDiceSheet> {
   String? _note;
 
   /// The roll asked for whose result is not known yet: asked again as it
-  /// is (再查一次), or let go (放弃这次); no new throw meanwhile.
+  /// is (Check again), or let go (Give up this time); no new throw meanwhile.
   TavernRollIntent? _pending;
 
   bool get _onEngine => widget.chatId != null && ref.read(tavernProvider) is! TavernPreview;
@@ -215,7 +215,7 @@ class _TavernDiceSheetState extends ConsumerState<TavernDiceSheet> {
     if (landed != null) Feel.tap();
   }
 
-  /// 放弃这次: the roll not settled is let go; its result, whatever it was,
+  /// Abandon this one: the roll not settled is let go; its result, whatever it was,
   /// is not used here.
   Future<void> _forgetPending() async {
     final chat = widget.chatId;

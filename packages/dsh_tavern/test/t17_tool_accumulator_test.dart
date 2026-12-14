@@ -10,7 +10,7 @@ void main() {
     accumulator.add(_fragment(9, arguments: '{"name":"'));
     accumulator.add(_fragment(2, arguments: '{"ops":['));
     accumulator.add(
-      ModelToolFragment(index: 9, id: 'call-9', type: 'function', name: 'update_state', arguments: '海🐋"}'),
+      ModelToolFragment(index: 9, id: 'call-9', type: 'function', name: 'update_state', arguments: 'Whale🐋"}'),
     );
     accumulator.add(ModelToolFragment(index: 2, arguments: '1,2]}'));
     final batch = accumulator.finish();
@@ -19,7 +19,7 @@ void main() {
     expect(batch.calls.every((call) => call.valid), isTrue);
     expect(batch.calls.last.id, 'call-9');
     expect(batch.calls.last.name, 'update_state');
-    expect(batch.calls.last.parameters, {'name': '海🐋'});
+    expect(batch.calls.last.parameters, {'name': 'Sea🐋'});
     expect(batch.calls.first.parameters, {
       'ops': [1, 2],
     });

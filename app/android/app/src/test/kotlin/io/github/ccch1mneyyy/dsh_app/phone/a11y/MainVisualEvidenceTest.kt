@@ -44,36 +44,36 @@ class MainVisualEvidenceTest {
     }
 
     @Test fun sensitiveNativeTargetSurvivesTheOrdinaryVisualClassifier() {
-        val sensitive = UiNode(className = "android.widget.Button", text = "立即支付",
+        val sensitive = UiNode(className = "android.widget.Button", text = "Pay now",
             bounds = Box(20, 40, 180, 100), clickable = true, actionClick = true, rawChildCount = 0)
         assertNull(evidence(sensitive).target(50, 60))
         val target = mainCoordinateSafetyTarget("s1", formatted(sensitive).elements, 50, 60)!!
         assertEquals("example.app", target.packageName)
-        assertEquals("立即支付", target.label)
+        assertEquals("Pay now", target.label)
         assertNotNull(SafetyRules.sensitiveWord(target.label, target.viewId))
     }
 
     @Test fun clippedDisplayLabelDoesNotDiscardKnownSensitiveFacts() {
-        val sensitive = UiNode(className = "android.widget.Button", text = "查看详情".repeat(20) + "支付",
+        val sensitive = UiNode(className = "android.widget.Button", text = "View details".repeat(20) + "Pay",
             bounds = Box(20, 40, 180, 100), clickable = true, actionClick = true, rawChildCount = 0)
         val formatted = formatted(sensitive)
-        assertFalse(formatted.elements.single().label.contains("支付"))
+        assertFalse(formatted.elements.single().label.contains("Pay"))
         val target = mainCoordinateSafetyTarget("s1", formatted.elements, 50, 60)!!
-        assertEquals("支付", SafetyRules.sensitiveWord(target.label, target.viewId))
+        assertEquals("Pay", SafetyRules.sensitiveWord(target.label, target.viewId))
     }
 
     @Test fun nativeDescriptionCannotDisappearBehindAnOrdinaryVisibleLabel() {
-        val sensitive = UiNode(className = "android.widget.Button", text = "继续", desc = "支付",
+        val sensitive = UiNode(className = "android.widget.Button", text = "Continue", desc = "Pay",
             bounds = Box(20, 40, 180, 100), clickable = true, actionClick = true, rawChildCount = 0)
         assertNull(evidence(sensitive).target(50, 60))
         val target = mainCoordinateSafetyTarget("s1", formatted(sensitive).elements, 50, 60)!!
-        assertEquals("支付", SafetyRules.sensitiveWord(target.label, target.viewId))
+        assertEquals("Pay", SafetyRules.sensitiveWord(target.label, target.viewId))
     }
 
     @Test fun secretAtThePointTakesPrecedenceOverAnOverlappingSensitiveButton() {
-        val sensitive = UiNode(className = "android.widget.Button", text = "支付", bounds = Box(20, 40, 180, 100),
+        val sensitive = UiNode(className = "android.widget.Button", text = "Pay", bounds = Box(20, 40, 180, 100),
             clickable = true, actionClick = true, rawChildCount = 0)
-        val secret = UiNode(className = "android.widget.EditText", hint = "验证码", text = "123456",
+        val secret = UiNode(className = "android.widget.EditText", hint = "Verification code", text = "123456",
             editable = true, bounds = Box(20, 40, 180, 100))
         val target = mainCoordinateSafetyTarget("s1", formatted(sensitive, secret).elements, 50, 60)!!
         assertTrue(SafetyRules.isSecretTarget(target))
@@ -81,7 +81,7 @@ class MainVisualEvidenceTest {
     }
 
     @Test fun offTargetSensitiveTextDoesNotTurnAnOrdinaryOrUnknownPointIntoASensitiveTarget() {
-        val sensitive = UiNode(className = "android.widget.Button", text = "支付", bounds = Box(20, 140, 180, 200),
+        val sensitive = UiNode(className = "android.widget.Button", text = "Pay", bounds = Box(20, 140, 180, 200),
             clickable = true, actionClick = true, rawChildCount = 0)
         val formatted = formatted(button(), sensitive)
         assertNull(mainCoordinateSafetyTarget("s1", formatted.elements, 50, 60))
@@ -96,7 +96,7 @@ class MainVisualEvidenceTest {
 
     @Test fun directCoordinatesKeepSameImageOcrActionRisksAtTheActualPoint() {
         val native = formatted()
-        for (word in listOf("发送", "支付")) {
+        for (word in listOf("Send", "Pay")) {
             val recognized = ocr(native, word)
             assertTrue(recognized.text.contains("⚠"))
             val target = mainCoordinateSafetyTarget("s1", native.elements, 50, 60, recognized)!!
@@ -106,12 +106,12 @@ class MainVisualEvidenceTest {
     }
 
     @Test fun ordinaryOcrCannotReplaceNativeSensitiveOrSecretFacts() {
-        val sensitive = UiNode(className = "android.widget.Button", text = "支付",
+        val sensitive = UiNode(className = "android.widget.Button", text = "Pay",
             bounds = Box(20, 40, 180, 100), clickable = true, actionClick = true, rawChildCount = 0)
         val native = formatted(sensitive)
         val target = mainCoordinateSafetyTarget("s1", native.elements, 50, 60, ocr(native, "Continue"))!!
-        assertEquals("支付", SafetyRules.sensitiveWord(target.label, target.viewId))
-        val secret = formatted(UiNode(className = "android.widget.EditText", hint = "验证码",
+        assertEquals("Pay", SafetyRules.sensitiveWord(target.label, target.viewId))
+        val secret = formatted(UiNode(className = "android.widget.EditText", hint = "Verification code",
             editable = true, bounds = Box(20, 40, 180, 100)))
         assertTrue(SafetyRules.isSecretTarget(mainCoordinateSafetyTarget("s1", secret.elements, 50, 60, ocr(secret, "Continue"))))
     }

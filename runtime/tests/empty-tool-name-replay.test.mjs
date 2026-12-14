@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-const options = { skip: !prefix && 'prepared DSH prefix required', timeout: 10000 };
+const options = { skip: !prefix && 'prepared KH Go prefix required', timeout: 10000 };
 const load = name => import(pathToFileURL(resolve(prefix,
   `node_modules/@deepseek-ai/${name}/lib/index.js`)));
 const model = 'empty-name-replay-fixture';

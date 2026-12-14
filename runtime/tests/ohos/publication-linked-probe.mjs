@@ -21,8 +21,8 @@ assert.deepEqual(Object.keys(binding), ['clearOwnedClone', 'bindPhoneEngine', 'g
 assert.equal(process._linkedBinding('dsh_ohos_publication'), binding);
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-linked-publication-'));
 try {
-  const temporary = path.join(directory, '临时-😀');
-  const destination = path.join(directory, '最终-中');
+  const temporary = path.join(directory, 'Temp-😀');
+  const destination = path.join(directory, 'Final-Chinese');
   fs.writeFileSync(temporary, 'complete');
   assert.equal(binding.renameNoReplace(temporary, destination), undefined);
   assert.equal(fs.readFileSync(destination, 'utf8'), 'complete');

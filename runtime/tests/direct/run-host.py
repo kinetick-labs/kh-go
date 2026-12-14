@@ -124,7 +124,7 @@ def main():
         'prootSourceSha256': args.proot_source_sha256, 'prootFlags': flags,
         'seccompDisabled': args.disable_proot_seccomp,
         'host': {'kernel': platform.release(), 'machine': platform.machine(), 'cpuCount': os.cpu_count()},
-        'scope': 'Linux host: warm OS page cache; fresh per-run DSH profiles; optional browser PaintTiming is reported separately; not Android',
+        'scope': 'Linux host: warm OS page cache; fresh per-run KH Go profiles; optional browser PaintTiming is reported separately; not Android',
         'fileOperation': 'pre-observe regular fixture; timed write replacement + read; new-file L2S compatibility tested separately',
     }, ensure_ascii=False, indent=2) + '\n')
     records = []

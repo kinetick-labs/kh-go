@@ -2,7 +2,7 @@
   {
     "id": "22-ordinary-off",
     "name": "DSH_PRESET_22_ORDINARY_OFF",
-    "coverage": "普通预设：关闭 guidance 不写变量、尾部 B",
+    "coverage": "Normal preset: guidance off, no variable writes, tail B",
     "recordingStatus": "unrecorded",
     "generationType": "normal",
     "card": {
@@ -20,7 +20,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -433,7 +433,7 @@
   {
     "id": "24-ordinary-assistant-tail",
     "name": "DSH_PRESET_24_ASSISTANT_TAIL",
-    "coverage": "普通预设：关闭 guidance 不写变量、尾部 B",
+    "coverage": "Normal preset: guidance off, no variables written, tail B",
     "recordingStatus": "unrecorded",
     "generationType": "normal",
     "card": {
@@ -451,7 +451,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -684,8 +684,7 @@
             {
               "identifier": "dialogueExamples",
               "enabled": true
-            },
-            {
+            },            {
               "identifier": "desk-depth",
               "enabled": true
             },

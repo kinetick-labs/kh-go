@@ -13,7 +13,7 @@ This is a pixel-art little whale desktop pet for DeepSeek-powered coding agents,
    - macOS: `~/Library/Application Support/clawd-on-desk/themes/deepy-whale/`
    - Linux: `~/.config/clawd-on-desk/themes/deepy-whale/`
 2. In Clawd, open `Settings...` → `Theme` and select **Deepy the Little Whale**. If it isn't in the list, restart Clawd once.
-3. To make the little whale work with DeepSeek, connect DeepSeek Harness in `Settings...` → `Agents` (experimental). Other supported agents can drive it too.
+3. To make the little whale work with DeepSeek, connect KH Go in `Settings...` → `Agents` (experimental). Other supported agents can drive it too.
 
 ## State mapping
 

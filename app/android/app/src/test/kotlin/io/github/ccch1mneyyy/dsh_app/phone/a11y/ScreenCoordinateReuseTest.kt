@@ -39,14 +39,14 @@ class ScreenCoordinateReuseTest {
 
     @Test fun targetLabelStateAndBoundsChangesRequireANewObservation() {
         val before = screen(listOf(target()))
-        for (changed in listOf(target("发送"), target(enabled = false), target(bounds = Box(165, 180, 245, 220)))) {
+        for (changed in listOf(target("Send"), target(enabled = false), target(bounds = Box(165, 180, 245, 220)))) {
             assertFalse(screen(listOf(changed)).reusableCoordinates(before, 200, 200))
         }
     }
 
     @Test fun aRiskHiddenByTheDisplayedLabelStillRetiresTheCoordinate() {
         val before = screen(listOf(target()))
-        for (changed in listOf(target(desc = "发送"), target(hint = "支付"), target(hint = "验证码"))) {
+        for (changed in listOf(target(desc = "Send"), target(hint = "Pay"), target(hint = "Verification code"))) {
             val current = screen(listOf(changed))
             assertFalse(current.reusableCoordinates(before, 200, 200))
         }
@@ -54,26 +54,26 @@ class ScreenCoordinateReuseTest {
 
     @Test fun descriptionIsIdentityWhileAnOrdinaryHiddenHintCanChange() {
         val before = screen(listOf(target()))
-        assertFalse(screen(listOf(target(desc = "下一页"))).reusableCoordinates(before, 200, 200))
-        assertTrue(screen(listOf(target(hint = "继续"))).reusableCoordinates(before, 200, 200))
-        val sensitive = screen(listOf(target(desc = "发送")))
-        assertTrue(screen(listOf(target(desc = "发送"))).reusableCoordinates(sensitive, 200, 200))
-        assertFalse(screen(listOf(target(desc = "下一页"))).reusableCoordinates(sensitive, 200, 200))
+        assertFalse(screen(listOf(target(desc = "Next page"))).reusableCoordinates(before, 200, 200))
+        assertTrue(screen(listOf(target(hint = "Continue"))).reusableCoordinates(before, 200, 200))
+        val sensitive = screen(listOf(target(desc = "Send")))
+        assertTrue(screen(listOf(target(desc = "Send"))).reusableCoordinates(sensitive, 200, 200))
+        assertFalse(screen(listOf(target(desc = "Next page"))).reusableCoordinates(sensitive, 200, 200))
     }
 
     @Test fun aDistantRiskChangeDoesNotRetireTheCoordinate() {
         fun capture(description: String) = screen(listOf(target(),
             target(bounds = Box(0, 600, 100, 650), desc = description)))
-        val before = capture("继续")
-        assertTrue(capture("发送").reusableCoordinates(before, 200, 200))
-        assertTrue(capture("支付").reusableCoordinates(before, 200, 200))
+        val before = capture("Continue")
+        assertTrue(capture("Send").reusableCoordinates(before, 200, 200))
+        assertTrue(capture("Pay").reusableCoordinates(before, 200, 200))
     }
 
     @Test fun aFoldedAncestorRiskStillBelongsToItsTargetNeighbourhood() {
         fun capture(hint: String?) = observation(listOf(UiWindow(1, WindowKind.APP, "example.app", null, frame,
             UiNode(bounds = frame, hint = hint, children = listOf(target())))))
         val before = capture(null)
-        val current = capture("发送")
+        val current = capture("Send")
         assertEquals(before.elements, current.elements)
         assertFalse(current.reusableCoordinates(before, 200, 200))
     }
@@ -171,7 +171,7 @@ class ScreenCoordinateReuseTest {
             before to observation(listOf(main), keyboard = true, occlusions = listOf(Box(0, 500, 400, 800))),
             before to observation(listOf(farPopup, main)),
             empty to screen(emptyList(), unavailable = true),
-            before to screen(listOf(target("发送"))),
+            before to screen(listOf(target("Send"))),
             before to observation(listOf(nearPopup, main)),
             before to observation(listOf(window(listOf(target()), pkg = "another.app")), pkg = "another.app"),
             before to screen(listOf(target(), UiNode(password = true, editable = true, bounds = Box(160, 240, 240, 280)))),

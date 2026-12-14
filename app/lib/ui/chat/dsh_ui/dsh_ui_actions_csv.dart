@@ -1,4 +1,4 @@
-// 「复制数据」 for a chart or table in a dsh-ui card: its numbers as CSV, ready
+// "Copy Data" for a chart or table in a dsh-ui card: its numbers as CSV, ready
 // to paste into a spreadsheet.
 
 import '../../../l10n/l10n.dart';

@@ -1,4 +1,4 @@
-// 模型渠道 logic: id / slug rules, field validation, error copy, the
+// Model channel logic: id / slug rules, field validation, error copy, the
 // read-back snapshot, writes against the active engine, and the local-only
 // key self-heal.
 
@@ -24,8 +24,8 @@ void main() {
   group('ids', () {
     test('slug keeps ASCII words, joins with single hyphens, caps the length', () {
       expect(providerSlug('My Gateway'), 'my-gateway');
-      expect(providerSlug('  OpenRouter (备用) 2 '), 'openrouter-2');
-      expect(providerSlug('火山方舟'), '');
+      expect(providerSlug('  OpenRouter (Backup) 2 '), 'openrouter-2');
+      expect(providerSlug('Volcengine Ark'), '');
       expect(providerSlug('a_b.c--d'), 'a-b-c-d');
       expect(providerSlug('x' * 40), 'x' * 24);
       expect(providerSlug('${'a' * 23}-bcd'), 'a' * 23, reason: 'no trailing hyphen after the cut');
@@ -35,7 +35,7 @@ void main() {
       final rng = Random(7);
       final cases = {
         newProviderId(name: 'My Gateway', baseUrl: 'https://gw.example.com/v1', taken: {}): 'custom-my-gateway',
-        newProviderId(name: '火山方舟', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', taken: {}):
+        newProviderId(name: 'Volcengine Ark', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', taken: {}):
             'custom-ark-cn-beijing-volces',
         newProviderId(name: '', baseUrl: 'https://api.siliconflow.cn/v1', taken: {}): 'custom-siliconflow',
         newProviderId(name: '', baseUrl: 'http://192.168.1.20:8000/v1', taken: {}): 'custom-192-168-1-20',
@@ -43,7 +43,7 @@ void main() {
             'custom-my-gateway-3',
       };
       cases.forEach((actual, expected) => expect(actual, expected));
-      final random = newProviderId(name: '测试', baseUrl: 'not a url', taken: {}, random: rng);
+      final random = newProviderId(name: 'Test', baseUrl: 'not a url', taken: {}, random: rng);
       expect(random, matches(RegExp(r'^custom-[a-z2-9]{4}$')));
       for (final id in [...cases.keys, random]) {
         expect(providerRoutePattern.hasMatch(id), isTrue, reason: id);
@@ -68,15 +68,15 @@ void main() {
     });
 
     test('rejects invalid, duplicate and engine-owned names', () {
-      for (final name in ['', 'bad name', 'name:', '名字']) {
+      for (final name in ['', 'bad name', 'name:', 'Name']) {
         expect(providerHeadersError([MapEntry(name, 'value')]), isNotNull, reason: name);
       }
-      expect(providerHeadersError(const [MapEntry('X-Team', 'one'), MapEntry('x-team', 'two')]), '请求头名称重复（不区分大小写）');
-      expect(providerHeadersError(const [MapEntry('UsEr-AgEnT', 'override')]), 'User-Agent 由引擎设置，请移除此请求头');
+      expect(providerHeadersError(const [MapEntry('X-Team', 'one'), MapEntry('x-team', 'two')]), 'Duplicate header name (case-insensitive)');
+      expect(providerHeadersError(const [MapEntry('UsEr-AgEnT', 'override')]), 'User-Agent is set by the engine; remove this request header');
     });
 
     test('rejects values that the Fetch client cannot send', () {
-      for (final value in ['line\nbreak', 'line\rbreak', 'nul\x00', 'control\x01', 'delete\x7f', '汉']) {
+      for (final value in ['line\nbreak', 'line\rbreak', 'nul\x00', 'control\x01', 'delete\x7f', 'Chinese']) {
         expect(providerHeadersError([MapEntry('X-Test', value)]), isNotNull);
       }
     });
@@ -145,31 +145,31 @@ void main() {
     });
 
     test('Base URL errors', () {
-      expect(baseUrlError(''), '填写 Base URL');
-      expect(baseUrlError('gw.example.com/v1'), '以 http:// 或 https:// 开头的完整地址');
-      expect(baseUrlError('ftp://gw.example.com'), '以 http:// 或 https:// 开头的完整地址');
-      expect(baseUrlError('https://gw example.com'), '以 http:// 或 https:// 开头的完整地址');
-      expect(baseUrlError('https:///v1'), '以 http:// 或 https:// 开头的完整地址');
-      expect(baseUrlError('https://gw.example.com/v1?x=1'), '去掉 ? 或 # 之后的部分');
+      expect(baseUrlError(''), 'Enter Base URL');
+      expect(baseUrlError('gw.example.com/v1'), 'Full address starting with http:// or https://');
+      expect(baseUrlError('ftp://gw.example.com'), 'Full address starting with http:// or https://');
+      expect(baseUrlError('https://gw example.com'), 'Full address starting with http:// or https://');
+      expect(baseUrlError('https:///v1'), 'Full address starting with http:// or https://');
+      expect(baseUrlError('https://gw.example.com/v1?x=1'), 'Remove the part after? or #');
       expect(baseUrlError(' http://192.168.1.20:8000/v1 '), isNull);
       expect(baseUrlError('https://gw.example.com'), isNull);
     });
 
     test('keys: whitespace stripped; env lines, quotes and non-ASCII refused', () {
       expect(normalizeProviderKey(' sk-abc\n123 \t'), 'sk-abc123');
-      expect(providerKeyError('', required: true), '填写 API Key');
+      expect(providerKeyError('', required: true), 'Enter API Key');
       expect(providerKeyError('', required: false), isNull);
-      expect(providerKeyError('OPENAI_API_KEY=sk-1', required: true), '只粘贴 Key 本身，不带变量名');
+      expect(providerKeyError('OPENAI_API_KEY=sk-1', required: true), 'Paste only the Key itself, without the variable name');
       expect(providerKeyError('ABCD==', required: true), isNull, reason: 'base64 padding is not an assignment');
-      expect(providerKeyError('"sk-1"', required: true), '去掉两边的引号');
-      expect(providerKeyError('sk-密钥', required: true), 'Key 含有无效字符');
+      expect(providerKeyError('"sk-1"', required: true), 'Remove the quotes on both sides');
+      expect(providerKeyError('sk-key', required: true), 'Key contains invalid characters');
       expect(providerKeyError('sk-or-v1-0123', required: true), isNull);
     });
 
     test('model ids typed by hand', () {
-      expect(modelIdError('  ', const []), '填写模型 ID');
-      expect(modelIdError('qwen 3', const []), '模型 ID 不能有空格');
-      expect(modelIdError(' glm-4.6 ', const ['glm-4.6']), '已经添加过');
+      expect(modelIdError('  ', const []), 'Enter model ID');
+      expect(modelIdError('qwen 3', const []), 'Model ID cannot contain spaces');
+      expect(modelIdError(' glm-4.6 ', const ['glm-4.6']), 'Already added');
       expect(modelIdError('moonshotai/kimi-k2', const ['glm-4.6']), isNull);
     });
 
@@ -194,27 +194,27 @@ void main() {
         describeProviderError(DshRemoteException(code, message));
 
     test('discovery failures name what to fix, in Chinese', () {
-      expect(copy('https://gw.example.com/v1/models answered 401; check the API key'), 'API Key 无效或没有权限');
-      expect(copy('https://gw.example.com/models answered 404'), '未找到模型列表。请检查 Base URL，若服务不提供列表可手动添加');
-      expect(copy('https://gw.example.com/v1/models answered 429'), '请求太频繁，稍后再试');
-      expect(copy('https://gw.example.com/v1/models answered 502'), '服务暂时不可用（502）');
-      expect(copy('https://gw.example.com/v1/models answered 418'), '服务返回了 418');
-      expect(copy('could not reach https://gw.example.com/v1/models'), '连不上这个地址，检查 Base URL 和网络');
-      expect(copy('https://gw.example.com/models did not answer with JSON'), '没有读到模型列表，检查 Base URL');
+      expect(copy('https://gw.example.com/v1/models answered 401; check the API key'), 'API Key is invalid or lacks permission');
+      expect(copy('https://gw.example.com/models answered 404'), 'No model list found. Please check the Base URL; if the service does not provide a list, you can add manually');
+      expect(copy('https://gw.example.com/v1/models answered 429'), 'Too many requests. Try again later.');
+      expect(copy('https://gw.example.com/v1/models answered 502'), 'Service temporarily unavailable (502)');
+      expect(copy('https://gw.example.com/v1/models answered 418'), 'The service returned 418');
+      expect(copy('could not reach https://gw.example.com/v1/models'), 'Cannot connect to this address; check the Base URL and network');
+      expect(copy('https://gw.example.com/models did not answer with JSON'), 'No model list was read; check the Base URL');
       expect(
         copy('pi-ai protocol "openai-responses" has no model listing this build can read; enter …'),
-        '这个协议不能获取模型，请手动添加',
+        'This protocol cannot fetch models; add them manually',
       );
-      expect(copy('stale', 'settings/conflict'), '渠道刚被改过，返回后重试');
-      expect(copy('shadowed', 'credential/rejected'), '该 Key 由引擎启动环境提供，此处不可修改');
-      expect(copy('no such method', 'gateway/not-found'), '当前引擎版本不支持这个操作');
-      expect(copy('llm-pi-ai: provider "x" names api "y"'), '引擎拒绝了这个配置，检查协议和模型');
+      expect(copy('stale', 'settings/conflict'), 'The channel was just changed. Go back and try again');
+      expect(copy('shadowed', 'credential/rejected'), 'This Key is provided by the engine startup environment and cannot be modified here');
+      expect(copy('no such method', 'gateway/not-found'), 'The current engine version does not support this operation');
+      expect(copy('llm-pi-ai: provider "x" names api "y"'), 'The engine rejected this configuration; check the protocol and model');
     });
 
     test('pipe failures', () {
-      expect(describeProviderError(const DshTransportException('timeout')), '没能连上引擎');
-      expect(describeProviderError(const DshHttpException(403, 'fence')), '引擎拒绝了请求（403）');
-      expect(describeProviderError(const ProviderFailure('原样')), '原样');
+      expect(describeProviderError(const DshTransportException('timeout')), 'Failed to connect to engine');
+      expect(describeProviderError(const DshHttpException(403, 'fence')), 'The engine rejected the request (403)');
+      expect(describeProviderError(const ProviderFailure('As-is')), 'As-is');
     });
   });
 
@@ -311,7 +311,7 @@ void main() {
       models: [ProviderModelSpec(id: 'qwen3-coder', name: 'Qwen3 Coder', contextWindow: 262144)],
     );
 
-    test('create on 本机: profile, then key; the key is also kept on the phone', () async {
+    test('create on Local: profile, then key; the key is also kept on the phone', () async {
       container = start(FakeProviderBackend(profiles: const [gateway]));
       await container.read(customProvidersProvider.future);
       final id = await container.read(providerActionsProvider).save(draft);
@@ -344,7 +344,7 @@ void main() {
     });
 
     test('create on a remote host keeps the key on that host only', () async {
-      container = start(FakeProviderBackend(isLocal: false, hostLabel: '电脑 · SSH'));
+      container = start(FakeProviderBackend(isLocal: false, hostLabel: 'Computer · SSH'));
       await container.read(customProvidersProvider.future);
       await container.read(providerActionsProvider).save(draft);
       expect(backend.stored, {'CUSTOM_MY_GATEWAY_API_KEY': 'sk-gw-new'});
@@ -383,7 +383,7 @@ void main() {
         throwsA(
           isA<ProviderFailure>()
               .having((f) => f.savedId, 'savedId', 'custom-my-gateway')
-              .having((f) => f.message, 'message', contains('Key 没有存上')),
+              .having((f) => f.message, 'message', contains('Key was not saved')),
         ),
       );
       expect(vault.data, isEmpty);
@@ -537,12 +537,12 @@ void main() {
       addTearDown(c.dispose);
       await expectLater(
         c.read(providerActionsProvider).save(draft),
-        throwsA(isA<ProviderFailure>().having((f) => f.message, 'message', '没有连上引擎')),
+        throwsA(isA<ProviderFailure>().having((f) => f.message, 'message', 'Not connected to engine')),
       );
     });
   });
 
-  group('self-heal (本机 only)', () {
+  group('self-heal (local only)', () {
     test('pushes saved keys the engine lost, and only those', () async {
       final backend = FakeProviderBackend(
         profiles: const [gateway, claudeRelay, brokenLocal],

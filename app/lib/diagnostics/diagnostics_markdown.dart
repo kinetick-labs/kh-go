@@ -23,7 +23,7 @@ const diagnosticsMarkdownBytes = 16 * 1024;
 /// [redactDiagnostics] on the way out. The UTF-8 budget includes the notice.
 String diagnosticsMarkdown(DiagnosticsSnapshot s, {int maxBytes = diagnosticsMarkdownBytes}) {
   final b = StringBuffer()
-    ..writeln('# KH Go 本机诊断')
+    ..writeln('# KH Go local diagnostics')
     ..writeln()
     ..writeln('> App 写在引擎里的环境快照，给排查问题用；已脱敏。生成时间：${_time(s.at)}。')
     ..writeln();
@@ -34,8 +34,8 @@ String diagnosticsMarkdown(DiagnosticsSnapshot s, {int maxBytes = diagnosticsMar
   _phone(b, s);
   _performance(b, s);
   _errors(b, s);
-  _log(b, '引擎日志（尾部）', s.engineLog, diagnosticsEngineLines);
-  _log(b, '失败前后的日志（尾部）', s.failureLog, diagnosticsFailureLines);
+  _log(b, 'Engine log (tail)', s.engineLog, diagnosticsEngineLines);
+  _log(b, 'Log around failure (tail)', s.failureLog, diagnosticsFailureLines);
   final text = redactDiagnostics(b.toString());
   final bytes = utf8.encode(text);
   if (bytes.length <= maxBytes) return text;
@@ -62,12 +62,12 @@ void _systemIme(StringBuffer b, DiagnosticsSnapshot s) {
   final at = DateTime.fromMillisecondsSinceEpoch(evidence.capturedAt, isUtc: true);
   if (evidence.source == 'ohosWindowGeometry') {
     b
-      ..writeln('## 本应用键盘几何（手动导出，ohosWindowGeometry）')
+      ..writeln('## Keyboard geometry of this app (manual export, ohosWindowGeometry)')
       ..writeln('- capturedAt: ${at.toIso8601String()} · code: ${evidence.code} · events: ${evidence.events.length}')
-      ..writeln('- 仅本应用主窗口回调；最近120秒、最多64条；坐标与尺寸单位px。时间戳是回调收到时间，不是系统动作发生时间。')
-      ..writeln('- 不含输入内容或系统日志；不能据此推断其他窗口、完整浮动键盘轨迹或系统输入法内部状态。');
+      ..writeln('- Only this app’s main window callbacks; last 120 seconds, at most 64 entries; coordinates and sizes in px. Timestamps are when the callback was received, not when the system action occurred.')
+      ..writeln('- Does not include input content or system logs; cannot be used to infer other windows, complete floating keyboard trajectories, or internal state of the system input method.');
     if (evidence.events.isEmpty) {
-      b.writeln('- 没有可用记录；空记录或失败不能证明键盘行为正常。');
+      b.writeln('- No records available; empty records or failures cannot prove keyboard behavior is normal.');
     } else {
       final recent = evidence.events.reversed.take(diagnosticsSystemImeEvents).toList().reversed;
       b.writeln('- 最近${recent.length}条，ZIP保留完整有界记录；同毫秒条目按回调收到顺序排列：');
@@ -104,7 +104,7 @@ void _environment(StringBuffer b, DiagnosticsSnapshot s) {
   final device = s.native.device;
   final manifest = s.native.manifest;
   b
-    ..writeln('## 环境')
+    ..writeln('## Environment')
     ..writeln('- App：${_join([AppInfo.version, app['versionName'], app['versionCode']?.toString()])}')
     ..writeln('- 设备：${_join([device['manufacturer'], device['brand'], device['model'], _android(device)], mono: true)}')
     ..writeln('- 设备资源：${_join([_mb(device['memoryMb'], '内存'), _mb(device['freeStorageMb'], '剩余存储')])}')
@@ -135,12 +135,12 @@ void _environment(StringBuffer b, DiagnosticsSnapshot s) {
       '${st.launchFailureReason == null ? '' : ' · 最近失败 ${st.launchFailureReason}'}'
       '${st.directEngineFallbackReason == null ? '' : ' · 回退 ${st.directEngineFallbackReason}'}',
     )
-    ..writeln('- 引擎地址：${st.baseUrl ?? '—'}（token 不回传）');
+    ..writeln('- 引擎地址：${st.baseUrl ?? '—'} (token not returned)');
   if (st.error case final error? when error.isNotEmpty) b.writeln('- 最近错误：$error');
   if (st.networkBlocked) b.writeln('- 系统限制联网：${_time(st.networkBlockedAt ?? s.at)} 起');
   b
     ..writeln()
-    ..writeln('## 设置')
+    ..writeln('## Settings')
     ..writeln(
       '- API Key：${s.settings.hasApiKey ? '已设置' : '未设置'} · 自定义服务商 ${s.settings.customProviderIds.length}'
       ' · 主题 ${s.settings.themeMode.name} · 对话字号 ${s.settings.chatTextScale}',
@@ -154,12 +154,12 @@ void _environment(StringBuffer b, DiagnosticsSnapshot s) {
 }
 
 void _connection(StringBuffer b, DiagnosticsSnapshot s) {
-  b.writeln('## 连接');
+  b.writeln('## Connection');
   final entries = s.connection.entries
       .where((e) => e.key != 'history' && e.value != null && '${e.value}'.isNotEmpty)
       .toList();
   if (entries.isEmpty) {
-    b.writeln('- 没有正在观察的连接');
+    b.writeln('- No connection currently being observed');
   } else {
     for (final e in entries) {
       b.writeln('- ${e.key}：${e.value}');
@@ -167,7 +167,7 @@ void _connection(StringBuffer b, DiagnosticsSnapshot s) {
   }
   final history = s.connection['history'];
   if (history is Map && history['events'] is List) {
-    b.writeln('- 已观察的连接历史（已丢弃 ${history['dropped']} 条；不代表观察间隙的完整时序）：');
+    b.writeln('- 已观察的连接历史（已丢弃 ${history['dropped']} entries; does not represent the complete sequence during observation gaps):');
     for (final event in (history['events'] as List).whereType<Map>()) {
       final fields = [
         '#${event['sequence']}',
@@ -189,10 +189,10 @@ void _connection(StringBuffer b, DiagnosticsSnapshot s) {
 }
 
 void _phone(StringBuffer b, DiagnosticsSnapshot s) {
-  b.writeln('## 手机操控（本机）');
+  b.writeln('## Phone control (local)');
   final phone = s.phone;
   if (!phone.ready) {
-    b.writeln('- 手机状态不可用');
+    b.writeln('- Phone status unavailable');
   } else {
     b
       ..writeln('- 手机操控开关：${phone.enabled} · 桥接监听：${phone.bridgeListening}')
@@ -202,10 +202,10 @@ void _phone(StringBuffer b, DiagnosticsSnapshot s) {
 }
 
 void _performance(StringBuffer b, DiagnosticsSnapshot s) {
-  b.writeln('## 性能');
+  b.writeln('## Performance');
   final p = s.performance;
   if (p.isEmpty) {
-    b.writeln('- 没有采样');
+    b.writeln('- No samples');
   } else {
     for (final e in p.entries) {
       final value = e.value;
@@ -222,7 +222,7 @@ void _performance(StringBuffer b, DiagnosticsSnapshot s) {
 void _evidence(StringBuffer b, DiagnosticsSnapshot s) {
   if (s.native.evidence.isEmpty) return;
   final evidence = diagnosticEvidenceFacts(s.native.evidence);
-  b.writeln('## App 故障证据（跨重启保留）');
+  b.writeln('## App failure evidence (retained across restarts)');
   b.writeln('- 可用性：${jsonEncode(evidence['availability'])}');
   for (final key in ['processExits', 'appErrors', 'voiceStages']) {
     final rows = evidence[key];
@@ -232,13 +232,13 @@ void _evidence(StringBuffer b, DiagnosticsSnapshot s) {
       b.writeln('- $key：${jsonEncode(row)}');
     }
   }
-  b.writeln('- 无记录或系统不提供记录，不代表没有发生故障；退出原因不等于完整崩溃堆栈。');
+  b.writeln('- No record, or the system does not provide records; this does not mean no failure occurred; exit reasons are not equal to a full crash stack.');
   b.writeln();
 }
 
 void _errors(StringBuffer b, DiagnosticsSnapshot s) {
   if (s.appErrors.isEmpty) return;
-  b.writeln('## 最近错误（App 内捕获）');
+  b.writeln('## Recent errors (captured in app)');
   for (final e in s.appErrors.reversed.take(diagnosticsErrorLines).toList().reversed) {
     b.writeln('- ${_time(e.at)} · ${e.source.name}：${_firstLine(e.message)}');
   }

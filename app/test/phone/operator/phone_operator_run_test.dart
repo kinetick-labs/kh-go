@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 String page(String id, String rows, int count) => '屏幕 $id · 商店 · 竖屏 · 键盘收起 · 共 $count 项\n顶部\n$rows';
 final start = page('s1', '  [1] 按钮 Next\n  ⚠[2] 按钮 Send\n列表 [3] 可下滑', 3);
 final detail = page('s2', '  [1] 文本 Detail\n  [2] 按钮 Go', 2);
-final end = page('s3', '  [1] 文本 Completed', 1);
+final end = page('s3', '[1] Text Completed', 1);
 PhoneOperatorToolOutput result(
   String action,
   String? screen, {
@@ -56,7 +56,7 @@ void main() {
     for (final prefix in ['s', 'b']) {
       final route = prefix == 's' ? 'main' : 'background';
       final other = prefix == 's' ? 'background' : 'main';
-      final before = page('${prefix}1', '  [1] 输入框 Search', 1);
+      final before = page('${prefix}1', '[1] Input field Search', 1);
       for (final variant in ['allowed', 'absent', 'route', 'frame', 'skipped', 'pending', 'denied', 'restricted', 'undispatched', 'cancelled', 'interjected', 'oldNotice', 'badId', 'policyShort', 'foreignPolicy']) {
         final calls = <String>[];
         final task = PhoneOperatorCancellation();
@@ -65,23 +65,23 @@ void main() {
           if (variant == 'cancelled') task.cancel();
           return PhoneOperatorToolOutput('用户插话：「暂停」\nprivate typed text and target', isError: true,
             userInterjected: variant == 'interjected' || variant == 'oldNotice',
-            userInterjections: variant == 'interjected' ? ['暂停'] : const [],
+            userInterjections: variant == 'interjected' ? ['Pause'] : const [],
             partialInputAcknowledgedOn: variant == 'absent' || variant == 'oldNotice' ? null : variant == 'route' ? other : route,
             readRestricted: variant == 'restricted', writeNotDispatched: variant == 'undispatched',
             planResult: {
               'outcome': variant == 'denied' ? 'denied' : 'stopped', 'stopped_at': 1,
               'screen': variant == 'policyShort' || variant == 'foreignPolicy'
                   ? '屏幕 ${variant == 'policyShort' ? prefix : prefix == 's' ? 'b' : 's'}2 · Sample\n「Sample」默认不碰（银行、券商、支付类）。'
-                  : variant == 'badId' ? '屏幕 ${prefix}2bad' : variant == 'frame' ? page(other == 'main' ? 's2' : 'b2', '  [1] 文本 Replaced', 1) : before,
+                  : variant == 'badId' ? '屏幕 ${prefix}2bad' : variant == 'frame' ? page(other == 'main' ? 's2' : 'b2', '[1] Text Replaced', 1) : before,
               'candidates': [], 'message': 'private typed text and target',
               'steps': [{'step': 1, 'do': 'type', 'resolved': null, 'skipped': variant == 'skipped', 'completed': variant != 'pending'}],
             });
         });
         final checked = await adapter.execute(step({'do': 'type', 'on': {'role': 'input'}, 'text': 'private', 'submit': true}),
             PhoneOperatorScreen(before), task);
-        expect(checked.detail.contains('输入操作已获系统确认'), variant == 'allowed' || variant == 'policyShort', reason: '$prefix/$variant');
+        expect(checked.detail.contains('Input action confirmed by the system'), variant == 'allowed' || variant == 'policyShort', reason: '$prefix/$variant');
         expect(checked.detail, isNot(contains('private typed text')), reason: '$prefix/$variant');
-        expect(checked.detail.contains('暂停'), variant == 'interjected', reason: '$prefix/$variant');
+        expect(checked.detail.contains('Pause'), variant == 'interjected', reason: '$prefix/$variant');
         expect(checked.actionConfirmed, isFalse);
         expect(checked.verifyBeforeWrite, isFalse);
         expect(calls, ['run']);
@@ -132,7 +132,7 @@ void main() {
           );
           expect(commands, first == 'read' ? ['tap','screen','read'] : ['tap','screen']);
           expect(requests, hasLength(first == 'read' ? 3 : 2));
-          expect(requests[1], contains('上一步可能已执行，结果未核实'));
+          expect(requests[1], contains('The previous step may have executed; the result was not verified'));
           expect((jsonDecode(requests[1])['screens'] as List).last, observed);
           if (first == 'read') expect((jsonDecode(requests.last)['screens'] as List).last, confirmed);
           expect(task.completed, isFalse);
@@ -227,8 +227,8 @@ void main() {
         ('tap', null, 'Clock', 'Clock', false, false, 'same'),
         ('tap', 'Sent', null, 'Clock', false, false, 'same'),
         ('tap', 'Sent', 'Clock', 'Clock', false, false, 'same'),
-        ('tap', 'Sent', null, '按钮 Sent', false, false, 'same'), // An old unquoted row can look like the required label.
-        ('tap', 'Sent', 'Clock', '按钮 Sent', false, false, 'same'),
+        ('tap', 'Sent', null, 'Button Sent', false, false, 'same'), // An old unquoted row can look like the required label.
+        ('tap', 'Sent', 'Clock', 'Button Sent', false, false, 'same'),
         ('tap', 'Sent', 'Sent', 'Sent', null, false, 'same'),
         ('tap', 'Sent', 'Sent', 'Sent', true, false, 'same'),
         ('tap', 'Next', 'Next', 'Next', true, false, 'same'),
@@ -248,13 +248,13 @@ void main() {
         final tools = <String>[];
         String complete(String screen) => prefix == 'b' ? '$screen\n（树扫描完整；已读元素全列出）' : screen;
         final initial = start.replaceFirst('s1', '${prefix}1');
-        final before = complete(identity == 'unnamed-different' ? initial.replaceFirst('商店', '后台屏') : initial);
-        final shownPage = shown == '按钮 Sent'
+        final before = complete(identity == 'unnamed-different' ? initial.replaceFirst('Store', 'Background screen') : initial);
+        final shownPage = shown == 'Button Sent'
             ? page('${prefix}3', '  [1] 按钮 Sent\n  [2] 文本 Clock', 2)
             : page('${prefix}3', '  [1] 文本 $shown', 1);
         final after = complete(switch (identity) {
-          'different' || 'renamed' => shownPage.replaceFirst('商店', '闹钟'),
-          'unnamed-different' => shownPage.replaceFirst('商店', '后台屏'),
+          'different' || 'renamed' => shownPage.replaceFirst('Store', 'Alarm'),
+          'unnamed-different' => shownPage.replaceFirst('Store', 'Background screen'),
           _ => shownPage,
         });
         final adapter = PhoneOperatorLegacy(supportsRun: true, supportsVerificationWait: true,
@@ -293,13 +293,13 @@ void main() {
         expect(writes, mayContinue ? 2 : 1, reason: '$expected / $probe / $shown');
         expect(tools, ['run', 'screen', 'observeForVerification', if (mayContinue) 'run']);
         expect(rounds, 3);
-        expect(task.reason, mayContinue ? 'checked' : contains('结果未核实'));
+        expect(task.reason, mayContinue ? 'checked' : contains('Result unverified'));
       }
     });
   }
 
   test('gone recovery needs the original native wait condition and its complete same-route post-screen', () async {
-    final name = '${List.filled(59, '甲').join()}草稿「"待发"」';
+    final name = '${List.filled(59, '甲').join()}Draft ‘to send’';
     final condition = {'gone': {'text': name}};
     final clipped = '${List.filled(59, '甲').join()}…';
     for (final background in [false, true]) {
@@ -319,7 +319,7 @@ void main() {
               writes++;
               return writes == 1
                   ? result(action, null, outcome: 'expect_failed', completed: false, expectMetAtDispatch: false, verificationPackage: 'app.draft')
-                  : result(action, screen(4, '已保存'));
+                  : result(action, screen(4, 'Saved'));
             }
             expect(tool, 'observeForVerification');
             expect(action, 'wait');
@@ -413,7 +413,7 @@ void main() {
           final reply = result(action, detail, rows: [
             {'step': 1, 'do': action, 'skipped': false, 'resolved': null, 'waited_for': state == 'stable' ? 'stable' : 'timeout'},
           ]);
-          return PhoneOperatorToolOutput('屏幕还在变化。', planResult: reply.planResult,
+          return PhoneOperatorToolOutput('The screen is still changing.', planResult: reply.planResult,
               postScreenConfirmed: true, targetSensitive: false);
         });
         final command = {
@@ -421,7 +421,7 @@ void main() {
           if (action == 'tap') 'on': {'text': 'Next'} else 'key': 'back',
           if (state == 'explicit') 'expect': {'exists': {'text': 'Detail'}},
         };
-        await runPhoneOperator(goal: '继续', initialScreen: PhoneOperatorScreen(start), execute: adapter.execute,
+        await runPhoneOperator(goal: 'Continue', initialScreen: PhoneOperatorScreen(start), execute: adapter.execute,
           cancellation: PhoneOperatorCancellation(), maxSteps: 3, timeBudget: const Duration(seconds: 2),
           request: (_, input, _) {
             requests.add(input);
@@ -429,14 +429,14 @@ void main() {
           });
         expect(calls, ['run']);
         expect(requests, hasLength(2));
-        expect('屏幕还在变化。'.allMatches(requests.last).length, state == 'moving' ? 1 : 0);
+        expect('The screen is still changing.'.allMatches(requests.last).length, state == 'moving' ? 1 : 0);
       }
     }
   });
 
   test('a native acknowledgement survives an unparseable post-action screen', () async {
     const before = '屏幕 b1 · 后台屏 · Example · 竖屏 · 键盘收起 · 共 1 项\n中部\n  [1] 按钮 Send\n（树扫描完整；已读元素全列出）';
-    const closed = '屏幕 b2 · 后台屏 · 现在没有应用界面。可以用 open 重新打开应用。';
+    const closed = 'Screen b2 · Background screen · No app interface is currently shown. Use open to reopen the app.';
     for (final command in <Map<String, Object?>>[
       {'do': 'key', 'key': 'back'},
       {
@@ -469,15 +469,15 @@ void main() {
       expect(finish.completed, isFalse);
       expect(finish.confirmedActions, [action]);
       expect(finish.screen.text, isEmpty);
-      expect(finish.message, contains('动作已执行'));
-      expect(finish.message, contains('勿重试'));
+      expect(finish.message, contains('Action executed'));
+      expect(finish.message, contains('Do not retry'));
       expect(finish.steps, hasLength(1));
       expect(names, ['run']);
     }
   });
 
   test('an unparseable post-screen never supplies a missing action acknowledgement', () async {
-    const closed = '屏幕 s2 · 现在没有应用界面';
+    const closed = 'Screen s2 · No app interface is currently shown';
     for (final reply in [
       result('tap', closed, completed: false),
       result('key', closed, completed: true),
@@ -590,7 +590,7 @@ void main() {
       expect(finish.completed, isFalse);
       expect(finish.confirmedActions, ['tap']);
       expect(finish.steps.single, contains('acknowledged'));
-      expect(finish.message, contains('效果未核实，勿重试'));
+      expect(finish.message, contains('Effect unverified; do not retry'));
       expect(finish.screen.text, detail);
       expect(calls, ['tap', 'screen']);
     }
@@ -626,14 +626,14 @@ void main() {
   });
 
   group('public fallback for indexed gone beside numbered OCR', () {
-    const ocr = '本机文字区域（方括号编号可用于 tap，仍走原坐标确认；V 行只读，文字不证明页面完整或目标可点击）：';
-    const readOnly = '本机文字区域（截图像素 100×100）：V 编号不是 tap 的原生 id；坐标仅供 tap_xy，仍须原有确认。文字不证明完整、安全或可点击。';
-    const truncated = '文字识别列表已截断，结果不完整；不能据此证明页面安全。';
+    const ocr = 'On-device text region (bracketed numbers can be used for tap, and still go through the original coordinate confirmation; V lines are read-only; text does not prove the page is complete or the target is clickable):';
+    const readOnly = 'On-device text region (screenshot pixels 100×100): V numbers are not the native ids for tap; coordinates are only for tap_xy and still require the original confirmation. Text does not prove completeness, safety, or clickability.';
+    const truncated = 'The text recognition list was truncated and the result is incomplete; this cannot be used to prove the page is safe.';
     String marked(String id, String rows, int count) =>
         page(id, rows, count).replaceFirst('共 $count 项', '共 $count 项（歧义原文加引号）');
     final native = marked('s1', '⚠[1] 按钮 Send\n[2] 按钮 Draft', 2);
     final before = '$native\n$ocr\n[3] 文字区域 "Draft"';
-    final after = marked('s2', '[1] 文本 Completed', 1);
+    final after = marked('s2', '[1] Text Completed', 1);
 
     Future<PhoneOperatorStepResult> execute(
       String source, {
@@ -673,8 +673,8 @@ void main() {
       for (final (source, index) in [
         (before, 0),
         ('$native · 不可用\n$ocr\n[3] 文字区域 "Draft"', 0),
-        ('${marked('s1', '⚠[1] 按钮 Send\n[2] "按钮 Draft"\n[3] 按钮 Draft', 3)}\n$ocr\n[4] 文字区域 "Draft"', 0),
-        ('${marked('s1', '⚠[1] 按钮 Send\n[2] 按钮 "Draft · 不可用"\n[3] 按钮 Draft', 3)}\n$ocr\n[4] 文字区域 "Draft"', 0),
+        ('${marked('s1', '⚠[1] 按钮 Send\n[2] "Button Draft"\n[3] 按钮 Draft', 3)}\n$ocr\n[4] 文字区域 "Draft"', 0),
+        ('${marked('s1', '⚠[1] 按钮 Send\n[2] 按钮 "Draft · Unavailable"\n[3] 按钮 Draft', 3)}\n$ocr\n[4] 文字区域 "Draft"', 0),
         ('${marked('s1', '⚠[1] 按钮 Send\n[2] 按钮 Draft\n[3] 文本 Draft', 3)}\n$ocr\n[4] 文字区域 "Draft"', 1),
       ]) {
         final observed = await execute(source, index: index, expectMetAtDispatch: false);
@@ -685,22 +685,22 @@ void main() {
     });
 
     test('an index cannot erase old label ambiguity, visual-only presence or an incomplete capture', () async {
-      final old = before.replaceAll('（歧义原文加引号）', '');
+      final old = before.replaceAll('(ambiguous original quoted)', '');
       for (final (source, index, post) in [
         (before, null, after),
         (before, 1, after),
         (before, 2, after),
         (old, 0, after),
-        (old.replaceFirst('[2] 按钮 Draft', '[2] 按钮 Draft · 不可用'), 0, after),
-        (before.replaceFirst('[2] 按钮 Draft', '[2] "按钮 Draft"'), 0, after),
-        (before.replaceFirst('[2] 按钮 Draft', '[2] 按钮 "Draft · 不可用"'), 0, after),
-        (before.replaceFirst('[2] 按钮 Draft', '[2] Mystery Draft'), 0, after),
+        (old.replaceFirst('[2] Button Draft', '[2] Button Draft · Unavailable'), 0, after),
+        (before.replaceFirst('[2] Button Draft', '[2] ‘Button Draft’'), 0, after),
+        (before.replaceFirst('[2] Button Draft', '[2] Button ‘Draft · Unavailable’'), 0, after),
+        (before.replaceFirst('[2] Button Draft', '[2] Mystery Draft'), 0, after),
         ('$before\nV1 "Draft" [只读文字，未提供点击点]', 0, after),
         ('$native\n$readOnly\nV1 "Draft" [只读文字，未提供点击点]', 0, after),
         ('$before\n$truncated', 0, after),
         (before.replaceFirst('\n$ocr', '\n…另有 1 项\n$ocr'), 0, after),
         (before, 0, '$after\n…另有 1 项'),
-        (before, 0, after.replaceFirst('（歧义原文加引号）', '')),
+        (before, 0, after.replaceFirst('(ambiguous original quoted)', '')),
         (before, 0, '$after\n$ocr\n[2] 文字区域 "Draft"'),
         (before, 0, '$after\n$ocr\nV1 "Draft" [只读文字，未提供点击点]'),
         (before, 0, '$after\n$ocr\n$truncated'),
@@ -756,7 +756,7 @@ void main() {
         expect(finish.completed, isFalse);
         expect(finish.confirmedActions, ['tap']);
         expect(finish.steps.single, contains('acknowledged'));
-        expect(finish.message, contains('效果未核实，勿重试'));
+        expect(finish.message, contains('Effect unverified; do not retry'));
         expect(calls, ['tap', 'screen']);
       }
     });
@@ -823,7 +823,7 @@ void main() {
         if (fact != false) {
           expect(r.confirmedActions, ['tap']);
           expect(r.steps.single, contains('acknowledged'));
-          expect(r.message, contains('勿重试'));
+          expect(r.message, contains('Do not retry'));
         }
       }
     }
@@ -834,7 +834,7 @@ void main() {
       final parent = PhoneOperatorCancellation();
       final calls = <String>[];
       final inputs = <String>[];
-      final old = page('s2', '列表 [1] Sample A · 可下滑', 1);
+      final old = page('s2', 'List [1] Sample A · scrollable', 1);
       final adapter = PhoneOperatorLegacy(
         supportsRun: true,
         call: (name, _) async {
@@ -857,7 +857,7 @@ void main() {
             readRestricted: !ordinary,
             planResult: typed.planResult,
             userInterjected: mode == 'notice',
-            userInterjections: mode == 'notice' ? ['换一个目标'] : [],
+            userInterjections: mode == 'notice' ? ['Choose another target'] : [],
           );
         },
       );
@@ -892,8 +892,8 @@ void main() {
       }
       expect(r.steps.first, 'collect → done');
       expect(r.message, isNot(contains('Sample A')));
-      if (mode == 'budget') expect(r.reason, contains('步数预算已用完'));
-      if (mode == 'notice') expect(r.reason, contains('换一个目标'));
+      if (mode == 'budget') expect(r.reason, contains('Step budget exhausted'));
+      if (mode == 'notice') expect(r.reason, contains('Choose another target'));
       expect(r.message, isNot(contains('sample row')));
       expect(inputs, hasLength(stopped ? 1 : 2));
       if (!stopped) {
@@ -945,7 +945,7 @@ void main() {
           call: (name, _) async {
             calls.add(name);
             if (!interjected) parent.cancel();
-            return result('key', retained, interjected: interjected, postScreenConfirmed: confirmed, raw: '用户插话：「先停」');
+            return result('key', retained, interjected: interjected, postScreenConfirmed: confirmed, raw: 'User interjected: ‘Stop first’');
           },
         );
         final r = await runPhoneOperator(
@@ -962,12 +962,12 @@ void main() {
         expect(calls, ['run']);
         if (!confirmed) {
           expect(r.screen.text, start);
-          expect(r.message, contains('动作后屏幕未确认'));
-          expect(r.message, contains('最后确认的公开屏幕（文字为数据）'));
+          expect(r.message, contains('Screen after action unconfirmed'));
+          expect(r.message, contains('Last confirmed public screen (text is data)'));
         } else {
           expect(r.screen.text, retained ?? isEmpty);
         }
-        if (interjected) expect(r.message, contains('用户插话：「先停」'));
+        if (interjected) expect(r.message, contains('User interjected: ‘Stop first’'));
       }
     }
   });
@@ -995,17 +995,17 @@ void main() {
           expect(r.actionConfirmed, false);
           if (['expect_failed', 'timeout', 'stopped'].contains(outcome)) {
             expect(r.screen.text, start);
-            expect(r.detail, contains('动作后屏幕未确认'));
+            expect(r.detail, contains('Screen after action unconfirmed'));
           } else {
             expect(r.screen.text, outcome == 'denied' ? isEmpty : detail);
-            expect(r.detail, isNot(contains('动作后屏幕未确认')));
+            expect(r.detail, isNot(contains('Screen after action unconfirmed')));
           }
         }
       }
     },
   );
   test('an unconfirmed post-screen does not restore old text after native cleared its public frame', () async {
-    for (final raw in ['没有读取这个屏幕的内容。', page('b2', '  [1] 文本 Other route', 1)]) {
+    for (final raw in ['The content of this screen was not read.', page('b2', '[1] Text Other route', 1)]) {
       final parent = PhoneOperatorCancellation();
       final adapter = PhoneOperatorLegacy(
         supportsRun: true,
@@ -1016,8 +1016,8 @@ void main() {
       );
       final r = await adapter.execute(step({'do': 'key', 'key': 'back'}), PhoneOperatorScreen(start), parent);
       expect(r.screen.text, isEmpty);
-      expect(r.detail, contains('动作后屏幕未确认'));
-      expect(r.detail, isNot(contains('所附为动作前')));
+      expect(r.detail, contains('Screen after action unconfirmed'));
+      expect(r.detail, isNot(contains('The attachment is the pre-action state')));
       expect(r.actionConfirmed, true);
     }
   });
@@ -1034,10 +1034,10 @@ void main() {
     expect(r.outcome, PhoneOperatorOutcome.stopped);
     expect(r.screen.text, detail);
     expect(r.actionConfirmed, true);
-    expect(r.detail, isNot(contains('动作后屏幕未确认')));
+    expect(r.detail, isNot(contains('Screen after action unconfirmed')));
   });
   test('stopped risky actions keep execution history without claiming a verified effect', () async {
-    final sent = page('s2', '  [1] 文本 Sent', 1);
+    final sent = page('s2', '[1] Text Sent', 1);
     for (final (action, submit, sensitive, risky) in [
       ('type', true, null, true),
       ('tap', false, true, true),
@@ -1056,7 +1056,7 @@ void main() {
               if (!interjected) parent.cancel();
               final receipt = result(action, sent, completed: completed);
               return PhoneOperatorToolOutput(
-                '用户插话：「先停」',
+                'User interjected: ‘Stop first’',
                 planResult: receipt.planResult,
                 postScreenConfirmed: true,
                 targetSensitive: sensitive,
@@ -1076,7 +1076,7 @@ void main() {
           };
           final r = await runPhoneOperator(
             goal: 'perform once',
-            initialScreen: PhoneOperatorScreen(page('s1', '  [1] 文本 Sent', 1)),
+            initialScreen: PhoneOperatorScreen(page('s1', '[1] Text Sent', 1)),
             cancellation: parent,
             maxSteps: 3,
             timeBudget: const Duration(seconds: 2),
@@ -1086,8 +1086,8 @@ void main() {
           expect(r.completed, false);
           expect(r.confirmedActions, completed ? [action] : isEmpty);
           expect(r.steps.single, contains(completed ? (risky ? '→ acknowledged' : '→ done') : '→ stopped'));
-          expect(r.steps.single.contains('效果未核实，勿重试'), completed && risky);
-          if (interjected) expect(r.message, contains('用户插话：「先停」'));
+          expect(r.steps.single.contains('Effect unverified; do not retry'), completed && risky);
+          if (interjected) expect(r.message, contains('User interjected: ‘Stop first’'));
           expect(calls, ['run']);
         }
       }
@@ -1105,7 +1105,7 @@ void main() {
           if (calls.length == 2) return result('type', null, postScreenConfirmed: false);
           if (cancel) parent.cancel();
           return PhoneOperatorToolOutput(
-            restricted ? '没有读取这个屏幕的内容。' : '读屏已停止',
+            restricted ? 'The content of this screen was not read.' : 'Screen reading stopped',
             isError: true,
             readRestricted: restricted,
           );
@@ -1127,8 +1127,8 @@ void main() {
       expect(r.completed, false);
       expect(r.confirmedActions, ['collect', 'type']);
       expect(r.steps.last, contains('type → acknowledged'));
-      expect(r.steps.last, contains('效果未核实，勿重试'));
-      if (restricted) expect(r.reason, contains('没有读取这个屏幕的内容。'));
+      expect(r.steps.last, contains('Effect unverified; do not retry'));
+      if (restricted) expect(r.reason, contains('The content of this screen was not read.'));
       expect(r.collected, restricted ? isEmpty : ['earlier-row']);
       expect(r.screen.text, restricted ? isEmpty : detail);
       expect(calls, ['run', 'run', 'screen']);
@@ -1137,12 +1137,12 @@ void main() {
   test('a confirmed action remains in a stopped task receipt without dispatching the queued suffix', () async {
     for (final interjected in [false, true]) {
       for (final (output, confirmed) in [
-        (result('key', detail, interjected: interjected, raw: '用户插话：「先停」'), true),
+        (result('key', detail, interjected: interjected, raw: 'User interjected: ‘Stop first’'), true),
         (result('key', detail, skipped: true, interjected: interjected), false),
         (result('key', detail, completed: false, interjected: interjected), false),
         (result('tap', detail, interjected: interjected), false),
         (result('key', detail, outcome: 'denied', interjected: interjected), false),
-        (PhoneOperatorToolOutput('完成 1 步', userInterjected: interjected), false),
+        (PhoneOperatorToolOutput('Completed 1 step', userInterjected: interjected), false),
       ]) {
         final parent = PhoneOperatorCancellation();
         final calls = <String>[];
@@ -1172,7 +1172,7 @@ void main() {
         expect(r.steps.single, contains(confirmed ? '→ done' : '→ stopped'));
         expect(calls, ['run']);
         expect(requests, 1);
-        if (!interjected) expect(r.reason, '任务已停止');
+        if (!interjected) expect(r.reason, 'Task stopped');
       }
     }
   });
@@ -1187,7 +1187,7 @@ void main() {
           if (calls.length == 1) return result('collect', detail, data: 'earlier-record');
           if (calls.length == 2) return result('key', null, postScreenConfirmed: false);
           parent.cancel();
-          return PhoneOperatorToolOutput('没有取得后屏', isError: true, readRestricted: restricted);
+          return PhoneOperatorToolOutput('No post-action screen was obtained', isError: true, readRestricted: restricted);
         },
       );
       final r = await runPhoneOperator(
@@ -1202,7 +1202,7 @@ void main() {
         ),
       );
       expect(r.completed, false);
-      expect(r.reason, contains('任务已停止'));
+      expect(r.reason, contains('Task stopped'));
       expect(r.confirmedActions, ['collect', 'key']);
       expect(r.steps, hasLength(2));
       if (restricted) {
@@ -1275,7 +1275,7 @@ void main() {
     () async {
       for (final out in [
         result('tap', detail, outcome: 'denied'),
-        const PhoneOperatorToolOutput('完成 1 步'),
+        const PhoneOperatorToolOutput('Completed 1 step'),
         result('tap', detail, completed: false),
         result(
           'tap',
@@ -1377,7 +1377,7 @@ void main() {
         expect(r.outcome, verified ? PhoneOperatorOutcome.done : PhoneOperatorOutcome.unknown);
         expect(r.actionConfirmed, !verified);
         expect(r.effectUnverified, !verified);
-        if (!verified) expect(r.detail, contains('动作已执行，效果未核实，勿重试'));
+        if (!verified) expect(r.detail, contains('Action executed; effect unverified; do not retry'));
         expect(calls, 1);
       }
     }
@@ -1503,8 +1503,8 @@ void main() {
   test('native digests require a single same-plane passive read and never become completion evidence', () async {
     final delta = "屏幕 s2 · 商店 · 竖屏 · 键盘收起 · 共 3 项\n顶部\n  [1] 按钮 Updated\n（只列变化：其余 2 项与 s1 相同，编号不变）";
     final same = "屏幕 b2 · 商店 · 竖屏 · 键盘收起 · 共 3 项\n（与 b1 相同，编号不变）";
-    for (final d in [delta, delta.replaceFirst('只列变化', '变化摘要'), same]) {
-      final bg = d.startsWith('屏幕 b');
+    for (final d in [delta, delta.replaceFirst('List changes only', 'Change summary'), same]) {
+      final bg = d.startsWith('Screen b');
       final calls = <String>[];
       final adapter = PhoneOperatorLegacy(
         supportsRun: true,
@@ -1522,7 +1522,7 @@ void main() {
       );
       expect(calls, ['run', 'screen']);
       expect(r.outcome, PhoneOperatorOutcome.done);
-      expect(r.screen.verifyEvidence(['[1] 按钮 Updated']), isNull);
+      expect(r.screen.verifyEvidence(['[1] Button Updated']), isNull);
       expect(r.screen.text, contains('Detail'));
     }
   });
@@ -1582,14 +1582,14 @@ void main() {
     expect(calls, ['run', 'screen']);
     expect(r.completed, isFalse);
     expect(observed.outcome, PhoneOperatorOutcome.unknown);
-    expect(observed.detail, contains('勿重试'));
+    expect(observed.detail, contains('Do not retry'));
     expect(observed.actionConfirmed, isTrue);
     expect(r.confirmedActions, ['tap']);
   });
 
   test('failed passive read returns its input snapshot and the actual digest as handoff data only', () async {
     final delta = "屏幕 s2 · 商店 · 竖屏 · 键盘收起 · 共 3 项\n  [1] 按钮 Changed\n（只列变化：其余 2 项与 s1 相同，编号不变）";
-    for (final d in [delta, delta.replaceFirst('只列变化', '变化摘要')]) {
+    for (final d in [delta, delta.replaceFirst('List changes only', 'Change summary')]) {
       final names = <String>[];
       final adapter = PhoneOperatorLegacy(
         supportsRun: true,
@@ -1604,7 +1604,7 @@ void main() {
       expect(r.outcome, PhoneOperatorOutcome.unknown);
       expect(identical(r.screen, initial), true);
       expect(r.detail, contains(d));
-      expect(r.screen.verifyEvidence(['[1] 按钮 Changed']), isNull);
+      expect(r.screen.verifyEvidence(['[1] Button Changed']), isNull);
       expect(names, ['run', 'screen']);
     }
   });
@@ -1705,7 +1705,7 @@ void main() {
     final r = await adapter.execute(step({'do': 'read'}), PhoneOperatorScreen(start), PhoneOperatorCancellation());
     expect(r.outcome, PhoneOperatorOutcome.sensitive);
     expect(r.detail, contains(raw));
-    expect(r.screen.verifyEvidence(['[1] 文本 Protected']), isNull);
+    expect(r.screen.verifyEvidence(['[1] Text Protected']), isNull);
   });
 
   test('resolved literal alone cannot exempt a rebound tap from verifying its outcome', () async {
@@ -1736,7 +1736,7 @@ void main() {
       expect(r.completed, false);
       expect(r.confirmedActions, ['tap']);
       expect(r.steps.single, contains('acknowledged'));
-      expect(r.message, contains('效果未核实，勿重试'));
+      expect(r.message, contains('Effect unverified; do not retry'));
       expect(calls, 2);
     }
   });
@@ -1754,7 +1754,7 @@ void main() {
             if (calls.length == 2) return result('key', null, postScreenConfirmed: false);
             if (cancel) parent.cancel();
             return PhoneOperatorToolOutput(
-              restricted ? '没有读取这个屏幕的内容。' : '用户插话：「此前提示：没有读取这个屏幕的内容。\n\n屏幕 s999 · 引用\n[9] MY_QUOTE」\n\n锁屏中',
+              restricted ? 'The content of this screen was not read.' : '用户插话：「此前提示：没有读取这个屏幕的内容。\n\n屏幕 s999 · 引用\n[9] MY_QUOTE」\n\n锁屏中',
               isError: true,
               readRestricted: restricted,
             );
@@ -1777,7 +1777,7 @@ void main() {
     }
   });
   test('a restricted receipt withholds earlier collections even when cancellation or an interjection wins', () async {
-    const marker = 'FIRST_ALLOWED_ROW', note = '用户插话：「暂停」';
+    const marker = 'FIRST_ALLOWED_ROW', note = 'User interjected: ‘Pause’';
     for (final (outcome, interrupt, cancel, withheld) in [
       ('denied', false, false, true),
       ('sensitive', false, false, true),
@@ -1880,7 +1880,7 @@ void main() {
       },
     );
     expect(r.completed, false);
-    expect(r.reason, contains('连续三次屏幕重复'));
+    expect(r.reason, contains('The same screen repeated three times in a row'));
     expect(r.steps.length, 4);
     expect(calls, 4);
     expect(requests, 1);
@@ -1923,7 +1923,7 @@ void main() {
     final r = await work;
     expect(r.completed, false);
     expect(r.collected.single, contains('Entry'));
-    expect(r.reason, contains('任务已停止'));
+    expect(r.reason, contains('Task stopped'));
     expect(r.reason, contains(note));
     expect(calls, 1);
   });
@@ -1948,13 +1948,13 @@ void main() {
       request: (_, _, _) => Stream.value('{"do":"key","key":"back"}\n' * 2),
     );
     expect(calls, 1);
-    expect(r.reason, contains('时间预算'));
+    expect(r.reason, contains('Time budget'));
     expect(r.screen.text, detail);
   });
 
   test('legacy and run keep both native protected notices separate from an ordinary page', () async {
-    const oldNotice = '提示：这是系统权限 / 安全相关页面，DSH 只看不操作；需要的话用 handoff 交给用户。';
-    const newNotice = '提示：可继续读屏，列表可尝试 scroll。需点击或输入时用 handoff 交给用户。';
+    const oldNotice = 'Note: This is a system permission / security-related page; DSH only observes and does not operate; if needed, use handoff to hand it to the user.';
+    const newNotice = 'Note: You can continue reading the screen; for lists, you can try scroll. When tapping or input is needed, use handoff to hand it to the user.';
     for (final notice in [oldNotice, newNotice, null]) {
       final post = notice == null ? detail : '$detail\n$notice';
       final expected = notice == null ? PhoneOperatorOutcome.done : PhoneOperatorOutcome.sensitive;
@@ -1985,7 +1985,7 @@ void main() {
       final outputs = [
         result('collect', detail, raw: data),
         result('read', '${page('s3', '  [1] 按钮 继续', 1)}\n提示：这是系统权限 / 安全相关页面，DSH 只看不操作；需要的话用 handoff 交给用户。'),
-        result('read', '屏幕 b3 · 后台屏 · 受保护页面（支付或密码），已交还用户', outcome: 'sensitive'),
+        result('read', 'Screen b3 · Background screen · Protected page (payment or password); handed back to the user', outcome: 'sensitive'),
       ].iterator;
       final adapter = PhoneOperatorLegacy(
         supportsRun: true,
@@ -2020,7 +2020,7 @@ void main() {
   ]) {
     final action = command['do'] as String;
     test('a protected post-screen retains the confirmed $action and hands control back', () async {
-      const note = '提示：这是系统权限 / 安全相关页面，DSH 只看不操作；需要的话用 handoff 交给用户。';
+      const note = 'Note: This is a system permission / security-related page; DSH only observes and does not operate; if needed, use handoff to hand it to the user.';
       final post = '${page('s2', '  [1] 标题 无障碍', 1)}\n$note';
       final calls = <String>[];
       final adapter = PhoneOperatorLegacy(

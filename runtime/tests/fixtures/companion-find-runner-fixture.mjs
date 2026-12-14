@@ -22,7 +22,7 @@ export async function until(check,label,ms=6000){
  const end=Date.now()+ms;
  while(!await check()){if(Date.now()>end)throw new Error('Timed out: '+label);await delay(5);}
 }
-export async function putDraft(root,name,text='原稿',at=Date.parse('2026-11-20T12:00:00Z')){
+export async function putDraft(root,name,text='Original draft',at=Date.parse('2026-11-20T12:00:00Z')){
  const path=join(root,'notes',name);await writeFile(path,text);await utimes(path,new Date(at),new Date(at));return path;
 }
 export async function openFind(root,options={}){

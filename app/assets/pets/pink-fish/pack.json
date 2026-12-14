@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "pink-fish",
-  "name": "小粉鱼",
+  "name": "Little Pink Fish",
   "author": "ccch1mneyyy",
-  "license": "dsh-go 原创形象，作者授权 dsh-go 使用",
-  "source": "AI 生成的原图，动画帧由 GPT 生图逐帧绘制",
+  "license": "Original character design by dsh-go; author grants dsh-go permission to use it",
+  "source": "AI-generated base image; animation frames drawn frame by frame with GPT image generation",
   "pixelArt": false,
   "scale": 2,
   "canvas": {"w": 160, "h": 160},

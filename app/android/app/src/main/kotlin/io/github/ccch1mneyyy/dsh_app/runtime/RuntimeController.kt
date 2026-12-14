@@ -25,7 +25,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
 
 /**
- * Process-wide owner of the local runtime: install state, the DSH process, logs, and the
+ * Process-wide owner of the local runtime: install state, the KH Go process, logs, and the
  * failure detection / safe mode around it.
  * The Flutter plugin and the foreground service both talk to this singleton.
  */
@@ -126,7 +126,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
     private val networkAccess = NetworkAccess()
     private val dnsLog = DnsConfigLog()
 
-    /** Start → spawn → listening, logged in one line when DSH comes up. */
+    /** Start → spawn → listening, logged in one line when KH Go comes up. */
     private val timeline = StartupTimeline.forThisProcess()
 
     /** The process being started or running is a safe-mode one. */
@@ -220,7 +220,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
         val available = tawcEngineUnavailable() == null
         return DirectLaunch.Preference(
             // On by default where this build can run it, unless Direct was chosen. A start that
-            // never gets DSH up falls back to PRoot for this runtime (K_TAWC_FAILED).
+            // never gets KH Go up falls back to PRoot for this runtime (K_TAWC_FAILED).
             saved = if (prefs.contains(K_TAWC_ENGINE)) prefs.getBoolean(K_TAWC_ENGINE, false)
                 else available && !prefs.getBoolean(K_DIRECT_ENGINE, false),
             available = available,
@@ -466,7 +466,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
     /**
      * Writes the app's diagnostics snapshot where the engine's agent can read it
      * (`$DSH_HOME/dsh-app/diagnostics.md`). A few KB on the platform thread, after the
-     * engine came up or when the person asks from 设置 → 诊断. Null when the runtime is
+     * engine came up or when the person asks from Settings → Diagnostics. Null when the runtime is
      * not installed or the write failed.
      */
     @Synchronized fun publishDiagnostics(markdown: String, manual: Boolean = false, collectedAt: Any? = null, sections: Any? = null): Map<String, Any?>? = try {
@@ -704,7 +704,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                 noteDns(GuestSetup.writeResolvConf(app, installer.rootfs), DnsConfigSource.START)
                 val storage = pendingPhoneStorage && PhoneStorage.isGranted(app) && PhoneStorage.binds().isNotEmpty()
                 PhoneStorage.syncShortcut(installer.rootfs, storage)
-                // Phone control: bridge up and guest files written before DSH starts; off in safe mode.
+                // Phone control: bridge up and guest files written before KH Go starts; off in safe mode.
                 val phone = PhoneControl.get(app).prepareLaunch(installer.rootfs, safe) { log(it, "system") }
                 val searchOverlay = !safe && SessionSearchGuest.writeFiles(installer.rootfs)
                 if (!safe && !searchOverlay) {
@@ -716,7 +716,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                 }
                 val speechOverlay = !safe && SpeechGuest.writeFiles(installer.rootfs)
                 if (!safe && !speechOverlay) {
-                    log("[dsh-app] voice input overlay not written; the voice model keeps DSH's defaults", "system")
+                    log("[dsh-app] voice input overlay not written; the voice model keeps KH Go's defaults", "system")
                 }
                 if (pendingPhoneStorage && !storage) log("[dsh-app] phone storage requested but permission not granted", "system")
                 val env = LinkedHashMap<String, String>()
@@ -732,7 +732,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                 } else {
                     val migrated = ProfilePatchMigration.migrate(installer.rootfs)
                     if (migrated.isNotEmpty()) {
-                        log("[dsh-app] migrated deprecated DSH 0.3 config key(s): ${migrated.joinToString(", ")}", "system")
+                        log("[dsh-app] migrated deprecated KH Go 0.3 config key(s): ${migrated.joinToString(", ")}", "system")
                     }
                     bootProfile = try {
                         LastKnownGood.read(installer.rootfs)
@@ -898,7 +898,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
     internal fun note(line: String) = log(line, "system")
 
     /**
-     * Stops DSH and waits for it to exit, then deletes the runtime with everything in /root except
+     * Stops KH Go and waits for it to exit, then deletes the runtime with everything in /root except
      * [keep], which the next install puts back.
      */
     @Synchronized fun reset(keep: Set<ResetKeep> = emptySet(), onDone: (Throwable?) -> Unit) {
@@ -1169,7 +1169,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
         worker.execute {
             try {
                 if (LastKnownGood.pinBooted(booted) { LastKnownGood.save(lkgFile, it, System.currentTimeMillis()) }) {
-                    log("[dsh-app] DSH has been up for 2 minutes; recorded its plugin set as the last good one", "system")
+                    log("[dsh-app] KH Go has been up for 2 minutes; recorded its plugin set as the last good one", "system")
                 }
             } catch (e: Exception) {
                 log("[dsh-app] could not record the last good plugin set: ${e.message}", "system")
@@ -1302,7 +1302,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
             bootProfile = LastKnownGood.bootedAtReady(bootProfile) { LastKnownGood.read(installer.rootfs) }
         }
         if (!runSafe) healthyAt = System.currentTimeMillis() + SafePolicy.HEALTHY_MS
-        log("[dsh-app] DSH is listening at $baseUrl${if (runSafe) " (safe mode)" else ""}", "system")
+        log("[dsh-app] KH Go is listening at $baseUrl${if (runSafe) " (safe mode)" else ""}", "system")
         timeline.ready()?.let { log(it, "system") }
         setPhase(Phase.RUNNING)
         PhoneControl.get(app).onEngineReady()
@@ -1324,12 +1324,12 @@ class RuntimeController private constructor(private val app: Context) : DshProce
             baseUrl = null
             token = null
             healthyAt = null
-            log("[dsh-app] DSH exited with code $code", "system")
+            log("[dsh-app] KH Go exited with code $code", "system")
             val tail = synchronized(runTail) { runTail.toList() }
             var f = CrashClassifier.classify(code, readyAt, SystemClock.elapsedRealtime(), System.currentTimeMillis(), tail, runSafe, source.direct)
             if (readyAt == null && !expected && stopGen < runGen &&
                 SafePolicy.tawcLaunchFailed(f, source.tawc, source.tawcLaunchAttempted)) {
-                // tawcroot never got DSH up: PRoot from now on with this runtime, no failure card,
+                // tawcroot never got KH Go up: PRoot from now on with this runtime, no failure card,
                 // no strike. A new runtime, or turning tawcroot on again, gives it another try.
                 prefs.edit().putString(K_TAWC_FAILED, manifest.runtimeVersion).apply()
                 log("[dsh-app] tawcroot launch failed (exit $code${source.startupError?.let { ": $it" } ?: ""}); starting again with compatible launch", "system")
@@ -1392,7 +1392,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
             prefs.edit().putInt(K_STRIKES, strikes).apply()
             if (outcome.state != safeState) setSafeState(outcome.state, outcome.reason ?: safeReason)
             log("[dsh-app] classified as ${f.kind.wire}${if (f.safeMode) " (safe mode)" else ""}; consecutive failures: $strikes", "system")
-            error = startupError?.let { "start failed: $it" } ?: "DSH exited unexpectedly (code $code)"
+            error = startupError?.let { "start failed: $it" } ?: "KH Go exited unexpectedly (code $code)"
             if (outcome.restartSafe) {
                 log("[dsh-app] restarting in safe mode", "system")
                 outcome.notice?.let { notice(it) }
@@ -1463,7 +1463,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
         /** Runtime version Direct failed to launch with (see [SafePolicy.directLaunchFailed]). */
         private const val K_DIRECT_FAILED = "directEngineFailedRuntime"
         private const val K_TAWC_ENGINE = "tawcEngine"
-        /** Runtime version tawcroot failed to start DSH with. */
+        /** Runtime version tawcroot failed to start KH Go with. */
         private const val K_TAWC_FAILED = "tawcEngineFailedRuntime"
         private const val MAIN_FAILURE_LOG = "failure-normal.log"
         private const val LATEST_FAILURE_LOG = "failure-latest.log"

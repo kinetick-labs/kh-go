@@ -66,17 +66,17 @@ test('SDK reports exact input paths and keeps v1 grammar', () => {
 
 test('gallery, emptyState, ring and trend: builders, schema, stand-ins for older apps', () => {
   const album = kit.stack({ v: 2, children: [
-    kit.progress({ value: 72, shape: 'ring', label: '本月额度' }),
-    kit.metric({ label: '今日', value: '¥3.1', trend: [1.2, null, 2.6, 3.1] }),
-    kit.gallery({ columns: 3, items: [{ src: 'asset:stickers/cat.webp', alt: '猫', caption: '开心', action: kit.action('pick', { id: 'cat' }) }, { src: 'asset:stickers/dog.webp' }] }),
-    kit.emptyState({ title: '还没有贴纸', icon: 'gallery', action: { label: '导入', action: 'import' } }),
+    kit.progress({ value: 72, shape: 'ring', label: 'Monthly quota' }),
+    kit.metric({ label: 'Today', value: '¥3.1', trend: [1.2, null, 2.6, 3.1] }),
+    kit.gallery({ columns: 3, items: [{ src: 'asset:stickers/cat.webp', alt: 'cat', caption: 'Happy', action: kit.action('pick', { id: 'cat' }) }, { src: 'asset:stickers/dog.webp' }] }),
+    kit.emptyState({ title: 'No stickers yet', icon: 'gallery', action: { label: 'Import', action: 'import' } }),
   ] })
   const s = new SchemaSet()
   assert.deepEqual(s.validate(album, 'view.schema.json'), [])
   assert.ok(s.validate(kit.gallery({ v: 2, items: [{ src: 'https://example.com/a.png' }] }), 'view.schema.json').length)
   assert.ok(s.validate(kit.progress({ v: 2, value: 1, shape: 'donut' }), 'view.schema.json').length)
   assert.ok(s.validate(kit.metric({ v: 2, label: 'a', value: 1, trend: [1] }), 'view.schema.json').length)
-  assert.ok(s.validate(kit.emptyState({ v: 2, message: '没有标题' }), 'view.schema.json').length)
+  assert.ok(s.validate(kit.emptyState({ v: 2, message: 'No title' }), 'view.schema.json').length)
   const own = checkView(album).issues.filter((i) => !/\.(accent|palette|style)\b/.test(i.path) && i.path !== 'view.accent')
   assert.deepEqual(own, [])
 
@@ -85,7 +85,7 @@ test('gallery, emptyState, ring and trend: builders, schema, stand-ins for older
   assert.equal(older.v, 2)
   assert.deepEqual([...kit.walkView(older)].map((n) => n.type), ['stack', 'progress', 'metric', 'grid', 'image', 'image', 'stack', 'callout', 'actions'])
   assert.equal(older.children[2].columns, 3)
-  assert.deepEqual(older.children[3].children[1].items, [{ label: '导入', action: 'import' }])
+  assert.deepEqual(older.children[3].children[1].items, [{ label: 'Import', action: 'import' }])
   // A v1 app: no grid either, so a stack of them; the view drops to v1 and checks clean.
   const v1 = kit.adaptView(album, undefined)
   assert.equal(v1.v, 1)

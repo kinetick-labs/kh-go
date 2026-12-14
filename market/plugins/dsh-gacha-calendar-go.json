@@ -2,11 +2,11 @@
   "name": "dsh-gacha-calendar-go",
   "version": "0.13.1",
   "title": {
-    "zh": "二游日历 · 手机版",
+    "zh": "Gacha Calendar · Mobile",
     "en": "Gacha Calendar Go"
   },
   "summary": {
-    "zh": "原生查看二游卡池与活动排期，支持关注游戏、搜索、倒计时和手动刷新。",
+    "zh": "Native view of gacha banners and event schedules, with game following, search, countdowns and manual refresh.",
     "en": "Native gacha and event schedules with game selection, search, countdowns and manual refresh."
   },
   "category": "fun",
@@ -15,10 +15,10 @@
     "android"
   ],
   "keywords": [
-    "二游日历",
-    "卡池",
-    "抽卡",
-    "倒计时",
+    "gacha calendar",
+    "banner",
+    "gacha pull",
+    "countdown",
     "gacha"
   ],
   "screenshots": [],

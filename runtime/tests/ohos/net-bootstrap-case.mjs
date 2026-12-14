@@ -26,7 +26,7 @@ if (isMainThread) {
   try {
     if (config.name === 'fresh' || config.name === 'custom' || config.name === 'worker') {
       network = globalThis[Symbol.for('dsh.go.ohos.net')];
-      if (!network?.globalDispatcherApi) throw new Error('dedicated DSH preload did not run before the observer');
+      if (!network?.globalDispatcherApi) throw new Error('dedicated KH Go preload did not run before the observer');
       const api = network.globalDispatcherApi, undici = require('undici'), url = await createServer();
       if (config.name === 'worker') {
         const worker = new Worker(new URL('./net-bootstrap-worker.mjs', import.meta.url), { env: { ...process.env, OHOS_BOOTSTRAP_TEST_URL: url } });
@@ -91,6 +91,6 @@ if (isMainThread) {
     if (server) await new Promise(resolve => server.close(resolve));
   }
   console.log(JSON.stringify(result));
-  // Stop before the real DSH bin is evaluated; this fixture measures the preload seam.
+  // Stop before the real KH Go bin is evaluated; this fixture measures the preload seam.
   process.exit(0);
 }

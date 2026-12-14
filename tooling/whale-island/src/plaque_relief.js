@@ -372,7 +372,7 @@ function createLuxuryPlaqueBedMaps({ serialNo, githubId, handle, daysTogether, s
 
   const topMicro = starLit && validSerial
     ? `第 ${validSerial} 号鲸屿   ·   WHALE ISLAND COLLECTOR EDITION`
-    : (starLit ? '星章已点亮 · 正在同步专属编号   ·   WHALE ISLAND' : 'WHALE ISLAND COLLECTOR EDITION   ·   点亮 STAR 铭刻专属浮雕编号');
+    : (starLit ? '"Star badge lit · syncing exclusive number · WHALE ISLAND"' : '"WHALE ISLAND COLLECTOR EDITION · Light up STAR to engrave an exclusive relief number"');
 
   const botMicro = starLit
     ? `★ VERIFIED STARGAZER   ·   ${safeDays} DAYS TOGETHER   ·   DSH-GO`

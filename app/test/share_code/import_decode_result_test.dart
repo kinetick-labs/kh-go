@@ -79,7 +79,7 @@ void main() {
     entries: [
       UserEntry(
         t: 0,
-        text: '你好 👋',
+        text: 'Hello 👋',
         images: [
           ImageRef(id: asset.id),
           const ImageRef(id: 'AAAAAAAAAAAA'),
@@ -107,7 +107,7 @@ void main() {
       await _until(tester, find.byType(ReplayPage));
       final page = tester.widget<ReplayPage>(find.byType(ReplayPage));
       expect(page.share.title, appL10n.pluginsChat);
-      expect(page.share.entries.single.toJson()['text'], '你好 👋');
+      expect(page.share.entries.single.toJson()['text'], 'Hello 👋');
       expect(page.assets.keys, [asset.id]);
       expect(page.assets[asset.id]!.bytes, png);
     });

@@ -5,7 +5,7 @@ import org.junit.Test
 
 class SafetyGateImageSourcesTest {
     private fun screen() = ScreenSnapshot(
-        "s1", "合法正文", "A", "example.a",
+        "s1", "Valid body", "A", "example.a",
         image = byteArrayOf(1, 2), imageMime = "image/jpeg",
         readPackages = setOf("example.a"),
         imageReadPackages = linkedSetOf("example.a", "example.b"),
@@ -17,7 +17,7 @@ class SafetyGateImageSourcesTest {
         val result = gate.filterScreen(original)
         assertNotSame(original, result)
         assertTrue(result.text.startsWith(original.text + "\n"))
-        assertTrue(result.text.contains("这次没有附截图"))
+        assertTrue(result.text.contains("No screenshot attached this time"))
         assertNull(result.image)
         assertNull(result.imageMime)
         assertEquals(original.id, result.id)
@@ -32,7 +32,7 @@ class SafetyGateImageSourcesTest {
         val original = screen().copy(secure = true)
         val result = gate.filterScreen(original)
         assertTrue(result.text.startsWith(original.text))
-        assertTrue(result.text.contains("禁止截屏"))
+        assertTrue(result.text.contains("Screenshots blocked"))
         assertTrue(result.text.contains("tap_xy"))
         assertTrue(result.text.contains("OCR"))
         assertNull(result.image)
@@ -50,8 +50,8 @@ class SafetyGateImageSourcesTest {
             screen().copy(hidden = true),
         )) {
             val result = gate.filterScreen(original)
-            assertFalse(result.text.contains("合法正文"))
-            assertFalse(result.text.contains("这次没有附截图"))
+            assertFalse(result.text.contains("Valid body"))
+            assertFalse(result.text.contains("No screenshot attached this time"))
             assertNull(result.image)
             assertNull(result.imageMime)
             assertNull(result.focus)
@@ -65,7 +65,7 @@ class SafetyGateImageSourcesTest {
             PhonePolicies(denyPackages = listOf(if (reads == 1) "example.b" else "example.a"))
         }, PhoneTasks(), { null })
         val result = gate.filterScreen(screen())
-        assertTrue(result.text.startsWith("合法正文\n"))
+        assertTrue(result.text.startsWith("Valid body\n"))
         assertNull(result.image)
         assertNull(result.imageMime)
         assertEquals(1, reads)
@@ -85,10 +85,10 @@ class SafetyGateImageSourcesTest {
         val gate = SafetyGate({ PhonePolicies() }, PhoneTasks(), { null })
         val own = screen().copy(imageReadPackages = setOf(SafetyRules.OWN_PACKAGE))
         val locked = gate.filterScreen(own)
-        assertTrue(locked.text.startsWith("合法正文\n"))
+        assertTrue(locked.text.startsWith("Valid body\n"))
         assertNull(locked.image)
         assertSame(own, gate.filterScreen(own, PhonePolicies(unlocks = PhoneUnlocks(ownApp = true))))
-        val masked = screen().copy(text = "«银行卡 ****»", imageReadPackages = emptySet())
+        val masked = screen().copy(text = "«Bank card ****»", imageReadPackages = emptySet())
         val result = gate.filterScreen(masked)
         assertTrue(result.text.startsWith(masked.text))
         assertNull(result.image)

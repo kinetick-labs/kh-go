@@ -40,7 +40,7 @@ class _FakeMediaChannel extends MediaChannel {
   Future<String> saveImage(Uint8List bytes, {required String name, required String mime}) async {
     if (throwError != null) throw throwError!;
     saved.add((bytes: bytes, name: name, mime: mime));
-    return 'Pictures/DSH Go/$name';
+    return 'Pictures/KH Go/$name';
   }
 }
 
@@ -101,14 +101,14 @@ void main() {
       expect(find.byKey(const ValueKey('whale-island-collector-poster')), findsOneWidget);
       expect(find.byKey(const ValueKey('whale-island-poster-snapshot')), findsOneWidget);
       expect(find.byKey(const ValueKey('whale-island-poster-cover')), findsNothing);
-      expect(find.text(english ? 'Whale Island #42' : '第 42 号鲸屿'), findsOneWidget);
+      expect(find.text(english ? 'Whale Island #42' : 'Whale Island No. 42'), findsOneWidget);
       // The room's name in one script as the title, in the other beside the number.
-      expect(find.text(english ? 'Tea in Blossom Haze' : '樱雾茶寮'), findsOneWidget);
-      expect(find.text(english ? '樱雾茶寮' : 'Tea in Blossom Haze'), findsOneWidget);
-      expect(find.text(english ? 'The tea half cold,\nthe blossoms still falling.' : '茶凉了一半，\n花还在落。'), findsOneWidget);
+      expect(find.text(english ? 'Tea in Blossom Haze' : 'Sakura Mist Teahouse'), findsOneWidget);
+      expect(find.text(english ? 'Sakura Mist Teahouse' : 'Tea in Blossom Haze'), findsOneWidget);
+      expect(find.text(english ? 'The tea half cold,\nthe blossoms still falling.' : 'The tea is half cold,\nthe flowers are still falling.'), findsOneWidget);
       expect(find.text('@flyingfish_dev'), findsOneWidget);
       expect(find.text('2026.08.22'), findsOneWidget);
-      expect(find.text(english ? '19 days together' : '同行 19 天'), findsOneWidget);
+      expect(find.text(english ? '19 days together' : 'Together for 19 days'), findsOneWidget);
       // The stamp carries the repo link as a code.
       final stamp = find.byKey(const ValueKey('whale-island-card-stamp'));
       expect(stamp, findsOneWidget);
@@ -148,9 +148,9 @@ void main() {
     expect(find.byKey(const ValueKey('whale-island-poster-cover')), findsOneWidget);
     expect(find.byKey(const ValueKey('whale-island-poster-snapshot')), findsNothing);
     // A preview has no number: the header says so and the footer says how to get one.
-    expect(find.textContaining('号鲸屿'), findsNothing);
-    expect(find.text('鲸屿 · 待编号'), findsOneWidget);
-    expect(find.text('点亮 Star，领取你的编号'), findsOneWidget);
+    expect(find.textContaining('No. Jingyu'), findsNothing);
+    expect(find.text('Whale Island · Number pending'), findsOneWidget);
+    expect(find.text('Star it to claim your number'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -194,7 +194,7 @@ void main() {
                 },
                 onSavePng: (bytes, fileName) async {
                   savedFiles.add((bytes, fileName));
-                  return 'Pictures/DSH Go/$fileName';
+                  return 'Pictures/KH Go/$fileName';
                 },
                 onSharePng: (bytes, fileName, text) async {
                   sharedCalls.add((bytes, fileName, text));
@@ -222,7 +222,7 @@ void main() {
     expect(savedFiles.length, 1);
     expect(savedFiles.single.$1, _samplePngBytes);
     expect(savedFiles.single.$2, 'dsh_whale_island_no_00042.png');
-    expect(find.text('已保存到相册'), findsOneWidget);
+    expect(find.text('Saved to album'), findsOneWidget);
 
     // Tap Share Card.
     await tester.tap(find.byKey(const ValueKey('whale-island-poster-share')));
@@ -231,7 +231,7 @@ void main() {
     expect(sharedCalls.length, 1);
     expect(sharedCalls.single.$1, _samplePngBytes);
     expect(sharedCalls.single.$2, 'dsh_whale_island_no_00042.png');
-    expect(sharedCalls.single.$3, contains('第 42 号鲸屿'));
+    expect(sharedCalls.single.$3, contains('Whale Island No. 42'));
     expect(sharedCalls.single.$3, contains('github.com/ccch1mneyyy/dsh-go'));
 
     // Let saved-check reset timer settle cleanly.
@@ -281,7 +281,7 @@ void main() {
     expect(successMedia.saved.length, 1);
     expect(successMedia.saved.single.name, 'dsh_whale_island_no_00007.png');
     expect(successMedia.saved.single.mime, 'image/png');
-    expect(find.text('已保存到相册'), findsOneWidget);
+    expect(find.text('Saved to album'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
 
     // 2) Unsupported desktop / missing plugin channel -> clear failure SnackBar without throwing.
@@ -307,7 +307,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('whale-island-poster-save')));
     await tester.pumpAndSettle();
-    expect(find.text('保存失败，可改用系统分享'), findsOneWidget);
+    expect(find.text('Save failed; use system sharing instead'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

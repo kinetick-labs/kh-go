@@ -79,7 +79,7 @@ void main() {
 
     testWidgets('official detail ${brightness.name}', (tester) async {
       await pump(tester, brightness);
-      await tester.tap(find.widgetWithText(MarketCard, '天气').first);
+      await tester.tap(find.widgetWithText(MarketCard, 'Weather').first);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await expectLater(

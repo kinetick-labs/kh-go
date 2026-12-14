@@ -55,7 +55,7 @@ class FakeLaunchChannel extends LaunchChannel {
   void stopListening() => calls.add('stopListening');
 }
 
-/// The 桌面图标 a launcher entry shows (mist, night, frost, ink), straight from res: its
+/// The home-screen icon a launcher entry shows (mist, night, frost, ink), straight from res: its
 /// background layer's gradient under its xxxhdpi foreground, cut to a circle, [px] square, as
 /// the splash draws it on a Pixel. Call inside `tester.runAsync`.
 Future<ui.Image> shippedIcon(int px, {String variant = 'mist'}) async {

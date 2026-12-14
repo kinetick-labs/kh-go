@@ -6,7 +6,7 @@ import kotlin.math.hypot
 data class PetBubble(
     val id: String,
     val kind: String,
-    /** The whole line as Dart wrote it: 「做完了」「标题 · 等你确认」「3 个对话做完了」. */
+    /** The whole line as Dart wrote it: "Done" "Title · Waiting for your confirmation" "3 chats done". */
     val text: String,
     /** The conversation's title (masked), for the open-notice fallback only. */
     val title: String?,
@@ -14,7 +14,7 @@ data class PetBubble(
     val host: String?,
     /** Device clock; the bubble goes at this time without waiting for another push. */
     val untilMs: Long,
-    /** The reply's first lines, under the line: only for 问一句's own answer. */
+    /** The reply's first lines, under the line: only for Ask a Question's own answer. */
     val detail: String? = null,
     /** A request answered on the bubble itself. */
     val ask: PetAsk? = null,
@@ -34,9 +34,9 @@ data class PetAsk(
     val kind: String,
     /** Shown in full before any button: an approval's exact action, a question's text. */
     val text: String,
-    /** An approval whose exact call Dart could show: 拒绝 / 允许 may go on the bubble. */
+    /** An approval whose exact call Dart could show: Deny / Allow may go on the bubble. */
     val approvable: Boolean,
-    /** A question's 1–3 choices, each answered with one tap; empty: 去回答. */
+    /** A question's 1–3 choices, each answered with one tap; empty: Go answer. */
     val choices: List<String>,
 ) {
     companion object {
@@ -88,14 +88,14 @@ data class BubbleAction(val kind: Kind, val choice: String? = null) {
     }
 }
 
-/** A host 切换主机 offers: its encoded ref, its label, whether it is the one in use. */
+/** A host that Switch host offers: its encoded ref, its label, whether it is the one in use. */
 data class PetHost(val ref: String, val label: String, val current: Boolean)
 
 /** The long-press menu's rows (docs/design/pets.md §2.7): shortcuts only where they apply. */
 enum class PetMenuItem {
     ASK, NEW_CHAT, SCREENSHOT, STOP, SWITCH_HOST, SNOOZE, SETTINGS,
 
-    /** Hers in 「一直在」: her room, stop or start looking at the screen, tuck to the edge, away for an hour. */
+    /** Hers in "Always on": her room, stop or start looking at the screen, tuck to the edge, away for an hour. */
     ROOM, UNWATCH, WATCH, TUCK, HIDE_HOUR;
 
     companion object {
@@ -148,7 +148,7 @@ internal class PetCaptureState {
  * is going on, the pack and size. Nothing is reduced again here.
  */
 data class PetPush(
-    /** Pack id; null when the person picked 「不显示」 (`none`). */
+    /** Pack id; null when the person picked "Do not show" (`none`). */
     val packId: String?,
     val state: String,
     val tier: Int,
@@ -160,16 +160,16 @@ data class PetPush(
     val active: Boolean,
     /** small / medium / large. */
     val size: String,
-    /** 安静模式 or pet alerts off: no bubbles, so results still need their notification to ring. */
+    /** Quiet mode or pet alerts off: no bubbles, so results still need their notification to ring. */
     val quiet: Boolean = false,
     val reduceMotion: Boolean = false,
-    /** The conversation the pet stands for runs on the host in use: 「停止当前任务」 applies. */
+    /** The conversation the pet stands for runs on the host in use:  "Stop current task"  applies. */
     val canStop: Boolean = false,
-    /** The hosts 切换主机 offers; empty with only one. */
+    /** The hosts Switch Host offers; empty when there is only one. */
     val hosts: List<PetHost> = emptyList(),
-    /** 「闲着时变淡」: off, she stays whole and lit however long nothing goes on. */
+    /** "Fade when idle": off, she stays whole and lit however long nothing goes on. */
     val fade: Boolean = true,
-    /** The app's 声音 / 触感 switches: what her result bubble may add when it stands in for the notification. */
+    /** The app's Sound / Haptics switches: what her result bubble may add when it stands in for the notification. */
     val alertSound: Boolean = true,
     val alertHaptics: Boolean = true,
 ) {
@@ -223,7 +223,7 @@ data class PetPush(
                 active = activeRaw ?: (state in BUSY || bubble != null),
                 size = when (val name = m["size"] as? String) {
                     "small", "medium", "large" -> name
-                    // 自定义: its height rides along; the key changes with it, so the sprite reloads.
+                    // Custom: its height rides along; the key changes with it, so the sprite reloads.
                     "custom" -> (m["bodyHeight"] as? Number)?.toFloat()?.takeIf { it.isFinite() }
                         ?.let { "custom:${Math.round(it.coerceIn(PetSize.CUSTOM_MIN, PetSize.CUSTOM_MAX) * 10) / 10f}" } ?: "medium"
                     else -> "medium"
@@ -267,7 +267,7 @@ data class PetPush(
 /**
  * The bubble Dart says is up, minus the ones already dealt with: tapped away here, or pushed
  * while the app was on screen (the chat page's pet said it there). Out of the app a result
- * (「做完了」「出错了」) stays [RESULT_HOLD_MS] at least, after Dart has moved on: the person may
+ * ("Done" "Error") stays [RESULT_HOLD_MS] at least, after Dart has moved on: the person may
  * not have been looking at the screen in the few seconds the chat page gives it.
  */
 class BubbleSlot {
@@ -358,15 +358,15 @@ internal class PetTaps(private val timeoutMs: Long, private val slop: Float) {
  * The out-of-app pet's visibility and power rules:
  *
  * - shows only while the app is in the background and something is going on ([PetPush.active]),
- *   or always with 「一直显示」;
+ *   or always with "Always show";
  * - hides while the app is on screen, during a phone-control task (its own status pill is up),
- *   and for the rest of the day after 「今天不再显示」;
+ *   and for the rest of the day after "Don't show again today";
  * - pauses with the screen off or locked;
- * - collapses [IDLE_COLLAPSE_MS] after the last thing going on (not with 「一直显示」);
+ * - collapses [IDLE_COLLAPSE_MS] after the last thing going on (not with "Always show");
  * - stays lit while active; after activity ends, dims after [DIM_AFTER_MS] idle unless a touch
  *   or a new call for attention restarts the wait: whole where it docks, at [DIM_ALPHA], still
- *   moving now and then; never with 「闲着时变淡」 off ([PetPush.fade]);
- * - neither collapses nor dims while 问一句 is open ([holding]);
+ *   moving now and then; never with "Fade when idle"  off ([PetPush.fade]);
+ * - neither collapses nor dims while Ask a question is open ([holding]);
  * - keeps the process up with its own foreground service only when it is out and DshService is
  *   not running (remote hosts only).
  */
@@ -384,7 +384,7 @@ class OverlayMachine {
     var phoneTask = false
     var dshService = false
 
-    /** 问一句 is open, or an answer from a bubble is on its way: the pet stays out and lit. */
+    /** Ask a question is open, or an answer from a bubble is on its way: the pet stays out and lit. */
     var holding = false
 
     var appForeground = true
@@ -415,7 +415,7 @@ class OverlayMachine {
         val prev = last
         last = p
         if (prev?.active == true && !p.active) lastCallAt = now
-        // 安静模式 just turned on: a result held past Dart's time goes with the rest.
+        // Quiet mode just turned on: a result held past Dart's time goes with the rest.
         if (p.quiet) bubbles.dismiss()
         if (bubbles.set(p.bubble, inApp = appForeground, now = now)) {
             lastCallAt = now

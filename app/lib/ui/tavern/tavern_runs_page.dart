@@ -1,4 +1,4 @@
-// 舞台 › 状态 › 后台记录 (docs/design/roleplay.md): who changed the
+// Stage › Status › Background records (docs/design/roleplay.md): who changed the
 // state and what the director, card events and the story did, newest first,
 // from the engine's audit (readAgentRuns). One opens to its raw record.
 
@@ -74,12 +74,12 @@ class _TavernRunsPageState extends ConsumerState<TavernRunsPage> {
     final issue = tavernRunIssue(run);
     return [
       if (changes.isNotEmpty)
-        [...changes.take(3), if (changes.length > 3) l10n.tavernRunMore(changes.length - 3)].join('；')
+        [...changes.take(3), if (changes.length > 3) l10n.tavernRunMore(changes.length - 3)].join(';')
       else
         ?issue,
       // Not kept: why, when the line above did not already say.
       if (!tavernRunKept(run))
-        changes.isNotEmpty && issue != null ? '${l10n.tavernRunNotKept}：$issue' : l10n.tavernRunNotKept,
+        changes.isNotEmpty && issue != null ? '${l10n.tavernRunNotKept}: $issue' : l10n.tavernRunNotKept,
       if (run.nodeId == null) l10n.tavernRunGone,
       shortTime(run.at),
     ].join(' · ');

@@ -13,7 +13,7 @@ Responsibilities: define the host-side media generation plugin `@ccch1mneyyy/dsh
 
 ## 1. Architecture and Core Invariants
 
-- **Host-side execution**: Generation, queuing, API Key credentials, and the budget ledger all stay in the host plugin `@ccch1mneyyy/dsh-media` (not preinstalled in the default runtime; one-click install from the plugin marketplace); long-running video generation hooks into DSH background jobs (`ctx.jobs`, `kind: media`) and is not interrupted by network loss or screen off.
+- **Host-side execution**: Generation, queuing, API Key credentials, and the budget ledger all stay in the host plugin `@ccch1mneyyy/dsh-media` (not preinstalled in the default runtime; one-click install from the plugin marketplace); long-running video generation hooks into KH Go background jobs (`ctx.jobs`, `kind: media`) and is not interrupted by network loss or screen off.
 - **Artifact location and original bytes preservation**: Output is written to the current session workspace `generated/`; saving and sharing must pass through the **original file bytes** (no re-encoding), fully preserving C2PA / SynthID / implicit provenance markers.
 - **Budget guardrails and startup recovery**:
   - The persistent budget ledger defaults to a local daily cap of ¥20 and a per-request reservation of ¥20 for unknown prices; each generation requires explicit confirmation, up to 4 images per request; **local reservations are not a hard cap on actual cloud billing**, no fabricated estimates are shown, and automatic resubmission is strictly prohibited for submitted or `submission_unknown` requests.

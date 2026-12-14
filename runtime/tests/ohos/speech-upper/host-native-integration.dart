@@ -65,7 +65,7 @@ Future<Map<String, Object?>> run(String mode, List<String> args) async {
     if ((event is SpeechOutFailed || event is SpeechOutDone) && !terminal.isCompleted) terminal.complete();
   });
   try {
-    out..add('真实Dart与真实鸿蒙方法体之间的预检和字节通道。')..finish();
+    out..add('Preflight and byte channel between real Dart and real HarmonyOS method bodies.')..finish();
     var wroteBeforeProviderEof = false;
     if (mode == 'pending-start') {
       for (;;) {

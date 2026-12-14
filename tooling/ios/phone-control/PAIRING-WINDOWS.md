@@ -65,22 +65,21 @@ if ($pairingSize -le 0 -or $pairingSize -gt 65536) {
 }
 ```
 
-`DSH-Windows` 是电脑的显示名称，最后一个**位置参数**是完整输出路径；不要改成
-不存在的 `--output` 参数。保持手机解锁，根据屏幕提示由用户本人确认。成功路径
-会显示保存成功的状态。上述大小检查只是避免空文件或明显错误输入；真正的
-格式、密钥对应关系和连接有效性仍由 DSH 导入及连接检查验证。[1]
+`DSH-Windows` is the computer's display name, and the last **positional argument** is the full output path; do not change it to a
+nonexistent `--output` argument. Keep the phone unlocked, and have the user confirm according to the on-screen prompt. The success path
+will show a saved-successfully status. The above size check only prevents empty files or obviously incorrect input; the actual
+format, key correspondence, and connection validity are still verified by the DSH import and connection checks.[1]
 
-**两个已经从源码确认的限制：**本版 `rppairing pair` 的若干失败分支只是打印
-错误后返回，因此 `$LASTEXITCODE == 0` 单独不足以证明成功；本版
-`rppairing tunnel <文件>` 会忽略那个可选文件参数，建立的是 USB tunnel，
-不能拿它来证明导出的 Remote Pairing 记录有效。不要用这些结果代替导入后的
-真实配对验证。[1], [2]
+**Two limitations already confirmed from the source code:** In this version, several failure branches of `rppairing pair` only print
+an error and then return, so `$LASTEXITCODE == 0` alone is not sufficient to prove success; in this version,
+`rppairing tunnel <file>` ignores that optional file argument and establishes a USB tunnel,
+so it cannot be used to prove that the exported Remote Pairing record is valid. Do not use these results in place of real pairing verification after import.[1], [2]
 
-## 3. 可选图形工具：先了解固定版的自动动作
+## 3. Optional graphical tool: first understand the fixed version's automatic actions
 
-官方 [`idevice_pair v1.1.0`][7] 提供 Windows x86_64 可执行文件，固定源码提交为
-`0f8b8d1d1e3b5afba6e5961f3af6872b2b98d8d0`。GitHub release API 给出的
-`idevice_pair--windows-x86_64.exe` 大小为 40,419,840 字节，digest 为：
+Official [`idevice_pair v1.1.0`][7] provides a Windows x86_64 executable; the pinned source commit is
+`0f8b8d1d1e3b5afba6e5961f3af6872b2b98d8d0`. The GitHub release API gives
+`idevice_pair--windows-x86_64.exe` as 40,419,840 bytes, with digest:
 
 ```text
 a47bc9ef999d086b402fb2c9b3bd9cbed6fceb8718ad36b098b5ed32abbbe53b

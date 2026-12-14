@@ -12,7 +12,7 @@ import '../support/test_fonts.dart';
 
 const _sprites = {'joy': '/s/joy.png', 'sadness': '/s/sad.png', 'neutral': '/s/neutral.png'};
 
-TavernPage _page(String id, TavernRole role, String text, {String speaker = '林晚', String? speakerId}) => TavernPage(
+TavernPage _page(String id, TavernRole role, String text, {String speaker = 'Lin Wan', String? speakerId}) => TavernPage(
   TavernMessage(
     nodeId: id,
     role: role,
@@ -29,7 +29,7 @@ Future<void> _show(
   List<TavernPage> pages,
   Map<String, String> sprites, {
   TavernVnCast? Function(String id)? castFor,
-  String name = '林晚',
+  String name = 'Lin Wan',
 }) async {
   tester.view.physicalSize = const Size(390, 844) * 2;
   tester.view.devicePixelRatio = 2;
@@ -68,42 +68,42 @@ void main() {
   test("a card's expression pictures: the ones on this phone, by name", () {
     final sprites = tavernSprites(const [
       TavernCharacterAsset(type: 'emotion', name: 'Joy', localPath: '/joy.png'),
-      TavernCharacterAsset(type: 'expression', name: ' 害羞 ', localPath: '/shy.png'),
+      TavernCharacterAsset(type: 'expression', name: 'shy', localPath: '/shy.png'),
       TavernCharacterAsset(type: 'emotion', name: 'anger', uri: 'https://example.invalid/anger.png'),
       TavernCharacterAsset(type: 'background', name: 'room', localPath: '/room.png'),
       TavernCharacterAsset(type: 'emotion', localPath: '/nameless.png'),
     ]);
-    expect(sprites, {'joy': '/joy.png', '害羞': '/shy.png'});
+    expect(sprites, {'joy': '/joy.png', 'shy': '/shy.png'});
   });
 
   test('a page picks the sprite its words name, else its feeling, else neutral', () {
     const sprites = {
       'joy': '/joy.png',
       'sadness': '/sad.png',
-      '害羞': '/shy.png',
+      'shy': '/shy.png',
       'neutral': '/neutral.png',
-      '笑': '/one.png',
+      'smile': '/one.png',
     };
     // Named in the words: the first one named wins over a feeling.
-    expect(tavernSpriteFor(sprites, '她有些害羞，却还是笑了。'), '/shy.png');
+    expect(tavernSpriteFor(sprites, 'She is a little shy, but she smiles anyway.'), '/shy.png');
     expect(tavernSpriteFor(sprites, 'Pure JOY on her face, then sadness.'), '/joy.png');
     // A Latin name only as a word.
     expect(tavernSpriteFor(sprites, 'She did enjoy it.'), '/neutral.png');
     // The feeling the words show, by ST's labels.
-    expect(tavernSpriteFor(sprites, '她笑着递过来一杯茶。'), '/joy.png');
-    expect(tavernSpriteFor(sprites, '她低下头，眼泪掉了下来。'), '/sad.png');
+    expect(tavernSpriteFor(sprites, 'She hands over a cup of tea with a smile.'), '/joy.png');
+    expect(tavernSpriteFor(sprites, 'She lowers her head and tears fall.'), '/sad.png');
     // A cold smile is not a happy one; nothing shown: neutral.
-    expect(tavernSpriteFor(sprites, '她冷笑一声。'), '/neutral.png');
+    expect(tavernSpriteFor(sprites, 'She gives a cold laugh.'), '/neutral.png');
     // No neutral picture: the card face (null).
-    expect(tavernSpriteFor({'joy': '/joy.png'}, '她推开门。'), isNull);
-    expect(tavernSpriteFor(const {}, '她笑了。'), isNull);
+    expect(tavernSpriteFor({'joy': '/joy.png'}, 'She pushes the door open.'), isNull);
+    expect(tavernSpriteFor(const {}, 'She smiles.'), isNull);
   });
 
   testWidgets("her pages show the sprite their words call for; yours keeps her last", (tester) async {
     await _show(tester, [
-      _page('a', TavernRole.character, '她笑着递过来一杯茶。'),
-      _page('b', TavernRole.user, '你还好吗？'),
-      _page('c', TavernRole.character, '她低下头，眼泪掉了下来。'),
+      _page('a', TavernRole.character, 'She hands over a cup of tea with a smile.'),
+      _page('b', TavernRole.user, 'Are you all right?'),
+      _page('c', TavernRole.character, 'She lowers her head and tears fall.'),
     ], _sprites);
     expect(find.byKey(const ValueKey('/s/sad.png')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-vn-face')), findsNothing);
@@ -118,16 +118,16 @@ void main() {
 
   testWidgets('a group: the stage shows whoever spoke, in their own sprites; back, the one before', (tester) async {
     TavernVnCast? cast(String id) => switch (id) {
-      'lin' => (name: '林晚', avatarPath: null, sprites: _sprites),
-      'star' => (name: '星图', avatarPath: null, sprites: const {'joy': '/t/joy.png', 'neutral': '/t/neutral.png'}),
+      'lin' => (name: 'Lin Wan', avatarPath: null, sprites: _sprites),
+      'star' => (name: 'Xingtu', avatarPath: null, sprites: const {'joy': '/t/joy.png', 'neutral': '/t/neutral.png'}),
       _ => null,
     };
     await _show(
       tester,
       [
-        _page('a', TavernRole.character, '她低下头，眼泪掉了下来。', speakerId: 'lin'),
-        _page('b', TavernRole.character, '他笑着递过来一杯茶。', speaker: '星图', speakerId: 'star'),
-        _page('c', TavernRole.user, '你们俩怎么了？'),
+        _page('a', TavernRole.character, 'She lowers her head and tears fall.', speakerId: 'lin'),
+        _page('b', TavernRole.character, 'He hands over a cup of tea with a smile.', speaker: 'Xingtu', speakerId: 'star'),
+        _page('c', TavernRole.user, 'What is wrong with you two?'),
       ],
       _sprites,
       castFor: cast,
@@ -143,12 +143,12 @@ void main() {
     // Someone with no sprites stands as their card face.
     await _show(
       tester,
-      [_page('d', TavernRole.character, '风停了。', speaker: '路人', speakerId: 'nobody')],
+      [_page('d', TavernRole.character, 'The wind has stopped.', speaker: 'Passerby', speakerId: 'nobody')],
       const {},
-      castFor: (id) => (name: '路人', avatarPath: null, sprites: const <String, String>{}),
+      castFor: (id) => (name: 'Passerby', avatarPath: null, sprites: const <String, String>{}),
     );
     expect(find.byKey(const ValueKey('tavern-vn-face')), findsOneWidget);
-    expect(find.byKey(const ValueKey(('tavern-vn-cast', '路人'))), findsOneWidget);
+    expect(find.byKey(const ValueKey(('tavern-vn-cast', 'Passerby'))), findsOneWidget);
   });
 
   testWidgets("a group's backlog names each line by who said it, not by the group", (tester) async {
@@ -156,41 +156,41 @@ void main() {
     await _show(
       tester,
       [
-        _page('a', TavernRole.character, '欢迎光临。', speakerId: 'lin'),
-        _page('b', TavernRole.character, '今晚有雨。', speaker: '星图', speakerId: 'star'),
-        _page('c', TavernRole.user, '那我留下。'),
-        _page('d', TavernRole.narrator, '门外响起了雷声。', speaker: ''),
+        _page('a', TavernRole.character, 'Welcome.', speakerId: 'lin'),
+        _page('b', TavernRole.character, 'Rain tonight.', speaker: 'Xingtu', speakerId: 'star'),
+        _page('c', TavernRole.user, 'Then I will stay.'),
+        _page('d', TavernRole.narrator, 'Thunder sounds outside the door.', speaker: ''),
       ],
       _sprites,
       castFor: cast,
-      name: '林晚、星图',
+      name: 'Lin Wan, Xingtu',
     );
     await tester.tap(find.byKey(const ValueKey('tavern-vn-log')));
     await tester.pumpAndSettle();
     final log = tester.widget<CompanionLog>(find.byType(CompanionLog));
-    expect([for (final e in log.entries) e.who], ['林晚', '星图', null, '旁白']);
+    expect([for (final e in log.entries) e.who], ['Lin Wan', 'Xingtu', null, 'Narrator']);
     Finder inLog(String text) => find.descendant(of: find.byType(CompanionLog), matching: find.text(text));
-    expect(inLog('林晚、星图'), findsNothing);
-    expect(inLog('林晚'), findsOneWidget);
-    expect(inLog('星图'), findsOneWidget);
-    expect(inLog('旁白'), findsOneWidget);
+    expect(inLog('Lin Wan, Xingtu'), findsNothing);
+    expect(inLog('Lin Wan'), findsOneWidget);
+    expect(inLog('Xingtu'), findsOneWidget);
+    expect(inLog('Narrator'), findsOneWidget);
     // Each in the colour the chat gives them, not all in the one accent.
     final tones = {
       for (final e in log.entries)
         if (e.who != null) e.who: e.tone,
     };
     expect(tones.values, everyElement(isNotNull));
-    expect(tones['林晚'], isNot(tones['星图']));
+    expect(tones['Lin Wan'], isNot(tones['Xingtu']));
 
     // One character: her lines are just hers, as before.
-    await _show(tester, [_page('e', TavernRole.character, '早。')], _sprites);
+    await _show(tester, [_page('e', TavernRole.character, 'Morning.')], _sprites);
     await tester.tap(find.byKey(const ValueKey('tavern-vn-log')));
     await tester.pumpAndSettle();
     expect(tester.widget<CompanionLog>(find.byType(CompanionLog)).entries.single.who, isNull);
   });
 
   testWidgets('no sprites: the card face, as before', (tester) async {
-    await _show(tester, [_page('a', TavernRole.character, '她笑着递过来一杯茶。')], const {});
+    await _show(tester, [_page('a', TavernRole.character, 'She hands over a cup of tea with a smile.')], const {});
     expect(find.byKey(const ValueKey('tavern-vn-face')), findsOneWidget);
     expect(find.byType(Image), findsNothing);
   });

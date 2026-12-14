@@ -158,54 +158,54 @@ def main():
                              one["elapsed_ms"], plan["elapsed_ms"], c["elapsed_ms"]])
 
         def show(value):
-            return "未知" if value is None else str(value)
+            return "Unknown" if value is None else str(value)
 
         def table(selected):
             rows = []
-            for title, data in (("逐步", single), ("保守 run", run)):
+            for title, data in (("Step by Step", single), ("Conservative run", run)):
                 rows.append([title, len(selected), sum(data[k]["model_calls"] for k in selected), 0,
                              sum(data[k]["output_chars"] for k in selected), 0,
                              sum(data[k]["elapsed_ms"] for k in selected)])
-            rows.append(["task 起步（含明确回退）", len(selected),
+            rows.append(["task start (with explicit fallback)", len(selected),
                          *[total(tasks[k]["counts"][field] for k in selected) for field in
                            ("main_model_calls", "fast_model_calls", "main_tool_output_chars", "fast_observation_chars", "elapsed_ms")]])
-            return ["| 路线 | 场景数 | 主侧请求 | 快档请求 | 主侧正文 UTF-16 | 快档观测 UTF-16 | 逻辑 ms |",
+            return ["| Route | Scenario count | Primary-side requests | Fast-path requests | Primary-side body UTF-16 | Fast-path observation UTF-16 | Logical ms |",
                     "|---|---:|---:|---:|---:|---:|---:|",
                     *["| " + " | ".join(show(v) for v in row) + " |" for row in rows]]
 
-        markdown = ["# task 路线的实际计数", "",
-                    "主侧为脚本 MCP 请求，快档为生产 HTTP client.send。设备和模型为夹具。",
-                    "主侧正文计实际 ToolOutput.text；快档观测计实际请求中的 screens/collected_data，重发再次计入。",
-                    "两列均为 UTF-16，未包含完整 prompt、包装、图片或 token。内部原生正文仅在 TSV 作辅助列。",
-                    "逻辑时间包含声明的模型延时、设备事件和真实门禁路径；不是墙钟或真机时间。未知时间留空，不转成 0。", "",
-                    "## 全部已执行场景", "",
-                    "受限行也保留已发生的计数；缺少必要后续工作的短时长不能解释为收益。", "", *table(keys), "",
-                    "## 严格等价子集", "",
-                    "三路线使用完全相同的场景键集合；只有 task 的所有原断言通过才进入本表。", "", *table(verified), "",
-                    "## 受限场景", ""]
+        markdown = ["# Actual count for the task route", "",
+                    "The main side is a script MCP request; the fast path is the production HTTP client.send. Devices and models are fixtures.",
+                    "Main-side body counts the actual ToolOutput.text; fast-track observation counts the screens/collected_data in the actual request, and resends are counted again.",
+                    "Both columns are UTF-16 and do not include the full prompt, wrapper, images, or token. The internal native body is only an auxiliary column in the TSV.",
+                    "Logical time includes declared model latency, device events, and real gate paths; it is not wall-clock or real-device time. Unknown times are left blank rather than converted to 0.", "",
+                    "## All executed scenarios", "",
+                    "Restricted rows also retain counts that have occurred; a short duration missing the necessary follow-up work cannot be interpreted as a gain.", "", *table(keys), "",
+                    "## Strictly equivalent subset", "",
+                    "All three routes use exactly the same set of scenario keys; only when all original assertions for task pass does it enter this table.", "", *table(verified), "",
+                    "## Restricted scenarios", ""]
         for key in keys:
             if key not in verified:
-                markdown += [f"- `{key}`：" + "；".join(tasks[key]["native"]["assertion_failures"])]
+                markdown += [f"- `{key}`:" + ";".join(tasks[key]["native"]["assertion_failures"])]
         if len(verified) == len(keys):
-            markdown.append("本次没有受限场景。")
+            markdown.append("There are no restricted scenarios this time.")
         phase_totals = None
         if accounting is not None:
-            markdown += ["", "## 严格等价子集的实际时间账本", "",
-                         "各 advance 调用以互斥标签累计实际推进的逻辑毫秒，不按请求数乘统一延时反推。",
-                         "捕获和派发仍是声明的夹具成本；未知或漏标的推进保留为未分配。"]
+            markdown += ["", "## Actual Time Ledger of the Strictly Equivalent Subset", "",
+                         "Each advance call accumulates the actual advanced logical milliseconds with mutually exclusive labels, not inferred by multiplying request count by a uniform delay.",
+                         "Capture and dispatch remain declared fixture costs; unknown or unlabeled advances are kept as unallocated."]
             if any(tasks[key]["counts"]["elapsed_ms"] is None for key in verified):
-                markdown += ["", "存在完整 elapsed 未知的行，本次不汇总完整时间差分。"]
+                markdown += ["", "There are rows with unknown full elapsed; full time differences are not aggregated this time."]
             else:
                 phase_totals = {route: {phase: sum(rows[key][phase] for key in verified) for phase in PHASES}
                                 for route, rows in accounting.items()}
-                markdown += ["", "| 实际账本分项 | 逐步 ms | run ms | task 起步 ms | task − 逐步 | task − run |",
+                markdown += ["", "| Actual ledger item | step ms | run ms | task startup ms | task − step | task − run |",
                              "|---|---:|---:|---:|---:|---:|"]
-                labels = ("主侧思考", "快档思考", "设备捕获", "动作派发", "设备等待", "确认与人工等待", "未分配")
+                labels = ("Main-side thinking", "Fast-mode thinking", "Device capture", "Action dispatch", "Device wait", "Confirmation and manual waiting", "Unassigned")
                 for phase, label in zip(PHASES, labels):
                     a, b, c = [phase_totals[route][phase] for route in ("single", "run", "task")]
                     markdown.append(f"| {label} | {a} | {b} | {c} | {c-a:+d} | {c-b:+d} |")
-                markdown += ["", "每路线总时间等于这七项之和。它描述本次固定事件与策略的账本差分，",
-                             "不保证更改模型延时后等待、读取次数或路线仍保持不变。"]
+                markdown += ["", "The total time per route equals the sum of these seven items. It describes the ledger delta for this run's fixed events and policy,",
+                             "Changing model latency does not guarantee that waits, read counts, or routes remain unchanged."]
         evidence = {"input_sha256": sources, "all_scenarios": keys, "verified_scenarios": verified,
                     "unknown_elapsed_scenarios": [key for key in keys if tasks[key]["counts"]["elapsed_ms"] is None],
                     "verified_phase_totals_ms": phase_totals}

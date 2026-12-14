@@ -21,9 +21,9 @@ void main() {
       'deadlineTime': '20:00',
     });
     final noDeadline = compareSpokenExample
-        .replaceFirst('电脑上线就帮我对一遍', '请电脑帮我对一遍')
-        .replaceFirst('晚上八点前', '')
-        .replaceFirst('我先去排练', '我离开就停');
+        .replaceFirst('When the computer comes online, compare it for me', 'Please have the computer compare it for me')
+        .replaceFirst('Before eight tonight', '')
+        .replaceFirst('I am going to rehearsal first', 'Stop when I leave');
     expect(parseCompanionCompare(noDeadline), {
       'kind': 'host.compare_drafts',
       'operation': 'create',
@@ -45,11 +45,11 @@ void main() {
   }
 
   for (final text in [
-    compareSpokenExample.replaceFirst('A 稿和 B 稿', 'B 稿和 A 稿'),
-    compareSpokenExample.replaceFirst('我先去排练，', ''),
-    compareSpokenExample.replaceFirst('晚上八点', '八点'),
-    compareSpokenExample.replaceFirst('两个原文件都别动', '顺便覆盖 A 稿'),
-    compareSpokenExample.replaceFirst('我先去排练', '我先去排练，我离开就停'),
+    compareSpokenExample.replaceFirst('Draft A and draft B', 'Draft B and draft A'),
+    compareSpokenExample.replaceFirst('I am going to rehearsal first,', ''),
+    compareSpokenExample.replaceFirst('eight tonight', 'eight'),
+    compareSpokenExample.replaceFirst('Do not touch either original file', 'Also overwrite draft A'),
+    compareSpokenExample.replaceFirst('I am going to rehearsal first', 'I am going to rehearsal first; stop when I leave'),
   ]) {
     test('I unresolved ordering scope or time asks before input binding: $text', () {
       expect(parseCompanionCompare(text)!['operation'], 'clarify');
@@ -57,9 +57,9 @@ void main() {
   }
 
   test('I explicit cancellation stays finite and does not match a quoted cancellation', () {
-    expect(parseCompanionCompare('取消对稿。'), {'kind': 'host.compare_drafts', 'operation': 'cancel'});
-    expect(parseCompanionCompare('“取消对稿”'), isNull);
-    expect(parseCompanionCompare('不是要取消对稿'), isNull);
+    expect(parseCompanionCompare('Cancel the comparison.'), {'kind': 'host.compare_drafts', 'operation': 'cancel'});
+    expect(parseCompanionCompare('Cancel the comparison'), isNull);
+    expect(parseCompanionCompare('Not canceling the comparison'), isNull);
   });
 
   test(

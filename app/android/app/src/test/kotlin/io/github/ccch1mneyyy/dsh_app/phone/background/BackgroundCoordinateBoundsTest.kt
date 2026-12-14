@@ -9,7 +9,7 @@ class BackgroundCoordinateBoundsTest {
     @Test fun invalidBoundsKeepTheAcceptedReceiptAndItsTargetFacts() {
         val receipt = BackgroundCoordinateImage.Receipt("same-nonce", 48, 48)
         val risk = BackgroundCoordinateTarget.from(2, VisualBounds(20, 20, 30, 30),
-            VisualBounds(0, 0, 48, 48), "支付", null, null, null)!!
+            VisualBounds(0, 0, 48, 48), "Pay", null, null, null)!!
         val invalid = listOf(
             BackgroundCoordinateRequest(receipt.nonce, "tap", 48, 1),
             BackgroundCoordinateRequest(receipt.nonce, "tap", 1, 48),

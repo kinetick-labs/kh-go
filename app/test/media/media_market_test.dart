@@ -61,7 +61,7 @@ void main() {
     await pump(tester);
     final container = ProviderScope.containerOf(tester.element(find.byType(MediaInstallPrompt)));
     expect(container.read(mediaPluginProvider), MediaPluginState.installable);
-    await tester.tap(find.text('在此主机上安装'));
+    await tester.tap(find.text('Install on this host'));
     await tester.pumpAndSettle();
     expect(carrier.argsOf('pluginManager/installBundle').single['spec'], '@dsh-go/media@0.2.0');
   });
@@ -69,24 +69,24 @@ void main() {
   testWidgets('media settings still offers installation when no plugin serves settings', (tester) async {
     await pump(tester, settings: true);
     expect(find.byType(MediaInstallPrompt), findsOneWidget);
-    await tester.tap(find.text('在此主机上安装'));
+    await tester.tap(find.text('Install on this host'));
     await tester.pumpAndSettle();
     expect(carrier.argsOf('pluginManager/installBundle').single['spec'], '@dsh-go/media@0.2.0');
   });
 
   testWidgets('an old app reaches the detail with a disabled install action', (tester) async {
     await pump(tester, appVersion: '1.0.1');
-    await tester.tap(find.text('在此主机上安装'));
+    await tester.tap(find.text('Install on this host'));
     await tester.pumpAndSettle();
     expect(find.byType(MarketPluginSheet), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '需要 KH Go 1.0.2 或更高版本')).onPressed, isNull);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Requires KH Go 1.0.2 or later')).onPressed, isNull);
     expect(carrier.argsOf('pluginManager/installBundle'), isEmpty);
   });
 
   testWidgets('a disabled installed media plugin opens management without reinstalling', (tester) async {
     carrier.handlers['pluginManager/listBundles'] = (_) => [bundleJson('@dsh-go/media', enabled: false)];
     await pump(tester);
-    await tester.tap(find.text('在此主机上安装'));
+    await tester.tap(find.text('Install on this host'));
     await tester.pumpAndSettle();
     expect(find.byType(PluginsScreen), findsOneWidget);
     expect(carrier.argsOf('pluginManager/installBundle'), isEmpty);

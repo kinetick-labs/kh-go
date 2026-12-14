@@ -37,7 +37,7 @@ async function run({ ToolRuntime, NativeToolRegistry }) {
         properties: { type: { type: 'string', const: 'text', required: true }, text: { type: 'string', required: true } } } },
       render: (_args, value) => value,
     },
-    execute: async () => [{ type: 'text', text: 'original behavior 中文' }] }));
+    execute: async () => [{ type: 'text', text: 'original behavior Chinese' }] }));
   const session = await createSession(ctx, 'platform-session', { cwd: process.cwd() });
   const agent = { id: session.id, ctx, session, inject() {} };
   const calls = [{ type: 'tool-call', id: 'call', name: 'echo', arguments: '{}' }];
@@ -48,7 +48,7 @@ async function run({ ToolRuntime, NativeToolRegistry }) {
       calls, signal: new AbortController().signal, agent, log: { turn: 1, step: 1 }, maxParallelToolCalls: 2,
     }));
     assert.equal(result.results.length, 1);
-    assert.equal(result.results[0].result.content[0].text, 'original behavior 中文');
+    assert.equal(result.results[0].result.content[0].text, 'original behavior Chinese');
     assert.equal(events.filter(event => event.type === 'tool/call').length, 1);
     assert.equal(events.filter(event => event.type === 'tool/result').length, 1);
     return normalized(events);

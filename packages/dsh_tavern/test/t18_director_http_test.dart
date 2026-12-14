@@ -27,9 +27,9 @@ void main() {
     expect(h.config.model, isNot('deepseek-flash'));
     final before = (await h.engine.path(h.chatId)).map((node) => node.nodeId).toList();
     final output = _output(
-      notes: '秘密：海🐋',
+      notes: 'Secret: Sea🐋',
       events: [
-        {'name': '灯光', 'data': '只是待处理提案'},
+        {'name': 'Lighting', 'data': 'Just a pending proposal'},
       ],
     );
     h.json(
@@ -69,7 +69,7 @@ void main() {
     expect(events, hasLength(1));
     expect(events.single.runId, run.id);
     expect(events.single.status, 'pending');
-    expect(events.single.name, '灯光');
+    expect(events.single.name, 'Lighting');
     final saved = _saved(h, run.id);
     expect(saved['usage'], isA<String>());
     expect(saved['result_json'], isNot(contains('DISCARDED_HELPER_TEXT')));
@@ -319,12 +319,12 @@ Json _input(Json request) => _map(jsonDecode(_rows(request['messages']).last['co
 
 Json _output({String notes = 'structured planning', List<Json> events = const []}) => {
   'notes': notes,
-  'beat': '远处亮起一盏灯。',
+  'beat': 'A light turns on in the distance.',
   'prefetch': <Object?>[],
   'suggestions': [
-    {'text': '观察灯光', 'risk': '可能暴露位置'},
-    {'text': '原地等待', 'risk': ''},
-    {'text': '询问同伴', 'risk': '需要时间'},
+    {'text': 'Observe lights', 'risk': 'May expose location'},
+    {'text': 'Wait in place', 'risk': ''},
+    {'text': 'Ask companion', 'risk': 'Need time'},
   ],
   'events': events,
 };

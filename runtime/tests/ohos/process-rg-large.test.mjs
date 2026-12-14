@@ -14,7 +14,7 @@ const { default: OhSubprocessRuntime } = await import(new URL('index.mjs', proce
 const { executeRg } = await import(new URL('rg.mjs', processRoot));
 const { createFilesystem } = await import(new URL('filesystem.mjs', processRoot));
 const { VirtualSubprocessRuntime } = await import(new URL('runtime.mjs', processRoot));
-assert.ok(process.env.OHOS_TEST_PROCESS_PREFIX, '需要固定的 OHOS DSH prefix');
+assert.ok(process.env.OHOS_TEST_PROCESS_PREFIX, 'Requires a fixed OHOS KH Go prefix');
 const require = createRequire(join(resolve(process.env.OHOS_TEST_PROCESS_PREFIX), 'package.json'));
 const load = name => import(pathToFileURL(require.resolve('@deepseek-ai/' + name)));
 const [search, { Context }, { SystemPrompt }, { ToolRuntime }, nativeRegistry, { SessionProjectionRegistry },
@@ -58,12 +58,12 @@ async function worker(args) {
   const handle = runtime.spawn({ argv: ['rg', ...args], cwd: work, graceMs: 100, stdio: { stdin: 'ignore', stdout: { maxBytes: outputLimit }, stderr: { maxBytes: 1024 * 1024 } } });
   const timer = setTimeout(() => handle.terminate(), 30000);
   const done = await handle.done.finally(() => clearTimeout(timer));
-  assert.equal(done.signal, null, '必须由 rg 正常结束，不能把超时/worker 崩溃当作 exit 2');
+  assert.equal(done.signal, null, 'rg must exit normally; a timeout/worker crash must not be treated as exit 2');
   assert.equal(runtime.live.size, 0);
   return { ...done, stdout: handle.collected.stdout.readFrom(0).text, stderr: handle.collected.stderr.readFrom(0).text };
 }
 
-test('每个显式 JSON 文本文件只从真实受限 FS 读取一次', async () => {
+test('Each explicit JSON text file is read only once from the real restricted FS', async () => {
   await writeFile(join(work, 'one.txt'), 'abc\n'); await writeFile(join(work, 'two.txt'), 'abc\n');
   const result = await direct(['--json', '--regexp=abc', '--', 'one.txt', 'two.txt']);
   assert.equal(result.exitCode, 0, result.stderr);
@@ -71,18 +71,18 @@ test('每个显式 JSON 文本文件只从真实受限 FS 读取一次', async (
   assert.equal(matches(result.stdout).length, 2);
 });
 
-test('默认显式二进制仍明确 exit 2，--text 单次读取并保留 NUL', async () => {
+test('Default explicit binary still exits 2 explicitly; --text reads once and preserves NUL', async () => {
   await writeFile(join(work, 'binary.txt'), 'abc\0tail\n');
   const args = ['--json', '--regexp=abc', '--', 'binary.txt'];
   const binary = await direct(args);
-  assert.equal(binary.exitCode, 2); assert.match(binary.stderr, /默认二进制/); assert.equal(binary.stdout, '');
+  assert.equal(binary.exitCode, 2); assert.match(binary.stderr, /default binary/); assert.equal(binary.stdout, '');
   assert.deepEqual(binary.reads, ['binary.txt']);
   const text = await direct(['--text', ...args]);
   assert.equal(text.exitCode, 0, text.stderr); assert.deepEqual(text.reads, ['binary.txt']);
   assert.equal(matches(text.stdout)[0].lines.text, 'abc\0tail\n');
 });
 
-test('目录选择的二进制仍跳过，普通文件各读取一次', async () => {
+test('Binaries selected from the directory are still skipped; regular files are each read once', async () => {
   await mkdir(join(work, 'directory'));
   await writeFile(join(work, 'directory/a.txt'), 'abc\n'); await writeFile(join(work, 'directory/b.txt'), 'abc\0\n');
   const result = await direct(['--json', '--regexp=abc', '--', 'directory']);
@@ -91,26 +91,26 @@ test('目录选择的二进制仍跳过，普通文件各读取一次', async ()
   assert.deepEqual(matches(result.stdout).map(item => item.path.text), ['directory/a.txt']);
 });
 
-test('非零 byteOffset 的 Uint8Array 保留 UTF-8、BOM、CRLF 与字节坐标', async () => {
-  await writeFile(join(work, 'view.txt'), '\uFEFF中\uFEFFé\r\n😀\uFEFFé');
+test('Uint8Array with non-zero byteOffset preserves UTF-8, BOM, CRLF, and byte offsets', async () => {
+  await writeFile(join(work, 'view.txt'), '\uFEFFmiddle\uFEFFé\r\n😀\uFEFFé');
   const result = await direct(['--json', '--regexp=\uFEFFé', '--', 'view.txt'], { paddedView: true });
   assert.equal(result.exitCode, 0, result.stderr); assert.deepEqual(result.reads, ['view.txt']);
   assert.deepEqual(matches(result.stdout), [
-    { path: { text: 'view.txt' }, lines: { text: '中\uFEFFé\r\n' }, line_number: 1, absolute_offset: 0, submatches: [{ match: { text: '\uFEFFé' }, start: 3, end: 8 }] },
+    { path: { text: 'view.txt' }, lines: { text: 'Middle\uFEFFé\r\n' }, line_number: 1, absolute_offset: 0, submatches: [{ match: { text: '\uFEFFé' }, start: 3, end: 8 }] },
     { path: { text: 'view.txt' }, lines: { text: '😀\uFEFFé' }, line_number: 2, absolute_offset: 10, submatches: [{ match: { text: '\uFEFFé' }, start: 4, end: 9 }] },
   ]);
 });
 
-test('非法 UTF-8 保持 exit 2，不能被替换字符静默搜索', async () => {
+test('Illegal UTF-8 keeps exit 2 and must not be silently searched as replacement characters', async () => {
   for (const [index, bytes] of [[0x80], [0xc0, 0xaf], [0xed, 0xa0, 0x80], [0xf4, 0x90, 0x80, 0x80]].entries()) {
     const path = `invalid-${index}.txt`; await writeFile(join(work, path), Buffer.from(bytes));
     const result = await direct(['--json', '--regexp=.', '--', path]);
-    assert.equal(result.exitCode, 2); assert.match(result.stderr, /非 UTF-8/); assert.equal(result.stdout, '');
+    assert.equal(result.exitCode, 2); assert.match(result.stderr, /non-UTF-8/); assert.equal(result.stdout, '');
     assert.deepEqual(result.reads, [path]);
   }
 });
 
-test('48 MiB 单行同一反例返回 exit 2，随后 worker 任务仍可正常运行', async () => {
+test('A single 48 MiB line returns exit 2 for the same counterexample, and worker jobs can still run normally afterward', async () => {
   const path = join(work, 'huge.txt');
   const input = Buffer.alloc(48 * 1024 * 1024, 0x61);
   assert.equal(createHash('sha256').update(input).digest('hex'), 'fcaf3b489c7a30d4914c93ef4cb4cb7e5e59acd52a68285effc8ab9f1d793d92');
@@ -124,7 +124,7 @@ test('48 MiB 单行同一反例返回 exit 2，随后 worker 任务仍可正常�
   } finally { await rm(path, { force: true }); }
 });
 
-test('恰好 4 MiB 的命中行完整返回，输出预算仍为 64 MiB', async () => {
+test('A matching line of exactly 4 MiB is returned in full; the output budget remains 64 MiB', async () => {
   const text = 'a'.repeat(limit); await writeFile(join(work, 'at-limit.txt'), text);
   const result = await worker(['--json', '--regexp=^a', '--', 'at-limit.txt']);
   assert.equal(result.exitCode, 0, result.stderr);
@@ -133,13 +133,13 @@ test('恰好 4 MiB 的命中行完整返回，输出预算仍为 64 MiB', async 
   assert.deepEqual(item.submatches, [{ match: { text: 'a' }, start: 0, end: 1 }]);
 });
 
-test('超过预算一字节的未命中行也是 exit 2，不能伪装 noMatches', async () => {
+test('A non-matching line one byte over budget is also exit 2; it must not masquerade as noMatches', async () => {
   await writeFile(join(work, 'over-limit.txt'), 'a'.repeat(limit + 1));
   const result = await worker(['--json', '--regexp=z', '--', 'over-limit.txt']);
   assert.equal(result.exitCode, 2); assert.equal(result.stdout, ''); assert.match(result.stderr, /4194305/);
 });
 
-test('行预算排除 LF 与文件首 BOM，包含 CR；后续超长行不输出半份结果', async () => {
+test('Line budget excludes LF and a leading BOM, includes CR; subsequent overlong lines do not output partial results', async () => {
   await writeFile(join(work, 'crlf.txt'), '\uFEFF' + 'a'.repeat(limit - 1) + '\r\n');
   const accepted = await worker(['--json', '--regexp=^a', '--', 'crlf.txt']);
   assert.equal(accepted.exitCode, 0, accepted.stderr);
@@ -147,20 +147,20 @@ test('行预算排除 LF 与文件首 BOM，包含 CR；后续超长行不输出
   await writeFile(join(work, 'crlf.txt'), '\uFEFFabc\n' + 'a'.repeat(limit) + '\r\n');
   const rejected = await worker(['--json', '--regexp=a', '--', 'crlf.txt']);
   assert.equal(rejected.exitCode, 2); assert.equal(rejected.stdout, '');
-  assert.match(rejected.stderr, /第 2 行为 4194305 字节/);
+  assert.match(rejected.stderr, /line 2 is 4194305 bytes/);
 });
 
-test('字节预算不按 Unicode 字符数计量', async () => {
-  const text = '中'.repeat(Math.floor(limit / 3)) + 'a';
+test('Byte budget is not measured in Unicode character count', async () => {
+  const text = 'middle'.repeat(Math.floor(limit / 3)) + 'a';
   assert.equal(Buffer.byteLength(text), limit);
   await writeFile(join(work, 'unicode-limit.txt'), text);
-  const result = await worker(['--json', '--regexp=^中', '--', 'unicode-limit.txt']);
+  const result = await worker(['--json', '--regexp=^middle', '--', 'unicode-limit.txt']);
   assert.equal(result.exitCode, 0, result.stderr);
   const [item] = matches(result.stdout); assert.equal(item.lines.text, text);
-  assert.deepEqual(item.submatches, [{ match: { text: '中' }, start: 0, end: 3 }]);
+  assert.deepEqual(item.submatches, [{ match: { text: 'middle' }, start: 0, end: 3 }]);
 });
 
-test('超过 4 MiB 的整个文件仍可搜索，只限制单行而非文件或输出', async () => {
+test('An entire file over 4 MiB can still be searched; only a single line is limited, not the file or output', async () => {
   const line = 'a'.repeat(2 * 1024 * 1024) + '\n';
   await writeFile(join(work, 'many-lines.txt'), line.repeat(3));
   const result = await worker(['--json', '--regexp=^a', '--', 'many-lines.txt']);
@@ -171,7 +171,7 @@ test('超过 4 MiB 的整个文件仍可搜索，只限制单行而非文件或�
   assert.ok(records.every(item => item.lines.text === line));
 });
 
-test('真实 DSH 把超行预算传播为 SEARCH_FAILED', async t => {
+test('The real KH Go propagates the over-line budget as SEARCH_FAILED', async t => {
   const ctx = new Context();
   t.after(() => ctx.fiber.dispose());
   await installMemorySessions(ctx, load);
@@ -207,7 +207,7 @@ test('mixed UTF-8 search retains valid files around an unsupported file', async 
   const args = ['--json', '--regexp=needle', '--', folder];
   const result = await worker(args);
   assert.equal(result.exitCode, 2);
-  assert.match(result.stderr, /非 UTF-8/);
+  assert.match(result.stderr, /non-UTF-8/);
   assert.deepEqual(matches(result.stdout).map(row => row.path.text).sort(), [folder+'/a-valid.txt', folder+'/z-valid.txt']);
 });
 
@@ -236,7 +236,7 @@ test('mixed UTF-8 public grep preserves results with an incomplete diagnostic', 
   const raw=await search.runRipgrep(ctx,{agent,signal},'grep',search.buildGrepCommand(args),outputLimit,200,10000);
   const batch=await ctx.tools.execute({calls:[{id:id+'-grep',name:'grep',arguments:JSON.stringify(args)}],agent,signal});
   const result=batch.results[0].result;
-  assert.equal(raw.exitCode,2);assert.match(raw.stderr,/非 UTF-8/);
+  assert.equal(raw.exitCode,2);assert.match(raw.stderr,/non-UTF-8/);
   assert.equal(search.parseGrepMatches(raw.stdout).length,2);
   assert.equal(result.isError,false);
   assert.match(result.value.incomplete,/mixed-public\/m-invalid.txt/);
@@ -253,7 +253,7 @@ test('mixed explicit binary rejection keeps neighboring files and the text opt-i
   await writeFile(join(work, paths[2]), 'needle last\n');
   const args = ['--json', '--regexp=needle', '--', ...paths];
   const rejected = await direct(args);
-  assert.equal(rejected.exitCode, 2); assert.match(rejected.stderr, /mixed-binary\/binary.txt.*默认二进制/);
+  assert.equal(rejected.exitCode, 2); assert.match(rejected.stderr, /mixed-binary\/binary.txt.*default binary/);
   assert.deepEqual(matches(rejected.stdout).map(row => row.path.text), [paths[0], paths[2]]);
   assert.deepEqual(rejected.reads, paths);
   const text = await direct(['--text', ...args]);
@@ -274,13 +274,13 @@ test('mixed overlong file retracts its rows and budget while preserving other fi
   const incomplete = await direct([...args, ...paths], { maxOutputSize });
   assert.equal(incomplete.exitCode, 2);
   assert.equal(incomplete.stdout, complete.stdout, 'rejected rows must not consume the remaining output budget');
-  assert.match(incomplete.stderr, /mixed-overlong\/overlong.txt.*第 2 行为 4194305 字节/);
+  assert.match(incomplete.stderr, /mixed-overlong\/overlong.txt.*line 2 is 4194305 bytes/);
   assert.deepEqual(incomplete.reads, paths);
   const alone = await direct([...args, paths[1]], { maxOutputSize });
   assert.equal(alone.exitCode, 2); assert.equal(alone.stdout, '', 'a rejected file contributes no partial rows');
   const globalLimit = await direct([...args, paths[0], paths[2]], { maxOutputSize: maxOutputSize - 1 });
   assert.equal(globalLimit.exitCode, 2); assert.equal(globalLimit.stdout, '');
-  assert.match(globalLimit.stderr, /JSON 输出超过解释器上限/);
+  assert.match(globalLimit.stderr, /JSON output exceeds interpreter limit/);
 });
 
 test('literal-path: JSON Worker search preserves a newline-containing filename', async () => {
@@ -339,7 +339,7 @@ test('literal-path: delegated text search keeps its newline-path refusal', async
   const result = await worker(['--regexp=needle', '--', path]);
   assert.equal(result.exitCode, 2);
   assert.equal(result.stdout, '');
-  assert.match(result.stderr, /含换行符的搜索路径/);
+  assert.match(result.stderr, /search path containing newline/);
 });
 
 test('JSON input roots retain readable files around missing and denied paths in rg and bash', async () => {
@@ -405,7 +405,7 @@ test('JSON input roots preserve fatal output and match-count budgets', async () 
   });
   const complete = await run({}); assert.equal(complete.exitCode, 0, complete.stderr);
   const firstRecordBytes = Buffer.byteLength(complete.stdout.split('\n')[0]) + 1;
-  for (const [limits, diagnostic] of [[{ maxOutputSize: firstRecordBytes }, /JSON 输出超过/], [{ maxArrayElements: 1 }, /单行匹配数超过/]]) {
+  for (const [limits, diagnostic] of [[{ maxOutputSize: firstRecordBytes }, /JSON output exceeds/], [{ maxArrayElements: 1 }, /single-line match count exceeds/]]) {
     const result = await run(limits);
     assert.equal(result.exitCode, 2); assert.equal(result.stdout, ''); assert.match(result.stderr, diagnostic);
   }

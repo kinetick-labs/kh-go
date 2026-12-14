@@ -1,4 +1,4 @@
-// The real open bridge on a model of DSH Web's settings dialog. The model
+// The real open bridge on a model of KH Go Web's settings dialog. The model
 // only renders controls and records clicks/current state; it does not choose
 // section names. Needs node on PATH; skipped without it.
 import 'dart:convert';
@@ -13,11 +13,11 @@ String? _node() {
   return null;
 }
 
-const _general = {'id': 'general', 'label': '通用设置'};
+const _general = {'id': 'general', 'label': 'General settings'};
 const _memo = {'id': 'memo', 'label': 'Memo'};
 const _openMemo = {
   'settings': 'memo',
-  'settingsLabels': ['备忘', 'Memo'],
+  'settingsLabels': ['Memo', 'Memo'],
 };
 
 void main() {
@@ -92,7 +92,7 @@ void main() {
       final out = await page({
         'open': {'settings': true},
         'sections': [
-          {'id': 'account', 'label': '账号与余额'},
+          {'id': 'account', 'label': 'Account & Balance'},
           _general,
         ],
       });
@@ -104,7 +104,7 @@ void main() {
       final out = await page({
         'open': {'settings': 'general'},
         'sections': [
-          {'id': 'account', 'label': '账号与余额'},
+          {'id': 'account', 'label': 'Account & Balance'},
           _general,
         ],
       });
@@ -124,7 +124,7 @@ void main() {
   });
 
   group('the section name', () {
-    for (final label in ['备忘', 'Memo']) {
+    for (final label in ['Memo', 'Memo']) {
       test('an arbitrary third-party id by its registered name $label', () async {
         final out = await page({
           'sections': [
@@ -161,10 +161,10 @@ void main() {
         'sections': [
           _general,
           {'id': 'old-name-owner', 'label': 'Memo'},
-          {'id': 'memo', 'label': '当前备忘'},
+          {'id': 'memo', 'label': 'Current memo'},
         ],
         'occupants': [
-          {'cell': 'memo', 'label': '当前备忘', 'active': true},
+          {'cell': 'memo', 'label': 'Current memo', 'active': true},
         ],
       });
       landed(out, 'memo');

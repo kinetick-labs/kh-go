@@ -16,7 +16,7 @@ final stateOrigin = Uri.parse('https://workshop.example');
 final otherStateOrigin = Uri.parse('https://other-workshop.example');
 
 WorkshopEntry stateEntry({String kind = 'pet', String id = 'cat', String version = '2.0.0',
-  String minApp = '1.0.0', String author = 'Author', String zh = '小猫', String en = 'Cat',
+  String minApp = '1.0.0', String author = 'Author', String zh = 'Little Cat', String en = 'Cat',
   List<String> blocked = const []}) {
   final hash = 'a' * 64;
   return WorkshopEntry.fromJson({

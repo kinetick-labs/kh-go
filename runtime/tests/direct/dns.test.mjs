@@ -82,7 +82,7 @@ test('real c-ares A/AAAA, all/order, IP literal, hosts and IDNA', async (t) => {
   assert.deepEqual(await adapter.promiseLookup('127.0.0.4', { family: 6 }), { address: '127.0.0.4', family: 4 });
   assert.deepEqual(await adapter.promiseLookup('fixture.local', { family: 6 }), { address: '::1', family: 6 });
   assert(!udp.queries.some((query) => query.name === 'fixture.local'));
-  await adapter.promiseLookup('例子.test', { family: 4 });
+  await adapter.promiseLookup('example.test', { family: 4 });
   assert(udp.queries.some((query) => query.name === 'xn--fsqu00a.test'));
 });
 

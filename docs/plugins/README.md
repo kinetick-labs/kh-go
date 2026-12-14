@@ -6,7 +6,7 @@ Create, validate, install and publish a plugin from an empty directory: [From ze
 
 [Chinese](../README.md)
 
-The dsh-go app can show a DSH plugin's content with native UI: tool results as cards, capsules above the composer, items in a reply's menu, a status strip and panels. The plugin stays an ordinary DSH plugin (an npm package whose logic runs in the engine); it only hands the app a **declaration** and some **JSON views**. The app draws them with its own components and never runs plugin code.
+The dsh-go app can show a KH Go plugin's content with native UI: tool results as cards, capsules above the composer, items in a reply's menu, a status strip and panels. The plugin stays an ordinary KH Go plugin (an npm package whose logic runs in the engine); it only hands the app a **declaration** and some **JSON views**. The app draws them with its own components and never runs plugin code.
 
 | You want | You write | Read |
 |---|---|---|

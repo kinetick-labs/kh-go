@@ -44,11 +44,11 @@ test('Directory browser accepts App guest shortcuts and returned physical paths 
   assert.deepEqual(level.entries.map(row => row.name), ['a', 'b']);
   assert.equal(level.truncated, true, 'the native maxEntries config remains effective');
   assert.equal((await capability.list(level.path)).path, parent);
-  const created = await capability.createDirectory('/root/workspace', '资料 space');
-  assert.equal(created, join(parent, '资料 space'));
+  const created = await capability.createDirectory('/root/workspace', 'Info space');
+  assert.equal(created, join(parent, 'Info space'));
   assert.equal((await stat(created)).isDirectory(), true);
   assert.equal((await capability.list(created)).path, created);
-  await assert.rejects(capability.createDirectory(parent, '资料 space'), { code: 'directory-exists' });
+  await assert.rejects(capability.createDirectory(parent, 'Info space'), { code: 'directory-exists' });
   await assert.rejects(capability.list('relative'), { code: 'directory-unreadable' });
   const reason = new Error('caller left the directory browser');
   await assert.rejects(capability.list(parent, AbortSignal.abort(reason)), error => error === reason);

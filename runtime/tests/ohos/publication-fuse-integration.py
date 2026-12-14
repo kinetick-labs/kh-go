@@ -242,7 +242,7 @@ def main():
         for name in ('dsh-attachment-local', 'dsh-session-persistence-jsonl'):
             assert digest(Path(inputs[name]['path']).read_bytes()) == inputs[name]['sha256']
     result = {'passed': sum(row['passed'] for row in rows), 'failed': sum(not row['passed'] for row in rows), 'skipped': 0}
-    report = {'schema': 1, 'inputs': inputs, 'mode': args.mode, 'scope': 'Actual locked DSH entry bootstrap + production unified preload + real providers before CLI main; Linux real SIGKILL/native rename. Not complete App/HTTP/target ABI/seccomp/power-loss proof.',
+    report = {'schema': 1, 'inputs': inputs, 'mode': args.mode, 'scope': 'Actual locked KH Go entry bootstrap + production unified preload + real providers before CLI main; Linux real SIGKILL/native rename. Not complete App/HTTP/target ABI/seccomp/power-loss proof.',
               'parentCreatesFuseState': False, 'parentSuppliesReceipt': False,
               'parentRecoversOrDeletesTempBeforeAssertions': False,
               'versionFixtures': {'getter': 'getSystemBuildIdentity', 'A': version_a, 'B': version_b, 'source': 'explicit test-only native member wrapper, not a production environment override'},

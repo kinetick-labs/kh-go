@@ -299,7 +299,7 @@ class _Room {
 
   /// Auxiliary traffic is recorded independently from session/prompt.
   final asked = <Map<String, Object?>>[];
-  String reply = '嗯，我在。';
+  String reply = 'Mm, I’m here.';
 
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 6; i++) {
@@ -432,8 +432,8 @@ void main() {
     await room.open(tester);
     final commit = room.client.releaseCommit = Completer<void>();
     try {
-      await room.say(tester, '看看文件');
-      expect(tester.widget<CompanionSpeech>(find.byType(CompanionSpeech)).text, '找到文件了。');
+      await room.say(tester, 'Look at the file');
+      expect(tester.widget<CompanionSpeech>(find.byType(CompanionSpeech)).text, 'Found the file.');
       expect(room.actions.where((action) => action == 'nod'), hasLength(1));
       final session = room.client.prompts.single.session;
       final ask = find.byType(CompanionAsk);
@@ -459,7 +459,7 @@ void main() {
       await room.settle(tester);
       await tester.pump(const Duration(milliseconds: 500));
       final log = tester.widget<CompanionLog>(find.byType(CompanionLog));
-      expect(log.entries.map((e) => e.text), ['看看文件', '找到文件了。', '里面有三行。']);
+      expect(log.entries.map((e) => e.text), ['Look at the file', 'Found the file.', 'There are three lines inside.']);
     } finally {
       if (!commit.isCompleted) commit.complete();
       await room.close(tester);
@@ -468,10 +468,10 @@ void main() {
 
   testWidgets('two full room turns keep one session and present only their own marks', (tester) async {
     final room = _Room(root);
-    const first = '今天散步看到一片落叶。';
-    const second = '你呢？';
-    const firstReply = '[表情:开心]我也喜欢落叶。';
-    const secondReply = '[动作:点头]今天的阳光很暖。';
+    const first = 'I saw a fallen leaf while walking today.';
+    const second = 'What about you?';
+    const firstReply = '[Expression: happy] I like fallen leaves too.';
+    const secondReply = '[Action: nod] The sunshine is warm today.';
     room.client.scriptedWords.addAll({first: firstReply, second: secondReply});
     await room.open(tester);
     try {
@@ -479,10 +479,10 @@ void main() {
       room.emotions.clear();
       room.actions.clear();
       await room.say(tester, first);
-      expect(tester.widget<CompanionSpeech>(find.byType(CompanionSpeech)).text, '我也喜欢落叶。');
+      expect(tester.widget<CompanionSpeech>(find.byType(CompanionSpeech)).text, 'I like fallen leaves too.');
       expect(room.emotions.where((name) => name == 'happy'), hasLength(1));
       await room.say(tester, second);
-      expect(tester.widget<CompanionSpeech>(find.byType(CompanionSpeech)).text, '今天的阳光很暖。');
+      expect(tester.widget<CompanionSpeech>(find.byType(CompanionSpeech)).text, 'The sunshine is warm today.');
       expect(room.emotions.where((name) => name == 'happy'), hasLength(1));
       expect(room.actions.where((name) => name == 'nod'), hasLength(1));
       final prompts = room.client.prompts;
@@ -500,15 +500,15 @@ void main() {
 
   testWidgets('Android assistant shares the page with exactly one full room request', (tester) async {
     final room = _Room(root);
-    const page = '列车将在九点到站。';
+    const page = 'The train will arrive at nine.';
     await room.open(tester, page: page);
     try {
-      await room.say(tester, '几点到站？');
-      expect(room.client.prompts.single.text, '几点到站？');
+      await room.say(tester, 'What time does it arrive?');
+      expect(room.client.prompts.single.text, 'What time does it arrive?');
       final first = room.bridge.prepared.single;
       expect(first['requestId'], room.client.prompts.single.requestId);
       expect(first['deviceContext'], containsPair('selectedPage', page));
-      await room.say(tester, '谢谢');
+      await room.say(tester, 'Thanks');
       expect(room.client.prompts.last.session, room.client.prompts.first.session);
       expect(room.bridge.prepared.last['deviceContext'] as Map, isNot(contains('selectedPage')));
       expect(room.asked, isEmpty);
@@ -523,7 +523,7 @@ void main() {
     final room = _Room(root);
     await room.open(tester);
     try {
-      const raw = ' 这次请保留原文 ';
+      const raw = 'Please keep the original text this time';
       room.client.dropNext = true;
       await room.say(tester, raw);
       final first = room.client.prompts.single;
@@ -545,7 +545,7 @@ void main() {
     final room = _Room(root);
     await room.open(tester);
     try {
-      const raw = '核对这次请求';
+      const raw = 'Check this request';
       room.client.dropNext = true;
       await room.say(tester, raw);
       final first = room.client.prompts.single;
@@ -555,8 +555,8 @@ void main() {
       await room.say(tester, raw);
       expect(room.client.prompts, [first]); // The retry consumed the existing receipt.
       expect(room.asked, isEmpty);
-      expect(room.memory.store.messages().where((r) => r['role'] == 'assistant').single['text'], '会话回复');
-      expect(tester.widget<CompanionSpeech>(find.byType(CompanionSpeech)).text, '会话回复');
+      expect(room.memory.store.messages().where((r) => r['role'] == 'assistant').single['text'], 'Conversation reply');
+      expect(tester.widget<CompanionSpeech>(find.byType(CompanionSpeech)).text, 'Conversation reply');
     } finally {
       await room.close(tester);
     }
@@ -569,7 +569,7 @@ void main() {
     await room.open(tester);
     try {
       final echo = room.client.releaseEcho = Completer<void>();
-      await room.say(tester, '等我的工具回合');
+      await room.say(tester, 'Wait for my tool turn');
       expect(room.client.prompts, hasLength(1));
       await tester.tap(find.byIcon(AppIcons.stopGenerating).first);
       await room.settle(tester);
@@ -596,18 +596,18 @@ void main() {
         reason: 'a finished host migration must release its shared Future and allow a fresh complete read',
       );
       room.memory.store.saveManual(
-        const CompanionMemory(id: '55555555-5555-4555-8555-555555555555', text: '喜欢淡茶'),
+        const CompanionMemory(id: '55555555-5555-4555-8555-555555555555', text: 'Likes light tea'),
         expectedRowRev: null,
         currentValueChange: true,
         realityKnown: true,
       );
-      await room.say(tester, '想喝什么');
+      await room.say(tester, 'What do you want to drink?');
       expect(room.asked, isEmpty);
-      expect(room.client.prompts.single.text, '想喝什么');
+      expect(room.client.prompts.single.text, 'What do you want to drink?');
       expect(room.bridge.prepared.single.containsKey('phoneMemory'), isFalse);
-      expect(find.textContaining('这次聊天用不上她已经记住的事'), findsNothing);
-      expect(room.memory.store.cards().single['text'], '喜欢淡茶');
-      expect(room.memory.store.messages().where((row) => row['role'] == 'user').single['text'], '想喝什么');
+      expect(find.textContaining('This chat doesn’t need what she has already remembered'), findsNothing);
+      expect(room.memory.store.cards().single['text'], 'Likes light tea');
+      expect(room.memory.store.messages().where((row) => row['role'] == 'user').single['text'], 'What do you want to drink?');
       expect(room.bridge.binds, isEmpty, reason: 'unsupported phone context must not silently enable legacy recall');
     } finally {
       await room.close(tester);
@@ -636,8 +636,8 @@ void main() {
           expect(stored.containsKey('local:${HostRef.local.id}'), failed);
           await tester.tap(find.byIcon(AppIcons.more));
           await tester.pumpAndSettle();
-          expect(find.text('完整模式里自动想起记忆'), findsNothing);
-          expect(find.text('她记得的事'), findsOneWidget);
+          expect(find.text('Automatically recall memories in full mode'), findsNothing);
+          expect(find.text('Things she remembers'), findsOneWidget);
         } finally {
           await room.close(tester);
         }

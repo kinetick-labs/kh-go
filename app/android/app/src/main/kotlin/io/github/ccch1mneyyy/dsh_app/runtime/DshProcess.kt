@@ -145,7 +145,7 @@ class DshProcess(
         var bindsPlaced = false
         var profileSelected = false
         // Only overlays successfully prepared for this launch; cleanup may leave an old file behind.
-        // Also require the file in place (a missing --patch file stops DSH).
+        // Also require the file in place (a missing --patch file stops KH Go).
         var searchPending = !safe && searchOverlay && SessionSearchGuest.file(rootfs).isFile
         // Subscription sign-in: the same rule for the auth bridge overlay.
         var authPending = !safe && authOverlay && AppAuthGuest.file(rootfs).isFile
@@ -347,7 +347,7 @@ class DshProcess(
     }
 
     /**
-     * proot ignores SIGTERM, so stop DSH itself first (pid file written by the launch
+     * proot ignores SIGTERM, so stop KH Go itself first (pid file written by the launch
      * command), then SIGQUIT proot, which kills every remaining tracee.
      */
     @Synchronized fun stop(expected: Boolean = true) {

@@ -4,8 +4,8 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-const options = { skip: !prefix && 'prepared DSH prefix required' };
-const text = '{"scene":"reading","quip":"汉🚲灯"}';
+const options = { skip: !prefix && 'prepared KH Go prefix required' };
+const text = '{"scene":"reading","quip":"Han🚲lamp"}';
 const model = {
   id: 'reader', name: 'Reader', api: 'anthropic-messages', provider: 'custom-fixture',
   baseUrl: 'https://model.invalid', input: ['text'], reasoning: false, contextWindow: 8192, maxTokens: 256,
@@ -32,7 +32,7 @@ async function read(body, cuts = []) {
   const { streamSimple } = await import(pathToFileURL(resolve(prefix,
     'node_modules/@earendil-works/pi-ai/dist/api/anthropic-messages.js')));
   let requests = 0;
-  const message = await streamSimple(model, { messages: [{ role: 'user', content: '读书', timestamp: 0 }] }, {
+  const message = await streamSimple(model, { messages: [{ role: 'user', content: 'Reading', timestamp: 0 }] }, {
     apiKey: 'offline', maxRetries: 0, fetch: async () => {
       requests++;
       const stream = new ReadableStream({ start(controller) {

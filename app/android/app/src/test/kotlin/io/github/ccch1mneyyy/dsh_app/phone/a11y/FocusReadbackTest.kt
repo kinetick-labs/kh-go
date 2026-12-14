@@ -9,7 +9,7 @@ import io.github.ccch1mneyyy.dsh_app.phone.a11y.FocusReadback.Sample
 class FocusReadbackTest {
     @Test fun emptyFieldAndEndWindowNeedNoInventedFieldBoundary() {
         assertEquals(Result(Kind.LOCAL_CONSISTENT, true), FocusReadback.compare(
-            Sample("", 0, 0, 0), Sample("甲", 1, 1, 0), "甲"))
+            Sample("", 0, 0, 0), Sample("A", 1, 1, 0), "A"))
         assertEquals(Result(Kind.LOCAL_CONSISTENT, true), FocusReadback.compare(
             Sample("abc", 3, 3, 100), Sample("X", 1, 1, 103), "X"))
         assertEquals(Result(Kind.LOCAL_CONSISTENT, false), FocusReadback.compare(
@@ -19,13 +19,13 @@ class FocusReadbackTest {
     @Test fun movedWindowsAndReverseSelectionUseUtf16Positions() {
         for ((start, end) in listOf(2 to 4, 4 to 2)) {
             assertEquals(Result(Kind.LOCAL_CONSISTENT, true), FocusReadback.compare(
-                Sample("甲乙AB丙丁", start, end, 100), Sample("乙😀丙", 3, 3, 101), "😀"))
+                Sample("A B AB C D", start, end, 100), Sample("B😀C", 3, 3, 101), "😀"))
         }
         assertEquals(Result(Kind.LOCAL_CONSISTENT, true), FocusReadback.compare(
-            Sample("A😀B", 3, 1, 0), Sample("A中B", 2, 2, 0), "中"))
+            Sample("A😀B", 3, 1, 0), Sample("A middle B", 2, 2, 0), "middle"))
         // The before window covers only a selected substring; after may extend to its left.
         assertEquals(Result(Kind.LOCAL_CONSISTENT, false), FocusReadback.compare(
-            Sample("AB", 0, 2, -1), Sample("前甲中乙后", 3, 3, -1), "中"))
+            Sample("AB", 0, 2, -1), Sample("Front A Middle B Back", 3, 3, -1), "middle"))
     }
 
     @Test fun insertionMustBeCompleteAndEveryObservedOverlapMustMatch() {
@@ -49,7 +49,7 @@ class FocusReadbackTest {
 
     @Test fun repeatedTextIsOnlyACurrentCaretShapeNotAUniquePositionProof() {
         assertEquals(Result(Kind.LOCAL_CONSISTENT, false), FocusReadback.compare(
-            Sample("甲AB乙甲AB乙", 1, 3, -1), Sample("甲中乙", 2, 2, -1), "中"))
+            Sample("AABBAABB", 1, 3, -1), Sample("A middle B", 2, 2, -1), "middle"))
         // No-op text is still locally consistent: consistency does not prove any action happened.
         assertEquals(Result(Kind.LOCAL_CONSISTENT, true), FocusReadback.compare(
             Sample("abc", 1, 2, 0), Sample("abc", 2, 2, 0), "b"))
@@ -64,7 +64,7 @@ class FocusReadbackTest {
             Sample("\uDE00a", 0, 0, 1), Sample("X\uDE00a", 1, 1, 1), "X").kind)
         // Window edges can contain halves outside the insertion and selection.
         assertEquals(Result(Kind.LOCAL_CONSISTENT, true), FocusReadback.compare(
-            Sample("\uDE00ab\uD83D", 2, 2, 1), Sample("\uDE00a中b\uD83D", 3, 3, 1), "中"))
+            Sample("\uDE00ab\uD83D", 2, 2, 1), Sample("\uDE00aChineseb\uD83D", 3, 3, 1), "middle"))
     }
 
     @Test fun combiningMarksAndZwjAreNotNormalizedOrCountedAsOneGlyph() {

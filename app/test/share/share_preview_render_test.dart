@@ -60,9 +60,9 @@ void main() {
   _preview('pictures', (tester) async {
     final p = await photos(tester);
     final answer = [
-      '这两张都是傍晚的逆光：天空过曝，前景偏暗。先看调整后的效果：',
+      'Both are backlit evening shots: the sky is overexposed and the foreground is dark. First look at the adjusted result:',
       dataImage(p[2]),
-      '曝光降了 0.7 档，阴影提亮 30%，色温往暖调了 300K。其余几种裁切也放在下面，挑一张喜欢的：',
+      'Exposure lowered by 0.7 stops, shadows lifted 30%, color temperature warmed by 300K. The other crops are below too; pick one you like:',
       [dataImage(p[3]), dataImage(p[4]), dataImage(p[5])].join('\n'),
     ].join('\n\n');
     for (final template in ShareTemplate.values) {
@@ -71,11 +71,11 @@ void main() {
         ShareCard(
           template: template,
           content: ShareContent(
-            title: '傍晚照片调色',
+            title: 'Evening photo color grading',
             sessionId: 's1',
             blocks: [
               const ShareQuestion(
-                '这两张拍得有点灰，帮我调一下',
+                'These two shots look a bit gray; help me adjust them',
                 images: [
                   ShareAttachmentImage(
                     ImageAttachment(attachmentId: 'p0', mediaType: 'image/png', width: 1200, height: 900),
@@ -88,10 +88,10 @@ void main() {
               ShareAnswer(shareMarkdown(answer, images: true)),
             ],
             model: 'deepseek-v4-pro',
-            stats: '1 分 08 秒 · 6 步',
+            stats: '1 min 08 sec · 6 steps',
             process: const [
-              ShareProcessItem('运行命令', 3, tool: 'bash'),
-              ShareProcessItem('查看文件', 2, tool: 'read_image'),
+              ShareProcessItem('Run command', 3, tool: 'bash'),
+              ShareProcessItem('View file', 2, tool: 'read_image'),
             ],
           ),
         ),
@@ -108,18 +108,18 @@ void main() {
       ShareCard(
         template: ShareTemplate.dark,
         content: ShareContent(
-          title: '旅行照片挑选',
+          title: 'Travel photo selection',
           sessionId: 's1',
           blocks: [
             const ShareQuestion(
-              '挑几张适合做封面的',
+              'Pick a few suitable for covers',
               images: [
                 ShareAttachmentImage(
                   ImageAttachment(attachmentId: 'p3', mediaType: 'image/png', width: 1000, height: 1000),
                 ),
               ],
             ),
-            ShareAnswer(shareMarkdown('这几张构图最稳：\n\n${[for (final b in p) dataImage(b)].join('\n')}', images: true)),
+            ShareAnswer(shareMarkdown('These compositions are the steadiest:\n\n${[for (final b in p) dataImage(b)].join('\n')}', images: true)),
           ],
           model: 'deepseek-v4-pro',
         ),
@@ -137,34 +137,34 @@ void main() {
         ShareCard(
           template: template,
           content: ShareContent(
-            title: '周末去杭州的安排',
+            title: 'Weekend plans for Hangzhou',
             sessionId: 's1',
             blocks: [
-              const ShareQuestion('周六一早出发，帮我排一下西湖一天的路线'),
+              const ShareQuestion('Setting off early Saturday morning; help me plan a one-day route around West Lake.'),
               ShareAnswer(
                 shareMarkdown(
-                  '按「北线 → 苏堤 → 南线」走，避开中午的人流：\n\n1. **07:30** 断桥看晨雾，沿白堤到孤山\n2. **10:00** 北山街喝咖啡，坐游船到三潭印月\n3. **13:30** 苏堤骑行，花港观鱼\n4. **17:00** 雷峰塔看日落',
+                  'Follow "North Line → Su Causeway → South Line", avoid the midday crowds:\n\n1. **07:30** Watch the morning mist at Broken Bridge, then walk along Bai Causeway to Solitary Hill\n2. **10:00** Coffee on Beishan Street, take a boat to Three Pools Mirroring the Moon\n3. **13:30** Cycle along Su Causeway, visit Viewing Fish at Flower Harbor\n4. **17:00** Sunset at Leifeng Pagoda',
                   images: true,
                 ),
               ),
               const ShareQuestion(
-                '拍了一张断桥的，帮我看看构图',
+                'I took a photo of the broken bridge; help me check the composition',
                 images: [
                   ShareAttachmentImage(
                     ImageAttachment(attachmentId: 'p0', mediaType: 'image/png', width: 1200, height: 900),
                   ),
                 ],
               ),
-              ShareAnswer(shareMarkdown('地平线压在三分线上，很稳。右侧的树枝可以裁掉一点，让桥成为唯一的主体：\n\n${dataImage(p[2])}', images: true)),
-              const ShareQuestion('晚上住哪儿方便？'),
-              const ShareAnswer('住**龙翔桥**附近：地铁一号线直达，步行到湖边十分钟，晚上吃饭的选择也多。'),
+              ShareAnswer(shareMarkdown('The horizon sits on the rule-of-thirds line, very stable. A bit of the branches on the right can be cropped out, making the bridge the sole subject:\n\n${dataImage(p[2])}', images: true)),
+              const ShareQuestion('Where is convenient to stay at night?'),
+              const ShareAnswer('Staying near **Longxiang Bridge**: direct on Metro Line 1, a ten-minute walk to the lake, and plenty of dinner options in the evening.'),
             ],
             model: 'deepseek-v4-pro',
-            stats: '3 分 42 秒 · 17 步',
+            stats: '3 min 42 sec · 17 steps',
             process: const [
-              ShareProcessItem('联网搜索', 6, tool: 'web_search'),
-              ShareProcessItem('打开网页', 4, tool: 'web_fetch'),
-              ShareProcessItem('运行命令', 1, tool: 'bash'),
+              ShareProcessItem('Web search', 6, tool: 'web_search'),
+              ShareProcessItem('Open webpage', 4, tool: 'web_fetch'),
+              ShareProcessItem('Run command', 1, tool: 'bash'),
             ],
           ),
         ),

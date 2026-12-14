@@ -21,7 +21,7 @@ import 'phone_skill_script_page.dart';
 import 'phone_skills_page.dart';
 import 'phone_widgets.dart';
 
-/// The five sections in the order DSH reads them, with their titles.
+/// The five sections in the order KH Go reads them, with their titles.
 List<(String, String Function(PhoneSkillSections))> skillSections(BuildContext context) {
   final l10n = context.l10n;
   return [
@@ -33,8 +33,8 @@ List<(String, String Function(PhoneSkillSections))> skillSections(BuildContext c
   ];
 }
 
-/// One skill (§6.3): what it is, how it has gone, its five sections as DSH
-/// reads them; 改一改, 在对话里用, 恢复上一版, 删除.
+/// One skill (§6.3): what it is, how it has gone, its five sections as KH Go
+/// reads them; edit, use in conversation, restore previous version, delete.
 class PhoneSkillDetailPage extends ConsumerStatefulWidget {
   const PhoneSkillDetailPage({super.key, required this.name});
 
@@ -226,7 +226,7 @@ class _SectionText extends StatelessWidget {
   );
 }
 
-/// The last few runs, oldest first: green 办成, red 不灵, grey 不算.
+/// The last few runs, oldest first: green succeeded, red failed, grey not counted.
 class _RecentDots extends StatelessWidget {
   const _RecentDots({required this.recent});
 
@@ -276,7 +276,7 @@ class _RecentDots extends StatelessWidget {
   }
 }
 
-/// 改一改 (§6.3): a skill's name, what it does, when to use it and its five
+/// Tweak (§6.3): a skill's name, what it does, when to use it and its five
 /// sections, or a draft's five sections before it is accepted. Saving runs
 /// the same checks as a draft; a refusal says what to fix.
 class PhoneSkillEditPage extends ConsumerStatefulWidget {

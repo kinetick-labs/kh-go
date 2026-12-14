@@ -253,7 +253,7 @@ class BackgroundDisplayTest {
                 require(index == 0)
                 entered.countDown()
                 check(resume.await(5, TimeUnit.SECONDS))
-                return Element(1, "按钮", "original", Region.MIDDLE)
+                return Element(1, "Button", "original", Region.MIDDLE)
             }
         }
         setNativeScreens(display, "b7", rows = { original })
@@ -262,7 +262,7 @@ class BackgroundDisplayTest {
             val lookup = pool.submit<String?> { display.target("b7", 1)?.label }
             assertTrue(entered.await(5, TimeUnit.SECONDS))
             setNativeScreens(display, "b8", "b7", rows = { id ->
-                listOf(Element(1, "按钮", if (id == "b8") "replacement" else "original", Region.MIDDLE))
+                listOf(Element(1, "Button", if (id == "b8") "replacement" else "original", Region.MIDDLE))
             })
             resume.countDown()
             assertEquals("original", lookup.get(5, TimeUnit.SECONDS))
@@ -273,10 +273,10 @@ class BackgroundDisplayTest {
 
     /** Seed already-published native facts; these cases exercise real lookup/revocation, not Bundle decoding. */
     private fun setNativeScreens(display: BackgroundDisplay, vararg ids: String, packageName: String = "example.opened",
-                                 rows: (String) -> List<Element> = { listOf(Element(1, "按钮", "确定", Region.MIDDLE,
+                                 rows: (String) -> List<Element> = { listOf(Element(1, "Button", "OK", Region.MIDDLE,
                                      packageName = packageName)) }) {
         val app = PhoneAppIdentity(packageName, 10123)
-        val fact = BackgroundRuntime.Fact(Element(1, "按钮", "确定", Region.MIDDLE, packageName = app.packageName),
+        val fact = BackgroundRuntime.Fact(Element(1, "Button", "OK", Region.MIDDLE, packageName = app.packageName),
             clickable = true, longClickable = false, focused = false)
         val frames = ids.map { id -> BackgroundRuntime.frame(ScreenSnapshot(id, "screen $id", null, app.packageName),
             listOf(fact), complete = true, hidden = 0, portrait = true, keyboardUp = false) }
@@ -319,7 +319,7 @@ class BackgroundDisplayTest {
         for (key in PhoneAction.GlobalKey.entries - PhoneAction.GlobalKey.BACK) {
             val result = display.perform(PhoneAction.Key("b1", key))
             assertFalse(key.name, result.ok)
-            assertEquals("后台屏不支持该系统键，未执行；请用返回或打开指定应用", result.message)
+            assertEquals("Background screen doesn't support this system key; not executed; use Back or open the specified app", result.message)
         }
     }
 }

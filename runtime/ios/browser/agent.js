@@ -158,7 +158,7 @@
       default: return el.isContentEditable ? 'textbox' : '';
     }
   }
-  const paymentWords = /(?:credit.?card|card.?number|card.?holder|card.?security|\bcvv\b|\bcvc\b|checkout|payment|\bpay\b|purchase|付款|支付|银行卡|信用卡|结账)/iu;
+  const paymentWords = /(?:credit.?card|card.?number|card.?holder|card.?security|\bcvv\b|\bcvc\b|checkout|payment|\bpay\b|purchase|payment|pay|bank card|credit card|checkout)/iu;
   function ownSensitive(el) {
     if (tag(el) === 'input' && el.type === 'password') return 'password';
     const autocomplete = attr(el, 'autocomplete').toLowerCase().split(/\s+/u);

@@ -86,7 +86,7 @@ Map<String, Object?> _mark(String nodeId, String preview) => {
 
 void main() {
   test('a bookmark keeps what it needs to be found again; junk is no bookmark', () {
-    final mark = TavernBookmark.fromJson(_mark('n1', '她推开门。'))!;
+    final mark = TavernBookmark.fromJson(_mark('n1', 'She pushed the door open.'))!;
     expect(TavernBookmark.fromJson(mark.toJson())!.toJson(), mark.toJson());
     expect(TavernBookmark.fromJson({'preview': 'x'}), isNull);
     expect(TavernBookmark.fromJson('n1'), isNull);
@@ -100,18 +100,18 @@ void main() {
     }
 
     await menu();
-    expect(find.text('加书签'), findsOneWidget);
+    expect(find.text('Add bookmark'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tavern-menu-bookmark')));
     await tester.pumpAndSettle();
     final prefs = await SharedPreferences.getInstance();
     final kept = jsonDecode(prefs.getString('tavern.bookmarks.$chat')!) as List;
-    expect((kept.single as Map)['preview'], startsWith('第80句话'));
+    expect((kept.single as Map)['preview'], startsWith('Line 80'));
     // Marked in the story too, under the line.
     final tag = find.byKey(ValueKey('tavern-bookmarked-${(kept.single as Map)['nodeId']}'));
     expect(tag, findsOneWidget);
 
     await menu();
-    expect(find.text('去掉书签'), findsOneWidget);
+    expect(find.text('Remove bookmark'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tavern-menu-bookmark')));
     await tester.pumpAndSettle();
     expect(prefs.getString('tavern.bookmarks.$chat'), isNull);
@@ -119,13 +119,13 @@ void main() {
   });
 
   testWidgets('a bookmark far back goes there: its line loaded, on screen, marked', (tester) async {
-    final (_, chat) = await _open(tester, marks: (ids) => [_mark(ids[3]!, '第3句话')]);
+    final (_, chat) = await _open(tester, marks: (ids) => [_mark(ids[3]!, 'Line 3')]);
     expect(_line(3), findsNothing);
     unawaited(Navigator.of(tester.element(find.byType(TavernChatPage))).push(TavernBookmarksPage.route(chat)));
     await tester.pumpAndSettle();
-    expect(find.text('第3句话'), findsOneWidget);
+    expect(find.text('Line 3'), findsOneWidget);
     final felt = recordHaptics(tester);
-    await tester.tap(find.text('第3句话'));
+    await tester.tap(find.text('Line 3'));
     await _frames(tester);
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(TavernBookmarksPage), findsNothing);
@@ -198,37 +198,37 @@ void main() {
   }
 
   testWidgets('a bookmark whose line is gone says so and goes', (tester) async {
-    final (_, chat) = await _open(tester, marks: (_) => [_mark('no-such-node', '不在了的那句')]);
+    final (_, chat) = await _open(tester, marks: (_) => [_mark('no-such-node', 'The line that is gone')]);
     unawaited(Navigator.of(tester.element(find.byType(TavernChatPage))).push(TavernBookmarksPage.route(chat)));
     await tester.pumpAndSettle();
     final felt = recordHaptics(tester);
-    await tester.tap(find.text('不在了的那句'));
+    await tester.tap(find.text('The line that is gone'));
     await _frames(tester, 10);
     await tester.pumpAndSettle();
     expect(find.byType(TavernBookmarksPage), findsOneWidget);
     expect(felt, isEmpty); // went nowhere: nothing felt
-    expect(find.textContaining('已经不在了'), findsOneWidget);
+    expect(find.textContaining('It is gone now'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-bookmarks-empty')), findsOneWidget);
   });
 
   testWidgets('a bookmark stays saved and can be opened after a backup capture', (tester) async {
     final preview = _BackupPreview();
-    final (_, chat) = await _open(tester, preview: preview, marks: (ids) => [_mark(ids[3]!, '第3句话')]);
+    final (_, chat) = await _open(tester, preview: preview, marks: (ids) => [_mark(ids[3]!, 'Line 3')]);
     final prefs = await SharedPreferences.getInstance();
     final key = 'tavern.bookmarks.$chat';
     final saved = prefs.getString(key)!;
     unawaited(Navigator.of(tester.element(find.byType(TavernChatPage))).push(TavernBookmarksPage.route(chat)));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('第3句话'));
+    await tester.tap(find.text('Line 3'));
     await _frames(tester, 10);
     expect(prefs.getString(key), saved);
     expect(find.byType(TavernBookmarksPage), findsOneWidget);
-    expect(find.text('正在备份…'), findsOneWidget);
-    expect(find.text('第3句话'), findsOneWidget);
+    expect(find.text('Backing up…'), findsOneWidget);
+    expect(find.text('Line 3'), findsOneWidget);
 
     preview.capturing = false;
-    await tester.tap(find.text('第3句话'));
+    await tester.tap(find.text('Line 3'));
     await _frames(tester);
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(TavernBookmarksPage), findsNothing);

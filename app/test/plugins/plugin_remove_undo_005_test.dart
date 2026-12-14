@@ -64,7 +64,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('社区目录'));
+      await tester.tap(find.text('Community catalog'));
       await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(tester.element(find.byType(PluginsScreen)));
       await tester.tap(
@@ -74,18 +74,18 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(OutlinedButton, '管理'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Manage'));
       await tester.pumpAndSettle();
       final sheetContext = tester.element(find.byType(BundleSheet));
       final navigator = Navigator.of(sheetContext);
-      await tester.tap(find.widgetWithText(OutlinedButton, '卸载'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Uninstall'));
       await tester.pumpAndSettle();
       if (outcome == 'consent-host') {
         container.read(switchConnectionProvider.notifier).set(fakeHost(otherClient));
         await tester.pumpAndSettle();
       }
       await tester.tap(
-        outcome == 'cancel' ? find.widgetWithText(TextButton, '取消') : find.widgetWithText(FilledButton, '卸载'),
+        outcome == 'cancel' ? find.widgetWithText(TextButton, 'Cancel') : find.widgetWithText(FilledButton, 'Uninstall'),
       );
       await tester.pumpAndSettle();
       if (outcome == 'cancel' || outcome == 'consent-host') {
@@ -95,7 +95,7 @@ void main() {
           expect(find.byType(SnackBar), findsNothing);
         } else {
           expect(find.byType(BottomSheet), findsNothing);
-          expect(snackBarOnTop(tester, '主机已切换，未执行'), isTrue);
+          expect(snackBarOnTop(tester, 'Host switched; not executed'), isTrue);
         }
         return;
       }
@@ -141,7 +141,7 @@ void main() {
 
         if (outcome == 'pending-host') expect(find.byType(BottomSheet), findsNothing);
       } else if (outcome == 'success') {
-        // The undo notice already said 已卸载; a plain success adds nothing.
+        // The undo notice already said Uninstalled; a plain success adds nothing.
         expect(find.byType(BottomSheet), findsNothing);
         expect(find.byType(SnackBar), findsNothing);
       } else {
@@ -150,7 +150,7 @@ void main() {
         final text = tester
             .widget<Text>(find.descendant(of: find.byType(SnackBar), matching: find.byType(Text)).first)
             .data!;
-        expect(text, contains(outcome == 'restart' ? '已卸载' : '没能卸载'));
+        expect(text, contains(outcome == 'restart' ? 'Uninstalled' : 'Failed to uninstall'));
         expect(
           snackBarOnTop(tester, text),
           isTrue,

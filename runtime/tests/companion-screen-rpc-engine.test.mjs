@@ -23,7 +23,7 @@ const methods = async (at) => {
 const ordinary = (content = [{ type: 'text', text: 'Synthetic actual user prompt' }], mode = 'queue') => ({
   requestId: 'synthetic-request', sessionId: 'synthetic-session', mode, content, clientTimeZone: 'Asia/Shanghai',
 });
-const screen = (saw = '二十以内') => ({
+const screen = (saw = 'Within twenty') => ({
   kind: 'companion-screen-line', sessionId: 'synthetic-session', id: 'screen::synthetic-original',
   text: 'Synthetic already spoken words', ...(saw === null ? {} : { saw }), saidAtUtc: 1796004000000,
   source: { provider: 'synthetic-provider', model: 'synthetic-model' },

@@ -61,7 +61,7 @@ class MainCoordinateDispatchTest {
     }
 
     @Test fun aChangedLocalTargetOrForegroundAppStopsTheQueuedGesture() {
-        for (changed in listOf(observation("发送"), observation(pkg = "another.app"))) {
+        for (changed in listOf(observation("Send"), observation(pkg = "another.app"))) {
             val run = Run()
             val before = observation()
             val ticket = run.ticket { changed.reusableCoordinates(before, 200, 200) }
@@ -74,7 +74,7 @@ class MainCoordinateDispatchTest {
     }
 
     @Test fun aNewSensitiveDescriptionOrHintStopsTheQueuedGesture() {
-        for (changed in listOf(observation(desc = "发送"), observation(hint = "支付"))) {
+        for (changed in listOf(observation(desc = "Send"), observation(hint = "Pay"))) {
             val run = Run()
             val before = observation()
             val ticket = run.ticket { changed.reusableCoordinates(before, 200, 200) }
@@ -87,7 +87,7 @@ class MainCoordinateDispatchTest {
     }
 
     @Test fun anOrdinaryDescriptionChangeStopsButAnOrdinaryHintChangeStillDispatches() {
-        for ((changed, expected) in listOf(observation(desc = "下一页") to false, observation(hint = "继续") to true)) {
+        for ((changed, expected) in listOf(observation(desc = "Next page") to false, observation(hint = "Continue") to true)) {
             val run = Run()
             val before = observation()
             val ticket = run.ticket { changed.reusableCoordinates(before, 200, 200) }

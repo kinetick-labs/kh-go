@@ -39,7 +39,7 @@ class LocalOcrDedupTest {
         assertEquals(listOf("Next", "Continue"), result.elements.map { it.label })
         assertEquals(Box(60, 60, 80, 75), result.elements.first().bounds)
         assertTrue(PhoneSelector.resolve(PlanSelector.Literal(text = "Next"), result.appendTo(native())) is SelectorResolution.Ambiguous)
-        assertEquals(2, Regex("(?m)^\\[\\d+\\] 文字区域 ").findAll(result.text).count())
+        assertEquals(2, Regex("(?m)^\\[\\d+\\] Text area ").findAll(result.text).count())
     }
 
     @Test fun missingGeometryDifferentWindowOrDifferentPackageNeverCollapsesATarget() {
@@ -57,7 +57,7 @@ class LocalOcrDedupTest {
     }
 
     @Test fun clippedOrMergedNativeTextCannotHideTheWholeOcrSafetyText() {
-        val full = "x".repeat(400) + "发送"
+        val full = "x".repeat(400) + "Send"
         val clipped = ScreenFormat.clip(full, ScreenFormat.LABEL_CAP)
         val candidates = listOf(target.copy(label = clipped, fullText = ScreenFormat.clip(full, ScreenFormat.FULL_CAP)),
             target.copy(label = "Next", fullText = "Next · Footer"))
@@ -69,9 +69,9 @@ class LocalOcrDedupTest {
     }
 
     @Test fun sensitiveShortLineIsRetainedEvenIfANativeCandidateClaimsTheSameText() {
-        val result = recognized(line("发送")).numbered(2, 7, "sample.app",
-            listOf(target.copy(label = "发送", fullText = "发送")))
-        assertEquals("发送", result.elements.single().ocrText)
+        val result = recognized(line("Send")).numbered(2, 7, "sample.app",
+            listOf(target.copy(label = "Send", fullText = "Send")))
+        assertEquals("Send", result.elements.single().ocrText)
         assertNotNull(result.elements.single().sensitiveWord)
     }
 

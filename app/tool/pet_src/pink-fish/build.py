@@ -1,4 +1,4 @@
-"""小粉鱼 frames -> the bundled pink-fish pet pack (docs/design/pets.md section 3).
+"""Little Pink Fish frames -> the bundled pink-fish pet pack (docs/design/pets.md section 3).
 
     python3 -I tool/pet_src/pink-fish/build.py <frames dir> assets/pets
 
@@ -153,10 +153,10 @@ def main(argv=None):
     pack = {
         'schema': 1,
         'id': a.id,
-        'name': '小粉鱼',
+        'name': 'Little Pink Fish',
         'author': 'ccch1mneyyy',
-        'license': 'dsh-go 原创形象，作者授权 dsh-go 使用',
-        'source': 'AI 生成的原图，动画帧由 GPT 生图逐帧绘制',
+        'license': 'dsh-go original character, licensed by the author for dsh-go use',
+        'source': 'Original AI-generated image; animation frames are drawn frame by frame by GPT image generation',
         'pixelArt': False,
         'scale': a.scale,
         'canvas': {'w': canvas, 'h': canvas},

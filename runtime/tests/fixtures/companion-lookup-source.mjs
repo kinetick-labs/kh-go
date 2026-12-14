@@ -15,8 +15,8 @@ export function deferred() {
 
 export async function lookupPeer(t, respond = (_request, response) => {
   response.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-  response.end(JSON.stringify({ results: [{ url: 'https://museum.invalid/notice', title: '馆方公告',
-    snippet: '短摘录', summary: '按测试日期临时闭馆', date: null }] }));
+  response.end(JSON.stringify({ results: [{ url: 'https://museum.invalid/notice', title: 'Venue announcement',
+    snippet: 'Short excerpt', summary: 'Temporarily closed on test dates', date: null }] }));
 }) {
   const requests = [], received = deferred();
   const server = createServer(async (request, response) => {

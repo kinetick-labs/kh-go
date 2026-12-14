@@ -7,7 +7,7 @@ const styleGallery = <String, Object?>{
   'children': [
     {
       'type': 'text',
-      'text': '专注于今天',
+      'text': 'Focus on today',
       'style': {'size': 'display', 'weight': 'bold'},
     },
     {
@@ -17,11 +17,11 @@ const styleGallery = <String, Object?>{
     },
     {
       'type': 'text',
-      'text': '完成 7 / 10，继续保持。',
+      'text': '7 of 10 done. Keep it up.',
       'spans': [
-        {'text': '完成 ', 'color': 'gray'},
+        {'text': 'Completed', 'color': 'gray'},
         {'text': '7 / 10', 'weight': 'semibold', 'mono': true, 'background': 'green'},
-        {'text': '，继续保持。', 'color': 'green'},
+        {'text': ', keep it up.', 'color': 'green'},
       ],
     },
     {
@@ -37,9 +37,9 @@ const styleGallery = <String, Object?>{
           'children': [
             {
               'type': 'metric',
-              'label': '本周专注',
+              'label': 'Focus this week',
               'value': '12.4 h',
-              'caption': '比上周增加 2.1 h',
+              'caption': 'Up 2.1 h from last week',
               'style': {'size': 'title', 'weight': 'semibold', 'color': 'teal'},
             },
           ],
@@ -50,7 +50,7 @@ const styleGallery = <String, Object?>{
           'children': [
             {
               'type': 'metric',
-              'label': '完成率',
+              'label': 'Completion rate',
               'value': '70%',
               'style': {'size': 'title', 'align': 'end'},
             },
@@ -64,24 +64,24 @@ const styleGallery = <String, Object?>{
       'children': [
         {
           'type': 'text',
-          'text': '下一个目标',
+          'text': 'Next goal',
           'style': {'weight': 'medium'},
         },
         {
           'type': 'text',
-          'text': '写下一个清晰的小目标，留出足够的时间完成它。',
+          'text': 'Write down one clear small goal and leave enough time to finish it.',
           'style': {'size': 'body', 'maxLines': 2},
         },
         {
           'type': 'text',
-          'text': '留白也是计划的一部分',
+          'text': 'Empty space is part of the plan too',
           'style': {'size': 'caption', 'italic': true, 'underline': true, 'align': 'center'},
         },
       ],
     },
     {
       'type': 'text',
-      'text': '已完成的旧计划',
+      'text': 'Completed old plans',
       'style': {'strike': true, 'color': 'gray'},
     },
     {
@@ -92,8 +92,8 @@ const styleGallery = <String, Object?>{
     {
       'type': 'actions',
       'items': [
-        {'label': '复制摘要', 'icon': 'summary', 'action': 'copy'},
-        {'label': '查看完整计划', 'action': 'details'},
+        {'label': 'Copy summary', 'icon': 'summary', 'action': 'copy'},
+        {'label': 'View full plan', 'action': 'details'},
       ],
     },
   ],

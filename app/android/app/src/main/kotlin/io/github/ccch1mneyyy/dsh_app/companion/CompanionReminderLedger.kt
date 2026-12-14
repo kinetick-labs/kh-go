@@ -44,7 +44,7 @@ internal data class StoredReminder(
     val notificationClaim: String?,
 )
 
-/** 仅 :companion_reminder 进程使用平台 SQLite；没有 schema 或任务约定写入。 */
+/** Only the:companion_reminder process uses platform SQLite; no schema or task contract writes. */
 internal class CompanionReminderLedger(private val database: SQLiteDatabase) : Closeable {
     fun <T> transaction(block: () -> T): T {
         database.beginTransactionNonExclusive()

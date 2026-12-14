@@ -21,9 +21,9 @@ class LinkFileNameTest {
     }
 
     @Test fun wholeNameIncludingSuffixFitsUtf8Bytes() {
-        assertEquals("a".repeat(120), LinksPlugin.safeName("a".repeat(120) + "." + "界".repeat(90)))
-        assertEquals("界".repeat(83) + ".dshgo", LinksPlugin.safeName("界".repeat(120) + ".dshgo"))
-        assertEquals("界".repeat(85), LinksPlugin.safeName("界".repeat(100)))
+        assertEquals("a".repeat(120), LinksPlugin.safeName("a".repeat(120) + "." + "world".repeat(90)))
+        assertEquals("world".repeat(83) + ".dshgo", LinksPlugin.safeName("world".repeat(120) + ".dshgo"))
+        assertEquals("world".repeat(85), LinksPlugin.safeName("world".repeat(100)))
     }
 
     @Test fun truncationNeverSplitsAValidSurrogatePair() {
@@ -38,7 +38,7 @@ class LinkFileNameTest {
     @Test fun byteBoundedNamesCreateRealCacheFiles() {
         val root = Files.createTempDirectory("link-file-name").toFile()
         try {
-            val inputs = listOf("a".repeat(120) + "." + "界".repeat(90), "界".repeat(120) + ".dshgo")
+            val inputs = listOf("a".repeat(120) + "." + "world".repeat(90), "world".repeat(120) + ".dshgo")
             for (input in inputs) {
                 val name = LinksPlugin.safeName(input)
                 assertTrue(name.toByteArray(Charsets.UTF_8).size <= 255)

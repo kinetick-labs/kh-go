@@ -13,13 +13,13 @@ import 'support/old_memory_schema.dart';
 const _oldStore = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const _oldCard = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const _otherCard = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
-const _originalText = '合成记录：周末听演出 🎼';
+const _originalText = 'Synthetic record: listening to a performance this weekend 🎼';
 
 Map<String, Object?> _card({String id = _oldCard, String text = _originalText}) => {
   'id': id,
   'kind': 'fact',
   'text': text,
-  'keywords': ['旧源', '演出'],
+  'keywords': ['Old source', 'Performance'],
   'pinned': true,
   'source': {'kind': 'manual'},
   'expiresAt': null,
@@ -195,7 +195,7 @@ void main() {
         previous.submitMessage(
           id: 'before',
           sessionId: previous.lightSessionId,
-          text: '带上雨伞。',
+          text: 'Bring an umbrella.',
           saidAtUtc: 9000,
           offsetMinutes: 480,
         );
@@ -210,7 +210,7 @@ void main() {
       expect(opened, [archive, archive]);
       if (id != null) {
         expect(archive, id);
-        expect(db.select("SELECT text FROM memory_messages WHERE id='before'").single['text'], '带上雨伞。');
+        expect(db.select("SELECT text FROM memory_messages WHERE id='before'").single['text'], 'Bring an umbrella.');
       }
       expect(db.select('PRAGMA foreign_key_check'), isEmpty);
     });
@@ -316,10 +316,10 @@ void main() {
     final input = _wire();
     final snapshot = CompanionMigrationSnapshot.fromJson(input);
     expect(() => snapshot.memories.clear(), throwsUnsupportedError);
-    expect(() => snapshot.memories.single.keywords[0] = '改写', throwsUnsupportedError);
+    expect(() => snapshot.memories.single.keywords[0] = 'Rewrite', throwsUnsupportedError);
     final rows = input['memories']! as List<Map<String, Object?>>;
-    (rows.single['keywords']! as List<String>)[0] = '原 JSON 后续变更';
-    expect(snapshot.memories.single.keywords, ['旧源', '演出']);
+    (rows.single['keywords']! as List<String>)[0] = 'Subsequent changes to the original JSON';
+    expect(snapshot.memories.single.keywords, ['Old source', 'Performance']);
   });
 
   test('fingerprint uses a fixed complete-source Unicode vector without storing the text', () {
@@ -407,7 +407,7 @@ void main() {
     final original = _read();
     store.importLegacy(original);
     final fingerprint = mapping()['source_fingerprint'];
-    final changed = _read(revision: 4, cards: [_card(text: '旧源另有新内容')]);
+    final changed = _read(revision: 4, cards: [_card(text: 'Old source has new content')]);
     expect(store.importLegacy(changed), isEmpty);
     store.finishLegacyCleanup(_oldStore, [_oldCard], expectedReadRevision: 2);
     store.finishMissingLegacyCleanup(_read(revision: 3, cards: []));
@@ -433,7 +433,7 @@ void main() {
   for (final keepSibling in [false, true]) {
     test('a delayed full read cannot import an unmapped card absent from the newer list (sibling: $keepSibling)', () {
       final removed = _card();
-      final sibling = _card(id: _otherCard, text: '另一个独立手记');
+      final sibling = _card(id: _otherCard, text: 'Another independent note');
       final stale = _read(cards: [removed, if (keepSibling) sibling]);
       final latest = _read(revision: 3, cards: [if (keepSibling) sibling]);
       store.importLegacy(latest);
@@ -574,11 +574,11 @@ void main() {
   });
 
   final changedFields = <String, void Function(Map<String, Object?>)>{
-    'text': (row) => row['text'] = '同 ID 新文字',
+    'text': (row) => row['text'] = 'Same ID, new text',
     'text whitespace': (row) => row['text'] = ' $_originalText',
     'kind': (row) => row['kind'] = 'preference',
-    'keyword content': (row) => row['keywords'] = ['旧源', '剧院'],
-    'keyword order': (row) => row['keywords'] = ['演出', '旧源'],
+    'keyword content': (row) => row['keywords'] = ['Old source', 'Theater'],
+    'keyword order': (row) => row['keywords'] = ['Performance', 'Old source'],
     'pinned': (row) => row['pinned'] = false,
     'source kind': (row) => row['source'] = {'kind': 'user-confirmed'},
     'source session': (row) => row['source'] = {'kind': 'manual', 'sessionId': 'old-room'},
@@ -609,7 +609,7 @@ void main() {
     final fresh = _read(
       revision: 3,
       cards: [
-        _card(text: '旧源改动'),
+        _card(text: 'Old source change'),
         _card(id: _otherCard),
       ],
     );
@@ -623,7 +623,7 @@ void main() {
     store.importLegacy(_read(), realityKnownIds: {_oldCard});
     final card = store.cards().single;
     store.saveManual(
-      CompanionMemory(id: card['id']! as String, text: '手机上已经取消演出'),
+      CompanionMemory(id: card['id']! as String, text: 'The show has been cancelled on the phone'),
       expectedRowRev: 1,
       currentValueChange: true,
       realityKnown: true,
@@ -634,7 +634,7 @@ void main() {
     expect(store.verifyLegacyImport(fresh, [_oldCard]), isTrue);
     expect(store.cards().single, edited);
     // Matching the edited phone text is not evidence about the original source.
-    final remoteCopiedEdit = _read(revision: 4, cards: [_card(text: '手机上已经取消演出')]);
+    final remoteCopiedEdit = _read(revision: 4, cards: [_card(text: 'The show has been cancelled on the phone')]);
     expect(store.importLegacy(remoteCopiedEdit), isEmpty);
     expect(store.verifyLegacyImport(remoteCopiedEdit, [_oldCard]), isFalse);
     expect(store.cards().single, edited);
@@ -652,7 +652,7 @@ void main() {
     expect(mapping()['result'], 'forgotten');
     store.finishLegacyCleanup(_oldStore, [_oldCard], expectedReadRevision: fresh.revision);
     expect(store.migrationCleanup(), isEmpty);
-    final changed = _read(revision: 4, cards: [_card(text: '同 ID 新旧源')]);
+    final changed = _read(revision: 4, cards: [_card(text: 'Same ID, old and new sources')]);
     expect(store.importLegacy(changed), isEmpty);
     expect(store.verifyLegacyImport(changed, [_oldCard]), isFalse);
     expect(store.cards(includeInactive: true), isEmpty);
@@ -701,7 +701,7 @@ void main() {
         store.deleteCard(id: card['id']! as String, expectedRowRev: 1);
       } else {
         store.saveManual(
-          CompanionMemory(id: card['id']! as String, text: '手机修改后的文字'),
+          CompanionMemory(id: card['id']! as String, text: 'Text after editing on the phone'),
           expectedRowRev: 1,
           currentValueChange: true,
           realityKnown: true,

@@ -67,7 +67,7 @@ Future<Map<String, Object?>> route() async {
     final ready = await f.speaker.ready(system);
     out = speechOutFor(system, deepseek: () async { f.resolverCalls++; return null; }, audio: f.audio, speaker: f.speaker);
     final events = <SpeechOutEvent>[]; sub = out.events.listen(events.add);
-    out..add('鸿蒙系统音色应当读出这句话。')..finish();
+    out..add('The HarmonyOS system voice should read this sentence.')..finish();
     await settle();
     if (f.spoken.isNotEmpty) { await f.event('start', f.lastId); await f.event('done', f.lastId); }
     return {'pass': ready && out is SpeakerOut && f.spoken.length == 1 &&
@@ -83,7 +83,7 @@ Future<Map<String, Object?>> preview() async {
   final f = Fixture();
   try {
     bool completed = false;
-    final result = f.speaker.preview(system, '试听必须等播放完毕。').then((r) { completed = true; return r; });
+    final result = f.speaker.preview(system, 'Preview must wait until playback finishes.').then((r) { completed = true; return r; });
     await until(() => f.spoken.length == 1); final id = f.lastId;
     await f.event('start', id); final waited = !completed;
     await f.event('done', id);
@@ -95,7 +95,7 @@ Future<Map<String, Object?>> preview() async {
 Future<Map<String, Object?>> failedPreview() async {
   final f = Fixture();
   try {
-    final result = f.speaker.preview(system, '系统启动后仍可能失败。');
+    final result = f.speaker.preview(system, 'It may still fail after the system starts.');
     await until(() => f.spoken.length == 1); await f.event('error', f.lastId);
     return {'pass': await result == 'no-phone-voice' && f.speaker.lastError == 'no-phone-voice',
       'result': await result, 'lastError': f.speaker.lastError};
@@ -105,7 +105,7 @@ Future<Map<String, Object?>> failedPreview() async {
 Future<Map<String, Object?>> cancelInit() async {
   final f = Fixture(); f.readyGate = Completer<bool>();
   try {
-    final result = f.speaker.preview(system, '初始化中取消。');
+    final result = f.speaker.preview(system, 'Canceled during initialization.');
     await until(() => f.calls.any((c) => c.method == 'ready'));
     f.speaker.stop(); f.readyGate!.complete(true);
     final reason = await result; await settle();
@@ -116,7 +116,7 @@ Future<Map<String, Object?>> cancelInit() async {
 Future<Map<String, Object?>> unavailable() async {
   final f = Fixture(); f.ready = false;
   try {
-    final ready = await f.speaker.ready(system), result = await f.speaker.preview(system, '没有系统音色。');
+    final ready = await f.speaker.ready(system), result = await f.speaker.preview(system, 'No system voice.');
     return {'pass': !ready && result == 'no-phone-voice' && f.spoken.isEmpty && f.resolverCalls == 0,
       'ready': ready, 'result': result, 'spoken': f.spoken.length};
   } finally { await f.dispose(); }
@@ -129,7 +129,7 @@ Future<Map<String, Object?>> rejectedSentence() async {
     await f.speaker.ready(system);
     out = speechOutFor(system, deepseek: () async => null, audio: f.audio, speaker: f.speaker);
     final events = <SpeechOutEvent>[]; sub = out.events.listen(events.add);
-    out..add('原生拒绝必须有终态。')..finish(); await settle();
+    out..add('A native rejection must have a terminal state.')..finish(); await settle();
     return {'pass': out.ended && events.whereType<SpeechOutFailed>().length == 1 && f.spoken.length == 1,
       'events': events.map((e) => e.runtimeType.toString()).toList(), 'ended': out.ended};
   } finally { out?.stop(); await sub?.cancel(); await f.dispose(); }
@@ -139,11 +139,11 @@ Future<Map<String, Object?>> android() async {
   target.Platform.operatingSystem = 'android'; final f = Fixture();
   try {
     final ready = await f.speaker.ready(system);
-    f.speaker.speak('android-wire', '安卓字段保持一致。'); await until(() => f.spoken.length == 1);
+    f.speaker.speak('android-wire', 'Android fields stay consistent.'); await until(() => f.spoken.length == 1);
     final args = f.spoken.single.arguments as Map;
     final wire = jsonEncode(args);
     return {'pass': f.speaker.runtimeType.toString() == 'CompanionSpeaker' && ready &&
-      wire == jsonEncode({'id': 'android-wire', 'text': '安卓字段保持一致。', 'flush': false, 'pitch': 1.12, 'rate': 1.0}),
+      wire == jsonEncode({'id': 'android-wire', 'text': 'Android fields stay consistent.', 'flush': false, 'pitch': 1.12, 'rate': 1.0}),
       'provider': f.speaker.runtimeType.toString(), 'ready': ready, 'wire': args};
   } finally { await f.dispose(); target.Platform.operatingSystem = 'ohos'; }
 }
@@ -153,10 +153,10 @@ Future<Map<String, Object?>> callRouting() async {
   try {
     await f.speaker.ready(system);
     out = speechOutFor(system, deepseek: () async => null, audio: f.audio, speaker: f.speaker, call: true);
-    out..add('这是通话中的系统音色回复。')..finish(); await until(() => f.spoken.length == 1);
+    out..add('This is a system voice reply during a call.')..finish(); await until(() => f.spoken.length == 1);
     final callArgs = f.spoken[0].arguments as Map;
     await f.event('done', f.lastId);
-    final sample = f.speaker.preview(system, '这是普通音色试听。'); await until(() => f.spoken.length == 2);
+    final sample = f.speaker.preview(system, 'This is a regular voice preview.'); await until(() => f.spoken.length == 2);
     final previewArgs = f.spoken[1].arguments as Map;
     await f.event('done', f.lastId);
     return {'pass': callArgs['call'] == true && previewArgs['call'] != true && await sample == null,
@@ -164,7 +164,7 @@ Future<Map<String, Object?>> callRouting() async {
   } finally { out?.stop(); await f.dispose(); }
 }
 
-final longText = List.filled(20, '这是一段足够长的系统朗读文本，必须排成超过三个句子，才能看到等待队列。').join();
+final longText = List.filled(20, This is a sufficiently long system speech text; it must be arranged into more than three sentences to see the wait queue.).join();
 SpeechOut output(Fixture f) => speechOutFor(system, deepseek: () async => null, audio: f.audio, speaker: f.speaker);
 
 Future<Map<String, Object?>> nativeEviction() async {
@@ -205,7 +205,7 @@ Future<Map<String, Object?>> replaceWithPreview() async {
     await f.speaker.ready(system); out = output(f);
     out..add(longText)..finish(); await until(() => f.spoken.length == 3);
     final ids = f.spoken.map((c) => (c.arguments as Map)['id'] as String).toList();
-    final preview = f.speaker.preview(system, '新的系统音色试听。');
+    final preview = f.speaker.preview(system, 'Preview of the new system voice.');
     await until(() => f.spoken.length == 4); final previewId = f.lastId;
     final stops = f.calls.where((c) => c.method == 'stop').length;
     for (final id in ids) { await f.event('stopped', id); }
@@ -225,7 +225,7 @@ Future<Map<String, Object?>> replaceWithReadAloud() async {
     await f.speaker.ready(system); old = output(f);
     old..add(longText)..finish(); await until(() => f.spoken.length == 3);
     final ids = f.spoken.map((c) => (c.arguments as Map)['id'] as String).toList();
-    next = output(f); next..add('另一条回复的朗读。')..finish(); await until(() => f.spoken.length == 4);
+    next = output(f); next..add('Read-aloud of another reply.')..finish(); await until(() => f.spoken.length == 4);
     final nextId = f.lastId;
     for (final id in ids) { await f.event('stopped', id); }
     await f.event('done', nextId);

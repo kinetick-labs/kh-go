@@ -1,5 +1,5 @@
 // After the walk, what was picked is switched on as far as the phone
-// allows: 访问手机文件 only with the files reachable, 手机操控's switch (its
+// allows: Access phone files only with the files reachable, Phone control's switch (its
 // disclosure was accepted on the pick), the pet only once it can be drawn.
 // An engine already on its way restarts once, so its start has them.
 

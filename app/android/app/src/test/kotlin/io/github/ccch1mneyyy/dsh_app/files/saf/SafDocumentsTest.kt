@@ -120,15 +120,15 @@ class SafDocumentsTest {
     }
 
     @Test fun listingRetainsDanglingAndForbiddenLinksWithoutContentFlags() {
-        file("root/workspace/文件 name.txt", "text")
+        file("root/workspace/file name.txt", "text")
         link("root/workspace/broken", "missing")
         link("root/workspace/outside", "/root/.ssh/id_rsa")
         file("root/workspace/name:odd")
         link("root/workspace/unrepresentable", "name:odd")
         file("root/.ssh/id_rsa", "private")
         val rows = documents.children(id(), all).associateBy { it.name }
-        assertEquals(setOf("文件 name.txt", "broken", "outside", "unrepresentable"), rows.keys)
-        assertEquals("text/plain", rows.getValue("文件 name.txt").mimeType)
+        assertEquals(setOf("File name.txt", "broken", "outside", "unrepresentable"), rows.keys)
+        assertEquals("text/plain", rows.getValue("File name.txt").mimeType)
         for (name in listOf("broken", "outside", "unrepresentable")) {
             val row = rows.getValue(name)
             assertFalse(row.readable)

@@ -11,7 +11,7 @@ const mockIntegrity = {
   '0.2.2-rc.1': 'sha512-hxBNmQEGeibDdmdEtWv3Pmm/11omcnvWbyh6RULkasUQoNVfgppJbrBtres2EaqUjaEULIRuMFhdLZcX13zMhQ==',
   '0.3.0-rc.1': 'sha512-B33rRWjEBzpGNRdUqmmGmywvWgvBdayZSk0X0T6lBGQCecA9aQn5BEShyhljfMSZzh5WUEeCaokT7sQsG62Hgw==',
 };
-assert.ok(Object.hasOwn(mockIntegrity, version), 'unsupported test DSH version');
+assert.ok(Object.hasOwn(mockIntegrity, version), 'unsupported test KH Go version');
 assert.ok(isAbsolute(values.out ?? ''), '--out must be a new absolute directory');
 const base = new URL('../../../../locks/dsh-' + version + '/', import.meta.url);
 const original = await readFile(new URL('package-lock.json', base));

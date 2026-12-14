@@ -2,12 +2,12 @@
   "name": "dsh-fast",
   "version": "0.2.33",
   "title": {
-    "zh": "性能诊断",
+    "zh": "Performance diagnostics",
     "en": "Performance diagnostics"
   },
   "summary": {
-    "zh": "只读性能诊断：会话加载/恢复耗时、spill 命中、压缩次数、上下文注入量与 LLM 缓存命中率，通过 /fast 命令查看。",
-    "en": "Read-only diagnostics for DSH sessions: load/restore timing, spill hits, compaction, context-injection volume and LLM cache hit rate, via the /fast command."
+    "zh": "Read-only performance diagnostics: session load/restore time, spill hits, compaction count, context injection volume, and LLM cache hit rate, viewed via the /fast command.",
+    "en": "Read-only diagnostics for KH Go sessions: load/restore timing, spill hits, compaction, context-injection volume and LLM cache hit rate, via the /fast command."
   },
   "category": "tools",
   "tags": [
@@ -15,9 +15,9 @@
     "context"
   ],
   "keywords": [
-    "性能诊断",
-    "耗时",
-    "缓存命中率",
+    "Performance diagnostics",
+    "Timing",
+    "Cache hit rate",
     "/fast"
   ],
   "screenshots": [],

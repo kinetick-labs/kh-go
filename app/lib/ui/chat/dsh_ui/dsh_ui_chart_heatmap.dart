@@ -113,7 +113,7 @@ class _HeatGeometry {
       for (final c in h.columns) c.isEmpty ? null : styles.text(c, styles.category, maxWidth: 72),
     ];
     // l10n:keep font height measurement sample
-    final lineHeight = styles.text('国', styles.category).height;
+    final lineHeight = styles.text('country', styles.category).height;
     top = columnPainters.any((p) => p != null) ? lineHeight + 4 : 0;
     final legendHeight = lineHeight + 10;
     cellWidth = (width - left) / columns;

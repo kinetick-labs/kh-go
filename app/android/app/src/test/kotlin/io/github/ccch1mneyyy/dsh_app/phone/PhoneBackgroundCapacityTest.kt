@@ -535,7 +535,7 @@ class PhoneBackgroundCapacityTest {
                 val b = f.pool.submit<ToolOutput> { f.screen("B", true) }
                 assertTrue(waiting.await(5, TimeUnit.SECONDS)); f.capacity(0)
                 val failure = b.get(5, TimeUnit.SECONDS)
-                assertTrue(failure.isError); assertFalse(failure.text.contains("等待环"))
+                assertTrue(failure.isError); assertFalse(failure.text.contains("Waiting ring"))
                 assertFalse(f.screen("A", true).isError); assertEquals(1, f.sessions.backgroundHeldSlots())
                 assertTrue(f.screen("C", true).isError); assertFalse(f.view("C")["backgroundSlot"] as Boolean)
         }
@@ -567,7 +567,7 @@ class PhoneBackgroundCapacityTest {
             f.prepare = { _, _ -> f.time.addAndGet(PhoneCore.MAX_TOTAL_MS); null }
             val result = f.screen("expired", true)
             assertTrue(result.isError)
-            assertTrue(result.text.contains("总期限"))
+            assertTrue(result.text.contains("Total deadline"))
             assertEquals(0L, reads.get())
             assertEquals(0, f.sessions.backgroundHeldSlots())
             assertTrue(f.task("expired").resourcesReleased)
@@ -590,7 +590,7 @@ class PhoneBackgroundCapacityTest {
                 f.time.addAndGet(1_000)
                 f.end("holder")
                 val output = result.get(5, TimeUnit.SECONDS)
-                assertTrue(output.isError); assertTrue(output.text.contains("总期限"))
+                assertTrue(output.isError); assertTrue(output.text.contains("Total deadline"))
                 assertEquals(0L, reads.get())
                 assertEquals(0, f.sessions.backgroundHeldSlots())
                 assertTrue(f.task("waiter").resourcesReleased)
@@ -609,7 +609,7 @@ class PhoneBackgroundCapacityTest {
                 f.time.addAndGet(15_000); f.capacity(2)
                 f.time.addAndGet(15_001); f.capacity(3)
                 val result = d.get(5, TimeUnit.SECONDS)
-                assertTrue(result.isError); assertTrue(result.text.contains("30 秒"))
+                assertTrue(result.isError); assertTrue(result.text.contains("30 seconds"))
                 assertEquals(3, f.sessions.backgroundHeldSlots())
         }
     }
@@ -638,7 +638,7 @@ class PhoneBackgroundCapacityTest {
             try {
                 assertTrue(waiting.await(5, TimeUnit.SECONDS))
                 val a = f.screen("A", true)
-                assertTrue(a.isError); assertTrue(a.text.contains("等待环"))
+                assertTrue(a.isError); assertTrue(a.text.contains("Waiting ring"))
                 releaseWaiter.countDown(); f.end("A"); assertFalse(b.get(5, TimeUnit.SECONDS).isError)
             } finally { releaseWaiter.countDown() }
         }
@@ -654,7 +654,7 @@ class PhoneBackgroundCapacityTest {
             try {
                 assertTrue(waiting.await(5, TimeUnit.SECONDS)); f.capacity(1)
                 val a = f.screen("A", true)
-                assertTrue(a.isError); assertTrue(a.text.contains("等待环"))
+                assertTrue(a.isError); assertTrue(a.text.contains("Waiting ring"))
                 // Even releasing C and D leaves B occupying the only allowed slot.
                 f.end("C"); f.end("D"); assertEquals(1, f.sessions.backgroundHeldSlots())
                 releaseWaiter.countDown(); f.end("A"); assertFalse(b.get(5, TimeUnit.SECONDS).isError)
@@ -697,7 +697,7 @@ class PhoneBackgroundCapacityTest {
                 val owner = f.task("B").tasks.activeOwner()!!
                 assertTrue(f.task("B").tasks.setPausedIfCurrent(owner, true))
                 val a = f.screen("A", true)
-                assertTrue(a.isError); assertTrue(a.text.contains("等待环"))
+                assertTrue(a.isError); assertTrue(a.text.contains("Waiting ring"))
                 assertTrue(f.task("B").tasks.isCurrent(owner))
                 f.task("B").tasks.setPausedIfCurrent(owner, false)
                 releaseWaiter.countDown(); f.end("A"); assertFalse(b.get(5, TimeUnit.SECONDS).isError)

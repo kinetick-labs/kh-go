@@ -42,7 +42,7 @@ void main() {
         testApp(const PluginsScreen(initialTab: PluginsTab.market), overrides: pluginOverrides(fakeHost(client))),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('社区目录'));
+      await tester.tap(find.text('Community catalog'));
       await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(tester.element(find.byType(PluginsScreen)));
       await tester.tap(
@@ -52,21 +52,21 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(OutlinedButton, '管理'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Manage'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(OutlinedButton, '卸载'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Uninstall'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, '卸载'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('pluginManager/removeBundle'), isEmpty);
       expect(find.byType(BundleSheet), findsNothing);
       expect(find.byType(MarketPluginSheet), findsNothing);
       expect(container.read(installedPluginsProvider).value, isEmpty);
-      expect(find.widgetWithText(SnackBarAction, '撤销'), findsOneWidget);
+      expect(find.widgetWithText(SnackBarAction, 'Undo'), findsOneWidget);
       final content = tester.widget<SnackBar>(find.byType(SnackBar)).content as Text;
       expect(snackBarOnTop(tester, content.data!), isTrue);
       if (undo) {
-        await tester.tap(find.widgetWithText(SnackBarAction, '撤销'));
+        await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
         await tester.pumpAndSettle();
         expect(container.read(installedPluginsProvider).value, hasLength(1));
         await tester.pump(const Duration(seconds: 5));
@@ -75,14 +75,14 @@ void main() {
         await tester.pump(const Duration(seconds: 4));
         await tester.pumpAndSettle();
         expect(carrier.argsOf('pluginManager/removeBundle'), hasLength(1));
-        expect(find.widgetWithText(SnackBarAction, '撤销'), findsNothing);
+        expect(find.widgetWithText(SnackBarAction, 'Undo'), findsNothing);
         expect(container.read(installedPluginsProvider).value, outcome == 'failure' ? hasLength(1) : isEmpty);
         if (outcome == 'failure') {
           final content = tester.widget<SnackBar>(find.byType(SnackBar)).content as Text;
-          expect(content.data, startsWith('没能卸载'));
+          expect(content.data, startsWith('Failed to uninstall'));
           expect(snackBarOnTop(tester, content.data!), isTrue);
         } else {
-          expect(find.byType(SnackBar), findsNothing, reason: 'the undo notice already said 已卸载');
+          expect(find.byType(SnackBar), findsNothing, reason: 'the undo notice already said uninstalled');
         }
       }
     });
@@ -124,7 +124,7 @@ void main() {
       final container = ProviderScope.containerOf(tester.element(find.text('First')));
       await tester.tap(find.text('First'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, '卸载'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
       await tester.pumpAndSettle();
       final oldUndo = tester.widget<SnackBarAction>(find.byType(SnackBarAction)).onPressed;
       if (invalid) {
@@ -133,12 +133,12 @@ void main() {
       }
       await tester.tap(find.text('Second'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, '卸载'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
       await tester.pumpAndSettle();
       List<String> names() => container.read(installedPluginsProvider).value!.map((b) => b.name).toList();
       List<Object?> removed() => carrier.argsOf('pluginManager/removeBundle').map((a) => a['name']).toList();
       if (invalid) {
-        // The second request is refused; the first keeps its window and 撤销.
+        // The second request is refused; the first keeps its window and Undo.
         expect(names(), ['second']);
         expect(removed(), isEmpty);
       } else {
@@ -146,13 +146,13 @@ void main() {
         expect(removed(), ['first']);
         expect(names(), isEmpty);
         final text = (tester.widget<SnackBar>(find.byType(SnackBar)).content as Text).data!;
-        expect(text, '已卸载「second」');
-        oldUndo(); // The first was sent: its old 撤销 does nothing.
+        expect(text, 'Uninstalled "second"');
+        oldUndo(); // The first was sent: its old Undo does nothing.
         await tester.pump();
         expect(removed(), ['first']);
         expect(names(), isEmpty);
       }
-      await tester.tap(find.widgetWithText(SnackBarAction, '撤销'));
+      await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
       await tester.pump(const Duration(seconds: 5));
       expect(removed(), invalid ? isEmpty : ['first']);
       expect(names(), invalid ? hasLength(2) : ['second']);
@@ -191,14 +191,14 @@ void main() {
       final container = ProviderScope.containerOf(tester.element(find.text('First')));
       await tester.tap(find.text('First'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, '卸载'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('pluginManager/removeBundle'), hasLength(1));
       await tester.tap(find.text('Second'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, '卸载'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
       await tester.pumpAndSettle();
       final waitingText = (tester.widget<SnackBar>(find.byType(SnackBar)).content as Text).data!;
       expect(waitingText, contains('second'));
@@ -215,12 +215,12 @@ void main() {
       }
       await tester.pumpAndSettle();
       expect(
-        find.widgetWithText(SnackBarAction, '撤销'),
+        find.widgetWithText(SnackBarAction, 'Undo'),
         findsOneWidget,
         reason: 'A result must not replace B while B can still cancel',
       );
       expect(snackBarOnTop(tester, waitingText), isTrue);
-      await tester.tap(find.widgetWithText(SnackBarAction, '撤销'));
+      await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
       await tester.pumpAndSettle();
       expect(container.read(installedPluginsProvider).value!.map((b) => b.name), contains('second'));
       if (outcome != 'success') {
@@ -277,7 +277,7 @@ void main() {
       Future<void> request(String name) async {
         await tester.tap(find.widgetWithText(TextButton, name));
         await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilledButton, '卸载'));
+        await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
         await tester.pumpAndSettle();
       }
 
@@ -289,17 +289,17 @@ void main() {
       reply.complete({'stage': 'remove', 'target': 'first', 'changed': true, 'application': 'applied'});
       await tester.pumpAndSettle();
       expect(carrier.argsOf('pluginManager/removeBundle'), hasLength(1));
-      expect(find.widgetWithText(SnackBarAction, '撤销'), findsOneWidget);
+      expect(find.widgetWithText(SnackBarAction, 'Undo'), findsOneWidget);
       if (next == 'third') {
         final oldUndo = tester.widget<SnackBarAction>(find.byType(SnackBarAction)).onPressed;
         await request('third');
         final text = (tester.widget<SnackBar>(find.byType(SnackBar)).content as Text).data!;
-        expect(text, '已卸载「third」');
+        expect(text, 'Uninstalled "third"');
         expect(snackBarOnTop(tester, text), isTrue);
         oldUndo(); // second was sent when third took the window.
         await tester.pump();
-        expect(find.widgetWithText(SnackBarAction, '撤销'), findsOneWidget);
-        await tester.tap(find.widgetWithText(SnackBarAction, '撤销'));
+        expect(find.widgetWithText(SnackBarAction, 'Undo'), findsOneWidget);
+        await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
         await tester.pumpAndSettle();
         await tester.pump(const Duration(seconds: 5));
         expect(carrier.argsOf('pluginManager/removeBundle').map((a) => a['name']), ['first', 'second']);
@@ -321,8 +321,8 @@ void main() {
           // Same Host, new connection: second was dropped before sending and
           // its row is back, so the page says it was not uninstalled. A's
           // result is not shown on the new connection.
-          expect(find.text('没能卸载'), findsOneWidget);
-          expect(find.widgetWithText(SnackBarAction, '撤销'), findsNothing);
+          expect(find.text('Failed to uninstall'), findsOneWidget);
+          expect(find.widgetWithText(SnackBarAction, 'Undo'), findsNothing);
         } else {
           expect(find.byType(SnackBar), findsNothing, reason: 'retired results are never published to a new owner');
         }

@@ -25,7 +25,7 @@ class PhoneOriginalImageSourcesTest {
         var sends = 0
         var received: PhoneAction? = null
         private fun target(id: String, coordinate: Pair<Int, Int>? = null) = TargetInfo(id, 1,
-            "按钮", "ordinary", APP, "Example", isPassword = false, isSecretField = false,
+            "Button", "ordinary", APP, "Example", isPassword = false, isSecretField = false,
             isEditable = false, coordinate = coordinate)
 
         private val physical = object : PhoneDriver {

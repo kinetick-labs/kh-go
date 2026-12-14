@@ -1,5 +1,5 @@
-// The chat screen takes a word handed over by another page (技能 ›
-// 「在对话里用」 / 「新对话里用」): into the right composer, at the caret,
+// The chat screen takes a word handed over by another page (Skills ›
+//  "Use in chat"  /  "Use in new chat"): into the right composer, at the caret,
 // focused, with a short confirmation that stays clear of the composer. A
 // picked skill always goes out as a message, never as a look-alike command.
 
@@ -43,7 +43,7 @@ void main() {
 
   testWidgets('this conversation: at the caret, focused, confirmed', (tester) async {
     final container = await _pump(tester, ChatHarness(session: 's1', states: {'s1': const ChatState(loading: false)}));
-    await tester.enterText(find.byType(TextField), '总结这个文件');
+    await tester.enterText(find.byType(TextField), 'Summarize this file');
     _field(tester).selection = const TextSelection.collapsed(offset: 2);
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pump();
@@ -51,7 +51,7 @@ void main() {
     container.read(composerInsertProvider.notifier).request(ComposerInsert.skill('pdf', sessionId: 's1'));
     await pumpFrames(tester, 14);
 
-    expect(_field(tester).text, '总结 /pdf 这个文件');
+    expect(_field(tester).text, 'Summarize this file /pdf');
     expect(_field(tester).selection, const TextSelection.collapsed(offset: 8));
     expect(_focused(tester), isTrue);
     expect(container.read(composerInsertProvider), isNull, reason: 'taken once');
@@ -74,7 +74,7 @@ void main() {
 
   testWidgets('a skill that adds lines: the confirmation clears the grown composer', (tester) async {
     final container = await _pump(tester, ChatHarness(session: 's1', states: {'s1': const ChatState(loading: false)}));
-    await tester.enterText(find.byType(TextField), '一段很长的话' * 12);
+    await tester.enterText(find.byType(TextField), 'A long passage' * 12);
     await tester.pump();
     await pumpFrames(tester, 14);
     FocusManager.instance.primaryFocus?.unfocus();
@@ -83,7 +83,7 @@ void main() {
 
     container
         .read(composerInsertProvider.notifier)
-        .request(ComposerInsert.skill('一个名字很长很长很长很长的技能' * 4, sessionId: 's1'));
+        .request(ComposerInsert.skill('A skill with a very very very long name' * 4, sessionId: 's1'));
     // Measure after the composer settles, before the brief confirmation expires.
     await pumpFrames(tester, 10);
 
@@ -94,7 +94,7 @@ void main() {
 
   testWidgets('a new conversation: the open one keeps its draft', (tester) async {
     final container = await _pump(tester, ChatHarness(session: 's1', states: {'s1': const ChatState(loading: false)}));
-    await tester.enterText(find.byType(TextField), '还没发的话');
+    await tester.enterText(find.byType(TextField), 'Unsent message');
     await tester.pump();
 
     container.read(composerInsertProvider.notifier).request(ComposerInsert.skill('pdf', sessionId: null));
@@ -104,7 +104,7 @@ void main() {
     expect(find.byType(ChatEmptyState), findsOneWidget);
     expect(_field(tester).text, '/pdf ');
     expect(_focused(tester), isTrue);
-    expect(container.read(draftStoreProvider).drafts['s1']?.text, '还没发的话');
+    expect(container.read(draftStoreProvider).drafts['s1']?.text, 'Unsent message');
   });
 
   for (final origin in [HostRef.local, const HostRef.ssh('lab'), const HostRef.relay('other-device')]) {
@@ -173,7 +173,7 @@ void main() {
 
   testWidgets('a picked skill goes out as a message in a new chat', (tester) async {
     // `go` is the start of the host command `goal`: typed by hand, a bare
-    // `/go` would pick that command; picked from 技能 it is the skill.
+    // `/go` would pick that command; picked from Skills it is the skill.
     final harness = ChatHarness(created: 'fresh');
     final container = await _pump(tester, harness);
     container.read(composerInsertProvider.notifier).request(ComposerInsert.skill('go', sessionId: null));
@@ -206,7 +206,7 @@ void main() {
     await pumpFrames(tester, 8);
     expect(find.byType(EngineFailureCard), findsOneWidget);
     expect(find.byType(EmptyPrimaryPill), findsNothing);
-    expect(find.text('重新连接'), findsNothing);
+    expect(find.text('Reconnect'), findsNothing);
   });
 
   testWidgets('a remote host never shows the local engine failure card', (tester) async {

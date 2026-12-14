@@ -39,7 +39,7 @@ class PhoneSkillCoreTest {
         var approve = true
         var confirmations = 0
         var onConfirm: () -> Unit = {}
-        var field = TargetInfo("b1", 1, "按钮", "搜索", "example.app", "PRIVATE_APP", false, false, false)
+        var field = TargetInfo("b1", 1, "Button", "Search", "example.app", "PRIVATE_APP", false, false, false)
         var result = ActionResult(true, "PRIVATE_RESULT", ScreenSnapshot("b2", "PRIVATE_SCREEN", "PRIVATE_APP", "example.app"))
         var perform: () -> Unit = {}
         var failRead = false
@@ -153,14 +153,14 @@ class PhoneSkillCoreTest {
 
     @Test fun actualTypeArgumentsAndResultScreenNeverEnterTraceOrDraft() {
         Fixture().use { f ->
-            f.field = f.field.copy(role = "输入框", label = "张三", isEditable = true)
+            f.field = f.field.copy(role = "Input box", label = "Zhang San", isEditable = true)
             assertFalse(f.core.call(PhoneToolCatalog.TYPE,
                 mapOf("screen" to "b1", "id" to 1, "text" to "PRIVATE_INPUT https://example.com/?secret=foo")).isError)
             val owner = f.tasks.activeOwner()!!
             f.core.skillTrace.complete(owner, true)
             val trace = f.core.skillTrace.snapshot(owner)!!
             val result = PhoneSkillDraft.render(trace, NAME, true) as PhoneSkillDraft.Ready
-            assertFalse(result.markdown.contains("PRIVATE_")); assertFalse(result.markdown.contains("张三"))
+            assertFalse(result.markdown.contains("PRIVATE_")); assertFalse(result.markdown.contains("Zhang San"))
             assertFalse(trace.toString().contains("PRIVATE_")); assertTrue(result.markdown.contains("{{input_1}}"))
         }
     }
@@ -882,7 +882,7 @@ class PhoneSkillCoreTest {
         for (role in listOf(null, "list")) RepairFixture(regionRole = role, regionLabel = "Main actions").use { f ->
             val failed = f.invoke(mapOf("skill" to f.saved.document.name))
             assertEquals(PlanOutcome.NOT_FOUND, failed.outcome)
-            val screenId = checkNotNull(Regex("^屏幕 ([sb][0-9]+)").find(checkNotNull(failed.screen))).groupValues[1]
+            val screenId = checkNotNull(Regex("^Screen ([sb][0-9]+)").find(checkNotNull(failed.screen))).groupValues[1]
             val screen = checkNotNull(f.device.runtimeFrame(screenId)).formatted
             val region = screen.elements.single { it.viewId == f.id("main_actions") }
             val missed = f.script.bind(emptyMap()).steps.last()
@@ -1531,8 +1531,8 @@ class PhoneSkillCoreTest {
 
     @Test fun anUnmaskedOrderEchoLeavesOnlyTheDocumentDraft() {
         for (input in listOf("4111  1111  1111  1111", "4111\u200B  1111  1111  1111")) {
-            assertEquals("«银行卡 ****1111»", ScreenFormat.clean(input))
-            normalizedInputEcho(input, "订单 4111 1111 1111 1111", "订单 ")
+            assertEquals("«Bank card ****1111»", ScreenFormat.clean(input))
+            normalizedInputEcho(input, "Order 4111 1111 1111 1111", "Order ")
         }
     }
 
@@ -1774,7 +1774,7 @@ class PhoneSkillCoreTest {
                 if (target.viewId != id("First")) return target
                 val element = device.runtimeFrame(screenId)?.formatted?.element(elementId) ?: return null
                 val bounds = element.bounds
-                return target.copy(role = "文字区域",
+                return target.copy(role = "Text area",
                     coordinate = (bounds.left + bounds.right) / 2 to (bounds.top + bounds.bottom) / 2)
             }
 
@@ -1843,7 +1843,7 @@ class PhoneSkillCoreTest {
         fun invoke(args: Map<String, Any?>, actualOwner: PhoneTasks.Owner = owner): PhonePlanResult =
             checkNotNull(fixture.core.call(PhoneToolCatalog.RUN, args, actualOwner).nativePlanResult)
         fun numberedRecovery(missed: PhonePlanResult): List<Map<String, Any?>> {
-            val screenId = checkNotNull(Regex("^屏幕 ([sb][0-9]+)").find(checkNotNull(missed.screen))).groupValues[1]
+            val screenId = checkNotNull(Regex("^Screen ([sb][0-9]+)").find(checkNotNull(missed.screen))).groupValues[1]
             val screen = checkNotNull(device.runtimeFrame(screenId)).formatted
             val region = screen.elements.single { it.viewId == id("main_actions") }
             val wanted = (script.bind(emptyMap()).steps.last().action as PlanAction.Tap).on as PlanSelector.Literal

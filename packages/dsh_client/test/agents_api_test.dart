@@ -12,7 +12,7 @@ Map<String, Object?> ok(Object? value) => {'ok': true, 'value': value};
 const _parent = 'session-parent';
 const _child = 'child-1';
 
-/// A follow snapshot as DSH 0.2.1-rc.2 sends it for a subagent child.
+/// A follow snapshot as KH Go 0.2.1-rc.2 sends it for a subagent child.
 Map<String, Object?> _childSnapshot() => {
   'type': 'snapshot',
   'header': {
@@ -51,7 +51,7 @@ Map<String, Object?> _childSnapshot() => {
   },
 };
 
-/// `session/list` rows as DSH 0.2.1-rc.2 returns them (trimmed).
+/// `session/list` rows as KH Go 0.2.1-rc.2 returns them (trimmed).
 List<Object?> _list() => [
   {
     'sessionId': _parent,
@@ -63,7 +63,7 @@ List<Object?> _list() => [
       'kind': 'sequenced',
       'asOfSeq': 30,
       'values': {
-        'title': '修复登录',
+        'title': 'Fix login',
         'subagentCatalog': [
           {'mode': 'continuable', 'label': 'review the diff', 'id': _child, 'createdAt': 1792822153432},
         ],
@@ -242,7 +242,7 @@ void main() {
       await client.history(_child, throughSeq: 0);
       expect(((pageArgs!['request'] as Map)['address'] as Map)['kind'], 'subagent');
 
-      final id = await client.prompt(_child, '再检查一遍', mode: PromptMode.steer);
+      final id = await client.prompt(_child, 'Check again', mode: PromptMode.steer);
       final request = promptArgs!['request'] as Map;
       expect(request['requestId'], id);
       expect(request['parentSessionId'], _parent);
@@ -250,7 +250,7 @@ void main() {
       expect(request['mode'], 'continuable');
       expect(request['delivery'], 'steer');
       expect(request['content'], [
-        {'type': 'text', 'text': '再检查一遍'},
+        {'type': 'text', 'text': 'Check again'},
       ]);
       expect(host.rpcCalls.any((c) => c['method'] == 'session/prompt'), isFalse);
 
@@ -368,7 +368,7 @@ void main() {
       );
       await expectLater(
         client.prompt('once', 'hi'),
-        throwsA(isA<SubagentReadOnlyException>().having((e) => e.toString(), 'message', '一次性子代理只能查看记录')),
+        throwsA(isA<SubagentReadOnlyException>().having((e) => e.toString(), 'message', 'One-shot subagents can only view records')),
       );
       // Unknown mode resolves through session/projections first.
       host.handlers['session/projections'] = (_) => ok({
@@ -381,7 +381,7 @@ void main() {
       client.routeSubagent(const SubagentAddress(parentSessionId: _parent, childSessionId: _child));
       await expectLater(
         client.prompt(_child, 'hi'),
-        throwsA(isA<SubagentReadOnlyException>().having((e) => e.message, 'message', contains('上级对话'))),
+        throwsA(isA<SubagentReadOnlyException>().having((e) => e.message, 'message', contains('Parent conversation'))),
       );
       expect(client.subagentRoute(_child)!.mode, SubagentMode.continuable);
       // A one-shot child has nothing to stop.
@@ -400,7 +400,7 @@ void main() {
       Map<String, Object?>? translateArgs;
       host.handlers['cotTranslation/translate'] = (args) {
         translateArgs = args;
-        return ok('让我仔细想想。');
+        return ok('Let me think carefully.');
       };
       final client = await connect();
       final limits = await client.cotTranslationLimits();
@@ -412,7 +412,7 @@ void main() {
         provider: limits.provider,
         sessionId: _parent,
       );
-      expect(text, '让我仔细想想。');
+      expect(text, 'Let me think carefully.');
       expect(translateArgs, {
         'request': {
           'text': 'Let me think about this carefully.',

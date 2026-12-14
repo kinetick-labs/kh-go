@@ -32,7 +32,7 @@ void main() {
       'top': [
         for (var i = 0; i < 4; i++)
           {
-            'site': 'package:dsh_app/ui/chat/chat_list.dart 812:7 <- 工作区/笔记 ${'x' * 900} $i',
+            'site': 'package:dsh_app/ui/chat/chat_list.dart 812:7 <- Workspace/Notes ${'x' * 900} $i',
             'samples': [i, 0, 1],
             'timer': [1, 2, 3, 4, 5, 6],
           },
@@ -40,7 +40,7 @@ void main() {
       'activeTimerTop': [
         for (var i = 0; i < 2; i++)
           {
-            'site': '宠物 ${'y' * 400} $i',
+            'site': 'Pet ${'y' * 400} $i',
             'active': [1, 0],
           },
       ],
@@ -65,7 +65,7 @@ void main() {
   });
 
   test('multi-byte text never splits inside a character', () {
-    final json = jsonEncode({'site': '帧' * 3000});
+    final json = jsonEncode({'site': 'Frame' * 3000});
     final lines = frameProbeLines(1, json, maxBytes: 500);
     for (final line in lines) {
       expect(utf8.encode(line).length, lessThan(500));

@@ -26,8 +26,8 @@ const cases = [
   ['pair crossing 255', 'a'.repeat(254) + '🙂tail', 'a'.repeat(254)],
   ['complete pair within 255', 'a'.repeat(253) + '🙂tail', 'a'.repeat(253) + '🙂'],
   ['ASCII over cap', 'a'.repeat(260), 'a'.repeat(255)],
-  ['short Unicode', '图片🙂.png', '图片🙂.png'],
-  ['basename controls and trim', 'folder/other\\ \u0000图片🙂\u007f.png\n ', '图片🙂.png'],
+  ['short Unicode', 'Image🙂.png', 'Image🙂.png'],
+  ['basename controls and trim', 'folder/other\\ \u0000image🙂\u007f.png\n ', 'Image🙂.png'],
   ['undefined name omitted', undefined, undefined],
   ['empty sanitized name omitted', 'folder/\u0000\u007f \n ', undefined],
 ];

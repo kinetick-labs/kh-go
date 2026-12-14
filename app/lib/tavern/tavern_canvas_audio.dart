@@ -1,4 +1,4 @@
-// A chat's two card players on the canvas (酒馆助手's 播放音频 pages, 'bgm'
+// A chat's two card players on the canvas (Tavern Assistant's Play audio pages, 'bgm'
 // and 'ambient'): the lists and settings its scripts set, kept on this phone
 // per chat. The page plays; what is playing goes with the page.
 

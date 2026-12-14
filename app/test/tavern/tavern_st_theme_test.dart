@@ -160,7 +160,7 @@ void main() {
     });
   });
 
-  testWidgets('导入 an ST theme: 配色 becomes ST, shown here, and goes again', (tester) async {
+  testWidgets('Import an ST theme: Color scheme becomes ST, shown here, and goes again', (tester) async {
     await _settings(tester, [TavernChatFile(fileName: 'Dark V 1.0.json', bytes: _bytes(_dark))]);
     await _show(tester, 'tavern-st-theme-import');
     expect(find.descendant(of: find.byKey(const ValueKey('tavern-palette')), matching: find.text('ST')), findsNothing);
@@ -171,15 +171,15 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
     await tester.pumpAndSettle();
-    expect(find.text('换成了 ST 主题「Dark V 1.0」的配色'), findsOneWidget);
-    expect(find.text('ST 主题：Dark V 1.0'), findsOneWidget);
+    expect(find.text('Switched to the color scheme of the ST theme "Dark V 1.0" '), findsOneWidget);
+    expect(find.text('ST theme: Dark V 1.0'), findsOneWidget);
     // No custom CSS in this one: nothing to switch.
     expect(find.byKey(const ValueKey('tavern-st-theme-css')), findsNothing);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(TavernSettingsController.paletteKey), 'st');
     expect(prefs.getString(TavernStThemeController.key), contains('Dark V 1.0'));
 
-    // The sample under 配色 wears it, readable on this page.
+    // The sample under Palette wears it, readable on this page.
     final scope = tester.widget<TavernInkScope>(
       find.descendant(of: find.byKey(const ValueKey('tavern-reading-preview')), matching: find.byType(TavernInkScope)),
     );
@@ -210,7 +210,7 @@ void main() {
     expect(container.read(tavernStThemeProvider)!.canvasCss, css);
 
     await _show(tester, 'tavern-st-theme-css');
-    expect(find.text('用它的自定义 CSS'), findsOneWidget);
+    expect(find.text('Use its custom CSS'), findsOneWidget);
     expect(
       tester
           .widget<Switch>(

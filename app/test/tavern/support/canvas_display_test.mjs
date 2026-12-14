@@ -71,30 +71,30 @@ function page() {
 
 test('selected role and depth choose the display regex and message variables before synchronous rendering', async () => {
   const {w, sent, answer}=page(), ready=w.dsh.scripts.ready();
-  const messages=[{...floor(0,'甲'),role:'user'},floor(1,'乙'),{...floor(2,'丙'),role:'user'}];
+  const messages=[{...floor(0,'A'),role:'user'},floor(1,'B'),{...floor(2,'C'),role:'user'}];
   answer(sent.at(-1),{lastSeq:0,pathRevision:'r',messages,variables:[],resourceRefs:{regex:{rules:[
-    {effective:true,raw:{placement:[2],markdownOnly:true,minDepth:1,maxDepth:1,findRegex:'/乙/g',replaceString:'**命中**'}},
-    {effective:true,raw:{placement:[1],markdownOnly:true,maxDepth:0,findRegex:'/丙/g',replaceString:'<span class="status">尾楼</span>'}},
+    {effective:true,raw:{placement:[2],markdownOnly:true,minDepth:1,maxDepth:1,findRegex:'/B/g',replaceString:'**Hit**'}},
+    {effective:true,raw:{placement:[1],markdownOnly:true,maxDepth:0,findRegex:'/C/g',replaceString:'<span class="status">Last post</span>'}},
   ]}}});
   await ready;
   const helper=w.TavernHelper, input='{{get_message_variable::stat_data.value}} / {{lastMessageId}}';
-  assert.equal(helper.formatAsDisplayedMessage(input,{message_id:'last_char'}),'<p><strong>命中</strong> / 2</p>');
-  assert.equal(helper.formatAsDisplayedMessage(input,{message_id:0}),'<p>甲 / 2</p>');
-  assert.equal(helper.formatAsDisplayedMessage('# 标题\n\n“好” 和 `<x>`',{message_id:1}),'<h1>标题</h1>\n<p><q>“好”</q> 和 <code>&lt;x&gt;</code></p>');
+  assert.equal(helper.formatAsDisplayedMessage(input,{message_id:'last_char'}),'<p><strong>Hits</strong> / 2</p>');
+  assert.equal(helper.formatAsDisplayedMessage(input,{message_id:0}),'<p>A / 2</p>');
+  assert.equal(helper.formatAsDisplayedMessage('# Title\n\n"Good" and `<x>`',{message_id:1}),'<h1>Title</h1>\n<p><q>"Good"</q> and <code>&lt;x&gt;</code></p>');
   assert.throws(()=>helper.formatAsDisplayedMessage('A',{message_id:3}),/No such display floor/);
   for(const [text,expected] of [
-    ['<span><b>天气</b>，<i>晴</i></span>','<p><span><b>天气</b>，<i>晴</i></span></p>'],
+    ['<span><b>Weather</b>, <i>sunny</i></span>','<p><span><b>Weather</b>, <i>Sunny</i></span></p>'],
     ['<pre>`<b>A&amp;B</b>`</pre>','<pre>`<b>A&amp;B</b>`</pre>'],
-    ['<UL><li>一</li><li>二</li></UL>','<ul><li>一</li><li>二</li></ul>'],
+    ['<UL><li>One</li><li>Two</li></UL>','<ul><li>One</li><li>Two</li></ul>'],
     ['<table><tr><td>1 < 2</td></tr></table>','<table><tr><td>1 &lt; 2</td></tr></table>'],
   ])assert.equal(helper.formatAsDisplayedMessage(text,{message_id:0}),expected);
   const create=w.document.createElement, raw=[];
   w.document.createElement=tag=>tag==='div'?{setHTML(s){raw.push(s);this.innerHTML='<p>sanitized</p>';}}:create(tag);
   assert.equal(helper.formatAsDisplayedMessage(input,{message_id:'last_user'}),'<p>sanitized</p>');
-  assert.deepEqual(raw,['<p><span class="status">尾楼</span> / 2</p>']);
+  assert.deepEqual(raw,['<p><span class="status">Last post</span> / 2</p>']);
   w.document.createElement=create;
   assert.throws(()=>helper.formatAsDisplayedMessage(input),e=>e.code==='unsupportedCapability');
-  assert.equal(w.getChatMessages(1)[0].data.stat_data.value,'乙');
+  assert.equal(w.getChatMessages(1)[0].data.stat_data.value,'B');
 });
 
 test('TavernHelper event constants subscribe to the same events as the canvas', async () => {
@@ -108,21 +108,21 @@ test('TavernHelper event constants subscribe to the same events as the canvas', 
 test('relative floors count hidden messages, while role selectors skip them', async () => {
   const {w, sent, snapshot} = page(), ready = w.dsh.scripts.ready();
   snapshot(sent.at(-1), 0, 'r', [
-    floor(0, '旧回复'), {...floor(1, '旧输入'), role: 'user'},
-    {...floor(2, '新输入'), role: 'user', hidden: true}, {...floor(3, '新回复'), hidden: true},
+    floor(0, 'Old reply'), {...floor(1, 'Old input'), role: 'user'},
+    {...floor(2, 'New input'), role: 'user', hidden: true}, {...floor(3, 'New reply'), hidden: true},
   ]);
   await ready;
   const read = message_id => w.formatAsDisplayedMessage('{{get_message_variable::stat_data.value}}', {message_id});
-  assert.equal(read('last_char'), '<p>旧回复</p>');
-  assert.equal(read('last_user'), '<p>旧输入</p>');
-  assert.equal(read(-1), '<p>新回复</p>');
-  assert.equal(read(-4), '<p>旧回复</p>');
+  assert.equal(read('last_char'), '<p>Old reply</p>');
+  assert.equal(read('last_user'), '<p>Old input</p>');
+  assert.equal(read(-1), '<p>New reply</p>');
+  assert.equal(read(-4), '<p>Old reply</p>');
   assert.throws(() => read(-5), /No such display floor/);
 });
 
 test('role selectors fail when every matching floor is hidden', async () => {
   const {w, sent, snapshot} = page(), ready = w.dsh.scripts.ready();
-  snapshot(sent.at(-1), 0, 'r', [{...floor(0, '隐藏'), hidden: true}]);
+  snapshot(sent.at(-1), 0, 'r', [{...floor(0, 'Hide'), hidden: true}]);
   await ready;
   for (const message_id of ['last_char', 'last_user']) {
     assert.throws(() => w.formatAsDisplayedMessage('A', {message_id}), /No such display floor/);
@@ -131,7 +131,7 @@ test('role selectors fail when every matching floor is hidden', async () => {
 
 test('refresh uses the real display entry point and absent floors do not call the bridge', async () => {
   const {w,sent,chat,snapshot}=page();
-  w.dsh.render([{mesid:0,node:'n0',name:'C',html:'正文'}]);
+  w.dsh.render([{mesid:0,node:'n0',name:'C',html:'Body'}]);
   const ready=w.dsh.scripts.ready(); snapshot(sent.find(c=>c.method==='snapshot'),0,'r',[floor(0,'old')]); await ready;
   const old=chat.firstChild, count=sent.length;
   await w.TavernHelper.refreshOneMessage(0);
@@ -144,19 +144,19 @@ test('refresh uses the real display entry point and absent floors do not call th
 
 test('only the owning embedded script receives its button press, and its listener is removed with the script', async () => {
   const {w,sent,answer,snapshot,frames}=page();
-  assert.throws(()=>w.getButtonEvent('推进'),e=>e.code==='unsupportedCapability');
+  assert.throws(()=>w.getButtonEvent('Advance'),e=>e.code==='unsupportedCapability');
   const own={kind:'character',assetId:'c'};
   const scripts=['a','b'].map(id=>({key:id,id,name:id,owner:{...own,scriptId:id},
-    content:'TavernHelper.eventOnButton("推进",()=>seen.push(getScriptId()));'}));
+    content:'TavernHelper.eventOnButton("Advance",()=>seen.push(getScriptId()));'}));
   w.dsh.setScripts(scripts); w.dsh.render([]);
   snapshot(sent.find(c=>c.method==='snapshot'),0,'r',[]);
   await turn();
   const enable=sent.find(c=>c.method==='setMvuEnabled');if(enable){answer(enable,{issues:[]});await turn();}
   sent.filter(c=>c.method==='getVariables').forEach(c=>answer(c,{target:c.params.target,value:{}}));
   await turn();
-  w.dsh.scripts.deliver({kind:'button',key:'b',name:'推进'});await turn();
+  w.dsh.scripts.deliver({kind:'button',key:'b',name:'Advance'});await turn();
   assert.deepEqual(frames.map(f=>[...f.seen]),[[],['b']]);
   w.dsh.setScripts([scripts[0]]);await turn();
-  w.dsh.scripts.deliver({kind:'button',key:'b',name:'推进'});await turn();
+  w.dsh.scripts.deliver({kind:'button',key:'b',name:'Advance'});await turn();
   assert.deepEqual(frames.map(f=>[...f.seen]),[[],['b']]);
 });

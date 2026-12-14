@@ -1,4 +1,4 @@
-// The new-chat empty state — at most one primary pill (「重新连接」), quiet
+// The new-chat empty state — at most one primary pill ("Reconnect"), quiet
 // chips of one size (the workspace chip and the new chat's options), the
 // suggestions as quiet cards and one tip line. Geometry is measured, not
 // eyeballed; goldens in light and dark. Regenerate with
@@ -24,7 +24,7 @@ import 'support/harness.dart';
 
 const _workspace = Workspace(workspaceId: 'w1', path: '/root/workspace/dsh-app', title: 'dsh-app', sessionIds: []);
 
-const _workspaceLabel = '在「dsh-app」中';
+const _workspaceLabel = 'In "dsh-app"';
 
 /// The new-chat screen: connected in a workspace, or with a failed engine
 /// connection.
@@ -190,7 +190,7 @@ void main() {
         ),
       );
       await pumpFrames(tester, 8);
-      expect(find.text('在「主机默认目录」中'), findsOneWidget);
+      expect(find.text('In "host default directory" '), findsOneWidget);
     });
 
     testWidgets('the primary pill takes the workspace chip\'s place exactly', (tester) async {
@@ -200,13 +200,13 @@ void main() {
           ChatEmptyState(
             connected: !failed,
             onSuggestion: (_) {},
-            workspace: failed ? null : '项目',
+            workspace: failed ? null : 'Project',
             onWorkspace: () {},
             onReconnect: failed ? () {} : null,
           ),
         );
-        final label = failed ? '重新连接' : '在「项目」中';
-        final subtitle = tester.getRect(find.text(failed ? '没能连上引擎' : '今天想做点什么？'));
+        final label = failed ? 'Reconnect' : 'In "Projects" ';
+        final subtitle = tester.getRect(find.text(failed ? 'Failed to connect to engine' : 'What do you want to do today?'));
         final pill = _rect(tester, label);
         return (pill, pill.top - subtitle.bottom);
       }
@@ -243,7 +243,7 @@ void main() {
     testWidgets('failed: one primary pill, nothing else to tap', (tester) async {
       await _pumpChat(tester, failed: true);
       await pumpFrames(tester, 6);
-      expect(find.text('没能连上引擎'), findsOneWidget);
+      expect(find.text('Failed to connect to engine'), findsOneWidget);
       expect(find.byType(EmptyPrimaryPill), findsOneWidget);
       expect(find.byType(QuietChip), findsNothing);
       expect(find.byType(SuggestionCard), findsNothing);
@@ -258,17 +258,17 @@ void main() {
     testWidgets('the primary pill reconnects', (tester) async {
       var taps = 0;
       await _pumpState(tester, ChatEmptyState(connected: false, onSuggestion: (_) {}, onReconnect: () => taps++));
-      await tester.tap(find.text('重新连接'));
+      await tester.tap(find.text('Reconnect'));
       await tester.pump();
       expect(taps, 1);
-      final semantics = tester.getSemantics(_pill('重新连接'));
-      expect(semantics.label, '重新连接');
+      final semantics = tester.getSemantics(_pill('Reconnect'));
+      expect(semantics.label, 'Reconnect');
     });
 
     testWidgets('connecting: the cards are there but do nothing, no tip yet', (tester) async {
       final picked = <ChatSuggestion>[];
       await _pumpState(tester, ChatEmptyState(connected: false, connecting: true, onSuggestion: picked.add));
-      expect(find.text('正在连接引擎…'), findsOneWidget);
+      expect(find.text('Connecting to engine...'), findsOneWidget);
       expect(find.byType(EmptyPrimaryPill), findsNothing);
       await tester.tap(find.text(defaultSuggestions[0].label));
       await tester.pump();
@@ -290,39 +290,39 @@ void main() {
     testWidgets('tip line: one tip at a time, a tap rises in the next', (tester) async {
       await _pumpState(
         tester,
-        ChatEmptyState(connected: true, onSuggestion: (_) {}, tips: const ['甲', '乙'], tipStart: 0),
+        ChatEmptyState(connected: true, onSuggestion: (_) {}, tips: const ['A', 'B'], tipStart: 0),
       );
-      expect(find.text('甲'), findsOneWidget);
+      expect(find.text('A'), findsOneWidget);
       final semantics = tester.getSemantics(find.byType(TipLine));
-      expect(semantics.label, '小技巧：甲');
-      expect(semantics.hintOverrides?.onTapHint, '下一条小技巧');
+      expect(semantics.label, 'Tip: A');
+      expect(semantics.hintOverrides?.onTapHint, 'Next tip');
       await tester.tap(find.byType(TipLine));
       await pumpFrames(tester, 6);
-      expect(find.text('乙'), findsOneWidget);
-      expect(find.text('甲'), findsNothing);
+      expect(find.text('B'), findsOneWidget);
+      expect(find.text('A'), findsNothing);
       await tester.tap(find.byType(TipLine));
       await pumpFrames(tester, 6);
-      expect(find.text('甲'), findsOneWidget, reason: 'wraps around');
+      expect(find.text('A'), findsOneWidget, reason: 'wraps around');
     });
 
     testWidgets('tips turn on their own; a tap restarts the wait', (tester) async {
       await _pumpState(
         tester,
-        ChatEmptyState(connected: true, onSuggestion: (_) {}, tips: const ['甲', '乙', '丙'], tipStart: 0),
+        ChatEmptyState(connected: true, onSuggestion: (_) {}, tips: const ['A', 'B', 'C'], tipStart: 0),
       );
-      expect(find.text('甲'), findsOneWidget);
+      expect(find.text('A'), findsOneWidget);
       await tester.pump(tipDwell - const Duration(seconds: 1));
-      expect(find.text('甲'), findsOneWidget, reason: 'not before the dwell');
+      expect(find.text('A'), findsOneWidget, reason: 'not before the dwell');
       await tester.pump(const Duration(seconds: 1));
       await pumpFrames(tester, 6);
-      expect(find.text('乙'), findsOneWidget);
+      expect(find.text('B'), findsOneWidget);
       // A tap shows the next one now and waits a full dwell again.
       await tester.pump(tipDwell - const Duration(seconds: 2));
       await tester.tap(find.byType(TipLine));
       await pumpFrames(tester, 6);
-      expect(find.text('丙'), findsOneWidget);
+      expect(find.text('C'), findsOneWidget);
       await tester.pump(const Duration(seconds: 3));
-      expect(find.text('丙'), findsOneWidget);
+      expect(find.text('C'), findsOneWidget);
     });
 
     testWidgets('with reduced motion the tip stays until tapped', (tester) async {
@@ -333,17 +333,17 @@ void main() {
             data: const MediaQueryData(disableAnimations: true, size: Size(390, 844)),
             child: Scaffold(
               body: Center(
-                child: ChatEmptyState(connected: true, onSuggestion: (_) {}, tips: const ['甲', '乙'], tipStart: 0),
+                child: ChatEmptyState(connected: true, onSuggestion: (_) {}, tips: const ['A', 'B'], tipStart: 0),
               ),
             ),
           ),
         ),
       );
       await tester.pump(tipDwell * 3);
-      expect(find.text('甲'), findsOneWidget);
+      expect(find.text('A'), findsOneWidget);
       await tester.tap(find.byType(TipLine));
       await tester.pump();
-      expect(find.text('乙'), findsOneWidget);
+      expect(find.text('B'), findsOneWidget);
     });
 
     testWidgets('tip line pauses its timer when backgrounded or covered and resumes when visible', (tester) async {
@@ -356,7 +356,7 @@ void main() {
             onGenerateRoute: (_) => MaterialPageRoute<void>(
               builder: (_) => Scaffold(
                 body: Center(
-                  child: TipLine(tips: const ['甲', '乙', '丙'], start: 0),
+                  child: TipLine(tips: const ['A', 'B', 'C'], start: 0),
                 ),
               ),
             ),
@@ -364,19 +364,19 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('甲'), findsOneWidget);
+      expect(find.text('A'), findsOneWidget);
 
       // Backgrounding pauses the 7 s dwell timer.
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       await tester.pump(tipDwell * 2);
-      expect(find.text('甲'), findsOneWidget);
+      expect(find.text('A'), findsOneWidget);
 
       // Resuming restarts it cleanly.
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
       await tester.pump(tipDwell);
       await pumpFrames(tester, 6);
-      expect(find.text('乙'), findsOneWidget);
+      expect(find.text('B'), findsOneWidget);
 
       // Pushing an opaque route covers the page and pauses the timer.
       navigator.currentState!.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('cover'))));
@@ -384,12 +384,12 @@ void main() {
       await tester.pump(tipDwell * 2);
       navigator.currentState!.pop();
       await tester.pumpAndSettle();
-      expect(find.text('乙'), findsOneWidget);
+      expect(find.text('B'), findsOneWidget);
 
       // Once visible again, the timer resumes and advances to the next tip.
       await tester.pump(tipDwell);
       await pumpFrames(tester, 6);
-      expect(find.text('丙'), findsOneWidget);
+      expect(find.text('C'), findsOneWidget);
     });
 
     testWidgets('the default tips are all there, each fits two lines', (tester) async {
@@ -408,12 +408,12 @@ void main() {
       var opened = 0;
       await _pumpState(
         tester,
-        ChatEmptyState(connected: true, onSuggestion: (_) {}, workspace: '项目', onWorkspace: () => opened++),
+        ChatEmptyState(connected: true, onSuggestion: (_) {}, workspace: 'Project', onWorkspace: () => opened++),
       );
-      final semantics = tester.getSemantics(_pill('在「项目」中'));
-      expect(semantics.label, '在「项目」中');
+      final semantics = tester.getSemantics(_pill('In "Projects" '));
+      expect(semantics.label, 'In "Projects" ');
       expect(semantics.hint, isEmpty);
-      await tester.tap(find.text('在「项目」中'));
+      await tester.tap(find.text('In "Projects" '));
       await tester.pump();
       expect(opened, 1);
     });

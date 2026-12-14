@@ -1,4 +1,4 @@
-// 玩法包: installed versions, scope bindings, and how their diagnostics and
+// Play packs: installed versions, scope bindings, and how their diagnostics and
 // failures read.
 
 import 'package:dsh_tavern/dsh_tavern.dart';

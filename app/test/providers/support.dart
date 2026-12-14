@@ -1,4 +1,4 @@
-// Fakes and sample data for the 模型渠道 (custom provider) tests.
+// Fakes and sample data for the Model channels (custom provider) tests.
 
 import 'dart:async';
 
@@ -39,7 +39,7 @@ class MemoryProviderKeyVault implements ProviderKeyVault {
 class FakeProviderBackend implements ProviderBackend {
   FakeProviderBackend({
     this.isLocal = true,
-    this.hostLabel = '本机',
+    this.hostLabel = 'Local',
     List<ProviderProfile> profiles = const [],
     Map<String, String>? credentials,
     this.supported = true,
@@ -291,7 +291,7 @@ const gateway = ProviderProfile(
 
 const claudeRelay = ProviderProfile(
   route: 'custom-claude-relay',
-  displayName: 'Claude 中转',
+  displayName: 'Claude relay',
   api: 'anthropic-messages',
   baseUrl: 'https://relay.example.cn',
   apiKeyEnv: 'CUSTOM_CLAUDE_RELAY_API_KEY',
@@ -300,7 +300,7 @@ const claudeRelay = ProviderProfile(
 
 const brokenLocal = ProviderProfile(
   route: 'custom-lan',
-  displayName: '家里的 vLLM',
+  displayName: 'Home vLLM',
   api: 'openai-completions',
   baseUrl: 'http://192.168.1.20:8000/v1',
   apiKeyEnv: 'CUSTOM_LAN_API_KEY',
@@ -316,7 +316,7 @@ const discovered = [
 /// Three providers in three states: ready, missing key, misconfigured.
 FakeProviderBackend sampleBackend({bool isLocal = true}) => FakeProviderBackend(
   isLocal: isLocal,
-  hostLabel: isLocal ? '本机' : '电脑 · SSH',
+  hostLabel: isLocal ? 'Local' : 'Computer · SSH',
   profiles: const [gateway, claudeRelay, brokenLocal],
   credentials: const {'CUSTOM_MYGW_API_KEY': 'sk-gw', 'CUSTOM_LAN_API_KEY': 'x'},
   diagnosticsByRoute: const {'custom-lan': 'llm-pi-ai: provider "custom-lan" model "qwen3-32b" names api …'},

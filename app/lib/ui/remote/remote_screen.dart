@@ -34,15 +34,15 @@ import 'relay_login_sheet.dart';
 import 'ssh_host_form.dart';
 import 'session_backup_page.dart';
 
-/// 远程主机 (a list page): the computers and servers this phone can drive.
+/// Remote hosts (a list page): the computers and servers this phone can drive.
 ///
-/// From the top: the DSH Remote account (李国宝's ds-harness-remote,
+/// From the top: the KH Go Remote account (Li Guobao's ds-harness-remote,
 /// end-to-end encrypted relay, no network setup) — who is signed in, or the
 /// way to sign in; the host in use; the account's hosts; SSH hosts
 /// (self-contained: dsh-app starts `dsh web` over SSH and tunnels to it);
 /// then the connection settings and the rest. Picking a host makes it the
-/// active one; the chat and the session list follow. A host's DSH Web opens
-/// from 网页版, as on every host (dsh_web_launcher.dart).
+/// active one; the chat and the session list follow. A host's KH Go Web opens
+/// from the web version, as on every host (dsh_web_launcher.dart).
 class RemoteScreen extends ConsumerStatefulWidget {
   const RemoteScreen({super.key});
 
@@ -241,7 +241,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   }
 }
 
-/// The DSH Remote account, first on the page and on its own: who is signed
+/// The KH Go Remote account, first on the page and on its own: who is signed
 /// in (and the way out), or the sign-in card.
 class _AccountCard extends ConsumerWidget {
   const _AccountCard();
@@ -257,7 +257,7 @@ class _AccountCard extends ConsumerWidget {
       final available = ref.watch(relayBackendProvider).available;
       final server = account.server;
       return SettingsSection(
-        title: 'DSH Remote',
+        title: 'KH Go Remote',
         // The credit's link takes taps in the margin below it, so it carries it.
         margin: available ? RelayCredit.sectionMargin : kSettingsGroupMargin,
         footer: available
@@ -275,7 +275,7 @@ class _AccountCard extends ConsumerWidget {
       title: Text(user.displayName),
       subtitle: Text(
         [
-          'DSH Remote',
+          'KH Go Remote',
           if (user.provider case final p?) _providerName(p),
           // A self-hosted server is worth naming; the official one goes without.
           if (account.server.isNotEmpty && account.server != 'dsh.r2049.cn') account.server,
@@ -316,7 +316,7 @@ class _AccountCard extends ConsumerWidget {
 }
 
 /// What the chat is talking to right now (only for a remote host), with live
-/// state, the way back to 本机, and the failure with its one fix.
+/// state, the way back to This device, and the failure with its one fix.
 class _ActiveCard extends ConsumerWidget {
   const _ActiveCard({required this.active});
 
@@ -340,7 +340,7 @@ class _ActiveCard extends ConsumerWidget {
         (error?.kind == HostLinkErrorKind.hostKeyMismatch || error?.kind == HostLinkErrorKind.hostKeyUnverified);
     void reconnect() => ref.read(remoteConnectionProvider(active).notifier).retry();
     final failed = status.phase == HostLinkPhase.failed && error != null;
-    // No runtime on this phone: 本机 is nowhere to go back to.
+    // No runtime on this phone: Local is nowhere to go back to.
     final canGoLocal = ref.watch(localRuntimeProvider.select((s) => !s.status.runtimeMissing));
     return OverviewCard(
       leading: OverviewGlyph(hostKindIcon(active.kind), tint: hostKindTint(active.kind)),
@@ -536,7 +536,7 @@ class _SshRow extends ConsumerWidget {
   }
 }
 
-// ── DSH Remote hosts ─────────────────────────────────────────────────────────
+// ── KH Go Remote hosts ─────────────────────────────────────────────────────────
 
 /// The signed-in account's hosts (the account itself is [_AccountCard]).
 class _RelayHostsSection extends ConsumerWidget {
@@ -552,7 +552,7 @@ class _RelayHostsSection extends ConsumerWidget {
     final active = ref.watch(activeHostProvider);
     final notifier = ref.read(relayAccountProvider.notifier);
     return SettingsSection(
-      title: 'DSH Remote',
+      title: 'KH Go Remote',
       footer: account.hostsFailed && account.hosts.isNotEmpty
           ? Text(l10n.remoteErrRefreshHosts, style: TextStyle(color: DshColors.of(context).danger))
           : account.hosts.length > 1

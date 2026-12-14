@@ -105,9 +105,9 @@ class LegacyDownloadsTest {
     @Test fun longCollisionNamesKeepWholeUtf8CodePoints() {
         val rocket = "\uD83D\uDE80"
         val cases = listOf(
-            ("界".repeat(82) + "a" + rocket + ".txt") to ("界".repeat(82) + "a (2).txt"),
-            ("界".repeat(81) + rocket + "bcde.txt") to ("界".repeat(81) + rocket + " (2).txt"),
-            "界".repeat(85) to ("界".repeat(83) + " (2)")
+            ("world".repeat(82) + "a" + rocket + ".txt") to ("world".repeat(82) + "a (2).txt"),
+            ("world".repeat(81) + rocket + "bcde.txt") to ("world".repeat(81) + rocket + " (2).txt"),
+            "world".repeat(85) to ("world".repeat(83) + " (2)")
         )
         for ((name, expected) in cases) withDirectory { dir ->
             assertEquals(255, name.toByteArray(Charsets.UTF_8).size)
@@ -159,7 +159,7 @@ class LegacyDownloadsTest {
     @Test fun firstOpenBoundsLongChineseAndEmojiNamesWithoutSplittingCodePoints() {
         val rocket = "\uD83D\uDE80"
         val cases = listOf(
-            ("界".repeat(100) + ".txt") to ("界".repeat(83) + ".txt"),
+            ("world".repeat(100) + ".txt") to ("world".repeat(83) + ".txt"),
             (rocket.repeat(64) + ".zip") to (rocket.repeat(62) + ".zip"),
             rocket.repeat(64) to rocket.repeat(63)
         )

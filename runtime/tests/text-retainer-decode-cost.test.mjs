@@ -34,10 +34,10 @@ for (const kind of ['head', 'tail']) for (const size of [1, 2000, 32768]) {
 
 test('real grep previewLine decodes its sole retained chunk without a copy', t => {
   const counter = copies(t);
-  assert.equal(previewLine('你好🙂', 64), '你好🙂');
+  assert.equal(previewLine('Hello🙂', 64), 'Hello🙂');
   const completeBytes = counter.bytes;
   counter.bytes = counter.calls = 0;
-  assert.equal(previewLine('你好🙂', 7), '你好 (line truncated)');
+  assert.equal(previewLine('Hello🙂', 7), 'Hello (line truncated)');
   t.diagnostic(JSON.stringify({ completeBytes, truncatedBytes: counter.bytes }));
   assert.equal(counter.bytes, 0, 'truncated prefix is trimmed as a view before decoding');
   assert.equal(completeBytes, 0);

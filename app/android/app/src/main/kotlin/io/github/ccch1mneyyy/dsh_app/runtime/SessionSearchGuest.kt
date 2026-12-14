@@ -4,7 +4,7 @@ import java.io.File
 import java.io.IOException
 
 /**
- * Message search for the local engine. DSH ships `session-query-sqlite`, but its default config
+ * Message search for the local engine. KH Go ships `session-query-sqlite`, but its default config
  * is `openAt: never`: `session/search` answers "session search is disabled", and the drawer's
  * search can only match titles (the official Web client behaves the same). This overlay opens the
  * index on the first search instead, so nothing changes at startup.
@@ -23,11 +23,11 @@ object SessionSearchGuest {
     private const val DSH_WEB = "/usr/local/bin/dsh web"
 
     // l10n:keep guest config comment
-    val PATCH_YAML = """# dsh-app: message search (搜索对话). The DSH App rewrites this file at every engine start and
+    val PATCH_YAML = """# dsh-app: message search (conversation search). The KH Go App rewrites this file at every engine start and
 # passes it with --patch on normal launches (never in safe mode). Edits do not survive.
 - id: session-query-sqlite
   config:
-    path: !!js dshHomePath('session-search.sqlite')
+    path:!!js dshHomePath('session-search.sqlite')
     openAt: first-search
 """
 

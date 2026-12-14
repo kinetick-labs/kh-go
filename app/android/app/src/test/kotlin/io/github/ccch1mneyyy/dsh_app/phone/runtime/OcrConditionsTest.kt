@@ -133,7 +133,7 @@ class OcrConditionsTest {
             bare.copy(role = "button"), bare.copy(within = PlanSelector.Literal(text = "Container")))) {
             assertEquals(ConditionCheck.Met, RuntimeConditions.check(PlanCondition.Gone(qualified), current, null))
         }
-        val fake = frame().copy(snapshot = frame().snapshot.copy(text = "V1 \"Footer\" [只读文字，未提供点击点]"))
+        val fake = frame().copy(snapshot = frame().snapshot.copy(text = "V1 \"Footer\" [read-only text, no tap point provided]"))
         assertEquals(ConditionCheck.Met, RuntimeConditions.check(PlanCondition.Gone(bare), fake, null))
     }
 
@@ -179,7 +179,7 @@ class OcrConditionsTest {
     private fun frame(text: String? = null, ocr: Boolean = false, id: String = "s1", elementId: Int = 1): RuntimeFrame {
         val elements = text?.let { listOf(ScreenElement(
             id = elementId, windowId = 1, packageName = "sample.app", ref = if (ocr) -1 else 1,
-            kind = ElementKind.ITEM, role = if (ocr) "文字区域" else "文本", label = it, fullText = it,
+            kind = ElementKind.ITEM, role = if (ocr) "Text area" else "Text", label = it, fullText = it,
             bounds = Box(0, 0, 100, 20), clickable = false, longClickable = false, editable = false,
             password = false, secret = false, checkable = false, scroll = 0, horizontal = false,
             viewId = null, sensitiveWord = null, listId = null, parentId = null,
@@ -250,7 +250,7 @@ class OcrConditionsTest {
 
     @Test fun recognizedTextStillSupportsPositiveConditionsWithoutCompleteCoverage() {
         val current = frame("Continue", ocr = true).copy(complete = false)
-        val selector = PlanSelector.Literal(text = "Continue", role = "文字区域")
+        val selector = PlanSelector.Literal(text = "Continue", role = "Text area")
         assertEquals(ConditionCheck.Met, RuntimeConditions.check(PlanCondition.Exists(selector), current, null))
         assertEquals(ConditionCheck.Met, RuntimeConditions.check(PlanCondition.TextEquals(selector, "Continue"), current, null))
     }
@@ -285,7 +285,7 @@ class OcrConditionsTest {
         assertEquals(PlanOutcome.STOPPED, result.outcome)
         assertTrue(result.steps.single().completed)
         assertEquals(host.publicFrame.snapshot.text, result.screen)
-        assertTrue(result.message.orEmpty().contains("尚不能确认计划完成"))
+        assertTrue(result.message.orEmpty().contains("Cannot yet confirm the plan is complete"))
         assertEquals(1, host.reads)
         assertEquals(0, host.waits)
         assertEquals(0L, result.steps.single().waitMs)
@@ -294,7 +294,7 @@ class OcrConditionsTest {
     }
 
     @Test fun waitChecksNestedPositiveConditionsOnItsFreshPublicOcr() {
-        val selector = PlanSelector.Literal(text = "Continue", role = "文字区域")
+        val selector = PlanSelector.Literal(text = "Continue", role = "Text area")
         val condition = PlanCondition.AllOf(listOf(PlanCondition.App("sample.app"),
             PlanCondition.AnyOf(listOf(PlanCondition.TextEquals(selector, "Continue"),
                 PlanCondition.App("absent.app")))))
@@ -304,7 +304,7 @@ class OcrConditionsTest {
         assertEquals(PlanOutcome.STOPPED, result.outcome)
         assertTrue(result.steps.single().completed)
         assertEquals(host.publicFrame.snapshot.text, result.screen)
-        assertTrue(result.message.orEmpty().contains("尚不能确认计划完成"))
+        assertTrue(result.message.orEmpty().contains("Cannot yet confirm the plan is complete"))
         assertEquals(1, host.reads)
         assertEquals(0, host.waits)
         assertEquals(WaitedFor.EXPECT, result.steps.single().waitedFor)

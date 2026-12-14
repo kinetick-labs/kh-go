@@ -115,7 +115,7 @@ String? _zoneName(String name) => switch (name) {
 /// name).
 bool isCommonZone(String name) => _zoneName(name) != null;
 
-/// `上海`, `纽约`; unknown zones read their last segment (`Kathmandu`).
+/// `Shanghai`, `New York`; unknown zones read their last segment (`Kathmandu`).
 String zoneCity(String name) => _zoneName(name) ?? name.split('/').last.replaceAll('_', ' ');
 
 /// One selectable zone.

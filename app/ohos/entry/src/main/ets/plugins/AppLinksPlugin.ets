@@ -134,7 +134,7 @@ export default class AppLinksPlugin implements FlutterPlugin, AbilityAware, Meth
         if (AppLinksPlugin.copying >= 4) {
           event.set('error', 'unreadable'); event.set('name', null); break;
         }
-        // 立即请求只读FD，不等先前复制完成；授权是否有效由OS实际open判定。
+        // Request a read-only FD immediately, without waiting for the previous copy to finish; whether authorization is valid is determined by the actual OS open.
         const context = this.ability!.getAbility().context;
         AppLinksPlugin.copying++;
         this.copyIncoming(uri, want.flags ?? 0, context).then((path: string) => {
@@ -239,22 +239,22 @@ export default class AppLinksPlugin implements FlutterPlugin, AbilityAware, Meth
     }
   }
 
-  // 扫码配对电脑: the system scan page (Scan Kit default view) owns the camera and its
+  // Scan code to pair with computer: the system scan page (Scan Kit default view) owns the camera and its
   // album entry, so the app needs no camera permission. Cancel answers null.
   private scanQrCode(result: MethodResult): void {
     const ability = this.ability?.getAbility();
     if (!ability || !AppLinksPlugin.foreground.has(ability)) {
-      result.error('no_ability', '应用窗口当前不可用。', null);
+      result.error('no_ability', 'App window is currently unavailable.', null);
       return;
     }
-    if (AppLinksPlugin.scanning) { result.error('busy', '扫码页面已经打开。', null); return; }
+    if (AppLinksPlugin.scanning) { result.error('busy', 'QR scan page is open.', null); return; }
     AppLinksPlugin.scanning = true;
     AppLinksPlugin.scan(ability.context).then((text: string | null): void => {
       AppLinksPlugin.scanning = false;
       try { result.success(text); } catch (_error) { /* The engine left while the scan page was open. */ }
     }).catch((error: Error): void => {
       AppLinksPlugin.scanning = false;
-      const failure = error instanceof ScanFailure ? error : new ScanFailure('failed', '系统扫码没有完成。');
+      const failure = error instanceof ScanFailure ? error : new ScanFailure('failed', 'System QR scan did not complete.');
       try { result.error(failure.code, failure.message, null); } catch (_error) { /* Engine left. */ }
     });
   }
@@ -262,22 +262,22 @@ export default class AppLinksPlugin implements FlutterPlugin, AbilityAware, Meth
   // Scan Kit loads on the first scan only: a device without it answers 'unavailable'
   // and nothing else on dsh/app depends on it.
   private static async scan(context: common.UIAbilityContext): Promise<string | null> {
-    if (!canIUse('SystemCapability.Multimedia.Scan.ScanBarcode')) throw new ScanFailure('unavailable', '这台设备没有系统扫码。');
+    if (!canIUse('SystemCapability.Multimedia.Scan.ScanBarcode')) throw new ScanFailure('unavailable', 'This device has no system scanning.');
     let kit: ScanKit;
     try {
       kit = await import('./HmsKits').then((kits: ESObject): Promise<ScanKit> => kits.loadScanKit());
     } catch (_error) {
-      throw new ScanFailure('unavailable', '这台设备没有系统扫码。');
+      throw new ScanFailure('unavailable', 'This device has no system scanning.');
     }
     let scanned: scanBarcode.ScanResult;
     try {
       scanned = await kit.startScan(context, { scanTypes: [kit.qrCode], enableMultiMode: false, enableAlbum: true });
     } catch (error) {
       if ((error as BusinessError).code === SCAN_CANCELED) return null;
-      throw new ScanFailure('failed', '系统扫码没有完成。');
+      throw new ScanFailure('failed', 'System QR scan did not complete.');
     }
     const text = scanned.originalValue;
-    if (typeof text !== 'string' || text.length === 0) throw new ScanFailure('failed', '没有读到二维码内容。');
+    if (typeof text !== 'string' || text.length === 0) throw new ScanFailure('failed', 'No QR code content read.');
     return text;
   }
 
@@ -285,25 +285,25 @@ export default class AppLinksPlugin implements FlutterPlugin, AbilityAware, Meth
     switch (call.method) {
       case 'getTimeZoneId':
         try { result.success(i18n.getTimeZone().getID()); }
-        catch (_error) { result.error('ohos_timezone', '无法读取系统时区，请重试。', null); }
+        catch (_error) { result.error('ohos_timezone', 'Cannot read the system time zone; please try again.', null); }
         return;
       case 'bringToFront': {
         const ability = this.ability?.getAbility();
-        if (!ability) { result.error('no_ability', '应用窗口当前不可用。', null); return; }
+        if (!ability) { result.error('no_ability', 'App window is currently unavailable.', null); return; }
         try {
           const info = ability.context.abilityInfo;
           ability.context.startAbility({ bundleName: info.bundleName, abilityName: info.name })
             .then(() => result.success(null))
-            .catch(() => result.error('ohos_foreground', '系统未允许回到前台，请从应用图标打开。', null));
+            .catch(() => result.error('ohos_foreground', 'The system did not allow returning to the foreground; open it from the app icon.', null));
         } catch (_error) {
-          result.error('ohos_foreground', '系统未允许回到前台，请从应用图标打开。', null);
+          result.error('ohos_foreground', 'The system did not allow returning to the foreground; open it from the app icon.', null);
         }
         return;
       }
       case 'setRefreshRateMode': {
         const mode: string = call.argument('mode');
         if (!['auto', 'max', 'system'].includes(mode)) {
-          result.error('ohos_unsupported', '未知的刷新率模式。', null);
+          result.error('ohos_unsupported', 'Unknown refresh rate mode.', null);
           return;
         }
         this.frames?.setMode(mode);

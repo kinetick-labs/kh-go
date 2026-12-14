@@ -7,7 +7,7 @@ import org.junit.Test
 class PhonePlanResultTest {
     @Test fun finalSourceRefusalNeverChangesThePublicResultSchema() {
         for (outcome in PlanOutcome.entries) {
-            val result = PhonePlanResult(outcome, stoppedAt = 1, screen = "屏幕 s4",
+            val result = PhonePlanResult(outcome, stoppedAt = 1, screen = "Screen s4",
                 steps = listOf(PlanStepResult(1, "collect")), sourceReadDenied = true)
             assertEquals(result.copy(sourceReadDenied = false).toJson(), result.toJson())
             assertFalse(Json.write(result.toJson()).contains("sourceReadDenied"))
@@ -20,21 +20,21 @@ class PhonePlanResultTest {
         assertEquals(values.size, PlanOutcome.entries.size)
         for ((outcome, wire) in PlanOutcome.entries.zip(values)) {
             val record = PhonePlanResult(outcome, if (outcome == PlanOutcome.DONE) null else 2,
-                screen = "屏幕 s4", message = "状态说明").toJson()
+                screen = "Screen s4", message = "Status description").toJson()
             assertEquals(wire, record["outcome"])
             assertEquals(if (outcome == PlanOutcome.DONE) null else 2, record["stopped_at"])
-            assertEquals("屏幕 s4", record["screen"])
-            assertEquals("状态说明", record["message"])
+            assertEquals("Screen s4", record["screen"])
+            assertEquals("Status description", record["message"])
             assertTrue(Json.parse(Json.write(record)) is Map<*, *>)
         }
     }
 
     @Test fun resultsKeepResolvedLiteralsTimingsAndParameterNames() {
-        val target = PlanSelector.Literal(text = "搜索", role = "input", viewId = "com.example:id/search",
+        val target = PlanSelector.Literal(text = "Search", role = "input", viewId = "com.example:id/search",
             within = PlanSelector.Literal(role = "list", index = 0))
         val step = PlanStepResult(3, "type", target, "text_3", 2, 30, 40, WaitedFor.EXPECT)
         val json = step.toJson()
-        assertEquals(mapOf("text" to "搜索", "role" to "input", "view_id" to "com.example:id/search",
+        assertEquals(mapOf("text" to "Search", "role" to "input", "view_id" to "com.example:id/search",
             "in" to mapOf("role" to "list", "index" to 0)), json["resolved"])
         assertEquals(3, json["step"])
         assertEquals("type", json["do"])
@@ -70,7 +70,7 @@ class PhonePlanResultTest {
 
     @Test fun skippedAndFailedStepsKeepTheirOriginalPositions() {
         val result = PhonePlanResult(PlanOutcome.AMBIGUOUS, 3,
-            candidates = listOf(PlanCandidate(4, "确定", "按钮", "窗口2 · 中部"), PlanCandidate(8, "确定", "按钮", "窗口1 · 底部")),
+            candidates = listOf(PlanCandidate(4, "OK", "Button", "Window 2 · Middle"), PlanCandidate(8, "OK", "Button", "Window 1 · Bottom")),
             steps = listOf(PlanStepResult(1, "read"), PlanStepResult(2, "tap", skipped = true), PlanStepResult(3, "tap", resolveMs = 2)))
         val json = result.toJson()
         val steps = json["steps"] as List<*>
@@ -78,7 +78,7 @@ class PhonePlanResultTest {
         assertEquals(true, (steps[1] as Map<*, *>)["skipped"])
         assertEquals("none", (steps[2] as Map<*, *>)["waited_for"])
         val candidates = json["candidates"] as List<*>
-        assertEquals(mapOf("id" to 4, "text" to "确定", "role" to "按钮", "region" to "窗口2 · 中部"), candidates[0])
+        assertEquals(mapOf("id" to 4, "text" to "OK", "role" to "Button", "region" to "Window 2 · Middle"), candidates[0])
         assertFalse(json.containsKey("message"))
     }
 
@@ -86,8 +86,8 @@ class PhonePlanResultTest {
         assertEquals(listOf("expect", "stable", "timeout", "none"), WaitedFor.entries.map {
             PlanStepResult(1, "wait", waitedFor = it).toJson()["waited_for"]
         })
-        val json = PlanStepResult(5, "collect", output = "第一页的条目\n第二页的条目").toJson()
-        assertEquals("第一页的条目\n第二页的条目", json["output"])
+        val json = PlanStepResult(5, "collect", output = "Item on page one\nItem on page two").toJson()
+        assertEquals("Item on page one\nItem on page two", json["output"])
         assertFalse(json.containsKey("text_parameter"))
     }
 

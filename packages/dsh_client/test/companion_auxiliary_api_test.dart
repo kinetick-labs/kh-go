@@ -468,9 +468,9 @@ void main() {
     host.capability['agent'] = {'v': 1, 'tools': 'return-only', 'streaming': true};
     final counted = _Counted();
     final cap = (await client.readCompanionAuxiliaryCapability(_session))!;
-    const system = '看🌏 "hi"\n\\';
+    const system = 'Look🌏 "hi"\n\\';
     final messages = [
-      <String, Object?>{'role': 'user', 'content': '茶🍵'},
+      <String, Object?>{'role': 'user', 'content': 'Tea🍵'},
     ];
     final tools = [
       {
@@ -758,16 +758,16 @@ void main() {
     host.capability = _capability(generic: true);
     final cap = (await client.readCompanionAuxiliaryCapability(_session))!;
     final probe = _Probe();
-    const proposal = '{"action":"line","text":"周四的修琴，今天想聊聊吗？"}';
+    const proposal = '{"action":"line","text":"Thursday's violin repair—want to chat today?"}';
     final input = jsonEncode({
-      'card': {'text': '我周四去修琴'},
-      'persona': '说话自然、简短。',
+      'card': {'text': 'I go to repair the instrument on Thursday.'},
+      'persona': 'Speak naturally and briefly.',
       'invitation': {
         'message_id': 'invite-1',
         'source_rev': 1,
         'said_at_utc': '2026-11-16T04:00:00Z',
         'offset_minutes': 480,
-        'quote': '我周四去修琴，周五可以问我修琴的进展',
+        'quote': 'I'm going to get my instrument repaired on Thursday; you can ask me about the repair progress on Friday',
       },
       'support': <Object?>[],
       'now_utc': '2026-11-20T01:00:00Z',
@@ -1262,7 +1262,7 @@ void main() {
         [
           _accepted(host.capability),
           _dispatch(),
-          {'type': 'text', 'requestId': _request, 'text': '记忆🙂'},
+          {'type': 'text', 'requestId': _request, 'text': 'Memory🙂'},
           _finish(host.capability),
         ].map((frame) => '${jsonEncode(frame)}\n').join(),
       );
@@ -1273,7 +1273,7 @@ void main() {
       await request.response.close();
     };
     final result = await _call(client, cap, probe);
-    expect(result.text, '记忆🙂');
+    expect(result.text, 'Memory🙂');
     expect(probe.events, ['uncertain', 'sent', 'usage']);
   });
 

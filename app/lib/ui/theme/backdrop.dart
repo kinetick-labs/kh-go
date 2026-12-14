@@ -20,30 +20,30 @@ import 'motion.dart';
 import 'surfaces.dart';
 import 'theme_style.dart';
 
-/// 全屏页面背景:**竖向雾蓝渐变 + 两团极淡的光**。
+/// Full-screen page background: **vertical misty-blue gradient + two very faint glows**.
 ///
-/// - 底层:`backdropTop → backdropBottom` 竖向渐变(浅色彩度 ≤ 0.019)。
-/// - 右上:主色光晕(跟随 accent)。左下:暮紫光晕。透明度都在 0.25–0.42,
-///   画在大半径径向渐变里,肉眼只觉得"有点透亮",看不出是两个圆。
-/// - 光晕的作用是给玻璃一点可"透"的颜色;纯平背景上的玻璃看起来只是白块。
+/// - Bottom layer: `backdropTop → backdropBottom` vertical gradient (light-color chroma ≤ 0.019).
+/// - Top right: primary-color glow (follows accent). Bottom left: dusk-purple glow. Opacity is between 0.25–0.42,
+///   drawn in a large-radius radial gradient; to the eye it just looks 'a bit translucent', not like two circles.
+/// - The glow's job is to give the glass a little color to "show through"; glass on a flat background just looks like a white block.
 ///
-/// **同一主题内所有页共用同一张背景**,
-/// 切 tab 时背景不动,只有前景内容在变 —— 切换顺滑的关键。
+/// **All pages within the same theme share the same background**,
+/// When switching tabs the background doesn't move, only the foreground content changes — the key to smooth switching.
 ///
-/// 内部自带一个透明 `Material`:子树里的 `InkWell` 水波画在背景**之上**。
-/// (若水波宿主是背景下面的 Scaffold,不透明的渐变会把水波整个盖住。)
+/// It has its own transparent `Material` internally: `InkWell` ripples in the subtree are drawn **above** the background.
+/// (If the splash host is the Scaffold below the background, an opaque gradient will completely cover the splash.)
 ///
-/// 给了 [picture](自定义壁纸,lib/ui/wallpaper/wallpaper_backdrop.dart)就画那张
-/// 预先烘好的图,不画渐变;子树里的 [BackdropVeil] 跟着画同一张图。
+/// If given [picture](custom-wallpaper,lib/ui/wallpaper/wallpaper_backdrop.dart), draw that one
+/// Use the pre-baked image; don't draw a gradient; [BackdropVeil] in the subtree draws the same image too.
 ///
-/// 主题包自己的背景(光晕位置、纹理、背景图)也都由同一个 painter 画,[BackdropVeil]
-/// 的带子因此和它对得上;有壁纸时让给壁纸。
+/// The theme package's own background (glow position, texture, background image) is also drawn by the same painter, [BackdropVeil]
+/// the band thus lines up with it; when there is a wallpaper, it yields to the wallpaper.
 class AppBackdrop extends StatefulWidget {
   const AppBackdrop({super.key, required this.child, this.glow = true, this.picture});
 
   final Widget child;
 
-  /// 是否画光晕。全屏 WebView、安装页等自带背景的场景可以关掉。
+  /// Whether to draw the glow. It can be turned off in scenes with their own background, such as full-screen WebView and install pages.
   final bool glow;
 
   /// A picture in place of the gradient; null: the gradient.
@@ -936,17 +936,17 @@ class _BackdropScope extends InheritedWidget {
   bool updateShouldNotify(_BackdropScope old) => old.picture != picture || old.pack != pack;
 }
 
-/// [AppBackdrop] 的一角:同一张背景,只画底部 [solidHeight] + [feather] 这一条,
-/// 底部 [solidHeight] 实心,往上 [feather] 缓缓淡出。
+/// A corner of [AppBackdrop]: the same background, drawing only the bottom strip of [solidHeight] + [feather],
+/// Solid at the bottom [solidHeight], fading gradually upward over [feather].
 ///
-/// 叠在滚动内容之上、浮动控件(输入条、思考胶囊)之下:内容滑到控件后面时
-/// 淡出,控件之间的缝里只露背景,底色不跟着滚动内容闪、也不出现割裂的缝。
-/// 不用遮罩去裁内容本身,是因为列表里的玻璃卡片要采样真背景做模糊。
+/// Layered above scrolling content and below floating controls (input bar, thinking capsule): when content slides behind the controls
+/// Fade out so only the background shows through the gaps between controls; the base color does not flicker with scrolling content, nor do split seams appear.
+/// Not using a mask to clip the content itself is because the glass cards in the list need to sample the real background for blur.
 ///
-/// 渐变和光晕按整屏尺寸算(与 [AppBackdrop] 相同),从页面顶端画起、只留
-/// 这一条,所以和真背景严丝合缝;键盘弹起页面变矮时也对得上。要求铺满
-/// 整页、和页面左上角对齐。分栏布局里的一栏(宽屏的聊天栏、详情栏)由
-/// [BackdropFrame] 告知它在整张背景里的位置,照样对得上。
+/// The gradient and glow are sized to the whole screen (same as [AppBackdrop]), drawn from the top of the page and leaving only
+/// this one, so it lines up perfectly with the real background; it also matches when the keyboard appears and the page gets shorter. Requires filling
+/// the whole page, aligned with the page's top-left corner. A column in a split layout (the chat column or details column on wide screens) is handled by
+/// [BackdropFrame] tells it its position in the whole backdrop, and it still lines up.
 class BackdropVeil extends StatelessWidget {
   const BackdropVeil({
     super.key,
@@ -957,8 +957,8 @@ class BackdropVeil extends StatelessWidget {
     this.blurSigma = 8,
   }) : fromTop = false;
 
-  /// 顶部版:从顶边往下 [height] 实心,再往下 [feather] 缓缓淡出(页面顶栏
-  /// 后面)。同样要铺满整页、和页面左上角对齐。
+  /// Top version: solid [height] downward from the top edge, then fades out gradually over [feather] (page top bar
+  /// later). It also fills the whole page and aligns with the page's top-left corner.
   BackdropVeil.top({
     super.key,
     required double height,
@@ -969,21 +969,21 @@ class BackdropVeil extends StatelessWidget {
   }) : solidHeight = _FixedHeight(height),
        fromTop = true;
 
-  /// 从底边往上实心的高度。由页面布局在排好浮动控件时写入:遮罩画在布局
-  /// 之后,不经过重建,这一帧就按新高度画,和控件严丝合缝。
+  /// The solid height from the bottom edge upward. Written by the page layout after arranging floating controls: the scrim is drawn in the layout
+  /// After that, without a rebuild, this frame is painted at the new height, fitting the control exactly.
   final ValueListenable<double> solidHeight;
 
-  /// 实心区之外(底部版在上、顶部版在下)的淡出高度。
+  /// Fade-out height outside the solid area (bottom version above, top version below).
   final double feather;
   final bool glow;
 
-  /// 在羽化淡出区下方叠一层 [ProgressiveBlur]（受 `AppMotion.progressiveBlur` 门控）。
+  /// Lay a [ProgressiveBlur] layer below the feathered fade-out area (gated by `AppMotion.progressiveBlur`).
   final bool progressiveBlur;
 
-  /// [progressiveBlur] 开启时的最贴边最大模糊半径 σ。
+  /// Maximum blur radius σ at the very edge when [progressiveBlur] is enabled.
   final double blurSigma;
 
-  /// 顶部版([BackdropVeil.top])。
+  /// Top version ([BackdropVeil.top]).
   final bool fromTop;
 
   @override
@@ -1054,8 +1054,8 @@ class BackdropVeil extends StatelessWidget {
   }
 }
 
-/// 在 [BackdropVeil] 的羽化淡出区后叠 [ProgressiveBlur]，用 [SingleChildLayoutDelegate]
-/// 同步响应 [solidHeight] 布局变化，避免布局阶段写 `ValueNotifier` 触发 mid-layout rebuild。
+/// Layer [ProgressiveBlur] after [BackdropVeil]'s feathered fade-out area, using [SingleChildLayoutDelegate]
+/// Synchronously respond to [solidHeight] layout changes; avoid writing `ValueNotifier` during layout, which triggers a mid-layout rebuild.
 class _ProgressiveVeilBlur extends StatelessWidget {
   const _ProgressiveVeilBlur({
     required this.solidHeight,
@@ -1236,7 +1236,7 @@ class _FixedHeight implements ValueListenable<double> {
   int get hashCode => value.hashCode;
 }
 
-/// [BackdropVeil] 的一条:底部实心,往上缓缓淡出(顶部版反过来)。
+/// One strip of [BackdropVeil]: solid at the bottom, fading out gradually upward (reverse for the top version).
 class _VeilPainter extends CustomPainter {
   _VeilPainter({required this.solidHeight, required this.feather, required this.backdrop, this.fromTop = false})
     : super(repaint: backdrop.signals == null ? solidHeight : Listenable.merge([solidHeight, backdrop.signals]));

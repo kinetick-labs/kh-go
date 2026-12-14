@@ -167,7 +167,7 @@ void main() {
         isFalse,
       );
       expect(c.read(forumAuthProvider).signedIn, isFalse);
-      expect(c.read(forumAuthProvider).error, '登录没有完成，请重试');
+      expect(c.read(forumAuthProvider).error, 'Sign-in did not complete; please try again');
       expect(await notifier.handleRedirect(Uri.parse('dshgo://forum/auth')), isFalse);
     });
 
@@ -186,7 +186,7 @@ void main() {
       final d = container();
       await settled(d);
       expect(d.read(forumAuthProvider).signedIn, isFalse);
-      expect(d.read(forumAuthProvider).error, '登录已失效，请重新登录');
+      expect(d.read(forumAuthProvider).error, 'Sign-in expired; please sign in again');
     });
 
     for (final (os, made) in [('android', 1), ('ohos', 2)]) {
@@ -299,11 +299,11 @@ void main() {
           return http.Response('{"success":"OK"}', 200);
         }),
       );
-      final reply = await client.reply(topicId: 5, raw: '你好', replyToPostNumber: 1);
+      final reply = await client.reply(topicId: 5, raw: 'Hello', replyToPostNumber: 1);
       expect(reply.post!.postNumber, 2);
-      expect(Uri.splitQueryString(bodies.last), {'topic_id': '5', 'raw': '你好', 'reply_to_post_number': '1'});
-      await client.createTopic(title: '标题', raw: '正文', categoryId: 2);
-      expect(Uri.splitQueryString(bodies.last), {'title': '标题', 'raw': '正文', 'category': '2', 'archetype': 'regular'});
+      expect(Uri.splitQueryString(bodies.last), {'topic_id': '5', 'raw': 'Hello', 'reply_to_post_number': '1'});
+      await client.createTopic(title: 'Title', raw: 'Body', categoryId: 2);
+      expect(Uri.splitQueryString(bodies.last), {'title': 'Title', 'raw': 'Body', 'category': '2', 'archetype': 'regular'});
       await client.like(9);
       expect(seen.last.method, 'POST');
       expect(Uri.splitQueryString(bodies.last)['post_action_type_id'], '2');
@@ -326,7 +326,7 @@ void main() {
 
     test('errors: Discourse messages kept, statuses mapped', () async {
       var status = 422;
-      var body = '{"errors":["标题太短（最少 6 个字）"],"error_type":"invalid_parameters"}';
+      var body = '{’errors’:[’Title is too short (at least 6 characters)’],’error_type’:’invalid_parameters’}';
       final client = DiscourseClient(
         baseUrl: Uri.parse('https://forum.test'),
         client: MockClient((_) async => http.Response.bytes(utf8.encode(body), status)),
@@ -340,22 +340,22 @@ void main() {
         throw StateError('no error');
       }
 
-      expect((await fail()).message, '标题太短（最少 6 个字）');
+      expect((await fail()).message, 'Title is too short (at least 6 characters)');
       status = 429;
       body = '{"errors":["You’ve performed this action too many times."],"error_type":"rate_limit"}';
       expect((await fail()).kind, ForumErrorKind.rateLimited);
-      expect((await fail()).message, '操作太频繁，稍后再试');
+      expect((await fail()).message, 'Too many requests; try again later');
       status = 403;
-      body = '{"errors":["您需要登录才能执行此操作。"],"error_type":"not_logged_in"}';
+      body = '{’errors’:[’You need to sign in to perform this action.’],’error_type’:’not_logged_in’}';
       expect((await fail()).kind, ForumErrorKind.forbidden);
       status = 502;
       body = '<html>bad gateway</html>';
-      expect((await fail()).message, '论坛暂时出了问题');
+      expect((await fail()).message, 'The forum is temporarily unavailable');
       final offline = DiscourseClient(
         baseUrl: Uri.parse('https://forum.test'),
         client: MockClient((_) async => throw http.ClientException('no route')),
       );
-      expect(() => offline.site(), throwsA(isA<ForumException>().having((e) => e.message, 'message', '没能连上论坛')));
+      expect(() => offline.site(), throwsA(isA<ForumException>().having((e) => e.message, 'message', 'Could not connect to the forum')));
     });
   });
 }

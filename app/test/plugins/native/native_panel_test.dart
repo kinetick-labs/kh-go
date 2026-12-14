@@ -1,5 +1,5 @@
 // Native panels in the seats: a package that declares one shows it in
-// 对话详情's 「插件」 tab and in 全部功能 instead of its web entry (ui.json can
+// Conversation details' 'Plugins' tab and in All features instead of its web entry (ui.json can
 // still ask for the web); the panel reads its view, follows the stream from
 // that revision, and its controls go back to the plugin with the action
 // name and value; `patch` and `stale` land on it.
@@ -26,7 +26,7 @@ import 'support.dart';
 const _usage = NativePanel(
   package: 'dsh-go-example-usage',
   id: 'usage',
-  title: '用量',
+  title: 'Usage',
   icon: 'chart',
   placement: {'session.tab', 'features'},
   live: true,
@@ -40,14 +40,14 @@ const _view = {
   'children': [
     {
       'type': 'metric',
-      'label': '本对话',
+      'label': 'This chat',
       'value': {r'$': 'data.session'},
     },
     {
       'type': 'actions',
       'items': [
         {
-          'label': '清零',
+          'label': 'Reset',
           'action': {
             'id': 'reset',
             'args': {'scope': 'today'},
@@ -92,7 +92,7 @@ FakeBridge usageBridge() {
   bridge.views['dsh-go-example-usage/usage'] = const DshGoView(
     pkg: 'dsh-go-example-usage',
     id: 'usage',
-    title: '用量',
+    title: 'Usage',
     view: _view,
     data: {'session': '¥0.42'},
     rev: 'r1',
@@ -114,7 +114,7 @@ void main() {
         [('dsh-go-example-usage', 'dsh-go:usage', SeatMode.native), ('web-only', 'notes', SeatMode.island)],
       );
       expect(items.first.adapter?.id, 'dsh-ui-panel');
-      expect(items.first.occupant.label, '用量');
+      expect(items.first.occupant.label, 'Usage');
     });
 
     test('ui.json asking for the web keeps the web tab instead', () {
@@ -135,7 +135,7 @@ void main() {
     test('placement decides the seat: features only is not a tab', () {
       final features = inventory(
         panels: const [
-          NativePanel(package: 'p', id: 'board', title: '看板', placement: {'features'}),
+          NativePanel(package: 'p', id: 'board', title: 'Dashboard', placement: {'features'}),
         ],
         webTab: false,
       );
@@ -144,7 +144,7 @@ void main() {
     });
   });
 
-  testWidgets('对话详情 › 插件: one native panel fills the tab, signed with the plugin name', (tester) async {
+  testWidgets('Chat details › Plugins: one native panel fills the tab, signed with the plugin name', (tester) async {
     usePhoneView(tester);
     final bridge = usageBridge();
     await tester.pumpWidget(
@@ -155,14 +155,14 @@ void main() {
     );
     await pumpFrames(tester);
     // Two occupants (the native panel and another plugin's web tab): a list.
-    expect(find.text('用量'), findsOneWidget);
-    await tester.tap(find.text('用量'));
+    expect(find.text('Usage'), findsOneWidget);
+    await tester.tap(find.text('Usage'));
     await pumpFrames(tester);
     expect(find.byType(PluginSeatPage), findsOneWidget);
     expect(find.byType(PluginFrame), findsOneWidget);
     expect(find.text('¥0.42'), findsOneWidget);
     // The frame names the plugin.
-    expect(tester.widget<PluginFrame>(find.byType(PluginFrame)).pluginName, '用量');
+    expect(tester.widget<PluginFrame>(find.byType(PluginFrame)).pluginName, 'Usage');
   });
 
   testWidgets('the panel follows the stream from its view revision; controls go back to the plugin', (tester) async {
@@ -174,7 +174,7 @@ void main() {
             'type': 'patch',
             'data': {'session': '¥0.00'},
           },
-          {'type': 'toast', 'text': '已清零'},
+          {'type': 'toast', 'text': 'Cleared'},
         ],
       });
     await tester.pumpWidget(
@@ -199,24 +199,24 @@ void main() {
     await pumpFrames(tester);
     expect(find.text('¥0.50'), findsOneWidget);
 
-    await tester.tap(find.text('清零'));
+    await tester.tap(find.text('Reset'));
     await pumpFrames(tester);
     final call = bridge.invocations.single;
     expect((call.surface, call.id, call.action), ('panel', 'usage', 'reset'));
     expect(call.value, {'scope': 'today'});
     expect(find.text('¥0.00'), findsOneWidget, reason: 'patch lands on the panel');
-    expect(find.text('已清零'), findsOneWidget);
+    expect(find.text('Cleared'), findsOneWidget);
 
     // The plugin's view changed: read again.
     bridge.views['dsh-go-example-usage/usage'] = const DshGoView(
       pkg: 'dsh-go-example-usage',
       id: 'usage',
-      view: {'type': 'text', 'text': '新的视图'},
+      view: {'type': 'text', 'text': 'New view'},
       rev: 'r9',
     );
     bridge.socket.push({'t': 'stale', 'sub': sub['sub']});
     await pumpFrames(tester);
-    expect(find.text('新的视图'), findsOneWidget);
+    expect(find.text('New view'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
   });
 
@@ -230,11 +230,11 @@ void main() {
       ),
     );
     await pumpFrames(tester);
-    expect(find.text('插件已停用或找不到'), findsOneWidget);
-    expect(find.text('重试'), findsOneWidget);
+    expect(find.text('The plugin is disabled or cannot be found'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
   });
 
-  testWidgets('全部功能 lists a features panel and opens it natively', (tester) async {
+  testWidgets('All features lists a features panel and opens it natively', (tester) async {
     usePhoneView(tester);
     final bridge = usageBridge();
     final inv = inventory();
@@ -252,12 +252,12 @@ void main() {
     );
     await pumpFrames(tester);
     final entry = [for (final s in sections) ...s.items].where((i) => i.id.startsWith('plugin-panel:')).single;
-    expect(entry.title, '用量');
+    expect(entry.title, 'Usage');
     expect(entry.native, isNotNull, reason: 'a native page, not the web');
     // The panel's own icon; the plugin's name says the same as the title, so
     // the card just says it is a plugin panel — never the package name.
     expect(entry.icon, AppIcons.chart);
-    expect(entry.summary, '插件面板');
+    expect(entry.summary, 'Plugin panel');
   });
 
   testWidgets('全部功能: a panel named apart from its plugin says whose it is, by the plugin\'s title', (tester) async {
@@ -266,12 +266,12 @@ void main() {
       contributions([
         plugin(
           'dsh-go-example-usage',
-          title: '用量统计',
+          title: 'Usage statistics',
           icon: 'chart',
           panels: [
             {
               'id': 'usage',
-              'title': '今日用量',
+              'title': 'Today’s usage',
               'icon': 'wallet',
               'placement': ['features'],
             },
@@ -295,7 +295,7 @@ void main() {
               NativePanel(
                 package: 'dsh-go-example-usage',
                 id: 'usage',
-                title: '今日用量',
+                title: 'Today’s usage',
                 icon: 'wallet',
                 placement: {'features'},
               ),
@@ -307,12 +307,12 @@ void main() {
     );
     await pumpFrames(tester);
     final entry = [for (final s in sections) ...s.items].where((i) => i.id.startsWith('plugin-panel:')).single;
-    expect(entry.title, '今日用量');
-    expect(entry.summary, '用量统计');
+    expect(entry.title, 'Today’s usage');
+    expect(entry.summary, 'Usage statistics');
     expect(entry.icon, AppIcons.balance);
   });
 
-  testWidgets('对话详情 › 插件: one native panel named like its plugin shows the name once (on the card)', (tester) async {
+  testWidgets('Chat details › Plugins: one native panel named like its plugin shows the name once (on the card)', (tester) async {
     usePhoneView(tester);
     await tester.pumpWidget(
       testApp(
@@ -332,6 +332,6 @@ void main() {
     await pumpFrames(tester);
     // Only the native panel occupies the tab: it fills it.
     expect(find.byType(PluginFrame), findsOneWidget);
-    expect(find.text('用量'), findsOneWidget, reason: 'the signature, not a group title over it');
+    expect(find.text('Usage'), findsOneWidget, reason: 'the signature, not a group title over it');
   });
 }

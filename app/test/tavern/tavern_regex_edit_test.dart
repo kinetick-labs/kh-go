@@ -20,7 +20,7 @@ import '../support/test_fonts.dart';
 /// Two ST rules; the first carries a field of its own the page does not show.
 final _scripts = jsonEncode([
   {
-    'scriptName': '去掉思考',
+    'scriptName': 'Remove thinking',
     'findRegex': '/<think>[\\s\\S]*?<\\/think>/g',
     'replaceString': '',
     'placement': [2],
@@ -29,7 +29,7 @@ final _scripts = jsonEncode([
     'disabled': false,
     'x-card': {'keep': true},
   },
-  {'scriptName': '状态栏', 'findRegex': '/<status>(.*?)<\\/status>/s', 'replaceString': '', 'disabled': false},
+  {'scriptName': 'Status bar', 'findRegex': '/<status>(.*?)<\\/status>/s', 'replaceString': '', 'disabled': false},
 ]);
 
 /// The preview, counting edits, or answering them with [answer].
@@ -73,12 +73,12 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern) async {
   await tester.pumpAndSettle();
 }
 
-/// Opens 编辑规则 for the first rule; returns its id.
+/// Opens Edit Rule for the first rule; returns its id.
 Future<String> _edit(WidgetTester tester, PreviewTavern tavern) async {
   final id = (await tavern.listRegexScripts()).first.id;
   await tester.tap(find.byKey(ValueKey('tavern-regex-$id')));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('编辑规则'));
+  await tester.tap(find.text('Edit rule'));
   await tester.pumpAndSettle();
   return id;
 }
@@ -98,15 +98,15 @@ void main() {
     final tavern = _Edits();
     await _open(tester, tavern);
     final id = await _edit(tester, tavern);
-    expect(find.widgetWithText(TextField, '去掉思考'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Remove thinking'), findsOneWidget);
 
-    await tester.enterText(find.byKey(const ValueKey('tavern-regex-edit-name')), '藏起思考');
+    await tester.enterText(find.byKey(const ValueKey('tavern-regex-edit-name')), 'Hide thinking');
     await _show(tester, 'tavern-regex-place-1');
     await tester.tap(find.byKey(const ValueKey('tavern-regex-place-1')));
     await tester.pumpAndSettle();
     await _show(tester, 'tavern-regex-edit-phase');
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-regex-edit-phase')), matching: find.text('只改显示')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-regex-edit-phase')), matching: find.text('Display only')),
     );
     await tester.pumpAndSettle();
     await _show(tester, 'tavern-regex-edit-min');
@@ -114,21 +114,21 @@ void main() {
     await _save(tester);
 
     expect(tavern.patches.single, {
-      'scriptName': '藏起思考',
+      'scriptName': 'Hide thinking',
       'placement': [1, 2],
       'markdownOnly': true,
       'minDepth': 2,
     });
     final rules = await tavern.listRegexScripts();
     expect(rules.map((r) => r.id).first, id); // same rule, same place
-    expect(rules.map((r) => r.name), ['藏起思考', '状态栏']);
+    expect(rules.map((r) => r.name), ['Hide thinking', 'Status bar']);
     expect(rules.first.raw['x-card'], {'keep': true});
     expect(rules.first.raw['findRegex'], '/<think>[\\s\\S]*?<\\/think>/g');
     // Back on the list, the new name.
-    expect(find.text('藏起思考'), findsOneWidget);
+    expect(find.text('Hide thinking'), findsOneWidget);
   });
 
-  testWidgets('nothing changed: 保存 just goes back', (tester) async {
+  testWidgets('nothing changed: save just goes back', (tester) async {
     final tavern = _Edits();
     await _open(tester, tavern);
     await _edit(tester, tavern);
@@ -178,25 +178,25 @@ void main() {
     await _edit(tester, tavern);
     await tester.enterText(find.byKey(const ValueKey('tavern-regex-edit-find')), '/[/');
     await _save(tester);
-    expect(find.text('已保存。这条规则在这里跑不了，用的时候会跳过'), findsOneWidget);
+    expect(find.text('Saved. This rule cannot run here; it will be skipped when used'), findsOneWidget);
 
     tavern.answer = (id, patch) async => throw const TavernImportError('missing');
     await _edit(tester, tavern);
-    await tester.enterText(find.byKey(const ValueKey('tavern-regex-edit-name')), '新名字');
+    await tester.enterText(find.byKey(const ValueKey('tavern-regex-edit-name')), 'New name');
     await _save(tester);
-    expect(find.text('这条规则已经不在了，回列表刷新一下'), findsOneWidget);
+    expect(find.text('This rule no longer exists; go back to the list and refresh'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-regex-edit-save')), findsOneWidget);
   });
 
-  testWidgets('试一下 from the page uses the rule as filled in', (tester) async {
+  testWidgets('Try it from the page uses the rule as filled in', (tester) async {
     final tavern = _Edits();
     await _open(tester, tavern);
     await _edit(tester, tavern);
-    await tester.enterText(find.byKey(const ValueKey('tavern-regex-edit-find')), '/早安/g');
+    await tester.enterText(find.byKey(const ValueKey('tavern-regex-edit-find')), '/Good morning/g');
     await _show(tester, 'tavern-regex-edit-try');
     await tester.tap(find.byKey(const ValueKey('tavern-regex-edit-try')));
     await tester.pumpAndSettle();
-    expect(find.text('/早安/g'), findsOneWidget);
+    expect(find.text('/Good morning/g'), findsOneWidget);
     expect(tavern.patches, isEmpty);
   });
 
@@ -225,15 +225,15 @@ void main() {
     final preview = PreviewTavern(tick: Duration.zero);
     final rule = (await preview.importRegexScripts(_scripts)).scripts.first;
     final patch = <String, Object?>{
-      'scriptName': '先',
+      'scriptName': 'First',
       'x-card': <String, Object?>{'keep': false},
     };
     final edited = deferred.updateRegexScript(rule.id, patch);
-    patch['scriptName'] = '后';
+    patch['scriptName'] = 'After';
     (patch['x-card']! as Map<String, Object?>)['keep'] = 'changed';
     opening.complete(preview);
     final raw = (await edited).raw;
-    expect(raw['scriptName'], '先');
+    expect(raw['scriptName'], 'First');
     expect(raw['x-card'], {'keep': false});
   });
 }

@@ -1,5 +1,5 @@
 // Goldens for the optional on-device runtime: the first-run choice, the
-// install page, a failed install's way out, and 本机 without its runtime on
+// install page, a failed install's way out, and This Device without its runtime on
 // the engine page, the host list and the drawer.
 //
 //   flutter test --update-goldens test/onboarding/local_optional_golden_test.dart
@@ -146,7 +146,7 @@ void main() {
       status: const RuntimeStatus(
         phase: RuntimePhase.error,
         bundledVersion: bundled,
-        error: 'install failed: 存储空间不足：需要约 862 MB，当前可用 600 MB',
+        error: 'install failed: not enough storage: about 862 MB needed, 600 MB available',
       ),
     ),
   );

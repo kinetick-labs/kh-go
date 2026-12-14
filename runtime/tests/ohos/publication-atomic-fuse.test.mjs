@@ -107,7 +107,7 @@ test('system identity uses four exact fields, fixed JSON order and two stable re
   assert.doesNotThrow(() => readSystemBuildIdentity(() => ({ ...values, osFullName: 'a'.repeat(1024) })));
   for (const invalid of [null, [], {}, { ...values, extra: 'x' }, { ...values, osFullName: '' },
     { ...values, osFullName: ' \t\n' }, { ...values, osFullName: 'x\0y' },
-    { ...values, osFullName: '中'.repeat(342) }, { ...values, osFullName: '\ud800' }]) {
+    { ...values, osFullName: 'middle'.repeat(342) }, { ...values, osFullName: '\ud800' }]) {
     assert.throws(() => readSystemBuildIdentity(() => invalid), { code: 'ERR_OHOS_PUBLICATION_SYSTEM_BUILD' });
   }
   let epoch = 0;

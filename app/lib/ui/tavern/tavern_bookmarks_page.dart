@@ -1,5 +1,5 @@
-// 舞台 › 本局 › 书签: the lines of this chat you marked (a message's menu,
-// 加书签). One goes back to its place in the story: its branch becomes the
+// Stage › This session › Bookmarks: the lines of this chat you marked (a message's menu,
+// Add bookmark). One goes back to its place in the story: its branch becomes the
 // current one and the chat scrolls there.
 
 import 'dart:async';

@@ -393,7 +393,7 @@ Future<void> main() async {
                 const PetOverlayBridge(),
                 const Padding(
                   padding: EdgeInsets.all(8),
-                  child: Text('原生浮窗动作 → 真实 Dart / HTTP / mux。语音固定回填 probe voice words；不会调用模型或自动发送。'),
+                  child: Text('Native floating-window actions → real Dart / HTTP / mux. Voice always fills in probe voice words; it does not call the model or send automatically.'),
                 ),
                 Wrap(
                   children: [

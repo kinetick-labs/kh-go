@@ -539,7 +539,7 @@ class _Replay {
           source: source,
           isCurrent: isTurnCurrent,
           onCommitted: currentAgent.confirmControlRevision,
-          forgottenNotice: '已忘记。',
+          forgottenNotice: 'Forgotten.',
           semanticRecall: (query) => memory.recallIds(
             query,
             explicitUserInput: source['text']! as String,

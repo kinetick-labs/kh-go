@@ -56,7 +56,7 @@ test('the exact channel name, and methods it does not have stay missing', async 
 
 test('setRecent answers success and sends nothing back: there is no public API to publish with', async () => {
   const f = fixture(); f.make();
-  const items = [{ id: 's1', title: '对话', host: 'local' }];
+  const items = [{ id: 's1', title: 'Conversation', host: 'local' }];
   assert.deepEqual(await f.call('setRecent', { items }), { value: true });
   assert.deepEqual(await f.call('setRecent', { items: [] }), { value: true });
   assert.deepEqual(f.sent, []);

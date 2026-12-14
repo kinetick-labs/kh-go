@@ -6,9 +6,9 @@ void main() {
     final database = sqlite3.openInMemory();
     addTearDown(database.close);
     database.execute('CREATE VIRTUAL TABLE messages USING fts5(body)');
-    database.execute('INSERT INTO messages(body) VALUES (?)', ['tavern 中文 🐋']);
+    database.execute('INSERT INTO messages(body) VALUES (?)', ['tavern Chinese 🐋']);
 
     final rows = database.select('SELECT body FROM messages WHERE messages MATCH ?', ['tavern']);
-    expect(rows.single['body'], 'tavern 中文 🐋');
+    expect(rows.single['body'], 'tavern Chinese 🐋');
   });
 }

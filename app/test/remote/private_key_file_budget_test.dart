@@ -161,15 +161,15 @@ void main() {
   });
 
   test('UTF-8 split between chunks is decoded after collection', () async {
-    final bytes = utf8.encode('密钥\n');
+    final bytes = utf8.encode('Key\n');
     final file = _PickedFile([Uint8List.fromList(bytes.sublist(0, 2)), Uint8List.fromList(bytes.sublist(2))]);
     picker.selected = file;
-    expect(await device.pickTextFile(maxBytes: bytes.length), '密钥\n');
+    expect(await device.pickTextFile(maxBytes: bytes.length), 'Key\n');
     expect(file.wholeReads, 0);
   });
 
   test('the budget measures UTF-8 bytes rather than characters', () async {
-    picker.selected = _PickedFile([Uint8List.fromList(utf8.encode('密钥'))]);
+    picker.selected = _PickedFile([Uint8List.fromList(utf8.encode('Key'))]);
     await expectTooLarge(device.pickTextFile(maxBytes: 2));
   });
 

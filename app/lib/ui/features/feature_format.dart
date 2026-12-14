@@ -1,4 +1,4 @@
-// Chinese wording for the native mirrors of official DSH Web pages: schedule
+// Chinese wording for the native mirrors of official KH Go Web pages: schedule
 // rules, job states, preset names. Rule wording follows the official
 // `dsh-client-ui-schedule` / `dsh-client-ui-permission-presets` /
 // `dsh-client-ui-agent-preset` copy where it exists.
@@ -18,19 +18,19 @@ String? featureErrorReason(Object error) {
   return engineErrorReason(error);
 }
 
-/// 「没能删除」, or 「没能删除：原因」 when there is one.
+/// "Couldn't delete", or "Couldn't delete: reason" when there is one.
 String featureErrorText(String title, Object error) {
   final reason = featureErrorReason(error);
   return reason == null ? title : appL10n.featuresErrorReason(title, reason);
 }
 
 /// How often a task runs, in the one rule wording the editor preview uses
-/// too (`ruleText`): `每天 09:00`, `每个工作日 09:00`, `每周一、三 18:30`,
-/// `每 2 小时`, `仅一次`, cron rules in words.
+/// too (`ruleText`): `Every day 09:00`, `Every weekday 09:00`, `Mon & Wed 18:30`,
+/// `every 2 hours`, `once only`, cron rules in words.
 String scheduleRule(ScheduleTask task) => taskRuleText(task);
 
-/// A moment in the device's time zone, relative to [now]: `今天 09:00`,
-/// `明天 09:00`, `昨天 21:15`, `10月25日 09:00`, `2025年1月3日 09:00`.
+/// A moment in the device's time zone, relative to [now]: `Today 09:00`,
+/// `Tomorrow 09:00`, `Yesterday 21:15`, `Oct 25 09:00`, `Jan 3, 2025 09:00`.
 String formatWhen(DateTime at, {DateTime? now}) {
   final local = at.toLocal();
   final clock = DateTime.now();
@@ -62,7 +62,7 @@ String scheduleSummary(ScheduleTask task, {DateTime? now}) {
   return last == null ? appL10n.featuresEnded : appL10n.featuresScheduleSummaryEnded(formatWhen(last, now: now));
 }
 
-/// `运行中`, `正在停止`, `已完成`, `已停止`, `失败`.
+/// `Running`, `Stopping`, `Completed`, `Stopped`, `Failed`.
 String jobStatusLabel(String status) => switch (status) {
   'running' => appL10n.commonRunning,
   'stopping' => appL10n.commonStopping,

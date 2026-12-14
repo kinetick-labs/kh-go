@@ -1,4 +1,4 @@
-// A cold start from a share or 新对话 picks the new chat before the last
+// A cold start from a share or New chat picks the new chat before the last
 // open conversation has been read back; that late read must not switch away.
 
 import 'package:dsh_app/state/sessions_state.dart';
@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  test('an early choice of 新对话 survives the restore of the last conversation', () async {
+  test('an early choice of New chat survives the restore of the last conversation', () async {
     SharedPreferences.setMockInitialValues({'last_session_id': 'old'});
     final container = ProviderContainer();
     addTearDown(container.dispose);

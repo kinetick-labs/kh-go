@@ -22,7 +22,7 @@ for(const spillLimit of [undefined,64,2])test(`public Node zero-tail active/cont
   const script=`const net=require('node:net');const s=net.connect(${server.address().port},'127.0.0.1',()=>s.write('ready'));s.on('data',b=>{if(b.toString()==='end'){s.end();return;}process.stdout.write(b,()=>s.write('written'));});`;
   const child=ctx.subprocess.spawn({argv:[process.execPath,'-e',script],cwd:dir,env:{},graceMs:1000,stdio:{stdin:'ignore',stdout:{maxBytes:0,...spillLimit===undefined?{}:{spill:{maxBytes:spillLimit}}},stderr:'ignore'}});
   await ready.promise;const reader=child.collected.stdout;expectRead(reader,0);
-  for(const [chunk,total]of [['abc',3],['中🙂',10]]){
+  for(const [chunk,total]of [['abc',3],['Mid🙂',10]]){
    const ack=once(socket,'data');socket.write(chunk);await ack;
    // Let the real stdout pipe handler run; no synthetic delay or private callback.
    while(reader.snapshot().totalBytes<total)await new Promise(setImmediate);
@@ -30,7 +30,7 @@ for(const spillLimit of [undefined,64,2])test(`public Node zero-tail active/cont
    assert.equal(!!path,spillLimit===64);expectRead(reader,total,path);
   }
   socket.write('end');assert.equal((await child.done).exitCode,0);
-  const final=reader.readFrom(0);expectRead(reader,10,final.spillPath);if(final.spillPath)assert.equal(await readFile(final.spillPath,'utf8'),'abc中🙂');
+  const final=reader.readFrom(0);expectRead(reader,10,final.spillPath);if(final.spillPath)assert.equal(await readFile(final.spillPath,'utf8'),'abcChinese🙂');
  }finally{socket?.destroy();await new Promise(r=>server.close(r));await ctx.fiber.dispose();for(const path of paths)await rm(path,{force:true});await rm(dir,{recursive:true,force:true});}
 });
 

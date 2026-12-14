@@ -59,8 +59,8 @@ async function fixture(t, mode, maxBytes = 50 * 1024) {
 for (const mode of ['whole', 'stream']) {
   const cases = [
     ['pair before boundary', 'a'.repeat(1997) + '🙂ab', 'a'.repeat(1997) + '🙂a' + marker],
-    ['pair ends at boundary', 'a'.repeat(1998) + '🙂尾', 'a'.repeat(1998) + '🙂' + marker],
-    ['pair split by boundary', 'a'.repeat(1999) + '🙂尾', 'a'.repeat(1999) + marker],
+    ['pair ends at boundary', 'a'.repeat(1998) + '🙂End', 'a'.repeat(1998) + '🙂' + marker],
+    ['pair split by boundary', 'a'.repeat(1999) + '🙂End', 'a'.repeat(1999) + marker],
     ['pair after boundary', 'a'.repeat(2000) + '🙂', 'a'.repeat(2000) + marker],
     ['exact full pair without truncation', 'a'.repeat(1998) + '🙂', 'a'.repeat(1998) + '🙂'],
     ['ASCII truncated', 'a'.repeat(2001), 'a'.repeat(2000) + marker],
@@ -80,7 +80,7 @@ for (const mode of ['whole', 'stream']) {
   test(`${mode}: offset CRLF EOF and byte cap include unchanged marker`, async t => {
     const expected = 'a'.repeat(1999) + marker;
     const read = await fixture(t, mode, Buffer.byteLength(expected));
-    const result = await read('skip\r\n' + 'a'.repeat(1999) + '🙂尾\r\nnext', { offset: 2 });
+    const result = await read('skip\r\n' + 'a'.repeat(1999) + '🙂tail\r\nnext', { offset: 2 });
     assert.deepEqual(result.meta.lines, [{ number: 2, text: expected }]);
     assert.equal(result.meta.totalLines, 3);
     assert.equal(result.meta.offset, 2);

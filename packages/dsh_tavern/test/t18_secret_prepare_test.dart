@@ -75,10 +75,10 @@ void main() {
       },
     };
     final s = d.startSession(valueExists: true, value: a, runtimeExists: true, runtime: runtime);
-    final p = s.prepareSecretFacts(_plan(d, a, [_fact('/box/a', '甲🐋'), _fact('/box/b', '乙', exists: true)]));
+    final p = s.prepareSecretFacts(_plan(d, a, [_fact('/box/a', 'A🐋'), _fact('/box/b', 'B', exists: true)]));
     expect(p.accepted, isTrue, reason: '${p.issues}');
     expect(p.value, {
-      'box': {'a': '甲🐋', 'b': '乙'},
+      'box': {'a': 'A🐋', 'b': 'B'},
     });
     expect(p.valueFingerprint, _plan(d, p.value, []).baselineFingerprint);
     expect(p.toJson(), containsPair('valueFingerprint', p.valueFingerprint));

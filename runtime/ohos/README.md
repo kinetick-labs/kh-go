@@ -4,7 +4,7 @@ HarmonyOS in-process Node 24.22.1 (`--jitless`) engine runtime component. For th
 
 ## Single startup entry point
 
-The host starts the locked DSH main entry through `dsh_node_start`, passing only a single `--import /absolute/path/runtime/ohos/preload.mjs` (non-empty `NODE_OPTIONS` is rejected). `preload.mjs` performs initialization in a fixed order:
+The host starts the locked KH Go main entry through `dsh_node_start`, passing only a single `--import /absolute/path/runtime/ohos/preload.mjs` (non-empty `NODE_OPTIONS` is rejected). `preload.mjs` performs initialization in a fixed order:
 
 1. **Process boundary**: when `process.platform === 'openharmony'`, block `child_process` (throw `ERR_OHOS_NO_SPAWN`), capture `DSH_GO_OHOS_LINUX_DIRECTORY`, `DSH_GO_OHOS_NATIVE_LIBRARY_DIR`, and the directory authorization at `files/process-authority.mjs`.
 2. **Network foundation layer**: wait for `net/dsh-preload.mjs` to establish a secure dispatcher based on `node:http(s)` (see [net/README.md](net/README.md)).

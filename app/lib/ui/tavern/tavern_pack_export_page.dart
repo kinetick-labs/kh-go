@@ -1,5 +1,5 @@
-// Two-step exports: a card with chosen pack resources folded in, or a new .dshpack from a draft. First 预览 shows what
-// would be written and what blocks it; 导出 then takes exactly that request.
+// Two-step exports: a card with chosen pack resources folded in, or a new.dshpack from a draft. First preview shows what
+// would be written and what blocks it; Export then takes exactly that request.
 // Changing anything asks for a new preview.
 
 import 'dart:async';
@@ -24,7 +24,7 @@ import 'tavern_widgets.dart' show tavernCardFileName, tavernCardSinkProvider;
 /// A preview and the request it was made for.
 typedef _Previewed = ({TavernGameplayExportRequest request, TavernGameplayExportPreview preview});
 
-/// The preview's findings and the 导出 button: shared by both exports.
+/// The preview's findings and the Export button: shared by both exports.
 mixin _TwoStep<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   _Previewed? previewed;
   bool busy = false;
@@ -345,7 +345,7 @@ class _TavernPackDraftExportPageState extends ConsumerState<TavernPackDraftExpor
       packId: _packId.text.trim(),
       packVersion: _version.text.trim(),
       schemaRoots: [
-        for (final root in _roots.text.split(RegExp(r'[\s,，]+')))
+        for (final root in _roots.text.split(RegExp(r'[\s,, ]+')))
           if (root.isNotEmpty) root,
       ],
       draftResources: [

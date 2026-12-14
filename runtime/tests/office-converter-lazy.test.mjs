@@ -7,8 +7,8 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-test('Office Kit 挂载和预先取消不加载引擎，首次真实请求失败可重试', {
-  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的 0.3 引擎',
+test('"Mounting and pre-canceling Office Kit do not load the engine; a failed first real request can be retried"', {
+  skip: !prefix && '"Please set DSH_PREFIX to point to the prepared 0.3 engine"',
 }, async () => {
   let lookups = 0;
   const hook = registerHooks({
@@ -43,7 +43,7 @@ test('Office Kit 挂载和预先取消不加载引擎，首次真实请求失败
         },
       },
     };
-    const reason = new Error('取消预览');
+    const reason = new Error('"Cancel preview"');
     await assert.rejects(service.convert(request, AbortSignal.abort(reason)), error => error === reason);
     assert.equal(reads, 0);
     assert.equal(lookups, 0, 'pre-aborted requests do not load the engine');

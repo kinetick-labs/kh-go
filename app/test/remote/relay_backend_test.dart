@@ -32,13 +32,13 @@ class _StatefulRelay extends FakeRelayBackend {
 void main() {
   group('failure mapping', () {
     HostLinkError map(String code, {bool retryable = false}) =>
-        DshRemoteRelayBackend.describe(remote.RemoteFailure(code, 'x', retryable: retryable), '家里的 Mac');
+        DshRemoteRelayBackend.describe(remote.RemoteFailure(code, 'x', retryable: retryable), 'Home Mac');
 
     test('offline host is retryable and says what to check', () {
       final e = map('HOST_OFFLINE');
       expect(e.kind, HostLinkErrorKind.hostOffline);
       expect(e.retryable, isTrue);
-      expect(e.message, '主机现在不在线');
+      expect(e.message, 'Host is offline now');
     });
 
     test('changed identity fails closed', () {
@@ -56,31 +56,31 @@ void main() {
       for (final code in ['PROTOCOL_MISMATCH', 'FRAME_TOO_LARGE']) {
         final e = map(code);
         expect(e.retryable, isFalse, reason: code);
-        expect(e.message, '版本不匹配，请更新 KH Go 和主机上的远程插件');
+        expect(e.message, 'Version mismatch; please update KH Go and the remote plugin on the host');
         expect(e.detail, contains(code));
       }
       // Explicit incompatibility is final even when the transport called it retryable.
       for (final code in ['PROTOCOL_MISMATCH', 'UNSUPPORTED_VERSION', 'CAPABILITY_NOT_SUPPORTED']) {
         final e = map(code, retryable: true);
         expect(e.retryable, isFalse, reason: code);
-        expect(e.message, '版本不匹配，请更新 KH Go 和主机上的远程插件');
+        expect(e.message, 'Version mismatch; please update KH Go and the remote plugin on the host');
       }
       final host = map('HARNESS_VERSION_INCOMPATIBLE', retryable: true);
       expect(host.retryable, isFalse);
-      expect(host.message, '主机上的 DSH 或远程插件需要更新');
+      expect(host.message, 'KH Go on the host or the remote plugin needs updating');
     });
 
     test('a retryable malformed frame (a reconnect race) reads as a connection problem', () {
       final e = map('INVALID_MESSAGE', retryable: true);
       expect(e.kind, HostLinkErrorKind.unreachable);
       expect(e.retryable, isTrue);
-      expect(e.message, isNot(contains('版本')));
+      expect(e.message, isNot(contains('Version')));
     });
 
     test('a reply that was not JSON (a captive portal) is not blamed on versions', () {
       final e = map('INVALID_MESSAGE');
       expect(e.retryable, isFalse);
-      expect(e.message, '远程连接失败');
+      expect(e.message, 'Remote connection failed');
     });
 
     test('a dropped connection is a network problem; sign-in and a removed host are not', () {
@@ -156,7 +156,7 @@ void main() {
       expect(relay.connects, 1, reason: 'the relay client reconnects by itself');
     });
 
-    test('a terminal failure stops; 重新连接 restarts the same client in place', () async {
+    test('a terminal failure stops; Reconnect restarts the same client in place', () async {
       final first = await link.open();
       final published = <DshClient>[];
       link.clients.listen(published.add);
@@ -175,10 +175,10 @@ void main() {
       final first = await link.open();
       relay.onState!(
         RelayConnectionState.failed,
-        const HostLinkError(HostLinkErrorKind.unreachable, '断开', retryable: true),
+        const HostLinkError(HostLinkErrorKind.unreachable, 'Disconnect', retryable: true),
       );
-      relay.connectErrors.add(const HostLinkError(HostLinkErrorKind.unreachable, '暂时不可用', retryable: true));
-      final backingOff = nextStatus(link, (s) => s.phase == HostLinkPhase.reconnecting, what: '新连接退避');
+      relay.connectErrors.add(const HostLinkError(HostLinkErrorKind.unreachable, 'Temporarily unavailable', retryable: true));
+      final backingOff = nextStatus(link, (s) => s.phase == HostLinkPhase.reconnecting, what: 'New connection backoff');
       final opening = link.open();
       await backingOff;
       expect(relay.closedClients, contains(first));
@@ -189,11 +189,11 @@ void main() {
 
     test('kick restarts after the retry budget was exhausted', () async {
       relay.connectErrors.addAll(
-        List.filled(3, const HostLinkError(HostLinkErrorKind.unreachable, '暂时不可用', retryable: true)),
+        List.filled(3, const HostLinkError(HostLinkErrorKind.unreachable, 'Temporarily unavailable', retryable: true)),
       );
       await expectLater(link.open(), throwsA(isA<HostLinkError>()));
       expect(link.status.phase, HostLinkPhase.failed);
-      final connected = nextStatus(link, (s) => s.isConnected, what: '手动重连成功');
+      final connected = nextStatus(link, (s) => s.isConnected, what: 'Manual reconnect succeeded');
       link.kick();
       await connected;
       expect(relay.connects, 4);
@@ -202,7 +202,7 @@ void main() {
     test('old disconnected callbacks are ignored; current disconnect becomes idle', () async {
       await link.open();
       final stale = relay.onState!;
-      stale(RelayConnectionState.failed, const HostLinkError(HostLinkErrorKind.other, '停止'));
+      stale(RelayConnectionState.failed, const HostLinkError(HostLinkErrorKind.other, 'Stop'));
       final published = link.clients.first;
       final second = await link.open();
       expect(await published, same(second));
@@ -219,19 +219,19 @@ void main() {
       expect(relay.probes, 1);
     });
 
-    test('a version mismatch fails at once; a network change leaves it, 重试 tries again', () async {
+    test('a version mismatch fails at once; a network change leaves it, Retry tries again', () async {
       final mismatch = DshRemoteRelayBackend.describe(
         const remote.RemoteFailure('PROTOCOL_MISMATCH', 'Unknown Control frame type.', retryable: false),
       );
       relay.connectErrors.add(mismatch);
       await expectLater(link.open(), throwsA(isA<HostLinkError>()));
       expect(link.status.phase, HostLinkPhase.failed);
-      expect(link.status.error?.message, '版本不匹配，请更新 KH Go 和主机上的远程插件');
+      expect(link.status.error?.message, 'Version mismatch; please update KH Go and the remote plugin on the host');
       expect(relay.connects, 1, reason: 'no backoff loop');
       link.kick();
       await Future<void>.delayed(const Duration(milliseconds: 30));
       expect(relay.connects, 1, reason: 'a network change does not fix a version mismatch');
-      final connected = nextStatus(link, (s) => s.isConnected, what: '手动重试');
+      final connected = nextStatus(link, (s) => s.isConnected, what: 'Retry manually');
       link.retry();
       await connected;
       expect(relay.connects, 2);
@@ -278,8 +278,8 @@ void main() {
     });
 
     test('a dropped connection still retries on its own', () async {
-      relay.connectErrors.add(const HostLinkError(HostLinkErrorKind.unreachable, '暂时不可用', retryable: true));
-      final connected = nextStatus(link, (s) => s.isConnected, what: '自动重连');
+      relay.connectErrors.add(const HostLinkError(HostLinkErrorKind.unreachable, 'Temporarily unavailable', retryable: true));
+      final connected = nextStatus(link, (s) => s.isConnected, what: 'Auto reconnect');
       await link.open();
       await connected;
       expect(relay.connects, 2);

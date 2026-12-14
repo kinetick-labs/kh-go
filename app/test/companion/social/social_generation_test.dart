@@ -7,19 +7,19 @@ import 'package:dsh_app/companion/social/social_types.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const base = SocialCard(fishId: 'a', fishName: '小芦', ownerAlias: '');
+  const base = SocialCard(fishId: 'a', fishName: 'Little Reed', ownerAlias: '');
   const response = {
-    'ownerAlias': '秋',
-    'publicPersona': '收集茶籽。',
-    'tags': ['茶'],
-    'greetingLine': '进来喝杯茶。',
-    'guestGift': '茶',
-    'hostGift': '贝壳',
+    'ownerAlias': 'autumn',
+    'publicPersona': 'Collecting tea seeds.',
+    'tags': ['tea'],
+    'greetingLine': 'Come in and have a cup of tea.',
+    'guestGift': 'tea',
+    'hostGift': 'Shell',
     'rounds': [
-      {'guest': '带了一杯茶。', 'host': '坐下喝。'},
+      {'guest': 'Brought a cup of tea.', 'host': 'Sit down and drink.'},
     ],
-    'reportForGuestOwner': ['我坐在窗边。'],
-    'reportForHostOwner': ['我听了一会叶响。'],
+    'reportForGuestOwner': ['I am sitting by the window.'],
+    'reportForHostOwner': ['I listened to the leaves for a while.'],
   };
   for (final (name, wrap, attempts) in <(String, String Function(String), int)>[
     ('bare JSON', (s) => ' \t$s\n', 1),
@@ -63,9 +63,9 @@ void main() {
       final card = await ModelSocialCardDrafter(model, () => 'zh').draft(base: base, persona: '', variant: 0);
       final visit = await DiplomaticRunner(model, () => 'zh').run(guest: card, host: base, gift: VisitGift.tea);
       expect(card.greetingLine, response['greetingLine']);
-      expect(visit.transcript.map((line) => line.text), ['带了一杯茶。', '坐下喝。']);
-      expect(visit.reportForGuestOwner, '我坐在窗边。');
-      expect(visit.reportForHostOwner, '我听了一会叶响。');
+      expect(visit.transcript.map((line) => line.text), ['Brought a cup of tea.', 'Sit down and drink.']);
+      expect(visit.reportForGuestOwner, 'I am sitting by the window.');
+      expect(visit.reportForHostOwner, 'I listened to the leaves for a while.');
       expect(requests, [
         for (final limit in [3000, 1800, 1000]) ...List.filled(attempts, limit),
       ]);
@@ -124,8 +124,8 @@ void main() {
 
   test('redacts international contacts, credentials, URLs and file paths on both crossings', () {
     for (final raw in [
-      '拾光@example.org',
-      'reed@例子.test',
+      'GatherLight@example.org',
+      'reed@example.test',
       '+86 138-0013-8000',
       'Bearer abcd12345678',
       '/storage/emulated/0/studio/diary.txt',
@@ -140,9 +140,9 @@ void main() {
         expect(text, contains('A cup.'));
       }
     }
-    expect(socialInput('密钥：春日灯笼'), isNot(contains('春日灯笼')));
+    expect(socialInput('Key: Spring Lantern'), isNot(contains('Spring lantern')));
     expect(
-      () => socialOutput('密钥：春日灯笼'),
+      () => socialOutput('Key: Spring Lantern'),
       throwsA(isA<SocialException>().having((e) => e.failure, 'failure', SocialFailure.privateText)),
     );
   });

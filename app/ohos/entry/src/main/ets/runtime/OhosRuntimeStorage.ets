@@ -35,11 +35,11 @@ export class OhosRuntimeStorage implements RuntimeStorage {
 
 
   async withInstallFiles(base: string, ownedPaths: string[], work: () => Promise<void>): Promise<void> {
-    if (this.installBase !== null) throw new RuntimeChannelError('install_busy', '运行时正在安装。');
+    if (this.installBase !== null) throw new RuntimeChannelError('install_busy', 'Runtime is installing.');
     const relative = base.substring(this.filesDir.length + 1);
     if (!base.startsWith(this.filesDir + '/') || relative.split('/').some((part: string) =>
         part === '' || part === '.' || part === '..') || !ownedPaths.every((path: string) => validPayloadPath(path))) {
-      throw new RuntimeChannelError('ohos_path_outside', '运行时安装目录或归属路径无效。');
+      throw new RuntimeChannelError('ohos_path_outside', 'The runtime install directory or ownership path is invalid.');
     }
     await this.checkParents(base + '/tree');
     // Include the validated journal's OLD paths as well as the current manifest.
@@ -94,10 +94,10 @@ export class OhosRuntimeStorage implements RuntimeStorage {
           absent.add(directory);
           return;
         }
-        if (stat.isSymbolicLink()) throw new RuntimeChannelError('ohos_path_link', '运行时提交目录不能为符号链接。');
+        if (stat.isSymbolicLink()) throw new RuntimeChannelError('ohos_path_link', 'The runtime commit directory cannot be a symbolic link.');
         if (!stat.isDirectory()) {
           if (!stat.isFile() || directory === base || directory === base + '/tree' || directory === base + '/staging') {
-            throw new RuntimeChannelError('ohos_path_link', '运行时提交路径不是目录。');
+            throw new RuntimeChannelError('ohos_path_link', 'The runtime commit path is not a directory.');
           }
           absent.add(directory);
           return;
@@ -165,7 +165,7 @@ export class OhosRuntimeStorage implements RuntimeStorage {
 
   private async checkParents(path: string): Promise<void> {
     if (!path.startsWith(this.filesDir + '/')) {
-      throw new RuntimeChannelError('ohos_path_outside', '运行时写入路径越过应用文件目录。');
+      throw new RuntimeChannelError('ohos_path_outside', 'Runtime write path goes outside the app file directory.');
     }
     const parts = path.substring(this.filesDir.length + 1).split('/');
     let current = this.filesDir;
@@ -174,7 +174,7 @@ export class OhosRuntimeStorage implements RuntimeStorage {
       if (this.checkedDirectories?.has(current)) continue;
       const stat = await fs.lstat(current);
       if (!stat.isDirectory() || stat.isSymbolicLink()) {
-        throw new RuntimeChannelError('ohos_path_link', '运行时目录含符号链接或非目录项。');
+        throw new RuntimeChannelError('ohos_path_link', 'Runtime directory contains symlinks or non-directory entries.');
       }
       this.checkedDirectories?.add(current);
     }
@@ -196,7 +196,7 @@ export class OhosRuntimeStorage implements RuntimeStorage {
 
   async ensureDirectory(path: string, durable: boolean = false): Promise<void> {
     if (!path.startsWith(this.filesDir + '/')) {
-      throw new RuntimeChannelError('ohos_path_outside', '运行时目录越过应用文件目录。');
+      throw new RuntimeChannelError('ohos_path_outside', 'The runtime directory escapes the app files directory.');
     }
     let current = this.filesDir;
     for (const part of path.substring(this.filesDir.length + 1).split('/')) {
@@ -214,7 +214,7 @@ export class OhosRuntimeStorage implements RuntimeStorage {
         stat = await fs.lstat(current);
       }
       if (!stat.isDirectory() || stat.isSymbolicLink()) {
-        throw new RuntimeChannelError('ohos_path_link', '运行时目录含符号链接或非目录项。');
+        throw new RuntimeChannelError('ohos_path_link', 'Runtime directory contains symlinks or non-directory entries.');
       }
       if (durable) {
         // A previous startup may have created this entry but failed to sync it.
@@ -230,7 +230,7 @@ export class OhosRuntimeStorage implements RuntimeStorage {
   async readText(path: string): Promise<string> {
     await this.checkParents(path);
     const stat = await fs.lstat(path);
-    if (!stat.isFile() || stat.isSymbolicLink()) throw new RuntimeChannelError('ohos_path_link', '运行时记录必须为普通文件。');
+    if (!stat.isFile() || stat.isSymbolicLink()) throw new RuntimeChannelError('ohos_path_link', 'The runtime record must be a regular file.');
     return await fs.readText(path);
   }
 
@@ -254,7 +254,7 @@ export class OhosRuntimeStorage implements RuntimeStorage {
         const buffer = new ArrayBuffer(Math.min(64 * 1024, bytes.byteLength - offset));
         new Uint8Array(buffer).set(bytes.subarray(offset, offset + buffer.byteLength));
         const count = await fs.write(file.fd, buffer, {offset: offset});
-        if (count === 0) throw new RuntimeChannelError('ohos_write_failed', '运行时记录写入未完成。');
+        if (count === 0) throw new RuntimeChannelError('ohos_write_failed', 'Runtime record write did not complete.');
         offset += count;
       }
       await fs.fsync(file.fd);
@@ -269,14 +269,14 @@ export class OhosRuntimeStorage implements RuntimeStorage {
     const stat = await this.statIfPresent(path);
     if (stat === null) return false;
     await this.checkParents(path);
-    if (stat.isSymbolicLink()) throw new RuntimeChannelError('ohos_path_link', '运行时文件不能为符号链接。');
+    if (stat.isSymbolicLink()) throw new RuntimeChannelError('ohos_path_link', 'Runtime files cannot be symbolic links.');
     if (!stat.isFile() || stat.size !== file.size) return false;
     return (await fileHash.hash(path, 'sha256')).toLowerCase() === file.sha256;
   }
 
   async copyRawFile(asset: string, target: string, file: RuntimeFile): Promise<void> {
     if (asset !== 'dsh-runtime/files/' + file.path) {
-      throw new RuntimeChannelError('ohos_archive_invalid', '运行时归档成员与清单路径不一致。');
+      throw new RuntimeChannelError('ohos_archive_invalid', 'Runtime archive member does not match the manifest path.');
     }
     await OhosRuntimeStorage.closeRetiredFiles();
     await this.checkParents(target);
@@ -290,13 +290,13 @@ export class OhosRuntimeStorage implements RuntimeStorage {
           const chunk: ArrayBuffer = written === 0 && count === buffer.byteLength ? buffer : buffer.slice(written, count);
           const n = await fs.write(output.fd, chunk, {offset: offset + written});
           if (!Number.isSafeInteger(n) || n <= 0 || n > count - written) {
-            throw new RuntimeChannelError('ohos_write_failed', '运行时文件写入未完成。');
+            throw new RuntimeChannelError('ohos_write_failed', 'Runtime file write did not complete.');
           }
           written += n;
         }
         offset += count;
       });
-      if (offset !== file.size) throw new RuntimeChannelError('ohos_size_mismatch', '运行时解压长度与清单不符。');
+      if (offset !== file.size) throw new RuntimeChannelError('ohos_size_mismatch', 'Runtime decompression length does not match the manifest.');
       await fs.fsync(output.fd);
     } finally {
       await OhosRuntimeStorage.closeOwned(output);
@@ -308,10 +308,10 @@ export class OhosRuntimeStorage implements RuntimeStorage {
     await this.checkParents(to);
     const stat = await this.statIfPresent(to);
     if (stat !== null) {
-      if (stat.isSymbolicLink()) throw new RuntimeChannelError('ohos_path_link', '拒绝替换运行时符号链接。');
+      if (stat.isSymbolicLink()) throw new RuntimeChannelError('ohos_path_link', 'Refused to replace the runtime symlink.');
       if (stat.isDirectory()) {
         if ((await fs.listFile(to, {recursion: false, listNum: 1})).length !== 0) {
-          throw new RuntimeChannelError('ohos_install_path_conflict', '运行时文件位置存在非空目录，未删除未登记的内容。');
+          throw new RuntimeChannelError('ohos_install_path_conflict', 'A non-empty directory exists at the runtime file location; unregistered contents were not deleted.');
         }
         await fs.rmdir(to);
         this.forgetDirectory(to);
@@ -349,7 +349,7 @@ export class OhosRuntimeStorage implements RuntimeStorage {
     if (stat === null) return;
     await this.checkParents(path);
     if (keepDirectory && stat.isDirectory() && !stat.isSymbolicLink()) return;
-    if (!stat.isFile() || stat.isSymbolicLink()) throw new RuntimeChannelError('ohos_path_link', '拒绝删除运行时清单以外的目录或链接。');
+    if (!stat.isFile() || stat.isSymbolicLink()) throw new RuntimeChannelError('ohos_path_link', 'Refusing to delete directories or links outside the runtime manifest.');
     await fs.unlink(path);
     await this.syncParent(path);
   }

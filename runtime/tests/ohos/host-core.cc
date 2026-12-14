@@ -55,7 +55,7 @@ int Run(int argc, char** argv) {
   if (scenario == "stop-race" || scenario == "stop-running") {
     while (!stopped) std::this_thread::sleep_for(std::chrono::milliseconds(1));
   }
-  Write(1, "中文尾部"); Write(2, "stderr tail");
+  Write(1, "Chinese tail"); Write(2, "stderr tail");
   active = false;
   return scenario.compare(0, 4, "stop") == 0 ? 0 : 7;
 }
@@ -66,7 +66,7 @@ int main(int argc, char** argv) {
   scenario = argv[1]; main_thread = std::this_thread::get_id();
   const std::filesystem::path base = argv[2];
   options.runtime_root = (base / "runtime").string();
-  options.guest_root = (base / "中文 guest\"root/runtime/rootfs").string();
+  options.guest_root = (base / "Chinese guest\"root/runtime/rootfs").string();
   options.dsh_home = options.guest_root + "/root/.dsh"; options.cache_dir = (base / "cache").string();
   options.native_library_dir = (base / "libs").string();
   options.linux_directory = (base / "linux-tools").string();
@@ -178,7 +178,7 @@ int main(int argc, char** argv) {
   bool ready = false, tail = false, dropped = false;
   for (const auto& event : events) {
     if (event.kind == "ready") { assert(event.token == "fixture_LAUNCH" && event.base_url == "http://127.0.0.1:3080"); ready = true; }
-    if (event.line == "中文尾部") tail = true;
+    if (event.line == "Chinese tail") tail = true;
     if (event.line.find("old log lines dropped") != std::string::npos) dropped = true;
     assert(event.line.find("fixture_SECRET") == std::string::npos && event.line.find("fixture_LAUNCH") == std::string::npos);
     assert(event.line.find("another_SECRET") == std::string::npos);

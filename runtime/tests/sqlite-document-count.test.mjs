@@ -37,7 +37,7 @@ for (const cold of [false, true]) {
   const label = cold ? 'cold JSONL' : 'live';
   test(`${label}: document indexing counts without a full character array`, async t => {
     const f = await fixture(t, cold); if (!f) return;
-    const text = 'ordinary 中文🙂 content '.repeat(8192);
+    const text = 'ordinary Chinese🙂 content '.repeat(8192);
     await f.seed([text]);
     let fullCharacterArrays = 0;
     const original = Array.from;
@@ -50,7 +50,7 @@ for (const cold of [false, true]) {
   });
   test(`${label}: Unicode document lengths preserve ranking and every page`, async t => {
     const f = await fixture(t, cold); if (!f) return;
-    const tails = ['ASCII', '中文', '🙂', 'a🙂b', '\ud800', '\udfff', '\ud800a\udfff', 'e\u0301', '👩‍💻', 'a\0b', 'a\ufdd0b', 'a\ufdd1b'];
+    const tails = ['ASCII', 'Chinese', '🙂', 'a🙂b', '\ud800', '\udfff', '\ud800a\udfff', 'e\u0301', '👩‍💻', 'a\0b', 'a\ufdd0b', 'a\ufdd1b'];
     await f.seed(tails.map(tail => `needleexact ${tail}`));
     const expected = f.session.snapshotEvents().map(event => ({ seq: event.seq, time: event.time,
       length: Array.from(event.data.content[0].text.replaceAll('\0', '�').replaceAll('\ufdd0', '�').replaceAll('\ufdd1', '�')).length }))

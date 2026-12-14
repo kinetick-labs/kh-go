@@ -24,8 +24,8 @@ function identity() {
     } });
   };
   const unsigned = { schema: 'dsh.fish.card.v2', fishId: id, signingKey,
-    publicKey: generateKeyPairSync('x25519').publicKey.export({ format: 'jwk' }).x!, fishName: '汐🐟',
-    ownerAlias: '', publicPersona: '远游', greetingLine: '你好', tags: [], whaleIsland: null, updatedAtMs: START };
+    publicKey: generateKeyPairSync('x25519').publicKey.export({ format: 'jwk' }).x!, fishName: 'Xi🐟',
+    ownerAlias: '', publicPersona: 'Roam', greetingLine: 'Hello', tags: [], whaleIsland: null, updatedAtMs: START };
   const cardWith = (extra: Record<string, unknown> = {}) => {
     const payload = { ...unsigned, ...extra };
     return { ...payload, signature: sign(null, Buffer.from(canonicalJson(payload)), privateKey).toString('base64url') };
@@ -471,7 +471,7 @@ describe('fish cards and blind mail', () => {
     const published = await read();
     expect(await published.json()).toEqual(fish.card);
     expect(published.headers.get('Cache-Control')).toBe('public, max-age=60');
-    await expectError(await put({ ...fish.card, fishName: '伪造' }), 401, 'bad_signature');
+    await expectError(await put({ ...fish.card, fishName: 'Fake' }), 401, 'bad_signature');
     await expectError(await put(identity().card), 401, 'bad_signature');
     expect((await post(Uint8Array.of(0, 255))).status).toBe(204);
     boxes.restart(fish.id);
@@ -501,7 +501,7 @@ describe('fish cards and blind mail', () => {
     await publicRead(undefined);
     await mutate(put(fish.card));
     await publicRead(fish.card);
-    const renamed = fish.cardNamed('潮生');
+    const renamed = fish.cardNamed('Tideborn');
     await mutate(put(renamed));
     await publicRead(renamed);
     await mutate(call(fish.signed('DELETE', 'card')));
@@ -541,7 +541,7 @@ describe('fish cards and blind mail', () => {
 
   it('preserves signed UTF-8 content and rejects invalid JSON and UTF-8', async () => {
     const { fish, call } = setup();
-    const card = fish.cardWith({ greetingLine: '两  个 🐳 " \\ 好' });
+    const card = fish.cardWith({ greetingLine: 'Two 🐳 " \\ good' });
     expect((await call(fish.signed('PUT', 'card', JSON.stringify(card)))).status).toBe(204);
     expect(await (await call(new Request(ORIGIN + fish.path('card')))).json()).toEqual(card);
     for (const raw of ['{"x":1 2}', '\ufeff{}', '{"x":0.5}', '{"x":9007199254740992}']) {

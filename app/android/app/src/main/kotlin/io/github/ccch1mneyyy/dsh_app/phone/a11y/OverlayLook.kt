@@ -27,10 +27,10 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 
 /**
- * The control's colours: the app's 雾蓝 (mist) neutrals, accent and brick-rose danger
+ * The control's colours: the app's mist-blue (mist) neutrals, accent and brick-rose danger
  * (app/lib/ui/theme/palette.dart, surfaces.dart). Every surface is solid — the chrome glass's
  * no-blur fill, made opaque — with the glass's hairline, top rim and cool-ink shadow, so it reads
- * the same over any page and its text keeps its contrast (ink ≥ 13 : 1, faint ≥ 4.6 : 1).
+ * the same over any page and its text keeps its contrast (ink ≥ 13: 1, faint ≥ 4.6: 1).
  */
 internal class OverlayPalette(
     val surfaceTop: Int, val surfaceBottom: Int, val hairline: Int, val rim: Int, val shadow: Int,
@@ -45,7 +45,7 @@ internal class OverlayPalette(
     companion object {
         /**
          * The island: the capsule, the card, the ball and the background-screen window are one dark
-         * object in light and dark themes alike (a Dynamic-Island-like 灵动岛), so it reads the same
+         * object in light and dark themes alike (a Dynamic-Island-like dynamic island), so it reads the same
          * over any app. Its accent is the app's [seed] lifted for a dark ground; its beam runs in the
          * screen edge's tones (EdgeBeamPalette.edge).
          */
@@ -114,10 +114,10 @@ internal object OverlayMotion {
     /** The running mark's breath (AppMotion.breath). */
     const val BREATH_MS = 2_400L
 
-    /** 系统设置 → 移除动画 sets the animator scale to 0. */
+    /** System Settings → Remove animations sets the animator scale to 0. */
     fun on(): Boolean = if (Build.VERSION.SDK_INT >= 26) ValueAnimator.areAnimatorsEnabled() else true
 
-    /** The 闲置时不透明度 fade of a whole form: [view] to [alpha], over [durationMs] when [animated]. */
+    /** The idle-opacity fade of a whole form: [view] to [alpha], over [durationMs] when [animated]. */
     fun fadeIdle(view: View, alpha: Float, animated: Boolean, durationMs: Long) {
         view.animate().cancel()
         if (!animated || !on()) {
@@ -172,10 +172,10 @@ internal enum class Glyph(val filled: Boolean) {
                 moveTo(6.5f, 11f); lineTo(12f, 5.5f); lineTo(17.5f, 11f)
             }
             BALL -> addCircle(12f, 12f, 6.5f, Path.Direction.CW)
-            // 最小化: a short bar low in the square, the window's own minimise sign.
+            // Minimize: a short bar low in the square, the window's own minimise sign.
             MINIMIZE -> { moveTo(7f, 15f); lineTo(17f, 15f) }
             BACK -> {
-                // 回到 KH Go: a U-turn arrow back to the upper left (Phosphor's ArrowUUpLeft).
+                // Back to KH Go: a U-turn arrow back to the upper left (Phosphor's ArrowUUpLeft).
                 moveTo(7.5f, 12.75f); lineTo(3.5f, 8.75f); lineTo(7.5f, 4.75f)
                 moveTo(3.5f, 8.75f); lineTo(15f, 8.75f)
                 cubicTo(17.9f, 8.75f, 20.5f, 11.1f, 20.5f, 14f)
@@ -183,7 +183,7 @@ internal enum class Glyph(val filled: Boolean) {
                 lineTo(8.5f, 19.25f)
             }
             SPARK -> {
-                // What DSH thinks: a four-pointed sparkle, its sides drawn in.
+                // What KH Go thinks: a four-pointed sparkle, its sides drawn in.
                 moveTo(12f, 2.5f)
                 cubicTo(12.7f, 8.1f, 15.9f, 11.3f, 21.5f, 12f)
                 cubicTo(15.9f, 12.7f, 12.7f, 15.9f, 12f, 21.5f)
@@ -223,7 +223,7 @@ internal enum class Glyph(val filled: Boolean) {
 
 /**
  * The state mark, shared by the ball and the capsule's start so the two read as one object: a
- * ring with a dot that breathes while DSH works (the engine page's ring), two bars when paused,
+ * ring with a dot that breathes while KH Go works (the engine page's ring), two bars when paused,
  * three dots when it waits for the person, a rounded square when stopped. 22 dp across.
  */
 internal class MarkPainter(private val context: Context) {
@@ -544,7 +544,7 @@ internal fun View.softShadow(c: OverlayPalette, elevationDp: Float) {
 }
 
 /**
- * 暂停 / 继续 / 停止: a 48 dp touch target with a [discDp] disc and a glyph, a ripple over the
+ * Pause / Resume / Stop: a 48 dp touch target with a [discDp] disc and a glyph, a ripple over the
  * disc and a small press. Changing the glyph cross-fades it.
  */
 internal class RoundKey(context: Context, private val discDp: Int, private val glyphDp: Int) : View(context) {
@@ -626,8 +626,8 @@ internal class RoundKey(context: Context, private val discDp: Int, private val g
 }
 
 /**
- * 暂停 doubles as 停止: a tap pauses or resumes ([View.performClick]); held still for a second it
- * stops ([onStop]) — the ball's [HoldToStop], a ring filling round the disc first, letting go
+ * Pause doubles as Stop: a tap pauses or resumes ([View.performClick]); held still for a second it
+ * stops ([onStop]) — the ball's [HoldToStop], a ring first filling around the disc; letting go
  * cancels. Screen readers get the stop as an action ([stopLabel]).
  */
 internal fun RoundKey.holdToStop(stopLabel: () -> CharSequence?, onStop: () -> Unit) {
@@ -722,7 +722,7 @@ internal class GlyphView(context: Context, private val glyph: Glyph, private val
 }
 
 /**
- * The mark at the capsule's start, the ball's twin: breathes while DSH works and visible,
+ * The mark at the capsule's start, the ball's twin: breathes while KH Go works and visible,
  * cross-fades between looks.
  */
 internal class MarkView(context: Context, private val palette: OverlayPalette) : View(context) {
@@ -796,7 +796,7 @@ internal class MarkView(context: Context, private val palette: OverlayPalette) :
         }
     }
 
-    /** The app DSH works in: drawn in the mark's place, the state as a badge on its corner. Null: the mark alone. */
+    /** The app KH Go works in: drawn in the mark's place, the state as a badge on its corner. Null: the mark alone. */
     var icon: android.graphics.drawable.Drawable? = null
         set(v) { if (field !== v) { field = v; invalidate() } }
 

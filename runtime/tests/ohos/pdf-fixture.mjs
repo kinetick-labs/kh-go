@@ -22,7 +22,7 @@ export async function pdfFixture(t,options={}){
  const root=await fsp.mkdtemp(join(tmpdir(),'dsh-pdf-'));t.after(()=>fsp.rm(root,{recursive:true,force:true}));
  const workspace=join(root,'files/runtime/rootfs/root/workspace'),context={filesDir:join(root,'files'),cacheDir:join(root,'cache'),tempDir:join(root,'temp')};
  for(const p of [workspace,context.cacheDir,context.tempDir])await fsp.mkdir(p,{recursive:true});
- const source=join(workspace,'彩色文档.pdf');await fsp.copyFile(join(fixtures,'sample.pdf'),source);
+ const source=join(workspace,'Color document.pdf');await fsp.copyFile(join(fixtures,'sample.pdf'),source);
  const stat=s=>({size:s.size,isFile:()=>s.isFile(),isDirectory:()=>s.isDirectory(),isSymbolicLink:()=>s.isSymbolicLink()});
  // Preserve actual Linux errors, translating only the documented OH BusinessError
  // code for ENOENT at the public API boundary. Product code never sees Node strings.

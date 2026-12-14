@@ -46,7 +46,7 @@ class CompanionScreenObserver {
   String? _retryPackage;
   bool _retryWasPhoneBusy = false;
 
-  /// Publishes the state again when a 先别吵 runs out, for what shows "quiet until".
+  /// Publishes the state again when a “quiet down first” runs out, for what shows “quiet until”.
   Timer? _muteEnd;
   bool _active = false;
   bool _disposed = false;
@@ -199,7 +199,7 @@ class CompanionScreenObserver {
     }
   }
 
-  /// Ends a 先别吵 early; on the recording route the system asks again.
+  /// Ends a “quiet down first” early; on the recording route the system asks again.
   Future<void> unmute() async {
     if (!_disposed) {
       final command = ++_muteCommand;

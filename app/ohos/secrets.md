@@ -88,7 +88,7 @@ These three error classes (`credentialsUnreadable`) surface only in these places
 | --- | --- |
 | Settings › Privacy & sharing | A 'Clear saved keys' row, shown only when a probe read reports one of these three error classes |
 | API key page, clear API key, SSH host form | Confirmation dialog appears directly, no longer says 'Try again'; form contents are retained |
-| DSH Remote login, forum login | Error text states that reading is impossible and points to the privacy page; DSH Remote no longer reconnects as if it were a network error |
+| KH Go Remote login, forum login | Error text states that reading is impossible and points to the privacy page; KH Go Remote no longer reconnects as if it were a network error |
 
 The confirmation dialog buttons are 'Cancel' and 'Clear keys', in the danger color. Only after the user confirms is
 `CredentialRecovery.recover` (`app/lib/state/credential_recovery.dart`) called; it calls

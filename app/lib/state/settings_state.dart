@@ -33,13 +33,13 @@ class AppSettings {
   final String apiKey;
   final ThemeMode themeMode;
 
-  /// Start the local DSH automatically when the app opens.
+  /// Start the local KH Go automatically when the app opens.
   final bool autoStartLocal;
 
   /// A stored user choice. Policy defaults never create this preference.
   final bool autoStartLocalExplicit;
 
-  /// New local sessions use DSH's `danger-full-access` preset (commands run without asking).
+  /// New local sessions use KH Go's `danger-full-access` preset (commands run without asking).
   /// Off by default: there is no sandbox on Android, so each command escalation asks first.
   final bool autoApproveCommands;
 
@@ -49,7 +49,7 @@ class AppSettings {
   /// Mount the phone's shared storage at /sdcard in the Linux environment.
   final bool phoneStorage;
 
-  /// Fit the embedded DSH Web to a phone (`assets/web/`). Off shows the
+  /// Fit the embedded KH Go Web to a phone (`assets/web/`). Off shows the
   /// official layout untouched, e.g. to check a plugin that restyles it.
   final bool webPhoneLayout;
 
@@ -63,10 +63,10 @@ class AppSettings {
   final double chatTextScale;
 
   /// A normally finished turn folds its thinking, tool calls and interim
-  /// messages into one summary line above the answer (DSH Web's default).
+  /// messages into one summary line above the answer (KH Go Web's default).
   final bool foldCompletedTurns;
 
-  /// Tell the local DSH it may answer with ```dsh-ui views (charts, cards,
+  /// Tell the local KH Go it may answer with ```dsh-ui views (charts, cards,
   /// options): a section of the managed AGENTS.md, written at engine start.
   /// Off only drops the instructions; views that arrive are still drawn.
   final bool visualReplies;
@@ -79,7 +79,7 @@ class AppSettings {
 
   bool get hasApiKey => apiKey.trim().isNotEmpty;
 
-  /// The DeepSeek model the companion uses in light mode (伙伴小屋 → 她的模型).
+  /// The DeepSeek model the companion uses in light mode (Companion Room → Her Model).
   final String companionLightModel;
 
   /// A DeepSeek key or a custom provider on the local engine.
@@ -315,7 +315,7 @@ class SettingsController extends Notifier<AppSettings> {
   }
 
   /// Takes effect at the next engine start (the instructions live in the
-  /// managed AGENTS.md, written before DSH starts).
+  /// managed AGENTS.md, written before KH Go starts).
   Future<void> setVisualReplies(bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_visualRepliesKey, value);

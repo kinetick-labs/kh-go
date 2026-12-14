@@ -23,8 +23,8 @@ import '../support/fake_plugin_host.dart' show FakePluginCarrier, bundleJson, fa
 const _first = 'native-a';
 const _second = 'native-b';
 const _titles = {
-  _first: {'zh': '第一项', 'en': 'First entry'},
-  _second: {'zh': '第二项', 'en': 'Second entry'},
+  _first: {'zh': 'First item', 'en': 'First entry'},
+  _second: {'zh': 'Second item', 'en': 'Second entry'},
 };
 
 class _Settings extends EngineSettingsController {
@@ -45,7 +45,7 @@ class _FailedConfig extends MemoryPluginConfigApi {
 
 Future<ProviderContainer> _pump(WidgetTester tester, List<String> namespaces, {bool settingsSection = false}) async {
   final bundle = PluginBundle.fromJson({
-    ...bundleJson(probe, title: {'zh': '插件设置', 'en': 'Plugin settings'}),
+    ...bundleJson(probe, title: {'zh': 'Plugin settings', 'en': 'Plugin settings'}),
     'rows': [
       for (final ns in namespaces)
         {

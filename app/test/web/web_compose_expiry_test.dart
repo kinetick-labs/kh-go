@@ -26,7 +26,7 @@ Future<void> checkExpiry(
     final link = DshWebLink();
     Future<void> mount() async {
       await tester.pumpWidget(
-        testApp(WebViewPage(url: Uri.parse('http://127.0.0.1:3080/'), title: 'DSH', dshWeb: true, link: link)),
+        testApp(WebViewPage(url: Uri.parse('http://127.0.0.1:3080/'), title: 'KH Go', dshWeb: true, link: link)),
       );
       for (var i = 0; i < 20 && platform.controller.loads.isEmpty; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));

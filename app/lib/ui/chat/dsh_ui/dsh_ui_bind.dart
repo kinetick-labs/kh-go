@@ -5,7 +5,7 @@ import '../../../l10n/l10n.dart';
 import 'dsh_ui_model.dart' show formatDshUiValue;
 
 /// A binding that found nothing. Text shows「—」, chart points are gaps,
-/// arrays draw「暂无数据」.
+/// arrays draw "No data".
 final class DshUiMissing {
   const DshUiMissing._();
 
@@ -121,15 +121,15 @@ Object? resolveDshUiBindings(Object? value, Object? data, {int maxDepth = 64, bo
   return walk(value, 0);
 }
 
-// ───────────────────────── 公开的纯函数（状态条等直接用） ─────────────────────────
+// ───────────────────────── Public pure functions (status bars etc. use them directly) ─────────────────────────
 
-/// `value` 是绑定就返回取到的值（取不到为 null），否则原样返回。
+/// If `value` is a binding, return the value it resolves to (null if unavailable); otherwise return it as is.
 Object? resolvePluginBinding(Object? value, Object? data) {
   final resolved = resolveDshUiBinding(value, data);
   return resolved is DshUiMissing ? null : resolved;
 }
 
-/// 深度求值整棵 JSON：每个绑定换成取到的值（取不到为 null）。
+/// Deeply evaluate the whole JSON tree: replace each binding with its resolved value (null if unresolved).
 Object? resolvePluginBindings(Object? value, Object? data) {
   Object? clean(Object? v) {
     if (v is DshUiMissing) return null;
@@ -143,8 +143,8 @@ Object? resolvePluginBindings(Object? value, Object? data) {
   return clean(resolveDshUiBindings(value, data));
 }
 
-/// 求值后转成一行显示文字：取不到为「—」，数字按 [formatDshUiValue] 的规则，
-/// 空白压成一个空格，超过 [max] 个字截断加「…」。
+/// After evaluation, converted to a single line of display text:  "—"  when unavailable, numbers per [formatDshUiValue],
+/// Whitespace collapsed into a single space; over [max] characters is truncated and gets "...".
 String pluginBindingText(Object? value, Object? data, {int max = 200}) {
   final resolved = resolveDshUiBinding(value, data);
   final text = dshUiDisplayText(resolved) ?? dshUiMissingText;
@@ -153,8 +153,8 @@ String pluginBindingText(Object? value, Object? data, {int max = 200}) {
   return '${flat.substring(0, max)}…';
 }
 
-/// 文字型的值怎么显示：字符串照用；有限数按 [formatDshUiValue]；布尔是
-/// 「是 / 否」；取不到是「—」。其余（对象、数组、NaN）为 null。
+/// How text-type values are displayed: strings as-is; finite numbers via [formatDshUiValue]; booleans are
+///  "Yes / No"; if unavailable,  "—". Everything else (objects, arrays, NaN) is null.
 String? dshUiDisplayText(Object? value) => switch (value) {
   final String s => s,
   final num n when n.isFinite => formatDshUiValue(n.toDouble()),
@@ -163,13 +163,13 @@ String? dshUiDisplayText(Object? value) => switch (value) {
   _ => null,
 };
 
-// ───────────────────────── 大小与嵌套 ─────────────────────────
+// ───────────────────────── Size and nesting ─────────────────────────
 
-/// [measureDshUiJson] 的结果。
+/// Result of [measureDshUiJson].
 final class DshUiJsonSize {
   const DshUiJsonSize(this.bytes, {this.overBytes = false, this.tooDeep = false});
 
-  /// 按 UTF-8 编码的 JSON 字节数；超限时是停下来那一刻的数。
+  /// JSON byte count when encoded as UTF-8; when over limit, it's the count at the moment it stopped.
   final int bytes;
   final bool overBytes;
   final bool tooDeep;
@@ -177,8 +177,8 @@ final class DshUiJsonSize {
   bool get ok => !overBytes && !tooDeep;
 }
 
-/// [value] 编成 JSON 有多少字节、嵌套几层，超过 [maxBytes] 或 [maxDepth]
-/// 立刻停：一个巨大或很深（甚至带环）的对象也只走到上限为止。
+/// How many bytes [value] takes when encoded as JSON and how many levels deep it nests, exceeding [maxBytes] or [maxDepth]
+/// Stop immediately: even a huge or very deep (even cyclic) object only goes up to the limit.
 DshUiJsonSize measureDshUiJson(Object? value, {required int maxBytes, int maxDepth = 64}) {
   var bytes = 0;
   var tooDeep = false;
@@ -217,7 +217,7 @@ DshUiJsonSize measureDshUiJson(Object? value, {required int maxBytes, int maxDep
         }
         return true;
       default:
-        // 不是 JSON 的东西（解码出来的不会有）：按 null 计。
+        // Non-JSON things (decoded output won't have them): count as null.
         return add(4);
     }
   }
@@ -226,8 +226,8 @@ DshUiJsonSize measureDshUiJson(Object? value, {required int maxBytes, int maxDep
   return DshUiJsonSize(bytes, overBytes: !ok && !tooDeep, tooDeep: tooDeep);
 }
 
-/// 一个字符串编成 JSON 的字节数（含引号和转义）。比 [room] 长时不再细数：
-/// UTF-8 字节数不少于 UTF-16 码元数。
+/// The byte count of a string encoded as JSON (including quotes and escapes). When longer than [room], stop counting precisely:
+/// UTF-8 byte count is not less than UTF-16 code unit count.
 int _stringBytes(String s, int room) {
   if (s.length > room) return s.length + 2;
   var n = 2;
@@ -241,7 +241,7 @@ int _stringBytes(String s, int room) {
     } else if (c < 0x800) {
       n += 2;
     } else if (c >= 0xD800 && c <= 0xDFFF) {
-      n += 2; // 代理对的一半：一对共 4 字节。
+      n += 2; // Half of a surrogate pair: a pair is 4 bytes total.
     } else {
       n += 3;
     }

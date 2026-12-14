@@ -236,7 +236,7 @@ void main() {
       final controller = container.read(companionSocialProvider.notifier);
       await controller.sync();
       await expectLater(
-        controller.publishCard(const SocialCard(fishId: _fishId, fishName: '小鱼', ownerAlias: '屋主')),
+        controller.publishCard(const SocialCard(fishId: _fishId, fishName: 'Little Fish', ownerAlias: 'Host')),
         throwsA(isA<SocialException>()),
       );
       final invitation = controller.createInvite();

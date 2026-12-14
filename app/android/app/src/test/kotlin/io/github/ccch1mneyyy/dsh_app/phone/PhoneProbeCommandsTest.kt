@@ -92,10 +92,10 @@ class PhoneProbeCommandsTest {
     }
 
     @Test fun diagnosticReturnsOnlyTheNumberedControlActuallyDisplayed() {
-        val text = "屏幕 s1\n  [1] 输入 搜索 = \"extra   [9] literal\"   +⚠[2] 按钮 确认\n列表 [3] 项目"
-        assertEquals("[1] 输入 搜索 = \"extra   [9] literal\"", ProbeDisplayedRow.find(text, 1))
-        assertEquals("+⚠[2] 按钮 确认", ProbeDisplayedRow.find(text, 2))
-        assertEquals("列表 [3] 项目", ProbeDisplayedRow.find(text, 3))
+        val text = "Screen s1\n [1] input Search = \"extra [9] literal\"   +⚠[2] button Confirm\nlist [3] item"
+        assertEquals([1] Input Search = \"extra [9] literal\", ProbeDisplayedRow.find(text, 1))
+        assertEquals("+⚠[2] Button Confirm", ProbeDisplayedRow.find(text, 2))
+        assertEquals("List [3] items", ProbeDisplayedRow.find(text, 3))
         assertNull(ProbeDisplayedRow.find(text, 9))
     }
 

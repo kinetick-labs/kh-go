@@ -13,7 +13,7 @@ class PhoneSkillDraftsTest {
         val trace = PhoneTaskTrace(); trace.start(owner)
         repeat(count) {
             val action = if (it % 2 == 0) PhoneAction.Tap("s1", 1) else PhoneAction.Type("s1", 1, "PRIVATE_ORIGINAL")
-            val target = TargetInfo("s1", 1, "按钮", "搜索", "private.app", "PRIVATE_APP", false, false, false)
+            val target = TargetInfo("s1", 1, "Button", "Search", "private.app", "PRIVATE_APP", false, false, false)
             val ticket = trace.beginAction(owner, action, target)
             trace.finish(ticket, true, false, true)
         }
@@ -31,8 +31,8 @@ class PhoneSkillDraftsTest {
         fun save(view: PhoneSkillDrafts.View, client: PhoneSkillDrafts.Client = this.client) =
             manager.beginSave(client, view.draftId, view.owner.taskId, view.revision, true)
     }
-    private fun changes(order: List<Int> = listOf(0, 1), goal: String = "张三的待办") =
-        PhoneSkillDrafts.Edit(goal, "北京市私人地址", order.map { "PRIVATE_CHECK_$it" }, order)
+    private fun changes(order: List<Int> = listOf(0, 1), goal: String = "Zhang San's to-dos") =
+        PhoneSkillDrafts.Edit(goal, "Private address in Beijing", order.map { "PRIVATE_CHECK_$it" }, order)
     private fun code(reply: Any) = (reply as PhoneSkillDrafts.Rejected).code
 
     @Test fun candidatesDoNotRenderUntilExplicitlyOpenedAndConfirmed() {
@@ -50,7 +50,7 @@ class PhoneSkillDraftsTest {
         val owner = PhoneTasks.Owner(7, 1, true)
         val trace = PhoneTaskTrace(); trace.start(owner)
         val ticket = trace.beginAction(owner, PhoneAction.Tap("s1", 1),
-            TargetInfo("s1", 1, "按钮", "更多", "public.app", "Public", false, false, false))
+            TargetInfo("s1", 1, "Button", "More", "public.app", "Public", false, false, false))
         trace.finish(ticket, true, false, true, PhoneSkillNavigationWitness(10123, 1, 1, "a".repeat(64)))
         trace.complete(owner, true)
         val source = checkNotNull(trace.snapshot(owner)).also { assertTrue(it.canDraft) }
@@ -70,8 +70,8 @@ class PhoneSkillDraftsTest {
         val f = Fixture(); val view = f.open()
         val edited = (f.manager.edit(f.client, view.draftId, 1, 1, changes(listOf(1, 0))) as PhoneSkillDrafts.Shown).view
         assertEquals(2L, edited.revision); assertEquals(listOf(1, 0), edited.stepOrder)
-        assertTrue(edited.markdown.contains("用户重新整理"))
-        assertFalse(edited.markdown.contains("张三")); assertFalse(edited.markdown.contains("私人地址"))
+        assertTrue(edited.markdown.contains("User reorganized"))
+        assertFalse(edited.markdown.contains("Zhang San")); assertFalse(edited.markdown.contains("Private address"))
         assertFalse(edited.markdown.contains("PRIVATE_"))
         assertEquals(listOf("goal", "prerequisites", "checkpoints[0]", "checkpoints[1]"), edited.parameterizedFields)
         assertEquals(PhoneSkillDrafts.Code.STALE, code(f.save(view)))
@@ -83,7 +83,7 @@ class PhoneSkillDraftsTest {
 
     @Test fun secretMarkersAndBadOrOverlongEditsDoNotAlterTheAcceptedPreview() {
         val f = Fixture(); val view = f.open()
-        for (edit in listOf(changes(goal = "password=PRIVATE_SECRET"), changes(goal = "验证码123456"))) {
+        for (edit in listOf(changes(goal = "password=PRIVATE_SECRET"), changes(goal = "Verification code 123456"))) {
             assertEquals(PhoneSkillDrafts.Code.SENSITIVE, code(f.manager.edit(f.client, view.draftId, 1, 1, edit)))
         }
         for (edit in listOf(changes(goal = "x".repeat(2001)), changes(goal = "\ufb03".repeat(1000)))) {
@@ -99,8 +99,8 @@ class PhoneSkillDraftsTest {
         val f = Fixture(); val source = candidate(2, 16); f.manager.offer(f.manager.currentEpoch(), source)
         val view = (f.manager.open(f.client, source.owner, true) as PhoneSkillDrafts.Shown).view
         // Fullwidth A shrinks to ASCII under NFKC: both raw-request and normalized byte limits matter.
-        for (character in listOf("汉", "Ａ")) {
-            val edit = PhoneSkillDrafts.Edit("目标", "前提", List(16) { character.repeat(1000) }, (0..15).toList())
+        for (character in listOf("Chinese", "A")) {
+            val edit = PhoneSkillDrafts.Edit("Target", "Precondition", List(16) { character.repeat(1000) }, (0..15).toList())
             assertEquals(PhoneSkillDrafts.Code.TOO_LARGE, code(f.manager.edit(f.client, view.draftId, 2, 1, edit)))
         }
         assertEquals(1L, (f.manager.view(f.client, view.draftId, 2) as PhoneSkillDrafts.Shown).view.revision)
@@ -392,7 +392,7 @@ class PhoneSkillDraftsTest {
     @Test fun nativePublicSummaryIsShownAndSavedAtTheSameNewRevision() {
         val f = Fixture(); val old = f.open()
         val original = PhoneSkillDraft.render(f.source, old.skillName, true) as PhoneSkillDraft.Ready
-        val preview = PhoneSkillDraft.withRouteSummary(original, "1. 核对公共页面与唯一目标；执行后核对预期状态。")!!
+        val preview = PhoneSkillDraft.withRouteSummary(original, "1. Verify the public page and the unique target; after execution, verify the expected state.")!!
         val doc = bundle(old, markdown = preview.markdown)
         val shown = (f.manager.bindBundle(f.manager.currentEpoch(), old.owner, old.draftId,
             old.revision, doc, preview) as PhoneSkillDrafts.Shown).view
@@ -408,11 +408,11 @@ class PhoneSkillDraftsTest {
     @Test fun mismatchedSummaryOrOwnerCannotChangeTheShownDocument() {
         val f = Fixture(); val old = f.open()
         val original = PhoneSkillDraft.render(f.source, old.skillName, true) as PhoneSkillDraft.Ready
-        val preview = PhoneSkillDraft.withRouteSummary(original, "公开摘要")!!
+        val preview = PhoneSkillDraft.withRouteSummary(original, "Public summary")!!
         assertEquals(PhoneSkillDrafts.Code.INVALID, code(f.manager.bindBundle(f.manager.currentEpoch(),
             old.owner, old.draftId, old.revision, bundle(old), preview)))
         val foreign = PhoneSkillDraft.render(candidate(2), old.skillName, true) as PhoneSkillDraft.Ready
-        val other = PhoneSkillDraft.withRouteSummary(foreign, "公开摘要")!!
+        val other = PhoneSkillDraft.withRouteSummary(foreign, "Public summary")!!
         assertEquals(PhoneSkillDrafts.Code.INVALID, code(f.manager.bindBundle(f.manager.currentEpoch(),
             old.owner, old.draftId, old.revision, bundle(old, markdown = other.markdown), other)))
         assertEquals(old, (f.manager.view(f.client, old.draftId, old.owner.taskId) as PhoneSkillDrafts.Shown).view)

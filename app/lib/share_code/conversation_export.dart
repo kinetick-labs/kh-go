@@ -400,7 +400,7 @@ class ConversationExport {
     final out = <ExportRound>[];
     int? previous;
     for (final (i, user) in users.indexed) {
-      // The turn this prompt opened starts just before it (DSH logs
+      // The turn this prompt opened starts just before it (KH Go logs
       // `turn/start`, then the prompt); turns between two prompts that no
       // prompt opened (a goal going on by itself) stay with the round before.
       var start = user.seq;

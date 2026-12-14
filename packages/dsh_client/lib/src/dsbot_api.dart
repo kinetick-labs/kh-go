@@ -4,7 +4,7 @@
 // Modified: the ink table (`src/client/inks.js`) and `fnv1a` / `defaultColor`
 // (`src/client/characters.js`) translated to Dart.
 
-/// DS Bot client: the channel of the `ds-bot` DSH plugin on a `dsh web` Host.
+/// DS Bot client: the channel of the `ds-bot` KH Go plugin on a `dsh web` Host.
 ///
 /// Wire (ds-bot `src/host/channel.js`, `feed.js`, `mobile.js`; the contract
 /// is `docs/plans/2026-10-24-mobile-api.md` in that repository):
@@ -18,7 +18,7 @@
 /// ```
 /// Both are plain Fetch routes behind the Host's session cookie, reached on
 /// the HTTP carrier (the device's own engine, an SSH tunnel). The same calls
-/// and feed are DSH Remote methods too, `dsBot/call` and the `dsBot/feed`
+/// and feed are KH Go Remote methods too, `dsBot/call` and the `dsBot/feed`
 /// stream, for a carrier that forwards Remote methods but not Fetch routes:
 /// the ds-harness-remote relay, once its allow-list names them.
 ///
@@ -342,7 +342,7 @@ class DsBotHello {
   final int seq;
   final int revision;
 
-  /// Why this host cannot change the team (another DSH holds it).
+  /// Why this host cannot change the team (another KH Go holds it).
   final String? readOnly;
   final bool memory;
 
@@ -400,7 +400,7 @@ class DsBot {
   final String id;
   final String name;
 
-  /// Short label under the name (「写手」).
+  /// Short label under the name ("Writer").
   final String role;
   final String instructions;
 
@@ -494,7 +494,7 @@ class DsBotRoom {
 
   final String notice;
 
-  /// The last line: `User`'s words, or `Name：text`.
+  /// The last line: `User`'s words, or `Name: text`.
   final String? preview;
   final DateTime? createdAt;
   final String? workDir;
@@ -637,7 +637,7 @@ class DsBotWork {
 }
 
 /// A Bot waiting for the user's approval. [answerable]: a member's request in
-/// a group, answered here; a Bot's own chat keeps DSH's own approval card.
+/// a group, answered here; a Bot's own chat keeps KH Go's own approval card.
 class DsBotApproval {
   const DsBotApproval({
     required this.id,
@@ -790,7 +790,7 @@ class DsBotTeam {
     return null;
   }
 
-  /// Every DSH Session the team uses: Bots' chats (all parts), groups' own
+  /// Every KH Go Session the team uses: Bots' chats (all parts), groups' own
   /// Sessions and members' hidden group Sessions.
   Set<String> get sessionIds => {
     for (final bot in bots) ...[bot.id, bot.sessionId, ...bot.parts],
@@ -823,7 +823,7 @@ class DsBotState {
   final DsBotTeam? team;
 }
 
-/// A long post stored as a DSH file. Reads can be limited by the Host.
+/// A long post stored as a KH Go file. Reads can be limited by the Host.
 class DsBotLongText {
   const DsBotLongText(this.length, this.file);
   final int length;

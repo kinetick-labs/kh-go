@@ -12,7 +12,7 @@ object PhoneAndroidShell {
     const val DEFAULT_TIMEOUT_MS = 30_000L
     const val MAX_TIMEOUT_MS = 60_000L
 
-    /** 本轮允许 key for shell commands (they have no target app). */
+    /** This round's allow key for shell commands (they have no target app). */
     const val GRANT = "android-shell"
     data class Request(val command: String, val timeoutMs: Long)
 
@@ -52,7 +52,7 @@ object PhoneAndroidShell {
             gate: () -> UserGate?, ui: PhoneUiText): Map<String, Any?> {
         fun live() = tasks.isCurrent(owner) && !tasks.isPaused && enabled() && !locked() &&
             !Thread.currentThread().isInterrupted
-        // 通道未开启 / 锁屏 / 本轮已结束 refuse this one command; they never end the turn.
+        // Channel not open / Screen locked / Turn ended refuse this one command; they never end the turn.
         if (!enabled()) return failure("disabled")
         if (locked()) return failure("locked")
         if (!tasks.isCurrent(owner) || tasks.isPaused || Thread.currentThread().isInterrupted) return failure("stopped")
@@ -64,7 +64,7 @@ object PhoneAndroidShell {
             else {
                 val prompt = ConfirmRequest(
                     ui.get("phone_shell_confirm",
-                        "执行 Android 系统命令（%1\$s，UID %2\$s）。这可能修改系统或应用数据；屏幕操作的免确认不适用：\n\n%3\$s",
+                        "Execute Android system command (%1\$s, UID %2\$s). This may modify system or app data; the screen-operation confirmation exemption does not apply:\n\n%3\$s",
                         backend, uid.toString(), request.command), // l10n:keep test default
                     appLabel = null, packageName = null, firstInApp = false, owner = owner,
                 )
@@ -74,6 +74,6 @@ object PhoneAndroidShell {
             }
         }
         return if (result["errorCode"] == "confirmationTimeout")
-            result + ("message" to "用户未回应确认卡；命令没有执行。") else result // l10n:keep agent tool result
+            result + ("message" to "The user did not respond to the confirmation card; the command was not executed.") else result // l10n:keep agent tool result
     }
 }

@@ -1,11 +1,11 @@
-# DSH Go Official Plugin Market (dsh-go-market)
+# KH Go Official Plugin Market (dsh-go-market)
 
-This repository is the official plugin market catalog for [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) (`ccch1mneyyy/dsh-go-market`). It only maintains plugin manifests with **locked exact versions** and reproducible static check results, and does not host or execute plugin code.
+This repository is the official plugin market catalog for [KH Go](https://github.com/ccch1mneyyy/dsh-Go) (`ccch1mneyyy/dsh-go-market`). It only maintains plugin manifests with **locked exact versions** and reproducible static check results, and does not host or execute plugin code.
 
 Published artifacts are built by GitHub Pages (`https://ccch1mneyyy.github.io/dsh-go-market/`) and synced by a Worker to:
 
 - **Format 1 index**: `https://dl.chimneys.ai/market/index.json` (backup: `https://go.chimneys.ai/market/index.json`)
-- **DSH Go sidecar (schema 1)**: `https://dl.chimneys.ai/market/dsh-go.json` (backup: `https://go.chimneys.ai/market/dsh-go.json`)
+- **KH Go sidecar (schema 1)**: `https://dl.chimneys.ai/market/dsh-go.json` (backup: `https://go.chimneys.ai/market/dsh-go.json`)
 - **Structured static scan evidence**: `https://ccch1mneyyy.github.io/dsh-go-market/audit.json`
 - **Plugin share page**: `https://go.chimneys.ai/p/<encodeURIComponent(package name)>`
 
@@ -13,7 +13,7 @@ Published artifacts are built by GitHub Pages (`https://ccch1mneyyy.github.io/ds
 
 ## Quick Submission and Upgrade
 
-1. **Publish the npm package first**: Publish a DSH bundle with an **OSI open-source license** to the public npm registry (`dsh.bundle.patch` in `package.json` points to a single patch file that exists in the package, or an ordered file array). The market only accepts exact SemVer versions (e.g. `1.2.3`), not `latest`, ranges, or Git URLs.
+1. **Publish the npm package first**: Publish a KH Go bundle with an **OSI open-source license** to the public npm registry (`dsh.bundle.patch` in `package.json` points to a single patch file that exists in the package, or an ordered file array). The market only accepts exact SemVer versions (e.g. `1.2.3`), not `latest`, ranges, or Git URLs.
 2. **Add or modify a single manifest file**: Fork this repository and add a JSON file under `plugins/`:
    - Non-scoped package: `plugins/<package-name>.json` (e.g. `plugins/dsh-context.json`)
    - Scoped package: `plugins/@scope__name.json` (replace `/` with double underscore `__`, e.g. `plugins/@someone__dsh-weather.json`)
@@ -96,8 +96,8 @@ Category and tag definitions are also written into `metadata.categories` and `me
 | `import` | Import & Migration | Import & Migration | Chat history import, migrating sessions from other clients |
 | `im` | IM & Chatbots | IM & Chatbots | Bots on messaging platforms such as Feishu, WeChat, and QQ |
 | `remote` | Remote & Sync | Remote & Sync | Phone-PC connectivity, SSH, LAN sync, external network tunnels |
-| `android` | Android & Mobile | Android & Mobile | For Android / DSH Go native mobile experience or device capabilities |
-| `desktop` | Desktop | Desktop | For Windows/macOS/Linux desktop or DSH Web |
+| `android` | Android & Mobile | Android & Mobile | For Android / KH Go native mobile experience or device capabilities |
+| `desktop` | Desktop | Desktop | For Windows/macOS/Linux desktop or KH Go Web |
 | `dev` | Dev & Debug | Dev & Debug | IDE, build packaging, reverse engineering, diagnostics, permissions, and development scaffolding |
 | `research` | Research & Docs | Research & Docs | Literature verification, research workbench, textbook/Word formatting, question bank knowledge base |
 | `game` | Games & Gacha | Games & Gacha | Game queries, banner calendars, daily scripts, mini-games, and desktop pets |
@@ -111,7 +111,7 @@ After a PR is merged into `main`, it goes through the following chain and is usu
 1. **Automatic merge (immediate)**: After `Check market submission` passes, `GITHUB_TOKEN` automatically squash-merges (GitHub specifies that merges by `GITHUB_TOKEN` do not directly trigger the `push` workflow).
 2. **GitHub Pages publishing (≤10 minutes)**: The `Publish market` workflow scans and rebuilds/deploys online to GitHub Pages every **10 minutes** on a schedule (maintainers can also manually `workflow_dispatch` to publish immediately).
 3. **Worker / CDN sync (≤10 minutes)**: The scheduled sync and cache TTL for `dl.chimneys.ai/market/` and `go.chimneys.ai/market/` are both **10 minutes**.
-4. **App local cache (pull-to-refresh takes effect immediately)**: DSH Go caches the official catalog for **6 hours** by default (with ETag 304 negotiation); **pull to refresh** on the plugin market page to immediately fetch the latest catalog.
+4. **App local cache (pull-to-refresh takes effect immediately)**: KH Go caches the official catalog for **6 hours** by default (with ETag 304 negotiation); **pull to refresh** on the plugin market page to immediately fetch the latest catalog.
 
 ---
 
@@ -163,7 +163,7 @@ The build never consumes scan results provided by submitters; it always re-downl
 
 ### Native Adaptation Declaration (`package.json.dshGo`)
 
-Reuse DSH Go's existing protocol v1 (Schema see `vendor/native-schema/`):
+Reuse KH Go's existing protocol v1 (Schema see `vendor/native-schema/`):
 
 ```json
 { "dshGo": { "v": 1, "minApp": "1.0.3", "contributes": {} } }

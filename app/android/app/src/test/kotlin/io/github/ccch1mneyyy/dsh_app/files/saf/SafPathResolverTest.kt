@@ -32,12 +32,12 @@ class SafPathResolverTest {
     private fun denied(path: String) { assertThrows(path, SecurityException::class.java) { resolve(path) } }
 
     @Test fun rootsAndRegularFilesResolveWithoutHostCanonicalization() {
-        val item = file("root/workspace/文件 name.txt")
+        val item = file("root/workspace/file name.txt")
         assertEquals(root, resolve("rootfs:/").file)
         assertEquals(workspace, resolve("workspace:/").file)
-        assertEquals(item, resolve("workspace:/文件 name.txt").file)
-        assertEquals("/root/workspace/文件 name.txt", resolve("workspace:/文件 name.txt").guestPath)
-        assertNull(resolve("workspace:/文件 name.txt").poolLink)
+        assertEquals(item, resolve("workspace:/file name.txt").file)
+        assertEquals("/root/workspace/file name.txt", resolve("workspace:/file name.txt").guestPath)
+        assertNull(resolve("workspace:/file name.txt").poolLink)
     }
 
     @Test fun absoluteAndRelativeLinksAreWalkedInTheGuestNamespace() {

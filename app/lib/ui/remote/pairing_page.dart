@@ -1,4 +1,4 @@
-// 扫码配对电脑: the camera reads the code the computer's Remote plugin shows,
+// Scan code to pair with computer: the camera reads the code the computer's Remote plugin shows,
 // the person confirms the computer, the phone shows an 8-digit code to type
 // into the computer, and once the computer confirmed it the phone connects.
 //
@@ -706,7 +706,7 @@ class _CameraScannerState extends State<_CameraScanner> {
 
 /// HarmonyOS: a button that opens the system scan page (Scan Kit, through
 /// `dsh/app.scanQrCode`). That page owns the camera and has its own album entry,
-/// so there is no camera permission and no 从相册识别 here. Closing it does nothing.
+/// so there is no camera permission and no Recognize from Photo Library here. Closing it does nothing.
 class _SystemScanner extends StatefulWidget {
   const _SystemScanner({required this.onCode});
 

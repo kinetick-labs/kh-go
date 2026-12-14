@@ -43,7 +43,7 @@ FLAVORS = ("arm64", "x64")
 FLAVOR_ABI = {"arm64": "arm64-v8a", "x64": "x86_64"}
 CHANNEL_PACKAGES = {"release": "com.kineticklabs.khgo", "run": "com.kineticklabs.khgo.run"}
 CHANNEL_PREFIX = {"release": "dsh-go", "run": "dsh-run"}
-CHANNEL_TITLE = {"release": "DSH Go", "run": "DSH Run"}
+CHANNEL_TITLE = {"release": "KH Go", "run": "KH Go Run"}
 REPO = "kinetick-labs/kh-go"
 VERSION_RE = re.compile(r"^(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+(\d+))?$")
 BADGING_RE = re.compile(r"^package: .*?\bversionCode='(\d*)' versionName='([^']*)'", re.MULTILINE)
@@ -157,7 +157,7 @@ def gh(*args: str) -> str:
 
 def previous_releases(tag: str, count: int) -> list[str]:
     """The tags of the [count] newest published releases other than [tag]. A stable release
-    patches from stable ones only: pre-releases (the DSH Run line among them) ship other APKs."""
+    patches from stable ones only: pre-releases (the KH Go Run line among them) ship other APKs."""
     releases = json.loads(
         gh("release", "list", "--exclude-drafts", "--limit", "50", "--json", "tagName,publishedAt,isPrerelease")
     )
@@ -251,7 +251,7 @@ def unique_delta_labels(bases: list[tuple[pathlib.Path, str, int, str]]) -> list
 
 
 def cached_run_apks(cache: pathlib.Path, current_sha: str, count: int) -> list[pathlib.Path]:
-    """Up to [count] newest cached DSH Run arm64 APKs excluding [current_sha]."""
+    """Up to [count] newest cached KH Go Run arm64 APKs excluding [current_sha]."""
     if count <= 0 or not cache.is_dir():
         return []
     candidates = sorted(cache.glob("dsh-run-*-arm64.apk"), key=lambda p: p.stat().st_mtime, reverse=True)
@@ -284,7 +284,7 @@ def main() -> None:
         "--channel",
         choices=("release", "run"),
         default="release",
-        help="release (DSH Go, default) or run (standalone DSH Run preview track)",
+        help="release (KH Go, default) or run (standalone KH Go Run preview track)",
     )
     parser.add_argument(
         "--version",

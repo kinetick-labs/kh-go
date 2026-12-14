@@ -4,7 +4,7 @@
 // there is no TurnTrace for it and it can neither fold nor carry a footnote.
 // The chat asks for the official web window (at least 50 messages and
 // two turns, capped at 500), so the cut lands on a turn start. The fake Host
-// below pages exactly as DSH does (dsh-api-session-controller `paginate`).
+// below pages exactly as KH Go does (dsh-api-session-controller `paginate`).
 
 import 'dart:async';
 import 'dart:convert';
@@ -37,7 +37,7 @@ final _log = () {
         'role': 'assistant',
         'content': [
           if (call != null) ...[
-            {'type': 'reasoning', 'text': '第 $step 步'},
+            {'type': 'reasoning', 'text': 'Step $step'},
             {
               'type': 'tool-call',
               'id': call,
@@ -77,15 +77,15 @@ final _log = () {
   });
 
   ev('turn/start', {'turn': 1});
-  prompt('你好');
-  reply(1, 1, text: '你好，有什么要做的？');
+  prompt('Hello');
+  reply(1, 1, text: 'Hello, what would you like to do?');
   end(1);
   ev('turn/start', {'turn': 2});
-  prompt('把这个仓库的测试都跑一遍');
+  prompt('Run all the tests in this repository');
   for (var step = 1; step <= 60; step++) {
     reply(2, step, call: 'c$step');
   }
-  reply(2, 61, text: '全部通过。');
+  reply(2, 61, text: 'All passed.');
   end(2);
   return log;
 }();
@@ -164,7 +164,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         activeConnectionProvider.overrideWithValue(
-          AsyncData(HostConnection(client: client, label: '本机', isLocal: true)),
+          AsyncData(HostConnection(client: client, label: 'Local', isLocal: true)),
         ),
       ],
     );
@@ -182,7 +182,7 @@ void main() {
     expect(fold.key, 'tp$_longTurnStart');
     expect(fold.toolCalls, 60);
     final answer = rows.whereType<AssistantRow>().last;
-    expect(answer.item.text, '全部通过。');
+    expect(answer.item.text, 'All passed.');
     expect(answer.footnote, same(long));
     expect(rows.indexOf(answer), rows.indexOf(fold) + 1);
 

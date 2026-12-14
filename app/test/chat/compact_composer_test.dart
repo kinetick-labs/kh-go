@@ -136,7 +136,7 @@ void main() {
     final editor = tester.state<EditableTextState>(find.byType(EditableText));
     final focus = tester.widget<TextField>(field).focusNode!;
     const composing = TextEditingValue(
-      text: '草稿拼音',
+      text: 'Draft pinyin',
       selection: TextSelection.collapsed(offset: 4),
       composing: TextRange(start: 2, end: 4),
     );
@@ -158,7 +158,7 @@ void main() {
     expect(tester.getBottomLeft(field).dy, lessThanOrEqualTo(390 - 180));
     expect(tester.state<EditableTextState>(find.byType(EditableText)), same(editor));
     expect(input.value, composing);
-    const edited = TextEditingValue(text: '草稿修改后', selection: TextSelection(baseOffset: 2, extentOffset: 4));
+    const edited = TextEditingValue(text: 'After draft edits', selection: TextSelection(baseOffset: 2, extentOffset: 4));
     tester.testTextInput.updateEditingValue(edited);
     await tester.pump();
     await tester.tap(find.descendant(of: find.byType(FullscreenDraft), matching: find.text(appL10n.commonDone)));
@@ -220,9 +220,9 @@ void main() {
   ]) {
     testWidgets('composer input survives window change: $name', (tester) async {
       final input = await _open(tester, size: beforeSize, keyboard: 120);
-      await tester.enterText(find.byType(TextField), '未提交草稿');
+      await tester.enterText(find.byType(TextField), 'Unsubmitted draft');
       const value = TextEditingValue(
-        text: '未提交草稿',
+        text: 'Unsubmitted draft',
         selection: TextSelection.collapsed(offset: 5),
         composing: TextRange(start: 0, end: 5),
       );
@@ -247,7 +247,7 @@ void main() {
       expect(methods, isNot(contains('TextInput.clearClient')));
       expect(methods, isNot(contains('TextInput.hide')));
       const continued = TextEditingValue(
-        text: '未提交草稿继续',
+        text: 'Continue with unsubmitted draft',
         selection: TextSelection.collapsed(offset: 7),
         composing: TextRange(start: 5, end: 7),
       );
@@ -260,7 +260,7 @@ void main() {
 
   testWidgets('window changes do not focus an idle composer', (tester) async {
     final input = await _open(tester, size: const Size(390, 844));
-    input.text = '保留的草稿';
+    input.text = 'Saved draft';
     await tester.pump();
     final firstCall = tester.testTextInput.log.length;
     for (final size in [const Size(390, 450), const Size(900, 844), const Size(390, 844)]) {
@@ -269,7 +269,7 @@ void main() {
       expect(tester.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus, isFalse);
       expect(tester.testTextInput.hasAnyClients, isFalse);
       expect(tester.testTextInput.isVisible, isFalse);
-      expect(input.text, '保留的草稿');
+      expect(input.text, 'Saved draft');
     }
     final methods = tester.testTextInput.log.skip(firstCall).map((call) => call.method);
     expect(methods, isNot(contains('TextInput.show')));
@@ -278,7 +278,7 @@ void main() {
 
   testWidgets('leaving the chat still disconnects the focused composer', (tester) async {
     await _open(tester, size: const Size(390, 844), keyboard: 120);
-    await tester.enterText(find.byType(TextField), '未提交草稿');
+    await tester.enterText(find.byType(TextField), 'Unsubmitted draft');
     final editor = tester.state<EditableTextState>(find.byType(EditableText));
     expect(tester.testTextInput.hasAnyClients, isTrue);
     expect(tester.testTextInput.isVisible, isTrue);

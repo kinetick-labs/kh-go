@@ -153,7 +153,7 @@ void main() {
     await tester.pump();
     expect(SettingsIndex.spot('remote-compact-history'), isNotNull);
     expect(tester.widget<SettingsSwitchTile>(compact).value, isFalse);
-    expect(find.textContaining('切换主机或重启 App 后生效'), findsOneWidget);
+    expect(find.textContaining('Takes effect after switching hosts or restarting the app'), findsOneWidget);
     await tester.tap(compact);
     await frames(tester);
     expect(tester.widget<SettingsSwitchTile>(compact).value, isTrue);
@@ -164,7 +164,7 @@ void main() {
     testWidgets('connected host shows ${path.name} and opens network details', (tester) async {
       final link = _InspectableLink(HostLinkStatus(HostLinkPhase.connected, path: path));
       await pump(tester, link, page: true);
-      expect(find.text('已连接 · ${path.label} · 端到端加密'), findsOneWidget);
+      expect(find.text('Connected · ${path.label} · End-to-end encrypted'), findsOneWidget);
       final entry = find.byKey(const ValueKey('remote-network-mac'));
       await tester.ensureVisible(entry);
       await tester.tap(entry);
@@ -172,9 +172,9 @@ void main() {
       final sheet = find.byType(RemoteNetworkDetailsSheet);
       expect(sheet, findsOneWidget);
       expect(find.descendant(of: sheet, matching: find.text('Workstation')), findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('DSH Remote')), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('KH Go Remote')), findsOneWidget);
       expect(find.text(path.label), findsWidgets);
-      expect(find.text('未测量'), findsNWidgets(2));
+      expect(find.text('Not measured'), findsNWidgets(2));
       expect(link.inspections, 0, reason: 'opening details does not continuously probe the connection');
     });
   }
@@ -190,11 +190,11 @@ void main() {
     final pending = Completer<RemoteNetworkStatus?>();
     link.inspect = () => pending.future;
     await pump(tester, link);
-    expect(find.text('315 毫秒'), findsOneWidget);
-    expect(find.text('未测量'), findsOneWidget);
-    await tester.tap(find.text('刷新网络信息 / 测量延迟'));
+    expect(find.text('315 ms'), findsOneWidget);
+    expect(find.text('Not measured'), findsOneWidget);
+    await tester.tap(find.text('Refresh network info / measure latency'));
     await frames(tester);
-    expect(find.text('正在测量…'), findsOneWidget);
+    expect(find.text('Measuring...'), findsOneWidget);
     expect(link.inspections, 1);
     pending.complete(
       const RemoteNetworkStatus(
@@ -204,7 +204,7 @@ void main() {
       ),
     );
     await frames(tester);
-    expect(find.text('47 毫秒'), findsOneWidget);
+    expect(find.text('47 ms'), findsOneWidget);
     expect(find.text(RelayPath.p2p.label), findsOneWidget);
     expect(link.status.isConnected, isTrue);
   });
@@ -225,8 +225,8 @@ void main() {
     await pump(tester, link);
     expect(find.text('IPv6'), findsNWidgets(2));
     expect(find.text('UDP'), findsOneWidget);
-    expect(find.text('手机 ICE IP 版本'), findsOneWidget);
-    expect(find.text('主机 ICE IP 版本'), findsOneWidget);
+    expect(find.text('Phone ICE IP version'), findsOneWidget);
+    expect(find.text('Host ICE IP version'), findsOneWidget);
     expect(link.inspections, 0);
     link.emit(const HostLinkStatus(HostLinkPhase.reconnecting));
     await frames(tester);
@@ -249,7 +249,7 @@ void main() {
     await pump(tester, link);
     expect(find.text('IPv6'), findsNothing);
     expect(find.text('UDP'), findsNothing);
-    expect(find.text('手机 ICE IP 版本'), findsNothing);
+    expect(find.text('Phone ICE IP version'), findsNothing);
   });
 
   testWidgets('unknown fallback and measurement failure never expose technical data', (tester) async {
@@ -262,11 +262,11 @@ void main() {
     );
     link.inspect = () async => throw StateError('token=secret 192.168.0.1 SDP');
     await pump(tester, link);
-    expect(find.text('回落原因'), findsOneWidget);
+    expect(find.text('Fallback reason'), findsOneWidget);
     expect(find.textContaining('token='), findsNothing);
-    await tester.tap(find.text('刷新网络信息 / 测量延迟'));
+    await tester.tap(find.text('Refresh network info / measure latency'));
     await frames(tester);
-    expect(find.text('暂时无法测量，可以稍后重试'), findsOneWidget);
+    expect(find.text('Cannot measure right now; try again later'), findsOneWidget);
     expect(find.textContaining('192.168'), findsNothing);
     expect(find.textContaining('SDP'), findsNothing);
     expect(link.status.isConnected, isTrue);
@@ -306,7 +306,7 @@ void main() {
       ),
     );
     await pump(tester, link);
-    expect(find.text('TURN 连接超时，已使用 Relay 中继'), findsOneWidget);
+    expect(find.text('TURN connection timed out; used Relay relay'), findsOneWidget);
     expect(find.text('turnTimeout'), findsNothing);
     AppLocale.use(AppLocale.en);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -330,15 +330,15 @@ void main() {
     final link = _InspectableLink(const HostLinkStatus(HostLinkPhase.connected, path: RelayPath.lan));
     link.inspect = () => pending.future;
     await pump(tester, link);
-    await tester.tap(find.text('刷新网络信息 / 测量延迟'));
+    await tester.tap(find.text('Refresh network info / measure latency'));
     await frames(tester);
     link.emit(const HostLinkStatus(HostLinkPhase.reconnecting));
     await frames(tester);
     pending.complete(const RemoteNetworkStatus(path: RelayPath.lan, roundTripTime: Duration(milliseconds: 12)));
     await frames(tester);
-    expect(find.text('12 毫秒'), findsNothing);
-    expect(find.text('连接已断开，重新连接后可测量'), findsOneWidget);
-    expect(find.text('尚未确认'), findsOneWidget);
+    expect(find.text('12 ms'), findsNothing);
+    expect(find.text('Connection lost; measurement is available after reconnecting'), findsOneWidget);
+    expect(find.text('Not yet confirmed'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
   });
 }

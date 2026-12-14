@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { checkSiriRows } from './siri-results.mjs';
 
 const entries = [
-  { kind: 'new', text: '测试 DSH\nsecond line' },
-  { kind: 'new', text: '测试 DSH\nsecond line' },
+  { kind: 'new', text: 'Test KH Go\nsecond line' },
+  { kind: 'new', text: 'Test KH Go\nsecond line' },
   { kind: 'voice' }, { kind: 'new' },
 ];
 const rows = () => ['queued', 'attached'].map((name) => ({ group: 'siri', name, entries: structuredClone(entries) }));

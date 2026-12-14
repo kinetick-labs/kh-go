@@ -142,7 +142,7 @@ test('an existing empty head keeps the real system prompt and remains readable a
   f.session.append('step/end', { turn: 2, step: 1 });
   f.session.append('turn/end', { turn: 2, reason: { kind: 'completed' } });
   assert.ok(f.session.deriveMessages().some((item) => item.role === 'system' &&
-    item.content.some((part) => part.type === 'text' && part.text.includes('DeepSeek Harness'))));
+    item.content.some((part) => part.type === 'text' && part.text.includes('KH Go'))));
   const expected = f.session.snapshotEvents();
   assert.equal(await f.ctx.sessions.flush(f.session), true);
   await f.close();

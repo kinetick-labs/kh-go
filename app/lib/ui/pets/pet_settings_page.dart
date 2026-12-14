@@ -1,6 +1,6 @@
-// 设置 › 主题 › 宠物 (docs/design/pets.md §2.1): which pet (with live
+// Settings › Theme › Pet (docs/design/pets.md §2.1): which pet (with live
 // previews), its size, quiet mode, and the out-of-app overlay's group.
-// Entry: [PetEntryTile] on the 主题 page.
+// Entry: [PetEntryTile] on the Theme page.
 
 import 'dart:async';
 
@@ -27,7 +27,7 @@ import 'overlay_settings_tile.dart';
 import 'pet_custom_size.dart';
 import 'pet_picker.dart';
 
-/// 设置 › 宠物: the chosen pet (or 不显示) on the right; opens
+/// Settings › Pets: the chosen pet (or Don't show) on the right; opens
 /// [PetSettingsPage].
 class PetEntryTile extends ConsumerWidget {
   const PetEntryTile({super.key, this.tint = 0});
@@ -50,7 +50,7 @@ class PetEntryTile extends ConsumerWidget {
   }
 }
 
-/// 宠物设置.
+/// Pet settings.
 class PetSettingsPage extends ConsumerWidget {
   const PetSettingsPage({super.key});
 
@@ -72,7 +72,7 @@ class PetSettingsPage extends ConsumerWidget {
           footer: Text(_source(l10n, prefs.packId, ref.watch(petPackProvider(prefs.packId)).value)),
           children: const [PetPicker(importable: true)],
         ),
-        // 自己带来的素材：交给新对话里的 AI，用 pet-theme 技能转成宠物包.
+        // Your own assets: hand them to the AI in a new chat and use the pet-theme skill to turn them into a pet pack.
         SettingsSection(
           children: [
             SettingsTile(
@@ -84,7 +84,7 @@ class PetSettingsPage extends ConsumerWidget {
             ),
           ],
         ),
-        // 创意工坊: pets other people made. Only where this build has one to open.
+        // Workshop: pets other people made. Only where this build has one to open.
         if (ref.watch(workshopAvailableProvider))
           SettingsSection(
             children: [
@@ -129,7 +129,7 @@ class PetSettingsPage extends ConsumerWidget {
                     ),
                 ],
               ),
-              // App 外显示 (the overlay).
+              // Shown outside the app (the overlay).
               if (hasOutsideOverlay) const PetOverlaySettingsSection(),
             ],
           ),
@@ -138,7 +138,7 @@ class PetSettingsPage extends ConsumerWidget {
     );
   }
 
-  /// 「让 AI 做一只宠物」: the skill word waits in a new conversation's composer;
+  ///  "Let AI make a pet": the skill word waits in a new conversation's composer;
   /// sending it, with a link or files, is the person's call.
   static void _makePet(BuildContext context) {
     final container = ProviderScope.containerOf(context, listen: false);

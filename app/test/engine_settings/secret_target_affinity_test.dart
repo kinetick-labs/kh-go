@@ -13,7 +13,7 @@ import 'support.dart';
 
 const _ns = 'secret-target';
 const _field = FieldRef(_ns, ['apiKey']);
-const _changed = '此项已变化，请重新打开后编辑。';
+const _changed = 'This item has changed; please reopen before editing.';
 
 FakeNamespace targetNamespace({String? ref = 'TARGET_A', bool field = true, bool secret = true, int revision = 1}) =>
     FakeNamespace(

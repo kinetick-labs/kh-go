@@ -13,29 +13,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final aside = companionAside(now: DateTime(2026, 11, 8, 13, 20), notes: const ['对方刚才摸了摸你的头'])!;
+  final aside = companionAside(now: DateTime(2026, 11, 8, 13, 20), notes: const ['The other person just patted your head'])!;
 
   test('a light conversation: her words without marks, theirs without the aside', () {
     final log = companionLogFromLight([
       CompanionLine.user('$aside\n摸摸'),
-      const CompanionLine.her('[表情:害羞][动作:低头]别、别摸啦……'),
-      const CompanionLine.her('[表情:开心]'),
+      const CompanionLine.her('[emotion:shy][action:lower head]D-don’t pat me...'),
+      const CompanionLine.her('[emotion:happy]'),
       CompanionLine.user(aside),
     ]);
-    expect(log, const [CompanionLogEntry.you('摸摸'), CompanionLogEntry.her('别、别摸啦……')]);
+    expect(log, const [CompanionLogEntry.you('Pat pat'), CompanionLogEntry.her('D-don’t pat me...')]);
   });
 
   test('a full-mode session: what she did on the host sits between the lines', () {
     final log = companionLogFromChat([
       UserChatItem(seq: 1, time: DateTime(2026, 11, 8), text: '$aside\n看看今天的日程', images: const [], files: const []),
-      const AssistantChatItem(id: 'a1', text: '[动作:点头]我看一下。', reasoning: ''),
+      const AssistantChatItem(id: 'a1', text: '[action:nod]Let me take a look.', reasoning: ''),
       const ToolChatItem(
         callId: 'c1',
         name: 'bash',
         arguments: '{"command":"cat today.md"}',
         status: ToolStatus.succeeded,
       ),
-      const AssistantChatItem(id: 'a2', text: '下午三点有个会。', reasoning: ''),
+      const AssistantChatItem(id: 'a2', text: 'There is a meeting at 3 p.m.', reasoning: ''),
     ]);
     expect(log.map((e) => e.speaker), [
       CompanionLogSpeaker.you,
@@ -43,8 +43,8 @@ void main() {
       CompanionLogSpeaker.narration,
       CompanionLogSpeaker.her,
     ]);
-    expect(log[0].text, '看看今天的日程');
-    expect(log[1].text, '我看一下。');
+    expect(log[0].text, 'Check today’s schedule');
+    expect(log[1].text, 'Let me take a look.');
     expect(log[2].text, contains('cat today.md'));
     expect(log[2].code, isTrue);
   });
@@ -59,7 +59,7 @@ void main() {
         files: const [],
       ),
     ]);
-    expect(log, const [CompanionLogEntry.you('你好呀')]);
+    expect(log, const [CompanionLogEntry.you('Hello there')]);
   });
 
   for (final fromPhone in [false, true]) {
@@ -94,9 +94,9 @@ void main() {
     final at = DateTime.utc(2026, 12, 1);
     final log = companionLogFromChat(const [], phoneScreenLines: [
       (id: 'screen:host:unspoken', at: at, text: '[emotion:calm]\u2060'),
-      (id: 'screen:host:spoken', at: at, text: '[emotion:calm]水鸟。'),
+      (id: 'screen:host:spoken', at: at, text: '[emotion:calm]Waterbird.'),
     ]);
-    expect(log.map((entry) => entry.text), ['水鸟。']);
+    expect(log.map((entry) => entry.text), ['Waterbird.']);
     expect(log.single.screen, isTrue);
   });
 
@@ -131,39 +131,39 @@ void main() {
     final at = DateTime.utc(2026, 12, 1, 12);
     final log = companionLogFromChat(
       [
-        UserChatItem(seq: 10, time: at, text: '刚才那句呢', images: const [], files: const []),
+        UserChatItem(seq: 10, time: at, text: 'What about that sentence just now?', images: const [], files: const []),
         AssistantChatItem(
           id: 'a15', seq: 15, time: at.add(const Duration(minutes: 1)),
-          text: '这集很有意思。', reasoning: '', screenLine: true,
+          text: 'This episode is very interesting.', reasoning: '', screenLine: true,
         ),
       ],
       phoneScreenLines: [
-        (id: 'screen:host:old', at: at.subtract(const Duration(minutes: 1)), text: '手机上还留着这句。'),
-        (id: 'screen:host:shared', at: at.add(const Duration(minutes: 1)), text: '这集很有意思。'),
-        (id: 'screen::later', at: at.add(const Duration(minutes: 2)), text: '这集很有意思。'),
+        (id: 'screen:host:old', at: at.subtract(const Duration(minutes: 1)), text: 'This sentence is still on the phone.'),
+        (id: 'screen:host:shared', at: at.add(const Duration(minutes: 1)), text: 'This episode is very interesting.'),
+        (id: 'screen::later', at: at.add(const Duration(minutes: 2)), text: 'This episode is very interesting.'),
       ],
       // The canonical message ID is deliberately different from display ID a15.
       hostScreenLineIds: const {'screen:host:shared'},
     );
-    expect(log.map((entry) => entry.text), ['手机上还留着这句。', '刚才那句呢', '这集很有意思。', '这集很有意思。']);
+    expect(log.map((entry) => entry.text), ['This sentence is still on the phone.', 'What about that sentence just now?', 'This episode is very interesting.', 'This episode is very interesting.']);
     expect(log.map((entry) => entry.screen), [true, false, true, true]);
     expect(log.map((entry) => entry.messageId), [null, null, 'a15', null]);
   });
 
   test('phone screen lines wait for older host history and deduplicate when that page arrives', () {
     final at = DateTime.utc(2026, 12, 1, 12);
-    final later = UserChatItem(seq: 20, time: at, text: '后来呢', images: const [], files: const []);
-    final phone = [(id: 'screen:host:older', at: at.subtract(const Duration(minutes: 1)), text: '一起看过这段。')];
+    final later = UserChatItem(seq: 20, time: at, text: 'And then?', images: const [], files: const []);
+    final phone = [(id: 'screen:host:older', at: at.subtract(const Duration(minutes: 1)), text: 'We watched this part together.')];
     expect(
       companionLogFromChat([later], phoneScreenLines: phone, olderToCome: true).map((entry) => entry.text),
-      ['后来呢'],
+      ['And then?'],
     );
     final earlier = UserChatItem(
-      seq: 1, time: at.subtract(const Duration(minutes: 2)), text: '开始吧', images: const [], files: const [],
+      seq: 1, time: at.subtract(const Duration(minutes: 2)), text: 'Let’s start', images: const [], files: const [],
     );
     expect(
       companionLogFromChat([earlier, later], phoneScreenLines: phone).map((entry) => entry.text),
-      ['开始吧', '一起看过这段。', '后来呢'],
+      ['Let’s start', 'We watched this part together.', 'And then?'],
     );
     final host = AssistantChatItem(
       id: 'a5', seq: 5, time: phone.single.at, text: phone.single.text, reasoning: '', screenLine: true,
@@ -171,34 +171,34 @@ void main() {
     final after = companionLogFromChat(
       [earlier, host, later], phoneScreenLines: phone, hostScreenLineIds: const {'screen:host:older'},
     );
-    expect(after.map((entry) => entry.text), ['开始吧', '一起看过这段。', '后来呢']);
+    expect(after.map((entry) => entry.text), ['Let’s start', 'We watched this part together.', 'And then?']);
     expect(after[1].messageId, 'a5');
   });
 
   test('dated host screen lines merge by speaking time within the loaded history', () {
     final at = DateTime.utc(2026, 12, 1, 12);
     final items = [
-      UserChatItem(seq: 20, time: at, text: '后来这句话。', images: const [], files: const []),
+      UserChatItem(seq: 20, time: at, text: 'This sentence came later.', images: const [], files: const []),
       AssistantChatItem(
         id: 'a25', seq: 25, time: at.subtract(const Duration(minutes: 2)),
-        text: '较早说出，稍后才追加。', reasoning: '', screenLine: true,
+        text: 'Said earlier, appended later.', reasoning: '', screenLine: true,
       ),
     ];
     final phone = [
-      (id: 'screen:host:older', at: at.subtract(const Duration(minutes: 3)), text: '还在更早一页。'),
-      (id: 'screen:host:between', at: at.subtract(const Duration(minutes: 1)), text: '已在加载时间范围里。'),
+      (id: 'screen:host:older', at: at.subtract(const Duration(minutes: 3)), text: 'Still on an earlier page.'),
+      (id: 'screen:host:between', at: at.subtract(const Duration(minutes: 1)), text: 'Already within the loaded time range.'),
     ];
     final log = companionLogFromChat(items, phoneScreenLines: phone, olderToCome: true);
-    expect(log.map((entry) => entry.text), ['较早说出，稍后才追加。', '已在加载时间范围里。', '后来这句话。']);
+    expect(log.map((entry) => entry.text), ['Said earlier, appended later.', 'Already within the loaded time range.', 'This sentence came later.']);
     expect(log.first.messageId, 'a25', reason: 'dated screen lines use speaking time; ordinary host items keep journal order');
     expect(companionLogFromChat(items, phoneScreenLines: phone).map((entry) => entry.text),
-        ['还在更早一页。', '较早说出，稍后才追加。', '已在加载时间范围里。', '后来这句话。']);
+        ['Still on an earlier page.', 'Said earlier, appended later.', 'Already within the loaded time range.', 'This sentence came later.']);
   });
 
   test('a late canonical host receipt keeps the phone screen line before the newer conversation', () {
     final at = DateTime.utc(2026, 12, 1, 10);
     const id = 'screen:host:00000000-0000-4000-8000-000000000001';
-    const text = '刚才这段真有意思。';
+    const text = 'That part just now was really interesting.';
     final phone = [(id: id, at: at, text: text)];
     final transcript = ChatTranscript();
     transcript.apply(SessionLogEvent.fromJson({
@@ -207,7 +207,7 @@ void main() {
       'type': 'user/message',
       'data': {
         'id': 'user-newer', 'role': 'user', 'source': {'kind': 'user'},
-        'content': [{'type': 'text', 'text': '你说刚才哪一段？'}],
+        'content': [{'type': 'text', 'text': 'Which part just now do you mean?'}],
       },
     }));
     transcript.apply(SessionLogEvent.fromJson({
@@ -218,13 +218,13 @@ void main() {
         'turn': 1, 'step': 1,
         'message': {
           'id': 'reply-newer', 'role': 'assistant',
-          'content': [{'type': 'text', 'text': '就是刚才那段呀。'}],
+          'content': [{'type': 'text', 'text': 'The part just now, of course.'}],
           'source': {'kind': 'model', 'provider': 'test', 'model': 'test'},
         },
       },
     }));
     final before = companionLogFromChat(transcript.items, phoneScreenLines: phone);
-    expect(before.map((entry) => entry.text), [text, '你说刚才哪一段？', '就是刚才那段呀。']);
+    expect(before.map((entry) => entry.text), [text, 'Which part just now do you mean?', 'The part just now, of course.']);
     expect(before.first.messageId, isNull);
 
     // The normal transcript keeps the late durable event at its append seq.
@@ -262,22 +262,22 @@ void main() {
     );
     final log = companionLogFromChat(
       [
-        UserChatItem(seq: 1, time: at.add(const Duration(minutes: 2)), text: '先保存的问题。', images: const [], files: const []),
+        UserChatItem(seq: 1, time: at.add(const Duration(minutes: 2)), text: 'The question saved first.', images: const [], files: const []),
         AssistantChatItem(
           id: 'a2', seq: 2, time: at.add(const Duration(minutes: 1)),
-          text: '时钟回拨后的回复。', reasoning: '',
+          text: 'The reply after the clock was set back.', reasoning: '',
         ),
         const ToolChatItem(callId: 'read', seq: 3, name: 'bash', arguments: '{"command":"cat kept.md"}', status: ToolStatus.succeeded),
-        const AssistantChatItem(id: 'a4', seq: 4, text: '没有时间的看屏话。', reasoning: '', screenLine: true),
-        AssistantChatItem(id: 'a7', seq: 7, time: at.add(const Duration(minutes: 3)), text: '工具完成。', reasoning: ''),
-        AssistantChatItem(id: 'a10', seq: 10, time: at, text: '更早说的看屏话。', reasoning: '', screenLine: true),
-        UserChatItem(seq: 11, time: at.add(const Duration(minutes: 4)), text: '继续。', images: const [], files: const []),
+        const AssistantChatItem(id: 'a4', seq: 4, text: 'A screen-watching message with no time.', reasoning: '', screenLine: true),
+        AssistantChatItem(id: 'a7', seq: 7, time: at.add(const Duration(minutes: 3)), text: 'Tool completed.', reasoning: ''),
+        AssistantChatItem(id: 'a10', seq: 10, time: at, text: 'A screen-watching message said earlier.', reasoning: '', screenLine: true),
+        UserChatItem(seq: 11, time: at.add(const Duration(minutes: 4)), text: 'Continue.', images: const [], files: const []),
       ],
       artifacts: [group],
     );
     expect(log.map((entry) => entry.text), [
-      '更早说的看屏话。', '先保存的问题。', '时钟回拨后的回复。', contains('cat kept.md'),
-      '没有时间的看屏话。', '工具完成。', 'kept.md', '继续。',
+      'A screen-watching message said earlier.', 'The question saved first.', 'The reply after the clock was set back.', contains('cat kept.md'),
+      'A screen-watching message with no time.', 'Tool completed.', 'kept.md', 'Continue.',
     ]);
     expect(log.map((entry) => entry.messageId), ['a10', null, 'a2', null, 'a4', 'a7', null, null]);
     expect(log[4].at, isNull);
@@ -290,43 +290,43 @@ void main() {
     final at = DateTime.utc(2026, 12, 1, 10);
     final log = companionLogFromChat(
       [
-        UserChatItem(seq: 1, time: at, text: '同一时刻的问题。', images: const [], files: const []),
+        UserChatItem(seq: 1, time: at, text: 'A question at the same moment.', images: const [], files: const []),
         const ToolChatItem(callId: 'read', seq: 2, name: 'bash', arguments: '{"command":"cat ties.md"}', status: ToolStatus.succeeded),
-        AssistantChatItem(id: 'a3', seq: 3, time: at.add(const Duration(seconds: 1)), text: '稍后的回复。', reasoning: ''),
-        AssistantChatItem(id: 'a5', seq: 5, time: at, text: '主机第一句。', reasoning: '', screenLine: true),
-        AssistantChatItem(id: 'a6', seq: 6, time: at, text: '主机第二句。', reasoning: '', screenLine: true),
+        AssistantChatItem(id: 'a3', seq: 3, time: at.add(const Duration(seconds: 1)), text: 'A reply a little later.', reasoning: ''),
+        AssistantChatItem(id: 'a5', seq: 5, time: at, text: 'Host’s first sentence.', reasoning: '', screenLine: true),
+        AssistantChatItem(id: 'a6', seq: 6, time: at, text: 'Host’s second sentence.', reasoning: '', screenLine: true),
       ],
       phoneScreenLines: [
-        (id: 'screen:host:z', at: at, text: '手机第一句。'),
-        (id: 'screen:host:shared', at: at, text: '主机第二句。'),
-        (id: 'screen:host:a', at: at, text: '主机第一句。'),
+        (id: 'screen:host:z', at: at, text: 'Phone’s first sentence.'),
+        (id: 'screen:host:shared', at: at, text: 'Host’s second sentence.'),
+        (id: 'screen:host:a', at: at, text: 'Host’s first sentence.'),
       ],
       hostScreenLineIds: const {'screen:host:shared'},
     );
     expect(log.map((entry) => entry.text), [
-      '同一时刻的问题。', contains('cat ties.md'), '主机第一句。', '主机第二句。',
-      '手机第一句。', '主机第一句。', '稍后的回复。',
+      'A question at the same moment.', contains('cat ties.md'), 'Host’s first sentence.', 'Host’s second sentence.',
+      'Phone’s first sentence.', 'Host’s first sentence.', 'A reply a little later.',
     ]);
     expect(log.where((entry) => entry.screen).map((entry) => entry.messageId), ['a5', 'a6', null, null]);
   });
 
   test('phone asides wait when older history has no loaded timestamp yet', () {
     final at = DateTime.utc(2026, 12, 1, 12);
-    const untimed = AssistantChatItem(id: 'stream', text: '还在生成。', reasoning: '');
+    const untimed = AssistantChatItem(id: 'stream', text: 'Still generating.', reasoning: '');
     final phone = [
-      (id: 'screen:host:before', at: at.subtract(const Duration(minutes: 1)), text: '更早说的。'),
-      (id: 'screen:host:after', at: at.add(const Duration(minutes: 1)), text: '稍后说的。'),
+      (id: 'screen:host:before', at: at.subtract(const Duration(minutes: 1)), text: 'Said earlier.'),
+      (id: 'screen:host:after', at: at.add(const Duration(minutes: 1)), text: 'Said a little later.'),
     ];
     for (final items in [<ChatItem>[], <ChatItem>[untimed]]) {
       expect(companionLogFromChat(items, phoneScreenLines: phone, olderToCome: true).where((entry) => entry.screen), isEmpty);
       expect(companionLogFromChat(items, phoneScreenLines: phone).where((entry) => entry.screen).map((entry) => entry.text),
-          ['更早说的。', '稍后说的。']);
+          ['Said earlier.', 'Said a little later.']);
     }
-    final dated = UserChatItem(seq: 20, time: at, text: '加载到这里了。', images: const [], files: const []);
+    final dated = UserChatItem(seq: 20, time: at, text: 'Loaded up to here.', images: const [], files: const []);
     expect(companionLogFromChat([dated, untimed], phoneScreenLines: phone, olderToCome: true)
-        .where((entry) => entry.screen).map((entry) => entry.text), ['稍后说的。']);
+        .where((entry) => entry.screen).map((entry) => entry.text), ['Said a little later.']);
     expect(companionLogFromChat([dated, untimed], phoneScreenLines: phone)
-        .where((entry) => entry.screen).map((entry) => entry.text), ['更早说的。', '稍后说的。']);
+        .where((entry) => entry.screen).map((entry) => entry.text), ['Said earlier.', 'Said a little later.']);
   });
 
   test('an empty host log still shows unbound phone screen lines in original time order', () {
@@ -334,11 +334,11 @@ void main() {
     final log = companionLogFromChat(
       const [],
       phoneScreenLines: [
-        (id: 'screen::two', at: at.add(const Duration(seconds: 20)), text: '后来这句。'),
-        (id: 'screen::one', at: at, text: '最初这句。'),
+        (id: 'screen::two', at: at.add(const Duration(seconds: 20)), text: 'This sentence came later.'),
+        (id: 'screen::one', at: at, text: 'This sentence came first.'),
       ],
     );
-    expect(log.map((entry) => entry.text), ['最初这句。', '后来这句。']);
+    expect(log.map((entry) => entry.text), ['This sentence came first.', 'This sentence came later.']);
     expect(log.map((entry) => entry.at), [at, at.add(const Duration(seconds: 20))]);
     expect(log.every((entry) => entry.screen && entry.messageId == null), isTrue);
   });
@@ -353,19 +353,19 @@ void main() {
         locale: const Locale('zh'),
         home: Scaffold(
           body: CompanionLog(
-            entries: const [CompanionLogEntry.you('在吗'), CompanionLogEntry.her('在呀。'), CompanionLogEntry.her('怎么啦？')],
-            name: '小鲸',
+            entries: const [CompanionLogEntry.you('Are you there?'), CompanionLogEntry.her('I am here.'), CompanionLogEntry.her('What’s wrong?')],
+            name: 'Little Whale',
             onClose: () => closed++,
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('聊天记录'), findsOneWidget);
-    expect(find.text('你'), findsOneWidget);
-    expect(find.text('小鲸'), findsOneWidget);
-    expect(find.text('在呀。'), findsOneWidget);
-    expect(find.text('怎么啦？'), findsOneWidget);
+    expect(find.text('Chat history'), findsOneWidget);
+    expect(find.text('You'), findsOneWidget);
+    expect(find.text('Little Whale'), findsOneWidget);
+    expect(find.text('I am here.'), findsOneWidget);
+    expect(find.text('What’s wrong?'), findsOneWidget);
     await tester.tap(
       find.bySemanticsLabel(MaterialLocalizations.of(tester.element(find.byType(CompanionLog))).closeButtonTooltip),
     );
@@ -383,16 +383,16 @@ void main() {
         home: Scaffold(
           body: Align(
             alignment: Alignment.bottomCenter,
-            child: CompanionSpeech(text: '今天也辛苦啦。', onPullBack: () => pulled++),
+            child: CompanionSpeech(text: 'Thanks for your hard work today too.', onPullBack: () => pulled++),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.drag(find.text('今天也辛苦啦。'), const Offset(0, -160));
+    await tester.drag(find.text('Thanks for your hard work today too.'), const Offset(0, -160));
     await tester.pumpAndSettle();
     expect(pulled, 0);
-    await tester.drag(find.text('今天也辛苦啦。'), const Offset(0, 160));
+    await tester.drag(find.text('Thanks for your hard work today too.'), const Offset(0, 160));
     await tester.pumpAndSettle();
     expect(pulled, 1);
   });
@@ -405,13 +405,13 @@ void main() {
         home: Scaffold(
           body: Align(
             alignment: Alignment.bottomCenter,
-            child: CompanionSpeech(text: '嗯。', onPullBack: () => pulled++),
+            child: CompanionSpeech(text: 'Mm.', onPullBack: () => pulled++),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    final gesture = await tester.startGesture(tester.getCenter(find.text('嗯。')));
+    final gesture = await tester.startGesture(tester.getCenter(find.text('Mm.')));
     for (final dy in [10.0, 10.0, 10.0, -10.0, -10.0, -10.0, 10.0, 10.0]) {
       await gesture.moveBy(Offset(0, dy));
       await tester.pump();
@@ -436,8 +436,8 @@ void main() {
             builder: (context, setState) {
               rebuild = setState;
               return CompanionLog(
-                entries: const [CompanionLogEntry.you('在吗')],
-                name: '小鲸',
+                entries: const [CompanionLogEntry.you('Are you there?')],
+                name: 'Little Whale',
                 onClose: () {},
                 history: history,
                 onLoadOlder: () async => loads++,
@@ -453,9 +453,9 @@ void main() {
     expect(loads, 1);
     await tester.pump();
     expect(loads, 1);
-    expect(find.text('加载更早的记录'), findsOneWidget);
+    expect(find.text('Load earlier records'), findsOneWidget);
     // A page with nothing the log shows still counts as progress.
-    await tester.tap(find.text('加载更早的记录'));
+    await tester.tap(find.text('Load earlier records'));
     rebuild(() => history = 5);
     await tester.pump();
     await tester.pump();
@@ -477,8 +477,8 @@ void main() {
             builder: (context, setState) {
               rebuild = setState;
               return CompanionLog(
-                entries: const [CompanionLogEntry.you('在吗')],
-                name: '小鲸',
+                entries: const [CompanionLogEntry.you('Are you there?')],
+                name: 'Little Whale',
                 onClose: () {},
                 history: history,
                 // Three pages, each landing a build after the fetch is over.
@@ -498,7 +498,7 @@ void main() {
       await tester.pump();
     }
     expect(loads, 3);
-    expect(find.text('加载更早的记录'), findsNothing);
+    expect(find.text('Load earlier records'), findsNothing);
   });
 
   test('files go after the turn that left them; what she said about the screen is marked', () {
@@ -509,17 +509,17 @@ void main() {
     );
     final log = companionLogFromChat(
       [
-        UserChatItem(seq: 1, time: DateTime.utc(2026, 11, 29, 12), text: '周报发我', images: const [], files: const []),
-        AssistantChatItem(id: 'a1', seq: 4, time: DateTime.utc(2026, 11, 29, 12, 1), text: '喏，按上周的改好了。', reasoning: ''),
+        UserChatItem(seq: 1, time: DateTime.utc(2026, 11, 29, 12), text: 'Send me the weekly report', images: const [], files: const []),
+        AssistantChatItem(id: 'a1', seq: 4, time: DateTime.utc(2026, 11, 29, 12, 1), text: 'Here, it has been updated based on last week.', reasoning: ''),
         AssistantChatItem(
           id: 'a6',
           screenLine: true,
           seq: 6,
           time: DateTime.utc(2026, 11, 29, 12, 30),
-          text: '这家火锅看着好辣',
+          text: 'This hot pot place looks really spicy',
           reasoning: '',
         ),
-        UserChatItem(seq: 7, time: DateTime.utc(2026, 11, 29, 13), text: '谢谢', images: const [], files: const []),
+        UserChatItem(seq: 7, time: DateTime.utc(2026, 11, 29, 13), text: 'Thanks', images: const [], files: const []),
       ],
       artifacts: [group],
     );
@@ -537,19 +537,19 @@ void main() {
     expect(log[2].media, isTrue);
     expect(log[3].screen, isTrue);
     expect(log[3].messageId, 'a6');
-    expect(log.where((entry) => entry.text == '这家火锅看着好辣'), hasLength(1));
+    expect(log.where((entry) => entry.text == 'This hot pot place looks really spicy'), hasLength(1));
     expect(log[3].at, DateTime.utc(2026, 11, 29, 12, 30));
   });
 
   test('a reply with Markdown reads as the chat reads it; plain words stay plain', () {
-    expect(const CompanionLogEntry.her('**周六**晴', messageId: 'a').rich, isTrue);
+    expect(const CompanionLogEntry.her('**Saturday** sunny', messageId: 'a').rich, isTrue);
     expect(const CompanionLogEntry.her('看：\n\n![图](a.png)', messageId: 'a').media, isTrue);
-    expect(const CompanionLogEntry.her('周六晴，周日有雨。', messageId: 'a').rich, isFalse);
+    expect(const CompanionLogEntry.her('Saturday is sunny; Sunday has rain.', messageId: 'a').rich, isFalse);
     // Light mode has no host reply to answer into: always plain.
-    expect(const CompanionLogEntry.her('**周六**晴').rich, isFalse);
-    expect(const CompanionLogEntry.her('*小声*说', messageId: 'a').rich, isTrue);
-    expect(const CompanionLogEntry.her('_轻轻_地', messageId: 'a').rich, isTrue);
-    expect(const CompanionLogEntry.her('> 她说过的话', messageId: 'a').rich, isTrue);
+    expect(const CompanionLogEntry.her('**Saturday** sunny').rich, isFalse);
+    expect(const CompanionLogEntry.her('*whisper* say', messageId: 'a').rich, isTrue);
+    expect(const CompanionLogEntry.her('_softly_', messageId: 'a').rich, isTrue);
+    expect(const CompanionLogEntry.her('> Words she said', messageId: 'a').rich, isTrue);
     expect(const CompanionLogEntry.her('2 * 3 = 6', messageId: 'a').rich, isFalse);
     // Formulas by the chat's own rules; prices between dollars are words.
     expect(const CompanionLogEntry.her(r'面积是 \(x^2\)', messageId: 'a').rich, isTrue);
@@ -594,10 +594,10 @@ void main() {
             body: CompanionLog(
               entries: [
                 const CompanionLogEntry.her('看这张：\n\n**西湖**', messageId: 'a1'),
-                const CompanionLogEntry.her('好呀。', messageId: 'a2'),
-                CompanionLogEntry.did('截了  屏幕', tool: shot),
+                const CompanionLogEntry.her('Sure.', messageId: 'a2'),
+                CompanionLogEntry.did('Took a screenshot', tool: shot),
               ],
-              name: '小鲸',
+              name: 'Little Whale',
               onClose: () {},
               layout: CompanionLogLayout.half,
               richScope: (entry, child) {
@@ -624,14 +624,14 @@ void main() {
     );
     final log = companionLogFromChat(
       [
-        UserChatItem(seq: 1, time: DateTime.utc(2026, 11, 29, 12), text: '周报发我', images: const [], files: const []),
-        AssistantChatItem(id: 'a1', seq: 4, time: DateTime.utc(2026, 11, 29, 12, 1), text: '喏。', reasoning: ''),
+        UserChatItem(seq: 1, time: DateTime.utc(2026, 11, 29, 12), text: 'Send me the weekly report', images: const [], files: const []),
+        AssistantChatItem(id: 'a1', seq: 4, time: DateTime.utc(2026, 11, 29, 12, 1), text: 'Here.', reasoning: ''),
         AssistantChatItem(
           id: 'a6',
           screenLine: true,
           seq: 6,
           time: DateTime.utc(2026, 11, 29, 12, 30),
-          text: '这家火锅看着好辣',
+          text: 'This hot pot place looks really spicy',
           reasoning: '',
         ),
       ],
@@ -652,7 +652,7 @@ void main() {
     ]);
     expect(log.single.rich, isTrue);
     expect(log.single.text, contains('\n    print(x)'));
-    expect(log.single.text, isNot(contains('动作')));
+    expect(log.single.text, isNot(contains('Action')));
   });
 
   testWidgets('narrowed, earlier history comes a page per tap, never on its own', (tester) async {
@@ -666,8 +666,8 @@ void main() {
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => CompanionLog(
-              entries: const [CompanionLogEntry.you('在吗')],
-              name: '小鲸',
+              entries: const [CompanionLogEntry.you('Are you there?')],
+              name: 'Little Whale',
               onClose: () {},
               layout: CompanionLogLayout.full,
               history: loads + 1,
@@ -681,13 +681,13 @@ void main() {
       await tester.pump();
     }
     final before = loads;
-    await tester.tap(find.text('她看屏说的'));
+    await tester.tap(find.text('She said while looking at the screen'));
     for (var i = 0; i < 6; i++) {
       await tester.pump();
     }
     expect(loads, before);
-    expect(find.text('没有找到相关的记录。'), findsOneWidget);
-    await tester.tap(find.text('加载更早的记录'));
+    expect(find.text('No related records found.'), findsOneWidget);
+    await tester.tap(find.text('Load earlier records'));
     for (var i = 0; i < 6; i++) {
       await tester.pump();
     }
@@ -704,7 +704,7 @@ void main() {
     supportedLocales: L10n.supportedLocales,
     locale: const Locale('zh'),
     home: Scaffold(
-      body: CompanionLog(entries: entries, name: '小鲸', onClose: () {}, layout: layout, onExpand: onExpand),
+      body: CompanionLog(entries: entries, name: 'Little Whale', onClose: () {}, layout: layout, onExpand: onExpand),
     ),
   );
 
@@ -723,8 +723,8 @@ void main() {
           locale: const Locale('zh'),
           home: Scaffold(
             body: CompanionLog(
-              entries: const [CompanionLogEntry.you('在吗')],
-              name: '小鲸',
+              entries: const [CompanionLogEntry.you('Are you there?')],
+              name: 'Little Whale',
               onClose: () {},
               layout: CompanionLogLayout.half,
               bottomInset: bottomInset,
@@ -733,13 +733,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      return tester.getTopLeft(find.bySemanticsLabel('展开聊天记录')).dy;
+      return tester.getTopLeft(find.bySemanticsLabel('Expand chat history')).dy;
     }
 
     expect(await gripAt(100), moreOrLessEquals(650 * companionLogHalfTop));
     // A 280 keyboard and a tall input: 412 below the list.
     expect(await gripAt(412), lessThan(650 * companionLogHalfTop));
-    expect(tester.getBottomLeft(find.text('在吗')).dy, lessThan(650 - 412));
+    expect(tester.getBottomLeft(find.text('Are you there?')).dy, lessThan(650 - 412));
   });
 
   testWidgets('the half log folds what she did into one line until opened, and its handle opens the whole log', (
@@ -748,22 +748,22 @@ void main() {
     var expanded = 0;
     await tester.pumpWidget(
       room(const [
-        CompanionLogEntry.you('周末去哪'),
-        CompanionLogEntry.did('查了  天气'),
-        CompanionLogEntry.did('查了  人流'),
-        CompanionLogEntry.her('西湖边人少一点。'),
+        CompanionLogEntry.you('Where to go this weekend'),
+        CompanionLogEntry.did('Checked the weather'),
+        CompanionLogEntry.did('Checked the crowd'),
+        CompanionLogEntry.her('It is less crowded by West Lake.'),
       ], onExpand: () => expanded++),
     );
     await tester.pumpAndSettle();
-    expect(find.text('查了  人流'), findsOneWidget);
-    expect(find.text('查了  天气'), findsNothing);
-    expect(find.text('2 步'), findsOneWidget);
-    await tester.tap(find.text('查了  人流'));
+    expect(find.text('Checked the crowd'), findsOneWidget);
+    expect(find.text('Checked the weather'), findsNothing);
+    expect(find.text('2 steps'), findsOneWidget);
+    await tester.tap(find.text('Checked the crowd'));
     await tester.pumpAndSettle();
-    expect(find.text('查了  天气'), findsOneWidget);
-    expect(find.text('查了  人流'), findsOneWidget);
+    expect(find.text('Checked the weather'), findsOneWidget);
+    expect(find.text('Checked the crowd'), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel('展开聊天记录'));
+    await tester.tap(find.bySemanticsLabel('Expand chat history'));
     expect(expanded, 1);
   });
 
@@ -784,8 +784,8 @@ void main() {
       locale: const Locale('zh'),
       home: Scaffold(
         body: CompanionLog(
-          entries: const [CompanionLogEntry.you('在吗'), CompanionLogEntry.her('在呀。')],
-          name: '小鲸',
+          entries: const [CompanionLogEntry.you('Are you there?'), CompanionLogEntry.her('I am here.')],
+          name: 'Little Whale',
           onClose: () => closed++,
           onLeave: phone ? null : () => left++,
           onShrink: phone ? null : () => shrunk++,
@@ -800,10 +800,10 @@ void main() {
     expect(center.dx, 195);
     expect(radius, greaterThan(30));
     // Her name under her, the lines below that.
-    final name = find.text('小鲸').first;
+    final name = find.text('Little Whale').first;
     expect(tester.getCenter(name).dx, moreOrLessEquals(195, epsilon: 1));
     expect(tester.getTopLeft(name).dy, greaterThan(center.dy + radius));
-    expect(tester.getTopLeft(find.text('在呀。')).dy, greaterThan(tester.getBottomLeft(name).dy));
+    expect(tester.getTopLeft(find.text('I am here.')).dy, greaterThan(tester.getBottomLeft(name).dy));
 
     await tester.tapAt(center);
     await tester.pumpAndSettle();
@@ -817,9 +817,9 @@ void main() {
     await tester.dragFrom(tester.getCenter(name), const Offset(0, 90));
     await tester.pumpAndSettle();
     expect(shrunk, 1);
-    await tester.tap(find.bySemanticsLabel('半屏看记录'));
+    await tester.tap(find.bySemanticsLabel('View records in half screen'));
     expect(shrunk, 2);
-    await tester.tap(find.bySemanticsLabel('返回'));
+    await tester.tap(find.bySemanticsLabel('Back'));
     expect(left, 1);
     expect(closed, 1);
 
@@ -827,8 +827,8 @@ void main() {
     // its key puts it away.
     await tester.pumpWidget(log(phone: true));
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('返回'), findsNothing);
-    await tester.tap(find.bySemanticsLabel('回到小屋').last);
+    expect(find.bySemanticsLabel('Back'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Return to cabin').last);
     expect(closed, 2);
   });
 
@@ -852,8 +852,8 @@ void main() {
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => CompanionLog(
-              entries: const [CompanionLogEntry.you('在吗'), CompanionLogEntry.her('在呀。')],
-              name: '小鲸',
+              entries: const [CompanionLogEntry.you('Are you there?'), CompanionLogEntry.her('I am here.')],
+              name: 'Little Whale',
               onClose: () => closed++,
               onShrink: () => shrunk++,
               layout: CompanionLogLayout.full,
@@ -870,7 +870,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final (center, radius) = portrait!;
-    const hint = '拖动挪她，双指缩放';
+    const hint = 'Drag to move her, pinch to zoom';
     expect(find.text(hint), findsNothing);
 
     // Held, then moved without letting go: she follows at once.
@@ -887,13 +887,13 @@ void main() {
 
     // Her ball's stretch moves her now, not the log down to half, and from
     // where the finger came down: all of a short drag moves her.
-    await tester.dragFrom(tester.getCenter(find.text('小鲸').first), Offset(0, radius / 4));
+    await tester.dragFrom(tester.getCenter(find.text('Little Whale').first), Offset(0, radius / 4));
     await tester.pumpAndSettle();
     expect(shrunk, 0);
     expect(frame.dy, moreOrLessEquals(0.25, epsilon: 0.01));
     expect(frame.dx, moreOrLessEquals(0.5, epsilon: 0.01));
     // While she's moved, her ball doesn't offer to leave.
-    expect(find.bySemanticsLabel('回到小屋'), findsNothing);
+    expect(find.bySemanticsLabel('Return to cabin'), findsNothing);
     // Two fingers spread: she grows.
     final a = await tester.startGesture(center - const Offset(20, 0), pointer: 7);
     final b = await tester.startGesture(center + const Offset(20, 0), pointer: 8);
@@ -913,16 +913,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(closed, 0);
 
-    await tester.tap(find.text('复位'));
+    await tester.tap(find.text('Reset'));
     await tester.pumpAndSettle();
     expect(moves.last, (CompanionOrbFrame.none, true));
     expect(frame, CompanionOrbFrame.none);
-    await tester.tap(find.text('完成'));
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(find.text(hint), findsNothing);
-    expect(find.text('全部'), findsOneWidget);
-    expect(find.bySemanticsLabel('回到小屋'), findsOneWidget);
-    await tester.dragFrom(tester.getCenter(find.text('小鲸').first), const Offset(0, 90));
+    expect(find.text('All'), findsOneWidget);
+    expect(find.bySemanticsLabel('Return to cabin'), findsOneWidget);
+    await tester.dragFrom(tester.getCenter(find.text('Little Whale').first), const Offset(0, 90));
     await tester.pumpAndSettle();
     expect(shrunk, 1);
   });
@@ -949,8 +949,8 @@ void main() {
             builder: (context, setState) {
               rebuild = setState;
               return CompanionLog(
-                entries: const [CompanionLogEntry.her('在呀。')],
-                name: '小鲸',
+                entries: const [CompanionLogEntry.her('I am here.')],
+                name: 'Little Whale',
                 onClose: () {},
                 onShrink: () => setState(() => layout = CompanionLogLayout.half),
                 layout: layout,
@@ -968,7 +968,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final (center, radius) = portrait!;
-    const hint = '拖动挪她，双指缩放';
+    const hint = 'Drag to move her, pinch to zoom';
 
     // Held still: moving her starts, nothing is kept.
     final still = await tester.startGesture(center);
@@ -1000,7 +1000,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 550));
     await held.moveBy(Offset(0, radius / 2));
     await tester.pump();
-    await tester.tap(find.text('完成'));
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(find.text(hint), findsNothing);
     expect(moves.last, (const CompanionOrbFrame(dx: 0.2, dy: 0.5), true));
@@ -1017,7 +1017,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 550));
     await moving.moveBy(Offset(radius / 2, 0));
     await tester.pump();
-    await tester.tap(find.text('复位'));
+    await tester.tap(find.text('Reset'));
     await tester.pumpAndSettle();
     expect(frame, CompanionOrbFrame.none);
     await moving.up();
@@ -1027,7 +1027,7 @@ void main() {
 
     // A drag from her name the system takes: back where she was, unkept.
     final settledBefore = moves.where((move) => move.$2).length;
-    final drag = await tester.startGesture(tester.getCenter(find.text('小鲸').first));
+    final drag = await tester.startGesture(tester.getCenter(find.text('Little Whale').first));
     await drag.moveBy(const Offset(0, 20));
     await tester.pump();
     expect(frame.dy, moreOrLessEquals(20 / radius, epsilon: 0.01));
@@ -1042,7 +1042,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 550));
     await hold.moveBy(Offset(radius / 2, 0));
     await tester.pump();
-    await tester.tap(find.bySemanticsLabel('搜索聊天记录'));
+    await tester.tap(find.bySemanticsLabel('Search chat history'));
     await tester.pumpAndSettle();
     expect(find.text(hint), findsNothing);
     expect(find.byType(TextField), findsOneWidget);
@@ -1054,19 +1054,19 @@ void main() {
 
     // Half with the finger still moving her: kept as it was then, and that
     // finger, or another the system takes later, moves her no more.
-    await tester.tap(find.bySemanticsLabel('搜索聊天记录').first);
+    await tester.tap(find.bySemanticsLabel('Search chat history').first);
     await tester.pumpAndSettle();
     final last = await tester.startGesture(center);
     await tester.pump(const Duration(milliseconds: 550));
     await last.moveBy(Offset(0, radius / 2));
     await tester.pump();
-    await tester.tap(find.bySemanticsLabel('半屏看记录'));
+    await tester.tap(find.bySemanticsLabel('View records in half screen'));
     await tester.pumpAndSettle();
     expect(moves.last, (const CompanionOrbFrame(dx: 0.5, dy: 0.5), true));
     final count2 = moves.length;
     await last.moveBy(Offset(0, radius));
     await last.up();
-    final other = await tester.startGesture(tester.getCenter(find.text('在呀。')));
+    final other = await tester.startGesture(tester.getCenter(find.text('I am here.')));
     await other.cancel();
     await tester.pumpAndSettle();
     expect(moves.length, count2);
@@ -1088,7 +1088,7 @@ void main() {
     rebuild(() => layout = CompanionLogLayout.full);
     await tester.pumpAndSettle();
     final count3 = moves.length;
-    final taken2 = await tester.startGesture(tester.getCenter(find.text('在呀。')));
+    final taken2 = await tester.startGesture(tester.getCenter(find.text('I am here.')));
     await taken2.cancel();
     await away.up();
     await tester.pumpAndSettle();
@@ -1111,54 +1111,54 @@ void main() {
 
   testWidgets('the half log shows everything the full one narrowed, and the full log narrows again', (tester) async {
     const entries = [
-      CompanionLogEntry.you('在吗'),
-      CompanionLogEntry.her('在呀。'),
-      CompanionLogEntry.her('这家火锅看着好辣', screen: true),
+      CompanionLogEntry.you('Are you there?'),
+      CompanionLogEntry.her('I am here.'),
+      CompanionLogEntry.her('This hot pot place looks really spicy', screen: true),
     ];
     await tester.pumpWidget(room(entries, layout: CompanionLogLayout.full));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('她看屏说的'));
+    await tester.tap(find.text('She said while looking at the screen'));
     await tester.pumpAndSettle();
-    expect(find.text('在呀。'), findsNothing);
+    expect(find.text('I am here.'), findsNothing);
 
     // The same log, pulled down: no filter in sight, none applied.
     await tester.pumpWidget(room(entries));
     await tester.pumpAndSettle();
-    expect(find.text('在呀。'), findsOneWidget);
-    expect(find.text('这家火锅看着好辣'), findsOneWidget);
+    expect(find.text('I am here.'), findsOneWidget);
+    expect(find.text('This hot pot place looks really spicy'), findsOneWidget);
 
     await tester.pumpWidget(room(entries, layout: CompanionLogLayout.full));
     await tester.pumpAndSettle();
-    expect(find.text('在呀。'), findsNothing);
-    expect(find.text('这家火锅看着好辣'), findsOneWidget);
+    expect(find.text('I am here.'), findsNothing);
+    expect(find.text('This hot pot place looks really spicy'), findsOneWidget);
   });
 
   testWidgets('the full log narrows to what she said about the screen, and to what is searched', (tester) async {
     await tester.pumpWidget(
       room(const [
-        CompanionLogEntry.you('在吗'),
-        CompanionLogEntry.her('在呀。'),
-        CompanionLogEntry.her('这家火锅看着好辣', screen: true),
+        CompanionLogEntry.you('Are you there?'),
+        CompanionLogEntry.her('I am here.'),
+        CompanionLogEntry.her('This hot pot place looks really spicy', screen: true),
       ], layout: CompanionLogLayout.full),
     );
     await tester.pumpAndSettle();
-    expect(find.text('在呀。'), findsOneWidget);
-    await tester.tap(find.text('她看屏说的'));
+    expect(find.text('I am here.'), findsOneWidget);
+    await tester.tap(find.text('She said while looking at the screen'));
     await tester.pumpAndSettle();
-    expect(find.text('在呀。'), findsNothing);
-    expect(find.text('这家火锅看着好辣'), findsOneWidget);
-    expect(find.textContaining('看屏'), findsWidgets);
+    expect(find.text('I am here.'), findsNothing);
+    expect(find.text('This hot pot place looks really spicy'), findsOneWidget);
+    expect(find.textContaining('Screen watch'), findsWidgets);
 
-    await tester.tap(find.text('全部'));
-    await tester.tap(find.bySemanticsLabel('搜索聊天记录'));
+    await tester.tap(find.text('All'));
+    await tester.tap(find.bySemanticsLabel('Search chat history'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '在');
+    await tester.enterText(find.byType(TextField), 'Here');
     await tester.pumpAndSettle();
-    expect(find.text('在吗'), findsOneWidget);
-    expect(find.text('在呀。'), findsOneWidget);
-    expect(find.text('这家火锅看着好辣'), findsNothing);
-    await tester.enterText(find.byType(TextField), '没说过的话');
+    expect(find.text('Are you there?'), findsOneWidget);
+    expect(find.text('I am here.'), findsOneWidget);
+    expect(find.text('This hot pot place looks really spicy'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'Words never said');
     await tester.pumpAndSettle();
-    expect(find.text('没有找到相关的记录。'), findsOneWidget);
+    expect(find.text('No related records found.'), findsOneWidget);
   });
 }

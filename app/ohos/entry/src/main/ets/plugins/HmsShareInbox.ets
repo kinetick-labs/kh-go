@@ -104,7 +104,7 @@ export class HmsShareInbox {
       arrival.event = problem('unreadable'); HmsShareInbox.flush(); return true;
     }
     HmsShareInbox.reading++;
-    // 先保留到达顺序和在途额度；首次加载只影响真实分享，不等待 Dart ready。
+    // Preserve arrival order and in-flight allowance first; initial load only affects real sharing and doesn't wait for Dart ready.
     try {
       loadShareKit().then((kit: ShareKit): Promise<systemShare.SharedData> => kit.getSharedData(want)).then((data: systemShare.SharedData) => {
         return HmsShareInbox.read(arrival, data.getRecords(), context.abilityInfo.bundleName);
@@ -139,11 +139,11 @@ export class HmsShareInbox {
       const input = new ShareInput(record.uri, name, typeof record.utd === 'string' ? incomingMime(record.utd) : null);
       inputs.push(input);
     }
-    // 同一批的全部合格 URI 先请求 FD；不让后面的临时授权等到前一个文件复制结束。
+    // Request FDs for all eligible URIs in the same batch first; don't make later temporary grants wait for the previous file copy to finish.
     await Promise.all(inputs.map(async (input: ShareInput): Promise<void> => {
       if (!externalShareUri(input.uri, own)) return;
       try { input.file = await fs.open(input.uri, fs.OpenMode.READ_ONLY | fs.OpenMode.NONBLOCK); }
-      catch (_error) { /* 每个项目单独报告 unreadable。 */ }
+      catch (_error) { /* Report unreadable separately for each item. */ }
     }));
     const files: Map<string, Any>[] = [];
     let batch: ShareBatch | undefined;

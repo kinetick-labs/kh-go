@@ -14,7 +14,7 @@ def image_patch_inputs(source, payload):
     version_path = payload / 'node_modules/@deepseek-ai/dsh/package.json'
     version = json.loads(version_path.read_text())['version']
     if version != config['dshVersion']:
-        raise ValueError('Image input DSH version differs from composition')
+        raise ValueError('Image input KH Go version differs from composition')
     directory = source / 'runtime/patches'
     pins_path = directory / 'pins.json'
     pins = json.loads(pins_path.read_text())

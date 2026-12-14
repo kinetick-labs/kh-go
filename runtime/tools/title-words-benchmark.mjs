@@ -6,7 +6,7 @@ const cases={
  tiny:{text:'hello there',want:'hello there',words:8,bytes:96,n:20},
  many:{text:'alpha beta gamma delta '.repeat(10000),want:'alpha beta gamma delta alpha beta gamma delta',words:8,bytes:96,n:4},
  large:{text:'alpha beta gamma delta '.repeat(100000),want:'alpha beta gamma delta alpha beta gamma delta',words:8,bytes:96,n:2},
- unicode:{text:'中文 🙂 é test\r\n'.repeat(20000),want:'中文 🙂 é test 中文 🙂 é test',words:8,bytes:96,n:3},
+ unicode:{text:'Chinese 🙂 é test\r\n'.repeat(20000),want:'Chinese 🙂 é test Chinese 🙂 é test',words:8,bytes:96,n:3},
  oneword:{text:'x'.repeat(1024*1024),want:'x'.repeat(96),words:8,bytes:96,n:3},
  uncapped:{text:'alpha beta gamma delta '.repeat(1000),want:'alpha beta gamma delta '.repeat(1000).trim(),words:5000,bytes:100000,n:5},
  hugecap:{text:'alpha beta gamma delta '.repeat(1000),want:'alpha beta gamma delta '.repeat(1000).trim(),words:0x100000000,bytes:100000,n:5},

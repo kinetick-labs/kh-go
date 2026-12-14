@@ -29,7 +29,7 @@ import '../common/brief_notice.dart';
 Future<void> showUpdateSheet(BuildContext context) =>
     showAppSheet<void>(context, isScrollControlled: true, builder: (_) => const UpdateSheet());
 
-/// Looks for an update on request (设置 → 关于): opens the sheet when there is
+/// Looks for an update on request (Settings → About): opens the sheet when there is
 /// one, otherwise says so in a snack bar.
 Future<void> checkForUpdates(BuildContext context, WidgetRef ref) async {
   final controller = ref.read(appUpdateProvider.notifier);
@@ -137,7 +137,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
 
   static const _buttonSize = Size.fromHeight(48);
 
-  /// 「导出安装包」: says what signing by hand costs, then copies the verified
+  ///  "Export installation package": says what signing by hand costs, then copies the verified
   /// download into `Download/KH-Go` and shows where it landed.
   Future<void> _exportApk() async {
     final l10n = appL10n;
@@ -251,7 +251,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('DSH ${latest.version.name}', style: theme.textTheme.titleLarge),
+                            Text('KH Go ${latest.version.name}', style: theme.textTheme.titleLarge),
                             const SizedBox(height: 2),
                             Text(facts, style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary)),
                           ],

@@ -63,7 +63,7 @@ final class IOSPhoneApproval: UIViewController, UIScrollViewDelegate {
   private var decodedPreview: UIImage?
   private var contentVisible = false
   private var lifecycleAllowsContent = true
-  init(heading: String = "允许这一次手机动作？", detail: String, allow: String = "允许一次", deny: String = "拒绝",
+  init(heading: String = "Allow this phone action?", detail: String, allow: String = "Allow once", deny: String = "Reject",
        preview: Data? = nil, notifications: NotificationCenter = .default,
        mayReveal: (@MainActor () -> Bool)? = nil, answer: @escaping (Bool) -> Void) {
     self.heading = heading; self.detail = detail; self.allowTitle = allow; self.denyTitle = deny; self.answer = answer
@@ -126,7 +126,7 @@ final class IOSPhoneApproval: UIViewController, UIScrollViewDelegate {
       zoom.addSubview(picture); zoom.contentSize = picture.bounds.size
       zoom.minimumZoomScale = 1; zoom.maximumZoomScale = 8; zoom.delegate = self
       zoom.heightAnchor.constraint(equalToConstant: 220).isActive = true
-      zoom.accessibilityLabel = "上次观察的标号截图，可缩放核对；不是实时画面"
+      zoom.accessibilityLabel = "Labeled screenshot from the last observation; can be zoomed to verify; not a live view"
       decodedPreview = image
       previewImageView = picture; rows.append(zoom)
     }
@@ -222,7 +222,7 @@ final class IOSPhoneActions: NSObject, EKEventEditViewDelegate, MFMessageCompose
     confirmationID = nil
     confirmationAnswered = true
     calendarStore = nil
-    finish(.failure("原任务已取消或引擎已更换，旧确认不能再执行。"))
+    finish(.failure("The original task was canceled or the engine was replaced; the old confirmation can no longer be executed."))
   }
   private func finish(_ value: IOSPhoneOutcome) {
     let callback = answer
@@ -234,7 +234,7 @@ final class IOSPhoneActions: NSObject, EKEventEditViewDelegate, MFMessageCompose
   }
   private func present(_ controller: UIViewController) async -> IOSPhoneOutcome {
     guard let host = presenter(), host.viewIfLoaded?.window != nil, host.presentedViewController == nil else {
-      return .failure("确认界面当前不可用，请回到 KH Go 后由用户重新发起。")
+      return .failure("The confirmation UI is currently unavailable; please return to KH Go and have the user start over.")
     }
     return await withCheckedContinuation { continuation in
       modal = controller
@@ -248,23 +248,23 @@ final class IOSPhoneActions: NSObject, EKEventEditViewDelegate, MFMessageCompose
   func run(_ request: IOSPhoneRequest, current: @escaping () -> Bool,
            authorize: @escaping () async -> Bool, validate: @escaping () async -> Bool) async -> IOSPhoneOutcome {
     guard foreground, current(), request.expiresAt > Date().timeIntervalSince1970 * 1000 else {
-      return .failure("请先解锁并打开 KH Go；后台或已过期的动作不执行。")
+      return .failure("Please unlock and open KH Go first; background or expired actions are not executed.")
     }
     requestId = request.id
     let confirmation = UUID(); confirmationID = confirmation; confirmationAnswered = false
     defer { if confirmationID == confirmation { confirmationID = nil; requestId = nil; calendarStore = nil } }
     let detail: String
-    do { detail = try describe(request.action) } catch { return .failure("手机动作参数无效或 iOS 不支持。") }
+    do { detail = try describe(request.action) } catch { return .failure("Invalid phone action parameters or unsupported on iOS.") }
     let controller = IOSPhoneApproval(detail: detail) { [weak self] allowed in
       guard let self, self.requestId == request.id, self.confirmationID == confirmation,
         !self.confirmationAnswered else { return }
       self.confirmationAnswered = true
-      self.finish(allowed ? .success("allowed-once") : .failure("用户拒绝了这一步；不要自动重试同一个动作。"))
+      self.finish(allowed ? .success("allowed-once") : .failure("The user rejected this step; do not automatically retry the same action."))
     }
     let expiry = Task { [weak self] in
       try? await Task.sleep(nanoseconds: 30_000_000_000)
       guard !Task.isCancelled, let self, self.requestId == request.id, self.modal === controller else { return }
-      self.finish(.failure("用户未在确认时间内选择；未执行动作。"))
+      self.finish(.failure("The user did not choose within the confirmation time; no action was executed."))
     }
     let choice = await present(controller)
     expiry.cancel()
@@ -272,13 +272,13 @@ final class IOSPhoneActions: NSObject, EKEventEditViewDelegate, MFMessageCompose
     // The Node-side invocation must still own this exact request AFTER the real tap.
     guard requestId == request.id, confirmationID == confirmation, current(), foreground, await authorize(),
       requestId == request.id, confirmationID == confirmation, current(), foreground else {
-      return .failure("确认对应的原任务已经结束，未执行动作。")
+      return .failure("Confirmed that the corresponding original task has ended; no action was performed.")
     }
     return await perform(request.action, id: request.id, validate: validate)
   }
   /// The same real sheet, for a tool that decides what happens after the answer itself.
   func confirm(
-    _ request: IOSPhoneRequest, title: String, detail: String, allow: String = "允许一次", deny: String = "拒绝",
+    _ request: IOSPhoneRequest, title: String, detail: String, allow: String = "Allow once", deny: String = "Reject",
     waitsForever: Bool = false, preview: Data? = nil
   ) async -> Bool {
     guard foreground else { return false }
@@ -344,26 +344,26 @@ final class IOSPhoneActions: NSObject, EKEventEditViewDelegate, MFMessageCompose
   }
   private func describe(_ a: IOSPhoneRequest.Action) throws -> String {
     switch a.kind {
-    case "open": return "打开网址（只请求系统打开，不代表已完成网页中的操作）：\n\(try safeURL(a.url).absoluteString)"
-    case "clipboard-get": return "读取当前剪贴板文字并发送给本次模型会话。剪贴板可能含私人信息；系统还可能询问粘贴权限。"
+    case "open": return "Open URL (only asks the system to open it; this does not mean the operation on the page is complete):\n\(try safeURL(a.url).absoluteString)"
+    case "clipboard-get": return "Read the current clipboard text and send it to this model session. The clipboard may contain private information; the system may also ask for paste permission."
     case "clipboard-set":
       guard let value = a.text, value.utf8.count <= 8192, !value.contains("\0") else { throw CocoaError(.coderInvalidValue) }
-      return "用以下全文替换剪贴板：\n\(value)"
+      return "Replace the clipboard with the following full text:\n\(value)"
     case "notify": return "发布本 App 的本地通知：\n标题：\(try required(a.title, max: 256))\n正文：\(try required(a.text))\n点通知只打开 App，不批准其他操作。"
-    case "dial": return "打开系统拨号确认：\(try phoneNumber(a.number))\n系统可能再要求确认呼叫，不自动确认。"
+    case "dial": return "Open system dialer confirmation: \(try phoneNumber(a.number))\nThe system may ask to confirm the call again; it is not confirmed automatically."
     case "sms-draft":
-      let recipient = try a.number.map { try phoneNumber($0) } ?? "由用户选择"
-      return "打开短信草稿，最终由用户点发送：\n收件人：\(recipient)\n全文：\(try required(a.text))"
-    case "share": return "打开系统分享面板，由用户选择目标并完成分享：\n\(try required(a.text))"
-    case "settings": return "打开 KH Go 本 App 的系统设置页；不会更改任何设置。"
+      let recipient = try a.number.map { try phoneNumber($0) } ?? "Chosen by user"
+      return "Open an SMS draft; the user taps Send in the end:\nRecipient: \(recipient)\nFull text: \(try required(a.text))"
+    case "share": return "Open the system share sheet; the user chooses the target and completes sharing:\n\(try required(a.text))"
+    case "settings": return "Open the system settings page for the KH Go app; no settings will be changed."
     case "navigate":
       guard ["drive", "walk", "transit"].contains(a.mode ?? "") else { throw CocoaError(.coderInvalidValue) }
-      return "在 Apple Maps 打开路线请求，由用户核对目的地并开始导航：\n目的地：\(try required(a.destination, max: 1024))\n方式：\(a.mode!)"
+      return "Open the route request in Apple Maps for the user to verify the destination and start navigation:\nDestination:\(try required(a.destination, max: 1024))\nMode:\(a.mode!)"
     case "calendar":
       let (begin, end, allDay) = try calendarDates(a)
       if let location = a.location { _ = try required(location, max: 1024) }
       if let description = a.description { _ = try required(description) }
-      return "打开系统日程编辑器，由用户检查并保存：\n标题：\(try required(a.title, max: 256))\n开始：\(begin)\n结束：\(end)\n全天：\(allDay)\n地点：\(a.location ?? "")\n备注：\(a.description ?? "")"
+      return "Open the system calendar editor for the user to review and save:\nTitle: \(try required(a.title, max: 256))\nStart: \(begin)\nEnd: \(end)\nAll day: \(allDay)\nLocation: \(a.location?? "")\nNote: \(a.description?? "")"
     default: throw CocoaError(.coderInvalidValue)
     }
   }
@@ -371,7 +371,7 @@ final class IOSPhoneActions: NSObject, EKEventEditViewDelegate, MFMessageCompose
     let accepted = await withCheckedContinuation { continuation in
       UIApplication.shared.open(url, options: [:]) { continuation.resume(returning: $0) }
     }
-    return accepted ? .success("系统已接受打开请求；不表示已完成目标 App 中的操作。") : .failure("系统无法打开该目标。")
+    return accepted ? .success("The system has accepted the open request; this does not mean the operation in the target app has been completed.") : .failure("The system cannot open that target.")
   }
   private func perform(_ a: IOSPhoneRequest.Action, id: String, validate: () async -> Bool) async -> IOSPhoneOutcome {
     do {
@@ -381,21 +381,21 @@ final class IOSPhoneActions: NSObject, EKEventEditViewDelegate, MFMessageCompose
       case "dial":
         let value = try phoneNumber(a.number).replacingOccurrences(of: "[ ()-]", with: "", options: .regularExpression)
         return await open(URL(string: "tel:" + value)!)
-      case "clipboard-set": UIPasteboard.general.string = a.text!; return .success("已写入剪贴板。")
+      case "clipboard-set": UIPasteboard.general.string = a.text!; return .success("Written to clipboard.")
       case "clipboard-get":
         let value = UIPasteboard.general.string ?? ""
-        guard value.utf8.count <= 8192 else { return .failure("剪贴板超过 8192 UTF-8 字节，本次未发送给模型。") }
+        guard value.utf8.count <= 8192 else { return .failure("The clipboard exceeds 8192 UTF-8 bytes; it was not sent to the model this time.") }
         return .success(value)
       case "notify":
         let center = UNUserNotificationCenter.current()
-        guard try await center.requestAuthorization(options: [.alert, .sound, .badge]) else { return .failure("用户未授予通知权限。") }
+        guard try await center.requestAuthorization(options: [.alert, .sound, .badge]) else { return .failure("The user has not granted notification permission.") }
         guard requestId == id, foreground, await validate(), requestId == id, foreground else {
-          return .failure("原任务已取消、已过期或 App 已进入后台。")
+          return .failure("The original task was canceled, expired, or the app has gone to the background.")
         }
         let content = UNMutableNotificationContent(); content.title = a.title!; content.body = a.text!
         // No category/action identifiers: a notification tap is navigation, never authority.
         try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
-        return .success("已提交本地通知；是否显示由系统通知设置决定。")
+        return .success("A local notification has been submitted; whether it is shown depends on system notification settings.")
       case "navigate":
         var components = URLComponents(string: "https://maps.apple.com/")!
         let flag = ["drive": "d", "walk": "w", "transit": "r"][a.mode!]!
@@ -406,11 +406,11 @@ final class IOSPhoneActions: NSObject, EKEventEditViewDelegate, MFMessageCompose
         controller.popoverPresentationController?.sourceView = presenter()?.view
         controller.completionWithItemsHandler = { [weak self, weak controller] _, completed, _, _ in
           guard let self, let controller, self.modal === controller, self.requestId == id else { return }
-          self.finish(completed ? .success("用户已完成系统分享操作。") : .failure("用户取消了分享。"))
+          self.finish(completed ? .success("The user has completed the system share action.") : .failure("User canceled sharing."))
         }
         return await present(controller)
       case "sms-draft":
-        guard MFMessageComposeViewController.canSendText() else { return .failure("此设备当前不能发送短信。") }
+        guard MFMessageComposeViewController.canSendText() else { return .failure("This device cannot send text messages right now.") }
         let controller = MFMessageComposeViewController()
         controller.messageComposeDelegate = self; controller.body = a.text!
         controller.recipients = a.number.map { [$0] }
@@ -423,10 +423,10 @@ final class IOSPhoneActions: NSObject, EKEventEditViewDelegate, MFMessageCompose
           let granted = await withCheckedContinuation { continuation in
             store.requestAccess(to: .event) { allowed, _ in continuation.resume(returning: allowed) }
           }
-          guard granted else { return .failure("用户未授予旧版 iOS 所需的日历权限。") }
+          guard granted else { return .failure("The user didn't grant the calendar permission required by older iOS versions.") }
         }
         guard requestId == id, foreground, await validate(), requestId == id, foreground else {
-          return .failure("原任务已取消、已过期或 App 已进入后台。")
+          return .failure("The original task was canceled, expired, or the app has gone to the background.")
         }
         let (begin, end, allDay) = try calendarDates(a)
         let event = EKEvent(eventStore: store)
@@ -435,16 +435,16 @@ final class IOSPhoneActions: NSObject, EKEventEditViewDelegate, MFMessageCompose
         let controller = EKEventEditViewController()
         controller.eventStore = store; controller.event = event; controller.editViewDelegate = self
         return await present(controller)
-      default: return .failure("iOS 不支持该手机动作。")
+      default: return .failure("iOS does not support this phone action.")
       }
-    } catch { return .failure("系统未完成手机动作；请用户检查，不要自动重试。") }
+    } catch { return .failure("The system did not complete the phone action; ask the user to check and do not retry automatically.") }
   }
   func eventEditViewController(_ controller: EKEventEditViewController, didCompleteWith action: EKEventEditViewAction) {
     guard modal === controller else { return }
-    finish(action == .saved ? .success("用户已在系统编辑器保存日程。") : .failure("用户取消了日程编辑。"))
+    finish(action == .saved ? .success("The user has saved the event in the system editor.") : .failure("The user canceled the schedule edit."))
   }
   func messageComposeViewController(_ controller: MFMessageComposeViewController, didFinishWith result: MessageComposeResult) {
     guard modal === controller else { return }
-    finish(result == .sent ? .success("系统报告短信已发送；不保证已送达。") : .failure("短信草稿已取消或发送失败。"))
+    finish(result == .sent ? .success("The system reports that the SMS has been sent; delivery is not guaranteed.") : .failure("SMS draft was canceled or sending failed."))
   }
 }

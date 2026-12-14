@@ -34,7 +34,7 @@ for (const size of [1, 20, 200, 1000]) {
 }
 
 test('exact budget and one byte less keep correct suffix through JSON escaping and UTF-8', async t => {
-  const texts = Array.from({ length: 8 }, (_, i) => `row-${i}:<\"\\\n\ufeff\ud800中😀${'z'.repeat(20)}`);
+  const texts = Array.from({ length: 8 }, (_, i) => `row-${i}:<\"\\\n\ufeff\ud800Chinese😀${'z'.repeat(20)}`);
   const whole = await setup(t, texts, 65536);
   const full = preparedData(await whole.prepare())[0];
   const expected = { ...full, conversation: full.conversation.slice(-2) };
@@ -75,7 +75,7 @@ test('checkpoints and newest message survive eviction; protected long entries st
 });
 
 test('actual full transcript spill retains every source message after inline eviction', async t => {
-  const texts = Array.from({ length: 16 }, (_, i) => `full-${i}:` + '中😀'.repeat(30));
+  const texts = Array.from({ length: 16 }, (_, i) => `full-${i}:` + 'Mid😀'.repeat(30));
   const f = await setup(t, texts, 512);
   const root = await mkdtemp(join(tmpdir(), 'reference-drop-'));
   t.after(() => rm(root, { recursive: true, force: true }));

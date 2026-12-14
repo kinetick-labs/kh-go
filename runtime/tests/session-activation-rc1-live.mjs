@@ -21,7 +21,7 @@ const ctx = new Context();
 await ctx.plugin(SessionStore);
 await ctx.plugin(Jsonl, { root: join(home, 'sessions'), compression: 'none' });
 const session = ctx.sessions.create('own-cold-activation', { meta: { cwd: workspace } });
-const event = session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Own persisted cold observation 中文🙂' }], source: { kind: 'user', rpcId: 'own-seed' } }), { surfaceOp: 'append' });
+const event = session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Own persisted cold observation Chinese🙂' }], source: { kind: 'user', rpcId: 'own-seed' } }), { surfaceOp: 'append' });
 const handle = await ctx.sessionPersistence.create(session.header);
 await handle.append([event]); await handle.flush(); await handle.close(); await ctx.fiber.dispose();
 let modelRequests = 0;

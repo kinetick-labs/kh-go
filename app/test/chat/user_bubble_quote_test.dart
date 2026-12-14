@@ -1,4 +1,4 @@
-// 长按自己发的消息可以「引用」，只引正文；引用条和气泡一样遮住密钥。
+// Long-press your own message to "Quote", quoting only the body; the quote bar covers the key just like the bubble.
 
 import 'package:dsh_app/ui/chat/widgets/quote_chip.dart';
 import 'package:dsh_app/ui/chat/widgets/user_bubble.dart';
@@ -17,18 +17,18 @@ void main() {
       testApp(
         Scaffold(
           body: Center(
-            child: UserBubble(text: '> 旧的引文\n\n我的问题', onQuote: quoted.add),
+            child: UserBubble(text: '> Old quote\n\nMy question', onQuote: quoted.add),
           ),
         ),
       ),
     );
-    await tester.longPress(find.text('我的问题'));
+    await tester.longPress(find.text('My question'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, '更多'));
+    await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('引用'));
+    await tester.tap(find.text('Quote'));
     await tester.pumpAndSettle();
-    expect(quoted, ['我的问题']);
+    expect(quoted, ['My question']);
   });
 
   testWidgets('the quote chip masks a credential', (tester) async {

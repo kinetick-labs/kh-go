@@ -52,7 +52,7 @@ void main() {
     (fields['tags']! as List<Object?>).clear();
     fields['name'] = 'not saved';
     expect(await library.readFields(record.id), record.card.data);
-    expect((await library.read(record.id))!.card.name, '知更');
+    expect((await library.read(record.id))!.card.name, 'Robin');
   });
 
   test('editing all 14 fields preserves every other JSON value and every non-card file', () async {
@@ -60,21 +60,21 @@ void main() {
     final beforeFiles = await _files(Directory('${root.path}/characters/${record.id}'));
     final expected = _copy(record.card.json);
     final patch = <String, Object?>{
-      'name': '新的名字 🐋',
-      'nickname': '鲸',
+      'name': 'New name 🐋',
+      'nickname': 'whale',
       'description':
-          ' 描述\r\n{{user}} 与 '
+          ' Description\r\n{{user}} and '
           r'$1 ',
-      'personality': '安静而好奇',
-      'scenario': '黄昏的港口',
-      'first_mes': '{{user}}，欢迎。',
-      'alternate_greetings': ['第一候选', '', '第三候选\n下一行'],
-      'mes_example': '<START>\n{{char}}: 例子',
-      'system_prompt': '{{original}}\n保留原系统提示。',
-      'post_history_instructions': '末尾指令。',
-      'creator_notes': '<b>作者说明</b>',
-      'tags': ['中文', '岛屿', '中文'],
-      'creator': '测试作者',
+      'personality': 'Quiet and curious',
+      'scenario': 'Harbor at dusk',
+      'first_mes': '{{user}}, welcome.',
+      'alternate_greetings': ['First candidate', '', 'Third candidate\nNext line'],
+      'mes_example': '<START>\n{{char}}: Example',
+      'system_prompt': '{{original}}\nKeep the original system prompt.',
+      'post_history_instructions': 'End instruction.',
+      'creator_notes': '<b>Author's note</b>',
+      'tags': ['Chinese', 'Island', 'Chinese'],
+      'creator': 'Test author',
       'character_version': '2.1',
     };
     now = editedAt;
@@ -196,12 +196,12 @@ void main() {
     final record = await importFixture();
     now = editedAt;
     final edited = await library.updateFields(record.id, {
-      'name': '导出的新名字',
+      'name': 'Exported new name',
       'tags': ['new'],
     });
     for (final format in TavernCardFormat.values) {
       final decoded = const CardCodec().decode(await library.exportCard(record.id, format: format));
-      expect(decoded.data['name'], '导出的新名字', reason: format.name);
+      expect(decoded.data['name'], 'Exported new name', reason: format.name);
       expect(decoded.data['tags'], ['new']);
       expect(decoded.json['unknown_root'], record.card.json['unknown_root']);
       expect(decoded.data['extensions'], record.card.data['extensions']);
@@ -218,14 +218,14 @@ void main() {
     final record = await importFixture('card-v1.json');
     expect((await library.readFields(record.id))!.containsKey('nickname'), false);
     now = editedAt;
-    final edited = await library.updateFields(record.id, {'name': '改名', 'nickname': ''});
+    final edited = await library.updateFields(record.id, {'name': 'Rename', 'nickname': ''});
     final expected = _copy(record.card.json);
     (expected['data']! as Map<String, Object?>)
-      ..['name'] = '改名'
+      ..['name'] = 'Rename'
       ..['nickname'] = ''
       ..['modification_date'] = editedAt.millisecondsSinceEpoch ~/ 1000;
     expect(edited.card.json, expected);
-    expect(edited.card.promptName, '改名');
+    expect(edited.card.promptName, 'Rename');
     expect(edited.card.originalBytes, orderedEquals(record.card.originalBytes!));
   });
 

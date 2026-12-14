@@ -1,6 +1,6 @@
 // The column plan of the home screen (AdaptiveLayout.resolve): window
 // classes, when the list is a rail or a sidebar, how wide the detail panel
-// is, and where 对话详情 opens. Pure numbers.
+// is, and where Chat details opens. Pure numbers.
 //
 //   flutter test test/shell/adaptive/adaptive_layout_test.dart
 
@@ -64,7 +64,7 @@ void main() {
       expect(WindowClass.ofSize(const Size(915, 412)), WindowClass.compact);
     });
 
-    test('915 × 412: one column, the drawer, 对话详情 as a page', () {
+    test('915 × 412: one column, the drawer, Conversation details as a page', () {
       const cutout = EdgeInsets.fromLTRB(36, 24, 0, 16);
       final layout = _resolve(915, height: 412, padding: cutout);
       expect(layout.windowClass, WindowClass.compact);

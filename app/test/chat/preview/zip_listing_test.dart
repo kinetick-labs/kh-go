@@ -19,22 +19,22 @@ void main() {
       ..add(ArchiveFile.directory('site/'))
       ..add(ArchiveFile.string('site/index.html', '<h1>hi</h1>'))
       ..add(ArchiveFile.bytes('site/noise.bin', big))
-      ..add(ArchiveFile.string('报告/摘要.md', '# 摘要'));
+      ..add(ArchiveFile.string('report/summary.md', '# Summary'));
     final bytes = _zip(archive);
     final reads = <(int, int)>[];
     final entries = await readZipListing((offset, length) async {
       reads.add((offset, length));
       return Uint8List.sublistView(bytes, offset, (offset + length).clamp(0, bytes.length));
     }, bytes.length);
-    expect(entries.map((e) => e.path), ['site/', 'site/index.html', 'site/noise.bin', '报告/摘要.md']);
+    expect(entries.map((e) => e.path), ['site/', 'site/index.html', 'site/noise.bin', 'report/summary.md']);
     expect(entries.first.folder, isTrue);
     final noise = entries[2];
     expect(noise.size, big.length);
     expect(noise.packed, lessThanOrEqualTo(bytes.length));
     expect(noise.name, 'noise.bin');
     expect(noise.parent, 'site');
-    expect(entries[3].name, '摘要.md');
-    expect(entries[3].parent, '报告');
+    expect(entries[3].name, 'Summary.md');
+    expect(entries[3].parent, 'Report');
     // The tail, then the directory: never the 300 KB of data.
     expect(reads, hasLength(2));
     expect(reads.first.$2, lessThan(70 * 1024));

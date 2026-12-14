@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 
 import 'pressable.dart';
 
-/// 筛选胶囊:未选是很淡的底,选中是墨色实心(筛选不是主操作,不用品牌色)。
-/// 放在横向滚动的一行里,彼此间距 8。
+/// Filter pill: unselected has a very pale background; selected is solid ink (filtering is not a primary action, so no brand color).
+/// Put in a horizontally scrolling row, 8 apart.
 class CapsuleChoiceChip extends StatelessWidget {
   const CapsuleChoiceChip({
     super.key,

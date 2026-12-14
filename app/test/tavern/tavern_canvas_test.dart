@@ -248,8 +248,8 @@ void main() {
   test(
     "the personas as the page is told them: each one's id, name, description, position; this chat's, the default",
     () {
-      final traveller = TavernPersona(id: 'p1', name: '旅人', description: '背着包');
-      final quiet = TavernPersona(id: 'p2', name: '阿青', descriptionPosition: PersonaDescriptionPosition.atDepth);
+      final traveller = TavernPersona(id: 'p1', name: 'Traveler', description: 'Carrying a bag');
+      final quiet = TavernPersona(id: 'p2', name: 'A Qing', descriptionPosition: PersonaDescriptionPosition.atDepth);
       expect(
         tavernCanvasPersonas(
           [traveller, quiet],
@@ -262,8 +262,8 @@ void main() {
         ),
         {
           'list': [
-            {'id': 'p1', 'name': '旅人', 'description': '背着包', 'position': 0},
-            {'id': 'p2', 'name': '阿青', 'description': '', 'position': 4},
+            {'id': 'p1', 'name': 'Traveler', 'description': 'Carrying a bag', 'position': 0},
+            {'id': 'p2', 'name': 'A Qing', 'description': '', 'position': 4},
           ],
           'current': 'p1',
           'default': 'p2',
@@ -276,20 +276,20 @@ void main() {
   test("a card's toastr reads title over text, cut when long, up longer for more and for trouble", () {
     expect(tavernToast({'type': 'toast', 'level': 'info', 'title': '', 'message': '  '}), isNull);
     expect(tavernToast({'type': 'toast'}), isNull);
-    final short = tavernToast({'level': 'success', 'title': ' 存档 ', 'message': '已保存'})!;
-    expect((short.title, short.message), ('存档', '已保存'));
+    final short = tavernToast({'level': 'success', 'title': 'Save', 'message': 'Saved'})!;
+    expect((short.title, short.message), ('Save', 'Saved'));
     expect(short.duration, const Duration(milliseconds: 2000));
-    final text = tavernToast({'level': 'info', 'message': '只有内容'})!;
-    expect((text.title, text.message), ('', '只有内容'));
-    final title = tavernToast({'level': 'info', 'title': '只有标题', 'message': 3})!;
-    expect((title.title, title.message), ('只有标题', ''));
-    expect(tavernToast({'level': 'error', 'message': '坏了'})!.duration, const Duration(milliseconds: 4000));
-    expect(tavernToast({'level': 'warning', 'message': '小心'})!.duration, const Duration(milliseconds: 4000));
-    final long = tavernToast({'level': 'info', 'title': '题' * 80, 'message': '长' * 400})!;
+    final text = tavernToast({'level': 'info', 'message': 'Content only'})!;
+    expect((text.title, text.message), ('', 'Content only'));
+    final title = tavernToast({'level': 'info', 'title': 'Title only', 'message': 3})!;
+    expect((title.title, title.message), ('Title only', ''));
+    expect(tavernToast({'level': 'error', 'message': 'Broken'})!.duration, const Duration(milliseconds: 4000));
+    expect(tavernToast({'level': 'warning', 'message': 'Careful'})!.duration, const Duration(milliseconds: 4000));
+    final long = tavernToast({'level': 'info', 'title': 'Topic' * 80, 'message': 'Long' * 400})!;
     expect(long.title, '${'题' * tavernToastTitleMax}…');
     expect(long.message, '${'长' * tavernToastMax}…');
     expect(long.duration, const Duration(milliseconds: 6000));
-    expect(tavernToast({'level': 'error', 'message': '长' * 400})!.duration, const Duration(milliseconds: 8000));
+    expect(tavernToast({'level': 'error', 'message': 'Long' * 400})!.duration, const Duration(milliseconds: 8000));
     // Characters, not UTF-16 units: an emoji is not split.
     expect(tavernToast({'level': 'info', 'message': '😀' * 301})!.message, '${'😀' * 300}…');
   });
@@ -301,7 +301,7 @@ void main() {
     const escaped = '<p>用 <code>&lt;b title=&quot;字&quot;&gt;标记&lt;/b&gt;</code> 表示。</p>';
     expect(draft(inline), escaped);
     expect(tavernStoryHtml(inline), escaped);
-    const styleCode = '用 `<style>.card{display:none}</style>` 表示。';
+    const styleCode = 'Written with `<style>.card{display:none}</style>`.';
     for (final rendered in [draft(styleCode), tavernStoryHtml(styleCode)]) {
       final nodes = html.parseFragment(rendered);
       expect(nodes.querySelectorAll('style'), isEmpty);
@@ -309,11 +309,11 @@ void main() {
     }
     expect(draft('名字 <span title="`名字`">标签</span>。'), '<p>名字 <span title="`名字`">标签</span>。</p>');
     expect(draft('<pre>一行\n另一行</pre>'), '<pre>一行\n另一行</pre>');
-    expect(draft('<pre>纯文本 &lt;svg&gt;</pre>'), '<pre>纯文本 &lt;svg&gt;</pre>');
+    expect(draft('<pre>plain text &lt;svg&gt;</pre>'), '<pre>plain text &lt;svg&gt;</pre>');
     expect(draft('<pre><svg><circle/></svg>'), isEmpty);
-    expect(draft('<pre><svg><circle/></svg></pre>\n后文。'), '<p>后文。</p>');
-    expect(draft('<svg><svg/><svg><svg /></svg></svg>\n**后文**'), '<p><strong>后文</strong></p>');
-    expect(draft('<div><div/>后文。'), isEmpty);
+    expect(draft('<pre><svg><circle/></svg></pre>\n后文。'), '<p>Later text.</p>');
+    expect(draft('<svg><svg/><svg><svg /></svg></svg>\n**后文**'), '<p><strong>Later text</strong></p>');
+    expect(draft('<div><div/>Later text.'), isEmpty);
   });
 
   test('a message reads as ST would draw it: paragraphs, emphasis, what is said in <q>', () {
@@ -321,11 +321,11 @@ void main() {
       tavernStoryHtml('她笑了。\n第二行\n\n*点头*，**很重要**。'),
       '<p>她笑了。<br>第二行</p>\n<p><em>点头</em>，<strong>很重要</strong>。</p>',
     );
-    expect(tavernStoryHtml('"进来吧，" 她说。「好。」'), '<p><q>"进来吧，"</q> 她说。<q>「好。」</q></p>');
+    expect(tavernStoryHtml('“Come in,” she said. “All right.”'), '<p><q>“Come in,”</q> she said. <q>“All right.”</q></p>');
     // A tag's attributes are left as written; its words are formatted.
-    expect(tavernStoryHtml('看<span title="a *b*">"这里"</span>'), '<p>看<span title="a *b*"><q>"这里"</q></span></p>');
+    expect(tavernStoryHtml('Look at <span title=”a *b*”>“here”</span>'), '<p>Look at <span title=”a *b*”><q>“here”</q></span></p>');
     // Code keeps its marks; an ```html block and block HTML go as written.
-    expect(tavernStoryHtml('用 `*x*` 吧'), '<p>用 <code>*x*</code> 吧</p>');
+    expect(tavernStoryHtml('Use `*x*`.'), '<p>Use <code>*x*</code>.</p>');
     expect(
       tavernStoryHtml('```js\nif (a < b) *c*\n```'),
       '<pre><code class="language-js">if (a &lt; b) *c*</code></pre>',
@@ -333,20 +333,20 @@ void main() {
     final fenced = html.parseFragment(tavernStoryHtml('```html\n<div class="bar">"x"</div>\n```'));
     expect(fenced.querySelector('template')?.text, '<div class="bar">"x"</div>');
     expect(tavernStoryHtml('<div class="bar">\n"好感" 42\n</div>'), '<div class="bar">\n"好感" 42\n</div>');
-    expect(tavernStoryHtml('## 第一章'), '<h2>第一章</h2>');
-    expect(tavernStoryHtml('> 引文\n> 第二行'), '<blockquote><p>引文<br>第二行</p></blockquote>');
-    expect(tavernStoryHtml('a_b_c 和 _斜_'), '<p>a_b_c 和 <em>斜</em></p>');
+    expect(tavernStoryHtml('## Chapter One'), '<h2>Chapter One</h2>');
+    expect(tavernStoryHtml('> 引文\n> 第二行'), '<blockquote><p>Quotation<br>Second line</p></blockquote>');
+    expect(tavernStoryHtml('a_b_c and _italic_'), '<p>a_b_c and <em>italic</em></p>');
   });
 
   test("a front-end card's pages go as written, in a code block of any language or bare", () {
     const page = '<!DOCTYPE html>\n<html><head><style>\n.a{}\n\n.b{}\n</style></head><body><div>状态</div></body></html>';
-    // No language: 酒馆助手 draws a whole page whatever the block says.
+    // No language: Tavern Helper draws a whole page whatever the block says.
     expect(html.parseFragment(tavernStoryHtml('```\n$page\n```')).querySelector('template')?.text, page);
     expect(html.parseFragment(tavernStoryHtml('```text\n$page\n```')).querySelector('template')?.text, page);
     expect(tavernStoryHtml('```\n<div>x</div>\n```'), '<pre><code>&lt;div&gt;x&lt;/div&gt;</code></pre>');
     final mixed = html.parseFragment(tavernStoryHtml('前文。\n\n$page\n\n中间。\n\n$page\n\n后文。'));
     expect(mixed.querySelectorAll('template').map((el) => el.text), [page, page]);
-    expect(mixed.querySelectorAll('p').map((el) => el.text), ['前文。', '中间。', '后文。']);
+    expect(mixed.querySelectorAll('p').map((el) => el.text), ['Earlier text.', 'Middle text.', 'Later text.']);
     // Bare, its CSS and code across blank lines kept whole.
     expect(html.parseFragment(tavernStoryHtml(page)).querySelector('template')?.text, page);
     expect(
@@ -390,8 +390,8 @@ void main() {
       fontSize: 15,
       lineHeight: 1.65,
       nonce: 'n0nce',
-      userLabel: '你',
-      labels: const TavernCanvasLabels(letterFrom: '{from}的信', taken: '获得'),
+      userLabel: 'You',
+      labels: const TavernCanvasLabels(letterFrom: '{from}’s letter', taken: 'Obtained'),
       noScripts: noScripts,
       offline: offline,
       libraries: libraries,
@@ -404,7 +404,7 @@ void main() {
     // (the script itself was checked in Edge).
     expect(open, contains('.mes.dsh-off{content-visibility:auto;}'));
     expect(open, contains('sight.watch(m,i>=list.length-$tavernCanvasTail)'));
-    // A card's scripts run unless 不运行卡的脚本 is on; never with our nonce.
+    // A card's scripts run unless Don't run card scripts is on; never with our nonce.
     expect(open, contains('var runScripts=true'));
     expect(page(noScripts: true), contains('var runScripts=false'));
     expect(open, contains("if(at.name!=='nonce')"));
@@ -415,7 +415,7 @@ void main() {
     expect(withLibs, contains(r'var s="<\/script>"'));
     expect(withLibs.indexOf('window.__lib=1'), lessThan(withLibs.indexOf('window.dsh={')));
     expect(page(noScripts: true, libraries: ['window.__lib=1']), isNot(contains('window.__lib=1')));
-    // 酒馆助手's page API, from the page's own copy (checked in Edge).
+    // Tavern Helper's page API, from the page's own copy (checked in Edge).
     for (final name in ['getVariables', 'replaceVariables', 'getChatMessages', 'eventOn', 'tavern_events']) {
       expect(open, contains('if(!window.$name)window.$name='));
     }
@@ -441,14 +441,14 @@ void main() {
     expect(open, contains("m.className='mes'"));
     expect(open, contains("m.setAttribute('mesid'"));
     expect(open, contains('DshTavern.postMessage'));
-    expect(open, contains('var userLabel="你"'));
+    expect(open, contains('var userLabel=”You”'));
     expect(open, isNot(contains('Content-Security-Policy')));
     // Component tags are Web Components there, in the reader's words.
     for (final tag in ['dsh-letter', 'dsh-item', 'dsh-clue', 'dsh-phone', 'dsh-roll', 'dsh-notice', 'dsh-game']) {
       expect(open, contains("define('$tag'"));
     }
-    expect(open, contains('"letterFrom":"{from}的信"'));
-    expect(open, contains('"taken":"获得"'));
+    expect(open, contains('”letterFrom”:”{from}’s letter”'));
+    expect(open, contains('”taken”:”Obtained”'));
     // To a screen reader (roleplay-ui §12; the tree itself was read in
     // Edge): each message an article named by who speaks; a component a
     // group named by its head, the head not said twice; the reply being
@@ -462,7 +462,7 @@ void main() {
     expect(open, contains("if(!this.hasAttribute('role'))this.setAttribute('role',a[0]);"));
     expect('<div part="head" aria-hidden="true">'.allMatches(open).length, 4);
     expect(open, contains(r'content:"\25CF" / "";'));
-    // Prompt injections and asking the model, 酒馆助手's names (the page's
+    // Prompt injections and asking the model, Tavern Helper's names (the page's
     // behaviour was checked in Edge against a stub engine).
     for (final name in ['generate', 'generateRaw', 'stopGenerationById', 'stopAllGeneration']) {
       expect(open, contains("['$name',"));
@@ -470,12 +470,12 @@ void main() {
     expect(open, contains("if(d.kind==='helperState'){helperIds=d.activeIds||[];return;}"));
     expect(open, contains("if(d.kind==='invoke'){invoke(d);return;}"));
     // The whole config goes to the engine's Helper requests; the engine's
-    // iframe-namespace events are 酒馆助手's js_ ones.
+    // iframe-namespace events are Tavern Helper's js_ ones.
     expect(open, contains("return ask(kind,{config:json});"));
     expect(open, contains("var name=d.namespace==='iframe'?'js_'+String(d.name||'').toLowerCase():(d.name||'');"));
     expect(open, contains('if(!window.iframe_events)window.iframe_events=iframe_events;'));
     expect(open, contains('if(!window.injectPrompts)window.injectPrompts=injectPrompts;'));
-    // The rest of 酒馆助手's events and its displayed messages (their
+    // The rest of Tavern Helper's events and its displayed messages (their
     // behaviour checked in Edge); floors numbered as ST numbers them; a
     // message's script gone from it once run.
     for (final name in [
@@ -502,7 +502,7 @@ void main() {
     expect(open, contains('if(!scriptCatalog[k]||scriptCatalog[k].content!==frames[k].content)stopFrame(k);'));
     String withScripts({
       bool noScripts = false,
-      Map<String, Object?> card = const {'name': '林晚', 'description': '店主</script>'},
+      Map<String, Object?> card = const {'name': 'Lin Wan', 'description': 'Shopkeeper</script>'},
     }) => tavernCanvasDocument(
       text: const Color(0xff112233),
       accent: const Color(0xff445566),
@@ -532,7 +532,7 @@ void main() {
     expect(open, contains('var mvuWanted=false;'));
     final mvu = withScripts(
       card: const {
-        'name': '林晚',
+        'name': 'Lin Wan',
         'extensions': {
           'dshgo': {
             'mvu': {'enabled': true},
@@ -597,13 +597,13 @@ void main() {
 
     final json = jsonDecode(
       tavernCanvasJson(const [
-        TavernCanvasEntry(mesid: 0, nodeId: 'n1', name: '林晚', html: '<p>好</p>'),
-        TavernCanvasEntry(mesid: 1, nodeId: 'n2', name: '你', html: '<p>嗯</p>', isUser: true),
+        TavernCanvasEntry(mesid: 0, nodeId: 'n1', name: 'Lin Wan', html: '<p>Okay</p>'),
+        TavernCanvasEntry(mesid: 1, nodeId: 'n2', name: 'You', html: '<p>Mm</p>', isUser: true),
       ]),
     );
     expect(json, [
-      {'mesid': 0, 'node': 'n1', 'name': '林晚', 'html': '<p>好</p>', 'user': false, 'system': false},
-      {'mesid': 1, 'node': 'n2', 'name': '你', 'html': '<p>嗯</p>', 'user': true, 'system': false},
+      {'mesid': 0, 'node': 'n1', 'name': 'Lin Wan', 'html': '<p>Okay</p>', 'user': false, 'system': false},
+      {'mesid': 1, 'node': 'n2', 'name': 'You', 'html': '<p>Mm</p>', 'user': true, 'system': false},
     ]);
   });
 
@@ -662,7 +662,7 @@ void main() {
     expect(canvas.entries.map((e) => e.mesid), List.generate(path.length, (i) => i));
     final narration = canvas.entries.last;
     expect(narration.isSystem, isTrue);
-    expect(narration.name, '旁白');
+    expect(narration.name, 'Narrator');
     expect(narration.html, '<p><em>雨停了。</em></p>\n<p><q>"进来吧，"</q> 她说。</p>');
     expect(canvas.streaming!.value, isNull);
 
@@ -683,7 +683,7 @@ void main() {
     // Holding a message on the canvas opens the app's own menu for it.
     canvas.onMenu!(narration.nodeId);
     await tester.pumpAndSettle();
-    expect(find.text('复制'), findsOneWidget);
+    expect(find.text('Copy'), findsOneWidget);
   });
 
   testWidgets('the canvas requests an older page once and hides the control on an exact boundary', (tester) async {
@@ -758,7 +758,7 @@ void main() {
   testWidgets('a page of display passes, one a frame, is taken in together: not a canvas build each', (tester) async {
     final (_, _, canvas) = await _chat(tester, lines: 58);
     expect(canvas.entries, hasLength(60));
-    expect(canvas.entries.where((e) => e.html == '<p>第58句</p>'), hasLength(1));
+    expect(canvas.entries.where((e) => e.html == '<p>Line 58</p>'), hasLength(1));
     expect(canvas.builds, lessThan(15));
   });
 
@@ -773,9 +773,9 @@ void main() {
         tavernShownTextProvider.overrideWith((ref, key) async {
           passes++;
           final raw = key.$3;
-          if (raw == '第58句') {
+          if (raw == 'Line 58') {
             await rewritten.future;
-            return '新内容';
+            return 'New content';
           }
           await plain.future;
           return raw;
@@ -791,7 +791,7 @@ void main() {
     rewritten.complete();
     await tester.pump();
     await tester.pumpAndSettle();
-    expect(canvas.entries.where((entry) => entry.html == '<p>新内容</p>'), hasLength(1));
+    expect(canvas.entries.where((entry) => entry.html == '<p>New content</p>'), hasLength(1));
     expect(canvas.builds, greaterThan(before));
     expect(passes, 60);
   });
@@ -812,9 +812,9 @@ void main() {
       completedNodeIds: [],
     );
     Future<void> begin() async {
-      await tester.enterText(find.byType(TextField), '大家好');
+      await tester.enterText(find.byType(TextField), 'Hello everyone');
       await tester.pump();
-      await tester.tap(find.bySemanticsLabel('发送'));
+      await tester.tap(find.bySemanticsLabel('Send'));
       await tester.pump();
     }
 
@@ -830,12 +830,12 @@ void main() {
 
     const a = 'sample-innkeeper', b = 'sample-navigator';
     await begin();
-    final body = '草木清风。' * (102400 ~/ 5);
+    final body = 'A soft breeze stirs the grass and trees.' * (102400 ~/ 5);
     final draft = '$body**末**';
     await show(a, draft);
     final initial = canvas.streaming!.value!;
-    expect(initial.$1, '林晚');
-    expect(initial.$2, contains('<strong>末</strong>'));
+    expect(initial.$1, 'Lin Wan');
+    expect(initial.$2, contains('<strong>End</strong>'));
 
     for (var i = 0; i < 12; i++) {
       await prefs.setTextSpeed(i.isEven ? TavernTextSpeed.fast : TavernTextSpeed.normal);
@@ -845,7 +845,7 @@ void main() {
     held.active.add(TavernGroupProgressChanged(speaking(b)));
     await tester.pump(const Duration(milliseconds: 70));
     final changed = canvas.streaming!.value!;
-    expect(changed.$1, '星图');
+    expect(changed.$1, 'Starmap');
     expect(changed.$2, initial.$2);
     // A new writer still gets the existing draft HTML. Real UI rebuilds have
     // not replaced it with an identical, freshly formatted string.
@@ -854,7 +854,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 70));
     expect(canvas.streaming!.value, isNull);
     await begin();
-    await show(a, '短稿一');
+    await show(a, 'Short draft one');
     final old = canvas.streaming!;
     await prefs.setCanvas(false);
     await tester.pump(const Duration(milliseconds: 70));
@@ -865,7 +865,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 70));
     expect(canvas.streaming!.value, isNull);
     await begin();
-    await show(a, '短稿二');
+    await show(a, 'Short draft two');
     final gone = canvas.streaming!;
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 150));
@@ -882,7 +882,7 @@ void main() {
 
     canvas.streaming!.addListener(seen);
     addTearDown(() => canvas.streaming!.removeListener(seen));
-    await tester.enterText(find.byType(TextField), '大家好');
+    await tester.enterText(find.byType(TextField), 'Hello everyone');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     for (var i = 0; i < 200; i++) {
@@ -891,11 +891,11 @@ void main() {
     await tester.pumpAndSettle();
 
     // Each member under their own name; never the group's title (林晚、星图).
-    expect(writers, containsAll(['林晚', '星图']));
-    expect(writers, isNot(contains('林晚、星图')));
+    expect(writers, containsAll(['Lin Wan', 'Starmap']));
+    expect(writers, isNot(contains('Lin Wan, Starmap')));
     final path = (await tester.runAsync(() => tavern.path(chat)))!;
     expect(path.map((m) => m.speakerCharacterId), [null, 'sample-innkeeper', 'sample-navigator']);
-    expect(canvas.entries.skip(1).map((e) => e.name), ['林晚', '星图']);
+    expect(canvas.entries.skip(1).map((e) => e.name), ['Lin Wan', 'Starmap']);
     expect(canvas.streaming!.value, isNull);
   });
 
@@ -913,8 +913,8 @@ void main() {
   testWidgets("the chat's script buttons sit above the composer, before 掷骰; a tap is pressed in the page, by owner", (
     tester,
   ) async {
-    final global = _script('s1', kind: TavernScriptOwnerKind.global, buttons: ['全局']);
-    final card = _script('s1', buttons: ['前往', '查看背包']);
+    final global = _script('s1', kind: TavernScriptOwnerKind.global, buttons: ['Global']);
+    final card = _script('s1', buttons: ['Go', 'View backpack']);
     final (_, _, canvas) = await _chat(
       tester,
       overrides: [
@@ -923,9 +923,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-quick-replies'));
-    expect(find.descendant(of: row, matching: find.text('前往')), findsOneWidget);
-    expect(find.descendant(of: row, matching: find.text('查看背包')), findsOneWidget);
-    // In order: global, then the card's, then 掷骰.
+    expect(find.descendant(of: row, matching: find.text('Go')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('View backpack')), findsOneWidget);
+    // In order: global, then the card's, then Roll dice.
     final first = tester.getTopLeft(find.byKey(const ValueKey('tavern-script-button-0'))).dx;
     final second = tester.getTopLeft(find.byKey(const ValueKey('tavern-script-button-1'))).dx;
     final dice = tester.getTopLeft(find.byKey(const ValueKey('tavern-dice'))).dx;
@@ -941,29 +941,29 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-script-button-0')));
     await tester.pump();
     expect(pressed, [
-      {'kind': 'button', 'key': tavernScriptKey(card.owner), 'name': '查看背包'},
-      {'kind': 'button', 'key': tavernScriptKey(global.owner), 'name': '全局'},
+      {'kind': 'button', 'key': tavernScriptKey(card.owner), 'name': 'View backpack'},
+      {'kind': 'button', 'key': tavernScriptKey(global.owner), 'name': 'Global'},
     ]);
   });
 
   testWidgets('script and page button updates rebuild the quick replies without rebuilding the canvas', (tester) async {
-    final card = _script('choices', buttons: ['初始']);
+    final card = _script('choices', buttons: ['Initial']);
     final (_, _, canvas) = await _chat(tester, overrides: [_scripts([card])]);
     await tester.pumpAndSettle();
     final calls = canvas.calls!;
     final key = tavernScriptKey(card.owner);
     final builds = canvas.builds;
-    calls.showButtons(key, ['准备']);
-    calls.hostButtons.value = [(id: '7', label: '网页')];
-    calls.showButtons(key, ['背包']);
+    calls.showButtons(key, ['Ready']);
+    calls.hostButtons.value = [(id: '7', label: 'Web page')];
+    calls.showButtons(key, ['Backpack']);
     await tester.pump();
-    expect(find.text('初始'), findsNothing);
-    expect(find.text('准备'), findsNothing);
-    expect(find.text('背包'), findsOneWidget);
-    expect(find.text('网页'), findsOneWidget);
+    expect(find.text('Initial'), findsNothing);
+    expect(find.text('Ready'), findsNothing);
+    expect(find.text('Backpack'), findsOneWidget);
+    expect(find.text('Web page'), findsOneWidget);
     expect(canvas.builds, builds);
 
-    calls.showButtons(key, ['背包']); // The later acknowledgement can repeat the optimistic names.
+    calls.showButtons(key, ['Backpack']); // The later acknowledgement can repeat the optimistic names.
     await tester.pump();
     expect(canvas.builds, builds);
     final pressed = <Map<String, Object?>>[];
@@ -975,7 +975,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-script-button-1')));
     await tester.pump();
     expect(pressed, [
-      {'kind': 'button', 'key': key, 'name': '背包'},
+      {'kind': 'button', 'key': key, 'name': 'Backpack'},
       {'kind': 'press', 'id': '7'},
     ]);
 
@@ -984,14 +984,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-quick-replies')), findsNothing);
     final whileHidden = canvas.builds;
-    calls.showButtons(key, ['重开']);
+    calls.showButtons(key, ['Restart']);
     calls.hostButtons.value = const [];
     await tester.pump();
     expect(canvas.builds, whileHidden);
     await tester.enterText(input, '');
     await tester.pumpAndSettle();
-    expect(find.text('重开'), findsOneWidget);
-    expect(find.text('网页'), findsNothing);
+    expect(find.text('Restart'), findsOneWidget);
+    expect(find.text('Web page'), findsNothing);
   });
 
   testWidgets("what scripts put in ST's QR bar sits after their own buttons; a tap is pressed in the page", (
@@ -1001,15 +1001,15 @@ void main() {
       tester,
       overrides: [
         _scripts([
-          _script('s1', buttons: ['前往']),
+          _script('s1', buttons: ['Go']),
         ]),
       ],
     );
     await tester.pumpAndSettle();
-    canvas.calls!.hostButtons.value = [(id: '7', label: '猫神·剧场')];
+    canvas.calls!.hostButtons.value = [(id: '7', label: 'Cat God · Theater')];
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-quick-replies'));
-    expect(find.descendant(of: row, matching: find.text('猫神·剧场')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('Cat God · Theater')), findsOneWidget);
     final own = tester.getTopLeft(find.byKey(const ValueKey('tavern-script-button-0'))).dx;
     final host = tester.getTopLeft(find.byKey(const ValueKey('tavern-script-button-1'))).dx;
     expect(own < host, isTrue);
@@ -1027,12 +1027,12 @@ void main() {
     // A new page: none until it says.
     canvas.calls!.hostButtons.value = const [];
     await tester.pumpAndSettle();
-    expect(find.text('猫神·剧场'), findsNothing);
+    expect(find.text('Cat God · Theater'), findsNothing);
   });
 
   testWidgets('no script buttons where the scripts do not run: 不运行卡的脚本 on, or the native list', (tester) async {
     final override = _scripts([
-      _script('s1', buttons: ['前往']),
+      _script('s1', buttons: ['Go']),
     ]);
     await _chat(tester, prefs: {TavernSettingsController.islandNoScriptsKey: true}, overrides: [override]);
     expect(find.byKey(const ValueKey('tavern-script-button-0')), findsNothing);
@@ -1052,15 +1052,15 @@ void main() {
     );
     await tester.pumpAndSettle();
     final hint = find.byKey(const ValueKey('tavern-scripts-hint'));
-    expect(find.descendant(of: hint, matching: find.text('2 个卡片脚本要在整页画布里运行')), findsOneWidget);
+    expect(find.descendant(of: hint, matching: find.text('2 card scripts need the full-page canvas to run')), findsOneWidget);
     expect(find.byKey(const ValueKey('fake-canvas')), findsNothing);
 
-    await tester.tap(find.descendant(of: hint, matching: find.text('打开')));
+    await tester.tap(find.descendant(of: hint, matching: find.text('Turn on')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('fake-canvas')), findsOneWidget);
     expect(canvas.builds, greaterThan(0));
     expect(hint, findsNothing);
-    // For this card only: 酒馆设置 stay as they were.
+    // For this card only: Tavern settings stay as they were.
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(TavernCharacterRenderController.keyFor('sample-innkeeper')), 'canvas');
     expect(prefs.getBool(TavernSettingsController.canvasKey), isFalse);
@@ -1087,7 +1087,7 @@ void main() {
     await _chat(tester, prefs: {TavernSettingsController.canvasKey: false}, overrides: [override]);
     await tester.pumpAndSettle();
     final hint = find.byKey(const ValueKey('tavern-scripts-hint'));
-    expect(find.descendant(of: hint, matching: find.text('1 个卡片脚本要在整页画布里运行')), findsOneWidget);
+    expect(find.descendant(of: hint, matching: find.text('1 card script needs the full-page canvas to run')), findsOneWidget);
     await tester.tap(find.descendant(of: hint, matching: find.byType(IconButton)));
     await tester.pumpAndSettle();
     expect(hint, findsNothing);
@@ -1115,11 +1115,11 @@ void main() {
     // The first edit forms a new marker across the characters it removes.
     expect(await edit('[expr[emotion:x]ession:y]'), '<p>[expression:y]</p>');
     expect(await edit('[expression:y]'), isEmpty);
-    expect(await edit('【表情：开心】\n*正文*'), '<p><em>正文</em></p>');
+    expect(await edit('【表情：开心】\n*正文*'), '<p><em>Body text</em></p>');
     final marked = await edit('[emotion:joy]\n*正文*');
-    expect(marked, '<p><em>正文</em></p>');
+    expect(marked, '<p><em>Body text</em></p>');
     // Removing just the marker keeps the already-rendered HTML.
-    expect(await edit('*正文*'), same(marked));
+    expect(await edit('*Body text*'), same(marked));
   });
 
   testWidgets('not said where it would not help: no scripts, 不运行卡的脚本 on, or 视觉小说', (tester) async {

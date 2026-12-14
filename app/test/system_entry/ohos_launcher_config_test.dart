@@ -101,7 +101,7 @@ void main() {
       ]);
     });
 
-    test('新对话 and 语音输入 go to this app, with what Dart parses', () {
+    test('New chat and Voice input go to this app, with what Dart parses', () {
       final app = _json('$_project/AppScope/app.json5')['app'] as Map<String, dynamic>;
       final entries = {
         for (final shortcut in shortcuts)
@@ -120,8 +120,8 @@ void main() {
 
     test('every label is there in both languages, in Android\'s words', () {
       final android = {
-        'shortcut_new_chat': ('New chat', '新对话'),
-        'shortcut_voice_input': ('Voice input', '语音输入'),
+        'shortcut_new_chat': ('New chat', 'New chat'),
+        'shortcut_voice_input': ('Voice input', 'Voice input'),
       };
       String? value(String locale, String name) {
         final strings = (_json('$_entryRes/$locale/element/string.json')['string'] as List).cast<Map<String, dynamic>>();

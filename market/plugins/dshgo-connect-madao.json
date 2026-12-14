@@ -2,11 +2,11 @@
   "name": "dshgo-connect-madao",
   "version": "0.2.2",
   "title": {
-    "zh": "码道连接",
+    "zh": "CodeArts Connect",
     "en": "connect-madao"
   },
   "summary": {
-    "zh": "把华为云码道（CodeArts Agent）的模型接入 dsh-go，带原生面板：额度自动刷新、每日签到、按模型启用/停用。",
+    "zh": "Connect Huawei Cloud CodeArts Agent models to dsh-go with a native panel: automatic quota refresh, daily check-in, and per-model enable/disable.",
     "en": "Use Huawei Cloud CodeArts Agent models in dsh-go with a native panel: live quota, daily check-in and per-model switches."
   },
   "category": "models",
@@ -16,10 +16,10 @@
     "android"
   ],
   "keywords": [
-    "华为云",
-    "码道",
+    "Huawei Cloud",
+    "CodeArts Agent",
     "CodeArts",
-    "签到"
+    "check-in"
   ],
   "screenshots": [],
   "homepage": "https://github.com/wsdzwx2001/dshgo-connect-madao"

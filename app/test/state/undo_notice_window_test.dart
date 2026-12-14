@@ -42,7 +42,7 @@ class _Plan {
     );
     lease?.attach(
       _root,
-      _root.showUndoNotice('plan $hashCode', undoLabel: '撤销', onUndo: cancel, window: const Duration(seconds: 4)),
+      _root.showUndoNotice('plan $hashCode', undoLabel: 'Undo', onUndo: cancel, window: const Duration(seconds: 4)),
     );
     return lease;
   }

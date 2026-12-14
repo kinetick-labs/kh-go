@@ -1,4 +1,4 @@
-// The engine settings' secret sheet: its 粘贴 strips whitespace and clears an error
+// The engine settings' secret sheet: its Paste strips whitespace and clears an error
 // on both OSes, and shows a HarmonyOS failure inline, where a sheet doesn't hide it.
 
 import 'package:dsh_app/state/android_features.dart';
@@ -30,7 +30,7 @@ void main() {
   }
 
   Future<void> tapPaste(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('粘贴'));
+    await tester.tap(find.byTooltip('Paste'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
   }
@@ -57,7 +57,7 @@ void main() {
     final paste = FakePaste(tester, reply: {'status': 'busy'});
     await pump(tester, os: 'ohos');
     await tapPaste(tester);
-    const text = '粘贴弹窗还没关好，请先完成或取消再试';
+    const text = 'The paste dialog is still open; please complete or cancel it and try again';
     expect(find.text(text), findsOneWidget);
     expect(field(tester), isEmpty);
     paste.reply = FakePaste.text('ab');

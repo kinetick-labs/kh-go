@@ -6,11 +6,11 @@ import 'package:test/test.dart';
 
 const _path = '/dsh-go/v1/companion/lookup';
 const _task = <String, Object?>{
-  'placeName': '青桥美术馆',
+  'placeName': 'Qingqiao Art Museum',
   'city': null,
   'localDate': '2026-11-21',
   'zoneId': 'Asia/Shanghai',
-  'question': '今天开不开，给我馆方公告',
+  'question': 'Whether it's open today, give me the museum's announcement',
 };
 const _identity = {'requestId': 'request-1', 'taskId': 'task-1', 'taskRev': 1};
 const _capability = <String, Object?>{
@@ -106,7 +106,7 @@ void main() {
   Future<Map<String, Object?>> call(
     CompanionLookupCapability capability, {
     String kind = 'search',
-    Map<String, Object?> payload = const {'query': '青桥美术馆 2026-11-21 开放 公告'},
+    Map<String, Object?> payload = const {'query': 'Qingqiao Art Museum 2026-11-21 opening announcement'},
     DshHttpAbort? abort,
     void Function()? handoff,
   }) => client.callCompanionLookup(
@@ -132,9 +132,9 @@ void main() {
       'results': [
         {
           'url': 'https://museum.example/notice',
-          'title': '馆方公告🙂',
-          'snippet': '摘要',
-          'summary': '长摘要',
+          'title': 'Museum announcement🙂',
+          'snippet': 'Summary',
+          'summary': 'Long summary',
           'content': '',
           'authority': 4,
           'rerank_score': 2.8,
@@ -158,7 +158,7 @@ void main() {
         'model': 'deepseek-flash',
         'kind': 'search',
         'task': _task,
-        'payload': {'query': '青桥美术馆 2026-11-21 开放 公告'},
+        'payload': {'query': 'Qingqiao Art Museum 2026-11-21 opening announcement'},
       });
       return _frames(request, [
         _accepted(),
@@ -200,14 +200,14 @@ void main() {
       {
         ..._identity,
         'type': 'provider-result',
-        'raw': {'title': '馆方', 'content': '实际完整正文'},
+        'raw': {'title': 'Venue', 'content': 'Actual full text'},
       },
       finished,
     ]);
     await call(capability, kind: 'fetch', payload: {'url': 'https://museum.example/notice'});
     expect(events.singleWhere((event) => event['type'] == 'provider-result')['raw'], {
-      'title': '馆方',
-      'content': '实际完整正文',
+      'title': 'Venue',
+      'content': 'Actual full text',
     });
     host.answer = (request) => _json(request, {
       'v': 1,
@@ -226,7 +226,7 @@ void main() {
       taskRev: 1,
     );
     expect(receipt!['bodyRetained'], isFalse);
-    expect(jsonEncode(receipt), isNot(contains('实际完整正文')));
+    expect(jsonEncode(receipt), isNot(contains('Actual full text')));
     expect(host.requests.where((request) => request.method == 'POST'), hasLength(1));
     expect(host.requests.last.uri.path, '$_path/requests/request-1');
   });
@@ -373,7 +373,7 @@ void main() {
             'fetchRequestId': 'fetch-1',
             'url': 'https://museum.example/notice',
             'title': '',
-            'content': '实际完整正文',
+            'content': 'Actual full text',
             'fetchedAtMs': 1000,
           },
         ],
@@ -431,7 +431,7 @@ void main() {
             'fetchRequestId': 'fetch-1',
             'url': 'https://museum.example/notice',
             'title': '',
-            'content': '材料',
+            'content': 'Material',
             'fetchedAtMs': 1000,
           },
         ],

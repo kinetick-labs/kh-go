@@ -16,26 +16,26 @@ const _contributions = {
     {
       'pkg': 'dsh-go-example-quick',
       'version': '0.1.0',
-      'title': '快捷指令',
+      'title': 'Shortcuts',
       'icon': 'bolt',
       'wants': ['clipboard', 'draft'],
       'state': 'ok',
       'native': true,
       'contributes': {
         'composer.actions': [
-          {'id': 'translate', 'label': '译成英文', 'icon': 'translate', 'ready': true},
+          {'id': 'translate', 'label': 'Translate into English', 'icon': 'translate', 'ready': true},
           {
             'id': 'hello',
-            'label': '打招呼',
+            'label': 'Say hello',
             'effect': [
-              {'type': 'insert', 'text': '你好'},
+              {'type': 'insert', 'text': 'Hello'},
             ],
             'ready': true,
           },
           {'label': 'no id'},
         ],
         'message.actions': [
-          {'id': 'speak', 'label': '朗读', 'icon': 'speaker', 'ready': false},
+          {'id': 'speak', 'label': 'Read aloud', 'icon': 'speaker', 'ready': false},
         ],
         'composer.strip': [],
         'panels': [],
@@ -52,7 +52,7 @@ const _contributions = {
     {
       'pkg': '@acme/usage',
       'version': '1.0.0',
-      'title': '用量',
+      'title': 'Usage',
       'wants': [],
       'state': 'ok',
       'native': true,
@@ -65,7 +65,7 @@ const _contributions = {
         'panels': [
           {
             'id': 'usage',
-            'title': '用量',
+            'title': 'Usage',
             'icon': 'chart',
             'placement': ['session.tab', 'features'],
             'ready': true,
@@ -101,7 +101,7 @@ void main() {
       final quick = c.plugins.first;
       expect(quick.wants, {'clipboard', 'draft'});
       expect(quick.composerActions.map((a) => a.id), ['translate', 'hello']);
-      expect(quick.composerActions.last.effects.single, {'type': 'insert', 'text': '你好'});
+      expect(quick.composerActions.last.effects.single, {'type': 'insert', 'text': 'Hello'});
       expect(quick.messageActions.single.ready, isFalse);
       expect(quick.issues.single.isError, isTrue);
       expect(quick.issues.single.code, 'missing-field');
@@ -163,11 +163,11 @@ void main() {
       final r = DshGoInvokeResult.fromJson({
         'v': 1,
         'effects': [],
-        'pending': {'id': 'p3f9', 'label': '翻译中', 'timeoutMs': 120000},
+        'pending': {'id': 'p3f9', 'label': 'Translating', 'timeoutMs': 120000},
         'issues': [],
       });
       expect(r.pending?.id, 'p3f9');
-      expect(r.pending?.label, '翻译中');
+      expect(r.pending?.label, 'Translating');
       expect(r.pending?.timeout, const Duration(seconds: 60));
       expect(
         const DshGoInvocation(pkg: 'p', id: 'x', surface: 'composer.actions', stream: 'Yc1').toJson()['stream'],
@@ -405,7 +405,7 @@ void main() {
         'v': 1,
         'pkg': '@acme/usage',
         'id': 'usage',
-        'title': '用量',
+        'title': 'Usage',
         'view': {'type': 'text', 'text': 'hi'},
         'data': {'a': 1},
         'rev': 'a7.3',
@@ -419,7 +419,7 @@ void main() {
         scope: const DshGoScope(sessionId: 's1'),
         caps: const DshGoCaps(app: '0.9.1'),
       );
-      expect((view.title, view.rev, view.live, view.bytes), ('用量', 'a7.3', true, 2140));
+      expect((view.title, view.rev, view.live, view.bytes), ('Usage', 'a7.3', true, 2140));
       expect(view.data, {'a': 1});
       final request = host.requests.last;
       expect(request.rawPath, '/dsh-go/v1/views/@acme/usage/usage');
@@ -441,7 +441,7 @@ void main() {
           id: 'translate',
           surface: DshGoSurfaces.composerActions,
           scope: DshGoScope(sessionId: 's1'),
-          clipboard: '你好',
+          clipboard: 'Hello',
         ),
       );
       expect(result.effects.single, {'type': 'insert', 'text': 'Hello'});
@@ -451,7 +451,7 @@ void main() {
         'id': 'translate',
         'surface': 'composer.actions',
         'scope': {'sessionId': 's1'},
-        'context': {'clipboard': '你好'},
+        'context': {'clipboard': 'Hello'},
       });
       host.status = 504;
       host.body = jsonEncode({
@@ -529,21 +529,21 @@ void main() {
         't': 'data',
         'sub': 's1',
         'rev': '1',
-        'data': {'text': '本对话 ¥0.42', 'tone': 'muted'},
+        'data': {'text': 'This conversation ¥0.42', 'tone': 'muted'},
       });
       host.push({
         't': 'patch',
         'sub': 's1',
         'rev': '2',
         'base': '1',
-        'merge': {'text': '本对话 ¥0.50'},
+        'merge': {'text': 'This conversation ¥0.50'},
       });
       host.push({'t': 'data', 'sub': 'other', 'rev': '1', 'data': {}});
       host.push({'t': 'changed'});
       await _settle(() => events.length == 2 && changes == 1);
       expect(stream.bridge, '0.2.0');
       expect(events.first, isA<DshGoData>().having((e) => e.rev, 'rev', '1'));
-      expect(events.last, isA<DshGoData>().having((e) => e.data, 'data', {'text': '本对话 ¥0.50', 'tone': 'muted'}));
+      expect(events.last, isA<DshGoData>().having((e) => e.data, 'data', {'text': 'This conversation ¥0.50', 'tone': 'muted'}));
 
       // A patch on a base the app doesn't hold: the app asks again with its rev.
       host.push({

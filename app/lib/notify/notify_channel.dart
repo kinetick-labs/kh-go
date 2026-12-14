@@ -13,7 +13,7 @@ import 'package:flutter/services.dart';
 import '../state/hosts_state.dart';
 import 'live_activity.dart';
 
-/// Whether the system lets DSH's chat notifications through.
+/// Whether the system lets KH Go's chat notifications through.
 class NotifySystemStatus {
   const NotifySystemStatus({this.native = true, this.enabled = true, this.done = true, this.attention = true});
 
@@ -29,10 +29,10 @@ class NotifySystemStatus {
   /// The app-level switch (`areNotificationsEnabled`, Android 13+ permission).
   final bool enabled;
 
-  /// 「一轮结束」 channel not blocked.
+  ///  "Round end"  channel not blocked.
   final bool done;
 
-  /// 「等你确认」 channel not blocked.
+  ///  "Waiting for your confirmation"  channel not blocked.
   final bool attention;
 
   bool get allOpen => enabled && done && attention;
@@ -400,7 +400,7 @@ class NotifyChannel {
   /// the pet's still, the theme's colours, the words on the card.
   Future<void> liveWith(LivePush push, Map<String, Object?> extras) => _call('live', {...push.toMap(), ...extras});
 
-  /// 停止 on the iOS live activity: [stop] the conversation, answering whether it did.
+  /// Stop on the iOS live activity: [stop] the conversation, answering whether it did.
   void onLiveStop(Future<bool> Function(String host, String sessionId) stop) {
     _methods.setMethodCallHandler((call) async {
       final args = call.arguments;
@@ -422,7 +422,7 @@ class NotifyChannel {
     }
   }
 
-  /// Opens KH Go's 「实时活动」 switch where the system has one, else its notification settings.
+  /// Opens KH Go's "Live Activities" switch where the system has one, else its notification settings.
   Future<bool> openLiveSettings() async {
     try {
       return await _methods.invokeMethod<bool>('openLiveSettings') ?? false;

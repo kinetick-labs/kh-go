@@ -92,7 +92,7 @@ Research notes on interaction and visuals are in [Mochi Compose](https://github.
 | Short, definite, product-like | ✗ "Tap here to view detailed trace information for this turn" → ✓ "This turn's trace" |
 | Delete explanatory long sentences | Subtitles should be ≤ 16 characters where possible; put explanations in a "Learn more" sheet or delete them. Settings item subtitles say only "what this is," not "why." |
 | Avoid "you can / please / will / proceed" | ✗ "Please tap the button below to log in" → ✓ "Log in" |
-| No internal jargon | Don't write RPC, projection, flavor, rootfs, carrier; required technical names (DSH, SSH, API Key) are written as-is |
+| No internal jargon | Don't write RPC, projection, flavor, rootfs, carrier; required technical names (KH Go, SSH, API Key) are written as-is |
 | Errors | One sentence: what happened + what to do. ✗ Stack traces / error codes go under "Details" |
 | Punctuation | Use full-width punctuation in Chinese; single-line labels and subtitles have no trailing period; use "..." for ellipsis; do not manually add symbols other than spaces between Chinese and English |
 | Buttons | Start with a verb, two to four characters: "Start" "Retry" "Go to Settings" |
@@ -103,7 +103,7 @@ Terminology consistency (UI text):
 |---|---|
 | Chat | Session ("Session details" becomes "Chat details") |
 | Local / remote host | Local engine instance, Host |
-| Engine | DSH process, runtime |
+| Engine | KH Go process, runtime |
 | Thinking depth | Reasoning intensity, effort |
 | Plugin / skill | Extension |
 | Web version | Web UI |

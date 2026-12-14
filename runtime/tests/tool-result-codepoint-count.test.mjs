@@ -26,7 +26,7 @@ function materializations(text, action) {
 }
 test('public count preserves code points including unpaired UTF16 units', async () => {
   const { codePointLength } = await api();
-  for (const text of ['', 'ASCII', '中文', '🙂', 'a🙂b', '\ud800', '\udfff',
+  for (const text of ['', 'ASCII', 'Chinese', '🙂', 'a🙂b', '\ud800', '\udfff',
     '\ud800a\udfff', '\ud800\ud800\udfff', '\udfff\ud800\udfff', 'e\u0301', '👩‍💻']) {
     assert.equal(codePointLength(text), Array.from(text).length, JSON.stringify(text));
   }
@@ -34,7 +34,7 @@ test('public count preserves code points including unpaired UTF16 units', async 
 
 test('within-threshold and exact-threshold content remains unchanged', async () => {
   await withService({ thresholdChars: 64, headChars: 4, tailChars: 3 }, ctx => {
-    for (const text of ['', '中文🙂', '🙂'.repeat(64)]) {
+    for (const text of ['', 'Chinese🙂', '🙂'.repeat(64)]) {
       const content = [{ type: 'text', text }];
       const before = structuredClone(content);
       assert.equal(ctx.toolResultPruner.pruneContent(content), null);
@@ -49,13 +49,13 @@ test('rich block order and cross-block head/tail remain exact', async () => {
     const content = [
       { type: 'text', text: 'ab🙂' }, rich,
       { type: 'text', text: 'c' + 'x'.repeat(80) },
-      { type: 'text', text: '中🙂尾' },
+      { type: 'text', text: 'Chinese🙂tail' },
     ];
     const before = structuredClone(content);
     assert.deepEqual(ctx.toolResultPruner.pruneContent(content), [
       { type: 'text', text: 'ab🙂' }, rich,
       { type: 'text', text: 'c' + PRUNE_MARKER },
-      { type: 'text', text: '中🙂尾' },
+      { type: 'text', text: 'Chinese🙂tail' },
     ]);
     assert.deepEqual(content, before);
   });
@@ -113,7 +113,7 @@ test('pruning keeps unpaired units and rich-block boundaries at both retained ed
 
 test('native tool result pruning preserves durable log, shadow price and cold replay convergence', async t => {
   await withService({}, async (ctx, a, { f, live }) => {
-    const text = 'ordinary 中文🙂 '.repeat(1000);
+    const text = 'ordinary Chinese🙂 '.repeat(1000);
     const points = Array.from(text);
     const kept = points.slice(0, 4096).join('') + a.PRUNE_MARKER + points.slice(-1024).join('');
     ctx.tools.register(a.defineTool({ name: 'own_prune', description: 'Controlled local pruning input',

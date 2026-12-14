@@ -24,7 +24,7 @@ const { values } = parseArgs({ options: {
   'model-fixture': { type: 'string' },
 } });
 if (!values.prefix || !values.out || !['jit', 'jitless', 'sim'].includes(values.mode)) {
-  throw new Error('usage: node round.mjs --prefix <locked patched DSH prefix> --out <new case directory> --mode jit|jitless|sim');
+  throw new Error('usage: node round.mjs --prefix <locked patched KH Go prefix> --out <new case directory> --mode jit|jitless|sim');
 }
 const prefix = resolve(values.prefix);
 const out = resolve(values.out);
@@ -33,7 +33,7 @@ for (const input of values['allow-addon']) {
   if (!isAbsolute(input)) throw new TypeError('--allow-addon requires an absolute native addon path');
   const path = await realpath(input);
   if (!/(?:\.node|\/libdsh_(?:flock|require_builtin)\.so)$/u.test(path) || !(await stat(path)).isFile()) {
-    throw new TypeError('--allow-addon requires a regular .node or fixed DSH HAP addon .so file');
+    throw new TypeError('--allow-addon requires a regular .node or fixed KH Go HAP addon .so file');
   }
   if (!allowedAddons.some((entry) => entry.path === path)) {
     allowedAddons.push({ path, sha256: createHash('sha256').update(await readFile(path)).digest('hex') });
@@ -75,7 +75,7 @@ await mkdir(workspace);
 // The host supplies an existing private application data directory before imports.
 await mkdir(join(out, 'home'), { mode: 0o700 });
 const require = createRequire(join(prefix, 'package.json'));
-const { WebSocket } = require('ws'); // Already in the locked DSH dependency tree.
+const { WebSocket } = require('ws'); // Already in the locked KH Go dependency tree.
 const modelFactory = values['model-fixture']
   ? (await import(pathToFileURL(resolve(values['model-fixture'])))).startFakeModel : startFakeModel;
 const model = await modelFactory(workspace);
@@ -256,11 +256,11 @@ try {
   if (results.length !== 5 || results.some((event) => event.data.message?.isError !== false)) {
     throw new Error('at least one real tool failed; inspect tool/result events');
   }
-  if (!results[2].data.message.content.some((part) => part.text?.includes('修改后内容'))) throw new Error('read result missing edited content');
-  if (!results[3].data.message.content.some((part) => part.text?.includes('修改后内容'))) throw new Error('grep result missing edited content');
+  if (!results[2].data.message.content.some((part) => part.text?.includes('Modified content'))) throw new Error('read result missing edited content');
+  if (!results[3].data.message.content.some((part) => part.text?.includes('Modified content'))) throw new Error('grep result missing edited content');
   if (!results[4].data.message.content.some((part) => part.text?.includes('shell-ok'))) throw new Error('bash result missing marker');
   const contents = await readFile(model.file, 'utf8');
-  if (contents !== '修改后内容\n') throw new Error('file side effect did not match the script');
+  if (contents !== 'Modified content\n') throw new Error('file side effect did not match the script');
   if (report.approvals < 1) throw new Error('round did not exercise an approval');
   report.status = 'PASS';
   report.stage = 'complete';

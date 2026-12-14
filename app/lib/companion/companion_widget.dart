@@ -1,4 +1,4 @@
-// 伙伴小屋 on the home screen (android companion/CompanionWidget.kt): what the
+// Companion Room on the home screen (android companion/CompanionWidget.kt): what the
 // room looks like, sent whenever it changes. iOS publishes the same display
 // snapshot through WidgetKit. A missing/older native side cannot acknowledge
 // a durable memory clear; the database keeps that operation pending.

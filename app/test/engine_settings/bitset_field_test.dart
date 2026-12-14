@@ -45,7 +45,7 @@ void main() {
     await tester.tap(find.text('Permissions'));
     await settle(tester);
     await tester.tap(find.byKey(const ValueKey('bit-Write')));
-    await tester.tap(find.text('完成'));
+    await tester.tap(find.text('Done'));
     await flush(tester);
     expect(host.mutates().last['ops'], [
       {
@@ -56,7 +56,7 @@ void main() {
     ]);
     await tester.tap(find.text('Permissions'));
     await settle(tester);
-    await tester.tap(find.text('恢复默认'));
+    await tester.tap(find.text('Restore defaults'));
     await flush(tester);
     expect(host.mutates().last['ops'], [
       {
@@ -93,7 +93,7 @@ void main() {
     await tester.tap(find.text('Permissions'));
     await settle(tester);
     await tester.tap(find.byKey(const ValueKey('bit-Write')));
-    await tester.tap(find.text('完成'));
+    await tester.tap(find.text('Done'));
     await flush(tester);
     expect(find.byType(BitsetFieldSheet), findsOneWidget);
     expect(find.text(appL10n.commonSaveFailed), findsWidgets);

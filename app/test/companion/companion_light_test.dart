@@ -110,8 +110,8 @@ void main() {
         _sse([
           {'type': 'message_start', 'message': <String, Object?>{}},
           {'type': 'ping'},
-          _text('[表情:开心]'),
-          _text('你来啦。'),
+          _text('[emotion:happy]'),
+          _text('You are here.'),
           {'type': 'message_delta', 'delta': <String, Object?>{}},
           {'type': 'message_stop'},
         ]),
@@ -123,19 +123,19 @@ void main() {
       final words = await streamCompanionReply(
         client: client,
         apiKey: 'sk-test',
-        system: '你是鲸鱼娘',
-        lines: const [CompanionLine.user('你好')],
+        system: 'You are Whale Girl',
+        lines: const [CompanionLine.user('Hello')],
       ).toList();
-      expect(words.join(), '[表情:开心]你来啦。');
+      expect(words.join(), '[emotion:happy]You are here.');
       expect(request.url.toString(), 'https://api.deepseek.com/anthropic/v1/messages');
       expect(request.headers['x-api-key'], 'sk-test');
       expect(request.headers['anthropic-version'], '2023-06-01');
       expect(body['model'], 'deepseek-flash');
       expect(body['stream'], isTrue);
       expect(body['thinking'], {'type': 'disabled'});
-      expect(body['system'], '你是鲸鱼娘');
+      expect(body['system'], 'You are Whale Girl');
       expect(body['messages'], [
-        {'role': 'user', 'content': '你好'},
+        {'role': 'user', 'content': 'Hello'},
       ]);
     });
 
@@ -157,7 +157,7 @@ void main() {
               'type': 'message_start',
               'message': {'usage': start},
             },
-            _text('你来啦。'),
+            _text('You are here.'),
             {
               'type': 'message_delta',
               'usage': {'output_tokens': 50},
@@ -172,7 +172,7 @@ void main() {
         ),
       );
       expect(result.error, isNull);
-      expect(result.words, '你来啦。');
+      expect(result.words, 'You are here.');
       expect(result.sent, 1);
       final usage = result.usage.single;
       expect(usage.provider, 'deepseek');
@@ -209,7 +209,7 @@ void main() {
         'http_status': 200,
       });
       final encoded = jsonEncode(usage.toJson());
-      for (final privateText in ['private instruction', 'private conversation', '你来啦。', 'sk-test']) {
+      for (final privateText in ['private instruction', 'private conversation', 'You are here.', 'sk-test']) {
         expect(encoded, isNot(contains(privateText)));
       }
     });
@@ -272,7 +272,7 @@ void main() {
           200,
           _sse([
             {'type': 'message_start', 'message': <String, Object?>{}},
-            _text('你来啦。'),
+            _text('You are here.'),
             {'type': 'message_stop'},
           ]),
         ),
@@ -396,7 +396,7 @@ void main() {
           _answering(
             200,
             _sse([
-              _text('嗯'),
+              _text('Mm'),
               {
                 'type': 'error',
                 'error': {'type': 'overloaded_error', 'message': 'Overloaded'},
@@ -432,8 +432,8 @@ void main() {
     }
 
     test('a connection that closes before message_stop is a failure, after what it said', () async {
-      final (words, failure) = await run(_answering(200, _sse([_text('说到一半')])));
-      expect(words, '说到一半');
+      final (words, failure) = await run(_answering(200, _sse([_text('Halfway through speaking')])));
+      expect(words, 'Halfway through speaking');
       expect(failure, CompanionLightFailure.network);
     });
 
@@ -449,7 +449,7 @@ void main() {
                 'type': 'message_start',
                 'message': {'usage': start},
               },
-              _text('说到一半'),
+              _text('Halfway through speaking'),
               if (finalArrived)
                 {
                   'type': 'message_delta',
@@ -459,7 +459,7 @@ void main() {
             ]),
           ),
         );
-        expect(result.words, '说到一半');
+        expect(result.words, 'Halfway through speaking');
         expect(result.error?.failure, CompanionLightFailure.network);
         final usage = result.usage.single;
         expect(usage.complete, isFalse);
@@ -485,7 +485,7 @@ void main() {
       ));
       final result = await _heard(client);
       expect(result.error, isNull);
-      expect(result.words, '界界');
+      expect(result.words, 'Boundary boundary');
       expect(result.usage.single.complete, isTrue);
     });
 
@@ -504,7 +504,7 @@ void main() {
     test('an idle timeout after the size check reaches the response body', () async {
       var bodyCancelled = false;
       final body = StreamController<List<int>>(onCancel: () => bodyCancelled = true);
-      body.add(utf8.encode(_sse([_text('先说一句')])));
+      body.add(utf8.encode(_sse([_text('Say a sentence first')])));
       // The same chain as a Light reply, with a short idle timeout. The
       // provider keeps the connection open without another byte.
       final lines = companionMessageBytesForTest(body.stream)
@@ -528,9 +528,9 @@ void main() {
     });
 
     test('Light honors message_stop before an oversized tail in the same HTTP chunk', () async {
-      final result = await _heard(_answering(200, _sse([_text('完成'), {'type': 'message_stop'}]) + 'x' * (192 * 1024 + 1)));
+      final result = await _heard(_answering(200, _sse([_text('Done'), {'type': 'message_stop'}]) + 'x' * (192 * 1024 + 1)));
       expect(result.error, isNull);
-      expect(result.words, '完成');
+      expect(result.words, 'Done');
       expect(result.usage.single.terminal, 'complete');
     });
 
@@ -545,7 +545,7 @@ void main() {
         const start = {'input_tokens': 12}, finalUsage = {'output_tokens': 7};
         final observed = _sse([
           {'type': 'message_start', 'message': {'usage': start}},
-          _text('先到'),
+          _text('Arrived first'),
           {'type': 'message_delta', 'usage': finalUsage},
         ]);
         // All completed receipts and the overlong event can share one HTTP chunk.
@@ -560,7 +560,7 @@ void main() {
         final result = await reply;
         expect(result.error?.failure, CompanionLightFailure.server);
         expect(stoppedBeforeEof, isTrue);
-        expect(result.words, '先到');
+        expect(result.words, 'Arrived first');
         final usage = result.usage.single;
         expect(usage.terminal, 'provider_error');
         expect(usage.complete, isFalse);
@@ -575,7 +575,7 @@ void main() {
         _answering(
           200,
           _sse([
-            _text('嗯'),
+            _text('Mm'),
             {
               'type': 'message_delta',
               'usage': {'input_tokens': 5, 'output_tokens': 2},
@@ -587,7 +587,7 @@ void main() {
           ]),
         ),
       );
-      expect(result.words, '嗯');
+      expect(result.words, 'Mm');
       expect(result.error?.failure, CompanionLightFailure.busy);
       expect(result.usage.single.terminal, 'provider_error');
       expect(result.usage.single.complete, isFalse);
@@ -642,7 +642,7 @@ void main() {
                   'usage': {'input_tokens': 12},
                 },
               },
-              _text('等一下'),
+              _text('Wait a moment'),
             ]),
           ),
         );
@@ -735,7 +735,7 @@ void main() {
           ),
         );
         if (withText) {
-          body.add(utf8.encode(_sse([_text('等一下')])));
+          body.add(utf8.encode(_sse([_text('Wait a moment')])));
           await firstText.future;
         }
         // Let the reader return to waiting for a frame before the user leaves.
@@ -832,7 +832,7 @@ void main() {
                 'usage': {'input_tokens': 100, 'output_tokens': 1},
               },
             },
-            _text('等等'),
+            _text('Wait'),
           ]),
         ),
       );
@@ -872,11 +872,11 @@ void main() {
 
     test('what the model gets starts with the person and alternates', () {
       final history = CompanionLightHistory.at(root)
-        ..add(const CompanionLine.her('上一次的话'))
-        ..add(const CompanionLine.user('在吗'))
+        ..add(const CompanionLine.her('The previous sentence'))
+        ..add(const CompanionLine.user('Are you there?'))
         ..add(const CompanionLine.user('〔她刚才被摸了头〕\n嘿'))
-        ..add(const CompanionLine.her('在呀'));
-      expect(history.context().map((l) => (l.role, l.text)), [('user', '在吗\n〔她刚才被摸了头〕\n嘿'), ('assistant', '在呀')]);
+        ..add(const CompanionLine.her('I am here.'));
+      expect(history.context().map((l) => (l.role, l.text)), [('user', '在吗\n〔她刚才被摸了头〕\n嘿'), ('assistant', 'I am here.')]);
     });
 
     test('only the latest lines go out, and only so many are kept', () {
@@ -890,21 +890,21 @@ void main() {
       final sent = history.context();
       expect(sent, hasLength(CompanionLightHistory.window));
       expect(sent.first.fromHer, isFalse);
-      expect(sent.last.text, '答99');
+      expect(sent.last.text, 'Answer 99');
     });
 
     test('kept on disk; an unanswered line can be taken back; clear forgets', () async {
       final history = CompanionLightHistory.at(root)
-        ..add(const CompanionLine.user('你好'))
-        ..add(const CompanionLine.her('你好呀'))
-        ..add(const CompanionLine.user('没回的话'));
-      expect(history.dropUnanswered()?.text, '没回的话');
+        ..add(const CompanionLine.user('Hello'))
+        ..add(const CompanionLine.her('Hello there'))
+        ..add(const CompanionLine.user('If there is no reply'));
+      expect(history.dropUnanswered()?.text, 'If there is no reply');
       expect(history.dropUnanswered(), isNull);
       await history.save();
 
       final again = CompanionLightHistory.at(root);
       await again.load();
-      expect(again.lines.map((l) => l.text), ['你好', '你好呀']);
+      expect(again.lines.map((l) => l.text), ['Hello', 'Hello there']);
 
       await again.clear();
       final empty = CompanionLightHistory.at(root);
@@ -914,42 +914,42 @@ void main() {
 
     test('every load waits for the one read: the old conversation stays first', () async {
       final old = CompanionLightHistory.at(root)
-        ..add(const CompanionLine.user('上次'))
-        ..add(const CompanionLine.her('上次的回答'));
+        ..add(const CompanionLine.user('Last time'))
+        ..add(const CompanionLine.her('Last time’s answer'));
       await old.save();
       final history = CompanionLightHistory.at(root);
       final first = history.load();
       await history.load();
-      history.add(const CompanionLine.user('这次'));
+      history.add(const CompanionLine.user('This time'));
       await first;
-      expect(history.lines.map((l) => l.text), ['上次', '上次的回答', '这次']);
+      expect(history.lines.map((l) => l.text), ['Last time', 'Last time’s answer', 'This time']);
     });
 
     test('a closing page finishes its save before the next page reads', () async {
       final a = CompanionLightHistory.at(root)
-        ..add(const CompanionLine.user('你好'))
-        ..add(const CompanionLine.her('你好呀'));
+        ..add(const CompanionLine.user('Hello'))
+        ..add(const CompanionLine.her('Hello there'));
       unawaited(a.save());
       final b = CompanionLightHistory.at(root);
       await b.load();
-      expect(b.lines.map((l) => l.text), ['你好', '你好呀']);
+      expect(b.lines.map((l) => l.text), ['Hello', 'Hello there']);
     });
 
     test('a clear deletes only what came before it, and stops an earlier read', () async {
-      final seed = CompanionLightHistory.at(root)..add(const CompanionLine.user('旧的'));
+      final seed = CompanionLightHistory.at(root)..add(const CompanionLine.user('Old'));
       await seed.save();
       final history = CompanionLightHistory.at(root);
       final reading = history.load();
       final clearing = history.clear();
-      history.add(const CompanionLine.user('新的'));
+      history.add(const CompanionLine.user('New'));
       final saving = history.save();
       await reading;
       await clearing;
       await saving;
-      expect(history.lines.map((l) => l.text), ['新的']);
+      expect(history.lines.map((l) => l.text), ['New']);
       final again = CompanionLightHistory.at(root);
       await again.load();
-      expect(again.lines.map((l) => l.text), ['新的']);
+      expect(again.lines.map((l) => l.text), ['New']);
     });
 
     test('an unreadable file starts afresh', () async {

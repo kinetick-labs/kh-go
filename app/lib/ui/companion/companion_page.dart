@@ -1,4 +1,4 @@
-// 伙伴小屋: a whole page for the companion (docs/design/companion.md). She fills
+// Companion Room: a whole page for the companion (docs/design/companion.md). She fills
 // the screen in a WebView; on top of it, in Flutter, her words and a small input.
 // Both modes share the room's presentation. In full mode the Host session
 // supplies live assistant words, tools, questions and approvals.
@@ -176,7 +176,7 @@ class CompanionPage extends ConsumerStatefulWidget {
     this.assistantEntry,
   });
 
-  /// The whole 伙伴小屋 section: her room, what she remembers, what you asked
+  /// The whole Companion Room section: her room, what she remembers, what you asked
   /// her to do and her own page, under one bar along the bottom. Without it,
   /// just the room with its ⋯ panel.
   final bool sections;
@@ -224,7 +224,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
   int _stageRun = 0;
   String? _failure;
 
-  /// The failed screen offers 重试: her pack is still on the phone.
+  /// The failed screen offers Retry: her pack is still on the phone.
   bool _failedWithPack = false;
   bool _stageReady = false;
   bool _greetingPending = true;
@@ -449,7 +449,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
         : l10n.companionRawEraseAsk(quote);
   }
 
-  /// The person's own answer: only a tap on 删掉 erases, and she says what happened.
+  /// The person's own answer: only a tap on Delete erases, and she says what happened.
   void _answerRawErase(CompanionPendingRawErase? pending, {required bool erase}) {
     if (pending == null || !_attachment.isAttached) return;
     _acted();
@@ -461,7 +461,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
       _say(l10n.companionRawEraseGone);
       return;
     }
-    // Her 删掉 confirmed it (a 保留 tapped after that is told it already went, without a thud).
+    // Her Delete confirmed it (a Keep tapped after that is told it already went, without a thud).
     if (erase && result.state == 'confirmed') Feel.thud();
     setState(() {});
     _say(switch (result.state) {
@@ -973,7 +973,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
   void _closer(int step) {
     _stage.command('emotion', {'name': 'happy', 'hold': 3200});
     _stage.command('action', {'name': 'hop'});
-    _remember('pet', '你觉得和对方又亲近了一些');
+    _remember('pet', 'You feel a little closer to them');
     if (!mounted || _attachment.running || _attachment.preparing || _ttsPending.isNotEmpty) return;
     final l10n = context.l10n;
     _say(switch (step) {
@@ -1093,12 +1093,12 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     // A hug is affection the way a pat is: the same event for her state.
     if (kind == 'pat' || kind == 'hug') _event('pet');
     _remember('pet', switch ((zone, kind)) {
-      (_, 'hug') => '对方刚才抱了抱你',
-      (_, 'tease') => '对方刚才连着戳你',
-      (_, 'shake') => '对方刚才摇晃手机，把你晃晕了',
-      (_, 'pat') => '对方刚才摸了摸你的头',
-      ('tail', _) => '对方刚才碰了你的尾巴',
-      ('face', _) => '对方刚才戳了戳你的脸',
+      (_, 'hug') => 'They just gave you a hug',
+      (_, 'tease') => 'They just poked you again and again',
+      (_, 'shake') => 'They just shook their phone and shook you dizzy',
+      (_, 'pat') => 'They just patted your head',
+      ('tail', _) => 'They just touched your tail',
+      ('face', _) => 'They just poked your cheek',
       _ => null,
     });
     if (_running || _sending) return; // Her words first.
@@ -1136,10 +1136,10 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
       _stage.command('activity', {'name': id, 'remainingMs': _localActivity[id]!.inMilliseconds});
     }
     _remember(id == 'snack' ? 'feed' : 'pet', switch (id) {
-      _ when invited => '你邀请对方陪你在海草软垫上歇一会儿，对方答应了',
-      'snack' => '对方刚才给你吃了一块点心',
-      'play' => '对方刚才陪你玩了泡泡球',
-      _ => '对方刚才让你在海草软垫上歇一会儿',
+      _ when invited => 'You invited them to rest with you on the seaweed cushion, and they said yes',
+      'snack' => 'They just fed you a snack',
+      'play' => 'They just played bubble ball with you',
+      _ => 'They just let you rest on the seaweed cushion for a while',
     });
     if (_running || _sending) return;
     final l10n = context.l10n;
@@ -1213,7 +1213,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
       if (old != null) _signals.retireSource(old);
       _hostSignals = null;
       if (connection != null && client != null && generation != null) {
-        // The alert tracker's key for this connection: 本机 is local whatever host is picked.
+        // The alert tracker's key for this connection: This device is local whatever host is picked.
         final hostKey = companionHostKey(connection.isLocal ? HostRef.local : ref.read(activeHostProvider));
         try {
           late final CompanionSignalSource source;
@@ -1640,11 +1640,11 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     unawaited(companionMovesSave(_movesKey, _moves));
   }
 
-  /// Renamed in 她的设定: back in the room, she answers to it.
+  /// Renamed in Her settings: back in the room, she answers to it.
   void _renamedTo(String name) {
     if (!mounted || !_stageReady) return;
     final l10n = context.l10n;
-    const renamed = '对方刚给你起了新名字';
+    const renamed = 'They just gave you a new name';
     final detail = '$renamed「$name」';
     _remember('renamed', detail.runes.length <= 160 ? detail : renamed);
     _stage.command('emotion', {'name': 'happy', 'hold': 3200});
@@ -1882,7 +1882,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     if (mounted) _queueObserve();
   }
 
-  // ── 门廊: back from a visit ───────────────────────────────────────────────
+  // ── Porch: back from a visit ───────────────────────────────────────────────
 
   /// The postcard of the trip she last told the owner about, and the words she
   /// said: its pill shows only while those words are still on screen.
@@ -2303,7 +2303,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     }
   }
 
-  /// Another companion: from a file, or from 创意工坊.
+  /// Another companion: from a file, or from Workshop.
   Future<void> _addCompanion() async {
     final l10n = context.l10n;
     final workshop = ref.read(workshopAvailableProvider);
@@ -2342,7 +2342,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     }
   }
 
-  /// Back from 创意工坊: whoever it put in the room moves in.
+  /// Back from Workshop: whoever it put in the room moves in.
   Future<void> _afterRosterWorkshop() async {
     final store = _store;
     if (store == null || !mounted) return;
@@ -2689,7 +2689,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     return _submitCommits != commits || _submitFailures == failures;
   }
 
-  /// 语音通话 with her: the call page over the room, her as its backdrop,
+  /// Voice call with her: the call page over the room, her as its backdrop,
   /// each thing said sent the way a typed line is.
   CompanionCallConversation? _call;
   String? _callBaseline;
@@ -3182,7 +3182,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     if (_sessionId case final id?) unawaited(_openChat(id));
   }
 
-  /// The chat opens over the room and 「‹ 伙伴小屋」 comes back to her as she
+  /// The chat opens over the room and the '‹ Companion Cottage' back label comes back to her as she
   /// was. The app's own selection (and a new chat's folder) is put back after,
   /// whatever was opened from there, unless the host changed meanwhile.
   Future<void> _openChat(String id) async {
@@ -3317,7 +3317,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     if (mounted && _phase == _Phase.failed) setState(() => _failedWithPack = here);
   }
 
-  /// 重试 on the failed screen: a new stage (the failed one left the tree), for
+  /// Retry on the failed screen: a new stage (the failed one left the tree), for
   /// whoever is in the pack now.
   Future<void> _retryStage() async {
     final store = _store;
@@ -3334,7 +3334,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     _attachment.updateCharacter(_character, _moves, sourceKey: _characterSourceKey);
   }
 
-  /// No companion yet: one from 创意工坊, opened on its companions. Whoever
+  /// No companion yet: one from Workshop, opened on its companions. Whoever
   /// comes back installed moves straight in.
   Future<void> _workshopFromSetup() async {
     ref.read(workshopCatalogProvider.notifier).setKind(WorkshopKindFilter.companion);
@@ -3401,7 +3401,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
 
   // ── Menu ─────────────────────────────────────────────────────────────────
 
-  /// 她的模型: in full mode her own conversation's, which her screen remarks
+  /// Her model: in full mode her own conversation's, which her screen remarks
   /// and memory follow too; in light mode the DeepSeek model the phone uses.
   void _chooseModel() {
     if (_light) return _chooseLightModel();
@@ -3510,7 +3510,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     );
   }
 
-  /// 她多主动: off, or one of the paces. Off is the old 「主动邀请」 switch, so
+  /// How proactive she is: off, or one of the paces. Off is the old 'Proactive invitations' switch, so
   /// an earlier no stays a no.
   static List<(CompanionInitiativePace?, String, String)> _paceChoices(L10n l10n) => [
     (null, l10n.companionPaceQuiet, l10n.companionPaceQuietHint),
@@ -3575,7 +3575,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     );
   }
 
-  /// 她会提起什么: the four consents of the signal gate. Each one below needs
+  /// What she will bring up: the four consents of the signal gate. Each one below needs
   /// the one above it; all of it stays in this room.
   void _openSignals() {
     unawaited(
@@ -3646,7 +3646,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     );
   }
 
-  /// 陪你看屏幕: the resident observer's settings. Native state is the authority;
+  /// Watch screen with you: the resident observer's settings. Native state is the authority;
   /// the sheet only mirrors it and sends changes back.
   void _openScreen() {
     final screen = ref.read(companionAlwaysOnOwnerProvider).screen;
@@ -3944,7 +3944,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
   /// Everything about her and the room, in named groups. [run] does one row's
   /// action: the sheet closes first; her page goes back to the room first when
   /// the action plays out on her stage ([stage]). [tiles]: the shortcut tiles
-  /// for 记忆 and 交代的事, which the sections already have as pages.
+  /// for Memory and Assigned tasks, which the sections already have as pages.
   List<Widget> _panel(L10n l10n, void Function(VoidCallback action, {bool stage}) run, {required bool tiles}) {
     final light = _light;
     late final hasLightEntries = _visibleLightEntries.isNotEmpty;
@@ -4022,7 +4022,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
             ),
         ],
       ),
-      // 伙伴: everyone on this phone, and a way to bring in another.
+      // Companions: everyone on this phone, and a way to bring in another.
       SheetGroup(
         title: l10n.companionRosterTitle,
         margin: groupMargin,
@@ -4045,7 +4045,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
           ),
         ],
       ),
-      // 陪伴: how much she's around, in and out of the room.
+      // Companionship: how much she's around, in and out of the room.
       SheetGroup(
         title: l10n.companionPanelCompany,
         margin: groupMargin,
@@ -4113,7 +4113,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
               );
             },
           ),
-          // 她会留意你的通知: only Android has a notification listener.
+          // She will notice your notifications: only Android has a notification listener.
           if (ref.read(operatingSystemProvider) == 'android')
             SettingsTile(
               key: const ValueKey('companion-notices'),
@@ -4143,7 +4143,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
           ),
         ],
       ),
-      // 她: who she is and how she moves.
+      // Her: who she is and how she moves.
       SheetGroup(
         title: l10n.companionPanelHer,
         margin: groupMargin,
@@ -4185,7 +4185,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
                 : null,
             onTap: () => run(_openAdapt, stage: true),
           ),
-          // 创意工坊: companions other people made. Only where this build has one to open.
+          // Workshop: companions other people made. Only where this build has one to open.
           if (ref.read(workshopAvailableProvider))
             SettingsTile(
               icon: AppIcons.workshop,
@@ -4204,7 +4204,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
             ),
         ],
       ),
-      // 对话: where her words go and what she can look back on.
+      // Conversation: where her words go and what she can look back on.
       SheetGroup(
         title: l10n.companionPanelTalk,
         margin: groupMargin,
@@ -4275,7 +4275,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
         title: l10n.companionPanelMore,
         margin: groupMargin,
         children: [
-          // 模式: 工作 or 酒馆 from here, and which one a launch opens.
+          // Mode: Work or Tavern from here, and which one a launch opens.
           SettingsTile(
             key: const ValueKey('companion-mode'),
             icon: AppIcons.modes,
@@ -5053,7 +5053,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
   }
 }
 
-/// The pages of the 伙伴小屋 section, in the order of its bar. 门廊 only
+/// The pages of the Companion Cottage section, in the order of its bar. Porch only
 /// once this phone's social side is up.
 enum _CompanionTab { room, memory, tasks, porch, her }
 
@@ -5501,7 +5501,7 @@ class _LabelDialogState extends State<_LabelDialog> {
   }
 }
 
-/// 适配这个模型: what to tell her AI, and whether new models are fitted on
+/// Fit this model: what to tell her AI, and whether new models are fitted on
 /// their own. The sheet owns its field.
 class _AdaptSheet extends StatefulWidget {
   const _AdaptSheet({required this.adapted, required this.onRun, required this.onUndo});
@@ -5630,10 +5630,10 @@ class _RenderMeasured extends RenderProxyBox {
   }
 }
 
-/// 看屏时的事也记住. A choice that could not be saved is said here, in the
+/// Also remember things while watching the screen. A choice that could not be saved is said here, in the
 /// sheet (a page snackbar would sit under it), and only the latest change
 /// decides what it says. The choice itself already holds for this run.
-/// When a 先别吵 still running ends, from the native mirror.
+/// When a Do not disturb that is still running ends, from the native mirror.
 DateTime? _screenMutedUntil(Map<String, Object?> state) {
   final until = (state['muted_until_ms'] as num? ?? 0).toInt();
   return until > DateTime.now().millisecondsSinceEpoch ? DateTime.fromMillisecondsSinceEpoch(until) : null;
@@ -5641,13 +5641,13 @@ DateTime? _screenMutedUntil(Map<String, Object?> state) {
 
 String _clockText(DateTime at) => '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
 
-/// The room's 陪你看屏幕 row: whether she's watching right now, and if not, why.
+/// The room's Watch screen with you row: whether she's watching right now, and if not, why.
 class _ScreenRow extends StatefulWidget {
   const _ScreenRow({required this.screen, required this.around, required this.onTap});
 
   final CompanionScreenObserver screen;
 
-  /// 她一直在 is on and running; she watches only then.
+  /// 'She is always on' is enabled and running; she watches only then.
   final bool around;
   final VoidCallback onTap;
 

@@ -11,7 +11,7 @@ import { install, createBootCache, PASS } from '../boot/boot-cache.mjs';
 
 const MODULE = fileURLToPath(new URL('../boot/boot-cache.mjs', import.meta.url));
 
-/** A tree with the shapes DSH's install has: hoisted packages, file links, a dir link, an outside link. */
+/** A tree with the shapes KH Go's install has: hoisted packages, file links, a dir link, an outside link. */
 function tree(context) {
   const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'boot-cache-')));
   context.after(() => fs.rmSync(base, { recursive: true, force: true }));

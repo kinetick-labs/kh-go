@@ -133,12 +133,12 @@ class RuntimeLogsTest {
     }
 
     @Test fun utf8ByteBudgetEvictsOldestEvenBelowLineLimit() = Fixture().use { f ->
-        val hold = f.hold(); val body = "界".repeat(500_000)
+        val hold = f.hold(); val body = "world".repeat(500_000)
         repeat(9) { f.logs.accept("$it:$body", "stdout") }
         assertEquals(0L to 4L, f.logs.dropped()); hold.countDown(); f.flush(); f.drainMain()
         assertEquals((5L..9L).toList(), f.delivered.filter { it.stream == "stdout" }.map { it.seq })
         assertTrue(f.delivered.last().line.contains("disk=0 delivery=4"))
-        assertEquals((0..8).map { "$it:" + "界".repeat(1998) + "…" }, f.saved().dropLast(1))
+        assertEquals((0..8).map { "$it:" + "world".repeat(1998) + "…" }, f.saved().dropLast(1))
     }
 
     @Test fun deliveryOverflowIndependentOfDiskAndWarningIsOrdered() = Fixture().use { f ->
@@ -204,8 +204,8 @@ class RuntimeLogsTest {
     }
 
     @Test fun stopTailFlushIsImmediateAndLoggerSurvivesNextRun() = Fixture().use { f ->
-        f.logs.accept("last stdout", "stdout"); f.logs.accept("DSH exited", "system"); f.flush()
-        assertEquals(listOf("last stdout", "[mono=123ms] DSH exited"), f.saved())
+        f.logs.accept("last stdout", "stdout"); f.logs.accept("KH Go exited", "system"); f.flush()
+        assertEquals(listOf("last stdout", "[mono=123ms] KH Go exited"), f.saved())
         f.logs.accept("next run", "stdout"); f.flush(); assertEquals("next run", f.saved().last())
     }
 }

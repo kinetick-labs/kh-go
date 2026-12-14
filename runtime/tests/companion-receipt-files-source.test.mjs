@@ -126,7 +126,7 @@ check('a real XLSX remains exact through retained staging, publication, byte reo
   // Four synthetic rows, generated with locked fflate; this test claims no receipt extraction.
   const bytes = await readFile(new URL('./fixtures/companion-receipt-test.xlsx', import.meta.url));
   assert.equal(digest(bytes), '01ce9b03d8b30466635629e33c98cc3107b7781818bd282cf215c8573a215ed3');
-  const { stage, artifact } = await published(f, '差旅小表.xlsx', bytes);
+  const { stage, artifact } = await published(f, 'Travel list.xlsx', bytes);
   const before = await f.fs.dshGoReadTaskArtifactBytes(f.directory, stage.outputName, artifact);
   assert.deepEqual(before.bytes, bytes);
   assert.equal(before.identity, artifact.identity);
@@ -137,8 +137,8 @@ check('a real XLSX remains exact through retained staging, publication, byte reo
   assert.deepEqual(after.bytes, bytes);
   assert.equal(after.identity, artifact.identity);
   assert.equal((await stat(join(f.root, 'notes', stage.outputName))).nlink, 1);
-  const plain = await published(f, 'plain.txt', Buffer.from('已有文本接口保持。\r\n'));
-  assert.equal((await f.fs.dshGoReadNotesArtifact(f.directory, plain.stage.outputName, plain.artifact)).text, '已有文本接口保持。\r\n');
+  const plain = await published(f, 'plain.txt', Buffer.from('Existing text interface preserved.\r\n'));
+  assert.equal((await f.fs.dshGoReadNotesArtifact(f.directory, plain.stage.outputName, plain.artifact)).text, 'Existing text interface preserved.\r\n');
 });
 
 for (const size of [0, 256 * 1024, 256 * 1024 + 1]) {

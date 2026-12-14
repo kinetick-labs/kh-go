@@ -49,7 +49,7 @@ class CompanionReadingExpiryTest : InstrumentationTestCase() {
             awaitWindow("the test pet must be attached") { PetOverlay.status()["showing"] == true }
             onMain {
                 handler.postAtTime(beforeExpiry, SystemClock.uptimeMillis() + readingMs)
-                assertTrue(PetOverlay.companionLine("screen:clock", "哦", "calm", false))
+                assertTrue(PetOverlay.companionLine("screen:clock", "oh", "calm", false))
                 submittedAt = SystemClock.uptimeMillis()
             }
             assertTrue("an overlay poll must preserve the line until its expiry callback",

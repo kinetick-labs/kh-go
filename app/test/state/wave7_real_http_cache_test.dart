@@ -206,7 +206,7 @@ List<Override> _overrides(DshClient client) => [
           Workspace(
             workspaceId: 'w',
             path: '/fixture',
-            title: '研究工作区',
+            title: 'Research Workspace',
             sessionIds: [for (var i = 0; i < 50; i++) 'session-$i'],
           ),
         ],

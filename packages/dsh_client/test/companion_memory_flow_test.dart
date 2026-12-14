@@ -273,9 +273,9 @@ void main() {
     for (final host in [false, true]) {
       for (final after in ['same', 'edit', 'delete', 'later control']) {
         test('cold reply after an in-turn forget: host=$host, $after', () {
-          store.saveManual(const CompanionMemory(id: manualCard, text: '以前喜欢红色。'),
+          store.saveManual(const CompanionMemory(id: manualCard, text: 'Used to like red.'),
               expectedRowRev: null, currentValueChange: true, realityKnown: true);
-          final source = submit('question', '把那条颜色偏好忘掉，聊天原文留着。');
+          final source = submit('question', 'Forget that color preference; keep the original chat text.');
           final turn = store.beginAgentTurn(messageId: 'question', expectedSourceRev: 1,
               shownCardRevisions: {manualCard: store.cards().single['row_rev']! as int});
           final forgotten = store.applyAgentMemoryTool(turnId: turn['id']! as String, callId: 'forget-color',
@@ -285,7 +285,7 @@ void main() {
           final request = host ? 'host-1' : reserve(category: 'chat', input: 2, output: 1)!;
           if (!host) store.markRequestSent(request);
           final when = DateTime.fromMillisecondsSinceEpoch(now, isUtc: true);
-          const words = '好的，那条偏好已经忘掉。';
+          const words = 'Okay, that preference has been forgotten.';
           final replyId = 'reply:question:$request';
           final lock = sqlite3.open(store.databasePath)..execute('BEGIN IMMEDIATE');
           database.execute('PRAGMA busy_timeout=0');
@@ -303,10 +303,10 @@ void main() {
           } finally {
             lock.close();
           }
-          if (after == 'edit') store.editMessage(id: 'question', expectedSourceRev: 1, text: '我改了这个问题。');
+          if (after == 'edit') store.editMessage(id: 'question', expectedSourceRev: 1, text: 'I changed this question.');
           if (after == 'delete') store.deleteMessage(id: 'question', expectedSourceRev: 1);
           if (after == 'later control') {
-            store.saveManual(CompanionMemory(id: id(), text: '另一条偏好。'),
+            store.saveManual(CompanionMemory(id: id(), text: 'Another preference.'),
                 expectedRowRev: null, currentValueChange: true, realityKnown: true);
           }
           reopen();
@@ -320,32 +320,32 @@ void main() {
     test('a new light conversation persists its identity and keeps old visible history out of the model', () {
       final first = store.lightSessionId;
       expect(first, startsWith('light:'));
-      submit('u1', '上一场聊天', session: first);
+      submit('u1', 'Previous chat', session: first);
       final next = store.startLightConversation();
       expect(next, isNot(first));
       expect(store.messages(sessionId: next, forModel: true), isEmpty);
-      expect(store.messages().single['text'], '上一场聊天');
+      expect(store.messages().single['text'], 'Previous chat');
       reopen();
       expect(store.lightSessionId, next);
       expect(store.messages(sessionId: first).single['id'], 'u1');
     });
 
     test('a stable send and its claimed batch survive reopen without duplicating a statement', () {
-      final source = submit('u1', '我改学长笛了');
-      expect(submit('u1', '我改学长笛了'), source);
+      final source = submit('u1', 'I switched to learning flute');
+      expect(submit('u1', 'I switched to learning flute'), source);
       expect(store.archive['next_seq'], 2);
-      expect(() => submit('u1', '把同 ID 偷换成别的话'), throwsA(isA<DshRemoteException>()));
+      expect(() => submit('u1', 'Swap different words under the same ID'), throwsA(isA<DshRemoteException>()));
       final first = batch();
       reopen();
       final restored = store.nextBatch(estimateTokens: estimate)!;
       expect(restored.id, first.id);
       expect(restored.sources, first.sources);
-      expect(store.messages().single['text'], '我改学长笛了');
+      expect(store.messages().single['text'], 'I switched to learning flute');
       expect(
         store.commitExtraction(
           restored,
           parsed(restored, [
-            create(restored.sources.single, keywords: ['长笛']),
+            create(restored.sources.single, keywords: ['Flute']),
           ]),
         ),
         isTrue,
@@ -361,7 +361,7 @@ void main() {
       database.execute("""
         CREATE TRIGGER fail_event BEFORE INSERT ON memory_events BEGIN SELECT RAISE(ABORT,'fixture'); END
       """);
-      expect(() => submit('u1', '本地还没保存'), throwsA(isA<SqliteException>()));
+      expect(() => submit('u1', 'Not saved locally yet'), throwsA(isA<SqliteException>()));
       expect(store.messages(), isEmpty);
       expect(store.archive['next_seq'], 1);
       expect(store.requests(), isEmpty);
@@ -373,7 +373,7 @@ void main() {
         expect(() => submit('bad', text), throwsA(isA<DshRemoteException>()));
       }
       now = -1;
-      expect(() => submit('clock', '仍然保留在输入框', saidAt: 1), throwsA(isA<DshRemoteException>()));
+      expect(() => submit('clock', 'Still kept in the input box', saidAt: 1), throwsA(isA<DshRemoteException>()));
       expect(store.messages(), isEmpty);
       expect(store.archive['next_seq'], 1);
     });
@@ -381,9 +381,9 @@ void main() {
     test('editing preserves first identity, original clock and offset while superseding the event', () {
       final original = DateTime.utc(2026, 11, 2, 15, 55).millisecondsSinceEpoch;
       now = original;
-      final first = submit('u1', '小鹿，明天去看纸展', saidAt: original);
+      final first = submit('u1', 'Xiaolu, let's go to the paper exhibition tomorrow', saidAt: original);
       now = DateTime.utc(2026, 11, 4, 1).millisecondsSinceEpoch;
-      final edited = store.editMessage(id: 'u1', expectedSourceRev: 1, text: '小露，明天去看纸展');
+      final edited = store.editMessage(id: 'u1', expectedSourceRev: 1, text: 'Xiaolu, let's go to the paper exhibition tomorrow');
       expect(edited['first_seq'], first['first_seq']);
       expect(edited['said_at_utc'], original);
       expect(edited['offset_minutes'], 480);
@@ -396,13 +396,13 @@ void main() {
       expect(sent['said_at_utc'], '2026-11-02T15:55:00.000Z');
       expect(sent['edited_at_utc'], '2026-11-04T01:00:00.000Z');
       expect(sent['offset_minutes'], 480);
-      expect(() => store.editMessage(id: 'u1', expectedSourceRev: 1, text: '过期编辑'), throwsA(isA<DshRemoteException>()));
+      expect(() => store.editMessage(id: 'u1', expectedSourceRev: 1, text: 'Expired edit'), throwsA(isA<DshRemoteException>()));
     });
 
     test('editing one member removes its whole support group and retains an independent complete group', () {
-      final a = submit('a', '我住上海');
-      final b = submit('b', '我喝无糖咖啡');
-      submit('c', '我住上海，喝无糖咖啡');
+      final a = submit('a', 'I live in Shanghai');
+      final b = submit('b', 'I drink unsweetened coffee');
+      submit('c', 'I live in Shanghai and drink sugar-free coffee');
       final claimed = batch();
       expect(
         store.commitExtraction(
@@ -411,8 +411,8 @@ void main() {
             {
               'op': 'create',
               'kind': 'fact',
-              'text': '住上海，喝无糖咖啡',
-              'keywords': ['上海', '咖啡'],
+              'text': 'Lives in Shanghai, drinks sugar-free coffee',
+              'keywords': ['Shanghai', 'Coffee'],
               'evidence': [
                 {'message_id': a['id'], 'quote': a['text']},
                 {'message_id': b['id'], 'quote': b['text']},
@@ -430,9 +430,9 @@ void main() {
         'independent',
         'c',
         1,
-        '我住上海，喝无糖咖啡',
+        'I live in Shanghai and drink sugar-free coffee',
       ]);
-      store.editMessage(id: 'a', expectedSourceRev: 1, text: '我搬到了杭州');
+      store.editMessage(id: 'a', expectedSourceRev: 1, text: 'I moved to Hangzhou');
       final remaining = store.cards().single;
       expect(remaining['eligible'], isTrue);
       expect((remaining['evidence'] as List).map((entry) => (entry as Map)['message_id']), ['c']);
@@ -441,7 +441,7 @@ void main() {
         isEmpty,
         reason: 'the surviving half of an invalid proof is not an independent proof',
       );
-      store.editMessage(id: 'c', expectedSourceRev: 1, text: '那段记错了');
+      store.editMessage(id: 'c', expectedSourceRev: 1, text: 'That part was remembered wrong');
       expect(store.cards(), isEmpty);
       expect(store.cards(includeInactive: true).single['eligible'], isFalse);
       expect(store.cards(includeInactive: true).single['status'], 'withdrawn');
@@ -449,38 +449,38 @@ void main() {
 
     test('removing the newest proof recalculates the current basis, recency and supported keywords', () {
       final originalAt = now;
-      submit('a', '咖啡我喝无糖。');
+      submit('a', 'I drink sugar-free coffee.');
       now += 100;
-      submit('middle', '咖啡我现在改喝半糖。');
+      submit('middle', 'I now drink half-sugar coffee instead.');
       now += 100;
-      submit('newest', '咖啡我喝无糖，也学长笛。');
+      submit('newest', 'I drink unsweetened coffee and am also learning the flute.');
       final first = batch();
       final newest = first.sources.last;
       store.commitExtraction(
         first,
         parsed(first, [
-          create(newest, text: '咖啡喝无糖', keywords: ['咖啡', '长笛']),
+          create(newest, text: 'Drink unsweetened coffee', keywords: ['Coffee', 'Flute']),
         ]),
       );
       final cardId = store.cards().single['id'];
-      database.execute('INSERT INTO memory_card_sources VALUES(?,?,?,?,?)', [cardId, 'older-proof', 'a', 1, '咖啡我喝无糖。']);
+      database.execute('INSERT INTO memory_card_sources VALUES(?,?,?,?,?)', [cardId, 'older-proof', 'a', 1, 'I drink sugar-free coffee.']);
       expect(store.cards().single['current_basis_seq'], 3);
       now += 100;
-      store.editMessage(id: 'newest', expectedSourceRev: 1, text: '那句不成立');
+      store.editMessage(id: 'newest', expectedSourceRev: 1, text: 'That statement does not hold');
       final remaining = store.cards().single;
       expect(remaining['current_basis_seq'], 1);
       expect(remaining['source_at_ms'], originalAt);
-      expect(remaining['keywords'], ['咖啡']);
+      expect(remaining['keywords'], ['Coffee']);
       expect(
         selectMemoryContext(
           store.cards(),
-          input: '长笛',
+          input: 'Flute',
           nowMs: now,
           controlRevision: store.archive['control_revision'] as int,
         ).ids,
         isEmpty,
       );
-      store.editMessage(id: 'middle', expectedSourceRev: 1, text: '小露，咖啡我现在改喝半糖。');
+      store.editMessage(id: 'middle', expectedSourceRev: 1, text: 'Xiaolu, I'm switching to half-sweet coffee now.');
       final next = batch();
       final middle = next.sources.singleWhere((source) => source['id'] == 'middle');
       expect(
@@ -488,7 +488,7 @@ void main() {
           next,
           parsed(next, [
             {
-              ...create(middle, text: '咖啡现在喝半糖', keywords: ['咖啡']),
+              ...create(middle, text: 'Now I drink coffee with half sugar', keywords: ['Coffee']),
               'op': 'replace',
               'target_id': cardId,
               'expected_row_rev': remaining['row_rev'],
@@ -499,29 +499,29 @@ void main() {
         isTrue,
       );
       expect(store.cards().single['current_basis_seq'], 2);
-      expect(store.cards().single['text'], '咖啡现在喝半糖');
+      expect(store.cards().single['text'], 'Now I drink coffee with half sugar');
     });
 
     test('only real user inputs count toward eight, and a 1500-token source also triggers', () {
       for (var n = 0; n < 7; n++) {
-        submit('u$n', '短句 $n');
+        submit('u$n', 'Short sentence $n');
       }
-      submit('assistant', '助手说的话', role: 'assistant');
-      submit('story', '故事里叫我校长', scope: 'story');
+      submit('assistant', 'What the assistant said', role: 'assistant');
+      submit('story', 'In the story, call me Principal', scope: 'story');
       expect(store.nextBatch(estimateTokens: estimate), isNull);
-      submit('u7', '第八句');
+      submit('u7', 'Eighth sentence');
       final eight = store.nextBatch(estimateTokens: estimate)!;
       expect(eight.sources.map((source) => source['id']), List.generate(8, (n) => 'u$n'));
       expect(store.commitExtraction(eight, parsed(eight)), isTrue);
-      submit('long', List.filled(6000, '字').join());
+      submit('long', List.filled(6000, 'character').join());
       expect(store.nextBatch(estimateTokens: estimate)!.sources.single['id'], 'long');
     });
 
     test('the two-minute quiet tail uses queue time, not an old statement date', () {
-      submit('u1', '我学长笛', saidAt: 1);
+      submit('u1', 'I'm learning flute', saidAt: 1);
       now += 119999;
       expect(store.nextBatch(estimateTokens: estimate), isNull);
-      submit('assistant', '嗯', role: 'assistant');
+      submit('assistant', 'hmm', role: 'assistant');
       now++;
       final tail = store.nextBatch(estimateTokens: estimate)!;
       expect(tail.sources.single['id'], 'u1');
@@ -529,15 +529,15 @@ void main() {
     });
 
     test('a batch has at most 32 intact sources and advances across manual sequence gaps', () {
-      submit('first', '第一句');
+      submit('first', 'First sentence');
       store.saveManual(
-        const CompanionMemory(id: manualCard, text: '本人手改的现值'),
+        const CompanionMemory(id: manualCard, text: 'Current value manually changed by user'),
         expectedRowRev: null,
         currentValueChange: true,
         realityKnown: true,
       );
       for (var n = 1; n < 40; n++) {
-        submit('u$n', '完整原话 $n');
+        submit('u$n', 'Complete original quote $n');
       }
       final claimed = store.nextBatch(estimateTokens: estimate)!;
       expect(claimed.sources, hasLength(32));
@@ -553,13 +553,13 @@ void main() {
     test('optional existing context cannot make a short source look oversized', () {
       for (var n = 0; n < 12; n++) {
         store.saveManual(
-          CompanionMemory(id: id(), text: '第$n张 ${List.filled(490, '字').join()}'),
+          CompanionMemory(id: id(), text: 'Image $n ${List.filled(490, '字').join()}'),
           expectedRowRev: null,
           currentValueChange: true,
           realityKnown: true,
         );
       }
-      submit('short', '我学长笛');
+      submit('short', 'I'm learning flute');
       final inspected = <String>[];
       int conservative(String text) {
         inspected.add(text);
@@ -582,15 +582,15 @@ void main() {
           store.saveManual(
             CompanionMemory(
               id: manualCard,
-              text: '暂时喝半糖咖啡',
-              keywords: const ['咖啡'],
+              text: 'Temporarily drink half-sugar coffee',
+              keywords: const ['Coffee'],
               expiresAt: DateTime.fromMillisecondsSinceEpoch(now + 1000, isUtc: true),
             ),
             expectedRowRev: null,
             currentValueChange: true,
             realityKnown: true,
           );
-          submit('u1', '今天练长笛');
+          submit('u1', 'Practice flute today');
           final first = batch();
           expect(first.existing.single['id'], manualCard);
           if (invalidFirst) {
@@ -619,12 +619,12 @@ void main() {
     }
 
     test('an expired later value cannot permanently skip a supported older create', () {
-      final old = submit('old', '我喝无糖咖啡');
+      final old = submit('old', 'I drink unsweetened coffee');
       store.saveManual(
         CompanionMemory(
           id: manualCard,
-          text: '暂时喝半糖咖啡',
-          keywords: const ['咖啡'],
+          text: 'Temporarily drink half-sugar coffee',
+          keywords: const ['Coffee'],
           expiresAt: DateTime.fromMillisecondsSinceEpoch(now + 1000, isUtc: true),
         ),
         expectedRowRev: null,
@@ -638,17 +638,17 @@ void main() {
         store.commitExtraction(
           claimed,
           parsed(claimed, [
-            create(old, keywords: ['咖啡']),
+            create(old, keywords: ['Coffee']),
           ]),
         ),
         isTrue,
       );
-      expect(store.cards().where((card) => card['id'] != manualCard).single['text'], '我喝无糖咖啡');
+      expect(store.cards().where((card) => card['id'] != manualCard).single['text'], 'I drink unsweetened coffee');
       expect(events().single['reason'], isNull);
       expect(
         selectMemoryContext(
           store.cards(),
-          input: '咖啡',
+          input: 'Coffee',
           nowMs: now,
           controlRevision: store.archive['control_revision'] as int,
         ).ids,
@@ -660,19 +660,19 @@ void main() {
       store.saveManual(
         CompanionMemory(
           id: manualCard,
-          text: '暂时喝半糖咖啡',
-          keywords: const ['咖啡'],
+          text: 'Temporarily drink half-sugar coffee',
+          keywords: const ['Coffee'],
           expiresAt: DateTime.fromMillisecondsSinceEpoch(now + 1000, isUtc: true),
         ),
         expectedRowRev: null,
         currentValueChange: true,
         realityKnown: true,
       );
-      final source = submit('u1', '我现在咖啡喝无糖');
+      final source = submit('u1', 'I now drink unsweetened coffee');
       final claimed = batch();
       final result = parsed(claimed, [
         {
-          ...create(source, keywords: ['咖啡']),
+          ...create(source, keywords: ['Coffee']),
           'op': 'replace',
           'target_id': manualCard,
           'expected_row_rev': 1,
@@ -680,7 +680,7 @@ void main() {
       ]);
       now += 1000;
       expect(store.commitExtraction(claimed, result), isFalse);
-      expect(store.cards().single['text'], '暂时喝半糖咖啡');
+      expect(store.cards().single['text'], 'Temporarily drink half-sugar coffee');
       expect(store.cards().single['expires_at_ms'], now);
       expect(events().single['state'], 'pending');
       expect(events().single['format_failures'], 0);
@@ -692,9 +692,9 @@ void main() {
     });
 
     test('one individually oversized source is visibly skipped without blocking the next source', () {
-      final tooLong = List.filled(25000, '字').join();
+      final tooLong = List.filled(25000, 'character').join();
       submit('long', tooLong);
-      submit('short', '我改学长笛了');
+      submit('short', 'I switched to learning flute');
       final claimed = store.nextBatch(estimateTokens: estimate)!;
       expect(claimed.sources.single['id'], 'short');
       expect(events().first['state'], 'skipped');
@@ -706,7 +706,7 @@ void main() {
     });
 
     test('a full input cap leaves the next intact source pending instead of truncating it', () {
-      final long = List.filled(10000, '字').join();
+      final long = List.filled(10000, 'character').join();
       for (var n = 0; n < 3; n++) {
         submit('u$n', '$n$long');
       }
@@ -724,13 +724,13 @@ void main() {
     });
 
     test('a bad proposal retries the same batch once; newer input cannot reset its failures', () {
-      submit('old', '我学长笛');
+      submit('old', 'I'm learning flute');
       final first = batch();
       expect(() => parseExtractionProposal('{', first), throwsFormatException);
       store.recordInvalidProposal(first);
       store.recordInvalidProposal(first);
       expect(events().single['format_failures'], 1, reason: 'the same settled attempt is not a second attempt');
-      submit('new', '后来的一句');
+      submit('new', 'A later sentence');
       reopen();
       final retry = store.nextBatch(estimateTokens: estimate)!;
       expect(retry.id, first.id);
@@ -745,11 +745,11 @@ void main() {
     });
 
     test('network waiting preserves the head and does not consume format retries', () {
-      submit('head', '我学长笛');
+      submit('head', 'I'm learning flute');
       final first = batch();
       store.releaseBatch(first, reason: 'network');
       store.releaseBatch(first, reason: 'network');
-      submit('later', '稍后又说');
+      submit('later', 'Said later');
       final retry = store.nextBatch(estimateTokens: estimate)!;
       expect(retry.id, first.id);
       expect(retry.sources.map((source) => source['id']), ['head']);
@@ -761,9 +761,9 @@ void main() {
     });
 
     test('source or control changes before an invalid response do not spend a format attempt', () {
-      submit('u1', '我学长笛');
+      submit('u1', 'I'm learning flute');
       final first = batch();
-      store.editMessage(id: 'u1', expectedSourceRev: 1, text: '我改学竹笛');
+      store.editMessage(id: 'u1', expectedSourceRev: 1, text: 'I switched to learning the bamboo flute');
       store.recordInvalidProposal(first);
       expect(events().map((event) => event['format_failures']), [0, 0]);
       expect(store.commitExtraction(first, parsed(first)), isFalse);
@@ -775,29 +775,29 @@ void main() {
     });
 
     test('model history cutoff leaves unrelated pending extraction intact across rooms', () {
-      submit('kept', '我学长笛');
+      submit('kept', 'I'm learning flute');
       final initial = batch();
       expect(
         store.commitExtraction(
           initial,
           parsed(initial, [
-            create(initial.sources.single, keywords: ['长笛']),
+            create(initial.sources.single, keywords: ['Flute']),
           ]),
         ),
         isTrue,
       );
-      submit('old', '明天去公园', session: 'room-b');
-      submit('control', '忘了之前那事', session: 'room-b');
+      submit('old', 'Go to the park tomorrow', session: 'room-b');
+      submit('control', 'Forget that previous matter', session: 'room-b');
       database.execute('UPDATE memory_archive SET control_revision=control_revision+1,history_after_seq=3');
-      store.editMessage(id: 'old', expectedSourceRev: 1, text: '后天去公园');
-      submit('new', '今天去书店', session: 'room-a');
+      store.editMessage(id: 'old', expectedSourceRev: 1, text: 'Go to the park the day after tomorrow');
+      submit('new', 'Go to the bookstore today', session: 'room-a');
       expect(store.messages(), hasLength(4));
       expect(store.messages(forModel: true).map((row) => row['id']), ['new']);
       expect(store.messages(sessionId: 'room-b', limit: 1).single['id'], 'control');
       expect(batch().sources.map((row) => row['id']), ['control', 'old', 'new']);
       expect(
         store.cards().single['text'],
-        '我学长笛',
+        'I'm learning flute',
         reason: 'the cutoff does not invalidate an independent existing card',
       );
     });
@@ -805,33 +805,33 @@ void main() {
 
   group('current values and atomic proposal commit', () {
     test('illegal generated controls fail before commit; old malformed cards are excluded from selection', () {
-      submit('u1', '我学长笛\u0007');
+      submit('u1', 'I am learning the flute\u0007');
       final claimed = batch();
       for (final code in [0, 8, 11, 12, 31, 127]) {
         expect(
-          () => parsed(claimed, [create(claimed.sources.single, text: '长笛${String.fromCharCode(code)}')]),
+          () => parsed(claimed, [create(claimed.sources.single, text: 'Flute${String.fromCharCode(code)}')]),
           throwsFormatException,
         );
       }
       expect(store.cards(), isEmpty);
       expect(events().single['state'], 'pending');
-      expect(store.messages().single['text'], '我学长笛\u0007');
+      expect(store.messages().single['text'], 'I am learning the flute\u0007');
       expect(
         store.commitExtraction(
           claimed,
           parsed(claimed, [
-            create(claimed.sources.single, text: '我学长笛', keywords: ['长笛']),
+            create(claimed.sources.single, text: 'I'm learning flute', keywords: ['Flute']),
           ]),
         ),
         isTrue,
       );
-      expect((store.cards().single['evidence'] as List).single, containsPair('quote', '我学长笛\u0007'));
+      expect((store.cards().single['evidence'] as List).single, containsPair('quote', 'I am learning the flute\u0007'));
       // Frozen pre-fix persisted row: exercise store read -> production selector.
-      database.execute('UPDATE memory_cards SET text=?', ['长笛\u0000']);
+      database.execute('UPDATE memory_cards SET text=?', ['Flute\u0000']);
       expect(
         selectMemoryContext(
           store.cards(),
-          input: '长笛',
+          input: 'Flute',
           nowMs: now,
           controlRevision: store.archive['control_revision'] as int,
         ).ids,
@@ -840,14 +840,14 @@ void main() {
     });
 
     test('automatic cards do not inherit the old manual 512-scalar write limit', () {
-      final text = '长笛${List.filled(598, '字').join()}';
+      final text = 'Flute${List.filled(598, '字').join()}';
       submit('u1', text);
       final claimed = batch();
       expect(
         store.commitExtraction(
           claimed,
           parsed(claimed, [
-            create(claimed.sources.single, keywords: ['长笛']),
+            create(claimed.sources.single, keywords: ['Flute']),
           ]),
         ),
         isTrue,
@@ -856,7 +856,7 @@ void main() {
       expect(
         selectMemoryContext(
           store.cards(),
-          input: '长笛',
+          input: 'Flute',
           nowMs: now,
           controlRevision: store.archive['control_revision'] as int,
         ).ids,
@@ -864,18 +864,18 @@ void main() {
       );
     });
 
-    for (final wording in ['我明天面试之前会再看材料。', '我以前喝半糖，现在面试前改喝无糖。']) {
+    for (final wording in ['I'll review the materials again before tomorrow's interview.', 'I used to drink half-sugar; now before interviews I switched to no sugar.']) {
       test('episode wording never grants an old targetless create a current-value bypass: $wording', () {
         submit('old', wording);
         store.saveManual(
-          const CompanionMemory(id: manualCard, text: '我的面试计划已经改了', keywords: ['面试']),
+          const CompanionMemory(id: manualCard, text: 'My interview plan has changed', keywords: ['Interview']),
           expectedRowRev: null,
           currentValueChange: true,
           realityKnown: true,
         );
         final claimed = batch();
         final operation = {
-          ...create(claimed.sources.single, keywords: ['面试']),
+          ...create(claimed.sources.single, keywords: ['Interview']),
           'kind': 'episode',
         };
         expect(store.commitExtraction(claimed, parsed(claimed, [operation])), isTrue);
@@ -886,60 +886,60 @@ void main() {
     }
 
     test('an independent supported episode remains current without guessing tense from its words', () {
-      submit('u1', '我明天面试之前会再看材料。');
+      submit('u1', 'I'll review the materials again before tomorrow's interview.');
       final claimed = batch();
       store.commitExtraction(
         claimed,
         parsed(claimed, [
           {
-            ...create(claimed.sources.single, keywords: ['面试']),
+            ...create(claimed.sources.single, keywords: ['Interview']),
             'kind': 'episode',
           },
         ]),
       );
       expect(store.cards().single['status'], 'current');
-      expect(store.cards().single['text'], '我明天面试之前会再看材料。');
+      expect(store.cards().single['text'], 'I'll review the materials again before tomorrow's interview.');
     });
 
     test('editing an old statement cannot undo a later independent current value', () {
-      submit('m', '小鹿，我现在喝咖啡要无糖。');
+      submit('m', 'Xiaolu, I now want my coffee unsweetened.');
       final original = batch();
       store.commitExtraction(
         original,
         parsed(original, [
-          create(original.sources.single, text: '咖啡要无糖', keywords: ['咖啡']),
+          create(original.sources.single, text: 'Coffee should be unsweetened', keywords: ['Coffee']),
         ]),
       );
-      submit('n', '我现在改喝半糖咖啡了。');
+      submit('n', 'I now drink half-sugar coffee.');
       final newer = batch();
       final card = newer.existing.single;
       MemoryRow replacement(MemoryBatch input, String text) => {
-        ...create(input.sources.single, text: text, keywords: ['咖啡']),
+        ...create(input.sources.single, text: text, keywords: ['Coffee']),
         'op': 'replace',
         'target_id': card['id'],
         'expected_row_rev': input.existing.single['row_rev'],
         'change_kind': 'new_current_value',
       };
-      store.commitExtraction(newer, parsed(newer, [replacement(newer, '咖啡改喝半糖')]));
+      store.commitExtraction(newer, parsed(newer, [replacement(newer, 'Switch coffee to half sugar')]));
       final half = store.cards().single;
-      store.editMessage(id: 'm', expectedSourceRev: 1, text: '小露，我现在喝咖啡要无糖。');
+      store.editMessage(id: 'm', expectedSourceRev: 1, text: 'Xiaolu, I now want my coffee unsweetened.');
       final oldEdit = batch();
-      expect(store.commitExtraction(oldEdit, parsed(oldEdit, [replacement(oldEdit, '咖啡要无糖')])), isTrue);
-      expect(store.cards().single['text'], '咖啡改喝半糖');
+      expect(store.commitExtraction(oldEdit, parsed(oldEdit, [replacement(oldEdit, 'Coffee should be unsweetened')])), isTrue);
+      expect(store.cards().single['text'], 'Switch coffee to half sugar');
       expect(store.cards().single['current_basis_seq'], half['current_basis_seq']);
       expect(events().last['reason'], contains('older_than_current'));
-      submit('p', '小露，我现在喝咖啡要无糖。');
+      submit('p', 'Xiaolu, I now want my coffee unsweetened.');
       final newStatement = batch();
-      expect(store.commitExtraction(newStatement, parsed(newStatement, [replacement(newStatement, '咖啡要无糖')])), isTrue);
-      expect(store.cards().single['text'], '咖啡要无糖');
+      expect(store.commitExtraction(newStatement, parsed(newStatement, [replacement(newStatement, 'Coffee should be unsweetened')])), isTrue);
+      expect(store.cards().single['text'], 'Coffee should be unsweetened');
       expect(store.cards().single['current_basis_seq'], newStatement.sources.single['first_seq']);
     });
 
     for (final manualBeforeClaim in [true, false]) {
       test('A3 create without proposed keywords cannot bypass a later manual value ($manualBeforeClaim)', () {
-        submit('u3', '我喝无糖咖啡，也在学手风琴。');
+        submit('u3', 'I drink sugar-free coffee and am learning accordion.');
         void changeCurrent() => store.saveManual(
-          const CompanionMemory(id: manualCard, text: '我现在喝半糖咖啡', keywords: ['咖啡']),
+          const CompanionMemory(id: manualCard, text: 'I now drink half-sweet coffee', keywords: ['Coffee']),
           expectedRowRev: null,
           currentValueChange: true,
           realityKnown: true,
@@ -960,22 +960,22 @@ void main() {
           store.commitExtraction(
             claimed,
             parsed(claimed, [
-              create(source, text: '咖啡要无糖', quote: '我喝无糖咖啡'),
-              create(source, text: '在学手风琴', quote: '在学手风琴', keywords: ['手风琴']),
+              create(source, text: 'Coffee should be unsweetened', quote: 'I drink unsweetened coffee'),
+              create(source, text: 'Learning accordion', quote: 'Learning accordion', keywords: ['Accordion']),
             ]),
           ),
           isTrue,
         );
-        expect(store.cards().map((card) => card['text']), unorderedEquals(['我现在喝半糖咖啡', '在学手风琴']));
+        expect(store.cards().map((card) => card['text']), unorderedEquals(['I now drink half-sweet coffee', 'Learning accordion']));
         expect(events().single['reason'], contains('possible_current_conflict'));
-        expect(events().single['reason'], isNot(contains('手风琴')));
+        expect(events().single['reason'], isNot(contains('Accordion')));
       });
     }
 
     test('a captured target revision changed by a manual edit makes the whole result obsolete', () {
-      submit('u1', '咖啡喝无糖');
+      submit('u1', 'Drink unsweetened coffee');
       store.saveManual(
-        const CompanionMemory(id: manualCard, text: '咖啡喝半糖', keywords: ['咖啡']),
+        const CompanionMemory(id: manualCard, text: 'Drink half-sugar coffee', keywords: ['Coffee']),
         expectedRowRev: null,
         currentValueChange: true,
         realityKnown: true,
@@ -983,29 +983,29 @@ void main() {
       final claimed = batch();
       final proposal = parsed(claimed, [
         {
-          ...create(claimed.sources.single, keywords: ['咖啡']),
+          ...create(claimed.sources.single, keywords: ['Coffee']),
           'op': 'replace',
           'target_id': manualCard,
           'expected_row_rev': 1,
         },
       ]);
       store.saveManual(
-        const CompanionMemory(id: manualCard, text: '咖啡喝全糖', keywords: ['咖啡']),
+        const CompanionMemory(id: manualCard, text: 'Drink full-sugar coffee', keywords: ['Coffee']),
         expectedRowRev: 1,
         currentValueChange: true,
         realityKnown: true,
       );
       expect(store.commitExtraction(claimed, proposal), isFalse);
-      expect(store.cards().single['text'], '咖啡喝全糖');
+      expect(store.cards().single['text'], 'Drink full-sugar coffee');
       expect(events().single['state'], 'pending');
       expect(events().single['format_failures'], 0);
     });
 
     test('a write failure rolls back cards, complete proof groups, coverage and cursor together', () {
-      submit('u1', '我学长笛');
+      submit('u1', 'I'm learning flute');
       final claimed = batch();
       final proposal = parsed(claimed, [
-        create(claimed.sources.single, keywords: ['长笛']),
+        create(claimed.sources.single, keywords: ['Flute']),
       ]);
       database.execute("""
         CREATE TRIGGER fail_finish BEFORE UPDATE OF state ON memory_events
@@ -1031,10 +1031,10 @@ void main() {
         database.execute("INSERT INTO memory_topics(id) VALUES('coffee')");
         database.execute('''
           INSERT INTO memory_cards(id,row_rev,kind,text,keywords,eligible,manual,topic_id,current_basis_seq,
-            source_at_ms,created_at_ms,updated_at_ms) VALUES('k3',8,'preference','你现在咖啡喝半糖。','["咖啡"]',1,1,'coffee',102,1,1,1)
+            source_at_ms,created_at_ms,updated_at_ms) VALUES('k3',8,'preference','You now take your coffee half-sweet.','["coffee"]',1,1,'coffee',102,1,1,1)
         ''');
         database.execute('UPDATE memory_archive SET next_seq=104');
-        final wording = correction ? '咖啡我一直喝无糖，是之前记错了。' : '以前喝半糖，现在咖啡改喝无糖了。';
+        final wording = correction ? 'I've always drunk my coffee sugar-free; I remembered it wrong before.' : 'I used to take half sugar; now I've switched to sugar-free coffee.';
         submit('u4', wording, saidAt: DateTime.utc(2026, 11, 19, 1).millisecondsSinceEpoch);
         forcedIds.add('a4');
         final claimed = batch();
@@ -1047,9 +1047,9 @@ void main() {
     {
       "op": "replace",
       "kind": "preference",
-      "text": "你现在咖啡喝无糖。",
-      "keywords": ["咖啡","无糖"],
-      "evidence": [{"message_id":"u4","quote":"以前喝半糖，现在咖啡改喝无糖了。"}],
+      "text": "You now drink unsweetened coffee.",
+      "keywords": ["coffee","unsweetened"],
+      "evidence": [{"message_id":"u4","quote":"I used to get half sugar; now I've switched my coffee to unsweetened."}],
       "target_id": "k3",
       "expected_row_rev": 8,
       "change_kind": "new_current_value"
@@ -1059,18 +1059,18 @@ void main() {
 }
 ''';
         final raw = correction
-            ? exactA4.replaceAll('以前喝半糖，现在咖啡改喝无糖了。', wording).replaceAll('new_current_value', 'correction_of_error')
+            ? exactA4.replaceAll('I used to take half sugar; now I've switched to sugar-free coffee.', wording).replaceAll('new_current_value', 'correction_of_error')
             : exactA4;
         expect(store.commitExtraction(claimed, parseExtractionProposal(raw, claimed)), isTrue);
         final current = store.cards().single;
-        expect(current['text'], '你现在咖啡喝无糖。');
+        expect(current['text'], 'You now drink sugar-free coffee.');
         expect(current['current_basis_seq'], 104);
         expect(current['row_rev'], 9);
         expect(current['status'], 'current');
         expect(current['source_at_ms'], DateTime.utc(2026, 11, 19, 1).millisecondsSinceEpoch);
         expect((current['evidence'] as List).single, containsPair('quote', wording));
         expect(store.cards(includeInactive: true), hasLength(1));
-        if (correction) expect(jsonEncode(current['evidence']), isNot(contains('半糖')));
+        if (correction) expect(jsonEncode(current['evidence']), isNot(contains('Half sugar')));
       });
     }
   });
@@ -1117,7 +1117,7 @@ void main() {
         {
           'id': manualCard,
           'kind': 'fact',
-          'text': '明天去听演出',
+          'text': 'Go to a performance tomorrow',
           'keywords': <String>[],
           'pinned': false,
           'source': {'kind': 'manual'},
@@ -1129,11 +1129,11 @@ void main() {
     });
 
     test('an explicit correction replaces the wrong fact and its derivatives with the whole new source', () {
-      final before = remember('wrong', '我咖啡喝半糖。', keywords: ['咖啡', '半糖']);
+      final before = remember('wrong', 'I drink coffee with half sugar.', keywords: ['Coffee', 'Half sugar']);
       database.execute(
         '''
         INSERT INTO memory_cards(id,row_rev,kind,text,eligible,manual,topic_id,source_at_ms,created_at_ms,updated_at_ms)
-        SELECT 'wrong-derived',1,'fact','我咖啡喝半糖。半糖口味的错误派生',1,0,topic_id,source_at_ms,created_at_ms,updated_at_ms
+        SELECT 'wrong-derived',1,'fact','I drink coffee half-sweet. Wrong half-sweet derivation',1,0,topic_id,source_at_ms,created_at_ms,updated_at_ms
         FROM memory_cards WHERE id=?
       ''',
         [before['id']],
@@ -1143,51 +1143,51 @@ void main() {
         'derived-proof',
         'wrong',
         1,
-        '我咖啡喝半糖。',
+        'I drink coffee with half sugar.',
       ]);
-      submit('waiting', '今天练长笛');
+      submit('waiting', 'Practice flute today');
       final late = batch();
       final originalControl = store.archive['control_revision'] as int;
-      const statement = '咖啡改成我咖啡一直喝无糖。';
+      const statement = 'Change coffee to: I always drink coffee unsweetened.';
       final correction = submit('correction', statement);
       store.correctFromMessage(
         cardId: before['id'] as String,
         expectedRowRev: 1,
         messageId: 'correction',
         expectedSourceRev: 1,
-        text: '我咖啡一直喝无糖。',
+        text: 'I always drink sugar-free coffee.',
       );
       final changed = store.cards().single;
-      expect(changed['text'], '我咖啡一直喝无糖。');
+      expect(changed['text'], 'I always drink sugar-free coffee.');
       expect(changed['status'], 'current');
       expect(changed['manual'], isFalse);
       expect(changed['current_basis_seq'], correction['first_seq']);
-      expect(changed['keywords'], ['咖啡']);
+      expect(changed['keywords'], ['Coffee']);
       expect(changed['followup'], isNull);
       expect(changed['evidence'], [allOf(containsPair('message_id', 'correction'), containsPair('quote', statement))]);
       expect(database.select('SELECT * FROM memory_card_sources WHERE message_id=?', ['wrong']), isEmpty);
-      expect(store.messages().first['text'], '我咖啡喝半糖。', reason: 'a correction is not an unrequested raw-chat deletion');
+      expect(store.messages().first['text'], 'I drink coffee with half sugar.', reason: 'a correction is not an unrequested raw-chat deletion');
       expect(store.messages().last['extraction_state'], 'done');
       expect(store.archive['control_revision'], originalControl + 1);
       expect(store.commitExtraction(late, parsed(late)), isFalse);
       expect(batch().sources.map((source) => source['id']), ['waiting']);
-      expect(select('咖啡').ids, [changed['id']]);
+      expect(select('Coffee').ids, [changed['id']]);
       // Re-delivery of the same command is idempotent, despite its old row CAS.
       store.correctFromMessage(
         cardId: before['id'] as String,
         expectedRowRev: 1,
         messageId: 'correction',
         expectedSourceRev: 1,
-        text: '我咖啡一直喝无糖。',
+        text: 'I always drink sugar-free coffee.',
       );
       expect(store.cards().single['row_rev'], changed['row_rev']);
       expect(store.archive['control_revision'], originalControl + 1);
     });
 
     test('correction rejects stale versions, an older logical statement and unproved scope', () {
-      submit('old-correction', '咖啡改成我咖啡一直喝无糖。');
+      submit('old-correction', 'Change coffee to: I always drink coffee unsweetened.');
       store.saveManual(
-        const CompanionMemory(id: manualCard, text: '我咖啡现在喝半糖。', keywords: ['咖啡']),
+        const CompanionMemory(id: manualCard, text: 'I now drink half-sweet coffee.', keywords: ['Coffee']),
         expectedRowRev: null,
         currentValueChange: true,
         realityKnown: true,
@@ -1199,29 +1199,29 @@ void main() {
           expectedRowRev: 1,
           messageId: 'old-correction',
           expectedSourceRev: 1,
-          text: '我咖啡一直喝无糖。',
+          text: 'I always drink sugar-free coffee.',
         ),
         throwsA(isA<DshRemoteException>()),
       );
-      submit('ambiguous', '你记错了，我一直喝无糖。');
+      submit('ambiguous', 'You remembered wrong; I always drink unsweetened.');
       expect(
         () => store.correctFromMessage(
           cardId: manualCard,
           expectedRowRev: 1,
           messageId: 'ambiguous',
           expectedSourceRev: 1,
-          text: '我一直喝无糖。',
+          text: 'I always drink sugar-free.',
         ),
         throwsA(isA<DshRemoteException>()),
       );
-      submit('current', '咖啡改成我咖啡一直喝无糖。');
+      submit('current', 'Change coffee to: I always drink coffee unsweetened.');
       expect(
         () => store.correctFromMessage(
           cardId: manualCard,
           expectedRowRev: 2,
           messageId: 'current',
           expectedSourceRev: 1,
-          text: '我咖啡一直喝无糖。',
+          text: 'I always drink sugar-free coffee.',
         ),
         throwsA(isA<DshRemoteException>()),
       );
@@ -1231,7 +1231,7 @@ void main() {
           expectedRowRev: 1,
           messageId: 'current',
           expectedSourceRev: 2,
-          text: '我咖啡一直喝无糖。',
+          text: 'I always drink sugar-free coffee.',
         ),
         throwsA(isA<DshRemoteException>()),
       );
@@ -1241,14 +1241,14 @@ void main() {
           expectedRowRev: 1,
           messageId: 'current',
           expectedSourceRev: 1,
-          text: '来源里没有这句',
+          text: 'This sentence is not in the source',
         ),
         throwsA(isA<DshRemoteException>()),
       );
       for (final scope in ['assistant', 'story']) {
         submit(
           scope,
-          '咖啡改成我咖啡一直喝无糖。',
+          'Change coffee to: I always drink coffee unsweetened.',
           role: scope == 'assistant' ? 'assistant' : 'user',
           scope: scope == 'story' ? 'story' : 'real',
         );
@@ -1258,12 +1258,12 @@ void main() {
             expectedRowRev: 1,
             messageId: scope,
             expectedSourceRev: 1,
-            text: '我咖啡一直喝无糖。',
+            text: 'I always drink sugar-free coffee.',
           ),
           throwsA(isA<DshRemoteException>()),
         );
       }
-      expect(store.cards().single['text'], '我咖啡现在喝半糖。');
+      expect(store.cards().single['text'], 'I now drink half-sweet coffee.');
       expect(store.archive['control_revision'], originalControl);
       expect(
         () => store.correctFromMessage(
@@ -1271,24 +1271,24 @@ void main() {
           expectedRowRev: 1,
           messageId: 'current',
           expectedSourceRev: 1,
-          text: '我咖啡\u0007',
+          text: 'My coffee\u0007',
         ),
         throwsFormatException,
       );
     });
 
     test('cancellation blocks a late reply and old re-extraction while a later independent plan can be created', () {
-      submit('old', '小鹿，我周四有面试。');
+      submit('old', 'Xiaolu, I have an interview on Thursday.');
       final plan = remember(
         'plan',
-        '我周四有面试，结束后问问我。',
-        keywords: ['面试'],
+        'I have an interview on Thursday; ask me about it afterward.',
+        keywords: ['Interview'],
         kind: 'episode',
-        followup: {'local_date': null, 'precision': 'unspecified', 'wording': '结束后问问我', 'basis': 'explicit_invitation'},
+        followup: {'local_date': null, 'precision': 'unspecified', 'wording': 'Ask me after it ends', 'basis': 'explicit_invitation'},
       );
-      store.editMessage(id: 'old', expectedSourceRev: 1, text: '小露，我周四有面试。');
+      store.editMessage(id: 'old', expectedSourceRev: 1, text: 'Xiaolu, I have an interview on Thursday.');
       final late = batch();
-      final cancellation = submit('cancel', '面试取消了');
+      final cancellation = submit('cancel', 'Interview cancelled');
       store.applyControl(topicIds: [plan['topic_id'] as String], kind: 'cancel', controlMessageId: 'cancel');
       final cancelled = store.cards().single;
       expect(cancelled['text'], plan['text']);
@@ -1298,14 +1298,14 @@ void main() {
       expect(cancelled['evidence'], plan['evidence']);
       expect(store.archive['history_after_seq'], 0);
       expect(store.commitExtraction(late, parsed(late)), isFalse);
-      expect(select('面试', explicit: {plan['topic_id'] as String}).ids, isEmpty);
+      expect(select('Interview', explicit: {plan['topic_id'] as String}).ids, isEmpty);
       final retry = batch();
       expect(retry.existing, isEmpty, reason: '09s has no cancellation field, so the old future wording is not sent');
       expect(
         store.commitExtraction(
           retry,
           parsed(retry, [
-            create(retry.sources.single, keywords: ['面试']),
+            create(retry.sources.single, keywords: ['Interview']),
           ]),
         ),
         isTrue,
@@ -1317,33 +1317,33 @@ void main() {
       );
       final fresh = remember(
         'new-plan',
-        '我重新约了下周面试，结束后问问我。',
-        keywords: ['面试'],
+        'I rescheduled the interview for next week; ask me about it afterward.',
+        keywords: ['Interview'],
         kind: 'episode',
-        followup: {'local_date': null, 'precision': 'unspecified', 'wording': '结束后问问我', 'basis': 'explicit_invitation'},
+        followup: {'local_date': null, 'precision': 'unspecified', 'wording': 'Ask me after it ends', 'basis': 'explicit_invitation'},
       );
       expect(fresh['id'], isNot(plan['id']));
       expect(fresh['plan_state'], isNull);
-      expect(select('面试').ids, [fresh['id']]);
+      expect(select('Interview').ids, [fresh['id']]);
       expect(store.cards().firstWhere((card) => card['id'] == plan['id'])['plan_state'], 'cancelled');
     });
 
     test('removing one proof group cannot erase a later explicit cancellation order', () {
-      submit('early', '我周四有面试');
+      submit('early', 'I have an interview on Thursday');
       now += 100;
-      final plan = remember('later', '我周四有面试', keywords: ['面试']);
+      final plan = remember('later', 'I have an interview on Thursday', keywords: ['Interview']);
       // Frozen independent group, representing a completed earlier merge.
       database.execute('INSERT INTO memory_card_sources VALUES(?,?,?,?,?)', [
         plan['id'],
         'independent-early',
         'early',
         1,
-        '我周四有面试',
+        'I have an interview on Thursday',
       ]);
       store.applyControl(topicIds: [plan['topic_id'] as String], kind: 'cancel');
       final cancelBasis = store.cards().single['current_basis_seq'];
       now += 100;
-      store.editMessage(id: 'later', expectedSourceRev: 1, text: '小露，我周四有面试');
+      store.editMessage(id: 'later', expectedSourceRev: 1, text: 'Xiaolu, I have an interview on Thursday');
       final remaining = store.cards().single;
       expect(remaining['current_basis_seq'], cancelBasis);
       expect(remaining['source_at_ms'], 1000000);
@@ -1354,106 +1354,106 @@ void main() {
       store.commitExtraction(
         claimed,
         parsed(claimed, [
-          create(claimed.sources.single, keywords: ['面试']),
+          create(claimed.sources.single, keywords: ['Interview']),
         ]),
       );
       expect(store.cards(), hasLength(1));
-      expect(select('面试').ids, isEmpty);
+      expect(select('Interview').ids, isEmpty);
     });
 
     test('less, never and explicit reopening retain distinct persistent behavior', () {
       store.saveManual(
         const CompanionMemory(
           id: manualCard,
-          text: '我希望你先听我讲完，再给建议',
+          text: 'I want you to listen to me fully before giving advice',
           kind: 'preference',
           pinned: true,
-          keywords: ['先听', '讲完', '建议'],
+          keywords: ['Listen first', 'After speaking', 'Suggest'],
         ),
         expectedRowRev: null,
         currentValueChange: true,
         realityKnown: true,
       );
       final topic = store.cards().single['topic_id'] as String;
-      expect(select('你好').ids, [manualCard]);
+      expect(select('Hello').ids, [manualCard]);
       store.applyControl(topicIds: [topic], kind: 'less');
       expect(store.archive['history_after_seq'], 0);
-      expect(select('你好').ids, isEmpty);
-      expect(select('给我建议').ids, [manualCard]);
+      expect(select('Hello').ids, isEmpty);
+      expect(select('Give me advice').ids, [manualCard]);
       store.applyControl(topicIds: [topic], kind: 'never');
       expect(store.archive['history_after_seq'], greaterThan(0));
-      expect(select('给我建议').ids, isEmpty);
-      expect(select('聊聊建议', explicit: explicitMemoryTopics('聊聊建议', store.cards())).ids, [manualCard]);
+      expect(select('Give me advice').ids, isEmpty);
+      expect(select('Chat about advice', explicit: explicitMemoryTopics('Chat about advice', store.cards())).ids, [manualCard]);
       reopen();
       expect(store.cards().single['topic_mode'], 'never');
-      expect(select('给我建议').ids, isEmpty);
+      expect(select('Give me advice').ids, isEmpty);
       final boundary = store.archive['history_after_seq'];
       store.applyControl(topicIds: [topic], kind: 'normal');
       expect(store.archive['history_after_seq'], boundary);
-      expect(select('你好').ids, [manualCard]);
+      expect(select('Hello').ids, [manualCard]);
     });
 
     for (final mode in ['less', 'never']) {
       test('a new create inherits a unique $mode topic without taking an independent fact from the same source', () {
-        final clinic = remember('old-clinic', '我周五复诊。', keywords: ['复诊']);
+        final clinic = remember('old-clinic', 'I have a follow-up appointment on Friday.', keywords: ['Follow-up']);
         store.applyControl(topicIds: [clinic['topic_id'] as String], kind: mode);
-        final source = submit('new', '我周六复诊，也去公园。');
+        final source = submit('new', 'I have a follow-up visit on Saturday and also go to the park.');
         final claimed = batch();
         store.commitExtraction(
           claimed,
           parsed(claimed, [
-            create(source, text: '我周六复诊', quote: '我周六复诊'), // Omitted keywords cannot bypass control.
-            create(source, text: '也去公园', quote: '也去公园', keywords: ['公园']),
+            create(source, text: 'I have a follow-up appointment on Saturday', quote: 'I have a follow-up appointment on Saturday'), // Omitted keywords cannot bypass control.
+            create(source, text: 'Also go to the park', quote: 'Also go to the park', keywords: ['Park']),
           ]),
         );
-        final newClinic = store.cards().singleWhere((card) => card['text'] == '我周六复诊');
-        final park = store.cards().singleWhere((card) => card['text'] == '也去公园');
+        final newClinic = store.cards().singleWhere((card) => card['text'] == 'I have a follow-up appointment on Saturday');
+        final park = store.cards().singleWhere((card) => card['text'] == 'Also go to the park');
         expect(newClinic['topic_id'], clinic['topic_id']);
         expect(newClinic['topic_mode'], mode);
         expect(park['topic_id'], isNot(clinic['topic_id']));
         expect(park['topic_mode'], 'normal');
-        expect(select('公园').ids, [park['id']]);
-        if (mode == 'never') expect(select('复诊').ids, isEmpty);
+        expect(select('Park').ids, [park['id']]);
+        if (mode == 'never') expect(select('Follow-up').ids, isEmpty);
       });
     }
 
     test('a create matching multiple controlled topics is skipped without skipping disjoint operations', () {
-      final clinic = remember('clinic', '我周五复诊', keywords: ['复诊']);
-      final music = remember('music', '我周五上琴课', keywords: ['琴课']);
+      final clinic = remember('clinic', 'I have a follow-up appointment on Friday', keywords: ['Follow-up']);
+      final music = remember('music', 'I have instrument class on Friday', keywords: ['Music lesson']);
       store.applyControl(topicIds: [clinic['topic_id'] as String], kind: 'never');
       store.applyControl(topicIds: [music['topic_id'] as String], kind: 'less');
-      final source = submit('new', '我复诊后上琴课，也会去公园。');
+      final source = submit('new', 'I have a follow-up appointment and then a music lesson; I'll also go to the park.');
       final claimed = batch();
       store.commitExtraction(
         claimed,
         parsed(claimed, [
-          create(source, text: '复诊后上琴课', quote: '我复诊后上琴课'),
-          create(source, text: '也会去公园', quote: '也会去公园', keywords: ['公园']),
+          create(source, text: 'Instrument class after follow-up appointment', quote: 'I have music class after my follow-up'),
+          create(source, text: 'Will also go to the park', quote: 'Will also go to the park', keywords: ['Park']),
         ]),
       );
       expect(store.cards(), hasLength(3));
       expect(events().last['reason'], contains('ambiguous_controlled_topic'));
-      expect(store.cards().any((card) => card['text'] == '复诊后上琴课'), isFalse);
-      expect(select('公园').ids, hasLength(1));
+      expect(store.cards().any((card) => card['text'] == 'Instrument class after follow-up appointment'), isFalse);
+      expect(select('Park').ids, hasLength(1));
     });
 
     test(
       'forget removes controlled working copies, retains disjoint proof and cuts global history through the command',
       () {
-        final mixed = submit('mixed', '我周五复诊，周六去公园，我喝无糖咖啡。', session: 'room-a');
-        final independent = submit('independent', '我喝无糖咖啡。', session: 'room-b');
+        final mixed = submit('mixed', 'I have a follow-up appointment on Friday, go to the park on Saturday, and drink sugar-free coffee.', session: 'room-a');
+        final independent = submit('independent', 'I drink sugar-free coffee.', session: 'room-b');
         final initial = batch();
         store.commitExtraction(
           initial,
           parsed(initial, [
-            create(mixed, text: '我周五复诊', quote: '我周五复诊', keywords: ['复诊']),
-            create(mixed, text: '周六去公园', quote: '周六去公园', keywords: ['公园']),
-            create(mixed, text: '我周五复诊，周六去公园', keywords: ['复诊', '公园']),
-            create(independent, keywords: ['咖啡']),
+            create(mixed, text: 'I have a follow-up appointment on Friday', quote: 'I have a follow-up appointment on Friday', keywords: ['Follow-up']),
+            create(mixed, text: 'Go to the park on Saturday', quote: 'Go to the park on Saturday', keywords: ['Park']),
+            create(mixed, text: 'I have a follow-up visit on Friday and go to the park on Saturday', keywords: ['Follow-up', 'Park']),
+            create(independent, keywords: ['Coffee']),
           ]),
         );
-        final clinic = store.cards().singleWhere((card) => card['text'] == '我周五复诊');
-        final coffee = store.cards().singleWhere((card) => card['text'] == '我喝无糖咖啡。');
+        final clinic = store.cards().singleWhere((card) => card['text'] == 'I have a follow-up appointment on Friday');
+        final coffee = store.cards().singleWhere((card) => card['text'] == 'I drink sugar-free coffee.');
         // A broad quote can support an independent fact. Keeping the original
         // chat must not withdraw this group's authentic proof of coffee.
         database.execute('INSERT INTO memory_card_sources VALUES(?,?,?,?,?)', [
@@ -1469,30 +1469,30 @@ void main() {
           expect(reserve(), isNotNull);
         }
         expect(reserve(), isNull);
-        submit('waiting', '以前那条尚未抽完', session: 'room-b');
+        submit('waiting', 'The previous one hasn't been finished.', session: 'room-b');
         final late = batch();
         // The short keyword also names the composite card. Select the exact
         // clinic fact; cleanup must discover its dependent working copies.
-        final command = submit('forget', '忘掉我周五复诊，聊天留着', session: 'room-a');
+        final command = submit('forget', 'Forget my Friday follow-up, keep the chat', session: 'room-a');
         expect(parseMemoryControl(command['text'] as String, store.cards())!['target_card_ids'], [clinic['id']]);
-        submit('after', '这是控制之后独立新说的长笛', session: 'room-b');
+        submit('after', 'This is the flute independently mentioned anew after control', session: 'room-b');
         store.applyControl(topicIds: [clinic['topic_id'] as String], kind: 'forget', controlMessageId: 'forget');
-        expect(store.cards().map((card) => card['text']), unorderedEquals(['周六去公园', '我喝无糖咖啡。']));
+        expect(store.cards().map((card) => card['text']), unorderedEquals(['Go to the park on Saturday', 'I drink sugar-free coffee.']));
         expect(
           database
-              .select("SELECT card_id FROM memory_card_sources WHERE instr(quote,'复诊')>0")
+              .select("SELECT card_id FROM memory_card_sources WHERE instr(quote,'follow-up visit')>0")
               .map((row) => row['card_id']),
           [coffee['id']],
         );
         expect(store.cards().singleWhere((card) => card['id'] == coffee['id']), coffeeBefore);
-        expect(select('咖啡').block, isNot(contains('复诊')));
+        expect(select('Coffee').block, isNot(contains('Follow-up')));
         expect(store.requests(), hasLength(3), reason: 'immediate control is not an auxiliary model request');
         expect(store.messages().first['text'], mixed['text']);
         expect(store.archive['history_after_seq'], command['first_seq']);
         expect(store.messages(forModel: true).map((source) => source['id']), ['after']);
         expect(store.commitExtraction(late, parsed(late)), isFalse);
         expect(
-          select('咖啡').ids,
+          select('Coffee').ids,
           hasLength(1),
           reason: 'the archive history boundary does not invalidate independent cards',
         );
@@ -1500,38 +1500,38 @@ void main() {
         reopen();
         store.applyControl(topicIds: [clinic['topic_id'] as String], kind: 'forget', controlMessageId: 'forget');
         expect(store.archive['control_revision'], revision);
-        final edited = store.editMessage(id: 'mixed', expectedSourceRev: 1, text: '我周五复诊，周日去公园。');
+        final edited = store.editMessage(id: 'mixed', expectedSourceRev: 1, text: 'I have a follow-up on Friday and will go to the park on Sunday.');
         expect(edited['first_seq'], mixed['first_seq']);
-        expect(store.messages().first['text'], '我周五复诊，周日去公园。');
+        expect(store.messages().first['text'], 'I have a follow-up on Friday and will go to the park on Sunday.');
         expect(store.messages().first['extraction_reason'], 'history_cutoff');
         expect(batch().sources.map((source) => source['id']), ['waiting', 'after']);
-        expect(select('咖啡').ids, hasLength(1));
+        expect(select('Coffee').ids, hasLength(1));
       },
     );
 
     test(
       'forget with raw deletion removes whole source groups before foreign keys and preserves independent proof',
       () {
-        final mixed = submit('mixed', '我周五复诊，也去公园。');
-        submit('independent-park', '我去公园。');
+        final mixed = submit('mixed', 'I have a follow-up visit on Friday and also go to the park.');
+        submit('independent-park', 'I am going to the park.');
         final claimed = batch();
         store.commitExtraction(
           claimed,
           parsed(claimed, [
-            create(mixed, text: '我周五复诊', quote: '我周五复诊', keywords: ['复诊']),
-            create(mixed, text: '我去公园', quote: '也去公园', keywords: ['公园']),
+            create(mixed, text: 'I have a follow-up appointment on Friday', quote: 'I have a follow-up appointment on Friday', keywords: ['Follow-up']),
+            create(mixed, text: 'I'm going to the park', quote: 'Also go to the park', keywords: ['Park']),
           ]),
         );
-        final clinic = store.cards().singleWhere((card) => card['text'] == '我周五复诊');
-        final park = store.cards().singleWhere((card) => card['text'] == '我去公园');
+        final clinic = store.cards().singleWhere((card) => card['text'] == 'I have a follow-up appointment on Friday');
+        final park = store.cards().singleWhere((card) => card['text'] == 'I'm going to the park');
         database.execute('INSERT INTO memory_card_sources VALUES(?,?,?,?,?)', [
           park['id'],
           'independent-park-proof',
           'independent-park',
           1,
-          '我去公园。',
+          'I am going to the park.',
         ]);
-        submit('forget', '忘掉复诊，连原话也删');
+        submit('forget', 'Forget the follow-up visit, and delete the original words too');
         store.applyControl(
           topicIds: [clinic['topic_id'] as String],
           kind: 'forget',
@@ -1543,31 +1543,31 @@ void main() {
         expect((store.cards().single['evidence'] as List).single, containsPair('message_id', 'independent-park'));
         expect(database.select('SELECT * FROM memory_events WHERE message_id=?', ['mixed']), isEmpty);
         expect(
-          () => submit('mixed', '我周五复诊，也去公园。'),
+          () => submit('mixed', 'I have a follow-up visit on Friday and also go to the park.'),
           throwsA(isA<DshRemoteException>().having((error) => error.code, 'code', 'companion/deleted-source')),
         );
         expect(store.messages(forModel: true), isEmpty);
-        expect(select('公园').ids, [park['id']]);
+        expect(select('Park').ids, [park['id']]);
       },
     );
 
     for (final hasIndependentProof in [false, true]) {
       for (final deleteChat in [false, true]) {
         test('forget follows a known composite to another source ($hasIndependentProof, raw=$deleteChat)', () {
-          final m1 = submit('m1', '我周五复诊');
-          final m2 = submit('m2', '我周五复诊，也去公园');
-          final m3 = submit('m3', '我去公园');
+          final m1 = submit('m1', 'I have a follow-up appointment on Friday');
+          final m2 = submit('m2', 'I have a follow-up visit on Friday and will also go to the park');
+          final m3 = submit('m3', 'I'm going to the park');
           final claimed = batch();
           store.commitExtraction(
             claimed,
             parsed(claimed, [
-              create(m1, keywords: ['复诊']),
-              create(m2, keywords: ['复诊', '公园']),
-              create(m2, text: '我去公园', keywords: ['公园']),
+              create(m1, keywords: ['Follow-up']),
+              create(m2, keywords: ['Follow-up', 'Park']),
+              create(m2, text: 'I'm going to the park', keywords: ['Park']),
             ]),
           );
           final a = store.cards().singleWhere((card) => card['text'] == m1['text']);
-          final c = store.cards().singleWhere((card) => card['text'] == '我去公园');
+          final c = store.cards().singleWhere((card) => card['text'] == 'I'm going to the park');
           if (hasIndependentProof) {
             // As retained by a merge: this group is sufficient by itself.
             database.execute('INSERT INTO memory_card_sources VALUES(?,?,?,?,?)', [
@@ -1586,7 +1586,7 @@ void main() {
           expect(store.cards().map((card) => card['id']), hasIndependentProof || !deleteChat ? [c['id']] : isEmpty);
           expect(
             database
-                .select("SELECT card_id FROM memory_card_sources WHERE instr(quote,'复诊')>0")
+                .select("SELECT card_id FROM memory_card_sources WHERE instr(quote,'follow-up visit')>0")
                 .map((row) => row['card_id']),
             deleteChat ? isEmpty : [c['id']],
           );
@@ -1605,7 +1605,7 @@ void main() {
           reopen();
           expect(
             database
-                .select("SELECT card_id FROM memory_card_sources WHERE instr(quote,'复诊')>0")
+                .select("SELECT card_id FROM memory_card_sources WHERE instr(quote,'follow-up visit')>0")
                 .map((row) => row['card_id']),
             deleteChat ? isEmpty : [c['id']],
           );
@@ -1615,24 +1615,24 @@ void main() {
 
     for (final deleteChat in [false, true]) {
       test('a composite AND proof does not contaminate its independent unrelated member (raw=$deleteChat)', () {
-        final x = submit('x', '我周五复诊');
-        final y = submit('y', '我去公园');
+        final x = submit('x', 'I have a follow-up appointment on Friday');
+        final y = submit('y', 'I'm going to the park');
         final claimed = batch();
         store.commitExtraction(
           claimed,
           parsed(claimed, [
-            create(x, keywords: ['复诊']),
+            create(x, keywords: ['Follow-up']),
             {
               'op': 'create',
               'kind': 'fact',
-              'text': '我周五复诊，也去公园',
-              'keywords': ['复诊', '公园'],
+              'text': 'I have a follow-up visit on Friday and will also go to the park',
+              'keywords': ['Follow-up', 'Park'],
               'evidence': [
                 {'message_id': 'x', 'quote': x['text']},
                 {'message_id': 'y', 'quote': y['text']},
               ],
             },
-            create(y, keywords: ['公园']),
+            create(y, keywords: ['Park']),
           ]),
         );
         final a = store.cards().singleWhere((card) => card['text'] == x['text']);
@@ -1645,20 +1645,20 @@ void main() {
     }
 
     test('independent groups cannot be combined to manufacture a copied AND proof', () {
-      final x = submit('x', '我周五复诊');
-      final y = submit('y', '我去公园');
+      final x = submit('x', 'I have a follow-up appointment on Friday');
+      final y = submit('y', 'I'm going to the park');
       final claimed = batch();
       store.commitExtraction(
         claimed,
         parsed(claimed, [
           // Establish the older X-only fact before the newer X+Y composite,
           // so the current-value collision guard does not skip this fixture.
-          create(x, text: '我有外出计划', keywords: []),
+          create(x, text: 'I have plans to go out', keywords: []),
           {
             'op': 'create',
             'kind': 'fact',
-            'text': '我周五复诊，也去公园',
-            'keywords': ['复诊', '公园'],
+            'text': 'I have a follow-up visit on Friday and will also go to the park',
+            'keywords': ['Follow-up', 'Park'],
             'evidence': [
               {'message_id': 'x', 'quote': x['text']},
               {'message_id': 'y', 'quote': y['text']},
@@ -1666,8 +1666,8 @@ void main() {
           },
         ]),
       );
-      final composite = store.cards().singleWhere((card) => card['text'] == '我周五复诊，也去公园');
-      final independent = store.cards().singleWhere((card) => card['text'] == '我有外出计划');
+      final composite = store.cards().singleWhere((card) => card['text'] == 'I have a follow-up visit on Friday and will also go to the park');
+      final independent = store.cards().singleWhere((card) => card['text'] == 'I have plans to go out');
       database.execute('INSERT INTO memory_card_sources VALUES(?,?,?,?,?)', [
         independent['id'],
         'independent-y',
@@ -1682,20 +1682,20 @@ void main() {
     });
 
     test('a removed old source revision is not used to delete its independently corrected current version', () {
-      final x = submit('x', '我周五复诊');
-      final mixed = submit('mixed', '我周五复诊，也去公园');
-      final independent = submit('independent', '我去公园');
+      final x = submit('x', 'I have a follow-up appointment on Friday');
+      final mixed = submit('mixed', 'I have a follow-up visit on Friday and will also go to the park');
+      final independent = submit('independent', 'I'm going to the park');
       final initial = batch();
       store.commitExtraction(
         initial,
         parsed(initial, [
-          create(x, keywords: ['复诊']),
-          create(mixed, keywords: ['复诊', '公园']),
-          create(mixed, text: '我去公园', keywords: ['公园']),
+          create(x, keywords: ['Follow-up']),
+          create(mixed, keywords: ['Follow-up', 'Park']),
+          create(mixed, text: 'I'm going to the park', keywords: ['Park']),
         ]),
       );
       final a = store.cards().singleWhere((card) => card['text'] == x['text']);
-      final park = store.cards().singleWhere((card) => card['text'] == '我去公园');
+      final park = store.cards().singleWhere((card) => card['text'] == 'I'm going to the park');
       database.execute('INSERT INTO memory_card_sources VALUES(?,?,?,?,?)', [
         park['id'],
         'independent-park',
@@ -1703,12 +1703,12 @@ void main() {
         1,
         independent['text'],
       ]);
-      store.editMessage(id: 'mixed', expectedSourceRev: 1, text: '我现在学长笛');
+      store.editMessage(id: 'mixed', expectedSourceRev: 1, text: 'I am learning flute now');
       final updated = batch();
       store.commitExtraction(
         updated,
         parsed(updated, [
-          create(updated.sources.single, keywords: ['长笛']),
+          create(updated.sources.single, keywords: ['Flute']),
         ]),
       );
       final keep = store.cards().where((card) => card['id'] != a['id']).toList();
@@ -1728,7 +1728,7 @@ void main() {
       expect(store.topicControls(), beforeControls);
       expect(store.cards().where((card) => card['id'] != a['id']).toList(), keep);
       expect(store.messages().singleWhere((source) => source['id'] == 'mixed')['source_rev'], 2);
-      expect(store.messages().singleWhere((source) => source['id'] == 'mixed')['text'], '我现在学长笛');
+      expect(store.messages().singleWhere((source) => source['id'] == 'mixed')['text'], 'I am learning flute now');
       expect(
         database.select('SELECT * FROM memory_card_sources WHERE message_id=? AND source_rev=1', ['mixed']),
         isEmpty,
@@ -1739,24 +1739,24 @@ void main() {
       test(
         'changing a current value keeps independent facts sharing its controlled topic (correction=$correction)',
         () {
-          final sugar = remember('sugar', '我咖啡喝半糖。', keywords: ['咖啡']);
+          final sugar = remember('sugar', 'I drink coffee with half sugar.', keywords: ['Coffee']);
           store.applyControl(topicIds: [sugar['topic_id'] as String], kind: 'less');
-          final morning = remember('morning', '我只在上午喝咖啡。', keywords: ['咖啡']);
-          final alreadyNew = remember('already-new', '我咖啡喝无糖。', keywords: ['咖啡']);
+          final morning = remember('morning', 'I only drink coffee in the morning.', keywords: ['Coffee']);
+          final alreadyNew = remember('already-new', 'I drink coffee without sugar.', keywords: ['Coffee']);
           expect(morning['topic_id'], sugar['topic_id']);
           expect(alreadyNew['topic_id'], sugar['topic_id']);
           if (correction) {
-            submit('correct', '把我咖啡喝半糖。改成我咖啡喝无糖。');
+            submit('correct', 'Change 'I drink coffee with half sugar' to 'I drink coffee with no sugar.');
             store.correctFromMessage(
               cardId: sugar['id'] as String,
               expectedRowRev: sugar['row_rev'] as int,
               messageId: 'correct',
               expectedSourceRev: 1,
-              text: '我咖啡喝无糖。',
+              text: 'I drink coffee without sugar.',
             );
           } else {
             store.saveManual(
-              CompanionMemory(id: sugar['id'] as String, text: '我咖啡喝无糖。', keywords: const ['咖啡']),
+              CompanionMemory(id: sugar['id'] as String, text: 'I drink coffee without sugar.', keywords: const ['Coffee']),
               expectedRowRev: sugar['row_rev'] as int,
               currentValueChange: true,
               realityKnown: true,
@@ -1774,15 +1774,15 @@ void main() {
             reason: 'cleanup must inspect the old value, not expand from the newly written text',
           );
           expect(store.cards().every((card) => card['topic_mode'] == 'less'), isTrue);
-          expect(store.cards().singleWhere((card) => card['id'] == sugar['id'])['text'], '我咖啡喝无糖。');
+          expect(store.cards().singleWhere((card) => card['id'] == sugar['id'])['text'], 'I drink coffee without sugar.');
         },
       );
     }
 
     test('deleting one explicit card does not forget every independent fact in its expression topic', () {
-      final sugar = remember('sugar', '我咖啡喝半糖。', keywords: ['咖啡']);
+      final sugar = remember('sugar', 'I drink coffee with half sugar.', keywords: ['Coffee']);
       store.applyControl(topicIds: [sugar['topic_id'] as String], kind: 'less');
-      final morning = remember('morning', '我只在上午喝咖啡。', keywords: ['咖啡']);
+      final morning = remember('morning', 'I only drink coffee in the morning.', keywords: ['Coffee']);
       expect(morning['topic_id'], sugar['topic_id']);
       store.deleteCard(id: sugar['id'] as String, expectedRowRev: sugar['row_rev'] as int);
       expect(store.cards(), [morning]);
@@ -1792,32 +1792,32 @@ void main() {
       final topic = morning['topic_id'] as String;
       final lessControls = store.topicControls();
       final lessMessages = store.messages();
-      expect(lessControls.single['anchors'], ['咖啡']);
+      expect(lessControls.single['anchors'], ['Coffee']);
       store.deleteCard(id: morning['id'] as String, expectedRowRev: morning['row_rev'] as int);
       expect(store.cards(), isEmpty);
       expect(store.topicControls(), lessControls);
       expect(store.messages(), lessMessages);
       reopen();
       expect(store.topicControls(), lessControls);
-      final freshLess = remember('fresh-less', '我周末喝咖啡。', keywords: ['咖啡']);
+      final freshLess = remember('fresh-less', 'I drink coffee on weekends.', keywords: ['Coffee']);
       expect(freshLess['topic_id'], topic);
       expect(freshLess['topic_mode'], 'less');
-      expect(select('咖啡').ids, [freshLess['id']]);
+      expect(select('Coffee').ids, [freshLess['id']]);
 
       store.applyControl(topicIds: [topic], kind: 'never');
       final neverControls = store.topicControls();
       final neverMessages = store.messages();
-      expect(neverControls.single['anchors'], ['咖啡']);
+      expect(neverControls.single['anchors'], ['Coffee']);
       store.deleteCard(id: freshLess['id'] as String, expectedRowRev: freshLess['row_rev'] as int);
       expect(store.cards(), isEmpty);
       expect(store.topicControls(), neverControls);
       expect(store.messages(), neverMessages);
       reopen();
       expect(store.topicControls(), neverControls);
-      final freshNever = remember('fresh-never', '我下午喝咖啡。', keywords: ['咖啡']);
+      final freshNever = remember('fresh-never', 'I drink coffee in the afternoon.', keywords: ['Coffee']);
       expect(freshNever['topic_id'], topic);
       expect(freshNever['topic_mode'], 'never');
-      expect(select('咖啡').ids, isEmpty);
+      expect(select('Coffee').ids, isEmpty);
 
       final boundary = store.archive['history_after_seq'];
       store.applyControl(topicIds: [topic], kind: 'normal');
@@ -1825,12 +1825,12 @@ void main() {
       expect(normal['topic_mode'], 'normal');
       expect(store.topicControls(), isEmpty);
       expect(store.archive['history_after_seq'], boundary);
-      expect(select('咖啡').ids, [freshNever['id']]);
+      expect(select('Coffee').ids, [freshNever['id']]);
 
       // Both topics exist before either control; the composite is a literal
       // dependency in another topic, not another fact in the root's topic.
-      final home = remember('home', '我住杭州。', keywords: ['杭州']);
-      final composite = remember('home-and-cat', '我住杭州，也养猫。', keywords: ['养猫']);
+      final home = remember('home', 'I live in Hangzhou.', keywords: ['Hangzhou']);
+      final composite = remember('home-and-cat', 'I live in Hangzhou and also have a cat.', keywords: ['Cat']);
       expect(composite['topic_id'], isNot(home['topic_id']));
       store.applyControl(topicIds: [home['topic_id'] as String], kind: 'less');
       store.applyControl(topicIds: [composite['topic_id'] as String], kind: 'never');
@@ -1846,37 +1846,37 @@ void main() {
       expect(store.messages(), closureMessages);
       reopen();
       expect(store.topicControls(), closureControls);
-      final freshHome = remember('fresh-home', '我周末常去杭州。', keywords: ['杭州']);
-      final freshCat = remember('fresh-cat', '我会继续养猫。', keywords: ['养猫']);
+      final freshHome = remember('fresh-home', 'I often go to Hangzhou on weekends.', keywords: ['Hangzhou']);
+      final freshCat = remember('fresh-cat', 'I will keep raising cats.', keywords: ['Cat']);
       expect(freshHome['topic_id'], home['topic_id']);
       expect(freshHome['topic_mode'], 'less');
       expect(freshCat['topic_id'], composite['topic_id']);
       expect(freshCat['topic_mode'], 'never');
-      expect(select('杭州').ids, [freshHome['id']]);
-      expect(select('养猫').ids, isEmpty);
+      expect(select('Hangzhou').ids, [freshHome['id']]);
+      expect(select('Cat').ids, isEmpty);
     });
 
     for (final action in ['delete', 'forget', 'correct']) {
       test('shared full-statement proof keeps independent facts and removes complete body clauses ($action)', () {
-        final mixed = submit('mixed', '我住杭州，也养猫。');
-        final prefix = submit('prefix', '我住杭州湾。');
+        final mixed = submit('mixed', 'I live in Hangzhou and also have a cat.');
+        final prefix = submit('prefix', 'I live in Hangzhou Bay.');
         final claimed = batch();
         expect(
           store.commitExtraction(
             claimed,
             parsed(claimed, [
-              create(mixed, text: '我住杭州。', keywords: ['杭州']),
-              create(mixed, text: '我养猫。', keywords: ['养猫']),
-              for (final text in ['我住杭州，也养猫。', '我住杭州；也养猫。', '我住杭州\n也养猫。'])
-                create(mixed, text: text, keywords: ['杭州', '养猫']),
-              create(prefix, keywords: ['杭州湾']),
+              create(mixed, text: 'I live in Hangzhou.', keywords: ['Hangzhou']),
+              create(mixed, text: 'I have a cat.', keywords: ['Cat']),
+              for (final text in ['I live in Hangzhou and also have a cat.', 'I live in Hangzhou; I also have a cat.', 'I live in Hangzhou\nand also have a cat.'])
+                create(mixed, text: text, keywords: ['Hangzhou', 'Cat']),
+              create(prefix, keywords: ['Hangzhou Bay']),
             ]),
           ),
           isTrue,
         );
         expect(store.cards(), hasLength(6));
-        final home = store.cards().singleWhere((card) => card['text'] == '我住杭州。');
-        final cat = store.cards().singleWhere((card) => card['text'] == '我养猫。');
+        final home = store.cards().singleWhere((card) => card['text'] == 'I live in Hangzhou.');
+        final cat = store.cards().singleWhere((card) => card['text'] == 'I have a cat.');
         final bay = store.cards().singleWhere((card) => card['text'] == prefix['text']);
         final originals = store.messages();
         expect(
@@ -1886,7 +1886,7 @@ void main() {
         if (action == 'delete') {
           store.deleteCard(id: home['id'] as String, expectedRowRev: home['row_rev'] as int);
         } else if (action == 'forget') {
-          final command = submit('control', '忘掉我住杭州，聊天留着');
+          final command = submit('control', 'Forget that I live in Hangzhou, keep the chat');
           final control = parseMemoryControl(command['text'] as String, store.cards())!;
           expect(control['ambiguous'], isFalse);
           expect(control['target_card_ids'], [home['id']]);
@@ -1896,13 +1896,13 @@ void main() {
             controlMessageId: 'control',
           );
         } else {
-          submit('control', '把我住杭州。改成我住苏州。');
+          submit('control', 'Change "I live in Hangzhou." to "I live in Suzhou."');
           store.correctFromMessage(
             cardId: home['id'] as String,
             expectedRowRev: home['row_rev'] as int,
             messageId: 'control',
             expectedSourceRev: 1,
-            text: '我住苏州。',
+            text: 'I live in Suzhou.',
           );
         }
         expect(
@@ -1917,11 +1917,11 @@ void main() {
         );
         expect(store.messages().where((row) => const ['mixed', 'prefix'].contains(row['id'])), originals);
         expect(database.select('SELECT * FROM memory_deleted_messages'), isEmpty);
-        expect(select('养猫').ids, [cat['id']]);
-        expect(select('养猫').block, isNot(contains('我住杭州')));
+        expect(select('Cat').ids, [cat['id']]);
+        expect(select('Cat').block, isNot(contains('I live in Hangzhou')));
         if (action == 'correct') {
           final corrected = store.cards().singleWhere((card) => card['id'] == home['id']);
-          expect(corrected['text'], '我住苏州。');
+          expect(corrected['text'], 'I live in Suzhou.');
           expect((corrected['evidence'] as List).single, containsPair('message_id', 'control'));
         }
         final after = store.cards();
@@ -1933,12 +1933,12 @@ void main() {
 
     for (final deleteChat in [false, true]) {
       test('a precise spoken forget retains the independent fact sharing its topic (raw=$deleteChat)', () {
-        final sugar = remember('sugar', '我咖啡喝半糖', keywords: ['咖啡']);
+        final sugar = remember('sugar', 'I drink my coffee half-sweet', keywords: ['Coffee']);
         final topic = sugar['topic_id'] as String;
         store.applyControl(topicIds: [topic], kind: 'less');
-        final morning = remember('morning', '我只在上午喝咖啡', keywords: ['咖啡']);
+        final morning = remember('morning', 'I only drink coffee in the morning', keywords: ['Coffee']);
         expect(morning['topic_id'], topic);
-        final command = submit('forget', '忘掉我咖啡喝半糖${deleteChat ? '，连原话也删' : ''}');
+        final command = submit('forget', 'Forget that I take half sugar in coffee ${deleteChat? '，连原话也删' : ''}');
         final parsedControl = parseMemoryControl(command['text'] as String, store.cards())!;
         expect(parsedControl['target_card_ids'], [sugar['id']]);
         store.applyControl(topicIds: [topic], kind: 'forget', controlMessageId: 'forget', deleteChat: deleteChat);
@@ -1972,12 +1972,12 @@ void main() {
 
     for (final scope in ['spoken', 'selected-card', 'explicit-topic']) {
       test('cancellation uses the actual explicit target scope ($scope)', () {
-        final first = remember('first-plan', '我周五去咖啡馆', keywords: ['咖啡馆'], kind: 'episode');
+        final first = remember('first-plan', 'I'm going to the café on Friday', keywords: ['Cafe'], kind: 'episode');
         final topic = first['topic_id'] as String;
         store.applyControl(topicIds: [topic], kind: 'less');
-        final second = remember('second-plan', '我周六在咖啡馆见朋友', keywords: ['咖啡馆'], kind: 'episode');
+        final second = remember('second-plan', 'I will meet friends at the cafe on Saturday', keywords: ['Cafe'], kind: 'episode');
         expect(second['topic_id'], topic);
-        if (scope == 'spoken') submit('cancel', '我周五去咖啡馆取消了');
+        if (scope == 'spoken') submit('cancel', 'I canceled my Friday cafe visit.');
         store.applyControl(
           topicIds: [topic],
           kind: 'cancel',
@@ -1995,13 +1995,13 @@ void main() {
     }
 
     test('fact control reparses an edited command and cannot expand its original selected IDs', () {
-      final sugar = remember('sugar', '我咖啡喝半糖', keywords: ['咖啡']);
+      final sugar = remember('sugar', 'I drink my coffee half-sweet', keywords: ['Coffee']);
       final topic = sugar['topic_id'] as String;
       store.applyControl(topicIds: [topic], kind: 'less');
-      final morning = remember('morning', '我只在上午喝咖啡', keywords: ['咖啡']);
-      submit('forget', '忘掉我咖啡喝半糖');
-      final original = parseMemoryControl('忘掉我咖啡喝半糖', store.cards())!;
-      store.editMessage(id: 'forget', expectedSourceRev: 1, text: '忘掉我只在上午喝咖啡');
+      final morning = remember('morning', 'I only drink coffee in the morning', keywords: ['Coffee']);
+      submit('forget', 'Forget that I drink half-sweet coffee');
+      final original = parseMemoryControl('Forget that I drink half-sweet coffee', store.cards())!;
+      store.editMessage(id: 'forget', expectedSourceRev: 1, text: 'Forget that I only drink coffee in the morning');
       final before = store.cards(), meta = store.archive;
       expect(
         () => store.applyControl(
@@ -2027,13 +2027,13 @@ void main() {
     });
 
     test('current card changes and shared-topic ambiguity are rechecked before fact control', () {
-      final sugar = remember('sugar', '我咖啡喝半糖', keywords: ['咖啡']);
+      final sugar = remember('sugar', 'I drink my coffee half-sweet', keywords: ['Coffee']);
       final topic = sugar['topic_id'] as String;
       store.applyControl(topicIds: [topic], kind: 'less');
-      final morning = remember('morning', '我只在上午喝咖啡', keywords: ['咖啡']);
-      submit('forget', '忘掉我咖啡喝半糖');
+      final morning = remember('morning', 'I only drink coffee in the morning', keywords: ['Coffee']);
+      submit('forget', 'Forget that I drink half-sweet coffee');
       store.saveManual(
-        CompanionMemory(id: sugar['id'] as String, text: '我咖啡喝无糖', keywords: const ['咖啡']),
+        CompanionMemory(id: sugar['id'] as String, text: 'I drink my coffee unsweetened', keywords: const ['Coffee']),
         expectedRowRev: sugar['row_rev'] as int,
         currentValueChange: true,
         realityKnown: true,
@@ -2048,8 +2048,8 @@ void main() {
         ),
         throwsA(isA<DshRemoteException>()),
       );
-      submit('ambiguous-forget', '忘掉咖啡');
-      expect(parseMemoryControl('忘掉咖啡', store.cards())!['ambiguous'], isTrue);
+      submit('ambiguous-forget', 'Forget coffee');
+      expect(parseMemoryControl('Forget coffee', store.cards())!['ambiguous'], isTrue);
       expect(
         () => store.applyControl(topicIds: [topic], kind: 'forget', controlMessageId: 'ambiguous-forget'),
         throwsA(isA<DshRemoteException>()),
@@ -2067,8 +2067,8 @@ void main() {
     });
 
     test('selected-card controls reject a target from another explicit topic', () {
-      final coffee = remember('coffee', '我周五去咖啡馆', keywords: ['咖啡馆'], kind: 'episode');
-      final flute = remember('flute', '我周六上长笛课', keywords: ['长笛'], kind: 'episode');
+      final coffee = remember('coffee', 'I'm going to the café on Friday', keywords: ['Cafe'], kind: 'episode');
+      final flute = remember('flute', 'I have flute class on Saturday', keywords: ['Flute'], kind: 'episode');
       final before = store.cards(), meta = store.archive;
       expect(
         () => store.applyControl(
@@ -2083,9 +2083,9 @@ void main() {
     });
 
     test('deleting one source withdraws a complete AND group rather than promoting its surviving half', () {
-      final a = submit('a', '我住上海');
-      final b = submit('b', '我喝无糖咖啡');
-      submit('independent', '我住上海，喝无糖咖啡');
+      final a = submit('a', 'I live in Shanghai');
+      final b = submit('b', 'I drink unsweetened coffee');
+      submit('independent', 'I live in Shanghai and drink sugar-free coffee');
       final claimed = batch();
       store.commitExtraction(
         claimed,
@@ -2093,23 +2093,23 @@ void main() {
           {
             'op': 'create',
             'kind': 'fact',
-            'text': '住上海，喝无糖咖啡',
-            'keywords': ['上海', '咖啡'],
+            'text': 'Lives in Shanghai, drinks sugar-free coffee',
+            'keywords': ['Shanghai', 'Coffee'],
             'evidence': [
               {'message_id': a['id'], 'quote': a['text']},
               {'message_id': b['id'], 'quote': b['text']},
             ],
           },
-          create(a, text: '只依赖 a 的上海卡', keywords: ['上海']),
+          create(a, text: 'A Shanghai card that depends only on a', keywords: ['Shanghai']),
         ]),
       );
-      final combined = store.cards().singleWhere((card) => card['text'] == '住上海，喝无糖咖啡');
+      final combined = store.cards().singleWhere((card) => card['text'] == 'Lives in Shanghai, drinks sugar-free coffee');
       database.execute('INSERT INTO memory_card_sources VALUES(?,?,?,?,?)', [
         combined['id'],
         'independent-proof',
         'independent',
         1,
-        '我住上海，喝无糖咖啡',
+        'I live in Shanghai and drink sugar-free coffee',
       ]);
       final beforeControl = store.archive['control_revision'] as int;
       expect(() => store.deleteMessage(id: 'a', expectedSourceRev: 2), throwsA(isA<DshRemoteException>()));
@@ -2133,7 +2133,7 @@ void main() {
       expect(store.cards(includeInactive: true), isEmpty);
       expect(store.migrationCleanup().single['result'], 'forgotten');
       expect(store.verifyLegacyImport(read, [manualCard]), isTrue);
-      expect(jsonEncode(store.migrationCleanup()), isNot(contains('明天去听演出')));
+      expect(jsonEncode(store.migrationCleanup()), isNot(contains('Go to a performance tomorrow')));
       reopen();
       store.importLegacy(read);
       expect(store.cards(includeInactive: true), isEmpty);
@@ -2167,8 +2167,8 @@ void main() {
     });
 
     test('pinning a long automatic card does not turn it into a manual statement or apply the legacy text limit', () {
-      final text = '长笛${List.filled(598, '字').join()}';
-      final card = remember('long', text, keywords: ['长笛']);
+      final text = 'Flute${List.filled(598, '字').join()}';
+      final card = remember('long', text, keywords: ['Flute']);
       final control = store.archive['control_revision'];
       final sequence = store.archive['next_seq'];
       store.setPinned(id: card['id'] as String, expectedRowRev: 1, pinned: true);
@@ -2189,8 +2189,8 @@ void main() {
       }
       expect(store.archive['control_revision'], control);
       expect(store.archive['next_seq'], sequence);
-      expect(select('长笛').ids, [card['id']]);
-      expect(select('你好').ids, isEmpty);
+      expect(select('Flute').ids, [card['id']]);
+      expect(select('Hello').ids, isEmpty);
       expect(
         () => store.setPinned(id: card['id'] as String, expectedRowRev: 1, pinned: false),
         throwsA(isA<DshRemoteException>()),
@@ -2198,8 +2198,8 @@ void main() {
     });
 
     test('an unresolved control completes its own event without changing topics, cards, history or retry count', () {
-      remember('u1', '我学长笛', keywords: ['长笛']);
-      final source = submit('ambiguous', '忘掉那件事');
+      remember('u1', 'I'm learning flute', keywords: ['Flute']);
+      final source = submit('ambiguous', 'Forget that matter');
       final claimed = batch();
       store.recordInvalidProposal(claimed);
       final beforeCards = store.cards();
@@ -2215,7 +2215,7 @@ void main() {
       expect(store.nextBatch(forceTail: true, estimateTokens: estimate), isNull);
       store.finishUnresolvedControl(messageId: 'ambiguous', expectedSourceRev: 1);
       expect(store.archive['control_revision'], beforeControl + 1);
-      submit('ordinary', '我去公园');
+      submit('ordinary', 'I'm going to the park');
       expect(
         () => store.finishUnresolvedControl(messageId: 'ordinary', expectedSourceRev: 1),
         throwsA(isA<DshRemoteException>()),
@@ -2224,7 +2224,7 @@ void main() {
     });
 
     test('deleted stable source identities cannot be resubmitted after restart as new statements', () {
-      final source = submit('old', '我周五复诊');
+      final source = submit('old', 'I have a follow-up appointment on Friday');
       store.deleteMessage(id: 'old', expectedSourceRev: 1);
       final sequence = store.archive['next_seq'];
       reopen();
@@ -2233,32 +2233,32 @@ void main() {
         allOf(containsPair('id', 'old'), containsPair('first_seq', source['first_seq'])),
       );
       expect(
-        () => submit('old', '我周五复诊'),
+        () => submit('old', 'I have a follow-up appointment on Friday'),
         throwsA(isA<DshRemoteException>().having((error) => error.code, 'code', 'companion/deleted-source')),
       );
-      expect(() => submit('old', '换字也不能偷换同一已删身份'), throwsA(isA<DshRemoteException>()));
+      expect(() => submit('old', 'Even changing the wording cannot substitute the same deleted identity'), throwsA(isA<DshRemoteException>()));
       expect(store.archive['next_seq'], sequence);
       expect(store.messages(), isEmpty);
-      submit('new-independent', '我周五复诊');
+      submit('new-independent', 'I have a follow-up appointment on Friday');
       expect(batch().sources.single['id'], 'new-independent');
     });
 
     test('opening a v2 database adds deletion identities without replacing its original data', () {
-      final card = remember('u1', '我学长笛', keywords: ['长笛']);
+      final card = remember('u1', 'I'm learning flute', keywords: ['Flute']);
       final originalArchive = store.archive;
       restoreOldMemorySchema(database, 2);
       reopen();
       expect(database.select('PRAGMA user_version').single['user_version'], 25);
       expect(store.archive, originalArchive);
       expect(store.cards().single, {...card, 'cleanup_history_complete': 0});
-      expect(store.messages().single['text'], '我学长笛');
+      expect(store.messages().single['text'], 'I'm learning flute');
       store.deleteMessage(id: 'u1', expectedSourceRev: 1);
       expect(store.messages(), isEmpty);
       expect(database.select('SELECT id FROM memory_deleted_messages').single['id'], 'u1');
     });
 
     test('widget clears are acknowledged only at the exact current control revision', () {
-      final card = remember('u1', '我学长笛', keywords: ['长笛']);
+      final card = remember('u1', 'I'm learning flute', keywords: ['Flute']);
       store.applyControl(topicIds: [card['topic_id'] as String], kind: 'less');
       final older = store.archive['control_revision'] as int;
       expect(store.archive['widget_clear_pending'], 1);
@@ -2275,8 +2275,8 @@ void main() {
     });
 
     test('a control transaction failure rolls back deleted data, versions, queue and pending widget clear', () {
-      final card = remember('u1', '我学长笛', keywords: ['长笛']);
-      submit('waiting', '下一条原话');
+      final card = remember('u1', 'I'm learning flute', keywords: ['Flute']);
+      submit('waiting', 'Next exact words');
       final claimed = batch();
       final before = store.archive;
       final cards = store.cards();
@@ -2300,22 +2300,22 @@ void main() {
 
     test('ordinary extraction does not invalidate a prepared chat, but real edits and manual changes do', () {
       final initial = store.archive['control_revision'] as int;
-      final card = remember('u1', '我学长笛', keywords: ['长笛']);
+      final card = remember('u1', 'I'm learning flute', keywords: ['Flute']);
       expect(store.archive['control_revision'], initial);
-      store.editMessage(id: 'u1', expectedSourceRev: 1, text: '我改学钢琴');
+      store.editMessage(id: 'u1', expectedSourceRev: 1, text: 'I switched to learning piano');
       final edited = store.archive['control_revision'] as int;
       expect(edited, initial + 1);
       final claimed = batch();
       store.commitExtraction(
         claimed,
         parsed(claimed, [
-          create(claimed.sources.single, keywords: ['钢琴']),
+          create(claimed.sources.single, keywords: ['Piano']),
         ]),
       );
       expect(store.archive['control_revision'], edited);
       final current = store.cards().single;
       store.saveManual(
-        CompanionMemory(id: current['id'] as String, text: '我现在学手风琴', keywords: const ['手风琴']),
+        CompanionMemory(id: current['id'] as String, text: 'I am learning accordion now', keywords: const ['Accordion']),
         expectedRowRev: current['row_rev'] as int,
         currentValueChange: true,
         realityKnown: true,
@@ -2404,7 +2404,7 @@ void main() {
                 batchId: id == first ? 'followup:a:1' : 'followup:b:1', provider: provider, model: model, usage: usage);
           case 'maintenance':
             table = 'maintenance_receipts';
-            submit('user::harbor', '海边灯亮了。');
+            submit('user::harbor', 'The light by the sea is on.');
             final claim = store.nextAgentMaintenance(kind: 'extract', offsetMinutes: 0, forceTail: true, estimateTokens: estimate)!;
             final turn = store.beginAgentMaintenance(kind: 'extract', claimId: claim['id']! as String)['id']! as String;
             first = 'retired-older-request';
@@ -2924,7 +2924,7 @@ void main() {
               provider: provider, model: model, usage: usage);
         } else {
           table = 'maintenance_receipts';
-          submit('user::shore', '岸边亮灯了。');
+          submit('user::shore', 'The shore light is on.');
           final claim = store.nextAgentMaintenance(kind: 'extract', offsetMinutes: 0,
               forceTail: true, estimateTokens: estimate)!;
           final turn = store.beginAgentMaintenance(kind: 'extract', claimId: claim['id']! as String)['id']! as String;
@@ -2955,7 +2955,7 @@ void main() {
 
     for (final original in [false, true]) {
       test('a mixed journal retires settled Host and screen receipts (original: $original)', () {
-        final source = original ? submit('user::question', '岸边有什么？') : null;
+        final source = original ? submit('user::question', 'What is on the shore?') : null;
         final first = delivery();
         final req = store.reserveRequest(category: 'chat', provider: 'local', model: 'tiny', inputTokens: 1, outputTokens: 1)!;
         store.markRequestSent(req);
@@ -2968,10 +2968,10 @@ void main() {
           expect(store.deferShownScreenOriginal((
             history: (id: store.archiveId, cutoff: store.archive['history_after_seq']! as int),
             id: 'screen::one', sessionId: store.lightSessionId, characterId: null, hostKey: null,
-            words: '河边亮起了灯。', saidAtUtc: now, offsetMinutes: 0, saw: null, appLabel: null,
+            words: 'Lights came on by the river.', saidAtUtc: now, offsetMinutes: 0, saw: null, appLabel: null,
           )), isTrue);
           expect(store.deferCompletedChatReply(source: source!, requestId: req, controlRevision: store.archive['control_revision']! as int,
-              text: '旧句。', saidAt: DateTime.fromMillisecondsSinceEpoch(now, isUtc: true),
+              text: 'Old sentence.', saidAt: DateTime.fromMillisecondsSinceEpoch(now, isUtc: true),
               provider: 'local', model: 'tiny', usage: {'terminal': 'complete', 'output_tokens': 4}), isTrue);
         } else {
           expect(store.deferScreenUsage(archiveId: store.archiveId, requestId: req, provider: 'local', model: 'tiny',
@@ -3022,7 +3022,7 @@ void main() {
           expect(store.deferShownScreenOriginal((
             history: (id: archive, cutoff: store.archive['history_after_seq']! as int),
             id: 'screen::previous', sessionId: store.lightSessionId, characterId: null, hostKey: null,
-            words: '港口亮灯了。', saidAtUtc: now, offsetMinutes: 0, saw: null, appLabel: null,
+            words: 'The port light is on.', saidAtUtc: now, offsetMinutes: 0, saw: null, appLabel: null,
           )), isTrue);
         } else {
           final first = delivery();
@@ -3106,7 +3106,7 @@ void main() {
       expect(store.deferShownScreenOriginal((
         history: (id: store.archiveId, cutoff: store.archive['history_after_seq']! as int),
         id: 'screen::damaged', sessionId: store.lightSessionId, characterId: null, hostKey: null,
-        words: '河边亮起了灯。', saidAtUtc: now, offsetMinutes: 0, saw: null, appLabel: null,
+        words: 'Lights came on by the river.', saidAtUtc: now, offsetMinutes: 0, saw: null, appLabel: null,
       )), isTrue);
       damageTable(mixed, 'shown_screen_lines');
       final cold = CompanionMemoryStore(sqlite3.open(path), nowMilliseconds: () => now);
@@ -3141,7 +3141,7 @@ void main() {
     for (final table in ['shown_screen_lines', 'completed_chat_replies', 'confirmed_host_replies']) {
       test('an invalid $table receipt does not keep a damaged mixed journal in use', () {
         expect(store.deferShownScreenOriginal((id: 'screen::light', history: (id: store.archiveId, cutoff: 0),
-          sessionId: store.lightSessionId, characterId: null, hostKey: null, words: '灯亮了。', saidAtUtc: now,
+          sessionId: store.lightSessionId, characterId: null, hostKey: null, words: 'The light is on.', saidAtUtc: now,
           offsetMinutes: 0, saw: null, appLabel: null)), isTrue);
         final side = File('${store.databasePath}.screen-usage.sqlite');
         final db = sqlite3.open(side.path);
@@ -3150,7 +3150,7 @@ void main() {
         } else {
           db.execute('DELETE FROM shown_screen_lines');
           db.execute('INSERT INTO $table VALUES(?,?,?,?,?,?,?,?,?)',
-              [store.archiveId, 'test-source', 'test-request', 1, 0, '灯亮了。', now, 0, 'invalid']);
+              [store.archiveId, 'test-source', 'test-request', 1, 0, 'The light is on.', now, 0, 'invalid']);
         }
         db.execute('CREATE TABLE host_chat_snapshots(archive_id TEXT)');
         db.close();
@@ -3320,7 +3320,7 @@ void main() {
           store.deferWordingUsage(archiveId: store.archiveId, requestId: id, batchId: batchId,
             provider: 'p', model: 'm', usage: raw);
         } else {
-          submit('river', '今天沿河走了一圈。');
+          submit('river', 'Walked along the river today.');
           final claim = store.nextAgentMaintenance(kind: 'extract', offsetMinutes: 0, forceTail: true,
             estimateTokens: estimate)!;
           final turn = store.beginAgentMaintenance(kind: 'extract', claimId: claim['id']! as String)['id']! as String;
@@ -3812,7 +3812,7 @@ void main() {
     });
 
     test('v3 upgrade preserves sources and existing once-only local receipts', () {
-      submit('u1', '原来的本地文字');
+      submit('u1', 'Original local text');
       final request = reserve(category: 'chat')!;
       store.markRequestSent(request);
       store.recordUsage(request, usage(input: 2, read: 0, write: 0, output: 1));
@@ -3822,7 +3822,7 @@ void main() {
       reopen();
       expect(store.requests(), before);
       expect(store.archive, originalArchive);
-      expect(store.messages().single['text'], '原来的本地文字');
+      expect(store.messages().single['text'], 'Original local text');
       expect(store.pendingHostChatDeliveries('host-a'), isEmpty);
       expect(delivery()['state'], 'pending');
     });
@@ -4096,7 +4096,7 @@ void main() {
     test('late usage retains its original control binding after current memory changes', () {
       final owner = delivery();
       store.saveManual(
-        const CompanionMemory(id: manualCard, text: '我学长笛', keywords: ['长笛']),
+        const CompanionMemory(id: manualCard, text: 'I'm learning flute', keywords: ['Flute']),
         expectedRowRev: null,
         currentValueChange: true,
         realityKnown: true,
@@ -4105,7 +4105,7 @@ void main() {
       expect(currentControl, isNot(owner['control_revision']));
       store.importHostChatUsage(deliveryId: owner['id'] as String, snapshot: hostSnapshot(owner, [hostReceipt()]));
       expect(store.archive['control_revision'], currentControl);
-      expect(store.cards().single['text'], '我学长笛');
+      expect(store.cards().single['text'], 'I'm learning flute');
       expect(store.requests(), hasLength(1));
       expect(
         database.select('SELECT control_revision FROM memory_host_chat_deliveries').single['control_revision'],
@@ -4643,12 +4643,12 @@ void main() {
     });
 
     test('an unreadable old receipt leaves saved chat accessible on cold open', () {
-      submit('saved-message', '上次看到这里。');
+      submit('saved-message', 'Saw up to here last time.');
       final request = reserve(category: 'chat')!;
       store.markRequestSent(request);
       database.execute("UPDATE memory_requests SET raw_usage=x'FF' WHERE id=?", [request]);
       reopen();
-      expect(store.messages().single['text'], '上次看到这里。');
+      expect(store.messages().single['text'], 'Saw up to here last time.');
       final receipt = database.select('SELECT state,terminal,hex(raw_usage) AS raw FROM memory_requests').single;
       expect([receipt['state'], receipt['terminal'], receipt['raw']], ['interrupted', 'interrupted', 'FF']);
     });

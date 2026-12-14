@@ -1,4 +1,4 @@
-// 酒馆设置 › 工具: whether characters may roll dice and keep memories, and whether a memory is asked about first. The
+// Tavern settings › Tools: whether characters may roll dice and keep memories, and whether a memory is asked about first. The
 // engine's own scope setting, read back after each change: what is shown is
 // what it has, also when a change failed after it was taken.
 
@@ -52,7 +52,7 @@ class TavernToolPolicyGroup extends ConsumerWidget {
     final remember = scope['rememberAllow'] == true;
     final mode = scope['rememberMode'] == 'auto' ? 'auto' : 'ask';
     // No mode chosen yet: turning memories on asks first, until the player
-    // picks 自动 themselves.
+    // picks themselves automatically.
     final rememberRaw = switch (policy.configuredGlobal['raw']) {
       {'remember': final Map<String, Object?> r} => r,
       _ => const <String, Object?>{},

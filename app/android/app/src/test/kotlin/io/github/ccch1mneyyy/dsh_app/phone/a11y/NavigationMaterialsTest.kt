@@ -47,7 +47,7 @@ class NavigationMaterialsTest {
         assertNull(NavigationMaterials.project(full, emptyMap()) { null })
     }
     @Test fun matchingUnicodeResourceExportsOnlyTheKeyAndBoolean() {
-        val value = "公开🔎导航"
+        val value = "Public 🔎 Navigation"
         val rows = checkNotNull(NavigationMaterials.project(node("nav_more", 1, desc = value),
             mapOf("nav_more" to value)) { listOf(16) })
         assertEquals("more", rows.single()["labelResourceKey"])

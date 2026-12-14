@@ -1,4 +1,4 @@
-// 扫码配对电脑 on HarmonyOS: the box opens the system scan page through
+// Scan code to pair computer on HarmonyOS: the box opens the system scan page through
 // dsh/app.scanQrCode instead of a camera (the native side is
 // tooling/ohos/tests/scan-channel.test.mjs). Android camera coverage is
 // device-level; pairing_test.dart covers the shared pairing flow.
@@ -49,11 +49,11 @@ void main() {
 
   testWidgets('HarmonyOS: the box opens the system scan page and reports its text', (tester) async {
     await tester.pumpWidget(app('ohos'));
-    expect(find.text('从相册识别'), findsNothing, reason: 'the system scan page has its own album entry');
-    expect(find.text('用系统扫码，也支持从相册选截图'), findsOneWidget);
+    expect(find.text('Recognize from album'), findsNothing, reason: 'the system scan page has its own album entry');
+    expect(find.text('Use system scanning; screenshots from album are also supported'), findsOneWidget);
     expect(calls, isEmpty, reason: 'nothing opens before the tap');
 
-    await tester.tap(find.text('扫码'));
+    await tester.tap(find.text('Scan'));
     await tester.pumpAndSettle();
     expect(calls, ['scanQrCode']);
     expect(reported, [_code]);
@@ -63,15 +63,15 @@ void main() {
   testWidgets('HarmonyOS: closing the scan page does nothing', (tester) async {
     answer = () async => null;
     await tester.pumpWidget(app('ohos'));
-    await tester.tap(find.text('扫码'));
+    await tester.tap(find.text('Scan'));
     await tester.pumpAndSettle();
     expect(calls, ['scanQrCode']);
     expect(reported, isEmpty);
-    expect(find.textContaining('扫码器不可用'), findsNothing);
-    expect(find.text('用系统扫码，也支持从相册选截图'), findsOneWidget);
+    expect(find.textContaining('Scanner unavailable'), findsNothing);
+    expect(find.text('Use system scanning; screenshots from album are also supported'), findsOneWidget);
     // Ready for another try.
     answer = () async => _code;
-    await tester.tap(find.text('扫码'));
+    await tester.tap(find.text('Scan'));
     await tester.pumpAndSettle();
     expect(reported, [_code]);
     await leave(tester);
@@ -81,16 +81,16 @@ void main() {
     testWidgets('HarmonyOS: "$code" points to the pairing link, and a retry clears it', (tester) async {
       answer = () async => throw PlatformException(code: code, message: 'native text');
       await tester.pumpWidget(app('ohos'));
-      await tester.tap(find.text('扫码'));
+      await tester.tap(find.text('Scan'));
       await tester.pumpAndSettle();
       expect(reported, isEmpty);
-      expect(find.text('扫码器不可用，可以粘贴配对链接继续'), findsOneWidget);
+      expect(find.text('Scanner unavailable; you can paste the pairing link to continue'), findsOneWidget);
       expect(find.text('native text'), findsNothing);
 
       answer = () async => _code;
-      await tester.tap(find.text('扫码'));
+      await tester.tap(find.text('Scan'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('扫码器不可用'), findsNothing);
+      expect(find.textContaining('Scanner unavailable'), findsNothing);
       expect(reported, [_code]);
       await leave(tester);
     });
@@ -100,9 +100,9 @@ void main() {
     // What the channel answers when no native handler knows the method.
     answer = () async => throw MissingPluginException();
     await tester.pumpWidget(app('ohos'));
-    await tester.tap(find.text('扫码'));
+    await tester.tap(find.text('Scan'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('扫码器不可用'), findsOneWidget);
+    expect(find.textContaining('Scanner unavailable'), findsOneWidget);
     expect(reported, isEmpty);
     await leave(tester);
   });
@@ -110,9 +110,9 @@ void main() {
   testWidgets('HarmonyOS: an already open scan page ("busy") is not a failure', (tester) async {
     answer = () async => throw PlatformException(code: 'busy');
     await tester.pumpWidget(app('ohos'));
-    await tester.tap(find.text('扫码'));
+    await tester.tap(find.text('Scan'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('扫码器不可用'), findsNothing);
+    expect(find.textContaining('Scanner unavailable'), findsNothing);
     expect(reported, isEmpty);
     await leave(tester);
   });
@@ -121,9 +121,9 @@ void main() {
     final pending = Completer<Object?>();
     answer = () => pending.future;
     await tester.pumpWidget(app('ohos'));
-    await tester.tap(find.text('扫码'));
+    await tester.tap(find.text('Scan'));
     await tester.pump();
-    await tester.tap(find.text('扫码'));
+    await tester.tap(find.text('Scan'));
     await tester.pump();
     expect(calls, ['scanQrCode']);
 

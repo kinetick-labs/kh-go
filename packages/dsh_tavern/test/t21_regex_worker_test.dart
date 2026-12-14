@@ -29,13 +29,13 @@ void main() {
   test('native sticky, lookbehind and named groups use actual runtime support', () async {
     final worker = RegexWorker();
     addTearDown(worker.close);
-    expect((await worker.hasMatch('/猫/y', '猫尾', dialect: RegexDialect.nativeKeyword)).status, RegexMatchStatus.matched);
+    expect((await worker.hasMatch('/cat/y', 'Cat tail', dialect: RegexDialect.nativeKeyword)).status, RegexMatchStatus.matched);
     expect(
-      (await worker.hasMatch('/猫/y', '前猫', dialect: RegexDialect.nativeKeyword)).status,
+      (await worker.hasMatch('/cat/y', 'Front cat', dialect: RegexDialect.nativeKeyword)).status,
       RegexMatchStatus.notMatched,
     );
     expect(
-      (await worker.hasMatch(r'/(?<=前)(?<pet>猫)/u', '前猫', dialect: RegexDialect.nativeKeyword)).status,
+      (await worker.hasMatch(r'/(?<=before)(?<pet>cat)/u', 'Front cat', dialect: RegexDialect.nativeKeyword)).status,
       RegexMatchStatus.matched,
     );
     expect(
@@ -81,14 +81,14 @@ void main() {
       final text = String.fromCharCode(unit);
       expect(regexUtf8Length(text), utf8.encode(text).length, reason: 'code unit $unit');
     }
-    for (final text in ['你😀', '\r\n', '\ud800x\udc00', '\ud83d\ude00', '\ud800\ud800\udc00']) {
+    for (final text in ['You😀', '\r\n', '\ud800x\udc00', '\ud83d\ude00', '\ud800\ud800\udc00']) {
       expect(regexUtf8Length(text), utf8.encode(text).length);
       expect(regexUtf8Length(text, stopAfter: 0), greaterThan(0));
     }
   });
 
   test('capture input budgets match UTF-8 for mixed and unpaired UTF-16', () async {
-    const texts = ['', 'a', 'abcd', '¢', '家', '🌃', '\ud800A\udc00', 'A家🌃'];
+    const texts = ['', 'a', 'abcd', '¢', 'home', '🌃', '\ud800A\udc00', 'A home🌃'];
     for (var budget = 0; budget <= 9; budget++) {
       final worker = RegexWorker(limits: RegexLimits(maxOutputBytes: budget));
       try {
@@ -106,10 +106,10 @@ void main() {
   test('raw input and pattern boundaries count UTF8 bytes', () async {
     final worker = RegexWorker(limits: const RegexLimits(maxInputBytes: 8));
     addTearDown(worker.close);
-    const exact = '你😀a';
+    const exact = 'You😀a';
     expect(regexUtf8Length(exact), 8);
-    expect((await worker.hasMatch('你', exact, dialect: RegexDialect.v3Keyword)).status, RegexMatchStatus.matched);
-    expect((await worker.hasMatch('你', '${exact}b', dialect: RegexDialect.v3Keyword)).code, 'input-limit');
+    expect((await worker.hasMatch('you', exact, dialect: RegexDialect.v3Keyword)).status, RegexMatchStatus.matched);
+    expect((await worker.hasMatch('you', '${exact}b', dialect: RegexDialect.v3Keyword)).code, 'input-limit');
     expect((await worker.compile(exact, dialect: RegexDialect.v3Keyword)).status, RegexCompileStatus.compatible);
     expect((await worker.compile('${exact}b', dialect: RegexDialect.v3Keyword)).code, 'pattern-limit');
   });

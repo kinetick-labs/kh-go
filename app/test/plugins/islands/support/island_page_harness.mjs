@@ -1,6 +1,6 @@
 // Runs assets/islands/island.js for a navigated island (a conversation view,
 // a sidebar panel, a settings section, a right pane tab, a Cordis view) against a model of
-// DSH Web 0.2.1-rc.4's page (node, no DOM library) and prints what the
+// KH Go Web 0.2.1-rc.4's page (node, no DOM library) and prints what the
 // island said and did, as JSON. Used by
 // test/plugins/islands/island_view_target_test.dart and
 // island_names_test.dart.
@@ -10,12 +10,12 @@
 // The model follows rc.4's client sources (the runtime rootfs, r12):
 //   view      `[data-conversation-tabs]` (role=tablist) of `button[role=tab]`,
 //             label in a `span`, no id; the More button (aria-label
-//             「更多会话视图」) beside it opens a `role=menu` portal of
+//             "More conversation views") beside it opens a `role=menu` portal of
 //             `button[role=menuitem]` rows. Picking stores the view's id in
 //             the conversation's state (`setView`), persisted at once to
 //             localStorage `dsh.conversation.<session>`; the
 //             `conversation.view` slot draws the view stored there, else Chat.
-//   panel     the sidebar's one `nav` (「全局面板」) of rows
+//   panel the sidebar's one `nav` ( "Global Panel") of rows
 //             `button[aria-label=<label>][aria-current=page]`, no id; picking
 //             sets the layout's active panel (memory only) and `main` draws
 //             it, else the conversation (key "conversation").
@@ -400,7 +400,7 @@ if (target === 'view') {
   }
   const overflow = views.filter((x) => x.menu);
   if (overflow.length) {
-    const more = button({ 'aria-label': '更多会话视图', 'aria-haspopup': 'menu' }, undefined, 'more', () => {
+    const more = button({ 'aria-label': 'More conversation views', 'aria-haspopup': 'menu' }, undefined, 'more', () => {
       if (body.querySelector('[role="menu"]')) return;
       const menu = new El('div', { role: 'menu' });
       for (const v of overflow) {
@@ -443,7 +443,7 @@ if (target === 'view') {
 
 if (target === 'panel') {
   let activePanel = s.active ?? null;
-  const nav = new El('nav', { 'aria-label': '全局面板' });
+  const nav = new El('nav', { 'aria-label': 'Global panel' });
   const sessions = new El('div', { class: 'workspaces' });
   sidebar.append(nav, sessions);
   const rows = (s.panels || []).map((p) => {
@@ -515,7 +515,7 @@ if (target === 'settings') {
       const options = new El('div', { class: 'options' });
       slot = outlet('settings.section');
       options.append(slot);
-      content.append(button({}, '关闭', 'close', () => {}, true), options);
+      content.append(button({}, 'Close', 'close', () => {}, true), options);
       dialog.append(nav, content);
       body.append(dialog);
       render();
@@ -550,7 +550,7 @@ if (target === 'rightbar') {
   persist();
   const change = () => { persist(); later(render); };
 
-  const expand = button({ 'aria-label': '打开右侧边栏' }, undefined, 'expand', () => {
+  const expand = button({ 'aria-label': 'Open right sidebar' }, undefined, 'expand', () => {
     layout.expanded = true;
     // An expansion of an empty column seeds it with the guide.
     if (layout.nodes.pane1.tabs.length === 0) addTab('pane1', 'guide');
@@ -596,7 +596,7 @@ if (target === 'rightbar') {
         strip.append(title);
       }
       if (paneId === 'pane1') {
-        strip.append(button({ 'aria-label': '新标签页' }, undefined, 'new tab', () => {
+        strip.append(button({ 'aria-label': 'New tab' }, undefined, 'new tab', () => {
           addTab('pane1', 'guide');
           layout.activePaneId = 'pane1';
           change();
@@ -737,9 +737,9 @@ window.__dshGoIsland.init({
   mask: false,
   pad: [16, 12],
   labels: {
-    moreViews: ['更多会话视图', 'More conversation views'],
-    openRightbar: ['打开右侧边栏', 'Open right sidebar'],
-    newTab: ['新标签页', 'New tab'],
+    moreViews: ['More conversation views', 'More conversation views'],
+    openRightbar: ['Open right sidebar', 'Open right sidebar'],
+    newTab: ['New tab', 'New tab'],
   },
   load: 1,
   bootMs: 9000,

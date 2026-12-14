@@ -1,9 +1,9 @@
-// 启动画面的默认动画（app/lib/launch/launch_state.dart）。首帧要原样画出系统启动页：
-// module.json5 的 startWindowIcon 按实际大小居中（launch-page-config.md），底色是
-// startWindowBackground。系统启动页自己淡出（200 ms），没有 Android 12+ 的交接。图标总是这一张，
-// 系统不能换启动页图标，选了备用图标也一样。自定义启动画面在鸿蒙上隐藏。
-// start_icon 是 648 px（图块 540 px）：系统按实际像素画，3.375 倍的手机上约 160 vp，和安卓启动页的
-// 160 dp 一样大；原来的 192 px 在 HBN-AL00 上只有约 47 vp。
+// Default animation of the launch screen (app/lib/launch/launch_state.dart). The first frame must draw the system launch screen exactly as it is:
+// module.json5's startWindowIcon is centered at actual size (launch-page-config.md), and the background color is
+// startWindowBackground. The system splash fades out by itself (200 ms); there is no Android 12+ handoff. The icon is always this one,
+// The system can't change the launch screen icon; selecting an alternate icon doesn't help. Custom splash screens are hidden on HarmonyOS.
+// start_icon is 648 px (tile 540 px): the system draws at actual pixels, about 160 vp on a 3.375x phone, and the Android splash's
+// same size as 160 dp; the original 192 px was only about 47 vp on HBN-AL00.
 import deviceInfo from '@ohos.deviceInfo';
 import hilog from '@ohos.hilog';
 import image from '@ohos.multimedia.image';
@@ -24,7 +24,7 @@ export default class LaunchPlugin implements FlutterPlugin, MethodCallHandler {
   private manager?: resourceManager.ResourceManager;
   private readonly wait: number;
 
-  // main() 等着 begin 的回答才画第一帧：读不到图标时宁可没有启动画面。
+  // main() waits for begin's answer before drawing the first frame: if the icon can't be read, better to have no splash screen.
   constructor(wait: number = 600) { this.wait = wait; }
 
   getUniqueClassName(): string { return 'DshLaunchPlugin'; }
@@ -62,8 +62,8 @@ export default class LaunchPlugin implements FlutterPlugin, MethodCallHandler {
         reply.set('background', background);
         reply.set('backgroundBottom', background);
         reply.set('dark', manager.getConfigurationSync().colorMode === resourceManager.ColorMode.DARK);
-        // 引擎和 App 同进程，由 Dart 启动；已在跑的只有进程活过上一个窗口的情况。关了自动启动时
-        // 动画也会播完（最多 1.36 s）才收，这里读不到那个设置。
+        // The engine and app are in the same process, started by Dart; the only case where one is already running is when the process survived the previous window. When auto-start is off
+        // The animation also plays to the end (at most 1.36 s) before collapsing; that setting can't be read here.
         reply.set('coldEngine', nativeHostState().phase !== 'running');
         // The app's own first ~0.7 s stalls frames here; the motion waits for it (launch_state.dart).
         reply.set('motionAfterReady', true);

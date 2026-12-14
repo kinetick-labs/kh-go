@@ -15,7 +15,7 @@ import tempfile
 parser = argparse.ArgumentParser()
 parser.add_argument('--node', required=True)
 parser.add_argument('--linked', required=True)
-parser.add_argument('--prefix', required=True, help='Private, OHOS-patched DSH prefix')
+parser.add_argument('--prefix', required=True, help='Private, OHOS-patched KH Go prefix')
 parser.add_argument('--suite', choices=['client', 'oracle', 'semantics', 'worker'], required=True)
 parser.add_argument('--mode', choices=['jit', 'strict'], required=True)
 parser.add_argument('--record-native', action='store_true')

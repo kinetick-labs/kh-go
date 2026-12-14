@@ -13,7 +13,7 @@ if (isMainThread) {
   const oracle = JSON.parse(await fs.readFile(cfg.oracle, 'utf8'));
   const BEFORE = 'FIRST\n', AFTER = 'SECOND\n';
   const report = { schema: 1, started: new Date().toISOString(), mode: 'after-only',
-    scope: 'Real DSH sole preload, in-memory SessionStore/Session, registered ToolRuntime/default read/write, Sandbox/Local and paired Native. Agent carrier, SDK chooser/Preferences and host carrier are fixtures. Not full Host/preset activation, model, Flutter, phone or VM.',
+    scope: 'Real KH Go sole preload, in-memory SessionStore/Session, registered ToolRuntime/default read/write, Sandbox/Local and paired Native. Agent carrier, SDK chooser/Preferences and host carrier are fixtures. Not full Host/preset activation, model, Flutter, phone or VM.',
     cases: oracle.cases.map(row => ({ ...row, status: 'BLOCKED_NOT_RUN', pass: false, targetEntered: false, cleanupErrors: [] })),
     observations: [], modules: [], cleanupErrors: [], runtimeVersion: null, privateProbeObserved: false };
   const require = createRequire(join(cfg.payload, 'package.json'));

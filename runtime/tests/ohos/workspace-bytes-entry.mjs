@@ -20,9 +20,9 @@ if (isMainThread) {
   const range = Object.freeze({ offset: 2, length: 6 });
   const report = {
     schema: 1,
-    scope: 'Actual DSH bin/sole preload; real WorkspaceFiles.stat then readBytes(range), registered workspaceFileScope resolver, in-memory SessionStore/Session, SandboxedFileSystem and read-only policy. SDK chooser/Preferences fixtures. No full Host/RPC, Dart, UI, persistent Session, device, whole-file readBytes, multiple windows or extra scenarios.',
+    scope: 'Actual KH Go bin/sole preload; real WorkspaceFiles.stat then readBytes(range), registered workspaceFileScope resolver, in-memory SessionStore/Session, SandboxedFileSystem and read-only policy. SDK chooser/Preferences fixtures. No full Host/RPC, Dart, UI, persistent Session, device, whole-file readBytes, multiple windows or extra scenarios.',
     started: new Date().toISOString(),
-    fixedOracle: { filename, utf8Text: 'AB中文CD\n', wholeHex, wholeBytes: 11,
+    fixedOracle: { filename, utf8Text: 'ABChineseCD\n', wholeHex, wholeBytes: 11,
       range, dataHex: windowHex, data: windowBytes, dataBytes: 6, eof: false, mode: 0o600 },
     cases: names.map(name => ({ name, status: 'BLOCKED', pass: false,
       preludePassed: false, targetCallStarted: false, targetEntered: false,
@@ -43,7 +43,7 @@ if (isMainThread) {
   const metadata = info => ({ dev: info.dev, ino: info.ino, mode: info.mode & 0o777 });
   async function prepareOwned(root) {
     assert.deepEqual(await fs.readdir(root), []);
-    const bytes = Buffer.from('AB中文CD\n', 'utf8');
+    const bytes = Buffer.from('ABChineseCD\n', 'utf8');
     assert.equal(bytes.length, 11);
     assert.equal(bytes.toString('hex'), wholeHex);
     await fs.writeFile(join(root, filename), bytes, { flag: 'wx', mode: 0o600 });

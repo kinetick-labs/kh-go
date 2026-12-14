@@ -12,7 +12,7 @@ class _FrameText {
     tickLabels = [for (final label in dshUiAxisLabels(ticks)) styles.text(label, styles.tick)];
     labelWidth = tickLabels.fold<double>(0, (w, p) => math.max(w, p.width));
     // l10n:keep font height measurement sample
-    categoryHeight = styles.text('国', styles.category).height;
+    categoryHeight = styles.text('country', styles.category).height;
     names = categories;
     this.categories = [for (final c in categories) styles.text(c, styles.category)];
     widest = this.categories.fold<double>(0, (w, p) => math.max(w, p.width));

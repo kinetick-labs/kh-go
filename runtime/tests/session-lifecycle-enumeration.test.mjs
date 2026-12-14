@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const prefix=process.env.DSH_TEST_PREFIX??process.env.DSH_PREFIX;
-const options={skip:!prefix&&'prepared DSH prefix required'};
+const options={skip:!prefix&&'prepared KH Go prefix required'};
 async function api(){
  const load=n=>import(pathToFileURL(resolve(prefix,'node_modules/@deepseek-ai',n,'lib/index.js')));
  const [{Context},{buildSessionHeader},jsonl]=await Promise.all(['cordis','dsh-session','dsh-session-persistence-jsonl'].map(load));

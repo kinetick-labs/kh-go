@@ -6,20 +6,20 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('repeated redraws vary the writing brief without requiring more owner information', () async {
-    const base = SocialCard(fishId: 'a', fishName: '茶枝', ownerAlias: '阿青');
+    const base = SocialCard(fishId: 'a', fishName: 'Tea Twig', ownerAlias: 'Ah Qing');
     final systems = <String>[];
     final inputs = <String>{};
     final drafter = ModelSocialCardDrafter(({required system, required input, required maxTokens, cancelled}) async {
       systems.add(system);
       inputs.add(input);
       return jsonEncode({
-        'publicPersona': '捡来的茶梗总要在窗台上排一排。',
-        'tags': ['茶叶'],
-        'greetingLine': '杯底留了半口春天。',
+        'publicPersona': 'The tea stems I picked up always have to be lined up on the windowsill.',
+        'tags': ['Tea Leaf'],
+        'greetingLine': 'Half a sip of spring left at the bottom of the cup.',
       });
     }, () => 'zh_CN');
     for (var variant = 0; variant <= 30; variant++) {
-      await drafter.draft(base: base, persona: '给茶叶分颜色。', variant: variant);
+      await drafter.draft(base: base, persona: 'Sort tea leaves by color.', variant: variant);
     }
     expect(inputs, hasLength(1));
     expect(systems[6], isNot(systems.first));

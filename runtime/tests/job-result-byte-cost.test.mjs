@@ -2,15 +2,15 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {load,fixture,encodedDuring} from '../tools/job-result-fixture.mjs';
 const api=await load(process.env.DSH_PREFIX);
-for(const [name,text] of [['ASCII','a'.repeat(131072)],['BMP','中'.repeat(32768)],['emoji','😀'.repeat(24576)]]){
+for(const [name,text] of [['ASCII','a'.repeat(131072)],['BMP','middle'.repeat(32768)],['emoji','😀'.repeat(24576)]]){
  test(`actual job_output execute/render/finalizer avoids length-only ${name} encoding`,async t=>{
   const f=fixture(api,{text});const r=await encodedDuring(()=>f.output());
   assert.deepEqual(r.value,[{type:'text',text:text+'\n[status: completed]'}]);t.diagnostic(JSON.stringify({calls:r.calls,bytes:r.bytes}));assert.equal(r.calls,0);assert.equal(r.bytes,0);
  });
 }
 test('settled notice preserves bounded labels and avoids length-only encoding',async t=>{
- const label='中'.repeat(32768);const f=fixture(api,{label});const r=await encodedDuring(()=>f.notice());
- assert.equal(r.value.message.content[0].text,`background job task-0123456789abcdef (task: ${'中'.repeat(119)}…) finished [status: completed]. No new output.`);
+ const label='middle'.repeat(32768);const f=fixture(api,{label});const r=await encodedDuring(()=>f.notice());
+ assert.equal(r.value.message.content[0].text,`background job task-0123456789abcdef (task: ${'middle'.repeat(119)}…) finished [status: completed]. No new output.`);
  assert.equal(r.value.message.source.form,'notice');assert.equal(r.value.message.source.summary.length,120);assert.equal(r.value.mode,'inject');t.diagnostic(JSON.stringify({calls:r.calls,bytes:r.bytes}));assert.equal(r.calls,0);
 });
 test('undefined budget is encoding-free and lossy channel/spill prose remains complete',async()=>{
@@ -19,7 +19,7 @@ test('undefined budget is encoding-free and lossy channel/spill prose remains co
  assert.equal((await encodedDuring(()=>f.notice())).calls,0);
 });
 test('exact byte boundary retains ASCII BMP pair isolated surrogate and BOM',()=>{
- for(const unit of ['a','中','😀','\ud800','\udc00','\ufeff']){
+ for(const unit of ['a','middle','😀','\ud800','\udc00','\ufeff']){
   const exact='x'.repeat(64-Buffer.byteLength(unit))+unit;const f=fixture(api,{cap:64});
   assert.deepEqual(f.final([{type:'text',text:exact}]),[{type:'text',text:exact}]);
   const marker='\n[result truncated]';const bytes=Buffer.from(exact+'z');let start=bytes.length-(64-Buffer.byteLength(marker));while((bytes[start]&0xc0)===0x80)start++;

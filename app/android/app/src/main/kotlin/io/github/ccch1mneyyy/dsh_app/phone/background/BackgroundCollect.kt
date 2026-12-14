@@ -39,7 +39,7 @@ internal object BackgroundCollect {
                 nativeTargetMissing: () -> Unit = {}): CollectResult {
         if (!allowed()) return CollectResult(emptyList(), 0, PhoneTasks.STOPPED_MESSAGE, null)
         if (!canRead(target.packageName)) return CollectResult(emptyList(), 0,
-            "本页内容不允许读取", null, rejection = CollectRejection.READ_REFUSED) // l10n:keep agent collect result
+            "Reading the content of this page is not allowed", null, rejection = CollectRejection.READ_REFUSED) // l10n:keep agent collect result
         val selected = container(original, listId)
         val request = selected?.let { BackgroundObserveTarget.request(target, it, original) }
         val limit = maxPages.coerceIn(1, 30)
@@ -65,7 +65,7 @@ internal object BackgroundCollect {
                 return refused(it.message, CollectRejection.READ_REFUSED, it.deadlineReached)
             }
             if (snapshot.hidden || !canRead(snapshot.packageName) || sources.any { !canRead(it) })
-                return refused("本页内容不允许读取", CollectRejection.READ_REFUSED) // l10n:keep agent collect result
+                return refused("Reading the content of this page is not allowed", CollectRejection.READ_REFUSED) // l10n:keep agent collect result
             var matched: Element? = null
             if (pages == 0) {
                 if (!BackgroundObserveTarget.sourceMatches(target, page.value) || snapshot.packageName != target.packageName) {
@@ -74,9 +74,9 @@ internal object BackgroundCollect {
                         else "targetIdentityUnavailable"))
                 }
                 if (request == null) return refused(
-                    "原观察缺少可核对的列表目标，没有收集；请按新屏幕重新选择。") // l10n:keep agent collect result
+                    "The original observation lacks a verifiable list target, so nothing was collected; please re-select based on the new screen.") // l10n:keep agent collect result
                 val decoded = BackgroundObserveTarget.decode(page.value) ?: return refused(
-                    "本次没有取得目标匹配结果，没有收集；请按新屏幕重新选择。") // l10n:keep agent collect result
+                    "No target match was obtained this time; nothing was collected; please reselect based on the new screen.") // l10n:keep agent collect result
                 matched = (decoded as? BackgroundObserveTarget.Result.Found)?.let { found ->
                     page.elements.getOrNull(found.index - 1)?.takeIf { it.id == found.index && it.isScrollable }
                 }
@@ -105,7 +105,7 @@ internal object BackgroundCollect {
                 val openList = matched != null && matched.id + elements.size == page.elements.size
                 stop = if (limit == 1 && (page.value(Proto.TREE_COMPLETE) != true || openList &&
                         (page.value(Proto.ELEMENT_OVERFLOW) != 0 || page.value(Proto.COUNT) != page.elements.size))) {
-                    "页面只读了一部分，无法确认列表是否到底" // l10n:keep agent collect result
+                    "Only part of the page was read; cannot confirm whether the list reached the end" // l10n:keep agent collect result
                 } else "pageLimit"
                 break
             }

@@ -54,7 +54,7 @@ void main() {
 
   group('the device line', () {
     String line(Map<String, Object?> device) =>
-        diagnosticsMarkdown(snapshot(device: device)).split('\n').singleWhere((l) => l.startsWith('- 设备：'));
+        diagnosticsMarkdown(snapshot(device: device)).split('\n').singleWhere((l) => l.startsWith('- Device:'));
 
     test('on Android as ever', () {
       expect(line({'manufacturer': 'vivo', 'android': '16', 'sdkInt': 36}), contains('Android 16 (SDK 36)'));
@@ -72,29 +72,29 @@ void main() {
 
   test('the report has the sections a support skill needs', () {
     final text = diagnosticsMarkdown(snapshot());
-    expect(text, contains('# KH Go 本机诊断'));
-    expect(text, contains('## 环境'));
+    expect(text, contains('# KH Go Local Diagnostics'));
+    expect(text, contains('## Environment'));
     expect(text, contains('vivo'));
     expect(text, contains('V2405A'));
     expect(text, contains('Android 16 (SDK 36)'));
-    expect(text, contains('设备资源：内存 12288 MB · 剩余存储 4096 MB'));
+    expect(text, contains('Device resources: memory 12288 MB · remaining storage 4096 MB'));
     expect(text, contains('0.2.1-rc.4'));
-    expect(text, contains('## 设置'));
-    expect(text, contains('API Key：已设置'));
-    expect(text, contains('## 连接'));
-    expect(text, contains('## 性能'));
+    expect(text, contains('## Settings'));
+    expect(text, contains('API Key: set'));
+    expect(text, contains('## Connection'));
+    expect(text, contains('## Performance'));
   });
 
   test('resource sizes preserve native MB, including small and missing values', () {
     final cases = <(Map<String, Object?>, String)>[
-      ({'memoryMb': 11323, 'freeStorageMb': 64512}, '- 设备资源：内存 11323 MB · 剩余存储 64512 MB'),
-      ({'memoryMb': 0, 'freeStorageMb': 1}, '- 设备资源：内存 0 MB · 剩余存储 1 MB'),
-      ({'memoryMb': 2048}, '- 设备资源：内存 2048 MB'),
-      ({}, '- 设备资源：'),
+      ({'memoryMb': 11323, 'freeStorageMb': 64512}, '- Device resources: memory 11323 MB · free storage 64512 MB'),
+      ({'memoryMb': 0, 'freeStorageMb': 1}, '- Device resources: memory 0 MB · remaining storage 1 MB'),
+      ({'memoryMb': 2048}, '- Device resources: memory 2048 MB'),
+      ({}, '- Device resources:'),
     ];
     for (final (device, expected) in cases) {
       final report = diagnosticsMarkdown(snapshot(device: device));
-      expect(report.split('\n').singleWhere((line) => line.startsWith('- 设备资源：')), expected);
+      expect(report.split('\n').singleWhere((line) => line.startsWith('- Device resources:')), expected);
     }
   });
 
@@ -122,9 +122,9 @@ void main() {
     final many = [for (var i = 0; i < 3000; i++) 'line $i: ${'x' * 40}'];
     final text = diagnosticsMarkdown(snapshot(engineLog: many), maxBytes: 4096);
     expect(text.length, lessThanOrEqualTo(4096 + 80));
-    expect(text, contains('已截断'));
+    expect(text, contains('Truncated'));
     final capped = diagnosticsMarkdown(snapshot(engineLog: many));
-    expect(capped, contains('取最后 80 行'));
+    expect(capped, contains('Take the last 80 lines'));
     expect(capped, isNot(contains('line 0:')));
     expect(capped, contains('line 2999:'));
   });
@@ -138,7 +138,7 @@ void main() {
         },
       ),
     );
-    expect(text, contains('显示：1208×2624 · 420dpi · 2.625× · 字号 1.0'));
+    expect(text, contains('Display: 1208×2624 · 420dpi · 2.625× · Font size 1.0'));
   });
 
   test('connection and performance maps are printed as facts', () {
@@ -151,8 +151,8 @@ void main() {
         },
       ),
     );
-    expect(text, contains('state：connected'));
-    expect(text, contains('route：relay'));
+    expect(text, contains('state: connected'));
+    expect(text, contains('route: relay'));
     expect(text, contains('tier=high'));
   });
 }

@@ -29,19 +29,19 @@ class _Engine extends PreviewTavern {
   @override
   Stream<TavernEvent> resumeTurn(String chatId) => running?.call() ?? const Stream.empty();
 
-  /// 帮我写, slowly: half a line, then a pause.
+  /// Help me write, slowly: half a line, then a pause.
   @override
   Stream<TavernEvent> impersonate(String chatId) async* {
-    yield const TavernTextDelta('draft', '我推开门');
+    yield const TavernTextDelta('draft', 'I push the door open');
     await Future<void>.delayed(const Duration(milliseconds: 500));
-    yield const TavernTextDelta('draft', '，四下看了看。');
+    yield const TavernTextDelta('draft', 'and look around.');
   }
 }
 
 TavernMessage _reply(String text, {String? reasoning}) => TavernMessage(
   nodeId: 'live',
   role: TavernRole.character,
-  speaker: '林晚',
+  speaker: 'Lin Wan',
   text: text,
   reasoning: reasoning,
   at: DateTime(2026, 11, 10),
@@ -53,12 +53,12 @@ Stream<TavernEvent> _halfWritten() async* {
     chatId: 'c',
     generationType: 'normal',
     startedAt: DateTime.now().subtract(const Duration(seconds: 3)),
-    message: _reply('她把灯拧亮'),
+    message: _reply('She turns the lamp up'),
   );
   await Future<void>.delayed(const Duration(milliseconds: 300));
-  yield const TavernTextDelta('live', '了一点，又坐回柜台后面。');
+  yield const TavernTextDelta('live', 'a little, then sits back down behind the counter.');
   await Future<void>.delayed(const Duration(milliseconds: 300));
-  yield TavernTurnDone(_reply('她把灯拧亮了一点，又坐回柜台后面。'));
+  yield TavernTurnDone(_reply('She turns the lamp up a little, then sits back down behind the counter.'));
 }
 
 /// A reply still thinking, five seconds in.
@@ -67,7 +67,7 @@ Stream<TavernEvent> _stillThinking() async* {
     chatId: 'c',
     generationType: 'normal',
     startedAt: DateTime.now().subtract(const Duration(seconds: 5)),
-    message: _reply('', reasoning: '她在想该说多少。'),
+    message: _reply('', reasoning: 'She is wondering how much to say.'),
   );
   await Future<void>.delayed(const Duration(seconds: 2));
   yield TavernTurnDone(_reply('「我想想。」'));
@@ -105,25 +105,25 @@ void main() {
     final tavern = _Engine();
     await _open(tester, tavern);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '外面怎么了？');
+    await tester.enterText(find.byType(TextField), 'What is going on outside?');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
-    expect(find.text('正在回复…'), findsOneWidget);
+    expect(find.text('Replying…'), findsOneWidget);
     await _leave(tester);
     expect(tavern.stops, 0);
   });
 
-  testWidgets('leaving while 帮我写 writes into the box stops it', (tester) async {
+  testWidgets('leaving while Write it for me writes into the box stops it', (tester) async {
     final tavern = _Engine();
     await _open(tester, tavern);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-write-for-me')));
     await tester.pump(const Duration(milliseconds: 25));
     // Half a line in the box: still writing.
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '我推开门');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'I push the door open');
     await _leave(tester);
     expect(tavern.stops, 1);
   });
@@ -133,16 +133,16 @@ void main() {
     await _open(tester, tavern);
     await tester.pump();
     await tester.pump();
-    expect(find.textContaining('她把灯拧亮', findRichText: true), findsOneWidget);
-    expect(find.text('正在回复…'), findsOneWidget);
+    expect(find.textContaining('She turns the lamp up', findRichText: true), findsOneWidget);
+    expect(find.text('Replying…'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump();
-    expect(find.textContaining('她把灯拧亮了一点，又坐回柜台后面。', findRichText: true), findsOneWidget);
+    expect(find.textContaining('She turns the lamp up a little, then sits back down behind the counter.', findRichText: true), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
-    expect(find.text('正在回复…'), findsNothing);
+    expect(find.text('Replying…'), findsNothing);
     await _leave(tester);
     expect(tavern.stops, 0);
   });
@@ -152,26 +152,26 @@ void main() {
     await _open(tester, tavern);
     await tester.pump();
     await tester.pump();
-    expect(find.text('思考中'), findsOneWidget);
+    expect(find.text('Thinking'), findsOneWidget);
     final clock = find.byKey(const ValueKey('tavern-thinking-clock'));
-    expect(find.descendant(of: clock, matching: find.textContaining('秒')), findsOneWidget);
+    expect(find.descendant(of: clock, matching: find.textContaining('s')), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    expect(find.text('思考中'), findsNothing);
+    expect(find.text('Thinking'), findsNothing);
   });
 
   testWidgets('with nothing running the page opens as it was, and sends', (tester) async {
     final tavern = _Engine();
     await _open(tester, tavern);
     await tester.pumpAndSettle();
-    expect(find.text('正在回复…'), findsNothing);
-    await tester.enterText(find.byType(TextField), '外面怎么了？');
+    expect(find.text('Replying…'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'What is going on outside?');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     for (var i = 0; i < 200; i++) {
       await tester.pump(const Duration(milliseconds: 10));
     }
     await tester.pumpAndSettle();
-    expect(find.textContaining('地下室', findRichText: true), findsOneWidget);
+    expect(find.textContaining('The cellar', findRichText: true), findsOneWidget);
   });
 }

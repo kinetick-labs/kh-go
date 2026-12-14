@@ -38,7 +38,7 @@ void main() {
     Directory('${root.path}/pack/character').createSync(recursive: true);
     File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
     File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': '鲸鱼娘'}));
+    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': 'Whale Girl'}));
 
     final initialEgg = const EasterEggState(
       unlockedAtMs: 1796630400000,
@@ -88,7 +88,7 @@ void main() {
     await _settle(tester, 8);
 
     // First visit after unlocking speaks the Easter Egg line and lights cabin_confidant.
-    expect(find.text('刚才听见你在关于页敲了十下门……找到藏起来的船票啦？'), findsOneWidget);
+    expect(find.text('I just heard you knock ten times on the About page… did you find the hidden ticket?'), findsOneWidget);
     final afterFirst = container.read(easterEggProvider);
     expect(afterFirst.pendingCompanionEcho, isFalse);
     expect(afterFirst.hasBadge(EasterEggBadgeId.cabinConfidant), isTrue);
@@ -103,7 +103,7 @@ void main() {
     }
     events!.onReady();
     await _settle(tester, 8);
-    expect(find.text('刚才听见你在关于页敲了十下门……找到藏起来的船票啦？'), findsNothing);
+    expect(find.text('I just heard you knock ten times on the About page… did you find the hidden ticket?'), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
@@ -122,7 +122,7 @@ void main() {
     Directory('${root.path}/pack/character').createSync(recursive: true);
     File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
     File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': '鲸鱼娘'}));
+    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': 'Whale Girl'}));
 
     const initialEgg = EasterEggState(
       stargazer: StargazerRecord(
@@ -174,7 +174,7 @@ void main() {
     events!.onReady();
     await _settle(tester, 8);
 
-    expect(find.text('哇，看到你给 DSH Go 点亮的那颗星星啦！有你在前面打光，深海一点都不黑了。'), findsOneWidget);
+    expect(find.text('Wow, I saw the star you lit for DSH Go! With you lighting the way ahead, the deep sea is not dark at all.'), findsOneWidget);
     expect(container.read(easterEggProvider).pendingStargazerEcho, isFalse);
 
     await tester.pumpWidget(const SizedBox());
@@ -194,7 +194,7 @@ void main() {
     Directory('${root.path}/pack/character').createSync(recursive: true);
     File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
     File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': '鲸鱼娘'}));
+    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': 'Whale Girl'}));
 
     const initialEgg = EasterEggState(
       badges: {EasterEggBadgeId.workshopCreator: 1796083200000},
@@ -203,7 +203,7 @@ void main() {
         kind: WorkshopMilestoneKind.likes,
         milestone: 50,
         total: 53,
-        topWorkTitle: '深蓝手稿',
+        topWorkTitle: 'Deep Blue Manuscript',
       ),
     );
     SharedPreferences.setMockInitialValues({

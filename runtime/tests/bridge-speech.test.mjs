@@ -60,7 +60,7 @@ async function fixture(t, options = {}) {
         res.end(PCM);
       } else if (req.url === '/v1/tools/asr') {
         res.writeHead(200, { 'content-type': 'application/json' });
-        res.end(JSON.stringify({ text: '你好，世界', duration_ms: 1250, request_id: 'upstream-r1', ignored: TOKEN }));
+        res.end(JSON.stringify({ text: 'Hello, world', duration_ms: 1250, request_id: 'upstream-r1', ignored: TOKEN }));
       } else { res.writeHead(404); res.end('wrong endpoint'); }
     })().catch(error => { if (!state.disposed) state.faults.push(error); res.destroy(); });
   });
@@ -227,7 +227,7 @@ test('TTS uses the account inference origin, fixed upstream fields and default v
   assert.equal(upstream.headers.authorization, undefined);
   assert.deepEqual(JSON.parse(upstream.body), { text: '**hello**', voice_id: 'stella', format: 'pcm', filter_markdown: true });
   assert.equal(JSON.stringify([...response.headers]).includes(TOKEN), false);
-  const tide = await f.request('/tts', tts({ text: '海潮', voice: 'tide' }));
+  const tide = await f.request('/tts', tts({ text: 'Tide', voice: 'tide' }));
   assert.equal(tide.status, 200);
   assert.equal(JSON.parse(f.state.seen[1].body).voice_id, 'tide');
 });
@@ -238,7 +238,7 @@ for (const [type, filename] of [['audio/wav', 'speech.wav'], ['audio/ogg', 'spee
     const input = Buffer.from([82, 73, 70, 70, 0, 255, 1, 17]);
     const result = await f.request('/asr', asr(input, type));
     assert.equal(result.status, 200);
-    assert.deepEqual(result.body, { text: '你好，世界', duration_ms: 1250 });
+    assert.deepEqual(result.body, { text: 'Hello, world', duration_ms: 1250 });
     const upstream = f.state.seen[0];
     assert.equal(upstream.path, '/v1/tools/asr');
     assert.equal(upstream.headers['x-dsh-auth-token'], TOKEN);
@@ -458,7 +458,7 @@ test('TTS limit is 64 KiB of request bytes, with an inclusive boundary', async t
   assert.equal(Buffer.byteLength(atLimit), 65536);
   assert.equal((await f.request('/tts', post(atLimit))).status, 200);
   errorIs(await f.request('/tts', post(atLimit + ' ')), 413, 'speech/too-large');
-  const unicode = JSON.stringify({ text: '鲸'.repeat(23000) });
+  const unicode = JSON.stringify({ text: 'whale'.repeat(23000) });
   assert.ok(unicode.length < 65536 && Buffer.byteLength(unicode) > 65536);
   errorIs(await f.request('/tts', post(unicode)), 413, 'speech/too-large');
   assert.equal(f.state.seen.length, 1);
@@ -791,7 +791,7 @@ test('public speech authorization preserves full account headers without private
   const auth = publicSpeech(f);
   assert.deepEqual((await f.request()).body, { v: 1, credential: 'account' });
   assert.deepEqual((await f.request('/tts', tts())).bytes, PCM);
-  assert.deepEqual((await f.request('/asr', asr())).body, { text: '你好，世界', duration_ms: 1250 });
+  assert.deepEqual((await f.request('/asr', asr())).body, { text: 'Hello, world', duration_ms: 1250 });
   assert.equal(auth.state.privateReads, 0);
   assert.deepEqual(auth.state.reads.map(read => read.kind), ['account', 'account', 'account']);
   assert.equal(f.state.keys.length, 0);

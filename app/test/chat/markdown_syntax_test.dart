@@ -89,16 +89,16 @@ void main() {
 
   group('repairStreamingMarkdown', () {
     test('closes emphasis that is still open', () {
-      expect(repairStreamingMarkdown('这是 **重点'), '这是 **重点**');
-      expect(repairStreamingMarkdown('这是 *斜体'), '这是 *斜体*');
-      expect(repairStreamingMarkdown('~~删掉'), '~~删掉~~');
-      expect(repairStreamingMarkdown('**粗 *斜'), '**粗 *斜***');
-      expect(repairStreamingMarkdown('**已闭合** 和 **未'), '**已闭合** 和 **未**');
+      expect(repairStreamingMarkdown('This is **key'), 'This is **key**');
+      expect(repairStreamingMarkdown('This is *italic'), 'This is *italic*');
+      expect(repairStreamingMarkdown('~~deleted'), '~~deleted~~');
+      expect(repairStreamingMarkdown('**bold *ital'), '**bold *ital***');
+      expect(repairStreamingMarkdown('**closed** and **un'), '**closed** and **un**');
     });
 
     test('holds back a marker with nothing after it', () {
-      expect(repairStreamingMarkdown('这是 **'), '这是');
-      expect(repairStreamingMarkdown('**粗体** 然后 *'), '**粗体** 然后');
+      expect(repairStreamingMarkdown('This is **'), 'This is');
+      expect(repairStreamingMarkdown('**bold** then *'), '**bold** then');
       expect(repairStreamingMarkdown('**a *'), '**a**');
     });
 
@@ -109,35 +109,35 @@ void main() {
     });
 
     test('closes an open code span, holds an empty one', () {
-      expect(repairStreamingMarkdown('运行 `npm ins'), '运行 `npm ins`');
-      expect(repairStreamingMarkdown('运行 `'), '运行');
+      expect(repairStreamingMarkdown('Run `npm ins'), 'Run `npm ins`');
+      expect(repairStreamingMarkdown('Run `'), 'Run');
       expect(repairStreamingMarkdown('`a` and `b'), '`a` and `b`');
       // Emphasis markers inside code are not emphasis.
       expect(repairStreamingMarkdown('`a **b'), '`a **b`');
     });
 
     test('links render while their destination arrives; images wait', () {
-      expect(repairStreamingMarkdown('见[文档](https://exa'), '见[文档](#)');
-      expect(repairStreamingMarkdown('图：![示意图](chart.p'), '图：');
-      expect(repairStreamingMarkdown('图：![示意'), '图：');
-      expect(repairStreamingMarkdown('[1] 引用'), '[1] 引用');
+      expect(repairStreamingMarkdown('See [docs](https://exa'), 'See [docs](#)');
+      expect(repairStreamingMarkdown('Image: ![diagram](chart.p'), 'Image:');
+      expect(repairStreamingMarkdown('Image: ![diag'), 'Image:');
+      expect(repairStreamingMarkdown('[1] quote'), '[1] quote');
     });
 
     test('a table waits for its delimiter row', () {
-      expect(repairStreamingMarkdown('前文\n\n| 模型 | 价格 |'), '前文');
-      expect(repairStreamingMarkdown('前文\n\n| 模型 | 价格 |\n|---|'), '前文');
-      expect(repairStreamingMarkdown('说明：\n| 模型 | 价格 |\n'), '说明：');
+      expect(repairStreamingMarkdown('前文\n\n| 模型 | 价格 |'), 'Earlier text');
+      expect(repairStreamingMarkdown('前文\n\n| 模型 | 价格 |\n|---|'), 'Earlier text');
+      expect(repairStreamingMarkdown('说明：\n| 模型 | 价格 |\n'), 'Note:');
       const ready = '| 模型 | 价格 |\n|---|---|\n| V4 | 4'; // rows stream in as they are
       expect(repairStreamingMarkdown(ready), ready);
     });
 
     test('lines that are only the start of a construct wait', () {
-      expect(repairStreamingMarkdown('段落\n\n#'), '段落');
-      expect(repairStreamingMarkdown('段落\n\n- '), '段落');
-      expect(repairStreamingMarkdown('标题\n=='), '标题');
-      expect(repairStreamingMarkdown('段落\n\n```pyth'), '段落');
+      expect(repairStreamingMarkdown('段落\n\n#'), 'Paragraph');
+      expect(repairStreamingMarkdown('段落\n\n- '), 'Paragraph');
+      expect(repairStreamingMarkdown('标题\n=='), 'Heading');
+      expect(repairStreamingMarkdown('段落\n\n```pyth'), 'Paragraph');
       expect(repairStreamingMarkdown('段落\n\n```python\nprint("hi'), '段落\n\n```python\nprint("hi');
-      expect(repairStreamingMarkdown('换行<b'), '换行');
+      expect(repairStreamingMarkdown('Line break<b'), 'Line break');
     });
 
     test('maths is opaque to the repair', () {

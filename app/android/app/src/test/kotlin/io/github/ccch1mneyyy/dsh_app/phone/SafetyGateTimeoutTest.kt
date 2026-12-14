@@ -25,8 +25,8 @@ class SafetyGateTimeoutTest {
         val verdict = safety.confirmation("step", "example.app", "Example", "ordinary")
         val result = safety.resolve(verdict, scope, owner) as SafetyGate.Result.No
         assertEquals("denied", result.decision)
-        assertTrue(result.message.contains("用户尚未回应"))
-        assertFalse(result.message.contains("用户拒绝"))
+        assertTrue(result.message.contains("User has not responded"))
+        assertFalse(result.message.contains("User denied"))
         assertEquals(1, requests.size)
         assertEquals(120_000L, scope.waited.get())
         assertEquals(0L, scope.charged(1_000, now))
@@ -42,7 +42,7 @@ class SafetyGateTimeoutTest {
         val verdict = safety.confirmationOnce("step", "example.app", "Example", "once")
         val result = safety.resolve(verdict, scope, owner) as SafetyGate.Result.No
         assertEquals("denied", result.decision)
-        assertTrue(result.message.contains("用户尚未回应"))
+        assertTrue(result.message.contains("User has not responded"))
         assertFalse(requests.single().allowRound)
         assertFalse(tasks.isApproved("example.app"))
         assertTrue(tasks.isCurrent(owner))

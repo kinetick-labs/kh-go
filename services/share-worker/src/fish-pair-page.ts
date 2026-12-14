@@ -16,7 +16,7 @@ const html = `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>小屋邀请 · DSH Go</title>
+<title>Room invitation · KH Go</title>
 <style>
 :root{color-scheme:light dark;--paper:#f6f5ef;--ink:#233e48;--accent:#245869;--btn:#fff;--line:#bececc}
 @media(prefers-color-scheme:dark){:root{--paper:#192429;--ink:#e4ecea;--accent:#b4d8db;--btn:#192429;--line:#52676b}}
@@ -26,11 +26,11 @@ h1{margin:0;font:500 clamp(1.9rem,7vw,2.65rem)/1.3 Georgia,serif}p{margin:1rem 0
 a{color:var(--accent);text-underline-offset:.2em}#open{display:inline-block;margin:.5rem 0;padding:.8rem 1rem;border-radius:.65rem;color:var(--btn);background:var(--accent);text-decoration:none;font-weight:650}
 #open[hidden],[hidden]{display:none}a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 </style></head><body><main>
-<h1>来自邻居的小屋邀请</h1><small lang="en">A neighbor has invited you to their room.</small>
-<p>在 DSH Go 中打开邀请，与对方结为邻居。<small lang="en">Open the invitation in DSH Go to become neighbors.</small></p>
-<a id="open" hidden>在 DSH Go 里打开 <span lang="en">· Open in DSH Go</span></a>
-<p id="missing">请从朋友分享的完整邀请链接进入。<small lang="en">Use the full invitation link your friend shared.</small></p>
-<p><a href="/download">下载 DSH Go <span lang="en">· Download</span></a></p>
+<h1>A room invitation from a neighbor</h1><small lang="en">A neighbor has invited you to their room.</small>
+<p>Open the invitation in KH Go to become neighbors.<small lang="en">Open the invitation in KH Go to become neighbors.</small></p>
+<a id="open" hidden>Open in KH Go <span lang="en">· Open in KH Go</span></a>
+<p id="missing">Please use the full invitation link shared by your friend.<small lang="en">Use the full invitation link your friend shared.</small></p>
+<p><a href="/download">Download KH Go <span lang="en">· Download</span></a></p>
 </main><script>${script}</script></body></html>`;
 
 let scriptHash: Promise<string> | undefined;

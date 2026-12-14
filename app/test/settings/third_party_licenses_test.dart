@@ -15,10 +15,10 @@ const _expected = <String, String>{
   'zxing-cpp': 'Copyright (c) 2014-2026 zxing-cpp authors',
   'PiPilot': 'Copyright (c) 2026 CikeSeven',
   'Unicode Character Database (15.0.0)': 'Copyright © 1991-2026 Unicode, Inc.',
-  'DeepSeek Harness': 'Copyright (c) 2026 DeepSeek',
+  'KH Go': 'Copyright (c) 2026 DeepSeek',
   'Phase': 'Copyright (c) 2026 CikeSeven',
   'DS Bot': 'Copyright 2026 Fei2411 and the DS Bot contributors',
-  'ds-harness-remote': 'Copyright (c) 2026 DSH Remote contributors',
+  'ds-harness-remote': 'Copyright (c) 2026 KH Go Remote contributors',
   'DSHA': 'Copyright (c) 2026 qiannianhuanxiang',
   'Libraries.dev': 'Copyright (c) 2026 Jakub Antalik',
   'Paper Shaders': 'Copyright (c) Paper Design, Inc.',
@@ -174,7 +174,7 @@ void main() {
   test('each entry carries its own licence text', () {
     for (final package in [
       'PiPilot',
-      'DeepSeek Harness',
+      'KH Go',
       'ds-harness-remote',
       'DSHA',
       'Shizuku-API',

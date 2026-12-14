@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 import { bootstrapDshNetwork } from '../../ohos/net/bootstrap.mjs';
 import { startOwnedMcpFixture } from './add13/mcp-http-server.mjs';
 const configuredPrefix = process.env.DSH_PREFIX ?? process.env.OHOS_TEST_DSH_PREFIX;
-assert.equal(typeof configuredPrefix, 'string', 'An explicit composed DSH prefix is required');
+assert.equal(typeof configuredPrefix, 'string', 'An explicit composed KH Go prefix is required');
 const prefix = resolve(configuredPrefix);
 const originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform');
 const changedPlatform = process.platform !== 'openharmony';

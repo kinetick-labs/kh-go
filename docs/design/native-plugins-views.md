@@ -272,12 +272,12 @@ defineTool({
 ```
 
 - The return value of `presentationMeta` is an object; dsh-go only reads the `"dsh-go/view"` key from it. Other keys in the same object (metadata for the official web version) are independent.
-- It must be a pure function and must not throw: DSH calls it after the tool succeeds, and **throwing will make this tool call fail**.
+- It must be a pure function and must not throw: KH Go calls it after the tool succeeds, and **throwing will make this tool call fail**.
 - It exists only when the tool succeeds; failed calls display errors as usual.
 - The view is ≤ 8 KiB (it is written into the conversation log). Tool cards have no data model, so write values directly; phase 0 is not clickable.
 - Images can only use `data:`: the conversation log only has the tool name, so the App does not know which plugin package it belongs to, and `asset:` cannot be resolved.
 
-### 8.2 Flow (source verified, DSH 0.2.1-rc.2)
+### 8.2 Flow (source verified, KH Go 0.2.1-rc.2)
 
 ```
 defineTool output.presentationMeta(args, value)
@@ -295,10 +295,10 @@ defineTool output.presentationMeta(args, value)
 ```
 
 - Field name: `data.meta` of the `tool/result` event is exactly the return value of `presentationMeta`, with no extra wrapper. So the App reads `meta["dsh-go/view"]`.
-- DSH does not limit the size of meta; 8 KiB is our rule, and the App degrades when it is exceeded.
+- KH Go does not limit the size of meta; 8 KiB is our rule, and the App degrades when it is exceeded.
 - The official web version (`dsh-client-ui-tool`) only reads meta for built-in tools; plugin tools render generic cards, and extra keys do not affect it.
 - Relay host: meta travels with the conversation log and does not go through the bridge; theoretically usable, pending real-world testing.
-- Real-world test (10-25): used DSH 0.2.1-rc.2 in `runtime/.work/x86_64/dsh-prefix` to run `dsh headless` (throwaway HOME, fake model, one test tool with `presentationMeta`), and in the persisted `tool/result` event, `data.meta` was exactly `{"dsh-go/view": {...}, "other": "kept"}`. After removing the system prompt and paths, this log was saved as `app/test/plugins/view/fixtures/live_tool_card.jsonl`; `plugin_tool_card_test.dart` uses it to go through `ChatTranscript` → `ToolRow` to verify that the card renders.
+- Real-world test (10-25): used KH Go 0.2.1-rc.2 in `runtime/.work/x86_64/dsh-prefix` to run `dsh headless` (throwaway HOME, fake model, one test tool with `presentationMeta`), and in the persisted `tool/result` event, `data.meta` was exactly `{"dsh-go/view": {...}, "other": "kept"}`. After removing the system prompt and paths, this log was saved as `app/test/plugins/view/fixtures/live_tool_card.jsonl`; `plugin_tool_card_test.dart` uses it to go through `ChatTranscript` → `ToolRow` to verify that the card renders.
 
 ### 8.3 How the App displays it
 

@@ -41,8 +41,8 @@ void main() {
     engine = await open();
     final summary = (await engine.watchCharacters().first).single;
     expect(summary.id, imported.id);
-    expect(summary.name, '知更');
-    expect(summary.tags, ['fixture', '中文']);
+    expect(summary.name, 'Robin');
+    expect(summary.tags, ['fixture', 'Chinese']);
     expect(summary.avatarPath, '${_cardDirectory(root, imported.id).path}/portrait.png');
     expect(summary.description, isEmpty);
     expect(summary.creatorNotes, isEmpty);
@@ -193,7 +193,7 @@ void main() {
     await File('${root.path}/character-index/${imported.id}.json').delete();
     await _removeStoredFiles(root, imported.id, keepJson: true);
     engine = await open();
-    expect((await engine.watchCharacters().first).single.name, '知更');
+    expect((await engine.watchCharacters().first).single.name, 'Robin');
     expect(await File('${root.path}/character-index/${imported.id}.json').exists(), true);
     await expectLater(engine.character(imported.id), throwsA(isA<FileSystemException>()));
   });

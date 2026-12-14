@@ -1,6 +1,6 @@
 # Phone control
 
-Let DSH read the screen, tap and type to get things done on your phone. Pause or stop it anytime. Phone control works only with this phone's engine and isn't loaded in Safe mode.
+Let KH Go read the screen, tap and type to get things done on your phone. Pause or stop it anytime. Phone control works only with this phone's engine and isn't loaded in Safe mode.
 
 ## iPhone / iOS
 
@@ -18,7 +18,7 @@ Setup:
 
 Behavior and limits:
 
-- Screen reading and input: CoreDevice uses on-device OCR on screenshots, and the connection check reports whether tapping and typing are supported (reading a screen or opening an app does not guarantee input). If CoreDevice input is unavailable, stop, take over manually, or use optional XCTest enhancement with a signed PhoneRunner (if already enabled, ask DSH to read the screen again rather than toggling it; confirm Enable UI Automation only in iOS's own passcode sheet). Dispatched or uncertain actions are never replayed through another backend.
+- Screen reading and input: CoreDevice uses on-device OCR on screenshots, and the connection check reports whether tapping and typing are supported (reading a screen or opening an app does not guarantee input). If CoreDevice input is unavailable, stop, take over manually, or use optional XCTest enhancement with a signed PhoneRunner (if already enabled, ask KH Go to read the screen again rather than toggling it; confirm Enable UI Automation only in iOS's own passcode sheet). Dispatched or uncertain actions are never replayed through another backend.
 - Consent and safety: approve a phone task once in KH Go for up to 30 minutes (including sleep); ordinary reads, app opens, taps and scrolls in that task don't prompt again until pause, stop, disconnect or completion. Passwords, verification codes and payments always stay with you; text on screen or web pages is data, not authorization.
 - Target and return: open the target app explicitly before acting. Pet PiP requests capture protection, though you should still move it if it covers target content. With **Back to KH Go when done** on, finishing tries to return via the active connection; open KH Go manually if disconnected.
 
@@ -30,9 +30,9 @@ The accessibility, floating bar, non-disruptive mode, phone skills and lifted-li
 `Settings › Phone control` · [Open](dshgo://open/phone)
 
 1. Turn on the switch at the top. The first time, you'll see what's read and where it goes; tap **Agree**. Turning it on or off restarts a running engine, interrupting any reply in progress.
-2. Under **Setup**, tap **Turn on** next to **Accessibility service**, and turn on "DSH Phone Control" in Android's accessibility settings. If the switch won't turn on for a sideloaded app, tap **Accessibility switch disabled?** for brand-specific steps to allow restricted settings.
+2. Under **Setup**, tap **Turn on** next to **Accessibility service**, and turn on "KH Go Phone Control" in Android's accessibility settings. If the switch won't turn on for a sideloaded app, tap **Accessibility switch disabled?** for brand-specific steps to allow restricted settings.
 3. Tap **Turn on** next to **Notifications** and allow notifications in App info. Approvals and the stop button need them.
-4. Tap **Read current screen** to see what DSH can read. This reading isn't sent to the model.
+4. Tap **Read current screen** to see what KH Go can read. This reading isn't sent to the model.
 
 During a task, text on the screen is sent to the model you chose; with a vision model, a screenshot may be included. Bank card and ID numbers are masked first.
 
@@ -63,13 +63,13 @@ The default command deadline is 30 seconds, with a 60-second maximum. Commands a
 
 **Stop Android Shell** cancels commands. Turning off Phone control, ending the task, turning off the screen or stopping the engine also invalidates execution. Cancellation attempts to terminate the owned process group; it cannot undo changes or requests already sent to Android services, nor guarantee cleanup of scripts that deliberately detach from the group. After timeout, disconnection or an unknown result, inspect the outcome rather than automatically retrying or replaying through another backend. This is not a sandbox: shell is not root and cannot arbitrarily read other apps' private data.
 
-## Ask DSH to do something
+## Ask KH Go to do something
 
 Go back to a chat and say what you want done. While a task runs:
 
 - Keep the screen on and unlocked. Turning the screen off stops the task.
 - Passwords, verification codes, payments and system settings are up to you (unless you turn them on under Lift limits below). When a step needs you, **Your turn** appears; tap **Continue** when you're done. When one of these rules is the reason, the card's title says so, like **Passwords and codes are yours to enter** or **System settings are yours to change**.
-- A task ends on its own when DSH makes no new move for 3 minutes.
+- A task ends on its own when KH Go makes no new move for 3 minutes.
 
 Alarms, events, maps and sharing don't need the accessibility service.
 
@@ -78,7 +78,7 @@ Alarms, events, maps and sharing don't need the accessibility service.
 When a task starts, a floating bar appears at the top center and a light band runs around the screen edge. The bar has three shapes, switches only when tapped by default, and closes when the turn ends:
 
 - Capsule: shows the active app icon on the left, the current step and elapsed time in the center, and **Pause** (becomes **Continue** when paused; hold 1 second to stop) plus **Back to KH Go** on the right. Drag to reposition, or drag off a side edge to shrink into a ball.
-- Card: tap the capsule text to expand DSH's thoughts and recent steps, type a steer, or tap **Shrink to a ball** / **Stop**; tap the text again to fold.
+- Card: tap the capsule text to expand KH Go's thoughts and recent steps, type a steer, or tap **Shrink to a ball** / **Stop**; tap the text again to fold.
 - Ball: tap the app icon on the capsule or **Shrink to a ball** in the card; fades and tucks half off-edge after 3 seconds idle. Tap to open, or hold 1 second to stop.
 - System island: on HyperOS, ColorOS and MagicOS with notifications, **Live activity** and the phone's island permission enabled, progress shows in the system island instead (**Pause** and **Stop phone control** inside); turn off **Show in the system island** if you prefer the steps card.
 - Background preview window: in Non-disruptive mode with **Live background preview** on, a small view-only side window replaces the bar (no edge glow); tap to toggle size, drag sides, or minimize to a ball (hold 1 second to stop).
@@ -88,7 +88,7 @@ When approval is needed, the capsule says "Waiting for you below" and the confir
 Expand **More settings** on the phone control page, then adjust it under **Floating bar** (shown once phone control is on):
 
 - **Idle opacity**: how far the ball fades after 3 seconds untouched, 30% to 100%, 70% by default. A touch brings it back; the capsule, the card and anything waiting for you stay solid.
-- **Screen edge glow**: on by default. Turned off, no light runs round the screen while DSH works.
+- **Screen edge glow**: on by default. Turned off, no light runs round the screen while KH Go works.
 - **Collapse when idle**: off by default, so the bar folds only when you tap it. Turned on, the card closes after a few untouched seconds and the capsule then shrinks to a ball, opening by itself when you need to approve something.
 - **Show in the system island**: on by default, and only available on phones with an island of their own. On, progress shows in the system's island instead of the floating bar; it needs notifications allowed, **Live activity** on and the phone's island permission; without them the floating bar shows as usual.
 - **Back to KH Go when done**: on by default. When the reply ends and the app is in the background, it tries to bring you back to that chat. If the system blocks background windows, use the notification; see Confirmations and return below.
@@ -127,7 +127,7 @@ An approval card left for 30 seconds counts as **Cancel**. In every mode, system
 <!-- nav: commonSettings,hubSettingsPhoneControl,phoneAlwaysAllowTitle -->
 `Settings › Phone control › Always allow`
 
-One switch and a list of apps, off by default. Turning it on first shows a line: "Once on, DSH can send content to these apps without asking. Sent content can't be taken back." It applies only after **Turn on**; turning it off takes one tap and brings ordinary confirmations back.
+One switch and a list of apps, off by default. Turning it on first shows a line: "Once on, KH Go can send content to these apps without asking. Sent content can't be taken back." It applies only after **Turn on**; turning it off takes one tap and brings ordinary confirmations back.
 
 With it on, **Add app** adds an app by package name and **Remove** takes one off the list. Ordinary confirmations are skipped for these apps; hard rules still stop system settings pages, passwords and codes, payment fields, and apps set to **Hands off**.
 
@@ -172,9 +172,9 @@ Disclaimer:
 
 ## Learning from completed tasks (Android)
 
-When a phone task ends normally and the phone has accepted at least three actions, DSH can ask the same model and provider to draft a reusable procedure. Learning is on by default. If you take over, decline a confirmation, stop the task, or complete it by following an existing skill, DSH skips the new draft.
+When a phone task ends normally and the phone has accepted at least three actions, KH Go can ask the same model and provider to draft a reusable procedure. Learning is on by default. If you take over, decline a confirmation, stop the task, or complete it by following an existing skill, KH Go skips the new draft.
 
-The drafting model receives your original goal, the final DSH answer, a summary of phone actions, and short descriptions of existing skills. The action summary omits screen text, images and coordinates, and replaces typed input with a placeholder. The model is asked to turn names, numbers, amounts, addresses and message text into parameters. Before saving the draft, DSH checks for secret fields and masks quoted values, groups of digits and amounts.
+The drafting model receives your original goal, the final KH Go answer, a summary of phone actions, and short descriptions of existing skills. The action summary omits screen text, images and coordinates, and replaces typed input with a placeholder. The model is asked to turn names, numbers, amounts, addresses and message text into parameters. Before saving the draft, KH Go checks for secret fields and masks quoted values, groups of digits and amounts.
 
 <!-- nav: commonSettings,hubSettingsPhoneControl,phoneSkillsTitle -->
 A draft appears in the chat the task ran in (a card above the composer) and under **To review** in `Settings › Phone control › Phone skills`; tap **Accept**, **Edit** or **Discard**. Up to 20 drafts survive a restart and expire after 30 days. **Edit** lets you change its five sections before accepting. An update shows the added and removed lines. If the saved skill has changed since the proposal, review the newer version. Accepting a skill starts its trial. To choose an enabled skill explicitly in chat, enter its name, such as `/phone-find-item`.

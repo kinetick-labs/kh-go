@@ -156,7 +156,7 @@ for mode in ('jit', 'strict'):
                     row['elapsedSeconds'] = time.monotonic() - start
         rows.append(row)
         print(json.dumps({'case': name, 'status': row['status'], 'error': row.get('error')}), flush=True)
-report = {'scope': 'Linux inotify inode-event observations of unmodified real providers; not OHOS or all DSH consumers',
+report = {'scope': 'Linux inotify inode-event observations of unmodified real providers; not OHOS or all KH Go consumers',
           'eventCounting': 'presence only; events may coalesce; overflow, ignored or failed watches invalidate observation',
           'nodeInputsSHA256': input_hashes, 'allInputsUnchanged': all(digest(path) == input_hashes[str(path)] for path in inputs),
           'providersUnchanged': all(digest(path) == input_hashes[str(path)] for path in providers),

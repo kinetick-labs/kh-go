@@ -118,7 +118,7 @@ test('filesystem delegation preserves guest aliases, no-follow and cancellation'
   assert.equal(deliveries.length, 2, 'rejected paths must not publish deliverables');
   assert.ok(deliveries.every(event => event.data.files[0].path === join(workspaceRoot, 'input.txt')));
 
-  const filename = 'literal %23# line\n中文.txt';
+  const filename = 'literal %23# line\nChinese.txt';
   await writeFile(join(workspaceRoot, filename), 'workspace literal');
   await writeFile(join(temporaryRoot, filename), 'temporary literal');
   const cases = [

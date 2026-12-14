@@ -28,7 +28,7 @@ export async function apply(ctx, config) {
   };
   ctx.on('approval/request', async (req, next) => {
     if (!['generate_image', 'generate_video', 'edit_image'].includes(req.toolName)) return next();
-    assert.ok(req.reason.includes('不是报价或供应商扣费上限'));
+    assert.ok(req.reason.includes('Not a quote or provider charge cap'));
     return 'allowed-once'; // Test-only explicit synthetic consent; production answerers are untouched.
   });
   ctx.jobs.events.subscribe({ owners: 'all' }, event => {

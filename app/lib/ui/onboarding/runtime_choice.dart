@@ -1,7 +1,7 @@
-// The first-run question 「DSH 在哪里运行？」 — on this phone (install the runtime) or
+// The first-run question "Where does KH Go run?"  — on this phone (install the runtime) or
 // on a remote host — with what each costs. On first run a third way is offered
-// beside them, 和角色聊天: 酒馆 alone, which needs neither, and the question
-// becomes 「想怎么用 dsh-Go？」.
+// beside them, Chat with character: Tavern alone, which needs neither, and the question
+// becomes "How do you want to use dsh-Go?".
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,39 +15,39 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'onboarding_scaffold.dart';
 
-/// Where DSH runs, or 酒馆 without it.
+/// Where KH Go runs, or Tavern without it.
 enum RuntimeOption { local, remote, tavern }
 
-/// Two option cards and one 「继续」:
+/// Two option cards and one "Continue":
 ///
 /// ```
-///   ▣  DSH 在哪里运行？
-///      之后可以在设置里更改
+///   ▣  Where does KH Go run?
+///      You can change this in Settings later
 ///
 ///   ╭──────────────────────────────────╮
-///   │ [▯]  本机                     ◉  │   ring + filled radio when chosen
-///   │      约 750 MB 存储 · …          │
+///   │ [▯] This device ◉  │   ring + filled radio when chosen
+///   │      ~750 MB storage ·...          │
 ///   ╰──────────────────────────────────╯
 ///   ╭──────────────────────────────────╮
-///   │ [▭]  远程主机  推荐           ○  │   「推荐」 only on a phone short of
-///   │      连接电脑或服务器上的 DSH    │    memory or storage
+///   │ [▭] Remote host Recommended ○  │   'Recommended' only on a phone short of
+///   │      Connect to KH Go on a computer or server │    memory or storage
 ///   ╰──────────────────────────────────╯
 ///
-///   (            继续            )
+///   (            Continue)
 /// ```
 ///
 /// The figures come from the device and the bundled manifest
 /// ([localFootprintProvider]). The suggested card starts chosen until the
 /// person picks one. A build without the native runtime
-/// ([LocalRuntimeState.available]) greys 本机 out and goes on with 远程主机.
+/// ([LocalRuntimeState.available]) greys out This device and goes on with Remote host.
 class RuntimeChoiceView extends ConsumerStatefulWidget {
   const RuntimeChoiceView({super.key, required this.onLocal, required this.onRemote, this.onTavern, this.leading});
 
   final VoidCallback onLocal;
   final VoidCallback onRemote;
 
-  /// 和角色聊天 (first run only): 酒馆, with nothing installed. Null: no such
-  /// card, and the question stays where DSH runs.
+  /// Chat with characters (first run only): Tavern, with nothing installed. Null: no such
+  /// card, and the question stays where KH Go runs.
   final VoidCallback? onTavern;
 
   /// Top-left key, as [OnboardingScaffold.leading].
@@ -145,7 +145,7 @@ class _RuntimeChoiceViewState extends ConsumerState<RuntimeChoiceView> {
   }
 }
 
-/// One choice: a 40 glyph tile, title (with an optional 「推荐」 tag) over
+/// One choice: a 40 glyph tile, title (with an optional "Recommended" tag) over
 /// one line of detail, and a radio mark. [pad] on every side, so the glyph
 /// and the mark sit the same distance from their edges; the ring is drawn
 /// inside the edge and moves nothing.
@@ -275,7 +275,7 @@ class RuntimeOptionCard extends StatelessWidget {
   }
 }
 
-/// A small soft tag beside a title (小标签, radius 8).
+/// A small soft tag beside a title (small tag, radius 8).
 class _Tag extends StatelessWidget {
   const _Tag(this.text);
 

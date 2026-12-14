@@ -14,14 +14,14 @@ void main() {
   test('facade literal search finds body and speaker suffixes after NUL', () async {
     final h = await _open();
     final imported = await _import(h, [
-      _row('head\u0000NeedleSuffix 海🌊'),
+      _row('head\u0000NeedleSuffix Sea🌊'),
       _row('ordinary content', speaker: 'voice\u0000SpeakerSuffix'),
       _row('\uFEFFprefix\u0000needlesuffix final'),
     ]);
     final chat = imported.chatId;
     final before = imported.messages;
     expect(before.map((message) => message.text), [
-      'head\u0000NeedleSuffix 海🌊',
+      'head\u0000NeedleSuffix Sea🌊',
       'ordinary content',
       '\uFEFFprefix\u0000needlesuffix final',
     ]);
@@ -76,23 +76,23 @@ void main() {
 
   test('facade literal search preserves ASCII folding Unicode data and special characters', () async {
     final h = await _open();
-    const body = '\uFEFF海🌊 Alpha Beta 100%_done !marker path\\x a"b';
-    const speaker = '\uFEFF声🐋';
+    const body = '\uFEFFSea🌊 Alpha Beta 100%_done!marker path\\x a"b';
+    const speaker = '\uFEFFSound🐋';
     final imported = await _import(h, [_row(body, speaker: speaker), _row('Ä')]);
     final chat = imported.chatId;
     final before = imported.messages;
     expect(before.first.text, body);
     expect(before.first.speaker, speaker);
-    for (final query in ['\uFEFF海', '海🌊', '\uFEFF声🐋', 'ALPHA BETA', '%', '_', '!', 'path\\x', 'a"b']) {
+    for (final query in ['\uFEFFSea', 'Sea🌊', '\uFEFFSound🐋', 'ALPHA BETA', '%', '_', '!', 'path\\x', 'a"b']) {
       expect(_ids(await h.engine.searchChat(chat, query)), [before.first.nodeId], reason: query);
     }
     for (final query in ['alpha OR beta', '" OR (', 'ä']) {
       expect(await h.engine.searchChat(chat, query), isEmpty, reason: query);
     }
     expect(await h.engine.searchChat(chat, ' \t\r\n'), isEmpty);
-    expect(await h.engine.searchChat(chat, '海', limit: 0), isEmpty);
-    await expectLater(h.engine.searchChat(chat, '海', limit: -1), throwsArgumentError);
-    await expectLater(h.engine.searchChat('missing-chat', '海'), throwsStateError);
+    expect(await h.engine.searchChat(chat, 'sea', limit: 0), isEmpty);
+    await expectLater(h.engine.searchChat(chat, 'sea', limit: -1), throwsArgumentError);
+    await expectLater(h.engine.searchChat('missing-chat', 'sea'), throwsStateError);
     expect(_ids(await h.engine.path(chat)), _ids(before));
     expect(h.model.generated, 0);
   });

@@ -322,7 +322,7 @@ class PhoneTaskObservations(private val tasks: PhoneTasks) {
         }
         override fun prepareFocusInput(screenId: String): Either<String, FocusInput> {
             current()
-            if (!owns(screenId)) return Either.Left("这个屏幕编号不属于本任务的当前观察，请重新 screen。") // l10n:keep agent focus result
+            if (!owns(screenId)) return Either.Left("This screen number doesn't belong to the current observation of this task; please screen again.") // l10n:keep agent focus result
             // Capturing nodes or an input connection must never run under Tasks or ledger locks.
             val prepared = driver.prepareFocusInput(screenId)
             if (prepared is Either.Left) { current(); syncCurrentScope(); return prepared }
@@ -332,11 +332,11 @@ class PhoneTaskObservations(private val tasks: PhoneTasks) {
                 syncCurrentScope()
                 current()
                 if (!owns(screenId))
-                    return Either.Left("准备输入期间观察已经改变，没有输入；请重新 screen。") // l10n:keep agent focus result
+                    return Either.Left("The observation changed while preparing input; nothing was typed; please screen again.") // l10n:keep agent focus result
                 val bound = object : FocusInput by original {
                     override fun perform(text: String, allowed: () -> Boolean): ActionResult {
                         current()
-                        if (!owns(screenId)) return ActionResult(false, "原焦点观察已经改变，没有输入；请重新 screen。") // l10n:keep agent focus result
+                        if (!owns(screenId)) return ActionResult(false, "The original focus observation has changed; no input was made; please screen again.") // l10n:keep agent focus result
                         return try {
                             result(original.perform(text) { taskAllowed() && owns(screenId) && allowed() })
                         } finally { syncCurrentScope() }
@@ -350,14 +350,14 @@ class PhoneTaskObservations(private val tasks: PhoneTasks) {
         }
         override fun prepareSkillReplayStep(step: SkillReplayStep): Either<String, SkillReplayPlan> {
             current()
-            if (!taskAllowed()) return Either.Left("当前任务已暂停，未准备路线动作。") // l10n:keep
+            if (!taskAllowed()) return Either.Left("The current task is paused; no route action was prepared.") // l10n:keep
             val prepared = driver.prepareSkillReplayStep(step)
             if (prepared is Either.Left) { current(); syncCurrentScope(); return prepared }
             val original = (prepared as Either.Right).value
             var handedOff = false
             try {
                 current()
-                if (!taskAllowed()) return Either.Left("当前任务已暂停，未准备路线动作。") // l10n:keep
+                if (!taskAllowed()) return Either.Left("The current task is paused; no route action was prepared.") // l10n:keep
                 val bound = object : SkillReplayPlan by original {
                     override val dispatchUncertain: Boolean get() = original.dispatchUncertain
                     override fun perform(allowed: () -> Boolean): ActionResult {
@@ -392,7 +392,7 @@ class PhoneTaskObservations(private val tasks: PhoneTasks) {
             if (recent && bound == null && admittedContext == null || bound != null && !recent ||
                 action !is PhoneAction.Key && !owns(action.screenId, recent, action = true)) {
                 // l10n:keep agent observation ownership result
-                return ActionResult(false, "这个屏幕编号不属于本任务的当前观察。请本任务重新 screen，不要使用另一对话的编号。")
+                return ActionResult(false, "This screen ID does not belong to the current observation of this task. Please re-screen in this task; do not use an ID from another conversation.")
             }
             return try {
                 result(driver.perform(action, { taskAllowed(bound, admittedContext) && allowed() }, { claim ->
@@ -420,7 +420,7 @@ class PhoneTaskObservations(private val tasks: PhoneTasks) {
             val admittedContext = if (bound == null) observationContext(screenId, recent = true,
                 privateTarget = observationWait()?.allowPrivateTargets == true) else null
             if (bound == null && admittedContext == null || !owns(screenId, recent = true, action = true))
-                return CollectResult(emptyList(), 0, "屏幕编号不属于本任务，请重新 screen", null, rejection = CollectRejection.INVALID_TARGET) // l10n:keep agent observation ownership result
+                return CollectResult(emptyList(), 0, "The screen number does not belong to this task; please screen again", null, rejection = CollectRejection.INVALID_TARGET) // l10n:keep agent observation ownership result
             return try {
                 val result = driver.collect(screenId, listElementId, maxPages, until,
                     { taskAllowed(bound, admittedContext) && allowed() },

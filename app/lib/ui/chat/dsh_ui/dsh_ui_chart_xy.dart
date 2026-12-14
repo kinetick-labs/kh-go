@@ -130,7 +130,7 @@ class _XYText {
     tickLabels = [for (final label in dshUiAxisLabels(ticks)) styles.text(label, styles.tick)];
     rightLabels = [for (final label in dshUiAxisLabels(rightTicks)) styles.text(label, styles.tick)];
     // l10n:keep font height measurement sample
-    categoryHeight = styles.text('国', styles.category).height;
+    categoryHeight = styles.text('country', styles.category).height;
     categories = [for (final c in chart.categories) styles.text(c, styles.category)];
     widest = categories.fold<double>(0, (w, p) => math.max(w, p.width));
     // A bar chart's bars side by side; a stack is one slot, a line none.
@@ -173,8 +173,8 @@ class _XYGeometry {
         : text.rightLabels.fold<double>(0, (w, p) => math.max(w, p.width)) + 8;
     plot = Rect.fromLTRB(labelWidth + 8, 8, size.width - rightWidth, size.height - text.categoryHeight - 8);
     band = plot.width / chart.categories.length;
-    // 类别标签放不下就隔几个画一个；只有比留给它的还宽的才另量一次（截断）。
-    // 没有画图的宽度时一个也不画。
+    // If category labels don't fit, draw one every few; only those wider than the space left for them are measured again (truncated).
+    // If there is no drawing width, draw none.
     final every = band > 0 ? math.max(1, ((math.min(text.widest, 72) + 8) / band).ceil()) : 0;
     final room = math.max(8.0, band * every - 4);
     categoryLabels = [
@@ -208,7 +208,7 @@ class _XYGeometry {
   _Scale right(List<double> scale) =>
       rightTicks.isEmpty ? left(scale) : _Scale(scale[2], scale[3], plot.bottom, plot.top);
 
-  /// 这一类里最高的那个值的 y（提示框别盖住它）；没有值时为 null。
+  /// The y of the highest value in this category (so the tooltip doesn't cover it); null when there are no values.
   double? topAt(int index) {
     final l = left(scale);
     final r = right(scale);
@@ -275,7 +275,7 @@ class _XYPainter extends CustomPainter {
       final label = geo.rightLabels[i];
       label.paint(canvas, Offset(plot.right + 8, y - label.height / 2));
     }
-    // 零线 / 底线稍重一点。
+    // Zero line / baseline slightly heavier.
     final zero = left.zero;
     canvas.drawLine(
       Offset(plot.left, zero),
@@ -548,8 +548,8 @@ class _XYPainter extends CustomPainter {
         }
       }
       canvas.drawPath(path, stroke..color = color);
-      // 点少时每点一个小圆；点多时只画选中的和孤立的点（前后都断开，
-      // 否则这一点在线上看不见）。
+      // With few points, draw a small circle for each point; with many points, draw only selected and isolated points (disconnected on both sides,
+      // Otherwise this point is invisible in production).
       for (var i = 0; i < n; i++) {
         final v = series[s].values[i];
         if (v == null && !stacked) continue;
@@ -575,7 +575,7 @@ class _XYPainter extends CustomPainter {
       !old.motion.same(motion);
 }
 
-// ───────────────────────── 横向柱状 ─────────────────────────
+// ───────────────────────── Horizontal bars ─────────────────────────
 
 /// [lo, hi] of the bars; a stack reaches its sum.
 List<double> _hbarScale(DshUiChart chart) {

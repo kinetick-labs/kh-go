@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'connection_state.dart';
 import 'session_control_stream.dart';
 
-/// Token use and context pressure of one session, from DSH projections
+/// Token use and context pressure of one session, from KH Go projections
 /// (`tokenUsage`, `contextPressure`, `contextBreakdown`, `sessionStats`).
 class SessionUsage {
   const SessionUsage({
@@ -60,7 +60,7 @@ class SessionUsage {
 
   static const empty = SessionUsage();
 
-  /// Session totals. DSH reports uncached input separately; billed input is
+  /// Session totals. KH Go reports uncached input separately; billed input is
   /// uncached + cache reads + cache writes.
   final int uncachedInput;
   final int output;
@@ -115,7 +115,7 @@ class TokenPricing {
   final double outputPerMillion;
 }
 
-/// Prices by `provider/model`. Deliberately empty: neither DSH's catalog nor
+/// Prices by `provider/model`. Deliberately empty: neither KH Go's catalog nor
 /// any API the app can reach states what `deepseek-flash` / `deepseek-v4-pro`
 /// cost, and a guessed number on a bill is worse than none. The usage sheet
 /// shows a cost line only for routes listed here.

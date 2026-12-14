@@ -26,7 +26,7 @@ No `error` lines means done. `--json` for machines.
 | ⬜ | Static `effect`s only insert / command / open / link / toast / copy | ⚙️ |
 | ⬜ | The strip's `panel` names one of your panels | ⚙️ |
 | ⬜ | Static view files inside the package, ≤ 32 KiB | ⚙️ |
-| ⬜ | `engines.dsh` declares the DSH versions you support | ⚙️ |
+| ⬜ | `engines.dsh` declares the KH Go versions you support | ⚙️ |
 
 ## Host half
 

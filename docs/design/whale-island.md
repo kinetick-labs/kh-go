@@ -193,7 +193,7 @@ The cabin retains the following core craft and emotional-value details:
   - Wooden flip calendar dynamically renders the real `daysTogether` (≥ 1 day) and the current date;
   - Polaroid hemp-rope memory wall carries the user's `@handle` and sequential `NO. xxxxx`;
   - The red wax-sealed welcome letter on the coffee table can be clicked open, its body dynamically incorporating `@handle`, the globally unique Whale Island No. `N`, days together, the cabin theme name, and the little whale's fur color / accessory name;
-  - Anti-glare dual-screen DSH-Go terminal (secondary screen `Deepy chat screen`) and the warm companion lines shown when clicking the little whale switch dynamically with the local time of day (late night / morning / afternoon / evening);
+  - Anti-glare dual-screen KH Go-Go terminal (secondary screen `Deepy chat screen`) and the warm companion lines shown when clicking the little whale switch dynamically with the local time of day (late night / morning / afternoon / evening);
   - A 3D polyhedral GitHub Star gilded badge display case with dedicated spotlight, a steaming heart latte and cookies, a firefly terrarium, and trailing pothos.
 - **Whale-petting combo interaction**: a single click triggers a bouncy little hop, deeper blush, floating pink-gold hearts, and a warm line; 3 consecutive pets trigger a happy stardust heart rain, sleep bubbles scattering into starlight, and a special line, and sends `{ type: 'event', name: 'whale_pet', combo }` to the host via `WhaleIslandBridge`.
 

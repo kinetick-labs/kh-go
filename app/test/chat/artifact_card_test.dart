@@ -88,7 +88,7 @@ const _pdf = Artifact(
   path: '/root/workspace/out/report.pdf',
   origin: ArtifactOrigin.delivered,
   turn: 1,
-  description: '2026 Q3 销售汇总',
+  description: '2026 Q3 Sales Summary',
 );
 
 const _rar = Artifact(path: '/root/workspace/素材.rar', origin: ArtifactOrigin.written, turn: 1);
@@ -112,7 +112,7 @@ Widget _card(List<Artifact> files, {HostConnection? connection, String? os}) => 
 );
 
 Future<void> _menuAction(WidgetTester tester, String label, {int row = 0}) async {
-  await tester.tap(find.byTooltip('更多操作').at(row));
+  await tester.tap(find.byTooltip('More actions').at(row));
   await tester.pumpAndSettle();
   await tester.tap(find.text(label));
   await tester.pumpAndSettle();
@@ -173,10 +173,10 @@ void main() {
     mockClipboard(tester);
     await tester.pumpWidget(_card([_pdf]));
     await tester.pumpAndSettle();
-    expect(find.text('交付了 1 个文件'), findsOneWidget);
-    expect(find.text('2026 Q3 销售汇总'), findsOneWidget);
+    expect(find.text('Delivered 1 file'), findsOneWidget);
+    expect(find.text('2026 Q3 Sales Summary'), findsOneWidget);
 
-    await _menuAction(tester, '打开');
+    await _menuAction(tester, 'Open');
     expect(android.methods, ['resolveGuest', 'open']);
     expect(android.last('resolveGuest'), {'path': _pdf.path});
     expect(android.last('open'), {
@@ -186,11 +186,11 @@ void main() {
       'chooser': false,
     });
 
-    await _menuAction(tester, '用其他应用打开');
+    await _menuAction(tester, 'Open with another app');
     expect(android.last('open')['chooser'], isTrue);
 
-    // 分享: the share panel, whose 文件 sends the file itself.
-    await _menuAction(tester, '分享');
+    // Share: the share panel, whose File sends the file itself.
+    await _menuAction(tester, 'Share');
     expect(find.byType(SharePanel), findsOneWidget);
     expect(find.byKey(const ValueKey('share-to-link')), findsNothing, reason: 'links are for conversations');
     expect(find.byKey(const ValueKey('share-to-text')), findsNothing);
@@ -198,7 +198,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ShareImagePage), findsOneWidget);
     expect(tester.widget<ShareCard>(find.byType(ShareCard)).content.blocks.single, isA<ShareFile>());
-    await tester.tap(find.descendant(of: find.byType(SharePanel), matching: find.byTooltip('返回')));
+    await tester.tap(find.descendant(of: find.byType(SharePanel), matching: find.byTooltip('Back')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('share-to-file')));
     await tester.pumpAndSettle();
@@ -215,49 +215,49 @@ void main() {
     Navigator.of(tester.element(find.byType(SharePanel))).pop();
     await tester.pumpAndSettle();
 
-    await _menuAction(tester, '存到「下载」');
+    await _menuAction(tester, 'Save to ’Downloads’');
     expect(android.last('saveToDownloads'), {
       'path': '/data/user/0/app/files/runtime/rootfs${_pdf.path}',
       'name': 'report.pdf',
       'mime': 'application/pdf',
     });
-    expect(find.text('已存到 下载/KH-Go/report.pdf'), findsOneWidget);
+    expect(find.text('Saved to Downloads/KH-Go/report.pdf'), findsOneWidget);
     // Success feedback stays five seconds, then the description is back.
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
-    expect(find.text('2026 Q3 销售汇总'), findsOneWidget);
+    expect(find.text('2026 Q3 Sales Summary'), findsOneWidget);
 
-    await _menuAction(tester, '复制路径');
-    expect(find.text('已复制路径'), findsOneWidget);
+    await _menuAction(tester, 'Copy path');
+    expect(find.text('Path copied'), findsOneWidget);
   });
 
   group('save', () {
     const picked = 'file://docs/storage/Users/currentUser/Download/report.pdf';
-    final cancelled = PlatformException(code: 'cancelled', message: '保存已取消。');
+    final cancelled = PlatformException(code: 'cancelled', message: 'Save canceled.');
     const inDownloads = Artifact(path: '/sdcard/Download/x.pdf', origin: ArtifactOrigin.linked, turn: 1);
     const video = MediaItem(path: '/root/workspace/clip.mp4', mime: 'video/mp4');
 
     Future<void> openMenu(WidgetTester tester) async {
-      await tester.tap(find.byTooltip('更多操作').first);
+      await tester.tap(find.byTooltip('More actions').first);
       await tester.pumpAndSettle();
     }
 
-    testWidgets('Android: the menu names 下载 and the note says where', (tester) async {
+    testWidgets('Android: the menu names Downloads and the note says where', (tester) async {
       usePhoneView(tester);
       _Android().install(tester);
       await tester.pumpWidget(_card([_pdf]));
       await tester.pumpAndSettle();
       await openMenu(tester);
-      expect(find.text('下载/KH-Go 文件夹'), findsOneWidget);
-      expect(find.text('保存到文件'), findsNothing);
-      await tester.tap(find.text('存到「下载」'));
+      expect(find.text('Downloads/KH-Go folder'), findsOneWidget);
+      expect(find.text('Save to file'), findsNothing);
+      await tester.tap(find.text('Save to ’Downloads’'));
       await tester.pumpAndSettle();
-      expect(find.text('已存到 下载/KH-Go/report.pdf'), findsOneWidget);
+      expect(find.text('Saved to Downloads/KH-Go/report.pdf'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
     });
 
-    testWidgets('Android: while saving it still says 下载', (tester) async {
+    testWidgets('Android: while saving it still says Downloads', (tester) async {
       usePhoneView(tester);
       final gate = Completer<void>();
       _Android()
@@ -266,16 +266,16 @@ void main() {
       await tester.pumpWidget(_card([_pdf]));
       await tester.pumpAndSettle();
       await openMenu(tester);
-      await tester.tap(find.text('存到「下载」'));
+      await tester.tap(find.text('Save to ’Downloads’'));
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('正在存到「下载」…'), findsOneWidget);
+      expect(find.text('Saving to ’Downloads’…'), findsOneWidget);
       gate.complete();
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
     });
 
-    testWidgets('HarmonyOS: the menu asks where, then saving, then 已保存, never the URI', (tester) async {
+    testWidgets('HarmonyOS: the menu asks where, then saving, then ’Saved’, never the URI', (tester) async {
       usePhoneView(tester);
       final gate = Completer<void>();
       _Android()
@@ -285,18 +285,18 @@ void main() {
       await tester.pumpWidget(_card([_pdf], os: 'ohos'));
       await tester.pumpAndSettle();
       await openMenu(tester);
-      expect(find.text('选择保存位置'), findsOneWidget);
-      expect(find.text('存到「下载」'), findsNothing);
-      expect(find.text('下载/KH-Go 文件夹'), findsNothing);
-      await tester.tap(find.text('保存到文件'));
+      expect(find.text('Choose save location'), findsOneWidget);
+      expect(find.text('Save to ’Downloads’'), findsNothing);
+      expect(find.text('Downloads/KH-Go folder'), findsNothing);
+      await tester.tap(find.text('Save to file'));
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('正在保存…'), findsOneWidget);
-      expect(find.text('正在存到「下载」…'), findsNothing);
+      expect(find.text('Saving…'), findsOneWidget);
+      expect(find.text('Saving to ’Downloads’…'), findsNothing);
       gate.complete();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('已保存'), findsOneWidget);
+      expect(find.text('Saved'), findsOneWidget);
       expect(find.textContaining('file://'), findsNothing);
-      expect(find.textContaining('已存到'), findsNothing);
+      expect(find.textContaining('Saved to'), findsNothing);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
     });
@@ -308,11 +308,11 @@ void main() {
         ..install(tester);
       await tester.pumpWidget(_card([_pdf], os: 'ohos'));
       await tester.pumpAndSettle();
-      await _menuAction(tester, '保存到文件');
-      expect(find.text('2026 Q3 销售汇总'), findsOneWidget);
-      expect(find.text('已保存'), findsNothing);
-      expect(find.text('没能完成，再试一次'), findsNothing);
-      expect(find.text('保存已取消。'), findsNothing);
+      await _menuAction(tester, 'Save to file');
+      expect(find.text('2026 Q3 Sales Summary'), findsOneWidget);
+      expect(find.text('Saved'), findsNothing);
+      expect(find.text('Could not complete it. Try again'), findsNothing);
+      expect(find.text('Save canceled.'), findsNothing);
     });
 
     testWidgets('HarmonyOS: a save that really failed still says so', (tester) async {
@@ -322,20 +322,20 @@ void main() {
         ..install(tester);
       await tester.pumpWidget(_card([_pdf], os: 'ohos'));
       await tester.pumpAndSettle();
-      await _menuAction(tester, '保存到文件');
-      expect(find.text('没能完成，再试一次'), findsOneWidget);
+      await _menuAction(tester, 'Save to file');
+      expect(find.text('Could not complete it. Try again'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
     });
 
-    testWidgets('Android: a file already in 下载 says so and has nothing to save', (tester) async {
+    testWidgets('Android: a file already in Downloads says so and has nothing to save', (tester) async {
       usePhoneView(tester);
       _Android().install(tester);
       await tester.pumpWidget(_card([inDownloads]));
       await tester.pumpAndSettle();
       await openMenu(tester);
-      expect(find.text('已在手机的「下载」里'), findsOneWidget);
-      expect(find.text('存到「下载」'), findsNothing);
+      expect(find.text('Already in the phone’s ’Downloads’'), findsOneWidget);
+      expect(find.text('Save to ’Downloads’'), findsNothing);
     });
 
     testWidgets('HarmonyOS: no /sdcard, so a path that reads like it can still be saved', (tester) async {
@@ -344,8 +344,8 @@ void main() {
       await tester.pumpWidget(_card([inDownloads], os: 'ohos'));
       await tester.pumpAndSettle();
       await openMenu(tester);
-      expect(find.text('已在手机的「下载」里'), findsNothing);
-      expect(find.text('保存到文件'), findsOneWidget);
+      expect(find.text('Already in the phone’s ’Downloads’'), findsNothing);
+      expect(find.text('Save to file'), findsOneWidget);
     });
 
     Widget actions(void Function(BuildContext, WidgetRef) tap, {String? os}) => testApp(
@@ -371,10 +371,10 @@ void main() {
       await tester.pumpWidget(fileAction());
       await tester.tap(find.text('go'));
       await tester.pumpAndSettle();
-      expect(find.text('已存到 下载/KH-Go/report.pdf'), findsOneWidget);
+      expect(find.text('Saved to Downloads/KH-Go/report.pdf'), findsOneWidget);
     });
 
-    testWidgets('file actions: HarmonyOS says 已保存, and nothing when backed out of', (tester) async {
+    testWidgets('file actions: HarmonyOS says ’Saved’, and nothing when backed out of', (tester) async {
       usePhoneView(tester);
       final android = _Android()
         ..savedAt = picked
@@ -382,17 +382,17 @@ void main() {
       await tester.pumpWidget(fileAction(os: 'ohos'));
       await tester.tap(find.text('go'));
       await tester.pumpAndSettle();
-      expect(find.text('已保存'), findsOneWidget);
+      expect(find.text('Saved'), findsOneWidget);
       expect(find.textContaining('file://'), findsNothing);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
-      expect(find.text('已保存'), findsNothing);
+      expect(find.text('Saved'), findsNothing);
 
       android.saveError = cancelled;
       await tester.tap(find.text('go'));
       await tester.pumpAndSettle();
       expect(find.byType(SnackBar), findsNothing);
-      expect(find.text('已保存'), findsNothing);
+      expect(find.text('Saved'), findsNothing);
     });
 
     Widget batch({String? os}) =>
@@ -414,7 +414,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(gallery.map((c) => c.method), ['saveVideoFile', 'saveVideoFile']);
       expect(android.calls.where((c) => c.method == 'saveToDownloads'), isEmpty);
-      expect(find.text('已保存 2 个文件到相册'), findsOneWidget);
+      expect(find.text('Saved 2 files to the gallery'), findsOneWidget);
     });
 
     testWidgets(
@@ -437,7 +437,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(gallery.map((c) => c.method), ['saveVideoFile', 'saveVideoFile']);
         expect(android.calls.where((c) => c.method == 'saveToDownloads'), isEmpty);
-        expect(find.text('已保存 2 个文件到相册'), findsOneWidget);
+        expect(find.text('Saved 2 files to the gallery'), findsOneWidget);
         await tester.pump(const Duration(seconds: 5));
         await tester.pumpAndSettle();
 
@@ -447,7 +447,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(gallery, hasLength(1));
         expect(find.byType(SnackBar), findsNothing);
-        expect(find.textContaining('已保存'), findsNothing);
+        expect(find.textContaining('Saved'), findsNothing);
       },
     );
   });
@@ -463,14 +463,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(android.methods, ['resolveGuest', 'open']);
     expect(android.last('open')['mime'], 'application/vnd.rar');
-    expect(find.text('手机上没有能打开这类文件的应用'), findsOneWidget);
+    expect(find.text('No app on the phone can open this type of file'), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
-    expect(find.text('手机上没有能打开这类文件的应用'), findsOneWidget);
+    expect(find.text('No app on the phone can open this type of file'), findsOneWidget);
 
     android.openError = null;
     await tester.tap(find.text('素材.rar'));
     await tester.pumpAndSettle();
-    expect(find.text('压缩包 · RAR'), findsOneWidget);
+    expect(find.text('Archive · RAR'), findsOneWidget);
   });
 
   testWidgets('a PDF previews in the app, page by page', (tester) async {
@@ -503,8 +503,8 @@ void main() {
     expect(pages.where((image) => cache.statusForKey(image).keepAlive), hasLength(2));
     await tester.drag(find.byType(ListView), const Offset(0, -1500));
     await tester.pumpAndSettle();
-    expect(find.text('共 2 页'), findsOneWidget);
-    await tester.tap(find.byTooltip('返回'));
+    expect(find.text('2 pages total'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(android.methods.last, 'pdfClose');
     expect(pages.where((image) => cache.statusForKey(image).tracked), isEmpty);
@@ -516,7 +516,7 @@ void main() {
     final cache = Directory.systemTemp.createTempSync('office');
     addTearDown(() => cache.deleteSync(recursive: true));
     final carrier = _RemoteCarrier(Uint8List(4))..converting = Completer();
-    final remote = HostConnection(client: DshClient.withCarrier(carrier), label: '工作站', isLocal: false, hostId: 'h1');
+    final remote = HostConnection(client: DshClient.withCarrier(carrier), label: 'Workstation', isLocal: false, hostId: 'h1');
     await tester.pumpWidget(
       testApp(
         Scaffold(
@@ -536,8 +536,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('纪要.docx'));
     await pumpFrames(tester, 4);
-    expect(find.text('正在转换为 PDF 预览…'), findsOneWidget);
-    expect(find.text('用手机上的应用打开'), findsOneWidget);
+    expect(find.text('Converting to PDF preview…'), findsOneWidget);
+    expect(find.text('Open with an app on the phone'), findsOneWidget);
 
     carrier.converting!.complete();
     // The PDF is written to the cache with real file IO; under a loaded full run that can take a while.
@@ -550,7 +550,7 @@ void main() {
     expect(android.methods, contains('pdfInfo'));
     final info = android.last('pdfInfo');
     expect(info['path'], endsWith('/纪要.pdf'));
-    expect(find.text('正在转换为 PDF 预览…'), findsNothing);
+    expect(find.text('Converting to PDF preview…'), findsNothing);
   });
 
   testWidgets('a file that is gone says so', (tester) async {
@@ -559,14 +559,14 @@ void main() {
     const gone = Artifact(path: '/root/workspace/missing.zip', origin: ArtifactOrigin.written, turn: 1);
     await tester.pumpWidget(_card([gone]));
     await tester.pumpAndSettle();
-    await _menuAction(tester, '分享');
+    await _menuAction(tester, 'Share');
     await tester.tap(find.byKey(const ValueKey('share-to-file')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('share-file-send')));
     await tester.pumpAndSettle();
     expect(android.methods, ['resolveGuest']);
     expect(android.shares, isEmpty);
-    expect(find.text('找不到这个文件了，可能已被删除或移走'), findsOneWidget);
+    expect(find.text('This file cannot be found; it may have been deleted or moved'), findsOneWidget);
   });
 
   testWidgets('files already in Downloads offer no save; more than four collapse', (tester) async {
@@ -579,19 +579,19 @@ void main() {
     ];
     await tester.pumpWidget(_card(files));
     await tester.pumpAndSettle();
-    expect(find.text('生成了 6 个文件'), findsOneWidget);
+    expect(find.text('Generated 6 files'), findsOneWidget);
     expect(find.byType(ArtifactTile), findsNWidgets(4));
-    expect(find.text('表格 · XLSX · 18.0 KB'), findsOneWidget);
-    await tester.tap(find.text('全部 6 个文件'));
+    expect(find.text('Spreadsheet · XLSX · 18.0 KB'), findsOneWidget);
+    await tester.tap(find.text('All 6 files'));
     await tester.pumpAndSettle();
     expect(find.byType(ArtifactTile), findsNWidgets(6));
-    expect(find.text('收起'), findsOneWidget);
+    expect(find.text('Collapse'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('更多操作').first);
+    await tester.tap(find.byTooltip('More actions').first);
     await tester.pumpAndSettle();
-    expect(find.text('已在手机的「下载」里'), findsOneWidget);
-    expect(find.text('存到「下载」'), findsNothing);
-    expect(find.text('分享'), findsOneWidget);
+    expect(find.text('Already in the phone’s ’Downloads’'), findsOneWidget);
+    expect(find.text('Save to ’Downloads’'), findsNothing);
+    expect(find.text('Share'), findsOneWidget);
   });
 
   group('remote Host', () {
@@ -610,7 +610,7 @@ void main() {
         return 'Download/KH-Go/a (2).png';
       });
       files = ArtifactFiles(
-        connection: HostConnection(client: DshClient.withCarrier(carrier), label: '工作站', isLocal: false, hostId: 'h1'),
+        connection: HostConnection(client: DshClient.withCarrier(carrier), label: 'Workstation', isLocal: false, hostId: 'h1'),
         channel: const FilesChannel(),
         cacheRoot: () async => cache,
       );
@@ -675,10 +675,10 @@ void main() {
     });
 
     test('errors read as sentences', () {
-      expect(artifactErrorText(const ArtifactError('missing')), '找不到这个文件了，可能已被删除或移走');
-      expect(artifactErrorText(const DshRemoteException('workspace-file/too-large', 'x')), '文件太大，这个连接传不过来');
-      expect(artifactErrorText(PlatformException(code: 'permission')), '没有存储权限，存不进「下载」');
-      expect(artifactErrorText(const DshTransportException('down')), '没能连上引擎');
+      expect(artifactErrorText(const ArtifactError('missing')), 'This file cannot be found; it may have been deleted or moved');
+      expect(artifactErrorText(const DshRemoteException('workspace-file/too-large', 'x')), 'The file is too large to transfer over this connection');
+      expect(artifactErrorText(PlatformException(code: 'permission')), 'No storage permission, so it cannot be saved to ’Downloads’');
+      expect(artifactErrorText(const DshTransportException('down')), 'Could not connect to the engine');
     });
   });
 }

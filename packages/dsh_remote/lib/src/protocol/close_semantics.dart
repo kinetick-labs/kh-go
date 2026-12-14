@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 DSH Remote contributors
+// SPDX-FileCopyrightText: 2026 KH Go Remote contributors
 // SPDX-License-Identifier: MIT
 // Ported from ds-harness-remote 77604776 packages/protocol/src/close-semantics.ts.
 

@@ -124,7 +124,7 @@ class PhoneSkillRouteTest {
     @Test fun limitsApplyToRawBytesIntegerTokensAndListLengths() {
         rejected(R.Reason.SIZE, R.parse(ByteArray(0), name, revision, descriptors))
         rejected(R.Reason.SIZE, raw(" ".repeat(16 * 1024) + source))
-        rejected(R.Reason.SIZE, raw("\"" + "中".repeat(6000) + "\"")) // <16K chars, >16K bytes.
+        rejected(R.Reason.SIZE, raw("\"" + "middle".repeat(6000) + "\"")) // <16K chars, >16K bytes.
         val compact = Json.write(document())
         for (token in listOf("1.0", "1e0", "2", "null")) {
             rejected(R.Reason.SCHEMA, raw(compact.replace("\"schema\":1", "\"schema\":$token")))

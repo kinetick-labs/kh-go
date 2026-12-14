@@ -43,7 +43,7 @@ void main() {
       'accent': '#123456',
       'fonts': {
         'body': 'font one',
-        'names': ['海', '鲸'],
+        'names': ['sea', 'whale'],
       },
       'future': [
         null,
@@ -312,7 +312,7 @@ void main() {
       'future': [
         1,
         null,
-        {'name': '海'},
+        {'name': 'sea'},
       ],
     };
     (_data(json)['extensions']! as Map<String, Object?>)['dshgo'] = {'theme': theme, 'other': 'keep'};

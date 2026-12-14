@@ -41,7 +41,7 @@ MemoryRow receiptAgreement({
       for (final input in inputs ?? receiptBindings()) {'sourceRef': input['sourceRef'], 'version': input['version']},
     ],
     'outputDirRef': (output ?? receiptOutput())['folderRef'],
-    'outputName': '差旅小表.xlsx',
+    'outputName': 'travel-small-table.xlsx',
     'writeMode': 'createNew',
   },
   'deadlineAtMs': deadline,
@@ -76,7 +76,7 @@ MemoryRow receiptReport({List<MemoryRow>? inputs, Set<int> unread = const {}, bo
                   ? null
                   : switch (name) {
                       'date' => '2026-11-21',
-                      'item' => '火车票',
+                      'item' => 'Train ticket',
                       _ => 'CNY 128.00',
                     },
               'evidence': unread.contains(index)
@@ -85,7 +85,7 @@ MemoryRow receiptReport({List<MemoryRow>? inputs, Set<int> unread = const {}, bo
                       'page': selected[index]['mediaType'] == 'application/pdf' ? 1 : null,
                       'lineStart': 1,
                       'lineEnd': 1,
-                      'quote': '合成 $name 原文证据',
+                      'quote': 'Synthesize $name original-text evidence',
                     },
               'reason': unread.contains(index) ? 'source_unread' : null,
             },
@@ -120,7 +120,7 @@ MemoryRow receiptArtifact({
   'artifactId': id,
   'taskRev': revision,
   'stepKey': 'writeSheet',
-  'relativePath': '差旅小表.xlsx',
+  'relativePath': 'travel-small-table.xlsx',
   'mediaType': workbookMediaType,
   'size': size,
   'sha256': hash,

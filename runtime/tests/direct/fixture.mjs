@@ -1,4 +1,4 @@
-// Test-only DSH plugin. It is copied into the host fixture and never shipped.
+// Test-only KH Go plugin. It is copied into the host fixture and never shipped.
 // Runs the registered tools/provider contracts, including normal policy hooks.
 import { performance } from 'node:perf_hooks';
 import { randomUUID } from 'node:crypto';

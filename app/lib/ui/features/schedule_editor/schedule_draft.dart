@@ -1,5 +1,5 @@
-// The run-time builder's state: a friendly repeat choice (每天 / 工作日 /
-// 每周 / 每月 / 间隔 / 仅一次 / 高级) that maps onto the Host's rule kinds,
+// The run-time builder's state: a friendly repeat choice (Every Day / Weekdays /
+// Weekly / Monthly / Interval / Once / Advanced) that maps onto the Host's rule kinds,
 // with validation, a one-line description and the next runs. Monthly rules
 // save as cron (the Host has no monthly kind), like the official builder.
 
@@ -84,7 +84,7 @@ class ScheduleDraft {
 
   /// The stored rule of [task], read into the builder. Cron rules the builder
   /// can state (daily, weekly, monthly shapes) open as those; the rest stay
-  /// 「高级」. One-shots read their target in [deviceZone] (the Host stores
+  ///  "Advanced". One-shots read their target in [deviceZone] (the Host stores
   /// no zone for them).
   factory ScheduleDraft.fromTask(ScheduleTask task, {required String deviceZone, required DateTime now}) {
     final zone = task.timeZone ?? deviceZone;
@@ -160,18 +160,18 @@ class ScheduleDraft {
   /// Kept from a stored rule that has seconds; the builder edits minutes.
   final int second;
 
-  /// ISO weekdays for 每周.
+  /// ISO weekdays for weekly.
   final Set<int> weekdays;
 
-  /// Days of the month for 每月.
+  /// Days of the month for Monthly.
   final Set<int> monthDays;
   final int interval;
   final IntervalUnit unit;
 
-  /// Calendar date (UTC midnight of the local date) for 仅一次.
+  /// Calendar date (UTC midnight of the local date) for Once only.
   final DateTime date;
 
-  /// Raw five-field expression for 高级.
+  /// Raw five-field expression for Advanced.
   final String expression;
 
   /// IANA zone the wall-clock rules use.
@@ -203,7 +203,7 @@ class ScheduleDraft {
     timeZone: timeZone ?? this.timeZone,
   );
 
-  /// Switches the repeat choice, carrying the clock over; entering 高级
+  /// Switches the repeat choice, carrying the clock over; entering Advanced
   /// writes the current rule as an expression, leaving it reads one back.
   ScheduleDraft withKind(RepeatKind next) {
     if (next == kind) return this;
@@ -298,7 +298,7 @@ class ScheduleDraft {
 
   String get _normalized => expression.trim().split(RegExp(r'\s+')).join(' ');
 
-  /// [ruleText], plus the date of a one-shot: `仅一次 · 10月25日 09:00`.
+  /// [ruleText], plus the date of a one-shot: `Only once · Oct 25 09:00`.
   String describe({DateTime? now}) {
     if (kind != RepeatKind.once) return ruleText(this);
     final withYear = now == null || (inZone(now, timeZone)?.year ?? now.year) != date.year;
@@ -411,9 +411,9 @@ bool _setEquals(Set<int> a, Set<int> b) => a.length == b.length && a.containsAll
 }
 
 /// The one wording of a rule, used by the list, the detail page and the
-/// editor preview: `每天 09:00`, `每个工作日 09:00`, `每周一、三 18:30`,
-/// `每个周末 10:00`, `每月 1、15 日 09:00`, `每 30 分钟`, `仅一次`; other cron
-/// rules in the official sentence (`周一至周五 每 15 分钟`).
+/// editor preview: `Every day 09:00`, `Every weekday 09:00`, `Every Mon, Wed 18:30`,
+/// `every weekend 10:00`, `monthly on the 1st and 15th at 09:00`, `every 30 minutes`, `once`; other cron
+/// rules in the official sentence (`Monday to Friday every 15 minutes`).
 String ruleText(ScheduleDraft d) {
   final time = d.clockLabel;
   switch (d.kind) {
@@ -450,7 +450,7 @@ String ruleText(ScheduleDraft d) {
 }
 
 /// A rule the builder can't state: `rrule`, what the 0.2.2 assistant tool
-/// writes. Named 「自定义」 as on the official page, and left as stored.
+/// writes. Named 'Custom' as on the official page, and left as stored.
 bool isCustomRule(ScheduleTask task) => task.kind == 'rrule';
 
 /// [ruleText] of a stored task.
@@ -458,8 +458,8 @@ String taskRuleText(ScheduleTask task) => isCustomRule(task)
     ? appL10n.featuresRepeatCustom
     : ruleText(ScheduleDraft.fromTask(task, deviceZone: task.timeZone ?? 'UTC', now: DateTime.now()));
 
-/// A run time in [zone]'s wall clock, relative to [now]: `今天 09:00`,
-/// `明天 09:00`, `10月27日 周一 09:00`, `2027年1月4日 周一 09:00`.
+/// A run time in [zone]'s wall clock, relative to [now]: `Today 09:00`,
+/// `Tomorrow 09:00`, `Oct 27 Monday 09:00`, `Jan 4, 2027 Monday 09:00`.
 String formatRun(DateTime instant, String zone, DateTime now) {
   final at = inZone(instant, zone);
   final today = inZone(now, zone);

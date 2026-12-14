@@ -1,4 +1,4 @@
-// 伙伴小屋的邻里（docs/design/companion-social.md）: what the room's pages
+// Companion cabin neighborhood (docs/design/companion-social.md): what the room's pages
 // show and ask for. The pages read [companionSocialProvider] and call its
 // controller; how cards are signed, carried and stored stays behind it.
 //
@@ -33,7 +33,7 @@ final companionSocialProvider = NotifierProvider<CompanionSocialController, Comp
 
 /// Called from the startup link host. First-time users create keys only when
 /// they first use the room's social feature; with her room put away
-/// (精简模式) the porch waits until it is back.
+/// (Lite mode) the porch waits until it is back.
 Future<void> resumeExistingSocial(WidgetRef ref) async {
   try {
     await ref.read(slimModeProvider.notifier).ready;

@@ -24,14 +24,14 @@ class VisualTargetsTest {
     }
     @Test fun unknownOrInteractiveAncestorsAndSensitiveFieldsCannotBeTransparent() {
         for (ancestor in listOf(root().copy(className = "android.webkit.WebView"), root().copy(scrollable = true),
-            root().copy(clickable = true), root().copy(description = "付款"))) {
+            root().copy(clickable = true), root().copy(description = "Pay"))) {
             assertTrue(eligible(listOf(ancestor, button())).isEmpty())
         }
     }
     @Test fun MissingActionChildrenAndRawSemanticsRemainUnknown() {
         for (node in listOf(button().copy(actionClick = false), button().copy(rawChildCount = 1),
             button().copy(enabled = false), button().copy(editable = true), button().copy(checkable = true),
-            button().copy(password = true), button().copy(text = null), button().copy(hint = "密码"),
+            button().copy(password = true), button().copy(text = null), button().copy(hint = "Password"),
             button().copy(description = " ".repeat(4097)))) {
             assertTrue(eligible(listOf(root(), node)).isEmpty())
         }

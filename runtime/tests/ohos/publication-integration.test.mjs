@@ -24,9 +24,9 @@ afterEach(async () => {
 });
 
 test('attachment aliases retain their content-addressed source and become read-only', async () => {
-  const data = Buffer.from('附件源不能丢失\n');
+  const data = Buffer.from('Attachment source must not be lost\n');
   const source = join(root, 'object');
-  const target = join(root, 'aliases', '中文 名称.txt');
+  const target = join(root, 'aliases', 'Chinese name.txt');
   await writeFile(source, data);
   await attachment.publishImmutableAlias(root, source, target, hash(data));
   assert.deepEqual(await readFile(source), data);
@@ -55,7 +55,7 @@ test('concurrent same-content aliases both succeed after the complete copy', asy
 });
 
 test('staged attachment publication preserves existing digest verification and cleanup', async () => {
-  const data = Buffer.from('中文附件');
+  const data = Buffer.from('Chinese attachment');
   const staged = join(root, 'stage');
   const target = join(root, 'files', 'object');
   await writeFile(staged, data);

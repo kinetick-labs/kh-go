@@ -51,65 +51,65 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('archive browser lists archived chats before searching and never mixes active hits', (tester) async {
-    final backend = FakeContentSearch(results: {'登录': (items: loginHits, hasMore: false)});
+    final backend = FakeContentSearch(results: {'Login': (items: loginHits, hasMore: false)});
     await pumpPage(tester, backend, archivedOnly: true);
     expect(find.byType(SearchResultTile), findsOneWidget);
-    expect(tileOf('旧版登录接口迁移笔记'), findsOneWidget);
+    expect(tileOf('Legacy login API migration notes'), findsOneWidget);
     expect(tester.widget<TextField>(find.byType(TextField)).autofocus, isFalse);
     expect(backend.calls, isEmpty);
 
-    await tester.enterText(find.byType(TextField), '登录');
+    await tester.enterText(find.byType(TextField), 'Login');
     await settleSearch(tester);
     expect(find.byType(SearchResultTile), findsOneWidget);
-    expect(tileOf('修复登录按钮重复提交'), findsNothing);
-    expect(tileOf('Retrofit 拦截器加 token 刷新'), findsNothing);
+    expect(tileOf('Fix duplicate submissions on login button'), findsNothing);
+    expect(tileOf('Add token refresh to Retrofit interceptor'), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'README');
     await settleSearch(tester);
     expect(find.byType(SearchResultTile), findsNothing);
-    expect(find.text('没有相关对话'), findsOneWidget);
-    await tester.tap(find.byTooltip('清除'));
+    expect(find.text('No related conversations'), findsOneWidget);
+    await tester.tap(find.byTooltip('Clear'));
     await tester.pump();
-    expect(tileOf('旧版登录接口迁移笔记'), findsOneWidget);
+    expect(tileOf('Legacy login API migration notes'), findsOneWidget);
   });
 
   testWidgets('titles match as you type; the Host adds content hits after a pause', (tester) async {
-    final backend = FakeContentSearch(results: {'登录': (items: loginHits, hasMore: false)});
+    final backend = FakeContentSearch(results: {'Login': (items: loginHits, hasMore: false)});
     await pumpPage(tester, backend);
-    expect(find.text('搜索「本机」上的对话'), findsOneWidget);
-    expect(find.text('按标题和内容查找，含已归档的对话'), findsOneWidget);
+    expect(find.text('Search conversations on This device'), findsOneWidget);
+    expect(find.text('Search by title and content, including archived conversations'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), '登录');
+    await tester.enterText(find.byType(TextField), 'Login');
     await tester.pump();
     expect(find.byType(SearchResultTile), findsNWidgets(3));
-    expect(tileOf('修复登录按钮重复提交'), findsOneWidget);
-    expect(tileOf('登录页加上记住密码'), findsOneWidget);
-    expect(find.text('已归档'), findsOneWidget); // the archived section
-    expect(find.text('正在搜索消息内容…'), findsOneWidget);
+    expect(tileOf('Fix duplicate submissions on login button'), findsOneWidget);
+    expect(tileOf('Add Remember password to login page'), findsOneWidget);
+    expect(find.text('Archived'), findsOneWidget); // the archived section
+    expect(find.text('Searching message content…'), findsOneWidget);
     expect(backend.calls, isEmpty);
 
     await settleSearch(tester);
-    expect(backend.calls, ['登录']);
-    expect(find.text('正在搜索消息内容…'), findsNothing);
+    expect(backend.calls, ['Login']);
+    expect(find.text('Searching message content…'), findsNothing);
     expect(find.byType(SearchResultTile), findsNWidgets(4));
-    expect(tileOf('Retrofit 拦截器加 token 刷新'), findsOneWidget);
+    expect(tileOf('Add token refresh to Retrofit interceptor'), findsOneWidget);
     // The excerpt is re-windowed to show the match, and the match is highlighted.
     final excerpt = tester
         .widgetList<HighlightedText>(find.byType(HighlightedText))
-        .firstWhere((t) => t.text.contains('跳回「登录」页'));
+        .firstWhere((t) => t.text.contains('Jump back to the Login page'));
     expect(excerpt.text, startsWith('…'));
     expect(excerpt.ranges, hasLength(1));
-    expect(excerpt.text.substring(excerpt.ranges.single.start, excerpt.ranges.single.end), '登录');
+    expect(excerpt.text.substring(excerpt.ranges.single.start, excerpt.ranges.single.end), 'Login');
     final title = tester
         .widgetList<HighlightedText>(find.byType(HighlightedText))
-        .firstWhere((t) => t.text == '修复登录按钮重复提交');
+        .firstWhere((t) => t.text == 'Fix duplicate submissions on login button');
     expect(title.ranges, [(start: 2, end: 4)]);
     expect(find.text('14:05'), findsOneWidget);
-    expect(find.text('昨天'), findsOneWidget);
+    expect(find.text('Yesterday'), findsOneWidget);
   });
 
   testWidgets('picking a result pops with its id', (tester) async {
-    final backend = FakeContentSearch(results: {'登录': (items: loginHits, hasMore: false)});
+    final backend = FakeContentSearch(results: {'Login': (items: loginHits, hasMore: false)});
     String? picked;
     usePhoneSurface(tester);
     await tester.pumpWidget(
@@ -130,9 +130,9 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '登录');
+    await tester.enterText(find.byType(TextField), 'Login');
     await settleSearch(tester);
-    await tester.tap(tileOf('Retrofit 拦截器加 token 刷新'));
+    await tester.tap(tileOf('Add token refresh to Retrofit interceptor'));
     await tester.pumpAndSettle();
     expect(picked, 's4');
     expect(find.byType(SessionSearchPage), findsNothing);
@@ -151,12 +151,12 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.bySemanticsLabel('搜索对话'));
+    await tester.tap(find.bySemanticsLabel('Search conversations'));
     await tester.pumpAndSettle();
     expect(find.byType(SessionSearchPage), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'readme');
     await settleSearch(tester);
-    await tester.tap(tileOf('把 README 翻译成英文'));
+    await tester.tap(tileOf('Translate README into English'));
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(tester.element(find.byType(SessionSearchBar)));
     expect(container.read(currentSessionProvider), 's6');
@@ -175,9 +175,9 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.bySemanticsLabel('搜索对话'));
+    await tester.tap(find.bySemanticsLabel('Search conversations'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('返回'));
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.byType(SessionSearchPage), findsNothing);
     expect(closed, isFalse);
@@ -196,80 +196,80 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 600));
     expect(backend.calls, isEmpty);
-    expect(find.text('没有相关对话'), findsNothing);
-    expect(find.text('搜索「本机」上的对话'), findsOneWidget);
+    expect(find.text('No related conversations'), findsNothing);
+    expect(find.text('Search conversations on This device'), findsOneWidget);
 
     tester.testTextInput.updateEditingValue(
-      const TextEditingValue(text: '登录', selection: TextSelection.collapsed(offset: 2)),
+      const TextEditingValue(text: 'Login', selection: TextSelection.collapsed(offset: 2)),
     );
     await settleSearch(tester);
-    expect(backend.calls, ['登录']);
+    expect(backend.calls, ['Login']);
     expect(find.byType(SearchResultTile), findsNWidgets(3));
   });
 
   testWidgets('nothing found on a host without content search says so', (tester) async {
     final backend = FakeContentSearch(error: searchDisabled);
     await pumpPage(tester, backend);
-    await tester.enterText(find.byType(TextField), 'webview 白屏');
+    await tester.enterText(find.byType(TextField), 'webview blank screen');
     await settleSearch(tester);
-    expect(find.text('没有相关对话'), findsOneWidget);
-    expect(find.text('这台主机仅支持按标题搜索'), findsOneWidget);
+    expect(find.text('No related conversations'), findsOneWidget);
+    expect(find.text('This host only supports searching by title'), findsOneWidget);
     // The next query doesn't ask again.
-    await tester.enterText(find.byType(TextField), '深色');
+    await tester.enterText(find.byType(TextField), 'Dark');
     await settleSearch(tester);
-    expect(backend.calls, ['webview 白屏']);
-    expect(tileOf('给设置页加深色模式'), findsOneWidget);
-    expect(find.text('这台主机仅支持按标题搜索'), findsOneWidget);
+    expect(backend.calls, ['webview blank screen']);
+    expect(tileOf('Add dark mode to settings page'), findsOneWidget);
+    expect(find.text('This host only supports searching by title'), findsOneWidget);
   });
 
   testWidgets('a failed content search can be retried', (tester) async {
     final backend = FakeContentSearch(
-      results: {'登录': (items: loginHits, hasMore: true)},
+      results: {'Login': (items: loginHits, hasMore: true)},
       error: const DshTransportException('socket closed'),
     );
     await pumpPage(tester, backend);
-    await tester.enterText(find.byType(TextField), '登录');
+    await tester.enterText(find.byType(TextField), 'Login');
     await settleSearch(tester);
-    expect(find.text('内容搜索失败，仅显示标题匹配'), findsOneWidget);
+    expect(find.text('Content search failed. Showing title matches only.'), findsOneWidget);
     expect(find.byType(SearchResultTile), findsNWidgets(3));
     backend.error = null;
-    await tester.tap(find.text('重试'));
+    await tester.tap(find.text('Retry'));
     await tester.pump();
     await tester.pump();
     expect(find.byType(SearchResultTile), findsNWidgets(4));
-    expect(find.text('内容匹配仅列出最相关的 20 个对话'), findsOneWidget);
+    expect(find.text('Content matches list only the 20 most relevant conversations'), findsOneWidget);
   });
 
   testWidgets('an archived result asks before restoring', (tester) async {
     await pumpPage(tester, FakeContentSearch());
-    await tester.enterText(find.byType(TextField), '迁移');
+    await tester.enterText(find.byType(TextField), 'Migration');
     await settleSearch(tester);
-    await tester.tap(tileOf('旧版登录接口迁移笔记'));
+    await tester.tap(tileOf('Legacy login API migration notes'));
     await tester.pumpAndSettle();
-    expect(find.text('已归档的对话需先恢复，才能打开'), findsOneWidget);
+    expect(find.text('Archived conversations must be restored before they can be opened'), findsOneWidget);
     // Not connected in this test: the restore fails and says so.
-    await tester.tap(find.text('恢复并打开'));
+    await tester.tap(find.text('Restore and open'));
     await tester.pumpAndSettle();
-    expect(find.text('没能恢复，稍后再试'), findsOneWidget);
+    expect(find.text('Could not restore. Try again later.'), findsOneWidget);
     expect(find.byType(SessionSearchPage), findsOneWidget);
   });
 
   testWidgets('clearing the field returns to the hint', (tester) async {
     await pumpPage(tester, FakeContentSearch());
-    await tester.enterText(find.byType(TextField), '深色');
+    await tester.enterText(find.byType(TextField), 'Dark');
     await settleSearch(tester);
     expect(find.byType(SearchResultTile), findsOneWidget);
-    await tester.tap(find.byTooltip('清除'));
+    await tester.tap(find.byTooltip('Clear'));
     await tester.pump();
     expect(find.byType(SearchResultTile), findsNothing);
-    expect(find.text('搜索「本机」上的对话'), findsOneWidget);
+    expect(find.text('Search conversations on This device'), findsOneWidget);
   });
 
   testWidgets('small screen, large text: nothing overflows', (tester) async {
     tester.view.devicePixelRatio = 2;
     tester.view.physicalSize = const Size(320 * 2, 568 * 2);
     addTearDown(tester.view.reset);
-    final backend = FakeContentSearch(results: {'登录': (items: loginHits, hasMore: true)});
+    final backend = FakeContentSearch(results: {'Login': (items: loginHits, hasMore: true)});
     await tester.pumpWidget(
       goldenApp(
         brightness: Brightness.light,
@@ -289,7 +289,7 @@ void main() {
         ),
       ),
     );
-    await tester.enterText(find.byType(TextField), '登录');
+    await tester.enterText(find.byType(TextField), 'Login');
     await settleSearch(tester);
     expect(find.byType(SearchResultTile), findsNWidgets(4));
     expect(tester.takeException(), isNull);

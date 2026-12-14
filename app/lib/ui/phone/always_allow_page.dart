@@ -1,20 +1,20 @@
-// 设置 › 手机操控 › 始终允许: a switch and the apps it covers. Turning it on
+// Settings › Phone control › Always allow: a switch and the apps it covers. Turning it on
 // asks once each time (a one-sentence danger notice); turning it off is one tap.
 // Adding only picks a package name: the modal channel has no installed-app
-// list, so the app is named the same way 应用名单 does it.
+// list, so the app is named the same way the app list does it.
 //
 // ```
-//   始终允许
+//   Always allow
 //   ╭──────────────────────────────────╮
-//   │ ⚿ 始终允许                  ( ●) │
-//   │   不再询问就把内容发到你选的应用   │
+//   │ ⚿ Always allow ( ●) │
+//   │   if not asked again, send content to your chosen app │
 //   ╰──────────────────────────────────╯
 //   ╭──────────────────────────────────╮
-//   │ ▶ 淘宝                      移除 │
-//   │ ▶ 微信                      移除 │
+//   │ ▶ Taobao Remove │
+//   │ ▶ WeChat Remove │
 //   ╰──────────────────────────────────╯
 //   ╭──────────────────────────────────╮
-//   │ ＋ 添加应用                      │
+//   │ ＋ Add app │
 //   ╰──────────────────────────────────╯
 // ```
 
@@ -33,7 +33,7 @@ import '../features/feature_kit.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 
-/// The row value for 始终允许: 未开启 / 已允许 N 个应用; null while unread.
+/// The row value for Always allow: Not enabled / N apps allowed; null while unread.
 String? phoneAlwaysAllowSummary(L10n l10n, PhonePolicies? policies) {
   if (policies == null) return null;
   return policies.alwaysAllowEnabled
@@ -190,8 +190,8 @@ class _PhoneAlwaysAllowPageState extends ConsumerState<PhoneAlwaysAllowPage> {
   }
 }
 
-/// A package name to add to 始终允许. The same field and format check as
-/// 应用名单's 添加 App, without the rule picker.
+/// A package name to add to Always allow. The same field and format check as
+/// App list's Add App, without the rule picker.
 class _AddAppDialog extends StatefulWidget {
   const _AddAppDialog();
 

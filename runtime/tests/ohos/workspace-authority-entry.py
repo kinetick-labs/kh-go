@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actual assembled DSH entry + sole product preload + public shell factory.
+"""Actual assembled KH Go entry + sole product preload + public shell factory.
 
 The SDK/chooser and native-retirement confirmation fault are explicit fixtures.
 No full gate, OH SDK, device, Linux guest, or complete user-session claim.

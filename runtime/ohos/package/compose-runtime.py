@@ -217,7 +217,7 @@ class Composer:
         relative = source.relative_to(source_root).as_posix()
         mode = source.lstat().st_mode
         if stat.S_ISLNK(mode):
-            # npm executable links and the development-only DSH link are not a payload.
+            # npm executable links and the development-only KH Go link are not a payload.
             if '/.bin/' not in '/' + relative and relative != 'node_modules/@deepseek-ai':
                 raise ValueError(f'Unexpected input symlink: {label}/{relative}')
             self.inputs.append({'source': label, 'path': relative, 'link': os.readlink(source),
@@ -259,10 +259,10 @@ class Composer:
             reason = package_reason(relative, rules) or next(
                 (reason for pattern, reason in file_rules.items() if fnmatch.fnmatchcase(relative, pattern)), None)
             if reason is None and package_path(relative) not in allowed:
-                reason = '不属于固定 npm 锁的额外包或开发链接；自有助手从仓库单独生成'
+                reason = 'Extra packages or dev links not part of the fixed npm lock; the own assistant is generated separately from the repository'
             if reason is None and (source.name.endswith(('.map', '.d.ts', '.d.cts', '.d.mts')) or
                                    '/.bin/' in '/' + relative or source.name == '.package-lock.json'):
-                reason = '类型声明、源码映射、npm安装缓存和外部命令入口不参与设备运行'
+                reason = 'Type declarations, source maps, npm install caches, and external command entry points do not participate in device runtime'
             if reason is None and re.search(r'(?:\.node|\.so(?:\.[0-9]+)*)$', relative, re.I):
                 raise ValueError(f'Native-named file was not assigned a composition rule: {label}/{relative}')
             target = '/'.join(part for part in (destination, relative) if part)
@@ -462,7 +462,7 @@ def assemble(args):
         deletion_root = staging / 'generated/ohos-deletion'
         deletion = deletion_variants(repo, dsh, deletion_root)
         deletion_paths = {row['destination'] for row in deletion['files']}
-        deletion_reason = 'OH 原子删除使用已核源差分生成的专用模块；共享 Android 输入保持原字节'
+        deletion_reason = 'OH atomic deletion uses a dedicated module generated from verified source diffs; shared Android input keeps the original bytes'
         dsh_file_rules = {**config['dshRemoveFiles'], deletion['files'][0]['destination']: deletion_reason}
         # Only the npm prefix's node_modules, never a prior staged runtime subtree.
         composer.dependencies(dsh, 'dsh', '', packages['dsh'], config['dshRemovePackages'], dsh_file_rules)

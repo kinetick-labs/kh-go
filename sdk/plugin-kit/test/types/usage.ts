@@ -3,19 +3,19 @@ import { stack, row, metric, chart, list, keyValue, progress, table, actions, im
 import { createTestHost } from '../../types/testing.js'
 
 const view: View = stack([
-  row([metric({ label: '本对话', value: bind('data.session'), tone: 'good' }), metric({ label: '今日', value: 12 })]),
-  chart({ kind: 'bar', categories: ['a', 'b'], series: [{ name: 'x', values: [1, null] }], unit: '元' }),
+  row([metric({ label: 'This conversation', value: bind('data.session'), tone: 'good' }), metric({ label: 'Today', value: 12 })]),
+  chart({ kind: 'bar', categories: ['a', 'b'], series: [{ name: 'x', values: [1, null] }], unit: 'yuan' }),
   list([{ title: 'deepseek-chat', trailing: '12k', icon: 'robot', action: action('open', { row: 1 }) }]),
-  keyValue([['输入', '1.2k'], ['输出', bind('data.out')]]),
-  progress(42, { label: '额度' }),
-  table({ columns: ['名称', { label: '金额', align: 'end' }], rows: [['a', 1], ['b', null]] }),
-  actions([{ label: '刷新', action: 'refresh', style: 'primary' }]),
+  keyValue([['Input', '1.2k'], ['Output', bind('data.out')]]),
+  progress(42, { label: 'Quota' }),
+  table({ columns: ['Name', { label: 'Amount', align: 'end' }], rows: [['a', 1], ['b', null]] }),
+  actions([{ label: 'Refresh', action: 'refresh', style: 'primary' }]),
   image('asset:icons/a.png', { aspect: 1.5 }),
-  text('数据：Open-Meteo', { tone: 'muted' }),
-  callout('注意', { tone: 'warn' }),
+  text('Data: Open-Meteo', { tone: 'muted' }),
+  callout('Note', { tone: 'warn' }),
   options({ id: 'pick', options: [{ label: 'A', value: 'a' }, 'B'] }),
-  confirm('go', { confirmLabel: '开始' }),
-], { title: '用量' })
+  confirm('go', { confirmLabel: 'Start' }),
+], { title: 'Usage' })
 
 // @ts-expect-error unknown component type
 const bad: View = { type: 'gauge', value: 1 }
@@ -27,11 +27,11 @@ const meta: Record<string, unknown> = card({ city: 'x' }, { t: 1 })
 
 const manifest: Manifest = {
   v: 1,
-  title: { zh: '快捷', en: 'Quick' },
+  title: { zh: 'Shortcut', en: 'Quick' },
   wants: ['clipboard'],
   contributes: {
-    'composer.actions': [{ id: 'summarize', label: '总结', effect: { type: 'insert', text: '总结' } }],
-    panels: [{ id: 'usage', title: '用量', placement: ['session.tab'] }],
+    'composer.actions': [{ id: 'summarize', label: 'Summary', effect: { type: 'insert', text: 'Summary' } }],
+    panels: [{ id: 'usage', title: 'Usage', placement: ['session.tab'] }],
   },
 }
 
@@ -40,7 +40,7 @@ const handler: InvokeHandler = (scope, event) => (scope.clipboard ? { insert: sc
 declare const dshGo: DshGoService
 dshGo.on('translate', handler)
 dshGo.panel('usage', { view: (scope, caps) => adaptView(view as any, caps)!, data: (_scope, emit) => { emit({ a: 1 }); return () => {} } })
-dshGo.strip('today', (_scope, emit) => emit({ text: '今日 12k', tone: 'muted' }))
+dshGo.strip('today', (_scope, emit) => emit({ text: 'Today 12k', tone: 'muted' }))
 
 const host = createTestHost({ dir: '.' })
 void host.invoke('translate', { context: { clipboard: 'x' } }).then((r) => r.effects.map((e) => e.type))
@@ -48,7 +48,7 @@ const started: Promise<void> = host.subscribe('today').settled
 const microStarted: Promise<void> = host.subscribeMicro('caption').settled
 void started
 void microStarted
-void localize('en-US', { zh: '用量', en: 'Usage' })
+void localize('en-US', { zh: 'Usage', en: 'Usage' })
 void bad
 void meta
 void manifest
@@ -56,8 +56,8 @@ void manifest
 const slow: InvokeHandler = (scope) => effects.deferred(async (signal) => {
   signal.throwIfAborted()
   return { insert: scope.clipboard ?? '' }
-}, { label: '正在翻译' })
-const literal: InvokeHandler = () => ({ pending: true, result: Promise.resolve([effects.copy('x'), { toast: '已复制' }]) })
+}, { label: 'Translating' })
+const literal: InvokeHandler = () => ({ pending: true, result: Promise.resolve([effects.copy('x'), { toast: 'Copied' }]) })
 // @ts-expect-error command is not allowed in a deferred result
 const badDeferred: InvokeHandler = () => ({ pending: true, result: Promise.resolve(effects.command('compact')) })
 void slow

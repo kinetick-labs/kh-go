@@ -129,7 +129,7 @@ def main():
                'passedCases': sum(row.get('pass') is True for row in report.get('cases', [])),
                'report': identity(report_path) if report_path.exists() else None,
                'stdout': identity(output / 'stdout'), 'stderr': identity(output / 'stderr'),
-               'scope': 'No full DSH chat, OH SDK, device, Linux guest or durable-storage claim; this check does not establish overall composition provenance.'}
+               'scope': 'No full KH Go chat, OH SDK, device, Linux guest or durable-storage claim; this check does not establish overall composition provenance.'}
     save(output / 'RESULT.json', summary)
     print(json.dumps({'out': str(output), **{key: summary[key] for key in
         ['pass', 'classification', 'exitCode', 'seconds', 'cases', 'passedCases', 'sameInputsAfter']}}))

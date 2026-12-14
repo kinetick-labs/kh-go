@@ -215,7 +215,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
                                          onPrepared: ((PhonePlan) -> Unit)?): Either<String, PhonePlan> {
         val runtime = RuntimeController.get(app)
         val origin = runtime.capturePhoneSkillOrigin()
-            ?: return Either.Left("当前运行时不可用，未开始技能回放。") // l10n:keep agent not-started result
+            ?: return Either.Left("The current runtime is unavailable; skill replay was not started.") // l10n:keep agent not-started result
         val worker = object : PhoneSkillPlanResolver.Worker {
             override fun prepare(work: (io.github.ccch1mneyyy.dsh_app.phone.skills.PhoneSkillStore) -> Either<String, PhonePlan>) =
                 runtime.phoneSkills(origin, work)
@@ -321,7 +321,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
             }
         } })
         fun rejected() = reply(mapOf("v" to 1, "state" to "rejected", "stepDispatch" to "not_dispatched",
-            "completedSteps" to 0, "cancelRequested" to false, "reason" to "没有匹配的本机当前路线准备，未执行。")) // l10n:keep replay result
+            "completedSteps" to 0, "cancelRequested" to false, "reason" to "No matching local current-route preparation; not executed.")) // l10n:keep replay result
         if (call.args.keys != setOf("operation", "invocation")) return rejected()
         val operation = call.args["operation"] as? String ?: return rejected()
         if (operation !in setOf("start", "status", "cancel")) return rejected()
@@ -510,7 +510,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         }
         if (!enabled) {
             // l10n:keep agent stop reason
-            sessions.stopAll("手机操控已关闭")
+            sessions.stopAll("Phone control is off")
             retireSkills()
             stopBridge(stopTransport = false)
             // Let A11yKeeper reset its backoff counter when control is switched off.
@@ -546,8 +546,8 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
             commit = { app.getSharedPreferences(LocalOcrEngine.PREFS, Context.MODE_PRIVATE)
                 .edit().putBoolean(LocalOcrEngine.KEY, it).commit() },
         )?.let { return it }
-        // Partial updates keep what they don't mention (the 免确认 switch sends only its flag).
-        // 解除限制 is refused while any task, selected or not, may still act; restoring never is.
+        // Partial updates keep what they don't mention (the no-confirmation switch sends only its flag).
+        // Lifting restrictions is refused while any task, selected or not, may still act; restoring never is.
         val p = sessions.updatePolicies(map, { policiesCache }, { policiesCache = it }) ?: return false
         // The plugin serializes setters on its IO executor; never hold admission over preferences IO.
         prefs.edit().putString(K_POLICIES, Json.write(p.toMap())).apply()
@@ -703,7 +703,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         val admission = synchronized(companionRunLock) {
             if (companionRunEpoch != expectedEpoch) return PhoneCallWork({
                 McpServer.result(caller.callId, McpServer.toolResult(trace.call(null, caller, name, SystemClock.elapsedRealtime()) {
-                    ToolOutput("手机操控已重新启动，原授权已结束；请重新发起。", isError = true) // l10n:keep agent error
+                    ToolOutput("Phone control has restarted and the previous authorization has ended; please start again.", isError = true) // l10n:keep agent error
                 }))
             })
             companionAdmission.set(true)
@@ -768,7 +768,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         return sessions.stop(record, state, reason)
     }
 
-    /** A notification's 停止操作: only the task it was shown for, and only while that task still runs. */
+    /** A notification's stop action: only the task it was shown for, and only while that task still runs. */
     fun stopShownTask(reason: String, taskId: Long): Boolean {
         val task = sessions.task(taskId)?.tasks ?: return false
         return stopOwner(task, task.activeOwner(taskId) ?: return false, reason)
@@ -812,14 +812,14 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         fun move(): String {
             if (!record.core.mayTakeOver(owner)) {
                 answer("notMoved", reason = "ownerUnavailable")
-                throw IllegalStateException("原任务已结束或手机已锁定。") // l10n:keep agent handoff result
+                throw IllegalStateException("The original task has ended or the phone is locked.") // l10n:keep agent handoff result
             }
             val receipt = background.handoffToMain(owner) { record.core.mayTakeOver(owner) }
             answer(receipt.state.wire, receipt.packageName, receipt.reason)
             val pkg = receipt.packageName
             if (receipt.state != HandoffMoveState.MOVED || pkg == null) {
                 record.tasks.setPausedIfCurrent(owner, true)
-                throw IllegalStateException("尚未确认原应用位于主屏前台，请核对当前页面。") // l10n:keep agent handoff result
+                throw IllegalStateException("It has not been confirmed that the original app is in the foreground on the main screen; check the current page.") // l10n:keep agent handoff result
             }
             return "已把 ${label(pkg) ?: pkg} 搬到主屏。操作完点「继续」，将先重新读取主屏。" // l10n:keep agent handoff result
         }
@@ -843,7 +843,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
             return
         }
         handoffIo.execute {
-            try { sessions.run(admission, PhoneToolCatalog.HANDOFF, mapOf("reason" to "请在主屏接手当前任务。")) } // l10n:keep agent handoff result
+            try { sessions.run(admission, PhoneToolCatalog.HANDOFF, mapOf("reason" to "Please take over the current task on the main screen.")) } // l10n:keep agent handoff result
             finally { answer("notMoved", reason = "handoffUnavailable") }
         }
     }
@@ -976,7 +976,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
                 stopSelfChecks()
                 preview.refresh()
                 background.requestInterrupt {
-                    sessions.stopAll("熄屏", PhoneTasks.StopSource.SCREEN_OFF) // l10n:keep agent stop reason
+                    sessions.stopAll("Screen off", PhoneTasks.StopSource.SCREEN_OFF) // l10n:keep agent stop reason
                 }
                 cleanupIo.execute { background.finishInterrupt() }
             }
@@ -1038,7 +1038,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
     }
 
     /**
-     * 「读一下当前屏幕」: the person's own on-device check, never sent to a model, so it shows
+     *  "Read the current screen": the person's own on-device check, never sent to a model, so it shows
      * whatever is in front (DSH's own settings page included; the own-app rule is for tool calls).
      */
     fun testScreen(): Map<String, Any?> {
@@ -1181,7 +1181,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         linkedMapOf("mode" to "off", "ready" to false, "reason" to (e.message ?: AppStrings.get(app, R.string.phone_background_error)), "androidOk" to (Build.VERSION.SDK_INT >= 34), "preview" to mapOf("v" to 1, "enabled" to preview.enabled))
     }
 
-    /** 自动恢复无障碍: whether it may work (the permission), the one-tap way to it, the command for the other. */
+    /** Auto-restore accessibility: whether it may work (the permission), the one-tap way to it, the command for the other. */
     private fun keeperStatus(): Map<String, Any?> {
         val granted = A11yKeeper.granted(app)
         return linkedMapOf(
@@ -1192,7 +1192,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
     }
 
     /**
-     * 自动恢复无障碍 → the one tap: the shell-uid engine grants WRITE_SECURE_SETTINGS over Shizuku or
+     * Auto-restore accessibility → the one tap: the shell-uid engine grants WRITE_SECURE_SETTINGS over Shizuku or
      * self-ADB. Shizuku without its own permission asks for that first (`pending`) and grants once
      * the person allows. Blocks; the plugin thread.
      */
@@ -1334,7 +1334,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         }
     }
 
-    // ── ControlListener (the overlay's 暂停 / 停止 / 插话, the service's own stops) ──
+    // ── ControlListener (the overlay's Pause / Stop / Interject, the service's own stops) ──
 
     override fun shownControls(): TaskControls? =
         displaySelection.controls { task, owner, reason -> stopOwner(task, owner, reason) }
@@ -1377,7 +1377,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
 
     /**
      * The background driver is registered per task: bring it up on first use (worker thread; may
-     * connect). The main one may be on its way back (自动恢复无障碍): give it a few seconds.
+     * connect). The main one may be on its way back (automatic accessibility restore): give it a few seconds.
      */
     override fun driver(screen: PhoneScreen): PhoneDriver? {
         val owner = tasks.activeOwner() ?: return null
@@ -1402,8 +1402,8 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
 
     override fun beforeHandoff(screen: PhoneScreen, owner: PhoneTasks.Owner): String? {
         if (screen != PhoneScreen.BACKGROUND) return null
-        check(background.hasTask(owner)) { "原后台屏当前不可用，请核对任务状态。" } // l10n:keep agent handoff result
-        return "后台屏和应用已保留，停在刚才的页面。需要亲自操作时可点「在主屏接手」。操作完点「继续」，将先重新读取主屏。" // l10n:keep agent handoff result
+        check(background.hasTask(owner)) { "The original background screen is currently unavailable; please verify the task status." } // l10n:keep agent handoff result
+        return "The background screen and apps are preserved, staying on the page from a moment ago. When you need to operate it yourself, tap "Take over on the main screen". When done, tap "Continue"; the main screen will be re-read first." // l10n:keep agent handoff result
     }
 
     override fun a11yState(): A11yState = when {
@@ -1413,9 +1413,9 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
     }
 
     override fun backgroundUnavailable(): String {
-        val reason = (backgroundStatus()["reason"] as? String)?.let { "（$it）" } ?: ""
+        val reason = (backgroundStatus()["reason"] as? String)?.let { "($it)" } ?: ""
         // l10n:keep agent stop reason
-        return "不打扰模式（后台屏）用不了$reason。只能在主屏操作；要用后台屏请用户到 设置 → 手机操控 → 不打扰模式 开通。"
+        return "Do Not Disturb mode (background screen) cannot be used$reason. You can only operate on the main screen; to use the background screen, ask the user to enable it in Settings → Phone Control → Do Not Disturb mode."
     }
 
     override fun system(): SystemApi = system
@@ -1460,7 +1460,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         private const val CHANNEL_FIX = "dsh-phone-fix"
         private const val NOTIFY_FIX_ID = 4099
 
-        /** How long a call needing the main screen waits for 自动恢复无障碍 to bring it back. */
+        /** How long a call needing the main screen waits for Auto-restore accessibility to bring it back. */
         private const val KEEPER_WAIT_MS = 3_000L
 
         /** Installer packages of app stores; anything else (or none) counts as sideloaded. */
@@ -1481,7 +1481,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         /** Without creating it (DshService builds notifications before anything else may exist). */
         fun peek(): PhoneControl? = instance
 
-        /** The master switch 「手机操控」, without creating the controller. */
+        /** The master switch "Phone control", without creating the controller. */
         fun switchedOn(context: Context): Boolean =
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(K_ENABLED, false)
     }

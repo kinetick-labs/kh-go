@@ -13,49 +13,49 @@ void main() {
     // Modern source measured handler scalars; legacy measured full replacement.
     const rows = <(String, int, String, String, String)>[
       ('lower_DDD_excluded_derived_boundary', -8639999954703211, 'DDD', 'LEFTNaNRIGHT', 'LEFTNaNRIGHT'),
-      ('ordinary_day_ordinal_control', 1709230028123, 'DDDD|DDDo', 'LEFT060|60thRIGHT', 'LEFT060|60日RIGHT'),
-      ('lower_day_padding_and_ordinal', -8639999954703211, 'DDDD|DDDo', 'LEFT-NaN|NaNthRIGHT', 'LEFT-NaN|NaN日RIGHT'),
+      ('ordinary_day_ordinal_control', 1709230028123, 'DDDD|DDDo', 'LEFT060|60thRIGHT', 'LEFT060|60-dayRIGHT'),
+      ('lower_day_padding_and_ordinal', -8639999954703211, 'DDDD|DDDo', 'LEFT-NaN|NaNthRIGHT', 'LEFT-NaN|NaNdayRIGHT'),
       (
         'ordinary_week_year_boundary_control',
         1609459500000,
         'w|ww|wo|W|WW|Wo|gg|gggg|GG|GGGG',
         'LEFTw|01|1st|W|53|53rd|21|2021|20|2020RIGHT',
-        'LEFTw|53|53周|W|53|53周|20|2020|20|2020RIGHT',
+        'LEFTw|53|53 weeks|W|53|53 weeks|20|2020|20|2020RIGHT',
       ),
       (
         'lower_nan_week_finite_year',
         -8639999954703211,
         'w|ww|wo|W|WW|Wo|gg|gggg|GG|GGGG',
         'LEFTw|-NaN|NaNth|W|-NaN|NaNth|-21|-271821|-21|-271821RIGHT',
-        'LEFTw|-NaN|NaN周|W|-NaN|NaN周|-21|-271821|-21|-271821RIGHT',
+        'LEFTw|-NaN|NaNweek|W|-NaN|NaNweek|-21|-271821|-21|-271821RIGHT',
       ),
       (
         'adjacent_year_january1_prior_nan_total',
         -8639977881600000,
         'w|ww|wo|W|WW|Wo|gg|gggg|GG|GGGG',
         'LEFTw|01|1st|W|-NaN|NaNth|-20|-271820|-21|-271821RIGHT',
-        'LEFTw|-NaN|NaN周|W|-NaN|NaN周|-21|-271821|-21|-271821RIGHT',
+        'LEFTw|-NaN|NaNweek|W|-NaN|NaNweek|-21|-271821|-21|-271821RIGHT',
       ),
       (
         'adjacent_year_january2_locale_week2',
         -8639977795200000,
         'w|ww|wo|W|WW|Wo|gg|gggg|GG|GGGG',
         'LEFTw|02|2nd|W|-NaN|NaNth|-20|-271820|-21|-271821RIGHT',
-        'LEFTw|-NaN|NaN周|W|-NaN|NaN周|-21|-271821|-21|-271821RIGHT',
+        'LEFTw|-NaN|NaNweek|W|-NaN|NaNweek|-21|-271821|-21|-271821RIGHT',
       ),
       (
         'adjacent_year_january3_finite_recovery',
         -8639977708800000,
         'w|ww|wo|W|WW|Wo|gg|gggg|GG|GGGG',
         'LEFTw|02|2nd|W|01|1st|-20|-271820|-20|-271820RIGHT',
-        'LEFTw|01|1周|W|01|1周|-20|-271820|-20|-271820RIGHT',
+        'LEFTw|01|1 week|W|01|1 week|-20|-271820|-20|-271820RIGHT',
       ),
       (
         'upper_finite_week_nan_year_total',
         8640000000000000,
         'w|ww|wo|W|WW|Wo|gg|gggg|GG|GGGG',
         'LEFTw|37|37th|W|37|37th|60|275760|60|275760RIGHT',
-        'LEFTw|37|37周|W|37|37周|60|275760|60|275760RIGHT',
+        'LEFTw|37|37 weeks|W|37|37 weeks|60|275760|60|275760RIGHT',
       ),
     ];
     const modern = MacroEngine();

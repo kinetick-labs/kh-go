@@ -122,7 +122,7 @@ const plain = await get(`/dsh-go/v1/contributions?${CAPS}`);
 const row = plain.json?.plugins?.find((p) => p.pkg === PKG);
 check(row?.state === "ok" && JSON.stringify(row.capabilities) === JSON.stringify(ALL), `capabilities ${JSON.stringify(row?.capabilities)}`);
 check(JSON.stringify(row?.contributes.media) === '[{"id":"speech"}]' && JSON.stringify(row?.contributes.micro) === '[{"id":"caption"}]', "media and micro declared");
-check(JSON.stringify(row?.contributes.overlays) === '[{"id":"line","channel":"caption","text":"朗读中"}]', `overlay ${JSON.stringify(row?.contributes.overlays)}`);
+check(JSON.stringify(row?.contributes.overlays) === '[{"id":"line","channel":"caption","text":"Reading aloud"}]', `overlay ${JSON.stringify(row?.contributes.overlays)}`);
 const readPlain = row?.contributes["message.actions"].find((a) => a.id === "read");
 check(readPlain?.ready === false && JSON.stringify(readPlain.requires) === '["audio"]', "read: requires audio, not ready without it");
 check(row?.contributes.panels[0]?.micro === "caption", "panel names its caption channel");

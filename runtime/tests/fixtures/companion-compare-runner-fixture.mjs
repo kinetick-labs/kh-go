@@ -4,8 +4,8 @@ import {findFixture,openFind,putDraft,until,load} from './companion-find-runner-
 import {modelPeer} from './companion-notes-runner-fixture.mjs';
 
 const {createCompareDraftRunner}=await load('companion/compare-drafts.js');
-export const oldText='开场原句。\n\n共同一段。\n\n结尾原句。\n';
-export const newText='开场新句。\n\n共同一段。\n\n结尾新句。\n';
+export const oldText='Original opening sentence.\n\nShared paragraph.\n\nOriginal ending sentence.\n';
+export const newText='New opening sentence.\n\nShared paragraph.\n\nNew ending sentence.\n';
 export const comparison=snapshot=>snapshot.steps.findLast(step=>
   step.taskRev===snapshot.taskRev&&step.stepKey==='report')?.result?.completion;
 export const agreement=body=>({args:body.args,deadlineAtMs:body.deadlineAtMs,afterExit:body.afterExit,allowQueue:body.allowQueue});
@@ -18,7 +18,7 @@ function compareHost(f,options={}) {
   const stream=async function*({request,observer}) {
     const input=JSON.parse(request.input);
     const result=options.proposal??{suggestions:input.changes.slice().reverse().slice(0,3)
-      .map(change=>({differenceId:change.id,practice:'建议按这一处的实际新句重新排练。'}))};
+      .map(change=>({differenceId:change.id,practice:'Suggest rehearsing again with the actual new line at this spot.'}))};
     yield {type:'text-delta',text:JSON.stringify(result)};
     await options.beforeFinish?.();
     observer.observe({type:'usage',event:'message_delta',raw:{output_tokens:13}});
@@ -55,7 +55,7 @@ export async function openCompare(root,options={}) {
 export async function compareFixture(t,options={}) {
   const f=compareHost(await findFixture(t,options),options);
   f.start();
-  const names={a:options.aName??'A旧稿.md',b:options.bName??'B新稿.txt'};
+  const names={a:options.aName??'A-old.md',b:options.bName??'BNewDraft.txt'};
   const texts={a:options.a??oldText,b:options.b??newText},inputs={};
   for(const side of ['a','b']) {
     await putDraft(f.root,names[side],texts[side]);

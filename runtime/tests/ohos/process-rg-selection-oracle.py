@@ -64,7 +64,7 @@ def main():
         empty = directory('empty', {})
         hidden = directory('hidden', {'.hidden': 'needle hidden\n'})
         ignored = directory('ignored', {'.ignore': '*\n', 'a.txt': 'needle ignored\n'})
-        files = directory('files', {'a.txt': 'needle a 中文\n', 'b.txt': 'needle b\n', 'c.txt': 'needle c\n', 'd.txt': 'other d\n'})
+        files = directory('files', {'a.txt': 'needle a Chinese\n', 'b.txt': 'needle b\n', 'c.txt': 'needle c\n', 'd.txt': 'other d\n'})
         nested = directory('nested', {'a.txt': 'needle a\n', 'sub/b.txt': 'needle b\n'})
         array_files = directory('array-files', {f'{number:02}.txt': f'needle {number}\n' for number in range(13)})
         argv = ['--no-config', '--json', '--regexp=needle']
@@ -186,7 +186,7 @@ def main():
                 elif kind == 'private-budget':
                     retained = [row for row in expected['matches'] if row['data']['path']['text'] in case['keep']]
                     check(actual['exitCode'] == 2, 'incomplete result must remain exit 2')
-                    check('结果不完整' in actual['stderr'], 'private limit must be explicit')
+                    check('Result incomplete' in actual['stderr'], 'private limit must be explicit')
                     check(records == retained, 'already-selected matches lost or extra matches returned')
                     check(any(row['operation'] in ('readdir', 'readdirWithFileTypes') for row in actual['trace']), 'rg traversal was not reached')
                 elif kind == 'io-error-reference':

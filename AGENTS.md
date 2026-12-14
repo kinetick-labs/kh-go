@@ -1,6 +1,6 @@
 # AGENTS.md
 
-dsh-Go: Flutter UI + Dart client + patched DSH engine; Android (PRoot/Kotlin) · iOS (NodeMobile/Swift) · HarmonyOS (Node/ArkTS).
+KH Go: Flutter UI + Dart client + patched engine; Android (PRoot/Kotlin) · iOS (NodeMobile/Swift) · HarmonyOS (Node/ArkTS).
 **Entry points**: Architecture [`docs/architecture.md`](docs/architecture.md) · Contributing [`CONTRIBUTING.md`](CONTRIBUTING.md) · Platforms [`app/ios/README.md`](app/ios/README.md) / [`app/ohos/README.md`](app/ohos/README.md).
 
 ## Agent Workflow
@@ -24,7 +24,7 @@ dsh-Go: Flutter UI + Dart client + patched DSH engine; Android (PRoot/Kotlin) ·
 ## Hard Red Lines
 
 - **No external PRs (highest priority)**: Do not accept/merge external PRs; close them and direct people to open an Issue (`.github/workflows/pr-gate.yml`); do not open a PR unless requested.
-- **Source and generated artifacts**: Do not manually edit `app/build/`, `.dart_tool/`, `app/lib/l10n/gen/`, `app/assets/skills/*`, `sdk/plugin-kit/types/`, or `replay_viewer.g.dart`; for changes to `app/lib/l10n/parts/*_zh.arb` and `*_en.arb`, `docs/guide/` (including `harmony/`), and `sdk/plugin-kit/skill/`, run the generators; `runtime/patches/` must keep `pins.json` in sync (including `targetSets`); keep `README`/`CONTRIBUTING`/`SECURITY` in sync between English and Chinese.
+- **Source and generated artifacts**: Do not manually edit `app/build/`, `.dart_tool/`, `app/lib/l10n/gen/`, `app/assets/skills/*`, `sdk/plugin-kit/types/`, or `replay_viewer.g.dart`; for changes to `app/lib/l10n/parts/*_en.arb`, `docs/guide/` (including `harmony/`), and `sdk/plugin-kit/skill/`, run the generators; `runtime/patches/` must keep `pins.json` in sync (including `targetSets`); keep `README`/`CONTRIBUTING`/`SECURITY` in a single English copy.
 - **Protocols and dangerous operations**: When changing the client/bridge/plugin, check counterpart compatibility; deleting sessions/permissions/credentials follows the Host; on failure, return stable error codes and do not swallow errors.
 - **Three platforms and real devices**: Android control/PRoot/direct launch/update require a real device; if the engine is missing, write "Not running"; for the iOS channel, check `tooling/ios/CHANNEL_COVERAGE.md`; for HarmonyOS, prefer shared UI, use `operatingSystemProvider == 'ohos'` for platform-specific checks (not `androidSystemFeaturesProvider`), do not change Android bytes, write strict ArkTS, and test HMS/background/voice/cards on a real device.
 - **Credential privacy**: Do not log/display/store secrets/tokens/cookies/`DSH_OHOS_SIGN`; manually review diagnostic bundles before sending them externally.

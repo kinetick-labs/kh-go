@@ -220,12 +220,12 @@ class PhoneSkillServiceTest {
         }
         check("UNSUPPORTED_EFFECT") { trace.markIncomplete(owner) }
         check("SECRET_TARGET") {
-            val field = TargetInfo("s1", 1, "输入框", "", traceApp, null,
+            val field = TargetInfo("s1", 1, "Input box", "", traceApp, null,
                 isPassword = true, isSecretField = false, isEditable = true)
             trace.beginAction(owner, PhoneAction.Tap("s1", 1), field)
         }
         check("LIMIT") {
-            val oversized = TargetInfo("s1", 1, "按钮", "x".repeat(257), traceApp, null, false, false, false)
+            val oversized = TargetInfo("s1", 1, "Button", "x".repeat(257), traceApp, null, false, false, false)
             trace.beginAction(owner, PhoneAction.Tap("s1", 1), oversized)
         }
         check("UNCERTAIN_RESULT") { trace.fail(trace.beginAction(owner, PhoneAction.Tap("s1", 1), null)) }

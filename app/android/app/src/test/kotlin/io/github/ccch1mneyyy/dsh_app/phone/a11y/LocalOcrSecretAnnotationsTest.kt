@@ -15,7 +15,7 @@ class LocalOcrSecretAnnotationsTest {
         VisualBounds(0, 0, 300, 240), ImageGeometry(0, 0, 1f, 1f, 300, 240)).numbered(1, 7, "sample.app")
 
     @Test fun labelAnnotationsAndWordTailsDoNotProveAValueExists() {
-        for (label in listOf("Password (required)", "密码（明文）", "passwords", "Password required")) {
+        for (label in listOf("Password (required)", "Password (plaintext)", "passwords", "Password required")) {
             val result = result(label)
             assertTrue(label, masks(result).omitImage)
             assertTrue(output(result).elements.isEmpty())
@@ -23,7 +23,7 @@ class LocalOcrSecretAnnotationsTest {
     }
 
     @Test fun annotationsCannotLeaveTheSeparateActualValueReadableOrClickable() {
-        for (label in listOf("Password (required)", "密码（明文）", "passwords", "Password:")) {
+        for (label in listOf("Password (required)", "Password (plaintext)", "passwords", "Password:")) {
             val result = result(label, "Cedar-9")
             assertFalse(label, masks(result).omitImage)
             assertEquals(label, listOf(Box(10, 20, 180, 40), Box(200, 20, 290, 40)), masks(result).secretBounds)
@@ -40,7 +40,7 @@ class LocalOcrSecretAnnotationsTest {
     }
 
     @Test fun connectionAndArrowButtonsAreNotPasswordValues() {
-        for (button in listOf("Connect", "连接", "Join", "Continue ›", "Next >", "下一步 →")) {
+        for (button in listOf("Connect", "Connect", "Join", "Continue ›", "Next >", "Next →")) {
             val result = result("Password:", button)
             assertTrue(button, masks(result).omitImage)
             assertTrue(output(result).elements.isEmpty())

@@ -197,9 +197,9 @@ class ReporterTests(unittest.TestCase):
 
         # Exercise the Windows boundary directly without changing os.name for
         # pathlib or the other eleven original test bodies.
-        executable = r'C:\Tools (50%)\中文!\flutter.bat'
+        executable = r'C:\Tools (50%)\Café!\flutter.bat'
         comspec = r'C:\Windows (system)\cmd.exe'
-        expression = r'^(?:中文|%literal%|a (b)|!|😀|\^\$)$'
+        expression = r'^(?:Café|%literal%|a (b)|!|😀|\^\$)$'
         environment = {'COMSPEC': 'actual-cmd', 'PATH': 'actual-path', 'PATHEXT': '.EXE;.BAT;.CMD'}
         launch = replay.windows_command([executable, expression], environment, comspec)
         raw = f'"{comspec}" /d /v:off /s /c ""%DSH_REPLAY_EXE%" "%DSH_REPLAY_ARG_0%""'
@@ -219,12 +219,12 @@ class ReporterTests(unittest.TestCase):
         self.assertEqual(exe_launch['limit'], 32767)
         self.assertEqual(exe_launch['units'], [len(subprocess.list2cmdline(direct).encode('utf-16-le')) // 2 + 1])
 
-        with tempfile.TemporaryDirectory(prefix='回放 (space) %literal% ! ') as folder:
+        with tempfile.TemporaryDirectory(prefix='Playback (space) %literal%! ') as folder:
             root = Path(folder)
             manifest = json.loads(path.with_name('memory-replay-cases.json').read_text(encoding='utf-8'))
             resolved_comspec = str(root / 'Windows (system)' / 'cmd.exe')
-            resolved = {'dart': str(root / '工具 (50%) 中文!' / 'dart.bat'),
-                        'flutter': str(root / '工具 (50%) 中文!' / 'flutter.cmd'), 'actual-cmd': resolved_comspec}
+            resolved = {'dart': str(root / 'Tools (50%) Café!' / 'dart.bat'),
+                        'flutter': str(root / 'Tools (50%) Café!' / 'flutter.cmd'), 'actual-cmd': resolved_comspec}
             for key in ('sdk', 'app'):
                 suite = manifest['suites'][key]
                 ordinary = {check['name'] for case in manifest['cases'] for check in case['checks']
@@ -284,7 +284,7 @@ class ReporterTests(unittest.TestCase):
                 self.assertEqual(replay.report_hashes({key: canonical})[f'{key}.jsonl'], sha256(canonical).hexdigest())
 
             suite = {'cwd': '.', 'command': ['dart', 'test'], 'guards': ['offline guard']}
-            long_names = ['甲' + '字' * 5000, '乙' + '字' * 5000]
+            long_names = ['A' + 'x' * 5000, 'B' + 'y' * 5000]
             cases = [{'checks': [{'suite': 'sdk', 'name': name, 'file': 'same.dart'} for name in long_names]}]
             batches = replay.windows_batches('sdk', suite, cases, root, executable, environment, comspec)
             self.assertEqual([batch['names'] for batch in batches], [[name] for name in long_names])

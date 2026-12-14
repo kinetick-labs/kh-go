@@ -13,7 +13,7 @@ import { MediaError } from '../src/errors.js';
 // Real ledger and plugin entry points; host services and directory sync errors
 // are controlled. No provider or platform durability claim follows from this.
 const marker = 'SYNTHETIC_DIRECTORY_SYNC_DETAIL';
-const storageMessage = '主机存储无法完成媒体数据的可靠写入，请检查存储空间、权限与文件系统支持。';
+const storageMessage = 'Host storage cannot reliably write media data; check storage space, permissions, and filesystem support.';
 
 function storageFailure(error) {
   assert.equal(error.code, 'storage');

@@ -35,8 +35,8 @@ test('present undefined effectiveConfig never falls back to raw config',async()=
  const out=await f.request();assert.equal(out.status,200);assert(!('title'in out.body.value));
 });
 test('labels use top-level bundle metadata, preserving localization and hiding diagnostics',async()=>{
- const f=fixture(z.object({count:z.number().default(1)}));f.source.bundle.meta={title:{en:'Own plugin',zh:'自造插件'},error:SAMPLE};f.source.bundle.rows[0].meta={title:'DO_NOT_PREFER_ROW_TITLE'};f.source.service.metaOf=()=>({title:'DO_NOT_PREFER_MODULE_TITLE'});
- assert.deepEqual((await f.request('GET',undefined,null)).body.entries[0].label,{en:'Own plugin',zh:'自造插件'});
+ const f=fixture(z.object({count:z.number().default(1)}));f.source.bundle.meta={title:{en:'Own plugin',zh:'Custom plugin'},error:SAMPLE};f.source.bundle.rows[0].meta={title:'DO_NOT_PREFER_ROW_TITLE'};f.source.service.metaOf=()=>({title:'DO_NOT_PREFER_MODULE_TITLE'});
+ assert.deepEqual((await f.request('GET',undefined,null)).body.entries[0].label,{en:'Own plugin',zh:'Custom plugin'});
  f.source.bundle.meta={title:'Plugin title'};assert.equal((await f.request('GET',undefined,null)).body.entries[0].label,'Plugin title');
  f.source.bundle.meta={error:SAMPLE};const out=await f.request('GET',undefined,null);assert.equal(out.body.entries[0].label,'fixture');assert(!JSON.stringify(out).includes(SAMPLE));
 });

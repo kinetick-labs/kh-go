@@ -22,7 +22,7 @@ void main() {
                     padding: const EdgeInsets.all(16),
                     child: SearchCapsule(
                       controller: controller,
-                      hint: '搜索任务',
+                      hint: 'Search tasks',
                       onChanged: (_) {},
                       onClear: controller.clear,
                     ),
@@ -34,7 +34,7 @@ void main() {
           ),
         );
         final before = tester.getRect(find.byType(SearchCapsule));
-        await tester.enterText(find.byType(TextField), '任务');
+        await tester.enterText(find.byType(TextField), 'Task');
         await tester.pump();
         final after = tester.getRect(find.byType(SearchCapsule));
         expect(after, before);

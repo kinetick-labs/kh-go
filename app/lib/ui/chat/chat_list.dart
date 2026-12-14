@@ -73,30 +73,30 @@ part 'chat_list_landing.dart';
 /// Sends [text] with [images] in conversation [sessionId] (a fork just made).
 typedef ResendPrompt = Future<void> Function(String sessionId, String text, List<DraftAttachment> images, {bool send});
 
-/// 消息列表:最新在底部,流式时跟随,用户上翻后不打扰。
+/// Message list: newest at the bottom; follows while streaming; does not disturb after the user scrolls up.
 ///
-/// ## 为什么是"居中锚定"的 CustomScrollView
+/// ## Why a "center-anchored" CustomScrollView
 ///
-/// 视口被切成两段 sliver,中心([center])在两段之间:
+/// The viewport is split into two slivers, with the center ([center]) between them:
 ///
 /// ```
-///   顶部留白 / 加载更早
-///   ┌ before:打开会话时已有的行,倒序向上长 ┐   ← 加载更早的历史接在这一段的
-///   └──────────────── center ───────────────┘      最上方,不改变任何现有偏移
-///   ┌ after:之后新来的行,向下长           ┐   ← 流式增长只发生在这一段,
-///   └ 底部留白(= 输入条高度)             ┘      上翻阅读时视口纹丝不动
+///   top padding / load earlier
+///   ┌ before: lines already there when the session opens, growing upward in reverse order ┐   ← loading earlier history attaches to this segment's
+///   └──────────────── center ───────────────┘      at the very top, without changing any existing offset
+///   ┌ after: rows that arrive later, growing downward ┐   ← streaming growth only happens in this segment,
+///   └ bottom padding (= input bar height) ┘      the viewport stays still when scrolling up to read
 /// ```
 ///
-/// - 头部插入历史、尾部流式增长都不移动用户正在看的内容(普通列表两者必有
-///   其一要做偏移补偿,而惰性列表的 `maxScrollExtent` 只是估算值)。
-/// - [CustomScrollView.anchor] 设为"输入条上沿"在视口里的比例:零偏移
-///   正好让 before 段的最后一行贴着输入条,打开会话不需要先跳一次。
-/// - 跟随 = 贴底时内容一变,**同一次布局**里就把位置挪到新的末尾
-///   ([_FollowPhysics]):新内容不会先藏在输入条后面一帧再跳上来,内容
-///   变矮时也不会先露一道缝再弹回去。离底较远时(刚发了消息)由帧后的
-///   `jumpTo(maxScrollExtent)` 追过去,追到底之后同样由它接手。
-/// - 列表的下沿由页面跟着输入条在同一帧里排好(见 ChatScreen),所以
-///   [bottomInset] 只是"伸到输入条下面多少",是个常量。
+/// - Inserting history at the head and streaming growth at the tail do not move what the user is currently viewing (an ordinary list must have both
+///   one of them needs offset compensation, and a lazy list's `maxScrollExtent` is only an estimate).
+/// - [CustomScrollView.anchor] is set to the ratio of the "input bar's top edge" in the viewport: zero offset
+///   exactly so the last line of the before segment sits against the input bar; opening the conversation does not require an initial jump.
+/// - Follow = when pinned to the bottom and content changes, move the position to the new end **in the same layout pass**
+///   ([_FollowPhysics]): new content doesn't hide behind the input bar for a frame and then jump up; content
+///   when it gets shorter, it won't first expose a gap and then snap back. When far from the bottom (just sent a message), the post-frame
+///   `jumpTo(maxScrollExtent)` catches up, and after reaching the bottom it takes over the same way.
+/// - The list's bottom edge is laid out by the page in the same frame as the input bar (see ChatScreen), so
+///   [bottomInset] is just "how far it extends below the input bar", a constant.
 class ChatList extends ConsumerStatefulWidget {
   const ChatList({
     super.key,
@@ -119,7 +119,7 @@ class ChatList extends ConsumerStatefulWidget {
   /// Where the status bar's tap arrives (iOS).
   final StatusBarTop? toTop;
 
-  /// 顶栏占的高度(含状态栏)。
+  /// Height occupied by the top bar (including status bar).
   final double topInset;
 
   /// How far the viewport extends below the composer's top edge. Overflowing
@@ -131,33 +131,33 @@ class ChatList extends ConsumerStatefulWidget {
   /// fades in its backdrop by it.
   final ValueNotifier<double>? scrolledUnder;
 
-  /// "撤回" on a queued message; the screen puts it back into the composer.
+  /// "Recall" on a queued message; the screen puts it back into the composer.
   final ValueChanged<PendingPrompt>? onWithdraw;
 
-  /// 「立即发送」 on a waiting message (「发送」 once no turn runs); null
+  /// "Send now" on a waiting message ("Send" once no turn runs); null
   /// leaves it out.
   final ValueChanged<PendingPrompt>? onSendNow;
 
-  /// "编辑后重发" on a sent message: called with its text once the fork that
+  /// "Resend after editing" on a sent message: called with its text once the fork that
   /// ends just before it is open; the screen puts the text into the composer.
   /// Null leaves the action out.
   final ValueChanged<String>? onEditPrompt;
 
-  /// 「重新回答」: called once the fork that ends just before the last prompt
+  ///  "Answer again": called once the fork that ends just before the last prompt
   /// is open and selected, with that prompt's text and images; the screen
   /// sends them there (and puts them back into the composer if that fails,
   /// or straight away when [send] is false). Null leaves the action out.
   final ResendPrompt? onResend;
 
-  /// 「引用」 on a reply (all of it, or a passage picked in 「选择文字」); the
+  /// "Quote" on a reply (all of it, or a passage picked in "Select text"); the
   /// screen puts it above the composer. Null leaves the action out.
   final ValueChanged<String>? onQuote;
 
-  /// A toast clear of the composer (「已在新对话中打开」 with 返回原对话);
+  /// A toast clear of the composer ( "Opened in a new conversation"  with Return to original conversation);
   /// null: the plain SnackBar.
   final ComposerToast? onToast;
 
-  /// 「换模型」 on a turn the engine refused for its model; the screen opens
+  ///  "Switch model"  on a turn the engine refused for its model; the screen opens
   /// the model sheet for this conversation. Null leaves the action out.
   final VoidCallback? onSwitchModel;
 
@@ -228,12 +228,12 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     return true;
   }
 
-  /// 视口贴在底部(决定流式时是否跟随)。
+  /// Viewport pinned to bottom (determines whether to follow during streaming).
   bool _pinned = true;
 
-  /// 手指刚点过列表里的东西(展开一组工具、一段思考):这之后行自己长高
-  /// 不算"新内容",不去追底,点开的标题留在原处。新数据到来或开始拖动时
-  /// 解除。
+  /// The finger just tapped something in the list (expanded a tool group, a reasoning block): after that the row grows on its own
+  /// is not counted as "new content"; don't chase the bottom, and leave an opened title where it is. When new data arrives or dragging starts
+  /// Unbind.
   bool _held = false;
 
   late final _physics = _FollowPhysics(() => _pinned && !_held && _fingers == 0, glides: () => _glidable);
@@ -333,8 +333,8 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     p.jumpTo(p.pixels + gap * (1 - math.exp(-seconds / _glideSeconds)));
   }
 
-  /// 回到底部按钮 / 新内容角标与未读数。用 notifier 而不是 setState:
-  /// 显隐翻转与未读累加不该重建整个列表。
+  /// Back-to-bottom button / new-content badge and unread count. Use a notifier instead of setState:
+  /// Show/hide toggles and unread accumulation shouldn't rebuild the whole list.
   final _showJump = ValueNotifier<bool>(false);
   final _hasNew = ValueNotifier<bool>(false);
   final _newCount = ValueNotifier<int>(0);
@@ -356,14 +356,14 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     );
   }
 
-  /// before 段最后一行的主键;null = before 段为空。首次加载完成时确定。
+  /// Primary key of the last row in the before segment; null = the before segment is empty. Determined when the initial load completes.
   String? _splitKey;
   bool _splitChosen = false;
   int? _oldestRowSeq;
   ({String key, double offset})? _prependAnchor;
   String? _snapPaddingKey;
 
-  // 行派生缓存:输入不变就不重算。
+  // Line-derived cache: don't recompute if the input is unchanged.
   @override
   List<ChatRow> _rows = const [];
   final _rowCache = ChatRowsCache();
@@ -415,20 +415,20 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
   int? _versionReadCursor;
   int? _bindingVersionSeq;
 
-  /// 正在分叉的那条回复(挡连点)。
+  /// The reply currently branching (blocks double taps).
   String? _forkingId;
 
-  /// 正在准备重新回答的那条回复(读原图、分叉;挡连点)。
+  /// The reply being prepared for a new answer (reads the original image, forks; blocks double-taps).
   String? _regeneratingId;
 
-  /// 要播收起动画的过程行;第一次建出来就拿掉(同 [_fresh])。
+  /// A process row that should play the collapse animation; remove it when first built (same as [_fresh]).
   final Set<String> _settling = {};
 
-  /// 刚出现、还没画过的行 → 它在这一批里的序号(淡入上移的错开)。
-  /// 第一次建出来就从这里拿掉:滚出去再滚回来不会重播。
+  /// A line that just appeared and hasn't been drawn yet → its index in this batch (staggered fade-in and move-up).
+  /// Remove it from here as soon as it is first built: scrolling out and back won't replay it.
   final Map<String, int> _fresh = {};
 
-  // 方法 tear-off 对同一个 State 恒等:子行的回调不会每帧都"变"。
+  // Method tear-offs are identical for the same State: child row callbacks don't "change" every frame.
   Future<void> _respond(ApprovalRequest request, ApprovalDecision decision) =>
       ref.read(chatProvider(widget.sessionId).notifier).respond(request, decision);
 
@@ -506,7 +506,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
   void _switchModel() => widget.onSwitchModel?.call();
 
   // ---------------------------------------------------------------------------
-  // 跟随与贴底
+  // Follow and stick to bottom
 
   bool _atBottom([double slop = 24]) {
     if (!_scroll.hasClients) return true;
@@ -514,7 +514,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     return p.maxScrollExtent - p.pixels <= slop;
   }
 
-  /// 下一帧贴到底;max 在新内容布局后可能再变,最多追几帧。
+  /// Stick to the bottom on the next frame; max may change again after new content is laid out, so chase for at most a few frames.
   void _follow() {
     if (_followScheduled) return;
     _followScheduled = true;
@@ -645,7 +645,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
         _follow();
       }
     }
-    // 点开的内容往下长出了视口:不再算贴底,之后的新内容不把它顶走。
+    // Content expanded downward beyond the viewport: it no longer counts as pinned to the bottom, and later new content won't push it away.
     if (_held && _pinned && !_atBottom()) {
       _pinned = false;
       if (!_showJump.value && !_atBottom(160)) _showJump.value = true;
@@ -676,7 +676,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     _reportScrolledUnder(metrics);
     if (n is UserScrollNotification) _held = false;
     if (n is UserScrollNotification && n.direction == ScrollDirection.forward) {
-      // 手指往下拖 = 往回看:立刻停止跟随,别和用户抢。
+      // Finger dragging down = looking back: stop following immediately; don't fight the user.
       _pinned = false;
       _goingUp = true;
     } else if (n is UserScrollNotification && n.direction == ScrollDirection.reverse) {
@@ -715,7 +715,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
   }
 
   // ---------------------------------------------------------------------------
-  // 行与分界
+  // Lines and dividers
 
   void _deriveRows(
     ChatState s, {
@@ -727,7 +727,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     if (s.loading || !foldTurns) {
       _settling.clear();
     } else if (_pinned && previous != null && !previous.loading && !identical(previous.turns, s.turns)) {
-      // 只在眼前这一轮结束时平滑收起；冷打开、加载历史和往上翻时直接收起。
+      // Only smoothly collapses when the current round ends; when opened cold, loading history, or scrolling up, it collapses directly.
       final runningTurns = {
         for (final turn in previous.turns)
           if (turn.running) turn.startSeq,
@@ -804,8 +804,8 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
       _historySliver = null;
     }
     _draftSays = draftSays;
-    // 被插话切开的轮:前几片的摘要行(`tp<轮起点>@<插话>`)跟最后一片一起收。
-    // 这一帧没建出来的(在屏幕外)不留到以后:翻回去时不该再播一遍。
+    // A turn split by interjections: the summary lines of the earlier segments (`tp<turn-start>@<interjection>`) are collected together with the last segment.
+    // What was not built this frame (off-screen) is not kept for later: it should not play again when scrolling back.
     if (_settling.isNotEmpty) {
       for (final row in _rows) {
         if (row is TurnProcessRow &&
@@ -824,7 +824,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     }
 
     if (s.pending.length > _lastPendingCount) {
-      // 自己刚发了消息:无论之前翻到哪,都回到底部。
+      // Just sent a message yourself: return to the bottom regardless of where you scrolled before.
       _pinned = true;
       _goingUp = false;
       _followNow = true;
@@ -855,7 +855,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     }
 
     if (s.loading) {
-      // (重新)加载中:等首个快照到了再定分界,别把整段历史放进 after 段。
+      // (Re)loading: wait for the first snapshot before deciding the boundary; do not put the entire history in the after segment.
       _splitChosen = false;
       _splitKey = null;
     } else if (!_splitChosen) {
@@ -871,7 +871,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
         _fresh.remove(_rows[i].key);
       }
     } else if (_splitKey != null && !_index.containsKey(_splitKey)) {
-      // 锚点行被替换(重新同步后结构变了):重新分界,贴底时跟上。
+      // Anchor row was replaced (structure changed after resync): re-split boundaries and follow when pinned to bottom.
       final folded = _rows.whereType<TurnProcessRow>().where((row) => row.rows.any((child) => child.key == _splitKey));
       _splitKey = folded.isEmpty ? _lastStableKey(beforeSeq: s.runningTurn?.startSeq) : folded.first.key;
     }
@@ -888,7 +888,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
       });
     }
     if (s.hasMoreHistory && _openingVersion == null) {
-      // 内容不满一屏时没有滚动事件可等:帧后看一眼是否已经在顶端。
+      // When content is less than one screen there is no scroll event to wait for: check after a frame whether it is already at the top.
       _afterFrame(() {
         if (_scroll.hasClients) _maybeLoadOlder(_scroll.position);
       });
@@ -915,8 +915,8 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     }
   }
 
-  /// 统计本次派生在底端（`_split` 之后）真正新增的消息行数，用于非贴底未读计数。
-  /// 顶部拉取更早历史、合并工具组、收起回合过程与流式同消息续写均不重复累加。
+  /// Counts the message lines actually newly added at the bottom (after `_split`) during this derivation, used for unread counting when not pinned to the bottom.
+  /// Pulling earlier history at the top, merging tool groups, collapsing turn processes, and streaming continuation of the same message do not double-count.
   int _countAddedTrailingRows(
     Map<String, int> previous, {
     required List<ChatRow> previousRows,
@@ -971,11 +971,11 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     return false;
   }
 
-  /// 这次派生里新出现的行,哪些要淡入上移。
+  /// Which lines newly appearing in this derivation should fade in and move up.
   ///
-  /// 只认打开会话之后、在底部新长出来的"消息":气泡、回复、卡片、提示。
-  /// 重新分组(三次调用并成一组、一轮结束收起过程)换了主键但不是新内容,
-  /// 不播;回显的用户消息替换的是刚才的乐观气泡,也不播。
+  /// Only count "messages" that newly grow at the bottom after opening the conversation: bubbles, replies, cards, notices.
+  /// Regrouping (three calls merged into one group, collapsing the process at turn end) changes the primary key but is not new content,
+  /// Do not play; the echoed user message replaces the previous optimistic bubble, and also does not play.
   void _markFresh(Map<String, int> previous, {required bool hadPending, required bool loading}) {
     _fresh.removeWhere((key, _) => !_index.containsKey(key));
     if (!_splitChosen || loading) return;
@@ -1002,7 +1002,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     }
   }
 
-  /// build 期间不能改 notifier(会在同一帧标脏别的元素):挪到帧后。
+  /// Don't modify the notifier during build (it would mark other elements dirty in the same frame): move it after the frame.
   void _afterFrame(VoidCallback action) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) action();
@@ -1340,8 +1340,8 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
                   ),
                 ),
               ),
-              // 浮层与阅读列边缘、与输入条之间都是 12(和顶栏、输入条同一层);
-              // 手机上阅读列就是整屏宽。
+              // The floating layer is 12 from the reading column edge and 12 from the input bar (same layer as the top bar and input bar);
+              // On phones, the reading column is full screen width.
               Positioned(
                 right: math.max(0.0, (constraints.maxWidth - AppSpace.readingWidth) / 2) + AppSpace.floatInset,
                 bottom: widget.bottomInset + 12,
@@ -1409,9 +1409,9 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppSpace.readingWidth),
-          // 撑满阅读宽度:否则短行(用户气泡、提示行)会被 Center 居中。
+          // Fill the reading width: otherwise short rows (user bubbles, hint rows) get centered by Center.
           child: row is AssistantRow
-              // 等待和思考算过程行,正文不算:接上正文时间距缓缓让开,回复不跳。
+              // Waiting and thinking count as process rows; body text does not: when body text is appended, spacing slowly opens up so replies don't jump.
               ? AnimatedPadding(
                   duration: row.key == _snapPaddingKey ? Duration.zero : AppMotion.of(context, AppMotion.quick),
                   curve: AppMotion.std,
@@ -1432,9 +1432,9 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     );
   }
 
-  /// 过程行:工具、工具组、只有思考的回复(或还在等第一个字:接上来多半是思考,
-  /// 间距先按它算,交接时不跳)、斜杠指令、非错误提示。
-  /// 它们自带上下 4 的留白,彼此之间不再加间距(图形块之间正好 8)。
+  /// Process row: tools, tool groups, replies that are only thinking (or still waiting for the first character: what follows is mostly thinking,
+  /// Spacing is based on it first, no jump at handoff), slash commands, non-error notices.
+  /// They have 4 padding top and bottom of their own, with no extra spacing between them (exactly 8 between graphic blocks).
   static bool _isProcess(ChatRow? row) => switch (row) {
     ToolCallRow() || ToolGroupRow() || CommandNoticeRow() => true,
     AssistantRow(:final item) => item.text.trimLeft().isEmpty && (item.reasoning.trim().isNotEmpty || item.streaming),
@@ -1447,8 +1447,8 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     _ => false,
   };
 
-  /// 换轮 24、同一轮 8、相邻过程行 0、卡片 12、脚注 4(全是 4 的倍数),
-  /// 启用主题包时遵循主题声明的 [ThemeShapeSpec.turnGap] 与 [ThemeShapeSpec.inTurnGap]。
+  /// Turn change 24, same turn 8, adjacent process row 0, card 12, footnote 4 (all multiples of 4),
+  /// When a theme pack is enabled, follow the theme-declared [ThemeShapeSpec.turnGap] and [ThemeShapeSpec.inTurnGap].
   static double _gapBefore(ChatRow row, ChatRow? previous, [ThemeShapeSpec shapes = const ThemeShapeSpec()]) {
     if (previous == null) return 0;
     if (_isUser(row)) return _isUser(previous) ? shapes.inTurnGap : shapes.turnGap;
@@ -1551,9 +1551,9 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
   }
 
   // ---------------------------------------------------------------------------
-  // 显式分叉打开新对话；重答和编辑保留为同一对话的版本。
+  // Explicit fork opens a new chat; regenerate and edit are kept as versions of the same chat.
 
-  /// This is the companion's conversation (伙伴小屋).
+  /// This is the companion's conversation (Companion Cottage).
   bool _hers = false;
 
   Widget _reply(AssistantChatItem item, bool showActions, TurnTrace? footnote) {
@@ -1569,7 +1569,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     }
     final chat = ref.read(chatProvider(widget.sessionId).notifier);
     final branchable = chat.branchPointAfter(item) != null;
-    // 「重新回答」: the conversation's last reply, its turn over cleanly.
+    //  "Regenerate answer": the conversation's last reply, its turn over cleanly.
     final prompt = branchable && widget.onResend != null
         ? regenerablePrompt(ref.read(chatProvider(widget.sessionId)), item)
         : null;
@@ -1751,24 +1751,24 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     );
   }
 
-  /// 「子代理 · …」: that child's conversation, once the host lists it.
+  /// "Subagent ·...": that child's conversation, once the host lists it.
   bool _openSubagent(String id) {
     if (!ref.read(hostSessionsProvider).containsKey(id)) return false;
     selectConversation(ref, id);
     return true;
   }
 
-  /// 对话停在出错、被打断或输出到上限的一轮上:提示行尾给一个「重试」
-  /// (这一轮什么都还没做、问的是纯文字,原样再发)或「继续」。
-  /// 引擎拒绝这个模型时给去处:本机引擎太旧就「检查更新」(引擎随 App
-  /// 更新),其余「换模型」。上下文超限也先换模型,不原样重发。
+  /// The conversation is stopped on a round that errored, was interrupted, or hit the output limit: show a "Retry" at the end of the hint line
+  /// (Nothing has been done this round and the question is plain text, so resend as-is) or "Continue".
+  /// When the engine rejects this model, give a way out: if the local engine is too old, "Check for updates" (the engine ships with the App
+  /// update), otherwise "switch model". If context is over limit, also switch model first; don't resend as-is.
   NoticeAction? _noticeAction(NoticeChatItem notice) {
     final s = ref.read(chatProvider(widget.sessionId));
     if (s.running) return null;
     final code = notice.failure?.code ?? '';
     final refused = notice.kind == 'error' && (modelRefusalCodes.contains(code) || code == 'CONTEXT_WINDOW_EXCEEDED');
     final repeatable = switch (notice.kind) {
-      // 换个说法、再发一次都没用的:Key、余额、账号额度、模型本身用不了。
+      // Things that won't help if rephrased or sent again: Key, balance, account quota, or the model itself being unusable.
       'error' =>
         !refused && !const {'AUTH', 'INVALID_CREDENTIAL', 'QUOTA'}.contains(code) && !code.startsWith('ACCOUNT_'),
       'interrupted' || 'max-tokens' => true,
@@ -1786,7 +1786,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
       return widget.onSwitchModel == null ? null : (label: appL10n.chatSwitchModel, onPressed: _switchModel);
     }
     if (s.pending.isNotEmpty) return null;
-    // DSH 0.3 主机能把它点名的这一轮原地再跑一次,不多发一条消息。
+    // The KH Go 0.3 host can rerun the turn it names in place, without sending another message.
     if (s.conversationContinuation == notice.seq) {
       final chat = ref.read(chatProvider(widget.sessionId).notifier);
       final retry = notice.kind == 'error';
@@ -2165,7 +2165,7 @@ class _ForwardRowDelegate extends SliverChildBuilderDelegate {
   Widget? build(BuildContext context, int index) => index < 0 || index >= childCount! ? null : builder(context, index);
 }
 
-/// 列表顶端:加载更早历史时的小环;没有更多时什么也不画。
+/// Top of the list: a small ring while loading earlier history; draw nothing when there's no more.
 class _HistoryHeader extends StatelessWidget {
   const _HistoryHeader({required this.loading, required this.hasMore});
 
@@ -2202,9 +2202,9 @@ class _HistoryHeader extends StatelessWidget {
   }
 }
 
-/// 回到底部:输入条右上方的 chrome 玻璃圆钮(44 / 图标 22,与顶栏圆钮
-/// 同规格);离开期间有新内容加主色角标。有待确认的审批 / 提问时换成一枚
-/// 同高的胶囊。两种形态之间交叉淡变。
+/// Back to bottom: the chrome glass round button at the top right of the input bar (44 / icon 22, matching the top bar round button
+/// same spec); if there is new content while away, add a primary-colored badge. When there are approvals / questions awaiting confirmation, replace it with a
+/// Pills of the same height. Cross-fade between the two forms.
 class _JumpToBottom extends StatelessWidget {
   const _JumpToBottom({
     required this.visible,
@@ -2236,7 +2236,7 @@ class _JumpToBottom extends StatelessWidget {
     final pill = GlassSurface(
       key: const ValueKey('waiting'),
       tier: GlassTier.chrome,
-      // 悬在滚动 / 流式内容上:每帧重采样背景太贵,这两颗悬浮胶囊直接不模糊。
+      // Floating over scrolling / streaming content: resampling the background every frame is too expensive, so these two floating capsules are not blurred at all.
       blur: false,
       stadium: true,
       onTap: onTap,
@@ -2273,7 +2273,7 @@ class _JumpToBottom extends StatelessWidget {
               child: Center(child: Icon(AppIcons.scrollToBottom, size: 22, color: colors.onSurface)),
             ),
           ),
-          // 无新增计数但有流式续写时，角标圆心落在圆钮 45° 的边上(离右上角 22·(1−cos45°) ≈ 6.4)。
+          // When there is no new count but there is streaming continuation, the badge's center falls on the 45° edge of the round button (about 6.4 from the top-right corner: 22·(1−cos45°)).
           Positioned(
             top: 2,
             right: 2,
@@ -2301,7 +2301,7 @@ class _JumpToBottom extends StatelessWidget {
               ),
             ),
           ),
-          // 非贴底收到新消息行时显示未读数小徽章（>99 记 99+），灵动档滚动数字。
+          // Show a small unread badge when a new message row arrives while not at the bottom (>99 shows 99+); the fluid preset scrolls the number.
           Positioned(
             top: -4,
             right: -4,
@@ -2368,7 +2368,7 @@ class _JumpToBottom extends StatelessWidget {
   }
 }
 
-/// 回到底部圆钮右上角的紧凑未读数徽章（超 99 记 `99+`）。
+/// The compact unread-count badge at the top right of the back-to-bottom round button (over 99 shows `99+`).
 class _UnreadCountBadge extends StatelessWidget {
   const _UnreadCountBadge({required this.count});
 
@@ -2411,12 +2411,12 @@ class _UnreadCountBadge extends StatelessWidget {
   }
 }
 
-/// 贴底跟随:跟随中(且这一刻本来就停在末尾)内容高度一变,在同一次布局
-/// 里把位置放到新的末尾。拖动、惯性滚动中不插手。
+/// Bottom-follow: while following (and already at the end at this moment), when content height changes, in the same layout pass
+/// Put the position at the new end here. Don't interfere during dragging or inertial scrolling.
 ///
-/// 默认的 [RangeMaintainingScrollPhysics] 只在"变矮且越界"时夹回范围,而
-/// 且上一帧刚 `jumpTo` 过就不夹:那一帧末尾露出一道缝,再由回弹动画收回,
-/// 看起来像被往上推了一下。
+/// The default [RangeMaintainingScrollPhysics] only clamps back into range when "shrinking and out of range", while
+/// And if the previous frame just `jumpTo`ed, don't clamp: a gap appears at the end of that frame, then the bounce animation pulls it back,
+/// Looks like it was pushed up once.
 class _FollowPhysics extends ScrollPhysics {
   const _FollowPhysics(this.follows, {required this.glides, super.parent});
 
@@ -2444,7 +2444,7 @@ class _FollowPhysics extends ScrollPhysics {
       velocity: velocity,
     );
     if (isScrolling || velocity != 0 || !follows()) return adjusted;
-    // 上一帧之后可能刚追过底(帧后 jumpTo):看当前位置,也看上次记下的。
+    // It may have just chased the bottom after the previous frame (jumpTo after the frame): look at both the current position and the last recorded one.
     final at = newPosition.pixels > oldPosition.pixels ? newPosition.pixels : oldPosition.pixels;
     if (oldPosition.maxScrollExtent - at > 1 && !glides()) return adjusted;
     if (glides() && newPosition.maxScrollExtent >= at) return adjusted;

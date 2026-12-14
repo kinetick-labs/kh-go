@@ -69,7 +69,7 @@ flowchart TB
 | **System peripherals and updates** | Floating desktop pet, desktop widgets, notification listening, persistent keep-alive, APK self-update (`dsh/update`) | WidgetKit companion card/Dynamic Island, optional pet PiP, Siri shortcuts; no APK-style self-update | `CompanionFormAbility` desktop card, HMS sharing, system streaming captions; Dart AOT compiled by macOS Actions, HAP built on Linux |
 | **Authoritative reference** | `app/android/app/build.gradle.kts` | [`app/ios/README.md`](../app/ios/README.md), [`tooling/ios/CHANNEL_COVERAGE.md`](../tooling/ios/CHANNEL_COVERAGE.md) | [`app/ohos/README.md`](../app/ohos/README.md), [`docs/design/harmonyos/README.md`](design/harmonyos/README.md) |
 
-> Toolchain versions follow the source of truth: see `.github/workflows/ci.yml` for Flutter/Node/Gradle, `app/pubspec.yaml` for Dart SDK, Riverpod uses fully hand-written `Notifier`/`AsyncNotifier` (no codegen), see `runtime/ohos/node-version.json` for the OHOS Node version, and `runtime/build-runtime.sh` and `runtime/locks/` for the upstream DSH version.
+> Toolchain versions follow the source of truth: see `.github/workflows/ci.yml` for Flutter/Node/Gradle, `app/pubspec.yaml` for Dart SDK, Riverpod uses fully hand-written `Notifier`/`AsyncNotifier` (no codegen), see `runtime/ohos/node-version.json` for the OHOS Node version, and `runtime/build-runtime.sh` and `runtime/locks/` for the upstream KH Go version.
 
 ## 1. Repository top-level map
 
@@ -79,12 +79,12 @@ flowchart TB
 | `app/android/` | Android Kotlin native host, PRoot/engine management, phone control, self-update | `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/DshFlutterEngine.kt`, `app/android/app/build.gradle.kts` |
 | `app/ios/` | iOS Swift host (SPM), same-process NodeMobile, PhoneRunner, WidgetKit | `app/ios/Runner/AppDelegate.swift`, `app/ios/Runner/DshPlugin.swift`, `app/ios/Runner/EngineChannel.swift` |
 | `app/ohos/` | HarmonyOS ArkTS host project, C++ N-API host and desktop card (not read by Android) | `app/ohos/entry/src/main/ets/entryability/EntryAbility.ets`, `app/ohos/entry/src/main/cpp/` |
-| `packages/dsh_client/` | Pure Dart DSH Web API client (connection/RPC/mux/events/domain APIs/Transcript) | `packages/dsh_client/lib/dsh_client.dart` |
+| `packages/dsh_client/` | Pure Dart KH Go Web API client (connection/RPC/mux/events/domain APIs/Transcript) | `packages/dsh_client/lib/dsh_client.dart` |
 | `packages/dsh_remote/` | Remote transport stack (account, Relay WS, WebRTC, Noise IK, `RemoteTunnelCarrier`, backup, remote WebUI) | `packages/dsh_remote/lib/dsh_remote.dart` |
 | `packages/dsh_tavern/` | SillyTavern-compatible pure Dart tavern engine (character cards/world info/macros/regex; for AGPL upstream see `THIRD_PARTY_NOTICES.md`) | `packages/dsh_tavern/lib/dsh_tavern.dart` |
 | `packages/dartssh2/` | Vendored SSH client and compression patch | `packages/dartssh2/VENDORED.md` |
-| `runtime/` | DSH runtime build, dependency locking, direct start/bootstrap, tawcroot, patch tests | `runtime/build-runtime.sh`, `runtime/lib/rtbuild.py`, `runtime/locks/`, `runtime/tawcroot/` |
-| `runtime/patches/` | Upstream DSH patch chain (single application order + dual hash locks + platform sets) | `runtime/patches/series`, `runtime/patches/pins.json` |
+| `runtime/` | KH Go runtime build, dependency locking, direct start/bootstrap, tawcroot, patch tests | `runtime/build-runtime.sh`, `runtime/lib/rtbuild.py`, `runtime/locks/`, `runtime/tawcroot/` |
+| `runtime/patches/` | Upstream KH Go patch chain (single application order + dual hash locks + platform sets) | `runtime/patches/series`, `runtime/patches/pins.json` |
 | `runtime/bridge/dsh-go-bridge/` | App ↔ engine HTTP/WS bridge (`/dsh-go/v1/*`) and preset injection | `runtime/bridge/dsh-go-bridge/lib/index.js`, `runtime/bridge/dsh-go-bridge/cordis.patch.yml` |
 | `runtime/media/dsh-media/` | Bundled Cordis media generation plugin (image/video model catalog and adapters) | `runtime/media/dsh-media/package.json`, `runtime/media/dsh-media/data/models.json` |
 | `runtime/ios/` | iOS-specialized runtime (NodeHost C++, phone/browser/system tools, optional iSH guest, ImageIO adaptation) | `runtime/ios/host/`, `runtime/ios/phone/`, `runtime/ios/guest/` |

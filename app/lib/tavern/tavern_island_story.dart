@@ -3,7 +3,7 @@
 // (getVariables, getAllVariables, MVU's Mvu.getMvuData) to draw them, a
 // styled story reads its floor's words (getChatMessages, SillyTavern's
 // chat). Islands do not run the card's scripts or write anything — that is
-// 整页画布's — but they read: each message's floor and variables, the
+// full-page canvas's — but they read: each message's floor and variables, the
 // chat's, the character's and the global ones, as the engine has them, read
 // afresh when the engine says something in the chat changed.
 

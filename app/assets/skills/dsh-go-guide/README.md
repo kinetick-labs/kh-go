@@ -4,7 +4,7 @@
 
 - [Chat](01-chat.md): new chats, models, images and voice calls, image/video generation, steering/queueing and timeline, passage quotes and HTML preview, side panel and PRs, visit calendar and heatmap, hardware keyboard
 - [Models and providers](02-models.md): switching models, thinking effort, custom providers, model settings, DeepSeek account and API key
-- [Engine and remote hosts](03-engine-hosts.md): this phone or remote, starting and resume after restart, index recovery, Ubuntu directory sharing (SAF), reset and uninstall, SSH, DSH Remote and signed-in devices, backups and remote Web
+- [Engine and remote hosts](03-engine-hosts.md): this phone or remote, starting and resume after restart, index recovery, Ubuntu directory sharing (SAF), reset and uninstall, SSH, KH Go Remote and signed-in devices, backups and remote Web
 - [Phone control](04-phone-control.md): iPhone / Android setup, fast phone control, floating bar, confirmation and always allow, app rules, lifting limits, phone skills and replay scripts, non-disruptive mode
 - [Web mode](05-web.md): switching via Mode, app features in Web, Web phone layout
 - [Pets and Workshop](06-pets.md): choosing a status pet, floating outside the app and PiP, making a pet with AI, Workshop browse and uploads
@@ -16,7 +16,7 @@
 - [Troubleshooting](11-faq.md): connection, background, engine start, phone control, pets, plugins, what the app sends
 - [DS Bot](12-bots.md): mobile support, quoting passages, working directories, duplicating a Bot
 - [Tavern](13-tavern.md): importing character cards, third-party channels, shelf and chats, stage, group chats, play packs and scripts, layout and backups
-- [All features](14-all-features.md): the index of DSH Web features on the phone, current-chat entries, plugin panels, share profiles
+- [All features](14-all-features.md): the index of KH Go Web features on the phone, current-chat entries, plugin panels, share profiles
 - [Subagents and agent teams](15-agents.md): subagent lineage, the three team columns, per-chat team switching, subagent settings
 - [Terminal](16-terminal.md): the conversation's terminal, tabs, keys, where commands run
 - [Workspaces](17-workspaces.md): adding and switching folders, importing DeepSeek chats, rich file preview, renaming, pinning and groups, removing

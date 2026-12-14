@@ -14,7 +14,7 @@ class EdgeBeamModelTest {
     private val perimeter = EdgeRim.perimeter(1080f, 2400f, 110f)
     private fun lumpsAt(t: Double) = FloatArray(EdgeRim.COUNT * EdgeRim.STRIDE).also { EdgeRim.lumps(t, perimeter, density, it) }
 
-    // ---- 色带：整圈都有，不均匀 -----------------------------------------------------------------------
+    // ---- Color band: all around, uneven -----------------------------------------------------------------------
 
     @Test fun thePerimeterGoesRoundTheRoundedCorners() {
         assertEquals(2 * (1080f + 2400f), EdgeRim.perimeter(1080f, 2400f, 0f), 0.01f)
@@ -51,7 +51,7 @@ class EdgeBeamModelTest {
         assertEquals(14f, EdgeBeamSpec.WIDTH_DP, 0f)
     }
 
-    // ---- 光束：长而柔，连成一片地绕圈 -------------------------------------------------------------------
+    // ---- Light beam: long and soft, circling in one continuous stretch -------------------------------------------------------------------
 
     @Test fun theBeamsTravelRoundOnceALap() {
         assertEquals(0f, EdgeFlow.head(0.0, perimeter), 0f)
@@ -127,10 +127,10 @@ class EdgeBeamModelTest {
         assertEquals(28 * 2.625f, EdgeBeamSpec.cornerPx(0, 2.625f), 0.001f)
     }
 
-    // ---- 配色：跟 App 的主色 ------------------------------------------------------------------------
+    // ---- Color scheme: follows the app's primary color ------------------------------------------------------------------------
 
     @Test fun thePaletteIsTheDartPortsThemePalette() {
-        // BeamPalette.fromSeed for 雾蓝 (#4B67B4), as Flutter's HSLColor rounds it.
+        // BeamPalette.fromSeed for Mist Blue (#4B67B4), as Flutter's HSLColor rounds it.
         val p = EdgeBeamPalette.fromSeed(0xFF4B67B4.toInt())
         assertEquals(9, p.size)
         assertEquals(0xFF778CC5.toInt(), p[0])
@@ -177,7 +177,7 @@ class EdgeBeamModelTest {
         assertEquals(1.0, BeamMath.ease(1.0), 0.0)
     }
 
-    // ---- 渐入渐出、暂停、移除动画 -----------------------------------------------------------------------
+    // ---- Fade in/out, pause, and remove animations -----------------------------------------------------------------------
 
     @Test fun itFadesInOverSixTenthsAndOutOverHalfASecond() {
         val c = EdgeBeamClock(motion = true)

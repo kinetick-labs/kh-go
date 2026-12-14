@@ -3,7 +3,7 @@
 // (the home folder, the engine's default folder, the phone's storage, recent
 // places), then a full page that walks the host's folders one level at a
 // time through `directoryPicker/list` — breadcrumb capsules on top, folders
-// only, 「新建文件夹」 through `directoryPicker/createDirectory`. Remote hosts
+// only,  "New folder"  through `directoryPicker/createDirectory`. Remote hosts
 // browse their own disks through the same calls.
 
 import 'dart:async';
@@ -34,7 +34,7 @@ import 'text_prompt.dart';
 import 'workspace_format.dart';
 
 /// Picks a folder on the active host; null when dismissed. [confirmLabel]
-/// is the verb on the browser's button (「添加」 → 「添加「dsh-app」」).
+/// is the verb on the browser's button ( "Add"  →  "Add "dsh-app"").
 Future<String?> showDirectoryPicker(
   BuildContext context, {
   String? title,
@@ -104,7 +104,7 @@ List<DirectoryShortcut> directoryShortcuts({required bool local, required bool p
 }
 
 /// The picker's first step (a sheet): places to start, recent places,
-/// 「输入路径」.
+/// "Input path".
 class DirectoryLocationsSheet extends ConsumerWidget {
   const DirectoryLocationsSheet({super.key, required this.title, required this.confirmLabel, this.onRouteChanged});
 
@@ -265,7 +265,7 @@ Future<String?> askFolderName(
 typedef Crumb = ({String label, String path});
 
 /// Breadcrumbs as people read them: inside the phone's storage from
-/// 「手机存储」, inside the home folder from 「主目录」, else from the root.
+/// "Phone storage", inside the home folder from "Home directory", else from the root.
 List<Crumb> displayCrumbs(DirectoryLevel level, {required bool local}) {
   final crumbs = level.crumbs;
   final storage = local ? crumbs.indexWhere((c) => c.path == phoneStorageRoot) : -1;
@@ -306,7 +306,7 @@ class _DirectoryBrowserPageState extends ConsumerState<DirectoryBrowserPage> {
   bool _busy = false;
   bool _showHidden = false;
 
-  /// Folders walked through, for 「返回」 one level at a time.
+  /// Folders walked through, for "Back"  one level at a time.
   final List<String> _history = [];
 
   DshClient? get _client => ref.read(activeConnectionProvider).value?.client;

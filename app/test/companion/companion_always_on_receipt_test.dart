@@ -37,7 +37,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../../../tooling/companion/offline_http.dart';
 
-const _line = '这个报错终于少了一行，我陪你松口气。';
+const _line = 'This error finally has one less line; I will breathe a sigh of relief with you.';
 final _at = DateTime.utc(2026, 12, 1, 15, 59, 59).millisecondsSinceEpoch;
 
 class _Host extends ActiveHostController {
@@ -54,7 +54,7 @@ class _Pack extends CompanionPackStore {
   _Pack(super.root);
   @override
   Future<({CompanionCharacter character, String? key})> characterIdentity() async =>
-      (character: const CompanionCharacter(name: '伙伴'), key: 'receipt-character');
+      (character: const CompanionCharacter(name: 'Companion'), key: 'receipt-character');
 }
 
 /// [openApp]: the line comes before she opens an app on the phone.
@@ -91,7 +91,7 @@ http.Response _reply({String text = _line, bool openApp = false, String toolId =
         'index': 1,
         'delta': {
           'type': 'input_json_delta',
-          'partial_json': jsonEncode({'app': '计算器'}),
+          'partial_json': jsonEncode({'app': 'Calculator'}),
         },
       },
       {'type': 'content_block_stop', 'index': 1},
@@ -298,9 +298,9 @@ void main() {
         CompanionLocal.at(root, nowMilliseconds: () => _at),
         nowMilliseconds: () => _at,
       );
-      const opening = '我先打开计算器。';
-      const whileLocked = '我再打开一次确认。';
-      const afterUnlock = '计算器已经打开好了。';
+      const opening = 'I will open the calculator first.';
+      const whileLocked = 'I will open it once more to confirm.';
+      const afterUnlock = 'The calculator is already open.';
       final muted = os == 'android' && interactive == false;
       final warming = Completer<void>();
       final firstReady = Completer<bool>();
@@ -482,7 +482,7 @@ void main() {
         await container.read(companionResidencyProvider.notifier).refresh();
         await owner.submit('');
         expect(owner.active, isTrue);
-        expect(await owner.submit('打开计算器，再打开一次确认'), isTrue);
+        expect(await owner.submit('Open the calculator, then open it once more to confirm'), isTrue);
         await warming.future.timeout(const Duration(seconds: 5));
         await secondRequested.future.timeout(const Duration(seconds: 5));
         if (!preparing) {
@@ -740,7 +740,7 @@ void main() {
         await resident.owner.screen.configure(enabled: true);
         await Future<void>.delayed(const Duration(seconds: 3));
         expect(captures, 0, reason: 'the pending sentence still owns its voice slot');
-        expect(await speaker.preview(settings, '试听。'), isNull);
+        expect(await speaker.preview(settings, 'Preview.'), isNull);
         await captured.future.timeout(const Duration(seconds: 5), onTimeout: () {});
         expect(captures, greaterThan(0), reason: 'preview stopped the sentence before native playback could report it');
         expect(spoken, isEmpty);
@@ -856,8 +856,8 @@ void main() {
         await request.response.close();
       }
 
-      const earlier = '这一页的报错少了一行。';
-      const later = '新页面已经显示编译成功了。';
+      const earlier = 'This page has one less error line.';
+      const later = 'The new page now shows that compilation succeeded.';
       const key = 'sk-screen-voice-order-fixture';
       const wait = Duration(seconds: 3);
       final displayed = <String>[];
@@ -1052,8 +1052,8 @@ void main() {
       CompanionLocal.at(root, nowMilliseconds: () => _at),
       nowMilliseconds: () => _at,
     );
-    const opening = '我先打开计算器。';
-    const screenLine = '这里的计算结果已经出来了。';
+    const opening = 'I will open the calculator first.';
+    const screenLine = 'The calculation result here is ready.';
     final fetching = Completer<void>();
     final audio = Completer<http.Response>();
     final nextRound = Completer<void>();
@@ -1094,7 +1094,7 @@ void main() {
           return jsonEncode({
             'result': {
               'content': [
-                {'type': 'text', 'text': '已打开计算器'},
+                {'type': 'text', 'text': 'Calculator opened'},
               ],
             },
           });
@@ -1175,7 +1175,7 @@ void main() {
     try {
       await container.read(companionResidencyProvider.notifier).refresh();
       await owner.submit(''); // Wait for the real resident to open.
-      expect(await owner.submit('打开计算器'), isTrue);
+      expect(await owner.submit('Open calculator'), isTrue);
       // Her opening is still being fetched, never reached the native voice, as her phone work goes on.
       await fetching.future.timeout(const Duration(seconds: 5));
       await nextRound.future.timeout(const Duration(seconds: 5));
@@ -1245,7 +1245,7 @@ void main() {
       CompanionLocal.at(root, nowMilliseconds: () => _at),
       nowMilliseconds: () => _at,
     );
-    const answer = '我在呢，刚才那段我也看到了。';
+    const answer = 'I am here; I saw that part just now too.';
     final bubbles = <({String id, String text})>[];
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     const overlayChannel = MethodChannel('dsh/pet_overlay');
@@ -1328,7 +1328,7 @@ void main() {
       await container.read(companionResidencyProvider.notifier).refresh();
       await owner.submit(''); // Wait for the real resident to open.
       agent.addListener(onFinished);
-      expect(await owner.submit('你在吗', fromFloat: true), isTrue);
+      expect(await owner.submit('Are you there', fromFloat: true), isTrue);
       await finished.future.timeout(const Duration(seconds: 5));
       await pumpEventQueue();
       expect(modelCalls, 1);
@@ -1371,7 +1371,7 @@ void main() {
       );
       final target = await opened.future.timeout(const Duration(seconds: 5));
       final recent = [for (final row in (target! as Map)['recent']! as List) ((row as Map)['role'], row['text'])];
-      expect(recent, [('user', '你在吗'), ('assistant', answer), ('assistant', _line)]);
+      expect(recent, [('user', 'Are you there'), ('assistant', answer), ('assistant', _line)]);
       expect(recent[1].$2, firstShown.text);
       expect(modelCalls, callsBeforeOpening);
       expect(memory.store.requests().map((row) => row['id']).toSet(), requestIdsBeforeOpening);
@@ -1400,7 +1400,7 @@ void main() {
   }
 
   test('her answer in the floating chat is not shown again while she looks at the screen', () => checkFloatingReply(''));
-  for (final (kind, mark) in [('emotion', '[表情:开心]'), ('action', '[动作:点头]')]) {
+  for (final (kind, mark) in [('emotion', '[emotion:happy]'), ('action', '[action:nod]')]) {
     test('the Android floating Light reply hides its $kind mark on first display and reopening',
         () => checkFloatingReply(mark));
   }

@@ -117,15 +117,15 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('example'));
       await tester.pumpAndSettle();
-      expect(find.text('加载状态'), findsOneWidget);
+      expect(find.text('Loading state'), findsOneWidget);
       expect(find.text('include:example'), findsOneWidget);
-      expect(find.text('加载失败'), findsOneWidget);
+      expect(find.text('Load failed'), findsOneWidget);
       expect(carrier.argsOf(fallback ? 'pluginManager/listPlugins' : 'pluginInventory/list'), isNotEmpty);
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('问 AI sits before refresh and asks about plugins', (tester) async {
+  testWidgets('Ask AI sits before refresh and asks about plugins', (tester) async {
     final carrier = FakePluginCarrier();
     final client = DshClient.withCarrier(carrier);
     addTearDown(client.close);
@@ -142,26 +142,26 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final ask = tester.getRect(find.byTooltip('问 AI'));
-    final refresh = tester.getRect(find.byTooltip('刷新'));
+    final ask = tester.getRect(find.byTooltip('Ask AI'));
+    final refresh = tester.getRect(find.byTooltip('Refresh'));
     expect(ask.size, refresh.size);
     expect(ask.top, refresh.top);
     expect(refresh.left - ask.right, 8, reason: 'the bar spaces its keys 8 apart');
-    await tester.tap(find.byTooltip('问 AI'));
+    await tester.tap(find.byTooltip('Ask AI'));
     await tester.pumpAndSettle();
     final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    expect(c.read(composeInboxProvider).single.text, '/dsh-go-guide 插件能做什么？装第三方插件要注意什么？');
+    expect(c.read(composeInboxProvider).single.text, '/dsh-go-guide What can plugins do? What should I watch out for when installing third-party plugins?');
   });
 
   testWidgets('partial load exposes the exact failing row and no invented runtime cause', (tester) async {
     await _pump(tester, inventory: _inventory());
-    expect(find.text('加载状态'), findsOneWidget);
-    expect(find.text('部分生效 · 1 / 2 个组件运行中'), findsOneWidget);
+    expect(find.text('Loading status'), findsOneWidget);
+    expect(find.text('Partially effective · 1 / 2 components running'), findsOneWidget);
     expect(find.text('include:panel'), findsOneWidget);
-    expect(find.text('加载失败'), findsOneWidget);
-    expect(find.text('主机未返回运行时错误详情，请查看引擎日志。'), findsOneWidget);
-    expect(find.text('元数据诊断'), findsNothing);
-    await tester.tap(find.text('引擎日志'));
+    expect(find.text('Load failed'), findsOneWidget);
+    expect(find.text('The host did not return runtime error details; check the engine logs.'), findsOneWidget);
+    expect(find.text('Metadata diagnostics'), findsNothing);
+    await tester.tap(find.text('Engine logs'));
     await tester.pumpAndSettle();
     expect(find.byType(LogView), findsOneWidget);
   });
@@ -179,14 +179,14 @@ void main() {
 
   testWidgets('waiting, loading and missing rows do not invent failure reasons', (tester) async {
     await _pump(tester, inventory: _inventory(panel: 'pending'));
-    expect(find.text('等待依赖'), findsOneWidget);
-    expect(find.text('加载失败'), findsNothing);
+    expect(find.text('Waiting for dependencies'), findsOneWidget);
+    expect(find.text('Load failed'), findsNothing);
     await _pump(tester, inventory: _inventory(panel: 'loading'));
-    expect(find.text('加载中'), findsOneWidget);
+    expect(find.text('Loading'), findsOneWidget);
     await _pump(tester, inventory: const PluginInventory(entries: []));
-    expect(find.text('状态未报告'), findsNWidgets(2));
-    expect(find.text('尚未就绪 · 0 / 2 个组件运行中'), findsOneWidget);
-    expect(find.text('加载失败'), findsNothing);
+    expect(find.text('Status not reported'), findsNWidgets(2));
+    expect(find.text('Not ready yet · 0 / 2 components running'), findsOneWidget);
+    expect(find.text('Load failed'), findsNothing);
   });
 
   testWidgets('metadata errors remain separate from runtime error details', (tester) async {
@@ -197,18 +197,18 @@ void main() {
         meta: const PluginDisplayMeta(error: 'Invalid title map at /title'),
       ),
     );
-    expect(find.text('元数据诊断 · 2 / 2 个组件运行中'), findsOneWidget);
-    expect(find.text('运行中'), findsOneWidget);
-    expect(find.text('加载失败'), findsNothing);
-    await tester.tap(find.text('元数据诊断'));
+    expect(find.text('Metadata diagnostics · 2 / 2 components running'), findsOneWidget);
+    expect(find.text('Running'), findsOneWidget);
+    expect(find.text('Load failed'), findsNothing);
+    await tester.tap(find.text('Metadata diagnostics'));
     await pumpFrames(tester);
     expect(find.text('Invalid title map at /title'), findsOneWidget);
   });
 
   testWidgets('remote failure never opens the local engine log', (tester) async {
     await _pump(tester, inventory: _inventory(), host: const HostRef.ssh('development'));
-    expect(find.text('请在这台主机上查看引擎日志。'), findsOneWidget);
-    expect(find.text('引擎日志'), findsNothing);
+    expect(find.text('Please check the engine logs on this host.'), findsOneWidget);
+    expect(find.text('Engine logs'), findsNothing);
     expect(find.byType(LogView), findsNothing);
   });
 
@@ -223,9 +223,9 @@ void main() {
       },
     );
     expect(reads, 1);
-    expect(find.text('加载状态'), findsOneWidget);
+    expect(find.text('Loading status'), findsOneWidget);
     inventory = _inventory(panel: 'active');
-    await tester.tap(find.text('刷新'));
+    await tester.tap(find.text('Refresh'));
     await pumpFrames(tester);
     expect(reads, 2);
     expect(tester.getSize(find.byType(PluginLoadStatus)).height, 0);
@@ -241,7 +241,7 @@ void main() {
     expect(tester.getSize(find.byType(PluginLoadStatus)).height, 0);
     pending.complete(_snapshot(_inventory()));
     await pumpFrames(tester);
-    expect(find.text('加载状态'), findsOneWidget);
+    expect(find.text('Loading status'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

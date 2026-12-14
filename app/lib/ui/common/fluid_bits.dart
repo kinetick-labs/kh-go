@@ -87,7 +87,7 @@ class _HoldLiftState extends State<HoldLift> with SingleTickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     final onLongPress = widget.onLongPress;
-    // The tiers differ by a remount, only ever seen from 设置 → 性能, so that the
+    // The tiers differ by a remount, only ever seen from Settings → Performance, so that the
     // standard tier's tree is exactly the plain GestureDetector.
     if (onLongPress == null || !AppMotion.fluid(context)) {
       return GestureDetector(behavior: widget.behavior, onLongPress: onLongPress, child: widget.child);

@@ -36,7 +36,7 @@ void main() {
     Directory('${root.path}/pack/character').createSync(recursive: true);
     File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
     File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-    File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"鲸鱼娘"}');
+    File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"Whale Girl"}');
     return CompanionPackStore(root);
   }
 

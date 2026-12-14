@@ -79,7 +79,7 @@ def read_android(res: Path, locale: str) -> set[str]:
 
 
 def read_page_ids(links: Path, index: Path) -> set[str]:
-    """Page link ids: 全部功能's own pages (page_links.dart) and every page and
+    """Page link ids: All Features' own pages (page_links.dart) and every page and
     row link of the settings index (ui/settings/index/spots.dart)."""
     text = links.read_text(encoding='utf-8')
     ids: set[str] = set()
@@ -181,7 +181,7 @@ def check_skill(text: str) -> list[str]:
     if f'name: {SKILL}' not in lines:
         errors.append(f'SKILL.md: name must be {SKILL}')
     for line in lines:
-        # Plain YAML scalars: one more `: ` or ` #` and DSH can't read the skill.
+        # Plain YAML scalars: one more `: ` or ` #` and KH Go can't read the skill.
         key, _, value = line.partition(': ')
         if not line.startswith('#') and (': ' in value or ' #' in value or value[:1] in '\'"[]{}&*!|>%@`'):
             errors.append(f'SKILL.md: {key} must be a plain one-line value (no ": ", " #" or leading quote)')
@@ -221,7 +221,7 @@ def check(repo: Path, guide: Path) -> list[str]:
             continue
         rel = other.relative_to(guide).as_posix()
         if other.is_file() and rel not in ours:
-            errors.append(f'{rel}: not part of the guide (SKILL.md, README.md, *.md, harmony/)')
+            errors.append(f'{rel}: not part of the guide (SKILL.md, README.md, zh/*.md, en/*.md)')
     for target in sorted(harmony.keys() - guide_files(guide).keys()):
         errors.append(f'{HARMONY}/{target}: takes the place of nothing in the guide')
     version = app_version(repo / 'app/pubspec.yaml')

@@ -23,7 +23,7 @@ class BackgroundLocalDismissTest {
         assertFalse(BackgroundLocalDismiss.freshTargetSafe(false, safe, emptyList(), true, false))
         assertFalse(BackgroundLocalDismiss.freshTargetSafe(true, clickable, emptyList(), true, false))
         assertFalse(BackgroundLocalDismiss.freshTargetSafe(true, Proto.FLAG_DISMISS_DESCRIPTION_SAFE, emptyList(), true, false))
-        assertFalse(BackgroundLocalDismiss.freshTargetSafe(true, safe, listOf("不可用"), true, false))
+        assertFalse(BackgroundLocalDismiss.freshTargetSafe(true, safe, listOf("Unavailable"), true, false))
         for (flag in listOf(Proto.FLAG_PASSWORD, Proto.FLAG_SECRET, Proto.FLAG_EDITABLE, Proto.FLAG_SENSITIVE))
             assertFalse(BackgroundLocalDismiss.freshTargetSafe(true, safe or flag, emptyList(), true, false))
     }
@@ -32,13 +32,13 @@ class BackgroundLocalDismissTest {
         fun nativeFlags(description: String?) = Proto.FLAG_CLICKABLE or
             (if (BackgroundLocalDismiss.descriptionSafe(description)) Proto.FLAG_DISMISS_DESCRIPTION_SAFE else 0)
         val before = nativeFlags(null)
-        val after = nativeFlags("支付")
+        val after = nativeFlags("Pay")
         assertTrue(BackgroundLocalDismiss.freshTargetSafe(true, before, emptyList(), true, false))
         assertFalse(BackgroundLocalDismiss.freshTargetSafe(true, after, emptyList(), true, false))
         assertEquals(BackgroundPolicy.needsConfirm(before, "Skip", false, false),
             BackgroundPolicy.needsConfirm(after, "Skip", false, false))
         for (safe in listOf(null, "", "ordinary hint")) assertTrue(BackgroundLocalDismiss.descriptionSafe(safe))
-        for (unsafe in listOf("支付", "同意", "verification code", "x".repeat(1000) + " 支付"))
+        for (unsafe in listOf("Pay", "Agree", "verification code", "x".repeat(1000) + " Pay"))
             assertFalse(unsafe, BackgroundLocalDismiss.descriptionSafe(unsafe))
     }
 }

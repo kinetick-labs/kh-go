@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { createFileSearch } from '../tools/file-reference-fixture.mjs';
 
-test('文件补全返回相同的首选项，排序批次最多包含两页', {
-  skip: !process.env.DSH_PREFIX && '需要已应用覆片的 DSH_PREFIX',
+test('File completion returns the same preferences, with sorted batches of at most two pages', {
+  skip: !process.env.DSH_PREFIX && 'DSH_PREFIX with overlay applied is required',
 }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'file-reference-page-'));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -33,7 +33,7 @@ test('文件补全返回相同的首选项，排序批次最多包含两页', {
     Array.prototype.sort = sort;
   }
   assert.deepEqual(page.map(item => item.path), names.slice(0, 5));
-  assert.ok(peak > 0 && peak <= 2 * config.maxResults, `最大排序批次 ${peak}`);
+  assert.ok(peak > 0 && peak <= 2 * config.maxResults, `maximum sorting batch ${peak}`);
   search.config.maxResults = Number.MAX_SAFE_INTEGER;
   const all = await search.list('file', signal);
   assert.deepEqual(all.map(item => item.path), names);

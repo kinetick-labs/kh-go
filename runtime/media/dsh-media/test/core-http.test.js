@@ -10,7 +10,7 @@ import { CATALOG, Config, HARD_LIMITS, runtimeSnapshot } from '../src/config.js'
 import { selectedRequest } from '../src/index.js';
 import { createHttpTransport, isPublicAddress } from '../src/http.js';
 
-// Synthetic one-pixel PNG fixture; not a live DSH or paid-provider recording.
+// Synthetic one-pixel PNG fixture; not a live KH Go or paid-provider recording.
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ6sAAAAASUVORK5CYII=', 'base64');
 const KEY = 'MOCK_ONLY_SECRET_7d195a891b';
 const json = (res, value, status = 200) => {
@@ -79,7 +79,7 @@ async function fixture(t, handler) {
     baseUrl: 'https://image.example.invalid/v1', profile: 'openai-gpt-image', models: 'gpt-image-2',
   }] });
   const snapshot = runtimeSnapshot(config);
-  const request = selectedRequest({ prompt: '一只猫', aspect: '1:1' }, snapshot, snapshot.services).request;
+  const request = selectedRequest({ prompt: 'A cat', aspect: '1:1' }, snapshot, snapshot.services).request;
   return { root, cwd, hostStateDir, origin, context, request, controller, snapshot };
 }
 
@@ -91,10 +91,10 @@ test('base64 bytes, actual dimensions, v1 meta, private index and safe output', 
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
     sent = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    json(res, { data: [{ b64_json: PNG.toString('base64'), revised_prompt: '猫 ' + KEY + ' https://signed.invalid/a?secret=x' }] });
+    json(res, { data: [{ b64_json: PNG.toString('base64'), revised_prompt: 'Cat ' + KEY + ' https://signed.invalid/a?secret=x' }] });
   });
   const result = await generateMedia(f.request, f.context);
-  assert.deepEqual(sent, { model: 'gpt-image-2', prompt: '一只猫', n: 1, size: '1024x1024' });
+  assert.deepEqual(sent, { model: 'gpt-image-2', prompt: 'A cat', n: 1, size: '1024x1024' });
   assert.equal(result.meta.v, 1);
   assert.equal(result.meta.status, 'done');
   assert.equal(result.meta.items[0].width, 1);
@@ -292,7 +292,7 @@ test('documented Gemini-compatible request uses its exact prefix and base64 resp
       json(res, { data: [{ b64_json: PNG.toString('base64') }] });
     });
     const result = await generateMedia({
-      prompt: '一只猫', n: 1,
+      prompt: 'A cat', n: 1,
       service: {
         id: 'google_fixture', provider: 'google',
         baseUrl: 'https://image.example.invalid/v1beta/openai', profile: 'openai-compatible',
@@ -301,7 +301,7 @@ test('documented Gemini-compatible request uses its exact prefix and base64 resp
       model: CATALOG.models.find(model => model.id === 'gemini-2.5-flash-image'),
     }, f.context);
     assert.deepEqual(sent, {
-      model: 'gemini-2.5-flash-image', prompt: '一只猫', n: 1, response_format: 'b64_json',
+      model: 'gemini-2.5-flash-image', prompt: 'A cat', n: 1, response_format: 'b64_json',
     });
     assert.deepEqual(await readFile(result.meta.items[0].path), PNG);
     assert.equal(result.meta.request.model, 'gemini-2.5-flash-image');

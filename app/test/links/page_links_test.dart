@@ -42,7 +42,7 @@ void main() {
         'dshgo://open:8080/engine',
         'dshgo://open/Engine',
         'dshgo://open/nope',
-        // 全部功能 entries that are actions, web pages or need a conversation.
+        // All features entries that are actions, web pages or need a conversation.
         'dshgo://open/search',
         'dshgo://open/share-profile',
         'dshgo://open/cot-translation',
@@ -58,14 +58,14 @@ void main() {
     });
   });
 
-  test('every link id resolves: settings through the index, the rest through 全部功能', () {
+  test('every link id resolves: settings through the index, the rest through All features', () {
     final items = {
       for (final s in featureSections)
         for (final i in s.items) i.id: i,
     };
     for (final id in catalogPageLinks) {
       final item = items[id];
-      expect(item, isNotNull, reason: '$id is not in 全部功能');
+      expect(item, isNotNull, reason: '$id is not in All features');
       expect(item!.native, isNotNull, reason: '$id is not a page');
       expect(item.action, isNull, reason: id);
       expect(item.needsSession, isFalse, reason: id);
@@ -160,7 +160,7 @@ void main() {
       expect(await router.open(Uri.parse('dshgo://open/nope')), isFalse);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('无法打开这个链接'), findsOneWidget);
+      expect(find.text('Cannot open this link'), findsOneWidget);
       expect(opened, isEmpty);
     });
 
@@ -193,7 +193,7 @@ void main() {
         expect(find.text(zh.harmonyPageUnavailable), findsOneWidget);
       });
 
-      testWidgets('手机操控\'s link opens 系统操作 there, not a page that isn\'t', (tester) async {
+      testWidgets('Phone Control\'s link opens System Operations there, not a page that isn\'t', (tester) async {
         await pumpHarmony(tester);
         expect(await router.open(Uri.parse('dshgo://open/phone')), isTrue);
         await tester.pump();
@@ -216,7 +216,7 @@ void main() {
         expect(await router.open(Uri.parse('dshgo://open/nope')), isFalse);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
-        expect(find.text('无法打开这个链接'), findsOneWidget);
+        expect(find.text('Cannot open this link'), findsOneWidget);
         expect(find.text(zh.harmonyPageUnavailable), findsNothing);
       });
     });

@@ -14,7 +14,7 @@ test('call owns the same physical lease as dictation and retires a plugin before
   const f=captureFixture(),{VoiceMicLease,VoiceMicToken}=f.load('VoiceMicLease'),call=f.call();let retired=0;
   const token=new VoiceMicToken('plugin',async()=>{retired++;VoiceMicLease.release(token);});assert.equal(VoiceMicLease.plugin(token),true);
   assert.equal(await call.start(f.context,true,'normal'),'ok');assert.equal(retired,1);
-  assert.throws(()=>VoiceMicLease.assertDictationAvailable(),/麦克风/);
+  assert.throws(()=>VoiceMicLease.assertDictationAvailable(),/microphone/);
   await call.stop();assert.doesNotThrow(()=>VoiceMicLease.assertDictationAvailable());
 });
 

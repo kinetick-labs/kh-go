@@ -5,8 +5,8 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-test('精确相等的插件版本直接通过，区间仍交给 semver', {
-  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的引擎',
+test('Exactly equal plugin versions pass directly; ranges are still handled by semver', {
+  skip: !prefix && 'Please set DSH_PREFIX to point to the prepared engine',
 }, async t => {
   const boot = join(resolve(prefix), 'node_modules/@deepseek-ai/dsh-app-boot/lib/index.js');
   const semver = createRequire(boot)('semver');

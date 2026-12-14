@@ -9,9 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 const _island = SocialIsland(serialNo: 42, dna: WhaleIslandDna.defaultPreview, handle: 'whale');
-const _me = SocialCard(fishId: 'me', fishName: '小蓝', ownerAlias: '岛主', island: _island);
-const _peer = SocialCard(fishId: 'peer', fishName: '小鲸', ownerAlias: '屋主', island: _island);
-const _pending = SocialCard(fishId: 'pending', fishName: '小鱼', ownerAlias: '访客', island: _island);
+const _me = SocialCard(fishId: 'me', fishName: 'Little Blue', ownerAlias: 'Island Owner', island: _island);
+const _peer = SocialCard(fishId: 'peer', fishName: 'Little Whale', ownerAlias: 'Host', island: _island);
+const _pending = SocialCard(fishId: 'pending', fishName: 'Little Fish', ownerAlias: 'Visitor', island: _island);
 const _wire = <String, dynamic>{
   'updatedAtMs': 7,
   'signature': 'stored signature',
@@ -55,10 +55,10 @@ void main() {
         guest: _peer,
         host: _me,
         at: _at,
-        report: '在门口喝了茶。',
-        guestGift: '茶',
-        hostGift: '石子',
-        transcript: const [VisitLine(VisitSpeaker.host, '下次见。')],
+        report: 'Drank tea at the door.',
+        guestGift: 'tea',
+        hostGift: 'Pebble',
+        transcript: const [VisitLine(VisitSpeaker.host, 'See you next time.')],
       ),
     );
     store.keepPostcard(store.snapshot(_at).postcards.single.id);
@@ -85,7 +85,7 @@ void main() {
     store = SocialStore.open(root.path);
 
     final state = store.snapshot(_at);
-    expect(state.card!.fishName, '小蓝');
+    expect(state.card!.fishName, 'Little Blue');
     expect(state.card!.island, isNull);
     expect(state.draft!.island, isNull);
     expect(state.neighbors.single.card.island, isNull);
@@ -97,10 +97,10 @@ void main() {
     expect(letter.guest.island, isNull);
     expect(letter.host.island, isNull);
     expect(letter.kept, isTrue);
-    expect(letter.report, '在门口喝了茶。');
-    expect(letter.guestGift, '茶');
-    expect(letter.hostGift, '石子');
-    expect(letter.transcript.single.text, '下次见。');
+    expect(letter.report, 'Drank tea at the door.');
+    expect(letter.guestGift, 'tea');
+    expect(letter.hostGift, 'Pebble');
+    expect(letter.transcript.single.text, 'See you next time.');
     expect(store.ownWire, _wire);
     expect(store.neighborWire('peer'), _wire);
 

@@ -202,7 +202,7 @@ CompanionMemoryOwner _owner(CompanionMemoryStore store) =>
 void _source(CompanionMemoryStore store, {int at = _at}) => store.submitMessage(
   id: 'source',
   sessionId: store.lightSessionId,
-  text: '今天咖啡喝无糖。',
+  text: 'Today I drink sugar-free coffee.',
   saidAtUtc: at,
   offsetMinutes: 480,
 );
@@ -311,7 +311,7 @@ void main() {
       expect(await owner.extract(currentRoom, forceTail: true), CompanionMemoryWork.idle);
       expect(owner.lastMaintenanceWork, CompanionMemoryWork.idle);
       store.saveManual(
-        const CompanionMemory(id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', text: '新房间记下的独立事实。'),
+        const CompanionMemory(id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', text: 'A standalone fact recorded in the new room.'),
         expectedRowRev: null, currentValueChange: true, realityKnown: true,
       );
       owner.changed();
@@ -374,7 +374,7 @@ void main() {
       'operations': [
         for (var i = 0; i < 2; i++)
           {
-            'op': 'create', 'kind': 'preference', 'text': source['text'], 'keywords': ['咖啡'],
+            'op': 'create', 'kind': 'preference', 'text': source['text'], 'keywords': ['coffee'],
             'evidence': [{'message_id': source['id'], 'quote': source['text']}],
           },
       ],
@@ -449,8 +449,8 @@ void main() {
     expect(await owner.consolidate(room, offsetMinutes: 480), CompanionMemoryWork.waiting);
     expect(bodies, hasLength(2));
     expect(changesBeforeFailure, 1, reason: 'the real tool committed and notified before the failing continuation');
-    expect(store.cards().single['text'], '今天咖啡喝无糖。');
-    expect(changes, [['今天咖啡喝无糖。']], reason: 'one actual write needs no extra completion notification');
+    expect(store.cards().single['text'], 'Today I drink sugar-free coffee.');
+    expect(changes, [['Today I drink sugar-free coffee.']], reason: 'one actual write needs no extra completion notification');
     expect(owner.lastMaintenanceWork, CompanionMemoryWork.waiting);
     expect(store.requests(), hasLength(2));
     expect(store.requests().every((row) => row['state'] == 'finished'), isTrue);
@@ -500,9 +500,9 @@ void main() {
     const screen = 'screen::lighthouse';
     final reply = companionUserMessageId('room', 'lighthouse');
     store.submitMessage(id: screen, sessionId: store.lightSessionId, role: 'assistant',
-        text: '灯塔又亮起来了。', saidAtUtc: _at, offsetMinutes: 480, characterId: role);
+        text: 'The lighthouse lit up again.', saidAtUtc: _at, offsetMinutes: 480, characterId: role);
     store.submitMessage(id: reply, sessionId: store.lightSessionId, role: 'user',
-        text: '下次我们一起看这盏灯。', saidAtUtc: _at + 1, offsetMinutes: 480, characterId: role);
+        text: 'Next time let us watch this light together.', saidAtUtc: _at + 1, offsetMinutes: 480, characterId: role);
     final room = Object();
     final first = _DelayedRoute(), second = _DelayedRoute();
     var route = first;
@@ -606,7 +606,7 @@ void main() {
       }
       return MockClient((_) async => http.Response.bytes(_frames([
         {'type': 'message_start', 'message': {'usage': _usage['start_usage']}},
-        {'type': 'content_block_start', 'index': 0, 'content_block': {'type': 'text', 'text': '记下了。'}},
+        {'type': 'content_block_start', 'index': 0, 'content_block': {'type': 'text', 'text': 'Noted.'}},
         {'type': 'content_block_stop', 'index': 0},
         {'type': 'message_delta', 'delta': {'stop_reason': 'end_turn'}, 'usage': _usage['final_usage']},
         {'type': 'message_stop'},
@@ -700,7 +700,7 @@ void main() {
     store.submitMessage(
       id: 'source-two',
       sessionId: store.lightSessionId,
-      text: '今天还想聊聊练琴。',
+      text: 'Today I also want to talk about practicing piano.',
       saidAtUtc: _at,
       offsetMinutes: 480,
     );
@@ -823,7 +823,7 @@ void main() {
           client: client,
           apiKey: 'fixture',
           system: 'fixture',
-          lines: const [CompanionLine.user('原话')],
+          lines: const [CompanionLine.user('original wording')],
           onSent: () => store.markRequestSent(id),
           onUsage: (usage) {
             store.recordUsage(id, usage.toJson());

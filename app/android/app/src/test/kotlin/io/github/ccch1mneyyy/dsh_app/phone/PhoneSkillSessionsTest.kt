@@ -44,7 +44,7 @@ class PhoneSkillSessionsTest {
                 override fun availability() = Availability(true)
                 override fun foregroundPackage() = "example.app"
                 override fun observe(detail: Boolean, image: Boolean) = ScreenSnapshot("${screen.prefix}1", "private", "Example", "example.app")
-                override fun target(screenId: String, elementId: Int) = TargetInfo(screenId, elementId, "按钮", "搜索", "example.app", "Example", false, false, false)
+                override fun target(screenId: String, elementId: Int) = TargetInfo(screenId, elementId, "Button", "Search", "example.app", "Example", false, false, false)
                 override fun perform(action: PhoneAction) = ActionResult(true, "done")
                 override fun open(target: PhoneAppIdentity) = ActionResult(true, "opened")
                 override fun collect(screenId: String, listElementId: Int, maxPages: Int, until: String?) = error("unexpected collect")

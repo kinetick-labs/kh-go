@@ -7,7 +7,7 @@ import WidgetKit
 /// The pet's live activity, drawn from what Runner/IOSLiveActivity.swift tells
 /// ActivityKit: the pet doing what DSH does, how long it has been at it, and the one
 /// thing that matters when it needs you. One accent from the app's theme; amber only
-/// for 等你处理, red only for an error.
+/// for waiting for you to handle, red only for an error.
 @available(iOS 16.2, *)
 struct DSHLiveActivityWidget: Widget {
   var body: some WidgetConfiguration {
@@ -154,7 +154,7 @@ private struct LiveClock: View {
   }
 }
 
-/// The collapsed island's right side: the clock while it works, 待确认 / 待回答 in amber
+/// The collapsed island's right side: the clock while it works, Pending confirmation / Pending answer in amber
 /// when it waits on you, a mark once it is over, a pause once the app can't update it.
 @available(iOS 16.2, *)
 private struct LiveCompactStatus: View {
@@ -201,7 +201,7 @@ private struct LiveMinimal: View {
   }
 }
 
-/// 停止: ends the turn without opening the app (iOS 17 and later).
+/// Stop: ends the turn without opening the app (iOS 17 and later).
 @available(iOS 16.2, *)
 private struct LiveStop: View {
   let state: DSHLiveAttributes.ContentState

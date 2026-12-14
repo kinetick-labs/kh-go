@@ -165,7 +165,7 @@ class _Phone {
       store.submitMessage(id: id, sessionId: 'light', text: text, saidAtUtc: now, offsetMinutes: 480);
 
   MemoryRow invite({bool waitForCompletion = false}) {
-    final raw = waitForCompletion ? '册子校对的事，等我说结束再问我想不想聊。' : '今天去修琴，今天可以问我琴修好没。';
+    final raw = waitForCompletion ? 'About the booklet proofreading, wait until I say it is finished before asking if I want to talk about it.' : 'I am going to repair the instrument today; you can ask me today whether it is fixed.';
     say('invitation', raw);
     final batch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.runes.length)!;
     final proposal = parseExtractionProposal(
@@ -178,15 +178,15 @@ class _Phone {
           {
             'op': 'create',
             'kind': 'episode',
-            'text': waitForCompletion ? '我在校对册子' : '今天去修琴',
-            'keywords': waitForCompletion ? ['册子'] : ['修琴'],
+            'text': waitForCompletion ? 'I am proofreading the booklet' : 'Going to repair the instrument today',
+            'keywords': waitForCompletion ? ['booklet'] : ['repair the instrument'],
             'evidence': [
               {'message_id': 'invitation', 'quote': raw},
             ],
             'followup': {
               'local_date': waitForCompletion ? null : '2026-11-21',
               'precision': waitForCompletion ? 'unspecified' : 'day',
-              'wording': waitForCompletion ? raw : '今天可以问我琴修好没',
+              'wording': waitForCompletion ? raw : 'You can ask me today whether the instrument is fixed',
               'basis': 'explicit_invitation',
             },
           },
@@ -197,7 +197,7 @@ class _Phone {
     expect(store.commitExtraction(batch, proposal), isTrue);
     if (waitForCompletion) {
       now += const Duration(hours: 1).inMilliseconds;
-      say('completion', '那本册子的校对结束了。');
+      say('completion', 'The proofreading of that booklet is finished.');
     }
     return store.nextFollowup(nowMs: now)!;
   }
@@ -205,18 +205,18 @@ class _Phone {
   MemoryRow sharedTopic() {
     final character = store.ensureCompanionCharacter(sourceKey: 'local:shared-topic')['id']! as String;
     final source = store.submitMessage(id: 'shared-topic-source', sessionId: store.lightSessionId,
-      text: '一起看了海边灯塔那一集。', saidAtUtc: now - 86400000, offsetMinutes: 480, characterId: character);
+      text: 'We watched the episode with the seaside lighthouse together.', saidAtUtc: now - 86400000, offsetMinutes: 480, characterId: character);
     final turn = store.beginAgentTurn(messageId: source['id']! as String, expectedSourceRev: 1, shownCardRevisions: const {});
     final remembered = store.applyAgentMemoryTool(turnId: turn['id']! as String, callId: 'shared-topic',
-      toolName: 'remember', input: {'collection': 'our_story', 'kind': 'episode', 'text': '一起看了海边灯塔那一集。'});
+      toolName: 'remember', input: {'collection': 'our_story', 'kind': 'episode', 'text': 'We watched the episode with the seaside lighthouse together.'});
     expect(remembered.applied, isTrue);
     store.closeAgentTurn(turn['id']! as String);
     return store.nextMemoryInitiative(nowMs: now, offsetMinutes: 480, characterId: character)!;
   }
 
   void pair({bool exact = false}) {
-    say('s1', '酸奶我只买原味。');
-    if (!exact) say('s2', '我买酸奶一直只选原味。');
+    say('s1', 'I only buy plain yogurt.');
+    if (!exact) say('s2', 'I always choose only plain when buying yogurt.');
     final batch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.runes.length)!;
     final proposal = parseExtractionProposal(
       jsonEncode({
@@ -229,8 +229,8 @@ class _Phone {
             {
               'op': 'create',
               'kind': 'preference',
-              'text': exact || i == 0 ? '你买酸奶只选原味。' : '酸奶你只买原味的。',
-              'keywords': ['酸奶'],
+              'text': exact || i == 0 ? 'You only choose plain when buying yogurt.' : 'You only buy plain yogurt.',
+              'keywords': ['yogurt'],
               'evidence': [
                 {'message_id': batch.sources[exact ? 0 : i]['id'], 'quote': batch.sources[exact ? 0 : i]['text']},
               ],
@@ -279,12 +279,12 @@ void main() {
     test('a memory tool split over Messages data lines keeps its original terminal: $end', () async {
       final phone = _Phone();
       const source = 'envelope-source';
-      const words = '车票收进了蓝信封。';
+      const words = 'The ticket was put into the blue envelope.';
       phone.say(source, words);
       var posts = 0;
       final worker = phone.withHttp((request) async {
         posts++;
-        if (posts > 1) return _reply('记好了。');
+        if (posts > 1) return _reply('Got it.');
         final tool = _tool('remember', jsonEncode({'source': source, 'text': words}));
         final stream = StringBuffer();
         for (final line in const LineSplitter().convert(tool.body)) {
@@ -365,9 +365,9 @@ void main() {
       expect(store.commitExtraction(batch, proposal), isTrue);
     }
 
-    const oldFact = '我喝咖啡不加糖。';
-    const newFact = '我现在喝咖啡加一块糖。';
-    const independentFact = '我开始学长笛。';
+    const oldFact = 'I drink coffee without sugar.';
+    const newFact = 'I now add one sugar cube to my coffee.';
+    const independentFact = 'I started learning the flute.';
     final padding = List.filled(300, 'I am reading and keeping ordinary notes. ').join();
 
     // One completed independent proof keeps the merged card current while the
@@ -376,7 +376,7 @@ void main() {
     final cTurn = begin(c);
     final p = call(cTurn, 'remember-c', 'remember', {
       'text': oldFact,
-      'keywords': ['咖啡'],
+      'keywords': ['coffee'],
     });
     expect(p.applied, isTrue);
     final pId = p.targetId!;
@@ -392,7 +392,7 @@ void main() {
     final aTurn = begin(a, [card(pId)]);
     final saved = call(aTurn, 'remember-a', 'remember', {
       'text': oldFact,
-      'keywords': ['咖啡'],
+      'keywords': ['coffee'],
     });
     expect(saved.applied, isTrue);
     final xId = saved.targetId!;
@@ -460,7 +460,7 @@ void main() {
         'expected_row_rev': supplied['row_rev'],
         'kind': 'fact',
         'text': newFact,
-        'keywords': ['咖啡'],
+        'keywords': ['coffee'],
         'evidence': [
           {'message_id': b['id'], 'quote': newFact},
         ],
@@ -502,7 +502,7 @@ void main() {
         'op': 'create',
         'kind': 'fact',
         'text': independentFact,
-        'keywords': ['长笛'],
+        'keywords': ['flute'],
         'evidence': [
           {'message_id': z['id'], 'quote': independentFact},
         ],
@@ -525,12 +525,12 @@ void main() {
       final producer = CompanionMemoryStore(db, nowMilliseconds: () => day);
       final role = producer.ensureCompanionCharacter(sourceKey: 'local:open-maintenance')['id']! as String;
       final archive = producer.archive;
-      const id = 'screen::still-visible', words = '航海图上那座白塔还亮着。';
+      const id = 'screen::still-visible', words = 'That white tower on the nautical chart is still lit.';
       final line = (
         history: (id: archive['id']! as String, cutoff: archive['history_after_seq']! as int),
         id: id, sessionId: producer.lightSessionId, characterId: role, hostKey: null,
         words: words, saidAtUtc: day - Duration.millisecondsPerDay, offsetMinutes: 0,
-        saw: '白塔', appLabel: '航海图',
+        saw: 'white tower', appLabel: 'nautical chart',
       );
       final writer = sqlite3.open(path);
       db.execute('PRAGMA busy_timeout=0');
@@ -587,7 +587,7 @@ void main() {
     phone.store.setScreenMemoryEnabled(true);
     final source = phone.store.submitMessage(
       id: 'screen:host:limited', sessionId: 'light:screen', role: 'assistant',
-      text: '阅读页上有一本纸质书。', saidAtUtc: phone.now, offsetMinutes: 0, characterId: role,
+      text: 'There is a paper book on the reading page.', saidAtUtc: phone.now, offsetMinutes: 0, characterId: role,
     );
     phone.now += Duration.millisecondsPerDay;
     final requests = <http.Request>[];
@@ -619,7 +619,7 @@ void main() {
     ('busy after a heartbeat', 'overloaded_error', {'type': 'ping'}, true),
     ('rate limit after starting', 'rate_limit_error', {'type': 'message_start', 'message': {}}, false),
     ('rate limit after text', 'rate_limit_error',
-        {'type': 'content_block_delta', 'index': 0, 'delta': {'type': 'text_delta', 'text': '已看过'}}, false),
+        {'type': 'content_block_delta', 'index': 0, 'delta': {'type': 'text_delta', 'text': 'already read'}}, false),
     ('rate limit after unrecognized data', 'rate_limit_error', 'unknown', false),
     ('provider error', 'api_error', null, false),
   ]) {
@@ -630,7 +630,7 @@ void main() {
       phone.store.setScreenMemoryEnabled(true);
       final source = phone.store.submitMessage(
         id: 'screen:host:limited', sessionId: 'light:screen', role: 'assistant',
-        text: '阅读页上有一本纸质书。', saidAtUtc: phone.now, offsetMinutes: 0, characterId: role,
+        text: 'There is a paper book on the reading page.', saidAtUtc: phone.now, offsetMinutes: 0, characterId: role,
       );
       phone.now += Duration.millisecondsPerDay;
       final requests = <http.Request>[];
@@ -666,7 +666,7 @@ void main() {
   test('screen maintenance sends actual assistant provenance and saves a shared moment without confirmation', () async {
     final phone = _Phone();
     final role = phone.store.ensureCompanionCharacter(sourceKey: 'local:screen-whale')['id']! as String;
-    const line = '今晚我们一起看 KH Go 的 star 又涨了。';
+    const line = 'Tonight we watched KH Go’s star count go up again.';
     phone.store.submitMessage(
       id: 'screen:host:shown',
       sessionId: 'light:screen',
@@ -697,10 +697,10 @@ void main() {
           'collection': 'our_story',
           'source': 'screen:host:shown',
           'kind': 'episode',
-          'text': '今晚一起看 KH Go 的 star 上涨。',
+          'text': 'Tonight we watched KH Go’s star count rise together.',
         }));
       }
-      return _reply('已经记下这段一起看屏的经历。');
+      return _reply('I have recorded this shared screen-watching experience.');
     });
     expect(await worker.extract(forceTail: true, offsetMinutes: 480), CompanionMemoryWork.committed);
     expect(prompts, everyElement(allOf(
@@ -714,7 +714,7 @@ void main() {
     final card = phone.store.cards().single;
     expect(card['collection'], 'our_story');
     expect(card['character_id'], role);
-    expect(card['text'], '今晚一起看 KH Go 的 star 上涨。');
+    expect(card['text'], 'Tonight we watched KH Go’s star count rise together.');
     expect(card['status'], 'current');
     expect(phone.store.messages().single['extraction_state'], 'done');
     expect(phone.store.pendingRawErase(characterId: role), isNull);
@@ -724,12 +724,12 @@ void main() {
     final phone = _Phone();
     final role = phone.store.ensureCompanionCharacter(sourceKey: 'local:screen-conversation')['id']! as String;
     const exchanges = [
-      (user: '你刚才也盯着灯塔看，别只笑我。', assistant: '被发现了，我是在等那束回头的光。'),
-      (user: '我第一次去海边也等过，结果先困了。', assistant: '那次最后看到日出了吗？'),
-      (user: '没有，和朋友蹲在堤边吃了一包饼干。', assistant: '饼干倒成了你们的日出纪念品。'),
-      (user: '现在这个片尾让我想起那包咸饼干。', assistant: '今晚有灯塔，也有跨时空的饼干味。'),
-      (user: '以后我们就叫它饼干灯塔吧。', assistant: '好，下次出现它，我就用这个暗号。'),
-      (user: '说定了，下集接着一起看。', assistant: '饼干灯塔，下一集见。'),
+      (user: 'You were staring at the lighthouse just now too; do not just laugh at me.', assistant: 'You caught me; I was waiting for that returning beam of light.'),
+      (user: 'The first time I went to the seaside, I waited too, but I got sleepy first.', assistant: 'Did you finally see the sunrise that time?'),
+      (user: 'No, I squatted by the embankment with a friend and ate a pack of biscuits.', assistant: 'The biscuits became your sunrise souvenir instead.'),
+      (user: 'This ending reminds me of that pack of salty biscuits.', assistant: 'Tonight there is a lighthouse and a taste of biscuits across time and space.'),
+      (user: 'From now on let us call it Biscuit Lighthouse.', assistant: 'Okay, next time it appears, I will use that code word.'),
+      (user: 'It is settled; let us keep watching together next episode.', assistant: 'Biscuit Lighthouse, see you next episode.'),
     ];
     final originals = <MemoryRow>[];
     void say(String id, String text, String speaker) {
@@ -744,7 +744,7 @@ void main() {
       ));
       phone.now += const Duration(minutes: 6).inMilliseconds;
     }
-    say('screen:host:part:lighthouse', '灯塔都熄灯了，你还在替片尾加班。', 'assistant');
+    say('screen:host:part:lighthouse', 'The lighthouse has already turned off its light, and you are still working overtime for the ending.', 'assistant');
     for (var i = 0; i < exchanges.length; i++) {
       final user = companionUserMessageId('host:part', 'round-$i');
       say(user, exchanges[i].user, 'user');
@@ -761,7 +761,7 @@ void main() {
         phone.store.finishAgentMaintenance(turnId: turn['id']! as String, complete: true);
       }
     }
-    const story = '一起看片尾的灯塔，她笑他替片尾加班，他反吐槽她也在看；聊起海边等日出和咸饼干，约好把灯塔叫饼干灯塔，下集接着看。';
+    const story = 'They watched the lighthouse in the ending together; she teased him for working overtime for the ending, and he retorted that she was watching too; they talked about waiting for sunrise by the sea and salty biscuits, agreed to call the lighthouse Biscuit Lighthouse, and planned to keep watching next episode.';
     final posts = <http.Request>[];
     final worker = phone.withHttp((request) async {
       posts.add(request);
@@ -772,7 +772,7 @@ void main() {
               'kind': 'episode',
               'text': story,
             }))
-          : _reply('记住了今晚一起看的灯塔和后来聊起的饼干暗号。');
+          : _reply('I remembered the lighthouse we watched together tonight and the biscuit code word we talked about later.');
     });
     expect(await worker.extract(forceTail: true, offsetMinutes: 480), CompanionMemoryWork.committed);
     expect(posts, hasLength(2));
@@ -819,12 +819,12 @@ void main() {
     final role = phone.store.ensureCompanionCharacter(sourceKey: 'local:screen-unanswered')['id']! as String;
     phone.store.submitMessage(
       id: 'screen:host:unanswered', sessionId: 'light:screen', role: 'assistant',
-      text: '这片尾的灯塔也想早点下班。', saidAtUtc: phone.now, offsetMinutes: 480, characterId: role,
+      text: 'The lighthouse in this ending also wants to get off work early.', saidAtUtc: phone.now, offsetMinutes: 480, characterId: role,
     );
     final posts = <http.Request>[];
     final worker = phone.withHttp((request) async {
       posts.add(request);
-      return _reply('没有需要保存的新记忆。');
+      return _reply('There is no new memory to save.');
     });
     expect(await worker.extract(forceTail: true, offsetMinutes: 480), CompanionMemoryWork.committed);
     expect(posts, hasLength(1));
@@ -839,18 +839,18 @@ void main() {
     expect(posts, hasLength(1));
   });
 
-  const forgottenScreenDetail = '灯塔又亮了';
+  const forgottenScreenDetail = 'The lighthouse lit up again';
   for (final fixture in [
-    (card: forgottenScreenDetail, name: 'observation detail', saw: forgottenScreenDetail, app: '星河视频', edit: false,
-      expectedSaw: null, expectedApp: '星河视频'),
-    (card: '$forgottenScreenDetail。', name: 'observation detail with another ending', saw: '$forgottenScreenDetail！', app: '星河视频', edit: false,
-      expectedSaw: null, expectedApp: '星河视频'),
+    (card: forgottenScreenDetail, name: 'observation detail', saw: forgottenScreenDetail, app: 'Starry River Video', edit: false,
+      expectedSaw: null, expectedApp: 'Starry River Video'),
+    (card: '$forgottenScreenDetail。', name: 'observation detail with another ending', saw: '$forgottenScreenDetail！', app: 'Starry River Video', edit: false,
+      expectedSaw: null, expectedApp: 'Starry River Video'),
     (card: forgottenScreenDetail, name: 'application label', saw: '长笛演奏', app: forgottenScreenDetail, edit: false,
       expectedSaw: '长笛演奏', expectedApp: null),
     (card: forgottenScreenDetail, name: 'observation detail after an unrelated speech edit', saw: forgottenScreenDetail,
-      app: '星河视频', edit: true, expectedSaw: null, expectedApp: '星河视频'),
-    (card: forgottenScreenDetail, name: 'independent observation', saw: '长笛演奏', app: '星河视频', edit: false,
-      expectedSaw: '长笛演奏', expectedApp: '星河视频'),
+      app: 'spin around', edit: true, expectedSaw: null, expectedApp: 'star eyes'),
+    (card: forgottenScreenDetail, name: 'independent observation', saw: 'star eyes 2', app: 'spin around', edit: false,
+      expectedSaw: 'star eyes', expectedApp: '星河视频'),
   ]) {
     test('maintenance keeps forgotten screen metadata out and independent details intact: ${fixture.name}', () async {
       final phone = _Phone();
@@ -871,7 +871,7 @@ void main() {
       final card = phone.store.cards().single;
 
       phone.now += 1000;
-      const spoken = '这个画面真熟悉。';
+      const spoken = 'star eyes 2';
       final screen = phone.store.submitMessage(
         id: 'screen:host:unlinked-detail', sessionId: 'light:screen', role: 'assistant', text: spoken,
         saidAtUtc: phone.now, offsetMinutes: 480, characterId: role,
@@ -893,7 +893,7 @@ void main() {
       final posts = <http.Request>[];
       final worker = phone.withHttp((request) async {
         posts.add(request);
-        return _reply('没有需要新增的回忆。');
+        return _reply('spin around');
       });
       expect(await worker.extract(forceTail: true, offsetMinutes: 480), CompanionMemoryWork.committed);
       expect(posts, hasLength(1));
@@ -941,19 +941,19 @@ void main() {
     void observe(String id, String role, String spoken) {
       store.submitMessage(id: id, sessionId: 'light:screen', role: 'assistant', text: spoken,
           saidAtUtc: ++phone.now, offsetMinutes: 480, characterId: role,
-          screenSaw: '新的一首歌', screenAppLabel: forgottenScreenDetail);
+          screenSaw: 'spin around', screenAppLabel: forgottenScreenDetail);
     }
     const oldId = 'screen:host:before', otherId = 'screen:host:other', newId = 'screen:host:after';
     observe(oldId, first, '$forgottenScreenDetail。新的一首歌。');
-    observe(otherId, other, '她也听到歌了。');
+    observe(otherId, other, 'star eyes');
     final card = store.cards().single;
     store.deleteCard(id: card['id']! as String, expectedRowRev: card['row_rev']! as int);
-    observe(newId, first, '她后来又听到歌。');
+    observe(newId, first, 'star eyes 3');
 
     final posts = <http.Request>[];
     final worker = phone.withHttp((request) async {
       posts.add(request);
-      return _reply('没有需要新增的回忆。');
+      return _reply('A very very very very very very very very very very very very very very very long name ahhhh');
     });
     for (var i = 0; i < 2; i++) {
       expect(await worker.extract(forceTail: true, offsetMinutes: 480), CompanionMemoryWork.committed);
@@ -966,10 +966,10 @@ void main() {
     final a = byId(first), b = byId(other);
     expect(a.keys, unorderedEquals([oldId, newId]));
     expect(b.keys, [otherId]);
-    expect(a[oldId]!['text'], contains('新的一首歌'));
+    expect(a[oldId]!['text'], contains('Expression No. 29'));
     expect(a[oldId]!['text'], isNot(contains(forgottenScreenDetail)));
     expect(a[oldId]!['app_label'], isNull);
-    expect(a[oldId]!['saw'], '新的一首歌');
+    expect(a[oldId]!['saw'], 'Expression No. 29');
     expect(a[newId]!['app_label'], forgottenScreenDetail);
     expect(b[otherId]!['app_label'], forgottenScreenDetail);
     final stored = store.messages().where((row) => [oldId, newId, otherId].contains(row['id']));
@@ -984,9 +984,9 @@ void main() {
       id: id, sessionId: 'light:screen', role: speaker, text: text,
       saidAtUtc: phone.now, offsetMinutes: 480, characterId: role,
     );
-    say('screen:host:disabled', '这片尾的灯塔也想早点下班。', 'assistant');
-    say('user:host:first', '你刚才也看得舍不得走。', 'user');
-    say('reply:user:host:first:model', '对，我还想看它下一次亮起来。', 'assistant');
+    say('screen:host:disabled', 'wobble around, spin once, then jump up, come down, and wave', 'assistant');
+    say('user:host:first', '[action:tapbody] Okay.', 'user');
+    say('reply:user:host:first:model', '[action:wobble around, spin once, then jump up, come down, and wave]', 'assistant');
     final parent = phone.store.nextAgentMaintenance(
       kind: 'extract', offsetMinutes: 480, estimateTokens: estimateCompanionMemoryTokens, forceTail: true,
     )!;
@@ -996,7 +996,7 @@ void main() {
     phone.store.finishAgentMaintenance(turnId: turn['id']! as String, complete: true);
     phone.store.setScreenMemoryEnabled(false);
     phone.now += 1000;
-    say('user:host:ordinary', '我明天开始学笛子。', 'user');
+    say('user:host:ordinary', 'Okay', 'user');
     say('reply:user:host:ordinary:model', '那明天就是第一课了。', 'assistant');
     final posts = <http.Request>[];
     final worker = phone.withHttp((request) async {

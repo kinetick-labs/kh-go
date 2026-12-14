@@ -387,7 +387,7 @@ class PartialGoneConditionsTest {
             assertTrue(result.steps.first().completed)
             assertEquals(WaitedFor.EXPECT, result.steps.first().waitedFor)
             assertEquals((if (readCompleteFrame) complete else current).snapshot.text, result.screen)
-            if (!readCompleteFrame) assertTrue(result.message.orEmpty().contains("尚不能确认计划完成"))
+            if (!readCompleteFrame) assertTrue(result.message.orEmpty().contains("Cannot yet confirm the plan is complete"))
         }
     }
 }

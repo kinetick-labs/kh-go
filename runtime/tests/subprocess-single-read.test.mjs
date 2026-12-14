@@ -10,7 +10,7 @@ const {OutputCollector}=await import(pathToFileURL(join(base,'dsh-subprocess-loc
 function measured(read){const original=Buffer.concat;let calls=0,bytes=0;const lists=[];
  Buffer.concat=function(list,...rest){calls++;bytes+=list.reduce((n,b)=>n+b.length,0);lists.push(list.map(b=>b.length));return Reflect.apply(original,this,[list,...rest]);};
  try{return {value:read(),calls,bytes,lists};}finally{Buffer.concat=original;}}
-for(const text of ['a'.repeat(64000),'中🙂é'])test(`one retained chunk avoids copy: ${text.length} code units`,()=>{
+for(const text of ['a'.repeat(64000),'Chinese🙂é'])test(`one retained chunk avoids copy: ${text.length} code units`,()=>{
  const c=new OutputCollector(64000,'stdout');c.push(Buffer.from(text));
  const r=measured(()=>c.readFrom(0));assert.deepEqual(r.value,{text,nextOffset:Buffer.byteLength(text),lossy:false});assert.equal(r.calls,0);assert.equal(r.bytes,0);
  c.seal();assert.equal(measured(()=>c.readFrom(0)).calls,0);assert.equal(c.readFrom(0).text,text);
@@ -18,8 +18,8 @@ for(const text of ['a'.repeat(64000),'中🙂é'])test(`one retained chunk avoid
 test('zero/multiple chunks, later bytes and snapshots retain existing ownership',()=>{
  const c=new OutputCollector(64,'stdout');assert.deepEqual(c.readFrom(0),{text:'',nextOffset:0,lossy:false});
  c.push(Buffer.from('a'));const snapshot=c.snapshot();snapshot.bytes[0]=0x7a;assert.equal(c.readFrom(0).text,'a');
- c.push(Buffer.from('中'));const r=measured(()=>c.readFrom(0));assert.equal(r.value.text,'a中');assert.equal(r.calls,1);assert.equal(r.bytes,4);
- assert.equal(c.readFrom(1).text,'中');c.seal();assert.equal(c.finalize().text,'a中');assert.equal(snapshot.bytes.toString(),'z');
+ c.push(Buffer.from('middle'));const r=measured(()=>c.readFrom(0));assert.equal(r.value.text,'aMid');assert.equal(r.calls,1);assert.equal(r.bytes,4);
+ assert.equal(c.readFrom(1).text,'middle');c.seal();assert.equal(c.finalize().text,'aMid');assert.equal(snapshot.bytes.toString(),'z');
 });
 test('small tail, pending prefix and EOF remain repeatable across independent cursors',()=>{
  for(const cap of [1,2,3,64]){

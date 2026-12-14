@@ -1,6 +1,6 @@
 // Measured alignment of the drawer's folders, filters and multi-select:
 // the 10 / 20 grid, equal row heights, folder members on the folder name's
-// line, 完成 exactly where 新对话 was, the action bar as tall as the identity
+// line, Done exactly where New chat was, the action bar as tall as the identity
 // bar. Numbers, not eyeballing.
 //
 //   flutter test test/drawer/drawer_geometry_test.dart

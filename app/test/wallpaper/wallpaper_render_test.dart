@@ -147,7 +147,7 @@ void main() {
     for (final (a, b) in [(ours.r, theirs.r), (ours.g, theirs.g), (ours.b, theirs.b)]) {
       expect(a, moreOrLessEquals(b, epsilon: 2 / 255));
     }
-    // Only the slider: 压暗 at 50% lays 40% of the page's veil over it.
+    // Only the slider: Dim at 50% lays 40% of the page's veil over it.
     final toned = await bake(tester, w.copyWith(guard: false, dim: 0.5), frame, density: 0.5);
     final dim = (await tester.runAsync(() => Pixels.of(toned)))!.mean(const Rect.fromLTWH(0, 0, 195, 20));
     toned.dispose();

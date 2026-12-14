@@ -1,6 +1,6 @@
 # @ccch1mneyyy/dsh-media
 
-DSH Go host-side media generation plugin (`0.3.3`, compatible with DSH `0.2.1-rc.4`, `0.2.2-rc.1`, and `0.3.x`, starting from `0.3.0-alpha.1`): provides image generation, one-sentence image editing, background video generation, and task recovery; secrets are kept in Host credentials, original files are written to the current workspace, and the namespace is fixed as `dsh-media`. See [docs/design/media-generation.md](../../../docs/design/media-generation.md) for the design overview and [CHANGELOG.md](CHANGELOG.md) for the changelog.
+KH Go host-side media generation plugin (`0.3.3`, compatible with KH Go `0.2.1-rc.4`, `0.2.2-rc.1`, and `0.3.x`, starting from `0.3.0-alpha.1`): provides image generation, one-sentence image editing, background video generation, and task recovery; secrets are kept in Host credentials, original files are written to the current workspace, and the namespace is fixed as `dsh-media`. See [docs/design/media-generation.md](../../../docs/design/media-generation.md) for the design overview and [CHANGELOG.md](CHANGELOG.md) for the changelog.
 
 ## Tools and supported scope
 

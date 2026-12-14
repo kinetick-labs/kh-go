@@ -1,6 +1,6 @@
 # Upstream Model Provider Compatibility Patches and Boundaries
 
-Summarizes the long-lived compatibility contracts in the DSH engine for upstream model services and SDKs (`@earendil-works/pi-ai`, `@deepseek-ai/dsh-llm-deepseek`). Each patch corresponds to the `runtime/patches/` shared chain (registered identically on Android and OHOS) and to a test of the same name; without a real `DSH_TEST_PREFIX` / `DSH_PREFIX`, unit tests are skipped and must not be counted as passing.
+Summarizes the long-lived compatibility contracts in the KH Go engine for upstream model services and SDKs (`@earendil-works/pi-ai`, `@deepseek-ai/dsh-llm-deepseek`). Each patch corresponds to the `runtime/patches/` shared chain (registered identically on Android and OHOS) and to a test of the same name; without a real `DSH_TEST_PREFIX` / `DSH_PREFIX`, unit tests are skipped and must not be counted as passing.
 
 ## 1. Bedrock Converse cache usage evidence (`piai-bedrock-usage-evidence.diff`)
 
@@ -19,7 +19,7 @@ Summarizes the long-lived compatibility contracts in the DSH engine for upstream
 
 ## 3. Gemini OpenAI-compatible endpoint tool-call signatures (`piai-google-tool-signature.diff`)
 
-- **Contract**: When streaming tool calls from Google's OpenAI-compatible endpoint, store the first non-empty string `extra_content.google.thought_signature` as-is in `thoughtSignature` (persisted by DSH `replayState`).
+- **Contract**: When streaming tool calls from Google's OpenAI-compatible endpoint, store the first non-empty string `extra_content.google.thought_signature` as-is in `thoughtSignature` (persisted by KH Go `replayState`).
 - **Replay boundary**: When replaying to the same Google endpoint, restore signatures per call; parallel calls without signatures remain unchanged; retain pi-ai's recognition of legacy OpenAI encrypted reasoning details to avoid cross-endpoint misassignment. Old history whose signatures are already lost is not backfilled.
 - **Verification**: `DSH_TEST_PREFIX=<prefix> node --test runtime/tests/piai-google-tool-signature.test.mjs`.
 

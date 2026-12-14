@@ -6,7 +6,7 @@ const _agentRetryClosed = DshRemoteException(
   {'status': 409},
 );
 
-// Phone steps never become tasks, so 交代的事 has nothing to show for them:
+// Phone steps never become tasks, so assigned items have nothing to show for them:
 // the phone itself is where to look, and asking again simply starts over.
 const _phoneRunStopped = DshRemoteException(
   'companion/phone-run-stopped',
@@ -356,7 +356,7 @@ class _CompanionAgentVisit {
   bool closed = false;
   bool preparing = false;
 
-  /// 清空对话 in progress: nothing new is taken until it is done, or its run
+  /// Clearing the conversation in progress: nothing new is taken until it is done, or its run
   /// would be dropped along with the old conversation's.
   ({int epoch, Future<void> work})? clearingNow;
   bool get clearing => clearingNow != null;
@@ -399,7 +399,7 @@ class _CompanionAgentVisit {
   final followupAttempts = <String>{};
   bool followupRetired = false;
   static final farewell = RegExp(
-    r'^(?:(?:晚安|再见)(?:[，,\s]+(?:我)?先走了)?|(?:我)?先走了|good ?night|goodbye|bye)[。.!！]*$',
+    r'^(?:(?:good night|goodbye)(?:[,,\s]+(?:I)? am leaving first)?|(?:I)? am leaving first|good?night|goodbye|bye)[..!! ]*$',
     caseSensitive: false,
   );
 
@@ -898,7 +898,7 @@ class _CompanionAgentVisit {
         agent.onScreenUserText?.call(raw);
       }
       recordInteraction('chat', source: source);
-      // A square of 过去一年的对话, on the day the line was said there; a retry
+      // A square of Chats from the past year, on the day the line was said there; a retry
       // is the same line.
       if (!reuse) {
         ref.read(talkDaysProvider.notifier).count(
@@ -1175,7 +1175,7 @@ class _CompanionAgentVisit {
     changed();
   }
 
-  /// A second 清空 in the same room waits for that one, so the guard is
+  /// A second Clear in the same room waits for that one, so the guard is
   /// let go only when the conversation is really clear.
   Future<void> restart() async {
     if (!active) return;
@@ -1239,7 +1239,7 @@ class _CompanionAgentVisit {
     if (!fresh) await sessions.forgetCharacter(key);
     if (!still()) return;
     // The phone's conversation pointer is shared by every role: clearing her
-    // DSH session leaves the light history (hers and the others') as it was.
+    // KH Go session leaves the light history (hers and the others') as it was.
     if (clearsLight) owner.store.startLightConversation();
     visibleMemoryFollowup = null;
     retrySource = null;

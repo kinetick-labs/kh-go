@@ -1,4 +1,4 @@
-/// Wire models for DSH 0.2.0-rc.2 / 0.2.1-rc.2 and the sealed [DshEvent] hierarchy.
+/// Wire models for KH Go 0.2.0-rc.2 / 0.2.1-rc.2 and the sealed [DshEvent] hierarchy.
 ///
 /// Every parser is tolerant: unknown fields are ignored, unknown event types
 /// become [UnknownEvent] / [UnknownHostEvent] / [UnknownFrameEvent], and a
@@ -1806,7 +1806,7 @@ final class UnknownEvent extends SessionLogEvent {
   /// Original `data` value (may be a non-object JSON value).
   final Object? rawData;
 
-  /// Whether a supported DSH release declares this type (as opposed to a
+  /// Whether a supported KH Go release declares this type (as opposed to a
   /// newer/plugin type).
   bool get isKnownType => knownSessionEventTypes.contains(type);
 }

@@ -13,7 +13,7 @@ class BackgroundCoordinateTargetTest {
     private val payBounds = VisualBounds(60, 60, 90, 90)
     private val ordinaryBounds = VisualBounds(5, 5, 35, 35)
     private fun pay(index: Int = 301, bounds: VisualBounds = payBounds) =
-        BackgroundCoordinateTarget.from(index, bounds, viewport, "支付", null, null, null)!!
+        BackgroundCoordinateTarget.from(index, bounds, viewport, "Pay", null, null, null)!!
     private fun state(targets: List<BackgroundCoordinateTarget> = listOf(pay())) =
         BackgroundCoordinateImage().apply {
             publishScope("b1", true, "owner", app)
@@ -32,7 +32,7 @@ class BackgroundCoordinateTargetTest {
         state.accept("b1")
         assertEquals(1, state.targetAt("b1", 10, 10))
         assertNull(state.sensitiveTargetAt("b1", 10, 10))
-        assertEquals("支付", state.sensitiveTargetAt("b1", 70, 70)?.word)
+        assertEquals("Pay", state.sensitiveTargetAt("b1", 70, 70)?.word)
         assertNotNull(state.take("b1"))
     }
 
@@ -54,7 +54,7 @@ class BackgroundCoordinateTargetTest {
         fun write(x: Int, y: Int): SafetyGate.Verdict {
             val scope = state.scope("b1")!!
             val target = state.sensitiveTargetAt("b1", x, y)?.target("b1", app.packageName)
-                ?: TargetInfo("b1", state.targetAt("b1", x, y)!!, "按钮", "Next", app.packageName, null,
+                ?: TargetInfo("b1", state.targetAt("b1", x, y)!!, "Button", "Next", app.packageName, null,
                     false, false, false)
             val action = PhoneAction.TapXY("b1", x, y)
             return gate.checkWrite(WriteKind.TAP_XY, target, app.packageName, null, point = x to y,
@@ -69,32 +69,32 @@ class BackgroundCoordinateTargetTest {
 
     @Test fun theFullNativeIndexSurvivesAOneElementPrintedPrefix() {
         val decoded = BackgroundCoordinateTarget.parse(intArrayOf(301), intArrayOf(60, 60, 90, 90),
-            arrayOf("支付"), 100, 100)
+            arrayOf("Pay"), 100, 100)
         val state = state(decoded).apply { accept("b1") }
         val target = state.sensitiveTargetAt("b1", 70, 70)!!.target("b1", app.packageName)
         assertEquals(301, target.elementId)
-        assertEquals("支付", target.label)
+        assertEquals("Pay", target.label)
         assertEquals(app.packageName, target.packageName)
         assertNull(state.sensitiveTargetAt("b1", 90, 90))
     }
 
     @Test fun actionDescriptionAndResourceIdArePreservedWithoutCopyingPrivateFieldText() {
-        val fromDescription = BackgroundCoordinateTarget.from(1, payBounds, viewport, "Continue", "确认删除", null, null)!!
-        assertEquals("删除", fromDescription.word)
+        val fromDescription = BackgroundCoordinateTarget.from(1, payBounds, viewport, "Continue", "Confirm delete", null, null)!!
+        assertEquals("Delete", fromDescription.word)
         val fromId = BackgroundCoordinateTarget.from(2, payBounds, viewport, "Continue", null, null, "example:id/payButton")!!
         assertEquals("pay", fromId.word)
         assertNull(BackgroundCoordinateTarget.from(3, payBounds, viewport, "Next", null, null, "example:id/next"))
-        assertNull(BackgroundCoordinateTarget.from(4, VisualBounds(101, 0, 120, 20), viewport, "支付", null, null, null))
+        assertNull(BackgroundCoordinateTarget.from(4, VisualBounds(101, 0, 120, 20), viewport, "Pay", null, null, null))
         val clipped = pay(bounds = VisualBounds(-10, 60, 90, 110))
         assertEquals(VisualBounds(0, 60, 90, 100), clipped.bounds)
     }
 
     @Test fun overlappingActionsUseTheHitElementAndNeverInventAnOrdinaryVisualTarget() {
         val parent = pay(1, VisualBounds(0, 0, 100, 100))
-        val child = BackgroundCoordinateTarget(2, payBounds, "删除")
+        val child = BackgroundCoordinateTarget(2, payBounds, "Delete")
         val state = state(listOf(parent, child)).apply { accept("b1") }
-        assertEquals("删除", state.sensitiveTargetAt("b1", 70, 70)?.word)
-        assertEquals("支付", state.sensitiveTargetAt("b1", 50, 50)?.word)
+        assertEquals("Delete", state.sensitiveTargetAt("b1", 70, 70)?.word)
+        assertEquals("Pay", state.sensitiveTargetAt("b1", 50, 50)?.word)
         assertNull(state.targetAt("b1", 70, 70))
     }
 
@@ -114,12 +114,12 @@ class BackgroundCoordinateTargetTest {
     @Test fun malformedOptionalActionFactsCannotBecomeATargetOrDiscardTheImage() {
         val box = intArrayOf(60, 60, 90, 90)
         for (decoded in listOf(
-            BackgroundCoordinateTarget.parse(null, box, arrayOf("支付"), 100, 100),
+            BackgroundCoordinateTarget.parse(null, box, arrayOf("Pay"), 100, 100),
             BackgroundCoordinateTarget.parse(intArrayOf(1), box, arrayOf<Any>(1), 100, 100),
-            BackgroundCoordinateTarget.parse(intArrayOf(601), box, arrayOf("支付"), 100, 100),
+            BackgroundCoordinateTarget.parse(intArrayOf(601), box, arrayOf("Pay"), 100, 100),
             BackgroundCoordinateTarget.parse(intArrayOf(1), box, arrayOf("Next"), 100, 100),
-            BackgroundCoordinateTarget.parse(intArrayOf(1), intArrayOf(-1, 0, 20, 20), arrayOf("支付"), 100, 100),
-            BackgroundCoordinateTarget.parse(intArrayOf(1, 1), box + box, arrayOf("支付", "删除"), 100, 100),
+            BackgroundCoordinateTarget.parse(intArrayOf(1), intArrayOf(-1, 0, 20, 20), arrayOf("Pay"), 100, 100),
+            BackgroundCoordinateTarget.parse(intArrayOf(1, 1), box + box, arrayOf("Pay", "Delete"), 100, 100),
         )) {
             assertTrue(decoded.isEmpty())
             val state = state(decoded).apply { accept("b1") }

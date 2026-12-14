@@ -29,8 +29,8 @@ if (globalThis[Symbol.for('dsh.go.ohos.sim')] !== true) {
   }
   const attachmentInput = label => message(label, [
     { type: 'text', text: `Synthetic attachment input ${label}` },
-    { type: 'image', attachment: { attachmentId: `sha256:${'a'.repeat(64)}`, mediaType: 'image/png', bytes: 1, width: 1, height: 1, name: '保留图片.png' } },
-    { type: 'file', attachment: { attachmentId: `sha256:${'b'.repeat(64)}`, name: '保留文件.txt', bytes: 1 } },
+    { type: 'image', attachment: { attachmentId: `sha256:${'a'.repeat(64)}`, mediaType: 'image/png', bytes: 1, width: 1, height: 1, name: 'Keep image.png' } },
+    { type: 'file', attachment: { attachmentId: `sha256:${'b'.repeat(64)}`, name: 'Keep file.txt', bytes: 1 } },
   ]);
   function replaceMethod(f, service, name, replacement) {
     const original = service[name];

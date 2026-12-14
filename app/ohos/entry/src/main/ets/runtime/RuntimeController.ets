@@ -26,7 +26,7 @@ import type { LinuxProxyConfiguration } from './LinuxControl';
 import { agentReminderAccess, backgroundComputePermission, backgroundComputeStatus } from './BackgroundCompute';
 
 type RuntimeSink = (event: Map<string, Object | null>) => void;
-const LIFECYCLE_NOTICE = '前后台状态尚未同步，本机任务可能仍在暂停或运行；正在重试。';
+const LIFECYCLE_NOTICE = 'Foreground and background states are not yet in sync; local tasks may still be paused or running; retrying.';
 // Short of Android's two minutes: the system ending a suspended app is ordinary here,
 // and a phone app is often only on screen for a moment. Long enough to outlast a start
 // that crashes.
@@ -198,9 +198,9 @@ export class RuntimeController {
   }
 
   private checkRecovery(): void {
-    if (this.pending === 'restore' || this.lkgRecovering || this.lastGood.blocked()) throw new RuntimeChannelError('ohos_lkg_pending', '配置恢复尚未完成，未允许启动原生引擎。');
-    if (this.recovery.status().waitingInstall) throw new RuntimeChannelError('ohos_install_required', '运行时已移除，请明确安装后继续。');
-    if (this.resetRequested || this.recovery.status().resetPending) throw new RuntimeChannelError('ohos_restart_required', '重置尚未完成，请重新打开应用。');
+    if (this.pending === 'restore' || this.lkgRecovering || this.lastGood.blocked()) throw new RuntimeChannelError('ohos_lkg_pending', 'Configuration recovery is not complete; starting the native engine was not allowed.');
+    if (this.recovery.status().waitingInstall) throw new RuntimeChannelError('ohos_install_required', 'Runtime has been removed; install it explicitly before continuing.');
+    if (this.resetRequested || this.recovery.status().resetPending) throw new RuntimeChannelError('ohos_restart_required', 'Reset is not complete yet. Reopen the app.');
   }
 
   private abilityForeground(ability: UIAbility): void {
@@ -322,7 +322,7 @@ export class RuntimeController {
   initialize(): Promise<void> {
     if (this.initialized === null) this.initialized = this.prepareRecovery().catch((error: Error): void => {
       this.initialized = null;
-      this.setupError = error instanceof RuntimeChannelError ? error.message : '启动恢复未完成，未加载原生库。';
+      this.setupError = error instanceof RuntimeChannelError ? error.message : 'Startup recovery is incomplete; native library not loaded.';
       throw error;
     });
     return this.initialized;
@@ -330,7 +330,7 @@ export class RuntimeController {
 
   private async prepareRecovery(): Promise<void> {
     await this.loadBackgroundProtection();
-    if (this.resetRequested) throw new RuntimeChannelError('ohos_restart_required', '重置已请求，请重新打开应用后继续。');
+    if (this.resetRequested) throw new RuntimeChannelError('ohos_restart_required', 'Reset requested; please reopen the app and continue.');
     const recovering = this.recovery.status().resetPending;
     await this.readInstallation();
     this.workspaceRecovery = await this.storage.exists(this.workspaceRecoveryPath());
@@ -348,7 +348,7 @@ export class RuntimeController {
   }
 
   private async installPayload(): Promise<void> {
-    if (this.manifest === null) throw new RuntimeChannelError('ohos_payload_missing', this.setupError ?? 'HAP 中没有运行时载荷。');
+    if (this.manifest === null) throw new RuntimeChannelError('ohos_payload_missing', this.setupError ?? 'There is no runtime payload in HAP.');
     const manifest: RuntimeManifest = this.manifest;
     const began = Date.now();
     let step = '';
@@ -376,9 +376,9 @@ export class RuntimeController {
     try {
       this.manifest = await this.storage.readBundledManifest();
       this.installed = await this.installer.installed();
-      if (await this.storage.exists(this.installer.base + '/installing.json')) this.setupError = '上次运行时安装未完成，请重新安装以继续。';
+      if (await this.storage.exists(this.installer.base + '/installing.json')) this.setupError = 'Installation didn't finish during the last run; reinstall to continue.';
     } catch (error) {
-      this.setupError = error instanceof RuntimeChannelError ? error.message : '无法读取随包运行时或安装记录，请检查 HAP 运行时载荷。';
+      this.setupError = error instanceof RuntimeChannelError ? error.message : 'Unable to read the bundled runtime or installation record; please check the HAP runtime payload.';
     }
   }
 
@@ -432,7 +432,7 @@ export class RuntimeController {
       ['baseUrl', active ? native.baseUrl : null], ['token', active ? native.token : null],
       ['managedSkillGeneration', active ? this.managedSkills.generationFor(native.token) : null],
       ['error', this.lastError ?? this.setupError ?? native.errorMessage ??
-        (native.phase === 'exited' && !this.requestedStop ? '本机引擎已退出；请关闭并重新打开 App 后再启动。' :
+        (native.phase === 'exited' && !this.requestedStop ? 'The local engine has exited; close and reopen the app before starting again.' :
           this.lifecycle.failureCode() !== null ? LIFECYCLE_NOTICE : null)],
       ['mode', native.consumed ? this.runMode : recovery.nextMode],
       ['safeState', recovery.nextMode === 'safe' ? 'on' : 'off'],
@@ -567,7 +567,7 @@ export class RuntimeController {
         this.attempt = null;
         this.recovery.finish(attempt, this.requestedStop && state.phase === 'exited' && state.exitCode === 0,
           Date.now(), state.exitCode ?? 0, state.phase === 'error').then((): void => this.emitStatus()).catch((): void => {
-            this.lastError = '退出恢复记录未确认落盘，下次启动将保守报告未正常退出。'; this.emitStatus();
+            this.lastError = 'The exit recovery record was not confirmed persisted; next launch will conservatively report an abnormal exit.'; this.emitStatus();
           });
       }
     }
@@ -587,8 +587,8 @@ export class RuntimeController {
       if (event.kind === 'log' && event.line !== undefined && event.stream !== undefined) {
         batch.push(this.logs.append(event.line, event.stream));
       }
-      if (event.kind === 'exit') batch.push(this.logs.append(`Node 已退出（code=${event.exitCode}）；再次启动需要关闭并重新打开 App。`, 'system'));
-      if (event.kind === 'error') this.lastError = (event.errorCode ?? 'ohos_native_error') + ': ' + (event.message ?? '本机引擎出错，请重新打开 App。');
+      if (event.kind === 'exit') batch.push(this.logs.append(`Node exited (code=${event.exitCode}); to start again, close and reopen the App.`, 'system'));
+      if (event.kind === 'error') this.lastError = (event.errorCode ?? 'ohos_native_error') + ': ' + (event.message ?? 'The local engine encountered an error; please reopen the app.');
     }
     if (batch.length > 0) {
       this.persistedLogs.append(batch);
@@ -597,7 +597,7 @@ export class RuntimeController {
       ]));
     }
     if (finished) this.persistedLogs.flush().catch((): void => {
-      console.warn('运行时诊断日志尚未完整落盘，请查看诊断中的持久化状态。');
+      console.warn('The runtime diagnostic log has not been fully persisted; check the persistence status in diagnostics.');
     });
     if (this.lastNative === null || state.phase !== this.lastNative.phase || state.exitCode !== this.lastNative.exitCode ||
         state.errorCode !== this.lastNative.errorCode || state.token !== this.lastNative.token) {
@@ -625,7 +625,7 @@ export class RuntimeController {
     // The running interval qualified this captured launch image. A later stop
     // does not substitute a newer disk configuration into this write.
     this.lkgPin = this.lastGood.pinBooted(this.bootProfile, Date.now()).catch((): void => {
-      this.logNote('上次正常配置尚未确认保存；本次运行仍可继续。');
+      this.logNote('The last normal configuration has not been confirmed saved; this run can still continue.');
     });
   }
 
@@ -643,15 +643,15 @@ export class RuntimeController {
     const state = nativeHostState();
     if ((nativeHostTouched() && peekNativeHost() === null) ||
       !((!state.consumed && state.phase === 'idle') || state.phase === 'exited' || state.phase === 'error')) {
-      throw new RuntimeChannelError('ohos_lkg_engine_active', '请先停止本机引擎并等待真实退出，再恢复配置。');
+      throw new RuntimeChannelError('ohos_lkg_engine_active', 'Stop the local engine and wait for it to actually exit before restoring the configuration.');
     }
   }
 
   async lastKnownGood(): Promise<Map<string, Object | null>> {
-    if (this.pending !== null) throw new RuntimeChannelError('ohos_lkg_busy', '运行时操作尚未完成。');
+    if (this.pending !== null) throw new RuntimeChannelError('ohos_lkg_busy', 'Runtime operation not finished yet.');
     const initialized = this.initialized;
     if (initialized === null || this.lkgRecovering || this.lastGood.blocked() || this.resetRequested || this.recovery.status().resetPending) {
-      throw new RuntimeChannelError('ohos_lkg_pending', '启动或配置恢复尚未完成，未预览半套配置。');
+      throw new RuntimeChannelError('ohos_lkg_pending', 'Startup or config restore hasn't finished; no half-configured setup was previewed.');
     }
     this.pending = 'restore'; this.startPolling();
     try {
@@ -665,13 +665,13 @@ export class RuntimeController {
   }
 
   async restoreLastKnownGood(): Promise<Map<string, Object | null>> {
-    if (this.pending !== null) throw new RuntimeChannelError('ohos_lkg_busy', '运行时操作尚未完成。');
-    if (this.resetRequested || this.recovery.status().resetPending) throw new RuntimeChannelError('ohos_restart_required', '重置尚未完成，请重新打开应用。');
+    if (this.pending !== null) throw new RuntimeChannelError('ohos_lkg_busy', 'Runtime operation not finished yet.');
+    if (this.resetRequested || this.recovery.status().resetPending) throw new RuntimeChannelError('ohos_restart_required', 'Reset is not complete yet. Reopen the app.');
     this.pending = 'restore'; this.startPolling();
     try {
       await this.initialize(); this.assertLkgStopped(); await this.lkgPin;
       const result = await this.lastGood.restore();
-      this.logNote('主配置已恢复。');
+      this.logNote('Main configuration restored.');
       return result;
     } finally { this.pending = null; this.startPolling(); this.emitStatus(); }
   }
@@ -687,15 +687,15 @@ export class RuntimeController {
   }
 
   async disableThirdPartyPlugins(): Promise<string[]> {
-    if (this.pending !== null) throw new RuntimeChannelError('ohos_lkg_busy', '运行时操作尚未完成。');
+    if (this.pending !== null) throw new RuntimeChannelError('ohos_lkg_busy', 'Runtime operation not finished yet.');
     if (this.resetRequested || this.recovery.status().resetPending) {
-      throw new RuntimeChannelError('ohos_restart_required', '重置尚未完成，请重新打开应用。');
+      throw new RuntimeChannelError('ohos_restart_required', 'Reset is not complete yet. Reopen the app.');
     }
     this.pending = 'restore'; this.startPolling();
     try {
       await this.initialize(); this.assertLkgStopped(); await this.lkgPin;
       if (this.lkgRecovering || this.lastGood.blocked()) {
-        throw new RuntimeChannelError('ohos_lkg_pending', '配置恢复尚未完成，请先完成恢复。');
+        throw new RuntimeChannelError('ohos_lkg_pending', 'Configuration restore is not complete; finish restoring first.');
       }
       await this.lkgStorage.assertUnlocked();
       const manifestPath = this.paths.dshHome + '/profiles/web/package.json';
@@ -709,9 +709,9 @@ export class RuntimeController {
   }
 
   async install(dropKept: boolean): Promise<void> {
-    if (dropKept) throw new RuntimeChannelError('ohos_unsupported', '鸿蒙尚不支持丢弃已暂存的保留项，请先完成恢复。');
-    if (this.pending !== null) throw new RuntimeChannelError('install_busy', '运行时正在安装或启动。');
-    if (nativeHostTouched()) throw new RuntimeChannelError('ohos_restart_required', '本进程已尝试加载原生库，请重开应用后安装。');
+    if (dropKept) throw new RuntimeChannelError('ohos_unsupported', 'HarmonyOS does not yet support discarding staged retained items; complete recovery first.');
+    if (this.pending !== null) throw new RuntimeChannelError('install_busy', 'The runtime is installing or starting.');
+    if (nativeHostTouched()) throw new RuntimeChannelError('ohos_restart_required', 'This process has already tried to load the native library; reopen the app before installing.');
     this.pending = 'install'; this.lastError = null;
     this.emitStatus();
     try {
@@ -720,7 +720,7 @@ export class RuntimeController {
         this.initialized = this.readInstallation();
         await this.initialized;
       }
-      if (this.manifest === null) throw new RuntimeChannelError('ohos_payload_missing', this.setupError ?? 'HAP 中没有运行时载荷。');
+      if (this.manifest === null) throw new RuntimeChannelError('ohos_payload_missing', this.setupError ?? 'There is no runtime payload in HAP.');
       this.installed = null;
       if (this.recovery.status().waitingInstall) {
         await this.recovery.installPending((): Promise<void> => this.installPayload(), nativeHostTouched);
@@ -732,7 +732,7 @@ export class RuntimeController {
       this.setupError = null;
     } catch (error) {
       if (this.recovery.status().resetPending) this.initialized = null;
-      this.lastError = error instanceof RuntimeChannelError ? error.message : '运行时安装失败，保留中断记录；请重试安装。';
+      this.lastError = error instanceof RuntimeChannelError ? error.message : 'Runtime installation failed; the interruption record was kept; try installing again.';
       throw error as Error;
     } finally {
       this.pending = null; this.emitStatus();
@@ -744,7 +744,7 @@ export class RuntimeController {
     const environment = validateEnvironment(env);
     const native = nativeHostState();
     if (this.pending === 'start') return;
-    if (this.pending !== null) throw new RuntimeChannelError('start_busy', '运行时正在安装。');
+    if (this.pending !== null) throw new RuntimeChannelError('start_busy', 'Runtime is installing.');
     this.pending = 'start'; this.startCancelled = false; this.lastError = null;
     this.startPolling();
     this.startBegan = Date.now();
@@ -756,10 +756,10 @@ export class RuntimeController {
       const selectedMode = await this.recovery.selectMode(mode);
       this.traceStart('mode ' + selectedMode);
       if ((native.phase === 'starting' || native.phase === 'running') && selectedMode === this.runMode) return;
-      if (native.consumed) throw new RuntimeChannelError('ohos_restart_required', '启动模式已保存；一个 App 进程只启动一次 Node，请重新打开 App。');
+      if (native.consumed) throw new RuntimeChannelError('ohos_restart_required', 'Startup mode saved; Node starts only once per App process. Please reopen the App.');
       this.installed = await this.installer.installed();
       this.traceStart('installation read');
-      if (!this.current()) throw new RuntimeChannelError('ohos_install_required', '运行时尚未完整安装到当前版本，请先安装。');
+      if (!this.current()) throw new RuntimeChannelError('ohos_install_required', 'The runtime isn't fully installed at the current version; install it first.');
       const nativeLibraryDir = resolveNativeLibraryDir(this.context.bundleCodeDir, this.context.applicationInfo.nativeLibraryPath);
       const dshHome = this.paths.dshHome;
       const workspace = this.paths.workspace;
@@ -772,9 +772,9 @@ export class RuntimeController {
       await new OhosRuntimeStorage(this.context.resourceManager, this.context.cacheDir).ensureDirectory(cache);
       await this.writeInstructions(dshHome, workspace, visualReplies);
       this.traceStart('directories ready');
-      if (this.startCancelled) throw new RuntimeChannelError('ohos_start_cancelled', '启动已取消。');
+      if (this.startCancelled) throw new RuntimeChannelError('ohos_start_cancelled', 'Startup canceled.');
       if (selectedMode === 'safe') {
-        this.logNote('安全模式使用独立的随包配置，不会改写原 web 配置；全局补丁和 .env 仍可能影响启动。');
+        this.logNote('Safe mode uses a separate bundled config and won't overwrite the original web config; global patches and.env may still affect startup.');
       }
       Object.keys(environment).forEach((key: string) => this.logs.rememberSecret(environment[key]));
       const options: HostOptions = { runtimeRoot: this.installer.root, guestRoot: this.paths.guestRoot, dshHome: dshHome,
@@ -788,14 +788,14 @@ export class RuntimeController {
       if (selectedMode === 'normal') {
         await this.migrateProfilePatches(dshHome);
         try { this.bootProfile = await this.lastGood.captureBoot(); }
-        catch (_) { this.logNote('本次启动配置无法建立可靠恢复快照；正常启动仍将继续。'); }
+        catch (_) { this.logNote('A reliable recovery snapshot cannot be created for this startup configuration; normal startup will still continue.'); }
       }
       const attempt = util.generateRandomUUID();
       this.runMode = selectedMode;
       await this.recovery.arm(attempt, Date.now(), 'engineRun', selectedMode === 'safe');
       this.attempt = attempt;
       this.checkRecovery();
-      if (this.startCancelled) throw new RuntimeChannelError('ohos_start_cancelled', '启动已取消。');
+      if (this.startCancelled) throw new RuntimeChannelError('ohos_start_cancelled', 'Startup canceled.');
       host.start(options);
       this.traceStart('node started');
       this.bindOwner();
@@ -807,7 +807,7 @@ export class RuntimeController {
         else await this.recovery.finish(attempt, false, Date.now(), 0, true);
       }
       if (!(error instanceof RuntimeChannelError && error.code === 'ohos_start_cancelled')) {
-        this.lastError = error instanceof RuntimeChannelError ? error.message : '本机引擎启动失败，请检查随包原生库和运行时。';
+        this.lastError = error instanceof RuntimeChannelError ? error.message : 'The local engine failed to start; check the bundled native libraries and runtime.';
       }
       throw error as Error;
     } finally {
@@ -827,11 +827,11 @@ export class RuntimeController {
         await this.storage.writeTextAtomic(target, migrated.text);
         for (const key of migrated.removed) removed.push(key);
       } catch (_) {
-        // Leave startup to DSH rather than aborting if a patch file is unreadable or symlinked.
+        // Leave startup to KH Go rather than aborting if a patch file is unreadable or symlinked.
       }
     }
     if (removed.length > 0) {
-      this.logNote('[dsh-app] migrated deprecated DSH 0.3 config key(s): ' + removed.join(', '));
+      this.logNote('[dsh-app] migrated deprecated KH Go 0.3 config key(s): ' + removed.join(', '));
     }
   }
 
@@ -839,17 +839,17 @@ export class RuntimeController {
     hilog.info(0x3F00, 'DshRuntime', 'start %{public}s at %{public}d ms', step, Date.now() - this.startBegan);
   }
 
-  // 下次启动改用独立的救援工作区索引；只在引擎停下时改，写入落盘后才算数。
-  // 标记放在运行时目录里，重置时随运行时一起清掉，和 Android 一样。
+  // On next launch, switch to a separate rescue workspace index; only change it while the engine is stopped, and it takes effect only after the write is persisted.
+  // The marker is placed in the runtime directory and cleared together with the runtime on reset, same as on Android.
   async setWorkspaceRecovery(enabled: boolean): Promise<void> {
     if (this.pending !== null || ['starting', 'running', 'stopping'].includes(nativeHostState().phase)) {
-      throw new RuntimeChannelError('runtime_not_stopped', '引擎尚未停止，未切换工作区索引。');
+      throw new RuntimeChannelError('runtime_not_stopped', 'Engine has not stopped; workspace index was not switched.');
     }
     try {
       if (enabled) await this.storage.writeTextAtomic(this.workspaceRecoveryPath(), '1\n');
       else await this.storage.removeFile(this.workspaceRecoveryPath());
     } catch (_error) {
-      throw new RuntimeChannelError('workspace_recovery_save_failed', '工作区索引模式未保存。');
+      throw new RuntimeChannelError('workspace_recovery_save_failed', 'Workspace index mode was not saved.');
     }
     this.workspaceRecovery = enabled;
     this.emitStatus();
@@ -862,8 +862,8 @@ export class RuntimeController {
   async reset(keep: string[], reinstall: boolean): Promise<void> {
     // A restore cut short that can't finish must not lock out the one way past it:
     // the committed reset drops it on reopening. Only a write in progress waits.
-    if (this.pending === 'restore' || this.lkgRecovering) throw new RuntimeChannelError('ohos_lkg_pending', '配置恢复尚未完成，未提交重置。');
-    if (this.pending === 'install') throw new RuntimeChannelError('reset_busy', '安装进行中，未提交重置。');
+    if (this.pending === 'restore' || this.lkgRecovering) throw new RuntimeChannelError('ohos_lkg_pending', 'Config recovery is incomplete; reset not committed.');
+    if (this.pending === 'install') throw new RuntimeChannelError('reset_busy', 'Installation in progress; reset was not submitted.');
     // Stop admission synchronously, including a loader currently awaiting I/O.
     this.resetRequested = true;
     await this.stop();
@@ -871,7 +871,7 @@ export class RuntimeController {
     try { this.emitStatus(); }
     finally {
       // Observer delivery cannot change the acknowledged durable transaction.
-      throw new RuntimeChannelError('ohos_reset_committed', '重置请求已持久保存，需重新打开应用后继续。');
+      throw new RuntimeChannelError('ohos_reset_committed', 'The reset request has been persisted; reopen the app to continue.');
     }
   }
 
@@ -893,11 +893,11 @@ export class RuntimeController {
       if (state.baseUrl !== null && state.token !== null) {
         try { await this.linux.shutdown(state.baseUrl, state.token); }
         catch (error) {
-          this.lastError = 'Linux 任务或资源收尾未确认，停止操作未完成；请查看 Linux 状态后重试。';
+          this.lastError = 'Linux task or resource cleanup was not confirmed; stop operation incomplete. Check Linux status and retry.';
           this.emitStatus(); throw error as Error;
         }
       } else if (state.phase === 'running') {
-        throw new RuntimeChannelError('ohos_linux_shutdown_unconfirmed', '运行中的引擎缺少可信控制入口，未停止 Node。');
+        throw new RuntimeChannelError('ohos_linux_shutdown_unconfirmed', 'The running engine lacks a trusted control entry point; Node was not stopped.');
       }
       this.retireOwner();
       this.lifecycle.runtime(null, null);
@@ -910,7 +910,7 @@ export class RuntimeController {
   private linuxHost(): HostState {
     const state = nativeHostState();
     if (state.phase !== 'running' || state.baseUrl === null || state.token === null) {
-      throw new RuntimeChannelError('ohos_linux_engine_unavailable', '请先启动本机引擎；Linux 状态查询不会启动或安装引擎。');
+      throw new RuntimeChannelError('ohos_linux_engine_unavailable', 'Please start the local engine first; a Linux status query will not start or install the engine.');
     }
     return state;
   }
@@ -921,25 +921,25 @@ export class RuntimeController {
   }
 
   setLinuxEnabled(enabled: boolean): Promise<string> {
-    if (this.requestedStop || this.resetRequested) throw new RuntimeChannelError('ohos_linux_stopping', '引擎正在停止，未更改 Linux 开关。');
+    if (this.requestedStop || this.resetRequested) throw new RuntimeChannelError('ohos_linux_stopping', 'The engine is stopping; the Linux switch was not changed.');
     const state = this.linuxHost();
     return this.linux.setEnabled(state.baseUrl as string, state.token as string, enabled);
   }
 
   setLinuxProxy(proxy: LinuxProxyConfiguration): Promise<string> {
-    if (this.requestedStop || this.resetRequested) throw new RuntimeChannelError('ohos_linux_stopping', '引擎正在停止，未更改 Linux 代理。');
+    if (this.requestedStop || this.resetRequested) throw new RuntimeChannelError('ohos_linux_stopping', 'The engine is stopping; the Linux proxy was not changed.');
     const state = this.linuxHost();
     return this.linux.setProxy(state.baseUrl as string, state.token as string, proxy);
   }
 
   discardLinuxRetained(): Promise<string> {
-    if (this.requestedStop || this.resetRequested) throw new RuntimeChannelError('ohos_linux_stopping', '引擎正在停止，未删除 Linux 数据。');
+    if (this.requestedStop || this.resetRequested) throw new RuntimeChannelError('ohos_linux_stopping', 'The engine is stopping; Linux data was not deleted.');
     const state = this.linuxHost();
     return this.linux.discardRetained(state.baseUrl as string, state.token as string);
   }
 
   runLinuxPrivateGuest(request: LinuxRunRequest): Promise<string> {
-    if (this.requestedStop || this.resetRequested) throw new RuntimeChannelError('ohos_linux_stopping', '引擎正在停止，未开始 Linux 作业。');
+    if (this.requestedStop || this.resetRequested) throw new RuntimeChannelError('ohos_linux_stopping', 'The engine is stopping; the Linux job was not started.');
     const state = this.linuxHost();
     return this.linux.runPrivateGuest(state.baseUrl as string, state.token as string, request);
   }
@@ -992,27 +992,27 @@ export class RuntimeController {
     const path = home + '/AGENTS.md';
     const marker = '<!-- dsh-app:managed';
     if (await this.storage.exists(path) && !(await this.storage.readText(path)).startsWith(marker)) return;
-    let text = `${marker} — 删除这一行后，DSH App 不再覆盖本文件 -->\n# 运行环境（DSH 鸿蒙版）\n\n` +
-      `- 你运行在鸿蒙 App 的进程内 Node 中，默认工作区是 \`${workspace}\`。\n` +
-      `- 要交给用户的文件放在 \`${this.paths.outputs}\`；App 的产出列表只显示这个目录中的文件。\n` +
-      '- bash、rg 和 git 等能力以引擎当前能力清单为准；没有 Android 的 Ubuntu、PRoot、apt 或 /sdcard 挂载。\n' +
-      '- bash 里的 gh、python3、python、pip、pip3 交给 App 内 Linux 环境运行，看得到当前工作区；其他 Linux 程序用 `linux <命令>`。需要用户先在 设置 · 能力 · Linux 环境 打开；这些命令结束后一次性返回输出，同一时间只运行一个。\n' +
-      '- 对不支持的命令说明限制，可请用户交给已连接的电脑执行；不能声称命令已经成功。\n' +
-      '- 手机文件通过 App 的系统选择器导入或导出；不能遍历其他应用的数据。\n' +
-      '- App 使用 Flutter 原生界面；不要把修改 Harness 网页当作修改 App 界面。\n';
-    if (visual) text += '\n## 可视化回复（dsh-ui）\n\n' +
-      '- 这个 App 能把 ```dsh-ui 围栏里的 JSON 画成原生卡片。只在比文字更清楚时用：比较数值、看趋势或占比、几个关键数字、方案对比、步骤进度、要用户点选；闲聊、单个数字、普通列表都不用。\n' +
-      '- 写法：第一行单独写 ```dsh-ui，下一行起是 JSON，最后一行单独写 ```。直接写在正文里的 JSON 画不出来。\n' +
-      '- 先用一两句话给结论，再放卡片；一条回复最多两张，同一份数据不要文字、表格、图表各写一遍。\n' +
-      '- 围栏里只放一个 JSON 对象，不写注释和尾逗号，不超过 4 KB（交互卡 8 KB）。数据必须真实，估算或示例在 caption 里说明。\n' +
-      '- 根节点用 stack，先写 type、title（交互卡还有 v、data、calc），最后写 children：卡片边写边出。\n' +
-      '- 常用组件：stack / row {children}；text {text}；metric {label, value, tone?: good|warn|bad, caption?}；chart {kind: bar|hbar|line|area|donut, categories, series: [{name?, values}], unit?, caption?}（values 与 categories 等长）；compare {items: [{title, badge?, rows: [[名称, 值]]}]}（2–4 项）；steps {items: [{label, status: done|current|todo|failed}]}；callout {text, tone?: info|good|warn|bad}；options {id, options: [{label, description?}], multi?, freetext?}（≤8 项）；confirm {id, confirmLabel?, cancelLabel?}。\n' +
-      '- 例：\n' +
+    let text = `${marker} — After you delete this line, the KH Go App will no longer overwrite this file -->\n# Runtime environment (KH Go HarmonyOS edition)\n\n` +
+      `- You are running in Node inside the HarmonyOS App process; the default workspace is \`${workspace}\`.\n` +
+      `- Put files meant for the user in \`${this.paths.outputs}\`; the App's output list only shows files in this directory.\n` +
+      '- Capabilities such as bash, rg, and git follow the engine's current capability list; there is no Android Ubuntu, PRoot, apt, or /sdcard mount.\n' +
+      '- gh, python3, python, pip and pip3 in bash run in the App's built-in Linux environment and can see the current workspace; for other Linux programs use `linux <command>`. The user must first turn it on in Settings · Capabilities · Linux Environment; these commands return their output all at once when they finish, and only one runs at a time.\n' +
+      '- For unsupported commands, explain the limitation and ask the user to run them on a connected computer; do not claim the command succeeded.\n' +
+      '- Phone files are imported or exported through the app's system picker; other apps' data cannot be traversed.\n' +
+      '- The app uses Flutter native UI; do not treat modifying the Harness web page as modifying the app UI.\n';
+    if (visual) text += '\n## Visual replies (dsh-ui)\n\n' +
+      '- This app can render the JSON inside ```dsh-ui fences as native cards. Use it only when clearer than text: comparing values, spotting trends or proportions, a few key numbers, comparing options, step progress, or asking the user to pick; not for chitchat, a single number, or plain lists.\n' +
+      '- Format: write ```dsh-ui on the first line by itself, put JSON from the next line, and write ``` on the last line by itself. JSON written directly in the body cannot be rendered.\n' +
+      '- Give the conclusion in one or two sentences first, then the cards; at most two per reply, and don't write the same data once as text, once as a table, and once as a chart.\n' +
+      '- Put only one JSON object in the fence, no comments or trailing commas, no more than 4 KB (interaction card 8 KB). Data must be real; state estimates or examples in the caption.\n' +
+      '- The root node uses stack; write type, title first (interactive cards also have v, data, calc), and children last: the card appears as you write.\n' +
+      '- Common components: stack / row {children}; text {text}; metric {label, value, tone?: good|warn|bad, caption?}; chart {kind: bar|hbar|line|area|donut, categories, series: [{name?, values}], unit?, caption?} (values must match categories in length); compare {items: [{title, badge?, rows: [[name, value]]}]} (2–4 items); steps {items: [{label, status: done|current|todo|failed}]}; callout {text, tone?: info|good|warn|bad}; options {id, options: [{label, description?}], multi?, freetext?} (≤8 items); confirm {id, confirmLabel?, cancelLabel?}.\n' +
+      '- Example:\n' +
       '```dsh-ui\n' +
-      '{"type":"stack","title":"近 4 个月支出","children":[{"type":"metric","label":"月均","value":"¥4,180"},{"type":"chart","kind":"bar","categories":["5月","6月","7月","8月"],"series":[{"values":[3800,4100,4520,4300]}],"unit":"元"}]}\n' +
+      '{"type":"stack","title":"Spending over the last 4 months","children":[{"type":"metric","label":"Monthly average","value":"¥4,180"},{"type":"chart","kind":"bar","categories":["May","Jun","Jul","Aug"],"series":[{"values":[3800,4100,4520,4300]}],"unit":"yuan"}]}\n' +
       '```\n' +
-      '- 含 options 或 confirm 的卡片放在回复最后，然后结束这一轮；用户的选择会以 "[dsh-ui reply]" 开头的消息发回来。只问一个简单问题时用 ask_user_question。不要用卡片收集密码、密钥或验证码。\n' +
-      '- 要写交互卡（"v":2，滑块、输入、公式）、题目或表单、函数图 plot、计时器 / 倒计时 / 清单、bar/hbar/line/area/donut 以外的图表，或 ```dsh-app 单文件 HTML 小应用（游戏、动画模拟这类 dsh-ui 做不到的）时，先加载 `dsh-go-visual` 技能，照它写。\n';
+      '- Put cards with options or confirm at the end of the reply, then end the turn; the user's choice comes back as a message starting with "[dsh-ui reply]". When asking just one simple question, use ask_user_question. Do not use cards to collect passwords, keys, or verification codes.\n' +
+      '- To write an interactive card ("v":2, sliders, inputs, formulas), a quiz or form, a function plot, a timer / countdown / checklist, charts other than bar/hbar/line/area/donut, or a ```dsh-app single-file HTML mini app (games, animation simulations — the kind of thing dsh-ui can\'t do), first load the `dsh-go-visual` skill and follow it.\n';
     await this.storage.writeTextAtomic(path, text);
   }
 }

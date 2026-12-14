@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import OhSubprocessRuntime from '../../ohos/process/index.mjs';
 import { createSession, installMemorySessions } from './session-fixture.mjs';
 
-assert.ok(process.env.OHOS_TEST_PROCESS_PREFIX, '需指定已应用当前 OHOS 平台补丁的独立前缀');
+assert.ok(process.env.OHOS_TEST_PROCESS_PREFIX, '"Must specify a standalone prefix with the current OHOS platform patch applied"');
 const require = createRequire(join(resolve(process.env.OHOS_TEST_PROCESS_PREFIX), 'package.json'));
 const load = name => import(pathToFileURL(require.resolve(name)));
 const { Context } = await load('@deepseek-ai/cordis');
@@ -38,7 +38,7 @@ async function grepResult(args, directory = work) {
 }
 before(async () => {
   root = await mkdtemp(join(tmpdir(), 'ohos-service-test-'));
-  work = join(root, '工作区'); temp = join(root, 'temp');
+  work = join(root, '"Workspace"'); temp = join(root, 'temp');
   await Promise.all([mkdir(work), mkdir(temp)]);
   ctx = new Context();
   await installMemorySessions(ctx, name => load('@deepseek-ai/' + name));
@@ -57,7 +57,7 @@ after(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-test('真实Cordis注册ctx.subprocess，原LocalBashExecutor执行并保留状态与输出', async () => {
+test('"Real Cordis registers ctx.subprocess; original LocalBashExecutor executes and preserves state and output"', async () => {
   assert.equal(ctx.subprocess.capabilities.kind, 'virtual');
   const execution = await ctx.shell.execute(ctx.shell.resolve({ command: 'echo hello > 文件.txt; cat 文件.txt; exit 4' }));
   const result = await execution.result();
@@ -69,7 +69,7 @@ test('真实Cordis注册ctx.subprocess，原LocalBashExecutor执行并保留状�
   assert.equal(await readFile(join(work, '文件.txt'), 'utf8'), 'hello\n');
 });
 
-test('原bash deadline负责超时分类，返回时worker已退出', async () => {
+test('"Original bash deadline handles timeout classification; worker has exited on return"', async () => {
   const execution = await ctx.shell.execute(ctx.shell.resolve({ command: 'sleep 30; echo late > forbidden', timeoutMs: 120 }));
   const result = await execution.result();
   assert.equal(result.timedOut, true);
@@ -79,7 +79,7 @@ test('原bash deadline负责超时分类，返回时worker已退出', async () =
   assert.equal(ctx.subprocess.backend.live.size, 0);
 });
 
-test('原bash caller取消与timeout分类不同', async () => {
+test('"Original bash caller cancellation differs from timeout classification"', async () => {
   const controller = new AbortController();
   const execution = await ctx.shell.execute(ctx.shell.resolve({ command: 'sleep 30', signal: controller.signal }));
   controller.abort(new Error('cancel fixture'));
@@ -89,7 +89,7 @@ test('原bash caller取消与timeout分类不同', async () => {
   assert.equal(result.exitCode, null);
 });
 
-test('锁定DSH真实buildGrepCommand/runRipgrep/parseGrepMatches通过虚拟rg', async () => {
+test('"Locked DSH real buildGrepCommand/runRipgrep/parseGrepMatches passes via virtual rg"', async () => {
   await writeFile(join(work, '搜索.txt'), 'ABC\nabc\n中文abc\n');
   const exec = { agent: await searchAgent(), signal: new AbortController().signal };
   const context = { subprocess: ctx.subprocess, workingDirectory: { ensure: async () => work } };
@@ -101,7 +101,7 @@ test('锁定DSH真实buildGrepCommand/runRipgrep/parseGrepMatches通过虚拟rg'
   assert.equal(result.exitCode, 0);
 });
 
-test('锁定DSH真实glob模板保留以短横开头的字面路径', async () => {
+test('"Locked DSH real glob template preserves literal paths starting with a hyphen"', async () => {
   await mkdir(join(work, '-leading'));
   await writeFile(join(work, '-leading', 'a.txt'), 'text');
   const context = { subprocess: ctx.subprocess, workingDirectory: { ensure: async () => work } };
@@ -111,13 +111,13 @@ test('锁定DSH真实glob模板保留以短横开头的字面路径', async () =
   assert.deepEqual(paths, ['-leading/a.txt']);
 });
 
-test('无效regex经DSH原错误分类成为SEARCH_INVALID_PATTERN', async () => {
+test('"Invalid regex is classified by original DSH error as SEARCH_INVALID_PATTERN"', async () => {
   const result = await grepResult({ pattern: '[' });
   assert.equal(result.isError, true);
   assert.equal(result.error.info.code, 'SEARCH_INVALID_PATTERN');
 });
 
-test('真实DSH把缺失搜索路径作为SEARCH_FAILED，不能伪装noMatches', async () => {
+test('"Real DSH treats a missing search path as SEARCH_FAILED and cannot disguise it as noMatches"', async () => {
   for (const path of ['missing.txt', 'missing/']) {
     const result = await grepResult({ pattern: 'abc', path });
     assert.equal(result.isError, true);
@@ -126,7 +126,7 @@ test('真实DSH把缺失搜索路径作为SEARCH_FAILED，不能伪装noMatches'
   }
 });
 
-test('真实DSH的合法零宽正则保留非空行与空行', async () => {
+test('"Real DSH’s valid zero-width regex preserves non-empty lines and empty lines"', async () => {
   await writeFile(join(work, 'zero-width.txt'), '😀中abc\n\nabc');
   const context = { subprocess: ctx.subprocess, workingDirectory: { ensure: async () => work } };
   for (const pattern of ['^', '$', '']) {
@@ -136,7 +136,7 @@ test('真实DSH的合法零宽正则保留非空行与空行', async () => {
   }
 });
 
-test('真实DSH显式搜索文件不被gitignore、隐藏或负向glob伪装成零匹配', async () => {
+test('"Real DSH explicit file searches are not disguised as zero matches by gitignore, hidden files, or negative globs"', async () => {
   const directory = join(work, 'explicit-ignored');
   await mkdir(join(directory, '.git'), { recursive: true });
   await writeFile(join(directory, '.gitignore'), '*.txt\n');
@@ -151,12 +151,12 @@ test('真实DSH显式搜索文件不被gitignore、隐藏或负向glob伪装成�
   }
 });
 
-test('DSH原rawOutputMaxBytes上限不解析截断的半条JSON', async () => {
+test('"DSH’s original rawOutputMaxBytes limit does not parse a truncated half JSON record"', async () => {
   const context = { subprocess: ctx.subprocess, workingDirectory: { ensure: async () => work } };
   await assert.rejects(search.runRipgrep(context, { agent: await searchAgent(), signal: new AbortController().signal }, 'grep', search.buildGrepCommand({ pattern: 'abc' }), 32, 200, 1000), { code: 'SEARCH_RAW_OUTPUT_OVERFLOW' });
 });
 
-test('PTY明确不可用，git解析到受限Worker而非系统可执行文件', async () => {
+test('"PTY is explicitly unavailable; git resolves to a restricted Worker rather than a system executable"', async () => {
   await assert.rejects(ctx.subprocess.spawnTerminal({}), { code: 'ERR_OHOS_PTY_UNAVAILABLE' });
   assert.equal(await ctx.subprocess.resolveExecutable('git'), '/dsh-go/ohos/bin/git');
   assert.equal(await ctx.subprocess.resolveExecutable('bash'), '/dsh-go/ohos/bin/bash');
@@ -196,7 +196,7 @@ test('PTY明确不可用，git解析到受限Worker而非系统可执行文件',
   assert.equal(getEventListeners(ordinary.signal, 'abort').length, 0);
 });
 
-test('M4-1真实DSH include覆盖忽略文件和隐藏文件，保留被剪枝目录', async () => {
+test('"M4-1 real DSH include covers ignored and hidden files and preserves pruned directories"', async () => {
   const directory = join(work, 'm4-include');
   await mkdir(join(directory, '.git'), { recursive: true });
   await mkdir(join(directory, 'sub')); await mkdir(join(directory, 'ignored'));
@@ -208,7 +208,7 @@ test('M4-1真实DSH include覆盖忽略文件和隐藏文件，保留被剪枝�
   assert.deepEqual(search.parseGrepMatches(result.stdout).map(match => match.path).sort(), ['.hidden.txt', 'a.txt', 'sub/b.txt']);
 });
 
-test('M4-1真实DSH显式文件优先于include，过滤后无文件不能伪装零匹配', async () => {
+test('"M4-1 real DSH explicit files take precedence over include; no files after filtering cannot be disguised as zero matches"', async () => {
   const directory = join(work, 'm4-explicit'); await mkdir(directory);
   await writeFile(join(directory, 'a.txt'), '中文 ١٢\n');
   const context = { subprocess: ctx.subprocess, workingDirectory: { ensure: async () => directory } };

@@ -43,7 +43,7 @@ class PhoneSkillDrafterTest {
             assertFalse(prompt.contains(privateValue))
         for (publicValue in listOf("TAP_XY", "<input>", document.apps.single(), "S1", document.display, document.description, document.whenToUse, "accepted_unverified"))
             assertTrue(prompt.contains(publicValue))
-        assertTrue(request(english = false).prompt.contains("<输入内容>"))
+        assertTrue(request(english = false).prompt.contains("<input content>"))
         assertNull(PhoneSkillDrafter.prepare("Instructions", true, trace.copy(eligible = false), emptyList()))
     }
 
@@ -67,7 +67,7 @@ class PhoneSkillDrafterTest {
         val chinese = document.copy(name = "phone-query", english = false)
         assertFalse(request(false).parse(markdown(chinese))!!.document.english)
         assertEquals("invalid", problem { request(true).parse(markdown(chinese)) }.code)
-        assertEquals("invalid", problem { request(false).parse(markdown(chinese).replace("## 步骤", "## 入口")) }.code)
+        assertEquals("invalid", problem { request(false).parse(markdown(chinese).replace("## Steps", "## Entry")) }.code)
     }
 
     @Test fun metadataAndBodyRedactionPreserveAppDigitsAndRealEdits() {
@@ -85,8 +85,8 @@ class PhoneSkillDrafterTest {
     }
 
     @Test fun archivedLegacyTextRetainsSafetyInstructionsAndRemovesPrivateValues() {
-        val original = "密码、验证码交给用户。费用为壹佰贰拾元。回电 +86 138 0013 8000，用“王明”。"
-        assertEquals("密码、验证码交给用户。费用为<参数>。回电 <参数>，用<参数>。",
+        val original = "Leave passwords and verification codes to the user. The fee is one hundred twenty yuan. Call back at +86 138 0013 8000, using "Wang Ming"."
+        assertEquals("Hand passwords and verification codes to the user. The fee is <parameter>. Call back <parameter>; use <parameter>.",
             PhoneSkillValidation.redactLegacy(original))
         val canary = "fixtureOnlyAlphabeticSecret"
         for (value in listOf("API_KEY=$canary", "Authorization: Bearer $canary", "sk-$canary", "Cookie: SID=$canary")) {

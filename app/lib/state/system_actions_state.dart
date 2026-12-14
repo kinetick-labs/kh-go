@@ -1,4 +1,4 @@
-// 系统操作 (HarmonyOS): the local engine's phone tools reach the system through
+// System operations (HarmonyOS): the local engine's phone tools reach the system through
 // one [DshPhoneSession], which this controller opens and closes. It lives while
 // the switch is on, the local engine is connected and KH Go is on screen; the
 // engine refuses new work off screen anyway. A call already under way is left to
@@ -284,7 +284,7 @@ class SystemActionsController extends Notifier<SystemActionsState> {
     if (!_visible) return _link(SystemActionsLink.offScreen);
     if (_unsupported) return _link(SystemActionsLink.unsupported);
     if (_retry?.isActive ?? false) return;
-    // Retrying stays 「正在重试」 rather than flickering between the two.
+    // Retrying stays "Retrying"  rather than flickering between the two.
     if (_failures == 0) _link(SystemActionsLink.connecting);
     final DshPhoneSession session;
     try {

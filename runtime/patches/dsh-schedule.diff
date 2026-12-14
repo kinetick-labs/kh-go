@@ -208,7 +208,7 @@
 +				combined.addEventListener("abort", onAbort, { once: true });
 +			});
 +			const id = `dsh-go-schedule-authorization-${randomUUID()}`;
-+			const approve = "授权 / Authorize";
++			const approve = "Authorization / Authorize";
 +			// Plain text, not Markdown; escape invisible formatting controls in untrusted fields.
 +			const details = JSON.stringify({ operation, sessionId, task }, null, 2).replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`);
 +			try {
@@ -220,22 +220,22 @@
 +					purpose: "schedule-authorization",
 +					questions: [{
 +						id,
-+						header: "定时任务授权 / Schedule authorization",
-+						question: "是否授权以下完整任务？到点会唤醒助手并按会话权限执行，不只是通知。仅本次创建或修改有效。\nAuthorize this complete task? It will wake an agent and run with the session's permissions, not just display a notification. This confirmation covers only this creation or edit.\n\n" + details,
-+						options: [{ label: approve }, { label: "拒绝 / Reject" }],
++						header: "Scheduled task authorization / Schedule authorization",
++						question: "Authorize the following complete task? It will wake the assistant when the time comes and run it with the session's permissions, not just show a notification. Applies only to this creation or edit.\nAuthorize this complete task? It will wake an agent and run with the session's permissions, not just display a notification. This confirmation covers only this creation or edit.\n\n" + details,
++						options: [{ label: approve }, { label: "Reject / Reject" }],
 +						multiSelect: false
 +					}]
 +				}), cancelled]);
 +				const accepted = answer?.answers;
 +				if (combined.aborted || this.stopping || !Array.isArray(accepted) || accepted.length !== 1 || accepted[0].id !== id || !Array.isArray(accepted[0].selected) || accepted[0].selected.length !== 1 || accepted[0].custom !== void 0) throw denied();
-+				if (accepted[0].selected[0] === "拒绝 / Reject") throw rejected();
++				if (accepted[0].selected[0] === "Reject / Reject") throw rejected();
 +				if (accepted[0].selected[0] !== approve) throw denied();
 +				this.dshGoAssertFuture(task);
 +			} catch (error) {
 +				if (error instanceof RemoteError) throw error;
 +				if (combined.aborted || this.stopping) throw denied();
 +				if (error?.name === "UserQuestionError") {
-+					if (error.code === "NO_PROVIDER") throw new RemoteError("schedule-authorization-unavailable", "确认界面暂时不可用，请解锁手机或恢复连接后重试。 The confirmation interface is temporarily unavailable. Unlock the phone or restore the connection, then retry. No schedule was created or updated.");
++					if (error.code === "NO_PROVIDER") throw new RemoteError("schedule-authorization-unavailable", "The confirmation interface is temporarily unavailable. Unlock the phone or restore the connection, then retry. No schedule was created or updated.");
 +					if (error.code === "ASK_CANCELLED") throw rejected();
 +				}
 +				throw denied();

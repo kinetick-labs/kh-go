@@ -139,11 +139,11 @@ final class RegexLibrary {
     try {
       value = jsonDecode(text.startsWith('\uFEFF') ? text.substring(1) : text);
     } on FormatException {
-      throw const TavernImportError('正则文件不是有效JSON。');
+      throw const TavernImportError('The regex file is not valid JSON.');
     }
     final values = value is List<Object?> ? value : <Object?>[value];
     if (values.any((value) => value is! Map<String, Object?>)) {
-      throw const TavernImportError('正则文件须为单个对象或对象数组。');
+      throw const TavernImportError('The regex file must be a single object or an array of objects.');
     }
     final prepared = <({Map<String, Object?> raw, TavernRegexDiagnostic diagnostic, String path})>[];
     for (var index = 0; index < values.length; index++) {
@@ -358,7 +358,7 @@ final class RegexLibrary {
       jsonEncode(id == null ? [for (final script in _scripts) script.raw] : _require(id).raw);
 
   TavernRegexScript _require(String id) =>
-      _scripts.firstWhere((script) => script.id == id, orElse: () => throw const TavernImportError('正则不存在。'));
+      _scripts.firstWhere((script) => script.id == id, orElse: () => throw const TavernImportError('Regex does not exist.'));
 
   String _newId(Set<String> reserved) {
     String id;

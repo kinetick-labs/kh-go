@@ -32,7 +32,7 @@ late FakeWebViewPlatform _web;
 late FakeIslandPlatform _platform;
 late IslandHost _host;
 
-Widget _fallback(BuildContext context) => const Text('在网页版打开');
+Widget _fallback(BuildContext context) => const Text('Open in web version');
 
 Widget _app(Widget child, {Brightness brightness = Brightness.light}) => ProviderScope(
   overrides: [islandHostProvider.overrideWith((ref) => _host), islandHostUrlProvider.overrideWith((ref, host) => _url)],
@@ -126,7 +126,7 @@ void main() {
     await _settle(tester);
     _page.post('{"t":"empty","slot":"settings.section","code":"slot-missing"}');
     await _settle(tester);
-    expect(find.text('在网页版打开'), findsOneWidget);
+    expect(find.text('Open in web version'), findsOneWidget);
     expect(_host.live, isEmpty);
     final budget = _host.snapshot(allowHost: (_) => true);
     expect(budget.canOpen(_models), isFalse, reason: 'the planner plans a web link next');
@@ -139,42 +139,42 @@ void main() {
     await _page.finish();
     await tester.pump(IslandTiming.ready);
     await _settle(tester);
-    expect(find.text('在网页版打开'), findsOneWidget);
+    expect(find.text('Open in web version'), findsOneWidget);
 
     await tester.pumpWidget(_app(IslandView(key: const ValueKey(2), spec: _schedules, fallback: _fallback)));
     await _settle(tester);
     _page.fail();
     await _settle(tester);
-    expect(find.text('在网页版打开'), findsOneWidget);
+    expect(find.text('Open in web version'), findsOneWidget);
   });
 
   _testIsland(
     'a conversation view gets 12 s under the skeleton, then falls back; so does a view the page could not open',
     (tester) async {
       final view = _spec('conversation.view', cell: 'memory', session: 's1');
-      await tester.pumpWidget(_app(IslandView(spec: view, labels: const ['记忆'], fallback: _fallback)));
+      await tester.pumpWidget(_app(IslandView(spec: view, labels: const ['Memory'], fallback: _fallback)));
       await _settle(tester);
       await _page.finish();
       await _settle(tester);
-      expect(_page.scripts[2], contains('"then":{"view":{"id":"memory","names":["记忆"]}}'));
+      expect(_page.scripts[2], contains('"then":{"view":{"id":"memory","names":["Memory"]}}'));
       await tester.pump(IslandTiming.viewReady - const Duration(milliseconds: 200));
-      expect(find.text('在网页版打开'), findsNothing);
+      expect(find.text('Open in web version'), findsNothing);
       expect(find.byType(IslandSkeleton), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 300));
       await _settle(tester);
-      expect(find.text('在网页版打开'), findsOneWidget);
+      expect(find.text('Open in web version'), findsOneWidget);
 
       // island.js found Chat in the slot but not the view: it says so.
       final other = _spec('conversation.view', cell: 'board', session: 's1');
       await tester.pumpWidget(
-        _app(IslandView(key: const ValueKey(2), spec: other, labels: const ['看板'], fallback: _fallback)),
+        _app(IslandView(key: const ValueKey(2), spec: other, labels: const ['Dashboard'], fallback: _fallback)),
       );
       await _settle(tester);
       await _page.finish();
       await _settle(tester);
       _page.post('{"t":"empty","slot":"conversation.view","code":"empty","detail":"navigation"}');
       await _settle(tester);
-      expect(find.text('在网页版打开'), findsOneWidget);
+      expect(find.text('Open in web version'), findsOneWidget);
       expect(_host.live, isEmpty);
     },
   );
@@ -183,7 +183,7 @@ void main() {
     final view = _spec('conversation.view', cell: 'memory', session: 's1');
     await tester.pumpWidget(_app(IslandView(spec: view, fallback: _fallback)));
     await _settle(tester);
-    expect(find.text('在网页版打开'), findsOneWidget);
+    expect(find.text('Open in web version'), findsOneWidget);
     expect(_web.controllers, isEmpty);
   });
 
@@ -210,11 +210,11 @@ void main() {
     expect(init, contains('"stretch":"common"'));
     expect(init, contains('"mask":true'));
     await tester.pump(IslandTiming.sheetReady - const Duration(milliseconds: 200));
-    expect(find.text('在网页版打开'), findsNothing);
+    expect(find.text('Open in web version'), findsNothing);
     expect(find.byType(IslandSkeleton), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 300));
     await _settle(tester);
-    expect(find.text('在网页版打开'), findsOneWidget);
+    expect(find.text('Open in web version'), findsOneWidget);
   });
 
   _testIsland('a timeout is tried again 30 s later; a missing slot is not', (tester) async {
@@ -250,7 +250,7 @@ void main() {
       ),
     );
     await _settle(tester);
-    expect(find.text('在网页版打开'), findsOneWidget);
+    expect(find.text('Open in web version'), findsOneWidget);
     expect(_web.controllers, isEmpty);
   });
 
@@ -314,11 +314,11 @@ void main() {
     await _ready(tester);
     _platform.emit(const IslandRendererGone(webViewId: 1, crashed: false));
     await _settle(tester);
-    expect(find.text('插件界面已关闭'), findsOneWidget);
+    expect(find.text('Plugin UI closed'), findsOneWidget);
     expect(_host.live, isEmpty);
     expect(_host.snapshot(allowHost: (_) => true).canOpen(_models), isFalse);
 
-    await tester.tap(find.text('重新打开'));
+    await tester.tap(find.text('Reopen'));
     await _settle(tester);
     expect(_web.controllers, hasLength(2), reason: 'a fresh island');
     expect(_host.rendererLost, isFalse);
@@ -344,7 +344,7 @@ void main() {
     await _settle(tester);
     expect(_host.max, 1);
     expect(_web.controllers, hasLength(1));
-    expect(find.text('在网页版打开'), findsOneWidget);
+    expect(find.text('Open in web version'), findsOneWidget);
   });
 
   _testIsland('budget: an island under another page gives way to the one on top', (tester) async {
@@ -462,8 +462,8 @@ void main() {
     await _ready(tester);
     _page.post('{"t":"link","url":"https://github.com/deepseek-ai"}');
     await tester.pumpAndSettle();
-    expect(find.text('在浏览器打开 github.com？'), findsOneWidget);
-    await tester.tap(find.text('取消'));
+    expect(find.text('Open github.com in the browser?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
     expect(await _page.navigate('http://127.0.0.1:3080/'), NavigationDecision.navigate);
@@ -471,7 +471,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     expect(await _page.navigate('https://example.org/x'), NavigationDecision.prevent);
     await tester.pumpAndSettle();
-    expect(find.text('在浏览器打开 example.org？'), findsOneWidget);
+    expect(find.text('Open example.org in the browser?'), findsOneWidget);
   });
 
   _testIsland('the App theme reaches the page without a reload', (tester) async {

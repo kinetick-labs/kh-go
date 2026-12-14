@@ -79,10 +79,10 @@ test('a system answer has its own size limit', async t => {
 });
 
 test('what the app has to send back matches what the checks accept', () => {
-  const reminder = { id, version, title: '买牛奶', completed: false, due: '2026-11-04T08:00:00.000Z' };
+  const reminder = { id, version, title: 'Buy milk', completed: false, due: '2026-11-04T08:00:00.000Z' };
   const samples = {
     reminders_list: [{}, { scope: 'full', items: [reminder], truncated: false }],
-    reminders_create: [{ title: '买牛奶' }, { committed: true, item: reminder }],
+    reminders_create: [{ title: 'Buy milk' }, { committed: true, item: reminder }],
     reminders_complete: [{ id, version, completed: true }, { committed: true, item: { ...reminder, completed: true } }],
     contacts_search: [{ query: 'A', fields: ['email', 'phone'] }, {
       scope: 'limited', truncated: false, items: [{ id, display_name: 'Ann', phone: ['+1 555'], email: ['a@example.com'] }],

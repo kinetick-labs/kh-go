@@ -121,7 +121,7 @@ it('keeps public queries and the independent admin gate free of author assertion
 it('binds idempotency, GitHub identity and metadata without retaining the token', async () => {
   const f = setup(), item = await f.create();
   const same = await f.call(API + '/submissions', 'POST', { ...item.meta, requestId: item.requestId }); expect(same.status).toBe(200);
-  const changed = await f.call(API + '/submissions', 'POST', { ...item.meta, title: { zh: '变更', en: 'Changed' }, requestId: item.requestId }); expect(changed.status).toBe(409);
+  const changed = await f.call(API + '/submissions', 'POST', { ...item.meta, title: { zh: 'Changes', en: 'Changed' }, requestId: item.requestId }); expect(changed.status).toBe(409);
   const [origin, init] = vi.mocked(fetch).mock.calls[0]!;
   expect(origin).toBe('https://api.github.com/user'); expect(init?.redirect).toBe('manual');
   expect(init?.headers).toEqual({ Authorization: 'Bearer synthetic_github_token', Accept: 'application/vnd.github+json',
@@ -134,7 +134,7 @@ it('binds idempotency, GitHub identity and metadata without retaining the token'
   expect((await f.call(`${API}/submissions/${item.sid}/archive`, 'PUT', item.bytes)).status).toBe(404);
 });
 it('retains optional display metadata through creation and publication without embedding it in the pack', async () => {
-  const f = setup(), fields = { description: 'A small companion', tags: ['pet', '猫'] };
+  const f = setup(), fields = { description: 'A small companion', tags: ['pet', 'Cat'] };
   const item = await f.publish(pet(), fields);
   expect(f.state().submissions[0].metadata).toMatchObject(fields);
   const response = await f.call(`${API}/submissions/${item.sid}`);
@@ -299,7 +299,7 @@ it('lets moderators terminate abandoned drafts while retaining immutable metadat
 it('auto-approves a checked upload when the switch is on, idempotently, and leaves version conflicts pending', async () => {
   const f = setup(); f.env.WORKSHOP_AUTO_APPROVE = '1';
   const item = await f.create(), out = await f.upload(item);
-  expect(out.submission).toMatchObject({ status: 'approved', review: { decision: 'approve', reason: '自动通过' } });
+  expect(out.submission).toMatchObject({ status: 'approved', review: { decision: 'approve', reason: 'Auto-approve' } });
   expect((await (await f.call('/market/workshop.json')).json() as any).entries).toHaveLength(1);
   expect((await f.call(assetUrl(item.meta))).status).toBe(200);
   expect((await f.upload(item)).submission.status).toBe('approved');

@@ -24,7 +24,7 @@ class _Thinker extends PreviewTavern {
       if (!thought && event is TavernTextDelta) {
         thought = true;
         for (var i = 0; i < 5; i++) {
-          yield TavernReasoningDelta(event.nodeId, '先想想她会怎么回答。');
+          yield TavernReasoningDelta(event.nodeId, 'Think first about how she would answer.');
           await Future<void>.delayed(const Duration(milliseconds: 700));
         }
       }
@@ -58,7 +58,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '外面怎么了？');
+    await tester.enterText(find.byType(TextField), 'What is going on outside?');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
 
@@ -66,32 +66,32 @@ void main() {
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('思考中'), findsOneWidget);
+    expect(find.text('Thinking'), findsOneWidget);
     expect(_clock, findsNothing);
 
     // Two seconds in.
     for (var i = 0; i < 16; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.descendant(of: _clock, matching: find.text('2 秒')), findsOneWidget);
+    expect(find.descendant(of: _clock, matching: find.text('2 s')), findsOneWidget);
 
     // The reply has started at about 3.6 s: the count stays at what it was.
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.textContaining('这个问题', findRichText: true), findsOneWidget);
-    expect(find.descendant(of: _clock, matching: find.text('3 秒')), findsOneWidget);
+    expect(find.textContaining('this question', findRichText: true), findsOneWidget);
+    expect(find.descendant(of: _clock, matching: find.text('3 s')), findsOneWidget);
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.descendant(of: _clock, matching: find.text('3 秒')), findsOneWidget);
+    expect(find.descendant(of: _clock, matching: find.text('3 s')), findsOneWidget);
 
     // In and stored: the count went with the reply being written.
     for (var i = 0; i < 300; i++) {
       await tester.pump(const Duration(milliseconds: 10));
     }
     await tester.pumpAndSettle();
-    expect(find.textContaining('地下室'), findsOneWidget);
+    expect(find.textContaining('The cellar'), findsOneWidget);
     expect(_clock, findsNothing);
   });
 }

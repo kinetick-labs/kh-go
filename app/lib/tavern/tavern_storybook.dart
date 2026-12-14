@@ -1,6 +1,6 @@
-// 故事书: a chat's story as a book to keep or pass on. The current path as it
+// Storybook: a chat's story as a book to keep or pass on. The current path as it
 // reads (hidden messages and system lines left out), as an EPUB for reading
-// apps (微信读书, Apple 图书, …) or as plain text. The long image is drawn by
+// apps (WeChat Reading, Apple Books,...) or as plain text. The long image is drawn by
 // the page (lib/ui/tavern/tavern_storybook_page.dart).
 
 import 'dart:convert';
@@ -53,7 +53,7 @@ class TavernStory {
 
   final String title;
 
-  /// Who is in it: 林晚 和 你.
+  /// Who is in it: Lin Wan and you.
   final String byline;
   final List<TavernStoryLine> lines;
 
@@ -102,7 +102,7 @@ String buildTavernStoryText(TavernStory story, {required String madeWith}) {
   for (final line in story.lines) {
     out
       ..writeln()
-      ..writeln('${line.speaker}：');
+      ..writeln('${line.speaker}:');
     for (final p in tavernStoryParagraphs(line.text)) {
       out.writeln(p);
     }
@@ -125,13 +125,13 @@ class TavernBookWords {
   /// BCP 47: zh-CN, en.
   final String language;
 
-  /// 目录.
+  /// Directory.
   final String contents;
 
-  /// 第 n 章.
+  /// Chapter n.
   final String Function(int n) chapter;
 
-  /// 用 KH Go 酒馆写成.
+  /// Written using KH Go Tavern.
   final String madeWith;
 }
 

@@ -47,12 +47,12 @@ used under the MIT License with the author's permission.
 
 | Item | Content |
 |---|---|
-| Work | DSH Go showcase website: HTML, CSS, JavaScript, content checks and release scripts, eight feature showcase images |
+| Work | KH Go showcase website: HTML, CSS, JavaScript, content checks and release scripts, eight feature showcase images |
 | Author | ClayGao233 / Caiyunshi Shaobing (https://github.com/ClayGao233, https://space.bilibili.com/28879571) |
 | License | Delivered by the author to this project for go.dshtui.com; the delivery package has no license statement and is not covered by this repository's AGPL-3.0 license |
 | Purpose | Homepage of `https://go.chimneys.ai/` |
 
-Repository location: `site/home/`. Changes from the delivered version: product name uniformly written as 'DSH Go'; filled in author, download, repository, contributor, and share metadata (`dist/site-config.js`); added page CSP, download QR code, a second download link, and Star count (`dist/index.html`, `dist/author-ui.js`, end of `dist/refinements.css`); normalized line endings; unpublished working files (author notes, backup scripts, unused images) were not included. Feature showcase images are based on DSH Go interface screenshots and contain DSH Go brand graphics and the whale-girl character (see `ASSETS.md`). The author's 'web development' credit is retained at the bottom of the page.
+Repository location: `site/home/`. Changes from the delivered version: product name uniformly written as 'KH Go'; filled in author, download, repository, contributor, and share metadata (`dist/site-config.js`); added page CSP, download QR code, a second download link, and Star count (`dist/index.html`, `dist/author-ui.js`, end of `dist/refinements.css`); normalized line endings; unpublished working files (author notes, backup scripts, unused images) were not included. Feature showcase images are based on KH Go interface screenshots and contain KH Go brand graphics and the whale-girl character (see `ASSETS.md`). The author's 'web development' credit is retained at the bottom of the page.
 
 ### PiPilot (MIT)
 
@@ -79,11 +79,11 @@ All are under `app/lib/ui/`:
 - Repository location: `packages/dartssh2/`; the original `LICENSE` in the package is retained, and Flutter collects licenses as for a local dependency.
 - Local changes: added `zlib@openssh.com` compression enabled after authentication, an option to disable it, compression stream switching during renegotiation, and corresponding tests; cryptographic algorithms are not modified. See the package notes for source archive verification and maintenance instructions.
 
-### DeepSeek Harness (MIT)
+### KH Go (MIT)
 
 | Item | Content |
 |---|---|
-| Project | DeepSeek Harness, https://github.com/deepseek-ai/deepseek-harness |
+| Project | KH Go, https://github.com/deepseek-ai/deepseek-harness |
 | Copyright holder | Copyright (c) 2026 DeepSeek |
 | License | MIT |
 | Purpose | Ported several algorithms and graphics from the official client; the structure and behavior of some components reference its Web client |
@@ -98,10 +98,10 @@ All are under `app/lib/ui/`:
 | `app/lib/ui/common/think_glyph.dart` | `@deepseek-ai/dsh-web-frontend` (`IconThinkOutline`) | Thinking icon outline |
 | `packages/dsh_client/lib/src/binary_response.dart` | `@deepseek-ai/dsh-client-connection` (`parseBinaryResponse`) | Binary result decoding |
 | `packages/dsh_client/lib/src/deliverables.dart` | `@deepseek-ai/dsh-client-ui-deliverables` (`isPresentedData`, `isPresentedFile`, `presentedForClosing`) | Deliverable validation and per-turn selection |
-| `runtime/patches/route-guard.diff` | `dsh-host-webserver` | Patch applied to DSH during runtime build |
+| `runtime/patches/route-guard.diff` | `dsh-host-webserver` | Patch applied to KH Go during runtime build |
 | `runtime/bridge/dsh-go-bridge/PRESET-NOTICE.txt`, `cordis.patch.yml` (shared rows) | `presets/standard.patch.yml` of `@deepseek-ai/dsh-web-app@0.2.2-rc.1` | NOTICE and copy source for the standard toolset preset |
 
-In addition, the structure and behavior of some components in the App reference the DeepSeek Harness Web client (MIT), including message actions, mentions, input-area dock, turn process, artifacts, workspace, terminal, and scheduled tasks, etc.; they are not listed file by file.
+In addition, the structure and behavior of some components in the App reference the KH Go Web client (MIT), including message actions, mentions, input-area dock, turn process, artifacts, workspace, terminal, and scheduled tasks, etc.; they are not listed file by file.
 
 ### DS Bot (Apache-2.0, modified)
 
@@ -131,7 +131,7 @@ The original DS Bot NOTICE is attached at the end.
 | Item | Content |
 |---|---|
 | Project | ds-harness-remote, https://github.com/liguobao/ds-harness-remote |
-| Copyright holder | Copyright (c) 2026 DSH Remote contributors |
+| Copyright holder | Copyright (c) 2026 KH Go Remote contributors |
 | License | MIT (full text also in `packages/dsh_remote/LICENSE-ds-harness-remote`) |
 | Purpose | Remote connection: protocol, framing, validation, encrypted channel, direct connection (WebRTC), and connection logic |
 | Corresponding upstream version | `7e387df` (Host plugin 0.6.0); workspace upload protocol references `479b94341c0d0de63846f21d0fcca26997d158d1` (Host plugin 0.6.2); Control protocol, lease, and recovery behavior align with `77604776fbbc626caa9f95850bb3d5a3fd1248ba` (2026-11-22 main); the Dart port preserves local RPC no-replay semantics |
@@ -192,17 +192,17 @@ Libraries.dev metal-fx, translated to Flutter GLSL.
 
 | Item | Content |
 |---|---|
-| Project | DSHA, https://github.com/DSH-APP/DSHA |
+| Project | DSHA, https://github.com/KH Go-APP/DSHA |
 | Copyright holder | Copyright (c) 2026 qiannianhuanxiang |
 | License | MIT |
 | Purpose | The `app_process` entry point for the Do Not Disturb mode privileged process |
 | Files | `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayEntry.kt` |
 
-### DSH-better-sidebar (MIT)
+### KH Go-better-sidebar (MIT)
 
 | Item | Content |
 |---|---|
-| Project | DSH-better-sidebar, https://github.com/omdsh-dev/DSH-better-sidebar (based on commit `6a73474`) |
+| Project | KH Go-better-sidebar, https://github.com/omdsh-dev/KH Go-better-sidebar (based on commit `6a73474`) |
 | Copyright holder | Copyright (c) 2026 dsh-external |
 | License | MIT |
 | Purpose | The timeline's 'Chronicle': the approach of merging reports, task evolution, and discussions into a single timeline (summary reports collapse their children, task revisions cluster in 5-minute groups and do not duplicate reports, rest gaps of 30 minutes or more, tasks advanced within a report window), rewritten into Dart from `src/client/timeline/chronicle-model.ts` and `model.ts`; card and detail page information organization references its `TimelineReports.tsx` and `TimelineDetailWindow.tsx` |
@@ -393,9 +393,9 @@ The following libraries are packaged into the APK as Gradle dependencies and are
 | XZ for Java (`org.tukaani:xz`) | 1.10 | 0BSD | Copyright (C) The XZ for Java authors and contributors | Decompresses `.tar.xz` runtime packages |
 | AndroidX WebKit | 1.15.0 | Apache-2.0 | The Android Open Source Project | Dark mode for web plugins |
 | AndroidX Media3 (`androidx.media3:media3-exoplayer`) | 1.8.0 | Apache-2.0 | The Android Open Source Project | Playback of custom startup videos and video wallpapers (seamless wallpaper looping) |
-| flutter_webrtc (pub package, including Android plugin code) | 1.6.3 | MIT; its NOTICE also contains react-native-webrtc (MIT, Copyright (c) 2015 Howard Yang) and `SimulcastVideoEncoderFactoryWrapper.kt` (Apache-2.0, Copyright 2017, Lyo Kato; Copyright 2017-2021, Shiguredo Inc.), text at the end | Copyright (c) 2018 Hubei Jiezhiyun Technology Co., Ltd. | DataChannel for DSH Remote direct connections (P2P / TURN); only the data channel is used, with no microphone, camera, or audio session |
+| flutter_webrtc (pub package, including Android plugin code) | 1.6.3 | MIT; its NOTICE also contains react-native-webrtc (MIT, Copyright (c) 2015 Howard Yang) and `SimulcastVideoEncoderFactoryWrapper.kt` (Apache-2.0, Copyright 2017, Lyo Kato; Copyright 2017-2021, Shiguredo Inc.), text at the end | Copyright (c) 2018 Hubei Jiezhiyun Technology Co., Ltd. | DataChannel for KH Go Remote direct connections (P2P / TURN); only the data channel is used, with no microphone, camera, or audio session |
 | WebRTC Android SDK (`io.github.webrtc-sdk:android`, libwebrtc m150) | 150.7871.04 | BSD-3-Clause, plus Google's patent grant (PATENTS) | Copyright (c) 2011, The WebRTC project authors | flutter_webrtc's native WebRTC (`libjingle_peerconnection_so.so`, one per ABI) |
-| AudioSwitch (`com.github.davidliu:audioswitch`, a fork of twilio/audioswitch) | `039a35aefab7747c557242fa216c9ea11743b604` | Apache-2.0 | Copyright 2020 Twilio, inc. | flutter_webrtc's audio routing dependency; DSH Go does not create audio tracks and will not enable it |
+| AudioSwitch (`com.github.davidliu:audioswitch`, a fork of twilio/audioswitch) | `039a35aefab7747c557242fa216c9ea11743b604` | Apache-2.0 | Copyright 2020 Twilio, inc. | flutter_webrtc's audio routing dependency; KH Go does not create audio tracks and will not enable it |
 | flutter_zxing (pub package, including zxing-cpp bindings) | 4.0.0 | MIT | Copyright (c) 2022 Khoren Markosyan | Camera scanning and gallery image recognition for Remote's 'scan to pair with computer'; does not depend on ML Kit or Play services |
 | zxing-cpp (native engine inside `flutter_zxing`) | Bundled with flutter_zxing 4.0.0 | Apache-2.0 | Copyright (c) 2014-2026 zxing-cpp authors | QR code decoding; all runs on-device, no network code |
 | CameraX (`androidx.camera:*`, dependency of the camera plugin) | Bundled with camera 0.12.2 | Apache-2.0 | The Android Open Source Project | Camera preview during scanning |
@@ -487,7 +487,7 @@ The Linux runtime built into the APK is built by `runtime/build-runtime.sh`; the
 | Node.js | 24.22.3 | https://nodejs.org | MIT and licenses of bundled components |
 | CPython | 3.12.15 | astral-sh/python-build-standalone | PSF-2.0 and licenses of bundled components |
 | pnpm | 11.28.5 | npm | MIT |
-| DeepSeek Harness main package (`@deepseek-ai/dsh`) | 0.3.0-rc.1 | npm | MIT; the build patch set is determined by `runtime/patches/pins.json` |
+| KH Go main package (`@deepseek-ai/dsh`) | 0.3.0-rc.1 | npm | MIT; the build patch set is determined by `runtime/patches/pins.json` |
 
 Corresponding source for GPL / LGPL components: the binaries for proot, libtalloc, and libandroid-shmem are taken from the official Termux apt repository (https://packages.termux.dev/apt/termux-main), and `runtime/build-runtime.sh` pins the SHA-256 of each.deb. The source code is at https://github.com/termux/proot (tag `v5.1.107.105`, downloaded and hash-verified during the build), https://www.samba.org/ftp/talloc/ (2.5.0), and https://github.com/termux/libandroid-shmem (0.7) respectively; Termux's build recipes are at https://github.com/termux/termux-packages. The only modifications this project makes to these three binaries are the aforementioned DT_NEEDED / DT_SONAME renames.
 
@@ -497,7 +497,7 @@ The main package's MIT license does not cover all transitive dependencies. The c
 
 | Component | Pinned version | License declaration and bundled terms | Release boundary |
 |---|---|---|---|
-| DeepSeek Harness feature packages (`@deepseek-ai/dsh-*`, including conversation import, device management, SessionData, SQLite storage, and tool registry) | 0.3.0-rc.1 | MIT | Retain each package's LICENSE; this scope does not include the separately listed LibreOffice and native system packages |
+| KH Go feature packages (`@deepseek-ai/dsh-*`, including conversation import, device management, SessionData, SQLite storage, and tool registry) | 0.3.0-rc.1 | MIT | Retain each package's LICENSE; this scope does not include the separately listed LibreOffice and native system packages |
 | `@deepseek-ai/libreoffice-kit` | 0.2.5 | MPL-2.0, with additional component notices | Retain LICENSE, NOTICE, and `frame-forwarding/LICENSE`; separate notices for font data and Windows delay-load are also retained with the corresponding files |
 | `@deepseek-ai/libreoffice-kit-linux-arm64-glibc`, `@deepseek-ai/libreoffice-kit-linux-x64-glibc` | 0.2.4 | MPL-2.0; bundled libraries have their own licenses | Retain the platform package's LICENSE, `licenses/`, and `sources/` per ABI; corresponding source and third-party notices are determined by the specific engine distribution |
 | `@deepseek-ai/node-addon-system` and Linux native platform packages | 0.1.2 | Package declares BSD-3-Clause; entry package also includes DeepSeek MIT notice | Retain the native platform package's three-clause BSD and node-addon-landlock-run contributors copyright notice, while retaining the entry package notice |
@@ -517,7 +517,7 @@ The main package's MIT license does not cover all transitive dependencies. The c
 | `ssh-config` | 5.3.0 | MIT | Retain the copyright and license in the package |
 | `yauzl` | 3.4.0 | MIT | Retain the copyright and license in the package |
 | `@mixmark-io/domino` | 2.3.0 | BSD-2-Clause AND MIT | Retain both the copyrights of Mozilla Foundation and Google LLC and both licenses |
-| Other direct and transitive npm dependencies | See the pinned lock for DSH and pnpm | Each package's own license | The lock includes optional platform packages; not all entries should be treated as packaged in every APK; use the actual rootfs file list |
+| Other direct and transitive npm dependencies | See the pinned lock for KH Go and pnpm | Each package's own license | The lock includes optional platform packages; not all entries should be treated as packaged in every APK; use the actual rootfs file list |
 
 MCP 2.2.0's bundled LICENSE is identical to the [same-version upstream text](https://github.com/modelcontextprotocol/typescript-sdk/blob/v2.2.0/LICENSE): contributions that have obtained re-licensing plus new code and specification contributions are under Apache-2.0, original MIT contributions that have not yet obtained consent continue under MIT; documentation contributions (excluding specifications) are under CC-BY-4.0. At release, retain this explanation and the accompanying full Apache-2.0 and MIT texts; do not cut the remaining terms based solely on the MIT field in package.json.
 

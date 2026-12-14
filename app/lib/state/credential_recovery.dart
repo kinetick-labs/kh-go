@@ -1,4 +1,4 @@
-// 清除已保存的密钥, HarmonyOS only: the way out when the credential vault
+// Clear saved keys, HarmonyOS only: the way out when the credential vault
 // can't be decrypted or its system key is gone (app/ohos/secrets.md). Every
 // save fails until then, and nothing clears it without the person asking
 // (ui/settings/credential_recovery_dialog.dart).

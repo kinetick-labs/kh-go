@@ -15,7 +15,7 @@ import '../theme/theme.dart' show DshColors;
 
 /// Shows [kind]'s request with [fields] and answers it once.
 ///
-/// input: the words written (submitted, '' too), or 取消 (cancelled), or put
+/// input: the words written (submitted, '' too), or Cancel (cancelled), or put
 /// aside (dismissed). buttons: the button tapped, by its place and label as
 /// given (blank and repeated labels stay as they are). popup: its OK, or put
 /// aside. echo: shown as the app's notice and answered with its words at once,

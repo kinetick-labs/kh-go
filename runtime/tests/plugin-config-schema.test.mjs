@@ -18,14 +18,14 @@ async function responseFor(schema,raw){
 }
 async function read(schema,raw){const response=await responseFor(schema,raw);assert.equal(response.status,200);return response.body;
 }
-function visible(){return z.string().default('VISIBLE_DEFAULT').description('Visible description').extra('group','display').extra('i18n',{zh:'可见字段',en:'Visible field'}).extra('examples',['ordinary example']);}
-function ordinary(){return z.object({secret:z.const(marker).default(marker).extra('examples',[marker]).description('Secret slot'),visible:visible()}).default({secret:marker,visible:'VISIBLE_DEFAULT'}).extra('example',{secret:marker,visible:'EXAMPLE_VISIBLE'}).extra('extra',{sample:marker}).description('Ordinary branch').extra('group','network').extra('i18n',{zh:'配置',en:'Config'});}
+function visible(){return z.string().default('VISIBLE_DEFAULT').description('Visible description').extra('group','display').extra('i18n',{zh:'Visible field',en:'Visible field'}).extra('examples',['ordinary example']);}
+function ordinary(){return z.object({secret:z.const(marker).default(marker).extra('examples',[marker]).description('Secret slot'),visible:visible()}).default({secret:marker,visible:'VISIBLE_DEFAULT'}).extra('example',{secret:marker,visible:'EXAMPLE_VISIBLE'}).extra('extra',{sample:marker}).description('Ordinary branch').extra('group','network').extra('i18n',{zh:'Config',en:'Config'});}
 function hidden(){return z.object({secret:z.string().role('secret'),visible:z.string()});}
 function assertClean(body){
  assert(!JSON.stringify(body).includes(marker),'schema metadata or values contain a synthetic secret');
  const refs=Object.values(body.schema.refs);
  assert(refs.some(n=>n.meta?.default==='VISIBLE_DEFAULT'),'ordinary default retained');
- assert(refs.some(n=>n.meta?.description==='Visible description'&&n.meta?.group==='display'&&n.meta?.i18n?.zh==='可见字段'),'ordinary display metadata retained');
+ assert(refs.some(n=>n.meta?.description==='Visible description'&&n.meta?.group==='display'&&n.meta?.i18n?.zh==='Visible field'),'ordinary display metadata retained');
  assert(refs.some(n=>n.meta?.examples?.includes('ordinary example')),'ordinary examples retained');
 }
 for(const kind of ['union','intersect'])for(const shape of ['object','array'])for(const wrapped of [false,true]){
@@ -130,11 +130,11 @@ test('secret transform(any) accepts real M0 shape and hides payload samples',asy
  assert.deepEqual(body.value,{visible:'ok'});assert(body.secrets.some(s=>s.path.join('.')==='secret'&&!s.writable));
 });
 test('secret any boundary preserves role and display metadata while hiding payload samples',async()=>{
- const secret=z.any().role('secret').description('Secret slot').extra('group','credentials').extra('i18n',{zh:'密钥'})
+ const secret=z.any().role('secret').description('Secret slot').extra('group','credentials').extra('i18n',{zh:'Key'})
   .default(marker).extra('const',marker).extra('example',marker).extra('examples',[marker]).extra('extra',{sample:marker});
  const body=await read(z.object({secret,visible:visible()}),{secret:marker,visible:'ok'});assertClean(body);
  const node=Object.values(body.schema.refs).find(n=>n.type==='any');
- assert.deepEqual(node.meta,{role:'secret',description:'Secret slot',group:'credentials',i18n:{zh:'密钥'}});
+ assert.deepEqual(node.meta,{role:'secret',description:'Secret slot',group:'credentials',i18n:{zh:'Key'}});
  assert.deepEqual(body.value,{visible:'ok'});assert(body.secrets.some(s=>s.path.join('.')==='secret'&&!s.writable));
 });
 for(const secretFirst of [true,false])test(`shared any with ordinary alias rejects, secretFirst=${secretFirst}`,async()=>{

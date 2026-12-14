@@ -162,7 +162,7 @@ class PhoneAndroidShellTest {
             assertEquals("decision=$decision", !allowed, out.isError)
             assertEquals("decision=$decision", if (allowed) 1 else 0, f.dispatches)
             assertEquals(1, f.asks.size)
-            // 取消这一条命令不等于停止本轮。
+            // Canceling this command does not mean stopping this round.
             if (decision == Decision.STOP) assertFalse(f.tasks.isStopped())
         }
     }
@@ -185,11 +185,11 @@ class PhoneAndroidShellTest {
             assertFalse(f.call().isError)
             assertEquals(1, f.asks.size)
             assertEquals(1, f.dispatches)
-            // 本轮同一通道的后续命令不再询问。
+            // Subsequent commands on the same channel this round won't ask again.
             assertFalse(f.call().isError)
             assertEquals(1, f.asks.size)
             assertEquals(2, f.dispatches)
-            // 下一轮是新任务：重新询问。
+            // The next round is a new task: ask again.
             f.tasks.endTask(); f.tasks.begin()
             assertFalse(f.call().isError)
             assertEquals(2, f.asks.size)
@@ -247,7 +247,7 @@ class PhoneAndroidShellTest {
             val result = Json.parse(out.text) as Map<*, *>
             assertTrue(out.isError)
             assertEquals("confirmationTimeout", result["errorCode"])
-            assertEquals("用户未回应确认卡；命令没有执行。", result["message"])
+            assertEquals("The user did not respond to the confirmation card; the command was not executed.", result["message"])
             assertEquals(false, result["started"])
             assertEquals(false, result["timedOut"])
             assertEquals(false, result["cancelled"])
@@ -292,7 +292,7 @@ class PhoneAndroidShellTest {
             f.enabled = false
             val out = f.call()
             assertTrue(out.isError)
-            assertTrue(out.text.contains("手机操控已在 DSH 设置里关闭"))
+            assertTrue(out.text.contains("Phone control is turned off in KH Go settings"))
             assertEquals(0, f.executorCalls)
             assertFalse(f.tasks.isActive)
         }

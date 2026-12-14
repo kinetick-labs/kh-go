@@ -182,7 +182,7 @@ internal class PhoneSkillReplaySelections(private val clock: () -> Long) {
             selection.terminal = true
             selection.state = "unknown"
             selection.dispatch = "unknown"
-            selection.reason = "调用期限结束，原物理步骤可能仍在排空；不要重新执行。"
+            selection.reason = "Call deadline ended; the original physical step may still be draining. Do not re-execute."
             selection.outcome = PhoneSkillOutcomes.Outcome.UNKNOWN
             selection.accounting?.outcome = PhoneSkillOutcomes.Outcome.UNKNOWN
         }
@@ -217,12 +217,12 @@ internal class PhoneSkillReplaySelections(private val clock: () -> Long) {
             PhoneSkillOutcomes.Outcome.CANCEL -> "stopped"
             PhoneSkillOutcomes.Outcome.NOT_STARTED -> "handed_back"
         }
-        selection.reason = if (expired) "调用期限在终态冻结前结束，不能提交路线完成结论；请重新观察，不要自动重试。" else when (value) {
-            PhoneSkillOutcomes.Outcome.SUCCESS -> "全部步骤取得有限后置状态证明；不等于外部业务成功。"
-            PhoneSkillOutcomes.Outcome.FAILURE -> "步骤后读明确不满足预期，已停止；不自动重复。"
-            PhoneSkillOutcomes.Outcome.UNKNOWN -> "已开始步骤的结果未完整核对，交回模型；不自动重复。"
-            PhoneSkillOutcomes.Outcome.CANCEL -> "已停止开始后续步骤；不撤销已经发生的效果。"
-            PhoneSkillOutcomes.Outcome.NOT_STARTED -> "路线未取得继续资格，没有开始动作；请重新观察并交回用户或模型。"
+        selection.reason = if (expired) "The call deadline ended before the final state was frozen, so a route-completion conclusion cannot be submitted; please observe again and do not retry automatically." else when (value) {
+            PhoneSkillOutcomes.Outcome.SUCCESS -> "All steps obtained limited post-state proof; this does not mean the external business succeeded."
+            PhoneSkillOutcomes.Outcome.FAILURE -> "The post-step read clearly did not meet expectations; stopped; will not repeat automatically."
+            PhoneSkillOutcomes.Outcome.UNKNOWN -> "The results of started steps have not been fully verified; returning to the model; do not repeat automatically."
+            PhoneSkillOutcomes.Outcome.CANCEL -> "Stopped starting subsequent steps; effects that have already occurred are not undone."
+            PhoneSkillOutcomes.Outcome.NOT_STARTED -> "The route did not obtain permission to continue, so no action was started; observe again and hand back to the user or model."
         }
         value
     }
@@ -232,8 +232,8 @@ internal class PhoneSkillReplaySelections(private val clock: () -> Long) {
             "revision" to selection.request.revision, "state" to selection.state,
             "stepDispatch" to selection.dispatch, "completedSteps" to selection.completed,
             "cancelRequested" to selection.cancelled).also { selection.reason?.let { reason ->
-                it["reason"] = reason + if (selection.accounting?.let { debt -> debt.outcome != null && !debt.settled } == true) " 计数落盘待确认，不会重执行动作。"
-                    else if (selection.accounting?.suggestDisable == true) " 连续失败已达三次，建议停用或重录；未自动停用。" else ""
+                it["reason"] = reason + if (selection.accounting?.let { debt -> debt.outcome != null && !debt.settled } == true) " Count was persisted pending confirmation; the action will not be re-executed."
+                    else if (selection.accounting?.suggestDisable == true) " Three consecutive failures reached; recommend disabling or re-recording; not disabled automatically." else ""
             } }
     }
     companion object {

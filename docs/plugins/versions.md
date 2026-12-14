@@ -8,7 +8,7 @@
 | View format `v` | The view root's `v` (optional) | Style and component language, separate from NA | `1` and `2`; omitted means `1` |
 | `minApp` | `dshGo.minApp` | You, when you need something only newer apps have | unset |
 
-Also declare the DSH versions you support in `package.json` `engines.dsh` (DSH checks it on install).
+Also declare the KH Go versions you support in `package.json` `engines.dsh` (KH Go checks it on install).
 
 ## How v1 evolves
 
@@ -93,9 +93,9 @@ Cards live in the conversation log; a chat opened a year later must still draw. 
 - When you change a card's structure, keep what old fields meant;
 - Don't put expiring things in a card (temporary links, time-limited image URLs).
 
-## DSH versions
+## KH Go versions
 
-| DSH | Status |
+| KH Go | Status |
 |---|---|
 | 0.3.0-rc.1 | Current adaptation baseline: 150 official web slots; new HOCs do not automatically become native app entries; Node requires `^24.22.3 || >=26.13.1` |
 | 0.2.2-rc.1 | Retained legacy-host baseline with 109 catalog entries; HarmonyOS on-device supports toggling bundled plugins only (no on-device install/remove) |

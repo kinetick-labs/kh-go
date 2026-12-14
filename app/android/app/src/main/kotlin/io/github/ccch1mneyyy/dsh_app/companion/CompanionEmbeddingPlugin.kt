@@ -170,7 +170,7 @@ private class CompanionEmbeddingModel(directory: File) : AutoCloseable {
     }
 
     fun encode(text: String, query: Boolean): List<Double> {
-        val input = tokenizer.encode((if (query) "为这个句子生成表示以用于检索相关文章：" else "") + text)
+        val input = tokenizer.encode((if (query) "Generate a representation for this sentence for retrieving related articles:" else "") + text)
         val shape = longArrayOf(1, input.size.toLong())
         val tensors = linkedMapOf<String, OnnxTensor>()
         try {

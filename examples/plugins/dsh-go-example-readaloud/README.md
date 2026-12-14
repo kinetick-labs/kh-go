@@ -17,7 +17,7 @@ The first time it reads, the app asks once whether the plugin may hear you speak
 
 ## Install
 
-Shows only on hosts with the dsh-go bridge (the on-device engine has it). Needs DSH 0.2.1-rc.2 or later and a dsh-go with v1.2.
+Shows only on hosts with the dsh-go bridge (the on-device engine has it). Needs KH Go 0.2.1-rc.2 or later and a dsh-go with v1.2.
 
 ```sh
 dsh plugin --profile web add /absolute/path/to/dsh-go-example-readaloud
@@ -36,4 +36,4 @@ On-device engine: put the folder into the device environment (e.g. `/root/.dsh/d
 
 Tests: `npm test` (the `@dsh-go/plugin-kit` test host). Check: `npm run check -- --load`.
 
-Protocol: [`docs/plugins/voice.md`](../../../docs/plugins/voice.md). MIT © DSH-TUI (ccch1mneyyy).
+Protocol: [`docs/plugins/voice.md`](../../../docs/plugins/voice.md). MIT © KH Go-TUI (ccch1mneyyy).

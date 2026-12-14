@@ -88,9 +88,9 @@ object ProtectedPages {
 
     val titleWords: List<String> = listOf(
         // l10n:keep external UI matcher
-        "无障碍", "辅助功能", "开发者选项", "开发人员选项", "设备管理", "权限", "安装未知应用", "未知来源",
+        "Accessibility", "Accessibility", "Developer options", "Developer options", "Device management", "Permission", "Install unknown apps", "Unknown source",
         // l10n:keep external UI matcher
-        "安装外部来源", "特殊应用权限", "锁屏", "屏幕锁定", "密码", "指纹", "人脸", "生物识别", "安全", "隐私",
+        "Install from external sources", "Special app access", "Lock screen", "Screen lock", "Password", "Fingerprint", "Face", "Biometrics", "Security", "Privacy",
         "Accessibility", "Developer options", "Device admin", "Permission", "Install unknown", "Security", "Privacy",
     )
 

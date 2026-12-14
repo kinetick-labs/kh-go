@@ -26,7 +26,7 @@ class PhoneTargetMatchingBenchmarkTest {
                 UiNode(bounds = frame, children = lists))))
         }
         val read = ModelStep("screen")
-        val collect = ModelStep("collect", "可下滑", args = mapOf("max_pages" to 3, "until" to "B-only"))
+        val collect = ModelStep("collect", "Can swipe down", args = mapOf("max_pages" to 3, "until" to "B-only"))
         val scenario = BenchmarkScenario("repeated-list", page(20 to "A-first"), listOf(
             DeviceTransition("scroll", "results", page(20 to "A-second", 180 to "B-middle")),
             DeviceTransition("scroll", "results", page(180 to "B-only"))), listOf(read, collect))
@@ -36,9 +36,9 @@ class PhoneTargetMatchingBenchmarkTest {
             val output = fixture.core.call(collect.tool, model.request(collect))
             assertFalse(output.text, output.isError)
             // A later public screen can truthfully show B. It must never supply a collected row or until match.
-            val body = output.text.substringBefore("\n\n屏幕 ")
+            val body = output.text.substringBefore("\n\nScreen ")
             assertEquals(listOf("1. A-first", "2. A-second"), body.lineSequence().filter { ". " in it }.toList())
-            assertTrue(body, "读取 2 页" in body)
+            assertTrue(body, "Read 2 pages" in body)
             assertFalse(body, "B-only" in body)
             assertEquals(2, fixture.driver.actions)
             fixture.driver.assertFinished()
@@ -71,7 +71,7 @@ class PhoneTargetMatchingBenchmarkTest {
         assertTrue(result.targets.toString(), result.targets.isEmpty())
         assertEquals(1, result.targetChangeRefusals)
         assertEquals(1, result.callReads)
-        assertTrue(result.output.text, "屏幕 s2" in result.output.text)
+        assertTrue(result.output.text, "Screen s2" in result.output.text)
     }
 
     @Test fun anExactTargetWinsBeforeTheOtherIdenticalRows() {
@@ -139,8 +139,8 @@ class PhoneTargetMatchingBenchmarkTest {
                 val result = checkNotNull(output.nativePlanResult)
                 assertEquals(output.text, PlanOutcome.AMBIGUOUS, result.outcome)
                 assertEquals(matches, result.candidates.size)
-                assertTrue(output.text, checkNotNull(result.screen).contains("屏幕 s3"))
-                assertTrue(output.text, "不完整" in output.text)
+                assertTrue(output.text, checkNotNull(result.screen).contains("Screen s3"))
+                assertTrue(output.text, "Incomplete" in output.text)
             }
         }
     }
@@ -161,7 +161,7 @@ class PhoneTargetMatchingBenchmarkTest {
                 assertEquals(PlanOutcome.STOPPED, output.nativePlanResult?.outcome)
                 assertTrue(output.text, output.isError)
                 assertTrue(checkNotNull(output.nativePlanResult).steps.single().completed)
-                assertTrue(output.text, "尚不能确认计划完成" in output.text)
+                assertTrue(output.text, "Cannot yet confirm the plan is complete" in output.text)
             }
         }
     }
@@ -204,7 +204,7 @@ internal object PhoneTargetMatchingBenchmark {
             "scenario" to name, "is_error" to output.isError,
             "outcome" to output.nativePlanResult?.outcome?.wire,
             "target_change_refusals" to targetChangeRefusals,
-            "changed_word_in_public_result" to ("变了" in output.text),
+            "changed_word_in_public_result" to ("Changed" in output.text),
             "core_call_capture_count" to callReads,
             "fixture_capture_count" to reads, "fixture_actions" to actions,
             "fixture_wait_ms" to waitMs, "fixture_elapsed_ms" to elapsedMs,

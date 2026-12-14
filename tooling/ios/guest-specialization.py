@@ -83,8 +83,8 @@ EDITS = {'runtime/ohos/process/index.mjs': (('  get temporaryRoot() { return thi
                                       'const filesystem = executionFilesystem(roots, policy, '
                                       'workerData.iosGuestTemporaryRoot ? [{ mountPoint: "/tmp", root: '
                                       'workerData.iosGuestTemporaryRoot }] : []);')),
- 'runtime/ohos/process/runtime.mjs': (('    if (policy.mode !== \'read-only\' && policy.mode !== \'workspace-write\') throw new Error(\'非法的受限运行模式\');',
-                                        '    if (policy.mode !== \'read-only\' && policy.mode !== \'workspace-write\' && !(policy.mode === \'danger-full-access\' && this.#guest)) throw new Error(\'非法的受限运行模式\');'),
+ 'runtime/ohos/process/runtime.mjs': (('    if (policy.mode!== \'read-only\' && policy.mode!== \'workspace-write\') throw new Error(\'invalid restricted run mode\');',
+                                        '    if (policy.mode!== \'read-only\' && policy.mode!== \'workspace-write\' &&!(policy.mode === \'danger-full-access\' && this.#guest)) throw new Error(\'Invalid restricted run mode\');'),
                                        ('  #createOwnedGitServer;',
                                        '  #createOwnedGitServer;\n'
                                        '  #guest;\n'
@@ -150,9 +150,9 @@ EDITS = {'runtime/ohos/process/index.mjs': (('  get temporaryRoot() { return thi
                                        'return; }\n'
                                        '            if (message.failure)'),
                                       ('            if (!state.outcome && !state.failure && !state.stopped) '
-                                       'state.failure = new Error(`虚拟进程 worker 未报告结果，退出码 ${exitCode}`);',
+                                       'state.failure = new Error(`Virtual process worker did not report a result, exit code ${exitCode}`);',
                                        '            if (!state.outcome && !state.failure && !state.stopped && '
-                                       '!state.guestRoute) state.failure = new Error(`虚拟进程 worker 未报告结果，退出码 '
+                                       '!state.guestRoute) state.failure = new Error(`Virtual process worker did not report a result, exit code '
                                        '${exitCode}`);'),
                                       ('      const observations = await Promise.allSettled(handles.map(handle => '
                                        'handle.waitForExit()));',
@@ -191,10 +191,10 @@ EDITS = {'runtime/ohos/process/index.mjs': (('  get temporaryRoot() { return thi
                                                            ('import z from "@deepseek-ai/schemastery";',
                                                            'const guestDescription = metadata => '
                                                            "globalThis[Symbol.for('dsh.go.ios.guest.owner')]?.description?.(metadata) "
-                                                           "?? '可选 Linux 环境尚未启用。';\n"
+                                                           "?? 'Optional Linux environment is not enabled yet.';\n"
                                                            'import z from "@deepseek-ai/schemastery";'),
-                                                          ('。没有系统进程、PTY、Python 或 WASM；',
-                                                           '。当前虚拟 shell 本身没有系统进程、PTY、Python 或 WASM；'),
+                                                          ('. No system process, PTY, Python, or WASM;',
+                                                           '. The current virtual shell itself has no system processes, PTY, Python, or WASM;'),
                                                           (' + ohos;',
                                                            " + (ohos ? (guestMetadata ? '' : ohos + '\\n') + "
                                                            "guestDescription(guestMetadata) : "

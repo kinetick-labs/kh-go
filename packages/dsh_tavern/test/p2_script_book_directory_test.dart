@@ -9,7 +9,7 @@ import 'p2_script_test_support.dart';
 void main() {
   test('book directory, identity and deletion follow authoritative resources', () async {
     final h = await ScriptFixture.open();
-    final character = await h.card('目录台');
+    final character = await h.card('Directory panel');
     final chat = await h.engine.createChat(character);
     await h.engine.putLorebook('existing', {'name': 'Shared', 'entries': <String, Object?>{}});
     final folder = Directory('${h.root.path}/lorebooks');

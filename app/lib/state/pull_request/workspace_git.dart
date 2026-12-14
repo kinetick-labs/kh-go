@@ -1,5 +1,5 @@
 // Which branch of which GitHub repository a conversation's workspace has checked
-// out, read from its `.git` through the Host's workspace files (the reads the 文件
+// out, read from its `.git` through the Host's workspace files (the reads the Files
 // tab makes), so every host answers without git on its PATH or a bridge route:
 //
 //   <dir>/.git/HEAD        ref: refs/heads/<branch>     (detached: no PR, unless a

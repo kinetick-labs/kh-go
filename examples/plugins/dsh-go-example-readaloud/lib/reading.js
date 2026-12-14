@@ -35,7 +35,7 @@ export function createReadings({ now = () => Date.now(), lead = 150 } = {}) {
   }
 
   return {
-    /** A tap on 朗读: the reply's text becomes the next reading; null when there is nothing to read. */
+    /** A tap on Read aloud: the reply's text becomes the next reading; null when there is nothing to read. */
     begin(scope, message) {
       const text = plainText(message)
       if (!text) return null

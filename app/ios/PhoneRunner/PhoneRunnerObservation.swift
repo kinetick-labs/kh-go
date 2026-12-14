@@ -57,16 +57,16 @@ enum PhoneRunnerObservationError: Error, Equatable {
   var message: String {
     switch self {
     case .invalid: return "手机动作缺少有效的原生调用上下文，没有继续操作。"
-    case .expired: return "手机动作已过期，已停止后续操作；若已有动作开始，请核对屏幕，不要自动重试。"
-    case .cancelled: return "手机调用连接已结束，已停止后续操作；已进入 XCTest 的动作结果仍需核对。"
-    case .stale: return "这个屏幕号已过期或已使用；请重新 screen，不要猜编号或重试旧动作。"
-    case .changed: return "屏幕像素已变化，已停止后续输入；请重新 screen 并核对屏幕。"
-    case .app: return "无法核实同一个前台应用，已停止后续输入；请核对屏幕。"
-    case .controller: return "当前是控制 App 的界面，没有向它派发手机输入；请回到目标应用。"
-    case .route: return "当前应用只允许 CoreDevice 路线，没有通过 XCTest 操作。"
-    case .orientation: return "设备方向未知或已变化，已停止后续输入；请重新 screen。"
-    case .image: return "屏幕图片无法完整核对，已停止后续操作。"
-    case .output: return "手机读屏结果超过返回上限，已停止后续操作；没有截断结果，请缩小读取范围后重新发起。"
+    case .expired: return "The phone action has expired and subsequent operations were stopped; if an action has already started, verify the screen and do not retry automatically."
+    case .cancelled: return "The phone call connection has ended, and subsequent operations have stopped; action results already submitted to XCTest still need verification."
+    case .stale: return "This screen number is expired or already used; run screen again, and do not guess numbers or retry old actions."
+    case .changed: return "Screen pixels have changed; further input has stopped. Please screen again and verify the screen."
+    case .app: return "Could not verify the same foreground app; subsequent input stopped; please check the screen."
+    case .controller: return "This is currently the app-control UI; no phone input was dispatched to it. Please return to the target app."
+    case .route: return "The current app only allows the CoreDevice route; no operation was performed through XCTest."
+    case .orientation: return "Device orientation is unknown or has changed; further input has stopped; please screen again."
+    case .image: return "The screen image could not be fully verified; subsequent operations were stopped."
+    case .output: return "Phone screen-reading result exceeds the return limit; further operations stopped; the result was not truncated. Narrow the reading scope and try again."
     }
   }
 }
@@ -80,7 +80,7 @@ enum PhoneRunnerOutputBudget {
 
   static func validate(_ result: [String: Any]) throws {
     let text = result["text"] as? String ?? ""
-    let warning = (result["warning"] as? String).map { "\n（注意：\($0)）" } ?? ""
+    let warning = (result["warning"] as? String).map { "\n(Note: \($0))" } ?? ""
     guard text.utf8.count <= textBytes, warning.utf8.count <= textBytes - text.utf8.count else {
       throw PhoneRunnerObservationError.output
     }
@@ -183,7 +183,7 @@ enum PhoneRunnerTextRules {
   /// Conservative hints only. No match is not a claim that a field is safe.
   static func hasSensitiveHint(_ text: String) -> Bool {
     let lower = text.lowercased()
-    let words = ["密码", "口令", "验证码", "动态码", "安全码", "校验码", "一次性", "支付", "付款", "银行卡", "卡号",
+    let words = ["Password", "Passcode", "Verification code", "Dynamic code", "Security code", "Check code", "One-time", "Pay", "Pay", "Bank card", "Card number",
       "password", "passcode", "verification code", "one-time code", "one time code", "security code",
       "two-factor", "card number", "payment", "autofill", "auto-fill", "passkey", "keychain"]
     return words.contains(where: lower.contains)

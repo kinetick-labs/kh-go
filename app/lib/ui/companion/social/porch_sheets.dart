@@ -39,7 +39,7 @@ void openNeighborIsland(BuildContext context, SocialCard card) {
   );
 }
 
-// ── 收拾行囊 ──────────────────────────────────────────────────────────────────
+// ── Pack your bags ──────────────────────────────────────────────────────────
 
 /// Packing for a visit to [neighbor]; resolves once she has left, or the
 /// sheet was put away.
@@ -230,7 +230,7 @@ class _GiftChoice extends StatelessWidget {
   }
 }
 
-// ── 结契 ──────────────────────────────────────────────────────────────────────
+// ── Pact ──────────────────────────────────────────────────────────────────────
 
 Future<void> showPairSheet(BuildContext context, {bool scan = false}) =>
     showAppSheet<void>(context, isScrollControlled: true, builder: (_) => _PairSheet(scan: scan));
@@ -681,7 +681,7 @@ class _Paired extends StatelessWidget {
   }
 }
 
-// ── 邻居 ──────────────────────────────────────────────────────────────────────
+// ── Neighbors ──────────────────────────────────────────────────────────────────────
 
 Future<void> showNeighborSheet(BuildContext context, SocialNeighbor neighbor) =>
     showAppSheet<void>(context, isScrollControlled: true, builder: (_) => _NeighborSheet(fishId: neighbor.card.fishId));
@@ -793,7 +793,7 @@ class _NeighborSheet extends ConsumerWidget {
   }
 }
 
-// ── 串门节奏 ──────────────────────────────────────────────────────────────────
+// ── Visiting rhythm ────────────────────────────────────────────────────────────
 
 String visitPaceLabel(L10n l10n, SocialPace pace) => switch (pace.pace) {
   VisitPace.manual => l10n.porchPaceManual,

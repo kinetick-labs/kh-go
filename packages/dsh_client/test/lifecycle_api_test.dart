@@ -239,7 +239,7 @@ void main() {
     for (final seq in [-1, 9007199254740992]) {
       await expectLater(client.getLifecycleResult(session, seq), throwsArgumentError);
     }
-    await expectLater(client.acknowledgeLifecycleUnknown('中' * 3000, userConfirmed: true), throwsArgumentError);
+    await expectLater(client.acknowledgeLifecycleUnknown('middle' * 3000, userConfirmed: true), throwsArgumentError);
     expect(requests, isEmpty);
   });
 

@@ -24,7 +24,7 @@ import '../workshop/support.dart' show workshopPng, workshopUnzip, workshopZip;
 import 'workshop_state_support.dart' show StateClient, StatePackages, stateSettled, stateSignal;
 
 const _source = WorkshopPublishSource(kind: 'pet', localId: 'user-cat', name: 'Cat');
-WorkshopPublicationInput _input() => WorkshopPublicationInput(id: 'cat', titleZh: '小猫', titleEn: 'Cat',
+WorkshopPublicationInput _input() => WorkshopPublicationInput(id: 'cat', titleZh: 'Little Cat', titleEn: 'Cat',
   author: 'Author', license: 'CC0-1.0', source: 'https://source.example/cat');
 
 class _Pets extends PetLibrary {
@@ -458,9 +458,9 @@ void main() {
         'schema': 1,
         'id': 'cobalt-codex',
         'name': 'Cobalt Codex',
-        'title': {'zh': '钴蓝手稿', 'en': 'Cobalt Codex'},
-        'description': '纸墨风阅读主题，带清晰的代码块与浅深双色。',
-        'tags': ['纸墨', '钴蓝', '极简'],
+        'title': {'zh': 'Cobalt Blue Manuscript', 'en': 'Cobalt Codex'},
+        'description': 'Paper-ink reading theme with clear code blocks and light/dark dual colors.',
+        'tags': ['Paper Ink', 'Cobalt Blue', 'Minimal'],
         'author': 'Studio',
         'license': 'MIT',
         'source': 'https://example.com/cobalt',
@@ -473,12 +473,12 @@ void main() {
       final localSource = sources.values.singleWhere((s) => s.kind == 'theme');
       final localInput = localSource.initialInput();
       expect(localInput.id, 'cobalt-codex');
-      expect(localInput.titleZh, '钴蓝手稿');
+      expect(localInput.titleZh, 'Cobalt Blue Manuscript');
       expect(localInput.titleEn, 'Cobalt Codex');
-      expect(localInput.description, '纸墨风阅读主题，带清晰的代码块与浅深双色。');
-      expect(localInput.tags, ['纸墨', '钴蓝', '极简']);
+      expect(localInput.description, 'Paper-ink reading theme with clear code blocks and light/dark dual colors.');
+      expect(localInput.tags, ['Paper Ink', 'Cobalt Blue', 'Minimal']);
       expect(localInput.category, 'minimal');
-      expect(localSource.recommendedTags, containsAll(['纸墨', '衬线']));
+      expect(localSource.recommendedTags, containsAll(['Paper Ink', 'Serif']));
 
       // Picked theme ZIP also prefills all fields and infers retro category for mono terminal theme.
       final retroZip = workshopZip(root, {
@@ -486,21 +486,21 @@ void main() {
           'schema': 1,
           'id': 'crt-terminal',
           'name': 'CRT Terminal',
-          'title': {'zh': '复古终端', 'en': 'CRT Terminal'},
-          'description': '绿色荧光复古终端主题',
-          'tags': ['终端', '复古'],
+          'title': {'zh': 'Retro terminal', 'en': 'CRT Terminal'},
+          'description': 'Green phosphor retro terminal theme',
+          'tags': ['Terminal', 'Retro'],
           'surfaces': {'preset': 'flat'},
           'typography': {'uiFont': 'mono'},
         })),
       });
       final zipSource = await container.read(workshopFileStagerProvider)(retroZip);
       final zipInput = zipSource.initialInput();
-      expect(zipInput.titleZh, '复古终端');
+      expect(zipInput.titleZh, 'Retro terminal');
       expect(zipInput.titleEn, 'CRT Terminal');
-      expect(zipInput.description, '绿色荧光复古终端主题');
-      expect(zipInput.tags, ['终端', '复古']);
+      expect(zipInput.description, 'Green phosphor retro terminal theme');
+      expect(zipInput.tags, ['Terminal', 'Retro']);
       expect(zipInput.category, 'retro');
-      expect(zipSource.recommendedTags, contains('等宽'));
+      expect(zipSource.recommendedTags, contains('Monospace'));
     } finally {
       messenger.setMockMethodCallHandler(paths, null);
       container.dispose();

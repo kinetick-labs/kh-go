@@ -70,7 +70,7 @@ export '../../state/drawer_view_state.dart' show SessionDay, sessionDayOf;
 export 'drawer/drawer_destination.dart';
 export 'drawer/session_tile.dart' show SessionTile;
 
-/// Display title for a session: DSH's generated title (a generation
+/// Display title for a session: KH Go's generated title (a generation
 /// request's header left out), else a neutral fallback.
 String sessionTitle(SessionSummary s) {
   final t = s.title?.trim();
@@ -83,10 +83,10 @@ Color sessionSelectionColor(BuildContext context) {
   return scheme.primary.withValues(alpha: scheme.brightness == Brightness.dark ? 0.18 : 0.09);
 }
 
-/// The sessions drawer: brand and "新对话" on top, search, the workspace
+/// The sessions drawer: brand and "New chat" on top, search, the workspace
 /// switcher with the list's options, the status filters, the active host's
 /// conversations (pinned, folders, then by day), and an identity bar at the
-/// bottom (the host, 网页版, 设置). In multi-select the brand row and the
+/// bottom (the host, Web Version, Settings). In multi-select the brand row and the
 /// identity bar give way to the selection header and its action bar.
 class SessionsDrawer extends ConsumerWidget {
   const SessionsDrawer({
@@ -157,8 +157,8 @@ class SessionsDrawer extends ConsumerWidget {
     // read-only list it is keeping on screen meanwhile.
     final switcher =
         ref.watch(workspacesProvider.select((s) => s.ready)) || ref.watch(drawerScopeProvider)?.readOnly == true;
-    // 精简模式: her row goes with her room, and 模式 with the last mode besides 工作
-    // (网页界面 is still in 设置 › 界面).
+    // Lite mode: her row goes with her room, and Mode with the last mode besides Work
+    // (Web interface is still in Settings › Interface).
     final companion = ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.companion)));
     final modes = ref.watch(slimModeProvider.select((s) => s.modes.length > 1));
     final top = <Widget>[
@@ -183,9 +183,9 @@ class SessionsDrawer extends ConsumerWidget {
                           child: FittedBox(fit: BoxFit.scaleDown, child: DrawerTopLine()),
                         ),
                       ),
-                      // 模式 (网页界面 is in it), quietly: the one solid element stays 新对话.
+                      // Modes (Web UI is in it), quietly: the one solid element stays New chat.
                       if (modes) ...[const ModeKey(), const SizedBox(width: 8)],
-                      // When even the lockup's room is not enough, 新对话
+                      // When even the lockup's room is not enough, New chat
                       // keeps its glyph and lets its words go.
                       NewChatButton(
                         onTap: newChat,
@@ -216,7 +216,7 @@ class SessionsDrawer extends ConsumerWidget {
         onClose: onClose,
         trailing: switcher ? null : _ViewOptionsKey(onClose: onClose, besideSearch: true),
       ),
-      // 伙伴小屋 has a fixed place here, whatever list or host is showing.
+      // Companion room has a fixed place here, whatever list or host is showing.
       if (companion)
         CompanionDrawerRow(
           onTap: () {
@@ -377,7 +377,7 @@ class _RenderReportHeight extends RenderProxyBox {
   }
 }
 
-/// "新对话": the drawer's one solid primary element, a 36dp pill.
+/// "New chat": the drawer's one solid primary element, a 36dp pill.
 class NewChatButton extends StatelessWidget {
   const NewChatButton({super.key, required this.onTap, this.compact = false});
 
@@ -448,7 +448,7 @@ class NewChatButton extends StatelessWidget {
   }
 }
 
-/// 「对话列表」 options at the end of the workspace row, its circle on the 10
+///  "Conversation list"  options at the end of the workspace row, its circle on the 10
 /// line; only while there are conversations to organise.
 class _ViewOptionsKey extends ConsumerWidget {
   const _ViewOptionsKey({required this.onClose, this.besideSearch = false});
@@ -981,7 +981,7 @@ class _RemoteEmptyState extends ConsumerWidget {
 }
 
 /// The drawer's footer: the host icon opens its details; the name and dropdown
-/// switch hosts. 全部功能 and 设置 follow as two equal round buttons.
+/// switch hosts. All features and Settings follow as two equal round buttons.
 class IdentityBar extends ConsumerWidget {
   const IdentityBar({
     super.key,
@@ -997,8 +997,8 @@ class IdentityBar extends ConsumerWidget {
   /// Local hosts have engine details, not a remote network path.
   final VoidCallback? onLocalDetails;
 
-  /// 全部功能: what there is to do now. (网页版 is in 全部功能, in 设置 ›
-  /// 界面 and in 模式.)
+  /// All features: what there is to do now. (Web version is in All features, in Settings ›
+  /// UI and in mode.)
   final VoidCallback onFeatures;
   final VoidCallback onSettings;
 

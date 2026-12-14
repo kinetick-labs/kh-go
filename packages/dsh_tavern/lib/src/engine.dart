@@ -1042,7 +1042,7 @@ class TavernEngine implements Tavern, TavernSPresetLogApi, TavernSPresetPageLife
         // This query never owns a turn and never publishes its computed state.
         final record = await _record(characterId);
         if (record == null) {
-          throw const TavernImportError('角色不存在。');
+          throw const TavernImportError('Role does not exist.');
         }
         final data = _effectiveCard(record.card.data, settings);
         final rawPreset = _map(settings['preset']);
@@ -1355,7 +1355,7 @@ class TavernEngine implements Tavern, TavernSPresetLogApi, TavernSPresetPageLife
       if (_deletingCharacters.contains(characterId)) throw StateError('Character deletion is running.');
       final gameplayAdmission = _captureGameplayAdmission(this, characterId: characterId, settings: const {});
       final record = await _record(characterId);
-      if (record == null) throw const TavernImportError('角色不存在。');
+      if (record == null) throw const TavernImportError('Role does not exist.');
       if (_deletingCharacters.contains(characterId)) throw StateError('Character deletion is running.');
       if (_globalPresetUpdate || _deletingPresets.contains(_resolvePreset().selection.effectivePresetId)) {
         throw StateError('Preset selection is changing.');
@@ -1587,7 +1587,7 @@ class TavernEngine implements Tavern, TavernSPresetLogApi, TavernSPresetPageLife
         _requireBookId(entry.value);
       }
       if (_deletingCharacters.contains(characterId)) throw StateError('Character deletion is running.');
-      if (await _record(characterId) == null) throw const TavernImportError('角色不存在。');
+      if (await _record(characterId) == null) throw const TavernImportError('Role does not exist.');
       if (_deletingCharacters.contains(characterId)) throw StateError('Character deletion is running.');
       profile?.mark('resources');
       final extraNotices = <String>[];
@@ -1595,7 +1595,7 @@ class TavernEngine implements Tavern, TavernSPresetLogApi, TavernSPresetPageLife
         final metadata = _map(document.header['chat_metadata']);
         final name = metadata['world_info'];
         if (name is String && name.isNotEmpty && !mapping.containsKey(name)) {
-          extraNotices.add('${document.fileName}:${document.headerLineNumber}: 世界书“$name”没有本地映射；保留名称，暂不执行该绑定。');
+          extraNotices.add('${document.fileName}:${document.headerLineNumber}: World book "$name" has no local mapping; the name is kept, and this binding is not applied for now.');
         }
       }
       final plan = await _chatCodec.prepareBatchAsync(documents);
@@ -1620,7 +1620,7 @@ class TavernEngine implements Tavern, TavernSPresetLogApi, TavernSPresetPageLife
           ? commit()
           : await _bookOperation(() async {
               for (final id in mapping.values.toSet()) {
-                if (await _readBookNow(id) == null) throw const TavernImportError('映射的世界书不存在。');
+                if (await _readBookNow(id) == null) throw const TavernImportError('The mapped world book does not exist.');
               }
               return commit();
             });
@@ -2329,7 +2329,7 @@ class TavernEngine implements Tavern, TavernSPresetLogApi, TavernSPresetPageLife
           inheritedName ??
           (suppliedName is String && suppliedName.trim().isNotEmpty
               ? suppliedName
-              : (chatId == null ? '默认预设' : '对话预设'));
+              : (chatId == null ? 'Default preset' : 'Conversation preset'));
       if (envelope != null) envelope['preset'] = {..._map(envelope['preset']), 'data': _copy(value)};
       id = _store.createPreset(name: name, sourceText: jsonEncode(value), raw: value, envelope: envelope).id;
     }
@@ -2647,7 +2647,7 @@ class TavernEngine implements Tavern, TavernSPresetLogApi, TavernSPresetPageLife
     final groupNames = group == null ? null : await _groups.captureNames(group);
     job.profile?.mark('resources');
     if (!current()) return TavernDisplayResult(text: job.text, superseded: true);
-    if (record == null && group == null) throw const TavernImportError('角色不存在。');
+    if (record == null && group == null) throw const TavernImportError('Role does not exist.');
     if (!_gameplayResourcesCurrent(this, gameplayCapture)) {
       return TavernDisplayResult(text: job.text, superseded: true);
     }
@@ -2893,7 +2893,7 @@ class TavernEngine implements Tavern, TavernSPresetLogApi, TavernSPresetPageLife
         return _bookOperation(() async {
           _authoringAuthority.checkWritable('lorebook:$assetId');
           final raw = await _readBookNow(assetId);
-          if (raw == null) throw const TavernImportError('世界书不存在。');
+          if (raw == null) throw const TavernImportError('World book does not exist.');
           final book = WorldInfoBook.fromJson(id: assetId, source: WorldInfoSource.global, json: raw);
           final diagnostics = await _checkWorldBookRegex(book);
           final report = await assessImportAsync(
@@ -2998,7 +2998,7 @@ class TavernEngine implements Tavern, TavernSPresetLogApi, TavernSPresetPageLife
             path: r'$.data.character_book',
             status: TavernRegexCompatibility.skipped,
             code: 'invalid-world-book',
-            message: '内嵌世界书结构无法解析，原始数据保留；无法完成关键词试编译。',
+            message: 'The embedded world book structure cannot be parsed; raw data is preserved; keyword trial compilation cannot be completed.',
           ),
         );
       }
@@ -3013,7 +3013,7 @@ class TavernEngine implements Tavern, TavernSPresetLogApi, TavernSPresetPageLife
           ? const RegexCompileResult(
               status: RegexCompileStatus.skipped,
               code: 'runtime-check',
-              message: '关键词依赖运行时宏，导入不展开；实际使用时再受控检查。',
+              message: 'Keywords depend on runtime macros and are not expanded on import; they are checked under control when actually used.',
             )
           : await _keywordWorker.compile(input.pattern, dialect: input.dialect, caseSensitive: input.caseSensitive);
       result.add(
@@ -3084,9 +3084,9 @@ class TavernEngine implements Tavern, TavernSPresetLogApi, TavernSPresetPageLife
       }
       parsed = WorldInfoBook.fromJson(id: 'import', source: WorldInfoSource.global, json: raw);
     } on FormatException {
-      throw const TavernImportError('世界书JSON格式无效。');
+      throw const TavernImportError('World book JSON format is invalid.');
     } on JsonUnsupportedObjectError {
-      throw const TavernImportError('世界书只能包含合法JSON数值。');
+      throw const TavernImportError('World book can only contain valid JSON numbers.');
     }
     final diagnostics = await _checkWorldBookRegex(parsed);
     final report = await assessImportAsync(
@@ -3301,7 +3301,7 @@ class TavernEngine implements Tavern, TavernSPresetLogApi, TavernSPresetPageLife
   @override
   Future<String> exportLorebook(String id) => _operation(() async {
     final raw = await _readBook(id);
-    if (raw == null) throw const TavernImportError('世界书不存在。');
+    if (raw == null) throw const TavernImportError('World book does not exist.');
     return jsonEncode(raw);
   });
 
@@ -3403,7 +3403,7 @@ class TavernEngine implements Tavern, TavernSPresetLogApi, TavernSPresetPageLife
         () => _libraryOperation(
           () => _presetOperation(() async {
             if (_deletingCharacters.contains(characterId) || await _record(characterId) == null) {
-              throw const TavernImportError('角色不存在或正在删除。');
+              throw const TavernImportError('The character does not exist or is being deleted.');
             }
             await _setSettingsCaptured({
               'characterLorebooks': {characterId: captured},
@@ -3417,7 +3417,7 @@ class TavernEngine implements Tavern, TavernSPresetLogApi, TavernSPresetPageLife
         () => _personaOperation(
           () => _presetOperation(() async {
             if (_deletingPersonas.contains(personaId) || _personas.get(personaId) == null) {
-              throw const TavernImportError('人设不存在或正在删除。');
+              throw const TavernImportError('The persona does not exist or is being deleted.');
             }
             await _setSettingsCaptured({
               'personaLorebooks': {personaId: captured},
@@ -3740,7 +3740,7 @@ class TavernEngine implements Tavern, TavernSPresetLogApi, TavernSPresetPageLife
         deferResourceErrors: true,
       );
       final record = actorId == null ? null : await _record(actorId);
-      if (record == null && group == null) throw const TavernImportError('角色不存在。');
+      if (record == null && group == null) throw const TavernImportError('Role does not exist.');
       final groupNames = group == null ? null : await _groups.captureNames(group);
       final data = record?.card.data ?? <String, Object?>{'name': target.message.speaker};
       final selectedHistory = _historyTo(chatId, chat.currentLeafId);
@@ -4053,7 +4053,7 @@ class TavernEngine implements Tavern, TavernSPresetLogApi, TavernSPresetPageLife
     final names = groupView == null && group != null ? await _groups.captureNames(group) : null;
     final record = actor ?? host ?? await _record(chat.characterId);
     if (record == null) {
-      throw const TavernImportError('角色不存在。');
+      throw const TavernImportError('Role does not exist.');
     }
     final leaf = chat.currentLeafId;
     final metadata = _chatCodec.metadataForNode(_store, chatId);
@@ -4461,7 +4461,7 @@ class TavernEngine implements Tavern, TavernSPresetLogApi, TavernSPresetPageLife
           ? await turn.cancellation.wait(_trackOperation(_record(turn.actorId)))
           : turn.groupView!.cards[turn.actorId];
       turn.profile?.recordElapsed('prepare_resources', resourcesAt!);
-      if (record == null) throw const TavernImportError('角色不存在。');
+      if (record == null) throw const TavernImportError('Role does not exist.');
       final prepareContextAt = turn.profile?.now;
       turn.cancellation.check();
       _requireOrdinaryOwnership(this, turn, StoredToolPhase.native);

@@ -1,4 +1,4 @@
-// Notices from the DeepSeek account the Host is signed in to (DSH 0.3
+// Notices from the DeepSeek account the Host is signed in to (KH Go 0.3
 // account notifications): fetched at the pace the server asks, shown one at
 // a time, and their display, button press or dismissal reported once.
 

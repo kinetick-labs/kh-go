@@ -106,31 +106,31 @@ void main() {
         'ordinary_day',
         'LEFT{{timeDiff::2024-01-02T00:00:00Z::2024-01-01T00:00:00Z}}RIGHT',
         'LEFTin a dayRIGHT',
-        'LEFT1 天后RIGHT',
+        'LEFT1 day laterRIGHT',
       ),
       (
         'upper_previous_month_control',
         'LEFT{{timeDiff::+275760-08-31T03:00:00Z::+275760-08-31T00:00:00Z}}RIGHT',
         'LEFTin 3 hoursRIGHT',
-        'LEFT3 小时后RIGHT',
+        'LEFT3 hours laterRIGHT',
       ),
       (
         'upper_first_day_of_month',
         'LEFT{{timeDiff::+275760-09-01T03:00:00Z::+275760-09-01T00:00:00Z}}RIGHT',
         'LEFTin 3 hoursRIGHT',
-        'LEFT3 小时后RIGHT',
+        'LEFT3 hours laterRIGHT',
       ),
       (
         'upper_valid_day_core',
         'LEFT{{timeDiff::+275760-09-12T00:00:00Z::+275760-09-11T00:00:00Z}}RIGHT',
         'LEFTin a dayRIGHT',
-        'LEFT1 天后RIGHT',
+        'LEFT1 day laterRIGHT',
       ),
       (
         'upper_exact_endpoint',
         'LEFT{{timeDiff::+275760-09-13T00:00:00Z::+275760-09-12T21:00:00Z}}RIGHT',
         'LEFTin 3 hoursRIGHT',
-        'LEFT3 小时后RIGHT',
+        'LEFT3 hours laterRIGHT',
       ),
       (
         'upper_one_millisecond_outside',
@@ -142,7 +142,7 @@ void main() {
         'lower_first_day_control',
         'LEFT{{timeDiff::-271821-04-20T03:00:00Z::-271821-04-20T00:00:00Z}}RIGHT',
         'LEFTin 3 hoursRIGHT',
-        'LEFT3 小时后RIGHT',
+        'LEFT3 hours laterRIGHT',
       ),
       (
         'lower_one_millisecond_outside',
@@ -154,7 +154,7 @@ void main() {
         'lower_valid_offset_endpoint',
         'LEFT{{timeDiff::-271821-04-20T01:00:00+01:00::-271821-04-20T00:00:00Z}}RIGHT',
         'LEFTa few seconds agoRIGHT',
-        'LEFT几秒前RIGHT',
+        'LEFTa few seconds agoRIGHT',
       ),
       (
         'lower_offset_crosses_limit',
@@ -166,7 +166,7 @@ void main() {
         'upper_valid_numeric_offset',
         'LEFT{{timeDiff::+275760-09-12T22:00:00-01:00::+275760-09-12T21:00:00Z}}RIGHT',
         'LEFTin 2 hoursRIGHT',
-        'LEFT2 小时后RIGHT',
+        'LEFT2 hours laterRIGHT',
       ),
       (
         'upper_offset_crosses_limit',
@@ -190,7 +190,7 @@ void main() {
         'upper_valid_24_hour_rollover',
         'LEFT{{timeDiff::+275760-09-12T24:00:00Z::+275760-09-12T21:00:00Z}}RIGHT',
         'LEFTin 3 hoursRIGHT',
-        'LEFT3 小时后RIGHT',
+        'LEFT3 hours laterRIGHT',
       ),
       (
         'upper_invalid_24_hour_rollover',
@@ -220,7 +220,7 @@ void main() {
         'ordinary_leap_calendar_control',
         'LEFT{{timeDiff::2000-02-29T03:00:00Z::2000-02-29T00:00:00Z}}RIGHT',
         'LEFTin 3 hoursRIGHT',
-        'LEFT3 小时后RIGHT',
+        'LEFT3 hours laterRIGHT',
       ),
     ];
     const modern = MacroEngine();

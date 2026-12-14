@@ -28,7 +28,7 @@ void main() {
       final social = FakeSocialController(sampleSocialState());
       await tester.pumpWidget(
         testApp(
-          const Scaffold(body: PorchPage(herName: '鲸鱼娘')),
+          const Scaffold(body: PorchPage(herName: 'Whale Girl')),
           overrides: [
             companionSocialProvider.overrideWith(() => social),
             oceanPulseProvider.overrideWith((ref) => Stream.value(const OceanPulse(online: 3, today: 12))),
@@ -51,7 +51,7 @@ void main() {
       expect(find.text(placeholder), findsOneWidget);
       await openEditor(tester, placeholder);
       expect(tester.widget<TextField>(find.byType(TextField).last).controller!.text, isEmpty);
-      final replacement = tags ? '编织' : '欢迎来喝茶。';
+      final replacement = tags ? 'Weave' : 'Welcome to have tea.';
       await tester.enterText(find.byType(TextField).last, replacement);
       await saveEdit(tester);
       expect(social.calls.where((call) => call == 'publish'), hasLength(2));

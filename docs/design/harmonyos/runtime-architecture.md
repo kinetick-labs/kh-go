@@ -52,7 +52,7 @@ All paths originate from the same `ApplicationContext` (not mixed from `path_pro
 | Managed skills directory | `<guestRoot>/root/.dsh/skills/<name>` |
 | Diagnostics Markdown | `<DSH_HOME>/dsh-app/diagnostics.md` |
 
-- **Single-archive ZIP32 contract**: inner entries are ordered lexicographically, the first member is the Stored `manifest.json`, and the remaining `files/<path>` entries are Deflate. Directory members, encryption, comments, extra fields, data descriptors, ZIP64, and multi-volume are forbidden. The installer verifies size/SHA256/CRC and the ELF prohibition file by file (legitimate `.node.js` is not falsely rejected), and skips decompression for unchanged files; updating the runtime tree is forbidden while Node is active or has been consumed. The six required entry points (DSH bin, `preload`, `process`, `sandbox`, `lifecycle`, `capabilities`) are forcibly verified before startup.
+- **Single-archive ZIP32 contract**: inner entries are ordered lexicographically, the first member is the Stored `manifest.json`, and the remaining `files/<path>` entries are Deflate. Directory members, encryption, comments, extra fields, data descriptors, ZIP64, and multi-volume are forbidden. The installer verifies size/SHA256/CRC and the ELF prohibition file by file (legitimate `.node.js` is not falsely rejected), and skips decompression for unchanged files; updating the runtime tree is forbidden while Node is active or has been consumed. The six required entry points (KH Go bin, `preload`, `process`, `sandbox`, `lifecycle`, `capabilities`) are forcibly verified before startup.
 
 ## 4. Managed Skill Installation (`dsh/runtime.installManagedSkill`)
 

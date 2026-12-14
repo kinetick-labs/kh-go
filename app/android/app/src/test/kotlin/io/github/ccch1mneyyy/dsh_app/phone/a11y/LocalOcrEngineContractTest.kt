@@ -16,7 +16,7 @@ class LocalOcrEngineContractTest {
     }
 
     @Test fun disabledHasTheAgreedExplicitMessageAndIsNotNotRequested() {
-        assertEquals("本机文字识别已关闭", LocalOcrBoundary.message(
+        assertEquals("On-device text recognition is disabled", LocalOcrBoundary.message(
             LocalOcrResult.Unavailable(LocalOcrResult.Reason.DISABLED)))
         assertNotEquals(LocalOcrBoundary.message(LocalOcrResult.Unavailable(LocalOcrResult.Reason.DISABLED)),
             LocalOcrBoundary.message(LocalOcrResult.Unavailable(LocalOcrResult.Reason.NOT_REQUESTED)))

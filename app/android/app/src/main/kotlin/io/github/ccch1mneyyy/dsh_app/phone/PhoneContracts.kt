@@ -22,7 +22,7 @@ enum class PhoneScreen(val prefix: Char) {
     /** What the person sees, read and driven through the accessibility service. */
     MAIN('s'),
 
-    /** 不打扰模式: a virtual display the person doesn't see. */
+    /** Do Not Disturb mode: a virtual display the person doesn't see. */
     BACKGROUND('b');
 
     companion object {
@@ -87,14 +87,14 @@ class OcrScreenPublication internal constructor(
 data class TargetInfo(
     val screenId: String,
     val elementId: Int,
-    /** Chinese role word as rendered (按钮, 输入框, …). */
+    /** Chinese role word as rendered (button, input field,...). */
     val role: String,
     /** Visible text / content description / hint, already length-capped. */
     val label: String,
     val packageName: String?,
     val appLabel: String?,
     val isPassword: Boolean,
-    /** Hint mentions 密码 / 验证码 / 支付密码 / CVV / 安全码. */
+    /** Hint mentions password / verification code / payment password / CVV / security code. */
     val isSecretField: Boolean,
     val isEditable: Boolean,
     /**
@@ -307,10 +307,10 @@ interface PhoneDriver {
 
     /** Captures only the original committed observation's editor. */
     fun prepareFocusInput(screenId: String): Either<String, FocusInput> =
-        Either.Left("当前屏幕不能核实原焦点输入连接；请 handoff，不要改用全文替换或重复输入。") // l10n:keep agent focus result
+        Either.Left("The current screen cannot verify the original focused input connection; hand off instead of switching to full-text replacement or retyping.") // l10n:keep agent focus result
     /** Native reviewed-route operation; default drivers cannot execute it. */
     fun prepareSkillReplayStep(step: SkillReplayStep): Either<String, SkillReplayPlan> =
-        Either.Left("当前屏幕不支持已核手机路线，未执行。") // l10n:keep agent replay result
+        Either.Left("The current screen does not support the verified phone route; not executed.") // l10n:keep agent replay result
 
     /** Pure memory, tied to this exact published observation; independent of image acceptance. */
     fun visualScope(screenId: String): VisualScope? = null
@@ -348,7 +348,7 @@ interface PhoneDriver {
 }
 
 data class ConfirmRequest(
-    /** The full plain sentence shown to the person, e.g. 在「微信」给 张三 发送："晚上见". */
+    /** The full plain sentence shown to the person, e.g. In "WeChat", send to Zhang San: "See you tonight". */
     val sentence: String,
     val appLabel: String?,
     val packageName: String?,
@@ -356,7 +356,7 @@ data class ConfirmRequest(
     val firstInApp: Boolean,
     val timeoutMs: Long = 120_000,
     /**
-     * Offer 本轮允许 ([Decision.ALLOW_APP_FOR_TASK]): the same app and kind of action is not asked
+     * Offer "Allow for this turn" ([Decision.ALLOW_APP_FOR_TASK]): the same app and kind of action is not asked
      * again for the rest of the turn. A gate that hides it still answers correctly, just asks more.
      */
     val allowRound: Boolean = true,
@@ -368,7 +368,7 @@ data class ConfirmRequest(
 )
 
 /**
- * The person's answer. 本轮允许 ([ALLOW_APP_FOR_TASK]) covers ordinary taps in this app during
+ * The person's answer. Allow for this turn ([ALLOW_APP_FOR_TASK]) covers ordinary taps in this app during
  * the task; it does not create an independent visual scope grant or bypass the hard rules.
  */
 enum class Decision { ALLOW_ONCE, ALLOW_APP_FOR_TASK, ALLOW_VISUAL_FOR_TASK, DENY, STOP, UNAVAILABLE, TIMEOUT }
@@ -377,7 +377,7 @@ enum class HandoffResult { CONTINUE, STOP, TIMEOUT, UNAVAILABLE, DISMISSED }
 
 /**
  * Why a `handoff` came: the hard rule that refused the task's last write, when there was one.
- * The card names it in its title (「密码需要你来输入」) so the person knows it is a rule, not a
+ * The card names it in its title ("Password needs your input") so the person knows it is a rule, not a
  * fault; the model's own sentence stays the body. Null: the model handed off on its own.
  */
 enum class HandoffCause(val rule: String) {
@@ -387,7 +387,7 @@ enum class HandoffCause(val rule: String) {
     /** System settings, permissions, installers, security centres, SystemUI. */
     SYSTEM("system-page"),
 
-    /** An app on the person's 不碰 list. */
+    /** An app on the person's do-not-touch list. */
     DENY_LIST("deny-list");
 
     companion object {
@@ -411,7 +411,7 @@ class HandoffTakeover internal constructor(internal val owner: PhoneTasks.Owner)
 interface UserGate {
     fun confirm(request: ConfirmRequest): Decision
 
-    /** Blocks until the person taps 继续 / 停止, up to [timeoutMs] (≤ 10 min). */
+    /** Blocks until the person taps Continue / Stop, up to [timeoutMs] (≤ 10 min). */
     fun handoff(reason: String, timeoutMs: Long): HandoffResult
 
     /** [handoff] with the rule behind it, for the card's title; gates that can't show it ignore it. */
@@ -423,7 +423,7 @@ interface UserGate {
     fun handoff(reason: String, timeoutMs: Long, cause: HandoffCause?, owner: PhoneTasks.Owner, takeover: HandoffTakeover?): HandoffResult =
         handoff(reason, timeoutMs, cause, owner)
 
-    /** The one-line "DSH 正在操作 · 点「路线」" status; null clears it. */
+    /** The one-line "KH Go is operating · Tap "Route"" status; null clears it. */
     fun status(text: String?)
 
     /** Owner gate: only short memory writes belong inside [ifCurrent], never platform IO.
@@ -439,7 +439,7 @@ interface UserGate {
 }
 
 /**
- * The status bar's 暂停 / 停止 / 插话 for the one task whose status they are shown with. Each acts
+ * The status bar's Pause / Stop / Interject for the one task whose status they are shown with. Each acts
  * on that task's owner only: once it stopped, ended or was replaced, an action does nothing, and
  * it never reaches a task selected later. Main thread; must return quickly.
  */
@@ -453,13 +453,13 @@ interface TaskControls {
 
     fun isPaused(): Boolean
 
-    /** 暂停 (true) / 继续 (false). While paused, MAIN actions are refused by the driver as well. */
+    /** Pause (true) / Resume (false). While paused, MAIN actions are refused by the driver as well. */
     fun setPaused(paused: Boolean): Boolean
 
     /** [reason] is Chinese (for the agent). */
     fun stop(reason: String): Boolean
 
-    /** Text the person typed into 插话 and sent; meant for the agent as a user message. */
+    /** Text the person typed into Interject and sent; meant for the agent as a user message. */
     fun interject(text: String): Boolean
 }
 
@@ -497,8 +497,8 @@ object PhoneRegistry {
     @Volatile var controlListener: ControlListener? = null
 
     /**
-     * The hard rules the person lifted (解除限制), for the drivers' own second line of refusals and
-     * the overlay's 「已解除限制」 tag. Nothing lifted until the core says otherwise.
+     * The hard rules the person lifted (lifting restrictions), for the drivers' own second line of refusals and
+     * the overlay's "Restrictions lifted"  tag. Nothing lifted until the core says otherwise.
      */
     @Volatile var unlocks: () -> PhoneUnlocks = { PhoneUnlocks() }
 
@@ -513,18 +513,18 @@ fun interface PhoneUiText {
         resolve(key, args.toList()) ?: String.format(java.util.Locale.ROOT, fallback, *args)
 
     fun role(value: String): String = when (value) {
-        "按钮" -> get("phone_role_button", value) // l10n:keep model role key
-        "输入框" -> get("phone_role_input", value) // l10n:keep model role key
-        "列表" -> get("phone_role_list", value) // l10n:keep model role key
-        "开关" -> get("phone_role_switch", value) // l10n:keep model role key
-        "勾选框" -> get("phone_role_checkbox", value) // l10n:keep model role key
-        "单选" -> get("phone_role_radio", value) // l10n:keep model role key
-        "滑块" -> get("phone_role_slider", value) // l10n:keep model role key
-        "下拉框" -> get("phone_role_dropdown", value) // l10n:keep model role key
-        "链接" -> get("phone_role_link", value) // l10n:keep model role key
-        "标签" -> get("phone_role_tab", value) // l10n:keep model role key
-        "图片" -> get("phone_role_image", value) // l10n:keep model role key
-        "文本" -> get("phone_role_text", value) // l10n:keep model role key
+        "Button" -> get("phone_role_button", value) // l10n:keep model role key
+        "Input field" -> get("phone_role_input", value) // l10n:keep model role key
+        "List" -> get("phone_role_list", value) // l10n:keep model role key
+        "Switch" -> get("phone_role_switch", value) // l10n:keep model role key
+        "Checkbox" -> get("phone_role_checkbox", value) // l10n:keep model role key
+        "Radio" -> get("phone_role_radio", value) // l10n:keep model role key
+        "Slider" -> get("phone_role_slider", value) // l10n:keep model role key
+        "Dropdown" -> get("phone_role_dropdown", value) // l10n:keep model role key
+        "Link" -> get("phone_role_link", value) // l10n:keep model role key
+        "Tag" -> get("phone_role_tab", value) // l10n:keep model role key
+        "Image" -> get("phone_role_image", value) // l10n:keep model role key
+        "Text" -> get("phone_role_text", value) // l10n:keep model role key
         else -> value
     }
 

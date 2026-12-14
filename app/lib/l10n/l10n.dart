@@ -13,7 +13,7 @@ import 'gen/app_localizations.dart';
 
 export 'gen/app_localizations.dart';
 
-/// Some things are called something else on iOS: 「文件」, not 「下载」.
+/// Some things are called something else on iOS: "Files", not "Downloads".
 bool get wordsForIos => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
 /// The language the app shows. The app ships English only, so this is a fixed

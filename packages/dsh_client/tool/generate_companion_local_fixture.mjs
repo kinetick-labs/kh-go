@@ -11,7 +11,7 @@ const { createCompanionStore } = await import(pathToFileURL(storePath).href);
 const { initialState } = await import(pathToFileURL(path.join(path.dirname(storePath), 'state.js')).href);
 const storeId = '11111111-1111-4111-8111-111111111111';
 const id = n => `${n.toString().padStart(8, '0')}-2222-4222-8222-222222222222`;
-const memory = (n, extras = {}) => ({id: id(n), kind: 'fact', text: `已确认的合成事实 ${n}`, keywords: ['合成'], pinned: false,
+const memory = (n, extras = {}) => ({id: id(n), kind: 'fact', text: `Confirmed synthetic fact ${n}`, keywords: ['Synthesize'], pinned: false,
   source: {kind: 'manual'}, expiresAt: null, ...extras});
 const doc = at => ({v: 1, storeId, companionId: 'whale-girl', revision: 0, memoryRevision: 0, state: initialState(at), memories: []});
 const scenarios = [
@@ -27,12 +27,12 @@ const scenarios = [
     {at: 1000000+86400000*366, op: 'event', type: 'rest'},
   ]},
   {name: 'memory-replacement-expiry-and-clear', initial: doc(2000000), actions: [
-    {at: 2000000, op: 'save', memory: memory(1, {text: '习惯用无糖茶。\n🫖 谢谢。', pinned: true,
-      source: {kind: 'user-confirmed', sessionId: 's-合成', messageId: 'm-1'}, expiresAt: 2050000})},
+    {at: 2000000, op: 'save', memory: memory(1, {text: 'I usually drink sugar-free tea.\n🫖 Thanks.', pinned: true,
+      source: {kind: 'user-confirmed', sessionId: 's-synthetic', messageId: 'm-1'}, expiresAt: 2050000})},
     {at: 2000001, op: 'save', memory: memory(2, {pinned: true, expiresAt: 2010000})},
     {at: 2000002, op: 'save', memory: memory(3, {pinned: true})},
     {at: 2000003, op: 'save', memory: memory(3, {pinned: true})},
-    {at: 1990000, op: 'save', memory: memory(3, {pinned: true, text: '回拨后仍是用户确认更正。'})},
+    {at: 1990000, op: 'save', memory: memory(3, {pinned: true, text: 'After calling back, it is still a user-confirmed correction.'})},
     {at: 2009999, op: 'read'}, {at: 2010000, op: 'read'}, {at: 2050000, op: 'read'},
     {at: 2050001, op: 'delete', id: id(1).toUpperCase()}, {at: 2050002, op: 'delete', id: id(1)},
     {at: 2050003, op: 'clear'}, {at: 2050004, op: 'clear'},
@@ -58,8 +58,8 @@ const scenarios = [
     {at:5000004,op:'save',memory:memory(3,{text:'🐋'.repeat(512)})},
     {at:5000005,op:'save',memory:memory(4,{text:'🐋'.repeat(513)})},
     {at:5000006,op:'save',memory:memory(4,{text:'\ud800'})},
-    {at:5000007,op:'save',memory:memory(4,{text:'保留换行\n和\t制表'})},
-    {at:5000008,op:'save',memory:memory(4,{text:'拒绝\u007f删除控制符'})},
+    {at:5000007,op:'save',memory:memory(4,{text:'Keep newline\n and tab\t'})},
+    {at:5000008,op:'save',memory:memory(4,{text:'Reject\u007f delete control character'})},
     {at:5000009,op:'save',memory:memory(4,{source:{kind:'user-confirmed',sessionId:'🐋'.repeat(64)}})},
     {at:5000010,op:'save',memory:memory(4,{source:{kind:'user-confirmed',sessionId:'🐋'.repeat(65)}})},
   ]},

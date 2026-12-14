@@ -1,50 +1,50 @@
 ---
 # dsh-go:managed — delete this line to keep your own edits.
 name: pet-theme
-description: 把宠物素材做成 dsh-go 可导入的宠物包：clawd-on-desk 主题、GIF/PNG/WebP 表情包、逐帧目录、Aseprite 导出或单张图片。用于「把这个主题做成宠物」「把表情包做成宠物」「这个能导入吗」和 /pet-theme。
+description: Turn pet assets into a dsh-go importable pet pack: clawd-on-desk theme, GIF/PNG/WebP sticker packs, frame-by-frame directories, Aseprite exports, or a single image. For 'make this theme into a pet', 'make this sticker pack into a pet', 'can this be imported', and /pet-theme.
 ---
 
-# 做一只宠物
+# Make a pet
 
-把素材目录转成宠物包 zip，用户在「设置 → 宠物 → 导入」里选它。脚本在 scripts/ 下。
+Convert an asset directory into a pet pack zip; the user selects it in Settings → Pets → Import. Scripts are under scripts/.
 
-支持（按目录内容自动识别，一个目录只放一种）：
+Supported (auto-detected by directory contents; one directory holds only one type):
 
-- clawd-on-desk 主题：theme.json + assets/
-- 图片：GIF / APNG / WebP / PNG，一个文件一个动画；文件名自动认状态
-  （idle、thinking、working、error、done、sleep、walk、poke、drag、tickle 等中英文）
-- 逐帧目录：walk/01.png、hello_01.png，目录或前缀即动画名
-- Aseprite 导出：JSON + 图集 PNG，按 frameTags 分动画
-- 单张图片：做一只静态待机
+- clawd-on-desk theme: theme.json + assets/
+- Images: GIF / APNG / WebP / PNG, one file per animation; filenames automatically recognize states
+  (idle, thinking, working, error, done, sleep, walk, poke, drag, tickle, etc., in Chinese and English)
+- Frame-by-frame directory: walk/01.png, hello_01.png; the directory or prefix is the animation name
+- Aseprite export: JSON + atlas PNG, animations split by frameTags
+- Single image: make a static idle
 
-没认出来的动画自动进待机小剧场，不会浪费。
+Unrecognized animations automatically go into the idle mini-show, so nothing is wasted.
 
-## 步骤
+## Steps
 
-1. 拿到素材目录（用户给链接就 git clone --depth 1，给 zip 就解压）。目录里没有
-   theme.json 也没有图片就停下，说清楚支持什么。
-2. 缺依赖才装：python3 -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple Pillow numpy
-3. 转：
+1. Get the asset directory (if the user gives a link, git clone --depth 1; if a zip, unzip it). If the directory has neither
+   theme.json nor images, stop and explain what is supported.
+2. Install dependencies only if missing: python3 -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple Pillow numpy
+3. Convert:
 
-       python3 <scripts>/pet_theme_convert.py --input <目录> --out /tmp/pet-pack --id <id> --input-name <名字> [--source <链接>]
+       python3 <scripts>/pet_theme_convert.py --input <directory> --out /tmp/pet-pack --id <id> --input-name <name> [--source <link>]
 
-   像素画（小图、硬边）自动保持尺寸锐利绘制；其它素材自动用 144 画布平滑绘制。
-   想强制锐利加 --crisp。
-4. 校验，必须 PASS：
+   Pixel art (small images, hard edges) is automatically drawn sharp at its size; other assets are automatically drawn smooth on a 144 canvas.
+   Add --crisp to force sharp.
+4. Validate; must PASS:
 
        python3 <scripts>/pet_pack_check.py /tmp/pet-pack/<id> --compat-reactions
 
-5. 打包：
+5. Package:
 
-       cd /tmp/pet-pack/<id> && python3 -m zipfile -c <输出路径>/<id>.zip pack.json *.png
+       cd /tmp/pet-pack/<id> && python3 -m zipfile -c <output path>/<id>.zip pack.json *.png
 
-   手机输出到 /sdcard/Download/KH-Go/。
-6. 收尾：告诉用户导入路径，作者与授权显示在宠物页底部；只做自用转换，第三方素材
-   （尤其 CC BY-NC-SA 同人作品）不要打包进发行版或市场。
+   Mobile output goes to /sdcard/Download/KH-Go/.
+6. Wrap up: tell the user the import path; author and license are shown at the bottom of the pet page; only do conversions for personal use, and do not package third-party assets
+   (especially CC BY-NC-SA fan works) into releases or the marketplace.
 
-## 边界
+## Boundaries
 
-- 一个目录只识别一种素材，混放请分开。
-- 整张精灵表请先拆帧或导出 Aseprite JSON。
-- 状态靠文件名匹配；都没认出来时第一张当待机，其余进小剧场。
-- 不手改生成的 pack.json，不跳过校验，不把用户素材上传。
+- One directory recognizes only one type of asset; separate mixed contents.
+- For a whole sprite sheet, split frames first or export Aseprite JSON.
+- States rely on filename matching; when none are recognized, the first image becomes idle and the rest go into the mini-show.
+- Do not manually edit the generated pack.json, do not skip validation, and do not upload user assets.

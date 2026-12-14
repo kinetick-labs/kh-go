@@ -834,7 +834,7 @@ void main() {
       );
       await tester.pump();
       final valueColor = Theme.of(tester.element(find.text('Choose one'))).colorScheme.onSurface;
-      for (final text in ['Choose one', '选择']) {
+      for (final text in ['Choose one', 'Select']) {
         final placeholder = find.text(text);
         expect(placeholder, findsOneWidget, reason: text);
         final color = _textColor(tester, text);
@@ -943,9 +943,9 @@ void main() {
             expect(find.text('1 / 2'), findsOneWidget);
           }
           SemanticsData data(Finder f) => tester.getSemantics(f).getSemanticsData();
-          expect(data(previous).label, '上一页');
+          expect(data(previous).label, 'Previous page');
           expect(data(previous).flagsCollection.isEnabled, ui.Tristate.isFalse);
-          expect(data(next).label, '下一页');
+          expect(data(next).label, 'Next page');
           expect(data(next).hasAction(SemanticsAction.tap), isTrue);
           final title = find.byKey(const ValueKey('plugin-carousel-title:view.children[3]'));
           expect(data(title).label, 'Page one · 1/2');
@@ -1034,12 +1034,12 @@ void main() {
           );
           expect(_contrast(button.style!.foregroundColor!.resolve({})!, strip), greaterThanOrEqualTo(4.5));
           SemanticsData data() => tester.getSemantics(copy).getSemanticsData();
-          expect(data().label, '复制');
+          expect(data().label, 'Copy');
           expect(data().hasAction(SemanticsAction.tap), isTrue);
           await tester.tap(copy);
           await tester.pump();
           expect(copied.single, contains('console.log(total);'));
-          expect(data().label, '已复制');
+          expect(data().label, 'Copied');
           expect(tester.takeException(), isNull);
           handle.dispose();
         });

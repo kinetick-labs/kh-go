@@ -25,7 +25,7 @@ test('plugin facade uses actual Node Worker with full duplex stdio and ordered l
   const f = await setup(t), child = f.cp.spawn('node', ['-e', 'process.stdin.on("data",b=>process.stdout.write(b));'], { cwd: f.work });
   const order = []; for (const name of ['spawn', 'exit', 'close']) child.on(name, () => order.push(name));
   child.on('error', error => assert.fail(error)); child.stderr.resume(); const done = closed(child);
-  for (const message of ['first\n', '第二轮\n']) {
+  for (const message of ['first\n', 'Second round\n']) {
     const data = once(child.stdout, 'data'); child.stdin.write(message);
     assert.equal((await data)[0].toString(), message);
   }

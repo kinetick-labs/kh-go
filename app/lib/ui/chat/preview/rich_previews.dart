@@ -1,7 +1,7 @@
 part of '../artifact_preview.dart';
 
 // Web pages and SVG drawings rendered, sound played, a ZIP's contents
-// browsed, a video in the player: what used to be source text or 「无法预览」.
+// browsed, a video in the player: what used to be source text or "Cannot preview".
 
 /// A web page is read up to this size; each file it asks for, up to the next.
 const _pageBytes = 32 * 1024 * 1024;
@@ -717,7 +717,7 @@ class _AudioPreviewState extends ConsumerState<_AudioPreview> with WidgetsBindin
   }
 }
 
-/// A name without its extension (「录音 3.m4a」 → 「录音 3」).
+/// A name without its extension ( "Recording 3.m4a"  →  "Recording 3").
 String _stemOf(String name) {
   final dot = name.lastIndexOf('.');
   return dot > 0 ? name.substring(0, dot) : name;
@@ -862,7 +862,7 @@ class _VideoPreview extends ConsumerStatefulWidget {
   /// The page around a problem or the wait.
   final Widget Function(Widget body) frame;
 
-  /// The player's own, after 保存到相册.
+  /// The player's own, after Save to album.
   final List<Widget> actions;
 
   @override

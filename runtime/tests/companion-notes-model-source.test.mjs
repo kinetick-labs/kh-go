@@ -118,7 +118,7 @@ test('SOURCE_HTTP_IO notes retain the complete empty-response receipt without pu
 
 test('SOURCE_HTTP_IO final serialized request enforces the same prepared window before any loopback dispatch', async t => {
   const input = notesModelInput({scope: {localDate: '2026-11-20', timeZone: 'UTC'},
-    entries: [{name: 'one.md', text: '随手记录。\nTODO: 周五配镜\n'}]});
+    entries: [{name: 'one.md', text: 'Quick note.\nTODO: glasses fitting on Friday\n'}]});
   const preliminary = JSON.stringify({system: notesSystem, messages: [{role: 'user', content: [{type: 'text', text: input}]}]});
   const window = notesInputEstimate(preliminary).estimatedTokens + NOTES_LIMITS.outputTokens;
   assert.equal(notesInputEstimate(preliminary, window).accepted, true);

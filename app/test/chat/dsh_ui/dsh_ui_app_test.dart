@@ -42,12 +42,12 @@ import '../../plugins/islands/support/fakes.dart';
 import '../support/harness.dart';
 
 /// An app no other test runs (cards remember their height per source).
-const _noConsole = '<title>没有控制台</title><main>写在这里</main>';
+const _noConsole = '<title>No console</title><main>Write here</main>';
 
 const snake = '''<!doctype html>
-<html lang="zh"><head><title>贪吃蛇</title>
+<html lang="zh"><head><title>Snake</title>
 <style>canvas{display:block;margin:0 auto}</style></head>
-<body><h1>不是标题</h1><canvas id="c" width="300" height="300"></canvas>
+<body><h1>Not a title</h1><canvas id="c" width="300" height="300"></canvas>
 <script>const c = document.getElementById("c");</script></body></html>''';
 
 /// A WebView platform whose controllers take HTML and report console lines
@@ -164,11 +164,11 @@ void main() {
 
   group('source', () {
     test('title: <title>, else the first heading outside scripts, as plain text', () {
-      expect(dshAppTitle(snake), '贪吃蛇');
+      expect(dshAppTitle(snake), 'Snake');
       expect(dshAppTitle('<script>x.innerHTML="<h1>no</h1>"</script><h2>Tip &amp; <b>split</b></h2>'), 'Tip & split');
       expect(dshAppTitle('<div>nothing</div>'), isNull);
       // Streaming: a title not closed yet is no title.
-      expect(dshAppTitle('<!doctype html><title>贪吃'), isNull);
+      expect(dshAppTitle('<!doctype html><title>Greedy'), isNull);
       expect(dshAppTitle('<title>${'长' * 80}</title>')!.length, 48);
     });
 
@@ -179,7 +179,7 @@ void main() {
       expect(dshAppTooLarge('a' * limit), isFalse);
       expect(dshAppTooLarge('a' * (limit + 1)), isTrue);
       // UTF-8 bytes, not characters.
-      expect(dshAppTooLarge('汉' * (limit ~/ 3 + 1)), isTrue);
+      expect(dshAppTooLarge('Chinese' * (limit ~/ 3 + 1)), isTrue);
       expect(dshAppKilobytes('a' * (130 * 1024)), 130);
     });
 
@@ -265,31 +265,31 @@ void main() {
 
     test('copied text: an app is its title line, in a quote too; an unclosed title is no title', () {
       final untitled = dshAppSummaryOf('<p>x</p>');
-      expect(dshAppSummaryOf('<title>番茄钟</title><p>x</p>'), contains('番茄钟'));
+      expect(dshAppSummaryOf('<title>Pomodoro</title><p>x</p>'), contains('Pomodoro timer'));
       expect(dshAppSummaryOf('<title>Demo\n<p>${'很长的正文' * 50}</p>'), untitled);
       const quoted =
-          '> 看这个：\n'
+          '> Look at this:\n'
           '> ```dsh-app\n'
-          '> <title>番茄钟</title>\n'
+          '> <title>Pomodoro Timer</title>\n'
           '>\n'
           '> <main>25:00</main>\n'
           '> ```\n'
-          '> 好用吗？\n'
+          '> Is it useful?\n'
           '\n'
-          '正文';
+          'Body';
       expect(dshUiPlainText(quoted).split('\n'), [
-        '> 看这个：',
+        '> Look at this:',
         '> ${dshAppSummaryOf('<title>番茄钟</title>\n\n<main>25:00</main>')}',
-        '> 好用吗？',
+        '> Is it useful?',
         '',
-        '正文',
+        'Body',
       ]);
       // Nested, and a quote that ends before the fence closes.
       expect(
         dshUiPlainText('> > ```dsh-app\n> > <title>A</title>\n> > ```'),
         '> > ${dshAppSummaryOf('<title>A</title>')}',
       );
-      expect(dshUiPlainText('> ```dsh-app\n> <title>B</title>\n后文'), '> ${dshAppSummaryOf('<title>B</title>')}\n后文');
+      expect(dshUiPlainText('> ```dsh-app\n> <title>B</title>\nFollowing text'), '> ${dshAppSummaryOf('<title>B</title>')}\nFollowing text');
     });
 
     test('console signals: only this load counts', () {
@@ -438,68 +438,68 @@ void main() {
     testWidgets('Markdown: dsh-app runs as an app; without a WebView html stays plain code', (tester) async {
       debugDshAppWebView = false;
       await tester.pumpWidget(
-        page(const MarkdownBody(text: '前言\n\n```dsh-app\n<title>计时器</title>\n<p>hi</p>\n```\n', selectable: false)),
+        page(const MarkdownBody(text: 'Introduction\n\n```dsh-app\n<title>Timer</title>\n<p>hi</p>\n```\n', selectable: false)),
       );
       await tester.pump();
       expect(find.byType(DshUiAppBlock), findsOneWidget);
-      expect(find.text('这台设备不能运行小应用，下面是它的源码'), findsOneWidget);
+      expect(find.text('This device cannot run mini-apps; below is its source code'), findsOneWidget);
       await tester.pumpWidget(page(const MarkdownBody(text: '```html\n<p>hi</p>\n```\n', selectable: false)));
       await tester.pump();
       expect(find.byType(DshUiAppBlock), findsNothing);
       expect(find.byType(CodeBlock), findsOneWidget);
-      expect(find.text('预览'), findsNothing);
+      expect(find.text('Preview'), findsNothing);
     });
 
-    testWidgets('html: a fragment is code with 预览, and only once written', (tester) async {
+    testWidgets('html: a fragment is code with Preview, and only once written', (tester) async {
       debugDshAppWebView = true;
-      await tester.pumpWidget(page(const HtmlFenceBlock(code: '<button>好</button>', closed: false)));
+      await tester.pumpWidget(page(const HtmlFenceBlock(code: '<button>OK</button>', closed: false)));
       await tester.pump();
       expect(find.byType(CodeBlock), findsOneWidget);
-      expect(find.text('预览'), findsNothing);
-      await tester.pumpWidget(page(const HtmlFenceBlock(code: '<button>好</button>', closed: true)));
+      expect(find.text('Preview'), findsNothing);
+      await tester.pumpWidget(page(const HtmlFenceBlock(code: '<button>OK</button>', closed: true)));
       await tester.pump();
       expect(find.byType(CodeBlock), findsOneWidget);
-      expect(find.text('预览'), findsOneWidget);
-      expect(isHtmlPage('<button>好</button>'), isFalse);
+      expect(find.text('Preview'), findsOneWidget);
+      expect(isHtmlPage('<button>OK</button>'), isFalse);
       expect(isHtmlPage(snake), isTrue);
     });
 
     testWidgets('streaming: the name, lines written, a skeleton, no code', (tester) async {
       await tester.pumpWidget(
         page(
-          const DshUiAppBlock(source: '<!doctype html>\n<title>贪吃蛇</title>\n<style>', streaming: true, closed: false),
+          const DshUiAppBlock(source: '<!doctype html>\n<title>Snake</title>\n<style>', streaming: true, closed: false),
         ),
       );
       await tester.pump();
-      expect(find.text('贪吃蛇'), findsOneWidget);
-      expect(find.textContaining('正在编写'), findsOneWidget);
-      expect(find.textContaining('3 行'), findsOneWidget);
+      expect(find.text('Snake'), findsOneWidget);
+      expect(find.textContaining('Writing'), findsOneWidget);
+      expect(find.textContaining('3 lines'), findsOneWidget);
       expect(find.byType(DshAppGhost), findsOneWidget);
       expect(find.byType(CodeBlock), findsNothing);
       // No title yet: the generic name.
       await tester.pumpWidget(page(const DshUiAppBlock(source: '<div', streaming: true, closed: false)));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('小应用'), findsOneWidget);
+      expect(find.text('Mini app'), findsOneWidget);
     });
 
     testWidgets('interrupted, too large, no WebView: a note and the source', (tester) async {
-      await tester.pumpWidget(page(const DshUiAppBlock(source: '<title>半截</title><div', closed: false)));
+      await tester.pumpWidget(page(const DshUiAppBlock(source: '<title>Half</title><div', closed: false)));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('小应用没有写完'), findsOneWidget);
+      expect(find.text('The mini app is not finished'), findsOneWidget);
       expect(find.byType(CodeBlock), findsOneWidget);
 
       debugDshAppWebView = true;
-      final big = '<title>大</title>${'a' * (130 * 1024)}';
+      final big = '<title>Large</title>${'a' * (130 * 1024)}';
       await tester.pumpWidget(page(DshUiAppBlock(source: big)));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('小应用有 131 KB，超过上限 128 KB，没有运行'), findsOneWidget);
+      expect(find.text('The mini-app is 131 KB, exceeding the 128 KB limit, and was not run'), findsOneWidget);
       expect(find.byType(CodeBlock), findsNothing);
-      expect(find.text('源码'), findsOneWidget);
+      expect(find.text('Source'), findsOneWidget);
 
       debugDshAppWebView = false;
       await tester.pumpWidget(page(const DshUiAppBlock(source: snake)));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('这台设备不能运行小应用，下面是它的源码'), findsOneWidget);
+      expect(find.text('This device cannot run mini-apps; below is its source code'), findsOneWidget);
       expect(find.byType(CodeBlock), findsOneWidget);
     });
 
@@ -560,25 +560,25 @@ void main() {
           ..error('Uncaught ReferenceError: score is not defined')
           ..say('e', 'Failed to load script https://cdn.example.com/x.js');
         await tester.pump(const Duration(milliseconds: 400));
-        expect(find.text('2 个错误'), findsOneWidget);
-        expect(find.text('让 AI 修复'), findsNothing);
+        expect(find.text('2 errors'), findsOneWidget);
+        expect(find.text('Let AI fix it'), findsNothing);
 
-        await tester.tap(find.text('2 个错误'));
+        await tester.tap(find.text('2 errors'));
         await settle(tester);
         expect(find.textContaining('score is not defined'), findsOneWidget);
-        await tester.tap(find.text('让 AI 修复'));
+        await tester.tap(find.text('Let AI fix it'));
         await settle(tester);
         expect(sent, hasLength(1));
-        expect(sent.single, contains('贪吃蛇'));
+        expect(sent.single, contains('Snake'));
         expect(sent.single, contains('- Uncaught ReferenceError: score is not defined'));
         expect(sent.single, contains('cdn.example.com'));
-        expect(find.text('让 AI 修复'), findsNothing);
+        expect(find.text('Let AI fix it'), findsNothing);
 
         // A reload starts clean.
-        await tester.tap(find.byTooltip('重新运行'));
+        await tester.tap(find.byTooltip('Run again'));
         await settle(tester);
         expect(app.html, hasLength(2));
-        expect(find.text('2 个错误'), findsNothing);
+        expect(find.text('2 errors'), findsNothing);
       });
 
       testWidgets('html: a whole page runs once written; code and back drop and remake the WebView', (tester) async {
@@ -592,17 +592,17 @@ void main() {
         await tester.pumpWidget(page(scoped(const HtmlFenceBlock(code: snake, closed: true))));
         await settle(tester);
         expect(find.byType(CodeBlock), findsNothing);
-        expect(find.text('贪吃蛇'), findsOneWidget);
+        expect(find.text('Snake'), findsOneWidget);
         expect(web.apps, hasLength(1));
         expect(find.byKey(fakeWebViewKey), findsOneWidget);
 
-        // 源码 shows the code in place, and the WebView is gone at once.
-        await tester.tap(find.byTooltip('源码'));
+        // Source shows the code in place, and the WebView is gone at once.
+        await tester.tap(find.byTooltip('Source'));
         await tester.pump();
         expect(find.byKey(fakeWebViewKey), findsNothing);
         await settle(tester);
         expect(find.byType(CodeBlock), findsOneWidget);
-        await tester.tap(find.text('预览'));
+        await tester.tap(find.text('Preview'));
         await settle(tester);
         expect(find.byType(CodeBlock), findsNothing);
         expect(web.apps, hasLength(2));
@@ -651,12 +651,12 @@ void main() {
           ..say('p', 1)
           ..say('e', 'boom');
         await tester.pump(const Duration(milliseconds: 400));
-        await tester.tap(find.text('1 个错误'));
+        await tester.tap(find.text('1 error'));
         await settle(tester);
-        await tester.tap(find.text('让 AI 修复'));
+        await tester.tap(find.text('Let AI fix it'));
         await settle(tester);
-        expect(sent.single, contains('网页「贪吃蛇」'));
-        expect(sent.single, contains('完整的 HTML'));
+        expect(sent.single, contains('Webpage "Snake"'));
+        expect(sent.single, contains('Complete HTML'));
         expect(sent.single, isNot(contains('dsh-app')));
       });
 
@@ -669,10 +669,10 @@ void main() {
           ..say('p', 1)
           ..say('e', 'boom');
         await tester.pump(const Duration(milliseconds: 400));
-        await tester.tap(find.text('1 个错误'));
+        await tester.tap(find.text('1 error'));
         await settle(tester);
         expect(find.text('boom'), findsOneWidget);
-        expect(find.text('让 AI 修复'), findsNothing);
+        expect(find.text('Let AI fix it'), findsNothing);
       });
 
       testWidgets('links: the app stays; the web asks once, only after a touch; the rest goes nowhere', (tester) async {
@@ -697,8 +697,8 @@ void main() {
         expect(find.byType(AlertDialog), findsNothing);
         expect(await app.navigate('https://example.com/docs'), NavigationDecision.prevent);
         await settle(tester);
-        expect(find.text('在浏览器打开 example.com？'), findsOneWidget);
-        await tester.tap(find.text('取消'));
+        expect(find.text('Open example.com in the browser?'), findsOneWidget);
+        await tester.tap(find.text('Cancel'));
         await settle(tester);
         expect(find.byType(AlertDialog), findsNothing);
 
@@ -722,7 +722,7 @@ void main() {
         await settle(tester);
         expect(app.html, hasLength(2));
         expect(app.html.last, contains('Content-Security-Policy'));
-        expect(find.text('1 个错误'), findsOneWidget);
+        expect(find.text('1 error'), findsOneWidget);
         app.started('http://127.0.0.1:3080/api/sessions');
         await settle(tester);
         expect(app.html, hasLength(3));
@@ -736,12 +736,12 @@ void main() {
         await tester.pump();
         final app = web.apps.single..say('p', 1);
         await settle(tester);
-        const request = JavaScriptAlertDialogRequest(message: '你赢了', url: '');
+        const request = JavaScriptAlertDialogRequest(message: 'You win', url: '');
         var first = false;
         unawaited(app.alert!(request).then((_) => first = true));
         await settle(tester);
-        expect(find.text('你赢了'), findsOneWidget);
-        await tester.tap(find.text('好'));
+        expect(find.text('You win'), findsOneWidget);
+        await tester.tap(find.text('good'));
         await settle(tester);
         expect(first, isTrue);
         var second = false;
@@ -785,8 +785,8 @@ void main() {
         await tester.pump();
         await tester.pump();
         expect(web.apps, isEmpty);
-        expect(find.text('点按运行'), findsOneWidget);
-        await tester.tap(find.text('点按运行'));
+        expect(find.text('Tap to run'), findsOneWidget);
+        await tester.tap(find.text('Tap to run'));
         await settle(tester);
         expect(web.apps, hasLength(1));
       });
@@ -800,23 +800,23 @@ void main() {
           ..say('p', 1)
           ..say('e', 'boom');
         await settle(tester);
-        await tester.tap(find.byTooltip('全屏'));
+        await tester.tap(find.byTooltip('Fullscreen'));
         await settle(tester);
         await settle(tester);
         expect(find.byType(DshAppPage), findsOneWidget);
         expect(web.apps, hasLength(1));
         expect(find.byKey(fakeWebViewKey), findsOneWidget);
-        expect(find.text('正在全屏运行', skipOffstage: false), findsOneWidget);
+        expect(find.text('Running fullscreen', skipOffstage: false), findsOneWidget);
         // The page offers the fix too.
-        await tester.tap(find.text('1 个错误'));
+        await tester.tap(find.text('1 error'));
         await settle(tester);
-        expect(find.text('让 AI 修复'), findsOneWidget);
+        expect(find.text('Let AI fix it'), findsOneWidget);
 
-        await tester.tap(find.byTooltip('关闭'));
+        await tester.tap(find.byTooltip('Close'));
         await settle(tester);
         await settle(tester);
         expect(find.byType(DshAppPage), findsNothing);
-        expect(find.text('正在全屏运行'), findsNothing);
+        expect(find.text('Running fullscreen'), findsNothing);
         expect(find.byKey(fakeWebViewKey), findsOneWidget);
         expect(web.apps, hasLength(1));
       });
@@ -847,16 +847,16 @@ void main() {
           ..say('p', 1)
           ..say('e', 'boom');
         await settle(tester);
-        await tester.tap(find.byTooltip('全屏'));
+        await tester.tap(find.byTooltip('Fullscreen'));
         await settle(tester);
         await settle(tester);
-        await tester.tap(find.text('1 个错误'));
+        await tester.tap(find.text('1 error'));
         await settle(tester);
         expect(find.text('boom'), findsOneWidget);
-        expect(find.text('让 AI 修复'), findsNothing);
+        expect(find.text('Let AI fix it'), findsNothing);
         controller.emit(chat(running: false));
         await settle(tester);
-        await tester.tap(find.text('让 AI 修复'));
+        await tester.tap(find.text('Let AI fix it'));
         await settle(tester);
         expect(sent, hasLength(1));
         expect(sent.single, contains('- boom'));
@@ -906,7 +906,7 @@ void main() {
         position.jumpTo(0);
         await settle(tester);
         expect(app.quiet, [true, true, false]);
-        await tester.tap(find.byTooltip('重新运行'));
+        await tester.tap(find.byTooltip('Run again'));
         await settle(tester);
         expect(app.html.last, contains('var Q=false,'));
       });
@@ -941,7 +941,7 @@ void main() {
         await tester.pump();
         final app = web.apps.single..say('p', 1);
         await settle(tester);
-        await tester.tap(find.byTooltip('全屏'));
+        await tester.tap(find.byTooltip('Fullscreen'));
         // The page takes over after the next frame; none comes in the background.
         for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
           tester.binding.handleAppLifecycleStateChanged(state);
@@ -966,12 +966,12 @@ void main() {
         await settle(tester);
         unawaited(
           Navigator.of(tester.element(find.byType(DshUiAppBlock)))
-              .push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('别的页')))),
+              .push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('Other page')))),
         );
         await settle(tester);
         await settle(tester);
         expect(app.quiet, [true]);
-        Navigator.of(tester.element(find.text('别的页'))).pop();
+        Navigator.of(tester.element(find.text('Other page'))).pop();
         await settle(tester);
         await settle(tester);
         expect(app.quiet, [true, false]);
@@ -1002,7 +1002,7 @@ void main() {
           }),
           isTrue,
         );
-        expect(find.textContaining('个错误'), findsNothing);
+        expect(find.textContaining('errors'), findsNothing);
       });
 
       testWidgets('waits for the phone\'s size, then starts by itself', (tester) async {
@@ -1014,7 +1014,7 @@ void main() {
         await tester.pump();
         expect(web.apps, isEmpty);
         expect(find.byType(DshAppGhost), findsOneWidget);
-        expect(find.text('点按运行'), findsNothing);
+        expect(find.text('Tap to run'), findsNothing);
         islands.answer.complete(const IslandDevice(totalMem: 8 << 30));
         await settle(tester);
         expect(web.apps, hasLength(1));
@@ -1023,7 +1023,7 @@ void main() {
 
       testWidgets('at most two run; the third waits for a tap and takes the oldest place', (tester) async {
         usePhoneView(tester);
-        String app(int i) => '<title>应用 $i</title><p>$i</p>';
+        String app(int i) => '<title>App $i</title><p>$i</p>';
         await tester.pumpWidget(
           page(
             scoped(
@@ -1038,14 +1038,14 @@ void main() {
         await tester.pump();
         await tester.pump();
         expect(web.apps, hasLength(2));
-        expect(find.text('点按运行'), findsOneWidget);
+        expect(find.text('Tap to run'), findsOneWidget);
 
-        await tester.tap(find.text('点按运行'));
+        await tester.tap(find.text('Tap to run'));
         await settle(tester);
         expect(web.apps, hasLength(3));
         expect(web.apps[2].html.single, contains('<p>3</p>'));
         // The first (least recently started) made room.
-        expect(find.text('点按运行'), findsOneWidget);
+        expect(find.text('Tap to run'), findsOneWidget);
         expect(DshAppBudget.instance.liveCount, 2);
       });
     });

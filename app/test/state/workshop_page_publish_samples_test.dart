@@ -218,7 +218,7 @@ void main() {
     expect(state.values.map((value) => value.kind), ['pet', 'companion']);
     final pet = state.values.first.initialInput(), companion = state.values.last.initialInput();
     expect(pet.id, 'moon-cat');
-    expect(pet.titleZh, '月白');
+    expect(pet.titleZh, 'Moon White');
     expect(pet.rightsConfirmed, isFalse);
     expect(companion.id, isEmpty);
     expect(companion.titleZh, isEmpty); // No private companion nickname/persona copied.

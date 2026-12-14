@@ -33,7 +33,7 @@ test('readOnly normalizes retired bundles in memory; default loader retains lega
  loadProfileDirectory('dsh',f.profile.dir,f.profile.installAnchor);assert.notEqual(f.read(),before);assert.deepEqual(JSON.parse(f.read()).dsh.profile.bundles,[]);
 });
 
-test('配置行按需克隆显式空对象，缺省的两列各自独立', t => {
+test('Config lines clone explicit empty objects on demand; the two default columns are independent', t => {
   const f = fixture(t, { profileRows: [{ insert: [
     { id: 'missing', name: 'sample' },
     { id: 'nil', name: 'sample', config: null },
@@ -47,7 +47,7 @@ test('配置行按需克隆显式空对象，缺省的两列各自独立', t => 
     return clone.call(this, value, ...rest);
   });
   const rows = f.editor.configuration();
-  assert.equal(emptyClones, 1, '只有显式提供的空 config 进入深克隆');
+  assert.equal(emptyClones, 1, 'Only an explicitly provided empty config goes into deep clone');
   const columns = rows.flatMap(row => [row.inherited, row.override]);
   assert.equal(new Set(columns).size, 6);
   columns[0].changed = true;

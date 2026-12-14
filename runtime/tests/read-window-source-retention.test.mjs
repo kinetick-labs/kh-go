@@ -6,10 +6,10 @@ import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
 
-test('分行读取大文件时仅复制返回窗口', { skip: !prefix && '缺少引擎前缀' }, async t => {
+test('When reading large files in chunks, only copy the returned window', { skip: !prefix && 'Missing engine prefix' }, async t => {
   const require = createRequire(join(resolve(prefix), 'package.json'));
   const fsTools = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-tool-fs')));
-  const first = '开头\ud800结尾';
+  const first = 'Start\ud800end';
   const file = first + '\r\n' + 'x'.repeat(65_536);
   const target = { displayPath: '/doc.txt' };
   let read;

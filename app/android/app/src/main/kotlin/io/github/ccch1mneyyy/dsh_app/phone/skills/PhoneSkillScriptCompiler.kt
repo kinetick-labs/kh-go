@@ -30,18 +30,18 @@ internal object PhoneSkillScriptCompiler {
         enum class Field { TEXT, DESC }
     }
     enum class Reason(val message: String) {
-        INELIGIBLE_TRACE("这次任务的执行记录不满足编译条件。"), // l10n:keep agent compile result
-        UNSUCCESSFUL_RUN("计划没有完整成功，未生成技能脚本。"), // l10n:keep agent compile result
-        UNKNOWN_STEP("执行结果与原计划步骤不对应。"), // l10n:keep agent compile result
-        SKIPPED_STEP("计划含未执行的可选步骤，不能从此次执行学习。"), // l10n:keep agent compile result
-        INCOMPATIBLE_SCREEN("执行记录与计划的屏幕不一致，不能编为一个计划。"), // l10n:keep agent compile result
-        MISSING_OBSERVATION("缺少实际成立的后置条件。"), // l10n:keep agent compile result
-        MISSING_RESOLUTION("缺少执行时可复用的字面定位结果。"), // l10n:keep agent compile result
-        EMPTY_SELECTOR("去除输入残留后，选择器没有可用的字面属性。"), // l10n:keep agent compile result
-        AMBIGUOUS_PARAMETER("相同输入值对应多个参数，无法确定字面属性应引用哪一个。"), // l10n:keep agent compile result
-        PRIVATE_LITERAL("后置条件包含无法参数化的输入片段。"), // l10n:keep agent compile result
-        LIMIT("执行记录超过技能学习的保留上限。"), // l10n:keep
-        INVALID_INPUT("编译输入或生成的计划格式无效。"), // l10n:keep agent compile result
+        INELIGIBLE_TRACE("The execution record for this task does not meet the compilation conditions."), // l10n:keep agent compile result
+        UNSUCCESSFUL_RUN("The plan did not complete successfully; no skill script was generated."), // l10n:keep agent compile result
+        UNKNOWN_STEP("The execution result does not correspond to the original planned step."), // l10n:keep agent compile result
+        SKIPPED_STEP("The plan contains optional steps that were not executed; nothing can be learned from this run."), // l10n:keep agent compile result
+        INCOMPATIBLE_SCREEN("The execution record and the planned screen are inconsistent; they cannot be compiled into one plan."), // l10n:keep agent compile result
+        MISSING_OBSERVATION("Missing a postcondition that actually holds."), // l10n:keep agent compile result
+        MISSING_RESOLUTION("Missing a reusable literal locator result for execution."), // l10n:keep agent compile result
+        EMPTY_SELECTOR("After removing input residue, the selector has no usable literal attributes."), // l10n:keep agent compile result
+        AMBIGUOUS_PARAMETER("The same input value maps to multiple parameters; cannot determine which one the literal property should reference."), // l10n:keep agent compile result
+        PRIVATE_LITERAL("The postcondition contains input fragments that cannot be parameterized."), // l10n:keep agent compile result
+        LIMIT("Execution records exceed the retention limit for skill learning."), // l10n:keep
+        INVALID_INPUT("The compiled input or generated plan format is invalid."), // l10n:keep agent compile result
     }
     sealed interface Result {
         data class Ready(val script: PhoneSkillScript) : Result

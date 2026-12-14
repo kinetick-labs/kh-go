@@ -76,12 +76,12 @@ void main() {
         notifications: false,
         mode: 'shizuku',
         backgroundReady: false,
-        backgroundReason: 'Shizuku 没有在运行',
+        backgroundReason: 'Shizuku is not running',
         shizukuInstalled: true,
         wirelessDebugging: null,
         paired: true,
         taskActive: true,
-        taskApp: '美团',
+        taskApp: 'Meituan',
         taskPaused: true,
       ),
     )..install();
@@ -93,14 +93,14 @@ void main() {
     expect(s.a11y.ok, isTrue);
     expect(s.notifications, isFalse);
     expect(s.background.mode, PhoneBackgroundMode.shizuku);
-    expect(s.background.reason, 'Shizuku 没有在运行');
+    expect(s.background.reason, 'Shizuku is not running');
     expect(s.background.androidOk, isTrue);
     expect(s.background.shizuku.installed, isTrue);
     expect(s.background.shizuku.running, isFalse);
     expect(s.background.adb.wirelessDebugging, isNull);
     expect(s.background.adb.paired, isTrue);
     expect(s.task.active, isTrue);
-    expect(s.task.app, '美团');
+    expect(s.task.app, 'Meituan');
     expect(s.task.paused, isTrue);
     expect(s.device.manufacturer, 'vivo');
     expect(s.device.sdkInt, 35);
@@ -118,7 +118,7 @@ void main() {
     expect(const PhoneDevice(sdkInt: 34, sideloaded: false).mayNeedRestrictedSettings, isFalse);
   });
 
-  test('a missing native side reads as 未就绪 and every call degrades', () async {
+  test('a missing native side reads as Not ready and every call degrades', () async {
     removePhoneNative();
     final s = await channel.status();
     expect(s.ready, isFalse);
@@ -138,7 +138,7 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(phoneMethods, (
       call,
     ) async {
-      throw PlatformException(code: 'boom', message: '无障碍服务没有连接');
+      throw PlatformException(code: 'boom', message: 'Accessibility service is not connected');
     });
     addTearDown(
       () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -148,11 +148,11 @@ void main() {
     );
     final s = await channel.status();
     expect(s.ready, isFalse);
-    expect(s.error, '无障碍服务没有连接');
+    expect(s.error, 'Accessibility service is not connected');
     final r = await channel.testScreen();
     expect(r.ok, isFalse);
-    expect(r.reason, '无障碍服务没有连接');
-    expect((await channel.adbConnect()).reason, '无障碍服务没有连接');
+    expect(r.reason, 'Accessibility service is not connected');
+    expect((await channel.adbConnect()).reason, 'Accessibility service is not connected');
   });
 
   test('method arguments follow the contract', () async {
@@ -166,7 +166,7 @@ void main() {
       const PhonePolicies(
         denyPackages: ['cmb.pb'],
         confirmEveryWritePackages: ['com.tencent.mm'],
-        labels: {'cmb.pb': '招商银行'},
+        labels: {'cmb.pb': 'China Merchants Bank'},
       ),
     );
     expect(native.callsOf('setEnabled').single.arguments, {'enabled': true});
@@ -174,7 +174,7 @@ void main() {
     expect(native.callsOf('adbPair').single.arguments, {'code': '482913', 'port': 37123});
     expect(native.callsOf('adbConnect').single.arguments, {'port': 45269});
     expect(native.callsOf('actionLog').single.arguments, {'limit': 7});
-    // The two lists, 始终允许 and the confirm mode go over the wire.
+    // The two lists, Always allow and the confirm mode go over the wire.
     expect(native.callsOf('setPolicies').single.arguments, {
       'denyPackages': ['cmb.pb'],
       'confirmEveryWritePackages': ['com.tencent.mm'],
@@ -266,7 +266,7 @@ void main() {
     FakePhoneNative(
       policies: {
         ...defaultPolicies(),
-        'labels': {'com.unionpay': '云闪付 App'},
+        'labels': {'com.unionpay': 'UnionPay App'},
         'defaults': {
           'denyPackages': ['com.eg.android.AlipayGphone', 'com.unionpay'],
           'confirmEveryWritePackages': ['com.tencent.mm'],
@@ -277,8 +277,8 @@ void main() {
     expect(p.ruleFor('com.eg.android.AlipayGphone'), AppRule.deny);
     expect(p.ruleFor('com.tencent.mm'), AppRule.confirmEachStep);
     expect(p.ruleFor('com.taobao.taobao'), AppRule.normal);
-    expect(p.labelFor('com.unionpay'), '云闪付 App'); // native label wins
-    expect(p.labelFor('com.tencent.mm'), '微信'); // built-in fallback
+    expect(p.labelFor('com.unionpay'), 'UnionPay App'); // native label wins
+    expect(p.labelFor('com.tencent.mm'), 'WeChat'); // built-in fallback
     expect(p.labelFor('org.example.x'), 'org.example.x');
     expect(p.defaultRuleFor('com.tencent.mm'), AppRule.confirmEachStep);
 

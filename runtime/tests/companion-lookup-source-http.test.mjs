@@ -6,7 +6,7 @@ const source = process.env.DSH_LOOKUP_SOURCE;
 const sourceTest = (name, run) => test(name, {
   skip: source ? false : 'Set DSH_LOOKUP_SOURCE to the verified, patched dsh-web-deepseek-api/lib/index.js; no engine is installed',
 }, run);
-const query = '青桥美术馆 本城 2026-11-21 开放公告';
+const query = '"Qingqiao Art Museum, this city, 2026-11-21 opening announcement"';
 const result = { results: [] };
 const json = (value, status = 200) => (_request, response) => {
   response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
@@ -31,14 +31,14 @@ sourceTest('lookup source HTTP sends exactly one task search using the real conf
   assert.equal(f.events[0].boundary, 'fetch-invoked');
   assert(Number.isSafeInteger(f.events[0].atMs));
   assert.equal(f.events[1].status, 200);
-  assert.equal(f.events[2].raw.results[0].title, '馆方公告');
+  assert.equal(f.events[2].raw.results[0].title, '"Museum announcement"');
   assert.equal(response.sources[0].url, 'https://museum.invalid/notice');
   assert.throws(() => call.invoke(), { code: 'WEB_COMPANION_USED' });
   assert.equal(peer.requests.length, 1);
 });
 
 sourceTest('lookup source HTTP fetch preserves raw page title/content and does not call the target page itself', async t => {
-  const raw = { title: '当天安排', content: '# 临时闭馆\n测试日期仅用于离线回放。' };
+  const raw = { title: '"Schedule for the day"', content: '# 临时闭馆\n测试日期仅用于离线回放。' };
   const peer = await lookupPeer(t, json(raw));
   const f = await lookupSource(source, peer.baseURL);
   const response = await f.prepare({ kind: 'fetch', url: 'https://museum.invalid/notice' }).invoke();

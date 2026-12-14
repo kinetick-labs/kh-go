@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 DSH Remote contributors
+// SPDX-FileCopyrightText: 2026 KH Go Remote contributors
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
 /// Byte, base64url and JSON helpers shared by the protocol layers.

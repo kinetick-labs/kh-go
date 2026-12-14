@@ -1,8 +1,8 @@
 import '../l10n/l10n.dart';
 
-/// Codes DSH (0.2.1-rc.4+) answers before sending anything when the model
+/// Codes KH Go (0.2.1-rc.4+) answers before sending anything when the model
 /// itself can't be served: the official model listing says it needs a newer
-/// DSH (`CLIENT_UPGRADE_REQUIRED`), or this DSH doesn't know it
+/// KH Go (`CLIENT_UPGRADE_REQUIRED`), or this KH Go doesn't know it
 /// (`MODEL_UNSUPPORTED`), or the chosen reasoning effort is unsupported.
 /// Sending unchanged can't help; choose a supported effort/model or upgrade.
 const modelRefusalCodes = {'CLIENT_UPGRADE_REQUIRED', 'MODEL_UNSUPPORTED', 'UNSUPPORTED_REASONING_EFFORT'};
@@ -11,7 +11,7 @@ const modelRefusalCodes = {'CLIENT_UPGRADE_REQUIRED', 'MODEL_UNSUPPORTED', 'UNSU
 /// A 403 is a key that may well be fine but isn't allowed this.
 final _forbidden = RegExp(r'\b403\b|permission[_ ](denied|error)', caseSensitive: false);
 
-/// 一轮出错时说明行上的短句,按错误码给;后端原文放在点开的详情里。
+/// The short sentence on the explanation line when a round errors, given by error code; the backend original text goes in the details you open.
 String turnFailureText(String? code, {String? message}) => switch (code) {
   'AUTH' when message != null && _forbidden.hasMatch(message) => appL10n.chatErrForbidden,
   'AUTH' || 'INVALID_CREDENTIAL' => appL10n.chatErrApiKey,

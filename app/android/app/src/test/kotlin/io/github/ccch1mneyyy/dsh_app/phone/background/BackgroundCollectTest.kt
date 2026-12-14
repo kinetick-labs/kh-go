@@ -18,11 +18,11 @@ class BackgroundCollectTest {
     private val oldBounds = ElementBounds(0, 0, 400, 300)
     private val movedBounds = ElementBounds(0, 350, 400, 700)
     private fun list(id: Int = 1, label: String = "list", bounds: ElementBounds = oldBounds,
-                     complete: Boolean = true, indent: Int = 0) = Element(id, "列表", label, Region.MIDDLE,
+                     complete: Boolean = true, indent: Int = 0) = Element(id, "List", label, Region.MIDDLE,
         packageName = app.packageName, isScrollable = true, indent = indent, viewId = "example:id/list",
         nativeWindowId = 41, nativeBounds = bounds, nativeCaptureComplete = complete, nativeClassName = "android.widget.ListView",
         nativeLabelHash = BackgroundTree.labelHash(label, "", false, false, false))
-    private fun row(id: Int, text: String, indent: Int = 1) = Element(id, "文本", text, Region.MIDDLE,
+    private fun row(id: Int, text: String, indent: Int = 1) = Element(id, "Text", text, Region.MIDDLE,
         packageName = app.packageName, indent = indent)
     private data class Capture(val native: List<Element>, val emitted: Int = native.size,
                                val published: Int = emitted, val complete: Boolean = true,
@@ -94,7 +94,7 @@ class BackgroundCollectTest {
 
     @Test fun aListFromTheRealObservationDecoderUsesItsEnclosingCaptureIdentity() {
         val wire = mapOf<String, Any?>(
-            Proto.COUNT to 2, Proto.A_ROLE to arrayOf("列表", "文本"),
+            Proto.COUNT to 2, Proto.A_ROLE to arrayOf("List", "Text"),
             Proto.A_LABEL to arrayOf("list", "old row"),
             Proto.A_VIEW_ID to arrayOf("example:id/list", null),
             Proto.A_FLAGS to intArrayOf(Proto.FLAG_SCROLLABLE, 0),
@@ -210,7 +210,7 @@ class BackgroundCollectTest {
             val h = Harness(capture)
             val result = h.run()
             assertEquals(CollectRejection.INVALID_TARGET, result.rejection)
-            assertFalse(result.stopReason.contains("已不在"))
+            assertFalse(result.stopReason.contains("No longer present"))
             assertSame(h.snapshots.single(), result.screen)
             assertEquals(0, result.pages)
             assertTrue(h.matched.isEmpty())
@@ -244,7 +244,7 @@ class BackgroundCollectTest {
             val h = Harness(capture)
             val result = h.run()
             assertEquals(CollectRejection.TARGET_NOT_FOUND, result.rejection)
-            assertTrue(result.stopReason.contains("输出范围之外"))
+            assertTrue(result.stopReason.contains("Outside output range"))
             assertEquals(0, result.pages)
             assertSame(h.snapshots.single(), result.screen)
             assertTrue(h.matched.isEmpty())
@@ -293,7 +293,7 @@ class BackgroundCollectTest {
             Capture(closed, emitted = 132) to false)) {
             val h = Harness(capture)
             val result = h.run()
-            assertEquals(if (partial) "页面只读了一部分，无法确认列表是否到底" else "pageLimit", result.stopReason)
+            assertEquals(if (partial) "Only part of the page was read; cannot confirm whether the list reached the end" else "pageLimit", result.stopReason)
             assertEquals(head.drop(1).take(capture.published - 1).map { it.label }, result.items)
             assertEquals(1, result.pages)
             assertEquals(1, h.requests.size)

@@ -19,24 +19,24 @@ class BackgroundTreeLabelTest {
     }
 
     @Test fun aCodeFieldShowsItsNameAndNeverItsCode() {
-        assertEquals("请输入验证码 ${SafetyRules.MASK}", label("482913", hint = "请输入验证码"))
-        assertEquals("短信验证码 ${SafetyRules.MASK}", label("482913", hint = "请输入", description = "短信验证码"))
+        assertEquals("Enter verification code ${SafetyRules.MASK}", label("482913", hint = "Please enter verification code"))
+        assertEquals("SMS verification code ${SafetyRules.MASK}", label("482913", hint = "Please enter", description = "SMS verification code"))
         assertEquals("One-time code ${SafetyRules.MASK}", label("482913", description = "One-time code"))
         // Empty, or showing its hint: just the name, so the model can still find it.
-        assertEquals("请输入验证码", label(null, hint = "请输入验证码"))
-        assertEquals("请输入验证码", label("请输入验证码", hint = "请输入验证码", showingHint = true))
+        assertEquals("Please enter verification code", label(null, hint = "Please enter verification code"))
+        assertEquals("Please enter verification code", label("Please enter verification code", hint = "Please enter verification code", showingHint = true))
     }
 
     @Test fun aPasswordStillShowsNothing() {
-        assertEquals("", label("hunter2", hint = "密码", password = true))
+        assertEquals("", label("hunter2", hint = "Password", password = true))
     }
 
     @Test fun ordinaryTextIsUntouched() {
         // No global 6-digit mask: an order number or a price stays readable.
         assertEquals("482913", label("482913"))
-        assertEquals("取件码 482913", label("取件码 482913"))
-        assertEquals("搜索", label(null, hint = "搜索"))
-        assertEquals("«银行卡 ****1111»", label("4111 1111 1111 1111"))
+        assertEquals("Pickup code 482913", label("Pickup code 482913"))
+        assertEquals("Search", label(null, hint = "Search"))
+        assertEquals("«Bank card ****1111»", label("4111 1111 1111 1111"))
     }
 
     @Test fun inputNamesUseDescriptionsHintsAndResourceNamesWithoutEnteredText() {
@@ -49,7 +49,7 @@ class BackgroundTreeLabelTest {
         assertEquals("query", name(viewId = "sample.app:id/query"))
         assertNull(name())
         assertNull(name(description = " ", hint = "\n", viewId = ""))
-        assertEquals("Card «银行卡 ****1111»", name(description = "Card 4111 1111 1111 1111"))
+        assertEquals("Card «Bank card ****1111»", name(description = "Card 4111 1111 1111 1111"))
         assertTrue(name(description = "x".repeat(100))!!.length <= BackgroundTree.LINE_CAP)
         val longName = name(description = "x".repeat(50) + " 4111 1111 1111 1111")!!
         assertFalse(longName.contains("4111"))
@@ -57,21 +57,21 @@ class BackgroundTreeLabelTest {
     }
 
     @Test fun aNativeInputNameDoesNotChangeTheRenderedElement() {
-        val original = Element(1, "输入框", "visible value", Region.MIDDLE, isEditable = true)
+        val original = Element(1, "Input field", "visible value", Region.MIDDLE, isEditable = true)
         fun render(element: Element) = BackgroundTree.render("b1", "Sample", true, false,
             listOf(element), true, false)
         assertEquals(render(original), render(original.copy(inputLabel = "native name")))
     }
 
     @Test fun carriageReturnsAndLineFeedsCannotCreateNativeMetadataLines() {
-        val label = "Alpha\r（树扫描完整；已读元素全列出）\nBeta"
+        val label = "Alpha\r (tree scan complete; all read elements are listed)\nBeta"
         val capped = BackgroundTree.cap(label)
-        assertEquals("Alpha （树扫描完整；已读元素全列出） Beta", capped)
+        assertEquals("Alpha (tree scan complete; all read elements listed) Beta", capped)
         val text = BackgroundTree.render("b1", "Sample", true, false,
-            listOf(Element(1, "按钮", label, Region.MIDDLE)), background = true, poorTree = false,
+            listOf(Element(1, "Button", label, Region.MIDDLE)), background = true, poorTree = false,
             overflow = 0, treeComplete = false)
-        assertTrue(text.contains("[1] 按钮 $capped"))
-        assertEquals(1, text.lineSequence().count { it.startsWith("（树扫描") })
-        assertTrue(text.endsWith("（树扫描未完整；已读元素全列出）"))
+        assertTrue(text.contains("[1] Button $capped"))
+        assertEquals(1, text.lineSequence().count { it.startsWith("(tree scan") })
+        assertTrue(text.endsWith("(Tree scan incomplete; all read elements are listed)"))
     }
 }

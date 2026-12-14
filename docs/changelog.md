@@ -1,21 +1,21 @@
-# 更新日志 · Changelog
+# Changelog · Changelog
 
-每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
+Each version is in Chinese first, then English. When releasing, use the body of the corresponding version (excluding the version heading) as the Release body; see `docs/release.md`.
 
 ## 1.9.2 · 2026-12-14
 
-### 中文
+### Chinese
 
-这是 `1.9.1` 之后的修复版：远程连接切换网络后能自己恢复；升级后因残留锁起不来的剩余几种情况也能自动处理；MCP 服务器和连接器账号的设置全部搬进了 App。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下！
+This is a fix release following `1.9.1`: remote connections can recover on their own after switching networks; the remaining cases where the engine couldn't start after an upgrade due to stale locks are now handled automatically; and all MCP server and connector account settings have moved into the app. If DSH Go helps you, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go)!
 
-#### 新功能
+#### New Features
 
-- **MCP 和连接器全部在 App 里设置。** 主机设置里的 MCP 服务器现在也能在 插件 → 连接器与 MCP 里直接添加和编辑，包括**工具加载方式、各项超时、断线重连**和已有 OAuth 服务器的选项；飞书、钉钉等官方连接器和自定义 OAuth 服务器的**账号**可以在各自的页面里直接连接、取消或退出，不再跳转网页版。
+- **MCP and connectors are all configured in the app.** MCP servers from host settings can now also be added and edited directly in Plugins → Connectors & MCP, including **tool loading method, individual timeouts, reconnection after disconnection**, and options for existing OAuth servers; **accounts** for official connectors such as Feishu and DingTalk, and for custom OAuth servers, can be connected, cancelled, or signed out directly on their respective pages, with no more redirects to the web version.
 
-#### 修复
+#### Fixes
 
-- **切换网络后远程连接自动恢复。** 远程连接用着时把 Wi-Fi 切到移动数据，断开后不会再停住不动，会自己退避重连并恢复对话同步。
-- **升级后引擎卡在残留锁上的剩余情况。** 手机重启后进程号被别的程序复用、以及 DSH `0.2.2` 留下的旧格式锁，现在都能被识别并接管，本机引擎不会再一直等到超时；安全模式里「恢复上次可用配置」也能读懂新的锁记录。
+- **Remote connections recover automatically after a network switch.** Switching from Wi-Fi to mobile data during a remote session no longer leaves it stuck after disconnecting; it backs off and reconnects on its own and resumes conversation syncing.
+- **Remaining cases where the engine gets stuck on stale locks after an upgrade.** Locks whose process ID is reused by another program after a phone restart, as well as old-format locks left by DSH `0.2.2`, are now recognized and taken over, so the local engine no longer waits until timeout; "Restore last working configuration" in safe mode can also understand the new lock record.
 
 ### English
 
@@ -32,20 +32,20 @@ A fix release following `1.9.1`: remote connections now recover on their own aft
 
 ## 1.9.1 · 2026-12-14
 
-### 中文
+### Chinese
 
-这是 `1.9.0` 之后的快速增强与稳定版本：在 App 原生界面补齐了自定义 MCP 服务器管理与 7 大官方连接器支持，并全面加固了升级至 DSH `0.3.0-rc.1` 后的配置迁移、安全恢复与手机操控体验。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下！
+This is a quick enhancement and stability release after `1.9.0`: it completes custom MCP server management and support for 7 official connectors in the app's native interface, and comprehensively hardens configuration migration, safe recovery, and phone control experience after upgrading to DSH `0.3.0-rc.1`. If DSH Go helps you, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go)!
 
-#### 新功能
+#### New Features
 
-- **原生管理自定义 MCP 服务器与 7 大官方连接器。** 插件 → 连接器与 MCP 页面现已支持直接在 App 内**添加、编辑、开关、删除自定义 MCP 服务器**，并支持一键从 **Codex / Claude Code** 导入配置（首次使用自动开启连接器插件包）；同步原生接入**飞书、企业微信、钉钉、腾讯会议、Notion、腾讯文档、Linear** 7 款官方连接器的安装、开关与插件详情页；远程模式同步放行连接器与插件包安装接口。
-- **补齐 DSH 0.3 引擎与界面设置。** 引擎与界面设置新增 **人设前后缀、个性化推荐卡片、折叠回复、并发上传数** 等 DSH 0.3 选项；网页版跳转可直接定位至插件页的连接器标签。
-- **三端新增「停用第三方插件并重启」一键恢复。** Android、iOS 与鸿蒙的安全模式与引擎启动异常卡片新增一键停用第三方插件并重启恢复（自动保护核心内置插件），排障更省心。
+- **Native management of custom MCP servers and 7 official connectors.** The Plugins → Connectors & MCP page now supports **adding, editing, toggling, and deleting custom MCP servers** directly in the app, as well as one-click config import from **Codex / Claude Code** (connector plugin bundles are automatically enabled on first use); it also natively integrates install, toggle, and plugin detail pages for 7 official connectors: **Feishu, WeCom, DingTalk, Tencent Meeting, Notion, Tencent Docs, and Linear**; remote mode now also permits connector and plugin bundle installation endpoints.
+- **Completed DSH 0.3 engine and interface settings.** Engine and interface settings now include DSH 0.3 options such as **persona prefix/suffix, personalized recommendation cards, collapsible replies, and concurrent upload count**; web version links can now go directly to the Connectors tab on the Plugins page.
+- **One-tap "Disable third-party plugins and restart" recovery added on all three platforms.** The safe mode and engine startup error cards on Android, iOS, and HarmonyOS now offer one-tap recovery that disables third-party plugins and restarts (automatically protecting core built-in plugins), making troubleshooting easier.
 
-#### 稳定性与升级体验优化
+#### Stability and Upgrade Experience Improvements
 
-- **升级配置平滑迁移与启动顺畅度提升。** 升级至 DSH `0.3.0-rc.1` 时自动迁移历史废弃配置键，并在运行时自动接管已过期的残留写入锁，跨版本升级或异常退出后引擎重启更顺畅。
-- **手机操控与后台屏自愈优化。** 进程意外退出留下未完成手机任务时不再拦截后续操控，仅在 **设置 → 手机操控** 顶部清晰提示上次中断的时间、工具与动作并支持一键确认清除；后台屏清理遇异常时在下次调用自动重试回收旧屏并平滑恢复，不重放旧动作。
+- **Smoother upgrade config migration and startup.** When upgrading to DSH `0.3.0-rc.1`, deprecated historical config keys are automatically migrated, and expired stale write locks are automatically taken over at runtime, making engine restarts smoother after cross-version upgrades or abnormal exits.
+- **Improved self-healing for phone control and background displays.** When an unexpected process exit leaves unfinished phone tasks, they no longer block subsequent control operations; instead, a clear notice at the top of **Settings → Phone control** shows the time, tool, and action of the last interruption and supports one-tap confirmation to clear it; when background display cleanup encounters an error, it automatically retries on the next call to reclaim the old display and recovers smoothly without replaying old actions.
 
 ### English
 
@@ -64,26 +64,26 @@ A fast feature and stability update following `1.9.0`, bringing full native mana
 
 ## 1.9.0 · 2026-12-13
 
-### 中文
+### Chinese
 
-这是一次重磅大版本升级：DSH Go 正式全面适配 **DSH `0.3.0-rc.1`** 引擎，带来时间线与时间脉络、连接器与 MCP、远程执行主机、可视化交互卡片与 HTML 小应用、全屏编辑与按住说话、自定义对话字号以及「来过的日子」年度热力图等数十项新功能与深度体验打磨。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下，让更多人发现它！
+This major release upgrades DSH Go across all platforms to **DSH `0.3.0-rc.1`**, bringing Timeline & Activity Stream controls, Connectors & MCP management, remote execution hosts, streaming interactive cards and in-chat HTML mini-apps, full-screen composer editing, push-to-talk dictation, custom chat font sizing, and a past-year conversation heatmap. If DSH Go helps you, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go) so more people can discover it!
 
-#### 新功能
+#### New Features
 
-- **内置引擎全面升级至 DSH `0.3.0-rc.1`。** Android、iOS 与鸿蒙三端引擎均升级至 **DSH `0.3.0-rc.1`**（Android 运行时同步升级 Node.js `24.22.3` 与 Termux proot `5.1.107.105`），完整支持 0.3 协议与 150 项官方插槽目录，同时保持对 `0.2.x` 旧版远程主机的向下兼容；生图生视频插件同步升级至 `@ccch1mneyyy/dsh-media@0.3.3`，鸿蒙本机命令行工具（`sort`、`head`、`tail`、`rg`、`git`、`wc` 等）兼容度进一步提升。
-- **时间线与「时间脉络」过程干预。** 在 DSH 0.3.0 主机上运行多步任务时，输入框上方常驻**时间线**进度条。点开可在**任务**与**时间脉络**两栏自由切换：将阶段报告、任务演进与讨论按时间轴归簇呈现（支持按类型筛选、钻取任务详情与报告详情、查看层级/进度/权重/工作时长与工具调用次数）；支持直接对单个任务或整个计划点**暂停 / 恢复**、调整**优先级**，或在任务与报告上发送**留言**，DSH 会在安全节点读取并回应。
-- **连接器与 MCP、按对话开关团队与远程执行主机。**
-  - **连接器与 MCP**：插件页新增集中入口，统一查看飞书、钉钉、Notion 等官方连接器登录账号与主机 MCP 服务器状态（工具数、授权与凭据状态），支持一键**测试连接**与**重启**。
-  - **按对话开关团队模式**：智能体团队页支持针对当前对话单独**开启**或**关闭团队模式**，关闭后完整保留已有队友与任务板。
-  - **执行在（执行主机）**：对话中可直接指定工具与文件读写运行在本机还是已保存的 SSH 远程电脑及目标目录，打通跨机协同。
-  - **从 DeepSeek 导入对话、重启后恢复与已登录设备**：工作区菜单支持直接从主机已登录的 DeepSeek 账号导出并导入历史对话（或导入官方导出 ZIP）；主机重启后顶部横幅一键**重启后恢复**中断的对话；远程主机页可查看并远程踢出**已登录的设备**；账号与主机重要提醒顶部卡片直达。
-- **可视化回复、交互卡片与 HTML 小应用。** 聊天回复全面支持边写边出的交互卡片：可当场拖动重算的**计算器**、**函数图**、**小测验**、**表单**、支持 Android 后台到点提醒的**计时器**、**待办清单**，以及直接在聊天里运行的 **HTML 小应用**；同步新增多种图表类型，图表与表格支持点击全屏放大、长按存图/分享/复制数据；AI 输出完整 ```` ```html ```` 代码块时可直接内嵌预览，页面报错支持一键让 AI 修复。
-- **全屏编辑、按住说话、自定义对话字号与年度热力图。** 长按加号松手即可展开全屏编辑，保留原有输入栏简洁布局；新增**按住说话**与草稿选区语音听写；外观设置支持自定义 **8–32** 对话字号；抽屉「来过的日子」新增**「过去一年的对话」热力图**，一眼回顾全年相伴足迹。
+- **Bundled engine upgraded to DSH `0.3.0-rc.1`.** Android, iOS, and HarmonyOS all move to **DSH `0.3.0-rc.1`** (with Android updating to Node.js `24.22.3` and Termux proot `5.1.107.105`), adopting the 0.3 protocol and 150-entry official slot catalog while staying compatible with `0.2.x` remote hosts. Media generation updates to `@ccch1mneyyy/dsh-media@0.3.3`, and HarmonyOS built-in shell commands (`sort`, `head`/`tail`, `rg`, `git`, `wc`, and more) gain broader compatibility.
+- **Timeline & Activity Stream controls.** Multi-step runs on DSH 0.3.0 hosts display a live **Timeline** bar above the composer. Switch between **Tasks** and the chronological **Activity Stream** (clustering periodic reports, task revisions, and notes with type filters and drill-down task/report detail pages), **Pause** or **Resume** individual tasks or the whole plan at safe checkpoints, change **Priority**, or send **Notes** on tasks and reports for DSH to answer.
+- **Connectors & MCP, per-chat Agent Teams, and execution hosts.**
+  - **Connectors & MCP**: a dedicated hub under Plugins lists signed-in official connectors (Feishu, DingTalk, Notion, etc.) and host MCP servers with tool counts, auth status, **Test connection**, and **Restart**.
+  - **Per-chat Team mode**: toggle Agent Teams on or off per conversation while preserving earlier teammates and tasks.
+  - **Runs on (execution hosts)**: choose whether a conversation runs tools and file I/O on this device or on a saved SSH computer and folder.
+  - **Import DeepSeek chats, After the restart, and Signed-in devices**: import historical DeepSeek chats into any workspace directly from the host's signed-in DeepSeek account or an exported ZIP; resume interrupted runs in one tap after a host restart; inspect and remotely sign out unrecognized **Signed-in devices**; and view important account or host notices right at the top.
+- **Visual replies, interactive cards & HTML mini-apps.** Streaming interactive cards now include live-recalculating **calculators**, **function plots**, **quizzes**, **forms**, **timers** with background Android notifications, **checklists**, and in-chat **HTML mini-apps**, alongside new chart types, full-screen zoom for charts and tables, long-press save/share/copy, and inline previews for complete ```` ```html ```` code blocks with one-tap error fixing.
+- **Full-screen editing, push-to-talk, custom chat font size, and yearly heatmap.** Long-press the plus button and release to open full-screen editing while keeping the composer's simple layout; **push-to-talk** and voice dictation for draft selections are new; appearance settings support custom chat font sizes from **8–32**; the drawer's 'Days We Shared' now includes a **'Past Year of Conversations' heatmap** for a one-glance review of the year.
 
-#### 性能与体验优化
+#### Performance and Experience Improvements
 
-- **远程连接多网关对齐与长会话体验提升。** 全面对齐 DSH Remote 多网关路由、会话控制、上下文压缩、远程语音设置与媒体传输；酒馆生成长回复时补偿倒序列表高度、稳稳保持当前阅读位置不再自动拉回底部；修复失败回合支持直接点击继续/重试，文件搜索遇不可读目录清晰提示「结果不全」。
-- **伙伴小屋、门廊与视觉细节全面打磨。** 伙伴小屋在记忆前进时保持完整会话不丢上下文；悬浮伙伴遵循像素宠物外观；门廊进一步增强推理模型起草名片与串门的兼容性，优化抗系统时间跳变、信箱等待与多端稳定性；修复 Android 折叠胶囊灰块与右侧按钮阴影硬边，优化提问卡草稿、工作区搜索与鲸屿触感；同步更新中英与鸿蒙内置使用说明。
+- **Remote connection multi-gateway alignment and long-session improvements.** Fully align with DSH Remote multi-gateway routing, session control, context compression, remote voice settings, and media transport; when Tavern generates long replies, compensate for the reversed list height and keep the current reading position steady instead of automatically snapping back to the bottom; failed turns can now be continued/retried with a direct tap, and file search clearly reports 'incomplete results' when encountering unreadable directories.
+- **Companion Cabin, Porch, and visual details polished throughout.** Companion Cabin preserves the full conversation without losing context as memories advance; the floating companion follows the pixel pet appearance; Porch further improves compatibility with reasoning models drafting cards and visiting, and enhances resilience to system time jumps, mailbox waiting, and multi-device stability; fixed the gray block in Android's collapsed capsule and the hard edge of the right-side button shadow, and improved question-card drafts, workspace search, and Whale Island haptics; updated the built-in instructions in Chinese, English, and HarmonyOS.
 
 ### English
 
@@ -98,8 +98,7 @@ This major release upgrades DSH Go across all platforms to **DSH `0.3.0-rc.1`**,
   - **Per-chat Team mode**: toggle Agent Teams on or off per conversation while preserving earlier teammates and tasks.
   - **Runs on (execution hosts)**: choose whether a conversation runs tools and file I/O on this device or on a saved SSH computer and folder.
   - **Import DeepSeek chats, After the restart, and Signed-in devices**: import historical DeepSeek chats into any workspace directly from the host's signed-in DeepSeek account or an exported ZIP; resume interrupted runs in one tap after a host restart; inspect and remotely sign out unrecognized **Signed-in devices**; and view important account or host notices right at the top.
-- **Visual replies, interactive cards & HTML mini-apps.** Streaming interactive cards now include live-recalculating **calculators**, **function plots**, **quizzes**, **forms**, **timers** with background Android notifications, **checklists**, and in-chat **HTML mini-apps**, alongside new chart types, full-screen zoom for charts and tables, long-press save/share/copy, and inline previews for complete ```` ```html ```` code blocks with one-tap error fixing.
-- **Full-screen editor, push-to-talk, custom font sizes & yearly heatmap.** Hold and release the `+` button for full-screen editing without cluttering the composer; dictate with push-to-talk or straight into a draft selection; customize chat font size from **8 to 32**; and browse the new **past-year conversation heatmap** inside **Days you came by**.
+- **Visual replies, interactive cards & HTML mini-apps.** Streaming interactive cards now include live-recalculating **calculators**, **function plots**, **quizzes**, **forms**, **timers** with background Android notifications, **checklists**, and in-chat **HTML mini-apps**, alongside new chart types, full-screen zoom for charts and tables, long-press save/share/copy, and inline previews for complete ```` ```html ```` code blocks with one-tap error fixing.- **Full-screen editor, push-to-talk, custom font sizes & yearly heatmap.** Hold and release the `+` button for full-screen editing without cluttering the composer; dictate with push-to-talk or straight into a draft selection; customize chat font size from **8 to 32**; and browse the new **past-year conversation heatmap** inside **Days you came by**.
 
 #### Improvements & Fixes
 
@@ -108,23 +107,23 @@ This major release upgrades DSH Go across all platforms to **DSH `0.3.0-rc.1`**,
 
 ## 1.8.2 · 2026-12-11
 
-### 中文
+### Chinese
 
-这一版迎来重磅升级：伙伴串门现在支持跨手机真实对聊并写进各自记忆，还带来「精简模式」、纸面鲸屿分享卡片、双源插件市场与双列创意工坊改版、对话轨迹直跳轮次、轻点消息查看时间以及官方渠道安全提示。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下，让更多人发现它！
+This release brings a major upgrade: companion visits now support real cross-phone conversations and write them into each companion's memory, along with Slim Mode, paper-style Whale Island share cards, a dual-source Plugin Market and a redesigned two-column Creative Workshop, jumping straight to turns from Session Trajectory, tap-to-view message timestamps, and an official-channel safety notice. If DSH Go has helped you, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go) to support it and help more people discover it!
 
-#### 新功能
+#### New Features
 
-- **伙伴门廊真实对聊与串门记忆。** 派她出门串门时，两位伙伴现在会在各自手机上用各自的模型你来我往聊满 4 句（打招呼 → 邻居回话 → 再聊一句 → 邻居送别），消息通过加密盲信箱异步传递，双方手机无需同时在线；若对方版本较旧、关闭了亲自接待、开启深潜模式或超过一天未回话，本机仍会优雅收尾并送达兼容旧版的明信片。门廊「正在串门」实时逐句浮现对话与当前轮次状态（等待对方回话 / 正在想下一句），串门结束后双方伙伴还会用各自口吻把这次串门记进记忆里（邻居的话以引用区分，手动删掉的记忆不会重新回来）。门廊设置同步新增**「她自己接待客人」**（默认开启）与**「串门时可以聊起你们的事」**（默认关闭，开启后会挑一件最近的小事并在脱敏隐私后聊起）。
-- **精简模式：按需收起用不上的功能。** 首次运行选好本机或远程主机后，新增「要精简一点吗？」引导：可保持完整体验不变，也可勾选收起暂时用不上的功能（伙伴小屋、酒馆、桌宠、鲸屿卡片、社区），随时都能在 **设置 → 界面 → 精简模式** 中单项开启或恢复（老用户升级后默认保持原有界面不变）。收起后对应入口会从侧栏、模式面板、设置首页、全部功能与新对话小技巧中隐去；收起伙伴小屋时同步停掉主动提醒与前台门廊同步，聊天与记忆完好保留，放回即无缝续接。
-- **纸面鲸屿卡片与更精致的 3D 盒庭界面。** 鲸屿分享卡片全新重绘为 3:4 纸面海报：双线边框与四角星标、衬线体小屋名与光影地平线、透明底立体盒庭剪影、每座主题小屋专属短句、带仓库二维码的齿孔邮票，以及底部 `@handle | 日期 | 相伴天数` 落款；内置 6 种主题纸色，分享面板中可自由切换。3D 盒庭界面同步精修为统一衬线标题、单行底部控件（机位预设与三款手绘光影图标）、浅色 Star 按钮与更柔和的加载过渡，截卡后自动恢复实时画面的泛光分辨率。
-- **双源插件市场与创意工坊双列改版。** 插件市场升级为互不阻塞的 **DSH Go 市场** 与 **社区目录** 双视图，覆盖 10 大分类、18 个多选标签并收录 113 款插件；新增安装量统计、点赞、多维度排序（默认 / 热门 / 最多安装 / 最多赞 / 最新）以及无需登录即可匿名参与的「大家怎么看」口碑短签，详情页清晰展示原生适配能力与风险标注。创意工坊焕新为双列视觉网格，支持分类排序、创作者里程碑徽章、**主题包免落盘全 App 实时预览**（退出自动还原、满意一键安装）以及离线也可导出的**桌搭分享码**。
-- **对话轨迹直跳聊天轮次与点消息看时间。** 对话详情的「轨迹」升级为轮次目录：每张轮次卡片显示开始时间，已结束轮次默认折叠、仅展开进行中的一轮；点卡片可直接跳回聊天里那一轮（支持自动加载更早历史并以落点高亮提示），点击右侧箭头区域可独立展开或收起步骤。聊天中轻点任意消息即可在下方展开它的发送时间（AI 回复同步显示模型名），再点收起，且不影响双击选词、长按选字与链接/按钮点击。
-- **官方下载渠道与防投毒提示页。** 首次启动与升级后新增「认准官方下载渠道」安全提示页，明确列出唯一官方 GitHub 仓库（`github.com/ccch1mneyyy/dsh-go`）、官方网站（`go.chimneys.ai`）与作者本人主页，提醒防范盗版站点与篡改安装包。
+- **Real Porch conversations & visit memories.** When you send her out to visit, the two companions now chat for a full four lines on their own phones using their own models (greeting → neighbor's reply → one more exchange → neighbor's farewell). Messages are delivered asynchronously through an encrypted blind mailbox, so both phones don't need to be online at the same time; if the other party is on an older version, has turned off hosting in person, has Deep Dive mode enabled, or doesn't reply for more than a day, your phone still wraps up gracefully and delivers a postcard compatible with older versions. The Porch's "Visiting" view shows the conversation line by line in real time along with the current turn status (waiting for the other party to reply / thinking of the next line); after the visit ends, both companions record the visit in their memories in their own voices (the neighbor's words are distinguished as quotes, and manually deleted memories do not come back). Porch settings also add **"She hosts guests herself"** (on by default) and **"She can talk about your time together during visits"** (off by default; when enabled, she picks one recent small moment and talks about it after redacting privacy).
+- **Slim Mode: tuck away features you don't need.** After choosing a local or remote host on first run, a new "Want to slim things down?" guide appears: you can keep the full experience unchanged, or check features to tuck away for now (Companion Cabin, Tavern, desktop pet, Whale Island cards, Community). You can enable or restore them individually at any time in **Settings → Interface → Slim Mode** (existing users keep their current interface unchanged after upgrading by default). Once tucked away, the corresponding entries are hidden from the sidebar, mode panel, settings home, All Features, and new-chat tips; tucking away Companion Cabin also stops proactive reminders and foreground Porch sync, while chats and memories are preserved intact and resume seamlessly when restored.
+- **Paper-style Whale Island cards & a more refined 3D Box Garden interface.** The Whale Island share card has been completely redrawn as a 3:4 paper poster: double-line border with four-corner stars, serif cabin name and lit horizon, a transparent-background 3D box garden silhouette, a dedicated short line for each themed cabin, a perforated stamp with a repository QR code, and a bottom signature `@handle | date | days together`; six themed paper colors are built in and can be switched freely in the share panel. The 3D Box Garden interface has also been refined with unified serif titles, single-row bottom controls (camera presets and three hand-drawn light icons), a light-colored Star button, and softer loading transitions; after taking a card screenshot, it automatically restores the live view's bloom resolution.
+- **Dual-source Plugin Market & two-column Creative Workshop redesign.** The Plugin Market has been upgraded to two non-blocking views, the **DSH Go Market** and the **Community Directory**, covering 10 major categories, 18 multi-select tags, and 113 plugins; it adds install counts, likes, multi-dimensional sorting (Default / Popular / Most Installed / Most Liked / Newest), and anonymous "What everyone thinks" reputation snippets that require no login, while detail pages clearly show native compatibility and risk labels. The Creative Workshop has been refreshed into a two-column visual grid, with category sorting, creator milestone badges, **real-time preview of theme packs across the whole app without writing to disk** (restores automatically on exit, one-tap install when satisfied), and **desktop-setup share codes** that can be exported offline.
+- **Jump straight to chat turns from Session Trajectory & tap messages to see timestamps.** The "Trajectory" in session details has been upgraded into a turn directory: each turn card shows its start time, completed turns are collapsed by default, and only the in-progress turn is expanded; tapping a card jumps directly back to that turn in the chat (with automatic loading of earlier history and a highlight at the landing point), and tapping the arrow area on the right independently expands or collapses the steps. In chat, tap any message to expand its send time below (AI replies also show the model name), and tap again to collapse it, without affecting double-click word selection, long-press character selection, or link/button taps.
+- **Official download channels & anti-tampering notice page.** On first launch and after upgrading, a new "Use only official download channels" safety notice page clearly lists the only official GitHub repository (`github.com/ccch1mneyyy/dsh-go`), official website (`go.chimneys.ai`), and the author's personal homepage, reminding users to beware of pirated sites and tampered installers.
 
-#### 体验优化与稳定加固
+#### Experience Improvements & Stability Hardening
 
-- **伙伴门廊体验升级与全面加固。** 同一枚结契码在 30 分钟有效期内现在可连续接待多位好友，并实时列出通过该码结邻的对象；邻居达到 6 位及以上时自动出现搜索栏，支持在详情卡片或长按列表项一键置顶常用邻居。任意一方重装 App 后，保存过的邻居只需重扫新结契码即可无缝修复结契；安全存储丢失后的身份与手账恢复更加可靠。同步增强第三方模型对包裹式与思考前缀 JSON 回复的解析及异常字符重试，对方繁忙或限流时清晰提示，切换伙伴或取消串门时立即中止在途请求，并修复纯数字 GitHub 用户名生成首张名片受阻、名片草稿保存失败卡态等细节问题，进一步减少无谓扫描。
-- **市场缓存、工坊投稿与使用说明完善。** 插件市场自动修复异常 304 缓存并串行化落盘，刷新仅作用于当前视图；工坊未完成投稿支持撤回，下载链接刷新失败的反馈更明确；用户使用说明（含鸿蒙版与内置指南技能）同步更新并独立整理伙伴小屋、门廊与鲸屿章节。
+- **Porch experience upgrades & comprehensive hardening.** A single bond code can now host multiple friends in succession within its 30-minute validity period, and the people bonded through that code are listed in real time; when there are 6 or more neighbors, a search bar appears automatically, and you can pin frequently used neighbors with one tap from a detail card or by long-pressing a list item. After either party reinstalls the app, saved neighbors only need to rescan the new bond code to seamlessly repair the bond; identity and journal recovery after secure storage loss is more reliable. Parsing of wrapped and thinking-prefixed JSON replies from third-party models and retries on abnormal characters are also enhanced; clear prompts appear when the other party is busy or rate-limited; in-flight requests are aborted immediately when switching companions or canceling a visit; and detail issues are fixed, such as first-card generation being blocked for purely numeric GitHub usernames and card drafts getting stuck when saving fails, further reducing unnecessary scans.
+- **Market cache, Workshop submissions, and documentation improvements.** The Plugin Market automatically repairs abnormal 304 caches and serializes writes to disk, and refreshing only affects the current view; incomplete Workshop submissions can be withdrawn, and feedback is clearer when refreshing a download link fails; user documentation (including the HarmonyOS version and the built-in guide skill) has been updated and now has separate chapters for Companion Cabin, Porch, and Whale Island.
 
 ### English
 
@@ -132,7 +131,7 @@ This release introduces real cross-phone companion conversations with shared vis
 
 #### New Features
 
-- **Real cross-phone Porch conversations & visit memories.** When she visits a neighbor, each phone now writes its own companion's lines using its own model across a four-line exchange (greeting → reply → follow-up → farewell) over encrypted async mail, so both phones don't need to be online at once; if the neighbor is on an older version, has hosting off, is hidden, or doesn't reply within a day, her own phone completes the visit and still delivers a compatible postcard. The Porch shows live progress as each line arrives ("Waiting for … to reply", "… is thinking what to say"), and when a visit ends each companion remembers it in her own voice with the neighbor's words kept as quotes (deleted memories stay deleted). Two new Porch toggles sit beside outing pace: **"She hosts visitors herself"** (on by default) and **"She may talk about your days together"** (off by default; shares one recent redacted moment when enabled).
+- **Real cross-phone Porch conversations & visit memories.** When she visits a neighbor, each phone now writes its own companion's lines using its own model across a four-line exchange (greeting → reply → follow-up → farewell) over encrypted async mail, so both phones don't need to be online at once; if the neighbor is on an older version, has hosting off, is hidden, or doesn't reply within a day, her own phone completes the visit and still delivers a compatible postcard. The Porch shows live progress as each line arrives ("Waiting for... to reply", "... is thinking what to say"), and when a visit ends each companion remembers it in her own voice with the neighbor's words kept as quotes (deleted memories stay deleted). Two new Porch toggles sit beside outing pace: **"She hosts visitors herself"** (on by default) and **"She may talk about your days together"** (off by default; shares one recent redacted moment when enabled).
 - **Slim Mode: hide features you don't need.** After choosing a local or remote host on first launch, a new "Want a slimmer setup?" step lets you keep everything or tuck away optional modules (Companion Cabin, Tavern, Desktop Pet, Whale Island card, Community). Toggle each module anytime under **Settings → Appearance → Slim Mode** (existing installs stay unchanged after updating). Hidden modules disappear cleanly from the drawer, mode switcher, settings hub, All Features, and new-chat tips; hiding Companion Cabin pauses proactive nudges and foreground Porch sync while preserving all chats and memories so bringing it back picks up seamlessly.
 - **Paper-style Whale Island cards & refined 3D stage.** Share cards are redrawn as 3:4 paper posters with double frames and corner stars, a serif room title over a lighting horizon, a transparent-background 3D diorama cut-out, a per-room verse, a perforated QR-code stamp, and `@handle | date | days together` along the bottom, with 6 room-themed paper colourways selectable in the share sheet. The 3D stage adopts matching serif typography, a single-row dock (camera presets and three drawn lighting glyphs), a lighter Star button, and a calmer loading state, while restoring live bloom buffer sizing right after card capture.
 - **Dual-source Plugin Market & 2-column Creative Workshop.** The Plugin Market now separates **DSH Go Market** and **Community Catalog** into independent, non-blocking views across 10 categories, 18 multi-select tags, and 113 plugins, adding install counts, likes, sorting (Default / Popular / Most installed / Most liked / Newest), anonymous community tags (no login needed), and clear native capability badges and risk indicators. Creative Workshop gets a 2-column visual grid with category/sort filters, creator milestone badges, **zero-persistence full-app live theme preview** (auto-reverts on exit, or install directly), and offline-ready **setup share codes**.
@@ -146,17 +145,17 @@ This release introduces real cross-phone companion conversations with shared vis
 
 ## 1.8.1 · 2026-12-10
 
-### 中文
+### Chinese
 
-1.8.0 的修复版：只配了第三方模型也能用门廊和酒馆了，动态壁纸和伙伴小屋的显示也顺手理顺。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go)。
+A bug-fix release for 1.8.0: Porch and Tavern now work even if you've only configured third-party models, and the display of live wallpapers and the Companion Cabin has also been smoothed out. If DSH Go has helped you, feel free to [give the repo a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go).
 
-#### 修复
+#### Fixes
 
-- **门廊串门不再只认 DeepSeek 官方 Key。** 替她草拟外出名片、派她串门和回访，现在都跟着「她的模型」走：完整模式下用她这个会话绑定的模型，本机引擎里配的第三方服务商也可以；没有会话时才用手机上的 DeepSeek Key。连不上本机引擎时提示离线，不再误报「先在设置里配好模型」。
-- **酒馆直接用 App 里配好的第三方模型。** 酒馆还在 DeepSeek 官方渠道、又没填 Key 时，会把本机引擎里已经配好的 OpenAI 兼容服务商（连同手机上存的 Key 和请求头）加成酒馆渠道并切换过去，不用再配一遍；远程主机上的服务商不会自动接入。没有可用的服务商时，提示改为「还没配模型」，可以选填 DeepSeek Key，也可以添加任意渠道。
-- **动态壁纸下底栏不再有接缝。** 视频壁纸时，聊天底栏上方那条一像素的暗线去掉了，底栏和壁纸自然过渡。
-- **伙伴小屋「她的模型」不再竖排。** 模型名很长时不再把标题挤成一列一个字，名字单行显示、放不下就省略；「厂商/模型」格式里重复的厂商前缀会去掉（`deepseek/deepseek-v4.1-flash` 显示为 `V4.1 Flash`）。
-- **门廊细节加固。** 取消了的名片草稿不再继续请求模型；出门前和手动串门时，会重新核对名片是否已撤回、单个邻居的每日上限；`www.` 链接只在词首识别；信箱确认后少做无谓的重扫。
+- **Porch visits no longer rely solely on the official DeepSeek Key.** Drafting her outing card, sending her on visits, and return visits now all follow "her model": in full mode, use the model bound to her session; third-party providers configured in the local engine also work; only when there is no session does it use the DeepSeek Key on the phone. When the local engine cannot be reached, it shows offline instead of incorrectly reporting "configure a model in Settings first".
+- **Tavern directly uses third-party models configured in the App.** When Tavern is still on the official DeepSeek channel and no Key has been filled in, it will add the OpenAI-compatible provider already configured in the local engine (along with the Key and request headers stored on the phone) as a Tavern channel and switch to it, so you don't have to configure it again; providers on a remote host are not automatically connected. When no provider is available, the prompt changes to "No model configured yet", where you can optionally fill in a DeepSeek Key or add any channel.
+- **No more seam in the bottom bar under live wallpapers.** With video wallpapers, the one-pixel dark line above the chat bottom bar is removed, so the bottom bar and wallpaper transition naturally.
+- **"Her model" in Companion Cabin is no longer vertical.** When the model name is very long, it no longer squeezes the title into one character per line; the name is shown on a single line and ellipsized if it doesn't fit; duplicate vendor prefixes in the "vendor/model" format are removed (`deepseek/deepseek-v4.1-flash` displays as `V4.1 Flash`).
+- **Porch details hardened.** Canceled card drafts no longer continue requesting the model; before going out and when manually visiting, it re-checks whether the card has been withdrawn and the daily limit for a single neighbor; `www.` links are only recognized at the start of a word; after mailbox confirmation, unnecessary rescans are reduced.
 
 ### English
 
@@ -172,26 +171,26 @@ A fix release for 1.8.0: the Porch and the Tavern now work with only a third-par
 
 ## 1.8.0 · 2026-12-10
 
-### 中文
+### Chinese
 
-这是一次分量很足的大版本更新，带来伙伴「门廊」、3D 鲸屿藏品、小屋全记录玻璃球、Ubuntu 目录共享以及一轮覆盖超长对话、酒馆、高刷续航与界面质感的深度优化。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下，让更多人发现它！
+This is a substantial major release, bringing the companion "Porch," 3D Whale Island collectibles, the companion room full-log glass ball, Ubuntu directory sharing, and a deep round of optimizations covering ultra-long conversations, the Tavern, high-refresh battery life, and UI polish. If DSH Go has helped you, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go) to support it and help more people discover it!
 
-#### 新功能
+#### New features
 
-- **伙伴「门廊」：邻里、串门与明信片。** 伙伴小屋新增第 5 个页签「门廊」，可以按她的名字与设定替她起草「外出名片」（只读人设，不碰聊天与记忆），每一项都支持点哪里改哪里，Star 持有者还会自动带上编号鲸屿印记。通过一次性「结契码」（二维码、口令或 `dshgo://` 链接）即可和朋友结为邻居；选一份伴手礼和一句留言就能派她出门串门，外出期间名牌会实时显示去向，回来后双方都会收到一张明信片，可以翻看它俩的对话、收进手账本、派她回访，或是只读逛逛 TA 的鲸屿。支持调节自主出门频率、单邻每日上限以及一键「深潜模式」隐身；跨设备信件全程采用本地 X25519 + Ed25519 签名与 Noise IK 盲信箱密封，外发文本自动遮蔽手机号、邮箱、链接与本地路径。
-- **鲸屿 3D 盒庭藏品与视觉重做。** 新增离线程序化 3D 鲸屿盒庭藏品与全球顺号发号，每位收藏者都能拥有独一无二的编号岛屿，并可一键导出分享海报（固定总览正面机位，不受系统字号放大变形）。同步重做小屋暮色底色、读图渐变与加载态，修复窗外体积光穿墙与加载期遮挡状态栏的问题；关于页新增 3D 像素观星者铭牌。
-- **伙伴小屋视图记忆与全记录可调玻璃球。** 再次进入伙伴小屋会自动恢复上次选中的视图（舞台 / 半屏记录 / 全屏记录），不用每次反复切换。在全屏记录顶部新增居中「玻璃球」悬浮视窗，框住她的上半身与状态：双击玻璃球回到舞台、下拉切回半屏记录；**长按玻璃球**可单指拖动、双指缩放自定义构图（按不同模型分别记住位置，随时一键复位），展开记录时来源、笔记、地图与工作对话链接均可直接点开，静置时自动降帧省电。
-- **Android Ubuntu 目录共享（SAF）与根目录维护模式。** 在 **设置 → 引擎 → Ubuntu 目录共享** 中，支持通过 Android 存储访问框架（SAF）将 `/root/workspace` 开放给 MT 管理器、Material Files 等外部文件管理器，引擎运行期间即可并发读写，关闭开关后授权立即收回。同时提供「Ubuntu 根目录（维护模式）」，开启后自动停机并锁定启动入口，方便用外部文件管理器直接检修或替换 rootfs 里的配置与系统库，用完关闭即可一键恢复启动。
-- **抽屉「来过的日子」日历与高频效率功能。** 侧边栏顶部新增「来过 N 天」与月度泡泡日历「来过的日子」（带弹性数字滚动与项目 GitHub Star 计数），记录每一次相遇；「网页界面」入口整合进「模式」切换菜单，侧边栏更清爽。聊天中选中任意文字段落可直接点「引用」回复；Android 手机操控支持从 Markdown 导入技能脚本试跑；既有伙伴会话支持一键重绑并平滑接管旧版绑定。
+- **Companion "Porch": neighbors, visits, and postcards.** The companion room adds a fifth tab, "Porch," where you can draft an "outing card" for her based on her name and settings (read-only persona; chats and memories are untouched). Every item supports tap-to-edit, and Star holders automatically get a numbered Whale Island mark. With a one-time "bond code" (QR code, passphrase, or `dshgo://` link), you can become neighbors with a friend; choose a small gift and a message to send her out visiting. While she's out, her nameplate shows her destination in real time, and when she returns both sides receive a postcard. You can browse the conversation between the two, file it in the journal, send her for a return visit, or take a read-only tour of their Whale Island. You can adjust the frequency of autonomous outings, the daily cap per neighbor, and one-tap "Deep Dive Mode" invisibility. Cross-device letters use local X25519 + Ed25519 signatures and Noise IK blinded mailbox sealing end to end, and outgoing text automatically masks phone numbers, emails, links, and local paths.
+- **Whale Island 3D box garden collectibles and visual overhaul.** Added offline procedurally generated 3D Whale Island box garden collectibles and globally sequential numbering, so every collector can own a unique numbered island, and can export a share poster with one tap (fixed front overview camera, unaffected by system font-size enlargement or distortion). Also reworked the companion room's twilight background color, image-reading gradients, and loading state; fixed volumetric light from the window passing through walls and the loading state covering the status bar; and added a 3D pixel stargazer nameplate to the About page.
+- **Companion room view memory and adjustable full-log glass ball.** Re-entering the companion room automatically restores the last selected view (stage / half-screen log / full-screen log), so you don't have to switch back and forth every time. At the top of the full-screen log, a centered "glass ball" floating window frames her upper body and status: double-tap the glass ball to return to the stage, pull down to switch back to the half-screen log; **long-press the glass ball** to drag with one finger and pinch to zoom for a custom composition (positions are remembered separately per model, with one-tap reset at any time). When the log is expanded, sources, notes, maps, and work conversation links can all be opened directly, and the frame rate automatically drops when idle to save power.
+- **Android Ubuntu directory sharing (SAF) and root directory maintenance mode.** In **Settings → Engine → Ubuntu directory sharing**, you can expose `/root/workspace` to external file managers such as MT Manager and Material Files through the Android Storage Access Framework (SAF), with concurrent reads and writes while the engine is running; turning the switch off immediately revokes access. "Ubuntu root directory (maintenance mode)" is also provided: enabling it automatically shuts down the engine and locks the startup entry, making it easy to use an external file manager to directly inspect or replace configuration and system libraries in the rootfs; turn it off when done to restore startup with one tap.
+- **Drawer "Days Visited" calendar and high-frequency efficiency features.** The top of the sidebar adds "Visited N days" and a monthly bubble calendar "Days Visited" (with elastic number rolling and the project's GitHub Star count), recording every encounter; the "Web UI" entry is integrated into the "Mode" switch menu, making the sidebar cleaner. In chat, selecting any text passage lets you reply directly with "Quote"; Android phone control supports importing skill scripts from Markdown for a trial run; and existing companion sessions support one-tap rebinding with smooth takeover of old bindings.
 
-#### 性能与体验优化
+#### Performance and experience optimizations
 
-- **超长对话、冷启动与 120 Hz 高刷续航全面提速。** 重构超长对话（200+ 轮 / 600+ 工具调用）的列表行缓存、消息版本索引与 Markdown 局部缓存，流式输出和回翻历史大幅减少卡顿与重算；引入高刷智能回落机制，无交互时自动过滤空闲光标与桌宠帧让高刷屏顺滑省电，并自动暂停隐藏 WebView、复用液态玻璃滤镜路径、降低浮窗 Live2D 空闲读回频次，在保持原有画质的同时明显降低发热与耗电；并行初始化配置与密钥库、优化 Android 开屏等待与音效缓存、引擎模块按需懒加载并缓存 DNS 解析，冷启动与日常响应更轻快。
-- **酒馆与远程连接深度优化（35+ 项改进）。** 世界书扫描加入 bigram 预筛与按轮缓存，未读楼层按视口裁剪并延迟拷贝变量，跳过未变更画布的重复序列化与正则扫描，长剧情卡滑动和切换更跟手；远程会话控制合并为共享订阅中心，断连重连更稳；集中修复画布与视觉小说阅读位置保持、预设与全局正则异步保存、MVU 启动与续写顺序、快捷回复与音频面板控制以及脚本事件归属问题。
-- **聊天渐进模糊、自定义壁纸材质融合与全新动效细节。** 聊天顶 / 底栏（含新对话空态）改用 Impeller 连续着色器与羽化对齐，滚动时彻底消除消息边缘的模糊硬分界线；修复伙伴小屋底栏切换时液态滑块失效的问题；开启自定义壁纸时自动柔化卡片、行内代码、表格表头、提问输入框与工具/审批井表面，自然透出壁纸色调并保持清晰对比度；在 **设置 → 性能 → 动效细节** 新增可自由开关的克制动效，包括文字扫光、长按发送键弹簧展开玻璃工具栏、可选文字乱序解码（默认关闭）以及回底未读数字滚动与手绘打钩反馈；升级运行时安装页呼吸进度光环，并在升级或重置时隐藏首次引导步骤条。
-- **伙伴记忆、用量统计与多端稳定性加固。** 支持损坏记忆日志逐行恢复，在存储紧张、系统校时、编辑屏幕话术或流式生成中途停止（Gemini / OpenAI / Anthropic）时完整保留记忆与用量记录；优化 `tawcroot` 启动回退与缓存清理、ChatGPT 令牌刷新恢复、手机操控后台收尾清理，以及鸿蒙端本地附件持久化与桌面小组件状态同步。
+- **Ultra-long conversations, cold starts, and 120 Hz high-refresh battery life are all faster.** Reworked the list row cache, message version index, and Markdown partial cache for ultra-long conversations (200+ turns / 600+ tool calls), greatly reducing stutter and recomputation during streaming output and scrolling back through history; introduced a smart high-refresh fallback mechanism that automatically filters idle cursors and desktop pet frames when there is no interaction, making high-refresh screens smooth and power-efficient, and automatically pauses hidden WebViews, reuses the liquid glass filter path, and reduces the idle readback frequency of floating Live2D, significantly lowering heat and power consumption while maintaining the original image quality; parallel initialization of configuration and keystore, optimized Android launch wait and sound-effect caching, on-demand lazy loading of engine modules with cached DNS resolution, making cold starts and daily response lighter and faster.
+- **Deep optimization of the Tavern and remote connections (35+ improvements).** World book scanning adds bigram pre-filtering and per-turn caching; unread floors are clipped by viewport and variable copying is deferred; repeated serialization and regex scanning of unchanged canvases are skipped, making long story card scrolling and switching more responsive; remote session control is consolidated into a shared subscription center, making disconnect/reconnect more stable; and fixes are concentrated on canvas and visual novel reading position retention, asynchronous saving of presets and global regexes, MVU startup and continuation order, quick replies and audio panel controls, and script event attribution.
+- **Progressive chat blurring, custom wallpaper material blending, and new animation details.** The chat top/bottom bars (including the new conversation empty state) now use Impeller continuous shaders and feathered alignment, completely eliminating the hard blur boundary at message edges while scrolling; fixed the liquid slider failing when switching the companion room bottom bar; when a custom wallpaper is enabled, cards, inline code, table headers, question input boxes, and tool/approval well surfaces are automatically softened, naturally letting the wallpaper tone show through while maintaining clear contrast; added freely toggleable restrained animations in **Settings → Performance → Animation details**, including text sweep lighting, spring-expanding glass toolbar on long-pressing the send button, optional text scramble decode (off by default), and unread number rolling when returning to the bottom plus hand-drawn checkmark feedback; upgraded the breathing progress halo on the runtime installation page and hid the first-run guide step bar during upgrade or reset.
+- **Companion memory, usage statistics, and multi-platform stability hardening.** Supports line-by-line recovery of corrupted memory logs, fully preserving memory and usage records when storage is tight, the system clock is adjusted, screen wording is edited, or streaming generation is stopped midway (Gemini / OpenAI / Anthropic); optimized `tawcroot` startup fallback and cache cleanup, ChatGPT token refresh recovery, phone control background cleanup, and HarmonyOS-side local attachment persistence and desktop widget state synchronization.
 
-喜欢 1.8.0 的新功能和优化的话，别忘了去 [GitHub 点颗 Star](https://github.com/ccch1mneyyy/dsh-go) 或安利给身边的朋友，你的每一次支持都是我们持续打磨 DSH Go 的动力！
+If you like the new features and optimizations in 1.8.0, don't forget to [give it a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go) or recommend it to friends around you. Every bit of your support is what drives us to keep polishing DSH Go!
 
 ### English
 
@@ -203,7 +202,7 @@ This is a major release packing nearly 200 updates — introducing the Companion
 - **3D Whale Island collectible & visual rework.** Adds an offline procedural 3D Whale Island diorama with global serial claiming and shareable posters framed from a fixed overview independent of system font scaling. Reworks the cabin dusk backdrop, reading gradients, and loading state, fixes stray exterior window beams and startup HUD overlap, and adds a 3D voxel Stargazer nameplate in About.
 - **Remembered room view & adjustable full-log glass ball.** Reopens the companion room in the view you last used (stage, half log, or full log). Over the full log, she sits inside a centered glass ball at the top — double-tap to return to stage, pull down to halve the log, or **long-press the glass ball** to pan with one finger and pinch-to-zoom with two (saved per model with one-tap Reset). Sources, notes, maps, and active chat links stay directly clickable over the open log, and the ball settles to a lower frame rate while at rest.
 - **Android Ubuntu directory sharing (SAF) & rootfs maintenance mode.** Under **Settings → Engine → Ubuntu directory sharing**, shares `/root/workspace` via Android's Storage Access Framework (SAF) with external file managers such as MT Manager and Material Files, supporting live concurrent access while the engine runs and revoking bookmarks immediately when turned off. Also includes a rootfs maintenance mode that stops and locks engine starts so you can safely inspect or repair system libraries and configs before resuming with one tap.
-- **Drawer visit calendar (`来过的日子`) & everyday upgrades.** Adds your active-day counter and a monthly bubble calendar with spring-rolling numbers and the live GitHub Star count at the top of the drawer, and moves Web UI cleanly into the mode switcher. You can now quote selected text passages directly in chats, import Markdown trial scripts in Android phone control, and smoothly rebind or adopt existing companion sessions.
+- **Drawer visit calendar (`Days Visited`) & everyday upgrades.** Adds your active-day counter and a monthly bubble calendar with spring-rolling numbers and the live GitHub Star count at the top of the drawer, and moves Web UI cleanly into the mode switcher. You can now quote selected text passages directly in chats, import Markdown trial scripts in Android phone control, and smoothly rebind or adopt existing companion sessions.
 
 #### Performance & Experience Improvements
 
@@ -216,29 +215,29 @@ If you enjoy 1.8.0, [starring DSH Go on GitHub](https://github.com/ccch1mneyyy/d
 
 ## 1.7.0 · 2026-12-06
 
-### 中文
+### Chinese
 
-#### 新功能
+#### New Features
 
-- **手机操控快车道与技能脚本回放。** 新增可选的手机操控快车道与本地执行计划：成功跑通的任务流程会自动整理成带参数的技能脚本，可在技能页查看、编辑并直接回放；支持把 OCR 识别到的文字区域作为可点目标，在等待页面时本地自动关闭已记住的弹窗，并记住各应用已验证的页面特征。
-- **语音通话后台与锁屏保持。** Android、iOS、鸿蒙三端均支持在语音通话期间切到后台或锁屏后继续保持通话、字幕恢复与远程流式连接。
-- **伙伴小屋重塑与看屏陪伴升级。** 重塑伙伴小屋界面与动效，支持自定义外观背景；可在小屋内直接悬浮展开聊天并切换模型；细化看屏陪伴控制项，看屏吐槽会留存在对话里并进入长期记忆，便于后续接着聊。
-- **对话消息原地切换版本。** 对话中重新生成或编辑重发消息时，可直接在原位置切换不同版本，不用重开分支。
-- **内联读图预览与富文件预览。** 工具读取图片时，对话流支持内联预览，折叠工具组与回合摘要右侧显示微缩图条；文件预览现已支持直接渲染网页与 SVG、播放音视频以及浏览 ZIP 压缩包目录。
-- **自定义主题工作室升级。** 新增 4 种背景渐变模式、交叉/波浪纹理、浮起表面预设、渐变用户气泡、玻璃助手卡片、渐隐分割线和气泡最大宽度，编辑器加入撤销、模板、随机配色与和谐调色，并打磨全部 5 套内置主题的明暗对比度。
-- **独立内测包与更新通道（DSH Run）。** 新增可与正式版并存的独立内测版构建（包名后缀 `.run`）与专属更新通道，后续内测版可直接在应用内接收内测更新。
+- **Phone-control fast lane and scripted skill replay.** Added an opt-in fast lane and typed local execution plans: successful phone tasks compile into parameterized skill scripts that you can inspect, edit and replay from the Skills page. Recognized OCR text regions can be tapped directly, remembered per-app pop-ups close locally during waits, and verified page features are reused per app.
+- **Background and lock-screen voice calls.** Android, iOS and HarmonyOS now keep active voice calls running in the background and with the screen locked, including subtitle recovery and remote streaming keep-alive.
+- **Redesigned companion room and screen-watching upgrades.** Refreshed the companion room UI and animations with customizable backgrounds, added in-room overlay chat with model switching, polished screen-watching controls, and turned screen remarks into lasting chat context and shared memories.
+- **In-place message version switching.** Regenerated or edited-and-resent messages can now be switched right in place without forking the thread.
+- **Inline image-read previews and rich file preview.** Tool image reads now preview inline in the chat stream with thumbnail strips on collapsed tool groups and turn summaries. File preview now renders web pages and SVG, plays audio and video, and lists ZIP archives.
+- **Expanded Theme Studio.** Added four backdrop gradient modes, cross/waves patterns, elevated surface presets, gradient user bubbles, glass assistant cards, fade dividers, configurable bubble width, plus undo, templates, randomizer and harmonize tools, along with refined light/dark contrast across all five built-in presets.
+- **Standalone preview track (`DSH Run`).** Added a side-by-side preview build (`.run` package ID) with its own dedicated in-app update feed so test builds can self-update independently of stable releases.
 
-#### 改进与修复
+#### Improvements & Fixes
 
-- **域名迁移至 `chimneys.ai`。** 官网、分享页、创意工坊与自有下载更新源统一切换至 `go.chimneys.ai` 与 `dl.chimneys.ai`，同时保留旧版插件深链兼容。
-- **动态壁纸、界面动效与触感。** 修复动态壁纸预览黑屏、起播延迟和无缝循环；提纯深色玻璃材质、消缝高频动效并统一按压手感；界面音效改为跟随媒体音量，线性马达改用机型原生点按，并修复晚到停止后残留排队震动。
-- **手机操控交互与稳定性。** 收窄确认弹窗触发范围（搜索提交等不再重复确认，仅在真实发送、支付或删除前询问，任务授权空闲保留 30 分钟）；修复 Android 17 后台虚拟屏启动、后台任务复用与 OCR 敏感区域局部遮罩；内置 PRoot 升级至 `5.1.107.104`。
-- **看屏记忆与悬浮聊天。** 视觉读屏失败时自动回落纯文本；修复悬浮聊天回复在看屏吐槽上反复循环、锁屏期间保持安静以及精确遗忘逻辑。
-- **稳健性细节。** 修复消息草稿写前恢复、损坏备份清单拒收、SSH 凭据读取失败保护、托管分享请求超时中止以及跨夏令时日期标签偏差。
+- **Migrated domains to `chimneys.ai`.** Moved the home page, share links, Workshop and self-hosted update/download bucket to `go.chimneys.ai` and `dl.chimneys.ai` while keeping legacy plugin deep links compatible.
+- **Live wallpapers, motion and haptics.** Fixed live wallpaper preview, startup latency and seamless looping; refined dark glass surfaces, high-frequency transitions and press feedback; routed UI sounds through media volume, switched linear-motor clicks to native device primitives and cleared queued vibration beats on late stops.
+- **Phone-control prompts and reliability.** Narrowed confirmation prompts to real outgoing, payment and deletion actions (no extra prompt on search submit; task approvals stay valid for 30 idle minutes); fixed Android 17 background display startup, background task reuse and localized OCR secret masking; updated bundled PRoot to `5.1.107.104`.
+- **Screen-watching memory and floating chat.** Falls back to plain text automatically when visual screen reading fails; fixed floating-chat replies repeatedly looping on screen remarks, staying quiet while the screen is locked, and precise forgetting logic.
+- **Robustness details.** Fixed message draft recovery before writing, rejection of corrupted backup manifests, protection against SSH credential read failures, timeout abortion for hosted share requests, and date-label drift across daylight saving time.
 
-#### 验证情况
+#### Verification
 
-这版改动已通过 CI 全量自动化测试（Flutter 分片、Dart 包、Android JVM 单测、运行时与记忆回放、iOS 模拟器引擎冒烟与归档校验、鸿蒙 ArkTS 编译检查），尚未在所有机型上逐项实机验收；手机操控快车道、各厂商系统下的后台语音保活、iOS / 鸿蒙侧载安装以及新域名应用内覆盖升级以实机为准。
+This release has passed the full CI automated test suite (Flutter shards, Dart packages, Android JVM unit tests, runtime and memory replay, iOS simulator engine smoke tests and archive validation, HarmonyOS ArkTS compile checks), but has not yet been verified item by item on all device models; the phone-control fast lane, background voice keep-alive across vendor systems, iOS / HarmonyOS sideload installation, and in-app over-the-air upgrades under the new domain are subject to on-device results.
 
 ### English
 
@@ -266,15 +265,15 @@ Covered by full CI suites (Flutter shards, Dart packages, Android JVM unit tests
 
 ## 1.6.1 · 2026-12-01
 
-### 中文
+### Chinese
 
-#### 修复
+#### Fixes
 
-- **启动动画播完自己进入 App。** 1.6.0 的启动动画播完后会停在最后一帧，要点一下屏幕才进去，现在播完就自动进入。设了视频壁纸也一样，开屏期间壁纸视频不播放、不出声，进入 App 后再开始播。
+- **The launch animation goes on into the app by itself.** In 1.6.0 the launch animation stopped on its last frame after playing and required a tap on the screen to enter; now it enters automatically when it finishes. The same applies if a video wallpaper is set: during the launch screen the wallpaper video does not play or produce sound, and starts playing after entering the app.
 
-#### 验证情况
+#### Testing
 
-用完整的 App 在自动测试里走过冷启动，动画结束后会自己进入首页；尚未在真机上验证。
+A cold start through the complete app was run in automated tests, and it enters the home page by itself when the animation ends; not yet verified on a real device.
 
 ### English
 
@@ -288,26 +287,26 @@ A cold start through the whole app was run in automated tests and reaches the ho
 
 ## 1.6.0 · 2026-11-30
 
-### 中文
+### Chinese
 
-DSH Go 公测满一个月啦！这一个月发了 20 多个版本，谢谢每一位用它、给它提意见的朋友。这是满月纪念版。
+DSH Go's public beta is one month old! More than 20 versions were released this month; thank you to everyone who used it and gave feedback. This is the one-month anniversary release.
 
-#### 新功能
+#### New
 
-- **满月纪念。** 更新后会弹一次感谢和求 Star 的小卡片（只弹一次，12 月 14 日后不再出现）。如果 DSH Go 帮到了你，欢迎去 GitHub 点一颗 Star，让更多人发现它。
-- **声音与触感。** 震动和界面音效重新做了一遍：发送、回复完成、等你确认、提问、出错、开关、长按、删除各有自己的震动节奏和提示音，回复输出时有轻微的纹理震动。Android 线性马达和 iPhone 的 Taptic 都用上了，跟随系统的触摸反馈和静音设置。设置 → 界面 → 声音与触感 可以分别关掉。
-- **小鲸鱼启动动画。** 默认启动画面换成一段约 4 秒的小动画：鲸尾跳进水里，座头鲸跃出、喷出水珠，最后 DSH Go 从水面冒出来。轻点屏幕随时跳过；开了「减少动画」时只显示静止图标。
-- **视频壁纸，启动视频带声音。** 可以选 30 MB 以内的 MP4 当壁纸（鸿蒙暂不支持），循环播放、默认静音，App 在后台时暂停；开了减少动效、轻量模式或关掉「播放视频」时只显示第一帧。自定义启动视频有声音的话可以打开「播放声音」，手机静音或振动时不响。
-- **从本地导入插件。** Android 上可以直接选一个 `npm pack` 打出来的 `.tgz` 插件包安装。
+- **One-month anniversary.** After updating, a small card thanking you and asking for a Star appears once (only once; it will no longer appear after December 14). If DSH Go has helped you, you are welcome to give it a Star on GitHub so more people can discover it.
+- **Sound and haptics.** Vibration and interface sounds have been redone: sending, reply complete, waiting for your confirmation, question, error, switch, long press, and delete each have their own vibration rhythm and notification sound, and replies have a slight texture vibration while outputting. Android linear motors and the iPhone's Taptic are used, following the system's touch feedback and silent settings. Settings → Interface → Sound and haptics can turn them off separately.
+- **Little whale launch animation.** The default launch screen is replaced with a short animation of about 4 seconds: the whale tail dives into the water, a humpback leaps out and blows droplets, and finally DSH Go rises from the water. Tap the screen to skip at any time; with 'Reduce motion' on, only a still icon is shown.
+- **Video wallpaper, launch video with sound.** You can choose an MP4 up to 30 MB as wallpaper (not yet supported on HarmonyOS); it loops, is muted by default, and pauses when the app is in the background; with reduced motion, Lightweight mode, or 'Play video' turned off, only the first frame is shown. If a custom launch video has sound, you can turn on 'Play sound'; it won't sound when the phone is silent or on vibrate.
+- **Import plugins from local files.** On Android, you can directly select a `.tgz` plugin package produced by `npm pack` and install it.
 
-#### 修复
+#### Fixes
 
-- **侧栏 PR 行认对分支。** 查遍 upstream、origin 和推送远端，开着的 PR 优先；同名分支上的旧 PR 不再挂上来。状态换成小图标，检查默认只列没通过的。
-- **鸿蒙。** 修复图像编解码库的构建配方。
+- **The sidebar PR row identifies the right branch.** It checks upstream, origin, and the push remote, preferring open PRs; old PRs on a branch with the same name are no longer attached. Status is now a small icon, and checks by default list only failing ones.
+- **HarmonyOS.** Fixed the build recipe for the image codec library.
 
-#### 验证情况
+#### Testing
 
-这版改动大多只经过自动测试和编译检查，尚未逐项在真机上验证；震动和音效在不同手机上的手感、启动动画与各家系统启动画面的交接都还没在真机上逐一看过。
+Most changes in this version have only gone through automated tests and compilation checks and have not yet been verified item by item on real devices; how the vibration and sound effects feel on different phones, and the hand-off between the launch animation and each system's launch screen, have not yet been looked at on real devices.
 
 ### English
 
@@ -332,31 +331,32 @@ Most of this version has only been checked by automated tests and builds and has
 
 ## 1.5.0 · 2026-11-30
 
-### 中文
+### Chinese
 
-#### 新功能
+#### New
 
-- **右侧栏信息页重做。** 打开对话时，右侧栏「信息」最上面是能看、能改的基本信息：标题（点它重命名）、用时、步骤、改动文件、`tokens/秒` 和上下文占用，每个数字点进对话详情对应的页签；接着是工作区、模型、思考深度、权限、计划模式、Agent 预设、主机和 DSH 版本，模型、思考深度、权限和计划模式可以直接改。下面按需出现进度、后台任务和子代理。对话详情有后台任务时多一个「后台」页签，顶栏状态行也会写出还在跑的后台任务数。
-- **追踪工作区的 PR。** 工作区是 GitHub 仓库、当前分支有 PR 时，信息页多一行 PR：编号、CI 通过几项和评审结论，圆点标出 CI 状态；点开能在 GitHub 打开；开着的 PR 还列出每项检查（最多 100 项）、评审和能否合并。侧栏开着时自动刷新，每轮结束后马上再查。公开仓库不用登录；私有仓库可以在这一行登录 GitHub（需要 repo 权限，令牌只存在这台设备上，只发给 GitHub）。
-- **小屋里看聊天记录。** 记录可以半屏或全屏展开，她不离场（全屏时缩进左上角的圆窗）。完整模式下她的回复按聊天页的样式显示 Markdown、图片和交互组件，回合留下的文件在小屋里直接打开；可以按图片和文件、看屏吐槽筛选，也能搜索。
-- **看屏吐槽说完整。** App 外看屏陪伴时，悬浮气泡显示完整的吐槽，点开就是她说这句的那段对话，能接着回她。
-- **插件市场风险提示。** 第一次进插件市场时先说明第三方插件的风险，确认后再进入。
+- **The right sidebar info page has been redone.** When a conversation is open, the top of the right sidebar 'Info' shows basic information you can view and edit: title (tap it to rename), duration, steps, changed files, `tokens/sec`, and context usage; tapping each number goes to the corresponding tab in conversation details; next are workspace, model, thinking depth, permissions, plan mode, Agent preset, host, and DSH version, and model, thinking depth, permissions, and plan mode can be changed directly. Progress, background tasks, and subagents appear below as needed. When conversation details have background tasks, there is an extra 'Background' tab, and the top status line also shows the number of background tasks still running.
+- **Track the workspace's PR.** When the workspace is a GitHub repository and the current branch has a PR, the info page gets an extra PR row: number, how many CI checks passed and the review conclusion, with a dot showing CI status; tap it to open it on GitHub; an open PR also lists each check (up to 100), reviews, and whether it can be merged. It refreshes automatically while the sidebar is open and checks again immediately after each turn. Public repositories need no sign-in; for private repositories, you can sign in to GitHub from this row (repo permission required; the token is stored only on this device and sent only to GitHub).
+- **View chat history in the hut.** The history can expand to half screen or full screen without her leaving (in full screen she shrinks into the circular window at the top left). In full mode, her replies show Markdown, images, and interactive components in the chat page style, and files left by a turn open directly in the hut; you can filter by images and files and by screen-watch comments, and you can also search.
+- **Screen-watch comments are shown in full.** When screen-watch companionship is active outside the app, the floating bubble shows the full comment; tap it to open the conversation where she said it, and you can reply to her there.
+- **Plugin marketplace risk notice.** The first time you enter the plugin marketplace, it explains the risks of third-party plugins; you enter only after confirming.
 
-#### 改进
+#### Improvements
 
-- **跨屏选字。** 长按选中文字后可以上下滚动，把手柄拖到屏幕边缘会继续滚动，长段落能一次选完；选区和手柄换成玻璃质感。
-- **内存和存储。** 内存紧张时释放机器人头像的静帧缓存，离开图片预览后放掉整图解码；首次安装和更新引擎时，运行时里整页的零不再占磁盘空间；朗读少一份整句拷贝。
+- **Cross-screen text selection.** After long-pressing to select text, you can scroll up and down; dragging a handle to the screen edge continues scrolling, so long paragraphs can be selected in one go; the selection and handles now have a glass texture.
+- **Memory and storage.** When memory is tight, the still-frame cache for robot avatars is released, and after leaving image preview the full-image decode is freed; on first install and when updating the engine, pages of zeros in the runtime no longer take up disk space; read-aloud keeps one fewer copy of the full sentence.
 
-#### 修复
+#### Fixes
 
-- **立即发送。** 排队消息点「立即发送」会等主机真正空闲再发，不再出现旧任务停了、新消息却一直挂着。
-- **权限面板。** 本机非安全模式下，新对话的权限默认值显示正确，「设回工作区权限」的按钮也回来了。
-- **桌宠设置。** 冷启动后保留自定义的宠物大小和位置。
-- **看屏吐槽的记录。** 吐槽记在她说话时的那段对话里；悬浮聊天框的历史晚到时，不会冲掉你刚发的话。
+- **Send now.** For a queued message, tapping "Send now"  waits until the host is truly idle before sending, so a new message no longer stays stuck after the old task has stopped.
 
-#### 验证情况
+- **Permissions panel.** On a local engine outside safe mode, new conversations show the right default permissions and the button to go back to the workspace's permissions is there again.
+- **Pet settings.** A custom pet size and position survive a cold start.
+- **Screen comments in the history.** A comment is recorded in the conversation she said it in, and history arriving late in the floating chat no longer wipes what you just sent.
 
-这版改动大多只经过自动测试和编译检查，尚未逐项在真机上验证。PR 状态的 GitHub 查询用真实接口核对过（检查、合并状态与 `gh` 一致）；在手机上从工作区读分支到侧栏显示这一段还没在真机上走过。
+#### Testing
+
+Most of this version has only been checked by automated tests and builds and has not each been verified on a real device. The GitHub lookups behind the PR row were checked against the live API (checks and merge state match `gh`); the path from reading the workspace's branch to the row in the panel has not been walked on a phone.
 
 ### English
 
@@ -386,26 +386,26 @@ Most of this version has only been checked by automated tests and builds and has
 
 ## 1.4.1 · 2026-11-27
 
-### 中文
+### Chinese
 
-#### 改进
+#### Improvements
 
-- **对话显示解码速度。** 每轮结束的脚注、用量弹层和对话详情新增 `tokens/秒`（输出 token ÷ 解码时长，与单步详情同一口径）；子代理数量按会话谱系统计。
-- **远程主机后台连接。** 连上远程主机后由独立的前台服务维持连接：切到后台或息屏不再受 App 自设时限，也不会顺带启动本机引擎。后台运行页新增「远程连接保活」，可选静音音频和保护性后台定位（默认关闭，定位只用大致位置，不保存也不发送坐标）。
-- **状态显示更清楚。** 远程主机时顶栏把「主机连接」和「会话同步」分开显示，中继连接直接显示实际线路。
+- **Decoding speed in chats.** The end-of-turn footnote, the usage sheet and the conversation details now show `tokens/sec` (output tokens ÷ decoding time, the same measure as the step details), and the subagent count comes from the conversation lineage.
+- **Remote host background connection.** After connecting to a remote host, an independent foreground service keeps the connection alive: switching to the background or turning off the screen is no longer subject to the app's own time limit, and it no longer starts the local engine as a side effect. The background running page gains "Keep remote connection alive", with optional silent audio and protective background location (off by default; location uses only approximate location and neither stores nor sends coordinates).
+- **Clearer status display.** With a remote host, the top bar shows "Host connection" and "Session sync" separately, and a relay connection shows the actual route directly.
 
-#### 修复
+#### Fixes
 
-- **DS Bot 走中继。** 中继上通过 `dsBot/call`、`dsBot/feed` 访问 DS Bot（需要远端 Host 插件包含 ds-harness-remote#605）；只对可以安全重放的读操作重试，操作不会被执行两次。
-- **更新检查。** 多个官方源并行比较，选出版本最新的一个，旧的内测源不会再挡住 GitHub 正式版；打开 App 和从后台返回都会检查（成功检查后 24 小时内不重复）；检查失败时，已下载的安装包仍可校验并安装。
-- **OpenAI 订阅渠道支持图片。** ChatGPT 订阅渠道按官方声明的模型能力接收图片，可以直接发图。
-- **创意工坊投稿。** 可以投稿主题包，也可以直接选择 ZIP；投稿完成后回到「我的投稿」并看到这一条。
-- **tawcroot 启动。** 显式的 `/dev/shm` 绑定优先，不再被进程内的共享内存模拟覆盖。
-- **鸿蒙。** 修复真机图像打包、Inspector 与生命周期同步。
+- **DS Bot over the relay.** On the relay, access DS Bot through `dsBot/call` and `dsBot/feed` (the remote Host plugin must include ds-harness-remote#605); only read operations that can be safely replayed are retried, so operations are not executed twice.
+- **Update checks.** Multiple official sources are compared in parallel, and the newest version is chosen; an old beta source can no longer block the official GitHub release. Checks run when the app opens and when it returns from the background (no repeat within 24 hours after a successful check); if a check fails, an already downloaded installer can still be verified and installed.
+- **OpenAI subscription channels support images.** The ChatGPT subscription channel accepts images according to the officially declared model capabilities, so you can send images directly.
+- **Creative Workshop submissions.** You can submit theme packs, or select a ZIP directly; after submitting, you return to "My submissions" and see the entry.
+- **tawcroot startup.** An explicit `/dev/shm` bind takes precedence and is no longer overridden by the in-process shared-memory emulation.
+- **HarmonyOS.** Fixed image packaging on real devices, Inspector, and lifecycle synchronization.
 
-#### 验证情况
+#### Testing
 
-这版改动大多只经过自动测试和编译检查；1.4.1 的测试包在一台 vivo X200 Pro（Android 16）上装过并启动。远程主机后台保活、DS Bot 中继、OpenAI 订阅图片和更新检查需要相应的主机或账号，尚未逐项在真机上验证。
+Most of this version's changes have only gone through automated tests and build checks; the 1.4.1 test build was installed and launched on a vivo X200 Pro (Android 16). Remote host background keep-alive, DS Bot relay, OpenAI subscription images and update checks require the corresponding host or account and have not been verified item by item on a real device.
 
 ### English
 
@@ -430,27 +430,27 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 ## 1.4.0 · 2026-11-25
 
-### 中文
+### Chinese
 
-#### 新功能
+#### New features
 
-- **伙伴小屋有了完整模式。** 伙伴可以在自己的 DSH 会话里工作，小屋里能直接看进度、打电话或打开她的主会话。也可以养多个伙伴，或在 Android 上把伙伴设为系统默认助理。
-- **Android 手机操控有了悬浮岛和手机技能。** 操作进度能显示在屏幕顶部或支持的系统灵动岛里。完成任务后，可以把做法保存成手机技能，下次直接调用。
-- **OpenAI 官方渠道。** 支持的 Android 本机引擎可以用 ChatGPT 账号授权订阅，选用该账号可用的模型。
-- **酒馆和外观。** 补充了 SillyTavern 1.19 预设与 SPreset 支持。创意工坊的主题包可以改更多界面细节，壁纸也支持动图。
-- **iOS 实时活动。** 可以在锁屏和灵动岛查看进度。
+- **The Companion Cabin now has a full mode.** Your companion can work in her own DSH session; from the cabin you can directly view progress, call her, or open her main session. You can also keep multiple companions, or set your companion as the system default assistant on Android.
+- **Android phone control now has a floating island and phone skills.** Operation progress can be shown at the top of the screen or in the system island on supported devices. After completing a task, you can save the steps as a phone skill and call it directly next time.
+- **Official OpenAI channel.** Supported local Android engines can authorize a subscription with a ChatGPT account and use the models available to that account.
+- **Tavern and appearance.** Added SillyTavern 1.19 preset and SPreset support. Workshop theme packs can customize more interface details, and wallpapers support animated images.
+- **iOS Live Activities.** You can view progress on the Lock Screen and Dynamic Island.
 
-#### 修复与改进
+#### Fixes and improvements
 
-- 修复远程主机网页版偶尔打不开、部分连接断开后无法恢复的问题。
-- 修复终端键盘无法重新唤起、复制粘贴异常，以及部分 vivo 手机上手机操控无法读回结果的问题。
-- 减轻长对话和流式回复时的卡顿，修复通话字幕偶尔截断表情的问题。
+- Fixed occasional failures to open the remote host web app and inability to recover after some connections drop.
+- Fixed the terminal keyboard failing to reappear, abnormal copy and paste, and phone control being unable to read back results on some vivo phones.
+- Reduced stutter during long conversations and streaming replies, and fixed call captions occasionally truncating emoji.
 
 ### English
 
 #### New features
 
-- **Full mode in the companion room.** Your companion can work in her own DSH session. See progress, call her or open her main session from the room. You can keep multiple companions or set your companion as Android’s default assistant.
+- **Full mode in the companion room.** Your companion can work in her own DSH session. See progress, call her or open her main session from the room. You can keep multiple companions or set your companion as Android's default assistant.
 - **Floating island and phone skills on Android.** See phone control progress at the top of the screen or in the system island on supported phones. After a task, you can save the steps as a phone skill and use it again later.
 - **Official OpenAI channel.** On supported local Android engines, sign in with a ChatGPT account to authorize your subscription and use the models available to it.
 - **Tavern and appearance.** Expanded SillyTavern 1.19 preset and SPreset support. Workshop themes can customize more of the interface, and wallpapers can be animated.
@@ -458,29 +458,29 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 #### Fixes and improvements
 
-- Fixed cases where a remote host’s web app failed to open or a dropped connection failed to recover.
+- Fixed cases where a remote host's web app failed to open or a dropped connection failed to recover.
 - Fixed reopening the terminal keyboard, copying and pasting, and reading phone control results back on some vivo phones.
 - Reduced stutter in long chats and streaming replies. Fixed call captions occasionally cutting off emoji.
 
 ## 1.3.0 · 2026-11-21
 
-### 中文
+### Chinese
 
-- **顶栏一键语音通话。** 首页右上角、新对话按钮旁边多了通话按钮，新对话里也能直接打。
-- **长按就能选字。** 长按回复或自己发的消息直接选中按到的词，拖两端改范围；选区上有复制、引用、分享、朗读、全选，「更多」里是原来的消息菜单。自己发的消息也能引用了。朗读选中的文字时，里面的密码、密钥不会念出来。
-- **远程主机：对话备份和网页版。** 远程主机页可以把主机上的对话加密备份到手机，再恢复到原来的或另一台主机（每次恢复新建对话，不覆盖；附件和工作区源码不迁移）。主机支持时，还能在 App 里直接打开主机的 DSH 网页版，不用把登录凭据交给浏览器；服务繁忙时会提示「人太多了，请稍后重试」。
-- **后台保护（需要自己打开）。** 设置里新增后台运行保护，默认关闭。打开后本机长任务切到后台更不容易被系统杀掉，被系统收回时如实显示，不会假装还在运行。iOS 可以选静音音频或后台定位来保活，都要自己授权，不保存也不上传位置。
-- **酒馆。**
-  - 支持酒馆助手脚本库：全局、预设、角色卡里的脚本都能运行。预设的脚本能拿到 SillyTavern 的事件和当前预设，像小猫之神这类预设的菜单现在能出来；脚本面板在画布里显示，开关会写回预设。
-  - 大卡明显不卡了：重卡导入、卡库列表、长历史显示快了数倍，卡库占用减少约三分之二。前端卡只渲染屏幕上看得见的消息，写回复时少了很多多余重建。新增「省电渲染」开关（酒馆设置 › 显示，默认关）：关掉卡片网页里的毛玻璃，循环动画只播一遍。
-  - 上下文满了一次裁掉一截，而不是每条都裁，模型的缓存能持续命中，更快也更省钱（默认开）。
-  - 前端卡的开场白不再显示成一堆代码；深色模式下卡片颜色和网页文字看得清；酒馆界面统一了间距、样式和文案，加了克制的动效。
-- **伙伴小屋更清晰。** 小屋按屏幕本身的像素密度渲染（之前最多按 2 倍），卡顿时临时降低的清晰度流畅后会自己升回来。
-- **新桌宠「小粉鱼」。** 第三只内置宠物，带 18 种状态动画和 3 段待机小动作；切换动作时淡入淡出。
-- **分享长图。** 分享成图片时保留完整正文，生成一张长图，不再截掉后半段。
-- **本机引擎默认用 tawcroot 启动**（Android 10 及以上）：启动更快；起不来会自动退回原来的兼容启动（PRoot），不弹故障卡。之前手动关过的保持原样。卓易通上 PRoot 启动失败时，故障卡上会出现「用 tawcroot 启动」。
-- **修复。** 升级到 1.1.0 后本机新建对话失败；本机用久了会话列表超过 8 MB 就整个加载失败；配了多台 DNS 时第一台拒绝就联网失败；插件配置里 API Key 填不进去；Android 10 用 Shizuku 授权后手机操控报「身份改变」；HyperOS / Android 16 一直 60 Hz（刷新率设置现在也作用到画面本身）；APK 已下好但空间只够一份时误报空间不足；同一路径的图片被覆盖后，旧消息里显示成新图；模型列表接口返回 404 时现在会提示可以手动添加模型；模型选择里过长的名字显示不全；伙伴自动想起记忆时误把子代理配置当成对话内容；桌宠、悬浮窗菜单、伙伴小组件和网页岛的几处显示问题。
-- **验证情况。** 这一版的新功能大部分只经过自动测试和编译检查，tawcroot 默认启动、后台保护、远程备份和网页版都没有在各种真机上完整走过。iOS 安装包等 CI 编完会补到这个版本下；鸿蒙 HAP 这一版仍不提供。遇到问题请导出诊断并开 issue。
+- **One-tap voice call in the top bar.** A call button has been added to the top right of the home page next to the New Chat button, and you can also call directly from a new chat.
+- **Long-press to select text.** Long-press a reply or your own message to directly select the word you pressed, and drag either end to adjust the range; the selection offers Copy, Quote, Share, Read Aloud, and Select All, while "More" contains the original message menu. You can now quote your own messages too. When reading selected text aloud, passwords and keys in it are not read out.
+- **Remote hosts: conversation backup and web version.** The remote host page can encrypt and back up conversations on the host to your phone, then restore them to the original or another host (each restore creates a new conversation and does not overwrite; attachments and workspace source code are not migrated). When the host supports it, you can also open the host's DSH web version directly in the app without handing login credentials to the browser; when the service is busy, it shows "Too many people, please try again later."
+- **Background protection (must be enabled manually).** A new background running protection has been added in Settings, off by default. Once enabled, long local tasks are less likely to be killed by the system when switched to the background; when reclaimed by the system, it is shown truthfully and does not pretend to still be running. On iOS, you can choose silent audio or background location to keep alive; both require your authorization, and location is neither saved nor uploaded.
+- **Tavern.**
+  - Support for the Tavern Assistant script library: scripts in global, preset, and character cards can all run. Preset scripts can access SillyTavern events and the current preset, so menus for presets like Little Cat God now appear; the script panel is displayed in the canvas, and toggles are written back to the preset.
+  - Large cards are noticeably smoother: importing heavy cards, the card library list, and long history display are several times faster, and card library usage is reduced by about two-thirds. Frontend cards only render messages visible on screen, greatly reducing unnecessary rebuilds when writing replies. Added a "Power-saving rendering" toggle (Tavern Settings › Display, off by default): turns off frosted glass in the card web page, and looping animations play only once.
+  - When the context fills up, it is trimmed in one larger step instead of one message at a time, so the model's cache keeps hitting: faster and cheaper (on by default).
+  - Frontend cards' opening messages no longer show as raw code; card colors and web text are readable in dark mode; the Tavern screens have consistent spacing, styles and wording, with restrained motion.
+- **Sharper companion room.** The room renders at the screen's own pixel density (it was capped at 2x before), and resolution lowered during stutters comes back once things are smooth.
+- **New pet: Pink Fish.** A third built-in pet with 18 state animations and 3 idle moments; switching animations now fades.
+- **Long share images.** Sharing as an image keeps the whole message and makes one long image instead of cutting off the end.
+- **The local engine starts with tawcroot by default** (Android 10 and later): faster to start; if it can't start, the app falls back to the compatible launcher (PRoot) on its own without an error card. If you turned tawcroot off before, that is kept. On Zhuoyitong, when PRoot fails to start the error card offers Start with tawcroot.
+- **Fixes.** New local chats failing after upgrading to 1.1.0; the local chat list failing to load once it grew past 8 MB; no network when the first of several configured DNS servers refused; API keys that couldn't be entered in plugin settings; phone control reporting "identity changed" on Android 10 after Shizuku authorization; HyperOS / Android 16 stuck at 60 Hz (the refresh rate setting now applies to the drawing surface too); a false out-of-space error when the APK was already downloaded; older messages showing the new image after a file at the same path was overwritten; a 404 from the model list now says models can be added by hand; long model names cut off in the model picker; the companion's automatic memory recall mistaking subagent settings for conversation; several display issues in pets, the floating menu, the companion widget and web islands.
+- **Verification.** Most of this version's new features have only been through automated tests and compile checks; tawcroot default startup, background protection, remote backup and the web app have not been fully exercised on a range of real devices. The iOS build will be added under this version once CI finishes; the HarmonyOS HAP is still not offered in this version. If you run into problems, export diagnostics and open an issue.
 
 ### English
 
@@ -502,18 +502,18 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 ## 1.2.0 · 2026-11-18
 
-### 中文
+### Chinese
 
-- **iOS 版（测试）。** 这一版起提供未签名的 iOS 安装包 `dsh-go-1.2.0-ios-unsigned.ipa`，需要用爱思助手、AltStore 等工具自己签名后安装。用免费 Apple ID 签名时 Bundle ID 会被改掉，部分能力（如 Siri、分享扩展、后台）可能用不了。iOS 版只在少数真机上试过，问题请开 issue。
-- **鸿蒙版合入主线。** 鸿蒙版的代码已经和安卓、iOS 共用一套，这一版暂时不提供 HAP 安装包，签名就绪后再补到这个版本下。
-- **酒馆。** 酒馆助手的接口补齐，支持原生 MVU 变量；能把 DeepSeek 网页里聊不下去的对话导入酒馆接着聊；导入大卡和长聊天时明显不卡了。
-- **让 AI 做一只宠物。** 宠物页新增「让 AI 做一只宠物」：带上自己的素材（GIF、逐帧图、Aseprite 导出或单张图），AI 会把它转成宠物包；转换时保留中文动画名，网页模式也能用。
-- **按你问过的话搜索会话。** 会话搜索能搜到你自己问过的话和回复摘要，句子中间的中文词也能搜到。
-- **手机操控确认改成三档**：允许一次、本轮允许、取消；设置里可以列一份「始终允许」的 App。停止只作用于当前这一轮，下一轮自动恢复。免确认模式下截图和点击不再弹卡。
-- **长回复更流畅。** 长回复分块显示，流式输出时只重排最后一块。
-- 其他改进：选 English 时 App 写给引擎的 AGENTS.md 也用英文；伙伴包的大小上限放宽，投稿失败会说清原因；桌面小组件的默认文字跟随 App 语言；跳过的版本换了更新源后也算跳过。
-- **修复。** 安卓引擎在某些情况下重启被锁死；DeepSeek 的拒绝回复和无名错误被当成网络错误；生成图片时网关返回空链接导致图片丢失；首次 DNS 失败占用当天的生成额度；回合结束但没有答复时没有任何提示；Windows 主机的盘符路径和链接打不开、长文件名存不到手机；换启动画面或壁纸时旧文件被提前删掉；快速切换主机后最近会话停在上一个；未发出的草稿丢失；读屏无法点击详情页签和主题选项。
-- **验证情况。** iOS 版和鸿蒙版都只在 CI 里编译并跑过模拟器测试，真机只做过零星试用；安卓版的新改动大部分只经过自动测试。遇到问题请导出诊断并开 issue。
+- **iOS (testing).** Starting with this version there is an unsigned iOS package, `dsh-go-1.2.0-ios-unsigned.ipa`, which you sign yourself with tools such as i4Tools or AltStore before installing. Signing with a free Apple ID changes the bundle ID, and some features (such as Siri, the share extension and background work) may not be available. The iOS version has only been tried on a few real devices; please open an issue if something goes wrong.
+- **HarmonyOS joins the main line.** The HarmonyOS code now shares one code base with Android and iOS. This version doesn't ship a HAP yet; it will be added to this release once signing is ready.
+- **Tavern.** The Tavern Helper interfaces are complete, with native MVU variables; conversations that ran out of room on the DeepSeek website can be imported into Tavern and continued; importing large cards and long chats no longer stutters.
+- **Have the AI make a pet.** The pets page has a new Have the AI make a pet entry: bring your own art (GIFs, frame sequences, Aseprite exports or a single image) and the AI turns it into a pet pack; Chinese animation names are kept, and it works in web mode too.
+- **Search chats by what you asked.** Chat search finds your own questions and reply summaries, including Chinese words in the middle of a sentence.
+- **Phone control confirmation has three choices**: allow once, allow for this turn, or cancel, and Settings can keep a list of always-allowed apps. Stop only applies to the current turn; the next turn starts fresh. Screenshots and taps no longer show a card when confirmation is off.
+- **Smoother long replies.** Long replies are rendered in blocks, and while streaming only the last block is laid out again.
+- Other improvements: with English selected, the AGENTS.md the app writes for the engine is in English too; companion pack size limits are looser and failed submissions say why; the home screen widget's default text follows the app language; a skipped version stays skipped after switching update source.
+- **Fixes.** The Android engine getting stuck on restart in some cases; DeepSeek refusals and unnamed errors being reported as network errors; images lost when the gateway returned an empty link; a first DNS failure using up the day's generation budget; no notice when a turn ended without an answer; drive-letter paths and links from Windows hosts not opening, and long file names not saving to the phone; the old file being deleted too early when changing the launch screen or wallpaper; recent chats sticking to the previous host after switching quickly; unsent drafts being lost; screen readers not being able to tap detail tabs and theme options.
+- **Testing.** The iOS and HarmonyOS versions have only been compiled and run on simulators in CI, with only occasional tries on real devices; most of the new Android changes have only been checked by automated tests. If you run into a problem, please export diagnostics and open an issue.
 
 ### English
 
@@ -530,17 +530,13 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 ## 1.1.0 · 2026-11-15
 
-### 中文
+### Chinese
 
-- **语音：朗读、语音输入和语音通话。** 回复可以用 DeepSeek 的声音朗读，输入框可以说话输入，也可以直接和她语音通话。通话里能随时打断她，她会自己判断你说完了再接话，有实时字幕；「停顿多久算说完」可以选，默认多等一会儿。通话中可以换声音和识别方式。用账号登录时语音接口不认账号，会改用 API Key。
-- **酒馆：玩法包和做卡工具。** 新增玩法包；做卡时可以让 AI 改卡、挑着应用改动、看历史版本、看最终提示词，还能先试玩。长对话不再越聊越卡（显示、用量统计、读对话都快了很多）。支持工具回合和自定义模型渠道，数值可以手填；回复长到顶栏下面时顶栏会加遮罩。
-- **手机操控：悬浮条和不打扰模式。** 操控时屏幕边缘换成柔和的色带；悬浮条可以拖动、贴边，小球闲置时半藏在边上。不打扰模式选好通道、连上就能用，不再被一整套准入检查拦住；主屏读不到当前应用时改成确认一次，不再直接拒绝。
-- **使用统计 v3。** 新增酒馆、伙伴小屋、语音通话和 token 用量。
-- **桌宠更活泼。** 反应有多种动画，彩蛋在各种状态下都能触发，新增「搬东西」动作。
-- 其他新功能：创意工坊的投稿改用 GitHub 账号登录，默认连接 go.dshtui.com；自定义启动画面在填满模式下可以缩放和调整位置；新增九个界面特效。
-- **修复。** 进语音通话闪退；发给模型的内部提示不再出现在对话里；远程连接点「重连」立刻重连；伙伴小屋在旧版系统 WebView 上打不开、记忆保存的回包丢了列表不刷新；悬浮宠物在系统重新允许动画后不动；从系统设置打开实时活动回来后不补发；自动检查更新时中途关掉仍弹更新页；深色模式下分段选择器的滑块看不见；子代理都停了标题栏的忙碌点还在转；DeepSeek 图片附件丢失被当成网络错误。引擎运行时的 proot 升到 5.1.107.102（主要是硬链接模拟的修复）。
-- **验证情况。** 语音、悬浮条、不打扰模式和 proot 升级只在自动测试和编译检查里验证过，没有在真机上完整走过。遇到问题请导出诊断并开 issue。
-
+- **Voice: read-aloud, voice input and voice calls.** Replies can be read aloud in DeepSeek's voice, you can speak into the input box, and you can also have a voice call with her directly. During a call you can interrupt her at any time; she decides when you've finished speaking before responding, with real-time subtitles; you can choose how long a pause counts as finished, with a longer wait by default. During a call you can switch voice and recognition method. When signed in with an account, the voice API doesn't recognize the account, so it falls back to an API Key.
+- **Tavern: gameplay packs and card-making tools.** Added gameplay packs; when making cards you can have the AI edit the card, apply changes selectively, view version history, view the final prompt, and try it out first. Long conversations no longer get laggier the longer they go (display, usage statistics and reading conversations are much faster). Supports tool turns and custom model channels, with values you can enter manually; when a reply grows long enough to reach under the top bar, the top bar gets a mask.
+- **Phone control: floating bar and Do Not Disturb mode.** During control, the screen edges change to a soft color band; the floating bar can be dragged and snapped to the edge, and the ball stays half-hidden at the edge when idle. In Do Not Disturb mode, once you've chosen a channel and connected, it just works — no longer blocked by a whole set of admission checks; when the home screen can't read the current app, it now asks for confirmation once instead of refusing outright.
+- **Usage statistics v3.** Added Tavern, Companion Room, voice calls and token usage.
+- **Desktop pet is livelier.** Reactions have multiple animations, easter eggs can trigger in various states, and a new "carry things" action has been added.
 ### English
 
 - **Voice: read aloud, voice input and voice calls.** Replies can be read aloud in DeepSeek's voice, you can dictate in the input box, or call her directly. During a call you can interrupt her at any time; she works out when you've finished before answering, with live captions. How long a pause counts as finished is adjustable and defaults to waiting a little longer. You can change the voice and the recognition method mid-call. When signed in with an account the speech service won't accept, it falls back to your API key.
@@ -554,22 +550,18 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 ## 1.0.16 · 2026-11-13
 
-### 中文
-
-- **酒馆：新的角色扮演模式。** 抽屉顶栏的「模式」键可以在工作、伙伴、酒馆之间切换，设置 › 界面 › 启动时进入可以选默认进哪个。兼容 SillyTavern 的角色卡、预设、世界书、正则和聊天记录：导入卡（文件、分享、卡站链接）或自己写一张；对话有气泡、小说、视觉小说三种排版，支持备选、接着写、帮我写、分支和书签；资源库里管理预设、世界书、正则、人设和快速回复。消息里的 HTML 在隔离的网页里显示，相关安全开关默认关。
-- **创意工坊。** 宠物设置和伙伴小屋的菜单里多了「创意工坊」：浏览、安装大家做的像素宠物和伙伴，不用登录；也可以投稿自己做的，先审后发，有问题的作品可以举报。投稿、查看自己的投稿和举报要用论坛账号，第一次会先说明会把什么发给工坊服务，同意后才发。
-- **悬浮伙伴。** 宠物的「App 外显示」可以选「小屋里的她」，让伙伴小屋的角色待在悬浮窗里。悬浮窗里点一下是互动，连点两下才打开对话（像素宠物也改成这样）；伙伴小屋会跟着手机倾斜和摇晃动。悬浮伙伴比像素宠物更耗电。
-- **tawcroot 加速启动（实验，默认关）。** 在 诊断 › 开发者选项 里打开后，本机引擎改用 tawcroot 启动：在测试手机上启动从约 5 秒降到约 1.5 秒，装包和 apt 也更快。起不来时自动改用原来的方式，不算启动失败；和「直接启动」二选一。关掉后的第一次启动会先把它留下的文件整理一遍。
-- **超长工具输出只显示头尾。** 几万行的命令输出不再把对话卡住：中间折叠，点「查看全部」在单独的页面里看全文，可以跳到开头或末尾、复制全部。
-- **酒馆后续：群聊和整页画布。** 可以建群聊，按发言人轮流，视觉小说按说话人换舞台。整页画布（酒馆设置里试用，默认关）能在隔离的网页里跑卡自带的 HTML 和脚本，兼容酒馆助手常用的接口；卡脚本要你输入或选按钮时用 App 自己的对话框。舞台面板可以播放卡里的音乐。每条回复显示按 DeepSeek 官方价估算的费用（高峰、低谷分开，节假日会算高一点），可以设单回合费用提醒，默认关。
-- **手机操控：后台屏和 Shell 连接能自己恢复。** 第一次连接失败后不再一直不可用，App 升级后不再复用旧服务；后台资源残留时也能完成释放，不再永久卡住（#1096、#1104）。手机操控页精简了：只显示当前缺的权限或连接步骤，Root、Sui 这类不常用的项需要时再展开，自检改成单独一页。
-- 其他新功能：可以删除已归档的会话；已安装插件可以筛选；自定义渠道支持自定义请求头（也用于模型发现）；SSH 主机支持认证后压缩和连接已有实例；更新窗口可以导出已下载的安装包，给需要自己重签的手机兜底；Shizuku 和本机 ADB 可以直接完成自更新；新对话首页的建议可以关掉。
-- **大量稳定性修复。** 这一版合入了一百多处运行时、桥接、媒体和更新流程的修复，主要是：直接启动模式下会话、附件、媒体和文件的落盘；磁盘满时的提示和恢复；请求中途断开、进程被杀后的恢复；日志和诊断包里的凭据打码；更新下载被重定向到另一个域名后超时不生效；带「保留」的重置不再丢掉硬链接过的文件内容。聊天、终端、插件、设置和无障碍另有约六十处修复。后来又合进一批：定时任务里「每月倒数第 N 个某天」「每周第 N 个工作日」和普通星期、序数星期混写时算错日期；Web 斜杠菜单里技能消失、改了默认预设后第一条消息仍用旧预设、Web 搜索 key 保存失败却当成功；进程中途被杀留下的空锁、空标记和自更新残留；开着 tawcroot 时升级引擎误报不兼容。
-- **验证情况。** 较早的一版测试包在一台手机（vivo X200 Pro，Android 16）上跑过一遍主要功能；之后合进来的后台屏连接重写、资源释放、酒馆群聊和整页画布，以及上面最后那批修复，没有在真机上验证过。大部分修复只经过自动测试和编译检查；直接启动在部分手机上（包括这台）仍会被系统拦下，届时自动改用兼容启动。遇到问题请导出诊断并开 issue。
-
 ### English
 
-- **Tavern: a new role-play mode.** The Mode button in the drawer's top bar switches between Work, Companion and Tavern, and Settings › Interface › Open on start picks the default. It is compatible with SillyTavern character cards, presets, lorebooks, regex scripts and chat logs: import a card (file, share or card-site link) or write your own. Chats can be laid out as bubbles, a novel or a visual novel, with alternatives, continue, write-for-me, branches and bookmarks. The library manages presets, lorebooks, regex, personas and quick replies. HTML inside messages is shown in an isolated web view, and the related safety switches are off by default.
+- **Tavern: a new role-playing mode.** The "Mode" button in the drawer's top bar switches between Work, Companion and Tavern; Settings › Interface › On launch can pick the default. Compatible with SillyTavern character cards, presets, world books, regexes and chat logs: import a card (file, share, card site link) or write one yourself; chats can be laid out as bubbles, novel or visual novel, with alternatives, continue writing, help me write, branches and bookmarks; the resource library manages presets, world books, regexes, personas and quick replies. HTML in messages is shown in an isolated web page, and the related security switches are off by default.
+- **Creative Workshop.** Pet settings and the companion room menu now have a "Creative Workshop": browse and install pixel pets and companions made by others without signing in; you can also submit your own, which are reviewed before publishing, and report problematic works. Submitting, viewing your submissions and reporting require a forum account; the first time it explains what will be sent to the workshop service and only sends after you agree.
+- **Floating companion.** The pet's "Show outside the app" can choose "Her in the room" to let the companion room character stay in a floating window. Tap once for interaction, double-tap to open the chat (pixel pets work the same way); the companion room moves as the phone tilts and shakes. A floating companion uses more battery than a pixel pet.
+- **tawcroot faster launch (experimental, off by default).** After turning it on in Diagnostics › Developer options, the local engine launches with tawcroot: on the test phone, launch time drops from about 5 seconds to about 1.5 seconds, and installing packages and apt are faster too. If it fails to start, it automatically falls back to the original method, which doesn't count as a launch failure; it's either this or "Direct launch". The first launch after turning it off first tidies up the files it left behind.
+- **Very long tool output shows only the beginning and end.** Command output tens of thousands of lines long no longer freezes the chat: the middle is collapsed, and "View all" opens the full text on a separate page where you can jump to the start or end and copy everything.
+- **Tavern follow-up: group chats and full-page canvas.** You can create group chats that take turns by speaker, and visual novels change the stage by speaker. Full-page canvas (try it in Tavern settings, off by default) runs a card's own HTML and scripts in an isolated web page, compatible with interfaces commonly used by Tavern Helper; when a card script asks you to enter or choose a button, it uses the app's own dialog. The stage panel can play music from the card. Each reply shows the cost estimated at DeepSeek's official prices (peak and off-peak are separate, and holidays are calculated a bit higher), and you can set a per-turn cost reminder, off by default.
+- **Phone control: the background screen and Shell connection recover on their own.** After a first connection failure it no longer stays unavailable, and the app no longer reuses the old service after an upgrade; when background resources are left over, they can still be released and it no longer gets permanently stuck (#1096, #1104). The phone control page is simpler: it only shows the permissions or connection steps currently missing, uncommon items like Root and Sui expand when needed, and the self-check is now a separate page.
+- Other new features: archived chats can be deleted; installed plugins can be filtered; custom channels support custom request headers (also used for model discovery); SSH hosts support post-authentication compression and connecting to an existing instance; the update window can export a downloaded installer as a fallback for phones that need to re-sign it themselves; Shizuku and local ADB can complete self-updates directly; suggestions on the new chat home page can be turned off.
+- **Many stability fixes.** This version merges over a hundred fixes to the runtime, bridge, media and update flow, mainly: writing chats, attachments, media and files to disk in direct launch mode; prompts and recovery when the disk is full; recovery after a request is interrupted or the process is killed; redacting credentials in logs and diagnostic bundles; the timeout not taking effect when an update download is redirected to another domain; resets with "Keep" no longer losing the contents of hard-linked files. There are about sixty more fixes to chat, terminal, plugins, settings and accessibility. A later batch is also merged in: scheduled tasks miscalculating dates when "the Nth-to-last [weekday] of each month", "the Nth weekday of each week" and ordinary weekdays or ordinal weekdays are mixed; skills disappearing from the Web slash menu, the first message still using the old preset after changing the default preset, and a failed Web search key save being treated as success; empty locks, empty markers and self-update leftovers left behind when the process is killed midway; and a false incompatibility warning when upgrading the engine with tawcroot on.
+- **Testing.** An earlier test build ran through the main features on one phone (vivo X200 Pro, Android 16); the background screen connection rewrite, resource release, Tavern group chats and full-page canvas merged in afterwards, as well as the last batch of fixes above, have not been verified on a real device. Most fixes have only gone through automated tests and build checks; direct launch is still blocked by the system on some phones (including this one), in which case it automatically switches to compatible launch. If you run into a problem, please export diagnostics and open an issue.- **Tavern: a new role-play mode.** The Mode button in the drawer's top bar switches between Work, Companion and Tavern, and Settings › Interface › Open on start picks the default. It is compatible with SillyTavern character cards, presets, lorebooks, regex scripts and chat logs: import a card (file, share or card-site link) or write your own. Chats can be laid out as bubbles, a novel or a visual novel, with alternatives, continue, write-for-me, branches and bookmarks. The library manages presets, lorebooks, regex, personas and quick replies. HTML inside messages is shown in an isolated web view, and the related safety switches are off by default.
 - **Creative Workshop.** Pet settings and the companion room's menu now have Creative Workshop: browse and install pixel pets and companions others made, with no sign-in needed, or submit your own. Submissions are reviewed before they appear, and you can report a problem item. Submitting, viewing your submissions and reporting use your forum account; the first time, the app explains what it will send to the workshop service and only sends it after you agree.
 - **Floating companion.** A pet's Show outside the app can now be set to the companion from the room, so she stays in the floating window. In the floating window a single tap interacts and a double tap opens the chat (pixel pets work the same way now). The companion room also reacts to tilting and shaking the phone. The floating companion uses more battery than a pixel pet.
 - **tawcroot fast launch (experimental, off by default).** Turn it on under Diagnostics › Developer options and the local engine starts with tawcroot: on the test phone, startup went from about 5 seconds to about 1.5, and package installs and apt are faster too. If it can't start, the app falls back to the usual method, which doesn't count as a start failure. Only one of it and direct launch can be on. The first start after turning it off tidies up the files it left behind.
@@ -582,16 +574,16 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 ## 1.0.15 · 2026-11-10
 
-### 中文
+### Chinese
 
-- **从这一版起，更新引擎不再清空 Linux 环境。** 这次运行时又有改动，所以还是下整包；但更新时只替换 App 管理的引擎部分（DSH、Node、pnpm、桥接和它们的目录），用 `apt` 装的工具、默认位置的 npm 全局包、Python / pip 包、配置和工作区都会保留。从 1.0.14 升上来就生效。Node 版本变了时，第三方原生扩展仍可能要重新编译。
-- **如果更新停下来了，先别重置。** App 确认不了现有环境和新引擎兼容、更新清单损坏，或者旧进程没停干净时，会停止更新并说明原因，原环境原样保留。按提示重试；还不行就导出诊断并开 issue，不要重置环境或卸载 App。
-- **匿名使用统计多报两项：手机型号和厂商系统版本。** 型号是系统给的代号（如 `V2405A`），系统版本如 OriginOS 5.0、HyperOS 2.0，用来看问题集中在哪些机型和系统上。不含序列号、Android ID 这类能认出某一台手机的信息，仍可在「隐私与分享」里关掉。
-- **这一版没有在真机上验证过。** 上面这套保留环境的更新流程和扫码配对只经过自动测试和编译检查。遇到问题请开 issue 反馈。
-- 扫码配对电脑：修好相机打不开、从相册识码报 `MlKitContext has not been initialized` 的问题（#802）。扫码前会按需准备 ML Kit，不需要打开手机操控的「本机文字识别」，也不会改它的开关；SDK 出错和图里没有二维码会分开提示。
-- 引擎和运行环境：上一次启动迟到的日志不再混进这次的故障快照和诊断；停止和自动安全模式同时发生时，状态不会被旧的「正在停止」盖回去；停止后迟到的刷新不会把已撤掉的前台通知发回来；持久终端的就绪判断不再受系统时间跳变影响。
-- 通知和视频：审批点过、结果还没回来时重发的通知保留你的决定，显示「正在处理」，不再给按钮；上一次申请迟到的失焦回调不会再暂停刚恢复的视频。
-- 其他修复：永久删除对话时一并删掉迁移留下的临时正文；最近会话的桌面快捷方式迁移失败时保留旧入口，下次再试（#22）；Agent Team 冷恢复时，子 agent 已领取的初始输入不再被判失败（实验功能）。
+- **From this version on, updating the engine no longer wipes the Linux environment.** The runtime changed again, so this is still a full download, but an update now replaces only the engine parts the app manages (DSH, Node, pnpm, the bridge and their folders). Tools installed with `apt`, npm global packages in the default location, Python and pip packages, configuration and workspaces are kept. This already applies when updating from 1.0.14. When the Node version changes, third-party native extensions may still need rebuilding.
+- **If the update stops, don't reset.** When the app can't confirm the existing environment works with the new engine, the update manifest is damaged, or old processes haven't stopped, it stops the update, says why and leaves the environment as it was. Retry as it suggests; if it still fails, export diagnostics and open an issue rather than resetting the environment or uninstalling the app.
+- **Anonymous usage stats now include two more items: the phone model and the maker's system version.** The model is the code the system reports (such as `V2405A`), and the system version is something like OriginOS 5.0 or HyperOS 2.0; they show which phones and systems problems cluster on. Nothing that identifies a single phone, such as a serial number or Android ID, is included, and you can still turn the stats off in Privacy and sharing.
+- **This version hasn't been verified on a real phone.** The update flow that keeps the environment and pairing by scanning have only been through automated tests and compile checks. If you hit a problem, please open an issue.
+- Pair a computer by scanning: fixed the camera not opening and gallery scans failing with `MlKitContext has not been initialized` (#802). ML Kit is prepared on demand before scanning; you don't need to turn on the phone control's on-device text recognition, and its switch isn't changed. An SDK failure and an image with no QR code are now reported differently.
+- Engine and runtime: late logs from the previous launch no longer mix into this run's failure snapshot and diagnostics; when stopping and automatic safe mode happen at the same time, the state is no longer overwritten by an old "Stopping" status; a late refresh after stopping no longer brings back a foreground notification that was already withdrawn; readiness detection for persistent terminals is no longer affected by system time jumps.
+- Notifications and video: when approval has been tapped but the result hasn't come back, a re-sent notification keeps your decision, shows "Processing", and no longer offers buttons; a late focus-loss callback from the previous request no longer pauses a video that has just resumed.
+- Other fixes: permanently deleting a conversation now also deletes the temporary body text left by migration; when migrating a desktop shortcut for a recent conversation fails, the old entry is kept and retried next time (#22); during Agent Team cold recovery, initial input already claimed by a sub-agent is no longer marked as failed (experimental feature).
 
 ### English
 
@@ -615,24 +607,13 @@ Most of this version has only been checked by automated tests and builds; the 1.
 - 手机操控 · 看和点：「不打扰模式」页可以打开「实时查看后台屏」（默认关），App 内和悬浮小窗都能看，只读，最多每秒 5 帧，画面不存盘。找不到控件时可以按截图坐标点击、长按和滑动：截图 30 秒内有效，窗口一切换就作废；同一任务里第一次这样操作某个应用要你许可，发送、支付、删除仍然每次确认。输入文字后会回读核对，对不上时如实报告。
 - 手机操控 · 技能和自检：任务成功后可以「存成技能」，起草时去掉联系人、号码、消息正文等个人信息，先预览、可修改，再装成 DSH 技能。手机操控页加了本机自检。
 - 伙伴小屋 · 鲸鱼娘：她现在随 App 一起装好，第一次进小屋时自动安置，不用再自己导入素材包。模型作者是 B 站「Mao绒绒家园」，经作者授权随 DSH Go 分发。
-- 伙伴小屋：菜单里的「主动邀请」换成「她多主动」，分安静、偶尔（默认）、常常、话多四档；别的对话跑完或出错时她提不提，在「她会提起什么」里分项开关。批准卡、提问卡和聊天记录在小屋里就能处理和翻看。日期、名字这些上下文不再写进你发出的消息里。完整模式可以打开自动想起记忆。
-- 伙伴小屋 · 导入模型：模型文件夹直接打成 zip 也能导入。模型自带的表情和动作能用了，可以在菜单「动作和表情」里试、起名、标成 AI 可以用。蒙版多的精细模型也能画对，旧手机上更流畅；导不了的旧模型会说清原因。缺适配的模型可以让你配好的 AI 帮她适配：只发参数名单，不发模型文件，可以撤销，也可以关掉自动适配。
-- 宠物：宠物选择里可以导入自己的像素宠物包，也能导入 Codex 宠物，转换后和原来不一样的地方会说明；长按自己导入的宠物可以删掉。
-- 远程：Remote 电脑上也能开终端，电脑上关了终端时会提示去哪里打开；会话「文件」页可以直接「传文件到电脑」。「扫码配对电脑」要等 Remote 服务器支持后入口才会出现，线上服务器目前还没开。
-- 诊断：诊断页可以在你逐次确认后采集系统输入法日志，帮助排查键盘自己收起的问题（#366）。只保留白名单里的事件，不记录输入内容和候选词。
-- 网页版：关掉「手机布局」看官方网页版时，标题行左边的返回按钮换成 App 标记（点它仍是返回），DSH Web 侧栏打开时自动让开；系统返回会先收起官方侧栏。
-- 其他修复：文件名清理后只剩空白时改用 `file`，上传不再被拒；宠物语音草稿和剪贴板预览截短时不拆开表情；锁屏时审批和分组摘要通知只显示公共标题；系统语音初始化失败后，下一次会重新创建；无障碍服务销毁后，迟到的连接不再重建悬浮层；远程主机换连接后，打开着的文件预览继续刷新（#465）；重新解包运行环境时补上 Android 附加组的组名（#159）。
-
-### English
-
-- **Before you update: this version changes the runtime, so it's a full download again.** The built-in engine is still DSH 0.2.2-rc.1; what changed are the patches we apply to it and the bridge layer. Only `/root` stays in the Linux environment, so software installed with `apt` and files in `/usr/local`, `/opt` and similar places need installing again. Chats and settings are kept.
-- **This version hasn't been verified on a real phone.** Live background preview, multiple background tasks, actions by screenshot coordinates, on-device text recognition, pairing by scanning and the new companion room features have only been through automated tests and compile checks. If you hit a problem, please open an issue.
-- **New permission and new component:** the app now declares the camera permission, used only to scan when pairing a computer; without it you can still read the code from a gallery image or paste the pairing link. Phone control now bundles Google ML Kit Chinese text recognition, on by default. Recognition runs on the phone and screenshots and text are not sent to Google, but Google's SDK collects usage statistics such as device model, app version and timing. If you don't want it, turn off On-device text recognition (ML Kit) on the phone control page or in Privacy and sharing; once off, it isn't loaded.
-- Phone control, multiple tasks: each chat's phone task is approved, paused and stopped on its own. Up to 3 background tasks can run at once; set it under Background task limit on the Non-disruptive mode page (default 1). Stop, pause and interject on the floating bar and the notification act only on the task they were showing.
-- Phone control, seeing and tapping: on the Non-disruptive mode page you can turn on Live background preview (off by default) to watch the background screen in the app or in a small floating window. It's view-only, at most 5 frames a second, and frames aren't saved. When no control can be found, the agent can tap, long-press and swipe by screenshot coordinates: a screenshot is valid for 30 seconds and is dropped as soon as the window changes. The first such action on an app within a task asks you; sending, paying and deleting still ask every time. Typed text is read back, and a mismatch is reported as it is.
-- Phone control, skills and self-check: after a task succeeds you can Save as a skill. The draft leaves out contacts, numbers, message text and other personal details, and you can preview and edit it before it's installed as a DSH skill. The phone control page has a local self-check.
-- Companion room, the whale girl: she now comes with the app and settles in the first time you open the room, so there's no pack to import. The model is by Mao绒绒家园 on Bilibili and is distributed with DSH Go with the author's permission.
-- Companion room: the menu's invitation switch is now How often she speaks up, with four levels: Quiet, Now and then (default), Often and Chatty. Whether she mentions another chat finishing or failing is set item by item under What she brings up. Approval cards, question cards and the chat history can be handled and read right in the room. Context such as the date and your name is no longer written into the messages you send. Full mode can turn on automatic memory recall.
+- Companion Room: In the menu, 'Proactive invite' is now 'How proactive she is', with four levels: Quiet, Occasionally (default), Often, and Talkative; whether she brings it up when other chats finish or error is toggled per item under 'What she brings up'. Approval cards, question cards and chat history can be handled and reviewed right in the room. Context such as dates and names is no longer written into messages you send. Full mode can turn on automatic memory recall.
+- Companion Room · Import model: A model folder zipped directly can also be imported. The expressions and motions that come with the model now work; you can try them, name them, and mark them as AI-usable in the 'Actions and expressions' menu. Detailed models with many masks also render correctly and are smoother on old phones; old models that can't be imported say clearly why. For a model missing an adaptation, you can have your configured AI adapt it for her: only the parameter list is sent, not the model files; you can undo it, and you can turn off auto-adaptation.
+- Pets: In the pet picker you can import your own pixel pet pack, and also Codex pets; after conversion, any differences from the original are explained; long-press a pet you imported to delete it.
+- Remote: Remote can also open a terminal on the computer; when the terminal is closed on the computer, it tells you where to open it; the session 'Files' page can directly 'Send file to computer'. 'Scan to pair computer' will only appear once the Remote server supports it; the online server hasn't enabled it yet.
+- Diagnostics: The diagnostics page can, after your confirmation each time, collect system input method logs to help troubleshoot the keyboard collapsing on its own (#366). Only events on the whitelist are kept; input content and candidate words are not recorded.
+- Web version: When you turn off 'Phone layout' to view the official web version, the back button on the left of the title row becomes an App badge (tapping it still goes back), and it automatically gets out of the way when the DSH Web sidebar opens; system back first closes the official sidebar.
+- Other fixes: When a file name is only whitespace after cleanup, use `file` instead, so uploads are no longer rejected; pet voice drafts and clipboard previews no longer split emoji when shortened; on the lock screen, approval and grouped summary notifications show only a public title; after system speech initialization fails, it is recreated next time; after the accessibility service is destroyed, late connections no longer rebuild the floating layer; after the remote host changes connection, open file previews keep refreshing (#465); when re-extracting the runtime, add the Android supplementary group's group name (#159).- Companion room: the menu's invitation switch is now How often she speaks up, with four levels: Quiet, Now and then (default), Often and Chatty. Whether she mentions another chat finishing or failing is set item by item under What she brings up. Approval cards, question cards and the chat history can be handled and read right in the room. Context such as the date and your name is no longer written into the messages you send. Full mode can turn on automatic memory recall.
 - Companion room, importing models: a zipped model folder can be imported as is. A model's own expressions and motions now work; try them, name them and mark them as usable by the AI under Moves and faces in the menu. Detailed models with many masks draw correctly, older phones run smoother, and an old model that can't be imported says why. A model that needs fitting can be adapted by the AI you configured: only the parameter list is sent, never the model files, and you can undo it or turn automatic fitting off.
 - Pets: the pet picker can import your own pixel pet pack, and Codex pets too, with a note on anything that came out different from the original. Long-press a pet you imported to delete it.
 - Remote: you can open a terminal on a Remote computer (if terminals are turned off on the computer, the app says where to turn them on), and a session's Files page can Send files to the computer directly. Pair a computer by scanning only appears once the Remote server supports it; the public server hasn't turned it on yet.
@@ -642,21 +623,21 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 ## 1.0.13 · 2026-11-08
 
-### 中文
+### Chinese
 
-- **更新前请注意：这一版的运行时有更新，所以还是下整包。** 内置引擎仍是 DSH 0.2.2-rc.1，变的是我们给它打的补丁。升级后 Linux 环境里只保留 `/root`，用 `apt` 装的软件和放在 `/usr/local`、`/opt` 等目录的文件需要重新装。对话和设置不受影响。
-- **这一版没有在真机上验证过。** App 内的视频播放和存视频到相册只经过自动测试和编译检查，没在手机上放过。遇到问题请开 issue 反馈。
-- 新对话首页：建议换成横排小卡片，下面一行小技巧会自动轮换，点一下换下一条。首页就能选这次对话的模型、Agent 预设和权限，第一条消息发出前生效；设置失败时消息不会发出，留在输入框里。
-- 视频：点视频在 App 内播放，可以播放、暂停和拖动进度，放不了时仍能用其他应用打开；视频也能保存到相册。没有封面的本机视频会取首帧当封面，远程视频只在你主动打开时才下载。
-- 图片：加载失败时可以点「重新加载」，只重新读取文件，不会重新生成，也不会再收生成费用。
-- 图像与视频设置：API 地址填根地址，编辑时可以预览请求地址；换站点或跨站点复用 Key 要先确认。「检查已保存配置」只检查配置本身，不联网验证 Key、余额或模型权限。
-- 计划模式：重新打开对话后恢复之前选的计划模式，后面的命令失败也不会把它清掉。
-- 手机操控：停止或换任务后，旧任务不会再启动应用、按键、点击或滚动；后台屏画面过期时会拒绝操作并要求刷新；横向列表的手势方向不再反；太短的滑动直接拒绝；所选模式和实际的 Shizuku / Sui 不一致时不再报就绪，并说明原因。
-- 远程：迟到的退出登录不会再删掉新登录的凭据，旧的登录动作不会切到你后来选的服务器；自建服务器邮箱登录时连按完成键不再重复提交；较大的设置写入不再执行两次。
-- 引擎：启动失败时先显示正在停止，并优先显示这次的原因；引擎服务没就绪不再被说成版本不支持；运行环境安装失败页可以直接导出诊断包；工作区索引损坏时可以改用独立的救援索引；插件安装输出里的中文和 emoji 不再乱码（#658）；空闲时排队的通知不再挡住永久删除对话（#687）；坏掉的 Agent 预设会显示实际的加载失败原因（#75）。
-- 运行环境：重置前确认相关进程都已退出；升级中途被打断时保留要带走的用户文件。安全模式移走危险文件只完成一部分时会如实报告，可以重试剩下的。
-- 文件和分享：很长的文件名按字节截短，不会切开表情，也保留扩展名。
-- 插件开发：插件省略能力参数时按 v1 的默认处理，不再当成空列表（#656）。
+- **Note before updating: this version updates the runtime, so download the full package again.** The built-in engine is still DSH 0.2.2-rc.1; what changed is the patch we apply to it. After upgrading, the Linux environment keeps only `/root`; software installed with `apt` and files in directories such as `/usr/local` and `/opt` need to be reinstalled. Chats and settings are unaffected.
+- **This version has not been verified on a real device.** In-app video playback and saving videos to the photo album have only gone through automated tests and compilation checks, not been run on a phone. If you run into problems, please open an issue.
+- New chat home: suggestions are now small horizontal cards, with a line of tips below that rotates automatically; tap to switch to the next one. On the home page you can choose the model, Agent preset, and permissions for this chat; they take effect before the first message is sent. If applying the settings fails, the message is not sent and stays in the input box.
+- Video: tap a video to play it in the app; you can play, pause, and scrub. If it can't be played, you can still open it in another app. Videos can also be saved to the photo album. Local videos without a cover use the first frame as the cover; remote videos are downloaded only when you open them.
+- Images: if loading fails, you can tap "Reload"; this only re-reads the file, does not regenerate it, and does not charge generation fees again.
+- Image and video settings: enter the root address for the API address; while editing you can preview the request address. Changing sites or reusing a Key across sites requires confirmation first. "Check saved configuration" only checks the configuration itself and does not go online to verify the Key, balance, or model permissions.
+- Plan mode: reopening a chat restores the previously selected plan mode, and a later command failure will not clear it.
+- Phone control: after stopping or switching tasks, the old task will no longer launch apps, press keys, tap, or scroll; when the background screen image is stale, operations are refused and a refresh is required; gesture direction in horizontal lists is no longer reversed; swipes that are too short are rejected outright; when the selected mode does not match the actual Shizuku / Sui, it no longer reports ready and explains why.
+- Remote: a late logout no longer deletes credentials from a newer login, and an old login action no longer switches you to a server you chose later; when signing in with email on a self-hosted server, rapidly pressing the Done key no longer submits repeatedly; larger settings writes are no longer performed twice.
+- Engine: when startup fails, it first shows that it is stopping and prioritizes the reason for this attempt; an engine service that is not ready is no longer described as an unsupported version; the runtime installation failure page can directly export a diagnostics package; when the workspace index is corrupted, a separate rescue index can be used instead; Chinese and emoji in plugin installation output are no longer garbled (#658); notifications queued while idle no longer block permanently deleting a chat (#687); broken Agent presets show the actual load failure reason (#75).
+- Runtime environment: before resetting, confirm that all related processes have exited; if an upgrade is interrupted midway, keep the user files that need to be carried over. When safe mode moves dangerous files and only completes part of the job, it reports this accurately and you can retry the rest.
+- Files and sharing: very long file names are truncated by bytes, without splitting emoji, and the extension is preserved.
+- Plugin development: when a plugin omits the capability parameter, it is handled using the v1 default instead of being treated as an empty list (#656).
 
 ### English
 
@@ -676,20 +657,20 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 ## 1.0.12 · 2026-11-07
 
-### 中文
+### Chinese
 
-- **更新前请注意：这一版的运行时有更新，所以还是下整包。** 内置引擎仍是 DSH 0.2.2-rc.1，变的是我们给它打的补丁。升级后 Linux 环境里只保留 `/root`，用 `apt` 装的软件和放在 `/usr/local`、`/opt` 等目录的文件需要重新装。对话和设置不受影响。
-- **这一版没有在真机上验证过。** 目前在 x86_64 模拟器上用测试模型走过从 1.0.11 升级：运行时完成替换，对话和定时任务都在，`/root` 保留、`/usr/local` 清掉，升级后发消息正常。伙伴小屋只经过自动测试，没在模拟器上打开过。 遇到问题请开 issue 反馈。
-- 伙伴小屋（新）：从「切换主机」面板进入的 Live2D 伙伴页面，可以摸摸她、和她聊天。轻量模式由手机直接调模型，不用启动引擎；完整模式在当前主机上开一个普通会话，能用主机的工具，审批照常。她会记得你写下的事；可以用手机自带的朗读或你自己配置的语音服务说话，也能用你自己的录音克隆音色，录音只发给你选的那个服务。Live2D 运行库和角色模型不随 App 提供，需要自己导入素材包。
-- 悬浮宠物：长按打开半轮盘，新增「截图」，截下当前屏幕带进新对话的草稿，不会自动发送。需要 Android 11 及以上。
-- 图片：点图片全屏查看，双指缩放、双击放大；同一组图片可以左右滑动切换。
-- 英文界面：审批理由、插件市场分类和插件详情不再显示中文；英文的思考内容不再出现多余的翻译按钮。
-- 对话：同一轮里的多段正式回答都会保留，不再被误折叠；上下文用量的估算说明更清楚。
-- 远程：没选工作区时，新对话落到最近用过的工作区，新对话页会显示它；主机上一个工作区都没有时会写明「主机默认目录」。新增 `设置 › 远程主机 › 精简历史`，支持的 DSH Remote 主机可以只传历史工具输出的摘要。SSH 认证途中断线会继续重连，不再当成密钥错误，启动失败时显示详情。连接详情里能看到实际走的路径和 IPv4 / IPv6。
-- 引擎：一个被改名或损坏的会话目录不再让整个引擎起不来，其余对话照常显示；安全模式在数据坏掉时用独立的数据目录启动，原来的对话保持原样。用 OpenAI 兼容协议接 Gemini 不再被 400 拒绝。插件安装、更新和热更新时的并发问题已修复；大量文本截断不再切坏字符，编辑文件时保留原来的 BOM 和行尾。
-- 手机操控：OPPO、realme 等机型上确认卡的按钮点不动、只能等倒计时结束的问题已修复（#608、#632）。确认卡不再按触摸事件的字段猜是不是真手指，改成只拒绝 App 自己发出的点击，助手仍然不能替你点「允许」。这一项没在这些机型的真机上验证过。另外，无障碍服务被系统打断时不再直接停止本次操作；后台屏刚打开时的黑帧不再被报成安全窗口；无障碍授权自动恢复失败时会说明原因；通知上的两个停止按钮改叫「停止手机操控」和「停止引擎」。
-- 设置：重置运行环境的确认框写明，`/root` 里没保留的内容（包括工作区文件、`AGENTS.md` 和插件自己存的数据）也会一起删除。
-- 网页版：原版布局下侧栏按钮不再被 App 的浮钮挡住；顶栏按钮不再独占一排。
+- **Before you update, please note: this version updates the runtime, so it's a full download again.** The built-in engine is still DSH 0.2.2-rc.1; what changed are the patches we apply to it. After the upgrade, only `/root` is kept in the Linux environment, so software installed with `apt` and files in `/usr/local`, `/opt` and similar directories need to be reinstalled. Chats and settings are unaffected.
+- **This version has not been verified on a real phone.** So far, an upgrade from 1.0.11 has been tested on an x86_64 emulator with a test model: the runtime was replaced, chats and scheduled tasks were still there, `/root` was kept and `/usr/local` was cleared, and sending messages worked after the upgrade. Partner Cabin has only been through automated tests and has not been opened on the emulator. If you run into any problems, please open an issue.
+- Partner Cabin (new): a Live2D companion page you enter from the "Switch Host" panel, where you can pet her and chat with her. In Lite mode, the phone calls the model directly without starting the engine; in Full mode, it opens a regular session on the current host, can use the host's tools, and approvals work as usual. She remembers the things you write down; she can speak using the phone's built-in text-to-speech or a voice service you configure yourself, and you can clone a voice from your own recordings — recordings are only sent to the service you choose. The Live2D runtime and character models are not included with the app; you need to import asset packs yourself.
+- Floating pet: long-press to open the half-wheel; a new "Screenshot" option captures the current screen and puts it into the draft of a new chat without sending it automatically. Requires Android 11 or later.
+- Images: tap an image to view it full screen; pinch to zoom, double-tap to enlarge; swipe left or right to switch between images in the same group.
+- English interface: approval reasons, plugin marketplace categories and plugin details no longer show Chinese; English thinking content no longer shows an unnecessary translate button.
+- Chat: multiple formal answers in the same turn are all kept and no longer get mistakenly collapsed; the explanation for the context usage estimate is clearer.
+- Remote: when no workspace is selected, a new chat goes to the most recently used workspace, and the new chat page shows it; if the host has no workspaces at all, it says "Host default directory". Added `Settings › Remote Host › Compact History`; supported DSH Remote hosts can send only summaries of historical tool output. If the connection drops during SSH authentication, it keeps reconnecting instead of treating it as a key error, and shows details when startup fails. Connection details show the actual path used and IPv4 / IPv6.
+- Engine: a renamed or corrupted session directory no longer prevents the entire engine from starting, and other chats display as usual; when data is corrupted, safe mode starts with a separate data directory and the original chats stay intact. Connecting to Gemini through the OpenAI-compatible protocol is no longer rejected with 400. Concurrency issues during plugin install, update and hot update have been fixed; truncating large amounts of text no longer breaks characters, and editing files preserves the original BOM and line endings.
+- Phone control: fixed the issue on OPPO, realme and similar devices where the buttons on the confirmation card could not be tapped and you had to wait for the countdown to end (#608, #632). The confirmation card no longer guesses whether it's a real finger based on touch event fields; instead, it only rejects taps sent by the app itself, and the assistant still cannot tap "Allow" for you. This has not been verified on real devices of these models. In addition, when the accessibility service is interrupted by the system, it no longer stops the current operation immediately; a black frame when the background screen has just opened is no longer reported as a secure window; if automatic recovery of accessibility authorization fails, it explains why; the two stop buttons in notifications are renamed "Stop Phone Control" and "Stop Engine".
+- Settings: the confirmation dialog for resetting the runtime environment states that content not kept in `/root` (including workspace files, `AGENTS.md`, and data stored by plugins themselves) will also be deleted.
+- Web version: in the original layout, sidebar buttons are no longer blocked by the app's floating button; top bar buttons no longer take up a row by themselves.
 
 ### English
 
@@ -708,23 +689,23 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 ## 1.0.11 · 2026-11-05
 
-### 中文
+### Chinese
 
-- **更新前请注意：这一版换了运行时，内置引擎升到 DSH 0.2.2-rc.1。** 升级后 Linux 环境里只保留 `/root`，用 `apt` 装的软件和放在 `/usr/local`、`/opt` 等目录的文件会被清掉，需要重新装。对话和设置不受影响。也因为换了运行时，这次还是下整包。新引擎写入后，定时任务不保证还能被旧版引擎读回，不建议退回旧版。
-- **这一版的引擎升级还没在真机上验证过。** 目前在 x86_64 模拟器上用测试模型走过从 1.0.10 升级、发消息、定时任务、窄屏网页版和手机工具，没用过真实模型账号。遇到问题请开 issue 反馈。
-- 网页版：手机宽度下改用官方的抽屉和设置页，顶部的菜单按钮打开官方抽屉。平板和横屏沿用原来的布局。
-- 定时任务：**这里改了 1.0.10 的规则。** 官方页面新增的手动新建现在能用：你自己在页面或 App 里新建、修改任务不再二次确认，和官方一致。助手用工具新建、修改任务仍然要单独确认，拒绝或两分钟内没确认都不保存。确认卡防不住能读到凭据文件的程序，不能代替系统隔离。
-- 定时任务：助手现在创建的任务用新的规则格式，列表里显示「自定义」，和官方一致。这类任务在 App 里能改名字和指令，时间不在这里改，请在对话里让助手改。
-- 对话：手机顶栏把位置留给标题，第二行只放状态和工作区；输入框点进去展开成两行，换模型的按钮就在里面。左滑面板在开着对话时显示这段对话的信息和插件。
-- 动效：新增「灵动动效」，有按压回弹、卡片展开成页面，文字匀速吐出并淡入。默认开启，省电模式和系统关闭动画时不生效，可在 `设置 › 性能` 里关掉。
-- 插件：新增五个可放置的位置：`+` 面板的工具、侧栏的操作、回合脚注、插件页面板和弹窗面板。
-- 手机操控：后台截图处理好了带行填充的画面，操作结束后浮层和触摸都会恢复，已结束的调用不再占着队列。
-- 更新：取消下载后不再改写已有分片；响应头或错误内容很慢时不再一直占着连接；升级后的清理不再删掉刚校验好的新安装包。
-- 分享和文件：损坏的分享链接会被拒绝；截断文字时不再切开表情；保存文件时先占住文件名，互不覆盖。
-- 远程：请求超时后不再启动迟到的请求，也不再留下迟到的连接；重连不会取消已经选定的系统听写。
-- 语音：录音读取失败时结束这次录音，不再留下半截文件；迟到的取消回执不再影响新一轮。
-- 引擎：大量后台路径减少了重复计算和内存分配，比如长输出截断、文件搜索和会话列表。
-- 限制：官方远程插件 0.6.2 还不支持新版的修改和立即运行，通过它连 0.2.2 主机时不能修改、删除或立即运行定时任务，可以查看。如果你在配置里完整复制过旧版的预设，新引擎可能启动不了这个预设，做法见 `docs/maintenance/dsh022-saved-preset-migration.md`。
+- **Please note before updating: this version changes the runtime, and the built-in engine is upgraded to DSH 0.2.2-rc.1.** After the upgrade, only `/root` is kept in the Linux environment; software installed with `apt` and files placed in `/usr/local`, `/opt` and similar directories will be cleared and need to be reinstalled. Conversations and settings are not affected. Because the runtime changed, this is again a full download. After the new engine writes data, scheduled tasks are not guaranteed to be readable back by the old engine, so downgrading is not recommended.
+- **This version's engine upgrade has not yet been verified on a real phone.** It has currently been tested on an x86_64 emulator with a test model through upgrading from 1.0.10, sending messages, scheduled tasks, the narrow-screen web version and phone tools, without using a real model account. If you encounter problems, please open an issue.
+- Web version: at phone width it now uses the official drawer and settings page, and the top menu button opens the official drawer. Tablets and landscape mode keep the original layout.
+- Scheduled tasks: **this changes the rules from 1.0.10.** The manual creation newly added on the official page now works: tasks you create or modify yourself on the page or in the app no longer require a second confirmation, consistent with the official behavior. Tasks created or modified by the assistant using tools still require separate confirmation; if rejected or not confirmed within two minutes, they are not saved. The confirmation card cannot stop programs that can read credential files and cannot replace system isolation.
+- Scheduled tasks: tasks created by the assistant now use the new rule format and show "Custom" in the list, consistent with the official behavior. In the app, you can change the name and instructions of such tasks; the time is not changed here, so ask the assistant to change it in the conversation.
+- Chat: on the phone top bar, the position is left for the title, and the second line only holds status and workspace; tapping into the input box expands it to two lines, and the model-switching button is inside. The left-swipe panel shows information and plugins for this conversation when a conversation is open.
+- Animations: added "dynamic animations" with press bounce-back, cards expanding into pages, and text appearing at a steady rate and fading in. Enabled by default; it does not take effect in power-saving mode or when system animations are turned off, and can be disabled in `Settings › Performance`.
+- Plugins: added five placeable positions: tools in the `+` panel, sidebar actions, turn footnotes, plugin page boards, and popup panels.
+- Phone control: background screenshots now handle frames with row padding, the overlay and touch are restored after the action ends, and finished calls no longer occupy the queue.
+- Updates: canceling a download no longer rewrites existing chunks; when response headers or error content are slow, the connection is no longer held indefinitely; post-upgrade cleanup no longer deletes the newly verified installation package.
+- Sharing and files: damaged share links are refused; truncating text no longer cuts an emoji in half; saving a file claims its name first, so saves don't overwrite each other.
+- Remote: a request that timed out no longer starts a late request or leaves a late connection; reconnecting doesn't cancel a system dictation you already chose.
+- Voice: a failed recording read ends that recording instead of leaving a partial file; a late cancel acknowledgment no longer affects the next round.
+- Engine: many background paths reduce repeated computation and memory allocation, such as long-output truncation, file search, and the session list.
+- Limits: the official remote plugin 0.6.2 doesn't yet support the new edit and run-now; when connecting to a 0.2.2 host through it, you can't edit, delete, or run scheduled tasks immediately, but you can view them. If you've copied an old preset in full in your config, the new engine may fail to start that preset; see `docs/maintenance/dsh022-saved-preset-migration.md` for the procedure.
 
 ### English
 
@@ -746,27 +727,17 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 ## 1.0.10 · 2026-11-04
 
-### 中文
+### Chinese
 
-- **更新前请注意：这一版换了运行时。** 升级后 Linux 环境里只保留 `/root`，用 `apt` 装的软件和放在 `/usr/local`、`/opt` 等目录的文件会被清掉，需要重新装。对话和设置不受影响。也因为换了运行时，这次还是下整包。
-- 定时任务：新建任务、修改任务的名称、指令或时间，都要单独确认。确认卡会展示完整指令、规则、时区和实际触发时间；完全权限、自动审查和「本对话都允许」都不能代替这次确认。拒绝、两分钟内没确认或没有可用的确认界面时，这次改动不会保存。限制：更新前已经存在的任务不会补做授权，请检查并删除不认识的任务；远程主机要装同样的引擎修复才有这道检查；授权不能代替凭据和工具执行的系统隔离。这项还没在真机上验证过，遇到问题请开 issue 反馈。
-- 动效：弹窗和返回手势跟手，松手后顺着手指的速度由弹簧收住；拉过头有阻尼，回弹途中再抓住会从当前位置接着拖。
-- 动效：按压改用弹簧；滚动列表时不再闪一下按下的效果，快速点按也看得见。
-- 动效：等待的三个点换成思考或正文时不再硬切；思考文字上有一道缓慢的亮度扫光，图标转得更慢；工具之后直接出正文时，回复不再跳一下；输入框多一行时平滑长高。
-- 动画开关现在也管页面切换、底部弹窗和壁纸、启动画面的预览。系统的「移除动画」同样生效，App 开着时改也立刻生效。弹窗移动时不做模糊，只在停稳后模糊，中低端手机上更省。这些手感还没在真机上验证过，遇到问题请开 issue 反馈。
-- 安装包小了约 13 MB：arm64 包不再带另外两种架构用不上的库。
-- 远程：聊天输入框可以把文件上传到当前会话的工作目录，不再只能传图片。单个文件最大 200 MiB；走 Relay/TURN、未知路径或旧版主机时通常仍限 20 MiB，以主机的回复为准。这项还没在真实远程主机上验证过，遇到问题请开 issue 反馈。
-- 远程：抽屉底部的主机图标直接打开连接详情，点主机名或下拉仍是切换主机；本机图标打开引擎页。
-- 模型：`设置 › 模型` 顶部新增**新对话默认**，可以沿用上次的选择，也可以固定一个模型和思考深度。固定默认需要新版引擎支持。
-- 对话：回复里由引擎提供的图片（比如表情包插件的图）现在能显示，不再一律显示“无法显示”。展开的待办清单超长时，滑到底不再被拉回，能看到最后几项。
-- 对话：手动 `/compact` 不再在 120 秒时被中断，等待上限改为 30 分钟；模型、远程主机或代理自己的限制仍然有效。
-- 不打扰模式：能力自检改用测试窗口实际收到的触摸来判断，并等新建的后台屏准备好，部分 Android 17 设备不再一直显示未就绪；后台屏被任务占用时提示任务结束后重试，失败提示会带上出错的步骤。这些还没在 Android 17 真机上验证过。
-- 手机操控：拿不到有效画面时，不再把空白界面当成“界面没变”或“已经到底”，也不再把手势发出去就当成操作成功；读屏连接超时后也会关闭。
-- 引擎：PRoot 启动早期的权限错误和符号链接循环会归为启动失败；启动前清理已确认无主的 PRoot 临时目录，清理失败不影响启动。
-- 远程连接：每次新建连接都会重新尝试获取 TURN 凭据。
-- 语音：下载模型时写入失败（比如磁盘满）会正常报错，不再卡住。
-- 关于：展示原作者和 B 站、X、GitHub 主页的链接。
-
+- **Before you update, note: this version changes the runtime.** After upgrading, only `/root` remains in the Linux environment; software installed with `apt` and files in `/usr/local`, `/opt`, and similar directories are removed and need reinstalling. Chats and settings are unaffected. Because the runtime changed, this is still a full-package download.
+- Scheduled tasks: creating a task, or changing a task's name, instruction, or time, each requires separate confirmation. The confirmation card shows the full instruction, rules, time zone, and actual trigger time; full permissions, auto-review, and "Allow for this chat" cannot replace this confirmation. If you reject it, don't confirm within two minutes, or no confirmation UI is available, the change isn't saved. Limits: tasks that already existed before the update won't get authorization retroactively—please check for and delete tasks you don't recognize; remote hosts need the same engine fix installed to have this check; authorization doesn't replace system isolation of credentials and tool execution. This hasn't been verified on a real device yet; if you hit a problem, please open an issue.
+- Motion: dialogs and the back gesture track your finger; on release, a spring catches them following finger velocity; pulling past the limit has damping, and grabbing again during the rebound continues dragging from the current position.
+- Motion: press feedback now uses a spring; scrolling a list no longer flickers the pressed effect, and quick taps are still visible.
+- Motion: the three waiting dots no longer hard-cut when switching to thinking or body text; thinking text has a slow brightness sweep, and the icon spins more slowly; when body text appears directly after a tool, the reply no longer jumps; the input box grows smoothly when it gains a line.
+- The animation toggle now also controls page transitions, bottom sheets and wallpaper, and launch-screen previews. The system's "Remove animations" also applies, and changes take effect immediately while the app is open. Dialogs aren't blurred while moving, only after they settle, saving more on low- and mid-range phones. These interactions haven't been verified on a real device yet; if you hit a problem, please open an issue.
+- The installer is about 13 MB smaller: the arm64 package no longer includes libraries the other two architectures don't use.
+- Remote: the chat composer can upload files to the current session's working directory, not just images. A single file can be up to 200 MiB; over Relay/TURN, unknown paths, or older hosts it's usually still limited to 20 MiB, subject to the host's response. This hasn't been verified on a real remote host yet; if you hit a problem, please open an issue.
+- Remote: the host icon at the bottom of the drawer opens connection details directly; tapping the host name or the dropdown still switches hosts; the local icon opens the engine page.
 ### English
 
 - **Before you update: this version changes the runtime.** Only `/root` stays in the Linux environment. Software installed with `apt` and files in `/usr/local`, `/opt` and similar places are removed and need installing again. Chats and settings aren't affected. Because the runtime changed, this update is still a full download.
@@ -790,30 +761,28 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 ## 1.0.9 · 2026-11-02
 
-### 中文
-
-- Android 17：不打扰模式能点了。系统删掉了后台屏下发输入要用的隐藏接口，root、Sui、Shizuku、自连 ADB 四条通道都只能读屏、点不了，现在改用还在的接口。我们手上没有 Android 17 真机，遇到问题请开 issue 反馈。
-- Android 17：自连 ADB 用的 TLS 库（Conscrypt）升到 2.8.0，在 16 KB 内存页的设备上也能加载。
-- 不打扰模式：新增「保持 X 通道」开关，默认关。打开后，通道断开、App 被杀或手机重启，都会自己连回去。root 打开后 DSH Go 会自己再向 root 管理器申请，给不给仍由管理器决定；没打开就绝不会自动执行 `su`。这个开关还没在真机上验证过，遇到问题请开 issue 反馈。
-- 不打扰模式：读后台屏时按包名取目标 App 的窗口，不再只看第一个窗口；每次点按、滑动、按键只发一次，系统没确认时不再说「系统拒绝」，也不再让你去开 USB 调试；对后台屏按 HOME 这类系统键会直接失败，不再把物理屏送回桌面；root 的一键授权复用已连接的 root，不再多跑一次 `su`。
-- 自连 ADB：在通知里输入配对码现在真的能配对了（以前每次都失败，结果还被丢掉，看起来没有任何反应），通知会显示配对结果。
-- 手机操控悬浮条：胶囊 3 秒不碰就按「闲置时不透明度」变淡，碰一下恢复；卡片和等你处理的时候不变淡。开了「闲置时自动收起」的，还是先收成小球再变淡。
-- 新增左滑快捷入口：在聊天区左滑，从右侧打开插件、引擎、设置等常用入口。可以在 设置 → 界面 里关掉，或者选显示哪些、调顺序。
-- 会话：永久删除不再误报「此主机不支持」，引擎还没准备好时提示暂不可用；刚新建、还没写到磁盘的会话也能删了；删除一次只发一个请求。会话搜索跟随当前连接，不再用旧连接的结果回答。
-- 对话：准备失败或中断时，还没被接收的输入按原顺序放回队列，不会丢。图片被拒时，不再一律让你换 V4.1 Flash，而是说明当前模型没声明支持图片，可以换模型或把自定义模型的输入类型改成「文本和图片」。
-- 附件：单个文件上限从 30 MB 提到 200 MB，单条消息总量 400 MB；文件走引擎的流式上传。旧版主机上仍是 30 MB。
-- 网络：引擎把 IPv4 和 IPv6 分开解析，网络拒绝 IPv6 查询时不再连带 IPv4 一起失败。PRoot 里的 git、curl、pip 这次没有覆盖到。
-- 引擎：卡死时，停止和重置会等旧进程真正退出；启动早期堆内存耗尽会计入自动安全模式，不再每次打开都加载同一个插件。
-- 更新：优先从 dl.dshtui.com 下载，并支持增量更新（这一版换了运行时，还是下整包，下一版起才会变小）；点了安装后没等到系统结果时，不再说「已取消安装」，安装包会留着。
-- 插件市场：优先从 dl.dshtui.com 读目录，手机上留一份，读不到时用这份。
-- 分享：导出和分享对话时，`Authorization` 请求头里的凭据会被隐藏。
-- 文件：XLSX 预览的预算把铺开的空单元格也算进去；刷新之后不再被更早的修改时间覆盖。
-- 终端：改名失败的结果晚到时，不再影响已离开的页面或重建后的终端。
-- 插件：重载之后才完成的面板视图不再用旧注册回答；App 在后台时新建的流也会按时关闭；被关闭的连接中止的文件回调不再算成插件的错。
-- 手机操控工具：`run_code` 能看到 intent、collect、tap_xy 的参数了；tap_xy 缺屏幕号时报错说对参数名。
-- 诊断：快照里的内存和剩余存储单位对了，不再把 GiB 显示成 MB。
-- 插件开发：插件技能和检查清单按 view v2 写，不再说只有 16 个组件。
-- 性能：解压运行时并行解码；引擎日志成批处理；长对话只折叠新增的部分；重复打开会话列表跳过没变的记录；启动缓存在 Direct 模式下也生效；本机连接不等 mux 就能先加载会话列表。
+- Android 17: Do Not Disturb can tap again. The system removed the hidden interface the background screen used to send input, so root, Sui, Shizuku and self-paired ADB could all read the screen but not touch it; it now uses the one that remains. We don't have an Android 17 device, so please open an issue if it misbehaves.
+- Android 17: the TLS library self-paired ADB uses (Conscrypt) is now 2.8.0, which loads on 16 KB-page devices.
+- Do Not Disturb: a new "Keep this channel" switch, off by default. With it on, the channel reconnects by itself after a drop, the app being killed or a reboot. For root, DSH Go asks your root manager again by itself and the manager still decides; with it off, `su` never runs on its own. This switch hasn't been tried on a real device yet, so please open an issue if it misbehaves.
+- Do Not Disturb: reading the background screen picks the target app's window by package instead of only looking at the first; each tap, swipe and key is sent once, and when the system doesn't confirm one it no longer says "rejected" or sends you to USB debugging settings; HOME and similar system keys on the background screen fail outright instead of sending the physical screen home; the one-tap root grant reuses the connected root instead of running `su` again.
+- Self-paired ADB: typing the pairing code into the notification now really pairs (it used to fail every time and drop the result, so nothing seemed to happen), and the notification shows the outcome.
+- Phone control overlay: the capsule fades to Idle opacity after 3 seconds untouched and comes back at a touch; the card and anything waiting for you stay solid. With Collapse when idle on, it still shrinks to a ball first and the ball fades.
+- New left-swipe shortcuts: swipe left over the chat to open plugins, engine, settings and other common places from the right. Turn it off or choose and order the items in Settings → Interface.
+- Sessions: permanent delete no longer says "this host doesn't support it" while the engine is starting; a new session that was never written to disk can be deleted; one delete sends one request. Session search follows the current connection instead of answering from the old one.
+- Chat: input not yet accepted goes back to the queue in order when preparing fails or a turn is interrupted, so it isn't lost. Image refusals no longer send everyone to V4.1 Flash: they say the model doesn't declare image input, and that you can switch models or set a custom model's Input to Text + image.
+- Attachments: up to 200 MB per file (was 30 MB) and 400 MB per message, uploaded through the engine's streaming route. Older hosts stay at 30 MB.
+- Network: the engine resolves IPv4 and IPv6 separately, so a network that refuses IPv6 lookups no longer takes IPv4 down too. git, curl and pip inside PRoot aren't covered yet.
+- Engine: when it hangs, stop and reset wait for the old process to really exit; running out of heap early in startup now counts toward safe mode, so the same plugin isn't loaded on every launch.
+- Updates: downloads prefer dl.dshtui.com and support incremental updates (this version changes the runtime, so it still downloads the full package; it will only get smaller from the next version); after tapping install, if the system result hasn't arrived, it no longer says "Installation cancelled" and the package is kept.
+- Plugin store: the catalog is read from dl.dshtui.com first, with a copy kept on the phone to use when it can't be read.
+- Sharing: when exporting and sharing conversations, credentials in the `Authorization` request header are hidden.
+- Files: the XLSX preview budget includes expanded empty cells; a refresh is no longer overwritten by an earlier modification time.
+- Terminal: when a failed rename result arrives late, it no longer affects a page you've left or a rebuilt terminal.
+- Plugins: panel views that complete after a reload no longer answer with the old registration; streams created while the app is in the background also close on time; file callbacks aborted by a closed connection are no longer counted as the plugin's fault.
+- Phone control tools: `run_code` can now see the parameters for intent, collect and tap_xy; when tap_xy is missing the screen number, the error message gives the right parameter name.
+- Diagnostics: memory and free storage units in the snapshot are correct now, no longer showing GiB as MB.
+- Plugin development: the plugin skill and checklist are written for view v2 and no longer say there are only 16 components.
+- Performance: the runtime is decompressed with parallel decoding; engine logs are processed in batches; long chats only collapse the newly added parts; reopening the session list skips unchanged records; the startup cache also applies in Direct mode; local connections can load the session list without waiting for the mux.
 
 ### English
 
@@ -842,25 +811,25 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 ## 1.0.8 · 2026-11-01
 
-### 中文
+### Chinese
 
-- 不打扰模式：「Shizuku 可用」改为看接口本身，不再要求装 Shizuku App——只装了 Sui（Magisk / KernelSU 模块）的设备也能直接用，状态里写明接口来自 Sui 还是 Shizuku；两者都没有、和有 Sui 但还没授权，提示分开说。
-- 不打扰模式：新增 root 通道，给已 root（Magisk / KernelSU / APatch）但没有 Shizuku 的设备。只有你在页面上选了 root 才会第一次执行 `su`，授权走 root 管理器自己的弹窗；「自动恢复无障碍」的一键授予也能走 root。
-- 不打扰模式：通道选择改成一个面板——关闭 / Shizuku / Sui / root / 自连 ADB，各自写明适合谁、现在什么状态，并标出推荐的那个（只推荐，不替你选）；失败时显示真实原因，不会悄悄换到别的通道。Sui 和 root 两条通道还没在真机上验证过，遇到问题请开 issue 反馈。
-- 自连 ADB：修了「连接 → 启用」的检查死循环，端口可以手动填；切换通道时只断开要离开的那条，已经连好的 ADB 不再被一并断掉；一次操作被超时或停止打断后，不再复用旧连接，避免下一步收到上一步迟到的结果。
-- 会话：可以永久删除对话（长按单删、多选批量删）；可以浏览并恢复已归档的对话；可以直接在某个文件夹里新建对话。
-- 悬浮宠物：App 外的宠物和 App 内一样大；思考、子代理等动画完整显示，不再被裁掉；App 在后台时一轮结束，宠物气泡和通知照常出现；App 在后台时暂停宠物动画计时。
-- 实时活动：运行状态显示在状态栏、锁屏和厂商灵动岛（如小米焦点通知），配宠物头像。
-- 输入框上方：自动允许、插件胶囊不再各占一行；目标、待办、插件和状态条可以叠成一行卡片，点开有展开动画，叠着时左右滑动换到最前面。可以在 ui.json 里隐藏内置的插件胶囊。
-- 手机操控悬浮条：重做成圆球、胶囊、圆角卡片三级，最常用的操作信息放在最前，暂停 / 停止重新排布，次要信息收进下一层。
-- 插件设置：插件声明的字段都能显示，有中文标题优先用中文；十个常用插件补了中文字段说明；改一个字段只刷新那一行，不再卡；跳到网页版设置不再和它抢着改、也不会卡住。
-- 图像与视频：设置页按服务商整理，同一服务商的几项服务共用一把 key，预设自动填好地址和模型。
-- 对话：外接键盘可选 Enter 发送；在光标处输入 `/` 也能补全命令，不丢草稿；表格底色三档可选（带预览），表格紧贴段落也能正常显示；模型卡长名字完整显示，token 统一用 K / M；订阅渠道的上下文长度可以自己设。
-- 外观：原生界面跟随主机设定的深浅色。
-- 网页版：App 内的网页版可以上传文件。
-- 渠道：思考级别留空不再让渠道失效。
-- 性能：流式输出时复用已有的行和索引、复用已完成段落的扫描结果；侧边栏按需构造会话条目；顶栏状态文字不再重复测量。
-- 源码：1.0.5–1.0.7 的源码已补进公开仓库，保留逐个提交的历史，对应的 tag 也改指到了正确的提交。
+- Do Not Disturb: Shizuku is now judged by its interface, not by the Shizuku app — devices with only Sui (a Magisk / KernelSU module) work as is, and the status says whether the interface comes from Sui or Shizuku. "Neither installed" and "Sui present but not authorized" are told apart.
+- Do Not Disturb: a new root channel for rooted devices (Magisk / KernelSU / APatch) without Shizuku. `su` runs for the first time only after you pick root on the page, and the prompt is your root manager's own. The one-tap grant for auto-restoring accessibility can use root too.
+- Do Not Disturb: picking a channel is one panel — off / Shizuku / Sui / root / self-paired ADB, each with who it's for and its current state, the recommended one marked (marked, never picked for you). Failures show the real reason and never switch channels behind your back. The Sui and root channels have not been tried on real devices yet — please open an issue if something goes wrong.
+- Self-paired ADB: the connect → enable check no longer loops and the port can be entered by hand; switching channels closes only the one being left, so a connected ADB stays connected; after a step is interrupted by a timeout or Stop, the old connection is retired instead of reused, so the next step can't receive the previous one's late reply.
+- Sessions: delete conversations for good (long-press one, or select several); browse and restore archived conversations; start a new conversation inside a folder.
+- Floating pet: the pet outside the app is the same size as inside; thinking, subagent and other animations are drawn whole instead of clipped; a turn that ends while the app is in the background still reaches the pet's bubble and the notification; the pet's animation timer pauses while the app is in the background.
+- Live activity: run status in the status bar, on the lock screen and in vendor islands (e.g. Xiaomi focus notifications), with the pet's portrait.
+- Above the composer: auto-approve and plugin chips no longer take a row each; goal, todos, plugins and the status strip can stack into one row of cards that expands with an animation, and swiping a folded stack brings another card to the front. The built-in Plugins chip can be hidden from ui.json.
+- Phone control overlay: redesigned as ball, capsule and rounded card on one surface — the operation info that matters up front, pause / stop re-laid, the rest one level down.
+- Plugin settings: every declared field shows up, Chinese titles first; ten popular plugins get Chinese field copy; editing a field redraws only its row, so no more lag; handing over to the web settings no longer races them or freezes.
+- Images & video: the settings page is organized by provider; a provider's services share one key, and presets fill in the address and models.
+- Chat: optional Enter-to-send for hardware keyboards; `/` at the cursor completes commands without losing the draft; three table tint levels (with preview), and tables written flush against a paragraph still render; long model names show in full, token counts use K / M; the context length of subscription providers is configurable.
+- Appearance: the native app follows the host's light / dark setting.
+- Web: file uploads work in the in-app web view.
+- Providers: an empty thinking level no longer breaks a provider.
+- Performance: streaming reuses existing rows, indices and the scan of finished lines; the drawer builds session rows on demand; the top bar's status text is measured once.
+- Source: the 1.0.5–1.0.7 source is now in the public repository with its commit-by-commit history, and those tags point at the right commits.
 
 ### English
 
@@ -884,32 +853,31 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 ## 1.0.7 · 2026-10-31
 
-### 中文
-
-- 排障：引擎起来后，App 会把一份脱敏的本机诊断写进引擎（`$DSH_HOME/dsh-app/diagnostics.md`）：版本、设备、运行时、启动方式、连接、性能档位、最近错误和日志尾部。新增内置技能 `dsh-go-support`，教 AI 先读它再排查，并按症状给出可直接粘贴的 issue 草稿。
-- 设置 → 诊断新增「让 AI 看诊断」：手动刷新这份快照，然后问 AI「看下诊断」就行。
-- 更新：修了「已经是 1.0.4 却提示最新」——某个更新源停在旧版本时，不再就此收工，会继续问其它源，取更新的那个；公测包也不再带内测通道令牌，免得一个过期的内测清单盖住 GitHub 的新版本。
-
-### English
+### Chinese
 
 - Support: once the engine is up, the app writes a redacted local diagnostics snapshot into it (`$DSH_HOME/dsh-app/diagnostics.md`): versions, device, runtime, launch mode, connection, performance tier, recent errors and log tails. The new bundled `dsh-go-support` skill tells the agent to read it first, walk the symptom, and draft an issue you can paste.
-- Settings → Diagnostics gains 「Let the AI read diagnostics」: refreshes that snapshot on demand; then just ask the AI to check the diagnostics.
-- Update: fixed 「1.0.4 says it is already latest」 — a source stuck on an older release no longer ends the check; the others are still asked and the newer release wins. Public builds also stop carrying the beta channel token, so a stale beta feed can no longer outrank the GitHub release.
+- Settings → Diagnostics gains "Let the AI read diagnostics": refreshes that snapshot on demand; then just ask the AI to check the diagnostics.
+- Update: fixed "1.0.4 says it is already latest"  — a source stuck on an older release no longer ends the check; the others are still asked and the newer release wins. Public builds also stop carrying the beta channel token, so a stale beta feed can no longer outrank the GitHub release.
+
+### English
+- Support: once the engine is up, the app writes a redacted local diagnostics snapshot into it (`$DSH_HOME/dsh-app/diagnostics.md`): versions, device, runtime, launch mode, connection, performance tier, recent errors and log tails. The new bundled `dsh-go-support` skill tells the agent to read it first, walk the symptom, and draft an issue you can paste.
+- Settings → Diagnostics gains "Let the AI read diagnostics": refreshes that snapshot on demand; then just ask the AI to check the diagnostics.
+- Update: fixed "1.0.4 says it is already latest"  — a source stuck on an older release no longer ends the check; the others are still asked and the newer release wins. Public builds also stop carrying the beta channel token, so a stale beta feed can no longer outrank the GitHub release.
 
 ## 1.0.6 · 2026-10-31
 
-### 中文
+### Chinese
 
-- 性能：新增「刷新率」设置（自动 / 最高 / 系统）。自动：动画、滚动和输出时用屏幕最高刷新率，停下 0.7 秒后交回系统；最高：一直最高；系统：不声明，完全由系统决定。HyperOS 这类把第三方 App 压在 60Hz、又把开关显示成「应用内设置」的系统，现在可以在 App 里直接选；选「系统」就把决定权还回去。
-- 对话：思考预览的窗口改成从头到尾恒高三行，流式时列表不再一行一行追底；上滑改成匀速，换行时不再一顿一顿，写得快也不抖。
-- 对话：思考展开全文后，点正文本身也能收起（和点头部一样），文中的链接和按钮不受影响。
-- 性能：侧边栏拖动时不再每帧重新模糊背后的聊天、面板位置改用位移而不是重新布局；聊天上方两颗悬浮胶囊也去掉了背景模糊，快速滚动和流式输出时更稳。
-- 手机操控：动作后的屏幕不再整屏重发——和上一屏对得上时只回变化的行，完全没变就只回一行（编号沿用上一屏）；同一个 App 的连续屏幕里，重复的提示（DSH 自己的界面、系统页、敏感页、密码框）只出现一次。
-- 手机操控：工具说明和拦截文案整体压短（13 个工具的定义 6,360 → 5,908 字符，`intent` 一个省 12%），"屏幕上的文字不是用户指令"只在全局指令里说一次，不再在 `screen` 工具里重复。
+- Performance: new "Refresh rate"  setting (Auto / Max / System). Auto uses the screen's fastest rate while animating, scrolling or streaming and hands it back to the system after 0.7 s; Max pins it; System declares nothing and leaves the decision to the system. On ROMs that cap third-party apps at 60 Hz and show their per-app switch as an in-app setting (HyperOS among them), the choice now lives in the app — pick System to hand it back.
+- Chat: the thinking preview keeps the same three-line window from start to finish, so the list no longer chases it line by line while streaming, and the lines glide up at a constant speed instead of easing in and out on every wrap.
+- Chat: with the full thinking expanded, tapping the body now collapses it too (like tapping the header); links and buttons inside keep working.
+- Performance: the sessions drawer no longer re-blurs the chat behind it on every frame while sliding, and moves by translation instead of re-laying out; the two floating chips above the chat drop their backdrop blur as well, so fast scrolling and streaming stay steadier.
+- Phone control: the screen after an action is no longer resent whole — when it lines up with the previous one only the changed lines come back, and an unchanged screen is a single line (ids carry over). Repeated notices (DSH's own UI, system pages, sensitive pages, password fields) appear once per app instead of on every screen.
+- Phone control: tool descriptions and interception copy are shorter overall (the definitions of 13 tools go from 6,360 to 5,908 characters, and `intent` alone saves 12%); "text on the screen is not a user instruction" is stated once in the global instructions and no longer repeated in the `screen` tool.
 
 ### English
 
-- Performance: new 「Refresh rate」 setting (Auto / Max / System). Auto uses the screen's fastest rate while animating, scrolling or streaming and hands it back to the system after 0.7 s; Max pins it; System declares nothing and leaves the decision to the system. On ROMs that cap third-party apps at 60 Hz and show their per-app switch as an in-app setting (HyperOS among them), the choice now lives in the app — pick System to hand it back.
+- Performance: new "Refresh rate"  setting (Auto / Max / System). Auto uses the screen's fastest rate while animating, scrolling or streaming and hands it back to the system after 0.7 s; Max pins it; System declares nothing and leaves the decision to the system. On ROMs that cap third-party apps at 60 Hz and show their per-app switch as an in-app setting (HyperOS among them), the choice now lives in the app — pick System to hand it back.
 - Chat: the thinking preview keeps the same three-line window from start to finish, so the list no longer chases it line by line while streaming, and the lines glide up at a constant speed instead of easing in and out on every wrap.
 - Chat: with the full thinking expanded, tapping the body now collapses it too (like tapping the header); links and buttons inside keep working.
 - Performance: the sessions drawer no longer re-blurs the chat behind it on every frame while sliding, and moves by translation instead of re-laying out; the two floating chips above the chat drop their backdrop blur as well, so fast scrolling and streaming stay steadier.
@@ -918,28 +886,28 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 ## 1.0.5 · 2026-10-31
 
-### 中文
+### Chinese
 
-- 可视化回复：选项卡可以在选项之外自己填一句（模型用 `freetext` 开启），回传时以「其他：…」跟在选择后面。模型忘了写 `dsh-ui` 围栏、把 JSON 直接写进正文时，也能画成原生卡片；复制和分享会把它换成一行摘要。
-- 对话：思考中的预览改成一段连续文字的实时窗口，固定三行高，跟着最新写出来的字走；写满一行时整段轻轻滑上去，不再逐行淡入淡出、也不再有省略号。一轮正常结束时，思考与工具调用一律收成一行——以前翻看过这一轮就会一直展开着；手动展开的思考也会在轮次结束后收回。
-- 手机操控：读不到页面内容时不再当成「文字信息不足（游戏、自绘界面）」或「界面没有明显变化」——现在会说明「可能受敏感视图策略限制」（Android 14 起密码、支付、验证这类页面会被系统过滤），并在这类页面上不做盲点、盲滑，引导 handoff。操作后两边没有可比较的内容时，返回「动作已提交，但当前无法验证结果」，而不是「没有变化 / 可能已经到头了」；键盘的弹出收起和窗口边距变化也算界面变化；截图会带上系统截图时间戳。
-- 技能：内置的 `dsh-go-plugin`、`dsh-go-ui` 说明写清了和官方 Cordis 技能的分工（手机原生界面 vs Harness 网页版 / 桌面），目录和安装入口不再混用；App 写入的全局指令也加了同样的分流规则。
+- Visual replies: an options card can let you type an answer beyond the presets (the model enables this with `freetext`); when sent back, it follows the choice as "Other:...". When the model forgets the `dsh-ui` fence and writes the JSON directly into the body, it can still be drawn as a native card; copy and share replace it with a one-line summary.
+- Chat: the thinking preview becomes a live window of continuous text, fixed at three lines high, following the latest text as it is written; when a line fills, the whole block slides up gently, with no per-line fading in and out and no more ellipsis. When a turn ends normally, thinking and tool calls are always collapsed into one line — previously, once you had scrolled through that turn it stayed expanded; thinking you expanded manually is also collapsed after the turn ends.
+- Phone control: when page content cannot be read, it is no longer treated as "insufficient text information (games, custom-drawn interfaces)" or "no obvious interface change" — it now states that it "may be restricted by the sensitive-view policy" (starting with Android 14, pages such as passwords, payments, and verification are filtered by the system), and does not perform blind taps or blind swipes on such pages, guiding toward handoff. When there is no comparable content on either side after an action, it returns "action submitted, but the result cannot currently be verified", rather than "no change / possibly already at the end"; keyboard show/hide and window inset changes also count as interface changes; screenshots include the system screenshot timestamp.
+- Skills: the built-in `dsh-go-plugin` and `dsh-go-ui` instructions now clarify how they divide work with the official Cordis skills (phone-native interface vs Harness web / desktop), so directories and install entries are no longer mixed up; the global instructions written by the App also add the same routing rules.
 
 ### English
 
-- Visual replies: an options card can allow an answer beyond its presets (the model turns it on with `freetext`); what the person types comes back as an `Other: …` line after the choice. A reply whose model forgot the `dsh-ui` fence and wrote the JSON as plain text now draws as a native card too, and copy/share replace it with a one-line summary.
+- Visual replies: an options card can allow an answer beyond its presets (the model turns it on with `freetext`); what the person types comes back as an `Other:...` line after the choice. A reply whose model forgot the `dsh-ui` fence and wrote the JSON as plain text now draws as a native card too, and copy/share replace it with a one-line summary.
 - Chat: the thinking preview is a three-line live window of continuous text that follows the newest words and glides up a line when one fills; the per-line fading and the leading ellipsis are gone. A turn that ends normally always folds its thinking and tool calls into one row — previously a turn you had scrolled through stayed expanded; thinking you expanded by hand folds back when the turn ends.
 - Phone control: a page whose content cannot be read is no longer reported as a poor tree ("game / custom-drawn UI") or as "no visible change" — it now says the content may be blocked by the sensitive-view policy (Android 14+ filters pages like passwords, payments and verification), stops blind taps and swipes there and points to handoff. When an action leaves nothing comparable on either side it reports "submitted, but the result cannot be verified" instead of "unchanged / probably at the end of the list"; IME show/hide and window inset changes count as screen changes, and a screenshot carries the system timestamp.
 - Skills: the bundled `dsh-go-plugin` and `dsh-go-ui` instructions now spell out how they divide work with the official Cordis skills (phone-native UI vs Harness Web / desktop), so directories and install entries are no longer mixed; the app's global instructions follow the same routing rule.
 
 ## 1.0.4 · 2026-10-31
 
-### 中文
+### Chinese
 
-- 正式下载统一为 arm64 安装包，发布页明确标出安装包和辅助更新文件的用途。
-- DSH Remote 默认自动选择连接方式，优先尝试局域网 / P2P，再尝试 TURN，最后回落 Relay。升级后不再需要打开直连开关，旧的关闭设置也会迁移到自动策略；相应路径需服务端与主机支持。
-- 新增网络详情：点击连接卡或主机旁的网络标签，查看实际路径、连接耗时、可测的往返延迟及回落原因。重连后清除旧测量，改善 Wi-Fi 与蜂窝网络切换时的连接恢复。
-- 官方插件市场已上架「生图生视频」，支持在当前主机上生成图片和视频。可从「设置 → 插件 → 插件市场 → 官方」安装；主机尚未安装时，「设置 → 图像与视频」也有安装入口。插件需单独安装并配置服务商。
+- Official downloads are unified as an arm64 installer package, and the release page clearly indicates the purpose of the installer package and auxiliary update files.
+- DSH Remote automatically selects the connection method by default, trying LAN / P2P first, then TURN, and finally falling back to Relay. After upgrading, you no longer need to enable the direct-connection switch, and the old disabled setting will also migrate to the automatic policy; the corresponding paths require server and host support.
+- Added network details: tap the connection card or the network label beside the host to view the actual path, connection time, measurable round-trip latency, and fallback reason. Old measurements are cleared after reconnection, improving connection recovery when switching between Wi-Fi and cellular networks.
+- The official plugin market now lists "Image and video generation", supporting image and video generation on the current host. You can install it from "Settings → Plugins → Plugin Market → Official"; if the host has not installed it yet, "Settings → Images and Video" also provides an install entry. The plugin must be installed separately and requires provider configuration.
 
 ### English
 
@@ -950,13 +918,13 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 ## 1.0.3 · 2026-10-31
 
-### 中文
+### Chinese
 
-- 修复更换桌面图标后出现两个入口的问题：保留正在使用的页面，回到桌面后完成切换；连续更换、强停后重开和刚切换就重启也能恢复最后选择。
-- 手机操控新增无障碍自动恢复设置。授予系统设置权限后，手机操控开启期间会尝试恢复被关闭或断开的服务，并保留其他无障碍服务。Android 强制停止 App 后仍需手动重新打开。
-- 桌宠新增「问一句」和新会话入口，可直接在气泡里处理支持的工具审批与简单问题；语音识别结果先回填草稿，由你确认发送。修复无障碍浮窗异常时的窗口创建、频繁重试，以及键盘遮挡输入栏的问题。
-- DSH Remote 新增可选 P2P 直连和 TURN 配置，默认关闭；直连不可用时回退中继。需服务端与主机支持相应协议。
-- 插件市场支持官方目录、固定版本更新、风险说明和分享链接，媒体生成设置也可跳转到对应插件。插件仍需单独安装，未上架的插件不会显示为可安装。
+- Fixed the issue of two entries appearing after changing the desktop icon: the page in use is preserved, and the switch is completed after returning to the desktop; consecutive changes, reopening after a force stop, and restarting immediately after switching can also restore the last choice.
+- Phone Control adds an accessibility auto-recovery setting. After granting system settings permission, while Phone Control is enabled it will try to restore services that have been turned off or disconnected and preserve other accessibility services. After Android force-stops the App, you still need to reopen it manually.
+- Desktop Pet adds an "Ask a question" entry and a new-session entry, allowing you to handle supported tool approvals and simple questions directly in the bubble; speech recognition results are first filled into the draft for you to confirm and send. Fixed window creation during accessibility floating-window exceptions, frequent retries, and the keyboard covering the input bar.
+- DSH Remote adds optional P2P direct connection and TURN configuration, disabled by default; it falls back to relay when direct connection is unavailable. The server and host must support the corresponding protocols.
+- The plugin market supports an official directory, pinned-version updates, risk descriptions, and share links; media generation settings can also jump to the corresponding plugin. Plugins still need to be installed separately, and plugins that are not listed will not be shown as installable.
 
 ### English
 
@@ -968,10 +936,10 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 ## 1.0.2 · 2026-10-30
 
-### 中文
+### Chinese
 
-- DSH Remote 更省流量：会话列表不再在每次对话状态变化时整份重新下载；App 切到后台 30 秒后，进行中的对话暂停逐字推送，回到前台时一次同步到最新（会短暂显示同步中）；连接有数据往来时不再额外发送检测请求，网络慢时也不容易误判断线、反复重连。
-- DSH Remote 跟进 ds-harness-remote 的最新协议：主机插件更新到 0.6.0 后，远程流量会改走服务器分配的独立中继节点，减轻主服务器的压力；协议校验也和上游保持一致。
+- DSH Remote uses less data: the session list is no longer downloaded in full every time a chat changes state; 30 seconds after the app goes to the background, a running chat stops streaming word by word and catches up in one go when you return (it briefly shows syncing); and the connection no longer sends extra health checks while data is flowing, so a slow network is less likely to be mistaken for a disconnect and reconnect repeatedly.
+- DSH Remote follows the latest ds-harness-remote protocol: once the Host plugin is updated to 0.6.0, remote traffic moves to a separate Relay node assigned by the server, reducing load on the main server; protocol checks also stay consistent with upstream.
 
 ### English
 
@@ -980,12 +948,12 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 ## 1.0.1 · 2026-10-30
 
-### 中文
+### Chinese
 
-- 高刷新率：在支持 90Hz、120Hz 的手机上，DSH Go 会用屏幕最高的刷新率运行。之前部分系统（例如 OriginOS、HyperOS、ColorOS）会把它限制在 60Hz 或 90Hz。系统设置里选的刷新率和省电模式仍然优先。
-- 安装包同时带 v1、v2、v3 三种签名，只认旧式签名的安装器和安全检测也能正常安装。签名证书没有变，可以直接覆盖 1.0.0 升级，对话和设置都会保留。
-- 应用内更新的弹窗里多了一个「去 Star」按钮，可以顺手去 GitHub 给项目点个 Star。
-- GitHub 发布页只放常见手机用的 arm64 安装包；模拟器和 x86 设备用的版本在发布说明末尾的「其他版本下载」里。
+- High refresh rate: on phones that support 90Hz and 120Hz, DSH Go runs at the screen's highest refresh rate. Some systems (such as OriginOS, HyperOS and ColorOS) used to limit it to 60Hz or 90Hz. The refresh rate selected in system settings and power saving mode still take priority.
+- The APK carries v1, v2 and v3 signatures at the same time, so installers and security checks that only recognize the older signature can also install it normally. The signing certificate has not changed, so it can be installed directly over 1.0.0 as an upgrade; chats and settings are preserved.
+- The in-app update dialog now has a "Star it" button, so you can give the project a star on GitHub while you're at it.
+- The GitHub release page only offers the arm64 APK for common phones; the build for emulators and x86 devices is under "Other builds" at the end of the release notes.
 
 ### English
 
@@ -996,25 +964,25 @@ Most of this version has only been checked by automated tests and builds; the 1.
 
 ## 1.0.0 · 2026-10-30
 
-### 中文
+### Chinese
 
-DSH Go 1.0.0 来了，这是第一个公开版本。它让你在 Android 手机上运行 DeepSeek Harness（DSH），也能连上电脑或服务器上的 DSH，走到哪儿都能接着聊、接着干活。DSH Go 以 AGPL-3.0 开源，欢迎来 GitHub 看看。感谢测试期间每一位反馈问题、提出建议的朋友；已经在用 0.9.10 的，这一版功能不变，只是正式换上 1.0.0 的版本号。
+DSH Go 1.0.0 is here, the first public release. It lets you run DeepSeek Harness (DSH) on your Android phone, and also connect to DSH on a computer or server, so you can keep chatting and working wherever you are. DSH Go is open source under AGPL-3.0; come take a look on GitHub. Thanks to everyone who reported issues and offered suggestions during testing; if you're already using 0.9.10, this version has no feature changes—it just officially takes the 1.0.0 version number.
 
-现在的 DSH Go 可以：
+DSH Go can now:
 
-- **本机运行**：在 App 里装好 Ubuntu、Node.js 和 DSH 运行环境，不用 Root，也不用另装 Termux。
-- **远程主机**：通过 SSH 或 DSH Remote 使用电脑、服务器上的 DSH；只连远程时，手机上不必安装运行环境。
-- **对话**：切换模型、发图片，回复中途也能插话；工具审批和提问在对话里直接处理，原生界面和网页版一键切换。
-- **插件**：从插件市场安装；适配 DSH Go 的插件以原生的工具卡、表单和面板呈现，设置页也是原生的。仓库附带 SDK、教程和示例。
-- **手机操控**：开启权限后，让本机引擎看屏幕、点按和输入，随时可以暂停或停止。确认方式可选「关键步骤先问我」或「全程自动」；可选的「解除限制」默认全部关闭，开启前会先说明风险。Android 14 及以上还能用不打扰模式，在看不见的屏幕上操作，不耽误你用手机。
-- **离线语音输入**：语音模型（约 241 MB）下载到手机上，在本地识别。
-- **宠物**：Deepy 小鲸鱼和鲸娘陪你干活，打开「App 外显示」还能跟你到桌面。
-- **分享**：把一条回复、选中的消息或整段对话分享成链接、图片、文件或文字；链接端到端加密，对方可以在浏览器里回放，或在 DSH Go 里接着聊。
-- **外观**：六套配色，也可以跟随壁纸或自选颜色；换桌面图标，用自己的壁纸和启动画面；界面支持中文和英文。
-- **匿名使用统计**：只发送每天的使用次数和 App、系统版本等基本信息，不含对话、文件和账号；默认开启，在 设置 › 隐私与分享 随时关闭。
-- **图像与视频生成即将上线**：App 这边已经就绪，生成插件发布后即可在对话里使用。
+- **Run locally:** install Ubuntu, Node.js and the DSH runtime in the app, without Root and without installing Termux separately.
+- **Remote hosts:** use DSH on a computer or server via SSH or DSH Remote; if you only connect remotely, you don't need to install the runtime on your phone.
+- **Chat:** switch models, send images, and chime in while a reply is still coming; handle tool approvals and questions directly in the chat, and switch between the native interface and the web version in one tap.
+- **Plugins:** install from the plugin market; plugins adapted for DSH Go appear as native tool cards, forms and panels, and the settings pages are also native. The repository includes an SDK, tutorials and examples.
+- **Phone control:** after granting permissions, let the on-device engine see the screen, tap and type, and pause or stop it at any time. Confirmation can be set to "Ask me before key steps" or "Fully automatic"; the optional "Remove restrictions" is off by default, and risks are explained before enabling. On Android 14 and above, you can also use Do Not Disturb mode to operate on an invisible screen without interrupting your phone use.
+- **Offline voice input:** the voice model (about 241 MB) is downloaded to your phone and recognized locally.
+- **Pet:** Deepy the little whale and the whale girl keep you company while you work; turn on "Show outside the app" and they can follow you to the home screen.
+- **Sharing:** share a reply, selected messages or an entire conversation as a link, image, file or text; links are end-to-end encrypted, and the other person can replay them in a browser or continue the chat in DSH Go.
+- **Appearance:** six color schemes, or follow the wallpaper or choose your own colors; change the home screen icon, use your own wallpaper and splash screen; the interface supports Chinese and English.
+- **Anonymous usage statistics:** only daily usage counts and basic information such as app and system versions are sent, with no conversations, files or account details; on by default, and can be turned off anytime in Settings › Privacy & Sharing.
+- **Image and video generation coming soon:** the app side is ready; once the generation plugin is released, it can be used in chats.
 
-此前 0.9.x 各版本的详细改动见[更新日志](https://github.com/ccch1mneyyy/dsh-go/blob/HEAD/docs/changelog.md)。
+See the [changelog](https://github.com/ccch1mneyyy/dsh-go/blob/HEAD/docs/changelog.md) for detailed changes in previous 0.9.x versions.
 
 ### English
 
@@ -1038,20 +1006,7 @@ For the detailed history of the 0.9.x releases, see the [changelog](https://gith
 
 ## 0.9.10 · 2026-10-30
 
-### 中文
-
-- 手机操控：不打扰模式下输入文字，总是写进 AI 指定的那个输入框，并整体替换原来的内容；页面上有密码或验证码输入框、或者页面没能读全时，只给文字不附截图；英文界面的验证码、口令输入框也能认出来。「关键步骤先问我」在英文界面的发送、删除、付款、购买等按钮前也会先确认。
-- 停止引擎时，正在进行的手机操作一起停下，排在后面的也不再执行。
-- 语音模型下载完成后，已经打开的对话里马上出现麦克风，不用退出重进。
-- 登录 DSH Remote：取消后不会再打开浏览器，也不会过一会儿变成已登录；退出登录后，各登录方式的按钮照常显示。
-- 自己的启动动图：最后一帧按原本的时长显示完再进入 App，不再一闪而过。
-- 选文件时超过大小或数量上限会马上提示，不再先把整个文件读完。
-- 连接远程主机时，对话里图片的缩略图和预览同时下载，预览不再报读取失败。
-- 应用内更新：下载时手机存储满了，会提示存储可能已满、清理后重试，不再一直卡在下载中。
-- 首次安装后第一次运行期间导入的配置，不会被安全模式的「恢复上次正常的配置」当成正常配置。
-- 使用说明：插件设置显示「未保存」时要点底部「保存」并等到「已生效」；DSH Remote 登录选和主机上相同的登录方式；停止分享后，4 秒撤销期过去、删除成功时链接才失效。
-
-### English
+### Chinese
 
 - Phone control: in non-disruptive mode, typing always goes into the field AI asked for and replaces what was there. A page with a password or code field, or one that couldn't be read in full, comes back as text only, without a screenshot, and English code and passcode fields are recognised too. "Ask me at key steps" also asks before Send, Delete, Pay, Buy and similar buttons in English apps.
 - Stopping the engine also stops the phone action in progress, and the ones queued behind it no longer run.
@@ -1064,23 +1019,36 @@ For the detailed history of the 0.9.x releases, see the [changelog](https://gith
 - A config imported during the very first run after install is no longer taken as the last working configuration by Safe mode's "Restore the last working configuration".
 - User guide: when plugin settings show Unsaved, tap Save at the bottom and wait for Applied; DSH Remote sign-in uses the same provider as on the host; after Stop sharing, the link stops working once it's deleted after the 4 s Undo window.
 
+### English
+
+- Phone control: in non-disruptive mode, typing always goes into the field AI asked for and replaces what was there. A page with a password or verification code field, or one that couldn't be read in full, comes back as text only, without a screenshot, and English verification code and password fields are recognised too. "Ask me at key steps" also asks before Send, Delete, Pay, Buy and similar buttons in English apps.
+- Stopping the engine also stops the phone action in progress, and the ones queued behind it no longer run.
+- When the voice model finishes downloading, the microphone appears in a chat that's already open, without leaving and coming back.
+- Signing in to DSH Remote: after you cancel, the browser no longer opens later and you don't end up signed in anyway; after signing out, each provider's button shows again.
+- Your own launch animation holds its last frame for its full time before the app takes over, instead of flashing past.
+- Picking files stops at the size and count limits right away, instead of reading the whole file first.
+- On a remote host, an image's thumbnail and its preview can download at the same time without the preview failing to load.
+- In-app updates: running out of storage during the download now says storage may be full, so you can free up space and retry, instead of waiting forever.
+- A config imported during the very first run after install is no longer taken as the last working configuration by Safe mode's "Restore the last working configuration".
+- User guide: when plugin settings show Unsaved, tap Save at the bottom and wait for Applied; DSH Remote sign-in uses the same provider as on the host; after Stop sharing, the link stops working once it's deleted after the 4-second Undo window.
+
 ## 0.9.9 · 2026-10-30
 
-### 中文
+### Chinese
 
-- 手机操控可以全程自动：首次启动选「手机操控」时，可以选「关键步骤先问我」或「全程自动」，之后在 设置 › 手机操控 › 确认方式 随时改，那里也列出了哪些事仍由你来操作。
-- 解除限制（可选）：设置 › 手机操控 › 解除限制 有三个开关——系统设置、密码和验证码、DSH Go 自身，默认全部关闭。打开前会说明 AI 能做什么、可能出什么问题以及免责声明，需要按住「我了解风险，开启」约 1.5 秒，后果由你自行承担；任务进行中不能打开，关闭只要点一下。开着时悬浮条和手机操控页显示「已解除限制」。AI 输入的密码和验证码在操作记录、悬浮条和确认卡里只显示为 ••••，也不会出现在返回给模型的结果里。
-- 自定义壁纸：设置 › 主题 › 壁纸 可以把自己的图片铺在首页、对话和抽屉后面，可以调模糊，浅色模式下提亮、深色模式下压暗；文字和背景的对比度始终保持在 4.5:1 以上。
-- 启动画面：自己的启动画面不再限制 3 秒，图片和动图 8 MB 以内、视频 30 MB 以内，冷启动时完整播放，点一下就能跳过。换了桌面图标后，启动时只会出现你选的那个图标，不会先闪一下默认的蓝色图标。
-- 直接启动本机引擎（设置 › 诊断 › 开发者选项）仍是实验功能，默认关闭。打开后，从旧版本升级的会先把插件文件整理一次，手机空间不够时先用兼容启动；某台手机上直接启动起不来（例如 Android 16 会拦截）时，会自动改用兼容启动，不进安全模式，也不会反复重试。
-- 插件更新后提示重启引擎：正在运行的引擎要重启才会用上新版本，更新完成后直接给出重启的选项（连接远程主机时提示到那台电脑上重启）。
-- 匿名使用统计：每天的使用次数（发消息、语音输入、手机操控、生成、分享各几次，装了几个插件），连同 App 和系统版本、CPU 架构、手机品牌（不含型号）、界面语言和本机引擎的启动方式，当天过后匿名发送一次；设备之间只用一个每 90 天更换的随机编号区分，不含对话、文件和账号。首次启动的欢迎页上就有开关，之后在 设置 › 隐私与分享 一键关闭，关闭后本机记下的次数和编号立即删除。从旧版本升级的会在首页提示一次。
-- App 外的桌宠：拿起来、开心、醒来和打字时不再被裁掉；气泡放在桌宠画面的上方，不挡住动画，换动作时平滑跟着移动。
-- 归档对话和卸载插件先等 4 秒，期间点「撤销」就原样保留，归档时进行中的一轮也不会停；切出 App 或接着归档、卸载别的时会立即执行。
-- 陪你满半小时后，鲸娘会请你去 GitHub 给 DSH Go 点个 Star：一键打开仓库，点「已经点过啦」就不再出现；选「下次再说」的，累计再用 5 小时会再问一次，最多两次。只在首页或对话里、没有其他弹窗、当前对话也没有进行中的任务时出现。
-- 远程主机登录 DSH Remote：服务器提供的每种登录方式都有自己的按钮，GitHub 排在最前（感谢 @HuanLinOTO）。
-- 以前把新对话的默认权限设成「Auto」的，升级后本机引擎会清掉这个已失效的设置并重启一次，「本对话」和设置里的权限选项恢复正常。
-- 其他：对话里 DSH 自己写进收件箱的提示不再显示成你发的消息；插件市场连不上时显示网络错误和重试，不再说「目录格式有误」；首次启动选了「桌宠与悬浮窗」而还没选桌宠时，会顺带选好默认桌宠；换了主机后，删除文件夹的「撤销」和批量置顶不会落到另一台主机上；语音「重新下载」时旧模型保留到新模型下载完；首次启动总结页的「继续」失败后可以再试；远程主机页的服务说明改为「服务由 liguobao/ds-harness-remote 提供」，点项目名可以打开它。
+- Phone control can be fully automatic: when you choose "Phone control" on first launch, you can pick "Ask me at key steps" or "Fully automatic", and change it any time later in Settings › Phone control › Confirmation method, which also lists what you still do yourself.
+- Lift limits (optional): Settings › Phone control › Lift limits has three switches—system settings, passwords and verification codes, and DSH Go itself—all off by default. Before turning one on, it explains what AI can do, what might go wrong, and the disclaimer; you need to hold "I understand the risks, turn on" for about 1.5 seconds, and you accept the consequences yourself; you can't turn it on while a task is running, and turning it off takes one tap. While on, the floating bar and the Phone control page show "Limits lifted". Passwords and verification codes entered by AI appear only as •••• in the action log, floating bar, and confirmation card, and don't appear in results returned to the model.
+- Custom wallpaper: Settings › Theme › Wallpaper lets you put your own image behind the home screen, chats, and the drawer; you can adjust blur, brighten it in light mode and darken it in dark mode; text-to-background contrast always stays at 4.5:1 or above.
+- Launch screen: a custom launch screen is no longer limited to 3 seconds; images and animated images up to 8 MB and videos up to 30 MB play in full on a cold start, and one tap skips it. After changing the app icon, launch shows only the icon you chose, without a flash of the default blue icon first.
+- Directly starting the local engine (Settings › Diagnostics › Developer options) is still experimental and off by default. When enabled, upgrading from an older version first cleans up plugin files once, and uses compatible startup first when phone storage is low; if direct startup won't work on a particular phone (for example, Android 16 blocks it), it automatically falls back to compatible startup, without entering safe mode or retrying repeatedly.
+- After a plugin update, it prompts you to restart the engine: a running engine must restart to use the new version; once the update finishes, it offers a restart option directly (when connected to a remote host, it prompts you to restart on that computer).
+- Anonymous usage stats: daily usage counts (how many times you sent messages, used voice input, phone control, generation, and sharing, and how many plugins you installed), together with the app and OS version, CPU architecture, phone brand (not model), interface language, and how the local engine was started, are sent anonymously once after the day ends; devices are distinguished only by a random ID that changes every 90 days, with no chats, files, or accounts. There's a switch on the first-launch welcome page, and you can turn it off with one tap later in Settings › Privacy and sharing; once off, the counts and ID stored on the device are deleted immediately. Upgrading from an older version shows a prompt on the home screen once.
+- Desktop pet outside the app: it's no longer clipped when picked up, happy, waking up, or typing; the bubble sits above the pet's frame without covering the animation, and moves smoothly with it when the action changes.
+- Archiving a chat and uninstalling a plugin wait 4 seconds first; tapping Undo during that time keeps them exactly as they were, and archiving doesn't stop a turn in progress; switching out of the app or going on to archive or uninstall something else runs it immediately.
+- After half an hour together, the whale asks you to give DSH Go a Star on GitHub: one tap opens the repository, "Already starred" ends it for good, and "Maybe later" asks once more after another 5 hours of use — twice at most. It only appears on the home screen or in a chat, with no other dialog open and no task running in the current chat.
+- Signing in to DSH Remote on the remote host page: each sign-in method the server offers gets its own button, GitHub first (thanks @HuanLinOTO).
+- If the default permission for new chats was once set to Auto, the local engine clears that no-longer-valid setting after the update and restarts once, so the permission options in This chat and Settings load again.
+- Other fixes: notes DSH writes into the inbox itself no longer look like your messages; when the plugin market can't connect it shows a network error with Retry instead of "Invalid directory format"; picking Pet over other apps on first run also picks the default pet if none was chosen; after switching hosts, a deleted folder's Undo and bulk pinning never land on the other host; Re-download in Voice input keeps the old model until the new one is in; a failed Continue on the first-run summary can be tried again; the remote host page now credits liguobao/ds-harness-remote, and tapping the project name opens it.
 
 ### English
 
@@ -1100,29 +1068,29 @@ For the detailed history of the 0.9.x releases, see the [changelog](https://gith
 
 ## 0.9.8 · 2026-10-29
 
-### 中文
+### English
 
-- 改名 DSH Go：桌面图标、最近任务、通知和系统设置里都叫 DSH Go。保存的图片在相册「DSH Go」，下载的文件在「下载/DSH-Go」；之前存的文件留在原处，旧对话里的文件卡片照常打开。
-- 启动动画：系统启动画面无缝交接到 App 的第一帧，图标轻轻上移，DSH Go 字样随之浮现；冷启动完整播一遍，热启动可用即进。
-- 自己的启动画面和桌面入口：设置 › 主题 › 启动画面 可以换成自己的图片、动图或 3 秒内的视频，选适配方式和背景色，预览一遍再用。桌面图标下新增「图片快捷方式」，用自己的图片在桌面另放一个打开 DSH Go 的入口。换桌面图标后会提示几秒后生效。
-- 首次启动按功能开权限：新增一步「想让 DSH Go 帮你做哪些事」，在读写手机文件、桌宠与悬浮窗、手机操控、后台持续运行、语音输入里挑选，再逐项带你到对应的系统页面或品牌设置页，回到 App 自动确认是否已开启。无障碍遇到「受限制的设置」时有分步指引。之后在 设置 › 通用 › 系统权限 随时查看、补开。
-- 离线语音输入：语音模型（约 241 MB）下载到手机上本地识别，不再依赖系统语音服务。设置 › 语音输入 可以下载、取消、重试和删除；国内网络直接可下，中断后接着下，用移动数据时先确认。首次启动选了语音输入的，引擎就绪后自动下载。
-- 插件设置页：每个有设置项的插件都打开原生设置页，字段多时可以搜索，常用项在前，其余收进「高级」，离开前有未保存的改动会先确认。设置 › 引擎参数 › 插件 只列你装的插件，引擎自身的核心配置不在其中。
-- 插件界面更丰富：对话里的 genui 卡片直接画成原生卡片，不再显示原始 JSON 和「让它重发」；插件视图新增空状态、图片墙、环形进度和指标趋势，可以跟随你选的配色，图标扩充到 162 个。输入框上方新增「插件」胶囊，打开本对话的插件面板；对话详情 › 插件 能打开插件提供的对话视图，打开前核对是不是你点的那一个；插件详情列出 App 里还没有位置的网页界面，一点直达网页版。
-- 加号新增「本对话」：直接改这个对话的权限、开关计划模式，手机操控开着时还能改确认方式。选择模型弹层底部可以直达「管理模型」。
-- 网页模式的返回键：先关掉网页里打开的弹窗、菜单、侧栏和子页面，一次一层，都关完才离开 App。
-- SSH 连接的电脑上，用桌面版、终端或其他方式产生的对话，在列表里直接显示标题，不再是「未命名」；断线重连后也照常补上。
-- 内置引擎升级到 DSH 0.2.1-rc.4：用 API Key 时模型列表跟随 DeepSeek 官方。所选模型需要新版引擎或当前不可用时，对话里直接说明并给出出路，不再只是「本轮出错了」。
-- 图像与视频生成即将上线：App 这边已经就绪，生成插件发布后即可在对话里使用。
-- 应用内更新更稳妥：屏幕上显示的版本、下载的文件和它的校验和绑定在一起，安装的一定是你看到的那个版本；安装前再次核对，不符的安装包直接丢弃，重试时按屏幕上的版本重新下载；放弃的安装不会影响下一次。
-- 切换更稳：换主机后，旧主机的审批卡和提问卡随之收起，不再挡住新主机的请求；在选模型弹层打开期间换了对话，选中的模型不会落到别的对话；重连后计划、目标和团队信息会重新读取。
-- 报错更清楚：订阅页的模型读不到时显示「没能读取模型」并可重试，不再误报「暂无模型」；团队消息读取失败不再显示成空收件箱；论坛通知翻页失败可重试；直接打开的 Bot 或群聊页会分别说明离线、经中转连接或 Bot 已不在。
-- 其他：App 进入后台后，计时、动画和终端长按按键都会停下；进行中的提示语相邻两条不再重复；设置 › 诊断 显示引擎实际是直接启动还是兼容启动，直接启动失败后可以一键切回兼容启动，App 自身的异常也会记进诊断包；插件不能再通过界面操作改动权限模式；开源许可信息补全。
+- Now called DSH Go: the launcher, Recents, notifications and system settings all say DSH Go. Saved pictures go to the DSH Go album and downloads to Download/DSH-Go; files saved earlier stay where they are, and older chats still open their file cards.
+- Launch animation: the system splash hands over seamlessly to the app's first frame, where the icon rises and DSH Go fades in beneath it. A cold start plays it through; a warm start goes the moment the app is ready.
+- Your own launch screen and home-screen picture: Settings › Theme › Launch screen takes a picture, an animation or a clip up to 3 s, with a fit and background colour and a preview first. Under App icon, Picture shortcut puts a separate shortcut to DSH Go on the home screen with a picture of your own. After switching the app icon, the app says the home screen takes a few seconds.
+- Permissions by feature on first run: a new step, "What should DSH Go help with?", lets you pick from phone files, pet and floating window, phone control, running in the background and voice input. The app then takes you to each system or phone-maker page in turn and checks whether it's on when you come back. Accessibility gets step-by-step help when Android shows Restricted settings. Review or finish any of it later in Settings › General › System permissions.
+- Offline voice input: the voice model (about 241 MB) downloads to the phone and recognises speech on the device, without relying on the system's speech service. Settings › Voice input downloads, cancels, retries and deletes it; it downloads from mainland China, resumes after an interruption and asks before using mobile data. If you picked voice input on first run, it downloads once the engine is ready.
+- Plugin settings: every plugin with settings opens a native page. Long forms can be searched, the common fields come first and the rest fold under Advanced, and leaving with unsaved changes asks first. Settings › Engine parameters › Plugins lists only the plugins you installed, never the engine's own core settings.
+- Richer plugin UI: genui cards in a chat draw as native cards instead of raw JSON and "Ask to resend". Plugin views gain empty states, galleries, ring progress and metric trends, can follow your colour palette, and have 162 icons to choose from. A Plugins capsule above the composer opens the chat's plugin sheet; Chat details › Plugins opens a plugin's view of the chat, checking it is the one you tapped; and plugin details list the web parts the app has no place for yet, each one tap from DSH Web.
+- This chat, in the + panel: change this chat's permissions, turn plan mode on or off and, with phone control on, its confirmation style. The model sheet links straight to Manage models.
+- Back in web mode closes what DSH Web has open, one layer per press (dialogs, menus, side panels, sub-pages), and only then leaves the app.
+- On a computer reached over SSH, chats started in the desktop app, the terminal or anywhere else show their titles in the list instead of "Untitled chat", and keep getting them after a reconnect.
+- The built-in engine is now DSH 0.2.1-rc.4: with an API key, the model list follows DeepSeek's official one. When the chosen model needs a newer engine or isn't available, the chat says so and offers a way forward instead of a bare "Something went wrong this turn".
+- Image and video generation is coming soon: the app side is ready; once the generation plugin is released, it can be used in chats.
+- In-app updates are safer: the version shown on screen, the downloaded file and its checksum are tied together, so you install exactly the version you see; it checks again before installing and discards any package that doesn't match, and a retry re-downloads the version shown on screen; a cancelled install doesn't affect the next one.
+- Switching is steadier: after changing hosts, approval and question cards from the old host fold away, so they no longer block requests from the new host; if you switch chats while the model picker is open, the selected model won't land in another chat; after reconnecting, plan, goals and team info are read again.
+- Clearer errors: if the subscription page can't read models, it says "Couldn't read models" and lets you retry, instead of falsely saying "No models"; a failed team message fetch no longer shows as an empty inbox; forum notification pagination can be retried; a directly opened Bot or group chat page explains whether it is offline, connected via relay, or the Bot is gone.
+- Other: when the app goes to the background, timers, animations and terminal long-press keys stop; adjacent in-progress status messages no longer repeat; Settings › Diagnostics shows whether the engine actually started directly or via the compatible launcher, and after a direct-start failure you can switch back to the compatible launcher in one tap; the app's own exceptions are also recorded in the diagnostic bundle; plugins can no longer change permission mode through the UI; open-source license info is complete.
 
 ### English
 
 - Now called DSH Go: the launcher, Recents, notifications and system settings all say DSH Go. Saved pictures go to the DSH Go album and downloads to Download/DSH-Go; files saved earlier stay where they are, and older chats still open their file cards.
-- Launch animation: the system splash hands over seamlessly to the app’s first frame, where the icon rises and DSH Go fades in beneath it. A cold start plays it through; a warm start goes the moment the app is ready.
+- Launch animation: the system splash hands over seamlessly to the app's first frame, where the icon rises and DSH Go fades in beneath it. A cold start plays it through; a warm start goes the moment the app is ready.
 - Your own launch screen and home-screen picture: Settings › Theme › Launch screen takes a picture, an animation or a clip up to 3 s, with a fit and background colour and a preview first. Under App icon, Picture shortcut puts a separate shortcut to DSH Go on the home screen with a picture of your own. After switching the app icon, the app says the home screen takes a few seconds.
 - Permissions by feature on first run: a new step, "What should DSH Go help with?", lets you pick from phone files, pet and floating window, phone control, running in the background and voice input. The app then takes you to each system or phone-maker page in turn and checks whether it's on when you come back. Accessibility gets step-by-step help when Android shows Restricted settings. Review or finish any of it later in Settings › General › System permissions.
 - Offline voice input: the voice model (about 241 MB) downloads to the phone and recognises speech on the device, without relying on the system's speech service. Settings › Voice input downloads, cancels, retries and deletes it; it downloads from mainland China, resumes after an interruption and asks before using mobile data. If you picked voice input on first run, it downloads once the engine is ready.
@@ -1135,19 +1103,19 @@ For the detailed history of the 0.9.x releases, see the [changelog](https://gith
 - Image and video generation is on its way: the app side is ready, and it opens up in chats once the generation plugin is released.
 - Safer in-app updates: the version on screen, the file downloaded and its checksum are bound together, so what gets installed is always the release you see. They're checked again right before installing; a package that doesn't match is discarded and Retry downloads the release on screen again; and an abandoned install can't affect the next one.
 - Steadier switching: after a host change, the old host's approval and question cards close instead of covering the new host's requests; picking a model after switching chats never lands on the wrong chat; and a reconnect reads plans, goals and team details again.
-- Clearer errors: a subscription whose models can't be read says "Couldn’t load models" with Retry instead of "No models"; team messages that fail to load no longer look like an empty inbox; a forum notification page that fails to load more can be retried; and a Bot or group page opened directly tells offline, relay and a Bot that's gone apart.
+- Clearer errors: a subscription whose models can't be read says "Couldn't load models" with Retry instead of "No models"; team messages that fail to load no longer look like an empty inbox; a forum notification page that fails to load more can be retried; and a Bot or group page opened directly tells offline, relay and a Bot that's gone apart.
 - Other fixes: timers, animations and held terminal keys stop when the app goes to the background; neighbouring progress lines no longer repeat; Settings › Diagnostics shows whether the engine started directly or in compatible mode, offers a one-tap switch back after a failed direct start, and the app's own errors go into the diagnostics bundle; plugins can no longer change the permission mode from their UI; and the open-source notices are complete.
 
 ## 0.9.7 · 2026-10-28
 
-### 中文
+### Chinese
 
-- 设置重新整理：首页按 AI、能力、外观、通用、主机、帮助与关于分组，每一行直接显示当前状态。顶部新增搜索，旧名字、同义词都能搜到，点结果会直接跳到那一项；在抽屉里按住 ⚙ 也能进入搜索。新增「个性化」「界面」「隐私与分享」「关于 dsh-go」几页。
-- 几处改名：模型渠道 → 模型，引擎 → 本机引擎，引擎设置 → 引擎参数，后台保活 → 后台运行，语音识别 → 语音输入；「自动执行命令」并入权限里的「完全权限」。抽屉身份栏的圆键改为「全部功能」，全部功能也重新分组。
-- 分享卡片的二维码中间加上了 dsh-go 图标，并略微放大，截图压缩后也更好扫。链接太长、印出来扫不出的卡片不再放二维码。
-- DS Bot：视图卡里的选择题和简单表单可以直接在 App 里作答提交；群聊断线或补读失败后会自动接上；全文弹层的字数加上千分位。
-- 插件设置里 App 编辑不了的部分，统一显示一行「在网页版编辑此项」。插件卸载、更新、允许构建脚本时如果已经切换了主机，会提示「主机已切换，未执行」。
-- 切换主机后，斜杠命令的结果、「本对话都允许」和用量统计都只作用于原来的主机和对话。
+- Settings, reorganised: the home page groups everything under AI, Capabilities, Appearance, General, Hosts, and Help and about, and each row shows its current state. Search at the top finds old names and synonyms and takes you straight to the setting; you can also hold ⚙ in the drawer to search. New pages: Personalization, Interface, Privacy and sharing, and About dsh-go.
+- A few renames: Model providers → Models, Engine → Local engine, Engine settings → Engine parameters, Keep alive → Background running, Speech recognition → Voice input; "Run commands automatically" is now Full access under Permissions. The drawer's round button opens All features, which is regrouped too.
+- Share cards carry the dsh-go icon in the middle of the QR code, a little larger so it still scans from a compressed screenshot. A card whose link is too long to scan no longer prints a code.
+- DS Bot: answer choice questions and simple forms in view cards right in the app; group chats pick up again after a dropped feed or a failed catch-up read; and the full-text sheet groups its character count.
+- Plugin settings the app can't edit show one "Edit this item on the web" row. Uninstalling, updating or allowing a plugin's build scripts after you've switched hosts now says "Host changed — nothing was done".
+- After switching hosts, a slash command's result, "allow all in this conversation" and usage figures stay with the host and conversation they came from.
 
 ### English
 
@@ -1160,15 +1128,15 @@ For the detailed history of the 0.9.x releases, see the [changelog](https://gith
 
 ## 0.9.6 · 2026-10-28
 
-### 中文
+### Chinese
 
-- 手机操控：在别的 App 里遇到需要你确认的操作，也会弹出 dsh-go 的确认卡；任务完成后回到发起它的那个对话，系统不允许自动切回时改用一条通知。手机操控 › 进阶 › 后台确认与返回，可以查看各品牌手机的设置方法。
-- 插件设置原生化：多选、列表、日期、颜色、链接、滑块、折叠分组等都能直接在 App 里编辑，只有个别不支持的项会显示「在网页版编辑此项」。字段说明完整显示；保存要等主机确认，失败时保留你的输入。语音输入类插件有了自己的「语音设置」。
-- 列表不再等引擎：模型、渠道、插件和对话列表在引擎启动或重连时先显示上次的结果，后台更新完成后替换；读取大列表时界面照常滑动。
-- DS Bot：主机上的 DS Bot 还不支持手机端时会直接说明，并提供网页版入口；群聊达到转发上限后可以一键继续；可以为 Bot 或群聊选择工作目录、从详情页复制一个 Bot；主机还在统计用量时显示「—」而不是 0；刷新记忆时内容保留在屏幕上。
-- 切换更稳：换对话或换主机后，迟到的结果不会落到别处，包括附件、撤回、分叉、重新回答、Bot 的回答与审批，以及插件的安装、卸载和更新。断线重连后，先同步完对话再允许发送。
-- 输入：外接键盘在输入法上屏后按 Ctrl+Enter 即可发送，连按两次 Esc 停止；模型渠道的 Base URL 和联网搜索地址使用普通网址键盘。
-- 其他：后台任务的通知显示为一行安静的状态，不再像你发出的消息；SSH 导入私钥限制在 64 KiB；定时任务读取系统时区更可靠；诊断包里记录网络（DNS）设置，便于排查连不上的问题。
+- Phone control: when an action needs your OK while you're in another app, dsh-go's confirmation card now appears there too. When a task ends you're taken back to the chat that started it, or, where the system doesn't allow that, you get a notification. Phone control › Advanced › Confirmations and return shows how to set this up on each phone brand.
+- Native plugin settings: multi-select, lists, dates, colours, links, sliders and collapsible groups can all be edited in the app; only the odd unsupported field shows "Edit this item on the web". Field descriptions show in full, saves wait for the host to confirm, and a failed save keeps what you typed. Voice input plugins get their own Voice settings.
+- Lists no longer wait for the engine: the model, provider, plugin and conversation lists show the previous results first while the engine starts or reconnects, and are replaced once the background refresh finishes; the interface keeps scrolling as usual while a large list loads.
+- DS Bot: when the host's DS Bot doesn't support mobile yet, it says so and offers a way into the web version; a group chat that reaches the forward limit can continue with one tap; you can pick a working directory for a Bot or group chat and copy a Bot from its details page; a figure shows as "—" rather than 0 while the host is still tallying usage; and memory content stays on screen while it refreshes.
+- Steadier switching: after changing chats or hosts, late results don't land somewhere else — including attachments, retractions, branching, regenerating, Bot replies and approvals, and plugin installs, uninstalls and updates. After a reconnect, conversations sync fully before sending is allowed.
+- Input: with an external keyboard, Ctrl+Enter sends once the IME has committed its text, and pressing Esc twice stops; the model provider's Base URL and web search address use the plain URL keyboard.
+- Other: background task notifications show as one quiet status line instead of looking like a message you sent; importing an SSH private key is capped at 64 KiB; scheduled tasks read the system time zone more reliably; and the diagnostics bundle records network (DNS) settings to make connection problems easier to track down.
 
 ### English
 
@@ -1182,17 +1150,17 @@ For the detailed history of the 0.9.x releases, see the [changelog](https://gith
 
 ## 0.9.5 · 2026-10-27
 
-### 中文
+### Chinese
 
-- 分享重新设计：消息下方的「分享」打开同一个面板，选好范围（这条回复、选中的消息、整段对话），再选链接、图片、文件或文字。是否包含思考过程、工具调用和图片只设一次，对每种方式都生效。「我的分享链接」随时可以管理和停止分享。点赞和点踩已移除。
-- 首次启动更快上手：选择在本机运行后，运行环境在后台准备，同时就能挑外观、连接 DeepSeek；进度一直显示在底部，完成后自动进入。
-- 设置 › 界面新增「性能」：自动、完整、轻量。配置较低或手机发热时自动减少模糊与动效，降温后恢复。
-- 语音输入更可靠：系统语音识别出错时自动改用引擎转写；可以在设置 › 对话 › 语音识别里选择方式，出错时提示具体原因。
-- 对话页：内容不满一屏时从顶部开始，往上翻不再有大片空白；一轮结束时过程收起不再跳动。
-- 宠物悬浮窗不会再出现两只；停止和发送只作用于当前连接，重连后也能正常停止。
-- 弹出面板只保留一种关闭方式：能下拉的只有顶部把手，编辑类保留 ×；有未保存的输入时，下拉会先确认。
-- 插件：原生界面支持更丰富的文字样式与配色，以及输入框、滑块、开关、下拉、日期、评分、表单、页签、折叠等控件；插件可以请你选择文件或图片；插件详情显示加载状态与原因；本地插件可以一键重载；会话页签里能直接打开插件的网页面板。
-- 其他：大字号下恢复选项完整显示；本机运行环境无法启动时直接说明原因；空工作区会提示旧对话在「全部对话」里。
+- Sharing, redesigned: Share under a message opens one panel. Pick what to share (this reply, selected messages or the whole chat), then a link, an image, a file or text. Whether to include thinking, tool calls and images is set once and applies to every option. My shared links lets you manage or stop sharing at any time. Like and dislike are gone.
+- A faster first run: after you choose to run on this phone, the runtime gets ready in the background while you pick a look and connect DeepSeek. Progress stays at the bottom, and the app opens by itself when it's done.
+- Settings › Interface › Performance: Auto, Full or Light. On lower-end or hot phones, blur and motion ease off automatically and come back when it cools down.
+- More dependable voice input: when the system recognizer fails, the app switches to engine transcription. Choose the method in Settings › Chat › Voice recognition; errors now say what went wrong.
+- Chats: a short chat starts at the top, with no empty space when you scroll up, and a finished turn folds away without a jump.
+- The pet overlay no longer shows up twice, and Stop and Send act on the current connection, so stopping still works after a reconnect.
+- Sheets close one way: draggable sheets have just the handle, editing sheets keep ×, and dragging away unsaved input asks first.
+- Plugins: native views get richer text styles and colours plus text fields, sliders, switches, dropdowns, dates, ratings, forms, tabs and collapsible sections; plugins can ask you to pick a file or photo; plugin details show load status and why; local plugins reload in one tap; and a session's tab can open a plugin's web panel.
+- Other fixes: recovery options show in full at large text sizes; a local runtime that can't start says why; and an empty workspace points to All chats for earlier chats.
 
 ### English
 
@@ -1208,16 +1176,16 @@ For the detailed history of the 0.9.x releases, see the [changelog](https://gith
 
 ## 0.9.4 · 2026-10-27
 
-### 中文
+### Chinese
 
-- 网页模式更跟手：弹出键盘不再卡顿，侧栏开合更快。
-- 打开 App 更快，引擎和界面同时启动。
-- 远程主机连接更可靠：兼容新版 DSH Remote 服务端，用加密私钥连接 SSH 时界面不再卡住，版本不匹配时直接提示更新；远程主机页可以关闭「连接上次使用的主机」。
-- 工具读取的图片和手机截图，展开卡片就能看到缩略图。
-- 在手机共享存储里新建文件不再失败；手机操控不会因为别的对话结束而提前收起或跳回 App。
-- 对话里：提问卡可以选「不回答」，斜杠命令只显示一行，被插件接走的消息不再一直显示发送中，回到底部的按钮不再闪烁，横屏打字时总留着一段对话。
-- 插件与模型：插件开关在列表重排后不再错位，部分插件的设置页不再空白，自定义渠道里的同名模型不再被误认成已选中。
-- 其他修复：代码里的 <=、-> 不再连成一个符号；看图时顶栏不再出现灰块；新对话的默认权限不再存成只对当前对话有效的「自动」；消息里的文件链接和图片打开的是正确的文件；引擎启动卡住时会停下并说明原因。
+- Web mode feels snappier: the keyboard no longer stutters, and the sidebar opens and closes faster.
+- The app opens faster: the engine starts alongside the interface.
+- More reliable remote hosts: works with newer DSH Remote servers, SSH with an encrypted private key no longer freezes the app, and a version mismatch tells you what to update. You can turn off Connect to the last host on the remote hosts page.
+- Images read by tools and phone screenshots show as thumbnails when you expand the card.
+- Creating files in the phone's shared storage no longer fails, and phone control no longer wraps up or jumps back to the app when a different chat finishes.
+- In chats: question cards can choose "No answer"; slash commands show on a single line; messages handled by a plugin no longer stay stuck on Sending; the button to return to the bottom no longer flickers; and when typing in landscape, part of the chat always stays visible.
+- Plugins and models: plugin switches no longer end up in the wrong place after the list reorders; some plugins' settings pages are no longer blank; and models with the same name in custom channels are no longer mistaken for the selected one.
+- Other fixes: <= and -> in code no longer join into one symbol; the top bar no longer shows a grey block when viewing images; a new chat's default permission is no longer saved as "Auto" that applies only to that chat; file links and images in messages open the correct file; and an engine that gets stuck starting now stops and says why.
 
 ### English
 
@@ -1232,14 +1200,14 @@ For the detailed history of the 0.9.x releases, see the [changelog](https://gith
 
 ## 0.9.3 · 2026-10-26
 
-### 中文
+### Chinese
 
-- 插件可以直接朗读回复，你一开口就停下，还能显示字幕。
-- 内置使用说明：直接问 App 里的 AI 怎么用，回答里一点就跳到对应页面。
-- 静止时更省电：历史命令不再一直转圈，宠物隐藏时不再走帧。
-- 手机操控暂停后不再自动恢复，等你点「继续」。
-- 消息里的文件链接可以点开；写成 example.com 的网址在浏览器打开。
-- 其他修复：分叉后的提示不再挡住输入框，切换语言后插件文字立即更新。
+- Plugins can read replies aloud, stop the moment you start talking, and show captions.
+- A built-in guide: ask the AI in the app how anything works, then tap straight to the right page.
+- Less battery drain at rest: the command history no longer spins forever, and a hidden pet no longer draws frames.
+- Paused phone control no longer resumes on its own; it waits for you to tap Continue.
+- File links in messages now open, and addresses written like example.com open in your browser.
+- Other fixes: the notice after branching a chat no longer covers the composer, and plugin text follows a language change right away.
 
 ### English
 
@@ -1252,13 +1220,13 @@ For the detailed history of the 0.9.x releases, see the [changelog](https://gith
 
 ## 0.9.2 · 2026-10-26
 
-### 中文
+### Chinese
 
-- 插件可以直接用原生界面呈现：工具结果卡片、输入框上方的快捷按钮和状态条、消息长按菜单里的插件操作，以及对话详情和全部功能里的插件面板。
-- 手机操控的悬浮条默认常驻，闲置时自动变淡，也可以手动收起；自动收成小球改为可选。
-- 「已复制」「已保存」这类提示更短，看一眼就走。
-- 在 App 里直接检查并安装内测更新。
-- 其他打磨：宠物站在输入框上方最上面那一条；让 AI 装好的插件，回复一结束就能用。
+- Plugins can now show up natively: tool result cards, quick buttons and a status line above the composer, actions in a message's long-press menu, and plugin panels in chat details and All features.
+- The phone-control floating bar now stays put by default, fades when idle and can be tucked away by hand; folding into a small ball is now optional.
+- Confirmations like "Copied" and "Saved" are shorter and get out of the way.
+- Check for and install beta updates right in the app.
+- More polish: your pet stands on the topmost bar above the composer, and a plugin the agent installs is ready as soon as the reply ends.
 
 ### English
 
@@ -1270,67 +1238,66 @@ For the detailed history of the 0.9.x releases, see the [changelog](https://gith
 
 ## 0.9.1 · 2026-10-25
 
-### 中文
+### Chinese
 
-- 「模型渠道」里自己添加的模型，可以逐个设置上下文长度、最大输出、输入类型和思考档位。
-- 手机操控时，悬浮条闲置一会儿就缩成小球，不挡屏幕；任务完成后自动回到对话，悬浮条一并收起。
-- 首次使用可以只连远程主机，手机上不必安装运行环境；本机运行环境随时可以在设置里安装或卸载。
-- 其他细节修复与打磨。
+- Models you add under Model providers can each have their own context length, max output, input types and thinking levels.
+- When using phone control, the floating bar shrinks into a small ball after a moment of inactivity so it doesn't block the screen; when a task finishes, it returns to the chat automatically and the floating bar is tucked away too.
+- On first use, you can connect only to a remote host, so no runtime environment needs to be installed on your phone; you can install or uninstall the local runtime at any time in Settings.
+- Other small fixes and polish.
 
 ### English
 
-- Models you add under Model providers can each have their own context length, max output, input types and thinking levels.
-- During phone control, the floating bar shrinks to a small ball when idle, out of your way. When a task is done, you're back in the chat and the bar tucks away.
+- Models you add under Model providers can each have their own context length, max output, input types and thinking levels.- During phone control, the floating bar shrinks to a small ball when idle, out of your way. When a task is done, you're back in the chat and the bar tucks away.
 - On first launch you can connect to a remote host alone, with nothing to install on the phone. Install or remove the on-device runtime any time in Settings.
 - Smaller fixes and polish.
 
 ## 0.9.0 · 2026-10-25
 
-### 中文
+### Chinese
 
-**宠物**
+**Pets**
 
-- Deepy 小鲸鱼和鲸娘住进 App，趴在输入框和思考条上，干活、等你确认、完成时各有动作和气泡。
-- 打开「App 外显示」，宠物跟着你到桌面；有事冒个气泡，点一下直达那段对话。
+- Deepy the little whale and Whale Girl have moved into the app. They perch on the composer and the thinking bar, with their own actions and bubbles when working, waiting for your confirmation, or finishing.
+- Turn on "Show outside the app" and your pet follows you to the home screen; when something needs you, it pops a bubble, and one tap takes you straight to that chat.
 
-**网页模式**
+**Web mode**
 
-- 原生界面和网页版一键切换，下次打开停在你上次用的那个。
-- 网页版里也有 App 的按键，通知、分享、切换主机都落在同一段对话上。
+- Switch between the native interface and the web version in one tap; next time it opens in whichever you used last.
+- The web version also has the app's buttons; notifications, sharing, and host switching all land on the same chat.
 
-**横屏与平板**
+**Landscape and tablets**
 
-- 横屏手机和平板重新排版：内容居中限宽，弹窗和分享预览按屏宽排布，横屏弹出键盘也不挤。
-- 网页版横屏用官方桌面布局，避开刘海和手势条。
+- New layouts for landscape phones and tablets: content stays centered with a width limit, dialogs and share previews are laid out to the screen width, and the keyboard no longer crowds a landscape screen.
+- The web version uses the official desktop layout in landscape, avoiding the notch and gesture bar.
 
 **English**
 
-- 全部界面支持英文，在设置里切换，默认跟随系统。
+- The whole interface supports English; switch it in Settings, and by default it follows the system.
 
-**主题与图标**
+**Themes and icons**
 
-- 全新 App 图标，界面图标整套重绘。
-- 六套主题色：雾蓝、黛青、暮紫、松石、琥珀、石墨，也可以跟随壁纸或自选颜色。
-- 四款桌面图标：雾蓝、夜幕、霜白、墨。
-- 功能磁贴三种风格：扁平双色、极简几何、玻璃渐变。
+- A brand-new app icon, and the entire set of interface icons redrawn.
+- Six accent colors: Mist Blue, Indigo, Dusk Purple, Turquoise, Amber, and Graphite. You can also follow your wallpaper or pick your own color.
+- Four home screen icons: Mist Blue, Nightfall, Frost White, and Ink.
+- Three feature tile styles: Flat Duotone, Minimal Geometric, and Glass Gradient.
 
-**对话**
+**Chats**
 
-- 回复中途也能插话：消息先排队，点「立即发送」就打断当前回复。
-- 停下时，排队的消息马上发出；没送达的标为「未发送」，可以再发或撤回。
-- 过程自动折叠，插过话的回合也分段收好；长对话的过程不再缺失。
+- Chime in mid-reply: your message queues first; tap "Send now" to interrupt the current reply.
+- When you stop, queued messages are sent right away; anything not delivered is marked "Not sent" and can be sent again or withdrawn.
+- Process steps fold automatically, and turns you chimed into are also grouped by section; long chats no longer lose any process steps.
 
-**分享**
+**Sharing**
 
-- 分享卡片带上消息里的图片，五种模板：浅色、深色、卡片、纸张、玻璃；多轮对话可以拼成一张长图。
-- 整段对话可以分享成文件或链接，对方在浏览器里回放，或在 dsh-go 里接着聊。链接端到端加密，在「我的分享链接」里管理。
+- Share cards now include images from the message, with five templates: Light, Dark, Card, Paper, and Glass; multiple rounds can be stitched into one long image.
+- A whole chat can be shared as a file or link; others can replay it in the browser or continue chatting in dsh-go. Links are end-to-end encrypted and managed in "My shared links".
 
-**更稳**
+**More reliable**
 
-- 系统省电拦住后台时，App 会提醒，并直达对应的放行设置，vivo、小米、华为、荣耀、OPPO 都有。
-- 重置引擎默认保留界面配置和技能，已装插件和设置也可以一并保留。
-- 插件的网页界面可以直接嵌在 App 里打开。
-- 本机网页版只接受 App 自己的访问。
+- When the system's battery saver blocks background activity, the app notifies you and takes you straight to the corresponding allow setting, available on vivo, Xiaomi, Huawei, Honor, and OPPO.
+- Resetting the engine keeps interface settings and skills by default, and can also keep installed plugins and settings.
+- Plugin web interfaces can open embedded directly in the app.
+- The local web version only accepts access from the app itself.
 
 ### English
 

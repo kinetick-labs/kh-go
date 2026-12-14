@@ -2605,11 +2605,11 @@ class CompanionMemoryStore {
     return groups;
   }
 
-  // Same sentence spans as the spoken text, so 「我喝咖啡不加糖！」 in a detail is the forgotten 「…。」 too.
+  // Same sentence spans as the spoken text, so "I drink my coffee without sugar!"  in a detail is the forgotten "...."  too.
   bool _screenDetailContainsFact(MemoryRow source, MemoryRow fact, {bool stored = false}) =>
       [source['screen_saw'], source['screen_app_label']].whereType<String>().any((detail) => _screenDetailHas(detail, fact, stored: stored));
 
-  static const _screenSentenceEnd = r'[。.!！?？][\t\p{Zs}]*';
+  static const _screenSentenceEnd = r'[..!!?? ][\t\p{Zs}]*';
   static final _quotedScreenSentence = RegExp(
     '(?=(“[^“”\\r\\n]*$_screenSentenceEnd”|'
     '「[^「」\\r\\n]*$_screenSentenceEnd」|'
@@ -2635,7 +2635,7 @@ class CompanionMemoryStore {
       final start = match.start + 1, end = match.start + quote.length - 1;
       // Keep the surrounding book-title brackets for the existing matcher.
       // Only the words inside this quote gain a sentence boundary.
-      final opened = detail.replaceRange(match.start, start, '，');
+      final opened = detail.replaceRange(match.start, start, ',');
       if (spans(opened).any((span) => span.start >= start && span.end <= end)) return true;
     }
     return false;
@@ -2647,11 +2647,11 @@ class CompanionMemoryStore {
         _containsAnchor(normalizeMemoryText(text), original, terminalPunctuation: true)) {
       return true;
     }
-    final clause = normalizeMemoryText(original.replaceFirst(RegExp(r'[。.!！?？]+$'), ''));
+    final clause = normalizeMemoryText(original.replaceFirst(RegExp(r'[..!!?? ]+$'), ''));
     return clause != original &&
         clause.isNotEmpty &&
         // A period before a digit is a decimal point (1.5), not a clause boundary.
-        text.split(RegExp(r'(?:[，,。;；\r\n]|\.(?!\p{Nd}))+', unicode: true)).any((part) => normalizeMemoryText(part) == clause);
+        text.split(RegExp(r'(?:[,,.;; \r\n]|\.(?!\p{Nd}))+', unicode: true)).any((part) => normalizeMemoryText(part) == clause);
   }
 
   List<MemoryRow> _sourceExcludedFacts(MemoryRow source) => (jsonDecode(
@@ -2680,11 +2680,11 @@ class CompanionMemoryStore {
       }
     }
 
-    final body = normalizeMemoryText(word.replaceFirst(RegExp(r'[。.!！?？]+$'), ''));
-    if (body == word || body.isEmpty || RegExp(r'[。;；]|\.(?!\p{Nd})', unicode: true).hasMatch(body)) return;
+    final body = normalizeMemoryText(word.replaceFirst(RegExp(r'[..!!?? ]+$'), ''));
+    if (body == word || body.isEmpty || RegExp(r'[.;; ]|\.(?!\p{Nd})', unicode: true).hasMatch(body)) return;
     // Match both *outside* edges of each candidate. An internal ! in a title
     // belongs to the literal. Line and paragraph breaks delimit clauses even beside whitespace.
-    const boundary = r'(?:[，,。;；!！?？\r\n\v\f\u2028\u2029]|\.(?!\p{Nd}))';
+    const boundary = r'(?:[,,.;;!!?? \r\n\v\f\u2028\u2029]|\.(?!\p{Nd}))';
     const space = r'[^\S\r\n\v\f\u2028\u2029]';
     final literal = body.split(' ').map(RegExp.escape).join('$space+');
     final clause = RegExp('(?:^|$boundary)$space*(?=($literal)$space*(?:$boundary|\$))', unicode: true);
@@ -2725,12 +2725,12 @@ class CompanionMemoryStore {
   // Only keep ranges which the current matcher would otherwise expose.
   List<({int start, int end})> _extraV19Spans(String text, String fact) {
     final word = normalizeMemoryText(fact);
-    final body = normalizeMemoryText(word.replaceFirst(RegExp(r'[。.!！?？]+$'), ''));
+    final body = normalizeMemoryText(word.replaceFirst(RegExp(r'[..!!?? ]+$'), ''));
     final folded = text.replaceAllMapped(RegExp('[A-Z]'), (m) => m[0]!.toLowerCase());
     final candidates = <({int start, int end})>{
       if (!_anchorWord(word)) ..._literalFactSpans(folded, word, 0, folded.length),
       if (body.isNotEmpty && body != word)
-        for (final clause in RegExp(r'(?:[^，,。.;；\r\n]|\.(?=\p{Nd}))+', unicode: true).allMatches(text))
+        for (final clause in RegExp(r'(?:[^,,..;; \r\n]|\.(?=\p{Nd}))+', unicode: true).allMatches(text))
           if (_containsCardText(clause[0]!, {'text': fact}))
             ..._literalFactSpans(folded, body, clause.start, clause.end),
     };

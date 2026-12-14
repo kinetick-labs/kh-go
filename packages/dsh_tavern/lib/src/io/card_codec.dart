@@ -238,7 +238,7 @@ class CardCodec {
     } on FormatException catch (error) {
       throw TavernImportError(error.message);
     } on RangeError {
-      throw const TavernImportError('角色卡文件不完整。');
+      throw const TavernImportError('Character card file is incomplete.');
     }
   }
 
@@ -264,7 +264,7 @@ class CardCodec {
     } on FormatException catch (error) {
       throw TavernImportError(error.message);
     } on RangeError {
-      throw const TavernImportError('角色卡文件不完整。');
+      throw const TavernImportError('Character card file is incomplete.');
     }
   }
 
@@ -361,13 +361,13 @@ class CardCodec {
           if (keyword.startsWith('chara-ext-asset_:')) {
             final path = keyword.substring('chara-ext-asset_:'.length);
             _requireAssetPath(path);
-            if (assets.containsKey(path)) throw const FormatException('PNG 资源路径重复。');
+            if (assets.containsKey(path)) throw const FormatException('Duplicate PNG resource path.');
             assets[path] = base64Decode(chunk.text!);
           }
       }
     }
     final selected = v3 ?? v2;
-    if (selected == null) throw const TavernImportError('PNG 中没有 ccv3 或 chara 角色卡。');
+    if (selected == null) throw const TavernImportError('There is no ccv3 or chara character card in the PNG.');
     // A present but corrupt ccv3 must not silently downgrade to the stale chara.
     final source = _decodeJsonSource(base64Decode(selected.text!));
     return DecodedCardSeed(
@@ -393,9 +393,9 @@ class CardCodec {
             : file.name;
         _requireAssetPath(path);
         if (file.isSymbolicLink || file.mode & 0xf000 == 0xa000) {
-          throw const FormatException('CHARX 不支持符号链接。');
+          throw const FormatException('CHARX does not support symbolic links.');
         }
-        if (!seen.add(file.name)) throw const FormatException('CHARX 文件名重复。');
+        if (!seen.add(file.name)) throw const FormatException('Duplicate CHARX filename.');
       },
     );
     final assets = <String, Uint8List>{};
@@ -403,7 +403,7 @@ class CardCodec {
     for (final file in archive) {
       if (!file.isFile) continue;
       final content = file.readBytes();
-      if (content == null || content.length != file.size) throw const FormatException('CHARX 文件不完整。');
+      if (content == null || content.length != file.size) throw const FormatException('CHARX file is incomplete.');
       if (file.name == 'card.json') {
         source = _decodeJsonSource(content);
       } else {
@@ -413,7 +413,7 @@ class CardCodec {
       file.clear();
     }
     if (source == null) {
-      throw const TavernImportError('CHARX 根目录缺少 card.json。');
+      throw const TavernImportError('CHARX root directory is missing card.json.');
     }
     return DecodedCardSeed(
       json: source.json,
@@ -460,7 +460,7 @@ class CardCodec {
     final archive = Archive()..addFile(ArchiveFile.string('card.json', jsonEncode(json)));
     for (final entry in assets.entries) {
       _requireAssetPath(entry.key);
-      if (entry.key == 'card.json') throw const TavernImportError('资源名 card.json 与角色卡冲突。');
+      if (entry.key == 'card.json') throw const TavernImportError('Resource name card.json conflicts with the character card.');
       archive.addFile(ArchiveFile(entry.key, entry.value.length, entry.value));
     }
     return Uint8List.fromList(ZipEncoder().encode(archive));
@@ -510,7 +510,7 @@ bool isSafeCardAssetPath(String path) {
 }
 
 void _requireAssetPath(String path) {
-  if (!isSafeCardAssetPath(path)) throw const FormatException('角色卡资源必须使用目录内的相对路径。');
+  if (!isSafeCardAssetPath(path)) throw const FormatException('Character card assets must use relative paths inside the directory.');
 }
 
 Map<String, Object?> _decodeJson(List<int> bytes) => _decodeJsonSource(bytes).json;
@@ -520,7 +520,7 @@ Map<String, Object?> _decodeJson(List<int> bytes) => _decodeJsonSource(bytes).js
   var text = source.text;
   if (text.startsWith('\ufeff')) text = text.substring(1);
   final value = jsonDecode(text);
-  if (value is! Map<String, Object?>) throw const FormatException('角色卡 JSON 必须是对象。');
+  if (value is! Map<String, Object?>) throw const FormatException('Character card JSON must be an object.');
   return (json: value, rawText: source.rawText);
 }
 
@@ -532,10 +532,10 @@ Map<String, Object?> _upgrade(Map<String, Object?> source) {
           !source.containsKey('personality') &&
           !source.containsKey('mes_example') &&
           (source['entries'] is Map<String, Object?> || source['entries'] is List<Object?>))) {
-    throw const TavernImportError('这是世界书，请从世界书入口导入。', isLorebook: true);
+    throw const TavernImportError('This is a world book; import it from the world book entry.', isLorebook: true);
   }
   if (spec != null && spec != 'chara_card_v2' && spec != 'chara_card_v3') {
-    throw TavernImportError('不支持的角色卡规范：$spec');
+    throw TavernImportError('Unsupported character card spec: $spec');
   }
   final json = _cloneMap(source);
   final Map<String, Object?> data;
@@ -559,10 +559,10 @@ Map<String, Object?> _upgrade(Map<String, Object?> source) {
     data['extensions'] = extensions;
   } else {
     final value = json['data'];
-    if (value is! Map<String, Object?>) throw const FormatException('角色卡缺少 data 对象。');
+    if (value is! Map<String, Object?>) throw const FormatException('The character card is missing the data object.');
     data = value;
   }
-  if (data['name'] is! String) throw const FormatException('角色卡缺少 name 字符串。');
+  if (data['name'] is! String) throw const FormatException('Character card is missing the name string.');
   for (final key in const [
     'description',
     'personality',
@@ -707,7 +707,7 @@ class _PngChunk {
 }
 
 List<_PngChunk> _pngChunks(Uint8List bytes) {
-  if (!_startsWith(bytes, _pngSignature)) throw const FormatException('卡面不是 PNG。');
+  if (!_startsWith(bytes, _pngSignature)) throw const FormatException('Card image is not PNG.');
   final result = <_PngChunk>[];
   final data = ByteData.sublistView(bytes);
   var offset = _pngSignature.length;
@@ -715,25 +715,25 @@ List<_PngChunk> _pngChunks(Uint8List bytes) {
   while (offset + 12 <= bytes.length) {
     final size = data.getUint32(offset);
     final end = offset + size + 12;
-    if (end > bytes.length) throw const FormatException('PNG 数据块不完整。');
+    if (end > bytes.length) throw const FormatException('Incomplete PNG data chunk.');
     final type = ascii.decode(bytes.sublist(offset + 4, offset + 8));
     final storedCrc = data.getUint32(end - 4);
     if (getCrc32(Uint8List.sublistView(bytes, offset + 4, end - 4)) != storedCrc) {
-      throw const FormatException('PNG CRC 校验失败。');
+      throw const FormatException('PNG CRC check failed.');
     }
-    if (result.isEmpty && (type != 'IHDR' || size != 13)) throw const FormatException('PNG 缺少 IHDR。');
+    if (result.isEmpty && (type != 'IHDR' || size != 13)) throw const FormatException('PNG is missing IHDR.');
     result.add(
       _PngChunk(type, Uint8List.sublistView(bytes, offset + 8, end - 4), Uint8List.sublistView(bytes, offset, end)),
     );
     offset = end;
     if (type == 'IEND') {
-      if (size != 0) throw const FormatException('PNG IEND 长度错误。');
+      if (size != 0) throw const FormatException('Invalid PNG IEND length.');
       ended = true;
       break;
     }
   }
   if (!ended || offset != bytes.length || !result.any((chunk) => chunk.type == 'IDAT')) {
-    throw const FormatException('PNG 不完整或含尾随数据。');
+    throw const FormatException('PNG is incomplete or contains trailing data.');
   }
   return result;
 }

@@ -1059,10 +1059,10 @@ void main() {
       final grant = store.shownScreenMemoryGrant;
       CompanionShownScreenLine shown(String suffix, String host, String words) => (
         history: history, id: 'screen:shared:$suffix', sessionId: phoneSession, characterId: null, hostKey: host,
-        words: words, saidAtUtc: _at, offsetMinutes: 480, saw: '海图', appLabel: '地图',
+        words: words, saidAtUtc: _at, offsetMinutes: 480, saw: 'Chart', appLabel: 'Map',
       );
-      final first = shown('cd46d1a9-9ed2-4774-b029-000000000001', 'ssh:first', '蓝船进港了。');
-      final second = shown('cd46d1a9-9ed2-4774-b029-000000000002', 'ssh:second', '金船起航了。');
+      final first = shown('cd46d1a9-9ed2-4774-b029-000000000001', 'ssh:first', 'The blue boat entered the harbor.');
+      final second = shown('cd46d1a9-9ed2-4774-b029-000000000002', 'ssh:second', 'The golden boat set sail.');
       final side = sqlite3.open('$path.screen-usage.sqlite');
       final mode = folder.statSync().mode & 511;
       try {
@@ -1094,7 +1094,7 @@ void main() {
           expect(rows.map((row) => row['text']), [first.words, second.words]);
           expect(rows.map((row) => row['id']), [first.id, second.id]);
           expect(rows.every((row) => row['session_id'] == phoneSession && row['said_at_utc'] == _at &&
-              row['offset_minutes'] == 480 && row['screen_saw'] == '海图' && row['screen_app_label'] == '地图'), isTrue);
+              row['offset_minutes'] == 480 && row['screen_saw'] == 'Chart' && row['screen_app_label'] == 'Map'), isTrue);
           expect(cold.screenSourceHostMatches(hostKey: 'ssh:second', sourceIds: [first.id, second.id]),
               {first.id: false, second.id: true});
         } finally {
@@ -1128,7 +1128,7 @@ void main() {
         history: history, id: 'screen::$id', sessionId: store.lightSessionId, characterId: null,
         hostKey: null, words: words, saidAtUtc: _at, offsetMinutes: 0, saw: null, appLabel: null,
       );
-      final first = line('shoes', '蓝鞋停在钟楼下。'), second = line('bell', '钟响过两下。');
+      final first = line('shoes', 'Blue shoes stopped under the clock tower.'), second = line('bell', 'The bell rang twice.');
       final journal = sqlite3.open('$path.screen-usage.sqlite');
       final writer = sqlite3.open(path);
       db.execute('PRAGMA busy_timeout=0');
@@ -1190,7 +1190,7 @@ void main() {
       final line = (
         id: 'screen::settled', history: (id: store.archiveId, cutoff: store.archive['history_after_seq']! as int),
         sessionId: store.lightSessionId, characterId: null, hostKey: null,
-        words: '码头有蓝灯。', saidAtUtc: _at, offsetMinutes: 0, saw: '灯牌', appLabel: '相册',
+        words: 'There is a blue light at the dock.', saidAtUtc: _at, offsetMinutes: 0, saw: 'Light sign', appLabel: 'Album',
       );
       final writer = sqlite3.open(path)..execute('BEGIN IMMEDIATE');
       fixture.database.execute('PRAGMA busy_timeout=0');
@@ -1255,7 +1255,7 @@ void main() {
     final line = (
       id: 'screen::settled', history: (id: store.archiveId, cutoff: store.archive['history_after_seq']! as int),
       sessionId: store.lightSessionId, characterId: null, hostKey: null,
-      words: '晚风把船旗吹向东。', saidAtUtc: _at, offsetMinutes: 0, saw: '船旗', appLabel: null,
+      words: 'The evening breeze blows the boat flag east.', saidAtUtc: _at, offsetMinutes: 0, saw: 'Flag', appLabel: null,
     );
     final writer = sqlite3.open(path)..execute('BEGIN IMMEDIATE');
     final journal = File('$path.screen-usage.sqlite');
@@ -1938,7 +1938,7 @@ void main() {
     final second = fixture.pull();
     expect(identical(first, second), isTrue);
     fixture.store.saveManual(
-      const CompanionMemory(id: '11111111-1111-4111-8111-111111111111', text: '新的现况'),
+      const CompanionMemory(id: '11111111-1111-4111-8111-111111111111', text: 'New current state'),
       expectedRowRev: null,
       currentValueChange: true,
       realityKnown: true,
@@ -1948,7 +1948,7 @@ void main() {
     await first;
     expect(fixture.methods, ['GET']);
     expect(fixture.store.requests(), hasLength(1));
-    expect(fixture.store.cards().single['text'], '新的现况');
+    expect(fixture.store.cards().single['text'], 'New current state');
     expect(fixture.store.hostChatDeliveries().single['control_revision'], saved['control_revision']);
   });
 

@@ -9,8 +9,8 @@ class BackgroundObserveTargetTest {
     private val left = ElementBounds(10, 20, 90, 60)
     private val right = ElementBounds(30, 100, 110, 140)
     private val third = ElementBounds(30, 180, 110, 220)
-    private fun element(id: Int = 1, label: String = "目标", bounds: ElementBounds = left) =
-        Element(id, "列表", label, Region.MIDDLE, packageName = app.packageName,
+    private fun element(id: Int = 1, label: String = "Target", bounds: ElementBounds = left) =
+        Element(id, "List", label, Region.MIDDLE, packageName = app.packageName,
             isScrollable = true, viewId = "example:id/list", nativeWindowId = 41, nativeBounds = bounds,
             nativeLabelHash = BackgroundTree.labelHash(label, "", false, false, false), nativeCaptureComplete = true)
     private fun request(old: Element = element(), original: List<Element> = listOf(old)) =
@@ -63,7 +63,7 @@ class BackgroundObserveTargetTest {
     }
 
     @Test fun completeUniqueIdentityCanMoveToItsActualCurrentIndex() {
-        val current = listOf(element(label = "别的", bounds = third), element(2, bounds = right))
+        val current = listOf(element(label = "Other", bounds = third), element(2, bounds = right))
         assertEquals(BackgroundObserveTarget.Result.Found(2), match(current))
     }
 
@@ -96,21 +96,21 @@ class BackgroundObserveTargetTest {
     }
 
     @Test fun aMatchedTargetBeyondTheActualPrefixIsOmittedRatherThanMissing() {
-        val current = listOf(element(label = "别的", bounds = third), element(2, bounds = right))
+        val current = listOf(element(label = "Other", bounds = third), element(2, bounds = right))
         val result = match(current, emitted = 1)
         assertEquals(BackgroundObserveTarget.Result.Omitted(2), result)
         assertEquals(result, decode(packet(result, 1)))
-        assertTrue(BackgroundObserveTarget.refusal(result, "目标").contains("输出范围之外"))
+        assertTrue(BackgroundObserveTarget.refusal(result, "Target").contains("Outside output range"))
     }
 
     @Test fun anExactPartialTargetOutsideThePrefixRemainsAnOmittedMatch() {
-        val current = listOf(element(label = "别的", bounds = third), element(2))
+        val current = listOf(element(label = "Other", bounds = third), element(2))
         assertEquals(BackgroundObserveTarget.Result.Omitted(2),
             match(current, old = element().copy(nativeCaptureComplete = false), complete = false, emitted = 1))
     }
 
     @Test fun replacementAndMissingKeepTheExistingG1Distinction() {
-        assertEquals(BackgroundObserveTarget.Result.Replaced("换名"), match(listOf(element(label = "换名"))))
+        assertEquals(BackgroundObserveTarget.Result.Replaced("Rename"), match(listOf(element(label = "Rename"))))
         assertEquals(BackgroundObserveTarget.Result.Missing, match(emptyList()))
     }
 
@@ -145,7 +145,7 @@ class BackgroundObserveTargetTest {
 
     @Test fun everyReadOnlyResultHasATypedRoundTrip() {
         val results = listOf(BackgroundObserveTarget.Result.Found(2), BackgroundObserveTarget.Result.Missing,
-            BackgroundObserveTarget.Result.Omitted(3), BackgroundObserveTarget.Result.Replaced("换名"),
+            BackgroundObserveTarget.Result.Omitted(3), BackgroundObserveTarget.Result.Replaced("Rename"),
             BackgroundObserveTarget.Result.Ambiguous(0, incomplete = true),
             BackgroundObserveTarget.Result.Ambiguous(1, previousCount = 2), BackgroundObserveTarget.Result.Ambiguous(2))
         for (result in results) assertEquals(result, decode(packet(result)))
@@ -179,7 +179,7 @@ class BackgroundObserveTargetTest {
             Proto.OBSERVE_TARGET_PREVIOUS_COUNT to 1, Proto.OBSERVE_TARGET_PREVIOUS_COUNT to 601,
             Proto.OBSERVE_TARGET_PREVIOUS_COUNT to "2")
         for ((key, value) in invalid) assertNull(key, decode(valid + (key to value)))
-        assertNull(decode(packet(BackgroundObserveTarget.Result.Replaced("换名")) +
+        assertNull(decode(packet(BackgroundObserveTarget.Result.Replaced("Rename")) +
             (Proto.OBSERVE_TARGET_REPLACED_LABEL to 1)))
     }
 
@@ -188,7 +188,7 @@ class BackgroundObserveTargetTest {
             Proto.DISPATCH_TARGET_INDEX, Proto.DISPATCH_TARGET_FACTS, Proto.ACTION_ATTEMPTED, Proto.ACCEPTED)
         assertTrue(request().keys.intersect(forbidden).isEmpty())
         for (result in listOf(BackgroundObserveTarget.Result.Found(1), BackgroundObserveTarget.Result.Missing,
-            BackgroundObserveTarget.Result.Omitted(3), BackgroundObserveTarget.Result.Replaced("换名"),
+            BackgroundObserveTarget.Result.Omitted(3), BackgroundObserveTarget.Result.Replaced("Rename"),
             BackgroundObserveTarget.Result.Ambiguous(0, incomplete = true)))
             assertTrue(BackgroundObserveTarget.encode(result).keys.intersect(forbidden).isEmpty())
     }

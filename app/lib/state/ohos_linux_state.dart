@@ -94,7 +94,7 @@ class OhosLinuxController extends Notifier<OhosLinuxView> {
     await _run(() => _runtime.setEnabled(enabled));
   }
 
-  /// 重新安装 Linux, after the page's confirmation: everything inside Linux
+  /// Reinstall Linux, after the page's confirmation: everything inside Linux
   /// goes, the switch stays off and the next switch-on installs afresh. It
   /// never switches Linux on, even when the user's saved wish is on.
   Future<void> reinstall() => _run(() async {

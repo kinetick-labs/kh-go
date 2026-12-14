@@ -38,16 +38,16 @@ private struct CompanionView: View {
       HStack(spacing: 8) {
         Image(systemName: "sparkles").font(.title2).foregroundColor(.mint)
         VStack(alignment: .leading, spacing: 2) {
-          Text(entry.snapshot.name.isEmpty ? words("Companion", "伙伴小屋") : entry.snapshot.name)
+          Text(entry.snapshot.name.isEmpty ? words("Companion", "Companion cabin") : entry.snapshot.name)
             .font(.headline).lineLimit(1)
           Text(entry.snapshot.displayStatus(at: entry.date).isEmpty
-            ? words("Come say hello", "来陪我待一会儿") : entry.snapshot.displayStatus(at: entry.date))
+            ? words("Come say hello", "Come keep me company for a while") : entry.snapshot.displayStatus(at: entry.date))
             .font(.caption).foregroundColor(.white.opacity(0.8)).lineLimit(1)
         }
         Spacer(minLength: 0)
       }
       Spacer(minLength: 0)
-      Text(entry.snapshot.line.isEmpty ? words("Tap to visit your companion", "点一下，回到伙伴的小屋") : entry.snapshot.line)
+      Text(entry.snapshot.line.isEmpty ? words("Tap to visit your companion", "Tap once to return to your companion's cabin") : entry.snapshot.line)
         .font(family == .systemSmall ? .caption : .subheadline)
         .lineLimit(family == .systemSmall ? 3 : 2).privacySensitive()
       HStack(spacing: 3) {
@@ -102,8 +102,8 @@ struct DSHCompanionWidget: Widget {
     StaticConfiguration(kind: CompanionSnapshotStore.kind, provider: CompanionProvider()) { entry in
       CompanionView(entry: entry)
     }
-    .configurationDisplayName("Companion · 伙伴小屋")
-    .description("Your companion’s latest words and activity. 查看伙伴的状态，点按回到小屋。")
+    .configurationDisplayName("Companion · Buddy Cabin")
+    .description("Your companion's latest words and activity. View your companion's status; tap to return to the cabin.")
     .supportedFamilies([.systemSmall, .systemMedium])
   }
 }

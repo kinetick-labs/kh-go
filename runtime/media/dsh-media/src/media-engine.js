@@ -133,7 +133,7 @@ export async function generateMedia(request, context) {
     } else {
       providerTask = created.taskId;
       if (!context.resumeTaskId) await context.admission?.submitted(providerTask);
-      context.job?.updateProgress('服务端已接收，等待生成');
+      context.job?.updateProgress('Received by the server, waiting for generation');
       for (;;) {
         checkAbort(signal);
         const task = await client.query(request, providerTask, secret, { signal });
@@ -142,7 +142,7 @@ export async function generateMedia(request, context) {
         if (task.state === 'cancelled') { cancelledRemote = 'cancelled'; fail('cancelled'); }
         if (task.state === 'succeeded') {
           remoteSucceeded = true; // Later download/storage failures do not make this outcome unknown.
-          context.job?.updateProgress('正在保存视频原件');
+          context.job?.updateProgress('Saving original video');
           const staged = await (context.stageDownload ?? createStreamStager())(task.url, {
             directory: store.stagingDirectory, signal, maxBytes: context.limits.maxVideoBytes,
             ownDownload: store.ownDownload,
@@ -153,14 +153,14 @@ export async function generateMedia(request, context) {
             bytes: staged.bytes, duration: info.duration, codec: info.codec });
           break;
         }
-        context.job?.updateProgress(task.state === 'queued' ? '视频正在排队' : '视频正在生成');
+        context.job?.updateProgress(task.state === 'queued' ? 'Video is queued' : 'Video is generating');
         await sleep(context.pollMs ?? 15_000, undefined, { signal });
       }
     }
     if (Buffer.byteLength(JSON.stringify({ 'dsh-go/media': meta })) > 8192 || containsSecret(meta, secret)) fail('metadata');
     await context.admission?.settle();
     await store.commit(meta, { sessionId: context.sessionId, createdAt }).catch(storageFailure);
-    return { meta, text: 'AI 生成' + (request.model.kind === 'video' ? '视频' : '图片') + '已保存：\n' + meta.items.map(item => item.path).join('\n') };
+    return { meta, text: 'AI generated' + (request.model.kind === 'video' ? 'Video' : 'Image') + 'Saved:\n' + meta.items.map(item => item.path).join('\n') };
   } catch (error) {
     if (providerTask && signal.aborted && !cancelledRemote) {
       // Cancellation needs its own short deadline; the job signal is already aborted.

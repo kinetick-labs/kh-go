@@ -90,7 +90,7 @@ void main() {
     testWidgets('search $mode endpoint sends ordinary URI input to the real channel', (tester) async {
       final host = _host(api);
       await _open(tester, host);
-      await tester.tap(find.text('服务地址'));
+      await tester.tap(find.text('Service address'));
       await settle(tester);
       final wire = await _capture(tester, _text, '$mode-url');
       _ordinaryUrl(wire);
@@ -107,11 +107,11 @@ void main() {
       await settle(tester);
       _keyPolicy(await _capture(tester, _secret, '$mode-key-hidden'), obscure: true);
       expect(tester.widget<TextField>(find.byKey(_secret)).controller!.text, isEmpty);
-      await tester.tap(find.byTooltip('显示'));
+      await tester.tap(find.byTooltip('Show'));
       await tester.pump();
       _keyPolicy(await _capture(tester, _secret, '$mode-key-shown'), obscure: false);
       expect(tester.widget<TextField>(find.byKey(_secret)).controller!.text, isEmpty);
-      await tester.tap(find.byTooltip('隐藏'));
+      await tester.tap(find.byTooltip('Hide'));
       await tester.pump();
       _keyPolicy(await _capture(tester, _secret, '$mode-key-hidden-again'), obscure: true);
       expect(host.credentials, {'G53_SEARCH_KEY': 'dummy-retained-search-key'});
@@ -134,7 +134,7 @@ void main() {
       final host = _host(api);
       host.credentials['G53_SEARCH_KEY'] = 'dummy-retained-search-key';
       await _open(tester, host);
-      await tester.tap(find.text('服务地址'));
+      await tester.tap(find.text('Service address'));
       await settle(tester);
       await _capture(tester, _text, '$mode-paste-url');
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
@@ -144,7 +144,7 @@ void main() {
       expect(tester.widget<TextField>(find.byKey(_text)).controller!.text, pasted);
       expect(clipboardReads, greaterThan(0));
       expect(host.mutates(), isEmpty);
-      await tester.tap(find.text('完成'));
+      await tester.tap(find.text('Done'));
       await settle(tester);
       expect(host.mutates(), hasLength(1));
       expect(host.mutates().single['ns'], ns);
@@ -153,11 +153,11 @@ void main() {
       ]);
       expect(host.namespaces[ns]!.user['baseURL'], pasted);
       expect(host.credentials, {'G53_SEARCH_KEY': 'dummy-retained-search-key'});
-      await tester.tap(find.text('服务地址'));
+      await tester.tap(find.text('Service address'));
       await settle(tester);
       expect(tester.widget<TextField>(find.byKey(_text)).controller!.text, pasted);
       await tester.enterText(find.byKey(_text), '');
-      await tester.tap(find.text('完成'));
+      await tester.tap(find.text('Done'));
       await settle(tester);
       expect(host.mutates().last['ops'], [
         {'op': 'unset', 'path': ['baseURL']},
@@ -170,7 +170,7 @@ void main() {
   testWidgets('unannotated schema text retains its prior input policy', (tester) async {
     final host = FakeSettingsHost();
     await _open(tester, host, page: const EngineSettingsPage(ns: 'cot-translation'));
-    await tester.tap(find.text('目标语言'));
+    await tester.tap(find.text('Target language'));
     await settle(tester);
     final wire = await _capture(tester, _text, 'generic-text-control');
     expect(wire['inputType']['name'], 'TextInputType.text');
@@ -193,7 +193,7 @@ void main() {
     field['meta'] = {'role': 'textarea'};
     final host = _host(false, describe: describe);
     await _open(tester, host);
-    await tester.tap(find.text('服务地址'));
+    await tester.tap(find.text('Service address'));
     await settle(tester);
     final wire = await _capture(tester, _text, 'textarea-control');
     expect(wire['inputType']['name'], 'TextInputType.multiline');

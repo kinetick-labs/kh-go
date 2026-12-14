@@ -64,7 +64,7 @@ void main() {
       expect(c.read(installedPluginsProvider).value!.single.name, 'owner-plugin');
       await tester.tap(find.widgetWithText(BundleTile, 'owner-plugin'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(OutlinedButton, '卸载'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Uninstall'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       if (['other', 'disconnected', 'roundtrip', 'ssh'].contains(destination)) {
@@ -86,12 +86,12 @@ void main() {
         await tester.pumpAndSettle();
         expect(ac.mux.lastReadyGenerationNumber, greaterThan(0));
       }
-      await tester.tap(find.widgetWithText(FilledButton, '卸载'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
-      expect(find.text('主机已切换，未执行'), !['same', 'refresh'].contains(destination) ? findsOneWidget : findsNothing);
+      expect(find.text('Host switched; not executed'), !['same', 'refresh'].contains(destination) ? findsOneWidget : findsNothing);
       if (!['same', 'refresh'].contains(destination)) {
-        expect(snackBarOnTop(tester, '主机已切换，未执行'), isTrue, reason: 'never left under the plugin sheet');
+        expect(snackBarOnTop(tester, 'Host switched; not executed'), isTrue, reason: 'never left under the plugin sheet');
       }
       // An accepted uninstall waits out its undo window before reaching the Host.
       expect(a.argsOf('pluginManager/removeBundle'), isEmpty);

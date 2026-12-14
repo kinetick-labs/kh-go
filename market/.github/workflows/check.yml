@@ -31,7 +31,7 @@ jobs:
             const n=context.payload.pull_request?.number || Number(context.payload.inputs?.pr);
             if(!Number.isSafeInteger(n)||n<1) throw new Error('Invalid PR number');
             const {data:pr}=await github.rest.pulls.get({...context.repo,pull_number:n});
-            // auto-merge 可能在更早排队的运行里已经合并这条 PR；此时安静跳过，不制造红灯。
+            // auto-merge may have already merged this PR in an earlier queued run; if so, skip quietly and don't create a failing status.
             if(pr.state!=='open'){core.info('PR #'+pr.number+' already closed/merged; nothing to do');return;}
             if(pr.base.ref!=='main'||pr.base.repo.full_name!==context.repo.owner+'/'+context.repo.repo) throw new Error('Expected an open PR to main');
             core.setOutput('pr',String(n));core.setOutput('head',pr.head.sha);core.setOutput('base',pr.base.sha);
@@ -66,12 +66,12 @@ jobs:
             });
             // The trusted base checkout must not redirect this write through a symlink either.
             const old=await fs.lstat(entry.path).catch(e=>{if(e.code==='ENOENT')return null;throw e;});
-            if(old && !old.isFile()) throw new Error('Expected regular file in base checkout');
+            if(old &&!old.isFile()) throw new Error('Expected regular file in base checkout');
             await fs.writeFile(entry.path, entry.bytes);
             core.setOutput('eligible', 'true');
       - run: npm run build
       - uses: actions/github-script@v7
-        if: always() && steps.resolve.outputs.head != ''
+        if: always() && steps.resolve.outputs.head!= ''
         env:
           RESULT: ${{ job.status }}
           CHECKED_HEAD: ${{ steps.resolve.outputs.head }}
@@ -97,10 +97,10 @@ jobs:
             if(pr.state!=='open'||pr.base.ref!=='main'||pr.base.repo.full_name!==context.repo.owner+'/'+context.repo.repo) throw new Error('Expected an open PR to main');
             if(pr.head.sha!==process.env.CHECKED_HEAD) throw new Error('PR changed; await its new checks');
             if(pr.draft) { core.info('Draft: waiting for ready_for_review'); return; }
-            // GITHUB_TOKEN 没有 Administration 权限，读取 baseRef.branchProtectionRule 会让整条
-            // GraphQL 查询报 "Resource not accessible by integration"，auto-merge 永远失败。
-            // 这里只校验仓库允许 auto-merge、PR 目标为 main、head 未变；main 的 strict 分支保护
-            // 与 market/catalog required check 仍由仓库设置强制执行，工作流无法验证它们是否被移除。
+            // GITHUB_TOKEN has no Administration permission; reading baseRef.branchProtectionRule makes the whole
+            // GraphQL query fail with "Resource not accessible by integration", so auto-merge always fails.
+            // This only verifies that the repository allows auto-merge, the PR targets main, and the head has not changed; main's strict branch protection
+            // and the market/catalog required check are still enforced by repository settings; the workflow cannot verify whether they have been removed.
             const q=await github.graphql(`query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){autoMergeAllowed pullRequest(number:$number){id}}}`,{...context.repo,number:pr.number});
             const r=q.repository;
             if(!r.autoMergeAllowed) throw new Error('Enable auto-merge for this repository first');
@@ -125,15 +125,15 @@ jobs:
             try {
               await github.graphql(`mutation($id:ID!){enablePullRequestAutoMerge(input:{pullRequestId:$id,mergeMethod:SQUASH}){pullRequest{id}}}`,{id:r.pullRequest.id});
             } catch(e) {
-              // catalog 结束时 market/catalog 已是 success，PR 多半已是 clean 或 unstable（即已可合并），
-              // GitHub 不允许对这类 PR 再开启 auto-merge（UNPROCESSABLE "Pull request is in clean/unstable status"）。
-              // 此时直接 squash 合并，等价于 auto-merge 在 required check 通过后立刻合并。
+              // When catalog finishes, market/catalog is already success, and the PR is most likely clean or unstable (i.e., already mergeable),
+              // GitHub does not allow enabling auto-merge again for such PRs (UNPROCESSABLE "Pull request is in clean/unstable status").
+              // In this case, merge directly with squash, equivalent to auto-merge merging immediately after the required check passes.
               if(!/in (?:clean|unstable) status/i.test(String(e?.message))) throw e;
               try {
                 const merged=await github.rest.pulls.merge({...context.repo,pull_number:pr.number,merge_method:'squash',sha:pr.head.sha});
                 if(!merged.data.merged) throw new Error('Direct merge not performed: '+(merged.data.message||'unknown'));
               } catch(m) {
-                // 405/409 = 并发合并/推送让 main 或 head 变了；和 behind 一样更新分支后重查新 head。
+                // 405/409 = a concurrent merge/push changed main or head; like behind, update the branch and then recheck the new head.
                 if(m?.status!==405&&m?.status!==409) throw m;
                 const again=(await github.rest.pulls.get({...context.repo,pull_number:pr.number})).data;
                 if(again.state!=='open'){core.info('Already merged while checking; nothing to do');return;}

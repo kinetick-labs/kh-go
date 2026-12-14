@@ -1,6 +1,6 @@
 // The risk notice (ui/common/risk_notice.dart): when each tier shows, what
 // 「不再提示」 stores, where 「问 AI」 goes, and the sheet's geometry — the main
-// key on both 20 gutters, the checkbox's square on the same edge, the 问 AI
+// key on both 20 gutters, the checkbox's square on the same edge, the Ask AI
 // key centred with even room inside, the × level with the title's first line —
 // at 320 and 390 wide and 1, 1.3 and 2× text, in light and dark.
 //
@@ -55,11 +55,11 @@ class _Bench {
   final List<bool> results;
 
   Future<void> open() async {
-    await tester.tap(find.text('打开'));
+    await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
   }
 
-  ProviderContainer get container => ProviderScope.containerOf(tester.element(find.text('打开')));
+  ProviderContainer get container => ProviderScope.containerOf(tester.element(find.text('Open')));
 }
 
 Future<_Bench> _pump(
@@ -102,7 +102,7 @@ Future<_Bench> _pump(
             body: Center(
               child: TextButton(
                 onPressed: () async => results.add(await confirmRisk(context, notice())),
-                child: const Text('打开'),
+                child: const Text('Open'),
               ),
             ),
           ),
@@ -122,14 +122,14 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   group('high: every time', () {
-    testWidgets('no 不再提示; × and back say no, the main key yes, and it asks again', (tester) async {
+    testWidgets('no to <Do not remind again>; × and back say no, the main key yes, and it asks again', (tester) async {
       final store = MemoryRiskStore();
       final bench = await _pump(tester, () => RiskNotices.phoneConfirmAlways, store: store);
 
       await bench.open();
-      expect(find.text('始终免确认？'), findsOneWidget);
-      expect(find.text('打开 App、点按、发送、删除都直接做，不再问你。'), findsOneWidget);
-      expect(find.descendant(of: _confirm, matching: find.text('始终免确认')), findsOneWidget);
+      expect(find.text('Always skip confirmation?'), findsOneWidget);
+      expect(find.text('Opening apps, tapping, sending, and deleting all happen directly without asking you.'), findsOneWidget);
+      expect(find.descendant(of: _confirm, matching: find.text('Always skip confirmation')), findsOneWidget);
       expect(find.byType(Checkbox), findsNothing);
       // The danger colour, with its own text colour.
       final style = tester.widget<FilledButton>(_confirm).style!;
@@ -168,14 +168,14 @@ void main() {
   });
 
   group('medium: first time', () {
-    testWidgets('不再提示 is ticked; confirming silences it for good', (tester) async {
+    testWidgets('<Do not remind again> is ticked; confirming silences it for good', (tester) async {
       final store = MemoryRiskStore();
       final bench = await _pump(tester, () => RiskNotices.allowForChat, store: store);
 
       await bench.open();
-      expect(find.text('本对话都允许？'), findsOneWidget);
+      expect(find.text('Allow for this conversation?'), findsOneWidget);
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
-      expect(find.text('不再提示'), findsOneWidget);
+      expect(find.text('Do not remind again'), findsOneWidget);
       // The primary colour: a bounded risk.
       expect(tester.widget<FilledButton>(_confirm).style!.backgroundColor, isNull);
       await tester.tap(_confirm);
@@ -200,7 +200,7 @@ void main() {
 
       await bench.open();
       // The whole line toggles, not just the box.
-      await tester.tap(find.text('不再提示'));
+      await tester.tap(find.text('Do not remind again'));
       await tester.pump();
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
       await tester.tap(_confirm);
@@ -212,7 +212,7 @@ void main() {
       expect(_sheet, findsOneWidget);
     });
 
-    test('不再提示 is kept in preferences across launches', () async {
+    test('<Do not remind again> is kept in preferences across launches', () async {
       SharedPreferences.setMockInitialValues({});
       const store = PrefsRiskNoticeStore();
       expect(await store.silenced('chat.allow-for-chat'), isFalse);
@@ -226,18 +226,18 @@ void main() {
     });
   });
 
-  group('问 AI', () {
+  group('Ask AI', () {
     testWidgets('closes the notice, does not go ahead, and opens the question', (tester) async {
       final store = MemoryRiskStore();
       final bench = await _pump(tester, () => RiskNotices.allowForChat, store: store);
       await bench.open();
-      await tester.tap(find.text('不确定？问 AI'));
+      await tester.tap(find.text('Not sure? Ask AI'));
       await tester.pumpAndSettle();
       expect(_sheet, findsNothing);
       expect(bench.results, [false]);
       expect(store.ids, isEmpty, reason: 'asking is not confirming');
       final queued = bench.container.read(composeInboxProvider).single;
-      expect(queued.text, '/dsh-go-guide 「本对话都允许」会放行哪些操作？怎么关掉？');
+      expect(queued.text, '/dsh-go-guide Which actions does <Allow for this conversation> let through? How do I turn it off?');
     });
 
     testWidgets('only where the guide covers the topic', (tester) async {
@@ -246,7 +246,7 @@ void main() {
       expect(find.byType(AskAiLink), findsNothing);
     });
 
-    testWidgets('never in 网页模式', (tester) async {
+    testWidgets('never in web mode', (tester) async {
       final bench = await _pump(
         tester,
         () => RiskNotices.fullAccess,
@@ -261,8 +261,8 @@ void main() {
     testWidgets('every notice with a question has one', (tester) async {
       final notices = [
         RiskNotices.phoneConfirmAlways,
-        RiskNotices.appRule('支付宝', fromDeny: true),
-        RiskNotices.appRule('微信', fromDeny: false),
+        RiskNotices.appRule('Alipay', fromDeny: true),
+        RiskNotices.appRule('WeChat', fromDeny: false),
         RiskNotices.fullAccess,
         RiskNotices.phoneFiles,
         RiskNotices.allowForChat,
@@ -304,7 +304,7 @@ void main() {
           testWidgets('$tier at $width wide, ${scale}x text: symmetric, nothing cut', (tester) async {
             final bench = await _pump(
               tester,
-              () => medium ? RiskNotices.allowForChat : RiskNotices.appRule('支付宝', fromDeny: true),
+              () => medium ? RiskNotices.allowForChat : RiskNotices.appRule('Alipay', fromDeny: true),
               width: width,
               scale: scale,
             );
@@ -338,7 +338,7 @@ void main() {
             expect(titleTop + firstLine / 2, moreOrLessEquals(closeCircle.center.dy, epsilon: 1));
             expect(sheet.right - closeCircle.right, moreOrLessEquals(kSheetGutter, epsilon: .01));
 
-            // 问 AI: centred, the same room before the sparkle as after the words.
+            // Ask AI: centred, the same room before the sparkle as after the words.
             final link = tester.getRect(find.byType(AskAiLink));
             expect(link.center.dx, moreOrLessEquals(sheet.center.dx, epsilon: .5));
             final sparkle = tester.getRect(
@@ -359,7 +359,7 @@ void main() {
               // The checkbox's square sits on the main key's left edge.
               final box = tester.getRect(find.byType(Checkbox));
               expect(box.center.dx - 9, moreOrLessEquals(key.left, epsilon: .5));
-              final label = tester.getRect(find.text('不再提示'));
+              final label = tester.getRect(find.text('Do not remind again'));
               expect(label.center.dy, moreOrLessEquals(box.center.dy, epsilon: 1));
             } else {
               expect(find.byType(Checkbox), findsNothing);
@@ -390,7 +390,7 @@ void main() {
 
     testWidgets('320 wide, 2x text (light)', (tester) async {
       await tester.runAsync(loadTestFonts);
-      final bench = await _pump(tester, () => RiskNotices.appRule('支付宝', fromDeny: true), width: 320, scale: 2);
+      final bench = await _pump(tester, () => RiskNotices.appRule('Alipay', fromDeny: true), width: 320, scale: 2);
       await bench.open();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/risk_notice_large_text_light.png'));
     });

@@ -5,9 +5,9 @@
 // files (`asset:`), never web addresses.
 
 const zh = {
-  space: '已用空间', week: '本周新贴纸', empty: '还没有贴纸', emptyLine: '放回示例贴纸，或从别处导入',
-  restore: '放回', clear: '清空', pick: '已放进输入框',
-  pictures: { sea: ['海', '海边'], sunset: ['日落', '黄昏前'], moss: ['苔', null], dusk: ['暮色', '回家路上'] },
+  space: 'Used space', week: 'New stickers this week', empty: 'No stickers yet', emptyLine: 'Put back the sample stickers, or import from elsewhere',
+  restore: 'Put back', clear: 'Clear', pick: 'Placed in input box',
+  pictures: { sea: ['sea', 'Seaside'], sunset: ['Sunset', 'Before dusk'], moss: ['moss', null], dusk: ['Dusk', 'On the way home'] },
 }
 const en = {
   space: 'Space used', week: 'New this week', empty: 'No stickers yet', emptyLine: 'Put the samples back, or import some',

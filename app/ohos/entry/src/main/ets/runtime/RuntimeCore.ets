@@ -31,13 +31,13 @@ export function validateManifest(manifest: RuntimeManifest): RuntimeManifest {
   if (manifest.schema !== 1 || typeof manifest.runtimeVersion !== 'string' ||
       manifest.runtimeVersion.length === 0 || typeof manifest.dshVersion !== 'string' ||
       manifest.nodeVersion !== '24.22.1' || !Array.isArray(manifest.files) || manifest.files.length === 0) {
-    throw new RuntimeChannelError('ohos_manifest_invalid', '运行时清单的版本或文件列表无效。');
+    throw new RuntimeChannelError('ohos_manifest_invalid', 'Runtime manifest version or file list is invalid.');
   }
   const paths = new Set<string>();
   for (const file of manifest.files) {
     if (!validPayloadPath(file.path) || !Number.isSafeInteger(file.size) || file.size < 0 ||
         typeof file.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(file.sha256) || paths.has(file.path)) {
-      throw new RuntimeChannelError('ohos_manifest_invalid', '运行时清单含无效路径、原生文件或校验字段。');
+      throw new RuntimeChannelError('ohos_manifest_invalid', 'The runtime manifest contains an invalid path, native file, or checksum field.');
     }
     paths.add(file.path);
   }
@@ -45,7 +45,7 @@ export function validateManifest(manifest: RuntimeManifest): RuntimeManifest {
     let parent = path;
     while (parent.includes('/')) {
       parent = parent.substring(0, parent.lastIndexOf('/'));
-      if (paths.has(parent)) throw new RuntimeChannelError('ohos_manifest_invalid', '运行时清单的文件与目录路径冲突。');
+      if (paths.has(parent)) throw new RuntimeChannelError('ohos_manifest_invalid', 'Runtime manifest file and directory paths conflict.');
     }
   }
   for (const entry of ['node_modules/@deepseek-ai/dsh/lib/bin.js', 'runtime/ohos/preload.mjs',
@@ -53,7 +53,7 @@ export function validateManifest(manifest: RuntimeManifest): RuntimeManifest {
     'runtime/ohos/lifecycle/index.mjs', 'runtime/ohos/phone/index.mjs',
     'runtime/ohos/capabilities/index.mjs',
     'runtime/bridge/dsh-go-bridge/lib/index.js', 'runtime/ohos/process/child-process.mjs']) {
-    if (!paths.has(entry)) throw new RuntimeChannelError('ohos_manifest_invalid', '运行时缺少固定启动入口。');
+    if (!paths.has(entry)) throw new RuntimeChannelError('ohos_manifest_invalid', 'The runtime is missing a fixed startup entry point.');
   }
   return manifest;
 }
@@ -66,7 +66,7 @@ export function validateEnvironment(env: Map<string, Object> | null): Record<str
   env.forEach((value: Object, key: string) => {
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || typeof value !== 'string' || value.includes('\0') ||
         reserved.includes(key) || key.startsWith('DSH_GO_OHOS_')) {
-      throw new RuntimeChannelError('ohos_invalid_env', '环境变量无效或试图覆盖鸿蒙宿主的固定配置。');
+      throw new RuntimeChannelError('ohos_invalid_env', 'An environment variable is invalid or attempts to override the HarmonyOS host's fixed configuration.');
     }
     result[key] = value as string;
   });
@@ -74,9 +74,9 @@ export function validateEnvironment(env: Map<string, Object> | null): Record<str
 }
 
 export function validateStartOptions(phoneStorage: boolean, mode: string | null): void {
-  if (phoneStorage) throw new RuntimeChannelError('ohos_unsupported', '鸿蒙不提供 /sdcard 全盘挂载，请用系统文件选择器导入或导出。');
+  if (phoneStorage) throw new RuntimeChannelError('ohos_unsupported', 'HarmonyOS does not provide full /sdcard mount; please use the system file picker to import or export.');
   if (mode !== null && mode !== 'normal' && mode !== 'safe') {
-    throw new RuntimeChannelError('ohos_unsupported', '启动模式无效；仅支持正常模式或安全模式。');
+    throw new RuntimeChannelError('ohos_unsupported', 'Invalid startup mode; only normal mode or safe mode is supported.');
   }
 }
 
@@ -88,7 +88,7 @@ export function resolveNativeLibraryDir(bundleCodeDir: string, nativeLibraryPath
   if (root !== '' && relative.startsWith(root + '/')) relative = relative.substring(root.length + 1);
   if (!root.startsWith('/') || root === '' || root.includes('\0') || relative.includes('\0') ||
       relative.split('/').some((part: string) => part === '' || part === '.' || part === '..')) {
-    throw new RuntimeChannelError('ohos_native_library_path', '系统原生库目录无效，请检查 HAP 的解压与库隔离配置。');
+    throw new RuntimeChannelError('ohos_native_library_path', 'The system native library directory is invalid; check the HAP extraction and library isolation configuration.');
   }
   return root + '/' + relative;
 }
@@ -139,7 +139,7 @@ export class RuntimeLogs {
       .replace(/(authorization\s*[:=]\s*(?:bearer\s+)?)[^\s,;]+/gi, '$1[REDACTED]')
       .replace(/((?:api[_-]?key|access[_-]?token|refresh[_-]?token)\s*[:=]\s*)[^\s,;]+/gi, '$1[REDACTED]');
     for (const secret of this.secrets) safe = safe.split(secret).join('[REDACTED]');
-    if (safe.length > 8192) safe = safe.substring(0, 8192) + ' [日志行已截断]';
+    if (safe.length > 8192) safe = safe.substring(0, 8192) + ' [Log line truncated]';
     const entry = new RuntimeLogEntry(++this.sequence, safe, stream);
     this.entries.push(entry);
     if (this.entries.length > 2000) this.entries.shift();
@@ -204,12 +204,12 @@ export class RuntimeInstaller {
       return validateManifest(JSON.parse(text) as RuntimeManifest);
     } catch (_) {
       throw new RuntimeChannelError('ohos_install_record_invalid',
-        '运行时安装记录已损坏，无法安全重试安装。请先备份需要保留的数据，再选择“重置运行环境”并重新打开应用。');
+        'The runtime installation record is corrupted, so the installation cannot be retried safely. Please back up any data you need to keep, then choose "Reset Runtime Environment" and reopen the app.');
     }
   }
 
   async install(manifest: RuntimeManifest, progress: (event: InstallProgress) => void): Promise<void> {
-    if (this.installing) throw new RuntimeChannelError('install_busy', '运行时正在安装。');
+    if (this.installing) throw new RuntimeChannelError('install_busy', 'Runtime is installing.');
     validateManifest(manifest);
     this.installing = true;
     try {
@@ -228,7 +228,7 @@ export class RuntimeInstaller {
         if (journal.schema !== 1 || !Array.isArray(journal.ownedPaths) || !Array.isArray(journal.stagingHashes) ||
             !journal.ownedPaths.every((path: string) => validPayloadPath(path)) ||
             !journal.stagingHashes.every((hash: string) => typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash))) {
-          throw new RuntimeChannelError('ohos_install_journal_invalid', '安装归属记录损坏，未按猜测的路径删除文件。');
+          throw new RuntimeChannelError('ohos_install_journal_invalid', 'The installation ownership record is corrupted; no files were deleted using guessed paths.');
         }
         journal.ownedPaths.forEach((path: string) => owned.add(path));
         journal.stagingHashes.forEach((hash: string) => staged.add(hash));
@@ -291,7 +291,7 @@ export class RuntimeInstaller {
               await this.storage.ensureDirectory(target.substring(0, target.lastIndexOf('/')));
               await this.storage.copyRawFile('dsh-runtime/files/' + file.path, staging, file);
               if (!await this.storage.matches(staging, file)) {
-                throw new RuntimeChannelError('ohos_checksum_failed', '随包运行时文件校验失败，安装未提交。');
+                throw new RuntimeChannelError('ohos_checksum_failed', 'Bundled runtime file verification failed; installation was not committed.');
               }
               await this.storage.rename(staging, target);
               renamed.add(file.sha256);
@@ -368,7 +368,7 @@ class ChildKeyStart {
   }
 }
 
-// Keys changed to `z.never()` in DSH 0.3.0-rc.1 across dsh-base / dsh-web-app rows.
+// Keys changed to `z.never()` in KH Go 0.3.0-rc.1 across dsh-base / dsh-web-app rows.
 const REMOVED_PATCH_KEYS: Map<string, Set<string>> = new Map<string, Set<string>>([
   ['agent-loop', new Set<string>(['agents'])],
   ['tools', new Set<string>(['mode', 'maxParallelSubCalls'])],
@@ -608,7 +608,7 @@ function migrateJsonProfilePatch(text: string): ProfilePatchMigrationResult | nu
   return new ProfilePatchMigrationResult(serialized, removed);
 }
 
-/** Strips DSH 0.2.x config keys rejected by DSH 0.3.0-rc.1 (`z.never()`) while keeping comments and `!!js`. */
+/** Strips KH Go 0.2.x config keys rejected by KH Go 0.3.0-rc.1 (`z.never()`) while keeping comments and `!!js`. */
 export function migrateLegacyProfilePatch(text: string): ProfilePatchMigrationResult {
   let mentionsTarget = false;
   REMOVED_PATCH_KEYS.forEach((_keys: Set<string>, id: string): void => {

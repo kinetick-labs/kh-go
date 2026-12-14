@@ -1,6 +1,6 @@
 part of 'chat_list.dart';
 
-/// 「跳到这一轮」 (a turn picked in 对话详情's trajectory) and the times a tap on
+/// "Jump to this turn" (a turn picked in Chat details' trajectory) and the times a tap on
 /// a message shows.
 ///
 /// A landing puts the prompt's row just under the header, its turn reading

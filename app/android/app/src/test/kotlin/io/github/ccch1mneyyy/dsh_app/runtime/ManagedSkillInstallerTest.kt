@@ -12,7 +12,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ManagedSkillInstallerTest {
-    private val skill = "---\n# dsh-go:managed\nname: dsh-go-ui\n---\n中文 🐳\n"
+    private val skill = "---\n# dsh-go:managed\nname: dsh-go-ui\n---\nChinese 🐳\n"
     private fun files(value: String = "value") = linkedMapOf("SKILL.md" to skill, "nested/data.txt" to value)
     private fun root() = Files.createTempDirectory("managed-skill-").toFile().apply { File(this, "root/.dsh").mkdirs() }
     private fun args(root: File, id: String = "one", files: Map<String, String> = files(), name: String = "dsh-go-ui") =
@@ -192,7 +192,7 @@ class ManagedSkillInstallerTest {
     }
 
     @Test fun utf8BudgetIsCheckedBeforeAnyFileIsCreated() = withRoot { root ->
-        val huge = request(root, files = files() + ("large" to "中".repeat(200000)))
+        val huge = request(root, files = files() + ("large" to "middle".repeat(200000)))
         assertEquals("invalid", ManagedSkillInstaller.install(root, huge) { true }.reason)
         assertFalse(dir(root).exists())
     }

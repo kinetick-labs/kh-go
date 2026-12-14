@@ -125,7 +125,7 @@ class RecordingNotifyChannel extends NotifyChannel {
   Future<void> cancel(String group, String key) async {}
 }
 
-/// DS Bot on 本机 through [transport].
+/// DS Bot on This device through [transport].
 List<Override> dsBotOverrides(FakeDsBotTransport transport, {NotifyChannel? notify, HostConnection? connection}) => [
   activeConnectionProvider.overrideWithValue(AsyncData(connection ?? fakeConnection)),
   dsBotApiFactoryProvider.overrideWithValue((_) => DsBotApi(transport)),
@@ -148,7 +148,7 @@ Map<String, Object?> sampleTeam({bool working = true, Map<String, Object?> quest
       {
         'id': 'm1',
         'name': 'Chief',
-        'role': '总管',
+        'role': 'Chief',
         'color': 'deepseek',
         'sessionId': 'm1c',
         'parts': ['m1'],
@@ -159,7 +159,7 @@ Map<String, Object?> sampleTeam({bool working = true, Map<String, Object?> quest
       {
         'id': 'b2',
         'name': 'Writer',
-        'role': '写手',
+        'role': 'Writer',
         'color': 'violet',
         'sessionId': 'b2',
         'model': 'deepseek/deepseek-v4-flash',
@@ -168,7 +168,7 @@ Map<String, Object?> sampleTeam({bool working = true, Map<String, Object?> quest
       {
         'id': 'b3',
         'name': 'Coder',
-        'role': '程序员',
+        'role': 'Coder',
         'avatar': {'imageRef': 'abc123'},
         'sessionId': 'b3',
         'model': 'deepseek/deepseek-v4-pro',
@@ -178,12 +178,12 @@ Map<String, Object?> sampleTeam({bool working = true, Map<String, Object?> quest
     'rooms': [
       {
         'id': 'r1',
-        'name': '发布会',
+        'name': 'Launch event',
         'members': ['m1', 'b2', 'b3'],
         'admin': 'm1',
         'mode': 'admin',
-        'notice': '周五前交初稿',
-        'preview': 'Writer：初稿写好了，放在 docs/launch.md',
+        'notice': 'Submit the first draft before Friday',
+        'preview': 'Writer: First draft is ready, placed in docs/launch.md',
         'parts': ['g1', 'g2', 'g3'],
         'createdAt': now - 1800000,
       },
@@ -213,7 +213,7 @@ Map<String, Object?> liveOf(Map<String, Object?> data, {List<Object?> approvals 
     'work': {
       'bots': working
           ? {
-              'm1': {'since': now - 40000, 'tool': 'bash', 'note': '运行测试'},
+              'm1': {'since': now - 40000, 'tool': 'bash', 'note': 'Run tests'},
             }
           : <String, Object?>{},
       'rooms': <String, Object?>{},
@@ -225,37 +225,37 @@ Map<String, Object?> liveOf(Map<String, Object?> data, {List<Object?> approvals 
 List<Object?> sampleChat() {
   final base = todayAt(14, 2).millisecondsSinceEpoch;
   return [
-    {'kind': 'user', 'text': '帮我看看发布会的准备进度', 'time': base},
+    {'kind': 'user', 'text': 'Check the launch event preparation progress for me', 'time': base},
     {
       'kind': 'bot',
       'text': '好的。我刚问过 Writer，初稿已经写好了，放在 `docs/launch.md`。\n\n还差两件事：\n\n1. 海报的文案\n2. 现场演示的脚本',
       'time': base + 60000,
     },
     {'kind': 'event', 'role': 'reply', 'botId': 'b2', 'name': 'Writer', 'time': base + 90000},
-    {'kind': 'bot', 'text': 'Writer 说海报文案今晚能给出。要我先把演示脚本交给 Coder 吗？', 'time': base + 120000},
+    {'kind': 'bot', 'text': 'Writer says the poster copy can be ready tonight. Do you want me to give the demo script to Coder first?', 'time': base + 120000},
   ];
 }
 
 List<Object?> sampleRoomItems() {
   final base = todayAt(15, 10).millisecondsSinceEpoch;
   return [
-    {'id': '1', 'kind': 'user', 'text': '周五的发布会，大家分一下工', 'time': base},
+    {'id': '1', 'kind': 'user', 'text': 'For Friday’s launch event, let’s divide the work', 'time': base},
     {
       'id': 'c1:0',
       'kind': 'bot',
       'botId': 'm1',
       'name': 'Chief',
-      'text': '@Writer 写初稿，@Coder 准备演示环境。',
+      'text': '@Writer write the first draft, @Coder prepare the demo environment.',
       'time': base + 30000,
     },
     {'id': 'c1:1', 'kind': 'event', 'event': 'working', 'botId': 'b2', 'name': 'Writer', 'time': base + 40000},
-    {'id': 'c1:2', 'kind': 'bot', 'botId': 'b2', 'name': 'Writer', 'text': '收到，我先列个提纲。', 'time': base + 50000},
+    {'id': 'c1:2', 'kind': 'bot', 'botId': 'b2', 'name': 'Writer', 'text': 'Got it. I will make an outline first.', 'time': base + 50000},
     {
       'id': 'c1:3',
       'kind': 'bot',
       'botId': 'b2',
       'name': 'Writer',
-      'text': '初稿写好了，放在 `docs/launch.md`。',
+      'text': 'First draft is ready, placed in `docs/launch.md`.',
       'time': base + 60000,
     },
     {'id': 'c1:4', 'kind': 'event', 'event': 'done', 'botId': 'b2', 'name': 'Writer', 'time': base + 70000},
@@ -264,11 +264,11 @@ List<Object?> sampleRoomItems() {
 
 Map<String, Object?> sampleMemory() => {
   'entries': [
-    {'scope': 'own', 'topic': null, 'text': '回复尽量简短，先说结论', 'added': '2026-10-20', 'by': 'user'},
-    {'scope': 'own', 'topic': null, 'text': '发布会定在周五下午三点', 'added': '2026-10-22'},
-    {'scope': 'team', 'topic': null, 'text': '代码放在 ~/work/launch', 'added': '2026-10-23'},
+    {'scope': 'own', 'topic': null, 'text': 'Keep replies as short as possible and state the conclusion first', 'added': '2026-10-20', 'by': 'user'},
+    {'scope': 'own', 'topic': null, 'text': 'The launch event is set for Friday at 3 p.m.', 'added': '2026-10-22'},
+    {'scope': 'team', 'topic': null, 'text': 'The code is in ~/work/launch', 'added': '2026-10-23'},
   ],
-  'summary': {'text': '喜欢简短的回复；发布会在周五下午。', 'at': 1},
+  'summary': {'text': 'Prefers short replies; the launch event is on Friday afternoon.', 'at': 1},
 };
 
 Map<String, Object?> sampleUsage() => {
@@ -313,7 +313,7 @@ const sampleApprovals = <Object?>[
     'botId': 'b2',
     'roomId': 'r1',
     'tool': 'bash',
-    'reason': '运行测试',
+    'reason': 'Run tests',
     'answerable': true,
   },
   {
@@ -322,7 +322,7 @@ const sampleApprovals = <Object?>[
     'botId': 'b3',
     'roomId': 'r1',
     'tool': 'bash',
-    'reason': '其他审批',
+    'reason': 'Other approvals',
     'answerable': false,
   },
 ];
@@ -330,7 +330,7 @@ const sampleApprovals = <Object?>[
 FakeDsBotTransport approvalTransport({bool readOnly = false}) {
   final data = sampleTeam(working: false);
   data.addAll(liveOf(data, approvals: sampleApprovals));
-  if (readOnly) data['readOnly'] = '另一个 DSH 正在使用这个团队';
+  if (readOnly) data['readOnly'] = 'Another DSH is using this team';
   final transport = FakeDsBotTransport(team: data);
   transport.handlers['state'] = (_) => data;
   transport.handlers['approval-answer'] = (_) => true;

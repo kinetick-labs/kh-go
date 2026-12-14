@@ -50,10 +50,10 @@ Future<void> _open(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          SheetHeader('弹层标题'),
+                          SheetHeader('Popup title'),
                           Padding(
                             padding: EdgeInsets.symmetric(horizontal: kSheetGutter),
-                            child: Text('说明文字'),
+                            child: Text('Description text'),
                           ),
                           SizedBox(height: 120),
                         ],
@@ -61,13 +61,13 @@ Future<void> _open(
                 ),
               ),
             ),
-            child: const Text('打开'),
+            child: const Text('Open'),
           ),
         ),
       ),
     ),
   );
-  await tester.tap(find.text('打开'));
+  await tester.tap(find.text('Open'));
   await tester.pumpAndSettle();
 }
 
@@ -82,16 +82,16 @@ void main() {
             final semantics = tester.ensureSemantics();
             await _open(tester, glass: glass, brightness: brightness, width: width, scale: scale);
             expect(find.byType(SheetDragHandle), findsOneWidget);
-            expect(find.byTooltip('关闭'), findsNothing);
+            expect(find.byTooltip('Close'), findsNothing);
             final bar = tester.getRect(find.byType(SheetTitleBar));
-            final title = tester.getRect(find.text('弹层标题'));
+            final title = tester.getRect(find.text('Popup title'));
             expect(title.left - bar.left, closeTo(20, 0.01));
             expect(bar.right - title.right, closeTo(20, 0.01));
             final handle = tester.getRect(find.byType(SheetDragHandle));
             expect(handle.height, greaterThanOrEqualTo(48));
             expect(handle.center.dx, closeTo(bar.center.dx, 0.01));
             final data = tester.getSemantics(find.byType(SheetDragHandle)).getSemanticsData();
-            expect(data.label, '关闭');
+            expect(data.label, 'Close');
             expect(data.hasAction(SemanticsAction.tap), isTrue);
             expect(data.hasAction(SemanticsAction.dismiss), isTrue);
             expect(tester.takeException(), isNull);
@@ -131,14 +131,14 @@ void main() {
     testWidgets('button policy has no handle and rejects drag/barrier, glass=$glass', (tester) async {
       await _open(tester, glass: glass, dismissal: SheetDismissal.button);
       expect(find.byType(SheetDragHandle), findsNothing);
-      expect(find.byTooltip('关闭'), findsOneWidget);
+      expect(find.byTooltip('Close'), findsOneWidget);
       await tester.tapAt(const Offset(195, 100));
       await tester.pumpAndSettle();
       expect(find.byType(SheetTitleBar), findsOneWidget);
       await tester.fling(find.byType(SheetTitleBar), const Offset(0, 240), 1500);
       await tester.pumpAndSettle();
       expect(find.byType(SheetTitleBar), findsOneWidget);
-      await tester.tap(find.byTooltip('关闭'));
+      await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       expect(find.byType(SheetTitleBar), findsNothing);
     });
@@ -147,7 +147,7 @@ void main() {
   testWidgets('fixed height defaults to the button policy without a caller edit', (tester) async {
     await _open(tester, heightFactor: 0.85);
     expect(find.byType(SheetDragHandle), findsNothing);
-    expect(find.byTooltip('关闭'), findsOneWidget);
+    expect(find.byTooltip('Close'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(SheetTitleBar), findsNothing);
@@ -156,7 +156,7 @@ void main() {
   testWidgets('an explicit drag policy can opt a sized draggable sheet in', (tester) async {
     await _open(tester, heightFactor: 0.6, dismissal: SheetDismissal.drag);
     expect(find.byType(SheetDragHandle), findsOneWidget);
-    expect(find.byTooltip('关闭'), findsNothing);
+    expect(find.byTooltip('Close'), findsNothing);
     await tester.fling(find.byType(SheetDragHandle), const Offset(0, 450), 1800);
     await tester.pumpAndSettle();
     expect(find.byType(SheetTitleBar), findsNothing);
@@ -166,7 +166,7 @@ void main() {
     testWidgets('explicit dismissal respects a PopScope: $dismissal', (tester) async {
       var blocked = 0;
       await _open(tester, dismissal: dismissal, canPop: false, onBlocked: () => blocked++);
-      await tester.tap(dismissal == SheetDismissal.drag ? find.byType(SheetDragHandle) : find.byTooltip('关闭'));
+      await tester.tap(dismissal == SheetDismissal.drag ? find.byType(SheetDragHandle) : find.byTooltip('Close'));
       await tester.pumpAndSettle();
       expect(blocked, 1);
       expect(find.byType(SheetTitleBar), findsOneWidget);
@@ -178,7 +178,7 @@ void main() {
   }
 
   testWidgets('button close goes through the real unsaved-edit confirmation', (tester) async {
-    final draft = TextEditingController(text: '未保存');
+    final draft = TextEditingController(text: 'Unsaved');
     addTearDown(draft.dispose);
     await _open(
       tester,
@@ -186,18 +186,18 @@ void main() {
       content: DiscardGuard(
         listenable: draft,
         isDirty: () => draft.text.isNotEmpty,
-        child: const Column(mainAxisSize: MainAxisSize.min, children: [SheetHeader('草稿'), SizedBox(height: 80)]),
+        child: const Column(mainAxisSize: MainAxisSize.min, children: [SheetHeader('Draft'), SizedBox(height: 80)]),
       ),
     );
-    await tester.tap(find.byTooltip('关闭'));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
-    await tester.tap(find.text('继续编辑'));
+    await tester.tap(find.text('Continue editing'));
     await tester.pumpAndSettle();
-    expect(find.text('草稿'), findsOneWidget);
-    await tester.tap(find.byTooltip('关闭'));
+    expect(find.text('Draft'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('放弃'));
+    await tester.tap(find.text('Discard'));
     await tester.pumpAndSettle();
     expect(find.byType(SheetTitleBar), findsNothing);
     expect(find.byType(AlertDialog), findsNothing);
@@ -214,35 +214,35 @@ void main() {
         content: DiscardGuard(
           listenable: draft,
           isDirty: () => draft.text.isNotEmpty,
-          child: const Column(mainAxisSize: MainAxisSize.min, children: [SheetHeader('草稿'), SizedBox(height: 80)]),
+          child: const Column(mainAxisSize: MainAxisSize.min, children: [SheetHeader('Draft'), SizedBox(height: 80)]),
         ),
       );
       return draft;
     }
 
-    testWidgets('a drag asks first, springs back on 继续编辑, closes on 放弃', (tester) async {
-      final draft = await openDraft(tester, '未保存');
+    testWidgets('a drag asks first, springs back on Continue editing, closes on Discard', (tester) async {
+      final draft = await openDraft(tester, 'Unsaved');
       final handle = find.byType(SheetDragHandle);
       final rest = tester.getTopLeft(handle);
       await tester.fling(handle, const Offset(0, 240), 1500);
       await tester.pumpAndSettle();
-      expect(find.text('放弃修改？'), findsOneWidget);
-      await tester.tap(find.text('继续编辑'));
+      expect(find.text('Discard changes?'), findsOneWidget);
+      await tester.tap(find.text('Continue editing'));
       await tester.pumpAndSettle();
-      expect(find.text('草稿'), findsOneWidget);
-      expect(draft.text, '未保存');
+      expect(find.text('Draft'), findsOneWidget);
+      expect(draft.text, 'Unsaved');
       expect(tester.getTopLeft(handle), rest);
       // From the content too, not only the handle.
-      await tester.fling(find.text('草稿'), const Offset(0, 240), 1500);
+      await tester.fling(find.text('Draft'), const Offset(0, 240), 1500);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('放弃'));
+      await tester.tap(find.text('Discard'));
       await tester.pumpAndSettle();
       expect(find.byType(SheetTitleBar), findsNothing);
       expect(find.byType(AlertDialog), findsNothing);
     });
 
     testWidgets('flicked back up, it brakes into place and never past it', (tester) async {
-      await openDraft(tester, '未保存', animations: true);
+      await openDraft(tester, 'Unsaved', animations: true);
       final handle = find.byType(SheetDragHandle);
       final rest = tester.getTopLeft(handle).dy;
       var time = Duration.zero;
@@ -267,7 +267,7 @@ void main() {
     });
 
     testWidgets('caught on its way back, it carries on from where it is', (tester) async {
-      await openDraft(tester, '未保存', animations: true);
+      await openDraft(tester, 'Unsaved', animations: true);
       final handle = find.byType(SheetDragHandle);
       final rest = tester.getTopLeft(handle).dy;
       final first = await tester.startGesture(tester.getCenter(handle));
@@ -317,23 +317,23 @@ void main() {
         root: (context) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SheetHeader('一级'),
+            const SheetHeader('Level 1'),
             TextButton(
-              onPressed: () => SheetNavigator.of(context).push((_) => const SheetHeader('二级')),
-              child: const Text('下一页'),
+              onPressed: () => SheetNavigator.of(context).push((_) => const SheetHeader('Level 2')),
+              child: const Text('Next page'),
             ),
           ],
         ),
       ),
     );
-    await tester.tap(find.text('下一页'));
+    await tester.tap(find.text('Next page'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('返回'), findsOneWidget);
-    expect(find.byTooltip('关闭'), findsNothing);
+    expect(find.byTooltip('Back'), findsOneWidget);
+    expect(find.byTooltip('Close'), findsNothing);
     expect(find.byType(SheetDragHandle), findsOneWidget);
-    await tester.tap(find.byTooltip('返回'));
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(find.text('一级'), findsOneWidget);
+    expect(find.text('Level 1'), findsOneWidget);
     await tester.tap(find.byType(SheetDragHandle));
     await tester.pumpAndSettle();
     expect(find.byType(SheetTitleBar), findsNothing);

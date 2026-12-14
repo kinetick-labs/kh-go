@@ -1,4 +1,4 @@
-// 「我的分享链接」: copy, delete with confirm + undo, empty state, row
+//  "My shared links": copy, delete with confirm + undo, empty state, row
 // geometry, and light / dark goldens. Regenerate the goldens with
 // `flutter test --update-goldens test/share_hosted/hosted_links_page_test.dart`.
 
@@ -40,10 +40,10 @@ HostedLink _link(String id, String title, {DateTime? expires, HostedTtl ttl = Ho
 );
 
 final _links = [
-  _link('M000000001', '修复登录按钮重复提交', expires: DateTime(2026, 11, 24, 9)),
-  _link('A000000002', '给周报写一个自动汇总脚本', expires: DateTime(2026, 10, 26, 9), ttl: HostedTtl.week),
-  _link('z000000003', '把 DeepSeek 装进口袋：一次完整的部署记录', ttl: HostedTtl.forever),
-  _link('A000000004', '旧的排查记录', expires: DateTime(2026, 10, 20, 9), ttl: HostedTtl.week),
+  _link('M000000001', 'Fix duplicate login button submissions', expires: DateTime(2026, 11, 24, 9)),
+  _link('A000000002', 'Write an automatic summary script for the weekly report', expires: DateTime(2026, 10, 26, 9), ttl: HostedTtl.week),
+  _link('z000000003', 'Putting DeepSeek in your pocket: a complete deployment record', ttl: HostedTtl.forever),
+  _link('A000000004', 'Old troubleshooting record', expires: DateTime(2026, 10, 20, 9), ttl: HostedTtl.week),
 ];
 
 Future<(FakeHost, MemoryStore)> _pump(
@@ -143,7 +143,7 @@ void main() {
     );
     await pumpFrames(tester, 6);
     expect(find.text(_links[1].title), findsOneWidget);
-    expect(find.textContaining('未保存'), findsOneWidget);
+    expect(find.textContaining('Unsaved'), findsOneWidget);
   });
   testWidgets('undo save failure restores the row and warns about restart instead of deleting', (tester) async {
     usePhoneView(tester);
@@ -176,12 +176,12 @@ void main() {
     expect(host.requests, isEmpty);
   });
   test('expiry wording', () {
-    expect(hostedExpiryText(_links[0], _now), '11 月 24 日到期');
-    expect(hostedExpiryText(_links[1], _now), '明天到期');
-    expect(hostedExpiryText(_links[2], _now), '永久有效');
-    expect(hostedExpiryText(_links[3], _now), '已过期');
-    expect(hostedExpiryText(_link('A000000005', 't', expires: DateTime(2026, 10, 25, 20)), _now), '今天到期');
-    expect(hostedExpiryText(_link('M000000006', 't', expires: DateTime(2027, 1, 3, 9)), _now), '2027 年 1 月 3 日到期');
+    expect(hostedExpiryText(_links[0], _now), 'Expires November 24');
+    expect(hostedExpiryText(_links[1], _now), 'Expires tomorrow');
+    expect(hostedExpiryText(_links[2], _now), 'Never expires');
+    expect(hostedExpiryText(_links[3], _now), 'Expired');
+    expect(hostedExpiryText(_link('A000000005', 't', expires: DateTime(2026, 10, 25, 20)), _now), 'Expires today');
+    expect(hostedExpiryText(_link('M000000006', 't', expires: DateTime(2027, 1, 3, 9)), _now), 'Expires on January 3, 2027');
   });
 
   test('expiry wording uses calendar dates and preserves expiry instants across daylight saving changes', () {
@@ -196,9 +196,9 @@ void main() {
     expect(at(3, 9, 0, 0).difference(at(3, 8, 0, 0)).inHours, 23);
     expect(at(11, 2, 0, 0).difference(at(11, 1, 0, 0)).inHours, 25);
     for (final (now, expires, expected) in [
-      (at(3, 8), at(3, 9), '明天到期'),
-      (at(3, 7), at(3, 9), '3 月 9 日到期'),
-      (at(11, 1), at(11, 2), '明天到期'),
+      (at(3, 8), at(3, 9), 'Expires tomorrow'),
+      (at(3, 7), at(3, 9), 'Expires March 9'),
+      (at(11, 1), at(11, 2), 'Expires tomorrow'),
     ]) {
       expect(expires.toLocal(), same(expires));
       expect(linkExpiryText(expires, now), expected, reason: '$now / $expires');
@@ -209,21 +209,21 @@ void main() {
     final later = tz.TZDateTime.from(DateTime.utc(2026, 11, 1, 6, 15), zone);
     expect(earlier.hour, 1);
     expect(later.hour, 1);
-    expect(linkExpiryText(later, earlier), '今天到期');
+    expect(linkExpiryText(later, earlier), 'Expires today');
     expect(_link('A000000007', 't', expires: later).isExpired(earlier), isFalse);
-    expect(linkExpiryText(earlier, later), '已过期');
+    expect(linkExpiryText(earlier, later), 'Expired');
     expect(_link('A000000008', 't', expires: earlier).isExpired(later), isTrue);
   });
 
   testWidgets('lists every link with its expiry', (tester) async {
     await _pump(tester);
-    expect(find.text('我的分享链接'), findsWidgets);
+    expect(find.text('My share link'), findsWidgets);
     for (final l in _links) {
       expect(find.text(l.title), findsOneWidget);
     }
-    expect(find.text('11 月 24 日到期'), findsOneWidget);
-    expect(find.text('永久有效'), findsOneWidget);
-    expect(find.text('已过期'), findsOneWidget);
+    expect(find.text('Expires November 24'), findsOneWidget);
+    expect(find.text('Never expires'), findsOneWidget);
+    expect(find.text('Expired'), findsOneWidget);
     // An expired link can't be copied, only removed.
     final copyExpired = tester.widget<IconButton>(find.byKey(const ValueKey('hosted-copy-A000000004')));
     expect(copyExpired.onPressed, isNull);
@@ -240,13 +240,13 @@ void main() {
     await tester.pump();
     expect(copied, _links[0].url);
     expect(copied, contains('#k='));
-    expect(find.text('已复制链接'), findsOneWidget);
+    expect(find.text('Link copied'), findsOneWidget);
   });
 
   testWidgets('copy rechecks expiry after the page stays open', (tester) async {
     var now = _now;
     final expires = now.add(const Duration(minutes: 1));
-    final link = _link('A000000005', '驻留后过期的链接', expires: expires, ttl: HostedTtl.week);
+    final link = _link('A000000005', 'Link that expires after being kept', expires: expires, ttl: HostedTtl.week);
     var clipboardWrites = 0;
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
@@ -275,19 +275,19 @@ void main() {
     final (host, store) = await _pump(tester);
     await tester.tap(find.byKey(const ValueKey('hosted-delete-M000000001')));
     await tester.pumpAndSettle();
-    expect(find.text('删除这个链接？'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, '取消'));
+    expect(find.text('Delete this link?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
     expect(find.text(_links[0].title), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('hosted-delete-M000000001')));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, '删除'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pump();
     await pumpFrames(tester, 3);
     expect(find.text(_links[0].title), findsNothing);
-    expect(find.text('已删除链接'), findsOneWidget);
-    await tester.tap(find.text('撤销'));
+    expect(find.text('Link deleted'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
     await pumpFrames(tester, 3);
     expect(find.text(_links[0].title), findsOneWidget);
     await tester.pump(HostedLinksController.undoWindow + const Duration(seconds: 1));
@@ -295,7 +295,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('hosted-delete-M000000001')));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, '删除'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pump();
     await tester.pump(HostedLinksController.undoWindow + const Duration(milliseconds: 50));
     await pumpFrames(tester, 3);
@@ -310,18 +310,18 @@ void main() {
     host.failWith = 503;
     await tester.tap(find.byKey(const ValueKey('hosted-delete-z000000003')));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, '删除'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pump();
     await tester.pump(HostedLinksController.undoWindow + const Duration(milliseconds: 50));
     await pumpFrames(tester, 3);
     expect(find.text(_links[2].title), findsOneWidget);
-    expect(find.text('没能删除，稍后再试'), findsOneWidget);
+    expect(find.text('Could not delete, try again later'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('empty', (tester) async {
     await _pump(tester, links: const []);
-    expect(find.text('还没有分享链接'), findsOneWidget);
+    expect(find.text('No share link yet'), findsOneWidget);
   });
 
   testWidgets('row geometry: buttons alike, last glyph on the text inset', (tester) async {

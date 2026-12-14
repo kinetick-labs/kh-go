@@ -108,7 +108,7 @@ void main() {
           },
           '5': <String, Object?>{
             'uid': 5,
-            'key': ['龙族', 'z'],
+            'key': ['Dragon Clan', 'z'],
             'content': 'cjk_and_single_char',
             'position': 0,
             'order': 50,
@@ -135,7 +135,7 @@ void main() {
         books: [book],
         messages: [
           WorldInfoMessage('old_only $filler'),
-          WorldInfoMessage('$filler seed 龙族 case_only'),
+          WorldInfoMessage('$filler seed Dragon Clan case_only'),
         ],
         personaDescription: 'persona_flag_only',
         maxContext: 10000,

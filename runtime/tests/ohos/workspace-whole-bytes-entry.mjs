@@ -14,9 +14,9 @@ if (isMainThread) {
   const fullBytes = Buffer.from(fullHex, 'hex');
   const names = ['physical-cap-11', 'physical-cap-10', 'logical-cap-11', 'logical-cap-10'];
   const report = { schema: 1, started: new Date().toISOString(),
-    scope: 'Actual DSH bin/sole OH preload; real in-memory SessionStore/Session, registered workspaceFileScope resolver, WorkspaceFiles/SandboxedFileSystem/LocalFileSystem. Direct component API calls, not HTTP/RPC or Flutter. Production ETS chooser/plugin bodies with explicit SDK/Preferences and Native host fixtures. Four ordinary owned 11-byte reads; no range, codec, model, network, cancellation or permission scenario.',
+    scope: 'Actual KH Go bin/sole OH preload; real in-memory SessionStore/Session, registered workspaceFileScope resolver, WorkspaceFiles/SandboxedFileSystem/LocalFileSystem. Direct component API calls, not HTTP/RPC or Flutter. Production ETS chooser/plugin bodies with explicit SDK/Preferences and Native host fixtures. Four ordinary owned 11-byte reads; no range, codec, model, network, cancellation or permission scenario.',
     node: { version: process.version, platform: process.platform, architecture: process.arch },
-    fixture: { filename, text: 'AB中文CD\n', bytes: 11, hex: fullHex, mode: 0o600 },
+    fixture: { filename, text: 'ABChineseCD\n', bytes: 11, hex: fullHex, mode: 0o600 },
     cases: names.map((name, index) => ({ name, logical: index >= 2, maxFileBytes: index % 2 ? 10 : 11,
       status: 'BLOCKED_NOT_RUN', targetEntered: false, contractPassed: false, diagnosticVerified: false })),
     modules: [], cleanupErrors: [], privateStatObserved: false, newRuntimeGenerated: false, runtimeVersion: null };
@@ -67,7 +67,7 @@ if (isMainThread) {
     isDSHRemoteError: true,
     cause: fsError('FS_TOO_LARGE', `cannot read "${path}": 11 bytes exceeds the ${limit}-byte limit`) });
   try {
-    assert.equal(fullBytes.length, 11); assert.equal(fullBytes.toString('utf8'), 'AB中文CD\n');
+    assert.equal(fullBytes.length, 11); assert.equal(fullBytes.toString('utf8'), 'ABChineseCD\n');
     assert.equal(process.argv[1], join(config.payload, 'node_modules/@deepseek-ai/dsh/lib/bin.js'));
     assert.equal(process.platform, 'openharmony');
     report.hostWorkspacesBefore = await hostRoot(); assert.equal(report.hostWorkspacesBefore.exists, false);

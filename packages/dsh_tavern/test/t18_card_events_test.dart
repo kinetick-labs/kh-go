@@ -107,7 +107,7 @@ void main() {
     final room = 1024 * 1024 - utf8.encode(jsonEncode(raw)).length;
     raw['note'] = _repeat('x', room);
     expect(CardEventDefinition.parse(raw).executable, isTrue);
-    raw['note'] = '${raw['note']}界';
+    raw['note'] = '${raw['note']}boundary';
     expect(_codes(CardEventDefinition.parse(raw).issues), contains('card_events_size'));
     final rules = [for (var i = 0; i < 256; i++) _handler('h$i')];
     expect(_definition(rules).handlerIds.length, 256);
@@ -168,7 +168,7 @@ void main() {
   test('unknown metadata and source JSON are detached and preserved', () {
     final raw = <String, Object?>{
       'v': 1,
-      'annotation': {'language': '中'},
+      'annotation': {'language': 'middle'},
       'rules': [
         {
           ..._handler('h', actions: [_notice()]),
@@ -465,7 +465,7 @@ void main() {
     ]);
   });
 
-  test('effectsOnly reads a detached actual DSH guard but cannot create a state session', () {
+  test('effectsOnly reads a detached actual KH Go guard but cannot create a state session', () {
     final definition = _definition([
       _handler(
         'read',
@@ -527,8 +527,8 @@ void main() {
       [const CardEventProposal(eventId: 'x', runId: '', name: 'signal', data: '')],
       [_proposal('x'), const CardEventProposal(eventId: 'y', runId: 'other', name: 'signal', data: '')],
       [_proposal('x', '')],
-      [_proposal('x', _repeat('界', 342))],
-      [_proposal('x', 'signal', _repeat('界', 5462))],
+      [_proposal('x', _repeat('world', 342))],
+      [_proposal('x', 'signal', _repeat('world', 5462))],
       [for (var i = 0; i < 33; i++) _proposal('e$i')],
       [for (var i = 0; i < 16; i++) _proposal('e$i', 'signal', _repeat('x', 16 * 1024))],
     ];
@@ -1035,7 +1035,7 @@ void main() {
     expect(accepted.effects, hasLength(1));
     expect(utf8.encode(jsonEncode(accepted.effects.single)).length, 256 * 1024);
     final tooLarge = _definition([
-      _handler('h', actions: [_notice('${_repeat('x', room)}界')]),
+      _handler('h', actions: [_notice('${_repeat('x', room)}realm')]),
     ]);
     final rejected = settleCardEventsEffectsOnly(_invocation(tooLarge));
     expect(rejected.effects, isEmpty);
@@ -1048,7 +1048,7 @@ void main() {
       _handler(
         'h',
         actions: [
-          {'type': 'unlock', 'kind': 'ending', 'id': 'ending-one', 'title': '结局'},
+          {'type': 'unlock', 'kind': 'ending', 'id': 'ending-one', 'title': 'Ending'},
           {'type': 'prompt', 'text': '{{literal}}'},
         ],
       ),

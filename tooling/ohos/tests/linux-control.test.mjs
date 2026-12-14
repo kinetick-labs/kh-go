@@ -85,7 +85,7 @@ test('enable is accepted asynchronously, and run preserves the supplied identity
     const accepted = JSON.parse(await client.setEnabled(fixture.url, 'test-only-token', true));
     assert.equal(accepted.state, 'installing'); assert.equal(accepted.admission, false);
     const request = { v: 1, instanceId: 'service-930', attemptId: 'attempt-930', action: 'runPrivateGuest',
-      requestId: 7, argv: ['python3', '-c', 'print("中文")'], cwd: '/workspace', env: { TEST_VALUE: 'a b' }, stdin: 'input\n' };
+      requestId: 7, argv: ['python3', '-c', 'print("Chinese")'], cwd: '/workspace', env: { TEST_VALUE: 'a b' }, stdin: 'input\n' };
     await client.runPrivateGuest(fixture.url, 'test-only-token', request);
     assert.deepEqual(fixture.observed.at(-1).body, request);
     assert.deepEqual(fixture.observed.find(row => row.body?.action === 'setEnabled').body,
@@ -291,7 +291,7 @@ test('proxy response rejects configuration strings, invalid revisions and contra
   }
 });
 
-test('重新安装 Linux: discardRetained sends the current identity, waits for the deletion and keeps refusal codes', async () => {
+test('Reinstall Linux: discardRetained sends the current identity, waits for the deletion and keeps refusal codes', async () => {
   let discards = 0;
   const control = new NodeLinuxControl({ hostPaths: { directory: directory + '/linux-tools', nativeLibraryDirectory: '/trusted/native' } }, {
     async loadModule() { return { async discardLinuxInstallation(input) {

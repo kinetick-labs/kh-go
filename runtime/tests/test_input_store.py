@@ -142,7 +142,7 @@ class InputStoreTest(unittest.TestCase):
         obj = original(source.read_bytes(), [source.as_uri()], size=source.stat().st_size)
         result = store.collect_objects([obj], self.cas)
         self.assertFalse(result["errors"])
-        self.assertIn("自留回落不可用", result["self_mirror"])
+        self.assertIn("Self-hosted fallback unavailable", result["self_mirror"])
         self.assertEqual(result["collected"], 1)
         self.assertEqual((self.cas / obj["key"]).read_bytes(), source.read_bytes())
         self.assertEqual([path.name for path in self.cas.iterdir()], [obj["key"]])

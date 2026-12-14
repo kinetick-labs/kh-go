@@ -9,54 +9,54 @@ import 'package:flutter/foundation.dart';
 
 /// A faces the stage knows (`emotions` in app/assets/companion/stage.js).
 const _emotions = {
-  '平静': 'calm',
+  'peaceful': 'calm',
   'calm': 'calm',
-  '开心': 'happy',
-  '高兴': 'happy',
+  'joyful': 'happy',
+  'glad': 'happy',
   'happy': 'happy',
-  '害羞': 'shy',
-  '脸红': 'shy',
+  'bashful': 'shy',
+  'blushing': 'shy',
   'shy': 'shy',
-  '难过': 'sad',
-  '伤心': 'sad',
+  'sorrowful': 'sad',
+  'heartbroken': 'sad',
   'sad': 'sad',
-  '生气': 'angry',
-  '黑脸': 'angry',
+  'furious': 'angry',
+  'sullen': 'angry',
   'angry': 'angry',
-  '惊讶': 'surprised',
+  'astonished': 'surprised',
   'surprised': 'surprised',
-  '疑惑': 'confused',
-  '困惑': 'confused',
+  'puzzled': 'confused',
+  'baffled': 'confused',
   'confused': 'confused',
-  '得意': 'smug',
+  'proud': 'smug',
   'smug': 'smug',
-  '困': 'sleepy',
-  '犯困': 'sleepy',
+  'drowsy': 'sleepy',
+  'tired': 'sleepy',
   'sleepy': 'sleepy',
-  '担心': 'worried',
+  'anxious': 'worried',
   'worried': 'worried',
 };
 
-/// The stage face for one of her built-in English or Chinese emotion names.
+/// The stage face for one of her built-in emotion names.
 String? companionEmotionName(String name) => _emotions[name] ?? _emotions[name.toLowerCase()];
 
 const _actions = {
-  '点头': 'nod',
+  'agrees': 'nod',
   'nod': 'nod',
-  '摇头': 'shake',
+  'denies': 'shake',
   'shake': 'shake',
-  '歪头': 'tilt',
+  'curious': 'tilt',
   'tilt': 'tilt',
-  '抬头': 'lookUp',
+  'looks-up': 'lookUp',
   'lookUp': 'lookUp',
-  '低头': 'duck',
+  'looks-down': 'duck',
   'duck': 'duck',
-  '挥手': 'wave',
+  'greets': 'wave',
   'wave': 'wave',
-  '跳一下': 'hop',
-  '蹦': 'hop',
+  'jumps': 'hop',
+  'bounces': 'hop',
   'hop': 'hop',
-  '摇尾巴': 'tail',
+  'wags': 'tail',
   'tail': 'tail',
 };
 
@@ -251,7 +251,7 @@ class CompanionReplyStream {
     cursor = m.end;
     final kind = m[1]!.toLowerCase();
     final name = m[2]!;
-    if (kind == '表情' || kind == 'emotion') {
+    if (kind == 'x' || kind == 'emotion') {
       final hers = companionEmotionName(name);
       final own = hers == null ? _own(emotions, name) : null;
       if (hers != null) marks.add(CompanionMark(CompanionMarkKind.emotion, hers));
@@ -342,7 +342,7 @@ String? companionAside({DateTime? now, List<String> notes = const []}) {
   return parts.isEmpty ? null : '〔${parts.join('，')}〕';
 }
 
-const _weekday = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+const _weekday = ['x', 'x', 'x', 'x', 'x', 'x', 'x'];
 
 /// The aside line [companionAside] writes: it always starts with the date.
 final _asideLine = RegExp(r'^〔\d{1,2}月\d{1,2}日 周[一二三四五六日] \d{2}:\d{2}[^\n]*〕$');

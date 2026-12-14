@@ -10,12 +10,12 @@ import XCTest
 /// claimed. These UIKit tests must fail if no usable UI exists.
 @MainActor
 final class IOSPhoneTaskConsentTests: XCTestCase {
-  private static let grantTitle = "允许 AI 操控这台手机？"
-  private static let grantButton = "允许 30 分钟"
-  private static let denyButton = "拒绝"
+  private static let grantTitle = "Allow AI to control this phone?"
+  private static let grantButton = "Allow for 30 minutes"
+  private static let denyButton = "Reject"
   private static let clipboardTitle = "准备本次非 ASCII 粘贴？"
-  private static let clipboardButton = "准备剪贴板"
-  private static let clipboardDeny = "取消输入"
+  private static let clipboardButton = "Prepare clipboard"
+  private static let clipboardDeny = "Cancel input"
 
   private enum FixtureFailure: Error {
     case unavailableUI
@@ -58,7 +58,7 @@ final class IOSPhoneTaskConsentTests: XCTestCase {
           allowed = await fixture.consent.prepareClipboard(request, current: { fixture.state.isCurrent() })
         } else {
           allowed = await fixture.consent.approve(request,
-            detail: "合成测试：本次只检查确认状态，不执行实际手机动作。",
+            detail: "Synthesis test: this run only checks confirmation state and does not perform actual phone actions.",
             needsTarget: false, current: { fixture.state.isCurrent() })
         }
         answer = allowed
@@ -168,7 +168,7 @@ final class IOSPhoneTaskConsentTests: XCTestCase {
 
   private func request(run: String = "synthetic-consent-run",
                        session: String = "synthetic-consent-session", clipboard: Bool = false) throws -> Runner.IOSPhoneRequest {
-    let params = clipboard ? "{\"screen\":\"s1\",\"id\":1,\"text\":\"合成输入\"}" : "{}"
+    let params = clipboard ? "{\"screen\":\"s1\",\"id\":1,\"text\":\"Composed input\"}" : "{}"
     let envelope: [String: Any] = [
       "v": 1, "runId": run, "id": UUID().uuidString,
       "owner": ["sessionId": session, "callId": UUID().uuidString],

@@ -84,7 +84,7 @@ void main() {
         sessionId: origin['sourceSessionId']! as String,
         role: 'user',
         scope: 'real',
-        text: '整理选定目录昨天改的笔记，在这里时继续，原文件不动。',
+        text: 'Organize notes changed yesterday in the selected directory; continue while here and leave original files untouched.',
         saidAtUtc: now,
         offsetMinutes: 0,
         offsetSeconds: 0,
@@ -189,7 +189,7 @@ void main() {
       'runnerReceiptSeq': 3,
       'state': 'waiting',
       'waitReason': 'approval',
-      'label': '本人原话🙂',
+      'label': 'My exact words🙂',
     };
     final second = <String, Object?>{...first, 'runnerReceiptSeq': 4, 'state': 'running', 'waitReason': null};
     final seen = <Map<String, Object?>>[];
@@ -313,15 +313,15 @@ void main() {
     expect(capability.hostStoreId, 'original-store');
     respond = (request, body) {
       expect(request.headers.value(HttpHeaders.cookieHeader), 'dsh-auth-test=fixture-cookie');
-      expect(body, {'v': 1, 'hostStoreId': 'original-store', 'path': '/实际目录/笔记🙂'});
+      expect(body, {'v': 1, 'hostStoreId': 'original-store', 'path': '/actual-directory/notes🙂'});
       return _json(request, {
         'v': 1,
         'hostStoreId': 'original-store',
         'folderRef': 'durable-directory',
-        'displayPath': '/实际目录/笔记🙂',
+        'displayPath': '/actual-directory/notes🙂',
       });
     };
-    final directory = await client.bindCompanionNotesDirectory(capability, '/实际目录/笔记🙂');
+    final directory = await client.bindCompanionNotesDirectory(capability, '/actual-directory/notes🙂');
     expect(directory['folderRef'], 'durable-directory');
     final package = <String, Object?>{
       'v': 1,
@@ -340,7 +340,7 @@ void main() {
         'timeZone': 'Asia/Shanghai',
         'dateBy': 'modified',
         'outputDirRef': directory['folderRef'],
-        'outputName': '今日待办.md',
+        'outputName': 'TodayTodo.md',
         'writeMode': 'createNew',
       },
     };
@@ -440,7 +440,7 @@ void main() {
         'artifactId': 'file-1',
         'status': status,
         'mediaType': 'text/markdown',
-        'content': status == 'available' ? '# 已核待办🙂' : null,
+        'content': status == 'available' ? '# Checked todo🙂' : null,
         'reason': status == 'available' ? null : 'observed-$status',
       });
       final artifact = await client.readCompanionHostArtifact(
@@ -450,7 +450,7 @@ void main() {
         artifactId: 'file-1',
       );
       expect(artifact['status'], status);
-      expect(artifact['content'], status == 'available' ? '# 已核待办🙂' : isNull);
+      expect(artifact['content'], status == 'available' ? '# Checked todo🙂' : isNull);
       expect(requests.single.method, 'GET');
       expect(requests.single.uri.path, '$_path/task-1/artifacts/file-1');
       expect(requests.single.uri.queryParameters, {'hostStoreId': 'original-store'});
@@ -466,7 +466,7 @@ void main() {
       'artifactId': 'file-1',
       'status': 'available',
       'mediaType': 'text/plain',
-      'content': '别的任务',
+      'content': 'Another task',
       'reason': null,
     });
     await expectLater(

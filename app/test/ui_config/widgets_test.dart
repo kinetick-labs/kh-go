@@ -17,19 +17,7 @@ import 'support.dart';
 
 const _ssh = HostRef.ssh('pc');
 
-const _sample = '''
-{
-  "version": 1,
-  "theme": { "mode": "dark", "accentPreset": "daiqing" },
-  "density": "cozy",
-  "hide": ["turnFooter", "everything"],
-  "composer": { "quickActions": [
-    { "label": "总结", "action": { "type": "send", "text": "总结上面的对话" } },
-    { "label": "链接", "action": { "type": "link", "url": "http://example.com" } },
-    { "label": "超过十个字的标签啊啊啊", "action": { "type": "send", "text": "x" } }
-  ] }
-}
-''';
+const _sample = '''{ ”version”: 1, ”theme”: { ”mode”: ”dark”, ”accentPreset”: ”daiqing” }, ”density”: ”cozy”, ”hide”: [”turnFooter”, ”everything”], ”composer”: { ”quickActions”: [ { ”label”: ”Summarize”, ”action”: { ”type”: ”send”, ”text”: ”Summarize the conversation above” } }, { ”label”: ”Link”, ”action”: { ”type”: ”link”, ”url”: ”http://example.com” } }, { ”label”: ”A label over ten characters, ah ah ah”, ”action”: { ”type”: ”send”, ”text”: ”x” } } ] } }''';
 
 /// A settings card the way a settings page uses the pieces: a switch row greyed out
 /// with the tag before its control, and the status row.
@@ -44,15 +32,15 @@ class _Page extends ConsumerWidget {
         padding: const EdgeInsets.only(top: 80),
         children: [
           SettingsSection(
-            title: '外观',
+            title: 'Appearance',
             children: [
               SettingsTile(
-                title: '深色模式',
+                title: 'Dark mode',
                 tinted: false,
                 value: const FromUiJsonBadge(UiSettingKey.themeMode),
                 trailing: Switch(value: true, onChanged: locked ? null : (_) {}),
               ),
-              const SettingsTile(title: '紧凑排列', tinted: false, value: FromUiJsonBadge(UiSettingKey.density)),
+              const SettingsTile(title: 'Compact layout', tinted: false, value: FromUiJsonBadge(UiSettingKey.density)),
               const UiConfigStatusTile(),
             ],
           ),
@@ -109,13 +97,13 @@ void main() {
     await pumpPage(tester, source);
     expect(find.text(fromUiJsonLabel), findsNWidgets(2));
     expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull, reason: 'greyed out while ui.json decides');
-    expect(find.widgetWithText(SettingsTile, '已应用 2 项'), findsOneWidget);
+    expect(find.widgetWithText(SettingsTile, '2 applied'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('from-ui-json-theme.mode')));
     await tester.pumpAndSettle();
     expect(find.text('/theme/mode'), findsOneWidget);
-    expect(find.text('外观模式'), findsOneWidget);
-    expect(find.text('深色'), findsOneWidget);
+    expect(find.text('Appearance mode'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('ui-json-restore-default')));
     await tester.pumpAndSettle();
 
@@ -130,22 +118,22 @@ void main() {
   testWidgets('the row counts what did not apply; its sheet lists each with its pointer', (tester) async {
     final source = FakeUiSource()..text(_sample);
     await pumpPage(tester, source);
-    expect(find.widgetWithText(SettingsTile, '3 处没生效'), findsOneWidget);
+    expect(find.widgetWithText(SettingsTile, '3 didn’t take effect'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('ui-config-status')));
     await tester.pumpAndSettle();
     expect(find.byType(UiConfigIssuesSheet), findsOneWidget);
-    expect(find.text('ui.json · 已应用 4 项 · 3 处没生效'), findsOneWidget);
-    expect(find.text('没生效'), findsOneWidget);
-    expect(find.text('提示'), findsOneWidget);
+    expect(find.text('ui.json · 4 applied · 3 didn’t take effect'), findsOneWidget);
+    expect(find.text('Didn’t take effect'), findsOneWidget);
+    expect(find.text('Notice'), findsOneWidget);
     expect(find.text('/composer/quickActions/1/action/url'), findsOneWidget);
-    expect(find.text('只支持 https 链接'), findsOneWidget);
+    expect(find.text('Only https links are supported'), findsOneWidget);
 
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
       if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
       return null;
     });
-    await tester.tap(find.byTooltip('复制'));
+    await tester.tap(find.byTooltip('Copy'));
     await tester.pumpAndSettle();
     expect(copied, contains('/density：不支持的值「cozy」'));
     expect(copied!.split('\n'), hasLength(4));
@@ -156,11 +144,11 @@ void main() {
     await pumpPage(tester, source);
     source.text('{"version": 1, "density": "compact",}');
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(SettingsTile, '没有生效'), findsOneWidget);
+    expect(find.widgetWithText(SettingsTile, 'Didn’t take effect'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('ui-config-status')));
     await tester.pumpAndSettle();
-    expect(find.text('ui.json · 未生效，沿用上次配置'), findsOneWidget);
-    expect(find.text('第 1 行第 36 列：多余的逗号'), findsOneWidget);
+    expect(find.text('ui.json · Not applied, keeping the previous config'), findsOneWidget);
+    expect(find.text('Line 1, column 36: extra comma'), findsOneWidget);
   });
 
   testWidgets('a remote host without the skill offers to install it, after a confirmation', (tester) async {
@@ -177,10 +165,10 @@ void main() {
         ),
       ],
     );
-    expect(find.widgetWithText(SettingsTile, '未安装技能'), findsOneWidget);
+    expect(find.widgetWithText(SettingsTile, 'No skills installed'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('ui-config-status')));
     await tester.pumpAndSettle();
-    expect(find.text('安装界面技能'), findsOneWidget);
+    expect(find.text('Install a UI skill'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('ui-skill-install')));
     await tester.pumpAndSettle();
     expect(installer.installs.single.$1, _ssh);

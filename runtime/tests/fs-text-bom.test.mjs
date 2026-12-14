@@ -30,12 +30,12 @@ const hunk = (oldLines, newLines) => [{ lineNumber: 1, oldLines, newLines, isEnd
 const bytes = (actual, expected) => assert.deepEqual(actual, Buffer.from(expected, 'utf8'));
 
 for (const newline of ['\n', '\r\n']) test(`literal edit keeps a UTF-8 BOM with ${JSON.stringify(newline)}`, async t => {
-  const f = await fixture(t, bom + `alpha${newline}中文🙂${newline}`);
-  assert.equal(await f.fs.readText(f.target), `alpha${newline}中文🙂${newline}`);
+  const f = await fixture(t, bom + `alpha${newline}Chinese🙂${newline}`);
+  assert.equal(await f.fs.readText(f.target), `alpha${newline}Chinese🙂${newline}`);
   const result = await f.fs.editText(f.target, { oldString: 'alpha', newString: 'beta', replaceAll: false }, f.expected);
-  bytes(await f.read(), bom + `beta${newline}中文🙂${newline}`);
-  assert.equal(result.before, 'alpha\n中文🙂\n');
-  assert.equal(result.after, 'beta\n中文🙂\n');
+  bytes(await f.read(), bom + `beta${newline}Chinese🙂${newline}`);
+  assert.equal(result.before, 'alpha\nChinese🙂\n');
+  assert.equal(result.after, 'beta\nChinese🙂\n');
   assert.equal(result.version, (await f.fs.stat(f.target)).version);
 });
 
@@ -69,40 +69,40 @@ test('explicitly inserted FEFF content is not deduplicated against the BOM', asy
 });
 
 test('plain UTF-8 keeps no marker and preserves an interior FEFF', async t => {
-  const f = await fixture(t, 'alpha\r\n中' + bom + '文\r\n');
+  const f = await fixture(t, 'alpha\r\nChinese' + bom + 'Text\r\n');
   const result = await f.fs.editText(f.target, { oldString: 'alpha', newString: 'beta', replaceAll: false }, f.expected);
-  bytes(await f.read(), 'beta\r\n中' + bom + '文\r\n');
-  assert.equal(result.after, 'beta\n中' + bom + '文\n');
+  bytes(await f.read(), 'beta\r\nChinese' + bom + 'Text\r\n');
+  assert.equal(result.after, 'beta\nChinese' + bom + 'Text\n');
 });
 
 for (const newline of ['\n', '\r\n']) test(`patch first logical line keeps BOM and ${JSON.stringify(newline)}`, async t => {
-  const f = await fixture(t, bom + `alpha${newline}中文🙂${newline}`);
+  const f = await fixture(t, bom + `alpha${newline}Chinese🙂${newline}`);
   const result = await f.fs.patchText(f.target, hunk(['alpha'], ['beta']), f.expected);
-  bytes(await f.read(), bom + `beta${newline}中文🙂${newline}`);
-  assert.equal(result.before, 'alpha\n中文🙂\n');
-  assert.equal(result.after, 'beta\n中文🙂\n');
+  bytes(await f.read(), bom + `beta${newline}Chinese🙂${newline}`);
+  assert.equal(result.before, 'alpha\nChinese🙂\n');
+  assert.equal(result.after, 'beta\nChinese🙂\n');
 });
 
 test('patch a BOM-only file through the empty logical text', async t => {
   const f = await fixture(t, bom);
-  const result = await f.fs.patchText(f.target, hunk([], ['中文🙂']), f.expected);
-  bytes(await f.read(), bom + '中文🙂\n');
+  const result = await f.fs.patchText(f.target, hunk([], ['Chinese🙂']), f.expected);
+  bytes(await f.read(), bom + 'Chinese🙂\n');
   assert.equal(result.before, '');
-  assert.equal(result.after, '中文🙂\n');
+  assert.equal(result.after, 'Chinese🙂\n');
 });
 
 for (const patched of [false, true]) test(`move ${patched ? 'with hunks' : 'without hunks'} preserves the source BOM`, async t => {
-  const f = await fixture(t, bom + 'alpha\r\n中文🙂\r\n');
+  const f = await fixture(t, bom + 'alpha\r\nChinese🙂\r\n');
   const destination = await f.fs.resolve('destination.txt');
   const result = await f.fs.moveFile(f.target, destination, {
     expectedSource: f.expected, expectedDestination: { kind: 'createIfAbsent' },
     ...(patched ? { hunks: hunk(['alpha'], ['beta']) } : {}),
   });
-  bytes(await readFile(destination.targetKey), bom + `${patched ? 'beta' : 'alpha'}\r\n中文🙂\r\n`);
+  bytes(await readFile(destination.targetKey), bom + `${patched ? 'beta' : 'alpha'}\r\nChinese🙂\r\n`);
   assert.equal(result.sourceDeleted, true);
   await assert.rejects(f.read(), { code: 'ENOENT' });
-  assert.equal(result.sourceBefore, 'alpha\n中文🙂\n');
-  assert.equal(result.destination.after, `${patched ? 'beta' : 'alpha'}\n中文🙂\n`);
+  assert.equal(result.sourceBefore, 'alpha\nChinese🙂\n');
+  assert.equal(result.destination.after, `${patched ? 'beta' : 'alpha'}\nChinese🙂\n`);
 });
 
 test('move a plain source over a marked destination does not inherit its BOM', async t => {

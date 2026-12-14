@@ -128,7 +128,7 @@ void main() {
     await voice.cancel();
   });
 
-  testWidgets('nothing to fall back to offers 更换 (voice settings)', (tester) async {
+  testWidgets('nothing to fall back to offers Change (voice settings)', (tester) async {
     final client = DshClient.withCarrier(
       FakeRpcCarrier({'speech/catalog': (_) => readySpeechCatalog(phase: 'unprepared')}),
     );
@@ -142,7 +142,7 @@ void main() {
     await settleVoice(tester);
     expect(voice.phase, VoicePhase.idle);
     expect(messages.single.change, isTrue);
-    expect(messages.single.text, contains('语音模型'));
+    expect(messages.single.text, contains('Speech model'));
   });
 
   testWidgets('voice model mode without a model says to download it', (tester) async {
@@ -157,7 +157,7 @@ void main() {
     await settleVoice(tester);
     expect(bridge.calls, isNot(contains('recognizer')));
     expect(messages.single.change, isTrue);
-    expect(messages.single.text, '请先在语音设置里下载语音模型');
+    expect(messages.single.text, 'Please download the speech model in voice settings first');
   });
   testWidgets('pet fallback pins the offline provider despite a cloud default', (tester) async {
     final catalog = readySpeechCatalog();

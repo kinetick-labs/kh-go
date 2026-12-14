@@ -2,33 +2,33 @@
   "spec": "chara_card_v3",
   "spec_version": "3.0",
   "unknown_root": {
-    "exactText": " {\"不解释\":true} \r\n\t",
+    "exactText": " {\"noExplanation\":true} \r\n\t",
     "unknownNumber": 17
   },
   "data": {
-    "name": "知更",
-    "nickname": "小知",
-    "description": "守着灯塔的人。",
-    "personality": "安静",
-    "scenario": "岛屿",
-    "first_mes": "{{user}}，你来啦。",
+    "name": "Robin",
+    "nickname": "Little Robin",
+    "description": "The one who keeps the lighthouse.",
+    "personality": "Quiet",
+    "scenario": "Island",
+    "first_mes": "{{user}}, you're here.",
     "alternate_greetings": [
-      "来坐一会儿？"
+      "Come sit for a while?"
     ],
     "group_only_greetings": [
-      "大家好。"
+      "Hello, everyone."
     ],
     "mes_example": "",
-    "system_prompt": "{{original}}\n保持角色。",
+    "system_prompt": "{{original}}\nStay in character.",
     "post_history_instructions": "",
     "creator_notes": "English fallback",
     "creator_notes_multilingual": {
       "en": "English note",
-      "zh": "中文说明"
+      "zh": "Chinese note"
     },
     "tags": [
       "fixture",
-      "中文"
+      "Chinese"
     ],
     "creator": "dsh_tavern tests",
     "character_version": "1",
@@ -47,20 +47,20 @@
       }
     },
     "character_book": {
-      "name": "灯塔设定",
+      "name": "Lighthouse setting",
       "extensions": {},
       "entries": [
         {
           "keys": [
-            "灯塔"
+            "lighthouse"
           ],
-          "content": "@@depth 2\r\n@@@unknown x\r\n世界书正文\n第二行",
+          "content": "@@depth 2\r\n@@@unknown x\r\nWorld book body\nSecond line",
           "enabled": true,
           "insertion_order": 100,
           "use_regex": false,
           "extensions": {
             "unknown": {
-              "nested": "保留"
+              "nested": "preserve"
             }
           }
         }

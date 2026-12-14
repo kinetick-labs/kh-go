@@ -7,7 +7,7 @@ A dsh-go native plugin example: two capsules above the composer and two items in
 | Where | Item | Does | How |
 |---|---|---|---|
 | Capsule | Summarize | Puts "Summarize the conversation above and list three key points." into the composer | A static `effect` in the manifest; the app runs it, no host code |
-| Capsule | To English | Translates the clipboard with your default DSH model and puts the English into the composer | invoke → **deferred result**: shows "Translating", inserts the translation up to 60 s later; on a host without a model service it inserts a translation request instead |
+| Capsule | To English | Translates the clipboard with your default KH Go model and puts the English into the composer | invoke → **deferred result**: shows "Translating", inserts the translation up to 60 s later; on a host without a model service it inserts a translation request instead |
 | Reply menu | Copy as MD | Copies the reply without its native cards (` ```dsh-ui `) | invoke → `copy` + `toast` |
 | Reply menu | Save note | Appends the reply to `notes/<today>.md` in the chat's working directory | invoke → writes on the host → `toast` |
 
@@ -17,7 +17,7 @@ Nothing is sent automatically: what goes into the composer waits for you to tap 
 
 ## Install
 
-Shows on hosts with the dsh-go bridge (the on-device engine ships it). Requires DSH 0.2.1-rc.2 or later.
+Shows on hosts with the dsh-go bridge (the on-device engine ships it). Requires KH Go 0.2.1-rc.2 or later.
 
 ```sh
 dsh plugin --profile web add /absolute/path/to/dsh-go-example-quick
@@ -32,7 +32,7 @@ On-device engine: put the folder inside the on-device environment (e.g. `/root/.
 | `package.json` → `dshGo` | Two capsules (one with a static `effect`), two menu items, `wants` |
 | `lib/index.js` | Registers three `on(id)` handlers inside `ctx.inject(['dshGo'], …)` |
 | `lib/actions.js` | The three handlers: effects (shorthand) or a deferred result |
-| `lib/model.js` | One history-free, tool-free model call through DSH's `agentDefaultModel` and `llm` services, cancelled by `signal` |
+| `lib/model.js` | One history-free, tool-free model call through KH Go's `agentDefaultModel` and `llm` services, cancelled by `signal` |
 
 A deferred result:
 
@@ -54,4 +54,4 @@ npm run check -- --load
 
 ## License
 
-MIT © DSH-TUI (ccch1mneyyy)
+MIT © KH Go-TUI (ccch1mneyyy)

@@ -30,10 +30,10 @@ enum SpotCondition {
   /// Only with this phone's engine in use.
   localHost,
 
-  /// Only while 手机操控 is on.
+  /// Only while phone control is on.
   phoneControlOn,
 
-  /// Not in 网页模式 (the native chat takes the question).
+  /// Not in Web mode (the native chat takes the question).
   nativeUi,
 
   /// Only when the host's engine has the setting.
@@ -48,10 +48,10 @@ enum SpotCondition {
   /// Only in builds that come with a Workshop.
   workshopBuilt,
 
-  /// Only while 精简模式 hasn't put the pet away.
+  /// Only while compact mode hasn't put the pet away.
   petsShown,
 
-  /// Only while 精简模式 hasn't put 社区 away.
+  /// Only while Lite mode hasn't put Community away.
   communityShown;
 
   String label(L10n l10n) => switch (this) {
@@ -159,7 +159,7 @@ class SettingsPageMeta {
   final List<String> links;
   final SpotCondition? condition;
 
-  /// Whether [parent] draws a row for it. 全部功能 has none: the drawer opens
+  /// Whether [parent] draws a row for it. All features has none: the drawer opens
   /// it, and search still finds it.
   final bool row;
 
@@ -237,8 +237,8 @@ class SettingSpot {
   /// The engine setting it shows, on pages drawn from the engine's schema.
   final SpotField? field;
 
-  /// The title the row shows in its other state (安全模式: 以安全模式启动 /
-  /// 恢复正常模式).
+  /// The title the row shows in its other state (Safe mode: Start in safe mode /
+  /// Return to normal mode).
   final Label? altTitle;
 
   /// In place of [title] where the row has another name on HarmonyOS.
@@ -315,9 +315,9 @@ abstract final class SettingsIndex {
   /// Whether the `dshgo://open/<id>` link [id] leads to what only HarmonyOS has.
   static bool ohosOnlyLink(String id) => pageForLink(id)?.ohosOnly ?? false;
 
-  /// The link to follow on HarmonyOS for [id]: 系统操作 stands in for 手机操控
-  /// and its 解除限制, whose hard rules it hasn't got, and the permission page
-  /// for 确认方式, which follows it there. Anything else is itself.
+  /// The link to follow on HarmonyOS for [id]: System Operations stands in for Phone Control
+  /// and its Lift restrictions, whose hard rules it hasn't got, and the permission page
+  /// for Confirmation method, which follows it there. Anything else is itself.
   static String ohosLink(String id) => _ohosLinks[id] ?? id;
 
   static const _ohosLinks = {
@@ -337,15 +337,15 @@ abstract final class SettingsIndex {
     return out;
   }
 
-  /// The way there by name, as the guide writes it: 设置 › 手机操控 ›
-  /// 确认方式. A page's own trail ends with its title.
+  /// The way there by name, as the guide writes it: Settings › Phone Control ›
+  /// Confirmation method. A page's own trail ends with its title.
   static List<String> trail(SettingSpot spot, L10n l10n) => [
     for (final p in chain(spot.isEntry ? spot.opens! : spot.page)) page(p).title(l10n),
     if (!spot.isEntry) spot.title(l10n),
   ];
 
   /// What a search result shows under its title: the pages it sits in, with
-  /// the hub group after 设置 (设置 › AI › 权限). A page shows its own title
+  /// the hub group after Settings (Settings › AI › Permissions). A page shows its own title
   /// last; a row shows the page it is on.
   static List<String> path(SettingSpot spot, L10n l10n) {
     final pages = chain(spot.isEntry ? spot.opens! : spot.page);
@@ -362,7 +362,7 @@ abstract final class SettingsIndex {
   }
 }
 
-/// A plugin's own settings form on 引擎设置: known only once the host says
+/// A plugin's own settings form on Engine settings: known only once the host says
 /// which plugins it has, so not in the table (search adds them from the
 /// engine's settings). [title] in each language, as search matches both.
 SettingSpot pluginFormSpot(String ns, String Function(L10n l10n) title) => SettingSpot(
@@ -425,7 +425,7 @@ final _pages = <SettingsPageMeta>[
     keywords: (l) => l.searchKwAgentPresets,
     links: const ['agent-presets'],
   ),
-  // 能力
+  // capabilities
   SettingsPageMeta(
     SettingsPageId.phone,
     title: (l) => l.phoneControlTitle,
@@ -491,7 +491,7 @@ final _pages = <SettingsPageMeta>[
     title: (l) => l.phoneUnlockTitle,
     parent: SettingsPageId.phone,
     keywords: (l) => l.searchKwPhoneUnlock,
-    // The overlay's 「已解除限制」 tag opens it through this link.
+    // The overlay's "Restriction removed"  tag opens it through this link.
     links: const ['phone-unlocks'],
   ),
   SettingsPageMeta(
@@ -518,7 +518,7 @@ final _pages = <SettingsPageMeta>[
     freq: Freq.medium,
     links: const ['plugins'],
   ),
-  // 外观
+  // appearance
   SettingsPageMeta(
     SettingsPageId.appearance,
     title: (l) => l.pluginsTheme,
@@ -537,7 +537,7 @@ final _pages = <SettingsPageMeta>[
     links: const ['pets'],
     condition: SpotCondition.petsShown,
   ),
-  // 通用
+  // general
   SettingsPageMeta(
     SettingsPageId.interface,
     title: (l) => l.hubSettingsInterface,
@@ -607,7 +607,7 @@ final _pages = <SettingsPageMeta>[
     keywords: (l) => l.searchKwSharedLinks,
     links: const ['shared-links'],
   ),
-  // 主机
+  // host
   SettingsPageMeta(
     SettingsPageId.engine,
     title: (l) => l.hubSettingsEngine,
@@ -666,7 +666,7 @@ final _pages = <SettingsPageMeta>[
     links: const ['all-features'],
     row: false,
   ),
-  // 帮助与关于
+  // Help and About
   SettingsPageMeta(
     SettingsPageId.diagnostics,
     title: (l) => l.phoneEngineDiagnostics,
@@ -695,7 +695,7 @@ final _pages = <SettingsPageMeta>[
 
 /// Rows by name, for the pages that draw them.
 abstract final class Spots {
-  // 设置 (the hub).
+  // Settings (the hub).
   static final chatTextSize = SettingSpot(
     'chat-text-size',
     page: SettingsPageId.hub,
@@ -729,7 +729,7 @@ abstract final class Spots {
     condition: SpotCondition.communityShown,
   );
 
-  // 模型.
+  // Models.
   static final addProvider = SettingSpot(
     'add-provider',
     page: SettingsPageId.models,
@@ -737,7 +737,7 @@ abstract final class Spots {
     keywords: (l) => l.searchKwAddProvider,
   );
 
-  // 权限.
+  // Permissions.
   static final permissionCurrent = SettingSpot(
     'permission-current',
     page: SettingsPageId.permission,
@@ -770,7 +770,7 @@ abstract final class Spots {
     androidOnly: true,
   );
 
-  // 个性化.
+  // Personalization.
   static final visualReplies = SettingSpot(
     'visual-replies',
     page: SettingsPageId.personalization,
@@ -779,7 +779,7 @@ abstract final class Spots {
     condition: SpotCondition.localHost,
   );
 
-  // 手机操控.
+  // Phone control.
   static final phoneA11yRestore = SettingSpot(
     'phone-a11y-restore',
     page: SettingsPageId.phone,
@@ -832,7 +832,7 @@ abstract final class Spots {
     condition: SpotCondition.phoneControlOn,
   );
 
-  // 插件 (its 插件市场 tab; the page opens on its first tab).
+  // Plugins (its Plugin Market tab; the page opens on its first tab).
   static final pluginsMarket = SettingSpot(
     'plugins-market',
     page: SettingsPageId.plugins,
@@ -840,7 +840,7 @@ abstract final class Spots {
     keywords: (l) => l.searchKwPluginsMarket,
   );
 
-  // 联网搜索 (drawn from the engine's schema).
+  // Web search (drawn from the engine's schema).
   static final webSearchKey = SettingSpot(
     'web-search-key',
     page: SettingsPageId.webSearch,
@@ -850,7 +850,7 @@ abstract final class Spots {
     condition: SpotCondition.engineField,
   );
 
-  // 主题.
+  // Themes.
   static final darkMode = SettingSpot(
     'dark-mode',
     page: SettingsPageId.appearance,
@@ -898,7 +898,7 @@ abstract final class Spots {
     keywords: (l) => l.searchKwWallpaper,
   );
 
-  // 宠物.
+  // Pets.
   static final petSize = SettingSpot(
     'pet-size',
     page: SettingsPageId.pets,
@@ -962,7 +962,7 @@ abstract final class Spots {
     condition: SpotCondition.workshopBuilt,
   );
 
-  // 界面.
+  // UI.
   static final slimMode = SettingSpot(
     'slim-mode',
     page: SettingsPageId.interface,
@@ -1034,7 +1034,7 @@ abstract final class Spots {
     page: SettingsPageId.interface,
     title: (l) => l.commonWeb,
     keywords: (l) => l.searchKwGeneral,
-    // 通用设置 (gone: its web app fields live here now).
+    // General settings (gone: its web app fields live here now).
     link: 'general',
   );
   static final openWeb = SettingSpot(
@@ -1074,7 +1074,7 @@ abstract final class Spots {
     condition: SpotCondition.engineField,
   );
 
-  // 性能.
+  // Performance.
   static final refreshRate = SettingSpot(
     'refresh-rate',
     page: SettingsPageId.performance,
@@ -1130,7 +1130,7 @@ abstract final class Spots {
     condition: SpotCondition.animationsOn,
   );
 
-  // 通知.
+  // Notifications.
   static final notifyEnabled = SettingSpot(
     'notify-enabled',
     page: SettingsPageId.notifications,
@@ -1176,7 +1176,7 @@ abstract final class Spots {
     keywords: (l) => l.searchKwNotifySystem,
   );
 
-  // 隐私与分享.
+  // Privacy & Sharing.
   static final shareConfig = SettingSpot(
     'share-config',
     page: SettingsPageId.privacy,
@@ -1194,7 +1194,7 @@ abstract final class Spots {
     link: 'usage-stats',
   );
 
-  // 本机引擎.
+  // Local engine.
   static final autoStart = SettingSpot(
     'auto-start',
     page: SettingsPageId.engine,
@@ -1258,7 +1258,7 @@ abstract final class Spots {
     ohosKeywords: (l) => l.harmonyKwEngineUninstall,
   );
 
-  // 远程主机.
+  // Remote host.
   static final addSshHost = SettingSpot(
     'add-ssh-host',
     page: SettingsPageId.remote,
@@ -1286,7 +1286,7 @@ abstract final class Spots {
     keywords: (l) => l.searchKwRemoteCompactHistory,
   );
 
-  // 引擎参数 and its pages (drawn from the engine's schema).
+  // Engine parameters and its pages (drawn from the engine's schema).
   static final subagentDepth = SettingSpot(
     'subagent-depth',
     page: SettingsPageId.subagent,
@@ -1312,7 +1312,7 @@ abstract final class Spots {
     condition: SpotCondition.engineField,
   );
 
-  // 关于 dsh-go.
+  // About dsh-go.
   static final version = SettingSpot(
     'version',
     page: SettingsPageId.about,

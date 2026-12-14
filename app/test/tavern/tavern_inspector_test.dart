@@ -43,14 +43,14 @@ class _Recorded extends PreviewTavern {
         afterPostProcessing: [
           PromptSegment(
             id: 'main',
-            message: {'role': 'system', 'content': '你是林晚，雨夜小镇旅店的老板娘。只说一半。'},
+            message: {'role': 'system', 'content': 'You are Lin Wan, the innkeeper of a Rainy Night Town inn. Say only half.'},
             sources: [PromptSource('preset', 'main', label: 'Main Prompt')],
             tokens: 120,
           ),
           PromptSegment(
             id: 'h1',
-            message: {'role': 'user', 'content': '外面怎么了？'},
-            sources: [PromptSource('history', 'n1', label: '阿遥')],
+            message: {'role': 'user', 'content': 'What’s happening outside?'},
+            sources: [PromptSource('history', 'n1', label: 'A-Yao')],
             tokens: 8,
           ),
         ],
@@ -64,7 +64,7 @@ class _Recorded extends PreviewTavern {
       ),
       worldInfo: const {
         'activated': [
-          {'bookId': 'town', 'uid': 3, 'primaryKey': '雨', 'reason': 'primary', 'content': '镇上的雨已经下了三天。'},
+          {'bookId': 'town', 'uid': 3, 'primaryKey': 'Rain', 'reason': 'primary', 'content': 'It has been raining in town for three days.'},
         ],
       },
       reportedUsage: usage,
@@ -97,21 +97,21 @@ void main() {
   testWidgets('a recorded turn shows its parts, sources, lorebook hits and what was left out', (tester) async {
     await _open(tester, _Recorded(), const TavernInspectorPage(chatId: 'c', nodeId: 'r1'));
 
-    expect(find.text('约 128 tokens'), findsOneWidget);
-    expect(find.text('输入 131（缓存 96）· 输出 54'), findsOneWidget);
-    expect(find.text('发出去的 2 段'), findsOneWidget);
-    expect(find.text('预设 · Main Prompt'), findsOneWidget);
-    expect(find.text('对话 · 阿遥'), findsOneWidget);
-    expect(find.text('世界书命中 1 条'), findsOneWidget);
-    expect(find.textContaining('关键词「雨」'), findsOneWidget);
-    expect(find.text('没发出去的 1 段'), findsOneWidget);
-    expect(find.text('关着'), findsOneWidget);
+    expect(find.text('About 128 tokens'), findsOneWidget);
+    expect(find.text('Input 131 (cache 96) · output 54'), findsOneWidget);
+    expect(find.text('2 segments sent'), findsOneWidget);
+    expect(find.text('Preset · Main Prompt'), findsOneWidget);
+    expect(find.text('Conversation · A-Yao'), findsOneWidget);
+    expect(find.text('World book hit 1 entry'), findsOneWidget);
+    expect(find.textContaining('Keyword ’Rain’'), findsOneWidget);
+    expect(find.text('1 segment not sent'), findsOneWidget);
+    expect(find.text('Off'), findsOneWidget);
 
     // Folded, a part shows one line; a tap opens the whole text.
     expect(find.byType(SelectableText), findsNothing);
     await tester.tap(find.byKey(const ValueKey('tavern-inspect-segment-main')));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(SelectableText, '你是林晚，雨夜小镇旅店的老板娘。只说一半。'), findsOneWidget);
+    expect(find.widgetWithText(SelectableText, 'You are Lin Wan, the innkeeper of a Rainy Night Town inn. Say only half.'), findsOneWidget);
   });
 
   testWidgets('a DeepSeek turn shows what it cost, at the hour it was asked', (tester) async {
@@ -124,7 +124,7 @@ void main() {
     );
     final cost = find.byKey(const ValueKey('tavern-inspect-cost'));
     expect(find.descendant(of: cost, matching: find.text('约\u00a0US\$0.0065')), findsOneWidget);
-    expect(find.descendant(of: cost, matching: find.text('按 DeepSeek 官方价，高峰时段')), findsOneWidget);
+    expect(find.descendant(of: cost, matching: find.text('At DeepSeek official pricing, peak hours')), findsOneWidget);
   });
 
   testWidgets('off peak it is half', (tester) async {
@@ -136,16 +136,16 @@ void main() {
       const TavernInspectorPage(chatId: 'c', nodeId: 'r1'),
     );
     expect(find.descendant(of: cost, matching: find.text('约\u00a0US\$0.0032')), findsOneWidget);
-    expect(find.descendant(of: cost, matching: find.text('按 DeepSeek 官方价，低谷时段（半价）')), findsOneWidget);
+    expect(find.descendant(of: cost, matching: find.text('At DeepSeek official pricing, off-peak hours (half price)')), findsOneWidget);
   });
 
   testWidgets('long usage numbers sit under the title, which stays on one line', (tester) async {
     const big = TavernUsage(promptTokens: 1234567, cacheHitTokens: 987654, completionTokens: 12345);
     await _open(tester, _Recorded(usage: big), const TavernInspectorPage(chatId: 'c', nodeId: 'r1'));
     final row = find.byKey(const ValueKey('tavern-inspect-usage'));
-    expect(find.descendant(of: row, matching: find.text('输入 1234567（缓存 987654）· 输出 12345')), findsOneWidget);
-    final title = tester.getSize(find.descendant(of: row, matching: find.text('模型报告的用量'))).height;
-    expect(title, tester.getSize(find.text('类型')).height);
+    expect(find.descendant(of: row, matching: find.text('Input 1234567 (cache 987654) · output 12345')), findsOneWidget);
+    final title = tester.getSize(find.descendant(of: row, matching: find.text('Usage reported by the model'))).height;
+    expect(title, tester.getSize(find.text('Type')).height);
   });
 
   testWidgets('usage with no model named: no cost row', (tester) async {
@@ -188,7 +188,7 @@ void main() {
     await _open(tester, tavern, TavernChatPage(chatId: chat));
 
     final greeting = (await tavern.path(chat)).last;
-    await tester.longPress(find.textContaining('炉子还热着'));
+    await tester.longPress(find.textContaining('The stove is still warm'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const ValueKey('tavern-menu-inspect')));
     await tester.pumpAndSettle();

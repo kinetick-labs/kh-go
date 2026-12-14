@@ -1,6 +1,6 @@
 // The genui dialect of the ```dsh-ui fence (docs/design/plugin-seams.md):
 // `@changfenhuang/dsh-genui` writes its own JSON under the same fence.
-// Its blocks become a read-only plugin view, never 「格式有误 + 让它重发」.
+// Its blocks become a read-only plugin view, never 'Format error + Ask it to resend'.
 
 import 'dart:convert';
 
@@ -17,39 +17,39 @@ String j(Object json) => jsonEncode(json);
 
 /// A status report the way genui's SKILL.md teaches it.
 final report = j({
-  'title': '本周构建',
+  'title': 'This week’s builds',
   'items': [
     {
       'type': 'grid',
       'cols': 3,
       'items': [
-        {'type': 'stat', 'label': '通过', 'value': '26', 'delta': '+4'},
-        {'type': 'stat', 'label': '失败', 'value': '2', 'delta': '-1'},
-        {'type': 'stat', 'label': '耗时', 'value': '6.2 分'},
+        {'type': 'stat', 'label': 'Passed', 'value': '26', 'delta': '+4'},
+        {'type': 'stat', 'label': 'Failed', 'value': '2', 'delta': '-1'},
+        {'type': 'stat', 'label': 'Duration', 'value': '6.2 min'},
       ],
     },
     {
       'type': 'table',
-      'columns': ['任务', '状态', '耗时'],
+      'columns': ['Task', 'Status', 'Duration'],
       'types': ['text', 'badge', 'num'],
       'rows': [
-        ['lint', '通过', 42],
-        ['test', '失败', 318],
+        ['lint', 'Passed', 42],
+        ['test', 'Failed', 318],
       ],
     },
     {
       'type': 'steps',
       'current': 1,
       'steps': [
-        {'title': '拉代码'},
-        {'title': '跑测试', 'desc': '第 2 个分片失败'},
-        {'title': '发布'},
+        {'title': 'Pull code'},
+        {'title': 'Run tests', 'desc': 'Shard 2 failed'},
+        {'title': 'Release'},
       ],
     },
-    {'type': 'callout', 'tone': 'warning', 'title': '注意', 'content': '`test` 的 [日志](https://ci.example/1) 里有 ==超时=='},
+    {'type': 'callout', 'tone': 'warning', 'title': 'Note', 'content': 'The [logs](https://ci.example/1) for `test` contain ==timeout=='},
     {'type': 'echart', 'preset': 'bar', 'data': []},
-    {'type': 'button', 'label': '重跑', 'action': 'rerun'},
-    {'type': 'submit', 'label': '提交', 'action': 'grade'},
+    {'type': 'button', 'label': 'Rerun', 'action': 'rerun'},
+    {'type': 'submit', 'label': 'Commit', 'action': 'grade'},
   ],
 });
 
@@ -64,7 +64,7 @@ void main() {
         ]),
         isTrue,
       );
-      expect(isGenuiDialect({'type': 'text', 'content': '你好'}), isTrue);
+      expect(isGenuiDialect({'type': 'text', 'content': 'Hello'}), isTrue);
       expect(isGenuiDialect({'type': 'steps', 'steps': []}), isTrue);
     });
 
@@ -78,7 +78,7 @@ void main() {
         }),
         isFalse,
       );
-      expect(isGenuiDialect({'type': 'text', 'text': '你好'}), isFalse);
+      expect(isGenuiDialect({'type': 'text', 'text': 'Hello'}), isFalse);
       expect(
         isGenuiDialect([
           {'type': 'metric', 'label': 'a', 'value': 1},
@@ -103,33 +103,33 @@ void main() {
       final view = (parsed as DshUiParsed).view;
       expect(view.dialect, 'genui');
       expect(view.version, 2);
-      expect(view.title, '本周构建');
+      expect(view.title, 'This week’s builds');
       expect(view.interactive, isFalse, reason: 'nothing in a genui block answers the model from the app');
 
       final metrics = view.nodes.whereType<DshUiMetric>().toList();
-      expect([for (final m in metrics) m.label], ['通过', '失败', '耗时']);
+      expect([for (final m in metrics) m.label], ['Passed', 'Failed', 'Duration']);
       expect([for (final m in metrics) m.tone], [DshUiTone.good, DshUiTone.bad, null]);
       expect(metrics.first.caption, '+4');
 
       final table = view.nodes.whereType<DshUiTable>().single;
-      expect([for (final c in table.columns) c.label], ['任务', '状态', '耗时']);
+      expect([for (final c in table.columns) c.label], ['Task', 'Status', 'Duration']);
 
       final steps = view.nodes.whereType<DshUiSteps>().single;
       expect(
         [for (final s in steps.items) s.status],
         [DshUiStepStatus.done, DshUiStepStatus.current, DshUiStepStatus.todo],
       );
-      expect(steps.items[1].detail, '第 2 个分片失败');
+      expect(steps.items[1].detail, 'Shard 2 failed');
 
       // A callout is a tinted panel: the title in the tone's colour, then the words.
       final texts = [for (final n in view.nodes.whereType<DshUiText>()) n.text];
       expect(
         texts,
-        containsAllInOrder(['注意', '`test` 的 日志 里有 超时']),
+        containsAllInOrder(['Note', 'The logs for `test` contain timeout']),
         reason: 'links keep their words, highlights their text',
       );
       final panel = view.nodes.whereType<DshUiLayout>().firstWhere(
-        (l) => l.children.whereType<DshUiText>().any((t) => t.text == '注意'),
+        (l) => l.children.whereType<DshUiText>().any((t) => t.text == 'Note'),
       );
       expect(view.styles[panel.path]?.card, DshUiCardStyle.tinted);
     });
@@ -158,14 +158,14 @@ void main() {
               'horizontal': true,
               'series': [
                 {
-                  'label': '今年',
+                  'label': 'This year',
                   'data': [
                     {'label': 'Q1', 'value': 30},
                     {'label': 'Q2', 'value': 45},
                   ],
                 },
                 {
-                  'label': '去年',
+                  'label': 'Last year',
                   'data': [
                     {'label': 'Q2', 'value': 20},
                   ],
@@ -178,7 +178,7 @@ void main() {
       final chart = view.nodes.whereType<DshUiChart>().single;
       expect(chart.kind, DshUiChartKind.hbar);
       expect(chart.categories, ['Q1', 'Q2']);
-      expect([for (final s in chart.series) s.name], ['今年', '去年']);
+      expect([for (final s in chart.series) s.name], ['This year', 'Last year']);
       expect(chart.series[1].values, [null, 20]);
     });
 
@@ -189,29 +189,29 @@ void main() {
             {
               'type': 'keyvalue',
               'pairs': [
-                {'key': '版本', 'value': '0.2.1'},
+                {'key': 'Version', 'value': '0.2.1'},
               ],
             },
             {
               'type': 'list',
               'items': [
-                '纯文字',
-                {'label': '标题', 'description': '说明'},
+                'Plain text',
+                {'label': 'Title', 'description': 'Description'},
               ],
             },
             {
               'type': 'timeline',
               'items': [
-                {'title': '发布', 'time': '10-30', 'desc': '公测'},
+                {'title': 'Release', 'time': '10-30', 'desc': 'Public beta'},
               ],
             },
             {
               'type': 'tabs',
               'tabs': [
                 {
-                  'label': '概览',
+                  'label': 'Overview',
                   'items': [
-                    {'type': 'text', 'content': '内容'},
+                    {'type': 'text', 'content': 'Content'},
                   ],
                 },
               ],
@@ -225,12 +225,12 @@ void main() {
         }),
       ) as DshUiParsed).view;
       final kv = view.nodes.whereType<DshUiKeyValue>().single;
-      expect(kv.items.single.label, '版本');
+      expect(kv.items.single.label, 'Version');
       final list = view.nodes.whereType<DshUiList>().single;
-      expect([for (final i in list.items) (i.title, i.subtitle)], [('纯文字', null), ('标题', '说明')]);
+      expect([for (final i in list.items) (i.title, i.subtitle)], [('Plain text', null), ('Title', 'Description')]);
       final containers = view.nodes.whereType<DshUiControlContainer>().toList();
       expect([for (final c in containers) c.kind], ['timeline', 'tabs']);
-      expect(containers.first.sections.single.label, '10-30 · 发布');
+      expect(containers.first.sections.single.label, '10-30 · Release');
       final code = [
         for (final n in view.nodes)
           if (n is DshUiControlDisplay && n.kind == 'codeBlock') (n.language, n.text),
@@ -245,7 +245,7 @@ void main() {
       final view = (parseDshUiUncached(
         j({
           'items': [
-            {'type': 'image', 'src': pixel, 'alt': '点'},
+            {'type': 'image', 'src': pixel, 'alt': 'Point'},
             {'type': 'image', 'src': '/mmx-files/a.png'},
             {'type': 'image', 'src': 'https://example.com/a.png'},
           ],
@@ -267,23 +267,23 @@ void main() {
           'items': [
             {
               'type': 'stat',
-              'label': '余额',
+              'label': 'Balance',
               'value': '¥12',
               'spark': [for (var i = 0; i < 40; i++) i],
             },
             {
               'type': 'stat',
-              'label': '坏的',
+              'label': 'Broken',
               'value': '1',
               'spark': [1, 'x'],
             },
-            {'type': 'progress', 'variant': 'ring', 'value': 40, 'label': '额度'},
+            {'type': 'progress', 'variant': 'ring', 'value': 40, 'label': 'Quota'},
             {
               'type': 'image-group',
               'items': [
-                {'src': pixel, 'alt': '一', 'caption': '第一张'},
-                {'src': 'https://example.com/b.png', 'alt': '外链'},
-                {'src': pixel, 'alt': '二'},
+                {'src': pixel, 'alt': 'One', 'caption': 'First image'},
+                {'src': 'https://example.com/b.png', 'alt': 'External link'},
+                {'src': pixel, 'alt': 'Two'},
               ],
             },
           ],
@@ -294,8 +294,8 @@ void main() {
       expect(metrics.last.trend, isNull, reason: 'a spark that is not all numbers is left out, not noted');
       expect(view.nodes.whereType<DshUiProgress>().single.ring, isTrue);
       final gallery = view.nodes.whereType<DshUiGallery>().single;
-      expect(gallery.items.map((i) => i.image.alt), ['一', '二'], reason: 'only inline pictures');
-      expect(gallery.items.first.caption, '第一张');
+      expect(gallery.items.map((i) => i.image.alt), ['One', 'Two'], reason: 'only inline pictures');
+      expect(gallery.items.first.caption, 'First image');
       expect(gallery.items.every((i) => i.action == null), isTrue);
     });
 
@@ -314,13 +314,13 @@ void main() {
 
     test('a genui block may use the panel budget; the app format keeps its 16 KiB limit', () {
       final rows = [
-        for (var i = 0; i < 50; i++) ['任务 $i', '这一行的说明写得比较长，用来把整块撑过十六 KiB。' * 6, '$i'],
+        for (var i = 0; i < 50; i++) ['任务 $i', 'The description in this row is fairly long, used to stretch the whole block past sixteen KiB.' * 6, '$i'],
       ];
       final big = j({
         'items': [
           {
             'type': 'table',
-            'columns': ['任务', '说明', '序号'],
+            'columns': ['Task', 'Description', 'No.'],
             'rows': rows,
           },
           {
@@ -335,7 +335,7 @@ void main() {
       final own = j({
         'type': 'stack',
         'children': [
-          for (var i = 0; i < 120; i++) {'type': 'text', 'text': '这一段写得很长很长很长很长很长很长很长很长很长。' * 2 + '$i'},
+          for (var i = 0; i < 120; i++) {'type': 'text', 'text': 'This paragraph is very very very very very very very very long.' * 2 + '$i'},
         ],
       });
       expect(utf8.encode(own).length, greaterThan(DshUiLimits.hardBytes));
@@ -410,7 +410,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(DshUiDialectCard), findsOneWidget);
-      expect(find.text('拉代码'), findsOneWidget);
+      expect(find.text('Pull code'), findsOneWidget);
       expect(find.text(appL10n.viewUiResend), findsNothing);
       expect(find.text(appL10n.viewUiInvalid), findsNothing);
       expect(

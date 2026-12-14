@@ -50,13 +50,13 @@ void main() {
     testWidgets('a held edit: its row and the save bar, not the page or the other rows', (tester) async {
       await openBig(tester, bigApi());
       expect(find.byType(SchemaFieldTile), findsAtLeastNWidgets(8), reason: 'a long form on screen');
-      final counter = await measure(tester, () => tester.tap(find.text('流式输出')));
+      final counter = await measure(tester, () => tester.tap(find.text('Streaming output')));
       expect(counter.fields, 1);
       expect(counter.of(PluginConfigPage), 0);
-      expect(find.text('未保存'), findsOneWidget);
-      expect(tester.widget<Text>(find.byKey(const ValueKey('plugin-config-status'))).data, startsWith('1 项更改'));
+      expect(find.text('Unsaved'), findsOneWidget);
+      expect(tester.widget<Text>(find.byKey(const ValueKey('plugin-config-status'))).data, startsWith('1 change'));
 
-      final again = await measure(tester, () => tester.tap(find.text('流式输出')));
+      final again = await measure(tester, () => tester.tap(find.text('Streaming output')));
       expect(again.fields, 1);
       expect(again.of(PluginConfigPage), 0);
       expect(find.byKey(const ValueKey('plugin-config-status')), findsNothing, reason: 'taken back: nothing held');
@@ -65,10 +65,10 @@ void main() {
     testWidgets('a live edit: its row, through the write and the read after it', (tester) async {
       final api = bigApi();
       await openBig(tester, api);
-      final counter = await measure(tester, () => tester.tap(find.text('启用')), async: true);
+      final counter = await measure(tester, () => tester.tap(find.text('Enable')), async: true);
       expect(api.entries[bigNs]!.user, {'enabled': false});
       expect(counter.fields, 1);
-      final row = find.ancestor(of: find.text('启用'), matching: find.byType(SchemaFieldTile));
+      final row = find.ancestor(of: find.text('Enable'), matching: find.byType(SchemaFieldTile));
       expect(tester.widget<Switch>(find.descendant(of: row, matching: find.byType(Switch))).value, isFalse);
     });
 
@@ -84,7 +84,7 @@ void main() {
 
     testWidgets('the keyboard sliding in draws neither the page nor its rows', (tester) async {
       await openBig(tester, bigApi());
-      await tester.tap(find.text('流式输出'));
+      await tester.tap(find.text('Streaming output'));
       await settle(tester);
       final counter = await measure(tester, () => slideKeyboardIn(tester));
       expect(counter.of(PluginConfigPage), 0);
@@ -96,10 +96,10 @@ void main() {
     testWidgets('opening a group builds only its rows', (tester) async {
       await openBig(tester, bigApi());
       final scrollable = find.byType(Scrollable).first;
-      await tester.scrollUntilVisible(find.text('音频'), 200, scrollable: scrollable);
+      await tester.scrollUntilVisible(find.text('Audio'), 200, scrollable: scrollable);
       await settle(tester);
       final before = find.byType(SchemaFieldTile).evaluate().length;
-      final counter = await measure(tester, () => tester.tap(find.text('音频')));
+      final counter = await measure(tester, () => tester.tap(find.text('Audio')));
       final opened = find.byType(SchemaFieldTile).evaluate().length - before;
       expect(opened, greaterThan(0));
       expect(counter.of(SchemaFieldTile), opened);
@@ -184,7 +184,7 @@ void main() {
 
       await controller.set(_big(['streaming']), false);
       final edited = SchemaFieldWatch(settings(), streaming);
-      expect(edited, isNot(before), reason: 'its value and 未保存');
+      expect(edited, isNot(before), reason: 'its value and unsaved');
       expect(settings().isStaged(_big(['streaming'])), isTrue);
 
       controller.discard(bigNs);

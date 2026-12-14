@@ -295,7 +295,7 @@ export async function market(request: Request, env: Env, ctx: Ctx): Promise<Resp
   } catch {
     return html(
       503,
-      '<!doctype html><title>DSH Go</title><p>插件市场暂不可用 / Plugin market unavailable</p><a href="/download">下载 DSH Go / Download</a>',
+      '<!doctype html><title>KH Go</title><p>Plugin market temporarily unavailable / Plugin market unavailable</p><a href="/download">Download KH Go / Download</a>',
       head,
       { 'Cache-Control': 'no-store', 'Retry-After': '60' },
     );
@@ -321,7 +321,7 @@ export async function market(request: Request, env: Env, ctx: Ctx): Promise<Resp
   if (!p)
     return html(
       404,
-      '<!doctype html><title>DSH Go</title><p>未收录此插件 / Plugin not listed</p><a href="/download">DSH Go</a>',
+      '<!doctype html><title>KH Go</title><p>This plugin is not listed / Plugin not listed</p><a href="/download">KH Go</a>',
       head,
       { 'Cache-Control': 'no-store' },
     );
@@ -333,10 +333,10 @@ export async function market(request: Request, env: Env, ctx: Ctx): Promise<Resp
   const itemStats = stats?.plugins[name!];
   const statParts: string[] = [];
   if (itemStats && itemStats.d > 0) {
-    statParts.push(zh ? `${itemStats.d} 次安装` : `${itemStats.d} ${itemStats.d === 1 ? 'install' : 'installs'}`);
+    statParts.push(zh ? `${itemStats.d} installs` : `${itemStats.d} ${itemStats.d === 1 ? 'install' : 'installs'}`);
   }
   if (itemStats && itemStats.l > 0) {
-    statParts.push(zh ? `${itemStats.l} 赞` : `${itemStats.l} ${itemStats.l === 1 ? 'like' : 'likes'}`);
+    statParts.push(zh ? `${itemStats.l} likes` : `${itemStats.l} ${itemStats.l === 1 ? 'like' : 'likes'}`);
   }
   const statsHtml = statParts.length
     ? `<p class="stats">${statParts.map((s) => `<span class="badge">${esc(s)}</span>`).join('')}</p>`
@@ -346,15 +346,15 @@ export async function market(request: Request, env: Env, ctx: Ctx): Promise<Resp
   const deep = 'dshgo://go.dshtui.com/p/' + encodeURIComponent(name!);
   const labels: Record<string, string> = zh
     ? {
-        'install-scripts': '安装脚本',
-        'native-code': '原生代码',
-        shell: '执行命令',
-        network: '网络请求',
-        filesystem: '文件写入',
-        obfuscated: '压缩或混淆',
-        'not-adapted': '未适配原生界面',
+        'install-scripts': 'Install script',
+        'native-code': 'Native code',
+        shell: 'Execute command',
+        network: 'Network request',
+        filesystem: 'File write',
+        obfuscated: 'Minify or obfuscate',
+        'not-adapted': 'Not adapted for native UI',
       }
     : {};
-  const page = `<!doctype html><html lang="${zh ? 'zh-CN' : 'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title!)} · DSH Go</title><meta name="description" content="${esc(summary!)}"><style>:root{color-scheme:light dark;font-family:system-ui,sans-serif;background:#f5f6f8;color:#20252c}body{margin:0;padding:32px 20px}main{max-width:560px;margin:6vh auto;padding:28px;border-radius:24px;background:#fff;box-shadow:0 8px 40px #1018200c}h1{font-size:28px;overflow-wrap:anywhere}p{line-height:1.65;overflow-wrap:anywhere}.brand{color:#697480}code{overflow-wrap:anywhere}.badge{display:inline-block;border-radius:16px;padding:5px 11px;background:#e9edf4;margin:4px 4px 4px 0}.medium{background:#fff0c7;color:#755300}.high{background:#ffe1df;color:#a1231c}a.btn{display:block;text-align:center;border-radius:14px;background:#2c68e8;color:white;padding:14px;text-decoration:none;margin:18px 0 10px}a{color:#2866d6}small{display:block;color:#697480;line-height:1.6}@media(prefers-color-scheme:dark){:root{background:#14171c;color:#eef1f5}main{background:#20252c}.brand,small{color:#b0bac7}.badge{background:#343e4d}.medium{background:#594716;color:#ffe39b}.high{background:#622b2b;color:#ffc7c3}a{color:#9abaff}}</style><main><a class="brand" href="/">DSH Go</a><h1>${esc(title!)}</h1><code>${esc(name!)}@${esc(p.version)}</code><p>${esc(summary!)}</p><span class="badge">${p.tier === 'official' ? (zh ? '官方' : 'Official') : zh ? '社区' : 'Community'}</span>${p.risk.flags.map((f) => `<span class="badge ${esc(p.risk.level)}">${esc(labels[f] || f)}</span>`).join('')}${statsHtml}<p>${zh ? '自动检查发现的特征，不代表插件有恶意。' : 'Automated checks identify features; they do not imply malicious intent.'}</p>${result.stale ? `<p>${zh ? '当前展示最近成功缓存，审核信息可能已过期。' : 'Showing the last successful snapshot; audit data may be outdated.'}</p>` : ''}<a class="btn" href="${esc(deep)}">${zh ? '在 DSH Go 中打开' : 'Open in DSH Go'}</a><a href="/download">${zh ? '还没安装？下载 DSH Go' : 'Get DSH Go'}</a><p><small>${zh ? '安装前请在 App 内确认版本和风险。' : 'Review the version and risks in the app before installing.'}</small></p></main></html>`;
+  const page = `<!doctype html><html lang="${zh ? 'zh-CN' : 'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title!)} · KH Go</title><meta name="description" content="${esc(summary!)}"><style>:root{color-scheme:light dark;font-family:system-ui,sans-serif;background:#f5f6f8;color:#20252c}body{margin:0;padding:32px 20px}main{max-width:560px;margin:6vh auto;padding:28px;border-radius:24px;background:#fff;box-shadow:0 8px 40px #1018200c}h1{font-size:28px;overflow-wrap:anywhere}p{line-height:1.65;overflow-wrap:anywhere}.brand{color:#697480}code{overflow-wrap:anywhere}.badge{display:inline-block;border-radius:16px;padding:5px 11px;background:#e9edf4;margin:4px 4px 4px 0}.medium{background:#fff0c7;color:#755300}.high{background:#ffe1df;color:#a1231c}a.btn{display:block;text-align:center;border-radius:14px;background:#2c68e8;color:white;padding:14px;text-decoration:none;margin:18px 0 10px}a{color:#2866d6}small{display:block;color:#697480;line-height:1.6}@media(prefers-color-scheme:dark){:root{background:#14171c;color:#eef1f5}main{background:#20252c}.brand,small{color:#b0bac7}.badge{background:#343e4d}.medium{background:#594716;color:#ffe39b}.high{background:#622b2b;color:#ffc7c3}a{color:#9abaff}}</style><main><a class="brand" href="/">KH Go</a><h1>${esc(title!)}</h1><code>${esc(name!)}@${esc(p.version)}</code><p>${esc(summary!)}</p><span class="badge">${p.tier === 'official' ? (zh ? 'Official' : 'Official') : zh ? 'Community' : 'Community'}</span>${p.risk.flags.map((f) => `<span class="badge ${esc(p.risk.level)}">${esc(labels[f] || f)}</span>`).join('')}${statsHtml}<p>${zh ? 'Features detected by automatic checks do not mean the plugin is malicious.' : 'Automated checks identify features; they do not imply malicious intent.'}</p>${result.stale ? `<p>${zh ? 'Currently showing the most recent successful cache; review information may be outdated.' : 'Showing the last successful snapshot; audit data may be outdated.'}</p>` : ''}<a class="btn" href="${esc(deep)}">${zh ? 'Open in KH Go' : 'Open in KH Go'}</a><a href="/download">${zh ? 'Not installed yet? Download KH Go' : 'Get KH Go'}</a><p><small>${zh ? 'Before installing, confirm the version and risks in the App.' : 'Review the version and risks in the app before installing.'}</small></p></main></html>`;
   return html(200, page, head, { ...headers, Vary: 'Accept-Language' });
 }

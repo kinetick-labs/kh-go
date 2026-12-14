@@ -38,15 +38,15 @@ class MethodAuthorizedWorkspaces extends AuthorizedWorkspacesClient {
         default:
           throw const AuthorizedWorkspaceFailure(
             'unsupported_method',
-            '目录授权方法不受支持。',
+            'The directory authorization method is not supported.',
           );
       }
     } on MissingPluginException {
-      throw const AuthorizedWorkspaceFailure('unsupported', '当前平台没有鸿蒙目录授权通道。');
+      throw const AuthorizedWorkspaceFailure('unsupported', 'The current platform has no HarmonyOS directory authorization channel.');
     } on PlatformException catch (error) {
       throw AuthorizedWorkspaceFailure(
         error.code,
-        error.message ?? '目录授权操作未完成。',
+        error.message ?? 'The directory authorization did not complete.',
         details: error.details,
       );
     }

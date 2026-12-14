@@ -1,6 +1,6 @@
 # Quick start: a native tool card for your plugin
 
-Five minutes. You need a DSH plugin that registers a tool with `defineTool`. Afterwards the tool shows as a native card in the dsh-go app; the DSH web UI keeps its generic card.
+Five minutes. You need a KH Go plugin that registers a tool with `defineTool`. Afterwards the tool shows as a native card in the dsh-go app; the KH Go web UI keeps its generic card.
 
 A complete, runnable example: [`examples/plugins/dsh-go-example-weather`](../../../examples/plugins/dsh-go-example-weather/).
 
@@ -48,7 +48,7 @@ Adding a card does not change the tool's execution target; keep its existing `ho
 
 `toolCard()` puts the view under `{ "dsh-go/view": view }` and guards against three things that **fail the whole tool call**:
 
-| DSH rule | What `toolCard()` does |
+| KH Go rule | What `toolCard()` does |
 |---|---|
 | `presentationMeta` throws → the call fails | Catches it and returns `{}` (no card) |
 | Not lossless JSON (`undefined`, `NaN`, `Infinity`, `-0`, `Date`, `Map`) → the call fails | Round-trips through JSON: `undefined` fields go, non-finite numbers become `null` |

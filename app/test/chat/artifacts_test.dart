@@ -175,7 +175,7 @@ void main() {
       expect(mimeTypeOf('a.weird'), 'application/octet-stream');
       Artifact a(String path) => Artifact(path: path, origin: ArtifactOrigin.written, turn: 1);
       expect(a('/w/r.pdf').typeLabel, 'PDF');
-      expect(a('/w/s.xlsx').typeLabel, '表格 · XLSX');
+      expect(a('/w/s.xlsx').typeLabel, 'Spreadsheet · XLSX');
       expect(a('/w/x.bin').typeLabel, 'BIN');
       expect(a('$phoneOutputDir/r.pdf').inPhoneDownloads, isTrue);
       expect(a('/sdcard/Download/DSH/r.pdf').inPhoneDownloads, isTrue);
@@ -204,10 +204,10 @@ void main() {
 
     test('reply links: local paths only, resolved, anchors dropped', () {
       const reply =
-          '见 [报告](<out/Q3 report.pdf>) 和 ![图](chart%20v2.png "趋势")、'
-          '[年报](https://example.com/a.pdf)、[锚点](#top)、[行](<src/a.py#L3-L9>)、'
-          '[绝对](/sdcard/Download/DSH/x.xlsx)、[再提一次](<out/Q3 report.pdf>)、'
-          '[手机](/sdcard/Download/KH-Go/y.pdf)。';
+          'See [Report](<out/Q3 report.pdf>) and ![Chart](chart%20v2.png ’Trend’),'
+          '[Annual report](https://example.com/a.pdf), [anchor](#top), [line](<src/a.py#L3-L9>),'
+          '[Absolute](/sdcard/Download/DSH/x.xlsx), [mentioned again](<out/Q3 report.pdf>),'
+          '[Phone](/sdcard/Download/KH-Go/y.pdf).';
       expect(linkedPaths(reply, cwd: _ws), [
         '$_ws/out/Q3 report.pdf',
         '$_ws/chart v2.png',
@@ -226,7 +226,7 @@ void main() {
       final turn1 = _derive(t).firstWhere((g) => g.turn == 1);
       expect(turn1.delivered, isTrue);
       expect([for (final f in turn1.files) f.path], ['$_ws/out/report.pdf', '$_ws/out/chart.png']);
-      expect(turn1.files.first.description, '2026 Q3 销售汇总');
+      expect(turn1.files.first.description, '2026 Q3 Sales Summary');
       expect(turn1.files.last.description, isNull);
       expect(turn1.endSeq, t.turns.first.endSeq);
     });
@@ -271,7 +271,7 @@ void main() {
       expect(groups.map((g) => g.turn), [1]);
       expect(
         [for (final f in groups.single.files) (f.name, f.description)],
-        [('report.pdf', '季度销售报告(终版)'), ('chart.png', null), ('data.xlsx', '原始数据')],
+        [('report.pdf', 'Quarterly Sales Report (Final)'), ('chart.png', null), ('data.xlsx', 'Raw data')],
       );
       expect(groups.single.files.last.path, '$_ws/out/data.xlsx');
     });
@@ -332,9 +332,9 @@ void main() {
       );
       Artifact file(int turn) => Artifact(path: '/w/t$turn.pdf', origin: ArtifactOrigin.delivered, turn: turn);
       final items = <ChatItem>[
-        UserChatItem(seq: 1, time: start, text: '开始', images: const [], files: const []),
-        AssistantChatItem(id: 'a3', seq: 3, text: '第一轮', reasoning: ''),
-        AssistantChatItem(id: 'a6', seq: 6, text: '第二轮', reasoning: ''),
+        UserChatItem(seq: 1, time: start, text: 'Start', images: const [], files: const []),
+        AssistantChatItem(id: 'a3', seq: 3, text: 'Round 1', reasoning: ''),
+        AssistantChatItem(id: 'a6', seq: 6, text: 'Round 2', reasoning: ''),
       ];
       final all = deriveRows(
         items: items,

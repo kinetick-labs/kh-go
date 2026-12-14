@@ -90,9 +90,9 @@ void main() {
     final old = fake();
     await open(t, old, fake());
     await start(t);
-    expect(find.textContaining('先发送一句问候'), findsOneWidget);
+    expect(find.textContaining('Send a greeting first'), findsOneWidget);
     expect(old.endpoints, isNot(contains('duplicate-bot')));
-    await t.tap(find.text('取消'));
+    await t.tap(find.text('Cancel'));
     await frames(t);
     expect(old.endpoints, isNot(contains('duplicate-bot')));
     expect(t.widget<ListPageRow>(row).onTap, isNotNull);
@@ -142,7 +142,7 @@ void main() {
     await t.tap(confirm);
     await frames(t);
     expect(old.endpoints.where((x) => x == 'duplicate-bot'), hasLength(1));
-    expect(find.text('已复制，稍后会出现在列表中。'), findsOneWidget);
+    expect(find.text('Copied; it will appear in the list shortly.'), findsOneWidget);
     expect(find.byType(BotChatPage), findsNothing);
   });
   testWidgets('readonly from the beginning offers no copy action', (t) async {

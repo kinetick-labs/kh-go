@@ -148,12 +148,12 @@ void main() {
     expect(r.part.existsSync(), isFalse);
     expect(r.state.asset!.sha256, shown);
     expect(await r.cachedDigest(), shown);
-    // The ready APK is gone: 「安装」 has nothing to hand over.
+    // The ready APK is gone:  "Install"  has nothing to hand over.
     await r.controller.install();
     expect(r.installer.calls, isNot(contains('install')));
   }
 
-  /// 「重试」 downloads afresh against the digest on screen (B now) and
+  ///  "Retry"  downloads afresh against the digest on screen (B now) and
   /// installs exactly those bytes.
   Future<void> expectRetryInstallsB(_Rig r) async {
     r.http.routes[_asset] = fileRoute(_bytesB);

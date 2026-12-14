@@ -16,7 +16,7 @@ export function systemAnswer(system, name, args, answer) {
     const data = system.resultFor(system.actionFor(name, args), JSON.parse(answer.content[0].text));
     return { content: [{ type: 'text', text: JSON.stringify({ data, trust: 'untrusted-native-content' }) }], isError: false };
   } catch {
-    return { content: [{ type: 'text', text: 'ERR_IOS_SYSTEM_RESULT: 系统返回的内容不符合约定；动作可能已经完成，请用户核对，不要自动重试。' }], isError: true };
+    return { content: [{ type: 'text', text: 'ERR_IOS_SYSTEM_RESULT: The system returned content that does not match the contract; the action may already be complete. Ask the user to verify; do not retry automatically.' }], isError: true };
   }
 }
 

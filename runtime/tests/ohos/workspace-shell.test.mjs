@@ -88,7 +88,7 @@ test('narrower task scope is rejected rather than expanded to the whole grant',a
 
 
 test('mv into an existing directory uses one basename for plain, trailing-slash and absolute directory sources', async t => {
-  const marker = Buffer.from('MV\0尾\n', 'utf8');
+  const marker = Buffer.from('MV\0tail\n', 'utf8');
   for (const form of ['plain', 'relative-trailing', 'absolute-trailing']) {
     const f = await fixture(t);
     await fsp.mkdir(path.join(f.selected, 'parent/src'), { recursive: true });
@@ -110,7 +110,7 @@ test('mv into an existing directory uses one basename for plain, trailing-slash 
 });
 
 test('recursive cp into an existing directory keeps one basename and preserves the source with a trailing slash', async t => {
-  const marker = Buffer.from('S82-marker\0尾\n', 'utf8');
+  const marker = Buffer.from('S82-marker\0End\n', 'utf8');
   assert.equal(marker.length, 15);
   const readMarker = async filename => {
     try { return await fsp.readFile(filename); }

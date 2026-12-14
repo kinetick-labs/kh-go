@@ -49,7 +49,7 @@ const plain = value => JSON.parse(JSON.stringify(value));
 for (const method of ['insertVariables', 'insertOrAssignVariables']) {
   test(method + ' copies a flat set of script values without a JSON round trip per field', async () => {
     const { w, writes, finish } = await canvas();
-    const values = Array.from({ length: 500 }, (_, i) => [i, '酒馆🏮' + i, i % 2 === 0, null][i % 4]);
+    const values = Array.from({ length: 500 }, (_, i) => [i, 'Tavern🏮' + i, i % 2 === 0, null][i % 4]);
     const fields = Object.fromEntries(values.map((v, i) => ['key' + i, v]));
     const options = ['moon', { color: 'blue' }];
     const edit = w[method]({ ...fields, options }, { type: 'chat' });
@@ -67,7 +67,7 @@ for (const method of ['insertVariables', 'insertOrAssignVariables']) {
 test('script input keeps JSON number and nested object semantics after a refused write', async () => {
   const { w, writes, finish } = await canvas();
   const input = { zero: -0, negative: -2.5, nan: NaN, plus: Infinity, minus: -Infinity, empty: '',
-    off: false, none: null, skipped: undefined, boxed: new Number(7), tuple: [null, 2, { key: '雨' }] };
+    off: false, none: null, skipped: undefined, boxed: new Number(7), tuple: [null, 2, { key: 'rain' }] };
   const edit = w.insertOrAssignVariables(input, { type: 'chat' });
   const expected = { kept: 'original', ...plain(input) };
   assert.deepEqual(writes[0].value, expected);

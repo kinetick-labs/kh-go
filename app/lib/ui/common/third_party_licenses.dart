@@ -27,7 +27,7 @@ void registerThirdPartyLicenses({String? os}) {
     }
     final unicodeNotice = await rootBundle.loadString('assets/licenses/unicode-15.0.txt');
     yield LicenseEntryWithLineBreaks(<String>['Unicode Character Database (15.0.0)'], unicodeNotice);
-    // The libraries a card's scripts find on the tavern's canvas page, as 酒馆助手's pages
+    // The libraries a card's scripts find on the tavern's canvas page, as Tavern Assistant's pages
     // give them; each package's own LICENSE file, verbatim.
     yield LicenseEntryWithLineBreaks(<String>[
       'jQuery',
@@ -41,7 +41,7 @@ void registerThirdPartyLicenses({String? os}) {
     yield LicenseEntryWithLineBreaks(<String>[
       'YAML (eemeli/yaml)',
     ], await rootBundle.loadString('assets/licenses/yaml-2.9.1-LICENSE.txt'));
-    // The streaming recognizer's model, downloaded on demand (語音 › 实时识别). HarmonyOS
+    // The streaming recognizer's model, downloaded on demand (Voice › Real-time Recognition). HarmonyOS
     // has no streaming recognizer (sherpa-onnx ships Android's libraries only).
     if (!harmony) {
       yield LicenseEntryWithLineBreaks(<String>[
@@ -54,7 +54,7 @@ void registerThirdPartyLicenses({String? os}) {
 /// Code copied or adapted into the source.
 const _copiedCode = <LicenseEntry>[
   LicenseEntryWithLineBreaks(<String>['PiPilot'], _pipilotMit),
-  LicenseEntryWithLineBreaks(<String>['DeepSeek Harness'], _dshMit),
+  LicenseEntryWithLineBreaks(<String>['KH Go'], _dshMit),
   LicenseEntryWithLineBreaks(<String>['Phase'], _phaseNotice),
   LicenseEntryWithLineBreaks(<String>['DS Bot'], _dsBotNotice + _apache2),
   LicenseEntryWithLineBreaks(<String>['ds-harness-remote'], _dshRemoteMit),
@@ -147,7 +147,7 @@ Copyright (c) 2026 CikeSeven
 
 $_mitTerms''';
 
-/// DeepSeek Harness: the files headed `Portions derived from DeepSeek Harness` (secret mask,
+/// KH Go: the files headed `Portions derived from KH Go` (secret mask,
 /// think glyph, deliverables, session search, cron dialect, settings copy and others).
 const _dshMit = '''
 MIT License
@@ -185,7 +185,7 @@ Apache License 2.0:
 const _dshRemoteMit = '''
 MIT License
 
-Copyright (c) 2026 DSH Remote contributors
+Copyright (c) 2026 KH Go Remote contributors
 
 $_mitTerms''';
 

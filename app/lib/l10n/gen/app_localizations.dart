@@ -502,7 +502,7 @@ abstract class L10n {
   /// No description provided for @accessRestrictedTap.
   ///
   /// In en, this message translates to:
-  /// **'In Accessibility, tap “DSH Phone Control”; when “Restricted setting” appears, tap OK'**
+  /// **'In Accessibility, tap “KH Go Phone Control”; when “Restricted setting” appears, tap OK'**
   String get accessRestrictedTap;
 
   /// No description provided for @accessRestrictedMenu.
@@ -520,7 +520,7 @@ abstract class L10n {
   /// No description provided for @accessRestrictedBack.
   ///
   /// In en, this message translates to:
-  /// **'Back in Accessibility, turn on “DSH Phone Control”'**
+  /// **'Back in Accessibility, turn on “KH Go Phone Control”'**
   String get accessRestrictedBack;
 
   /// No description provided for @accessRestrictedHelp.
@@ -3196,7 +3196,7 @@ abstract class L10n {
   /// No description provided for @activityTipWebMode.
   ///
   /// In en, this message translates to:
-  /// **'Switch to full DSH Web anytime'**
+  /// **'Switch to full KH Go Web anytime'**
   String get activityTipWebMode;
 
   /// No description provided for @activityTipRemoteHosts.
@@ -5788,7 +5788,7 @@ abstract class L10n {
   /// No description provided for @botsPetSource.
   ///
   /// In en, this message translates to:
-  /// **'From DSH-TUI'**
+  /// **'From KH Go-TUI'**
   String get botsPetSource;
 
   /// No description provided for @botsPetImport.
@@ -5890,7 +5890,7 @@ abstract class L10n {
   /// No description provided for @botsPetCodexOneShot.
   ///
   /// In en, this message translates to:
-  /// **'Where a play-once motion returns to is decided by DSH'**
+  /// **'Where a play-once motion returns to is decided by KH Go'**
   String get botsPetCodexOneShot;
 
   /// No description provided for @botsPetCodexMissingAuthor.
@@ -6484,13 +6484,13 @@ abstract class L10n {
   /// No description provided for @botsMobileApiRequired.
   ///
   /// In en, this message translates to:
-  /// **'Use it in DSH Web for now'**
+  /// **'Use it in KH Go Web for now'**
   String get botsMobileApiRequired;
 
   /// No description provided for @botsMobileApiMissing.
   ///
   /// In en, this message translates to:
-  /// **'Not on mobile yet. Use it in DSH Web for now'**
+  /// **'Not on mobile yet. Use it in KH Go Web for now'**
   String get botsMobileApiMissing;
 
   /// No description provided for @botsCreationConnectionChanged.
@@ -7072,7 +7072,7 @@ abstract class L10n {
   /// No description provided for @catalogWebSummary.
   ///
   /// In en, this message translates to:
-  /// **'Official DSH interface'**
+  /// **'Official KH Go interface'**
   String get catalogWebSummary;
 
   /// No description provided for @catalogPluginPanel.
@@ -7096,7 +7096,7 @@ abstract class L10n {
   /// No description provided for @catalogAllFeaturesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'DSH Web features, all here'**
+  /// **'KH Go Web features, all here'**
   String get catalogAllFeaturesSubtitle;
 
   /// No description provided for @catalogOpenChatFirst.
@@ -7642,7 +7642,7 @@ abstract class L10n {
   /// No description provided for @chatComposerHint.
   ///
   /// In en, this message translates to:
-  /// **'Message DSH…'**
+  /// **'Message KH Go…'**
   String get chatComposerHint;
 
   /// No description provided for @chatStopGenerating.
@@ -7978,7 +7978,7 @@ abstract class L10n {
   /// No description provided for @chatImageOffline.
   ///
   /// In en, this message translates to:
-  /// **'Not connected to DSH'**
+  /// **'Not connected to KH Go'**
   String get chatImageOffline;
 
   /// No description provided for @chatImageTooLarge.
@@ -9370,13 +9370,13 @@ abstract class L10n {
   /// No description provided for @chatTimelinePauseHint.
   ///
   /// In en, this message translates to:
-  /// **'DSH stops at a safe point and keeps the progress made'**
+  /// **'KH Go stops at a safe point and keeps the progress made'**
   String get chatTimelinePauseHint;
 
   /// No description provided for @chatTimelineResumeHint.
   ///
   /// In en, this message translates to:
-  /// **'DSH picks up where it stopped'**
+  /// **'KH Go picks up where it stopped'**
   String get chatTimelineResumeHint;
 
   /// No description provided for @chatTimelineDiscuss.
@@ -9388,7 +9388,7 @@ abstract class L10n {
   /// No description provided for @chatTimelineDiscussHint.
   ///
   /// In en, this message translates to:
-  /// **'Saved on the timeline; DSH reads and replies at a safe point'**
+  /// **'Saved on the timeline; KH Go reads and replies at a safe point'**
   String get chatTimelineDiscussHint;
 
   /// No description provided for @chatTimelinePriority.
@@ -9418,7 +9418,7 @@ abstract class L10n {
   /// No description provided for @chatTimelineNoteHint.
   ///
   /// In en, this message translates to:
-  /// **'What should DSH know…'**
+  /// **'What should KH Go know…'**
   String get chatTimelineNoteHint;
 
   /// No description provided for @chatTimelineNoteSend.
@@ -9436,19 +9436,19 @@ abstract class L10n {
   /// No description provided for @chatTimelineAsked.
   ///
   /// In en, this message translates to:
-  /// **'DSH will act on it at a safe point'**
+  /// **'KH Go will act on it at a safe point'**
   String get chatTimelineAsked;
 
   /// No description provided for @chatTimelineNoted.
   ///
   /// In en, this message translates to:
-  /// **'Note sent to DSH'**
+  /// **'Note sent to KH Go'**
   String get chatTimelineNoted;
 
   /// No description provided for @chatTimelineSavedOnly.
   ///
   /// In en, this message translates to:
-  /// **'Saved on the timeline, but DSH wasn’t told. You can tell it again later'**
+  /// **'Saved on the timeline, but KH Go wasn’t told. You can tell it again later'**
   String get chatTimelineSavedOnly;
 
   /// No description provided for @chatTimelineUnavailable.
@@ -9466,7 +9466,7 @@ abstract class L10n {
   /// No description provided for @chatTimelineReceiptWaiting.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for DSH'**
+  /// **'Waiting for KH Go'**
   String get chatTimelineReceiptWaiting;
 
   /// No description provided for @chatTimelineReceiptSending.
@@ -9670,7 +9670,7 @@ abstract class L10n {
   /// No description provided for @chatTimelineAwaitingReply.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for DSH'**
+  /// **'Waiting for KH Go'**
   String get chatTimelineAwaitingReply;
 
   /// No description provided for @chatTimelineOpenDetails.
@@ -10132,7 +10132,7 @@ abstract class L10n {
   /// No description provided for @commonOpenInWeb.
   ///
   /// In en, this message translates to:
-  /// **'Open in DSH Web'**
+  /// **'Open in KH Go Web'**
   String get commonOpenInWeb;
 
   /// No description provided for @commonUntitledChat.
@@ -11206,7 +11206,7 @@ abstract class L10n {
   /// No description provided for @companionMemoryUnsupportedHint.
   ///
   /// In en, this message translates to:
-  /// **'Unavailable over DSH Remote relay, or this host’s dsh-go bridge needs an update.'**
+  /// **'Unavailable over KH Go Remote relay, or this host’s dsh-go bridge needs an update.'**
   String get companionMemoryUnsupportedHint;
 
   /// No description provided for @companionMemoryLoadFailed.
@@ -11338,7 +11338,7 @@ abstract class L10n {
   /// No description provided for @companionModeFullHint.
   ///
   /// In en, this message translates to:
-  /// **'DSH on the host, with tools and phone control'**
+  /// **'KH Go on the host, with tools and phone control'**
   String get companionModeFullHint;
 
   /// No description provided for @companionModelTitle.
@@ -13590,7 +13590,7 @@ abstract class L10n {
   /// No description provided for @companionMapSyntax.
   ///
   /// In en, this message translates to:
-  /// **'Give one full address, e.g. 在地图打开「文华路 18 号东门」 (pick one if there are several).'**
+  /// **'Give one full address, e.g. open “East Gate, 18 Wenhua Road” on the map (pick one if there are several).'**
   String get companionMapSyntax;
 
   /// No description provided for @companionMapWhich.
@@ -16058,7 +16058,7 @@ abstract class L10n {
   /// No description provided for @engineAccountBrowserFact.
   ///
   /// In en, this message translates to:
-  /// **'Sign in with your browser. DSH never sees your password'**
+  /// **'Sign in with your browser. KH Go never sees your password'**
   String get engineAccountBrowserFact;
 
   /// No description provided for @engineAccountCredentialsFact.
@@ -16238,7 +16238,7 @@ abstract class L10n {
   /// No description provided for @engineSettingsVersionRequired.
   ///
   /// In en, this message translates to:
-  /// **'Requires DSH 0.2.1 or later'**
+  /// **'Requires KH Go 0.2.1 or later'**
   String get engineSettingsVersionRequired;
 
   /// No description provided for @engineGeneralWebDisplay.
@@ -18008,7 +18008,7 @@ abstract class L10n {
   /// No description provided for @featuresCordisRemoteUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Unavailable over DSH Remote'**
+  /// **'Unavailable over KH Go Remote'**
   String get featuresCordisRemoteUnavailable;
 
   /// No description provided for @featuresCordisReadFailed.
@@ -18302,7 +18302,7 @@ abstract class L10n {
   /// No description provided for @featuresPresetCreatorDescription.
   ///
   /// In en, this message translates to:
-  /// **'Have the agent write plugins to customize DSH'**
+  /// **'Have the agent write plugins to customize KH Go'**
   String get featuresPresetCreatorDescription;
 
   /// No description provided for @featuresHostUnreachable.
@@ -18392,7 +18392,7 @@ abstract class L10n {
   /// No description provided for @featuresJobOutputSubject.
   ///
   /// In en, this message translates to:
-  /// **'DSH job output'**
+  /// **'KH Go job output'**
   String get featuresJobOutputSubject;
 
   /// No description provided for @featuresJobOutputReadFailed.
@@ -19994,7 +19994,7 @@ abstract class L10n {
   /// No description provided for @featuresExportRemoteHint.
   ///
   /// In en, this message translates to:
-  /// **'Logs aren’t available over DSH Remote. Export them from DSH Web on your computer.'**
+  /// **'Logs aren’t available over KH Go Remote. Export them from KH Go Web on your computer.'**
   String get featuresExportRemoteHint;
 
   /// No description provided for @featuresExportShareHint.
@@ -20444,7 +20444,7 @@ abstract class L10n {
   /// No description provided for @fileSharingEnableRootBody.
   ///
   /// In en, this message translates to:
-  /// **'This stops Ubuntu and the DSH engine completely and locks engine startup so external edits won\'t collide with a running container.\n\nThe full rootfs (including system libraries, scripts, and config) will be exposed to SAF file managers you authorize. Turn maintenance mode off right after repairs to resume starting the engine.'**
+  /// **'This stops Ubuntu and the KH Go engine completely and locks engine startup so external edits won\'t collide with a running container.\n\nThe full rootfs (including system libraries, scripts, and config) will be exposed to SAF file managers you authorize. Turn maintenance mode off right after repairs to resume starting the engine.'**
   String get fileSharingEnableRootBody;
 
   /// No description provided for @fileSharingEnableRootConfirm.
@@ -20492,13 +20492,13 @@ abstract class L10n {
   /// No description provided for @fileSharingMountGuideTitle.
   ///
   /// In en, this message translates to:
-  /// **'How to mount DSH Go folders'**
+  /// **'How to mount KH Go folders'**
   String get fileSharingMountGuideTitle;
 
   /// No description provided for @fileSharingMountGuideBody.
   ///
   /// In en, this message translates to:
-  /// **'Your system doesn\'t expose a built-in DocumentsUI picker (common on some custom Android ROMs). Mount manually with a SAF file manager:\n\n1. Open MT Manager or Material Files\n2. Choose \"Add local storage\" / \"Storage Access Framework\" in the sidebar\n3. Select the DSH Go workspace or rootfs entry to grant access\n\nNote: this folder won\'t appear over USB (MTP). Turning the switch off immediately revokes access for saved bookmarks.'**
+  /// **'Your system doesn\'t expose a built-in DocumentsUI picker (common on some custom Android ROMs). Mount manually with a SAF file manager:\n\n1. Open MT Manager or Material Files\n2. Choose \"Add local storage\" / \"Storage Access Framework\" in the sidebar\n3. Select the KH Go workspace or rootfs entry to grant access\n\nNote: this folder won\'t appear over USB (MTP). Turning the switch off immediately revokes access for saved bookmarks.'**
   String get fileSharingMountGuideBody;
 
   /// No description provided for @fileSharingMountGuideEnableFirst.
@@ -20738,7 +20738,7 @@ abstract class L10n {
   /// No description provided for @harmonyCredentialsClearBody.
   ///
   /// In en, this message translates to:
-  /// **'Retrying won\'t fix this—you\'ll need to clear and start fresh.\n\nRemoves saved API keys, DSH Remote and forum sign-ins, and SSH passwords/keys (you\'ll need to re-enter them). Existing shared links stay up, but this phone can\'t delete them anymore. Chats and hosts stay. Can\'t be undone.'**
+  /// **'Retrying won\'t fix this—you\'ll need to clear and start fresh.\n\nRemoves saved API keys, KH Go Remote and forum sign-ins, and SSH passwords/keys (you\'ll need to re-enter them). Existing shared links stay up, but this phone can\'t delete them anymore. Chats and hosts stay. Can\'t be undone.'**
   String get harmonyCredentialsClearBody;
 
   /// No description provided for @harmonyCredentialsClearAction.
@@ -21194,7 +21194,7 @@ abstract class L10n {
   /// No description provided for @harmonySafeRepairPrompt.
   ///
   /// In en, this message translates to:
-  /// **'My DSH has a problem in normal mode ({what}). It\'s in Safe mode now, on the default configuration that comes with the app, and my own configuration is untouched. Find the cause, and tell me what you\'d change before changing it.'**
+  /// **'My KH Go has a problem in normal mode ({what}). It\'s in Safe mode now, on the default configuration that comes with the app, and my own configuration is untouched. Find the cause, and tell me what you\'d change before changing it.'**
   String harmonySafeRepairPrompt(String what);
 
   /// No description provided for @harmonyRemindersTitle.
@@ -21614,7 +21614,7 @@ abstract class L10n {
   /// No description provided for @hubSettingsWebPhoneLayoutHint.
   ///
   /// In en, this message translates to:
-  /// **'Adapt DSH Web to phone screens'**
+  /// **'Adapt KH Go Web to phone screens'**
   String get hubSettingsWebPhoneLayoutHint;
 
   /// No description provided for @hubSettingsEngineExtensions.
@@ -21758,7 +21758,7 @@ abstract class L10n {
   /// No description provided for @hubPluginRequiresDsh.
   ///
   /// In en, this message translates to:
-  /// **'Requires DSH'**
+  /// **'Requires KH Go'**
   String get hubPluginRequiresDsh;
 
   /// No description provided for @hubPluginPackageName.
@@ -21830,7 +21830,7 @@ abstract class L10n {
   /// No description provided for @hubPluginOfficial.
   ///
   /// In en, this message translates to:
-  /// **'Official DSH'**
+  /// **'Official KH Go'**
   String get hubPluginOfficial;
 
   /// No description provided for @hubPluginNotLoaded.
@@ -22088,7 +22088,7 @@ abstract class L10n {
   /// No description provided for @hubInterfaceWebHint.
   ///
   /// In en, this message translates to:
-  /// **'DSH\'s own web app'**
+  /// **'KH Go\'s own web app'**
   String get hubInterfaceWebHint;
 
   /// No description provided for @hubInterfaceOpenWeb.
@@ -22976,13 +22976,13 @@ abstract class L10n {
   /// No description provided for @iosPluginsPermissionLocalThirdParty.
   ///
   /// In en, this message translates to:
-  /// **'Runs with DSH\'s permissions: can read/write files, run commands, and read API keys outside the sandbox.\n\nThird-party; not reviewed by DSH.'**
+  /// **'Runs with KH Go\'s permissions: can read/write files, run commands, and read API keys outside the sandbox.\n\nThird-party; not reviewed by KH Go.'**
   String get iosPluginsPermissionLocalThirdParty;
 
   /// No description provided for @iosPluginsPermissionLocalTrusted.
   ///
   /// In en, this message translates to:
-  /// **'Runs with DSH\'s permissions: can read/write files, run commands, and read API keys outside the sandbox.\n\nOnly install plugins you trust.'**
+  /// **'Runs with KH Go\'s permissions: can read/write files, run commands, and read API keys outside the sandbox.\n\nOnly install plugins you trust.'**
   String get iosPluginsPermissionLocalTrusted;
 
   /// No description provided for @iosIconChanged.
@@ -23486,7 +23486,7 @@ abstract class L10n {
   /// No description provided for @iosSpeechCallEndNoRecognizerSignedIn.
   ///
   /// In en, this message translates to:
-  /// **'This connection can\'t use your signed-in account for call audio (e.g., via DSH Remote).\n\nAdd a DeepSeek API key or another cloud recognizer (local voice models aren\'t available on iOS yet).'**
+  /// **'This connection can\'t use your signed-in account for call audio (e.g., via KH Go Remote).\n\nAdd a DeepSeek API key or another cloud recognizer (local voice models aren\'t available on iOS yet).'**
   String get iosSpeechCallEndNoRecognizerSignedIn;
 
   /// No description provided for @iosPhoneLinkErrorPairingRejected.
@@ -24272,25 +24272,25 @@ abstract class L10n {
   /// No description provided for @livePublicRunning.
   ///
   /// In en, this message translates to:
-  /// **'DSH is working'**
+  /// **'KH Go is working'**
   String get livePublicRunning;
 
   /// No description provided for @livePublicWaiting.
   ///
   /// In en, this message translates to:
-  /// **'DSH is waiting for you'**
+  /// **'KH Go is waiting for you'**
   String get livePublicWaiting;
 
   /// No description provided for @livePublicDone.
   ///
   /// In en, this message translates to:
-  /// **'DSH is done'**
+  /// **'KH Go is done'**
   String get livePublicDone;
 
   /// No description provided for @livePublicFailed.
   ///
   /// In en, this message translates to:
-  /// **'DSH ran into an error'**
+  /// **'KH Go ran into an error'**
   String get livePublicFailed;
 
   /// No description provided for @liveSettingsTitle.
@@ -24308,7 +24308,7 @@ abstract class L10n {
   /// No description provided for @liveSettingsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Show progress in the status bar, lock screen, or island while DSH works, waits on you, or controls the phone'**
+  /// **'Show progress in the status bar, lock screen, or island while KH Go works, waits on you, or controls the phone'**
   String get liveSettingsSubtitle;
 
   /// No description provided for @liveSettingsFooter.
@@ -24374,7 +24374,7 @@ abstract class L10n {
   /// No description provided for @localEnvChooseTitle.
   ///
   /// In en, this message translates to:
-  /// **'Where should DSH run?'**
+  /// **'Where should KH Go run?'**
   String get localEnvChooseTitle;
 
   /// No description provided for @localEnvChooseMessage.
@@ -24404,13 +24404,13 @@ abstract class L10n {
   /// No description provided for @localEnvRemoteDetail.
   ///
   /// In en, this message translates to:
-  /// **'Use DSH on your computer or server'**
+  /// **'Use KH Go on your computer or server'**
   String get localEnvRemoteDetail;
 
   /// No description provided for @localEnvUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'DSH can\'t run on this device yet'**
+  /// **'KH Go can\'t run on this device yet'**
   String get localEnvUnavailable;
 
   /// No description provided for @localEnvUnsupported.
@@ -24434,7 +24434,7 @@ abstract class L10n {
   /// No description provided for @localEnvInstallMessage.
   ///
   /// In en, this message translates to:
-  /// **'Run DSH right on this phone'**
+  /// **'Run KH Go right on this phone'**
   String get localEnvInstallMessage;
 
   /// No description provided for @localEnvFactStorage.
@@ -24506,7 +24506,7 @@ abstract class L10n {
   /// No description provided for @localEnvSignInNeedsRuntime.
   ///
   /// In en, this message translates to:
-  /// **'Needs DSH on this phone'**
+  /// **'Needs KH Go on this phone'**
   String get localEnvSignInNeedsRuntime;
 
   /// No description provided for @localEnvSignInInstallFirst.
@@ -24962,7 +24962,7 @@ abstract class L10n {
   /// No description provided for @marketSourcePro.
   ///
   /// In en, this message translates to:
-  /// **'DSH Market Pro'**
+  /// **'KH Go Market Pro'**
   String get marketSourcePro;
 
   /// No description provided for @marketSourceDshfind.
@@ -25208,7 +25208,7 @@ abstract class L10n {
   /// No description provided for @mcpUnsupported.
   ///
   /// In en, this message translates to:
-  /// **'This host’s DSH can’t manage MCP servers here'**
+  /// **'This host’s KH Go can’t manage MCP servers here'**
   String get mcpUnsupported;
 
   /// No description provided for @mcpChangedElsewhere.
@@ -25574,7 +25574,7 @@ abstract class L10n {
   /// No description provided for @mcpBlockedTemplate.
   ///
   /// In en, this message translates to:
-  /// **'It holds a \${…} expression DSH can’t keep'**
+  /// **'It holds a \${…} expression KH Go can’t keep'**
   String get mcpBlockedTemplate;
 
   /// No description provided for @mcpBlockedDirectory.
@@ -25610,7 +25610,7 @@ abstract class L10n {
   /// No description provided for @mcpBlockedDraft.
   ///
   /// In en, this message translates to:
-  /// **'DSH doesn’t accept this configuration:'**
+  /// **'KH Go doesn’t accept this configuration:'**
   String get mcpBlockedDraft;
 
   /// No description provided for @connectorsOfficial.
@@ -26978,7 +26978,7 @@ abstract class L10n {
   /// No description provided for @modeWorkSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Get things done with DSH'**
+  /// **'Get things done with KH Go'**
   String get modeWorkSubtitle;
 
   /// No description provided for @modeCompanionShort.
@@ -27632,7 +27632,7 @@ abstract class L10n {
   /// No description provided for @phoneEngineRuntimeCorrupt.
   ///
   /// In en, this message translates to:
-  /// **'The bundled runtime is damaged. Reinstall DSH.'**
+  /// **'The bundled runtime is damaged. Reinstall KH Go.'**
   String get phoneEngineRuntimeCorrupt;
 
   /// No description provided for @phoneEngineExited.
@@ -27650,13 +27650,13 @@ abstract class L10n {
   /// No description provided for @phoneEngineSafeUnsupported.
   ///
   /// In en, this message translates to:
-  /// **'This runtime doesn’t support Safe mode. Update DSH.'**
+  /// **'This runtime doesn’t support Safe mode. Update KH Go.'**
   String get phoneEngineSafeUnsupported;
 
   /// No description provided for @phoneEngineRuntimeIncomplete.
   ///
   /// In en, this message translates to:
-  /// **'The bundled runtime is incomplete. Reinstall DSH.'**
+  /// **'The bundled runtime is incomplete. Reinstall KH Go.'**
   String get phoneEngineRuntimeIncomplete;
 
   /// No description provided for @phoneLogEmpty.
@@ -27668,7 +27668,7 @@ abstract class L10n {
   /// No description provided for @phoneLogShareTitle.
   ///
   /// In en, this message translates to:
-  /// **'DSH engine logs'**
+  /// **'KH Go engine logs'**
   String get phoneLogShareTitle;
 
   /// No description provided for @phoneLogCopyAll.
@@ -27848,7 +27848,7 @@ abstract class L10n {
   /// No description provided for @phoneActionLogEmptyHint.
   ///
   /// In en, this message translates to:
-  /// **'Every step DSH takes on your phone appears here'**
+  /// **'Every step KH Go takes on your phone appears here'**
   String get phoneActionLogEmptyHint;
 
   /// No description provided for @phoneAppRuleDeny.
@@ -27986,7 +27986,7 @@ abstract class L10n {
   /// No description provided for @phoneAlwaysAllowWarning.
   ///
   /// In en, this message translates to:
-  /// **'Once on, DSH sends content to these apps without asking—and sent items can’t be undone.'**
+  /// **'Once on, KH Go sends content to these apps without asking—and sent items can’t be undone.'**
   String get phoneAlwaysAllowWarning;
 
   /// No description provided for @phoneAlwaysAllowConfirm.
@@ -28370,7 +28370,7 @@ abstract class L10n {
   /// No description provided for @phoneDndStartPairingStep.
   ///
   /// In en, this message translates to:
-  /// **'Return here and tap “Start pairing”. DSH sends a notification.'**
+  /// **'Return here and tap “Start pairing”. KH Go sends a notification.'**
   String get phoneDndStartPairingStep;
 
   /// No description provided for @phoneDndGetPairingCodeStep.
@@ -28382,7 +28382,7 @@ abstract class L10n {
   /// No description provided for @phoneDndEnterPairingCodeStep.
   ///
   /// In en, this message translates to:
-  /// **'Enter the code in DSH’s notification, then tap “Connect” once paired.'**
+  /// **'Enter the code in KH Go’s notification, then tap “Connect” once paired.'**
   String get phoneDndEnterPairingCodeStep;
 
   /// No description provided for @phoneDndStartPairing.
@@ -28538,7 +28538,7 @@ abstract class L10n {
   /// No description provided for @phoneOpenAccessibilityFailed.
   ///
   /// In en, this message translates to:
-  /// **'Can’t open settings. Find DSH in Settings → Accessibility.'**
+  /// **'Can’t open settings. Find KH Go in Settings → Accessibility.'**
   String get phoneOpenAccessibilityFailed;
 
   /// No description provided for @phoneOpenAppInfoFailed.
@@ -28772,7 +28772,7 @@ abstract class L10n {
   /// No description provided for @phoneControlReadScreenHint.
   ///
   /// In en, this message translates to:
-  /// **'See what DSH reads, without sending it to the model'**
+  /// **'See what KH Go reads, without sending it to the model'**
   String get phoneControlReadScreenHint;
 
   /// No description provided for @phoneControlEnableAccessibilityFirst.
@@ -28946,7 +28946,7 @@ abstract class L10n {
   /// No description provided for @phoneDisclosureIntro.
   ///
   /// In en, this message translates to:
-  /// **'DSH reads your screen and taps for you to get tasks done. Here’s what to know first:'**
+  /// **'KH Go reads your screen and taps for you to get tasks done. Here’s what to know first:'**
   String get phoneDisclosureIntro;
 
   /// No description provided for @phoneDisclosureRestartNote.
@@ -29018,7 +29018,7 @@ abstract class L10n {
   /// No description provided for @phoneRestrictedTryAccessibility.
   ///
   /// In en, this message translates to:
-  /// **'First tap DSH in “Accessibility”, then tap “OK” on the “Restricted setting” alert so the option below appears.'**
+  /// **'First tap KH Go in “Accessibility”, then tap “OK” on the “Restricted setting” alert so the option below appears.'**
   String get phoneRestrictedTryAccessibility;
 
   /// No description provided for @phoneRestrictedOpenInfoStep.
@@ -29030,7 +29030,7 @@ abstract class L10n {
   /// No description provided for @phoneRestrictedBackAccessibility.
   ///
   /// In en, this message translates to:
-  /// **'Return to “Accessibility” and turn on DSH.'**
+  /// **'Return to “Accessibility” and turn on KH Go.'**
   String get phoneRestrictedBackAccessibility;
 
   /// No description provided for @phoneRestrictedMenuStep.
@@ -29060,7 +29060,7 @@ abstract class L10n {
   /// No description provided for @phoneRestrictedHuaweiAccessibility.
   ///
   /// In en, this message translates to:
-  /// **'HarmonyOS 4 and earlier usually skip this—just enable DSH in “Accessibility”.'**
+  /// **'HarmonyOS 4 and earlier usually skip this—just enable KH Go in “Accessibility”.'**
   String get phoneRestrictedHuaweiAccessibility;
 
   /// No description provided for @phoneRestrictedVivoNote.
@@ -29078,7 +29078,7 @@ abstract class L10n {
   /// No description provided for @phoneRestrictedOppoNote.
   ///
   /// In en, this message translates to:
-  /// **'If ColorOS hides this option, reinstall the DSH APK over the existing app via the built-in Files app (no uninstall needed; data stays), then enable Accessibility.'**
+  /// **'If ColorOS hides this option, reinstall the KH Go APK over the existing app via the built-in Files app (no uninstall needed; data stays), then enable Accessibility.'**
   String get phoneRestrictedOppoNote;
 
   /// No description provided for @phoneRestrictedHuaweiNote.
@@ -29294,19 +29294,19 @@ abstract class L10n {
   /// No description provided for @phoneFailureStartup.
   ///
   /// In en, this message translates to:
-  /// **'DSH couldn’t start'**
+  /// **'KH Go couldn’t start'**
   String get phoneFailureStartup;
 
   /// No description provided for @phoneFailureCrashedEarly.
   ///
   /// In en, this message translates to:
-  /// **'DSH crashed soon after starting'**
+  /// **'KH Go crashed soon after starting'**
   String get phoneFailureCrashedEarly;
 
   /// No description provided for @phoneFailureCrashedLate.
   ///
   /// In en, this message translates to:
-  /// **'DSH crashed while running'**
+  /// **'KH Go crashed while running'**
   String get phoneFailureCrashedLate;
 
   /// No description provided for @phoneFailureFatal.
@@ -29432,7 +29432,7 @@ abstract class L10n {
   /// No description provided for @phoneSafeRestoreIntro.
   ///
   /// In en, this message translates to:
-  /// **'DSH will restore the last working configuration:'**
+  /// **'KH Go will restore the last working configuration:'**
   String get phoneSafeRestoreIntro;
 
   /// No description provided for @phoneSafeRestoreSettings.
@@ -29714,7 +29714,7 @@ abstract class L10n {
   /// No description provided for @phoneAppRulesLoosenTitle.
   ///
   /// In en, this message translates to:
-  /// **'Let DSH operate “{app}”?'**
+  /// **'Let KH Go operate “{app}”?'**
   String phoneAppRulesLoosenTitle(String app);
 
   /// No description provided for @phoneAppRulesSkipStepsTitle.
@@ -29774,7 +29774,7 @@ abstract class L10n {
   /// No description provided for @phoneControlRemoteHint.
   ///
   /// In en, this message translates to:
-  /// **'DSH on “{host}” can’t control this phone. Switch to “This phone” to use it.'**
+  /// **'KH Go on “{host}” can’t control this phone. Switch to “This phone” to use it.'**
   String phoneControlRemoteHint(String host);
 
   /// No description provided for @phoneRestrictedSubtitle.
@@ -29804,7 +29804,7 @@ abstract class L10n {
   /// No description provided for @phoneSafeRestoreAt.
   ///
   /// In en, this message translates to:
-  /// **'DSH will restore the working configuration from {when}:'**
+  /// **'KH Go will restore the working configuration from {when}:'**
   String phoneSafeRestoreAt(String when);
 
   /// No description provided for @phoneSafeRestoreDisable.
@@ -29864,7 +29864,7 @@ abstract class L10n {
   /// No description provided for @phoneAppRulesLoosenBody.
   ///
   /// In en, this message translates to:
-  /// **'Banking and payment apps may detect automation and restrict or freeze accounts. By default, DSH never enters passwords or pays.'**
+  /// **'Banking and payment apps may detect automation and restrict or freeze accounts. By default, KH Go never enters passwords or pays.'**
   String get phoneAppRulesLoosenBody;
 
   /// No description provided for @phoneAppRulesSkipStepsBody.
@@ -29990,7 +29990,7 @@ abstract class L10n {
   /// No description provided for @phoneEdgeGlowHint.
   ///
   /// In en, this message translates to:
-  /// **'Light round the screen while DSH works'**
+  /// **'Light round the screen while KH Go works'**
   String get phoneEdgeGlowHint;
 
   /// No description provided for @phoneSystemIsland.
@@ -31112,7 +31112,7 @@ abstract class L10n {
   /// No description provided for @phoneSkillsSummaryNone.
   ///
   /// In en, this message translates to:
-  /// **'Things DSH gets done become skills here'**
+  /// **'Things KH Go gets done become skills here'**
   String get phoneSkillsSummaryNone;
 
   /// No description provided for @phoneSkillsSummary.
@@ -31130,13 +31130,13 @@ abstract class L10n {
   /// No description provided for @phoneSkillsLearn.
   ///
   /// In en, this message translates to:
-  /// **'Learn from what DSH does'**
+  /// **'Learn from what KH Go does'**
   String get phoneSkillsLearn;
 
   /// No description provided for @phoneSkillsLearnHint.
   ///
   /// In en, this message translates to:
-  /// **'Tasks that work out become drafts; DSH uses one only after you accept it'**
+  /// **'Tasks that work out become drafts; KH Go uses one only after you accept it'**
   String get phoneSkillsLearnHint;
 
   /// No description provided for @phoneSkillsLearnOffHint.
@@ -31166,7 +31166,7 @@ abstract class L10n {
   /// No description provided for @phoneSkillsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No skills yet. When phone control gets something done, DSH drafts a skill for you to accept.'**
+  /// **'No skills yet. When phone control gets something done, KH Go drafts a skill for you to accept.'**
   String get phoneSkillsEmpty;
 
   /// No description provided for @phoneSkillsDraftsEmpty.
@@ -31178,7 +31178,7 @@ abstract class L10n {
   /// No description provided for @phoneSkillsFootnote.
   ///
   /// In en, this message translates to:
-  /// **'A skill is a how-to note for DSH: next time it does the same kind of thing, it reads the note first. The more it\'s used, the better DSH gets.'**
+  /// **'A skill is a how-to note for KH Go: next time it does the same kind of thing, it reads the note first. The more it\'s used, the better KH Go gets.'**
   String get phoneSkillsFootnote;
 
   /// No description provided for @phoneSkillStateActive.
@@ -31220,13 +31220,13 @@ abstract class L10n {
   /// No description provided for @phoneSkillLearnedTitle.
   ///
   /// In en, this message translates to:
-  /// **'DSH learned a new way to do this'**
+  /// **'KH Go learned a new way to do this'**
   String get phoneSkillLearnedTitle;
 
   /// No description provided for @phoneSkillUpdateTitle.
   ///
   /// In en, this message translates to:
-  /// **'DSH wants to improve “{name}”'**
+  /// **'KH Go wants to improve “{name}”'**
   String phoneSkillUpdateTitle(String name);
 
   /// No description provided for @phoneSkillAccept.
@@ -31280,7 +31280,7 @@ abstract class L10n {
   /// No description provided for @phoneSkillLegacyHint.
   ///
   /// In en, this message translates to:
-  /// **'Templates from the old version. DSH doesn\'t use them; you can delete them'**
+  /// **'Templates from the old version. KH Go doesn\'t use them; you can delete them'**
   String get phoneSkillLegacyHint;
 
   /// No description provided for @phoneSkillDelete.
@@ -31298,7 +31298,7 @@ abstract class L10n {
   /// No description provided for @phoneSkillDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'DSH will stop using it.'**
+  /// **'KH Go will stop using it.'**
   String get phoneSkillDeleteBody;
 
   /// No description provided for @phoneSkillRestore.
@@ -31376,7 +31376,7 @@ abstract class L10n {
   /// No description provided for @phoneSkillEditHint.
   ///
   /// In en, this message translates to:
-  /// **'Write specific names, numbers and text as <placeholder>; DSH fills them in from each request.'**
+  /// **'Write specific names, numbers and text as <placeholder>; KH Go fills them in from each request.'**
   String get phoneSkillEditHint;
 
   /// No description provided for @phoneSkillRecent.
@@ -31838,7 +31838,7 @@ abstract class L10n {
   /// No description provided for @phoneModeTitle.
   ///
   /// In en, this message translates to:
-  /// **'How DSH confirms'**
+  /// **'How KH Go confirms'**
   String get phoneModeTitle;
 
   /// No description provided for @phoneModeMessage.
@@ -33038,7 +33038,7 @@ abstract class L10n {
   /// No description provided for @pluginsImportLocalInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Choose a .tgz DSH plugin built with npm pack.'**
+  /// **'Choose a .tgz KH Go plugin built with npm pack.'**
   String get pluginsImportLocalInvalid;
 
   /// No description provided for @pluginsImportLocalTooLarge.
@@ -33194,7 +33194,7 @@ abstract class L10n {
   /// No description provided for @pluginsDshOfficial.
   ///
   /// In en, this message translates to:
-  /// **'DSH official'**
+  /// **'KH Go official'**
   String get pluginsDshOfficial;
 
   /// No description provided for @pluginsOfficialToggleOnly.
@@ -33218,7 +33218,7 @@ abstract class L10n {
   /// No description provided for @pluginsPluginsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Add tools, memory, and models to DSH'**
+  /// **'Add tools, memory, and models to KH Go'**
   String get pluginsPluginsDescription;
 
   /// No description provided for @pluginsBrowseMarket.
@@ -33326,7 +33326,7 @@ abstract class L10n {
   /// No description provided for @pluginsInstalledRemoteRestart.
   ///
   /// In en, this message translates to:
-  /// **'Installed “{name}”. Restart DSH on {host} to apply.'**
+  /// **'Installed “{name}”. Restart KH Go on {host} to apply.'**
   String pluginsInstalledRemoteRestart(String name, String host);
 
   /// No description provided for @pluginsInstalledNamed.
@@ -33380,7 +33380,7 @@ abstract class L10n {
   /// No description provided for @pluginsBuildScriptWarning.
   ///
   /// In en, this message translates to:
-  /// **'Scripts run with DSH’s permissions on {host} and can read/write files or access the network.\n\nAllow only if you trust this plugin.'**
+  /// **'Scripts run with KH Go’s permissions on {host} and can read/write files or access the network.\n\nAllow only if you trust this plugin.'**
   String pluginsBuildScriptWarning(String host);
 
   /// No description provided for @pluginsThisDevice.
@@ -33452,7 +33452,7 @@ abstract class L10n {
   /// No description provided for @pluginsCommandAfterInstall.
   ///
   /// In en, this message translates to:
-  /// **'After installing, restart DSH on that computer, then refresh here'**
+  /// **'After installing, restart KH Go on that computer, then refresh here'**
   String get pluginsCommandAfterInstall;
 
   /// No description provided for @pluginsError.
@@ -33644,19 +33644,19 @@ abstract class L10n {
   /// No description provided for @pluginsNotDshPlugin.
   ///
   /// In en, this message translates to:
-  /// **'Not a DSH plugin, can’t load'**
+  /// **'Not a KH Go plugin, can’t load'**
   String get pluginsNotDshPlugin;
 
   /// No description provided for @pluginsIncompatible.
   ///
   /// In en, this message translates to:
-  /// **'Incompatible with this DSH version, not loaded'**
+  /// **'Incompatible with this KH Go version, not loaded'**
   String get pluginsIncompatible;
 
   /// No description provided for @pluginsRequiresDshVersion.
   ///
   /// In en, this message translates to:
-  /// **'Requires DSH {requiredVersion}, currently {currentVersion}, not loaded'**
+  /// **'Requires KH Go {requiredVersion}, currently {currentVersion}, not loaded'**
   String pluginsRequiresDshVersion(String requiredVersion, String currentVersion);
 
   /// No description provided for @pluginsLoadFailure.
@@ -34502,7 +34502,7 @@ abstract class L10n {
   /// No description provided for @pluginsRemoteRestartToApply.
   ///
   /// In en, this message translates to:
-  /// **'Restart DSH on {host} to apply'**
+  /// **'Restart KH Go on {host} to apply'**
   String pluginsRemoteRestartToApply(String host);
 
   /// No description provided for @pluginsImportedCount.
@@ -34706,7 +34706,7 @@ abstract class L10n {
   /// No description provided for @pluginsUninstalledRestartRemote.
   ///
   /// In en, this message translates to:
-  /// **'Uninstalled “{title}”. Restart DSH on {host} to finish removing it.'**
+  /// **'Uninstalled “{title}”. Restart KH Go on {host} to finish removing it.'**
   String pluginsUninstalledRestartRemote(String title, String host);
 
   /// No description provided for @pluginsEnableFailed.
@@ -34730,7 +34730,7 @@ abstract class L10n {
   /// No description provided for @pluginsEnabledRestartRemote.
   ///
   /// In en, this message translates to:
-  /// **'Enabled. Restart DSH on {host} to apply.'**
+  /// **'Enabled. Restart KH Go on {host} to apply.'**
   String pluginsEnabledRestartRemote(String host);
 
   /// No description provided for @pluginsDisabledRestartLocal.
@@ -34742,37 +34742,37 @@ abstract class L10n {
   /// No description provided for @pluginsDisabledRestartRemote.
   ///
   /// In en, this message translates to:
-  /// **'Disabled. Restart DSH on {host} to apply.'**
+  /// **'Disabled. Restart KH Go on {host} to apply.'**
   String pluginsDisabledRestartRemote(String host);
 
   /// No description provided for @pluginsRelayCommandInstruction.
   ///
   /// In en, this message translates to:
-  /// **'Over DSH Remote relay, plugins can only be toggled. Run this in a terminal on {host}:'**
+  /// **'Over KH Go Remote relay, plugins can only be toggled. Run this in a terminal on {host}:'**
   String pluginsRelayCommandInstruction(String host);
 
   /// No description provided for @pluginsPermissionLocalThirdParty.
   ///
   /// In en, this message translates to:
-  /// **'Runs with DSH’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys and granted phone storage.\nThird-party plugin — not reviewed by DSH.'**
+  /// **'Runs with KH Go’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys and granted phone storage.\nThird-party plugin — not reviewed by KH Go.'**
   String get pluginsPermissionLocalThirdParty;
 
   /// No description provided for @pluginsPermissionLocalTrusted.
   ///
   /// In en, this message translates to:
-  /// **'Runs with DSH’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys and granted phone storage.\nOnly install plugins you trust.'**
+  /// **'Runs with KH Go’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys and granted phone storage.\nOnly install plugins you trust.'**
   String get pluginsPermissionLocalTrusted;
 
   /// No description provided for @pluginsPermissionRemoteThirdParty.
   ///
   /// In en, this message translates to:
-  /// **'Runs with DSH’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys.\nThird-party plugin — not reviewed by DSH.'**
+  /// **'Runs with KH Go’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys.\nThird-party plugin — not reviewed by KH Go.'**
   String get pluginsPermissionRemoteThirdParty;
 
   /// No description provided for @pluginsPermissionRemoteTrusted.
   ///
   /// In en, this message translates to:
-  /// **'Runs with DSH’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys.\nOnly install plugins you trust.'**
+  /// **'Runs with KH Go’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys.\nOnly install plugins you trust.'**
   String get pluginsPermissionRemoteTrusted;
 
   /// No description provided for @pluginsSelectedQrCount.
@@ -35528,7 +35528,7 @@ abstract class L10n {
   /// No description provided for @plugslotsWebPlacesTitle.
   ///
   /// In en, this message translates to:
-  /// **'In DSH Web'**
+  /// **'In KH Go Web'**
   String get plugslotsWebPlacesTitle;
 
   /// No description provided for @plugslotsPlaceBesideComposer.
@@ -36176,25 +36176,25 @@ abstract class L10n {
   /// No description provided for @remoteManagedHelp.
   ///
   /// In en, this message translates to:
-  /// **'Starts or reuses app-managed DSH. Never auto-replaces a live instance that can’t be reused.'**
+  /// **'Starts or reuses app-managed KH Go. Never auto-replaces a live instance that can’t be reused.'**
   String get remoteManagedHelp;
 
   /// No description provided for @remoteAttachOnlyHelp.
   ///
   /// In en, this message translates to:
-  /// **'Forwards to a fixed port on remote 127.0.0.1 only—never starts, stops, or restarts DSH.'**
+  /// **'Forwards to a fixed port on remote 127.0.0.1 only—never starts, stops, or restarts KH Go.'**
   String get remoteAttachOnlyHelp;
 
   /// No description provided for @remoteDshPort.
   ///
   /// In en, this message translates to:
-  /// **'Remote DSH port'**
+  /// **'Remote KH Go port'**
   String get remoteDshPort;
 
   /// No description provided for @remoteDshToken.
   ///
   /// In en, this message translates to:
-  /// **'DSH launch token'**
+  /// **'KH Go launch token'**
   String get remoteDshToken;
 
   /// No description provided for @remoteDshTokenHelp.
@@ -36206,7 +36206,7 @@ abstract class L10n {
   /// No description provided for @remoteAttachWorkingDirectoryHelp.
   ///
   /// In en, this message translates to:
-  /// **'Existing instances aren’t probed for a home folder. Enter a remote absolute path, or leave blank for DSH’s default.'**
+  /// **'Existing instances aren’t probed for a home folder. Enter a remote absolute path, or leave blank for KH Go’s default.'**
   String get remoteAttachWorkingDirectoryHelp;
 
   /// No description provided for @remoteSshCompression.
@@ -36224,31 +36224,31 @@ abstract class L10n {
   /// No description provided for @remoteRestartManaged.
   ///
   /// In en, this message translates to:
-  /// **'Restart managed DSH'**
+  /// **'Restart managed KH Go'**
   String get remoteRestartManaged;
 
   /// No description provided for @remoteRestartManagedWarning.
   ///
   /// In en, this message translates to:
-  /// **'Stops and restarts the remote DSH tracked by the app, which may interrupt other clients and active chats.\n\nMake sure no one else is using it first. Regular connection tests never do this.'**
+  /// **'Stops and restarts the remote KH Go tracked by the app, which may interrupt other clients and active chats.\n\nMake sure no one else is using it first. Regular connection tests never do this.'**
   String get remoteRestartManagedWarning;
 
   /// No description provided for @remoteErrSharedInstance.
   ///
   /// In en, this message translates to:
-  /// **'Managed DSH is running on the host, but its start command differs or its launch log is missing.\n\nIt wasn’t auto-restarted to protect shared use. Check settings, switch to “Attach only”, or choose “Restart managed DSH” in Edit host.'**
+  /// **'Managed KH Go is running on the host, but its start command differs or its launch log is missing.\n\nIt wasn’t auto-restarted to protect shared use. Check settings, switch to “Attach only”, or choose “Restart managed KH Go” in Edit host.'**
   String get remoteErrSharedInstance;
 
   /// No description provided for @remoteErrAttachSettings.
   ///
   /// In en, this message translates to:
-  /// **'Enter a valid remote DSH port and launch token'**
+  /// **'Enter a valid remote KH Go port and launch token'**
   String get remoteErrAttachSettings;
 
   /// No description provided for @remoteDshAttached.
   ///
   /// In en, this message translates to:
-  /// **'Connected to existing DSH'**
+  /// **'Connected to existing KH Go'**
   String get remoteDshAttached;
 
   /// No description provided for @remoteConnectionSettings.
@@ -36284,7 +36284,7 @@ abstract class L10n {
   /// No description provided for @remoteStepStartDsh.
   ///
   /// In en, this message translates to:
-  /// **'Start DSH'**
+  /// **'Start KH Go'**
   String get remoteStepStartDsh;
 
   /// No description provided for @remoteStepTunnel.
@@ -36350,13 +36350,13 @@ abstract class L10n {
   /// No description provided for @remoteErrHostRemoved.
   ///
   /// In en, this message translates to:
-  /// **'{name} is no longer in your DSH Remote account'**
+  /// **'{name} is no longer in your KH Go Remote account'**
   String remoteErrHostRemoved(String name);
 
   /// No description provided for @remoteErrRelaySignInExpired.
   ///
   /// In en, this message translates to:
-  /// **'DSH Remote sign-in expired'**
+  /// **'KH Go Remote sign-in expired'**
   String get remoteErrRelaySignInExpired;
 
   /// No description provided for @remoteErrIdentityKeyChanged.
@@ -36386,7 +36386,7 @@ abstract class L10n {
   /// No description provided for @remoteErrHostNotOwned.
   ///
   /// In en, this message translates to:
-  /// **'Host isn’t in your DSH Remote account'**
+  /// **'Host isn’t in your KH Go Remote account'**
   String get remoteErrHostNotOwned;
 
   /// No description provided for @remoteErrUpdateNeeded.
@@ -36398,7 +36398,7 @@ abstract class L10n {
   /// No description provided for @remoteErrVersionIncompatible.
   ///
   /// In en, this message translates to:
-  /// **'Update DSH or the remote plugin on the host'**
+  /// **'Update KH Go or the remote plugin on the host'**
   String get remoteErrVersionIncompatible;
 
   /// No description provided for @remoteErrSignInTimeout.
@@ -36470,13 +36470,13 @@ abstract class L10n {
   /// No description provided for @remoteBootstrapReusePort.
   ///
   /// In en, this message translates to:
-  /// **'Using running DSH (port {port})'**
+  /// **'Using running KH Go (port {port})'**
   String remoteBootstrapReusePort(int port);
 
   /// No description provided for @remoteBootstrapStarting.
   ///
   /// In en, this message translates to:
-  /// **'Starting remote DSH…'**
+  /// **'Starting remote KH Go…'**
   String get remoteBootstrapStarting;
 
   /// No description provided for @remoteErrCommandNotFound.
@@ -36500,19 +36500,19 @@ abstract class L10n {
   /// No description provided for @remoteErrDshStartTimeout.
   ///
   /// In en, this message translates to:
-  /// **'Remote DSH took too long to start'**
+  /// **'Remote KH Go took too long to start'**
   String get remoteErrDshStartTimeout;
 
   /// No description provided for @remoteErrDshExited.
   ///
   /// In en, this message translates to:
-  /// **'Remote DSH exited right after starting'**
+  /// **'Remote KH Go exited right after starting'**
   String get remoteErrDshExited;
 
   /// No description provided for @remoteErrDshStart.
   ///
   /// In en, this message translates to:
-  /// **'Couldn’t start remote DSH'**
+  /// **'Couldn’t start remote KH Go'**
   String get remoteErrDshStart;
 
   /// No description provided for @remoteExitCode.
@@ -36548,55 +36548,55 @@ abstract class L10n {
   /// No description provided for @remoteCheckingDsh.
   ///
   /// In en, this message translates to:
-  /// **'Checking remote DSH…'**
+  /// **'Checking remote KH Go…'**
   String get remoteCheckingDsh;
 
   /// No description provided for @remoteErrDshPort.
   ///
   /// In en, this message translates to:
-  /// **'Can’t reach the remote DSH port'**
+  /// **'Can’t reach the remote KH Go port'**
   String get remoteErrDshPort;
 
   /// No description provided for @remoteDshReused.
   ///
   /// In en, this message translates to:
-  /// **'Using DSH already running on the host'**
+  /// **'Using KH Go already running on the host'**
   String get remoteDshReused;
 
   /// No description provided for @remoteDshStarted.
   ///
   /// In en, this message translates to:
-  /// **'Started DSH on the host'**
+  /// **'Started KH Go on the host'**
   String get remoteDshStarted;
 
   /// No description provided for @remoteErrDshTokenRejected.
   ///
   /// In en, this message translates to:
-  /// **'Remote DSH rejected the token and wasn’t auto-restarted. Check the token, or manually restart the managed instance in Edit host.'**
+  /// **'Remote KH Go rejected the token and wasn’t auto-restarted. Check the token, or manually restart the managed instance in Edit host.'**
   String get remoteErrDshTokenRejected;
 
   /// No description provided for @remoteErrDshSignIn.
   ///
   /// In en, this message translates to:
-  /// **'Couldn’t sign in to remote DSH'**
+  /// **'Couldn’t sign in to remote KH Go'**
   String get remoteErrDshSignIn;
 
   /// No description provided for @remoteErrDshTunnel.
   ///
   /// In en, this message translates to:
-  /// **'Couldn’t connect to DSH through the tunnel'**
+  /// **'Couldn’t connect to KH Go through the tunnel'**
   String get remoteErrDshTunnel;
 
   /// No description provided for @remoteErrDshSignInExpired.
   ///
   /// In en, this message translates to:
-  /// **'Remote DSH sign-in expired'**
+  /// **'Remote KH Go sign-in expired'**
   String get remoteErrDshSignInExpired;
 
   /// No description provided for @remoteErrDshStopped.
   ///
   /// In en, this message translates to:
-  /// **'Remote DSH stopped running'**
+  /// **'Remote KH Go stopped running'**
   String get remoteErrDshStopped;
 
   /// No description provided for @remoteErrSshDisconnected.
@@ -37520,7 +37520,7 @@ abstract class L10n {
   /// No description provided for @remoteHostKeyChangeWarning.
   ///
   /// In en, this message translates to:
-  /// **'DSH will refuse to connect if the fingerprint changes.'**
+  /// **'KH Go will refuse to connect if the fingerprint changes.'**
   String get remoteHostKeyChangeWarning;
 
   /// No description provided for @remoteHostKeyTrustAgain.
@@ -37550,7 +37550,7 @@ abstract class L10n {
   /// No description provided for @remoteThisPhoneDsh.
   ///
   /// In en, this message translates to:
-  /// **'DSH on this phone'**
+  /// **'KH Go on this phone'**
   String get remoteThisPhoneDsh;
 
   /// No description provided for @remoteRemoteLabel.
@@ -37568,7 +37568,7 @@ abstract class L10n {
   /// No description provided for @remoteRelaySwitchWarning.
   ///
   /// In en, this message translates to:
-  /// **'DSH Remote connects to one host at a time. Switching disconnects the previous host.'**
+  /// **'KH Go Remote connects to one host at a time. Switching disconnects the previous host.'**
   String get remoteRelaySwitchWarning;
 
   /// No description provided for @remoteConnectComputer.
@@ -37586,7 +37586,7 @@ abstract class L10n {
   /// No description provided for @remoteConnectionMethods.
   ///
   /// In en, this message translates to:
-  /// **'Via SSH or DSH Remote'**
+  /// **'Via SSH or KH Go Remote'**
   String get remoteConnectionMethods;
 
   /// No description provided for @remoteRelayLoginRequired.
@@ -37652,7 +37652,7 @@ abstract class L10n {
   /// No description provided for @remoteHostsIntro.
   ///
   /// In en, this message translates to:
-  /// **'Keep using DSH from your computer or server on your phone'**
+  /// **'Keep using KH Go from your computer or server on your phone'**
   String get remoteHostsIntro;
 
   /// No description provided for @remoteSshHosts.
@@ -37664,7 +37664,7 @@ abstract class L10n {
   /// No description provided for @remoteSshRequirements.
   ///
   /// In en, this message translates to:
-  /// **'Host needs SSH enabled and DSH installed'**
+  /// **'Host needs SSH enabled and KH Go installed'**
   String get remoteSshRequirements;
 
   /// No description provided for @remoteAddSshHost.
@@ -37784,7 +37784,7 @@ abstract class L10n {
   /// No description provided for @remoteHostOfflineHint.
   ///
   /// In en, this message translates to:
-  /// **'“{name}” is offline. Start DSH on that computer and try again.'**
+  /// **'“{name}” is offline. Start KH Go on that computer and try again.'**
   String remoteHostOfflineHint(String name);
 
   /// No description provided for @remoteRefreshHosts.
@@ -37814,25 +37814,25 @@ abstract class L10n {
   /// No description provided for @remoteRelaySetupHelp.
   ///
   /// In en, this message translates to:
-  /// **'Install the remote plugin in the host’s DSH and sign in'**
+  /// **'Install the remote plugin in the host’s KH Go and sign in'**
   String get remoteRelaySetupHelp;
 
   /// No description provided for @remoteRelaySignOutTitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign out of DSH Remote?'**
+  /// **'Sign out of KH Go Remote?'**
   String get remoteRelaySignOutTitle;
 
   /// No description provided for @remoteRelaySignOutBody.
   ///
   /// In en, this message translates to:
-  /// **'Removes this phone from your account. DSH and chats on your hosts stay intact, and you can sign in again anytime.'**
+  /// **'Removes this phone from your account. KH Go and chats on your hosts stay intact, and you can sign in again anytime.'**
   String get remoteRelaySignOutBody;
 
   /// No description provided for @remoteRelaySignInTitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to DSH Remote'**
+  /// **'Sign in to KH Go Remote'**
   String get remoteRelaySignInTitle;
 
   /// No description provided for @remoteRelaySignInHelp.
@@ -37928,7 +37928,7 @@ abstract class L10n {
   /// No description provided for @remoteDeleteHostBody.
   ///
   /// In en, this message translates to:
-  /// **'Deletes this host’s settings, saved password, and private key from this phone. DSH and chats on the host stay intact.'**
+  /// **'Deletes this host’s settings, saved password, and private key from this phone. KH Go and chats on the host stay intact.'**
   String get remoteDeleteHostBody;
 
   /// No description provided for @remoteErrReadKey.
@@ -37958,7 +37958,7 @@ abstract class L10n {
   /// No description provided for @remoteSshHostIntro.
   ///
   /// In en, this message translates to:
-  /// **'Connect to DSH on your computer or server'**
+  /// **'Connect to KH Go on your computer or server'**
   String get remoteSshHostIntro;
 
   /// No description provided for @remoteHostBasicInfo.
@@ -38114,7 +38114,7 @@ abstract class L10n {
   /// No description provided for @remoteHostedUpdateRequired.
   ///
   /// In en, this message translates to:
-  /// **'Update DSH to open this link'**
+  /// **'Update KH Go to open this link'**
   String get remoteHostedUpdateRequired;
 
   /// No description provided for @remoteHostedCannotOpen.
@@ -38630,16 +38630,16 @@ abstract class L10n {
   /// No description provided for @remoteHostKeyVerifyCommand.
   ///
   /// In en, this message translates to:
-  /// **'Run {command} on the host to verify this fingerprint. DSH will block connections if it ever changes.'**
+  /// **'Run {command} on the host to verify this fingerprint. KH Go will block connections if it ever changes.'**
   String remoteHostKeyVerifyCommand(String command);
 
   /// No description provided for @remoteSshInstallCommand.
   ///
   /// In en, this message translates to:
-  /// **'DSH not installed? Run {command} on the host.'**
+  /// **'KH Go not installed? Run {command} on the host.'**
   String remoteSshInstallCommand(String command);
 
-  /// Under the DSH Remote card; project is the upstream GitHub project (liguobao/ds-harness-remote), drawn as a link.
+  /// Under the KH Go Remote card; project is the upstream GitHub project (liguobao/ds-harness-remote), drawn as a link.
   ///
   /// In en, this message translates to:
   /// **'Service by {project}'**
@@ -39242,7 +39242,7 @@ abstract class L10n {
   /// No description provided for @execHostLocalHint.
   ///
   /// In en, this message translates to:
-  /// **'Commands and files stay on the machine DSH runs on'**
+  /// **'Commands and files stay on the machine KH Go runs on'**
   String get execHostLocalHint;
 
   /// No description provided for @execHostHint.
@@ -39314,7 +39314,7 @@ abstract class L10n {
   /// No description provided for @execHostEmptyRemote.
   ///
   /// In en, this message translates to:
-  /// **'Add a Host to ~/.ssh/config on the computer DSH runs on, and it shows up here.'**
+  /// **'Add a Host to ~/.ssh/config on the computer KH Go runs on, and it shows up here.'**
   String get execHostEmptyRemote;
 
   /// No description provided for @execHostEmptyLocal.
@@ -39794,19 +39794,19 @@ abstract class L10n {
   /// No description provided for @remoteWebTitle.
   ///
   /// In en, this message translates to:
-  /// **'DSH Web'**
+  /// **'KH Go Web'**
   String get remoteWebTitle;
 
   /// No description provided for @remoteWebOpening.
   ///
   /// In en, this message translates to:
-  /// **'Opening DSH Web…'**
+  /// **'Opening KH Go Web…'**
   String get remoteWebOpening;
 
   /// No description provided for @remoteWebFailed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn’t open DSH Web'**
+  /// **'Couldn’t open KH Go Web'**
   String get remoteWebFailed;
 
   /// No description provided for @remoteWebRefresh.
@@ -39830,7 +39830,7 @@ abstract class L10n {
   /// No description provided for @remoteWebHostNotReady.
   ///
   /// In en, this message translates to:
-  /// **'The Host web page is not ready. Start DSH Web and update the Remote plugin to 0.6.6 or later.'**
+  /// **'The Host web page is not ready. Start KH Go Web and update the Remote plugin to 0.6.6 or later.'**
   String get remoteWebHostNotReady;
 
   /// No description provided for @remoteWebReconnect.
@@ -40208,7 +40208,7 @@ abstract class L10n {
   /// No description provided for @searchKwEngine.
   ///
   /// In en, this message translates to:
-  /// **'engine,runtime,start,stop,restart,DSH'**
+  /// **'engine,runtime,start,stop,restart,KH Go'**
   String get searchKwEngine;
 
   /// No description provided for @searchKwBackground.
@@ -40298,7 +40298,7 @@ abstract class L10n {
   /// No description provided for @searchKwRemote.
   ///
   /// In en, this message translates to:
-  /// **'remote,ssh,computer,server,DSH Remote,connect'**
+  /// **'remote,ssh,computer,server,KH Go Remote,connect'**
   String get searchKwRemote;
 
   /// No description provided for @searchKwPermission.
@@ -41684,7 +41684,7 @@ abstract class L10n {
   /// No description provided for @shellUsageTermsBody.
   ///
   /// In en, this message translates to:
-  /// **'KH Go is an unofficial open-source app built on DeepSeek Harness (AGPL-3.0). Models, remote hosts, and plugins use their own terms.'**
+  /// **'KH Go is an unofficial open-source app built on KH Go (AGPL-3.0). Models, remote hosts, and plugins use their own terms.'**
   String get shellUsageTermsBody;
 
   /// No description provided for @shellUsageDisclaimerTitle.
@@ -42374,7 +42374,7 @@ abstract class L10n {
   /// No description provided for @shellSeatWeb.
   ///
   /// In en, this message translates to:
-  /// **'Open in DSH Web'**
+  /// **'Open in KH Go Web'**
   String get shellSeatWeb;
 
   /// No description provided for @shellPlugins.
@@ -42722,7 +42722,7 @@ abstract class L10n {
   /// No description provided for @shellConfigUnknownSlot.
   ///
   /// In en, this message translates to:
-  /// **'This slot isn’t in DSH yet, kept for later'**
+  /// **'This slot isn’t in KH Go yet, kept for later'**
   String get shellConfigUnknownSlot;
 
   /// No description provided for @shellConfigUnseatableSlot.
@@ -43124,7 +43124,7 @@ abstract class L10n {
   /// No description provided for @autoResumeWaitingBody.
   ///
   /// In en, this message translates to:
-  /// **'Pick them up and DSH carries on where it stopped'**
+  /// **'Pick them up and KH Go carries on where it stopped'**
   String get autoResumeWaitingBody;
 
   /// No description provided for @autoResumeMoving.
@@ -43328,7 +43328,7 @@ abstract class L10n {
   /// No description provided for @slimStepMessage.
   ///
   /// In en, this message translates to:
-  /// **'DSH Go does a lot. Put away what you won\'t use; change it anytime in Settings › Interface.'**
+  /// **'KH Go does a lot. Put away what you won\'t use; change it anytime in Settings › Interface.'**
   String get slimStepMessage;
 
   /// No description provided for @slimStepFull.
@@ -44096,7 +44096,7 @@ abstract class L10n {
   /// No description provided for @porchPairWaitingBody.
   ///
   /// In en, this message translates to:
-  /// **'They\'ll answer next time they open DSH Go, then show up under Neighbors'**
+  /// **'They\'ll answer next time they open KH Go, then show up under Neighbors'**
   String get porchPairWaitingBody;
 
   /// No description provided for @porchPairRefused.
@@ -44630,7 +44630,7 @@ abstract class L10n {
   /// No description provided for @speechCallEndNoRecognizerSignedIn.
   ///
   /// In en, this message translates to:
-  /// **'Can\'t recognize call audio: your signed-in account can\'t pay for DeepSeek speech on this connection (older DSH or via DSH Remote).\n\nAdd a DeepSeek API key in Settings, or download the voice model in Settings › Voice.'**
+  /// **'Can\'t recognize call audio: your signed-in account can\'t pay for DeepSeek speech on this connection (older KH Go or via KH Go Remote).\n\nAdd a DeepSeek API key in Settings, or download the voice model in Settings › Voice.'**
   String get speechCallEndNoRecognizerSignedIn;
 
   /// No description provided for @speechCallEndNoRecognizer.
@@ -44864,13 +44864,13 @@ abstract class L10n {
   /// No description provided for @starPromptTitle.
   ///
   /// In en, this message translates to:
-  /// **'{hours, plural, =0{I’ve kept you company in KH Go for half an hour now~} =1{I’ve kept you company in KH Go for an hour now~} other{I’ve kept you company in KH Go for {hours} hours now~}}'**
+  /// **'{hours, plural, =0{I\'ve kept you company in KH Go for half an hour now~} =1{I\'ve kept you company in KH Go for an hour now~} other{I\'ve kept you company in KH Go for {hours} hours now~}}'**
   String starPromptTitle(int hours);
 
   /// No description provided for @starPromptBody.
   ///
   /// In en, this message translates to:
-  /// **'KH Go is free and open source. If it’s made your phone a little nicer to use, please give it a Star — it means so much to this little whale!'**
+  /// **'KH Go is free and open source. If it\'s made your phone a little nicer to use, please give it a Star — it means so much to this little whale!'**
   String get starPromptBody;
 
   /// No description provided for @starPromptPlea.
@@ -44879,7 +44879,7 @@ abstract class L10n {
   /// **'Pretty please~ It really matters!!'**
   String get starPromptPlea;
 
-  /// The star prompt's second ask (2 hours of use, after 下次再说), in place of starPromptBody.
+  /// The star prompt's second ask (2 hours of use, after Maybe later), in place of starPromptBody.
   ///
   /// In en, this message translates to:
   /// **'Looks like you like it here! A Star takes a few seconds, helps more people find KH Go, and keeps this little whale going!'**
@@ -44894,7 +44894,7 @@ abstract class L10n {
   /// The third ask (5 hours).
   ///
   /// In en, this message translates to:
-  /// **'KH Go is free, with no ads — Stars are how more people get to see it. If it’s helped you, would you give this little whale a star?'**
+  /// **'KH Go is free, with no ads — Stars are how more people get to see it. If it\'s helped you, would you give this little whale a star?'**
   String get starPromptBody3;
 
   /// No description provided for @starPromptPlea3.
@@ -44906,7 +44906,7 @@ abstract class L10n {
   /// The fourth ask (10 hours).
   ///
   /// In en, this message translates to:
-  /// **'I’ve been here all along. If KH Go is something you open every day now, a Star is the best thank-you its author could get.'**
+  /// **'I\'ve been here all along. If KH Go is something you open every day now, a Star is the best thank-you its author could get.'**
   String get starPromptBody4;
 
   /// No description provided for @starPromptPlea4.
@@ -44918,7 +44918,7 @@ abstract class L10n {
   /// The fifth and last ask (20 hours): it says so.
   ///
   /// In en, this message translates to:
-  /// **'This is the last time I’ll ask. Star or not, I’ll keep you company all the same. But if you’d like, a Star would make this little whale very happy!'**
+  /// **'This is the last time I\'ll ask. Star or not, I\'ll keep you company all the same. But if you\'d like, a Star would make this little whale very happy!'**
   String get starPromptBody5;
 
   /// No description provided for @starPromptPlea5.
@@ -44960,7 +44960,7 @@ abstract class L10n {
   /// No description provided for @starMonthBody.
   ///
   /// In en, this message translates to:
-  /// **'In its first month of public beta, KH Go shipped 20+ releases and loads of new features, and it’s still free and open source. The more Stars, the more people find it — on its one-month birthday, would you give it one?'**
+  /// **'In its first month of public beta, KH Go shipped 20+ releases and loads of new features, and it\'s still free and open source. The more Stars, the more people find it — on its one-month birthday, would you give it one?'**
   String get starMonthBody;
 
   /// No description provided for @starMonthPlea.
@@ -45482,7 +45482,7 @@ abstract class L10n {
   /// No description provided for @stateAppDisclaimer.
   ///
   /// In en, this message translates to:
-  /// **'Built on DeepSeek Harness · Unofficial DeepSeek app'**
+  /// **'Built on KH Go · Unofficial DeepSeek app'**
   String get stateAppDisclaimer;
 
   /// No description provided for @stateWallpaper.
@@ -45584,7 +45584,7 @@ abstract class L10n {
   /// No description provided for @stateBotTeamBusy.
   ///
   /// In en, this message translates to:
-  /// **'Another DSH is using this team'**
+  /// **'Another KH Go is using this team'**
   String get stateBotTeamBusy;
 
   /// No description provided for @stateBotOperationFailed.
@@ -45848,7 +45848,7 @@ abstract class L10n {
   /// No description provided for @stateCommandFeaturesDescription.
   ///
   /// In en, this message translates to:
-  /// **'Access every feature in DSH Web'**
+  /// **'Access every feature in KH Go Web'**
   String get stateCommandFeaturesDescription;
 
   /// No description provided for @stateCompactLabel.
@@ -46154,7 +46154,7 @@ abstract class L10n {
   /// No description provided for @stateBundleBuiltIn.
   ///
   /// In en, this message translates to:
-  /// **'Built into DSH'**
+  /// **'Built into KH Go'**
   String get stateBundleBuiltIn;
 
   /// No description provided for @stateBundleHeadless.
@@ -46298,7 +46298,7 @@ abstract class L10n {
   /// No description provided for @statePluginIncompatible.
   ///
   /// In en, this message translates to:
-  /// **'This plugin doesn’t support the current DSH version.'**
+  /// **'This plugin doesn’t support the current KH Go version.'**
   String get statePluginIncompatible;
 
   /// No description provided for @statePluginInstallCancelled.
@@ -46316,7 +46316,7 @@ abstract class L10n {
   /// No description provided for @statePluginIncompatibleTitle.
   ///
   /// In en, this message translates to:
-  /// **'Incompatible with this DSH'**
+  /// **'Incompatible with this KH Go'**
   String get statePluginIncompatibleTitle;
 
   /// No description provided for @statePluginNetworkFailed.
@@ -46454,7 +46454,7 @@ abstract class L10n {
   /// No description provided for @statePluginInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Not a DSH plugin'**
+  /// **'Not a KH Go plugin'**
   String get statePluginInvalid;
 
   /// No description provided for @statePluginNoEntry.
@@ -47138,13 +47138,13 @@ abstract class L10n {
   /// No description provided for @statePluginRuntimeIncompatible.
   ///
   /// In en, this message translates to:
-  /// **'This plugin doesn’t support the current DSH version ({version}).'**
+  /// **'This plugin doesn’t support the current KH Go version ({version}).'**
   String statePluginRuntimeIncompatible(String version);
 
   /// No description provided for @statePluginRequiredVersion.
   ///
   /// In en, this message translates to:
-  /// **'This plugin requires DSH {wanted}. Current version: {current}.'**
+  /// **'This plugin requires KH Go {wanted}. Current version: {current}.'**
   String statePluginRequiredVersion(String wanted, String current);
 
   /// No description provided for @statePluginRegistryUnreachable.
@@ -47210,7 +47210,7 @@ abstract class L10n {
   /// No description provided for @stateSafeRepairPrompt.
   ///
   /// In en, this message translates to:
-  /// **'My DSH has a problem in normal mode ({what}). Follow the Safe mode instructions to find the cause. Fix the web configuration using reversible changes, verify startup with dsh-app-plugins trial, then tell me what changed.'**
+  /// **'My KH Go has a problem in normal mode ({what}). Follow the Safe mode instructions to find the cause. Fix the web configuration using reversible changes, verify startup with dsh-app-plugins trial, then tell me what changed.'**
   String stateSafeRepairPrompt(String what);
 
   /// No description provided for @stateScheduleCreatePrompt.
@@ -50960,7 +50960,7 @@ abstract class L10n {
   /// No description provided for @tavernNovelIndent.
   ///
   /// In en, this message translates to:
-  /// **'Indent paragraphs in 小说'**
+  /// **'Indent paragraphs in novels'**
   String get tavernNovelIndent;
 
   /// No description provided for @tavernNovelIndentSubtitle.
@@ -54884,7 +54884,7 @@ abstract class L10n {
   /// No description provided for @updateWrongPackage.
   ///
   /// In en, this message translates to:
-  /// **'This isn’t a DSH package'**
+  /// **'This isn’t a KH Go package'**
   String get updateWrongPackage;
 
   /// No description provided for @updateWrongPackageMessage.
@@ -54902,7 +54902,7 @@ abstract class L10n {
   /// No description provided for @updateDowngradeBlockedMessage.
   ///
   /// In en, this message translates to:
-  /// **'The DSH on your phone is newer than this package.'**
+  /// **'The KH Go on your phone is newer than this package.'**
   String get updateDowngradeBlockedMessage;
 
   /// No description provided for @updateIncompatible.
@@ -56264,7 +56264,7 @@ abstract class L10n {
   /// No description provided for @viewTipSwitchHost.
   ///
   /// In en, this message translates to:
-  /// **'Tap the host name at the sidebar\'s foot to switch to DSH on your computer'**
+  /// **'Tap the host name at the sidebar\'s foot to switch to KH Go on your computer'**
   String get viewTipSwitchHost;
 
   /// No description provided for @viewTipPasteImage.
@@ -57086,13 +57086,13 @@ abstract class L10n {
   /// No description provided for @viewShareBrandLine.
   ///
   /// In en, this message translates to:
-  /// **'DSH on your phone · Scan to get it'**
+  /// **'KH Go on your phone · Scan to get it'**
   String get viewShareBrandLine;
 
   /// No description provided for @viewShareBrandLineNoQr.
   ///
   /// In en, this message translates to:
-  /// **'DSH on your phone'**
+  /// **'KH Go on your phone'**
   String get viewShareBrandLineNoQr;
 
   /// No description provided for @viewShareSteps.
@@ -57170,7 +57170,7 @@ abstract class L10n {
   /// No description provided for @viewSharePluginTitle.
   ///
   /// In en, this message translates to:
-  /// **'DSH plugin “{value}”'**
+  /// **'KH Go plugin “{value}”'**
   String viewSharePluginTitle(String value);
 
   /// No description provided for @viewShareInstallCommand.
@@ -57500,7 +57500,7 @@ abstract class L10n {
   /// No description provided for @viewUiDialectWebOnly.
   ///
   /// In en, this message translates to:
-  /// **'{kind} · View in DSH Web'**
+  /// **'{kind} · View in KH Go Web'**
   String viewUiDialectWebOnly(String kind);
 
   /// No description provided for @viewUiDialectKindInteractive.
@@ -57566,13 +57566,13 @@ abstract class L10n {
   /// No description provided for @viewUiDialectInvalid.
   ///
   /// In en, this message translates to:
-  /// **'This block shows in DSH Web'**
+  /// **'This block shows in KH Go Web'**
   String get viewUiDialectInvalid;
 
   /// No description provided for @viewUiDialectNote.
   ///
   /// In en, this message translates to:
-  /// **'Shown in DSH Web'**
+  /// **'Shown in KH Go Web'**
   String get viewUiDialectNote;
 
   /// No description provided for @viewShowSource.
@@ -58534,7 +58534,7 @@ abstract class L10n {
   /// No description provided for @viewTimerAlarmOff.
   ///
   /// In en, this message translates to:
-  /// **'Notifications are off, so a timer can\'t tell you it\'s done while DSH Go is in the background'**
+  /// **'Notifications are off, so a timer can\'t tell you it\'s done while KH Go is in the background'**
   String get viewTimerAlarmOff;
 
   /// No description provided for @viewTimerAlarmSettings.
@@ -59626,7 +59626,7 @@ abstract class L10n {
   /// No description provided for @webTitle.
   ///
   /// In en, this message translates to:
-  /// **'DSH Web'**
+  /// **'KH Go Web'**
   String get webTitle;
 
   /// No description provided for @webSshAppOnly.
@@ -59638,7 +59638,7 @@ abstract class L10n {
   /// No description provided for @webRelayUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'DSH Web isn’t available through DSH Remote. Open it on that computer.'**
+  /// **'KH Go Web isn’t available through KH Go Remote. Open it on that computer.'**
   String get webRelayUnavailable;
 
   /// No description provided for @webSshHost.
@@ -59686,13 +59686,13 @@ abstract class L10n {
   /// No description provided for @webStartingSoon.
   ///
   /// In en, this message translates to:
-  /// **'DSH Web will be ready in a moment'**
+  /// **'KH Go Web will be ready in a moment'**
   String get webStartingSoon;
 
   /// No description provided for @webStartToOpen.
   ///
   /// In en, this message translates to:
-  /// **'Start this phone’s engine to open DSH Web'**
+  /// **'Start this phone’s engine to open KH Go Web'**
   String get webStartToOpen;
 
   /// No description provided for @webRestart.
@@ -59740,7 +59740,7 @@ abstract class L10n {
   /// No description provided for @webAttachmentTooLarge.
   ///
   /// In en, this message translates to:
-  /// **'Attachment is too large for DSH Web'**
+  /// **'Attachment is too large for KH Go Web'**
   String get webAttachmentTooLarge;
 
   /// No description provided for @webTextCopied.
@@ -59752,13 +59752,13 @@ abstract class L10n {
   /// No description provided for @webAttachmentFailed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn’t add attachments to DSH Web'**
+  /// **'Couldn’t add attachments to KH Go Web'**
   String get webAttachmentFailed;
 
   /// No description provided for @webHostUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'DSH Web isn’t available on this host'**
+  /// **'KH Go Web isn’t available on this host'**
   String get webHostUnavailable;
 
   /// No description provided for @webChatGone.
@@ -59818,13 +59818,13 @@ abstract class L10n {
   /// No description provided for @webTargetSessionMissing.
   ///
   /// In en, this message translates to:
-  /// **'Couldn’t find this chat in DSH Web. You’re on the home page.'**
+  /// **'Couldn’t find this chat in KH Go Web. You’re on the home page.'**
   String get webTargetSessionMissing;
 
   /// No description provided for @webTargetNotLoaded.
   ///
   /// In en, this message translates to:
-  /// **'DSH Web hasn’t finished loading'**
+  /// **'KH Go Web hasn’t finished loading'**
   String get webTargetNotLoaded;
 
   /// No description provided for @webTargetSettingsMissing.
@@ -59842,7 +59842,7 @@ abstract class L10n {
   /// No description provided for @webTargetSidebarFailed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn’t open the sidebar. Open this chat in DSH Web and try again.'**
+  /// **'Couldn’t open the sidebar. Open this chat in KH Go Web and try again.'**
   String get webTargetSidebarFailed;
 
   /// No description provided for @webTargetCordisMissing.
@@ -59854,19 +59854,19 @@ abstract class L10n {
   /// No description provided for @webTargetNewChatFailed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn’t start a chat. You’re on the DSH Web home page.'**
+  /// **'Couldn’t start a chat. You’re on the KH Go Web home page.'**
   String get webTargetNewChatFailed;
 
   /// No description provided for @webTargetPageFailed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn’t open this page. You’re on the DSH Web home page.'**
+  /// **'Couldn’t open this page. You’re on the KH Go Web home page.'**
   String get webTargetPageFailed;
 
   /// No description provided for @webConnectHostFirst.
   ///
   /// In en, this message translates to:
-  /// **'Connect to “{name}” to open DSH Web'**
+  /// **'Connect to “{name}” to open KH Go Web'**
   String webConnectHostFirst(String name);
 
   /// No description provided for @webTargetTabMissing.
@@ -59968,7 +59968,7 @@ abstract class L10n {
   /// No description provided for @workshopCategoryDsh.
   ///
   /// In en, this message translates to:
-  /// **'DSH'**
+  /// **'KH Go'**
   String get workshopCategoryDsh;
 
   /// No description provided for @workshopCategoryFandom.

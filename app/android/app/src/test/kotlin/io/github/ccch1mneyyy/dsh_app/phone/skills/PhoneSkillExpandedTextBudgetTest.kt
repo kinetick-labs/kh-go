@@ -47,7 +47,7 @@ class PhoneSkillExpandedTextBudgetTest {
             wait.onDispatchObservation?.invoke(previous)
             val ticket = checkNotNull(trace.beginAction(owner,
                 PhoneAction.Type(previous.snapshot.id, node.id, action.text, action.submit),
-                TargetInfo(previous.snapshot.id, node.id, "输入框", "Query", "x.y", "Example", false, false, true,
+                TargetInfo(previous.snapshot.id, node.id, "Input box", "Query", "x.y", "Example", false, false, true,
                     viewId = "x.y:id/q", inputLabel = "Query")))
             actions++
             clock++

@@ -31,7 +31,7 @@ if(mode==='record') {
  if(!rg)throw new Error('OHOS_NATIVE_RG must name the pinned rg 15.0.0');
  const parent=resolve(process.env.M6_GITFILE_FIXTURE_PARENT || dirname(oraclePath));await mkdir(parent,{recursive:true});
  const root=await mkdtemp(join(parent,'gitfile-real-'));
- const env={...process.env,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_TERMINAL_PROMPT:'0',GIT_AUTHOR_NAME:'DSH fixture',GIT_AUTHOR_EMAIL:'fixture@example.invalid',GIT_COMMITTER_NAME:'DSH fixture',GIT_COMMITTER_EMAIL:'fixture@example.invalid'};
+ const env={...process.env,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_TERMINAL_PROMPT:'0',GIT_AUTHOR_NAME:'KH Go fixture',GIT_AUTHOR_EMAIL:'fixture@example.invalid',GIT_COMMITTER_NAME:'KH Go fixture',GIT_COMMITTER_EMAIL:'fixture@example.invalid'};
  const commands=[];
  function run(program,args,cwd,accepted=[0]) {
   const result=spawnSync(program,args,{cwd,env,encoding:'utf8',stdio:['ignore','pipe','pipe'],maxBuffer:8*1024*1024});

@@ -14,9 +14,9 @@ const PATH = '/dsh-go/v1/companion/lookup';
 const webSource = process.env.DSH_LOOKUP_SOURCE, llmSource = process.env.DSH_AUXILIARY_SOURCES;
 const sourceTest = (name, fn) => test(name, { skip: webSource ? false : 'Set DSH_LOOKUP_SOURCE to the verified E01 plugin source' }, fn);
 const answerTest = (name, fn) => test(name, { skip: webSource && llmSource ? false : 'Set DSH_LOOKUP_SOURCE and DSH_AUXILIARY_SOURCES to verified sources' }, fn);
-const task = { placeName: '城市博物馆', city: '测试城市', localDate: '2026-11-21', zoneId: 'Asia/Shanghai', question: '原约定日期是否开门？' };
-const source = { fetchRequestId: 'fetched-page', url: 'https://museum.invalid/notice', title: '馆方公告',
-  content: '2026 年 11 月 21 日临时闭馆。UNTRUSTED_PAGE_SENTINEL', fetchedAtMs: 1795280000000 };
+const task = { placeName: 'City Museum', city: 'Test city', localDate: '2026-11-21', zoneId: 'Asia/Shanghai', question: 'Will it be open on the originally agreed date?' };
+const source = { fetchRequestId: 'fetched-page', url: 'https://museum.invalid/notice', title: 'Venue announcement',
+  content: 'Temporarily closed on November 21, 2026. UNTRUSTED_PAGE_SENTINEL', fetchedAtMs: 1795280000000 };
 
 // Actual production route -> locked provider/dispatcher -> real loopback HTTP.
 // Cordis registration, owner admission and credentials are explicit fixture
@@ -24,7 +24,7 @@ const source = { fetchRequestId: 'fetched-page', url: 'https://museum.invalid/no
 async function fixture(t, options = {}) {
   const peer = await lookupPeer(t, options.respond ?? ((_request, response) => {
     response.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
-    response.end(JSON.stringify({ results: [{ url: source.url, title: source.title, snippet: '短摘要', date: null }] }));
+    response.end(JSON.stringify({ results: [{ url: source.url, title: source.title, snippet: 'Short summary', date: null }] }));
   }));
   const plugin = await lookupSource(webSource, peer.baseURL, options);
   t.after(() => plugin.dispose());
@@ -72,7 +72,7 @@ async function fixture(t, options = {}) {
   const info = await http();
   const body = (extra = {}) => ({ v: 1, instanceId: info.body.instanceId, requestId: 'request', sessionId: 'session',
     taskId: 'task', taskRev: 1, deadlineAtMs: state.deadlineAtMs, provider: state.selected.provider, model: state.selected.model,
-    kind: 'search', task, payload: { query: '城市博物馆 2026-11-21 官方临时公告' }, ...extra });
+    kind: 'search', task, payload: { query: 'City Museum 2026-11-21 Official Temporary Announcement' }, ...extra });
   const post = extra => http({ path: PATH, method: 'POST', body: body(extra) });
   const receipt = id => http({ path: `${PATH}/requests/${id}?instanceId=${info.body.instanceId}` });
   const fence = extra => http({ path: PATH + '/fence', method: 'POST', body: { v: 1,
@@ -89,7 +89,7 @@ sourceTest('lookup owner and exact narrow wire validation reject before provider
   }
   for (const [body, type, status] of [[f.body(), 'text/plain', 415], ['{', 'application/json', 400],
     [f.body({ system: 'arbitrary' }), 'application/json', 400], [f.body({ kind: 'chat' }), 'application/json', 400],
-    [f.body({ payload: { query: '字'.repeat(129) } }), 'application/json', 400],
+    [f.body({ payload: { query: 'character'.repeat(129) } }), 'application/json', 400],
     [f.body({ task: { ...task, localDate: '2026-02-30' } }), 'application/json', 400],
     [f.body({ task: { ...task, history: [] } }), 'application/json', 400],
     [f.body({ payload: { query: '\ud800' } }), 'application/json', 400],
@@ -105,7 +105,7 @@ sourceTest('lookup owner and exact narrow wire validation reject before provider
 });
 
 sourceTest('lookup search reaches actual Direct Search HTTP with fixed controls and streams untouched raw results', async t => {
-  const raw = { results: [{ url: source.url, title: source.title, snippet: '摘'.repeat(350), summary: 'raw-summary',
+  const raw = { results: [{ url: source.url, title: source.title, snippet: 'pick'.repeat(350), summary: 'raw-summary',
     date: '2026-11-20', provider_extension: { authority: 'not inferred' } }], extra: 'raw-only' };
   const f = await fixture(t, { respond(_request, res) { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(raw)); } });
   assert.deepEqual(f.info.body.direct, { search: true, fetch: true, physicalDispatch: 'fetch-invoked', maxPhysicalRequests: 1 });
@@ -320,7 +320,7 @@ answerTest('lookup answer model change during real credential preparation preven
 answerTest('lookup rejects the full final request above 12k estimated input before any model HTTP', async t => {
   const f = await fixture(t, { model: true });
   f.engine.connection.models[0].contextWindow = 100000;
-  const response = await f.post({ kind: 'answer', payload: { sources: [{ ...source, content: '馆'.repeat(20000) }] } });
+  const response = await f.post({ kind: 'answer', payload: { sources: [{ ...source, content: 'hall'.repeat(20000) }] } });
   const last = response.body.at(-1);
   assert.equal(response.status, 200); assert.equal(last.dispatched, false);
   assert.equal(last.error.code, 'companion/lookup-input-limit'); assert.equal(last.terminal, 'preflight_error');
@@ -362,7 +362,7 @@ answerTest('lookup generic adapter input over budget rejects before adapter hand
   const pi = await piAiSourceFixture(llmSource, f.engine);
   f.engine.llm.adapters.set(pi.provider, { provider: { id: pi.provider, name: 'Chosen pi-ai' }, adapter: pi.adapter });
   f.state.selected = { provider: pi.provider, model: pi.model.id };
-  const last = (await f.post({ kind: 'answer', payload: { sources: [{ ...source, content: '馆'.repeat(20000) }] } })).body.at(-1);
+  const last = (await f.post({ kind: 'answer', payload: { sources: [{ ...source, content: 'hall'.repeat(20000) }] } })).body.at(-1);
   assert.equal(last.dispatched, false); assert.equal(last.error.code, 'companion/lookup-input-limit');
   assert.equal(last.inputBudget.scope, 'adapter-input'); assert.equal(pi.calls.length, 0);
   assert.equal(last.usage.host_adapter_handoff_at_ms, null); assert.equal(f.peer.requests.length, 0);
@@ -387,7 +387,7 @@ answerTest('lookup nullable actual generic model context remains unknown and doe
 
 test('lookup input estimate includes whitespace and Unicode using the existing phone heuristic, never raw usage', () => {
   for (const [text, expected] of [['', 0], ['a'.repeat(10), 3], [' '.repeat(10), 3],
-    ['馆'.repeat(10), 6], ['🙂', 4], ['é', 2], ['\u0085', 2], ['\ud840\udc00', 1]]) {
+    ['hall'.repeat(10), 6], ['🙂', 4], ['é', 2], ['\u0085', 2], ['\ud840\udc00', 1]]) {
     assert.equal(estimateLookupInputTokens(text), expected);
   }
 });

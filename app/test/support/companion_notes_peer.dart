@@ -661,7 +661,7 @@ final findCapability = <String, Object?>{
 };
 const findSpokenExample =
     '等家里电脑开了，帮我在‘演讲稿’这个文件夹的这一层找昨天改的稿子。'
-    '七点以前把能打开的入口留在小屋，我先去布场。不用翻别处。';
+    'Before seven, leave the entry points that can be opened in the room; I am going to set up the venue first. No need to look elsewhere.';
 
 MemoryRow findAgreement({
   bool queue = false,

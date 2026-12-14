@@ -12,7 +12,7 @@ import { bootstrapDshNetwork } from '../../ohos/net/bootstrap.mjs';
 
 const prefix = resolve(process.env.OHOS_TEST_DSH_PREFIX);
 const marker = Symbol.for('dsh.go.ohos.sim');
-// The route dispatcher uses the same network owner installed at DSH startup.
+// The route dispatcher uses the same network owner installed at KH Go startup.
 const priorStartupMarker = Object.getOwnPropertyDescriptor(globalThis, marker);
 globalThis[marker] = true;
 try { bootstrapDshNetwork(join(prefix, 'node_modules/@deepseek-ai/dsh/lib/bin.js')); }

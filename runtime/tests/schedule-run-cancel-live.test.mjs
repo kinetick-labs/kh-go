@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-assert.ok(prefix, 'set DSH_TEST_PREFIX to the locked, patched DSH npm prefix');
+assert.ok(prefix, 'set DSH_TEST_PREFIX to the locked, patched KH Go npm prefix');
 const require = createRequire(join(resolve(prefix), 'package.json'));
 const cliPackage = require.resolve('@deepseek-ai/dsh/package.json');
 // Exercise the installed 0.3 service and SessionData; an obsolete CLI tag is not a behavior assertion.

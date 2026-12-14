@@ -19,16 +19,16 @@ void main() {
         Scaffold(
           body: Column(
             children: [
-              const ThinkingPill(reasoning: '预览'),
+              const ThinkingPill(reasoning: 'Preview'),
               ToolRow(item: tool('a', 'bash', {'command': 'echo'}), onRespond: (_, _) async {}),
             ],
           ),
         ),
       ),
     );
-    final thought = tester.getRect(find.text('思考'));
-    final verb = tester.getRect(find.text('运行'));
-    expect(tester.getTopLeft(find.text('预览')).dx - thought.right, closeTo(15, 0.5));
+    final thought = tester.getRect(find.text('Thinking'));
+    final verb = tester.getRect(find.text('Run'));
+    expect(tester.getTopLeft(find.text('Preview')).dx - thought.right, closeTo(15, 0.5));
     expect(tester.getTopLeft(find.text('echo')).dx - verb.right, closeTo(15, 0.5));
     final dots = find.byType(StreamDot);
     expect(tester.getCenter(dots.at(0)).dy, closeTo(thought.center.dy, 0.5));
@@ -55,48 +55,48 @@ void main() {
   testWidgets('streaming thinking is a calm three-line window that folds away when done', (tester) async {
     Widget pill(bool active) => testApp(
       Scaffold(
-        body: ThinkingPill(reasoning: '第一段\n第二段\n第三段\n正在写的这一段更长一些', active: active),
+        body: ThinkingPill(reasoning: 'First paragraph\nSecond paragraph\nThird paragraph\nThis paragraph being written is a bit longer', active: active),
       ),
     );
     await tester.pumpWidget(pill(true));
     await pumpFrames(tester, 4);
     final ticker = find.byType(ThinkingTicker);
     expect(ticker, findsOneWidget);
-    // 超过三行:窗口钉在三行高(13 号 × 1.3 行高 × 3),不跟着内容长。
+    // More than three lines: the window is pinned to three lines high (13 pt × 1.3 line height × 3), and does not grow with the content.
     expect(tester.getSize(ticker).height, closeTo(13 * 1.3 * 3, 0.5));
-    // 一整块连续的文字,最新的字还在;不再拆行、也没有省略号。
-    expect(find.descendant(of: ticker, matching: find.textContaining('正在写的这一段更长一些')), findsOneWidget);
+    // One continuous block of text with the latest characters still present; no more line splitting or ellipsis.
+    expect(find.descendant(of: ticker, matching: find.textContaining('The section being written is a bit longer')), findsOneWidget);
     expect(find.textContaining('…'), findsNothing, reason: 'no ellipsis on the ticker');
-    // 点开:实时窗口让位给全文,两块不会同时在树上。
-    await tester.tap(find.text('思考中'));
+    // Expand: the live window gives way to the full text; the two blocks won't both be in the tree.
+    await tester.tap(find.text('Thinking'));
     await pumpFrames(tester, 6);
     expect(find.byType(ThinkingTicker), findsNothing);
-    expect(find.textContaining('正在写的这一段更长一些'), findsOneWidget);
-    // 再点:回到三行窗口。
-    await tester.tap(find.text('思考中'));
+    expect(find.textContaining('The section being written is a bit longer'), findsOneWidget);
+    // Click again: return to the three-line window.
+    await tester.tap(find.text('Thinking'));
     await pumpFrames(tester, 6);
     expect(find.byType(ThinkingTicker), findsOneWidget);
-    // 恒高三行:内容只有一行时窗口也不缩,流式期间列表不跟着跳。
-    await tester.pumpWidget(testApp(const Scaffold(body: ThinkingPill(reasoning: '短', active: true))));
+    // Fixed-height three rows: the window does not shrink when content is only one line, and the list does not jump during streaming.
+    await tester.pumpWidget(testApp(const Scaffold(body: ThinkingPill(reasoning: 'short', active: true))));
     await pumpFrames(tester, 4);
     expect(tester.getSize(find.byType(ThinkingTicker)).height, closeTo(13 * 1.3 * 3, 0.5));
-    // 思考结束:窗口收回,行内预览出现。
+    // Thinking ends: the window retracts and the inline preview appears.
     await tester.pumpWidget(pill(false));
     await pumpFrames(tester, 6);
     expect(find.byType(ThinkingTicker), findsNothing);
-    expect(find.text('第一段'), findsOneWidget);
+    expect(find.text('First paragraph'), findsOneWidget);
   });
   testWidgets('streaming thinking resizes in one frame so nothing fights the glide', (tester) async {
     Widget pill(String reasoning) =>
         testApp(Scaffold(body: ThinkingPill(reasoning: reasoning, active: true, streaming: true)));
-    await tester.pumpWidget(pill('第一行'));
-    // 流式期间块高按行瞬长:高度动画会和文字上滑、列表追底叠在一起,看起来在抖。
+    await tester.pumpWidget(pill('First line'));
+    // During streaming, block height grows line by line instantly: height animations overlap with text sliding up and the list chasing the bottom, making it look jittery.
     expect(find.byType(AnimatedSize), findsNothing);
-    await tester.pumpWidget(pill('第一行\n第二行'));
+    await tester.pumpWidget(pill('First line\nSecond line'));
     expect(find.byType(AnimatedSize), findsNothing);
     expect(tester.getSize(find.byType(ThinkingTicker)).height, greaterThan(13 * 1.3));
-    // 点开全文时高度动画回来(单槽切换才需要过渡)。
-    await tester.tap(find.text('思考中'));
+    // When expanding to full text, the height animation returns (only single-slot switching needs a transition).
+    await tester.tap(find.text('Thinking'));
     await tester.pump();
     expect(find.byType(AnimatedSize), findsOneWidget);
   });
@@ -111,16 +111,16 @@ void main() {
     FlutterMemoryAllocations.instance.addListener(track);
     addTearDown(() => FlutterMemoryAllocations.instance.removeListener(track));
     Widget window(String text) => testApp(Scaffold(body: ThinkingTicker(text: text)));
-    await tester.pumpWidget(window('第一段'));
+    await tester.pumpWidget(window('First paragraph'));
     final settled = live;
     for (var i = 0; i < 20; i++) {
-      await tester.pumpWidget(window('第一段${'写' * i}'));
+      await tester.pumpWidget(window('First paragraph ${'写' * i}'));
     }
     expect(live, settled);
   });
 
   testWidgets('the thinking orb paints in its own layer', (tester) async {
-    await tester.pumpWidget(testApp(const Scaffold(body: ThinkingPill(reasoning: '嗯', active: true))));
+    await tester.pumpWidget(testApp(const Scaffold(body: ThinkingPill(reasoning: 'hmm', active: true))));
     expect(find.descendant(of: find.byType(ThinkingOrb), matching: find.byType(RepaintBoundary)), findsWidgets);
   });
 
@@ -154,10 +154,10 @@ void main() {
       );
       await tester.tap(
         find.text(switch (item.name) {
-          'bash' => '运行',
-          'read' => '读取',
-          'write' => '写入',
-          _ => '编辑',
+          'bash' => 'Run',
+          'read' => 'Read',
+          'write' => 'Write',
+          _ => 'Edit',
         }),
       );
       await pumpFrames(tester, 5);
@@ -178,12 +178,12 @@ void main() {
         final path = tester.widget<SelectableText>(
           find.byWidgetPredicate(
             (w) =>
-                w is SelectableText && (w.textSpan?.toPlainText().contains('第\u00a040\u2060–\u206044\u00a0行') ?? false),
+                w is SelectableText && (w.textSpan?.toPlainText().contains('Line\u00a040\u2060–\u206044\u00a0') ?? false),
           ),
         );
-        expect(path.textSpan!.toPlainText(), contains('\u00a0·\u00a0第\u00a040\u2060–\u206044\u00a0行'));
+        expect(path.textSpan!.toPlainText(), contains('\u00a0·\u00a0line\u00a040\u2060–\u206044\u00a0'));
         // A long path wraps; the line never starts with the 「·」 (or
-        // inside 「第 40–44 行」): the range goes with the path's last
+        // inside "lines 40–44"): the range goes with the path's last
         // part.
         final range = path.textSpan!.children!.last;
         const tail = 'login_controller_test.dart';
@@ -236,8 +236,8 @@ void main() {
         ),
       ),
     );
-    final label = tester.getRect(find.text('复制'));
-    final tap = tester.getRect(find.ancestor(of: find.text('复制'), matching: find.byType(InkWell)));
+    final label = tester.getRect(find.text('Copy'));
+    final tap = tester.getRect(find.ancestor(of: find.text('Copy'), matching: find.byType(InkWell)));
     expect(label.top - tap.top, closeTo(tap.bottom - label.bottom, 0.5));
     expect(tester.takeException(), isNull);
   });

@@ -2,7 +2,7 @@ package io.github.ccch1mneyyy.dsh_app.phone
 
 /**
  * Her full-mode sessions on this phone's own engine, as the app last registered them. The person
- * asking her is the go-ahead, so these may operate the phone with 手机操控 off; the switch stays the
+ * asking her is the go-ahead, so these may operate the phone with phone control off; the switch stays the
  * main agent's. Only the app's MethodChannel writes the set, and only the engine's own caller
  * attribution is compared with it: no tool argument or session name can claim a place here.
  */

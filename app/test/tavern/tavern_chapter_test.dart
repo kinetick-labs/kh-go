@@ -19,9 +19,9 @@ Future<List<String>> _open(WidgetTester tester, Duration later, TavernLayout lay
   final ids = (await tester.runAsync(() async {
     final chat = await tavern.createChat('sample-innkeeper');
     now = now.add(later);
-    final first = await tavern.sendOnly(chat, '第二天一早，我下楼。');
+    final first = await tavern.sendOnly(chat, 'The next morning, I go downstairs.');
     now = now.add(const Duration(minutes: 1));
-    final second = await tavern.sendOnly(chat, '炉子还热着吗？');
+    final second = await tavern.sendOnly(chat, 'Is the stove still hot?');
     return [chat, first.nodeId, second.nodeId];
   }))!;
   SharedPreferences.setMockInitialValues({TavernSettingsController.layoutKey: layout.name});
@@ -45,7 +45,7 @@ Future<List<String>> _open(WidgetTester tester, Duration later, TavernLayout lay
 }
 
 void main() {
-  testWidgets('小说: a long pause starts a chapter, marked with when the story picks up', (tester) async {
+  testWidgets('Novel: a long pause starts a chapter, marked with when the story picks up', (tester) async {
     final [_, first, second] = await _open(tester, const Duration(hours: 7), TavernLayout.novel);
     // The list wraps each row in a Padding with the row's own key: .first.
     final chapter = find.byKey(ValueKey('tavern-chapter-$first')).first;

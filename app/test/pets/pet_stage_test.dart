@@ -417,14 +417,14 @@ void main() {
       expect(petLayer(tester).playing!.name, 'idle', reason: 'no thinking state: idle is the fallback');
     });
 
-    testWidgets('long press: 换宠物 · 藏起来 1 小时 · 宠物设置; hiding it hides it', (tester) async {
+    testWidgets('long press: Change pet · Hide for 1 hour · Pet settings; hiding it hides it', (tester) async {
       await pumpPet(tester);
       await tester.longPressAt(hitBox(tester, deepy).center);
       await tester.pumpAndSettle();
-      expect(find.text('换宠物'), findsOneWidget);
-      expect(find.text('藏起来 1 小时'), findsOneWidget);
-      expect(find.text('宠物设置'), findsOneWidget);
-      await tester.tap(find.text('藏起来 1 小时'));
+      expect(find.text('Change pet'), findsOneWidget);
+      expect(find.text('Hide for 1 hour'), findsOneWidget);
+      expect(find.text('Pet settings'), findsOneWidget);
+      await tester.tap(find.text('Hide for 1 hour'));
       await tester.pumpAndSettle();
       expect(container.read(petPrefsProvider).hiddenUntil, clock.now.add(const Duration(hours: 1)));
       expect(container.read(petLayerShownProvider), isFalse);
@@ -571,7 +571,7 @@ void main() {
               host: HostRef.local,
               sessionId: 'other',
               key: 'turn',
-              title: '修复登录重复提交',
+              title: 'Fix duplicate login submission',
               at: clock.now,
               bubble: true,
             ),
@@ -580,8 +580,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       final bubble = find.byType(PetBubbleView);
       expect(bubble, findsOneWidget);
-      expect(find.text('修复登录重复提交'), findsOneWidget);
-      expect(find.text('出错了'), findsOneWidget);
+      expect(find.text('Fix duplicate login submission'), findsOneWidget);
+      expect(find.text('Something went wrong'), findsOneWidget);
       final r = tester.getRect(bubble);
       // Over the body and over what the state holds up (error's sparks).
       final top = math.min(deepy.contentBox.top, deepy.animFor(PetStateName.error).box.top);

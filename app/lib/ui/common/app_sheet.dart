@@ -23,17 +23,17 @@ import 'sheet_dismissal.dart';
 export 'sheet_title_bar.dart' show SheetIconButton;
 export 'sheet_dismissal.dart' show SheetDismissal, SheetDismissScope, SheetDragHolds;
 
-/// 弹层内容的左右留白(弹层圆角 28,内容左右 20)。
+/// The left and right padding of the sheet content (sheet corner radius 28, content padding 20 on each side).
 ///
-/// [SheetHeader] 的标题与关闭钮、弹层里默认的 [SheetGroup] 都对齐到它;
-/// 弹层里自己画的内容也用它。
+/// The title and close button of [SheetHeader] and the default [SheetGroup] in sheets all align to it;
+/// Also used for custom-drawn content inside popovers.
 const double kSheetGutter = SheetTitleBar.inset;
 
-/// 分组小标题的字:[SheetGroup]、`ListPageCard`、`SettingsSection` 共用一种。
+/// The font for group subheadings: [SheetGroup], `ListPageCard`, and `SettingsSection` share one.
 TextStyle? groupTitleStyle(BuildContext context) =>
     Theme.of(context).textTheme.labelLarge?.copyWith(color: DshColors.of(context).textTertiary);
 
-/// 标记"这里是 showAppSheet 弹出的弹层",让 [SheetGroup] 默认用弹层留白。
+/// Marks "this is a sheet popped up by showAppSheet", so [SheetGroup] uses sheet padding by default.
 class _InAppSheet extends InheritedWidget {
   const _InAppSheet({required super.child});
 
@@ -43,10 +43,10 @@ class _InAppSheet extends InheritedWidget {
   bool updateShouldNotify(_InAppSheet oldWidget) => false;
 }
 
-/// 统一的底部弹层入口。
+/// Shared entry point for bottom sheets.
 ///
-/// [glass] = true 时弹层是模糊玻璃(背后的聊天内容透出来、被柔化);
-/// 主题关闭模糊时自动退回不透明面,调用方无需判断。
+/// When [glass] = true, the popover is frosted glass (chat content behind shows through, softened);
+/// When the theme disables blur, automatically fall back to an opaque surface; callers don't need to check.
 ///
 /// [dismissal] selects one affordance: drag handle, or an explicit title key.
 /// Fixed-height sheets default to button; content-sized sheets default to drag.
@@ -54,8 +54,8 @@ class _InAppSheet extends InheritedWidget {
 /// A draggable sheet holding unsaved input ([SheetDragHolds], e.g. a dirty
 /// `DiscardGuard`) asks before a drag closes it, like the handle and back do.
 ///
-/// 从底部升起时快出、长尾减速([AppMotion.sheetRise],像有一点阻尼,
-/// 不回弹);下拉跟手,松手按位置 / 速度决定收起或弹回。
+/// When rising from the bottom, it starts fast and decelerates with a long tail ([AppMotion.sheetRise], like having some damping,
+/// no bounce back); pull-down follows the hand; on release, position / velocity decides whether it collapses or springs back.
 Future<T?> showAppSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -105,7 +105,7 @@ Future<T?> showAppSheet<T>(
     isDismissible: draggable,
     backgroundColor: glass ? Colors.transparent : null,
     elevation: 0,
-    // 曲线也会被采纳(包括下拉松手后的剩余行程)。
+    // Curves are also honored (including the remaining travel after releasing a pull-down).
     sheetAnimationStyle: AppMotion.reduced(context)
         ? AnimationStyle.noAnimation
         : const AnimationStyle(
@@ -264,7 +264,7 @@ class _HeldDragRecognizer extends VerticalDragGestureRecognizer {
   bool isPointerAllowed(PointerEvent event) => holds.held && super.isPointerAllowed(event);
 }
 
-/// 玻璃弹层顶部的拖把手(36×4,次级文字色 35%)。
+/// The drag handle at the top of the glass sheet (36×4, secondary text color at 35%).
 class SheetDragHandle extends StatelessWidget {
   const SheetDragHandle({super.key, this.onDismiss});
 
@@ -302,8 +302,8 @@ class SheetDragHandle extends StatelessWidget {
   }
 }
 
-/// 弹层标题行:遵循共同退出策略;二级页保留左侧返回钮。
-/// 标题和右侧操作的可见边缘与 [kSheetGutter](20) 对齐。
+/// Popover title row: follows the common exit policy; secondary pages keep the left back button.
+/// The visible edges of the title and right-side actions align with [kSheetGutter](20).
 class SheetHeader extends StatelessWidget {
   const SheetHeader(this.title, {super.key, this.actions = const [], this.maxLines = 1});
 
@@ -318,18 +318,18 @@ class SheetHeader extends StatelessWidget {
   Widget build(BuildContext context) => SheetTitleBar(title, actions: actions, maxLines: maxLines);
 }
 
-/// 弹层内的分组:一块 card 玻璃,组内项之间 2px 间隙,不画分隔线
-/// (靠留白与材质分组)。
+/// Group inside a sheet: one piece of card glass, 2px gaps between items in the group, no divider lines
+/// (grouped by whitespace and material).
 class SheetGroup extends StatelessWidget {
   const SheetGroup({super.key, required this.children, this.title, this.margin});
 
   final List<Widget> children;
 
-  /// 可选组标题(卡片上方,labelLarge + 次级文字色)。
+  /// Optional group title (above the card, labelLarge + secondary text color).
   final String? title;
 
-  /// 缺省:页面里左右 16;`showAppSheet` 弹层里左右 [kSheetGutter](20)。
-  /// 上下 6。
+  /// Default: 16 horizontal padding in pages; [kSheetGutter] (20) in `showAppSheet` sheets.
+  /// Top/bottom 6.
   final EdgeInsets? margin;
 
   @override
@@ -355,7 +355,7 @@ class SheetGroup extends StatelessWidget {
             tier: GlassTier.card,
             borderRadius: radius,
             child: Material(
-              // 水波画在玻璃之上,而不是被半透明填充盖住。
+              // The ripple is drawn above the glass instead of being covered by the translucent fill.
               type: MaterialType.transparency,
               clipBehavior: Clip.antiAlias,
               shape: shape,

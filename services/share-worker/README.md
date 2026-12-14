@@ -1,6 +1,6 @@
 # services/share-worker
 
-Cloudflare Worker service accompanying DSH Go: hosts encrypted conversation share links, static hosting for the official homepage, the Creative Workshop (Workshop) API, and the pet/adapter market publication catalog.
+Cloudflare Worker service accompanying KH Go: hosts encrypted conversation share links, static hosting for the official homepage, the Creative Workshop (Workshop) API, and the pet/adapter market publication catalog.
 
 - Workshop v1 data contract: [docs/workshop-api.md](docs/workshop-api.md) (`app/lib/workshop/workshop_models.dart` aligns with this contract)
 - Sharing and deployment design: [docs/design/sharing.md](../../docs/design/sharing.md), [docs/design/workshop.md](../../docs/design/workshop.md), [docs/ops/workshop-deploy.md](../../docs/ops/workshop-deploy.md)

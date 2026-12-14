@@ -4,8 +4,8 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-test('OTel 的 Node SDK 读取稳定属性无需加载公共聚合入口', {
-  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的引擎',
+test('"OTel’s Node SDK reads stable attributes without loading the public aggregate entry point"', {
+  skip: !prefix && '"Please set DSH_PREFIX to point to the prepared engine"',
 }, () => {
   const require = createRequire(join(resolve(prefix), 'package.json'));
   const entries = [];

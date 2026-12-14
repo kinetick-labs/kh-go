@@ -23,7 +23,7 @@ void main() {
         testApp(const PluginsScreen(initialTab: PluginsTab.market), overrides: pluginOverrides(fakeHost(client))),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('社区目录'));
+      await tester.tap(find.text('Community catalog'));
       await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(
@@ -32,10 +32,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final manage = find.widgetWithText(OutlinedButton, '管理');
+      final manage = find.widgetWithText(OutlinedButton, 'Manage');
       expect(tester.widget<OutlinedButton>(manage).onPressed, isNotNull);
       if (update) {
-        final upgrade = find.widgetWithText(FilledButton, '更新到 0.4.0');
+        final upgrade = find.widgetWithText(FilledButton, 'Update to 0.4.0');
         final left = tester.getRect(manage);
         final right = tester.getRect(upgrade);
         final sheet = tester.getRect(find.byType(MarketPluginSheet));
@@ -48,25 +48,25 @@ void main() {
       }
       await tester.tap(manage);
       await tester.pumpAndSettle();
-      expect(find.text('管理插件'), findsOneWidget);
+      expect(find.text('Manage plugins'), findsOneWidget);
       expect(find.byType(Switch), findsOneWidget);
-      expect(find.text('卸载'), findsOneWidget);
-      expect(find.text('停用后仍保留安装'), findsNothing);
-      await tester.tap(find.descendant(of: find.byType(BundleSheet), matching: find.byTooltip('返回')));
+      expect(find.text('Uninstall'), findsOneWidget);
+      expect(find.text('Installation remains after disabling'), findsNothing);
+      await tester.tap(find.descendant(of: find.byType(BundleSheet), matching: find.byTooltip('Back')));
       await tester.pumpAndSettle();
       expect(find.byType(MarketPluginSheet), findsOneWidget);
       expect(find.byType(BundleSheet), findsNothing);
-      expect(find.widgetWithText(OutlinedButton, '管理'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Manage'), findsOneWidget);
       if (!update) {
         carrier.handlers['pluginManager/removeBundle'] = (_) {
           carrier.handlers['pluginManager/listBundles'] = (_) => <Object?>[];
           return {'stage': 'remove', 'target': 'dsh-approval-gate', 'changed': true, 'application': 'applied'};
         };
-        await tester.tap(find.widgetWithText(OutlinedButton, '管理'));
+        await tester.tap(find.widgetWithText(OutlinedButton, 'Manage'));
         await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(OutlinedButton, '卸载'));
+        await tester.tap(find.widgetWithText(OutlinedButton, 'Uninstall'));
         await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilledButton, '卸载'));
+        await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
         await tester.pumpAndSettle();
         expect(find.byType(MarketPluginSheet), findsNothing);
         expect(find.byType(BundleSheet), findsNothing);

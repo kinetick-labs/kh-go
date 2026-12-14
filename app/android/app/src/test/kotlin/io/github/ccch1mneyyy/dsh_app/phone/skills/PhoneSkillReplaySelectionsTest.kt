@@ -144,7 +144,7 @@ class PhoneSkillReplaySelectionsTest {
         records.verified(a)
         assertEquals(PhoneSkillOutcomes.Outcome.SUCCESS, records.finish(a, true, 10L))
         // Frozen responsibility must exist BEFORE the first accounting IO, not a later flag.
-        assertTrue((records.snapshot(a)["reason"] as String).contains("计数落盘待确认"))
+        assertTrue((records.snapshot(a)["reason"] as String).contains("Count written to disk pending confirmation"))
         writable = false
         records.retryAccounting(outcomes) // A owns the pending absolute storage snapshot.
         records.dispatched(b); records.failedPost(b)
@@ -175,7 +175,7 @@ class PhoneSkillReplaySelectionsTest {
         assertEquals(afterRecovery, commits)
         assertEquals(count, outcomes.counts(key))
         assertSame(PhoneSkillReplaySelections.Claim.Refused, records.claim(b, caller(session = "b")))
-        assertFalse((records.snapshot(b)["reason"] as String).contains("计数落盘待确认"))
+        assertFalse((records.snapshot(b)["reason"] as String).contains("Count written to disk pending confirmation"))
     }
 
     @Test fun accountingReservationIsBoundedAcrossRetirementAndNoBeginSettlesWithoutCounts() {

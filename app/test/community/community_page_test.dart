@@ -1,4 +1,4 @@
-// The 社区 hub: goldens (light + dark, with and without the forum hook, the
+// The Community hub: goldens (light + dark, with and without the forum hook, the
 // group sheet), and its flows — a prompt opens a new conversation with the
 // text in the composer, a group shows its QR code and copies its number, a
 // picked plugin opens the market's install sheet.
@@ -85,8 +85,8 @@ void main() {
 
     testWidgets('group sheet golden ($mode)', (tester) async {
       await pump(tester, brightness: brightness);
-      await tester.scrollUntilVisible(find.text('QQ 交流群'), 200);
-      await tester.tap(find.text('QQ 交流群'));
+      await tester.scrollUntilVisible(find.text('QQ group'), 200);
+      await tester.tap(find.text('QQ group'));
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/community_group_$mode.png'));
     });
@@ -94,9 +94,9 @@ void main() {
 
   testWidgets('without the forum hook the lead card is the project', (tester) async {
     await pump(tester);
-    expect(find.text('论坛'), findsNothing);
+    expect(find.text('Forum'), findsNothing);
     expect(find.text('KH Go'), findsOneWidget);
-    expect(find.text('开源项目，欢迎点星'), findsOneWidget);
+    expect(find.text('Open-source project; stars welcome'), findsOneWidget);
     // The brand glyph sits on its visual centre in the avatar circle.
     final mark = tester.getRect(find.byType(BrandMark));
     final circle = tester.getRect(find.ancestor(of: find.byType(BrandMark), matching: find.byType(DecoratedBox)).first);
@@ -108,53 +108,53 @@ void main() {
   testWidgets('the forum card opens the forum', (tester) async {
     var opened = 0;
     await pump(tester, onOpenForum: () => opened++);
-    await tester.tap(find.text('论坛'));
+    await tester.tap(find.text('Forum'));
     expect(opened, 1);
   });
 
   testWidgets('a prompt opens a new conversation with the text, not sent', (tester) async {
     await pump(tester);
     final container = ProviderScope.containerOf(tester.element(find.byType(CommunityPage)));
-    await tester.scrollUntilVisible(find.text('读懂报错'), 200);
-    await tester.tap(find.text('读懂报错'));
+    await tester.scrollUntilVisible(find.text('Understand errors'), 200);
+    await tester.tap(find.text('Understand errors'));
     await tester.pumpAndSettle();
-    expect(container.read(repairDraftProvider), '帮我解释这段报错：\n\n');
+    expect(container.read(repairDraftProvider), 'Help me explain this error:\n\n');
     expect(find.byType(CommunityPage), findsNothing, reason: 'back to the chat');
   });
 
   testWidgets('picked plugins come from the market index; missing ones are left out', (tester) async {
     await pump(tester);
-    expect(find.text('五个子代理一起写长篇'), findsOneWidget);
-    expect(find.text('危险命令先问一句'), findsOneWidget);
+    expect(find.text('Five sub-agents write a long piece together'), findsOneWidget);
+    expect(find.text('Ask before dangerous commands'), findsOneWidget);
     expect(find.text('not-in-the-index'), findsNothing);
-    await tester.tap(find.text('五个子代理一起写长篇'));
+    await tester.tap(find.text('Five sub-agents write a long piece together'));
     await tester.pumpAndSettle();
-    expect(find.text('插件详情'), findsOneWidget);
+    expect(find.text('Plugin details'), findsOneWidget);
   });
 
-  testWidgets('a group: its QR code, 复制群号 and 打开', (tester) async {
+  testWidgets('a group: its QR code, Copy group ID and Open', (tester) async {
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
       if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
       return null;
     });
     await pump(tester);
-    await tester.scrollUntilVisible(find.text('QQ 交流群'), 200);
-    await tester.tap(find.text('QQ 交流群'));
+    await tester.scrollUntilVisible(find.text('QQ group'), 200);
+    await tester.tap(find.text('QQ group'));
     await tester.pumpAndSettle();
     expect(tester.widget<QrCodeView>(find.byType(QrCodeView)).data, 'https://qm.qq.com/q/example');
-    await tester.tap(find.text('复制群号'));
+    await tester.tap(find.text('Copy group number'));
     await tester.pump();
     expect(copied, '123456789');
-    expect(find.text('已复制'), findsOneWidget);
+    expect(find.text('Copied'), findsOneWidget);
     expect(find.byKey(const ValueKey('group-open')), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
   });
 
   testWidgets('group sheet buttons: equal halves on the 20 gutter', (tester) async {
     await pump(tester);
-    await tester.scrollUntilVisible(find.text('QQ 交流群'), 200);
-    await tester.tap(find.text('QQ 交流群'));
+    await tester.scrollUntilVisible(find.text('QQ group'), 200);
+    await tester.tap(find.text('QQ group'));
     await tester.pumpAndSettle();
     final copy = tester.getRect(find.byKey(const ValueKey('group-copy')));
     final open = tester.getRect(find.byKey(const ValueKey('group-open')));
@@ -174,8 +174,8 @@ void main() {
 
   test('dates: this year short, other years with the year', () {
     final now = DateTime(2026, 10, 24);
-    expect(communityDate(DateTime(2026, 3, 5), now: now), '3月5日');
-    expect(communityDate(DateTime(2025, 12, 1), now: now), '2025年12月');
+    expect(communityDate(DateTime(2026, 3, 5), now: now), 'March 5');
+    expect(communityDate(DateTime(2025, 12, 1), now: now), 'December 2025');
   });
 
   testWidgets('picked plugins enrich with stats.json counts and rank hotter picks first', (tester) async {

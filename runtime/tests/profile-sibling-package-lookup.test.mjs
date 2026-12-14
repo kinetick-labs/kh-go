@@ -7,8 +7,8 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-test('安装包的同级依赖共用父清单的查找器', {
-  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的引擎',
+test('"Sibling dependencies of installed packages share the parent manifest resolver"', {
+  skip: !prefix && '"Please set DSH_PREFIX to point to the prepared engine"',
 }, async t => {
   const { createRuntimeResolution } = await import(pathToFileURL(
     join(resolve(prefix), 'node_modules/@deepseek-ai/dsh-app-boot/lib/index.js')));
@@ -32,7 +32,7 @@ test('安装包的同级依赖共用父清单的查找器', {
 });
 
 test('profile bundle dependency closure also reuses each parent resolver within one computation', {
-  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的引擎',
+  skip: !prefix && '"Please set DSH_PREFIX to point to the prepared engine"',
 }, async t => {
   const { createRuntimeResolution } = await import(pathToFileURL(
     join(resolve(prefix), 'node_modules/@deepseek-ai/dsh-app-boot/lib/index.js')));

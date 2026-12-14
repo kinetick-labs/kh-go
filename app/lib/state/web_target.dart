@@ -6,9 +6,9 @@ import 'package:dsh_client/dsh_client.dart' show PluginBundle;
 
 import '../l10n/l10n.dart';
 
-/// A page of the official DSH Web client the app can land on.
+/// A page of the official KH Go Web client the app can land on.
 ///
-/// DSH Web has no URLs for its pages (no router, no hash, no query): the
+/// KH Go Web has no URLs for its pages (no router, no hash, no query): the
 /// injected bridge (`assets/web/dsh_web_open.js`) gets there by restoring the
 /// stored session selection and clicking the official controls. A target is
 /// one destination; [sessionId] goes first when set.
@@ -44,7 +44,7 @@ class DshWebTarget {
   final List<String> settingsLabels;
 
   /// Names of a card on the Plugins page: its titles (zh and en), e.g. a
-  /// built-in config page ("Agent 循环") or an experimental bundle ("语音输入"),
+  /// built-in config page ("Agent loop") or an experimental bundle ("Voice input"),
   /// and a bundle's package name (the page marks its card with it).
   final List<String> pluginItem;
 
@@ -67,7 +67,7 @@ class DshWebTarget {
   /// Opens the sessions / workspaces sidebar.
   final bool sidebar;
 
-  /// Starts a new conversation (the sidebar's 新会话); ignores [sessionId].
+  /// Starts a new conversation (the sidebar's New session); ignores [sessionId].
   final bool newSession;
 
   /// The plain home page: nothing to open.
@@ -147,7 +147,7 @@ class DshWebTarget {
   String toString() => 'DshWebTarget(${jsonEncode(toJson())})';
 }
 
-/// Global panels of the DSH Web sidebar (`ctx.layout.selectPanel` keys),
+/// Global panels of the KH Go Web sidebar (`ctx.layout.selectPanel` keys),
 /// and [cordis]: the Cordis plugin panel behind the sidebar's bottom badge
 /// (`dsh-client-ui-cordis`; it only renders while the Host has a plugin).
 enum DshWebPanel {
@@ -159,7 +159,7 @@ enum DshWebPanel {
   final String key;
 }
 
-/// Sections of the DSH Web settings dialog (`settings.section` ids). Plugin
+/// Sections of the KH Go Web settings dialog (`settings.section` ids). Plugin
 /// settings live on the Plugins page since 0.3, not in this dialog.
 enum DshWebSettings {
   general('general'),
@@ -171,7 +171,7 @@ enum DshWebSettings {
   final String key;
 }
 
-/// Start-page entries of the DSH Web right sidebar (tab kinds).
+/// Start-page entries of the KH Go Web right sidebar (tab kinds).
 enum DshWebRightbar {
   files('files'),
   terminal('terminal');

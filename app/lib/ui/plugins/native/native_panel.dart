@@ -1,6 +1,6 @@
 // A plugin's native panel (`panel`): its view and live data from the host's
 // stream, drawn by the plugin view renderer, always under the plugin's name
-// (署名外框). Taps on its controls go back to the plugin and their data effects land here.
+// (attribution frame). Taps on its controls go back to the plugin and their data effects land here.
 
 import 'package:dsh_client/dsh_client.dart' show DshGoScope;
 import 'package:flutter/material.dart';

@@ -18,8 +18,8 @@ class PhonePlanApprovalTest {
             }
         })
         fun resolve(verdict: SafetyGate.Verdict) = safety.resolve(verdict, SerialWorker.Scope(), owner)
-        fun write(pkg: String, label: String = "打开") = safety.checkWrite(WriteKind.TAP,
-            TargetInfo("s1", 1, "按钮", label, pkg, "Example", false, false, false), pkg, "Example")
+        fun write(pkg: String, label: String = "Open") = safety.checkWrite(WriteKind.TAP,
+            TargetInfo("s1", 1, "Button", label, pkg, "Example", false, false, false), pkg, "Example")
     }
 
     @Test fun appSetGrantUsesTheExistingLedgerWithoutGrantingSensitiveReasons() {
@@ -32,7 +32,7 @@ class PhonePlanApprovalTest {
             assertTrue(prompt.sentence.contains(pkg))
             assertTrue(f.tasks.isApproved(pkg))
             assertSame(SafetyGate.Verdict.Allow, f.write(pkg))
-            assertTrue(f.write(pkg, "发送") is SafetyGate.Verdict.Confirm)
+            assertTrue(f.write(pkg, "Send") is SafetyGate.Verdict.Confirm)
             assertTrue(f.safety.checkWrite(WriteKind.TYPE, null, pkg, "Example", typed = "hello", submit = true)
                 is SafetyGate.Verdict.Confirm)
             assertFalse(f.tasks.hasGrant(pkg, "submit"))
@@ -60,7 +60,7 @@ class PhonePlanApprovalTest {
             f.policies = f.policies.copy(confirmMode = mode)
             assertTrue(f.resolve(f.write("example.app")) is SafetyGate.Result.Go)
             assertEquals(if (mode == ConfirmMode.TASK) 1 else 0, f.prompts.size)
-            assertSame(SafetyGate.Verdict.Allow, f.write("other.app", "发送"))
+            assertSame(SafetyGate.Verdict.Allow, f.write("other.app", "Send"))
             assertTrue(f.write("com.icbc") is SafetyGate.Verdict.Refuse)
             assertSame(SafetyGate.Verdict.Allow, f.safety.checkPlanApps(mapOf("new.app" to "New")))
         }
@@ -76,9 +76,9 @@ class PhonePlanApprovalTest {
         assertTrue(apps.keys.all(f.tasks::isApproved))
         assertFalse(f.tasks.isWaived)
         assertSame(SafetyGate.Verdict.Allow, f.write("one.app"))
-        assertTrue(f.write("one.app", "发送") is SafetyGate.Verdict.Confirm)
+        assertTrue(f.write("one.app", "Send") is SafetyGate.Verdict.Confirm)
         assertTrue(f.write("other.app") is SafetyGate.Verdict.Confirm)
-        assertTrue(f.write("other.app", "发送") is SafetyGate.Verdict.Confirm)
+        assertTrue(f.write("other.app", "Send") is SafetyGate.Verdict.Confirm)
     }
 
     @Test fun allowOnceNeverCreatesAnApplicationGrant() {

@@ -4,7 +4,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SafetyGateEnglishTest {
-    private fun target(label: String) = TargetInfo("b1", 1, "按钮", label, "example.app", "Example", false, false, false)
+    private fun target(label: String) = TargetInfo("b1", 1, "Button", label, "example.app", "Example", false, false, false)
 
     @Test fun askStillConfirmsAnEnglishSensitiveButtonAfterApprovingTheApp() {
         val tasks = PhoneTasks().apply { begin(); approve("example.app") }

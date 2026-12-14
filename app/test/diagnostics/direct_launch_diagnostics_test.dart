@@ -194,9 +194,9 @@ void main() {
         home: Scaffold(
           body: SettingsSection(
             children: [
-              const InfoRow(label: '架构', value: 'arm64-v8a'),
+              const InfoRow(label: 'Architecture', value: 'arm64-v8a'),
               RuntimeLaunchFacts(status: status),
-              const InfoRow(label: 'DSH', value: '0.2.0'),
+              const InfoRow(label: 'KH Go', value: '0.2.0'),
             ],
           ),
         ),
@@ -205,11 +205,11 @@ void main() {
     final l10n = lookupL10n(AppLocale.en);
     final rows = tester.widgetList<InfoRow>(find.byType(InfoRow)).toList();
     expect(rows.map((row) => row.label), [
-      '架构',
+      'Architecture',
       l10n.phoneActualLaunchMode,
       l10n.phoneLastLaunchSelection,
       l10n.phoneLaunchFailureReason,
-      'DSH',
+      'KH Go',
     ]);
     final boxes = [for (final row in rows) tester.getRect(find.byWidget(row))];
     final labels = [for (final row in rows) tester.getRect(find.text(row.label))];

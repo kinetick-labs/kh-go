@@ -178,7 +178,7 @@ void main() {
     });
   });
 
-  group('DSH Run preview track (DSH_UPDATE_CHANNEL=run)', () {
+  group('KH Go Run preview track (DSH_UPDATE_CHANNEL=run)', () {
     const runFeed = 'https://dl.chimneys.ai/run/update.json';
     const runApk = 'https://dl.chimneys.ai/run/1.6.2-run.1/dsh-run-1.6.2-run.1-arm64.apk';
     final sources = buildUpdateSources(updateChannel: 'run', channelToken: 'dshc_should_be_ignored');
@@ -207,7 +207,7 @@ void main() {
         'channel': 'run',
         'version': '1.6.2-run.1+12052130',
         'tag': 'v1.6.2-run.1',
-        'title': 'DSH Run 1.6.2-run.1',
+        'title': 'KH Go Run 1.6.2-run.1',
         'assets': {
           'arm64': {
             'name': 'dsh-run-1.6.2-run.1-arm64.apk',

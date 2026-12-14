@@ -1,5 +1,5 @@
 // The MCP servers the Host's own settings configure (`mcp-manager.servers`,
-// DSH 0.3), beside the profile's custom servers (custom_mcp_state.dart): the
+// KH Go 0.3), beside the profile's custom servers (custom_mcp_state.dart): the
 // place a server's tool loading, timeouts, reconnect policy and OAuth options
 // are set. Live fields, read and written through the engine settings, which
 // validate each entry and say which field they refuse.
@@ -35,7 +35,7 @@ class McpHostServer {
   bool get enabled => entry['enabled'] != false;
 }
 
-/// The Host's configured servers by name; null when its DSH has no MCP
+/// The Host's configured servers by name; null when its KH Go has no MCP
 /// manager settings.
 final mcpHostServersProvider = Provider<List<McpHostServer>?>((ref) {
   final view = ref.watch(engineSettingsProvider.select((s) => s.value?[mcpManagerNs]));

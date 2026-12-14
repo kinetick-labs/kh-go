@@ -61,7 +61,7 @@ test('a successful empty save under zero limit keeps its published file', linux,
 });
 
 test('successful Unicode saves preserve content, bytes and distinct locators', async t => {
-  const f = await fixture(t), content = '你好🙂\n';
+  const f = await fixture(t), content = 'Hello🙂\n';
   const first = await f.save(content), second = await f.save(content);
   assert.notEqual(first.locator, second.locator);
   for (const saved of [first, second]) {

@@ -129,7 +129,7 @@ try {
     check(typeof step.message === 'string' && typeof step.placeholder === 'string', `message "${step.message}", placeholder ${step.placeholder}`)
     await value('appAuth/cancel', { attemptId })
     const end = await pollUntil(attemptId, ['cancelled', 'failed', 'done'])
-    check(end.phase === 'cancelled' && end.error === '登录已取消', `after cancel: ${JSON.stringify(end)}`)
+    check(end.phase === 'cancelled' && end.error === '"Login canceled"', `after cancel: ${JSON.stringify(end)}`)
     await sleep(200)
     check(!(await listening(port)), `port ${port} released`)
   }

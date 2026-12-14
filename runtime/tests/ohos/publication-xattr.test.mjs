@@ -81,7 +81,7 @@ test('strict argument validation does not create a marker; invalid descriptors p
 
 test('UTF-8 marker length is read without truncation', async () => {
   await fixture(async path => {
-    const handle = await open(path, 'wx', 0o600), token = '归属-😀-' + 'x'.repeat(1024);
+    const handle = await open(path, 'wx', 0o600), token = 'Attribution-😀-' + 'x'.repeat(1024);
     try {
       binding.setOwnershipMarker(handle.fd, token);
       assert.equal(binding.getOwnershipMarker(handle.fd), token);

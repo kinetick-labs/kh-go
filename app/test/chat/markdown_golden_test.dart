@@ -72,11 +72,11 @@ const _imageReply =
     '''
 $mathReply
 
-生成的示意图：
+Generated diagram:
 
-![示意图](chart.png)
+![diagram](chart.png)
 
-这张没找到：
+This one wasn't found:
 
 ![](out/test-image.jpg)''';
 
@@ -85,7 +85,7 @@ const _textReply = '$headingsReply\n\n$listsReply\n\n$quotesReply';
 const _blocksReply = '$tableReply\n\n$codeReply\n\n$miscReply';
 
 const _streamingReply = '''
-推导分三步。**关键一步**是把矩阵写成
+The derivation has three steps. **The key step** is to write the matrix as
 
 \$\$
 \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}^{-1} = \\frac{1}{ad-bc}''';
@@ -136,7 +136,7 @@ void main() {
       tester.view.physicalSize = const Size(780, 2700);
       await tester.pumpWidget(testApp(_page(_blocksReply), brightness: brightness));
       await pumpFrames(tester, 2);
-      await tester.tap(find.text('展开细节'));
+      await tester.tap(find.text('Expand details'));
       await pumpFrames(tester, 4);
       expect(tester.takeException(), isNull);
       await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/markdown_blocks_$suffix.png'));

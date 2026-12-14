@@ -87,7 +87,7 @@ void main() {
         final pending = Completer<Object?>();
         old.handlers['file-text'] = (_) => pending.future;
         final c = await open(t, old, next);
-        await t.tap(find.text('显示全部'));
+        await t.tap(find.text('Show all'));
         await frames(t);
         expect(old.endpoints.where((e) => e == 'file-text'), hasLength(1));
         if (change == 'host' || change == 'aba') {
@@ -129,8 +129,8 @@ void main() {
     final pending = Completer<Object?>();
     old.handlers['file-text'] = (_) => pending.future;
     await open(t, old, fake());
-    await t.tap(find.text('显示全部'));
-    await t.tap(find.text('显示全部'), warnIfMissed: false);
+    await t.tap(find.text('Show all'));
+    await t.tap(find.text('Show all'), warnIfMissed: false);
     await frames(t);
     expect(old.endpoints.where((e) => e == 'file-text'), hasLength(1));
     Navigator.of(t.element(find.byType(RoomChatPage))).pop();
@@ -144,7 +144,7 @@ void main() {
     final old = fake();
     old.handlers['file-text'] = (_) => full;
     await open(t, old, fake());
-    await t.tap(find.text('显示全部'));
+    await t.tap(find.text('Show all'));
     await frames(t);
     expect(hasText(t), isTrue);
     expect(retired, findsNothing);
@@ -154,12 +154,12 @@ void main() {
     final old = fake();
     old.handlers['file-text'] = (_) => throw const DshTransportException('read failed');
     await open(t, old, fake());
-    await t.tap(find.text('显示全部'));
+    await t.tap(find.text('Show all'));
     await frames(t);
-    expect(find.text('重试'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
     expect(find.byType(SnackBar), findsNothing);
     old.handlers['file-text'] = (_) => full;
-    await t.tap(find.text('重试'));
+    await t.tap(find.text('Retry'));
     await frames(t);
     expect(hasText(t), isTrue);
     expect(old.endpoints.where((e) => e == 'file-text'), hasLength(2));
@@ -168,7 +168,7 @@ void main() {
     final old = fake();
     old.handlers['file-text'] = (_) => throw const DshTransportException('read failed');
     final c = await open(t, old, fake());
-    await t.tap(find.text('显示全部'));
+    await t.tap(find.text('Show all'));
     await frames(t);
     final width = t.view.physicalSize.width / t.view.devicePixelRatio;
     void centred(Finder f) {
@@ -177,20 +177,20 @@ void main() {
     }
 
     centred(find.byType(FeatureMessage));
-    centred(find.text('没能读取全文'));
-    centred(find.text('重试'));
+    centred(find.text('Failed to read full text'));
+    centred(find.text('Retry'));
     c.read(activeHostProvider.notifier).select(const HostRef.ssh('next'));
     await frames(t);
     centred(find.byKey(const ValueKey('room-full-text-retired')));
-    centred(find.text('对话已变化'));
-    centred(find.text('请重新打开这条消息'));
+    centred(find.text('Conversation changed'));
+    centred(find.text('Please reopen this message'));
     expect(t.takeException(), isNull);
   });
   testWidgets('already visible text is withdrawn when host changes', (t) async {
     final old = fake();
     old.handlers['file-text'] = (_) => full;
     final c = await open(t, old, fake());
-    await t.tap(find.text('显示全部'));
+    await t.tap(find.text('Show all'));
     await frames(t);
     expect(hasText(t), isTrue);
     c.read(activeHostProvider.notifier).select(const HostRef.ssh('next'));
@@ -203,7 +203,7 @@ void main() {
     old.handlers['state'] = (_) => {...sampleTeam(working: false), 'readOnly': 'other owner'};
     old.handlers['file-text'] = (_) => full;
     await open(t, old, fake());
-    await t.tap(find.text('显示全部'));
+    await t.tap(find.text('Show all'));
     await frames(t);
     expect(hasText(t), isTrue);
   });
@@ -212,7 +212,7 @@ void main() {
       final old = fake();
       old.handlers['file-text'] = (_) => full;
       await open(t, old, fake(), scale: 2, brightness: brightness);
-      await t.tap(find.text('显示全部'));
+      await t.tap(find.text('Show all'));
       await frames(t);
       expect(hasText(t), isTrue);
       expect(t.takeException(), isNull);
@@ -221,7 +221,7 @@ void main() {
       final old = fake();
       old.handlers['file-text'] = (_) => full;
       await open(t, old, fake(), brightness: brightness);
-      await t.tap(find.text('显示全部'));
+      await t.tap(find.text('Show all'));
       await frames(t);
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/room_full_text_${brightness.name}.png'));
     }, skip: !const bool.fromEnvironment('DSBOT_GOLDENS'));

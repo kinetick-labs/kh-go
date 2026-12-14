@@ -384,7 +384,7 @@ test('931 decoder preserves clean, memory, proxy and fixed diagnostic facts with
   assert.equal(decoded.nativeMemoryRelease, 'process-exit'); assert.equal(decoded.retirement.cleanCheckpoint, true);
   assert.deepEqual(decoded.retirement.guestClose, closeProof('a'.repeat(64)));
   assert.deepEqual(decoded.proxy, value.proxy); assert.equal(decoded.job.proxyRevision, 1);
-  assert.match(decoded.job.diagnostic.message, /TLS.*中途断开/); assert.ok(!JSON.stringify(decoded).includes(PROXY.httpProxy));
+  assert.match(decoded.job.diagnostic.message, /TLS.*disconnected midway/); assert.ok(!JSON.stringify(decoded).includes(PROXY.httpProxy));
   for (const mutate of [
     row => { row.bootMode = null; }, row => { row.retirement.guestClose.rootfsSync = false; },
     row => { row.retirement.native.joined = false; }, row => { row.nativeMemoryRelease = 'freed'; },

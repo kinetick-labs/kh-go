@@ -117,7 +117,7 @@ void main() {
       final rig = await pumpGate(tester, prefs: const OnboardingPrefs(loaded: true));
       expect(find.byType(WelcomePage), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(FilledButton, '开始'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Start'));
       await frames(tester);
       expect(find.byType(OfficialChannelsPage), findsOneWidget);
       expect(find.byType(OnboardingStepBar), findsNothing);
@@ -184,7 +184,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('official-channels-continue')));
       await frames(tester);
       expect(find.byType(RuntimeSetupPage), findsOneWidget);
-      expect(find.text('DSH 在哪里运行？'), findsNothing);
+      expect(find.text('Where does KH Go run?'), findsNothing);
       expect(rig.runtime.calls, ['install']);
     });
 
@@ -257,8 +257,8 @@ void main() {
       var continued = 0;
       await pumpPage(tester, onContinue: () => continued++);
 
-      expect(find.text('认准官方下载渠道'), findsOneWidget);
-      expect(find.textContaining('盗版网站'), findsOneWidget);
+      expect(find.text('Use the official download channel'), findsOneWidget);
+      expect(find.textContaining('Pirated website'), findsOneWidget);
       expect(find.text('github.com/ccch1mneyyy/dsh-go'), findsOneWidget);
       expect(find.text('go.chimneys.ai'), findsOneWidget);
       expect(find.text('ccchimneyyy'), findsOneWidget);
@@ -305,7 +305,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(copiedText, 'https://go.chimneys.ai');
-      expect(find.text('没能打开浏览器，网址已复制'), findsOneWidget);
+      expect(find.text('Could not open browser; URL copied'), findsOneWidget);
     });
 
     for (final locale in AppLocale.supported) {

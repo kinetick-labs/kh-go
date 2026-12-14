@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { createUsage } from '../bridge/dsh-go-bridge/lib/usage.js';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-const options = { skip: !prefix && 'prepared DSH prefix required' };
+const options = { skip: !prefix && 'prepared KH Go prefix required' };
 
 test('Bedrock metadata cache counts reach reported usage and the bridge', options, async t => {
   const bedrockPath = resolve(prefix,

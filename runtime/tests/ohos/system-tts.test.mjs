@@ -5,7 +5,7 @@ import { systemTtsFixture, deferred, until } from './system-tts-fixture.mjs';
 
 const call = (f, method, args) => f.call(f.methods, method, args).done;
 const ready = f => call(f, 'ready', { language: 'zh-CN' });
-const speak = (f, id, text = '这是一句系统朗读。', extra = {}) => call(f, 'speak', { id, text, rate: 1, pitch: 1.12, ...extra });
+const speak = (f, id, text = 'This is a system read-aloud sentence.', extra = {}) => call(f, 'speak', { id, text, rate: 1, pitch: 1.12, ...extra });
 const phases = f => f.events.filter(e => e.channel === 'dsh/companion_voice').map(e => [e.type, e.id]);
 const pcm = (f, id = 'pcm') => f.call(f.pcm, 'open', { id, rate: 24000, call: false, levels: false }).done;
 
@@ -51,7 +51,7 @@ test('queued sentences use unique legal native IDs and wait for audible completi
 test('flush cancels queued IDs once and old callbacks never target a reused Dart ID', async () => {
   const f = systemTtsFixture(); await ready(f); await speak(f, 'same'); await speak(f, 'queued');
   const old = f.engines[0], oldIds = old.calls.map(c => c.params.requestId);
-  assert.deepEqual(await speak(f, 'same', '新句子。', { flush: true }), { value: true });
+  assert.deepEqual(await speak(f, 'same', 'New sentence.', { flush: true }), { value: true });
   const current = f.engines.at(-1), currentId = current.calls.at(-1).params.requestId;
   assert(!oldIds.includes(currentId));
   for (const id of oldIds) { old.start(id); old.complete(id); old.stopped(id); old.error(id); }
@@ -64,17 +64,17 @@ test('flush cancels queued IDs once and old callbacks never target a reused Dart
 test('flush replaces earlier pending lane claims and preserves subsequent queued sentences', async () => {
   const gate = deferred(), f = systemTtsFixture({ pcmStop: () => gate.promise });
   await pcm(f); await ready(f);
-  const old = speak(f, 'old', '旧的等待朗读。');
+  const old = speak(f, 'old', 'Old one waiting to be read aloud.');
   await until(() => f.trace.includes('pcm.stop'));
-  const replacement = speak(f, 'replacement', '新的替换朗读。', { flush: true });
+  const replacement = speak(f, 'replacement', 'New replacement read aloud.', { flush: true });
   await until(() => f.trace.includes('tts.stop'));
-  const queued = speak(f, 'queued', '替换之后的下一句。');
+  const queued = speak(f, 'queued', 'The next sentence after replacement.');
   assert.equal(f.engines[0].calls.length, 0);
   gate.resolve();
   assert.deepEqual(await old, { value: false }, 'FLUSH_MUST_CANCEL_PENDING_SPEAK');
   assert.deepEqual(await replacement, { value: true });
   assert.deepEqual(await queued, { value: true });
-  assert.deepEqual(f.engines[0].calls.map(c => c.text), ['新的替换朗读。', '替换之后的下一句。']);
+  assert.deepEqual(f.engines[0].calls.map(c => c.text), ['New replacement read aloud.', 'The next sentence after replacement.']);
   for (const c of f.engines[0].calls) f.engines[0].complete(c.params.requestId);
   assert.deepEqual(phases(f), [['done', 'replacement'], ['done', 'queued']]);
   await call(f, 'stop');
@@ -83,16 +83,16 @@ test('flush replaces earlier pending lane claims and preserves subsequent queued
 test('flush replaces pending engine creation without invalidating the replacement or later queue', async () => {
   const f = systemTtsFixture(); await ready(f); await call(f, 'stop');
   const gate = deferred(); f.change({ create: () => gate.promise });
-  const old = speak(f, 'old', '旧的创建等待。');
+  const old = speak(f, 'old', 'Old creation waiting.');
   await until(() => f.trace.filter(s => s === 'tts.create').length === 2);
-  const replacement = speak(f, 'replacement', '替换创建等待。', { flush: true });
-  const queued = speak(f, 'queued', '替换之后排队。');
+  const replacement = speak(f, 'replacement', 'Replacement creation waiting.', { flush: true });
+  const queued = speak(f, 'queued', 'Queued after replacement.');
   gate.resolve();
   assert.deepEqual(await old, { value: false }, 'FLUSH_MUST_CANCEL_PENDING_CREATION_SPEAK');
   assert.deepEqual(await replacement, { value: true });
   assert.deepEqual(await queued, { value: true });
   assert.equal(f.engines.length, 2);
-  assert.deepEqual(f.engines[1].calls.map(c => c.text), ['替换创建等待。', '替换之后排队。']);
+  assert.deepEqual(f.engines[1].calls.map(c => c.text), ['Replacement creation waiting.', 'Queued after replacement.']);
   await call(f, 'stop');
 });
 
@@ -147,7 +147,7 @@ test('reusing a plugin with a new engine retires old IDs only on their captured 
   assert.notEqual(stopped.messenger, replacement.messenger);
   old.start(oldId); old.complete(oldId); old.error(oldId);
   assert.equal(f.events.filter(e => e.id === 'old').length, 1);
-  assert.deepEqual(await f.call(replacement.methods, 'speak', { id: 'new', text: '新连接。' }).done, { value: true });
+  assert.deepEqual(await f.call(replacement.methods, 'speak', { id: 'new', text: 'New connection.' }).done, { value: true });
   const next = f.engines.at(-1), id = next.calls[0].params.requestId;
   next.complete(id);
   assert.equal(f.events.at(-1).messenger, replacement.messenger);
@@ -186,11 +186,11 @@ test('synchronous speak rejection returns false; asynchronous native error is on
 
 test('OH call playback selects communication usage; ordinary TTS keeps voice assistant usage', async () => {
   const f = systemTtsFixture(); await ready(f);
-  assert.deepEqual(await speak(f, 'call', '通话回复。', { call: true }), { value: true });
+  assert.deepEqual(await speak(f, 'call', 'Call reply.', { call: true }), { value: true });
   assert.equal(f.engines[0].calls[0].params.extraParams.soundChannel, 2);
-  assert.deepEqual(await speak(f, 'read', '普通朗读。'), { value: true });
+  assert.deepEqual(await speak(f, 'read', 'Normal reading.'), { value: true });
   assert.equal(f.engines[0].calls[1].params.extraParams.soundChannel, 3);
-  assert.deepEqual(await speak(f, 'invalid', '错误场景值。', { call: 'true' }), { value: false });
+  assert.deepEqual(await speak(f, 'invalid', 'Error scenario value.', { call: 'true' }), { value: false });
   await call(f, 'stop');
 });
 
@@ -261,7 +261,7 @@ test('background call upgrades a foreground-prepared TTS engine to isBackStage: 
   assert.notEqual(f.engines[0].closed, true);
 
   // Next speak during the background call replaces the foreground-only engine with isBackStage: true.
-  assert.deepEqual(await speak(f, 'bg-1', '后台通话回复。', { call: true }), { value: true });
+  assert.deepEqual(await speak(f, 'bg-1', 'Background call reply.', { call: true }), { value: true });
   assert.equal(f.engines[0].closed, true);
   assert.equal(f.engines.length, 2);
   assert.equal(f.engines[1].params.extraParams.isBackStage, true);

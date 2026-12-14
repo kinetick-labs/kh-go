@@ -30,7 +30,7 @@ class _VendorBridge extends _BatteryBridge {
   int opened = 0;
 
   @override
-  Future<BackgroundSettingsInfo?> backgroundSettings() async => BackgroundSettingsInfo(vendor: vendor, label: 'DSH');
+  Future<BackgroundSettingsInfo?> backgroundSettings() async => BackgroundSettingsInfo(vendor: vendor, label: 'KH Go');
 
   @override
   Future<String?> openBackgroundSettings() async {
@@ -57,11 +57,11 @@ class _Notify extends NotifyChannel {
 }
 
 const _makers = [
-  'vivo / iQOO（OriginOS）',
-  '小米 / Redmi（HyperOS、MIUI）',
-  '华为 / 荣耀（HarmonyOS、MagicOS）',
-  'OPPO / 一加 / realme（ColorOS）',
-  '三星（One UI）',
+  'vivo / iQOO (OriginOS)',
+  'Xiaomi / Redmi (HyperOS, MIUI)',
+  'Huawei / Honor (HarmonyOS, MagicOS)',
+  'OPPO / OnePlus / realme (ColorOS)',
+  'Samsung (One UI)',
 ];
 
 void main() {
@@ -84,14 +84,14 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('vivo / iQOO'), findsOneWidget);
-    expect(find.text('电池 › 后台耗电管理 › DSH'), findsOneWidget);
-    expect(tester.getRect(find.text('允许后台高耗电')).top, lessThan(tester.getRect(find.text('系统电池优化')).top));
-    expect(find.text('其他品牌'), findsOneWidget);
+    expect(find.text('Battery › Background power management › KH Go'), findsOneWidget);
+    expect(tester.getRect(find.text('Allow high power use in background')).top, lessThan(tester.getRect(find.text('System battery optimization')).top));
+    expect(find.text('Other brands'), findsOneWidget);
     expect(find.text(_makers.first), findsNothing);
     for (final maker in _makers.skip(1)) {
       expect(find.text(maker), findsOneWidget);
     }
-    await tester.tap(find.text('允许后台高耗电'));
+    await tester.tap(find.text('Allow high power use in background'));
     await tester.pumpAndSettle();
     expect(bridge.opened, 1);
   });
@@ -106,9 +106,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('荣耀'), findsOneWidget);
-    expect(find.text('允许后台活动'), findsOneWidget);
-    expect(find.text('华为 / 荣耀（HarmonyOS、MagicOS）'), findsNothing);
+    expect(find.text('Honor'), findsOneWidget);
+    expect(find.text('Allow background activity'), findsOneWidget);
+    expect(find.text('Huawei / Honor (HarmonyOS, MagicOS)'), findsNothing);
   });
 
   testWidgets('other phones: no maker row, every maker listed', (tester) async {
@@ -121,7 +121,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('各品牌'), findsOneWidget);
+    expect(find.text('Various brands'), findsOneWidget);
     for (final maker in _makers) {
       expect(find.text(maker), findsOneWidget);
     }
@@ -138,8 +138,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('未关闭'), findsOneWidget);
-    await tester.tap(find.text('系统电池优化'));
+    expect(find.text('Not closed'), findsOneWidget);
+    await tester.tap(find.text('System battery optimization'));
     await tester.pumpAndSettle();
     expect(bridge.requests, 1);
     // Back from the system dialog.
@@ -147,10 +147,10 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
-    expect(find.text('已关闭'), findsOneWidget);
-    final tile = tester.widget<SettingsTile>(find.widgetWithText(SettingsTile, '系统电池优化'));
+    expect(find.text('Closed'), findsOneWidget);
+    final tile = tester.widget<SettingsTile>(find.widgetWithText(SettingsTile, 'System battery optimization'));
     expect(tile.onTap, isNull);
-    await tester.tap(find.text('系统电池优化'));
+    await tester.tap(find.text('System battery optimization'));
     expect(bridge.requests, 1);
   });
 
@@ -163,7 +163,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('系统电池优化'), findsNothing);
+    expect(find.text('System battery optimization'), findsNothing);
   });
 
   group('on HarmonyOS', () {
@@ -227,8 +227,8 @@ void main() {
         expect(find.text(text), findsOneWidget, reason: text);
       }
       // A running turn may carry on under the system's short grant first.
-      expect(zh.harmonyBackgroundLocal, contains('短暂运行后'));
-      expect(zh.harmonyPausedInBackground, contains('可能'));
+      expect(zh.harmonyBackgroundLocal, contains('After a short run'));
+      expect(zh.harmonyPausedInBackground, contains('Maybe'));
       for (final text in [
         zh.pluginsSystemBatteryOptimization,
         zh.pluginsStayOnline,

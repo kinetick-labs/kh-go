@@ -22,7 +22,7 @@ async function source(t,options={}) {
     requests.push({url:req.url,headers:req.headers,body});
     const input=JSON.parse(body.messages[0].content[0].text);
     const proposal={suggestions:input.changes.slice().reverse().slice(0,3).map(change=>({
-      differenceId:change.id,practice:'建议按这一处的真实新句重新排练。'}))};
+      differenceId:change.id,practice:'Suggest rehearsing again with the actual new line here.'}))};
     const events=[
       {type:'message_start',message:{usage:{input_tokens:17,cache_read_input_tokens:3}}},
       {type:'content_block_start',index:0,content_block:{type:'text',text:''}},

@@ -1,6 +1,6 @@
 // Flows of the native engine settings pages against the fake Host: what is
 // written for each control, inline errors, locks, the secret sheet, the
-// subagent models, the web-search switch, the plugin detail's 设置 row and
+// subagent models, the web-search switch, the plugin detail's Settings row and
 // the plugin inventory.
 
 import 'package:dsh_app/state/settings_state.dart';
@@ -111,12 +111,12 @@ void main() {
     await settle(tester);
     expect(find.text('12'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('number-input')), '80');
-    await tester.tap(find.text('完成'));
+    await tester.tap(find.text('Done'));
     await settle(tester);
-    expect(find.text('请填 1–50 之间的数'), findsOneWidget, reason: 'checked before anything is sent');
+    expect(find.text('Enter a number between 1 and 50'), findsOneWidget, reason: 'checked before anything is sent');
     expect(host.mutates(), isEmpty);
     await tester.enterText(find.byKey(const ValueKey('number-input')), '20');
-    await tester.tap(find.text('完成'));
+    await tester.tap(find.text('Done'));
     await flush(tester);
     expect(host.mutates().last['ns'], 'web-deepseek-api');
     expect(lastOps(), [
@@ -126,11 +126,11 @@ void main() {
         'value': 20,
       },
     ]);
-    expect(find.text('20 条'), findsOneWidget);
+    expect(find.text('20 results'), findsOneWidget);
 
-    await tester.tap(find.text('每次搜索结果数'));
+    await tester.tap(find.text('Results per search'));
     await settle(tester);
-    await tester.tap(find.text('恢复默认'));
+    await tester.tap(find.text('Restore defaults'));
     await flush(tester);
     expect(lastOps(), [
       {
@@ -138,16 +138,16 @@ void main() {
         'path': ['count'],
       },
     ]);
-    expect(find.text('10 条'), findsOneWidget);
+    expect(find.text('10 results'), findsOneWidget);
   });
 
   testWidgets('milliseconds are typed in seconds', (tester) async {
     await open(tester, const ShellSettingsPage());
-    expect(find.text('1 分钟'), findsOneWidget);
-    await tester.tap(find.text('命令超时'));
+    expect(find.text('1 minute'), findsOneWidget);
+    await tester.tap(find.text('Command timeout'));
     await settle(tester);
     await tester.enterText(find.byKey(const ValueKey('number-input')), '1.5');
-    await tester.tap(find.text('完成'));
+    await tester.tap(find.text('Done'));
     await flush(tester);
     expect(lastOps(), [
       {
@@ -156,7 +156,7 @@ void main() {
         'value': 1500,
       },
     ]);
-    expect(find.text('1.5 秒'), findsOneWidget);
+    expect(find.text('1.5 seconds'), findsOneWidget);
   });
 
   testWidgets('a refusal from the engine shows under the row and the value goes back', (tester) async {
@@ -167,13 +167,13 @@ void main() {
       r'invalid config:\n  - $.maxParallelToolCalls expected number <= 4 but got 6 (at maxParallelToolCalls)',
     );
     await open(tester, const AgentLoopSettingsPage(), fake: fake);
-    await tester.tap(find.text('每步并行工具调用上限'));
+    await tester.tap(find.text('Max parallel tool calls per step'));
     await settle(tester);
     await tester.enterText(find.byKey(const ValueKey('number-input')), '6');
-    await tester.tap(find.text('完成'));
+    await tester.tap(find.text('Done'));
     await flush(tester);
-    expect(find.text('不能大于 4'), findsOneWidget);
-    expect(find.text('10 个'), findsOneWidget);
+    expect(find.text('Cannot be greater than 4'), findsOneWidget);
+    expect(find.text('10'), findsOneWidget);
   });
 
   testWidgets('the agent loop page holds the persona (a block of text) and the action-card switch', (tester) async {
@@ -215,8 +215,8 @@ void main() {
       base: {'enabled': true},
     );
     await open(tester, const AgentLoopSettingsPage(), fake: fake);
-    expect(find.text('人设'), findsOneWidget);
-    await tester.tap(find.text('个性化推荐'));
+    expect(find.text('Persona'), findsOneWidget);
+    await tester.tap(find.text('Personalized recommendations'));
     await flush(tester);
     expect(host.mutates().last['ns'], 'action-cards');
     expect(lastOps(), [
@@ -227,11 +227,11 @@ void main() {
       },
     ]);
 
-    await tester.tap(find.text('人设前缀'));
+    await tester.tap(find.text('Persona prefix'));
     await settle(tester);
     expect(tester.widget<TextField>(find.byKey(const ValueKey('text-input'))).maxLines, greaterThan(1));
     await tester.enterText(find.byKey(const ValueKey('text-input')), '你叫小鲸。\n说话简短。');
-    await tester.tap(find.text('完成'));
+    await tester.tap(find.text('Done'));
     await flush(tester);
     expect(host.mutates().last['ns'], 'system-prompt');
     expect(lastOps(), [
@@ -246,25 +246,25 @@ void main() {
   testWidgets('a home patch locks the page: calm hint, nothing opens', (tester) async {
     final fake = FakeSettingsHost()..namespaces['agent-loop']!.overlay = {'maxParallelToolCalls': 3};
     await open(tester, const AgentLoopSettingsPage(), fake: fake);
-    expect(find.text('由配置文件固定'), findsOneWidget);
-    expect(find.text('3 个'), findsOneWidget);
-    await tester.tap(find.text('每步并行工具调用上限'));
+    expect(find.text('Fixed by config file'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    await tester.tap(find.text('Max parallel tool calls per step'));
     await settle(tester);
-    expect(find.text('完成'), findsNothing);
+    expect(find.text('Done'), findsNothing);
   });
 
   testWidgets('text: empty restores the default, the pattern is checked first', (tester) async {
     final fake = FakeSettingsHost();
     await open(tester, const EngineSettingsPage(ns: 'cot-translation'), fake: fake);
-    expect(find.text('思考过程翻译'), findsWidgets);
-    await tester.tap(find.text('目标语言'));
+    expect(find.text('Thinking process translation'), findsWidgets);
+    await tester.tap(find.text('Target language'));
     await settle(tester);
-    await tester.enterText(find.byKey(const ValueKey('text-input')), '中文');
-    await tester.tap(find.text('完成'));
+    await tester.enterText(find.byKey(const ValueKey('text-input')), 'Chinese');
+    await tester.tap(find.text('Done'));
     await settle(tester);
-    expect(find.text('填 auto 或语言代码，如 zh、en、ja'), findsOneWidget);
+    expect(find.text('Enter auto or a language code, such as zh, en, ja'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('text-input')), 'ja');
-    await tester.tap(find.text('完成'));
+    await tester.tap(find.text('Done'));
     await flush(tester);
     expect(lastOps(), [
       {
@@ -273,10 +273,10 @@ void main() {
         'value': 'ja',
       },
     ]);
-    await tester.tap(find.text('目标语言'));
+    await tester.tap(find.text('Target language'));
     await settle(tester);
     await tester.enterText(find.byKey(const ValueKey('text-input')), '');
-    await tester.tap(find.text('完成'));
+    await tester.tap(find.text('Done'));
     await flush(tester);
     expect(lastOps(), [
       {
@@ -285,7 +285,7 @@ void main() {
       },
     ]);
 
-    await tester.tap(find.text('翻译服务'));
+    await tester.tap(find.text('Translation service'));
     await settle(tester);
     await tester.tap(find.text('Google'));
     await flush(tester);
@@ -300,14 +300,14 @@ void main() {
 
   testWidgets('a list editor adds and removes items, each written at once', (tester) async {
     await open(tester, const EngineSettingsPage(ns: 'plugin-market'));
-    expect(find.text('索引源'), findsOneWidget);
-    expect(find.text('无'), findsOneWidget);
-    await tester.tap(find.text('索引源'));
+    expect(find.text('Index source'), findsOneWidget);
+    expect(find.text('None'), findsOneWidget);
+    await tester.tap(find.text('Index source'));
     await settle(tester);
     await tester.enterText(find.byKey(const ValueKey('list-input')), 'ftp://nope');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await settle(tester);
-    expect(find.text('以 http:// 或 https:// 开头的地址'), findsOneWidget);
+    expect(find.text('Address starting with http:// or https://'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('list-input')), 'https://a.example/index.json');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await flush(tester);
@@ -319,7 +319,7 @@ void main() {
       },
     ]);
     expect(find.text('https://a.example/index.json'), findsOneWidget);
-    await tester.tap(find.byTooltip('移除 https://a.example/index.json'));
+    await tester.tap(find.byTooltip('Remove https://a.example/index.json'));
     await flush(tester);
     expect(lastOps(), [
       {
@@ -336,16 +336,16 @@ void main() {
       'apiKeyEnv': 'SEARCH_KEY',
     };
     await open(tester, const WebSearchSettingsPage(), fake: fake);
-    expect(find.text('未配置'), findsOneWidget);
+    expect(find.text('Not configured'), findsOneWidget);
     await tester.tap(find.text('API Key'));
     await settle(tester);
     await tester.enterText(find.byKey(const ValueKey('secret-input')), 'sk-search-1');
     await tester.pump();
-    await tester.tap(find.text('完成'));
+    await tester.tap(find.text('Done'));
     await flush(tester);
     expect(host.credentials, {'SEARCH_KEY': 'sk-search-1'});
-    expect(find.text('已配置'), findsOneWidget);
-    expect(find.text('完成'), findsNothing, reason: 'the sheet closed');
+    expect(find.text('Configured'), findsOneWidget);
+    expect(find.text('Done'), findsNothing, reason: 'the sheet closed');
   });
 
   testWidgets('on this phone the shared DeepSeek key is the app\'s own', (tester) async {
@@ -354,13 +354,13 @@ void main() {
       const WebSearchSettingsPage(),
       settings: const AppSettings(loaded: true, apiKey: 'sk-0123456789abcdef'),
     );
-    expect(find.text('与模型共用'), findsOneWidget);
+    expect(find.text('Shared with model'), findsOneWidget);
   });
 
   testWidgets('the web-search switch writes both providers, clearing the composed ones', (tester) async {
     await open(tester, const WebSearchSettingsPage(), local: false);
-    expect(find.text('DeepSeek 搜索'), findsOneWidget);
-    await tester.tap(find.text('新版搜索 API'));
+    expect(find.text('DeepSeek Search'), findsOneWidget);
+    await tester.tap(find.text('New search API'));
     await flush(tester);
     expect(host.mutates().last['ns'], 'web');
     expect(lastOps(), [
@@ -375,9 +375,9 @@ void main() {
         'value': 'deepseek-fetch-api',
       },
     ]);
-    expect(find.text('DeepSeek 搜索'), findsOneWidget);
-    expect(find.text('每次搜索结果数'), findsOneWidget);
-    await tester.tap(find.text('新版搜索 API'));
+    expect(find.text('DeepSeek Search'), findsOneWidget);
+    expect(find.text('Results per search'), findsOneWidget);
+    await tester.tap(find.text('New search API'));
     await flush(tester);
     expect(lastOps(), [
       {
@@ -394,10 +394,10 @@ void main() {
   testWidgets('subagent models: on needs a first model, the last one stays', (tester) async {
     await open(tester, const SubagentSettingsPage());
     expect(find.text('DeepSeek-V4-Pro'), findsNothing);
-    await tester.tap(find.text('允许 AI 给子代理选模型'));
+    await tester.tap(find.text('Allow AI to choose models for subagents'));
     await flush(tester);
     expect(host.mutates(), isEmpty, reason: 'nothing to allow yet');
-    expect(find.text('选一个模型后生效'), findsOneWidget);
+    expect(find.text('Takes effect after selecting a model'), findsOneWidget);
     await tester.tap(find.text('DeepSeek-V4-Pro'));
     await flush(tester);
     expect(host.mutates().single['ns'], 'subagent-model-selection-settings');
@@ -422,9 +422,9 @@ void main() {
     await flush(tester);
     await tester.tap(find.text('DeepSeek-V4-Pro'));
     await flush(tester);
-    expect(find.text('至少保留一个模型'), findsOneWidget);
+    expect(find.text('Keep at least one model'), findsOneWidget);
     expect(host.mutates(), hasLength(3));
-    await tester.tap(find.text('允许 AI 给子代理选模型'));
+    await tester.tap(find.text('Allow AI to choose models for subagents'));
     await flush(tester);
     expect(lastOps(), [
       {
@@ -438,10 +438,10 @@ void main() {
   testWidgets('a namespace the host does not serve says so', (tester) async {
     final fake = FakeSettingsHost()..namespaces.remove('agent-loop');
     await open(tester, const AgentLoopSettingsPage(), fake: fake);
-    expect(find.text('这台主机没有这项设置'), findsOneWidget);
+    expect(find.text('This host does not have this setting'), findsOneWidget);
   });
 
-  testWidgets('a plugin with settings gets a 设置 row in its detail sheet', (tester) async {
+  testWidgets('a plugin with settings gets a Settings row in its detail sheet', (tester) async {
     final fake = FakeSettingsHost()..bundles = sampleBundles();
     final bundle = PluginBundle.fromJson(sampleBundles()[2]);
     await open(
@@ -455,11 +455,11 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await flush(tester);
-    expect(find.text('设置'), findsOneWidget);
-    await tester.tap(find.text('设置'));
+    expect(find.text('Settings'), findsOneWidget);
+    await tester.tap(find.text('Settings'));
     await flush(tester);
-    expect(find.text('翻译服务'), findsOneWidget);
-    expect(find.text('思考过程机器翻译'), findsWidgets);
+    expect(find.text('Translation service'), findsOneWidget);
+    expect(find.text('Machine translation of thinking process'), findsWidgets);
     expect(bundleSettingsRows(bundle, null), isEmpty);
   });
 
@@ -468,26 +468,26 @@ void main() {
       ..inventory = recordedInventory()
       ..bundles = sampleBundles();
     await open(tester, const PluginInventoryPage(), fake: fake);
-    expect(find.text('17 个组件 · 13 个已启用'), findsOneWidget);
-    expect(find.text('DSH 内置 · 0.2.1-rc.2'), findsOneWidget);
-    expect(find.text('已启用'), findsNothing);
+    expect(find.text('17 components · 13 enabled'), findsOneWidget);
+    expect(find.text('DSH built-in · 0.2.1-rc.2'), findsOneWidget);
+    expect(find.text('Enabled'), findsNothing);
     expect(find.byType(AnimatedStatusDot), findsWidgets);
-    expect(find.text('未启用'), findsNothing);
+    expect(find.text('Disabled'), findsNothing);
     await tester.enterText(find.byType(TextField), 'bash');
     await settle(tester);
-    expect(find.text('Bash 沙箱执行'), findsOneWidget);
-    expect(find.text('插件管理服务'), findsNothing);
+    expect(find.text('Bash sandbox execution'), findsOneWidget);
+    expect(find.text('Plugin management service'), findsNothing);
     expect(find.text('@deepseek-ai/dsh-bash-sandbox'), findsNothing, reason: 'a Chinese one-liner instead');
     await tester.enterText(find.byType(TextField), '');
     await settle(tester);
     // No English on the page: components without Chinese copy fold into
     // 「系统组件」 and read by package id.
     expect(find.textContaining('Method-level'), findsNothing);
-    await tester.scrollUntilVisible(find.text('系统组件'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(find.text('System component'), 300, scrollable: find.byType(Scrollable).first);
     await settle(tester);
-    expect(find.text('系统组件'), findsOneWidget);
+    expect(find.text('System component'), findsOneWidget);
     expect(find.text('@deepseek-ai/dsh-api-remote-access'), findsNothing);
-    await tester.tap(find.text('系统组件'));
+    await tester.tap(find.text('System component'));
     await settle(tester);
     await tester.scrollUntilVisible(find.text('api-remote-access'), 300, scrollable: find.byType(Scrollable).first);
     expect(
@@ -500,48 +500,48 @@ void main() {
     await tester.scrollUntilVisible(find.byType(TextField), -300, scrollable: find.byType(Scrollable).first);
     await tester.enterText(find.byType(TextField), 'zzzz');
     await settle(tester);
-    expect(find.text('没有匹配的插件'), findsOneWidget);
+    expect(find.text('No matching plugins'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '');
     await settle(tester);
-    await tester.tap(find.text('Agent 预设'));
+    await tester.tap(find.text('Agent preset'));
     await settle(tester);
-    expect(find.textContaining('（默认）'), findsWidgets);
-    expect(find.text('条件启用'), findsNothing);
-    await tester.tap(find.text('全局插件'));
+    expect(find.textContaining('(Default)'), findsWidgets);
+    expect(find.text('Conditionally enabled'), findsNothing);
+    await tester.tap(find.text('Global plugin'));
     await settle(tester);
-    await tester.enterText(find.byType(TextField), '运行循环');
+    await tester.enterText(find.byType(TextField), 'Run loop');
     await settle(tester);
-    await tester.tap(find.text('智能体运行循环'));
+    await tester.tap(find.text('Agent run loop'));
     await flush(tester);
     expect(find.text('@deepseek-ai/dsh-agent-loop'), findsOneWidget);
-    await tester.tap(find.text('设置'));
+    await tester.tap(find.text('Settings'));
     await flush(tester);
-    expect(find.text('每步并行工具调用上限'), findsOneWidget);
+    expect(find.text('Max parallel tool calls per step'), findsOneWidget);
   });
 
   for (final local in [false, true]) {
     testWidgets('hub only identifies remote hosts: $local', (tester) async {
       await open(tester, const EngineSettingsHubPage(), local: local);
-      expect(find.text('本机'), findsNothing);
+      expect(find.text('This device'), findsNothing);
       expect(find.text('Messages'), findsNothing);
-      expect(find.text('电脑 · SSH'), local ? findsNothing : findsOneWidget);
+      expect(find.text('Computer · SSH'), local ? findsNothing : findsOneWidget);
     });
   }
 
   testWidgets('the hub opens each page and lists plugin forms', (tester) async {
     await open(tester, const EngineSettingsHubPage(), fake: FakeSettingsHost()..bundles = recordedBundles());
-    expect(find.text('1 层'), findsOneWidget);
-    expect(find.text('10 个'), findsOneWidget);
-    expect(find.text('插件市场索引'), findsOneWidget);
-    expect(find.text('思考过程翻译'), findsWidgets);
-    expect(find.text('网页版外观'), findsNothing);
-    await tester.tap(find.text('命令执行'));
+    expect(find.text('1 level'), findsOneWidget);
+    expect(find.text('10'), findsOneWidget);
+    expect(find.text('Plugin marketplace index'), findsOneWidget);
+    expect(find.text('Thinking process translation'), findsWidgets);
+    expect(find.text('Web appearance'), findsNothing);
+    await tester.tap(find.text('Command execution'));
     await flush(tester);
-    expect(find.text('输出上限'), findsOneWidget);
+    expect(find.text('Output limit'), findsOneWidget);
   });
 
   testWidgets('not connected', (tester) async {
     await pumpPage(tester, const GeneralSettingsPage(), overrides: engineOverrides(null));
-    expect(find.text('没能连上引擎'), findsOneWidget);
+    expect(find.text('Could not connect to the engine'), findsOneWidget);
   });
 }

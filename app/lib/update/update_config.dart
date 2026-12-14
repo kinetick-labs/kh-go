@@ -32,7 +32,7 @@ const updateMirrorOrigin = '';
 /// No public copy of release files either; see [updateMirrorOrigin].
 const updateDownloadOrigin = '';
 
-/// Standalone preview track (`DSH Run`): inert while [updateMirrorOrigin] is
+/// Standalone preview track (`KH Go Run`): inert while [updateMirrorOrigin] is
 /// empty, kept so a fork that hosts its own copy can switch the track back on.
 const runUpdateChannel = 'run';
 const runUpdateFeedPath = '/run/$updateManifestName';
@@ -85,7 +85,7 @@ class UpdateMirror {
 
   final String id;
 
-  /// Shown under the download progress ("经由 ghfast.top").
+  /// Shown under the download progress ("via ghfast.top").
   final String label;
   final String? prefix;
 
@@ -135,7 +135,7 @@ const _channelDefine = String.fromEnvironment('DSH_UPDATE_CHANNEL');
 const _betaTokenDefine = String.fromEnvironment('DSH_BETA_CHANNEL_TOKEN');
 const _betaOriginDefine = String.fromEnvironment('DSH_BETA_CHANNEL_ORIGIN', defaultValue: updateMirrorOrigin);
 
-/// Whether this build is pinned to the standalone `DSH Run` preview track.
+/// Whether this build is pinned to the standalone `KH Go Run` preview track.
 bool get isRunUpdateChannel => _channelDefine.trim().toLowerCase() == runUpdateChannel;
 
 /// The configuration the app ships with (see the library comment for overrides).

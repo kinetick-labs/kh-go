@@ -70,8 +70,8 @@ async function fixture(t, { connection = true } = {}) {
   return { home, path, origin, guarded, request };
 }
 const version = (snapshot) => ({ storeId: snapshot.storeId, expectedRevision: snapshot.revision });
-const memory = () => ({ id: randomUUID(), kind: 'preference', text: '工作日不喝咖啡，周末偶尔喝。',
-  keywords: ['咖啡'], pinned: false, source: { kind: 'manual' }, expiresAt: null });
+const memory = () => ({ id: randomUUID(), kind: 'preference', text: '"Doesn’t drink coffee on weekdays; occasionally drinks it on weekends."',
+  keywords: ['"coffee"'], pinned: false, source: { kind: 'manual' }, expiresAt: null });
 
 test('existing connection guard rejects every companion route before any storage access', async (t) => {
   const f = await fixture(t);
@@ -115,7 +115,7 @@ test('HTTP lifecycle preserves memory across reads and removes it from every pub
   assert.equal(saved.status, 200);
   assert.equal(saved.body.memory.text, item.text);
   assert.equal(saved.body.memoryRevision, 1);
-  const context = await f.request(`${ROOT}/context`, { method: 'POST', body: { query: '今天喝咖啡吗' } });
+  const context = await f.request(`${ROOT}/context`, { method: 'POST', body: { query: '"Are you drinking coffee today?"' } });
   assert.deepEqual(context.body.memories.map((m) => m.id), [item.id]);
   assert.equal(context.body.textCodePoints, [...item.text].length);
   const conflict = await f.request(`${ROOT}/events`, { method: 'POST', body: { ...version(initial.body), type: 'pet' } });
@@ -123,7 +123,7 @@ test('HTTP lifecycle preserves memory across reads and removes it from every pub
   assert.equal(conflict.body.error.code, 'companion/conflict');
   const removed = await f.request(`${ROOT}/memories/delete`, { method: 'POST', body: { ...version(saved.body), id: item.id } });
   assert.equal(removed.body.deleted, true);
-  for (const [path, options] of [[`${ROOT}/memories`, {}], [`${ROOT}/context`, { method: 'POST', body: { query: '咖啡' } }], [`${ROOT}/export`, {}]]) {
+  for (const [path, options] of [[`${ROOT}/memories`, {}], [`${ROOT}/context`, { method: 'POST', body: { query: '"coffee"' } }], [`${ROOT}/export`, {}]]) {
     const result = await f.request(path, options);
     assert.equal(result.status, 200);
     assert(!JSON.stringify(result.body).includes(item.text));

@@ -18,7 +18,7 @@ export const key={owner:'a'.repeat(48),generation:1,lease:'bridge-lease'};
 const plain=v=>v instanceof Map?Object.fromEntries([...v].map(([k,x])=>[k,plain(x)])):Array.isArray(v)?Array.from(v,plain):v;
 export async function mediaFixture(t,options={}){
  let opt=options,inRead=false;const capturers=[],indicators=[],micEvents=[];const root=await fsp.mkdtemp(join(tmpdir(),'dsh-native-media-')),cache=new Map(),players=[],channels=[],events=[],streamErrors=[],operations=[],fds=new Set();
- const context={cacheDir:join(root,'缓存'),tempDir:join(root,'temp'),applicationInfo:{accessTokenId:321}};await fsp.mkdir(context.cacheDir);await fsp.mkdir(context.tempDir);
+ const context={cacheDir:join(root,'Cache'),tempDir:join(root,'temp'),applicationInfo:{accessTokenId:321}};await fsp.mkdir(context.cacheDir);await fsp.mkdir(context.tempDir);
  const applicationContext={...context,cacheDir:join(root,'application-cache')};await fsp.mkdir(applicationContext.cacheDir);
  t.after(async()=>{for(const fd of fds){try{await promisify(fs.close)(fd);}catch{}}await fsp.rm(root,{recursive:true,force:true});});
  const api={async stat(fd){operations.push({op:'stat',fd});if(opt.stat)await opt.stat(fd);const s=await promisify(fs.fstat)(fd);return{size:opt.size??s.size,isFile:()=>s.isFile()};},

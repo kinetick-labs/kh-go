@@ -6,15 +6,15 @@ Chat details now provides another entry: when the current host has no visible co
 
 Global panels keep their root scope and receive no current `sessionId`. The existing planner still chooses a native panel, web island or **Open in web** entry within each slot. This entry grants native panels no additional invoke permissions. An empty plan produces no tab.
 
-The panel name comes from its `main` label, then the same plugin and cell in `sidebar.panellist`, then the plugin name. Give sidebar entries short, clear names that no other panel uses: the app finds the panel by that name in DSH Web's sidebar, and when two go by it, it doesn't guess and offers **Open in DSH Web** instead. The same goes for a plugin's settings section (`settings.section`).
+The panel name comes from its `main` label, then the same plugin and cell in `sidebar.panellist`, then the plugin name. Give sidebar entries short, clear names that no other panel uses: the app finds the panel by that name in KH Go Web's sidebar, and when two go by it, it doesn't guess and offers **Open in KH Go Web** instead. The same goes for a plugin's settings section (`settings.section`).
 
 ## Conversation views
 
-A plugin that registers a View of a conversation in DSH Web (`conversation.view`, another way to look at it beside Chat and Trajectory) shows in the app under that conversation's Chat details › **Plugins** tab, with the conversation's plugin tabs: tabs first, then views. A single one opens directly; several appear as a list first.
+A plugin that registers a View of a conversation in KH Go Web (`conversation.view`, another way to look at it beside Chat and Trajectory) shows in the app under that conversation's Chat details › **Plugins** tab, with the conversation's plugin tabs: tabs first, then views. A single one opens directly; several appear as a list first.
 
-- Its name is the registered `label`. The app finds the view by that name in DSH Web's View tab row (or under **More conversation views**), then checks by the view's id that it opened that one, so give it a short name of its own: when another view goes by the same name, the app doesn't guess and offers **Open in DSH Web** instead.
+- Its name is the registered `label`. The app finds the view by that name in KH Go Web's View tab row (or under **More conversation views**), then checks by the view's id that it opened that one, so give it a short name of its own: when another view goes by the same name, the app doesn't guess and offers **Open in KH Go Web** instead.
 - A page island, only on this phone's own engine, with the bridge's occupancy table, the route guard on and room in the budget; it shows the loading skeleton first, and not on screen within 12 s, it becomes **Open in web**, into this conversation.
-- The app picks the View only inside the island and leaves the View the person chose in DSH Web as it was: the island writes their choice back once it shows, and again on the way out.
+- The app picks the View only inside the island and leaves the View the person chose in KH Go Web as it was: the island writes their choice back once it shows, and again on the way out.
 - The official Chat and Trajectory do not show here.
 
 ## The chat page's Plugins sheet
@@ -61,7 +61,7 @@ See the [web overlay and three-slot example](../../../examples/plugins/dsh-go-ex
 
 ## Touch sizes in the full web page
 
-In the app's full DSH Web page, when **Web phone layout** is enabled and the browser reports `pointer: coarse`, `button`, `[role="button"]`, `select` and `input` under `[data-slot="main"]` receive a **44 × 44 CSS px** minimum size. The main slot also contains the official conversation, so this affects more than plugin pages. Fine pointers do not receive this additional size rule; turning phone layout off removes its injection. Standalone web islands and native Flutter panels do not use this stylesheet.
+In the app's full KH Go Web page, when **Web phone layout** is enabled and the browser reports `pointer: coarse`, `button`, `[role="button"]`, `select` and `input` under `[data-slot="main"]` receive a **44 × 44 CSS px** minimum size. The main slot also contains the official conversation, so this affects more than plugin pages. Fine pointers do not receive this additional size rule; turning phone layout off removes its injection. Standalone web islands and native Flutter panels do not use this stylesheet.
 
 `role="switch"`, `role="slider"`, `input[type="range"]` and hidden elements are not made visible; switches and tracks keep their authored sizes. Ordinary HTML checkboxes and radios also receive the minimum size. Naturally inline `a[role="button"]` / `span[role="button"]` receive an `inline-block` default so min-size can apply; the whole default layer stylesheet is placed before existing page styles so author `display` rules retain priority. Plugins should verify explicit inline layouts and fixed-size wrappers themselves, without assuming that the host rewrites their internal layout.
 
@@ -78,7 +78,7 @@ This attribute opts out of the touch-size rule only; safe areas, drawers and oth
 ## Hosts and fallback
 
 - Islands still require a host with web pages, the existing route gate and available resource budget.
-- If an island cannot open, the existing DSH Web entry opens the sidebar so the person can choose the panel. The web opening bridge has no third-party panel deep-link id, so it cannot promise to land on an arbitrary plugin cell.
+- If an island cannot open, the existing KH Go Web entry opens the sidebar so the person can choose the panel. The web opening bridge has no third-party panel deep-link id, so it cannot promise to land on an arbitrary plugin cell.
 - Relay hosts without web pages do not show web-only panels.
 
 ## Resource and compatibility limits

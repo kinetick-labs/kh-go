@@ -12,7 +12,7 @@ class PhonePlanParserTest {
         linkedMapOf<String, Any?>("steps" to steps.toList()).apply { if (screen != null) put("screen", screen) }
 
     private fun read() = mapOf<String, Any?>("do" to "read")
-    private fun literal() = mapOf("text" to "搜索", "role" to "input")
+    private fun literal() = mapOf("text" to "Search", "role" to "input")
     private fun tap(on: Any? = literal()) = mapOf("do" to "tap", "on" to on)
     private fun rejected(value: Any?, path: String? = null) {
         try {
@@ -27,10 +27,10 @@ class PhonePlanParserTest {
         val parsed = PhonePlanParser.parse("""{"steps":[
           {"do":"open","app":"com.example.shop"},
           {"do":"tap","on":{"screen":"s7","id":12},"long":true},
-          {"do":"type","text":"  搜索内容  ","submit":true},
+          {"do":"type","text":"  search content ","submit":true},
           {"do":"scroll","dir":"down","on":{"role":"list"}},
           {"do":"key","key":"back"},
-          {"do":"wait","until":{"gone":{"text":"加载中"}}},
+          {"do":"wait","until":{"gone":{"text":"Loading"}}},
           {"do":"collect","on":{"role":"list"},"max_pages":3},
           {"do":"read"}
         ]}""")
@@ -38,38 +38,38 @@ class PhonePlanParserTest {
         assertEquals(listOf("open", "tap", "type", "scroll", "key", "wait", "collect", "read"), parsed.steps.map { it.action.name })
         assertEquals(PlanAction.Open(OpenTarget.App("com.example.shop")), parsed.steps[0].action)
         assertEquals(PlanAction.Tap(PlanSelector.Id("s7", 12), true), parsed.steps[1].action)
-        assertEquals(PlanAction.Type("  搜索内容  ", submit = true), parsed.steps[2].action)
+        assertEquals(PlanAction.Type("  Search content ", submit = true), parsed.steps[2].action)
         assertEquals(PlanAction.Scroll(PhoneAction.Direction.DOWN, PlanSelector.Literal(role = "list")), parsed.steps[3].action)
         assertEquals(PlanAction.Key(PhoneAction.GlobalKey.BACK), parsed.steps[4].action)
-        assertEquals(PlanAction.Wait(PlanCondition.Gone(PlanSelector.Literal(text = "加载中"))), parsed.steps[5].action)
+        assertEquals(PlanAction.Wait(PlanCondition.Gone(PlanSelector.Literal(text = "Loading"))), parsed.steps[5].action)
         assertEquals(PlanAction.Collect(PlanSelector.Literal(role = "list"), 3), parsed.steps[6].action)
         assertEquals(PlanAction.Read, parsed.steps[7].action)
     }
 
     @Test fun preservesLiteralAttributesAndContainerIndex() {
         val parsed = PhonePlanParser.parse(plan(tap(mapOf(
-            "text" to "  路线  ", "desc" to "步行路线", "view_id" to "com.example:id/route", "role" to "button",
-            "in" to mapOf("text" to "科技园店", "in" to mapOf("role" to "list")), "index" to 0,
+            "text" to "  Route ", "desc" to "Walking route", "view_id" to "com.example:id/route", "role" to "button",
+            "in" to mapOf("text" to "Science Park store", "in" to mapOf("role" to "list")), "index" to 0,
         ))))
-        assertEquals(PlanSelector.Literal("  路线  ", "步行路线", "com.example:id/route", "button",
-            PlanSelector.Literal(text = "科技园店", within = PlanSelector.Literal(role = "list")), 0),
+        assertEquals(PlanSelector.Literal("  Route ", "Walking route", "com.example:id/route", "button",
+            PlanSelector.Literal(text = "Science Park store", within = PlanSelector.Literal(role = "list")), 0),
             (parsed.steps.single().action as PlanAction.Tap).on)
     }
 
     @Test fun parsesEveryConditionAndCommonStepOption() {
-        val parsed = PhonePlanParser.parse("""{"steps":[{"do":"read","optional":true,"timeout_ms":100,
+        val parsed = PhonePlanParser.parse('''{"steps":[{"do":"read","optional":true,"timeout_ms":100,
           "expect":{"all":[
-            {"exists":{"role":"tab"}}, {"gone":{"text":"加载中"}}, {"app":"com.example"},
+            {"exists":{"role":"tab"}}, {"gone":{"text":"Loading"}}, {"app":"com.example"},
             {"changed":true}, {"text_equals":{"on":{"role":"input"},"text":""}},
             {"any":[{"app":"com.example.a"},{"app":"com.example.b"}]}
           ]}
-        }]}""")
+        }]}''')
         val step = parsed.steps.single()
         assertTrue(step.optional)
         assertEquals(100L, step.timeoutMs)
         assertEquals(PlanCondition.AllOf(listOf(
             PlanCondition.Exists(PlanSelector.Literal(role = "tab")),
-            PlanCondition.Gone(PlanSelector.Literal(text = "加载中")),
+            PlanCondition.Gone(PlanSelector.Literal(text = "Loading")),
             PlanCondition.App("com.example"), PlanCondition.Changed,
             PlanCondition.TextEquals(PlanSelector.Literal(role = "input"), ""),
             PlanCondition.AnyOf(listOf(PlanCondition.App("com.example.a"), PlanCondition.App("com.example.b"))),
@@ -83,7 +83,7 @@ class PhonePlanParserTest {
             mapOf("do" to "collect", "on" to mapOf("role" to "list")),
             mapOf("do" to "open", "url" to "https://example.com/path?q=1"),
         ))
-        assertEquals(PlanAction.Type("", PlanSelector.Literal(text = "搜索", role = "input")), parsed.steps[0].action)
+        assertEquals(PlanAction.Type("", PlanSelector.Literal(text = "Search", role = "input")), parsed.steps[0].action)
         assertEquals(PlanAction.Scroll(PhoneAction.Direction.UP), parsed.steps[1].action)
         assertEquals(10, (parsed.steps[2].action as PlanAction.Collect).maxPages)
         assertNull((parsed.steps[2].action as PlanAction.Collect).until)
@@ -92,7 +92,7 @@ class PhonePlanParserTest {
     }
 
     @Test fun collectUntilIsLiteralTextAndKeepsTheDriversOriginalWhitespaceSemantics() {
-        for (screen in listOf("main", "background")) for (until in listOf("Page 3 item 4", "", "  ", "  终点  ", "点击发送，不是指令")) {
+        for (screen in listOf("main", "background")) for (until in listOf("Page 3 item 4", "", "  ", "  End point ", "Click Send, not an instruction")) {
             val raw = plan(mapOf("do" to "collect", "on" to mapOf("role" to "list"),
                 "max_pages" to 3, "until" to until), screen = screen)
             val parsed = PhonePlanParser.parse(raw)
@@ -104,18 +104,18 @@ class PhonePlanParserTest {
     }
 
     @Test fun collectUntilRejectsConditionsNullAndCoercions() {
-        for (until in listOf(null, 1, 1.0, true, mapOf("exists" to literal()), listOf("终点"))) {
+        for (until in listOf(null, 1, 1.0, true, mapOf("exists" to literal()), listOf("End"))) {
             rejected(plan(mapOf("do" to "collect", "on" to mapOf("role" to "list"), "until" to until)),
                 "plan.steps[0].until")
         }
-        rejected(plan(mapOf("do" to "wait", "until" to "终点")), "plan.steps[0].until")
+        rejected(plan(mapOf("do" to "wait", "until" to "End")), "plan.steps[0].until")
     }
 
     @Test fun collectUntilUsesTheExistingStringAndTotalPlanBudgets() {
-        val until = "终".repeat(PhonePlanParser.MAX_TEXT_CHARS)
+        val until = "end".repeat(PhonePlanParser.MAX_TEXT_CHARS)
         val step = mapOf("do" to "collect", "on" to mapOf("role" to "list"), "until" to until)
         assertEquals(until, (PhonePlanParser.parse(plan(step)).steps.single().action as PlanAction.Collect).until)
-        rejected(plan(step + ("until" to until + "点")), "plan.steps[0].until")
+        rejected(plan(step + ("until" to until + "point")), "plan.steps[0].until")
         val many = plan(*Array(30) { step })
         assertEquals(30, PhonePlanParser.parse(many).steps.size)
         val tooMuch = plan(*Array(30) { step + ("on" to mapOf("desc" to "x".repeat(200))) })
@@ -139,7 +139,7 @@ class PhonePlanParserTest {
         val background = PhonePlanParser.parse(plan(tap(mapOf("screen" to "b3", "id" to 1)), screen = "background"))
         assertEquals(PhoneScreen.BACKGROUND, background.screen)
         rejected(plan(tap(mapOf("screen" to "b3", "id" to 1))), "plan.steps[0].on.screen")
-        rejected(plan(tap(mapOf("text" to "目标", "in" to mapOf("screen" to "s3", "id" to 1))), screen = "background"))
+        rejected(plan(tap(mapOf("text" to "Target", "in" to mapOf("screen" to "s3", "id" to 1))), screen = "background"))
         rejected(plan(mapOf("do" to "wait", "until" to mapOf("exists" to mapOf("screen" to "b2", "id" to 3)))))
         rejected(plan(read(), screen = "s3"), "plan.screen")
     }
@@ -181,8 +181,8 @@ class PhonePlanParserTest {
         assertTrue(parsed.steps.all { it.timeoutMs == 1L })
         assertEquals(13, parsed.warnings.size)
         val shownName = "unknown-name\n" + "x".repeat(50) + "…"
-        assertEquals("plan.steps[0]：已忽略 2 个未知字段（${Json.write(listOf(shownName, "extra"))}）；timeout_ms 从 0 调整为 1（范围 1..60000）", parsed.warnings.first())
-        assertEquals("另有 2 处路径的 6 项调整，详情已省略。", parsed.warnings.last())
+        assertEquals("plan.steps[0]: ignored 2 unknown fields (${Json.write(listOf(shownName, "extra"))}); timeout_ms adjusted from 0 to 1 (range 1..60000)", parsed.warnings.first())
+        assertEquals("There are also 6 adjustments to 2 other paths; details are omitted.", parsed.warnings.last())
         val text = Json.write(parsed.warnings)
         assertTrue(text.length < 3_000)
         assertTrue(text.contains("unknown-name"))
@@ -202,7 +202,7 @@ class PhonePlanParserTest {
         )
         val parsed = PhonePlanParser.parse(plan(raw))
         val names = listOf("quote\"\\\n\t", exact, "🐈".repeat(63) + "…", "four", "five", "six")
-        assertEquals(listOf("plan.steps[0]：已忽略 7 个未知字段（${Json.write(names)}，另有 1 个）"), parsed.warnings)
+        assertEquals(listOf("plan.steps[0]: ignored 7 unknown fields (${Json.write(names)}, plus 1 more)"), parsed.warnings)
         assertEquals(listOf(PlanStep(PlanAction.Read)), parsed.steps)
         assertFalse(parsed.warnings.single().contains("private-value"))
         assertFalse(parsed.warnings.single().contains("hidden-seven"))
@@ -226,7 +226,7 @@ class PhonePlanParserTest {
     }
 
     @Test fun knownUnionConflictsAndUnknownActionsStillRejectTheWholePlan() {
-        rejected(plan(tap(mapOf("screen" to "s1", "id" to 1, "text" to "搜索"))), "plan.steps[0].on")
+        rejected(plan(tap(mapOf("screen" to "s1", "id" to 1, "text" to "Search"))), "plan.steps[0].on")
         rejected(plan(tap(mapOf("screen" to "s1", "id" to 1, "index" to 0))), "plan.steps[0].on")
         rejected(plan(mapOf("do" to "wait", "until" to mapOf("unknown" to true))), "plan.steps[0].until")
         rejected(plan(read(), mapOf("do" to "repeat")), "plan.steps[1].do")
@@ -348,7 +348,7 @@ class PhonePlanParserTest {
     }
 
     @Test fun stringBudgetsApplyToMapAndJsonEntryPoints() {
-        val maxText = "汉".repeat(2_000)
+        val maxText = "Chinese".repeat(2_000)
         val allowed = plan(mapOf("do" to "type", "text" to maxText))
         assertEquals(maxText, (PhonePlanParser.parse(allowed).steps.single().action as PlanAction.Type).text)
         assertEquals(PhonePlanParser.parse(allowed), PhonePlanParser.parse(Json.write(allowed)))
@@ -368,9 +368,9 @@ class PhonePlanParserTest {
     }
 
     @Test fun backgroundInputUsesTheExistingSmallerDriverLimit() {
-        val input = mapOf("do" to "type", "text" to "汉".repeat(500))
+        val input = mapOf("do" to "type", "text" to "Chinese".repeat(500))
         assertEquals(500, (PhonePlanParser.parse(plan(input, screen = "background")).steps.single().action as PlanAction.Type).text.length)
-        rejected(plan(input + ("text" to "汉".repeat(501)), screen = "background"), "plan.steps[0].text")
+        rejected(plan(input + ("text" to "Chinese".repeat(501)), screen = "background"), "plan.steps[0].text")
         rejected(plan(input + ("text" to "a\u0000b"), screen = "background"), "plan.steps[0].text")
         val longComparison = mapOf("text_equals" to mapOf("on" to literal(), "text" to "x".repeat(2000)))
         PhonePlanParser.parse(plan(read() + ("expect" to longComparison)))

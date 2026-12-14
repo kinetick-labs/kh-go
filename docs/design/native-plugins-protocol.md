@@ -150,7 +150,7 @@ export function apply(ctx) {
 }
 ```
 
-**Note: write `['dshGo']`, not `['dshGo?']`.** cordis 4.0.5 in DSH 0.2.1-rc.2 has no optional dependency syntax; `'dshGo?'` is treated as a service name that never exists, and the callback never runs (the draft syntax in §3.2 of the overall design is obsolete). `ctx.inject` itself means 'run if present, suspend if not' and does not error. Also do not put `dshGo` in the plugin's top-level `inject` declaration; on hosts without the bridge, the entire plugin would fail to start.
+**Note: write `['dshGo']`, not `['dshGo?']`.** cordis 4.0.5 in KH Go 0.2.1-rc.2 has no optional dependency syntax; `'dshGo?'` is treated as a service name that never exists, and the callback never runs (the draft syntax in §3.2 of the overall design is obsolete). `ctx.inject` itself means 'run if present, suspend if not' and does not error. Also do not put `dshGo` in the plugin's top-level `inject` declaration; on hosts without the bridge, the entire plugin would fail to start.
 
 Registrations are bound to the lifecycle of the calling plugin: when the plugin is unloaded, disabled, or hot-reloaded, all its registrations are automatically revoked and the bridge pushes `changed`.
 
@@ -665,7 +665,7 @@ App → bridge: `micro.sub { sub, pkg, id, scope? }`, `micro.unsub { sub }`; bri
 
 ## 12. NA v1.3: User file selection
 
-`files` is an independent optional capability; it only adds its own bridge protocol and does not change the DSH engine interface. The manifest declares `capabilities: ["files"]`, and `hello.features` / `welcome.features` are intersected; if missing, it is unavailable. The protocol major version, routes, and `v` in frames remain `1`. Normal v1 views can also use the pick effect; view v2 is negotiated separately.
+`files` is an independent optional capability; it only adds its own bridge protocol and does not change the KH Go engine interface. The manifest declares `capabilities: ["files"]`, and `hello.features` / `welcome.features` are intersected; if missing, it is unavailable. The protocol major version, routes, and `v` in frames remain `1`. Normal v1 views can also use the pick effect; view v2 is negotiated separately.
 
 ### 12.1 Tap authorization and effects
 
@@ -706,6 +706,6 @@ Android files use `ACTION_OPEN_DOCUMENT` / `CATEGORY_OPENABLE`; images use `Medi
 
 If native reading has no new bytes for ten consecutive seconds, the App's independent timer first sends a native cancel to the original owner, then cancels the source subscription and settles with error; it does not wait for the async generator paused at MethodChannel read to clean up before sending cancel. Cancellation, over-limit, source error, and expiration all settle only once; partial bytes are not treated as selected, and late returns no longer upload or cancel a new owner. The App gate and background hold can be released; a native worker that has not yet returned is still subject to ioBusy/closing and cannot be bypassed by repeatedly starting workers. The background phase of the system chooser allows the original stream-disconnect grace period to be extended to the five-minute deadline of that request; on release, the original background deadline is restored, and it cannot be continually renewed.
 
-Currently only Android implements this adapter; without a native channel it is not negotiated. `canReachDshGo` of the DSH Remote relay is false, so files are not enabled. The existing `fileUploads/upload` returns a conversation attachment receipt and does not provide a plugin-readable location, so this capability uses the above bridge routes; SSH reuses the original authenticated HTTP tunnel and does not add SFTP or engine protocol. Upstream support for relay requires providing a relay bridge route first.
+Currently only Android implements this adapter; without a native channel it is not negotiated. `canReachDshGo` of the KH Go Remote relay is false, so files are not enabled. The existing `fileUploads/upload` returns a conversation attachment receipt and does not provide a plugin-readable location, so this capability uses the above bridge routes; SSH reuses the original authenticated HTTP tunnel and does not add SFTP or engine protocol. Upstream support for relay requires providing a relay bridge route first.
 
 Author conventions, rationale, and official API basis are in [files.md](../plugins/files.md). Automated tests cover real HTTP/WebSocket, the Dart carrier, the App tap runner, and native budgets; system picker UI, vendor providers, and real-device process recreation are tracked separately as device regressions, and compiling against the API is not equated with device measurement.

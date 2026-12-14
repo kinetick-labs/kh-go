@@ -20,7 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_fonts.dart';
 
-const _status = '<div class="bar"><b>好感</b> 42</div>';
+const _status = '<div class=’bar’><b>Affection</b> 42</div>';
 
 TavernMessage _message(
   String node,
@@ -61,23 +61,23 @@ Future<void> _chat(WidgetTester tester, String narration, {Map<String, Object> p
 
 void main() {
   test('a message is cut into Markdown and islands where it carries HTML', () {
-    expect(tavernParts('她笑了。*点头*'), [isA<TavernTextPart>()]);
+    expect(tavernParts('She smiled. *nodded*'), [isA<TavernTextPart>()]);
     // An ```html block between text: three parts, the block as it is.
     final fenced = tavernParts('她推开门。\n\n```html\n$_status\n```\n\n「进来吧。」');
     expect(fenced.map((p) => p.runtimeType), [TavernTextPart, TavernIslandPart, TavernTextPart]);
     expect((fenced[1] as TavernIslandPart).html, _status);
-    expect((fenced[0] as TavernTextPart).markdown, '她推开门。');
+    expect((fenced[0] as TavernTextPart).markdown, 'She pushed the door open.');
     expect(tavernParts('~~~HTML\n<p>x</p>\n~~~').single, isA<TavernIslandPart>());
     // Other code blocks and empty ones stay Markdown.
     expect(tavernParts('```js\nlet a = 1;\n```'), [isA<TavernTextPart>()]);
     expect(tavernParts('```html\n\n```'), [isA<TavernTextPart>()]);
     // Inline tags Markdown draws itself are not islands.
-    expect(tavernParts('她<b>笑</b>了。'), [isA<TavernTextPart>()]);
+    expect(tavernParts('She <b>smiled</b>.'), [isA<TavernTextPart>()]);
 
     // Raw block HTML: the whole text becomes a page, its other paragraphs <p>.
     final raw = tavernParts('<style>.bar{color:red}</style>\n\n她*笑*了。\n第二行\n\n$_status').single as TavernIslandPart;
     expect(raw.html, contains('<style>.bar{color:red}</style>'));
-    expect(raw.html, contains('<p>她<em>笑</em>了。<br>第二行</p>'));
+    expect(raw.html, contains('<p>She <em>smiled</em>.<br>Second line</p>'));
     expect(raw.html, contains(_status));
   });
 
@@ -101,7 +101,7 @@ void main() {
     ]) {
       expect(tavernParts(text).single, isA<TavernIslandPart>(), reason: text);
     }
-    // Code that is not a page stays code, as in 酒馆助手.
+    // Code that is not a page stays code, as in Tavern Helper.
     expect(tavernParts('```\n<div>x</div>\n```'), [isA<TavernTextPart>()]);
     // Beside HTML, in its page, it is still code.
     final beside = tavernParts('<div>面板</div>\n\n```js\nif (a<b) x();\n```').single as TavernIslandPart;
@@ -116,7 +116,7 @@ void main() {
             as TavernIslandPart;
     expect(bare.html, contains('<style>\n.x{}\n\n.y{}\n</style>'));
     expect(bare.html, contains('<script>\nvar a = 1;\n\nvar b = a*2*3;\n</script>'));
-    expect(bare.html, contains('<p>她<em>笑</em>了。</p>'));
+    expect(bare.html, contains('<p>She <em>smiled</em>.</p>'));
   });
 
   test('blank lines part HTML blocks, never inside a style, script, pre, textarea or comment', () {
@@ -141,7 +141,7 @@ void main() {
   test('a long style block retains every blank line and the narration on each side', () {
     final rules = List.generate(2000, (i) => '.行$i{padding:1px;margin:0;display:block;color:#abc;}');
     final css = '<style>\n${rules.join('\n \t\n')}\n</style>';
-    expect(tavernHtmlBlocks('开头\n\n$css\n\n结尾'), ['开头', css, '结尾']);
+    expect(tavernHtmlBlocks('开头\n\n$css\n\n结尾'), ['Beginning', css, 'End']);
   });
 
   test('zod and YAML go only into the islands that could use them', () {
@@ -180,8 +180,8 @@ void main() {
     expect(tavernIslandNeeds('YAML', '<script>await waitGlobalInitialized("Mvu")</script>'), isTrue);
     expect(tavernIslandNeeds('YAML', '<script>YAML.parse(t)</script>'), isTrue);
     // Named only outside a script: not needed.
-    expect(tavernIslandNeeds('YAML', '<p>YAML 和 z.object( 在正文里</p>'), isFalse);
-    expect(tavernIslandNeeds('zod', '<p>YAML 和 z.object( 在正文里</p>'), isFalse);
+    expect(tavernIslandNeeds('YAML', '<p>YAML and z.object( in the body</p>'), isFalse);
+    expect(tavernIslandNeeds('zod', '<p>YAML and z.object( in the body</p>'), isFalse);
   });
 
   test('a fence closes on a run of its own mark at least as long, as CommonMark has it', () {
@@ -235,7 +235,7 @@ void main() {
     expect(
       page(false),
       contains(
-        '<link disabled data-dsh-font rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter"><article>正文</article>',
+        '<link disabled data-dsh-font rel=’stylesheet’ href=’https://fonts.googleapis.com/css2?family=Inter’><article>Body</article>',
       ),
     );
     expect(page(false), contains("script-src-attr 'none'"));
@@ -308,7 +308,7 @@ void main() {
     }
     expect(tavernIslandHasScript('<p>x</p>'), isFalse);
     // An inline handler runs as a script does.
-    expect(tavernIslandReadsStory('<button onclick="getVariables()">看</button>'), isTrue);
+    expect(tavernIslandReadsStory('<button onclick=’getVariables()’>View</button>'), isTrue);
     expect(tavernIslandHasScript('<p onclick="go()">x</p>'), isTrue);
     String page({bool noScripts = false}) => tavernIslandDocument(
       _status,
@@ -346,16 +346,16 @@ void main() {
         TavernScriptMessage(
           messageId: 0,
           ref: selected,
-          name: '客人',
+          name: 'Guest',
           role: TavernScriptRole.assistant,
           nativeRole: TavernRole.character,
-          message: '雨',
+          message: 'Rain',
           swipeId: 1,
           hasData: true,
           rawData: const {'weather': 'rain'},
           swipes: [
-            TavernScriptSwipe(ref: old, swipeId: 0, text: '晴', hasData: true, rawData: const {'weather': 'sun'}),
-            TavernScriptSwipe(ref: selected, swipeId: 1, text: '雨', hasData: true, rawData: const {'weather': 'rain'}),
+            TavernScriptSwipe(ref: old, swipeId: 0, text: 'Clear', hasData: true, rawData: const {'weather': 'sun'}),
+            TavernScriptSwipe(ref: selected, swipeId: 1, text: 'Rain', hasData: true, rawData: const {'weather': 'rain'}),
           ],
         ),
       ],
@@ -375,16 +375,16 @@ void main() {
         'n1': (floor: 1, data: const {'a': 2}),
       },
       words: const {
-        0: (name: '林晚', role: 'assistant', hidden: false, message: '你好', data: {'a': 1}),
-        1: (name: '我', role: 'user', hidden: false, message: '嗯', data: {'a': 2}),
+        0: (name: 'Lin Wan', role: 'assistant', hidden: false, message: 'Hello', data: {'a': 1}),
+        1: (name: 'Me', role: 'user', hidden: false, message: 'Mm', data: {'a': 2}),
       },
       chat: const {'c': true},
       global: const {'g': 1},
       last: (floor: 1, data: const {'a': 2}),
-      characterName: '林晚',
+      characterName: 'Lin Wan',
       characterId: 'char-1',
     );
-    expect(story.forMessage(_message('n0', '你好', '林晚'), persona: '我', chatId: 'chat-1'), {
+    expect(story.forMessage(_message('n0', 'Hello', 'Lin Wan'), persona: 'Me', chatId: 'chat-1'), {
       'messageId': 0,
       'last': 1,
       'data': {'a': 1},
@@ -392,27 +392,27 @@ void main() {
       'chat': {'c': true},
       'global': {'g': 1},
       'character': <String, Object?>{},
-      'message': '你好',
-      'name': '林晚',
+      'message': 'Hello',
+      'name': 'Lin Wan',
       'role': 'assistant',
-      'name1': '我',
-      'name2': '林晚',
+      'name1': 'Me',
+      'name2': 'Lin Wan',
       'characterId': 'char-1',
       'chatId': 'chat-1',
       // Its own floor, the first and the latest.
       'floors': {
         '1': {
-          'name': '我',
+          'name': 'Me',
           'role': 'user',
           'is_hidden': false,
-          'message': '嗯',
+          'message': 'Mm',
           'data': {'a': 2},
         },
         '0': {
-          'name': '林晚',
+          'name': 'Lin Wan',
           'role': 'assistant',
           'is_hidden': false,
-          'message': '你好',
+          'message': 'Hello',
           'data': {'a': 1},
         },
       },
@@ -424,11 +424,11 @@ void main() {
       (TavernRole.system, 'system'),
     ]) {
       for (final hidden in [true, false]) {
-        final current = story.forMessage(_message('sibling', '当前', '作者', role: role, hidden: hidden))!;
+        final current = story.forMessage(_message('sibling', 'Current', 'Author', role: role, hidden: hidden))!;
         expect(current['role'], scriptRole);
         expect((current['floors'] as Map)['0'], {
-          'name': '作者',
-          'message': '当前',
+          'name': 'Author',
+          'message': 'Current',
           'role': scriptRole,
           'is_hidden': hidden,
           'data': {'a': 9},
@@ -444,13 +444,13 @@ void main() {
     expect(tavernIslandFormatsMessages('<script>const H=TavernHelper; H[method](text)</script>'), isTrue);
     expect(tavernIslandFormatsMessages('<script>TavernHelper?.[method](text)</script>'), isTrue);
     expect(
-      tavernIslandFormatsMessages('<button onclick=render(formatAsDisplayedMessage(this.textContent))>排版</button>'),
+      tavernIslandFormatsMessages('<button onclick=render(formatAsDisplayedMessage(this.textContent))>Format</button>'),
       isTrue,
     );
-    expect(tavernIslandFormatsMessages('<button onClick=read() title="formatAsDisplayedMessage">阅读</button>'), isFalse);
+    expect(tavernIslandFormatsMessages('<button onClick=read() title=’formatAsDisplayedMessage’>Read</button>'), isFalse);
     for (final html in [
       '<button onclick=read()>formatAsDisplayedMessage</button>',
-      '<button title="example onclick=formatAsDisplayedMessage(x)">阅读</button>',
+      '<button title=’example onclick=formatAsDisplayedMessage(x)’>Read</button>',
       '<p>example onclick=formatAsDisplayedMessage(x)</p>',
       '<!-- <button onclick=formatAsDisplayedMessage(x)> -->',
     ]) {
@@ -509,12 +509,12 @@ void main() {
     );
   });
 
-  test("an island's scripts find 酒馆助手's interfaces: zod, YAML, variables, floors, context, events, toastr", () async {
+  test("an island’s scripts find Tavern Helper’s interfaces: zod, YAML, variables, floors, context, events, toastr", () async {
     final story = TavernIslandStory(
       displayRules: () => [
         {
           'effective': true,
-          'raw': {'placement': [2], 'markdownOnly': true, 'findRegex': '/晴/g', 'replaceString': '**晴朗**'},
+          'raw': {'placement': [2], 'markdownOnly': true, 'findRegex': '/晴/g', 'replaceString': '**Sunny**'},
         },
       ],
       floors: {
@@ -523,24 +523,24 @@ void main() {
           floor: 2,
           data: const {
             'stat_data': {
-              '世界': {'日期': '01月17日', '天气': '晴'},
+              'World': {'Date': 'Jan 17', 'Weather': 'Clear'},
             },
           },
         ),
         'n4': (floor: 4, data: const {'n': 1}),
       },
       words: const {
-        0: (name: '沈鹿笙', role: 'assistant', hidden: false, message: '开场', data: {}),
-        1: (name: '阿青', role: 'user', hidden: false, message: '不在', data: {}),
-        2: (name: '沈鹿笙', role: 'assistant', hidden: false, message: '她坐下。', data: {}),
-        3: (name: '沈鹿笙', role: 'assistant', hidden: true, message: '隐藏的回复', data: {}),
-        4: (name: '阿青', role: 'user', hidden: true, message: '最新', data: {'n': 1}),
+        0: (name: 'Shen Lusheng', role: 'assistant', hidden: false, message: 'Opening', data: {}),
+        1: (name: 'A-Qing', role: 'user', hidden: false, message: 'Not here', data: {}),
+        2: (name: 'Shen Lusheng', role: 'assistant', hidden: false, message: 'She sat down.', data: {}),
+        3: (name: 'Shen Lusheng', role: 'assistant', hidden: true, message: 'Hidden reply', data: {}),
+        4: (name: 'A-Qing', role: 'user', hidden: true, message: 'Latest', data: {'n': 1}),
       },
       chat: const {'chat': 3},
       global: const {'g': 1},
       character: const {'c': 2},
       last: (floor: 4, data: const {'n': 1}),
-      characterName: '沈鹿笙',
+      characterName: 'Shen Lusheng',
       characterId: 'char-1',
     );
     final document = tavernIslandDocument(
@@ -553,7 +553,7 @@ void main() {
         File('assets/tavern/zod-4.6.7.min.js').readAsStringSync(),
         File('assets/tavern/yaml-2.9.1.min.js').readAsStringSync(),
       ],
-      story: story.forMessage(_message('n2', '她坐下。', '沈鹿笙'), persona: '阿青', chatId: 'c1', format: true),
+      story: story.forMessage(_message('n2', 'She sat down.', 'Shen Lusheng'), persona: 'A-Qing', chatId: 'c1', format: true),
     );
     // Our scripts before the card's HTML, as the page runs them.
     final preload = document.substring(0, document.indexOf('<div id="dsh-island">'));
@@ -573,17 +573,17 @@ void main() {
   testWidgets("a message's HTML is an island; the words around it stay native", (tester) async {
     await _chat(tester, '她推开门。\n\n```html\n$_status\n```\n\n「进来吧。」');
     expect(find.byKey(const ValueKey('island:$_status')), findsOneWidget);
-    expect(find.byWidgetPredicate((w) => w is MarkdownBody && w.text.trim() == '她推开门。'), findsWidgets);
-    expect(find.byWidgetPredicate((w) => w is MarkdownBody && w.text.trim() == '「进来吧。」'), findsWidgets);
+    expect(find.byWidgetPredicate((w) => w is MarkdownBody && w.text.trim() == 'She pushed the door open.'), findsWidgets);
+    expect(find.byWidgetPredicate((w) => w is MarkdownBody && w.text.trim() == '’Come in.’'), findsWidgets);
   });
 
-  testWidgets('with 消息里的网页 off, it is all text', (tester) async {
+  testWidgets('with Web pages in messages off, it is all text', (tester) async {
     await _chat(tester, '```html\n$_status\n```', prefs: {TavernSettingsController.islandsKey: false});
     expect(find.byKey(const ValueKey('island:$_status')), findsNothing);
-    expect(find.byWidgetPredicate((w) => w is MarkdownBody && w.text.contains('好感')), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is MarkdownBody && w.text.contains('Affection')), findsOneWidget);
   });
 
-  testWidgets('酒馆设置 › 安全 keeps the two protections, off until chosen', (tester) async {
+  testWidgets('Tavern settings › Safety keeps the two protections, off until chosen', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(390, 844) * 2;
     tester.view.devicePixelRatio = 2;

@@ -1,11 +1,11 @@
 // The parameter header generation mode puts on the first line of an ordinary
 // chat message — grammar v1, docs/design/media-generation.md §4.6:
 //
-//   〔生成图像 · 3:4 · 2 张 · 质量=2k · Seedream 5.0〈ark/doubao-seedream-5-0-pro〉〕
-//   画一只在窗台上打盹的橘猫
+//   〔Generate image · 3:4 · 2 images · quality=2k · Seedream 5.0〈ark/doubao-seedream-5-0-pro〉〕
+//   Draw an orange cat napping on the windowsill
 //
-//   〔生成视频 · 16:9 · 5 秒 · 720p · Seedance 2.0〈ark/doubao-seedance-2-0〉〕
-//   镜头缓慢推近，猫抬头看向窗外
+//   〔Generate video · 16:9 · 5 sec · 720p · Seedance 2.0〈ark/doubao-seedance-2-0〉〕
+//   The camera slowly pushes in; the cat looks up out the window
 //
 // The host's dsh-media plugin reads the same grammar (its src/header.js); both
 // ends run app/test/media/fixtures/header_grammar_v1.json case by case. The
@@ -142,11 +142,11 @@ class GenerateHeader {
   static const open = '〔';
   static const close = '〕';
   static const separator = ' · ';
-  static const imageWord = '生成图像';
-  static const videoWord = '生成视频';
-  static const qualityPrefix = '质量=';
-  static const countUnit = ' 张';
-  static const secondsUnit = ' 秒';
+  static const imageWord = 'Generate image';
+  static const videoWord = 'Generate video';
+  static const qualityPrefix = 'quality=';
+  static const countUnit = ' photos';
+  static const secondsUnit = ' sec';
   static const maxHeaderBytes = 1024;
   static const maxDescriptionBytes = 4096;
   static const maxLabelBytes = 160;
@@ -184,7 +184,7 @@ class GenerateHeader {
   }
 
   /// The kind [text] starts with, when the kind word ends at a token boundary
-  /// (`〕`, `·`, whitespace or the end): 〔生成图像的方法〕 is ordinary text.
+  /// (`〕`, `·`, whitespace or the end): 〔Method for generating images〕 is ordinary text.
   static GenerateKind? _kindAt(String text) {
     for (final (word, kind) in const [(imageWord, GenerateKind.image), (videoWord, GenerateKind.video)]) {
       final prefix = '$open$word';
@@ -198,16 +198,16 @@ class GenerateHeader {
 
   static final _aspectShape = RegExp(r'^[+-]?\d+(?:\.\d+)?:[+-]?\d+(?:\.\d+)?$');
   static final _aspect = RegExp(r'^[1-9]\d?:[1-9]\d?$');
-  static final _countShape = RegExp(r'^[+-]?\d+(?:\.\d+)?\s*张$');
-  static final _count = RegExp(r'^[1-4] 张$');
-  static final _secondsShape = RegExp(r'^[+-]?\d+(?:\.\d+)?\s*秒$');
-  static final _seconds = RegExp(r'^[1-9]\d? 秒$');
+  static final _countShape = RegExp(r'^[+-]?\d+(?:\.\d+)?\s*sheets?$');
+  static final _count = RegExp(r'^[1-4] images$');
+  static final _secondsShape = RegExp(r'^[+-]?\d+(?:\.\d+)?\s*seconds?$');
+  static final _seconds = RegExp(r'^[1-9]\d? sec$');
   static final _quality = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_.-]{0,31}$');
   static final _resolutionShape = RegExp(r'^[+-]?\d+(?:\.\d+)?[pPkK]$');
   static final _resolution = RegExp(r'^[1-9]\d{2,3}p$');
   static final _modelToken = RegExp(r'^([^〈〉]+?)(?:〈([a-z][a-z0-9_]{0,31})/([A-Za-z0-9][A-Za-z0-9_.:/-]{0,159})〉)?$');
   static final _labelForbidden = RegExp(r'[〔〕·\x00-\x1f\x7f-\x9f]');
-  static final _labelLooksLikeField = RegExp(r'^\d+(?::\d+|\s*(?:张|秒|p|k))$', caseSensitive: false);
+  static final _labelLooksLikeField = RegExp(r'^\d+(?::\d+|\s*(?:sheet|seconds|p|k))$', caseSensitive: false);
   static final _structural = RegExp('[〔〕·]');
 
   /// The header line (§4.6.3 steps 5–7).

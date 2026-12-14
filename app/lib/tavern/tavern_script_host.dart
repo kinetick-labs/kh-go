@@ -17,7 +17,7 @@
 // - slash lookups are refused as unsupported (the app keeps no script
 //   library), never answered with an empty success.
 // - refresh: the chat page redraws from its own watch of the path.
-// - 酒馆助手 generations: an image given by URL is fetched here and handed
+// - Tavern Assistant generations: an image given by URL is fetched here and handed
 //   on as a data URI (a failed fetch is that image skipped, said so); a
 //   named proxy is looked up in the app's proxies — it has none, so none is
 //   found, said so by the engine.
@@ -55,7 +55,7 @@ class TavernScriptPages
 
   final http.Client Function() _client;
 
-  /// 酒馆设置 › 安全's 离线 choice: then no image is fetched for a script.
+  /// Tavern settings › Safety's Offline choice: then no image is fetched for a script.
   final bool Function() _offline;
 
   final _pages = <String, TavernScriptPage>{};
@@ -418,7 +418,7 @@ class TavernScriptPages
     waiting.answer.complete(TavernSPresetEvaluationResult.fromJson(answer.cast<String, Object?>()));
   }
 
-  /// A 酒馆助手 image given by URL, as a data URI. Only a failed download
+  /// A Tavern Assistant image given by URL, as a data URI. Only a failed download
   /// or encoding is the failure the engine skips an image for; a cancel
   /// stays a cancel.
   @override
@@ -427,7 +427,7 @@ class TavernScriptPages
       throw TavernScriptException(
         code: TavernScriptErrorCode.unsupportedCapability,
         operation: 'resolveHelperImage',
-        message: "Offline is on in 酒馆设置 › 安全: a script's image is not fetched from the web.",
+        message: "Offline is on in Tavern Settings › Security: a script's image is not fetched from the web.",
       );
     }
     final client = _client();

@@ -40,7 +40,7 @@ test('only current OH generation descendants bypass the internal profile exclusi
   if (process.platform === 'openharmony') {
     for (const target of ['../generations-other/pkg', 'generation-x/../../ordinary/pkg', '../b/.plugin-manager/ohos/generations/generation-x/pkg']) {
       await writeFile(activePath, JSON.stringify({ schema: 1, packages: { own: target } }));
-      await assert.rejects(createRuntimeResolution({ installAnchor: anchor, home, profile }), /版本路径无效/);
+      await assert.rejects(createRuntimeResolution({ installAnchor: anchor, home, profile }), /invalid version path/);
     }
   }
 });

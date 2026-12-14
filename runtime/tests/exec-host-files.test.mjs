@@ -61,7 +61,7 @@ const hunk = (oldLines, newLines) => ({ lineNumber: 1, oldLines, newLines, isEnd
 for (const operation of ['edit', 'patch', 'move', 'movePatch']) {
   test(`env.files ${operation} preserves BOM and long-first-line CRLF`, async () => {
     const source = join(root, `${operation}.txt`), destination = join(root, `${operation}-moved.txt`);
-    const initial = '\ufeff' + 'x'.repeat(5000) + '\r\nold\r\n中文🙂\r\n';
+    const initial = '\ufeff' + 'x'.repeat(5000) + '\r\nold\r\nChinese🙂\r\n';
     await writeFile(source, initial);
     const value = await run(async ({ source, destination, operation, hunks }, env) => {
       const from = await env.files.resolve(source), to = await env.files.resolve(destination);

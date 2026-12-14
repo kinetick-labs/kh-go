@@ -7,27 +7,27 @@
  */
 
 const CONDITIONS = [
-  // [WMO codes, 中文, English, alert]
-  [[0], '晴', 'Clear', false],
-  [[1], '晴间多云', 'Mostly clear', false],
-  [[2], '多云', 'Partly cloudy', false],
-  [[3], '阴', 'Overcast', false],
-  [[45, 48], '雾', 'Fog', false],
-  [[51, 53, 55], '毛毛雨', 'Drizzle', false],
-  [[56, 57], '冻毛毛雨', 'Freezing drizzle', true],
-  [[61], '小雨', 'Light rain', false],
-  [[63], '中雨', 'Rain', false],
-  [[65], '大雨', 'Heavy rain', true],
-  [[66, 67], '冻雨', 'Freezing rain', true],
-  [[71], '小雪', 'Light snow', false],
-  [[73], '中雪', 'Snow', false],
-  [[75], '大雪', 'Heavy snow', true],
-  [[77], '雪粒', 'Snow grains', false],
-  [[80, 81], '阵雨', 'Showers', false],
-  [[82], '强阵雨', 'Violent showers', true],
-  [[85, 86], '阵雪', 'Snow showers', false],
-  [[95], '雷阵雨', 'Thunderstorm', true],
-  [[96, 99], '雷阵雨伴冰雹', 'Thunderstorm with hail', true],
+  // [WMO codes, Chinese, English, alert]
+  [[0], '"Clear"', 'Clear', false],
+  [[1], '"Partly cloudy"', 'Mostly clear', false],
+  [[2], '"Cloudy"', 'Partly cloudy', false],
+  [[3], '"Overcast"', 'Overcast', false],
+  [[45, 48], '"Fog"', 'Fog', false],
+  [[51, 53, 55], '"Drizzle"', 'Drizzle', false],
+  [[56, 57], '"Freezing drizzle"', 'Freezing drizzle', true],
+  [[61], '"Light rain"', 'Light rain', false],
+  [[63], '"Moderate rain"', 'Rain', false],
+  [[65], '"Heavy rain"', 'Heavy rain', true],
+  [[66, 67], '"Freezing rain"', 'Freezing rain', true],
+  [[71], '"Light snow"', 'Light snow', false],
+  [[73], '"Moderate snow"', 'Snow', false],
+  [[75], '"Heavy snow"', 'Heavy snow', true],
+  [[77], '"Snow grains"', 'Snow grains', false],
+  [[80, 81], '"Rain showers"', 'Showers', false],
+  [[82], '"Heavy rain showers"', 'Violent showers', true],
+  [[85, 86], '"Snow showers"', 'Snow showers', false],
+  [[95], '"Thunderstorm"', 'Thunderstorm', true],
+  [[96, 99], '"Thunderstorm with hail"', 'Thunderstorm with hail', true],
 ]
 
 function condition(code) {
@@ -36,14 +36,14 @@ function condition(code) {
 }
 
 const WEEK = {
-  zh: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'],
+  zh: ['"Sunday"', '"Monday"', '"Tuesday"', '"Wednesday"', '"Thursday"', '"Friday"', '"Saturday"'],
   en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
 }
 
-/** 今天 / 明天 / 周三 (dates are local to the city; the first one is its today). */
+/** Today / Tomorrow / Wednesday (dates are local to the city; the first one is its today).*/
 function dayLabel(date, index, lang) {
-  if (index === 0) return lang === 'zh' ? '今天' : 'Today'
-  if (index === 1) return lang === 'zh' ? '明天' : 'Tomorrow'
+  if (index === 0) return lang === 'zh' ? '"Today"' : 'Today'
+  if (index === 1) return lang === 'zh' ? '"Tomorrow"' : 'Tomorrow'
   const [y, m, d] = date.split('-').map(Number)
   const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay()
   return Number.isInteger(weekday) ? WEEK[lang][weekday] : date
@@ -74,7 +74,7 @@ export function forecastView(forecast) {
   const title = lang === 'zh'
     ? (n === 1 ? `${forecast.city} · 今天` : `${forecast.city} · 未来 ${n} 天`)
     : (n === 1 ? `${forecast.city} · Today` : `${forecast.city} · Next ${n} days`)
-  const credit = lang === 'zh' ? '数据：Open-Meteo' : 'Data: Open-Meteo'
+  const credit = lang === 'zh' ? '"Data: Open-Meteo"' : 'Data: Open-Meteo'
 
   if (n <= 3) {
     return {
@@ -96,8 +96,8 @@ export function forecastView(forecast) {
         kind: 'line',
         categories: forecast.days.map((day, i) => dayLabel(day.date, i, lang)),
         series: [
-          { name: lang === 'zh' ? '最高' : 'High', values: forecast.days.map((d) => round(d.high)) },
-          { name: lang === 'zh' ? '最低' : 'Low', values: forecast.days.map((d) => round(d.low)) },
+          { name: lang === 'zh' ? '"High"' : 'High', values: forecast.days.map((d) => round(d.high)) },
+          { name: lang === 'zh' ? '"Low"' : 'Low', values: forecast.days.map((d) => round(d.low)) },
         ],
         unit: '°C',
         caption: credit,

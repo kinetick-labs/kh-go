@@ -2,7 +2,7 @@
   "gitVersion": "git version 2.43.0",
   "names": [
     "ascii.txt",
-    "中文.txt",
+    "Chinese.txt",
     "emoji🙂.txt",
     "with space.txt",
     "with\ttab.txt",
@@ -28,7 +28,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\u0000",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -37,7 +37,7 @@
             "--porcelain"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\nA  \"emoji\\360\\237\\231\\202.txt\"\nA  \"with\\ttab.txt\"\nA  \"with\\nnewline.txt\"\nA  \"with space.txt\"\nA  \"\\344\\270\\255\\346\\226\\207.txt\"\n",
+          "stdout": "A ascii.txt\nA \"emoji\\360\\237\\231\\202.txt\"\nA \"with\\ttab.txt\"\nA \"with\\nnewline.txt\"\nA \"with space.txt\"\nA \"\\344\\270\\255\\346\\226\\207.txt\"\n",
           "stderr": ""
         },
         {
@@ -47,7 +47,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\u0000A  emoji🙂.txt\u0000A  with\ttab.txt\u0000A  with\nnewline.txt\u0000A  with space.txt\u0000A  中文.txt\u0000",
+          "stdout": "A ascii.txt\u0000A emoji🙂.txt\u0000A with\ttab.txt\u0000A with\nnewline.txt\u0000A with space.txt\u0000A Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -68,7 +68,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000中文.txt\u0000",
+          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -89,7 +89,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\t中文.txt\u0000",
+          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\tChinese.txt\u0000",
           "stderr": ""
         }
       ]
@@ -103,7 +103,7 @@
             "--stage"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\ttab.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\nnewline.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\n",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\ttab.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\nnewline.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\n",
           "stderr": ""
         },
         {
@@ -113,7 +113,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\u0000",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -122,7 +122,7 @@
             "--porcelain"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\nA  emoji🙂.txt\nA  \"with\\ttab.txt\"\nA  \"with\\nnewline.txt\"\nA  \"with space.txt\"\nA  中文.txt\n",
+          "stdout": "A ascii.txt\nA emoji🙂.txt\nA \"with\\ttab.txt\"\nA \"with\\nnewline.txt\"\nA \"with space.txt\"\nA Chinese.txt\n",
           "stderr": ""
         },
         {
@@ -132,7 +132,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\u0000A  emoji🙂.txt\u0000A  with\ttab.txt\u0000A  with\nnewline.txt\u0000A  with space.txt\u0000A  中文.txt\u0000",
+          "stdout": "A ascii.txt\u0000A emoji🙂.txt\u0000A with\ttab.txt\u0000A with\nnewline.txt\u0000A with space.txt\u0000A Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -142,7 +142,7 @@
             "--name-only"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\nemoji🙂.txt\n\"with\\ttab.txt\"\n\"with\\nnewline.txt\"\nwith space.txt\n中文.txt\n",
+          "stdout": "ascii.txt\nemoji🙂.txt\n\"with\\ttab.txt\"\n\"with\\nnewline.txt\"\nwith space.txt\nChinese.txt\n",
           "stderr": ""
         },
         {
@@ -153,7 +153,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000中文.txt\u0000",
+          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -163,7 +163,7 @@
             "--numstat"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\n1\t0\temoji🙂.txt\n1\t0\t\"with\\ttab.txt\"\n1\t0\t\"with\\nnewline.txt\"\n1\t0\twith space.txt\n1\t0\t中文.txt\n",
+          "stdout": "1\t0\tascii.txt\n1\t0\temoji🙂.txt\n1\t0\t\"with\\ttab.txt\"\n1\t0\t\"with\\nnewline.txt\"\n1\t0\twith space.txt\n1\t0\tChinese.txt\n",
           "stderr": ""
         },
         {
@@ -174,7 +174,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\t中文.txt\u0000",
+          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\tChinese.txt\u0000",
           "stderr": ""
         }
       ]
@@ -198,7 +198,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\u0000",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -207,7 +207,7 @@
             "--porcelain"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\nA  \"emoji\\360\\237\\231\\202.txt\"\nA  \"with\\ttab.txt\"\nA  \"with\\nnewline.txt\"\nA  \"with space.txt\"\nA  \"\\344\\270\\255\\346\\226\\207.txt\"\n",
+          "stdout": "A ascii.txt\nA \"emoji\\360\\237\\231\\202.txt\"\nA \"with\\ttab.txt\"\nA \"with\\nnewline.txt\"\nA \"with space.txt\"\nA \"\\344\\270\\255\\346\\226\\207.txt\"\n",
           "stderr": ""
         },
         {
@@ -217,7 +217,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\u0000A  emoji🙂.txt\u0000A  with\ttab.txt\u0000A  with\nnewline.txt\u0000A  with space.txt\u0000A  中文.txt\u0000",
+          "stdout": "A ascii.txt\u0000A emoji🙂.txt\u0000A with\ttab.txt\u0000A with\nnewline.txt\u0000A with space.txt\u0000A Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -238,7 +238,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000中文.txt\u0000",
+          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -259,7 +259,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\t中文.txt\u0000",
+          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\tChinese.txt\u0000",
           "stderr": ""
         }
       ]
@@ -273,7 +273,7 @@
             "--stage"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\ttab.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\nnewline.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\n",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\ttab.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\nnewline.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\n",
           "stderr": ""
         },
         {
@@ -283,7 +283,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\u0000",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -292,7 +292,7 @@
             "--porcelain"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\nA  emoji🙂.txt\nA  \"with\\ttab.txt\"\nA  \"with\\nnewline.txt\"\nA  \"with space.txt\"\nA  中文.txt\n",
+          "stdout": "A ascii.txt\nA emoji🙂.txt\nA \"with\\ttab.txt\"\nA \"with\\nnewline.txt\"\nA \"with space.txt\"\nA Chinese.txt\n",
           "stderr": ""
         },
         {
@@ -302,7 +302,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\u0000A  emoji🙂.txt\u0000A  with\ttab.txt\u0000A  with\nnewline.txt\u0000A  with space.txt\u0000A  中文.txt\u0000",
+          "stdout": "A ascii.txt\u0000A emoji🙂.txt\u0000A with\ttab.txt\u0000A with\nnewline.txt\u0000A with space.txt\u0000A Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -312,7 +312,7 @@
             "--name-only"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\nemoji🙂.txt\n\"with\\ttab.txt\"\n\"with\\nnewline.txt\"\nwith space.txt\n中文.txt\n",
+          "stdout": "ascii.txt\nemoji🙂.txt\n\"with\\ttab.txt\"\n\"with\\nnewline.txt\"\nwith space.txt\nChinese.txt\n",
           "stderr": ""
         },
         {
@@ -323,7 +323,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000中文.txt\u0000",
+          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -333,7 +333,7 @@
             "--numstat"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\n1\t0\temoji🙂.txt\n1\t0\t\"with\\ttab.txt\"\n1\t0\t\"with\\nnewline.txt\"\n1\t0\twith space.txt\n1\t0\t中文.txt\n",
+          "stdout": "1\t0\tascii.txt\n1\t0\temoji🙂.txt\n1\t0\t\"with\\ttab.txt\"\n1\t0\t\"with\\nnewline.txt\"\n1\t0\twith space.txt\n1\t0\tChinese.txt\n",
           "stderr": ""
         },
         {
@@ -344,7 +344,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\t中文.txt\u0000",
+          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\tChinese.txt\u0000",
           "stderr": ""
         }
       ]
@@ -358,7 +358,7 @@
             "--stage"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\ttab.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\nnewline.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\n",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\ttab.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\nnewline.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\n",
           "stderr": ""
         },
         {
@@ -368,7 +368,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\u0000",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -377,7 +377,7 @@
             "--porcelain"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\nA  emoji🙂.txt\nA  \"with\\ttab.txt\"\nA  \"with\\nnewline.txt\"\nA  \"with space.txt\"\nA  中文.txt\n",
+          "stdout": "A ascii.txt\nA emoji🙂.txt\nA \"with\\ttab.txt\"\nA \"with\\nnewline.txt\"\nA \"with space.txt\"\nA Chinese.txt\n",
           "stderr": ""
         },
         {
@@ -387,7 +387,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\u0000A  emoji🙂.txt\u0000A  with\ttab.txt\u0000A  with\nnewline.txt\u0000A  with space.txt\u0000A  中文.txt\u0000",
+          "stdout": "A ascii.txt\u0000A emoji🙂.txt\u0000A with\ttab.txt\u0000A with\nnewline.txt\u0000A with space.txt\u0000A Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -397,7 +397,7 @@
             "--name-only"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\nemoji🙂.txt\n\"with\\ttab.txt\"\n\"with\\nnewline.txt\"\nwith space.txt\n中文.txt\n",
+          "stdout": "ascii.txt\nemoji🙂.txt\n\"with\\ttab.txt\"\n\"with\\nnewline.txt\"\nwith space.txt\nChinese.txt\n",
           "stderr": ""
         },
         {
@@ -408,7 +408,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000中文.txt\u0000",
+          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -418,7 +418,7 @@
             "--numstat"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\n1\t0\temoji🙂.txt\n1\t0\t\"with\\ttab.txt\"\n1\t0\t\"with\\nnewline.txt\"\n1\t0\twith space.txt\n1\t0\t中文.txt\n",
+          "stdout": "1\t0\tascii.txt\n1\t0\temoji🙂.txt\n1\t0\t\"with\\ttab.txt\"\n1\t0\t\"with\\nnewline.txt\"\n1\t0\twith space.txt\n1\t0\tChinese.txt\n",
           "stderr": ""
         },
         {
@@ -429,7 +429,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\t中文.txt\u0000",
+          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\tChinese.txt\u0000",
           "stderr": ""
         }
       ]
@@ -443,7 +443,7 @@
             "--stage"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\ttab.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\nnewline.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\n",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\ttab.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\nnewline.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\n",
           "stderr": ""
         },
         {
@@ -453,7 +453,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\u0000",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -462,7 +462,7 @@
             "--porcelain"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\nA  emoji🙂.txt\nA  \"with\\ttab.txt\"\nA  \"with\\nnewline.txt\"\nA  \"with space.txt\"\nA  中文.txt\n",
+          "stdout": "A ascii.txt\nA emoji🙂.txt\nA \"with\\ttab.txt\"\nA \"with\\nnewline.txt\"\nA \"with space.txt\"\nA Chinese.txt\n",
           "stderr": ""
         },
         {
@@ -472,7 +472,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\u0000A  emoji🙂.txt\u0000A  with\ttab.txt\u0000A  with\nnewline.txt\u0000A  with space.txt\u0000A  中文.txt\u0000",
+          "stdout": "A ascii.txt\u0000A emoji🙂.txt\u0000A with\ttab.txt\u0000A with\nnewline.txt\u0000A with space.txt\u0000A Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -482,7 +482,7 @@
             "--name-only"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\nemoji🙂.txt\n\"with\\ttab.txt\"\n\"with\\nnewline.txt\"\nwith space.txt\n中文.txt\n",
+          "stdout": "ascii.txt\nemoji🙂.txt\n\"with\\ttab.txt\"\n\"with\\nnewline.txt\"\nwith space.txt\nChinese.txt\n",
           "stderr": ""
         },
         {
@@ -493,7 +493,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000中文.txt\u0000",
+          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -503,7 +503,7 @@
             "--numstat"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\n1\t0\temoji🙂.txt\n1\t0\t\"with\\ttab.txt\"\n1\t0\t\"with\\nnewline.txt\"\n1\t0\twith space.txt\n1\t0\t中文.txt\n",
+          "stdout": "1\t0\tascii.txt\n1\t0\temoji🙂.txt\n1\t0\t\"with\\ttab.txt\"\n1\t0\t\"with\\nnewline.txt\"\n1\t0\twith space.txt\n1\t0\tChinese.txt\n",
           "stderr": ""
         },
         {
@@ -514,7 +514,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\t中文.txt\u0000",
+          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\tChinese.txt\u0000",
           "stderr": ""
         }
       ]
@@ -528,7 +528,7 @@
             "--stage"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\ttab.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\nnewline.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\n",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\ttab.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\nnewline.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\n",
           "stderr": ""
         },
         {
@@ -538,7 +538,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\u0000",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -547,7 +547,7 @@
             "--porcelain"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\nA  emoji🙂.txt\nA  \"with\\ttab.txt\"\nA  \"with\\nnewline.txt\"\nA  \"with space.txt\"\nA  中文.txt\n",
+          "stdout": "A ascii.txt\nA emoji🙂.txt\nA \"with\\ttab.txt\"\nA \"with\\nnewline.txt\"\nA \"with space.txt\"\nA Chinese.txt\n",
           "stderr": ""
         },
         {
@@ -557,7 +557,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\u0000A  emoji🙂.txt\u0000A  with\ttab.txt\u0000A  with\nnewline.txt\u0000A  with space.txt\u0000A  中文.txt\u0000",
+          "stdout": "A ascii.txt\u0000A emoji🙂.txt\u0000A with\ttab.txt\u0000A with\nnewline.txt\u0000A with space.txt\u0000A Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -567,7 +567,7 @@
             "--name-only"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\nemoji🙂.txt\n\"with\\ttab.txt\"\n\"with\\nnewline.txt\"\nwith space.txt\n中文.txt\n",
+          "stdout": "ascii.txt\nemoji🙂.txt\n\"with\\ttab.txt\"\n\"with\\nnewline.txt\"\nwith space.txt\nChinese.txt\n",
           "stderr": ""
         },
         {
@@ -578,7 +578,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000中文.txt\u0000",
+          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -588,7 +588,7 @@
             "--numstat"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\n1\t0\temoji🙂.txt\n1\t0\t\"with\\ttab.txt\"\n1\t0\t\"with\\nnewline.txt\"\n1\t0\twith space.txt\n1\t0\t中文.txt\n",
+          "stdout": "1\t0\tascii.txt\n1\t0\temoji🙂.txt\n1\t0\t\"with\\ttab.txt\"\n1\t0\t\"with\\nnewline.txt\"\n1\t0\twith space.txt\n1\t0\tChinese.txt\n",
           "stderr": ""
         },
         {
@@ -599,7 +599,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\t中文.txt\u0000",
+          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\tChinese.txt\u0000",
           "stderr": ""
         }
       ]
@@ -623,7 +623,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\u0000",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -632,7 +632,7 @@
             "--porcelain"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\nA  \"emoji\\360\\237\\231\\202.txt\"\nA  \"with\\ttab.txt\"\nA  \"with\\nnewline.txt\"\nA  \"with space.txt\"\nA  \"\\344\\270\\255\\346\\226\\207.txt\"\n",
+          "stdout": "A ascii.txt\nA \"emoji\\360\\237\\231\\202.txt\"\nA \"with\\ttab.txt\"\nA \"with\\nnewline.txt\"\nA \"with space.txt\"\nA \"\\344\\270\\255\\346\\226\\207.txt\"\n",
           "stderr": ""
         },
         {
@@ -642,7 +642,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\u0000A  emoji🙂.txt\u0000A  with\ttab.txt\u0000A  with\nnewline.txt\u0000A  with space.txt\u0000A  中文.txt\u0000",
+          "stdout": "A ascii.txt\u0000A emoji🙂.txt\u0000A with\ttab.txt\u0000A with\nnewline.txt\u0000A with space.txt\u0000A Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -663,7 +663,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000中文.txt\u0000",
+          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -684,7 +684,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\t中文.txt\u0000",
+          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\tChinese.txt\u0000",
           "stderr": ""
         }
       ]
@@ -708,7 +708,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\u0000",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -717,7 +717,7 @@
             "--porcelain"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\nA  \"emoji\\360\\237\\231\\202.txt\"\nA  \"with\\ttab.txt\"\nA  \"with\\nnewline.txt\"\nA  \"with space.txt\"\nA  \"\\344\\270\\255\\346\\226\\207.txt\"\n",
+          "stdout": "A ascii.txt\nA \"emoji\\360\\237\\231\\202.txt\"\nA \"with\\ttab.txt\"\nA \"with\\nnewline.txt\"\nA \"with space.txt\"\nA \"\\344\\270\\255\\346\\226\\207.txt\"\n",
           "stderr": ""
         },
         {
@@ -727,7 +727,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\u0000A  emoji🙂.txt\u0000A  with\ttab.txt\u0000A  with\nnewline.txt\u0000A  with space.txt\u0000A  中文.txt\u0000",
+          "stdout": "A ascii.txt\u0000A emoji🙂.txt\u0000A with\ttab.txt\u0000A with\nnewline.txt\u0000A with space.txt\u0000A Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -748,7 +748,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000中文.txt\u0000",
+          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -769,7 +769,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\t中文.txt\u0000",
+          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\tChinese.txt\u0000",
           "stderr": ""
         }
       ]
@@ -793,7 +793,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\u0000",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -802,7 +802,7 @@
             "--porcelain"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\nA  \"emoji\\360\\237\\231\\202.txt\"\nA  \"with\\ttab.txt\"\nA  \"with\\nnewline.txt\"\nA  \"with space.txt\"\nA  \"\\344\\270\\255\\346\\226\\207.txt\"\n",
+          "stdout": "A ascii.txt\nA \"emoji\\360\\237\\231\\202.txt\"\nA \"with\\ttab.txt\"\nA \"with\\nnewline.txt\"\nA \"with space.txt\"\nA \"\\344\\270\\255\\346\\226\\207.txt\"\n",
           "stderr": ""
         },
         {
@@ -812,7 +812,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\u0000A  emoji🙂.txt\u0000A  with\ttab.txt\u0000A  with\nnewline.txt\u0000A  with space.txt\u0000A  中文.txt\u0000",
+          "stdout": "A ascii.txt\u0000A emoji🙂.txt\u0000A with\ttab.txt\u0000A with\nnewline.txt\u0000A with space.txt\u0000A Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -833,7 +833,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000中文.txt\u0000",
+          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -854,7 +854,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\t中文.txt\u0000",
+          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\tChinese.txt\u0000",
           "stderr": ""
         }
       ]
@@ -868,7 +868,7 @@
             "--stage"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\ttab.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\nnewline.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\n",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\ttab.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t\"with\\nnewline.txt\"\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\n100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\n",
           "stderr": ""
         },
         {
@@ -878,7 +878,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\u0000",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -887,7 +887,7 @@
             "--porcelain"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\nA  emoji🙂.txt\nA  \"with\\ttab.txt\"\nA  \"with\\nnewline.txt\"\nA  \"with space.txt\"\nA  中文.txt\n",
+          "stdout": "A ascii.txt\nA emoji🙂.txt\nA \"with\\ttab.txt\"\nA \"with\\nnewline.txt\"\nA \"with space.txt\"\nA Chinese.txt\n",
           "stderr": ""
         },
         {
@@ -897,7 +897,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\u0000A  emoji🙂.txt\u0000A  with\ttab.txt\u0000A  with\nnewline.txt\u0000A  with space.txt\u0000A  中文.txt\u0000",
+          "stdout": "A ascii.txt\u0000A emoji🙂.txt\u0000A with\ttab.txt\u0000A with\nnewline.txt\u0000A with space.txt\u0000A Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -907,7 +907,7 @@
             "--name-only"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\nemoji🙂.txt\n\"with\\ttab.txt\"\n\"with\\nnewline.txt\"\nwith space.txt\n中文.txt\n",
+          "stdout": "ascii.txt\nemoji🙂.txt\n\"with\\ttab.txt\"\n\"with\\nnewline.txt\"\nwith space.txt\nChinese.txt\n",
           "stderr": ""
         },
         {
@@ -918,7 +918,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000中文.txt\u0000",
+          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -928,7 +928,7 @@
             "--numstat"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\n1\t0\temoji🙂.txt\n1\t0\t\"with\\ttab.txt\"\n1\t0\t\"with\\nnewline.txt\"\n1\t0\twith space.txt\n1\t0\t中文.txt\n",
+          "stdout": "1\t0\tascii.txt\n1\t0\temoji🙂.txt\n1\t0\t\"with\\ttab.txt\"\n1\t0\t\"with\\nnewline.txt\"\n1\t0\twith space.txt\n1\t0\tChinese.txt\n",
           "stderr": ""
         },
         {
@@ -939,7 +939,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\t中文.txt\u0000",
+          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\tChinese.txt\u0000",
           "stderr": ""
         }
       ]
@@ -963,7 +963,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\u0000",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -972,7 +972,7 @@
             "--porcelain"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\nA  \"emoji\\360\\237\\231\\202.txt\"\nA  \"with\\ttab.txt\"\nA  \"with\\nnewline.txt\"\nA  \"with space.txt\"\nA  \"\\344\\270\\255\\346\\226\\207.txt\"\n",
+          "stdout": "A ascii.txt\nA \"emoji\\360\\237\\231\\202.txt\"\nA \"with\\ttab.txt\"\nA \"with\\nnewline.txt\"\nA \"with space.txt\"\nA \"\\344\\270\\255\\346\\226\\207.txt\"\n",
           "stderr": ""
         },
         {
@@ -982,7 +982,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\u0000A  emoji🙂.txt\u0000A  with\ttab.txt\u0000A  with\nnewline.txt\u0000A  with space.txt\u0000A  中文.txt\u0000",
+          "stdout": "A ascii.txt\u0000A emoji🙂.txt\u0000A with\ttab.txt\u0000A with\nnewline.txt\u0000A with space.txt\u0000A Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -1003,7 +1003,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000中文.txt\u0000",
+          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -1024,7 +1024,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\t中文.txt\u0000",
+          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\tChinese.txt\u0000",
           "stderr": ""
         }
       ]
@@ -1048,7 +1048,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\u0000",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -1057,7 +1057,7 @@
             "--porcelain"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\nA  \"emoji\\360\\237\\231\\202.txt\"\nA  \"with\\ttab.txt\"\nA  \"with\\nnewline.txt\"\nA  \"with space.txt\"\nA  \"\\344\\270\\255\\346\\226\\207.txt\"\n",
+          "stdout": "A ascii.txt\nA \"emoji\\360\\237\\231\\202.txt\"\nA \"with\\ttab.txt\"\nA \"with\\nnewline.txt\"\nA \"with space.txt\"\nA \"\\344\\270\\255\\346\\226\\207.txt\"\n",
           "stderr": ""
         },
         {
@@ -1067,7 +1067,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\u0000A  emoji🙂.txt\u0000A  with\ttab.txt\u0000A  with\nnewline.txt\u0000A  with space.txt\u0000A  中文.txt\u0000",
+          "stdout": "A ascii.txt\u0000A emoji🙂.txt\u0000A with\ttab.txt\u0000A with\nnewline.txt\u0000A with space.txt\u0000A Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -1088,7 +1088,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000中文.txt\u0000",
+          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -1109,7 +1109,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\t中文.txt\u0000",
+          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\tChinese.txt\u0000",
           "stderr": ""
         }
       ]
@@ -1133,7 +1133,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\u0000",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -1142,7 +1142,7 @@
             "--porcelain"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\nA  \"emoji\\360\\237\\231\\202.txt\"\nA  \"with\\ttab.txt\"\nA  \"with\\nnewline.txt\"\nA  \"with space.txt\"\nA  \"\\344\\270\\255\\346\\226\\207.txt\"\n",
+          "stdout": "A ascii.txt\nA \"emoji\\360\\237\\231\\202.txt\"\nA \"with\\ttab.txt\"\nA \"with\\nnewline.txt\"\nA \"with space.txt\"\nA \"\\344\\270\\255\\346\\226\\207.txt\"\n",
           "stderr": ""
         },
         {
@@ -1152,7 +1152,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\u0000A  emoji🙂.txt\u0000A  with\ttab.txt\u0000A  with\nnewline.txt\u0000A  with space.txt\u0000A  中文.txt\u0000",
+          "stdout": "A ascii.txt\u0000A emoji🙂.txt\u0000A with\ttab.txt\u0000A with\nnewline.txt\u0000A with space.txt\u0000A Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -1173,7 +1173,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000中文.txt\u0000",
+          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -1194,7 +1194,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\t中文.txt\u0000",
+          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\tChinese.txt\u0000",
           "stderr": ""
         }
       ]
@@ -1218,7 +1218,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\t中文.txt\u0000",
+          "stdout": "100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tascii.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\temoji🙂.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\ttab.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith\nnewline.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\twith space.txt\u0000100644 d95f3ad14dee633a758d2e331151e950dd13e4ed 0\tChinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -1227,7 +1227,7 @@
             "--porcelain"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\nA  \"emoji\\360\\237\\231\\202.txt\"\nA  \"with\\ttab.txt\"\nA  \"with\\nnewline.txt\"\nA  \"with space.txt\"\nA  \"\\344\\270\\255\\346\\226\\207.txt\"\n",
+          "stdout": "A ascii.txt\nA \"emoji\\360\\237\\231\\202.txt\"\nA \"with\\ttab.txt\"\nA \"with\\nnewline.txt\"\nA \"with space.txt\"\nA \"\\344\\270\\255\\346\\226\\207.txt\"\n",
           "stderr": ""
         },
         {
@@ -1237,7 +1237,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "A  ascii.txt\u0000A  emoji🙂.txt\u0000A  with\ttab.txt\u0000A  with\nnewline.txt\u0000A  with space.txt\u0000A  中文.txt\u0000",
+          "stdout": "A ascii.txt\u0000A emoji🙂.txt\u0000A with\ttab.txt\u0000A with\nnewline.txt\u0000A with space.txt\u0000A Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -1258,7 +1258,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000中文.txt\u0000",
+          "stdout": "ascii.txt\u0000emoji🙂.txt\u0000with\ttab.txt\u0000with\nnewline.txt\u0000with space.txt\u0000Chinese.txt\u0000",
           "stderr": ""
         },
         {
@@ -1279,7 +1279,7 @@
             "-z"
           ],
           "exitCode": 0,
-          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\t中文.txt\u0000",
+          "stdout": "1\t0\tascii.txt\u00001\t0\temoji🙂.txt\u00001\t0\twith\ttab.txt\u00001\t0\twith\nnewline.txt\u00001\t0\twith space.txt\u00001\t0\tChinese.txt\u0000",
           "stderr": ""
         }
       ]

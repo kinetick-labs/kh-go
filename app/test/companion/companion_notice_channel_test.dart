@@ -30,7 +30,7 @@ void main() {
           'notices.recentApps' => [
             {
               'pkg': 'com.example',
-              'name': '示例',
+              'name': 'Example',
               'count': 4,
               'icon': Uint8List.fromList([1]),
             },
@@ -40,7 +40,7 @@ void main() {
           ],
           'notices.takeBatch' => {
             'pkg': 'com.example',
-            'appName': '示例',
+            'appName': 'Example',
             'level': 'remember',
             'epoch': 8,
             'consentEpoch': 6,
@@ -48,7 +48,7 @@ void main() {
               {
                 'key': 'digest',
                 'segments': [
-                  {'text': '原生预览', 'atMs': 12, 'personId': 'title-digest'},
+                  {'text': 'Native preview', 'atMs': 12, 'personId': 'title-digest'},
                 ],
               },
             ],
@@ -71,7 +71,7 @@ void main() {
       expect((await channel.pending()).single.atMs, 10);
       final batch = await channel.takeBatch('com.example', ['digest'], current.epoch);
       expect(batch!.consentEpoch, 6);
-      expect(batch.items.single.segments.single, (text: '原生预览', atMs: 12, personId: 'title-digest'));
+      expect(batch.items.single.segments.single, (text: 'Native preview', atMs: 12, personId: 'title-digest'));
       expect(await channel.record(8, judged: 1), isTrue);
       expect(calls.last.arguments, {'epoch': 8, 'judged': 1, 'said': 0});
     },

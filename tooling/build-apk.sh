@@ -20,7 +20,7 @@
 #   --no-companion                   release without the licensed companion pack
 #   --beta                           embed the beta channel token (internal builds only)
 #   --side                           test build that installs next to the released app
-#                                    (package ...khgo.test, named KH Go 测试, own data)
+#                                    (package ...khgo.test, named KH Go Test, own data)
 #   --run                            preview track that installs next to KH Go and updates
 #                                    only from its own feed (package ...khgo.run, named DSH Run)
 #   --no-star                        release without the star prompt

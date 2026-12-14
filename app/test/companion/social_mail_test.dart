@@ -48,8 +48,8 @@ void main() {
   setUpAll(() async {
     guest = await SocialIdentity.load(MemorySecretStore());
     host = await SocialIdentity.load(MemorySecretStore());
-    guestCard = await card(guest, '小鱼');
-    hostCard = await card(host, '小鲸');
+    guestCard = await card(guest, 'Little Fish');
+    hostCard = await card(host, 'Little Whale');
     pair = {'token': encodeSocialBase64(List<int>.generate(16, (i) => i))};
   });
 
@@ -194,8 +194,8 @@ void main() {
   test('the 8 KiB limit applies after UTF-8 and Noise overhead', () async {
     final body = <String, Object?>{
       'reportForHostOwner': '',
-      'guestGift': '茶',
-      'hostGift': '贝壳',
+      'guestGift': 'tea',
+      'hostGift': 'Shell',
       'transcript': [],
       'at': 123,
       'id': 'a',
@@ -205,7 +205,7 @@ void main() {
     final frame = seal('postcard', body);
     expect(frame.length, maxSocialMailBytes);
     expect((await openSocialMail(host, frame)).body, body);
-    body['reportForHostOwner'] = '${body['reportForHostOwner']}鱼';
+    body['reportForHostOwner'] = '${body['reportForHostOwner']}fish';
     expect(() => seal('postcard', body), throwsFormatException);
     await expectLater(openSocialMail(host, Uint8List(8193)), throwsFormatException);
   });

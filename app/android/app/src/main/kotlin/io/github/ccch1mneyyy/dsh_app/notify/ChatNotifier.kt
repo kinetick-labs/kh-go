@@ -34,7 +34,7 @@ import java.security.SecureRandom
  * and a redelivered request updates in place. With two or more in a group a silent summary
  * (id [SUMMARY_ID]) bundles them.
  *
- * Lock screen: every notification is VISIBILITY_PRIVATE with a public version ("KH Go · 有一轮完成了"),
+ * Lock screen: every notification is VISIBILITY_PRIVATE with a public version ("KH Go · a turn finished"),
  * which Android shows when the person's lock-screen setting hides sensitive content. Posted while
  * the device is locked, the notification itself carries only that public text whatever the
  * setting, and gets its real title and text once the person unlocks (USER_PRESENT), silently.
@@ -51,7 +51,7 @@ class ChatNotifier(private val app: Context) {
         val attention: Boolean,
         val title: String,
         val text: String,
-        /** Lock-screen text ("有一轮完成了"): no session title, no content. */
+        /** Lock-screen text ("A round has finished"): no session title, no content. */
         val publicText: String,
         val sessionId: String,
         /** `HostRef.encode()` of the host the conversation lives on. */
@@ -119,7 +119,7 @@ class ChatNotifier(private val app: Context) {
             .setGroup(tag)
             .setContentIntent(openIntent(post, tag, id))
         if (post.attention) builder.setCategory(Notification.CATEGORY_REMINDER)
-        // The floating pet is out and its bubble says 做完了 / 出错了: posted, but no banner, no sound.
+        // The floating pet is out and its bubble says Done / Error: posted, but no banner, no sound.
         com.kineticklabs.khgo.pet.ResultSilence.apply(builder, tag, post.attention, post.sessionId)
         // Approval buttons, in the approval card's order; not on the lock screen.
         if (!processing) {
@@ -195,7 +195,7 @@ class ChatNotifier(private val app: Context) {
         synchronized(deferred) { deferred.clear() }
     }
 
-    /** The system page where the person turns DSH's notifications (or one channel) back on. */
+    /** The system page where the person turns KH Go's notifications (or one channel) back on. */
     fun settingsIntent(channel: String?): Intent {
         val id = when (channel) {
             "done" -> CHANNEL_DONE
@@ -237,7 +237,7 @@ class ChatNotifier(private val app: Context) {
     fun ensureChannels() {
         // Refresh localized labels; Android preserves user-controlled channel behavior.
         // An app can't raise a channel's importance once created: the old IMPORTANCE_DEFAULT
-        // "一轮结束" channel goes, and the heads-up one lives under a new id.
+        // "End of round" channel goes, and the heads-up one lives under a new id.
         nm.deleteNotificationChannel(LEGACY_CHANNEL_DONE)
         nm.createNotificationChannelGroup(NotificationChannelGroup(GROUP_ID, AppStrings.get(app, R.string.notify_group_chats)))
         nm.createNotificationChannel(

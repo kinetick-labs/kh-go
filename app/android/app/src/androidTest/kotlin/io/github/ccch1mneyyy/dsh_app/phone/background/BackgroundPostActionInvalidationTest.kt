@@ -53,7 +53,7 @@ class BackgroundPostActionInvalidationTest : AndroidTestCase() {
                     } else if (withText) {
                         putBoolean(Proto.POOR, true); putBoolean(Proto.SECURE, false)
                         putInt(Proto.COUNT, 1)
-                        putStringArray(Proto.A_ROLE, arrayOf("文本"))
+                        putStringArray(Proto.A_ROLE, arrayOf("Text"))
                         putStringArray(Proto.A_LABEL, arrayOf("late-original-text"))
                     }
                     // Original default fixture still has no COUNT/SECURE or afterVisual.
@@ -210,13 +210,13 @@ class BackgroundPostActionInvalidationTest : AndroidTestCase() {
             val other = f.driver.observe(false, false)
             assertEquals("other.app", other.packageName)
             assertEquals(setOf("other.app"), other.readPackages)
-            assertTrue(other.text, other.text.contains("不是当初打开的 example.app"))
+            assertTrue(other.text, other.text.contains("Not the example.app that was originally opened"))
             assertEquals("other.app", f.driver.foregroundPackage())
             // A is back on top: no refusal, no reopen, no note.
             f.replyPackage = "example.app"; f.replyUid = 10123
             val back = f.driver.observe(false, false)
             assertEquals("example.app", back.packageName)
-            assertFalse(back.text, back.text.contains("不是当初打开的"))
+            assertFalse(back.text, back.text.contains("Not the one originally opened"))
             assertEquals("example.app", f.driver.foregroundPackage())
         } finally { f.finish() }
     }
@@ -230,7 +230,7 @@ class BackgroundPostActionInvalidationTest : AndroidTestCase() {
             f.replyPackage = "other.app"; f.replyUid = 10200
             val asked = mutableListOf<String?>()
             val result = f.driver.collect(first.id, 1, 3, null, { true }) { pkg -> asked.add(pkg); pkg != "other.app" }
-            assertEquals("本页内容不允许读取", result.stopReason)
+            assertEquals("Reading the content of this page is not allowed", result.stopReason)
             assertTrue(result.items.isEmpty()) // B's text is not among what is handed back
             assertTrue(asked.toString(), "other.app" in asked)
             assertFalse(result.readPackages.toString(), "other.app" in result.readPackages)
@@ -244,8 +244,8 @@ class BackgroundPostActionInvalidationTest : AndroidTestCase() {
             f.replyPackage = null; f.replyNote = "leftDisplay"
             val empty = f.driver.observe(false, false)
             assertNull(empty.packageName)
-            assertTrue(empty.text, empty.text.contains("现在没有应用界面"))
-            assertTrue(empty.text, empty.text.contains("现在在主屏上"))
+            assertTrue(empty.text, empty.text.contains("No app interface right now"))
+            assertTrue(empty.text, empty.text.contains("Now on main screen"))
         } finally { f.finish() }
     }
 
@@ -256,7 +256,7 @@ class BackgroundPostActionInvalidationTest : AndroidTestCase() {
             val result = f.driver.perform(PhoneAction.Key("b-old", PhoneAction.GlobalKey.BACK))
             assertFalse(result.ok)
             assertTrue(result.staleSnapshot) // The caller re-reads the screen and shows it.
-            assertTrue(result.message, result.message.contains("后台屏上现在是 other.app"))
+            assertTrue(result.message, result.message.contains("The background screen now shows other.app"))
             // Nothing latched: the next action is sent as usual.
             f.replyError = null; f.replyPackage = "example.app"
             assertTrue(f.driver.perform(PhoneAction.Key("b-old", PhoneAction.GlobalKey.BACK)).ok)
@@ -292,7 +292,7 @@ class BackgroundPostActionInvalidationTest : AndroidTestCase() {
                 val result = f.driver.perform(PhoneAction.Key("b-old", PhoneAction.GlobalKey.BACK))
                 assertFalse(result.ok)
                 assertFalse(result.staleSnapshot)
-                assertTrue(result.message, result.message.contains("不要重复动作"))
+                assertTrue(result.message, result.message.contains("Do not repeat action"))
                 assertTrue(result.message, result.message.contains("other.app"))
                 assertEquals(1, f.sends.get())
             } finally { f.finish() }

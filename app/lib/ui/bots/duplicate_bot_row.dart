@@ -111,7 +111,7 @@ class _DuplicateBotRowState extends ConsumerState<DuplicateBotRow> {
       icon: AppIcons.copy,
       title: context.l10n.botsDuplicate,
       subtitle: context.l10n.botsDuplicateHint,
-      // An action like 设为主 Bot below it, not a page.
+      // An action like Set as primary Bot below it, not a page.
       chevron: false,
       onTap: !_busy && !_retired && status.ready && status.readOnly == null ? _duplicate : null,
     );

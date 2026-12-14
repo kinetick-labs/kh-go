@@ -35,7 +35,7 @@ void main() {
       final text = pluginShareText(entry, webLink: marketPluginLink(entry.name));
       expect(text, contains('https://go.chimneys.ai/p/%40someone%2Fdsh-weather'));
       expect(text, contains('@someone/dsh-weather@1.2.0'));
-      expect(text, contains('天气'));
+      expect(text, contains('Weather'));
     });
 
     test('https and dshgo:// on the share host, encoded or not, name the package', () {
@@ -94,7 +94,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       if (community) {
-        await tester.tap(find.text('社区目录'));
+        await tester.tap(find.text('Community directory'));
         await tester.pumpAndSettle();
       }
       final card = find.widgetWithText(MarketCard, title);
@@ -105,12 +105,12 @@ void main() {
       }
       await tester.tap(card.hitTestable().first);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('分享插件'));
+      await tester.tap(find.byTooltip('Share plugin'));
       await tester.pumpAndSettle();
     }
 
     testWidgets('an official market plugin shares its market page', (tester) async {
-      await openShare(tester, '天气');
+      await openShare(tester, 'Weather');
       await tester.tap(find.byKey(const ValueKey('share-code-copy')));
       await tester.pumpAndSettle();
       expect(out.copied, ['https://go.chimneys.ai/p/%40someone%2Fdsh-weather']);
@@ -170,7 +170,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(MarketPluginSheet), findsOneWidget);
       expect(tester.widget<MarketPluginSheet>(find.byType(MarketPluginSheet)).entry.name, '@dsh-go/media');
-      expect(find.text('生图生视频'), findsOneWidget);
+      expect(find.text('Image & Video Generation'), findsOneWidget);
     });
 
     testWidgets('an https link opens it too; a plugin only dshfind lists opens from dshfind', (tester) async {
@@ -192,7 +192,7 @@ void main() {
       expect(await router.open(Uri.parse('dshgo://go.dshtui.com/p/nope')), isTrue);
       await tester.pumpAndSettle();
       expect(find.byType(MarketPluginSheet), findsNothing);
-      expect(find.text('插件市场里没有 nope'), findsOneWidget);
+      expect(find.text('There is no nope in the plugin marketplace'), findsOneWidget);
     });
   });
 }

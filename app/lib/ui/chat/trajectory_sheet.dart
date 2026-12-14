@@ -1,7 +1,7 @@
-// Layer 2 of the run information, "本轮轨迹". The timeline reading (bars
+// Layer 2 of the run information, "This Run's Trace". The timeline reading (bars
 // placed at their real start, model bars split into time-to-first-token and
 // decoding, work in progress without an invented end) follows the official
-// DSH trajectory overview.
+// KH Go trajectory overview.
 
 import 'dart:math' as math;
 
@@ -25,7 +25,7 @@ import 'usage_sheet.dart' show formatPercent, formatTokens;
 import 'widgets/live_clock.dart';
 import 'widgets/turn_failure_text.dart';
 
-/// 半屏弹层:一轮里每一段的用时,按真实时间排成瀑布。
+/// Half-screen sheet: time spent in each segment of a turn, laid out as a waterfall by real time.
 Future<void> showTrajectorySheet(BuildContext context, {required String sessionId, required int turn}) {
   return showAppSheet<void>(
     context,
@@ -129,8 +129,8 @@ class TrajectorySheet extends ConsumerWidget {
   }
 }
 
-/// 进行中的一轮:打开时停在最新的一步,之后贴底跟随;往上翻就不再打扰
-/// (官方轨迹视图同样停在尾部)。
+/// For an in-progress turn: open at the newest step, then follow the bottom; scrolling up stops the follow.
+/// (The official trajectory view also stays at the tail).
 class _FollowTail extends StatefulWidget {
   const _FollowTail({required this.controller, required this.follow, required this.child});
 
@@ -189,7 +189,7 @@ class _FollowTailState extends State<_FollowTail> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// 标题行:左上角关闭,"本轮轨迹 · 47 秒";没正常结束时下面一行说明。
+/// Header row: close at top left, "This run's trace · 47 sec"; if it did not end normally, a line below explains.
 class _Header extends StatelessWidget {
   const _Header({required this.trace, required this.total});
 
@@ -216,8 +216,8 @@ class _Header extends StatelessWidget {
     final titleStyle = theme.textTheme.titleLarge!;
     final secondary = theme.colorScheme.onSurfaceVariant;
     final showClose = SheetDismissScope.of(context) == SheetDismissal.button;
-    // 同 SheetTitleBar 的关闭策略;只有显式关闭键时才为其留位。
-    // 说明紧贴标题,无关闭键时两侧都保留20。
+    // Same close policy as SheetTitleBar; reserve space for it only when there is an explicit close button.
+    // The description hugs the title; when there is no close button, keep 20 on both sides.
     final line = MediaQuery.textScalerOf(context).scale(titleStyle.fontSize!) * (titleStyle.height ?? 1.2);
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, showClose ? 14 : 20, 8),
@@ -279,8 +279,8 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// 数字与单位分开排:数字用 [number](等宽),单位(「秒」「分」「万」
-/// 「%」「tokens」……)小一号、次级色。
+/// Numbers and units are laid out separately: the number uses [number] (monospace), and the unit ("s", "min", "10k"
+/// "%" "tokens"...) one size smaller, secondary color.
 List<TextSpan> measureSpans(String text, TextStyle number, {double unitScale = 0.82, Color? unitColor}) {
   final unit = number.copyWith(
     fontSize: (number.fontSize ?? 14) * unitScale,
@@ -298,7 +298,7 @@ List<TextSpan> measureSpans(String text, TextStyle number, {double unitScale = 0
 
 final _measurePart = RegExp(r'[\d.,:<>+\-−—~]+|[^\d.,:<>+\-−—~]+');
 
-/// 一根堆叠条:模型 / 工具 / 等你 各占多少,下面一行图例。
+/// A single stacked bar: how much model / tools / waiting on you each take, with a legend row below.
 class _Composition extends StatelessWidget {
   const _Composition({required this.trace, required this.total});
 
@@ -374,13 +374,13 @@ class _Composition extends StatelessWidget {
   }
 }
 
-/// 工具类别在时间条上的颜色:容器色与 on-色之间,浅深两色下都看得清。
+/// Color of tool categories on the timeline: between the container color and the on-color, legible in both light and dark.
 Color toolBarColor(BuildContext context, ToolTone tone) {
   final (bg, fg) = DshColors.of(context).tool(tone);
   return Color.lerp(bg, fg, 0.42)!;
 }
 
-/// 轨迹行列表(弹层与会话详情共用)。[total] 是时间轴的长度。
+/// Trace row list (shared by the popup and session details). [total] is the timeline length.
 class TrajectoryList extends StatefulWidget {
   const TrajectoryList({
     super.key,
@@ -396,7 +396,7 @@ class TrajectoryList extends StatefulWidget {
   final Map<String, ToolChatItem> tools;
   final ValueChanged<TraceSpan>? onOpen;
 
-  /// 行内容离两边的距离:页面里 16,弹层里 20。
+  /// Distance from row content to each side: 16 in pages, 20 in sheets.
   final double inset;
 
   @override
@@ -404,7 +404,7 @@ class TrajectoryList extends StatefulWidget {
 }
 
 class _TrajectoryListState extends State<TrajectoryList> {
-  /// 展开的组(按组里第一段的 seq)。
+  /// Expanded group (by the seq of the first segment in the group).
   final _expanded = <int>{};
 
   @override
@@ -459,8 +459,8 @@ class _TrajectoryListState extends State<TrajectoryList> {
   }
 }
 
-/// 一段:图标、标题 · 摘要、用时,下面一根按真实起止放置的细条。
-/// 等你确认 / 回答的段落铺一层警示色,"慢"常常是在等你。
+/// One segment: icon, title · summary, elapsed time, with a thin bar below placed by the real start and end.
+/// Paragraphs waiting for your confirmation / answer get a warning-color layer; "slow" often means it's waiting for you.
 class SpanTile extends StatelessWidget {
   const SpanTile({
     super.key,
@@ -478,13 +478,13 @@ class SpanTile extends StatelessWidget {
   final TurnTrace trace;
   final Duration total;
 
-  /// 进行中的段落算到这里(Host 时间)。
+  /// In-progress paragraphs are counted up to here (Host time).
   final DateTime now;
   final ToolChatItem? tool;
   final VoidCallback? onTap;
   final double indent;
 
-  /// 行内容离两边的距离(等待段的浅底比它往外 8)。
+  /// Distance from row content to each side (the waiting segment's light background extends 8 further out).
   final double inset;
 
   @override
@@ -600,8 +600,8 @@ class SpanTile extends StatelessWidget {
   }
 }
 
-/// 一段的图标块:模型是主色的思考图标(官方 Web 的原子),回复是对话
-/// 气泡,工具沿用类别方块,等你是警示色。
+/// The icon block for a segment: for the model it is a thinking icon in the primary color (the official Web atom), for a reply it is a conversation
+/// Bubble; tools use category blocks; waiting is a warning color.
 class SpanGlyph extends StatelessWidget {
   const SpanGlyph({super.key, required this.span, this.size = 24});
 
@@ -615,7 +615,7 @@ class SpanGlyph extends StatelessWidget {
     if (span.kind == TraceKind.tool) {
       return ToolGlyph(name: span.toolName ?? '', size: size);
     }
-    // null = 思考图标(不是字体图标,单独画)。
+    // null = thinking icon (not a font icon; drawn separately).
     final (IconData? icon, Color bg, Color fg) = switch (span.kind) {
       TraceKind.approval => (AppIcons.approval, dsh.warningContainer, dsh.onWarningContainer),
       TraceKind.question => (AppIcons.question, dsh.warningContainer, dsh.onWarningContainer),
@@ -637,8 +637,8 @@ class SpanGlyph extends StatelessWidget {
   }
 }
 
-/// 时间轴上的一段:浅色轨道上,从真实起点画到终点;最短 3dp 也看得见。
-/// 模型段的 [head](首字前的等待)画浅一档。进行中的段落右端是虚的。
+/// A segment on the timeline: on a light track, drawn from the real start to the end; even the shortest 3dp is visible.
+/// The model segment's [head] (the wait before the first token) is drawn one shade lighter. The right end of an in-progress segment is dashed.
 class TimelineBar extends StatelessWidget {
   const TimelineBar({
     super.key,
@@ -656,7 +656,7 @@ class TimelineBar extends StatelessWidget {
   final Duration total;
   final Color color;
 
-  /// 0..1:前面这一截是首字前的等待。
+  /// 0..1: this leading segment is the wait before the first character.
   final double? head;
   final bool open;
   final double height;
@@ -737,7 +737,7 @@ class _BarPainter extends CustomPainter {
       old.open != open;
 }
 
-/// 同一步里连续的几次工具调用:一行摘要,点开逐条。
+/// Several consecutive tool calls in the same step: one summary line; tap to open each.
 class _GroupTile extends StatelessWidget {
   const _GroupTile({
     required this.spans,
@@ -875,7 +875,7 @@ class _GroupTile extends StatelessWidget {
   }
 }
 
-/// 组的图标:前两类工具的方块错叠。
+/// Group icon: overlapping squares for the first two tool types.
 class _Stack extends StatelessWidget {
   const _Stack({required this.spans});
 
@@ -917,7 +917,7 @@ class _Stack extends StatelessWidget {
   }
 }
 
-/// 弹层底部:输入(含缓存)、缓存命中、输出、首字;单价已知时加估算花费。
+/// Bottom of the sheet: input (including cache), cache hits, output, first token; when unit prices are known, add estimated cost.
 class TraceUsageFooter extends StatelessWidget {
   const TraceUsageFooter({super.key, required this.trace, this.margin});
 

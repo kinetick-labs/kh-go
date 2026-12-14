@@ -208,7 +208,7 @@ void main() {
         'build': [0, -1, 2100000001, 1.5, '10301000'],
         'sdk': [25, 61, '34'],
         'abi': ['arm64', 'mips', ''],
-        'maker': ['', ' vivo', '-vivo', 'vivo!', 'x' * 33, '华为'],
+        'maker': ['', ' vivo', '-vivo', 'vivo!', 'x' * 33, 'Huawei'],
         'lang': ['zh_CN', 'Z', 'english', ''],
         'engine': ['Direct', 'chroot', ''],
       };
@@ -287,7 +287,7 @@ void main() {
         expect((v1['counts']! as Map).keys.toSet(), usageCountKeys);
       }
       expect(usageProblem({...v3}..remove('rom'), now), 'rom');
-      expect(usageProblem({...v3, 'model': '华为'}, now), 'model');
+      expect(usageProblem({...v3, 'model': 'Huawei'}, now), 'model');
       expect(usageProblem({...v3, 'rom': ''}, now), 'rom');
       expect(usageProblem({...body(version: 1), 'v': 2}, now), 'model');
       // v3's counts only in v3, and all of them there.
@@ -326,7 +326,7 @@ void main() {
       expect(usageMaker('_Lenovo'), 'lenovo');
       expect(usageMaker('  -OnePlus'), 'oneplus');
       expect(usageMaker('Nothing (London)'), 'nothing london');
-      expect(usageMaker('华为'), 'unknown');
+      expect(usageMaker('Huawei'), 'unknown');
       expect(usageMaker(''), 'unknown');
       expect(usageMaker('a' * 40), hasLength(32));
       for (final raw in ['Sony Mobile Communications Inc.', 'x' * 80, ' . ', 'ZTE']) {

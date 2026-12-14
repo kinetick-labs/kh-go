@@ -34,7 +34,7 @@ internal object PhoneSkillDrafter {
                     if (step.role != PhoneTaskTrace.Role.UNKNOWN) put("role", step.role.name)
                     step.anchor?.let { put("public_control", it.name) }
                     if (step.action in setOf(PhoneTaskTrace.Action.TYPE, PhoneTaskTrace.Action.TYPE_SUBMIT))
-                        put("input", if (english) "<input>" else "<输入内容>")
+                        put("input", if (english) "<input>" else "<input content>")
                     put("result", when (step.receipt) {
                         PhoneTaskTrace.Receipt.RETURNED_OK -> when (step.screenChanged) {
                             true -> "screen_changed"

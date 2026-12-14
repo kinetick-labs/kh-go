@@ -20,8 +20,8 @@ const compiled = ts.transpileModule(readFileSync(source, 'utf8'), { compilerOpti
 const plain = value => Object.prototype.toString.call(value) === '[object Map]' ? Object.fromEntries(value) : value;
 const clone = value => JSON.parse(JSON.stringify(value));
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
-const post = { group: 'local:本机|会话一', key: 'turn', sessionId: '会话一', host: 'local:', kind: 'done',
-  publicText: '一轮对话已结束', title: '私密标题', text: 'private-body-secret', fullText: 'private-full-secret' };
+const post = { group: 'local:local machine|session one', key: 'turn', sessionId: 'Session one', host: 'local:', kind: 'done',
+  publicText: 'A conversation round ended', title: 'Private title', text: 'private-body-secret', fullText: 'private-full-secret' };
 
 function fixture(t, { directory, hooks = {}, launchWant = {} } = {}) {
   const root = directory || mkdtempSync(join(tmpdir(), 'dsh-notify-'));
@@ -208,7 +208,7 @@ test('real notification content, fixed own target, immutable Want and real persi
   assert.deepEqual(await f.call('show', { ...post, canApprove: true, bundleName: 'attacker', abilityName: 'attacker' }), { value: null });
   const request = f.published[0], info = clone(f.agents[0]), want = info.wants[0];
   assert.deepEqual(clone(request.content), { notificationContentType: 1, longText: { title: post.title, text: post.text, longText: post.fullText, briefText: post.text, expandedTitle: post.title } });
-  assert.deepEqual(clone(request.actionButtons), [{ title: '打开应用处理', wantAgent: { agentId: 1 } }]);
+  assert.deepEqual(clone(request.actionButtons), [{ title: 'Open app to handle', wantAgent: { agentId: 1 } }]);
   assert.equal(want.bundleName, 'io.github.ccch1mneyyy.dsh_app'); assert.equal(want.abilityName, 'EntryAbility');
   assert.deepEqual(info.actionFlags, [4]); assert.equal(info.actionType, 1);
   const key = JSON.parse(readFileSync(f.storeFile, 'utf8')).hmacKey;
@@ -226,7 +226,7 @@ test('real notification content, fixed own target, immutable Want and real persi
 test('stable identity, unambiguous label hashing, group cancel and scoped cancelAll', async t => {
   const f = fixture(t); f.attach();
   await f.call('show', post); const first = f.published[0].label;
-  await f.call('show', { ...post, publicText: '更新' }); assert.equal(f.published[1].label, first); assert.equal(f.active.size, 1);
+  await f.call('show', { ...post, publicText: 'Update' }); assert.equal(f.published[1].label, first); assert.equal(f.active.size, 1);
   await f.call('show', { ...post, group: 'a|b', key: 'c' });
   await f.call('show', { ...post, group: 'a', key: 'b|c' });
   assert.notEqual(f.published[2].label, f.published[3].label);
@@ -307,7 +307,7 @@ test('cold restart verifies persisted key, delivers one pending tap and does not
 test('untrusted, tampered and oversize Wants never enter the tap stream', async t => {
   const f = fixture(t); f.attach(); await f.call('show', post); const taps = f.listen();
   const want = clone(f.agents[0].wants[0]);
-  const tampered = clone(want); tampered.parameters.dshNotifyPayload = tampered.parameters.dshNotifyPayload.replace('会话一', '别的会话');
+  const tampered = clone(want); tampered.parameters.dshNotifyPayload = tampered.parameters.dshNotifyPayload.replace('Session one', 'Another session');
   const wrongMac = clone(want); wrongMac.parameters.dshNotifyMac = '0'.repeat(64);
   const huge = clone(want); huge.parameters.dshNotifyPayload = 'x'.repeat(8193);
   for (const item of [{ ...want, action: 'other' }, { action: want.action }, tampered, wrongMac, huge]) f.plugin.onNewWant(item, {});
@@ -390,7 +390,7 @@ test('corrupt saved key fails closed and never publishes or logs route content',
 
 test('same Dart title/text keys reach basic notifications unchanged, including Unicode and newlines', async t => {
   const f = fixture(t); f.attach();
-  const title = '真实会话 👩🏽‍💻', text = '第一行\n第二行：等待你确认';
+  const title = 'Real session 👩🏽‍💻', text = 'First line\nSecond line: waiting for your confirmation';
   assert.deepEqual(await f.call('show', { ...post, title, text, fullText: undefined, body: 'not-a-protocol-key' }), { value: null });
   assert.deepEqual(clone(f.published[0].content), { notificationContentType: 0, normal: { title, text } });
   assert(!JSON.stringify(f.published[0].content).includes(post.publicText));
@@ -400,10 +400,10 @@ test('missing or empty text uses public fallback only to meet the SDK nonempty c
   const f = fixture(t); f.attach();
   for (const empty of [undefined, null, '']) {
     assert.deepEqual(await f.call('show', { ...post, title: empty, text: empty, fullText: empty }), { value: null });
-    assert.deepEqual(clone(f.published.at(-1).content), { notificationContentType: 0, normal: { title: 'DSH Go', text: post.publicText } });
+    assert.deepEqual(clone(f.published.at(-1).content), { notificationContentType: 0, normal: { title: 'KH Go', text: post.publicText } });
   }
   assert.deepEqual(await f.call('show', { ...post, title: '', text: '', fullText: '', publicText: '' }), { value: null });
-  assert.equal(f.published.at(-1).content.normal.text, '有新的会话提醒');
+  assert.equal(f.published.at(-1).content.normal.text, 'New session notification');
 });
 
 test('non-string content fails before signing or publishing without exposing its value', async t => {
@@ -427,14 +427,14 @@ test('438 an alive signed approval notification replies without starting an abil
     canApprove: true, requestToken: 17 };
   assert.deepEqual(await f.call('show', approval), { value: null });
   const request = f.published[0];
-  assert.deepEqual(Array.from(request.actionButtons, button => button.title), ['拒绝', '允许本次', '打开应用处理']);
+  assert.deepEqual(Array.from(request.actionButtons, button => button.title), ['Reject', 'Allow this time', 'Open app to handle']);
   assert.deepEqual(actions.errors, []); assert.equal(actions.ended, 0);
   assert.equal(f.subscribers.length, 1);
   assert.deepEqual(clone(f.subscribers[0].info), {
     events: ['io.github.ccch1mneyyy.dsh_app.NOTIFICATION_APPROVAL'],
     publisherBundleName: 'io.github.ccch1mneyyy.dsh_app',
   });
-  const button = request.actionButtons.find(button => button.title === '允许本次');
+  const button = request.actionButtons.find(button => button.title === 'Allow this time');
   const info = f.agents[button.wantAgent.agentId - 1], want = info.wants[0];
   assert.equal(info.actionType, 4, 'SEND_COMMON_EVENT cannot start a UI ability');
   assert.deepEqual(Array.from(info.actionFlags), [4], 'the button Want is immutable');
@@ -453,7 +453,7 @@ test('438 an alive signed approval notification replies without starting an abil
 
 const approvalPost = { ...post, key: 'approval-1', kind: 'approval', eventId: 'approval-1', canApprove: true, requestToken: 17 };
 const ownBundle = 'io.github.ccch1mneyyy.dsh_app';
-function actionData(f, request, title = '允许本次') {
+function actionData(f, request, title = 'Allow this time') {
   const button = request.actionButtons.find(button => button.title === title);
   assert(button, title);
   const info = f.agents[button.wantAgent.agentId - 1];
@@ -494,7 +494,7 @@ test('approval actions use a real persisted HMAC and reject publisher, decision 
   assert.equal(f.actions.values.length, 0);
   await f.broadcast(data);
   await f.broadcast(data);
-  await f.broadcast(actionData(f, f.published[0], '拒绝'));
+  await f.broadcast(actionData(f, f.published[0], 'Reject'));
   assert.equal(f.actions.values.length, 1, 'both buttons share one in-flight decision');
   assert.equal(f.actions.values[0].decision, 'allowed-once');
   assert(!JSON.stringify(f.warnings).includes(signingKey));
@@ -538,8 +538,8 @@ test('a failed Dart reply leaves a truthful open-only notification and never ack
   const action = f.actions.values[0];
   await f.call('actionResult', { group: action.group, key: action.key, actionId: action.actionId, result: 'failed' });
   assert.equal(f.active.size, 1); assert.equal(f.published.length, 2);
-  assert.deepEqual(f.published[1].actionButtons.map(button => button.title), ['打开应用处理']);
-  assert.deepEqual(f.published[1].content.normal, { title: 'DSH Go', text: '未能完成审批，请打开应用处理。' });
+  assert.deepEqual(f.published[1].actionButtons.map(button => button.title), ['Open app to handle']);
+  assert.deepEqual(f.published[1].content.normal, { title: 'KH Go', text: 'Approval could not be completed. Open the app to handle it.' });
   await f.broadcast(data); assert.equal(f.actions.values.length, 1);
   await f.call('actionResult', { group: action.group, key: action.key, actionId: action.actionId, result: 'handled' });
   assert.equal(f.active.size, 1, 'a late duplicate ACK cannot clear the fallback entry');
@@ -548,11 +548,11 @@ test('a failed Dart reply leaves a truthful open-only notification and never ack
 test('missing listener or request token keeps the original open-only action', async t => {
   const f = fixture(t); f.attach();
   await f.call('show', approvalPost);
-  assert.deepEqual(f.published[0].actionButtons.map(button => button.title), ['打开应用处理']);
+  assert.deepEqual(f.published[0].actionButtons.map(button => button.title), ['Open app to handle']);
   assert.equal(f.subscribers.length, 0);
   const g = actionFixture(t);
   await g.call('show', { ...approvalPost, requestToken: undefined });
-  assert.deepEqual(g.published[0].actionButtons.map(button => button.title), ['打开应用处理']);
+  assert.deepEqual(g.published[0].actionButtons.map(button => button.title), ['Open app to handle']);
   assert.equal(g.subscribers.length, 0);
 });
 
@@ -564,7 +564,7 @@ test('subscriber creation, subscription and common-event WantAgent failures stil
     };
     const f = actionFixture(t, { hooks });
     assert.deepEqual(await f.call('show', approvalPost), { value: null }, point);
-    assert.deepEqual(f.published[0].actionButtons.map(button => button.title), ['打开应用处理']);
+    assert.deepEqual(f.published[0].actionButtons.map(button => button.title), ['Open app to handle']);
     assert.equal(f.active.size, 1); assert.deepEqual(f.actions.errors, []);
     hooks[point] = undefined;
     assert.deepEqual(await f.call('show', approvalPost), { value: null });
@@ -583,7 +583,7 @@ test('failed unsubscription retains one owned subscriber and cannot deliver thro
   const next = f.listen('dsh/notify/actions');
   await f.call('show', approvalPost);
   assert.equal(f.subscribers.length, 1, 'must not create more subscribers while the old one is still owned');
-  assert.deepEqual(f.published.at(-1).actionButtons.map(button => button.title), ['打开应用处理']);
+  assert.deepEqual(f.published.at(-1).actionButtons.map(button => button.title), ['Open app to handle']);
   await f.broadcast(old); assert.equal(next.values.length, 0);
   f.hooks.unsubscribe = undefined;
   await f.call('show', { ...approvalPost, requestToken: 18 });
@@ -615,7 +615,7 @@ test('late subscription after Dart cancellation is released and the pending post
   release.resolve();
   assert.deepEqual(await shown, { value: null });
   await f.plugin.actionTask;
-  assert.deepEqual(f.published[0].actionButtons.map(button => button.title), ['打开应用处理']);
+  assert.deepEqual(f.published[0].actionButtons.map(button => button.title), ['Open app to handle']);
   assert.equal(f.subscribers[0].active, false); assert.equal(f.actions.values.length, 0);
 });
 
@@ -623,15 +623,15 @@ test('a countdown hands its end to a system timer reminder, replaced or taken ba
   const f = fixture(t); f.attach();
   const at = Date.now() + 90_000;
   f.reminders.valid.push({ reminderReq: { notificationId: 1400000000 } });
-  assert.deepEqual(await f.call('scheduleTimer', { id: 'r-1', atMs: at, title: '泡茶', text: '1 分钟 30 秒到了' }), { value: null });
+  assert.deepEqual(await f.call('scheduleTimer', { id: 'r-1', atMs: at, title: 'Brew tea', text: '1 minute 30 seconds reached' }), { value: null });
   const [request] = f.reminders.published;
-  assert.equal(request.reminderType, 0); assert.equal(request.title, '泡茶'); assert.equal(request.content, '1 分钟 30 秒到了');
+  assert.equal(request.reminderType, 0); assert.equal(request.title, 'Brew tea'); assert.equal(request.content, '1 minute 30 seconds reached');
   assert(Math.abs(request.triggerTimeInSeconds - 90) <= 1, String(request.triggerTimeInSeconds));
   assert.equal(request.notificationId, 1400000001, 'an earlier process keeps its notification id');
   assert.deepEqual(request.wantAgent, { pkgName: 'io.github.ccch1mneyyy.dsh_app', abilityName: 'EntryAbility' });
-  assert.deepEqual(await f.call('scheduleTimer', { id: 'r-1', atMs: at + 1000, title: '泡茶', text: '' }), { value: null });
+  assert.deepEqual(await f.call('scheduleTimer', { id: 'r-1', atMs: at + 1000, title: 'Brew tea', text: '' }), { value: null });
   assert.deepEqual(f.reminders.cancelled, [7]);
-  assert.equal(f.reminders.published[1].content, '泡茶', 'content may not be empty');
+  assert.equal(f.reminders.published[1].content, 'Brew tea', 'content may not be empty');
   assert.deepEqual(await f.call('cancelTimer', { id: 'r-1' }), { value: null });
   assert.deepEqual(await f.call('cancelTimer', { id: 'r-1' }), { value: null });
   assert.deepEqual(f.reminders.cancelled, [7, 8]);

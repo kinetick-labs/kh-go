@@ -18,7 +18,7 @@ void main() {
   setUp(() {
     store = CompanionMemoryStore(sqlite3.openInMemory(), nowMilliseconds: () => now.millisecondsSinceEpoch);
     store.saveManual(
-      const CompanionMemory(id: id, text: '我的咖啡甜度是无糖'),
+      const CompanionMemory(id: id, text: 'My coffee sweetness is sugar-free'),
       expectedRowRev: null,
       currentValueChange: true,
       realityKnown: true,
@@ -42,7 +42,7 @@ void main() {
     await streamCompanionReply(
       client: client,
       apiKey: 'test',
-      system: companionLightSystem(persona: '固定人设'),
+      system: companionLightSystem(persona: 'Fixed persona'),
       lines: [CompanionLine.user(input)],
       memory: selected,
     ).drain<void>();
@@ -51,21 +51,21 @@ void main() {
   }
 
   test('both modes use the one phone block and stable system contains no selected card', () async {
-    final selected = select('咖啡甜度');
+    final selected = select('Coffee sweetness');
     expect(selected.ids, [id]);
-    final body = await request('咖啡甜度', selected);
+    final body = await request('Coffee sweetness', selected);
     final system = jsonEncode(body['system']);
-    expect(system, contains('固定人设'));
+    expect(system, contains('Fixed persona'));
     expect(system, contains('companion_memory'));
-    expect(system, isNot(contains('我的咖啡甜度是无糖')));
+    expect(system, isNot(contains('My coffee sweetness is sugar-free')));
     final messages = body['messages']! as List;
     final blocks = (messages.single as Map)['content']! as List;
     expect(blocks, [
-      {'type': 'text', 'text': '咖啡甜度'},
+      {'type': 'text', 'text': 'Coffee sweetness'},
       {'type': 'text', 'text': selected.block},
     ]);
     final full = companionFullContextPlan(
-      text: '咖啡甜度',
+      text: 'Coffee sweetness',
       sessionId: 'session',
       requestId: 'request',
       profile: const CompanionContextProfile(),
@@ -87,12 +87,12 @@ void main() {
   });
 
   test('empty phone selection clears the host request while light sends only raw user text', () async {
-    final selected = select('咖啡甜度？');
+    final selected = select('Coffee sweetness?');
     expect(selected.ids, isEmpty);
-    final body = await request('咖啡甜度？', selected);
-    expect((body['messages']! as List).single, {'role': 'user', 'content': '咖啡甜度？'});
+    final body = await request('Coffee sweetness?', selected);
+    expect((body['messages']! as List).single, {'role': 'user', 'content': 'Coffee sweetness?'});
     final full = companionFullContextPlan(
-      text: '咖啡甜度？',
+      text: 'Coffee sweetness?',
       sessionId: 'session',
       requestId: 'empty',
       profile: const CompanionContextProfile(),
@@ -114,16 +114,16 @@ void main() {
   });
 
   test('request construction never writes the selected block into reusable raw history', () {
-    final history = [(role: 'user', text: '原话'), (role: 'assistant', text: '旧答'), (role: 'user', text: '咖啡甜度')];
-    final first = companionRequestMessages(history, memory: select('咖啡甜度'));
+    final history = [(role: 'user', text: 'Original words'), (role: 'assistant', text: 'Old answer'), (role: 'user', text: 'Coffee sweetness')];
+    final first = companionRequestMessages(history, memory: select('Coffee sweetness'));
     expect((first.last['content']! as List), hasLength(2));
-    expect(history.last.text, '咖啡甜度');
+    expect(history.last.text, 'Coffee sweetness');
     final second = companionRequestMessages([
       ...history,
-      (role: 'assistant', text: '这次回答'),
-      (role: 'user', text: '别的事'),
-    ], memory: select('别的事'));
-    expect(jsonEncode(second), isNot(contains('我的咖啡甜度是无糖')));
-    expect(second.last['content'], '别的事');
+      (role: 'assistant', text: 'This answer'),
+      (role: 'user', text: 'Something else'),
+    ], memory: select('Something else'));
+    expect(jsonEncode(second), isNot(contains('My coffee sweetness is sugar-free')));
+    expect(second.last['content'], 'Something else');
   });
 }

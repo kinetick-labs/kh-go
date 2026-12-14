@@ -1,4 +1,4 @@
-// The slash palette: the same catalog as DSH Web's "/" menu, Chinese faces
+// The slash palette: the same catalog as KH Go Web's "/" menu, Chinese faces
 // for the first-party commands, prefix-first filtering.
 
 import 'package:flutter/material.dart';
@@ -26,12 +26,12 @@ bool slashPickInsertsText(SlashCommand command, {required bool hasSuffix}) =>
     command.kind == SlashCommandKind.skill ||
     (command.kind == SlashCommandKind.host && command.takesInput);
 
-/// 指令面板显示什么。
+/// What the command panel displays.
 sealed class PaletteContent {
   const PaletteContent();
 
-  /// 输入框里的内容需要面板吗(以 `/` 开头,且还在打指令名,或者首行的
-  /// 已知指令有提示文案、参数还未填写)。
+  /// Does the input box content need the panel (starts with `/`, and still typing a command name, or the first line's
+  /// Known command has hint text, parameters not yet filled in).
   static PaletteContent? of(List<SlashCommand> commands, String text, {int? caret}) {
     final draft = text;
     if (caret != null) {
@@ -65,7 +65,7 @@ sealed class PaletteContent {
   }
 }
 
-/// 还在打指令名:候选列表(可能为空)。第一行是"发送"会选中的那一条。
+/// Still typing the command name: candidate list (may be empty). The first row is the one "Send" will select.
 final class PaletteMatches extends PaletteContent {
   const PaletteMatches(this.commands, {this.typed = false, this.hasSuffix = false});
   final List<SlashCommand> commands;
@@ -78,25 +78,25 @@ final class PaletteMatches extends PaletteContent {
   final bool typed;
 }
 
-/// 指令名已完整、正在输参数:只提示参数格式。
+/// Command name is complete and parameters are being entered: only suggest parameter format.
 final class PaletteHint extends PaletteContent {
   const PaletteHint(this.command);
   final SlashCommand command;
 }
 
-/// 输入框上方的玻璃指令面板:和输入条同宽、同样 28 的圆角,浮在它上方 6。
+/// The glass command panel above the input box: same width as the input bar, same 28 corner radius, floating 6 above it.
 ///
 /// ```
 /// ╭──────────────────────────────────────╮
-/// │ ⊞  压缩  /compact                  ↵ │   ← 打了半个名字时,发送会选中第一行
-/// │    压缩以上对话内容,腾出上下文         │
-/// │ ⛉  权限  /permission <预设名>          │
-/// │    切换权限预设(沙箱模式与审批策略)     │
+/// │ ⊞  Compact /compact ↵ │   ← when half a name is typed, send selects the first row
+/// │    Compress the above conversation to free up context │
+/// │ ⛉  Permissions /permission <preset name>          │
+/// │    Switch permission presets (sandbox mode and approval policy) │
 /// ╰──────────────────────────────────────╯
 /// ```
 ///
-/// 行首图标的中心与输入条里 ＋ 键的中心对齐;图标是 20 号线性图标、次要色,
-/// 不带底色。
+/// The center of the leading icon aligns with the center of the ＋ key in the input bar; the icon is a 20pt linear icon in the secondary color,
+/// No background color.
 class SlashPalette extends StatelessWidget {
   const SlashPalette({super.key, required this.content, required this.onPick});
 
@@ -191,7 +191,7 @@ class _CommandTile extends StatelessWidget {
   final bool highlighted;
   final bool hasSuffix;
 
-  /// 参数提示态:不可点,描述换成"输入参数后发送"。
+  /// Parameter hint state: not tappable; description becomes "Send after entering parameters".
   final bool showHintOnly;
   final VoidCallback? onTap;
 
@@ -306,7 +306,7 @@ class _CommandTile extends StatelessWidget {
   }
 }
 
-/// 指令图标:内置指令各一个,其他(插件)统一用拼图。
+/// Command icons: one per built-in command; all others (plugins) use a puzzle piece.
 IconData slashIcon(SlashCommand command) =>
     command.kind == SlashCommandKind.skill ? AppIcons.skill : slashIconFor(command.name);
 

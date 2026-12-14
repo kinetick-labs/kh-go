@@ -1,4 +1,4 @@
-// 设置 › 主题 › 壁纸: the default backdrop or the user's own picture, side by side as two small
+// Settings › Theme › Wallpaper: the default backdrop or the user's own picture, side by side as two small
 // phones (the launch screen's card, same grid); where the picture sits, how soft and how calm,
 // replace it, preview it.
 //
@@ -6,18 +6,18 @@
 //          │ ◖══◗ │    │▒◖══◗▒│      two phones the screen's shape, centred as a pair 12
 //          │  ▭▭  │    │▒ ▭▭ ▒│      apart, each a third of the card's inner width, a sketch
 //          ╰──────╯    ╰──────╯      of the chat on each; the one in use ringed in the accent
-//            默认         自定义
-//   调整位置                                 ›     ┐
-//   模糊                                   30%     │
+//            Default Custom
+//   Adjust position ›     ┐
+//   Blur 30%     │
 //   ━━━━━━━━━●──────────────────────────────       │ only while the custom one is in use
-//   提亮 (light) / 压暗 (dark)              20%     │
+//   Lighten (light) / Darken (dark) 20%     │
 //   ━━━━━━●─────────────────────────────────       │
-//   自动保证文字清晰                          ◉     │
-//   播放动图 / 播放视频 (an animation or a clip) ◉   │
-//   视频声音 (a clip with sound)              0%     │
+//   Automatically keeps text sharp ◉     │
+//   Play animation / play video (an animation or a clip) ◉   │
+//   Video sound (a clip with sound) 0%     │
 //   ━●──────────────────────────────────────       │
-//   更换图片 / 更换图片或视频                  ›     ┘
-//   预览                                     ›
+//   Change image / Change image or video ›     ┘
+//   Preview ›
 //
 // The custom phone shows the real bake (small), redone as a slider moves; the backdrop behind
 // the app is baked again once the slider is let go. An animated picture's phone stays on its
@@ -296,7 +296,7 @@ class _WallpaperSectionState extends ConsumerState<WallpaperSection> {
 /// The blur / tone rows: [SettingsSliderTile] with its defaults (5% steps, read as a percent).
 typedef WallpaperSliderRow = SettingsSliderTile;
 
-/// 默认 and 自定义 as two small phones, centred as a pair: the launch screen card's geometry
+/// Default and Custom as two small phones, centred as a pair: the launch screen card's geometry
 /// ([LaunchScreenPicker]'s ring, radius and shape).
 class WallpaperPicker extends StatelessWidget {
   const WallpaperPicker({

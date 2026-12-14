@@ -1,4 +1,4 @@
-// Reads back, once per source, the turns from before 过去一年的对话 began
+// Reads back, once per source, the turns from before Chats from the past year began
 // counting (talk_days_state.dart): the tavern's own records, the companion
 // room's, and the chats each host keeps — the person's own prompts, not the
 // context the app adds, and in a fork only those after it split off. It runs

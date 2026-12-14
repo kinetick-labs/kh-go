@@ -13,7 +13,7 @@ import 'liquid_engine.dart';
 import 'liquid_style.dart';
 import 'liquid_transition.dart';
 
-/// 液态组:组里的 [LiquidItem] 碰到一起会像液体一样融合、分开,文字和图标照常清晰。
+/// Liquid group: [LiquidItem]s in the group merge and separate like liquid when they touch, while text and icons stay clear as usual.
 ///
 /// The liquid is one silhouette painted behind [child]: every [LiquidItem]
 /// below contributes a rounded rect (or a moving body with a tail, or a bowed

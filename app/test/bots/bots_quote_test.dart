@@ -64,15 +64,15 @@ void main() {
       final word = paragraph.getBoxesForSelection(const TextSelection(baseOffset: 6, extentOffset: 11)).single;
       await tester.longPressAt(paragraph.localToGlobal(word.toRect().center));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('引用'));
+      await tester.tap(find.text('Quote'));
       await tester.pumpAndSettle();
       expect(tester.widget<QuoteChip>(find.byType(QuoteChip)).quote, 'bravo');
 
-      await tester.enterText(find.byType(TextField), '请解释');
+      await tester.enterText(find.byType(TextField), 'Please explain');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await tester.pumpAndSettle();
-      expect(_sends(fake).single, {'sessionId': room ? 'r1' : 'b2', 'text': '> bravo\n\n请解释'});
+      expect(_sends(fake).single, {'sessionId': room ? 'r1' : 'b2', 'text': '> bravo\n\nPlease explain'});
       expect(find.byType(QuoteChip), findsNothing);
     }, variant: TargetPlatformVariant.only(TargetPlatform.android));
   }
@@ -83,13 +83,13 @@ void main() {
     final fake = FakeDsBotTransport(team: sampleTeam(working: false))
       ..handlers['send'] = (_) => calls++ == 0 ? first.future : true;
     await _open(tester, fake);
-    _draft(tester, _bot).select('原话');
+    _draft(tester, _bot).select('Exact Words');
     final composer = _composer(tester);
-    composer.controller.text = '第一条';
+    composer.controller.text = 'First item';
     composer.onSend();
-    composer.controller.text = '第二条';
+    composer.controller.text = 'Second item';
     composer.onSend();
-    expect(_sends(fake).map((call) => call['text']), ['> 原话\n\n第一条', '第二条']);
+    expect(_sends(fake).map((call) => call['text']), ['> Original words\n\nFirst item', 'Second item']);
 
     first.completeError(StateError('first send rejected'));
     await tester.pumpAndSettle();
@@ -102,20 +102,20 @@ void main() {
     final fake = FakeDsBotTransport(team: sampleTeam(working: false))..handlers['send'] = (_) => pending.future;
     await _open(tester, fake, room: true);
     // Exactly 1,200 visible characters; escaping @ must not cut off the tail.
-    final padding = '文' * 1192;
-    final passage = '@所有人 $padding 原话';
+    final padding = 'text' * 1192;
+    final passage = '@everyone $padding original wording';
     _draft(tester, _room).select(passage);
     final composer = _composer(tester);
-    composer.controller.text = '@Writer 这是什么意思？';
+    composer.controller.text = '@Writer What does this mean?';
     composer.onSend();
-    expect(_sends(fake).single['text'], '> @\u2060所有人 $padding 原话\n\n@Writer 这是什么意思？');
+    expect(_sends(fake).single['text'], '> @\u2060everyone $padding original text\n\n@Writer What does this mean?');
     await tester.pumpAndSettle();
     expect(find.byType(QuoteChip), findsNothing);
 
     pending.completeError(StateError('send rejected'));
     await tester.pumpAndSettle();
     expect(tester.widget<QuoteChip>(find.byType(QuoteChip)).quote, passage);
-    expect(_composer(tester).controller.text, '@Writer 这是什么意思？');
+    expect(_composer(tester).controller.text, '@Writer What does this mean?');
   });
 
   test('a rejected send cannot replace a quote picked or cleared in the meantime', () {
@@ -123,11 +123,11 @@ void main() {
     addTearDown(container.dispose);
     final provider = botDraftQuoteProvider(_bot);
     final draft = container.read(provider.notifier);
-    draft.select('同一段');
+    draft.select('Same paragraph');
     final first = draft.take();
-    draft.select('同一段');
+    draft.select('Same paragraph');
     expect(draft.restore(first), isFalse);
-    expect(container.read(provider), '同一段');
+    expect(container.read(provider), 'Same paragraph');
     final second = draft.take();
     draft.clear();
     expect(draft.restore(second), isFalse);
@@ -138,8 +138,8 @@ void main() {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final local = botDraftQuoteProvider(_bot);
-    container.read(local.notifier).select('片段');
-    expect(container.read(local), '片段');
+    container.read(local.notifier).select('Snippet');
+    expect(container.read(local), 'Snippet');
     expect(container.read(botDraftQuoteProvider((host: HostRef.local, botId: null, roomId: 'b2'))), isNull);
     expect(container.read(botDraftQuoteProvider((host: const HostRef.ssh('next'), botId: 'b2', roomId: null))), isNull);
   });

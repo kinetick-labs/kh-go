@@ -24,7 +24,7 @@ class SpeechGateTest {
         // A short pause inside the sentence does not end it.
         assertEquals(emptyList<Edge>(), g.feed(-62.0, 20))
         assertEquals(emptyList<Edge>(), g.feed(-30.0, 10))
-        // A second of quiet does (适中).
+        // A second of quiet does (moderate).
         assertEquals(emptyList<Edge>(), g.feed(-62.0, 49))
         assertEquals(listOf(Edge.END), g.feed(-62.0, 1))
     }

@@ -123,7 +123,7 @@ void main() {
         expect(find.text('1.0.2 (42)'), findsOneWidget);
         expect(find.byKey(const ValueKey('settings-star')), findsOneWidget);
 
-        final authorHeading = find.text(english ? 'Original author of KH Go' : 'KH Go 原作者');
+        final authorHeading = find.text(english ? 'Original author of KH Go' : 'Original author of KH Go');
         await scrollIntoView(tester, authorHeading);
         expect(authorHeading, findsOneWidget);
         expect(find.text('ccch1mneyyy'), findsOneWidget);
@@ -131,10 +131,10 @@ void main() {
         expect(find.text('ccchimneyyy'), findsOneWidget);
         expect(find.text('@cccch1mneyyyy'), findsOneWidget);
         expect(find.text('@ccch1mneyyy'), findsOneWidget);
-        expect(find.text(english ? 'Personal website' : '个人网站'), findsOneWidget);
-        expect(find.text(english ? 'Bilibili profile' : 'B站主页'), findsOneWidget);
-        expect(find.text(english ? 'X profile' : 'X 主页'), findsOneWidget);
-        expect(find.text(english ? 'GitHub profile' : 'GitHub 主页'), findsOneWidget);
+        expect(find.text(english ? 'Personal website' : 'Personal website'), findsOneWidget);
+        expect(find.text(english ? 'Bilibili profile' : 'Bilibili profile'), findsOneWidget);
+        expect(find.text(english ? 'X profile' : 'X profile'), findsOneWidget);
+        expect(find.text(english ? 'GitHub profile' : 'GitHub homepage'), findsOneWidget);
 
         for (final (key, _) in _profiles) {
           final row = find.byKey(ValueKey(key));
@@ -144,7 +144,7 @@ void main() {
           expect(tester.takeException(), isNull, reason: 'No overflow at $key');
         }
         final disclaimer = find.text(
-          english ? 'Built on DeepSeek Harness · Unofficial DeepSeek app' : '基于 DeepSeek Harness 构建 · 非 DeepSeek 官方应用',
+          english ? 'Built on KH Go · Unofficial DeepSeek app' : 'Built on KH Go · Not an official DeepSeek app',
         );
         await scrollIntoView(tester, disclaimer);
         expect(disclaimer.hitTestable(), findsOneWidget);
@@ -180,7 +180,7 @@ void main() {
     await pump(tester);
     await tap(tester, 'about-author-bilibili');
     expect(clipboard, 'https://b23.tv/9WBns6Y');
-    expect(find.text('没能打开浏览器，网址已复制'), findsOneWidget);
+    expect(find.text('Could not open the browser; URL copied'), findsOneWidget);
     expect(store.writes, isEmpty);
   });
 
@@ -224,10 +224,10 @@ void main() {
       await tester.tap(authorRow);
       await tester.pump(const Duration(milliseconds: 80));
     }
-    expect(find.text('再敲 6 下'), findsOneWidget);
+    expect(find.text('Tap 6 more times'), findsOneWidget);
     await tester.pump(easterEggKnockWindow + const Duration(milliseconds: 50));
     await tester.pumpAndSettle();
-    expect(find.text('再敲 6 下'), findsNothing);
+    expect(find.text('Tap 6 more times'), findsNothing);
     expect(find.byKey(const ValueKey('easter-egg-ticket-dialog')), findsNothing);
 
     // Ten rapid knocks open the Deep-Sea Boarding Pass dialog.
@@ -237,15 +237,15 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('easter-egg-ticket-dialog')), findsOneWidget);
-    expect(find.text('你敲开了烟囱底下的暗门'), findsOneWidget);
+    expect(find.text('You knocked open the hidden door under the chimney'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     // Transition from boarding pass to frosted-glass keepsake cabinet.
     await tester.tap(find.byKey(const ValueKey('easter-egg-open-cabinet')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('easter-egg-cabinet-sheet')), findsOneWidget);
-    expect(find.text('敲烟囱的人'), findsOneWidget);
-    expect(find.text('远海造访者'), findsOneWidget);
+    expect(find.text('The Chimney Sweeper'), findsOneWidget);
+    expect(find.text('Visitor from the Distant Sea'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     // Close sheet; author row now wears the keepsake pill and opens cabinet in 1 tap.
@@ -260,7 +260,7 @@ void main() {
     await tester.tap(authorRow);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('easter-egg-cabinet-sheet')), findsOneWidget);
-    expect(find.text('造访过 chimneys.ai 海岸，或连接过远方主机'), findsOneWidget);
+    expect(find.text('Visited the chimneys.ai coast, or connected to a distant host'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -331,7 +331,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Unlit Whale Island miniature card sits at the top of AboutPage; tap to open 360° stage.
-    expect(find.text('鲸屿 · 专属 3D 小屋'), findsOneWidget);
+    expect(find.text('Whale Isle · Exclusive 3D cottage'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('stargazer-plaque-card')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('whale-island-stage-sheet')), findsOneWidget);
@@ -340,22 +340,22 @@ void main() {
     // 1st check returns 404 (not starred yet) -> honest prompt, no island claimed.
     await tester.tap(find.byKey(const ValueKey('stargazer-verify-primary')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('还没在仓库看到你的星星'), findsOneWidget);
+    expect(find.textContaining('Have not seen your star in the repository yet'), findsOneWidget);
     expect(find.byKey(const ValueKey('stargazer-certificate-plate')), findsNothing);
 
-    // User stars the repo, then taps "点好啦，再验一次" -> 204 verifies & claims NO. 00042!
+    // User stars the repo, then taps "Okay, verify again" -> 204 verifies & claims NO. 00042!
     repoStarred = true;
     await tester.tap(find.byKey(const ValueKey('stargazer-verify-primary')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('stargazer-certificate-plate')), findsOneWidget);
-    expect(find.textContaining('第 42 号鲸屿 · @flyingfish_dev'), findsOneWidget);
+    expect(find.textContaining('Whale Isle No. 42 · @flyingfish_dev'), findsOneWidget);
     expect(store.writes.last.finished, isTrue);
 
     // Close stage -> the AboutPage row now carries the island number.
     await tester.tap(find.byKey(const ValueKey('whale-island-stage-close')));
     await tester.pumpAndSettle();
-    expect(find.text('第 42 号鲸屿'), findsNothing);
-    expect(find.text('第 42 号鲸屿 · 进入 360° 盒庭'), findsOneWidget);
+    expect(find.text('Whale Island No. 42'), findsNothing);
+    expect(find.text('Whale Isle No. 42 · Enter the 360° Box Courtyard'), findsOneWidget);
     expect(find.byKey(const ValueKey('whale-island-scarcity-badge')), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -391,7 +391,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('whale-island-scarcity-badge')), findsOneWidget);
-    expect(find.text('42 位观星者已入驻 · 下一顺号 NO. 00043'), findsOneWidget);
+    expect(find.text('42 stargazers have joined · next number NO. 00043'), findsOneWidget);
     expect(find.byKey(const ValueKey('whale-island-card-star-cta')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -424,8 +424,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('settings-whale-island-banner')), findsOneWidget);
-    expect(find.text('鲸屿 · 专属 3D 小屋'), findsOneWidget);
-    expect(find.text('点 Star 领取'), findsOneWidget);
+    expect(find.text('Whale Isle · Exclusive 3D cottage'), findsOneWidget);
+    expect(find.text('Click Star to claim'), findsOneWidget);
 
     // Tapping banner opens the 360° stage directly.
     await tester.tap(find.byKey(const ValueKey('settings-whale-island-banner')));
@@ -493,8 +493,8 @@ void main() {
 
     expect(find.byKey(const ValueKey('star-whale-island-preview')), findsOneWidget);
     expect(find.byKey(const ValueKey('star-whale-island-preview-btn')), findsOneWidget);
-    expect(find.text('点亮 Star，领走你的全球唯一 3D 小屋'), findsOneWidget);
-    expect(find.text('先逛 3D 小屋'), findsOneWidget);
+    expect(find.text('Light up a Star and claim your globally unique 3D house'), findsOneWidget);
+    expect(find.text('Tour the 3D cabin first'), findsOneWidget);
 
     // Tapping the invite preview card opens the 360° stage above the dialog.
     await tester.tap(find.byKey(const ValueKey('star-whale-island-preview')));

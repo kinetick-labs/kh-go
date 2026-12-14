@@ -1,4 +1,4 @@
-// 模型渠道 list and 渠道详情: what each state shows, where taps go, delete
+// Model channels list and Channel details: what each state shows, where taps go, delete
 // with confirmation, the connection test, and measured row geometry.
 
 import 'package:dsh_app/l10n/l10n.dart';
@@ -33,41 +33,41 @@ Future<void> _pump(WidgetTester tester, Widget home, List<Override> overrides) a
 }
 
 void main() {
-  testWidgets('the settings hub has a 模型 row in AI', (tester) async {
+  testWidgets('the settings hub has a Models row in AI', (tester) async {
     await _pump(tester, const SettingsScreen(), providerOverrides(sampleBackend()));
-    await tester.scrollUntilVisible(find.text('模型'), 200);
+    await tester.scrollUntilVisible(find.text('Models'), 200);
     await settle(tester);
-    final group = find.ancestor(of: find.text('模型'), matching: find.byType(Column));
-    expect(find.descendant(of: group, matching: find.text('权限')), findsWidgets);
-    await tester.tap(find.text('模型'));
+    final group = find.ancestor(of: find.text('Models'), matching: find.byType(Column));
+    expect(find.descendant(of: group, matching: find.text('Permissions')), findsWidgets);
+    await tester.tap(find.text('Models'));
     await settle(tester);
     expect(find.byType(ProvidersPage), findsOneWidget);
   });
 
   group('list', () {
-    testWidgets('defaults first, then DeepSeek and each provider with its state, then 添加渠道', (tester) async {
+    testWidgets('defaults first, then DeepSeek and each provider with its state, then Add provider', (tester) async {
       await _pump(tester, const ProvidersPage(), providerOverrides(sampleBackend(), account: signedInAccount));
-      expect(find.text('4 个渠道 · 2 个可用'), findsOneWidget);
-      expect(find.textContaining('新渠道的模型'), findsNothing);
-      expect(find.text('账号 · 雾蓝'), findsOneWidget);
-      expect(find.text('OpenAI 兼容 · 3 个模型'), findsOneWidget);
-      expect(find.text('缺少 API Key'), findsOneWidget);
-      expect(find.text('配置有误'), findsOneWidget);
+      expect(find.text('4 providers · 2 available'), findsOneWidget);
+      expect(find.textContaining('Models for the new provider'), findsNothing);
+      expect(find.text('Account · Fog Blue'), findsOneWidget);
+      expect(find.text('OpenAI compatible · 3 models'), findsOneWidget);
+      expect(find.text('Missing API Key'), findsOneWidget);
+      expect(find.text('Configuration error'), findsOneWidget);
       final dots = tester.widgetList<AnimatedStatusDot>(find.byType(AnimatedStatusDot)).map((d) => d.tone).toList();
       expect(dots, [StatusTone.ok, StatusTone.ok, StatusTone.warn, StatusTone.error]);
       final titles = [
         for (final row in tester.widgetList<ListPageRow>(find.byType(ListPageRow)))
           row.title ?? row.spot?.title(appL10n),
       ];
-      expect(titles, [appL10n.viewModelSelect, 'DeepSeek', 'My Gateway', 'Claude 中转', '家里的 vLLM', '添加渠道']);
+      expect(titles, [appL10n.viewModelSelect, 'DeepSeek', 'My Gateway', 'Claude relay', 'Home vLLM', 'Add provider']);
 
-      await tester.tap(find.text('Claude 中转'));
+      await tester.tap(find.text('Claude relay'));
       await settle(tester);
       expect(find.byType(ProviderDetailPage), findsOneWidget);
-      expect(find.text('未设置'), findsWidgets);
-      await tester.tap(find.byTooltip('返回'));
+      expect(find.text('Not set'), findsWidgets);
+      await tester.tap(find.byTooltip('Back'));
       await settle(tester);
-      await tester.tap(find.text('添加渠道'));
+      await tester.tap(find.text('Add provider'));
       await settle(tester);
       expect(find.byType(ProviderFormPage), findsOneWidget);
     });
@@ -88,22 +88,22 @@ void main() {
           ),
         ),
       ]);
-      expect(find.text('电脑 · SSH · 4 个渠道 · 2 个可用'), findsOneWidget);
-      expect(find.text('已配置'), findsOneWidget);
+      expect(find.text('Computer · SSH · 4 providers · 2 available'), findsOneWidget);
+      expect(find.text('Configured'), findsOneWidget);
       expect(tester.widget<ListPageRow>(find.widgetWithText(ListPageRow, 'DeepSeek')).onTap, isNull);
     });
 
     testWidgets('not connected, unsupported, read-only', (tester) async {
       await _pump(tester, const ProvidersPage(), providerOverrides(null));
-      expect(find.text('没有连上引擎'), findsOneWidget);
+      expect(find.text('Not connected to the engine'), findsOneWidget);
       expect(find.text('DeepSeek'), findsWidgets, reason: 'the app-side DeepSeek row still shows');
 
       await _pump(tester, const ProvidersPage(), providerOverrides(FakeProviderBackend(supported: false)));
-      expect(find.text('这台主机不支持自定义渠道'), findsOneWidget);
+      expect(find.text('This host does not support custom providers'), findsOneWidget);
 
       await _pump(tester, const ProvidersPage(), providerOverrides(FakeProviderBackend(writable: false)));
-      expect(tester.widget<ListPageRow>(find.widgetWithText(ListPageRow, '添加渠道')).onTap, isNull);
-      expect(find.text('引擎设置是只读的，无法添加'), findsOneWidget);
+      expect(tester.widget<ListPageRow>(find.widgetWithText(ListPageRow, 'Add provider')).onTap, isNull);
+      expect(find.text('Engine settings are read-only; cannot add'), findsOneWidget);
     });
 
     testWidgets('geometry: both cards on one column, rows 52 / 64, dots aligned', (tester) async {
@@ -133,7 +133,7 @@ void main() {
       for (final dot in dots.skip(1)) {
         expect(dot.right, moreOrLessEquals(dots.first.right, epsilon: 0.6));
       }
-      // Every row leads with a 32 monogram tile 16 in; 「添加渠道」's glyph
+      // Every row leads with a 32 monogram tile 16 in; the 'Add channel' glyph
       // shares the tiles' centre line.
       final tiles = [for (final e in find.byType(Monogram).evaluate()) tester.getRect(find.byWidget(e.widget))];
       expect(tiles, hasLength(4));
@@ -142,12 +142,12 @@ void main() {
         expect(tile.left - cards.first.left, moreOrLessEquals(16, epsilon: 0.6));
       }
       final add = tester.getRect(
-        find.descendant(of: find.widgetWithText(ListPageRow, '添加渠道'), matching: find.byType(Icon)).first,
+        find.descendant(of: find.widgetWithText(ListPageRow, 'Add provider'), matching: find.byType(Icon)).first,
       );
       expect(add.center.dx, moreOrLessEquals(tiles.first.center.dx, epsilon: 0.6));
       expect(
         [for (final e in find.byType(Monogram).evaluate()) Monogram.letterOf((e.widget as Monogram).name)],
-        ['D', 'M', 'C', '家'],
+        ['D', 'M', 'C', 'Home'],
       );
     });
   });
@@ -156,18 +156,18 @@ void main() {
     testWidgets('test connection: listed count, or the reason in Chinese', (tester) async {
       final backend = sampleBackend()..discoverResult = discovered;
       await _pump(tester, const ProviderDetailPage(providerId: 'custom-mygw'), providerOverrides(backend));
-      expect(find.text('可用 · gw.example.com'), findsOneWidget);
-      await tester.tap(find.text('测试连接'));
+      expect(find.text('Available · gw.example.com'), findsOneWidget);
+      await tester.tap(find.text('Test connection'));
       await settle(tester);
-      expect(find.text('连接正常 · 列出 3 个模型'), findsOneWidget);
+      expect(find.text('Connection OK · listed 3 models'), findsOneWidget);
 
       backend.discoverError = DshRemoteException(
         'gateway/internal',
         'could not reach https://gw.example.com/v1/models',
       );
-      await tester.tap(find.text('测试连接'));
+      await tester.tap(find.text('Test connection'));
       await settle(tester);
-      expect(find.text('连不上这个地址，检查 Base URL 和网络'), findsOneWidget);
+      expect(find.text('Cannot reach this address; check the Base URL and network'), findsOneWidget);
     });
 
     testWidgets('delete asks first, then removes the route and its key', (tester) async {
@@ -178,18 +178,18 @@ void main() {
         const ProviderDetailPage(providerId: 'custom-mygw'),
         providerOverrides(backend, vault: vault),
       );
-      await tester.ensureVisible(find.text('删除渠道'));
+      await tester.ensureVisible(find.text('Delete provider'));
       await tester.pump();
-      await tester.tap(find.text('删除渠道'));
+      await tester.tap(find.text('Delete provider'));
       await settle(tester);
-      expect(find.text('删除「My Gateway」？'), findsOneWidget);
-      await tester.tap(find.text('取消'));
+      expect(find.text('Delete My Gateway?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
       await settle(tester);
       expect(backend.callNames, isNot(contains('remove')));
 
-      await tester.tap(find.text('删除渠道'));
+      await tester.tap(find.text('Delete provider'));
       await settle(tester);
-      await tester.tap(find.widgetWithText(FilledButton, '删除'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await settle(tester);
       expect(backend.callNames.where((c) => c != 'read'), ['remove', 'clearKey']);
       expect(vault.data, isEmpty);
@@ -205,8 +205,8 @@ void main() {
           ),
         ),
       );
-      expect(find.byTooltip('编辑'), findsNothing);
-      expect(find.text('该渠道在网页版配置，此处仅支持查看和删除'), findsOneWidget);
+      expect(find.byTooltip('Edit'), findsNothing);
+      expect(find.text('This provider is configured in the web version; only viewing and deletion are supported here'), findsOneWidget);
     });
 
     testWidgets('missing key offers one primary edit action only when writable', (tester) async {
@@ -215,14 +215,14 @@ void main() {
         const ProviderDetailPage(providerId: 'custom-claude-relay'),
         providerOverrides(sampleBackend()),
       );
-      expect(find.widgetWithText(FilledButton, '填写 API Key'), findsOneWidget);
-      final primary = tester.getRect(find.widgetWithText(FilledButton, '填写 API Key'));
+      expect(find.widgetWithText(FilledButton, 'Enter API Key'), findsOneWidget);
+      final primary = tester.getRect(find.widgetWithText(FilledButton, 'Enter API Key'));
       // The theme's primary-button height, like every other primary action.
       final theme = Theme.of(tester.element(find.byType(ProviderDetailPage)));
       expect(primary.height, theme.filledButtonTheme.style!.minimumSize!.resolve({})!.height);
       expect(primary.left, 16);
       expect(primary.right, 390 - 16);
-      await tester.tap(find.text('填写 API Key'));
+      await tester.tap(find.text('Enter API Key'));
       await settle(tester);
       expect(find.byType(ProviderFormPage), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -233,7 +233,7 @@ void main() {
       );
       expect(find.byType(ProviderDetailPage), findsOneWidget);
       expect(find.byType(ProviderFormPage), findsNothing);
-      expect(find.text('填写 API Key'), findsNothing);
+      expect(find.text('Enter API Key'), findsNothing);
     });
 
     testWidgets('read failures are distinct from offline', (tester) async {
@@ -241,9 +241,9 @@ void main() {
         ...providerOverrides(sampleBackend()),
         customProvidersProvider.overrideWith((ref) async => throw StateError('raw-secret')),
       ]);
-      expect(find.text('没能读取渠道'), findsOneWidget);
-      expect(find.text('没有连上引擎'), findsNothing);
-      expect(find.text('重试'), findsOneWidget);
+      expect(find.text('Could not read providers'), findsOneWidget);
+      expect(find.text('Not connected to the engine'), findsNothing);
+      expect(find.text('Retry'), findsOneWidget);
       expect(find.textContaining('raw-secret'), findsNothing);
     });
 
@@ -259,10 +259,10 @@ void main() {
         ),
       );
       await settle(tester);
-      await tester.ensureVisible(find.text('删除渠道'));
-      await tester.tap(find.text('删除渠道'));
+      await tester.ensureVisible(find.text('Delete provider'));
+      await tester.tap(find.text('Delete provider'));
       await settle(tester);
-      final finder = find.widgetWithText(FilledButton, '删除');
+      final finder = find.widgetWithText(FilledButton, 'Delete');
       final button = tester.widget<FilledButton>(finder);
       final colors = DshColors.of(tester.element(finder));
       expect(button.style!.backgroundColor!.resolve({}), colors.danger);
@@ -271,7 +271,7 @@ void main() {
 
     testWidgets('a provider that disappeared says so', (tester) async {
       await _pump(tester, const ProviderDetailPage(providerId: 'custom-gone'), providerOverrides(sampleBackend()));
-      expect(find.text('这个渠道已不在'), findsOneWidget);
+      expect(find.text('This provider is no longer present'), findsOneWidget);
     });
 
     testWidgets('geometry: the two hero figures share the width', (tester) async {

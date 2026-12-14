@@ -192,7 +192,7 @@ test('a routed proxy resolves the origin; the public fetch provider does not res
   assert.equal(lookups, 0);
 });
 
-test('loopback bypass and no_proxy suffix rules continue to use DSH policy', async (t) => {
+test('loopback bypass and no_proxy suffix rules continue to use KH Go policy', async (t) => {
   let proxyRequests = 0;
   const proxy = await serve(t, (_q, r) => { proxyRequests++; r.end('proxy'); });
   const local = await serve(t, (_q, r) => r.end('local'));
@@ -241,7 +241,7 @@ test('native WebSocket without custom options works through the installed policy
 });
 
 test('the locked EventSource package consumes the injected native fetch as SSE', async (t) => {
-  const { url } = await serve(t, (_q, r) => { r.writeHead(200, { 'content-type': 'text/event-stream' }); r.write('data: 事件\n\n'); });
+  const { url } = await serve(t, (_q, r) => { r.writeHead(200, { 'content-type': 'text/event-stream' }); r.write('data: event\n\n'); });
   await policy(t);
   const source = new EventSource(url, { fetch });
   t.after(() => source.close());
@@ -249,7 +249,7 @@ test('the locked EventSource package consumes the injected native fetch as SSE',
     source.addEventListener('message', (event) => resolve(event.data), { once: true });
     source.addEventListener('error', reject, { once: true });
   });
-  assert.equal(data, '事件');
+  assert.equal(data, 'Event');
   source.close();
 });
 
@@ -286,10 +286,10 @@ test.after(async () => { await network.dispatcher.destroy(); });
 test('locked Undici query options reach the server through the installed platform dispatcher', async (t) => {
   const { url } = await serve(t, (q, r) => r.end(q.url));
   await policy(t);
-  const query = { q: 'a b&中', tag: ['one', 'two'], empty: '', n: 2, enabled: false };
+  const query = { q: 'a b&Chinese', tag: ['one', 'two'], empty: '', n: 2, enabled: false };
   const response = await undici.request(url, { path: '/search', query });
   assert.equal(await response.body.text(), '/search?q=a%20b%26%E4%B8%AD&tag=one&tag=two&empty=&n=2&enabled=false');
-  assert.deepEqual(query, { q: 'a b&中', tag: ['one', 'two'], empty: '', n: 2, enabled: false });
+  assert.deepEqual(query, { q: 'a b&Chinese', tag: ['one', 'two'], empty: '', n: 2, enabled: false });
 });
 
 test('locked Undici query conflicts reject before sending and leave the dispatcher usable', async (t) => {

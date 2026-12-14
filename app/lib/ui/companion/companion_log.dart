@@ -1,5 +1,5 @@
-// 伙伴小屋's backlog: everything said in this room, read like the log of a visual
-// novel. Her lines carry her name, the person's carry 你, and in full mode what
+// Companion Cabin's backlog: everything said in this room, read like the log of a visual
+// novel. Her lines carry her name, the person's carry You, and in full mode what
 // she did on the host shows as quiet narration between them, a run of it folded
 // to one line. Newest at the bottom; scrolling up reads back, and in full mode
 // reaching the top fetches what came before.
@@ -134,7 +134,7 @@ class CompanionLogEntry {
   /// More than words: drawn as the chat draws it.
   bool get rich => messageId != null && _looksRich(text);
 
-  /// Something to look at (the log's 图片和文件).
+  /// Something to look at (the log's images and files).
   bool get media => files != null || tool != null || (messageId != null && text.contains('!['));
 
   // Two entries are the same when they read the same.
@@ -392,8 +392,8 @@ class CompanionLog extends StatefulWidget {
 
   final List<CompanionLogEntry> entries;
 
-  /// The veil over the stage, top to bottom; null: 伙伴小屋's night blue.
-  /// A page with its own look (the tavern's 视觉小说) passes its colours.
+  /// The veil over the stage, top to bottom; null: Companion Cottage's night blue.
+  /// A page with its own look (the tavern's visual novel) passes its colours.
   final List<Color>? scrim;
 
   /// The speakers' name colours.
@@ -1821,7 +1821,7 @@ class _LogLine extends StatelessWidget {
       return Padding(
         padding: EdgeInsets.only(top: gap),
         child: Semantics(
-          label: '$who：${entry.text}',
+          label: '$who: ${entry.text}',
           excludeSemantics: !entry.rich,
           child: Column(
             crossAxisAlignment: her ? CrossAxisAlignment.start : CrossAxisAlignment.end,
@@ -1870,7 +1870,7 @@ class _LogLine extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(top: gap),
       child: Semantics(
-        label: '$who：${entry.text}',
+        label: '$who: ${entry.text}',
         excludeSemantics: !entry.rich,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

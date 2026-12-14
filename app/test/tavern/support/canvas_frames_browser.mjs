@@ -11,8 +11,8 @@ import { pathToFileURL } from 'node:url';
 function engine() {
   window.mounts = [];
   window.rows = Array.from({ length: 5 }, (_, i) => ({
-    messageId: i, ref: { chatId: 'c', nodeId: 'n' + i }, role: 'assistant', name: '角色',
-    message: '正文' + i, data: { stat_data: { value: i } },
+    messageId: i, ref: { chatId: 'c', nodeId: 'n' + i }, role: 'assistant', name: 'Character',
+    message: 'Body' + i, data: { stat_data: { value: i } },
   }));
   window.DshTavern = { postMessage(raw) {
     const c = JSON.parse(raw);
@@ -23,7 +23,7 @@ function engine() {
 
 async function exercise(cards, tallCards) {
   const escape = (s) => s.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;');
-  const list = rows.map(({ ref }, i) => ({ mesid: i, node: ref.nodeId, name: '角色',
+  const list = rows.map(({ ref }, i) => ({ mesid: i, node: ref.nodeId, name: 'Character',
     html: '<template data-dsh-front>' + escape(cards[i % cards.length]) + '</template>' }));
   const wait = () => new Promise((resolve) => setTimeout(resolve, 10));
   async function until(fn) {
@@ -38,21 +38,21 @@ async function exercise(cards, tallCards) {
     for (const [i, f] of frames.entries()) {
       const w = f.contentWindow, id = i, part = i % 2;
       check(w.$('#mt-content')[0].ownerDocument === f.contentDocument, 'selector leaked ' + i);
-      check(w.$('#mt-content').text() === '正文' + id + '/' + id, 'spinner ' + i);
+      check(w.$('#mt-content').text() === 'Body' + id + '/' + id, 'spinner ' + i);
       check(w.$('#id-' + (part ? 22 : 9)).length === 1, 'missing local id ' + i);
       w.$(w.document).trigger('local-tap');
       check(w.taps === 1, 'listener leaked ' + i);
     }
     check(!document.getElementById('mt-content'), 'parent contains card ids');
     const retained = frames.slice(1);
-    dsh.render([{ ...list[0], name: '编辑' }, ...list.slice(1)]);
+    dsh.render([{ ...list[0], name: 'Edit' }, ...list.slice(1)]);
     await until(() => mounts.length === 6);
     dsh.render(list.slice(1));
     await wait();
     check(mounts.length === 6, 'unaffected frame restarted');
     check(retained.every((f) => f.isConnected && f.contentWindow.taps === 1), 'unaffected frame lost state');
     for (const [i, c] of tallCards.entries()) {
-      dsh.render([{ mesid: i, node: rows[i].ref.nodeId, name: '角色',
+      dsh.render([{ mesid: i, node: rows[i].ref.nodeId, name: 'Character',
         html: '<template data-dsh-front>' + escape(c) + '</template>' }]);
       await until(() => mounts.length === 7 + i);
       const f = document.querySelector('iframe[data-dsh-message]');

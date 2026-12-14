@@ -1,6 +1,6 @@
 # Native for free
 
-Six things in a DSH plugin already show natively in the dsh-go app, with no dsh-go-specific code (the sixth needs one function). Use them before reaching for [slots](slots.md).
+Six things in a KH Go plugin already show natively in the dsh-go app, with no dsh-go-specific code (the sixth needs one function). Use them before reaching for [slots](slots.md).
 
 | In your plugin | In the app | How native | Hosts |
 |---|---|---|---|
@@ -52,9 +52,9 @@ On a host with `@changfenhuang/dsh-genui`, the model writes genui's own JSON in 
 | `chart`, `table`, `keyvalue`, `list`, `steps`, `timeline`, `tabs`, `accordion`, `code`, `diff` | The matching native components |
 | `image` / `image-group` | `image` / a gallery (`data:` only) |
 | Buttons, forms and other interactive parts | One "Interactive part" tag |
-| `echart`, `svg`, `mermaid`, maps, scenes and the like | A "… · View in DSH Web" tag; a run of them folds into one |
+| `echart`, `svg`, `mermaid`, maps, scenes and the like | A "… · View in KH Go Web" tag; a run of them folds into one |
 
-The card is read-only: nothing to tap, nothing sent. A block with nothing to match is one line, "This block shows in DSH Web", with no resend. To have the app draw more of it, have your skill ask for the components in the left column.
+The card is read-only: nothing to tap, nothing sent. A block with nothing to match is one line, "This block shows in KH Go Web", with no resend. To have the app draw more of it, have your skill ask for the components in the left column.
 
 ## When you need slots
 

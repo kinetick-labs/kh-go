@@ -79,7 +79,7 @@ class PartialAggregateConditionsTest {
         assertEquals("Show password", show.formatted.elements.single().label)
         assertEquals("Hide password", hide.formatted.elements.single().label)
         assertEquals(ConditionCheck.Met, changed(show, hide))
-        assertEquals(ConditionCheck.Met, changed(check(hint = "显示验证码"), check(hint = "隐藏验证码")))
+        assertEquals(ConditionCheck.Met, changed(check(hint = "Show verification code"), check(hint = "Hide verification code")))
     }
 
     @Test fun unusedInputKeywordsDoNotChangeAnAbsorbedChecksDisplayedText() {

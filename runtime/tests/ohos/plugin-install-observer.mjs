@@ -82,7 +82,7 @@ export async function apply(ctx, config) {
     assert.equal(result.stage, stage);
     assert.equal(result.target, target);
     assert.equal(result.error.code, 'operation-error');
-    assert.match(result.error.diagnostic, /OHOS_PLUGIN_INSTALL_UNAVAILABLE.*连接电脑/);
+    assert.match(result.error.diagnostic, /OHOS_PLUGIN_INSTALL_UNAVAILABLE.*connect to a computer/);
     assert.equal(result.packageResult, undefined);
   }
   try {
@@ -118,7 +118,7 @@ export async function apply(ctx, config) {
   check('installed registry origins unchanged', () => assert.deepEqual([...manager.installedFrom], installedFrom));
   check('no install or changed events', () => assert.deepEqual(events, []));
   const record = { status: violations.length === 0 ? 'PASS' : 'FAIL', entry, sha256,
-    scope: 'actual fixed DSH service and disposable profile filesystem; no method replacement; Linux not Ark/device/UI',
+    scope: 'actual fixed KH Go service and disposable profile filesystem; no method replacement; Linux not Ark/device/UI',
     actualServiceInstance: true, before, after, bundleBefore, bundleAfter,
     pendingBefore: pending, pendingAfter: manager.installs.size,
     calls, events, violations };

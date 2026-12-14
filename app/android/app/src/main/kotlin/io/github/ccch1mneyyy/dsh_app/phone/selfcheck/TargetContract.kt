@@ -9,8 +9,8 @@ internal object TargetContract {
     const val EDIT_ID = "phone_selfcheck_target_edit"
     const val PATTERN_ID = "phone_selfcheck_target_pattern"
     const val PHASE_ID = "phone_selfcheck_target_phase"
-    const val ASCII_TEXT = "DSH check 42"
-    const val ZH_TEXT = "自检通过四二"
+    const val ASCII_TEXT = "KH Go check 42"
+    const val ZH_TEXT = "Self-check passed 42"
     enum class Profile { C1, C2 }
     enum class FrameStage(val phase: Int) {
         CAPTURE(1), CONTINUITY_FIRST(2), CONTINUITY_SECOND(3), CONTINUITY_THIRD(4)

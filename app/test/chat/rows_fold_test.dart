@@ -85,14 +85,14 @@ void main() {
   group('a turn steered into while it ran', () {
     // turn/start 0, the opening prompt 1, a steer at 6, turn/end 12.
     final steered = <ChatItem>[
-      user(1, '这个 3D 模型怎么跑起来'),
-      assistant(2, '', reasoning: '先搜一下'),
+      user(1, 'How do I get this 3D model running'),
+      assistant(2, '', reasoning: 'Search first'),
       _tool(2, 'search', 'web_search'),
       _tool(4, 'fetch', 'web_fetch'),
-      user(6, '顺便看看它是什么模型'),
+      user(6, 'And see what model it is'),
       assistant(7, '', reasoning: 'The user now asks: What is this 3D model'),
       _tool(7, 'run'),
-      assistant(10, '是一个 glTF 模型。', reasoning: '整理一下'),
+      assistant(10, 'It is a glTF model.', reasoning: 'Tidy it up'),
     ];
 
     test('each piece folds; the answer and the footnote stay out', () {
@@ -105,17 +105,17 @@ void main() {
       expect(before.cut, 6);
       expect(before.key, 'tp0@6');
       expect(before.toolCalls, 2);
-      expect(turnProcessLabel(before), '已完成 · 2 次工具调用');
+      expect(turnProcessLabel(before), 'Done · 2 tool calls');
 
       final last = rows[3] as TurnProcessRow;
       expect(last.cut, isNull);
       expect(last.key, 'tp0', reason: 'the key the list settles and opens by');
       expect(last.toolCalls, 1);
       // The answer's own thinking went inside.
-      expect((last.rows.last as AssistantRow).item.reasoning, '整理一下');
+      expect((last.rows.last as AssistantRow).item.reasoning, 'Tidy it up');
 
       final answer = rows[4] as AssistantRow;
-      expect(answer.item.text, '是一个 glTF 模型。');
+      expect(answer.item.text, 'It is a glTF model.');
       expect(answer.item.reasoning, isEmpty);
       expect(answer.showActions, isTrue);
       expect(answer.footnote, same(turn));
@@ -128,14 +128,14 @@ void main() {
           user(1, 'q'),
           _tool(2, 'a'),
           _tool(3, 'b'),
-          user(4, '再加一个'),
-          assistant(5, '', reasoning: '加上'),
+          user(4, 'Add one more'),
+          assistant(5, '', reasoning: 'Add it'),
           _tool(5, 'c'),
-          user(7, '还有这个'),
+          user(7, 'And this one'),
           _tool(8, 'd'),
           _tool(9, 'e'),
           _tool(10, 'f'),
-          assistant(12, '都好了'),
+          assistant(12, 'All done'),
         ],
         turns: [_trace(0, 13)],
         foldTurns: true,
@@ -155,12 +155,12 @@ void main() {
       final rows = deriveRows(
         items: [
           user(1, 'q'),
-          assistant(2, '', reasoning: '先看看'),
+          assistant(2, '', reasoning: 'Take a look first'),
           _tool(2, 'a'),
-          assistant(4, '我先查一下文档。', reasoning: '要查文档'),
-          user(5, '查官方的'),
+          assistant(4, 'Let me check the docs first.', reasoning: 'Need the docs'),
+          user(5, 'Check the official ones'),
           _tool(6, 'b'),
-          assistant(8, '查到了。'),
+          assistant(8, 'Found them.'),
         ],
         turns: [_trace(0, 9)],
         foldTurns: true,
@@ -171,10 +171,10 @@ void main() {
       expect(before.key, 'tp0@5');
       expect(before.toolCalls, 1);
       expect(before.messages, 0, reason: 'the line kept outside is not inside');
-      expect((before.rows.last as AssistantRow).item.reasoning, '要查文档');
+      expect((before.rows.last as AssistantRow).item.reasoning, 'Need the docs');
 
       final said = rows[2] as AssistantRow;
-      expect(said.item.text, '我先查一下文档。');
+      expect(said.item.text, 'Let me check the docs first.');
       expect(said.item.reasoning, isEmpty);
       expect(said.showActions, isTrue);
       expect(said.footnote, isNull, reason: 'the turn goes on after it');
@@ -187,11 +187,11 @@ void main() {
       final rows = deriveRows(
         items: [
           user(1, 'q'),
-          assistant(2, '先跑一下测试。'),
+          assistant(2, 'Let me run the tests first.'),
           _tool(2, 'a'),
-          user(4, '跑完告诉我'),
+          user(4, 'Tell me when they finish'),
           _tool(5, 'b'),
-          assistant(7, '跑完了。'),
+          assistant(7, 'They finished.'),
         ],
         turns: [_trace(0, 8)],
         foldTurns: true,
@@ -199,13 +199,13 @@ void main() {
       expect(_types(rows), [UserRow, TurnProcessRow, UserRow, TurnProcessRow, AssistantRow]);
       final before = rows[1] as TurnProcessRow;
       expect(before.messages, 1);
-      expect(turnProcessLabel(before), '已完成 · 1 次工具调用 · 1 条消息');
+      expect(turnProcessLabel(before), 'Done · 1 tool call · 1 message');
       _expectSane(rows);
     });
 
     test('a piece that is only a short reply stays as it is', () {
       final rows = deriveRows(
-        items: [user(1, 'q'), assistant(2, '好的，马上。'), user(3, '快点'), _tool(4, 'a'), _tool(5, 'b'), assistant(7, '好了')],
+        items: [user(1, 'q'), assistant(2, 'Okay, right away.'), user(3, 'Hurry up'), _tool(4, 'a'), _tool(5, 'b'), assistant(7, 'Done')],
         turns: [_trace(0, 8)],
         foldTurns: true,
       );
@@ -241,9 +241,9 @@ void main() {
         items: [
           user(1, 'q'),
           _edit(2, 'e1', '/w/a.txt'),
-          user(4, '这个也改'),
+          user(4, 'Change this one too'),
           _edit(5, 'e2', '/w/b.txt'),
-          assistant(7, '两个都改好了'),
+          assistant(7, 'Both are changed'),
         ],
         turns: [_trace(0, 8)],
         foldTurns: true,
@@ -256,13 +256,13 @@ void main() {
   group('several turns between two user messages', () {
     // The prompt opens turn 0..5; an auto-triggered turn 6..11 follows.
     final items = <ChatItem>[
-      user(1, '跑一下'),
-      assistant(2, '', reasoning: '先跑'),
+      user(1, 'Run it'),
+      assistant(2, '', reasoning: 'Run first'),
       _edit(2, 'e1', '/w/a.txt'),
-      assistant(4, '第一轮完成。'),
+      assistant(4, 'First round done.'),
       _tool(7, 'job'),
       _tool(8, 'check'),
-      assistant(10, '后台任务也好了。', reasoning: '看结果'),
+      assistant(10, 'The background task is done too.', reasoning: 'See the result'),
     ];
 
     test('each turn folds its own process, with its own footnote', () {
@@ -287,7 +287,7 @@ void main() {
       expect([for (final a in answers) a.footnote?.startSeq], [0, 6]);
       final card = rows.indexWhere((r) => r is ChangeCardRow);
       expect(rows[card - 1], isA<AssistantRow>());
-      expect((rows[card - 1] as AssistantRow).item.text, '第一轮完成。');
+      expect((rows[card - 1] as AssistantRow).item.text, 'First round done.');
     });
 
     test('the finished turn folds while the next one runs', () {
@@ -381,14 +381,14 @@ void main() {
     }
 
     ev('turn/start', {'turn': 1});
-    prompt('这个 3D 模型怎么跑起来');
-    step(1, reasoning: '先搜一下', call: 'search');
+    prompt('How do I get this 3D model running');
+    step(1, reasoning: 'Search first', call: 'search');
     step(2, call: 'fetch');
     // The steer: picked up between two steps of the same turn.
-    prompt('顺便看看它是什么模型');
+    prompt('And see what model it is');
     ev('llm/retry', {'turn': 1, 'step': 3, 'retry': 1, 'maxRetries': 5, 'delayMs': 1000});
     step(3, reasoning: 'The user now asks: What is this 3D model', call: 'run');
-    step(4, reasoning: '整理一下', text: '是一个 glTF 模型。');
+    step(4, reasoning: 'Tidy it up', text: 'It is a glTF model.');
     ev('turn/end', {
       'turn': 1,
       'reason': {'kind': 'completed'},
@@ -413,7 +413,7 @@ void main() {
   });
 
   test('her conversation folds every call away, however the turn ended', () {
-    final items = <ChatItem>[user(1, '帮我看看'), _tool(2, 'look'), assistant(3, '看完啦。')];
+    final items = <ChatItem>[user(1, 'Take a look for me'), _tool(2, 'look'), assistant(3, 'All checked.')];
     final stopped = _trace(0, 4, reason: 'interrupted');
     final plain = deriveRows(items: items, turns: [stopped], foldTurns: true);
     expect(plain.whereType<ToolCallRow>(), hasLength(1), reason: 'an ordinary chat keeps a stopped turn open');

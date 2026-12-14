@@ -317,13 +317,13 @@ class SystemActions(private val app: Context) : SystemApi {
     override fun notify(title: String, text: String): SysResult {
         if (!nm.areNotificationsEnabled()) {
             // l10n:keep agent tool result
-            return SysResult(false, "DSH 没有通知权限，通知发不出去。请用户在系统设置里允许 DSH 发通知。")
+            return SysResult(false, "KH Go does not have notification permission, so notifications cannot be sent. Please have the user allow KH Go notifications in system settings.")
         }
         ensureChannel(CHANNEL_NOTIFY, AppStrings.get(app, R.string.phone_reminder_channel), NotificationManager.IMPORTANCE_DEFAULT)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             nm.getNotificationChannel(CHANNEL_NOTIFY)?.importance == NotificationManager.IMPORTANCE_NONE) {
             // l10n:keep agent tool result
-            return SysResult(false, "DSH 的「${AppStrings.get(app, R.string.phone_reminder_channel)}」通知渠道已关闭。请用户在系统设置中开启该渠道后再试。")
+            return SysResult(false, "KH Go's "${AppStrings.get(app, R.string.phone_reminder_channel)}" notification channel is turned off. Please have the user enable this channel in system settings and try again.")
         }
         val open = PendingIntent.getActivity(
             app, 0, Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -338,19 +338,19 @@ class SystemActions(private val app: Context) : SystemApi {
             .build()
         nm.notify(TAG, ids.incrementAndGet(), n)
         // l10n:keep agent tool result
-        return SysResult(true, "已发通知「${SafetyRules.quoteText(title, 30)}」。")
+        return SysResult(true, "Sent notification "${SafetyRules.quoteText(title, 30)}".")
     }
 
     override fun clipboardSet(text: String): SysResult {
         // l10n:keep agent tool result
-        if (text.length > 100_000) return SysResult(false, "内容太长（超过 10 万字）。")
+        if (text.length > 100_000) return SysResult(false, "Content too long (over 100,000 characters).")
         val ok = onMain {
             val cm = app.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText("DSH", text))
+            cm.setPrimaryClip(ClipData.newPlainText("KH Go", text))
             true
         } == true
         // l10n:keep agent tool result
-        return if (ok) SysResult(true, "已写入剪贴板（${text.length} 字）。") else SysResult(false, "写剪贴板失败。")
+        return if (ok) SysResult(true, "Written to clipboard (${text.length} characters).") else SysResult(false, "Failed to write clipboard.")
     }
 
     override fun clipboardGet(): SysResult {
@@ -362,19 +362,19 @@ class SystemActions(private val app: Context) : SystemApi {
         if (text.isNullOrEmpty()) {
             return if (visible || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
                 // l10n:keep agent tool result
-                SysResult(true, "剪贴板是空的。")
+                SysResult(true, "Clipboard is empty.")
             } else {
                 // l10n:keep agent tool result
-                SysResult(false, "读不到剪贴板：系统只允许前台应用读，DSH 不在前台。请用户切回 DSH 再说，或直接把内容发给你。")
+                SysResult(false, "Cannot read the clipboard: the system only allows foreground apps to read it, and KH Go is not in the foreground. Ask the user to switch back to KH Go and try again, or send you the content directly.")
             }
         }
         val limit = 20_000
         // Keep a complete surrogate pair out of the preview when it crosses the limit.
         val end = if (text.length > limit && text[limit - 1].isHighSurrogate() && text[limit].isLowSurrogate()) limit - 1 else limit
         // l10n:keep agent tool result
-        val shown = if (text.length > limit) text.take(end) + "\n…（后面还有 ${text.length - end} 字）" else text
+        val shown = if (text.length > limit) text.take(end) + "\n... (${text.length - end} more characters)" else text
         // l10n:keep agent tool result
-        return SysResult(true, "剪贴板内容：\n$shown")
+        return SysResult(true, "Clipboard content:\n$shown")
     }
 
     private fun <T> onMain(block: () -> T): T? {

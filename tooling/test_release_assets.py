@@ -126,7 +126,7 @@ class ReleaseBuildTest(unittest.TestCase):
             for value in (
                 r"C:\\Users\\用户\\u1234\\Android SDK",
                 r"C\:\\Users\\\u7528\u6237\\u1234\\Android SDK",
-                "C:/Users/用户/u1234/Android SDK",
+                "C:/Users/user/u1234/Android SDK",
             ):
                 expected = sdk if "\\" in value else value
                 with self.subTest(value=value):

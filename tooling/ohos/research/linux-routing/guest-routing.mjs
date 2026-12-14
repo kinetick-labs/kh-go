@@ -46,7 +46,7 @@ let shutdown;
 try {
   let result = await bash('disabled', "python3 -c 'print(1)'");
   check('with Linux off a routed command exits 127 and names the switch', result.exitCode === 127 &&
-    result.stderr === 'ERR_OHOS_LINUX_DISABLED: Linux 环境未开启：请在 设置 · 能力 · Linux 环境 中打开后重试。\n' && !control.status().ownerRetained, result);
+    result.stderr === 'ERR_OHOS_LINUX_DISABLED: Linux environment is not enabled: turn it on in Settings · Capabilities · Linux Environment and retry.\n' && !control.status().ownerRetained, result);
   check('the VM exports exactly this router\'s roots', JSON.stringify(control.exports.map(item => item.path)) === JSON.stringify([router.temporaryRoot, work]),
     { exports: control.exports });
 

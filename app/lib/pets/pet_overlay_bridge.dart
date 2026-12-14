@@ -30,7 +30,7 @@ final petOverlayBridgeProvider = Provider<void>((ref) {
   ref.watch(petOverlayActionBridgeProvider);
   // The status bar's live activity tells the same state in words.
   ref.watch(liveActivityBridgeProvider);
-  // 停止 on the iOS live activity is the pet's own stop, with its checks.
+  // Stop on the iOS live activity is the pet's own stop, with its checks.
   if (ref.read(operatingSystemProvider) == 'ios') {
     ref
         .read(notifyChannelProvider)
@@ -54,7 +54,7 @@ final petOverlayBridgeProvider = Provider<void>((ref) {
 });
 
 /// Keeps [petOverlayBridgeProvider] alive where it is mounted (the home
-/// shell, so the overlay is fed in both 原生 and 网页 modes). Draws nothing.
+/// shell, so the overlay is fed in both Native and Web modes). Draws nothing.
 class PetOverlayBridge extends ConsumerStatefulWidget {
   const PetOverlayBridge({super.key});
   @override

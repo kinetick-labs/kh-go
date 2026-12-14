@@ -38,8 +38,8 @@ void main() {
   test('a filled page keeps its data inside the data block', () {
     const file = '{"dshgo":2,"kind":"conversation",'
         '"name":"</script><script>alert(1)</script> __DSHGO_TITLE__ __DSHGO_DATA__","code":"x.y"}';
-    final html = conversationHtml(file, title: '<b>__DSHGO_DATA__ 标题 __DSHGO_TITLE__</b>');
-    expect(html, contains('<title>&lt;b&gt;__DSHGO_DATA__ 标题 __DSHGO_TITLE__&lt;/b&gt; · KH Go</title>'));
+    final html = conversationHtml(file, title: '<b>__DSHGO_DATA__ Title __DSHGO_TITLE__</b>');
+    expect(html, contains('<title>&lt;b&gt;__DSHGO_DATA__ Title __DSHGO_TITLE__&lt;/b&gt; · KH Go</title>'));
     final block = RegExp(
       r'<script type="application/json" id="dshgo-data">(.*?)</script>',
       dotAll: true,

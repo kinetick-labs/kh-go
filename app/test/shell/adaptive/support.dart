@@ -107,13 +107,13 @@ SessionSummary _session(String id, String title, DateTime at, {bool running = fa
 List<SessionSummary> sampleSessions() {
   final midnight = DateTime(sampleNow.year, sampleNow.month, sampleNow.day);
   return [
-    _session('s1', '修复登录重复提交', midnight.add(const Duration(seconds: 3)), running: true),
-    _session('s2', '给设置页加深色模式', midnight.add(const Duration(seconds: 2))),
-    _session('s3', '解释 proot 的 link2symlink', midnight.add(const Duration(seconds: 1))),
-    _session('s4', '重构 sessions_state 的刷新逻辑', midnight.subtract(const Duration(hours: 3))),
-    _session('s5', '写一个解析 tar.xz 的 Kotlin 工具', midnight.subtract(const Duration(hours: 9))),
-    _session('s6', 'DeepSeek API 计费怎么算', midnight.subtract(const Duration(days: 3))),
-    _session('s7', '把 README 翻译成英文', midnight.subtract(const Duration(days: 6))),
+    _session('s1', 'Fix duplicate login submission', midnight.add(const Duration(seconds: 3)), running: true),
+    _session('s2', 'Add dark mode to the settings page', midnight.add(const Duration(seconds: 2))),
+    _session('s3', 'Explain proot’s link2symlink', midnight.add(const Duration(seconds: 1))),
+    _session('s4', 'Refactor the refresh logic in sessions_state', midnight.subtract(const Duration(hours: 3))),
+    _session('s5', 'Write a Kotlin tool for parsing tar.xz', midnight.subtract(const Duration(hours: 9))),
+    _session('s6', 'How is DeepSeek API billing calculated', midnight.subtract(const Duration(days: 3))),
+    _session('s7', 'Translate the README into English', midnight.subtract(const Duration(days: 6))),
   ];
 }
 

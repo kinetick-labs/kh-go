@@ -17,8 +17,8 @@
 +		if (process.platform === "openharmony" || globalThis[Symbol.for("dsh.go.ohos.sim")] === true) {
 +			// A mutable current directory does not grant another Session's roots.
 +			const workspaceRoot = exec.agent === void 0 ? workdir : exec.agent.session?.header?.cwd;
-+			if (typeof workspaceRoot !== "string" || !isAbsolute(workspaceRoot)) throw Object.assign(new Error("EACCES: OHOS_SANDBOX_DENIED: 搜索缺少明确的会话工作区根"), { code: "EACCES" });
-+			if (typeof ctx.subprocess.prepare !== "function") throw Object.assign(new Error("鸿蒙搜索需要提供受限执行票据的 subprocess 后端"), { code: "ERR_OHOS_CONFINEMENT_UNAVAILABLE" });
++			if (typeof workspaceRoot !== "string" || !isAbsolute(workspaceRoot)) throw Object.assign(new Error("EACCES: OHOS_SANDBOX_DENIED: search lacks an explicit session workspace root"), { code: "EACCES" });
++			if (typeof ctx.subprocess.prepare !== "function") throw Object.assign(new Error("HarmonyOS search requires a subprocess backend that provides a restricted-execution ticket"), { code: "ERR_OHOS_CONFINEMENT_UNAVAILABLE" });
 +			const command = await ctx.subprocess.prepare([await resolveRgPath(), "--no-config", ...argv], { mode: "read-only", workspaceRoot }, exec.signal);
 +			handle = ctx.subprocess.spawn({ ...spec, argv: command });
 +		} else handle = await spawnRipgrep(ctx.subprocess, spec);
@@ -37,6 +37,6 @@
  			retirement: "The grep tool is no longer available. Its guidance no longer applies."
  		},
 -		description: `Search file contents with a ripgrep regular expression. Returns matching lines with line numbers, grouped by file. Returns up to ${caps.maxMatches} matches; a larger result reports where the complete match list was saved.`,
-+		description: `Search file contents with a ripgrep regular expression. Returns matching lines with line numbers, grouped by file. Returns up to ${caps.maxMatches} matches; a larger result reports where the complete match list was saved.` + (process.platform === "openharmony" || globalThis[Symbol.for("dsh.go.ohos.sim")] === true ? " 鸿蒙本机不读取全局 gitignore 或 core.excludesFile；外部排除和反向放行规则均不参与，结果可能与桌面不同。" : ""),
++		description: `Search file contents with a ripgrep regular expression. Returns matching lines with line numbers, grouped by file. Returns up to ${caps.maxMatches} matches; a larger result reports where the complete match list was saved.` + (process.platform === "openharmony" || globalThis[Symbol.for("dsh.go.ohos.sim")] === true ? " HarmonyOS on this device does not read the global gitignore or core.excludesFile; external excludes and reverse-allow rules are not involved, and results may differ from desktop." : ""),
  		parameters: {
  			pattern: {

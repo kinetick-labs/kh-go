@@ -101,34 +101,34 @@ Future<RestartBridge> installAndOfferRestart(
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.text('社区目录'));
+  await tester.tap(find.text('Community catalog'));
   await tester.pumpAndSettle();
   final container = ProviderScope.containerOf(tester.element(find.byType(PluginsScreen)));
   expect(container.read(localRuntimeProvider).status.phase, RuntimePhase.running);
   final card = find.widgetWithText(MarketCard, 'novel-writer');
   await tester.tap(find.descendant(of: card, matching: find.byType(PluginInstallButton)));
   await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(FilledButton, '安装到本机').last);
+  await tester.tap(find.widgetWithText(FilledButton, 'Install on this device').last);
   await tester.pumpAndSettle();
   expect(carrier.argsOf('pluginManager/installBundle'), hasLength(1));
-  expect(find.text('需要重启引擎'), findsOneWidget);
+  expect(find.text('Engine restart required'), findsOneWidget);
   expect(bridge.calls, isEmpty, reason: 'installation cannot restart without confirmation');
   return bridge;
 }
 
 Future<void> confirmRestart(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(FilledButton, '重启引擎'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Restart engine'));
   await tester.pumpAndSettle();
 }
 
-const restartFailureText = '未能重启内核，请查看引擎日志';
+const restartFailureText = 'Failed to restart the kernel; check the engine logs';
 
 void main() {
   setUpAll(loadTestFonts);
 
   testWidgets('declining the install restart leaves native runtime untouched', (tester) async {
     final bridge = await installAndOfferRestart(tester, RestartOutcome.success);
-    await tester.tap(find.text('稍后'));
+    await tester.tap(find.text('Later'));
     await tester.pumpAndSettle();
     expect(bridge.calls, isEmpty);
     expect(find.text(restartFailureText), findsNothing);
@@ -152,7 +152,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text(restartFailureText).hitTestable(), findsOneWidget);
       expect(find.widgetWithText(AlertDialog, restartFailureText), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, '关闭'));
+      await tester.tap(find.widgetWithText(TextButton, 'Close'));
       await tester.pumpAndSettle();
       expect(find.text(restartFailureText), findsNothing);
       expect(find.byType(BottomSheet), findsOneWidget, reason: 'only the failure dialog closes');

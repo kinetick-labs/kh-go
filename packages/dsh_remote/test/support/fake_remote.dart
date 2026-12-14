@@ -1443,7 +1443,7 @@ class FakeRemoteHost {
   Future<void> close() async => goOffline();
 }
 
-/// Minimal session/follow snapshot as DSH 0.2 sends it.
+/// Minimal session/follow snapshot as KH Go 0.2 sends it.
 Map<String, Object?> followSnapshot(
   String sessionId, {
   int cursor = -1,

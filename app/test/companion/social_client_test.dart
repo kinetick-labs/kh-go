@@ -24,7 +24,7 @@ void main() {
   setUpAll(() async {
     self = await SocialIdentity.load(MemorySecretStore());
     card = await const SocialCardCodec().sign(
-      SocialCard(fishId: self.fishId, fishName: '河豚', ownerAlias: ''),
+      SocialCard(fishId: self.fishId, fishName: 'Pufferfish', ownerAlias: ''),
       self,
       updatedAtMs: 17,
     );

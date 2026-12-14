@@ -542,7 +542,7 @@ List<PromptInjection> _secretReleaseInjections(_Turn turn, List<state_core.Secre
       PromptInjection(
         fragment: PromptFragment(
           release.text,
-          PromptSource('secretFact', sourceId, label: '公开事实'),
+          PromptSource('secretFact', sourceId, label: 'Public fact'),
           trimOnOverflow: true,
           expandMacros: false,
         ),
@@ -743,9 +743,9 @@ Future<void> _runSecretDirector(_DirectorCoordinator coordinator, _DirectorJob j
       {
         'role': 'system',
         'content':
-            '你是故事的私密事实整理者。只通过 propose_secrets 提议尚未确定的固定槽值。'
-            '依据提供的卡、最近剧情和实体身份保持一致；有疑问就省略该槽。不要写角色正文，不替用户行动。'
-            '事实尚未提交，不在其他通道宣称已经成立或已经公开；notes 只供剧透审计。',
+            'You are the story's private fact organizer. Only propose as-yet-undetermined fixed slot values through propose_secrets.'
+            'Stay consistent with the provided card, recent plot, and entity identities; when in doubt, omit the slot. Don't write character prose or act for the user.'
+            'The fact has not been submitted yet; do not claim in other channels that it is established or public; notes are only for spoiler audit.',
       },
       {'role': 'user', 'content': input},
     ],

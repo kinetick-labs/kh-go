@@ -33,8 +33,8 @@ String _manifest({List<int>? apk}) => jsonEncode({
   'schema': 1,
   'version': '1.2.0+10261200',
   'tag': 'v1.2.0',
-  'notes': '### 中文\n\n- 内测\n\n### English\n\n- Beta',
-  'notesByLocale': {'zh': '- 内测', 'en': '- Beta'},
+  'notes': '### Chinese\n\n- Internal beta\n\n### English\n\n- Beta',
+  'notesByLocale': {'zh': '- Beta', 'en': '- Beta'},
   'page': 'https://go.chimneys.ai/beta',
   'assets': {
     'arm64': {

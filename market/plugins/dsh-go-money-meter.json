@@ -2,11 +2,11 @@
   "name": "dsh-go-money-meter",
   "version": "0.1.0",
   "title": {
-    "zh": "余额 · 单价",
+    "zh": "Balance · Unit Price",
     "en": "Balance & price"
   },
   "summary": {
-    "zh": "输入框上方看 DeepSeek 余额、当前模型单价（峰/谷）和今日/本月估算花费，不做 token 统计",
+    "zh": "Above the input box, view the DeepSeek balance, current model unit price (peak/off-peak), and estimated spend for today/this month; no token counting.",
     "en": "DeepSeek balance, current peak/off-peak token prices and estimated today/month spend — money only, no token statistics"
   },
   "category": "usage",
@@ -15,9 +15,9 @@
     "android"
   ],
   "keywords": [
-    "DeepSeek 余额",
-    "峰谷单价",
-    "花费"
+    "DeepSeek Balance",
+    "Peak/Off-Peak Unit Price",
+    "Cost"
   ],
   "screenshots": [],
   "homepage": "https://github.com/FL1213/dsh-go-money-meter"

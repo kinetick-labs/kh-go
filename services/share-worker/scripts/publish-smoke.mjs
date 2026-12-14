@@ -51,7 +51,7 @@ function makeDist(version) {
   const patch = file(patchName(version), 70_000);
   writeFileSync(join(dir, 'SHA256SUMS'), sums.join('\n') + '\n');
   writeFileSync(join(dir, 'update.json'), JSON.stringify({
-    schema: 1, version: `${version}+10291200`, tag: `v${version}`, title: `DSH Go ${version}`, publishedAt: '2026-10-29T04:00:00Z',
+    schema: 1, version: `${version}+10291200`, tag: `v${version}`, title: `KH Go ${version}`, publishedAt: '2026-10-29T04:00:00Z',
     notes: '', page: `https://github.com/ccch1mneyyy/dsh-go/releases/tag/v${version}`, assets,
     patches: { arm64: [{ from: 'ab'.repeat(32), fromVersion: '0.9.0+10200000', ...patch }] },
   }, null, 2));
@@ -73,8 +73,8 @@ function makeRunDist(version) {
   const patch = file(`dsh-run-${version}-from-1.6.1-run.0-arm64.dshdelta`, 30_000);
   writeFileSync(join(dir, 'SHA256SUMS'), sums.join('\n') + '\n');
   writeFileSync(join(dir, 'update.json'), JSON.stringify({
-    schema: 1, channel: 'run', version: `${version}+12052140`, tag: `v${version}`, title: `DSH Run ${version}`,
-    publishedAt: '2026-12-05T13:40:00Z', notes: '- 内测更新测试', assets,
+    schema: 1, channel: 'run', version: `${version}+12052140`, tag: `v${version}`, title: `KH Go Run ${version}`,
+    publishedAt: '2026-12-05T13:40:00Z', notes: '- Beta update test', assets,
     patches: { arm64: [{ from: 'cd'.repeat(32), fromVersion: '1.6.1-run.0+12041000', ...patch }] },
   }, null, 2));
   return dir;
@@ -174,7 +174,7 @@ function dryRuns() {
   // A prerelease: the beta channel gets it, dl's root update.json doesn't.
   const BETA = '9.9.9-beta.1';
   const changelogFile = join(state, 'changelog.md');
-  writeFileSync(changelogFile, `## ${BETA} · 2026-11-01\n\n### 中文\n\n- 测试\n\n### English\n\n- Test\n`);
+  writeFileSync(changelogFile, `## ${BETA} · 2026-11-01\n\n### Chinese\n\n- Test\n\n### English\n\n- Test\n`);
   const pre = publish(makeDist(BETA), ['--dry-run'], { PATH, CN_BASE_URL: '', CHANGELOG: changelogFile });
   check(pre.code === 0 && pre.out.includes(`r2:dshgo-dl/download/${BETA}/update.json`) && !pre.out.includes('r2:dshgo-dl/update.json') && pre.out.includes('r2:dshgo-share/beta/update.json'), "a prerelease leaves dl's root update.json alone", pre.out);
   const badDl = publish(dist, ['--dry-run'], { PATH, CN_BASE_URL: '', DL_BASE_URL: 'http://dl.example.com/' });
@@ -191,7 +191,7 @@ function dryRuns() {
   const skip = publish(dist, ['--dry-run', '--skip-verify'], { PATH, CN_BASE_URL: '' });
   check(skip.code === 1 && skip.out.includes('--skip-verify needs --no-latest'), 'nothing goes live unchecked', skip.out);
 
-  // Standalone DSH Run channel: isolated under dshgo-dl/run/, never touches beta/ or root update.json.
+  // Standalone KH Go Run channel: isolated under dshgo-dl/run/, never touches beta/ or root update.json.
   const RUN_VER = '1.6.2-run.1';
   const runDist = makeRunDist(RUN_VER);
   const runDry = publish(runDist, ['--run', '--dry-run'], { PATH, BETA_TOKEN_FILE: join(keys, 'missing-unused') });
@@ -208,9 +208,9 @@ function dryRuns() {
     runDry.out,
   );
   const runMisused = publish(runDist, ['--dry-run'], { PATH, CN_BASE_URL: '' });
-  check(runMisused.code === 1 && runMisused.out.includes('pass --run'), 'DSH Run dist is refused without --run', runMisused.out);
+  check(runMisused.code === 1 && runMisused.out.includes('pass --run'), 'KH Go Run dist is refused without --run', runMisused.out);
   const releaseMisused = publish(dist, ['--run', '--dry-run'], { PATH });
-  check(releaseMisused.code === 1 && releaseMisused.out.includes('--channel run'), 'DSH Go dist is refused with --run', releaseMisused.out);
+  check(releaseMisused.code === 1 && releaseMisused.out.includes('--channel run'), 'KH Go dist is refused with --run', releaseMisused.out);
   const runGithub = publish(runDist, ['--run', '--github', '--dry-run'], { PATH });
   check(runGithub.code === 1 && runGithub.out.includes('not GitHub'), '--run refuses --github', runGithub.out);
   check(publish(dist, ['--dry-run', '--skip-verify', '--no-latest'], { PATH, CN_BASE_URL: '' }).code === 0, '--skip-verify --no-latest is fine');
@@ -292,15 +292,15 @@ async function realRun(mode, provider) {
     check(readFileSync(join(served, 'dl', 'download', VERSION, 'update.json'), 'utf8') === readFileSync(join(served, 'dl', 'update.json'), 'utf8'), `${mode}: dl keeps the version's copy`);
     const gh = JSON.parse(readFileSync(join(served, 'gh', tag, 'update.json'), 'utf8'));
     const release = JSON.parse(readFileSync(join(served, 'gh', tag, '.release.json'), 'utf8'));
-    check(!existsSync(join(served, 'gh', '_drafts', tag)) && release.title === `DSH Go ${VERSION}` && /### 中文\n[\s\S]+\n### English\n/.test(release.notes), `${mode}: GitHub release published, notes from the changelog`);
+    check(!existsSync(join(served, 'gh', '_drafts', tag)) && release.title === `KH Go ${VERSION}` && /### Chinese\n[\s\S]+\n### English\n/.test(release.notes), `${mode}: GitHub release published, notes from the changelog`);
     check(!('url' in gh.assets.arm64) && !('routes' in gh) && gh.notesByLocale.en, `${mode}: GitHub's update.json lets the app use GitHub URLs`);
     check(existsSync(join(served, 'gh', tag, patchName(VERSION))) && gh.patches.arm64[0].sha256 === dl.patches.arm64[0].sha256 && release.notes.includes('`*.dshdelta`'), `${mode}: GitHub has the patch too, and says what it is`);
     check(!existsSync(join(served, 'gh', tag, `dsh-go-${VERSION}-x64.apk`)) && existsSync(join(served, 'gh', tag, `dsh-go-${VERSION}-arm64.apk`))
       && Object.keys(gh.assets).join(' ') === 'arm64'
-      && !release.notes.includes('### 其他版本下载') && !release.notes.includes('-x64.apk')
+      && !release.notes.includes('### Other version downloads') && !release.notes.includes('-x64.apk')
       && release.notes.includes(`${ghBase}/${tag}/dsh-go-${VERSION}-arm64.apk`)
       && release.notes.includes('update.json') && release.notes.includes('SHA256SUMS')
-      && release.notes.includes('无需手动下载'), `${mode}: GitHub offers only arm64 with a clear install link and helper-file explanation`);
+      && release.notes.includes('No manual download needed'), `${mode}: GitHub offers only arm64 with a clear install link and helper-file explanation`);
     const latest = await feed();
     check(JSON.stringify(latest.routes) === '["global","dl","cn","github"]' && latest.assets.arm64.url === `/beta/${VERSION}/dsh-go-${VERSION}-arm64.apk` && latest.patches.arm64.length === 1, `${mode}: beta/update.json lists the routes with origin-relative APK URLs`);
     const calls = readFileSync(log, 'utf8');

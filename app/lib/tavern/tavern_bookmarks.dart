@@ -1,4 +1,4 @@
-// 书签: lines of a chat you want to find again, kept on this phone per chat. Going to one switches to
+// Bookmarks: lines of a chat you want to find again, kept on this phone per chat. Going to one switches to
 // its branch and scrolls there (tavern_jump.dart).
 
 import 'dart:convert';

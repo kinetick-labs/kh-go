@@ -1,4 +1,4 @@
-// 「问 AI」: a question about the app, put in a new conversation's composer
+//  "Ask AI": a question about the app, put in a new conversation's composer
 // (not sent) so the agent answers it from the bundled user guide
 // (docs/guide, the dsh-go-guide skill). The UI side — closing the pages and
 // handing the request to the chat — is ui/common/ask_ai.dart.
@@ -11,7 +11,7 @@
 //   a remote host that    the question, plus the matching guide page from the
 //   takes files (SSH)     app's assets as a Markdown attachment
 //   one that doesn't      the question alone, and a line above the composer
-//   (DSH Remote)          saying the answer may be off
+//   (KH Go Remote)          saying the answer may be off
 
 import 'dart:convert';
 import 'dart:typed_data';
@@ -25,34 +25,34 @@ import 'attachments.dart';
 import 'compose_inbox.dart';
 import 'ui_mode_state.dart';
 
-/// What a 「问 AI」 entry asks. Each has one question and the guide page that
+/// What an "Ask AI" entry asks. Each has one question and the guide page that
 /// answers it; entries exist only where the guide covers the topic.
 enum AskAiTopic {
-  /// 设置 › 关于 › 使用帮助.
+  /// Settings › About › Help.
   overview,
 
-  /// 手机操控's page and the disclosure before it is turned on.
+  /// Phone control's page and the disclosure before it is turned on.
   phoneControl,
 
-  /// 确认方式 › 始终免确认.
+  /// Confirmation method › always skip confirmation.
   phoneAlways,
 
-  /// 应用名单: letting DSH into a banking app, or skipping its step checks.
+  /// App List: letting KH Go into a banking app, or skipping its step checks.
   appRules,
 
-  /// 自动执行命令 and the 完全权限 preset.
+  /// Auto-run commands and the full-permission preset.
   fullAccess,
 
-  /// 访问手机文件.
+  /// Access phone files.
   phoneFiles,
 
-  /// The approval card's 本对话都允许.
+  /// The approval card's "allow all for this conversation".
   allowForChat,
 
-  /// 插件's page.
+  /// The plugin's page.
   plugins,
 
-  /// 远程主机's page.
+  /// Remote host's page.
   remote;
 
   String get question => switch (this) {
@@ -150,6 +150,6 @@ Future<ComposeRequest> askAiQuestionRequest(
   }
 }
 
-/// Whether 「问 AI」 entries show: not in 网页模式, where the home is the web
+/// Whether "Ask AI" entries show: not in Web mode, where the home is the web
 /// page and the native composer isn't there to take the question.
 final askAiAvailableProvider = Provider<bool>((ref) => !ref.watch(uiModeProvider.select((s) => s.web)));

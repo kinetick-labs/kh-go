@@ -129,7 +129,7 @@ void main() {
     expect(fake.created.map((c) => c['id']).toSet(), {tab.id}, reason: 'the same id is retried');
   });
 
-  test('exit ends the tab; 新建终端 replaces it in place and closes the old one', () async {
+  test('exit ends the tab; New terminal replaces it in place and closes the old one', () async {
     final workspace = await open(
       FakeTerminalBackend(
         terminals: [
@@ -220,7 +220,7 @@ void main() {
     expect(read().selected!.phase, TerminalPhase.missing);
   });
 
-  test('another device taking input makes the tab read-only; 接管 takes it back', () async {
+  test('another device taking input makes the tab read-only; Take over takes it back', () async {
     final workspace = await open(FakeTerminalBackend(terminals: [infoJson('a')]));
     backend.attachOf('a').state(infoJson('a'), writable: false);
     await _settle();
@@ -255,10 +255,10 @@ void main() {
 
   test('rename updates the title; a refused rename puts it back', () async {
     final workspace = await open(FakeTerminalBackend(terminals: [infoJson('a')]));
-    expect(await workspace.rename('a', '  构建  '), isTrue);
-    expect(read().selected!.title, '构建');
+    expect(await workspace.rename('a', '  Build '), isTrue);
+    expect(read().selected!.title, 'Build');
     expect(await workspace.rename('a', '   '), isFalse);
-    expect(read().selected!.title, '构建');
+    expect(read().selected!.title, 'Build');
   });
 
   Future<TerminalWorkspace> openRename(_PendingRenameBackend fake) async {
@@ -276,9 +276,9 @@ void main() {
   test('a rename failure after page disposal returns false without updating disposed state', () async {
     final fake = _PendingRenameBackend();
     final workspace = await openRename(fake);
-    final result = workspace.rename('a', '构建');
+    final result = workspace.rename('a', 'Build');
     await fake.renameStarted.future;
-    expect(read().selected!.title, '构建');
+    expect(read().selected!.title, 'Build');
     container.dispose();
     final checked = expectLater(result, completion(isFalse));
     fake.renameResult.completeError(const DshTransportException('connection closed'));
@@ -288,12 +288,12 @@ void main() {
   test('a previous backend rename failure does not change the rebuilt terminal', () async {
     final previous = _PendingRenameBackend();
     final workspace = await openRename(previous);
-    final result = workspace.rename('a', '旧请求');
+    final result = workspace.rename('a', 'Old request');
     await previous.renameStarted.future;
-    final current = _PendingRenameBackend(title: '新主机');
+    final current = _PendingRenameBackend(title: 'New host');
     final ready = Completer<void>();
     container.listen(terminalWorkspaceProvider(_session), (_, next) {
-      if (next.selected?.phase == TerminalPhase.live && next.selected?.title == '新主机' && !ready.isCompleted) {
+      if (next.selected?.phase == TerminalPhase.live && next.selected?.title == 'New host' && !ready.isCompleted) {
         ready.complete();
       }
     });
@@ -301,19 +301,19 @@ void main() {
     await container.pump();
     await ready.future;
     expect(identical(container.read(terminalWorkspaceProvider(_session).notifier), workspace), isTrue);
-    expect(read().selected!.title, '新主机');
+    expect(read().selected!.title, 'New host');
     final checked = expectLater(result, completion(isFalse));
     previous.renameResult.completeError(const DshTransportException('old connection closed'));
     await checked;
-    expect(read().selected!.title, '新主机');
+    expect(read().selected!.title, 'New host');
   });
 
   test('a current backend rename failure still restores the previous title', () async {
     final fake = _PendingRenameBackend();
     final workspace = await openRename(fake);
-    final result = workspace.rename('a', '构建');
+    final result = workspace.rename('a', 'Build');
     await fake.renameStarted.future;
-    expect(read().selected!.title, '构建');
+    expect(read().selected!.title, 'Build');
     final checked = expectLater(result, completion(isFalse));
     fake.renameResult.completeError(const DshTransportException('rename refused'));
     await checked;

@@ -29,7 +29,7 @@ Future<void> _startApp() async {
   // (lib/launch/launch_state.dart).
   await Future.wait([LaunchController.begin(), LocalPaths.load()]);
   // MIT / OFL notices must ship with the APK, not just the sources.
-  // 声音与触感: the stored choices and the launch sound first; the remaining 16 WAVs
+  // Sound & haptics: the stored choices and the launch sound first; the remaining 16 WAVs
   // and shader warmups defer until after the first frame / launch settles.
   unawaited(Feel.load(deferRest: true));
   registerThirdPartyLicenses();

@@ -9,9 +9,9 @@ import '../theme/theme.dart';
 /// ```dart
 /// EmptyView(
 ///   icon: AppIcons.time,
-///   title: '还没有自动化任务',
-///   message: '定时让 DSH 帮你跑一遍',
-///   actionLabel: '新建',
+///   title: 'No automation tasks yet',
+///   message: 'Have KH Go run it for you on a schedule',
+///   actionLabel: 'New',
 ///   onAction: create,
 /// )
 /// ```

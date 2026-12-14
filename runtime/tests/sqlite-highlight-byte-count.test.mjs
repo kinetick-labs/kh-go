@@ -6,7 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-test('正文搜索不替换已高亮全文，沿用原来的命中排序', {
+test('Body search does not replace the already highlighted full text and keeps the original match ordering', {
   skip: !process.env.DSH_PREFIX && 'requires a prepared DSH_PREFIX',
 }, async t => {
   const base = join(resolve(process.env.DSH_PREFIX), 'node_modules/@deepseek-ai');

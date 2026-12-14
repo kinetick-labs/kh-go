@@ -5,15 +5,15 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-/// 生图占位的三个预设（原库的 `preset`）：决定马赛克跑哪种效果。
+/// Three presets for the image-generation placeholder (the original library's `preset`): determine which mosaic effect runs.
 enum ImageGenerationPreset {
-  /// Chromium Flow 做成像素马赛克：柔和、云一样的块。原库默认。
+  /// Chromium Flow rendered as a pixel mosaic: soft, cloud-like blocks. The original library default.
   pixelsOrganic,
 
-  /// Nebula 做成像素马赛克：更硬、贴着网格的块。
+  /// Nebula rendered as pixel mosaic: harder blocks aligned to the grid.
   pixelsMechanic,
 
-  /// Gradient Sweep：一条斜带从左上扫到右下，格子跟着闪。
+  /// Gradient Sweep: a diagonal band sweeps from top-left to bottom-right, and the tiles flash along.
   sweepGradient;
 
   /// The preset's dark or light tuning block.
@@ -378,8 +378,8 @@ class FxLook {
     ], bg);
   }
 
-  /// 跟主题走的配色：保留预设的明暗结构（哪几格暗、哪几格亮、和卡片底色差多少），
-  /// 染上主色的色相和左右邻居，饱和度压低。和预设卡片底色相同的格子直接用 [cardBg]。
+  /// Theme-following colors: preserve the preset's light/dark structure (which cells are dark, which are light, and how much they differ from the card background),
+  /// Tinted with the primary color's hue and its left/right neighbors, with saturation lowered. Cells with the same background as the preset card use [cardBg] directly.
   factory FxLook.themed(FxPresetMode mode, Color primary, Color cardBg, {List<Color?>? colors}) {
     final base = HSLColor.fromColor(primary);
     final sat = (base.saturation * 0.45).clamp(0.1, 0.3);

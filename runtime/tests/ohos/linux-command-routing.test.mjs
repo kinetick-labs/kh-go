@@ -112,19 +112,19 @@ test('read-only sessions get read-only views; user-granted roots and other direc
   const plugin = f.router.spawnPlugin({ argv: ['python3', '-c', 'print(3)'], cwd: f.outside, graceMs: 1000,
     stdio: { stdin: 'ignore', stdout: { maxBytes: 4096 }, stderr: { maxBytes: 4096 } } });
   assert.deepEqual(await plugin.done, { exitCode: 126, signal: null });
-  assert.match(plugin.collected.stderr.snapshot().bytes.toString(), /ERR_OHOS_LINUX_WORKSPACE_UNAVAILABLE: .*不在 App 交给 Linux 环境的工作区内/);
+  assert.match(plugin.collected.stderr.snapshot().bytes.toString(), /ERR_OHOS_LINUX_WORKSPACE_UNAVAILABLE: .*not in the workspace provided to the Linux environment by the App/);
   assert.equal(f.starts.length, 1);
 });
 
 test('with Linux off a command ends with 127 and says where to turn it on; nothing starts', async t => {
   const f = await fixture(t, { enable: false });
   const result = await f.bash('python3 -c "print(1)"; echo "status=$?"');
-  assert.match(result.stderr, /^ERR_OHOS_LINUX_DISABLED: Linux 环境未开启：请在 设置 · 能力 · Linux 环境 中打开后重试。\n$/);
+  assert.match(result.stderr, /^ERR_OHOS_LINUX_DISABLED: Linux environment is not enabled: please turn it on in Settings · Capabilities · Linux Environment and try again.\n$/);
   assert.equal(result.stdout, 'status=127\n');
   const last = await f.bash('gh --version');
   assert.equal(last.exitCode, 127);
   assert.match(last.stderr, /^ERR_OHOS_LINUX_DISABLED: [^\n]+\n$/);
-  await assert.rejects(f.router.resolveExecutable('gh'), /Linux 环境未开启/);
+  await assert.rejects(f.router.resolveExecutable('gh'), /Linux environment not enabled/);
   assert.equal(f.control.status().ownerRetained, false);
   assert.equal(f.starts.length, 0);
 });
@@ -151,7 +151,7 @@ test('the single guest lane: a long-lived plugin server makes a later command fa
   server.stdout.resume(); server.stderr.resume();
   await server.started;
   const busy = await f.bash('gh --version');
-  assert.match(busy.stderr, /ERR_OHOS_LINUX_BUSY: .*python3 占用/);
+  assert.match(busy.stderr, /ERR_OHOS_LINUX_BUSY: .*python3 in use/);
   assert.equal(f.starts.length, 1);
   assert.throws(() => f.command('runPrivateGuest', { requestId: f.control.status().nextRequestId, argv: ['true'], cwd: '/workspace' }), { code: 'ERR_OHOS_LINUX_BUSY' });
   server.terminate();

@@ -48,10 +48,10 @@ import 'usage_upgrade_notice.dart';
 /// - Runtime mid-install → setup, which carries on.
 /// - The app runs without the runtime ([OnboardingPrefs.localDeclined]: a
 ///   remote host instead, or uninstalled) → home.
-/// - Runtime outdated or missing → setup (asks 本机 or 远程主机 when nothing
+/// - Runtime outdated or missing → setup (asks This device or Remote host when nothing
 ///   older is installed).
 /// - Runtime ready but nothing to talk to (no DeepSeek key, no custom provider
-///   on the local engine), and the user never chose "稍后设置" → key entry.
+///   on the local engine), and the user never chose "Set up later" → key entry.
 /// - Otherwise → home (`null`).
 OnboardingStep? initialOnboardingStep({
   required RuntimeStatus status,
@@ -95,14 +95,14 @@ OnboardingStep? initialOnboardingStep({
   return null;
 }
 
-/// Whether the setup step asks 本机 or 远程主机 first: nothing to upgrade and
+/// Whether the setup step asks This device or Remote host first: nothing to upgrade and
 /// no install underway.
 bool runtimeStepAsks(RuntimeStatus status) =>
     status.installedVersion == null && status.phase != RuntimePhase.installing;
 
 /// App root: waits for settings and the native runtime to report in, then shows
 /// onboarding or the home shell, and auto-starts the local engine once per launch
-/// (设置 › 引擎 › 打开 App 时自动启动).
+/// (Settings › Engine › Start automatically when the app opens).
 class RootGate extends ConsumerStatefulWidget {
   const RootGate({super.key, this.home});
 
@@ -129,7 +129,7 @@ class _RootGateState extends ConsumerState<RootGate> {
     _setupUsage = ref.read(usageStatsProvider.notifier).beginOperation(kind);
   }
 
-  /// The setup step asks 本机 or 远程主机 first ([runtimeStepAsks]).
+  /// The setup step asks Local or Remote host first ([runtimeStepAsks]).
   bool _chooseRuntime = false;
 
   /// The host list is open over the setup step.
@@ -173,7 +173,7 @@ class _RootGateState extends ConsumerState<RootGate> {
   }
 
   void _afterRuntime() {
-    // Boot DSH in the background while the user deals with the key.
+    // Boot KH Go in the background while the user deals with the key.
     _autoStartDone = true;
     unawaited(EngineControl.ensureStarted(_container));
     final settings = ref.read(settingsProvider);
@@ -211,7 +211,7 @@ class _RootGateState extends ConsumerState<RootGate> {
     unawaited(EngineControl.ensureStarted(_container));
   }
 
-  /// 「本机」: unpack in the background, set up meanwhile.
+  ///  "Local": unpack in the background, set up meanwhile.
   void _chooseLocal() {
     _observeSetup(UsageOperation.onboardingLocal);
     _beside = true;
@@ -221,7 +221,7 @@ class _RootGateState extends ConsumerState<RootGate> {
     unawaited(showUsagePrivacyNotice(context, platform: ref.read(operatingSystemProvider)));
   }
 
-  /// Past 要精简一点吗: on with the setup beside the unpack, or home from a
+  /// Past 'Want it simpler?': on with the setup beside the unpack, or home from a
   /// remote host.
   void _afterSlim() {
     if (!_beside) return _goTo(null);
@@ -267,12 +267,12 @@ class _RootGateState extends ConsumerState<RootGate> {
     unawaited(_prefs.setSetupStep(null));
   }
 
-  /// 「远程主机」: the host list over the setup step. Picking a host there
+  /// "Remote host": the host list over the setup step. Picking a host there
   /// (it closes itself) finishes first run without the runtime; coming back
   /// without one returns to the choice.
   Future<void> _useRemote() async {
     if (_pickingRemote) return;
-    // Picked on first run's choice: 要精简一点吗 follows, as it does for 本机.
+    // Picked on first run's choice: Want it a bit slimmer? follows, as it does for Local.
     final fromChoice = _chooseRuntime && !_beside && _step == OnboardingStep.runtime;
     _pickingRemote = true;
     _observeSetup(UsageOperation.onboardingRemote);
@@ -295,10 +295,10 @@ class _RootGateState extends ConsumerState<RootGate> {
     _goTo(fromChoice ? OnboardingStep.slim : null);
   }
 
-  /// 「和角色聊天」: 酒馆 talks to the model itself, so it needs neither the
+  /// "Chat with character": Tavern talks to the model itself, so it needs neither the
   /// runtime nor a key before the first message (it asks then). The app runs
-  /// without the runtime, as on a remote host, until 工作 installs it; every
-  /// launch opens in 酒馆 until the person picks another mode.
+  /// without the runtime, as on a remote host, until Work installs it; every
+  /// launch opens in Tavern until the person picks another mode.
   void _chooseTavern() {
     _observeSetup(UsageOperation.onboardingTavern);
     if (_beside) _leaveBeside();
@@ -368,10 +368,10 @@ class _RootGateState extends ConsumerState<RootGate> {
     // so ModeHome does not flash an extra blank AppBackdrop after _Splash.
     final uiModeLoaded = widget.home != null || ref.watch(uiModeProvider.select((m) => m.loaded));
     // The last host comes back while the splash shows, so a phone without
-    // the runtime doesn't open on 本机 for a frame before its remote host.
+    // the runtime doesn't open on This Device for a frame before its remote host.
     ref.read(activeHostProvider);
 
-    // "重置运行环境" sends the user back through setup; 「卸载运行环境」
+    // "Reset runtime environment" sends the user back through setup;  "Uninstall runtime environment" 
     // (localDeclined) stays home.
     ref.listen(localRuntimeProvider.select((s) => s.status.phase), (prev, next) {
       if (_decided &&
@@ -464,13 +464,13 @@ class _RootGateState extends ConsumerState<RootGate> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _maybeAutoStart();
         });
-        // The native shell or the web page, by 界面 (ui_mode_state.dart); an
+        // The native shell or the web page, by Interface (ui_mode_state.dart); an
         // install from before usage statistics is told about them there, once.
         child = UsageUpgradeNotice(child: widget.home ?? const ModeHome());
       }
     }
     if (child is! _Splash && !_launchReady) {
-      // 启动画面: the first page is up. The launch screen goes once its motion has played its round.
+      // Launch screen: the first page is up. The launch screen goes once its motion has played its round.
       _launchReady = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         StartupTrace.mark('first page');

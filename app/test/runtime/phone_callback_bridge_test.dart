@@ -35,7 +35,7 @@ Future<DshPhoneClaim> _claim({bool handoff = false}) async {
     'sessionId': 'session',
     'callId': 'call',
     'tool': handoff ? 'mcp__phone__handoff' : 'mcp__phone__clipboard',
-    'args': handoff ? {'reason': '请确认'} : {'set': 'private text'},
+    'args': handoff ? {'reason': 'Please confirm'} : {'set': 'private text'},
     'timeoutMs': handoff ? 600000 : 30000,
     'deadlineMs': handoff ? 601000 : 31000,
   };
@@ -96,7 +96,7 @@ void main() {
         'evidence': 'unknown',
         'dispatched': true,
         'code': 'clipboard_written',
-        'message': '已写入',
+        'message': 'Written',
       };
     });
     final result = await native.execute(claim);
@@ -119,7 +119,7 @@ void main() {
           'evidence': 'user_confirmed',
           'dispatched': true,
           'code': 'user_confirmed',
-          'message': '已继续',
+          'message': 'Continued',
         },
         _ => throw MissingPluginException(),
       };

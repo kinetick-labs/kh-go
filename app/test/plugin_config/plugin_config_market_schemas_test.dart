@@ -151,24 +151,24 @@ void main() {
   group('Chinese first, then English, then the key', () {
     test('@ccch1mneyyy/dsh-media 0.2.1: a long Chinese description names the field', () {
       final view = _view('ccch1mneyyy-dsh-media-0.2.1');
-      expect(_label(view, 'defaults.serviceId'), '默认服务 ID');
-      expect(_hint(view, 'defaults.serviceId'), '留空使用首个已配置服务');
-      expect(_label(view, 'budget.unknownPriceHoldCny'), '无可靠价格时每次预留金额');
-      expect(_hint(view, 'budget.unknownPriceHoldCny'), '逐次确认，非供应商收费上限');
-      expect(_label(view, 'budget.dailyCny'), '每日本地预算（人民币，上海日期）', reason: 'short enough as it is');
+      expect(_label(view, 'defaults.serviceId'), 'Default service ID');
+      expect(_hint(view, 'defaults.serviceId'), 'Leave blank to use the first configured service');
+      expect(_label(view, 'budget.unknownPriceHoldCny'), 'Amount to reserve each time when there is no reliable price');
+      expect(_hint(view, 'budget.unknownPriceHoldCny'), 'Confirm each time; not a provider billing cap');
+      expect(_label(view, 'budget.dailyCny'), 'Daily local budget (CNY, Shanghai date)', reason: 'short enough as it is');
       expect(_hint(view, 'budget.dailyCny'), isNull);
-      // Group titles too: 「凭据槽 1：DSH_MEDIA_SLOT_1_API_KEY」.
+      // Group titles too:  "Credential slot 1: DSH_MEDIA_SLOT_1_API_KEY".
       final titles = schemaSections(view).map((s) => s.title).toList();
-      expect(titles, contains('密钥（固定目标，只写） · 凭据槽 1'));
+      expect(titles, contains('Secret (fixed target, write-only) · Credential slot 1'));
       expect(titles.where((t) => t != null && t.contains('Slot')), isEmpty);
       // The service form's fields and options.
       final service = schemaValueOf(_node(view, 'services')).inner!.fields!;
-      expect(labelFor('responseFormat', service['responseFormat']!, const FieldCopy()), '兼容接口返回格式');
-      expect(hintFor(service['responseFormat']!, const FieldCopy()), '按模型目录；GPT Image 留空');
-      expect(labelFor('models', service['models']!, const FieldCopy()), '允许的模型 ID');
-      expect(labelFor('keyRef', service['keyRef']!, const FieldCopy()), '凭据引用');
+      expect(labelFor('responseFormat', service['responseFormat']!, const FieldCopy()), 'Compatible API response format');
+      expect(hintFor(service['responseFormat']!, const FieldCopy()), 'Per model directory; leave blank for GPT Image');
+      expect(labelFor('models', service['models']!, const FieldCopy()), 'Allowed model IDs');
+      expect(labelFor('keyRef', service['keyRef']!, const FieldCopy()), 'Credential reference');
       expect(choicesFor(service['responseFormat']!, const FieldCopy()).map((c) => c.$2), [
-        '未设置',
+        'Not set',
         'url',
         'b64_json',
       ], reason: 'the empty string is an option, not a blank one');
@@ -176,39 +176,39 @@ void main() {
 
     test('@cocofhu/anime-find 0.1.12: titles stay Chinese', () {
       final view = _view('cocofhu-anime-find-0.1.12');
-      expect(_label(view, 'streamEnabled'), '启用流媒体在线播放');
-      expect(_hint(view, 'streamEnabled'), '内置试点规则，可关闭或替换');
-      expect(_label(view, 'streamRules'), '流媒体规则');
-      expect(_label(view, 'sources'), '启用的搜索源，默认仅 Mikan');
+      expect(_label(view, 'streamEnabled'), 'Enable streaming playback');
+      expect(_hint(view, 'streamEnabled'), 'Built-in pilot rule; can be disabled or replaced');
+      expect(_label(view, 'streamRules'), 'Streaming rules');
+      expect(_label(view, 'sources'), 'Enabled search sources; defaults to Mikan only');
     });
 
     test('an English clause or a comma does not make a title', () {
       expect(leadingPhrase('If remaining <= this (absolute or <1 fraction), treat as exhausted.'), isNull);
-      expect(leadingPhrase('这是一段相当长的说明文字，超过了标题能放下的长度。'), isNull);
-      expect(leadingPhrase('上游地址 https://example.com/api/v1/endpoint 用于转发请求'), isNull);
-      expect(leadingPhrase('上游请求超时(毫秒)，超过后放弃重试并报告错误'), (title: '上游请求超时', rest: '毫秒，超过后放弃重试并报告错误'));
+      expect(leadingPhrase('This is a fairly long description text, longer than the title can fit.'), isNull);
+      expect(leadingPhrase('Upstream address https://example.com/api/v1/endpoint is used to forward requests'), isNull);
+      expect(leadingPhrase('Upstream request timeout (ms); after exceeding it, stop retrying and report an error'), (title: 'Upstream request timed out', rest: 'milliseconds; after exceeding, abandon retry and report error'));
     });
 
     test('schemastery i18n(): the UI language, plain text in it, then English', () {
       final view = _view('schemastery-3.18.5-i18n');
-      // {'': '最大重试次数', en: 'Maximum retries'} (mergeDesc keeps the plain text)
-      expect(_label(view, 'retries'), '最大重试次数');
-      // {'': 'Upstream endpoint', 'zh-CN': '上游地址', en: …}
-      expect(_label(view, 'endpoint'), '上游地址');
-      // {zh_CN: '区域', en_US: 'Region'}
-      expect(_label(view, 'region'), '区域');
+      // {'': 'Maximum retries', en: 'Maximum retries'} (mergeDesc keeps the plain text)
+      expect(_label(view, 'retries'), 'Max retries');
+      // {'': 'Upstream endpoint', 'zh-CN': 'Upstream address', en:...}
+      expect(_label(view, 'endpoint'), 'Upstream URL');
+      // {zh_CN: 'Region', en_US: 'Region'}
+      expect(_label(view, 'region'), 'Region');
       // Only English: English before the key.
       expect(_label(view, 'proxy.url'), 'Proxy URL');
-      expect(schemaSections(view).map((s) => s.title), contains('代理'));
+      expect(schemaSections(view).map((s) => s.title), contains('Proxy'));
       // Options name themselves: const('fast').description({zh-CN, en-US}).
-      expect(choicesFor(_node(view, 'mode'), const FieldCopy()).map((c) => c.$2), ['快速', '稳妥', 'custom']);
-      expect(valueLabel('fast', const FieldCopy(), node: _node(view, 'mode')), '快速');
+      expect(choicesFor(_node(view, 'mode'), const FieldCopy()).map((c) => c.$2), ['Fast', 'Safe', 'custom']);
+      expect(valueLabel('fast', const FieldCopy(), node: _node(view, 'mode')), 'Fast');
 
       AppLocale.use(AppLocale.en);
       expect(_label(view, 'retries'), 'Maximum retries');
       expect(_label(view, 'endpoint'), 'Upstream endpoint');
       expect(_label(view, 'region'), 'Region');
-      expect(choicesFor(_node(view, 'mode'), const FieldCopy()).map((c) => c.$2), ['Fast', '稳妥', 'custom']);
+      expect(choicesFor(_node(view, 'mode'), const FieldCopy()).map((c) => c.$2), ['Fast', 'Safe', 'custom']);
     });
 
     test('dsh-context 0.78.2 declares no text at all: the key in words', () {
@@ -235,8 +235,8 @@ void main() {
         height: 2400,
       );
       expect(find.text('Fallback'), findsOneWidget);
-      expect(find.text('服务'), findsOneWidget);
-      expect(find.text('模型'), findsOneWidget);
+      expect(find.text('Service'), findsOneWidget);
+      expect(find.text('Model'), findsOneWidget);
       expect(find.text('Profiles'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

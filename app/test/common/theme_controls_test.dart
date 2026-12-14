@@ -68,7 +68,7 @@ void main() {
         home: Scaffold(
           body: GlassSurface(
             tier: GlassTier.card,
-            child: CapsuleChoiceChip(label: '选项', selected: false, onSelected: () {}),
+            child: CapsuleChoiceChip(label: 'Options', selected: false, onSelected: () {}),
           ),
         ),
       ),

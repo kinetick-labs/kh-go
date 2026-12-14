@@ -21,13 +21,13 @@ const _api = 'https://api.github.com/repos/kinetick-labs/kh-go/releases/latest';
 const _manifest = 'https://github.com/kinetick-labs/kh-go/releases/latest/download/update.json';
 const _apkUrl = 'https://github.com/kinetick-labs/kh-go/releases/download/v1.2.0/dsh-go-1.2.0-arm64.apk';
 
-final _apk = utf8.encode('PK pretend this is DSH 1.2.0 for arm64');
+final _apk = utf8.encode('PK pretend this is KH Go 1.2.0 for arm64');
 
 Map<String, Object?> _release({String version = '1.2.0', List<int>? apk, String? sha}) => {
   'schema': 1,
   'version': version,
   'tag': 'v1.2.0',
-  'notes': '- 应用内更新',
+  'notes': '- In-app update',
   'assets': {
     'arm64': {
       'name': 'dsh-go-1.2.0-arm64.apk',

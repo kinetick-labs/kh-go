@@ -210,7 +210,7 @@ final class _Intake {
       finding(
         '$path.character_book',
         'invalid-world-book',
-        '内嵌世界书不是对象，不能按世界书执行。',
+        'The embedded world book is not an object and cannot be executed as a world book.',
         kind: TavernImportFindingKind.invalid,
       );
     }
@@ -278,7 +278,7 @@ final class _Intake {
               finding(
                 '$location.$key[$item]',
                 'preset-attachment-not-injected',
-                '预设附件保留，但本引擎不注入该图片或文件。',
+                'Preset attachments are kept, but this engine does not inject that image or file.',
                 identifier: identifier,
               );
             }
@@ -286,7 +286,7 @@ final class _Intake {
             finding(
               '$location.$key',
               'preset-attachment-not-injected',
-              '预设附件保留，但本引擎不注入该图片或文件。',
+              'Preset attachments are kept, but this engine does not inject that image or file.',
               identifier: identifier,
             );
           }
@@ -325,7 +325,7 @@ final class _Intake {
           finding(
             '$prefix.prefill.toolCalls',
             'prefill-tool-conversion-not-executed',
-            '分享包的工具调用转换仅保留，不在本引擎执行。',
+            'Tool call conversions in the share package are retained only and are not executed in this engine.',
             conditional: inactive,
           );
         }
@@ -333,7 +333,7 @@ final class _Intake {
           finding(
             '$prefix.prefill.extractOutput',
             'prefill-output-extraction-not-executed',
-            '分享包的正文提取仅保留，不在本引擎执行。',
+            'Share package body extraction is retained only and not executed by this engine.',
             conditional: inactive,
           );
         }
@@ -341,14 +341,14 @@ final class _Intake {
           finding(
             '$prefix.prefill.postToolPrefix.mode',
             'prefill-post-tool-prefix-not-executed',
-            '分享包的工具后自定义前缀仅保留，不在本引擎执行。',
+            'Custom prefixes after tools in shared packs are preserved only and are not executed by this engine.',
             conditional: inactive,
           );
         }
       }
       final tools = envelope['tools'];
       if (_hasValue(tools)) {
-        finding('$prefix.tools', 'preset-tools-not-executed', '分享包附带的工具配置保留，不自动启用或执行。');
+        finding('$prefix.tools', 'preset-tools-not-executed', 'Tool configurations included in the share package are retained and not automatically enabled or executed.');
       }
     }
     for (final issue in issues) {
@@ -379,14 +379,14 @@ final class _Intake {
       return;
     }
     if (value is! List<Object?>) {
-      finding(path, 'invalid-rule-list', '正则列表必须为数组，原值保留但不执行。', kind: TavernImportFindingKind.invalid);
+      finding(path, 'invalid-rule-list', 'The regex list must be an array; the original value is retained but not executed.', kind: TavernImportFindingKind.invalid);
       return;
     }
     for (var index = 0; index < value.length; index++) {
       final raw = _map(value[index]);
       if (raw == null) {
         count('regexScripts');
-        finding('$path[$index]', 'invalid-rule', '正则条目必须为对象，原值保留但不执行。', kind: TavernImportFindingKind.invalid);
+        finding('$path[$index]', 'invalid-rule', 'Regex entries must be objects; the original value is retained but not executed.', kind: TavernImportFindingKind.invalid);
       } else {
         regexScript(raw, '$path[$index]');
       }
@@ -443,7 +443,7 @@ final class _Intake {
           : '${diagnostic.decorator ?? 'decorator'}:${diagnostic.keyIndex}';
       final message = diagnostic.keyIndex == null
           ? diagnostic.message
-          : '${diagnostic.message}（${diagnostic.decorator ?? '装饰器'} 的第 ${diagnostic.keyIndex! + 1} 个关键词。）';
+          : '${diagnostic.message} (${diagnostic.decorator?? '装饰器'} keyword ${diagnostic.keyIndex! + 1}.)';
       add(
         TavernImportFinding(
           path: diagnostic.path,
@@ -504,7 +504,7 @@ final class _Intake {
       final variables = helper['variables'];
       if (variables is Map<String, Object?> && variables.isNotEmpty) {
         count('helperVariables', variables.length);
-        finding('$path.tavern_helper.variables', 'helper-variables-not-applied', '助手变量配置原样保留，不会自动注入本引擎的变量状态。');
+        finding('$path.tavern_helper.variables', 'helper-variables-not-applied', 'Assistant variable configuration is preserved as-is; this engine's variable state is not injected automatically.');
         renderLevel = 2;
       }
     }
@@ -541,7 +541,7 @@ final class _Intake {
       finding(
         itemPath,
         'helper-script-not-executed',
-        '此助手脚本保留原文；本引擎不提供助手脚本执行环境。',
+        'This assistant script is kept as-is; this engine does not provide an environment for executing assistant scripts.',
         identifier: script['id'] is String ? script['id'] as String : null,
         conditional: inactive,
       );
@@ -569,7 +569,7 @@ final class _Intake {
         finding(
           path,
           'macro-banned-no-effect',
-          'banned 不会给当前 Chat Completion 请求添加禁词约束；文本处理取决于宏语法。',
+          'banned does not add banned-word constraints to the current Chat Completion request; text handling depends on macro syntax.',
           field: field,
           offset: macro.offset,
           conditional: conditional || macro.nested,
@@ -600,7 +600,7 @@ final class _Intake {
           finding(
             path,
             'embedded-script-not-executed',
-            '检测到脚本元素；原文保留，本引擎不执行其中的脚本。',
+            'Script element detected; original text kept, and this engine does not execute the script within.',
             field: field,
             offset: tag.start,
             conditional: conditional,
@@ -612,7 +612,7 @@ final class _Intake {
           finding(
             path,
             'cross-message-style',
-            '该样式选择器引用跨消息结构，单条消息容器无法完整表达。',
+            'This style selector references cross-message structure, which a single message container cannot fully express.',
             kind: TavernImportFindingKind.conditional,
             field: field,
             offset: tag.bodyStart! + offset,
@@ -634,7 +634,7 @@ final class _Intake {
           finding(
             path,
             event ? 'event-script-not-executed' : 'javascript-url-not-executed',
-            '检测到显式脚本属性；原文保留，本引擎不执行该代码。',
+            'Explicit script attribute detected; original text kept, and this engine does not execute that code.',
             field: field,
             offset: entry.value.offset,
             conditional: conditional,

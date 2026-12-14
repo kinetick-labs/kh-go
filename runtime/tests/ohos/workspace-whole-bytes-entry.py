@@ -78,7 +78,7 @@ def prepare_inputs():
     pins_path = source / 'runtime/patches/pins.json'
     dsh_version = json.loads((payload / 'node_modules/@deepseek-ai/dsh/package.json').read_text())['version']
     if manifest.get('dshVersion') != dsh_version:
-        raise ValueError('Manifest DSH version mismatch')
+        raise ValueError('Manifest KH Go version mismatch')
     final_pins = workspace_provider_pins(source, dsh_version)
     provider_names = set(final_pins)
     source_overrides = {

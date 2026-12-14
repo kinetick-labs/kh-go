@@ -1,7 +1,7 @@
 // System back on a web page: one press, one step. What the page has open
-// goes first (assets/web/dsh_web_back.js answers for DSH Web), then the
+// goes first (assets/web/dsh_web_back.js answers for KH Go Web), then the
 // WebView's history, then out — off the page, or out of the app when the page
-// is the home (网页模式). DSH Web keeps settings, menus and pages in component
+// is the home (Web mode). KH Go Web keeps settings, menus and pages in component
 // state, never in its history: before this, back from its settings sheet
 // left the app.
 
@@ -22,7 +22,7 @@ import 'support/fake_webview.dart';
 
 final _url = Uri.parse('http://127.0.0.1:3080/?token=t');
 
-final _backButton = find.byWidgetPredicate((w) => w is GlassIconButton && w.tooltip == '返回');
+final _backButton = find.byWidgetPredicate((w) => w is GlassIconButton && w.tooltip == 'Back');
 
 /// A page with [layers] open, closed top first by `__dshAppBack()`, and
 /// [history] entries behind it; records what each press did.
@@ -208,7 +208,7 @@ void main() {
         return null;
       });
       addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
-      await tester.pumpWidget(testApp(WebViewPage(url: _url, title: '网页版', dshWeb: true, root: true)));
+      await tester.pumpWidget(testApp(WebViewPage(url: _url, title: 'Web version', dshWeb: true, root: true)));
       await load(tester);
     }
 
@@ -221,16 +221,16 @@ void main() {
               child: TextButton(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => WebViewPage(url: _url, title: '网页版', dshWeb: dshWeb),
+                    builder: (_) => WebViewPage(url: _url, title: 'Web version', dshWeb: dshWeb),
                   ),
                 ),
-                child: const Text('打开'),
+                child: const Text('Open'),
               ),
             ),
           ),
         ),
       );
-      await tester.tap(find.text('打开'));
+      await tester.tap(find.text('Open'));
       // Not settled: the page shows its loading bar until it has loaded.
       for (var i = 0; i < 4; i++) {
         await tester.pump(const Duration(milliseconds: 200));
@@ -246,7 +246,7 @@ void main() {
 
     bool leftApp() => platformCalls.any((c) => c.method == 'SystemNavigator.pop');
 
-    testWidgets('DSH Web gets the back bridge on every load', (tester) async {
+    testWidgets('KH Go Web gets the back bridge on every load', (tester) async {
       await pushPage(tester);
       expect(page().scripts.where((s) => s.contains('window.__dshAppBack = function')), hasLength(1));
       page().finish();
@@ -313,7 +313,7 @@ void main() {
       await systemBack(tester);
       await tester.pumpAndSettle();
       expect(find.byType(WebViewPage), findsNothing);
-      expect(find.text('打开'), findsOneWidget);
+      expect(find.text('Open'), findsOneWidget);
       expect(asks(), 2);
     });
 

@@ -1,4 +1,4 @@
-// The failure card's two quiet links, 「查看日志」 and 「导出诊断包」: mirrored
+// The failure card's two quiet links, "View logs" and "Export diagnostic bundle": mirrored
 // halves under the buttons (or stacked when they don't fit), 50 tall, on the
 // same edges as the primary button.
 
@@ -22,9 +22,9 @@ void main() {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: RecoveryActions(
-                  primaryLabel: '安全模式',
+                  primaryLabel: 'Safe mode',
                   onPrimary: () {},
-                  secondary: [(label: '重试', onPressed: () {})],
+                  secondary: [(label: 'Retry', onPressed: () {})],
                   onLog: () {},
                   onExport: () {},
                 ),
@@ -34,9 +34,9 @@ void main() {
         ),
       );
       await tester.pump();
-      final primary = tester.getRect(find.widgetWithText(FilledButton, '安全模式'));
-      final log = tester.getRect(find.widgetWithText(TextButton, '查看日志'));
-      final export = tester.getRect(find.widgetWithText(TextButton, '导出诊断包'));
+      final primary = tester.getRect(find.widgetWithText(FilledButton, 'Safe mode'));
+      final log = tester.getRect(find.widgetWithText(TextButton, 'View logs'));
+      final export = tester.getRect(find.widgetWithText(TextButton, 'Export diagnostic bundle'));
       for (final rect in [primary, log, export]) {
         expect(rect.height, 50);
       }
@@ -53,14 +53,14 @@ void main() {
         }
         expect(export.top - log.bottom, closeTo(RecoveryActions.gap, .5));
       }
-      for (final label in ['查看日志', '导出诊断包']) {
+      for (final label in ['View logs', 'Export diagnostic bundle']) {
         expect(tester.widget<Text>(find.text(label)).maxLines, 1);
       }
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('without onExport, 查看日志 stays alone and centred', (tester) async {
+  testWidgets('without onExport, View logs stays alone and centred', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 900);
     addTearDown(tester.view.reset);
@@ -70,14 +70,14 @@ void main() {
         home: Scaffold(
           body: Padding(
             padding: const EdgeInsets.all(16),
-            child: RecoveryActions(primaryLabel: '重试', onPrimary: () {}, onLog: () {}),
+            child: RecoveryActions(primaryLabel: 'Retry', onPrimary: () {}, onLog: () {}),
           ),
         ),
       ),
     );
-    final log = tester.getRect(find.widgetWithText(TextButton, '查看日志'));
+    final log = tester.getRect(find.widgetWithText(TextButton, 'View logs'));
     expect(log.left, 16);
     expect(log.right, 390 - 16);
-    expect(find.text('导出诊断包'), findsNothing);
+    expect(find.text('Export diagnostic bundle'), findsNothing);
   });
 }

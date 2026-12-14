@@ -1,4 +1,4 @@
-// 手机操控 → 本机连接 (iOS): three steps (pairing record, developer connection, check), the
+// Phone control → Local connection (iOS): three steps (pairing record, developer connection, check), the
 // developer disk image, the borrowed clipboard and the XCTest enhancement. Every question is the
 // native side's own dialog (tooling/ios/phone-control/UI-CONTRACT.md): this page never answers
 // one, and shows a failure as it came back instead of retrying some other way.
@@ -86,7 +86,7 @@ class PhoneLinkClipboardCard extends ConsumerWidget {
   }
 }
 
-/// 本机连接: the steps, then the disk image and what is under way.
+/// Local connection: the steps, then the disk image and what is under way.
 class PhoneLinkSection extends ConsumerWidget {
   const PhoneLinkSection({super.key});
 

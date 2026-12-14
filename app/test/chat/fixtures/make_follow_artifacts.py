@@ -57,22 +57,22 @@ snapshot = {"type": "snapshot",
 
 # Turn 1: deliverables ---------------------------------------------------------
 ev(0, "turn/start", {"turn": 1})
-user(10, "做一份季度销售报告 PDF,配一张趋势图。", "rpc-1")
+user(10, "Make a quarterly sales report PDF, with a trend chart.", "rpc-1")
 tool(2000, 1, 1, "m-1-1", "c-script", "write", {"file_path": f"{WS}/make_report.py", "content": "import matplotlib\n"},
-     "<path>make_report.py</path>\nCreated.", meta=created(f"{WS}/make_report.py"), text="先写生成脚本。")
+     "<path>make_report.py</path>\nCreated.", meta=created(f"{WS}/make_report.py"), text="First write the generation script.")
 tool(4000, 1, 2, "m-1-2", "c-run", "bash", {"command": "python3 make_report.py"}, "wrote out/report.pdf\nwrote out/chart.png")
-files = [{"path": f"{WS}/out/report.pdf", "description": "2026 Q3 销售汇总"}, {"path": f"{WS}/out/chart.png"}]
+files = [{"path": f"{WS}/out/report.pdf", "description": "2026 Q3 Sales Summary"}, {"path": f"{WS}/out/chart.png"}]
 tool(9000, 1, 3, "m-1-3", "c-present", "present", {"files": files}, "\n".join("Presented " + f["path"] for f in files))
 ev(9501, "deliverables/presented", {"turn": 1, "callId": "c-present", "files": files})
-message(11000, 1, 4, "m-1-4", "报告和趋势图都好了。![趋势](<out/chart.png>)")
+message(11000, 1, 4, "m-1-4", "The report and trend chart are ready. ![Trend](<out/chart.png>)")
 ev(11010, "turn/end", {"turn": 1, "reason": {"kind": "completed"}})
 
 # Turn 2: fallback rules -------------------------------------------------------
 ev(20000, "turn/start", {"turn": 2})
-user(20010, "顺便做个展示网页,数据导出成表格。", "rpc-2")
+user(20010, "Also make a showcase webpage and export the data as a spreadsheet.", "rpc-2")
 tool(22000, 2, 1, "m-2-1", "c-html", "write", {"file_path": "site/index.html", "content": "<h1>Q3</h1>\n"},
      "<path>site/index.html</path>\nCreated.", meta=created(f"{WS}/site/index.html"))
-tool(23000, 2, 2, "m-2-2", "c-note", "write", {"file_path": f"{WS}/notes.md", "content": "# 备忘\n"},
+tool(23000, 2, 2, "m-2-2", "c-note", "write", {"file_path": f"{WS}/notes.md", "content": "# Memo"},
      "<path>notes.md</path>\nCreated.", meta=created(f"{WS}/notes.md"))
 tool(24000, 2, 3, "m-2-3", "c-edit", "edit", {"file_path": f"{WS}/make_report.py", "old_string": "import matplotlib", "new_string": "import matplotlib\nimport pandas"},
      "The file make_report.py has been updated.", meta={"diffs": [{"oldText": "import matplotlib", "newText": "import matplotlib\nimport pandas"}]})
@@ -80,20 +80,20 @@ tool(25000, 2, 4, "m-2-4", "c-csv", "write", {"file_path": f"{WS}/data/sales.csv
      "Error: directory data does not exist", error=True)
 tool(26000, 2, 5, "m-2-5", "c-export", "bash", {"command": "python3 export.py"}, "exported out/summary.xlsx (3 sheets)")
 message(30000, 2, 6, "m-2-6",
-        "网页在 [index.html](<site/index.html>),表格见 [summary](<out/summary.xlsx>)。"
-        "参考图 ![趋势](out/trend.png),官网 [年报](https://example.com/annual.pdf),脚本见 [make_report.py](<make_report.py#L2>)。")
+        "The webpage is at [index.html](<site/index.html>), and the spreadsheet is at [summary](<out/summary.xlsx>)."
+        "Reference image ![Trend](out/trend.png), official website [Annual Report](https://example.com/annual.pdf), and script at [make_report.py](<make_report.py#L2>).")
 ev(30010, "turn/end", {"turn": 2, "reason": {"kind": "completed"}})
 
 # Turn 3: phone output folder --------------------------------------------------
 ev(40000, "turn/start", {"turn": 3})
-user(40010, "把表格存到手机上。", "rpc-3")
+user(40010, "Save the spreadsheet to the phone.", "rpc-3")
 tool(42000, 3, 1, "m-3-1", "c-cp", "bash", {"command": "mkdir -p /sdcard/Download/DSH && cp out/summary.xlsx /sdcard/Download/DSH/"}, "")
 message(44000, 3, 2, "m-3-2", "已经放到手机的「下载/DSH」里了。")
 ev(44010, "turn/end", {"turn": 3, "reason": {"kind": "completed"}})
 
 # Turn 4: still running --------------------------------------------------------
 ev(50000, "turn/start", {"turn": 4})
-user(50010, "再出一版英文的。", "rpc-4")
+user(50010, "Make an English version as well.", "rpc-4")
 files4 = [{"path": f"{WS}/out/report-en.pdf"}]
 tool(52000, 4, 1, "m-4-1", "c-present4", "present", {"files": files4}, "Presented " + files4[0]["path"])
 ev(52501, "deliverables/presented", {"turn": 4, "callId": "c-present4", "files": files4})

@@ -114,7 +114,7 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('「DSH」 at the drawer\'s size: centred on the cap height', (tester) async {
+    testWidgets('「KH Go」 at the drawer\'s size: centred on the cap height', (tester) async {
       await pumpLockup(tester, const BrandLockup(height: 19));
       await expectBrandLockup(tester, find.byType(BrandLockup));
     });
@@ -154,7 +154,7 @@ void main() {
         );
         await tester.pump();
         final word = await expectBrandLockup(tester, find.byType(BrandLockup));
-        final tagline = tester.getRect(find.text('手机上的 DSH · 扫码获取'));
+        final tagline = tester.getRect(find.text('KH Go on phone · Scan code to get'));
         expect(tagline.left, closeTo(word.left, 0.01));
         expect(tagline.top, greaterThanOrEqualTo(word.bottom));
       });

@@ -47,11 +47,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(BalanceCard), findsNothing);
-    expect(find.text('Codex · 订阅额度'), findsOneWidget);
-    expect(find.text('5 小时'), findsOneWidget);
-    expect(find.text('7 天'), findsOneWidget);
-    expect(find.text('已使用 25%'), findsOneWidget);
-    expect(find.text('已使用 75%'), findsOneWidget);
+    expect(find.text('Codex · subscription quota'), findsOneWidget);
+    expect(find.text('5 hours'), findsOneWidget);
+    expect(find.text('7 days'), findsOneWidget);
+    expect(find.text('25% used'), findsOneWidget);
+    expect(find.text('75% used'), findsOneWidget);
   });
 
   testWidgets('official OpenAI does not request Codex or official quota, or show DeepSeek balance', (tester) async {
@@ -80,7 +80,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(BalanceCard), findsNothing);
-    expect(find.textContaining('订阅额度'), findsNothing);
+    expect(find.textContaining('Subscription quota'), findsNothing);
     expect(profileReads, 0);
     expect(quotaReads, 0);
   });
@@ -107,7 +107,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(BalanceCard), findsOneWidget);
-    expect(find.text('Codex · 订阅额度'), findsNothing);
+    expect(find.text('Codex · subscription quota'), findsNothing);
     expect(requests, 0);
   });
 
@@ -131,18 +131,18 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('已使用 25%'), findsOneWidget);
-    await tester.ensureVisible(find.text('刷新额度'));
-    await tester.tap(find.text('刷新额度'));
+    expect(find.text('25% used'), findsOneWidget);
+    await tester.ensureVisible(find.text('Refresh quota'));
+    await tester.tap(find.text('Refresh quota'));
     await tester.pump();
-    expect(find.text('正在查询订阅额度…'), findsOneWidget);
-    expect(find.text('已使用 25%'), findsNothing);
-    expect(tester.widget<TextButton>(find.widgetWithText(TextButton, '刷新额度')).onPressed, isNull);
+    expect(find.text('Checking subscription quota...'), findsOneWidget);
+    expect(find.text('25% used'), findsNothing);
+    expect(tester.widget<TextButton>(find.widgetWithText(TextButton, 'Refresh quota')).onPressed, isNull);
     pending.complete(const SubscriptionUsage(status: SubscriptionUsageStatus.unavailable, reason: 'permission_denied'));
     await tester.pumpAndSettle();
-    expect(find.text('当前订阅无权查额度'), findsOneWidget);
-    expect(find.text('已使用 0%'), findsNothing);
-    expect(find.text('已使用 25%'), findsNothing);
-    expect(tester.widget<TextButton>(find.widgetWithText(TextButton, '刷新额度')).onPressed, isNotNull);
+    expect(find.text('Current subscription cannot check quota'), findsOneWidget);
+    expect(find.text('0% used'), findsNothing);
+    expect(find.text('25% used'), findsNothing);
+    expect(tester.widget<TextButton>(find.widgetWithText(TextButton, 'Refresh quota')).onPressed, isNotNull);
   });
 }

@@ -133,7 +133,7 @@ export class TransientTaskOwner {
     const grant = this.grant;
     this.waiting = true; this.callbackArrived = false;
     try {
-      const info = backgroundTaskManager.requestSuspendDelay('完成本机回合并保存结果', (): void => {
+      const info = backgroundTaskManager.requestSuspendDelay('Complete the local round and save the result', (): void => {
         if (this.retired || this.grant !== grant) return;
         try {
           this.callbackArrived = true; this.waiting = false;

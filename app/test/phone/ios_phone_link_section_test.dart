@@ -1,4 +1,4 @@
-// 手机操控 → 本机连接 (iOS): what each state offers, what each tap asks the native side for, and
+// Phone control → This device connection (iOS): what each state offers, what each tap asks the native side for, and
 // that a failure is said as it came back while saying no stays quiet.
 
 import 'dart:async';
@@ -127,73 +127,73 @@ void main() {
       _status(paired: true, enabled: true, lastCheckCode: 'OK', capabilities: {'screenshot': true, 'touch': false}),
     );
     await show(tester);
-    expect(find.text('连接正常，可读屏和打开应用；点按、滚动和输入需使用 XCTest 增强'), findsOneWidget);
+    expect(find.text('Connected; screen reading and opening apps work; tapping, scrolling and typing need the XCTest enhancement'), findsOneWidget);
   }, variant: ios);
 
   testWidgets('an older iOS says what it needs and offers nothing else', (tester) async {
     link = _Link(_status(available: false));
     await show(tester);
-    expect(find.text('需要 iOS 17 或更高版本。'), findsOneWidget);
-    expect(find.text('导入配对凭据'), findsNothing);
-    expect(find.text('XCTest 增强'), findsNothing);
+    expect(find.text('Requires iOS 17 or later.'), findsOneWidget);
+    expect(find.text('Import pairing credentials'), findsNothing);
+    expect(find.text('XCTest enhancement'), findsNothing);
   }, variant: ios);
 
   testWidgets('nothing set up: import is the one step to take, the switch waits for a record', (tester) async {
     link = _Link(_status());
     await show(tester);
-    expect(find.text('导入配对凭据'), findsOneWidget);
-    expect(find.text('用 Mac 或 Windows 电脑生成的远程配对文件（.plist）'), findsOneWidget);
-    expect(find.text('先导入配对凭据。'), findsOneWidget);
+    expect(find.text('Import pairing credentials'), findsOneWidget);
+    expect(find.text('The remote pairing file (.plist) generated on a Mac or Windows PC'), findsOneWidget);
+    expect(find.text('Import pairing credentials first.'), findsOneWidget);
     expect(tester.widget<Switch>(find.byType(Switch).first).onChanged, isNull);
-    expect(find.text('开发者镜像'), findsNothing);
-    expect(find.text('清除配对凭据'), findsNothing);
+    expect(find.text('Developer image'), findsNothing);
+    expect(find.text('Clear pairing credentials'), findsNothing);
 
     link.next = _status(paired: true, storage: PhoneLinkStorage.session);
-    await tapAndSettle(tester, find.text('导入'));
+    await tapAndSettle(tester, find.text('Import'));
     expect(link.calls, ['importPairing']);
-    expect(find.text('只用这一次，退出 App 后清除'), findsOneWidget);
-    expect(find.text('更换'), findsOneWidget);
+    expect(find.text('Use it once, cleared after you quit the app'), findsOneWidget);
+    expect(find.text('Replace'), findsOneWidget);
   }, variant: ios);
 
   testWidgets('saying no to a native question shows nothing; a real failure says why', (tester) async {
     link = _Link(_status());
     await show(tester);
     link.nextCode = 'ERR_PHONE_CANCELLED';
-    await tapAndSettle(tester, find.text('导入'));
-    expect(find.text('用 Mac 或 Windows 电脑生成的远程配对文件（.plist）'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Import'));
+    expect(find.text('The remote pairing file (.plist) generated on a Mac or Windows PC'), findsOneWidget);
 
     link.nextCode = 'ERR_PHONE_PAIRING_INVALID';
-    await tapAndSettle(tester, find.text('导入'));
-    expect(find.text('这个文件不是可用的远程配对凭据。'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Import'));
+    expect(find.text('This file is not a usable remote pairing credential.'), findsOneWidget);
   }, variant: ios);
 
   testWidgets('paired: the switch asks the native side, then check and the disk image open up', (tester) async {
     link = _Link(_status(paired: true, storage: PhoneLinkStorage.device));
     await show(tester);
-    expect(find.text('已记住在这台手机上'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '检查')).onPressed, isNull);
+    expect(find.text('Remembered on this phone'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Check')).onPressed, isNull);
 
     link.next = _status(paired: true, storage: PhoneLinkStorage.device, enabled: true);
     await tapAndSettle(tester, find.byType(Switch).first);
     expect(link.calls, ['setEnabled:true']);
-    expect(find.text('开发者镜像'), findsOneWidget);
+    expect(find.text('Developer image'), findsOneWidget);
 
     link.nextCode = 'ERR_PHONE_TUNNEL';
-    await tapAndSettle(tester, find.text('检查'));
+    await tapAndSettle(tester, find.text('Check'));
     expect(link.calls.last, 'checkConnection');
-    expect(find.textContaining('LocalDevVPN 已接通'), findsOneWidget);
+    expect(find.textContaining('LocalDevVPN is connected'), findsOneWidget);
 
-    await tapAndSettle(tester, find.text('检查'));
-    expect(find.text('连接正常'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Check'));
+    expect(find.text('Connected'), findsOneWidget);
 
-    await tapAndSettle(tester, find.text('准备'));
+    await tapAndSettle(tester, find.text('Prepare'));
     expect(link.calls.last, 'mountDDI');
   }, variant: ios);
 
   testWidgets('reused device DDI shows mounted right after check and hides cache download', (tester) async {
     link = _Link(_status(paired: true, enabled: true));
     await show(tester);
-    expect(find.text('先下载镜像缓存'), findsOneWidget);
+    expect(find.text('Download the image cache first'), findsOneWidget);
 
     link.next = _status(
       paired: true,
@@ -201,39 +201,39 @@ void main() {
       lastCheckCode: 'OK',
       lastCheckChecks: const {'vpnReachable': true, 'pairingVerified': true, 'lockdownReady': true, 'ddiMounted': true},
     );
-    await tapAndSettle(tester, find.text('检查'));
+    await tapAndSettle(tester, find.text('Check'));
     expect(link.calls.last, 'checkConnection');
-    expect(find.text('连接正常'), findsOneWidget);
-    expect(find.text('已挂载'), findsOneWidget);
-    expect(find.text('已检测到本机开发者镜像，无需重复下载。'), findsOneWidget);
-    expect(find.text('准备'), findsNothing);
-    expect(find.text('先下载镜像缓存'), findsNothing);
+    expect(find.text('Connected'), findsOneWidget);
+    expect(find.text('Mounted'), findsOneWidget);
+    expect(find.text('A developer image was found on this machine, no need to download it again.'), findsOneWidget);
+    expect(find.text('Prepare'), findsNothing);
+    expect(find.text('Download the image cache first'), findsNothing);
   }, variant: ios);
 
   testWidgets('split download caches first without VPN, then offers mount and shows row-local errors', (tester) async {
     link = _Link(_status(paired: true, enabled: true));
     await show(tester);
-    expect(find.text('先下载镜像缓存'), findsOneWidget);
-    expect(find.text('准备'), findsOneWidget);
+    expect(find.text('Download the image cache first'), findsOneWidget);
+    expect(find.text('Prepare'), findsOneWidget);
 
     link.nextCode = 'ERR_PHONE_DDI_DOWNLOAD';
     link.next = _status(paired: true, enabled: true, ddiCached: true);
-    await tapAndSettle(tester, find.text('下载'));
+    await tapAndSettle(tester, find.text('Download'));
     expect(link.calls.last, 'downloadDDI');
-    expect(find.text('先下载镜像缓存'), findsOneWidget);
-    expect(find.text('镜像下载没成功。检查网络后再试。'), findsOneWidget);
+    expect(find.text('Download the image cache first'), findsOneWidget);
+    expect(find.text('The image download didn’t succeed. Check your network and try again.'), findsOneWidget);
 
     link.next = _status(paired: true, enabled: true, ddiCached: true);
-    await tapAndSettle(tester, find.text('下载'));
+    await tapAndSettle(tester, find.text('Download'));
     expect(link.calls.last, 'downloadDDI');
-    expect(find.text('先下载镜像缓存'), findsNothing);
-    expect(find.text('挂载'), findsOneWidget);
-    expect(find.textContaining('镜像已缓存在本机'), findsOneWidget);
+    expect(find.text('Download the image cache first'), findsNothing);
+    expect(find.text('Mount'), findsOneWidget);
+    expect(find.textContaining('The image is cached on this machine'), findsOneWidget);
 
     link.nextCode = 'ERR_PHONE_DDI_MOUNT';
-    await tapAndSettle(tester, find.text('挂载'));
+    await tapAndSettle(tester, find.text('Mount'));
     expect(link.calls.last, 'mountDDI');
-    expect(find.text('挂载没成功。已经在用的其他镜像不会被替换。'), findsOneWidget);
+    expect(find.text('Mounting didn’t succeed. Other images already in use won’t be replaced.'), findsOneWidget);
 
     link.next = _status(
       paired: true,
@@ -242,9 +242,9 @@ void main() {
       lastCheckCode: 'OK',
       lastCheckChecks: const {'ddiMounted': true},
     );
-    await tapAndSettle(tester, find.text('挂载'));
-    expect(find.text('已挂载'), findsOneWidget);
-    expect(find.text('挂载'), findsNothing);
+    await tapAndSettle(tester, find.text('Mount'));
+    expect(find.text('Mounted'), findsOneWidget);
+    expect(find.text('Mount'), findsNothing);
   }, variant: ios);
 
   testWidgets('a connection that never confirmed it closed: check waits, and restarting is the way back', (
@@ -252,10 +252,10 @@ void main() {
   ) async {
     link = _Link(_status(paired: true, enabled: true, lastCheckCode: 'OK', phase: PhoneLinkPhase.faulted));
     await show(tester);
-    expect(find.text('上一次连接没能确认已经关掉'), findsOneWidget);
-    expect(find.textContaining('从后台划掉 App'), findsOneWidget);
-    expect(find.text('连接正常'), findsNothing);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '检查')).onPressed, isNull);
+    expect(find.text('Couldn’t confirm that the last connection was closed'), findsOneWidget);
+    expect(find.textContaining('Swipe the app away from the app switcher'), findsOneWidget);
+    expect(find.text('Connected'), findsNothing);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Check')).onPressed, isNull);
     expect(tester.widget<Switch>(find.byType(Switch).first).onChanged, isNotNull, reason: 'turning it off still works');
   }, variant: ios);
 
@@ -267,35 +267,35 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    expect(find.text('正在下载 4.0 MB / 16.0 MB'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '更换')).onPressed, isNull);
-    await tapAndSettle(tester, find.text('取消'));
+    expect(find.text('Downloading 4.0 MB / 16.0 MB'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Replace')).onPressed, isNull);
+    await tapAndSettle(tester, find.text('Cancel'));
     expect(link.calls, ['cancelPreparation']);
   }, variant: ios);
 
   testWidgets('an old plain-text record is offered for moving, never used silently', (tester) async {
     link = _Link(_status(legacy: true));
     await show(tester);
-    expect(find.text('发现旧版本留下的配对文件'), findsOneWidget);
-    await tapAndSettle(tester, find.text('迁移'));
+    expect(find.text('Found a pairing file left behind by an older version'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Migrate'));
     expect(link.calls, ['migrateLegacyPairing']);
   }, variant: ios);
 
   testWidgets('clearing the record asks first', (tester) async {
     link = _Link(_status(paired: true, enabled: true, storage: PhoneLinkStorage.device));
     await show(tester);
-    await tester.ensureVisible(find.text('清除配对凭据'));
-    await tester.tap(find.text('清除配对凭据'));
+    await tester.ensureVisible(find.text('Clear pairing credentials'));
+    await tester.tap(find.text('Clear pairing credentials'));
     await tester.pumpAndSettle();
-    expect(find.text('清除配对凭据？'), findsOneWidget);
+    expect(find.text('Clear pairing credentials?'), findsOneWidget);
     expect(link.calls, isEmpty);
-    await tester.tap(find.text('取消').last);
+    await tester.tap(find.text('Cancel').last);
     await tester.pumpAndSettle();
     expect(link.calls, isEmpty);
 
-    await tester.tap(find.text('清除配对凭据'));
+    await tester.tap(find.text('Clear pairing credentials'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('删除').last);
+    await tester.tap(find.text('Delete').last);
     await tester.pumpAndSettle();
     expect(link.calls, ['clearPairing']);
   }, variant: ios);
@@ -303,31 +303,31 @@ void main() {
   testWidgets('a borrowed clipboard waits on top; restoring over a later copy is a separate choice', (tester) async {
     link = _Link(_status(paired: true, enabled: true, clipboard: true));
     await show(tester);
-    expect(find.text('回到 App 恢复原剪贴板'), findsOneWidget);
-    expect(find.text('仍要恢复，覆盖现在的剪贴板'), findsNothing);
+    expect(find.text('Go back to the app to restore the original clipboard'), findsOneWidget);
+    expect(find.text('Restore anyway, overwriting the current clipboard'), findsNothing);
 
     link.nextCode = 'ERR_PHONE_CLIPBOARD_CHANGED';
-    await tapAndSettle(tester, find.text('恢复'));
+    await tapAndSettle(tester, find.text('Restore'));
     expect(link.calls, ['restoreClipboard:false']);
-    expect(find.text('之后又复制过别的内容，所以没有恢复。'), findsOneWidget);
+    expect(find.text('Something else was copied afterwards, so nothing was restored.'), findsOneWidget);
 
-    await tapAndSettle(tester, find.text('仍要恢复，覆盖现在的剪贴板'));
+    await tapAndSettle(tester, find.text('Restore anyway, overwriting the current clipboard'));
     expect(link.calls.last, 'restoreClipboard:true');
 
-    await tapAndSettle(tester, find.text('丢弃保存的旧剪贴板'));
+    await tapAndSettle(tester, find.text('Discard the saved old clipboard'));
     expect(link.calls.last, 'discardSavedClipboard');
   }, variant: ios);
 
   testWidgets('XCTest is its own switch, off unless chosen', (tester) async {
     link = _Link(_status(paired: true, enabled: true));
     await show(tester);
-    expect(find.text('XCTest 增强'), findsOneWidget);
-    expect(find.text('iOS 自动化服务'), findsNothing);
+    expect(find.text('XCTest enhancement'), findsOneWidget);
+    expect(find.text('iOS automation service'), findsNothing);
     link.next = const PhoneLinkStatus(buildAvailable: true, pairingPresent: true, enabled: true, xctestEnabled: true);
-    await tester.ensureVisible(find.text('XCTest 增强'));
+    await tester.ensureVisible(find.text('XCTest enhancement'));
     await tapAndSettle(tester, find.byType(Switch).last);
     expect(link.calls, ['setXCTestEnabled:true']);
-    expect(find.text('iOS 自动化服务'), findsOneWidget);
+    expect(find.text('iOS automation service'), findsOneWidget);
   }, variant: ios);
 
   test('the status map reads what the native side sends', () {

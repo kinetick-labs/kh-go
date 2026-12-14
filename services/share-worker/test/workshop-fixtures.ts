@@ -5,7 +5,7 @@ import { deflateRawSync, deflateSync } from 'node:zlib';
 import { crc32 } from '../src/workshop-archive';
 import type { SubmissionMeta } from '../src/workshop-common';
 import { sha } from './pet-market-fakes';
-export const BASE_META = { kind: 'pet', id: 'sample', version: '1.0.0', minApp: '1.0.13', title: { zh: '合成示例', en: 'Synthetic sample' }, author: 'Synthetic author', license: 'CC0-1.0', source: 'https://example.org/synthetic', rightsConfirmed: true } as const;
+export const BASE_META = { kind: 'pet', id: 'sample', version: '1.0.0', minApp: '1.0.13', title: { zh: 'Synthetic example', en: 'Synthetic sample' }, author: 'Synthetic author', license: 'CC0-1.0', source: 'https://example.org/synthetic', rightsConfirmed: true } as const;
 export function chunk(type: string, data: Uint8Array): Buffer {
   const length = Buffer.alloc(4); length.writeUInt32BE(data.length);
   const body = Buffer.concat([Buffer.from(type), data]), crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body));

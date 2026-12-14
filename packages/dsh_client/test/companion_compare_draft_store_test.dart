@@ -85,7 +85,7 @@ void main() {
       sessionId: session,
       role: role,
       scope: scope,
-      text: '这两份是 A 旧稿和 B 新稿，电脑上线后帮我比较，我离开也继续，不修改原件。',
+      text: 'These two are A's old draft and B's new draft. Once the computer is online, compare them for me; continue even if I leave, and do not modify the originals.',
       saidAtUtc: now,
       offsetMinutes: offset ~/ 60,
       zoneId: zone,
@@ -192,7 +192,7 @@ void main() {
         'items': [
           if (advice)
             for (final difference in differences)
-              {'differenceId': (difference! as MemoryRow)['id'], 'practice': '可以重练这一处的停顿。'},
+              {'differenceId': (difference! as MemoryRow)['id'], 'practice': 'You can practice the pause here again.'},
         ],
       },
       'published': published,
@@ -611,7 +611,7 @@ void main() {
     },
     'quote-not-contiguous-length': (value) {
       final side = ((value['differences']! as List<Object?>).first! as MemoryRow)['b']! as MemoryRow;
-      ((side['excerpts']! as List<Object?>).first! as MemoryRow)['text'] = '拼接的句子……不是原范围';
+      ((side['excerpts']! as List<Object?>).first! as MemoryRow)['text'] = 'The concatenated sentence... is not the original range';
     },
     'range-outside-original-size': (value) => ((value['sources']! as List<Object?>).first! as MemoryRow)['size'] = 0,
     'whole-coverage-not-proved': (value) => (value['coverage']! as MemoryRow)['bComplete'] = false,
@@ -662,7 +662,7 @@ void main() {
     final oldReport =
         (((changedOld['steps']! as List<Object?>).single! as MemoryRow)['result']! as MemoryRow)['completion']!
             as MemoryRow;
-    (((oldReport['suggestions']! as MemoryRow)['items']! as List<Object?>).first! as MemoryRow)['practice'] = '改写旧建议';
+    (((oldReport['suggestions']! as MemoryRow)['items']! as List<Object?>).first! as MemoryRow)['practice'] = 'Rewrite old suggestion';
     expect(() => accept(id, changedOld), conflict);
     expect(accept(id, old)['applied_host_receipt_seq'], 2);
     expect(store.hostTask(id)!['snapshot'], next);

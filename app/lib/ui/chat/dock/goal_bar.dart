@@ -1,4 +1,4 @@
-// The goal bar above the composer, after DSH's `dsh-client-ui-goal` GoalBar
+// The goal bar above the composer, after KH Go's `dsh-client-ui-goal` GoalBar
 // (`conversation.input.dock#goal`): the session's long-term goal, its state,
 // and a tap for the actions.
 
@@ -12,8 +12,8 @@ import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 import 'dock_pill.dart';
 
-/// 「⚑ 目标 把登录迁到新接口… ⋯」;暂停时图形换成暂停、目标字淡下去、右边
-/// 写「已暂停」,受阻时是警示色的「受阻」。点一下打开目标操作。
+/// "⚑ Goal: migrate login to the new API... ⋯"; when paused, the icon changes to pause, the goal text fades, and on the right
+/// Shows "Paused"; when blocked, it is the warning-colored "Blocked". Tap to open the target action.
 class GoalBar extends StatelessWidget {
   const GoalBar({super.key, required this.goal, this.onTap});
 
@@ -125,7 +125,7 @@ class GoalLook {
   final IconData icon;
   final Color iconColor;
 
-  /// The sheet's status word: 「进行中」「已暂停」「受阻」.
+  /// The sheet's status word: "In progress", "Paused", "Blocked".
   final String status;
 
   /// The bar's status word; null while the goal simply runs.

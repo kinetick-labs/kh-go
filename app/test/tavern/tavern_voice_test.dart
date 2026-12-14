@@ -51,20 +51,20 @@ void main() {
     expect(bridge.calls, ['permission', 'recognizer']);
     expect(container.read(voiceInputActiveProvider), isTrue);
 
-    bridge.emit(const VoicePartial('外面'));
+    bridge.emit(const VoicePartial('Outside'));
     await tester.pump();
-    expect(find.widgetWithText(TextField, '外面'), findsOneWidget);
-    bridge.emit(const VoiceFinal('外面怎么了？'));
+    expect(find.widgetWithText(TextField, 'Outside'), findsOneWidget);
+    bridge.emit(const VoiceFinal('What happened outside?'));
     await _settle(tester);
     expect(container.read(voiceInputActiveProvider), isFalse);
-    expect(find.widgetWithText(TextField, '外面怎么了？'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'What happened outside?'), findsOneWidget);
 
     await tester.tap(find.byIcon(AppIcons.send));
     for (var i = 0; i < 200; i++) {
       await tester.pump(const Duration(milliseconds: 5));
     }
     await tester.pumpAndSettle();
-    expect((await tavern.path(chat)).map((m) => m.text), contains('外面怎么了？'));
+    expect((await tavern.path(chat)).map((m) => m.text), contains('What happened outside?'));
   });
 
   testWidgets('leaving while dictating stops it', (tester) async {

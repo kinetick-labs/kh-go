@@ -16,7 +16,7 @@ A `SECURITY.md` file does not enable GitHub's private vulnerability reporting fe
 ## What to include
 
 - App version, build number, and relevant engine or plugin versions. Include a commit for source-level reports.
-- Android version, ABI, and whether the connection is local, SSH or DSH Remote.
+- Android version, ABI, and whether the connection is local, SSH or KH Go Remote.
 - Impact, preconditions and minimal reproduction steps.
 - A reproduction using fictional content, test accounts or synthetic fixtures, plus only the necessary redacted logs.
 - What you have and have not verified, including results from other versions if available.

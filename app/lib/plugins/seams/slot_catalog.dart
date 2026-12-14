@@ -1,10 +1,10 @@
-// The official client runner catalog (DSH 0.3.0-rc.1) and the app's seating
+// The official client runner catalog (KH Go 0.3.0-rc.1) and the app's seating
 // policies (docs/design/plugin-seams.md). Keep the extracted fixture in sync
 // on an engine upgrade; unknown slots use [SeatPolicy.other].
 
 import 'package:flutter/foundation.dart';
 
-/// DSH release the table was extracted from.
+/// KH Go release the table was extracted from.
 const slotCatalogRelease = '0.3.0-rc.1';
 
 /// How many occupants a slot holds (`slots.zh.md`, Cardinality).
@@ -25,10 +25,10 @@ enum SeatPriority {
   p2,
 
   /// Message-level slots: one platform view per message would sink scrolling
-  /// and memory, so only an "open in DSH Web" entry.
+  /// and memory, so only an "open in KH Go Web" entry.
   message,
 
-  /// A slot §3 does not plan for: an "open in DSH Web" entry at most.
+  /// A slot §3 does not plan for: an "open in KH Go Web" entry at most.
   other,
 
   /// Replacement points of the app's own UI: no seat at all.
@@ -69,7 +69,7 @@ class SeatPolicy {
   final bool needsOccupancy;
 
   /// With [needsOccupancy]: the island hides the slot's official entries.
-  /// Not for a slot DSH Web draws one entry of at a time (a conversation
+  /// Not for a slot KH Go Web draws one entry of at a time (a conversation
   /// view): there the occupancy is only how the island finds its entry.
   final bool masks;
 
@@ -78,7 +78,7 @@ class SeatPolicy {
   /// Islands only when the person (or ui.json) asked for one.
   final bool optIn;
 
-  /// An "open in DSH Web" entry is a meaningful fallback.
+  /// An "open in KH Go Web" entry is a meaningful fallback.
   final bool webLink;
   final SlotInference inference;
 
@@ -102,7 +102,7 @@ class SeatPolicy {
   static const p1MaskedPage = SeatPolicy(priority: SeatPriority.p1, islands: {IslandForm.page}, needsOccupancy: true);
 
   /// A conversation view (docs/design/plugin-seams.md): a page island,
-  /// found by the name the occupancy reports; DSH Web shows one view at a
+  /// found by the name the occupancy reports; KH Go Web shows one view at a
   /// time, so nothing official is hidden.
   static const p1ViewPage = SeatPolicy(
     priority: SeatPriority.p1,
@@ -117,7 +117,7 @@ class SeatPolicy {
     optIn: true,
   );
 
-  /// Native only (declarative panels): nothing in DSH Web to fall back to.
+  /// Native only (declarative panels): nothing in KH Go Web to fall back to.
   static const p2Native = SeatPolicy(priority: SeatPriority.p2, webLink: false);
   static const message = SeatPolicy(priority: SeatPriority.message);
   static const other = SeatPolicy(priority: SeatPriority.other);
@@ -148,7 +148,7 @@ class SlotInfo {
   final bool wrapsOwnerContent;
   final SeatPolicy policy;
 
-  /// A surface of the app's own (not a DSH slot).
+  /// A surface of the app's own (not a KH Go slot).
   final bool synthetic;
 
   bool get seatable => policy.seatable;
@@ -178,7 +178,7 @@ abstract final class Slots {
   /// A plugin's View of a conversation, beside Chat and Trajectory.
   static const conversationView = 'conversation.view';
 
-  /// rc.4's three 「更多」 menus (more conversation views, more panels, more
+  /// rc.4's three "More"  menus (more conversation views, more panels, more
   /// tools): rows of a web menu, nothing the app can seat.
   static const headerViewsActions = 'conversation.session.header.views.actions';
   static const panelListActions = 'sidebar.panellist.actions';
@@ -194,7 +194,7 @@ abstract final class Slots {
   static const dshGoPanel = 'dsh-go.panel';
 
   /// Where the app has a seat today (docs/design/plugin-seams.md):
-  /// a plugin's web part anywhere else is listed under 「网页版界面」 in its
+  /// a plugin's web part anywhere else is listed under 'Web UI' in its
   /// details instead.
   static const seated = {
     settingsSection,
@@ -214,9 +214,9 @@ abstract final class Slots {
     ...chatPanel,
   };
 
-  /// The chat page's 「插件」 sheet: one panel island of the app's own
+  /// The chat page's "Plugins" sheet: one panel island of the app's own
   /// showing all of [chatPanel] (docs/design/plugin-seams.md). Not a
-  /// DSH slot: only `recipes.json` knows it.
+  /// KH Go slot: only `recipes.json` knows it.
   static const chatSheet = 'dsh-go.chat';
 
   /// The slots one chat-page panel island shows stacked (§3).

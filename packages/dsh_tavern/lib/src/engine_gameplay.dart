@@ -85,7 +85,7 @@ extension _GameplayResolutionOperations on TavernEngine {
       cards[id] = await capture(TavernAuthoringTarget(kind: TavernAuthoringTargetKind.character, id: id));
     }
     if (cards[hostId]!.character == null || cards[actorId]!.character == null) {
-      throw const TavernImportError('角色不存在。');
+      throw const TavernImportError('Role does not exist.');
     }
     for (final entry in snapshot.presetRows.entries) {
       final captured = await capture(TavernAuthoringTarget(kind: TavernAuthoringTargetKind.preset, id: entry.key));

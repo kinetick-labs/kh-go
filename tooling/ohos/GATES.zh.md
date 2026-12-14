@@ -21,7 +21,7 @@ See `tooling/ohos/gate-inputs.example.json` for the configuration template (path
 
 ## Required input preparation (`gate-inputs.json`)
 
-First use the official preparer to generate the OHOS composition inputs in a new directory outside the repository; the DSH, Node, and npm versions are taken from `runtime/ohos/package/composition.json` (add `--offline` when you have a complete cache):
+First use the official preparer to generate the OHOS composition inputs in a new directory outside the repository; the KH Go, Node, and npm versions are taken from `runtime/ohos/package/composition.json` (add `--offline` when you have a complete cache):
 
 ```sh
 python3 -I -B runtime/ohos/package/prepare-inputs.py \
@@ -34,7 +34,7 @@ python3 -I -B runtime/ohos/package/prepare-inputs.py \
 | `node_root` / `fetch_node` | Full Node distribution directory specified by composition (including `include/node`); `fetch_node` is a dedicated Node with the Undici fix compiled in |
 | `cxx` / `cc` | Local C++20/C compiler, plus Python 3, Git, OpenSSL/zlib development libraries, and `pdfinfo`/`pdftoppm` |
 | `prepared` | OHOS input directory produced by `prepare-inputs.py` above |
-| `android_pristine` / `android_baseline` | Unpatched full prefix of the DSH lock specified by composition (with optional retained) and baseline source of the same version and same common patch chain, used to verify that platform changes do not alter Android bytes |
+| `android_pristine` / `android_baseline` | Unpatched full prefix of the KH Go lock specified by composition (with optional retained) and baseline source of the same version and same common patch chain, used to verify that platform changes do not alter Android bytes |
 | `pnpm_prefix` / `typescript_prefix` / `esbuild_prefix` | Version-pinned standalone `npm ci` prefixes (including `esbuild@0.27.3` and the ETS transpilation adapter) |
 | `native_library_dir` / `ohos_headers` / `node_source` | Linux fixture libraries (`libdsh_flock.so`, `libdsh_require_builtin.so`, forbidden in HAP), public OHOS NDK headers, and official Node source `src/node_version.h` + `deps/undici` |
 | `lifecycle_before_route` / `image_size` / `market_modules` | Lifecycle pre-image file, image-size dependency, and standalone `node_modules` under `market/` |
@@ -46,7 +46,7 @@ The environment must allow local ports, child processes, compilation, and procfs
 
 ## Engine inputs and public interfaces
 
-DSH and Node versions are read uniformly from `runtime/ohos/package/composition.json`. Historical recipe comparisons can still read old locks; the current Android comparison explicitly passes the current composition and requires both source trees to use the same common patch chain. Do not treat the fixed input stream of an old recipe as the baseline for a new version.
+KH Go and Node versions are read uniformly from `runtime/ohos/package/composition.json`. Historical recipe comparisons can still read old locks; the current Android comparison explicitly passes the current composition and requires both source trees to use the same common patch chain. Do not treat the fixed input stream of an old recipe as the baseline for a new version.
 
 The workspace, image, and web entry points invoke the actual patch selector in `rtbuild.py` within the source tree, resolving file identities after common and platform overrides in `series` order. A complete composition requires the selected patches to have pins for the current version; local provider input checks only prove the listed modules and cannot replace the official target-report or manifest. Shared Python helper, public Session fixture, and actual scheduling implementation are also included in the input record.
 

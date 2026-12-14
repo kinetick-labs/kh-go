@@ -121,7 +121,7 @@ class SimpleCdpClient {
 const SHOT_PRESETS = [
   {
     file: 'shot_01_cream_classic_night.png',
-    label: '海盐奶油·经典书房',
+    label: 'Sea Salt Cream·Classic Study',
     camera: 'overview',
     hud: false,
     t: 2.2,
@@ -146,7 +146,7 @@ const SHOT_PRESETS = [
   },
   {
     file: 'shot_02_galaxy_window_desk.png',
-    label: '星云阁楼·临窗工位',
+    label: 'Nebula Loft·Window Seat',
     camera: 'overview',
     hud: false,
     t: 2.6,
@@ -171,7 +171,7 @@ const SHOT_PRESETS = [
   },
   {
     file: 'shot_03_deepsea_cozy_porthole.png',
-    label: '深海船舱·黄铜舷窗',
+    label: 'Deep Sea Cabin·Brass Porthole',
     camera: 'overview',
     hud: false,
     t: 3.1,
@@ -196,7 +196,7 @@ const SHOT_PRESETS = [
   },
   {
     file: 'shot_04_forest_gallery_arcade.png',
-    label: '松林书斋·星章藏馆',
+    label: 'Pine Forest Study·Star Badge Collection',
     camera: 'overview',
     hud: false,
     t: 2.4,
@@ -221,7 +221,7 @@ const SHOT_PRESETS = [
   },
   {
     file: 'shot_05_sakura_loft_morning.png',
-    label: '樱吹雪阁·清晨光影',
+    label: 'Cherry Blossom Snow Pavilion·Morning Light',
     camera: 'overview',
     hud: false,
     t: 1.9,
@@ -246,7 +246,7 @@ const SHOT_PRESETS = [
   },
   {
     file: 'shot_06_sunset_unlit_preview.png',
-    label: '琥珀画室·未点星素体',
+    label: 'Amber Studio · Unstarred base body',
     camera: 'overview',
     hud: false,
     t: 2.1,
@@ -271,7 +271,7 @@ const SHOT_PRESETS = [
   },
   {
     file: 'shot_07_whale_macro_closeup.png',
-    label: '小鲸鱼正面微距特写',
+    label: 'Front-facing macro close-up of a little whale',
     camera: 'whale',
     hud: false,
     t: 1.8,
@@ -296,7 +296,7 @@ const SHOT_PRESETS = [
   },
   {
     file: 'shot_08_hud_interactive.png',
-    label: '完整单行悬浮HUD实拍',
+    label: 'Full single-line floating HUD real shot',
     camera: 'overview',
     hud: true,
     t: 2.3,
@@ -323,7 +323,7 @@ const SHOT_PRESETS = [
     // Outside look: this is the one angle where a window god-ray that tilts the wrong
     // way shows up as a beam hanging in the air behind the cabin.
     file: 'shot_09_rear_exterior_night.png',
-    label: '屋外视角·窗光不得外溢',
+    label: 'Outside view · window light must not spill out',
     camera: 'rear360',
     hud: false,
     t: 2.4,

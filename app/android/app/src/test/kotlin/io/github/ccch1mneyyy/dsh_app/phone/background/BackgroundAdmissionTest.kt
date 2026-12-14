@@ -5,7 +5,7 @@ import io.github.ccch1mneyyy.dsh_app.phone.PhoneTasks
 import org.junit.Assert.*
 import org.junit.Test
 
-/** The whole 不打扰模式 admission model: mode, Android version, a connected channel, real occupancy. */
+/** The whole Do Not Disturb mode admission model: mode, Android version, a connected channel, real occupancy. */
 class BackgroundAdmissionTest {
     private fun capacity(mode: String = "shizuku", androidOk: Boolean = true, busy: Boolean = false,
                          peerLimit: Int = 3, configured: Int = 3) =

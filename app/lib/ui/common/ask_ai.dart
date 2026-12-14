@@ -1,4 +1,4 @@
-// The 「问 AI」 entries: a glass key for page bars ([AskAiButton]), the quiet
+// The "Ask AI"  entries: a glass key for page bars ([AskAiButton]), the quiet
 // link under a risk notice ([AskAiLink]), and [askAi], which both call. The
 // question goes into a new conversation's composer and waits for the person
 // to send it (lib/state/ask_ai.dart).
@@ -51,7 +51,7 @@ Future<void> askAiQuestion(BuildContext context, String question, {String guideP
 }
 
 /// ✦ in a page's top bar ([AppPage.actions]): the same 44 glass circle as
-/// the back key it mirrors. Nothing in 网页模式.
+/// the back key it mirrors. Nothing in web mode.
 class AskAiButton extends ConsumerWidget {
   const AskAiButton(this.topic, {super.key});
 
@@ -69,7 +69,7 @@ class AskAiButton extends ConsumerWidget {
   }
 }
 
-/// 「✦ 不确定？问 AI」: a quiet text key, centred under a sheet's main
+///  "✦ Not sure? Ask AI": a quiet text key, centred under a sheet's main
 /// button. Equal room on both sides of its content: the sparkle's own air
 /// ([leadingAir]) comes off the leading padding.
 class AskAiLink extends StatelessWidget {
@@ -77,7 +77,7 @@ class AskAiLink extends StatelessWidget {
 
   final VoidCallback onPressed;
 
-  /// Defaults to 「不确定？问 AI」.
+  /// Defaults to "Not sure? Ask AI".
   final String? label;
 
   /// Side padding inside the key.

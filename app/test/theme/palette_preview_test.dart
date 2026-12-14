@@ -109,9 +109,9 @@ void main() {
     usePhoneSurface(tester);
 
     final screens = <String, Widget Function()>{
-      '聊天': () => const ChatScreen(),
-      '设置': () => const SettingsScreen(),
-      '抽屉': () => const HomeShell(chatBuilder: _behindBuilder, initiallyOpen: true),
+      'Chat': () => const ChatScreen(),
+      'Settings': () => const SettingsScreen(),
+      'Drawer': () => const HomeShell(chatBuilder: _behindBuilder, initiallyOpen: true),
     };
     final shots = <(AppAccent, Brightness, String), ui.Image>{};
     for (final accent in AppAccent.presets) {
@@ -119,7 +119,7 @@ void main() {
         for (final MapEntry(key: name, value: screen) in screens.entries) {
           final overrides = <Override>[
             accountWalletBalanceProvider.overrideWithValue(null),
-            if (name == '聊天') ...[
+            if (name == 'Chat') ...[
               ...ChatHarness(session: 's1', states: {'s1': conversationState()}).overrides,
               voiceBridgeProvider.overrideWithValue(_QuietVoice()),
             ] else ...[

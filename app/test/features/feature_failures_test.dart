@@ -77,23 +77,23 @@ Future<void> _pump(WidgetTester tester, Widget page, List<Override> overrides) a
 
 void main() {
   final errors = <(Object, String?)>[
-    (const DshRemoteException('session/not-found', 'raw'), '这个对话已经不在了'),
-    (const DshRemoteException('gateway/not-found', 'raw'), '当前引擎版本不支持'),
+    (const DshRemoteException('session/not-found', 'raw'), 'This conversation is no longer available'),
+    (const DshRemoteException('gateway/not-found', 'raw'), 'Current engine version does not support this'),
     (const DshRemoteException('gateway/internal', 'raw'), null),
     (const DshRemoteException('settings/conflict', 'raw'), null),
-    (const DshTransportException('raw'), '没能连上引擎'),
-    (TimeoutException('raw'), '没能连上引擎'),
-    (const DshCarrierLostException('raw'), '没能连上引擎'),
-    (const DshClosedException(), '没能连上引擎'),
-    (const DshHttpException(401, 'raw'), '没能通过引擎的验证'),
-    (const DshHttpException(403, 'raw'), '没能通过引擎的验证'),
+    (const DshTransportException('raw'), 'Failed to connect to engine'),
+    (TimeoutException('raw'), 'Failed to connect to engine'),
+    (const DshCarrierLostException('raw'), 'Failed to connect to engine'),
+    (const DshClosedException(), 'Failed to connect to engine'),
+    (const DshHttpException(401, 'raw'), 'Failed engine validation'),
+    (const DshHttpException(403, 'raw'), 'Failed engine validation'),
     (const DshHttpException(500, 'raw'), null),
     (StateError('raw'), null),
   ];
   for (final (error, reason) in errors) {
     test('public reason: $error', () {
       expect(featureErrorReason(error), reason);
-      expect(featureErrorText('没能读取', error), reason == null ? '没能读取' : '没能读取：$reason');
+      expect(featureErrorText('Failed to read', error), reason == null ? 'Failed to read' : 'Could not read: $reason');
     });
   }
   const failure = DshRemoteException('gateway/not-found', 'Unknown method Exception');
@@ -116,10 +116,10 @@ void main() {
         agentPresetsProvider.overrideWith((ref) async => throw failure),
         permissionStateProvider.overrideWith((ref, id) async => throw failure),
       ]);
-      expect(find.text('当前引擎版本不支持'), findsOneWidget);
+      expect(find.text('Current engine version does not support this'), findsOneWidget);
       if (page is SchedulesPage || page is AgentPresetsPage) {
-        expect(find.byTooltip('在网页版打开'), findsNothing);
-        expect(find.byTooltip('新建'), findsOneWidget);
+        expect(find.byTooltip('Open in web version'), findsNothing);
+        expect(find.byTooltip('New'), findsOneWidget);
       }
       expect(find.textContaining('Exception'), findsNothing);
       expect(find.textContaining('gateway/'), findsNothing);
@@ -135,11 +135,11 @@ void main() {
         permissionStateProvider.overrideWith((ref, id) async => _permission),
       ]);
       final selected = find.ancestor(
-        of: find.text(safe ? '工作区内修改' : '完全权限'),
+        of: find.text(safe ? 'Changes in workspace' : 'Full permissions'),
         matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.selected == true),
       );
       expect(selected, findsOneWidget);
-      expect(find.textContaining('一律'), findsNothing);
+      expect(find.textContaining('Always'), findsNothing);
     });
   }
 
@@ -158,19 +158,19 @@ void main() {
       };
       await _pump(tester, const PermissionPage(), [
         activeConnectionProvider.overrideWithValue(
-          AsyncData(HostConnection(client: client, label: '本机', isLocal: true)),
+          AsyncData(HostConnection(client: client, label: 'Local', isLocal: true)),
         ),
         settingsProvider.overrideWith(() => _Settings(true)),
         localRuntimeProvider.overrideWith(() => _Runtime(false)),
         permissionStateProvider.overrideWith((ref, id) async => _permission),
       ]);
-      await tester.tap(find.text('工作区内修改'));
+      await tester.tap(find.text('Changes in workspace'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('settings/mutate').single['expectedRevision'], 2);
       final container = ProviderScope.containerOf(tester.element(find.byType(PermissionPage)));
       expect(container.read(settingsProvider).autoApproveCommands, conflict);
       expect(find.byType(AlertDialog), findsNothing);
-      if (conflict) expect(find.text('刚在别处改过，已刷新'), findsOneWidget);
+      if (conflict) expect(find.text('Just changed elsewhere; refreshed'), findsOneWidget);
     });
   }
 
@@ -179,15 +179,15 @@ void main() {
     final client = DshClient.withCarrier(carrier);
     addTearDown(client.close);
     await _pump(tester, const PermissionPage(), [
-      activeConnectionProvider.overrideWithValue(AsyncData(HostConnection(client: client, label: '本机', isLocal: true))),
+      activeConnectionProvider.overrideWithValue(AsyncData(HostConnection(client: client, label: 'Local', isLocal: true))),
       settingsProvider.overrideWith(() => _Settings(false)),
       localRuntimeProvider.overrideWith(() => _Runtime(false)),
       permissionStateProvider.overrideWith((ref, id) async => _permission),
     ]);
-    await tester.tap(find.text('完全权限'));
+    await tester.tap(find.text('Full permissions'));
     await tester.pumpAndSettle();
-    expect(find.text('开启完全权限？'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, '开启完全权限'));
+    expect(find.text('Enable full permissions?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Enable full permissions'));
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(tester.element(find.byType(PermissionPage)));
     expect(container.read(settingsProvider).autoApproveCommands, isTrue);
@@ -199,30 +199,30 @@ void main() {
     await _pump(tester, const Scaffold(body: FeatureOffline()), [
       activeConnectionProvider.overrideWithValue(const AsyncLoading()),
       activeHostProvider.overrideWith(() => _Host(host)),
-      hostNameProvider.overrideWith((ref, host) => '电脑'),
+      hostNameProvider.overrideWith((ref, host) => 'Computer'),
     ]);
     expect(find.byType(QuietSpinner), findsOneWidget);
-    expect(find.text('正在连接「电脑」…'), findsOneWidget);
+    expect(find.text('Connecting to "Computer"...'), findsOneWidget);
   });
   testWidgets('remote failure has a working retry', (tester) async {
     final remote = _Remote(host);
     await _pump(tester, const Scaffold(body: FeatureOffline()), [
       activeConnectionProvider.overrideWithValue(AsyncError(StateError('raw'), StackTrace.current)),
       activeHostProvider.overrideWith(() => _Host(host)),
-      hostNameProvider.overrideWith((ref, host) => '电脑'),
+      hostNameProvider.overrideWith((ref, host) => 'Computer'),
       remoteConnectionProvider(host).overrideWith(() => remote),
       hostLinkStatusProvider.overrideWith(
         (ref, host) => Stream.value(
           const HostLinkStatus(
             HostLinkPhase.failed,
-            error: HostLinkError(HostLinkErrorKind.unreachable, '网络不可用', retryable: true),
+            error: HostLinkError(HostLinkErrorKind.unreachable, 'Network unavailable', retryable: true),
           ),
         ),
       ),
     ]);
-    expect(find.text('连不上「电脑」'), findsOneWidget);
-    expect(find.text('网络不可用'), findsOneWidget);
-    await tester.tap(find.text('重试'));
+    expect(find.text('Cannot connect to "Computer" '), findsOneWidget);
+    expect(find.text('Network unavailable'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
     expect(remote.retries, 1);
   });
   testWidgets('local idle only has a title and does not create native runtime', (tester) async {
@@ -231,8 +231,8 @@ void main() {
       activeHostProvider.overrideWith(() => _Host(HostRef.local)),
       localRuntimeProvider.overrideWith(() => throw StateError('must not watch native runtime')),
     ]);
-    expect(find.text('没能连上引擎'), findsOneWidget);
+    expect(find.text('Failed to connect to engine'), findsOneWidget);
     expect(find.byType(QuietSpinner), findsNothing);
-    expect(find.text('引擎运行或连上远程主机后可用'), findsNothing);
+    expect(find.text('Available after the engine is running or connected to a remote host'), findsNothing);
   });
 }

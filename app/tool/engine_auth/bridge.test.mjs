@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 //
 // Unit tests for the engine-side auth bridge (app/assets/engine/auth/), against
-// a fake DSH context: an authorization seam that runs scripted flows shaped like
+// a fake KH Go context: an authorization seam that runs scripted flows shaped like
 // pi-ai's logins as llm-pi-ai relays them, a credential store and a settings
 // service.
 //
 //   node --test app/tool/engine_auth/bridge.test.mjs      (Node 22+)
 //
-// The plugin shell test (index.mjs) also needs a DSH install; it is skipped
+// The plugin shell test (index.mjs) also needs a KH Go install; it is skipped
 // when DSH_INSTALL (default: ~/.dsh-runtime's global npm install) is missing.
 
 import assert from 'node:assert/strict'
@@ -596,11 +596,11 @@ test('dispose withdraws live attempts', async () => {
   await waitFor(bridge, attemptId, phase('cancelled'))
 })
 
-// ── the plugin shell against a real DSH install ───────────────────────────
+// ── the plugin shell against a real KH Go install ───────────────────────────
 
 const DSH_INSTALL = process.env.DSH_INSTALL ?? join(homedir(), '.dsh-runtime/npm/lib/node_modules/@deepseek-ai/dsh')
 
-test('index.mjs loads the host protocol package and exposes SRC-compatible Remote methods', { skip: !existsSync(join(DSH_INSTALL, 'lib/bin.js')) && `no DSH install at ${DSH_INSTALL}` }, async () => {
+test('index.mjs loads the host protocol package and exposes SRC-compatible Remote methods', { skip: !existsSync(join(DSH_INSTALL, 'lib/bin.js')) && `no KH Go install at ${DSH_INSTALL}` }, async () => {
   const argv1 = process.argv[1]
   process.argv[1] = join(DSH_INSTALL, 'lib/bin.js') // what the `dsh` launcher runs
   let AppAuth

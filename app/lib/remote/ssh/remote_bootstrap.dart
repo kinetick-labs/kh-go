@@ -40,7 +40,7 @@ class RemoteDshEndpoint {
   /// Resolved `dsh` binary (default command only).
   final String? dshPath;
 
-  /// `127.0.0.1:<port>`: the Host header DSH's fence accepts.
+  /// `127.0.0.1:<port>`: the Host header KH Go's fence accepts.
   String get authority => '127.0.0.1:$port';
 }
 

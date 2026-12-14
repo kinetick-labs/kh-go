@@ -77,7 +77,7 @@ String workshopTitleOf(WorkshopMetadata metadata, String languageCode) {
   return metadata.id;
 }
 
-/// 「像素宠物」 / 「伙伴」 / 「主题包」; an unknown kind shows as written.
+///  "Pixel pet"  /  "Companion"  /  "Theme pack"; an unknown kind shows as written.
 String workshopKindText(L10n l10n, String kind) => switch (kind) {
   'pet' => l10n.workshopKindPet,
   'companion' => l10n.workshopKindCompanion,

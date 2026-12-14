@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从真实锁定依赖复核 M4-6 的已知源内通知；不声称穷尽所有嵌入许可。"""
+"""Recheck M4-6's known in-source notices from real locked dependencies; do not claim to exhaust all embedded licenses."""
 import argparse
 import copy
 import hashlib
@@ -13,7 +13,7 @@ import unittest
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--registration-root', required=True, type=pathlib.Path,
-                    help='含 THIRD_PARTY_NOTICES.md 与 runtime/ohos/licenses 的源码根')
+                    help='Source root containing THIRD_PARTY_NOTICES.md and runtime/ohos/licenses')
 parser.add_argument('--process-prefix', required=True, type=pathlib.Path)
 parser.add_argument('--esbuild-prefix', required=True, type=pathlib.Path)
 args = parser.parse_args()
@@ -59,7 +59,7 @@ class ActualSourceNotices(unittest.TestCase):
                 original = (args.process_prefix / actual_file).read_bytes()
                 self.assertEqual(sha(original), identity)
                 self.assertIn(b'Copyright Google LLC All Rights Reserved.', original)
-                self.assertTrue(path in self.docs, f'缺少源内通知登记：{path}')
+                self.assertTrue(path in self.docs, f'Missing in-source notification registration: {path}')
                 source = self.docs[path]['source']
                 self.assertEqual(source['path'], actual_file)
                 self.assertEqual(source['sha256'], identity)
@@ -109,8 +109,8 @@ class ActualSourceNotices(unittest.TestCase):
             self.assertEqual(report['originalLicenseFilesPreserved'], 94)
 
     def test_verifier_rejects_removal_of_the_known_embedded_component(self):
-        # 首版仅遍历 LICENSE/NOTICE 文件名，删除整个已识别嵌入条目亦可退出0；
-        # 这里真实复制自己的小登记树、移除三项及其引用，保留锁定依赖只读。
+        # The first version only traverses LICENSE/NOTICE file names; deleting the entire recognized embedded entry may also exit 0;
+        # Here we actually copy our own small registration tree, remove three items and their references, and keep locked dependencies read-only.
         with tempfile.TemporaryDirectory(prefix='dsh-notice-regression-') as tmp:
             root = pathlib.Path(tmp) / 'tree'
             shutil.copytree(self.here, root / 'runtime/ohos/licenses')

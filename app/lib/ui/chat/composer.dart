@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
 // Local changes: chrome-tier glass with a 28 radius; a solid primary send
-// key; model picking lives in the header chip; one send action, since DSH
+// key; model picking lives in the header chip; one send action, since KH Go
 // queues prompts sent mid-turn.
 
 import 'dart:async';
@@ -32,15 +32,15 @@ import 'widgets/quote_chip.dart' show ClosingTrayChild;
 /// The editor's line height, as a multiple of its font size.
 const _lineHeight = 1.45;
 
-/// 输入条:chrome 玻璃 + 28 圆角,1–6 行自动增高,右下角发送 / 停止。
+/// Input bar: chrome glass + 28 radius, auto-grows from 1–6 lines, send / stop at the bottom right.
 ///
-/// 两颗 36 圆键是胶囊的"端盖":四周都留 [_keyGap],单行时胶囊高 48、
-/// 圆角 28 = 键半径 20 + 8,圆键与胶囊两端同心;文字在 40 高里居中。
-/// 多行时键贴底,底边和侧边仍是 8。
+/// The two 36 round keys are the capsule's "end caps": [_keyGap] is left on all sides; in a single row the capsule is 48 high,
+/// Corner radius 28 = key radius 20 + 8; the round key is concentric with both ends of the capsule; text is centered in the 40 height.
+/// In multiline mode, keys stick to the bottom; bottom and side margins remain 8.
 ///
-/// 语音([voice]):空输入框按住说、松手停;有草稿时麦克风移到发送键旁。
-/// 听写时 ＋ 换成 ✕(取消)、发送键换成主色的停止键,中间文字处显示
-/// 识别结果,停止键左边是音量条。
+/// Voice ([voice]): when the input box is empty, hold to speak and release to stop; when there's a draft, the microphone moves next to the send button.
+/// While dictating, + becomes ✕ (cancel), the send button becomes a primary-colored stop button, and the middle text area shows
+/// Recognition result; to the left of the stop button is the volume bar.
 class Composer extends StatefulWidget {
   const Composer({
     super.key,
@@ -87,13 +87,13 @@ class Composer extends StatefulWidget {
   /// The text field and its attached controls share this tap region.
   final Object groupId;
 
-  /// 已连上 DSH。没连上时可以先打字,但发不出去。
+  /// Connected to KH Go. When not connected you can type, but can't send.
   final bool connected;
 
-  /// 本轮正在生成:输入为空时发送键变成停止键。
+  /// Generating this turn: when input is empty, the send button becomes a stop button.
   final bool running;
 
-  /// 正在建会话 / 提交中:挡住连点。
+  /// Creating a session / submitting: block repeated taps.
   final bool busy;
 
   /// Stop was asked for: the stop key turns busy until the turn ends.
@@ -104,29 +104,29 @@ class Composer extends StatefulWidget {
   final VoidCallback onSend;
   final VoidCallback onStop;
 
-  /// 发送键左边的小件(上下文环),40dp 高,底对齐。
+  /// Small element to the left of the send button (context ring), 40dp high, bottom-aligned.
   final Widget? accessory;
 
-  /// 输入框左边的 40dp 件(＋ 附件)。
+  /// The 40dp piece to the left of the input field (＋ attachment).
   final Widget? leading;
 
-  /// 输入框上方的一条(引文、待发送的附件):出现时展开,拿掉时收起。
+  /// A strip above the input box (quote, attachment to send): expands when it appears, collapses when removed.
   final Widget? tray;
 
-  /// 有附件时,没有文字也能发送。
+  /// With attachments, it can send even without text.
   final bool hasAttachments;
 
-  /// 长按发送键:生成中可选插话 / 停下先处理 / 排队。
+  /// Long-press the send key: while generating, you can choose interject / stop and handle first / queue.
   final VoidCallback? onSendOptions;
 
-  /// 语音输入;null 或不可用时没有麦克风。
+  /// Voice input; no microphone when null or unavailable.
   final VoiceInputController? voice;
 
   /// Hardware keys in the text field first go here (the `@` picker's
   /// arrows / Enter / Esc).
   final FocusOnKeyEventCallback? onKeyEvent;
 
-  /// The idle hint (「给 Chief 发消息…」 in a Bot chat); 「给 DSH 发消息…」
+  /// The idle hint ("Message Chief..." in a Bot chat); "Message KH Go..."
   /// by default.
   final String? placeholder;
 
@@ -135,7 +135,7 @@ class Composer extends StatefulWidget {
   /// turn is generating.
   final bool waiting;
 
-  /// What the placeholder says while [waiting] (「等你回答」); null keeps the
+  /// What the placeholder says while [waiting] ( "Waiting for your answer"); null keeps the
   /// plain one.
   final String? waitHint;
 
@@ -1071,8 +1071,8 @@ enum _KeyMode {
   stopVoice,
 }
 
-/// 40 圆键:↑ 发送 / ■ 停止(实心主色);🎙 麦克风是 ＋ 键那样的淡底圆。
-/// 禁用时是 onSurface 12% 的底。
+/// 40 round key: ↑ send / ■ stop (solid primary color); 🎙 microphone is a light-background circle like the ＋ key.
+/// When disabled, it is an onSurface 12% background.
 class _SendButton extends StatefulWidget {
   const _SendButton({
     required this.mode,
@@ -1086,7 +1086,7 @@ class _SendButton extends StatefulWidget {
 
   final _KeyMode mode;
 
-  /// In place of 发送, for what sending does just now.
+  /// In place of Send, for what sending does just now.
   final String? sendLabel;
 
   /// Drawn like the mic key (something else on screen is primary).

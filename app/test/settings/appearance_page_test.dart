@@ -1,4 +1,4 @@
-// 设置 › 主题: the palette follows the pick app-wide and is stored; custom
+// Settings › Theme: the palette follows the pick app-wide and is stored; custom
 // colours are guarded; the wallpaper row only exists when the system has a
 // wallpaper colour; the swatch row and the mode tiles are measured. Goldens:
 //
@@ -103,7 +103,7 @@ void main() {
     final container = await _pumpApp(tester);
     expect(_scheme(tester).primary, AppAccent.mist.seed);
 
-    await tester.tap(find.bySemanticsLabel('配色：琥珀'));
+    await tester.tap(find.bySemanticsLabel('Color: Amber'));
     await tester.pumpAndSettle();
     expect(container.read(accentProvider), AppAccent.amber);
     expect(_scheme(tester).primary, AppAccent.amber.seed);
@@ -125,12 +125,12 @@ void main() {
     final container = await _pumpApp(tester);
     expect(find.byType(HueSlider), findsNothing);
 
-    await tester.tap(find.bySemanticsLabel('配色：自定义'));
+    await tester.tap(find.bySemanticsLabel('Color scheme: Custom'));
     await tester.pumpAndSettle();
     expect(find.byType(HueSlider), findsOneWidget);
     expect(container.read(appearanceProvider).source, AccentSource.custom);
 
-    await tester.tap(find.bySemanticsLabel('湖蓝'));
+    await tester.tap(find.bySemanticsLabel('Lake Blue'));
     await tester.pumpAndSettle();
     final pick = AppAccent.hueColor(215, chroma: 0.09);
     expect(container.read(appearanceProvider).customColor, pick.toARGB32());
@@ -146,7 +146,7 @@ void main() {
     expect(hue, closeTo(180, 2));
 
     // Back to a preset: the panel folds away, the custom colour is kept.
-    await tester.tap(find.bySemanticsLabel('配色：雾蓝'));
+    await tester.tap(find.bySemanticsLabel('Color: Mist Blue'));
     await tester.pumpAndSettle();
     expect(find.byType(HueSlider), findsNothing);
     expect(container.read(appearanceProvider).customColor, isNot(AppearanceSettings.defaultCustom));
@@ -154,33 +154,33 @@ void main() {
 
   testWidgets('no wallpaper colour (before Android 12): no wallpaper row', (tester) async {
     await _pumpApp(tester);
-    expect(find.text('跟随壁纸'), findsNothing);
+    expect(find.text('Follow wallpaper'), findsNothing);
   });
 
   testWidgets('wallpaper: the row follows the system colour and leaves to the last preset', (tester) async {
     final container = await _pumpApp(tester, wallpaper: _wallpaperBlue);
-    await tester.tap(find.bySemanticsLabel('配色：松石'));
+    await tester.tap(find.bySemanticsLabel('Color: Turquoise'));
     await tester.pumpAndSettle();
-    expect(find.text('跟随壁纸'), findsOneWidget);
+    expect(find.text('Follow wallpaper'), findsOneWidget);
 
-    await tester.tap(find.text('跟随壁纸'));
+    await tester.tap(find.text('Follow wallpaper'));
     await tester.pumpAndSettle();
-    final derived = AppAccent.derive(_wallpaperBlue, id: AppAccent.wallpaperId, label: '壁纸');
+    final derived = AppAccent.derive(_wallpaperBlue, id: AppAccent.wallpaperId, label: 'Wallpaper');
     expect(container.read(accentProvider), derived);
     expect(_scheme(tester).primary, derived.seed);
 
-    await tester.tap(find.text('跟随壁纸'));
+    await tester.tap(find.text('Follow wallpaper'));
     await tester.pumpAndSettle();
     expect(container.read(accentProvider), AppAccent.turquoise);
   });
 
   testWidgets('mode tiles set light / dark / system', (tester) async {
     final container = await _pumpApp(tester);
-    await tester.tap(find.bySemanticsLabel('深色'));
+    await tester.tap(find.bySemanticsLabel('Dark'));
     await tester.pumpAndSettle();
     expect(container.read(settingsProvider).themeMode, ThemeMode.dark);
     expect(_scheme(tester).brightness, Brightness.dark);
-    await tester.tap(find.bySemanticsLabel('跟随系统'));
+    await tester.tap(find.bySemanticsLabel('Follow system'));
     await tester.pumpAndSettle();
     expect(container.read(settingsProvider).themeMode, ThemeMode.system);
   });
@@ -188,10 +188,10 @@ void main() {
   testWidgets('a screen reader can pick the mode and the colour (#157)', (tester) async {
     final container = await _pumpApp(tester);
     final semantics = tester.ensureSemantics();
-    tester.semantics.tap(find.semantics.byLabel('深色'));
+    tester.semantics.tap(find.semantics.byLabel('Dark'));
     await tester.pumpAndSettle();
     expect(container.read(settingsProvider).themeMode, ThemeMode.dark);
-    tester.semantics.tap(find.semantics.byLabel('配色：琥珀'));
+    tester.semantics.tap(find.semantics.byLabel('Color: Amber'));
     await tester.pumpAndSettle();
     expect(container.read(accentProvider), AppAccent.amber);
     semantics.dispose();
@@ -205,7 +205,7 @@ void main() {
     // Mode previews and tile-style previews: same three columns.
     final modeCard = cardOf(ThemeModePicker);
     final modes = [
-      for (final m in ['浅色', '深色', '跟随系统']) tester.getRect(find.byKey(ValueKey('theme-mode-$m'))),
+      for (final m in ['Light', 'Dark', 'Follow system']) tester.getRect(find.byKey(ValueKey('theme-mode-$m'))),
     ];
     final styles = [for (final s in TileStyle.values) tester.getRect(find.byKey(ValueKey('tile-style-${s.name}')))];
     expect(modes.first.left - modeCard.left, moreOrLessEquals(PickerGrid.inset, epsilon: 0.6));
@@ -221,7 +221,7 @@ void main() {
       if (i > 0) expect(modes[i].left - modes[i - 1].right, moreOrLessEquals(PickerGrid.gap, epsilon: 0.6));
     }
     // The name sits as far under its preview as the tile styles' do.
-    final modeLabel = tester.getRect(find.text('浅色'));
+    final modeLabel = tester.getRect(find.text('Light'));
     final styleLabel = tester.getRect(find.text(TileStyle.values.first.label));
     expect(modeLabel.top - modes.first.bottom, moreOrLessEquals(styleLabel.top - styles.first.bottom, epsilon: 0.6));
     expect(
@@ -236,8 +236,8 @@ void main() {
       find.ancestor(of: find.byType(PalettePicker), matching: find.byType(GlassSurface)).first,
     );
     final discs = [
-      for (final p in [...AppAccent.presets.map((p) => p.label), '自定义'])
-        tester.getRect(find.descendant(of: find.bySemanticsLabel('配色：$p'), matching: find.byType(CustomPaint)).first),
+      for (final p in [...AppAccent.presets.map((p) => p.label), 'Custom'])
+        tester.getRect(find.descendant(of: find.bySemanticsLabel('Color: $p'), matching: find.byType(CustomPaint)).first),
     ];
     expect(discs.first.left - card.left, moreOrLessEquals(PickerGrid.inset, epsilon: 0.6));
     expect(card.right - discs.last.right, moreOrLessEquals(PickerGrid.inset, epsilon: 0.6));
@@ -255,7 +255,7 @@ void main() {
       find.ancestor(of: find.byType(ThemeModePicker), matching: find.byType(GlassSurface)).first,
     );
     final tiles = [
-      for (final m in ['浅色', '深色', '跟随系统']) tester.getRect(find.bySemanticsLabel(m)),
+      for (final m in ['Light', 'Dark', 'Follow system']) tester.getRect(find.bySemanticsLabel(m)),
     ];
     expect(tiles.first.left - modeCard.left, moreOrLessEquals(modeCard.right - tiles.last.right, epsilon: 0.6));
     expect(tiles[1].center.dx, moreOrLessEquals(modeCard.center.dx, epsilon: 0.6));

@@ -108,23 +108,23 @@ void main() {
           c.invalidate(dsBotMemoryProvider(key(entity)));
           await frames(t);
           expect(find.text(marker(entity)), findsOneWidget);
-          expect(find.textContaining('更新中 · 上次结果'), findsOneWidget);
+          expect(find.textContaining('Updating · last result'), findsOneWidget);
           expect(find.byType(QuietSpinner), findsNothing);
           expect(entry(t, entity).onTap, isNull);
           if (failed) {
             pending.completeError(const DshTransportException('synthetic refresh failure'));
             await frames(t);
             expect(find.text(marker(entity)), findsOneWidget);
-            expect(find.textContaining('未更新 · 上次结果'), findsOneWidget);
+            expect(find.textContaining('Not updated · last result'), findsOneWidget);
             expect(entry(t, entity).onTap, isNull);
             old.handlers['memory-view'] = (_) => fixture['after'][entity]['value'];
-            await t.tap(find.text('没能读取记忆'));
+            await t.tap(find.text('Failed to read memory'));
           } else {
             pending.complete(fixture['after'][entity]['value']);
           }
           await frames(t);
           expect(find.text('SYNTHETIC_${entity}_MEMORY_REFRESHED'), findsOneWidget);
-          expect(find.textContaining('上次结果'), findsNothing);
+          expect(find.textContaining('Last result'), findsNothing);
           expect(entry(t, entity).onTap, isNotNull);
           expect(t.takeException(), isNull);
         },
@@ -150,7 +150,7 @@ void main() {
         }
         await frames(t);
         expect(find.text(marker(entity)), findsNothing);
-        expect(find.textContaining('上次结果'), findsNothing);
+        expect(find.textContaining('Last result'), findsNothing);
         pending.complete(fixture['after'][entity]['value']);
         await frames(t);
         expect(find.text('SYNTHETIC_${entity}_MEMORY_REFRESHED'), findsOneWidget);
@@ -178,7 +178,7 @@ void main() {
         }
         await frames(t);
         expect(find.text('SYNTHETIC_${entity}_MEMORY_REFRESHED'), findsOneWidget);
-        expect(find.text('没能读取记忆'), findsNothing);
+        expect(find.text('Failed to read memory'), findsNothing);
       });
     }
   }

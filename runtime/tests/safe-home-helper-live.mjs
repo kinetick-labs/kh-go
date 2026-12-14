@@ -123,7 +123,7 @@ test('real missing tar failure removes the incomplete new archive and preserves 
   });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /tar.*ENOENT/);
-  assert.doesNotMatch(result.stdout, /已导出/);
+  assert.doesNotMatch(result.stdout, /exported/);
   assert.equal(existsSync(target), false);
   assert.equal(readFileSync(original, 'utf8'), 'original-bytes');
 });
@@ -137,7 +137,7 @@ test('helper atomic write preserves unrelated temp files on success', t => {
   writeFileSync(unrelated, 'keep this earlier file');
   const result = f.run('disable', 'original-plugin');
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /已停用/);
+  assert.match(result.stdout, /disabled/);
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')).dsh.profile.bundles, []);
   assert.equal(existsSync(file + '.lock'), false);
   assert.deepEqual(readdirSync(profile).filter(name => name.endsWith('.tmp')), ['package.json.0.0.tmp']);
@@ -198,7 +198,7 @@ test('helper atomic write failure cleans its temp and preserves the profile', { 
   assert.ifError(result.error);
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /EFBIG/);
-  assert.doesNotMatch(result.stdout, /已停用/);
+  assert.doesNotMatch(result.stdout, /disabled/);
   assert.equal(readFileSync(file, 'utf8'), before);
   assert.equal(existsSync(file + '.lock'), false);
   assert.deepEqual(readdirSync(profile).filter(name => name.endsWith('.tmp')), ['package.json.0.0.tmp']);

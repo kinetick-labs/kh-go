@@ -128,30 +128,30 @@ class _Phone {
   }
 }
 
-const _guest = SocialCard(fishId: 'g', fishName: '苇子', ownerAlias: '米米');
+const _guest = SocialCard(fishId: 'g', fishName: 'Weizi', ownerAlias: 'Mimi');
 const _host = SocialCard(fishId: 'h', fishName: 'Pip', ownerAlias: 'June', publicPersona: 'Mends old kites.');
-const _guestPersona = 'GUEST_PERSONA_MARKER 喜欢收集松针。';
+const _guestPersona = 'GUEST_PERSONA_MARKER likes collecting pine needles.';
 const _hostPersona = 'HOST_PERSONA_MARKER Repairs kites by the window.';
 const _lines = <VisitLine>[
-  VisitLine(VisitSpeaker.guest, '我带了松针茶，先搁在窗边？'),
-  VisitLine(VisitSpeaker.host, '可以，蓝边杯刚擦干。这枚线轴书签给你。'),
-  VisitLine(VisitSpeaker.guest, '书签还绕着风筝线，摸上去有一点松香。'),
-  VisitLine(VisitSpeaker.host, '夹在常翻的那页吧；风大的时候再来喝茶。'),
+  VisitLine(VisitSpeaker.guest, 'I brought pine needle tea; should I put it by the window first?'),
+  VisitLine(VisitSpeaker.host, 'Sure, the blue-rimmed cup is just dried. Here is this spool bookmark for you.'),
+  VisitLine(VisitSpeaker.guest, 'The bookmark still has kite string wound around it; it feels a little sticky with pine resin.'),
+  VisitLine(VisitSpeaker.host, 'Clip it to the page you often turn; come have tea again when it is windy.'),
 ];
 const _guestReport = {
-  'reportForOwner': ['我带去松针茶，拿回线轴书签。'],
-  'reportForHostOwner': ['我在窗边摸到书签上绕着的风筝线。'],
+  'reportForOwner': ['I brought pine needle tea and took back a spool bookmark.'],
+  'reportForHostOwner': ['By the window, I felt the kite string wound around the bookmark.'],
   'memoryIndices': [1, 2],
 };
 const _hostReport = {
-  'reportForOwner': ['苇子来窗边喝了茶，带走那枚书签。'],
+  'reportForOwner': ['Weizi came to the window and drank tea, then took that bookmark away.'],
   'memoryIndices': [0, 1],
 };
 
 List<Object> _answers(VisitSpeaker role, {required bool correctEveryStep}) {
   final first = role == VisitSpeaker.guest ? 0 : 1;
   final answers = <Object>[
-    {'text': _lines[first].text, 'giftName': role == VisitSpeaker.guest ? '松针茶' : '线轴书签'},
+    {'text': _lines[first].text, 'giftName': role == VisitSpeaker.guest ? 'Pine needle tea' : 'Spool bookmark'},
     {'text': _lines[first + 2].text},
     role == VisitSpeaker.guest ? _guestReport : _hostReport,
   ];
@@ -168,8 +168,8 @@ Future<void> _summarize(_Phone phone, List<VisitLine> transcript, {bool includeH
     selfRole: phone.role,
     persona: guest ? _guestPersona : _hostPersona,
     transcript: transcript,
-    guestGift: '松针茶',
-    hostGift: '线轴书签',
+    guestGift: 'Pine needle tea',
+    hostGift: 'Spool bookmark',
     includeHostPostcard: includeHostPostcard,
   );
   expect(report.reportForOwner, (guest ? _guestReport : _hostReport)['reportForOwner']!.first);
@@ -217,7 +217,7 @@ void main() {
         if (slot == 1) hostGift = result.giftName;
       }
       expect(accepted.map((line) => (line.speaker, line.text)), _lines.map((line) => (line.speaker, line.text)));
-      expect((guestGift, hostGift), ('松针茶', '线轴书签'));
+      expect((guestGift, hostGift), ('Pine needle tea', '线轴书签'));
       await _summarize(guest, accepted);
       await _summarize(host, accepted);
       final budgets = [

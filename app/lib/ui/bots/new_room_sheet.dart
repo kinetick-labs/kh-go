@@ -1,4 +1,4 @@
-// 新建群聊: pick at least two Bots, optionally a
+// New group chat: pick at least two Bots, optionally a
 // name; the admin is DS Bot's default (a Main Bot among them). The admin
 // greets the new group and asks what it is for.
 

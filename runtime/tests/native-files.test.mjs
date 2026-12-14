@@ -1,5 +1,5 @@
 // v1.3 selected-file tests for dsh-go-bridge (docs/design/native-plugins-protocol.md §12): real HTTP and
-// WebSocket through the bridge's apply(), with a fake loader. No DSH needed.
+// WebSocket through the bridge's apply(), with a fake loader. No KH Go needed.
 //   node --test runtime/tests/native-files.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

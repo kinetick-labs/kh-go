@@ -30,7 +30,7 @@ test('link normalization preserves a short canonical URL', (t) => {
 })
 
 test('link normalization keeps an encoded URL within the wire limit', (t) => {
-  const url = prefix + '中'.repeat(225)
+  const url = prefix + 'middle'.repeat(225)
   const canonical = prefix + '%E4%B8%AD'.repeat(225)
   assert.equal(url.length, 245)
   assert.equal(canonical.length, 2045)
@@ -42,7 +42,7 @@ test('link normalization keeps an encoded URL within the wire limit', (t) => {
 })
 
 test('link normalization rejects an encoded URL exceeding the wire limit', (t) => {
-  const url = prefix + '中'.repeat(226)
+  const url = prefix + 'middle'.repeat(226)
   assert.equal(url.length, 246)
   assert.equal((prefix + '%E4%B8%AD'.repeat(226)).length, 2054)
   const { result, wireErrors } = observe(t, url)

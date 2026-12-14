@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publishes a build (docs/release.md「发版到三条线路」). From <dist> (tooling/release_assets.py),
+# Publishes a build (docs/release.md, release to three channels). From <dist> (tooling/release_assets.py),
 # every file SHA256SUMS lists (the APKs, the delta patches) and SHA256SUMS itself
 # go to every route:
 #
@@ -417,7 +417,7 @@ trap cleanup EXIT
 (umask 077; : >"$TMP/auth")
 if [[ -s "$TOKEN_FILE" && $DRY == 0 ]]; then printf 'Authorization: Bearer %s\n' "$(tr -d '[:space:]' <"$TOKEN_FILE")" >"$TMP/auth"; fi
 
-# Notes: the version's 中文 and English sections of the changelog.
+# Notes: the Chinese and English sections of the changelog for this version.
 python3 - "$CHANGELOG" "$VERSION" >"$TMP/notes.json" <<'PY' || die "no '## $VERSION' with ### 中文 and ### English in $CHANGELOG"
 import json, re, sys
 text = open(sys.argv[1], encoding="utf-8").read()

@@ -1,4 +1,4 @@
-// What a share code carries (分享码, docs/design/sharing.md): one plugin, or a
+// What a share code carries (share code, docs/design/sharing.md): one plugin, or a
 // profile bundle exported from an engine. Readers are strict about what may be
 // installed from a link — public npm packages at an exact version, GitHub /
 // https git at a ref, or an official bundle to switch on — and lenient about
@@ -46,7 +46,7 @@ enum PluginSourceKind {
   github,
   git,
 
-  /// An official optional bundle shipped with DSH: only switched on.
+  /// An official optional bundle shipped with KH Go: only switched on.
   official,
 }
 
@@ -75,7 +75,7 @@ class SharedPlugin {
     this.summary,
   });
 
-  /// npm package name (the bundle name DSH lists it under).
+  /// npm package name (the bundle name KH Go lists it under).
   final String name;
   final PluginSourceKind source;
 

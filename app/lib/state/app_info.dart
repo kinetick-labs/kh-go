@@ -23,11 +23,11 @@ abstract final class AppInfo {
   /// spoken label.
   static const wordmark = 'KH';
 
-  /// Required wording: the app is built on DSH but is not an official DeepSeek product.
+  /// Required wording: the app is built on KH Go but is not an official DeepSeek product.
   /// Shown on the About and licence pages.
   static String get disclaimer => appL10n.stateAppDisclaimer;
 
-  /// The line under the brand mark (welcome page, 关于 dsh-go).
+  /// The line under the brand mark (welcome page, About dsh-go).
   static String get slogan => appL10n.appSlogan;
 
   /// The only official download channels for KH Go.
@@ -48,7 +48,7 @@ abstract final class AppInfo {
   static const deepseekPlatform = 'https://platform.deepseek.com/api_keys';
   static const remoteConsole = 'https://dsh.r2049.cn/app';
 
-  /// DSH Remote's upstream, credited under the DSH Remote card as its GitHub
+  /// KH Go Remote's upstream, credited under the KH Go Remote card as its GitHub
   /// handle and name.
   static const remoteProject = 'liguobao/ds-harness-remote';
   static const remoteProjectUrl = 'https://github.com/$remoteProject';

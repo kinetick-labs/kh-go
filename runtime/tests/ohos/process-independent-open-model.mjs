@@ -1,4 +1,4 @@
-// Deterministic input peer only. The DSH engine, interpreter, Node Worker,
+// Deterministic input peer only. The KH Go engine, interpreter, Node Worker,
 // native fixtures and filesystem operations remain the real implementations.
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -18,7 +18,7 @@ const { readFileSync } = require('node:fs');
 process.stdout.write(readFileSync('stdout.bytes'));
 process.stderr.write(readFileSync('stderr.bytes'));
 `);
-  await writeFile(join(workspace, '核对独立打开.cjs'), `
+  await writeFile(join(workspace, 'Check independent-open.cjs'), `
 const assert = require('node:assert/strict');
 const { readFileSync, writeFileSync } = require('node:fs');
 assert.equal(process.cwd(), ${JSON.stringify(workspace)});
@@ -41,7 +41,7 @@ for (const [name, expected] of Object.entries({
   actual[name] = readFileSync(name).toString('hex');
   assert.equal(actual[name], expected, name);
 }
-assert.equal(readFileSync('中文 测试.txt', 'utf8'), '修改后内容\\n');
+assert.equal(readFileSync('Chinese test.txt', 'utf8'), 'Modified content\\n');
 writeFileSync('independent-open-observation.json', JSON.stringify(actual) + '\\n');
 process.stdout.write('shell-ok\\n');
 `);
@@ -59,7 +59,7 @@ process.stdout.write('shell-ok\\n');
     '{ cat stdout.bytes; : > body-cursor.bin; cat stderr.bytes; } > body-cursor.bin',
     '{ value=$(printf caught); printf "<%s>" "$value"; } > capture.bin',
     '{ read -r value < <(printf "AB\\n"); printf "<%s>" "$value"; } > input-capture.bin',
-    "node '核对独立打开.cjs'",
+    "node 'verify-independent-open.cjs'",
   ].join('; ');
   return standardModel(workspace, { bashCommand });
 }

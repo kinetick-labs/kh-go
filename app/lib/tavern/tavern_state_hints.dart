@@ -1,4 +1,4 @@
-/// 状态 drawn the way the card asks (docs/design/roleplay.md): `x-dsh-show` on a
+/// Status drawn the way the card asks (docs/design/roleplay.md): `x-dsh-show` on a
 /// field's schema says bar, number,
 /// tags, inventory, list or line. Read from the schema the engine hands back
 /// as written; any other word, a value it does not fit, or no schema at all (a
@@ -89,7 +89,7 @@ String tavernStateLine(Object? value) => switch (value) {
 /// 「name：value」.
 List<String> tavernStateEntries(Object? value) => switch (value) {
   final List<Object?> list => [for (final item in list) _entry(item)],
-  final Map<String, Object?> map => [for (final MapEntry(:key, :value) in map.entries) '$key：${_entry(value)}'],
+  final Map<String, Object?> map => [for (final MapEntry(:key, :value) in map.entries) '$key: ${_entry(value)}'],
   _ => const [],
 };
 
@@ -108,14 +108,14 @@ List<TavernStateGood> tavernStateGoods(Object? value) => switch (value) {
         final num count => (name: key, count: count),
         final Map<String, Object?> about => (name: key, count: _count(about)),
         null || true => (name: key, count: null),
-        _ => (name: '$key：${tavernStateText(item)}', count: null),
+        _ => (name: '$key: ${tavernStateText(item)}', count: null),
       },
   ],
   _ => const [],
 };
 
-const _names = ['name', 'item', 'title', 'label', '名称', '名字', '物品'];
-const _counts = ['count', 'qty', 'quantity', 'amount', 'num', '数量'];
+const _names = ['name', 'item', 'title', 'label', 'Name', 'Name', 'Item'];
+const _counts = ['count', 'qty', 'quantity', 'amount', 'num', 'Quantity'];
 
 TavernStateGood _good(Object? item) {
   if (item is! Map<String, Object?>) return (name: tavernStateText(item), count: null);

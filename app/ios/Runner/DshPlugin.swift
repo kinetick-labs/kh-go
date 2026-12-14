@@ -215,7 +215,7 @@ private final class LinksChannel {
 
 // MARK: - dsh/shortcuts
 
-/// The home screen's quick actions. 新对话 and 语音输入 are declared in Info.plist, the
+/// The home screen's quick actions. New Chat and Voice Input are declared in Info.plist, the
 /// latest conversations are set from Dart, and the system shows four in all.
 private final class ShortcutsChannel {
   private static let prefix = "io.github.ccch1mneyyy.dshgo."
@@ -288,7 +288,7 @@ private final class ShortcutsChannel {
 
 // MARK: - dsh/launcher_icon
 
-/// 桌面图标. The default icon is the primary one and the rest are the asset catalog's
+/// Home screen icon. The default icon is the primary one and the rest are the asset catalog's
 /// alternates (ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES). The system says so with
 /// an alert of its own when one changes, and there's no mask to report: Dart's
 /// rounded square is close enough to iOS's.
@@ -739,7 +739,7 @@ private final class MediaChannel {
 
 /// Notifications posted by the app itself. They only cover what happens while the
 /// app is running: once iOS suspends it nothing here runs, and telling the person a
-/// turn ended then takes a push from the host. A countdown's 时间到 (`scheduleTimer`)
+/// turn ended then takes a push from the host. A countdown's Time's up (`scheduleTimer`)
 /// is the exception: its time is known ahead, so the system holds it.
 ///
 /// Approving from a notification isn't offered: the person opens the conversation and
@@ -784,7 +784,7 @@ private final class NotifyChannel {
         onMain { result(nil) }
       }
     case "cancelAll":
-      // Chat notifications only: a countdown's 时间到 stays until its card withdraws it.
+      // Chat notifications only: a countdown's Time's Up stays until its card withdraws it.
       let chat = { (id: String) in !id.hasPrefix(NotifyChannel.timerPrefix) }
       center.getPendingNotificationRequests { pending in
         center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter(chat))
@@ -794,7 +794,7 @@ private final class NotifyChannel {
         }
       }
     case "openSettings": openNotificationSettings(center, result: result)
-    // The 实时活动 switch is on the app's own page in Settings, not under notifications.
+    // The Live Activities switch is on the app's own page in Settings, not under notifications.
     case "openLiveSettings": openAppSettings(UIApplication.openSettingsURLString, result: result)
     case "live":
       IOSLiveActivity.shared.live(args)
@@ -817,7 +817,7 @@ private final class NotifyChannel {
     timerPrefix + (args["id"] as? String ?? "")
   }
 
-  /// 「时间到」 of a live card's countdown (lib/notify/timer_alarms.dart), left with the
+  ///  "Time's up"  of a live card's countdown (lib/notify/timer_alarms.dart), left with the
   /// system so it comes while the app is suspended or gone; the same id replaces it.
   private static func scheduleTimer(
     _ center: UNUserNotificationCenter,
@@ -915,7 +915,7 @@ final class NotifyTaps: NSObject, UNUserNotificationCenterDelegate, FlutterStrea
   private var sink: FlutterEventSink?
   private var held: [[AnyHashable: Any]] = []
 
-  /// On screen, Dart shows its own banner. A countdown's 时间到 has none: a card on
+  /// On screen, Dart shows its own banner. A countdown's Time's up has none: a card on
   /// screen withdraws it just before the end, so one that comes is shown.
   func userNotificationCenter(
     _ center: UNUserNotificationCenter,

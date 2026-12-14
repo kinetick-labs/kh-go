@@ -43,9 +43,9 @@ for (const code of unsupported) {
   test(`creates UTF-8 text when hard links fail with ${code}`, async () => {
     fs.internals.linkFile = async () => { throw errno(code); };
     const target = await fs.resolve('new.txt');
-    const outcome = await fs.writeText(target, 'hello 世界\r\n', { kind: 'createIfAbsent' });
+    const outcome = await fs.writeText(target, 'hello world\r\n', { kind: 'createIfAbsent' });
     assert.equal(outcome.operation, 'create');
-    assert.equal(await readFile(target.targetKey, 'utf8'), 'hello 世界\r\n');
+    assert.equal(await readFile(target.targetKey, 'utf8'), 'hello world\r\n');
     assert.equal((await stat(target.targetKey)).mode & 0o777, 0o600);
     await noStaging();
   });

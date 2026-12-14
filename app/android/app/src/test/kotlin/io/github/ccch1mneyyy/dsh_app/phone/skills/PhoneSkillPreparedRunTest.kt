@@ -12,7 +12,7 @@ class PhoneSkillPreparedRunTest {
     private val app = "com.example.shop"
     private val privateValue = "private-query-417"
     private val selectorEchoes = listOf(privateValue to "Results for $privateValue", "  $privateValue  " to privateValue,
-        "ＰＲＩＶＡＴＥ４１７" to "PRIVATE417", "私有 查询" to "Results:%e7%a7%81%e6%9c%89%20%e6%9f%a5%e8%af%a2")
+        "ＰＲＩＶＡＴＥ４１７" to "PRIVATE417", "Private query" to "Results:%e7%a7%81%e6%9c%89%20%e6%9f%a5%e8%af%a2")
 
     private fun trace(size: Int = 1) = PhoneTaskTrace.Snapshot(PhoneTaskTrace.OwnerKey(1, 1),
         List(size) { PhoneTaskTrace.Step(PhoneTaskTrace.Action.TAP, PhoneScreen.MAIN, PhoneTaskTrace.Role.BUTTON,
@@ -209,7 +209,7 @@ class PhoneSkillPreparedRunTest {
         for ((value, label) in listOf(
             privateValue to "Search $privateValue",
             "  secret name  " to "Search SECRET NAME",
-            "ＡＢＣ" to "Search ABC",
+            "ABC" to "Search ABC",
             "secret/name" to "Search secret%2Fname",
         )) {
             val records = append(prepare(PlanAction.Type(value, input), input, parameter = "text_1", inputLabel = label))
@@ -675,7 +675,7 @@ class PhoneSkillPreparedRunTest {
     }
 
     @Test fun anAppDisplayNameEqualToInputRemainsStructuralThroughBinding() {
-        val display = "微信"
+        val display = "WeChat"
         val pkg = "com.tencent.mm"
         val expected = mapOf("app" to pkg)
         val records = append(prepareParsed(listOf(
@@ -691,7 +691,7 @@ class PhoneSkillPreparedRunTest {
     }
 
     @Test fun taskRescanningKeepsAppDisplayNamesInEitherInputOrder() {
-        val display = "微信"
+        val display = "WeChat"
         val pkg = "com.tencent.mm"
         val expected = mapOf("app" to pkg)
         for (openFirst in listOf(true, false)) {

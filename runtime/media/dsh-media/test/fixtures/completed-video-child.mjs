@@ -125,9 +125,9 @@ const ctx = {
       assert.equal(spec.owner, session.id);
       hooks = spec.run({id: 'media-research-job', updateProgress(line) {
         progress.push(line);
-        if ((scenario === 'cancel-after-success' && line === '正在保存视频原件')
-          || (scenario === 'confirmed-cancel' && line === '视频正在排队')) hooks.cancel();
-        if (scenario === 'overall-timeout-after-success' && line === '正在保存视频原件') {
+        if ((scenario === 'cancel-after-success' && line === 'Saving original video')
+          || (scenario === 'confirmed-cancel' && line === 'Video is queued')) hooks.cancel();
+        if (scenario === 'overall-timeout-after-success' && line === 'Saving original video') {
           const deadline = AbortSignal.timeout(10);
           deadline.addEventListener('abort', () => wholeDeadline.abort(deadline.reason), {once: true});
         }

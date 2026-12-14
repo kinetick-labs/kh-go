@@ -53,7 +53,7 @@ class _Local extends LocalConnectionController {
   final DshClient client;
 
   @override
-  Future<HostConnection?> build() async => HostConnection(client: client, label: '本机', isLocal: true);
+  Future<HostConnection?> build() async => HostConnection(client: client, label: 'This device', isLocal: true);
 }
 
 void main() {
@@ -356,8 +356,8 @@ void main() {
       SharedPreferences.setMockInitialValues({'notify_done': doneNotifications});
       native = FakePhoneNative(status: phoneStatus(taskActive: true, taskId: 1))..install();
       channel = notify.FakeNotifyChannel();
-      local = notify.FakeAlertSource()..sessions = [notify.session('s1', title: '点外卖', running: true)];
-      final conn = HostConnection(client: _Client({'s1'}), label: '本机', isLocal: true);
+      local = notify.FakeAlertSource()..sessions = [notify.session('s1', title: 'Order takeout', running: true)];
+      final conn = HostConnection(client: _Client({'s1'}), label: 'This device', isLocal: true);
       container = ProviderContainer(
         overrides: [
           notifyChannelProvider.overrideWithValue(channel),
@@ -376,7 +376,7 @@ void main() {
     }
 
     Future<void> endTurn() async {
-      local.outcomes['s1'] = notify.outcome(9, 'completed', reply: '已下单', title: '点外卖');
+      local.outcomes['s1'] = notify.outcome(9, 'completed', reply: 'Ordered', title: 'Order takeout');
       local.emit(const SessionStatusEvent('s1', false));
       await notify.settle();
     }

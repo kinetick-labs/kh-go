@@ -11,7 +11,7 @@ Iterable<MdNode> _inlines(String source, {bool streaming = false}) =>
 void main() {
   test('drive paths reach image and link builders with every directory intact', () {
     const source = r'![first](E:\projects\site\.tmp\a.png) [second](E:\projects\(one)\b.md)';
-    const simple = r'![old](C:\work\chart.png) [mixed](D:\中文/dir\chart.md)';
+    const simple = r'![old](C:\work\chart.png) [mixed](D:\Chinese/dir\chart.md)';
     expect(MarkdownBody.prepareSource(simple), simple);
     for (final streaming in [false, true]) {
       final nodes = _inlines(source, streaming: streaming);
@@ -21,13 +21,13 @@ void main() {
   });
 
   test('Windows destinations in angle brackets and reference definitions keep their titles', () {
-    const source = r'''![first](<D:\中文\.cache\a b.png> "a\.b") ![second][photo]
+    const source = r'''![first](<D:\Chinese\.cache\a b.png> "a\.b")![second][photo]
 
 [photo]: E:\projects\(shots)\.local\b.png 'note\!'
 ''';
     final images = _inlines(source).whereType<MdImage>().toList();
     expect(images.map((image) => (image.url, image.title)), [
-      (r'D:\中文\.cache\a b.png', 'a.b'),
+      (r'D:\Chinese\.cache\a b.png', 'a.b'),
       (r'E:\projects\(shots)\.local\b.png', 'note!'),
     ]);
   });

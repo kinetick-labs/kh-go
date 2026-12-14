@@ -115,7 +115,7 @@ try {
         const fired = await clockAction('fire'); assert.equal(fired.fired, true);
       }
       else await rpc('$events/result', { clientId: ready.clientId, eventId: question.eventId,
-        outcome: { kind: 'result', value: { answers: [{ id: question.request.questions[0].id, selected: [decision === 'allowed-once' ? '授权 / Authorize' : '拒绝 / Reject'] }] } } });
+        outcome: { kind: 'result', value: { answers: [{ id: question.request.questions[0].id, selected: [decision === 'allowed-once' ? 'Authorization / Authorize' : 'Reject / Reject'] }] } } });
       const finished = await rpc('session/wait', { request: { sessionId, timeoutMs: 15000 } });
       assert.equal(finished.reason, 'idle');
       assert.equal(replies, ['cancelled', 'timeout'].includes(decision) ? 0 : 1);
@@ -131,7 +131,7 @@ try {
         const state = await clockAction('state');
         assert.deepEqual(state, { armed: false, count: 1, unexpected: 0, fired: true, cleared: true });
         const late = await rpc('$events/result', { clientId: ready.clientId, eventId: question.eventId,
-          outcome: { kind: 'result', value: { answers: [{ id: question.request.questions[0].id, selected: ['授权 / Authorize'] }] } } }, true);
+          outcome: { kind: 'result', value: { answers: [{ id: question.request.questions[0].id, selected: ['Authorization / Authorize'] }] } } }, true);
         assert.equal(late.ok, true, 'transport can acknowledge a stale result without approving');
         assert.equal((await rpc('schedule/catalog')).length, 0);
         await clockAction('restore');

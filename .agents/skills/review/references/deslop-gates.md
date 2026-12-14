@@ -38,7 +38,7 @@ Check static references, string/dynamic registration, public APIs, module side e
 | Tests or snapshots | Prove that deletion does not lose independent invariants and platform coverage; follow [verification mapping](verification-map.md#anti-fake-green-check) to check bad baselines and independent determination bases; do not mask failures by updating golden files or loosening assertions |
 | Unrelated changes | Point out that it is unrelated to the current goal and the added review/rollback cost; prefer splitting it out, and do not use it as an opportunity to expand the cleanup scope |
 
-## DSH Go boundaries
+## KH Go boundaries
 
 - Preserve user input and session facts, request idempotency, and resource ownership first, then consider reducing code; do not turn engine facts into client guesses under the pretext of simplification.
 - Flutter native UI, pure Dart client, bridge, and patched runtime have different responsibilities; cross-platform verification follows [contract gates](contract-gates.md); do not misjudge architectural layering as duplicate implementation.

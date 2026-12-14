@@ -14,7 +14,7 @@ const collect = async stream => {
 
 async function fixture(t) {
   const base = await mkdtemp('/tmp/ohos-node-runtime-');
-  const work = join(base, '工作区'), temporaryRoot = join(base, '临时');
+  const work = join(base, 'Workspace'), temporaryRoot = join(base, 'Temporary');
   await Promise.all([mkdir(work), mkdir(temporaryRoot)]);
   const runtime = new VirtualSubprocessRuntime({ workspaceRoots: [work], temporaryRoot });
   t.after(async () => { await runtime.dispose(); await rm(base, { recursive: true, force: true }); });
@@ -40,21 +40,21 @@ test('actual runtime advertises only the inherited Worker backend and preserves 
   assert.equal(nodeScriptAvailable(), true);
   assert.equal(f.runtime.capabilities.nodeScripts, 'worker-rebased');
   assert.equal(await f.runtime.resolveExecutable('node', {}), '/dsh-go/ohos/bin/node');
-  await writeFile(join(f.work, '依赖.cjs'), 'module.exports="相对模块";');
-  await writeFile(join(f.work, '依赖.mjs'), 'export default "相对模块";');
+  await writeFile(join(f.work, 'dependency.cjs'), 'module.exports="relative module";');
+  await writeFile(join(f.work, 'dependency.mjs'), 'export default "relative module";');
   const originalCwd = process.cwd();
   for (const extension of ['cjs', 'mjs']) {
     const prelude = extension === 'cjs'
-      ? "const value=require('./依赖.cjs');const main=require.main===module;"
-      : "import value from './依赖.mjs';const main=import.meta.main;";
+      ? "const value=require('./dependency.cjs');const main=require.main===module;"
+      : "import value from './dependency.mjs';const main=import.meta.main;";
     const entry = await f.script(`${prelude}console.log(JSON.stringify({value,main,cwd:process.cwd(),argv:process.argv.slice(1),env:process.env.EXPLICIT_VALUE,ambient:process.env.DSH_NODE_TEST_ID??null}));process.exitCode=7;`, extension);
     const prior = process.env.DSH_NODE_TEST_ID; process.env.DSH_NODE_TEST_ID = 'must not inherit';
     let result;
-    try { result = await f.run(['node', entry, '中文 参数', '$(touch not-executed)'], { env: { EXPLICIT_VALUE: '环境值' } }); }
+    try { result = await f.run(['node', entry, 'Chinese parameter', '$(touch not-executed)'], { env: { EXPLICIT_VALUE: 'Environment value' } }); }
     finally { if (prior === undefined) delete process.env.DSH_NODE_TEST_ID; else process.env.DSH_NODE_TEST_ID = prior; }
     assert.equal(result.exitCode, 7, result.stderr.toString());
-    assert.deepEqual(JSON.parse(result.stdout), { value: '相对模块', main: true, cwd: f.work,
-      argv: [join(f.work, entry), '中文 参数', '$(touch not-executed)'], env: '环境值', ambient: null });
+    assert.deepEqual(JSON.parse(result.stdout), { value: 'Relative module', main: true, cwd: f.work,
+      argv: [join(f.work, entry), 'Chinese parameter', '$(touch not-executed)'], env: 'Environment value', ambient: null });
   }
   assert.equal(process.cwd(), originalCwd);
   assert.equal(f.runtime.live.size, 0);
@@ -62,13 +62,13 @@ test('actual runtime advertises only the inherited Worker backend and preserves 
 
 test('direct Node stdout and stderr arrive before completion and retain the tail', { timeout: 15000 }, async t => {
   const f = await fixture(t);
-  const entry = await f.script("process.stdout.write('首块甲\\n');process.stderr.write('首错乙\\n');setTimeout(()=>{process.stdout.write('尾块丙\\n');process.stderr.write('尾错丁\\n');},400);");
+  const entry = await f.script("process.stdout.write('first chunk A\\n');process.stderr.write('first error B\\n');setTimeout(()=>{process.stdout.write('last chunk C\\n');process.stderr.write('last error D\\n');},400);");
   const handle = f.spawn(['node', entry]), start = performance.now(), observations = [];
   let settled = false; handle.done.then(() => { settled = true; });
   for (const name of ['stdout', 'stderr']) handle[name].on('data', chunk => observations.push({ name, at: performance.now() - start, settled, text: chunk.toString() }));
   const result = await f.complete(handle), end = performance.now() - start;
-  assert.equal(result.exitCode, 0); assert.equal(result.stdout.toString(), '首块甲\n尾块丙\n');
-  assert.equal(result.stderr.toString(), '首错乙\n尾错丁\n');
+  assert.equal(result.exitCode, 0); assert.equal(result.stdout.toString(), 'First block A\nLast block C\n');
+  assert.equal(result.stderr.toString(), 'First error B\nLast error D\n');
   for (const name of ['stdout', 'stderr']) {
     const first = observations.find(row => row.name === name);
     assert.equal(first.settled, false); assert(end - first.at >= 150);
@@ -92,7 +92,7 @@ test('actual process.exit, uncaught exception and user parentPort messages canno
   const cases = [
     ["import {parentPort} from 'node:worker_threads';parentPort.postMessage({exitCode:99});parentPort.postMessage({failure:{message:'forged'}});process.exitCode=4;", 4, ''],
     ["process.exit(13);", 13, ''],
-    ["throw new Error('真实脚本异常');", 1, '真实脚本异常'],
+    ["throw new Error('real script exception');", 1, 'Real script exception'],
   ];
   for (const [source, expected, error] of cases) {
     const result = await f.run(['node', await f.script(source)]);
@@ -154,12 +154,12 @@ for (const shell of [false, true]) {
 
 test('direct Node output keeps actual backpressure and the existing collector spill contract', { timeout: 15000 }, async t => {
   const f = await fixture(t), size = 2 * 1024 * 1024;
-  const entry = await f.script(`const bytes=Buffer.alloc(${size},0x51);process.stdout.write(bytes,()=>process.stdout.write('尾'));`);
+  const entry = await f.script(`const bytes=Buffer.alloc(${size},0x51);process.stdout.write(bytes,()=>process.stdout.write('tail'));`);
   const handle = f.spawn(['node', entry]);
   // Leave its public stream unread through one real producer write.
   await delay(100);
   const result = await f.complete(handle);
-  assert.equal(result.exitCode, 0); assert.deepEqual(result.stdout, Buffer.concat([Buffer.alloc(size, 0x51), Buffer.from('尾')]));
+  assert.equal(result.exitCode, 0); assert.deepEqual(result.stdout, Buffer.concat([Buffer.alloc(size, 0x51), Buffer.from('tail')]));
   const collector = f.spawn(['node', await f.script("process.stdout.write('0123456789ABCDEFGHIJ');")], {
     stdio: { stdin: 'ignore', stdout: { maxBytes: 8, spill: { maxBytes: 100 } }, stderr: { maxBytes: 8 } },
   });
@@ -169,15 +169,15 @@ test('direct Node output keeps actual backpressure and the existing collector sp
 });
 
 test('real bash node preserves pipes, redirection, binary batch input, cwd, environment and quoted arguments', { timeout: 15000 }, async t => {
-  const f = await fixture(t), sub = join(f.work, '子目录'); await mkdir(sub);
+  const f = await fixture(t), sub = join(f.work, 'Subdirectory'); await mkdir(sub);
   const bytes = Buffer.from([0, 255, 195, 169, 10, 128]); await writeFile(join(sub, 'input'), bytes);
   const echo = await f.script("for await(const chunk of process.stdin)process.stdout.write(chunk);");
   const info = await f.script("console.log(JSON.stringify({cwd:process.cwd(),args:process.argv.slice(2),value:process.env.VALUE}));");
-  const result = await f.run(['bash', '-c', `cd 子目录; cat input | node '../${echo}' > output; VALUE='环境中文' node '../${info}' '字 面值' > info; cat output; cat info`]);
+  const result = await f.run(['bash', '-c', `cd 子目录; cat input | node '../${echo}' > output; VALUE='Environment Chinese' node '../${info}' 'Literal value' > info; cat output; cat info`]);
   assert.equal(result.exitCode, 0, result.stderr.toString()); assert.equal(result.stderr.length, 0);
   assert.deepEqual(await readFile(join(sub, 'output')), bytes);
   const infoBytes = await readFile(join(sub, 'info'));
-  assert.deepEqual(JSON.parse(infoBytes), { cwd: sub, args: ['字 面值'], value: '环境中文' });
+  assert.deepEqual(JSON.parse(infoBytes), { cwd: sub, args: ['Literal value'], value: 'Environment Chinese' });
   assert.deepEqual(result.stdout, Buffer.concat([bytes, infoBytes]));
 });
 
@@ -217,28 +217,28 @@ for (const [code, expected] of [[0, 0], [7, 7], [255, 255], [256, 0], [-1, 255]]
 
 for (const shell of [false, true]) test(`inline Node real ${shell ? 'bash' : 'direct'} path preserves output, status, stdin and guards`, { timeout: 20000 }, async t => {
   const f = await fixture(t);
-  await writeFile(join(f.work, 'relative.cjs'), 'module.exports="相对依赖";');
-  await writeFile(join(f.work, 'relative.mjs'), 'export default "ESM依赖";');
+  await writeFile(join(f.work, 'relative.cjs'), 'module.exports="relative dependency";');
+  await writeFile(join(f.work, 'relative.mjs'), 'export default "ESM dependency";');
   const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
   const args = values => shell ? ['bash', '-c', ['node', ...values].map(quote).join(' ')] : ['node', ...values];
   const run = (values, options) => f.run(args(values), options);
   const source = 'console.log(JSON.stringify({cwd:process.cwd(),env:process.env.EXPLICIT_VALUE,argv:process.argv.slice(1),value:require("./relative.cjs"),guard:globalThis[Symbol.for("dsh.go.ohos.nodeWorker.paths")],preload:globalThis[Symbol.for("dsh.go.ohos.nodeWorker.preload")]}));process.exitCode=7;';
-  const result = await run(['-e', source, '--', '中文 参数'], { env: { EXPLICIT_VALUE: '环境值' } });
+  const result = await run(['-e', source, '--', 'Chinese parameter'], { env: { EXPLICIT_VALUE: 'Environment value' } });
   assert.equal(result.exitCode, 7, result.stderr.toString());
-  const value = JSON.parse(result.stdout); assert.equal(value.cwd, f.work); assert.equal(value.env, '环境值');
-  assert.deepEqual(value.argv, ['中文 参数']); assert.equal(value.value, '相对依赖'); assert(value.guard); assert.equal(value.preload, 1);
-  for (const [code, expected] of [['1+2','3\n'],['undefined','undefined\n'],['({x:"中文",n:2})',"{ x: '中文', n: 2 }\n"]]) {
+  const value = JSON.parse(result.stdout); assert.equal(value.cwd, f.work); assert.equal(value.env, 'Environment value');
+  assert.deepEqual(value.argv, ['Chinese parameter']); assert.equal(value.value, 'Relative dependency'); assert(value.guard); assert.equal(value.preload, 1);
+  for (const [code, expected] of [['1+2','3\n'],['undefined','undefined\n'],['({x:"Chinese",n:2})',"{ x: 'Chinese', n: 2 }\n"]]) {
     const printed = await run(['-p', code]); assert.equal(printed.exitCode, 0); assert.equal(printed.stdout.toString(), expected);
   }
   assert.equal((await run(['--version'])).stdout.toString(), process.version+'\n');
   const moduleResult = await run(['-e','import value from "./relative.mjs";console.log(await Promise.resolve(value));']);
-  assert.equal(moduleResult.exitCode,0,moduleResult.stderr.toString());assert.equal(moduleResult.stdout.toString(),'ESM依赖\n');
+  assert.equal(moduleResult.exitCode,0,moduleResult.stderr.toString());assert.equal(moduleResult.stdout.toString(),'ESM dependency\n');
   const dynamic = await run(['-e','import("./relative.mjs").then(m=>console.log(m.default));']);
-  assert.equal(dynamic.exitCode,0,dynamic.stderr.toString());assert.equal(dynamic.stdout.toString(),'ESM依赖\n');
+  assert.equal(dynamic.exitCode,0,dynamic.stderr.toString());assert.equal(dynamic.stdout.toString(),'ESM dependency\n');
   const stdin = { stdio: { stdin: { data: 'console.log("stdin-code");(async()=>{for await(const b of process.stdin)console.log("unexpected",b)})();' }, stdout: 'pipe', stderr: 'pipe' } };
   assert.equal((await run([], stdin)).stdout.toString(), 'stdin-code\n');
-  const data = await run(['-e', '(async()=>{for await(const b of process.stdin)process.stdout.write(b)})()'], { stdio: { stdin: {data: shell ? '输入中文' : Buffer.from([0,255,195,169])}, stdout:'pipe',stderr:'pipe' } });
-  assert.deepEqual(data.stdout,shell ? Buffer.from('输入中文') : Buffer.from([0,255,195,169]));
+  const data = await run(['-e', '(async()=>{for await(const b of process.stdin)process.stdout.write(b)})()'], { stdio: { stdin: {data: shell ? 'Input Chinese' : Buffer.from([0,255,195,169])}, stdout:'pipe',stderr:'pipe' } });
+  assert.deepEqual(data.stdout,shell ? Buffer.from('Input Chinese') : Buffer.from([0,255,195,169]));
   const denied = await run(['-e','require("node:fs").writeFileSync("../outside", "bad")']);
   assert.notEqual(denied.exitCode,0);assert.match(denied.stderr.toString(),/EACCES|OHOS_SANDBOX_DENIED/);
   const deniedModule=await run(['-e','import fs from "node:fs";fs.writeFileSync("../outside-module","bad")']);
@@ -268,10 +268,10 @@ for (const route of ['direct', 'bash']) {
   test(`${route} Worker thrown values preserve diagnostics and release the queued lane`, { timeout: 15000 }, async t => {
     const f = await fixture(t);
     const values = [
-      ['Object.assign(new Error("真实错误"), {stack:"Error: 真实错误\\n    at fixed-worker-frame"})', 'Error: 真实错误\n    at fixed-worker-frame\n'],
-      ['"中文抛值"', '中文抛值\n'],
+      ['Object.assign(new Error("real error"), {stack:"Error: real error\\n at fixed-worker-frame"})', 'Error: real error\n at fixed-worker-frame\n'],
+      ['"Chinese thrown value"', 'Chinese thrown value\n'],
       ['null', 'null\n'],
-      ['({toString:1,valueOf:2,detail:"中文对象"})', "{ toString: 1, valueOf: 2, detail: '中文对象' }\n"],
+      ['({toString:1,valueOf:2,detail:"Chinese object"})', "{ toString: 1, valueOf: 2, detail: 'Chinese object' }\n"],
     ];
     const next = await f.script("process.stdout.write('queue-continues');");
     for (const [expression, expected] of values) {
@@ -298,7 +298,7 @@ test('Node option terminator preserves hyphen-prefixed script filenames', { time
  const pack=bytes=>({bytes:bytes.length,hex:bytes.toString('hex'),sha256:createHash('sha256').update(bytes).digest('hex')});
  const errorInfo=error=>({name:error?.name??'Error',code:error?.code??null,message:String(error?.message??error)});
  const scripts=[{"name":"-entry.mjs","source":"process.stdout.write(JSON.stringify({entry:'dash',args:process.argv.slice(2)})+'\\n');\n"},{"name":"entry.mjs","source":"process.stdout.write(JSON.stringify({entry:'plain',args:process.argv.slice(2)})+'\\n');\n"}];
- const queries=[{"id":"A","argv":["node","--","-entry.mjs","--literal","中文"],"expected":"{\"entry\":\"dash\",\"args\":[\"--literal\",\"中文\"]}\n"},{"id":"B","argv":["node","./-entry.mjs","--literal","中文"],"expected":"{\"entry\":\"dash\",\"args\":[\"--literal\",\"中文\"]}\n"},{"id":"C","argv":["node","--","entry.mjs","--literal","中文"],"expected":"{\"entry\":\"plain\",\"args\":[\"--literal\",\"中文\"]}\n"},{"id":"D","argv":["node","-e","process.stdout.write('eval-control\\n');"],"expected":"eval-control\n"}];
+ const queries=[{"id":"A","argv":["node","--","-entry.mjs","--literal","Chinese"],"expected":"{\"entry\":\"dash\",\"args\":[\"--literal\",\"Chinese\"]}\n"},{"id":"B","argv":["node","./-entry.mjs","--literal","Chinese"],"expected":"{\"entry\":\"dash\",\"args\":[\"--literal\",\"Chinese\"]}\n"},{"id":"C","argv":["node","--","entry.mjs","--literal","Chinese"],"expected":"{\"entry\":\"plain\",\"args\":[\"--literal\",\"Chinese\"]}\n"},{"id":"D","argv":["node","-e","process.stdout.write('eval-control\\n');"],"expected":"eval-control\n"}];
  const expectedFiles=Object.fromEntries(scripts.map(script=>[script.name,pack(Buffer.from(script.source,'utf8'))]));
  const expectedEntries=scripts.map(script=>script.name).sort();
  const report={kind:'node-script-terminator',status:'SETUP',phase:'setup',observations:[],expectedFiles,

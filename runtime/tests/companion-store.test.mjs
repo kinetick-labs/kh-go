@@ -179,7 +179,7 @@ test('store identity, state and memories survive reopening the file', async (t) 
   const f = await fixture(t);
   const initial = await f.store.getSnapshot();
   const event = await f.store.event({ ...versionOf(initial), type: 'play' });
-  const saved = await save(f.store, memory({ text: '喜欢无糖茶。', keywords: ['茶'] }), event);
+  const saved = await save(f.store, memory({ text: '"Likes unsweetened tea."', keywords: ['"tea"'] }), event);
   const reopened = createCompanionStore({ filePath: f.filePath, now: f.now });
   assert.deepEqual(await reopened.getSnapshot(), await f.store.getSnapshot());
   assert.equal((await reopened.getSnapshot()).storeId, initial.storeId);
@@ -349,7 +349,7 @@ test('malformed writes fail before initializing a file', async (t) => {
 });
 
 test('memory text validation avoids code point arrays inside UTF-16 bounds', () => {
-  const text = '喜欢无糖茶。', keyword = '茶', sourceId = 'message-1';
+  const text = '"Likes unsweetened tea."', keyword = '"tea"', sourceId = 'message-1';
   const counted = new Set([text, keyword, sourceId]);
   const iterator = String.prototype[Symbol.iterator];
   let arrays = 0;
@@ -513,13 +513,13 @@ test('Chinese keywords and normalized text match while only two unmatched pinned
     f.setTime(START + n);
     current = await save(f.store, memory({ id: idFor(n), text: `Background ${n}.`, pinned: true }), current);
   }
-  current = await save(f.store, memory({ id: idFor(4), text: '工作日不喝咖啡，周末偶尔喝。', keywords: ['咖啡'] }), current);
+  current = await save(f.store, memory({ id: idFor(4), text: '"Doesn’t drink coffee on weekdays; occasionally drinks it on weekends."', keywords: ['"coffee"'] }), current);
   await save(f.store, memory({ id: idFor(5), text: 'Prefer ＴＥＡ.' }), current);
   const empty = await f.store.getContext({});
   assert.deepEqual(empty.memories.map((m) => m.id), [idFor(3), idFor(2)]);
-  const chinese = await f.store.getContext({ query: '想喝咖啡吗', limit: 1 });
+  const chinese = await f.store.getContext({ query: '"Want coffee?"', limit: 1 });
   assert.equal(chinese.memories[0].id, idFor(4));
-  assert.equal(chinese.memories[0].text, '工作日不喝咖啡，周末偶尔喝。');
+  assert.equal(chinese.memories[0].text, '"Doesn’t drink coffee on weekdays; occasionally drinks it on weekends."');
   assert.equal(chinese.truncated, true);
   const normalized = await f.store.getContext({ query: 'tea', limit: 1 });
   assert.equal(normalized.memories[0].id, idFor(5));

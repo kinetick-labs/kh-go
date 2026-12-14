@@ -18,10 +18,10 @@ const cases=[
  ['ArrayBuffer',()=>new Uint8Array(bytes).buffer,Buffer.from(bytes)],
  ['empty offset view',()=>new Uint8Array(bytes).subarray(3,3),Buffer.alloc(0)],
  ['Buffer',()=>Buffer.from(bytes),Buffer.from(bytes)],
- ['string',()=>'中文',Buffer.from('中文')],
+ ['string',()=>'Chinese',Buffer.from('Chinese')],
  ['iterable chunks',()=>[Buffer.from(bytes.subarray(0,3)),Buffer.from(bytes.subarray(3))],Buffer.from(bytes)],
 ];
-for(const [name,body,expected] of cases)test(`real DSH policy and Undici request preserve ${name} body bytes`,async t=>{
+for(const [name,body,expected] of cases)test(`real KH Go policy and Undici request preserve ${name} body bytes`,async t=>{
  const server=http.createServer(async(req,res)=>{try{const chunks=[];for await(const chunk of req)chunks.push(chunk);res.end(Buffer.concat(chunks));}catch{res.destroy();}});
  server.listen(0,'127.0.0.1');await once(server,'listening');
  t.after(()=>new Promise(resolve=>{server.closeAllConnections();server.close(resolve);}));
@@ -29,7 +29,7 @@ for(const [name,body,expected] of cases)test(`real DSH policy and Undici request
  const response=await undici.request(`http://127.0.0.1:${server.address().port}`,{method:'POST',body:body(),headers:{'content-length':String(expected.length)}});
  assert.equal(response.statusCode,200);assert.deepEqual(Buffer.from(await response.body.arrayBuffer()),expected);
 });
-test('native fetch wraps Uint8Array before the same real DSH transport',async t=>{
+test('native fetch wraps Uint8Array before the same real KH Go transport',async t=>{
  const server=http.createServer(async(req,res)=>{const chunks=[];for await(const chunk of req)chunks.push(chunk);res.end(Buffer.concat(chunks));});
  server.listen(0,'127.0.0.1');await once(server,'listening');
  t.after(()=>new Promise(resolve=>{server.closeAllConnections();server.close(resolve);}));
@@ -38,7 +38,7 @@ test('native fetch wraps Uint8Array before the same real DSH transport',async t=
  assert.deepEqual(Buffer.from(await response.arrayBuffer()),Buffer.from(bytes.subarray(2,6)));
 });
 
-test('real DSH policy preserves Blob bytes and caller content type through Undici request',async t=>{
+test('real KH Go policy preserves Blob bytes and caller content type through Undici request',async t=>{
  const observed=[];
  const server=http.createServer(async(req,res)=>{
   const chunks=[];

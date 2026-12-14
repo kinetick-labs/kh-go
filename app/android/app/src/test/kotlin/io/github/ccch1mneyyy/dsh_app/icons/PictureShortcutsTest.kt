@@ -12,9 +12,9 @@ class PictureShortcutsTest {
     }
 
     @Test fun namesAreOneLineAndCutByCharacter() {
-        assertEquals("我的 助手", PictureShortcuts.label("  我的\n 助手 "))
-        val long = "鲸".repeat(30)
-        assertEquals("鲸".repeat(24), PictureShortcuts.label(long))
+        assertEquals("My Assistant", PictureShortcuts.label("  My\n Assistant "))
+        val long = "whale".repeat(30)
+        assertEquals("whale".repeat(24), PictureShortcuts.label(long))
         // A surrogate pair is never split.
         val emoji = "🐋".repeat(30)
         assertEquals("🐋".repeat(24), PictureShortcuts.label(emoji))

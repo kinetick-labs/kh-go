@@ -35,7 +35,7 @@ export function apply(ctx) {
     });
     ctx.dshGo.panel("plain", { view: { type: "text", text: "plain" } });
     ctx.dshGo.strip("cost", (scope, emit) => {
-      emit({ text: `本对话 ¥0.42 · ${scope.sessionId ?? "-"} 这是一段超过二十四个字的状态条文字用来测试截断`, tone: "warn", extra: "dropped" });
+      emit({ text: `This conversation ¥0.42 · ${scope.sessionId ?? "-"} This is a status bar text longer than twenty-four characters used to test truncation`, tone: "warn", extra: "dropped" });
     });
 
     ctx.inject(["webServer"], (web) => {

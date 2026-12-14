@@ -1,4 +1,4 @@
-// Unit tests for the dsh-go-bridge native plugin modules (no DSH needed).
+// Unit tests for the dsh-go-bridge native plugin modules (no KH Go needed).
 //   node --test runtime/tests/native-unit.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -40,9 +40,9 @@ function pkgDir(name, dshGo, extra = {}) {
 // ------------------------------------------------------------------ util
 
 test("resolveText picks exact, language, en, zh, first", () => {
-  const t = { zh: "用量", en: "Usage", "zh-hant": "用量（繁）" };
-  assert.equal(util.resolveText(t, "zh-Hant"), "用量（繁）");
-  assert.equal(util.resolveText(t, "zh-CN"), "用量");
+  const t = { zh: "Usage", en: "Usage", "zh-hant": "Usage (Traditional)" };
+  assert.equal(util.resolveText(t, "zh-Hant"), "Usage (Traditional)");
+  assert.equal(util.resolveText(t, "zh-CN"), "Usage");
   assert.equal(util.resolveText(t, "fr"), "Usage");
   assert.equal(util.resolveText({ ja: "a", zh: "b" }, "fr"), "b");
   assert.equal(util.resolveText({ ja: "a" }, ""), "a");
@@ -120,7 +120,7 @@ test("effects: shorthand, whitelist, limits", () => {
   assert.equal(r.violation, true);
   r = normalize([{ insert: "x".repeat(LIMITS.insertChars + 1) }], opts);
   assert.equal(r.violation, true);
-  r = normalize([{ toast: "长".repeat(50) }], opts);
+  r = normalize([{ toast: "long".repeat(50) }], opts);
   assert.equal(r.effects[0].text.length, 40);
   assert.equal(r.violation, false);
   r = normalize(42, opts);
@@ -165,13 +165,13 @@ test("effects: overflow diagnostics survive unknown and unnegotiated entries", (
 test("manifest: valid manifest renders with locale and ready flags", () => {
   const { dir, pkg } = pkgDir("ok-plugin", {
     v: 1,
-    title: { zh: "用量", en: "Usage" },
+    title: { zh: "Usage", en: "Usage" },
     icon: "chart",
     wants: ["draft"],
     contributes: {
-      "composer.actions": [{ id: "a", label: { zh: "甲", en: "Alpha" }, effect: { type: "insert", text: "x" } }, { id: "b", label: "乙" }],
+      "composer.actions": [{ id: "a", label: { zh: "A", en: "Alpha" }, effect: { type: "insert", text: "x" } }, { id: "b", label: "B" }],
       "composer.strip": [{ id: "s", panel: "p" }],
-      panels: [{ id: "p", title: "面板" }],
+      panels: [{ id: "p", title: "Panel" }],
     },
   });
   const parsed = parseManifest(pkg, dir);
@@ -179,11 +179,11 @@ test("manifest: valid manifest renders with locale and ready flags", () => {
   assert.deepEqual(parsed.issues, []);
   const row = renderPlugin(parsed, CAPS, LIVE0);
   assert.equal(row.state, "ok");
-  assert.equal(row.title, "用量");
-  assert.deepEqual(row.contributes["composer.actions"][0], { id: "a", label: "甲", effect: [{ type: "insert", text: "x" }], ready: true });
+  assert.equal(row.title, "Usage");
+  assert.deepEqual(row.contributes["composer.actions"][0], { id: "a", label: "A", effect: [{ type: "insert", text: "x" }], ready: true });
   assert.equal(row.contributes["composer.actions"][1].ready, false);
   assert.ok(codes(row.issues).includes("no-handler@/dshGo/contributes/composer.actions/1"));
-  assert.deepEqual(row.contributes.panels[0], { id: "p", title: "面板", placement: ["session.tab"], ready: false, live: false });
+  assert.deepEqual(row.contributes.panels[0], { id: "p", title: "Panel", placement: ["session.tab"], ready: false, live: false });
   assert.equal(row.contributes["composer.strip"][0].tappable, true);
   const live = { ...LIVE0, panels: new Map([["p", { data: true }]]), handlers: new Set(["b"]) };
   const row2 = renderPlugin(parsed, { ...CAPS, locale: "en" }, live);
@@ -200,7 +200,7 @@ test("manifest: per-item validation, caps, truncation and issues", () => {
     wants: ["draft", "camera"],
     contributes: {
       "composer.actions": [
-        { id: "a", label: "一二三四五六七八九十十一" },
+        { id: "a", label: "one two three four five six seven eight nine ten eleven" },
         { id: "a", label: "dup" },
         { id: "bad id", label: "x" },
         { id: "c", label: "c", effect: { type: "patch", data: {} } },
@@ -232,7 +232,7 @@ test("manifest: per-item validation, caps, truncation and issues", () => {
   assert.equal(parsed.items["composer.actions"][1].effect, undefined, "invalid static effect dropped, item kept");
   assert.deepEqual(parsed.wants, ["draft"]);
   const row = renderPlugin(parsed, CAPS, LIVE0);
-  assert.equal(row.contributes["composer.actions"][0].label, "一二三四五六七八九十");
+  assert.equal(row.contributes["composer.actions"][0].label, "One two three four five six seven eight nine ten");
   assert.ok(codes(row.issues).includes("too-long@/dshGo/contributes/composer.actions/0/label"));
   assert.deepEqual(row.contributes.panels[0].placement, ["features"]);
   assert.equal(row.contributes["composer.strip"][0].ready, true, "static text makes a strip ready");
@@ -598,8 +598,8 @@ test("deferred: splitPending shapes, clamps and the deferred whitelist", () => {
   assert.equal(r.timeoutMs, LIMITS.pendingDefaultMs);
   assert.equal(r.label, undefined);
   assert.equal(r.work, p);
-  r = splitPending({ pending: { label: "  一二三四五六七八九十一二三四五六七  ", timeoutMs: 10 }, result: () => 1 });
-  assert.equal(r.label, "一二三四五六七八九十一二三四五六");
+  r = splitPending({ pending: { label: "  one two three four five six seven eight nine ten one two three four five six seven ", timeoutMs: 10 }, result: () => 1 });
+  assert.equal(r.label, "one two three four five six seven eight nine ten one two three four five six");
   assert.equal(r.timeoutMs, LIMITS.pendingMinMs);
   assert.equal(r.issues[0].code, "too-long");
   assert.equal(splitPending({ pending: { timeoutMs: 1e9 }, result: () => 1 }).timeoutMs, LIMITS.pendingMaxMs);

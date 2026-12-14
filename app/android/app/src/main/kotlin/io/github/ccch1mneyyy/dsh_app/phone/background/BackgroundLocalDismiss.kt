@@ -20,5 +20,5 @@ internal object BackgroundLocalDismiss {
         contextSafe(complete, singleWindow, hasSecrets) && flags and Proto.FLAG_DISMISS_DESCRIPTION_SAFE != 0 &&
             flags and Proto.FLAG_CLICKABLE != 0 &&
             flags and (Proto.FLAG_PASSWORD or Proto.FLAG_SECRET or Proto.FLAG_EDITABLE or Proto.FLAG_SENSITIVE) == 0 &&
-            "不可用" !in states // l10n:keep native state matcher
+            "Unavailable" !in states // l10n:keep native state matcher
 }

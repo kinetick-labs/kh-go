@@ -34,7 +34,7 @@ Future<void> _openDetail(WidgetTester tester) async {
   expect(find.text(zh.workshopMineDetailTitle), findsOneWidget);
 }
 
-/// Opens the reason field, types [reason] and presses 继续.
+/// Opens the reason field, types [reason] and presses Continue.
 Future<void> _askWithdraw(WidgetTester tester, String reason) async {
   await tester.tap(find.text(zh.workshopMineWithdraw));
   await settle(tester);
@@ -44,7 +44,7 @@ Future<void> _askWithdraw(WidgetTester tester, String reason) async {
 }
 
 void main() {
-  testWidgets('没登录：说明投稿记在账号上，给出登录，不去读列表', (tester) async {
+  testWidgets('not signed in: explains that submissions are tied to the account, offers sign-in, and does not read the list', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld(account: authSignedOut);
     await _open(tester, world);
@@ -55,14 +55,14 @@ void main() {
     expect(world.client.pages, isEmpty);
     expectNoCodes(tester);
 
-    // 登录走 GitHub 的设备码弹层。
+    // Sign-in goes through the GitHub device-code dialog.
     await tester.tap(find.text(zh.workshopSignInTitle));
     await settle(tester);
     expect(world.accountController.signInStarts, 1);
     expect(find.text('TEST-CODE'), findsOneWidget);
   });
 
-  testWidgets('还没同意交出凭据：先看说明，同意的是说明里那一对来源，之后才读列表', (tester) async {
+  testWidgets('has not yet agreed to hand over credentials: shows the explanation first, agrees to the pair of sources in the explanation, and only then reads the list', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld(consent: false)
       ..client.readPage = (cursor, status) async => WorkshopSubmissionPage([personalRow()], null);
@@ -91,10 +91,10 @@ void main() {
     await settle(tester);
     expect(world.preferences.writes, 1);
     expect(world.client.pages, hasLength(1));
-    expect(find.text('小猫'), findsOneWidget);
+    expect(find.text('Kitty'), findsOneWidget);
   });
 
-  testWidgets('同意了但没能记在本机：照样读列表，并说明下次可能再问', (tester) async {
+  testWidgets('agreed but could not save it locally: still reads the list and explains that it may ask again next time', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld(consent: false)
       ..preferences.writeDisclosure = (worker, account) async => throw StateError('disk');
@@ -111,7 +111,7 @@ void main() {
     expectNoCodes(tester);
   });
 
-  testWidgets('工坊的检查没过：一句人话加重试，重试后读出列表', (tester) async {
+  testWidgets('the workshop check failed: one plain-language sentence plus Retry; after Retry the list is read', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld()
       ..client.readCapabilities = () async => throw const WorkshopException('workshop_network');
@@ -129,7 +129,7 @@ void main() {
     expect(find.text(zh.workshopMineEmptyTitle), findsOneWidget);
   });
 
-  testWidgets('列表：每行是名称、种类和版本、状态；顶上一个投稿入口和状态筛选', (tester) async {
+  testWidgets('list: each row is name, type and version, status; a Submit entry and status filter at the top', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld()
       ..client.readPage = (cursor, status) async => WorkshopSubmissionPage([
@@ -140,11 +140,11 @@ void main() {
     await _open(tester, world);
 
     expect(find.byType(WorkshopSubmissionRow), findsNWidgets(3));
-    expect(find.text('小猫'), findsNWidgets(3));
+    expect(find.text('Kitty'), findsNWidgets(3));
     expect(find.text('${zh.workshopKindPet} · 1.0.0'), findsNWidgets(3));
     final chips = tester.widgetList<StatusChip>(find.byType(StatusChip)).map((chip) => chip.label).toList();
     expect(chips, [zh.workshopMineStatusPending, zh.workshopMineStatusRejected, zh.workshopMineStatusWithdrawn]);
-    // 一个投稿入口，没有第二个实心按钮。
+    // One submission entry point, no second solid button.
     expect(find.text(zh.workshopMinePublish), findsOneWidget);
     expect(find.byType(FilledButton), findsNothing);
     expect(find.text(zh.workshopKindAll), findsOneWidget);
@@ -152,13 +152,13 @@ void main() {
     expectNoCodes(tester);
   });
 
-  testWidgets('一条都没有：空状态带投稿；投稿页回来后重新读列表', (tester) async {
+  testWidgets('none at all: empty state includes Submit; after returning from the Submit page, reads the list again', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld();
     await _open(tester, world);
 
     expect(find.text(zh.workshopMineEmptyTitle), findsOneWidget);
-    // 空状态自己带投稿，顶上不再放一个。
+    // The empty state has its own submit, no extra one at the top.
     expect(find.text(zh.workshopMinePublish), findsOneWidget);
     expect(find.text(zh.workshopKindAll), findsNothing);
     expect(world.client.pages, hasLength(1));
@@ -172,7 +172,7 @@ void main() {
     expect(world.client.pages, hasLength(2));
   });
 
-  testWidgets('工坊暂停收稿：投稿入口换成一句说明，列表照常能看', (tester) async {
+  testWidgets('workshop has paused submissions: the Submit entry is replaced with an explanation, and the list can still be viewed as usual', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld();
     world.client
@@ -185,7 +185,7 @@ void main() {
     expect(find.text(zh.workshopMinePublish), findsNothing);
   });
 
-  testWidgets('第一次就没读到：空状态里一句人话加重试，重试后出列表', (tester) async {
+  testWidgets('failed to read the first time: the empty state has one plain-language sentence plus Retry; after Retry the list appears', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld()
       ..client.readPage = (cursor, status) async => throw const WorkshopException('workshop_network');
@@ -203,7 +203,7 @@ void main() {
     expect(find.text(zh.workshopMineLoadFailed), findsNothing);
   });
 
-  testWidgets('刷新失败：旧的行留着，上面一句说明加重试', (tester) async {
+  testWidgets('refresh failed: old rows remain, with an explanation and Retry above', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld()
       ..client.readPage = (cursor, status) async => WorkshopSubmissionPage([personalRow()], null);
@@ -224,7 +224,7 @@ void main() {
     expect(find.textContaining(zh.workshopMineStale), findsNothing);
   });
 
-  testWidgets('加载更多：接上下一页，没有下一页就收起；忙的时候别的操作只给一句提示', (tester) async {
+  testWidgets('load more: appends the next page, hides when there is no next page; when busy, other actions only show a hint', (tester) async {
     usePhoneView(tester);
     final second = Completer<WorkshopSubmissionPage>();
     final world = WorkshopPageWorld()
@@ -235,7 +235,7 @@ void main() {
     expect(find.byType(WorkshopSubmissionRow), findsOneWidget);
     await tester.tap(find.text(zh.workshopMineLoadMore));
     await tester.pump();
-    // 下一页在路上：按钮让位给一个小环，筛选不被接纳。
+    // The next page is loading: the button gives way to a small spinner, filters are not accepted.
     expect(find.text(zh.workshopMineLoadMore), findsNothing);
     await tester.tap(find.text(zh.workshopMineStatusRejected));
     await tester.pump();
@@ -250,7 +250,7 @@ void main() {
     expect(world.client.pages.last.cursor, personalFirstId);
   });
 
-  testWidgets('按状态筛选：只请求那个状态；没有就说没有这类投稿，投稿入口还在', (tester) async {
+  testWidgets('filter by status: requests only that status; if none, says there are no submissions of this type, and the Submit entry remains', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld()
       ..client.readPage = (cursor, status) async =>
@@ -270,7 +270,7 @@ void main() {
     expect(find.byType(WorkshopSubmissionRow), findsOneWidget);
   });
 
-  testWidgets('换了账号：上一个账号的行立刻不见，新账号的读到了才出现', (tester) async {
+  testWidgets('switched accounts: the previous account’s rows disappear immediately, and the new account’s rows appear only after they are read', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld()
       ..client.readPage = (cursor, status) async => WorkshopSubmissionPage([personalRow()], null);
@@ -287,14 +287,14 @@ void main() {
     );
     await settle(tester, 4);
     expect(find.byType(WorkshopSubmissionRow), findsNothing);
-    expect(find.text('小猫'), findsNothing);
+    expect(find.text('Kitty'), findsNothing);
 
     next.complete(WorkshopSubmissionPage([personalRow(id: personalSecondId, userId: 43)], null));
     await settle(tester);
     expect(find.byType(WorkshopSubmissionRow), findsOneWidget);
   });
 
-  testWidgets('下拉刷新的入口：能读就重读一遍；没登录、读失败都不抛', (tester) async {
+  testWidgets('pull-to-refresh entry: rereads when possible; does not throw when not signed in or when reading fails', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld();
     late WidgetRef pageRef;
@@ -328,8 +328,8 @@ void main() {
     expect(world.client.pages, hasLength(3));
   });
 
-  group('单条详情', () {
-    testWidgets('被拒绝的：状态一句话、审核意见、两个时间，可以撤回', (tester) async {
+  group('single item details', () {
+    testWidgets('rejected: one status sentence, review comments, two timestamps, and can be withdrawn', (tester) async {
       usePhoneView(tester);
       final world = WorkshopPageWorld()
         ..client.readPage = (cursor, status) async =>
@@ -346,7 +346,7 @@ void main() {
       expectNoCodes(tester);
     });
 
-    testWidgets('已撤回的：写着撤回原因，不再给撤回', (tester) async {
+    testWidgets('withdrawn: shows the withdrawal reason and no longer offers withdrawal', (tester) async {
       usePhoneView(tester);
       final world = WorkshopPageWorld()
         ..client.readPage = (cursor, status) async =>
@@ -360,7 +360,7 @@ void main() {
       expect(find.text(zh.workshopMineWithdraw), findsNothing);
     });
 
-    testWidgets('刷新这一条：只重读这一条，读到的新状态马上显示，列表里那行也跟着变', (tester) async {
+    testWidgets('refresh this item: rereads only this item, the newly read status appears immediately, and the row in the list changes too', (tester) async {
       usePhoneView(tester);
       final world = WorkshopPageWorld()
         ..client.readPage = ((cursor, status) async => WorkshopSubmissionPage([personalRow()], null))
@@ -374,11 +374,11 @@ void main() {
       expect(world.client.details, [personalFirstId]);
       expect(world.client.pages, hasLength(1));
       expect(find.text(zh.workshopMineAboutApproved), findsOneWidget);
-      // 详情里的状态和它后面列表里那一行。
+      // The status in the detail and the row behind it in the list.
       expect(find.widgetWithText(StatusChip, zh.workshopMineStatusApproved), findsNWidgets(2));
     });
 
-    testWidgets('这一条没刷新成：说明显示的是之前的状态，不出现错误码', (tester) async {
+    testWidgets('this item failed to refresh: explains that the previous status is shown, and no error code appears', (tester) async {
       usePhoneView(tester);
       final world = WorkshopPageWorld()
         ..client.readPage = ((cursor, status) async => WorkshopSubmissionPage([personalRow()], null))
@@ -393,23 +393,23 @@ void main() {
       expectNoCodes(tester);
     });
 
-    testWidgets('撤回：先要原因，再确认，取消不发；确认后才发一次，成功后状态变成已撤回', (tester) async {
+    testWidgets('withdraw: asks for a reason first, then confirms; Cancel does not send; only after confirmation sends once, and on success the status becomes withdrawn', (tester) async {
       usePhoneView(tester);
       final world = WorkshopPageWorld()
         ..client.readPage = (cursor, status) async => WorkshopSubmissionPage([personalRow()], null);
       await _open(tester, world);
       await _openDetail(tester);
 
-      // 没写原因：字段下面一句话，不弹确认。
+      // No reason written: one line under the field, no confirmation dialog.
       await _askWithdraw(tester, '');
       expect(find.text(zh.workshopMineReasonEmpty), findsOneWidget);
       expect(find.text(zh.workshopMineWithdrawConfirmTitle), findsNothing);
 
-      await tester.enterText(find.byType(TextField), '传错了文件');
+      await tester.enterText(find.byType(TextField), 'Wrong file uploaded');
       await tester.tap(find.text(zh.commonContinue));
       await settle(tester);
       expect(find.text(zh.workshopMineWithdrawConfirmTitle), findsOneWidget);
-      expect(find.text(zh.workshopMineWithdrawConfirmMessage('小猫')), findsOneWidget);
+      expect(find.text(zh.workshopMineWithdrawConfirmMessage('Kitty')), findsOneWidget);
       expect(world.client.withdrawals, isEmpty);
 
       await tester.tap(find.text(zh.commonCancel).last);
@@ -423,14 +423,14 @@ void main() {
       await tester.pump();
       expect(find.text(zh.workshopMineWithdrawDone), findsOneWidget);
       await settle(tester);
-      expect(world.client.withdrawals, [(id: personalFirstId, reason: '传错了文件')]);
+      expect(world.client.withdrawals, [(id: personalFirstId, reason: 'Wrong file uploaded')]);
       expect(find.text(zh.workshopMineAboutWithdrawn), findsOneWidget);
       expect(find.text(zh.workshopMineWithdraw), findsNothing);
       expect(find.byType(TextField), findsNothing);
       expectNoCodes(tester);
     });
 
-    testWidgets('撤回被明确拒绝：一句人话，可以改了再试', (tester) async {
+    testWidgets('withdrawal explicitly rejected: one plain-language sentence; can edit and try again', (tester) async {
       usePhoneView(tester);
       final world = WorkshopPageWorld()
         ..client.readPage = ((cursor, status) async => WorkshopSubmissionPage([personalRow()], null))
@@ -438,7 +438,7 @@ void main() {
       await _open(tester, world);
       await _openDetail(tester);
 
-      await _askWithdraw(tester, '不想发了');
+      await _askWithdraw(tester, 'No longer want to publish');
       await tester.tap(find.text(zh.workshopMineWithdrawConfirm));
       await settle(tester);
       expect(find.text(zh.workshopErrorRateLimited), findsOneWidget);
@@ -446,7 +446,7 @@ void main() {
       expect(find.text(zh.workshopMineWithdrawDone), findsNothing);
       expectNoCodes(tester);
 
-      // 服务端不收这段原因：错在字段下面。
+      // The server does not accept this reason: the error is under the field.
       world.client.withdrawSubmission = (id, reason) async => throw const WorkshopException('workshop_bad_reason');
       await tester.tap(find.text(zh.commonContinue));
       await settle(tester);
@@ -457,7 +457,7 @@ void main() {
       expectNoCodes(tester);
     });
 
-    testWidgets('撤回结果未知：说不确定，只给查询结果；查到还没撤回才再给撤回', (tester) async {
+    testWidgets('withdrawal result unknown: says it is uncertain and only offers checking the result; only if it is still not withdrawn does it offer withdrawal again', (tester) async {
       usePhoneView(tester);
       final world = WorkshopPageWorld()
         ..client.readPage = ((cursor, status) async => WorkshopSubmissionPage([personalRow()], null))
@@ -465,13 +465,13 @@ void main() {
       await _open(tester, world);
       await _openDetail(tester);
 
-      await _askWithdraw(tester, '不想发了');
+      await _askWithdraw(tester, 'No longer want to publish');
       await tester.tap(find.text(zh.workshopMineWithdrawConfirm));
       await settle(tester);
 
       expect(find.text(zh.workshopMineWithdrawUnknown), findsOneWidget);
       expect(find.text(zh.workshopMineWithdrawQuery), findsOneWidget);
-      // 没有第二次盲撤的入口，也没有把它说成已撤回。
+      // No second blind-withdraw entry point, and it is not called withdrawn.
       expect(find.text(zh.workshopMineWithdraw), findsNothing);
       expect(find.text(zh.commonContinue), findsNothing);
       expect(find.text(zh.workshopMineWithdrawDone), findsNothing);
@@ -479,14 +479,14 @@ void main() {
       expect(world.client.withdrawals, hasLength(1));
       expectNoCodes(tester);
 
-      // 查询本身失败：还是未知，还是只能查询。
+      // The lookup itself failed: still unknown, still only a lookup.
       world.client.readSubmission = (id) async => throw const WorkshopException('workshop_network');
       await tester.tap(find.text(zh.workshopMineWithdrawQuery));
       await settle(tester);
       expect(find.text(zh.workshopMineWithdrawQuery), findsOneWidget);
       expect(find.text(zh.workshopMineWithdraw), findsNothing);
 
-      // 查到它还在：这时再撤回不是盲撤。
+      // Found it is still there: withdrawing now is not blind withdrawal.
       world.client.readSubmission = (id) async => personalRow(id: id);
       await tester.tap(find.text(zh.workshopMineWithdrawQuery));
       await settle(tester);
@@ -496,7 +496,7 @@ void main() {
       expect(world.client.withdrawals, hasLength(1));
     });
 
-    testWidgets('撤回结果未知，查到已经是撤回状态：照实说现在是撤回状态', (tester) async {
+    testWidgets('withdrawal result unknown, and the check shows it is already withdrawn: states truthfully that it is now withdrawn', (tester) async {
       usePhoneView(tester);
       final world = WorkshopPageWorld()
         ..client.readPage = ((cursor, status) async => WorkshopSubmissionPage([personalRow()], null))
@@ -505,7 +505,7 @@ void main() {
       await _open(tester, world);
       await _openDetail(tester);
 
-      await _askWithdraw(tester, '不想发了');
+      await _askWithdraw(tester, 'No longer want to publish');
       await tester.tap(find.text(zh.workshopMineWithdrawConfirm));
       await settle(tester);
       await tester.tap(find.text(zh.workshopMineWithdrawQuery));
@@ -518,13 +518,13 @@ void main() {
       expect(world.client.withdrawals, hasLength(1));
     });
 
-    testWidgets('确认时正好有别的操作在跑：撤回没被接纳，只提示稍等，不当成功', (tester) async {
+    testWidgets('another operation was running at confirmation time: the withdrawal was not accepted, only a wait hint is shown, and it is not treated as success', (tester) async {
       usePhoneView(tester);
       final world = WorkshopPageWorld()
         ..client.readPage = (cursor, status) async => WorkshopSubmissionPage([personalRow()], null);
       final container = await _open(tester, world);
       await _openDetail(tester);
-      await _askWithdraw(tester, '不想发了');
+      await _askWithdraw(tester, 'No longer want to publish');
       expect(find.text(zh.workshopMineWithdrawConfirmTitle), findsOneWidget);
 
       final hanging = Completer<WorkshopSubmissionPage>();
@@ -543,7 +543,7 @@ void main() {
       await settle(tester);
     });
 
-    testWidgets('详情开着时换了账号：不再显示上一个账号的这条投稿', (tester) async {
+    testWidgets('account switched while details are open: no longer shows this submission from the previous account', (tester) async {
       usePhoneView(tester);
       final world = WorkshopPageWorld()
         ..client.readPage = (cursor, status) async => WorkshopSubmissionPage([personalRow()], null);
@@ -559,13 +559,13 @@ void main() {
       );
       await settle(tester);
       expect(find.text(zh.workshopMineAccountChanged), findsOneWidget);
-      expect(find.text('小猫'), findsNothing);
+      expect(find.text('Kitty'), findsNothing);
       expect(find.text(zh.workshopMineWithdraw), findsNothing);
     });
   });
 
-  group('360dp 宽、字号 1.3', () {
-    testWidgets('列表和详情不溢出', (tester) async {
+  group('360dp wide, font size 1.3', () {
+    testWidgets('list and details do not overflow', (tester) async {
       useNarrowLargeText(tester);
       final world = WorkshopPageWorld()
         ..client.readPage = (cursor, status) async => WorkshopSubmissionPage([
@@ -584,7 +584,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('英文界面：用英文标题和状态，也不溢出', (tester) async {
+    testWidgets('English UI: uses English titles and statuses, and does not overflow', (tester) async {
       useNarrowLargeText(tester);
       AppLocale.use(AppLocale.en);
       addTearDown(() => AppLocale.use(AppLocale.en));
@@ -616,7 +616,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('已通过作品展示创作者作品数据汇总，去重同作品多版本并触发创作者彩蛋徽章与里程碑报喜', (tester) async {
+    testWidgets('approved works display a summary of creator work data, deduplicate multiple versions of the same work, and trigger creator Easter egg badges and milestone congratulations', (tester) async {
       usePhoneView(tester);
       SharedPreferences.setMockInitialValues({});
       WorkshopSubmission approvedRow({
@@ -647,7 +647,7 @@ void main() {
             kind: 'pet',
             id: 'cat',
             version: '1.0.0',
-            zhTitle: '小猫',
+            zhTitle: 'Kitty',
             updatedAt: '2026-12-01T00:00:00.000Z',
           ),
           approvedRow(
@@ -655,7 +655,7 @@ void main() {
             kind: 'pet',
             id: 'cat',
             version: '1.1.0',
-            zhTitle: '小猫新版',
+            zhTitle: 'Kitty New Version',
             updatedAt: '2026-12-05T00:00:00.000Z',
           ),
           approvedRow(
@@ -663,7 +663,7 @@ void main() {
             kind: 'theme',
             id: 'cobalt-codex',
             version: '1.0.0',
-            zhTitle: '钴蓝手稿',
+            zhTitle: 'Cobalt Blue Manuscript',
             updatedAt: '2026-12-06T00:00:00.000Z',
           ),
         ], null);
@@ -694,7 +694,7 @@ void main() {
       expect(find.text('120'), findsOneWidget);
       expect(find.text('23'), findsOneWidget);
 
-      // Easter egg creator badge unlocked and milestone echo queued for 伙伴小屋!
+      // Easter egg creator badge unlocked and milestone echo queued for Companion Cabin!
       final container = ProviderScope.containerOf(tester.element(find.byType(WorkshopMineSliver)));
       final egg = container.read(easterEggProvider);
       expect(egg.hasBadge(EasterEggBadgeId.workshopCreator), isTrue);
@@ -702,7 +702,7 @@ void main() {
       expect(egg.workshopDownloadMilestone, 50);
       expect(egg.pendingWorkshopEcho, isNotNull);
       expect(egg.pendingWorkshopEcho!.kind, WorkshopMilestoneKind.likes);
-      expect(egg.pendingWorkshopEcho!.topWorkTitle, '钴蓝手稿');
+      expect(egg.pendingWorkshopEcho!.topWorkTitle, 'Cobalt Blue Manuscript');
       expectNoCodes(tester);
     });
   });

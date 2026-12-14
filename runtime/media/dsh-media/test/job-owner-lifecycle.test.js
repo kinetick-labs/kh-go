@@ -150,7 +150,7 @@ test('normal job kill keeps the failure card until explicit terminal removal', {
 
 test('selected execution host preserves session ownership of media results', { skip: !enabled }, async t => {
   const { HostUnsupportedError } = await load('dsh-tools');
-  if (!HostUnsupportedError) return t.skip('This DSH version has no execution-host tool contract');
+  if (!HostUnsupportedError) return t.skip('This KH Go version has no execution-host tool contract');
   const require = createRequire(pathToFileURL(join(resolve(process.env.DSH_PREFIX), 'node_modules/@deepseek-ai/dsh-tools/lib/index.js')));
   const { ToolExecutionPipeline, executeToolBatch } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-tools/pipeline')));
   const f = await fixture(t);

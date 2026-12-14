@@ -103,18 +103,18 @@ void main() {
         'headingStyle': 'marker',
         'bulletStyle': 'diamond',
         'headerTitleFont': 'heading',
-        'userLabel': {'zh': '我', 'en': 'Me'},
+        'userLabel': {'zh': 'I', 'en': 'Me'},
         'assistantLabel': {'en': 'Reply'},
         'assistantAvatar': 'bot.webp',
         'userAvatar': 'me.png',
-        'composerHint': {'zh': '写点什么'},
+        'composerHint': {'zh': 'Write something'},
       },
       'emptyState': {
         'heroStyle': 'seal',
-        'heroGlyph': '竹韵',
+        'heroGlyph': 'Bamboo Melody',
         'heroScale': 1.4,
-        'greeting': {'zh': '见字如面'},
-        'subtitle': {'zh': '慢慢写', 'en': 'Take your time'},
+        'greeting': {'zh': 'As if we meet'},
+        'subtitle': {'zh': 'Write slowly', 'en': 'Take your time'},
       },
     });
     final pack = ThemePack.parse(manifest);
@@ -124,7 +124,7 @@ void main() {
     expect(pack.typography.headingWeight, 700);
     expect(pack.shapes.cardRadius, 0);
     expect(pack.components.turnDivider, ThemeTurnDivider.dashed);
-    expect(pack.emptyState.heroGlyph, '竹韵');
+    expect(pack.emptyState.heroGlyph, 'Bamboo Melody');
     expect(pack.palette.dark.cardFill, 0xCC1A2521);
     expect(
       [
@@ -173,12 +173,12 @@ void main() {
       },
       {
         'components': {
-          'userLabel': {'zh': '字' * 17},
+          'userLabel': {'zh': 'character' * 17},
         },
       },
       {
         'components': {
-          'userLabel': {'ja': 'わたし'},
+          'userLabel': {'ja': 'I'},
         },
       },
       {
@@ -196,11 +196,11 @@ void main() {
 
   test('glyph and seal heroes require a 1 to 4 character heroGlyph', () {
     ThemePack parse(Map<String, Object?> emptyState) => ThemePack.parse(seamManifest({'emptyState': emptyState}));
-    expect(parse({'heroStyle': 'glyph', 'heroGlyph': '墨'}).emptyState.heroStyle, ThemeHeroStyle.glyph);
-    expect(parse({'heroGlyph': '😀a文b'}).emptyState.heroGlyph, '😀a文b');
+    expect(parse({'heroStyle': 'glyph', 'heroGlyph': 'ink'}).emptyState.heroStyle, ThemeHeroStyle.glyph);
+    expect(parse({'heroGlyph': '😀aTextb'}).emptyState.heroGlyph, '😀aTextb');
     expect(() => parse({'heroStyle': 'glyph'}), throwsFormatException);
     expect(() => parse({'heroStyle': 'seal'}), throwsFormatException);
-    expect(() => parse({'heroStyle': 'seal', 'heroGlyph': '一二三四五'}), throwsFormatException);
+    expect(() => parse({'heroStyle': 'seal', 'heroGlyph': 'One two three four five'}), throwsFormatException);
     expect(() => parse({'heroStyle': 'seal', 'heroGlyph': ' '}), throwsFormatException);
   });
 
@@ -239,12 +239,12 @@ void main() {
   });
 
   test('localized text prefers the matching language and falls back to the other', () {
-    const both = ThemeLocalizedText(zh: '你好', en: 'Hello');
+    const both = ThemeLocalizedText(zh: 'Hello', en: 'Hello');
     expect(both.resolve('en'), 'Hello');
-    expect(both.resolve('zh'), '你好');
-    expect(both.resolve('ja'), '你好');
-    expect(both.resolve(null), '你好');
-    expect(const ThemeLocalizedText(zh: '你好').resolve('en'), '你好');
+    expect(both.resolve('zh'), 'Hello');
+    expect(both.resolve('ja'), 'Hello');
+    expect(both.resolve(null), 'Hello');
+    expect(const ThemeLocalizedText(zh: 'Hello').resolve('en'), 'Hello');
     expect(const ThemeLocalizedText(en: 'Hello').resolve('zh'), 'Hello');
   });
 
@@ -298,10 +298,10 @@ void main() {
     final manifest = {
       'schema': 1,
       'id': 'ink-scroll',
-      'name': '墨卷',
-      'title': {'zh': '墨卷', 'en': 'Ink Scroll'},
+      'name': 'Ink Scroll',
+      'title': {'zh': 'Ink Scroll', 'en': 'Ink Scroll'},
       'description': 'Custom font and hero illustration theme.',
-      'tags': ['墨卷', 'serif'],
+      'tags': ['Ink Scroll', 'serif'],
       'author': 'Author',
       'license': 'CC0-1.0',
       'source': 'https://source.example/ink-scroll',
@@ -358,7 +358,7 @@ void main() {
     final library = ThemeLibrary(() async => Directory('${temp.path}/themes'));
     final custom = ThemePack.paper.copyWith(
       id: 'warm-editorial',
-      name: '暖纸手稿',
+      name: 'Warm Paper Manuscript',
       author: 'StudioAuthor',
       license: 'MIT',
       source: 'https://source.example/warm-editorial',
@@ -380,9 +380,9 @@ void main() {
       throwsA(isA<ThemeImportException>()),
     );
     // Re-saving without passing assets again preserves existing referenced files.
-    final saved = await library.saveCustom(savedWithAsset.copyWith(name: '暖纸手稿 v2'), editingLocalId: savedWithAsset.id);
+    final saved = await library.saveCustom(savedWithAsset.copyWith(name: 'Warm Paper Manuscript v2'), editingLocalId: savedWithAsset.id);
     expect(saved.id, 'user-warm-editorial');
-    expect(saved.name, '暖纸手稿 v2');
+    expect(saved.name, 'Warm Paper Manuscript v2');
     expect(saved.surfaces.backdropImage, 'paper-grain.png');
     expect((await library.list()).single.id, 'user-warm-editorial');
 

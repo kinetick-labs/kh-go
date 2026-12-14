@@ -17,7 +17,7 @@
         "step": 1,
         "do": "tap",
         "resolved": {
-          "text": "提交",
+          "text": "Submit",
           "role": "button"
         }
       }

@@ -1,5 +1,5 @@
 // The guide and the settings index agree: every path in docs/guide that
-// starts at 设置 (`<!-- nav: commonSettings,… -->`), read through the ARB in
+// starts at Settings (`<!-- nav: commonSettings,... -->`), read through the ARB in
 // its language, is the way to some page or row of the index — so the guide,
 // and the answers AI gives from it, can't point where the app no longer is.
 // HarmonyOS reads its own pages (docs/guide/harmony) over Android's, and only
@@ -24,7 +24,7 @@ Map<String, String> _arb(String lang) => {
 
 void main() {
   for (final lang in ['zh', 'en']) {
-    test('every 设置 path in the $lang guide is a way the index knows', () {
+    test('every Settings path in the $lang guide is a way the index knows', () {
       final l10n = lookupL10n(Locale(lang));
       final arb = _arb(lang);
       final trails = {
@@ -45,7 +45,7 @@ void main() {
       expect(checked, greaterThan(10));
     });
 
-    test('every 设置 path the $lang guide gives on HarmonyOS is a way there, on HarmonyOS', () {
+    test('every Settings path the $lang guide gives on HarmonyOS is a way there, on HarmonyOS', () {
       final l10n = lookupL10n(Locale(lang));
       final arb = _arb(lang);
       final trails = {

@@ -88,31 +88,31 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   test('export names drop path and reserved characters', () {
-    expect(tavernChatFileName('林晚 2026-11-10 0530'), '林晚 2026-11-10 0530.jsonl');
+    expect(tavernChatFileName('Lin Wan 2026-11-10 0530'), 'Lin Wan 2026-11-10 0530.jsonl');
     expect(tavernChatFileName('a/b:c'), 'a_b_c.jsonl');
     expect(tavernChatFileName(' '), 'chat.jsonl');
   });
 
   testWidgets('importing takes only .jsonl files and shows what the import noticed', (tester) async {
-    final tavern = _Files(notices: ['世界书「雨镇」在本机找不到，导出时会原样保留。']);
-    await _open(tester, tavern, [_file('主线.jsonl'), _file('封面.png')]);
+    final tavern = _Files(notices: ['World book "Rain Town" not found locally; it will be preserved as-is on export.']);
+    await _open(tester, tavern, [_file('mainline.jsonl'), _file('cover.png')]);
     await _importFromMore(tester);
 
     expect(tavern.imported, [
-      ['主线.jsonl'],
+      ['mainline.jsonl'],
     ]);
-    expect(find.text('导入了 1 段对话'), findsOneWidget);
+    expect(find.text('Imported 1 conversation'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-import-notices')), findsOneWidget);
-    expect(find.textContaining('世界书「雨镇」在本机找不到'), findsOneWidget);
+    expect(find.textContaining('World book "Rain Town" cannot be found locally'), findsOneWidget);
   });
 
   testWidgets('files that are not .jsonl are not imported', (tester) async {
     final tavern = _Files();
-    await _open(tester, tavern, [_file('卡.png')]);
+    await _open(tester, tavern, [_file('card.png')]);
     await _importFromMore(tester);
 
     expect(tavern.imported, isEmpty);
-    expect(find.text('只能导入 .jsonl 聊天记录'), findsOneWidget);
+    expect(find.text('Can only import.jsonl chat logs'), findsOneWidget);
   });
 
   testWidgets('a file read failure is reported without importing chats', (tester) async {
@@ -126,7 +126,7 @@ void main() {
     await _importFromMore(tester);
 
     expect(tavern.imported, isEmpty);
-    expect(find.text("没能导入：FileSystemException: read failed, path = 'unreadable.jsonl'"), findsOneWidget);
+    expect(find.text("Could not import: FileSystemException: read failed, path = 'unreadable.jsonl'"), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -154,11 +154,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.longPress(find.byKey(ValueKey('tavern-chat-$chat')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('导出聊天记录'));
+    await tester.tap(find.text('Export chat history'));
     await tester.pumpAndSettle();
 
     expect(tavern.exported.single.$1, chat);
-    expect(tavern.exported.single.$2, startsWith('林晚 '));
+    expect(tavern.exported.single.$2, startsWith('Lin Wan '));
     expect(tavern.exported.single.$2, endsWith('.jsonl'));
     expect(shared.single.single.fileName, tavern.exported.single.$2);
   });

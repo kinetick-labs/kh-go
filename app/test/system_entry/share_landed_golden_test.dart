@@ -61,12 +61,12 @@ void main() {
       final attachments = [
         DraftAttachment.sniff('IMG_2041.png', photos![0]),
         DraftAttachment.sniff('IMG_2042.png', photos[1]),
-        DraftAttachment.sniff('报价单.pdf', Uint8List.fromList(utf8.encode('%PDF-1.7${' ' * 180000}'))),
+        DraftAttachment.sniff('Quotation.pdf', Uint8List.fromList(utf8.encode('%PDF-1.7${' ' * 180000}'))),
       ];
       final container = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
       container
           .read(composeInboxProvider.notifier)
-          .push(ComposeRequest(text: '帮我看看这份报价单，有没有算错的地方', attachments: attachments));
+          .push(ComposeRequest(text: 'Take a look at this quote and see if there are any calculation errors', attachments: attachments));
       await pumpFrames(tester);
       final context = tester.element(find.byType(ChatScreen));
       await tester.runAsync(() async {

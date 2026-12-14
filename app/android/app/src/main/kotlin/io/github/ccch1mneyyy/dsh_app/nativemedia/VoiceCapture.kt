@@ -70,7 +70,7 @@ class VoiceCapture(
             return false
         }
         record = r
-        // 快's 700 ms: what voice input always had (the call's pause is its own setting).
+        // Quick's 700 ms: what voice input always had (the call's pause is its own setting).
         val g = SpeechGate(echoCancelled, TurnPause.QUICK).also { gate = it }
         if (playing) g.setPlaying(true, SystemClock.elapsedRealtime())
         running = true

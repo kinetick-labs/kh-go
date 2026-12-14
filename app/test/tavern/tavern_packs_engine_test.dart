@@ -1,4 +1,4 @@
-// What the 玩法包 pages count on from the real engine: the manifest helpers
+// What the Gameplay pack pages count on from the real engine: the manifest helpers
 // read an installed version, a cast member made into a character maps into
 // a binding, and a preview composes for a real character.
 
@@ -20,7 +20,7 @@ Uint8List _pack() {
       'cast': [
         {
           'id': 'guard',
-          'card': {'name': '守卫'},
+          'card': {'name': 'Guard'},
         },
       ],
     },
@@ -54,7 +54,7 @@ void main() {
     expect(tavernPackResourceIssues(version, 'rules'), isNotEmpty);
     expect(tavernPackIssueLine(tavernPackResourceIssues(version, 'rules').first), isNotEmpty);
     final cast = tavernPackCast(version).single;
-    expect((cast.localId, cast.name, cast.resource), ('guard', '守卫', false));
+    expect((cast.localId, cast.name, cast.resource), ('guard', 'Guard', false));
     expect((await tavern.importGameplayPack(_pack())).reused, isTrue);
 
     final made = await tavern.importDshgoCastMember(

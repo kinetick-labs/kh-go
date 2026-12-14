@@ -22,7 +22,7 @@ async function fixture(t, enabled) {
   const root = await fs.mkdtemp(join(tmpdir(), 'lifecycle-tool-budget-'));
   const work = join(root, 'work'), temp = join(root, 'temp');
   await fs.mkdir(work); await fs.mkdir(temp);
-  await fs.writeFile(join(work, '中文.txt'), 'needle 中文\n');
+  await fs.writeFile(join(work, 'Chinese.txt'), 'needle Chinese\n');
   const ctx = new Context(), clock = new ActiveBudgetClock('actual-tool-budget');
   clock.pause();
   if (enabled) { assert.equal(globalThis[key], undefined); globalThis[key] = { clock }; }
@@ -61,14 +61,14 @@ for (const enabled of [false, true]) test(`actual fs-search and timeout policy T
   const { ctx, clock, agent } = await fixture(t, enabled);
   assert.equal(ctx.tools.get('grep').timeoutMs, 80);
   const batch = await ctx.tools.execute({
-    calls: [{ type: 'tool-call', name: 'grep', id: 'grep-budget', arguments: JSON.stringify({ pattern: 'needle', path: '中文.txt' }) }],
+    calls: [{ type: 'tool-call', name: 'grep', id: 'grep-budget', arguments: JSON.stringify({ pattern: 'needle', path: 'Chinese.txt' }) }],
     agent, signal: new AbortController().signal,
   });
   assert.equal(batch.results.length, 1);
   assert.equal(batch.results[0].callId, 'grep-budget');
   const result = batch.results[0].result;
   assert.equal(result.isError, !enabled, JSON.stringify(result));
-  if (enabled) assert.match(JSON.stringify(result), /needle 中文/);
+  if (enabled) assert.match(JSON.stringify(result), /needle Chinese/);
   else assert.equal(result.error.info.code, 'TOOL_TIMEOUT');
   assert.equal(ctx.subprocess.backend.live.size, 0); assert.equal(clock.pendingCount, 0);
 });

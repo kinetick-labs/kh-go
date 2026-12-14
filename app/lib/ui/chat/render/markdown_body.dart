@@ -35,13 +35,13 @@ import 'stream_repair.dart';
 import 'table_syntax.dart';
 import 'windows_markdown_paths.dart';
 
-/// 流式光标的占位符(私用区码位)。拼在正文末尾,由 [InlinePattern] 换成
-/// 光标 —— 这样光标跟着最后一段文字走,而不是孤零零掉到正文下面。
+/// Placeholder for the streaming cursor (private-use code point). Appended to the end of the body, replaced by [InlinePattern] with
+/// The cursor — so the cursor follows the last piece of text instead of ending up alone below the body.
 const _cursorSentinel = '\uE000';
 
-/// 收进 `<details>` 之外,模型常写的 HTML 都按 gpt_markdown 的默认表
-/// 渲染(`<br>` 换行、`<sub>` / `<sup>`、`<kbd>`、`<u>`、`<mark>`…),
-/// 不认识的标签原样显示;`<details>` 换成可折叠的一块。
+/// Outside of being folded into `<details>`, the HTML models commonly write follows gpt_markdown's default table
+/// Rendering (`<br>` line breaks, `<sub>` / `<sup>`, `<kbd>`, `<u>`, `<mark>`...),
+/// Unknown tags are displayed as-is; `<details>` becomes a collapsible block.
 final Map<String, HtmlTag?> _htmlTags = {
   'details': const HtmlTag.block(MarkdownDisclosure.build),
   'summary': const HtmlTag.block(),
@@ -65,16 +65,16 @@ class MarkdownPatterns extends InheritedWidget {
   bool updateShouldNotify(MarkdownPatterns old) => !identical(old.patterns, patterns);
 }
 
-/// 助手正文的 Markdown 渲染。
+/// Markdown rendering of assistant body text.
 ///
-/// - 正文样式与用户气泡同源([AppType.chatBody]),流式与完成态不跳字号;
-/// - 围栏代码交给 [CodeBlock](Mist 高亮 + 复制);
-/// - 行内代码是画在文字下面的小井(gpt_markdown 1.4 的 chip),可换行、可选中;
-/// - 公式:`$…$` / `\(…\)` 行内、`$$…$$` / `\[…\]` 成块([MarkdownMath]),
-///   价格(`$5 和 $10`)不当公式([normalizeMath]);
-/// - 图片:工作区文件、网页、`data:` 都能显示([MarkdownImage]);
-/// - [streaming] 时修补正在生成的末尾([repairStreamingMarkdown]),并在
-///   最后一段末尾放呼吸光标。
+/// - Body style comes from the same source as user bubbles ([AppType.chatBody]); font size doesn't jump between streaming and completed state;
+/// - Fenced code goes to [CodeBlock](Mist highlighting + copy);
+/// - Inline code is a small well drawn under the text (the chip in gpt_markdown 1.4); it can wrap and be selected;
+/// - Formulas: `$...$` / `\(...\)` inline, `$$...$$` / `\[...\]` block ([MarkdownMath]),
+///   Prices (`$5 and $10`) are not treated as formulas ([normalizeMath]);
+/// - Images: workspace files, web pages, and `data:` all display ([MarkdownImage]);
+/// - When [streaming], repairs the tail being generated ([repairStreamingMarkdown]), and in
+///   Put the breathing cursor at the end of the last segment.
 class MarkdownBody extends StatefulWidget {
   const MarkdownBody({
     super.key,
@@ -98,17 +98,17 @@ class MarkdownBody extends StatefulWidget {
   final bool reveal;
   final bool selectable;
 
-  /// 次级排版(思考过程):小一号、次级文字色,标题也不抢眼。
+  /// Secondary typography (thinking process): one size smaller, secondary text color, and the title is not prominent either.
   final bool secondary;
 
-  /// 助手回复:模型把 `dsh-ui` 的 JSON 裸着写进正文时,也当成视图画
-  /// (见 [fenceBareDshUiViews])。别的 Markdown(文档、说明页)不开。
+  /// Assistant reply: when the model writes bare `dsh-ui` JSON into the body text, also render it as a view
+  /// (see [fenceBareDshUiViews]). Other Markdown (docs, help pages) does not enable it.
   final bool repairBareViews;
 
-  /// 助手回复正文:当主题包声明启用阅读字体/行高时应用阅读排版。
+  /// Assistant reply body: apply reading typography when the theme package declares reading font/line height enabled.
   final bool replyTypography;
 
-  /// 表格单列最宽多少;更长的单元格在列内换行,而不是把整表拉得很长。
+  /// Maximum width of a single table column; longer cells wrap within the column instead of making the whole table very long.
   static const _maxColumnWidth = 260.0;
 
   /// A reply this long, or one that streams, is drawn in blocks of about this
@@ -121,10 +121,10 @@ class MarkdownBody extends StatefulWidget {
   static final _themes = <String, Expando<GptMarkdownThemeData>>{};
   static final _secondaryThemes = <String, Expando<GptMarkdownThemeData>>{};
 
-  /// 每个 ThemeData 只建一次(工厂内部会构造整套 ThemeData,不便宜)。
+  /// Build each ThemeData only once (the factory constructs a full ThemeData internally, which isn't cheap).
   ///
-  /// 缓存按语言 + 表格底色的组合分开:同一页里"跟随主题"和"无底色"是两份
-  /// 主题,换设置后不必把旧的丢掉再重建。
+  /// Cache is separated by language + table background combination: within the same page, "follow theme" and "no background" are two
+  /// Theme; after changing settings, no need to discard the old one and rebuild.
   ///
   /// [reply]: an assistant reply under a theme pack, which restyles it (see
   /// [_buildTheme]); everything it reads comes from [theme].
@@ -161,8 +161,8 @@ class MarkdownBody extends StatefulWidget {
     final surfaces = theme.extension<DshSurfaces>();
     final wallpaperGuarded = surfaces?.wallpaperGuarded ?? false;
     final wallpaperInlineCode = wallpaperGuarded && reply?.inlineCodeBg == null && reply?.inlineCodeFg == null;
-    // 表格底色三档只在两个填充上不同;隔行比表头再淡一档,能看出条带又不
-    // 抢文字。
+    // The three table background levels differ only in the two fills; alternating rows are one level lighter than the header, so stripes are visible without
+    // Grab text.
     final tableFills = tableTintFills(
       tint,
       headerColor: wallpaperGuarded ? colors.onSurface.withValues(alpha: dark ? 0.10 : 0.08) : dsh.codeWellHeader,
@@ -225,11 +225,11 @@ class MarkdownBody extends StatefulWidget {
           bulletSize: 5,
           markerTextStyle: TextStyle(color: colors.onSurfaceVariant),
         ),
-        // GitHub 提示块:状态色的浅底 + 左侧色条,标题用中文。
+        // GitHub alert block: light background in the status color + left color bar; title in Chinese.
         alert: AlertStyle(
           borderRadius: const Radius.circular(AppShape.sm),
           padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 14, 10),
-          // 和段落同一个块间距,不再额外加外边距。
+          // Same block spacing as paragraphs; no extra margin added.
           margin: EdgeInsets.zero,
           titleStyle: const TextStyle(fontWeight: FontWeight.w600),
           titleGap: 4,
@@ -239,7 +239,7 @@ class MarkdownBody extends StatefulWidget {
           warning: AlertStyle(title: l10n.chatAlertWarning, color: dsh.warning, icon: AppIcons.warning),
           caution: AlertStyle(title: l10n.chatAlertCaution, color: dsh.danger, icon: AppIcons.caution),
         ),
-        // `<mark>`:荧光笔一样的暖黄底。
+        // `<mark>`: warm yellow background like a highlighter.
         highlight: HighlightStyle(backgroundColor: dsh.warningContainer, color: dsh.onWarningContainer),
         link: LinkStyle(
           color: linkColor,
@@ -248,16 +248,16 @@ class MarkdownBody extends StatefulWidget {
           decorationThickness: 0.6,
         ),
         hr: HrStyle(thickness: 0.5, color: colors.outlineVariant),
-        // 表格:细线网格、方角、表头加粗;列宽随内容,但单列
-        // 不超过 [_maxColumnWidth](长文字在列内换行),整表放不下时横向滚动。
-        // 方角:表头与隔行的底色是矩形填充,没有跟着圆角裁剪(gpt_markdown
-        // 1.4.0),圆角会让四角露出方形色块;上游修好后可换回 AppShape.md。
+        // Tables: thin-line grid, square corners, bold header; column widths follow content, but a single column
+        // Does not exceed [_maxColumnWidth] (long text wraps within the column); when the whole table doesn't fit, scroll horizontally.
+        // Square corners: the header and alternating row backgrounds are rectangular fills and are not clipped to the rounded corners (gpt_markdown
+        // 1.4.0), rounded corners expose square color patches at the four corners; can switch back to AppShape.md after upstream fixes it.
         table: TableStyle(
-          // 比代码井的描边重一点:深色下行线也要看得见。
+          // Slightly heavier than the code well stroke: dark divider lines must also be visible.
           borderColor: colors.onSurface.withValues(alpha: theme.brightness == Brightness.dark ? 0.18 : 0.14),
           borderWidth: 0.5,
           borderRadius: Radius.zero,
-          // 三档底色的差别只在这两个填充(设置 → 界面 → 表格底色)。
+          // The three background levels differ only in these two fills (Settings → Interface → Table background).
           headerBackground: tableFills.header,
           rowStripeColor: tableFills.stripe,
           cellPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -280,7 +280,7 @@ class MarkdownBody extends StatefulWidget {
       alignment: PlaceholderAlignment.middle,
       child: Padding(
         padding: const EdgeInsets.only(left: 2),
-        // 光标自己一层:呼吸动画只重绘这 2.5px,不重绘整段正文。
+        // The cursor gets its own layer: the breathing animation repaints only these 2.5px, not the whole body text.
         child: RepaintBoundary(child: StreamingCursor(height: lineHeight * 0.66)),
       ),
     );
@@ -303,7 +303,7 @@ class MarkdownBody extends StatefulWidget {
       return;
     }
     final scope = MarkdownImageScope.maybeOf(context);
-    // `[官网](example.com)`: a site written without https, unless the
+    // `[Official site](example.com)`: a site written without https, unless the
     // workspace really has a file by that name.
     final site = bareDomainLink(url);
     // Detached share/replay text must not borrow an unrelated active session.
@@ -558,13 +558,13 @@ class MarkdownBody extends StatefulWidget {
     }
     return CodeBlock(
       code: code.replaceAll(_cursorSentinel, ''),
-      // 围栏信息串可能带属性(```json title="…"),只取第一个 token。
+      // Fence info strings may carry attributes (```json title="..."); take only the first token.
       language: language,
       replyActions: true,
     );
   }
 
-  /// 标题是读屏里能逐个跳转的 header 节点。
+  /// The title is a header node that screen readers can jump through one by one.
   static Widget _headingBuilder(BuildContext context, int level, Widget content, HeadingStyle style) {
     final theme = GptMarkdownTheme.of(context);
     final heading = [theme.h1, theme.h2, theme.h3, theme.h4, theme.h5, theme.h6][level - 1];
@@ -579,8 +579,8 @@ class MarkdownBody extends StatefulWidget {
     );
   }
 
-  /// 任务清单 `- [ ]` / `- [x]`:只读的方框图标。包里默认用 Material 的
-  /// [Checkbox],它要求祖先里有 Material,聊天列表里没有,会报错并溢出。
+  /// Task list `- [ ]` / `- [x]`: read-only checkbox icons. The package defaults to Material's
+  /// [Checkbox] requires a Material ancestor; the chat list has none, so it errors and overflows.
   static Widget _checkboxBuilder(BuildContext context, bool checked, Widget content, CheckboxStyle style) {
     final colors = Theme.of(context).colorScheme;
     // TaskBox: a bullet item that opens with this box draws no bullet.
@@ -670,11 +670,11 @@ class _MarkdownBodyState extends State<MarkdownBody> {
     return _repair == null ? source : _repair!.repair(source, cursor: _cursorSentinel);
   }
 
-  /// 这棵树里有没有 ProviderScope。只在依赖变化时向上找一次 —— 正文随流式
-  /// 每 32ms 重建一次，不必每次都走一遍 InheritedWidget 的查找。
+  /// Whether there is a ProviderScope in this tree. Only search upward once when dependencies change — the body with streaming
+  /// Rebuilt every 32ms; no need to go through the InheritedWidget lookup each time.
   ///
-  /// ProviderScope 挂在应用根上，装好之后不会中途消失，所以缓存到下一次
-  /// didChangeDependencies 为止是安全的。
+  /// ProviderScope is mounted at the app root and won't disappear midway after being installed, so cache until the next
+  /// It is safe up to didChangeDependencies.
   bool _scoped = true;
 
   /// Finished code blocks of a revealed reply: see [_RevealStreaming.blocks].
@@ -810,8 +810,8 @@ class _MarkdownBodyState extends State<MarkdownBody> {
     final source = _source;
     final extra = MarkdownPatterns.maybeOf(context);
 
-    // 表格底色是用户设置，只有主题跟着它变；正文 widget 本身保持同一个实例，
-    // 切设置时不让 gpt_markdown 重新解析一遍。
+    // The table background is a user setting, and only the theme follows it; the body widget itself keeps the same instance,
+    // Prevent gpt_markdown from re-parsing when switching settings.
     // A part of the app's own patterns (the tavern's) are matched over the
     // whole text, so such a text stays one GptMarkdown.
     final Widget text = _blocked && extra == null
@@ -836,11 +836,11 @@ class _MarkdownBodyState extends State<MarkdownBody> {
       child: text,
     );
 
-    // Golden 和几何测试不套 ProviderScope:那时按默认那一档画。
+    // Golden and geometry tests don't wrap in ProviderScope: in that case, draw with the default tier.
     Widget markdown = _scoped
         ? Consumer(builder: (context, ref, _) => withTint(ref.watch(tableTintProvider)))
         : withTint(TableTint.follow);
-    // 表格、成块公式横向放不下时,两端淡出提示还能横滑。
+    // When tables or block formulas don't fit horizontally, fade both ends to hint that horizontal scrolling is possible.
     markdown = ScrollConfiguration(behavior: const EdgeFadeScrollBehavior(), child: markdown);
     if (reply) {
       markdown = MarkdownReplyScope(child: markdown);
@@ -966,7 +966,7 @@ class _RevealBlockState extends State<_RevealBlock> {
   Widget build(BuildContext context) => widget.build(_empty ? '' : widget.text);
 }
 
-/// 当前子树里有没有 ProviderScope;没有就按默认表格底色画。
+/// Whether there is a ProviderScope in the current subtree; if not, draw with the default table background color.
 bool _hasProviderScope(BuildContext context) {
   try {
     ProviderScope.containerOf(context, listen: false);

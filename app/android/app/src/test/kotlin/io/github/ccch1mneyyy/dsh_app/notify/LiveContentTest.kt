@@ -11,10 +11,10 @@ import org.junit.Test
 class LiveContentTest {
     private val running = mapOf(
         "kind" to "running",
-        "title" to "修一下登录页",
-        "text" to "正在工作 · 2 个对话在跑",
-        "chip" to "工作中",
-        "publicText" to "DSH 正在工作",
+        "title" to "Fix the login page",
+        "text" to "Working · 2 conversations running",
+        "chip" to "Working",
+        "publicText" to "KH Go is working",
         "sinceMs" to 1_793_000_000_000L,
         "packId" to "deepy",
         "mood" to "working",
@@ -25,8 +25,8 @@ class LiveContentTest {
     @Test fun readsTheAgentsActivity() {
         val c = LiveContent.fromMap(running)!!
         assertEquals(LiveContent.Kind.RUNNING, c.kind)
-        assertEquals("修一下登录页", c.title)
-        assertEquals("工作中", c.chip)
+        assertEquals("Fix the login page", c.title)
+        assertEquals("Working", c.chip)
         assertEquals(1_793_000_000_000L, c.sinceMs)
         assertEquals("deepy", c.packId)
         assertEquals("s1", c.sessionId)
@@ -39,7 +39,7 @@ class LiveContentTest {
         assertNull(LiveContent.fromMap(running - "title"))
         assertNull(LiveContent.fromMap(running + ("title" to "  ")))
         assertNull(LiveContent.fromMap(running + ("kind" to "sleeping")))
-        // Phone control is native's alone: Dart can't post a 「正在操作手机」.
+        // Phone control is native's alone: Dart can't post a "Operating phone".
         assertNull(LiveContent.fromMap(running + ("kind" to "phone")))
     }
 
@@ -50,7 +50,7 @@ class LiveContentTest {
     }
 
     @Test fun longTextIsCut() {
-        val c = LiveContent.fromMap(running + ("title" to "长".repeat(500)) + ("chip" to "很长很长很长很长很长的胶囊"))!!
+        val c = LiveContent.fromMap(running + ("title" to "long".repeat(500)) + ("chip" to "A very very very very long capsule"))!!
         assertEquals(LiveContent.TITLE_MAX, c.title.length)
         assertEquals(LiveContent.CHIP_MAX, c.chip!!.length)
     }
@@ -58,42 +58,42 @@ class LiveContentTest {
     @Test fun aRunsChipShowsItsClockAndTheRestTheirWords() {
         val run = LiveContent.fromMap(running)!!
         assertNull(run.chipWords)
-        assertEquals("工作中", run.copy(sinceMs = null).chipWords)
-        assertEquals("待确认", run.copy(kind = LiveContent.Kind.WAITING, chip = "待确认").chipWords)
-        val done = run.copy(kind = LiveContent.Kind.DONE, chip = "完成")
-        assertEquals("完成", done.chipWords)
+        assertEquals("Working", run.copy(sinceMs = null).chipWords)
+        assertEquals("Pending confirmation", run.copy(kind = LiveContent.Kind.WAITING, chip = "Pending confirmation").chipWords)
+        val done = run.copy(kind = LiveContent.Kind.DONE, chip = "Done")
+        assertEquals("Done", done.chipWords)
         assertTrue(done.ending)
         assertFalse(done.busy)
     }
 
     @Test fun phoneControlOutranksTheAgent() {
         val agent = LiveContent.fromMap(running)!!
-        val phone = LiveContent(LiveContent.Kind.PHONE, "DSH 正在操作手机", "点击「发送」", "操作中", "DSH 正在操作手机")
+        val phone = LiveContent(LiveContent.Kind.PHONE, "KH Go is operating the phone", "Click 'Send'", "In progress", "KH Go is operating the phone")
         assertSame(phone, LiveContent.pick(phone, agent))
         assertSame(agent, LiveContent.pick(null, agent))
         assertNull(LiveContent.pick(null, null))
     }
 
     @Test fun xiaomiFocusTemplate() {
-        val c = LiveContent.fromMap(running + ("kind" to "waiting") + ("chip" to "待确认") + ("text" to "运行：git push"))!!
+        val c = LiveContent.fromMap(running + ("kind" to "waiting") + ("chip" to "Pending confirmation") + ("text" to "Run: git push"))!!
         @Suppress("UNCHECKED_CAST")
         val v2 = (Json.parse(XiaomiFocus.param(c)) as Map<String, Any?>)["param_v2"] as Map<String, Any?>
         assertEquals("dsh_live_waiting", v2["business"])
         assertEquals(true, v2["updatable"])
         assertEquals(false, v2["enableFloat"])
-        assertEquals("待确认", v2["aodTitle"])
+        assertEquals("Pending confirmation", v2["aodTitle"])
         @Suppress("UNCHECKED_CAST")
         val island = v2["param_island"] as Map<String, Any?>
         val big = (island["bigIslandArea"] as Map<*, *>)["imageTextInfoLeft"] as Map<*, *>
         assertEquals(XiaomiFocus.PIC_ICON, (big["picInfo"] as Map<*, *>)["pic"])
-        assertEquals("待确认", (big["textInfo"] as Map<*, *>)["title"])
+        assertEquals("Pending confirmation", (big["textInfo"] as Map<*, *>)["title"])
         val base = v2["baseInfo"] as Map<*, *>
-        assertEquals("修一下登录页", base["title"])
-        assertEquals("运行：git push", base["content"])
+        assertEquals("Fix the login page", base["title"])
+        assertEquals("Run: git push", base["content"])
     }
 
     @Test fun xiaomiFocusTemplateStaysWithinItsCap() {
-        val huge = LiveContent(LiveContent.Kind.WAITING, "题".repeat(LiveContent.TITLE_MAX), "字".repeat(5000), "待确认", "x")
+        val huge = LiveContent(LiveContent.Kind.WAITING, "topic".repeat(LiveContent.TITLE_MAX), "character".repeat(5000), "Pending confirmation", "x")
         val json = XiaomiFocus.param(huge)
         assertTrue(json.toByteArray(Charsets.UTF_8).size <= XiaomiFocus.PARAM_MAX_BYTES)
         Json.parse(json)

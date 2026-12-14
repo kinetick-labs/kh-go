@@ -644,27 +644,27 @@ String _template(CompanionSignalV1 signal, String language) {
   final p = signal.payload;
   return switch (signal.kind) {
     'task.terminal' => switch (p['phase']) {
-      'completed' => zh ? '这一轮已完成。' : 'This turn completed.',
-      'output_limit' => zh ? '这一轮已到输出上限。' : 'This turn reached its output limit.',
-      'stopped' => zh ? '这一轮已停止。' : 'This turn was stopped.',
-      'interrupted' => zh ? '这一轮已中断。' : 'This turn was interrupted.',
-      'failed' => zh ? '这一轮未能完成。' : 'This turn could not complete.',
-      _ => zh ? '这一轮的结果尚不明确。' : 'The turn outcome is unknown.',
+      'completed' => zh ? 'This round is complete.' : 'This turn completed.',
+      'output_limit' => zh ? 'This round has reached the output limit.' : 'This turn reached its output limit.',
+      'stopped' => zh ? 'This round has stopped.' : 'This turn was stopped.',
+      'interrupted' => zh ? 'This round was interrupted.' : 'This turn was interrupted.',
+      'failed' => zh ? 'This round could not be completed.' : 'This turn could not complete.',
+      _ => zh ? 'The result of this round is still unclear.' : 'The turn outcome is unknown.',
     },
     'run.result' => switch (p['result']) {
       'succeeded' when p['runKind'] == 'test' =>
-        zh ? '测试命令执行成功，测试数量未知。' : 'The test command succeeded; test counts are unknown.',
-      'succeeded' when p['runKind'] == 'build' => zh ? '构建命令执行成功。' : 'The build command succeeded.',
-      'succeeded' => zh ? '这条命令执行成功。' : 'This command succeeded.',
-      'failed' => zh ? '这条执行命令失败了。' : 'This command failed.',
-      'cancelled' => zh ? '这条执行命令已取消。' : 'This command was cancelled.',
-      'not_run' => zh ? '这条命令没有执行。' : 'This command was not run.',
-      _ => zh ? '这条命令的结果尚不明确。' : 'The command outcome is unknown.',
+        zh ? 'The test command ran successfully; the number of tests is unknown.' : 'The test command succeeded; test counts are unknown.',
+      'succeeded' when p['runKind'] == 'build' => zh ? 'The build command ran successfully.' : 'The build command succeeded.',
+      'succeeded' => zh ? 'This command ran successfully.' : 'This command succeeded.',
+      'failed' => zh ? 'This execution command failed.' : 'This command failed.',
+      'cancelled' => zh ? 'This execution command was canceled.' : 'This command was cancelled.',
+      'not_run' => zh ? 'This command was not executed.' : 'This command was not run.',
+      _ => zh ? 'The result of this command is still unclear.' : 'The command outcome is unknown.',
     },
-    'task.approval_waiting' => zh ? '有一个请求等你查看。' : 'A request is waiting for you.',
-    'task.approval_cleared' => zh ? '这个请求已经结束。' : 'This request is no longer pending.',
-    'app.late_use' => zh ? '你还在这里，想歇一会儿也可以。' : 'You are still here. You can take a break if you want.',
-    _ => zh ? '这项状态暂不可用。' : 'This status is unavailable.',
+    'task.approval_waiting' => zh ? 'There is a request waiting for you to check.' : 'A request is waiting for you.',
+    'task.approval_cleared' => zh ? 'This request has ended.' : 'This request is no longer pending.',
+    'app.late_use' => zh ? 'You’re still here; it’s okay to rest for a while if you want.' : 'You are still here. You can take a break if you want.',
+    _ => zh ? 'This status is temporarily unavailable.' : 'This status is unavailable.',
   };
 }
 

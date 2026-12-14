@@ -4,7 +4,7 @@ import { systemTtsFixture, deferred, until } from './system-tts-fixture.mjs';
 
 const call = (f, method, args = {}) => f.call(f.methods, method, args).done;
 const ready = f => call(f, 'ready', { language: 'zh-CN' });
-const speak = (f, id) => call(f, 'speak', { id, text: '首次初始化后的重试。', rate: 1, pitch: 1.12 });
+const speak = (f, id) => call(f, 'speak', { id, text: 'Retry after first initialization.', rate: 1, pitch: 1.12 });
 
 for (const shutdownFails of [false, true]) {
   test(`initial create settles during stop; shutdownFails=${shutdownFails}; readiness does not falsely authorize a line`, async () => {

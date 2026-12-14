@@ -71,8 +71,8 @@ test('a broken plugin: bridge issues, app issues, loading issues, view issues', 
   assert.equal(report.views.length, 1)
   assert.equal(report.views[0].placeholders, 2)
   const text = formatReport(report)
-  assert.match(text, /错误 \/dshGo\/wants\/1：unknown want telepathy/)
-  assert.match(text, /错误 view\.children\[1\]\.value：应该是字符串或数字/)
+  assert.match(text, /Error \/dshGo\/wants\/1: unknown want telepathy/)
+  assert.match(text, /Error view\.children\[1\]\.value: should be a string or number/)
 })
 
 test('view files: tool-card meta picks the tool-card budget and flags bindings and buttons', () => {
@@ -88,7 +88,7 @@ test('view files: tool-card meta picks the tool-card budget and flags bindings a
 test('CLI: text, --json, stdin, exit codes', () => {
   const ok = cli([join(examples, 'dsh-go-example-quick')])
   assert.equal(ok.status, 0)
-  assert.match(ok.stdout, /^dsh-go-example-quick 0\.1\.0\n {2}原生界面能显示（胶囊 2 · 菜单 2）/)
+  assert.match(ok.stdout, /^dsh-go-example-quick 0\.1\.0\n {2}Native UI can display \(pills 2 · menu 2\)/)
   const json = cli([broken, '--json'])
   assert.equal(json.status, 1)
   assert.equal(JSON.parse(json.stdout).manifest.state, 'ok')

@@ -74,7 +74,7 @@ export async function prepareImage(prefix, prepareVersion = true) {
     const sharp = createRequire(join(prefix, 'package.json'))('sharp');
     const png = await sharp({ create: { width: 2, height: 2, channels: 4,
       background: { r: 30, g: 60, b: 90, alpha: 0.5 } } }).png().toBuffer();
-    const attachment = await ctx.attachments.saveImage({ data: png, mediaType: 'image/png', name: '图片🙂.png' });
+    const attachment = await ctx.attachments.saveImage({ data: png, mediaType: 'image/png', name: 'Image🙂.png' });
     const version = prepareVersion ? await ctx.attachments.readImageRequest(attachment,
       resolveRequestImageTarget({ id: 'vision-fixture' }, attachment), new AbortController().signal) : undefined;
     return { ctx, root, attachment, version, async close() {

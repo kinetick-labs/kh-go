@@ -21,7 +21,7 @@ Corresponding patches: `companion-screen-lines.diff`, `companion-screen-lines-rp
 
 ## 2. Scheduled Task Confirmation Boundary (Assistant Tool vs UI Remote)
 
-- **Rules** (consistent with official DSH `0.2.2-rc.1`):
+- **Rules** (consistent with official KH Go `0.2.2-rc.1`):
   - **With `actor` (assistant tool `schedule_create` / modification)**: the complete task must first be confirmed by the user before entering serial submission (the write queue is not held while waiting for confirmation); rejection, cancellation, timeout, service stop, or no confirmation UI means it is not saved; approval covers only this change; subagents are rejected in `runForCaller`.
   - **Without `actor` (UI via Remote `schedule.create` / `edit` / `run`)**: no confirmation is shown and it is submitted directly; it shares deletion admission, target, future-time, and `expectedUpdatedAt` conflict validation with the assistant path.
 - **Rationale**: Web credentials are in plaintext at `~/.dsh/.credentials.yaml`; a local process that can directly call Remote can likewise answer the confirmation via `$events/result`. Adding confirmation to the no-actor path cannot stop credential holders and would also break direct saving from the official page.

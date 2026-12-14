@@ -12,9 +12,9 @@ import '../../theme/theme.dart';
 import '../run_info.dart';
 import '../usage_sheet.dart' show formatTokens;
 
-/// 一轮结束后的**回合脚注**:`47 秒 · 12 步 · 约 ¥0.03 · 36 万 tokens · 117 tokens/秒 ›`。
+/// The **turn footnote** after a round ends: `47 s · 12 steps · approx. ¥0.03 · 360k tokens · 117 tokens/s ›`.
 ///
-/// 放不下时依次省掉 tokens、速度、步数、花费,时长总在。点开本轮轨迹。
+/// When space is tight, drop tokens, speed, step count, and cost in that order; duration always stays. Tap to open this run's trace.
 class TurnFootnote extends StatelessWidget {
   const TurnFootnote({super.key, required this.trace, this.onTap, this.notes});
 
@@ -24,7 +24,7 @@ class TurnFootnote extends StatelessWidget {
   /// What plugins say about this turn (`turn.note`): the first thing to go when it doesn't fit.
   final NativeTurnNotes? notes;
 
-  /// 从全到简的几种写法(第一种放得下就用它)。
+  /// Several formats from full to compact (use the first one that fits).
   static List<String> variants(TurnTrace trace, {String? note}) {
     final duration = trace.duration;
     final time = duration == null ? appL10n.commonInProgress : formatSpan(duration);
@@ -63,8 +63,8 @@ class TurnFootnote extends StatelessWidget {
         customBorder: Squircle.border(AppShape.sm),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 36),
-          // 放进 Bleed(8) 的操作行里:左 8 让文字贴正文左缘;右 4 是光学补偿,
-          // 箭头字形在 16 的格子里右侧自带约 5 的空白,补完后笔画贴正文右缘。
+          // Put into the Bleed(8) action row: left 8 aligns text with the body's left edge; right 4 is optical compensation,
+          // The arrow glyph has about 5 of blank space on its right within a 16 grid; after padding, the stroke sits flush with the body's right edge.
           child: Padding(
             padding: const EdgeInsets.fromLTRB(8, 4, 4, 4),
             child: LayoutBuilder(

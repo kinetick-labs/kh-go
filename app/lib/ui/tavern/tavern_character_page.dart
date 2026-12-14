@@ -1,6 +1,6 @@
 // A character (docs/design/roleplay.md): the picture and the chat to pick up
-// again on top; under it three tabs: 对话 (the greetings to start from, the chats so far), 设定 (what the
-// card says about itself) and 配置 (its lorebooks, Live2D, import report).
+// again on top; under it three tabs: Chat (the greetings to start from, the chats so far), Settings (what the
+// card says about itself) and Config (its lorebooks, Live2D, import report).
 
 import 'dart:async';
 
@@ -303,7 +303,7 @@ class _TavernCharacterPageState extends ConsumerState<TavernCharacterPage> with 
                         sheetTitle: l10n.tavernLorebookForCharacter(character.name),
                         note: l10n.tavernLorebookCharacterNote,
                       ),
-                      // The 玩法包 every chat of this card uses.
+                      // The gameplay pack every chat of this card uses.
                       SettingsTile(
                         key: const ValueKey('tavern-character-packs'),
                         title: l10n.tavernPacks,
@@ -321,7 +321,7 @@ class _TavernCharacterPageState extends ConsumerState<TavernCharacterPage> with 
                   SettingsSection(
                     footer: Text(l10n.tavernRenderSubtitle),
                     children: [
-                      // How its chats show the card: its own, or as 酒馆设置 say.
+                      // How its chats show the card: its own, or as Tavern Settings say.
                       ...switch (ref.watch(tavernCharacterRenderProvider(character.id))) {
                         final own => [
                           SettingsSegmentTile<TavernRender>(
@@ -482,7 +482,7 @@ class _TavernCharacterPageState extends ConsumerState<TavernCharacterPage> with 
   );
 }
 
-/// 「林晚 2026-11-10 0530」: a chat's export name, its character and when.
+/// "Lin Wan 2026-11-10 0530": a chat's export name, its character and when.
 String _chatTitle(TavernCharacter character, TavernChatSummary chat) {
   final t = chat.updatedAt.toLocal();
   String two(int n) => n.toString().padLeft(2, '0');

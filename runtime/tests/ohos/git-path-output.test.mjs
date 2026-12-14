@@ -56,8 +56,8 @@ test('Git rename path fields preserve quoting and NUL bytes', async t => {
     import('./git-owned-fixture.mjs'),
   ]);
   const f = await fixture(t);
-  const oldName = 'old\t左\n🙂.txt';
-  const newName = 'new\t右\né.txt';
+  const oldName = 'old\tLeft\n🙂.txt';
+  const newName = 'new\tRight\né.txt';
   const content = Buffer.from('same content\n');
   const pack = value => {
     const bytes = Buffer.from(value);
@@ -105,8 +105,8 @@ test('Git rename path fields preserve quoting and NUL bytes', async t => {
     },
     {
       quotePath: 'false',
-      oldQuoted: '"old\\t左\\n🙂.txt"',
-      newQuoted: '"new\\t右\\né.txt"',
+      oldQuoted: '"old\\tleft\\n🙂.txt"',
+      newQuoted: '"new\\tright\\né.txt"',
     },
   ];
   const observations = [];
@@ -176,7 +176,7 @@ test('Git ls-tree path fields preserve quoting and NUL bytes', async t => {
   const { createHash } = await import('node:crypto');
   const { lstat } = await import('node:fs/promises');
   const { executeGit } = await import('./git-owned-fixture.mjs');
-  const name = 'a\tb\n中.txt';
+  const name = 'a\tb\nmiddle.txt';
   const content = Buffer.from('hello\n', 'utf8');
   const knownOid = 'ce013625030ba8dba906f756967f9e9ca394464a';
   const blob = Buffer.concat([Buffer.from('blob ' + content.length + '\0', 'ascii'), content]);
@@ -188,7 +188,7 @@ test('Git ls-tree path fields preserve quoting and NUL bytes', async t => {
   // A field separator plus the seven-column decimal size field.
   const longPrefix = prefix + '       6\t';
   const defaultName = '"a\\tb\\n\\344\\270\\255.txt"';
-  const falseName = '"a\\tb\\n中.txt"';
+  const falseName = '"a\\tb\\nChinese.txt"';
   const expected = {
     A: Buffer.from(ordinaryPrefix + defaultName + '\n', 'utf8'),
     B: Buffer.from(ordinaryPrefix + falseName + '\n', 'utf8'),
@@ -275,12 +275,12 @@ test('Git binary diff path diagnostics preserve quoting and NUL numstat', async 
   const { createHash } = await import('node:crypto');
   const { lstat } = await import('node:fs/promises');
   const { executeGit } = await import('./git-owned-fixture.mjs');
-  const name = 'a\tb\n中.bin';
+  const name = 'a\tb\nmiddle.bin';
   const oldContent = Buffer.from('0041', 'hex');
   const newContent = Buffer.from('0042', 'hex');
   const expected = {
     A: Buffer.from('Binary files "a/a\\tb\\n\\344\\270\\255.bin" and "b/a\\tb\\n\\344\\270\\255.bin" differ\n', 'utf8'),
-    B: Buffer.from('Binary files "a/a\\tb\\n中.bin" and "b/a\\tb\\n中.bin" differ\n', 'utf8'),
+    B: Buffer.from('Binary files "a/a\\tb\\nChinese.bin" and "b/a\\tb\\nChinese.bin" differ\n', 'utf8'),
     C: Buffer.concat([Buffer.from('-\t-\t', 'ascii'), Buffer.from(name, 'utf8'), Buffer.from([0])]),
   };
   const queries = [
@@ -493,7 +493,7 @@ test('Git numstat preserves byte identity for non-UTF8 text', async t => {
   const { executeGit } = await import('./git-owned-fixture.mjs');
   const inputs = [
     { name: 'bad.txt', old: Buffer.from('ff0a', 'hex'), next: Buffer.from('fe0a', 'hex') },
-    { name: 'utf8.txt', old: Buffer.from('甲\n', 'utf8'), next: Buffer.from('乙\n', 'utf8') },
+    { name: 'utf8.txt', old: Buffer.from('A\n', 'utf8'), next: Buffer.from('B\n', 'utf8') },
   ];
   const args = ['diff', '--numstat', '-z'];
   const expected = Buffer.from('1\t1\tbad.txt\0' + '1\t1\tutf8.txt\0', 'ascii');

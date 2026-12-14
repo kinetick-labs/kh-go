@@ -215,7 +215,7 @@ class _Fixture {
 
   Future<_SavedPersona> seedAAndClose() async {
     await engine.setSettings({'personaRecoveryMarker': 'root settings survived'});
-    final persona = await engine.createPersona(name: 'A', description: 'A kept {{user}}\r\n海 🌊');
+    final persona = await engine.createPersona(name: 'A', description: 'A kept {{user}}\r\nSea 🌊');
     await engine.setDefaultPersona(persona.id);
     expect((await engine.watchPersonas().first).single.id, persona.id);
     expect((await engine.personaSelection()).defaultPersonaId, persona.id);

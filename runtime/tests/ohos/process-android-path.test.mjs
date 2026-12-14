@@ -8,7 +8,7 @@ import OhSandboxProvider from '../../ohos/process/sandbox.mjs';
 import { installMemorySessions } from './session-fixture.mjs';
 
 process.env.DSH_GO_OHOS_SIM = '1';
-assert.notEqual(globalThis[Symbol.for('dsh.go.ohos.sim')], true, 'Android 对照不加载仿真预载，旧环境变量不得启用它');
+assert.notEqual(globalThis[Symbol.for('dsh.go.ohos.sim')], true, '"Android comparison does not load the emulation preload, and the old environment variable must not enable it"');
 const base = createRequire(join(resolve(process.env.OHOS_TEST_BASE_PREFIX), 'package.json'));
 const patched = createRequire(join(resolve(process.env.OHOS_TEST_PROCESS_PREFIX), 'package.json'));
 const load = (name, require = base) => import(pathToFileURL(require.resolve(`@deepseek-ai/${name}`)));
@@ -19,7 +19,7 @@ const [{ Context }, { SystemPrompt }, { ToolRuntime }, { LocalFileSystem }, { Wo
 const nativeRegistry = await load('dsh-tool-registry-native');
 const platform = Object.getOwnPropertyDescriptor(process, 'platform');
 
-test('Android携带旧环境变量且没有显式预载时两个鸿蒙服务拒绝装入，Node全局不改写', () => {
+test('"When Android carries the old environment variable and there is no explicit preload, both HarmonyOS services refuse to load, and Node globals are not rewritten"', () => {
   const original = [Request, Response, Headers, FormData, process.cwd];
   Object.defineProperty(process, 'platform', { ...platform, value: 'android' });
   try {
@@ -29,7 +29,7 @@ test('Android携带旧环境变量且没有显式预载时两个鸿蒙服务拒�
   } finally { Object.defineProperty(process, 'platform', platform); }
 });
 
-test('Android的resolveRgPath仍使用原resolver及Promise返回契约', async () => {
+test('"Android’s resolveRgPath still uses the original resolver and Promise return contract"', async () => {
   Object.defineProperty(process, 'platform', { ...platform, value: 'android' });
   const observe = async fn => {
     const value = fn();
@@ -40,7 +40,7 @@ test('Android的resolveRgPath仍使用原resolver及Promise返回契约', async 
   finally { Object.defineProperty(process, 'platform', platform); }
 });
 
-test('Android原工具真实注册的description/schema逐字相同，virtual同名能力也不误触发', async () => {
+test('"The description/schema actually registered by the original Android tool are identical verbatim, and the virtual capability with the same name is not falsely triggered"', async () => {
   const describe = async plugin => {
     const ctx = new Context();
     try {

@@ -45,19 +45,19 @@ void main() {
       final next = startsEnglish ? AppLocale.en : AppLocale.en;
       AppLocale.use(AppLocale.resolve(null, [start]));
 
-      final guest = SocialCard(fishId: 'g', fishName: startsEnglish ? 'Wren' : '茶枝', ownerAlias: 'Lin');
+      final guest = SocialCard(fishId: 'g', fishName: startsEnglish ? 'Wren' : 'Tea Twig', ownerAlias: 'Lin');
       final host = SocialCard(
         fishId: 'h',
-        fishName: startsEnglish ? '竹叶' : 'Reed',
+        fishName: startsEnglish ? 'Bamboo Leaf' : 'Reed',
         ownerAlias: 'Q',
-        publicPersona: startsEnglish ? '把碎陶片摆成花。' : 'Arranges bits of pottery into flowers.',
+        publicPersona: startsEnglish ? 'Arrange broken pottery pieces into flowers.' : 'Arranges bits of pottery into flowers.',
       );
       final home = startsEnglish
           ? ['I came empty-handed.', 'I took home a blue tile.', 'It fits my windowsill.']
-          : ['我空手去看她。', '我带回了一片蓝砖。', '我想往窗台上比比。'];
+          : ['I went to see her empty-handed.', 'I brought back a blue tile.', 'I want to compare it on the windowsill.'];
       final front = startsEnglish
           ? ['I left the petals on your step.', 'I hope the wind stays gentle.']
-          : ['我把花瓣留在门廊边了。', '希望今晚的风轻些。'];
+          : ['I left the petals by the porch.', 'Hope the wind is lighter tonight.'];
       final systems = <String>[];
       final transport = _LocaleTransport((system, input) {
         systems.add(system);
@@ -67,11 +67,11 @@ void main() {
           AppLocale.use(AppLocale.resolve(next, [start]));
           return {
             'guestGift': '',
-            'hostGift': startsEnglish ? 'blue tile' : '蓝砖',
+            'hostGift': startsEnglish ? 'blue tile' : 'Blue Brick',
             'rounds': [
               {
-                'guest': startsEnglish ? 'One petal has come loose.' : '有一片花瓣松了。',
-                'host': startsEnglish ? 'Take the blue tile with you.' : '那片蓝砖给你带回去。',
+                'guest': startsEnglish ? 'One petal has come loose.' : 'One petal came loose.',
+                'host': startsEnglish ? 'Take the blue tile with you.' : 'Take that blue tile back with you.',
               },
             ],
           };
@@ -82,13 +82,13 @@ void main() {
             'reportForGuestOwner': home,
             'reportForHostOwner': front,
             'guestGift': '',
-            'hostGift': startsEnglish ? 'blue tile' : '蓝砖',
+            'hostGift': startsEnglish ? 'blue tile' : 'Blue Brick',
           };
         }
         return {
-          'publicPersona': startsEnglish ? '喜欢风里的薄荷味。' : 'Keeps mint at the sill.',
-          'tags': [startsEnglish ? '薄荷' : 'mint'],
-          'greetingLine': startsEnglish ? '进来喝杯水吧。' : 'Come in for a cup.',
+          'publicPersona': startsEnglish ? 'I like the mint smell in the wind.' : 'Keeps mint at the sill.',
+          'tags': [startsEnglish ? 'Mint' : 'mint'],
+          'greetingLine': startsEnglish ? 'Come in and have a glass of water.' : 'Come in for a cup.',
         };
       });
       final container = ProviderContainer(
@@ -105,14 +105,14 @@ void main() {
 
       expect(systems, hasLength(3));
       for (final system in systems.take(2)) {
-        expect(system, contains(startsEnglish ? 'English' : '简体中文'));
+        expect(system, contains(startsEnglish ? 'English' : 'Simplified Chinese'));
       }
       final joiner = startsEnglish ? ' ' : '';
       expect(result.reportForGuestOwner, home.join(joiner));
       expect(result.reportForHostOwner, front.join(joiner));
-      expect(result.guestGift, startsEnglish ? 'Empty-handed' : '空手');
+      expect(result.guestGift, startsEnglish ? 'Empty-handed' : 'Empty-handed');
       expect(systems.last, contains(startsEnglish ? 'Simplified Chinese' : 'English'));
-      expect(draft.tags.single, startsEnglish ? '薄荷' : 'mint');
+      expect(draft.tags.single, startsEnglish ? 'Mint' : 'mint');
     });
   }
 }

@@ -60,7 +60,7 @@ class RuntimeSensitiveStopTest {
     }
 
     @Test fun aCodeFieldElsewhereDoesNotStopTheWholePlan() {
-        val captured = windows(listOf(UiNode(editable = true, hint = "验证码", bounds = Box(20, 20, 380, 70))))
+        val captured = windows(listOf(UiNode(editable = true, hint = "Verification code", bounds = Box(20, 20, 380, 70))))
         assertTrue(secretFieldBounds(captured).isNotEmpty())
         assertFalse(run.shouldStopForSensitive(hidden = false))
     }
