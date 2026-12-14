@@ -159,7 +159,7 @@ void main() {
         restore();
         await open(tester, id);
         expect(peer.calls.map((call) => call.method), ['capabilities']);
-        expect(find.text('Not sure whether the map opened; do not reopen automatically for now.'), findsOneWidget);
+        expect(find.text('Not sure if the map opened—won’t launch it again automatically.'), findsOneWidget);
         String? copied;
         binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
           if (call.method == 'Clipboard.setData') {
@@ -193,13 +193,13 @@ void main() {
           expect(created['source_message_id'], source['id']);
           expect(memory.store.mapTask(id)!['state'], 'unknown');
           expect(peer.calls.where((call) => call.method == 'handoff'), hasLength(1));
-          expect(find.text('The address was handed to the map to open.'), findsOneWidget);
+          expect(find.text('The address was handed to the map app.'), findsOneWidget);
         } else {
           expect(rows, hasLength(1));
           expect(memory.store.mapTask(id)!['state'], 'cancelled');
           expect(memory.store.mapTask(id)!['task_rev'], 2);
           expect(peer.calls.where((call) => call.method == 'handoff'), isEmpty);
-          expect(find.text('Opening was canceled (if the map is already open, it will not be closed for you).'), findsOneWidget);
+          expect(find.text('Cancelled (if the map already opened, it stays open).'), findsOneWidget);
           expect(find.byType(ExpansionTile), findsNothing);
         }
         final originalReceipts = memory.store.taskReceipts(id).where((row) => row['attempt_id'] == attempt).toList();
@@ -222,8 +222,8 @@ void main() {
       expect(peer.calls.where((call) => call.method == 'handoff'), hasLength(1));
       expect(created['state'], 'queued');
       expect(memory.store.taskReceipts(created['task_id']! as String), isEmpty);
-      expect(find.text('The address was noted, but the map has not been opened yet.'), findsOneWidget);
-      expect(find.text('The address was handed to the map to open.'), findsNothing);
+      expect(find.text('The address is saved. The map has not opened yet.'), findsOneWidget);
+      expect(find.text('The address was handed to the map app.'), findsNothing);
       await tester.pumpWidget(const SizedBox());
       await tester.pump();
     });
@@ -233,8 +233,8 @@ void main() {
       peer.returned(task, peer.claim(task));
       peer.executorId = 'new-installation';
       await open(tester, task['task_id']! as String);
-      expect(find.text('The address was handed to the map to open.'), findsOneWidget);
-      expect(find.text('This is an earlier record; if needed, you can copy the address or open it again.'), findsOneWidget);
+      expect(find.text('The address was handed to the map app.'), findsOneWidget);
+      expect(find.text('Earlier record—copy the address or open it again anytime.'), findsOneWidget);
       expect(find.text(_address), findsOneWidget);
       expect(peer.calls.where((call) => call.method == 'handoff'), isEmpty);
       await tester.pumpWidget(const SizedBox());

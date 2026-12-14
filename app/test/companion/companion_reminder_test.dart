@@ -527,7 +527,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text(missing ? 'I can’t see the reminder on the phone right now. Shall we check again later?' : 'This one wasn’t set on this phone; I can’t change or cancel it here.'), findsOneWidget);
+        expect(find.text(missing ? 'I can\'t see your phone\'s reminders right now. Check back in a bit?' : 'This one wasn\'t set on this phone, so I can\'t change or cancel it here.'), findsOneWidget);
         expect(find.text('It was set up before.'), findsOneWidget);
         expect(find.text('It’s set. I’ll call you when the time comes.'), findsNothing);
         expect(find.byType(OutlinedButton), findsNothing);
@@ -543,7 +543,7 @@ void main() {
 
   // done: the native runner set the alarm anyway and keeps why it cannot ring
   // yet. waiting: an older build stopped before setting it; nothing claims it is.
-  for (final (state, line) in [('done', 'It’s set, but system notifications are off, so I can’t reach you when the time comes. Just go to system settings and turn on notifications.'), ('waiting', 'Okay, I’ve noted the reminder, but it isn’t confirmed as set yet.')]) {
+  for (final (state, line) in [('done', 'Set! Turn on notifications in system settings so I can actually reach you.'), ('waiting', 'Okay, I\'ve saved the reminder request. I haven\'t confirmed it\'s set.')]) {
     testWidgets('D a $state reminder with notifications off asks for them and reads again on return', (tester) async {
       final created = (await submit(await source('create', _raw))).task;
       if (state == 'done') registered(created);
@@ -568,7 +568,7 @@ void main() {
       expect(find.text(line), findsOneWidget);
       if (state == 'waiting') expect(find.textContaining('It’s set'), findsNothing);
       calls.clear();
-      await tester.tap(find.widgetWithText(FilledButton, 'Go to system settings'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Open system settings'));
       await tester.pumpAndSettle();
       expect(calls.single.method, 'openSettings');
       expect(calls.single.arguments, {'kind': 'notifications'});
@@ -615,7 +615,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('I’ve noted the cancellation request, but it isn’t confirmed that this reminder has been removed.'), findsOneWidget);
+    expect(find.text('Your request to cancel is saved. I haven\'t confirmed that this reminder has been removed.'), findsOneWidget);
     expect(find.text('I’m not sure whether this reminder was set. Could you check the system alarm?'), findsNothing);
     expect(find.byType(OutlinedButton), findsNothing);
     await tester.pumpWidget(const SizedBox());
@@ -629,10 +629,10 @@ void main() {
       final id = created['task_id']! as String;
       owner = CompanionMemoryOwner(store, CompanionLocal.at(root));
       final queued = language == 'zh'
-          ? 'Okay, I’ve noted the reminder, but it isn’t confirmed as set yet.'
+          ? 'Okay, I\'ve saved the reminder request. I haven\'t confirmed it\'s set.'
           : "Okay, I've saved the reminder request. I haven't confirmed it's set.";
       final pending = language == 'zh'
-          ? 'I’ve noted the cancellation request, but it isn’t confirmed that this reminder has been removed.'
+          ? 'Your request to cancel is saved. I haven\'t confirmed that this reminder has been removed.'
           : "Your request to cancel is saved. I haven't confirmed that this reminder has been removed.";
 
       Future<void> openTask(String taskId) async {
