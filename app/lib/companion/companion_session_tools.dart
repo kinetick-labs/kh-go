@@ -1,5 +1,5 @@
 // The active phone offers only the bindings made for this person's message.
-// Host and Flutter each own one side of the same DSH callId.
+// Host and Flutter each own one side of the same KH Go callId.
 import 'dart:async';
 import 'dart:convert';
 
@@ -15,7 +15,7 @@ class CompanionSessionTools {
   static const _root = '/dsh-go/v1/companion/session-tools';
   // These operations run through the phone's own feature-specific adapters.
   // General device control stays with the native MCP and its SafetyGate; her
-  // registered session there needs no 手机操控 switch (companion_state.dart).
+  // registered session there needs no phone-control switch (companion_state.dart).
   static const _supported = {
     'remember',
     'forget',
@@ -218,7 +218,7 @@ CompanionAgentToolBinding companionRecentNoticesTool({
   execute: (_) async {
     final status = await notices.status();
     if (!isCurrent() || !status.readable) {
-      return const CompanionAgentToolResult(isError: true, content: '当前无法读取伙伴通知摘要。');
+      return const CompanionAgentToolResult(isError: true, content: 'Unable to read the companion notification summary right now.');
     }
     final at = now().millisecondsSinceEpoch;
     var visible = 0;
@@ -231,7 +231,7 @@ CompanionAgentToolBinding companionRecentNoticesTool({
       visible++;
     }
     return CompanionAgentToolResult(
-      content: jsonEncode({'retainedSummaryCount': visible, 'message': '这是当前可用的通知摘要数量。通知正文和草稿由手机现有通知流程展示。'}),
+      content: jsonEncode({'retainedSummaryCount': visible, 'message': 'This is the number of currently available notification summaries. Notification bodies and drafts are displayed by the phone’s existing notification flow.'}),
     );
   },
 );
@@ -252,9 +252,9 @@ CompanionAgentToolBinding companionNotifyTool({required Future<bool> Function(St
   execute: (call) async {
     final text = call.input['text'];
     if (text is! String || text.trim().isEmpty) {
-      return const CompanionAgentToolResult(isError: true, content: '通知需要显示的文字。');
+      return const CompanionAgentToolResult(isError: true, content: 'The text to display in the notification.');
     }
     final delivered = await deliver('companion:${call.id}', text);
-    return CompanionAgentToolResult(isError: !delivered, content: delivered ? '这台手机已接收本地通知。' : '这次未能显示本地通知。');
+    return CompanionAgentToolResult(isError: !delivered, content: delivered ? 'This phone has received the local notification.' : 'The local notification could not be displayed this time.');
   },
 );

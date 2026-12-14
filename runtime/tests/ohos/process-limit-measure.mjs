@@ -8,7 +8,7 @@ const runtimeURL = process.env.M4_PROCESS_RUNTIME
   : new URL('../../ohos/process/runtime.mjs', import.meta.url);
 const { VirtualSubprocessRuntime } = await import(runtimeURL);
 const base = await mkdtemp(join(tmpdir(), 'ohos-command-limit-'));
-const work = join(base, '工作区'), temporaryRoot = join(base, '临时');
+const work = join(base, 'Workspace'), temporaryRoot = join(base, 'Temporary');
 await Promise.all([mkdir(work), mkdir(temporaryRoot)]);
 const runtime = new VirtualSubprocessRuntime({ workspaceRoots: [work], temporaryRoot });
 const rows = [];

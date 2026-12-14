@@ -61,9 +61,9 @@ void main() {
     expect(hero.stats.first.$1, '—');
     expect(hero.stats.first.$2, contains('24'));
     await reveal(t, scanning);
-    expect(find.text('正在统计历史对话，数据稍后补全。'), findsOneWidget);
-    expect(find.text('近 24 小时'), findsOneWidget);
-    expect(find.text('今天'), findsNothing);
+    expect(find.text('Counting historical conversations; data will be completed shortly.'), findsOneWidget);
+    expect(find.text('Last 24 hours'), findsOneWidget);
+    expect(find.text('Today'), findsNothing);
   });
   testWidgets('explicit refresh is single-flight and clears scanning when host finishes', (t) async {
     final fake = await open(t);
@@ -98,7 +98,7 @@ void main() {
   testWidgets('completed response has no scanning warning or extra refresh affordance', (t) async {
     await open(t, complete: true);
     expect(t.widget<PageHero>(find.byType(PageHero)).stats.first.$1, '0');
-    await reveal(t, find.text('近 24 小时'));
+    await reveal(t, find.text('Last 24 hours'));
     expect(scanning, findsNothing);
     expect(refresh, findsNothing);
   });

@@ -205,8 +205,8 @@ void main() {
       await client.appendCompanionScreenLine(
         sessionId: 'session-1',
         id: id,
-        text: '我们刚才一起笑了。',
-        saw: '船长的雨衣',
+        text: 'We just laughed together.',
+        saw: 'The captain’s raincoat',
         saidAtUtc: 1796126400000,
         source: const ModelSelection(provider: 'phone-provider', model: 'phone-model'),
       );
@@ -215,8 +215,8 @@ void main() {
           'kind': 'companion-screen-line',
           'sessionId': 'session-1',
           'id': id,
-          'text': '我们刚才一起笑了。',
-          'saw': '船长的雨衣',
+          'text': 'We just laughed together.',
+          'saw': 'The captain’s raincoat',
           'saidAtUtc': 1796126400000,
           'source': {'provider': 'phone-provider', 'model': 'phone-model'},
         },
@@ -241,12 +241,12 @@ void main() {
         };
         const id = 'screen:session-1:550e8400-e29b-41d4-a716-446655440000';
         const original = {'kind': 'companion-screen-line', 'sessionId': 'session-1', 'id': id,
-          'text': '我们刚才一起笑了。', 'saidAtUtc': 1796126400000,
+          'text': 'We just laughed together.', 'saidAtUtc': 1796126400000,
           'source': {'provider': 'phone-provider', 'model': 'phone-model'}};
-        await client.appendCompanionScreenLine(sessionId: 'session-1', id: id, text: '我们刚才一起笑了。',
+        await client.appendCompanionScreenLine(sessionId: 'session-1', id: id, text: 'We just laughed together.',
           saidAtUtc: 1796126400000, source: const ModelSelection(provider: 'phone-provider', model: 'phone-model'),
-          saw: '船长的雨衣');
-        expect(writes, [{...original, 'saw': '船长的雨衣'}, original]);
+          saw: 'The captain’s raincoat');
+        expect(writes, [{...original, 'saw': 'The captain’s raincoat'}, original]);
         expect(admitted, [original]);
       });
     }
@@ -257,8 +257,8 @@ void main() {
         final client = await account.connectHost(target, muxOptions: fastMux);
         host.handlers['session/prompt'] = (args) => {'ok': false, 'error': {'code': code, 'message': code}};
         await expectLater(client.appendCompanionScreenLine(sessionId: 'session-1',
-          id: 'screen:session-1:550e8400-e29b-41d4-a716-446655440000', text: '我们刚才一起笑了。', saidAtUtc: 1796126400000,
-          source: const ModelSelection(provider: 'phone-provider', model: 'phone-model'), saw: '船长的雨衣'),
+          id: 'screen:session-1:550e8400-e29b-41d4-a716-446655440000', text: 'We just laughed together.', saidAtUtc: 1796126400000,
+          source: const ModelSelection(provider: 'phone-provider', model: 'phone-model'), saw: 'The captain’s raincoat'),
           throwsA(isA<DshRemoteException>().having((error) => error.code, 'code', code)));
         expect(host.calls.where((call) => call.$1 == 'session/prompt'), hasLength(1));
       });
@@ -279,7 +279,7 @@ void main() {
         client.appendCompanionScreenLine(
           sessionId: 'session-1',
           id: 'screen:session-1:550e8400-e29b-41d4-a716-446655440000',
-          text: '只说一次。',
+          text: 'Say it only once.',
           saidAtUtc: 1796126400000,
           source: const ModelSelection(provider: 'phone-provider', model: 'phone-model'),
         ),
@@ -378,9 +378,10 @@ void main() {
       final target = await signInAndFindHost();
       final client = await account.connectHost(target, muxOptions: fastMux);
       final before = host.calls.length;
-      expect(client.supportsEndpoint('fileUploads/upload'), isFalse);
+      expect(client.supportsEndpoint('fileUploads/upload'), isTrue);
+      expect(client.supportsEndpoint('dynamicCordisRunner/run'), isFalse);
       await expectLater(
-        client.uploadFile('session-1', [1, 2, 3]),
+        client.rpc.call('dynamicCordisRunner/run'),
         throwsA(isA<DshRemoteException>().having((e) => e.code, 'code', 'METHOD_NOT_ALLOWED')),
       );
       expect(host.calls.length, before, reason: 'refused locally, never sent');
@@ -511,6 +512,59 @@ void main() {
         expect(host.rpcMethods, isNot(contains('harness.remote.transfer.open')));
       });
     }
+
+    test('an oversized fork result never creates a second session', () async {
+      final target = await signInAndFindHost();
+      host.directResponseLimit = 80;
+      var forks = 0;
+      host.handlers['session/fork'] = (_) => {
+        'ok': true,
+        'value': {'sessionId': 'fork-${++forks}', 'extra': 'x' * 100},
+      };
+      final client = await account.connectHost(target, muxOptions: fastMux);
+      await expectLater(
+        client.forkSession('session-1'),
+        throwsA(isA<DshRemoteException>().having((e) => e.code, 'code', 'RESPONSE_TOO_LARGE')),
+      );
+      expect(forks, 1);
+      expect(host.rpcMethods, isNot(contains('harness.remote.transfer.open')));
+    });
+
+    test('an oversized list is read again only when transfer was negotiated', () async {
+      final target = await signInAndFindHost();
+      host.directResponseLimit = 64;
+      final client = await account.connectHost(target, muxOptions: fastMux);
+      expect((await client.listSessions()).single.sessionId, 'session-1');
+      expect(host.calls.where((c) => c.$1 == 'session/list'), hasLength(2));
+      expect(host.rpcMethods.where((m) => m == 'harness.remote.transfer.commit'), hasLength(1));
+    });
+
+    test('a Host without transfer keeps the original response error', () async {
+      final target = await signInAndFindHost();
+      host.capabilities.remove('harness.remote.transfer.v1');
+      host.directResponseLimit = 64;
+      final client = await account.connectHost(target, muxOptions: fastMux);
+      await expectLater(
+        client.listSessions(),
+        throwsA(isA<DshRemoteException>().having((e) => e.code, 'code', 'RESPONSE_TOO_LARGE')),
+      );
+      expect(host.calls.where((c) => c.$1 == 'session/list'), hasLength(1));
+    });
+
+    test('a read-only Bot operation may fetch a large result once by transfer', () async {
+      final target = await signInAndFindHost();
+      host.directResponseLimit = 128;
+      host.handlers['dsBot/call'] = (args) {
+        expect(args['endpoint'], 'usage');
+        return {
+          'ok': true,
+          'value': {'ok': true, 'value': 'x' * 256},
+        };
+      };
+      final client = await account.connectHost(target, muxOptions: fastMux);
+      expect(await DsBotApi.of(client)!.call('usage'), 'x' * 256);
+      expect(host.calls.where((c) => c.$1 == 'dsBot/call'), hasLength(2));
+    });
 
     test('large prompts and responses use chunked transfers', () async {
       final target = await signInAndFindHost();

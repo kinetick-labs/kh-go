@@ -4,8 +4,8 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-test('Web 工具首次转换 HTML 时才加载 Turndown、Domino 和 GFM', {
-  skip: !process.env.DSH_PREFIX && '需要已应用覆片的 DSH_PREFIX',
+test('The Web tool loads Turndown, Domino, and GFM only on the first HTML conversion', {
+  skip: !process.env.DSH_PREFIX && 'DSH_PREFIX with overlay applied is required',
 }, async t => {
   const loaded = new Set();
   const hook = registerHooks({
@@ -22,8 +22,8 @@ test('Web 工具首次转换 HTML 时才加载 Turndown、Domino 和 GFM', {
   const response = (kind, content) => ({
     url: 'https://example.org/', statusCode: 200, body: { kind, content }, truncated: false,
   });
-  assert.match(formatFetchOutput(response('text', '<b>原文</b>'), 4096), /<b>原文<\/b>/);
+  assert.match(formatFetchOutput(response('text', '<b>Original text</b>'), 4096), /<b>Original text<\/b>/);
   assert.equal(loaded.size, 0);
-  assert.match(formatFetchOutput(response('html', '<h1>标题</h1>'), 4096), /# 标题/);
+  assert.match(formatFetchOutput(response('html', '<h1>Title</h1>'), 4096), /# Title/);
   assert.deepEqual([...loaded].sort(), ['@joplin/turndown-plugin-gfm', '@mixmark-io/domino', 'turndown']);
 });

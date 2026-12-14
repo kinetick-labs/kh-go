@@ -1,5 +1,5 @@
-// The App's TavernScriptHost (P2 B1): what the engine delivers to a script
-// context goes to the page holding that context.
+// The App's TavernScriptHost: routes engine deliveries for a script context
+// to the page holding that context.
 //
 // - cache: the change (variables, messages, revisions) is put into the page
 //   for its own copy, at once; it never waits on any script's handler, as the
@@ -17,7 +17,7 @@
 // - slash lookups are refused as unsupported (the app keeps no script
 //   library), never answered with an empty success.
 // - refresh: the chat page redraws from its own watch of the path.
-// - 酒馆助手 generations: an image given by URL is fetched here and handed
+// - Tavern Assistant generations: an image given by URL is fetched here and handed
 //   on as a data URI (a failed fetch is that image skipped, said so); a
 //   named proxy is looked up in the app's proxies — it has none, so none is
 //   found, said so by the engine.
@@ -55,7 +55,7 @@ class TavernScriptPages
 
   final http.Client Function() _client;
 
-  /// 酒馆设置 › 安全's 离线 choice: then no image is fetched for a script.
+  /// Tavern settings › Safety's Offline choice: then no image is fetched for a script.
   final bool Function() _offline;
 
   final _pages = <String, TavernScriptPage>{};
@@ -190,6 +190,20 @@ class TavernScriptPages
     );
   }
 
+  /// The bridge can report an ACK, callback answer, or renderer loss before
+  /// its native evaluation future settles. Preserve that terminal outcome,
+  /// including a completed error, even if the later transport result is false.
+  Future<bool> _deliverWithAnswer<T>(Completer<T> answer, Future<bool> Function() send) async {
+    final settled = answer.future.then((_) => true, onError: (Object _) => true);
+    try {
+      final delivered = await Future.any([settled, Future<bool>.sync(send)]);
+      return delivered || answer.isCompleted;
+    } on Object {
+      if (answer.isCompleted) return true;
+      rethrow;
+    }
+  }
+
   @override
   Future<TavernScriptDispatchAck> dispatch(TavernScriptDispatch request, TavernScriptCancellation cancellation) async {
     final page = _pages[request.contextId];
@@ -208,7 +222,7 @@ class TavernScriptPages
     _waiting[request.eventId] = (contextId: request.contextId, answer: answer);
     final bool delivered;
     try {
-      delivered = await page(tavernScriptDeliveryJson(request));
+      delivered = await _deliverWithAnswer(answer, () => page(tavernScriptDeliveryJson(request)));
     } on Object {
       _waiting.remove(request.eventId);
       return _failed(request.eventId, request.contextId, 'pageGone', 'The page could not take the event.');
@@ -285,7 +299,7 @@ class TavernScriptPages
     _invoking[request.requestId] = (contextId: contextId, request: request, answer: answer);
     final bool delivered;
     try {
-      delivered = await page({
+      delivered = await _deliverWithAnswer(answer, () => page({
         'kind': 'invoke',
         'requestId': request.requestId,
         'contextId': contextId,
@@ -293,7 +307,7 @@ class TavernScriptPages
         'callbackId': request.ref.callbackId,
         'callbackKind': request.kind,
         'args': request.args,
-      });
+      }));
     } on Object {
       _invoking.remove(request.requestId);
       throw _unavailable(request, 'The page could not take the call.');
@@ -363,7 +377,7 @@ class TavernScriptPages
     final page = _pages[contextId]!;
     final bool delivered;
     try {
-      delivered = await page({'kind': 'spreset', 'request': request.toJson()});
+      delivered = await _deliverWithAnswer(answer, () => page({'kind': 'spreset', 'request': request.toJson()}));
     } on Object {
       _evaluating.remove(request.requestId);
       throw _spresetGone('The page could not take the evaluation.');
@@ -404,7 +418,7 @@ class TavernScriptPages
     waiting.answer.complete(TavernSPresetEvaluationResult.fromJson(answer.cast<String, Object?>()));
   }
 
-  /// A 酒馆助手 image given by URL, as a data URI. Only a failed download
+  /// A Tavern Assistant image given by URL, as a data URI. Only a failed download
   /// or encoding is the failure the engine skips an image for; a cancel
   /// stays a cancel.
   @override
@@ -413,7 +427,7 @@ class TavernScriptPages
       throw TavernScriptException(
         code: TavernScriptErrorCode.unsupportedCapability,
         operation: 'resolveHelperImage',
-        message: "Offline is on in 酒馆设置 › 安全: a script's image is not fetched from the web.",
+        message: "Offline is on in Tavern Settings › Security: a script's image is not fetched from the web.",
       );
     }
     final client = _client();

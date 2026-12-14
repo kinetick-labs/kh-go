@@ -23,7 +23,7 @@ NS = '{http://schemas.android.com/apk/res/android}'
 SIZE = 1024
 # The shortcut guide's foreground: shown at 450 px on the 1024 px layer.
 SHORTCUT_GLYPH = 450
-# 桌面图标's alternates, the app's own icon being the fourth: which brand master
+# Desktop icon's alternates, the app's own icon being the fourth: which brand master
 # each draws (AppIconArt in app_icon_picker.dart), and the flat colour of the mono one.
 ALTERNATE_ICONS = {
     'night': ('glyph-dark.svg', None),
@@ -53,7 +53,7 @@ def android_colour(res_dir, name):
 
 
 def shortcuts():
-    """新对话 and 语音输入: Android's glyphs and colours (values, values-night)."""
+    """New Chat and Voice Input: Android's glyphs and colours (values, values-night)."""
     scale = SHORTCUT_GLYPH / 24
     inset = (SIZE - SHORTCUT_GLYPH) / 2
     for theme, res_dir in (('base', 'values'), ('dark', 'values-night')):

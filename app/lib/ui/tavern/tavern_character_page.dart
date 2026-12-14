@@ -1,7 +1,6 @@
-// A character (docs/design/roleplay-ui.md §1): the picture and the chat to
-// pick up again on top; under it three tabs (docs/design/roleplay-roadmap.md
-// P1): 对话 (the greetings to start from, the chats so far), 设定 (what the
-// card says about itself) and 配置 (its lorebooks, Live2D, import report).
+// A character (docs/design/roleplay.md): the picture and the chat to pick up
+// again on top; under it three tabs: Chat (the greetings to start from, the chats so far), Settings (what the
+// card says about itself) and Config (its lorebooks, Live2D, import report).
 
 import 'dart:async';
 
@@ -9,6 +8,7 @@ import 'package:dsh_tavern/dsh_tavern.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../tavern/tavern_provider.dart';
 import '../../tavern/tavern_settings.dart';
@@ -208,7 +208,10 @@ class _TavernCharacterPageState extends ConsumerState<TavernCharacterPage> with 
                         key: const ValueKey('tavern-greetings'),
                         controller: _greetingsFor(box.maxWidth),
                         itemCount: greetings.length,
-                        onPageChanged: (i) => setState(() => _greeting = i),
+                        onPageChanged: (i) {
+                          Feel.tick();
+                          setState(() => _greeting = i);
+                        },
                         itemBuilder: (context, i) => Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: GlassSurface(
@@ -288,7 +291,7 @@ class _TavernCharacterPageState extends ConsumerState<TavernCharacterPage> with 
                   // What its chats are told: books and packs.
                   SettingsSection(
                     children: [
-                      // Every card: one without a book starts one here (engine T16).
+                      // Every card: one without a book starts one here.
                       SettingsTile(
                         key: const ValueKey('tavern-lorebook'),
                         title: l10n.tavernLorebook,
@@ -304,7 +307,7 @@ class _TavernCharacterPageState extends ConsumerState<TavernCharacterPage> with 
                         sheetTitle: l10n.tavernLorebookForCharacter(character.name),
                         note: l10n.tavernLorebookCharacterNote,
                       ),
-                      // The 玩法包 every chat of this card uses.
+                      // The gameplay pack every chat of this card uses.
                       SettingsTile(
                         key: const ValueKey('tavern-character-packs'),
                         title: l10n.tavernPacks,
@@ -322,7 +325,7 @@ class _TavernCharacterPageState extends ConsumerState<TavernCharacterPage> with 
                   SettingsSection(
                     footer: Text(l10n.tavernRenderSubtitle),
                     children: [
-                      // How its chats show the card: its own, or as 酒馆设置 say.
+                      // How its chats show the card: its own, or as Tavern Settings say.
                       ...switch (ref.watch(tavernCharacterRenderProvider(character.id))) {
                         final own => [
                           SettingsSegmentTile<TavernRender>(
@@ -483,7 +486,7 @@ class _TavernCharacterPageState extends ConsumerState<TavernCharacterPage> with 
   );
 }
 
-/// 「林晚 2026-11-10 0530」: a chat's export name, its character and when.
+/// "Lin Wan 2026-11-10 0530": a chat's export name, its character and when.
 String _chatTitle(TavernCharacter character, TavernChatSummary chat) {
   final t = chat.updatedAt.toLocal();
   String two(int n) => n.toString().padLeft(2, '0');

@@ -41,8 +41,8 @@ RuntimeStatus _status(RuntimePhase phase, {String? installed, String bundled = _
 void main() {
   group('initialOnboardingStep', () {
     const fresh = OnboardingPrefs(loaded: true);
-    const seen = OnboardingPrefs(loaded: true, welcomeSeen: true);
-    const skipped = OnboardingPrefs(loaded: true, welcomeSeen: true, keySkipped: true);
+    const seen = OnboardingPrefs(loaded: true, welcomeSeen: true, officialChannelsSeen: true);
+    const skipped = OnboardingPrefs(loaded: true, welcomeSeen: true, officialChannelsSeen: true, keySkipped: true);
 
     test('fresh install starts at the welcome page', () {
       expect(
@@ -62,12 +62,12 @@ void main() {
       );
     });
 
-    test('an app upgrade with an older rootfs goes straight to setup', () {
+    test('an app upgrade with an older rootfs goes straight to setup after channels notice', () {
       expect(
         initialOnboardingStep(
           status: _status(RuntimePhase.notInstalled, installed: 'r0-old'),
           hasApiKey: true,
-          prefs: fresh,
+          prefs: seen,
         ),
         OnboardingStep.runtime,
       );
@@ -119,7 +119,7 @@ void main() {
         initialOnboardingStep(
           status: _status(RuntimePhase.running, installed: _v),
           hasApiKey: true,
-          prefs: fresh,
+          prefs: seen,
         ),
         isNull,
       );
@@ -127,7 +127,7 @@ void main() {
         initialOnboardingStep(
           status: _status(RuntimePhase.error, installed: _v),
           hasApiKey: true,
-          prefs: fresh,
+          prefs: seen,
         ),
         isNull,
       );
@@ -169,7 +169,7 @@ void main() {
       expect(sessionDayOf(DateTime(2026, 10, 20), now), SessionDay.thisWeek);
       expect(sessionDayOf(DateTime(2026, 10, 19, 0, 1), now), SessionDay.thisWeek);
       expect(sessionDayOf(DateTime(2026, 10, 18, 23, 59), now), SessionDay.earlier);
-      // On a Monday, Sunday is 昨天 and nothing is 本周 before it.
+      // On a Monday, Sunday is Yesterday and nothing is This Week before it.
       final monday = DateTime(2026, 10, 19, 9);
       expect(sessionDayOf(DateTime(2026, 10, 18, 12), monday), SessionDay.yesterday);
       expect(sessionDayOf(DateTime(2026, 10, 17, 12), monday), SessionDay.earlier);
@@ -182,8 +182,8 @@ void main() {
     });
 
     test('runtime errors read as sentences', () {
-      expect(humanizeRuntimeError('install failed: 存储空间不足：需要约 640 MB，当前可用 212 MB'), '存储空间不足：需要约 640 MB，当前可用 212 MB');
-      expect(humanizeRuntimeError('DSH exited unexpectedly (code 137)'), '引擎意外退出了');
+      expect(humanizeRuntimeError('install failed: not enough storage: about 640 MB needed, 212 MB available'), 'Insufficient storage: about 640 MB required, 212 MB currently available');
+      expect(humanizeRuntimeError('KH Go exited unexpectedly (code 137)'), 'The engine exited unexpectedly');
       expect(humanizeRuntimeError(null), isNull);
       expect(humanizeRuntimeError('install failed: raw native exception'), isNull);
       expect(humanizeRuntimeError('start failed: token=secret'), isNull);
@@ -200,8 +200,8 @@ void main() {
           progress: RuntimeProgressEvent(step: 'extract', done: 46, total: 100),
         ),
       );
-      expect(installing.label, '正在安装 · 46%');
-      expect(EngineStatusView.of(const LocalRuntimeState(status: runningStatus)).label, '运行中');
+      expect(installing.label, 'Installing · 46%');
+      expect(EngineStatusView.of(const LocalRuntimeState(status: runningStatus)).label, 'Running');
     });
   });
 
@@ -225,12 +225,12 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('查看日志'), findsOneWidget);
-    expect(find.text('解压时出错'), findsOneWidget);
+    expect(find.text('View logs'), findsOneWidget);
+    expect(find.text('Error while extracting'), findsOneWidget);
     expect(tester.widgetList<Text>(find.byType(Text)).any((t) => RegExp(r'[A-Za-z]').hasMatch(t.data ?? '')), isFalse);
     expect(tester.widget<ProgressHalo>(find.byType(ProgressHalo)).value, 0);
-    final left = tester.getRect(find.widgetWithText(OutlinedButton, '查看日志'));
-    final right = tester.getRect(find.widgetWithText(FilledButton, '重试'));
+    final left = tester.getRect(find.widgetWithText(OutlinedButton, 'View logs'));
+    final right = tester.getRect(find.widgetWithText(FilledButton, 'Retry'));
     expect(left.size, right.size);
     expect(right.left - left.right, 12);
   });
@@ -287,7 +287,7 @@ void main() {
     runtime.progress(2);
     await tester.pump();
     expect(channel.calls, 1);
-    expect(find.text('全程在本机完成'), findsOneWidget);
+    expect(find.text('Completed entirely on this device'), findsOneWidget);
   });
 
   group('while it installs', () {
@@ -311,7 +311,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
 
     testWidgets('on HarmonyOS: stay here, no notification promised', (tester) async {
       await setup(tester, 'ohos', waiting: true);
@@ -331,7 +331,7 @@ void main() {
     final release = ReleaseInfo(
       version: AppVersion.tryParse('1.2.0+2')!,
       tag: 'v1.2.0',
-      notes: '修复了连接恢复',
+      notes: 'Fixed connection recovery',
       apks: {ApkFlavor.arm64: ReleaseAsset(name: 'app.apk', url: Uri.parse('https://example.com/app.apk'), size: 1234)},
     );
     await tester.pumpWidget(
@@ -401,7 +401,7 @@ void main() {
       );
       // Account sign-in (recommended) or API key; ConnectPage hosts both.
       expect(find.byType(ConnectPage), findsOneWidget);
-      expect(find.text('稍后设置'), findsOneWidget);
+      expect(find.text('Set up later'), findsOneWidget);
     });
   });
 

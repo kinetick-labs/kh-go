@@ -1,0 +1,27 @@
+{
+  "name": "dsh-cnb2api",
+  "version": "0.9.18",
+  "title": {
+    "zh": "CNB2API",
+    "en": "CNB2API"
+  },
+  "summary": {
+    "zh": "Turns the cnb2api gateway in your own CNB workspace into a model provider whose address never changes: it follows the address that changes on every restart, brings a stopped workspace back up through the CNB API, and shows AI credits and core-hours.",
+    "en": "Turns the cnb2api gateway in your own CNB workspace into a model provider with a stable address: follows the address that changes on every restart, restarts a stopped workspace through the CNB API, and shows AI credits and core-hours."
+  },
+  "category": "models",
+  "tags": [
+    "provider",
+    "quota",
+    "android"
+  ],
+  "keywords": [
+    "CNB",
+    "cnb2api",
+    "model gateway",
+    "workspace",
+    "core-hours"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/ikoude/dsh-cnb2api"
+}

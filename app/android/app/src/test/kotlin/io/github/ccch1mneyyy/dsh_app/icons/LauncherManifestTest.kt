@@ -58,10 +58,13 @@ class LauncherManifestTest {
 
     @Test fun thePhoneShowsTheAppAsDshGo() {
         val app = manifest().children("application").single()
-        // The name comes from build.gradle.kts: KH Go, or KH Go 测试 for a side test build.
+        // The name comes from build.gradle.kts: KH Go, KH Go 测试 (--side), or KH Go Run (--run).
         assertEquals("\${appLabel}", app.getAttribute("android:label"))
         val gradle = File("build.gradle.kts").readText()
-        assertTrue(gradle.contains("manifestPlaceholders[\"appLabel\"] = if (sideBuild) \"KH Go 测试\" else \"KH Go\""))
+        assertTrue(gradle.contains("manifestPlaceholders[\"appLabel\"] = when {"))
+        assertTrue(gradle.contains("runBuild -> \"KH Go Run\""))
+        assertTrue(gradle.contains("sideBuild -> \"KH Go 测试\""))
+        assertTrue(gradle.contains("else -> \"KH Go\""))
         // Notification titles say the same name.
         assertEquals("KH Go", AppStrings.APP_NAME)
         // Launcher entries, Recents and the share sheet all take the application's label.

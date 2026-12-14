@@ -15,10 +15,10 @@ const _expected = <String, String>{
   'zxing-cpp': 'Copyright (c) 2014-2026 zxing-cpp authors',
   'PiPilot': 'Copyright (c) 2026 CikeSeven',
   'Unicode Character Database (15.0.0)': 'Copyright © 1991-2026 Unicode, Inc.',
-  'DeepSeek Harness': 'Copyright (c) 2026 DeepSeek',
+  'KH Go': 'Copyright (c) 2026 DeepSeek',
   'Phase': 'Copyright (c) 2026 CikeSeven',
   'DS Bot': 'Copyright 2026 Fei2411 and the DS Bot contributors',
-  'ds-harness-remote': 'Copyright (c) 2026 DSH Remote contributors',
+  'ds-harness-remote': 'Copyright (c) 2026 KH Go Remote contributors',
   'DSHA': 'Copyright (c) 2026 qiannianhuanxiang',
   'Libraries.dev': 'Copyright (c) 2026 Jakub Antalik',
   'Paper Shaders': 'Copyright (c) Paper Design, Inc.',
@@ -41,6 +41,8 @@ const _expected = <String, String>{
   'Material Icons': 'Google',
   'discourse-emojis': 'Joffrey Jaffeux',
   'JetBrains Mono': 'Copyright 2020 The JetBrains Mono Project Authors',
+  'Noto Serif SC': '© 2017-2023 Adobe (http://www.adobe.com/)',
+  'Cormorant Garamond': 'Copyright 2015 The Cormorant Project Authors',
   'jQuery': 'Copyright OpenJS Foundation and other contributors, https://openjsf.org/',
   'Lodash': 'Copyright OpenJS Foundation and other contributors <https://openjsf.org/>',
   'Zod': 'Copyright (c) 2025 Colin McDonnell',
@@ -172,7 +174,7 @@ void main() {
   test('each entry carries its own licence text', () {
     for (final package in [
       'PiPilot',
-      'DeepSeek Harness',
+      'KH Go',
       'ds-harness-remote',
       'DSHA',
       'Shizuku-API',
@@ -205,7 +207,9 @@ void main() {
     expect(textOf('flutter_webrtc'), contains(_mit));
     expect(textOf('WebRTC'), allOf(contains('Neither the name of Google'), contains('Additional IP Rights Grant')));
     expect(textOf('XZ for Java'), contains('Permission to use, copy, modify, and/or distribute'));
-    expect(textOf('JetBrains Mono'), contains('SIL OPEN FONT LICENSE Version 1.1'));
+    for (final font in ['JetBrains Mono', 'Noto Serif SC', 'Cormorant Garamond']) {
+      expect(textOf(font), contains('SIL OPEN FONT LICENSE Version 1.1'), reason: font);
+    }
     expect(textOf('Unicode Character Database (15.0.0)'), File('tool/unicode-15.0-LICENSE.txt').readAsStringSync());
     // The canvas libraries: their own LICENSE files, as published (npm tarball integrity in
     // THIRD_PARTY_NOTICES.md), and the shipped builds those files go with.

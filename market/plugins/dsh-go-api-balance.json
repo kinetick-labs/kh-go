@@ -1,0 +1,24 @@
+{
+  "name": "dsh-go-api-balance",
+  "version": "0.7.9",
+  "title": {
+    "zh": "API balance",
+    "en": "API balance"
+  },
+  "summary": {
+    "zh": "One card per service showing API balances, 7-day usage and subscription quotas, with 10 built-in platforms and any custom endpoint",
+    "en": "API balances, 7-day usage and subscription quotas in one card per service; 10 presets plus any custom endpoint"
+  },
+  "category": "usage",
+  "tags": [
+    "quota",
+    "android"
+  ],
+  "keywords": [
+    "API balance",
+    "multi-platform",
+    "subscription quota"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/boyexquisite/dsh-go-api-balance"
+}

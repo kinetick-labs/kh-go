@@ -43,7 +43,7 @@ void main() {
   });
 
   test('keeps the existing ASCII and BMP budget and extra ellipsis', () {
-    for (final character in ['A', '界']) {
+    for (final character in ['A', 'world']) {
       _expectValidOutput(character * (maxLineLength + 1), '${character * maxLineLength}…');
     }
   });

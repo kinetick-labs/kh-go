@@ -35,7 +35,7 @@ def prepare_bridge_fixture(runtime, dsh, out):
     assert not missing.exists()
     reference = {'attachmentId': 'sha256:' + image_hash, 'mediaType': 'image/png',
                  'bytes': len(image), 'width': 1, 'height': 1,
-                 'name': '完整引用.png', 'originalDimensions': {'width': 1, 'height': 1}}
+                 'name': 'Full quote.png', 'originalDimensions': {'width': 1, 'height': 1}}
     attachments = {'reference': reference, 'corruptId': 'sha256:' + corrupt_hash,
                    'missingId': 'sha256:' + missing_hash, 'missingPath': str(missing),
                    'objects': objects, 'origin': 'seeded-private-durable-object-not-image-admission'}

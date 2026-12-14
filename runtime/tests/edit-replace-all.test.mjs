@@ -14,7 +14,7 @@ test('literal non-overlap boundaries Unicode CRLF and dollar text',()=>withFile(
   for(const [text,oldString,newString,expected] of [
     ['aaaa','aa','$&','$&$&'],['aaaa','aaa','x','xa'],
     ['needleXXneedle','needle','$`', '$`XX$`'],
-    ['中🙂中🙂','中🙂','é','éé'],['a\r\nb\r\na\r\nb','a\r\nb','x\r\ny','x\r\ny\r\nx\r\ny'],
+    ['middle🙂middle🙂','Mid🙂','é','éé'],['a\r\nb\r\na\r\nb','a\r\nb','x\r\ny','x\r\ny\r\nx\r\ny'],
     ['needle','needle','',''],
   ]){await f.reset(text);const result=await f.fs.editText(f.target,{oldString,newString,replaceAll:true});
     assert.equal(await f.read(),expected);assert.equal(result.after,expected.replaceAll('\r\n','\n'));}

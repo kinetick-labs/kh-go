@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone
 
-import org.junit.Assert.assertEquals
+imsensitive:Sendit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue

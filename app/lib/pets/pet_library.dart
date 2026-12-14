@@ -323,7 +323,7 @@ Future<void> _discard(Directory dir) async {
 /// a plain folder name is kept as it is (with the prefix, which a pack
 /// exported from here already has), so the same pet brought again replaces
 /// itself. Any other is made folder-safe and told apart by a short hash of
-/// the whole id: 「小猫」 and 「小狗」, `my cat` and `My Cat` stay two pets.
+/// the whole id: "kitty" and "puppy", `my cat` and `My Cat` stay two pets.
 @visibleForTesting
 String userPetIdFor(String packId) {
   final bare = packId.startsWith(userPetPrefix) ? packId.substring(userPetPrefix.length) : packId;

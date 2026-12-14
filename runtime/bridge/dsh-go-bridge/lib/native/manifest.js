@@ -362,7 +362,7 @@ export function panelTitle(item, locale) {
 
 
 /**
- * Pure entry for the SDK check and test hosts (no DSH): what the bridge would publish for one
+ * Pure entry for the SDK check and test hosts (no KH Go): what the bridge would publish for one
  * package.json. Static view files are read and checked like GET /views does.
  * opts: { locale = "zh", app = "999.0.0", versions = [1], surfaces = all of them,
  *         handlers = "assume" (every contribution counts as registered) | iterable of on() ids,

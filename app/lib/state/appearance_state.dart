@@ -6,24 +6,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/l10n.dart';
+import '../themes/accent.dart';
 import '../themes/theme_library.dart';
 import '../themes/theme_pack.dart';
-import '../ui/theme/accent.dart';
 
-/// 配色从哪来。
+/// Where the color scheme comes from.
 enum AccentSource {
-  /// 六套预设之一([AppearanceSettings.presetId])。
+  /// One of six presets ([AppearanceSettings.presetId]).
   preset,
 
-  /// 用户挑的颜色([AppearanceSettings.customColor]),过对比度守卫。
+  /// The color the user picked ([AppearanceSettings.customColor]), passed through the contrast guard.
   custom,
 
-  /// 系统壁纸取色(Android 12 起)。
+  /// System wallpaper color extraction (Android 12+).
   wallpaper,
 }
 
-/// 外观设置里的配色部分。外观模式(浅 / 深 / 跟随系统)仍在
-/// `settings_state.dart` 的 `themeMode`,只是界面挪到了外观页。
+/// The color scheme section in Appearance settings. The appearance mode (light / dark / follow system) is still
+/// `themeMode` from `settings_state.dart`, only the UI moved to the Appearance page.
 class AppearanceSettings {
   const AppearanceSettings({
     this.source = AccentSource.preset,
@@ -35,18 +35,18 @@ class AppearanceSettings {
 
   final AccentSource source;
 
-  /// 最近一次选的预设;切到自定义 / 壁纸再切回来时用。
+  /// The most recently selected preset; used when switching to custom / wallpaper and back.
   final String presetId;
 
-  /// 自定义色(ARGB),守卫之前的原色。
+  /// Custom color (ARGB), the original color before the guard.
   final int customColor;
 
-  /// 当前启用的主题包 ID(内置如 `paper` 或已安装如 `user-xxx`);null 表示默认玻璃主题。
+  /// The currently enabled theme pack ID (built-in such as `paper`, or installed such as `user-xxx`); null means the default glass theme.
   final String? themePackId;
   final bool loaded;
 
-  /// 自定义色的初值:一抹灰调的苔绿(色相 140°),第一次打开时和六套预设
-  /// 都不撞。
+  /// Initial value of the custom color: a gray-toned moss green (hue 140°), on first open with the six presets
+  /// None collide.
   static const defaultCustom = 0xFF5F7A55;
 
   AppearanceSettings copyWith({
@@ -71,8 +71,8 @@ class AppearanceController extends Notifier<AppearanceSettings> {
   static const _customKey = 'appearance.custom_color';
   static const _themePackKey = 'appearance.theme_pack';
 
-  /// 当前配色的浅色主色(ARGB),给原生通知的强调色读
-  /// (`DynamicColorPlugin.kt` 的 `ThemeAccent`)。
+  /// Light primary color of the current palette (ARGB), read as the accent color for native notifications
+  /// (`ThemeAccent` in `DynamicColorPlugin.kt`).
   static const notifyColorKey = 'appearance.notify_color';
 
   late Future<void> _loaded;
@@ -100,7 +100,7 @@ class AppearanceController extends Notifier<AppearanceSettings> {
     }
   }
 
-  /// 存在读完之后:启动后马上改的值不会被晚到的读取盖掉。
+  /// After existence is read: values changed right after startup won't be overwritten by a late read.
   Future<void> _save(AppearanceSettings next, Future<void> Function(SharedPreferences prefs) write) async {
     await _loaded;
     state = next.copyWith(loaded: true);
@@ -118,7 +118,7 @@ class AppearanceController extends Notifier<AppearanceSettings> {
         await p.remove(_themePackKey);
       });
 
-  /// 选中自定义;[color] 给了就同时换颜色(色相条、推荐色)。
+  /// Selected custom; if [color] is provided, also change the color (hue bar, suggested colors).
   Future<void> selectCustom([int? color]) =>
       _save(state.copyWith(source: AccentSource.custom, customColor: color, clearThemePack: true), (p) async {
         await p.setString(_sourceKey, AccentSource.custom.name);
@@ -134,7 +134,7 @@ class AppearanceController extends Notifier<AppearanceSettings> {
     },
   );
 
-  /// 启用或退出主题包(传 null 回到常规玻璃主题)。
+  /// Enable or exit the theme pack (pass null to return to the regular glass theme).
   Future<void> selectThemePack(String? id) => _save(
     state.copyWith(themePackId: id, clearThemePack: id == null),
     (p) async {
@@ -146,20 +146,20 @@ class AppearanceController extends Notifier<AppearanceSettings> {
     },
   );
 
-  /// 关掉跟随壁纸:回到上一次的预设。
+  /// Turn off follow wallpaper: return to the previous preset.
   Future<void> leaveWallpaper() => selectPreset(state.presetId);
 }
 
 final appearanceProvider = NotifierProvider<AppearanceController, AppearanceSettings>(AppearanceController.new);
 
-/// 系统的壁纸取色(Android 12+ 的 `system_accent1_*`)。低版本、取不到时为
-/// null,外观页据此整行不显示「跟随壁纸」。
+/// The system's wallpaper color extraction (Android 12+'s `system_accent1_*`). On older versions, or when unavailable,
+/// null; the appearance page uses this to hide the entire "Follow wallpaper" row.
 class DynamicColorChannel {
   const DynamicColorChannel([this._methods = const MethodChannel('dsh/dynamic_color')]);
 
   final MethodChannel _methods;
 
-  /// 壁纸主色(accent1 的中间调);不支持时 null。
+  /// Wallpaper primary color (mid-tone of accent1); null when unsupported.
   Future<Color?> wallpaperAccent() async {
     try {
       final palette = await _methods.invokeMapMethod<String, Object?>('palette');
@@ -175,15 +175,82 @@ class DynamicColorChannel {
 
 final dynamicColorChannelProvider = Provider<DynamicColorChannel>((ref) => const DynamicColorChannel());
 
-/// 壁纸主色;App 回到前台时重读(用户可能刚换了壁纸)。
+/// Wallpaper dominant color; reread when the app returns to foreground (the user may have just changed the wallpaper).
 final wallpaperAccentProvider = FutureProvider<Color?>((ref) {
   final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
   ref.onDispose(listener.dispose);
   return ref.watch(dynamicColorChannelProvider).wallpaperAccent();
 });
 
-/// 当前生效的主题包(未选择或已卸载时为 null)。
+/// Pure in-memory temporary theme preview override (strictly forbidden to persist to SharedPreferences or the theme library directory).
+class ThemePreviewOverride {
+  const ThemePreviewOverride({
+    required this.pack,
+    this.fonts = const {},
+    this.onDispose,
+  });
+
+  final ThemePack pack;
+  final Map<String, String> fonts;
+  final FutureOr<void> Function()? onDispose;
+}
+
+class ThemePreviewOverrideController extends Notifier<ThemePreviewOverride?> {
+  ThemePreviewOverride? _active;
+
+  @override
+  ThemePreviewOverride? build() {
+    ref.onDispose(() {
+      final current = _active;
+      _active = null;
+      if (current?.onDispose case final dispose?) {
+        unawaited(Future.sync(dispose));
+      }
+    });
+    return null;
+  }
+
+  /// Start a zero-persistence temporary preview; if there's already a previous preview session, automatically release the old session's resources first.
+  void startThemePreview({
+    required ThemePack pack,
+    Map<String, String> fonts = const {},
+    FutureOr<void> Function()? onDispose,
+  }) {
+    final previous = _active;
+    final next = ThemePreviewOverride(
+      pack: pack,
+      fonts: Map.unmodifiable(fonts),
+      onDispose: onDispose,
+    );
+    _active = next;
+    state = next;
+    if (previous?.onDispose case final dispose?) {
+      unawaited(Future.sync(dispose));
+    }
+  }
+
+  /// Exit the temporary preview: immediately restore the original theme and release the temp directory and temp fonts.
+  void clearThemePreview() {
+    final previous = _active;
+    if (previous == null) return;
+    _active = null;
+    state = null;
+    if (previous.onDispose case final dispose?) {
+      unawaited(Future.sync(dispose));
+    }
+  }
+}
+
+/// In-memory temporary theme preview state; when non-null, overrides [activeThemePackProvider] / [activeThemeFontsProvider].
+final themePreviewOverrideProvider =
+    NotifierProvider<ThemePreviewOverrideController, ThemePreviewOverride?>(
+      ThemePreviewOverrideController.new,
+    );
+
+/// The currently active theme pack (temporary preview takes priority; null when unselected or uninstalled).
 final activeThemePackProvider = Provider<ThemePack?>((ref) {
+  final preview = ref.watch(themePreviewOverrideProvider);
+  if (preview != null) return preview.pack;
   final id = ref.watch(appearanceProvider.select((s) => s.themePackId));
   if (id == null || id.isEmpty) return null;
   final builtIn = ThemePack.builtInById(id);
@@ -191,20 +258,24 @@ final activeThemePackProvider = Provider<ThemePack?>((ref) {
   return ref.watch(themePackByIdProvider(id)).value;
 });
 
-/// 当前生效主题包已动态加载的包内字体族映射。
+/// Font family mapping inside the currently active theme package that has been dynamically loaded (temporary preview takes priority).
 final activeThemeFontsProvider = Provider<Map<String, String>>((ref) {
+  final preview = ref.watch(themePreviewOverrideProvider);
+  if (preview != null) return preview.fonts;
   final id = ref.watch(appearanceProvider.select((s) => s.themePackId));
   if (id == null || id.isEmpty || ThemePack.builtInById(id) != null) return const {};
   return ref.watch(themeLoadedFontsProvider(id)).value ?? const {};
 });
 
-/// 当前生效的配色。壁纸色还没读到(或读不到)时先用上一次的预设。
+/// The currently effective color scheme. If the wallpaper color has not been read yet (or cannot be read), use the last preset for now.
+/// Never write the temporary primary color to SharedPreferences during a temporary preview (`appearance.notify_color`).
 final accentProvider = Provider<AppAccent>((ref) {
+  final previewing = ref.watch(themePreviewOverrideProvider) != null;
   final s = ref.watch(appearanceProvider);
   final themePack = ref.watch(activeThemePackProvider);
   if (themePack != null) {
     final packAccent = AppAccent.fromThemePack(themePack);
-    if (s.loaded) unawaited(_publishNotifyColor(packAccent));
+    if (s.loaded && !previewing) unawaited(_publishNotifyColor(packAccent));
     return packAccent;
   }
   final preset = AppAccent.preset(s.presetId);
@@ -216,13 +287,13 @@ final accentProvider = Provider<AppAccent>((ref) {
       null => preset,
     },
   };
-  if (s.loaded) unawaited(_publishNotifyColor(accent));
+  if (s.loaded && !previewing) unawaited(_publishNotifyColor(accent));
   return accent;
 });
 
 int? _published;
 
-/// 原生通知读这个值给小图标着色;只在变了时写。
+/// Native notifications read this value to tint the small icon; write only when it changes.
 Future<void> _publishNotifyColor(AppAccent accent) async {
   final argb = accent.seed.toARGB32();
   if (_published == argb) return;

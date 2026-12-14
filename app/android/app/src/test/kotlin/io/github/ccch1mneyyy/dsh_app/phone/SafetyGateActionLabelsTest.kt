@@ -1,7 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import org.junit.Assert.*
-import org.junit.Test
+package io.giSend Red Packet NowVerification Code Search Historyse Historyayb.ccch1mneyyAdd Money to Red Packetsh_apClaim Red Packetearch Historye and Continueuttonder Historyfirm Deletelete PhototonSend Verification Coderg.junSubmit Ordernd Verification Coden Red Packetelete Search HistoryimpoTransfer org.junit.Test
 
 class SafetyGateActionLabelsTest {
     private class Fixture {

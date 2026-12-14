@@ -1,7 +1,7 @@
-// Native mirror of the official 自动化任务 page (`dsh-client-ui-schedule`):
-// the Host's task catalog with an 全部 / 已开启 / 已结束 filter, 「新建」, and a
-// detail page with the rule, the instruction, 编辑 (name, instruction, run
-// time: `schedule/update`), 立即运行, the run history and delete. A new task
+// Native mirror of the official Automated tasks page (`dsh-client-ui-schedule`):
+// the Host's task catalog with an All / Enabled / Ended filter,  "New", and a
+// detail page with the rule, the instruction, Edit (name, instruction, run
+// time: `schedule/update`), Run now, the run history and delete. A new task
 // is created by its conversation's model (`schedule_create`), from the exact
 // request the editor writes (schedule_editor/).
 
@@ -274,8 +274,10 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
           ),
         ),
       );
-    } catch (_) {
-      if (mounted) _toast(context.l10n.featuresSendFailed);
+    } catch (error) {
+      if (!mounted) return;
+      final unavailable = task.usesTargetProtocol && client.isOptionalEndpointAbsent(error, 'schedule/run');
+      _toast(unavailable ? context.l10n.remoteWorkspaceErrUnsupported : context.l10n.featuresSendFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -305,8 +307,9 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
     if (client == null) return _toast(context.l10n.commonEngineUnreachable);
     Feel.thud();
     setState(() => _busy = true);
+    final task = _current();
     try {
-      final deleted = await client.deleteSchedule(_current());
+      final deleted = await client.deleteSchedule(task);
       ref.invalidate(schedulesProvider);
       if (!mounted) return;
       if (deleted) {
@@ -318,7 +321,14 @@ class _ScheduleDetailPageState extends ConsumerState<ScheduleDetailPage> {
     } catch (e) {
       if (mounted) {
         setState(() => _busy = false);
-        _toast(featureErrorText(context.l10n.featuresDeleteFailed, e));
+        if (task.usesTargetProtocol && client.isOptionalEndpointAbsent(e, 'schedule/edit')) {
+          _toast(context.l10n.remoteWorkspaceErrUnsupported);
+        } else if (e is DshRemoteException && e.code == 'schedule_conflict') {
+          ref.invalidate(schedulesProvider);
+          _toast(context.l10n.featuresScheduleConflict);
+        } else {
+          _toast(featureErrorText(context.l10n.featuresDeleteFailed, e));
+        }
       }
     }
   }

@@ -1,10 +1,11 @@
-// The 对话详情 「文件」 tab — the conversation's deliverables over the workspace
+// The Conversation details "Files"  tab — the conversation's deliverables over the workspace
 // browser (ui/files/, after the official file panel) — and the preview route
 // for one workspace file.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../feel/feel.dart';
 import '../../state/artifacts.dart';
 import '../chat/artifact_preview.dart';
 import '../files/workspace_browser.dart';
@@ -46,7 +47,7 @@ class _WorkspaceFilesTabState extends ConsumerState<WorkspaceFilesTab> with Auto
         if (rel.isEmpty) SliverToBoxAdapter(child: WorkspaceUploadRow(sessionId: widget.sessionId)),
       ],
       builder: (context, slivers, refresh) => RefreshIndicator(
-        onRefresh: refresh,
+        onRefresh: feelRefresh(refresh),
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [

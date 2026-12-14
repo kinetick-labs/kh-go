@@ -1,5 +1,5 @@
-// The drawer's status filters (全部 / 运行中 / 待确认 /
-// 未读) as quiet capsules, and the list's options key.
+// The drawer's status filters (All / Running / Pending confirmation /
+// unread) as quiet capsules, and the list's options key.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +8,7 @@ import '../../../l10n/l10n.dart';
 import '../../../state/drawer_view_state.dart';
 import '../../../state/session_attention_state.dart';
 import '../../common/capsule_chip.dart';
+import '../../common/edge_fade.dart';
 import '../../common/read_list_status.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
@@ -45,34 +46,36 @@ class DrawerFilterBar extends ConsumerWidget {
     // fill (the capsule clears it only in dark mode).
     return Theme(
       data: theme.copyWith(canvasColor: Colors.transparent),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(10, 2, 10, 4),
-        child: Row(
-          children: [
-            for (final (i, f) in DrawerFilter.values.indexed) ...[
-              if (i > 0) const SizedBox(width: gap),
-              Semantics(
-                label: l10n.shellFilterLabel(label(f)),
-                selected: f == filter,
-                excludeSemantics: true,
-                button: true,
-                onTap: () => ref.read(drawerFilterProvider.notifier).set(f),
-                child: CapsuleChoiceChip(
-                  label: label(f),
+      child: HorizontalEdgeFade(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(10, 2, 10, 4),
+          child: Row(
+            children: [
+              for (final (i, f) in DrawerFilter.values.indexed) ...[
+                if (i > 0) const SizedBox(width: gap),
+                Semantics(
+                  label: l10n.shellFilterLabel(label(f)),
                   selected: f == filter,
-                  onSelected: () => ref.read(drawerFilterProvider.notifier).set(f),
+                  excludeSemantics: true,
+                  button: true,
+                  onTap: () => ref.read(drawerFilterProvider.notifier).set(f),
+                  child: CapsuleChoiceChip(
+                    label: label(f),
+                    selected: f == filter,
+                    onSelected: () => ref.read(drawerFilterProvider.notifier).set(f),
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// 「对话列表」 options: a round key at the end of the workspace row, its
+/// 'Conversation list' options: a round key at the end of the workspace row, its
 /// visible circle ending on the 10 line.
 class DrawerViewButton extends StatelessWidget {
   const DrawerViewButton({super.key, required this.onTap});

@@ -113,7 +113,7 @@ void main() {
         .ancestor(of: find.byType(CircularProgressIndicator), matching: find.byType(AnimatedContainer))
         .first;
     _expectEndCaps(tester, _plus(tester), tester.getRect(busy));
-    expect(find.bySemanticsLabel('正在停止'), findsOneWidget);
+    expect(find.bySemanticsLabel('Stopping'), findsOneWidget);
     semantics.dispose();
   });
 
@@ -121,8 +121,8 @@ void main() {
     var stops = 0;
     await _pump(tester, running: true, waiting: true, onStop: () => stops++);
     // The approval card and the header say what waits; the hint is the plain
-    // one, not 「生成中」.
-    expect(tester.widget<TextField>(find.byType(TextField)).decoration!.hintText, '给 DSH 发消息…');
+    // one, not "Generating".
+    expect(tester.widget<TextField>(find.byType(TextField)).decoration!.hintText, 'Message KH Go...');
     final key = find.ancestor(of: find.byIcon(AppIcons.stopGenerating), matching: find.byType(AnimatedContainer)).first;
     final decoration = tester.widget<AnimatedContainer>(key).decoration! as BoxDecoration;
     final colors = Theme.of(tester.element(find.byType(Composer))).colorScheme;
@@ -147,7 +147,7 @@ void main() {
   }
 
   testWidgets('several lines: keys stay at the bottom with the same gaps', (tester) async {
-    await _pump(tester, text: '第一行\n第二行\n第三行');
+    await _pump(tester, text: 'First line\nSecond line\nThird line');
     final capsule = _capsule(tester);
     final plus = _plus(tester);
     final send = _send(tester);
@@ -163,7 +163,7 @@ void main() {
     final one = _capsule(tester);
     final key = _plus(tester);
 
-    input.text = '第一行\n第二行';
+    input.text = 'First line\nSecond line';
     await tester.pump();
     expect(_capsule(tester), one);
     await tester.pump();
@@ -180,7 +180,7 @@ void main() {
     expect(_plus(tester), key);
 
     // Fewer lines: the same way back.
-    input.text = '第一行';
+    input.text = 'First line';
     await tester.pump();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
@@ -195,7 +195,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     final input = await _pump(tester);
     final one = _capsule(tester);
-    input.text = '第一行\n第二行';
+    input.text = 'First line\nSecond line';
     await tester.pump();
     expect(find.byType(AnimatedSize), findsNothing);
     expect(_capsule(tester).height, greaterThan(one.height));
@@ -207,19 +207,19 @@ void main() {
       session: 's1',
       states: {
         's1': ChatState(
-          title: '测试',
+          title: 'Test',
           loading: false,
-          items: [for (var i = 0; i < 30; i++) assistant(i + 1, '第 $i 段回答')],
+          items: [for (var i = 0; i < 30; i++) assistant(i + 1, 'Answer segment $i')],
         ),
       },
     );
     await tester.pumpWidget(testApp(const ChatScreen(), overrides: harness.overrides));
     await pumpFrames(tester);
-    double gap() => tester.getTopLeft(find.byType(Composer)).dy - tester.getBottomLeft(find.text('第 29 段回答')).dy;
+    double gap() => tester.getTopLeft(find.byType(Composer)).dy - tester.getBottomLeft(find.text('Answer segment 29')).dy;
     final resting = gap();
     final top = tester.getTopLeft(find.byType(Composer)).dy;
 
-    tester.widget<TextField>(find.byType(TextField)).controller!.text = '第一行\n第二行';
+    tester.widget<TextField>(find.byType(TextField)).controller!.text = 'First line\nSecond line';
     await tester.pump();
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 16));

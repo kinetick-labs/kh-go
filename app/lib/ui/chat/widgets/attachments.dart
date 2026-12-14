@@ -7,6 +7,7 @@ import '../../../feel/feel.dart';
 import '../../../l10n/l10n.dart';
 import '../../../media/gallery.dart' show imageProviderBytes;
 import '../../../state/attachments.dart';
+import '../../common/edge_fade.dart';
 import '../../common/pressable.dart';
 import '../../shell/page_frame.dart';
 import '../../theme/app_icons.dart';
@@ -17,57 +18,100 @@ import 'plus_panel.dart';
 
 export 'plus_panel.dart' show AttachSource;
 
-/// The ＋ panel's tiles alone: without [files] (DSH Remote stages no files)
+/// The ＋ panel's tiles alone: without [files] (KH Go Remote stages no files)
 /// the two photo ones. The chat page opens the whole panel ([showPlusPanel]).
 Future<AttachSource?> showAttachMenu(BuildContext context, {bool files = true}) async {
   final choice = await showPlusPanel(context, files: files);
   return choice is AttachChoice ? choice.source : null;
 }
 
-/// 40dp round ＋ at the composer's leading edge.
-class AttachButton extends StatelessWidget {
-  const AttachButton({super.key, required this.onPressed});
+/// Tap for attachments. Only the main chat also offers hold-to-expand.
+class AttachButton extends StatefulWidget {
+  const AttachButton({super.key, required this.onPressed, this.onExpand});
 
   final VoidCallback? onPressed;
+  final VoidCallback? onExpand;
+
+  @override
+  State<AttachButton> createState() => _AttachButtonState();
+}
+
+class _AttachButtonState extends State<AttachButton> {
+  bool _armed = false;
+
+  void _cancel() {
+    if (_armed) setState(() => _armed = false);
+  }
+
+  @override
+  void didUpdateWidget(AttachButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.onExpand == null) _armed = false;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final enabled = onPressed != null;
-    // The same key shape as the send key beside it.
+    final expand = widget.onExpand;
+    final canAttach = widget.onPressed != null;
+    final enabled = canAttach || expand != null;
     final keyShape = DshThemeStyle.of(context).keyShape;
-    final fill = scheme.onSurface.withValues(alpha: 0.06);
+    final fill = _armed ? scheme.primaryContainer : scheme.onSurface.withValues(alpha: 0.06);
+    final key = InkResponse(
+      onTap: widget.onPressed == null
+          ? null
+          : () {
+              Feel.tick();
+              widget.onPressed!();
+            },
+      radius: 20,
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: keyShape == null
+            ? BoxDecoration(color: fill, shape: BoxShape.circle)
+            : ShapeDecoration(color: fill, shape: keyShape),
+        child: Icon(
+          _armed ? AppIcons.scrollToTop : AppIcons.add,
+          size: 22,
+          color: _armed ? scheme.onPrimaryContainer : scheme.onSurface.withValues(alpha: canAttach ? 1 : 0.38),
+        ),
+      ),
+    );
     return Semantics(
       button: true,
       enabled: enabled,
       label: l10n.chatAddAttachment,
+      onLongPress: expand,
+      onLongPressHint: expand == null ? null : l10n.viewAppFullscreen,
       child: Tooltip(
         message: l10n.chatAddAttachment,
+        triggerMode: expand == null ? null : TooltipTriggerMode.manual,
         child: Pressable(
           enabled: enabled,
           behavior: HitTestBehavior.translucent,
-          child: InkResponse(
-            onTap: onPressed == null
-                ? null
-                : () {
+          child: expand == null
+              ? key
+              : GestureDetector(
+                  excludeFromSemantics: true,
+                  behavior: HitTestBehavior.opaque,
+                  onLongPressStart: (_) {
                     Feel.tick();
-                    onPressed!();
+                    setState(() => _armed = true);
                   },
-            radius: 20,
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: keyShape == null
-                  ? BoxDecoration(color: fill, shape: BoxShape.circle)
-                  : ShapeDecoration(color: fill, shape: keyShape),
-              child: Icon(
-                AppIcons.add,
-                size: 22,
-                color: enabled ? scheme.onSurface : scheme.onSurface.withValues(alpha: 0.38),
-              ),
-            ),
-          ),
+                  onLongPressMoveUpdate: (details) {
+                    // Allow a little drift, but sliding away disarms this hold for good.
+                    if (details.offsetFromOrigin.distance > 32) _cancel();
+                  },
+                  onLongPressCancel: _cancel,
+                  onLongPressEnd: (_) {
+                    if (!_armed) return;
+                    _cancel();
+                    expand();
+                  },
+                  child: key,
+                ),
         ),
       ),
     );
@@ -82,7 +126,7 @@ class ComposerTray extends StatelessWidget {
   final ValueChanged<DraftAttachment> onRemove;
 
   /// A small label on the tile at the same position (generation mode's
-  /// 首帧 / 尾帧), 6 in from its bottom-left corner.
+  /// first frame / last frame), 6 in from its bottom-left corner.
   final List<Widget?> labels;
 
   static const height = 56 + _overhang;
@@ -94,35 +138,37 @@ class ComposerTray extends StatelessWidget {
     final gallery = _draftGallery(images);
     return SizedBox(
       height: height,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.zero,
-        itemCount: items.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, i) {
-          final a = items[i];
-          final tile = a.isImage
-              ? _Thumb(
-                  size: const Size.square(56),
-                  heroTag: 'draft-${a.id}',
-                  image: MemoryImage(a.bytes),
-                  onTap: () => openAttachmentGallery(context, gallery, initialPage: images.indexOf(a)),
-                )
-              : FileCard(name: a.name, bytes: a.size, height: 56, tinted: true);
-          final label = i < labels.length ? labels[i] : null;
-          return _Removable(
-            onRemove: () => onRemove(a),
-            label: l10n.chatRemoveAttachment(a.name),
-            child: label == null
-                ? tile
-                : Stack(
-                    children: [
-                      tile,
-                      Positioned(left: 6, bottom: 6, child: label),
-                    ],
-                  ),
-          );
-        },
+      child: HorizontalEdgeFade(
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.zero,
+          itemCount: items.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 8),
+          itemBuilder: (context, i) {
+            final a = items[i];
+            final tile = a.isImage
+                ? _Thumb(
+                    size: const Size.square(56),
+                    heroTag: 'draft-${a.id}',
+                    image: MemoryImage(a.bytes),
+                    onTap: () => openAttachmentGallery(context, gallery, initialPage: images.indexOf(a)),
+                  )
+                : FileCard(name: a.name, bytes: a.size, height: 56, tinted: true);
+            final label = i < labels.length ? labels[i] : null;
+            return _Removable(
+              onRemove: () => onRemove(a),
+              label: l10n.chatRemoveAttachment(a.name),
+              child: label == null
+                  ? tile
+                  : Stack(
+                      children: [
+                        tile,
+                        Positioned(left: 6, bottom: 6, child: label),
+                      ],
+                    ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -241,7 +287,7 @@ class _Thumb extends StatelessWidget {
   final double? aspect;
   final VoidCallback? onTap;
 
-  /// 「保存到相册」 / 「分享」 (sent images).
+  ///  "Save to album"  /  "Share"  (sent images).
   final VoidCallback? onLongPress;
 
   @override
@@ -386,7 +432,7 @@ class FileCard extends StatelessWidget {
     final badge = dsh.identity[tint % dsh.identity.length];
     final onBadge = dsh.onIdentity[tint % dsh.onIdentity.length];
     final meta = [if (ext != null) ext.toUpperCase(), if (bytes != null) formatBytes(bytes!)].join(' · ');
-    // 外圆角 16、内边距 8、类型块圆角 8:内外同心(16 − 8)。
+    // Outer radius 16, padding 8, type block radius 8: concentric inside and out (16 − 8).
     return Container(
       height: height,
       constraints: const BoxConstraints(minWidth: 140, maxWidth: 220),

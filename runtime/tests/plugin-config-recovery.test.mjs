@@ -1,5 +1,5 @@
 // Real bridge handler and temporary profile bytes; the editor models the
-// shipped HMR/profile lock and rollback contract. No DSH prefix is executed.
+// shipped HMR/profile lock and rollback contract. No KH Go prefix is executed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

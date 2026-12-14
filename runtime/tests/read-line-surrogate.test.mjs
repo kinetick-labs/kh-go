@@ -11,7 +11,10 @@ const require = createRequire(join(resolve(prefix), 'package.json'));
 const load = name => import(pathToFileURL(require.resolve('@deepseek-ai/' + name)));
 const [{ Context }, { SystemPrompt }, { ToolRuntime }, { LocalFileSystem }, api, native] =
   await Promise.all(['cordis', 'dsh-system-prompt', 'dsh-tools', 'dsh-fs-local',
-    'dsh-tool-fs', 'dsh-tool-executor-native'].map(load));
+    'dsh-tool-fs', 'dsh-tool-registry-native'].map(load));
+const [{ PersistedSessionDataService }, { SessionProjectionRegistry }] = await Promise.all([
+  'dsh-session-data-persisted', 'dsh-session-projection',
+].map(load));
 const marker = '... (line truncated to 2000 chars)';
 
 async function fixture(t, mode, maxBytes = 50 * 1024) {
@@ -22,10 +25,12 @@ async function fixture(t, mode, maxBytes = 50 * 1024) {
     await ctx.fiber.dispose();
     await rm(root, { recursive: true, force: true });
   });
-  await ctx.plugin(SystemPrompt, {});
-  await ctx.plugin(ToolRuntime, {});
-  await ctx.plugin(native);
-  await ctx.plugin(LocalFileSystem, { cwd: root });
+  await ctx.plugin(PersistedSessionDataService).await();
+  await ctx.plugin(SessionProjectionRegistry).await();
+  await ctx.plugin(SystemPrompt, {}).await();
+  await ctx.plugin(ToolRuntime, {}).await();
+  await ctx.plugin(native).await();
+  await ctx.plugin(LocalFileSystem, { cwd: root }).await();
   await ctx.plugin({
     inject: ['tools', 'fs', 'systemPrompt'],
     apply(scope) {
@@ -37,7 +42,7 @@ async function fixture(t, mode, maxBytes = 50 * 1024) {
         readStreamMinSize: mode === 'stream' ? 1 : 10 * 1024 * 1024,
       });
     },
-  });
+  }).await();
   return async (text, args = {}) => {
     await writeFile(path, text, 'utf8');
     const batch = await ctx.tools.execute({
@@ -54,8 +59,8 @@ async function fixture(t, mode, maxBytes = 50 * 1024) {
 for (const mode of ['whole', 'stream']) {
   const cases = [
     ['pair before boundary', 'a'.repeat(1997) + '🙂ab', 'a'.repeat(1997) + '🙂a' + marker],
-    ['pair ends at boundary', 'a'.repeat(1998) + '🙂尾', 'a'.repeat(1998) + '🙂' + marker],
-    ['pair split by boundary', 'a'.repeat(1999) + '🙂尾', 'a'.repeat(1999) + marker],
+    ['pair ends at boundary', 'a'.repeat(1998) + '🙂End', 'a'.repeat(1998) + '🙂' + marker],
+    ['pair split by boundary', 'a'.repeat(1999) + '🙂End', 'a'.repeat(1999) + marker],
     ['pair after boundary', 'a'.repeat(2000) + '🙂', 'a'.repeat(2000) + marker],
     ['exact full pair without truncation', 'a'.repeat(1998) + '🙂', 'a'.repeat(1998) + '🙂'],
     ['ASCII truncated', 'a'.repeat(2001), 'a'.repeat(2000) + marker],
@@ -75,7 +80,7 @@ for (const mode of ['whole', 'stream']) {
   test(`${mode}: offset CRLF EOF and byte cap include unchanged marker`, async t => {
     const expected = 'a'.repeat(1999) + marker;
     const read = await fixture(t, mode, Buffer.byteLength(expected));
-    const result = await read('skip\r\n' + 'a'.repeat(1999) + '🙂尾\r\nnext', { offset: 2 });
+    const result = await read('skip\r\n' + 'a'.repeat(1999) + '🙂tail\r\nnext', { offset: 2 });
     assert.deepEqual(result.meta.lines, [{ number: 2, text: expected }]);
     assert.equal(result.meta.totalLines, 3);
     assert.equal(result.meta.offset, 2);

@@ -1,0 +1,24 @@
+{
+  "name": "local-cost-strip",
+  "version": "1.1.4",
+  "title": {
+    "zh": "Cost",
+    "en": "Cost"
+  },
+  "summary": {
+    "zh": "Shows the per-turn, per-session, today and remaining cost on the status strip after each turn; tap to collapse. A Cost panel holds the four figures plus 7-day and 30-day charts, and can install dsh-cost-meter when it is missing.",
+    "en": "Shows the per-turn, per-session, today and remaining cost on the status strip after each turn; tap to collapse. A Cost panel holds the four figures plus 7-day and 30-day charts, and can install dsh-cost-meter when it is missing."
+  },
+  "category": "usage",
+  "tags": [
+    "quota",
+    "android"
+  ],
+  "keywords": [
+    "cost",
+    "status strip",
+    "balance",
+    "cost statistics"
+  ],
+  "screenshots": []
+}

@@ -23,8 +23,9 @@ import 'support/goal_fakes.dart';
 ChatState _state({List<TodoItem>? todos, GoalProjection? goal, bool running = true}) =>
     ChatState(loading: false, running: running, todos: todos, goal: goal);
 
+/// Every slot together: timeline, todo and goal.
 double _dockHeight(WidgetTester tester) =>
-    tester.getSize(find.byType(DockSlot).first).height + tester.getSize(find.byType(DockSlot).last).height;
+    find.byType(DockSlot).evaluate().fold(0.0, (sum, e) => sum + e.size!.height);
 
 void main() {
   setUpAll(() async {
@@ -35,7 +36,7 @@ void main() {
   group('todo bar', () {
     testWidgets('the count, what is being done, a thin progress line', (tester) async {
       await DockHarness(state: _state(todos: todosRunning)).pump(tester);
-      expect(find.text('3/7 · 正在：跑测试'), findsOneWidget);
+      expect(find.text('3/7 · Doing: running tests'), findsOneWidget);
       final line = tester.widget<DockProgressLine>(find.byType(DockProgressLine));
       expect(line.fraction, closeTo(3 / 7, 1e-9));
       expect(find.byType(TodoDockRow), findsNothing, reason: 'folded');
@@ -44,24 +45,24 @@ void main() {
     testWidgets('a tap opens the checklist in place; another folds it', (tester) async {
       await DockHarness(state: _state(todos: todosRunning)).pump(tester);
       final folded = tester.getRect(find.byType(TodoBar));
-      await tester.tap(find.text('3/7 · 正在：跑测试'));
+      await tester.tap(find.text('3/7 · Doing: running tests'));
       await pumpFrames(tester, 6);
       expect(find.byType(TodoDockRow), findsNWidgets(7));
       final open = tester.getRect(find.byType(TodoBar));
       expect(open.bottom, folded.bottom, reason: 'grows upward');
       expect(open.height, greaterThan(folded.height + 100));
 
-      // Styled like the 进度 tab: done is faded, the current one is bold.
+      // Styled like the Progress tab: done is faded, the current one is bold.
       final theme = Theme.of(tester.element(find.byType(TodoBar)));
       Text row(String text) => tester.widget<Text>(find.text(text));
-      expect(row('给提交加锁').style!.color, isNot(theme.colorScheme.onSurface));
-      expect(row('跑测试').style!.fontWeight, FontWeight.w600);
-      expect(row('整理改动说明').style!.color, theme.colorScheme.onSurface);
+      expect(row('Lock the commit').style!.color, isNot(theme.colorScheme.onSurface));
+      expect(row('Run tests').style!.fontWeight, FontWeight.w600);
+      expect(row('Organize change notes').style!.color, theme.colorScheme.onSurface);
       expect(find.byIcon(AppIcons.success), findsNWidgets(3));
       expect(find.byIcon(AppIcons.inProgress), findsOneWidget);
       expect(find.byIcon(AppIcons.pending), findsNWidgets(3));
 
-      await tester.tap(find.text('3/7 · 正在：跑测试'));
+      await tester.tap(find.text('3/7 · Doing: running tests'));
       await pumpFrames(tester, 6);
       expect(find.byType(TodoDockRow), findsNothing);
       expect(tester.getRect(find.byType(TodoBar)), folded);
@@ -69,16 +70,16 @@ void main() {
 
     testWidgets('a long list scrolls inside the card, the current item in view', (tester) async {
       final long = [
-        for (var i = 0; i < 18; i++) TodoItem('第 ${i + 1} 项', 'completed'),
-        const TodoItem('正在做的这一项', 'in_progress'),
-        for (var i = 0; i < 6; i++) TodoItem('之后的第 ${i + 1} 项', 'pending'),
+        for (var i = 0; i < 18; i++) TodoItem('Item ${i + 1}', 'completed'),
+        const TodoItem('Current item in progress', 'in_progress'),
+        for (var i = 0; i < 6; i++) TodoItem('The ${i + 1}th item after', 'pending'),
       ];
       await DockHarness(state: _state(todos: long)).pump(tester);
       await tester.tap(find.byType(TodoBar));
       await pumpFrames(tester, 6);
       final card = tester.getRect(find.byType(TodoBar));
       expect(card.height, lessThanOrEqualTo(DockMetrics.height + TodoBar.maxList));
-      final current = tester.getRect(find.text('正在做的这一项'));
+      final current = tester.getRect(find.text('Current item in progress'));
       expect(current.top, greaterThan(card.top + DockMetrics.height));
       expect(current.bottom, lessThan(card.bottom));
       final scrollable = find.descendant(of: find.byType(TodoBar), matching: find.byType(Scrollable));
@@ -137,9 +138,9 @@ void main() {
     testWidgets('all done: stays after the turn ends', (tester) async {
       final h = DockHarness(state: _state(todos: todosDone));
       await h.pump(tester);
-      expect(find.text('3/3 · 全部完成'), findsOneWidget);
+      expect(find.text('3/3 · All complete'), findsOneWidget);
       await h.emit(tester, _state(todos: todosDone, running: false));
-      expect(find.text('3/3 · 全部完成'), findsOneWidget);
+      expect(find.text('3/3 · All complete'), findsOneWidget);
       expect(_dockHeight(tester), DockMetrics.height + DockMetrics.gap);
     });
 
@@ -147,7 +148,7 @@ void main() {
       final h = DockHarness(state: _state(todos: todosRunning));
       await h.pump(tester);
       await h.emit(tester, _state(todos: todosRunning, running: false));
-      expect(find.text('3/7 · 下一步：跑测试'), findsOneWidget);
+      expect(find.text('3/7 · Next: run tests'), findsOneWidget);
     });
 
     testWidgets('a new turn clears the list: the bar sinks; a new list rises', (tester) async {
@@ -161,12 +162,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
       final sinking = _dockHeight(tester);
       expect(sinking, inExclusiveRange(0, shown));
-      expect(find.text('3/7 · 正在：跑测试'), findsOneWidget, reason: 'kept while sinking');
+      expect(find.text('3/7 · Doing: running tests'), findsOneWidget, reason: 'kept while sinking');
       await pumpFrames(tester, 4);
       expect(_dockHeight(tester), 0);
 
-      await h.emit(tester, _state(todos: const [TodoItem('读代码', 'in_progress')]));
-      expect(find.text('0/1 · 正在：读代码'), findsOneWidget);
+      await h.emit(tester, _state(todos: const [TodoItem('Read code', 'in_progress')]));
+      expect(find.text('0/1 · Doing: reading code'), findsOneWidget);
       expect(_dockHeight(tester), shown);
     });
 
@@ -186,7 +187,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       await DockHarness(state: _state(todos: todosRunning)).pump(tester);
       expect(tester.getSemantics(find.byType(TodoBar).first), isNot(isNull));
-      expect(find.bySemanticsLabel('待办 3/7，正在：跑测试'), findsOneWidget);
+      expect(find.bySemanticsLabel('Tasks 3/7, current: run tests'), findsOneWidget);
       semantics.dispose();
     });
   });
@@ -196,12 +197,12 @@ void main() {
       await DockHarness(
         state: _state(
           todos: todosRunning,
-          goal: goalOf(objective: '把登录迁到新接口\n然后补齐测试'),
+          goal: goalOf(objective: 'Migrate login to the new API\nThen complete the tests'),
         ),
       ).pump(tester);
-      expect(find.text('目标'), findsOneWidget);
-      expect(find.text('把登录迁到新接口'), findsOneWidget);
-      expect(find.text('已暂停'), findsNothing);
+      expect(find.text('Goal'), findsOneWidget);
+      expect(find.text('Move login to the new API'), findsOneWidget);
+      expect(find.text('Paused'), findsNothing);
       expect(tester.getRect(find.byType(GoalBar)).top, greaterThan(tester.getRect(find.byType(TodoBar)).bottom));
     });
 
@@ -210,19 +211,19 @@ void main() {
         state: _state(goal: goalOf(phase: GoalPhase.paused)),
       );
       await h.pump(tester);
-      expect(find.text('已暂停'), findsOneWidget);
+      expect(find.text('Paused'), findsOneWidget);
       expect(find.byIcon(AppIcons.paused), findsOneWidget);
       await h.emit(
         tester,
         _state(
-          goal: goalOf(revision: 2, phase: GoalPhase.blocked, blocked: '需要你确认数据库'),
+          goal: goalOf(revision: 2, phase: GoalPhase.blocked, blocked: 'You need to confirm the database'),
         ),
       );
-      expect(find.text('受阻'), findsOneWidget);
+      expect(find.text('Blocked'), findsOneWidget);
       expect(find.byIcon(AppIcons.error), findsOneWidget);
     });
 
-    testWidgets('tap → 暂停: the bar says so before the log does', (tester) async {
+    testWidgets('tap → Pause: the bar says so before the log does', (tester) async {
       final goal = goalOf(rounds: 3);
       final backend = FakeGoalBackend(canRead: false)..current = goal;
       final h = DockHarness(
@@ -232,17 +233,17 @@ void main() {
       await h.pump(tester);
       await tester.tap(find.byType(GoalBar));
       await tester.pumpAndSettle();
-      expect(find.text('把登录迁到新接口，并补齐连点测试'), findsNWidgets(2));
-      expect(find.text('进行中 · 第 3 / 256 轮'), findsOneWidget);
-      expect(find.text('编辑目标'), findsOneWidget);
-      expect(find.text('恢复'), findsNothing);
-      await tester.tap(find.text('暂停'));
+      expect(find.text('Migrate login to the new API and complete double-click tests'), findsNWidgets(2));
+      expect(find.text('In progress · round 3 / 256'), findsOneWidget);
+      expect(find.text('Edit goal'), findsOneWidget);
+      expect(find.text('Resume'), findsNothing);
+      await tester.tap(find.text('Pause'));
       await tester.pumpAndSettle();
       expect(backend.calls, ['pause s1 goal-1@1']);
-      expect(find.text('已暂停'), findsOneWidget);
+      expect(find.text('Paused'), findsOneWidget);
     });
 
-    testWidgets('a disarmed goal offers 恢复', (tester) async {
+    testWidgets('a disarmed goal offers Resume', (tester) async {
       final goal = goalOf();
       final backend = FakeGoalBackend()
         ..current = goal
@@ -252,17 +253,17 @@ void main() {
         backend: backend,
       );
       await h.pump(tester);
-      expect(find.text('已暂停'), findsOneWidget);
+      expect(find.text('Paused'), findsOneWidget);
       await tester.tap(find.byType(GoalBar));
       await tester.pumpAndSettle();
-      expect(find.text('暂停'), findsNothing);
-      await tester.tap(find.text('恢复'));
+      expect(find.text('Pause'), findsNothing);
+      await tester.tap(find.text('Resume'));
       await tester.pumpAndSettle();
       expect(backend.calls.last, 'resume s1 goal-1@1');
-      expect(find.text('已暂停'), findsNothing);
+      expect(find.text('Paused'), findsNothing);
     });
 
-    testWidgets('编辑: several lines kept; empty or unchanged cannot be saved', (tester) async {
+    testWidgets('Edit: several lines kept; empty or unchanged cannot be saved', (tester) async {
       final goal = goalOf();
       final backend = FakeGoalBackend(canRead: false)..current = goal;
       await DockHarness(
@@ -271,23 +272,23 @@ void main() {
       ).pump(tester);
       await tester.tap(find.byType(GoalBar));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('编辑目标'));
+      await tester.tap(find.text('Edit goal'));
       await tester.pumpAndSettle();
       final field = find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField));
-      FilledButton save() => tester.widget<FilledButton>(find.widgetWithText(FilledButton, '保存'));
+      FilledButton save() => tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save'));
       expect(save().onPressed, isNull, reason: 'unchanged');
       await tester.enterText(field, '   ');
       await tester.pump();
       expect(save().onPressed, isNull, reason: 'empty');
-      await tester.enterText(field, '只迁移登录\n不动注册');
+      await tester.enterText(field, 'Migrate login only\nLeave registration untouched');
       await tester.pump();
-      await tester.tap(find.text('保存'));
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(backend.calls, ['edit s1 goal-1@1 只迁移登录\n不动注册']);
-      expect(find.text('只迁移登录'), findsOneWidget, reason: 'first line on the bar');
+      expect(backend.calls, ['edit s1 goal-1@1 only migrate login\ndo not touch registration']);
+      expect(find.text('Migrate login only'), findsOneWidget, reason: 'first line on the bar');
     });
 
-    testWidgets('清除 asks first; confirming takes the bar away', (tester) async {
+    testWidgets('Clear asks first; confirming takes the bar away', (tester) async {
       final goal = goalOf();
       final backend = FakeGoalBackend(canRead: false)..current = goal;
       await DockHarness(
@@ -296,19 +297,19 @@ void main() {
       ).pump(tester);
       await tester.tap(find.byType(GoalBar));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('清除目标'));
+      await tester.tap(find.text('Clear goal'));
       await tester.pumpAndSettle();
-      expect(find.text('清除目标？'), findsOneWidget);
-      await tester.tap(find.text('取消'));
+      expect(find.text('Clear goal?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(backend.calls, isEmpty);
       expect(find.byType(GoalBar), findsOneWidget);
 
       await tester.tap(find.byType(GoalBar));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('清除目标'));
+      await tester.tap(find.text('Clear goal'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, '清除'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Clear'));
       await tester.pumpAndSettle();
       expect(backend.calls, ['clear s1 goal-1@1']);
       expect(find.byType(GoalBar), findsNothing);
@@ -328,11 +329,11 @@ void main() {
       ).pump(tester);
       await tester.tap(find.byType(GoalBar));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('暂停'));
+      await tester.tap(find.text('Pause'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('没能暂停：目标刚有变化，再试一次'), findsOneWidget);
-      expect(find.text('已暂停'), findsNothing);
+      expect(find.text('Could not pause: the target just changed; try again'), findsOneWidget);
+      expect(find.text('Paused'), findsNothing);
     });
 
     testWidgets('the sheet closes by itself when the goal goes away', (tester) async {
@@ -341,17 +342,17 @@ void main() {
       await h.pump(tester);
       await tester.tap(find.byType(GoalBar));
       await tester.pumpAndSettle();
-      expect(find.text('编辑目标'), findsOneWidget);
+      expect(find.text('Edit goal'), findsOneWidget);
       h.chat.emit(_state());
       await tester.pumpAndSettle();
-      expect(find.text('编辑目标'), findsNothing);
+      expect(find.text('Edit goal'), findsNothing);
     });
   });
 
   testWidgets('under a todo bar the strip leaves the count out', (tester) async {
     final activity = RunActivity(
       kind: ActivityKind.tool,
-      title: '跑',
+      title: 'run',
       detail: 'flutter test',
       detailIsCode: true,
       todoDone: 3,
@@ -369,11 +370,11 @@ void main() {
         ),
       ),
     );
-    expect(find.text('进度 3/5'), findsOneWidget);
+    expect(find.text('Progress 3/5'), findsOneWidget);
   });
 
   test('goalHeadline: the first non-empty line', () {
-    expect(goalHeadline('\n  迁移登录 \n补测试'), '迁移登录');
-    expect(goalHeadline('一行'), '一行');
+    expect(goalHeadline('\n Migrate login \nAdd tests'), 'Migrate login');
+    expect(goalHeadline('One line'), 'One line');
   });
 }

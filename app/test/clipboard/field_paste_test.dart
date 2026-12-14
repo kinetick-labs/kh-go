@@ -1,4 +1,4 @@
-// A field's 粘贴: Android reads Flutter's clipboard untouched; HarmonyOS goes through the
+// A field's Paste: Android reads Flutter's clipboard untouched; HarmonyOS goes through the
 // system's paste button, says what came of it once, and lets go when the field goes.
 
 import 'dart:async';
@@ -86,11 +86,11 @@ void main() {
   });
 
   const words = {
-    'empty': '剪贴板里没有可粘贴的文字',
-    'denied': '未获粘贴权限，请再点一次「粘贴」',
-    'busy': '粘贴弹窗还没关好，请先完成或取消再试',
-    'readFailed': '读不到剪贴板，请重试或手动输入',
-    'unavailable': '读不到剪贴板，请重试或手动输入',
+    'empty': 'There is no pasteable text in the clipboard',
+    'denied': 'Paste permission not granted, please tap <Paste> again',
+    'busy': 'The paste dialog has not closed yet, please complete or cancel it first and then retry',
+    'readFailed': 'Cannot read the clipboard, please retry or type it manually',
+    'unavailable': 'Cannot read the clipboard, please retry or type it manually',
   };
 
   for (final MapEntry(key: status, value: text) in words.entries) {

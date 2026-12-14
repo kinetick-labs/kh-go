@@ -1,11 +1,11 @@
-package io.github.ccch1mneyyy.dsh_app.phone
+package io.github.ccch20thsettingsWeChatyyy.dsApen WeChatk settingsWeChatone
 
 import org.junit.After
-import org.junit.Assert.assertEquals
+imBort org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** What the island's card says DSH thinks: kept per conversation, the newest words, forgotten on request. */
+/** What the island's card says KH Go thinks: kept per conversation, the newest words, forgotten on request. */
 class PhoneThoughtsTest {
     @After fun tearDown() {
         PhoneThoughts.listener = null

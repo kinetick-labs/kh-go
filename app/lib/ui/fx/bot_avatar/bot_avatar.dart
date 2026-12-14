@@ -18,16 +18,16 @@ export 'bot_avatar_engine.dart' show BotAvatarJump, BotAvatarPose, BotAvatarSim;
 export 'bot_avatar_fur.dart' show FurStyle;
 export 'bot_avatar_types.dart';
 
-/// 机器人头像的配色来源。
+/// Color source for the bot avatar.
 enum BotAvatarPalette {
-  /// 跟主题走：主色相和左右邻近的几个色相，饱和度压低，浅色深色跟主题。
+  /// Follows the theme: the main hue and a few neighboring hues, with reduced saturation; light and dark follow the theme.
   theme,
 
-  /// 作者原版调色板：每种形状自带的颜色（偏鲜艳）。
+  /// The author's original palette: each shape's own color (fairly vivid).
   author,
 }
 
-/// 跟主题走的头像配色：主色相左右五个邻近色调，饱和度压低（同 CallPalette 的做法）。
+/// Theme-following avatar palette: five neighboring hues on either side of the primary hue, with saturation lowered (same approach as CallPalette).
 abstract final class BotAvatarColors {
   static List<Color> tones(ColorScheme scheme, Brightness brightness) {
     final base = HSLColor.fromColor(scheme.primary);
@@ -67,18 +67,18 @@ int _mixed(String s) {
   return h ^ (h >> 16);
 }
 
-/// 动态机器人头像（移植自 Libraries.dev Bot avatars）：毛绒或亮面塑料的身体，
-/// 会看来看去、眨眼、跳一下的脸；状态跟着 agent 的真实状态走。
+/// Animated robot avatar (ported from Libraries.dev Bot avatars): a plush or glossy plastic body,
+/// A face that looks around, blinks, and hops; its state follows the agent's real state.
 ///
-/// 尺寸与开销：
-/// - 布局只占 [size] 见方，画面向四周外扩到 1.5 倍（上方多留一点），跳起和翻转
-///   不会被裁；父级别用 ClipRect 之类把它裁掉。
-/// - 列表里成排的小头像（24–48）走静止帧：画一次缓存成图片，所有同样外观的头像
-///   共享；状态变了、被点了才活过来一会儿，过渡播完又回到静止帧。
-/// - 只有 [live]（默认 working 时）才每帧绘制；一屏同时动的最好只有一两个。
-/// - 毛绒和塑料第一次出现某种形状时要在后台 isolate 烘一次（形体几毫秒，毛绒的绒毛
-///   几十到几百毫秒），烘好之前头像透明，好了淡入；之后同形状共用。
-/// - 系统要求减少动画时只画该状态的静止姿势，不循环、点击也不跳。
+/// Size and cost:
+/// - The layout occupies only a [size] square; the visual extends outward to 1.5x (leaving a bit more above), and jumping and flipping
+///   will not be clipped; parent levels must not clip it with something like ClipRect.
+/// - Rows of small avatars (24–48) in lists use still frames: draw once and cache as an image, so all avatars with the same appearance
+///   shared; only when state changes or it's tapped does it come alive for a while, then return to the still frame after the transition.
+/// - Only [live] (default when working) draws every frame; it's best to have only one or two animating at once on a screen.
+/// - When plush and plastic first appear in a certain shape, they must be baked once in a background isolate (the body takes a few milliseconds; plush fur
+///   tens to hundreds of milliseconds), the avatar is transparent before it's baked, then fades in; afterwards the same shape is shared.
+/// - When the system requests reduced motion, draw only the still pose for that state, no looping, and no jump on tap either.
 class BotAvatar extends StatefulWidget {
   const BotAvatar({
     super.key,
@@ -106,82 +106,82 @@ class BotAvatar extends StatefulWidget {
     this.excludeFromSemantics = false,
   });
 
-  /// 稳定映射的来源（bot / agent / 预设的 id）：同一个 id 永远是同一种形状、同一个
-  /// 色调、同一套眨眼节奏。[type]、[seed] 显式给了就以显式为准。
+  /// Source of stable mapping (bot / agent / preset id): the same id always gets the same shape, the same
+  /// hue and the same blink rhythm. If [type] and [seed] are given explicitly, the explicit values win.
   final String? id;
 
-  /// 身体形状；不给就按 [id] 选，都没有时是 clover。
+  /// Body shape; if absent, chosen by [id]; if neither, it's clover.
   final BotAvatarType? type;
 
-  /// 状态，见 [BotAvatarState] 的映射说明。切换时有过渡，每个 token 都切也没事。
+  /// state; see the mapping notes for [BotAvatarState]. There is a transition when switching, so switching on every token is fine.
   final BotAvatarState state;
 
-  /// 布局边长（逻辑像素）。
+  /// Layout side length (logical pixels).
   final double size;
 
-  /// 材质：fabric（毛绒，作者默认）或 plastic（亮面塑料），以及 crisp/smooth/flat。
+  /// Material: fabric (plush, the author's default) or plastic (glossy plastic), plus crisp/smooth/flat.
   final BotAvatarShading shading;
 
-  /// 不给 [color] 时用哪套配色。
+  /// Which color scheme to use when [color] isn't given.
   final BotAvatarPalette palette;
 
-  /// 身体颜色；给了就不用 [palette]。
+  /// Body color; if provided, [palette] is not used.
   final Color? color;
 
-  /// 脸的颜色；默认深色，深色身体上用浅色。
+  /// Face color; defaults to dark, use a light color on a dark body.
   final Color? ink;
 
-  /// 只有眼睛，或者加一张会随状态变的嘴；默认按形状。
+  /// Only eyes, or add a mouth that changes with state; default based on shape.
   final BotAvatarFace? face;
 
-  /// 作者的亮度 / 饱和度（饱和度 1.5 以上会更艳），默认按配色来源：主题配色不加工，
-  /// 作者配色用形状自带的值。
+  /// The author's brightness / saturation (above 1.5 saturation is more vivid), default by color source: theme colors are left unprocessed,
+  /// Author colors use the shape's built-in values.
   final double? brightness;
   final double? saturation;
 
-  /// 0–1，错开眨眼和张望的节奏；默认由 [id]（或实例）算出。
+  /// 0–1, offsets the blinking and gazing rhythms; by default computed from [id] (or the instance).
   final double? seed;
 
-  /// 动画速度倍数。
+  /// Animation speed multiplier.
   final double speed;
 
-  /// 冻结成该状态的静止姿势（离线 agent 可以用 sleeping 或 idle + paused）。
+  /// Freezes into that state's still pose (an offline agent can use sleeping, or idle + paused).
   final bool paused;
 
-  /// 是否每帧动起来；null 时 working 才动，其余状态画静止帧（点一下、换状态时会
-  /// 临时动起来）。
+  /// Whether to animate every frame; when null, only working animates, other states draw a still frame (when tapped or state changes, it will
+  /// temporarily animate).
   final bool? live;
 
-  /// 点一下跳起来转一圈。
+  /// Tap to jump up and spin once.
   final bool interactive;
 
-  /// idle 时左右转头的幅度，0–2。
+  /// How much the head turns left/right when idle, 0–2.
   final double turn;
 
-  /// 转圈时的拖尾，0 关（作者默认关）、1 开。
+  /// Trailing tail while spinning; 0 off (author default), 1 on.
   final double whirl;
 
-  /// 跳跃参数（作者的 Jump 一组）。
+  /// Jump parameters (the author's Jump group).
   final BotAvatarJump jump;
 
-  /// 毛绒的样式（作者的 fur* 一组）。
+  /// Fluffy style (the author's fur* group).
   final FurStyle fur;
 
-  /// 读屏文字；默认作者的「Clover bot, idle」这种。名字和状态已经写在旁边时，
-  /// 设 [excludeFromSemantics]。
+  /// Screen reader text; by default the author's "Clover bot, idle"  style. When the name and status are already written beside it,
+  /// Sets [excludeFromSemantics].
   final String? semanticLabel;
   final bool excludeFromSemantics;
 
   /// Drops cached master images. Mounted avatars own separate handles.
   static void clearStillCache() => _StillCache.clear();
 
-  /// 按 id 选形状（稳定）。
+  /// Select shape by id (stable).
   static BotAvatarType typeFor(String id) => BotAvatarType.values[_mixed(id) % BotAvatarType.values.length];
 
-  /// 按 id 算眨眼节奏的种子，0–1（作者从 React id 算的同一种哈希）。
+  /// Seed for the blink rhythm computed from the id, 0–1 (the same kind of hash the author computes from the React id).
   static double seedFor(String id) => (_fnv(id) % 1000) / 1000;
 
-  /// 按 id 在主题色调里选一个（稳定）。
+  /// Pick one from the theme tones by id (stable).
   static int toneFor(String id) => (_mixed(id) ~/ BotAvatarType.values.length) % 5;
 
   @override

@@ -13,7 +13,7 @@ const phoneStorageRoot = '/sdcard';
 /// Home of the engine's user on the phone.
 String get localHome => LocalPaths.home;
 
-/// [path] for display: the phone's storage as 「手机存储」, the home folder as
+/// [path] for display: the phone's storage as "Phone storage", the home folder as
 /// `~` (the engine's `/root` on the phone, [home] elsewhere when known).
 String displayPath(String path, {required bool local, String? home}) {
   if (local) {
@@ -60,10 +60,10 @@ String workspaceErrorText(Object error, {String? fallback}) {
       WorkspaceErrors.invalidPath => appL10n.remoteWorkspaceErrInvalidPath,
       WorkspaceErrors.notFound => appL10n.remoteWorkspaceErrNotFound,
       WorkspaceErrors.unreadable => appL10n.remoteDirectoryErrUnreadable,
-      WorkspaceErrors.exists => appL10n.remoteDirectoryErrExists,
-      WorkspaceErrors.createFailed => appL10n.remoteDirectoryErrCreate,
+      WorkspaceErrors.exists || 'ALREADY_EXISTS' => appL10n.remoteDirectoryErrExists,
+      WorkspaceErrors.createFailed || 'DIRECTORY_CREATE_FAILED' => appL10n.remoteDirectoryErrCreate,
       WorkspaceErrors.pickerUnavailable => appL10n.remoteDirectoryErrUnavailable,
-      'METHOD_NOT_ALLOWED' || 'gateway/method-not-found' => appL10n.remoteWorkspaceErrUnsupported,
+      'gateway/method-not-found' => appL10n.remoteWorkspaceErrUnsupported,
       _ => fallback ?? appL10n.commonFailedTryAgain,
     };
   }

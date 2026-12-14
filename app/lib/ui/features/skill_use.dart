@@ -1,4 +1,4 @@
-// 技能 › 「在对话里用」 and 「新对话里用」. As in the official client, a skill is
+// Skills › "Use in chat" and "Use in new chat". As in the official client, a skill is
 // applied by its literal `/name` in the message (see state/composer_insert.dart),
 // so both buttons put `/name ` into a composer and go back to the chat; nothing
 // is sent.
@@ -26,9 +26,9 @@ enum SkillUse {
   fresh,
 }
 
-/// The skill sheet's footer: 「新对话里用」 (outlined) beside 「在对话里用」
+/// The skill sheet's footer:  "Use in new chat"  (outlined) beside "Use in chat" 
 /// (the one primary), at equal width and height. A subagent's conversation
-/// takes no `/name` of its own, so there only 「新对话里用」 is offered.
+/// takes no `/name` of its own, so there only "Use in new chat" is offered.
 class SkillUseActions extends ConsumerWidget {
   const SkillUseActions({super.key, required this.skill, required this.sessionId});
 
@@ -111,12 +111,12 @@ void useSkill(BuildContext context, {required SkillInfo skill, required String s
       .request(ComposerInsert.skill(skill.name, sessionId: use == SkillUse.here ? sessionId : null));
 }
 
-/// The workspace 「新对话里用」 must switch to, or null to start where a new
+/// The workspace "Use in new chat"  must switch to, or null to start where a new
 /// conversation starts now.
 ///
 /// A skill from a workspace's own folder (`.dsh/skills` under it) only exists
 /// in conversations of that workspace: when [sessionId] belongs to one, the
-/// skill's `SKILL.md` lies inside it and [selected] is another (or 全部), the
+/// skill's `SKILL.md` lies inside it and [selected] is another (or All), the
 /// answer is that workspace. Skills from `~/.dsh` or a plugin work anywhere.
 String? skillWorkspaceSwitch({
   required SkillInfo skill,

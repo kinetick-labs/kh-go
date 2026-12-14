@@ -1,8 +1,8 @@
-// 界面: which home the app opens to (原生 / 网页), the native start page,
-// then everything about the
+// Interface: Compact mode (which parts of the app show), which home the app opens to
+// (Native / Web), the native start page, then everything about the
 // web app — opening it once, its phone layout, and the display and sending
 // preferences the official General settings keep on the host's engine (only
-// the web app reads them; they were 通用设置).
+// the web app reads them; they were General Settings).
 
 import 'dart:async';
 
@@ -16,6 +16,7 @@ import '../../state/app_mode_state.dart';
 import '../../state/engine_settings_state.dart';
 import '../../state/quick_panel_state.dart';
 import '../../state/settings_state.dart';
+import '../../state/slim_mode_state.dart';
 import '../../state/table_tint_state.dart';
 import '../../state/ui_mode_state.dart';
 import '../engine_settings/namespace_copy.dart';
@@ -28,6 +29,7 @@ import '../theme/theme.dart';
 import '../web/dsh_web_launcher.dart';
 import 'quick_panel_items_sheet.dart';
 import 'settings_widgets.dart';
+import 'slim_mode_section.dart';
 
 SchemaFieldSpec _field(String ns, String key) => SchemaFieldSpec(ns, [key], copy: copyOf(ns, [key]));
 
@@ -54,23 +56,31 @@ class InterfacePage extends ConsumerWidget {
     final engine = ref.watch(engineSettingsProvider).value;
     final quickPanel = ref.watch(quickPanelProvider);
     final startup = ref.watch(appModeProvider.select((s) => s.startup));
+    final modes = ref.watch(slimModeProvider.select((s) => s.modes));
     final os = ref.watch(operatingSystemProvider);
     final sounds = os != 'ohos';
     return AppPage.list(
       title: l10n.hubSettingsInterface,
       children: [
-        SettingsSection(
-          title: l10n.modeSheetTitle,
-          children: [
-            SettingsSegmentTile<AppMode>(
-              key: const ValueKey('interface-startup-mode'),
-              title: l10n.modeStartup,
-              segments: [for (final m in AppMode.values) PillSegment(m, appModeShortLabel(l10n, m))],
-              selected: startup,
-              onChanged: (m) => unawaited(ref.read(appModeProvider.notifier).setStartup(m)),
-            ),
-          ],
-        ),
+        const SlimModeSection(),
+        // Nothing to choose with Companions and Tavern both put away.
+        if (modes.length > 1)
+          SettingsSection(
+            title: l10n.modeSheetTitle,
+            children: [
+              SettingsSegmentTile<AppMode>(
+                key: const ValueKey('interface-startup-mode'),
+                title: l10n.modeStartup,
+                segments: [for (final m in modes) PillSegment(m, appModeShortLabel(l10n, m))],
+                selected: modes.contains(startup) ? startup : AppMode.work,
+                // Work stands in for a mode put away: tapping it makes it the choice.
+                onReselect: modes.contains(startup)
+                    ? null
+                    : (m) => unawaited(ref.read(appModeProvider.notifier).setStartup(m)),
+                onChanged: (m) => unawaited(ref.read(appModeProvider.notifier).setStartup(m)),
+              ),
+            ],
+          ),
         SettingsSection(
           title: l10n.hubInterfaceHome,
           spot: Spots.uiMode,
@@ -109,7 +119,7 @@ class InterfacePage extends ConsumerWidget {
           children: [
             SettingsTile(
               spot: Spots.openWeb,
-              // The active host's DSH Web; in 网页模式 it is the home underneath.
+              // The active host's KH Go Web; in Web mode it is the home underneath.
               onTap: () => mode == UiMode.web
                   ? Navigator.of(context, rootNavigator: true).popUntil((route) => route.isFirst)
                   : openDshWeb(context, ref),
@@ -148,11 +158,15 @@ class InterfacePage extends ConsumerWidget {
                   if (v) Feel.haptic(Haptic.on);
                 },
               ),
-              SettingsSwitchTile(
-                spot: Spots.feelStreamHaptics,
-                subtitle: l10n.feelStreamHapticsHint,
-                value: feel.haptics && feel.streamHaptics,
-                onChanged: feel.haptics ? (v) => unawaited(Feel.set(feel.copyWith(streamHaptics: v))) : null,
+              // A rotor motor plays none of the faint, quick beats: say why the row is off.
+              ValueListenableBuilder<bool>(
+                valueListenable: Feel.fineMotor,
+                builder: (context, fine, _) => SettingsSwitchTile(
+                  spot: Spots.feelStreamHaptics,
+                  subtitle: fine ? l10n.feelStreamHapticsHint : l10n.feelStreamHapticsCoarse,
+                  value: feel.haptics && feel.streamHaptics && fine,
+                  onChanged: feel.haptics && fine ? (v) => unawaited(Feel.set(feel.copyWith(streamHaptics: v))) : null,
+                ),
               ),
               // HarmonyOS has no player for them yet.
               if (sounds) ...[
@@ -218,7 +232,7 @@ class InterfacePage extends ConsumerWidget {
                     TableTint.fill => l10n.hubTableTintFillHint,
                     TableTint.none => l10n.hubTableTintNoneHint,
                   },
-                  // 一眼看出这一档长什么样：缩略图和正文表格同一套配色。
+                  // See at a glance what this tier looks like: the thumbnail and body table share the same color scheme.
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -246,13 +260,18 @@ class InterfacePage extends ConsumerWidget {
                 _field('ui-settings', 'enabled'),
                 _field('ui-chat', 'transcriptView'),
                 _field('ui-chat', 'collapseTiming'),
+                _field('ui-chat', 'foldedReplies'),
                 _field('ui-chat', 'performanceUsage'),
               ],
             ),
             SchemaFormSection(
               title: l10n.engineGeneralWebSending,
               footer: l10n.engineGeneralWebOnlyHint,
-              fields: [_field('ui-conversation', 'busyEnter'), _field('ui-chat', 'linkOpening')],
+              fields: [
+                _field('ui-conversation', 'busyEnter'),
+                _field('ui-chat', 'linkOpening'),
+                _field('ui-conversation', 'maxConcurrentFileUploads'),
+              ],
             ),
           ], settings: engine),
       ],
@@ -260,8 +279,8 @@ class InterfacePage extends ConsumerWidget {
   }
 }
 
-/// 表格底色每档的迷你示意：两列三行，表头一档、隔行一档，和正文表格
-/// 用同一套颜色，深浅主题都对得上。
+/// Mini previews of each table background level: two columns, three rows, header one level, alternating rows one level, matching the body table
+/// Uses the same color set, matching both light and dark themes.
 class _TableTintPreview extends StatelessWidget {
   const _TableTintPreview({required this.tint, required this.selected});
 
@@ -308,7 +327,7 @@ class _TableTintPainter extends CustomPainter {
     final row = size.height / 3;
     final outline = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(5));
 
-    // 填充和网格都裁进圆角里，和修好之后的正文表格一个规矩。
+    // Both the fill and grid are clipped to the rounded corners, following the same rule as the fixed body table.
     canvas.save();
     canvas.clipRRect(outline);
     final fill = Paint();

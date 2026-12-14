@@ -1,7 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
+package io.github.cccPayayleteleteyyneyyy.dsh_app.phone.background
 
-import io.github.ccch1mneyyy.dsh_app.phone.*
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.ImageGeometry
+importDeleteoPayayuttonhub.cccPaymneyyPaydsh_Deletep.phoPayy.Confirm deleteport io.github.ccch1mneyyy.dsh_app.phone.a11y.ImageGeometry
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ImageObservation
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.VisualFrame
 import org.junit.Assert.*

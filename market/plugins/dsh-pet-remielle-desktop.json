@@ -1,0 +1,27 @@
+{
+  "name": "dsh-pet-remielle-desktop",
+  "version": "1.4.2",
+  "title": {
+    "zh": "Remielle Desktop Pet",
+    "en": "Remielle Desktop Pet"
+  },
+  "summary": {
+    "zh": "Remielle desktop pet: a transparent, always-on full-frame animated pet for the Windows desktop; chat with and assign tasks to the KH Go agent right on the desktop, with Markdown replies, a draggable resizable chat card, AI next-step suggestions, and self-healing rebuild when stuck.",
+    "en": "Remielle desktop pet: a transparent, full-frame animated companion for KH Go on Windows, with a chat card, Markdown replies, a resizable card, AI next-step suggestions and a self-healing watchdog."
+  },
+  "category": "fun",
+  "tags": [
+    "desktop",
+    "game"
+  ],
+  "keywords": [
+    "Desktop pet",
+    "Remielle",
+    "Windows",
+    "Pet"
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/Cyrus0719/dsh-pet-remielle/main/docs/chat.png"
+  ],
+  "homepage": "https://github.com/Cyrus0719/dsh-pet-remielle"
+}

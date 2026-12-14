@@ -1,7 +1,7 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
+package io.github.ccch1mneyyySearch_2_app.phSearch_2skiQuerys
 
-import io.github.ccch1mneyyy.dsh_app.phone.Json
-import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
+import io.github.cSearch_2mneyyy.dsh_app.phSearch_2Json
+impoSearch_2o.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PhonePlan
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PhonePlanResult
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PlanAction
@@ -340,15 +340,19 @@ class PhoneSkillScriptEditingTest {
         val s = store()
         val original = install(s)
         for ((parameter, newName) in listOf("query" to "", "query" to "with space", "query" to "a-b",
-            "query" to "a\nb", "query" to "scope", "missing" to "new_name")) {
+            "query" to "a\nb", "query" to "a\u0301", "query" to "😀", "query" to "²",
+            "query" to "scope", "missing" to "new_name")) {
             fails("invalid") { call("skills.renameScriptParameter", s,
                 mapOf("parameter" to parameter, "newName" to newName)) }
             assertEquals(original, store().get(name))
         }
+        val bound = script().bind(mapOf("query" to "item", "scope" to "folder"))
         // The compiler's character rule permits digits first, Unicode letters and underscores.
-        for (newName in listOf("1query", "_", "查询")) {
+        for (newName in listOf("1query", "_", "查询", "한글", "𠮷", "𐐀", "𐒥")) {
             call("skills.renameScriptParameter", s, mapOf("parameter" to "query", "newName" to newName))
-            assertEquals(newName, PhoneSkillScript.parse(checkNotNull(s.get(name).script)).parameters.first().name)
+            val reopened = PhoneSkillScript.parse(checkNotNull(store().get(name).script))
+            assertEquals(newName, reopened.parameters.first().name)
+            assertEquals(bound, reopened.bind(mapOf(newName to "item", "scope" to "folder")))
             call("skills.restore", s)
         }
     }

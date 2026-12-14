@@ -1,4 +1,4 @@
-// 「翻译」 in the expanded thinking view: offered only with the translation
+//  "Translate"  in the expanded thinking view: offered only with the translation
 // bundle on and reasoning outside Chinese; the translation replaces the text
 // in place with a toggle back; failures keep the original with a retry.
 // Goldens: `flutter test --update-goldens test/agents/thinking_translate_test.dart`.
@@ -30,11 +30,11 @@ const _limits = CotTranslationLimits(
 );
 
 const _translations = {
-  _lastParagraph: '最后再用一个例子验证。',
-  'The user wants double taps on the login button to send one request.': '用户希望连点登录按钮时只发出一次请求。',
+  _lastParagraph: 'Finally, verify with one more example.',
+  'The user wants double taps on the login button to send one request.': 'The user wants only one request to be sent when the login button is tapped repeatedly.',
   'I should disable the button while the request is in flight, then '
           're-enable it when the response arrives.':
-      '我应该在请求进行中禁用按钮，收到响应后再恢复。',
+      'I should disable the button while the request is in progress and restore it after receiving the response.',
 };
 
 class _Translator {
@@ -75,7 +75,7 @@ Widget _app(
 );
 
 Future<void> _expand(WidgetTester tester) async {
-  await tester.tap(find.text('思考'));
+  await tester.tap(find.text('Thinking'));
   await pumpFrames(tester, 6);
 }
 
@@ -85,12 +85,12 @@ Future<void> _translateAndFoldWhileStreaming(WidgetTester tester, _Translator tr
   await tester.tap(find.byType(ThinkingLabel));
   await pumpFrames(tester);
   expect(translator.asked, isEmpty);
-  await tester.tap(find.text('翻译'));
+  await tester.tap(find.text('Translate'));
   await pumpFrames(tester);
   expect(translator.asked, hasLength(1));
   await tester.tap(find.byType(ThinkingLabel));
   await pumpFrames(tester);
-  expect(find.text('查看原文'), findsNothing);
+  expect(find.text('View original'), findsNothing);
 }
 
 void main() {
@@ -100,28 +100,28 @@ void main() {
     final translator = _Translator();
     await tester.pumpWidget(_app(_english, translator: translator));
     await pumpFrames(tester, 2);
-    expect(find.text('翻译'), findsNothing);
+    expect(find.text('Translate'), findsNothing);
     await _expand(tester);
-    expect(find.text('翻译'), findsOneWidget);
-    await tester.tap(find.text('翻译'));
+    expect(find.text('Translate'), findsOneWidget);
+    await tester.tap(find.text('Translate'));
     await pumpFrames(tester, 4);
     expect(translator.asked.map((a) => a.$2), ['s1', 's1']);
     expect(translator.asked.map((a) => a.$3).toSet(), {'zh'});
-    expect(find.textContaining('只发出一次请求'), findsOneWidget);
-    expect(find.text('查看原文'), findsOneWidget);
-    await tester.tap(find.text('查看原文'));
+    expect(find.textContaining('Send the request only once'), findsOneWidget);
+    expect(find.text('View original'), findsOneWidget);
+    await tester.tap(find.text('View original'));
     await pumpFrames(tester, 2);
     expect(find.textContaining('double taps'), findsOneWidget);
-    expect(find.text('查看译文'), findsOneWidget);
-    await tester.tap(find.text('查看译文'));
+    expect(find.text('View translation'), findsOneWidget);
+    await tester.tap(find.text('View translation'));
     await pumpFrames(tester, 2);
-    expect(find.textContaining('只发出一次请求'), findsOneWidget);
+    expect(find.textContaining('Send the request only once'), findsOneWidget);
 
     // Collapse and reopen: the translation is still there, nothing re-sent.
-    await tester.tap(find.text('思考'));
+    await tester.tap(find.text('Thinking'));
     await pumpFrames(tester, 6);
     await _expand(tester);
-    expect(find.textContaining('只发出一次请求'), findsOneWidget);
+    expect(find.textContaining('Send the request only once'), findsOneWidget);
     expect(translator.asked, hasLength(2));
   });
 
@@ -153,7 +153,7 @@ void main() {
   }
 
   testWidgets('a language change while folded discards the previous translation before catching up', (tester) async {
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     final translator = _Translator();
     await _translateAndFoldWhileStreaming(tester, translator);
     AppLocale.use(AppLocale.en);
@@ -170,19 +170,19 @@ void main() {
     await pumpFrames(tester, 2);
     await _expand(tester);
     expect(find.textContaining('double taps'), findsOneWidget);
-    expect(find.text('翻译'), findsNothing);
+    expect(find.text('Translate'), findsNothing);
 
-    await tester.pumpWidget(_app('先确认按钮在请求期间是否禁用。\n\n再补一个连点测试。'));
+    await tester.pumpWidget(_app('First confirm whether the button is disabled during the request.\n\nThen add a double-tap test.'));
     await pumpFrames(tester, 2);
     await _expand(tester);
-    expect(find.text('翻译'), findsNothing);
+    expect(find.text('Translate'), findsNothing);
   });
 
   testWidgets('in the English interface, auto translates Chinese reasoning into English', (tester) async {
     AppLocale.use(AppLocale.en);
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     final translator = _Translator();
-    await tester.pumpWidget(_app('先确认按钮在请求期间是否禁用。', translator: translator));
+    await tester.pumpWidget(_app('First confirm whether the button is disabled during the request.', translator: translator));
     await pumpFrames(tester, 2);
     await tester.tap(find.text('Thinking'));
     await pumpFrames(tester, 6);
@@ -192,32 +192,32 @@ void main() {
   });
 
   testWidgets('switching the interface language drops the translation until asked again', (tester) async {
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     final translator = _Translator();
     await tester.pumpWidget(_app(_english, translator: translator));
     await pumpFrames(tester, 2);
     await _expand(tester);
-    await tester.tap(find.text('翻译'));
+    await tester.tap(find.text('Translate'));
     await pumpFrames(tester, 4);
-    expect(find.textContaining('只发出一次请求'), findsOneWidget);
+    expect(find.textContaining('Send the request only once'), findsOneWidget);
     expect(translator.asked, hasLength(2));
 
     AppLocale.use(AppLocale.en);
     await tester.pumpWidget(_app(_english, translator: translator));
     await pumpFrames(tester, 2);
-    expect(find.textContaining('只发出一次请求'), findsNothing);
+    expect(find.textContaining('Send the request only once'), findsNothing);
     expect(find.textContaining('double taps'), findsOneWidget);
     // English reasoning in the English interface: nothing to translate.
     expect(find.text('Translate'), findsNothing);
     expect(translator.asked, hasLength(2));
 
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     await tester.pumpWidget(_app(_english, translator: translator));
     await pumpFrames(tester, 2);
-    expect(find.textContaining('只发出一次请求'), findsNothing);
-    await tester.tap(find.text('翻译'));
+    expect(find.textContaining('Send the request only once'), findsNothing);
+    await tester.tap(find.text('Translate'));
     await pumpFrames(tester, 4);
-    expect(find.textContaining('只发出一次请求'), findsOneWidget);
+    expect(find.textContaining('Send the request only once'), findsOneWidget);
     expect(translator.asked, hasLength(4));
   });
 
@@ -226,24 +226,24 @@ void main() {
     await tester.pumpWidget(_app(_english, translator: translator));
     await pumpFrames(tester, 2);
     await _expand(tester);
-    await tester.tap(find.text('翻译'));
+    await tester.tap(find.text('Translate'));
     await pumpFrames(tester, 4);
-    expect(find.text('翻译暂不可用'), findsOneWidget);
+    expect(find.text('Translation temporarily unavailable'), findsOneWidget);
     expect(find.textContaining('double taps'), findsOneWidget);
     translator.fail = false;
-    await tester.tap(find.text('重试'));
+    await tester.tap(find.text('Retry'));
     await pumpFrames(tester, 4);
-    expect(find.text('翻译暂不可用'), findsNothing);
-    expect(find.textContaining('只发出一次请求'), findsOneWidget);
+    expect(find.text('Translation temporarily unavailable'), findsNothing);
+    expect(find.textContaining('Send the request only once'), findsOneWidget);
   });
 
   testWidgets('the chip: equal insets, icon and label centred', (tester) async {
     await tester.pumpWidget(_app(_english));
     await pumpFrames(tester, 2);
     await _expand(tester);
-    final chip = tester.getRect(find.ancestor(of: find.text('翻译'), matching: find.byType(Container)).first);
+    final chip = tester.getRect(find.ancestor(of: find.text('Translate'), matching: find.byType(Container)).first);
     final icon = tester.getRect(find.byIcon(AppIcons.translate));
-    final label = tester.getRect(find.text('翻译'));
+    final label = tester.getRect(find.text('Translate'));
     expect(icon.left - chip.left, closeTo(10, 0.01));
     expect(chip.right - label.right, closeTo(10, 0.01));
     expect(icon.center.dy, closeTo(chip.center.dy, 0.5));
@@ -260,7 +260,7 @@ void main() {
       await tester.pumpWidget(_app(_english, brightness: brightness));
       await pumpFrames(tester, 2);
       await _expand(tester);
-      await tester.tap(find.text('翻译'));
+      await tester.tap(find.text('Translate'));
       await pumpFrames(tester, 4);
       await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/thinking_translated_$mode.png'));
     });

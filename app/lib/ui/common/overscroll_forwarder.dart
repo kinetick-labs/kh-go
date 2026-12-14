@@ -5,12 +5,12 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart';
 
-/// 嵌套纵向滚动的"到头让路"。
+/// "yield at the end" for nested vertical scrolling.
 ///
-/// 工具输出井、代码块、diff 内部各有自己的纵向滚动区。内层滚动件会抢先赢下
-/// 手势竞技场,手指按在内层上拖,外层消息列表永远接不到这次拖动 —— 哪怕内层
-/// 已经滚到了头。包上这一层:内层到边后继续拖,未被消费的增量
-/// (OverscrollNotification)直接转交给最近的外层 Scrollable(聊天列表)。
+/// The tool output well, code blocks, and diffs each have their own vertical scroll area. The inner scrollable wins the
+/// gesture arena first; when a finger drags on the inner layer, the outer message list never receives that drag—even if the inner layer
+/// Already scrolled to the end. Wrap this layer: after the inner layer reaches the edge, keep dragging; the unconsumed delta
+/// (OverscrollNotification) is forwarded directly to the nearest outer Scrollable (chat list).
 class OverscrollForwarder extends StatelessWidget {
   const OverscrollForwarder({super.key, required this.child});
 
@@ -18,12 +18,12 @@ class OverscrollForwarder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 这个 context 在内层 Scrollable **之上**,所以找到的是外层列表。
+    // This context is **above** the inner Scrollable, so it finds the outer list.
     final outer = Scrollable.maybeOf(context);
     if (outer == null) return child;
     return NotificationListener<OverscrollNotification>(
       onNotification: (notification) {
-        // 只接管纵向:代码块的横向到边增量不能拿去竖着晃消息列表。
+        // Only handles the vertical axis: horizontal edge deltas from code blocks must not be used to bounce the message list vertically.
         if (notification.metrics.axis != Axis.vertical) return false;
         final position = outer.position;
         final target = (position.pixels + notification.overscroll).clamp(

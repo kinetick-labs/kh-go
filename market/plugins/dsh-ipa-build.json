@@ -1,0 +1,25 @@
+{
+  "name": "dsh-ipa-build",
+  "version": "1.4.4",
+  "title": {
+    "zh": "Build IPA",
+    "en": "Build IPA"
+  },
+  "summary": {
+    "zh": "Build.ipa from iOS source: bundles the iPhoneOS SDK and zsign; packing, bundle-id retagging, and resigning are all supported on Windows / Linux / macOS; Swift source is converted to Objective-C first where possible before compilation, and any parts that cannot be converted are listed one by one in the build output notes; the environment is set up by the plugin itself.",
+    "en": "Build.ipa from iOS source: bundles the iPhoneOS SDK and zsign, supports packing, bundle-id retagging and resigning on Windows, Linux and macOS. Swift sources are converted to Objective-C where conversion is faithful; anything that cannot be reproduced is reported explicitly. No manual toolchain setup."
+  },
+  "category": "tools",
+  "tags": [
+    "dev"
+  ],
+  "keywords": [
+    "iOS",
+    "IPA",
+    "zsign",
+    "resigning",
+    "packaging"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/3783485207-cmd/dsh-ipa-build"
+}

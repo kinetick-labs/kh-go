@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import org.junit.Assert.*
+package io.github.ccch1mneyyy.Search locationapp.phonInput fieldimporInput fieldrg.junit.Assert.*
 import org.junit.Test
 
 class SearchInputFactsTest {

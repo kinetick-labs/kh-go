@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
-
-import io.github.ccch1mneyyy.dsh_app.phone.Json
+package io.github.ccch1mneyyy.dSearcharch_app.SearchoneSearcharchearchilSearcharchSearchearchmport io.SearchSearchearchb.ccch1mneyyySearcharchsh_aSearch.phone.Json
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.OpenTarget
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PhonePlanParser

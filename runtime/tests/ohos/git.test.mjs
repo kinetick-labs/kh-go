@@ -20,12 +20,12 @@ const git = require('isomorphic-git');
 const nodeRequire = createRequire(join(resolve(process.env.DSH_TEST_PREFIX ?? process.cwd()), 'package.json'));
 const providerPath = nodeRequire.resolve('@deepseek-ai/dsh-workspace-changes');
 const source = await readFile(providerPath, 'utf8');
-assert.equal(createHash('sha256').update(source).digest('hex'), '0640af53762c8b2ebbdc5c38412fcd75badfe36edef12875d8d87969415f04ed');
+assert.equal(createHash('sha256').update(source).digest('hex'), 'b4e25fc33a75b3d022f85422a9943a774340e8f7a5e3a236514231320d44dba9');
 const providerFixture = await mkdtemp(join(tmpdir(), 'dsh-owned-git-provider-'));
 await symlinkFixture(resolve(dirname(providerPath), '../../..'), join(providerFixture, 'node_modules'), 'dir');
 const sibling = join(providerFixture, 'index.mjs');
 after(() => rm(providerFixture, { recursive: true, force: true }));
-await writeFile(sibling, source + '\nexport { locateGitWorkspace, snapshotTree, diffTrees, treeBlob, blobText, gitlinkPaths, ignoredPaths, TurnRecorder, workspaceTemporaryRoot };\n', { flag: 'wx' });
+await writeFile(sibling, source + '\nexport { locateGitWorkspace, snapshotTree, diffTrees, treeBlob, blobText, gitlinkPaths, ignoredPaths, TurnRecorder };\n', { flag: 'wx' });
 let provider;
 provider = await import(pathToFileURL(sibling));
 
@@ -49,7 +49,7 @@ function native(key, args, options) {
   assert(Object.hasOwn(oracle.results, key), `missing native oracle ${key}`);
   return oracle.results[key];
 }
-const fixedEnv = { GIT_AUTHOR_NAME: '测试作者', GIT_AUTHOR_EMAIL: 'test@example.invalid', GIT_COMMITTER_NAME: '测试作者',
+const fixedEnv = { GIT_AUTHOR_NAME: 'Test author', GIT_AUTHOR_EMAIL: 'test@example.invalid', GIT_COMMITTER_NAME: 'Test author',
   GIT_COMMITTER_EMAIL: 'test@example.invalid', GIT_AUTHOR_DATE: '1700000000 +0000', GIT_COMMITTER_DATE: '1700000000 +0000' };
 async function fixture(t, fn, options = {}) {
   const f = await ownedFixture(t, options);
@@ -93,7 +93,7 @@ async function seed(f) {
   await writeFile(join(f.dir, 'tracked.txt'), 'base\nline\n');
   await writeFile(join(f.dir, 'delete.txt'), 'removed\n');
   await writeFile(join(f.dir, 'rename.txt'), 'one\ntwo\nthree\nfour\n');
-  await writeFile(join(f.dir, '原名.txt'), 'exact rename\n');
+  await writeFile(join(f.dir, 'original.txt'), 'exact rename\n');
   await writeFile(join(f.dir, '.gitignore'), '*.log\n');
   await writeFile(join(f.dir, 'kept.log'), 'tracked despite ignore\n');
   await f.run(['add', '--all']); await f.run(['add', '--force', 'kept.log']); await f.run(['commit', '-m', 'fixture']);
@@ -101,21 +101,21 @@ async function seed(f) {
 
 test('common init/status/add/commit/log/diff/branch/checkout execute with restricted FS and Unicode paths', async t => fixture(t, async f => {
   await f.run(['init', '-b', 'main']);
-  await f.run(['config', 'user.name', '用户']); await f.run(['config', 'user.email', 'user@example.invalid']);
-  await writeFile(join(f.dir, '中文.txt'), 'one\ntwo\n');
-  assert.equal((await f.run(['status', '--porcelain', '-z'])).stdout, '?? 中文.txt\0');
-  await f.run(['add', '中文.txt']); await f.run(['commit', '-m', 'first']);
+  await f.run(['config', 'user.name', 'User']); await f.run(['config', 'user.email', 'user@example.invalid']);
+  await writeFile(join(f.dir, 'Chinese.txt'), 'one\ntwo\n');
+  assert.equal((await f.run(['status', '--porcelain', '-z'])).stdout, '?? Chinese.txt\0');
+  await f.run(['add', 'Chinese.txt']); await f.run(['commit', '-m', 'first']);
   assert.equal((await f.run(['status', '--porcelain'])).stdout, '');
   const original = (await f.run(['rev-parse', 'HEAD'])).stdout;
   await f.run(['branch', 'topic']); await f.run(['checkout', 'topic']);
-  await writeFile(join(f.dir, '中文.txt'), 'one\nthree\n');
+  await writeFile(join(f.dir, 'Chinese.txt'), 'one\nthree\n');
   assert.equal((await f.run(['diff', '--numstat', '-z'])).stdout,
     native('common-diff', ['diff', '--numstat', '-z'], { cwd: f.dir }));
   assert.equal((await f.run(['status', '--porcelain', '-z'])).stdout,
     native('common-status', ['status', '--porcelain', '-z'], { cwd: f.dir }));
   await f.run(['add', '--all']); await f.run(['commit', '-m', 'second']);
   assert.match((await f.run(['log', '--oneline', '-n', '2'])).stdout, /second\n[0-9a-f]{7} first\n$/);
-  await f.run(['checkout', 'main']); assert.equal(await readFile(join(f.dir, '中文.txt'), 'utf8'), 'one\ntwo\n');
+  await f.run(['checkout', 'main']); assert.equal(await readFile(join(f.dir, 'Chinese.txt'), 'utf8'), 'one\ntwo\n');
   assert.equal((await f.run(['rev-parse', 'HEAD'])).stdout, original);
   assert.equal((await executeGit(['add', '*.missing'], f.ctx)).exitCode, 127);
   assert.equal((await executeGit(['add', 'missing-file'], f.ctx)).exitCode, 128);
@@ -135,8 +135,8 @@ test('real provider snapshots match native tree OIDs and numstat, preserve all u
   await rm(join(f.dir, 'delete.txt'));
   await rename(join(f.dir, 'rename.txt'), join(f.dir, 'renamed.txt'));
   await writeFile(join(f.dir, 'renamed.txt'), 'one\ntwo\nthree\nchanged\n');
-  await rename(join(f.dir, '原名.txt'), join(f.dir, '新名.txt'));
-  await writeFile(join(f.dir, '中文\t含制表\n换行.txt'), 'added\n');
+  await rename(join(f.dir, 'original.txt'), join(f.dir, 'newname.txt'));
+  await writeFile(join(f.dir, 'Chinese\twith tab\nnewline.txt'), 'added\n');
   await writeFile(join(f.dir, 'new.bin'), Buffer.from([1, 0, 255, 2]));
   await writeFile(join(f.dir, 'kept.log'), 'tracked still\n');
   await chmod(join(f.dir, 'tracked.txt'), 0o755);
@@ -150,12 +150,12 @@ test('real provider snapshots match native tree OIDs and numstat, preserve all u
   assert.equal(result.exitCode, 0, result.stderr);
   assert.equal(result.stdout, native('snapshot-numstat', ['diff-tree', '-r', '-M', '-z', '--numstat', before, after], { cwd: f.dir, env: ws.env }));
   const entries = await provider.diffTrees(f.runner, ws, before, after, signal);
-  assert(entries.some(entry => entry.oldPath === '原名.txt' && entry.path === '新名.txt'));
+  assert(entries.some(entry => entry.oldPath === 'original.txt' && entry.path === 'newname.txt'));
   assert(entries.some(entry => entry.oldPath === 'rename.txt' && entry.path === 'renamed.txt'));
   assert(entries.some(entry => entry.path === 'new.bin' && entry.binary));
-  assert(entries.some(entry => entry.path === '中文\t含制表\n换行.txt'));
+  assert(entries.some(entry => entry.path === 'Chinese\twith tab\nnewline.txt'));
   assert(!entries.some(entry => entry.path === 'ignored.log'));
-  const blob = await provider.treeBlob(f.runner, ws, after, '中文\t含制表\n换行.txt', signal);
+  const blob = await provider.treeBlob(f.runner, ws, after, 'Chinese\twith tab\nnewline.txt', signal);
   assert.equal(blob.size, 6);
   assert.equal(await provider.blobText(f.runner, ws, blob.oid, 6, signal), 'added\n');
   assert.deepEqual(await provider.ignoredPaths(f.runner, ws, ['ignored.log', 'kept.log', 'tracked.txt'], signal), new Set(['ignored.log']));
@@ -219,12 +219,12 @@ test('real TurnRecorder reports an external edit without file-tool capture fallb
   try {
     recorder.start(1); await recorder.settled();
     assert(recorder.state.baseline?.tree, JSON.stringify(warnings));
-    await writeFile(join(f.dir, '仅快照可见.txt'), 'external edit\n');
+    await writeFile(join(f.dir, 'Visible only in snapshot.txt'), 'external edit\n');
     recorder.observe({ data: { turn: 1 }, seq: 10 }); await recorder.stopping(1);
     assert.equal(warnings.length, 0, warnings.join('\n'));
     const event = events.find(event => event.type === 'workspace/changes'); assert(event);
     const summary = recorder.summary(event.seq); assert(summary.snapshot);
-    const index = summary.files.findIndex(file => file.path === '仅快照可见.txt'); assert(index >= 0);
+    const index = summary.files.findIndex(file => file.path === 'Visible only in snapshot.txt'); assert(index >= 0);
     const diff = await recorder.diff(event.seq, index, new AbortController().signal);
     assert.equal(diff.kind, 'text'); assert(diff.hunks.some(hunk => hunk.lines.includes('+external edit')));
     assert.deepEqual(await hashes(join(f.dir, '.git')), original);
@@ -260,26 +260,6 @@ test('cancellation during add cannot publish a partly staged user index', async 
   assert.equal(writes, 1);
   assert.deepEqual(await readFile(join(f.dir, '.git/index')), original);
 }));
-
-test('workspace temporaryRoot is gated; missing OHOS private root fails explicitly', () => {
-  const platform = Object.getOwnPropertyDescriptor(process, 'platform'), sim = process.env.DSH_GO_OHOS_SIM;
-  const key = Symbol.for('dsh.go.ohos.sim'), marker = Object.getOwnPropertyDescriptor(globalThis, key);
-  try {
-    delete globalThis[key];
-    process.env.DSH_GO_OHOS_SIM = '1';
-    for (const target of ['linux', 'android']) {
-      Object.defineProperty(process, 'platform', { ...platform, value: target });
-      assert.equal(typeof provider.workspaceTemporaryRoot({ subprocess: {} }), 'string');
-    }
-    Object.defineProperty(process, 'platform', { ...platform, value: 'openharmony' });
-    assert.throws(() => provider.workspaceTemporaryRoot({ subprocess: {} }), /private temporaryRoot/);
-    assert.equal(provider.workspaceTemporaryRoot({ subprocess: { temporaryRoot: '/private/granted' } }), '/private/granted');
-  } finally {
-    Object.defineProperty(process, 'platform', platform);
-    if (marker) Object.defineProperty(globalThis, key, marker); else delete globalThis[key];
-    if (sim === undefined) delete process.env.DSH_GO_OHOS_SIM; else process.env.DSH_GO_OHOS_SIM = sim;
-  }
-});
 
 async function allOids(dir) {
   const root = join(dir, '.git/objects'), result = [];

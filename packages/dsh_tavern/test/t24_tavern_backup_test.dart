@@ -65,14 +65,14 @@ void main() {
 
   test('snapshot keeps originals, opaque bytes, reports and empty directories', () async {
     final payload = <String, List<int>>{
-      'settings.json': utf8.encode('{"version":1,"settings":{},"globalVariables":{"x":"值"}}'),
+      'settings.json': utf8.encode('{"version":1,"settings":{},"globalVariables":{"x":"value"}}'),
       'regex-library.json': utf8.encode('{"version":1,"scripts":[]}'),
       'personas/index.json': utf8.encode('{"version":1,"personas":[]}'),
       'lorebooks/book.json': utf8.encode('{"entries":{}}'),
-      'characters/card/card.json': utf8.encode('{"name":"中文角色"}'),
+      'characters/card/card.json': utf8.encode('{"name":"Chinese character"}'),
       'characters/card/library.json': utf8.encode('{"version":1}'),
       'characters/card/import-report.json': utf8.encode('{"version":1,"unknown":"keep"}'),
-      'characters/card/original.json': [0xef, 0xbb, 0xbf, ...utf8.encode('{ "name" : "原文" }\n')],
+      'characters/card/original.json': [0xef, 0xbb, 0xbf, ...utf8.encode('{ "name": "Original text" }\n')],
       'characters/card/resources/custom.writing': [0, 255, 1, 254, 13, 10],
       'characters/card/resources/nested/card.json.writing': [11, 12],
       'characters/card/resources/character-index/raw.json': utf8.encode('{"unknown":true}'),
@@ -408,13 +408,15 @@ void main() {
     expect(await _restoreArtifacts(workspace), isEmpty);
   });
 
-  test('empty directories survive the ZIP and restore round trip', () async {
+  test('empty files and directories survive the ZIP and restore round trip', () async {
     await Directory('${root.path}/themes/empty').create(recursive: true);
+    await _write(root, 'themes/no-overrides.txt', []);
     await _save(root, output);
     final other = Directory('${workspace.path}/other');
     await restoreTavernBackup(output, other, validateStaging: (_, _) async {});
     expect(await Directory('${other.path}/themes/empty').exists(), true);
     expect(await Directory('${other.path}/themes/empty').list().isEmpty, true);
+    expect(await File('${other.path}/themes/no-overrides.txt').readAsBytes(), isEmpty);
   });
 
   test('validation failure preserves the old root and the input archive', () async {
@@ -676,7 +678,7 @@ void main() {
     final source = jsonEncode({
       'version': 1,
       'personas': [
-        {'id': 'inside', 'name': '内部', 'avatarPath': avatarPath, 'unknown': avatarPath},
+        {'id': 'inside', 'name': 'Internal', 'avatarPath': avatarPath, 'unknown': avatarPath},
         {'id': 'outside', 'avatarPath': externalPath},
         {'id': 'missing', 'avatarPath': missingPath},
         {'id': 'relative', 'avatarPath': 'personas/avatars/face.bin'},

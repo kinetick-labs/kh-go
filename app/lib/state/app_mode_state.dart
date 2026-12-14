@@ -1,11 +1,11 @@
-// 模式: what the app is for right now — 工作 (the DSH chat, in either 界面),
-// 伙伴 (the companion room) or 酒馆 (role play, docs/design/roleplay.md).
-// 工作 is the home; the other two are full pages over it, so everything the
+// Mode: what the app is for right now — Work (the KH Go chat, in either interface),
+// Companion (the companion room) or Tavern (role play, docs/design/roleplay.md).
+// Work is the home; the other two are full pages over it, so everything the
 // home keeps running (links, shares, updates, notifications) keeps running.
 //
 // [AppModeState.startup] is kept: the next launch opens straight into that
-// mode (lib/ui/modes/mode_switch.dart). Not to be confused with 界面
-// (ui_mode_state.dart), which picks how 工作 is drawn.
+// mode (lib/ui/modes/mode_switch.dart). Not to be confused with Interface
+// (ui_mode_state.dart), which picks how Work is drawn.
 
 import 'dart:async';
 
@@ -37,7 +37,7 @@ class AppModeController extends Notifier<AppModeState> {
       final prefs = await SharedPreferences.getInstance();
       startup = AppMode.values.asNameMap()[prefs.getString(key)] ?? AppMode.work;
     } catch (_) {
-      // No preferences backend (tests) or an unreadable store: 工作.
+      // No preferences backend (tests) or an unreadable store: work.
     }
     // A choice made while reading back wins over the stored value.
     if (!state.loaded) state = AppModeState(startup: startup, loaded: true);

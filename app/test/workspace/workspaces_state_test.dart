@@ -133,18 +133,18 @@ void main() {
       await _settle();
       expect([for (final w in container.read(workspacesProvider).workspaces) w.title], ['site', 'app']);
 
-      await notifier.rename(app.workspaceId, '应用');
+      await notifier.rename(app.workspaceId, 'App');
       await _settle();
-      expect(container.read(workspacesProvider).byId(app.workspaceId)!.title, '应用');
+      expect(container.read(workspacesProvider).byId(app.workspaceId)!.title, 'App');
       await expectLater(
-        notifier.rename(site.workspaceId, '应用'),
+        notifier.rename(site.workspaceId, 'App'),
         throwsA(isA<DshRemoteException>().having((e) => e.code, 'code', WorkspaceErrors.nameConflict)),
       );
 
       final prefs = container.read(workspacePrefsProvider.notifier);
       await prefs.select(app.workspaceId);
       await prefs.setPinned(app.workspaceId, true);
-      await prefs.setGroup(app.workspaceId, '工作');
+      await prefs.setGroup(app.workspaceId, 'Work');
       expect(container.read(selectedWorkspaceProvider)?.workspaceId, app.workspaceId);
 
       await notifier.remove(app.workspaceId);
@@ -203,6 +203,57 @@ void main() {
       expect(container.read(workspacesProvider).workspaces.single.sessionIds, hasLength(1));
     });
 
+    test('a Host default gone with its plugin (#3685) starts the chat in the offered preset', () async {
+      final host = FakeWorkspaceHost()
+        ..presets = [
+          {'id': 'standard'},
+          {'id': 'broken', 'broken': 'missing plugin'},
+          {'id': 'minimal'},
+        ]
+        ..defaultPreset = 'ops-ptc';
+      final client = DshClient.withCarrier(host);
+      final fallbacks = <(String?, String)>[];
+      final created = await createSessionInWorkspace(
+        client,
+        null,
+        cwd: '/root/workspace',
+        onPresetFallback: (missing, used) => fallbacks.add((missing, used)),
+      );
+      expect(created.sessionId, isNotEmpty);
+      expect(
+        [for (final a in host.argsOf('session/create')) a['request']],
+        [
+          {'cwd': '/root/workspace'},
+          {'cwd': '/root/workspace', 'agentPreset': 'standard'},
+        ],
+      );
+      expect(fallbacks, [('ops-ptc', 'standard')]);
+
+      // No default at all: the same, with nothing to name as missing.
+      host.defaultPreset = null;
+      await createSessionInWorkspace(
+        client,
+        null,
+        cwd: '/root/workspace',
+        onPresetFallback: (missing, used) => fallbacks.add((missing, used)),
+      );
+      expect(fallbacks.last, (null, 'standard'));
+      host.defaultPreset = 'ops-ptc';
+
+      // A preset that loads is asked for by name and never retried; with
+      // nothing left that loads, the Host's own error stands.
+      host.calls.clear();
+      await createSessionInWorkspace(client, null, cwd: '/root/workspace', agentPreset: 'minimal');
+      expect(host.argsOf('session/create'), hasLength(1));
+      host.presets = [
+        {'id': 'broken', 'broken': 'missing plugin'},
+      ];
+      await expectLater(
+        createSessionInWorkspace(client, null, cwd: '/root/workspace'),
+        throwsA(isA<DshRemoteException>().having((e) => e.code, 'code', 'agent-preset/not-found')),
+      );
+    });
+
     test('a workspace removed meanwhile falls back to the default folder', () async {
       final host = FakeWorkspaceHost();
       final client = DshClient.withCarrier(host);
@@ -225,7 +276,7 @@ void main() {
       expect(await prefs.selection(), isNull);
       await prefs.select('ws-1');
       await prefs.setPinned('ws-2', true);
-      await prefs.setGroup('ws-1', ' 工作 ');
+      await prefs.setGroup('ws-1', ' Work ');
       for (final f in ['/a', '/b', '/c', '/d', '/a', '/e']) {
         await prefs.remember(f);
       }
@@ -233,20 +284,20 @@ void main() {
       expect(jsonDecode(stored!), {
         'selected': 'ws-1',
         'pinned': ['ws-2'],
-        'groups': {'ws-1': '工作'},
+        'groups': {'ws-1': 'Work'},
         'recent': ['/e', '/a', '/d', '/c'],
       });
 
       container = containerFor(host);
       expect(await container.read(workspacePrefsProvider.notifier).selection(), 'ws-1');
-      expect(container.read(workspacePrefsProvider).groups, {'ws-1': '工作'});
+      expect(container.read(workspacePrefsProvider).groups, {'ws-1': 'Work'});
     });
 
     test('sections: pinned, then groups in list order, then the rest', () {
       final ws = [_w('1', 'a'), _w('2', 'b'), _w('3', 'c'), _w('4', 'd'), _w('5', 'e')];
-      const prefs = WorkspacePrefs(loaded: true, pinned: ['4'], groups: {'3': '个人', '1': '工作', '5': '工作', '4': '工作'});
+      const prefs = WorkspacePrefs(loaded: true, pinned: ['4'], groups: {'3': 'Personal', '1': 'Work', '5': 'Work', '4': 'Work'});
       final sections = workspaceSections(ws, prefs);
-      expect([for (final s in sections) s.title], ['置顶', '工作', '个人', '其他']);
+      expect([for (final s in sections) s.title], ['Pin', 'Work', 'Personal', 'Other']);
       expect([for (final s in sections) s.items.map((w) => w.title).join()], ['d', 'ae', 'c', 'b']);
       // No pins or groups: one untitled block.
       final plain = workspaceSections(ws, const WorkspacePrefs(loaded: true));
@@ -258,13 +309,13 @@ void main() {
   group('text', () {
     test('titles: stored, the first-use default, else the folder', () {
       expect(workspaceTitle(_w('1', 'dsh-app')), 'dsh-app');
-      expect(workspaceTitle(_w('1', 'default-workspace')), '默认工作区');
+      expect(workspaceTitle(_w('1', 'default-workspace')), 'Default workspace');
       expect(workspaceTitle(_w('1', '', path: '/srv/site')), 'site');
     });
 
     test('paths: phone storage, home, elsewhere', () {
-      expect(displayPath('/sdcard', local: true), '手机存储');
-      expect(displayPath('/sdcard/Documents/notes', local: true), '手机存储/Documents/notes');
+      expect(displayPath('/sdcard', local: true), 'Phone storage');
+      expect(displayPath('/sdcard/Documents/notes', local: true), 'Phone Storage/Documents/notes');
       expect(displayPath('/root', local: true), '~');
       expect(displayPath('/root/workspace', local: true), '~/workspace');
       expect(displayPath('/rootfs', local: true), '/rootfs');
@@ -276,10 +327,10 @@ void main() {
       expect(folderNameProblem(''), isNotNull);
       expect(folderNameProblem('a/b'), isNotNull);
       expect(folderNameProblem('..'), isNotNull);
-      expect(folderNameProblem('新项目'), isNull);
+      expect(folderNameProblem('New project'), isNull);
     });
 
-    test('breadcrumbs start at 手机存储 / 主目录 / 根目录', () {
+    test('breadcrumbs start at Phone storage / Home / Root', () {
       DirectoryLevel level(String path, {String home = '/root'}) {
         var at = '';
         return DirectoryLevel(
@@ -293,18 +344,20 @@ void main() {
         );
       }
 
-      expect([for (final c in displayCrumbs(level('/sdcard/Download'), local: true)) c.label], ['手机存储', 'Download']);
-      expect([for (final c in displayCrumbs(level('/root/code'), local: true)) c.label], ['主目录', 'code']);
-      expect([for (final c in displayCrumbs(level('/srv/www'), local: true)) c.label], ['根目录', 'srv', 'www']);
-      expect([for (final c in displayCrumbs(level('/sdcard/x'), local: false)) c.label], ['根目录', 'sdcard', 'x']);
-      expect(levelTitle(level('/root'), local: true), '主目录');
+      expect([for (final c in displayCrumbs(level('/sdcard/Download'), local: true)) c.label], ['Phone storage', 'Download']);
+      expect([for (final c in displayCrumbs(level('/root/code'), local: true)) c.label], ['Home directory', 'code']);
+      expect([for (final c in displayCrumbs(level('/srv/www'), local: true)) c.label], ['Root directory', 'srv', 'www']);
+      expect([for (final c in displayCrumbs(level('/sdcard/x'), local: false)) c.label], ['Root directory', 'sdcard', 'x']);
+      expect(levelTitle(level('/root'), local: true), 'Home directory');
     });
 
     test('errors are one short line', () {
-      expect(workspaceErrorText(const DshRemoteException(WorkspaceErrors.nameConflict, 'x')), '已有同名的工作区');
-      expect(workspaceErrorText(const DshRemoteException(WorkspaceErrors.exists, 'x')), '已经有同名的文件夹');
-      expect(workspaceErrorText(const DshTransportException('down')), '没能连上引擎');
-      expect(workspaceErrorText(StateError('x'), fallback: '没能添加工作区'), '没能添加工作区');
+      expect(workspaceErrorText(const DshRemoteException(WorkspaceErrors.nameConflict, 'x')), 'A workspace with the same name already exists');
+      expect(workspaceErrorText(const DshRemoteException(WorkspaceErrors.exists, 'x')), 'A folder with the same name already exists');
+      expect(workspaceErrorText(const DshRemoteException('ALREADY_EXISTS', 'x')), 'A folder with the same name already exists');
+      expect(workspaceErrorText(const DshRemoteException('DIRECTORY_CREATE_FAILED', 'x')), 'Could not create folder');
+      expect(workspaceErrorText(const DshTransportException('down')), 'Failed to connect to engine');
+      expect(workspaceErrorText(StateError('x'), fallback: 'Could not add workspace'), 'Could not add workspace');
     });
   });
 

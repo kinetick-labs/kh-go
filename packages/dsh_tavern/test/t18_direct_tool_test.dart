@@ -137,7 +137,7 @@ void main() {
     final raw = _valid()
       ..['prefetch'] = <Object?>[
         <String, Object?>{'kind': 'worldInfo', 'bookId': ' Book ', 'uid': ' 007 '},
-        <String, Object?>{'kind': 'memory', 'id': '记忆'},
+        <String, Object?>{'kind': 'memory', 'id': 'Memory'},
         <String, Object?>{'kind': 'worldInfo', 'bookId': ' Book ', 'uid': ' 007 '},
       ];
     final result = DirectOutput.parse(raw);
@@ -330,7 +330,7 @@ void main() {
   });
 
   test('input mutations and every returned collection are detached from the stored output', () {
-    final raw = _valid()..['beat'] = 'Alice走开。余下不动。';
+    final raw = _valid()..['beat'] = 'Alice walks away. The rest stays unchanged.';
     final result = DirectOutput.parse(raw, personaName: 'Alice');
     final expected = result.toJson();
     raw['notes'] = 'changed';
@@ -347,14 +347,14 @@ void main() {
     result.issues.clear();
     expect(result.toJson(), expected);
     expect(result.notes, 'private notes');
-    expect(result.beat, '余下不动。');
+    expect(result.beat, 'The rest stays unchanged.');
     expect(result.issues.single['offset'], 0);
   });
 
   test('notes suggestions events and retained beat text preserve literal macro syntax', () {
     final raw = _valid();
     raw['notes'] = '{{setvar::secret::1}}\r\n隐藏';
-    raw['beat'] = '风声{{getvar::secret}}。';
+    raw['beat'] = 'The sound of wind {{getvar::secret}}.';
     _suggestion(raw)['text'] = '{{incvar::counter}}';
     _suggestion(raw)['risk'] = '{{random::a::b}}';
     _event(raw)['data'] = '{"macro":"{{setglobalvar::x::1}}"}';
@@ -364,9 +364,9 @@ void main() {
   });
 
   test('fixed action prefixes remove only the named persona sentence', () {
-    for (final action in ['走', '说', '决定', '拿', '转身', '点头', '摇头', '回答', '问', '推', '冲', '握', '选择', '同意', '拒绝']) {
-      final result = sanitizeDirectorBeat('林$action了。风继续吹。', '林');
-      expect(result.text, '风继续吹。', reason: action);
+    for (final action in ['Walk', 'Say', 'Decide', 'Take', 'Turn around', 'Nod', 'Shake head', 'Answer', 'Ask', 'Push', 'Rush', 'Hold', 'Choose', 'Agree', 'Refuse']) {
+      final result = sanitizeDirectorBeat('林$action了。风继续吹。', 'Lin');
+      expect(result.text, 'The wind keeps blowing.', reason: action);
       expect(result.issues.single['offset'], 0);
       expect(result.issues.single['end'], '林$action了。'.length);
     }
@@ -381,21 +381,21 @@ void main() {
   });
 
   test('longer names ordinary prefixes and noninitial quoted mentions remain unchanged', () {
-    const latin = 'Alice2 走开。风中有人说：“Alice 决定留下。”';
+    const latin = 'Alice2 walks away. Someone in the wind says: ’Alice decides to stay.’';
     expect(sanitizeDirectorBeat(latin, 'Alice').text, latin);
-    const chinese = '林场安静。林子里传来声音。旁人提到林走过这里。';
-    final result = sanitizeDirectorBeat(chinese, '林');
+    const chinese = 'The forest farm is quiet. A sound comes from the woods. Bystanders mention that Lin walked past here.';
+    final result = sanitizeDirectorBeat(chinese, 'Lin');
     expect(result.text, chinese);
     expect(result.issues, isEmpty);
   });
 
   test('regex metacharacters and sentence punctuation in a persona name are literal', () {
     const name = 'A.[x]+?';
-    const original = 'A.[x]+?决定向前。旁人提到 A.[x]+?。';
+    const original = 'A.[x]+? decides to move forward. Bystanders mention A.[x]+?.';
     final result = sanitizeDirectorBeat(original, name);
-    expect(result.text, '旁人提到 A.[x]+?。');
-    expect(result.issues.single['end'], 'A.[x]+?决定向前。'.length);
-    expect(sanitizeDirectorBeat('AAAx 决定。', name).text, 'AAAx 决定。');
+    expect(result.text, 'Bystanders mention A.[x]+?.');
+    expect(result.issues.single['end'], 'A.[x]+? decides to move forward.'.length);
+    expect(sanitizeDirectorBeat('AAAx decides.', name).text, 'AAAx decides.');
   });
 
   test('mixed sentence endings and line separators preserve all unrelated bytes', () {
@@ -403,12 +403,12 @@ void main() {
     final result = sanitizeDirectorBeat(original, 'A');
     expect(result.text, 'Keep!Stay？\r\n\u2028\u2029Tail  ');
     expect(result.issues, hasLength(4));
-    expect(sanitizeDirectorBeat('A选择没有终止标点', 'A').text, '');
+    expect(sanitizeDirectorBeat('A chooses with no terminal punctuation', 'A').text, '');
   });
 
   test('a bare name nonaction suffix or quoted opening is not treated as a user action', () {
-    for (final original in ['Alice', 'Alice。', 'Alice的帽子。', 'Alice2 waits.', '“Alice走开。”', '林场。']) {
-      final name = original.startsWith('林') ? '林' : 'Alice';
+    for (final original in ['Alice', 'Alice.', 'Alice’s hat.', 'Alice2 waits.', '’Alice walks away.’', 'The forest farm.']) {
+      final name = original.startsWith('Lin') ? 'Lin' : 'Alice';
       final result = sanitizeDirectorBeat(original, name);
       expect(result.text, original);
       expect(result.issues, isEmpty);
@@ -416,44 +416,44 @@ void main() {
   });
 
   test('parse stores only sanitized beat while issues keep original UTF-16 positions outside wire', () {
-    final raw = _valid()..['beat'] = '😀风声。 Alice走开。余下。';
+    final raw = _valid()..['beat'] = '😀 The sound of wind. Alice walks away. The rest.';
     final result = DirectOutput.parse(raw, personaName: 'Alice');
-    expect(result.beat, '😀风声。 余下。');
+    expect(result.beat, '😀 The sound of wind. The rest.');
     expect(result.toJson()['beat'], result.beat);
     expect(result.toJson().keys.toSet(), {'notes', 'beat', 'prefetch', 'suggestions', 'events'});
     expect(result.issues.single, {
       'code': 'persona-action-filtered',
       'index': 1,
-      'offset': '😀风声。 '.length,
-      'end': '😀风声。 Alice走开。'.length,
+      'offset': '😀 The sound of wind.'.length,
+      'end': '😀 The sound of wind. Alice walks away.'.length,
     });
-    expect(raw['beat'], '😀风声。 Alice走开。余下。');
+    expect(raw['beat'], '😀 The sound of wind. Alice walks away. The rest.');
   });
 
   test('empty name and empty beat are unchanged and sanitizer calls share no diagnostics', () {
-    expect(sanitizeDirectorBeat('Alice走开。', '').text, 'Alice走开。');
-    expect(sanitizeDirectorBeat('Alice走开。', ' \t').issues, isEmpty);
+    expect(sanitizeDirectorBeat('Alice walks away.', '').text, 'Alice walks away.');
+    expect(sanitizeDirectorBeat('Alice walks away.', ' \t').issues, isEmpty);
     expect(sanitizeDirectorBeat('', 'Alice').text, '');
-    final first = sanitizeDirectorBeat('Alice走开。', 'Alice');
+    final first = sanitizeDirectorBeat('Alice walks away.', 'Alice');
     first.issues.clear();
-    expect(sanitizeDirectorBeat('Alice走开。', 'Alice').issues, hasLength(1));
+    expect(sanitizeDirectorBeat('Alice walks away.', 'Alice').issues, hasLength(1));
   });
 }
 
 Json _valid() => <String, Object?>{
   'notes': 'private notes',
-  'beat': '风声渐紧。',
+  'beat': 'The wind is picking up.',
   'prefetch': <Object?>[
     <String, Object?>{'kind': 'worldInfo', 'bookId': 'book', 'uid': '007'},
     <String, Object?>{'kind': 'memory', 'id': 'memory'},
   ],
   'suggestions': <Object?>[
-    <String, Object?>{'text': '观察', 'risk': ''},
-    <String, Object?>{'text': '询问', 'risk': '可能引人注意'},
-    <String, Object?>{'text': '等待', 'risk': '时间会流逝'},
+    <String, Object?>{'text': 'Observe', 'risk': ''},
+    <String, Object?>{'text': 'Ask', 'risk': 'May attract attention'},
+    <String, Object?>{'text': 'Wait', 'risk': 'Time will pass'},
   ],
   'events': <Object?>[
-    <String, Object?>{'name': 'proposal', 'data': '仅建议'},
+    <String, Object?>{'name': 'proposal', 'data': 'Suggestion only'},
   ],
 };
 Json _copy(Json raw) => jsonDecode(jsonEncode(raw)) as Json;

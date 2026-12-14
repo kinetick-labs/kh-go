@@ -1,4 +1,4 @@
-// Live check of the 文件 page's Host calls against a running `dsh web`.
+// Live check of the Files page's Host calls against a running `dsh web`.
 //
 // Skipped unless DSH_LIVE_URL (the `dsh web:` launch URL with `?token=`) and
 // DSH_LIVE_CWD (a throwaway folder this test may write into) are set:

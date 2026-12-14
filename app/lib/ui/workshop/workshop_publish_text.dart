@@ -1,4 +1,4 @@
-// Words only the 投稿 page needs: what is wrong with one field or one picked
+// Words only the Submission page needs: what is wrong with one field or one picked
 // cover, what a publisher code means, and why a record could not be let go.
 //
 // Everything else goes through workshop_text.dart, so a code reads the same
@@ -19,13 +19,14 @@ abstract final class PublishField {
   static const author = 'author';
   static const license = 'license';
   static const source = 'source';
+  static const category = 'category';
   static const description = 'description';
   static const tags = 'tags';
   static const rights = 'rightsConfirmed';
 
   /// The ones the form draws, top to bottom (the first with a problem is
   /// scrolled into view).
-  static const drawn = [titleZh, titleEn, id, version, author, license, source, description, tags];
+  static const drawn = [titleZh, titleEn, id, version, author, license, source, category, description, tags];
 }
 
 /// What is wrong with one field, short enough to sit under it. Null when
@@ -38,6 +39,7 @@ String? workshopFieldErrorText(L10n l10n, String? code) => switch (code) {
   'workshop_bad_author' => l10n.workshopPublishBadAuthor,
   'workshop_bad_license' => l10n.workshopPublishBadLicense,
   'workshop_bad_source' => l10n.workshopPublishBadSource,
+  'workshop_bad_category' => l10n.workshopPublishBadCategory,
   'workshop_bad_description' => l10n.workshopPublishBadDescription,
   'workshop_bad_tags' => l10n.workshopPublishBadTags,
   'workshop_rights_required' => l10n.workshopPublishBadRights,
@@ -123,7 +125,7 @@ String workshopLicenseText(L10n l10n, String license) =>
 String workshopTagsLine(List<String> tags) => tags.join(', ');
 
 List<String> workshopTagsOf(String line) => [
-  for (final part in line.split(RegExp('[,，、]')))
+  for (final part in line.split(RegExp('[,,, ]')))
     if (part.trim().isNotEmpty) part.trim(),
 ];
 
@@ -137,6 +139,7 @@ bool workshopSameDeclaration(WorkshopPublicationInput a, WorkshopPublicationInpu
     a.author == b.author &&
     a.license == b.license &&
     a.source == b.source &&
+    a.category == b.category &&
     a.description == b.description &&
     a.tags.length == b.tags.length &&
     [for (var i = 0; i < a.tags.length; i++) a.tags[i] == b.tags[i]].every((same) => same);

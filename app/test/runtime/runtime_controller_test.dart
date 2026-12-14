@@ -175,9 +175,9 @@ void main() {
     expect(container.read(localRuntimeProvider).progress?.done, 1);
     bridge.stream.add(const RuntimeStatusEvent(RuntimeStatus(phase: RuntimePhase.running)));
     expect(container.read(localRuntimeProvider).progress, isNull);
-    bridge.stream.add(const RuntimeNoticeEvent('已启动'));
+    bridge.stream.add(const RuntimeNoticeEvent('Started'));
     expect(container.read(localRuntimeProvider).notice?.seq, 1);
-    bridge.stream.add(const RuntimeNoticeEvent('已启动'));
+    bridge.stream.add(const RuntimeNoticeEvent('Started'));
     expect(container.read(localRuntimeProvider).notice?.seq, 2);
   });
 

@@ -33,7 +33,7 @@ void main() {
     'file:///root/report%23v1.docx': '/root/report#v1.docx',
     'file://localhost/root/a%20b.docx': '/root/a b.docx',
     '<file://localhost/root/a%2520b.docx>': '/root/a%20b.docx',
-    'out/%E6%96%87%E6%A1%A3.docx': '$cwd/out/文档.docx',
+    'out/%E6%96%87%E6%A1%A3.docx': '$cwd/out/document.docx',
     '../report.docx': '/root/report.docx',
     '<out/word report.docx>': '$cwd/out/word report.docx',
     // A Windows Host (#1430): a click opens these as the artifact card does.
@@ -70,7 +70,7 @@ void main() {
 
   test('links shown as examples in code are not artifacts (#1432)', () {
     const reply =
-        '写好了 README：\n\n```markdown\n[截图](shot.png)\n```\n\n行内的 `[报告](out/report.pdf)` 也是示例，[真的](real.pdf) 才算。';
+        'Wrote the README:\n\n```markdown\n[screenshot](shot.png)\n```\n\nThe inline `[report](out/report.pdf)` is also an example; only [the real one](real.pdf) counts.';
     expect(linkedPaths(reply, cwd: cwd), ['$cwd/real.pdf']);
     // Tildes inside a line are no fence.
     expect(linkedPaths('The marker ~~~ is literal. [real](real.pdf)', cwd: cwd), ['$cwd/real.pdf']);

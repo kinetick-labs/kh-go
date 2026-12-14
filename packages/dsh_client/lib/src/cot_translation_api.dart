@@ -10,7 +10,7 @@
 ///   Session and later calls reuse it.
 ///
 /// Both fail with a gateway error while the bundle is off. Verified against
-/// DSH 0.2.1-rc.2 (`lib/index.js` host and `lib/client.js` of the package).
+/// KH Go 0.2.1-rc.2 (`lib/index.js` host and `lib/client.js` of the package).
 library;
 
 import 'json.dart';

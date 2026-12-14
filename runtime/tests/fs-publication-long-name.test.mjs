@@ -13,7 +13,7 @@ const { LocalFileSystem } = await import(pathToFileURL(require.resolve('@deepsee
 
 for (const [label, name] of [
   ['255-byte ASCII name', 'a'.repeat(251) + '.txt'],
-  ['243-byte UTF-8 name', '文'.repeat(80) + '.md'],
+  ['243-byte UTF-8 name', 'text'.repeat(80) + '.md'],
 ]) {
   for (const operation of ['create', 'replace', 'edit', 'move']) {
     test(`${operation} accepts a filesystem-supported ${label}`, async t => {

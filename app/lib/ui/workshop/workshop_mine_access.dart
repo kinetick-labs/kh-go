@@ -1,5 +1,5 @@
 // What stands between a person and the pages that act as their GitHub account
-// (我的投稿, 举报): signing in with GitHub, the workshop's own checks, and
+// (My submissions, Report): signing in with GitHub, the workshop's own checks, and
 // agreeing that the workshop is handed the GitHub token.
 //
 // Signing in is the sign-in sheet's (workshop_sign_in.dart). The agreement is asked
@@ -46,7 +46,7 @@ WorkshopAuthorGate workshopAuthorGate(WorkshopAccessState access) {
 }
 
 /// The gate as a designed state: one glyph, one line, at most one button
-/// (登录 / 重试 / 查看说明). While checking, and once open, a quiet ring.
+/// (Log in / Retry / View instructions). While checking, and once open, a quiet ring.
 class WorkshopAuthorGateView extends ConsumerWidget {
   const WorkshopAuthorGateView({
     super.key,

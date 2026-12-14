@@ -98,7 +98,7 @@ void main() {
     expect(state.visibleItems, state.items);
     expect(state.localStateKnown, isTrue);
     expect(state.refreshing, isFalse);
-    expect(state.items.map((item) => item.entry.metadata.title['zh']), contains('云端旅人 ☁️✨'));
+    expect(state.items.map((item) => item.entry.metadata.title['zh']), contains('Cloud Traveler ☁️✨'));
     expect(state.items.last.entry.metadata.title['zh'], 'Evening Fox');
   });
   _sample('browseEmpty', browseEmpty, (state) {
@@ -121,7 +121,7 @@ void main() {
   });
   _sample('browseFilteredByAuthor', browseFilteredByAuthor, (state) {
     _catalog(state);
-    expect(state.visibleItems.single.entry.metadata.author, '阿澄 🎨');
+    expect(state.visibleItems.single.entry.metadata.author, 'Acheng 🎨');
   });
   _sample('browseNoSearchResults', browseNoSearchResults, (state) {
     _catalog(state);

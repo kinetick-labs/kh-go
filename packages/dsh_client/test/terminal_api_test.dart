@@ -15,7 +15,7 @@ Map<String, Object?> fail(String code, [Map<String, Object?> details = const {}]
   'error': {'code': code, 'message': code, 'details': details},
 };
 
-/// `WebTerminalInfo` as DSH 0.2.1-rc.2 returns it (recorded from a throwaway
+/// `WebTerminalInfo` as KH Go 0.2.1-rc.2 returns it (recorded from a throwaway
 /// `dsh web`).
 Map<String, Object?> infoJson({
   String id = 't1',
@@ -92,6 +92,7 @@ void main() {
       expect(info.state, TerminalProcessState.exited);
       expect(info.exitCode, 3);
       expect(info.running, isFalse);
+      expect((info.origin, info.control, info.agentReleased, info.sandboxMode), (null, null, null, null));
       expect(TerminalInfo.fromJson({'title': 'x'}), isNull);
 
       final env = TerminalEnvironment.fromJson({
@@ -110,6 +111,22 @@ void main() {
       expect(snapshot.window!.frameOverheadBytes, 74);
       expect(TerminalFrame.fromJson({'type': 'ack', 'sequence': 2, 'refusal': 'read-only'}), isA<TerminalAck>());
       expect(newTerminalId(), matches(RegExp(r'^[\w-]{1,128}$')));
+    });
+
+    test('agent terminal ownership survives decoding and a local rename', () {
+      final info = TerminalInfo.fromJson({
+        ...infoJson(),
+        'origin': 'agent',
+        'control': 'user',
+        'agentReleased': true,
+        'sandboxMode': 'workspace-write',
+      })!;
+      final renamed = info.copyWith(title: 'Build output');
+      expect(renamed.title, 'Build output');
+      expect(
+        (renamed.origin, renamed.control, renamed.agentReleased, renamed.sandboxMode),
+        ('agent', 'user', true, 'workspace-write'),
+      );
     });
   });
 
@@ -157,7 +174,7 @@ void main() {
       ]);
       final created = await client.createTerminal('s1', id: 't3', cols: 60, rows: 20, shellPath: '/bin/bash');
       expect((created.id, created.cols, created.rows), ('t3', 60, 20));
-      await client.renameTerminal('s1', 't3', '构建');
+      await client.renameTerminal('s1', 't3', 'Build');
       await client.closeTerminal('s1', 't3');
 
       expect(seen['terminal/environment'], {'agentId': 's1'});
@@ -167,7 +184,7 @@ void main() {
         'agentId': 's1',
         'request': {'id': 't3', 'cols': 60, 'rows': 20, 'shellPath': '/bin/bash'},
       });
-      expect(seen['terminal/rename'], {'agentId': 's1', 'id': 't3', 'title': '构建'});
+      expect(seen['terminal/rename'], {'agentId': 's1', 'id': 't3', 'title': 'Build'});
       expect(seen['terminal/close'], {'agentId': 's1', 'id': 't3'});
     });
 
@@ -363,7 +380,7 @@ void main() {
     test('a big paste goes out in chunks within maxInputBytes, code points intact', () async {
       final pipe = Pipe(environment: const TerminalEnvironment(maxInputBytes: 1000));
       await pipe.host(snapshotJson());
-      final text = '${'é' * 700}末尾😀';
+      final text = '${'é' * 700}end😀';
       expect(pipe.attachment.write(text), isTrue);
       final chunks = [for (final c in pipe.commands) c['data']! as String];
       expect(chunks.length, greaterThan(1));

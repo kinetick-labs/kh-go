@@ -3,8 +3,8 @@ import { guestMetadataView, guestInstallRequiredMessage, guestSuspendedMessage }
 import { SerialGuestChannel } from './channel.mjs';
 import { GuestPaths, guestEnvironment } from './paths.mjs';
 
-export const guestUnavailableMessage = '这个命令在 iOS 本机不可用，可以连接电脑执行；也可以安装可选的 Linux 环境后重试。';
-const unsupported = 'ERR_IOS_GUEST_MIXED: 此脚本将 Node Worker 与 Linux 命令或无法安全判定的执行混用；请拆成独立工具调用，未执行此脚本。';
+export const guestUnavailableMessage = 'This command is unavailable natively on iOS; you can connect a computer to run it, or install the optional Linux environment and retry.';
+const unsupported = 'ERR_IOS_GUEST_MIXED: This script mixes Node Worker with Linux commands or execution that cannot be safely determined; split it into separate tool calls. This script was not executed.';
 
 export class GuestProvider {
   #channel;
@@ -43,23 +43,23 @@ export class GuestProvider {
     if (!this.#queue) return fail(guestUnavailableMessage, 127);
     if (this.#readMetadata) {
       if (metadata.installed !== 'present') return fail(metadata.installed === 'absent' ? guestInstallRequiredMessage :
-        'ERR_IOS_GUEST_INSTALL_INVALID: Linux 安装状态不完整，请在设置中重新安装 Linux 环境。', 127);
+        'ERR_IOS_GUEST_INSTALL_INVALID: The Linux installation state is incomplete; please reinstall the Linux environment in settings.', 127);
     }
     if (!Array.isArray(argv) || !['bash', 'sh'].includes(argv[0])
       || [...argv].some(value => typeof value !== 'string' || value.includes('\0'))) {
-      return fail('ERR_IOS_GUEST_ROUTE: Linux shell 路由仅接受有效的 bash/sh 参数数组。', 2);
+      return fail('ERR_IOS_GUEST_ROUTE: The Linux shell route only accepts a valid bash/sh argument array.', 2);
     }
     // Only the policy consumed from a one-use approved confinement ticket may
     // authorize native work. No direct spawn receives an inferred wider mode.
     if (!policy || !['read-only', 'workspace-write', 'danger-full-access'].includes(policy.mode)) {
-      return fail('EACCES: IOS_GUEST_POLICY_REQUIRED: Linux 执行需要现有沙箱审批产生的受限票据。', 126);
+      return fail('EACCES: IOS_GUEST_POLICY_REQUIRED: Linux execution requires a restricted ticket produced by existing sandbox approval.', 126);
     }
     // Full access cannot widen the native guest's workspace/temp mounts.
     const mode = policy.mode === 'read-only' ? 'read-only' : 'workspace-write';
     const paths = new GuestPaths({ workspaceRoot: policy.workspaceRoot, temporaryRoot: this.#temporaryRoot, forbiddenRoots: this.#forbiddenRoots });
     const guestCwd = paths.toGuest(cwd);
     if (guestCwd !== '/workspace' && !guestCwd.startsWith('/workspace/')) {
-      return fail('ERR_IOS_GUEST_CWD: 请从工作区启动；需要临时目录时在脚本内执行 cd /tmp。', 2);
+      return fail('ERR_IOS_GUEST_CWD: start from the workspace; if a temporary directory is needed, run cd /tmp inside the script.', 2);
     }
     const request = Object.freeze({
       id: randomUUID(),

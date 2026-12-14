@@ -188,7 +188,7 @@ void main() {
         transcript.cursor + 1,
         DateTime.now(),
         const {},
-        todos: const [TodoItem('读代码', 'completed'), TodoItem('改代码', 'in_progress')],
+        todos: const [TodoItem('Read code', 'completed'), TodoItem('Edit code', 'in_progress')],
       ),
     );
     expect(transcript.todos!.map((t) => t.status), ['completed', 'in_progress']);

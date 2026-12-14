@@ -21,18 +21,18 @@ Map<String, Object?> probeJson({
   'mocVersion': 5,
   'parameterCount': 6,
   'params': [
-    {'id': 'PARAM_ANGLE_X', 'name': '角度 X', 'group': '脸', 'min': -30, 'max': 30, 'def': 0},
-    {'id': 'EyeOpenL', 'name': '左眼 开闭', 'group': '眼睛', 'min': 0, 'max': 1, 'def': 1},
-    {'id': 'EyeOpenR', 'name': '右眼 开闭', 'group': '眼睛', 'min': 0, 'max': 1, 'def': 1},
-    {'id': 'TailSwing', 'name': '尾巴 摆动', 'group': '尾巴', 'min': -1, 'max': 1, 'def': 0},
-    {'id': 'Watermark', 'name': '水印', 'group': '开关', 'min': 0, 'max': 1, 'def': 1},
-    {'id': 'ParamMouthForm', 'name': '口型', 'min': -1, 'max': 1, 'def': 0},
+    {'id': 'PARAM_ANGLE_X', 'name': 'Angle X', 'group': 'Face', 'min': -30, 'max': 30, 'def': 0},
+    {'id': 'EyeOpenL', 'name': 'Left eye open/close', 'group': 'Eyes', 'min': 0, 'max': 1, 'def': 1},
+    {'id': 'EyeOpenR', 'name': 'Right eye open/close', 'group': 'Eyes', 'min': 0, 'max': 1, 'def': 1},
+    {'id': 'TailSwing', 'name': 'Tail sway', 'group': 'Tail', 'min': -1, 'max': 1, 'def': 0},
+    {'id': 'Watermark', 'name': 'Watermark', 'group': 'Toggle', 'min': 0, 'max': 1, 'def': 1},
+    {'id': 'ParamMouthForm', 'name': 'Lip sync', 'min': -1, 'max': 1, 'def': 0},
   ],
   'parts': [
-    {'id': 'PartHead', 'name': '头'},
+    {'id': 'PartHead', 'name': 'Head'},
   ],
-  'expressions': ['开心', '脸红', '水印消除'],
-  'motions': ['挥手', 'Idle'],
+  'expressions': ['Happy', 'Blush', 'Remove watermark'],
+  'motions': ['Wave', 'Idle'],
   'linked': {
     'ParamAngleX': ['PARAM_ANGLE_X'],
   },
@@ -49,7 +49,7 @@ Map<String, Object?> probeJson({
   'emotionsFrom': emotionsFrom,
   'tail': tail,
   'adapter': adapter,
-  'name': '小鱼',
+  'name': 'Little fish',
 };
 
 CompanionProbe probe([Map<String, Object?>? json]) => CompanionProbe.fromJson(json ?? probeJson())!;
@@ -72,8 +72,8 @@ void main() {
     final p = probe();
     expect(p.moc, 'model/m.moc3');
     expect(p.params.map((x) => x.id), contains('EyeOpenL'));
-    expect(p.param('EyeOpenL')!.name, '左眼 开闭');
-    expect(p.parts.single, ('PartHead', '头'));
+    expect(p.param('EyeOpenL')!.name, 'Left eye open/close');
+    expect(p.parts.single, ('PartHead', 'Head'));
     expect(p.linked['ParamAngleX'], ['PARAM_ANGLE_X']);
     expect(p.ruleAliases!['ParamAngleX']!.toJson(), {
       'ids': ['PARAM_ANGLE_X'],
@@ -105,7 +105,7 @@ void main() {
   });
 
   test('the request: what was linked, what is missing, every parameter by group, the note', () {
-    final text = companionAdaptRequest(probe(), note: '摸头没反应', current: {'zones': []});
+    final text = companionAdaptRequest(probe(), note: 'No reaction to head pat', current: {'zones': []});
     final input = jsonDecode(text) as Map;
     final data = input['probe'] as Map;
     expect(data['linked'], {
@@ -115,18 +115,18 @@ void main() {
     expect(data['ruleAliases'], probeJson()['ruleAliases']);
     expect(data['missing'], ['ParamEyeLOpen', 'ParamEyeROpen']);
     expect(data['coverageUnknown'], contains('ParamAngleY'));
-    expect((data['params'] as List).where((p) => p['group'] == '眼睛').map((p) => p['id']), ['EyeOpenL', 'EyeOpenR']);
-    expect(data['loadedExpressions'], ['开心', '脸红', '水印消除']);
+    expect((data['params'] as List).where((p) => p['group'] == 'Eyes').map((p) => p['id']), ['EyeOpenL', 'EyeOpenR']);
+    expect(data['loadedExpressions'], ['Happy', 'Blush', 'Remove watermark']);
     expect(input['verifiedEffects'], {'expressions': {}, 'motions': {}});
-    expect(input['userFeedback'], '摸头没反应');
+    expect(input['userFeedback'], 'No reaction to head pat');
     expect(input['current'], {'adapter': 1});
     expect(input['currentDropped'], ['zones']);
-    expect(companionAdaptSystem, contains('只输出一个 JSON 对象'));
+    expect(companionAdaptSystem, contains('Output only one JSON object'));
   });
 
   test('the JSON out of whatever the model wrapped it in', () {
     expect(companionAdaptJson('好的：\n```json\n{"notes":"x"}\n```'), {'notes': 'x'});
-    expect(companionAdaptJson('没有'), isNull);
+    expect(companionAdaptJson('None'), isNull);
     expect(companionAdaptJson('{broken'), isNull);
   });
 
@@ -141,16 +141,16 @@ void main() {
         },
         'emotions': {
           'happy': {
-            'expression': '开心',
+            'expression': 'Happy',
             'face': {'ParamMouthForm': 3, 'EyeOpenL': 5, 'Nope': 1},
           },
-          'shy': {'expression': '不存在'},
-          'ecstatic': {'expression': '开心'},
+          'shy': {'expression': 'Does not exist'},
+          'ecstatic': {'expression': 'Happy'},
         },
         'actions': {
-          'wave': {'motion': '挥手'},
-          'nod': {'motion': '没有这个'},
-          'dance': {'motion': '挥手'},
+          'wave': {'motion': 'Wave'},
+          'nod': {'motion': 'No such thing'},
+          'dance': {'motion': 'Wave'},
         },
         'zones': [
           {'id': 'head', 'from': 0, 'to': 0.2},
@@ -163,7 +163,7 @@ void main() {
         'framing': {'zoom': 9, 'y': 0.1},
         'tail': ['TailSwing', 'Nope'],
         'pose': {'Watermark': 7, 'Nope': 1},
-        'notes': '  尾巴用摆动参数代替了  ',
+        'notes': 'the tail was replaced with the sway parameter',
         'script': 'alert(1)',
       },
       probe({
@@ -173,8 +173,8 @@ void main() {
         ],
       }),
       evidence: const CompanionAdaptEvidence(
-        expressions: {'开心': 'Observed smile; only facial parameters, no switches'},
-        motions: {'挥手': 'Observed waving with no sound, events or visibility effects'},
+        expressions: {'Happy': 'Observed smile; only facial parameters, no switches'},
+        motions: {'Wave': 'Observed waving with no sound, events or visibility effects'},
       ),
     );
     expect(adapter['params'], {
@@ -183,12 +183,12 @@ void main() {
     });
     expect(adapter['emotions'], {
       'happy': {
-        'expression': '开心',
+        'expression': 'Happy',
         'face': {'ParamMouthForm': 1.0},
       },
     });
     expect(adapter['actions'], {
-      'wave': {'motion': '挥手'},
+      'wave': {'motion': 'Wave'},
     });
     expect(adapter['zones'], [
       {'id': 'head', 'from': 0.0, 'to': 0.2},
@@ -196,7 +196,7 @@ void main() {
     expect(adapter.containsKey('framing'), isFalse);
     expect(adapter['tail'], ['TailSwing']);
     expect(adapter.containsKey('pose'), isFalse);
-    expect(adapter['notes'], '尾巴用摆动参数代替了');
+    expect(adapter['notes'], 'The tail was replaced with the sway parameter');
     expect(adapter.containsKey('script'), isFalse);
     expect(
       dropped,
@@ -224,6 +224,26 @@ void main() {
       ),
       isTrue,
     );
+  });
+
+  test('display notes keep valid Unicode and their existing length and empty rules', () {
+    final prefix = 'Fish' * 59;
+    final cases = <(Object?, String?)>[
+      ('  对齐 🐋 e\u0301 \u200b  ', '对齐 🐋 e\u0301 \u200b'),
+      ('$prefix🐋尾', '$prefix🐋'),
+      ('$prefix\ud800尾', '$prefix\uFFFD'),
+      ('', null),
+      ('   ', null),
+      (null, null),
+      (42, null),
+    ];
+    for (final (notes, expected) in cases) {
+      final answer = companionAdaptJson(jsonEncode({'notes': notes}))!;
+      final checked = companionAdapterCheck(answer, probe());
+      expect(checked.adapter['notes'], expected);
+      expect(checked.dropped, isEmpty);
+      expect(companionAdapterEmpty(checked.adapter), isTrue);
+    }
   });
 
   group('asking her AI', () {
@@ -268,7 +288,7 @@ void main() {
           'zones': [
             {'id': 'head', 'from': 0, 'to': 0.2},
           ],
-          'notes': '对上了眼睛',
+          'notes': 'Made eye contact',
         });
         return http.StreamedResponse(Stream.value(utf8.encode(sse('好的。$answer', usage: rawUsage))), 200);
       });
@@ -276,26 +296,45 @@ void main() {
         client: client,
         apiKey: 'sk-test',
         probe: probe(),
-        note: '眼睛不眨',
+        note: 'Eyes do not blink',
         onSent: () => sent++,
         onUsage: receipts.add,
       );
       expect(asked.single['system'], companionAdaptSystem);
-      expect((asked.single['messages']! as List).single.toString(), contains('眼睛不眨'));
+      expect((asked.single['messages']! as List).single.toString(), contains('Eyes do not blink'));
       expect(adapter['params'], {
         'ParamEyeLOpen': {'id': 'EyeOpenL'},
       });
-      expect(adapter['notes'], '对上了眼睛');
+      expect(adapter['notes'], 'Made eye contact');
       expect(receipts.single.finalUsage, rawUsage);
       expect(receipts.single.outputTokens, 25);
       expect(receipts.single.complete, isTrue);
       expect(receipts.single.terminal, 'complete');
     });
 
+    test('a checked reply repairs lone surrogates in its display note', () async {
+      var calls = 0;
+      final client = MockClient((request) async {
+        calls++;
+        const answer =
+            r'{"params":{"ParamEyeLOpen":{"id":"EyeOpenL"}},'
+            r'"notes":"  对齐 \ud800 和 \udc00，保留 \ud83d\udc0b。  "}';
+        return http.Response.bytes(utf8.encode(sse(answer)), 200);
+      });
+      addTearDown(client.close);
+      final adapter = await companionAdaptAsk(client: client, apiKey: 'local', probe: probe());
+      expect(calls, 1);
+      expect(adapter['params'], {
+        'ParamEyeLOpen': {'id': 'EyeOpenL'},
+      });
+      expect(adapter['notes'], '对齐 \uFFFD 和 \uFFFD，保留 🐋。');
+      expect(companionAdapterEmpty(adapter), isFalse);
+    });
+
     test('an answer with nothing usable in it', () async {
       final receipts = <CompanionUsage>[];
       final prose = MockClient.streaming(
-        (_, _) async => http.StreamedResponse(Stream.value(utf8.encode(sse('我不确定', usage: {'output_tokens': 4}))), 200),
+        (_, _) async => http.StreamedResponse(Stream.value(utf8.encode(sse('I am not sure', usage: {'output_tokens': 4}))), 200),
       );
       await expectLater(
         companionAdaptAsk(client: prose, apiKey: 'k', probe: probe(), onUsage: receipts.add),

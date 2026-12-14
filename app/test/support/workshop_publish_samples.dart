@@ -98,7 +98,7 @@ Future<WorkshopPublishSample> publishReadyEnglish() => _publishReady(WorkshopSam
 
 Future<void> _pendingUnsentSample(PublishHarness harness) async {
   await _prepareSample(harness, source: const WorkshopPublishSource(
-    kind: 'companion', localId: 'companion', name: '月白伙伴'));
+    kind: 'companion', localId: 'companion', name: 'Moonwhite Companion'));
   // The production Client supplies this marker only before entering POST.
   // This sample injects that contract into the real notifier; it does not
   // itself execute the Client's transport or its separate regression tests.
@@ -174,16 +174,16 @@ Future<WorkshopPublishSample> _publishInvalid(WorkshopPublicationInput input, {b
   } finally { await harness.close(); }
 }
 
-Future<WorkshopPublishSample> publishInvalidId() => _publishInvalid(workshopSampleInput().copyWith(id: '月白'));
+Future<WorkshopPublishSample> publishInvalidId() => _publishInvalid(workshopSampleInput().copyWith(id: 'Moon White'));
 Future<WorkshopPublishSample> publishInvalidVersion() => _publishInvalid(workshopSampleInput().copyWith(version: 'next'));
 Future<WorkshopPublishSample> publishInvalidMinimumApp() => _publishInvalid(workshopSampleInput().copyWith(minApp: '1.0'));
-Future<WorkshopPublishSample> publishInvalidChineseTitle() => _publishInvalid(workshopSampleInput().copyWith(titleZh: '长' * 121));
+Future<WorkshopPublishSample> publishInvalidChineseTitle() => _publishInvalid(workshopSampleInput().copyWith(titleZh: 'Long' * 121));
 Future<WorkshopPublishSample> publishInvalidEnglishTitle() => _publishInvalid(workshopSampleInput().copyWith(titleEn: ''));
 Future<WorkshopPublishSample> publishInvalidAuthor() => _publishInvalid(workshopSampleInput().copyWith(author: ''));
-Future<WorkshopPublishSample> publishInvalidLicense() => _publishInvalid(workshopSampleInput().copyWith(license: '自定义口头许可'));
+Future<WorkshopPublishSample> publishInvalidLicense() => _publishInvalid(workshopSampleInput().copyWith(license: 'Custom verbal permission'));
 Future<WorkshopPublishSample> publishInvalidSource() => _publishInvalid(workshopSampleInput().copyWith(source: 'https://samples.example/a b'));
-Future<WorkshopPublishSample> publishInvalidDescription() => _publishInvalid(workshopSampleInput().copyWith(description: '介' * 513));
-Future<WorkshopPublishSample> publishInvalidTags() => _publishInvalid(workshopSampleInput().copyWith(tags: ['像素', '像素']));
+Future<WorkshopPublishSample> publishInvalidDescription() => _publishInvalid(workshopSampleInput().copyWith(description: 'Intro' * 513));
+Future<WorkshopPublishSample> publishInvalidTags() => _publishInvalid(workshopSampleInput().copyWith(tags: ['Pixel', 'Pixel']));
 Future<WorkshopPublishSample> publishRightsRequired() => _publishInvalid(workshopSampleInput(), rightsOnly: true);
 
 Future<WorkshopPublishSample> publishPrepareFailed() async {
@@ -203,7 +203,7 @@ Future<WorkshopPublishSample> publishPrepareCleanupFailed() async {
   try {
     await _prepareSample(harness);
     harness.drafts.cleanup = (_) async => throw const WorkshopException('workshop_storage');
-    harness.controller.setInput(harness.state.input.copyWith(author: '阿禾与朋友'));
+    harness.controller.setInput(harness.state.input.copyWith(author: 'Ahe and Friends'));
     await harness.controller.prepare();
     return _readPublish(harness);
   } finally {

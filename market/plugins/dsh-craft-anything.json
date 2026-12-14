@@ -1,0 +1,24 @@
+{
+  "name": "dsh-craft-anything",
+  "version": "0.6.1",
+  "title": {
+    "zh": "KH Go Craft Anything",
+    "en": "KH Go Craft Anything"
+  },
+  "summary": {
+    "zh": "Plugs the Craft Anything reverse-engineering engine into KH Go: mcp__craft__* tools for studying websites/apps/games, with a status page, command runner, CLI installer and clean-room/deep mode toggle",
+    "en": "Bridge the Craft Anything reverse-engineering engine into KH Go: mcp__craft__* tools to study websites, apps and games, plus status page, CLI runner, installer and clean-room/deep mode switch"
+  },
+  "category": "tools",
+  "tags": [
+    "dev",
+    "mcp"
+  ],
+  "keywords": [
+    "reverse engineering",
+    "Craft Anything",
+    "reverse engineering"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/Fanqi89/dsh-craft-anything"
+}

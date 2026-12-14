@@ -2,14 +2,14 @@ import 'package:flutter/widgets.dart';
 
 import 'dsh_ui_reply.dart';
 
-/// 发一条用户消息；送不出去时返回 false（视图恢复成可点）。
+/// Sends a user message; returns false when it cannot be sent (the view becomes tappable again).
 typedef DshUiSend = Future<bool> Function(String text);
 
-/// 一条助手消息里的视图要的上下文。`MarkdownBody` 的 `codeBuilder` 必须是
-/// 静态 tear-off（gpt_markdown 按身份比较配置），所以交互需要的东西由
-/// `AssistantMessage` 外面包的这一层提供，`DshUiBlock` 从 context 里读。
+/// The context a view in an assistant message needs. `MarkdownBody`'s `codeBuilder` must be
+/// A static tear-off (gpt_markdown compares config by identity), so what interaction needs is provided by
+/// This layer wrapping `AssistantMessage` provides it; `DshUiBlock` reads it from context.
 ///
-/// 没有它时视图只读展示（例如在别的页面里预览一段 Markdown）。
+/// Without it, the view is read-only (for example, previewing a piece of Markdown on another page).
 class DshUiScope extends InheritedWidget {
   const DshUiScope({
     super.key,
@@ -23,16 +23,16 @@ class DshUiScope extends InheritedWidget {
 
   final String sessionId;
 
-  /// 这条助手消息的 id（`AssistantChatItem.id`）。
+  /// The id of this assistant message (`AssistantChatItem.id`).
   final String messageId;
 
-  /// 由 `dshUiStateFor` 从消息顺序推出来的交互状态。
+  /// Interaction state derived by `dshUiStateFor` from message order.
   final DshUiState state;
 
-  /// 用户点了选项 / 确认：发出 `[dsh-ui reply]` 消息（`ChatController.send`）。
+  /// The user tapped an option / confirmed: sends a `[dsh-ui reply]` message (`ChatController.send`).
   final DshUiSend? onReply;
 
-  /// 视图格式有误时「让它重发」：发出一条说明错误的消息。
+  /// When the view format is wrong, "make it resend": send a message explaining the error.
   final DshUiSend? onAskResend;
 
   static DshUiScope? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<DshUiScope>();

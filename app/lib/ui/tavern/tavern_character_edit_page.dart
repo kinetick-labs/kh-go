@@ -1,4 +1,4 @@
-// 编辑角色 (docs/design/roleplay-ui.md §9): the card's text in groups. Only
+// Edit character (docs/design/roleplay.md): the card's text in groups. Only
 // what changed is saved (Tavern.updateCharacterFields); everything else on the
 // card (lorebook, extensions, pictures, fields this page does not show) stays
 // exactly as it was, and existing chats keep their text.
@@ -40,12 +40,12 @@ const _texts = [
 /// Card fields that are bookkeeping, not content: not counted as kept.
 const _bookkeeping = {'creation_date', 'modification_date'};
 
-/// Splits 标签 on commas (half or full width) and 、; blanks and repeats drop.
+/// Splits tags on commas (half- or full-width) and,; blanks and repeats are dropped.
 @visibleForTesting
 List<String> parseTavernTags(String text) {
   final seen = <String>{};
   return [
-    for (final tag in text.split(RegExp('[,，、]')).map((t) => t.trim()))
+    for (final tag in text.split(RegExp('[,,, ]')).map((t) => t.trim()))
       if (tag.isNotEmpty && seen.add(tag)) tag,
   ];
 }
@@ -117,7 +117,7 @@ class _TavernCharacterEditPageState extends ConsumerState<TavernCharacterEditPag
     setState(() => _original = data);
   }
 
-  String get _tagJoin => Localizations.localeOf(context).languageCode == 'zh' ? '，' : ', ';
+  String get _tagJoin => Localizations.localeOf(context).languageCode == 'zh' ? ',' : ', ';
 
   void _edited() {
     _edits.value++;

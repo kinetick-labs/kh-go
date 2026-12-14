@@ -4,8 +4,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../pets/pet_signals.dart' show petTakesWhaleProvider;
+import '../../state/slim_mode_state.dart' show SlimFeature;
 import '../common/expand_reveal.dart';
 import '../common/fade_in.dart';
 import '../common/pressable.dart';
@@ -15,7 +17,7 @@ import 'empty_actions.dart';
 import 'widgets/stream_row.dart' show StreamChevron;
 import 'widgets/whale_tail.dart';
 
-/// 一条建议:一枚带色底的线性小图标 + 标题 + 一行说明,点了把 [prompt] 填进输入条。
+/// A suggestion: a small line icon with a colored background + title + one line of description; tapping fills [prompt] into the input bar.
 class ChatSuggestion {
   const ChatSuggestion(this.icon, String label, String prompt, {this._detail, this.tint = SuggestionTint.blue})
     : _label = label,
@@ -68,8 +70,9 @@ const defaultSuggestions = <ChatSuggestion>[
 ];
 
 /// Tips about using KH Go, one at a time under the suggestions. Each names
-/// a gesture or entry the app really has (see the handlers it describes).
-List<String> defaultTips() => [
+/// a gesture or entry the app really has (see the handlers it describes):
+/// none about what compact mode put away ([hidden]).
+List<String> defaultTips({Set<SlimFeature> hidden = const {}}) => [
   appL10n.viewTipSteer,
   appL10n.viewTipMidRun,
   appL10n.viewTipSlash,
@@ -88,8 +91,7 @@ List<String> defaultTips() => [
   appL10n.viewTipSwitchHost,
   appL10n.viewTipPasteImage,
   appL10n.viewTipLauncher,
-  appL10n.viewTipPetBubble,
-  appL10n.viewTipPetPlay,
+  if (!hidden.contains(SlimFeature.pets)) ...[appL10n.viewTipPetBubble, appL10n.viewTipPetPlay],
   appL10n.viewTipActivityStrip,
   appL10n.viewTipImageZoom,
   appL10n.viewTipQueuedRecall,
@@ -98,16 +100,16 @@ List<String> defaultTips() => [
   appL10n.viewTipShareSelect,
   appL10n.viewTipChartDrag,
   appL10n.viewTipCopyPath,
-  appL10n.viewTipCompanion,
+  if (!hidden.contains(SlimFeature.companion)) appL10n.viewTipCompanion,
   appL10n.viewTipAnswerInline,
   appL10n.viewTipWallpaper,
 ];
 
-/// 当前时间的来源(测试里固定它,让问候语可复现)。
+/// Source of the current time (fixed in tests to make greetings reproducible).
 @visibleForTesting
 DateTime Function() chatClock = DateTime.now;
 
-/// 问候语:按本地时间。
+/// Greeting: based on local time.
 String greetingFor(DateTime now) {
   final h = now.hour;
   if (h >= 5 && h < 11) return appL10n.viewGreetingMorning;
@@ -117,32 +119,32 @@ String greetingFor(DateTime now) {
   return appL10n.viewGreetingNight;
 }
 
-/// 新对话的空状态:居中偏上,一尾很淡的鲸尾 + 按时段的问候 + 一句短副标题,
-/// 下面是几档控件(empty_actions.dart):
+/// Empty state for a new conversation: slightly above center, a very faint whale tail + a time-of-day greeting + a short subtitle,
+/// Below are several control levels (empty_actions.dart):
 ///
-/// - 主操作至多一个,只在这一屏自己有出路时出现(连不上引擎:「重新连接」);
-/// - 同一规格的安静胶囊:工作区胶囊,以及这次对话的选项(文件夹、预设、权限);
-/// - 2×2 的建议卡片:带色底的小图标 + 标题 + 一行说明;
-/// - 最下面一行小技巧,点一下换下一条。
+/// - At most one primary action, shown only when this screen has its own way out (engine unreachable: "Reconnect");
+/// - Quiet pills of the same spec: the workspace pill, plus this conversation's options (folder, preset, permissions);
+/// - 2×2 suggestion cards: small icon with colored background + title + one-line description;
+/// - Tip on the bottom row; tap to switch to the next one.
 ///
-/// 输入条才是这一屏的主角,这里只是安静地递几个起点。
+/// The input bar is the star of this screen; this just quietly offers a few starting points.
 ///
 /// ```
 ///                 ⌒)
-///               下午好
-///           今天想做点什么？
-///         ( ▢ 在「dsh-app」中 ⌄ )        ← 断线时这里换成主色「重新连接」
-///      ( ⚒ 标准模式 ⌄ ) ( ⛨ 完全权限 ⌄ )
+///               Good afternoon
+///           What would you like to do today?
+///         ( ▢ in "dsh-app"  ⌄) ← when disconnected, this is replaced with the primary-color "Reconnect" 
+///      ( ⚒ Standard mode ⌄) ( ⛨ Full permissions ⌄)
 ///
-///   ┌ ▣ 看看工作区   ┐ ┌ ▣ 写个小脚本    ┐
-///   └ 列出文件和项目 ┘ └ 统计词频并跑一次 ┘
-///   ┌ ▣ 新建项目     ┐ ┌ ▣ 讲讲 Git      ┐
-///   └ Node.js + TS   ┘ └ rebase 和 merge ┘
-///    💡 输入 @ 可以引用工作区里的文件…   3/12 ›
+///   ┌ ▣ Look around the workspace ┐ ┌ ▣ Write a small script ┐
+///   └ List files and projects ┘ └ Count word frequency and run once ┘
+///   ┌ ▣ New project ┐ ┌ ▣ Talk Git ┐
+///   └ Node.js + TS ┘ └ rebase and merge ┘
+///    💡 Type @ to reference files in the workspace...   3/12 ›
 /// ```
 ///
-/// 左右与顶栏、输入条一样离屏幕 12,宽屏时与输入条同宽居中;第一次出现时
-/// 由上到下依次淡入。连不上引擎时建议、选项和小技巧都收起,只留「重新连接」。
+/// Left and right are 12 from the screen edge like the top bar and input bar; on wide screens it is centered with the same width as the input bar; when it first appears
+/// Fade in from top to bottom. When the engine cannot be connected, suggestions, options, and tips all collapse, leaving only "Reconnect".
 class ChatEmptyState extends StatelessWidget {
   const ChatEmptyState({
     super.key,
@@ -171,13 +173,13 @@ class ChatEmptyState extends StatelessWidget {
   /// Booting includes the one-time tidy of plugin files (RuntimeStatus.tidyingFiles).
   final bool tidying;
 
-  /// The engine could not be reached: the one primary pill, 「重新连接」,
+  /// The engine could not be reached: the one primary pill, "Reconnect",
   /// where the workspace chip goes; the suggestions fold away.
   final VoidCallback? onReconnect;
 
-  /// 本机 is down and won't come up by itself (not installed, or stopped
-  /// with 打开 App 时自动启动 off): the subtitle says so and the one primary
-  /// pill fixes it (「安装运行环境」 / 「启动引擎」).
+  /// This Device is down and won't come up by itself (not installed, or stopped
+  /// with Launch automatically when opening the app off): the subtitle says so and the one primary
+  /// pill fixes it ("Install runtime" / "Start engine").
   final ChatIdleAction? idle;
   final ValueChanged<ChatSuggestion> onSuggestion;
 
@@ -197,7 +199,7 @@ class ChatEmptyState extends StatelessWidget {
   /// The first tip shown (tests); defaults to a random one.
   final int? tipStart;
 
-  /// 测试注入;默认取当前时间。
+  /// Test injection; defaults to current time.
   final DateTime? now;
   final List<ChatSuggestion> suggestions;
 
@@ -385,7 +387,7 @@ class ChatEmptyState extends StatelessWidget {
                   padding: EdgeInsets.only(top: compact ? 14 : 24),
                   child: _CollapsibleSuggestions(
                     editorial: editorial,
-                    label: AppLocale.isEnglish ? 'Quick start' : '快速上手',
+                    label: AppLocale.isEnglish ? 'Quick start' : 'Quick start',
                     child: _suggestionsBlock(order, tipList, editorial),
                   ),
                 )
@@ -535,7 +537,10 @@ class _CollapsibleSuggestionsState extends State<_CollapsibleSuggestions> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final muted = DshColors.of(context).textTertiary;
-    void toggle() => setState(() => _open = !_open);
+    void toggle() {
+      Feel.tick();
+      setState(() => _open = !_open);
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

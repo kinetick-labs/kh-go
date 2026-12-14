@@ -87,7 +87,7 @@ void main() {
           ));
           await tester.tap(find.text('open real preset editor'));
           await pumpFrames(tester, 8);
-          await tester.enterText(find.widgetWithText(TextField, '比如：代码审查'), 'Inner owner');
+          await tester.enterText(find.widgetWithText(TextField, 'e.g. code review'), 'Inner owner');
           await pumpFrames(tester, 2);
           final page = tester.element(find.byType(PresetEditorPage));
           final container = ProviderScope.containerOf(page);
@@ -95,7 +95,7 @@ void main() {
           if (fallback) {
             expect(await container.read(workspacePrefsProvider.notifier).selection(), 'W');
           }
-          await tester.tap(find.text('开始创建'));
+          await tester.tap(find.text('Start creating'));
           await pumpFrames(tester, 2);
           expect(creates, 1);
           final firstRequest = carrier.argsOf('session/create').single['request'] as Map;

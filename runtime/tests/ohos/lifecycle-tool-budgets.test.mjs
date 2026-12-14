@@ -8,32 +8,34 @@ import { createRequire } from 'node:module';
 import { performance } from 'node:perf_hooks';
 import OhSubprocessRuntime from '../../ohos/process/index.mjs';
 import { ActiveBudgetClock } from '../../ohos/lifecycle/budget.mjs';
+import { createSession, installMemorySessions } from './session-fixture.mjs';
 
 const require = createRequire(join(resolve(process.env.DSH_LIFECYCLE_TEST_PREFIX), 'package.json'));
 const load = name => import(pathToFileURL(require.resolve('@deepseek-ai/' + name)));
-const [{ Context }, { SystemPrompt }, { ToolRuntime }, { LocalBashExecutor }, { Session }, { SessionProjectionRegistry },
-  { LocalFileSystem }, { WorkingDirectoryService }, timeoutPolicy, search, nativeExecutor] = await Promise.all([
-  'cordis', 'dsh-system-prompt', 'dsh-tools', 'dsh-bash-local', 'dsh-session', 'dsh-session-projection',
-  'dsh-fs-local', 'dsh-working-directory', 'dsh-tool-call-timeout-policy', 'dsh-tool-fs-search', 'dsh-tool-executor-native',
+const [{ Context }, { SystemPrompt }, { ToolRuntime }, { LocalBashExecutor }, { SessionProjectionRegistry },
+  { LocalFileSystem }, { WorkingDirectoryService }, timeoutPolicy, search, nativeRegistry] = await Promise.all([
+  'cordis', 'dsh-system-prompt', 'dsh-tools', 'dsh-bash-local', 'dsh-session-projection',
+  'dsh-fs-local', 'dsh-working-directory', 'dsh-tool-call-timeout-policy', 'dsh-tool-fs-search', 'dsh-tool-registry-native',
 ].map(load));
 const key = Symbol.for('dsh.go.ohos.lifecycle');
 async function fixture(t, enabled) {
   const root = await fs.mkdtemp(join(tmpdir(), 'lifecycle-tool-budget-'));
   const work = join(root, 'work'), temp = join(root, 'temp');
   await fs.mkdir(work); await fs.mkdir(temp);
-  await fs.writeFile(join(work, '中文.txt'), 'needle 中文\n');
+  await fs.writeFile(join(work, 'Chinese.txt'), 'needle Chinese\n');
   const ctx = new Context(), clock = new ActiveBudgetClock('actual-tool-budget');
   clock.pause();
   if (enabled) { assert.equal(globalThis[key], undefined); globalThis[key] = { clock }; }
   await ctx.plugin(SystemPrompt, {}); await ctx.plugin(ToolRuntime, {});
-  await ctx.plugin(nativeExecutor);
+  await ctx.plugin(nativeRegistry);
+  await installMemorySessions(ctx, load);
   await ctx.plugin(SessionProjectionRegistry);
   await ctx.plugin(LocalFileSystem, { cwd: work }); await ctx.plugin(WorkingDirectoryService, { defaultDirectory: work });
   await ctx.plugin(OhSubprocessRuntime, { workspaceRoots: [work], temporaryRoot: temp });
   await ctx.plugin(LocalBashExecutor, { cwd: work, timeoutMs: 80, maxTimeoutMs: 30000, maxOutputBytes: 65536, maxSpillBytes: 1048576, graceMs: 100 });
   await ctx.plugin(timeoutPolicy);
   await ctx.plugin(search, { sampleOverCapGlobResults: false, timeoutMs: 80 });
-  const session = Session.create('tool-budget-session', undefined, { version: 4, id: 'tool-budget-session', createdAt: Date.now(), isSeeded: false, cwd: work });
+  const session = await createSession(ctx, 'tool-budget-session', { cwd: work });
   session.append('turn/start', { turn: 1 });
   const agent = { id: session.id, session, ctx, inject() {} };
   t.after(async () => { await ctx.fiber.dispose(); clock.dispose(); if (enabled) delete globalThis[key]; await fs.rm(root, { recursive: true, force: true }); });
@@ -59,14 +61,14 @@ for (const enabled of [false, true]) test(`actual fs-search and timeout policy T
   const { ctx, clock, agent } = await fixture(t, enabled);
   assert.equal(ctx.tools.get('grep').timeoutMs, 80);
   const batch = await ctx.tools.execute({
-    calls: [{ type: 'tool-call', name: 'grep', id: 'grep-budget', arguments: JSON.stringify({ pattern: 'needle', path: '中文.txt' }) }],
+    calls: [{ type: 'tool-call', name: 'grep', id: 'grep-budget', arguments: JSON.stringify({ pattern: 'needle', path: 'Chinese.txt' }) }],
     agent, signal: new AbortController().signal,
   });
   assert.equal(batch.results.length, 1);
   assert.equal(batch.results[0].callId, 'grep-budget');
   const result = batch.results[0].result;
   assert.equal(result.isError, !enabled, JSON.stringify(result));
-  if (enabled) assert.match(JSON.stringify(result), /needle 中文/);
+  if (enabled) assert.match(JSON.stringify(result), /needle Chinese/);
   else assert.equal(result.error.info.code, 'TOOL_TIMEOUT');
   assert.equal(ctx.subprocess.backend.live.size, 0); assert.equal(clock.pendingCount, 0);
 });

@@ -1,0 +1,26 @@
+{
+  "name": "dsh-magpie-hub",
+  "version": "0.2.10",
+  "title": {
+    "zh": "Magpie Hub",
+    "en": "Magpie Hub"
+  },
+  "summary": {
+    "zh": "Run magpie's vendor plugins directly inside the KH Go process: inherit installed plugins and signed-in accounts, and register each provider as a model route. Desktop uses the original magpie UI (synced to upstream v0.1.4916); mobile has four native tabs—the platform list lays out each account by default and can hide them one by one, usage stats, one-click plugin store installs, and account backups that can move between computer and phone. There is also a quota bar above the input box and a per-turn usage footnote.",
+    "en": "Runs magpie's vendor-plugin ecosystem inside KH Go: inherits installed plugins and signed-in accounts, and registers every provider as a model route. Desktop uses the original magpie UI (synced to upstream v0.1.4916); mobile gets four native tabs with accounts laid out per provider and hideable one by one, usage stats, one-click store installs, and account backup that moves between desktop and phone. Also adds a quota strip above the composer and a per-turn usage footnote."
+  },
+  "category": "models",
+  "tags": [
+    "provider",
+    "quota",
+    "android"
+  ],
+  "keywords": [
+    "Magpie",
+    "provider",
+    "model routing",
+    "multi-platform"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/LingMowen/dsh-magpie-hub"
+}

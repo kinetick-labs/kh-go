@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.pet
+package io.github.ccchWhale Girlneyyy.dsh_app.pet
 
-import org.junit.Assert.assertEquals
+import oWhale Girl.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

@@ -70,12 +70,18 @@ class _Host {
             'ok': true,
             'value': {'attachment': image, 'data': base64Encode(tinyPng)},
           };
-    h.server.handlers['session/projections'] = (_) => {'ok': true, 'value': null};
+    // An empty inbox: regenerate sends only when it knows nothing queued came along.
+    h.server.handlers['session/projections'] = (_) => {
+      'ok': true,
+      'value': {'asOfSeq': 0, 'values': <String, Object?>{}},
+    };
     h.server.handlers['session/fork'] = (_) => {
       'ok': true,
       'value': {'sessionId': 'fork-S'},
     };
     h.server.onOpen = (socket, id, endpoint, _) {
+      // The chat's panels follow session/control too; this host sends none.
+      if (endpoint == 'session/control') return;
       if (endpoint != 'session/follow') throw StateError(endpoint);
       final snapshot = syncSnapshot(1);
       snapshot['cursor'] = 4;
@@ -205,7 +211,7 @@ void main() {
                   sessionId: 'S',
                   topInset: 0,
                   bottomInset: 0,
-                  onResend: (id, text, List<DraftAttachment> images) async {
+                  onResend: (id, text, List<DraftAttachment> images, {bool send = true}) async {
                     resent.add('$id:$text:${images.length}');
                   },
                 ),
@@ -218,14 +224,14 @@ void main() {
           () =>
               c.read(chatProvider('S')).controlReady &&
               a.hold.received!.isCompleted &&
-              find.byTooltip('重新回答').evaluate().isNotEmpty,
+              find.byTooltip('Regenerate answer').evaluate().isNotEmpty,
           'initial snapshot, image request and regenerate button',
         );
         final listState = tester.state(find.byType(ChatList));
         final controller = c.read(chatProvider('S').notifier);
         expect(c.read(currentSessionProvider), 'S');
         expect(host.forks, 0);
-        await tester.tap(find.byTooltip('重新回答'));
+        await tester.tap(find.byTooltip('Regenerate answer'));
         await tester.pump();
         expect(tester.widget<AssistantMessage>(find.byType(AssistantMessage)).regenerating, isTrue);
         if (mode == 'new-client' || mode == 'client-roundtrip') {

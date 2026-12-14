@@ -9,12 +9,12 @@ const fastMux = MuxOptions(readyTimeout: Duration(seconds: 2), retryCaps: [Durat
 
 Map<String, Object?> ok(Object? value) => {'ok': true, 'value': value};
 
-/// `schedule/catalog` entries as DSH 0.2.1-rc.2 returns them.
+/// `schedule/catalog` entries as KH Go 0.2.1-rc.2 returns them.
 const _daily = {
   'id': 'sch-daily',
   'kind': 'daily',
-  'title': '日报提醒',
-  'prompt': '整理今天的提交，写一段日报。',
+  'title': 'Daily report reminder',
+  'prompt': 'Organize today’s commits and write a daily report paragraph.',
   'time': '09:00',
   'timeZone': 'Asia/Shanghai',
   'scheduledAt': '2026-10-25T01:00:00.000Z',
@@ -73,7 +73,7 @@ void main() {
       final tasks = await (await connect()).scheduleCatalog();
       expect(tasks, hasLength(2));
       final daily = tasks.first;
-      expect(daily.title, '日报提醒');
+      expect(daily.title, 'Daily report reminder');
       expect(daily.kind, 'daily');
       expect(daily.active, isTrue);
       expect(daily.recurring, isTrue);
@@ -83,10 +83,10 @@ void main() {
       expect(daily.lastDeliveredAt, DateTime.utc(2026, 10, 24, 1, 0, 1, 200));
       expect(daily.record.containsKey('sessionId'), isFalse);
       expect(daily.record.containsKey('status'), isFalse);
-      expect(daily.record['title'], '日报提醒');
+      expect(daily.record['title'], 'Daily report reminder');
 
       final at = tasks.last;
-      expect(at.title, '看一下构建结果');
+      expect(at.title, 'Take a look at the build result');
       expect(at.active, isFalse);
       expect(at.recurring, isFalse);
     });
@@ -104,7 +104,7 @@ void main() {
               'scheduledAt': '2026-10-24T01:00:00.000Z',
               'deliveredAt': '2026-10-24T01:00:01.200Z',
               'messageId': 'msg-1',
-              'prompt': '整理今天的提交，写一段日报。',
+              'prompt': 'Organize today’s commits and write a daily report paragraph.',
             },
           ],
           'earlierRecordsUnavailable': false,
@@ -115,14 +115,14 @@ void main() {
       };
       host.handlers['schedule/update'] = (args) {
         final request = args['request']! as Map;
-        expect(request['title'], '早报提醒');
+        expect(request['title'], 'Morning report reminder');
         expect(request.containsKey('prompt'), isFalse);
-        expect((request['expected']! as Map)['title'], '日报提醒');
+        expect((request['expected']! as Map)['title'], 'Daily report reminder');
         expect((request['expected']! as Map).containsKey('status'), isFalse);
         return ok({
           'id': 'sch-daily',
           'updated': true,
-          'record': {...(request['expected']! as Map), 'title': '早报提醒'},
+          'record': {...(request['expected']! as Map), 'title': 'Morning report reminder'},
         });
       };
       host.handlers['schedule/delete'] = (args) {
@@ -136,14 +136,14 @@ void main() {
 
       final history = await client.scheduleHistory(task);
       expect(history.missing, isNull);
-      expect(history.runs.single.prompt, '整理今天的提交，写一段日报。');
+      expect(history.runs.single.prompt, 'Organize today’s commits and write a daily report paragraph.');
       expect(history.nextBefore, 'cursor-1');
       expect(history.pruned, isTrue);
       expect(history.retentionDays, 30);
 
-      final update = await client.updateSchedule(task, title: '早报提醒');
+      final update = await client.updateSchedule(task, title: 'Morning report reminder');
       expect(update.updated, isTrue);
-      expect(update.task!.title, '早报提醒');
+      expect(update.task!.title, 'Morning report reminder');
       expect(update.task!.sessionId, 'session-1');
 
       expect(await client.deleteSchedule(task), isTrue);
@@ -155,7 +155,7 @@ void main() {
       host.handlers['schedule/history'] = (_) => ok({'id': 'sch-daily', 'code': 'schedule_not_found'});
       final client = await connect();
       final task = (await client.scheduleCatalog()).single;
-      final update = await client.updateSchedule(task, prompt: '新的指令');
+      final update = await client.updateSchedule(task, prompt: 'New instruction');
       expect(update.updated, isFalse);
       expect(update.code, 'schedule_conflict');
       expect((await client.scheduleHistory(task)).missing, 'schedule_not_found');
@@ -245,11 +245,11 @@ void main() {
           'skills': [
             {
               'name': 'release-notes',
-              'description': '写发布说明',
+              'description': 'Write release notes',
               'modelInvocable': false,
               'path': '/w/.dsh/skills/r/SKILL.md',
             },
-            {'name': 'review', 'description': '代码评审', 'whenToUse': '提交前'},
+            {'name': 'review', 'description': 'Code review', 'whenToUse': 'Before committing'},
             {'description': 'no name'},
           ],
         });
@@ -257,7 +257,7 @@ void main() {
       final skills = await (await connect()).listSkills('session-1');
       expect(skills.map((s) => s.name), ['release-notes', 'review']);
       expect(skills.first.modelInvocable, isFalse);
-      expect(skills.last.whenToUse, '提交前');
+      expect(skills.last.whenToUse, 'Before committing');
     });
 
     test('agent presets: ordered list, read, default via settings/update', () async {
@@ -266,7 +266,7 @@ void main() {
           // The actual Host already returns its authoritative order.
           {'id': 'standard', 'order': 1, 'isDefault': true},
           {'id': 'ptc', 'order': 2, 'isDefault': false},
-          {'id': 'mine', 'name': '我的', 'broken': 'bad yaml'},
+          {'id': 'mine', 'name': 'Mine', 'broken': 'bad yaml'},
         ],
       });
       host.handlers['agentPresets/read'] = (args) {

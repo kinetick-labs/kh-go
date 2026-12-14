@@ -1,0 +1,23 @@
+{
+  "name": "@anysearch/anysearch-dsh",
+  "version": "0.1.8",
+  "title": {
+    "zh": "AnySearch Web Search",
+    "en": "AnySearch"
+  },
+  "summary": {
+    "zh": "Integrates AnySearch web search and web fetching, plus a set of advanced search tools, suitable for conversations that need real-time web results.",
+    "en": "AnySearch web search provider and advanced search tools for KH Go (KH Go)"
+  },
+  "category": "search",
+  "tags": [
+    "web-search"
+  ],
+  "keywords": [
+    "AnySearch",
+    "web scraping",
+    "web fetch"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/anysearch-team/anysearch-dsh"
+}

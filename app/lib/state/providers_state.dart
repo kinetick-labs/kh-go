@@ -27,6 +27,7 @@ export 'package:dsh_client/dsh_client.dart'
         piAiDefaultMaxTokens,
         piAiThinkingLevels;
 
+export 'format_units.dart' show formatTokens;
 export 'provider_backend.dart';
 
 // ── Model ────────────────────────────────────────────────────────────────────
@@ -38,14 +39,14 @@ export 'provider_backend.dart';
 bool isSubscriptionRoute(ProviderProfile profile) =>
     Subscription.fromWire(profile.route) != null && (profile.apiKeyEnv == null || profile.apiKeyEnv!.isEmpty);
 
-/// 协议在界面上的名字。
+/// The protocol's name in the UI.
 String protocolLabel(ProviderApi api) => switch (api) {
   ProviderApi.openaiCompletions => appL10n.stateProviderOpenAi,
   ProviderApi.anthropicMessages => appL10n.stateProviderAnthropic,
   ProviderApi.openaiResponses => 'Responses',
 };
 
-/// A custom provider (自定义渠道) as the app shows it: one `llm-pi-ai` route
+/// A custom provider (custom channel) as the app shows it: one `llm-pi-ai` route
 /// of the **active** engine. The engine's settings are the source of truth;
 /// this is a read-back, rebuilt on every change.
 class CustomProvider {
@@ -319,7 +320,7 @@ String? modelIdError(String raw, Iterable<String> taken) {
 }
 
 /// Lower-case ASCII letters and digits of [text], runs joined by `-`, at most
-/// [max] characters: `My GW (测试) 2` → `my-gw-2`; all-Chinese text → ``.
+/// [max] characters: `My GW (test) 2` → `my-gw-2`; all-Chinese text → ``.
 String providerSlug(String text, {int max = 24}) {
   final words = RegExp(r'[a-z0-9]+').allMatches(text.toLowerCase()).map((m) => m.group(0)!);
   var slug = words.join('-');
@@ -375,15 +376,6 @@ int? parseTokenCount(String raw) {
 String? tokenCountError(String raw) {
   if (raw.trim().isEmpty) return null;
   return parseTokenCount(raw) == null ? appL10n.stateProviderTokenCountInvalid : null;
-}
-
-/// `262144` → `256K`, `128000` → `128K`, `1000000` → `1M`.
-String formatTokens(int value) {
-  if (value >= 1000000 && value % 1000000 == 0) return '${value ~/ 1000000}M';
-  if (value >= 1048576 && value % 1048576 == 0) return '${value ~/ 1048576}M';
-  if (value >= 1000 && value % 1000 == 0) return '${value ~/ 1000}K';
-  if (value >= 1024 && value % 1024 == 0) return '${value ~/ 1024}K';
-  return '$value';
 }
 
 // ── Errors ───────────────────────────────────────────────────────────────────

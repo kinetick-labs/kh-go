@@ -1,0 +1,24 @@
+{
+  "name": "dsh-go-model-organizer",
+  "version": "0.4.1",
+  "title": {
+    "zh": "Model grouping",
+    "en": "Model organizer"
+  },
+  "summary": {
+    "zh": "List models grouped by channel, test reachability, bulk delete, and translate errors into Chinese with one tap.",
+    "en": "List models grouped by channel, test reachability, bulk delete, and translate errors into Chinese."
+  },
+  "category": "models",
+  "tags": [
+    "provider",
+    "android"
+  ],
+  "keywords": [
+    "model grouping",
+    "reachability test",
+    "error translation"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/FXT8-8-8/dsh-go-model-organizer"
+}

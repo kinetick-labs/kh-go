@@ -1,9 +1,8 @@
-// The active host's native plugin contributions (docs/design/native-plugins.md
-// §3.6): read once the host is connected, read again when a plugin is turned on
-// or off (the bridge's revisions key a cache, so an unchanged answer changes
+// The active host's native plugin contributions: read once the host is
+// connected, read again when a plugin is turned on or off (the bridge's revisions key a cache, so an unchanged answer changes
 // nothing on screen), and one multiplexed stream that sleeps 60 s after the app
 // leaves the foreground. Also what the person decided: surfaces switched off
-// per plugin, and the one-time 「要读取剪贴板」 notice. Nothing here runs until a
+// per plugin, and the one-time "Wants to Read Clipboard" notice. Nothing here runs until a
 // surface asks.
 
 import 'dart:async';
@@ -15,10 +14,8 @@ import 'package:flutter/widgets.dart'
         AppLifecycleListener,
         AppLifecycleState,
         ImageProvider,
-        Locale,
         NetworkImage,
-        WidgetsBinding,
-        WidgetsBindingObserver;
+        WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -26,7 +23,6 @@ import '../../l10n/l10n.dart';
 import '../../state/app_info.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
-import '../../state/locale_state.dart';
 import '../../state/plugins_state.dart';
 import '../../ui_config/ui_config_ignores.dart' show uiHostKey;
 import '../../ui/chat/dsh_ui/dsh_ui_model.dart' show dshUiPluginComponents;
@@ -43,26 +39,7 @@ final nativeViewComponentsProvider = Provider<List<String>>((ref) => dshUiPlugin
 /// root rebuilds, after this has recomputed — and, while the app follows the
 /// system, again when the system languages change. A change asks for the
 /// contributions and views afresh ([nativeCapsProvider], the stream's hello).
-final nativeLocaleProvider = Provider<String>((ref) {
-  final chosen = ref.watch(appLanguageProvider).locale;
-  final binding = WidgetsBinding.instance;
-  if (chosen == null) {
-    final observer = _SystemLocales(ref.invalidateSelf);
-    binding.addObserver(observer);
-    ref.onDispose(() => binding.removeObserver(observer));
-  }
-  final locale = AppLocale.resolve(chosen, binding.platformDispatcher.locales);
-  return locale.languageCode == 'en' ? 'en' : 'zh-CN';
-});
-
-class _SystemLocales with WidgetsBindingObserver {
-  _SystemLocales(this.onChange);
-
-  final void Function() onChange;
-
-  @override
-  void didChangeLocales(List<Locale>? locales) => onChange();
-}
+final nativeLocaleProvider = Provider<String>((ref) => AppLocale.en.languageCode);
 
 /// What the app tells the bridge it can do (protocol §3.1).
 final nativeCapsProvider = Provider<DshGoCaps>(
@@ -178,7 +155,7 @@ final _lastCaps = Expando<DshGoCaps>('dshGoCaps');
 /// switched a plugin with no stream open to say so.
 void rereadNativeContributions(WidgetRef ref) => ref.invalidate(nativeRawContributionsProvider);
 
-/// Keeps 设置 › 插件's list in step with the engine: when the contributions
+/// Keeps the Settings › Plugins list in step with the engine: when the contributions
 /// come back changed (a plugin added, removed or switched, by the agent or
 /// in the terminal), the installed list reads again. Kept alive by the chat
 /// page's bar and the plugins page.
@@ -221,7 +198,7 @@ final nativePluginTitleProvider = Provider.family<String, String>((ref, package)
   final bundle = ref.watch(
     installedPluginsProvider.select((s) => s.value?.where((b) => b.name == package).firstOrNull),
   );
-  return bundle?.title() ?? package;
+  return bundle?.title(ref.watch(nativeLocaleProvider)) ?? package;
 });
 
 // ── Stream ───────────────────────────────────────────────────────────────────
@@ -267,7 +244,7 @@ final nativeStreamProvider = Provider<DshGoStream?>((ref) {
 
 String _pluginKey(HostRef host, String package) => '${uiHostKey(host)}|$package';
 
-/// Surfaces switched off, per host and plugin (设置 › 插件 › 某插件). Default:
+/// Surfaces switched off, per host and plugin (Settings › Plugins › a plugin). Default:
 /// everything on. Persisted.
 class NativeSurfacePrefs extends Notifier<Map<String, Set<NativeSurface>>> {
   static const prefsKey = 'native_plugins.off';
@@ -429,7 +406,7 @@ final nativePanelsProvider = Provider<List<NativePanel>>((ref) {
 // ── Diagnostics ──────────────────────────────────────────────────────────────
 
 /// What went wrong while running one plugin's native part, and how it is
-/// doing (the 原生界面 row).
+/// doing (the native UI row).
 class NativeDiagnostics {
   const NativeDiagnostics({this.issues = const [], this.lastViewBytes, this.lastInvoke});
 

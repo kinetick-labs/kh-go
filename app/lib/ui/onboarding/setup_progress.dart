@@ -1,6 +1,5 @@
-// First run on this phone sets up while the runtime unpacks
-// (docs/design/onboarding-parallel-setup.md). Shared here: the one way an
-// unpack starts, where it stands in first-run terms, the time-left estimate,
+// First run on this phone sets up while the runtime unpacks. Shared here: the
+// one way an unpack starts, where it stands in first-run terms, the time-left estimate,
 // and the quiet capsule + status sheet that keep it in view on the pages that
 // run beside it.
 
@@ -10,12 +9,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../runtime/runtime_bridge.dart';
 import '../../runtime/runtime_state.dart';
 import '../../state/onboarding_state.dart';
 import '../common/app_sheet.dart';
 import '../common/progress_halo.dart';
+import '../common/sliding_number.dart';
 import '../engine/engine_status.dart' show humanizeRuntimeError;
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
@@ -143,7 +144,7 @@ class InstallEtaController extends Notifier<Duration?> {
 
 final installEtaProvider = NotifierProvider<InstallEtaController, Duration?>(InstallEtaController.new);
 
-/// 「48 / 120 MB · 约 30 秒」: what is under the unpack's progress.
+///  "48 / 120 MB · about 30 sec": what is under the unpack's progress.
 String? installMetaLine(L10n l10n, RuntimeProgressEvent? progress, Duration? eta) {
   if (progress == null) return null;
   String mb(int bytes) => (bytes / (1024 * 1024)).toStringAsFixed(0);
@@ -162,9 +163,15 @@ String? installMetaLine(L10n l10n, RuntimeProgressEvent? progress, Duration? eta
   return line.isEmpty ? null : line;
 }
 
+/// The unpack finished in view: what the hand feels and the ear hears as the
+/// check lands. Once, though more than one place may show it landing (the
+/// capsule and its status sheet a moment apart).
+void feelSetupReady() => Feel.finished(once: #setupReady);
+
 // ── Pieces ───────────────────────────────────────────────────────────────────
 
-/// The percentage inside a progress halo: display figures with a smaller `%`.
+/// The percentage inside a progress halo: display figures that roll as it
+/// climbs, with a smaller `%`.
 class SetupPercent extends StatelessWidget {
   const SetupPercent({super.key, required this.value, this.size = 40});
 
@@ -182,14 +189,97 @@ class SetupPercent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
         children: [
-          Text(
-            '${(value * 100).floor()}',
-            style: AppType.tabular(AppType.display(size: size, color: theme.colorScheme.onSurface)),
+          SlidingNumber(
+            // 0.29 × 100 is 28.999…: that is 29.
+            (value * 100 + 1e-6).floor(),
+            style: AppType.display(size: size, color: theme.colorScheme.onSurface),
           ),
           const SizedBox(width: 2),
           Text('%', style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         ],
       ),
+    );
+  }
+}
+
+/// The middle of a setup halo: the percentage as the ring draws it ([value],
+/// from [ProgressHalo.builder]); once [done] and the ring is full it stays at
+/// 100 for [hold], while its digits land, then gives way to [check], felt and
+/// heard ([feelSetupReady]). Already done when it comes up: the check at once,
+/// quietly; under reduced motion: the check at once.
+class SetupFigure extends StatefulWidget {
+  const SetupFigure({super.key, required this.value, required this.done, required this.check, this.size = 40});
+
+  final double value;
+  final bool done;
+  final Widget check;
+
+  /// The figures' size ([SetupPercent.size]).
+  final double size;
+
+  static const hold = Duration(milliseconds: 400);
+
+  @override
+  State<SetupFigure> createState() => _SetupFigureState();
+}
+
+class _SetupFigureState extends State<SetupFigure> {
+  late bool _landed = widget.done;
+  Timer? _hold;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _settle();
+  }
+
+  @override
+  void didUpdateWidget(SetupFigure oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _settle();
+  }
+
+  void _settle() {
+    if (!widget.done) {
+      _hold?.cancel();
+      _hold = null;
+      _landed = false;
+      return;
+    }
+    if (_landed || widget.value < 1) return;
+    // Reduced motion, even mid-hold: the check now, no timer left behind.
+    if (AppMotion.reduced(context)) {
+      _hold?.cancel();
+      _hold = null;
+      _landed = true;
+      feelSetupReady();
+      return;
+    }
+    _hold ??= Timer(SetupFigure.hold, () {
+      if (!mounted) return;
+      setState(() => _landed = true);
+      feelSetupReady();
+    });
+  }
+
+  @override
+  void dispose() {
+    _hold?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: AppMotion.of(context, AppMotion.emphasized),
+      switchInCurve: AppMotion.enter,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(scale: Tween(begin: 0.85, end: 1.0).animate(animation), child: child),
+      ),
+      child: _landed
+          ? KeyedSubtree(key: const ValueKey('check'), child: widget.check)
+          : SetupPercent(key: const ValueKey('pct'), value: widget.value, size: widget.size),
     );
   }
 }
@@ -309,10 +399,10 @@ class _RingPainter extends CustomPainter {
 /// in the way: a glass capsule centred at the bottom.
 ///
 /// ```
-///   ( ◌ 准备运行环境 )     asked for, no progress yet
-///   ( ◔ 运行环境 42% )     unpacking: the ring as far round as the unpack
-///   ( ✓ 运行环境已就绪 )    done: stays [readyHold], then fades
-///   ( ! 安装未完成 )        failed: stays, in the danger colour
+///   ( ◌ Preparing runtime environment) asked for, no progress yet
+///   ( ◔ Runtime 42%) unpacking: the ring as far round as the unpack
+///   ( ✓ Runtime ready) done: felt and heard, stays [readyHold], then fades
+///   (! Installation incomplete) failed: stays, in the danger colour
 /// ```
 ///
 /// [inset] on every side of one line; the mark, round in every state, is as
@@ -323,7 +413,7 @@ class _RingPainter extends CustomPainter {
 class SetupProgressCapsule extends ConsumerStatefulWidget {
   const SetupProgressCapsule({super.key, this.onRemote});
 
-  /// 「改用远程主机」 in the status sheet when the unpack failed.
+  ///  "Switch to remote host"  in the status sheet when the unpack failed.
   final VoidCallback? onRemote;
 
   static const inset = 10.0;
@@ -348,6 +438,7 @@ class _SetupProgressCapsuleState extends ConsumerState<SetupProgressCapsule> {
   void _onRuntime(SetupRuntime? prev, SetupRuntime next) {
     if (next == SetupRuntime.ready && prev != null && prev != SetupRuntime.ready) {
       setState(() => _celebrating = true);
+      feelSetupReady();
       _hold?.cancel();
       _hold = Timer(SetupProgressCapsule.readyHold, () {
         if (mounted) setState(() => _celebrating = false);
@@ -376,25 +467,25 @@ class _SetupProgressCapsuleState extends ConsumerState<SetupProgressCapsule> {
 
     final (Widget mark, String label, String semantics, Color color) = switch (runtime) {
       SetupRuntime.ready => (
-        Icon(AppIcons.completed, size: markSize, color: scheme.primary),
+        Icon(AppIcons.completed, key: const ValueKey('ready'), size: markSize, color: scheme.primary),
         l10n.setupCapsuleReady,
         l10n.setupCapsuleReady,
         scheme.primary,
       ),
       SetupRuntime.failed => (
-        Icon(AppIcons.error, size: markSize, color: colors.danger),
+        Icon(AppIcons.error, key: const ValueKey('failed'), size: markSize, color: colors.danger),
         l10n.setupCapsuleFailed,
         l10n.setupCapsuleFailed,
         colors.danger,
       ),
       _ when runtime == SetupRuntime.unpacking && percent != null => (
-        SetupRing(value: progress!.fraction, size: markSize),
+        SetupRing(key: const ValueKey('ring'), value: progress!.fraction, size: markSize),
         l10n.setupCapsuleProgress(percent),
         l10n.setupCapsuleProgressSemantics(percent),
         scheme.onSurfaceVariant,
       ),
       _ => (
-        SetupRing(size: markSize),
+        SetupRing(key: const ValueKey('ring'), size: markSize),
         l10n.setupCapsulePreparing,
         l10n.setupCapsulePreparing,
         scheme.onSurfaceVariant,
@@ -411,7 +502,21 @@ class _SetupProgressCapsuleState extends ConsumerState<SetupProgressCapsule> {
         key: const ValueKey('setup-capsule-content'),
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox.square(key: const ValueKey('setup-capsule-mark'), dimension: markSize, child: Center(child: mark)),
+          SizedBox.square(
+            key: const ValueKey('setup-capsule-mark'),
+            dimension: markSize,
+            // The ring gives way to the check (or the mark of a failure) as the
+            // figure in the middle of a halo does: faded and grown in, not swapped.
+            child: AnimatedSwitcher(
+              duration: AppMotion.of(context, AppMotion.emphasized),
+              switchInCurve: AppMotion.enter,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: ScaleTransition(scale: Tween(begin: 0.6, end: 1.0).animate(animation), child: child),
+              ),
+              child: mark,
+            ),
+          ),
           const SizedBox(width: SetupProgressCapsule.gap),
           Flexible(
             child: AnimatedSwitcher(
@@ -440,7 +545,7 @@ class _SetupProgressCapsuleState extends ConsumerState<SetupProgressCapsule> {
 // ── Status sheet ─────────────────────────────────────────────────────────────
 
 /// Where the unpack stands, from the capsule: progress and time left, or what
-/// went wrong with 重试 / 改用远程主机; the log one tap away. A glance, not a
+/// went wrong with Retry / Use remote host; the log one tap away. A glance, not a
 /// task: it sizes to its content and closes by its handle (drag or tap).
 Future<void> showSetupStatusSheet(BuildContext context, {VoidCallback? onRemote}) => showAppSheet<void>(
   context,
@@ -497,17 +602,22 @@ class _SetupStatusSheet extends ConsumerWidget {
                 size: 112,
                 strokeWidth: 4,
                 color: failed ? colors.danger : null,
-                child: AnimatedSwitcher(
+                builder: (context, shown, _) => AnimatedSwitcher(
                   duration: AppMotion.of(context, AppMotion.emphasized),
                   child: switch (runtime) {
-                    SetupRuntime.ready => Icon(AppIcons.done, key: const ValueKey('done'), size: 36, color: scheme.primary),
                     SetupRuntime.failed => Icon(
                       AppIcons.attention,
                       key: const ValueKey('failed'),
                       size: 34,
                       color: colors.danger,
                     ),
-                    _ when fraction != null => SetupPercent(key: const ValueKey('pct'), value: fraction, size: 30),
+                    _ when ready || fraction != null => SetupFigure(
+                      key: const ValueKey('figure'),
+                      value: shown,
+                      done: ready,
+                      size: 30,
+                      check: Icon(AppIcons.done, size: 36, color: scheme.primary),
+                    ),
                     _ => const SizedBox.shrink(key: ValueKey('waiting')),
                   },
                 ),
@@ -562,10 +672,10 @@ class _SetupStatusSheet extends ConsumerWidget {
   }
 }
 
-/// What to do about a stopped unpack: 「改用远程主机」 and 「重试」 as twins
+/// What to do about a stopped unpack: "Use a remote host instead" and "Retry" as twins
 /// side by side when both names fit on one line, as the platform's own
-/// dialogs do; else stacked full width, 重试 on top. Without a remote way,
-/// just 重试.
+/// dialogs do; else stacked full width, Retry on top. Without a remote way,
+/// just retry.
 class _FailedActions extends StatelessWidget {
   const _FailedActions({required this.onRetry, this.onRemote});
 

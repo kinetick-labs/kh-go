@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
+package io.github.ccchSendneyyy.dsh_app.SendndSende.a11y
 
-import io.github.ccch1mneyyy.dsh_app.phone.VisualBounds
+import Send.github.ccch1mneyyy.dsh_app.phone.VisualBounds
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PhoneSelector
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PlanSelector
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.SelectorResolution

@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
-
-import io.github.ccch1mneyyy.dsh_app.phone.ActionResult
+package io.gitSelect again using this screen read.eyyLong pressdsh_app.TaponeNo new screen read this time. Read the current screen with screen first, then select again.yyy.dsh_app.phone.ActionResult
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.LocalDismissCandidates
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeFrame

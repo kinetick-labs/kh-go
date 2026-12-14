@@ -4,7 +4,7 @@
 // market plugin that ships its own web page (`configure({ auto: false })`).
 
 import 'package:dsh_app/state/engine_settings_state.dart' show FieldRef;
-import 'package:dsh_app/state/plugin_config/plugin_config_memory.dart';
+import 'plugin_config_memory.dart';
 import 'package:dsh_app/state/plugin_config/plugin_config_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
@@ -76,41 +76,41 @@ Map<String, Object?> fields(Map<String, Object?> dict, {String? zh, String? en, 
   'meta': _meta(zh: zh, en: en, collapse: collapse),
 };
 
-/// 语音输入: 20 fields — a live language, model choices up front, three
+/// Voice input: 20 fields — a live language, model choices up front, three
 /// groups, and plenty of timeouts, limits and paths.
 MemoryPluginEntry voiceEntry() => MemoryPluginEntry(
   ns: 'speech-to-text-sensevoice',
   schema: fields({
-    'language': choice(['auto', 'zh', 'en', 'ja'], def: 'auto', zh: '识别语言', en: 'Recognition language', live: true),
-    'precision': choice(['int8', 'fp32'], def: 'int8', zh: '模型精度', en: 'Model precision'),
-    'punctuation': boolean(def: true, zh: '自动加标点', en: 'Add punctuation'),
-    'threads': natural(def: 2, min: 1, zh: '推理线程', en: 'Inference threads'),
+    'language': choice(['auto', 'zh', 'en', 'ja'], def: 'auto', zh: 'Detect language', en: 'Recognition language', live: true),
+    'precision': choice(['int8', 'fp32'], def: 'int8', zh: 'Model precision', en: 'Model precision'),
+    'punctuation': boolean(def: true, zh: 'Auto punctuation', en: 'Add punctuation'),
+    'threads': natural(def: 2, min: 1, zh: 'Inference threads', en: 'Inference threads'),
     'modelOrigins': strings(
       def: ['https://huggingface.co', 'https://hf-mirror.com'],
-      zh: '模型下载源',
+      zh: 'Model download source',
       en: 'Model sources',
     ),
-    'dataRoot': str(zh: '数据目录', en: 'Data directory'),
-    'modelDirectory': str(zh: '模型目录', en: 'Model directory'),
+    'dataRoot': str(zh: 'Data directory', en: 'Data directory'),
+    'modelDirectory': str(zh: 'Model directory', en: 'Model directory'),
     'vad': fields({
-      'threshold': number(def: 0.5, min: 0, max: 1, role: 'slider', zh: '灵敏度', en: 'Sensitivity'),
-      'minSpeechSeconds': number(def: 0.25, min: 0, zh: '最短语音', en: 'Shortest speech'),
-      'minSilenceSeconds': number(def: 0.5, min: 0.01, zh: '停顿判定', en: 'Pause length'),
-      'onsetPaddingSeconds': number(def: 0.3, min: 0, max: 1, zh: '起始留白', en: 'Lead-in'),
-    }, zh: '语音检测', en: 'Voice detection'),
+      'threshold': number(def: 0.5, min: 0, max: 1, role: 'slider', zh: 'Sensitivity', en: 'Sensitivity'),
+      'minSpeechSeconds': number(def: 0.25, min: 0, zh: 'Minimum speech', en: 'Shortest speech'),
+      'minSilenceSeconds': number(def: 0.5, min: 0.01, zh: 'Pause detection', en: 'Pause length'),
+      'onsetPaddingSeconds': number(def: 0.3, min: 0, max: 1, zh: 'Leading silence', en: 'Lead-in'),
+    }, zh: 'Voice detection', en: 'Voice detection'),
     'segments': fields({
-      'segmentSeconds': number(def: 30, min: 1, max: 120, zh: '分段长度', en: 'Segment length'),
-      'maxPending': natural(def: 4, min: 1, zh: '排队上限', en: 'Queue limit'),
-    }, zh: '分段', en: 'Segments'),
+      'segmentSeconds': number(def: 30, min: 1, max: 120, zh: 'Segment length', en: 'Segment length'),
+      'maxPending': natural(def: 4, min: 1, zh: 'Queue limit', en: 'Queue limit'),
+    }, zh: 'Chunking', en: 'Segments'),
     'limits': fields({
-      'maxAudioBytes': natural(def: 4194304, min: 46, zh: '音频上限', en: 'Audio limit'),
-      'maxResponseBytes': natural(def: 131072, min: 1, zh: '结果上限', en: 'Result limit'),
-      'maxLogBytes': natural(def: 65536, min: 1, zh: '日志上限', en: 'Log limit'),
-    }, zh: '限制', en: 'Limits'),
-    'prepareTimeoutMs': natural(def: 3600000, min: 1, zh: '准备超时', en: 'Preparation timeout'),
-    'inferenceTimeoutMs': natural(def: 120000, min: 1, zh: '识别超时', en: 'Recognition timeout'),
-    'idleTimeoutMs': natural(def: 300000, zh: '空闲释放', en: 'Release when idle'),
-    'graceMs': natural(def: 1000, min: 1, zh: '收尾等待', en: 'Wind-down wait'),
+      'maxAudioBytes': natural(def: 4194304, min: 46, zh: 'Audio limit', en: 'Audio limit'),
+      'maxResponseBytes': natural(def: 131072, min: 1, zh: 'Result limit', en: 'Result limit'),
+      'maxLogBytes': natural(def: 65536, min: 1, zh: 'Log limit', en: 'Log limit'),
+    }, zh: 'Limit', en: 'Limits'),
+    'prepareTimeoutMs': natural(def: 3600000, min: 1, zh: 'Preparation timeout', en: 'Preparation timeout'),
+    'inferenceTimeoutMs': natural(def: 120000, min: 1, zh: 'Recognition timeout', en: 'Recognition timeout'),
+    'idleTimeoutMs': natural(def: 300000, zh: 'Idle release', en: 'Release when idle'),
+    'graceMs': natural(def: 1000, min: 1, zh: 'Finalization wait', en: 'Wind-down wait'),
   }),
   base: {
     'language': 'auto',
@@ -129,17 +129,17 @@ MemoryPluginEntry voiceEntry() => MemoryPluginEntry(
   },
 );
 
-/// 翻译: a live service choice, a reload-only timeout and endpoint, a key
+/// Translation: a live service choice, a reload-only timeout and endpoint, a key
 /// kept with the plugin's values.
 MemoryPluginEntry translatorEntry() => MemoryPluginEntry(
   ns: 'translator',
   schema: fields({
-    'provider': choice(['google', 'bing', 'deepseek'], def: 'bing', zh: '翻译服务', en: 'Service', live: true),
+    'provider': choice(['google', 'bing', 'deepseek'], def: 'bing', zh: 'Translation service', en: 'Service', live: true),
     'apiKey': str(zh: 'API Key', en: 'API Key', role: 'secret'),
-    'targetLanguage': str(def: 'zh-CN', zh: '目标语言', en: 'Target language', live: true),
-    'timeoutMs': natural(def: 10000, min: 1, zh: '请求超时', en: 'Request timeout'),
-    'bingEndpoint': str(def: 'https://edge.microsoft.com/translate', zh: 'Bing 地址', en: 'Bing endpoint'),
-    'maxTextChars': natural(def: 4000, min: 2, zh: '单次字数上限', en: 'Characters per request'),
+    'targetLanguage': str(def: 'zh-CN', zh: 'Target language', en: 'Target language', live: true),
+    'timeoutMs': natural(def: 10000, min: 1, zh: 'Request timeout', en: 'Request timeout'),
+    'bingEndpoint': str(def: 'https://edge.microsoft.com/translate', zh: 'Bing address', en: 'Bing endpoint'),
+    'maxTextChars': natural(def: 4000, min: 2, zh: 'Max characters per request', en: 'Characters per request'),
   }),
   base: {
     'provider': 'bing',
@@ -150,13 +150,13 @@ MemoryPluginEntry translatorEntry() => MemoryPluginEntry(
   },
 );
 
-/// 天气 (from the market): ships its own web page, three fields.
+/// Weather (from the market): ships its own web page, three fields.
 MemoryPluginEntry weatherEntry() => MemoryPluginEntry(
   ns: 'weather',
   autoGenerate: false,
   schema: fields({
-    'city': str(zh: '城市', en: 'City', required: true),
-    'units': choice(['metric', 'imperial'], def: 'metric', zh: '单位', en: 'Units'),
+    'city': str(zh: 'City', en: 'City', required: true),
+    'units': choice(['metric', 'imperial'], def: 'metric', zh: 'Unit', en: 'Units'),
     'apiKey': str(zh: 'API Key', en: 'API Key', role: 'secret'),
   }),
   base: {'units': 'metric'},
@@ -183,8 +183,8 @@ MemoryPluginConfigApi voiceKitApi({bool r7 = true}) {
       MemoryPluginEntry(
         ns: 'speech-to-text',
         schema: fields({
-          'defaultProvider': str(def: 'sensevoice-local', zh: '默认识别服务', en: 'Default service', live: true),
-          'language': str(def: 'auto', zh: '识别语言', en: 'Recognition language', live: true),
+          'defaultProvider': str(def: 'sensevoice-local', zh: 'Default recognition service', en: 'Default service', live: true),
+          'language': str(def: 'auto', zh: 'Detect language', en: 'Recognition language', live: true),
         }),
         base: {'defaultProvider': 'sensevoice-local', 'language': 'auto'},
       ),
@@ -196,8 +196,8 @@ MemoryPluginConfigApi voiceKitApi({bool r7 = true}) {
       MemoryPluginEntry(
         ns: 'api-speech-to-text',
         schema: fields({
-          'maxAudioBytes': natural(def: 4194304, min: 46, zh: '音频上限', en: 'Audio limit'),
-          'maxDurationSeconds': natural(def: 120, min: 1, zh: '时长上限', en: 'Duration limit'),
+          'maxAudioBytes': natural(def: 4194304, min: 46, zh: 'Audio limit', en: 'Audio limit'),
+          'maxDurationSeconds': natural(def: 120, min: 1, zh: 'Duration limit', en: 'Duration limit'),
         }),
         base: {'maxAudioBytes': 4194304, 'maxDurationSeconds': 120},
       ),
@@ -218,15 +218,15 @@ List<Object?> voiceKitBundles() => [
         ...bundle,
         'rows': [
           for (final (id, module, zh, en) in const [
-            ('speech-to-text', 'speech-to-text', '语音识别', 'Speech recognition'),
+            ('speech-to-text', 'speech-to-text', 'Speech recognition', 'Speech recognition'),
             (
               'speech-to-text-sensevoice',
               'speech-to-text-sensevoice',
-              'SenseVoice 本地识别',
+              'SenseVoice local recognition',
               'Local SenseVoice recognition',
             ),
-            ('api-speech-to-text', 'api-speech-to-text', '语音转写接口', 'Speech transcription API'),
-            ('ui-voice-input', 'client-ui-voice-input', '录音输入', 'Voice recording'),
+            ('api-speech-to-text', 'api-speech-to-text', 'Speech transcription API', 'Speech transcription API'),
+            ('ui-voice-input', 'client-ui-voice-input', 'Recording input', 'Voice recording'),
           ])
             {
               'rowId': id,
@@ -254,7 +254,7 @@ List<Object?> configBundles() => [
     'availability': 'installation',
     'version': '0.2.1-rc.4',
     'meta': {
-      'title': {'zh': '语音输入', 'en': 'Voice input'},
+      'title': {'zh': 'Voice input', 'en': 'Voice input'},
     },
     'enabled': true,
     'installed': true,
@@ -264,7 +264,7 @@ List<Object?> configBundles() => [
         'rowId': 'speech-to-text-sensevoice',
         'moduleName': '@deepseek-ai/dsh-experimental-speech-to-text-sensevoice',
         'meta': {
-          'title': {'zh': '本机语音识别', 'en': 'On-device recognition'},
+          'title': {'zh': 'On-device speech recognition', 'en': 'On-device recognition'},
         },
       },
       {'rowId': 'ui-voice-input', 'moduleName': '@deepseek-ai/dsh-experimental-client-ui-voice-input'},
@@ -276,7 +276,7 @@ List<Object?> configBundles() => [
     'availability': 'installation',
     'version': '0.2.1-rc.4',
     'meta': {
-      'title': {'zh': '翻译', 'en': 'Translator'},
+      'title': {'zh': 'Translate', 'en': 'Translator'},
     },
     'enabled': true,
     'installed': true,
@@ -290,7 +290,7 @@ List<Object?> configBundles() => [
     'version': '1.2.0',
     'source': 'npm',
     'meta': {
-      'title': {'zh': '天气', 'en': 'Weather'},
+      'title': {'zh': 'Weather', 'en': 'Weather'},
     },
     'enabled': true,
     'installed': true,
@@ -304,7 +304,7 @@ List<Object?> configBundles() => [
     'version': '0.1.0',
     'source': 'npm',
     'meta': {
-      'title': {'zh': '时钟', 'en': 'Clock'},
+      'title': {'zh': 'Clock', 'en': 'Clock'},
     },
     'enabled': true,
     'installed': true,

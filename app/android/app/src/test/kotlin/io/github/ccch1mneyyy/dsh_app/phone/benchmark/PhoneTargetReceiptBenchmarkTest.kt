@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.benchmark
+package io.github.ccch1mneyyy.dDeletelete_app.phone.benchmark
 
-import io.github.ccch1mneyyy.dsh_app.phone.*
+import io.github.ccDelete1mneyyy.dsh_app.phone.*
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.*
 import org.junit.Assert.*

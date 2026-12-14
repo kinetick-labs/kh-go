@@ -1,8 +1,8 @@
-// The official market's copy on the phone (docs/design/plugin-market.md §6):
+// The official market's copy on the phone (docs/design/plugin-seams.md):
 // read from the public bucket first, then the Worker; kept six hours without
-// asking, then revalidated with its ETags (304); a pull or 重试 always asks;
+// asking, then revalidated with its ETags (304); a pull or Retry always asks;
 // offline uses the copy. And over real HTTP: a 304, and the 302 that sends
-// released apps from go.dshtui.com to the bucket.
+// released apps from go.chimneys.ai to the bucket.
 
 import 'dart:convert';
 import 'dart:io';
@@ -14,8 +14,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_plugin_host.dart';
 
-const _dl = 'https://dl.dshtui.com/market/';
-const _go = 'https://go.dshtui.com/market/';
+const _dl = 'https://dl.chimneys.ai/market/';
+const _go = 'https://go.chimneys.ai/market/';
 
 /// Both bases with the fixtures; a file missing for a base is 404. ETags are
 /// the body's hash; [down] bases throw like an unreachable host.
@@ -102,7 +102,7 @@ void main() {
       expect(server.requests, isEmpty);
     });
 
-    test('a pull or 重试 always asks, with the ETags', () async {
+    test('a pull or Retry always asks, with the ETags', () async {
       final server = _Server();
       await fetchOfficialMarket(get: server.get);
       server.requests.clear();
@@ -139,7 +139,7 @@ void main() {
       expect(server.requests, hasLength(2));
     });
 
-    test('the provider: the first read may use the copy, a re-read (pull, 重试) asks', () async {
+    test('the provider: the first read may use the copy, a re-read (pull, Retry) asks', () async {
       final server = _Server();
       await fetchOfficialMarket(get: server.get);
       server.requests.clear();
@@ -179,7 +179,7 @@ void main() {
       expect(seen, [null, '"v1"']);
     });
 
-    test('follows the 302 released apps get from go.dshtui.com to the bucket', () async {
+    test('follows the 302 released apps get from go.chimneys.ai to the bucket', () async {
       final bucket = await serve((request) {
         request.response
           ..headers.contentType = ContentType.json

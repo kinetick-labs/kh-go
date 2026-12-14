@@ -9,6 +9,7 @@ import '../../l10n/l10n.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
 import '../../state/session_deletion_state.dart';
+import '../../state/session_list_refresh.dart';
 import '../../state/session_search.dart';
 import '../../state/sessions_state.dart';
 import '../common/app_sheet.dart';
@@ -24,7 +25,7 @@ import 'drawer/session_deletion.dart';
 import 'page_frame.dart';
 import 'sessions_drawer.dart' show sessionSelectionColor, sessionTitle;
 
-/// "搜索对话" at the top of the sessions drawer. Opens [SessionSearchPage];
+/// "Search conversations" at the top of the sessions drawer. Opens [SessionSearchPage];
 /// picking a result opens that conversation and closes the drawer.
 class SessionSearchBar extends ConsumerWidget {
   const SessionSearchBar({
@@ -329,6 +330,11 @@ class _SearchBody extends ConsumerWidget {
     final l10n = context.l10n;
     final view = ref.watch(sessionSearchViewProvider);
     final sessions = ref.watch(sessionsProvider);
+    if ((archivedOnly || view.query.isNotEmpty) &&
+        TickerMode.valuesOf(context).enabled &&
+        ModalRoute.isCurrentOf(context) != false) {
+      ref.watch(sessionListRefreshProvider(archivedOnly ? SessionArchiveFilter.archived : null));
+    }
     final connected = ref.watch(activeConnectionProvider.select((c) => c.value != null));
     final host = ref.watch(activeHostProvider);
     final hostName = ref.watch(hostNameProvider(host)) ?? (host.isLocal ? l10n.commonThisPhone : l10n.commonRemoteHost);
@@ -672,7 +678,7 @@ class HighlightedText extends StatelessWidget {
   }
 }
 
-/// Short date for a result: the time today, 昨天, `M月d日` this year, else
+/// Short date for a result: the time today, Yesterday, `M/d` this year, else
 /// `yyyy/M/d`.
 String searchDateLabel(DateTime at, DateTime now) {
   final local = at.toLocal();

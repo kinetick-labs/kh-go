@@ -79,7 +79,7 @@ void main() {
       final sheetContext = tester.element(find.byType(MediaInstallPrompt));
       final sheetRoute = ModalRoute.of(sheetContext)!;
       final navigator = Navigator.of(sheetContext);
-      await tester.tap(find.text('在此主机上安装'));
+      await tester.tap(find.text('Install on this host'));
       await tester.pump();
       await tester.pump();
       expect(a.argsOf('pluginManager/installBundle'), hasLength(1));

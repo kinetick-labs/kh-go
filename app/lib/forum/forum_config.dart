@@ -1,9 +1,9 @@
 // Where the dsh-go forum lives and how the app signs in to it (a self-hosted
 // Discourse, server kit in infra/forum/, deploy steps in docs/forum/deploy.md).
 
-/// The forum's address (docs/forum/deploy.md). An address set in 论坛设置
+/// The forum's address (docs/forum/deploy.md). An address set in Forum Settings
 /// wins over it.
-const forumDefaultBaseUrl = 'https://forum.dshtui.com';
+const forumDefaultBaseUrl = 'https://forum.chimneys.ai';
 
 /// Where Discourse sends the encrypted User API Key. Must be listed in the
 /// site setting `allowed_user_api_auth_redirects` (infra/forum/settings) and

@@ -101,23 +101,23 @@ void _wrote(({Map<String, Object?> patch, String? chatId}) write, Map<String, Ob
 }
 
 void main() {
-  testWidgets('掷骰 and 记事 each follow the settings, or are on or off for this chat', (tester) async {
+  testWidgets('Dice roll and memories each follow the settings, or are on or off for this chat', (tester) async {
     final engine = _Policy();
     await _section(tester, DeferredTavern(Future.value(engine)));
-    expect(_now(tester), '这局实际：掷骰开，记事关');
+    expect(_now(tester), 'This chat actual: dice on, memories off');
 
-    await _pick(tester, 'tavern-chat-tool-roll', '关');
+    await _pick(tester, 'tavern-chat-tool-roll', 'Off');
     _wrote(engine.writes.last, {
       'roll': {'enabled': false},
     });
-    expect(_now(tester), '这局实际：掷骰关，记事关');
+    expect(_now(tester), 'This chat actual: dice off, memories off');
     expect(engine.global, isEmpty);
 
-    await _pick(tester, 'tavern-chat-tool-roll', '跟设置');
+    await _pick(tester, 'tavern-chat-tool-roll', 'Follow settings');
     _wrote(engine.writes.last, {
       'roll': {'enabled': null},
     });
-    expect(_now(tester), '这局实际：掷骰开，记事关');
+    expect(_now(tester), 'This chat actual: dice on, memories off');
   });
 
   testWidgets('what the settings turned off stays off, and it says so', (tester) async {
@@ -129,48 +129,48 @@ void main() {
     await _section(tester, DeferredTavern(Future.value(engine)));
     expect(find.byKey(const ValueKey('tavern-chat-tool-held')), findsNothing);
 
-    await _pick(tester, 'tavern-chat-tool-roll', '开');
+    await _pick(tester, 'tavern-chat-tool-roll', 'On');
     _wrote(engine.writes.single, {
       'roll': {'enabled': true},
     });
-    expect(find.text('酒馆设置里关着的，这里打开也不算'), findsOneWidget);
-    expect(_now(tester), '这局实际：掷骰关，记事关');
+    expect(find.text('If it is off in tavern settings, turning it on here does not count'), findsOneWidget);
+    expect(_now(tester), 'This chat actual: dice off, memories off');
   });
 
-  testWidgets('记事方式 shows while memories are on here, and is chosen for this chat', (tester) async {
+  testWidgets('Memory mode shows while memories are on here, and is chosen for this chat', (tester) async {
     final engine = _Policy(
       global: {
         'remember': {'allow': true, 'mode': 'ask'},
       },
     );
     await _section(tester, DeferredTavern(Future.value(engine)));
-    expect(_now(tester), '这局实际：掷骰开，记事先问我');
+    expect(_now(tester), 'This chat actual: dice on, memories ask me first');
 
-    await _pick(tester, 'tavern-chat-tool-mode', '自动');
+    await _pick(tester, 'tavern-chat-tool-mode', 'Auto');
     _wrote(engine.writes.single, {
       'remember': {'mode': 'auto'},
     });
-    expect(_now(tester), '这局实际：掷骰开，记事自动');
+    expect(_now(tester), 'This chat actual: dice on, memories auto');
 
     // Off here: the way this chat chose stays in sight, to be put back.
-    await _pick(tester, 'tavern-chat-tool-remember', '关');
-    expect(_now(tester), '这局实际：掷骰开，记事关');
+    await _pick(tester, 'tavern-chat-tool-remember', 'Off');
+    expect(_now(tester), 'This chat actual: dice on, memories off');
     expect(find.byKey(const ValueKey('tavern-chat-tool-mode')), findsOneWidget);
 
-    await _pick(tester, 'tavern-chat-tool-mode', '跟设置');
+    await _pick(tester, 'tavern-chat-tool-mode', 'Follow settings');
     _wrote(engine.writes.last, {
       'remember': {'mode': null},
     });
     expect(find.byKey(const ValueKey('tavern-chat-tool-mode')), findsNothing);
   });
 
-  testWidgets('with memories off and no way chosen here, there is no 记事方式', (tester) async {
+  testWidgets('with memories off and no mode chosen here, there is no memory mode', (tester) async {
     await _section(tester, DeferredTavern(Future.value(_Policy())));
     expect(find.byKey(const ValueKey('tavern-chat-tool-roll')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-chat-tool-mode')), findsNothing);
   });
 
-  testWidgets('the preview keeps no tools, so there is no 这局的工具', (tester) async {
+  testWidgets('the preview keeps no tools, so there are no tools for this chat', (tester) async {
     await _section(tester, PreviewTavern(tick: Duration.zero));
     expect(find.byKey(const ValueKey('tavern-chat-tools')), findsNothing);
   });

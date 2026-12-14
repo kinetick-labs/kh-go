@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Actual Host argv -> rc.1 safe profile -> original public five-tool round.
 
-Linux evidence only. Recording callback is followed by actual fixed Node/DSH;
+Linux evidence only. Recording callback is followed by actual fixed Node/KH Go;
 no second embedded Node or OH Ability restart is simulated as device success.
 """
 import argparse
@@ -81,7 +81,7 @@ def main():
     driver = out / 'host-profile'
     run('compile-host', [os.environ.get('CXX', 'c++'), '-std=c++17', '-Wall', '-Wextra', '-Werror',
         '-I', core, core / 'host_core.cpp', HERE / 'host-profile.cc', '-pthread', '-o', driver], timeout=60)
-    guest = out / '中文应用/runtime/rootfs'
+    guest = out / 'ChineseApp/runtime/rootfs'
     dsh = guest / 'root/.dsh'
     agents = guest / 'root/.agents'
     workspace = guest / 'root/workspace'

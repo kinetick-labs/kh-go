@@ -85,7 +85,7 @@ void main() {
   test('every open target is a feature-catalog id, a settings page link, new-chat or settings', () {
     final catalog = File('$appDir/lib/ui/features/feature_catalog.dart').readAsStringSync();
     final ids = RegExp(r"\bid: '([a-z0-9-]+)'").allMatches(catalog).map((m) => m.group(1)).toSet();
-    // Settings that left 全部功能 open through the settings index (native_taps).
+    // Settings that left All features open through the settings index (native_taps).
     final index = File('$appDir/lib/ui/settings/index/spots.dart').readAsStringSync();
     for (final group in RegExp(r'links: const \[(.*?)\]', dotAll: true).allMatches(index)) {
       ids.addAll(RegExp(r"'([a-z0-9-]+)'").allMatches(group.group(1)!).map((m) => m.group(1)));
@@ -93,12 +93,12 @@ void main() {
     ids.addAll(RegExp(r"\blink: '([a-z0-9-]+)'").allMatches(index).map((m) => m.group(1)));
     for (final page in UiSchema.pages) {
       if (page == 'new-chat' || page == 'settings') continue;
-      expect(ids, contains(page), reason: 'neither 全部功能 nor the settings index has "$page"');
+      expect(ids, contains(page), reason: 'neither All features nor the settings index has "$page"');
     }
   });
 
   test('accent presets are the app\'s presets', () {
-    final accent = File('$appDir/lib/ui/theme/accent.dart').readAsStringSync();
+    final accent = File('$appDir/lib/themes/accent.dart').readAsStringSync();
     final match = RegExp(r'static const presets = \[([^\]]*)\]').firstMatch(accent)!;
     expect(match.group(1)!.split(',').map((s) => s.trim()), UiSchema.accentPresets);
   });
@@ -114,7 +114,7 @@ void main() {
     final bundle = await loadUiSkillBundle(readAssetFromDisk);
     expect(bundle.files.keys, unorderedEquals(files.values));
     final skill = bundle.skillMd;
-    expect(skill.split('\n').first, '---', reason: 'DSH ignores a skill whose first line is not ---');
+    expect(skill.split('\n').first, '---', reason: 'KH Go ignores a skill whose first line is not ---');
     expect(RegExp(r'^name: dsh-go-ui$', multiLine: true).hasMatch(skill), isTrue);
     expect(RegExp(r'^description: \S', multiLine: true).hasMatch(skill), isTrue);
     expect(isManagedUiSkill(skill), isTrue);

@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.runtime
-
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
+package io.github.ccCard numberntinuentinuentinueone«Bank card ****1111»ard «Bank card ****1111»eener cardyMenuSame-name storetinueontentntinuentinuether pagest.h_aAccountntinueontinueter card-name storetinuentinueontinueyleteleteontinuentinueience Park Store-name storeence Park Storeountain Station Store-name rowience Park StorerLast itemtiContinueonehonePhoneoneoneoneonentinuew itemst itemletehoneext pageher pagese-name rowntinueoneme-name rowSame-name storee-name rowain Station Storen Station Storeence Park Storeence Park Storen Station StoreTrain Station Storence Park Storeenk card 4111 1111 1111 1111chb.Bank card «Bank card ****1111»1PhoneeleteyHeadphonesearchience Park Store itemleteodyarchh_Closed storeinueification codepPhoneSame-name roweadphonesience Park Storer card-name storein Station StoresswordHeadphonesearch
 import org.junit.Assert.*
 import org.junit.Test
 

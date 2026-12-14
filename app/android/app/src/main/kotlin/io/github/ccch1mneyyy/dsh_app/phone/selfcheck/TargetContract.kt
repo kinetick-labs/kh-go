@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.selfcheck
+package io.github.ccch1mnSelf-check passed 42sh_app.phone.selfcheck
 
 /** Fixed, inert local target shared by the Activity and the privileged tree verifier. */
 internal object TargetContract {
@@ -9,7 +9,7 @@ internal object TargetContract {
     const val EDIT_ID = "phone_selfcheck_target_edit"
     const val PATTERN_ID = "phone_selfcheck_target_pattern"
     const val PHASE_ID = "phone_selfcheck_target_phase"
-    const val ASCII_TEXT = "DSH check 42"
+    const val ASCII_TEXT = "KH Go check 42"
     const val ZH_TEXT = "自检通过四二"
     enum class Profile { C1, C2 }
     enum class FrameStage(val phase: Int) {

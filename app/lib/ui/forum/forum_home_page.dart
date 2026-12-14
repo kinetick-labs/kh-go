@@ -1,4 +1,4 @@
-// 「论坛」, the forum's home (a list page): 最新 / 热门 / the categories as capsules,
+//  "Forum", the forum's home (a list page): Latest / Popular / the categories as capsules,
 // topics below, pull to refresh, more as you scroll. Signed out it reads public
 // categories; signing in (account button) adds posting, replies, likes and
 // notifications.
@@ -8,12 +8,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../forum/discourse_client.dart';
 import '../../forum/forum_auth.dart';
 import '../../forum/forum_models.dart';
 import '../../forum/forum_state.dart';
 import '../common/capsule_chip.dart';
+import '../common/edge_fade.dart';
 import '../common/empty_view.dart';
 import '../common/fade_in.dart';
 import '../common/pressable.dart';
@@ -79,24 +81,26 @@ class _ForumHomePageState extends ConsumerState<ForumHomePage> {
 
     final capsules = SizedBox(
       height: 52,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-        children: [
-          for (final (label, feed) in [
-            (l10n.remoteForumLatest, const ForumFeed.latest()),
-            (l10n.remoteForumTop, const ForumFeed.top()),
-            for (final c in site?.topLevel ?? const <ForumCategory>[]) (c.name, ForumFeed.category(c)),
-          ])
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: CapsuleChoiceChip(
-                label: label,
-                selected: _feed == feed,
-                onSelected: () => setState(() => _feed = feed),
+      child: HorizontalEdgeFade(
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          children: [
+            for (final (label, feed) in [
+              (l10n.remoteForumLatest, const ForumFeed.latest()),
+              (l10n.remoteForumTop, const ForumFeed.top()),
+              for (final c in site?.topLevel ?? const <ForumCategory>[]) (c.name, ForumFeed.category(c)),
+            ])
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: CapsuleChoiceChip(
+                  label: label,
+                  selected: _feed == feed,
+                  onSelected: () => setState(() => _feed = feed),
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
 
@@ -169,11 +173,11 @@ class _ForumHomePageState extends ConsumerState<ForumHomePage> {
       },
       child: RefreshIndicator(
         edgeOffset: padding.top + 56,
-        onRefresh: () async {
+        onRefresh: feelRefresh(() async {
           ref.invalidate(forumSiteProvider);
           unawaited(ref.read(forumAuthProvider.notifier).refreshUser());
           await _list.refresh();
-        },
+        }),
         child: AppPage(
           title: l10n.remoteForum,
           actions: [
@@ -253,7 +257,7 @@ class _AccountButton extends StatelessWidget {
   }
 }
 
-/// 「搜索话题和帖子」: a capsule that opens search (the plugin market's look).
+///  "Search topics and posts": a capsule that opens search (the plugin market's look).
 class _SearchEntry extends StatelessWidget {
   const _SearchEntry({required this.onTap});
 
@@ -320,7 +324,7 @@ class _UnreadBadge extends StatelessWidget {
   }
 }
 
-/// 「发帖」: the page's one primary control, floating bottom-right.
+///  "Post": the page's one primary control, floating bottom-right.
 class ForumComposeButton extends StatelessWidget {
   const ForumComposeButton({super.key, required this.onPressed});
 

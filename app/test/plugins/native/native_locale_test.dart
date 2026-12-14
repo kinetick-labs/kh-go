@@ -1,12 +1,12 @@
-// Switching the app's language reaches plugin texts at once: the locale the
-// app sends follows the setting itself (not AppLocale, which switches only
-// when the app's root rebuilds), and the contributions and the stream are
-// asked again in it. A stream made again while the app is away (a late host,
-// a system language change) still closes after the background grace.
+// The app ships one language, so the host is always told English: plugins get
+// 'en' for titles and capabilities, and a system language change does not move
+// it. A stream made while the app is away still closes after the background
+// grace (the ping at 30 s keeps the silence timeout, also 60 s, from closing
+// it first).
 
 import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/plugins/native/native_state.dart';
-import 'package:dsh_app/state/locale_state.dart';
+import 'package:dsh_app/state/plugins_state.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,23 +16,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support.dart';
 
 final _answer = contributions([quickPlugin()]);
+final _bilingualBundle = PluginBundle.fromJson({
+  'name': 'locale-demo',
+  'enabled': true,
+  'installed': true,
+  'meta': {
+    'title': {'en': 'Bilingual plugin', 'zh': 'Bilingual plugin'},
+  },
+});
 
 class _LocaleBridge extends FakeBridge {
   _LocaleBridge() : super(_answer);
 
   final asked = <String?>[];
-  final streams = <String?>[];
 
   @override
   Future<DshGoContributions?> contributions(DshGoCaps caps, {DshGoContributions? previous}) {
     asked.add(caps.locale);
     return super.contributions(caps, previous: previous);
-  }
-
-  @override
-  DshGoStream openStream({String? locale}) {
-    streams.add(locale);
-    return super.openStream(locale: locale);
   }
 }
 
@@ -46,10 +47,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
-  // A stream made while the app is away keeps the 60 s background grace (the
-  // ping at 30 s keeps the silence timeout, also 60 s, from closing it first).
   Future<void> closesAfterGrace(WidgetTester tester, _LocaleBridge bridge, DshGoStream stream) async {
     final held = stream.hold();
     await tester.pump();
@@ -83,86 +82,80 @@ void main() {
     });
   }
 
-  testWidgets('a system language change while paused: the new stream closes after the grace', (tester) async {
+  testWidgets('a stream made while paused closes after the grace', (tester) async {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    tester.binding.platformDispatcher.localesTestValue = const [Locale('zh', 'CN')];
-    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
-    final bridge = _LocaleBridge();
-    final container = ProviderContainer(
-      overrides: [...nativeOverrides(bridge), appLanguageProvider.overrideWith(() => _Fixed(AppLanguage.system))],
-    );
-    final stream = container.listen(nativeStreamProvider, (_, _) {});
-    final first = stream.read()!;
-    final held = first.hold();
-    await tester.pump();
-    await held;
     for (final step in away.take(3)) {
       tester.binding.handleAppLifecycleStateChanged(step);
     }
-    tester.binding.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
-    tester.binding.handleLocaleChanged();
+    final bridge = _LocaleBridge();
+    final container = ProviderContainer(overrides: nativeOverrides(bridge));
+    final stream = container.listen(nativeStreamProvider, (_, _) {});
+    final first = stream.read()!;
     await tester.pump();
-    final current = stream.read()!;
-    expect(current, isNot(same(first)));
-    await closesAfterGrace(tester, bridge, current);
+    await closesAfterGrace(tester, bridge, first);
     stream.close();
     container.dispose();
     await tester.pump();
   });
 
-  test('switching to English: plugins hear it before the app has rebuilt', () async {
-    final bridge = _LocaleBridge();
-    final container = ProviderContainer(overrides: nativeOverrides(bridge));
-    addTearDown(container.dispose);
-    final contributions = container.listen(nativeRawContributionsProvider, (_, _) {});
-    final stream = container.listen(nativeStreamProvider, (_, _) {});
-    await container.read(nativeRawContributionsProvider.future);
-    expect(container.read(nativeLocaleProvider), 'zh-CN');
-    expect(bridge.asked.toSet(), {'zh-CN'});
-    expect(bridge.streams, ['zh-CN']);
-
-    await container.read(appLanguageProvider.notifier).set(AppLanguage.en);
-    // The root hasn't rebuilt: AppLocale still says Chinese.
-    expect(AppLocale.isEnglish, isFalse);
-    expect(container.read(nativeLocaleProvider), 'en');
-    expect(container.read(nativeCapsProvider).locale, 'en');
-    await container.read(nativeRawContributionsProvider.future);
-    await _settle();
-    expect(bridge.asked.last, 'en');
-    expect(container.read(nativeStreamProvider), isNotNull);
-    expect(bridge.streams.last, 'en');
-
-    await container.read(appLanguageProvider.notifier).set(AppLanguage.zh);
-    await container.read(nativeRawContributionsProvider.future);
-    await _settle();
-    expect(container.read(nativeLocaleProvider), 'zh-CN');
-    expect(bridge.asked.last, 'zh-CN');
-    contributions.close();
-    stream.close();
-  });
-
-  test('following the system: a system language change is heard', () async {
+  test('the host is told English, whatever the system language is', () async {
     final binding = TestWidgetsFlutterBinding.instance;
     binding.platformDispatcher.localesTestValue = const [Locale('zh', 'CN')];
     addTearDown(binding.platformDispatcher.clearLocalesTestValue);
-    final container = ProviderContainer(
-      overrides: [appLanguageProvider.overrideWith(() => _Fixed(AppLanguage.system))],
-    );
+    final bridge = _LocaleBridge();
+    final container = ProviderContainer(overrides: nativeOverrides(bridge));
+    addTearDown(container.dispose);
+    final stream = container.listen(nativeStreamProvider, (_, _) {});
+    await container.read(nativeRawContributionsProvider.future);
+    await _settle();
+    expect(container.read(nativeLocaleProvider), 'en');
+    expect(container.read(nativeCapsProvider).locale, 'en');
+    expect(bridge.asked.toSet(), {'en'});
+    expect(AppLocale.isEnglish, isTrue);
+    stream.close();
+  });
+
+  test('a system language change does not move the locale', () async {
+    final binding = TestWidgetsFlutterBinding.instance;
+    binding.platformDispatcher.localesTestValue = const [Locale('zh', 'CN')];
+    addTearDown(binding.platformDispatcher.clearLocalesTestValue);
+    final bridge = _LocaleBridge();
+    final container = ProviderContainer(overrides: nativeOverrides(bridge));
     addTearDown(container.dispose);
     final locale = container.listen(nativeLocaleProvider, (_, _) {});
-    expect(locale.read(), 'zh-CN');
+    expect(locale.read(), 'en');
     binding.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
     binding.handleLocaleChanged();
     await _settle();
     expect(locale.read(), 'en');
     locale.close();
   });
-}
 
-class _Fixed extends AppLanguageController {
-  _Fixed(this.value);
-  final AppLanguage value;
+  test('plugin title locale: the bundle falls back to its English title', () async {
+    final bridge = FakeBridge(contributions([]));
+    final container = ProviderContainer(overrides: [
+      ...nativeOverrides(bridge, bundles: [_bilingualBundle]),
+    ]);
+    addTearDown(container.dispose);
+    final title = container.listen(nativePluginTitleProvider(_bilingualBundle.name), (_, _) {});
+    await container.read(installedPluginsProvider.future);
+    await container.read(nativeRawContributionsProvider.future);
+    await _settle();
+    expect(title.read(), 'Bilingual plugin');
+    title.close();
+  });
 
-  @override
-  AppLanguage build() => value;
+  test('plugin title locale: a native contribution keeps precedence', () async {
+    final bridge = FakeBridge(contributions([plugin(_bilingualBundle.name, title: '  Native title  ')]));
+    final container = ProviderContainer(overrides: [
+      ...nativeOverrides(bridge, bundles: [_bilingualBundle]),
+    ]);
+    addTearDown(container.dispose);
+    final title = container.listen(nativePluginTitleProvider(_bilingualBundle.name), (_, _) {});
+    await container.read(installedPluginsProvider.future);
+    await container.read(nativeRawContributionsProvider.future);
+    await _settle();
+    expect(title.read(), 'Native title');
+    title.close();
+  });
 }

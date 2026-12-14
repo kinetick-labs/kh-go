@@ -1,11 +1,11 @@
-// 展开的思考正文本身也是收起的落点:点它和再点一次头部等价 —— 回到三行
-// 实时窗口(思考中)或行内预览(一轮结束)。正文里的链接、译文切换按钮
-// 是更靠里的手势目标,不能被收起吞掉。
+// The expanded thinking body itself is also a collapse target: tapping it is equivalent to tapping the header again — back to three lines
+// Live window (thinking) or inline preview (turn finished). Links in the body, translation toggle button
+// It is a more inner gesture target and must not be swallowed by collapse.
 //
-// 正文自带文本选择(SelectionArea),选择区自己也装了一个 tap 手势,而且比
-// 外层包装更先摸到指针;控件因此把选择区套在收起手势的**外面**(见
-// thinking_pill.dart 的 _CollapsibleReasoningBody)。这里用真实的点击路径
-// 验证,不直接调回调。
+// The body has its own text selection (SelectionArea); the selection area also installs a tap gesture itself, and it's more
+// The outer wrapper touches the pointer first; the control therefore wraps the selection area **outside** the collapse gesture (see
+// thinking_pill.dart's _CollapsibleReasoningBody). Here it uses the real tap path
+// Verify; do not call the callback directly.
 
 import 'dart:ui' as ui;
 
@@ -22,11 +22,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/harness.dart';
 
-const _reasoning = '第一段思考:先确认按钮在请求期间是否禁用。\n\n第二段:再补一个连点测试。';
-const _preview = '第一段思考:先确认按钮在请求期间是否禁用。';
+const _reasoning = 'First thought: first check whether the button is disabled during the request.\n\nSecond: then add a double-tap test.';
+const _preview = 'First thought: first confirm whether the button is disabled during the request.';
 
 const _english = 'The user wants double taps on the login button to send one request.';
-const _translated = '用户希望连点登录按钮时只发出一次请求。';
+const _translated = 'The user wants only one request to be sent when the login button is tapped repeatedly.';
 const _limits = CotTranslationLimits(
   maxTextChars: 4000,
   provider: 'bing',
@@ -49,11 +49,11 @@ Finder get _body => find.byType(MarkdownBody);
 Finder get _ticker => find.byType(ThinkingTicker);
 
 Future<void> _expand(WidgetTester tester, {bool active = false}) async {
-  await tester.tap(find.text(active ? '思考中' : '思考'));
+  await tester.tap(find.text(active ? 'Thinking' : 'Thinking'));
   await pumpFrames(tester, 6);
 }
 
-/// 正文里一段 [label] 文字的中心点(按排版框量,而不是猜坐标)。
+/// Center point of a [label] text run in the body (measured from the layout box, not guessed coordinates).
 Offset _labelCenter(WidgetTester tester, String label) {
   final paragraph = tester.renderObject<RenderParagraph>(
     find.descendant(
@@ -109,13 +109,13 @@ void main() {
     await _expand(tester);
     expect(_body, findsOneWidget);
 
-    // 再点头部:收起。
-    await tester.tap(find.text('思考'));
+    // Nod head again: collapse.
+    await tester.tap(find.text('Thinking'));
     await pumpFrames(tester, 8);
     expect(_body, findsNothing);
     expect(find.text(_preview), findsOneWidget);
 
-    // 还能再点开。
+    // It can still be reopened.
     await _expand(tester);
     expect(_body, findsOneWidget);
   });
@@ -137,7 +137,7 @@ void main() {
                 const LinkHost(),
                 Padding(
                   padding: const EdgeInsets.all(16),
-                  child: ThinkingPill(reasoning: '先看看[打开手机操控](dshgo://open/phone)再决定。\n\n第二段。'),
+                  child: ThinkingPill(reasoning: 'Take a look at [Open phone control](dshgo://open/phone) first, then decide.\n\nSecond paragraph.'),
                 ),
               ],
             ),
@@ -155,12 +155,12 @@ void main() {
     await pumpFrames(tester, 2);
     await _expand(tester);
 
-    await tester.tapAt(_labelCenter(tester, '打开手机操控'));
+    await tester.tapAt(_labelCenter(tester, 'Open phone control'));
     await tester.pumpAndSettle();
     expect(opened, ['phone']);
     expect(find.text('page phone'), findsOneWidget);
 
-    // 链接吞掉了这次点击:回到上面,思考正文还是展开的。
+    // The link swallowed this tap: go back up; the reasoning body is still expanded.
     Navigator.of(tester.element(find.text('page phone'))).pop();
     await tester.pumpAndSettle();
     expect(_body, findsOneWidget);
@@ -187,16 +187,16 @@ void main() {
     );
     await pumpFrames(tester, 2);
     await _expand(tester);
-    expect(find.text('翻译'), findsOneWidget);
+    expect(find.text('Translate'), findsOneWidget);
 
-    await tester.tap(find.text('翻译'));
+    await tester.tap(find.text('Translate'));
     await pumpFrames(tester, 4);
     expect(find.text(_translated), findsOneWidget);
-    // 工具栏不在收起手势里:切译文不会把正文收起来。
+    // The toolbar is not part of the collapse gesture: switching the translation will not collapse the body.
     expect(_body, findsOneWidget);
     expect(_ticker, findsNothing);
 
-    await tester.tap(find.text('查看原文'));
+    await tester.tap(find.text('View original'));
     await pumpFrames(tester, 2);
     expect(find.textContaining('double taps'), findsOneWidget);
     expect(_body, findsOneWidget);
@@ -204,23 +204,23 @@ void main() {
 
   testWidgets('the open body advertises a collapse action; the header keeps its expanded flag', (tester) async {
     final handle = tester.ensureSemantics();
-    await tester.pumpWidget(_app(const ThinkingPill(reasoning: '只有一段思考。')));
+    await tester.pumpWidget(_app(const ThinkingPill(reasoning: 'Only one thought.')));
     await pumpFrames(tester, 2);
 
-    final collapsed = tester.getSemantics(find.text('思考')).getSemanticsData();
+    final collapsed = tester.getSemantics(find.text('Thinking')).getSemanticsData();
     expect(collapsed.flagsCollection.isExpanded, ui.Tristate.isFalse);
 
     await _expand(tester);
-    final header = tester.getSemantics(find.text('思考')).getSemanticsData();
+    final header = tester.getSemantics(find.text('Thinking')).getSemanticsData();
     expect(header.flagsCollection.isButton, isTrue);
     expect(header.flagsCollection.isExpanded, ui.Tristate.isTrue);
 
-    final bodySemantics = find.byWidgetPredicate((w) => w is Semantics && w.properties.hint == '收起');
+    final bodySemantics = find.byWidgetPredicate((w) => w is Semantics && w.properties.hint == 'Collapse');
     expect(bodySemantics, findsOneWidget);
     final data = tester.getSemantics(bodySemantics).getSemanticsData();
     expect(data.flagsCollection.isButton, isTrue);
     expect(data.hasAction(SemanticsAction.tap), isTrue);
-    expect(data.hint, '收起');
+    expect(data.hint, 'Collapse');
     handle.dispose();
   });
 
@@ -242,12 +242,12 @@ void main() {
     final scrollable = tester.state<ScrollableState>(find.byType(Scrollable).first);
     expect(scrollable.position.pixels, 0);
 
-    // 从正文里一个确定落在文字上的点开始拖(不校验 finder 的 render box:
-    // MarkdownBody 这个 finder 落在包装层上,不参与命中)。
+    // Start dragging from a point in the body that is known to land on text (doesn't verify the finder's render box:
+    // The MarkdownBody finder lands on the wrapper layer and does not participate in matching).
     await tester.dragFrom(tester.getTopLeft(_body) + const Offset(120, 12), const Offset(0, -40));
     await pumpFrames(tester, 8);
     expect(scrollable.position.pixels, greaterThan(0));
-    // 拖动不该被当成点按:正文还是展开的。
+    // Dragging should not be treated as a tap: the body is still expanded.
     expect(_body, findsOneWidget);
     expect(_ticker, findsNothing);
   });

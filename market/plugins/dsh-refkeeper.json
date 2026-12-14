@@ -1,0 +1,30 @@
+{
+  "name": "dsh-refkeeper",
+  "version": "0.1.8",
+  "title": {
+    "zh": "Reference Keeper",
+    "en": "Reference Keeper"
+  },
+  "summary": {
+    "zh": "Collects the references cited in a conversation, checks each one against Crossref, OpenAlex, arXiv, and DataCite, and exports the entries that pass as BibTeX or RIS.",
+    "en": "Collects the papers a conversation cited, checks each against Crossref, OpenAlex, arXiv and DataCite, and exports the confirmed entries as BibTeX or RIS."
+  },
+  "category": "search",
+  "tags": [
+    "research",
+    "web-search"
+  ],
+  "keywords": [
+    "reference verification",
+    "BibTeX",
+    "RIS",
+    "arXiv",
+    "Crossref"
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/ymwang92/dsh-refkeeper/main/docs/images/panel-en.png",
+    "https://raw.githubusercontent.com/ymwang92/dsh-refkeeper/main/docs/images/panel-detail-en.png",
+    "https://raw.githubusercontent.com/ymwang92/dsh-refkeeper/main/docs/images/composer-en.png"
+  ],
+  "homepage": "https://github.com/ymwang92/dsh-refkeeper"
+}

@@ -54,7 +54,7 @@ void main() {
       'temperature': '0.25',
       'show_thoughts': 'false',
       'foreign': {
-        'array': [0, false, null, '鲸'],
+        'array': [0, false, null, 'whale'],
       },
       'prompt_order': [
         {

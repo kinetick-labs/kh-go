@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.share
+package io.github.ccch1mTextlesudiodeosagesyy.dsh_app.share
 
 import java.io.File
 import java.nio.file.Files

@@ -37,7 +37,7 @@ function encodedDuring(action) {
 
 for (const [label, text] of [
   ['ASCII', 'a'.repeat(128 * 1024)],
-  ['BMP', '数'.repeat(32 * 1024)],
+  ['BMP', 'number'.repeat(32 * 1024)],
   ['supplementary', '😀'.repeat(24 * 1024)],
 ]) {
   test(`terminal_read render and finalizer count ${label} bytes without an encoded copy`, t => {
@@ -53,7 +53,7 @@ for (const [label, text] of [
 test('all six registered renderers preserve their complete acknowledgements', () => {
   const tools = registered();
   const fixtures = [
-    ['terminal_open', { sessionId: 'pty-1', name: 'main', type: 'shell', motd: '欢迎\n😀' }, {}, 'started terminal session pty-1 (main) [type: shell]\n欢迎\n😀'],
+    ['terminal_open', { sessionId: 'pty-1', name: 'main', type: 'shell', motd: 'Welcome\n😀' }, {}, 'started terminal session pty-1 (main) [type: shell]\nWelcome\n😀'],
     ['terminal_send', { kind: 'foreground', viewport: 'ready', waitReason: 'inferred_idle', sessionStatus: { kind: 'running' }, truncated: false }, {}, 'ready\n[wait: inferred_idle]\n[session: running]'],
     ['terminal_send', { kind: 'foreground', viewport: '', waitReason: 'session_exit', sessionStatus: { kind: 'exited', exitCode: 2, signal: null }, truncated: true }, {}, '(no new output)\n[wait: session_exit]\n[session: exited code=2 signal=null]\n[output truncated]'],
     ['terminal_send', { kind: 'background', jobId: 'job-1' }, {}, 'started background job job-1'],
@@ -71,7 +71,7 @@ test('all six registered renderers preserve their complete acknowledgements', ()
 
 test('64-byte finalizer boundary preserves BMP, pairs, isolated surrogates and BOM', () => {
   const tool = registered(64).get('terminal_read');
-  for (const unit of ['A', '数', '😀', '\ud800', '\udc00', '\ufeff']) {
+  for (const unit of ['A', 'number', '😀', '\ud800', '\udc00', '\ufeff']) {
     const width = Buffer.byteLength(unit, 'utf8');
     const exact = `${'x'.repeat(64 - width)}${unit}`;
     const finalize = text => tool.finalizeContent({}, { content: [{ type: 'text', text }] });

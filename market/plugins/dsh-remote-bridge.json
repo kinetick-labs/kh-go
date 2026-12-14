@@ -1,0 +1,26 @@
+{
+  "name": "dsh-remote-bridge",
+  "version": "2.24.1",
+  "title": {
+    "zh": "Remote Bridge",
+    "en": "Remote bridge"
+  },
+  "summary": {
+    "zh": "Translates KH Go's private protocol into bidirectional frames and REST endpoints for mobile clients, and offers pairing, public tunnel and device management on the settings page; in dsh-Go it adds a read-only \"Access\" panel and a composer status strip.",
+    "en": "Translates KH Go's private protocol into bidirectional WebSocket frames and REST for mobile clients, with pairing, tunnels and device management in the settings page; includes a read-only Access panel and status strip for dsh-Go."
+  },
+  "category": "communication",
+  "tags": [
+    "remote",
+    "desktop",
+    "android"
+  ],
+  "keywords": [
+    "remote bridge",
+    "pairing",
+    "public tunnel",
+    "device management"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/westanke/dsh-remote-bridge"
+}

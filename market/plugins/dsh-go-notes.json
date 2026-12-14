@@ -1,0 +1,25 @@
+{
+  "name": "dsh-go-notes",
+  "version": "1.0.1",
+  "title": {
+    "zh": "Notes",
+    "en": "Notes"
+  },
+  "summary": {
+    "zh": "Save the text in the composer as a note with one tap, list notes from all conversations, and export or import them.",
+    "en": "Save the composer text as a note with one tap, list every conversation's notes, and export or import them."
+  },
+  "category": "productivity",
+  "tags": [
+    "android"
+  ],
+  "keywords": [
+    "notes",
+    "note",
+    "composer",
+    "memo",
+    "notes"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/shi377/dsh-go-notes"
+}

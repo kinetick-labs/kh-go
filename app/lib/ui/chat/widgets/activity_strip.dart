@@ -14,24 +14,26 @@ import '../../../state/android_features.dart';
 import '../../../state/chat_state.dart';
 import '../../../state/run_pulse.dart';
 import '../../common/fluid_bits.dart';
+import '../../common/text_shimmer.dart';
 import '../../pets/pet_perch.dart';
 import '../../theme/theme.dart';
 import '../activity_copy.dart';
+import '../dock/dock_pill.dart';
 import '../run_info.dart';
 import 'live_clock.dart';
 import 'whale_tail.dart';
 
-/// 生成中,输入条正上方的一颗玻璃胶囊:鲸尾(游速 = 出字速度)+ 此刻在做
-/// 什么 + 一句自述或趣味文案 + 本轮用时,有待办时右端是进度。点一下看本轮
-/// 轨迹;长按几秒内换成这一步的用时和估算速度。
+/// While generating, a glass capsule right above the input bar: whale tail (swim speed = character output speed) + what it is doing now
+/// what + a one-line self-description or fun caption + this turn's elapsed time; when there are to-dos, the right end shows progress. Tap to see this turn's
+/// Trace; a long press for a few seconds switches to this step's duration and estimated speed.
 ///
 /// ```
-/// ( 🐋 跑  flutter test test/auth           0:19 │ 进度 3/5 ▰▰▰▱▱ )
-/// ( 🐋 思考中  脑子在冒烟                    0:07 )
+/// ( 🐋 run flutter test test/auth 0:19 │ progress 3/5 ▰▰▰▱▱)
+/// ( 🐋 Thinking brain is smoking 0:07)
 /// ```
 ///
-/// 只订阅 [runActivityOf] 的结果(值相等不重建)和 [RunPulse](换档、压缩
-/// 开始结束时才通知);走秒和文案轮换只重建文字那一段。
+/// Only subscribes to the result of [runActivityOf] (no rebuild when values are equal) and [RunPulse] (gear change, compression
+/// Notify only at start and end); ticking seconds and copy rotation rebuild only the text segment.
 class ActivityStripSlot extends ConsumerStatefulWidget {
   const ActivityStripSlot({super.key, required this.sessionId, this.onTap, this.todoProgress = true});
 
@@ -45,10 +47,10 @@ class ActivityStripSlot extends ConsumerStatefulWidget {
   ConsumerState<ActivityStripSlot> createState() => _ActivityStripSlotState();
 }
 
-/// 出现时胶囊从输入条背后升起,收起时沉回去:插槽高度跟着动画走(列表的
-/// 底边距随之变化),胶囊本身始终整颗画出、不裁不淡。露在插槽外的下半截
-/// 被后画的输入条盖住,隔着它的毛玻璃只看得到一团模糊,不会和后面的消息
-/// 文字叠在一起,也没有被裁出来的硬边。
+/// When it appears, the pill rises from behind the input bar; when it collapses, it sinks back: the slot height follows the animation (the list's
+/// bottom margin changes accordingly), and the pill itself is always drawn whole, never clipped or faded. The lower half exposed outside the slot
+/// is covered by the input bar drawn later; through its frosted glass you only see a blur, and it won't overlap with the messages behind
+/// Text overlaps, and there are no hard edges from clipping.
 class _ActivityStripSlotState extends ConsumerState<ActivityStripSlot> with SingleTickerProviderStateMixin {
   late final AnimationController _rise = AnimationController(vsync: this, duration: AppMotion.standard)
     ..addStatusListener(_onStatus);
@@ -86,7 +88,7 @@ class _ActivityStripSlotState extends ConsumerState<ActivityStripSlot> with Sing
   }
 
   /// Starts rising / sinking right away, from build: its clock then counts
-  /// from this frame, like the reply actions and the "发送中" line that
+  /// from this frame, like the reply actions and the "Sending" line that
   /// start in didUpdateWidget, so they all move in step.
   void _drive(bool visible) {
     final status = _rise.status;
@@ -110,7 +112,7 @@ class _ActivityStripSlotState extends ConsumerState<ActivityStripSlot> with Sing
         final shown = compacting != null ? compactionActivity(ref.read(chatProvider(sessionId)), compacting) : activity;
         if (shown != null) {
           _last = shown;
-          // 等你时最慢的一档(0),不停下。
+          // Slowest level while waiting for you (0), but never stops.
           _lastLevel = shown.waiting || shown.kind == ActivityKind.stopping ? 0 : pulse.level;
         }
         _drive(shown != null);
@@ -127,16 +129,19 @@ class _ActivityStripSlotState extends ConsumerState<ActivityStripSlot> with Sing
             child: PetPerch(
               kind: PerchKind.strip,
               active: shown != null,
-              child: ValueListenableBuilder<PerchKind?>(
-                valueListenable: perches?.occupied ?? _noPet,
-                builder: (context, occupied, _) => ActivityStrip(
-                  activity: strip,
-                  speedLevel: _lastLevel,
-                  tokensPerSecond: () => pulse.tokensPerSecond,
-                  onTap: shown == null ? null : widget.onTap,
-                  todoProgress: widget.todoProgress,
-                  whale: occupied != PerchKind.strip,
-                  operatingSystem: operatingSystem,
+              child: DockCardFace(
+                stadium: true,
+                child: ValueListenableBuilder<PerchKind?>(
+                  valueListenable: perches?.occupied ?? _noPet,
+                  builder: (context, occupied, _) => ActivityStrip(
+                    activity: strip,
+                    speedLevel: _lastLevel,
+                    tokensPerSecond: () => pulse.tokensPerSecond,
+                    onTap: shown == null ? null : widget.onTap,
+                    todoProgress: widget.todoProgress,
+                    whale: occupied != PerchKind.strip,
+                    operatingSystem: operatingSystem,
+                  ),
                 ),
               ),
             ),
@@ -165,26 +170,26 @@ class ActivityStrip extends StatefulWidget {
 
   final RunActivity activity;
 
-  /// 鲸尾档位:0 等你,1–4 见 [SpeedGauge](见 [WhaleTail])。
+  /// Whale tail level: 0 waiting for you, 1–4 see [SpeedGauge] (see [WhaleTail]).
   final int speedLevel;
 
-  /// 长按时读一次当前估算速度。
+  /// Read the current estimated speed once on long press.
   final double Function()? tokensPerSecond;
   final VoidCallback? onTap;
 
-  /// 鲸尾颜色;缺省是 DeepSeek 蓝(深色模式提亮),等你时是警示色。
+  /// Whale tail color; defaults to DeepSeek blue (brightened in dark mode), and is a warning color while waiting for you.
   final Color? whaleColor;
 
-  /// 右端的待办进度;聊天页上方有待办条时关掉,免得说两遍。
+  /// The to-do progress at the right end; turn it off when there's a to-do bar above the chat page, so it isn't said twice.
   final bool todoProgress;
 
-  /// 左端的鲸尾。宠物站在胶囊上时收起(位置一起收掉,左右内边距相等)。
+  /// The whale tail at the left end. It collapses when the pet stands on the pill (the space is removed too, with equal left and right padding).
   final bool whale;
 
-  /// 当前运行平台(`operatingSystemProvider`),用于混入对应平台的专属技巧。
+  /// Current running platform (`operatingSystemProvider`), used to mix in platform-specific tips.
   final String? operatingSystem;
 
-  /// 长按后统计显示多久。
+  /// How long the stats show after a long press.
   static const statsFor = Duration(seconds: 4);
 
   @override
@@ -253,7 +258,7 @@ class _ActivityStripState extends State<ActivityStrip> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              // 自己一层:鲸尾每帧在动,不连累玻璃里的其余内容重绘。
+                              // Its own layer: the whale tail animates every frame without forcing the rest of the glass content to redraw.
                               RepaintBoundary(
                                 child: WhaleTail(level: widget.speedLevel, color: whale, height: 20),
                               ),
@@ -293,7 +298,7 @@ class _ActivityStripState extends State<ActivityStrip> {
     );
   }
 
-  /// 长按的那几秒:这一步多久了 + 估算的出字速度。
+  /// During the few seconds of long-press: how long this step has taken + estimated output speed.
   static String _stats(RunActivity a, double tps) {
     final since = a.since;
     final step = since == null ? null : formatClock(LiveElapsed.elapsedSince(since, a.skew));
@@ -302,7 +307,7 @@ class _ActivityStripState extends State<ActivityStrip> {
   }
 }
 
-/// 标题 + 第二段(工具目标 / 自述 / 文案 / 统计)+ 本轮用时。
+/// Title + second paragraph (tool goal / self-description / copy / stats) + time taken for this turn.
 class _Line extends StatelessWidget {
   const _Line({required this.activity, required this.elapsed, this.stats, this.operatingSystem});
 
@@ -373,7 +378,7 @@ class _Line extends StatelessWidget {
             child: Row(
               key: ValueKey('${a.title}\u0000$second'),
               children: [
-                Text(a.title, style: titleStyle),
+                TextShimmer(a.title, style: titleStyle, active: !a.waiting),
                 if (second.isNotEmpty) ...[
                   const SizedBox(width: 6),
                   Flexible(
@@ -395,7 +400,7 @@ class _Line extends StatelessWidget {
   }
 }
 
-/// `进度 3/5` + 一根 3dp 细条。
+/// `progress 3/5` + a 3dp thin bar.
 class TodoProgress extends StatelessWidget {
   const TodoProgress({super.key, required this.done, required this.total, this.barWidth = 30, this.showLabel = true});
 

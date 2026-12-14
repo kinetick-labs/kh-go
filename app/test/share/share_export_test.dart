@@ -192,9 +192,9 @@ void main() {
       tester,
       ShareCard(
         content: ShareContent(
-          title: '图',
+          title: 'picture',
           blocks: [
-            ShareQuestion('看看', images: [ShareProvidedImage(_GatedImage(gate, bytes))]),
+            ShareQuestion('View', images: [ShareProvidedImage(_GatedImage(gate, bytes))]),
           ],
         ),
       ),
@@ -222,7 +222,7 @@ void main() {
       ShareCard(
         content: ShareContent(
           blocks: [
-            ShareQuestion('看看', images: [ShareProvidedImage(_GatedImage(gate, Uint8List(0)))]),
+            ShareQuestion('View', images: [ShareProvidedImage(_GatedImage(gate, Uint8List(0)))]),
           ],
         ),
       ),

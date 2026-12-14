@@ -3,7 +3,7 @@
 // an optional home-patch overlay that locks the namespace), schema checks on
 // writes, revisions and stale-revision conflicts, the credential store, the
 // model catalog, the plugin inventory and the bundle list. The namespaces
-// start from a recorded DSH 0.2.1-rc.2 `settings/describe`.
+// start from a recorded KH Go 0.2.1-rc.2 `settings/describe`.
 
 import 'dart:async';
 import 'dart:convert';
@@ -25,7 +25,7 @@ import '../shell/golden_harness.dart' show FakeSettings, goldenApp, loadGoldenFo
 
 Object? _fixture(String name) => jsonDecode(File('../packages/dsh_client/test/fixtures/$name').readAsStringSync());
 
-/// `settings/describe` of a throwaway DSH 0.2.1-rc.2 (fresh HOME; the
+/// `settings/describe` of a throwaway KH Go 0.2.1-rc.2 (fresh HOME; the
 /// thinking-translation and plugin-market bundles on).
 Map<String, Object?> recordedDescribe() => _fixture('settings_describe.json')! as Map<String, Object?>;
 
@@ -34,7 +34,7 @@ Map<String, Object?> recordedInventory() => _fixture('plugin_inventory.json')! a
 
 /// The two official optional bundles that Host had on (`listBundles`,
 /// trimmed): what makes `cot-translation` and `plugin-market` plugins
-/// (PluginConfigScope), the rest of [recordedDescribe] being DSH's own.
+/// (PluginConfigScope), the rest of [recordedDescribe] being KH Go's own.
 List<Object?> recordedBundles() => [
   for (final (name, rows) in [
     (
@@ -329,7 +329,7 @@ class FakeSettingsHost extends DshCarrier {
         credentials.remove(ref);
         scheduleMicrotask(() => emit('credentials/reference-updated', [ref]));
         return null;
-      case 'session/modelCatalog':
+      case 'models/catalog':
         return modelCatalog;
       case 'pluginInventory/list':
         if (inventory == null) throw const DshRemoteException('gateway/method-not-found', 'no pluginInventory');
@@ -350,7 +350,7 @@ class FakeSettingsHost extends DshCarrier {
   Future<void> close() async {}
 }
 
-/// `session/modelCatalog`: DeepSeek and one custom route.
+/// `models/catalog`: DeepSeek and one custom route.
 const sampleCatalog = <String, Object?>{
   'defaultSelection': {'provider': 'deepseek-official', 'model': 'deepseek-flash'},
   'routableProviders': ['deepseek-official', 'custom-mygw'],
@@ -382,7 +382,7 @@ Future<DshClient> fakeClient(FakeSettingsHost host) async {
 
 HostConnection fakeConnection(DshClient client, {bool local = true}) => HostConnection(
   client: client,
-  label: local ? '本机' : '电脑 · SSH',
+  label: local ? 'This device' : 'Computer · SSH',
   isLocal: local,
   kind: local ? HostKind.local : HostKind.ssh,
 );
@@ -470,7 +470,7 @@ List<Object?> sampleBundles() => [
     'availability': 'installation',
     'version': '0.2.1-rc.2',
     'meta': {
-      'title': {'en': 'web-app', 'zh': 'Web 应用运行支持'},
+      'title': {'en': 'web-app', 'zh': 'Web app runtime support'},
     },
     'enabled': true,
     'installed': false,
@@ -488,8 +488,8 @@ List<Object?> sampleBundles() => [
     'availability': 'installation',
     'version': '0.2.1-rc.2',
     'meta': {
-      'title': {'en': 'Machine translation of reasoning', 'zh': '思考过程机器翻译'},
-      'description': {'zh': '把展开的思考过程翻译成界面语言。'},
+      'title': {'en': 'Machine translation of reasoning', 'zh': 'Machine translation of reasoning process'},
+      'description': {'zh': 'Translate the expanded thinking process into the UI language.'},
     },
     'enabled': true,
     'installed': false,

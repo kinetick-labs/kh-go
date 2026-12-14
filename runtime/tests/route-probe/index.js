@@ -1,4 +1,4 @@
-// Test-only DSH plugin (never shipped): registers one route of each kind the way third-party
+// Test-only KH Go plugin (never shipped): registers one route of each kind the way third-party
 // plugins do (no auth of their own) and lists every registered route, so the route-guard test
 // can probe them all. Loaded with an extra `dsh web --patch` by runtime/tests/run-guard-tests.sh
 // and runtime/test-host.sh.
@@ -29,8 +29,11 @@ export function apply(ctx) {
       path: "/route-probe/routes",
       handler: (req, res) => {
         res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+        const connection = webCtx.get("connection");
+        const native = typeof connection?.admit === "function" && typeof connection.requestRejection !== "function";
         res.end(JSON.stringify({
-          guard: typeof raw.dshGoRouteRejection === "function" ? "patched" : raw[Symbol.for("dsh-go.guarded")] ? "bridge" : "none",
+          guard: native ? "native" : typeof raw.dshGoRouteRejection === "function" ? "patched"
+            : raw[Symbol.for("dsh-go.guarded")] ? "bridge" : "none",
           exact: [...raw.exact.keys()].sort(),
           prefix: [...raw.prefixes.keys()].sort(),
           upgrade: [...raw.upgrades.keys()].sort(),

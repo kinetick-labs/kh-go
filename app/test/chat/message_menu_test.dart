@@ -1,7 +1,7 @@
 // One menu for every message: a preview, then what you do with this message,
 // then — in its own card — what opens a new conversation. The order is the
 // menu's, not the caller's. Pictures get the same sheet with the picture as
-// the preview. 「选择文字」 offers 「引用」 for the selected passage.
+// the preview.  "Select text"  offers "Quote"  for the selected passage.
 
 import 'dart:convert';
 
@@ -16,8 +16,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/harness.dart';
 
 const _reply =
-    '是**超时重试**多发了一次请求：第一次在 30 秒时超时，客户端重试，'
-    '而服务端其实已经处理完了第一次。';
+    'It was **timeout retry** that sent one extra request: the first timed out at 30 seconds, the client retried,'
+    'But the server had actually already processed the first one.';
 
 /// An 8×8 blue gradient PNG, drawn as a swatch in the preview.
 final _pixel = MemoryImage(
@@ -46,14 +46,14 @@ Future<void> _host(
                 final value = await open(context);
                 result?.add(value);
               },
-              child: const Text('打开'),
+              child: const Text('Open'),
             ),
           ),
         ),
       ),
     ),
   );
-  await tester.tap(find.text('打开'));
+  await tester.tap(find.text('Open'));
   await tester.pumpAndSettle();
 }
 
@@ -96,13 +96,13 @@ void main() {
     );
     final groups = find.byType(SheetGroup);
     expect(groups, findsNWidgets(2));
-    expect(_labels(tester, groups.at(0)), ['复制', '选择文字', '引用', '分享']);
-    expect(_labels(tester, groups.at(1)), ['重新回答', '从这里分叉']);
+    expect(_labels(tester, groups.at(0)), ['Copy', 'Select text', 'Quote', 'Share']);
+    expect(_labels(tester, groups.at(1)), ['Regenerate answer', 'Fork from here']);
     // The preview drops Markdown marks.
-    expect(find.textContaining('是超时重试多发了一次请求'), findsOneWidget);
-    expect(find.text('在新对话中重新生成，原对话不变'), findsOneWidget);
+    expect(find.textContaining('A timeout retry sent one extra request'), findsOneWidget);
+    expect(find.text('Keep the original answer and switch versions in the same conversation'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(SettingsTile, '重新回答'));
+    await tester.tap(find.widgetWithText(SettingsTile, 'Regenerate answer'));
     await tester.pumpAndSettle();
     expect(result, [MessageAction.regenerate]);
   });
@@ -112,21 +112,21 @@ void main() {
       tester,
       (context) => showMessageMenu(
         context,
-        text: '帮我看看测试为什么失败',
+        text: 'Help me see why the test failed',
         actions: const [MessageAction.copy, MessageAction.selectText, MessageAction.edit],
       ),
     );
     final groups = find.byType(SheetGroup);
     expect(groups, findsNWidgets(2));
-    expect(_labels(tester, groups.at(0)), ['复制', '选择文字']);
-    expect(_labels(tester, groups.at(1)), ['编辑后重发']);
+    expect(_labels(tester, groups.at(0)), ['Copy', 'Select text']);
+    expect(_labels(tester, groups.at(1)), ['Edit and resend']);
   });
 
   testWidgets('without fork actions there is one card', (tester) async {
     await _host(
       tester,
       (context) =>
-          showMessageMenu(context, text: '再看看依赖', actions: const [MessageAction.copy, MessageAction.selectText]),
+          showMessageMenu(context, text: 'Check dependencies again', actions: const [MessageAction.copy, MessageAction.selectText]),
     );
     expect(find.byType(SheetGroup), findsOneWidget);
   });
@@ -140,21 +140,21 @@ void main() {
     );
     await _decodeImages(tester);
     expect(find.text('chart.png'), findsOneWidget);
-    expect(_labels(tester, find.byType(SheetGroup)), ['保存到相册', '分享']);
-    await tester.tap(find.widgetWithText(SettingsTile, '保存到相册'));
+    expect(_labels(tester, find.byType(SheetGroup)), ['Save to album', 'Share']);
+    await tester.tap(find.widgetWithText(SettingsTile, 'Save to album'));
     await tester.pumpAndSettle();
     expect(result, [ImageAction.save]);
   });
 
-  testWidgets('选择文字: the toolbar quotes the selection', (tester) async {
+  testWidgets('Select text: the toolbar quotes the selection', (tester) async {
     final quoted = <String>[];
     await _host(tester, (context) => showSelectTextSheet(context, _reply, markdown: true, onQuote: quoted.add));
     expect(find.byType(SelectionArea), findsOneWidget);
     expect(tester.widget<SelectionArea>(find.byType(SelectionArea)).selectionControls, same(glassSelectionControls));
-    await tester.longPress(find.textContaining('服务端', findRichText: true));
+    await tester.longPress(find.textContaining('Server side', findRichText: true));
     await tester.pumpAndSettle();
-    expect(find.text('引用'), findsOneWidget);
-    await tester.tap(find.text('引用'));
+    expect(find.text('Quote'), findsOneWidget);
+    await tester.tap(find.text('Quote'));
     await tester.pumpAndSettle();
     expect(quoted, hasLength(1));
     expect(quoted.single.trim(), isNotEmpty);
@@ -198,11 +198,11 @@ void main() {
     await tester.pumpAndSettle();
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
-  testWidgets('选择文字 of a prompt has no 引用', (tester) async {
-    await _host(tester, (context) => showSelectTextSheet(context, '帮我看看测试为什么失败'));
-    await tester.longPress(find.text('帮我看看测试为什么失败'));
+  testWidgets('Selected text of a prompt has no quote', (tester) async {
+    await _host(tester, (context) => showSelectTextSheet(context, 'Help me see why the test failed'));
+    await tester.longPress(find.text('Help me see why the test failed'));
     await tester.pumpAndSettle();
-    expect(find.text('引用'), findsNothing);
+    expect(find.text('Quote'), findsNothing);
   });
 
   for (final brightness in Brightness.values) {

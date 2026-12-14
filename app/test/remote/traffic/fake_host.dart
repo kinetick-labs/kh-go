@@ -1,4 +1,4 @@
-// In-memory DSH Host behind a DSH Remote tunnel, for traffic measurements
+// In-memory KH Go Host behind a KH Go Remote tunnel, for traffic measurements
 // with fake time. It mirrors what `RemoteTunnelCarrier` adds on top of the
 // app's own calls: one session open (Relay hello, Noise IK, capability
 // probe) per link and a `harness.transport.describe` health probe every 25 s
@@ -215,7 +215,7 @@ class FakeSession {
 
   /// Records from the turn start that makes the window hold at least
   /// [minMessages] messages and [minTurns] turns, at most [maxMessages]
-  /// messages (DSH's turn-aligned window), ending before [before].
+  /// messages (KH Go's turn-aligned window), ending before [before].
   (List<Map<String, Object?>>, bool) window({int? before, int minMessages = 50, int minTurns = 2, int maxMessages = 500}) {
     final end = before ?? log.length;
     var start = end;
@@ -696,7 +696,7 @@ class TrafficRelayBackend implements RelayBackend {
     ],
   );
 
-  static const relayHost = RelayHost(id: 'mac', name: '家里的 Mac', online: true, platform: 'darwin');
+  static const relayHost = RelayHost(id: 'mac', name: 'Home Mac', online: true, platform: 'darwin');
 
   @override
   bool get available => true;

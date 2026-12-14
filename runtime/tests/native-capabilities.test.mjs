@@ -1,5 +1,5 @@
 // v1.2 capability tests for dsh-go-bridge (docs/design/native-plugins-protocol.md §11): real HTTP and
-// WebSocket through the bridge's apply(), with a fake loader. No DSH needed.
+// WebSocket through the bridge's apply(), with a fake loader. No KH Go needed.
 //   node --test runtime/tests/native-capabilities.test.mjs
 import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
@@ -57,7 +57,7 @@ async function fixture(t, declaration = manifest) {
     const r = routes.find(r => r.kind === 'prefix' && req.url.startsWith(r.path));
     if (r) r.handler(req, res); else { res.writeHead(404); res.end(); }
   });
-  server.on('upgrade', (req, socket, head) => upgrades[0].handler(req, socket, head));
+  server.on('upgrade', (req, socket, head) => upgrades.find(u => req.url.startsWith(u.path)).handler(req, socket, head));
   server.listen(0, '127.0.0.1'); await once(server, 'listening');
   const port = server.address().port;
   const pluginCtx = { fiber: { entry }, effect: ctx.effect };
@@ -194,7 +194,7 @@ test('micro starts on first subscriber, coalesces latest at 10Hz, immediately di
 
 test('micro schema rejects trees, effects, oversize Unicode and invalid progress', () => {
   for (const data of [{}, { text: 'x', effects: [] }, { text: '😀'.repeat(241) }, { progress: 1.1 }, { progress: NaN }, { tree: {} }]) assert.equal(microModel(data), undefined);
-  assert.deepEqual(microModel({ text: '你好', progress: null }), { text: '你好', progress: null });
+  assert.deepEqual(microModel({ text: 'Hello', progress: null }), { text: 'Hello', progress: null });
 });
 
 test('speechStart clears audio role while voice survives; speech edges are paced, terminals never dropped', async t => {

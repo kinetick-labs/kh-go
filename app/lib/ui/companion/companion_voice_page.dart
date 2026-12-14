@@ -1,10 +1,10 @@
-// 她的声音: whether she speaks, and in whose voice. The same as 朗读's (设置 ›
-// 语音); DeepSeek's; the phone's own; an OpenAI-compatible speech API; or any
+// Her voice: whether she speaks, and in whose voice. The same as Read aloud's (Settings ›
+// Voice); DeepSeek's; the phone's own; an OpenAI-compatible speech API; or any
 // HTTP API the person describes (companion_voice_source.dart). Fields save as
-// they are edited; 试听 says a line with what is filled in now.
+// they are edited; Preview speaks a line with what is filled in now.
 //
-// With [CompanionVoicePage.shared] it is 设置 › 语音 › 朗读的声音 instead: the
-// voice replies are read aloud in and 语音通话 speaks with — no switch, no
+// With [CompanionVoicePage.shared] it is Settings › Voice › Read-aloud voice instead: the
+// voice replies are read aloud in and Voice call speaks with — no switch, no
 // following, no cloned voice.
 
 import 'dart:async';
@@ -30,7 +30,7 @@ import '../theme/semantic_colors.dart';
 class CompanionVoicePage extends ConsumerStatefulWidget {
   const CompanionVoicePage({super.key, this.shared = false, this.beforePreview});
 
-  /// 朗读的声音 (the app's), not hers.
+  /// The reading voice (the app's), not hers.
   final bool shared;
 
   /// Retires the room's pending speech before the preview takes over.
@@ -65,7 +65,7 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
 
   CompanionSpeaker get _speaker => ref.read(widget.shared ? speechSpeakerProvider : companionSpeakerProvider);
 
-  /// What actually speaks: hers may be 朗读's.
+  /// What actually speaks: hers may be Read Aloud's.
   CompanionVoiceSettings _speaking(CompanionVoiceSettings s) {
     if (widget.shared) return s;
     if (ref.read(operatingSystemProvider) == 'ohos') {
@@ -87,7 +87,7 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
   bool _obscure = true;
   Timer? _saveTimer;
 
-  /// 试听: null idle, '' requesting, 'ok', or why it failed.
+  /// Preview: null idle, '' requesting, 'ok', or why it failed.
   String? _preview;
 
   // The recording to clone from: what it is, picking one, why that failed.
@@ -341,7 +341,7 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
     final title = widget.shared ? l10n.speechVoiceTitle : l10n.companionMenuVoice;
     final s = _seen = _watch();
     if (s == null) return AppPage.list(title: title, children: const []);
-    // HarmonyOS plays DeepSeek's stream for 朗读 and its own voice everywhere; the
+    // HarmonyOS plays DeepSeek's stream for Read aloud and its own voice everywhere; the
     // others have no player there yet, and her room has only the phone's voice
     // (companionEffectiveVoiceProvider).
     final ohos = ref.watch(operatingSystemProvider) == 'ohos';

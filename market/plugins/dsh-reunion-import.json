@@ -1,0 +1,24 @@
+{
+  "name": "dsh-reunion-import",
+  "version": "0.1.3",
+  "title": {
+    "zh": "Reunion · one-shot continue",
+    "en": "Reunion · one-shot continue"
+  },
+  "summary": {
+    "zh": "Paste a DeepSeek share link or ZIP and continue lightly (~3.5k chars, not the full thread).",
+    "en": "Paste a DeepSeek share link or ZIP and continue lightly (~3.5k chars, not the full thread)."
+  },
+  "category": "tools",
+  "tags": [
+    "import",
+    "context"
+  ],
+  "keywords": [
+    "DeepSeek",
+    "continue chat",
+    "chat import"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/liuwenji007/dsh-reunion-import"
+}

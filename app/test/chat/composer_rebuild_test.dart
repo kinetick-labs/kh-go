@@ -88,11 +88,11 @@ void main() {
 
   for (final withFooter in [false, true]) {
     testWidgets('typing a nonempty draft leaves composer controls idle (footer $withFooter)', (tester) async {
-      final rig = await mount(tester, text: '草稿', withFooter: withFooter);
+      final rig = await mount(tester, text: 'Draft', withFooter: withFooter);
       final field = tester.widget<TextField>(find.byType(TextField));
       final builds = _Builds()..observe();
       for (var i = 1; i <= 20; i++) {
-        final text = '草稿${'字' * i}';
+        final text = 'Draft${'字' * i}';
         tester.testTextInput.updateEditingValue(
           TextEditingValue(
             text: text,
@@ -112,16 +112,16 @@ void main() {
   }
 
   testWidgets('selection and composing updates do not rebuild the surrounding controls', (tester) async {
-    final rig = await mount(tester, text: '拼音草稿');
+    final rig = await mount(tester, text: 'Pinyin draft');
     final builds = _Builds()..observe();
     for (final value in [
-      const TextEditingValue(text: '拼音草稿', selection: TextSelection.collapsed(offset: 1)),
+      const TextEditingValue(text: 'Pinyin draft', selection: TextSelection.collapsed(offset: 1)),
       const TextEditingValue(
-        text: '拼音草稿',
+        text: 'Pinyin draft',
         selection: TextSelection.collapsed(offset: 2),
         composing: TextRange(start: 0, end: 2),
       ),
-      const TextEditingValue(text: '拼音草稿', selection: TextSelection(baseOffset: 1, extentOffset: 3)),
+      const TextEditingValue(text: 'Pinyin draft', selection: TextSelection(baseOffset: 1, extentOffset: 3)),
     ]) {
       tester.testTextInput.updateEditingValue(value);
       await tester.pump();
@@ -157,7 +157,7 @@ void main() {
     rig.running = true;
     await rig.pump(tester);
     expect(find.byIcon(AppIcons.stopGenerating), findsOneWidget);
-    rig.input.text = '下一条';
+    rig.input.text = 'Next item';
     await pumpFrames(tester, 3);
     expect(find.byIcon(AppIcons.send), findsOneWidget);
     await tester.tap(find.byIcon(AppIcons.send));
@@ -168,7 +168,7 @@ void main() {
       rig.sessionReady = gate != 'sessionReady';
       rig.busy = gate == 'busy';
       await rig.pump(tester);
-      final send = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == '发送');
+      final send = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Send');
       expect(tester.widget<Semantics>(send).properties.enabled, isFalse);
     }
     rig.connected = rig.sessionReady = true;
@@ -185,7 +185,7 @@ void main() {
   });
 
   testWidgets('replacing the controller transfers draft controls and removes old listeners', (tester) async {
-    final rig = await mount(tester, text: '旧草稿');
+    final rig = await mount(tester, text: 'Old draft');
     final old = rig.input;
     final replacement = _Input();
     addTearDown(replacement.dispose);
@@ -199,7 +199,7 @@ void main() {
     await tester.pump();
     expect(builds.chrome, 0);
     expect(replacement.text, isEmpty);
-    replacement.text = '当前草稿';
+    replacement.text = 'Current draft';
     await pumpFrames(tester, 3);
     expect(find.byIcon(AppIcons.send), findsOneWidget);
     expect(tester.widget<TextField>(find.byType(TextField)).controller, same(replacement));

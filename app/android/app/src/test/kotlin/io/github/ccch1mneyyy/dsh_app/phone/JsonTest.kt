@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
+package io.github.ccchChineseneyyy.dsh_app.phone
 
 import org.junit.Assert.*
 import org.junit.Test

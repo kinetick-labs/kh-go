@@ -1,4 +1,4 @@
-// 语音通话 in her room: what the person says goes to her the way a typed line
+// Voice call in her room: what the person says goes to her the way a typed line
 // does (the room's own send, in either mode, with everything she knows), and
 // her reply comes back without its marks, as the words she says.
 

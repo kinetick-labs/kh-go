@@ -4,6 +4,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dsh_app/companion/companion_keeper.dart';
 import 'package:dsh_app/companion/companion_pack.dart';
@@ -24,6 +25,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'companion_test_settle.dart';
 import 'phone_keeper_fake.dart';
 
 class _Host extends ActiveHostController {
@@ -42,7 +44,6 @@ class _Room {
   final commands = <(String, Map<String, Object?>)>[];
   final requests = <Map<String, Object?>>[];
   final replies = <StreamController<List<int>>>[];
-  CompanionStageEvents? events;
 
   http.Client newClient() => MockClient.streaming((request, body) async {
     requests.add(jsonDecode(await body.bytesToString()) as Map<String, Object?>);
@@ -98,7 +99,12 @@ class _Room {
     await flush(tester);
   }
 
-  Future<void> open(WidgetTester tester, {bool sections = false}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    bool sections = false,
+    Future<Uint8List?> Function()? bundledPack,
+  }) async {
+    final stageBuilt = Completer<CompanionStageEvents>();
     Directory('${root.path}/pack/runtime').createSync(recursive: true);
     Directory('${root.path}/pack/character').createSync(recursive: true);
     File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
@@ -120,21 +126,18 @@ class _Room {
           home: CompanionPage(
             sections: sections,
             storeOverride: CompanionPackStore(root),
+            bundledPack: bundledPack,
             stageController: CompanionStageController(sink: (type, args) => commands.add((type, args))),
             stageBuilder: (_, next) {
-              events = next;
+              if (!stageBuilt.isCompleted) stageBuilt.complete(next);
               return const SizedBox.expand();
             },
           ),
         ),
       ),
     );
-    for (var i = 0; i < 100 && events == null; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
-      await tester.pump();
-    }
-    expect(events, isNotNull);
-    events!.onReady();
+    final stage = await settleMixed(tester, stageBuilt.future, step: const Duration(milliseconds: 1));
+    stage.onReady();
     await flush(tester);
     await tester.pump(const Duration(seconds: 9));
     commands.clear();
@@ -204,13 +207,13 @@ void main() {
     await tester.pump();
     expect(orb, findsNothing);
 
-    update(() => words = '你好');
+    update(() => words = 'Hello');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 32));
     update(() => roomVisible = true);
     await tester.pump();
     expect(orb, findsOneWidget);
-    expect(find.text('你好'), findsOneWidget);
+    expect(find.text('Hello'), findsOneWidget);
     await tester.pumpAndSettle();
     expect(orb, findsNothing);
   });
@@ -220,11 +223,11 @@ void main() {
     await room.open(tester, sections: true);
     final previous = debugOnRebuildDirtyWidget;
     try {
-      await room.send(tester, '讲给我听');
-      room.delta('先');
+      await room.send(tester, 'Tell me');
+      room.delta('First');
       await flush(tester);
-      await tester.tap(find.text('她').last);
-      final activeRole = find.text('正在小屋里');
+      await tester.tap(find.text('She').last);
+      final activeRole = find.text('In the cabin now');
       for (var i = 0; i < 100 && activeRole.evaluate().isEmpty; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
         await tester.pump();
@@ -236,15 +239,15 @@ void main() {
         if (element.widget is CompanionPage) pageBuilds++;
         previous?.call(element, builtOnce);
       };
-      var words = '先';
-      for (final word in ['讲', '给', '你', '听']) {
+      var words = 'First';
+      for (final word in ['Tell', 'to', 'you', 'listen']) {
         room.delta(word);
         words += word;
         await flush(tester);
         expect(tester.widget<CompanionSpeech>(find.byType(CompanionSpeech, skipOffstage: false)).text, words);
       }
       expect(pageBuilds, 0);
-      await tester.tap(find.text('小屋').last);
+      await tester.tap(find.text('Cabin').last);
       await flush(tester);
       expect(room.speech(tester), words);
       await room.finish(tester);
@@ -256,22 +259,23 @@ void main() {
 
   testWidgets('light deltas complete a hidden marker once and keep the current words', (tester) async {
     final room = _Room(temporary);
-    await room.open(tester);
+    // Pack discovery may finish on a later clock tick before the stage exists.
+    await room.open(tester, bundledPack: () => Future<Uint8List?>.delayed(const Duration(milliseconds: 1), () => null));
     try {
-      await room.send(tester, '你好');
-      room.delta('[表情:开');
+      await room.send(tester, 'Hello');
+      room.delta('[emotion:ha');
       await flush(tester);
       expect(room.speech(tester), isNull);
       expect(room.names('emotion'), isEmpty);
-      room.delta('心]你');
+      room.delta('ppy]you');
       await flush(tester);
-      expect(room.speech(tester), '你');
+      expect(room.speech(tester), 'you');
       expect(room.names('emotion'), ['happy']);
-      room.delta('好。');
+      room.delta('Okay.');
       await flush(tester);
-      expect(room.speech(tester), '你好。');
+      expect(room.speech(tester), 'Hello.');
       await room.finish(tester);
-      expect(room.speech(tester), '你好。');
+      expect(room.speech(tester), 'Hello.');
       expect(room.names('emotion'), ['happy']);
       expect(room.commands.where((command) => command.$1 == 'say').map((command) => command.$2['chars']), [1, 2]);
     } finally {
@@ -283,16 +287,16 @@ void main() {
     final room = _Room(temporary);
     await room.open(tester);
     try {
-      await room.send(tester, '第一句');
-      room.delta('[动作:挥手]好。');
+      await room.send(tester, 'First sentence');
+      room.delta('[action:wave]Okay.');
       await room.finish(tester);
-      expect(room.speech(tester), '好。');
+      expect(room.speech(tester), 'Okay.');
       await tester.pump(const Duration(seconds: 10));
       expect(room.speech(tester), isNull);
-      await room.send(tester, '第二句');
-      room.delta('[动作:挥手]好。');
+      await room.send(tester, 'Second sentence');
+      room.delta('[action:wave]Okay.');
       await room.finish(tester);
-      expect(room.speech(tester), '好。');
+      expect(room.speech(tester), 'Okay.');
       expect(room.requests, hasLength(2));
       expect(room.names('action'), ['wave', 'wave']);
       expect(room.commands.where((command) => command.$1 == 'say').map((command) => command.$2['chars']), [2, 2]);
@@ -305,14 +309,14 @@ void main() {
     final room = _Room(temporary);
     await room.open(tester);
     try {
-      await room.send(tester, '说一句');
-      room.delta('[表情:开心]好[动作:挥');
+      await room.send(tester, 'Say something');
+      room.delta('[emotion:happy]Okay[action:wa');
       await flush(tester);
-      expect(room.speech(tester), '好');
+      expect(room.speech(tester), 'Okay');
       expect(room.names('emotion'), ['happy']);
       expect(room.names('action'), isEmpty);
       await room.finish(tester);
-      expect(room.speech(tester), '好[动作:挥');
+      expect(room.speech(tester), 'Okay[action:wa');
       expect(room.names('emotion'), ['happy']);
       expect(room.names('action'), isEmpty);
       expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).running, isFalse);

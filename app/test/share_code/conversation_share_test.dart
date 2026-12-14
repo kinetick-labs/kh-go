@@ -42,7 +42,7 @@ void main() {
         'turn', 'user', 'reply', 'tool', 'todos', 'reply', 'command', //
         'turn', 'user', 'tool', 'tool', 'goal', 'reply', 'notice',
       ]);
-      expect(back.title, '修复登录重复提交');
+      expect(back.title, 'Fix duplicate login submission');
       expect(back.model, 'deepseek-v4-pro');
       expect(back.app, 'dsh-go 1.0.0');
     });
@@ -91,7 +91,7 @@ void main() {
     test('large conversations decode; large plugins and profiles still do not', () {
       final big = 'y' * (maxShareBodyBytes + 100);
       final share = ConversationShare(
-        title: '长对话',
+        title: 'Long conversation',
         start: t0,
         entries: [UserEntry(t: 0, text: big)],
       );
@@ -110,12 +110,12 @@ void main() {
     test('pictures ride next to the code, checked by their names', () {
       final asset = ConversationAsset.of(png, mediaType: 'image/png', width: 4, height: 4);
       final share = ConversationShare(
-        title: '带图',
+        title: 'With image',
         start: t0,
         entries: [
           UserEntry(
             t: 0,
-            text: '看图',
+            text: 'View image',
             images: [ImageRef(id: asset.id, width: 4, height: 4)],
           ),
         ],
@@ -125,7 +125,7 @@ void main() {
       final envelope = jsonDecode(text) as Map<String, Object?>;
       expect(envelope['dshgo'], 2);
       expect(envelope['kind'], 'conversation');
-      expect(envelope['name'], '带图');
+      expect(envelope['name'], 'With image');
       // Only pictures the conversation uses.
       expect((envelope['assets']! as Map).keys, [asset.id]);
 
@@ -163,7 +163,7 @@ void main() {
       expect(tool.t, 5200);
       expect(tool.d, 20000);
       expect(tool.status, ToolOutcome.failed);
-      expect(tool.verb, '运行');
+      expect(tool.verb, 'Run');
     });
 
     test('texts are redacted everywhere', () {
@@ -176,7 +176,7 @@ void main() {
       expect(text, contains('/root/workspace/src/login.ts'));
       // Pictures in replies become their alt text; dsh-ui gets a plain twin.
       final reply = _build().entries.whereType<ReplyEntry>().elementAt(1);
-      expect(reply.text, contains('〔截图〕'));
+      expect(reply.text, contains('[Screenshot]'));
       expect(reply.text, isNot(contains('shot.png')));
       expect(reply.plain, isNotNull);
       expect(reply.plain, isNot(contains('```dsh-ui')));
@@ -203,11 +203,11 @@ void main() {
     test('rounds: a prompt and what followed, its turn start first', () {
       final export = ConversationExport(fixtureSource());
       expect(export.rounds.map((r) => (r.index, r.startSeq)), [(1, 1), (2, 10)]);
-      expect(export.rounds.first.prompt, startsWith('帮我看看 ~/code/app'));
+      expect(export.rounds.first.prompt, startsWith('Help me look at ~/code/app'));
       final second = export.build(from: 2, to: 2, now: _now);
       expect(second.range, (from: 2, to: 2, of: 2));
       expect(second.entries.first, isA<TurnEntry>());
-      expect(second.entries.whereType<UserEntry>().single.text, '好的，修一下');
+      expect(second.entries.whereType<UserEntry>().single.text, 'Okay, fix it');
       expect(second.entries.first.t, 0);
       final first = export.build(from: 1, to: 1, now: _now);
       expect(first.entries.map((e) => e.type), ['turn', 'user', 'reply', 'tool', 'todos', 'reply', 'command']);
@@ -227,7 +227,7 @@ void main() {
       // The first prompt and the turn's second reply (not the first one).
       final first = export.build(only: {key(2), key(6)}, now: _now);
       expect(first.entries.map((e) => e.type), ['turn', 'user', 'tool', 'todos', 'reply']);
-      expect(first.entries.whereType<ReplyEntry>().single.text, startsWith('登录测试挂在重复提交上'));
+      expect(first.entries.whereType<ReplyEntry>().single.text, startsWith('Login test hangs on duplicate submission'));
       expect(first.range, (from: 1, to: 1, of: 2));
       // A prompt alone brings no tool calls: they belong to the replies.
       final prompt = export.build(only: {key(11)}, now: _now);
@@ -284,7 +284,7 @@ void main() {
       final share = export.build(now: _now);
       final image = share.images.single;
       expect(image.id, assetIdOf(png));
-      expect(image.name, '截图.png');
+      expect(image.name, 'screenshot.png');
       final file = export.file(share);
       expect(decodeConversationFile(file.text).assets.keys, [image.id]);
       expect(file.bytes, lessThan(maxConversationFileBytes));
@@ -305,6 +305,55 @@ void main() {
     test('pictures outside code blocks only', () {
       const md = '![a](x.png) and ![](y.png)\n```\n![keep](z.png)\n```';
       expect(markdownWithoutImages(md), '〔a〕 and \n```\n![keep](z.png)\n```');
+    });
+
+    test('pictures in longer fence examples stay literal', () {
+      for (final marker in ['`', '~']) {
+        final outer = marker * 4;
+        final inner = marker * 3;
+        final code = '$outer\n$inner\n![keep](diagram.png)\n$inner\n$outer';
+        expect(markdownWithoutImages('$code\n![outside](outside.png)'), '$code\n〔outside〕');
+      }
+    });
+
+    test('fence indentation keeps pictures on the correct side of the block', () {
+      const image = '![keep](diagram.png)';
+      const outside = '![outside](https://example.test/image.png)';
+      for (final (open, close) in [('```', '   ```'), ('\t```', '\t```'), ('\t```', '    ```'), ('\t```', ' \t```')]) {
+        final code = '$open\n$image\n$close';
+        expect(markdownWithoutImages('$code\n$outside'), '$code\n〔outside〕');
+      }
+      for (final (open, deeper, close) in [
+        ('````markdown', '    ````', '````'),
+        ('   ```', '    ```', '   ```'),
+        ('~~~', '\t~~~', '~~~'),
+      ]) {
+        final code = '$open\n$deeper\n$image\n$close';
+        expect(markdownWithoutImages('$code\n$outside'), '$code\n〔outside〕');
+      }
+    });
+
+    test('backticks in fence info do not hide following pictures', () {
+      for (final (open, close) in [
+        ('```markdown', '```'),
+        ('   ````markdown', '````'),
+        ('\t```markdown', '```'),
+        ('~~~language`tag', '~~~'),
+      ]) {
+        final code = '$open\n![keep](diagram.png)\n$close';
+        expect(markdownWithoutImages('$code\n![outside](outside.png)'), '$code\n〔outside〕');
+      }
+      for (final open in ['```example```', '````example````', '   ```example```', '\t```example```']) {
+        final markdown = '$open\n\n![outside](https://example.test/image.png)';
+        expect(markdownWithoutImages(markdown), '$open\n\n〔outside〕');
+      }
+    });
+
+    test('pictures stay protected until a complete matching fence', () {
+      for (final line in ['~~~', '```~~~', '``` text']) {
+        final code = '```\n$line\n![keep](diagram.png)\n```` \t';
+        expect(markdownWithoutImages('$code\n![outside](outside.png)'), '$code\n〔outside〕');
+      }
     });
   });
 

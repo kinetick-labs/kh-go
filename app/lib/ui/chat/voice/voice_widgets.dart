@@ -2,6 +2,7 @@
 // key that takes the ＋ key's place.
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 
 import '../../../feel/feel.dart';
@@ -10,8 +11,36 @@ import '../../common/pressable.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 
-/// 听写中的音量条:5 根圆头竖条,最新的音量从右边进来。最高 24,比两侧
-/// 的 36 圆键矮;占发送键左边那个 36 高的小件位。
+/// A childless translucent target lets taps and drags reach the TextField below.
+class VoicePressTarget extends StatelessWidget {
+  const VoicePressTarget({super.key, required this.onStart, required this.onEnd, required this.child});
+
+  final VoidCallback? onStart;
+  final ValueChanged<bool> onEnd;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.passthrough,
+    children: [
+      child,
+      if (onStart != null)
+        Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            supportedDevices: const {PointerDeviceKind.touch},
+            excludeFromSemantics: true,
+            onLongPress: onStart,
+            onLongPressUp: () => onEnd(false),
+            onLongPressCancel: () => onEnd(true),
+          ),
+        ),
+    ],
+  );
+}
+
+/// Volume bar during dictation: 5 rounded vertical bars; the newest volume enters from the right. Maximum 24, taller than the two sides
+/// shorter than the 36 round key; it occupies the 36-high small slot to the left of the send key.
 class VoiceWaveform extends StatefulWidget {
   const VoiceWaveform({super.key, required this.level, this.active = true});
 
@@ -96,7 +125,7 @@ class _VoiceWaveformState extends State<VoiceWaveform> {
   }
 }
 
-/// 听写中替换 ＋ 键的 ✕:同样 36 的圆、同样的淡底,镜像右边的停止键。
+/// The ✕ that replaces the + key during dictation: same 36 circle, same light background, mirroring the stop button on the right.
 class VoiceCancelKey extends StatelessWidget {
   const VoiceCancelKey({super.key, required this.onPressed});
 

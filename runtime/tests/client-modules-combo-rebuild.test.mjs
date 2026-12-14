@@ -6,8 +6,8 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-test('重建客户端模块图只读取一次每个缓存分块请求的路径', {
-  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的引擎',
+test('Rebuilding the client module graph reads each cached chunk request path only once', {
+  skip: !prefix && 'Please set DSH_PREFIX to point to the prepared engine',
 }, async t => {
   const packages = join(resolve(prefix), 'node_modules/@deepseek-ai');
   const load = name => import(pathToFileURL(join(packages, name, 'lib/index.js')));
@@ -27,7 +27,7 @@ test('重建客户端模块图只读取一次每个缓存分块请求的路径',
     }));
     const client = join(dir, 'client.js');
     await writeFile(client, 'void 0;');
-    entries.push({ options: { name: pathToFileURL(client).href }, fiber: {},
+    entries.push({ options: { name: pathToFileURL(client).href }, fiber: { ctx },
       parent: { tree: { ctx: { baseUrl: pathToFileURL(root + '/').href } } } });
   }
   await writeFile(join(root, '@sample/first/client.part.js'), 'void 1;');
@@ -45,14 +45,23 @@ test('重建客户端模块图只读取一次每个缓存分块请求的路径',
   const script = await first.text();
   const getPathname = Object.getOwnPropertyDescriptor(URL.prototype, 'pathname').get;
   const pathsRead = [];
+  const startsWith = String.prototype.startsWith;
+  const recordPrefixes = new Set(['@sample/first', '@sample/second', '/plugins/@sample/first/', '/plugins/@sample/second/']);
+  let emptyPathScans = 0;
+  t.mock.method(String.prototype, 'startsWith', function (prefix, ...args) {
+    if (['', '/plugins', '/plugins/'].includes(String(this)) && recordPrefixes.has(prefix)) emptyPathScans++;
+    return startsWith.call(this, prefix, ...args);
+  });
   t.mock.getter(URL.prototype, 'pathname', function () {
     pathsRead.push(this);
     return getPathname.call(this);
   });
   await appendFile(join(root, '@sample/second/client.js'), '\nvoid 2;');
   registry.rebuilt('@sample/second');
+  t.diagnostic(JSON.stringify({ pathnameReads: pathsRead.length, cachedUrls: new Set(pathsRead).size, emptyPathScans }));
   assert.ok(pathsRead.length > 0);
   assert.equal(pathsRead.length, new Set(pathsRead).size);
+  assert.equal(emptyPathScans, 0, 'combo URLs have no package-local path to scan against every active row');
   assert.equal(await (await request(chunk)).text(), script);
   assert.equal((await request(new URL(batch.url, chunk.origin))).status, 200);
 });

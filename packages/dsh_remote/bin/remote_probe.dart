@@ -77,7 +77,7 @@ Future<void> main(List<String> args) async {
   final account = RemoteAccount(
     secrets: statePath == null ? MemorySecretStore() : _FileSecretStore(File(statePath)),
     serverUrl: server,
-    deviceName: 'DSH App probe',
+    deviceName: 'KH Go App probe',
     platform: 'dsh-app-probe',
     controlTracer: trace ? (dir, frame) => _log('control $dir ${jsonEncode(frame)}') : null,
   );

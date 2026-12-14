@@ -38,7 +38,7 @@ void main() {
     List<Override> extra = const [],
     bool still = false,
     void Function()? opened,
-    String said = '这周末北京天气怎么样',
+    String said = 'How is the weather in Beijing this weekend',
   }) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
@@ -56,7 +56,7 @@ void main() {
                     MaterialPageRoute<void>(
                       builder: (context) => MediaQuery(
                         data: MediaQuery.of(context).copyWith(disableAnimations: still),
-                        child: VoiceCallPage(title: '周末去哪儿玩', conversation: conversation),
+                        child: VoiceCallPage(title: 'Where to go this weekend', conversation: conversation),
                       ),
                     ),
                   ),
@@ -89,22 +89,22 @@ void main() {
 
   testWidgets('a turn on the page: heard, sent, the reply arriving; hang up closes it', (tester) async {
     final (audio, conversation) = await pumpCall(tester);
-    expect(find.text('周末去哪儿玩'), findsOneWidget);
+    expect(find.text('Where to go this weekend'), findsOneWidget);
     expect(find.byType(CallLight), findsOneWidget, reason: 'the glass orb by default');
     expect(audio.calls, contains('callStart:bargeIn=true'));
-    expect(find.text('在听'), findsOneWidget);
+    expect(find.text('Listening'), findsOneWidget);
 
     audio.emit(const SpeechStart(over: false));
     audio.emit(Utterance(Uint8List(32044), const Duration(seconds: 2)));
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 60));
     }
-    expect(find.text('这周末北京天气怎么样'), findsOneWidget);
-    expect(conversation.sent.single, endsWith('这周末北京天气怎么样'));
+    expect(find.text('How is the weather in Beijing this weekend'), findsOneWidget);
+    expect(conversation.sent.single, endsWith('How is the weather in Beijing this weekend'));
     // "This is a call" goes to the model as a note the chat does not show.
-    expect(withoutAppNotes(conversation.sent.single), '这周末北京天气怎么样');
+    expect(withoutAppNotes(conversation.sent.single), 'How is the weather in Beijing this weekend');
 
-    conversation.reply('北京晴，最高二十度。');
+    conversation.reply('Beijing is sunny, with a high of twenty degrees.');
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 60));
     }
@@ -126,11 +126,11 @@ void main() {
     for (var i = 0; i < 20 && words.evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
-    expect(tester.widget<CaptionWindow>(words).span.toPlainText(), '北');
+    expect(tester.widget<CaptionWindow>(words).span.toPlainText(), 'Bei');
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 60));
     }
-    expect(tester.widget<RevealText>(find.byType(RevealText)).text, '北京晴，最高二十度。');
+    expect(tester.widget<RevealText>(find.byType(RevealText)).text, 'Beijing is sunny, with a high of twenty degrees.');
 
     await tester.tap(find.byKey(const ValueKey('call-hang-up')));
     for (var i = 0; i < 20; i++) {
@@ -140,9 +140,9 @@ void main() {
     expect(find.byType(VoiceCallPage), findsNothing);
   });
 
-  testWidgets('a long question is shown whole, and 字幕 opens the call in full', (tester) async {
-    const long = '我想问一下这个周末北京的天气怎么样，如果下雨的话有没有什么室内的地方可以带孩子去玩，最好离朝阳区近一点';
-    const reply = '北京晴，最高二十度。';
+  testWidgets('a long question is shown whole, and captions open the call in full', (tester) async {
+    const long = 'I want to ask how the weather in Beijing is this weekend, and if it rains, are there any indoor places to take the kids, preferably close to Chaoyang District';
+    const reply = 'Beijing is sunny, with a high of twenty degrees.';
     final (audio, conversation) = await pumpCall(tester, said: long);
     audio.emit(const SpeechStart(over: false));
     audio.emit(Utterance(Uint8List(32044), const Duration(seconds: 5)));
@@ -171,7 +171,7 @@ void main() {
       expect(find.descendant(of: list, matching: find.text(reply)), findsOneWidget);
     }
 
-    const extra = '出门记得带伞。';
+    const extra = 'Remember to bring an umbrella when you go out.';
     conversation.reply('**$reply**\n[$extra](https://example.test)', done: true);
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 60));
@@ -181,7 +181,7 @@ void main() {
     expect(find.descendant(of: list, matching: find.text('$reply\n$extra')), findsOneWidget);
   });
 
-  testWidgets('a call that fails with 字幕 open closes the call page, not just the sheet', (tester) async {
+  testWidgets('a call that fails with captions open closes the call page, not just the sheet', (tester) async {
     final (audio, _) = await pumpCall(tester);
     await tester.tap(find.byKey(const ValueKey('call-transcript')));
     for (var i = 0; i < 20; i++) {
@@ -194,9 +194,9 @@ void main() {
     expect(find.byType(VoiceCallPage), findsNothing);
   });
 
-  testWidgets('字幕 follows new words at the bottom; scrolled up, the reader stays put', (tester) async {
+  testWidgets('captions follow new words at the bottom; scrolled up, the reader stays put', (tester) async {
     final (audio, conversation) = await pumpCall(tester);
-    const reply = '这周末北京以晴为主，周六最高二十度，周日傍晚可能有小雨。带孩子的话，朝阳区可以去科技馆新馆，室内展区很大。';
+    const reply = 'Beijing will be mostly sunny this weekend, with a high of twenty degrees on Saturday and possibly light rain on Sunday evening. If you are taking the kids, you can go to the new Science and Technology Museum in Chaoyang District; the indoor exhibition area is very large.';
     Future<void> turn() async {
       audio.emit(const SpeechStart(over: false));
       audio.emit(Utterance(Uint8List(32044), const Duration(seconds: 2)));
@@ -262,13 +262,13 @@ void main() {
     expect(position().pixels, lessThan(position().maxScrollExtent - 100));
   });
 
-  testWidgets('字幕 before anything is said: the page says so', (tester) async {
+  testWidgets('captions before anything is said: the page says so', (tester) async {
     await pumpCall(tester);
     await tester.tap(find.byKey(const ValueKey('call-transcript')));
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 60));
     }
-    expect(find.text('还没开口。你们说的话会一句句记在这里。'), findsOneWidget);
+    expect(find.text('Nothing has been said yet. Everything you say will be recorded here sentence by sentence.'), findsOneWidget);
   });
 
   for (final (os, frosted) in [('android', true), ('ohos', false)]) {
@@ -285,28 +285,28 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('call-mute')));
     await tester.pump(const Duration(milliseconds: 300));
     expect(audio.calls, contains('mute:true'));
-    expect(find.text('取消静音'), findsOneWidget);
-    expect(find.text('已静音'), findsOneWidget);
+    expect(find.text('Unmute'), findsOneWidget);
+    expect(find.text('Muted'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('call-speaker')));
     await tester.pump(const Duration(milliseconds: 300));
     expect(audio.calls, contains('speaker:false'));
-    expect(find.text('听筒'), findsOneWidget);
+    expect(find.text('Earpiece'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('call-hang-up')));
     await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('背景: the water by default; a picture once picked; her only when she lives here', (tester) async {
+  testWidgets('Background: the water by default; a picture once picked; her only when she lives here', (tester) async {
     final (audio, _) = await pumpCall(tester, extra: [callBackdropPickerProvider.overrideWithValue(() async => null)]);
     await tester.tap(find.byKey(const ValueKey('call-backdrop')));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('通话设置'), findsOneWidget);
+    expect(find.text('Call settings'), findsOneWidget);
     // In a call the sheet also offers her voice and the recognition.
     expect(find.byKey(const ValueKey('call-voice')), findsOneWidget);
     expect(find.byKey(const ValueKey('call-recognition')), findsOneWidget);
-    // 停顿多久算说完: 适中 by default; 耐心 is kept and reaches the call.
-    await tester.ensureVisible(find.text('耐心'));
+    // How long a pause counts as done: Moderate by default; Patient is kept and reaches the call.
+    await tester.ensureVisible(find.text('Patience'));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('耐心'));
+    await tester.tap(find.text('Patience'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
     await tester.pump();
@@ -315,8 +315,8 @@ void main() {
       CallPause.patient,
     );
     expect(audio.calls, contains('callPause:patient'));
-    expect(find.text('深海'), findsOneWidget);
-    expect(find.text('选一张图'), findsOneWidget);
+    expect(find.text('Deep sea'), findsOneWidget);
+    expect(find.text('Choose an image'), findsOneWidget);
     // No companion pack in tests: her card is there but can't be chosen.
     await tester.tap(find.byKey(const ValueKey('backdrop-companion')));
     await tester.pump(const Duration(milliseconds: 300));
@@ -334,7 +334,7 @@ void main() {
     expect(audio.calls, contains('callStart:bargeIn=false'));
     expect(audio.calls, contains('speaker:false'));
     expect(audio.calls, isNot(contains('speaker:true')));
-    expect(find.text('听筒'), findsOneWidget);
+    expect(find.text('Earpiece'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('call-hang-up')));
     await tester.pump(const Duration(seconds: 1));
   });
@@ -425,7 +425,7 @@ void main() {
       const Directionality(
         textDirection: TextDirection.ltr,
         child: RevealText(
-          text: '甲🪴乙🪴',
+          text: 'A🪴B🪴',
           style: TextStyle(fontSize: 14, color: Colors.white),
         ),
       ),
@@ -499,17 +499,17 @@ void main() {
   testWidgets('background call defaults on, survives app pause, and honors in-call switch', (tester) async {
     final (audio, _) = await pumpCall(tester);
     expect(audio.calls, contains('callStart:background=true'));
-    expect(audio.calls, contains('callStart:title=周末去哪儿玩'));
+    expect(audio.calls, contains('callStart:title=Where to go this weekend'));
 
     // App paused with background call on: stays alive and listening.
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('在听'), findsOneWidget);
+    expect(find.text('Listening'), findsOneWidget);
     expect(find.byType(VoiceCallPage), findsOneWidget);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
 
-    // Turning off 后台保持通话 in the call settings sheet drops background keepalive.
+    // Turning off Keep call in background in the call settings sheet drops background keepalive.
     await tester.tap(find.byKey(const ValueKey('call-backdrop')));
     await tester.pump(const Duration(milliseconds: 600));
     final toggle = find.byKey(const ValueKey('call-background'));
@@ -526,7 +526,7 @@ void main() {
     addTearDown(() => tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed));
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('切到后台时通话会结束'), findsOneWidget);
+    expect(find.text('The call ends when the app goes to the background'), findsOneWidget);
     // Advance past the 2.6 s leave delay, then resume so Flutter ticks the pop transition.
     await tester.pump(const Duration(seconds: 3));
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -559,7 +559,7 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     asr.fail(StateError('background'));
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('在听'), findsOneWidget);
+    expect(find.text('Listening'), findsOneWidget);
 
     // Returning to foreground recreates LiveWords and resumes live caption delivery.
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);

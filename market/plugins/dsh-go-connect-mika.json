@@ -1,0 +1,26 @@
+{
+  "name": "dsh-go-connect-mika",
+  "version": "1.5.0",
+  "title": {
+    "zh": "LAN model sharing",
+    "en": "LAN model sharing"
+  },
+  "summary": {
+    "zh": "Shares the models your dsh-go host already has with any LAN client through one OpenAI-compatible address: over the same Wi-Fi or a phone hotspot, dsh-go on other phones, tablets and computers, Mika, and any OpenAI-compatible AI software can call them directly, with friendly Chinese model names and per-provider, per-model visibility control. The proxy runs in the engine process, moves to the next free port when taken, and auto-detects the host gateway port. Other devices join with a one-tap device token (hash-only storage, revocable per device, failed attempts rate limited); the gateway key works only on this device. External calls still land in the host's usage ledger, so cost and tokens stay visible. The Mika Direct tab also serves the host's models to Mika over MCP and enables the mika_ask / mika_task / mika_phone tools — message Mika and assign tasks without screen-driving.",
+    "en": "Shares the models your dsh-go host already has with any LAN client through one OpenAI-compatible address: over the same Wi-Fi or a phone hotspot, dsh-go on other phones, tablets and computers, Mika, and any OpenAI-compatible AI software can call them directly, with friendly Chinese model names and per-provider, per-model visibility control. The proxy runs in the engine process, moves to the next free port when taken, and auto-detects the host gateway port. Other devices join with a one-tap device token (hash-only storage, revocable per device, failed attempts rate limited); the gateway key works only on this device. External calls still land in the host's usage ledger, so cost and tokens stay visible. The Mika Direct tab also serves the host's models to Mika over MCP and enables the mika_ask / mika_task / mika_phone tools — message Mika and assign tasks without screen-driving."
+  },
+  "category": "models",
+  "tags": [
+    "provider",
+    "remote",
+    "mcp"
+  ],
+  "keywords": [
+    "LAN sharing",
+    "OpenAI-compatible",
+    "Mika",
+    "proxy"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/YOUNG-FELIX/dsh-go-connect-mika"
+}

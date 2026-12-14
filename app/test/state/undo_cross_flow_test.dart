@@ -92,17 +92,17 @@ Future<(_Host, ProviderContainer, ScaffoldMessengerState, Route<dynamic>)> _star
 Future<void> _archive(WidgetTester tester) async {
   await tester.longPress(find.widgetWithText(SessionTile, 'Archive A'));
   await _settle(tester);
-  await tester.tap(find.text('归档'));
+  await tester.tap(find.text('Archive'));
   await _settle(tester);
 }
 
 Future<Route<dynamic>> _openPlugins(WidgetTester tester, ScaffoldMessengerState root) async {
   // f87 visible route is drawer Settings -> Plugins, not the unused enum case.
-  if (find.byTooltip('设置').hitTestable().evaluate().isEmpty) {
+  if (find.byTooltip('Settings').hitTestable().evaluate().isEmpty) {
     await tester.dragFrom(const Offset(1, 300), const Offset(320, 0));
     await _settle(tester);
   }
-  await tester.tap(find.byTooltip('设置'));
+  await tester.tap(find.byTooltip('Settings'));
   await tester.pumpAndSettle();
   await _settle(tester);
   final settings = tester.element(find.byType(SettingsScreen));
@@ -132,14 +132,14 @@ Future<PendingPluginRemoval> _remove(
   await tester.tap(find.text('Cross B'));
   await _settle(tester);
   expect(identical(ScaffoldMessenger.of(tester.element(find.byType(BundleSheet))), root), isTrue);
-  await tester.tap(find.widgetWithText(OutlinedButton, '卸载'));
+  await tester.tap(find.widgetWithText(OutlinedButton, 'Uninstall'));
   await _settle(tester);
-  await tester.tap(find.widgetWithText(FilledButton, '卸载'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
   await _settle(tester);
   expect(find.byType(BundleSheet), findsNothing);
   expect(container.read(installedPluginsProvider).value, isEmpty);
   expect(host.argsOf('pluginManager/removeBundle'), isEmpty);
-  expect(find.widgetWithText(SnackBarAction, '撤销'), findsOneWidget);
+  expect(find.widgetWithText(SnackBarAction, 'Undo'), findsOneWidget);
   // Same-name schedule returns existing handle; assertions above establish the UI created it.
   final pending = container.read(installedPluginsProvider.notifier).scheduleRemoval(PluginBundle.fromJson(host.bundle));
   addTearDown(() {
@@ -150,9 +150,9 @@ Future<PendingPluginRemoval> _remove(
 }
 
 Future<void> _backHome(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('返回')); // Plugins -> Settings.
+  await tester.tap(find.byTooltip('Back')); // Plugins -> Settings.
   await _settle(tester);
-  await tester.tap(find.byTooltip('返回')); // Settings -> HomeShell.
+  await tester.tap(find.byTooltip('Back')); // Settings -> HomeShell.
   await _settle(tester);
 }
 
@@ -166,7 +166,7 @@ void main() {
     expect(pluginRoute.isCurrent, isFalse);
     expect(pending.canUndo, isTrue);
     expect(host.argsOf('pluginManager/removeBundle'), isEmpty);
-    await tester.tap(find.widgetWithText(SnackBarAction, '撤销'));
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
     await tester.pump(const Duration(seconds: 5));
     expect(await pending.done, isNull);
     expect(host.argsOf('pluginManager/removeBundle'), isEmpty);
@@ -194,11 +194,11 @@ void main() {
     await _settle(tester);
     expect(pending.canUndo, isTrue, reason: 'B is still in its pre-dispatch window');
     expect(host.argsOf('pluginManager/removeBundle'), isEmpty);
-    expect(find.widgetWithText(SnackBarAction, '撤销'), findsOneWidget);
+    expect(find.widgetWithText(SnackBarAction, 'Undo'), findsOneWidget);
     final after = tester.widget<SnackBar>(find.byType(SnackBar)).content as Text;
     expect(after.data, contains('Cross B'));
     expect(snackBarOnTop(tester, after.data!), isTrue);
-    await tester.tap(find.widgetWithText(SnackBarAction, '撤销'));
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
     await tester.pump(const Duration(seconds: 5));
     expect(await pending.done, isNull);
     expect(host.argsOf('pluginManager/removeBundle'), isEmpty);
@@ -222,9 +222,9 @@ void main() {
     expect(host.argsOf('workspace/archiveSession'), isEmpty);
     host.removeReply.complete();
     await _settle(tester);
-    expect(find.widgetWithText(SnackBarAction, '撤销'), findsOneWidget);
-    expect(find.text('已归档「Archive A」'), findsOneWidget);
-    await tester.tap(find.widgetWithText(SnackBarAction, '撤销'));
+    expect(find.widgetWithText(SnackBarAction, 'Undo'), findsOneWidget);
+    expect(find.text('Archived "Archive A"'), findsOneWidget);
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
     await tester.pump(const Duration(seconds: 5));
     expect(host.argsOf('workspace/archiveSession'), isEmpty);
   });
@@ -240,9 +240,9 @@ void main() {
     await _openPlugins(tester, root);
     final pending = await _remove(tester, container, host, root);
     expect(host.argsOf('workspace/archiveSession'), hasLength(1), reason: 'A lost its notice, so it is sent now');
-    expect(find.text('已卸载「Cross B」'), findsOneWidget);
+    expect(find.text('Uninstalled "Cross B"'), findsOneWidget);
     expect(container.read(sessionsProvider).value!.map((row) => row.sessionId), isNot(contains('s1')));
-    await tester.tap(find.widgetWithText(SnackBarAction, '撤销'));
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
     await tester.pump(const Duration(seconds: 5));
     expect(await pending.done, isNull);
     expect(host.argsOf('workspace/archiveSession'), hasLength(1));
@@ -258,10 +258,10 @@ void main() {
     await _settle(tester);
     await _archive(tester);
     expect((await pending.done)!.succeeded, isTrue, reason: 'B lost its notice, so it is sent now');
-    expect(find.text('已归档「Archive A」'), findsOneWidget);
+    expect(find.text('Archived "Archive A"'), findsOneWidget);
     expect(container.read(installedPluginsProvider).value, isEmpty);
     expect(host.argsOf('pluginManager/removeBundle'), hasLength(1));
-    await tester.tap(find.widgetWithText(SnackBarAction, '撤销'));
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
     await tester.pump(const Duration(seconds: 5));
     expect(host.argsOf('workspace/archiveSession'), isEmpty);
     expect(host.argsOf('pluginManager/removeBundle'), hasLength(1));

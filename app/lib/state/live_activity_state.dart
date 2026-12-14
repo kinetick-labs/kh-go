@@ -49,7 +49,7 @@ final livePushProvider = Provider<LivePush>((ref) {
 });
 
 /// What iOS draws besides the [LivePush]: the theme's accent (light, dark) and
-/// whether 停止 can work, which is when the floating pet's own stop can
+/// whether Stop can work, which is when the floating pet's own stop can
 /// ([PetState.canStop]) and the card is about the pet's conversation.
 typedef IosLive = ({LivePush push, int tint, int tintDark, bool canStop});
 
@@ -62,7 +62,7 @@ final iosLiveProvider = Provider<IosLive>((ref) {
 });
 
 /// Watch it to keep the live activity fed (with the pet overlay's bridge, in
-/// both 原生 and 网页 modes). Equal pushes are not sent twice.
+/// both native and web modes). Equal pushes are not sent twice.
 final liveActivityBridgeProvider = Provider<void>((ref) {
   final os = ref.read(operatingSystemProvider);
   if (os == 'ios') {

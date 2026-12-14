@@ -51,9 +51,31 @@ function makeDist(version) {
   const patch = file(patchName(version), 70_000);
   writeFileSync(join(dir, 'SHA256SUMS'), sums.join('\n') + '\n');
   writeFileSync(join(dir, 'update.json'), JSON.stringify({
-    schema: 1, version: `${version}+10291200`, tag: `v${version}`, title: `DSH Go ${version}`, publishedAt: '2026-10-29T04:00:00Z',
+    schema: 1, version: `${version}+10291200`, tag: `v${version}`, title: `KH Go ${version}`, publishedAt: '2026-10-29T04:00:00Z',
     notes: '', page: `https://github.com/ccch1mneyyy/dsh-go/releases/tag/v${version}`, assets,
     patches: { arm64: [{ from: 'ab'.repeat(32), fromVersion: '0.9.0+10200000', ...patch }] },
+  }, null, 2));
+  return dir;
+}
+
+function makeRunDist(version) {
+  const dir = join(state, `dist-run-${version}`);
+  mkdirSync(dir, { recursive: true });
+  const sums = [];
+  const file = (name, size) => {
+    const bytes = randomBytes(size);
+    writeFileSync(join(dir, name), bytes);
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    sums.push(`${sha256}  ${name}`);
+    return { name, size, sha256 };
+  };
+  const assets = { arm64: file(`dsh-run-${version}-arm64.apk`, 400_000) };
+  const patch = file(`dsh-run-${version}-from-1.6.1-run.0-arm64.dshdelta`, 30_000);
+  writeFileSync(join(dir, 'SHA256SUMS'), sums.join('\n') + '\n');
+  writeFileSync(join(dir, 'update.json'), JSON.stringify({
+    schema: 1, channel: 'run', version: `${version}+12052140`, tag: `v${version}`, title: `KH Go Run ${version}`,
+    publishedAt: '2026-12-05T13:40:00Z', notes: '- Beta update test', assets,
+    patches: { arm64: [{ from: 'cd'.repeat(32), fromVersion: '1.6.1-run.0+12041000', ...patch }] },
   }, null, 2));
   return dir;
 }
@@ -128,7 +150,7 @@ function dryRuns() {
     `r2:dshgo-dl/download/${VERSION}/${patchName(VERSION)} --header-upload 'Content-Type: application/octet-stream' --header-upload ${immutable}`,
     `r2:dshgo-dl/download/${VERSION}/update.json --header-upload 'Content-Type: application/json; charset=utf-8' --header-upload ${immutable}`,
     "r2:dshgo-dl/update.json --header-upload 'Content-Type: application/json; charset=utf-8' --header-upload 'Cache-Control: public, max-age=300'",
-    `"url": "https://dl.dshtui.com/download/${VERSION}/${apk}"`, `"name": "${patchName(VERSION)}"`]) {
+    `"url": "https://dl.chimneys.ai/download/${VERSION}/${apk}"`, `"name": "${patchName(VERSION)}"`]) {
     check(oss.out.includes(s), `dry run prints: ${s}`);
   }
   check(oss.out.indexOf('gh release edit') > oss.out.lastIndexOf('gh release download'), 'dry run: GitHub goes public only after every download');
@@ -146,13 +168,13 @@ function dryRuns() {
   check(noDl.code === 0 && noDl.out.includes('routes: global\n') && !noDl.out.includes('dshgo-dl'), 'an empty DL_BASE_URL turns dl off', noDl.out);
   const fromWrangler = publish(dist, ['--dry-run'], { PATH });
   check(fromWrangler.code === 0 && fromWrangler.out.includes('skipped: CN_BASE_URL is empty in wrangler.jsonc'), "CN_BASE_URL defaults to wrangler.jsonc's", fromWrangler.out);
-  check(fromWrangler.out.includes('routes: global dl (dl: dshgo-dl, https://dl.dshtui.com/)'), "dl is on by default, DL_BASE_URL from wrangler.jsonc's", fromWrangler.out);
+  check(fromWrangler.out.includes('routes: global dl (dl: dshgo-dl, https://dl.chimneys.ai/)'), "dl is on by default, DL_BASE_URL from wrangler.jsonc's", fromWrangler.out);
   const otherDl = publish(dist, ['--dry-run'], { PATH, CN_BASE_URL: '', DL_BUCKET: 'my-dl', DL_BASE_URL: 'https://dl.example.com' });
   check(otherDl.out.includes(`r2:my-dl/download/${VERSION}/`) && otherDl.out.includes(`download dl ${patchName(VERSION)}`) && otherDl.out.includes(`"url": "https://dl.example.com/download/${VERSION}/`), 'DL_BUCKET and DL_BASE_URL (its trailing slash added)', otherDl.out);
   // A prerelease: the beta channel gets it, dl's root update.json doesn't.
   const BETA = '9.9.9-beta.1';
   const changelogFile = join(state, 'changelog.md');
-  writeFileSync(changelogFile, `## ${BETA} · 2026-11-01\n\n### 中文\n\n- 测试\n\n### English\n\n- Test\n`);
+  writeFileSync(changelogFile, `## ${BETA} · 2026-11-01\n\n### Chinese\n\n- Test\n\n### English\n\n- Test\n`);
   const pre = publish(makeDist(BETA), ['--dry-run'], { PATH, CN_BASE_URL: '', CHANGELOG: changelogFile });
   check(pre.code === 0 && pre.out.includes(`r2:dshgo-dl/download/${BETA}/update.json`) && !pre.out.includes('r2:dshgo-dl/update.json') && pre.out.includes('r2:dshgo-share/beta/update.json'), "a prerelease leaves dl's root update.json alone", pre.out);
   const badDl = publish(dist, ['--dry-run'], { PATH, CN_BASE_URL: '', DL_BASE_URL: 'http://dl.example.com/' });
@@ -168,6 +190,29 @@ function dryRuns() {
   check(mismatch.code === 1 && mismatch.out.includes(`${patchName(OLDER)}: SHA-256 differs from SHA256SUMS`), 'a patch unlike SHA256SUMS is refused', mismatch.out);
   const skip = publish(dist, ['--dry-run', '--skip-verify'], { PATH, CN_BASE_URL: '' });
   check(skip.code === 1 && skip.out.includes('--skip-verify needs --no-latest'), 'nothing goes live unchecked', skip.out);
+
+  // Standalone KH Go Run channel: isolated under dshgo-dl/run/, never touches beta/ or root update.json.
+  const RUN_VER = '1.6.2-run.1';
+  const runDist = makeRunDist(RUN_VER);
+  const runDry = publish(runDist, ['--run', '--dry-run'], { PATH, BETA_TOKEN_FILE: join(keys, 'missing-unused') });
+  const runApk = `dsh-run-${RUN_VER}-arm64.apk`;
+  check(
+    runDry.code === 0 &&
+      runDry.out.includes(`r2:dshgo-dl/run/${RUN_VER}/${runApk}`) &&
+      runDry.out.includes(`r2:dshgo-dl/run/${RUN_VER}/update.json`) &&
+      runDry.out.includes('r2:dshgo-dl/run/update.json') &&
+      runDry.out.includes(`"url": "https://dl.chimneys.ai/run/${RUN_VER}/${runApk}"`) &&
+      !runDry.out.includes('dshgo-share/beta') &&
+      !runDry.out.includes('r2:dshgo-dl/update.json'),
+    'run channel dry run targets only dshgo-dl/run/ and needs no beta token',
+    runDry.out,
+  );
+  const runMisused = publish(runDist, ['--dry-run'], { PATH, CN_BASE_URL: '' });
+  check(runMisused.code === 1 && runMisused.out.includes('pass --run'), 'KH Go Run dist is refused without --run', runMisused.out);
+  const releaseMisused = publish(dist, ['--run', '--dry-run'], { PATH });
+  check(releaseMisused.code === 1 && releaseMisused.out.includes('--channel run'), 'KH Go dist is refused with --run', releaseMisused.out);
+  const runGithub = publish(runDist, ['--run', '--github', '--dry-run'], { PATH });
+  check(runGithub.code === 1 && runGithub.out.includes('not GitHub'), '--run refuses --github', runGithub.out);
   check(publish(dist, ['--dry-run', '--skip-verify', '--no-latest'], { PATH, CN_BASE_URL: '' }).code === 0, '--skip-verify --no-latest is fine');
 
   check(readFileSync(log, 'utf8') === '', 'dry runs ran nothing (no curl, rclone, npx, gh, ossutil, coscli)', readFileSync(log, 'utf8'));
@@ -247,17 +292,17 @@ async function realRun(mode, provider) {
     check(readFileSync(join(served, 'dl', 'download', VERSION, 'update.json'), 'utf8') === readFileSync(join(served, 'dl', 'update.json'), 'utf8'), `${mode}: dl keeps the version's copy`);
     const gh = JSON.parse(readFileSync(join(served, 'gh', tag, 'update.json'), 'utf8'));
     const release = JSON.parse(readFileSync(join(served, 'gh', tag, '.release.json'), 'utf8'));
-    check(!existsSync(join(served, 'gh', '_drafts', tag)) && release.title === `DSH Go ${VERSION}` && /### 中文\n[\s\S]+\n### English\n/.test(release.notes), `${mode}: GitHub release published, notes from the changelog`);
+    check(!existsSync(join(served, 'gh', '_drafts', tag)) && release.title === `KH Go ${VERSION}` && /### Chinese\n[\s\S]+\n### English\n/.test(release.notes), `${mode}: GitHub release published, notes from the changelog`);
     check(!('url' in gh.assets.arm64) && !('routes' in gh) && gh.notesByLocale.en, `${mode}: GitHub's update.json lets the app use GitHub URLs`);
     check(existsSync(join(served, 'gh', tag, patchName(VERSION))) && gh.patches.arm64[0].sha256 === dl.patches.arm64[0].sha256 && release.notes.includes('`*.dshdelta`'), `${mode}: GitHub has the patch too, and says what it is`);
     check(!existsSync(join(served, 'gh', tag, `dsh-go-${VERSION}-x64.apk`)) && existsSync(join(served, 'gh', tag, `dsh-go-${VERSION}-arm64.apk`))
       && Object.keys(gh.assets).join(' ') === 'arm64'
-      && !release.notes.includes('### 其他版本下载') && !release.notes.includes('-x64.apk')
+      && !release.notes.includes('### Other version downloads') && !release.notes.includes('-x64.apk')
       && release.notes.includes(`${ghBase}/${tag}/dsh-go-${VERSION}-arm64.apk`)
       && release.notes.includes('update.json') && release.notes.includes('SHA256SUMS')
-      && release.notes.includes('无需手动下载'), `${mode}: GitHub offers only arm64 with a clear install link and helper-file explanation`);
+      && release.notes.includes('No manual download needed'), `${mode}: GitHub offers only arm64 with a clear install link and helper-file explanation`);
     const latest = await feed();
-    check(JSON.stringify(latest.routes) === '["global","dl","cn","github"]' && latest.assets.arm64.url === `${origin}/beta/${VERSION}/dsh-go-${VERSION}-arm64.apk` && latest.patches.arm64.length === 1, `${mode}: beta/update.json lists the routes; the app's URLs are as before`);
+    check(JSON.stringify(latest.routes) === '["global","dl","cn","github"]' && latest.assets.arm64.url === `/beta/${VERSION}/dsh-go-${VERSION}-arm64.apk` && latest.patches.arm64.length === 1, `${mode}: beta/update.json lists the routes with origin-relative APK URLs`);
     const calls = readFileSync(log, 'utf8');
     check(calls.indexOf('--draft=false') > calls.lastIndexOf('release download'), `${mode}: GitHub went public after every file was downloaded back`);
 

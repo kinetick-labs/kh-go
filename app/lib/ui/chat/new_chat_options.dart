@@ -31,34 +31,20 @@ import 'empty_actions.dart';
 /// The longest a single option may grow before its label is cut.
 const _itemMaxWidth = 200.0;
 
-/// Presets a new chat can start with, in the Host's order.
-List<AgentPresetInfo> newChatPresets(List<AgentPresetInfo>? all) => [
-  for (final preset in all ?? const <AgentPresetInfo>[])
-    if (!hiddenNewChatPresets.contains(preset.id)) preset,
-];
-
-/// The Host's default preset among [presets] (the first when none is marked,
-/// or when the marked one is hidden from new chats).
-AgentPresetInfo? defaultPreset(List<AgentPresetInfo> presets) {
-  for (final preset in presets) {
-    if (preset.isDefault) return preset;
-  }
-  return presets.isEmpty ? null : presets.first;
-}
-
-/// The preset to apply to a new session for [picked] (null: the offered
+/// The preset a new session is created in for [picked] (null: the offered
 /// default), given the Host's whole list [all]. A pick the Host no longer
 /// offers falls back to the default, as its chip already shows. When the
-/// Host's own default is a hidden preset, the offered default is applied
-/// explicitly: the session would otherwise start in the hidden one. Null
-/// keeps the Host default.
+/// Host's own default is not offered — a hidden preset, or one gone with the
+/// plugin that declared it (#3685) — the offered default is named
+/// explicitly: the session would otherwise start in the hidden one, or not
+/// at all. Null keeps the Host default.
 String? newChatPresetToApply(List<AgentPresetInfo>? all, String? picked) {
   if (all == null) return picked;
   final presets = newChatPresets(all);
   if (picked != null && presets.any((p) => p.id == picked && p.broken == null)) return picked;
-  final hiddenDefault = all.any((p) => p.isDefault && hiddenNewChatPresets.contains(p.id));
+  if (presets.any((p) => p.isDefault)) return null;
   final fallback = defaultPreset(presets);
-  return hiddenDefault && fallback != null && fallback.broken == null ? fallback.id : null;
+  return fallback != null && fallback.broken == null ? fallback.id : null;
 }
 
 /// The permission to apply to a new session for [picked]: null (keep the
@@ -77,7 +63,7 @@ IconData presetIcon(String id) => switch (id) {
 };
 
 /// The permission a new session gets without a pick: on this device with
-/// 自动批准命令 on (and outside safe mode) session creation switches to full
+/// Auto-approve commands on (and outside safe mode) session creation switches to full
 /// access (sessions_state.dart `createForConnection`); elsewhere the Host's
 /// default for new sessions.
 String effectiveNewChatPermission(
@@ -238,7 +224,7 @@ class NewChatOptions extends ConsumerWidget {
       ),
     );
     if (pick == null || pick == selected || !context.mounted || !current()) return;
-    // Full access and auto review ask once, as on the 权限 page.
+    // Full access and auto review ask once, as on the Permissions page.
     if (pick != fallback && !await confirmPermission(context, pick)) return;
     if (!context.mounted || !current()) return;
     ref.read(pendingNewChatModesProvider.notifier).selectPermission(pick == fallback ? null : pick);

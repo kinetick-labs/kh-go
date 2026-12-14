@@ -1,0 +1,29 @@
+{
+  "name": "dsh-go-shusheng-edu",
+  "version": "1.0.2",
+  "title": {
+    "zh": "Shusheng Quota · Account Pool",
+    "en": "Shusheng Edu Pool"
+  },
+  "summary": {
+    "zh": "Multi-account quota management for Shusheng · Duanyan: check balances, auto-create API keys, and switch accounts automatically when quota runs low",
+    "en": "Multi-account balance pool for Intern InkStone with automatic API key creation and switching"
+  },
+  "category": "models",
+  "tags": [
+    "provider",
+    "quota",
+    "android"
+  ],
+  "keywords": [
+    "Shusheng",
+    "Duanyan",
+    "account pool",
+    "automatic account switching"
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/xjscum/dsh-go-shusheng-edu/main/docs/img/panel.jpg",
+    "https://raw.githubusercontent.com/xjscum/dsh-go-shusheng-edu/main/docs/img/strip.jpg"
+  ],
+  "homepage": "https://github.com/xjscum/dsh-go-shusheng-edu"
+}

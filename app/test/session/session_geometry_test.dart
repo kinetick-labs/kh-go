@@ -1,4 +1,4 @@
-// Measured symmetry of 对话详情: the capsule tabs (thumb concentric with the
+// Measured symmetry of Conversation details: the capsule tabs (thumb concentric with the
 // track, equal segments) and the bar (back key and its mirror, title centred).
 
 import 'package:dsh_app/state/session_detail_state.dart';
@@ -33,7 +33,7 @@ void main() {
               child: GlassSegments(
                 key: const ValueKey('tabs'),
                 controller: controller,
-                labels: const ['轨迹', '改动', '文件', '进度', '上下文'],
+                labels: const ['Trace', 'Changes', 'Files', 'Progress', 'Context'],
               ),
             ),
           ),
@@ -54,7 +54,7 @@ void main() {
     await tester.pump();
     expect(track.right - thumb().right, moreOrLessEquals(inset));
     // Every label sits in the middle of its own segment.
-    for (final (i, label) in ['轨迹', '改动', '文件', '进度', '上下文'].indexed) {
+    for (final (i, label) in ['Trace', 'Changes', 'Files', 'Progress', 'Context'].indexed) {
       final center = track.left + inset + (i + 0.5) * thumb().width;
       expect(tester.getCenter(find.text(label)).dx, moreOrLessEquals(center, epsilon: 0.01));
     }
@@ -71,12 +71,12 @@ void main() {
     );
     await pumpFrames(tester, 6);
     final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
-    final back = tester.getRect(find.byTooltip('返回'));
+    final back = tester.getRect(find.byTooltip('Back'));
     expect(back.left, 12);
     expect(back.width, 44);
     // The bar title (faded in once the hero scrolls away) is centred on the
     // screen: the back key's 44 is mirrored on the right.
-    final barTitle = find.text('修复登录重复提交').first;
+    final barTitle = find.text('Fix duplicate login submission').first;
     expect(tester.getCenter(barTitle).dx, moreOrLessEquals(width / 2, epsilon: 0.5));
     // The tabs strip keeps 16 on both sides.
     final tabs = tester.getRect(find.byType(GlassSegments));

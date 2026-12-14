@@ -4,7 +4,7 @@ import 'dart:math' as math;
 /// [SecretStore] under [SshSecrets] keys, never in this config.
 enum SshAuthMethod { password, privateKey }
 
-/// Whether the app owns the remote DSH process or only opens a tunnel to it.
+/// Whether the app owns the remote KH Go process or only opens a tunnel to it.
 enum SshDshMode { managed, attachOnly }
 
 /// The remote `dsh web` launch command used when none is configured.
@@ -31,7 +31,7 @@ class SshHostConfig {
   /// Stable id (`ssh-<hex>`); also the secret-store namespace.
   final String id;
 
-  /// What the person calls it ("电脑", "家里的 Mac").
+  /// What the person calls it ("computer", "the Mac at home").
   final String name;
   final String host;
   final int port;
@@ -45,12 +45,12 @@ class SshHostConfig {
   /// Negotiate delayed SSH compression when supported by the server.
   final bool compression;
 
-  /// Shell command that starts DSH's web server on the remote. dsh-app appends
+  /// Shell command that starts KH Go's web server on the remote. dsh-app appends
   /// `--host 127.0.0.1 --port 0 --no-open`.
   final String launchCommand;
 
   /// Default cwd for new conversations on this host (and where `dsh web`
-  /// starts). `~/…` is expanded on the remote. Null: DSH's own default.
+  /// starts). `~/…` is expanded on the remote. Null: KH Go's own default.
   final String? workingDirectory;
 
   /// Pinned host key (trust on first use), e.g. `ssh-ed25519` and the
@@ -187,7 +187,7 @@ class SshSecrets {
   final String? privateKey;
   final String? passphrase;
 
-  /// Launch token supplied by the owner of an existing DSH instance.
+  /// Launch token supplied by the owner of an existing KH Go instance.
   final String? attachToken;
 
   static String passwordKey(String hostId) => 'ssh.$hostId.password';

@@ -1,7 +1,7 @@
-// 网页模式: the official DSH Web as the app's home. Where the native handle
+// Web mode: the official KH Go Web as the app's home. Where the native handle
 // sits in every layout (against the room the injected CSS reserves in the
 // page), how the two modes hand the conversation over, and how the rest of
-// the phone (shares, launcher shortcuts, 「在网页版打开」) lands in the page.
+// the phone (shares, launcher shortcuts, "Open in web version") lands in the page.
 
 // ignore_for_file: depend_on_referenced_packages
 
@@ -11,11 +11,12 @@ import 'dart:io';
 import 'package:dsh_app/state/hosts_state.dart';
 import 'package:dsh_app/state/android_features.dart';
 import 'package:dsh_app/state/notify_state.dart';
+import 'package:dsh_app/state/app_mode_state.dart';
 import 'package:dsh_app/state/sessions_state.dart';
 import 'package:dsh_app/state/ui_mode_state.dart';
 import 'package:dsh_app/ui/common/side_insets.dart';
+import 'package:dsh_app/ui/modes/mode_switch.dart';
 import 'package:dsh_app/ui/pets/pet_settings_page.dart';
-import 'package:dsh_app/ui/shell/page_frame.dart';
 import 'package:dsh_app/ui/web/dsh_web_launcher.dart';
 import 'package:dsh_app/ui/web/mode_home.dart';
 import 'package:dsh_app/ui/web/web_back.dart';
@@ -171,12 +172,12 @@ void main() {
         final handle = tester.getRect(_handle);
         expect(handle.size, const Size.square(WebChromeMetrics.button));
         // One mark of the app, nothing else in its seat.
-        expect(find.byTooltip('返回'), findsNothing);
+        expect(find.byTooltip('Back'), findsNothing);
         if (insets.chrome == WebChrome.inline) {
           // Beside the drawer button, inside the header row's leading room
           // (--dsh-app-lead / --dsh-app-lead-h): the page's title, actions,
           // composer and scroll-to-bottom key all start past it.
-          final menu = tester.getRect(find.byTooltip('对话与工作区'));
+          final menu = tester.getRect(find.byTooltip('Conversations and workspaces'));
           expect(handle.left, padding.left + WebChromeMetrics.edge);
           expect(handle.top, padding.top + WebChromeMetrics.inlineTop);
           expect(menu.left - handle.right, 8);
@@ -196,7 +197,7 @@ void main() {
           // Tablets: the official layout; the band above the sidebar holds
           // it, centred on the icon rail's column.
           expect(w.name, '1280');
-          expect(find.byTooltip('对话与工作区'), findsNothing);
+          expect(find.byTooltip('Conversations and workspaces'), findsNothing);
           final band = Rect.fromLTWH(padding.left, padding.top, WebChromeMetrics.rail, insets.band);
           expect(_inside(handle, band), isTrue, reason: '$handle in $band');
           expect(handle.center, band.center);
@@ -327,10 +328,10 @@ void main() {
       _page.post('DshAppState', jsonEncode({'session': 's4'}));
       await tester.tap(_handle);
       await tester.pumpAndSettle();
-      expect(find.text('切回原生界面'), findsOneWidget);
-      expect(find.text('App 设置'), findsOneWidget);
-      expect(find.text('切换主机'), findsOneWidget);
-      await tester.tap(find.text('切回原生界面'));
+      expect(find.text('Switch back to native UI'), findsOneWidget);
+      expect(find.text('App settings'), findsOneWidget);
+      expect(find.text('Switch host'), findsOneWidget);
+      await tester.tap(find.text('Switch back to native UI'));
       await tester.pumpAndSettle();
       expect(container.read(uiModeProvider).mode, UiMode.native);
       expect(container.read(currentSessionProvider), 's4');
@@ -463,11 +464,11 @@ void main() {
   group('the rest of the phone lands in the page', () {
     testWidgets('a shared text goes into a new conversation\'s composer', (tester) async {
       await _pumpHome(tester, _windows.first, session: 's1');
-      await _shares.push({'text': '帮我看看这份报价', 'files': <Object>[], 'skipped': <Object>[]});
+      await _shares.push({'text': 'Help me look at this quote', 'files': <Object>[], 'skipped': <Object>[]});
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await pumpFrames(tester, 3);
       expect(_opened().last, {'newSession': true});
-      expect(_composeCalls().single, contains('"text":"帮我看看这份报价"'));
+      expect(_composeCalls().single, contains('"text":"Take a look at this quote for me"'));
       _page.post('DshAppCompose', jsonEncode({'text': true, 'files': 0}));
       await pumpFrames(tester, 2);
       expect(find.byType(SnackBar), findsNothing);
@@ -475,14 +476,14 @@ void main() {
 
     testWidgets('what the page can\'t take: the text to the clipboard, one short line', (tester) async {
       await _pumpHome(tester, _windows.first);
-      await _shares.push({'text': '一段分享', 'skipped': <Object>[]});
+      await _shares.push({'text': 'A share snippet', 'skipped': <Object>[]});
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await pumpFrames(tester, 3);
       _page.post('DshAppCompose', jsonEncode({'text': false, 'files': 0}));
       await pumpFrames(tester, 2);
       final copied = _platformCalls.where((c) => c.method == 'Clipboard.setData').single;
-      expect((copied.arguments as Map)['text'], '一段分享');
-      expect(find.text('文字已复制，粘贴到输入框即可'), findsOneWidget);
+      expect((copied.arguments as Map)['text'], 'A share snippet');
+      expect(find.text('Text copied; just paste it into the input box'), findsOneWidget);
     });
 
     testWidgets('a pet screenshot reaches the web composer as an unsent image', (tester) async {
@@ -506,7 +507,7 @@ void main() {
       await pumpFrames(tester, 2);
     });
 
-    testWidgets('launcher: 新对话 starts one in the page; a recent conversation opens there', (tester) async {
+    testWidgets('launcher: New chat starts one in the page; a recent conversation opens there', (tester) async {
       final container = await _pumpHome(tester, _windows.first, session: 's1');
       await _entries.push({'kind': 'new'});
       await pumpFrames(tester, 3);
@@ -520,7 +521,7 @@ void main() {
       expect(_opened().last, {'session': 's3'});
     });
 
-    testWidgets('「在网页版打开」 from a native page goes to the home page, not a second one', (tester) async {
+    testWidgets('"Open on the web" from a native page goes to the home page, not a second one', (tester) async {
       final container = await _pumpHome(tester, _windows.first);
       await container.read(uiModeProvider.notifier).set(UiMode.web);
       final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
@@ -530,16 +531,16 @@ void main() {
             builder: (context, ref, _) => Scaffold(
               body: TextButton(
                 onPressed: () => openDshWeb(context, ref, target: const DshWebTarget(panel: DshWebPanel.plugins)),
-                child: const Text('在网页版打开'),
+                child: const Text('Open in web version'),
               ),
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('在网页版打开'));
+      await tester.tap(find.text('Open in web version'));
       await tester.pumpAndSettle();
-      expect(find.text('在网页版打开'), findsNothing);
+      expect(find.text('Open in web version'), findsNothing);
       expect(_platform.controllers, hasLength(1));
       expect(_opened().last, {'panel': 'plugins'});
     });
@@ -561,18 +562,18 @@ void main() {
   });
 
   group('ModeHome', () {
-    Widget home() => ModeHome(native: const Text('原生首页'), web: (initial) => Text('网页首页 ${initial?.toJson()}'));
+    Widget home() => ModeHome(native: const Text('Native home'), web: (initial) => Text('Web home page ${initial?.toJson()}'));
 
     testWidgets('opens straight into the stored mode, with no frame of the other', (tester) async {
       await tester.pumpWidget(
         testApp(home(), overrides: [currentSessionProvider.overrideWith(() => FixedSession('s1'))]),
       );
-      expect(find.text('原生首页'), findsNothing);
-      expect(find.textContaining('网页首页'), findsNothing);
+      expect(find.text('Native home'), findsNothing);
+      expect(find.textContaining('Web home'), findsNothing);
       await tester.pumpAndSettle();
       // A cold start in web mode: the page restores its own conversation.
-      expect(find.text('网页首页 null'), findsOneWidget);
-      expect(find.text('原生首页'), findsNothing);
+      expect(find.text('Webpage homepage null'), findsOneWidget);
+      expect(find.text('Native home'), findsNothing);
     });
 
     testWidgets('switching from native hands the conversation over', (tester) async {
@@ -581,27 +582,28 @@ void main() {
         testApp(home(), overrides: [currentSessionProvider.overrideWith(() => FixedSession('s1'))]),
       );
       await tester.pumpAndSettle();
-      expect(find.text('原生首页'), findsOneWidget);
-      final container = ProviderScope.containerOf(tester.element(find.text('原生首页')));
+      expect(find.text('Native home'), findsOneWidget);
+      final container = ProviderScope.containerOf(tester.element(find.text('Native home')));
       await container.read(uiModeProvider.notifier).set(UiMode.web);
       await tester.pumpAndSettle();
-      expect(find.text('网页首页 {session: s1}'), findsOneWidget);
+      expect(find.text('Web homepage {session: s1}'), findsOneWidget);
       // A new chat on the native side is a new conversation in the page.
       await container.read(uiModeProvider.notifier).set(UiMode.native);
       await tester.pumpAndSettle();
       container.read(currentSessionProvider.notifier).select(null);
       await container.read(uiModeProvider.notifier).set(UiMode.web);
       await tester.pumpAndSettle();
-      expect(find.text('网页首页 {newSession: true}'), findsOneWidget);
+      expect(find.text('Web homepage {newSession: true}'), findsOneWidget);
     });
 
-    testWidgets('the drawer\'s key switches to the web', (tester) async {
+    testWidgets('Mode switches to the web', (tester) async {
       SharedPreferences.setMockInitialValues({UiModeController.key: 'native'});
-      await tester.pumpWidget(testApp(const Scaffold(body: Center(child: WebModeKey()))));
+      await tester.pumpWidget(
+        testApp(Scaffold(body: SingleChildScrollView(child: ModeSheet(current: AppMode.work, onOpen: (_) {})))),
+      );
       await tester.pumpAndSettle();
-      final container = ProviderScope.containerOf(tester.element(find.byType(WebModeKey)));
-      expect(tester.getSize(find.byType(GlassIconButton)), const Size.square(36));
-      await tester.tap(find.byType(WebModeKey));
+      final container = ProviderScope.containerOf(tester.element(find.byType(ModeSheet)));
+      await tester.tap(find.byKey(const ValueKey('mode-web')));
       await tester.pumpAndSettle();
       expect(container.read(uiModeProvider).mode, UiMode.web);
     });

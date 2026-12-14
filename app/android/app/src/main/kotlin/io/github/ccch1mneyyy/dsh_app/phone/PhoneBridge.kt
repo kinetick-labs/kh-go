@@ -59,6 +59,12 @@ class PhoneBridge(
 
     private val authed = AtomicInteger()
 
+    /** Select one reply under the original deadline, then deliver on the call executor. */
+    internal fun executeTool(work: PhoneCallWork, deliver: (String) -> Unit) {
+        work.schedule(deadlines) { reply -> calls.execute { runCatching { deliver(reply) } } }
+        calls.execute { runCatching { work.run()?.let(deliver) } }
+    }
+
     fun toolsChanged() {
         catalogClients.values.forEach { notify -> calls.execute { runCatching(notify) } }
     }
@@ -67,7 +73,7 @@ class PhoneBridge(
         private set
 
     val listening: Boolean get() = running
-    /** Connections that passed uid + token since [start] (DSH's probe plus the serving relay). */
+    /** Connections that passed uid + token since [start] (KH Go's probe plus the serving relay). */
     val authenticatedConnections: Int get() = authed.get()
 
     /** Binds a fresh abstract socket (and TCP when [withTcp]); returns what the relay needs. */
@@ -244,8 +250,7 @@ class PhoneBridge(
                             } ?: break
                             // The timer commits a reply only. Socket writes stay on the existing
                             // pool; the original call body retains its resource/drain ownership.
-                            invoke.schedule(deadlines) { reply -> calls.execute { runCatching { send(reply) } } }
-                            calls.execute { runCatching { invoke.run()?.let(::send) } }
+                            executeTool(invoke, ::send)
                         }
                     }
                 }

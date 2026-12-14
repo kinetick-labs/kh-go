@@ -30,7 +30,7 @@ async function fixture(t, text) {
 }
 const normalized = value => value.replaceAll('\r\n', '\n');
 const bytesEqual = (actual, expected) => assert.deepEqual(actual, Buffer.from(expected));
-const options = { skip: !prefix && 'prepared DSH prefix required' };
+const options = { skip: !prefix && 'prepared KH Go prefix required' };
 
 for (const operation of ['edit', 'patch', 'move', 'move-patch']) {
   test(`long first line CRLF survives public ${operation}`, options, async t => {

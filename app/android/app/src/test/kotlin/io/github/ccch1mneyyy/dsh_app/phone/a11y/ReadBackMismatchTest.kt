@@ -1,7 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
-
-import io.github.ccch1mneyyy.dsh_app.phone.TargetInfo
-import org.junit.Assert.*
+package io.giEntered, but readback does not match: the field now contains 「Xiaoming 123456」. Not retried, not submitted; please see the new screen to decide the next step.mecknamehDo not re-enter to confirmred in 「formula」 matchdback matcheserification codeification codenconfirmedetry, no submitt readback mismatcht written backtry, no submitis now emptydble to confirmetry, no submithe field now containsack matchesyhe field now containsing 123456 to confirmetry, no submitry, no submitmatchesyhe field now containsred but readback mismatchiaominghuPasswordter SMS verification codengch1mnUnconfirmedcknameUnconfirmed_app.phone.Tar«Bank card ****1111» org.junit.AssPasswordt.*
 import org.junit.Test
 
 /**

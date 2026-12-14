@@ -32,10 +32,10 @@ void main() {
   String id() => '00000000-0000-4000-8000-${(++nextId).toString().padLeft(12, '0')}';
   List<double> unit(int axis) => List<double>.filled(512, 0)..[axis] = 1;
 
-  MemoryRow shared(String text) {
+  MemoryRow shared(String text, {List<String> keywords = const []}) {
     final cardId = id();
     store.saveManual(
-      CompanionMemory(id: cardId, text: text, keywords: const []),
+      CompanionMemory(id: cardId, text: text, keywords: keywords),
       expectedRowRev: null,
       currentValueChange: true,
       realityKnown: true,
@@ -43,7 +43,7 @@ void main() {
     return store.cards().singleWhere((row) => row['id'] == cardId);
   }
 
-  MemoryRow story(String characterId, String text) {
+  MemoryRow story(String characterId, String text, {List<String> keywords = const []}) {
     final messageId = id();
     store.submitMessage(
       id: messageId,
@@ -59,7 +59,7 @@ void main() {
       turnId: turnId,
       callId: 'remember-story',
       toolName: 'remember',
-      input: {'collection': 'our_story', 'text': text, 'keywords': <String>[]},
+      input: {'collection': 'our_story', 'text': text, 'keywords': keywords},
     );
     expect(receipt.applied, isTrue);
     store.closeAgentTurn(turnId);
@@ -104,9 +104,9 @@ void main() {
   test('role filtering precedes native input and ranking does not grant or revise memories', () async {
     final a = store.ensureCompanionCharacter(sourceKey: 'test:character-a')['id']! as String;
     final b = store.ensureCompanionCharacter(sourceKey: 'test:character-b')['id']! as String;
-    final common = shared('共同事实');
-    final own = story(a, '甲角色一起看的海');
-    final other = story(b, '乙角色私下的约定');
+    final common = shared('Shared fact');
+    final own = story(a, 'The sea Character A and I watched together');
+    final other = story(b, 'Character B’s private agreement');
     final archiveBefore = store.archive;
     final grantsBefore = [
       for (final row in database.select('SELECT id,shown_cards FROM memory_agent_turns ORDER BY id')) {...row},
@@ -120,10 +120,10 @@ void main() {
       encoded.addAll(texts);
       return [for (final text in texts) unit(args['query'] == true || text == own['text'] ? 0 : 1)];
     };
-    final result = await embeddings.rank(store: store, characterId: a, query: '查询', isCurrent: () => true);
+    final result = await embeddings.rank(store: store, characterId: a, query: 'query', isCurrent: () => true);
     expect(result!.map((row) => row['id']), [own['id'], common['id']]);
     expect(encoded, isNot(contains(other['text'])));
-    expect(encoded, containsAll(['查询', own['text'], common['text']]));
+    expect(encoded, containsAll(['query', own['text'], common['text']]));
     expect(store.archive, archiveBefore);
     expect([
       for (final row in database.select('SELECT id,shown_cards FROM memory_agent_turns ORDER BY id')) {...row},
@@ -133,10 +133,10 @@ void main() {
       unorderedEquals([own['id'], common['id']]),
     );
     final count = calls.where((call) => call.method == 'embed').length;
-    await embeddings.rank(store: store, characterId: a, query: '第二次查询', isCurrent: () => true);
+    await embeddings.rank(store: store, characterId: a, query: 'second query', isCurrent: () => true);
     expect(calls.where((call) => call.method == 'embed').length, count + 1);
     // A tool round trip of the same turn ranks the same text again: no new encoding.
-    await embeddings.rank(store: store, characterId: a, query: '第二次查询', isCurrent: () => true);
+    await embeddings.rank(store: store, characterId: a, query: 'second query', isCurrent: () => true);
     expect(calls.where((call) => call.method == 'embed').length, count + 1);
     expect(
       store.saveMemoryEmbedding(
@@ -149,7 +149,7 @@ void main() {
       isFalse,
     );
     store.saveManual(
-      CompanionMemory(id: common['id']! as String, text: '共同事实已更正', keywords: const []),
+      CompanionMemory(id: common['id']! as String, text: 'Shared fact corrected', keywords: const []),
       expectedRowRev: common['row_rev']! as int,
       currentValueChange: true,
       realityKnown: true,
@@ -163,7 +163,7 @@ void main() {
     final currentCommon = store.cards().singleWhere((row) => row['id'] == common['id']);
     final quietSource = store.submitMessage(
       id: id(), sessionId: 'light:embedding-test', characterId: c,
-      text: '那条共同事实暂时不主动聊。', saidAtUtc: now, offsetMinutes: 0,
+      text: 'Do not bring up that shared fact for now.', saidAtUtc: now, offsetMinutes: 0,
     );
     final quietTurn = store.beginAgentTurn(
       messageId: quietSource['id']! as String,
@@ -177,7 +177,7 @@ void main() {
     store.closeAgentTurn(quietTurn);
     final impressionSource = store.submitMessage(
       id: id(), sessionId: 'light:embedding-test', characterId: c,
-      text: '我和你聊咖啡的时候很放松。', saidAtUtc: now, offsetMinutes: 0,
+      text: 'I feel relaxed when I talk with you about coffee.', saidAtUtc: now, offsetMinutes: 0,
     );
     final impressionTurn = store.beginAgentTurn(
       messageId: impressionSource['id']! as String,
@@ -186,7 +186,7 @@ void main() {
     )['id']! as String;
     final impression = store.applyAgentMemoryTool(
       turnId: impressionTurn, callId: 'fixed-coffee', toolName: 'impression',
-      input: {'text': '聊咖啡时彼此很放松。', 'keywords': ['咖啡']},
+      input: {'text': 'We both feel relaxed when talking about coffee.', 'keywords': ['coffee']},
     );
     expect(impression.applied, isTrue);
     expect(store.applyAgentMemoryTool(
@@ -196,7 +196,7 @@ void main() {
     store.closeAgentTurn(impressionTurn);
     final walkSource = store.submitMessage(
       id: id(), sessionId: 'light:embedding-test', characterId: c,
-      text: '我们聊过咖啡，也一起散步。', saidAtUtc: now, offsetMinutes: 0,
+      text: 'We talked about coffee and also took a walk together.', saidAtUtc: now, offsetMinutes: 0,
     );
     final walkTurn = store.beginAgentTurn(
       messageId: walkSource['id']! as String,
@@ -205,7 +205,7 @@ void main() {
     )['id']! as String;
     final walk = store.applyAgentMemoryTool(
       turnId: walkTurn, callId: 'ordinary-walk', toolName: 'remember',
-      input: {'collection': 'our_story', 'text': '我们聊过咖啡，也一起散步。', 'keywords': ['散步']},
+      input: {'collection': 'our_story', 'text': 'We talked about coffee and also took a walk together.', 'keywords': ['walk']},
     );
     expect(walk.applied, isTrue);
     store.closeAgentTurn(walkTurn);
@@ -213,19 +213,19 @@ void main() {
     final ordinaryCard = store.cards().singleWhere((row) => row['id'] == walk.targetId);
     expect(fixedCard['layer'], 'impression');
     expect(ordinaryCard['layer'], 'card');
-    expect(ordinaryCard['keywords'], ['散步']);
+    expect(ordinaryCard['keywords'], ['walk']);
     expect(ordinaryCard['topic_id'], fixedCard['topic_id']);
     expect(ordinaryCard['topic_mode'], 'never');
-    expect(store.memoryRetrievalCandidates(characterId: c, input: '聊聊咖啡').map((row) => row['id']), [walk.targetId]);
+    expect(store.memoryRetrievalCandidates(characterId: c, input: 'talk about coffee').map((row) => row['id']), [walk.targetId]);
     final cardsBeforeInvitation = store.cards();
     final controlsBeforeInvitation = store.topicControls();
     final archiveBeforeInvitation = store.archive;
     final encodedBeforeInvitation = encoded.length;
-    expect(await embeddings.rank(store: store, characterId: c, query: '聊聊咖啡', isCurrent: () => true), isEmpty);
+    expect(await embeddings.rank(store: store, characterId: c, query: 'talk about coffee', isCurrent: () => true), isEmpty);
     expect(encoded.skip(encodedBeforeInvitation), isEmpty);
     // The model may shorten the query while the invitation remains the person's actual words.
     final invited = await embeddings.rank(
-      store: store, characterId: c, query: '咖啡', explicitInput: '聊聊咖啡', isCurrent: () => true,
+      store: store, characterId: c, query: 'coffee', explicitInput: 'talk about coffee', isCurrent: () => true,
     );
     expect(invited!.map((row) => row['id']), [walk.targetId]);
     expect(encoded.skip(encodedBeforeInvitation), contains(ordinaryCard['text']));
@@ -236,13 +236,13 @@ void main() {
     );
     owner = memory;
     final selected = await memory.selectForAgent(
-      '聊聊咖啡', characterId: c, offsetMinutes: 0,
-      explicitUserInput: '聊聊咖啡', isCurrent: () => true,
+      'talk about coffee', characterId: c, offsetMinutes: 0,
+      explicitUserInput: 'talk about coffee', isCurrent: () => true,
     );
     expect(selected.ids, [impression.targetId, walk.targetId]);
     expect((jsonDecode(selected.block) as Map)['items'], contains(containsPair('id', walk.targetId)));
     final uninvited = await memory.selectForAgent(
-      '聊聊咖啡', characterId: c, offsetMinutes: 0, isCurrent: () => true,
+      'talk about coffee', characterId: c, offsetMinutes: 0, isCurrent: () => true,
     );
     expect(uninvited.ids, isEmpty);
     expect(store.cards(), cardsBeforeInvitation);
@@ -251,23 +251,23 @@ void main() {
 
     final recallSource = store.submitMessage(
       id: id(), sessionId: 'light:embedding-test', characterId: c,
-      text: '聊聊咖啡', saidAtUtc: now, offsetMinutes: 0,
+      text: 'talk about coffee', saidAtUtc: now, offsetMinutes: 0,
     );
     final recallTurn = store.beginAgentTurn(
       messageId: recallSource['id']! as String,
       expectedSourceRev: recallSource['source_rev']! as int,
       shownCardRevisions: const {},
     )['id']! as String;
-    final uninvitedIds = await memory.recallIds('聊聊咖啡', characterId: c, isCurrent: () => true);
+    final uninvitedIds = await memory.recallIds('talk about coffee', characterId: c, isCurrent: () => true);
     expect(uninvitedIds, isEmpty);
     final actualRankedIds = await memory.recallIds(
-      '咖啡', explicitUserInput: recallSource['text']! as String,
+      'coffee', explicitUserInput: recallSource['text']! as String,
       characterId: c, isCurrent: () => store.isAgentTurnCurrent(recallTurn),
     );
     expect(actualRankedIds, [walk.targetId]);
     final recalled = store.applyAgentMemoryTool(
       turnId: recallTurn, callId: 'ranked-coffee', toolName: 'recall',
-      input: {'query': '咖啡'}, rankedRecallIds: actualRankedIds,
+      input: {'query': 'coffee'}, rankedRecallIds: actualRankedIds,
     );
     expect(recalled.applied, isTrue);
     expect(recalled.recallSelection!.ids, [walk.targetId]);
@@ -278,7 +278,7 @@ void main() {
     )['shown_cards'], {walk.targetId!: ordinaryCard['row_rev']});
     final replayed = store.applyAgentMemoryTool(
       turnId: recallTurn, callId: 'ranked-coffee', toolName: 'recall',
-      input: {'query': '咖啡'}, rankedRecallIds: actualRankedIds,
+      input: {'query': 'coffee'}, rankedRecallIds: actualRankedIds,
     );
     expect(replayed.replayed, isTrue);
     expect(replayed.recallSelection!.ids, [walk.targetId]);
@@ -287,8 +287,42 @@ void main() {
     store.closeAgentTurn(recallTurn);
   });
 
+  test('recall stays available while another connection holds the archive write lock', () async {
+    const query = 'bookshop';
+    final role = store.ensureCompanionCharacter(sourceKey: 'test:reader')['id']! as String;
+    final other = store.ensureCompanionCharacter(sourceKey: 'test:other')['id']! as String;
+    final match = shared(query);
+    final hidden = story(other, query);
+    final memory = CompanionMemoryOwner(
+      store, CompanionLocal.at(directory, nowMilliseconds: () => now),
+      nowMilliseconds: () => now, embeddings: embeddings,
+    );
+    owner = memory;
+    native = (call) async {
+      if (call.method == 'load') return {'modelKey': 'local-test-model', 'dimensions': 512};
+      final args = call.arguments as Map;
+      return [for (final _ in args['texts'] as List) unit(0)];
+    };
+    Future<MemorySelection> recall() => memory.selectForAgent(
+      query, explicitUserInput: query, characterId: role, offsetMinutes: 0, isCurrent: () => true,
+    );
+    final writer = sqlite3.open(store.databasePath);
+    try {
+      writer.execute('BEGIN IMMEDIATE');
+      expect(store.memoryRetrievalCandidates(characterId: role).map((row) => row['id']), [match['id']]);
+      final result = await recall();
+      expect(result.ids, [match['id']]);
+      expect(result.ids, isNot(contains(hidden['id'])));
+      expect(database.select('SELECT card_id FROM memory_embeddings'), isEmpty);
+    } finally {
+      writer.close();
+    }
+    expect((await recall()).ids, [match['id']]);
+    expect(database.select('SELECT card_id FROM memory_embeddings').single['card_id'], match['id']);
+  });
+
   test('control change during query inference retires the result and stale cache writes lose CAS', () async {
-    final card = shared('修改前的事实');
+    final card = shared('Fact before edit');
     final control = store.archive['control_revision'];
     final entered = Completer<void>();
     final reply = Completer<List<List<double>>>();
@@ -302,14 +336,14 @@ void main() {
     final future = embeddings.rank(
       store: store,
       characterId: null,
-      query: '查询',
+      query: 'query',
       isCurrent: () => store.archive['control_revision'] == control,
     );
     final rejected = expectLater(future, throwsA(isA<CompanionMemoryRetrievalCancelled>()));
     await entered.future;
     try {
       store.saveManual(
-        CompanionMemory(id: card['id']! as String, text: '修改后的事实', keywords: const []),
+        CompanionMemory(id: card['id']! as String, text: 'Fact after edit', keywords: const []),
         expectedRowRev: card['row_rev']! as int,
         currentValueChange: true,
         realityKnown: true,
@@ -333,12 +367,145 @@ void main() {
     );
   });
 
+  for (final outcome in ['ready', 'missing', 'failed']) {
+    test('inspecting a failed local encoder again can report $outcome', () async {
+      final card = shared('We went to the bookstore by the valley.');
+      final release = Completer<void>();
+      var loads = 0;
+      native = (call) async {
+        if (call.method == 'load') {
+          if (++loads == 1) throw PlatformException(code: 'embedding_unavailable');
+          await release.future;
+          if (outcome == 'failed') throw PlatformException(code: 'embedding_unavailable');
+          return outcome == 'ready' ? {'modelKey': 'installed-model', 'dimensions': 512} : null;
+        }
+        final texts = (call.arguments as Map)['texts'] as List;
+        return [for (final _ in texts) unit(0)];
+      };
+      Future<List<MemoryRow>?> rank() =>
+          embeddings.rank(store: store, characterId: null, query: 'bookstore', isCurrent: () => true);
+      expect(await rank(), isNull);
+      expect(embeddings.status, CompanionMemoryModelStatus.failed);
+      expect(await rank(), isNull);
+      expect(calls.map((call) => call.method), ['load']);
+
+      final first = embeddings.ensureReady();
+      final second = embeddings.ensureReady();
+      release.complete();
+      expect(await Future.wait([first, second]), [outcome == 'ready', outcome == 'ready']);
+      expect(calls.map((call) => call.method), ['load', 'load']);
+      expect(embeddings.status, switch (outcome) {
+        'ready' => CompanionMemoryModelStatus.ready,
+        'missing' => CompanionMemoryModelStatus.notDownloaded,
+        _ => CompanionMemoryModelStatus.failed,
+      });
+      final rows = await rank();
+      if (outcome == 'ready') {
+        expect(rows!.map((row) => row['id']), [card['id']]);
+        expect(calls.map((call) => call.method), ['load', 'load', 'embed', 'embed']);
+      } else {
+        expect(rows, isNull);
+        expect(calls.map((call) => call.method), ['load', 'load']);
+      }
+    });
+  }
+
+  test('an automatic missing-model result preserves a failed download until the next inspection', () async {
+    shared('bookstore');
+    native = (call) async {
+      if (call.method == 'directory') throw PlatformException(code: 'embedding_unavailable');
+      return null;
+    };
+    await expectLater(embeddings.download(), throwsA(isA<PlatformException>()));
+    expect(embeddings.status, CompanionMemoryModelStatus.failed);
+    expect(await embeddings.rank(store: store, characterId: null, query: 'bookstore', isCurrent: () => true), isNull);
+    expect(embeddings.status, CompanionMemoryModelStatus.failed);
+    expect(await embeddings.ensureReady(), isFalse);
+    expect(embeddings.status, CompanionMemoryModelStatus.notDownloaded);
+    expect(calls.map((call) => call.method), ['directory', 'load', 'load']);
+  });
+
+  for (final failure in ['full', 'read-only']) {
+    test('confirmed cards remain searchable when the vector cache is $failure', () async {
+      final match = shared('I often go to the coffee shop in the south of the city.', keywords: ['coffee shop', 'bookshop']);
+      final other = shared('The observatory is on another road.', keywords: ['observatory']);
+      final role = store.ensureCompanionCharacter(sourceKey: 'test:reader')['id']! as String;
+      final otherRole = store.ensureCompanionCharacter(sourceKey: 'test:other')['id']! as String;
+      final hidden = story(otherRole, 'Another character’s private arrangement at the coffee shop bookshop.', keywords: ['coffee shop', 'bookshop']);
+      final memory = CompanionMemoryOwner(
+        store, CompanionLocal.at(directory, nowMilliseconds: () => now),
+        nowMilliseconds: () => now, embeddings: embeddings,
+      );
+      owner = memory;
+      native = (call) async {
+        if (call.method == 'load') return {'modelKey': 'local-test-model', 'dimensions': 512};
+        final args = call.arguments as Map;
+        return [for (final text in args['texts'] as List) unit(args['query'] == true || text == match['text'] ? 0 : 1)];
+      };
+      Future<MemorySelection> select(String input) => memory.selectForAgent(
+        input, explicitUserInput: input, characterId: role, offsetMinutes: 0, isCurrent: () => true,
+      );
+      const queries = ['talk about the coffee shop again', 'that bookshop'];
+      final before = store.cards();
+      final control = store.archive['control_revision']! as int;
+      for (final query in queries) {
+        final unscoped = selectMemoryContext(before, input: query, nowMs: now, controlRevision: control);
+        expect(unscoped.ids, contains(hidden['id']));
+      }
+      final pageLimit = database.select('PRAGMA max_page_count').single.values.single as int;
+      if (failure == 'full') {
+        database.execute('CREATE TABLE cache_pressure(data BLOB)');
+        database.execute('CREATE TEMP TRIGGER fill_cache BEFORE INSERT ON memory_embeddings '
+            'BEGIN INSERT INTO cache_pressure VALUES(zeroblob(4194304)); END');
+        final pages = database.select('PRAGMA page_count').single.values.single as int;
+        database.execute('PRAGMA max_page_count=${pages + 12}');
+      } else {
+        database.execute('PRAGMA query_only=ON');
+      }
+      try {
+        final expected = failure == 'full' ? SqlError.SQLITE_FULL : SqlError.SQLITE_READONLY;
+        expect(
+          () => database.execute(
+            'INSERT INTO memory_embeddings(card_id,card_row_rev,model_key,dimensions,vector,created_at_ms) '
+            'VALUES(?,?,?,512,zeroblob(2048),?)', [match['id'], match['row_rev'], 'probe', now],
+          ),
+          throwsA(isA<SqliteException>().having((error) => error.resultCode, 'resultCode', expected)),
+        );
+        for (final query in queries) {
+          final lexical = selectMemoryContext(
+            store.memoryRetrievalCandidates(characterId: role, input: query),
+            input: query, nowMs: now, controlRevision: control,
+          );
+          expect(lexical.ids, [match['id']]);
+          final selected = await select(query);
+          expect(selected.ids.first, match['id']);
+          expect(selected.block, contains(match['text']! as String));
+          expect(selected.ids, isNot(contains(hidden['id'])));
+          expect(selected.block, isNot(contains(hidden['text']! as String)));
+        }
+        expect(database.select('SELECT card_id FROM memory_embeddings'), isEmpty);
+        expect(store.cards(), before);
+        expect(store.archive['control_revision'], control);
+      } finally {
+        if (failure == 'full') {
+          database.execute('DROP TRIGGER fill_cache');
+          database.execute('PRAGMA max_page_count=$pageLimit');
+        } else {
+          database.execute('PRAGMA query_only=OFF');
+        }
+      }
+      expect((await select(queries.first)).ids.first, match['id']);
+      expect(database.select('SELECT card_id FROM memory_embeddings').map((row) => row['card_id']),
+          unorderedEquals([match['id'], other['id']]));
+    });
+  }
+
   test('missing optional model is null without downloading and empty candidates need no native call', () async {
-    expect(await embeddings.rank(store: store, characterId: null, query: '空', isCurrent: () => true), isEmpty);
+    expect(await embeddings.rank(store: store, characterId: null, query: 'empty', isCurrent: () => true), isEmpty);
     expect(calls, isEmpty);
     expect(embeddings.knownUnavailable, isFalse, reason: 'not checked yet: the next request may load it');
-    shared('还没有下载本地模型');
-    expect(await embeddings.rank(store: store, characterId: null, query: '查询', isCurrent: () => true), isNull);
+    shared('The local model has not been downloaded yet');
+    expect(await embeddings.rank(store: store, characterId: null, query: 'query', isCurrent: () => true), isNull);
     expect(calls.map((call) => call.method), ['load']);
     expect(embeddings.knownUnavailable, isTrue);
     expect(embeddings.status, CompanionMemoryModelStatus.notDownloaded);

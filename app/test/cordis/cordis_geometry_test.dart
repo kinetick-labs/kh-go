@@ -33,7 +33,7 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 600));
-      await tester.tap(find.text('桌面时钟'));
+      await tester.tap(find.text('Desktop clock'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
       expect(tester.takeException(), isNull);
@@ -46,9 +46,9 @@ void main() {
       expect(card.left, closeTo(gutter, .5));
       expect(card.right, closeTo(width - gutter, .5));
 
-      final open = rect(find.widgetWithText(FilledButton, '在网页版打开'));
-      final stop = rect(find.widgetWithText(OutlinedButton, '停止'));
-      final remove = rect(find.widgetWithText(OutlinedButton, '移除'));
+      final open = rect(find.widgetWithText(FilledButton, 'Open in web version'));
+      final stop = rect(find.widgetWithText(OutlinedButton, 'Stop'));
+      final remove = rect(find.widgetWithText(OutlinedButton, 'Remove'));
       expect(open.left, closeTo(gutter, .5));
       expect(open.right, closeTo(width - gutter, .5));
       for (final button in [open, stop, remove]) {
@@ -79,7 +79,7 @@ void main() {
       goldenApp(home: const CordisPage(), brightness: Brightness.light, overrides: cordisOverrides()),
     );
     await tester.pump(const Duration(milliseconds: 600));
-    final row = find.ancestor(of: find.text('桌面时钟'), matching: find.byType(CordisPluginRow));
+    final row = find.ancestor(of: find.text('Desktop clock'), matching: find.byType(CordisPluginRow));
     // The card's glass (its margin is outside).
     final card = tester.getRect(find.ancestor(of: row, matching: find.byType(GlassSurface)).first);
     final dot = tester.getRect(find.descendant(of: row, matching: find.byType(StatusDot)));
@@ -90,18 +90,18 @@ void main() {
     expect(dot.center.dy, closeTo(tester.getRect(row).center.dy, .5));
   });
 
-  testWidgets('failure line: icon and 详情 on the two gutters', (tester) async {
+  testWidgets('failure line: icon and Details on the two gutters', (tester) async {
     usePhoneSurface(tester);
     await tester.pumpWidget(
       goldenApp(home: const CordisPage(), brightness: Brightness.light, overrides: cordisOverrides()),
     );
     await tester.pump(const Duration(milliseconds: 600));
-    await tester.tap(find.text('翻译助手'));
+    await tester.tap(find.text('Translation assistant'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     final sheet = find.byType(CordisPluginSheet);
     final icon = tester.getRect(find.descendant(of: sheet, matching: find.byIcon(AppIcons.error)));
-    final toggle = tester.getRect(find.descendant(of: sheet, matching: find.text('详情')));
+    final toggle = tester.getRect(find.descendant(of: sheet, matching: find.text('Details')));
     final card = tester.getRect(find.descendant(of: sheet, matching: find.byType(ListPageCard)));
     expect(icon.left, closeTo(20, .5));
     expect(toggle.right, closeTo(390 - 20, .5));

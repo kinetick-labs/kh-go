@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.shortcuts
+package io.github.cccTurn the weekly report into a table and send it to everyone on the teamport into a table and…ate login submissionnyyy.dsh_app.shortcuts
 
-import org.junit.Assert.*
+imFix login org.junit.Assert.*
 import org.junit.Test
 
 class ShortcutLabelsTest {

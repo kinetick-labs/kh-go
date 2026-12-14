@@ -623,11 +623,11 @@ void main() {
               1,
             ],
           },
-          template: '公开 {{fact}} / {{fact}}; {{user}} {{setvar::x::y}}',
+          template: 'Public {{fact}} / {{fact}}; {{user}} {{setvar::x::y}}',
         ),
       ],
     );
-    const fact = '鲸{{fact}}\u0000';
+    const fact = 'Whale{{fact}}\u0000';
     final value = _value(factExists: true, fact: fact);
     final release = _release(definition, value)!;
     expect(
@@ -636,9 +636,9 @@ void main() {
     );
     expect(release.definitionFingerprint, definition.fingerprint);
     expect(release.valueHash, _hash(fact));
-    expect(release.text, '公开 $fact / $fact; {{user}} {{setvar::x::y}}');
+    expect(release.text, 'Expose $fact / $fact; {{user}} {{setvar::x::y}}');
     release.toJson()['text'] = 'changed';
-    expect(release.text, '公开 $fact / $fact; {{user}} {{setvar::x::y}}');
+    expect(release.text, 'Expose $fact / $fact; {{user}} {{setvar::x::y}}');
     expect(_capture(definition).slotIds, isEmpty, reason: 'Release does not reuse the earlier bindWhen condition.');
     expect(_release(definition, _value(factExists: true, fact: fact, publicValue: 0)), isNull);
     expect(_release(definition, _value(factExists: true, fact: fact, entity: 'entity-B')), isNull);
@@ -669,7 +669,7 @@ void main() {
     expect(_release(definition, _value(factExists: true, fact: _repeat('x', 16 * 1024 + 1))), isNull);
     final changed = _release(definition, _value(factExists: true, fact: 'current value'))!;
     expect(changed.valueHash, isNot(release.valueHash));
-    expect(changed.text, '公开 current value / current value; {{user}} {{setvar::x::y}}');
+    expect(changed.text, 'Expose current value / current value; {{user}} {{setvar::x::y}}');
     // This pure function does not claim a persisted bind record. A different
     // recipient/value is returned as such; the host must authenticate both.
     expect(_release(definition, value, characterId: 'character-B')!.characterId, 'character-B');

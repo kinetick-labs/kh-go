@@ -1,4 +1,4 @@
-// 设置 › 主题: light / dark, the palette (six presets,
+// Settings › Theme: light / dark, the palette (six presets,
 // a custom hue, the wallpaper), the feature tile style, the launcher icon (and a
 // picture shortcut) and the launch screen (those two on Android only).
 //
@@ -34,7 +34,7 @@ import 'wallpaper_section.dart';
 
 export 'hue_slider.dart' show HueSlider;
 
-/// 设置首页「外观」组的第一行:当前配色的色点 + 名字 · 明暗,点开 [AppearancePage]。
+/// First row of the "Appearance"  group on the Settings home: current palette's color dot + name · light/dark; tap to open [AppearancePage].
 class AppearanceEntryTile extends ConsumerWidget {
   const AppearanceEntryTile({super.key, this.tint = 0});
 
@@ -68,11 +68,11 @@ class AppearanceEntryTile extends ConsumerWidget {
   }
 }
 
-/// 设置 › 主题:明暗、配色(预设 / 自定义 / 跟随壁纸)、功能图标、桌面图标。宠物在
-/// 设置首页自成一行。
+/// Settings › Theme: light/dark, color scheme (preset / custom / follow wallpaper), feature icons, desktop icons. Pet in
+/// Settings home page is on its own line.
 ///
-/// 选什么都即时生效:整个 App 的主题随之交叉淡变(`AppMotion.standard`),
-/// 这一页本身就是预览。
+/// Whatever you choose takes effect immediately: the whole app's theme cross-fades accordingly (`AppMotion.standard`),
+/// This page itself is the preview.
 class AppearancePage extends ConsumerWidget {
   const AppearancePage({super.key, this.showThemePacks});
 
@@ -126,7 +126,7 @@ class AppearancePage extends ConsumerWidget {
         ),
         if (includeThemePacks)
           SettingsSection(
-            title: AppLocale.isEnglish ? 'Theme Packs & Workshop' : '主题包与创意工坊',
+            title: AppLocale.isEnglish ? 'Theme Packs & Workshop' : 'Theme Packs and Creative Workshop',
             children: const [ThemePacksSection()],
           ),
       ],
@@ -152,10 +152,10 @@ abstract final class PickerGrid {
   }
 }
 
-// ── 外观模式 ─────────────────────────────────────────────────────────────
+// ── Appearance mode ─────────────────────────────────────────────────────────────
 
-/// 三张小样:浅色、深色、跟随系统(左浅右深)。小样用当前配色画,换配色时
-/// 跟着淡变;选中的那张外面一圈主色环。
+/// Three swatches: light, dark, follow system (light on the left, dark on the right). Swatches are drawn with the current palette; when the palette changes
+/// Fades along; the selected one has a primary-color ring around it.
 class ThemeModePicker extends ConsumerWidget {
   const ThemeModePicker({super.key});
 
@@ -458,11 +458,11 @@ class _PhonePainter extends CustomPainter {
   bool shouldRepaint(_PhonePainter old) => old.theme != theme;
 }
 
-// ── 配色 ─────────────────────────────────────────────────────────────────
+// ── Colors ─────────────────────────────────────────────────────────────────
 
-/// 六套预设 + 自定义(色轮),设置页窄时折行。色点画的是守卫之后、当前明暗下的
-/// 主色;选中的外面一圈同色环,下面是名字。[custom] 为 false 时只有六套
-/// 预设(首次启动的外观页)。
+/// Six presets + custom (color wheel), wrapping when the settings page is narrow. The color dots draw the post-guard color under the current light/dark mode
+/// Primary color; the selected one has a same-color ring around it, with the name below. When [custom] is false there are only six sets
+/// Preset (appearance page on first launch).
 class PalettePicker extends ConsumerWidget {
   const PalettePicker({super.key, this.custom = true});
 
@@ -678,10 +678,10 @@ class AccentDot extends StatelessWidget {
   );
 }
 
-// ── 自定义 ───────────────────────────────────────────────────────────────
+// ── Custom ───────────────────────────────────────────────────────────────
 
-/// 自定义:色相条 + 几个推荐色。色相条和色块画的都是守卫后的颜色 —— 看到
-/// 的就是用上的。
+/// Custom: hue strip + a few recommended colors. Both the hue strip and the swatches draw the guarded color—what you see
+/// is the one that gets used.
 class CustomAccentPanel extends ConsumerWidget {
   const CustomAccentPanel({super.key});
 
@@ -794,7 +794,7 @@ class _ChipPainter extends CustomPainter {
   bool shouldRepaint(_ChipPainter old) => old.color != color || old.ring != ring || old.edge != edge;
 }
 
-// ── 跟随壁纸 ─────────────────────────────────────────────────────────────
+// ── Follow wallpaper ─────────────────────────────────────────────────────────────
 
 class _WallpaperRow extends ConsumerWidget {
   const _WallpaperRow({required this.wallpaper, required this.on});

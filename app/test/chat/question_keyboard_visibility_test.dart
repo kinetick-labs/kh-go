@@ -26,9 +26,9 @@ Future<Finder> _openQuestion(
     questions: [
       UserQuestion(
         id: 'choice',
-        question: '请选择下一步要执行的检查',
+        question: 'Please select the check to run next',
         multiSelect: multi,
-        options: [for (var i = 1; i <= options; i++) QuestionOption('检查项目 $i', '合成选项说明')],
+        options: [for (var i = 1; i <= options; i++) QuestionOption('Check item $i', 'Synthesis option description')],
       ),
     ],
   );
@@ -46,14 +46,14 @@ Future<Finder> _openQuestion(
   );
   await pumpFrames(tester);
   final card = find.byType(QuestionCard);
-  final other = find.descendant(of: card, matching: find.text('其他回答'));
+  final other = find.descendant(of: card, matching: find.text('Other answers'));
   expect(other.hitTestable(), findsOneWidget);
   await tester.tap(other);
   await pumpFrames(tester);
   final field = find.descendant(of: card, matching: find.byType(TextField));
   expect(field.hitTestable(), findsOneWidget);
   await tester.tap(field);
-  await tester.enterText(field, '可见的自定义回答');
+  await tester.enterText(field, 'Visible custom answer');
   await pumpFrames(tester, 2);
   return field;
 }
@@ -97,7 +97,7 @@ void main() {
             await _keyboard(tester, height);
             _expectVisibleCaret(tester, field);
           }
-          const text = '第一行自定义回答\n第二行检查说明\n第三行检查说明\n第四行继续输入\n第五行光标仍可见';
+          const text = 'First line custom answer\nSecond line check description\nThird line check description\nFourth line continue input\nFifth line cursor still visible';
           tester.testTextInput.updateEditingValue(
             TextEditingValue(
               text: text,
@@ -169,7 +169,7 @@ void main() {
     await tester.tap(field);
     await pumpFrames(tester, 3);
     _expectVisibleCaret(tester, field);
-    final option = find.text('检查项目 5');
+    final option = find.text('Check item 5');
     final before = tester.getRect(option);
     expect(before.top, greaterThan(tester.getBottomRight(find.byType(ChatHeader)).dy));
     expect(before.bottom, lessThan(400));
@@ -197,11 +197,11 @@ void main() {
     await tester.pumpWidget(
       KeyedSubtree(
         key: const ValueKey('next-page'),
-        child: testApp(const Scaffold(body: Text('已离开询问'))),
+        child: testApp(const Scaffold(body: Text('Left query'))),
       ),
     );
     await pumpFrames(tester);
-    expect(find.text('已离开询问'), findsOneWidget);
+    expect(find.text('Left query'), findsOneWidget);
     expect(find.byType(QuestionCard), findsNothing);
     expect(tester.takeException(), isNull);
   });

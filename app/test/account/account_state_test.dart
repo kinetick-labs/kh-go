@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:ui' show Brightness;
 
 import 'package:dsh_app/state/account_state.dart';
+import 'package:dsh_app/state/read_list_epoch.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,7 +51,7 @@ void main() {
       api.emit(signedInView());
       await _flush();
       expect(_state(c).phase, AccountPhase.signedIn);
-      expect(_state(c).profile?.name, '雾蓝');
+      expect(_state(c).profile?.name, 'Mist Blue');
       expect(api.calls, contains('getProfile'));
     });
 
@@ -61,6 +62,29 @@ void main() {
       expect(_state(c).signedIn, isTrue);
       expect(_state(c).profileFailed, isTrue);
       expect(_state(c).profile, isNull);
+    });
+
+    test('a credential change refreshes models while the account stays signed in', () async {
+      final api = FakeAccountApi(initial: signedInView());
+      final c = _container(api: api);
+      await _flush();
+      final epoch = c.read(readListCredentialEpochProvider);
+      final profileCalls = api.calls.where((call) => call == 'getProfile').length;
+      api.emit(AccountView.fromJson({
+        'type': 'credentials-changed',
+        'state': {'status': 'credential-stored'},
+      }));
+      await _flush();
+      expect(_state(c).signedIn, isTrue);
+      expect(c.read(readListCredentialEpochProvider), epoch + 1);
+      expect(api.calls.where((call) => call == 'getProfile').length, profileCalls + 1);
+
+      api.emit(AccountView.fromJson({
+        'type': 'snapshot',
+        'state': {'status': 'credential-stored'},
+      }));
+      await _flush();
+      expect(c.read(readListCredentialEpochProvider), epoch + 1);
     });
 
     test('an engine without the account service reads as unsupported', () async {
@@ -485,7 +509,7 @@ void main() {
       final p = AccountProfile.fromJson({'id': 'u', 'name': null, 'contact': 'a***@x.com', 'avatarUrl': ''});
       expect(p.displayName, 'a***@x.com');
       expect(p.avatarUrl, isNull);
-      expect(const AccountProfile().displayName, 'DeepSeek 账号');
+      expect(const AccountProfile().displayName, 'DeepSeek account');
     });
 
     test('callback origin: loopback HTTP with a port only', () {

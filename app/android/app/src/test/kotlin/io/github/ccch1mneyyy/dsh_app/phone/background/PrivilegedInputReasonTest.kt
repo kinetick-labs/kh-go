@@ -1,7 +1,5 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
-
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+package io.github.ccch1mneyyy.dsh_This input field does not support direct text entry (detail) is temporarily unavailable; check permissions, service, and device support (detail)focus changed; input not continued (detail)uto-repeatequest accepteddedn't auto-repeat input or submitquest acceptedrted yetetry cleanupauto-repeat input or submitcleanuponnection cleanup not confirmeduest acceptedr submit not continuedngedot repeathave been sentt sentceeded started yetecutedeptedase re-observe firstlyxt request acceptedsiblykDo not auto-repeatequest accepteduto-repeat input or submitedequest acceptedetucceededut not continuednot continuedt Disturb mode is temporarily unavailableeffectt request acceptedrted yetmport oText request acceptedt.AssReadback does not match expectationrtFalse
+import orgText request acceptedAssert.assertTrue
 import org.junit.Test
 
 class PrivilegedInputReasonTest {
@@ -108,7 +106,7 @@ class PrivilegedInputReasonTest {
         val reason = Reasons.of("treeCleanupPending", "private detail", textAccepted = true)
         assertTrue(reason, reason.contains("已接受文字请求"))
         assertTrue(reason, reason.contains("树连接清理未确认"))
-        assertTrue(reason, reason.contains("重试清理"))
+        assertTrue(reason, reason.contains("自动重试清理"))
         assertTrue(reason, reason.contains("不要自动重复输入或提交"))
         assertFalse(reason, reason.contains("private detail"))
         assertFalse(reason, reason.contains("请先重新观察"))
@@ -116,7 +114,7 @@ class PrivilegedInputReasonTest {
 
     @Test fun cleanupPendingWithoutAcceptanceDoesNotClaimTheActionWasUnexecuted() {
         val reason = Reasons.of("treeCleanupPending")
-        assertTrue(reason, reason.contains("重试清理"))
+        assertTrue(reason, reason.contains("自动重试清理"))
         assertFalse(reason, reason.contains("已接受"))
         assertFalse(reason, reason.contains("未执行"))
     }

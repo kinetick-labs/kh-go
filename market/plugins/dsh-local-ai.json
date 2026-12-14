@@ -1,0 +1,25 @@
+{
+  "name": "dsh-local-ai",
+  "version": "0.2.33",
+  "title": {
+    "zh": "Local models (Ollama)",
+    "en": "Local models (Ollama)"
+  },
+  "summary": {
+    "zh": "Ollama integration: discover, pull, delete, and inspect local models, route requests by task type or keyword, and automatically fall back to the cloud.",
+    "en": "Ollama integration: discover, pull, remove and inspect local models, route requests by task type or keyword, and fall back to the cloud automatically."
+  },
+  "category": "models",
+  "tags": [
+    "provider",
+    "desktop"
+  ],
+  "keywords": [
+    "Ollama",
+    "Local models",
+    "Routing",
+    "Automatic fallback"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/PerryLink/dsh-local-ai"
+}

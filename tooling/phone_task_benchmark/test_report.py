@@ -113,9 +113,9 @@ class ReportTest(unittest.TestCase):
             ["false", "screen+task", "2", "0", "25", "0", "16", ""])
         self.assertEqual(rows[self.complete]["task_elapsed_ms"], "305")
         markdown = self.outputs[1].read_text()
-        self.assertIn("| task 起步（含明确回退） | 2 | 3 | 1 | 42 | 11 | 未知 |", markdown)
-        self.assertIn("| task 起步（含明确回退） | 1 | 1 | 1 | 17 | 11 | 305 |", markdown)
-        self.assertIn(f"- `{self.failed}`：Incomplete benchmark time accounting", markdown)
+        self.assertIn("| task startup (with explicit fallback) | 2 | 3 | 1 | 42 | 11 | unknown |", markdown)
+        self.assertIn("| task startup (with explicit fallback) | 1 | 1 | 1 | 17 | 11 | 305 |", markdown)
+        self.assertIn(f"- `{self.failed}`: Incomplete benchmark time accounting", markdown)
         evidence = json.loads(self.outputs[2].read_text())
         self.assertEqual(evidence["all_scenarios"], sorted(self.tasks))
         self.assertEqual(evidence["verified_scenarios"], [self.complete])
@@ -123,6 +123,10 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(evidence["verified_phase_totals_ms"], {
             "single": self.accounting["single"][self.complete], "run": self.accounting["run"][self.complete],
             "task": self.tasks[self.complete]["native"]["time_accounting_ms"]})
+
+    def test_known_task_elapsed_must_match_the_recorded_device_clock(self):
+        self.tasks[self.complete]["counts"]["elapsed_ms"] = 304
+        self.assertIn("elapsed time and device clock disagree", self.assert_rejected())
 
     def test_null_task_ledger_requires_unverified_and_unknown_elapsed(self):
         original = copy.deepcopy(self.tasks)
@@ -163,7 +167,7 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(evidence["verified_scenarios"], [self.complete])
         self.assertEqual(evidence["unknown_elapsed_scenarios"], [self.complete])
         self.assertIsNone(evidence["verified_phase_totals_ms"])
-        self.assertIn("存在完整 elapsed 未知的行，本次不汇总完整时间差分。", self.outputs[1].read_text())
+        self.assertIn("There are rows with unknown full elapsed; full time differences are not aggregated this time.", self.outputs[1].read_text())
 
     def test_incomplete_task_does_not_relax_scenario_or_counter_checks(self):
         self.tasks[self.failed]["counts"]["main_model_calls"] = 3

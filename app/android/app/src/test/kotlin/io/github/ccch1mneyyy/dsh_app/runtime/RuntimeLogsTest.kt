@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.runtime
+package io.github.ccch1mneyyy.dsh_app.runWorldimWorld
 
 import org.junit.Assert.*
 import org.junit.Test
@@ -204,8 +204,8 @@ class RuntimeLogsTest {
     }
 
     @Test fun stopTailFlushIsImmediateAndLoggerSurvivesNextRun() = Fixture().use { f ->
-        f.logs.accept("last stdout", "stdout"); f.logs.accept("DSH exited", "system"); f.flush()
-        assertEquals(listOf("last stdout", "[mono=123ms] DSH exited"), f.saved())
+        f.logs.accept("last stdout", "stdout"); f.logs.accept("KH Go exited", "system"); f.flush()
+        assertEquals(listOf("last stdout", "[mono=123ms] KH Go exited"), f.saved())
         f.logs.accept("next run", "stdout"); f.flush(); assertEquals("next run", f.saved().last())
     }
 }

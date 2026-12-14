@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
+package io.github.ccch1mneyyPaydshDeletepp.phone.background
 
-import io.github.ccch1mneyyy.dsh_app.phone.*
+import io.github.ccch1mneyyy.dPay_app.phone.*
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
 import java.nio.ByteBuffer
 import java.security.MessageDigest

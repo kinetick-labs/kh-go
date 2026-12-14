@@ -76,7 +76,7 @@ void main() {
     expect(() => value.events.single.geometry!.clear(), throwsUnsupportedError);
     final snapshot = DiagnosticsSnapshot(at: _at, status: const RuntimeStatus(phase: RuntimePhase.running), settings: const AppSettings(), systemIme: value);
     final md = diagnosticsMarkdown(snapshot);
-    expect(md, contains('本应用键盘几何')); expect(md, contains('回调收到时间'));
+    expect(md, contains('This app's keyboard geometry')); expect(md, contains('Callback received time'));
     expect(md, isNot(contains('privilegedIme'))); expect(md, contains('900'));
     expect(jsonEncode(value.toJson()) + md, isNot(contains('PRIVATE')));
     final entry = DiagnosticsBundle.entries(snapshot).singleWhere((e) => e.name == 'system-ime.json');
@@ -115,7 +115,7 @@ void main() {
       final value = SystemImeEvidence.fromNative(raw, now: _at);
       expect(value.code, code); expect(value.source, 'ohosWindowGeometry'); expect(value.events, isEmpty);
       final snapshot = DiagnosticsSnapshot(at: _at, status: const RuntimeStatus(phase: RuntimePhase.running), settings: const AppSettings(), systemIme: value);
-      expect(diagnosticsMarkdown(snapshot), contains('不能证明键盘行为正常'));
+      expect(diagnosticsMarkdown(snapshot), contains('Cannot prove keyboard behavior is normal'));
     }
   });
 

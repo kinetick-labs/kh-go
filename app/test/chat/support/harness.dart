@@ -81,7 +81,7 @@ final testCatalog = ModelCatalog(
         provider: 'deepseek-official',
         id: 'deepseek-v4-pro',
         name: 'DeepSeek-V4-Pro',
-        description: '更强的推理与编码',
+        description: 'Stronger reasoning and coding',
         efforts: [
           ReasoningEffort('off', 'Off', null),
           ReasoningEffort('low', 'Low', null),
@@ -94,7 +94,7 @@ final testCatalog = ModelCatalog(
         provider: 'deepseek-official',
         id: 'deepseek-flash',
         name: 'DeepSeek-V41-Flash',
-        description: '更快、更省',
+        description: 'Faster, cheaper',
         efforts: [
           ReasoningEffort('off', 'Off', null),
           ReasoningEffort('low', 'Low', null),
@@ -244,7 +244,7 @@ class FakeChatController extends ChatController {
   /// Reply seq -> fork cut, for [branchPointAfter].
   final branchPoints = <int, int>{};
 
-  /// Reply seq -> DSH message id, for [replyMessageId].
+  /// Reply seq -> KH Go message id, for [replyMessageId].
   final replyIds = <int, String>{};
   final branched = <int>[];
   final edited = <int>[];
@@ -271,7 +271,7 @@ class FakeChatController extends ChatController {
   @override
   Future<ForkOutcome?> forkBeforePrompt(UserChatItem item, {String? action}) async {
     edited.add(item.seq);
-    forkActions.add(action ?? '分叉失败');
+    forkActions.add(action ?? 'Fork failed');
     return forkOutcome;
   }
 
@@ -288,6 +288,12 @@ class FakeSessions extends SessionsController {
   final String created;
   var creates = 0;
 
+  /// The preset each create asked for (null: the Host's default).
+  final createdPresets = <String?>[];
+
+  /// Holds each create until completed.
+  Completer<void>? gate;
+
   /// What the session list says.
   var listed = const <SessionSummary>[];
 
@@ -295,8 +301,14 @@ class FakeSessions extends SessionsController {
   Future<List<SessionSummary>> build() async => listed;
 
   @override
-  Future<String> create({bool autoApprove = true}) async {
+  Future<String> create({
+    bool autoApprove = true,
+    String? agentPreset,
+    void Function(String?, String)? onPresetFallback,
+  }) async {
     creates++;
+    createdPresets.add(agentPreset);
+    await gate?.future;
     return created;
   }
 
@@ -339,7 +351,7 @@ class FakeUsage extends SessionUsageController {
   SessionUsage build() => usage;
 }
 
-/// `commands/list` as DSH 0.2.x returns it (descriptor JSON).
+/// `commands/list` as KH Go 0.2.x returns it (descriptor JSON).
 final testHostCommands = parseCommandList([
   {
     'definitionId': '@deepseek-ai/dsh-command-goal',
@@ -416,7 +428,7 @@ class ChatHarness {
   final controllers = <String, FakeChatController>{};
   final balanceRequests = <String>[];
 
-  /// How many times the model catalog was read (`session/modelCatalog`).
+  /// How many times the model catalog was read (`models/catalog`).
   var catalogReads = 0;
 
   /// While set, a catalog read waits for it (the Host still listing models).

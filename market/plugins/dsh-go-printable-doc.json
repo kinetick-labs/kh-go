@@ -1,0 +1,26 @@
+{
+  "name": "dsh-go-printable-doc",
+  "version": "1.1.0",
+  "title": {
+    "zh": "Printable doc",
+    "en": "Printable doc"
+  },
+  "summary": {
+    "zh": "Turn an article into a print-ready A4 Word document with page previews",
+    "en": "Turn an article into a print-ready A4 Word document with page previews"
+  },
+  "category": "productivity",
+  "tags": [
+    "research",
+    "android"
+  ],
+  "keywords": [
+    "printable document",
+    "Word",
+    "A4",
+    "layout",
+    "docx"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/aishenkiki/dsh-go-printable-doc"
+}

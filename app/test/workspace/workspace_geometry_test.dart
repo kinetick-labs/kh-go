@@ -50,7 +50,7 @@ void main() {
       final glyph = tester.getRect(icons.first);
       final chevron = tester.getRect(icons.last);
       final label = tester.getRect(find.descendant(of: switcher, matching: find.text('dsh-app')));
-      final eyebrow = tester.getRect(find.text('今天'));
+      final eyebrow = tester.getRect(find.text('Today'));
       final tile = tester.getRect(find.byType(SessionTile).first);
 
       expect(ink.left - drawer.left, _near(10));

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build HostCore's profile driver and replay its exact layout in actual DSH.
+"""Build HostCore's profile driver and replay its exact layout in actual KH Go.
 
 The prefix and dependency cache are read-only inputs. Development mode copies a
 private runtime; --assembled-payload uses the exact manifest tree without a copy
@@ -124,7 +124,7 @@ def main():
         if inherited.is_symlink():
             inherited.unlink()
         elif inherited.exists():
-            raise AssertionError('Dependency cache unexpectedly owns concrete DSH packages')
+            raise AssertionError('Dependency cache unexpectedly owns concrete KH Go packages')
         run('link-dsh', [args.node, process / 'link-dsh.mjs', runtime])
         run('build-just-bash', [sys.executable, process / 'build-just-bash.py'])
         run('build-re2js', [args.node, process / 'build-rg-regex.mjs', args.esbuild_prefix])
@@ -146,7 +146,7 @@ def main():
         '--node', args.node, '--bridge', runtime / 'runtime/bridge/dsh-go-bridge',
         '--out', out / 'bridge-isolated-import'])
 
-    guest = out / '中文应用目录/runtime/rootfs'
+    guest = out / 'Chinese app directory/runtime/rootfs'
     dsh = guest / 'root/.dsh'
     agents = guest / 'root/.agents'
     workspace = guest / 'root/workspace'
@@ -156,9 +156,9 @@ def main():
     for directory, name in [(dsh, 'dsh-home-proof'), (agents, 'agents-home-proof')]:
         skill = directory / 'skills' / name / 'SKILL.md'
         skill.parent.mkdir(parents=True)
-        skill.write_text('---\nname: ' + name + '\ndescription: Host layout fixture\n---\n中文技能\n')
-    (dsh / 'AGENTS.md').write_text('DSH_GLOBAL_FIXTURE_中文\n')
-    (agents / 'AGENTS.md').write_text('AGENTS_GLOBAL_FIXTURE_中文\n')
+        skill.write_text('---\nname: ' + name + '\ndescription: Host layout fixture\n---\nChinese skill\n')
+    (dsh / 'AGENTS.md').write_text('DSH_GLOBAL_FIXTURE_Chinese\n')
+    (agents / 'AGENTS.md').write_text('AGENTS_GLOBAL_FIXTURE_Chinese\n')
     core = ROOT / 'app/ohos/entry/src/main/cpp'
     driver = out / 'host-profile'
     run('compile-driver', [os.environ.get('CXX', 'c++'), '-std=c++17', '-Wall', '-Wextra', '-Werror',
@@ -263,7 +263,7 @@ def main():
     assert sha(profile) == before_profile
     if args.assembled_payload:
         assert inventory(runtime) == payload_before, 'Host/round must not mutate the installed runtime payload'
-    write_json(out / 'report.json', {'scope': 'Linux actual pinned DSH, strict simulation; no SDK/Ark/HAP/device claim',
+    write_json(out / 'report.json', {'scope': 'Linux actual pinned KH Go, strict simulation; no SDK/Ark/HAP/device claim',
         'assertionsPassed': True, 'tools': 5, 'approvals': report['approvals'], 'profileUnchanged': True,
         'bridgeRouteContract': report['routes']['status'], 'bridgeConsumerTemplates': 15,
         'attachmentContract': report['routes']['attachments'],

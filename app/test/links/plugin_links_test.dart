@@ -1,5 +1,5 @@
 // A plugin's page in the official market: the link the detail sheet shares
-// (`https://go.dshtui.com/p/<encoded name>`), and the same path coming back —
+// (`https://go.chimneys.ai/p/<encoded name>`), and the same path coming back —
 // as the web page's `dshgo://` hand-over or the https link itself — opening
 // the plugin's detail sheet.
 
@@ -26,22 +26,22 @@ import '../share_code/support/sheet_support.dart' show RecordingShareOut;
 void main() {
   group('the link', () {
     test('the package name is one encoded path segment', () {
-      expect(marketPluginLink('@dsh-go/media'), 'https://go.dshtui.com/p/%40dsh-go%2Fmedia');
-      expect(marketPluginLink('dsh-approval-gate'), 'https://go.dshtui.com/p/dsh-approval-gate');
+      expect(marketPluginLink('@dsh-go/media'), 'https://go.chimneys.ai/p/%40dsh-go%2Fmedia');
+      expect(marketPluginLink('dsh-approval-gate'), 'https://go.chimneys.ai/p/dsh-approval-gate');
     });
 
     test('image sharing keeps the official page and pinned install command', () {
       final entry = officialFixtureMarket().byName['@someone/dsh-weather']!;
       final text = pluginShareText(entry, webLink: marketPluginLink(entry.name));
-      expect(text, contains('https://go.dshtui.com/p/%40someone%2Fdsh-weather'));
+      expect(text, contains('https://go.chimneys.ai/p/%40someone%2Fdsh-weather'));
       expect(text, contains('@someone/dsh-weather@1.2.0'));
-      expect(text, contains('天气'));
+      expect(text, contains('Weather'));
     });
 
     test('https and dshgo:// on the share host, encoded or not, name the package', () {
       for (final (link, name) in [
-        ('https://go.dshtui.com/p/%40dsh-go%2Fmedia', '@dsh-go/media'),
-        ('dshgo://go.dshtui.com/p/%40dsh-go%2Fmedia', '@dsh-go/media'),
+        ('https://go.chimneys.ai/p/%40dsh-go%2Fmedia', '@dsh-go/media'),
+        ('dshgo://go.chimneys.ai/p/%40dsh-go%2Fmedia', '@dsh-go/media'),
         ('dshgo://go.dshtui.com/p/@dsh-go/media', '@dsh-go/media'),
         ('https://GO.DSHTUI.COM/p/dsh-approval-gate/', 'dsh-approval-gate'),
         (marketPluginLink('@someone/dsh-weather'), '@someone/dsh-weather'),
@@ -80,7 +80,7 @@ void main() {
     });
     tearDown(() => client.close());
 
-    Future<void> openShare(WidgetTester tester, String title) async {
+    Future<void> openShare(WidgetTester tester, String title, {bool community = false}) async {
       usePhoneView(tester);
       await tester.pumpWidget(
         testApp(
@@ -93,6 +93,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      if (community) {
+        await tester.tap(find.text('Community directory'));
+        await tester.pumpAndSettle();
+      }
       final card = find.widgetWithText(MarketCard, title);
       final scroll = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
       for (var i = 0; i < 15 && card.hitTestable().evaluate().isEmpty; i++) {
@@ -101,25 +105,25 @@ void main() {
       }
       await tester.tap(card.hitTestable().first);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('分享插件'));
+      await tester.tap(find.byTooltip('Share plugin'));
       await tester.pumpAndSettle();
     }
 
     testWidgets('an official market plugin shares its market page', (tester) async {
-      await openShare(tester, '天气');
+      await openShare(tester, 'Weather');
       await tester.tap(find.byKey(const ValueKey('share-code-copy')));
       await tester.pumpAndSettle();
-      expect(out.copied, ['https://go.dshtui.com/p/%40someone%2Fdsh-weather']);
+      expect(out.copied, ['https://go.chimneys.ai/p/%40someone%2Fdsh-weather']);
       await tester.tap(find.byKey(const ValueKey('share-code-share')));
       await tester.pumpAndSettle();
-      expect(out.sharedText.single, endsWith('\nhttps://go.dshtui.com/p/%40someone%2Fdsh-weather'));
+      expect(out.sharedText.single, endsWith('\nhttps://go.chimneys.ai/p/%40someone%2Fdsh-weather'));
     });
 
-    testWidgets('a plugin only dshfind lists keeps the share-code link', (tester) async {
-      await openShare(tester, 'novel-writer');
+    testWidgets('a plugin only community lists keeps the share-code link', (tester) async {
+      await openShare(tester, 'novel-writer', community: true);
       await tester.tap(find.byKey(const ValueKey('share-code-copy')));
       await tester.pumpAndSettle();
-      expect(out.copied.single, startsWith('https://go.dshtui.com/share/#p='));
+      expect(out.copied.single, startsWith('https://go.chimneys.ai/share/#p='));
     });
   });
 
@@ -166,7 +170,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(MarketPluginSheet), findsOneWidget);
       expect(tester.widget<MarketPluginSheet>(find.byType(MarketPluginSheet)).entry.name, '@dsh-go/media');
-      expect(find.text('生图生视频'), findsOneWidget);
+      expect(find.text('Image & Video Generation'), findsOneWidget);
     });
 
     testWidgets('an https link opens it too; a plugin only dshfind lists opens from dshfind', (tester) async {
@@ -188,7 +192,7 @@ void main() {
       expect(await router.open(Uri.parse('dshgo://go.dshtui.com/p/nope')), isTrue);
       await tester.pumpAndSettle();
       expect(find.byType(MarketPluginSheet), findsNothing);
-      expect(find.text('插件市场里没有 nope'), findsOneWidget);
+      expect(find.text('There is no nope in the plugin marketplace'), findsOneWidget);
     });
   });
 }

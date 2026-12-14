@@ -32,7 +32,7 @@ double _opacityOf(WidgetTester tester, Finder finder) {
   return value;
 }
 
-ChatState _state(List<ChatItem> items) => ChatState(items: items, title: '测试', loading: false);
+ChatState _state(List<ChatItem> items) => ChatState(items: items, title: 'Test', loading: false);
 
 /// One reply alone in a list, as in the chat: full width, height unbounded.
 Widget _reply(AssistantChatItem item, {bool reduced = false}) => testApp(
@@ -83,24 +83,24 @@ void main() {
   });
 
   testWidgets('a new reply fades in once; the history does not', (tester) async {
-    final first = [user(1, '第一个问题'), assistant(2, '第一个回答')];
+    final first = [user(1, 'First question'), assistant(2, 'First answer')];
     final harness = ChatHarness(session: 's1', states: {'s1': _state(first)});
     usePhoneView(tester);
     mockClipboard(tester);
     await tester.pumpWidget(testApp(const ChatScreen(), overrides: harness.overrides));
     await tester.pump();
     // Opened with these rows: already in place, no fade.
-    expect(_opacityOf(tester, find.text('第一个回答')), 1);
+    expect(_opacityOf(tester, find.text('First answer')), 1);
 
-    harness.controllers['s1']!.emit(_state([...first, user(3, '第二个问题'), assistant(4, '第二个回答')]));
+    harness.controllers['s1']!.emit(_state([...first, user(3, 'Second question'), assistant(4, 'Second answer')]));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
-    final early = _opacityOf(tester, find.text('第二个回答'));
+    final early = _opacityOf(tester, find.text('Second answer'));
     expect(early, lessThan(1));
-    expect(_opacityOf(tester, find.text('第一个回答')), 1);
+    expect(_opacityOf(tester, find.text('First answer')), 1);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(_opacityOf(tester, find.text('第二个回答')), 1);
+    expect(_opacityOf(tester, find.text('Second answer')), 1);
   });
 
   testWidgets('committing a reply preserves its state and folds the expanded thinking', (tester) async {
@@ -108,15 +108,15 @@ void main() {
     final harness = ChatHarness(
       session: 's1',
       states: {
-        's1': _state([user(1, '问题'), assistant(2, '回答', rowKey: 'm1.1', streaming: true, reasoning: '完整思考')]),
+        's1': _state([user(1, 'Question'), assistant(2, 'Answer', rowKey: 'm1.1', streaming: true, reasoning: 'Full thinking')]),
       },
     );
     await tester.pumpWidget(testApp(const ChatScreen(), overrides: harness.overrides));
     await tester.pump();
     await tester.tap(find.byType(ThinkingPill));
     await pumpFrames(tester, 10);
-    // 展开时只有全文,行内预览让位。
-    expect(find.descendant(of: find.byType(ThinkingPill), matching: find.text('完整思考')), findsOneWidget);
+    // When expanded, only the full text is shown; inline preview yields.
+    expect(find.descendant(of: find.byType(ThinkingPill), matching: find.text('Full thinking')), findsOneWidget);
     bool pillExpanded() => tester
         .widget<Semantics>(
           find
@@ -130,13 +130,13 @@ void main() {
         .expanded!;
     expect(pillExpanded(), isTrue);
     final state = tester.state(find.byType(AssistantMessage));
-    harness.controllers['s1']!.emit(_state([user(1, '问题'), assistant(16, '回答', rowKey: 'm1.1', reasoning: '完整思考')]));
+    harness.controllers['s1']!.emit(_state([user(1, 'Question'), assistant(16, 'Answer', rowKey: 'm1.1', reasoning: 'Full thinking')]));
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 16));
       expect(tester.state(find.byType(AssistantMessage)), same(state));
-      expect(_opacityOf(tester, find.text('回答')), 1);
+      expect(_opacityOf(tester, find.text('Answer')), 1);
     }
-    // 一轮结束:亲手展开的全文收回去,只剩一行预览。
+    // End of a turn: the manually expanded full text collapses again, leaving only a one-line preview.
     expect(pillExpanded(), isFalse);
   });
 
@@ -145,13 +145,13 @@ void main() {
     final harness = ChatHarness(
       session: 's1',
       states: {
-        's1': _state([assistant(2, '回答', rowKey: 'm1.1', streaming: true)]),
+        's1': _state([assistant(2, 'Answer', rowKey: 'm1.1', streaming: true)]),
       },
     );
     await tester.pumpWidget(testApp(const ChatScreen(), overrides: harness.overrides));
     await tester.pump();
     final state = tester.state(find.byType(AssistantMessage));
-    harness.controllers['s1']!.emit(_state([assistant(2, '回答\n\n```dsh-ui\n', rowKey: 'm1.1', streaming: true)]));
+    harness.controllers['s1']!.emit(_state([assistant(2, 'Answer\n\n```dsh-ui\n', rowKey: 'm1.1', streaming: true)]));
     await tester.pump();
     expect(tester.state(find.byType(AssistantMessage)), same(state));
   });
@@ -162,11 +162,11 @@ void main() {
         data: MediaQueryData(disableAnimations: true),
         child: Directionality(
           textDirection: TextDirection.ltr,
-          child: StreamFadeIn(child: Text('第二个回答')),
+          child: StreamFadeIn(child: Text('Second answer')),
         ),
       ),
     );
-    expect(_opacityOf(tester, find.text('第二个回答')), 1);
+    expect(_opacityOf(tester, find.text('Second answer')), 1);
     expect(find.byType(Opacity), findsNothing);
   });
 
@@ -174,7 +174,7 @@ void main() {
     await tester.pumpWidget(_reply(assistant(2, '', streaming: true)));
     expect(_replyHeight(tester), StreamRow.minHeight);
 
-    await tester.pumpWidget(_reply(assistant(2, '', reasoning: '先看一下', streaming: true)));
+    await tester.pumpWidget(_reply(assistant(2, '', reasoning: 'Take a look first', streaming: true)));
     final pill = tester.state(find.byType(ThinkingPill));
     expect(find.byType(TypingIndicator), findsOneWidget);
     expect(_replyHeight(tester), StreamRow.minHeight);
@@ -199,7 +199,7 @@ void main() {
 
   testWidgets('the three-line window grows in after the dots, not all in one frame', (tester) async {
     await tester.pumpWidget(_reply(assistant(2, '', streaming: true)));
-    await tester.pumpWidget(_reply(assistant(2, '', reasoning: '先看一下', streaming: true)));
+    await tester.pumpWidget(_reply(assistant(2, '', reasoning: 'Take a look first', streaming: true)));
     expect(await _largestStep(tester, 30), lessThan(13));
     expect(_replyHeight(tester), closeTo(StreamRow.minHeight + 13 * 1.3 * 3 + 12, 0.5));
     expect(find.byType(ThinkingTicker), findsOneWidget);
@@ -207,7 +207,7 @@ void main() {
 
   testWidgets('the dots hand over to shorter text without a step', (tester) async {
     await tester.pumpWidget(_reply(assistant(2, '', streaming: true)));
-    await tester.pumpWidget(_reply(assistant(2, '回答', streaming: true)));
+    await tester.pumpWidget(_reply(assistant(2, 'Answer', streaming: true)));
     expect(_replyHeight(tester), StreamRow.minHeight);
     expect(await _largestStep(tester, 15), lessThan(2));
     expect(_replyHeight(tester), closeTo(16 * 1.65, 0.5));
@@ -215,11 +215,11 @@ void main() {
   });
 
   testWidgets('the first text after thinking fades in once and grows in with its gap', (tester) async {
-    await tester.pumpWidget(_reply(assistant(2, '', reasoning: '先看一下', streaming: true)));
+    await tester.pumpWidget(_reply(assistant(2, '', reasoning: 'Take a look first', streaming: true)));
     await pumpFrames(tester);
     final pill = tester.state(find.byType(ThinkingPill));
 
-    await tester.pumpWidget(_reply(assistant(2, '回答', reasoning: '先看一下', streaming: true)));
+    await tester.pumpWidget(_reply(assistant(2, 'Answer', reasoning: 'Take a look first', streaming: true)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     final halfway = _opacityOf(tester, find.byType(MarkdownBody));
@@ -229,7 +229,7 @@ void main() {
     expect(_opacityOf(tester, find.byType(MarkdownBody)), 1);
 
     // More text never fades again, and the gap under the row is where it was.
-    await tester.pumpWidget(_reply(assistant(2, '回答接着写', reasoning: '先看一下', streaming: true)));
+    await tester.pumpWidget(_reply(assistant(2, 'Continue the answer', reasoning: 'Take a look first', streaming: true)));
     await tester.pump();
     expect(_opacityOf(tester, find.byType(MarkdownBody)), 1);
     await pumpFrames(tester);
@@ -239,16 +239,16 @@ void main() {
   });
 
   testWidgets('the hand-over from thinking to text never pushes the list up by the new line', (tester) async {
-    await tester.pumpWidget(_reply(assistant(2, '', reasoning: '先看一下', streaming: true)));
+    await tester.pumpWidget(_reply(assistant(2, '', reasoning: 'Take a look first', streaming: true)));
     await pumpFrames(tester);
     final before = _replyHeight(tester);
-    await tester.pumpWidget(_reply(assistant(2, '回答', reasoning: '先看一下', streaming: true)));
+    await tester.pumpWidget(_reply(assistant(2, 'Answer', reasoning: 'Take a look first', streaming: true)));
     expect((_replyHeight(tester) - before).abs(), lessThan(13), reason: 'the frame the text arrives on');
     expect(await _largestStep(tester, 30), lessThan(13));
   });
 
   testWidgets('a reply that never waited here carries no hand-off', (tester) async {
-    await tester.pumpWidget(_reply(assistant(2, '回答', reasoning: '先看一下')));
+    await tester.pumpWidget(_reply(assistant(2, 'Answer', reasoning: 'Take a look first')));
     expect(find.byType(AnimatedSwitcher), findsNothing);
     expect(_opacityOf(tester, find.byType(MarkdownBody)), 1);
     expect(find.byType(Opacity), findsNothing);
@@ -256,7 +256,7 @@ void main() {
 
   testWidgets('reduced motion: the hand-off and the first text are simply there', (tester) async {
     await tester.pumpWidget(_reply(assistant(2, '', streaming: true), reduced: true));
-    await tester.pumpWidget(_reply(assistant(2, '', reasoning: '先看一下', streaming: true), reduced: true));
+    await tester.pumpWidget(_reply(assistant(2, '', reasoning: 'Take a look first', streaming: true), reduced: true));
     await tester.pump();
     await tester.pump();
     expect(find.byType(TypingIndicator), findsNothing);
@@ -264,14 +264,14 @@ void main() {
     expect(_riseOf(tester, find.byType(ThinkingPill)), 0);
     expect(_replyHeight(tester), closeTo(StreamRow.minHeight + 13 * 1.3 * 3 + 12, 0.5));
 
-    await tester.pumpWidget(_reply(assistant(2, '回答', reasoning: '先看一下', streaming: true), reduced: true));
+    await tester.pumpWidget(_reply(assistant(2, 'Answer', reasoning: 'Take a look first', streaming: true), reduced: true));
     expect(_opacityOf(tester, find.byType(MarkdownBody)), 1);
   });
 
   testWidgets('after a tool row the dots take the thinking row\'s place exactly', (tester) async {
     usePhoneView(tester);
     final done = [
-      user(1, '问题'),
+      user(1, 'Question'),
       tool('b', 'bash', {'command': 'echo hi'}, result: 'hi'),
     ];
     final harness = ChatHarness(
@@ -284,7 +284,7 @@ void main() {
     await tester.pump();
     final before = tester.getTopLeft(find.byType(AssistantMessage)).dy;
     harness.controllers['s1']!.emit(
-      _state([...done, assistant(3, '', rowKey: 'm1.1', streaming: true, reasoning: '嗯')]),
+      _state([...done, assistant(3, '', rowKey: 'm1.1', streaming: true, reasoning: 'hmm')]),
     );
     await tester.pump();
     expect(tester.getTopLeft(find.byType(AssistantMessage)).dy, before);
@@ -293,7 +293,7 @@ void main() {
   testWidgets('after a tool row the dots hand over to direct text without a step', (tester) async {
     usePhoneView(tester);
     final done = [
-      user(1, '问题'),
+      user(1, 'Question'),
       tool('b', 'bash', {'command': 'echo hi'}, result: 'hi'),
     ];
     final harness = ChatHarness(
@@ -305,7 +305,7 @@ void main() {
     await tester.pumpWidget(testApp(const ChatScreen(), overrides: harness.overrides));
     await tester.pump();
     final before = tester.getTopLeft(find.byType(AssistantMessage)).dy;
-    harness.controllers['s1']!.emit(_state([...done, assistant(3, '回答', rowKey: 'm1.1', streaming: true)]));
+    harness.controllers['s1']!.emit(_state([...done, assistant(3, 'Answer', rowKey: 'm1.1', streaming: true)]));
     await tester.pump();
     var last = tester.getTopLeft(find.byType(AssistantMessage)).dy;
     expect((last - before).abs(), lessThan(1), reason: 'the frame the text arrives on');
@@ -329,11 +329,11 @@ void main() {
       ),
     );
     expect(find.byType(ToolDetail), findsNothing);
-    await tester.tap(find.text('运行'));
+    await tester.tap(find.text('Run'));
     await pumpFrames(tester, 4);
     expect(find.byType(ToolDetail), findsOneWidget);
 
-    await tester.tap(find.text('运行'));
+    await tester.tap(find.text('Run'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     // Mid-collapse: still there, shrinking.

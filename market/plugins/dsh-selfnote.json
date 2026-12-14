@@ -1,0 +1,24 @@
+{
+  "name": "dsh-selfnote",
+  "version": "0.16.24",
+  "title": {
+    "zh": "Selfnote",
+    "en": "Selfnote"
+  },
+  "summary": {
+    "zh": "Cross-session self-narrative memory for the model: capture the user's own words, gate them through review, and inject them back each turn; desktop settings and native dsh-go panels expose pending items, notes and budget.",
+    "en": "Cross-session self-narrative memory for the model: capture the user's own words, gate them through review, and inject them back each turn; desktop settings and native dsh-go panels expose pending items, notes and budget."
+  },
+  "category": "memory",
+  "tags": [
+    "long-memory",
+    "android"
+  ],
+  "keywords": [
+    "self-narrative memory",
+    "cross-session memory",
+    "review gating"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/xyzOvO/dsh-selfnote"
+}

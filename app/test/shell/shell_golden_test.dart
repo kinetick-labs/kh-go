@@ -31,8 +31,8 @@ void main() {
 
   goldenBoth(
     'setup_40',
-    // Inside the flow: step 1 of 2 in the top bar.
-    () => OnboardingProgress(step: 1, steps: 2, child: RuntimeSetupPage(onDone: () {})),
+    // An upgrade, a reset or a resumed unpack: the page alone, no step bar.
+    () => RuntimeSetupPage(onDone: () {}),
     overrides: () => [
       localRuntimeProvider.overrideWith(
         () => FakeRuntime(
@@ -48,8 +48,8 @@ void main() {
 
   goldenBoth(
     'setup_error',
-    // Inside the flow: step 1 of 2 in the top bar.
-    () => OnboardingProgress(step: 1, steps: 2, child: RuntimeSetupPage(onDone: () {})),
+    // An upgrade, a reset or a resumed unpack: the page alone, no step bar.
+    () => RuntimeSetupPage(onDone: () {}),
     overrides: () => [
       localRuntimeProvider.overrideWith(
         () => FakeRuntime(
@@ -58,7 +58,7 @@ void main() {
             status: RuntimeStatus(
               phase: RuntimePhase.error,
               bundledVersion: 'r1',
-              error: 'install failed: 存储空间不足：需要约 640 MB，当前可用 212 MB',
+              error: 'install failed: not enough storage: about 640 MB needed, 212 MB available',
             ),
             progress: RuntimeProgressEvent(step: 'extract', done: 30000000, total: 120586240),
           ),
@@ -69,7 +69,7 @@ void main() {
 
   goldenBoth(
     'api_key',
-    () => OnboardingProgress(step: 2, steps: 2, child: ApiKeyPage(onDone: () {})),
+    () => OnboardingProgress(step: 4, steps: 4, child: ApiKeyPage(onDone: () {})),
     overrides: () => [settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true)))],
   );
 
@@ -122,7 +122,7 @@ void main() {
       settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true, apiKey: _key))),
     ],
     before: (tester) async {
-      await tester.scrollUntilVisible(find.text('对话字号'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Chat font size'), 300, scrollable: find.byType(Scrollable).first);
       await tester.drag(find.byType(CustomScrollView), const Offset(0, 260));
       await tester.pump(const Duration(milliseconds: 600));
     },
@@ -139,7 +139,7 @@ void main() {
       settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true, apiKey: _key))),
     ],
     before: (tester) async {
-      await tester.scrollUntilVisible(find.text('对话字号'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Chat font size'), 300, scrollable: find.byType(Scrollable).first);
       await tester.drag(find.byType(CustomScrollView), const Offset(0, 260));
       await tester.pump(const Duration(milliseconds: 600));
     },

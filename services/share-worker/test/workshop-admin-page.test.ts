@@ -18,7 +18,7 @@ function thrown(action: () => unknown): any {
   throw new Error('Expected a rejected input');
 }
 const SID = 'a'.repeat(32), OTHER = 'b'.repeat(32), RID = 'c'.repeat(32), KEY = 'synthetic-admin-key-'.repeat(2);
-const special = '<名字 "引号"> & \'单引号\'';
+const special = '<Name "Quote"> & \'Single quote\'';
 function submission(id = SID, status = 'pending'): any {
   return { submissionId: id, status, owner: { accountOrigin: 'https://github.com', accountId: 42, username: special },
     metadata: { kind: 'pet', id: 'ordinary-pet', version: '1.0.0', minApp: '1.0.0', title: { zh: special, en: 'Example' },
@@ -28,7 +28,7 @@ function submission(id = SID, status = 'pending'): any {
     validation: { validator: 'synthetic-validator', files: 2, expandedBytes: 2345 } };
 }
 function file(index = 0, mediaType = 'image/png'): any {
-  return { index, path: '图片/' + special + '.png', size: 90, compressedSize: 80, previewIssue: null,
+  return { index, path: 'Image/' + special + '.png', size: 90, compressedSize: 80, previewIssue: null,
     preview: { url: 'https://unused.example/not-an-api', mediaType, width: 1, height: 1,
       validation: mediaType === 'image/png' ? 'full-png' : 'structure-only' } };
 }
@@ -114,20 +114,20 @@ describe('delivered admin document and pure contracts', () => {
     expect(thrown(() => L.request('submissions', { kind: 'unknown' }, KEY)).code).toBe('console_invalid_filter');
     expect(thrown(() => L.request('audit', {}, 'short')).code).toBe('console_invalid_key');
     for (const reason of ['', ' \u0085\u00a0 ', 'line\nbreak']) expect(L.reasonValid(reason)).toBe(false);
-    expect(L.reasonValid(special)).toBe(true); expect(L.reasonValid('猫'.repeat(2000))).toBe(true);
-    expect(L.reasonValid('猫'.repeat(2001))).toBe(false);
+    expect(L.reasonValid(special)).toBe(true); expect(L.reasonValid('Cat'.repeat(2000))).toBe(true);
+    expect(L.reasonValid('Cat'.repeat(2001))).toBe(false);
   });
   it('preserves name, description, filename and username text through the actual DOM helpers', () => {
     const L = logic(), doc = new FakeDocument();
     const helpers = runInNewContext(section('TEXT_DOM') + '\n({node,pair});', { document: doc, L });
     for (const value of [submission().metadata.title.zh, submission().metadata.description, file().path, submission().owner.username, special]) {
-      const parent = helpers.node('div'); helpers.pair(parent, '字段', value);
-      expect(parent.textContent).toBe('字段：' + value);
+      const parent = helpers.node('div'); helpers.pair(parent, 'Field', value);
+      expect(parent.textContent).toBe('Field:' + value);
       expect(parent.children[0].children[1].tagName).toBe('#text');
       expect(parent.querySelectorAll('img')).toHaveLength(0);
       const pre = helpers.node('pre', L.jsonText({ field: value })); expect(pre.textContent).toBe(JSON.stringify({ field: value }, null, 2));
     }
-    expect(L.actor('admin')).toBe('管理密钥持有人（admin）'); expect(L.actor(submission().owner)).toContain(special);
+    expect(L.actor('admin')).toBe('Manage key holders (admin)'); expect(L.actor(submission().owner)).toContain(special);
   });
   it('keeps a failed refresh or next-page read on the last successful page', () => {
     const L = logic(), first = {}, next = {}, rows = [submission()];
@@ -198,6 +198,7 @@ class FakeElement {
   readonly listeners = new Map<string, Listener[]>();
   readonly attributes = new Map<string, string>();
   value = ''; className = ''; type = ''; isConnected = true;
+  files: { type: string; size: number }[] | null = null;
   onload: null | (() => void) = null; onerror: null | (() => void) = null;
   naturalWidth = 0; naturalHeight = 0;
   private content = ''; private invisible = false; private inactive = false; private source = '';
@@ -271,6 +272,7 @@ function loadedPublicImage(f: ReturnType<typeof browser>, width = 1, height = 1)
 function browser(handler: (path: string, init: any) => Promise<any> | any) {
   const document = new FakeDocument(), windowEvents = new Map<string, Listener>(), calls: { path: string; init: any }[] = [];
   const tasks: Promise<unknown>[] = [], timers = new Map<number, () => void>(), urls: string[] = [], revoked: string[] = [];
+  const fileReads: { result: string; onload: null | (() => void); onerror: null | (() => void) }[] = [];
   // Include numbered HTML headings (especially h2#confirm-title). The fixture
   // maps this fixed document; it is not a general-purpose HTML parser.
   for (const match of WORKSHOP_ADMIN_HTML.matchAll(/<([a-z][a-z0-9]*)\b([^>]*\bid="([^"]+)"[^>]*)>/g)) {
@@ -279,6 +281,10 @@ function browser(handler: (path: string, init: any) => Promise<any> | any) {
   let timerId = 0;
   runInNewContext(delivered, { document, window: { addEventListener: (name: string, listener: Listener) => windowEvents.set(name, listener) },
     location: { origin: 'https://worker.example' }, Uint8Array, Blob, AbortController, crypto: webcrypto,
+    FileReader: class {
+      result = ''; onload: null | (() => void) = null; onerror: null | (() => void) = null;
+      readAsDataURL() { fileReads.push(this); }
+    },
     URL: { createObjectURL: () => { const url = 'blob:synthetic-' + urls.length; urls.push(url); return url; }, revokeObjectURL: (url: string) => revoked.push(url) },
     setTimeout: (callback: () => void) => { timers.set(++timerId, callback); return timerId; }, clearTimeout: (id: number) => timers.delete(id),
     fetch: (path: string, init: any) => {
@@ -287,7 +293,7 @@ function browser(handler: (path: string, init: any) => Promise<any> | any) {
     },
   });
   const byId = (id: string) => document.getElementById(id);
-  return { document, byId, calls, urls, revoked, timers, windowEvents,
+  return { document, byId, calls, urls, revoked, timers, windowEvents, fileReads,
     async login() { byId('admin-key').value = KEY; await byId('connect').fire('click'); },
     async open(id = SID) {
       const buttons = byId('submissions-rows').querySelectorAll('button');
@@ -300,6 +306,128 @@ function browser(handler: (path: string, init: any) => Promise<any> | any) {
 }
 
 describe('same delivered script with controlled DOM and fetch', () => {
+  it.each(['rework', 'approve'])('keeps the newer %s confirmation when an older preview read finishes last', async action => {
+    const f = browser((path, init) => response(init.method === 'POST'
+      ? { submission: submission() }
+      : path.includes('?status=') ? { submissions: [submission()], nextCursor: null } : detail()));
+    let first: Promise<void> | undefined, second: Promise<void> | undefined;
+    try {
+      await f.login(); await f.open();
+      f.byId('review-reason').value = 'Use the selected replacement image';
+      f.byId('rework-version').value = '1.0.1';
+      f.byId('rework-preview').files = [{ type: 'image/png', size: publicPng.length }];
+      first = f.byId('rework').fire('click');
+      if (action === 'rework') {
+        f.byId('rework-preview').files = [{ type: 'image/png', size: densityPng.length }];
+        second = f.byId('rework').fire('click');
+        expect(f.fileReads).toHaveLength(2);
+        f.fileReads[1]!.result = 'data:image/png;base64,' + Buffer.from(densityPng).toString('base64');
+        f.fileReads[1]!.onload!(); await second;
+      } else await f.byId('approve').fire('click');
+      expect(f.byId('confirm').hidden).toBe(false);
+      const shown = ['confirm-title', 'confirm-target', 'confirm-impact', 'confirm-reason'].map(id => f.byId(id).textContent);
+      f.fileReads[0]!.result = 'data:image/png;base64,' + Buffer.from(publicPng).toString('base64');
+      f.fileReads[0]!.onload!(); await first;
+      const after = ['confirm-title', 'confirm-target', 'confirm-impact', 'confirm-reason'].map(id => f.byId(id).textContent);
+      await f.byId('confirm-send').fire('click');
+      const writes = f.calls.filter(call => call.init.method === 'POST');
+      expect(writes).toHaveLength(1);
+      expect(writes[0]!.path).toBe(`/api/workshop/v1/admin/submissions/${SID}/${action === 'rework' ? 'rework' : 'review'}`);
+      expect(JSON.parse(writes[0]!.init.body)).toEqual(action === 'rework'
+        ? { reason: 'Use the selected replacement image', version: '1.0.1', preview: Buffer.from(densityPng).toString('base64') }
+        : { reason: 'Use the selected replacement image', decision: 'approve' });
+      expect(after).toEqual(shown);
+    } finally {
+      for (const reader of f.fileReads) if (!reader.result) {
+        reader.result = 'data:image/png;base64,' + Buffer.from(publicPng).toString('base64'); reader.onload!();
+      }
+      await Promise.allSettled([first, second]); await f.cleanup();
+    }
+  });
+  it('does not reopen a pending rework confirmation after leaving and returning to submissions', async () => {
+    const f = browser(path => response(path.includes('/audit?') ? { events: [], nextCursor: null }
+      : path.includes('?status=') ? { submissions: [submission()], nextCursor: null } : detail()));
+    let pending: Promise<void> | undefined;
+    try {
+      await f.login(); await f.open();
+      f.byId('review-reason').value = 'Replace the preview';
+      f.byId('rework-preview').files = [{ type: 'image/png', size: publicPng.length }];
+      pending = f.byId('rework').fire('click');
+      await f.byId('tab-audit').fire('click'); await f.byId('tab-submissions').fire('click');
+      f.fileReads[0]!.result = 'data:image/png;base64,' + Buffer.from(publicPng).toString('base64');
+      f.fileReads[0]!.onload!(); await pending;
+      expect(f.byId('confirm').hidden).toBe(true);
+      expect(f.calls.filter(call => call.init.method === 'POST')).toHaveLength(0);
+    } finally {
+      for (const reader of f.fileReads) if (!reader.result) reader.onerror!();
+      await pending; await f.cleanup();
+    }
+  });
+  it('ignores an older preview read error without hiding a current read failure', async () => {
+    const f = browser(path => response(path.includes('?status=') ? { submissions: [submission()], nextCursor: null } : detail()));
+    let pending: Promise<void> | undefined;
+    try {
+      await f.login(); await f.open();
+      f.byId('review-reason').value = 'Approve this submission';
+      f.byId('rework-preview').files = [{ type: 'image/png', size: publicPng.length }];
+      pending = f.byId('rework').fire('click'); await f.byId('approve').fire('click');
+      const notice = f.byId('global-notice').textContent;
+      f.fileReads[0]!.onerror!(); await pending;
+      expect(f.byId('global-notice').textContent).toBe(notice);
+      expect(f.byId('confirm').hidden).toBe(false);
+      await f.byId('confirm-cancel').fire('click');
+      pending = f.byId('rework').fire('click'); f.fileReads[1]!.onerror!(); await pending;
+      expect(f.byId('global-notice').textContent).toContain('console_bad_preview');
+      expect(f.byId('confirm').hidden).toBe(true);
+      expect(f.calls.filter(call => call.init.method === 'POST')).toHaveLength(0);
+    } finally {
+      for (const reader of f.fileReads) reader.onerror!();
+      await pending; await f.cleanup();
+    }
+  });
+  it.each(['refresh', 'reconnect'])('drops a rework preview read after %s of the same submission', async change => {
+    const f = browser((path, init) => response(init.method === 'POST'
+      ? { submission: submission() }
+      : path.includes('?status=') ? { submissions: [submission()], nextCursor: null } : detail()));
+    try {
+      await f.login(); await f.open();
+      f.byId('review-reason').value = 'Replace the preview';
+      f.byId('rework-preview').files = [{ type: 'image/png', size: publicPng.length }];
+      const pending = f.byId('rework').fire('click');
+      expect(f.fileReads).toHaveLength(1);
+      if (change === 'refresh') await f.byId('submission-refresh').fire('click');
+      else { await f.byId('logout').fire('click'); await f.login(); await f.open(); }
+      f.byId('review-reason').value = 'Current review reason';
+      f.fileReads[0]!.result = 'data:image/png;base64,' + Buffer.from(publicPng).toString('base64');
+      f.fileReads[0]!.onload!(); await pending;
+      const visible = !f.byId('confirm').hidden;
+      if (visible) await f.byId('confirm-send').fire('click');
+      expect(f.calls.filter(call => call.init.method === 'POST')).toHaveLength(0);
+      expect(visible).toBe(false);
+    } finally { await f.cleanup(); }
+  });
+  it('keeps a current rework preview in the explicitly confirmed request', async () => {
+    const f = browser((path, init) => response(init.method === 'POST'
+      ? { submission: submission() }
+      : path.includes('?status=') ? { submissions: [submission()], nextCursor: null } : detail()));
+    try {
+      await f.login(); await f.open();
+      f.byId('review-reason').value = 'Replace the preview';
+      f.byId('rework-version').value = '1.0.1';
+      f.byId('rework-preview').files = [{ type: 'image/png', size: publicPng.length }];
+      const pending = f.byId('rework').fire('click');
+      const preview = Buffer.from(publicPng).toString('base64');
+      f.fileReads[0]!.result = 'data:image/png;base64,' + preview;
+      f.fileReads[0]!.onload!(); await pending;
+      expect(f.byId('confirm').hidden).toBe(false);
+      expect(f.calls.filter(call => call.init.method === 'POST')).toHaveLength(0);
+      await f.byId('confirm-send').fire('click');
+      const writes = f.calls.filter(call => call.init.method === 'POST');
+      expect(writes).toHaveLength(1);
+      expect(writes[0]!.path).toBe(`/api/workshop/v1/admin/submissions/${SID}/rework`);
+      expect(JSON.parse(writes[0]!.init.body)).toEqual({ reason: 'Replace the preview', version: '1.0.1', preview });
+    } finally { await f.cleanup(); }
+  });
   it('starts publicly without a data request and clears private state after an invalid key response', async () => {
     const f = browser(() => response({ error: 'workshop_admin_auth_required' }, 401));
     try {
@@ -325,10 +453,10 @@ describe('same delivered script with controlled DOM and fetch', () => {
     try {
       await f.login(); fail = true; await f.byId('submissions-refresh').fire('click');
       expect(f.byId('submissions-rows').textContent).toContain(special);
-      expect(f.byId('submissions-status').textContent).toContain('保留上一次'); expect(f.byId('submissions-refresh').disabled).toBe(false);
+      expect(f.byId('submissions-status').textContent).toContain('Keep previous'); expect(f.byId('submissions-refresh').disabled).toBe(false);
     } finally { await f.cleanup(); }
   });
-  it.each(['普通审核理由', special])('requires confirmation, then refreshes the exact submission after an acknowledged action: %s', async (reason) => {
+  it.each(['Normal review reason', special])('requires confirmation, then refreshes the exact submission after an acknowledged action: %s', async (reason) => {
     let status = 'pending';
     const f = browser((path, init) => {
       if (init.method === 'POST') { status = 'approved'; return response({ submission: submission(SID, status) }); }
@@ -346,8 +474,66 @@ describe('same delivered script with controlled DOM and fetch', () => {
       expect(f.calls.filter(call => call.init.method === 'POST')).toHaveLength(1);
       expect(JSON.parse(f.calls.find(call => call.init.method === 'POST')!.init.body)).toEqual({ decision: 'approve', reason });
       expect(f.calls.at(-1)!.path).toBe(`/api/workshop/v1/admin/submissions/${SID}?filesLimit=50`);
-      expect(f.byId('submission-status-text').textContent).toContain('随后重新读取'); expect(f.byId('withdraw').disabled).toBe(false);
+      expect(f.byId('submission-status-text').textContent).toContain('Re-read afterward'); expect(f.byId('withdraw').disabled).toBe(false);
       expect(f.byId('submissions-rows').textContent).not.toContain(SID);
+    } finally { await f.cleanup(); }
+  });
+  it.each(['draft', 'pending', 'rejected', 'approved'])('withdraws a %s submission only after explicit confirmation and refreshes its terminal state', async initialStatus => {
+    const before = detail(SID, initialStatus), reason = 'End this submission:' + special;
+    if (initialStatus === 'draft') {
+      delete before.submission.submittedAt; delete before.submission.validation;
+      before.inspection = { status: 'not_uploaded', validator: 'synthetic-validator', summary: null, checks: [], files: [], nextFileCursor: null };
+    } else if (initialStatus === 'approved' || initialStatus === 'rejected') {
+      before.submission.review = { at: before.submission.updatedAt, decision: initialStatus === 'approved' ? 'approve' : 'reject', reason: 'Synthetic review' };
+    }
+    const after = structuredClone(before);
+    after.submission.status = 'withdrawn'; after.submission.updatedAt = '2026-11-12T00:03:00.000Z';
+    after.submission.withdrawal = { at: after.submission.updatedAt, reason }; after.current = false;
+    let stopped = false;
+    const f = browser((path, init) => {
+      if (init.method === 'POST') { stopped = true; return response({ submission: after.submission }); }
+      const value = stopped ? after : before;
+      return response(path.includes('?status=')
+        ? { submissions: new URL(path, 'https://worker.example').searchParams.get('status') === value.submission.status ? [value.submission] : [], nextCursor: null }
+        : value);
+    });
+    try {
+      await f.login();
+      if (initialStatus !== 'pending') { f.byId('submission-status').value = initialStatus; await f.byId('submission-status').fire('change'); }
+      await f.open();
+      expect(f.byId('withdraw').hidden).toBe(false); expect(f.byId('withdraw').disabled).toBe(false);
+      f.byId('review-reason').value = reason;
+      await f.byId('withdraw').fire('click');
+      expect(f.calls.filter(call => call.init.method === 'POST')).toHaveLength(0);
+      expect(f.byId('confirm').hidden).toBe(false); expect(f.byId('confirm-target').textContent).toContain(SID);
+      expect(f.byId('confirm-reason').textContent).toBe(reason);
+      const impact = f.byId('confirm-impact').textContent;
+      expect(impact).toContain('All approved records'); expect(impact).toContain('Stop public distribution'); expect(impact).toContain('Will not automatically fall back to an old version');
+      if (initialStatus !== 'approved') {
+        expect(impact).toContain('If this submission has been approved when the server processes it');
+        expect(impact).toContain('Otherwise, only terminate that record; other releases are unaffected');
+      }
+      await f.byId('confirm-send').fire('click');
+      const posts = f.calls.filter(call => call.init.method === 'POST');
+      expect(posts).toHaveLength(1); expect(posts[0]!.path).toBe(`/api/workshop/v1/admin/submissions/${SID}/withdraw`);
+      expect(JSON.parse(posts[0]!.init.body)).toEqual({ reason });
+      expect(f.calls.at(-1)!.path).toBe(`/api/workshop/v1/admin/submissions/${SID}?filesLimit=50`);
+      expect(f.byId('submission-summary').textContent).toContain('Withdrawn');
+      expect(f.byId('withdraw').hidden).toBe(true); expect(f.byId('withdraw').disabled).toBe(true);
+      await f.byId('withdraw').fire('click');
+      expect(f.calls.filter(call => call.init.method === 'POST')).toHaveLength(1);
+      expect(f.document.lookupErrors).toEqual([]);
+    } finally { await f.cleanup(); }
+  });
+  it('keeps already withdrawn submissions unavailable for another withdrawal', async () => {
+    const value = detail(SID, 'withdrawn');
+    value.submission.withdrawal = { at: value.submission.updatedAt, reason: 'Already stopped' };
+    const f = browser(path => response(path.includes('?status=') ? { submissions: [value.submission], nextCursor: null } : value));
+    try {
+      await f.login(); f.byId('submission-status').value = 'withdrawn'; await f.byId('submission-status').fire('change'); await f.open();
+      expect(f.byId('withdraw').hidden).toBe(true); expect(f.byId('withdraw').disabled).toBe(true);
+      f.byId('review-reason').value = special; await f.byId('withdraw').fire('click');
+      expect(f.byId('confirm').hidden).toBe(true); expect(f.calls.filter(call => call.init.method === 'POST')).toHaveLength(0);
     } finally { await f.cleanup(); }
   });
   it('does not retry an unknown write and requires a target read without claiming previous success', async () => {
@@ -363,10 +549,10 @@ describe('same delivered script with controlled DOM and fetch', () => {
       expect(f.document.lookupErrors).toEqual([]); expect(f.byId('confirm').hidden).toBe(false);
       await f.byId('confirm-send').fire('click');
       expect(posts).toBe(1); expect(detailReads).toBe(1); expect(f.byId('approve').disabled).toBe(true);
-      expect(f.byId('submission-status-text').textContent).toContain('可能已生效');
+      expect(f.byId('submission-status-text').textContent).toContain('May have taken effect');
       await f.byId('submission-refresh').fire('click');
       expect(posts).toBe(1); expect(detailReads).toBe(2); expect(f.byId('approve').disabled).toBe(false);
-      expect(f.byId('submission-status-text').textContent).toContain('不据此认定先前请求成功');
+      expect(f.byId('submission-status-text').textContent).toContain('Do not treat this as evidence that the previous request succeeded');
     } finally { await f.cleanup(); }
   });
   it('ignores an old detail response after another ordinary row is selected', async () => {
@@ -414,13 +600,13 @@ describe('same delivered script with controlled DOM and fetch', () => {
       await f.login(); await f.open(); await f.byId('submission-files').querySelectorAll('button')[0]!.fire('click');
       expect(f.urls).toEqual([]); expect(f.byId('preview-status').textContent).toContain('console_preview_type');
       matching = true; await f.byId('submission-files').querySelectorAll('button')[0]!.fire('click');
-      expect(f.byId('preview-caption').textContent).toContain('不等于完整像素解码验证');
+      expect(f.byId('preview-caption').textContent).toContain('Does not equal full pixel decoding verification');
       expect(f.byId('preview-image').onerror).not.toBeNull(); f.byId('preview-image').onerror!();
       expect(f.revoked).toEqual(['blob:synthetic-0']); expect(f.byId('preview-image').hidden).toBe(true);
-      expect(f.byId('preview-status').textContent).toContain('浏览器未能解码'); expect(f.byId('submission-files').textContent).toContain(file().path);
+      expect(f.byId('preview-status').textContent).toContain('Browser failed to decode'); expect(f.byId('submission-files').textContent).toContain(file().path);
     } finally { await f.cleanup(); }
   });
-  it.each(['普通审核理由', special])('keeps report resolution separate from withdrawing its release: %s', async (reason) => {
+  it.each(['Normal review reason', special])('keeps report resolution separate from withdrawing its release: %s', async (reason) => {
     let resolved = false;
     const f = browser((path, init) => {
       if (path.includes('/submissions?')) return response({ submissions: [], nextCursor: null });
@@ -437,11 +623,11 @@ describe('same delivered script with controlled DOM and fetch', () => {
       expect(f.document.lookupErrors).toEqual([]); expect(f.byId('confirm').hidden).toBe(false);
       expect(f.byId('confirm-title').tagName).toBe('h2'); expect(f.byId('confirm-reason').textContent).toBe(reason);
       expect(f.calls.filter(call => call.init.method === 'POST')).toHaveLength(0);
-      expect(f.byId('confirm-impact').textContent).toContain('不会撤回'); await f.byId('confirm-send').fire('click');
+      expect(f.byId('confirm-impact').textContent).toContain('Won't retract'); await f.byId('confirm-send').fire('click');
       expect(f.calls.filter(call => call.init.method === 'POST').map(call => call.path)).toEqual([`/api/workshop/v1/admin/reports/${RID}/resolve`]);
       expect(JSON.parse(f.calls.find(call => call.init.method === 'POST')!.init.body)).toEqual({ decision: 'handled', reason });
       expect(f.byId('resolve-handled').disabled).toBe(true); expect(f.byId('report-withdraw').disabled).toBe(false);
-      expect(f.byId('report-content').textContent).toContain('管理密钥持有人（admin）');
+      expect(f.byId('report-content').textContent).toContain('Manage key holders (admin)');
     } finally { await f.cleanup(); }
   });
   it('clears private state on pagehide and ignores late reads without visibility-change logout', async () => {
@@ -475,7 +661,7 @@ describe('registered public preview in the same delivered admin script', () => {
     const f = browser(path => response(path.includes('?status=') ? { submissions: [submission()], nextCursor: null } : value));
     try {
       await f.login(); await f.open();
-      expect(f.byId('public-preview').hidden).toBe(false); expect(f.byId('public-preview-caption').textContent).toContain('本次没有');
+      expect(f.byId('public-preview').hidden).toBe(false); expect(f.byId('public-preview-caption').textContent).toContain('None this time');
       expect(f.byId('public-preview-retry').hidden).toBe(true); expect(f.byId('approve').disabled).toBe(false);
       expect(f.calls.some(call => call.path.endsWith('/public-preview'))).toBe(false); expect(f.urls).toEqual([]);
     } finally { await f.cleanup(); }
@@ -509,7 +695,7 @@ describe('registered public preview in the same delivered admin script', () => {
       expect(f.calls.filter(call => call.path.endsWith('/public-preview'))).toHaveLength(2);
       expect(f.byId('public-preview').hidden).toBe(false); expect(f.byId('public-preview-image').src).toBe('blob:synthetic-1');
       expect(f.revoked).toEqual(['blob:synthetic-0']); loadedPublicImage(f);
-      expect(f.byId('public-preview-image').hidden).toBe(false); expect(f.byId('submission-status-text').textContent).toContain('随后重新读取');
+      expect(f.byId('public-preview-image').hidden).toBe(false); expect(f.byId('submission-status-text').textContent).toContain('Re-read afterward');
     } finally { await f.cleanup(); }
   });
   it.each(['type', 'hash', 'declared-size', 'body-overflow', 'body-truncated'])('refuses %s mismatch before creating a public Blob and permits a manual retry', async (mode) => {
@@ -581,7 +767,7 @@ describe('registered public preview in the same delivered admin script', () => {
       await f.login(); pending = f.byId('submissions-rows').querySelectorAll('button')[0]!.fire('click');
       await started.promise;
       await f.open(OTHER); image.resolve(publicImageResponse()); await pending;
-      expect(f.urls).toEqual([]); expect(f.byId('public-preview-caption').textContent).toContain('本次没有');
+      expect(f.urls).toEqual([]); expect(f.byId('public-preview-caption').textContent).toContain('None this time');
       expect(f.byId('submission-summary').textContent).toContain(OTHER); expect(f.byId('approve').disabled).toBe(false);
     } finally { image.resolve(publicImageResponse()); await pending; await f.cleanup(); }
   });
@@ -593,7 +779,7 @@ describe('registered public preview in the same delivered admin script', () => {
       await f.login(); await f.open(); const lateLoad = f.byId('public-preview-image').onload!;
       await f.open(OTHER); lateLoad();
       expect(f.revoked).toEqual(['blob:synthetic-0']); expect(f.byId('public-preview-image').hidden).toBe(true);
-      expect(f.byId('public-preview-image').src).toBe(''); expect(f.byId('public-preview-caption').textContent).toContain('本次没有');
+      expect(f.byId('public-preview-image').src).toBe(''); expect(f.byId('public-preview-caption').textContent).toContain('None this time');
     } finally { await f.cleanup(); }
   });
   it('clears the session when the authenticated registered-image read is rejected', async () => {

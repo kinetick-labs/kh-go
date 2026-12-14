@@ -37,7 +37,7 @@ void main() {
     expect(WorkshopMetadata.fromJson(atLimit).description.runes.length, 512);
     final invalid = <Map<String, Object?>>[
       {'description': '🙂' * 513}, {'description': ' \u0085'}, {'description': null}, {'description': 7},
-      {'tags': ['猫' * 33]}, {'tags': List.generate(9, (i) => '$i')}, {'tags': ['same', 'same']},
+      {'tags': ['Cat' * 33]}, {'tags': List.generate(9, (i) => '$i')}, {'tags': ['same', 'same']},
       {'tags': ['']}, {'tags': [' \u0085']}, {'tags': [7]}, {'tags': null}, {'tags': 'tag'},
     ];
     for (final fields in invalid) {
@@ -145,7 +145,7 @@ void main() {
   });
 
   test('nonblank metadata retains surrounding next-line characters exactly', () {
-    const original = '\u0085示例\u0085';
+    const original = '\u0085example\u0085';
     final value = {...workshopMeta(), 'title': {'zh': original, 'en': original}, 'author': original};
     final metadata = WorkshopMetadata.fromJson(value);
     expect(workshopText(original, 120), isTrue);
@@ -177,5 +177,73 @@ void main() {
       if (status == WorkshopSubmissionStatus.rejected) expect(row.reviewReason, 'review reason');
       if (status == WorkshopSubmissionStatus.withdrawn) expect(row.withdrawalReason, 'author withdrew');
     }
+  });
+
+  test('category, publishedAt, and updatedAt round trip and validate per kind', () {
+    final withMeta = {
+      ...workshopMeta(kind: 'theme', id: 'cobalt'),
+      'category': 'minimal',
+    };
+    final meta = WorkshopMetadata.fromJson(withMeta);
+    expect(meta.category, 'minimal');
+    expect(meta.toJson()['category'], 'minimal');
+    expect(WorkshopPublication(withMeta).category, 'minimal');
+
+    // Invalid category for a kind is rejected on submission.
+    expect(
+      () => WorkshopMetadata.fromJson({...workshopMeta(kind: 'theme'), 'category': 'animal'}),
+      workshopError('workshop_bad_metadata'),
+    );
+    expect(
+      () => WorkshopMetadata.fromJson({...workshopMeta(kind: 'pet'), 'category': 'glass'}),
+      workshopError('workshop_bad_metadata'),
+    );
+    // Blank category stays omitted for backward wire compatibility.
+    expect(WorkshopMetadata.fromJson({...workshopMeta(), 'category': ''}).category, isNull);
+    expect(WorkshopMetadata.fromJson({...workshopMeta(), 'category': ''}).toJson().containsKey('category'), isFalse);
+
+    final entry = WorkshopEntry.fromJson({
+      ...workshopEntryJson(metadata: withMeta),
+      'publishedAt': '2026-12-01T08:00:00.000Z',
+      'updatedAt': '2026-12-09T12:30:00.000Z',
+    });
+    expect(entry.metadata.category, 'minimal');
+    expect(entry.publishedAt, DateTime.utc(2026, 12, 1, 8, 0));
+    expect(entry.updatedAt, DateTime.utc(2026, 12, 9, 12, 30));
+    // Prefer publishedAt so metadata-only patch-meta bumps do not flatten timelines.
+    expect(entry.effectiveUpdatedAt, DateTime.utc(2026, 12, 1, 8, 0));
+    // Fall back to updatedAt when publishedAt is absent.
+    final updatedOnly = WorkshopEntry.fromJson({
+      ...workshopEntryJson(metadata: withMeta),
+      'updatedAt': '2026-12-09T12:30:00.000Z',
+    });
+    expect(updatedOnly.effectiveUpdatedAt, DateTime.utc(2026, 12, 9, 12, 30));
+    final restored = WorkshopEntry.fromJson(entry.toJson());
+    expect(restored.metadata.category, 'minimal');
+    expect(restored.publishedAt, entry.publishedAt);
+    expect(restored.updatedAt, entry.updatedAt);
+
+    // Legacy entries without category / timestamps remain valid.
+    final legacy = WorkshopEntry.fromJson(workshopEntryJson());
+    expect(legacy.metadata.category, isNull);
+    expect(legacy.publishedAt, isNull);
+    expect(legacy.updatedAt, isNull);
+    expect(legacy.toJson().containsKey('publishedAt'), isFalse);
+  });
+
+  test('largeEntries are interleaved into identity order instead of sunk to the bottom', () {
+    final catalog = WorkshopCatalog.fromJson({
+      ...workshopCatalogJson(entries: [
+        workshopEntryJson(metadata: workshopMeta(kind: 'companion', id: 'alpha')),
+        workshopEntryJson(metadata: workshopMeta(kind: 'pet', id: 'zebra')),
+      ]),
+      'largeEntries': [
+        workshopEntryJson(metadata: {...workshopMeta(kind: 'companion', id: 'beta'), 'size': 30 * 1024 * 1024}),
+      ],
+    });
+    expect(
+      catalog.entries.map((e) => e.metadata.identity).toList(),
+      ['companion/alpha', 'companion/beta', 'pet/zebra'],
+    );
   });
 }

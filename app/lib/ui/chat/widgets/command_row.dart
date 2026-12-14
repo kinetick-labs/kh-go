@@ -8,10 +8,10 @@ import '../slash_palette.dart' show slashIconFor;
 import 'command_result_text.dart';
 import 'stream_row.dart';
 
-/// 斜杠指令的执行记录:指令图标 + 等宽的 `/compact`,下面是 DSH 返回的结果文字。
+/// Execution record of a slash command: command icon + monospace `/compact`, with the result text returned by KH Go below.
 ///
-/// 指令不进模型上下文,所以它长得像提示行而不是消息:没有气泡,三级文字;
-/// 失败用 danger 色,执行中行尾一个小环。
+/// Commands do not enter the model context, so they look like hint lines rather than messages: no bubble, tertiary text;
+/// Use danger color on failure; a small ring at the end of the row while running.
 class CommandRow extends StatelessWidget {
   const CommandRow({super.key, required this.notice});
 
@@ -23,9 +23,13 @@ class CommandRow extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final dsh = DshColors.of(context);
     final (tileBg, tileFg) = dsh.tool(ToolTone.neutral);
-    final failed = notice.done && !notice.success;
+    final compact = switch (notice) {
+      final CompactNotice tracked => tracked,
+      _ => null,
+    };
+    final failed = notice.done && !notice.success && compact?.neutral != true;
     final text = notice.text?.trim();
-    final result = !notice.done
+    final result = !notice.done && compact == null
         ? null
         : (text == null || text.isEmpty)
         ? (notice.success ? l10n.commonCompleted : l10n.chatCommandFailed)
@@ -49,7 +53,7 @@ class CommandRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                // 指令行与 24 的图形块竖直居中。
+                // The instruction line and the 24 icon block are vertically centered.
                 SizedBox(
                   height: StreamRow.lead,
                   child: Align(
@@ -73,6 +77,7 @@ class CommandRow extends StatelessWidget {
               ],
             ),
           ),
+          if (compact?.action case final action?) TextButton(onPressed: action.invoke, child: Text(action.label)),
           const SizedBox(width: 8),
           SizedBox(
             height: StreamRow.lead,

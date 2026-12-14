@@ -1,5 +1,5 @@
 // One icon table for a plugin's manifest and its views
-// (docs/design/plugin-ui-v3.md §4.3): every name draws, the SDK lists the
+// (docs/design/plugin-seams.md): every name draws, the SDK lists the
 // same names, and nothing reads as the app asking for trust.
 
 import 'dart:convert';
@@ -54,9 +54,9 @@ void main() {
     final parsed = parsePluginView({
       'type': 'list',
       'items': [
-        {'title': '贴纸', 'icon': 'gallery'},
-        {'title': '群', 'icon': 'group'},
-        {'title': '锁', 'icon': 'lock'},
+        {'title': 'Sticker', 'icon': 'gallery'},
+        {'title': 'Group', 'icon': 'group'},
+        {'title': 'Lock', 'icon': 'lock'},
       ],
     });
     final view = (parsed as DshUiParsed).view;

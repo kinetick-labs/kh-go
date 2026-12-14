@@ -1,4 +1,4 @@
-// 「安装运行环境」 after first run — for a phone that started on a remote host, or
+// "Install Runtime" after first run — for a phone that started on a remote host, or
 // after an uninstall. Every install entry (the engine page, the host switcher,
 // the empty chat and drawer, the web page) opens this one page; a build without
 // the runtime (LocalRuntimeState.available) opens the host list instead.
@@ -35,15 +35,15 @@ Future<void> openLocalInstall(BuildContext context, {bool useWhenDone = false}) 
   );
 }
 
-/// What a 本机 entry says with no runtime: install it, or on a build without
+/// What a This Device entry says with no runtime: install it, or on a build without
 /// one, use a remote host. Both actions go through [openLocalInstall].
 ({String title, String action}) localMissingCopy(L10n l10n, {required bool available}) => available
     ? (title: l10n.localEnvNotInstalled, action: l10n.phoneEngineInstallRuntime)
     : (title: l10n.localEnvUnavailable, action: l10n.localEnvUseRemote);
 
-/// What installing costs and one 「安装」; then the same progress as first
+/// What installing costs and one "Install"; then the same progress as first
 /// run. Once installed the engine starts, and a phone with no model yet goes
-/// on to 「连接 DeepSeek」.
+/// on to "Connect DeepSeek".
 ///
 /// The back key leaves at any point: an install already running carries on
 /// in the background (its notification shows the progress) and this page
@@ -51,7 +51,7 @@ Future<void> openLocalInstall(BuildContext context, {bool useWhenDone = false}) 
 class LocalInstallPage extends ConsumerStatefulWidget {
   const LocalInstallPage({super.key, this.useWhenDone = false});
 
-  /// Make 本机 the active host once installed (opened from the host list).
+  /// Make This device the active host once installed (opened from the host list).
   final bool useWhenDone;
 
   @override

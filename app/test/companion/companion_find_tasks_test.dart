@@ -18,8 +18,8 @@ void main() {
     expect(parseCompanionFind(raw), {
       'kind': 'host.find_draft',
       'operation': 'create',
-      'directory': '演讲稿',
-      'day': '昨天',
+      'directory': 'Speech Drafts',
+      'day': 'Yesterday',
       'afterExit': 'continue',
       'allowQueue': true,
       'deadlineTime': '19:00',
@@ -28,7 +28,7 @@ void main() {
     expect(parseCompanionFind('请电脑在「演讲稿」本层找2026-11-20修改过的文件，只查txt，我离开就停'), {
       'kind': 'host.find_draft',
       'operation': 'create',
-      'directory': '演讲稿',
+      'directory': 'Speech Drafts',
       'day': '2026-11-20',
       'afterExit': 'pause',
       'allowQueue': false,
@@ -38,15 +38,15 @@ void main() {
     expect(parseCompanionFind(findSpokenExample), {
       'kind': 'host.find_draft',
       'operation': 'create',
-      'directory': '演讲稿',
-      'day': '昨天',
+      'directory': 'Speech Drafts',
+      'day': 'Yesterday',
       'afterExit': 'continue',
       'allowQueue': true,
       'deadlineTime': null,
       'deadlineChoices': ['07:00', '19:00'],
       'extensions': ['md', 'txt'],
     });
-    expect(parseCompanionFind('别找了'), {'kind': 'host.find_draft', 'operation': 'cancel'});
+    expect(parseCompanionFind('Stop looking'), {'kind': 'host.find_draft', 'operation': 'cancel'});
   });
 
   for (final value in ['“$raw”', '不要$raw', '故事台词：$raw']) {
@@ -257,7 +257,7 @@ void main() {
         store.submitMessage(
           id: 'new-source',
           sessionId: 'light:original-room',
-          text: operation == 'cancel' ? '取消这次找稿' : '改查今天的 txt，离开后继续',
+          text: operation == 'cancel' ? 'Cancel this draft search' : 'Change to checking txt from today; continue after I leave',
           saidAtUtc: now + 1,
           offsetMinutes: 480,
           offsetSeconds: 28800,

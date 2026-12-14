@@ -43,11 +43,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       final c = ProviderScope.containerOf(tester.element(find.byType(PluginsScreen)));
-      await tester.tap(find.widgetWithText(MarketCard, '天气').first);
+      await tester.tap(find.widgetWithText(MarketCard, 'Weather').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, '安装到本机'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Install on this device'));
       await tester.pumpAndSettle();
-      expect(find.text('「天气」有风险特征'), findsOneWidget);
+      expect(find.text('’Weather’ has risk traits'), findsOneWidget);
       if (mode == 'other' || mode == 'roundtrip') {
         c.read(activeHostProvider.notifier).select(HostRef.ssh('fake-host'));
         if (mode == 'roundtrip') c.read(activeHostProvider.notifier).select(HostRef.local);
@@ -57,7 +57,7 @@ void main() {
         await ac.mux.ready();
         await tester.pump();
       }
-      await tester.tap(find.widgetWithText(FilledButton, '仍然安装'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Install anyway'));
       await tester.pumpAndSettle();
       expect(a.argsOf('pluginManager/installBundle'), mode == 'same' ? hasLength(1) : isEmpty);
       expect(b.argsOf('pluginManager/installBundle'), isEmpty);

@@ -53,13 +53,13 @@
   "phoneEngineCrashed": "Crashed",
   "phoneEngineKilled": "Stopped by Android",
   "phoneEngineError": "Something went wrong",
-  "phoneEngineRuntimeCorrupt": "The bundled runtime is damaged. Reinstall DSH.",
+  "phoneEngineRuntimeCorrupt": "The bundled runtime is damaged. Reinstall KH Go.",
   "phoneEngineExited": "The engine quit unexpectedly",
   "phoneEngineRuntimeMissing": "The runtime isn’t installed yet",
-  "phoneEngineSafeUnsupported": "This runtime doesn’t support Safe mode. Update DSH.",
-  "phoneEngineRuntimeIncomplete": "The bundled runtime is incomplete. Reinstall DSH.",
+  "phoneEngineSafeUnsupported": "This runtime doesn’t support Safe mode. Update KH Go.",
+  "phoneEngineRuntimeIncomplete": "The bundled runtime is incomplete. Reinstall KH Go.",
   "phoneLogEmpty": "No logs yet",
-  "phoneLogShareTitle": "DSH engine logs",
+  "phoneLogShareTitle": "KH Go engine logs",
   "phoneLogCopyAll": "Copy all",
   "phoneBackgroundAllow": "Allow access",
   "phoneToolScreen": "Read screen",
@@ -89,7 +89,7 @@
   "phoneActionLogSubtitle": "Records actions, never screen contents",
   "phoneActionLogRefresh": "Refresh",
   "phoneActionLogEmpty": "No actions yet",
-  "phoneActionLogEmptyHint": "Every step DSH takes on your phone appears here",
+  "phoneActionLogEmptyHint": "Every step KH Go takes on your phone appears here",
   "phoneAppRuleDeny": "Hands off",
   "phoneAppRuleConfirm": "Every step",
   "phoneAppRuleNormal": "As usual",
@@ -119,7 +119,7 @@
     }
   },
   "phoneAlwaysAllowSwitchHint": "Send content to the apps you pick without asking",
-  "phoneAlwaysAllowWarning": "Once on, DSH sends content to these apps without asking—and sent items can’t be undone.",
+  "phoneAlwaysAllowWarning": "Once on, KH Go sends content to these apps without asking—and sent items can’t be undone.",
   "phoneAlwaysAllowConfirm": "Turn on",
   "phoneAlwaysAllowAdd": "Add app",
   "phoneAlwaysAllowEmpty": "No apps allowed yet",
@@ -183,9 +183,9 @@
   "phoneDndConnected": "Connected",
   "phoneDndDeveloperOptionsStep": "Enable Developer options: tap “Build number” 7 times in “About phone”.\n\nOn Xiaomi, tap “OS version” in “My device → Detailed info and specs”; on vivo, tap “Software version”.",
   "phoneDndWirelessDebuggingStep": "On Wi-Fi, turn on “Wireless debugging” in Developer options (usually under “System” or “Additional settings”).",
-  "phoneDndStartPairingStep": "Return here and tap “Start pairing”. DSH sends a notification.",
+  "phoneDndStartPairingStep": "Return here and tap “Start pairing”. KH Go sends a notification.",
   "phoneDndGetPairingCodeStep": "In “Wireless debugging”, tap “Pair device with pairing code” to get the 6-digit code.",
-  "phoneDndEnterPairingCodeStep": "Enter the code in DSH’s notification, then tap “Connect” once paired.",
+  "phoneDndEnterPairingCodeStep": "Enter the code in KH Go’s notification, then tap “Connect” once paired.",
   "phoneDndStartPairing": "Start pairing",
   "phoneDndPairingNotificationSent": "Notification sent. Get the code in “Wireless debugging”.",
   "phoneDndManualEntry": "Enter manually",
@@ -211,7 +211,7 @@
   "phoneDisableFailed": "Couldn’t turn off. Try again later.",
   "phoneEnabled": "On",
   "phoneDisabled": "Off",
-  "phoneOpenAccessibilityFailed": "Can’t open settings. Find DSH in Settings → Accessibility.",
+  "phoneOpenAccessibilityFailed": "Can’t open settings. Find KH Go in Settings → Accessibility.",
   "phoneOpenAppInfoFailed": "Can’t open app info. Find KH Go in Settings → Apps.",
   "phoneStopFailed": "Couldn’t stop. Tap “Stop” on the floating bar or notification.",
   "phoneControlTitle": "Phone control",
@@ -250,7 +250,7 @@
   "phoneControlAllowed": "Allowed",
   "phoneControlTry": "Try it",
   "phoneControlReadScreen": "Read current screen",
-  "phoneControlReadScreenHint": "See what DSH reads, without sending it to the model",
+  "phoneControlReadScreenHint": "See what KH Go reads, without sending it to the model",
   "phoneControlEnableAccessibilityFirst": "Turn on the accessibility service first",
   "phoneControlLoading": "Loading",
   "phoneControlRules": "Rules",
@@ -279,7 +279,7 @@
   "phoneDisclosureStopTitle": "Stop anytime",
   "phoneDisclosureStopBody": "Use the floating bar anytime to pause, stop, or steer. Keep your phone unlocked and screen on.",
   "phoneDisclosureTitle": "Before turning on Phone control",
-  "phoneDisclosureIntro": "DSH reads your screen and taps for you to get tasks done. Here’s what to know first:",
+  "phoneDisclosureIntro": "KH Go reads your screen and taps for you to get tasks done. Here’s what to know first:",
   "phoneDisclosureRestartNote": "The engine will restart, interrupting any reply in progress",
   "phoneDisclosureNotNow": "Not now",
   "phoneDisclosureAgreeEnable": "Agree",
@@ -291,17 +291,17 @@
   "phoneRestrictedOpenAccessibility": "Turn on accessibility",
   "phoneRestrictedOverlay": "Floating window",
   "phoneRestrictedOpenOverlay": "Turn on floating window",
-  "phoneRestrictedTryAccessibility": "First tap DSH in “Accessibility”, then tap “OK” on the “Restricted setting” alert so the option below appears.",
+  "phoneRestrictedTryAccessibility": "First tap KH Go in “Accessibility”, then tap “OK” on the “Restricted setting” alert so the option below appears.",
   "phoneRestrictedOpenInfoStep": "Return here and tap “Open app info”.",
-  "phoneRestrictedBackAccessibility": "Return to “Accessibility” and turn on DSH.",
+  "phoneRestrictedBackAccessibility": "Return to “Accessibility” and turn on KH Go.",
   "phoneRestrictedMenuStep": "Tap the three dots at the top right, choose “Allow restricted settings”, and verify your screen lock.",
   "phoneRestrictedTryOverlay": "First tap KH Go in floating window settings, then tap “OK” on the “Restricted setting” alert so the option below appears.",
   "phoneRestrictedBackOverlay": "Return to floating window settings and turn on KH Go.",
   "phoneRestrictedHuaweiOverlay": "HarmonyOS 4 and earlier usually skip this—just enable KH Go in floating window settings.",
-  "phoneRestrictedHuaweiAccessibility": "HarmonyOS 4 and earlier usually skip this—just enable DSH in “Accessibility”.",
+  "phoneRestrictedHuaweiAccessibility": "HarmonyOS 4 and earlier usually skip this—just enable KH Go in “Accessibility”.",
   "phoneRestrictedVivoNote": "Location varies by OriginOS version—if there are no three dots, scroll to the bottom of App info.",
   "phoneRestrictedAdvancedStep": "In “Advanced settings”, find “Allow restricted settings” and turn it on.",
-  "phoneRestrictedOppoNote": "If ColorOS hides this option, reinstall the DSH APK over the existing app via the built-in Files app (no uninstall needed; data stays), then enable Accessibility.",
+  "phoneRestrictedOppoNote": "If ColorOS hides this option, reinstall the KH Go APK over the existing app via the built-in Files app (no uninstall needed; data stays), then enable Accessibility.",
   "phoneRestrictedHuaweiNote": "If “Restricted setting” appears in Accessibility, follow the “Stock / Other” steps.",
   "phoneRestrictedTitle": "Allow restricted settings",
   "phoneRestrictedSteps": "Steps",
@@ -337,11 +337,12 @@
   "phoneFailureTawcHint": "PRoot couldn’t start the local engine. Try launching with tawcroot—your existing runtime and data stay intact.",
   "phoneFailureRetryWithTawcroot": "Start with tawcroot",
   "phoneFailureNoSpaceHint": "Free up some space and try again",
-  "phoneFailureStartup": "DSH couldn’t start",
-  "phoneFailureCrashedEarly": "DSH crashed soon after starting",
-  "phoneFailureCrashedLate": "DSH crashed while running",
+  "phoneFailureStartup": "KH Go couldn’t start",
+  "phoneFailureCrashedEarly": "KH Go crashed soon after starting",
+  "phoneFailureCrashedLate": "KH Go crashed while running",
   "phoneFailureFatal": "The engine reported a fatal error",
   "phoneFailureRestore": "Restore configuration",
+  "phoneFailureDisableThirdParty": "Disable third-party plugins",
   "phoneFailureEnterSafe": "Enter Safe mode",
   "phoneFailureStartNormal": "Start normally",
   "phoneFailureGlobalPatch": "Global patch",
@@ -359,9 +360,18 @@
   "phoneSafeRestoreFailed": "Couldn’t restore",
   "phoneSafeStopIncomplete": "Couldn’t confirm the engine stopped, so settings weren’t changed. Check the logs and retry.",
   "phoneSafeRestartIncomplete": "Configuration updated, but the engine hasn’t stopped yet. Wait for it to stop, then start it again.",
-  "phoneSafeRestoreIntro": "DSH will restore the last working configuration:",
+  "phoneSafeRestoreIntro": "KH Go will restore the last working configuration:",
   "phoneSafeRestoreSettings": "• Restore settings to that version (save current settings as a backup)",
   "phoneSafeRestoreNote": "No plugins are uninstalled and no internet is needed. Re-enable disabled plugins anytime.",
+  "phoneSafeDisableThirdPartyTitle": "Disable third-party plugins and restart normally?",
+  "phoneSafeDisableThirdPartyStart": "Disable and restart",
+  "phoneSafeDisableThirdPartyNone": "No third-party plugins are currently enabled",
+  "phoneSafeDisableThirdPartyIntro": "These third-party plugins will be disabled before restarting in normal mode:",
+  "phoneSafeDisableThirdPartyNote": "No plugins are uninstalled and your chats and settings stay intact. Re-enable them anytime in Plugin Manager.",
+  "phoneSafeDisableThirdPartyStarting": "Third-party plugins disabled. Starting normally…",
+  "phoneSafeDisableThirdPartyReopening": "Third-party plugins disabled. Reopening the app to apply…",
+  "phoneSafeDisableThirdPartyFailed": "Couldn’t disable third-party plugins",
+  "phoneSafeDisableThirdPartySettings": "Disable third-party plugins and restart",
   "phoneSafeLeaveTitle": "Return to normal mode?",
   "phoneSafeLeaveBody": "Starts with your original config and plugins. Web settings changed in Safe mode won’t be kept.",
   "phoneSafeLeave": "Return to normal mode",
@@ -394,9 +404,10 @@
   "phoneEngineInstallPercent": "Installing · {percent}%",
   "phoneEngineStatusSemantics": "{prefix} engine: {status}",
   "phoneLogLineCount": "{count, plural, =1{1 line} other{{count} lines}}",
+  "phoneSafeDisableThirdPartySettingsHint": "{count, plural, =1{Disable 1 enabled third-party plugin and restart normally without uninstalling or deleting chats} other{Disable {count} enabled third-party plugins and restart normally without uninstalling or deleting chats}}",
   "phoneLogCopiedLines": "{count, plural, =1{Copied 1 line} other{Copied {count} lines}}",
   "phoneAppRuleDefault": "Default: {rule}",
-  "phoneAppRulesLoosenTitle": "Let DSH operate “{app}”?",
+  "phoneAppRulesLoosenTitle": "Let KH Go operate “{app}”?",
   "phoneAppRulesSkipStepsTitle": "Stop confirming each step in “{app}”?",
   "phoneDndBrowserFailed": "Can’t open the browser. URL: {url}",
   "phoneDndChannelReady": "{channel} · Ready",
@@ -406,12 +417,12 @@
   "phoneDndSwitchTo": "{mode, select, shizuku{Switch to Shizuku} sui{Switch to Sui} root{Switch to Root} adb{Switch to Direct ADB} other{Switch to this channel}}",
   "phoneControlWorkingApp": "Operating “{app}”",
   "phoneControlPolicySummary": "{denied, plural, =1{1 app off limits} other{{denied} apps off limits}} · {confirmed, plural, =1{1 app confirms each step} other{{confirmed} apps confirm each step}}",
-  "phoneControlRemoteHint": "DSH on “{host}” can’t control this phone. Switch to “This phone” to use it.",
+  "phoneControlRemoteHint": "KH Go on “{host}” can’t control this phone. Switch to “This phone” to use it.",
   "phoneRestrictedSubtitle": "Allow this for sideloaded apps to enable the {place} switch",
   "phoneRestrictedDone": "{place} is on. You can go back.",
   "phoneFailurePlugins": "May be related to plugins “{plugins}”",
   "phoneFailureRequired": "Required components {components} failed startup checks",
-  "phoneSafeRestoreAt": "DSH will restore the working configuration from {when}:",
+  "phoneSafeRestoreAt": "KH Go will restore the working configuration from {when}:",
   "phoneSafeRestoreDisable": "• Disable: {plugins}",
   "phoneSafeRestoreChanged": "  ({plugins} updated since then; can only be disabled for now)",
   "phoneSafeRestoreEnable": "• Re-enable: {plugins}",
@@ -421,7 +432,7 @@
   "phonePluginQuoteSeparator": "”, “",
   "phoneEngineRunningAt": "Running · {address}",
   "phoneEngineSafeAt": "Safe mode · {address}",
-  "phoneAppRulesLoosenBody": "Banking and payment apps may detect automation and restrict or freeze accounts. By default, DSH never enters passwords or pays.",
+  "phoneAppRulesLoosenBody": "Banking and payment apps may detect automation and restrict or freeze accounts. By default, KH Go never enters passwords or pays.",
   "phoneAppRulesSkipStepsBody": "Apps like WeChat monitor for automation and may force-log out accounts.\n\nUnder “As usual”, only sensitive actions like sending messages still ask first.",
   "phoneResetDeletesChatsWorkspaces": "chats and workspaces",
   "phoneResetBodyChatsWorkspaces": "This will delete chats and workspaces, then reinstall the runtime.",
@@ -442,7 +453,7 @@
   "phoneAutoCollapse": "Collapse when idle",
   "phoneAutoCollapseHint": "Shrinks to a floating dot when idle; when off, collapses only when tapped",
   "phoneEdgeGlow": "Screen edge glow",
-  "phoneEdgeGlowHint": "Light round the screen while DSH works",
+  "phoneEdgeGlowHint": "Light round the screen while KH Go works",
   "phoneSystemIsland": "Show in the system island",
   "phoneSystemIslandHint": "Uses the system island instead of the floating bar on HyperOS, ColorOS, and MagicOS",
   "phoneSystemIslandOff": "Enable “Live activity” in notification settings first; falls back to the floating bar until then",
@@ -631,8 +642,10 @@
   "phoneInterruptionStorageError": "Couldn’t save or read task records. Retry—this doesn’t mean background resources were freed.",
   "phoneInterruptionCorrupt": "Previous actions may already have run. Rebuilding only fixes this damaged record and replays nothing.",
   "phoneInterruptionRebuild": "Rebuild record",
-  "phoneInterruptionHint": "{count} tasks were interrupted or failed to save completion—actions may already have taken effect. Check first.\n\nAcknowledging only confirms you saw this; it neither resumes actions nor proves background resources were freed.",
-  "phoneInterruptionAcknowledge": "I checked the interruption notice",
+  "phoneInterruptionNoticeTitle": "Last phone task was cut off",
+  "phoneInterruptionUnknownAction": "Action not recorded",
+  "phoneInterruptionHint": "{count, plural, =1{This task hadn’t finished when the app closed, so its action may already have happened. Check the app it was using.} other{{count} tasks hadn’t finished when the app closed (the latest is shown above), so their actions may already have happened. Check the apps they were using.}}\nPhone control still works. Clearing this record doesn’t redo anything.",
+  "phoneInterruptionAcknowledge": "Checked, keep using",
   "phoneInterruptionRetry": "Retry saving or reading",
   "phoneInterruptionActionFailed": "Task records are not confirmed yet. Please retry.",
   "@phoneInterruptionHint": {
@@ -708,5 +721,241 @@
   "phoneIosServiceHint": "Starts on demand after approval and stops when done, clearing the system “Automation Running” banner.",
   "phoneIosSetupHint": "Keep LocalDevVPN connected. On first use, allow control for 30 minutes.",
   "phoneIosReturnHint": "Return to this conversation when the task finishes, then stop the phone-control service.",
-  "phoneIosNeedsSetup": "Runner not ready. Verify the local engine and developer setup."
+  "phoneIosNeedsSetup": "Runner not ready. Verify the local engine and developer setup.",
+  "@phoneEngineInstallPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@phoneEngineStatusSemantics": {
+    "placeholders": {
+      "prefix": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneLogLineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@phoneSafeDisableThirdPartySettingsHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@phoneLogCopiedLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@phoneAppRuleDefault": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneAppRulesLoosenTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneAppRulesSkipStepsTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneDndBrowserFailed": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneDndChannelReady": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneDndChannelStatus": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneDndUsing": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneDndEnableWith": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneDndSwitchTo": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneControlWorkingApp": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneControlPolicySummary": {
+    "placeholders": {
+      "denied": {
+        "type": "int"
+      },
+      "confirmed": {
+        "type": "int"
+      }
+    }
+  },
+  "@phoneControlRemoteHint": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneRestrictedSubtitle": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneRestrictedDone": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneFailurePlugins": {
+    "placeholders": {
+      "plugins": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneFailureRequired": {
+    "placeholders": {
+      "components": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneSafeRestoreAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneSafeRestoreDisable": {
+    "placeholders": {
+      "plugins": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneSafeRestoreChanged": {
+    "placeholders": {
+      "plugins": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneSafeRestoreEnable": {
+    "placeholders": {
+      "plugins": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneSafeTodayTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneSafeReasonPlugins": {
+    "placeholders": {
+      "plugins": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneEngineRunningAt": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneEngineSafeAt": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneEngineStorageDetails": {
+    "placeholders": {
+      "needed": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "@phoneStoppedTask": {
+    "placeholders": {
+      "task": {
+        "type": "int"
+      }
+    }
+  },
+  "@phoneFinishingTask": {
+    "placeholders": {
+      "task": {
+        "type": "int"
+      }
+    }
+  }
 }

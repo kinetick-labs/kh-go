@@ -1,5 +1,5 @@
 // The web pages in landscape and on tablets: where the app's controls sit,
-// where the page's content may go, and which layout DSH Web gets. Measured
+// where the page's content may go, and which layout KH Go Web gets. Measured
 // on real window shapes from the emulator (a side punch-hole in landscape)
 // and a vivo phone (no bottom inset reported in landscape). The app hands
 // every page the cutout's inset on both sides (MirroredSideInsets), as the
@@ -86,7 +86,7 @@ Future<void> _pump(
     testApp(
       WebViewPage(
         url: _url,
-        title: '远程控制台',
+        title: 'Remote console',
         subtitle: 'dsh.r2049.cn',
         allowOpenExternal: true,
         dshWeb: dshWeb,
@@ -107,7 +107,7 @@ Future<void> _pump(
 void main() {
   setUp(() => WebViewPlatform.instance = _platform = FakeWebViewPlatform());
 
-  group('DSH Web layout follows the official breakpoint', () {
+  group('KH Go Web layout follows the official breakpoint', () {
     test('below 1024 the sidebar is a drawer, from 1024 up the official layout stays', () {
       for (final w in [_phonePortrait, _phoneLandscape, _vivoLandscape, _tablet600, _tablet840]) {
         expect(_resolve(w).chrome, WebChrome.inline, reason: '${w.size}');
@@ -122,7 +122,7 @@ void main() {
       );
     });
 
-    test('DSH Web as shipped: a seat in its own header on phones, the bar above', () {
+    test('KH Go Web as shipped: a seat in its own header on phones, the bar above', () {
       // Below its own drawer breakpoint the official layout keeps a leading
       // seat in the header row: the handle takes the far left of it, with no
       // bar of its own.
@@ -132,17 +132,17 @@ void main() {
       expect(_resolve(_tablet840, adapt: false).chrome, WebChrome.bar);
       expect(_resolve(_phoneLandscape, adapt: false).chrome, WebChrome.bar);
       expect(_resolve(_tablet1280, adapt: false).chrome, WebChrome.bar);
-      // Other sites are not DSH Web: the bar as before.
+      // Other sites are not KH Go Web: the bar as before.
       expect(_resolve(_phoneLandscape, dshWeb: false, adapt: false).chrome, WebChrome.bar);
     });
 
-    test("DSH Web as shipped on a phone: the handle takes the far left, the page's own opener moves past it", () {
+    test("KH Go Web as shipped on a phone: the handle takes the far left, the page's own opener moves past it", () {
       final i = _resolve(_phonePortrait, adapt: false);
       // The page starts under the status bar: its drawer layout keeps the
       // leading room (11 down, 12 from the side) for the handle.
       expect((i.chrome, i.rootTop, i.left), (WebChrome.seat, 52, 0));
       expect(i.layerTop, 52 + WebChromeMetrics.seatTop + WebChromeMetrics.seatButton + 6);
-      // The official seat holds DSH Web's own sidebar opener: it moves past
+      // The official seat holds KH Go Web's own sidebar opener: it moves past
       // the marker instead of under it (12 → 48), one row.
       expect(i.script, contains('[data-sidebar-drawer]>[data-shell-leading]{left:48.0px!important}'));
       // The reserve covers marker, gap, the official opener and the gap after
@@ -171,7 +171,7 @@ void main() {
       final i = _resolve(_vivoLandscape);
       expect(i.rootBottom, WebChromeMetrics.gestureFloor);
       expect(i.bottom, WebChromeMetrics.gestureFloor);
-      // A reported inset wins; the keyboard takes the place of both: DSH
+      // A reported inset wins; the keyboard takes the place of both: KH Go
       // Web's root and its layers end at it (the WebView keeps its size).
       expect(_resolve(_phoneLandscape).bottom, 24);
       expect(_resolve(_vivoLandscape, keyboard: 200).layerBottom, 200);
@@ -234,20 +234,20 @@ void main() {
   group('controls', () {
     testWidgets('landscape phone: back and menu clear the cutout, in the header row', (tester) async {
       await _pump(tester, _phoneLandscape);
-      final back = tester.getRect(_button('返回'));
-      final menu = tester.getRect(_button('对话与工作区'));
+      final back = tester.getRect(_button('Back'));
+      final menu = tester.getRect(_button('Conversation and workspace'));
       expect(back.left, _side + WebChromeMetrics.edge);
       expect(back.top, 28 + WebChromeMetrics.inlineTop);
       expect(back.size, const Size.square(WebChromeMetrics.button));
       expect(menu.size, back.size);
       expect(menu.left - back.right, 8);
       expect(menu.center.dy, back.center.dy);
-      // DSH Web runs edge to edge and pads its own root.
+      // KH Go Web runs edge to edge and pads its own root.
       expect(tester.getRect(find.byKey(fakeWebViewKey)), Offset.zero & _phoneLandscape.size);
       expect(_platform.controller.insetsScript, contains('left:52.0px'));
     });
 
-    testWidgets('DSH Web as shipped on a phone: the app\'s mark sits left of the page\'s own opener', (tester) async {
+    testWidgets('KH Go Web as shipped on a phone: the app\'s mark sits left of the page\'s own opener', (tester) async {
       await _pump(tester, _phonePortrait, phoneLayout: false);
       // Its own drawer layout keeps the leading room; no bar above the page.
       expect(find.byKey(const ValueKey('web-controls-seat')), findsOneWidget);
@@ -256,8 +256,8 @@ void main() {
       // key, as the page's way back — not an arrow.
       final mark = find.byType(WebMarkButton);
       expect(mark, findsOneWidget);
-      expect(tester.widget<WebMarkButton>(mark).tooltip, '返回');
-      expect(_button('返回'), findsNothing);
+      expect(tester.widget<WebMarkButton>(mark).tooltip, 'Back');
+      expect(_button('Back'), findsNothing);
       // The marker is the size of the page's own controls in that row (28)
       // and keeps its measured seat.
       final back = tester.getRect(mark);
@@ -265,7 +265,7 @@ void main() {
       expect(back.top, 52 + WebChromeMetrics.seatTop);
       expect(back.size, const Size.square(WebChromeMetrics.seatButton));
       // The page's own opener, in its own seat, moves past the marker: the
-      // marker never covers it. Both sit in the one header row DSH Web lays
+      // marker never covers it. Both sit in the one header row KH Go Web lays
       // out, and the title starts past both.
       expect(
         _platform.controller.insetsScript,
@@ -279,7 +279,7 @@ void main() {
       );
     });
 
-    testWidgets('DSH Web\'s sidebar as a drawer: the marker steps aside, not over it', (tester) async {
+    testWidgets('KH Go Web\'s sidebar as a drawer: the marker steps aside, not over it', (tester) async {
       await _pump(tester, _phonePortrait, phoneLayout: false);
       final seat = find.byKey(const ValueKey('web-controls-seat'));
       AnimatedOpacity fade() =>
@@ -301,7 +301,7 @@ void main() {
       expect(touches().ignoring, isFalse);
     });
 
-    testWidgets("DSH Web's sidebar state reaches the app (dsh_web_sidebar.js)", (tester) async {
+    testWidgets("KH Go Web's sidebar state reaches the app (dsh_web_sidebar.js)", (tester) async {
       await _pump(tester, _phonePortrait, phoneLayout: false);
       expect(_platform.controller.channels, contains('DshAppSidebar'));
       // The bridge loads from the asset bundle: real time, then frames.
@@ -314,8 +314,8 @@ void main() {
 
     testWidgets('tablet: back sits in the band above the sidebar, on the rail column', (tester) async {
       await _pump(tester, _tablet1280);
-      expect(_button('对话与工作区'), findsNothing);
-      final back = tester.getRect(_button('返回'));
+      expect(_button('Conversation and workspace'), findsNothing);
+      final back = tester.getRect(_button('Back'));
       expect(back.center.dx, WebChromeMetrics.rail / 2);
       expect(back.center.dy, 24 + WebChromeMetrics.band / 2);
       expect(back.size, const Size.square(WebChromeMetrics.button));
@@ -324,9 +324,9 @@ void main() {
 
     testWidgets('other sites in landscape: the bar mirrors inside the safe area', (tester) async {
       await _pump(tester, _phoneLandscape, dshWeb: false);
-      final back = tester.getRect(_button('返回'));
-      final open = tester.getRect(_button('在浏览器打开'));
-      final reload = tester.getRect(_button('刷新'));
+      final back = tester.getRect(_button('Back'));
+      final open = tester.getRect(_button('Open in browser'));
+      final reload = tester.getRect(_button('Refresh'));
       const safeLeft = _side;
       final safeRight = _phoneLandscape.size.width - _side;
       // Back and the last action sit the same distance from the safe edges.
@@ -445,7 +445,7 @@ void main() {
 
     int insetScripts() => _platform.controller.scripts.where((s) => s.contains('dsh-app-insets')).length;
 
-    testWidgets('DSH Web keeps its size; its root rises once per slide', (tester) async {
+    testWidgets('KH Go Web keeps its size; its root rises once per slide', (tester) async {
       await _pump(tester, _phonePortrait);
       final controller = _platform.controller;
       final full = Offset.zero & _phonePortrait.size;
@@ -497,8 +497,8 @@ void main() {
   group('load error', () {
     for (final (name, window, dshWeb) in [
       ('other sites, landscape', _phoneLandscape, false),
-      ('DSH Web, landscape', _phoneLandscape, true),
-      ('DSH Web, tablet', _tablet1280, true),
+      ('KH Go Web, landscape', _phoneLandscape, true),
+      ('KH Go Web, tablet', _tablet1280, true),
     ]) {
       testWidgets('$name: the way back stays above the message', (tester) async {
         _useWindow(tester, window);
@@ -509,32 +509,32 @@ void main() {
                 child: TextButton(
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => WebViewPage(url: _url, title: '网页', dshWeb: dshWeb),
+                      builder: (_) => WebViewPage(url: _url, title: 'Web page', dshWeb: dshWeb),
                     ),
                   ),
-                  child: const Text('打开'),
+                  child: const Text('Open'),
                 ),
               ),
             ),
           ),
         );
-        await tester.tap(find.text('打开'));
+        await tester.tap(find.text('Open'));
         // The progress line runs while loading: no settling until it fails.
         for (var i = 0; i < 4; i++) {
           await tester.pump(const Duration(milliseconds: 200));
         }
         _platform.controller.fail();
         await tester.pumpAndSettle();
-        expect(find.text('页面没有打开'), findsOneWidget);
-        final back = tester.getRect(_button('返回'));
-        final graphic = tester.getRect(find.text('页面没有打开'));
+        expect(find.text('The page did not open'), findsOneWidget);
+        final back = tester.getRect(_button('Back'));
+        final graphic = tester.getRect(find.text('The page did not open'));
         expect(graphic.top, greaterThan(back.bottom));
         // Centred on the glass (the side insets are mirrored).
         expect(graphic.center.dx, moreOrLessEquals(window.size.width / 2, epsilon: 0.5));
-        expect(_button('对话与工作区').evaluate().every((e) => (e.widget as GlassIconButton).onPressed == null), isTrue);
-        await tester.tap(_button('返回'));
+        expect(_button('Conversation and workspace').evaluate().every((e) => (e.widget as GlassIconButton).onPressed == null), isTrue);
+        await tester.tap(_button('Back'));
         await tester.pumpAndSettle();
-        expect(find.text('打开'), findsOneWidget);
+        expect(find.text('Open'), findsOneWidget);
       });
     }
   });
@@ -542,8 +542,8 @@ void main() {
   testWidgets('chart preview keeps its header and chart out of a side cutout', (tester) async {
     _useWindow(tester, _phoneLandscape);
     await tester.pumpWidget(testApp(const MermaidPreviewPage(source: 'graph LR; A-->B')));
-    final back = tester.getRect(_button('返回'));
-    final copy = tester.getRect(_button('复制代码'));
+    final back = tester.getRect(_button('Back'));
+    final copy = tester.getRect(_button('Copy code'));
     expect(back.left, _side + 12);
     expect(_phoneLandscape.size.width - copy.right, _side + 12);
     expect(back.center.dy, copy.center.dy);

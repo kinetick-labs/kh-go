@@ -1,6 +1,6 @@
 /// Plugin management (`pluginManager/*`) and plugin market index format 1.
 ///
-/// Verified against DSH 0.2.1-rc.2 (`@deepseek-ai/dsh-plugin-manager`,
+/// Verified against KH Go 0.2.1-rc.2 (`@deepseek-ai/dsh-plugin-manager`,
 /// `@deepseek-ai/dsh-plugin-market-index`). The manager is the only write
 /// path: install, remove, enable and disable go through it on every host.
 /// Market indexes are third-party JSON documents read by the app itself;
@@ -106,7 +106,7 @@ class PluginDisplayMeta {
   final String? error;
 }
 
-/// A package the running DSH version rejects (`incompatible-version`).
+/// A package the running KH Go version rejects (`incompatible-version`).
 class PluginIncompatibility {
   const PluginIncompatibility({
     required this.name,
@@ -132,7 +132,7 @@ class PluginIncompatibility {
   final String version;
   final String runtimeVersion;
 
-  /// Unmet requirements keyed `engines.dsh` or by DSH peer package name.
+  /// Unmet requirements keyed `engines.dsh` or by KH Go peer package name.
   final Map<String, String> requirements;
 }
 

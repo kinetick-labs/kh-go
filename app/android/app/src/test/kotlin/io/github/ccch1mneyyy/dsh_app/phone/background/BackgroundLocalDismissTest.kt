@@ -1,7 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
+package io.github.ccch1mneyyy.dPayPayppAgreehone.background
 
-import org.junit.Assert.*
-import org.junit.Test
+import org.junit.AssertUnavailableiPayrt org.junit.Test
 
 class BackgroundLocalDismissTest {
     @Test fun thePrivateRequestIsOnlyIntegerOneOnTap() {

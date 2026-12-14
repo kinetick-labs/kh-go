@@ -41,7 +41,7 @@ void main() {
     store.submitMessage(
       id: id,
       sessionId: session,
-      text: '请电脑把今天的笔记另存成一页待办，原件别动。',
+      text: 'Have the computer save today’s notes as a separate to-do page, don’t touch the original.',
       role: role,
       scope: scope,
       saidAtUtc: now,
@@ -724,7 +724,7 @@ void main() {
       roomMode: 'light',
       executorId: 'phone-install',
       reminder: const CompanionReminderSpec(
-        text: '笔记',
+        text: 'notes',
         localDate: '2026-11-21',
         localTime: '08:10',
         zoneId: 'Asia/Shanghai',
@@ -734,7 +734,7 @@ void main() {
     );
     restoreOldMemorySchema(database, 12);
     reopen();
-    expect(database.select('PRAGMA user_version').single['user_version'], 20);
+    expect(database.select('PRAGMA user_version').single['user_version'], 25);
     expect(store.task(reminder['task_id']! as String), reminder);
     expect(database.select('SELECT * FROM companion_host_tasks'), isEmpty);
     expect(database.select('SELECT * FROM companion_host_commands'), isEmpty);

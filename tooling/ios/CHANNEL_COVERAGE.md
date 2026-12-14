@@ -1,31 +1,37 @@
-# iOS 原生通道核对
+# iOS Native Channel Verification
 
-Flutter 的 `MethodChannel` 能编译通过，即使 iOS 没有注册同名通道。2026-11-23 清点 `app/lib` 中直接声明的 51 条 `dsh/*` 通道：iOS 注册或显式提供空事件流的有 35 条。语音通话和普通消息朗读共用的 `dsh/speech` 已补齐；`test-channel-contract.py` 检查语音方法和 iOS 分发器一致，也要求新增的共享通道有 iOS 注册或在下表明确归类，避免再把缺少通道误报为麦克风故障。
+Flutter's `MethodChannel` can still compile even if iOS has not registered a channel with the same name. Of the 55 `dsh/*` channels declared directly in `app/lib`, 36 are registered on iOS or explicitly provide empty event streams; the remaining 19 are categorized by source below. `tooling/ios/test-channel-contract.py` automatically verifies that voice methods match the iOS dispatcher and requires any new shared channel to be registered on iOS or explicitly documented in the table below and in the script's exception set.
 
-下表按源码调用路径记录没有同名 iOS 通道的情况：
+The table records cases with no same-named iOS channel according to the source call paths:
 
-| 通道 | 当前 iOS 路径 | 后续工作 |
+| Channel | Current iOS path | Follow-up work |
 | --- | --- | --- |
-| `dsh/companion_maps` | 本期地图交接只接了 Android；iOS 缺少通道时如实显示不可用，已有记录仍可查看和复制地址，不声称已经打开地图 | iOS 地图交接需单独实现 |
-| `dsh/companion_reminders` | 伙伴小屋本机提醒只接了 Android 精确闹钟；iOS 上调用失败时提醒如实显示「还没设上」 | iOS 本机提醒需用 UNUserNotificationCenter 单独实现 |
-| `dsh/companion_embeddings` | 伙伴小屋的本地语义检索只接了 Android（ONNX 小模型按需下载）；iOS 上调用失败时退回关键词检索 | iOS 本地向量需用 Core ML 单独实现 |
-| `dsh/companion/always_on` | 伙伴常驻（前台服务保活）只接了 Android；iOS 上调用报缺少通道时按未开启处理 | iOS 没有对应的常驻机制，暂不移植 |
-| `dsh/companion` | 伙伴「她会留意你的通知」只接了 Android（NotificationListenerService）；iOS 上入口不显示，调用缺少通道时按未开启处理 | iOS 不允许读取别的 App 的通知，不移植 |
-| `dsh/companion_screen/state` | 伙伴看屏的屏幕状态事件只接了 Android（沿用手机操控）；iOS 上常驻不会开启，观察器从不订阅这条事件流 | iOS 不提供同类能力，暂不移植 |
-| `dsh/attachment-files` | OHOS 专用附件接口 | 无需移植；iOS 走自己的文件入口 |
-| `dsh/authorized-workspaces` | OHOS 手机文件夹授权（系统目录选择与持久授权）；Dart 侧尚未接入界面 | 无需移植；iOS 的工作目录授权走自己的路径 |
-| `dsh/dynamic_color` | 缺失时退回预设配色 | 壁纸取色未实现 |
-| `dsh/media_video` | 缺原生解码/纹理；页面明确说明不可在 App 内播放，并保留相册保存与外部打开 | **仍需实现 iOS 视频预览** |
-| `dsh/paste` | 仅 OHOS（`PasteReader.ohos`）：系统粘贴按钮；其他平台用 Flutter 剪贴板 | 无需移植 |
-| `dsh/phone/preview` | Android 后台预览流 | iOS 后台预览能力未对齐 |
-| `dsh/phone/trace` | 手机操控按步计时的导出，只在 Android 开发者选项里 | iOS 没有同一套原生手机操控，暂不移植 |
-| `dsh/phone/operator` | 手机快档仅接 Android；`app.dart` 只在 `Platform.isAndroid` 时挂载桥，iOS 目录不发布 `task` | 本轮不移植，无需注册占位通道 |
-| `dsh/picture_shortcut` | 缺失时返回“不支持” | iOS 快捷方式用另一入口 |
-| `dsh/secrets` | iOS 使用 Keychain 的 FlutterSecureStorage | 无需移植 OHOS 密钥接口 |
-| `dsh/streaming_asr` | 仅 OHOS（`operatingSystemProvider == 'ohos'`）：系统流式识别做实时字幕；iOS 走 `dsh/voice` 与模型 | 无需移植 |
-| `dsh/update` | Android 应用内安装器 | iOS 更新入口需单独设计，不能复用 APK 安装 |
-| `dsh/web-files` | 仅 Android WebView 显式连接此选择器 | 核对 iOS WebKit 文件上传实际行为 |
+| `dsh/companion_maps` | The map handoff in this release is only wired for Android; when the channel is missing on iOS, it honestly shows as unavailable, existing records can still be viewed and their addresses copied, and it does not claim the map has been opened | iOS map handoff needs separate implementation |
+| `dsh/companion_reminders` | Companion Cottage local reminders are only wired to Android exact alarms; on iOS, when the call fails, the reminder honestly shows 'Not set yet' | iOS local reminders need separate implementation using UNUserNotificationCenter |
+| `dsh/companion_embeddings` | Companion Cottage local semantic search is only wired for Android (the small ONNX model is downloaded on demand); on iOS, when the call fails, it falls back to keyword search | iOS local vectors need separate implementation using Core ML |
+| `dsh/companion/always_on` | Companion always-on (foreground service keep-alive) is only wired for Android; on iOS, when the call reports a missing channel, it is treated as not enabled | iOS has no corresponding always-on mechanism; not porting for now |
+| `dsh/companion` | Companion 'she will keep an eye on your notifications' is only wired for Android (NotificationListenerService); on iOS the entry is not shown, and when the call reports a missing channel it is treated as not enabled | iOS does not allow reading notifications from other apps; not porting |
+| `dsh/companion_screen/state` | Screen-state events for companion screen watching are only wired for Android (reusing phone control); on iOS always-on will not be enabled, and the observer never subscribes to this event stream | iOS does not provide an equivalent capability; not porting for now |
+| `dsh/attachment-files` | OHOS-specific attachment interface | No need to port; iOS uses its own file entry point |
+| `dsh/authorized-workspaces` | OHOS phone folder authorization (system directory selection and persistent authorization); the Dart side is not yet wired to the UI | No need to port; iOS working-directory authorization uses its own path |
+| `dsh/dynamic_color` | Falls back to preset colors when missing | Wallpaper color extraction not implemented |
+| `dsh/media_video` | Native decoding/texture is missing; the page explicitly states that playback in the app is not possible, and retains save-to-album and open-externally | **iOS video preview still needs implementation** |
+| `dsh/paste` | OHOS only (`PasteReader.ohos`): system paste button; other platforms use the Flutter clipboard | No need to port |
+| `dsh/phone/preview` | Android background preview stream | iOS background preview capability is not aligned |
+| `dsh/phone/trace` | Export of per-step timing for phone control, only in Android developer options | iOS does not have the same native phone control; not porting for now |
+| `dsh/phone/operator` | Phone quick mode is only wired for Android; `app.dart` mounts the bridge only when `Platform.isAndroid`, and the iOS directory does not publish `task` | Not porting this round; no need to register a placeholder channel |
+| `dsh/picture_shortcut` | Returns 'not supported' when missing | iOS shortcuts use a different entry point |
+| `dsh/secrets` | iOS uses Keychain's FlutterSecureStorage | No need to port the OHOS secret interface |
+| `dsh/streaming_asr` | OHOS only (`operatingSystemProvider == 'ohos'`): system streaming recognition for real-time subtitles; iOS uses `dsh/voice` and models | No need to port |
+| `dsh/update` | Android in-app installer | The iOS update entry needs separate design and cannot reuse APK installation |
+| `dsh/web-files` | Only Android WebView explicitly connects this picker | Verify the actual iOS WebKit file upload behavior |
 
-同名通道的**方法**也需核对：`dsh/media` 的 `saveVideoFile` 已补成 iOS 相册写入（编译和静态契约已验证，实际相册写入尚未做）；`dsh/voice` 的 `streamingPcm` 仍缺少 iOS 原生实时 PCM 帧（调用方捕获失败后回退到原来的识别方式）；`dsh/pet_overlay` 的 `configureCompanion` 和 `reloadPack` 在 iOS 宠物画中画中尚无对应处理，因此 iOS 设置不再提供网页伙伴悬浮渲染选择，控制器也不会启动该路线。App 内伙伴页面不受此限制。`dsh/notify/actions` 在 iOS 注册为空事件流，不属于缺失通道。
+The **methods** of same-named channels also need checking: `saveVideoFile` in `dsh/media` has been supplemented as an iOS photo library write (compilation and static contract verified; the actual photo library write has not been done yet); `streamingPcm` in `dsh/voice` still lacks native iOS real-time PCM frames (the caller falls back to the original recognition method after capture fails); `configureCompanion` and `reloadPack` in `dsh/pet_overlay` have no corresponding handling in iOS pet picture-in-picture yet, so iOS settings no longer provide the web companion floating-rendering option, and the controller will not start that route. The in-app companion page is not subject to this restriction. `dsh/notify/actions` is registered on iOS as an empty event stream and is not a missing channel.
 
-这个清单只证明通道注册与静态调用关系，不证明真实设备上的麦克风、播放、后台或 WebKit 行为。新增共享 UI 功能若调用原生通道，应核对 iOS 注册、每个方法的返回类型和真机路径。
+This list only proves channel registration and static call relationships; it does not prove microphone, playback, background, or WebKit behavior on real devices. If new shared UI features call native channels, verify iOS registration, the return type of each method, and the real-device path.
+
+## Verification Scope for Kernel Specialization and Guest
+
+When the shared kernel is upgraded, every exact replacement by `specialize-runtime.py` for images, HOME, diagnostic copy, activity clock, and guest input must be re-matched. `guest-runtime-fixture.py` reads the version from the combined configuration and requires that the independently prefixed `target-report.json` comes from the actual patching process. `guest-tests/runtime.test.mjs` uses the current kernel's tool registry, SessionData, and SessionStore to execute the existing assertions for approval, single-use tickets, pause/resume, Node Worker, and filesystem behavior; Linux channels are replaced by recorded boundaries, so passing does not prove that iSH has executed commands.
+
+`guest-tests/attachment-home.test.mjs` uses the real specialized attachment storage and real disk I/O, covering new and existing default HOME, retry after sync failure, and the existing boundaries for custom, mismatched, and non-canonical HOME. It does not execute ImageIO or the native publishing owner. Image encoding/decoding, iSH, container authorization, and process recovery still require the Apple build and simulator path in `ios-guest.yml`, and must be verified on a real device.

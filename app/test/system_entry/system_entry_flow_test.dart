@@ -19,6 +19,7 @@ import 'package:dsh_app/ui/chat/chat_screen.dart';
 import 'package:dsh_app/ui/chat/composer.dart';
 import 'package:dsh_app/ui/chat/widgets/attachments.dart';
 import 'package:dsh_app/ui/common/discard_guard.dart';
+import 'package:dsh_app/ui/phone/phone_skills_page.dart';
 import 'package:dsh_app/ui/shell/system_entry_host.dart';
 import 'package:dsh_app/ui/web/web_home.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +31,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../chat/support/composer_fakes.dart';
 import '../chat/support/harness.dart';
+import '../phone/support.dart' show FakePhoneNative;
 
 /// A native plugin: holds pushes until `ready`, answers `setRecent`.
 class _Native {
@@ -160,6 +162,38 @@ void main() {
     return File('${slot.path}/$name')..writeAsBytesSync(bytes);
   }
 
+  testWidgets('a draft notification opens that draft in its conversation', (tester) async {
+    const older = '11111111-1111-4111-8111-111111111111';
+    const newer = '22222222-2222-4222-8222-222222222222';
+    const session = 'reading';
+    final native = FakePhoneNative();
+    for (final (id, name, task) in [(older, 'phone-reading-list', 41), (newer, 'phone-save-book', 42)]) {
+      native.drafts[id] = {
+        'id': id, 'name': name, 'display': name, 'kind': 'new', 'description': 'Open a book',
+        'whenToUse': 'When reading', 'apps': ['example.books'], 'body': 'Read a book',
+        'sections': {for (final key in ['entry', 'steps', 'pitfalls', 'success', 'handoff']) key: 'Read a book'},
+        'createdAt': task, 'from': {'sessionId': session, 'taskId': task},
+      };
+    }
+    native.install();
+    natives(tester);
+    Future<void> open([String? id]) =>
+        _entries.push({'kind': 'chat', 'sessionId': session, 'draftId': ?id});
+    await open(older); // Held by the native entry until the chat is ready.
+    final scope = await _pump(tester, ChatHarness(states: {session: const ChatState(loading: false)}));
+    final card = find.byType(PhoneSkillDraftCard);
+    await _settle(tester, () => card.evaluate().length == 1);
+    expect(scope.read(currentSessionProvider), session);
+    expect(scope.read(activeHostProvider), HostRef.local);
+    expect(tester.widget<PhoneSkillDraftCard>(card).draft.id, older);
+
+    await open(newer);
+    await _settle(tester, () => card.evaluate().length == 1 && tester.widget<PhoneSkillDraftCard>(card).draft.id == newer);
+    expect(native.callsOf('skills.accept'), isEmpty);
+    expect(native.callsOf('skills.discard'), isEmpty);
+    await _unmount(tester);
+  });
+
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
     for (final mode in ['created-paused', 'existing-paused', 'created-resumed']) {
       testWidgets('voice initial state $platform $mode', (tester) async {
@@ -239,27 +273,27 @@ void main() {
     }
   });
 
-  testWidgets('a share opens 新对话 with its text and files in the composer, not sent', (tester) async {
+  testWidgets('a share opens New conversation with its text and files in the composer, not sent', (tester) async {
     natives(tester);
     final image = cached('IMG_1.png', tinyPng);
-    final pdf = cached('报价单.pdf', utf8.encode('%PDF-1.7'));
+    final pdf = cached('Quotation.pdf', utf8.encode('%PDF-1.7'));
     final harness = ChatHarness(session: 's1', states: {'s1': const ChatState(loading: false)});
     final container = await _pump(tester, harness);
     expect(container.read(currentSessionProvider), 's1');
 
     await _shares.push({
-      'text': '帮我看看这份报价',
+      'text': 'Take a look at this quote for me',
       'files': [
         {'path': image.path, 'name': 'IMG_1.png', 'mime': 'image/png'},
-        {'path': pdf.path, 'name': '报价单.pdf', 'mime': 'application/pdf'},
+        {'path': pdf.path, 'name': 'Quotation.pdf', 'mime': 'application/pdf'},
       ],
       'skipped': [],
     });
     await _settle(tester, () => _tray(tester).isNotEmpty);
 
     expect(container.read(currentSessionProvider), isNull);
-    expect(_composerText(tester), '帮我看看这份报价');
-    expect(_tray(tester), ['IMG_1.png', '报价单.pdf']);
+    expect(_composerText(tester), 'Take a look at this quote for me');
+    expect(_tray(tester), ['IMG_1.png', 'Quotation.pdf']);
     expect(_composerFocused(tester), isTrue);
     expect(harness.controllers['s1']!.sent, isEmpty);
     // The cached copies are gone; the bytes live in the draft.
@@ -311,7 +345,7 @@ void main() {
     return container;
   }
 
-  group('on HarmonyOS, behind an unanswered 放弃修改: its inbox holds the batch', () {
+  group('on HarmonyOS, behind an unanswered Discard changes: its inbox holds the batch', () {
     testWidgets('a share stays in the cache until the person leaves the page', (tester) async {
       natives(tester);
       final file = cached('a.pdf', utf8.encode('%PDF-1.7'));
@@ -376,7 +410,7 @@ void main() {
     });
   });
 
-  group('on Android, behind an unanswered 放弃修改: its native cache can drop what waits', () {
+  group('on Android, behind an unanswered "Discard changes": its native cache can drop what waits', () {
     testWidgets('a share is read before the question, and lands when the person leaves', (tester) async {
       natives(tester);
       final file = cached('a.pdf', utf8.encode('%PDF-1.7'));
@@ -442,28 +476,28 @@ void main() {
     natives(tester);
     final container = await _pump(tester, ChatHarness());
     final field = find.descendant(of: find.byType(Composer), matching: find.byType(TextField));
-    await tester.enterText(field, '先写好的');
+    await tester.enterText(field, 'Written first');
     await tester.pump();
 
     await _shares.push({
-      'text': '分享来的一段话',
+      'text': 'A passage shared to me',
       'skipped': [
-        {'name': '电影.mp4', 'reason': 'too_large'},
+        {'name': 'movie.mp4', 'reason': 'too_large'},
       ],
     });
-    await _settle(tester, () => _composerText(tester) != '先写好的');
+    await _settle(tester, () => _composerText(tester) != 'Written first');
     expect(container.read(currentSessionProvider), isNull);
-    expect(_composerText(tester), '先写好的\n\n分享来的一段话');
-    expect(find.text('「电影.mp4」太大，未添加'), findsOneWidget);
+    expect(_composerText(tester), 'Written first\n\nA paragraph shared over');
+    expect(find.text('"movie.mp4" is too large and was not added'), findsOneWidget);
     await _unmount(tester);
   });
 
   testWidgets('a share that arrives before the app is up lands once it is', (tester) async {
     natives(tester);
-    await _shares.push({'text': '冷启动时分享的'});
+    await _shares.push({'text': 'Shared on cold start'});
     await _pump(tester, ChatHarness(session: 's1'));
     await _settle(tester, () => _composerText(tester).isNotEmpty);
-    expect(_composerText(tester), '冷启动时分享的');
+    expect(_composerText(tester), 'Shared on cold start');
     await _unmount(tester);
   });
 
@@ -479,7 +513,7 @@ void main() {
     });
     await share('first');
     await _settle(tester, () => _composerText(tester) == 'first');
-    expect(find.text('「first.bin」太大，未添加'), findsOneWidget);
+    expect(find.text(' "first.bin"  is too large and was not added'), findsOneWidget);
 
     // Native arrivals can finish while the first warning is still exiting.
     await share('middle');
@@ -487,8 +521,8 @@ void main() {
     await tester.idle();
     await pumpFrames(tester);
     expect(_composerText(tester), 'first\n\nmiddle\n\nlatest');
-    expect(find.text('「latest.bin」太大，未添加'), findsOneWidget);
-    expect(find.text('「middle.bin」太大，未添加'), findsNothing);
+    expect(find.text('"latest.bin" is too large and was not added'), findsOneWidget);
+    expect(find.text('"middle.bin" is too large and was not added'), findsNothing);
     expect(harness.controllers.values.every((c) => c.sent.isEmpty), isTrue);
     await _settle(tester, () => tester.widget<SnackBar>(find.byType(SnackBar)).animation!.isCompleted);
     await tester.pump(const Duration(seconds: 2));
@@ -499,7 +533,7 @@ void main() {
 
   testWidgets('a lone share-code file goes to the importer, not to a chat', (tester) async {
     natives(tester);
-    final code = cached('读书笔记.dshgo', utf8.encode('{"dshgo":1}'));
+    final code = cached('Reading Notes.dshgo', utf8.encode('{"dshgo":1}'));
     final container = await _pump(tester, ChatHarness(session: 's1'));
     final opened = <Uri>[];
     container.read(linkRouterProvider).registerFileHandler('dshgo', (uri) async {
@@ -508,7 +542,7 @@ void main() {
     });
     await _shares.push({
       'files': [
-        {'path': code.path, 'name': '读书笔记.dshgo', 'mime': 'application/octet-stream'},
+        {'path': code.path, 'name': 'Reading Notes.dshgo', 'mime': 'application/octet-stream'},
       ],
     });
     await _settle(tester, () => opened.isNotEmpty);
@@ -518,7 +552,7 @@ void main() {
     await _unmount(tester);
   });
 
-  testWidgets('新对话 from the launcher or the tile: an empty, focused composer', (tester) async {
+  testWidgets('New chat from the launcher or the tile: an empty, focused composer', (tester) async {
     natives(tester);
     final container = await _pump(tester, ChatHarness(session: 's1', states: {'s1': const ChatState(loading: false)}));
     await _entries.push({'kind': 'new'});
@@ -543,7 +577,7 @@ void main() {
       natives(tester);
       await _pump(tester, ChatHarness(), os: os);
       await openDirtyPage(tester, find.byType(ChatScreen));
-      await _entries.push(voice ? {'kind': 'voice'} : {'kind': 'new', 'text': '留到返回聊天时'});
+      await _entries.push(voice ? {'kind': 'voice'} : {'kind': 'new', 'text': 'Keep until returning to chat'});
       await untilAsked(tester);
       expect(_voice.calls, isEmpty);
       await tester.tap(discard ? dialogButton<FilledButton>() : dialogButton<TextButton>());
@@ -589,7 +623,7 @@ void main() {
         'calls': <String>[],
         'voiceActive': false,
         'editing': true,
-        'text': '留到返回聊天时',
+        'text': 'Keep until returning to chat',
       });
     });
 
@@ -603,7 +637,7 @@ void main() {
     });
   });
 
-  testWidgets('语音输入 opens 新对话 listening', (tester) async {
+  testWidgets('Voice input opens New conversation listening', (tester) async {
     natives(tester);
     final container = await _pump(tester, ChatHarness(session: 's1', states: {'s1': const ChatState(loading: false)}));
     await _entries.push({'kind': 'voice'});
@@ -668,7 +702,7 @@ void main() {
     await _settle(tester, () => container.read(currentSessionProvider) == null);
 
     expect(_tray(tester), isEmpty);
-    expect(find.text('没能读取「missing.png」'), findsOneWidget);
+    expect(find.text('Could not read "missing.png" '), findsOneWidget);
     expect(harness.controllers.values.every((c) => c.sent.isEmpty), isTrue);
     await _unmount(tester);
   });
@@ -683,9 +717,9 @@ void main() {
     await _unmount(tester);
   });
 
-  testWidgets('a file opened with the app that nothing claims is attached to 新对话', (tester) async {
+  testWidgets('a file opened with the app that nothing claims is attached to New chat', (tester) async {
     natives(tester);
-    final notes = cached('notes.md', utf8.encode('# 会议记录'));
+    final notes = cached('notes.md', utf8.encode('# Meeting notes'));
     final container = await _pump(tester, ChatHarness(session: 's1'));
     container.read(appLinksProvider).add(Uri.file(notes.path));
     await _settle(tester, () => _tray(tester).isNotEmpty);

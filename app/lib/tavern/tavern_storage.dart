@@ -1,5 +1,4 @@
-// 酒馆设置 › 数据 › 存储占用 (docs/design/roleplay-roadmap.md P1, 设置重组):
-// how much room `<app support>/tavern` takes, by what is in it.
+// Tavern settings › Data › Storage usage: how much room `<app support>/tavern` takes, by what is in it.
 
 import 'dart:io';
 import 'dart:isolate';
@@ -70,7 +69,7 @@ int _size(FileSystemEntity entity) {
   }
 }
 
-/// The tavern's folder measured; refreshed each time 酒馆设置 is opened.
+/// The tavern's folder measured; refreshed each time Tavern settings is opened.
 final tavernStorageProvider = FutureProvider.autoDispose<TavernStorage>((ref) async {
   final support = await getApplicationSupportDirectory();
   return measureTavernStorage('${support.path}/tavern');

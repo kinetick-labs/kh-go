@@ -1,85 +1,185 @@
-# DSH Go 插件市场
+# KH Go Official Plugin Market (dsh-go-market)
 
-这是待拆出到公开仓库 `ccch1mneyyy/dsh-go-market` 的完整目录。安装入口是 DSH Go 的插件市场；本仓库只维护锁定版本的目录与静态检查结果，不托管或执行插件代码。
+This repository is the official plugin market catalog for [KH Go](https://github.com/ccch1mneyyy/dsh-Go) (`ccch1mneyyy/dsh-go-market`). It only maintains plugin manifests with **locked exact versions** and reproducible static check results, and does not host or execute plugin code.
 
-发布产物：`index.json` 使用 DSH 格式 1，`dsh-go.json` 使用 DSH Go sidecar schema 1，`audit.json` 保留本次结构化扫描证据。Worker 对外提供 `https://go.dshtui.com/market/`，分享页为 `https://go.dshtui.com/p/<encodeURIComponent(包名)>`。
+Published artifacts are built by GitHub Pages (`https://ccch1mneyyy.github.io/dsh-go-market/`) and synced by a Worker to:
 
-## 提交插件
+- **Format 1 index**: `https://dl.chimneys.ai/market/index.json` (backup: `https://go.chimneys.ai/market/index.json`)
+- **KH Go sidecar (schema 1)**: `https://dl.chimneys.ai/market/dsh-go.json` (backup: `https://go.chimneys.ai/market/dsh-go.json`)
+- **Structured static scan evidence**: `https://ccch1mneyyy.github.io/dsh-go-market/audit.json`
+- **Plugin share page**: `https://go.chimneys.ai/p/<encodeURIComponent(package name)>`
 
-1. 先向 npm 发布一个有 OSI 开源许可证的 DSH bundle；市场只接受精确版本，例如 `1.2.3`，不接受 `latest`、范围或 Git 地址。
-2. Fork 市场仓库，在 `plugins/` 增加一个 JSON。非 scoped 包用 `<包名>.json`；`@scope/name` 用 `@scope__name.json`。
-3. 填写下例信息，向 main 提 PR。一次只增加或修改一个条目。升级同样修改这个文件的版本号，不追加历史版本。
-4. 全部自动检查成功后启用 GitHub 自动合并；无需人工审批。风险特征不会单独挡住上架，会写入 App 展示的数据。结构、许可、完整性或查询失败会挡住并给出原因。
+---
+
+## Quick Submission and Upgrade
+
+1. **Publish the npm package first**: Publish a KH Go bundle with an **OSI open-source license** to the public npm registry (`dsh.bundle.patch` in `package.json` points to a single patch file that exists in the package, or an ordered file array). The market only accepts exact SemVer versions (e.g. `1.2.3`), not `latest`, ranges, or Git URLs.
+2. **Add or modify a single manifest file**: Fork this repository and add a JSON file under `plugins/`:
+   - Non-scoped package: `plugins/<package-name>.json` (e.g. `plugins/dsh-context.json`)
+   - Scoped package: `plugins/@scope__name.json` (replace `/` with double underscore `__`, e.g. `plugins/@someone__dsh-weather.json`)
+3. **Local single-file precheck (recommended)**: After installing dependencies, check only the entry you modified, without scanning the entire directory:
+   ```sh
+   npm ci --ignore-scripts
+   node scripts/check.mjs plugins/@someone__dsh-weather.json
+   # or npm run check -- plugins/@someone__dsh-weather.json
+   ```
+4. **Submit a PR to `main`**: Each PR only adds or modifies **one** `plugins/*.json`. To upgrade a version, directly modify the `version` in the same file; do not append historical versions.
+5. **Automatic checks and auto-merge**: `Check market submission` pulls the exact npm tarball on the trusted base and completes full validation. Once it passes, it is automatically squash-merged without manual approval. Risk characteristics (such as `network` and `shell`) will not block listing, but will be faithfully written into the App display.
+
+### Minimal and complete entry examples
 
 ```json
 {
   "name": "@someone/dsh-weather",
   "version": "1.2.0",
-  "title": {"zh": "天气", "en": "Weather"},
-  "summary": {"zh": "查看天气预报", "en": "Weather forecasts"},
-  "category": "tools",
+  "title": { "zh": "Weather", "en": "Weather" },
+  "summary": { "zh": "Check live weather and forecasts", "en": "Check live weather and forecasts" },
+  "category": "search",
+  "tags": ["web-search", "android"],
+  "keywords": ["weather", "forecast", "weather"],
   "screenshots": [],
   "homepage": "https://github.com/someone/dsh-weather"
 }
 ```
 
-标题和简介必须有英文 `en`，可附中文 `zh`；截图仅 HTTPS，最多四张。分类为 `tools`、`media`、`productivity`、`communication`、`other`。**不要提交 `tier`、risk、integrity 或审核结论**。官方身份仅取维护者控制的 `policy.json.officialPackages`；历史禁用版本在 `policy.json.blockedVersions` 管理，任何作者都不能自行宣布官方身份或抹掉警告。
+### Field Specification (`schema/plugin.schema.json`)
 
-## 本地检查与生成
+| Field | Required | Type and Limits | Description |
+|---|---|---|---|
+| `name` | Yes | npm package name (≤214 chars) | Must exactly match the npm package name and the `plugins/` filename |
+| `version` | Yes | Exact SemVer (≤128 chars) | Must already be published on npm; no `^` / `~` / `latest` |
+| `title` | Yes | Multilingual object (must include `en`, recommended to include `zh`) | Language keys must be all lowercase (e.g. `zh`, `en`), non-empty and ≤1000 chars |
+| `summary` | Yes | Multilingual object (must include `en`, recommended to include `zh`) | Briefly describe the plugin's core functionality and applicable environment |
+| `category` | Yes | Single-select enum (choose 1 of 10) | Primary category, see the table below |
+| `tags` | No (recommended) | String array (1–4 items, deduplicated) | Secondary controlled tags (choose 0–4 of 18), determines tag filtering on the market page |
+| `keywords` | No | String array (max 8 items, each 1–40 chars, deduplicated) | Additional search aliases/Chinese and English keywords |
+| `screenshots` | No | HTTPS URL array (max 4, deduplicated) | Only `https://` allowed and no credentials |
+| `homepage` | No | HTTPS URL (≤2048 chars) | Project homepage or repository URL |
 
-需要 Node.js 22 或更新版本。以下命令在本目录运行：
+> **Fields forbidden to submit**: `tier`, `risk`, `integrity`, `dshGo`, `platforms`, or any review conclusion. Official status is determined only by the maintainer-controlled `policy.json.officialPackages`; historically blocked versions are managed in `policy.json.blockedVersions`.
+
+---
+
+## Category and Tag Specification (`schema/taxonomy.json`)
+
+Category and tag definitions are also written into `metadata.categories` and `metadata.labels` of the Format 1 `index.json` (bilingual Chinese and English), for filtering and display by the App and all compatible clients.
+
+### Primary Categories (`category`, single-select required)
+
+| ID | Chinese Name | English | Boundaries and Typical Examples |
+|---|---|---|---|
+| `usage` | Usage & Cost | Usage & Cost | Token statistics, API balance, subscription quota, billing, peak/off-peak pricing, speedometer and status bar monitoring |
+| `memory` | Memory & Context | Memory & Context | Long-term memory, cross-session memory, history recall, context monitoring, window adjustment, and compression/folding |
+| `models` | Models & Providers | Models & Providers | Model provider integration, account pool/Key pool, local models (Ollama), LAN model sharing, and channel repair |
+| `media` | Media & Voice | Media & Voice | Text-to-image/image editing, image understanding (Vision), video generation, text-to-speech (TTS), and speech recognition (ASR) |
+| `search` | Search & Knowledge | Search & Knowledge | Web search, web scraping, academic literature verification, knowledge base, and information verification |
+| `productivity` | Productivity & Writing | Productivity & Writing | Presets and prompt boards, style polishing, reply suggestions, document formatting, research/teaching material/task workbench, and itinerary assistant |
+| `communication` | Messaging & Bridges | Messaging & Bridges | IM bot channels such as Feishu/WeChat/QQ, cross-device connectivity, SSH remote workspace, LAN sync, and call bridging |
+| `tools` | Dev & System Tools | Dev & System Tools | MCP management, ADB/Root phone enhancements, browser bridging, workspace files, session import/migration, IDE and development debugging tools |
+| `fun` | Games & Fun | Games & Fun | Gacha game assistants/calendars/cloud game dailies, text/sidebar mini-games, desktop pets |
+| `other` | Other | Other | Plugins that truly cannot fit the above 9 categories (prefer a specific category) |
+
+### Secondary Controlled Tags (`tags`, optional multi-select, 1–4 recommended)
+
+| ID | Chinese Name | English | Use Cases |
+|---|---|---|---|
+| `quota` | Quota & Balance | Quota & Balance | Check balance, subscription quota, points check-in, cost statistics |
+| `context` | Context | Context | Context usage monitoring, window adjustment, compression/folding |
+| `long-memory` | Long-term Memory | Long-term Memory | Cross-session persistent memory, history retrieval/recall |
+| `provider` | Model Provider | Model Provider | Model gateway, provider adaptation, account/Key pool, local models |
+| `web-search` | Web Search | Web Search | Web retrieval, web scraping, browser automation |
+| `image` | Image & Vision | Image & Vision | Image generation, retouching/layer editing, image understanding/OCR |
+| `video` | Video | Video | Video generation or processing |
+| `voice` | Voice & TTS | Voice & TTS | TTS voice reading, ASR speech recognition, voice calls |
+| `mcp` | MCP | MCP | MCP management console, diagnostics, or exposing core capabilities through MCP |
+| `preset` | Presets & Prompts | Presets & Prompts | Preset panels, system prompts, style/reply suggestions |
+| `import` | Import & Migration | Import & Migration | Chat history import, migrating sessions from other clients |
+| `im` | IM & Chatbots | IM & Chatbots | Bots on messaging platforms such as Feishu, WeChat, and QQ |
+| `remote` | Remote & Sync | Remote & Sync | Phone-PC connectivity, SSH, LAN sync, external network tunnels |
+| `android` | Android & Mobile | Android & Mobile | For Android / KH Go native mobile experience or device capabilities |
+| `desktop` | Desktop | Desktop | For Windows/macOS/Linux desktop or KH Go Web |
+| `dev` | Dev & Debug | Dev & Debug | IDE, build packaging, reverse engineering, diagnostics, permissions, and development scaffolding |
+| `research` | Research & Docs | Research & Docs | Literature verification, research workbench, textbook/Word formatting, question bank knowledge base |
+| `game` | Games & Gacha | Games & Gacha | Game queries, banner calendars, daily scripts, mini-games, and desktop pets |
+
+---
+
+## How long after merging is it visible in the App?
+
+After a PR is merged into `main`, it goes through the following chain and is usually visible online within **10–20 minutes**:
+
+1. **Automatic merge (immediate)**: After `Check market submission` passes, `GITHUB_TOKEN` automatically squash-merges (GitHub specifies that merges by `GITHUB_TOKEN` do not directly trigger the `push` workflow).
+2. **GitHub Pages publishing (≤10 minutes)**: The `Publish market` workflow scans and rebuilds/deploys online to GitHub Pages every **10 minutes** on a schedule (maintainers can also manually `workflow_dispatch` to publish immediately).
+3. **Worker / CDN sync (≤10 minutes)**: The scheduled sync and cache TTL for `dl.chimneys.ai/market/` and `go.chimneys.ai/market/` are both **10 minutes**.
+4. **App local cache (pull-to-refresh takes effect immediately)**: KH Go caches the official catalog for **6 hours** by default (with ETag 304 negotiation); **pull to refresh** on the plugin market page to immediately fetch the latest catalog.
+
+---
+
+## Local Check and Build Commands
+
+Requires Node.js 22 or later:
 
 ```sh
 npm ci --ignore-scripts
-npm test                      # 离线测试（含原始 npm tarball 夹具）
-npm run check                 # 在线实扫，结构化结果写 reports/ 并输出 JSON
-npm run build                 # 重新在线实扫，成功后生成 dist/ 下三个文件
-npm run watch                 # 查 dist-tags.latest 并检查新版，输出 reports/updates.json
+npm test # offline unit tests (including real npm tarball fixtures and full catalog validation)
+node scripts/check.mjs plugins/<file>.json # online precheck of a single plugin entry (recommended before submission)
+npm run check # online full scan of the plugins/ directory, report written to reports/
+npm run build # re-run the full online scan and generate dist/{index,dsh-go,audit}.json
+npm run watch # query dist-tags.latest and check new versions, output reports/updates.json
 ```
 
-`check` 和 `build` 可附目录参数，例如 `node scripts/check.mjs candidates`。候选失败是预期现象。构建不消费提交者提供的扫描结果；始终重新下载 tarball、核对 npm SHA-512、读取包内实际 package.json 与文件，再查询 npm 公告。不会执行包中的脚本，也不会解压到宿主路径。文件大小、展开大小、条目数、链接、路径穿越、重复解包目标和解压上限都有限制；归档路径不能含空段、冒号或段尾点/空格，目录末尾的 `/` 与无后缀目录按同一个目标检查，目标忽略大小写去重以避免 Windows 别名冲突。
+Both `check` and `build` accept a directory argument (e.g. `node scripts/check.mjs candidates`); `check` also supports passing a single `.json` file path directly.
 
-生成器直接调用锁文件固定的 `@deepseek-ai/dsh-plugin-market-index@0.2.1-rc.2` 的 `parseMarketIndex`；不是自行模拟官方校验器。每个条目恰好一个 npm 版本。两个索引的名称和版本相同。
+The build never consumes scan results provided by submitters; it always re-downloads the tarball, verifies the npm SHA-512 (automatically retries up to 2 times on network jitter/429/5xx; packument limit 25 MiB), reads the actual `package.json` and files inside the package, and then queries npm security advisories; it does not execute scripts inside the package or extract to a host path. The generator directly calls `parseMarketIndex` from the lockfile-pinned `@deepseek-ai/dsh-plugin-market-index@0.2.1-rc.2` to validate output.
 
-## 检查规则与边界
+---
 
-阻止：精确版本不存在；许可不在 SPDX 的 OSI 清单中；超过 50 MiB 压缩或展开体积；包身份、SHA-512 或 DSH bundle patch 不一致；格式 1 无效；npm 公告中该版本命中 high/critical；提交 `tier`；检查必需的网络查询失败。`OR` 许可只需一个可选 OSI 分支，`AND` 需要全部 OSI；带 exception 的复杂表达式保守拒绝，维护者可扩展规则。
+## Check Rules, Risk Flags, and Common Rejection Troubleshooting
 
-放行并标记：安装生命周期脚本 / 原生二进制（high），子进程 / 文件写入 / 大型压缩混淆源码（medium），网络 / 未声明并静态通过原生协议（low）。风险等级取最高值。每项记录最多 12 个实际文件路径供定位。工作区路径依赖运行时，文字扫描无法证明写入始终在工作区内，遇到文件写 API 会保守标记 `filesystem`，因此可能误报。
+### Common Rejection Error Codes
 
-**自动检查发现的特征，不代表插件有恶意。** 这是可复现的启发式扫描，不是沙箱、签名认证或恶意代码证明。动态导入、拼接、间接调用可能漏检。npm bulk advisory 只查询当前发布包的精确版本，**不解析依赖树，不声称依赖也已审核**。依赖可在安装时解析成不同版本，宿主仍应实施自己的锁定和安全策略。查询失败会拒绝本次构建，保留已发布版本。
+| Error Code / Symptom | Common Cause | Troubleshooting and Fix |
+|---|---|---|
+| `filename-mismatch` | Filename does not match `name` | For non-scoped, use `<name>.json`; for scoped, replace `/` with `__` (`@scope__name.json`) |
+| `schema:*` | Missing required fields, language keys not lowercase, category/tag not in the enum, or exceeding the count limit | Refer to the field table and 10-category / 18-tag tables; use `zh` / `en` for language keys, not `zh-CN` |
+| `version-not-exact` | `version` uses `^1.0.0`, `latest`, or non-standard SemVer | Change to the exact version number on npm (e.g. `1.0.0`) |
+| `version-not-found` | npm has not synced yet or the package is private | Use `npm view <name>@<version> dist.integrity` to confirm it is publicly published |
+| `license-not-osi` | `package.json` lacks `license`, is not an OSI license, or has an exception expression | Use an SPDX OSI open-source license such as MIT / Apache-2.0 and republish |
+| `not-dsh-bundle` | Missing `dsh.bundle.patch` or the patch file it points to is not in the tarball | Check `dsh.bundle.patch` in `package.json` (string or non-empty ordered array) and the `files` packaging list |
+| `package-too-large` | Tarball compressed or unpacked size exceeds 50 MiB, or packument exceeds 25 MiB | Exclude irrelevant large files/build caches and republish |
+| `tier-forbidden` | `tier` is filled in the entry JSON | Remove `tier` and all review fields |
+| `high-advisory` | The exact version hits `high` / `critical` in npm security advisories | Upgrade to a fixed version and resubmit |
+| `unsafe-tarball` / `integrity-mismatch` | The archive contains symlinks, path traversal, case conflicts, or a SHA-512 mismatch | Repack using standard `npm pack` / `npm publish` |
+| Allowed but marked `not-adapted` | No valid `package.json.dshGo` (v1) declared, or only empty `contributes` declared with no implementation | Fill in valid slots or `dsh-go/view` / `dsh-go/media` according to the "Native Adaptation Declaration" below |
 
-`integrity` 证明扫描的是 npm 当时给出的这份 tarball；不证明作者身份或后续宿主实际安装字节。当前 DSH `pluginManager.installBundle` 不接收 expected integrity，也不返回实际安装 tarball hash，App 只能做安装前的注册表比对，不能声称端到端完整性强制成立。
+### Risk Flag Boundaries
 
-## 鸿蒙兼容性（静态）
+- **Allowed and flagged**: install lifecycle scripts / native binaries (`high`), child processes / file writes / large compressed obfuscated source (`medium`), network / undeclared but statically passing native protocols (`low`). The risk level is the highest value, and up to 12 file paths per item are recorded in `audit.json`.
+- **Heuristic scan statement**: **Features found by automated checks do not mean the plugin is malicious**; conversely, dynamic imports/indirect calls may be missed, and npm bulk advisory only queries that exact package version, **without resolving the dependency tree**. `integrity` proves the tarball hash npm gave at scan time; actual installation by the host is still subject to the current engine's installation interface.
 
-可信检查器现在从实际包字节生成 `platforms.ohos`：`dsh-go.json` 中位于每个插件条目，格式 1 索引中位于 `metadata.platforms.ohos`。作者的 `plugins/*.json` 仍不接受该字段。报告区分原生模块、子进程、Wasm、命令入口和安装脚本，保留文件哈希与源码位置；没有执行插件或脚本。
+---
 
-`usable / partial / unavailable` 对应「可用 / 部分可用 / 不可用」，仅表示已扫描范围的静态判断。未扫描的必需依赖会使结果为 `partial`；该标签不保证存在可运行的功能子集。所有结果均标记 `deviceValidated: false`。鸿蒙应用内安装插件包的能力仍不可用，不因此字段变更；现有 App 读者会忽略新元数据，本补丁不改变界面或安装授权。
+## Native Adaptation Declaration and HarmonyOS Static Compatibility
 
-单包、锁定安装树、固定市场快照与版本/完整性绑定的数据补丁命令，见 [鸿蒙扫描说明](docs/ohos-compatibility.md)。`platforms/ohos-2026-11-02.json` 是一次精确版本快照的数据补充，不作为以后版本的兼容性承诺，也不替代每次发布的在线安全检查。
+### Native Adaptation Declaration (`package.json.dshGo`)
 
-## 原生适配声明
-
-复用 DSH Go 已有 `package.json.dshGo` 协议 v1，不引入另一套清单：
+Reuse KH Go's existing protocol v1 (Schema see `vendor/native-schema/`):
 
 ```json
-{"dshGo":{"v":1,"minApp":"1.0.3","contributes":{}}}
+{ "dshGo": { "v": 1, "minApp": "1.0.3", "contributes": {} } }
 ```
 
-实际最小 App 版本由作者按功能确定。检查器通过 SDK manifest JSON Schema 后，还需要有实际贡献插槽，或源码包含 `dsh-go/view` / `dsh-go/media`。只有空声明没有实现时仍为 `not-adapted`。features 从这些特征生成；`minApp` 从有效清单传递。静态通过并不等于已在 App 运行验证。SDK schema 快照与来源见 `vendor/native-schema/README.md`。
+After the checker passes the SDK manifest JSON Schema, it requires at least one valid contribution slot (supports `composer.actions`, `message.actions`, `composer.strip`, `panels`, `composer.tools`, `session.actions`, `turn.note`, with globally unique `id` across slots), or the source contains `dsh-go/view` / `dsh-go/media`. Declaring only empty `contributes: {}` with no implementation is still marked `not-adapted`.
 
-## 维护与发布准备
+### HarmonyOS Compatibility (Static)
 
-公开目录仓库为 [ccch1mneyyy/dsh-go-market](https://github.com/ccch1mneyyy/dsh-go-market)，Pages 地址为 https://ccch1mneyyy.github.io/dsh-go-market/ 。本目录保存对应的维护源码；独立仓库以本目录内容作为根目录，`.github` 位于根目录。
+The checker generates `platforms.ohos` from actual package bytes and writes it into each plugin entry in `dsh-go.json` as well as `metadata.platforms.ohos` in the Format 1 index (authors' `plugins/*.json` does not accept self-filled values for this field). The report statically screens native modules, child processes, Wasm, command entry points, and install scripts; results are classified as `usable` / `partial` / `unavailable` (all marked `deviceValidated: false`) and do not represent proof of real-device operation. See [HarmonyOS scan notes](docs/ohos-compatibility.md) for details.
 
-部署配置与维护要求：
+---
 
-- 创建 `ccch1mneyyy/dsh-go-market`，默认分支 main，允许 GitHub Actions 创建 PR，并启用 auto-merge 和 squash。
-- 为 main 配置严格分支保护：要求最新 base 和 `market/catalog` 状态；其他必须通过的检查也加入 required checks。按 GitHub Actions 来源约束此状态，避免其他写入者伪造。工作流检测缺少这条保护会拒绝自动合并，不会自行降低保护。
-- 在 Pages 设置选择 GitHub Actions 发布。`publish.yml` 只给部署作业 `pages:write` 和 `id-token:write`；无需 Cloudflare 密钥。
-- 单条插件 PR 用 `pull_request_target` 跑 **可信 base** 的代码，固定 base/head SHA 比较变更，再沿该 head 的 commit → tree → blob 读取唯一 JSON，验证它是普通文件；拒绝符号链接和子模块，绝不 checkout / 执行 PR 脚本。成功状态写在实际 PR head SHA 上；自动合并再次核对 SHA。其他维护变更不走自动合并，需要维护者审查与单独验证。
-- 每日 `watch.yml` 为通过扫描的新版创建只改一个条目的 PR，并显式调用 `workflow_dispatch` 复用完整检查。GitHub 的 GITHUB_TOKEN 不会递归触发普通 PR/push 事件；发布工作流另有每十分钟定时补偿（GitHub 排程可能延迟），手动 dispatch 也可立即发布。相关行为见 [GitHub 官方事件文档](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)。
-- Worker 默认上游是 `https://ccch1mneyyy.github.io/dsh-go-market/`；可用 `MARKET_SOURCE_URL` 改为另一个 HTTPS 发布根地址。复用已有 QUOTA KV 存整组成功副本，不设过期，十分钟刷新；上游失败继续返回旧副本并带 `X-Market-Stale: true`，未有成功副本时返回 503。缓存不等于永久在线保证，KV 写入失败时仅当前 isolate 内存可保留新副本。
+## Maintenance and Publishing Architecture
 
-首批候选及不能上架的实际原因见 `candidates/README.md`。媒体包发布后再移入 plugins，不占用空包、不生成虚假的审核数据。
+- The default branch `main` has strict branch protection, auto-merge, and squash enabled, and requires the `market/catalog` status check from GitHub Actions. Because `GITHUB_TOKEN` cannot read repository branch protection rules, `check.yml` verifies that the repository allows auto-merge, the PR target is `main`, and the head has not changed; branch protection is continuously enforced by repository settings.
+- Single-plugin PRs run trusted base code via `pull_request_target`, read the only regular JSON blob by the fixed `base...head` SHA, and never checkout or execute PR code; maintenance PRs involving scripts/policies/multiple files do not use auto-merge and require maintainer review before merging.
+- Daily `watch.yml` scans `dist-tags.latest`, opens single-file upgrade PRs for new versions that pass checks, and dispatches `check.yml`.
+- Candidate entries not yet included are placed in `candidates/` and do not participate in official index generation; move them into `plugins/` after all check conditions are met.

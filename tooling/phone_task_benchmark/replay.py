@@ -127,7 +127,7 @@ def show(value):
     if value is None:
         return "—"
     if type(value) is bool:
-        return "是" if value else "否"
+        return "yes" if value else "no"
     return str(value).replace("|", "\\|").replace("\n", " ")
 
 
@@ -153,15 +153,15 @@ def write_tables(data, summary, out):
             values.update({field: (row["replay"] or {}).get(field) for field in replay_fields})
             writer.writerow(values)
     subset = summary["compiled_subset"]
-    lines = ["# read-plan 与技能回放：B 组实际结果", "",
-             "主模型每次2000 ms，快模型设置500 ms；时间来自设备夹具逻辑钟。固定24题全部保留。",
-             "第一遍为实际read-plan训练；第二遍重建设备、任务与时钟，只继承编译所得技能和实参。",
-             "字符为实际模型可见工具正文的UTF-16长度；主请求为脚本模型请求，非真实provider计数。",
-             "编译/保存脚本的宿主耗时未测且不在六段逻辑账中。没有把训练成本加到第二遍，也未测摊销次数。",
-             "宿主CPU/文件IO（含回放脚本查询）不推进逻辑钟；恢复策略至多一次公开读屏，不重试写操作。",
-             "‘回放成功’仅指首次脚本全程通过；‘最终目标’另外包含实际执行的恢复。未执行/未知为—，不是零。", "",
-             "失败行的已知时长是已执行尝试及恢复成本，不表示完成整题；提前停止训练的完整指标为空。", "",
-             "| 场景 | 编译状态/原因 | 主请求 read→replay | 字符 read→replay | ms read→replay | 回放成功 | 最终目标 | 偏离步（1起） | 恢复请求 |",
+    lines = ["# read-plan and skill replay: Group B actual results", "",
+             "Main model 2000 ms each, fast model set to 500 ms; times come from the device fixture's logical clock. All 24 fixed questions are retained.",
+             "The first pass is training for the actual read plan; the second pass rebuilds the device, task, and clock, inheriting only compiled skills and actual arguments.",
+             "Characters are the UTF-16 length of the actual model-visible tool body; the main request is a scripted model request, not a real provider count.",
+             "The host time for compiling/saving scripts was not measured and is not in the six-segment logic account. Training cost was not added to the second pass, and amortization counts were not measured.",
+             "Host CPU/file IO (including playback script queries) does not advance the logical clock; the recovery policy allows at most one public screen read and does not retry write operations.",
+             "'Replay succeeded' only means the first scripted run passed end to end; 'final goal' also includes recovery of actual execution. Not run/unknown is —, not zero.", "",
+             "The known duration on a failed row is the executed attempts plus recovery cost; it does not mean the whole problem was completed; full metrics for training stopped early are empty.", "",
+             "| Scenario | Compile status/reason | Main request read→replay | Characters read→replay | ms read→replay | Replay succeeded | Final target | Diverged step (1-based) | Recovery request |",
              "|---|---|---:|---:|---:|---|---|---:|---:|"]
     for key in CASES:
         row = rows[key]
@@ -174,30 +174,30 @@ def write_tables(data, summary, out):
         values += [replay.get(field) for field in
                    ("replay_succeeded", "goal_verified", "stopped_at", "recovery_main_model_calls")]
         lines.append("| " + " | ".join(show(value) for value in values) + " |")
-    lines += ["", "## 固定覆盖与可编译子集", "",
-              f"实际编出脚本 {len(summary['compiled_scenarios'])}/24；首次回放全程成功 {subset['uninterrupted_successes']}。",
-              "子集按本次真实编译结果列明，失败回放不从子集删除；其余题仍在上表。",
-              "子集场景：" + (", ".join(summary["compiled_scenarios"]) or "无") + "。", "",
-              "| 同一可编译子集 | 主请求 | 字符 | 逻辑ms | 全部目标通过 | 时间完整 |",
+    lines += ["", "## Fixed overrides and compilable subset", "",
+              f"Actually compiled {len(summary['compiled_scenarios'])}/24 scripts; first playback succeeded all the way through {subset['uninterrupted_successes']}.",
+              "The subset is listed according to the actual compilation results this time; failed replays are not removed from the subset. The remaining cases are still in the table above.",
+              "Subset scenario:" + (", ".join(summary["compiled_scenarios"]) or "none") + "。", "",
+              "| Same compilable subset | main request | characters | logic ms | all targets passed | time complete |",
               "|---|---:|---:|---:|---|---|"]
     for route in ("read_plan", "replay"):
         value = subset[route]
         lines.append("| " + " | ".join(show(item) for item in [route, value["main_model_calls"],
                      value["main_tool_output_chars"], value["elapsed_ms"], value["all_goals_passed"],
                      value["timing_complete"]]) + " |")
-    lines += ["", "子集总时长差（replay−read-plan）：" + show(subset["delta_elapsed_ms"]) +
-              " ms。只有两边全部原目标通过且账本完整才报告差值；不将子集收益外推到全部24题。", "",
-              "## 每题六段账", "",
-              "最后一列为未分配；已知各段之和核对实际elapsed_ms。—保留未执行或未知。", "",
-              "| 场景/路线 | 主模型 | 快模型 | 读屏 | 派发 | 设备等待 | 人工等待 | 未分配 |",
+    lines += ["", "Subset total duration difference (replay−read-plan):" + show(subset["delta_elapsed_ms"]) +
+              " ms. Report a difference only when all original targets pass on both sides and the ledger is complete; do not extrapolate subset gains to all 24 problems.", "",
+              "## Six entries per question", "",
+              "The last column is unallocated; the sum of known segments is checked against actual elapsed_ms. — Keeps unexecuted or unknown.", "",
+              "| Scenario/route | Main model | Fast model | Screen reading | Dispatch | Device wait | Human wait | Unassigned |",
               "|---|---:|---:|---:|---:|---:|---:|---:|"]
     for key in CASES:
         for route in ("read_plan", "replay"):
             metrics = rows[key][route] or {}
             phases = metrics.get("time_accounting_ms") or {}
             lines.append("| " + " | ".join([key + "/" + route, *[show(phases.get(p)) for p in PHASES]]) + " |")
-    lines += ["", "原始训练请求、编译结果、首次回放及恢复结果见native-result.json；命令、来源与运行时另存。",
-              "设备、真实provider、Flutter codec均未在本实验执行；这不是端到端真机延迟。", ""]
+    lines += ["", "See native-result.json for the original training request, compile results, first replay, and recovery results; commands, provenance, and runtime are saved separately.",
+              "The device, real provider, and Flutter codec were not run in this experiment; this is not end-to-end real-device latency.", ""]
     (out / "summary.md").write_text("\n".join(lines), encoding="utf-8")
 
 

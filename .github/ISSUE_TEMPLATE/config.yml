@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: 先翻一眼 README
+  - name: Take a quick look at the README first
     url: https://github.com/ccch1mneyyy/dsh-Go#readme
-    about: 安装、本机引擎、手机操控、远程主机这几块，README 和 docs/architecture.md 里基本都有
+    about: Installation, the local engine, phone control and remote hosts are basically all covered in the README and docs/architecture.md

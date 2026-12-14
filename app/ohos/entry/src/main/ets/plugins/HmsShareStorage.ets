@@ -1,4 +1,4 @@
-// UNCOMPILED_HMS / 未在真机核实。文件操作仅使用公开 OH API；Linux 测试使用真实文件与原生 opener。
+// Share file staging uses public OH file APIs only (tested on Linux with real files and native opener).
 import fs from '@ohos.file.fs';
 import common from '@ohos.app.ability.common';
 import { BusinessError } from '@ohos.base';
@@ -29,7 +29,7 @@ export class HmsShareStorage {
     try { await fs.mkdir(path); }
     catch (error) { if ((error as BusinessError).code !== 13900015) throw error as Error; }
     const stat = await fs.lstat(path);
-    if (!stat.isDirectory() || stat.isSymbolicLink()) throw new ShareError('failed', '分享暂存目录不可用。');
+    if (!stat.isDirectory() || stat.isSymbolicLink()) throw new ShareError('failed', 'The share staging directory is unavailable.');
   }
 
   async create(outgoing: boolean): Promise<ShareBatch> {
@@ -37,7 +37,7 @@ export class HmsShareStorage {
     await this.directory(root);
     const batch = new ShareBatch(await fs.mkdtemp(root + '/slot-XXXXXX'));
     HmsShareStorage.protectedSlots.add(batch.directory);
-    // 当前批与尚未交付的接收批不回收。旧完成批保留 4 个；不根据事件顺序推断接收方读完。
+    // The current batch and undelivered receive batches are not reclaimed. Keep 4 old completed batches; do not infer from event order that the receiver has finished reading.
     await this.prune(root);
     return batch;
   }
@@ -63,19 +63,19 @@ export class HmsShareStorage {
         }
         if ((await fs.listFile(value.path)).length === 0) await fs.rmdir(value.path);
       }
-    } catch (_error) { /* 不因旧缓存清理失败丢弃本次分享。 */ }
+    } catch (_error) { /* Don't discard this share because old cache cleanup failed. */ }
   }
 
   async discard(batch: ShareBatch): Promise<void> {
     try {
       for (const path of batch.paths) {
-        try { await fs.unlink(path); } catch (_error) { /* 缓存也可能被 OS 清除。 */ }
+        try { await fs.unlink(path); } catch (_error) { /* The cache may also be cleared by the OS. */ }
       }
       const stat = await fs.lstat(batch.directory);
       if (stat.isDirectory() && !stat.isSymbolicLink() && (await fs.listFile(batch.directory)).length === 0) {
         await fs.rmdir(batch.directory);
       }
-    } catch (_error) { /* 留给下一次有界清理。 */ }
+    } catch (_error) { /* Left for the next bounded cleanup. */ }
     finally { this.release(batch); }
   }
 
@@ -89,16 +89,16 @@ export class HmsShareStorage {
         return host.openUserFile(root, path.substring(root.length + 1));
       }
     }
-    throw new ShareError('outside_workspace', '请先把文件保存到本机工作区或应用缓存后分享。');
+    throw new ShareError('outside_workspace', 'Save the file to the local workspace or app cache before sharing.');
   }
 
   async copy(input: number, batch: ShareBatch, name: string, limit: number, active: () => void): Promise<number> {
     active();
     const before = await fs.stat(input);
     if (!before.isFile() || !Number.isSafeInteger(before.size) || before.size < 0) {
-      throw new ShareError('unreadable', '这个项目不是可读取的普通文件。');
+      throw new ShareError('unreadable', 'This item is not a readable regular file.');
     }
-    if (before.size > limit) throw new ShareError('too_large', '文件超过本次分享的大小限制。');
+    if (before.size > limit) throw new ShareError('too_large', 'The file exceeds the size limit for this share.');
     const target = batch.directory + '/' + batch.paths.length.toString() + '-' + safeShareName(name);
     batch.paths.push(target);
     let complete = false;
@@ -112,26 +112,26 @@ export class HmsShareStorage {
           active();
           const count = await fs.read(input, buffer, { offset: offset, length: Math.min(buffer.byteLength, before.size - offset) });
           if (!Number.isInteger(count) || count < 1 || count > Math.min(buffer.byteLength, before.size - offset)) {
-            throw new ShareError('unreadable', '文件在读取期间发生变化。');
+            throw new ShareError('unreadable', 'The file changed while it was being read.');
           }
           let written = 0;
           while (written < count) {
             active();
             const n = await fs.write(output.fd, buffer.slice(written, count), { offset: offset + written });
-            if (!Number.isInteger(n) || n < 1 || n > count - written) throw new ShareError('failed', '分享文件写入未完成。');
+            if (!Number.isInteger(n) || n < 1 || n > count - written) throw new ShareError('failed', 'Writing the shared file didn't finish.');
             written += n;
           }
           offset += count;
         }
         active();
-        if ((await fs.stat(input)).size !== before.size) throw new ShareError('unreadable', '文件在读取期间发生变化。');
+        if ((await fs.stat(input)).size !== before.size) throw new ShareError('unreadable', 'The file changed while it was being read.');
         await fs.fsync(output.fd);
         active();
         complete = true;
         return before.size;
       } finally { await fs.close(output); }
     } finally {
-      if (!complete) { try { await fs.unlink(target); } catch (_error) { /* 保留到批清理。 */ } }
+      if (!complete) { try { await fs.unlink(target); } catch (_error) { /* Keep until batch cleanup. */ } }
     }
   }
 

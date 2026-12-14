@@ -1,5 +1,5 @@
 // What her full-mode conversation is waiting on the person for, answered right
-// here in 伙伴小屋: an approval for something she wants to do, or a question she
+// here in Companion Cottage: an approval for something she wants to do, or a question she
 // asked with the ask tool. The cards are the main chat's own (the same buttons,
 // the same risk confirmation, the same answers sent back), drawn on her deep
 // glass so they belong to the room instead of sending the person elsewhere.
@@ -17,7 +17,7 @@ import '../chat/widgets/approval_card.dart';
 import '../chat/widgets/question_card.dart';
 import '../theme/motion.dart';
 import '../theme/surfaces.dart';
-import 'companion_chrome.dart';
+import 'companion_backdrop.dart' show companionCardGlass;
 
 /// The room captures the original pending approval, never its successor card.
 typedef CompanionApprovalTarget = ({String eventId, String? callId, bool Function() isCurrent});
@@ -204,7 +204,7 @@ class CompanionDeepCards extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final surfaces = DshSurfaces.of(context);
-    final deep = companionDeepGlass(context);
+    final deep = companionCardGlass(context);
     return Theme(
       data: theme.copyWith(
         extensions: [

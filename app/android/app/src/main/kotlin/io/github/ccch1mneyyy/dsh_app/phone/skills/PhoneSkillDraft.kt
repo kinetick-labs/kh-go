@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
-
-import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
+package io.github.ccch1mVerify {{check_.pSendveckxteletebmitncelarchonfirmsTapped somewhere on the screenHomes Back the app specified by the userecentsOpen notification shade, do not judge task completion solely by the tool returning normal. History only shows the request was handed to the driver/system and returned as accepted;nd screeneyyy.dshMain screenpp.phone.PhoneScreen
 
 /** Explicit local rendering only. No model, filesystem, logger or automatic invocation. */
 object PhoneSkillDraft {

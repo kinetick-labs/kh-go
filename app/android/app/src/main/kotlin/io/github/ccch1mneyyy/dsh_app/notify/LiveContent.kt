@@ -7,7 +7,7 @@ package io.github.ccch1mneyyy.dsh_app.notify
  *
  * Two sources: phone control (native, [LiveActivity] builds it) and the agent's runs (reduced in
  * Dart, `lib/notify/live_activity.dart`, from the same signals as the pet). Phone control wins:
- * DSH driving the phone is what the person must be able to see and stop.
+ * KH Go driving the phone is what the person must be able to see and stop.
  */
 data class LiveContent(
     val kind: Kind,
@@ -31,7 +31,7 @@ data class LiveContent(
     val phoneTaskId: Long? = null,
     /** Phone control: paused, so its key says 继续. */
     val phonePaused: Boolean = false,
-    /** Phone control: the app whose icon goes with it (the island shows it), once there is one; null: the pet or DSH's own. */
+    /** Phone control: the app whose icon goes with it (the island shows it), once there is one; null: the pet or KH Go's own. */
     val iconApp: String? = null,
 ) {
     enum class Kind(val wire: String) {

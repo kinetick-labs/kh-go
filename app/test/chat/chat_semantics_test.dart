@@ -52,10 +52,10 @@ const _other = FileChange(path: 'b.dart', created: false, added: 2, removed: 0, 
 
 void main() {
   setUpAll(loadTestFonts);
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   for (final (locale, text) in [
-    (AppLocale.zhCN, '早上好\n请帮我看看'),
+    (AppLocale.en, 'Good morning\nPlease take a look for me'),
     (AppLocale.en, 'Good morning\nPlease help me'),
   ]) {
     testWidgets('$locale: user message semantics have no speaker prefix', (tester) async {
@@ -83,7 +83,7 @@ void main() {
         testApp(
           Scaffold(
             body: UserBubble(
-              text: '早上好',
+              text: 'Good morning',
               attachments: SentAttachments.pending([
                 DraftAttachment.sniff('photo.png', tinyPng),
                 DraftAttachment(name: 'notes.txt', bytes: Uint8List.fromList([65])),
@@ -94,10 +94,10 @@ void main() {
       );
       await pumpFrames(tester);
 
-      final message = tester.getSemantics(find.bySemanticsLabel('早上好'));
-      expect(message.getSemanticsData().label, '早上好');
+      final message = tester.getSemantics(find.bySemanticsLabel('Good morning'));
+      expect(message.getSemanticsData().label, 'Good morning');
       expect(message.getSemanticsData().hasAction(SemanticsAction.longPress), isTrue);
-      final image = tester.getSemantics(find.bySemanticsLabel('图片'));
+      final image = tester.getSemantics(find.bySemanticsLabel('Image'));
       expect(image.id, isNot(message.id));
       expect(image.flagsCollection.isImage, isTrue);
       expect(image.flagsCollection.isButton, isTrue);
@@ -126,7 +126,7 @@ void main() {
       const CodeBlock(code: 'answer', replyActions: true),
       const SecretText('sk-0123456789abcdef0123456789abcdef', style: TextStyle(fontSize: 14), interactive: true),
       ContextRing(fraction: 0.4, onTap: () {}),
-      ChatCardFooter(label: '展开卡片', onTap: () {}),
+      ChatCardFooter(label: 'Expand card', onTap: () {}),
       TurnFootnote(trace: _trace, onTap: () {}),
       SpanTile(span: _spans.first, trace: _trace, total: const Duration(seconds: 1), now: _time, onTap: () {}),
       TrajectoryList(
@@ -168,17 +168,17 @@ void main() {
         Scaffold(
           body: Column(
             children: [
-              const UserBubble(text: '我的问题'),
-              AssistantMessage(item: assistant(2, '## 步骤\n\n回答')),
+              const UserBubble(text: 'My question'),
+              AssistantMessage(item: assistant(2, '## Steps\n\nAnswer')),
             ],
           ),
         ),
       ),
     );
-    final user = tester.getSemantics(find.bySemanticsLabel('我的问题'));
-    expect(user.getSemanticsData().label, '我的问题');
+    final user = tester.getSemantics(find.bySemanticsLabel('My question'));
+    expect(user.getSemanticsData().label, 'My question');
     expect(user.flagsCollection.isHeader, isTrue);
-    final heading = tester.getSemantics(find.bySemanticsLabel('步骤'));
+    final heading = tester.getSemantics(find.bySemanticsLabel('Step'));
     expect(heading.flagsCollection.isHeader, isTrue);
     final root = find.descendant(
       of: find.byType(AssistantMessage),

@@ -276,12 +276,12 @@ void main() {
         return true;
       });
     addTearDown(state.dispose);
-    state.edit(first, '中' * 1500);
-    state.edit(second, '文' * 1500);
+    state.edit(first, 'Middle' * 1500);
+    state.edit(second, 'Text' * 1500);
     expect(await state.submit(form([first, second])), isFalse);
     expect(calls, 0);
     expect(state.formErrors['view'], isNotNull);
-    expect(state.value(first), '中' * 1500);
+    expect(state.value(first), 'Middle' * 1500);
   });
 
   testWidgets('null draft, copy-on-write and disposal preserve boundaries', (tester) async {

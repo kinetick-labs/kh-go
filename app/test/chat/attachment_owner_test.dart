@@ -134,11 +134,11 @@ class _Rig {
   }
 
   Future<void> menu(WidgetTester tester) async {
-    await tester.tap(find.bySemanticsLabel('添加图片或文件'));
+    await tester.tap(find.bySemanticsLabel('Add image or file'));
     await pumpFrames(tester);
   }
 
-  Future<void> choose(WidgetTester tester, [String source = '文件']) async {
+  Future<void> choose(WidgetTester tester, [String source = 'File']) async {
     await menu(tester);
     await tester.tap(find.text(source));
     await pumpFrames(tester);
@@ -209,10 +209,10 @@ void main() {
       expect(container.read(currentSessionProvider), isNull);
       expect(container.read(activeHostProvider), HostRef.local);
       expect(identical(container.read(activeConnectionProvider).value!.client, connection.client), isTrue);
-      await tester.tap(find.bySemanticsLabel('添加图片或文件'));
+      await tester.tap(find.bySemanticsLabel('Add image or file'));
       await pumpFrames(tester);
       if (stage != 'menu') {
-        await tester.tap(find.text('文件'));
+        await tester.tap(find.text('File'));
         await pumpFrames(tester);
         expect(picker.calls, ['files']);
       }
@@ -221,7 +221,7 @@ void main() {
       host.select(HostRef.local);
       expect(container.read(currentSessionProvider), isNull);
       if (stage == 'menu') {
-        await tester.tap(find.text('文件'));
+        await tester.tap(find.text('File'));
         await pumpFrames(tester);
         expect(picker.calls, isEmpty);
       } else if (stage == 'failure') {
@@ -317,7 +317,7 @@ void main() {
     await started;
     final result = Completer<bool>();
     rig.ui.controllers['A']!.sendResult = result.future;
-    await tester.enterText(find.byType(TextField), '没发出去的那句');
+    await tester.enterText(find.byType(TextField), 'The sentence that was not sent');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await tester.pump();
@@ -329,7 +329,7 @@ void main() {
     expect(rig.first.client.mux.generation!.number, 2);
     result.complete(false);
     await pumpFrames(tester);
-    expect(composer(), '没发出去的那句');
+    expect(composer(), 'The sentence that was not sent');
   });
 
   testWidgets('null to ready to null cannot hide a mux generation change', (tester) async {
@@ -359,7 +359,7 @@ void main() {
     await rig.pump(tester);
     await rig.menu(tester);
     await rig.session(tester, 'B');
-    await tester.tap(find.text('文件'));
+    await tester.tap(find.text('File'));
     await pumpFrames(tester);
     expect(rig.picker.calls, isEmpty);
   });
@@ -379,7 +379,7 @@ void main() {
     });
   }
 
-  for (final source in ['文件', '相册', '拍照']) {
+  for (final source in ['File', 'Gallery', 'Take photo']) {
     testWidgets('the current $source selection still reaches the current draft', (tester) async {
       final rig = _Rig();
       await rig.pump(tester);

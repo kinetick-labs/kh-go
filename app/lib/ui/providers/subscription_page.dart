@@ -1,6 +1,6 @@
-// 订阅详情 (a detail page): who is signed in, the models the subscription brings
-// (its catalog group), 「退出登录」. 「暂无模型」 only when the catalog was read and
-// lists none for it; a failed read is an error with 「重试」, no connection is
+// Subscription details (a detail page): who is signed in, the models the subscription brings
+// (its catalog group),  "Log out".  "No models"  only when the catalog was read and
+// lists none for it; a failed read is an error with "Retry", no connection is
 // the offline message.
 
 import 'package:dsh_client/dsh_client.dart';
@@ -104,7 +104,7 @@ class _SubscriptionPageState extends ConsumerState<SubscriptionPage> {
         : FeatureMessage.error(title: title, error: error, onRetry: retry);
   }
 
-  /// 「上下文长度」: one model's override of the catalog's figure.
+  ///  "Context length": one model's override of the catalog's figure.
   void _openContext(ModelInfo model, ModelOverride? current) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -142,6 +142,14 @@ class _SubscriptionPageState extends ConsumerState<SubscriptionPage> {
     // that doesn't show it has no models. (Other providers' failures don't
     // count against this one.)
     final failed = catalog.hasError || (catalog.value?.failures.any((f) => f.provider == wire) ?? false);
+    if (_official &&
+        signedIn &&
+        status?.planEnabled == true &&
+        models.isEmpty &&
+        catalog.value != null &&
+        officialCatalogUnavailable(catalog.value!)) {
+      models.addAll(ref.watch(previousOfficialModelsProvider));
+    }
     final account = status?.account?.trim();
     const gap = SizedBox(height: 24);
     final modelsTitle = models.isEmpty ? l10n.engineModelTitle : l10n.engineProviderModelCount(models.length);
@@ -215,6 +223,7 @@ class _SubscriptionPageState extends ConsumerState<SubscriptionPage> {
                         showContext: profile != null,
                         onTap: profile == null ? null : () => _openContext(model, profile.modelOverrides[model.id]),
                       ),
+                  if (_official && failed && models.isNotEmpty && !catalog.isLoading) _modelsFailed(catalog.error),
                 ],
               ),
             gap,
@@ -233,8 +242,8 @@ class _SubscriptionPageState extends ConsumerState<SubscriptionPage> {
   }
 }
 
-/// 订阅模型的一行：名字 + 渠道模型 id，右侧是它生效的上下文长度（有覆盖时
-/// 是覆盖值，没有时写「默认」= 跟随目录）。点开可改。
+/// A subscription model row: name + channel model id; on the right is the context length in effect (when overridden,
+/// Is an override value; when absent, write "Default" = follow directory). Tap to edit.
 class _ModelRow extends StatelessWidget {
   const _ModelRow({required this.model, required this.modelOverride, required this.showContext, required this.onTap});
 
@@ -244,7 +253,7 @@ class _ModelRow extends StatelessWidget {
   final ModelOverride? modelOverride;
 
   /// Whether the route profile is known: only then can the row say which
-  /// context length is in effect (「默认」 or the override).
+  /// context length is in effect ( "default"  or the override).
   final bool showContext;
   final VoidCallback? onTap;
 

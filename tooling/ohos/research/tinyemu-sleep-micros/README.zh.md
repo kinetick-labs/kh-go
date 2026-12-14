@@ -1,37 +1,36 @@
-# 1217：embedded RISC-V 最后等待边界的微秒精度
+# 1217: Microsecond precision for the final wait boundary in embedded RISC-V
 
-本补丁以 a836880 为基底，**包括 1208 v2 的 0018 unsigned CLINT 前置补丁及原门**。
-新增 0019 只修改 TinyEMU 的 `machine.h`、`riscv_machine.c`、`temu.c`，不扩大等待上限。
-不应把这些文件的整份后像覆盖到另有 0017 RAM 退休的树；应按顺序应用补丁，保留已有改动。
+This patch is based on a836880 and **includes 1208 v2's 0018 unsigned CLINT prerequisite patch and the original gate**.
+New 0019 only modifies TinyEMU's `machine.h`, `riscv_machine.c`, and `temu.c`, and does not increase the wait upper bound.
+Do not copy the whole post-patch images of these files over a tree that also has 0017 RAM retirement; apply the patches in order and preserve existing changes.
 
-## 原因与行为
+## Rationale and behavior
 
-RTC 为 10 MHz，旧 `remaining / 10000` 把仍在未来的不足 1 ms 截止时间取成 0。
-1215 的固定真实 Linux 观测已捕获 WFI、mip=0、timecmp>now 的此类忙转；本门另以明确时钟夹具
-重现 8889 ticks → 0 µs 的真实 `virt_machine_run` 反例。0019 在 embedded RISC-V 最后一次
-select 预算计算用 `remaining / 10`，该例变成 888 µs，仍为下取整。
+RTC is 10 MHz, and the old `remaining / 10000` turned a sub-1 ms deadline still in the future into 0.
+The fixed real Linux observations from 1215 have already captured this kind of busy spin with WFI, mip=0, and timecmp>now; this gate additionally uses an explicit clock fixture to
+reproduce a real `virt_machine_run` counterexample of 8889 ticks → 0 µs. In the final
+select budget calculation for embedded RISC-V, 0019 uses `remaining / 10`; in this example it becomes 888 µs, still rounded down.
 
-只有 `TEMU_EMBED` 且实际 `m->vmc == &riscv_machine_class` 才走新分支：先给 slirp/fs
-原单位的 10 ms 预算，待它们填写 fd 集合、缩小预算之后，再以微秒精度按 CPU 截止时间截断。
-不能先把 CPU 预算取成毫秒 0，再与微秒值求最小值。最终 timeval 用 `/1000000` 与 `%1000000`。
-既有 10 ms 最大请求保留；不是宿主线程墙钟返回、stop/join 或客体中断响应的硬时限。
-请求精度提高也不表示实际定时语义完全不变：旧尾段忙等可以更贴近截止点，阻塞 select 则可能
-受宿主调度晚醒影响。CPU 收益须与实际 timer lateness 一起审视，不能只报告忙转减少。
-不足 1 µs 仍可以取成 0，已到期和非 WFI 也保持零等待，因此不以“所有零 select 消失”为目标。
+Only when `TEMU_EMBED` is set and `m->vmc == &riscv_machine_class` actually holds does it take the new branch: first give slirp/fs
+the 10 ms budget in the original units, and after they fill the fd set and shrink the budget, truncate to the CPU deadline with microsecond precision.
+Do not first reduce the CPU budget to 0 ms and then take the minimum with the microsecond value. The final timeval uses `/1000000` and `%1000000`.
+The existing 10 ms maximum request is retained; it is not a hard time limit for host thread wall-clock return, stop/join, or guest interrupt response.
+Increased request precision does not mean actual timing semantics stay completely unchanged either: the old tail busy wait can get closer to the deadline, while blocking select may be
+affected by late wakeup from host scheduling. CPU gains must be reviewed together with actual timer lateness; do not report only a reduction in busy spinning.
+A value under 1 µs can still become 0; already-expired and non-WFI cases also remain zero-wait, so the goal is not "all zero selects disappear".
 
-共用的内部 helper 保留 0018 的 uint64 先比较：到期才置 MTIP，未来分支才计算差值，
-缩窄成 int 前先与正 cap 比较。已 pending 但被屏蔽的 MTIP 可以仍处于 WFI；此时不读 clock，
-保留传入 cap，不能不分情况强制零等待。旧毫秒 API、VirtMachineClass 布局保持不变。
-其他 class 仍先调原毫秒方法；jsemu.c 没有改动且继续使用该方法。没有改变 slirp timer、
-fs 网络逻辑、停止标志、fd 所有权、最大解释器批次或资源生命周期。
+The shared internal helper retains 0018's uint64 compare-first behavior: set MTIP only when expired, compute the difference only in the future branch, and
+compare against a positive cap before narrowing to int. An MTIP that is already pending but masked can still be in WFI; in this case do not read the clock and
+retain the passed-in cap; do not unconditionally force zero wait. The old millisecond API and VirtMachineClass layout remain unchanged.
+Other classes still call the original millisecond method first; jsemu.c is unchanged and continues to use that method. No changes to slirp timer,
+fs network logic, stop flag, fd ownership, maximum interpreter batch, or resource lifetime.
 
-固定上游没有 CONFIG_RISCV 宏：普通 Makefile 无条件编 RISC-V，CONFIG_X86EMU 是追加 PC；
-非 EMSCRIPTEN 的 machine.c 类表始终包含 RISC-V。产品 build.py 同样固定编 RISC-V，定义的是
-CONFIG_RISCV_MAX_XLEN=64。Makefile.js 使用 jsemu.c 而非 temu.c，不定义 TEMU_EMBED。
-因此没有添加会把当前产品分支错误关闭的 CONFIG_RISCV 守卫，也不为未提供的新构建组合扩展接口。
+The pinned upstream has no CONFIG_RISCV macro: the normal Makefile unconditionally compiles RISC-V, and CONFIG_X86EMU adds PC;
+the non-EMSCRIPTEN machine.c class table always includes RISC-V. The product build.py likewise always compiles RISC-V and defines
+CONFIG_RISCV_MAX_XLEN=64. Makefile.js uses jsemu.c rather than temu.c and does not define TEMU_EMBED.
+Therefore no CONFIG_RISCV guard was added that would incorrectly disable the current product branch, nor was the interface extended for new build combinations that are not provided.
 
-## 有限正式入口
-
+## Limited official entry point
 ```sh
 python3 -I -B tooling/ohos/research/tinyemu-sleep-micros/run.py \
   --source-archive /inputs/tinyemu-2019-12-21.tar.gz \
@@ -39,23 +38,23 @@ python3 -I -B tooling/ohos/research/tinyemu-sleep-micros/run.py \
   --cc /usr/bin/gcc --out /evidence/sleep-micros
 ```
 
-归档 SHA256 为 `be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555`；
-正式 run-gates 的 `tinyemu-sleep-micros` 默认新鲜编译，输出目录必须不存在。
-`--built-native --native-include` 仅给作者明确的复用/红对照，报告标明 reusedNative，不能冒充 fresh。
-没有为此准备或运行整套门矩阵。
+Archive SHA256 is `be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555`;
+the official run-gates `tinyemu-sleep-micros` compiles fresh by default, and the output directory must not exist.
+`--built-native --native-include` is only for the author's explicit reuse/red-control comparison; the report marks reusedNative and must not masquerade as fresh.
+No full gate matrix was prepared or run for this.
 
-`sleep-boundary.c` 包含既有 clock-cpu.c，使用实际 RV32/RV64 CPU 指令进入 WFI，真实 timer 状态
-和真实 `virt_machine_run`；clock/select/net 是显式夹具。在等待之后的解释器批次用 CPU class
-的副本仅替换 interp 方法，隔离本次等待边界，其余 CPU 方法保持真实，随后恢复原 class。
-这不证明真实系统按请求时间唤醒，也不是 slirp/9p 集成测试。
+`sleep-boundary.c` includes the existing clock-cpu.c, uses actual RV32/RV64 CPU instructions to enter WFI, real timer state,
+and real `virt_machine_run`; clock/select/net are explicit fixtures. For the interpreter batch after the wait, a copy of the CPU class
+replaces only the interp method to isolate this wait boundary, while the remaining CPU methods stay real, and then the original class is restored.
+This does not prove that a real system wakes at the requested time, nor is it a slirp/9p integration test.
 
-覆盖 52 项 µs/select/MTIP/fd/network 预算边界、旧毫秒 API 14 项、其他 class 分派 3 项、
-既有 clock 13 项、低字写 1 项、1208 unsigned 边界 14 项。另实际把 temu.c 和夹具编成非 embed
-版本，执行旧毫秒 API 14 项及其他 class 3 项，确保它不依赖 embedded-only µs 符号。
-没有执行 x86 客体或 Emscripten 浏览器；这些路径的结论限于共享接口/编译守卫的源级范围。
+Coverage includes 52 µs/select/MTIP/fd/network budget boundary cases, 14 old millisecond API cases, 3 other-class dispatch cases,
+13 existing clock cases, 1 low-word write case, and 14 1208 unsigned boundary cases. In addition, temu.c and the fixture were actually built as non-embed
+versions, and the 14 old millisecond API cases and 3 other-class cases were executed, ensuring it does not depend on embedded-only µs symbols.
+No x86 guest or Emscripten browser was executed; conclusions for these paths are limited to the source level of shared interfaces/compile guards.
 
-## 性能与设备界限
+## Performance and device boundaries
 
-修复前后真实 Linux 对照由独立测量包保存相同内核、fresh 原始盘、observer、完整命令和 SHA。
-宿主 VM 线程 CPU 数值包含测量环境影响，不能归给手机某个 CPU/PSS bucket；无设备收益百分比。
-本件没有扩大成 1211 长等待方案，slirp deadline/时钟回卷、可取消 waker 与 Worker 退出问题仍另列。
+The before/after real Linux comparison is preserved by an independent measurement package with the same kernel, fresh raw disk, observer, complete command, and SHA.
+Host VM thread CPU values include measurement environment effects and cannot be attributed to a particular CPU/PSS bucket on the phone; there is no device gain percentage.
+This work was not expanded into the 1211 long-wait scheme; slirp deadline/clock wraparound, cancellable waker, and Worker exit issues remain listed separately.

@@ -63,7 +63,7 @@
   "pluginsSettingsReadOnly": "This host’s settings are read-only",
   "pluginsImportLocal": "Import from local file",
   "pluginsImportLocalConfirm": "Package: {name} · Version: {version}\n\nCode runs in this phone’s local engine. Only install packages you trust.",
-  "pluginsImportLocalInvalid": "Choose a .tgz DSH plugin built with npm pack.",
+  "pluginsImportLocalInvalid": "Choose a .tgz KH Go plugin built with npm pack.",
   "pluginsImportLocalTooLarge": "Package too large: max 32 MB compressed, 128 MB unpacked.",
   "pluginsImportLocalReadFailed": "Couldn’t read or save the package. Pick the file again.",
   "pluginsImportLocalOnly": "Can only import to this phone",
@@ -89,11 +89,11 @@
   "pluginsGistReadFailed": "Couldn’t read Gist",
   "pluginsListReadFailed": "Couldn’t read the plugin list",
   "pluginsReadingPlugins": "Reading plugins…",
-  "pluginsDshOfficial": "DSH official",
+  "pluginsDshOfficial": "KH Go official",
   "pluginsOfficialToggleOnly": "Official components can only be toggled, and apply to all chats on this host",
   "pluginsOfficial": "Official",
   "pluginsNoThirdParty": "No third-party plugins yet",
-  "pluginsPluginsDescription": "Add tools, memory, and models to DSH",
+  "pluginsPluginsDescription": "Add tools, memory, and models to KH Go",
   "pluginsBrowseMarket": "Browse plugins",
   "pluginsLoading": "Loading",
   "pluginsIslandClosed": "Plugin interface closed",
@@ -104,14 +104,14 @@
   "pluginsMarketLoadFailed": "Couldn’t open the plugin directory",
   "pluginsMarketInvalid": "Invalid directory format",
   "pluginsAll": "All",
-  "pluginsMarketCount": "{count, plural, =1{1 plugin} other{{count} plugins}} · from dshfind",
+  "pluginsMarketCount": "{count, plural, =1{1 plugin} other{{count} plugins}} · from {source}",
   "pluginsHideWeb": "Hide Web plugins",
   "pluginsShowWebCount": "{count, plural, =1{Show 1 Web plugin} other{Show {count} Web plugins}}",
   "pluginsNoCategoryPlugins": "No plugins in this category",
   "pluginsNoSearchResults": "No results for “{query}”",
   "pluginsFailureDetails": "{title} · Tap to view",
   "pluginsFeatured": "Recommended",
-  "pluginsInstalledRemoteRestart": "Installed “{name}”. Restart DSH on {host} to apply.",
+  "pluginsInstalledRemoteRestart": "Installed “{name}”. Restart KH Go on {host} to apply.",
   "pluginsInstalledNamed": "Installed “{name}”",
   "pluginsInstallCancelled": "Installation cancelled",
   "pluginsInstallFailureNamed": "“{name}” {reason}",
@@ -120,7 +120,7 @@
   "pluginsRestartEngine": "Restart engine",
   "pluginsAllowBuildScripts": "Allow build scripts?",
   "pluginsBuildScriptPackages": "These packages run scripts during installation:",
-  "pluginsBuildScriptWarning": "Scripts run with DSH’s permissions on {host} and can read/write files or access the network.\n\nAllow only if you trust this plugin.",
+  "pluginsBuildScriptWarning": "Scripts run with KH Go’s permissions on {host} and can read/write files or access the network.\n\nAllow only if you trust this plugin.",
   "pluginsThisDevice": "This device",
   "pluginsAllowRetry": "Allow and retry",
   "pluginsUpdateNamed": "Update “{name}”?",
@@ -132,7 +132,7 @@
   "pluginsRestartNow": "Restart now",
   "pluginsUninstallFailed": "Couldn’t uninstall",
   "pluginsThatComputer": "That computer",
-  "pluginsCommandAfterInstall": "After installing, restart DSH on that computer, then refresh here",
+  "pluginsCommandAfterInstall": "After installing, restart KH Go on that computer, then refresh here",
   "pluginsError": "Error",
   "pluginsInventoryTitle": "Plugin inventory",
   "pluginsGlobalPlugins": "Global plugins",
@@ -164,9 +164,9 @@
   "pluginsCopyCommand": "Copy command",
   "pluginsCommandCopied": "Command copied",
   "pluginsMissingFiles": "Plugin files are missing. Reinstall to fix.",
-  "pluginsNotDshPlugin": "Not a DSH plugin, can’t load",
-  "pluginsIncompatible": "Incompatible with this DSH version, not loaded",
-  "pluginsRequiresDshVersion": "Requires DSH {requiredVersion}, currently {currentVersion}, not loaded",
+  "pluginsNotDshPlugin": "Not a KH Go plugin, can’t load",
+  "pluginsIncompatible": "Incompatible with this KH Go version, not loaded",
+  "pluginsRequiresDshVersion": "Requires KH Go {requiredVersion}, currently {currentVersion}, not loaded",
   "pluginsLoadFailure": "Couldn’t load: {reason}",
   "pluginsUnknownReason": "Unknown reason",
   "pluginsBundleProblem": "Problem: {reason}",
@@ -307,7 +307,7 @@
   "pluginsImportFailedCount": "{count, plural, =1{1 item failed} other{{count} items failed}}",
   "pluginsCouldNotInstall": "Couldn’t install",
   "pluginsEngineRestartToApply": "Restart the engine to apply",
-  "pluginsRemoteRestartToApply": "Restart DSH on {host} to apply",
+  "pluginsRemoteRestartToApply": "Restart KH Go on {host} to apply",
   "pluginsImportedCount": "{count, plural, =1{Imported 1 item} other{Imported {count} items}}",
   "pluginsLocalPluginUnshareable": "Locally installed plugins can’t be shared",
   "pluginsSharePlugin": "Share plugin",
@@ -341,18 +341,18 @@
   "pluginsUpdateCurrentWarning": "Uninstalls the current version before installing {to}.\n\nIf it fails, the plugin will be removed and must be reinstalled.",
   "pluginsUpdateVersionWarning": "Uninstalls {from} before installing {to}.\n\nIf it fails, the plugin will be removed and must be reinstalled.",
   "pluginsUninstalledRestartLocal": "Uninstalled “{title}”. Restart the engine to finish removing it.",
-  "pluginsUninstalledRestartRemote": "Uninstalled “{title}”. Restart DSH on {host} to finish removing it.",
+  "pluginsUninstalledRestartRemote": "Uninstalled “{title}”. Restart KH Go on {host} to finish removing it.",
   "pluginsEnableFailed": "Couldn’t enable",
   "pluginsDisableFailed": "Couldn’t disable",
   "pluginsEnabledRestartLocal": "Enabled. Restart the engine to apply.",
-  "pluginsEnabledRestartRemote": "Enabled. Restart DSH on {host} to apply.",
+  "pluginsEnabledRestartRemote": "Enabled. Restart KH Go on {host} to apply.",
   "pluginsDisabledRestartLocal": "Disabled. Restart the engine to apply.",
-  "pluginsDisabledRestartRemote": "Disabled. Restart DSH on {host} to apply.",
-  "pluginsRelayCommandInstruction": "Over DSH Remote relay, plugins can only be toggled. Run this in a terminal on {host}:",
-  "pluginsPermissionLocalThirdParty": "Runs with DSH’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys and granted phone storage.\nThird-party plugin — not reviewed by DSH.",
-  "pluginsPermissionLocalTrusted": "Runs with DSH’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys and granted phone storage.\nOnly install plugins you trust.",
-  "pluginsPermissionRemoteThirdParty": "Runs with DSH’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys.\nThird-party plugin — not reviewed by DSH.",
-  "pluginsPermissionRemoteTrusted": "Runs with DSH’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys.\nOnly install plugins you trust.",
+  "pluginsDisabledRestartRemote": "Disabled. Restart KH Go on {host} to apply.",
+  "pluginsRelayCommandInstruction": "Over KH Go Remote relay, plugins can only be toggled. Run this in a terminal on {host}:",
+  "pluginsPermissionLocalThirdParty": "Runs with KH Go’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys and granted phone storage.\nThird-party plugin — not reviewed by KH Go.",
+  "pluginsPermissionLocalTrusted": "Runs with KH Go’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys and granted phone storage.\nOnly install plugins you trust.",
+  "pluginsPermissionRemoteThirdParty": "Runs with KH Go’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys.\nThird-party plugin — not reviewed by KH Go.",
+  "pluginsPermissionRemoteTrusted": "Runs with KH Go’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys.\nOnly install plugins you trust.",
   "pluginsSelectedQrCount": "{count, plural, =1{1 item selected} other{{count} items selected}} · QR code available",
   "pluginsSelectedFileCount": "{count, plural, =1{1 item selected} other{{count} items selected}} · Share as a file",
   "pluginsListSeparator": ", ",
@@ -374,6 +374,547 @@
         "type": "int"
       },
       "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginsWorkshopSection": "Workshop items",
+  "pluginsWorkshopCount": "{count, plural, =1{1 workshop item} other{{count} workshop items}}",
+  "@pluginsWorkshopCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginsWorkshopNotFound": "Not found in Workshop",
+  "pluginsWorkshopUnavailable": "Not available from Workshop",
+  "pluginsWorkshopNeedHostForPlugins": "Connect a host that can install plugins",
+  "pluginsWorkshopShareTitle": "Share setup",
+  "pluginsWorkshopShareDefaultName": "My setup",
+  "pluginsWorkshopShareNameHint": "Setup name (optional)",
+  "pluginsWorkshopKindPet": "Pixel pet",
+  "pluginsWorkshopKindCompanion": "Companion",
+  "pluginsWorkshopKindTheme": "Theme",
+  "pluginsWorkshopInstallFailed": "Couldn’t install from Workshop",
+  "connectorsTitle": "Connectors & MCP",
+  "connectorsEntrySubtitle": "Connector accounts and the Host's MCP servers",
+  "connectorsHint": "Official connectors such as Feishu and DingTalk, and the MCP servers the host runs. Open a connector to sign in to its account.",
+  "connectorsAccounts": "Accounts",
+  "connectorsServers": "MCP servers",
+  "connectorsEmpty": "No connectors or MCP servers yet",
+  "connectorsEmptyHint": "Switch on an official connector such as Feishu, DingTalk or Notion in plugins, or add an MCP server in the host’s config",
+  "connectorsFailed": "That didn’t work. Try again",
+  "connectorsActions": "More actions",
+  "connectorsProbe": "Test connection",
+  "connectorsRestart": "Restart",
+  "connectorsStateConnected": "Connected",
+  "connectorsStateConnecting": "Connecting",
+  "connectorsStateAuthorize": "Needs authorization",
+  "connectorsStateFailed": "Error",
+  "connectorsStateStopped": "Stopped",
+  "connectorsRemoved": "Removed from config; cleanup not finished",
+  "connectorsProbeOk": "Reached in {ms} ms",
+  "@connectorsProbeOk": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "connectorsProbeFailed": "Couldn’t reach it",
+  "connectorsTools": "{count, plural, =1{1 tool} other{{count} tools}}",
+  "@connectorsTools": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connectorsToolsTruncated": "Too many tools; only some are listed",
+  "connectorsStateTools": "{count, plural, =1{Connected · 1 tool} other{Connected · {count} tools}}",
+  "connectorsStateCredentials": "Missing credentials",
+  "@connectorsStateTools": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsIncludesPresets": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsLineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsAddedWith": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsApplyAfterInstall": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsImportLocalConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsGistCreateHttpFailed": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsOpenBrowserHost": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsMarketCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsShowWebCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsNoSearchResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsFailureDetails": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsInstalledRemoteRestart": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsInstalledNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsInstallFailureNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsRestartExplanation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsBuildScriptWarning": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsUpdateNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsUninstallNamed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsUninstallExplanation": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsUninstalledNamed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsComponentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsEnabledCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsErrorCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsDefaultPresetName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsPackageInfoError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsRequiresDshVersion": {
+    "placeholders": {
+      "requiredVersion": {
+        "type": "String"
+      },
+      "currentVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsLoadFailure": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsBundleProblem": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsRefreshFailure": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsRelayToggleOnly": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsInstallHost": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsColorLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsVivoBatteryPath": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsXiaomiBatteryPath": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsHuaweiBatteryPath": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsOppoBatteryPath": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsSamsungBatteryPath": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsXiaomiBatteryFullPath": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsLockInRecents": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsConnectedHost": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsConnectionError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsUpdateTo": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsImportCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsImportFailedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsRemoteRestartToApply": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsImportedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsPluginCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsSettingsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsPresetCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsSkillCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsFileCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsUpdateCurrentWarning": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsUpdateVersionWarning": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsUninstalledRestartLocal": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsUninstalledRestartRemote": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsEnabledRestartRemote": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsDisabledRestartRemote": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsRelayCommandInstruction": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsSelectedQrCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsSelectedFileCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pluginsActionFailure": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsInventorySemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsSettingsChanges": {
+    "placeholders": {
+      "shown": {
+        "type": "String"
+      },
+      "count": {
         "type": "int"
       }
     }

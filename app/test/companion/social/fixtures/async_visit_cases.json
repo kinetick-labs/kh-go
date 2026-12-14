@@ -1,0 +1,51 @@
+[
+  {
+    "id": "zh-two-homes",
+    "guestLocale": "zh_CN",
+    "hostLocale": "zh_CN",
+    "gift": "tea",
+    "guest": {
+      "fishId": "0a0b0c000001",
+      "fishName": "Mossball",
+      "ownerAlias": "Xiaoye",
+      "publicPersona": "Turns the pot half a turn on the towel before pouring tea.",
+      "tags": ["slow heat", "toasted rice"],
+      "greetingLine": "The tea's just brewed; let it cool a moment."
+    },
+    "host": {
+      "fishId": "0a0b0c000002",
+      "fishName": "Awei",
+      "ownerAlias": "Maidong",
+      "publicPersona": "Lines up tin cans on the windowsill to listen to the rain, and sometimes folds reed leaves into whistles.",
+      "tags": ["rain listening", "tin box"],
+      "greetingLine": "The left windowsill is empty."
+    },
+    "guestPersona": "Lets tea cool for a neighbor who fears scalding, and turns the pot half a turn on the towel before pouring.",
+    "hostPersona": "On rainy days lines up three tin cans on the windowsill, can hear which bottom is thinner, and sometimes folds reed leaves into whistles.",
+    "note": "Come sit a while when the rain is light."
+  },
+  {
+    "id": "en-guest-zh-host",
+    "guestLocale": "en",
+    "hostLocale": "zh_CN",
+    "gift": "tea",
+    "guest": {
+      "fishId": "0a0b0c000007",
+      "fishName": "Rue",
+      "ownerAlias": "Wren",
+      "publicPersona": "Keeps a shell in a mitten; one scarf corner is loose.",
+      "tags": ["shore", "moths"],
+      "greetingLine": "A little space by the light?"
+    },
+    "host": {
+      "fishId": "0a0b0c000008",
+      "fishName": "Azhan",
+      "ownerAlias": "Aju",
+      "publicPersona": "Gathers leftover wax into a short lamp, and likes mending small things.",
+      "tags": ["cotton wick", "candle cup"],
+      "greetingLine": "The lamp by the door is still lit."
+    },
+    "guestPersona": "Checks dark places with a shell in her mitten and notices how small things feel in her hands.",
+    "hostPersona": "Gathers leftover wax into a short lamp, keeps a few buttons, and can feel which one still holds the warmth from beside the lamp."
+  }
+]

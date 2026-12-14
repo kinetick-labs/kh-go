@@ -3,7 +3,7 @@
 // See THIRD_PARTY_NOTICES.md.
 //
 // Session search: local title matches merged with the Host's ranked content
-// hits, as DSH Web's sidebar search does (`deriveSearchResults`). Every term
+// hits, as KH Go Web's sidebar search does (`deriveSearchResults`). Every term
 // must match, in any order, ignoring case and width; archived sessions come
 // last (the app has no archive view).
 
@@ -940,7 +940,7 @@ class SessionSearchState {
 /// 250 ms pause, never runs on an unfinished IME composition, and a newer
 /// query always wins over a late answer.
 class SessionSearchController extends Notifier<SessionSearchState> {
-  /// Same as DSH Web's sidebar search.
+  /// Same as KH Go Web's sidebar search.
   static const debounce = Duration(milliseconds: 250);
 
   /// The first search on a big history builds the Host's index; past this the

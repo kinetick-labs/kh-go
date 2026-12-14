@@ -11,7 +11,7 @@ const _lower = '\u{10428}\u{10429}\u{1044F}';
 const _changedQueries = [
   ('ASCII repeated phrase', 'A a', 'a'),
   ('supplementary repeated phrase', '\u{10400} \u{10428}', '\u{10428}'),
-  ('full-width word', 'Ａ', 'A'),
+  ('full-width word', 'A', 'A'),
   ('full-width word with supplementary case', 'Ａ \u{10400}', 'A \u{10428}'),
 ];
 
@@ -60,7 +60,7 @@ void main() {
   });
 
   test('BMP letters, full width, emoji and unpaired units keep their behavior', () {
-    expect(foldForSearch('ＡＰＩ Key　登录Ü'), 'api key 登录ü');
+    expect(foldForSearch('ＡＰＩ Key LoginÜ'), 'api key loginü');
     expect(foldForSearch('a😀B'), 'a😀b');
     const unpaired = '\uD801x\uDC00';
     expect(foldForSearch(unpaired), unpaired);

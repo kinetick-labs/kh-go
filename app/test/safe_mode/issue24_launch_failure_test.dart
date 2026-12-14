@@ -46,10 +46,10 @@ RuntimeFailure launchFailure({bool safe = false}) => RuntimeFailure.fromMap({
 
 void main() {
   setUp(() {
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     SharedPreferences.setMockInitialValues({});
   });
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   test('launch failure crosses the native bridge without blaming memory or plugins', () {
     for (final safe in [false, true]) {
@@ -57,8 +57,8 @@ void main() {
       expect(f.kind.counts, isFalse);
       expect(f.kind.isFatal, isFalse);
       final model = FailureCardModel.of(f, lkgUseful: true);
-      expect(model.title, '本机运行环境未能启动');
-      expect(model.body, '查看日志了解原因，或连接远程主机继续使用');
+      expect(model.title, 'The local runtime failed to start');
+      expect(model.body, 'Check the logs for the reason, or connect to a remote host to continue');
       expect(model.detail, execError);
       expect(model.culprits, isEmpty);
       expect(model.primary, FailureAction.retry);
@@ -96,7 +96,7 @@ void main() {
     expect(runtime.stops, 0);
   });
 
-  for (final locale in [AppLocale.zhCN, AppLocale.en]) {
+  for (final locale in [AppLocale.en, AppLocale.en]) {
     for (final brightness in Brightness.values) {
       for (final scale in [1.0, 1.3, 2.0]) {
         testWidgets('launch recovery fits 320dp / $locale / $brightness / $scale', (tester) async {

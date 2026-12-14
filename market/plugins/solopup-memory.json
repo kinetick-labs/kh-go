@@ -1,0 +1,25 @@
+{
+  "name": "solopup-memory",
+  "version": "0.30.0",
+  "title": {
+    "zh": "SoloPup Project Memory",
+    "en": "SoloPup Memory"
+  },
+  "summary": {
+    "zh": "Provide KH Go with cross-session project memory with traceable sources, exception rules, and delivery review.",
+    "en": "Source-linked project memory for KH Go, with cross-session recall, exceptions, and delivery review."
+  },
+  "category": "memory",
+  "tags": [
+    "long-memory",
+    "research"
+  ],
+  "keywords": [
+    "Project Memory",
+    "SoloPup",
+    "Delivery Review",
+    "Rules"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/OakcoderX/solopup-memory"
+}

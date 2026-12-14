@@ -17,7 +17,7 @@ function fixture(children, n, { failure, real } = {}) {
     attachmentId: 'own-image', mediaType: 'image/png', bytes: 4, width: 1, height: 1,
   };
   const file = {
-    attachmentId: 'sha256:abcdef', name: '中文🙂.txt', mediaType: 'text/plain', bytes: 4,
+    attachmentId: 'sha256:abcdef', name: 'Chinese🙂.txt', mediaType: 'text/plain', bytes: 4,
   };
   const logs = new Map(ids.map(id => [id, {
     header: { id, version: 4, createdAt: 1, isSeeded: false },
@@ -25,7 +25,7 @@ function fixture(children, n, { failure, real } = {}) {
       type: 'user/message', seq: i, time: 1,
       data: {
         content: [
-          { type: 'text', text: `中文🙂 ${i}` },
+          { type: 'text', text: `Chinese🙂 ${i}` },
           { type: 'image', attachment: image },
           { type: 'file', attachment: file },
         ],
@@ -61,7 +61,7 @@ function fixture(children, n, { failure, real } = {}) {
       async traceSession() {
         return {
           descendants: ids.slice(1).map(id => ({
-            session: { header: { id } }, descendants: [],
+            session: { header: { id, origin: 'subagent' } }, descendants: [],
           })),
         };
       },
@@ -170,7 +170,8 @@ test('public text reader still closes on serialization error', async () => {
 
 test('real JSONL persistence and Session events export root and child through registered route', async (t) => {
   const { Context } = await load('cordis'),
-    { Session } = await load('dsh-session'),
+    { Session } = await load('dsh-session-store'),
+    { default: PersistedSessionDataService } = await load('dsh-session-data-persisted'),
     { createUserMessage } = await load('dsh-llm'),
     { apply } = await load('dsh-session-persistence-jsonl');
   const dir = await mkdtemp(join(tmpdir(), 'export-read-'));
@@ -182,18 +183,20 @@ test('real JSONL persistence and Session events export root and child through re
   await apply(ctx, {
     root: dir, compression: 'none', listConcurrency: 1
   });
+  await ctx.plugin(PersistedSessionDataService);
   for (const id of ['root', 'child-0']) {
-    const s = Session.create(id);
-    s.append('user/message', createUserMessage({
-      content: [{ type: 'text', text: 'real 中文🙂' }],
-      source: { kind: 'user', rpcId: `own-${id}` },
-    }), { surfaceOp: 'append' });
-    const h = await ctx.sessionPersistence.create(s.header);
+    const data = await ctx.sessionData.create(id, id === 'root' ? {} : {
+      origin: 'subagent', parentSession: 'root',
+    });
     try {
-      await h.append(s.snapshotEvents());
-      await h.flush();
+      const s = Session.fromData(data, { mode: 'create' });
+      s.append('user/message', createUserMessage({
+        content: [{ type: 'text', text: 'real Chinese🙂' }],
+        source: { kind: 'user', rpcId: `own-${id}` },
+      }), { surfaceOp: 'append' });
+      await data.flush();
     } finally {
-      await h.close();
+      await data.close();
     }
   }
   const f = fixture(1, 1, { real: ctx.sessionPersistence });
@@ -202,7 +205,22 @@ test('real JSONL persistence and Session events export root and child through re
   assert.equal(f.counts.opens, 2);
   assert.equal(f.counts.closes, 2);
   for (const data of Object.values(entries))
-    assert.match(strFromU8(data), /real 中文🙂/);
+    assert.match(strFromU8(data), /real Chinese🙂/);
+});
+
+test('export keeps the current subagent-only lineage filter', async () => {
+  const f = fixture(3, 1);
+  const lineage = await f.deps.sessionQuery.traceSession();
+  lineage.descendants[1].session.header.origin = 'side';
+  lineage.descendants[2].session.header.origin = 'rewind';
+  f.deps.sessionQuery.traceSession = async () => lineage;
+  const entries = unzipSync(await route(current, f));
+  assert.ok(`subagents/child-0/${current.SESSION_LOG_FILENAME}` in entries);
+  assert.ok(!Object.keys(entries).some(path => path.startsWith('subagents/child-1/')));
+  assert.ok(!Object.keys(entries).some(path => path.startsWith('subagents/child-2/')));
+  assert.deepEqual(f.counts.flush, ['root', 'child-0']);
+  assert.equal(f.counts.opens, 2);
+  assert.equal(f.counts.closes, 2);
 });
 
 test('declared carriers retain JSON attachment names, last-ref wins and opaque payloads stay opaque', async (t) => {
@@ -211,7 +229,7 @@ test('declared carriers retain JSON attachment names, last-ref wins and opaque p
     const f = fixture(1, 1);
     const old = f.logs.get('child-0').events[0].data.content;
     const blocks = [
-      { ...old[1], attachment: { ...old[1].attachment, name: 'last image 中文🙂' } },
+      { ...old[1], attachment: { ...old[1].attachment, name: 'last image Chinese🙂' } },
       old[2],
       { ...old[2], attachment: { ...old[2].attachment, name: 'second.txt' } },
     ];
@@ -235,12 +253,12 @@ test('declared carriers retain JSON attachment names, last-ref wins and opaque p
     return read(ref);
   };
   const bytes = await route(current, f);
-  assert.equal(imageRef.name, 'last image 中文🙂');
+  assert.equal(imageRef.name, 'last image Chinese🙂');
   assert.equal(f.counts.images, 1);
   assert.equal(f.counts.files, 2);
   const names = Object.keys(unzipSync(bytes));
   assert.ok(names.some(n => n.endsWith('/second.txt')));
-  assert.ok(names.some(n => n.endsWith('/中文🙂.txt')));
+  assert.ok(names.some(n => n.endsWith('/Chinese🙂.txt')));
   if (prior)
     assert.deepEqual(bytes, await route(prior, make()));
 });

@@ -9,6 +9,34 @@ import 'support/t24_engine_harness.dart';
 // New r2 regression source. These semantic checks must pass on both the
 // recovered parent and the optimization; no timing or old-red requirement.
 void main() {
+  test('selecting an indexed swipe leaves unrelated stored documents unread', () async {
+    final h = await T24Harness.open();
+    addTearDown(h.dispose);
+    final document = StChatDocument(
+      fileName: 'alternatives.jsonl',
+      header: {'user_name': 'User', 'character_name': 'Guide'},
+      messages: [
+        _swipes(['first', 'damaged', 'last'], 0),
+      ],
+    );
+    final chat = (await h.engine.importChats(h.characterId, [
+      TavernChatFile(fileName: document.fileName, bytes: document.encode()),
+    ])).chatIds.single;
+    final nodes = await h.engine.tree(chat);
+    final db = sqlite3.open('${h.root.path}/tavern.sqlite3');
+    try {
+      db.execute('UPDATE nodes SET original = ? WHERE id = ?', ['{', nodes[1].nodeId]);
+    } finally {
+      db.close();
+    }
+    await h.engine.selectSibling(chat, nodes.first.nodeId, 2);
+    expect((await h.engine.path(chat)).single.nodeId, nodes.last.nodeId);
+
+    await expectLater(h.engine.selectSibling(chat, nodes.last.nodeId, 1), throwsFormatException);
+    await h.reopen();
+    expect((await h.engine.path(chat)).single.nodeId, nodes.last.nodeId);
+  });
+
   test('wide facade trees retain sibling order selection and JSONL round trips', () async {
     final h = await T24Harness.open();
     addTearDown(h.dispose);
@@ -20,7 +48,7 @@ void main() {
         'character_name': 'Guide',
         'chat_metadata': {
           'variables': {'kept': 7},
-          'vendor_header': [null, '海'],
+          'vendor_header': [null, 'sea'],
         },
       },
       messages: [
@@ -82,7 +110,7 @@ void main() {
     expect(rootRows, isNotEmpty);
     for (final row in rootRows) {
       expect(row['vendor_message'], {
-        'keep': [null, '原文'],
+        'keep': [null, 'Original text'],
       });
     }
     final imported = (await h.engine.importChats(h.characterId, files)).chatIds.single;
@@ -195,13 +223,13 @@ void main() {
     final store = ChatStore.inMemory(clock: () => T24Harness.at);
     addTearDown(store.close);
     final chat = store.createChat(characterId: 'card');
-    const body = '\ufeffbody\u0000海🌊\r\n尾';
+    const body = '\ufeffbody\u0000sea🌊\r\ntail';
     const reasoning = '\ufeff\ufeffreason';
     final extra = <String, Object?>{
       'foreign': {
         'list': [
           1,
-          {'value': '海'},
+          {'value': 'sea'},
         ],
       },
       'dshgo': {
@@ -355,7 +383,7 @@ Map<String, Object?> _swipes(List<String> texts, int selected, {bool vendor = fa
   'extra': <String, Object?>{},
   if (vendor)
     'vendor_message': {
-      'keep': [null, '原文'],
+      'keep': [null, 'Original text'],
     },
 };
 

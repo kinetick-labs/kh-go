@@ -1,8 +1,5 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-/**
- * The person-editable part of the rules: apps the agent may neither read nor
- * operate, apps where every write is confirmed, how much is asked, and the hard rules the
+package io.github.ccch1mnThe current app has hidden accessibility content, so it cannot be read or operated. Please handoff. it is neither read nor operated.a permission not offered by this request; operation did not continue. Do not retry automatically.ission not offered by this request; operation did not continue. Do not retry automatically.ission not offered by this request; operation did not continue. Do not retry automatically.cation code / payment fields are not filled or tapped on the user's behalf. Please handoff so the user can enter them.ions. contains a bank card number or ID number, so no screenshot was attached this time.ed sensitive text, but same-frame masking was not confirmed, so the screenshot and visual actions were omitted.des an app that is not currently allowed to be read, so no screenshot was attached this time. or image source has changed, so visual actions were not retained; please observe again.user has not responded; this phone action was not executed. Tell the user first and wait for their response before continuing..Go's own screen; only the current page is read, with no page flipping.lows screenshots; only text is available and there is no screenshot; tap_xy or OCR cannot be used.s is the location of the most recent background screenshot; please verify the target. This confirmation card does not include the original screenshot.oesn't need to be opened with open.: apps. Only send / submit this existing text.either read nor
+ * operate, apps where every write is cElementfirmed, how much is asked, and the hard rules the
  * person lifted ([unlocks]). Defaults ship with the APK.
  */
 data class PhonePolicies(
@@ -117,7 +114,10 @@ enum class ConfirmMode(val wire: String) {
  * the model, not this code). Public so the screen reader can mark `⚠` with the same word list.
  */
 object SafetyRules {
-    const val OWN_PACKAGE = "io.github.ccch1mneyyy.dsh_app"
+    const val OWN_PACKAGE = "com.kineticklabs.khgo"
+    internal const val OWN_APP_NO_PAGING = "这是 KH Go 自己的界面，只读当前这一页，不翻页。" // l10n:keep agent result
+    internal fun isOwnCollectPackage(pkg: String?, installedPackage: String): Boolean =
+        pkg == OWN_PACKAGE || pkg == installedPackage
 
     /**
      * The word that makes tapping [label] sensitive, or null. Delegates to [SensitiveWords] (shared
@@ -207,6 +207,7 @@ class SafetyGate(
     private val gate: () -> UserGate?,
     private val ownPackage: String = SafetyRules.OWN_PACKAGE,
     private val uiText: PhoneUiText = PhoneUiText.DEFAULT,
+    private val installedPackage: String = ownPackage,
 ) {
     sealed interface Verdict {
         object Allow : Verdict
@@ -240,7 +241,7 @@ class SafetyGate(
         packages.firstNotNullOfOrNull { checkRead(p, it, null) }
 
     private fun checkRead(p: PhonePolicies, pkg: String?, appLabel: String?): Verdict.Refuse? {
-        if (pkg == ownPackage && !p.unlocks.ownApp) return Verdict.Refuse(OWN_APP, "own-app")
+        if (isOwnPackage(pkg) && !p.unlocks.ownApp) return Verdict.Refuse(OWN_APP, "own-app")
         if (pkg != null && pkg in p.denyPackages) return Verdict.Refuse(denied(labelOf(pkg, appLabel)), "deny-list")
         return null
     }
@@ -249,10 +250,12 @@ class SafetyGate(
     fun checkOpen(pkg: String, appLabel: String?): Verdict.Refuse? {
         val p = policies()
         // l10n:keep agent safety result
-        if (pkg == ownPackage && !p.unlocks.ownApp) return Verdict.Refuse("DSH 自己不需要用 open 打开。", "own-app")
+        if (isOwnPackage(pkg) && !p.unlocks.ownApp) return Verdict.Refuse("KH Go 自己不需要用 open 打开。", "own-app")
         if (pkg in p.denyPackages) return Verdict.Refuse(denied(labelOf(pkg, appLabel)), "deny-list")
         return null
     }
+
+    private fun isOwnPackage(pkg: String?): Boolean = pkg == ownPackage || pkg == installedPackage
 
     /** Moves only known first-in-app questions before a plan; action-specific checks stay live. */
     internal fun checkPlanApps(apps: Map<String, String?>): Verdict {
@@ -261,14 +264,14 @@ class SafetyGate(
         val pending = apps.filterKeys { pkg ->
             !tasks.isApproved(pkg) && !roundGranted(p, pkg, "first-in-app") &&
                 pkg !in p.confirmEveryWritePackages && pkg !in p.denyPackages &&
-                (pkg != ownPackage || p.unlocks.ownApp) &&
+                !isOwnPackage(pkg) &&
                 (!SafetyRules.isSystemPackage(pkg) || p.unlocks.systemPages)
         }
         if (pending.isEmpty()) return Verdict.Allow
         val shown = pending.entries.joinToString("\n") { (pkg, label) ->
             if (label.isNullOrBlank() || label == pkg) pkg else "${SafetyRules.quoteText(label)} · $pkg"
         }
-        val sentence = uiText.get("phone_confirm_plan_apps", "允许 DSH 在本任务中操作以下应用？\n%1\$s", shown) // l10n:keep test default
+        val sentence = uiText.get("phone_confirm_plan_apps", "允许 KH Go 在本任务中操作以下应用？\n%1\$s", shown) // l10n:keep test default
         return Verdict.Confirm(ConfirmRequest(sentence, null, null, firstInApp = false,
             appPackages = pending.keys.toSet()), null, "first-in-app")
     }
@@ -295,17 +298,19 @@ class SafetyGate(
         if (kind == WriteKind.KEY) return Verdict.Allow // back / home / recents / shade: always a way out
         val p = policies()
         val lifted = p.unlocks
-        if (pkg == ownPackage && !lifted.ownApp) return Verdict.Refuse(OWN_APP, "own-app")
+        if (isOwnPackage(pkg) || isOwnPackage(target?.packageName))
+            return Verdict.Refuse(OWN_WRITE, "own-app")
         if (pkg != null && pkg in p.denyPackages) return Verdict.Refuse(denied(app), "deny-list")
         // A known background window can veto a coordinate action even if the node's app is unknown.
         val window = visual?.scope
         if (kind == WriteKind.TAP_XY && window is VisualScope.Background) {
+            if (isOwnPackage(window.packageName)) return Verdict.Refuse(OWN_WRITE, "own-app")
             checkRead(p, window.packageName, null)?.let { return it }
         }
         if (kind == WriteKind.SCROLL) return Verdict.Allow
         if (SafetyRules.isSystemPackage(pkg) && !lifted.systemPages) {
             // l10n:keep agent safety result
-            return Verdict.Refuse("系统设置 / 权限 / 安装页（「$app」）只看不动。请 handoff 让用户自己完成。", "system-page")
+            return Verdict.Refuse("「$app」限制此操作。可继续读屏，列表可尝试 scroll。需点击或输入时用 handoff 交给用户。", "system-page")
         }
         val secret = SafetyRules.isSecretTarget(target)
         if (secret && !lifted.secretFields) {
@@ -318,7 +323,13 @@ class SafetyGate(
         val forceOnce = kind == WriteKind.TAP_XY && !eligibleVisual
         val everyWrite = pkg != null && pkg in p.confirmEveryWritePackages
         val firstInApp = !forceOnce && !everyWrite && (pkg == null || !tasks.isApproved(pkg))
-        val word = if (kind == WriteKind.TAP || kind == WriteKind.LONG_TAP || kind == WriteKind.TAP_XY) SafetyRules.sensitiveWord(target?.label, target?.viewId) else null
+        val word = when {
+            // eligibleCoordinate already checked the label and view id of this exact target.
+            eligibleVisual && visual?.target === target -> null
+            kind == WriteKind.TAP || kind == WriteKind.LONG_TAP || kind == WriteKind.TAP_XY ->
+                SafetyRules.sensitiveWord(target?.label, target?.viewId)
+            else -> null
+        }
         val retryKey = word ?: "submit".takeIf { kind == WriteKind.TYPE && submit && !SafetyRules.isSearchTarget(target) }
         val retryOnce = retryConsent?.invoke(pkg, retryKey) == true
         val reason = when {
@@ -342,7 +353,7 @@ class SafetyGate(
         if (unreadableCoordinate) return confirmationOnce(
             uiText.get("phone_confirm_unreadable_coordinate", "这是读不到内容的页面上的坐标手势。%1\$s", action), // l10n:keep test default
             pkg, appLabel, "tap_xy")
-        val sentence = if (reason == "first-in-app") uiText.get("phone_confirm_first_app", "允许 DSH 在本任务中操作「%1\$s」？第一步：%2\$s", actionApp, action) else action // l10n:keep test default
+        val sentence = if (reason == "first-in-app") uiText.get("phone_confirm_first_app", "允许 KH Go 在本任务中操作「%1\$s」？第一步：%2\$s", actionApp, action) else action // l10n:keep test default
         return Verdict.Confirm(
             ConfirmRequest(sentence = sentence, appLabel = appLabel ?: pkg, packageName = pkg, firstInApp = firstInApp),
             pkg,
@@ -462,7 +473,7 @@ class SafetyGate(
     private fun stopped() = Result.No(PhoneTasks.STOPPED_MESSAGE + "。", "stopped")
 
     /**
-     * The screen the model gets back: replaced by a one-line refusal for DSH itself, deny-listed
+     * The screen the model gets back: replaced by a one-line refusal for KH Go itself, deny-listed
      * apps and hidden accessibility content. Native card/ID text still withholds the image.
      * OCR masking is qualified separately, only for its exact returned text and encoded frame.
      */
@@ -472,7 +483,7 @@ class SafetyGate(
         val sourceRefusal = s.readPackages.firstNotNullOfOrNull { checkRead(p, it, null) }
         val imageText = s.ocrPublication?.takeIf { it.imageRedacted(s) }?.nativeText ?: s.text
         val refusal = when {
-            s.packageName == ownPackage && !p.unlocks.ownApp -> OWN_APP
+            isOwnPackage(s.packageName) && !p.unlocks.ownApp -> OWN_APP
             s.packageName != null && s.packageName in p.denyPackages -> denied(labelOf(s.packageName, s.appLabel))
             sourceRefusal != null -> sourceRefusal.message
             // l10n:keep agent safety result
@@ -534,7 +545,8 @@ class SafetyGate(
         // l10n:keep agent screenshot result
         private const val SCREENSHOT_BLOCKED = "提示：这个窗口禁止截屏，只有文字，没有截图；不能使用 tap_xy 或 OCR。"
         // l10n:keep agent safety result
-        const val OWN_APP = "这是 DSH 自己的界面，不读取也不操作。"
+        private const val OWN_WRITE = "这是 KH Go 自己的界面，不操作。" // l10n:keep agent safety result
+        const val OWN_APP = "这是 KH Go 自己的界面，不读取也不操作。"
         fun denied(app: String) =
             // l10n:keep agent safety result
             "「$app」默认不碰（银行、券商、支付类）。要用就 handoff 给用户，或让用户在 设置 → 手机操控 → 应用名单 里解除。"

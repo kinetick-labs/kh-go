@@ -32,16 +32,16 @@ final multiCatalog = ModelCatalog(
   groups: [
     ...testCatalog.groups,
     const ProviderGroup('openrouter', 'OpenRouter', [
-      ModelInfo(provider: 'openrouter', id: 'moonshotai/kimi-k2', name: 'Kimi-K2', description: '长上下文，擅长写代码'),
+      ModelInfo(provider: 'openrouter', id: 'moonshotai/kimi-k2', name: 'Kimi-K2', description: 'Long context, good at writing code'),
       ModelInfo(
         provider: 'openrouter',
         id: 'z-ai/glm-4.6',
         name: 'GLM-4.6',
-        description: '智谱的通用模型',
+        description: 'Zhipu’s general model',
         efforts: [_off, _high],
         defaultEffort: 'high',
       ),
-      ModelInfo(provider: 'openrouter', id: 'qwen/qwen3-coder', name: 'Qwen3-Coder', description: '阿里的代码模型'),
+      ModelInfo(provider: 'openrouter', id: 'qwen/qwen3-coder', name: 'Qwen3-Coder', description: 'Alibaba’s code model'),
     ]),
   ],
   failures: const [],
@@ -72,7 +72,7 @@ final crowdedCatalog = ModelCatalog(
   routableProviders: const [],
   groups: [
     ...multiCatalog.groups,
-    for (final (id, name) in const [('siliconflow', 'SiliconFlow'), ('volcengine', '火山引擎方舟'), ('aliyun', '阿里云百炼')])
+    for (final (id, name) in const [('siliconflow', 'SiliconFlow'), ('volcengine', 'Volcengine Ark'), ('aliyun', 'Alibaba Cloud Bailian')])
       ProviderGroup(id, name, [ModelInfo(provider: id, id: '$id-ds', name: 'DeepSeek-V4-Pro')]),
   ],
   failures: const [],
@@ -85,10 +85,10 @@ const longNameCatalog = ModelCatalog(
   routableProviders: ['chatgpt'],
   groups: [
     ProviderGroup('chatgpt', 'ChatGPT', [
-      ModelInfo(provider: 'chatgpt', id: 'gpt-5.6-terra', name: 'GPT-5.6 Terra', description: '长上下文，擅长复杂推理'),
-      ModelInfo(provider: 'chatgpt', id: 'gpt-6-astra', name: 'GPT-6 Astra', description: '新一代旗舰'),
-      ModelInfo(provider: 'chatgpt', id: 'gpt-5.6-mini', name: 'GPT-5.6 Mini', description: '轻量快速'),
-      ModelInfo(provider: 'chatgpt', id: 'gpt-6-astra-pro', name: 'GPT-6 Astra Pro', description: '代理与工具调用'),
+      ModelInfo(provider: 'chatgpt', id: 'gpt-5.6-terra', name: 'GPT-5.6 Terra', description: 'Long context, good at complex reasoning'),
+      ModelInfo(provider: 'chatgpt', id: 'gpt-6-astra', name: 'GPT-6 Astra', description: 'New-generation flagship'),
+      ModelInfo(provider: 'chatgpt', id: 'gpt-5.6-mini', name: 'GPT-5.6 Mini', description: 'Light and fast'),
+      ModelInfo(provider: 'chatgpt', id: 'gpt-6-astra-pro', name: 'GPT-6 Astra Pro', description: 'Agents and tool calling'),
     ]),
   ],
   failures: [],
@@ -145,7 +145,7 @@ Future<void> _openSheetAlone(WidgetTester tester, ModelCatalog catalog, {double 
           body: Center(
             child: TextButton(
               onPressed: () => showModelSheet(context, current: catalog.defaultSelection, onSelected: (_) {}),
-              child: const Text('打开模型'),
+              child: const Text('Open model'),
             ),
           ),
         ),
@@ -154,7 +154,7 @@ Future<void> _openSheetAlone(WidgetTester tester, ModelCatalog catalog, {double 
     ),
   );
   await pumpFrames(tester, 4);
-  await tester.tap(find.text('打开模型'));
+  await tester.tap(find.text('Open model'));
   await pumpFrames(tester, 8);
 }
 
@@ -179,7 +179,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     final harness = ChatHarness(
       session: 's1',
-      states: {'s1': const ChatState(loading: false, title: '修复登录页重复提交并补上连点测试')},
+      states: {'s1': const ChatState(loading: false, title: 'Fix duplicate submits on the login page and add double-tap tests')},
     );
     await tester.pumpWidget(testApp(const ChatScreen(), overrides: harness.overrides));
     await pumpFrames(tester);
@@ -187,7 +187,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(
-      tester.getSemantics(find.bySemanticsLabel('模型：V4 Pro，思考深度高')),
+      tester.getSemantics(find.bySemanticsLabel('Model: V4 Pro, thinking depth High')),
       isSemantics(isButton: true, hasTapAction: true),
     );
     semantics.dispose();
@@ -214,19 +214,23 @@ void main() {
     expect(shortModelName('deepseek_v41_flash'), 'V41 Flash');
     expect(shortModelName('GLM-4.6'), 'GLM 4.6');
     expect(shortModelName('DeepSeek'), 'DeepSeek');
+    // A relay's vendor/model id keeps only the model's own name.
+    expect(shortModelName('deepseek/deepseek-v4.1-flash-1017-free'), 'V4.1 Flash 1017 Free');
+    // Another vendor's path stays: two vendors' same-named models still read apart.
+    expect(shortModelName('vendor-a/shared'), isNot(shortModelName('vendor-b/shared')));
   });
 
   group('behaviour', () {
     testWidgets('one channel: a label, no filter; cards and efforts', (tester) async {
       await _openSheet(tester, _harness(testCatalog));
-      expect(find.text('选择模型'), findsOneWidget);
+      expect(find.text('Choose model'), findsOneWidget);
       expect(find.text('DeepSeek'), findsOneWidget);
       expect(find.text('V4 Pro'), findsOneWidget);
       expect(find.text('V41 Flash'), findsOneWidget);
-      expect(find.text('思考深度'), findsOneWidget);
+      expect(find.text('Thinking depth'), findsOneWidget);
       // Only the effort selector is a segmented pill.
       expect(find.byType(SegmentedPill<String>), findsOneWidget);
-      for (final label in ['不思考', '低', '高', '最高']) {
+      for (final label in ['No thinking', 'Low', 'High', 'Max']) {
         expect(find.text(label), findsOneWidget);
       }
     });
@@ -249,7 +253,7 @@ void main() {
       expect(find.text('GLM 4.6'), findsNothing);
       expect(harness.controllers['s1']!.models, isEmpty, reason: 'filter');
       // The selected model's efforts stay on screen while browsing.
-      expect(find.text('思考深度'), findsOneWidget);
+      expect(find.text('Thinking depth'), findsOneWidget);
 
       await tester.tap(find.text('V41 Flash'));
       await pumpFrames(tester, 4);
@@ -257,7 +261,7 @@ void main() {
       expect(picked.provider, 'deepseek-official');
       expect(picked.model, 'deepseek-flash');
       expect(picked.reasoningEffort, 'off', reason: 'supported: kept');
-      expect(find.text('选择模型'), findsOneWidget, reason: 'stays open');
+      expect(find.text('Choose model'), findsOneWidget, reason: 'stays open');
     });
 
     testWidgets('a model without efforts folds the effort selector away', (tester) async {
@@ -269,16 +273,16 @@ void main() {
       final picked = _picked(tester, harness)!;
       expect(picked.model, 'moonshotai/kimi-k2');
       expect(picked.reasoningEffort, isNull);
-      expect(find.text('思考深度'), findsNothing);
+      expect(find.text('Thinking depth'), findsNothing);
 
       // Back to a model with efforts: its default comes in.
       await tester.tap(find.text('GLM 4.6'));
       await pumpFrames(tester, 6);
-      expect(find.text('思考深度'), findsOneWidget);
+      expect(find.text('Thinking depth'), findsOneWidget);
       expect(_picked(tester, harness)!.reasoningEffort, 'high');
     });
 
-    testWidgets('a custom model with no default starts at 中, else its lowest thinking level', (tester) async {
+    testWidgets('a custom model with no default starts at Medium, else its lowest thinking level', (tester) async {
       final harness = await _openSheet(
         tester,
         _harness(
@@ -290,35 +294,35 @@ void main() {
       await pumpFrames(tester, 4);
       await tester.tap(find.text('Qwen3 Coder'));
       await pumpFrames(tester, 6);
-      expect(_picked(tester, harness)!.reasoningEffort, 'medium', reason: 'not 不思考');
+      expect(_picked(tester, harness)!.reasoningEffort, 'medium', reason: 'not No thinking');
       expect(tester.widget<SegmentedPill<String>>(find.byType(SegmentedPill<String>).last).selected, 'medium');
 
       await tester.tap(find.text('GLM 4.6'));
       await pumpFrames(tester, 6);
-      expect(_picked(tester, harness)!.reasoningEffort, 'high', reason: 'no 中: the lowest that thinks');
+      expect(_picked(tester, harness)!.reasoningEffort, 'high', reason: 'no Medium: the lowest that thinks');
     });
 
     testWidgets('an effort applies at once, then the sheet closes', (tester) async {
       final harness = await _openSheet(tester, _harness(testCatalog));
-      await tester.tap(find.text('最高'));
+      await tester.tap(find.text('Max'));
       await tester.pump();
       expect(_picked(tester, harness)!.reasoningEffort, 'max');
-      expect(find.text('思考深度'), findsOneWidget, reason: 'thumb first');
+      expect(find.text('Thinking depth'), findsOneWidget, reason: 'thumb first');
       await pumpFrames(tester, 8);
-      expect(find.text('思考深度'), findsNothing);
-      expect(find.text('V4 Pro 最高'), findsOneWidget);
+      expect(find.text('Thinking depth'), findsNothing);
+      expect(find.text('V4 Pro Max'), findsOneWidget);
     });
 
     testWidgets('cards read as selectable buttons to a screen reader', (tester) async {
       final semantics = tester.ensureSemantics();
       final harness = await _openSheet(tester, _harness(testCatalog));
       expect(
-        tester.getSemantics(find.bySemanticsLabel('V4 Pro，更强的推理与编码')),
+        tester.getSemantics(find.bySemanticsLabel('V4 Pro, stronger reasoning and coding')),
         isSemantics(isButton: true, isSelected: true, hasTapAction: true),
       );
-      final flash = find.bySemanticsLabel('V41 Flash，更快、更省');
+      final flash = find.bySemanticsLabel('V41 Flash, faster and cheaper');
       expect(tester.getSemantics(flash), isSemantics(isButton: true, isSelected: false, hasTapAction: true));
-      tester.semantics.tap(find.semantics.byLabel('V41 Flash，更快、更省'));
+      tester.semantics.tap(find.semantics.byLabel('V41 Flash, faster and cheaper'));
       await pumpFrames(tester, 2);
       expect(_picked(tester, harness)!.model, 'deepseek-flash');
       semantics.dispose();
@@ -342,10 +346,10 @@ void main() {
           catalog: ModelCatalog.fromJson(const {'groups': <Object?>[]}),
         ),
       );
-      expect(find.text('需要 API Key'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, '填写 API Key'), findsOneWidget);
+      expect(find.text('Needs an API key'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Enter API key'), findsOneWidget);
       // The other way in: a provider with its own Base URL and key.
-      expect(find.widgetWithText(TextButton, '添加其他渠道'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Add another provider'), findsOneWidget);
     });
 
     testWidgets('set up but empty: one way to the channels page', (tester) async {
@@ -356,9 +360,9 @@ void main() {
           catalog: ModelCatalog.fromJson(const {'groups': <Object?>[]}),
         ),
       );
-      expect(find.text('暂无可用模型'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, '管理渠道'), findsOneWidget);
-      expect(find.text('添加其他渠道'), findsNothing);
+      expect(find.text('No models available'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Manage providers'), findsOneWidget);
+      expect(find.text('Add another provider'), findsNothing);
     });
   });
 
@@ -372,7 +376,7 @@ void main() {
         expect(tester.renderObject<RenderParagraph>(text).didExceedMaxLines, isFalse, reason: '$name fits whole');
       }
       // The description keeps its single line, cut with an ellipsis.
-      expect(tester.widget<Text>(find.text('长上下文，擅长复杂推理')).maxLines, 1);
+      expect(tester.widget<Text>(find.text('Long context, good at complex reasoning')).maxLines, 1);
       expect(tester.takeException(), isNull);
     });
 
@@ -456,9 +460,9 @@ void main() {
         }
 
         // Removing the close key must also reclaim its column and gutter.
-        final title = tester.getRect(find.text('选择模型'));
+        final title = tester.getRect(find.text('Choose model'));
         expect(find.byType(SheetDragHandle), findsOneWidget);
-        expect(find.byTooltip('关闭'), findsNothing);
+        expect(find.byTooltip('Close'), findsNothing);
         expect(title.left, moreOrLessEquals(SheetTitleBar.inset, epsilon: 0.5));
         expect(width - title.right, moreOrLessEquals(SheetTitleBar.inset, epsilon: 0.5));
         expect(tester.takeException(), isNull);

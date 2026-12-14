@@ -9,13 +9,13 @@ const fastMux = MuxOptions(readyTimeout: Duration(seconds: 2), retryCaps: [Durat
 
 Map<String, Object?> ok(Object? value) => {'ok': true, 'value': value};
 
-/// A `schedule/list` record as DSH 0.2.1-rc.2 stores it: no `sessionId`,
+/// A `schedule/list` record as KH Go 0.2.1-rc.2 stores it: no `sessionId`,
 /// `status` or `lastDelivery`.
 const _daily = {
   'id': 'sch-daily',
   'kind': 'daily',
-  'title': '日报提醒',
-  'prompt': '整理今天的提交，写一段日报。',
+  'title': 'Daily report reminder',
+  'prompt': 'Organize today’s commits and write a daily report paragraph.',
   'time': '21:30:00.000',
   'timeZone': 'Asia/Shanghai',
   'scheduledAt': '2026-10-24T13:30:00.000Z',
@@ -24,8 +24,8 @@ const _daily = {
 const _every = {
   'id': 'sch-every',
   'kind': 'every',
-  'title': '检查夜间构建',
-  'prompt': '看一眼构建',
+  'title': 'Check the nightly build',
+  'prompt': 'Take a look at the build',
   'everySeconds': 7200,
   'scheduledAt': '2026-10-24T08:00:00.000Z',
 };
@@ -55,7 +55,7 @@ void main() {
     final daily = tasks.first;
     expect(daily.sessionId, 'session-1');
     expect(daily.active, isTrue);
-    expect(daily.title, '日报提醒');
+    expect(daily.title, 'Daily report reminder');
     expect(daily.time, '21:30:00.000');
     expect(daily.timeZone, 'Asia/Shanghai');
     expect(daily.scheduledAt, DateTime.utc(2026, 10, 24, 13, 30));

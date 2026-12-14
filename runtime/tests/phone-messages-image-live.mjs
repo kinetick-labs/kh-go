@@ -73,7 +73,7 @@ try {
           assert.equal(request.params.name, 'screen');
           assert.deepEqual(request.params.arguments, {});
           phoneCalls++;
-          result = { content: [{ type: 'text', text: 'OWN_SCREEN_IMAGE 中文🙂' },
+          result = { content: [{ type: 'text', text: 'OWN_SCREEN_IMAGE Chinese🙂' },
             { type: 'image', mimeType: 'image/png', data: png.toString('base64') }] };
         } else {
           socket.write(JSON.stringify({ jsonrpc: '2.0', id: request.id, error: { code: -32601, message: 'Method not found' } }) + '\n');
@@ -139,7 +139,7 @@ try {
             assert.equal(inline.height, 2);
           }
           frames.push({ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
-            { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: '已收到自有截图🙂' } });
+            { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Received own screenshot🙂' } });
         }
         frames.push({ type: 'content_block_stop', index: 0 },
           { type: 'message_delta', delta: { stop_reason: first ? 'tool_use' : 'end_turn', stop_sequence: null }, usage: { output_tokens: 5 } },
@@ -174,7 +174,7 @@ try {
       const env = Object.fromEntries(['PATH', 'LANG', 'LC_ALL', 'TMPDIR'].filter(key => process.env[key]).map(key => [key, process.env[key]]));
       Object.assign(env, { HOME: home, DSH_HOME: home, DSH_TELEMETRY_DISABLED: '1', OWN_MODEL_FIXTURE_KEY: 'synthetic-local-only' });
       child = spawn(process.execPath, [join(prefix, 'node_modules/@deepseek-ai/dsh/lib/bin.js'), 'headless',
-        '--patch', patchFile, '--patch', phonePatch, '--json', '读取自有测试截图一次。'],
+        '--patch', patchFile, '--patch', phonePatch, '--json', 'Read its own test screenshot once.'],
         { cwd: workspace, env, stdio: ['ignore', 'pipe', 'pipe'] });
       let stdout = '', stderr = '';
       child.stdout.setEncoding('utf8'); child.stderr.setEncoding('utf8');
@@ -208,7 +208,7 @@ try {
       // PTC publishes captured image observations separately from its JSON return.
       // Both must still belong to this same next provider request.
       const events = stdout.trim().split('\n').map(line => JSON.parse(line));
-      assert.equal(events.find(event => event.type === 'final').text, '已收到自有截图🙂');
+      assert.equal(events.find(event => event.type === 'final').text, 'Received own screenshot🙂');
       assert.deepEqual(events.find(event => event.type === 'final').reason, { kind: 'completed' });
       records.push({ label, phoneCalls, messages: messages.length, uploads: uploads.length,
         imageSource: imageBlocks(messages[1].body.messages)[0].source.type, exitCode: code });

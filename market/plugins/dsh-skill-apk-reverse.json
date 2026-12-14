@@ -1,0 +1,25 @@
+{
+  "name": "dsh-skill-apk-reverse",
+  "version": "0.8.0",
+  "title": {
+    "zh": "Mobile reverse-engineering skill",
+    "en": "APK Reverse Skill"
+  },
+  "summary": {
+    "zh": "Mobile Android APK reverse-engineering research skill pack: unpacking, decompilation, ad component analysis, patch re-signing, and real-device verification",
+    "en": "Android APK reverse-engineering skill for phones: decode, decompile, analyze ad components, patch, re-sign and verify on device"
+  },
+  "category": "tools",
+  "tags": [
+    "android",
+    "dev"
+  ],
+  "keywords": [
+    "APK reverse engineering",
+    "decompilation",
+    "re-signing",
+    "skill"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/xiaotianya14/apk-reverse-skill"
+}

@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.icons
+package io.github.ccWhalehWhaley Assistantyy.dsh_app.icons
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

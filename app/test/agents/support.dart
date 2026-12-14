@@ -1,5 +1,5 @@
 // Shared fixtures for the multi-agent tests: a host session list shaped like
-// DSH 0.2.1-rc.2's `session/list` (checked against a throwaway `dsh web`
+// KH Go 0.2.1-rc.2's `session/list` (checked against a throwaway `dsh web`
 // running a scripted model), a team, and fakes for the team panel.
 
 import 'package:dsh_app/state/agents_state.dart';
@@ -45,24 +45,24 @@ Map<String, SessionSummary> sampleAgentSessions({bool withTeam = false}) {
     _summary(
       parentId,
       values: {
-        'title': '修复登录重复提交',
+        'title': 'Fix duplicate login submission',
         'subagentCatalog': [
           {
             'id': reviewerId,
             'mode': 'continuable',
-            'label': '审查改动',
+            'label': 'Review changes',
             'createdAt': _ms(agentsNow.subtract(const Duration(minutes: 9))),
           },
           {
             'id': testsId,
             'mode': 'continuable',
-            'label': '补连点的测试',
+            'label': 'Test for adding connection points',
             'createdAt': _ms(agentsNow.subtract(const Duration(minutes: 6))),
           },
           {
             'id': brokenId,
             'mode': 'one-shot',
-            'label': '查 CI 日志',
+            'label': 'Check CI logs',
             'createdAt': _ms(agentsNow.subtract(const Duration(minutes: 4))),
           },
         ],
@@ -82,13 +82,13 @@ Map<String, SessionSummary> sampleAgentSessions({bool withTeam = false}) {
       parent: parentId,
       values: {
         'title': 'Review the login fix',
-        'subagent': _identity('审查改动'),
+        'subagent': _identity('Review changes'),
         'subagentTiming': {'settledMs': 83000, 'lastTurnCompleted': true},
         'subagentCatalog': [
           {
             'id': nestedId,
             'mode': 'continuable',
-            'label': '对照官方文档',
+            'label': 'Check against official docs',
             'createdAt': _ms(agentsNow.subtract(const Duration(minutes: 8))),
           },
         ],
@@ -102,7 +102,7 @@ Map<String, SessionSummary> sampleAgentSessions({bool withTeam = false}) {
       parent: parentId,
       running: true,
       values: {
-        'subagent': _identity('补连点的测试'),
+        'subagent': _identity('Test for adding connection points'),
         'subagentTiming': {
           'settledMs': 0,
           'active': {
@@ -116,7 +116,7 @@ Map<String, SessionSummary> sampleAgentSessions({bool withTeam = false}) {
       brokenId,
       parent: parentId,
       values: {
-        'subagent': {'mode': 'one-shot', 'label': '查 CI 日志', 'seq': 0},
+        'subagent': {'mode': 'one-shot', 'label': 'Check CI logs', 'seq': 0},
         'subagentTiming': {'settledMs': 12000, 'lastTurnCompleted': false},
       },
     ),
@@ -124,7 +124,7 @@ Map<String, SessionSummary> sampleAgentSessions({bool withTeam = false}) {
       nestedId,
       parent: reviewerId,
       values: {
-        'subagent': _identity('对照官方文档'),
+        'subagent': _identity('Check against official docs'),
         'subagentTiming': {'settledMs': 21000, 'lastTurnCompleted': true},
       },
     ),
@@ -136,8 +136,8 @@ const sampleTasks = [
   {
     'id': 'task-1',
     'revision': 2,
-    'subject': '复现连点重复提交',
-    'description': '在登录页连点两次提交按钮，确认会发出两次请求。',
+    'subject': 'Reproduce double-click duplicate submission',
+    'description': 'Tap the submit button twice on the login page to confirm two requests are sent.',
     'status': 'completed',
     'ownerName': 'reviewer',
     'blockedBy': [],
@@ -148,8 +148,8 @@ const sampleTasks = [
   {
     'id': 'task-2',
     'revision': 1,
-    'subject': '给提交按钮加防抖',
-    'description': '提交中禁用按钮，请求结束再恢复。',
+    'subject': 'Add debounce to submit button',
+    'description': 'Disable the button while submitting; restore it when the request ends.',
     'status': 'in_progress',
     'ownerName': 'lead',
     'blockedBy': ['task-1'],
@@ -160,7 +160,7 @@ const sampleTasks = [
   {
     'id': 'task-3',
     'revision': 1,
-    'subject': '补连点的组件测试',
+    'subject': 'Add component tests for double-click',
     'description': '',
     'status': 'pending',
     'ownerName': 'tester',
@@ -172,7 +172,7 @@ const sampleTasks = [
   {
     'id': 'task-4',
     'revision': 1,
-    'subject': '更新变更说明',
+    'subject': 'Update changelog',
     'description': '',
     'status': 'pending',
     'blockedBy': [],
@@ -189,7 +189,7 @@ List<TeamMessage> sampleMessages() => [
     recipientId: parentId,
     senderId: reviewerId,
     senderName: 'reviewer',
-    text: '复现了：连点两次会发出两个登录请求，第二个返回 409。',
+    text: 'Reproduced: double-tapping sends two login requests, and the second returns 409.',
     time: agentsNow.subtract(const Duration(minutes: 3)),
     seq: 41,
   ),
@@ -197,7 +197,7 @@ List<TeamMessage> sampleMessages() => [
     recipientId: testsId,
     senderId: parentId,
     senderName: 'lead',
-    text: '防抖改好后补一个连点的组件测试，放在 test/auth/ 下。',
+    text: 'After fixing debounce, add a component test for rapid taps under test/auth/.',
     time: agentsNow.subtract(const Duration(minutes: 5)),
     seq: 12,
   ),

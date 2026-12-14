@@ -282,7 +282,7 @@ def main():
                 errors.append(f"task/{name}/{key}: missing result")
                 rows[key] = incomplete(key, "No task result; see command log")
                 continue
-            raw = json.loads(path.read_text())
+            raw = json.loads(path.read_text(encoding="utf-8"))
             if raw["scenario"] != key or raw["control"] != "original_scenario":
                 raise ValueError("Task identity/control mismatch")
             delay = raw["model_delay"]
@@ -334,7 +334,7 @@ def main():
         negative_command += ["--native-classpath", str(args.native_classpath)]
     execute("persistent-loading", negative_command, args.out / "logs" / "negative-loading")
     negative_path = args.out / "negative-loading" / "slow-navigation" / "result.json"
-    negative = json.loads(negative_path.read_text()) if negative_path.exists() else {}
+    negative = json.loads(negative_path.read_text(encoding="utf-8")) if negative_path.exists() else {}
     if (negative.get("native", {}).get("goal_verified") is not False or
             not any(call["request"]["params"]["name"] == "task" for call in negative.get("main_mcp", []))):
         errors.append("persistent-loading did not demonstrate a failed goal after an actual task")
@@ -381,16 +381,16 @@ def main():
                                 delimiter="\t", lineterminator="\n")
         writer.writeheader()
         writer.writerows(rankings)
-    lines = ["# 模型延时的实际参数实验", "",
-             "固定同一批 24 个场景；失败、未知和未完成都保留，不因参数变化缩小集合。",
-             "legacy 保留旧慢导航 500 ms；A/B/C/D 统一覆盖每次主、快请求，包括这两个特例。",
-             "主侧按原脚本请求计，task 路线经过 MCP；快侧是实际 localhost HTTP send。时间是事件夹具逻辑时间。",
-             "原三路线按原条件比较；可选 read-plan 另按 task/read-plan 两路线的完整目标和计时判断。",
-             "目标失败或耗时未知的对应比较只展示已知计数，不报告该项胜负或区间。", "",
-             "| 参数 | 主/快 ms | 可比较 | 逐步 ms | run ms | task ms | task−逐步 | task−run |",
+    lines = ["# Actual-parameter experiment for model delay", "",
+             "Fix the same batch of 24 scenarios; failures, unknowns, and incomplete runs are all retained, and the set is not reduced due to parameter changes.",
+             "legacy retains the old slow-navigation 500 ms; A/B/C/D uniformly override every main and fast request, including these two special cases.",
+             "The main side is counted according to the original script requests, while the task route goes through MCP; the fast side is an actual localhost HTTP send. Times are event-fixture logical times.",
+             "The original three routes are compared under the original conditions; the optional read-plan is judged separately based on the complete goals and timings of the task/read-plan two routes.",
+             "For corresponding comparisons where the goal failed or the duration is unknown, only known counts are shown; no win/loss or interval is reported for that item.", "",
+             "| Parameter | Main/Fast ms | Comparable | stepwise ms | run ms | task ms | task−stepwise | task−run |",
              "|---|---|---|---:|---:|---:|---:|---:|"]
     def show(value):
-        return "未知" if value is None else str(value)
+        return "Unknown" if value is None else str(value)
     for point in summaries:
         mode = "legacy" if point["main_delay_ms"] is None else f'{point["main_delay_ms"]}/{point["fast_delay_ms"]}'
         routes = point["routes"]
@@ -399,9 +399,9 @@ def main():
                   show(point["delta_single_ms"]), show(point["delta_run_ms"])]
         lines.append("| " + " | ".join(values) + " |")
     if args.include_read_plans:
-        lines += ["", "## 可选 read-plan 比较", "",
-                  "原表的可比较列只检查原三路线；下面分别列新比较资格和四路线整体完整性。",
-                  "", "| 参数 | read-plan 主请求 | read-plan ms | task−read-plan | 新比较可用 | 四路线完整 |",
+        lines += ["", "## Optional read-plan comparison", "",
+                  "The comparable column in the original table only checks the original three routes; below, the new comparison eligibility and overall completeness of the four routes are listed separately.",
+                  "", "| Parameter | read-plan main request | read-plan ms | task−read-plan | New comparison available | Four-route complete |",
                   "|---|---:|---:|---:|---|---|"]
         for point in summaries:
             data = point["routes"]["read_plan"]
@@ -410,18 +410,18 @@ def main():
                 show(point["delta_read_plan_ms"]), str(point["eligible_for_read_plan_comparison"]).lower(),
                 str(point["all_four_routes_complete"]).lower(),
             ]) + " |")
-    lines += ["", "## 六段实际累计时间", "",
-              "七列中的最后一列为未分配；各项直接取钟上互斥累计，不用调用次数乘延时反推。",
-              "", "| 参数/路线 | 主侧 | 快侧 | 捕获 | 派发 | 设备等待 | 人工等待 | 未分配 |",
+    lines += ["", "## Actual cumulative time for six segments", "",
+              "The last of the seven columns is unallocated; each item directly uses mutually exclusive accumulated time on the clock, rather than back-calculating from call count times delay.",
+              "", "| Parameter/Route | Main side | Fast side | Capture | Dispatch | Device wait | Human wait | Unallocated |",
               "|---|---:|---:|---:|---:|---:|---:|---:|"]
     for point in summaries:
         for route, data in point["routes"].items():
             lines.append("| " + " | ".join([point["name"] + "/" + route,
                          *[show(data["time_accounting_ms"][phase]) for phase in PHASES]]) + " |")
-    lines += ["", "逐题快请求数按降序保存在 fast-requests.tsv；相同次数按场景键排序，未知排最后。",
-              "observed_boundaries 只列相邻实际有效测量的变号区间和实际平局点，不插值、不假定全域单调。",
-              "未测区间仍未知；新的平衡点必须用 --suite points --point 主毫秒:快毫秒再次执行。",
-              "全部已选路线的原始结果、失败信息和命令保留在同一输出目录。", ""]
+    lines += ["", "Per-task fast request counts are saved in descending order in fast-requests.tsv; ties are sorted by scenario key, with unknown last.",
+              "observed_boundaries lists only sign-change intervals and actual tie points between adjacent actual valid measurements; it does not interpolate or assume global monotonicity.",
+              "Untested intervals remain unknown; new equilibrium points must be found by rerunning with --suite points --point main_ms:fast_ms.",
+              "Raw results, failure information, and commands for all selected routes are retained in the same output directory.", ""]
     (args.out / "summary.md").write_text("\n".join(lines), encoding="utf-8")
     inputs = [HERE / name for name in ("delay_sensitivity.py", "run.py", "dart/worker.dart")]
     write_json(args.out / "source-sha256.json",

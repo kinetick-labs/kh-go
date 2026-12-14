@@ -81,7 +81,7 @@ test('a phone-bound room keeps pre-user screen history after a complete engine c
     assert.equal(oldCapability.status, 200);
     assert.equal(oldCapability.body.memoryMode, 'phone');
     const item = { sessionId: agent.id, id: `screen:${agent.id}:${randomUUID()}`,
-      text: 'S24_RESTART_SCREEN：新房间里一起看到的结尾真意外。',
+      text: '"S24_RESTART_SCREEN: The ending we saw together in the new room was really unexpected."',
       saidAtUtc: Date.UTC(2026, 11, 2, 3),
       source: { provider: 'screen-provider', model: 'screen-model' } };
     const appended = await firstHttp.post('screen-lines', item);
@@ -142,7 +142,7 @@ test('a phone-bound room keeps pre-user screen history after a complete engine c
     assert.equal(prepared.status, 200,
       `phone ownership must survive engine restart; screen remains in S1 but prepare returned ${prepared.status} ${prepared.body.error?.code}`);
 
-    const human = 'S24_FIRST_HUMAN：我也没想到是这个结尾。';
+    const human = '"S24_FIRST_HUMAN: I didn’t expect this ending either."';
     resumed.followup(second.engine.llm.createUserMessage({ source: { kind: 'user', rpcId: requestId },
       content: [{ type: 'text', text: human }] }));
     await resumed.whenIdle();

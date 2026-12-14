@@ -9,13 +9,14 @@ import 'package:dsh_app/workshop/workshop_models.dart';
 import 'package:dsh_app/workshop/workshop_receipt.dart';
 import 'package:dsh_app/workshop/workshop_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 final stateOrigin = Uri.parse('https://workshop.example');
 final otherStateOrigin = Uri.parse('https://other-workshop.example');
 
 WorkshopEntry stateEntry({String kind = 'pet', String id = 'cat', String version = '2.0.0',
-  String minApp = '1.0.0', String author = 'Author', String zh = '小猫', String en = 'Cat',
+  String minApp = '1.0.0', String author = 'Author', String zh = 'Little Cat', String en = 'Cat',
   List<String> blocked = const []}) {
   final hash = 'a' * 64;
   return WorkshopEntry.fromJson({
@@ -159,7 +160,8 @@ ProviderContainer stateContainer({required StatePackages packages, required List
   bool configured = true, WorkshopPackageChanged? changed,
   Future<StateClient> Function(StateSource)? loadClient,
   Future<WorkshopPackages> Function()? loadPackages,
-  Future<WorkshopRepository> Function(StateSource)? loadRepository}) => ProviderContainer(overrides: [
+  Future<WorkshopRepository> Function(StateSource)? loadRepository,
+  List<Override> extraOverrides = const []}) => ProviderContainer(overrides: [
     _sourcesProvider.overrideWithValue(sources),
     workshopClientProvider.overrideWith((ref) async {
       final source = ref.watch(_sourcesProvider)[ref.watch(stateSourceIndexProvider)];
@@ -176,6 +178,7 @@ ProviderContainer stateContainer({required StatePackages packages, required List
     workshopPackagesProvider.overrideWith((ref) async => loadPackages == null ? packages : await loadPackages()),
     workshopAppVersionProvider.overrideWithValue('2.0.0'),
     workshopPackageChangedProvider.overrideWithValue(changed ?? (item, {required removed}) async {}),
+    ...extraOverrides,
   ]);
 
 /// Install observers before releasing a gate, including during failed asserts.

@@ -4,7 +4,7 @@ cases = [
   ('https://github.com/ccch1mneyyy/dsh-go', 'M'),
   ('https://github.com/ccch1mneyyy/dsh-go', 'H'),
   ('https://qm.qq.com/q/dshgo?from=app', 'Q'),
-  ('把 DSH 装进口袋：dsh-go 社区交流群', 'M'),
+  ('Put KH Go in your pocket: dsh-go community group', 'M'),
   ('https://www.npmjs.com/package/@deepseek-ai/dsh-plugin-example-with-a-longer-name?activeTab=readme', 'M'),
   ('x' * 180, 'M'),
   ('https://example.com/' + 'a1b2c3d4' * 30, 'L'),

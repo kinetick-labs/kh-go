@@ -13,10 +13,10 @@ import '../theme/theme.dart';
 /// How the disclosure was left (null: dragged away).
 enum PhoneDisclosureAnswer { agree, notNow, ask }
 
-/// The 显著披露 before 「手机操控」 is first turned on: what is read, when, who
-/// gets it, and what DSH never does. Resolves true on 「同意并开启」;
-/// 「不确定？问 AI」 resolves false and opens the question in a new chat.
-/// [harmony]: the same sheet for 系统操作, which reads nothing off the screen.
+/// The prominent disclosure before "Phone control"  is first turned on: what is read, when, who
+/// gets it, and what KH Go never does. Resolves true on "Agree and turn on";
+/// "Not sure? Ask AI" resolves false and opens the question in a new chat.
+/// [harmony]: the same sheet for System Operations, which reads nothing off the screen.
 Future<bool> showPhoneDisclosure(BuildContext context, {bool harmony = false}) async {
   final answer = await showAppSheet<PhoneDisclosureAnswer>(
     context,

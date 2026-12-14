@@ -1,0 +1,29 @@
+{
+  "name": "dsh-ddj-go",
+  "version": "0.2.4",
+  "title": {
+    "zh": "DingDongJi Go",
+    "en": "DingDongJi Go"
+  },
+  "summary": {
+    "zh": "DingDongJi workbench for KH Go mobile: native dashboard/files panels plus web-view manuscript and figure browsing, downloading and WPS sharing.",
+    "en": "DingDongJi research workbench for KH Go: native dashboard/files panels plus web-view manuscript and figure browsing, download and WPS sharing."
+  },
+  "category": "productivity",
+  "tags": [
+    "android",
+    "research"
+  ],
+  "keywords": [
+    "DingDongJi",
+    "Manuscript",
+    "Figures",
+    "WPS"
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/pddrwang/dsh-ddj-go/main/docs/mobile-dashboard.png",
+    "https://raw.githubusercontent.com/pddrwang/dsh-ddj-go/main/docs/mobile-files.png",
+    "https://raw.githubusercontent.com/pddrwang/dsh-ddj-go/main/docs/mobile-preview.png"
+  ],
+  "homepage": "https://github.com/pddrwang/dsh-ddj-go"
+}

@@ -51,7 +51,7 @@ Future<void> main(List<String> args) async {
   final sub = out.events.listen((event) {
     events.add(event); if ((event is SpeechOutDone || event is SpeechOutFailed) && !done.isCompleted) done.complete();
   });
-  out..add('旧基底的显式协议设置无需修改既有语音枚举。')..finish();
+  out..add('The old base's explicit protocol settings do not require modifying the existing voice enumeration.')..finish();
   await done.future.timeout(const Duration(seconds: 3));
   final playback = speech.voices.length == 1 && speech.voices.single == 'tide' && events.whereType<SpeechOutFailed>().isEmpty;
   print(jsonEncode({'name': 'explicit request settings compile and play', 'pass': playback,

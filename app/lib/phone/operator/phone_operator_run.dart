@@ -47,7 +47,7 @@ Future<PhoneOperatorStepResult> _runOne(
 ) async {
   // l10n:keep-begin operator handoff reasons
   if (_otherRunPlane(step.json, before.id[0])) {
-    return PhoneOperatorStepResult(PhoneOperatorOutcome.unknown, before, detail: '目标编号属于另一屏幕路线');
+    return PhoneOperatorStepResult(PhoneOperatorOutcome.unknown, before, detail: 'The target number belongs to another screen route');
   }
   PhoneOperatorScreen screen = current;
   String? data;
@@ -57,7 +57,7 @@ Future<PhoneOperatorStepResult> _runOne(
   PhoneOperatorStepResult unknown() => PhoneOperatorStepResult(
     PhoneOperatorOutcome.unknown,
     screen,
-    detail: '原生未确认本段结果，勿重试动作',
+    detail: 'Native did not confirm this segment’s result; do not retry the action',
     data: data,
     withholdCollected: withholdCollected,
     sourceReadDenied: sourceReadDenied,
@@ -135,12 +135,12 @@ Future<PhoneOperatorStepResult> _runOne(
         after != null;
     final settleDetail = actionConfirmed && outcome == PhoneOperatorOutcome.done && reply.postScreenConfirmed &&
             after != null && row['waited_for'] == 'timeout' && step.json['expect'] == null && step.json['until'] == null
-        ? '屏幕还在变化。'
+        ? 'The screen is still changing.'
         : '';
     final risk =
         step.json['submit'] == true ||
         step.action == 'tap' && (outcome != PhoneOperatorOutcome.done || reply.targetSensitive != false);
-    const effectNotice = '动作已执行，效果未核实，勿重试';
+    const effectNotice = 'The action has been executed; the effect is unverified; do not retry';
     // A later SCREEN can supply a public frame, but cannot attest what the native observation checked.
     final verifiedObservation = step.verificationOnly && actionConfirmed && reply.postScreenConfirmed &&
         outcome == PhoneOperatorOutcome.done && after != null && !after.partial;
@@ -159,9 +159,11 @@ Future<PhoneOperatorStepResult> _runOne(
         PhoneOperatorOutcome.stopped,
         retainBeforeWrite ? current : screen,
         detail: [
-          if (reply.userInterjected) sourceReadDenied ? reply.directNotice : reply.text,
+          if (reply.userInterjected)
+            sourceReadDenied || step.action == 'type' && outcome == PhoneOperatorOutcome.stopped
+                ? reply.directNotice : reply.text,
           if (actionConfirmed && risk) effectNotice,
-          if (unconfirmedPost) retainBeforeWrite ? '动作后屏幕未确认；所附为动作前最后确认的屏幕，勿重试动作' : '动作后屏幕未确认，勿重试动作',
+          if (unconfirmedPost) retainBeforeWrite ? 'The screen after the action is unconfirmed; attached is the last confirmed screen before the action; do not retry the action' : 'The screen after the action is unconfirmed; do not retry the action',
         ].join('\n'),
         data: data,
         withholdCollected: withholdCollected,
@@ -225,7 +227,11 @@ Future<PhoneOperatorStepResult> _runOne(
       return PhoneOperatorStepResult(
         outcome,
         screen,
-        detail: plan['message'] is String ? plan['message'] as String : '',
+        // A restricted reply cannot also publish a partial input receipt. Never use a
+        // contradictory stage flag to forward raw target or input text.
+        detail: step.action == 'type' && reply.partialInputAcknowledgedOn != null
+            ? ''
+            : plan['message'] is String ? plan['message'] as String : '',
         withholdCollected: true,
         sourceReadDenied: true,
         warnings: warnings,
@@ -262,7 +268,7 @@ Future<PhoneOperatorStepResult> _runOne(
       return PhoneOperatorStepResult(
         outcome,
         screen,
-        detail: candidates is List && candidates.isNotEmpty ? '候选：${jsonEncode(candidates)}' : '目标不唯一',
+        detail: candidates is List && candidates.isNotEmpty ? '候选：${jsonEncode(candidates)}' : 'Target is not unique',
         data: data,
         warnings: warnings,
       );
@@ -277,6 +283,12 @@ Future<PhoneOperatorStepResult> _runOne(
         screen,
         detail: [
           if (step.action != 'type' && message is String) message,
+          if (step.action == 'type' && outcome == PhoneOperatorOutcome.stopped && reply.isError &&
+              reply.partialInputAcknowledgedOn == (before.id.startsWith('b') ? 'background' : 'main') &&
+              acknowledged && row['skipped'] == false && !reply.writeNotDispatched && !reply.postScreenConfirmed &&
+              !sourceReadDenied && !conflictingWriteFrame && source == before.id[0] &&
+              raw is String && _headerStart.hasMatch(raw))
+            'The input operation has been confirmed by the system.',
           if (after == null && handoffText.isNotEmpty) handoffText,
           if (actionConfirmed && risk) effectNotice,
         ].join('\n'),
@@ -320,7 +332,7 @@ Future<PhoneOperatorStepResult> _runOne(
           PhoneOperatorOutcome.unknown,
           current,
           data: data,
-          detail: digest ? '未取得完整后屏，勿重试动作。所附为上次完整读屏；本次公开差异：\n$raw' : '未取得可靠后屏，勿重试动作。所附为上次完整读屏',
+          detail: digest ? '未取得完整后屏，勿重试动作。所附为上次完整读屏；本次公开差异：\n$raw' : 'No reliable post-action screen was obtained; do not retry the action. Attached is the last complete screen read',
           // Native already ran it: the continuation must still see it as done.
           actionConfirmed: actionConfirmed,
           effectUnverified: actionConfirmed && risk,
@@ -358,7 +370,7 @@ Future<PhoneOperatorStepResult> _runOne(
       return PhoneOperatorStepResult(
         PhoneOperatorOutcome.unknown,
         screen,
-        detail: risk ? effectNotice : '动作已执行，后屏未确认，勿重试',
+        detail: risk ? effectNotice : 'The action has been executed; the post-action screen is unconfirmed; do not retry',
         data: data,
         actionConfirmed: true,
         effectUnverified: risk,

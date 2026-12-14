@@ -1,4 +1,4 @@
-// How the story reads (酒馆设置 › 阅读): its text size, line spacing and
+// How the story reads (Tavern settings › Reading): its text size, line spacing and
 // colours, laid over the app's theme for the transcript only; the composer,
 // menus and sheets keep the app's look.
 
@@ -82,11 +82,8 @@ class TavernReading extends ConsumerWidget {
     );
     return TavernInkScope(
       ink: ink,
-      child: MarkdownPatterns(
-        patterns: _inkPatterns,
-        // Drawn afresh in other colours: the text keeps the spans it made.
-        child: KeyedSubtree(key: ValueKey((palette, st, theme.brightness, accent)), child: read),
-      ),
+      // The inline pattern watches the ink scope when it builds its spans.
+      child: MarkdownPatterns(patterns: _inkPatterns, child: read),
     );
   }
 }

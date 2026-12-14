@@ -12,7 +12,6 @@ import 'feel/feel.dart';
 import 'launch/launch_state.dart';
 import 'links/page_links.dart' show registerPageLink, tavernPageLink;
 import 'runtime/local_paths.dart';
-import 'state/locale_state.dart';
 import 'ui/common/third_party_licenses.dart';
 import 'ui/fx/metal/metal_shader.dart';
 import 'ui/fx/waves/distortion_wave.dart';
@@ -26,22 +25,47 @@ Future<void> _startApp() async {
   if (!frameProbeEnabled) SteadyFrameBinding();
   WidgetsFlutterBinding.ensureInitialized();
   appErrorCapture.install();
-  // The first frame is already in the chosen language (设置 → 语言), and is the launch
-  // window's own picture (启动画面, lib/launch/launch_state.dart).
-  await Future.wait([AppLanguageController.load(), LaunchController.begin(), LocalPaths.load()]);
+  // The composition is the launch window's own picture
+  // (lib/launch/launch_state.dart).
+  await Future.wait([LaunchController.begin(), LocalPaths.load()]);
   // MIT / OFL notices must ship with the APK, not just the sources.
-  // 声音与触感: the stored choices and the sounds, off the first frame's path.
-  unawaited(Feel.load());
+  // Sound & haptics: the stored choices and the launch sound first; the remaining 16 WAVs
+  // and shader warmups defer until after the first frame / launch settles.
+  unawaited(Feel.load(deferRest: true));
   registerThirdPartyLicenses();
   registerFontLicenses();
   // dshgo://open/tavern: the page lives in ui/, which links/ does not import.
   registerPageLink(tavernPageLink, () => const TavernHomePage());
-  // The effects' shaders load now, so the first wave or metal word is not a plain fallback.
-  unawaited(DistortionWave.precache());
-  unawaited(MetalShader.load());
   // Edge-to-edge with transparent system bars; pages refine the icon brightness
   // through AnnotatedRegion(dshSystemOverlay(...)).
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(dshSystemOverlay(PlatformDispatcher.instance.platformBrightness));
   runApp(const ProviderScope(child: DshApp()));
+  _scheduleDeferredWarmup();
+}
+
+void _scheduleDeferredWarmup() {
+  void runWarmup() {
+    unawaited(Feel.loadRestSounds());
+    // The effects' shaders load off the launch path so the first wave or metal
+    // word is ready without contending with cold start or the whale motion.
+    unawaited(DistortionWave.precache());
+    unawaited(MetalShader.load());
+  }
+
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    final launch = LaunchController.active.value;
+    if (launch == null || launch.phase == LaunchPhase.leaving || launch.phase == LaunchPhase.gone) {
+      runWarmup();
+      return;
+    }
+    void onLaunch() {
+      if (launch.phase == LaunchPhase.leaving || launch.phase == LaunchPhase.gone) {
+        launch.removeListener(onLaunch);
+        runWarmup();
+      }
+    }
+
+    launch.addListener(onLaunch);
+  });
 }

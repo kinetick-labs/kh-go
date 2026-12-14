@@ -3,9 +3,9 @@
 // in the skill folder).
 //
 // - On-device engine: written into `$DSH_HOME/skills/dsh-go-ui/` each time the
-//   engine comes up. DSH watches that root, so the skill appears without a
+//   engine comes up. KH Go watches that root, so the skill appears without a
 //   restart. The app keeps the folder current while SKILL.md carries the
-//   managed line (a YAML comment inside the front matter — DSH only reads a
+//   managed line (a YAML comment inside the front matter — KH Go only reads a
 //   skill whose first line is `---`); once the person deletes that line the
 //   folder is theirs.
 // - Remote hosts: only after the person confirms ([UiSkillRemoteInstaller]):
@@ -56,6 +56,12 @@ const companionAdaptSkillName = 'companion-adapt';
 /// can run them on the host.
 const petThemeSkillName = 'pet-theme';
 
+/// The full manual for visual replies (```dsh-ui cards, ```dsh-app mini apps).
+/// Installed whatever the Visual replies setting: a folder the app wrote is never
+/// taken back, so the setting gates it in the skill's own `whenToUse` and in
+/// the AGENTS.md section that points to it (written only while it is on).
+const visualSkillName = 'dsh-go-visual';
+
 /// The managed line inside SKILL.md's front matter.
 const uiSkillManagedMarker = '# dsh-go:managed';
 
@@ -76,7 +82,7 @@ class UiSkillBundle {
 
   String get skillMd => files['SKILL.md'] ?? '';
 
-  /// SKILL.md last, so DSH never sees the skill before its files.
+  /// SKILL.md last, so KH Go never sees the skill before its files.
   List<MapEntry<String, String>> get writeOrder => [
     ...files.entries.where((e) => e.key != 'SKILL.md'),
     ...files.entries.where((e) => e.key == 'SKILL.md'),
@@ -102,9 +108,11 @@ Future<UiSkillBundle> loadUiSkillBundle([UiAssetReader? read, String name = uiSk
     if (harmony != null)
       for (final MapEntry(key: asset, value: target) in harmony.entries) '$target': '$asset',
   };
-  return UiSkillBundle({
-    for (final MapEntry(key: target, value: asset) in assets.entries) target: await reader('$assetDir$asset'),
-  }, name: name);
+  final loaded = await Future.wait([
+    for (final MapEntry(key: target, value: asset) in assets.entries)
+      reader('$assetDir$asset').then((text) => MapEntry(target, text)),
+  ]);
+  return UiSkillBundle(Map.fromEntries(loaded), name: name);
 }
 
 /// Whether [skillMd] still carries the managed line in its front matter.
@@ -127,7 +135,7 @@ enum UiSkillInstallResult {
   /// The person took the folder over (managed line removed): left alone.
   userOwned,
 
-  /// DSH home doesn't exist yet (the engine never ran).
+  /// KH Go home doesn't exist yet (the engine never ran).
   noHome,
 }
 
@@ -180,6 +188,9 @@ final extraSkillLoadersProvider = Provider<List<UiSkillBundleLoader>>((ref) {
     () => loadUiSkillBundle(null, pluginSkillName),
     () => loadUiSkillBundle(null, guideSkillName, os),
     () => loadUiSkillBundle(null, supportSkillName),
+    // Before the companion skills: iOS and HarmonyOS do not take those, and a
+    // refused one can end the batch.
+    () => loadUiSkillBundle(null, visualSkillName),
     () => loadUiSkillBundle(null, companionAdaptSkillName),
     () => loadUiSkillBundle(null, petThemeSkillName),
   ];

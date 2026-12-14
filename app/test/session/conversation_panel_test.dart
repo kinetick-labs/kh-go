@@ -37,10 +37,10 @@ import '../chat/support/sample_chat.dart';
 
 ChatState _chat() => ChatState(
   items: <ChatItem>[
-    user(1, '问题'),
-    assistant(2, '回答', rowKey: 'm'),
+    user(1, 'Question'),
+    assistant(2, 'Answer', rowKey: 'm'),
   ],
-  title: '修复登录重复提交的问题并补上回归测试',
+  title: 'Fix the duplicate login submission issue and add regression tests',
   loading: false,
 );
 
@@ -105,7 +105,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       final header = find.byType(ChatHeader);
-      expect(find.descendant(of: header, matching: find.textContaining('1 个后台任务')), findsOneWidget);
+      expect(find.descendant(of: header, matching: find.textContaining('1 background task')), findsOneWidget);
     });
 
     testWidgets('typing opens the composer: corners tighten, the model shows, then it folds', (tester) async {
@@ -122,7 +122,7 @@ void main() {
       expect(tester.getSize(find.byType(Composer)).height, greaterThan(resting));
       await tester.tap(row);
       await tester.pumpAndSettle();
-      expect(find.text('思考深度'), findsOneWidget);
+      expect(find.text('Thinking depth'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.tapAt(const Offset(195, 60));
       await tester.pumpAndSettle();
@@ -171,7 +171,7 @@ void main() {
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       await tester.pumpAndSettle();
 
-      const longDraft = '《KH Go 的 SSH 手册》放进猫窝自己的知识库，归在 05-渠道与运维。总索引和现况总览都已指向新手册。手册写了连接命令、手机换网后怎么更新 IPv6，以及';
+      const longDraft = 'Put the KH Go SSH Manual into the Cat Nest’s own knowledge base under 05-Channels and Operations. The main index and current status overview both point to the new manual. The manual covers connection commands, how to update IPv6 after the phone changes networks, and';
       final controller = tester.widget<TextField>(find.byType(TextField)).controller!;
       controller.text = longDraft;
       await tester.pumpAndSettle();
@@ -232,7 +232,7 @@ void main() {
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       await tester.pumpAndSettle();
       final openWidth = tester.getSize(find.byType(TextField)).width;
-      controller.text = '你好';
+      controller.text = 'Hello';
       await tester.pumpAndSettle();
       tester.view.viewInsets = FakeViewPadding.zero;
       await tester.pumpAndSettle();
@@ -243,7 +243,7 @@ void main() {
       // Medium draft: fits on one wide line while open, but would wrap to two lines if squeezed between the keys.
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       await tester.pumpAndSettle();
-      controller.text = '这是一段在单行里放不下但全宽一排能放下的中等字数草稿';
+      controller.text = 'This is a medium-length draft that does not fit on one line but fits in a full-width row';
       await tester.pumpAndSettle();
       tester.view.viewInsets = FakeViewPadding.zero;
       await tester.pumpAndSettle();
@@ -284,12 +284,12 @@ void main() {
       await tester.pumpAndSettle();
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       await tester.pumpAndSettle();
-      controller.text = '《KH Go 的 SSH 手册》放进猫窝自己的知识库，归在 05-渠道与运维。总索引和现况总览都已指向新手册。手册写了连接命令、手机换网后怎么更新 IPv6，以及';
+      controller.text = 'Put the KH Go SSH Manual into the Cat Nest’s own knowledge base under 05-Channels and Operations. The main index and current status overview both point to the new manual. The manual covers connection commands, how to update IPv6 after the phone changes networks, and';
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const ValueKey('composer-model')));
       await tester.pumpAndSettle();
-      expect(find.text('思考深度'), findsOneWidget);
+      expect(find.text('Thinking depth'), findsOneWidget);
       final whileTypingLogStart = tester.testTextInput.log.length;
       await tester.tapAt(const Offset(195, 60));
       await tester.pumpAndSettle();
@@ -309,7 +309,7 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('composer-model')));
       await tester.pumpAndSettle();
-      expect(find.text('思考深度'), findsOneWidget);
+      expect(find.text('Thinking depth'), findsOneWidget);
       final afterDismissLogStart = tester.testTextInput.log.length;
       await tester.tapAt(const Offset(195, 60));
       await tester.pumpAndSettle();
@@ -336,9 +336,9 @@ void main() {
       // Queue an earlier post-frame callback that writes a wrapping draft after the short-draft
       // measurement has already been scheduled for the same frame.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        controller.text = '这是一段在已有待执行测量回调的同一帧 post-frame 里写入的长草稿，必须安排下一帧复测并保持上方整宽展开';
+        controller.text = 'This is a long draft written in the same post-frame as an already scheduled measurement callback; it must schedule a re-measurement for the next frame and keep the full-width expansion above.';
       });
-      controller.text = '短草稿';
+      controller.text = 'Short draft';
       await tester.pumpAndSettle();
 
       expect(tester.getSize(find.byType(TextField)).width, greaterThan(restingWidth + 40));
@@ -500,7 +500,7 @@ void main() {
       expect(tester.getSize(find.byType(TextField)).width, moreOrLessEquals(restingWidth, epsilon: 0.5));
 
       // Adding enough text to wrap beside the keys opens onto the top row without error.
-      input.text = '@lib/main.dart 请顺手把输入框键盘收起之后长文本自动置顶宽排的问题一起查一下';
+      input.text = '@lib/main.dart Please also look into the issue where long text automatically goes to the top full-width layout after the keyboard is dismissed in the input field.';
       await tester.pumpAndSettle();
       expect(tester.getSize(find.byType(TextField)).width, greaterThan(restingWidth + 60));
       expect(
@@ -514,7 +514,7 @@ void main() {
       'narrowing the single-row space (e.g. context ring appearing) lifts a wrapping draft onto the top row',
       (tester) async {
         usePhoneView(tester);
-        final input = TextEditingController(text: '这段话不带环时刚好能放进单排一行');
+        final input = TextEditingController(text: 'This sentence fits exactly on one row when it does not wrap');
         final focus = FocusNode();
         final showRing = ValueNotifier(false);
         addTearDown(input.dispose);
@@ -598,14 +598,14 @@ void main() {
       await voice.start();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
-      bridge.emit(const VoicePartial('这是一段通过语音听写输入的长内容，用来验证听写超出单行以后输入框也会自动把文字抬到上面一整行显示'));
+      bridge.emit(const VoicePartial('This is long content entered via voice dictation, used to verify that after dictation exceeds one line the input field also automatically lifts the text to display across a full row above'));
       await tester.pump();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
       expect(tester.getSize(find.byType(TextField)).width, greaterThan(restingWidth + 40));
       expect(find.byKey(const Key('pill')), findsNothing, reason: 'footer stays hidden while dictating');
 
-      bridge.emit(const VoiceFinal('这是一段通过语音听写输入的长内容，用来验证听写超出单行以后输入框也会自动把文字抬到上面一整行显示'));
+      bridge.emit(const VoiceFinal('This is long content entered via voice dictation, used to verify that after dictation exceeds one line the input field also automatically lifts the text to display across a full row above'));
       bridge.emit(const VoiceEnd());
       await tester.pump();
       await tester.pump();
@@ -698,14 +698,14 @@ void main() {
       return opened;
     }
 
-    testWidgets('opens on 信息, with the whole title', (tester) async {
+    testWidgets('opens on Info, with the whole title', (tester) async {
       await panel(tester);
       expect(find.byType(ConversationOverview), findsOneWidget);
-      expect(find.text('修复登录重复提交的问题并补上回归测试'), findsOneWidget);
+      expect(find.text('Fix the duplicate login submission issue and add regression tests'), findsOneWidget);
       expect(find.byKey(const ValueKey('overview-model')), findsOneWidget);
     });
 
-    testWidgets('before the conversation has loaded, 信息 shows the title the list knows', (tester) async {
+    testWidgets('before the conversation has loaded, Info shows the title the list knows', (tester) async {
       final harness = _harness(states: {'s1': const ChatState(loading: true)});
       harness.sessions.listed = [
         SessionSummary(
@@ -714,16 +714,16 @@ void main() {
           running: false,
           blank: false,
           agentAvailable: false,
-          projections: const SessionProjections(1, {'title': '列表里的标题'}),
+          projections: const SessionProjections(1, {'title': 'Title in list'}),
         ),
       ];
       await panel(tester, harness: harness);
       await tester.pump();
-      expect(find.text('列表里的标题'), findsOneWidget);
+      expect(find.text('Title in list'), findsOneWidget);
     });
 
     for (final (mode, opens) in [(SubagentMode.oneShot, false), (SubagentMode.continuable, true)]) {
-      testWidgets('a ${mode.name} subagent ${opens ? 'can' : 'cannot'} change model from 信息', (tester) async {
+      testWidgets('a ${mode.name} subagent ${opens ? 'can' : 'cannot'} change model from Info', (tester) async {
         await panel(
           tester,
           harness: _harness(
@@ -731,8 +731,8 @@ void main() {
               subagentParentProvider.overrideWith(
                 (ref, id) => SubagentParent(
                   address: SubagentAddress(parentSessionId: 'p', childSessionId: id, mode: mode),
-                  label: '子代理',
-                  parentTitle: '上级',
+                  label: 'Subagent',
+                  parentTitle: 'Parent',
                 ),
               ),
             ],
@@ -741,7 +741,7 @@ void main() {
         expect(find.byKey(const ValueKey('overview-plan')), opens ? findsOneWidget : findsNothing);
         await tester.tap(find.byKey(const ValueKey('overview-model')), warnIfMissed: false);
         await tester.pumpAndSettle();
-        expect(find.text('管理模型'), opens ? findsOneWidget : findsNothing);
+        expect(find.text('Manage model'), opens ? findsOneWidget : findsNothing);
       });
     }
 
@@ -754,8 +754,8 @@ void main() {
             subagentParentProvider.overrideWith(
               (ref, id) => SubagentParent(
                 address: SubagentAddress(parentSessionId: 'p', childSessionId: id, mode: mode),
-                label: '子代理',
-                parentTitle: '上级',
+                label: 'Subagent',
+                parentTitle: 'Parent',
               ),
             ),
           ],
@@ -781,14 +781,14 @@ void main() {
         harness: _harness(
           extra: [
             nativeSessionActionsProvider.overrideWithValue(const [
-              NativeAction(package: 'toolbox', surface: NativeSurface.sessionActions, id: 'mark', label: '标记这段对话'),
+              NativeAction(package: 'toolbox', surface: NativeSurface.sessionActions, id: 'mark', label: 'Mark this conversation'),
             ]),
           ],
         ),
       );
       final row = find.byKey(const ValueKey('overview-action|toolbox|mark'));
       expect(row, findsOneWidget);
-      expect(find.descendant(of: row, matching: find.text('标记这段对话')), findsOneWidget);
+      expect(find.descendant(of: row, matching: find.text('Mark this conversation')), findsOneWidget);
       expect(find.descendant(of: row, matching: find.text('toolbox')), findsOneWidget);
     });
 
@@ -804,7 +804,7 @@ void main() {
                 package: 'toolbox',
                 surface: NativeSurface.sessionActions,
                 id: 'mark',
-                label: '一二三四五六七八九十一二',
+                label: 'one two three four five six seven eight nine ten one two',
               ),
             ]),
           ],
@@ -815,29 +815,29 @@ void main() {
       expect(tester.getTopRight(name).dx, lessThanOrEqualTo(tester.getTopRight(row).dx));
     });
 
-    testWidgets('a panel that asked only for its plugin page stays out of 插件', (tester) async {
+    testWidgets('a panel that asked only for its plugin page stays out of Plugins', (tester) async {
       await panel(
         tester,
         harness: _harness(
           extra: [
             nativePanelsProvider.overrideWithValue(const [
-              NativePanel(package: 'toolbox', id: 'about', title: '状态', placement: {DshGoPanel.pluginPage}),
+              NativePanel(package: 'toolbox', id: 'about', title: 'Status', placement: {DshGoPanel.pluginPage}),
             ]),
           ],
         ),
       );
-      await tester.tap(find.text('插件').first);
+      await tester.tap(find.text('Plugins').first);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('pane-find-plugins')), findsOneWidget);
     });
 
-    testWidgets('插件 is there with no plugins, and says where they come from', (tester) async {
+    testWidgets('Plugins is there with no plugins, and says where they come from', (tester) async {
       final opened = await panel(tester);
-      await tester.tap(find.text('插件'));
+      await tester.tap(find.text('Plugins'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(ConversationOverview), findsNothing);
-      expect(find.text('这段对话还没有插件面板'), findsOneWidget);
+      expect(find.text('This conversation does not have a plugin panel yet'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('pane-find-plugins')));
       expect(opened, [DrawerDestination.plugins]);
     });
@@ -857,16 +857,16 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.tap(find.text('插件').first);
+      await tester.tap(find.text('Plugins').first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
     }
 
     testWidgets('several plugin panels get a row, whichever place they asked for', (tester) async {
       await withPanels(tester, const [
-        NativePanel(package: 'a', id: 'chat', title: '工具', placement: {DshGoPanel.chatPanel}),
-        NativePanel(package: 'a', id: 'tab', title: '统计', placement: {DshGoPanel.sessionTab}),
-        NativePanel(package: 'b', id: 'all', title: '大全', placement: {DshGoPanel.features}),
+        NativePanel(package: 'a', id: 'chat', title: 'Tools', placement: {DshGoPanel.chatPanel}),
+        NativePanel(package: 'a', id: 'tab', title: 'Stats', placement: {DshGoPanel.sessionTab}),
+        NativePanel(package: 'b', id: 'all', title: 'All', placement: {DshGoPanel.features}),
       ]);
       expect(find.byKey(const ValueKey('pane-native|a|chat')), findsOneWidget);
       expect(find.byKey(const ValueKey('pane-native|a|tab')), findsOneWidget);
@@ -875,10 +875,10 @@ void main() {
 
     testWidgets('one plugin panel fills it, no row', (tester) async {
       await withPanels(tester, const [
-        NativePanel(package: 'a', id: 'chat', title: '工具', placement: {DshGoPanel.chatPanel}),
+        NativePanel(package: 'a', id: 'chat', title: 'Tools', placement: {DshGoPanel.chatPanel}),
       ]);
       expect(find.byKey(const ValueKey('pane-native|a|chat')), findsNothing);
-      expect(find.text('这段对话还没有插件面板'), findsNothing);
+      expect(find.text('This conversation does not have a plugin panel yet'), findsNothing);
     });
 
     testWidgets('every shortcut ticked on a narrow phone still fits', (tester) async {
@@ -903,18 +903,18 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('信息 leads with the basics, and has a card only for what the conversation has', (tester) async {
+    testWidgets('Info leads with the basics, and has a card only for what the conversation has', (tester) async {
       await panel(tester);
       for (final key in ['overview-title', 'overview-elapsed', 'overview-speed', 'overview-context', 'overview-plan']) {
         expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
       }
-      expect(find.text('思考深度'), findsOneWidget);
-      for (final card in ['进度', '后台任务', '子代理']) {
+      expect(find.text('Thinking depth'), findsOneWidget);
+      for (final card in ['Progress', 'Background tasks', 'Subagent']) {
         expect(find.text(card), findsNothing, reason: card);
       }
     });
 
-    testWidgets('the title opens renaming; plan mode switches from 信息', (tester) async {
+    testWidgets('the title opens renaming; plan mode switches from Info', (tester) async {
       final harness = _harness();
       await panel(tester, harness: harness);
       await tester.tap(find.byKey(const ValueKey('overview-plan')));
@@ -922,7 +922,7 @@ void main() {
       expect(harness.controllers['s1']!.commandLines, ['/plan']);
       await tester.tap(find.byKey(const ValueKey('overview-title')));
       await tester.pumpAndSettle();
-      expect(find.text('重命名对话'), findsOneWidget);
+      expect(find.text('Rename conversation'), findsOneWidget);
     });
 
     testWidgets('a figure opens its tab', (tester) async {
@@ -932,36 +932,36 @@ void main() {
       expect(find.byType(ChangesTab), findsOneWidget);
     });
 
-    testWidgets('信息 shows the goal and what is left to do, not what is done', (tester) async {
+    testWidgets('Info shows the goal and what is left to do, not what is done', (tester) async {
       await panel(
         tester,
         harness: _harness(
           panels: const SessionPanels(
-            goal: SessionGoal(objective: '修好登录的重复提交', phase: 'active', roundsStarted: 2, maxRounds: 8),
-            todos: [TodoItem('读代码', 'completed'), TodoItem('跑测试', 'in_progress'), TodoItem('写说明', 'pending')],
+            goal: SessionGoal(objective: 'Fix duplicate login submissions', phase: 'active', roundsStarted: 2, maxRounds: 8),
+            todos: [TodoItem('Read code', 'completed'), TodoItem('Run tests', 'in_progress'), TodoItem('Write docs', 'pending')],
           ),
         ),
       );
-      expect(find.text('进度'), findsOneWidget);
-      expect(find.text('修好登录的重复提交'), findsOneWidget);
-      expect(find.text('进行中 · 第 2 / 8 轮'), findsOneWidget);
+      expect(find.text('Progress'), findsOneWidget);
+      expect(find.text('Fix duplicate login submissions'), findsOneWidget);
+      expect(find.text('In progress · Round 2 / 8'), findsOneWidget);
       expect(find.text('1/3'), findsOneWidget);
-      expect(find.text('跑测试'), findsOneWidget);
-      expect(find.text('写说明'), findsOneWidget);
-      expect(find.text('读代码'), findsNothing);
+      expect(find.text('Run tests'), findsOneWidget);
+      expect(find.text('Write docs'), findsOneWidget);
+      expect(find.text('Read code'), findsNothing);
     });
 
-    testWidgets('信息 lists the background jobs; their title opens the 后台 tab', (tester) async {
+    testWidgets('Info lists the background jobs; their title opens the Background tab', (tester) async {
       await panel(tester, harness: _harness(extra: [jobsProvider.overrideWith((ref, id) => Stream.value(_jobs))]));
       await tester.pump();
       expect(find.text('npm run dev'), findsOneWidget);
       expect(find.text('flutter test'), findsOneWidget);
-      await tester.tap(find.text('1 个运行中'));
+      await tester.tap(find.text('1 running'));
       await pumpFrames(tester, 8);
       expect(find.byType(JobsTab), findsOneWidget);
     });
 
-    testWidgets('a full 信息 at a large text size still lays out', (tester) async {
+    testWidgets('a full Info at a large text size still lays out', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = 1.6;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await panel(
@@ -969,13 +969,13 @@ void main() {
         harness: _harness(
           states: {'s1': conversationState()},
           panels: const SessionPanels(
-            goal: SessionGoal(objective: '修好登录的重复提交,并让测试覆盖连点和弱网', phase: 'blocked', blockedReason: '等测试'),
+            goal: SessionGoal(objective: 'Fix duplicate login submissions, and make tests cover rapid clicks and weak networks', phase: 'blocked', blockedReason: 'Wait for tests'),
             planActive: true,
             todos: [
-              TodoItem('一', 'in_progress'),
-              TodoItem('二', 'pending'),
-              TodoItem('三', 'pending'),
-              TodoItem('四', 'pending'),
+              TodoItem('One', 'in_progress'),
+              TodoItem('Two', 'pending'),
+              TodoItem('Three', 'pending'),
+              TodoItem('Four', 'pending'),
             ],
           ),
           extra: [jobsProvider.overrideWith((ref, id) => Stream.value(_jobs))],
@@ -984,7 +984,7 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
       await tester.scrollUntilVisible(
-        find.text('还有 1 项待办'),
+        find.text('1 todo remaining'),
         200,
         scrollable: find.descendant(of: find.byType(ConversationOverview), matching: find.byType(Scrollable)),
       );

@@ -30,9 +30,9 @@ void main() {
   final markIcon = find.descendant(of: find.byType(PluginMark), matching: find.byType(Icon));
 
   for (final (name, icon, glyph) in [
-    ('用量', 'coin', AppIcons.balance),
-    ('朗读', 'speaker', AppIcons.readText),
-    ('用量', 'chart', AppIcons.chart),
+    ('Usage', 'coin', AppIcons.balance),
+    ('Read aloud', 'speaker', AppIcons.readText),
+    ('Usage', 'chart', AppIcons.chart),
   ]) {
     testWidgets('「$icon」 draws its glyph, centred in the mark', (tester) async {
       expect(nativeIcon(icon), glyph);

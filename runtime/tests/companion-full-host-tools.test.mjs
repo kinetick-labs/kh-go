@@ -76,9 +76,9 @@ test('companion reads a file, writes and runs code, then fetches a fixture web p
         if (!match) return textResponse('missing input');
         return toolResponse('write-script', 'write', { file_path: script, content: 'console.log("RESULT=" + 2 * ' + match[1] + ')\n' });
       }
-      case 3: return toolResponse('run-script', 'bash', { command: 'node double.mjs', description: '运行刚写的测试脚本' });
+      case 3: return toolResponse('run-script', 'bash', { command: 'node double.mjs', description: 'Run the test script just written' });
       case 4: return toolResponse('fetch-page', 'web_fetch', { url: url.href });
-      default: return textResponse('完成测试。');
+      default: return textResponse('Test complete.');
     }
   } });
   t.after(() => f.dispose());
@@ -92,13 +92,13 @@ test('companion reads a file, writes and runs code, then fetches a fixture web p
   source = join(f.home, 'input.txt'); script = join(f.home, 'double.mjs');
   await writeFile(source, 'INPUT=27\n');
   const { agent } = await f.createAgent('FULL_HOST_TOOLS');
-  await f.send(agent, '读输入，写脚本算两倍运行，再查看页面。');
+  await f.send(agent, 'Read the input, write a script to compute double the run, then check the page.');
   assert.equal(f.requests.length, 5);
   assert(f.requests.every(request => request.sessionId === agent.id));
   const names = f.requests[0].body.tools.map(tool => tool.name);
   for (const tool of ['read', 'write', 'bash', 'web_fetch']) assert(names.includes(tool), tool);
   assert(!names.includes('workspace'));
-  assert(requestSystemText(f.requests[0]).includes('查看输出后继续处理'));
+  assert(requestSystemText(f.requests[0]).includes('Continue after checking the output'));
   assert.deepEqual(seen.slice(1).map(block => block.tool_use_id), ['read-input', 'write-script', 'run-script', 'fetch-page']);
   assert(seen.slice(1).every(block => block.is_error !== true));
   assert.match(await readFile(script, 'utf8'), /2 \* 27/);
@@ -165,12 +165,12 @@ for (const kind of ['reminder', 'photo']) {
     const phoneFetch = globalThis.fetch;
     const marker = randomUUID(), requestId = 'owner-' + kind, calls = [];
     const reminder = kind === 'reminder';
-    const text = reminder ? '2030 年 5 月 16 日上海时间上午九点提醒我带伞。' : '看一下我最近的一张照片。';
-    const time = { operation: 'create', text: '带伞', localDate: '2030-05-16', localTime: '09:00', zoneId: 'Asia/Shanghai' };
+    const text = reminder ? 'Remind me to bring an umbrella at nine in the morning on May 16, 2030, Shanghai time.' : 'Take a look at one of my recent photos.';
+    const time = { operation: 'create', text: 'Take umbrella', localDate: '2030-05-16', localTime: '09:00', zoneId: 'Asia/Shanghai' };
     const f = await createFixture({ withRecall: false, transport(request, n) {
       if (reminder) {
         if (n === 1) return toolResponse('set', 'companion_reminder', time);
-        return textResponse('提醒已登记，编号 ' + JSON.parse(lastTool(request, 'set')).task.task_id);
+        return textResponse('Reminder registered, ID ' + JSON.parse(lastTool(request, 'set')).task.task_id);
       }
       if (n === 1) return toolResponse('list', 'companion_photos_recent', { limit: 1 });
       if (n === 2) {
@@ -191,7 +191,7 @@ for (const kind of ['reminder', 'photo']) {
           if (call.name === 'photos_recent') return { photos: [{ id: marker, name: 'mock.jpg' }] };
           assert.equal(call.name, 'photo_view');
           assert.equal(call.input.id, marker);
-          return { id: marker, description: '合成照片里的白帆 ' + marker };
+          return { id: marker, description: 'White sail in the composite photo ' + marker };
         });
         agent.followup(f.engine.llm.createUserMessage({ source: { kind: 'user', rpcId: requestId }, content: [{ type: 'text', text }] }));
         await Promise.all([agent.whenIdle(), serve]);
@@ -203,7 +203,7 @@ for (const kind of ['reminder', 'photo']) {
         assert.deepEqual(events.filter(e => e.type === 'user/message' && e.data.source?.kind === 'user')
           .map(e => [e.data.source.rpcId, e.data.content[0].text]), [[requestId, text]]);
         assert.deepEqual(events.filter(e => e.type === 'assistant/message').at(-1).data.message.content,
-          [{ type: 'text', text: (reminder ? '提醒已登记，编号 ' : '合成照片里的白帆 ') + marker }]);
+          [{ type: 'text', text: (reminder ? 'Reminder registered, ID ' : 'White sail in the composite photo ') + marker }]);
       } finally { await phone.close(); }
     } finally { await f.dispose(); }
   });
@@ -222,7 +222,7 @@ test('full companion taps the opted-in synthetic MCP button in the same agent tu
       dshGoPhoneCaller: true, failOnStartupError: true, reconnect: { enabled: false },
     }).await();
     const { agent } = await f.createAgent('FULL_MCP_BUTTON');
-    await f.send(agent, '按一下测试按钮');
+    await f.send(agent, 'Press the test button');
     assert.equal(f.requests.length, 2);
     assert(f.requests[0].body.tools.some(tool => tool.name === 'mcp__phone__tap'));
     const receipt = lastTool(f.requests[1], 'press');

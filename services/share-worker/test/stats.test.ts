@@ -26,7 +26,7 @@ const manifest = {
   schema: 1,
   version: `${VERSION}+10301000`,
   publishedAt: '2026-10-30T02:00:00Z',
-  notesByLocale: { zh: '- 说明', en: '- notes' },
+  notesByLocale: { zh: '- Description', en: '- notes' },
   routes: ['global', 'cn', 'github'],
   assets: { arm64: { name: APK, size: 10, sha256: 'ab'.repeat(32) } },
 };
@@ -203,7 +203,7 @@ describe('daily device codes', () => {
     expect(storage.data.size).toBe(1);
     now = storage.alarm!;
     await salt.alarm();
-    expect(storage.data.size).toBe(0);
+    expect(storage.data.get('salt')).toEqual({ minDay: statsDay(now) });
     // A fresh one the next day, not yesterday's.
     resetStatsMemo();
     await deviceCode(env, req('/'), now);

@@ -6,13 +6,13 @@ import { join } from 'node:path';
 // iOS smoke peer, derived from runtime/ohos/sim/fake-model.mjs.
 // Script steps belong to the latest user turn, including a restored session.
 export async function startFakeModel(workspace, { bashCommand = "printf 'shell-ok\\n'" } = {}) {
-  const file = join(workspace, '中文 测试.txt');
+  const file = join(workspace, 'Chinese test.txt');
   const script = [
-    ['write', { file_path: file, content: '初始内容\n', sandbox_permissions: 'danger-full-access', justification: 'O0 临时工作区审批验证' }],
-    ['edit', { file_path: file, old_string: '初始内容', new_string: '修改后内容' }],
+    ['write', { file_path: file, content: 'Initial content\n', sandbox_permissions: 'danger-full-access', justification: 'O0 temporary workspace approval verification' }],
+    ['edit', { file_path: file, old_string: 'Initial content', new_string: 'Modified content' }],
     ['read', { file_path: file }],
-    ['grep', { pattern: '修改后内容', path: workspace }],
-    ['bash', { description: 'Print a local simulation test marker', command: bashCommand, sandbox_permissions: 'danger-full-access', justification: 'O0 临时工作区命令审批验证' }],
+    ['grep', { pattern: 'Modified content', path: workspace }],
+    ['bash', { description: 'Print a local simulation test marker', command: bashCommand, sandbox_permissions: 'danger-full-access', justification: 'O0 temporary workspace command approval verification' }],
   ];
   const requests = [];
   const server = http.createServer(async (req, res) => {
@@ -36,7 +36,7 @@ export async function startFakeModel(workspace, { bashCommand = "printf 'shell-o
         res.writeHead(400); res.end('streaming chat completion required'); return;
       }
       const tools = (body.tools ?? []).map((tool) => tool.function?.name);
-      // DSH also emits clock/runtime context as user messages; find our authored turn marker.
+      // KH Go also emits clock/runtime context as user messages; find our authored turn marker.
       const lastUser = body.messages.findLastIndex((message) => message.role === 'user' &&
         JSON.stringify(message.content).includes('[DSH_IOS_SMOKE:'));
       if (tools.length && lastUser < 0) throw new Error('smoke turn marker missing');
@@ -73,7 +73,7 @@ export async function startFakeModel(workspace, { bashCommand = "printf 'shell-o
         send({ content: 'round complete.' });
         send({}, 'stop');
       } else {
-        send({ content: tools.length ? 'O0 scripted round complete.' : '仿真测试' });
+        send({ content: tools.length ? 'O0 scripted round complete.' : 'Simulation test' });
         send({}, 'stop');
       }
       res.end('data: [DONE]\n\n');

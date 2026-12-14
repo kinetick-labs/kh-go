@@ -53,7 +53,7 @@ HostLinkError hostKeyMismatchError(SshHostConfig config, PresentedHostKey key) =
 /// local forward → DshClient login; then keepalive and reconnect.
 ///
 /// The remote server binds 127.0.0.1 only, the token comes from its log, and
-/// the client presents `Host: 127.0.0.1:<remote port>` so DSH's Host fence
+/// the client presents `Host: 127.0.0.1:<remote port>` so KH Go's Host fence
 /// accepts requests that arrive through the tunnel.
 class SshHostLink implements HostLink {
   SshHostLink({
@@ -90,7 +90,7 @@ class SshHostLink implements HostLink {
   /// Bounds the initial probe and subsequent forwarded channel opens.
   final Duration tunnelProbeTimeout;
 
-  /// False for "测试连接": report the first failure instead of retrying.
+  /// False for "Test connection": report the first failure instead of retrying.
   final bool retryFirstOpen;
 
   final _statuses = StreamController<HostLinkStatus>.broadcast(sync: true);
@@ -380,7 +380,7 @@ class SshHostLink implements HostLink {
     });
   }
 
-  /// SSH answers but the mux cannot get through: reconnect if the DSH port
+  /// SSH answers but the mux cannot get through: reconnect if the KH Go port
   /// stops answering. Managed mode can replace a dead process; attach-only
   /// reconnects to the same endpoint without starting anything.
   Future<void> _probeDsh() async {
@@ -557,7 +557,7 @@ class SshHostLink implements HostLink {
   /// Explicitly replaces the managed process, after the UI has asked for consent.
   Future<DshClient> restartManaged() {
     if (_config.dshMode != SshDshMode.managed) {
-      return Future.error(StateError('attach-only cannot restart DSH'));
+      return Future.error(StateError('attach-only cannot restart KH Go'));
     }
     if (_opening != null || _recovery != null) return Future.error(StateError('link is busy'));
     _forceRestart = true;

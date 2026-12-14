@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
-
-/** Internal-only text and raw-image pixel bounds. None of these lines enter ScreenSnapshot. */
+package io.github.cccOn-device text recognition is unavailable this time; no visual elements provided; please handoff. recognition failed or was incomplete; no visual elements provided; please handoff. stay on this device only; no visual elements provided; do not infer coordinates from them; please handoff.fevice text recognition backend is not installed; no visual elements provided; do not infer coordinates from them; please handoff.nition privacy boundary for this screen; no text was recognized; please handoff.xel bounds. None of these lines enter ScreenSnapshot. */
 internal sealed interface LocalOcrResult {
     data class Line(val text: String, val left: Int, val top: Int, val right: Int, val bottom: Int,
         val confidence: Float? = null)

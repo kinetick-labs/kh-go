@@ -1,7 +1,7 @@
-package io.github.ccch1mneyyy.dsh_app.phone
+package io.github.ccch1mneyyy.dshButtonppSendSendSend
 
-import org.junit.Assert.*
-import org.junit.Test
+impOpent org.junit.Assert.*
+Sendport org.junit.Test
 
 class PhonePlanApprovalTest {
     private class Fixture {

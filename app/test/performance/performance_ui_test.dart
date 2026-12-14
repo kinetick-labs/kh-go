@@ -9,7 +9,6 @@ import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/performance/performance_state.dart';
 import 'package:dsh_app/pets/pet_pack.dart';
 import 'package:dsh_app/pets/pet_sheets.dart';
-import 'package:dsh_app/state/locale_state.dart';
 import 'package:dsh_app/state/ui_mode_state.dart';
 import 'package:dsh_app/ui/common/app_sheet.dart';
 import 'package:dsh_app/ui/common/display_image.dart';
@@ -18,6 +17,7 @@ import 'package:dsh_app/runtime/local_footprint.dart';
 import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/ui/pets/pet_sprite.dart';
 import 'package:dsh_app/ui/plugins/plugin_widgets.dart';
+import 'package:dsh_app/ui/settings/index/spot_anchor.dart';
 import 'package:dsh_app/ui/settings/performance_page.dart';
 import 'package:dsh_app/ui/settings/settings_widgets.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
@@ -34,13 +34,6 @@ import 'package:webview_flutter_platform_interface/webview_flutter_platform_inte
 import '../web/support/fake_webview.dart';
 import 'support.dart';
 
-class _Language extends AppLanguageController {
-  _Language(this.language);
-  final AppLanguage language;
-  @override
-  AppLanguage build() => language;
-}
-
 class _AvailableRuntime extends LocalRuntimeController {
   @override
   LocalRuntimeState build() => const LocalRuntimeState(loaded: true);
@@ -50,7 +43,6 @@ Future<ProviderContainer> mount(
   WidgetTester tester,
   Widget home, {
   DeviceTier tier = DeviceTier.high,
-  AppLanguage language = AppLanguage.zh,
   List<Override> overrides = const [],
   FakePerformanceChannel? channel,
 }) async {
@@ -58,7 +50,6 @@ Future<ProviderContainer> mount(
   final container = ProviderContainer(
     overrides: [
       performanceChannelProvider.overrideWithValue(native),
-      appLanguageProvider.overrideWith(() => _Language(language)),
       noUiJson,
       ...overrides,
     ],
@@ -282,11 +273,11 @@ void main() {
   });
 
   for (final brightness in Brightness.values) {
-    for (final language in [AppLanguage.zh, AppLanguage.en]) {
+    for (final language in const ['en']) {
       for (final scale in [1.0, 2.0]) {
-        testWidgets('performance choices fit 320dp ${brightness.name} ${language.name} at ${scale}x', (tester) async {
+        testWidgets('performance choices fit 320dp ${brightness.name} $language at ${scale}x', (tester) async {
           window(tester, width: 320, height: 1400, brightness: brightness, scale: scale);
-          final c = await mount(tester, const PerformancePage(), language: language);
+          final c = await mount(tester, const PerformancePage());
           await tester.pumpAndSettle();
           final widths = <double>[];
           for (final mode in PerformanceMode.values) {
@@ -383,6 +374,81 @@ void main() {
       await tester.pumpAndSettle();
       expect(c.read(performancePrefsProvider).fluid, isNull);
       expect(scoped(tester), isTrue);
+    });
+  });
+
+  group('motion details', () {
+    AppMotionScope scope(WidgetTester tester) => tester.widget<AppMotionScope>(find.byType(AppMotionScope));
+
+    testWidgets('folds by default, expands 4 switches, updates AppMotionScope, and resets', (tester) async {
+      window(tester);
+      final c = await mount(tester, const PerformancePage());
+      await tester.pumpAndSettle();
+
+      expect(scope(tester).progressiveBlur, isTrue);
+      expect(scope(tester).textShimmer, isTrue);
+      expect(scope(tester).textScramble, isFalse);
+      expect(scope(tester).dynamicToolbar, isTrue);
+
+      final details = find.byKey(const ValueKey('performance-motion-details'));
+      await tester.ensureVisible(details);
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: details, matching: find.text('3/4')), findsOneWidget);
+      expect(find.byKey(const ValueKey('performance-text-scramble')), findsNothing);
+
+      // Expand and toggle text scramble on.
+      await tester.tap(details);
+      await tester.pumpAndSettle();
+      final scramble = find.byKey(const ValueKey('performance-text-scramble'));
+      expect(scramble, findsOneWidget);
+      await tester.ensureVisible(scramble);
+      await tester.tap(scramble);
+      await tester.pumpAndSettle();
+
+      expect(c.read(performancePrefsProvider).textScramble, isTrue);
+      expect(scope(tester).textScramble, isTrue);
+      expect(find.descendant(of: details, matching: find.text('4/4')), findsOneWidget);
+
+      // Turning blur off also disables progressiveBlur.
+      final blur = find.byKey(const ValueKey('performance-blur'));
+      await tester.ensureVisible(blur);
+      await tester.tap(blur);
+      await tester.pumpAndSettle();
+      expect(scope(tester).progressiveBlur, isFalse);
+      expect(find.descendant(of: details, matching: find.text('3/4')), findsOneWidget);
+
+      // Reset returns to profile defaults.
+      final reset = find.byKey(const ValueKey('performance-reset-effects'));
+      await tester.ensureVisible(reset);
+      await tester.tap(reset);
+      await tester.pumpAndSettle();
+      expect(c.read(performancePrefsProvider).hasEffectOverrides, isFalse);
+      expect(scope(tester).progressiveBlur, isTrue);
+      expect(scope(tester).textScramble, isFalse);
+      expect(find.descendant(of: details, matching: find.text('3/4')), findsOneWidget);
+    });
+
+    testWidgets('system disableAnimations hides motion details and clears all 4 scope flags', (tester) async {
+      window(tester);
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        disableAnimations: true,
+      );
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await mount(tester, const PerformancePage());
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('performance-motion-details')), findsNothing);
+      expect(scope(tester).progressiveBlur, isFalse);
+      expect(scope(tester).textShimmer, isFalse);
+      expect(scope(tester).textScramble, isFalse);
+      expect(scope(tester).dynamicToolbar, isFalse);
+    });
+
+    testWidgets('SpotFocus targeting a detail switch opens motion details automatically', (tester) async {
+      window(tester);
+      await mount(tester, const SpotFocus(target: 'text-scramble', child: PerformancePage()));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('performance-text-scramble')), findsOneWidget);
     });
   });
 

@@ -10,36 +10,89 @@ import 'dart:typed_data';
 import 'package:dsh_app/companion/companion_state.dart';
 import 'package:dsh_app/companion/companion_voice.dart';
 import 'package:dsh_app/companion/companion_voice_source.dart';
+import 'package:dsh_app/speech/deepseek_speech.dart';
+import 'package:dsh_app/state/connection_state.dart';
+import 'package:dsh_app/state/settings_state.dart';
+import 'package:dsh_client/dsh_client.dart' show DshClient, DshConnection, DshHttpAbort, DshHttpCarrier;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-/// 16-bit mono PCM: [quiet] ms of silence, then [loud] ms of a 440 Hz tone.
-Uint8List _wav({int quiet = 200, int loud = 200, int rate = 16000}) {
+import '../support/companion_notes_peer.dart';
+
+/// Interleaved 16-bit PCM: silence followed by a tone at the given channel gains.
+Uint8List _wav({int quiet = 200, int loud = 200, int rate = 16000, List<int> gains = const [1]}) {
   final samples = [
     for (var i = 0; i < rate * quiet ~/ 1000; i++) 0,
     for (var i = 0; i < rate * loud ~/ 1000; i++) (sin(2 * pi * 440 * i / rate) * 12000).round(),
   ];
-  final data = ByteData(44 + samples.length * 2);
+  final stride = 2 * gains.length;
+  final data = ByteData(44 + samples.length * stride);
   void text(int at, String s) => s.codeUnits.asMap().forEach((i, c) => data.setUint8(at + i, c));
   text(0, 'RIFF');
-  data.setUint32(4, 36 + samples.length * 2, Endian.little);
+  data.setUint32(4, 36 + samples.length * stride, Endian.little);
   text(8, 'WAVE');
   text(12, 'fmt ');
   data.setUint32(16, 16, Endian.little);
   data.setUint16(20, 1, Endian.little);
-  data.setUint16(22, 1, Endian.little);
+  data.setUint16(22, gains.length, Endian.little);
   data.setUint32(24, rate, Endian.little);
-  data.setUint32(28, rate * 2, Endian.little);
-  data.setUint16(32, 2, Endian.little);
+  data.setUint32(28, rate * stride, Endian.little);
+  data.setUint16(32, stride, Endian.little);
   data.setUint16(34, 16, Endian.little);
   text(36, 'data');
-  data.setUint32(40, samples.length * 2, Endian.little);
+  data.setUint32(40, samples.length * stride, Endian.little);
   for (var i = 0; i < samples.length; i++) {
-    data.setInt16(44 + i * 2, samples[i], Endian.little);
+    for (var channel = 0; channel < gains.length; channel++) {
+      data.setInt16(44 + i * stride + channel * 2, samples[i] * gains[channel], Endian.little);
+    }
   }
   return data.buffer.asUint8List();
+}
+
+class _PreviewSpeech implements DeepSeekSpeech {
+  _PreviewSpeech(this.audio);
+  final Stream<Uint8List> Function() audio;
+  var starts = 0;
+  var closes = 0;
+
+  @override
+  DeepSeekSpeechRoute get route => DeepSeekSpeechRoute.apiKey;
+
+  @override
+  Stream<Uint8List> synthesize(String text, {String voice = 'stella'}) {
+    starts++;
+    return audio();
+  }
+
+  @override
+  Future<String> transcribe(Uint8List wav) => throw UnimplementedError();
+
+  @override
+  void close() => closes++;
+}
+
+class _PreviewSettings extends SettingsController {
+  @override
+  AppSettings build() => const AppSettings();
+}
+
+class _PreviewLoopback extends HttpOverrides {}
+
+class _ObservedBridgeSpeech extends BridgeDeepSeekSpeech {
+  _ObservedBridgeSpeech(DshConnection connection) : super(connection, DeepSeekSpeechRoute.hostKey);
+  final ended = Completer<void>();
+
+  @override
+  Stream<Uint8List> synthesize(String text, {String voice = 'stella'}) async* {
+    try {
+      yield* super.synthesize(text, voice: voice);
+    } finally {
+      ended.complete();
+    }
+  }
 }
 
 void main() {
@@ -62,6 +115,40 @@ void main() {
       expect(levels, everyElement(lessThanOrEqualTo(0.9)));
       expect(companionLoudness(Uint8List.fromList([0xFF, 0xFB, 0, 0])), isNull);
     });
+
+    for (final (name, gains) in [
+      ('left', [1, 0]), ('right', [0, 1]), ('opposite phase', [1, -1]),
+    ]) {
+      test('a stereo voice on $name keeps the same timing as mono', () {
+        final mono = companionLoudness(_wav(quiet: 80, loud: 80))!;
+        final stereo = companionLoudness(_wav(quiet: 80, loud: 80, gains: gains))!;
+        expect(mono.take(2), everyElement(0));
+        expect(mono.skip(2), everyElement(greaterThan(0.6)));
+        expect(stereo, hasLength(mono.length));
+        for (var i = 0; i < mono.length; i++) {
+          expect(stereo[i], closeTo(mono[i], 1e-9));
+        }
+      });
+    }
+
+    test('one sounding channel is quieter than the same tone sounding in both', () {
+      const rate = 16000;
+      const frameBytes = rate * 40 ~/ 1000 * 4;
+      final wav = _wav(quiet: 0, loud: 80, rate: rate, gains: [1, 1]);
+      wav.setRange(44 + frameBytes, 44 + 2 * frameBytes, wav, 44);
+      final data = ByteData.sublistView(wav);
+      for (var at = 44; at < 44 + frameBytes; at += 4) {
+        data.setInt16(at, 0, Endian.little);
+      }
+      final levels = companionLoudness(wav)!;
+      expect(levels, hasLength(2));
+      expect(levels.first, closeTo(0.9 * pow(sqrt(0.5), 0.7), 1e-9));
+      expect(levels.last, closeTo(0.9, 1e-9));
+    });
+
+    test('a silent stereo recording keeps her mouth closed', () {
+      expect(companionLoudness(_wav(quiet: 0, loud: 80, gains: [0, 0])), [0.0, 0.0]);
+    });
   });
 
   group('fetch', () {
@@ -78,12 +165,12 @@ void main() {
         openaiModel: 'FunAudioLLM/CosyVoice2-0.5B',
         openaiVoice: 'FunAudioLLM/CosyVoice2-0.5B:anna',
       );
-      final audio = await fetchCompanionVoice(settings, '你好呀', client);
+      final audio = await fetchCompanionVoice(settings, 'Hello there', client);
       expect(sent.url.toString(), 'https://api.siliconflow.cn/v1/audio/speech');
       expect(sent.headers['authorization'], 'Bearer sk-test');
       expect(jsonDecode(sent.body), {
         'model': 'FunAudioLLM/CosyVoice2-0.5B',
-        'input': '你好呀',
+        'input': 'Hello there',
         'voice': 'FunAudioLLM/CosyVoice2-0.5B:anna',
         'response_format': 'wav',
       });
@@ -105,7 +192,7 @@ void main() {
       final audio = await fetchCompanionVoice(settings, '她说"你好"\n然后笑了', client);
       expect(sent.method, 'POST');
       expect(sent.headers['X-Token'], 'abc');
-      expect(sent.headers['X-Speaker'], '鲸鱼娘');
+      expect(sent.headers['X-Speaker'], 'Whale Girl');
       expect(jsonDecode(sent.body), {'text': '她说"你好"\n然后笑了', 'lang': 'zh'});
       expect(audio.ext, 'mp3');
     });
@@ -115,7 +202,7 @@ void main() {
       final client = MockClient((request) async {
         if (request.url.path == '/speak') {
           expect(request.method, 'GET');
-          expect(request.url.queryParameters['q'], '早上好');
+          expect(request.url.queryParameters['q'], 'Good morning');
           return http.Response(
             jsonEncode({
               'data': {'audio': base64.encode(wav)},
@@ -143,7 +230,7 @@ void main() {
           customPost: false,
           customField: 'data.audio',
         ),
-        '早上好',
+        'Good morning',
         client,
       );
       expect(b64.bytes, wav);
@@ -153,7 +240,7 @@ void main() {
           customUrl: 'https://tts.example/link',
           customField: 'items.0.url',
         ),
-        '早上好',
+        'Good morning',
         client,
       );
       expect(link.ext, 'wav');
@@ -189,7 +276,7 @@ void main() {
       late http.Request sent;
       await fetchCompanionVoice(
         settings,
-        '你好呀',
+        'Hello there',
         MockClient((request) async {
           if (request.url.host == 'oss.example') return http.Response.bytes(_wav(quiet: 0, loud: 40), 200);
           sent = request;
@@ -203,7 +290,7 @@ void main() {
       const settings = CompanionVoiceSettings(
         source: CompanionVoiceSource.preset,
         presetKeys: {'mimo': 'mimo-key'},
-        presetVoices: {'mimo': '茉莉'},
+        presetVoices: {'mimo': 'Jasmine'},
       );
       expect(settings.configured, isTrue);
       final sent = await sentBy(
@@ -228,9 +315,9 @@ void main() {
         'model': 'mimo-v2.5-tts',
         'messages': [
           {'role': 'user', 'content': companionVoiceStyleDefault},
-          {'role': 'assistant', 'content': '你好呀'},
+          {'role': 'assistant', 'content': 'Hello there'},
         ],
-        'audio': {'format': 'wav', 'voice': '茉莉'},
+        'audio': {'format': 'wav', 'voice': 'Jasmine'},
       });
     });
 
@@ -240,12 +327,12 @@ void main() {
           source: CompanionVoiceSource.preset,
           preset: 'openai',
           presetKeys: {'openai': 'sk-o'},
-          presetStyle: '轻声细语',
+          presetStyle: 'Soft-spoken',
         ),
         (_) => http.Response.bytes(_wav(quiet: 0, loud: 40), 200),
       );
       expect(openai.url.toString(), 'https://api.openai.com/v1/audio/speech');
-      expect(jsonDecode(openai.body), containsPair('instructions', '轻声细语'));
+      expect(jsonDecode(openai.body), containsPair('instructions', 'Soft-spoken'));
       expect(jsonDecode(openai.body), containsPair('voice', 'coral'));
 
       final silicon = await sentBy(
@@ -279,7 +366,7 @@ void main() {
       expect(bailian.headers['Authorization'], 'Bearer sk-b');
       expect(jsonDecode(bailian.body), {
         'model': 'qwen3-tts-flash',
-        'input': {'text': '你好呀', 'voice': 'Cherry'},
+        'input': {'text': 'Hello there', 'voice': 'Cherry'},
       });
     });
 
@@ -366,30 +453,30 @@ void main() {
     test('her persona: the person\'s part first, the app\'s rules always after', () {
       expect(companionPersona(), companionPersonaCore);
       expect(companionPersonaCore, startsWith(companionPersonaDefault));
-      final own = companionPersona(custom: '你是一只猫娘。', name: '小蓝', callMe: '阿周');
+      final own = companionPersona(custom: 'You are a catgirl.', name: 'Xiaolan', callMe: 'Azhou');
       expect(own, startsWith('你的名字是「小蓝」。\n你是一只猫娘。\n称呼对方为「阿周」。'));
-      expect(own, endsWith('你就去做。'));
+      expect(own, endsWith('Just go do it.'));
       expect(own, contains(companionPersonaRules));
-      expect(companionPersona(custom: '你是一只猫娘。', tools: true), isNot(contains('用不上工具')));
-      expect(companionPersona(custom: '你是一只猫娘。', tools: true), endsWith('不念步骤、编号或工具名。'));
+      expect(companionPersona(custom: 'You are a catgirl.', tools: true), isNot(contains('No tools needed')));
+      expect(companionPersona(custom: 'You are a catgirl.', tools: true), endsWith('Do not read out steps, numbers, or tool names.'));
     });
 
     test('her persona under the name she was given', () {
       expect(companionPersona(name: null), companionPersonaCore);
       expect(companionPersona(name: '  '), companionPersonaCore);
-      expect(companionPersona(name: '小蓝'), startsWith('你是小蓝，一只'));
+      expect(companionPersona(name: 'Xiaolan'), startsWith('You are Xiaolan, a'));
     });
 
     test('tool-enabled chat remembers worthwhile details without waiting to be asked', () {
-      for (final custom in [null, '你是一只猫娘。']) {
+      for (final custom in [null, 'You are a catgirl.']) {
         final prompt = companionLightSystem(persona: companionPersona(custom: custom, tools: true));
-        expect(prompt, contains('主动用 remember'));
-        expect(prompt, contains('不用等对方说「记住」'));
-        expect(prompt, contains('事实、喜好、计划、心情'));
-        expect(prompt, contains('一起看屏'));
-        expect(prompt, contains('不重复建卡'));
+        expect(prompt, contains('Proactively use remember'));
+        expect(prompt, contains('No need to wait for the other person to say remember'));
+        expect(prompt, contains('Facts, preferences, plans, moods'));
+        expect(prompt, contains('Look at the screen together'));
+        expect(prompt, contains('Do not create duplicate cards'));
       }
-      expect(companionPersona(), isNot(contains('主动用 remember')));
+      expect(companionPersona(), isNot(contains('Proactively use remember')));
     });
   });
 
@@ -439,10 +526,29 @@ void main() {
       expect(done(), isTrue);
     }
 
+    test('a fetched right-channel voice carries its levels when native playback starts', () async {
+      final bytes = _wav(quiet: 80, loud: 80, gains: [0, 1]);
+      final speaker = CompanionSpeaker(CompanionVoice(), () => MockClient((_) async => http.Response.bytes(bytes, 200)),
+          () async => folder);
+      addTearDown(speaker.dispose);
+      final start = speaker.events.firstWhere((event) => event.type == CompanionVoiceEventType.start);
+      await speaker.ready(const CompanionVoiceSettings(on: true, source: CompanionVoiceSource.openai));
+      speaker.speak('stereo', 'I heard it.');
+      await until(() => calls.any((call) => call.method == 'play'));
+      final play = calls.singleWhere((call) => call.method == 'play');
+      expect(await File((play.arguments as Map)['path'] as String).readAsBytes(), bytes);
+      await native('start', 'stereo');
+      final levels = (await start).loudness!;
+      await native('done', 'stereo');
+      expect(levels, hasLength(4));
+      expect(levels.take(2), everyElement(0));
+      expect(levels.skip(2), everyElement(greaterThan(0.6)));
+    });
+
     test('fetched sentences play in order, each after the one before; a failed one is read by the phone', () async {
       final client = MockClient((request) async {
         final text = (jsonDecode(request.body) as Map)['input'];
-        if (text == '坏的。') return http.Response('nope', 500);
+        if (text == 'Bad one.') return http.Response('nope', 500);
         return http.Response.bytes(_wav(quiet: 0, loud: 80), 200);
       });
       final speaker = CompanionSpeaker(CompanionVoice(), () => client, () async => folder);
@@ -453,9 +559,9 @@ void main() {
       await until(() => calls.any((c) => c.method == 'ready'));
 
       speaker
-        ..speak('a', '第一句。')
-        ..speak('b', '坏的。')
-        ..speak('c', '第三句。');
+        ..speak('a', 'First sentence.')
+        ..speak('b', 'Bad one.')
+        ..speak('c', 'Third sentence.');
       await until(() => calls.where((c) => c.method == 'play').length == 1);
       expect((calls.lastWhere((c) => c.method == 'play').arguments as Map)['id'], 'a');
       await native('start', 'a');
@@ -465,7 +571,7 @@ void main() {
       await native('done', 'a');
       // b couldn't be fetched: the phone's voice reads it, and says so.
       await until(() => calls.any((c) => c.method == 'speak'));
-      expect((calls.lastWhere((c) => c.method == 'speak').arguments as Map)['text'], '坏的。');
+      expect((calls.lastWhere((c) => c.method == 'speak').arguments as Map)['text'], 'Bad one.');
       expect(events.map((e) => (e.type, e.id)), contains((CompanionVoiceEventType.fallback, 'b')));
       expect(calls.where((c) => c.method == 'play'), hasLength(1));
 
@@ -475,6 +581,62 @@ void main() {
       await native('done', 'c');
       // Played files don't stay.
       await until(() => folder.listSync().isEmpty);
+    });
+
+    for (final external in [false, true]) {
+      test('a flushed sentence can start before the retired admission answers (external: $external)', () async {
+        final first = Completer<void>(), rejected = Completer<bool>();
+        final events = <CompanionVoiceEvent>[];
+        final speaker = CompanionSpeaker(
+          CompanionVoice(), () => MockClient((_) async => http.Response('unavailable', 503)), () async => folder,
+        );
+        addTearDown(() {
+          if (!rejected.isCompleted) rejected.complete(false);
+          speaker.dispose();
+        });
+        speaker.events.listen(events.add);
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+          calls.add(call);
+          if (call.method == 'speak' && (call.arguments as Map)['id'] == 'old') {
+            first.complete();
+            return rejected.future;
+          }
+          return call.method == 'ready' || call.method == 'speak';
+        });
+        await speaker.ready(CompanionVoiceSettings(
+          on: true, source: external ? CompanionVoiceSource.openai : CompanionVoiceSource.system,
+        ));
+        speaker.speak('old', 'Old sentence.');
+        await first.future.timeout(const Duration(seconds: 2));
+        speaker.speak('new', 'New sentence.', flush: true);
+        await until(() => calls.any((c) => c.method == 'speak' && (c.arguments as Map)['id'] == 'new'));
+        rejected.complete(false);
+        await native('done', 'new');
+        await until(() => events.any((e) => e.id == 'new' && e.type == CompanionVoiceEventType.done));
+        expect(events.where((e) => e.id == 'old' && e.type == CompanionVoiceEventType.error), isEmpty);
+      });
+    }
+
+    test('disposing a short phone fallback while its admission is pending retires its refusal', () async {
+      final first = Completer<void>(), rejected = Completer<bool>();
+      final speaker = CompanionSpeaker(
+        CompanionVoice(), () => MockClient((_) async => http.Response('unavailable', 503)), () async => folder,
+      );
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'speak') {
+          first.complete();
+          return rejected.future;
+        }
+        return call.method == 'ready';
+      });
+      await speaker.ready(const CompanionVoiceSettings(on: true, source: CompanionVoiceSource.openai));
+      speaker.speak('retired', 'This sentence is very short.');
+      await first.future.timeout(const Duration(seconds: 2));
+      final closed = speaker.events.drain<void>();
+      speaker.dispose();
+      await closed;
+      rejected.complete(false);
+      await Future<void>.delayed(Duration.zero);
     });
 
     test('a cold phone fallback waits for startup without holding a stopped queue', () async {
@@ -489,7 +651,7 @@ void main() {
       });
       final client = MockClient((request) async {
         final text = (jsonDecode(request.body) as Map)['input'];
-        return text == '接着说。' ? http.Response.bytes(_wav(quiet: 0, loud: 40), 200) : http.Response('', 503);
+        return text == 'Continue.' ? http.Response.bytes(_wav(quiet: 0, loud: 40), 200) : http.Response('', 503);
       });
       final speaker = CompanionSpeaker(CompanionVoice(), () => client, () async => folder);
       addTearDown(() {
@@ -500,14 +662,14 @@ void main() {
       speaker.events.listen(events.add);
       expect(await speaker.ready(const CompanionVoiceSettings(on: true, source: CompanionVoiceSource.openai)), isTrue);
 
-      speaker.speak('stopped', '停下这句。');
+      speaker.speak('stopped', 'Stop this sentence.');
       await until(() => speaker.lastError == 'HTTP 503');
       speaker.stop();
-      speaker.speak('next', '接着说。');
+      speaker.speak('next', 'Continue.');
       await until(() => calls.any((c) => c.method == 'play' && (c.arguments as Map)['id'] == 'next'));
       await native('done', 'next');
 
-      speaker.speak('fallback', '手机读这一句。');
+      speaker.speak('fallback', 'The phone reads this sentence.');
       await until(() => speaker.lastError == 'HTTP 503');
       phoneReady.complete(true);
       await until(
@@ -521,7 +683,7 @@ void main() {
             if (call.method == 'play' || call.method == 'speak')
               (call.method, (call.arguments as Map)['id'], (call.arguments as Map)['text']),
         ],
-        [('play', 'next', null), ('speak', 'fallback', '手机读这一句。')],
+        [('play', 'next', null), ('speak', 'fallback', 'The phone reads this sentence.')],
       );
       await native('done', 'fallback');
     });
@@ -536,8 +698,8 @@ void main() {
         speaker.events.listen(events.add);
         speaker.settings = const CompanionVoiceSettings(on: true);
         speaker
-          ..speak('a', '一。')
-          ..speak('b', '二。');
+          ..speak('a', 'One.')
+          ..speak('b', 'Two.');
         await until(() => calls.where((c) => c.method == 'speak').length == 2);
         expect(calls.map((c) => c.method).where((m) => m != 'stop'), ['ready', 'speak', 'speak']);
         expect(calls.where((c) => c.method == 'speak').map((c) => (c.arguments as Map)['id']), ['a', 'b']);
@@ -547,14 +709,73 @@ void main() {
           channel,
           (call) async => false,
         );
-        speaker.speak('c', '三。');
+        speaker.speak('c', 'Three.');
         await until(() => events.any((e) => e.id == 'c'));
         expect(events.singleWhere((e) => e.id == 'c').type, CompanionVoiceEventType.error);
       },
     );
 
+    for (final character in ['か\u3099', '👩‍🔬', '🇸🇬', '。\uFE00']) {
+      test('system speech keeps a written character together at the input limit ($character)', () {
+        final prefix = 'A' * (3999 - String.fromCharCode(character.runes.first).length);
+        expect(companionSystemSpeechParts('$prefix$character后文'), [prefix, '$character后文']);
+      });
+    }
+
+    for (final separator in ['\u000b', '\u000c', '\u2028', '\u2029']) {
+      final code = separator.codeUnitAt(0).toRadixString(16);
+      test('a displayed hard break speaks the completed line once (U+$code)', () {
+        final lines = CompanionPhoneLines();
+        final partial = '第一行$separator下一';
+        expect(lines.read(partial, steps: 0, running: true).say, 'First line');
+        expect(lines.read(partial, steps: 0, running: true).say, isEmpty);
+        expect(lines.read('$partial句话', steps: 0, running: false).say, 'The next sentence');
+      });
+    }
+
+    test('displayed hard breaks keep the same step cut as a newline through streaming corrections', () {
+      for (final separator in ['\u000b', '\u000c', '\u2028', '\u2029']) {
+        final expected = CompanionPhoneLines();
+        final actual = CompanionPhoneLines();
+        for (final (words, steps, running) in [
+          ('南\n北\n', 1, true),
+          ('大海\n北\n后', 1, true),
+          ('大海\n北\n后\n北\n', 1, true),
+          ('大海\n北\n后\n北\n余下', 1, true),
+          ('大海\n北\n后\n北\n余下', 1, false),
+        ]) {
+          final reference = expected.read(words, steps: steps, running: running);
+          final replay = actual.read(words.replaceAll('\n', separator), steps: steps, running: running);
+          expect(replay.line.replaceAll(separator, '\n'), reference.line);
+          expect(replay.say.replaceAll(separator, '\n'), reference.say);
+        }
+      }
+    });
+
+    test('inline whitespace does not finish an utterance while its line is arriving', () {
+      for (final separator in [' ', '\t', '\r', '\u0085', '\u00a0']) {
+        final words = '第一行$separator下一';
+        expect(companionSpeakable(words, 0, final_: false), ('', 0));
+        expect(companionSpeakable(words, 0, final_: true), (words, words.length));
+      }
+    });
+
+    test('a decorated sentence stop stays on its spoken sentence', () {
+      expect(companionSystemSpeechParts('好。\uFE00过后还有', limit: 5), ['好。\uFE00', 'There is more later']);
+    });
+
+    test('a single family emoji longer than one utterance preserves every scalar', () {
+      const text = '👩‍👩‍👧‍👦Good';
+      final parts = companionSystemSpeechParts(text, limit: 5).toList();
+      expect(parts.join(), text);
+      for (final part in parts) {
+        expect(part.length, inInclusiveRange(1, 5));
+        expect(utf8.decode(utf8.encode(part)), part);
+      }
+    });
+
     test('one failed long fetch reads the whole line once, with its original progress and terminal ID', () async {
-      final long = '${'甲' * 119}🐳${'乙' * 4000}。';
+      final long = '${'甲' * 119}🐳${'乙' * 117}が${'乙'* 3900}.';
       final fetched = <String>[];
       final voice = CompanionVoice();
       final speaker = CompanionSpeaker(
@@ -577,7 +798,7 @@ void main() {
       expect(await speaker.warmPhone(), isTrue);
       speaker
         ..speak('long', long)
-        ..speak('next', '下一句。');
+        ..speak('next', 'Next sentence.');
 
       final heard = StringBuffer();
       final ids = <String>{};
@@ -591,7 +812,8 @@ void main() {
         final text = args['text'] as String;
         expect(ids.add(id), isTrue);
         expect(text.length, inInclusiveRange(1, 3999));
-        if (count == 1) expect(text, '甲' * 119);
+        if (count == 1) expect(text, 'A' * 119);
+        if (count == 2) expect(text, '🐳${'乙' * 117}');
         await native('start', id);
         await native('range', id, start: 0, end: text.length);
         await until(() => events.any((e) => e.type == CompanionVoiceEventType.range && e.start == heard.length));
@@ -603,7 +825,7 @@ void main() {
       }
       await until(() => calls.any((c) => c.method == 'play'));
       expect(heard.toString(), long);
-      expect(fetched, unorderedEquals([long, '下一句。']));
+      expect(fetched, unorderedEquals([long, 'Next sentence.']));
       expect(events.every((e) => e.id == 'long'), isTrue);
       for (final type in [
         CompanionVoiceEventType.fallback,
@@ -631,7 +853,7 @@ void main() {
       speaker.events.listen(events.add);
       await speaker.ready(const CompanionVoiceSettings(on: true, source: CompanionVoiceSource.openai));
       expect(await speaker.warmPhone(), isTrue);
-      speaker.speak('slow', '读' * 4000);
+      speaker.speak('slow', 'Read' * 4000);
       await tester.pump();
       final first = calls.singleWhere((c) => c.method == 'speak').arguments['id'] as String;
       await tester.pump(const Duration(seconds: 59));
@@ -675,7 +897,7 @@ void main() {
         });
         await speaker.ready(const CompanionVoiceSettings(on: true, source: CompanionVoiceSource.openai));
         expect(await speaker.warmPhone(), isTrue);
-        speaker.speak('long', '答' * 4000);
+        speaker.speak('long', 'Answer' * 4000);
         await until(() => admitted == 1);
         final first = calls.lastWhere((c) => c.method == 'speak').arguments['id'] as String;
         await native('start', first);
@@ -720,11 +942,11 @@ void main() {
         if (files.length == 1) return firstAnswer.future;
         return false;
       });
-      final first = room.preview(external, '小屋试听。');
+      final first = room.preview(external, 'Cabin preview.');
       try {
         await until(() => files.isNotEmpty);
         expect(files[0].readAsBytesSync(), wav);
-        expect(await shared.preview(external, '通用试听。'), 'cannot play wav');
+        expect(await shared.preview(external, 'General preview.'), 'cannot play wav');
         expect(files, hasLength(2));
         expect(files[1].path, isNot(files[0].path));
         await until(() => !files[1].existsSync());
@@ -734,6 +956,288 @@ void main() {
       }
       expect(await first, isNull);
       await until(() => !files[0].existsSync());
+    });
+
+    for (final dispose in [false, true]) {
+      test('retiring voice downloads closes only this speaker before a linked clip (dispose: $dispose)', () async {
+        const source = CompanionVoiceSettings(
+          on: true, source: CompanionVoiceSource.custom,
+          customUrl: 'https://tts.example/speech/{text}', customPost: false, customField: 'audio',
+        );
+        final metadata = Completer<void>();
+        final requested = <String>[];
+        final clients = <String, _VoiceTestClient>{};
+        http.Client client() {
+          late _VoiceTestClient current;
+          current = _VoiceTestClient((request) async {
+            final path = request.url.pathSegments;
+            requested.add(path.join('/'));
+            if (path.first == 'clip') return http.Response.bytes(_wav(), 200);
+            clients[path.last] = current;
+            await metadata.future;
+            return http.Response(jsonEncode({'audio': 'https://tts.example/clip/${path.last}'}), 200);
+          });
+          return current;
+        }
+        final nativeVoice = CompanionVoice();
+        final room = CompanionSpeaker(nativeVoice, client, () async => folder);
+        final other = CompanionSpeaker(nativeVoice, client, () async => folder);
+        addTearDown(other.dispose);
+        if (!dispose) addTearDown(room.dispose);
+        room.settings = source;
+        final preview = room.preview(source, 'sample');
+        room.speak('old', 'old');
+        final live = other.preview(source, 'live');
+        await until(() => clients.length == 3);
+        if (dispose) {
+          room.dispose();
+        } else {
+          room.stop();
+          room.speak('new', 'new');
+        }
+        final closesAtStop = [clients['sample']!.closes, clients['old']!.closes, clients['live']!.closes];
+        metadata.complete();
+        expect(await preview, 'cancelled');
+        expect(await live, isNull);
+        if (!dispose) await until(() => calls.any((c) => c.method == 'play' && (c.arguments as Map)['id'] == 'new'));
+        expect(closesAtStop, [1, 1, 0]);
+        expect(requested.where((path) => path.startsWith('clip/')), unorderedEquals(['clip/live', if (!dispose) 'clip/new']));
+        expect(clients.values.map((c) => c.closes), everyElement(1));
+        expect(calls.where((c) => c.method == 'play' && (c.arguments as Map)['id'] == 'old'), isEmpty);
+        if (!dispose) await native('done', 'new');
+      });
+    }
+
+    test('retiring voice downloads during an audio link resolves the preview before its transport', () async {
+      final linked = Completer<void>();
+      final lateFailure = Completer<void>();
+      final client = _VoiceTestClient((request) async {
+        if (request.url.path == '/speech') return http.Response('{"audio":"https://tts.example/clip"}', 200);
+        linked.complete();
+        await lateFailure.future;
+        throw http.ClientException('old transport closed', request.url);
+      });
+      final speaker = CompanionSpeaker(CompanionVoice(), () => client, () async => folder);
+      addTearDown(speaker.dispose);
+      const source = CompanionVoiceSettings(
+        on: true, source: CompanionVoiceSource.custom,
+        customUrl: 'https://tts.example/speech', customPost: false, customField: 'audio',
+      );
+      final result = speaker.preview(source, 'sample').then<Object?>((value) => value, onError: (Object e) => e);
+      await linked.future;
+      speaker.stop();
+      String? first;
+      try {
+        first = await result.then((v) => v.toString()).timeout(const Duration(seconds: 1), onTimeout: () => 'still waiting');
+      } finally {
+        lateFailure.complete();
+      }
+      final finalResult = await result;
+      expect(first, 'cancelled');
+      expect(finalResult, 'cancelled');
+      expect(client.closes, 1);
+      expect(calls.where((c) => c.method == 'play'), isEmpty);
+    });
+
+    const deepseekPreview = CompanionVoiceSettings(on: true, source: CompanionVoiceSource.deepseek);
+
+    for (final dispose in [false, true]) {
+      test('a retired DeepSeek preview releases a late speech resolver without synthesizing (dispose=$dispose)', () async {
+        final entered = Completer<void>();
+        final resolved = Completer<DeepSeekSpeech?>();
+        final speech = _PreviewSpeech(() => Stream.value(Uint8List(2)));
+        final speaker = CompanionSpeaker(CompanionVoice(), http.Client.new, () async => folder, () {
+          entered.complete();
+          return resolved.future;
+        });
+        if (!dispose) addTearDown(speaker.dispose);
+        final result = speaker.preview(deepseekPreview, 'Preview one sentence.');
+        await entered.future;
+        if (dispose) {
+          speaker.dispose();
+        } else {
+          speaker.stop();
+        }
+        final beforeResolution = await Future.any([result, Future<String?>.delayed(Duration.zero, () => 'still waiting')]);
+        resolved.complete(speech);
+        final outcome = await result;
+        await until(() => speech.closes != 0);
+        expect(beforeResolution, 'cancelled');
+        expect(outcome, 'cancelled');
+        expect(speech.starts, 0);
+        expect(speech.closes, 1);
+        expect(calls.where((c) => c.method == 'play'), isEmpty);
+      });
+    }
+
+    test('a DeepSeek preview reports a transport failure from its speech resolver', () async {
+      final speaker = CompanionSpeaker(CompanionVoice(), http.Client.new, () async => folder,
+          () async => throw http.ClientException('credential probe failed'));
+      addTearDown(speaker.dispose);
+      expect(await speaker.preview(deepseekPreview, 'Preview one sentence.'), 'credential probe failed');
+      expect(calls.where((c) => c.method == 'play'), isEmpty);
+    });
+
+    for (final partial in [false, true]) {
+      test('stopping a DeepSeek preview cancels its live PCM subscription (partial=$partial)', () async {
+        final started = Completer<void>();
+        var cancellations = 0;
+        final body = StreamController<Uint8List>(
+          onListen: started.complete,
+          onCancel: () { cancellations++; },
+        );
+        final original = _PreviewSpeech(() => body.stream);
+        final next = _PreviewSpeech(() => Stream.value(Uint8List.fromList([1, 0])));
+        var requests = 0;
+        final speaker = CompanionSpeaker(CompanionVoice(), http.Client.new, () async => folder,
+            () async => requests++ == 0 ? original : next);
+        addTearDown(speaker.dispose);
+        final result = speaker.preview(deepseekPreview, 'First sentence.');
+        await started.future;
+        if (partial) body.add(Uint8List.fromList([1, 0]));
+        await Future<void>.delayed(Duration.zero);
+        speaker.stop();
+        final beforeEnd = await Future.any([result, Future<String?>.delayed(Duration.zero, () => 'still waiting')]);
+        final closesBeforeEnd = original.closes;
+        final cancelsBeforeEnd = cancellations;
+        await body.close();
+        expect(await result, 'cancelled');
+        expect(beforeEnd, 'cancelled');
+        expect([closesBeforeEnd, cancelsBeforeEnd, original.closes], [1, 1, 1]);
+        expect(calls.where((c) => c.method == 'play'), isEmpty);
+        expect(await speaker.preview(deepseekPreview, 'Second sentence.'), isNull);
+        expect(next.starts, 1);
+        expect(calls.where((c) => c.method == 'play'), hasLength(1));
+      });
+    }
+
+    test('a stopped DeepSeek credential probe releases its GET and the next preview can resolve', () async {
+      await HttpOverrides.runWithHttpOverrides(() async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        final connection = DshConnection(Uri.parse('http://127.0.0.1:${server.port}'));
+        final host = DshClient.withCarrier(DshHttpCarrier(connection));
+        final scope = ProviderContainer(overrides: [
+          activeConnectionProvider.overrideWithValue(AsyncData(HostConnection(client: host, isLocal: true))),
+          settingsProvider.overrideWith(_PreviewSettings.new),
+        ]);
+        final entered = Completer<void>();
+        final release = Completer<void>();
+        final ended = Completer<void>();
+        var probes = 0;
+        final posted = <String>[];
+        server.listen((request) async {
+          try {
+            if (request.method == 'GET' && request.uri.path.endsWith('/speech')) {
+              if (probes++ == 0) {
+                entered.complete();
+                await release.future;
+              }
+              request.response.write('{"credential":"account"}');
+            } else if (request.method == 'POST') {
+              final body = jsonDecode(await utf8.decoder.bind(request).join()) as Map;
+              posted.add(body['text'] as String);
+              request.response.add([1, 0]);
+            }
+            await request.response.close();
+          } on IOException {
+            // The first capability request may have lost its client.
+          }
+        });
+        final original = scope.read(deepSeekSpeechProvider);
+        Future<DeepSeekSpeech?> observed({DshHttpAbort? abort}) async {
+          try {
+            if (original is Future<DeepSeekSpeech?> Function({DshHttpAbort? abort})) {
+              return await original(abort: abort);
+            }
+            return await original();
+          } finally {
+            if (!ended.isCompleted) ended.complete();
+          }
+        }
+        final speaker = CompanionSpeaker(CompanionVoice(), http.Client.new, () async => folder, observed);
+        try {
+          final first = speaker.preview(deepseekPreview, 'Should not synthesize.');
+          await entered.future.timeout(const Duration(seconds: 4));
+          speaker.stop();
+          final endedBeforeHeaders = await ended.future.then((_) => true)
+              .timeout(const Duration(seconds: 1), onTimeout: () => false);
+          release.complete();
+          expect(await first, 'cancelled');
+          expect(endedBeforeHeaders, isTrue);
+          expect(await speaker.preview(deepseekPreview, 'Can still preview.'), isNull);
+          expect(probes, 2);
+          expect(posted, ['Can still preview.']);
+        } finally {
+          if (!release.isCompleted) release.complete();
+          speaker.dispose();
+          scope.dispose();
+          invalidateDeepSeekSpeech();
+          connection.close(force: true);
+          await server.close(force: true);
+        }
+      }, _PreviewLoopback());
+    });
+
+    test('a cancelled speech upload leaves the loopback Host ready for the next complete request', () async {
+      final host = await NotesPeer.open();
+      addTearDown(host.close);
+      host.respond = (request, body) => NotesPeer.json(request, {'received': body?['text']});
+      const path = '/dsh-go/v1/speech/tts';
+      final socket = await Socket.connect(InternetAddress.loopbackIPv4, host.server.port);
+      addTearDown(socket.destroy);
+      socket.write('POST $path HTTP/1.1\r\nHost: localhost\r\nContent-Length: 42\r\n\r\n{');
+      await socket.flush();
+      await socket.close();
+      await socket.drain<void>();
+      final next = await host.connection.postJson(path, {'text': 'Next sentence'});
+      expect(jsonDecode(next.text), {'received': 'Next sentence'});
+      expect(host.calls.map((call) => call.body?['text']), ['Next sentence']);
+    });
+
+    test('a stopped DeepSeek bridge preview ends the owned POST and keeps its Host connection', () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      final wire = _PreviewLoopback().createHttpClient(null);
+      addTearDown(() => wire.close(force: true));
+      final connection = DshConnection(Uri.parse('http://127.0.0.1:${server.port}'), httpClient: wire);
+      final bridge = _ObservedBridgeSpeech(connection);
+      final held = Completer<void>();
+      final release = Completer<void>();
+      final posted = <String>[];
+      server.listen((request) async {
+        if (request.method == 'POST') {
+          final body = jsonDecode(await utf8.decoder.bind(request).join()) as Map;
+          posted.add(body['text']! as String);
+          held.complete();
+          await release.future;
+        }
+        try {
+          request.response.add([2, 0]);
+          await request.response.close();
+        } on HttpException {
+          // The owning preview can abort the request before any response headers.
+        } on SocketException {
+          // The same boundary is reported as a socket close on some platforms.
+        }
+      });
+      final speaker = CompanionSpeaker(CompanionVoice(), http.Client.new, () async => folder, () async => bridge);
+      addTearDown(() async {
+        if (!release.isCompleted) release.complete();
+        speaker.dispose();
+        connection.close(force: true);
+        await server.close(force: true);
+      });
+      final result = speaker.preview(deepseekPreview, 'A real local request.');
+      await held.future.timeout(const Duration(seconds: 4));
+      speaker.stop();
+      final drainedBeforeRelease = await bridge.ended.future.then((_) => true)
+          .timeout(const Duration(seconds: 2), onTimeout: () => false);
+      final health = await connection.get('/still-open');
+      release.complete();
+      expect(await result, 'cancelled');
+      expect(drainedBeforeRelease, isTrue);
+      expect(health.statusCode, 200);
+      expect(posted, ['A real local request.']);
+      expect(calls.where((c) => c.method == 'play'), isEmpty);
     });
 
     test('stop: nothing queued plays after it', () async {
@@ -753,10 +1257,10 @@ void main() {
       addTearDown(speaker.dispose);
       const external = CompanionVoiceSettings(on: true, source: CompanionVoiceSource.openai);
       await speaker.ready(external);
-      final fetchedPreview = speaker.preview(external, '试听。');
+      final fetchedPreview = speaker.preview(external, 'Preview.');
       speaker
-        ..speak('a', '一。')
-        ..speak('b', '二。')
+        ..speak('a', 'One.')
+        ..speak('b', 'Two.')
         ..stop();
       gate.complete();
       expect(await fetchedPreview, 'cancelled');
@@ -766,7 +1270,7 @@ void main() {
 
       // The response already arrived, but the original file write is pending.
       holdFolder = true;
-      final writingPreview = speaker.preview(external, '写入中的试听。');
+      final writingPreview = speaker.preview(external, 'Preview while writing.');
       await folderEntered.future;
       speaker.stop();
       folderReady.complete(folder);
@@ -787,7 +1291,7 @@ void main() {
           _ => null,
         };
       });
-      final systemPreview = speaker.preview(const CompanionVoiceSettings(on: true), '系统试听。');
+      final systemPreview = speaker.preview(const CompanionVoiceSettings(on: true), 'System preview.');
       await readyEntered.future;
       speaker.stop();
       ready.complete(true);
@@ -795,4 +1299,17 @@ void main() {
       expect(calls.where((c) => c.method == 'speak'), isEmpty);
     });
   });
+}
+
+// Deliberately permits late replies after close, as well as counting transport releases.
+class _VoiceTestClient extends MockClient {
+  _VoiceTestClient(super.handler);
+
+  int closes = 0;
+
+  @override
+  void close() {
+    closes++;
+    super.close();
+  }
 }

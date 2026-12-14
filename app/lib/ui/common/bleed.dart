@@ -3,16 +3,16 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// 让一行的**点按高亮**比它的内容宽出 [horizontal],内容本身仍贴着所在列的
-/// 左右边缘。
+/// Makes a row's **tap highlight** extend [horizontal] beyond its content, while the content itself still hugs its column's
+/// Left and right edges.
 ///
-/// 聊天里的工具行、思考行、操作图标都要和正文左缘对齐;可它们的水波纹需要
-/// 一点内边距才不显得局促。整行平移(`Transform.translate`)会让右端跟着缩进去,
-/// 所以反过来:子组件按「列宽 + 2×[horizontal]」布局,
-/// 画在 `-horizontal` 处,自己只报告列宽 —— 内容的左右两端都和正文对齐,
-/// 高亮向两侧各溢出 [horizontal],溢出部分照样能点。
+/// Tool rows, thinking rows, and action icons in chat must align with the left edge of the body text; but their ripples need
+/// A little padding keeps it from feeling cramped. Translating the whole row (`Transform.translate`) pulls the right end in with it,
+/// So conversely: child widgets lay out by "column width + 2×[horizontal]",
+/// Drawn at `-horizontal`; it reports only the column width — both left and right ends of the content align with the body text,
+/// The highlight overflows by [horizontal] on each side; the overflow remains tappable.
 ///
-/// 子组件里通常是 `InkWell` + `Padding(horizontal: horizontal)`。
+/// Inside the child widget this is usually `InkWell` + `Padding(horizontal: horizontal)`.
 class Bleed extends SingleChildRenderObjectWidget {
   const Bleed({super.key, this.horizontal = 6, super.child});
 

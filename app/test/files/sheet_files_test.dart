@@ -63,21 +63,21 @@ void main() {
     });
 
     test('BOMs and UTF-16', () {
-      final utf8Bom = Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode('地区,值')]);
-      expect(decodeTableText(utf8Bom), '地区,值');
-      final units = '地区,1'.codeUnits;
+      final utf8Bom = Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode('Region,Value')]);
+      expect(decodeTableText(utf8Bom), 'Region,Value');
+      final units = 'Region,1'.codeUnits;
       final le = Uint8List.fromList([
         0xFF,
         0xFE,
         for (final u in units) ...[u & 0xFF, u >> 8],
       ]);
-      expect(decodeTableText(le), '地区,1');
+      expect(decodeTableText(le), 'Region,1');
       final be = Uint8List.fromList([
         0xFE,
         0xFF,
         for (final u in units) ...[u >> 8, u & 0xFF],
       ]);
-      expect(decodeTableText(be), '地区,1');
+      expect(decodeTableText(be), 'Region,1');
     });
   });
 
@@ -86,9 +86,9 @@ void main() {
       final grids = parseXlsx(
         buildXlsx(
           [
-            const TestSheet('原_x0041_', [
-              ['前_x000D_后', Inline('_x005F_x0041_'), Formula('1+1', '_x0041_')],
-              ['_xD83D__xDE80_', Inline('行_x000A_二'), '_x005f_x000D_'],
+            const TestSheet('Original_x0041_', [
+              ['Before_x000D_After', Inline('_x005F_x0041_'), Formula('1+1', '_x0041_')],
+              ['_xD83D__xDE80_', Inline('Line_x000A_Two'), '_x005f_x000D_'],
               ['&amp;_x005F_x0041_', Inline('_x004G_'), '=HYPERLINK("x","y")'],
               [
                 InlineRuns(['_x00', '41_', '_x000D_']),
@@ -98,10 +98,10 @@ void main() {
           richText: const ['_x00', '41_', '_x000D_'],
         ),
       );
-      expect(grids.single.name, '原_x0041_');
+      expect(grids.single.name, 'Original_x0041_');
       expect(grids.single.rows.take(3), [
-        ['前\r后', '_x0041_', 'A'],
-        ['🚀', '行\n二', '_x000D_'],
+        ['Before\rafter', '_x0041_', 'A'],
+        ['🚀', 'Line\nTwo', '_x000D_'],
         ['&amp;_x0041_', '_x004G_', '=HYPERLINK("x","y")'],
       ]);
       expect(grids.single.rows[3][0], '_x0041_\r');
@@ -110,38 +110,38 @@ void main() {
 
     final book = buildXlsx([
       TestSheet(
-        '销售',
+        'Sales',
         [
-          ['地区', '一月', '增长', '日期', '已核对'],
-          ['华东', 120, const Pct(0.256), DateTime(2026, 10, 24), true],
-          ['华南', 98.5, const Pct(-0.031), DateTime(2026, 1, 2, 9, 30), false],
-          [const Inline('内联'), 1234567, 0.1 + 0.2, null, const Formula('A1&"!"', '地区!')],
+          ['Region', 'January', 'Growth', 'Date', 'Verified'],
+          ['East China', 120, const Pct(0.256), DateTime(2026, 10, 24), true],
+          ['South China', 98.5, const Pct(-0.031), DateTime(2026, 1, 2, 9, 30), false],
+          [const Inline('Inline'), 1234567, 0.1 + 0.2, null, const Formula('A1&"!"', 'Region!')],
         ],
-        sparse: {'F7': '远处'},
+        sparse: {'F7': 'Distant'},
       ),
-      const TestSheet('隐藏', [
+      const TestSheet('Hide', [
         ['x'],
       ], hidden: true),
-      const TestSheet('备注', [
-        ['只有一格'],
+      const TestSheet('Note', [
+        ['Only one cell'],
       ]),
     ]);
 
     test('visible sheets, shared / inline / rich strings, formats', () {
       final sheets = parseXlsx(book);
-      expect(sheets.map((s) => s.name), ['销售', '备注']);
+      expect(sheets.map((s) => s.name), ['Sales', 'Note']);
       final rows = sheets.first.rows;
-      expect(rows[0], ['地区', '一月', '增长', '日期', '已核对', '']);
-      expect(rows[1], ['华东', '120', '25.60%', '2026-10-24', 'TRUE', '']);
-      expect(rows[2], ['华南', '98.5', '-3.10%', '2026-01-02 09:30', 'FALSE', '']);
-      expect(rows[3], ['内联', '1234567', '0.3', '', '地区!', '']);
+      expect(rows[0], ['Region', 'January', 'Growth', 'Date', 'Verified', '']);
+      expect(rows[1], ['East China', '120', '25.60%', '2026-10-24', 'TRUE', '']);
+      expect(rows[2], ['South China', '98.5', '-3.10%', '2026-01-02 09:30', 'FALSE', '']);
+      expect(rows[3], ['Inline', '1234567', '0.3', '', 'Region!', '']);
       // Sparse cells keep their place; empty rows in between stay.
-      expect(rows[6][5], '远处');
+      expect(rows[6][5], 'Distant');
       expect(rows[4].every((c) => c.isEmpty), isTrue);
       // Rich runs joined, the phonetic hint left out.
-      expect(rows[98][0], '富文本');
+      expect(rows[98][0], 'Rich text');
       expect(sheets[1].rows, [
-        ['只有一格'],
+        ['Only one cell'],
       ]);
     });
 

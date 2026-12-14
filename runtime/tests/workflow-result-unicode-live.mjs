@@ -9,18 +9,18 @@ import { tmpdir } from 'node:os';
 const prefix = resolve(process.env.DSH_PREFIX);
 const evidence = process.env.DSH_EVIDENCE_DIR && resolve(process.env.DSH_EVIDENCE_DIR);
 const cases = [
-  { id: 'split', script: 'return "a".repeat(49998) + "🙂尾";',
+  { id: 'split', script: 'return "a".repeat(49998) + "🙂tail";',
     json: '"' + 'a'.repeat(49998), omitted: 4 },
-  { id: 'pair-fits', script: 'return "a".repeat(49997) + "🙂尾";',
+  { id: 'pair-fits', script: 'return "a".repeat(49997) + "🙂tail";',
     json: '"' + 'a'.repeat(49997) + '🙂', omitted: 2 },
   { id: 'ascii-clipped', script: 'return "a".repeat(50001);',
     json: '"' + 'a'.repeat(49999), omitted: 3 },
   { id: 'exact-cap', script: 'return "a".repeat(49998);',
     json: '"' + 'a'.repeat(49998) + '"', omitted: 0 },
-  { id: 'small-string', script: 'return "中文🙂";',
-    json: '"中文🙂"', omitted: 0 },
-  { id: 'small-object', script: 'return {text:"中文🙂", items:[1,null,true]};',
-    json: JSON.stringify({ text: '中文🙂', items: [1, null, true] }, null, 2), omitted: 0 },
+  { id: 'small-string', script: 'return "Chinese🙂";',
+    json: '"Chinese🙂"', omitted: 0 },
+  { id: 'small-object', script: 'return {text:"Chinese🙂", items:[1,null,true]};',
+    json: JSON.stringify({ text: 'Chinese🙂', items: [1, null, true] }, null, 2), omitted: 0 },
 ];
 const root = await mkdtemp(join(tmpdir(), 'workflow-unicode-'));
 const home = join(root, 'home'), workspace = join(root, 'workspace');
@@ -56,7 +56,7 @@ const server = createServer(async (req, res) => {
     } else {
       frames.push(
         { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
-        { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: '完成🙂' } },
+        { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Done🙂' } },
         { type: 'content_block_stop', index: 0 },
       );
     }
@@ -98,7 +98,7 @@ try {
   const env = Object.fromEntries(['PATH', 'LANG', 'LC_ALL', 'TMPDIR'].filter(key => process.env[key]).map(key => [key, process.env[key]]));
   Object.assign(env, { HOME: home, DSH_HOME: home, DSH_TELEMETRY_DISABLED: '1', OWN_FIXTURE_KEY: 'synthetic-local-only' });
   const child = spawn(process.execPath, [join(prefix, 'node_modules/@deepseek-ai/dsh/lib/bin.js'),
-    'headless', '--patch', file, '--json', '仅执行自有workflow返回值检查'],
+    'headless', '--patch', file, '--json', 'Only perform the own-workflow return-value check'],
   { cwd: workspace, env, stdio: ['ignore', 'pipe', 'pipe'] });
   let stdout = '', stderr = '';
   child.stdout.setEncoding('utf8');

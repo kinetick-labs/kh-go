@@ -19,13 +19,13 @@ class _LongChat extends PreviewTavern {
   _LongChat(int replies, {String? model}) : super(tick: Duration.zero) {
     for (var i = 0; i < replies; i++) {
       line
-        ..add(TavernMessage(nodeId: 'u$i', role: TavernRole.user, speaker: 'User', text: '问$i', at: DateTime(2026)))
+        ..add(TavernMessage(nodeId: 'u$i', role: TavernRole.user, speaker: 'User', text: 'Question $i', at: DateTime(2026)))
         ..add(
           TavernMessage(
             nodeId: 'c$i',
             role: TavernRole.character,
-            speaker: '林晚',
-            text: '答$i',
+            speaker: 'Lin Wan',
+            text: 'Answer $i',
             at: DateTime(2026),
             reportedUsage: i % 10 == 9
                 ? null
@@ -49,8 +49,8 @@ class _LongChat extends PreviewTavern {
 void main() {
   test('a token count at a glance', () {
     expect(tavernTokenCount(8421, zh: true), '8421');
-    expect(tavernTokenCount(12345, zh: true), '1.2万');
-    expect(tavernTokenCount(1234567, zh: true), '123万');
+    expect(tavernTokenCount(12345, zh: true), '12k');
+    expect(tavernTokenCount(1234567, zh: true), '1.23M');
     expect(tavernTokenCount(12345, zh: false), '12.3k');
     expect(tavernTokenCount(123456, zh: false), '123k');
     expect(tavernTokenCount(2500000, zh: false), '2.5M');
@@ -114,7 +114,7 @@ void main() {
     expect((await tavernSessionUsage(_LongChat(20), 'chat')).unpriced, 18);
   });
 
-  testWidgets('本局 opens with what the chat took so far', (tester) async {
+  testWidgets('This round opens with what the chat took so far', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(390, 844) * 2;
     tester.view.devicePixelRatio = 2;
@@ -128,7 +128,7 @@ void main() {
           supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: const Scaffold(
-            body: TavernStagePanel(chatId: 'chat', name: '林晚'),
+            body: TavernStagePanel(chatId: 'chat', name: 'Lin Wan'),
           ),
         ),
       ),
@@ -136,17 +136,17 @@ void main() {
     await tester.pumpAndSettle();
     final usage = find.byKey(const ValueKey('tavern-session-usage'));
     expect(usage, findsOneWidget);
-    for (final text in ['本局用量', '13.5万', '40%', '1.4万']) {
+    for (final text in ['Usage this round', '135k', '40%', '14k']) {
       expect(
         find.descendant(of: usage, matching: find.text(text)),
         findsOneWidget,
         reason: text,
       );
     }
-    expect(find.descendant(of: usage, matching: find.textContaining('当前分支 135 条回复')), findsOneWidget);
+    expect(find.descendant(of: usage, matching: find.textContaining('Current branch: 135 replies')), findsOneWidget);
   });
 
-  testWidgets('本局 says about what the line cost, and says which replies it could not price', (tester) async {
+  testWidgets('This round says about what the line cost, and says which replies it could not price', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(390, 844) * 2;
     tester.view.devicePixelRatio = 2;
@@ -162,7 +162,7 @@ void main() {
             supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             home: const Scaffold(
-              body: TavernStagePanel(chatId: 'chat', name: '林晚'),
+              body: TavernStagePanel(chatId: 'chat', name: 'Lin Wan'),
             ),
           ),
         ),
@@ -172,11 +172,11 @@ void main() {
 
     await open(_LongChat(150, model: 'deepseek-flash'));
     final cost = tester.widget<Text>(find.byKey(const ValueKey('tavern-session-cost'))).data!;
-    expect(cost, startsWith('约 US'));
-    expect(find.textContaining('不在价目表里'), findsNothing);
+    expect(cost, startsWith('About US'));
+    expect(find.textContaining('Not in the price list'), findsNothing);
 
     await open(_LongChat(150));
     expect(find.byKey(const ValueKey('tavern-session-cost')), findsNothing);
-    expect(find.textContaining('135 条回复用的模型不在价目表里'), findsOneWidget);
+    expect(find.textContaining('The model used by 135 replies is not in the price list'), findsOneWidget);
   });
 }

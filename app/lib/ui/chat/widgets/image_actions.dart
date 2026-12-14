@@ -1,4 +1,4 @@
-// Pictures in a conversation. Long-press one for 「保存到相册」 / 「分享」; the
+// Pictures in a conversation. Long-press one for "Save to Album"  /  "Share"; the
 // full-screen viewer has the same save key.
 
 import 'dart:async';
@@ -12,8 +12,10 @@ import '../../../feel/feel.dart';
 import '../../../l10n/l10n.dart';
 import '../../../media/gallery.dart';
 import '../../common/brief_notice.dart';
+import '../../common/fluid_bits.dart';
 import '../../shell/page_frame.dart' show GlassIconButton;
 import '../../theme/app_icons.dart';
+import '../../theme/theme.dart';
 import 'message_menu.dart';
 
 /// Reads the bytes of the picture to save or share (as stored where it can:
@@ -28,9 +30,9 @@ String gallerySaveErrorText(String code) => switch (code) {
   _ => appL10n.chatImageSaveFailed,
 };
 
-/// 「保存到相册」: reads the picture with [load], puts it in the gallery's
-/// DSH album as [name] and says so (「已保存到相册」). Refused storage offers
-/// 「去设置」. True once saved.
+/// 'Save to album': reads the picture with [load], puts it in the gallery's
+/// KH Go album as [name] and says so ( "Saved to album"). Refused storage offers
+///  "Go to Settings". True once saved.
 Future<bool> saveImageToGallery(BuildContext context, ImageBytes load, {String? name}) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.maybeOf(context);
@@ -63,7 +65,7 @@ Future<bool> saveImageToGallery(BuildContext context, ImageBytes load, {String? 
   return false;
 }
 
-/// 「分享」 a picture: the Android share sheet with it as a file named
+/// "Share" a picture: the Android share sheet with it as a file named
 /// [name].
 Future<void> shareImageFile(BuildContext context, ImageBytes load, {String? name}) async {
   final l10n = context.l10n;
@@ -100,7 +102,7 @@ Future<void> showImageActions(
   }
 }
 
-/// The image viewer's 「保存到相册」 key: a glass round key, the same size as
+/// The image viewer's "Save to album" key: a glass round key, the same size as
 /// the viewer's close key opposite it, that shows a tick for a moment once
 /// the picture is saved.
 class GallerySaveButton extends StatefulWidget {
@@ -143,9 +145,12 @@ class _GallerySaveButtonState extends State<GallerySaveButton> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final tooltip = _saved ? l10n.commonSaved : ImageAction.save.label;
+    final color = Theme.of(context).colorScheme.onSurface;
     return GlassIconButton(
       icon: _saved ? AppIcons.done : ImageAction.save.icon,
-      tooltip: _saved ? l10n.commonSaved : ImageAction.save.label,
+      glyph: _saved && AppMotion.fluid(context) ? DrawnCheck(size: 22, color: color) : null,
+      tooltip: tooltip,
       grouped: widget.grouped,
       onPressed: _save,
     );

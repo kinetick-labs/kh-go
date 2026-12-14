@@ -14,7 +14,7 @@ import '../support/test_fonts.dart';
 
 const _transcript = ValueKey('tavern-transcript');
 
-Future<void> _open(WidgetTester tester, PreviewTavern tavern) async {
+Future<String> _open(WidgetTester tester, PreviewTavern tavern) async {
   SharedPreferences.setMockInitialValues({});
   final chat = (await tester.runAsync(() => tavern.createChat('sample-innkeeper')))!;
   tester.view.physicalSize = const Size(390, 844) * 2;
@@ -33,6 +33,7 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern) async {
     ),
   );
   await tester.pumpAndSettle();
+  return chat;
 }
 
 /// The fades of the transcript's rows that arrived.
@@ -53,7 +54,7 @@ void main() {
     expect(find.byKey(_transcript), findsOneWidget);
     expect(_fades(tester), isEmpty);
 
-    await tester.enterText(find.byType(TextField), '外面怎么了？');
+    await tester.enterText(find.byType(TextField), 'What is going on outside?');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await tester.pump();
@@ -65,12 +66,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
     }
     await tester.pumpAndSettle();
-    expect(find.textContaining('地下室'), findsOneWidget);
+    expect(find.textContaining('The basement'), findsOneWidget);
     // Your line faded in; the reply, written live and then in, did not play again.
     final fades = _fades(tester);
     expect(fades, hasLength(1));
     expect(fades.single.opacity.value, 1);
-    expect(find.descendant(of: find.byWidget(fades.single), matching: find.text('外面怎么了？')), findsOneWidget);
+    expect(find.descendant(of: find.byWidget(fades.single), matching: find.text('What is going on outside?')), findsOneWidget);
     expect(fades.single.child, isA<AnimatedBuilder>()); // it rose too
 
     // Another reply, then back to the first: it only fades in where the other was.
@@ -87,7 +88,27 @@ void main() {
     }
     final swapped = _fades(tester).where((f) => f.opacity.value < 1).single;
     expect(swapped.child, isA<RepaintBoundary>());
-    expect(find.descendant(of: find.byWidget(swapped), matching: find.textContaining('地下室')), findsOneWidget);
+    expect(find.descendant(of: find.byWidget(swapped), matching: find.textContaining('The basement')), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('removing an earlier row leaves the tail still and the next line can arrive', (tester) async {
+    final tavern = PreviewTavern();
+    final chat = await _open(tester, tavern);
+    final first = (await tester.runAsync(() => tavern.sendOnly(chat, 'first')))!;
+    await tester.runAsync(() => tavern.sendOnly(chat, 'tail'));
+    await tester.pumpAndSettle();
+
+    await tester.runAsync(() => tavern.deleteMessage(chat, first.nodeId));
+    await tester.pump();
+    expect(find.text('first'), findsNothing);
+    expect(find.text('tail'), findsOneWidget);
+    expect(_fades(tester).where((fade) => fade.opacity.value < 1), isEmpty);
+
+    await tester.runAsync(() => tavern.sendOnly(chat, 'next'));
+    await tester.pump();
+    final incoming = _fades(tester).where((fade) => fade.opacity.value < 1).single;
+    expect(find.descendant(of: find.byWidget(incoming), matching: find.text('next')), findsOneWidget);
     await tester.pumpAndSettle();
   });
 
@@ -111,7 +132,7 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await _open(tester, PreviewTavern(tick: Duration.zero));
-    await tester.enterText(find.byType(TextField), '外面怎么了？');
+    await tester.enterText(find.byType(TextField), 'What is going on outside?');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await tester.pump();

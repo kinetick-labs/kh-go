@@ -13,7 +13,7 @@ import 'support.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   for (final locale in AppLocale.supported) {
     for (final brightness in Brightness.values) {

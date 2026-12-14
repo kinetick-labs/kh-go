@@ -19,18 +19,18 @@ void main() {
   test('entries read back byte for byte, names in UTF-8', () {
     final random = Random(7);
     final noise = Uint8List.fromList([for (var i = 0; i < 4096; i++) random.nextInt(256)]);
-    final text = utf8.encode('${'[gateway] listening on 127.0.0.1:3080\n' * 200}引擎就绪\n');
+    final text = utf8.encode('${'[gateway] listening on 127.0.0.1:3080\n' * 200}Engine ready\n');
     final zip = buildZip([
       ZipEntry('summary.json', utf8.encode('{"app": "1.0.0+1"}\n')),
       ZipEntry('engine.log', text),
-      ZipEntry('日志/崩溃.txt', utf8.encode('没有崩溃')),
+      ZipEntry('Logs/Crash.txt', utf8.encode('No crash')),
       ZipEntry('noise.bin', noise),
       const ZipEntry('empty.log', []),
     ], modified: DateTime(2026, 10, 24, 15, 30, 13));
     final entries = readZip(zip);
-    expect(entries.map((e) => e.name), ['summary.json', 'engine.log', '日志/崩溃.txt', 'noise.bin', 'empty.log']);
+    expect(entries.map((e) => e.name), ['summary.json', 'engine.log', 'Logs/Crash.txt', 'noise.bin', 'empty.log']);
     expect(utf8.decode(entries[1].data), utf8.decode(text));
-    expect(utf8.decode(entries[2].data), '没有崩溃');
+    expect(utf8.decode(entries[2].data), 'No crash');
     expect(entries[3].data, noise);
     expect(entries[4].data, isEmpty);
     // Repetitive text is deflated; noise that would grow is stored.

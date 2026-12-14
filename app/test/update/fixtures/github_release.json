@@ -4,7 +4,7 @@
   "id": 250000001,
   "tag_name": "v1.2.0",
   "target_commitish": "main",
-  "name": "DSH 1.2.0",
+  "name": "KH Go 1.2.0",
   "draft": false,
   "prerelease": false,
   "created_at": "2026-11-01T07:40:12Z",
@@ -60,5 +60,5 @@
   ],
   "tarball_url": "https://api.github.com/repos/kinetick-labs/kh-go/tarball/v1.2.0",
   "zipball_url": "https://api.github.com/repos/kinetick-labs/kh-go/zipball/v1.2.0",
-  "body": "## 新功能\r\n\r\n- 应用内更新：设置 → 关于 → 检查更新\r\n- 聊天里的代码块可以横向滚动\r\n\r\n## 修复\r\n\r\n- 修复了切换对话时偶尔丢失草稿的问题"
+  "body": "## New Features\r\n\r\n- In-app updates: Settings → About → Check for Updates\r\n- Code blocks in chat can scroll horizontally\r\n\r\n## Fixes\r\n\r\n- Fixed an issue where drafts were occasionally lost when switching conversations"
 }

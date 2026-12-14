@@ -1,0 +1,29 @@
+{
+  "name": "dsh-usage-dock",
+  "version": "1.0.0",
+  "title": {
+    "zh": "Balances & quotas",
+    "en": "Usage & balances"
+  },
+  "summary": {
+    "zh": "View balances and quotas for OpenCode Go, DeepSeek, OpenAI Codex and Xiaomi MiMo in the composer strip and native KH Go panels; Codex supports multi-account viewing and switching, and custom balance channels can also be added.",
+    "en": "Balances and quotas for OpenCode Go, DeepSeek, OpenAI Codex and Xiaomi MiMo in the composer strip and native KH Go panels, with multi-account Codex view/switch and custom balance channels."
+  },
+  "category": "usage",
+  "tags": [
+    "quota",
+    "android"
+  ],
+  "keywords": [
+    "Balance",
+    "OpenCode",
+    "DeepSeek",
+    "Codex",
+    "MiMo"
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/Slacom/dsh-usage-dock/main/preview.png",
+    "https://raw.githubusercontent.com/Slacom/dsh-usage-dock/main/docs/assets/dsh-go.jpg"
+  ],
+  "homepage": "https://github.com/Slacom/dsh-usage-dock"
+}

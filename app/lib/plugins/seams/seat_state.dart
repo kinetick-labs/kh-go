@@ -113,7 +113,7 @@ typedef IslandSeatBuilder = Widget Function(
   WidgetBuilder fallback,
 );
 
-/// Draws one "open in DSH Web" entry.
+/// Draws one "open in KH Go Web" entry.
 typedef WebLinkSeatBuilder = Widget Function(BuildContext context, SeatContext seat, SeatItem item);
 
 /// How seats draw what is not native. Unset parts draw nothing: an island
@@ -127,7 +127,7 @@ class SeatRenderers {
 }
 
 /// `island` → the islands runtime's `IslandView`, `webLink` → the entry that
-/// opens DSH Web at the occupant.
+/// opens KH Go Web at the occupant.
 final seatRenderersProvider = Provider<SeatRenderers>(
   (ref) => SeatRenderers(
     island: (context, spec, items, fallback) => SeatIslandView(spec: spec, items: items, fallback: fallback),

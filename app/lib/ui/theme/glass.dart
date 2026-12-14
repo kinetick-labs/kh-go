@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../feel/feel.dart';
 import '../common/pressable.dart';
 import '../common/ui_trace.dart';
 
@@ -10,7 +11,30 @@ import 'shapes.dart';
 import 'surfaces.dart';
 import 'theme_style.dart';
 
-/// 玻璃表面:**模糊背后的内容 → 叠半透明填充 → 发丝描边 + 顶边高光 → 外投影**。
+/// Shared by the normal surface and cropped glass that samples its backdrop separately.
+typedef GlassFinish = ({
+  ShapeBorder shape,
+  GlassStyle style,
+  TextDirection? direction,
+  Color fill,
+  ImageFilterConfig? filter,
+});
+
+extension GlassFinishPainters on GlassFinish {
+  CustomPainter get edge => _GlassEdgePainter(
+    shape: shape,
+    hairline: style.hairline,
+    hairlineWidth: style.hairlineWidth,
+    rim: style.rim,
+    textDirection: direction,
+  );
+
+  CustomPainter? get shadow => style.shadows.isEmpty
+      ? null
+      : _GlassShadowPainter(shape: shape, shadows: style.shadows, textDirection: direction);
+}
+
+/// Glass surface: **blur the content behind → overlay a translucent fill → hairline stroke + top-edge highlight → outer shadow**.
 ///
 /// ```dart
 /// GlassSurface(
@@ -18,26 +42,26 @@ import 'theme_style.dart';
 ///   stadium: true,
 ///   onTap: openSessions,
 ///   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-///   child: Text('修复登录重复提交'),
+///   child: Text('Fix duplicate login submission'),
 /// )
 /// ```
 ///
-/// ## 性能约定
+/// ## Performance conventions
 ///
-/// - 只有 [GlassTier.chrome] / [GlassTier.sheet] 默认真模糊;同屏真模糊的
-///   元素控制在 3 个以内(顶栏、输入条、弹层)。
-/// - 同屏多个**互不重叠**的模糊件(顶栏左圆钮 + 标题胶囊 + 右圆钮)放进同一个
-///   `BackdropGroup`,并传 [grouped] = true,引擎只采一次背景。
-/// - 模糊用 `ImageFilterConfig.blur(bounded: true)`:采样不越出形状边界,
-///   边缘不会被外面的颜色"渗"进来(iOS 同款)。
-/// - 降级:主题里 `DshSurfaces.blurEnabled == false`(设置"减少透明效果"/
-///   低端机)或系统高对比度时,不创建 `BackdropFilter`,改用近乎不透明的
-///   `fallbackFill` —— 观感是"磨砂纸",可读性不降。
+/// - Only [GlassTier.chrome] / [GlassTier.sheet] default to true blur; true blur on the same screen
+///   Keep to at most 3 elements (top bar, input bar, popover).
+/// - Multiple **non-overlapping** blur pieces on the same screen (top bar left round button + title capsule + right round button) go into one
+///   `BackdropGroup`, and pass [grouped] = true so the engine samples the background only once.
+/// - Blur uses `ImageFilterConfig.blur(bounded: true)`: sampling does not go beyond the shape boundary,
+///   Edges won't have outside colors "bleed" in (same as iOS).
+/// - Fallback: in the theme `DshSurfaces.blurEnabled == false` (Settings "Reduce transparency"/
+///   low-end devices) or system high contrast, don't create `BackdropFilter`; use a nearly opaque
+///   `fallbackFill` — looks like "frosted paper", with no loss of readability.
 ///
-/// ## 为什么阴影要单独画
+/// ## Why shadows are drawn separately
 ///
-/// 玻璃内部是半透明的,普通 `BoxShadow` 画在形状下方会透过玻璃、又被模糊
-/// 一次,玻璃中间发灰。这里用 even-odd 裁剪,只在形状**外部**画投影。
+/// The glass interior is semi-transparent; a regular `BoxShadow` drawn under the shape shows through the glass and gets blurred
+/// once, the middle of the glass goes gray. Here even-odd clipping is used to draw the shadow only **outside** the shape.
 class GlassSurface extends StatelessWidget {
   const GlassSurface({
     super.key,
@@ -53,36 +77,36 @@ class GlassSurface extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     this.child,
-  }) : assert(!(circle && stadium), 'circle 与 stadium 只能二选一' /* l10n:keep developer-only assertion */);
+  }) : assert(!(circle && stadium), 'circle and stadium are mutually exclusive' /* l10n:keep developer-only assertion */);
 
-  /// 材质层级,决定默认的填充 / 模糊 / 阴影 / 圆角。
+  /// Material level, determining the default fill / blur / shadow / corner radius.
   final GlassTier tier;
 
-  /// 连续圆角半径。缺省按层级:chrome / sheet 用 xl(28)、card 用 md(14)、
-  /// pill 用胶囊。
+  /// Continuous corner radius. Defaults by tier: xl (28) for chrome / sheet, md (14) for card,
+  /// Use a capsule for the pill.
   final BorderRadiusGeometry? borderRadius;
 
-  /// 圆形(顶栏圆钮、发送键底座)。
+  /// Circle (top bar round button, send button base).
   final bool circle;
 
-  /// 胶囊(半径永远等于高度一半)。
+  /// Capsule (radius always equals half the height).
   final bool stadium;
 
   final EdgeInsetsGeometry? padding;
 
-  /// 强制开 / 关模糊。null = 跟随层级默认值与主题总开关。
+  /// Force blur on / off. null = follow the layer's default and the theme master switch.
   final bool? blur;
 
-  /// 与同一 `BackdropGroup` 下的其他玻璃共享一次背景采样。
+  /// Shares one background sample with other glass under the same `BackdropGroup`.
   final bool grouped;
 
-  /// 会动的玻璃(升起、被拖动的弹层)。0 = 在动:不采样背景,用不透明填充。
-  /// 停稳后走向 1:模糊立刻开,藏在近乎不透明的填充后面,填充渐变回玻璃,所以
-  /// 模糊出现时不跳。和 `blur: false` 不同,切换时模糊层留在树里,子树不重建。
-  /// null = 一直是玻璃。
+  /// Moving glass (rising or dragged sheets). 0 = moving: do not sample the background; use an opaque fill.
+  /// Once settled it goes to 1: blur turns on immediately, hidden behind a nearly opaque fill, and the fill fades back to glass, so
+  /// doesn't jump when the blur appears. Unlike `blur: false`, the blur layer stays in the tree when toggled, and the subtree isn't rebuilt.
+  /// null = always glass.
   final double? settled;
 
-  /// 覆盖主题给的材质(极少用;例如审批卡要换警示色描边)。
+  /// Overrides the material the theme provides (rarely used; e.g. an approval card needs a warning-colored border).
   final GlassStyle? style;
 
   final VoidCallback? onTap;
@@ -110,8 +134,7 @@ class GlassSurface extends StatelessWidget {
     return themeStyle.shapeFor(scaled);
   }
 
-  @override
-  Widget build(BuildContext context) {
+  GlassFinish resolveFinish(BuildContext context) {
     final surfaces = DshSurfaces.of(context);
     final themeStyle = DshThemeStyle.of(context);
     final s = style ?? surfaces.glass(tier);
@@ -125,7 +148,21 @@ class GlassSurface extends StatelessWidget {
         ? Color.lerp(s.fallbackFill, s.fill, settled ?? 1)!
         : (reduce || s.blurs ? s.fallbackFill : s.fill);
     final textDirection = Directionality.maybeOf(context);
-    final shape = _shapeFor(themeStyle, textDirection);
+    return (
+      shape: _shapeFor(themeStyle, textDirection),
+      style: s,
+      direction: textDirection,
+      fill: fill,
+      filter: useBlur ? _filterFor(s.blurs ? s.blurSigma : 14, s.saturation) : null,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final finish = resolveFinish(context);
+    final shape = finish.shape;
+    final config = finish.filter;
+    final useBlur = config != null;
     final tappable = onTap != null || onLongPress != null;
 
     Widget content = child ?? const SizedBox.shrink();
@@ -138,29 +175,25 @@ class GlassSurface extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           customBorder: shape,
-          onTap: onTap,
-          onLongPress: onLongPress,
+          // A tap felt light, a long press firmer, unless the handler feels its own way.
+          onTap: feelTap(onTap),
+          onLongPress: feelPress(onLongPress),
+          // InkWell's own long-press buzz would come on top of it.
+          enableFeedback: onLongPress == null,
           child: useBlur ? Pressable(behavior: HitTestBehavior.translucent, child: content) : content,
         ),
       );
     }
 
     content = CustomPaint(
-      foregroundPainter: _GlassEdgePainter(
-        shape: shape,
-        hairline: s.hairline,
-        hairlineWidth: s.hairlineWidth,
-        rim: s.rim,
-        textDirection: textDirection,
-      ),
+      foregroundPainter: finish.edge,
       child: DecoratedBox(
-        decoration: ShapeDecoration(shape: shape, color: fill),
+        decoration: ShapeDecoration(shape: shape, color: finish.fill),
         child: content,
       ),
     );
 
-    if (useBlur) {
-      final config = _filterFor(s.blurs ? s.blurSigma : 14, s.saturation);
+    if (config != null) {
       final sampling = settled != 0;
       content = grouped
           ? BackdropFilter.grouped(filterConfig: config, enabled: sampling, child: content)
@@ -168,11 +201,8 @@ class GlassSurface extends StatelessWidget {
       content = _clip(content, shape);
     }
 
-    if (s.shadows.isNotEmpty) {
-      content = CustomPaint(
-        painter: _GlassShadowPainter(shape: shape, shadows: s.shadows, textDirection: textDirection),
-        child: content,
-      );
+    if (finish.shadow case final painter?) {
+      content = CustomPaint(painter: painter, child: content);
     }
     if (tappable && !useBlur) {
       content = Pressable(behavior: HitTestBehavior.translucent, child: content);
@@ -191,13 +221,24 @@ class GlassSurface extends StatelessWidget {
     return ClipPath(clipper: ShapeBorderClipper(shape: shape), child: child);
   }
 
+  static final _filters = <(double, double), ImageFilterConfig>{};
+
   static ImageFilterConfig _filterFor(double sigma, double saturation) {
+    final key = (sigma, saturation);
+    final cached = _filters[key];
+    if (cached != null) return cached;
+    if (_filters.length >= 32) _filters.clear();
     final blur = ImageFilterConfig.blur(sigmaX: sigma, sigmaY: sigma, bounded: true);
-    if (saturation == 1) return blur;
-    return ImageFilterConfig.compose(outer: ImageFilterConfig(ColorFilter.matrix(_saturate(saturation))), inner: blur);
+    final config = saturation == 1
+        ? blur
+        : ImageFilterConfig.compose(
+            outer: ImageFilterConfig(ColorFilter.matrix(_saturate(saturation))),
+            inner: blur,
+          );
+    return _filters[key] = config;
   }
 
-  /// 保亮度的饱和度矩阵(Rec. 709 权重)。
+  /// Luminance-preserving saturation matrix (Rec. 709 weights).
   static List<double> _saturate(double s) {
     final r = 0.2126 * (1 - s);
     final g = 0.7152 * (1 - s);
@@ -211,7 +252,23 @@ class GlassSurface extends StatelessWidget {
   }
 }
 
-/// 发丝描边 + 顶边高光。描边画在形状内侧,裁剪时不会被切掉一半。
+final _glassPaths = <(ShapeBorder, Rect, TextDirection?), Path>{};
+const _glassPathCacheLimit = 64;
+
+Path _cachedOuterPath(ShapeBorder shape, Rect rect, TextDirection? textDirection) {
+  final key = (shape, rect, textDirection);
+  final cached = _glassPaths.remove(key);
+  if (cached != null) {
+    _glassPaths[key] = cached;
+    return cached;
+  }
+  final path = shape.getOuterPath(rect, textDirection: textDirection);
+  if (_glassPaths.length >= _glassPathCacheLimit) _glassPaths.remove(_glassPaths.keys.first);
+  _glassPaths[key] = path;
+  return path;
+}
+
+/// Hairline stroke + top edge highlight. The stroke is drawn inside the shape so it won't be cut in half when clipped.
 class _GlassEdgePainter extends CustomPainter {
   _GlassEdgePainter({
     required this.shape,
@@ -232,7 +289,7 @@ class _GlassEdgePainter extends CustomPainter {
     if (size.isEmpty) return;
     final rect = Offset.zero & size;
     final width = math.max(hairlineWidth, 0.5);
-    final path = shape.getOuterPath(rect.deflate(width / 2), textDirection: textDirection);
+    final path = _cachedOuterPath(shape, rect.deflate(width / 2), textDirection);
     if (hairline.a > 0) {
       canvas.drawPath(
         path,
@@ -265,7 +322,7 @@ class _GlassEdgePainter extends CustomPainter {
       old.textDirection != textDirection;
 }
 
-/// 只在形状外部画的投影。
+/// Shadow drawn only outside the shape.
 class _GlassShadowPainter extends CustomPainter {
   _GlassShadowPainter({required this.shape, required this.shadows, required this.textDirection});
 
@@ -284,12 +341,12 @@ class _GlassShadowPainter extends CustomPainter {
     final outside = Path()
       ..fillType = PathFillType.evenOdd
       ..addRect(rect.inflate(extent + 2))
-      ..addPath(shape.getOuterPath(rect, textDirection: textDirection), Offset.zero);
+      ..addPath(_cachedOuterPath(shape, rect, textDirection), Offset.zero);
     canvas.save();
     canvas.clipPath(outside);
     for (final s in shadows) {
       canvas.drawPath(
-        shape.getOuterPath(rect.shift(s.offset).inflate(s.spreadRadius), textDirection: textDirection),
+        _cachedOuterPath(shape, rect.shift(s.offset).inflate(s.spreadRadius), textDirection),
         s.toPaint(),
       );
     }
@@ -316,9 +373,20 @@ class _GlassShadowPainter extends CustomPainter {
 /// the opaque fill immediately so disabling the blur cannot expose sharp background text.
 /// The blur stays in the tree throughout, so the panel's content is not rebuilt either.
 class SlidingGlass extends StatefulWidget {
-  const SlidingGlass({super.key, required this.motion, required this.tier, required this.borderRadius, this.child});
+  const SlidingGlass({
+    super.key,
+    required this.motion,
+    required this.tier,
+    required this.borderRadius,
+    this.held,
+    this.child,
+  });
 
   final Animation<double> motion;
+
+  /// Optional drag offset off rest (e.g. a sheet held under a finger): non-zero
+  /// keeps the surface unsampled behind its opaque fill.
+  final Animation<double>? held;
   final GlassTier tier;
   final BorderRadiusGeometry borderRadius;
   final Widget? child;
@@ -331,41 +399,75 @@ class _SlidingGlassState extends State<SlidingGlass> with SingleTickerProviderSt
   late final AnimationController _settled = AnimationController(
     vsync: this,
     duration: AppMotion.glassIn,
-    value: widget.motion.value == 1 ? 1 : 0,
+    value: _atRest ? 1 : 0,
   );
+
+  bool get _atRest =>
+      widget.motion.value == 1 &&
+      widget.motion.status != AnimationStatus.reverse &&
+      (widget.held?.value ?? 0) == 0;
+
+  bool _instant(BuildContext context) =>
+      AppMotion.reduced(context) ||
+      !DshSurfaces.of(context).blurEnabled ||
+      (MediaQuery.maybeHighContrastOf(context) ?? false) ||
+      uiTraceNoBlur;
 
   @override
   void initState() {
     super.initState();
     widget.motion.addListener(_sync);
+    widget.motion.addStatusListener(_onStatus);
+    widget.held?.addListener(_sync);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
   }
 
   @override
   void didUpdateWidget(SlidingGlass old) {
     super.didUpdateWidget(old);
-    if (identical(old.motion, widget.motion)) return;
-    old.motion.removeListener(_sync);
-    widget.motion.addListener(_sync);
-    _sync();
+    final motionChanged = !identical(old.motion, widget.motion);
+    final heldChanged = !identical(old.held, widget.held);
+    if (motionChanged) {
+      old.motion.removeListener(_sync);
+      old.motion.removeStatusListener(_onStatus);
+      widget.motion.addListener(_sync);
+      widget.motion.addStatusListener(_onStatus);
+    }
+    if (heldChanged) {
+      old.held?.removeListener(_sync);
+      widget.held?.addListener(_sync);
+    }
+    if (motionChanged || heldChanged) _sync();
   }
 
   @override
   void dispose() {
     widget.motion.removeListener(_sync);
+    widget.motion.removeStatusListener(_onStatus);
+    widget.held?.removeListener(_sync);
     _settled.dispose();
     super.dispose();
   }
 
+  void _onStatus(AnimationStatus _) => _sync();
+
   void _sync() {
     final value = widget.motion.value;
+    final atRest = _atRest;
     if (value == 0) {
       // Out of sight: nothing to fade, and no reason to keep sampling.
       if (_settled.value != 0) _settled.value = 0;
-    } else if (AppMotion.reduced(context)) {
-      _settled.value = value == 1 ? 1 : 0;
-    } else if (value == 1) {
+    } else if (_instant(context)) {
+      final target = atRest ? 1.0 : 0.0;
+      if (_settled.value != target || _settled.isAnimating) _settled.value = target;
+    } else if (atRest) {
       if (!_settled.isForwardOrCompleted) _settled.forward();
-    } else if (_settled.isForwardOrCompleted) {
+    } else if (_settled.isForwardOrCompleted || _settled.value != 0) {
       _settled.value = 0;
     }
   }

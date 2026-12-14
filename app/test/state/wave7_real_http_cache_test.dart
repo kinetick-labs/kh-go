@@ -116,7 +116,7 @@ class _HttpLists {
   }
 
   Object? value(String endpoint) => switch (endpoint) {
-    'session/modelCatalog' => {
+    'models/catalog' => {
       'groups': [
         for (final p in ['p', 'q'])
           {
@@ -206,7 +206,7 @@ List<Override> _overrides(DshClient client) => [
           Workspace(
             workspaceId: 'w',
             path: '/fixture',
-            title: '研究工作区',
+            title: 'Research Workspace',
             sessionIds: [for (var i = 0; i < 50; i++) 'session-$i'],
           ),
         ],
@@ -338,7 +338,7 @@ void main() {
       }
       final scroll = _scroll(tester);
       final endpoint = switch (kind) {
-        'models' => 'session/modelCatalog',
+        'models' => 'models/catalog',
         'plugins' => 'pluginManager/listBundles',
         'providers' => 'settings/describe',
         _ => 'session/list',

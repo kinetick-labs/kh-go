@@ -6,8 +6,8 @@ let counter = 0;
 const entry = {
   version: '1.2.3',
   tier: 'community',
-  title: { zh: '搜索', en: 'Search' },
-  summary: { zh: '搜索网页', en: 'Search the web' },
+  title: { zh: 'Search', en: 'Search' },
+  summary: { zh: 'Search web', en: 'Search the web' },
   risk: { level: 'medium', flags: ['network', 'shell'] },
   integrity: 'sha512-' + 'A'.repeat(86) + '==',
   checkedAt: '2026-10-30T00:00:00Z',
@@ -18,7 +18,7 @@ const entry = {
 const docs = () => ({
   index: {
     format: 1,
-    title: { en: 'DSH Go' },
+    title: { en: 'KH Go' },
     plugins: [{ name: '@scope/plugin', versions: [{ version: '1.2.3', source: { type: 'npm' } }] }],
   },
   sidecar: { schema: 1, generatedAt: '2026-10-30T00:00:00Z', plugins: { '@scope/plugin': structuredClone(entry) } },
@@ -29,7 +29,7 @@ function setup() {
   return { ...env, ...ctx };
 }
 const request = (path: string, method = 'GET', headers?: Record<string, string>) =>
-  new Request('https://go.dshtui.com' + path, { method, headers });
+  new Request('https://go.chimneys.ai' + path, { method, headers });
 function upstream(data = docs()) {
   return vi
     .spyOn(globalThis, 'fetch')
@@ -64,7 +64,7 @@ describe('market routes', () => {
     expect(r.headers.get('access-control-allow-origin')).toBe('*');
     expect(f).toHaveBeenCalledTimes(2);
     expect(f.mock.calls[0]![1]).toMatchObject({
-      headers: { Accept: 'application/json', 'User-Agent': 'dshgo-share (+https://go.dshtui.com)' },
+      headers: { Accept: 'application/json', 'User-Agent': 'dshgo-share (+https://go.chimneys.ai)' },
       redirect: 'manual',
     });
     const s = await worker.fetch(request('/market/dsh-go.json'), c.env, c.ctx);
@@ -147,7 +147,8 @@ describe('market routes', () => {
     expect(r.status).toBe(200);
     expect(html).toContain('&lt;script&gt;');
     expect(html).not.toContain('<script>');
-    expect(html).toContain('执行命令');
+    expect(html).toContain('Execute command');
+    // Preserves deep-link compatibility with shipped v1.6.1 clients while v1.6.2+ accepts both hosts.
     expect(html).toContain('dshgo://go.dshtui.com/p/%40scope%2Fplugin');
     expect(html).toContain('href="/download"');
     expect(r.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
@@ -167,6 +168,30 @@ describe('market routes', () => {
     expect(f).not.toHaveBeenCalled();
     expect((await worker.fetch(request('/p/absent'), c.env, c.ctx)).status).toBe(404);
   });
+  it.each(['GET', 'HEAD'])('returns 404 for an unlisted constructor package on %s', async (method) => {
+    const c = setup();
+    upstream();
+    const r = await worker.fetch(request('/p/constructor', method), c.env, c.ctx);
+    expect(r.status).toBe(404);
+    expect(r.headers.get('cache-control')).toBe('no-store');
+    const body = await r.text();
+    if (method === 'HEAD') expect(body).toBe('');
+    else expect(body).toContain('Plugin not listed');
+  });
+  it.each(['GET', 'HEAD'])('serves an explicitly listed constructor package on %s', async (method) => {
+    const c = setup(), d = docs();
+    d.index.plugins[0]!.name = 'constructor';
+    Object.assign(d.sidecar, { plugins: { constructor: structuredClone(entry) } });
+    upstream(d);
+    const r = await worker.fetch(request('/p/constructor', method, { 'Accept-Language': 'en' }), c.env, c.ctx);
+    expect(r.status).toBe(200);
+    const body = await r.text();
+    if (method === 'HEAD') expect(body).toBe('');
+    else {
+      expect(body).toContain('Search the web');
+      expect(body).toContain('dshgo://go.dshtui.com/p/constructor');
+    }
+  });
   it('validates package identity, audit shape and paired pinned versions', () => {
     expect(packageFromPath('/p/%40scope%2Fplugin')).toBe('@scope/plugin');
     expect(packageFromPath('/p/plain-plugin')).toBe('plain-plugin');
@@ -177,6 +202,129 @@ describe('market routes', () => {
     const e = docs();
     e.sidecar.plugins['@scope/plugin'].integrity = 'tampered';
     expect(validateCatalog(e.index, e.sidecar)).toBe(false);
+  });
+  it('accepts expanded bilingual categories, controlled labels, keywords and ohos metadata', async () => {
+    const c = setup();
+    const d = docs();
+    const indexWithTaxonomy = {
+      ...d.index,
+      title: { zh: 'KH Go Plugin Marketplace', en: 'KH Go plugins' },
+      metadata: {
+        categories: {
+          usage: { title: { zh: 'Usage and costs', en: 'Usage & Cost' } },
+          memory: { title: { zh: 'Memory and context', en: 'Memory & Context' } },
+          models: { title: { zh: 'Models and channels', en: 'Models & Providers' } },
+          media: { title: { zh: 'Media and voice', en: 'Media & Voice' } },
+          search: { title: { zh: 'Search and knowledge', en: 'Search & Knowledge' } },
+          productivity: { title: { zh: 'Productivity and writing', en: 'Productivity & Writing' } },
+          communication: { title: { zh: 'Messaging and connectivity', en: 'Messaging & Bridges' } },
+          tools: { title: { zh: 'System and development tools', en: 'Dev & System Tools' } },
+          fun: { title: { zh: 'Games and fun', en: 'Games & Fun' } },
+          other: { title: { zh: 'Other', en: 'Other' } },
+        },
+        labels: {
+          quota: { title: { zh: 'Balance and quota', en: 'Quota & Balance' } },
+          context: { title: { zh: 'Context management', en: 'Context' } },
+          'long-memory': { title: { zh: 'Long-term memory', en: 'Long-term Memory' } },
+          provider: { title: { zh: 'Model channel', en: 'Model Provider' } },
+          'web-search': { title: { zh: 'Web search', en: 'Web Search' } },
+          image: { title: { zh: 'Images and vision', en: 'Image & Vision' } },
+          video: { title: { zh: 'Video', en: 'Video' } },
+          voice: { title: { zh: 'Voice', en: 'Voice & TTS' } },
+          mcp: { title: { zh: 'MCP', en: 'MCP' } },
+          preset: { title: { zh: 'Presets and prompts', en: 'Presets & Prompts' } },
+          import: { title: { zh: 'Import and migration', en: 'Import & Migration' } },
+          im: { title: { zh: 'Instant messaging', en: 'IM & Chatbots' } },
+          remote: { title: { zh: 'Remote and cross-device', en: 'Remote & Sync' } },
+          android: { title: { zh: 'Phone enhancement', en: 'Android & Mobile' } },
+          desktop: { title: { zh: 'Desktop', en: 'Desktop' } },
+          dev: { title: { zh: 'Development and debugging', en: 'Dev & Debug' } },
+          research: { title: { zh: 'Research and documents', en: 'Research & Docs' } },
+          game: { title: { zh: 'Games and anime games', en: 'Games & Gacha' } },
+        },
+      },
+      plugins: [
+        {
+          ...d.index.plugins[0]!,
+          metadata: {
+            category: 'search',
+            labels: ['web-search', 'mcp'],
+            keywords: ['Web search', 'web search'],
+            platforms: {
+              ohos: { status: 'partial', label: 'Partially available', deviceValidated: false },
+            },
+          },
+        },
+      ],
+    };
+    const sidecarWithOhos = {
+      ...d.sidecar,
+      plugins: {
+        '@scope/plugin': {
+          ...d.sidecar.plugins['@scope/plugin'],
+          platforms: {
+            ohos: { status: 'partial', label: 'Partially available', deviceValidated: false },
+          },
+        },
+      },
+    };
+    expect(validateCatalog(indexWithTaxonomy, sidecarWithOhos)).toBe(true);
+    upstream({ index: indexWithTaxonomy, sidecar: sidecarWithOhos } as ReturnType<typeof docs>);
+    const idxRes = await worker.fetch(request('/market/index.json'), c.env, c.ctx);
+    expect(idxRes.status).toBe(200);
+    const servedIndex = (await idxRes.json()) as typeof indexWithTaxonomy;
+    expect(servedIndex.metadata.categories.search.title.zh).toBe('Search and knowledge');
+    expect(servedIndex.metadata.labels['web-search'].title.zh).toBe('Web search');
+    expect(servedIndex.plugins[0]!.metadata.labels).toEqual(['web-search', 'mcp']);
+    expect(servedIndex.plugins[0]!.metadata.keywords).toEqual(['Web search', 'web search']);
+    const sideRes = await worker.fetch(request('/market/dsh-go.json'), c.env, c.ctx);
+    expect(sideRes.status).toBe(200);
+    expect((await sideRes.json()).schema).toBe(1);
+  });
+  it.each(['official', 'community'])('serves the string %s tier', async (tier) => {
+    const c = setup(), d = docs();
+    d.sidecar.plugins['@scope/plugin'].tier = tier;
+    upstream(d);
+    const r = await worker.fetch(request('/market/dsh-go.json'), c.env, c.ctx);
+    expect(r.status).toBe(200);
+    expect((await r.json()).plugins['@scope/plugin'].tier).toBe(tier);
+  });
+  it.each(['official', 'community'])('rejects an array containing the %s tier', async (tier) => {
+    const c = setup(), d = docs();
+    Object.assign(d.sidecar.plugins['@scope/plugin'], { tier: [tier] });
+    upstream(d);
+    const r = await worker.fetch(request('/market/dsh-go.json'), c.env, c.ctx);
+    expect(r.status).toBe(503);
+    expect(r.headers.get('cache-control')).toBe('no-store');
+    expect(c.kv.values.size).toBe(0);
+  });
+  it('keeps the last valid snapshot when a refresh contains an array tier', async () => {
+    const now = Date.now(), clock = vi.spyOn(Date, 'now');
+    const c = setup(), d = docs();
+    d.sidecar.plugins['@scope/plugin'].tier = 'official';
+    const f = upstream(d);
+    expect((await worker.fetch(request('/market/dsh-go.json'), c.env, c.ctx)).status).toBe(200);
+    const saved = [...c.kv.values], bad = structuredClone(d);
+    Object.assign(bad.sidecar.plugins['@scope/plugin'], { tier: ['official'] });
+    f.mockImplementation(async (input) => Response.json(String(input).endsWith('index.json') ? bad.index : bad.sidecar));
+    clock.mockReturnValue(now + 601000);
+    const r = await worker.fetch(request('/market/dsh-go.json'), c.env, c.ctx);
+    expect(r.status).toBe(200);
+    expect(r.headers.get('x-market-stale')).toBe('true');
+    expect(await r.json()).toEqual(d.sidecar);
+    expect([...c.kv.values]).toEqual(saved);
+  });
+  it('does not restore a durable array tier snapshot during an outage', async () => {
+    const c = setup(), d = docs();
+    Object.assign(d.sidecar.plugins['@scope/plugin'], { tier: ['official'] });
+    await c.kv.put('market:v1:' + c.env.MARKET_SOURCE_URL,
+      JSON.stringify({ at: Date.now(), index: JSON.stringify(d.index), sidecar: JSON.stringify(d.sidecar) }));
+    const saved = [...c.kv.values];
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
+    const r = await worker.fetch(request('/market/dsh-go.json'), c.env, c.ctx);
+    expect(r.status).toBe(503);
+    expect(r.headers.get('cache-control')).toBe('no-store');
+    expect([...c.kv.values]).toEqual(saved);
   });
   it.each([
     { label: 'install scripts', flags: ['install-scripts'], level: 'high' },
@@ -285,6 +433,18 @@ describe('market cron', () => {
     const before = structuredClone([...c.dl.objects]), saved = [...c.kv.values];
     const d = docs();
     Object.assign(d.sidecar.plugins['@scope/plugin'].risk, { level: 'low', flags: [['install-scripts']] });
+    f.mockImplementation(async (input) => Response.json(String(input).endsWith('index.json') ? d.index : d.sidecar));
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await scheduled(c);
+    expect([...c.dl.objects]).toEqual(before);
+    expect([...c.kv.values]).toEqual(saved);
+    expect(log).toHaveBeenLastCalledWith('market publish failed', 'invalid-catalog', null);
+  });
+  it('does not publish an array tier over the valid pair', async () => {
+    const c = setup(), f = upstream();
+    await scheduled(c);
+    const before = structuredClone([...c.dl.objects]), saved = [...c.kv.values], d = docs();
+    Object.assign(d.sidecar.plugins['@scope/plugin'], { tier: ['official'] });
     f.mockImplementation(async (input) => Response.json(String(input).endsWith('index.json') ? d.index : d.sidecar));
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     await scheduled(c);

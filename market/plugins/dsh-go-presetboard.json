@@ -1,0 +1,25 @@
+{
+  "name": "dsh-go-presetboard",
+  "version": "1.0.1",
+  "title": {
+    "zh": "dsh-go-PresetBoard",
+    "en": "dsh-go-PresetBoard"
+  },
+  "summary": {
+    "zh": "Preset board above the input box: groups, #tags, pinning, share codes, file import/export.",
+    "en": "A native preset board above the composer with groups, #tags, pinning, share codes and file import/export."
+  },
+  "category": "productivity",
+  "tags": [
+    "preset",
+    "android"
+  ],
+  "keywords": [
+    "Preset Board",
+    "Prompts",
+    "Groups",
+    "Share Code"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/moriro/dsh-go-PresetBoard"
+}

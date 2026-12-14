@@ -406,7 +406,7 @@ class CompanionHostTasks {
 /// real Host picker and a durable Host binding, never from model output.
 MemoryRow? parseCompanionNotes(String raw) {
   final text = raw.trim().replaceFirst(RegExp(r'[。.!！]+$'), '');
-  if (const ['取消这次笔记整理', '取消笔记整理', '不用整理笔记了'].contains(text)) {
+  if (const ['Cancel this note organizing', 'Cancel note organizing', 'No need to organize notes anymore'].contains(text)) {
     return {'operation': 'cancel', 'outputName': null};
   }
   final cancel = RegExp(r'^取消《([^《》]+)》的笔记整理$').firstMatch(text);
@@ -422,25 +422,25 @@ MemoryRow? parseCompanionNotes(String raw) {
     r'(今天|\d{4}-\d{2}-\d{2})的笔记(?:整理|另存)(?:成|为)(?:一页)?待办(?:清单)?$',
   ).firstMatch(clauses.first);
   if (main == null) {
-    return text.contains('电脑') && text.contains('笔记') && text.contains('待办') ? {'operation': 'clarify'} : null;
+    return text.contains('computer') && text.contains('notes') && text.contains('to-dos') ? {'operation': 'clarify'} : null;
   }
   String? afterExit;
   var allowQueue = false;
   String? deadlineTime;
   String? outputName;
   for (final clause in clauses.skip(1)) {
-    if (const ['原件别动', '不要改原件'].contains(clause)) {
+    if (const ['do not touch the originals', 'do not change the originals'].contains(clause)) {
       continue;
     }
-    if (const ['我先走了也继续', '离开后继续', '我离开就停', '我走就停'].contains(clause)) {
-      final value = clause.endsWith('继续') ? 'continue' : 'pause';
+    if (const ['continue even if I leave first', 'continue after I leave', 'stop when I leave', 'stop when I go'].contains(clause)) {
+      final value = clause.endsWith('continue') ? 'continue' : 'pause';
       if (afterExit != null && afterExit != value) {
         return {'operation': 'clarify'};
       }
       afterExit = value;
       continue;
     }
-    if (const ['电脑上线以后再做', '电脑开了以后再做'].contains(clause)) {
+    if (const ['do it after the computer comes online', 'do it after the computer is turned on'].contains(clause)) {
       allowQueue = true;
       continue;
     }
@@ -473,7 +473,7 @@ MemoryRow? parseCompanionNotes(String raw) {
 MemoryRow? parseCompanionFind(String raw) {
   final text = raw.trim().replaceFirst(RegExp(r'[。.!！]+$'), '');
   const kind = 'host.find_draft';
-  if (const ['取消这次找稿', '取消找稿', '不用找稿了', '别找了'].contains(text)) {
+  if (const ['Cancel this manuscript search', 'Cancel manuscript search', 'No need to search for the manuscript anymore', 'stop searching'].contains(text)) {
     return {'kind': kind, 'operation': 'cancel'};
   }
   if (RegExp(r'^(?:[“‘「『"\x27]|不要|不用|别|假设|故事|台词|他说|她说)').hasMatch(text)) {
@@ -489,7 +489,7 @@ MemoryRow? parseCompanionFind(String raw) {
             r'(?:改|修改)(?:过)?的(?:稿子|稿件|稿|文件)(?=$|[，,。])',
   ).firstMatch(text);
   if (main == null) {
-    return text.contains('电脑') && text.contains('找') && (text.contains('稿') || text.contains('文件夹'))
+    return text.contains('computer') && text.contains('find') && (text.contains('manuscript') || text.contains('folder'))
         ? {'kind': kind, 'operation': 'clarify'}
         : null;
   }
@@ -508,25 +508,25 @@ MemoryRow? parseCompanionFind(String raw) {
       .map((part) => part.trim())
       .where((part) => part.isNotEmpty);
   for (final clause in clauses) {
-    if (const ['不用翻别处', '不要翻别处', '只查这一层', '原件别动', '不要改原件'].contains(clause)) {
+    if (const ['no need to look elsewhere', 'do not look elsewhere', 'only search this level', 'do not touch the originals', 'do not change the originals'].contains(clause)) {
       continue;
     }
-    if (const ['离开后继续', '我先走了也继续', '我先去布场', '我离开就停', '我走就停'].contains(clause)) {
-      final value = clause.endsWith('停') ? 'pause' : 'continue';
+    if (const ['continue after I leave', 'continue even if I leave first', 'I’m going to set up the venue first', 'stop when I leave', 'stop when I go'].contains(clause)) {
+      final value = clause.endsWith('stop') ? 'pause' : 'continue';
       if (afterExit != null && afterExit != value) {
         return {'kind': kind, 'operation': 'clarify'};
       }
       afterExit = value;
       continue;
     }
-    if (const ['电脑上线以后再做', '电脑开了以后再做', '等电脑上线'].contains(clause)) {
+    if (const ['do it after the computer comes online', 'do it after the computer is turned on', 'wait for the computer to come online'].contains(clause)) {
       allowQueue = true;
       continue;
     }
     final format = switch (clause.toLowerCase()) {
-      '只查md' || '只查markdown' => <String>['md'],
-      '只查txt' || '只查纯文本' => <String>['txt'],
-      '只查md和txt' || '只查markdown和纯文本' => <String>['md', 'txt'],
+      'only search md' || 'only search markdown' => <String>['md'],
+      'only search txt' || 'only search plain text' => <String>['txt'],
+      'only search md and txt' || 'only search markdown and plain text' => <String>['md', 'txt'],
       _ => null,
     };
     if (format != null && extensions == null) {
@@ -539,10 +539,10 @@ MemoryRow? parseCompanionFind(String raw) {
     ).firstMatch(clause);
     if (deadline != null && deadlineTime == null && deadlineChoices == null) {
       final wording = deadline.group(1)!;
-      if (wording == '七点') {
+      if (wording == 'seven o’clock') {
         deadlineChoices = ['07:00', '19:00'];
       } else {
-        deadlineTime = wording.endsWith('七点') ? '19:00' : wording;
+        deadlineTime = wording.endsWith('seven o’clock') ? '19:00' : wording;
       }
       continue;
     }
@@ -577,8 +577,8 @@ Future<MemoryRow?> companionHostAgreement(MemoryRow source, MemoryRow command, C
   final local = DateTime.fromMillisecondsSinceEpoch((source['said_at_utc']! as int) + offset * 1000, isUtc: true);
   final today = DateTime.utc(local.year, local.month, local.day).toIso8601String().substring(0, 10);
   final date = switch (command['day']) {
-    '今天' => today,
-    '昨天' => DateTime.utc(local.year, local.month, local.day - 1).toIso8601String().substring(0, 10),
+    'today' => today,
+    'yesterday' => DateTime.utc(local.year, local.month, local.day - 1).toIso8601String().substring(0, 10),
     _ => command['day'] as String,
   };
   final parsed = DateTime.tryParse('${date}T00:00:00Z');
@@ -610,7 +610,7 @@ Future<MemoryRow?> companionHostAgreement(MemoryRow source, MemoryRow command, C
 MemoryRow? parseCompanionCompare(String raw) {
   final text = raw.trim().replaceFirst(RegExp(r'[。.!！]+$'), '');
   const kind = 'host.compare_drafts';
-  if (const ['取消这次对稿', '取消对稿', '不用对稿了', '别对了', '别比较了'].contains(text)) {
+  if (const ['Cancel this script check', 'Cancel script check', 'No need to check the script anymore', 'stop comparing', 'stop comparing'].contains(text)) {
     return {'kind': kind, 'operation': 'cancel'};
   }
   if (RegExp(r'^(?:[“‘「『"\x27]|不要|不用|别|假设|故事|台词|他说|她说)').hasMatch(text)) {
@@ -618,7 +618,7 @@ MemoryRow? parseCompanionCompare(String raw) {
   }
   final clauses = text.split(RegExp(r'[，,。]')).map((part) => part.trim()).where((part) => part.isNotEmpty).toList();
   if (clauses.isEmpty || !RegExp(r'^这两份是我(?:明天上台的)?\s*A\s*稿和\s*B\s*稿$').hasMatch(clauses.first)) {
-    return text.contains('电脑') && RegExp(r'对稿|对比|比较|对一遍').hasMatch(text)
+    return text.contains('computer') && RegExp(r'对稿|对比|比较|对一遍').hasMatch(text)
         ? {'kind': kind, 'operation': 'clarify'}
         : null;
   }
@@ -627,11 +627,11 @@ MemoryRow? parseCompanionCompare(String raw) {
   String? deadlineTime;
   var requested = false;
   for (final clause in clauses.skip(1)) {
-    if (const ['电脑上线就帮我对一遍', '电脑开了就帮我对一遍', '请电脑帮我对一遍', '电脑帮我对一遍'].contains(clause)) {
+    if (const ['check it through for me once the computer comes online', 'check it through for me once the computer is turned on', 'ask the computer to check it through for me', 'the computer checks it through for me'].contains(clause)) {
       if (allowQueue != null) {
         return {'kind': kind, 'operation': 'clarify'};
       }
-      allowQueue = clause.startsWith('电脑上线') || clause.startsWith('电脑开了');
+      allowQueue = clause.startsWith('computer comes online') || clause.startsWith('computer is turned on');
       continue;
     }
     final highlights = RegExp(
@@ -643,20 +643,20 @@ MemoryRow? parseCompanionCompare(String raw) {
       final deadline = highlights.group(1);
       deadlineTime = deadline == null
           ? null
-          : deadline.endsWith('八点')
+          : deadline.endsWith('eight o’clock')
           ? '20:00'
           : deadline;
       continue;
     }
-    if (const ['我先去排练', '离开后继续', '我先走了也继续', '我离开就停', '我走就停'].contains(clause)) {
-      final value = clause.endsWith('停') ? 'pause' : 'continue';
+    if (const ['I’m going to rehearsal first', 'continue after I leave', 'continue even if I leave first', 'stop when I leave', 'stop when I go'].contains(clause)) {
+      final value = clause.endsWith('stop') ? 'pause' : 'continue';
       if (afterExit != null && afterExit != value) {
         return {'kind': kind, 'operation': 'clarify'};
       }
       afterExit = value;
       continue;
     }
-    if (const ['两个原文件都别动', '原文件别动', '原件别动', '不要改原件'].contains(clause)) {
+    if (const ['do not touch either original file', 'do not touch the original files', 'do not touch the originals', 'do not change the originals'].contains(clause)) {
       continue;
     }
     return {'kind': kind, 'operation': 'clarify'};
@@ -699,14 +699,14 @@ Future<MemoryRow?> companionCompareAgreement(MemoryRow source, MemoryRow command
 MemoryRow? parseCompanionReceipts(String raw) {
   final text = raw.trim().replaceFirst(RegExp(r'[。.!！]+$'), '');
   const kind = 'host.receipts_to_sheet';
-  if (const ['取消整理票据', '取消这次整理票据', '别整理票据了', '这张表先别做了'].contains(text)) {
+  if (const ['Cancel organizing receipts', 'Cancel this receipt organizing', 'stop organizing receipts', 'Don’t make this table for now.'].contains(text)) {
     return {'kind': kind, 'operation': 'cancel'};
   }
   if (RegExp(r'^(?:[“‘「『"\x27]|不要|不用|别|假设|故事|台词|他说|她说)').hasMatch(text)) {
     return null;
   }
   final clauses = text.split(RegExp(r'[，,。]')).map((part) => part.trim()).where((part) => part.isNotEmpty).toList();
-  if (clauses.isEmpty || !const ['等电脑开了', '等电脑上线', '请电脑现在处理'].contains(clauses.first)) {
+  if (clauses.isEmpty || !const ['wait until the computer is turned on', 'wait until the computer comes online', 'ask the computer to handle it now'].contains(clauses.first)) {
     return RegExp(r'四张票|整理票据').hasMatch(text) && RegExp(r'新建|表|电脑').hasMatch(text)
         ? {'kind': kind, 'operation': 'clarify'}
         : null;
@@ -723,7 +723,7 @@ MemoryRow? parseCompanionReceipts(String raw) {
     final deadline = RegExp(r'^((?:[01]\d|2[0-3]):[0-5]\d|今晚八点|晚上八点)前$').firstMatch(clause);
     if (deadline != null && deadlineTime == null) {
       final value = deadline.group(1)!;
-      deadlineTime = value.endsWith('八点') ? '20:00' : value;
+      deadlineTime = value.endsWith('eight o’clock') ? '20:00' : value;
       continue;
     }
     final output = RegExp(r'^在这个文件夹新建《([^/\\\x00]+\.xlsx)》$').firstMatch(clause);
@@ -731,15 +731,15 @@ MemoryRow? parseCompanionReceipts(String raw) {
       outputName = output.group(1)!;
       continue;
     }
-    if (const ['我先去吃饭', '离开后继续', '我先走了也继续', '我离开就停', '我走就停'].contains(clause)) {
-      final value = clause.endsWith('停') ? 'pause' : 'continue';
+    if (const ['I’m going to eat first', 'continue after I leave', 'continue even if I leave first', 'stop when I leave', 'stop when I go'].contains(clause)) {
+      final value = clause.endsWith('stop') ? 'pause' : 'continue';
       if (afterExit != null && afterExit != value) {
         return {'kind': kind, 'operation': 'clarify'};
       }
       afterExit = value;
       continue;
     }
-    if (const ['原件别动', '不要改原件', '四份原件都别动'].contains(clause)) {
+    if (const ['do not touch the originals', 'do not change the originals', 'do not touch any of the four originals'].contains(clause)) {
       continue;
     }
     return {'kind': kind, 'operation': 'clarify'};
@@ -750,7 +750,7 @@ MemoryRow? parseCompanionReceipts(String raw) {
   return {
     'kind': kind,
     'operation': 'create',
-    'allowQueue': clauses.first.startsWith('等'),
+    'allowQueue': clauses.first.startsWith('wait'),
     'afterExit': afterExit,
     'deadlineTime': deadlineTime,
     'outputName': outputName,

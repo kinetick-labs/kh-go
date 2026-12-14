@@ -1,7 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import io.github.ccch1mneyyy.dsh_app.i18n.AppStrings
-import android.app.Activity
+package io.github.ccch1mneyyy.dshClipboard is empty. read clipboard: the system only lets foreground apps read it, and KH Go is not in the foreground. Ask the user to switch back to KH Go, or send the content to you directly.ns cannot be sent. Ask the user to allow KH Go notifications in system settings. (over 100,000 characters).sh_app.i18n.AppSFailed to write to clipboard.import android.app.Activity
 import android.app.Application
 import android.app.Notification
 import android.app.NotificationChannel
@@ -82,6 +79,14 @@ class SystemActions(private val app: Context) : SystemApi {
             .distinctBy { it.packageName }
         appsCache = System.currentTimeMillis() to list
         return list
+    }
+
+    override fun notificationSettingsPackage(pkg: String): AppEntry? = try {
+        AppEntry(pkg, PhoneAppIdentity(pkg, pm.getPackageUid(pkg, 0)))
+    } catch (_: PackageManager.NameNotFoundException) {
+        null
+    } catch (_: SecurityException) {
+        null
     }
 
     override fun isInstalled(pkg: String): Boolean = try {
@@ -309,13 +314,13 @@ class SystemActions(private val app: Context) : SystemApi {
     override fun notify(title: String, text: String): SysResult {
         if (!nm.areNotificationsEnabled()) {
             // l10n:keep agent tool result
-            return SysResult(false, "DSH 没有通知权限，通知发不出去。请用户在系统设置里允许 DSH 发通知。")
+            return SysResult(false, "KH Go 没有通知权限，通知发不出去。请用户在系统设置里允许 KH Go 发通知。")
         }
         ensureChannel(CHANNEL_NOTIFY, AppStrings.get(app, R.string.phone_reminder_channel), NotificationManager.IMPORTANCE_DEFAULT)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             nm.getNotificationChannel(CHANNEL_NOTIFY)?.importance == NotificationManager.IMPORTANCE_NONE) {
             // l10n:keep agent tool result
-            return SysResult(false, "DSH 的「${AppStrings.get(app, R.string.phone_reminder_channel)}」通知渠道已关闭。请用户在系统设置中开启该渠道后再试。")
+            return SysResult(false, "KH Go 的「${AppStrings.get(app, R.string.phone_reminder_channel)}」通知渠道已关闭。请用户在系统设置中开启该渠道后再试。")
         }
         val open = PendingIntent.getActivity(
             app, 0, Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -338,7 +343,7 @@ class SystemActions(private val app: Context) : SystemApi {
         if (text.length > 100_000) return SysResult(false, "内容太长（超过 10 万字）。")
         val ok = onMain {
             val cm = app.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText("DSH", text))
+            cm.setPrimaryClip(ClipData.newPlainText("KH Go", text))
             true
         } == true
         // l10n:keep agent tool result
@@ -357,7 +362,7 @@ class SystemActions(private val app: Context) : SystemApi {
                 SysResult(true, "剪贴板是空的。")
             } else {
                 // l10n:keep agent tool result
-                SysResult(false, "读不到剪贴板：系统只允许前台应用读，DSH 不在前台。请用户切回 DSH 再说，或直接把内容发给你。")
+                SysResult(false, "读不到剪贴板：系统只允许前台应用读，KH Go 不在前台。请用户切回 KH Go 再说，或直接把内容发给你。")
             }
         }
         val limit = 20_000

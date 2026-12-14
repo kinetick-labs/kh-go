@@ -29,13 +29,13 @@ void main() {
       _page(
         TileGrid(
           children: [
-            for (final (i, title) in ['对话详情', '产出的文件', '后台任务', '引用文件和对话', '技能'].indexed)
+            for (final (i, title) in ['Conversation details', 'Generated files', 'Background tasks', 'Reference files and conversations', 'Skills'].indexed)
               FeatureCard(
                 key: ValueKey(i),
                 icon: AppIcons.sessionDetails,
                 title: title,
-                subtitle: i == 3 ? '在输入框用 @ 引用文件、对话或子代理' : '一行说明',
-                badge: i.isOdd ? '网页版' : null,
+                subtitle: i == 3 ? 'Use @ in the input box to reference files, conversations, or subagents' : 'One-line description',
+                badge: i.isOdd ? 'Web version' : null,
                 onTap: () {},
               ),
           ],
@@ -66,7 +66,7 @@ void main() {
       _page(
         const TileGrid(
           children: [
-            FeatureCard(key: ValueKey('t'), icon: AppIcons.terminal, title: '终端', subtitle: '工作区里的终端', badge: '网页版'),
+            FeatureCard(key: ValueKey('t'), icon: AppIcons.terminal, title: 'Terminal', subtitle: 'Terminal in workspace', badge: 'Web version'),
           ],
         ),
       ),
@@ -76,7 +76,7 @@ void main() {
     final glyph = tester.getRect(
       find.ancestor(of: find.byIcon(AppIcons.terminal), matching: find.byType(DecoratedBox)).first,
     );
-    final badge = tester.getRect(find.ancestor(of: find.text('网页版'), matching: find.byType(DecoratedBox)).first);
+    final badge = tester.getRect(find.ancestor(of: find.text('Web version'), matching: find.byType(DecoratedBox)).first);
     expect(glyph.left - tile.left, FeatureCard.padding);
     expect(glyph.top - tile.top, FeatureCard.padding);
     expect(tile.right - badge.right, FeatureCard.padding);
@@ -89,13 +89,13 @@ void main() {
       _page(
         const TileGrid(
           children: [
-            FeatureCard(key: ValueKey('icon'), icon: AppIcons.terminal, title: '终端', subtitle: '工作区里的终端', badge: '网页版'),
+            FeatureCard(key: ValueKey('icon'), icon: AppIcons.terminal, title: 'Terminal', subtitle: 'Terminal in workspace', badge: 'Web version'),
             FeatureCard(
               key: ValueKey('art'),
               art: FeatureTile(FeatureKind.terminal, size: FeatureCard.glyph),
-              title: '终端',
-              subtitle: '工作区里的终端',
-              badge: '网页版',
+              title: 'Terminal',
+              subtitle: 'Terminal in workspace',
+              badge: 'Web version',
             ),
           ],
         ),
@@ -118,16 +118,16 @@ void main() {
     await tester.pumpWidget(
       _page(
         ListPageCard(
-          title: '规则',
+          title: 'Rules',
           children: [
             ListPageRow(
               key: const ValueKey('row'),
               icon: AppIcons.appRules,
-              title: '应用名单',
-              subtitle: '4 个不碰 · 1 个每步确认',
+              title: 'App list',
+              subtitle: '4 untouched · 1 confirm each step',
               onTap: () {},
             ),
-            const ListPageRow(key: ValueKey('value'), icon: AppIcons.web, title: '时区', value: 'Asia/Shanghai'),
+            const ListPageRow(key: ValueKey('value'), icon: AppIcons.web, title: 'Timezone', value: 'Asia/Shanghai'),
           ],
         ),
       ),
@@ -136,8 +136,8 @@ void main() {
     final row = tester.getRect(find.byKey(const ValueKey('row')));
     final glyph = tester.getRect(find.byIcon(AppIcons.appRules));
     final chevron = tester.getRect(find.byIcon(AppIcons.disclosure));
-    final title = tester.getRect(find.text('应用名单'));
-    final group = tester.getRect(find.text('规则'));
+    final title = tester.getRect(find.text('App list'));
+    final group = tester.getRect(find.text('Rules'));
     final card = tester.getRect(find.byType(GlassSurface));
 
     expect(row.left, card.left);
@@ -161,16 +161,16 @@ void main() {
       _page(
         ListPageCard(
           children: [
-            const ListPageRow(title: '数值', value: '123'),
-            ListPageRow(title: '箭头', onTap: () {}),
+            const ListPageRow(title: 'Value', value: '123'),
+            ListPageRow(title: 'Arrow', onTap: () {}),
             ListPageRow(
-              title: '账号',
+              title: 'Account',
               trailing: LoginCapsule(onPressed: () {}),
             ),
             ListPageRow(
               key: const ValueKey('switch-row'),
-              title: '开关',
-              subtitle: '第二行',
+              title: 'Switch',
+              subtitle: 'Second line',
               trailing: Switch(value: false, onChanged: (_) {}),
             ),
           ],
@@ -201,7 +201,7 @@ void main() {
             FeatureCard(
               key: const ValueKey('corner-tile'),
               icon: AppIcons.folder,
-              title: '文件',
+              title: 'File',
               onTap: () {},
               corner: IconButton(
                 padding: EdgeInsets.zero,

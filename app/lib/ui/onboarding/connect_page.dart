@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../runtime/runtime_state.dart';
 import '../../state/account_state.dart';
@@ -24,14 +25,14 @@ import 'setup_progress.dart';
 /// served by the local engine, and both paths need it anyway.
 ///
 /// While the runtime still unpacks (first run, set up beside it) the account
-/// way has to wait for it: 「用 DeepSeek 账号登录」 then shows the unpack
-/// with 「就绪后自动打开 DeepSeek 登录」 and goes on by itself once it is
+/// way has to wait for it: "Sign in with DeepSeek account" then shows the unpack
+/// with "Automatically open DeepSeek login when ready"  and goes on by itself once it is
 /// done. The API key needs no engine and is saved at once.
 class ConnectPage extends ConsumerStatefulWidget {
   const ConnectPage({super.key, required this.onDone});
 
   /// Called after a successful sign-in, a saved key, a saved custom provider,
-  /// or "稍后设置".
+  /// or "set up later".
   final VoidCallback onDone;
 
   @override
@@ -136,7 +137,7 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
     unawaited(_signIn());
   }
 
-  /// Back to the ways in (取消, back, or the runtime is here or failed).
+  /// Back to the ways in (Cancel, back, or the runtime is here or failed).
   void _stopAwaiting() => setState(() {
     _awaitingRuntime = false;
     _signInOnReturn = false;
@@ -145,6 +146,8 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
   void _onSignedIn() {
     if (_succeeded) return;
     setState(() => _succeeded = true);
+    // The ring fills and turns into the check: signed in.
+    Feel.finished();
     // Signed in counts as "connected": don't bring this step back on the next launch.
     unawaited(ref.read(onboardingPrefsProvider.notifier).setKeySkipped(true));
     _doneTimer = Timer(const Duration(milliseconds: 1400), () {
@@ -339,7 +342,7 @@ class _AwaitRuntime extends ConsumerWidget {
             value: progress?.fraction,
             size: 148,
             strokeWidth: 4,
-            child: progress == null ? null : SetupPercent(value: progress.fraction, size: 34),
+            builder: progress == null ? null : (context, shown, _) => SetupPercent(value: shown, size: 34),
           ),
         ),
         const SizedBox(height: 28),

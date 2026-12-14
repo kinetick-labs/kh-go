@@ -1,6 +1,6 @@
 const binary = Buffer.from([0, 255, 195, 169, 128, 10]);
 const errorBytes = Buffer.from([254, 240, 159, 152, 128, 10]);
-const chinese = Buffer.from('你好');
+const chinese = Buffer.from('Hello');
 const allBytes = Buffer.from(Array.from({ length: 256 }, (_, i) => i));
 export const stderrLimitFiles = {
   b: binary, e: errorBytes, chinese, all: allBytes,

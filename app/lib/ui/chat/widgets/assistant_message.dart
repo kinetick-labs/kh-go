@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../performance/refresh_rate.dart';
 import '../../../speech/read_aloud.dart';
 import '../../speech/speech_ui.dart';
 import '../../common/expand_reveal.dart';
@@ -25,28 +26,28 @@ import 'stream_row.dart';
 import 'theme_role_tag.dart';
 import 'thinking_pill.dart';
 
-/// 三个点交给下一块内容:旧的线性淡出,新的淡入并上移一点。
+/// Three dots hand over to the next content block: the old fades out linearly, the new fades in and moves up slightly.
 const _handOffOut = Duration(milliseconds: 90);
 const _handOffIn = AppMotion.quick;
 const _handOffCurve = Cubic(0.23, 1, 0.32, 1);
 const _handOffRise = 3.0;
 
-/// 思考之后的第一段正文淡入。
+/// The first body paragraph fades in after thinking.
 const _firstTextIn = Duration(milliseconds: 200);
 
-/// 助手消息:**无框裸排的全宽正文**,没有头像也没有署名。
+/// Assistant message: **unframed, bare full-width body text**, with no avatar and no byline.
 ///
 /// ```
-/// (思考过程 ⌄)
-/// 正文 Markdown…▍
-/// ⚠ 响应已中断
-/// ⧉ ⇪ ⑂ ↻ ⋯        ← 一轮的最后一条才有(分叉视 DSH 是否支持;
-///                    ↻ 重新回答只给整个对话的最后一条)
+/// (Thinking process ⌄)
+/// Body Markdown...▍
+/// ⚠ Response was interrupted
+/// ⧉ ⇪ ⑂ ↻ ⋯        ← only on the last message of a turn (fork depends on whether KH Go supports it;
+///                    ↻ Regenerate only for the last message in the whole conversation)
 /// ```
 ///
-/// ⇪ 和菜单里的「分享」打开同一个分享面板。⋯:消息菜单(复制 / 选择文字 / 引用 /
-/// 分享 / 重新回答 / 从这里分叉)。正文长按就地选字([MessageSelection]),选区上的
-/// 「更多」也打开这个菜单。
+/// ⇪ and "Share"  in the menu open the same share panel. ⋯: message menu (copy / select text / quote /
+/// Share / Regenerate / Branch from here). Long-press the body to select text in place ([MessageSelection]); on the selection,
+/// "More" also opens this menu.
 class AssistantMessage extends StatefulWidget {
   const AssistantMessage({
     super.key,
@@ -58,30 +59,40 @@ class AssistantMessage extends StatefulWidget {
     this.regenerating = false,
     this.onQuote,
     this.footnote,
+    this.onTap,
+    this.stamp,
   });
 
   final AssistantChatItem item;
 
-  /// 是否在正文下方显示复制等操作(只给一轮里最后一条助手正文)。
+  /// Whether to show actions such as copy below the body (only for the last assistant body in a turn).
   final bool showActions;
 
-  /// "从这里分叉";null = 这条不是已完成一轮的最后一条回复。
+  /// "Branch from here"; null = this is not the last reply of a completed round.
   final VoidCallback? onBranch;
 
-  /// 正在从这里分叉:分叉键转圈,不能再点。
+  /// Forking from here: the fork button spins and can no longer be clicked.
   final bool branching;
 
-  /// 「重新回答」;null = 这条不是对话的最后一条回复,或提问发不了第二次。
+  /// "Regenerate answer"; null = this is not the last reply in the conversation, or the question cannot be sent a second time.
   final VoidCallback? onRegenerate;
 
-  /// 正在准备重新回答:重答键转圈,不能再点。
+  /// Preparing to answer again: the regenerate button spins and cannot be clicked.
   final bool regenerating;
 
-  /// 「引用」:整条回复,或「选择文字」里选中的一段,放到输入框上方。
+  /// "Quote": the whole reply, or a selected passage in "Select text", placed above the input box.
   final ValueChanged<String>? onQuote;
 
-  /// 回合脚注(这一轮在这条回复处结束),挂在操作行右端。
+  /// Turn footnote (this turn ends at this reply), attached to the right end of the action row.
   final Widget? footnote;
+
+  /// A tap on the text (not on a link, a block's button, an image); the list
+  /// opens [stamp].
+  final VoidCallback? onTap;
+
+  /// The line under the text that a tap opens (when it was answered, by which
+  /// model), above the actions.
+  final Widget? stamp;
 
   @override
   State<AssistantMessage> createState() => _AssistantMessageState();
@@ -94,11 +105,11 @@ class _AssistantMessageState extends State<AssistantMessage> {
   bool? _bodyStreaming;
   bool? _bodyReveal;
 
-  /// 这条回复在这里等过(画过三个点)。只有它才包交接动画:打开会话时已有的、
-  /// 翻回去重建的回复都不多这一层。
+  /// This reply waited here (three dots were drawn). Only it wraps the handoff animation: existing ones when the conversation is opened,
+  /// Replies rebuilt by scrolling back don't add this layer.
   bool _waited = false;
 
-  /// 正文是思考之后才开始的:第一段淡入。
+  /// Body starts after thinking: the first paragraph fades in.
   bool _textAfterThinking = false;
 
   static bool _waiting(AssistantChatItem item) =>
@@ -134,7 +145,7 @@ class _AssistantMessageState extends State<AssistantMessage> {
     }
   }
 
-  /// 正文还在长、思考没变时复用同一个思考栏实例,Flutter 不会再往下走。
+  /// When the body is still growing and thinking has not changed, reuse the same thinking bar instance; Flutter will not go further down.
   ThinkingPill _thinkingPill(String reasoning, bool active, bool streaming) {
     final pill = _thinking;
     if (pill != null &&
@@ -147,8 +158,8 @@ class _AssistantMessageState extends State<AssistantMessage> {
     return _thinking = ThinkingPill(reasoning: reasoning, active: active, streaming: streaming, growIn: _waited);
   }
 
-  /// 同一段文字只建一次 Markdown 子树:列表每 32ms 重建一次时,
-  /// 没变的消息直接复用同一个 widget 实例,Flutter 不会再往下走。
+  /// Build the Markdown subtree only once for the same text: when the list rebuilds every 32ms,
+  /// Unchanged messages reuse the same widget instance directly; Flutter will not traverse further down.
   Widget _markdown(String text, bool streaming) {
     final reveal = _reveal = _reveal || (streaming && _startedEmpty && AppMotion.fluid(context));
     if (_body == null || _bodyText != text || _bodyStreaming != streaming || _bodyReveal != reveal) {
@@ -223,13 +234,15 @@ class _AssistantMessageState extends State<AssistantMessage> {
               text: text,
               onQuote: widget.onQuote,
               onMore: () => _menu(text),
+              onTap: widget.onTap,
               live: streaming,
               child: _textAfterThinking ? _FirstTextIn(child: _markdown(text, streaming)) : _markdown(text, streaming),
             ),
           ),
         if (item.interrupted) const _InterruptedMark(),
-        // 一轮结束时和输入条上的胶囊同一节奏展开:胶囊收回多少,这里长出
-        // 多少,回答不会先被顶上去再落回来。打开对话时已结束的轮直接展开。
+        ?widget.stamp,
+        // At the end of a turn, it expands in the same rhythm as the pill on the input bar: as much as the pill retracts, this grows
+        // how much, the answer won't first be pushed up and then fall back. When a conversation is opened, already-finished turns expand directly.
         ExpandReveal(
           open: actions,
           duration: AppMotion.standard,
@@ -255,7 +268,7 @@ class _AssistantMessageState extends State<AssistantMessage> {
         ),
       ],
     );
-    // 一条回复是读屏里的一个分组,里面的段落、标题照常逐个读。
+    // A reply is one group in the screen reader; the paragraphs and headings inside are read one by one as usual.
     // A screen reader's long-press opens the menu (a finger's selects text).
     final message = Semantics(
       key: const ValueKey('reply'),
@@ -390,10 +403,10 @@ class _AssistantMessageState extends State<AssistantMessage> {
   }
 }
 
-/// 等待的三个点和接上来的内容之间的交接:一个槽,叠着交叉淡入淡出。
+/// The handoff between the three waiting dots and the incoming content: one slot with cross-fade stacked.
 ///
-/// 等待时占住思考行的高度:接上来的是思考行,这一行的高度不变,贴底的列表不用
-/// 追;接上来的是矮一点的正文,多出来的几像素在淡入的同时缓缓还回去。
+/// While waiting, hold the height of the thinking row: what follows is the thinking row, its height does not change, and the bottom-anchored list does not need to
+/// follow; what comes in is a slightly shorter body, and the extra few pixels are slowly given back while fading in.
 class _HandOff extends StatelessWidget {
   const _HandOff({required this.waiting, required this.child});
 
@@ -406,14 +419,14 @@ class _HandOff extends StatelessWidget {
       animation: animation,
       child: child,
       builder: (context, child) => Transform.translate(
-        // 只有进来的上移;出去的原地淡掉。
+        // Only incoming items move up; outgoing ones fade in place.
         offset: Offset(0, animation.status == AnimationStatus.reverse ? 0 : _handOffRise * (1 - animation.value)),
         child: child,
       ),
     ),
   );
 
-  // passthrough:回复拿到的约束和不包这一层时一样(整行宽,长按的落点不缩)。
+  // passthrough: the reply gets the same constraints as when this layer isn't wrapped (full row width; the long-press hit point doesn't shrink).
   static Widget _layout(Widget? current, List<Widget> previous) => Stack(
     fit: StackFit.passthrough,
     alignment: AlignmentDirectional.topStart,
@@ -446,8 +459,8 @@ class _HandOff extends StatelessWidget {
   }
 }
 
-/// 思考之后的第一段正文:淡入,连上面的间距一起从 0 长到全高。思考窗口此刻正在
-/// 收起,一边收、一边长,贴底的列表只朝一个方向走,不会先被顶上去再落回来。
+/// The first body paragraph after thinking: fades in, growing with the spacing above from 0 to full height. The thinking window at this moment is
+/// collapse, growing while collapsing; a bottom-pinned list moves in only one direction and will not first be pushed up and then fall back.
 class _FirstTextIn extends StatelessWidget {
   const _FirstTextIn({required this.child});
 
@@ -459,7 +472,7 @@ class _FirstTextIn extends StatelessWidget {
     duration: AppMotion.of(context, _firstTextIn),
     curve: AppMotion.collapseCurve,
     builder: (context, t, child) => ClipRect(
-      // 落定后同一层包装、不再裁剪(正文里的代码块会溢出到两侧)。
+      // After settling, the same wrapping layer is used and no longer clipped (code blocks in the body will overflow to both sides).
       clipBehavior: t < 1 ? Clip.hardEdge : Clip.none,
       child: Align(
         alignment: Alignment.topCenter,
@@ -474,7 +487,7 @@ class _FirstTextIn extends StatelessWidget {
   );
 }
 
-/// 被取消 / 中断:正文末尾一行 danger 小字,不改正文颜色。
+/// Cancelled / interrupted: a line of small danger text at the end of the body, without changing the body color.
 class _InterruptedMark extends StatelessWidget {
   const _InterruptedMark();
 
@@ -522,6 +535,7 @@ class _StallDotState extends State<_StallDot> with SingleTickerProviderStateMixi
   ).animate(CurvedAnimation(parent: _breath, curve: Curves.easeInOut));
   Timer? _wait;
   bool _shown = false;
+  final _passive = PassiveMotionHandle();
 
   @override
   void initState() {
@@ -530,12 +544,18 @@ class _StallDotState extends State<_StallDot> with SingleTickerProviderStateMixi
   }
 
   void _syncBreath() {
-    if (!_shown) return;
+    final tickersEnabled = TickerMode.valuesOf(context).enabled;
+    if (!_shown) {
+      _passive.setActive(false);
+      return;
+    }
     if (AppMotion.reduced(context)) {
       _breath.stop();
       _breath.value = 1;
-    } else if (!_breath.isAnimating) {
-      unawaited(_breath.repeat(reverse: true));
+      _passive.setActive(false);
+    } else {
+      if (!_breath.isAnimating) unawaited(_breath.repeat(reverse: true));
+      _passive.setActive(tickersEnabled);
     }
   }
 
@@ -559,6 +579,7 @@ class _StallDotState extends State<_StallDot> with SingleTickerProviderStateMixi
     super.didUpdateWidget(old);
     if (old.text == widget.text) return;
     _breath.stop();
+    _passive.setActive(false);
     if (_shown) setState(() => _shown = false);
     _arm();
   }
@@ -566,6 +587,7 @@ class _StallDotState extends State<_StallDot> with SingleTickerProviderStateMixi
   @override
   void dispose() {
     _wait?.cancel();
+    _passive.dispose();
     _breath.dispose();
     super.dispose();
   }

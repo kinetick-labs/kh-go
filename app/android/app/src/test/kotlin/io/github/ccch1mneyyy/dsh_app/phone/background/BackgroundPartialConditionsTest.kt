@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
+package io.github.ccch1mneyyy.dsh_apListphone.backgrouText
 
 import io.github.ccch1mneyyy.dsh_app.phone.Json
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot

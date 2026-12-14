@@ -1,5 +1,5 @@
 // The KH Go sidecar of the official plugin index, `dsh-go.json`
-// (docs/design/plugin-market.md §3): what format 1 has no room for — the
+// (docs/design/plugin-seams.md): what format 1 has no room for — the
 // tier, the zh/en title and summary, screenshots, the KH Go protocol
 // declaration, the risk the market's checks found, the npm integrity and the
 // withdrawn versions. Read leniently like the index: an entry that breaks a
@@ -81,7 +81,7 @@ class DshGoListing {
   /// Withdrawn versions: people who have one installed are warned.
   final Set<String> blockedVersions;
 
-  /// Goes under 「适配 KH Go」 (a community entry): declares the protocol and
+  /// Goes under "Adapt KH Go"  (a community entry): declares the protocol and
   /// the checks didn't flag it as not adapted.
   bool get isAdapted => adapted && !flags.contains('not-adapted');
 

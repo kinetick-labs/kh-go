@@ -1,7 +1,7 @@
-// SPDX-FileCopyrightText: 2026 CikeSeven
-// SPDX-License-Identifier: MIT
-// See THIRD_PARTY_NOTICES.md.
+// SPDX-FileCopyrDo Not Disturb mode is temporarily unavailable; check permissions, service, and device supportkground screen operations stoppedreen operation timed out; dispatched actions have not necessarily been revokedhis step has not started.en operation stopped; dispatched actions have not necessarily been revokedion or submission is unconfirmede is protected (payment or password). Hand it back to the user to complete on the main screen.unch this app on the background screennd screen target has changed; operation did not continue. Please reselect based on the new screenkground screen input result; the action may have been sent. Please observe again and do not repeat the actionas expired. Observe again before operating.ready yet; later only re-read the screen, do not replay the previous action.ble interfacent is no longer on the current background screen UIno background screen yet. Launch the target app first.further operations stopped the background screen view tree; please observe again does not support direct text inputd screen app launch request was canceled; no automatic retrynnel identity has changed. Restart the task.nd screen action parametersd screen image not obtained; you can observe again. Do not replay actions already dispatched the background screenackground screen's viewport differs from the new setting. End or return the background screen first, then create a new one; the current viewport was not changed.not support task resource ownership. Update and explicitly reconnect; no new resource request was sent.arget right now; please re-read the screen before operating input field is no longer a search box; nothing was entered or submitted. Please observe again and confirm submissionld or focus changed; input did not continueackground screen and is now on the main screen (it may already be running there, or it does not support running on the background screen). Operate on the main screen instead, or ask the user to close the app on the main screen and open it again.d this time. Read the background screen again and operate on the new UI. screen, but the app UI did not appear within 4 seconds. Read the background screen again to confirm, or open it once more.l compatibility mode. Clean up and close the channel first, then explicitly reconnect.s sent; you can reselect based on the new screen and retryes manual input by the usercreen tree connection cleanup was not confirmed; cleanup will be retried automatically next time the background screen is read. Do not automatically repeat the previous actionecuted this time. Check the new screen before selecting.n is retained and not yet released; the user can take over on the main screen.upport the required independent-focus virtual display; the main screen was not used instead.input interface is available on this system; cannot tap or enter textendpoint does not support landscape viewport. Update or reconnect and retry; the app was not opened.nput field content does not match expectationsut or submission did not continue. Please check the new screen.s foreground task does not belong to the target app; no further actions were taken.mplete receipt for background screen resource releaserget requires rechecking the original authorization; nothing was executed this time.y has changed; further actions stopped. Reopen the app or end the task first; do not auto-repeat the previous input or action.rationline was reached before further actionsound channel did not return the target verification result, so this action cannot be confirmed. Update and reconnect, then observe; do not auto-repeat the action.eep the original task and try cleanup; do not resend the action.t service is unavailablenfirm the target app identity; further actions stopped. Reopen the app or end the task first; verify whether the previous action completed and do not retry automatically.rget app identity verification. Update and reconnect; no new launch request was sent.h box; no keyboard submit was sentces are in use or being cleaned up. Wait for the original task to finish before starting.h the expected resulteyboard submit on the original input field, but the system did not confirmhed; further actions stopped. Earlier actions may have partially taken effect—verify first and do not retry automatically.rization was revokedeld accepted the text request, but tree connection cleanup is unconfirmed. Cleanup will retry automatically on the next background screen read; do not auto-repeat input or submit.ee THIRD_PARTY_NOTICES.md.
 package io.github.ccch1mneyyy.dsh_app.phone.background
+
+import io.github.ccch1mneyyy.dsh_app.BuildConfig
 
 import android.os.Bundle
 import android.os.Parcel
@@ -19,7 +19,7 @@ object Proto {
     const val OP_REPLAY_NAVIGATION = "replayNavigation"
     const val NAVIGATION = "navigation"
     // A running service whose revision differs is refused at connect and replaced (see the starters).
-    const val REVISION = "dsh-vdisplay-10"
+    const val REVISION = "dsh-vdisplay-12"
 
     // request keys
     const val OP = "op"
@@ -55,6 +55,14 @@ object Proto {
     const val EXPECT_MATCH_COUNT = "expectMatchCount"
     const val EXPECT_CAPTURE_COMPLETE = "expectCaptureComplete"
     const val EXPECT_LABEL_HASH = "expectLabelHash"
+    /** OP_OBSERVE only: match this native reference on the same read, without input authorization. */
+    const val OBSERVE_TARGET_VERSION = "observeTargetVersion"
+    const val OBSERVE_TARGET_RESULT = "observeTargetResult"
+    const val OBSERVE_TARGET_INDEX = "observeTargetIndex"
+    const val OBSERVE_TARGET_COUNT = "observeTargetCount"
+    const val OBSERVE_TARGET_INCOMPLETE = "observeTargetIncomplete"
+    const val OBSERVE_TARGET_PREVIOUS_COUNT = "observeTargetPreviousCount"
+    const val OBSERVE_TARGET_REPLACED_LABEL = "observeTargetReplacedLabel"
     const val DISPATCH_SELECTOR = "dispatchSelector"
     const val DISPATCH_TARGET_AUTHORIZATION = "dispatchTargetAuthorization"
     /** The peer has selected this current target but has not dispatched any input. */
@@ -63,6 +71,7 @@ object Proto {
     const val DISPATCH_TARGET_FACTS = "dispatchTargetFacts"
     const val DISPATCH_TARGET_CANDIDATES = "dispatchTargetCandidates"
     const val DISPATCH_TARGET_AMBIGUOUS = "dispatchTargetAmbiguous"
+    const val DISPATCH_TARGET_MISSING = "dispatchTargetMissing"
     const val TEXT = "text"
     const val SUBMIT = "submit"
     /** `text` only: submit consent depended on this same field remaining search. */
@@ -172,6 +181,8 @@ object Proto {
     const val RELEASE_RECEIPT = "releaseReceipt"
     const val TASK_SCOPE_EMPTY = "taskScopeEmpty"
     const val OP_RELEASE = "release"
+    const val OP_HANDOFF_TO_MAIN = "handoffToMain"
+    const val HANDOFF_STATE = "handoffState"
     const val OP_DESTROY = "destroy"
     const val OP_COLLECT_SYSTEM_IME = "collectSystemIme"
     const val IME_PID = "imePid"
@@ -180,7 +191,7 @@ object Proto {
     /** 自动恢复无障碍: grants [APP_PACKAGE] WRITE_SECURE_SETTINGS in [USER]; nothing else is grantable. */
     const val OP_GRANT_SECURE_SETTINGS = "grantSecureSettings"
     const val USER = "user"
-    const val APP_PACKAGE = "io.github.ccch1mneyyy.dsh_app"
+    const val APP_PACKAGE = BuildConfig.APPLICATION_ID
 
     const val INJECT_OK = "injectOk"
     /** Gate only, with INJECT_OK false: the failing injection's [ERROR] code. Older cores omit it. */
@@ -254,7 +265,7 @@ object Reasons {
         if (code == "targetMatchRefused" && !textAccepted && actionAttempted == false && detail != null) return detail
         if (textAccepted) {
             // l10n:keep agent input receipt
-            if (code == "treeCleanupPending") return "输入框已接受文字请求，但树连接清理未确认。请先结束任务或重试清理，不要自动重复输入或提交。"
+            if (code == "treeCleanupPending") return "输入框已接受文字请求，但树连接清理未确认。下次读取后台屏时会自动重试清理，不要自动重复输入或提交。"
             val after = when (code) {
                 // l10n:keep agent input receipt
                 "textTargetChanged", "preparedFocusChanged" -> "随后输入框或焦点发生变化"
@@ -317,6 +328,8 @@ object Reasons {
         // l10n:keep privileged protocol
         "displayUnsupported" -> "此系统不支持所需的独立焦点虚拟屏，未改用主屏"
         // l10n:keep privileged protocol
+        "taskScreenRetained" -> "后台屏已保留，尚未释放；用户可以在主屏接手。"
+        // l10n:keep privileged protocol
         "displayReleaseFailed" -> "未收到后台屏资源释放的完整回执"
         // l10n:keep privileged protocol
         "displayMissing" -> "本次任务还没有后台屏，请先启动目标应用"
@@ -351,7 +364,7 @@ object Reasons {
         // l10n:keep privileged protocol
         "textConnectionUnavailable" -> "后台屏文字输入服务不可用"
         // l10n:keep privileged protocol
-        "treeCleanupPending" -> "后台屏树连接清理未确认，请先结束任务或重试清理；不要自动重复刚才动作"
+        "treeCleanupPending" -> "后台屏树连接清理未确认，下次读取后台屏时会自动重试清理；不要自动重复刚才动作"
         // l10n:keep privileged protocol
         "preparedFocusChanged" -> "焦点已变，没有继续输入或提交；请核对新屏幕。"
         // l10n:keep privileged protocol

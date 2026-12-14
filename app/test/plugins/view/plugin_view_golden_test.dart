@@ -56,7 +56,7 @@ class _RefreshKey extends StatelessWidget {
   );
 }
 
-ToolChatItem pluginTool(String id, Object? view, {String city = '东京', String result = '{"ok":true}'}) =>
+ToolChatItem pluginTool(String id, Object? view, {String city = 'Tokyo', String result = '{"ok":true}'}) =>
     tool(id, 'weather', {'city': city, 'days': 3}, result: result, meta: {'dsh-go/view': view, 'other': 1});
 
 /// Tool rows the way the chat lays them out (StreamRow insets).
@@ -69,32 +69,32 @@ final _sheets = <String, (double, List<Widget> Function())>{
   'blocks': (
     1720,
     () => [
-      framed('日程助手', listView, icon: 'calendar'),
-      framed('用量', keyValueView, icon: 'wallet'),
-      framed('同步', progressView, icon: 'refresh'),
-      framed('账单', tableView),
-      framed('订阅', actionsView, icon: 'wallet'),
-      framed('相册', imageView, icon: 'image'),
+      framed('Schedule assistant', listView, icon: 'calendar'),
+      framed('Usage', keyValueView, icon: 'wallet'),
+      framed('Sync', progressView, icon: 'refresh'),
+      framed('Bill', tableView),
+      framed('Subscription', actionsView, icon: 'wallet'),
+      framed('Album', imageView, icon: 'image'),
     ],
   ),
   'panel': (
     1420,
     () => [
-      framed('用量', usagePanel, data: usageData, icon: 'chart', trailing: const _RefreshKey()),
-      framed('报表', choiceView, data: {'range': '30d'}, icon: 'chart'),
-      framed('日历', textView, icon: 'calendar'),
+      framed('Usage', usagePanel, data: usageData, icon: 'chart', trailing: const _RefreshKey()),
+      framed('Report', choiceView, data: {'range': '30d'}, icon: 'chart'),
+      framed('Calendar', textView, icon: 'calendar'),
     ],
   ),
   'states': (
     1380,
     () => [
-      framed('部分有误', partlyBroken, data: const {}),
-      framed('用量', usagePanel, data: const {}, icon: 'chart'),
+      framed('Some errors', partlyBroken, data: const {}),
+      framed('Usage', usagePanel, data: const {}, icon: 'chart'),
       // Read-only (no invoke channel): no buttons, options ticked only.
-      framed('报表', choiceView, data: {'range': '7d'}, interactive: false),
-      framed('坏掉的插件', {'type': 'gauge'}),
+      framed('Report', choiceView, data: {'range': '7d'}, interactive: false),
+      framed('Broken plugin', {'type': 'gauge'}),
       PluginFrame(
-        pluginName: '状态条',
+        pluginName: 'Status bar',
         surface: false,
         child: PluginView(view: usagePanel, data: usageData, budget: PluginViewBudget.strip),
       ),

@@ -1,5 +1,5 @@
-// dsh/companion_voice matches Android's system voice channel. 未在真机核实。
-// Core Speech Kit API 11+, offline zh-CN; no microphone or background permission.
+// dsh/companion_voice: matches Android's system voice channel (Core Speech Kit
+// API 11+, offline zh-CN; no mic/background permission; HMS stub-compiled).
 import UIAbility from '@ohos.app.ability.UIAbility';
 import type { textToSpeech } from '@kit.CoreSpeechKit';
 import {
@@ -85,7 +85,7 @@ export default class CompanionVoicePlugin implements FlutterPlugin, AbilityAware
     this.handle(call, binding).then((value: Any): void => {
       try { result.success(value); } catch (_) {}
     }, (_error: Error): void => {
-      try { result.error('speech-output', '系统朗读尚未停止，请重试或重新打开应用。', null); } catch (_) {}
+      try { result.error('speech-output', 'System read-aloud hasn't stopped; retry or reopen the app.', null); } catch (_) {}
     });
   }
 

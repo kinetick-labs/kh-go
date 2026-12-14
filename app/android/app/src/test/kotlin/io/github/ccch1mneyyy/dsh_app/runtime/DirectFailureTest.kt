@@ -44,7 +44,7 @@ class DirectFailureTest {
     }
 
     @Test fun aSeccompKillOfDirectBeforeReadyGoesBackToProot() {
-        // x86_64 emulator, 0.9.9 RC: SIGSYS for __NR_access, no output, "DSH exited with code 159".
+        // x86_64 emulator, 0.9.9 RC: SIGSYS for __NR_access, no output, "KH Go exited with code 159".
         val killed = classify(emptyList(), code = CrashClassifier.SIGSYS_EXIT)
         assertEquals(159, CrashClassifier.SIGSYS_EXIT)
         assertEquals(FailureKind.LAUNCH_FAILED, killed.kind)

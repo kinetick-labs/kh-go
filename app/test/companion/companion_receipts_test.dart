@@ -23,7 +23,7 @@ void main() {
     });
     expect(
       parseCompanionReceipts(
-        receiptSpokenExample.replaceFirst('等电脑开了', '请电脑现在处理').replaceFirst('今晚八点前，', '').replaceFirst('我先去吃饭', '我离开就停'),
+        receiptSpokenExample.replaceFirst('Wait until the computer is on', 'Please have the computer process it now').replaceFirst('Before eight tonight,', '').replaceFirst('I’ll go eat first', 'Stop when I leave'),
       ),
       {
         'kind': 'host.receipts_to_sheet',
@@ -48,12 +48,12 @@ void main() {
   }
 
   for (final text in [
-    receiptSpokenExample.replaceFirst('这四张票', '这五张票'),
-    receiptSpokenExample.replaceFirst('今晚八点', '八点'),
-    receiptSpokenExample.replaceFirst('新建', '覆盖'),
+    receiptSpokenExample.replaceFirst('These four tickets', 'These five tickets'),
+    receiptSpokenExample.replaceFirst('eight tonight', 'eight'),
+    receiptSpokenExample.replaceFirst('New', 'Overwrite'),
     receiptSpokenExample.replaceFirst('差旅小表.xlsx', '../差旅小表.xlsx'),
-    receiptSpokenExample.replaceFirst('我先去吃饭。', ''),
-    receiptSpokenExample.replaceFirst('我先去吃饭', '我先去吃饭，我离开就停'),
+    receiptSpokenExample.replaceFirst('I’ll go eat first.', ''),
+    receiptSpokenExample.replaceFirst('I’ll go eat first', 'I’ll go eat first; stop when I leave'),
   ]) {
     test('J unresolved count overwrite deadline or exit terms ask before any file binding: $text', () {
       expect(parseCompanionReceipts(text)!['operation'], 'clarify');
@@ -61,9 +61,9 @@ void main() {
   }
 
   test('J explicit cancellation has a finite whole-sentence boundary', () {
-    expect(parseCompanionReceipts('取消整理票据。'), {'kind': 'host.receipts_to_sheet', 'operation': 'cancel'});
-    expect(parseCompanionReceipts('“取消整理票据”'), isNull);
-    expect(parseCompanionReceipts('不是要取消整理票据'), isNull);
+    expect(parseCompanionReceipts('Cancel organizing receipts.'), {'kind': 'host.receipts_to_sheet', 'operation': 'cancel'});
+    expect(parseCompanionReceipts('‘Cancel organizing receipts’'), isNull);
+    expect(parseCompanionReceipts('It’s not that I want to cancel organizing receipts'), isNull);
   });
 
   test('J source time fixes tonight before a later retry and never becomes a five-minute deadline', () async {

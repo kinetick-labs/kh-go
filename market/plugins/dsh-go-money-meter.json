@@ -1,0 +1,24 @@
+{
+  "name": "dsh-go-money-meter",
+  "version": "0.1.0",
+  "title": {
+    "zh": "Balance · Unit Price",
+    "en": "Balance & price"
+  },
+  "summary": {
+    "zh": "Above the input box, view the DeepSeek balance, current model unit price (peak/off-peak), and estimated spend for today/this month; no token counting.",
+    "en": "DeepSeek balance, current peak/off-peak token prices and estimated today/month spend — money only, no token statistics"
+  },
+  "category": "usage",
+  "tags": [
+    "quota",
+    "android"
+  ],
+  "keywords": [
+    "DeepSeek Balance",
+    "Peak/Off-Peak Unit Price",
+    "Cost"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/FL1213/dsh-go-money-meter"
+}

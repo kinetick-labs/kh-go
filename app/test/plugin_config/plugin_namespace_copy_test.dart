@@ -9,8 +9,8 @@ import 'package:dsh_app/ui/engine_settings/schema_fields.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  setUp(() => AppLocale.use(AppLocale.zhCN));
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  setUp(() => AppLocale.use(AppLocale.en));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   const fixtures = <String, String>{
     'dsh-context': 'schemas/dsh-context-0.78.2.json',
@@ -26,18 +26,18 @@ void main() {
 
   test('Chinese copy is reached by published bundle row IDs', () {
     expect(pluginNamespaceCopyZh, hasLength(10));
-    expect(copyOf('imagegen', ['promptModel']).label, '对话模型');
-    expect(copyOf('mobile-access', ['listenPort']).label, '监听端口');
-    expect(copyOf('univer', ['gatewayPort']).label, '协作网关端口');
+    expect(copyOf('imagegen', ['promptModel']).label, 'Chat model');
+    expect(copyOf('mobile-access', ['listenPort']).label, 'Listen port');
+    expect(copyOf('univer', ['gatewayPort']).label, 'Collaboration gateway port');
     expect(
       copyOf('furongjun1999-dsh-memory', [
         'memory',
         'contextWindow',
         'turns',
       ]).label,
-      '窗口保留记录数',
+      'Records kept per window',
     );
-    expect(namespaceTitles['dsh-context'], '上下文管理');
+    expect(namespaceTitles['dsh-context'], 'Context management');
     expect(namespaceCopy['@dickpy/dsh-imagegen'], isNull);
   });
 
@@ -71,16 +71,16 @@ void main() {
     });
   }
 
-  test('a title never names 毫秒 for a field typed in seconds', () {
-    // `*Ms` numbers are stored in ms but shown as durations and typed in 秒
-    // (unitFor). 「（毫秒）」 in the title would turn a typed 120000 into 33 hours.
+  test('a title never names milliseconds for a field typed in seconds', () {
+    // `*Ms` numbers are stored in ms but shown as durations and typed in seconds
+    // (unitFor). "(milliseconds)" in the title would turn a typed 120000 into 33 hours.
     final number = SchemaNode.fromJson({'type': 'number'});
     for (final MapEntry(key: ns, value: fields) in pluginNamespaceCopyZh.entries) {
       for (final MapEntry(key: path, value: copy) in fields.entries) {
         final unit = unitFor(path.split('.').last, number);
         if (unit != FieldUnit.milliseconds) continue;
-        expect(editUnitLabel(unit), '秒');
-        expect(copy.label, isNot(contains('毫秒')), reason: '$ns.$path');
+        expect(editUnitLabel(unit), 'Seconds');
+        expect(copy.label, isNot(contains('ms')), reason: '$ns.$path');
       }
     }
   });

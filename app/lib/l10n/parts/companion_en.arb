@@ -90,6 +90,10 @@
   "companionLogScreenTag": "On screen",
   "companionLogExpand": "Expand the log",
   "companionLogCollapse": "Back to the room",
+  "companionLogHalf": "Half-screen log",
+  "companionOrbFrameHint": "Drag to move her, pinch to resize",
+  "companionOrbFrameReset": "Reset",
+  "companionOrbFrameDone": "Done",
   "companionMenuHistory": "View chat history",
   "companionMenuRestart": "Start over",
   "companionMenuRestartHint": "Begin a new conversation",
@@ -118,6 +122,46 @@
   "companionGreetLate": "Still up this late?",
   "companionGreetLong": "It's been a while! I thought you'd forgotten me.",
   "companionGreetBack": "Hm? Back again.",
+  "companionGreetEasterEgg": "I heard ten knocks over on the About page... did you find the hidden pass?",
+  "companionGreetStargazer": "Whoa, I saw the star you lit for KH Go! With your light ahead, the deep sea isn't dark at all.",
+  "companionGreetWorkshopLikes": "Good news! Your Workshop creations have reached {total} likes — people really love them.",
+  "@companionGreetWorkshopLikes": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "companionGreetWorkshopLikesWork": "Good news! Your “{title}” has reached {total} likes — people really love it.",
+  "@companionGreetWorkshopLikesWork": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "companionGreetWorkshopDownloads": "Whoa, your Workshop creations have been installed {total} times already!",
+  "@companionGreetWorkshopDownloads": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "companionGreetWorkshopDownloadsWork": "Whoa, your “{title}” has been installed {total} times already!",
+  "@companionGreetWorkshopDownloadsWork": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "companionWake": "Mm... I wasn't asleep. Just resting my eyes.",
   "companionPat1": "Hehe... you can keep going a little longer.",
   "companionPat2": "Mmm, that's nice.",
@@ -174,7 +218,7 @@
   "companionMemoryEmpty": "Nothing saved yet",
   "companionMemoryEmptyHint": "She picks things up as you chat—or jot down anything you want her to remember.",
   "companionMemoryUnsupported": "This host can't keep her memories yet",
-  "companionMemoryUnsupportedHint": "Unavailable over DSH Remote relay, or this host’s dsh-go bridge needs an update.",
+  "companionMemoryUnsupportedHint": "Unavailable over KH Go Remote relay, or this host’s dsh-go bridge needs an update.",
   "companionMemoryLoadFailed": "Couldn't load",
   "companionMemoryRetry": "Retry",
   "companionMemoryConflict": "It was just changed elsewhere, so it's been refreshed",
@@ -196,9 +240,9 @@
   "companionModeLight": "Light",
   "companionModeLightHint": "Chat only. The phone talks to the model; no engine",
   "companionModeFull": "Full",
-  "companionModeFullHint": "DSH on the host, with tools and phone control",
+  "companionModeFullHint": "KH Go on the host, with tools and phone control",
   "companionModelTitle": "Her model",
-  "companionModelFullHint": "Her conversation's model; her screen remarks and memory use it too",
+  "companionModelFullHint": "Screen remarks and memory use it too",
   "companionModelFlash": "DeepSeek Flash",
   "companionModelFlashHint": "Fast and cheap",
   "companionModelPro": "DeepSeek V4 Pro",
@@ -658,7 +702,7 @@
   "companionMapChoiceWaiting": "The app chooser opened; not sure which map got the address yet.",
   "companionMapWaiting": "The map has not opened this time. The address is saved.",
   "companionMapQueued": "The address is saved. The map has not opened yet.",
-  "companionMapSyntax": "Give one full address, e.g. 在地图打开「文华路 18 号东门」 (pick one if there are several).",
+  "companionMapSyntax": "Give one full address, e.g. open “East Gate, 18 Wenhua Road” on the map (pick one if there are several).",
   "companionMapWhich": "Which address? Pick it in Errands.",
   "companionMapNoTarget": "No map was selected, so nothing has opened.",
   "companionMapSaveFailed": "I could not confirm whether the map opened. I will not retry automatically.",
@@ -1359,5 +1403,122 @@
   "companionBackdropDim": "Backdrop scrim",
   "companionBackdropImageFailed": "Couldn’t load that image. Try another file.",
   "companionAppearanceReset": "Reset defaults",
-  "companionSpeechPullHint": "Pull down for history"
+  "companionSpeechPullHint": "Pull down for history",
+  "companionBindSessionTitle": "Bind existing chat",
+  "companionBindSessionHint": "Switch back to an earlier companion chat on this host",
+  "companionBindSessionSheetHint": "Shows earlier companion chats on this host, including archived ones.",
+  "companionBindSessionDisconnected": "Not connected to a host right now. Connect first to pick a chat.",
+  "companionBindSessionLoading": "Looking for companion chats…",
+  "companionBindSessionEmpty": "No other companion chats are available to bind on this host.",
+  "companionBindSessionLoadFailed": "Couldn’t load the host’s chats right now. Try again later.",
+  "companionBindSessionCurrent": "Current",
+  "companionBindSessionArchived": "Archived",
+  "companionBindSessionConfirmTitle": "Bind this chat?",
+  "companionBindSessionConfirmBody": "Her room will switch to “{title}” and archive the current room chat on the host. If you asked her to forget something earlier, anything already written in the older chat stays there.",
+  "@companionBindSessionConfirmBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "companionBindSessionConfirmAction": "Bind",
+  "companionBindSessionDone": "Switched back to that chat.",
+  "companionBindSessionUnsupported": "This host engine is too old to rebind an existing chat. Update the host first.",
+  "companionBindSessionInUse": "That chat is already bound to another companion.",
+  "companionBindSessionFailed": "Couldn’t bind that chat. Try again later.",
+  "@companionInputHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@companionCreditAuthor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@companionFailedBody": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@companionGreetFirst": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@companionMemoryScope": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "@companionVoicePreviewFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@companionRenamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@companionVoiceKeyWhere": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "@companionCloneReady": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "@companionCloneSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@companionFailedMocVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "@companionAdaptDoneNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "@companionAdaptFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }

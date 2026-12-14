@@ -1,0 +1,24 @@
+{
+  "name": "dsh-root-bridge",
+  "version": "0.1.1",
+  "title": {
+    "zh": "Real Root Command Bridge",
+    "en": "Real root bridge"
+  },
+  "summary": {
+    "zh": "Execute commands as real root on the Android phone's system side, bypassing the fake root of the proot container; requires the KernelSU module of the same name.",
+    "en": "Run commands as real root on the Android side, outside the proot container. Requires the companion KernelSU module."
+  },
+  "category": "tools",
+  "tags": [
+    "android",
+    "dev"
+  ],
+  "keywords": [
+    "Root",
+    "KernelSU",
+    "System Commands"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/4344734/dsh-root-bridge"
+}

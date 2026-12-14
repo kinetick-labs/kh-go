@@ -79,7 +79,7 @@ test('callback, promise, named ESM and synchronous links fail without altering s
     import { tmpdir } from 'node:os';
     import { join } from 'node:path';
     const dir = fs.mkdtempSync(join(tmpdir(), 'ohos-sim-link-'));
-    const src = join(dir, '中文源'); const dst = join(dir, '目标');
+    const src = join(dir, 'Chinese source'); const dst = join(dir, 'Target');
     fs.writeFileSync(src, 'retained'); const codes = [];
     try {
       codes.push(await new Promise((resolve) => fs.link(src, dst, (e) => resolve(e.code))));
@@ -115,7 +115,7 @@ test('invalid whitelist rejects startup rather than weakening the constraint', (
 
 test('an exact whitelisted addon reaches the real loader', () => {
   const dir = mkdtempSync(join(tmpdir(), 'ohos-addon-'));
-  const addon = join(dir, '中文.node');
+  const addon = join(dir, 'Chinese.node');
   writeFileSync(addon, 'not an ELF library');
   try {
     const child = run(`let code; try { process.dlopen({ exports: {} }, ${JSON.stringify(addon)}); }

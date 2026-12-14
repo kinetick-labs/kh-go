@@ -2,14 +2,18 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dsh_app/remote/secret_store.dart';
 import 'package:dsh_app/state/connection_state.dart';
 import 'package:dsh_app/state/hosts_state.dart';
+import 'package:dsh_app/state/market_stats.dart';
 import 'package:dsh_app/state/plugins_state.dart';
 import 'package:dsh_app/state/read_list_identity.dart';
 import 'package:dsh_app/ui/plugins/market_disclaimer.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 /// `PluginsApi` is an extension on [DshClient], so fakes sit one level down:
 /// a [DshCarrier] answering `pluginManager/*` from [handlers] and a mux link
@@ -112,7 +116,7 @@ class FakeMuxLink implements DshMuxLink {
   Future<void> close(int code, String reason) async {}
 }
 
-HostConnection fakeHost(DshClient client, {HostKind kind = HostKind.local, String label = '本机'}) => HostConnection(
+HostConnection fakeHost(DshClient client, {HostKind kind = HostKind.local, String label = 'Local'}) => HostConnection(
   client: client,
   label: label,
   isLocal: kind == HostKind.local,
@@ -139,8 +143,13 @@ class _SelectedHost extends ActiveHostController {
 List<Override> pluginOverrides(
   HostConnection? host, {
   Map<String, Object?>? index,
+  MarketIndexFetcher? fetchIndex,
   OfficialMarketFetcher? official,
   NpmIntegrityReader? npmIntegrity,
+  MarketStatsSnapshot? marketStats,
+  Future<MarketStatsSnapshot> Function()? fetchMarketStats,
+  SecretStore? voterStore,
+  http.Client? marketApiHttp,
   bool safeMode = false,
   bool selectHost = true,
   bool bypassMarketDisclaimer = true,
@@ -152,9 +161,20 @@ List<Override> pluginOverrides(
   readListIdentityProvider.overrideWithValue(null),
   localSafeModeProvider.overrideWithValue(safeMode),
   if (bypassMarketDisclaimer) marketDisclaimerProvider.overrideWithBuild((ref, notifier) => true),
-  marketIndexFetcherProvider.overrideWithValue((url) async => parseMarketIndex(index ?? sampleIndex, url)),
+  marketIndexFetcherProvider.overrideWithValue(
+    fetchIndex ?? (url) async => parseMarketIndex(index ?? sampleIndex, url),
+  ),
   officialMarketFetcherProvider.overrideWithValue(official ?? () async => emptyOfficialMarket),
   npmIntegrityProvider.overrideWithValue(npmIntegrity ?? (_, _) async => null),
+  if (fetchMarketStats != null)
+    marketStatsFetcherProvider.overrideWithValue(fetchMarketStats)
+  else
+    marketStatsProvider.overrideWithValue(AsyncData(marketStats ?? MarketStatsSnapshot.empty)),
+  marketVoterIdentityStoreProvider.overrideWithValue(voterStore ?? MemorySecretStore()),
+  marketApiHttpClientProvider.overrideWithValue(
+    marketApiHttp ??
+        MockClient((request) async => http.Response('{"error":"offline"}', 503)),
+  ),
 ];
 
 /// The official market before anything is published (index.json is a 404).
@@ -164,7 +184,7 @@ final emptyOfficialMarket = MarketCatalog(
 
 /// The official fixtures (`fixtures/official-index.json` and
 /// `fixtures/dsh-go.json`), written to the contract in
-/// docs/design/plugin-market.md §3.
+/// docs/design/plugin-seams.md.
 Map<String, Object?> officialIndexJson() =>
     jsonDecode(File('test/plugins/fixtures/official-index.json').readAsStringSync()) as Map<String, Object?>;
 Map<String, Object?> officialSidecarJson() =>
@@ -178,7 +198,7 @@ MarketCatalog officialFixtureMarket({Map<String, Object?>? index, Map<String, Ob
 
 Map<String, Object?> ok(Object? value) => {'ok': true, 'value': value};
 
-// ── Sample data (shapes from DSH 0.2.1-rc.2 and dshfind) ────────────────────
+// ── Sample data (shapes from KH Go 0.2.1-rc.2 and dshfind) ────────────────────
 
 Map<String, Object?> bundleJson(
   String name, {
@@ -222,7 +242,7 @@ final sampleBundles = <Object?>[
     availability: 'installation',
     readOnlyReason: 'management-required',
   ),
-  bundleJson('dsh-approval-gate', version: '0.3.0', description: '危险命令二次确认'),
+  bundleJson('dsh-approval-gate', version: '0.3.0', description: 'Dangerous command confirmation'),
   bundleJson('broken-thing', version: null, error: {'code': 'not-bundle'}, removable: true),
   bundleJson(
     '@deepseek-ai/dsh-experimental-session-search',
@@ -233,8 +253,8 @@ final sampleBundles = <Object?>[
     enabled: false,
     removable: false,
     availability: 'installation',
-    title: {'en': 'Session search', 'zh': '会话搜索'},
-    description: {'en': 'Search earlier sessions', 'zh': '为智能体提供搜索历史会话的工具。'},
+    title: {'en': 'Session search', 'zh': 'Session search'},
+    description: {'en': 'Search earlier sessions', 'zh': 'Provides agents with a tool to search past sessions.'},
   ),
 ];
 
@@ -246,22 +266,22 @@ Map<String, Object?> _version(String version, {int ts = 1789469760}) => {
 
 final sampleIndex = <String, Object?>{
   'format': 1,
-  'title': {'en': 'dshfind · DSH Plugin Directory', 'zh': 'dshfind · DSH 插件目录'},
+  'title': {'en': 'dshfind · KH Go Plugin Directory', 'zh': 'dshfind · KH Go plugin catalog'},
   'metadata': {
     'categories': {
       'agent': {
-        'title': {'en': 'Agent Boosters', 'zh': 'Agent 增强'},
+        'title': {'en': 'Agent Boosters', 'zh': 'Agent enhancements'},
       },
       'tools': {
-        'title': {'en': 'Tools & Integrations', 'zh': '工具集成'},
+        'title': {'en': 'Tools & Integrations', 'zh': 'Tool integration'},
       },
       'skin': {
-        'title': {'en': 'Skins & Themes', 'zh': '皮肤主题'},
+        'title': {'en': 'Skins & Themes', 'zh': 'Skins and themes'},
       },
     },
     'labels': {
       'featured': {
-        'title': {'en': "Editor's pick", 'zh': '编辑推荐'},
+        'title': {'en': "Editor's pick", 'zh': 'Editor’s picks'},
       },
     },
     'sortKeys': {
@@ -275,7 +295,7 @@ final sampleIndex = <String, Object?>{
     {
       'name': 'novel-writer',
       'title': 'novel-writer',
-      'description': '小说创作模式：一个统筹队长统领全局，5 个专职子代理协同写作。',
+      'description': 'Novel writing mode: one coordinating lead oversees everything while 5 dedicated sub-agents write together.',
       'author': 'sailoumili',
       'homepage': 'https://dshfind.com/en/plugins/sailoumili/novel-writer',
       'repository': {'url': 'https://github.com/sailoumili/novel-writer'},
@@ -293,14 +313,14 @@ final sampleIndex = <String, Object?>{
       'author': 'gatekeeper',
       'metadata': {
         'category': 'tools',
-        'keywords': ['审批', 'safety'],
+        'keywords': ['Approval', 'safety'],
       },
       'versions': [_version('0.4.0'), _version('0.3.0')],
     },
     {
       'name': 'dsh-pink-skin',
       'title': 'Pink Skin',
-      'description': '粉色主题皮肤',
+      'description': 'Pink theme skin',
       'author': 'artist',
       'metadata': {'category': 'skin'},
       'versions': [_version('2.0.0')],
@@ -308,7 +328,7 @@ final sampleIndex = <String, Object?>{
     {
       'name': 'dsh-memory-lite',
       'title': 'Memory Lite',
-      'description': '轻量记忆插件',
+      'description': 'Lightweight memory plugin',
       'author': 'mem',
       'versions': [_version('0.1.0')],
     },

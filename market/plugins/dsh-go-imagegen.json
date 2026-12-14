@@ -1,0 +1,25 @@
+{
+  "name": "dsh-go-imagegen",
+  "version": "0.7.0",
+  "title": {
+    "zh": "Image generation",
+    "en": "Image generation"
+  },
+  "summary": {
+    "zh": "Images, edits, videos and speech inside the conversation: generate_image / generate_video / generate_audio tools, a composer action and native panels. It pools host-configured providers — built in for Volcengine Ark Seedream and Alibaba Qwen/Wanx, plus any OpenAI-compatible gateway or local SD/ComfyUI, with keyless Pollinations as fallback — and folds bridge channels such as WorkBuddy and Trae into its own tools with direct gateway calls, not through the bridge plugins' tools. Supports text-to-image, editing from one or several reference images, text/image-to-video, first/last frame control, reference images/videos/audios for video, and settings model aliases. Video tasks live in a local ledger: interrupted tasks resume by task_id without resubmitting, and WorkBuddy calls report actual credits used. Media lands in outDir (default generated-images under the user home) before being attached, watermark-free by default, with per-provider probes and one-click tests.",
+    "en": "Images, edits, videos and speech inside the conversation: generate_image / generate_video / generate_audio tools, a composer action and native panels. It pools host-configured providers — built in for Volcengine Ark Seedream and Alibaba Qwen/Wanx, plus any OpenAI-compatible gateway or local SD/ComfyUI, with keyless Pollinations as fallback — and folds bridge channels such as WorkBuddy and Trae into its own tools with direct gateway calls, not through the bridge plugins' tools. Supports text-to-image, editing from one or several reference images, text/image-to-video, first/last frame control, reference images/videos/audios for video, and settings model aliases. Video tasks live in a local ledger: interrupted tasks resume by task_id without resubmitting, and WorkBuddy calls report actual credits used. Media lands in outDir (default generated-images under the user home) before being attached, watermark-free by default, with per-provider probes and one-click tests."
+  },
+  "category": "media",
+  "tags": [
+    "image",
+    "android"
+  ],
+  "keywords": [
+    "AI drawing",
+    "Seedream",
+    "Tongyi Wanxiang",
+    "ComfyUI",
+    "SD"
+  ],
+  "screenshots": []
+}

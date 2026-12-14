@@ -93,7 +93,7 @@ enum AccountPhase {
   signingIn,
   signedIn,
 
-  /// The engine has no account service (older DSH).
+  /// The engine has no account service (older KH Go).
   unsupported,
 }
 
@@ -701,11 +701,12 @@ class AccountController extends Notifier<AccountState> {
     _viewGeneration = generation;
     _viewMuxGeneration = _muxGeneration;
     final next = prev.copyWith(links: view.links, connected: true);
+    if (view.credentialsChanged) _statusChanged();
 
     if (view.signedIn) {
       _profileIdentityGeneration = null;
       _set(next.copyWith(phase: AccountPhase.signedIn, clearAttempt: true, clearFailure: true));
-      if (prev.phase != AccountPhase.signedIn) {
+      if (prev.phase != AccountPhase.signedIn && !view.credentialsChanged) {
         _statusChanged();
       }
       // Each accepted account snapshot can be the first frame after a mux
@@ -737,7 +738,7 @@ class AccountController extends Notifier<AccountState> {
           clearProfile: true,
         ),
       );
-      if (prev.phase == AccountPhase.signedIn) _statusChanged();
+      if (prev.phase == AccountPhase.signedIn && !view.credentialsChanged) _statusChanged();
       final url = attempt.authorizeUrl;
       if (own && waiting && url != null && url != run.openedUrl) {
         _armDeadline(run, attempt.expiresAt);
@@ -762,7 +763,7 @@ class AccountController extends Notifier<AccountState> {
       return;
     }
     _set(next.copyWith(phase: AccountPhase.signedOut, clearAttempt: true, clearProfile: true));
-    if (prev.phase == AccountPhase.signedIn) _statusChanged();
+    if (prev.phase == AccountPhase.signedIn && !view.credentialsChanged) _statusChanged();
   }
 
   Future<void> _openBrowser(_Run run, String url) async {
@@ -770,7 +771,7 @@ class AccountController extends Notifier<AccountState> {
     var uri = Uri.tryParse(url);
     if (uri == null) return;
     if (_theme case final theme?) {
-      // As DSH's own client does: Platform renders its login page in the app's palette.
+      // As KH Go's own client does: Platform renders its login page in the app's palette.
       uri = uri.replace(
         queryParameters: {...uri.queryParameters, 'theme': theme == Brightness.dark ? 'dark' : 'light'},
       );
@@ -787,7 +788,7 @@ class AccountController extends Notifier<AccountState> {
 
   Future<void> _afterSignIn(AccountApi api, int generation) async {
     try {
-      // As DSH's own client does: the first account model becomes the default
+      // As KH Go's own client does: the first account model becomes the default
       // when no API key is configured (the Host checks that itself).
       await api.initializeDefaultModel();
     } catch (_) {

@@ -49,10 +49,13 @@ void main() {
             activeConnectionProvider.overrideWith((ref) => ref.watch(switchConnectionProvider)),
             readListIdentityProvider.overrideWithValue(null),
             localSafeModeProvider.overrideWithValue(false),
+            officialMarketFetcherProvider.overrideWithValue(() async => emptyOfficialMarket),
             marketIndexFetcherProvider.overrideWithValue((url) async => parseMarketIndex(sampleIndex, url)),
           ],
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Community catalog'));
       await tester.pumpAndSettle();
       final c = ProviderScope.containerOf(tester.element(find.byType(PluginsScreen)));
       await tester.tap(
@@ -62,13 +65,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, '安装到A'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Install to A'));
       await tester.pumpAndSettle();
       expect(a.argsOf('pluginManager/installBundle'), hasLength(1));
-      expect(find.text('需要运行构建脚本'), findsOneWidget);
-      await tester.ensureVisible(find.text('允许构建脚本并重试'));
+      expect(find.text('Build script must run'), findsOneWidget);
+      await tester.ensureVisible(find.text('Allow the build script and retry'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('允许构建脚本并重试'));
+      await tester.tap(find.text('Allow the build script and retry'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.text('• esbuild'), findsOneWidget);
@@ -98,13 +101,13 @@ void main() {
         await tester.pumpAndSettle();
       }
       await tester.tap(
-        find.widgetWithText(mode == 'cancel' ? TextButton : FilledButton, mode == 'cancel' ? '取消' : '允许并重试'),
+        find.widgetWithText(mode == 'cancel' ? TextButton : FilledButton, mode == 'cancel' ? 'Cancel' : 'Allow and retry'),
       );
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
-      expect(find.text('主机已切换，未执行'), !['same', 'refresh', 'cancel'].contains(mode) ? findsOneWidget : findsNothing);
+      expect(find.text('The host changed; not executed'), !['same', 'refresh', 'cancel'].contains(mode) ? findsOneWidget : findsNothing);
       if (!['same', 'refresh', 'cancel'].contains(mode)) {
-        expect(snackBarOnTop(tester, '主机已切换，未执行'), isTrue, reason: 'never left under the plugin sheet');
+        expect(snackBarOnTop(tester, 'The host changed; not executed'), isTrue, reason: 'never left under the plugin sheet');
       }
       List<Map<String, Object?>> approved(FakePluginCarrier carrier) => [
         for (final args in carrier.argsOf('pluginManager/installBundle'))

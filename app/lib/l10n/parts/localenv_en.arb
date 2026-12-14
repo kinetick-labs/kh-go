@@ -1,15 +1,15 @@
 {
-  "localEnvChooseTitle": "Where should DSH run?",
+  "localEnvChooseTitle": "Where should KH Go run?",
   "localEnvChooseMessage": "You can change this later in Settings",
   "localEnvThisPhoneDetail": "{storage} MB storage · {memory} MB memory",
   "localEnvThisPhoneDetailShort": "{memory} MB memory while running",
   "localEnvLowStorage": "Needs about {needed} MB free",
-  "localEnvRemoteDetail": "Use DSH on your computer or server",
-  "localEnvUnavailable": "DSH can't run on this device yet",
+  "localEnvRemoteDetail": "Use KH Go on your computer or server",
+  "localEnvUnavailable": "KH Go can't run on this device yet",
   "localEnvUnsupported": "Not supported",
   "localEnvRecommended": "Recommended",
   "localEnvInstallTitle": "Install on this phone",
-  "localEnvInstallMessage": "Run DSH right on this phone",
+  "localEnvInstallMessage": "Run KH Go right on this phone",
   "localEnvFactStorage": "About {storage} MB of storage",
   "localEnvFactMemory": "About {memory} MB of memory while running",
   "localEnvUseRemote": "Use a remote host instead",
@@ -21,7 +21,7 @@
   "localEnvUninstallConfirm": "Uninstall",
   "localEnvUninstallFailed": "Couldn’t uninstall. Try again.",
   "localEnvPhoneNeedsRuntime": "Available after installing on this phone",
-  "localEnvSignInNeedsRuntime": "Needs DSH on this phone",
+  "localEnvSignInNeedsRuntime": "Needs KH Go on this phone",
   "localEnvSignInInstallFirst": "Install it to sign in",
   "engineStartReopensApp": "The engine starts once each time the app opens, so starting it again reopens the app.",
   "engineReopenFailed": "The engine needs the app reopened before it can start again. Please reopen it.",
@@ -38,5 +38,50 @@
   "marketInstallRefused": "This engine can't install market plugins",
   "localEnvChooseUseTitle": "How will you use dsh-Go?",
   "localEnvTavernTitle": "Chat with characters",
-  "localEnvTavernDetail": "Bring DeepSeek chats over here too · nothing to install"
+  "localEnvTavernDetail": "Bring DeepSeek chats over here too · nothing to install",
+  "@localEnvThisPhoneDetail": {
+    "placeholders": {
+      "storage": {
+        "type": "int"
+      },
+      "memory": {
+        "type": "int"
+      }
+    }
+  },
+  "@localEnvThisPhoneDetailShort": {
+    "placeholders": {
+      "memory": {
+        "type": "int"
+      }
+    }
+  },
+  "@localEnvLowStorage": {
+    "placeholders": {
+      "needed": {
+        "type": "int"
+      }
+    }
+  },
+  "@localEnvFactStorage": {
+    "placeholders": {
+      "storage": {
+        "type": "int"
+      }
+    }
+  },
+  "@localEnvFactMemory": {
+    "placeholders": {
+      "memory": {
+        "type": "int"
+      }
+    }
+  },
+  "@engineCapShellBuiltin": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

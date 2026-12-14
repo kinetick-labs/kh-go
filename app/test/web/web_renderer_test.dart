@@ -1,7 +1,7 @@
 // A WebView's renderer dying (a crash, or Android killing it in the
 // background) must not take the app with it: every page of the app guards
 // its WebView (WebViewGuard → the islands' platform side), says so in one
-// quiet line and builds a new WebView on 重新打开.
+// quiet line and builds a new WebView on reopen.
 
 // ignore_for_file: depend_on_referenced_packages
 
@@ -32,7 +32,7 @@ Future<void> _pumpPage(WidgetTester tester, {DshWebLink? link, Brightness bright
   usePhoneView(tester);
   await tester.pumpWidget(
     testApp(
-      WebViewPage(url: _url, title: '网页版', dshWeb: true, link: link),
+      WebViewPage(url: _url, title: 'Web version', dshWeb: true, link: link),
       brightness: brightness,
     ),
   );
@@ -67,7 +67,7 @@ void main() {
     expect(_islands.destroyed, [page.webViewIdentifier]);
   });
 
-  testWidgets('a dead renderer leaves one quiet line; 重新打开 is a new WebView', (tester) async {
+  testWidgets('a dead renderer leaves one quiet line; Reopen is a new WebView', (tester) async {
     await _pumpPage(tester);
     final first = _web.controllers.single;
     first.finish();
@@ -77,21 +77,21 @@ void main() {
     _islands.gone();
     await tester.pump();
     await tester.pump();
-    expect(find.text('网页已关闭'), findsOneWidget);
-    expect(find.text('重新打开'), findsOneWidget);
+    expect(find.text('Web page closed'), findsOneWidget);
+    expect(find.text('Reopen'), findsOneWidget);
     // The dead WebView is out of the tree, then destroyed.
     expect(find.byKey(fakeWebViewKey), findsNothing);
     expect(_islands.destroyed, [first.webViewIdentifier]);
     // The way back is still there.
-    expect(find.byWidgetPredicate((w) => w is GlassIconButton && w.tooltip == '返回'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is GlassIconButton && w.tooltip == 'Back'), findsOneWidget);
 
-    await tester.tap(find.text('重新打开'));
+    await tester.tap(find.text('Reopen'));
     await _settle(tester);
     expect(_web.controllers, hasLength(2));
     final second = _web.controllers.last;
     expect(second.loads, [_url]);
     expect(_islands.attached.map((a) => a.id), [first.webViewIdentifier, second.webViewIdentifier]);
-    expect(find.text('网页已关闭'), findsNothing);
+    expect(find.text('Web page closed'), findsNothing);
     expect(find.byKey(fakeWebViewKey), findsOneWidget);
     // Nothing more is asked of the dead one.
     expect(first.loads, hasLength(1));
@@ -106,7 +106,7 @@ void main() {
     await tester.pump();
     // Asked while the page is closed: it waits for the reopened page.
     await link.open(const DshWebTarget(sessionId: 's2'));
-    await tester.tap(find.text('重新打开'));
+    await tester.tap(find.text('Reopen'));
     await _settle(tester);
     final page = _web.controllers.last;
     page.finish();
@@ -124,7 +124,7 @@ void main() {
     _islands.gone();
     await tester.pump();
     await tester.pump();
-    await tester.tap(find.text('重新打开'));
+    await tester.tap(find.text('Reopen'));
     await _settle(tester);
     final second = _web.controllers.last;
     second.finish();
@@ -133,23 +133,23 @@ void main() {
 
     first.fail();
     await tester.pump();
-    expect(find.text('页面没有打开'), findsNothing);
+    expect(find.text('The page did not open'), findsNothing);
     expect(find.byKey(fakeWebViewKey), findsOneWidget);
 
     // Failures of this page still reach its error UI and retry action.
     second.fail();
     await tester.pump();
-    expect(find.text('页面没有打开'), findsOneWidget);
-    await tester.tap(find.text('重试'));
+    expect(find.text('The page did not open'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
     await tester.pump();
     expect(second.loads, [_url, _url]);
     expect(first.loads, [_url]);
     first.start();
     await tester.pump();
-    expect(find.text('页面没有打开'), findsOneWidget);
+    expect(find.text('The page did not open'), findsOneWidget);
     second.start();
     await tester.pump();
-    expect(find.text('页面没有打开'), findsNothing);
+    expect(find.text('The page did not open'), findsNothing);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
   });
 
@@ -161,7 +161,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     await link.open(const DshWebTarget(sessionId: 'pending-session'));
-    await tester.tap(find.text('重新打开'));
+    await tester.tap(find.text('Reopen'));
     await _settle(tester);
     final second = _web.controllers.last;
 
@@ -184,7 +184,7 @@ void main() {
     final first = _web.controllers.single;
     _islands.gone();
     await tester.pump();
-    await tester.tap(find.text('重新打开'));
+    await tester.tap(find.text('Reopen'));
     await _settle(tester);
     final second = _web.controllers.last;
     second.delegate!.onProgress!(30);
@@ -214,8 +214,8 @@ void main() {
     page.fail();
     await _settle(tester);
     expect(page.scripts, isEmpty);
-    expect(find.text('网页已关闭'), findsOneWidget);
-    expect(find.text('重新打开'), findsOneWidget);
+    expect(find.text('Web page closed'), findsOneWidget);
+    expect(find.text('Reopen'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     page.start();
@@ -236,16 +236,16 @@ void main() {
             child: TextButton(
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => WebViewPage(url: _url, title: '网页版', dshWeb: true),
+                  builder: (_) => WebViewPage(url: _url, title: 'Web version', dshWeb: true),
                 ),
               ),
-              child: const Text('打开'),
+              child: const Text('Open'),
             ),
           ),
         ),
       ),
     );
-    await tester.tap(find.text('打开'));
+    await tester.tap(find.text('Open'));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
@@ -254,7 +254,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('打开'), findsOneWidget);
+    expect(find.text('Open'), findsOneWidget);
   });
 
   testWidgets('a light / dark switch reaches the WebView', (tester) async {
@@ -264,7 +264,7 @@ void main() {
       ValueListenableBuilder<ThemeMode>(
         valueListenable: mode,
         builder: (_, m, _) => testApp(
-          WebViewPage(url: _url, title: '网页版', dshWeb: true),
+          WebViewPage(url: _url, title: 'Web version', dshWeb: true),
           brightness: m == ThemeMode.dark ? Brightness.dark : Brightness.light,
         ),
       ),
@@ -289,13 +289,79 @@ void main() {
     _islands.gone();
     await tester.pump();
     await tester.pump();
-    expect(find.text('图表已关闭'), findsOneWidget);
+    expect(find.text('Chart closed'), findsOneWidget);
     expect(find.byKey(fakeWebViewKey), findsNothing);
     expect(_islands.destroyed, [first.webViewIdentifier]);
-    await tester.tap(find.text('重新打开'));
+    await tester.tap(find.text('Reopen'));
     await _settle(tester);
     expect(_web.controllers, hasLength(2));
     expect(_web.controllers.last.calls, contains('loadHtmlString'));
     expect(find.byKey(fakeWebViewKey), findsOneWidget);
+  });
+
+  testWidgets('WebViewPage pauses and resumes its native WebView on hide/show and route cover', (tester) async {
+    usePhoneView(tester);
+    final navigator = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      testApp(
+        Navigator(
+          key: navigator,
+          onGenerateRoute: (_) => MaterialPageRoute<void>(
+            builder: (_) => WebViewPage(url: _url, title: 'Web version', dshWeb: true),
+          ),
+        ),
+      ),
+    );
+    await _settle(tester);
+    final page = _web.controllers.single;
+    final id = page.webViewIdentifier;
+    page.finish();
+    await tester.pump();
+
+    // App background hides and pauses; canonical Flutter lifecycle sequence.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    expect(_islands.paused, [id]);
+    expect(_islands.resumed, isEmpty);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(_islands.resumed, [id]);
+
+    // Pushing a full route covers the WebView and pauses it; popping resumes it.
+    navigator.currentState!.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('cover'))));
+    await tester.pumpAndSettle();
+    expect(_islands.paused, [id, id]);
+    navigator.currentState!.pop();
+    await tester.pumpAndSettle();
+    expect(_islands.resumed, [id, id]);
+  });
+
+  testWidgets('WebViewPage disables live BackdropFilter on seat/side chrome and guards phone CSS re-injection', (
+    tester,
+  ) async {
+    // Seat chrome: dshWeb with phoneLayout == false on phone width.
+    usePhoneView(tester);
+    await tester.pumpWidget(testApp(WebViewPage(url: _url, title: 'Web version', dshWeb: true, phoneLayout: false)));
+    await _settle(tester);
+    expect(find.byType(BackdropFilter), findsNothing);
+
+    // Side chrome: dshWeb with phoneLayout == true on desktop width (>= 1024).
+    tester.view.physicalSize = const Size(1200 * 2, 800 * 2);
+    await tester.pumpWidget(testApp(WebViewPage(url: _url, title: 'Web version', dshWeb: true, phoneLayout: true)));
+    await _settle(tester);
+    expect(find.byType(BackdropFilter), findsNothing);
+
+    // Phone layout script skips reassigning ~365 KB font CSS if #dsh-app-phone already exists.
+    final page = _web.controllers.last;
+    page.finish();
+    await _settle(tester);
+    final phoneCss = page.scripts.where((s) => s.contains("getElementById('dsh-app-phone')"));
+    expect(phoneCss, isNotEmpty);
+    expect(phoneCss.first, contains("if (document.getElementById('dsh-app-phone')) return;"));
   });
 }

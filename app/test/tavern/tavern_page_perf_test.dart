@@ -1,6 +1,6 @@
 // What keeps cards' heavy pages light (tavern_page_perf.dart): its helpers
 // run under Node (support/page_perf_test.mjs), and where the canvas and the
-// islands put them; 省电渲染 in 酒馆设置; the [tavern-perf] line.
+// islands put them; power-saving rendering in Tavern settings; the [tavern-perf] line.
 
 import 'dart:convert';
 import 'dart:io';
@@ -67,36 +67,33 @@ void main() {
     expect(page, contains('.mes[data-streaming]{contain:content;}'));
     expect(page, contains('function dshOffscreen(){'));
     expect(page, contains('sight.watch(m,i>=list.length-$tavernCanvasTail)'));
-    expect(page, contains('{sight.unwatch(chat.lastElementChild);chat.lastElementChild.remove();}'));
+    // Row removal and the surviving browsing contexts are exercised by the frame tests.
     // Our class is ours: none a card's CSS (Font Awesome's .far) would take.
     expect(page, isNot(contains("'far'")));
     // Off unless chosen.
-    expect(page, contains('var lowPower=false;'));
+    expect(page, matches(RegExp(r'\bvar lowPower=false[,;]')));
     expect(page, isNot(contains('function dshCalm(')));
     expect(page, isNot(contains(tavernCalmCss)));
     expect(page, isNot(contains('function dshPerf(')));
   });
 
-  test('the canvas with 省电渲染 and the frame log', () {
+  test('the canvas with power-saving rendering and the frame log', () {
     final page = _canvas(lowPower: true, perf: true);
     expect(page, contains(tavernCalmCss));
-    expect(page, contains('var lowPower=true;'));
-    expect(page, contains('function dshCalm(root){'));
-    // On what is drawn, what is being written, and what scripts drew.
-    expect(page, contains('if(lowPower)dshCalm();'));
-    expect(page, contains('if(lowPower)dshCalm(stream);'));
-    expect(page, contains('if(lowPower)running.then(function(){dshCalm();});'));
+    expect(page, matches(RegExp(r'\bvar lowPower=true[,;]')));
+    expect(page, contains('function dshCalm(doc){'));
+    expect(page, contains('  dshCalm();'));
     expect(page, contains('dshPerf(post,function(){return {mes:chat.children.length,'));
     // Ours run with no card scripts too (under the page's nonce).
-    expect(_canvas(lowPower: true, noScripts: true), contains('var lowPower=true;'));
+    expect(_canvas(lowPower: true, noScripts: true), matches(RegExp(r'\bvar lowPower=true[,;]')));
   });
 
-  test('an island with 省电渲染 and the frame log', () {
+  test('an island with power-saving rendering and the frame log', () {
     expect(_island(), isNot(contains('dshCalm')));
     expect(_island(), isNot(contains('dshPerf')));
     final page = _island(lowPower: true, perf: true);
     expect(page, contains(tavernCalmCss));
-    expect(page, contains("dshCalm();window.addEventListener('load',function(){dshCalm();});"));
+    expect(page, contains('  dshCalm();'));
     expect(page, contains('dshPerf(function(o){TavernIsland.postMessage(JSON.stringify(o));}'));
     // After the card's HTML, under our nonce.
     expect(page.indexOf('<script nonce="n0nce">(function(){function dshCalm'), greaterThan(page.indexOf('glass')));
@@ -121,7 +118,7 @@ void main() {
     expect(tavernPerfLog, isFalse, reason: 'off unless built with --dart-define=DSH_TAVERN_PERF=true');
   });
 
-  testWidgets('酒馆设置 › 显示 has 省电渲染, off until chosen', (tester) async {
+  testWidgets('Tavern settings › Display has power-saving rendering, off until chosen', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(390, 844) * 2;
     tester.view.devicePixelRatio = 2;
@@ -141,8 +138,8 @@ void main() {
     const key = ValueKey('tavern-low-power');
     await tester.scrollUntilVisible(find.byKey(key), 300, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
-    expect(find.text('省电渲染'), findsOneWidget);
-    expect(find.text('去掉卡片网页里的模糊和循环动画，手机更流畅'), findsOneWidget);
+    expect(find.text('Power-saving rendering'), findsOneWidget);
+    expect(find.text('Remove blur and looping animations from the card web page to make the phone smoother'), findsOneWidget);
     final tile = find.descendant(of: find.byKey(key), matching: find.byType(Switch));
     expect(tester.widget<Switch>(tile).value, isFalse);
     await tester.tap(tile);

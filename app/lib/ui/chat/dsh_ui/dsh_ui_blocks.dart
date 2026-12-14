@@ -2,7 +2,7 @@
 // (docs/design/native-plugins-views.md §2.2, §4): list, keyValue, progress,
 // table, actions, image, the empty state, restricted text, and the options /
 // confirm variants that invoke the plugin instead of sending a reply; and the
-// v2 emptyState and gallery (docs/design/plugin-ui-v3.md §4.2).
+// v2 emptyState and gallery (docs/design/plugin-seams.md).
 
 import 'dart:async';
 import 'dart:typed_data';
@@ -22,9 +22,9 @@ import 'dsh_ui_plugin_styles.dart';
 import 'dsh_ui_style.dart';
 import 'dsh_ui_widgets.dart';
 
-/// 插件视图的上下文：点按交给谁、同源图片怎么取、要不要播生长动画。
-/// 有它就按插件视图画（options / confirm 走 invoke）；[onAction] 为 null 时
-/// 只读：`actions`、`confirm` 不显示，`options` 只读，`list` 行不可点。
+/// Context for the plugin view: who receives the tap, how to fetch same-origin images, whether to play the grow animation.
+/// When present, draw as a plugin view (options / confirm go through invoke); when [onAction] is null
+/// Read-only: `actions` and `confirm` are not shown, `options` is read-only, and `list` rows are not tappable.
 class DshUiPluginScope extends InheritedWidget {
   const DshUiPluginScope({super.key, this.onAction, this.imageResolver, this.animate = false, required super.child});
 
@@ -37,9 +37,9 @@ class DshUiPluginScope extends InheritedWidget {
   static DshUiPluginScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<DshUiPluginScope>();
 
-  /// 插件视图里不画的组件（容器据此跳过，不留空位）：空的按钮组（没有
-  /// 按钮就什么都不画，不写「暂无数据」）；只读时的按钮组和确认；以及只
-  /// 装着它们的容器。
+  /// Components not drawn in the plugin view (the container skips them accordingly, leaving no empty space): empty button groups (with no
+  /// the button draws nothing, not even 'No data'); the button group and confirmation in read-only mode; and only
+  /// Container holding them.
   static bool hides(BuildContext context, DshUiNode node) {
     final scope = maybeOf(context);
     if (scope == null) return false;
@@ -58,7 +58,7 @@ class DshUiPluginScope extends InheritedWidget {
       old.onAction != onAction || old.imageResolver != imageResolver || old.animate != animate;
 }
 
-/// 发一次 invoke，并记住哪些元素在等结果（小环、防重复点）。
+/// Send one invoke and remember which elements are waiting for results (small ring, prevent duplicate taps).
 mixin _Invoking<T extends StatefulWidget> on State<T> {
   final _busy = <Object>{};
 
@@ -79,8 +79,8 @@ mixin _Invoking<T extends StatefulWidget> on State<T> {
   }
 }
 
-/// 值的显示：像数字的（可带 ≤ 2 个字的前缀，如「¥」「+」）按数字排——等宽，
-/// 单位小一号；其余（「deepseek-v4」「正常」）整段按 [number] 样式，不拆。
+/// Value display: values that look numeric (optionally with a prefix of ≤ 2 characters, such as "¥" or "+") are laid out as numbers—monospaced,
+/// one size smaller; the rest ("deepseek-v4", "Normal") uses the [number] style for the whole segment, not split.
 TextSpan dshUiValueSpan(String text, {required TextStyle number, required TextStyle unit}) {
   if (_numberish.hasMatch(text)) {
     return dshUiNumberSpan(text, number: number, unit: unit);
@@ -102,7 +102,7 @@ Color? dshUiToneColor(BuildContext context, DshUiTone? tone) {
   };
 }
 
-/// 一个小环（等 invoke 返回）。
+/// A small ring (waiting for invoke to return).
 class _Spinner extends StatelessWidget {
   const _Spinner({this.size = 16, this.color});
 
@@ -116,10 +116,10 @@ class _Spinner extends StatelessWidget {
   );
 }
 
-// ───────────────────────── 文字 ─────────────────────────
+// ───────────────────────── Text ─────────────────────────
 
-/// 插件视图的 `text`：段落、换行、`**粗体**`、`` `行内代码` ``。链接只显示
-/// 文字，图片只显示替代文字；其余按原文。不经 Markdown，不会加载任何东西。
+/// The plugin view's `text`: paragraphs, line breaks, `**bold**`, `` `inline code` ``. Links only show
+/// text; images show only alt text; everything else as plain text. No Markdown processing, nothing is loaded.
 class DshUiPlainText extends StatelessWidget {
   const DshUiPlainText(this.text, {super.key, this.muted = false});
 
@@ -180,9 +180,9 @@ class DshUiPlainText extends StatelessWidget {
   }
 }
 
-// ───────────────────────── 空 / 占位 ─────────────────────────
+// ───────────────────────── Empty / placeholder ─────────────────────────
 
-/// 数组取不到或为空：浅底井里一行「暂无数据」。
+/// Array unavailable or empty: one "No data" row in a shallow well.
 class DshUiEmptyBlock extends StatelessWidget {
   const DshUiEmptyBlock({super.key});
 
@@ -209,7 +209,7 @@ class DshUiListBlock extends StatefulWidget {
 
   final DshUiList node;
 
-  /// 单行 / 两行的行高（页面设计 §4）。
+  /// Line height for one line / two lines (page design §4).
   static const rowHeight = 52.0;
   static const twoLineHeight = 64.0;
 
@@ -482,8 +482,8 @@ class DshUiProgressBlock extends StatelessWidget {
 
 // ───────────────────────── table ─────────────────────────
 
-/// 表格：表头一条细线，行间不画线；数字列右对齐、等宽数字；放不下时
-/// 横向滑动。首列贴左缘、末列贴右缘，列间 24。
+/// Table: a thin line under the header, no lines between rows; numeric columns right-aligned, tabular figures; when it doesn't fit
+/// Horizontal scroll. First column hugs the left edge, last column hugs the right edge, 24 between columns.
 class DshUiTableBlock extends StatelessWidget {
   const DshUiTableBlock({super.key, required this.node});
 
@@ -491,13 +491,20 @@ class DshUiTableBlock extends StatelessWidget {
 
   static const maxColumn = 200.0;
 
+  /// The header's text and the cells' (end-aligned cells add tabular
+  /// figures); the full-screen table writes the same.
+  static (TextStyle head, TextStyle body) textStyles(BuildContext context) {
+    final theme = Theme.of(context);
+    return (
+      theme.textTheme.bodySmall!.copyWith(color: DshColors.of(context).textTertiary, fontWeight: FontWeight.w500),
+      theme.textTheme.bodyMedium!.copyWith(color: theme.colorScheme.onSurface),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final dsh = DshColors.of(context);
-    final head = theme.textTheme.bodySmall!.copyWith(color: dsh.textTertiary, fontWeight: FontWeight.w500);
-    final body = theme.textTheme.bodyMedium!.copyWith(color: colors.onSurface);
+    final colors = Theme.of(context).colorScheme;
+    final (head, body) = textStyles(context);
     final last = node.columns.length - 1;
 
     Widget cell(int c, String text, TextStyle style, {required bool header}) {
@@ -543,7 +550,7 @@ class DshUiTableBlock extends StatelessWidget {
 
 // ───────────────────────── actions ─────────────────────────
 
-/// 按钮组：1–2 个并排等宽，3–4 个竖排。主按钮实心主色，其余浅底。
+/// Button group: 1–2 side by side equal width, 3–4 stacked vertically. Primary button solid primary color, the rest light background.
 class DshUiActionsBlock extends StatefulWidget {
   const DshUiActionsBlock({super.key, required this.node});
 
@@ -599,7 +606,7 @@ class _DshUiActionsBlockState extends State<DshUiActionsBlock> with _Invoking {
   }
 }
 
-/// 一个胶囊按钮（高 44）：主按钮实心主色，其余浅底。
+/// A pill button (height 44): primary buttons use solid primary color, the rest use a light background.
 class DshUiActionButton extends StatelessWidget {
   const DshUiActionButton({
     super.key,
@@ -681,8 +688,8 @@ class DshUiActionButton extends StatelessWidget {
 
 // ───────────────────────── image ─────────────────────────
 
-/// 把插件资源（`asset:icons/a.png`）换成带凭据的 [ImageProvider]（聊天页或
-/// 面板上方放一个）。
+/// Replace plugin assets (`asset:icons/a.png`) with an authenticated [ImageProvider] (chat page or
+/// Place a) above the panel.
 class PluginImages extends InheritedWidget {
   const PluginImages({super.key, required this.resolver, required super.child});
 
@@ -699,7 +706,7 @@ class DshUiImageBlock extends StatelessWidget {
 
   final DshUiImage node;
 
-  /// 图片最高多少（再高就按高度缩，居中）。
+  /// Maximum image height (if taller, scale by height and center).
   static const maxHeight = 320.0;
 
   ImageProvider? _provider(BuildContext context, double width) {
@@ -739,7 +746,7 @@ class DshUiImageBlock extends StatelessWidget {
             }
             final provider = _provider(context, width);
             if (provider == null) {
-              // 永远取不到（地址不合规、没有解析器）：一行占位，不占一张图的地方。
+              // Never retrievable (non-compliant address, no parser): one-line placeholder, doesn't take the space of an image.
               return _Unavailable(width: box.maxWidth, height: 48);
             }
             final unavailable = _Unavailable(width: width, height: height);
@@ -777,7 +784,7 @@ class _Unavailable extends StatelessWidget {
   final double width;
   final double height;
 
-  /// 加载中：只有浅底，没有字。
+  /// Loading: only a light background, no text.
   final bool quiet;
 
   @override
@@ -805,10 +812,10 @@ class _Unavailable extends StatelessWidget {
   }
 }
 
-// ───────────────────────── options / confirm（插件） ─────────────────────────
+// ───────────────────────── options / confirm (plugin) ─────────────────────────
 
-/// 插件视图的选项：点按 invoke（单选 `{value}`、多选 `{values}`），先按
-/// 选中画，失败退回；之后以插件推来的 `selected` 为准。只读时打勾、不可点。
+/// Options for a plugin view: tap invokes (single-select `{value}`, multi-select `{values}`), first by
+/// Selects the drawing, falling back on failure; afterward the `selected` pushed by the plugin takes precedence. When read-only, show a check and make it non-clickable.
 class DshUiPluginOptions extends StatefulWidget {
   const DshUiPluginOptions({super.key, required this.node});
 
@@ -819,7 +826,7 @@ class DshUiPluginOptions extends StatefulWidget {
 }
 
 class _DshUiPluginOptionsState extends State<DshUiPluginOptions> with _Invoking {
-  /// 点下后、插件更新 `selected` 之前的选中项。
+  /// The selected item after the tap but before the plugin updates `selected`.
   Set<String>? _local;
 
   @override
@@ -887,7 +894,7 @@ class _DshUiPluginOptionsState extends State<DshUiPluginOptions> with _Invoking 
   }
 }
 
-/// 插件视图的确认：一对按钮，点按 invoke `{confirmed}`。只读时不显示。
+/// Confirmation for a plugin view: a pair of buttons; tapping invokes `{confirmed}`. Hidden in read-only mode.
 class DshUiPluginConfirm extends StatefulWidget {
   const DshUiPluginConfirm({super.key, required this.node});
 
@@ -962,10 +969,10 @@ class _DshUiPluginConfirmState extends State<DshUiPluginConfirm> with _Invoking 
   }
 }
 
-// ───────────────────────── 状态条 ─────────────────────────
+// ───────────────────────── Status bar ─────────────────────────
 
-/// 状态条预算：一行。text 的文字、metric 的「名称 值」、progress 的标签和
-/// 百分比，用「 · 」连起来；别的组件跳过。
+/// Status bar budget: one line. The text's text, the metric's "name value", the progress label and
+/// Percentages, joined with " · "; other components are skipped.
 class DshUiStripLine extends StatelessWidget {
   const DshUiStripLine({super.key, required this.view});
 
@@ -998,7 +1005,7 @@ class DshUiStripLine extends StatelessWidget {
   }
 }
 
-// ───────────────────────── emptyState / gallery（v2） ─────────────────────────
+// ───────────────────────── emptyState / gallery (v2) ─────────────────────────
 
 /// The plugin a view belongs to, for the picture viewer's label
 /// (`PluginFrame` puts it there).
@@ -1349,7 +1356,7 @@ class ViewerPicture {
   /// What a screen reader says.
   final String? label;
 
-  /// For 保存 and 分享; null leaves both out.
+  /// For Save and Share; null leaves both out.
   final Future<Uint8List> Function()? bytes;
 }
 

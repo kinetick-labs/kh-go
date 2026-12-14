@@ -42,7 +42,36 @@ import 'package:shared_preferences_platform_interface/shared_preferences_platfor
 import '../../../packages/dsh_client/test/support/companion_signal_host.dart';
 import 'initiative_memory.dart';
 
-const _done = '这一轮已完成。';
+const _done = 'This round is complete.';
+
+class _UnavailablePaceRead extends InMemorySharedPreferencesStore {
+  _UnavailablePaceRead(bool enabled)
+    : super.withData({
+        'flutter.companion_initiative_enabled': enabled,
+        'flutter.companion_initiative_pace': 'chatty',
+      });
+
+  bool unavailable = true;
+  int failures = 0;
+  int settingWrites = 0;
+
+  @override
+  Future<Map<String, Object>> getAll() async {
+    if (unavailable) {
+      failures++;
+      throw StateError('preferences unavailable');
+    }
+    return super.getAll();
+  }
+
+  @override
+  Future<bool> setValue(String type, String key, Object value) {
+    if (key == 'flutter.companion_initiative_enabled' || key == 'flutter.companion_initiative_pace') {
+      settingWrites++;
+    }
+    return super.setValue(type, key, value);
+  }
+}
 
 class _PacePreferences extends InMemorySharedPreferencesStore {
   _PacePreferences()
@@ -94,7 +123,7 @@ _PacePreferences _installPacePreferences() {
 Future<void> _pickPace(WidgetTester tester, String label) async {
   await tester.tap(find.byIcon(AppIcons.more));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('她多主动'));
+  await tester.tap(find.text('How proactive she is'));
   await tester.pumpAndSettle();
   await tester.tap(find.text(label));
   await tester.pumpAndSettle();
@@ -138,13 +167,13 @@ class _Source extends DshAlertSource {
       'blank': false,
       'agentAvailable': true,
       'updatedAt': 1794090000000,
-      'projections': {'title': '整理照片'},
+      'projections': {'title': 'Organizing photos'},
     }),
   ];
   @override
   Future<TurnOutcome?> lastTurn(String sessionId) async => outcomeFromEvents([
     TurnEndedEvent(seq, DateTime.utc(2026, 11, 7), const {}, turn: 2, reason: TurnEndReason(reason)),
-  ], title: '整理照片');
+  ], title: 'Organizing photos');
 }
 
 class _Room {
@@ -299,7 +328,7 @@ class _Room {
         sessionId: 's-photos',
         key: 'turn',
         at: DateTime.now(),
-        title: '整理照片',
+        title: 'Organizing photos',
       ),
     );
     await tester.pump();
@@ -316,7 +345,7 @@ class _Room {
 }
 
 void main() {
-  AppLocale.use(AppLocale.zhCN);
+  AppLocale.use(AppLocale.en);
   late Directory root;
 
   setUp(() {
@@ -360,14 +389,14 @@ void main() {
       expect([consent.state, consent.optionalSpeech, consent.voice, consent.nightCare], [true, false, false, true]);
     });
 
-    testWidgets('她会提起什么 in her menu: the four switches, each needing the one above', (tester) async {
+    testWidgets('What she will bring up in her menu: the four switches, each needing the one above', (tester) async {
       final room = _Room(tester, root);
       await room.open();
       try {
         await room.wait(const Duration(seconds: 8));
         await tester.tap(find.byIcon(AppIcons.more));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('她会提起什么'));
+        await tester.tap(find.text('What she will bring up'));
         await tester.pumpAndSettle();
         Switch row(String title) => tester.widget<Switch>(
           find.descendant(
@@ -375,17 +404,17 @@ void main() {
             matching: find.byType(Switch),
           ),
         );
-        expect(find.textContaining('不发给模型'), findsOneWidget);
-        expect(row('留意别的对话').value, isTrue);
-        expect(row('提一句').value, isTrue);
-        expect(row('用声音说出来').value, isFalse);
-        expect(row('深夜提醒你休息').value, isFalse);
+        expect(find.textContaining('Do not send to the model'), findsOneWidget);
+        expect(row('Pay attention to other conversations').value, isTrue);
+        expect(row('Mention it briefly').value, isTrue);
+        expect(row('Say it out loud').value, isFalse);
+        expect(row('Remind you to rest late at night').value, isFalse);
 
-        await tester.tap(find.text('留意别的对话'));
+        await tester.tap(find.text('Pay attention to other conversations'));
         await tester.pumpAndSettle();
-        expect(row('留意别的对话').value, isFalse);
-        expect(row('提一句').onChanged, isNull);
-        expect(row('用声音说出来').onChanged, isNull);
+        expect(row('Pay attention to other conversations').value, isFalse);
+        expect(row('Mention it briefly').onChanged, isNull);
+        expect(row('Say it out loud').onChanged, isNull);
         expect(room.container.read(companionSignalConsentProvider)!.state, isFalse);
         await tester.tapAt(const Offset(20, 20));
         await tester.pumpAndSettle();
@@ -395,7 +424,7 @@ void main() {
     });
   });
 
-  testWidgets('她多主动 in her menu: quiet or one of three paces, quiet being the old switch off', (tester) async {
+  testWidgets('How proactive she is in her menu: quiet or one of three paces, quiet being the old switch off', (tester) async {
     final room = _Room(tester, root);
     await room.open();
     try {
@@ -403,21 +432,21 @@ void main() {
       Future<void> pick(String choice) async {
         await tester.tap(find.byIcon(AppIcons.more));
         await tester.pumpAndSettle();
-        expect(find.text('她多主动'), findsOneWidget);
-        await tester.tap(find.text('她多主动'));
+        expect(find.text('How proactive she is'), findsOneWidget);
+        await tester.tap(find.text('How proactive she is'));
         await tester.pumpAndSettle();
-        expect(find.text('一天最多 6 次，至少隔 2 小时'), findsOneWidget);
+        expect(find.text('At most 6 times a day, at least 2 hours apart'), findsOneWidget);
         await tester.tap(find.text(choice));
         await tester.pumpAndSettle();
       }
 
-      await pick('常常');
+      await pick('Often');
       expect(room.container.read(companionInitiativePaceProvider), CompanionInitiativePace.often);
       expect(room.container.read(companionInitiativeEnabledProvider), isTrue);
-      await pick('安静');
+      await pick('Quiet');
       expect(room.container.read(companionInitiativeEnabledProvider), isFalse);
       expect(room.container.read(companionInitiativePaceProvider), CompanionInitiativePace.often);
-      await pick('话多');
+      await pick('Talkative');
       expect(room.container.read(companionInitiativeEnabledProvider), isTrue);
       expect(room.container.read(companionInitiativePaceProvider), CompanionInitiativePace.chatty);
     } finally {
@@ -434,7 +463,7 @@ void main() {
         await room.wait(const Duration(seconds: 8));
         expect(room.container.read(companionInitiativeEnabledProvider), isFalse);
         prefs.record = true;
-        await _pickPace(tester, '常常');
+        await _pickPace(tester, 'Often');
         prefs.record = false;
       } finally {
         await room.close();
@@ -468,9 +497,9 @@ void main() {
     try {
       await room.wait(const Duration(seconds: 8));
       prefs.pauseNextChoiceWrite = release;
-      await _pickPace(tester, '常常');
+      await _pickPace(tester, 'Often');
       expect(prefs.paused, isTrue);
-      await _pickPace(tester, '安静');
+      await _pickPace(tester, 'Quiet');
       expect(room.container.read(companionInitiativeEnabledProvider), isFalse);
       release.complete();
       await tester.pumpAndSettle();
@@ -487,6 +516,47 @@ void main() {
     expect(cold.read(companionInitiativeEnabledProvider), isFalse);
     expect(cold.read(companionInitiativePaceProvider), CompanionInitiativePace.often);
   });
+
+  for (final savedOn in [true, false]) {
+    testWidgets('opening the pace menu recovers saved settings after a failed read (enabled: $savedOn)', (tester) async {
+      final room = _Room(tester, root);
+      await room.open();
+      try {
+        await room.wait(const Duration(seconds: 8));
+        final previous = SharedPreferencesStorePlatform.instance;
+        final disk = _UnavailablePaceRead(savedOn);
+        SharedPreferences.resetStatic();
+        SharedPreferencesStorePlatform.instance = disk;
+        addTearDown(() {
+          SharedPreferences.resetStatic();
+          SharedPreferencesStorePlatform.instance = previous;
+        });
+        // Start both setting owners against the failed read in this open room.
+        room.container.invalidate(companionInitiativeEnabledProvider);
+        room.container.invalidate(companionInitiativePaceProvider);
+        room.container.read(companionInitiativeEnabledProvider);
+        room.container.read(companionInitiativePaceProvider);
+        await tester.pump();
+        expect(disk.failures, greaterThan(0));
+        expect(room.container.read(companionInitiativeEnabledProvider), isNull);
+
+        disk.unavailable = false;
+        await tester.tap(find.byIcon(AppIcons.more));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('How proactive she is'));
+        await tester.pumpAndSettle();
+        expect(room.container.read(companionInitiativeEnabledProvider), savedOn);
+        expect(room.container.read(companionInitiativePaceProvider), CompanionInitiativePace.chatty);
+        expect(disk.settingWrites, 0, reason: 'opening reads the historical choice');
+        await tester.tap(find.text('Often'));
+        await tester.pumpAndSettle();
+        expect(room.container.read(companionInitiativeEnabledProvider), isTrue);
+        expect(room.container.read(companionInitiativePaceProvider), CompanionInitiativePace.often);
+      } finally {
+        await room.close();
+      }
+    });
+  }
 
   testWidgets('another conversation ends: she holds it until you have been quiet, then says it once', (tester) async {
     final posts = <Map<String, Object?>>[];
@@ -515,7 +585,7 @@ void main() {
       // Not quiet long enough yet: nothing said; the pill is there at once and
       // does not drop what she is holding.
       expect(find.text(_done), findsNothing);
-      expect(find.text('去看看 · 整理照片'), findsOneWidget);
+      expect(find.text('Go take a look · Sort photos'), findsOneWidget);
       expect(posts, isEmpty);
       expect(room.memory.store.requests(), receiptsBeforeEvent);
       expect(room.commands.where((c) => c.$1 == 'say'), isEmpty);
@@ -556,8 +626,8 @@ void main() {
       // The allowance is shared and spent: the next one is not said.
       await room.wait(const Duration(seconds: 10));
       await room.otherConversationEnds(reason: 'error');
-      expect(await room.until(find.textContaining('出错了'), const Duration(seconds: 70)), isNull);
-      expect(find.text('这一轮未能完成。'), findsNothing);
+      expect(await room.until(find.textContaining('Something went wrong'), const Duration(seconds: 70)), isNull);
+      expect(find.text('This round could not be completed.'), findsNothing);
       expect(posts, isEmpty);
       expect(room.memory.store.requests(), receiptsBeforeEvent);
       expect(room.memory.store.initiativeRecord()!['signalAtMs'], hasLength(1));

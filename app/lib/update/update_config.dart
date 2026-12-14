@@ -32,6 +32,11 @@ const updateMirrorOrigin = '';
 /// No public copy of release files either; see [updateMirrorOrigin].
 const updateDownloadOrigin = '';
 
+/// Standalone preview track (`KH Go Run`): inert while [updateMirrorOrigin] is
+/// empty, kept so a fork that hosts its own copy can switch the track back on.
+const runUpdateChannel = 'run';
+const runUpdateFeedPath = '/run/$updateManifestName';
+
 /// The beta channel: `<origin>/beta/update.json` and `<origin>/beta/<version>/<file>`,
 /// both behind `Authorization: Bearer <token>`. The token is compiled into beta
 /// builds; it only ever goes to [origin] over HTTPS, under `/beta/` (dart:io
@@ -80,7 +85,7 @@ class UpdateMirror {
 
   final String id;
 
-  /// Shown under the download progress ("经由 ghfast.top").
+  /// Shown under the download progress ("via ghfast.top").
   final String label;
   final String? prefix;
 
@@ -126,14 +131,19 @@ const _unset = '\u0000';
 const _mirrorDefine = String.fromEnvironment('DSH_UPDATE_MIRROR', defaultValue: updateDownloadOrigin);
 const _feedDefine = String.fromEnvironment('DSH_UPDATE_FEED', defaultValue: _unset);
 const _mirrorsDefine = String.fromEnvironment('DSH_UPDATE_MIRRORS', defaultValue: _unset);
+const _channelDefine = String.fromEnvironment('DSH_UPDATE_CHANNEL');
 const _betaTokenDefine = String.fromEnvironment('DSH_BETA_CHANNEL_TOKEN');
 const _betaOriginDefine = String.fromEnvironment('DSH_BETA_CHANNEL_ORIGIN', defaultValue: updateMirrorOrigin);
+
+/// Whether this build is pinned to the standalone `KH Go Run` preview track.
+bool get isRunUpdateChannel => _channelDefine.trim().toLowerCase() == runUpdateChannel;
 
 /// The configuration the app ships with (see the library comment for overrides).
 UpdateSources defaultUpdateSources() => buildUpdateSources(
   mirror: _mirrorDefine,
   feed: _feedDefine == _unset ? null : _feedDefine,
   accelerators: _mirrorsDefine == _unset ? null : _mirrorsDefine,
+  updateChannel: _channelDefine,
   channelToken: _betaTokenDefine,
   channelOrigin: _betaOriginDefine,
 );
@@ -141,16 +151,27 @@ UpdateSources defaultUpdateSources() => buildUpdateSources(
 /// [defaultUpdateSources] from the defines' values: [mirror] is the origin of
 /// a copy of the release files ('' = none); [feed] another manifest to ask
 /// (null = the mirror's, '' = none); [accelerators] a comma list replacing
-/// [publicMirrors] (null = keep them); [channelToken] turns on the beta
-/// channel at [channelOrigin] ('' = off).
+/// [publicMirrors] (null = keep them); [updateChannel] `'run'` pins updates
+/// strictly to `<mirror>/run/update.json` (no GitHub, no mirrors, no beta
+/// token); [channelToken] turns on the beta channel at [channelOrigin] ('' = off).
 UpdateSources buildUpdateSources({
   String mirror = updateDownloadOrigin,
   String? feed,
   String? accelerators,
+  String updateChannel = '',
   String channelToken = '',
   String channelOrigin = updateMirrorOrigin,
 }) {
   final origin = mirror.trim().replaceFirst(RegExp(r'/+$'), '');
+  if (updateChannel.trim().toLowerCase() == runUpdateChannel) {
+    final runFeedUrl = feed ?? (origin.isEmpty ? '' : '$origin$runUpdateFeedPath');
+    return UpdateSources(
+      channel: null,
+      feed: runFeedUrl.isEmpty ? null : Uri.tryParse(runFeedUrl),
+      useGithubApi: false,
+      mirrors: const [],
+    );
+  }
   final own = origin.isEmpty ? null : UpdateMirror.selfHosted(origin);
   final public = accelerators == null
       ? publicMirrors

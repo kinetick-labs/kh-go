@@ -1,6 +1,5 @@
-// Stage one's tools in a chat (STAGE1-APP-INTEGRATION §3, §5, §9): what each
-// reply's logical turn did — the dice the model rolled, what it proposed to
-// remember — as the engine has it, never made up from the reply's text.
+// Chat tool turns: what each reply's logical turn did — dice rolled, memory
+// proposals — as reported by the engine, never inferred from reply text.
 
 import 'dart:convert';
 import 'dart:math';
@@ -166,7 +165,7 @@ Future<void> tavernForgetMemoryIntent(String proposalId) async =>
     (await SharedPreferences.getInstance()).remove('$tavernMemoryIntentKey$proposalId');
 
 /// The decision on [proposalId] that has not gone through yet, if any: what
-/// 重试 sends again, unchanged.
+/// Retry sends again, unchanged.
 final tavernMemoryIntentProvider = FutureProvider.autoDispose.family<TavernMemoryIntent?, String>((
   ref,
   proposalId,

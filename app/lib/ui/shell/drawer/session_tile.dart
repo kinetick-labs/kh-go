@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../feel/feel.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/session_attention_state.dart';
 import '../../common/pressable.dart';
@@ -12,7 +13,7 @@ import '../sessions_drawer.dart' show sessionSelectionColor;
 
 /// One conversation row: 44 high, the highlight on the 10 line, the title on
 /// the 20 line (plus [indent] inside a folder). At the end, one marker at
-/// most: what it waits for (待确认 / 待回答), a breathing dot while it works,
+/// most: what it waits for (Pending confirmation / Pending answer), a breathing dot while it works,
 /// or a quiet dot when it moved on since it was last seen. In multi-select a
 /// check slides in before the title.
 class SessionTile extends StatelessWidget {
@@ -41,7 +42,7 @@ class SessionTile extends StatelessWidget {
   final PendingKind? pending;
   final bool unread;
 
-  /// Shown as a small pin (inside folders; elsewhere 置顶 says it).
+  /// Shown as a small pin (inside folders; elsewhere Pinned says it).
   final bool pinned;
 
   /// Content inset from the 20 line (folder members: [folderIndent]).
@@ -86,13 +87,16 @@ class SessionTile extends StatelessWidget {
       if (pending == null && !running && unread) l10n.shellUnread,
       if (pinned) l10n.shellPinned,
     ].join(l10n.shellSemanticsSeparator);
+    // Touch and screen reader alike. Felt here: InkWell's own feedback is off for the long press.
+    final tap = feelTap(onTap);
+    final press = feelPress(onLongPress);
     return Semantics(
       selected: highlighted,
       checked: selecting ? selected : null,
       label: label,
       button: true,
-      onTap: onTap,
-      onLongPress: onLongPress,
+      onTap: tap,
+      onLongPress: press,
       excludeSemantics: true,
       child: Pressable(
         scale: 0.985,
@@ -100,8 +104,10 @@ class SessionTile extends StatelessWidget {
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
-            onTap: onTap,
-            onLongPress: onLongPress,
+            onTap: tap,
+            onLongPress: press,
+            // The long press is felt above; InkWell's own would buzz a second time.
+            enableFeedback: press == null,
             customBorder: shape,
             // Ink (not a container's decoration), so the splash draws over the
             // fill; the fill fades in and out.

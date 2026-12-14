@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../shell/adaptive/adaptive_layout.dart' show WindowClass;
 import '../theme/glass.dart';
@@ -23,17 +24,17 @@ import 'sheet_dismissal.dart';
 export 'sheet_title_bar.dart' show SheetIconButton;
 export 'sheet_dismissal.dart' show SheetDismissal, SheetDismissScope, SheetDragHolds;
 
-/// 弹层内容的左右留白(弹层圆角 28,内容左右 20)。
+/// The left and right padding of the sheet content (sheet corner radius 28, content padding 20 on each side).
 ///
-/// [SheetHeader] 的标题与关闭钮、弹层里默认的 [SheetGroup] 都对齐到它;
-/// 弹层里自己画的内容也用它。
+/// The title and close button of [SheetHeader] and the default [SheetGroup] in sheets all align to it;
+/// Also used for custom-drawn content inside popovers.
 const double kSheetGutter = SheetTitleBar.inset;
 
-/// 分组小标题的字:[SheetGroup]、`ListPageCard`、`SettingsSection` 共用一种。
+/// The font for group subheadings: [SheetGroup], `ListPageCard`, and `SettingsSection` share one.
 TextStyle? groupTitleStyle(BuildContext context) =>
     Theme.of(context).textTheme.labelLarge?.copyWith(color: DshColors.of(context).textTertiary);
 
-/// 标记"这里是 showAppSheet 弹出的弹层",让 [SheetGroup] 默认用弹层留白。
+/// Marks "this is a sheet popped up by showAppSheet", so [SheetGroup] uses sheet padding by default.
 class _InAppSheet extends InheritedWidget {
   const _InAppSheet({required super.child});
 
@@ -43,10 +44,10 @@ class _InAppSheet extends InheritedWidget {
   bool updateShouldNotify(_InAppSheet oldWidget) => false;
 }
 
-/// 统一的底部弹层入口。
+/// Shared entry point for bottom sheets.
 ///
-/// [glass] = true 时弹层是模糊玻璃(背后的聊天内容透出来、被柔化);
-/// 主题关闭模糊时自动退回不透明面,调用方无需判断。
+/// When [glass] = true, the popover is frosted glass (chat content behind shows through, softened);
+/// When the theme disables blur, automatically fall back to an opaque surface; callers don't need to check.
 ///
 /// [dismissal] selects one affordance: drag handle, or an explicit title key.
 /// Fixed-height sheets default to button; content-sized sheets default to drag.
@@ -54,8 +55,8 @@ class _InAppSheet extends InheritedWidget {
 /// A draggable sheet holding unsaved input ([SheetDragHolds], e.g. a dirty
 /// `DiscardGuard`) asks before a drag closes it, like the handle and back do.
 ///
-/// 从底部升起时快出、长尾减速([AppMotion.sheetRise],像有一点阻尼,
-/// 不回弹);下拉跟手,松手按位置 / 速度决定收起或弹回。
+/// When rising from the bottom, it starts fast and decelerates with a long tail ([AppMotion.sheetRise], like having some damping,
+/// no bounce back); pull-down follows the hand; on release, position / velocity decides whether it collapses or springs back.
 Future<T?> showAppSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -105,7 +106,7 @@ Future<T?> showAppSheet<T>(
     isDismissible: draggable,
     backgroundColor: glass ? Colors.transparent : null,
     elevation: 0,
-    // 曲线也会被采纳(包括下拉松手后的剩余行程)。
+    // Curves are also honored (including the remaining travel after releasing a pull-down).
     sheetAnimationStyle: AppMotion.reduced(context)
         ? AnimationStyle.noAnimation
         : const AnimationStyle(
@@ -123,8 +124,11 @@ Future<T?> showAppSheet<T>(
         ],
       );
       Widget surface([Animation<double>? held]) => glass
-          ? _SheetGlass(
+          ? SlidingGlass(
+              motion: ModalRoute.of(context)!.animation!,
               held: held,
+              tier: GlassTier.sheet,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(AppShape.xl)),
               child: Material(type: MaterialType.transparency, child: content),
             )
           : content;
@@ -167,67 +171,6 @@ class _AppSheetRoute<T> extends ModalBottomSheetRoute<T> {
   }
 }
 
-/// A sheet's glass, which blurs only at rest. A moving blur re-samples what is
-/// behind it every frame, far over the frame budget on some GPUs; so while the
-/// route's animation runs or a finger has the sheet, the glass is an opaque
-/// fill, and once it stops the fill clears over [AppMotion.glassIn].
-class _SheetGlass extends StatefulWidget {
-  const _SheetGlass({this.held, required this.child});
-
-  /// How far a [_HeldSheetDrag] has the sheet off its place.
-  final Animation<double>? held;
-  final Widget child;
-
-  @override
-  State<_SheetGlass> createState() => _SheetGlassState();
-}
-
-class _SheetGlassState extends State<_SheetGlass> with SingleTickerProviderStateMixin {
-  late final AnimationController _settled = AnimationController(vsync: this, duration: AppMotion.glassIn);
-  Animation<double>? _route;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_route != null) return;
-    _route = ModalRoute.of(context)!.animation!..addStatusListener(_onRoute);
-    widget.held?.addListener(_sync);
-    _sync();
-  }
-
-  @override
-  void dispose() {
-    _route?.removeStatusListener(_onRoute);
-    widget.held?.removeListener(_sync);
-    _settled.dispose();
-    super.dispose();
-  }
-
-  void _onRoute(AnimationStatus _) => _sync();
-
-  void _sync() {
-    if (!_route!.isCompleted || (widget.held?.value ?? 0) != 0) {
-      if (_settled.value != 0) _settled.value = 0;
-    } else if (AppMotion.reduced(context)) {
-      _settled.value = 1;
-    } else if (!_settled.isForwardOrCompleted) {
-      unawaited(_settled.forward());
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _settled,
-    builder: (context, child) => GlassSurface(
-      tier: GlassTier.sheet,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(AppShape.xl)),
-      settled: _settled.value,
-      child: child,
-    ),
-    child: widget.child,
-  );
-}
-
 /// A draggable sheet's drag while one of its [SheetDragHolds] is on.
 ///
 /// It sits inside the sheet's own drag, so it takes the gesture first (as an
@@ -255,10 +198,63 @@ class _HeldSheetDragState extends State<_HeldSheetDrag> with SingleTickerProvide
   late final AnimationController _offset = AnimationController.unbounded(vsync: this);
   double _dragged = 0;
 
+  /// Dragged far enough that letting go closes it: felt each time that flips.
+  bool _closes = false;
+
+  /// Unheld, BottomSheet drags the route itself: followed while a finger that came down on the
+  /// open sheet is still on it (opening and closing move the route too, untouched).
+  Animation<double>? _route;
+  double _was = 0;
+  int _fingers = 0;
+  bool _following = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context)?.animation;
+    if (route == _route) return;
+    _route?.removeListener(_onRoute);
+    _route = route?..addListener(_onRoute);
+  }
+
   @override
   void dispose() {
+    _route?.removeListener(_onRoute);
     _offset.dispose();
     super.dispose();
+  }
+
+  void _onRoute() {
+    // Held, the drag above moves the sheet and keeps the line; the route only rises or closes.
+    if (widget.holds.held) return;
+    final route = _route!;
+    final value = route.value;
+    // A finger that came down while it rose follows once it is up (not a crossing), or as soon as
+    // it pulls the sheet down mid-rise (rising only goes up; closing runs in reverse).
+    if (!_following &&
+        _fingers > 0 &&
+        (route.isCompleted || (value < _was && route.status != AnimationStatus.reverse))) {
+      _following = true;
+    }
+    _was = value;
+    if (_following) _cross(value < 1 - _closeFraction);
+  }
+
+  void _cross(bool closes) {
+    if (closes == _closes) return;
+    _closes = closes;
+    // Past the line a firm click; back over it a lighter one.
+    closes ? Feel.threshold() : Feel.tick();
+  }
+
+  void _fingerDown() {
+    if (_fingers++ == 0) _following = _route?.isCompleted ?? false;
+  }
+
+  void _fingerUp() {
+    if (--_fingers > 0) return;
+    _following = false;
+    _closes = false;
   }
 
   void _update(DragUpdateDetails details) {
@@ -269,11 +265,13 @@ class _HeldSheetDragState extends State<_HeldSheetDrag> with SingleTickerProvide
     }
     _dragged += details.delta.dy;
     _offset.value = math.max(0, _dragged);
+    _cross(_dragged > (context.size?.height ?? double.infinity) * _closeFraction);
   }
 
   /// [velocity]: pixels a second, downwards.
   void _settle([double velocity = 0]) {
     _dragged = 0;
+    _closes = false;
     if (AppMotion.reduced(context) || _offset.value == 0) {
       _offset.value = 0;
       return;
@@ -291,22 +289,27 @@ class _HeldSheetDragState extends State<_HeldSheetDrag> with SingleTickerProvide
   }
 
   @override
-  Widget build(BuildContext context) => RawGestureDetector(
-    gestures: {
-      _HeldDragRecognizer: GestureRecognizerFactoryWithHandlers<_HeldDragRecognizer>(
-        () => _HeldDragRecognizer(holds: widget.holds, debugOwner: this),
-        (recognizer) => recognizer
-          ..holds = widget.holds
-          ..onlyAcceptDragOnThreshold = true
-          ..onUpdate = _update
-          ..onEnd = _end
-          ..onCancel = _settle,
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => _fingerDown(),
+    onPointerUp: (_) => _fingerUp(),
+    onPointerCancel: (_) => _fingerUp(),
+    child: RawGestureDetector(
+      gestures: {
+        _HeldDragRecognizer: GestureRecognizerFactoryWithHandlers<_HeldDragRecognizer>(
+          () => _HeldDragRecognizer(holds: widget.holds, debugOwner: this),
+          (recognizer) => recognizer
+            ..holds = widget.holds
+            ..onlyAcceptDragOnThreshold = true
+            ..onUpdate = _update
+            ..onEnd = _end
+            ..onCancel = _settle,
+        ),
+      },
+      child: AnimatedBuilder(
+        animation: _offset,
+        builder: (context, child) => Transform.translate(offset: Offset(0, _offset.value), child: child),
+        child: widget.builder(_offset),
       ),
-    },
-    child: AnimatedBuilder(
-      animation: _offset,
-      builder: (context, child) => Transform.translate(offset: Offset(0, _offset.value), child: child),
-      child: widget.builder(_offset),
     ),
   );
 }
@@ -322,7 +325,7 @@ class _HeldDragRecognizer extends VerticalDragGestureRecognizer {
   bool isPointerAllowed(PointerEvent event) => holds.held && super.isPointerAllowed(event);
 }
 
-/// 玻璃弹层顶部的拖把手(36×4,次级文字色 35%)。
+/// The drag handle at the top of the glass sheet (36×4, secondary text color at 35%).
 class SheetDragHandle extends StatelessWidget {
   const SheetDragHandle({super.key, this.onDismiss});
 
@@ -360,8 +363,8 @@ class SheetDragHandle extends StatelessWidget {
   }
 }
 
-/// 弹层标题行:遵循共同退出策略;二级页保留左侧返回钮。
-/// 标题和右侧操作的可见边缘与 [kSheetGutter](20) 对齐。
+/// Popover title row: follows the common exit policy; secondary pages keep the left back button.
+/// The visible edges of the title and right-side actions align with [kSheetGutter](20).
 class SheetHeader extends StatelessWidget {
   const SheetHeader(this.title, {super.key, this.actions = const [], this.maxLines = 1});
 
@@ -376,18 +379,18 @@ class SheetHeader extends StatelessWidget {
   Widget build(BuildContext context) => SheetTitleBar(title, actions: actions, maxLines: maxLines);
 }
 
-/// 弹层内的分组:一块 card 玻璃,组内项之间 2px 间隙,不画分隔线
-/// (靠留白与材质分组)。
+/// Group inside a sheet: one piece of card glass, 2px gaps between items in the group, no divider lines
+/// (grouped by whitespace and material).
 class SheetGroup extends StatelessWidget {
   const SheetGroup({super.key, required this.children, this.title, this.margin});
 
   final List<Widget> children;
 
-  /// 可选组标题(卡片上方,labelLarge + 次级文字色)。
+  /// Optional group title (above the card, labelLarge + secondary text color).
   final String? title;
 
-  /// 缺省:页面里左右 16;`showAppSheet` 弹层里左右 [kSheetGutter](20)。
-  /// 上下 6。
+  /// Default: 16 horizontal padding in pages; [kSheetGutter] (20) in `showAppSheet` sheets.
+  /// Top/bottom 6.
   final EdgeInsets? margin;
 
   @override
@@ -413,7 +416,7 @@ class SheetGroup extends StatelessWidget {
             tier: GlassTier.card,
             borderRadius: radius,
             child: Material(
-              // 水波画在玻璃之上,而不是被半透明填充盖住。
+              // The ripple is drawn above the glass instead of being covered by the translucent fill.
               type: MaterialType.transparency,
               clipBehavior: Clip.antiAlias,
               shape: shape,

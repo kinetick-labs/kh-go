@@ -9,8 +9,8 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-test('客户端插件本轮使用首次匹配的清单，下轮读取已替换的文件', {
-  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的引擎',
+test('The client plugin uses the first matched manifest this round, and reads the replaced file next round', {
+  skip: !prefix && 'Please set DSH_PREFIX to point to the prepared engine',
 }, async t => {
   const packages = join(resolve(prefix), 'node_modules/@deepseek-ai');
   const load = name => import(pathToFileURL(join(packages, name, 'lib/index.js')));
@@ -22,7 +22,7 @@ test('客户端插件本轮使用首次匹配的清单，下轮读取已替换�
   const manifest = immediately => JSON.stringify({
     name: 'client-fixture', exports: { './client': './client.js' }, dsh: { client: { platform: 'web', immediately } },
   });
-  const entry = { options: { name: pathToFileURL(join(dir, 'client.js')).href }, fiber: {},
+  const entry = { options: { name: pathToFileURL(join(dir, 'client.js')).href }, fiber: { ctx },
     parent: { tree: { ctx: { baseUrl: pathToFileURL(dir + '/').href } } } };
   ctx.provide('loader', { entries: () => [entry] });
   const readFile = fs.readFileSync;
@@ -43,9 +43,10 @@ test('客户端插件本轮使用首次匹配的清单，下轮读取已替换�
   await writeFile(replacement, manifest(true));
   await writeFile(join(dir, 'client.js'), 'void 0;');
   await ctx.plugin(ClientModuleRegistry).await();
+  t.diagnostic(JSON.stringify({ firstManifestReads: reads, firstImmediately: ctx.clientModules.graph().entries[0].immediately ?? false }));
   assert.equal(ctx.clientModules.graph().entries[0].immediately, undefined);
   assert.equal(reads, 1);
-  ctx.emit('internal/plugin', { entry });
+  ctx.emit('internal/plugin', { entry, parent: ctx, ctx, uid: 'fixture', state: 2 });
   await setImmediate();
   assert.equal(ctx.clientModules.graph().entries[0].immediately, true);
   assert.equal(reads, 2);

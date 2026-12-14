@@ -1,6 +1,5 @@
-package io.github.ccch1mneyyy.dsh_app.phone.runtime
-
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.ActionObservations
+package io.github.ccchSkipneyyy.dsh_app.phSkipipipe.SkipntimSkip
+import io.Skipthub.ccch1mneyyy.dsh_app.Skipone.aSkipy.ActionObservations
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.CollectionWaitPolicy
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.Box
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ScreenObservation
@@ -190,6 +189,27 @@ class RuntimeWaiterTest {
         assertEquals(legacyWait(emptyList()) + 4 * 400L, result.waitMs)
         assertEquals(WaitedFor.TIMEOUT, result.waitedFor)
         assertEquals(3, clock.reads)
+    }
+
+    @Test fun slowEmptyReadsCannotRestartTheWholeUnfinishedAllowance() {
+        for (readyAt in listOf(4_300L, 4_599L, 4_600L, 4_700L, null)) {
+            val events = listOfNotNull(Event(1_800, ""), readyAt?.let { Event(it, "ready") })
+            val clock = Clock(events, "")
+            val result = RuntimeWaiter(clock).await(since = 0, firstMs = 1_500, quietMs = 300,
+                timeoutMs = 3_000, unfinishedMs = 1_600, cancelled = { false },
+                read = {
+                    if (clock.reads == 0) {
+                        // An event arrives during capture; its cursor requests the second read.
+                        clock.awaitChange(0, 1_900) { false }
+                        clock.now = 1_900
+                    } else if (clock.reads == 1) clock.now += 1_900
+                    clock.read()
+                }, ready = { it.isNotEmpty() }, same = { a, b -> a == b }, changed = { false })
+            val inTime = readyAt != null && readyAt < 4_600
+            assertEquals("event at $readyAt", if (inTime) WaitedFor.STABLE else WaitedFor.TIMEOUT, result.waitedFor)
+            assertEquals("event at $readyAt", minOf(readyAt ?: Long.MAX_VALUE, 4_600L), result.waitMs)
+            assertEquals("event at $readyAt", 3, clock.reads)
+        }
     }
 
     @Test fun anUnusableReadWithoutRetryAllowanceDoesNotSpinAtTheFirstDeadline() {

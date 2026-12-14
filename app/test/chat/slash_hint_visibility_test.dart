@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/harness.dart';
 
-const _permission = SlashCommand(name: 'permission', label: '权限', description: '选择预设', hint: '<预设名>');
+const _permission = SlashCommand(name: 'permission', label: 'Permissions', description: 'Select preset', hint: '<preset name>');
 const _skill = SlashCommand(
   name: 'code-review',
   label: 'code-review',
@@ -36,14 +36,14 @@ void main() {
   });
 
   test('an empty argument on the command line retains the real hint', () {
-    for (final text in ['/permission ', '/permission \t', ' \t/权限  ']) {
+    for (final text in ['/permission ', '/permission \t', ' \t/permissions ']) {
       final content = PaletteContent.of(_commands, text) as PaletteHint;
       expect(content.command, same(_permission));
     }
   });
 
   test('writing an argument closes the hint, including multiline text', () {
-    for (final text in ['/permission read-only', '/permission 只读', '/permission \nread-only']) {
+    for (final text in ['/permission read-only', '/permission read-only', '/permission \nread-only']) {
       expect(PaletteContent.of(_commands, text), isNull, reason: text);
     }
   });
@@ -65,7 +65,7 @@ void main() {
   });
 
   test('name completion still considers only the text before the caret', () {
-    final inserted = PaletteContent.of(_commands, '/已有文字', caret: 1) as PaletteMatches;
+    final inserted = PaletteContent.of(_commands, '/existing text', caret: 1) as PaletteMatches;
     expect(inserted.commands, _commands);
     expect(inserted.typed, isFalse);
     final editing = PaletteContent.of(_commands, '/permission read-only', caret: 4) as PaletteMatches;

@@ -22,6 +22,7 @@ import '../../state/sessions_state.dart' show currentSessionProvider;
 import '../bots/bot_alerts.dart';
 import '../chat/chat_screen.dart';
 import '../chat/composer_toast.dart' show composerToastGap;
+import '../companion/social/social_invite_host.dart';
 import '../engine/engine_screen.dart';
 import '../engine/reset_outcome.dart';
 import '../features/all_features_page.dart';
@@ -64,7 +65,7 @@ import 'system_entry_host.dart';
 /// rebuilds per frame; the chat underneath never does.
 ///
 /// From 840dp wide ([AdaptiveLayout]) the list stays on screen as a rail or a
-/// sidebar and 对话详情 is a column beside the chat; ≡ then folds and unfolds
+/// sidebar and Conversation Details is a column beside the chat; ≡ then folds and unfolds
 /// the list, and the drawer is only pulled over when the sidebar doesn't fit.
 ///
 /// A left swipe pulls [QuickPanel] over from the right the same way, wherever
@@ -95,29 +96,24 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
 
   late final AnimationController _quickPanel = AnimationController(vsync: this, duration: AppMotion.emphasized);
 
-  /// Mirrors "drawer at all open" so PopScope rebuilds only on the 0 ↔ >0 edge.
-  late bool _open = widget.initiallyOpen;
+  /// Mirrors "drawer at all open" so only PopScope / ExcludeSemantics update on
+  /// the 0 ↔ >0 edge without rebuilding ChatScreen, WallpaperBackdrop or drawers.
+  late final _drawerOpen = ValueNotifier<bool>(widget.initiallyOpen);
 
   /// The same for [_quickPanel].
-  bool _quickPanelOpen = false;
+  final _quickPanelOpen = ValueNotifier<bool>(false);
 
   /// The pulled-over drawer's identity bar height: its notices stand above it.
   final _identityBar = ValueNotifier<double>(0);
 
-  /// 「宠物设置」 from the floating pet's menu (every tap, not deduplicated).
+  ///  "Pet settings"  from the floating pet's menu (every tap, not deduplicated).
   StreamSubscription<void>? _petSettings;
 
   @override
   void initState() {
     super.initState();
-    _drawer.addListener(() {
-      final open = _drawer.value > 0;
-      if (open != _open) setState(() => _open = open);
-    });
-    _quickPanel.addListener(() {
-      final open = _quickPanel.value > 0;
-      if (open != _quickPanelOpen) setState(() => _quickPanelOpen = open);
-    });
+    _drawer.addListener(() => _drawerOpen.value = _drawer.value > 0);
+    _quickPanel.addListener(() => _quickPanelOpen.value = _quickPanel.value > 0);
     _petSettings = ref.read(petOverlayChannelProvider).settingsRequests.listen((_) {
       if (mounted) unawaited(PetSettingsPage.open(context));
     });
@@ -128,6 +124,8 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     unawaited(_petSettings?.cancel());
     _drawer.dispose();
     _quickPanel.dispose();
+    _drawerOpen.dispose();
+    _quickPanelOpen.dispose();
     _identityBar.dispose();
     super.dispose();
   }
@@ -234,7 +232,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
 
   void _openDestination(DrawerDestination destination) {
     final page = switch (destination) {
-      // The active host's DSH Web, as every other 网页版 entry opens it.
+      // The active host's KH Go Web, as every other Web version entry opens it.
       DrawerDestination.web => null,
       DrawerDestination.remote => const RemoteScreen(),
       DrawerDestination.plugins => const PluginsScreen(),
@@ -319,24 +317,29 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     final chat = widget.chatBuilder?.call(_onMenu) ?? ChatScreen(onOpenDrawer: _onMenu, backdrop: false);
     // The floating pet outside the app hears every pet state.
     ref.listen<void>(petOverlayBridgeProvider, (_, _) {});
+    final openSignals = Listenable.merge([_drawerOpen, _quickPanelOpen]);
     return SafeModeNoticeListener(
       child: PhoneStopWatcher(
-        child: PopScope(
-          canPop: !_open && !_quickPanelOpen && !(selecting && sidebar),
-          onPopInvokedWithResult: (didPop, _) {
-            if (didPop) return;
-            final selection = ref.read(drawerSelectionProvider.notifier);
-            if (_quickPanelOpen) {
-              _closeQuickPanel();
-            } else if (selection.active) {
-              selection.end();
-            } else {
-              _closeDrawer();
-            }
-          },
+        child: ListenableBuilder(
+          listenable: openSignals,
+          builder: (context, child) => PopScope(
+            canPop: !_drawerOpen.value && !_quickPanelOpen.value && !(selecting && sidebar),
+            onPopInvokedWithResult: (didPop, _) {
+              if (didPop) return;
+              final selection = ref.read(drawerSelectionProvider.notifier);
+              if (_quickPanelOpen.value) {
+                _closeQuickPanel();
+              } else if (selection.active) {
+                selection.end();
+              } else {
+                _closeDrawer();
+              }
+            },
+            child: child!,
+          ),
           child: AnnotatedRegion<SystemUiOverlayStyle>(
             value: dshSystemOverlay(Theme.of(context).brightness),
-            // 首页 / 对话 and the drawer: the custom wallpaper when one is in use.
+            // Home / Chats and the drawer: the custom wallpaper when one is in use.
             child: WallpaperBackdrop(
               child: _DrawerNoticeTheme(
                 drawer: _drawer,
@@ -358,7 +361,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
                       else ...[
                         const BackgroundPauseHost(),
                         if (ref.watch(operatingSystemProvider) == 'ohos') ...[
-                          // 系统操作: its session and a handoff's prompt (draws nothing here).
+                          // System actions: its session and a handoff's prompt (draws nothing here).
                           const SystemActionsHost(),
                           // How a reset asked for before the app reopened came out (draws nothing).
                           const ResetReceiptHost(),
@@ -368,13 +371,15 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
                       const UpdateLaunchCheck(),
                       // The voice model chosen during setup: download, resume, ready / failed notices (draws nothing).
                       const VoiceModelHost(),
-                      // 公测版: once in a while, an invitation to star the project (draws nothing).
+                      // Public beta: once in a while, an invitation to star the project (draws nothing).
                       StarPromptHost(drawer: _drawer, quickPanel: _quickPanel),
                       // App links / shared files: routes them to their feature (draws nothing).
                       const LinkHost(),
-                      // Share codes (分享码): registers its links and files with the router.
+                      // Pairing links for the companion's neighbors: asks before pairing (draws nothing).
+                      const SocialInviteHost(),
+                      // Share codes ('share code'): registers its links and files with the router.
                       const ShareCodeHost(),
-                      // Character cards opened with the app: into 酒馆.
+                      // Character cards opened with the app: into Tavern.
                       const TavernIntakeHost(),
                       // Share sheet, launcher shortcuts, the tile: into the chat (draws nothing).
                       SystemEntryHost(onReveal: _revealChat),
@@ -382,8 +387,12 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
                       const ForumLinkHost(),
                       // DS Bot: keeps its feed and notifications alive with the shell.
                       const BotAlertsHost(),
-                      ExcludeSemantics(
-                        excluding: _open || _quickPanelOpen,
+                      ListenableBuilder(
+                        listenable: openSignals,
+                        builder: (context, child) => ExcludeSemantics(
+                          excluding: _drawerOpen.value || _quickPanelOpen.value,
+                          child: child!,
+                        ),
                         child: _SideParallax(
                           drawer: _drawer,
                           drawerWidth: width,
@@ -396,7 +405,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
                             body: RawGestureDetector(
                               // translucent: join the hit chain without swallowing taps
                               // meant for the chat; wraps the whole chat column so empty
-                              // areas still drag. Not 对话详情 beside it: its tabs swipe.
+                              // areas still drag. Not Conversation Details beside it: its tabs swipe.
                               // No drawer to pull while the sidebar shows.
                               behavior: HitTestBehavior.translucent,
                               gestures: {if (!sidebar) ..._drawerGestures, if (quickPanelOn) ..._quickPanelGestures},
@@ -450,11 +459,14 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
                             animation: _quickPanel,
                             width: _quickPanelWidth(context),
                             fromRight: true,
-                            drawer: QuickPanel(
-                              motion: _quickPanel,
-                              onOpen: _openDestination,
-                              onClose: _closeQuickPanel,
-                              sessionId: _quickPanelOpen ? sessionId : null,
+                            drawer: ValueListenableBuilder<bool>(
+                              valueListenable: _quickPanelOpen,
+                              builder: (context, open, _) => QuickPanel(
+                                motion: _quickPanel,
+                                onOpen: _openDestination,
+                                onClose: _closeQuickPanel,
+                                sessionId: open ? sessionId : null,
+                              ),
                             ),
                             onClose: _closeQuickPanel,
                           ),
@@ -539,15 +551,18 @@ class _SideParallax extends StatelessWidget {
   final Widget child;
 
   static const _share = 0.14;
+  static const _still = AlwaysStoppedAnimation<double>(0);
 
   @override
   Widget build(BuildContext context) {
     final fluid = AppMotion.fluid(context);
     return AnimatedBuilder(
-      animation: Listenable.merge([drawer, quickPanel]),
+      animation: fluid ? Listenable.merge([drawer, quickPanel]) : _still,
       child: child,
       builder: (context, child) => Transform.translate(
-        offset: Offset(fluid ? _share * (drawer.value * drawerWidth - quickPanel.value * quickPanelWidth) : 0, 0),
+        offset: fluid
+            ? Offset(_share * (drawer.value * drawerWidth - quickPanel.value * quickPanelWidth), 0)
+            : Offset.zero,
         child: child,
       ),
     );
@@ -589,8 +604,8 @@ class _DrawerOverlay extends StatelessWidget {
                 ),
               ),
             ),
-            // 面板位置用 Transform 走(paint-only):每帧改 Positioned.left 会让
-            // Stack 和整块抽屉重新布局,拖动时白白多一层成本。
+            // Panel position goes through Transform (paint-only): changing Positioned.left every frame would make
+            // Stack and the whole drawer are laid out again, adding an extra layer of cost when dragging.
             Positioned(
               left: fromRight ? null : 0,
               right: fromRight ? 0 : null,

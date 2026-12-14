@@ -21,17 +21,17 @@ test('the model index names parameters and sends scripted skills to run', () => 
   assert.equal(row.hasScript, true);
   assert.deepEqual(row.parameterNames, ['query']);
   assert.equal(row.needsRelearn, undefined);
-  assert.match(row.description, /\[可直接回放\]/);
-  assert.match(text, /用 run 的 skill 形式直接回放/);
-  assert.match(text, /params 按所列参数名传值/);
+  assert.match(row.description, /\[Directly replayable\]/);
+  assert.match(text, /replay directly with the run skill form/);
+  assert.match(text, /pass values via params using the listed parameter names/);
   assert(!text.includes('Search text'));
 });
 
 test('full content adds only script metadata and keeps the complete original procedure', () => {
   const text = skillContent(scripted({ script: { steps: [{ text: 'NOT_MODEL_METADATA' }] } }));
-  assert.match(text, /^## 可直接回放\n/);
-  assert.match(text, /参数名：\["query"\]/);
-  assert.match(text, /用 run 的 skill 形式直接回放/);
+  assert.match(text, /^## Directly replayable\n/);
+  assert.match(text, /Parameter names: \["query"\]/);
+  assert.match(text, /replay directly with the run skill form/);
   assert(!text.includes('Search text'));
   assert(text.endsWith('\n\n' + body));
   assert(!text.includes('NOT_MODEL_METADATA'));
@@ -43,7 +43,7 @@ test('legacy entries keep their original body and have no scripted run guidance'
   assert.equal(row.hasScript, undefined);
   assert.equal(row.parameterNames, undefined);
   assert.equal(row.needsRelearn, undefined);
-  assert(!row.description.includes('[可直接回放]'));
+  assert(!row.description.includes('[Directly replayable]'));
   assert(!text.includes('params'));
 });
 
@@ -52,8 +52,8 @@ test('a relearn marker is visible without changing selection or the original pro
   const [row] = rows(indexText(state([skill])));
   assert.equal(row.name, skill.name);
   assert.equal(row.needsRelearn, true);
-  assert.match(row.description, /\[需重新学习\]/);
-  assert.match(skillContent(skill), /需要重新学习：是/);
+  assert.match(row.description, /\[Needs relearning\]/);
+  assert.match(skillContent(skill), /Needs relearning: yes/);
   assert(skillContent(skill).endsWith(body));
 });
 

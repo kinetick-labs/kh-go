@@ -70,7 +70,7 @@ void main() {
 
   group('HostRef', () {
     test('round-trips and compares by kind + id', () {
-      for (final ref in [HostRef.local, const HostRef.ssh('ssh-1'), const HostRef.relay('mac', name: '家里的 Mac')]) {
+      for (final ref in [HostRef.local, const HostRef.ssh('ssh-1'), const HostRef.relay('mac', name: 'Home Mac')]) {
         expect(HostRef.decode(ref.encode()), ref);
       }
       expect(HostRef.decode(const HostRef.relay('mac', name: 'A').encode()).name, 'A');
@@ -81,10 +81,10 @@ void main() {
     });
 
     test('labels read well in the chat header', () {
-      expect(hostLabel(HostKind.local, null), '本机');
-      expect(hostLabel(HostKind.ssh, '电脑'), '电脑 · SSH');
-      expect(hostLabel(HostKind.relay, '家里的 Mac'), '家里的 Mac · 远程');
-      expect(hostLabel(HostKind.ssh, '一个名字特别特别特别特别长的服务器'), endsWith('… · SSH'));
+      expect(hostLabel(HostKind.local, null), 'This device');
+      expect(hostLabel(HostKind.ssh, 'Computer'), 'Computer · SSH');
+      expect(hostLabel(HostKind.relay, 'Home Mac'), 'Mac at home · Remote');
+      expect(hostLabel(HostKind.ssh, 'A server with a really really really really long name'), endsWith('… · SSH'));
     });
   });
 
@@ -113,7 +113,7 @@ void main() {
     });
 
     test('moving to another machine forgets the pinned key; renaming does not', () {
-      expect(sampleSsh.copyWith(name: '新名字').hostKeyFingerprint, isNotNull);
+      expect(sampleSsh.copyWith(name: 'New name').hostKeyFingerprint, isNotNull);
       expect(sampleSsh.copyWith(host: '10.0.0.9').hostKeyFingerprint, isNull);
       expect(sampleSsh.copyWith(port: 2222).hostKeyFingerprint, isNull);
       expect(sampleSsh.copyWith(name: 'x').connectionKey, sampleSsh.connectionKey);
@@ -186,7 +186,7 @@ void main() {
         HostsController.prefsKey: jsonEncode([sampleSsh.toJson()]),
       });
       final c = container();
-      final other = sampleSsh.copyWith(name: '服务器', host: '10.0.0.2');
+      final other = sampleSsh.copyWith(name: 'Server', host: '10.0.0.2');
       final second = SshHostConfig.fromJson({...other.toJson(), 'id': 'ssh-other'})!;
       await c.read(hostsProvider.notifier).saveSsh(second);
       expect(c.read(hostsProvider).ssh.map((h) => h.id), [sampleSsh.id, 'ssh-other']);
@@ -203,7 +203,7 @@ void main() {
       expect(c.read(hostsProvider).sshById(sampleSsh.id)!.hostKeyFingerprint, isNull);
     });
 
-    test('removing the active host deletes its secrets and falls back to 本机', () async {
+    test('removing the active host deletes its secrets and falls back to Local', () async {
       final c = container();
       await loaded(c);
       final hosts = c.read(hostsProvider.notifier);
@@ -229,17 +229,17 @@ void main() {
 
       final again = container();
       again.read(activeHostProvider);
-      await until(again, activeHostProvider, (host) => host == const HostRef.ssh('ssh-test'), what: '已恢复活动主机');
+      await until(again, activeHostProvider, (host) => host == const HostRef.ssh('ssh-test'), what: 'Active host restored');
       expect(again.read(activeHostProvider), const HostRef.ssh('ssh-test'));
     });
   });
 
   group('activeConnectionProvider', () {
-    test('本机 → the local connection', () async {
+    test('This device → the local connection', () async {
       final c = container();
       final sub = c.listen(activeConnectionProvider, (_, _) {});
       addTearDown(sub.close);
-      await until(c, activeConnectionProvider, (s) => !s.isLoading, what: '本机连接状态');
+      await until(c, activeConnectionProvider, (s) => !s.isLoading, what: 'Local connection status');
       expect(c.read(activeConnectionProvider).value, isNull);
     });
 
@@ -259,21 +259,21 @@ void main() {
       final statuses = c.listen(hostLinkStatusProvider(HostRef.ssh(sampleSsh.id)), (_, _) {});
       addTearDown(statuses.close);
 
-      await until(c, activeConnectionProvider, (s) => s.value != null, what: '远程主机连接成功');
+      await until(c, activeConnectionProvider, (s) => s.value != null, what: 'Remote host connected');
       final conn = c.read(activeConnectionProvider).value!;
       expect(conn.isLocal, isFalse);
       expect(conn.kind, HostKind.ssh);
-      expect(conn.label, '电脑 · SSH');
+      expect(conn.label, 'Computer · SSH');
       expect(conn.workingDirectory, '/home/me/code');
       expect(seen.first.isLoading, isTrue);
       expect(c.read(hostLinkStatusProvider(HostRef.ssh(sampleSsh.id))).value?.isConnected, isTrue);
 
-      // Switching back to 本机 closes the SSH link (once nothing watches it).
+      // Switching back to Local closes the SSH link (once nothing watches it).
       statuses.close();
       final closed = server.last.done;
       c.read(activeHostProvider.notifier).select(HostRef.local);
-      await until(c, activeConnectionProvider, (s) => !s.isLoading && s.value == null, what: '已切回本机');
-      await closed.timeout(const Duration(seconds: 5), onTimeout: () => fail('等待超时：旧 SSH 已关闭'));
+      await until(c, activeConnectionProvider, (s) => !s.isLoading && s.value == null, what: 'Switched back to local');
+      await closed.timeout(const Duration(seconds: 5), onTimeout: () => fail('Wait timed out: old SSH was closed'));
       expect(c.read(activeConnectionProvider).value, isNull);
       expect(server.last.isClosed, isTrue);
     });
@@ -291,11 +291,11 @@ void main() {
       c.read(activeHostProvider.notifier).select(host);
       final sub = c.listen(activeConnectionProvider, (_, _) {});
       addTearDown(sub.close);
-      await until(c, activeConnectionProvider, (s) => s.hasError, what: '指纹不一致');
+      await until(c, activeConnectionProvider, (s) => s.hasError, what: 'Fingerprint mismatch');
       final link = c.read(hostLinkProvider(host));
       await c.read(hostsProvider.notifier).resetHostKey(sampleSsh.id);
       await c.read(hostsProvider.notifier).pinHostKey(sampleSsh.id, server.hostKey);
-      await until(c, activeConnectionProvider, (s) => s.value != null, what: '新指纹连接成功');
+      await until(c, activeConnectionProvider, (s) => s.value != null, what: 'New fingerprint connected successfully');
       expect(c.read(hostLinkProvider(host)), same(link));
       expect(c.read(activeConnectionProvider).value?.client, same(link!.currentClient));
     });
@@ -308,10 +308,10 @@ void main() {
       c.read(activeHostProvider.notifier).select(host);
       final sub = c.listen(activeConnectionProvider, (_, _) {});
       addTearDown(sub.close);
-      await until(c, activeConnectionProvider, (s) => s.value != null, what: 'SSH 已连接');
+      await until(c, activeConnectionProvider, (s) => s.value != null, what: 'SSH connected');
       final client = c.read(activeConnectionProvider).value!.client;
       await c.read(hostsProvider.notifier).saveSsh(sampleSsh.copyWith(workingDirectory: () => '~/new'));
-      await until(c, activeConnectionProvider, (s) => s.value?.workingDirectory == '/home/me/new', what: '工作目录已更新');
+      await until(c, activeConnectionProvider, (s) => s.value?.workingDirectory == '/home/me/new', what: 'Working directory updated');
       expect(server.transports, hasLength(1));
       expect(c.read(activeConnectionProvider).value!.client, same(client));
     });
@@ -324,19 +324,19 @@ void main() {
       c.read(activeHostProvider.notifier).select(host);
       final sub = c.listen(activeConnectionProvider, (_, _) {});
       addTearDown(sub.close);
-      await until(c, activeConnectionProvider, (s) => s.value != null, what: 'SSH 已连接');
+      await until(c, activeConnectionProvider, (s) => s.value != null, what: 'SSH connected');
       final link = c.read(hostLinkProvider(host));
       await c
           .read(hostsProvider.notifier)
-          .saveSsh(sampleSsh.copyWith(name: '办公室', hostKeyFingerprint: () => 'SHA256:next'));
-      await until(c, activeConnectionProvider, (s) => s.value?.label == '办公室 · SSH', what: '主机名已更新');
+          .saveSsh(sampleSsh.copyWith(name: 'Office', hostKeyFingerprint: () => 'SHA256:next'));
+      await until(c, activeConnectionProvider, (s) => s.value?.label == 'Office · SSH', what: 'Hostname updated');
       expect(c.read(hostLinkProvider(host)), same(link));
       expect(server.transports, hasLength(1));
       expect((link as SshHostLink).config.hostKeyFingerprint, 'SHA256:next');
     });
 
     test('a failed SSH host surfaces as AsyncError, and retry recovers', () async {
-      server.failNext.add(const HostLinkError(HostLinkErrorKind.authFailed, '登录被拒绝'));
+      server.failNext.add(const HostLinkError(HostLinkErrorKind.authFailed, 'Login rejected'));
       final c = container();
       await loaded(c);
       await c.read(hostsProvider.notifier).saveSsh(sampleSsh, secrets: const SshSecrets(password: 'pw'));
@@ -344,22 +344,22 @@ void main() {
       c.read(activeHostProvider.notifier).select(host);
       final sub = c.listen(activeConnectionProvider, (_, _) {});
       addTearDown(sub.close);
-      await until(c, activeConnectionProvider, (s) => s.hasError, what: 'SSH 连接失败');
+      await until(c, activeConnectionProvider, (s) => s.hasError, what: 'SSH connection failed');
       expect(c.read(activeConnectionProvider).hasError, isTrue);
 
       c.read(remoteConnectionProvider(host).notifier).retry();
-      await until(c, activeConnectionProvider, (s) => s.value != null, what: 'SSH 重试成功');
-      expect(c.read(activeConnectionProvider).value?.label, '电脑 · SSH');
+      await until(c, activeConnectionProvider, (s) => s.value != null, what: 'SSH retry succeeded');
+      expect(c.read(activeConnectionProvider).value?.label, 'Computer · SSH');
     });
 
-    test('an SSH host that no longer exists falls back to 本机', () async {
+    test('an SSH host that no longer exists falls back to Local', () async {
       final c = container();
       await loaded(c);
       c.read(activeHostProvider.notifier).select(const HostRef.ssh('ssh-gone'));
       final sub = c.listen(activeConnectionProvider, (_, _) {});
       addTearDown(sub.close);
-      await until(c, activeConnectionProvider, (s) => !s.isLoading, what: '未知主机回到本机');
-      // Same as 本机 (whose fake engine isn't running).
+      await until(c, activeConnectionProvider, (s) => !s.isLoading, what: 'Unknown host fallback to local');
+      // Same as Local (whose fake engine isn't running).
       expect(c.read(activeConnectionProvider), const AsyncData<HostConnection?>(null));
     });
 
@@ -367,11 +367,11 @@ void main() {
       final relay = FakeRelayBackend(user: sampleRelayUser);
       final c = container(relay: relay);
       await c.read(relayAccountProvider.future);
-      c.read(activeHostProvider.notifier).select(const HostRef.relay('mac', name: '家里的 Mac'));
+      c.read(activeHostProvider.notifier).select(const HostRef.relay('mac', name: 'Home Mac'));
       final sub = c.listen(activeConnectionProvider, (_, _) {});
       addTearDown(sub.close);
-      await until(c, activeConnectionProvider, (s) => s.value != null, what: '远程主机连接成功');
-      expect(c.read(activeConnectionProvider).value?.label, '家里的 Mac · 远程');
+      await until(c, activeConnectionProvider, (s) => s.value != null, what: 'Remote host connected');
+      expect(c.read(activeConnectionProvider).value?.label, 'Mac at home · Remote');
       expect(relay.connected, ['mac']);
     });
 
@@ -388,7 +388,7 @@ void main() {
         c,
         hostLinkStatusProvider(const HostRef.relay('nas')),
         (s) => s.value?.error?.kind == HostLinkErrorKind.hostOffline,
-        what: '主机离线状态',
+        what: 'Host offline status',
       );
       final status = c.read(hostLinkStatusProvider(const HostRef.relay('nas'))).value;
       expect(status?.error?.kind, HostLinkErrorKind.hostOffline);
@@ -457,7 +457,7 @@ void main() {
       final c = container(relay: FakeRelayBackend());
       final state = await c.read(relayAccountProvider.future);
       expect(state.providers.map((p) => p.id), ['zhihu', 'github', 'google']);
-      expect(state.providers.first.displayName, '知乎');
+      expect(state.providers.first.displayName, 'Zhihu');
     });
 
     test('login(providerId) signs in with that provider', () async {
@@ -472,7 +472,7 @@ void main() {
       );
       await c.read(relayAccountProvider.future);
       final login = c.read(relayAccountProvider.notifier).login(providerId: 'github');
-      await until(c, relayAccountProvider, (s) => s.value?.loginUrl != null, what: 'GitHub 登录已打开');
+      await until(c, relayAccountProvider, (s) => s.value?.loginUrl != null, what: 'GitHub login opened');
       expect(relay.loginProviderIds, ['github']);
       expect(opened.single.host, 'dsh.r2049.cn');
       relay.pendingLogin!.complete(sampleRelayUser);
@@ -492,7 +492,7 @@ void main() {
       );
       await c2.read(relayAccountProvider.future);
       final login = c2.read(relayAccountProvider.notifier).login();
-      await until(c2, relayAccountProvider, (s) => s.value?.loginUrl != null, what: '浏览器登录已打开');
+      await until(c2, relayAccountProvider, (s) => s.value?.loginUrl != null, what: 'Browser login opened');
       expect(c2.read(relayAccountProvider).value!.loggingIn, isTrue);
       expect(opened.single.host, 'dsh.r2049.cn');
       relay.pendingLogin!.complete(sampleRelayUser);
@@ -500,10 +500,10 @@ void main() {
       final state = c2.read(relayAccountProvider).value!;
       expect(state.signedIn, isTrue);
       expect(state.loggingIn, isFalse);
-      expect(state.hosts.map((h) => h.name), ['家里的 Mac', '书房 NAS']);
+      expect(state.hosts.map((h) => h.name), ['Home Mac', 'Study NAS']);
     });
 
-    test('logout while a relay host is active switches back to 本机', () async {
+    test('logout while a relay host is active switches back to Local', () async {
       final c = container(relay: FakeRelayBackend(user: sampleRelayUser));
       await c.read(relayAccountProvider.future);
       c.read(activeHostProvider.notifier).select(const HostRef.relay('mac'));
@@ -515,12 +515,12 @@ void main() {
 
   test('RelayHost subtitle', () {
     expect(sampleRelayHosts.first.subtitle, 'macOS · Harness 0.2.1-rc.2');
-    expect(const RelayHost(id: 'x', name: 'x', online: false).subtitle, '离线');
+    expect(const RelayHost(id: 'x', name: 'x', online: false).subtitle, 'Offline');
   });
 
   test('status summaries', () {
-    expect(const HostLinkStatus(HostLinkPhase.reconnecting, attempt: 3).summary, contains('第 3 次'));
-    expect(HostLinkStatus.idle.summary, '未连接');
+    expect(const HostLinkStatus(HostLinkPhase.reconnecting, attempt: 3).summary, contains('3rd time'));
+    expect(HostLinkStatus.idle.summary, 'Not connected');
     expect(const HostLinkStatus(HostLinkPhase.connecting).withStep(HostLinkStep.tunnel).completed, {
       HostLinkStep.connect,
       HostLinkStep.verifyHostKey,

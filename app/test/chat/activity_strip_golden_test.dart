@@ -58,24 +58,24 @@ RunActivity act(
 );
 
 final states = <(RunActivity, int)>[
-  (act(ActivityKind.waiting, '思考中', ago: const Duration(seconds: 1)), 1),
-  (act(ActivityKind.thinking, '思考中'), 2),
+  (act(ActivityKind.waiting, 'Thinking', ago: const Duration(seconds: 1)), 1),
+  (act(ActivityKind.thinking, 'Thinking'), 2),
   (
     act(
       ActivityKind.thinking,
-      '思考中',
+      'Thinking',
       ago: const Duration(seconds: 1),
       after: (name: 'bash', command: 'flutter test test/auth', failed: true),
     ),
     3,
   ),
-  (act(ActivityKind.writing, '写回复中', narration: '修复登录按钮的重复提交'), 4),
-  (act(ActivityKind.tool, '跑', detail: 'flutter test test/auth', code: true, todoDone: 3, todoTotal: 5), 1),
-  (act(ActivityKind.tool, '改', detail: 'lib/auth/login_controller.dart', code: true), 3),
-  (act(ActivityKind.approval, '等你确认', detail: '跑 flutter test test/auth'), 1),
-  (act(ActivityKind.question, '等你回答', detail: '数据库用哪一个?'), 1),
-  (act(ActivityKind.retry, '重试中', detail: '第 2 次', rateLimited: true), 1),
-  (act(ActivityKind.compaction, '压缩上下文'), 1),
+  (act(ActivityKind.writing, 'Writing reply', narration: 'Fix duplicate submission on the login button'), 4),
+  (act(ActivityKind.tool, 'run', detail: 'flutter test test/auth', code: true, todoDone: 3, todoTotal: 5), 1),
+  (act(ActivityKind.tool, 'change', detail: 'lib/auth/login_controller.dart', code: true), 3),
+  (act(ActivityKind.approval, 'Waiting for your confirmation', detail: 'Run flutter test test/auth'), 1),
+  (act(ActivityKind.question, 'Waiting for your answer', detail: 'Which database to use?'), 1),
+  (act(ActivityKind.retry, 'Retrying', detail: '2nd time', rateLimited: true), 1),
+  (act(ActivityKind.compaction, 'Compress context'), 1),
 ];
 
 Widget sheet(List<Widget> children) => Builder(
@@ -118,26 +118,26 @@ void main() {
         ActivityStrip(activity: states[4].$1, speedLevel: 1),
         ActivityStrip(activity: states[3].$1, speedLevel: 4),
       ]);
-      expect(find.text('跑'), findsOneWidget);
+      expect(find.text('run'), findsOneWidget);
       expect(find.text('flutter test test/auth'), findsOneWidget);
-      expect(find.text('进度 3/5'), findsOneWidget);
+      expect(find.text('Progress 3/5'), findsOneWidget);
       // The clock is the turn's, not the step's.
       expect(find.text('0:47'), findsNWidgets(2));
-      expect(find.text('修复登录按钮的重复提交'), findsOneWidget);
+      expect(find.text('Fix duplicate submission on the login button'), findsOneWidget);
       for (final strip in tester.widgetList<ActivityStrip>(find.byType(ActivityStrip))) {
         expect(tester.getSize(find.byWidget(strip)).height, 36);
       }
     });
 
     testWidgets('the tail paints in its own layer inside the glass', (tester) async {
-      final a = act(ActivityKind.thinking, '思考中', ago: Duration.zero);
+      final a = act(ActivityKind.thinking, 'Thinking', ago: Duration.zero);
       await pumpSheet(tester, [ActivityStrip(activity: a, speedLevel: 2)]);
       final boundary = find.ancestor(of: find.byType(WhaleTail), matching: find.byType(RepaintBoundary)).first;
       expect(tester.widget<RepaintBoundary>(boundary).child, isA<WhaleTail>());
     });
 
     testWidgets('the copy holds for its window, then moves on', (tester) async {
-      final a = act(ActivityKind.thinking, '思考中', ago: Duration.zero);
+      final a = act(ActivityKind.thinking, 'Thinking', ago: Duration.zero);
       await pumpSheet(tester, [ActivityStrip(activity: a, speedLevel: 2)]);
       String shown() => activityFlavor(a, runClock())!.text;
       final first = shown();
@@ -157,7 +157,7 @@ void main() {
     testWidgets('on screen, the next window never repeats the line before (ADJ-COPY)', (tester) async {
       // A retry that starts with its turn (seed 0) used to show the same line
       // at 16 s and 20 s.
-      final a = RunActivity(kind: ActivityKind.retry, title: '重试中', since: now, turnStart: now);
+      final a = RunActivity(kind: ActivityKind.retry, title: 'Retrying', since: now, turnStart: now);
       runClock = () => now.add(const Duration(seconds: 12));
       await pumpSheet(tester, [ActivityStrip(activity: a, speedLevel: 2)]);
       String onScreen() {
@@ -191,11 +191,11 @@ void main() {
       ]);
       await tester.longPress(find.byType(ActivityStrip));
       await pumpFrames(tester, 3);
-      expect(find.text('这一步 0:09 · 约 86 tokens/秒'), findsOneWidget);
+      expect(find.text('This step 0:09 · about 86 tokens/sec'), findsOneWidget);
       await tester.pump(ActivityStrip.statsFor);
       await pumpFrames(tester, 3);
-      expect(find.textContaining('tokens/秒'), findsNothing);
-      expect(find.text('修复登录按钮的重复提交'), findsOneWidget);
+      expect(find.textContaining('tokens/sec'), findsNothing);
+      expect(find.text('Fix duplicate submission on the login button'), findsOneWidget);
       await tester.tap(find.byType(ActivityStrip));
       expect(taps, 1);
     });
@@ -290,19 +290,19 @@ void main() {
         ),
       );
       await pumpFrames(tester, 3);
-      expect(find.text('跑'), findsOneWidget);
+      expect(find.text('run'), findsOneWidget);
       expect(tester.widget<WhaleTail>(find.byType(WhaleTail)).level, 1);
 
       pulse.observe(UnknownEvent(70, runInfoTestDispatched, 'compaction/start', const {}));
       await pumpFrames(tester, 3);
-      expect(find.text('压缩上下文'), findsOneWidget);
+      expect(find.text('Compress context'), findsOneWidget);
       pulse.observe(UnknownEvent(71, runInfoTestDispatched, 'compaction/end', const {}));
       await pumpFrames(tester, 3);
-      expect(find.text('跑'), findsOneWidget);
+      expect(find.text('run'), findsOneWidget);
     });
 
     testWidgets('tip slot stays one 36dp line', (tester) async {
-      final a = act(ActivityKind.thinking, '思考中', ago: const Duration(seconds: 5));
+      final a = act(ActivityKind.thinking, 'Thinking', ago: const Duration(seconds: 5));
       await pumpSheet(tester, [ActivityStrip(activity: a, speedLevel: 2, operatingSystem: 'ohos')]);
       final expected = activityFlavor(a, now, operatingSystem: 'ohos')!;
       expect(expected.source, FlavorSource.tip);
@@ -350,7 +350,7 @@ void main() {
       });
 
       testWidgets('speed levels', (tester) async {
-        final thinking = act(ActivityKind.thinking, '思考中');
+        final thinking = act(ActivityKind.thinking, 'Thinking');
         await pumpSheet(
           tester,
           [

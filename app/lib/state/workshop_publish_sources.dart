@@ -18,11 +18,106 @@ import 'workshop_dependencies.dart';
 import 'workshop_preferences.dart';
 import 'workshop_publication.dart';
 
+/// Recommended starter tags per Workshop kind (augmented by pack features for themes).
+const workshopRecommendedTagsByKind = <String, List<String>>{
+  'pet': ['Pixel', 'Cute pet', 'Anime', 'Game', 'Original', 'Desktop'],
+  'companion': ['Live2D', 'Original', 'Fan art', 'Healing', 'Cyber'],
+  'theme': ['Minimal', 'Frosted glass', 'Retro', 'Paper & ink', 'Light', 'Dark'],
+};
+
+/// Infers a recommended controlled category and tag suggestions from a parsed
+/// [ThemePack]'s surfaces, typography, palette, and text metadata.
+({String category, List<String> tags}) inferThemeTaxonomy(ThemePack pack) {
+  final text = [
+    pack.name,
+    pack.titleZh ?? '',
+    pack.titleEn ?? '',
+    pack.description,
+    ...pack.tags,
+  ].join(' ').toLowerCase();
+
+  final isFandom = RegExp(r'doujin|fandom|cosplay|ACG|Bleach|Genshin|Honkai|Arknights|anime|anime').hasMatch(text);
+  final isRetro = RegExp(r'retro|terminal|command line|pixel|nostalgic|retro|terminal|crt|pixel|dos|matrix').hasMatch(text) ||
+      pack.typography.uiFont == 'mono' ||
+      pack.typography.readingFont == 'mono' ||
+      pack.shapes.cornerStyle == ThemeCornerStyle.bevel;
+  final isMinimal = pack.surfaces.preset == ThemeSurfacePreset.paper ||
+      pack.surfaces.preset == ThemeSurfacePreset.flat ||
+      pack.surfaces.preset == ThemeSurfacePreset.outlined ||
+      RegExp(r'minimal|paper|ink|minimal|paper|ink').hasMatch(text);
+
+  final String category;
+  if (isFandom) {
+    category = 'fandom';
+  } else if (isRetro) {
+    category = 'retro';
+  } else if (isMinimal) {
+    category = 'minimal';
+  } else if (pack.surfaces.preset == ThemeSurfacePreset.glass) {
+    category = 'glass';
+  } else {
+    category = 'other';
+  }
+
+  final tags = <String>[];
+  void add(String value) {
+    if (!tags.contains(value) && tags.length < 8) tags.add(value);
+  }
+
+  switch (pack.surfaces.preset) {
+    case ThemeSurfacePreset.glass:
+      add('Frosted glass');
+    case ThemeSurfacePreset.paper:
+      add('Paper & ink');
+    case ThemeSurfacePreset.flat:
+    case ThemeSurfacePreset.outlined:
+      add('Minimal');
+    case ThemeSurfacePreset.elevated:
+      add('Card');
+  }
+  if (isRetro) add('Retro');
+  if (pack.typography.readingFont == 'serif' || pack.typography.headingFont == 'serif') add('Serif');
+  if (pack.typography.uiFont == 'mono' || pack.typography.readingFont == 'mono') add('Monospace');
+  if (pack.surfaces.backdropImage != null) add('Wallpaper');
+  if (pack.surfaces.pattern != ThemeBackdropPattern.none) add('Texture');
+  if (pack.referencedFonts.isNotEmpty) add('Custom font');
+  if (!pack.palette.light.isEmpty) add('Light');
+  if (!pack.palette.dark.isEmpty) add('Dark');
+  for (final fallback in workshopRecommendedTagsByKind['theme']!) {
+    add(fallback);
+  }
+  return (category: category, tags: List.unmodifiable(tags));
+}
+
 class WorkshopPublishSource {
   const WorkshopPublishSource({required this.kind, required this.localId,
-    this.name, this.author, this.license, this.source, this.preview, this.library, this.store, this.themeLibrary});
+    this.name, this.titleZh, this.titleEn, this.description, this.tags = const [],
+    this.suggestedCategory, this.suggestedTags = const [],
+    this.author, this.license, this.source, this.preview, this.library, this.store, this.themeLibrary});
+
+  factory WorkshopPublishSource.fromThemePack(ThemePack pack, {ThemeLibrary? themeLibrary}) {
+    final inferred = inferThemeTaxonomy(pack);
+    return WorkshopPublishSource(
+      kind: 'theme',
+      localId: pack.id,
+      name: pack.name,
+      titleZh: pack.titleZh,
+      titleEn: pack.titleEn,
+      description: pack.description,
+      tags: List.unmodifiable(pack.tags),
+      suggestedCategory: inferred.category,
+      suggestedTags: inferred.tags,
+      author: pack.author,
+      license: pack.license,
+      source: pack.source,
+      themeLibrary: themeLibrary,
+    );
+  }
+
   final String kind, localId;
-  final String? name, author, license, source;
+  final String? name, titleZh, titleEn, description, suggestedCategory, author, license, source;
+  final List<String> tags;
+  final List<String> suggestedTags;
   final WorkshopPreviewInput? preview;
   String? get previewSource => preview?.source;
 
@@ -34,8 +129,18 @@ class WorkshopPublishSource {
   final ThemeLibrary? themeLibrary;
   bool get fromFile => library != null || store != null || themeLibrary != null;
 
+  List<String> get recommendedTags {
+    final out = <String>[];
+    for (final tag in [...suggestedTags, ...?workshopRecommendedTagsByKind[kind]]) {
+      if (!out.contains(tag)) out.add(tag);
+    }
+    return List.unmodifiable(out);
+  }
+
   WorkshopPublishSource withPreview(WorkshopPreviewInput? value) => WorkshopPublishSource(
-    kind: kind, localId: localId, name: name, author: author, license: license, source: source, preview: value,
+    kind: kind, localId: localId, name: name, titleZh: titleZh, titleEn: titleEn,
+    description: description, tags: tags, suggestedCategory: suggestedCategory,
+    suggestedTags: suggestedTags, author: author, license: license, source: source, preview: value,
     library: library, store: store, themeLibrary: themeLibrary);
 
   WorkshopPublicationInput initialInput() {
@@ -45,9 +150,26 @@ class WorkshopPublishSource {
       _ => '',
     };
     final prefillTitle = kind == 'pet' || kind == 'theme';
-    return WorkshopPublicationInput(id: workshopId(candidate) ? candidate : '',
-      titleZh: prefillTitle ? name ?? '' : '', titleEn: prefillTitle ? name ?? '' : '',
-      author: author ?? '', license: license ?? '', source: source ?? '');
+    final resolvedTitleZh = prefillTitle
+        ? ((titleZh?.trim().isNotEmpty ?? false) ? titleZh!.trim() : (name ?? ''))
+        : '';
+    final resolvedTitleEn = prefillTitle
+        ? ((titleEn?.trim().isNotEmpty ?? false) ? titleEn!.trim() : (name ?? ''))
+        : '';
+    final resolvedCategory = suggestedCategory != null && workshopCategoryValid(kind, suggestedCategory)
+        ? suggestedCategory!
+        : '';
+    return WorkshopPublicationInput(
+      id: workshopId(candidate) ? candidate : '',
+      titleZh: resolvedTitleZh,
+      titleEn: resolvedTitleEn,
+      author: author ?? '',
+      license: license ?? '',
+      source: source ?? '',
+      category: resolvedCategory,
+      description: description?.trim() ?? '',
+      tags: tags,
+    );
   }
 }
 
@@ -89,8 +211,7 @@ final workshopSourcesLoaderProvider = Provider<Future<WorkshopPublishSources> Fu
     }
     try {
       for (final theme in await themes.list()) {
-        values.add(WorkshopPublishSource(kind: 'theme', localId: theme.id, name: theme.name,
-          author: theme.author, license: theme.license, source: theme.source));
+        values.add(WorkshopPublishSource.fromThemePack(theme));
       }
     } on Object catch (error) {
       issues['theme'] = workshopLocalError(error);
@@ -191,8 +312,7 @@ final workshopFileStagerProvider = Provider<WorkshopFileStager>((ref) {
         final themeLib = ThemeLibrary(() async => Directory('${root.path}/themes'));
         final installed = await themeLib.install(zip);
         final pack = await themeLib.load(installed.id);
-        return WorkshopPublishSource(kind: 'theme', localId: installed.id, name: pack.name,
-          author: pack.author, license: pack.license, source: pack.source, themeLibrary: themeLib);
+        return WorkshopPublishSource.fromThemePack(pack, themeLibrary: themeLib);
       }
       final library = PetLibrary(() async => Directory('${root.path}/pets'));
       final installed = await library.install(zip);

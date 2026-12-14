@@ -1,7 +1,7 @@
-// First run's 「桌宠与悬浮窗」 means "show me the pet": on a phone whose default
+// First run's "Desktop pet and floating window"  means "show me the pet": on a phone whose default
 // is no pet (a light device) and with no pet chosen yet, finishing the step
-// picks the default one, so 「App 外显示」 has something to show (0.9.8 smoke
-// 03j / 03k). A choice already made, 「不显示」 included, stays.
+// picks the default one, so "Show outside app"  has something to show (0.9.8 smoke
+// 03j / 03k). A choice already made, including "Don't show", stays.
 
 import 'package:dsh_app/performance/performance_state.dart';
 import 'package:dsh_app/pets/overlay_channel.dart';
@@ -71,7 +71,7 @@ void main() {
     expect(pet.methods, isNot(contains('setEnabled')));
   });
 
-  test('the whole step through 继续 picks it too', () async {
+  test('the whole step through Continue picks it too', () async {
     final c = await container();
     await c.read(accessSetupProvider.notifier).choose({AccessFeature.pet});
     await c.read(accessSetupProvider.notifier).finish();

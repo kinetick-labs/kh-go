@@ -63,7 +63,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('从本地导入'), visible ? findsOneWidget : findsNothing);
+      expect(find.text('Import from local'), visible ? findsOneWidget : findsNothing);
     }
   });
 
@@ -79,7 +79,7 @@ void main() {
     final container = ProviderScope.containerOf(tester.element(find.byType(PluginsScreen)));
     await container.read(pluginInstallsProvider.notifier).install(request);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('允许构建脚本并重试'));
+    await tester.tap(find.text('Allow the build script and retry'));
     await tester.pumpAndSettle();
 
     tester.view.physicalSize = const Size(1440, 720); // 720 × 360 logical, still at 2×.
@@ -89,10 +89,10 @@ void main() {
     await tester.drag(body, const Offset(0, -420));
     await tester.pumpAndSettle();
     expect(find.text('• ${builds.last}').hitTestable(), findsOneWidget);
-    expect(find.textContaining('仅在你信任此插件时允许').hitTestable(), findsOneWidget);
+    expect(find.textContaining('Allow only if you trust this plugin').hitTestable(), findsOneWidget);
     expect(carrier.argsOf('pluginManager/installBundle'), hasLength(1));
 
-    await tester.tap(find.widgetWithText(FilledButton, '允许并重试').hitTestable());
+    await tester.tap(find.widgetWithText(FilledButton, 'Allow and retry').hitTestable());
     await tester.pumpAndSettle();
     final calls = carrier.argsOf('pluginManager/installBundle');
     expect(calls, hasLength(2));
@@ -126,7 +126,7 @@ void main() {
       expect(job.failure?.canApproveBuilds, isTrue);
       await tester.pumpAndSettle();
 
-      final retry = find.text('允许构建脚本并重试');
+      final retry = find.text('Allow the build script and retry');
       expect(retry, findsOneWidget);
       if (scenario == 'confirm') {
         carrier.handlers['pluginManager/listBundles'] = (_) => throw const DshRemoteException('OFFLINE', 'offline');
@@ -143,7 +143,7 @@ void main() {
         await tester.tap(retry);
         await tester.pumpAndSettle();
         expect(find.text('• $pending'), findsOneWidget);
-        await tester.tap(find.widgetWithText(TextButton, '取消'));
+        await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
         await tester.pumpAndSettle();
         expect(carrier.argsOf('pluginManager/installBundle'), hasLength(1));
       }
@@ -157,7 +157,7 @@ void main() {
         container.read(activeHostProvider.notifier).select(HostRef.ssh('other'));
         await tester.pumpAndSettle();
       }
-      await tester.tap(find.widgetWithText(FilledButton, '允许并重试'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Allow and retry'));
       await tester.pumpAndSettle();
 
       final calls = carrier.argsOf('pluginManager/installBundle');
@@ -202,15 +202,15 @@ void main() {
       };
       await pumpScreen(
         tester,
-        host: fakeHost(client, kind: remote ? HostKind.ssh : HostKind.local, label: remote ? '电脑' : '本机'),
+        host: fakeHost(client, kind: remote ? HostKind.ssh : HostKind.local, label: remote ? 'Computer' : 'This device'),
       );
       await tester.tap(
         find.descendant(of: find.widgetWithText(BundleTile, 'dsh-approval-gate'), matching: find.byType(Switch)),
       );
       await tester.pumpAndSettle();
-      expect(find.text(remote ? '已停用，重启电脑上的 DSH 后生效' : '已停用，重启引擎后生效'), findsOneWidget);
+      expect(find.text(remote ? 'Disabled; takes effect after restarting KH Go on the computer' : 'Disabled; takes effect after restarting the engine'), findsOneWidget);
       expect(find.byType(SnackBarAction), remote ? findsNothing : findsOneWidget);
-      if (!remote) expect(find.text('立即重启'), findsOneWidget);
+      if (!remote) expect(find.text('Restart now'), findsOneWidget);
     });
   }
 
@@ -218,26 +218,28 @@ void main() {
     await pumpScreen(tester);
     final installed = tester.getRect(find.byType(PluginAvatar).first);
     expect(installed.left, closeTo(32, 0.01));
-    expect(tester.getRect(find.text('已安装').last).left, closeTo(24, 0.01));
-    await tester.tap(find.text('插件市场'));
+    expect(tester.getRect(find.text('Installed').last).left, closeTo(24, 0.01));
+    await tester.tap(find.text('Plugin market'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Community catalog'));
     await tester.pumpAndSettle();
     expect(tester.getRect(find.byType(PluginAvatar).first).left, closeTo(installed.left, 0.01));
-    expect(tester.getRect(find.textContaining('个插件 · 来自 dshfind')).left, closeTo(24, 0.01));
-    final switchText = find.textContaining('个网页版插件');
+    expect(tester.getRect(find.textContaining('plugins · from KH Go Market Pro')).left, closeTo(24, 0.01));
+    final switchText = find.textContaining('web plugins');
     expect(tester.getRect(switchText).right, closeTo(tester.getSize(find.byType(MaterialApp)).width - 24, 0.01));
   });
 
-  group('已安装', () {
+  group('Installed', () {
     testWidgets('lists third-party and official bundles, hides infrastructure, shows problems', (tester) async {
       await pumpScreen(tester);
-      expect(find.text('插件'), findsWidgets);
-      expect(find.text('安装到：本机'), findsOneWidget);
+      expect(find.text('Plugins'), findsWidgets);
+      expect(find.text('Install to: This device'), findsOneWidget);
       expect(find.text('dsh-approval-gate'), findsOneWidget);
-      expect(find.text('0.3.0 · 危险命令二次确认'), findsOneWidget);
-      expect(find.text('会话搜索'), findsOneWidget);
-      expect(find.text('官方'), findsOneWidget);
+      expect(find.text('0.3.0 · Dangerous command confirmation'), findsOneWidget);
+      expect(find.text('Session search'), findsOneWidget);
+      expect(find.text('Official'), findsOneWidget);
       expect(find.text('@deepseek-ai/dsh-base'), findsNothing);
-      expect(find.text('不是 DSH 插件，无法加载'), findsOneWidget);
+      expect(find.text('Not a KH Go plugin; cannot load'), findsOneWidget);
     });
 
     testWidgets('switch calls setBundleEnabled', (tester) async {
@@ -258,7 +260,7 @@ void main() {
       expect(carrier.argsOf('pluginManager/setBundleEnabled').single, {'name': 'dsh-approval-gate', 'enabled': false});
     });
 
-    testWidgets('remove asks first, hides the row behind 撤销, then calls removeBundle', (tester) async {
+    testWidgets('remove asks first, hides the row behind Undo, then calls removeBundle', (tester) async {
       carrier.handlers['pluginManager/removeBundle'] = (args) {
         carrier.handlers['pluginManager/listBundles'] = (_) => [
           for (final b in sampleBundles)
@@ -269,14 +271,14 @@ void main() {
       await pumpScreen(tester);
       await tester.tap(find.text('dsh-approval-gate'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(OutlinedButton, '卸载'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Uninstall'));
       await tester.pumpAndSettle();
-      expect(find.text('卸载「dsh-approval-gate」？'), findsOneWidget);
+      expect(find.text('Uninstall ’dsh-approval-gate’?'), findsOneWidget);
       expect(carrier.argsOf('pluginManager/removeBundle'), isEmpty);
-      await tester.tap(find.widgetWithText(FilledButton, '卸载'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
       await tester.pumpAndSettle();
-      expect(find.text('已卸载「dsh-approval-gate」'), findsOneWidget);
-      expect(find.widgetWithText(SnackBarAction, '撤销'), findsOneWidget);
+      expect(find.text('Uninstalled ’dsh-approval-gate’'), findsOneWidget);
+      expect(find.widgetWithText(SnackBarAction, 'Undo'), findsOneWidget);
       expect(find.widgetWithText(BundleTile, 'dsh-approval-gate'), findsNothing);
       expect(carrier.argsOf('pluginManager/removeBundle'), isEmpty);
       await tester.pump(InstalledPluginsController.removalUndoWindow);
@@ -288,34 +290,43 @@ void main() {
 
     testWidgets('not connected', (tester) async {
       await pumpScreen(tester, connected: false);
-      expect(find.text('没能连上引擎'), findsOneWidget);
+      expect(find.text('Could not connect to the engine'), findsOneWidget);
     });
 
     testWidgets('list failure shows a retry', (tester) async {
       carrier.handlers['pluginManager/listBundles'] = (_) =>
           throw const DshRemoteException('gateway/method-not-found', 'nope');
       await pumpScreen(tester);
-      expect(find.text('没能读取插件列表'), findsOneWidget);
-      expect(find.text('当前引擎不支持插件管理'), findsOneWidget);
+      expect(find.text('Could not read the plugin list'), findsOneWidget);
+      expect(find.text('The current engine does not support plugin management'), findsOneWidget);
       carrier.handlers['pluginManager/listBundles'] = (_) => sampleBundles;
-      await tester.tap(find.widgetWithText(OutlinedButton, '重试'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Retry'));
       await tester.pumpAndSettle();
       expect(find.text('dsh-approval-gate'), findsOneWidget);
     });
   });
 
-  group('插件市场', () {
+  group('Plugin market', () {
+    Future<void> openCommunity(
+      WidgetTester tester, {
+      HostConnection? host,
+    }) async {
+      await pumpScreen(tester, tab: PluginsTab.market, host: host);
+      await tester.tap(find.text('Community catalog'));
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('search, categories and the web-only switch', (tester) async {
-      await pumpScreen(tester, tab: PluginsTab.market);
+      await openCommunity(tester);
       expect(card('novel-writer'), findsOneWidget);
       expect(card('Approval Gate'), findsOneWidget);
       expect(card('Memory Lite'), findsOneWidget);
       expect(card('Pink Skin'), findsNothing);
-      expect(find.text('3 个插件 · 来自 dshfind'), findsOneWidget);
-      expect(find.descendant(of: cardButton('Approval Gate'), matching: find.text('更新')), findsOneWidget);
-      expect(find.descendant(of: cardButton('novel-writer'), matching: find.text('获取')), findsOneWidget);
+      expect(find.text('3 plugins · from KH Go Market Pro'), findsOneWidget);
+      expect(find.descendant(of: cardButton('Approval Gate'), matching: find.text('Update')), findsOneWidget);
+      expect(find.descendant(of: cardButton('novel-writer'), matching: find.text('Get')), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField), '小说');
+      await tester.enterText(find.byType(TextField), 'Novel');
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pumpAndSettle();
       expect(card('novel-writer'), findsOneWidget);
@@ -323,30 +334,30 @@ void main() {
 
       await tester.tap(find.byIcon(AppIcons.clear));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, '工具集成'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Tool integration'));
       await tester.pumpAndSettle();
       expect(card('Approval Gate'), findsOneWidget);
       expect(card('novel-writer'), findsNothing);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, '全部'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'All categories'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('显示 1 个网页版插件'));
+      await tester.tap(find.text('Showing 1 web plugin'));
       await tester.pumpAndSettle();
       expect(card('Pink Skin'), findsOneWidget);
     });
 
-    testWidgets('install: confirm sheet, 安装中, then 已安装', (tester) async {
+    testWidgets('install: confirm sheet, Installing, then Installed', (tester) async {
       final finish = Completer<Object?>();
       carrier.handlers['pluginManager/installBundle'] = (_) => finish.future;
-      await pumpScreen(tester, tab: PluginsTab.market);
+      await openCommunity(tester);
       await openSheet(tester, 'novel-writer');
-      expect(find.textContaining('插件以 DSH 权限运行'), findsOneWidget);
-      expect(find.textContaining('由第三方提供，DSH 官方未审核。'), findsOneWidget);
+      expect(find.textContaining('Plugins run with KH Go permissions'), findsOneWidget);
+      expect(find.textContaining('Provided by a third party; not officially reviewed by KH Go.'), findsOneWidget);
       expect(carrier.argsOf('pluginManager/installBundle'), isEmpty, reason: 'opening the sheet installs nothing');
 
-      await tapSheetAction(tester, '安装到本机');
-      expect(find.text('安装中…'), findsOneWidget);
-      expect(find.text('正在下载安装'), findsOneWidget);
+      await tapSheetAction(tester, 'Install on this device');
+      expect(find.text('Installing…'), findsOneWidget);
+      expect(find.text('Downloading and installing'), findsOneWidget);
       final args = carrier.argsOf('pluginManager/installBundle').single;
       expect(args['spec'], 'novel-writer@1.0.2');
 
@@ -356,24 +367,24 @@ void main() {
       ];
       finish.complete(installResult());
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(OutlinedButton, '管理'), findsWidgets);
-      expect(find.text('已安装「novel-writer」'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Manage'), findsWidgets);
+      expect(find.text('Installed ’novel-writer’'), findsOneWidget);
 
       await tester.tapAt(const Offset(200, 40));
       await tester.pumpAndSettle();
-      expect(find.descendant(of: cardButton('novel-writer'), matching: find.text('已安装')), findsOneWidget);
+      expect(find.descendant(of: cardButton('novel-writer'), matching: find.text('Installed')), findsOneWidget);
     });
 
     testWidgets('pnpm missing maps to the phone message', (tester) async {
       carrier.handlers['pluginManager/installBundle'] = (_) =>
           installResult(application: 'failed', kind: 'pnpm-missing');
-      await pumpScreen(tester, tab: PluginsTab.market);
+      await openCommunity(tester);
       await openSheet(tester, 'novel-writer');
-      await tapSheetAction(tester, '安装到本机');
+      await tapSheetAction(tester, 'Install on this device');
       await tester.pumpAndSettle();
-      expect(find.text('这台手机缺少 pnpm'), findsOneWidget);
-      expect(find.text('「novel-writer」缺少 pnpm'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, '安装到本机'), findsOneWidget);
+      expect(find.text('This phone is missing pnpm'), findsOneWidget);
+      expect(find.text('’novel-writer’ is missing pnpm'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Install on this device'), findsOneWidget);
     });
 
     testWidgets('blocked build scripts: explicit approval, then retry with approvedBuilds', (tester) async {
@@ -383,33 +394,33 @@ void main() {
             ? installResult()
             : installResult(application: 'failed', kind: 'build-blocked', pendingBuilds: ['esbuild']);
       };
-      await pumpScreen(tester, tab: PluginsTab.market);
+      await openCommunity(tester);
       await openSheet(tester, 'novel-writer');
-      await tapSheetAction(tester, '安装到本机');
+      await tapSheetAction(tester, 'Install on this device');
       await tester.pumpAndSettle();
-      expect(find.text('需要运行构建脚本'), findsOneWidget);
+      expect(find.text('Build script must run'), findsOneWidget);
       expect(carrier.argsOf('pluginManager/installBundle'), hasLength(1));
 
-      await tester.ensureVisible(find.text('允许构建脚本并重试'));
+      await tester.ensureVisible(find.text('Allow the build script and retry'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('允许构建脚本并重试'));
+      await tester.tap(find.text('Allow the build script and retry'));
       await tester.pumpAndSettle();
-      expect(find.text('允许构建脚本？'), findsOneWidget);
+      expect(find.text('Allow the build script?'), findsOneWidget);
       expect(find.text('• esbuild'), findsOneWidget);
-      await tester.tap(find.text('取消'));
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('pluginManager/installBundle'), hasLength(1), reason: 'nothing without consent');
 
-      await tester.ensureVisible(find.text('允许构建脚本并重试'));
+      await tester.ensureVisible(find.text('Allow the build script and retry'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('允许构建脚本并重试'));
+      await tester.tap(find.text('Allow the build script and retry'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('允许并重试'));
+      await tester.tap(find.text('Allow and retry'));
       await tester.pumpAndSettle();
       final calls = carrier.argsOf('pluginManager/installBundle');
       expect(calls, hasLength(2));
       expect((calls.last['options']! as Map)['approvedBuilds'], ['esbuild']);
-      expect(find.text('需要重启引擎'), findsNothing, reason: 'a first install that applied needs no restart');
+      expect(find.text('Engine restart required'), findsNothing, reason: 'a first install that applied needs no restart');
     });
 
     testWidgets('an update blocked on build scripts, approved and retried, still asks for a restart', (tester) async {
@@ -426,38 +437,38 @@ void main() {
             ? installResult(target: 'dsh-approval-gate')
             : installResult(application: 'failed', kind: 'build-blocked', pendingBuilds: ['esbuild']);
       };
-      await pumpScreen(tester, tab: PluginsTab.market);
+      await openCommunity(tester);
       await openSheet(tester, 'Approval Gate');
-      await tapSheetAction(tester, '更新到 0.4.0');
+      await tapSheetAction(tester, 'Update to 0.4.0');
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, '更新').last);
+      await tester.tap(find.widgetWithText(FilledButton, 'Update').last);
       await tester.pumpAndSettle();
-      expect(find.text('需要运行构建脚本'), findsOneWidget);
+      expect(find.text('Build script must run'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('允许构建脚本并重试'));
+      await tester.ensureVisible(find.text('Allow the build script and retry'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('允许构建脚本并重试'));
+      await tester.tap(find.text('Allow the build script and retry'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('允许并重试'));
+      await tester.tap(find.text('Allow and retry'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('pluginManager/removeBundle'), hasLength(1), reason: 'the retry only installs');
       expect(carrier.argsOf('pluginManager/installBundle'), hasLength(2));
-      expect(find.text('需要重启引擎'), findsOneWidget);
-      expect(find.text('重启引擎后「Approval Gate」生效，进行中的回复会中断。'), findsOneWidget);
+      expect(find.text('Engine restart required'), findsOneWidget);
+      expect(find.text('After the engine restarts, ’Approval Gate’ takes effect, and replies in progress will be interrupted.'), findsOneWidget);
     });
 
-    testWidgets('restart-required on the phone offers 重启引擎', (tester) async {
+    testWidgets('restart-required on the phone offers Restart engine', (tester) async {
       carrier.handlers['pluginManager/installBundle'] = (_) =>
           installResult(application: 'restart-required', restartReason: 'no-hmr');
-      await pumpScreen(tester, tab: PluginsTab.market);
+      await openCommunity(tester);
       await openSheet(tester, 'novel-writer');
-      await tapSheetAction(tester, '安装到本机');
+      await tapSheetAction(tester, 'Install on this device');
       await tester.pumpAndSettle();
-      expect(find.text('需要重启引擎'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, '重启引擎'), findsOneWidget);
-      await tester.tap(find.text('稍后'));
+      expect(find.text('Engine restart required'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Restart engine'), findsOneWidget);
+      await tester.tap(find.text('Later'));
       await tester.pumpAndSettle();
-      expect(find.text('需要重启引擎'), findsNothing);
+      expect(find.text('Engine restart required'), findsNothing);
     });
 
     for (final remote in [false, true]) {
@@ -471,18 +482,17 @@ void main() {
           'application': 'applied',
         };
         carrier.handlers['pluginManager/installBundle'] = (_) => installResult(target: 'dsh-approval-gate');
-        await pumpScreen(
+        await openCommunity(
           tester,
-          tab: PluginsTab.market,
-          host: fakeHost(client, kind: remote ? HostKind.ssh : HostKind.local, label: remote ? '电脑' : '本机'),
+          host: fakeHost(client, kind: remote ? HostKind.ssh : HostKind.local, label: remote ? 'Computer' : 'This device'),
         );
         await openSheet(tester, 'Approval Gate');
-        await tapSheetAction(tester, '更新到 0.4.0');
+        await tapSheetAction(tester, 'Update to 0.4.0');
         await tester.pumpAndSettle();
-        expect(find.text('更新「Approval Gate」？'), findsOneWidget);
-        expect(find.textContaining('会先卸载 0.3.0，再装 0.4.0'), findsOneWidget);
-        // The dialog's button (the row's 更新 capsule sits under it).
-        await tester.tap(find.widgetWithText(FilledButton, '更新').last);
+        expect(find.text('Update ’Approval Gate’?'), findsOneWidget);
+        expect(find.textContaining('It will uninstall 0.3.0 first, then install 0.4.0'), findsOneWidget);
+        // The dialog's button (the row's Update capsule sits under it).
+        await tester.tap(find.widgetWithText(FilledButton, 'Update').last);
         await tester.pumpAndSettle();
         final order = [
           for (final (e, _) in carrier.calls)
@@ -491,16 +501,16 @@ void main() {
         expect(order, ['pluginManager/removeBundle', 'pluginManager/installBundle']);
         // The Host answered `applied`, but the running engine keeps the old
         // code until it restarts: the restart offer appears, nothing restarts.
-        expect(find.text('已安装「Approval Gate」'), findsNothing);
+        expect(find.text('Installed ’Approval Gate’'), findsNothing);
         if (remote) {
-          expect(find.text('已安装「Approval Gate」，重启电脑上的 DSH 后生效'), findsOneWidget);
-          expect(find.text('需要重启引擎'), findsNothing);
+          expect(find.text('Installed ’Approval Gate’; takes effect after restarting KH Go on the computer'), findsOneWidget);
+          expect(find.text('Engine restart required'), findsNothing);
         } else {
-          expect(find.text('需要重启引擎'), findsOneWidget);
-          expect(find.text('重启引擎后「Approval Gate」生效，进行中的回复会中断。'), findsOneWidget);
-          await tester.tap(find.text('稍后'));
+          expect(find.text('Engine restart required'), findsOneWidget);
+          expect(find.text('After the engine restarts, ’Approval Gate’ takes effect, and replies in progress will be interrupted.'), findsOneWidget);
+          await tester.tap(find.text('Later'));
           await tester.pumpAndSettle();
-          expect(find.text('需要重启引擎'), findsNothing);
+          expect(find.text('Engine restart required'), findsNothing);
         }
       });
     }
@@ -510,14 +520,13 @@ void main() {
       final relayClient = DshClient.withCarrier(relayCarrier);
       addTearDown(relayClient.close);
       relayCarrier.handlers['pluginManager/listBundles'] = (_) => sampleBundles;
-      await pumpScreen(
+      await openCommunity(
         tester,
-        tab: PluginsTab.market,
-        host: fakeHost(relayClient, kind: HostKind.relay, label: '家里的 Mac · 远程'),
+        host: fakeHost(relayClient, kind: HostKind.relay, label: 'Home Mac · Remote'),
       );
-      expect(find.text('家里的 Mac · 远程 · 经中转只能开关，安装请在那台电脑上进行'), findsOneWidget);
+      expect(find.text('Home Mac · Remote · via relay, only on/off is available; install on that computer'), findsOneWidget);
       await openSheet(tester, 'novel-writer');
-      await tester.tap(find.text('获取安装命令'));
+      await tester.tap(find.text('Get install command'));
       await tester.pumpAndSettle();
       expect(find.text('dsh plugin --profile web add novel-writer@1.0.2'), findsOneWidget);
       expect(relayCarrier.argsOf('pluginManager/installBundle'), isEmpty);
@@ -525,7 +534,7 @@ void main() {
 
     testWidgets('index failure shows a retry', (tester) async {
       usePhoneView(tester);
-      var attempts = 0;
+      var fail = true;
       await tester.pumpWidget(
         testApp(
           const PluginsScreen(initialTab: PluginsTab.market),
@@ -533,9 +542,10 @@ void main() {
             marketDisclaimerProvider.overrideWithBuild((ref, notifier) => true),
             activeConnectionProvider.overrideWithValue(AsyncData(fakeHost(client))),
             localSafeModeProvider.overrideWithValue(false),
+            officialMarketFetcherProvider.overrideWithValue(() async => emptyOfficialMarket),
             marketIndexFetcherProvider.overrideWithValue((url) async {
-              if (attempts++ == 0) {
-                throw const MarketFetchException('网络连不上插件目录，请检查网络');
+              if (fail) {
+                throw const MarketFetchException('Cannot reach the plugin catalog; check your network');
               }
               return parseMarketIndex(sampleIndex, url);
             }),
@@ -543,9 +553,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('插件目录没打开'), findsOneWidget);
-      expect(find.text('网络连不上插件目录，请检查网络'), findsOneWidget);
-      await tester.tap(find.widgetWithText(OutlinedButton, '重试'));
+      await tester.tap(find.text('Community catalog'));
+      await tester.pumpAndSettle();
+      expect(find.text('Plugin catalog did not open'), findsOneWidget);
+      expect(find.text('Cannot reach the plugin catalog; check your network'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Switch data source'), findsOneWidget);
+      fail = false;
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Retry'));
       await tester.pumpAndSettle();
       expect(card('novel-writer'), findsOneWidget);
     });

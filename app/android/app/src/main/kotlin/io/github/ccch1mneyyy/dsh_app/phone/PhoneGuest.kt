@@ -3,14 +3,15 @@ package io.github.ccch1mneyyy.dsh_app.phone
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 /**
- * The DSH side of phone control, written into the rootfs by the app at every engine start
+ * The KH Go side of phone control, written into the rootfs by the app at every engine start
  * (no rootfs rebuild):
  *
  *  - `/opt/dsh-app/phone/relay.cjs`: stdio ⇄ the bridge socket, no tool definitions.
- *  - `/opt/dsh-app/phone/phone.patch.yml`: an extra `--patch` overlay that inserts DSH's own
- *    `@deepseek-ai/dsh-mcp-client` at the root of the tree as server `phone`. Verified on DSH
+ *  - `/opt/dsh-app/phone/phone.patch.yml`: an extra `--patch` overlay that inserts KH Go's own
+ *    `@deepseek-ai/dsh-mcp-client` at the root of the tree as server `phone`. Verified on KH Go
  *    0.2.1-rc.2: `dsh web --patch a --patch b` stacks overlays, the inserted row lands at the root,
  *    and root tools are inherited by every agent preset, so the model sees `mcp__phone__*`.
  *  - `/var/lib/dsh-app/phone/bridge.json` (0600): this launch's socket name and token.
@@ -34,7 +35,7 @@ object PhoneGuest {
     /** MCP server name: the model sees `mcp__phone__<tool>`. */
     const val SERVER_NAME = "phone"
 
-    /** DSH's per-server MCP timeout; 11 min only for `handoff`, everything else has its own native budget. */
+    /** KH Go's per-server MCP timeout; 11 min only for `handoff`, everything else has its own native budget. */
     const val TOOL_CALL_TIMEOUT_MS = 660_000L
 
     /** Recorded in the installed runtime's manifest only after the matching MCP schema is patched. */
@@ -57,7 +58,7 @@ object PhoneGuest {
     }
 
     // l10n:keep agent config comment
-    val PATCH_YAML = """# dsh-app: phone control (手机操控). The DSH App rewrites this file at every engine start and
+    val PATCH_YAML = """# dsh-app: phone control (手机操控). The KH Go App rewrites this file at every engine start and
 # passes it with --patch in normal mode for diagnostics; control tools stay switch-gated. Edits do not survive.
 - insert:
     - id: dsh-app-phone
@@ -69,6 +70,8 @@ object PhoneGuest {
         args:
           - $RELAY
           - $CONFIG
+        env:
+          NODE_OPTIONS: !!js (process.env.NODE_OPTIONS || '').split(/\s+/).filter(a => a && !(a.startsWith('--import=') && a.endsWith('proot-dns.mjs'))).join(' ')
         toolCallTimeoutMs: $TOOL_CALL_TIMEOUT_MS
         failOnStartupError: false
 """
@@ -80,7 +83,7 @@ export function apply(ctx) {
 }
 """
 
-    // The scoped policy denies inherited and future global tools; native executor hides root PTC.
+    // The scoped policy denies inherited and future global tools; native registration hides root PTC.
     // l10n:keep agent diagnostic persona
     const val DIAGNOSTICS_PRESET_YAML = """    - id: preset-dsh-go-diagnostics
       name: '@deepseek-ai/dsh-agent-preset'
@@ -140,17 +143,32 @@ export function apply(ctx) {
     /** Writes the relay, fixed diagnostic policy and overlay (world-readable, no secrets). */
     fun writeFiles(rootfs: File, skillsModule: String) {
         val dir = realDir(guestFile(rootfs, GUEST_DIR), ownerOnly = false)
-        writeAtomic(File(dir, "relay.cjs"), RELAY_JS, ownerOnly = false)
-        writeAtomic(File(dir, "diagnostics-policy.mjs"), DIAGNOSTICS_POLICY_JS, ownerOnly = false)
-        writeAtomic(File(dir, "skills.mjs"), skillsModule, ownerOnly = false)
-        writeAtomic(File(dir, "phone.patch.yml"), patchYaml(rootfs), ownerOnly = false)
+        writeIfChanged(File(dir, "relay.cjs"), RELAY_JS)
+        writeIfChanged(File(dir, "diagnostics-policy.mjs"), DIAGNOSTICS_POLICY_JS)
+        writeIfChanged(File(dir, "skills.mjs"), skillsModule)
+        writeIfChanged(File(dir, "phone.patch.yml"), patchYaml(rootfs))
+    }
+
+    private fun writeIfChanged(file: File, text: String) {
+        if (!Files.isSymbolicLink(file.toPath()) && file.isFile && runCatching { file.readText() }.getOrNull() == text) return
+        writeAtomic(file, text, ownerOnly = false)
     }
 
     internal fun patchYaml(rootfs: File): String {
         val info = runCatching { Json.parse(guestFile(rootfs, "/etc/dsh-app/runtime.json").readText()) as? Map<*, *> }.getOrNull()
-        val supported = (info?.get("dshPatches") as? List<*>)?.contains(CALLER_PATCH) == true
+        val supported = (info?.get("dshPatches") as? List<*>)?.any {
+            it == CALLER_PATCH || it == "dsh-mcp-client.diff"
+        } == true
         return PATCH_YAML + (if (supported) "        dshGoPhoneCaller: true\n" +
-            "    - id: dsh-app-phone-skills\n      name: '$SKILLS'\n" else "") + DIAGNOSTICS_PRESET_YAML
+            "    - id: dsh-app-phone-skills\n      name: '$SKILLS'\n" else "") + diagnosticsPresetYaml(rootfs)
+    }
+
+    private fun diagnosticsPresetYaml(rootfs: File): String {
+        // New tool registries replaced executors; an older installed runtime must still boot.
+        val registry = "@deepseek-ai/dsh-tool-registry-native"
+        return if (guestFile(rootfs, "/opt/dsh/node_modules/$registry/package.json").isFile) {
+            DIAGNOSTICS_PRESET_YAML.replace("@deepseek-ai/dsh-tool-executor-native", registry)
+        } else DIAGNOSTICS_PRESET_YAML
     }
 
     /** Writes this launch's socket name and token, owner-only. */
@@ -191,7 +209,9 @@ export function apply(ctx) {
             tmp.createNewFile()
             if (ownerOnly) restrict(tmp, exec = false) else tmp.setReadable(true, false)
             tmp.writeText(text)
-            if (!tmp.renameTo(file)) throw IOException("could not replace ${file.path}")
+            if (!tmp.renameTo(file)) {
+                Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
         } finally {
             if (tmp.exists()) tmp.delete()
         }
@@ -205,7 +225,7 @@ export function apply(ctx) {
      */
     // l10n:keep agent config comment
     const val RELAY_JS = """#!/usr/bin/env node
-// dsh-app phone relay: MCP stdio <-> the DSH App's phone bridge. Rewritten by the app at every
+// dsh-app phone relay: MCP stdio <-> the KH Go App's phone bridge. Rewritten by the app at every
 // engine start; edits do not survive. Carries no tool definitions (they live in the APK).
 'use strict'
 const fs = require('fs')

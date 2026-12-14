@@ -1,0 +1,24 @@
+{
+  "name": "dshgo-continue",
+  "version": "1.0.0",
+  "title": {
+    "en": "Continue",
+    "zh": "One-click Continue"
+  },
+  "summary": {
+    "en": "One-click continue functionality for KH Go-Go sessions",
+    "zh": "One-click continue functionality for KH Go-Go sessions"
+  },
+  "category": "productivity",
+  "tags": [
+    "android"
+  ],
+  "keywords": [
+    "one-click continue",
+    "continue writing",
+    "session continuation",
+    "continue"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/Zixuiu/dshgo-continue"
+}

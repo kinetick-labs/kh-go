@@ -35,7 +35,7 @@ data class OverlayPrefs(
         /**
          * 70 %: an idle ball still reads as there, while the page behind shows through it. Only
          * the ball fades (all of it alike); the capsule and the card stay solid, since they carry
-         * the line (docs/design/phone-overlay.md).
+         * the line (docs/design/phone-control.md).
          */
         const val DEFAULT_OPACITY = 0.7f
         const val MIN_OPACITY = 0.3f
@@ -47,7 +47,7 @@ data class OverlayPrefs(
          */
         const val DEFAULT_AUTO_FOLD = false
 
-        /** On: while DSH works the screen's edge glows; off leaves the screen as it is. */
+        /** On: while KH Go works the screen's edge glows; off leaves the screen as it is. */
         const val DEFAULT_EDGE_GLOW = true
 
         /** On: where the phone's own island takes the task (LiveActivity.islandShows), it is shown there instead of the floating bar. */

@@ -38,7 +38,7 @@ class _Rig {
   }
 
   final bridge = FakeVoiceBridge()..recording = silentWav(1);
-  final input = TextEditingController(text: '前面 ');
+  final input = TextEditingController(text: 'Before ');
   final messages = <VoiceMessage>[];
   final modes = <VoiceMode>[];
   void Function(String)? words;
@@ -49,7 +49,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('automatic: DeepSeek records, recognizes, and fills the draft', (tester) async {
-    final cloud = FakeCloud('你好世界');
+    final cloud = FakeCloud('Hello world');
     final rig = _Rig(mode: VoiceMode.auto, cloud: cloud);
     rig.input.selection = const TextSelection.collapsed(offset: 3);
     await rig.voice.start();
@@ -59,24 +59,24 @@ void main() {
     expect(rig.bridge.calls, isNot(contains('recognizer')));
     await rig.voice.stop();
     expect(cloud.heard, hasLength(1));
-    expect(rig.input.text, '前面 你好世界');
+    expect(rig.input.text, 'Before Hello World');
     expect(rig.voice.phase, VoicePhase.idle);
   });
 
   testWidgets('live words show in the draft while recording; the recording\'s text replaces them', (tester) async {
-    final rig = _Rig(mode: VoiceMode.auto, cloud: FakeCloud('你好世界'), live: true);
+    final rig = _Rig(mode: VoiceMode.auto, cloud: FakeCloud('Hello world'), live: true);
     rig.input.selection = const TextSelection.collapsed(offset: 3);
     await rig.voice.start();
     await tester.pump();
-    rig.words!('你好');
-    expect(rig.input.text, '前面 你好');
-    rig.words!('你好世');
-    expect(rig.input.text, '前面 你好世');
+    rig.words!('Hello');
+    expect(rig.input.text, 'Ahead Hello');
+    rig.words!('Hello wo');
+    expect(rig.input.text, 'Before Hello World');
     await rig.voice.stop();
-    expect(rig.input.text, '前面 你好世界');
+    expect(rig.input.text, 'Before Hello World');
     // Late words after the end change nothing.
-    rig.words!('你好世界啊');
-    expect(rig.input.text, '前面 你好世界');
+    rig.words!('Hello world');
+    expect(rig.input.text, 'Before Hello World');
   });
 
   testWidgets('live words the recording does not confirm go: the draft is as it was', (tester) async {
@@ -84,13 +84,13 @@ void main() {
     final before = rig.input.text;
     await rig.voice.start();
     await tester.pump();
-    rig.words!('你好');
+    rig.words!('Hello');
     expect(rig.input.text, isNot(before));
     await rig.voice.stop();
     expect(rig.input.text, before);
   });
 
-  testWidgets('automatic sends audio to DeepSeek unasked: said once, with 更换', (tester) async {
+  testWidgets('automatic sends audio to DeepSeek unasked: said once, with Change', (tester) async {
     final rig = _Rig(mode: VoiceMode.auto, cloud: FakeCloud());
     await rig.voice.start();
     await tester.pump();
@@ -108,7 +108,7 @@ void main() {
     expect(rig.bridge.calls, contains('recognizer'));
   });
 
-  testWidgets('DeepSeek chosen but nobody to pay: says so and offers 更换', (tester) async {
+  testWidgets('DeepSeek chosen but nobody to pay: says so and offers Change', (tester) async {
     final rig = _Rig(mode: VoiceMode.deepseek);
     await rig.voice.start();
     expect(rig.voice.phase, VoicePhase.idle);
@@ -121,8 +121,8 @@ void main() {
     final rig = _Rig(mode: VoiceMode.deepseek, cloud: cloud);
     await rig.voice.start();
     await rig.voice.stop();
-    expect(rig.input.text, '前面 ');
-    expect(rig.messages.last.text, contains('余额'));
+    expect(rig.input.text, 'Before ');
+    expect(rig.messages.last.text, contains('Balance'));
   });
 
   testWidgets('the system mode never asks for a cloud recognizer', (tester) async {
@@ -133,13 +133,13 @@ void main() {
   });
 
   testWidgets('the recorder hitting its limit stops and recognizes', (tester) async {
-    final cloud = FakeCloud('够长了');
+    final cloud = FakeCloud('Long enough');
     final rig = _Rig(mode: VoiceMode.deepseek, cloud: cloud);
     await rig.voice.start();
     rig.bridge.emit(const VoiceLimit());
     await tester.pump();
     await tester.pump();
     expect(cloud.heard, hasLength(1));
-    expect(rig.input.text, contains('够长了'));
+    expect(rig.input.text, contains('Long enough'));
   });
 }

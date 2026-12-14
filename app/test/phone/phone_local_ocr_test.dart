@@ -118,7 +118,7 @@ void main() {
     await settlePhone(tester);
     expect(tester.widget<Switch>(key).value, isFalse);
     expect(tester.widget<Switch>(key).onChanged, isNotNull);
-    expect(find.text('没有成功，稍后再试'), findsOneWidget);
+    expect(find.text('Did not succeed, try again later'), findsOneWidget);
     expect(native.callsOf('setPolicies').single.arguments, {'localOcrEnabled': false});
   });
 
@@ -144,7 +144,7 @@ void main() {
     await pumpPhone(tester, const PhoneControlScreen(), native: FakePhoneNative(status: phoneStatus(a11y: true)));
     await openPhoneFold(tester, 'phone-more-options');
     expect(find.byKey(const ValueKey('phone-local-ocr-switch')), findsNothing);
-    final text = find.text('暂时无法读取本机文字识别设置，请刷新后再试。');
+    final text = find.text('Unable to read the local text recognition settings right now; refresh and try again.');
     await tester.scrollUntilVisible(text, 200, scrollable: find.byType(Scrollable).first);
     expect(text, findsOneWidget);
     expect(find.byKey(const ValueKey('phone-local-ocr-switch')), findsNothing);

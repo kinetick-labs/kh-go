@@ -1,0 +1,25 @@
+{
+  "name": "dsh-go-magpie",
+  "version": "1.4.0",
+  "title": {
+    "zh": "Magpie gateway",
+    "en": "Magpie gateway"
+  },
+  "summary": {
+    "zh": "Installs magpie in KH Go's built-in Ubuntu environment and starts the gateway + web version by default; the panel shows status, switches start mode, configures ports and install proxy, and both install and run status go to the logs.",
+    "en": "Installs magpie inside KH Go's built-in Ubuntu environment and runs the gateway plus web console by default; the panel shows status, start mode, ports, install proxy, live install logs and a status check."
+  },
+  "category": "models",
+  "tags": [
+    "provider",
+    "android"
+  ],
+  "keywords": [
+    "Magpie",
+    "Gateway",
+    "Proxy",
+    "Ubuntu"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/Hipple/dsh-go-magpie"
+}

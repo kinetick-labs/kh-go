@@ -1,6 +1,6 @@
-// 自定义启动画面的导入：认文件头、量边缘颜色、按上限拷贝（视频 30 MB，图片 8 MB）、坏文件拒收、
-// 视频不限时长、
-// 换新时删旧文件；配置的读写与回退。
+// Importing a custom launch screen: check the file header, measure edge colors, copy within limits (video 30 MB, image 8 MB), reject bad files,
+// No video duration limit,
+// Delete old files when replacing; config read/write and rollback.
 
 import 'dart:convert';
 import 'dart:io';

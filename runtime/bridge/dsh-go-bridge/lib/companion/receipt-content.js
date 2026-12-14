@@ -32,16 +32,16 @@ export function receiptTextLines(bytes) {
 
 function calendarDate(value) {
   const found = /^(\d{4})[-/]([0-9]{1,2})[-/]([0-9]{1,2})$/u.exec(value) ??
-    /^(\d{4})年([0-9]{1,2})月([0-9]{1,2})日$/u.exec(value);
+    /^(\d{4})year([0-9]{1,2})month([0-9]{1,2})day$/u.exec(value);
   if (!found) return null;
   const [, y, m, d] = found.map(Number), leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
   const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   if (y < 1 || m < 1 || m > 12 || d < 1 || d > days[m - 1]) return null;
   return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
-const currency = new Map([['CNY', 'CNY'], ['RMB', 'CNY'], ['人民币', 'CNY'], ['USD', 'USD'], ['美元', 'USD'],
-  ['EUR', 'EUR'], ['欧元', 'EUR'], ['GBP', 'GBP'], ['英镑', 'GBP'], ['JPY', 'JPY'], ['日元', 'JPY'],
-  ['HKD', 'HKD'], ['港币', 'HKD'], ['SGD', 'SGD'], ['新加坡元', 'SGD']]);
+const currency = new Map([['CNY', 'CNY'], ['RMB', 'CNY'], ['CNY', 'CNY'], ['USD', 'USD'], ['USD', 'USD'],
+  ['EUR', 'EUR'], ['EUR', 'EUR'], ['GBP', 'GBP'], ['GBP', 'GBP'], ['JPY', 'JPY'], ['JPY', 'JPY'],
+  ['HKD', 'HKD'], ['HKD', 'HKD'], ['SGD', 'SGD'], ['Singapore dollar', 'SGD']]);
 const currencyNames = [...currency.keys()].join('|');
 const amountPattern = new RegExp(`^(?:(${currencyNames})\\s*([0-9]{1,12}(?:\\.[0-9]{1,2})?)|([0-9]{1,12}(?:\\.[0-9]{1,2})?)\\s*(${currencyNames}))$`, 'iu');
 function money(value) {
@@ -122,27 +122,27 @@ export function excludeReceiptAtPublish(observation, reason) {
 export const completeReceiptReport = report => report.coverage.fullyVerifiedRows === 4 &&
   report.sources.every(value => value.readComplete && value.parseComplete && value.verifiedAtPublish);
 
-const displayReasons = Object.freeze({input_not_read: '未读取原件', input_unavailable: '原件无法读取',
-  input_changed: '原件已换版', input_changed_at_publish: '发布前原件已换版',
-  input_unavailable_at_publish: '发布前无法核原版', input_not_utf8: '文字编码无法核读',
-  input_too_large: '原件超过读取上限', pdf_empty_text: '未读到文字层', pdf_unavailable: '当前主机不支持PDF文字提取',
-  task_owner_stopping: '主机停止前尚未读取', task_agreement_changed: '约定已变，尚未读取',
-  deadline_expired: '到截止时尚未读取', execution_budget_exhausted: '执行额度已用尽',
-  date_not_verified: '没有可核的明确日期', item_not_verified: '没有可核的明确项目',
-  amount_not_verified: '没有可核的金额与币种', date_ambiguous_or_unsupported: '日期有歧义或格式未支持',
-  item_ambiguous_or_unsupported: '项目有歧义或格式未支持', amount_ambiguous_or_unsupported: '金额或币种不明确'});
-export const receiptReasonText = reason => displayReasons[reason] ?? '本次未能核定';
+const displayReasons = Object.freeze({input_not_read: 'Original not read', input_unavailable: 'Original cannot be read',
+  input_changed: 'Original replaced with a new version', input_changed_at_publish: 'Original file changed version before publishing',
+  input_unavailable_at_publish: 'Cannot verify original version before publishing', input_not_utf8: 'Unable to verify text encoding',
+  input_too_large: 'Original exceeds read limit', pdf_empty_text: 'No text layer found', pdf_unavailable: 'The current host does not support PDF text extraction',
+  task_owner_stopping: 'Not read before the host stopped', task_agreement_changed: 'Agreement changed, not read yet',
+  deadline_expired: 'Not read by deadline', execution_budget_exhausted: 'Execution quota exhausted',
+  date_not_verified: 'No explicit date to verify', item_not_verified: 'No explicit item to verify',
+  amount_not_verified: 'No amount and currency to verify', date_ambiguous_or_unsupported: 'The date is ambiguous or its format is unsupported',
+  item_ambiguous_or_unsupported: 'The project is ambiguous or its format is unsupported', amount_ambiguous_or_unsupported: 'Amount or currency unclear'});
+export const receiptReasonText = reason => displayReasons[reason] ?? 'Could not verify this time';
 export function receiptGrid(report) {
   return report.rows.map((row, index) => {
     const source = report.sources[index], locations = [...new Set(receiptFields.flatMap(key => {
       const evidence = row[key].evidence;
-      return evidence ? [evidence.page === null ? `第${evidence.lineStart}行` :
-        `第${evidence.page}页文字层提取第${evidence.lineStart}行`] : [];
+      return evidence ? [evidence.page === null ? `line ${evidence.lineStart}` :
+        `text layer of page ${evidence.page}, line ${evidence.lineStart}`] : [];
     }))];
-    const scope = source.reason === 'pdf_empty_text' ? '未读到文字层' : !source.readComplete ? '未读取' : !source.parseComplete ? '未能解析' :
-      source.textLayerOnly ? '仅核可读文字层' : '完整纯文本';
-    const verification = source.verifiedAtPublish ? '发布前核过原版' : '原版未核定';
-    return [...receiptFields.map(key => row[key].state === 'verified' ? row[key].value : `未核：${receiptReasonText(row[key].reason)}`),
-      `${source.displayName}（${[...locations, scope, verification].join('；')}）`];
+    const scope = source.reason === 'pdf_empty_text' ? 'No text layer found' : !source.readComplete ? 'Unread' : !source.parseComplete ? 'Failed to parse' :
+      source.textLayerOnly ? 'Only check the readable text layer' : 'Full plain text';
+    const verification = source.verifiedAtPublish ? 'Checked the original before publishing' : 'Original version unverified';
+    return [...receiptFields.map(key => row[key].state === 'verified' ? row[key].value : `Unverified: ${receiptReasonText(row[key].reason)}`),
+      `${source.displayName} (${[...locations, scope, verification].join(';')})`];
   });
 }

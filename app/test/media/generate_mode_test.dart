@@ -52,9 +52,9 @@ Future<ChatHarness> pumpGenerate(
 }
 
 Future<void> enterMode(WidgetTester tester) async {
-  await tester.tap(find.bySemanticsLabel('添加图片或文件'));
+  await tester.tap(find.bySemanticsLabel('Add image or file'));
   await pumpFrames(tester);
-  await tester.tap(find.text('生成'));
+  await tester.tap(find.text('Generate'));
   await pumpFrames(tester);
 }
 
@@ -62,30 +62,30 @@ Finder get _capsule => find.byType(GenerateCapsule);
 
 void main() {
   group('entry', () {
-    testWidgets('生成 shows where the host has the plugin, and enters image mode', (tester) async {
+    testWidgets('Generate shows where the host has the plugin, and enters image mode', (tester) async {
       await pumpGenerate(tester);
       await enterMode(tester);
       expect(_capsule, findsOneWidget);
-      expect(find.descendant(of: _capsule, matching: find.text('图像 · 1:1 · 1 张')), findsOneWidget);
-      expect(tester.widget<TextField>(find.byType(TextField)).decoration!.hintText, '描述你想要的画面…');
+      expect(find.descendant(of: _capsule, matching: find.text('Image · 1:1 · 1 image')), findsOneWidget);
+      expect(tester.widget<TextField>(find.byType(TextField)).decoration!.hintText, 'Describe the image you want…');
     });
 
-    testWidgets('no plugin on the host: no 生成', (tester) async {
+    testWidgets('no plugin on the host: no Generate', (tester) async {
       await pumpGenerate(tester, plugin: MediaPluginState.absent);
-      await tester.tap(find.bySemanticsLabel('添加图片或文件'));
+      await tester.tap(find.bySemanticsLabel('Add image or file'));
       await pumpFrames(tester);
-      expect(find.text('相册'), findsOneWidget);
-      expect(find.text('生成'), findsNothing);
+      expect(find.text('Gallery'), findsOneWidget);
+      expect(find.text('Generate'), findsNothing);
     });
 
-    testWidgets('offered but not installed: 生成 offers 在此主机上安装', (tester) async {
+    testWidgets('offered but not installed: Generate offers Install on this host', (tester) async {
       await pumpGenerate(tester, plugin: MediaPluginState.installable);
       await enterMode(tester);
       expect(_capsule, findsNothing);
-      expect(find.text('在此主机上安装'), findsOneWidget);
+      expect(find.text('Install on this host'), findsOneWidget);
     });
 
-    testWidgets('the plugin with no service yet: 生成 opens 图像与视频 first', (tester) async {
+    testWidgets('the plugin with no service yet: Generate opens Image & Video first', (tester) async {
       await pumpGenerate(tester, catalog: testMediaCatalogWith(services: const []));
       await enterMode(tester);
       expect(find.byType(MediaSettingsPage), findsOneWidget);
@@ -96,7 +96,7 @@ void main() {
       await pumpGenerate(
         tester,
         catalog: testMediaCatalogWith(
-          services: [testMediaService('ark', '火山方舟', 'doubao-seedream-5-0-pro', enabled: false)],
+          services: [testMediaService('ark', 'Volcengine Ark', 'doubao-seedream-5-0-pro', enabled: false)],
         ),
       );
       await enterMode(tester);
@@ -115,25 +115,25 @@ void main() {
         final harness = await pumpGenerate(tester, catalog: catalog());
         await enterMode(tester);
         expect(_capsule, findsNothing);
-        expect(find.text('生成模式不可用'), findsOneWidget);
-        expect(find.text('这台主机的图像与视频插件版本不兼容。仍可直接在对话里描述想要的画面。'), findsOneWidget);
+        expect(find.text('Generation mode unavailable'), findsOneWidget);
+        expect(find.text('The image & video plugin version on this host is incompatible. You can still describe the image you want directly in the chat.'), findsOneWidget);
         await tester.tapAt(const Offset(195, 100));
         await pumpFrames(tester);
-        await tester.enterText(find.byType(TextField), '画一只猫');
+        await tester.enterText(find.byType(TextField), 'Draw a cat');
         await tester.pump();
         await tester.tap(find.byIcon(AppIcons.send));
         await pumpFrames(tester);
-        expect(harness.controllers['s1']!.sent, ['画一只猫']);
+        expect(harness.controllers['s1']!.sent, ['Draw a cat']);
       });
     }
 
-    testWidgets('a host with pictures only: no [图像 | 视频] in the sheet', (tester) async {
+    testWidgets('a host with pictures only: no [Image | Video] in the sheet', (tester) async {
       await pumpGenerate(
         tester,
         catalog: testMediaCatalogWith(
           services: [
-            testMediaService('ark', '火山方舟', 'doubao-seedream-5-0-pro'),
-            testMediaService('bailian', '阿里云百炼', 'qwen-image-3.0-pro'),
+            testMediaService('ark', 'Volcengine Ark', 'doubao-seedream-5-0-pro'),
+            testMediaService('bailian', 'Alibaba Cloud Bailian', 'qwen-image-3.0-pro'),
           ],
         ),
       );
@@ -141,19 +141,19 @@ void main() {
       await tester.tap(_capsule);
       await pumpFrames(tester);
       expect(find.byType(GenerateSheet), findsOneWidget);
-      expect(find.text('视频'), findsNothing);
-      expect(find.text('比例'), findsOneWidget);
+      expect(find.text('Video'), findsNothing);
+      expect(find.text('Aspect ratio'), findsOneWidget);
     });
 
     testWidgets('× leaves the mode and keeps the text', (tester) async {
       await pumpGenerate(tester);
       await enterMode(tester);
-      await tester.enterText(find.byType(TextField), '橘猫');
-      await tester.tap(find.bySemanticsLabel('退出生成'));
+      await tester.enterText(find.byType(TextField), 'Orange cat');
+      await tester.tap(find.bySemanticsLabel('Exit generation'));
       await pumpFrames(tester);
       expect(_capsule, findsNothing);
-      expect(find.text('橘猫'), findsOneWidget);
-      expect(tester.widget<TextField>(find.byType(TextField)).decoration!.hintText, '给 DSH 发消息…');
+      expect(find.text('Orange cat'), findsOneWidget);
+      expect(tester.widget<TextField>(find.byType(TextField)).decoration!.hintText, 'Message KH Go…');
     });
   });
 
@@ -181,45 +181,45 @@ void main() {
     Future<void> editAndResend(WidgetTester tester, String shown) async {
       await tester.longPress(find.text(shown));
       await pumpFrames(tester);
-      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, '更多'));
+      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
       await pumpFrames(tester);
-      await tester.tap(find.widgetWithText(SettingsTile, '编辑后重发'));
+      await tester.tap(find.widgetWithText(SettingsTile, 'Edit and resend'));
       await pumpFrames(tester);
       // The fork's own toast would hold the queue for a few seconds.
       tester.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first).clearSnackBars();
       await pumpFrames(tester);
     }
 
-    testWidgets('编辑后重发: the same header and description go again, byte for byte', (tester) async {
+    testWidgets('Edit and resend: the same header and description go again, byte for byte', (tester) async {
       final harness = await pumpSent(tester, sent);
       await editAndResend(tester, '一只猫\n\n  在窗台上');
-      expect(find.descendant(of: _capsule, matching: find.text('图像 · 16:9 · 2 张')), findsOneWidget);
+      expect(find.descendant(of: _capsule, matching: find.text('Image · 16:9 · 2 images')), findsOneWidget);
       expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '一只猫\n\n  在窗台上');
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       expect(harness.controllers['fork-session']!.sent, [sent]);
     });
 
-    testWidgets('a name two services share is not guessed: 请选择, and nothing goes until one is picked', (tester) async {
+    testWidgets('a name two services share is not guessed: Please select, and nothing goes until one is picked', (tester) async {
       final twin = testMediaCatalogWith(
-        services: [...testMediaServices(), testMediaService('home', '家里', 'qwen-image-3.0-pro')],
+        services: [...testMediaServices(), testMediaService('home', 'Home', 'qwen-image-3.0-pro')],
       );
       final harness = await pumpSent(tester, '〔生成图像 · 16:9 · 通义千问图像 3.0〕\n猫', catalog: twin);
-      await editAndResend(tester, '猫');
+      await editAndResend(tester, 'Cat');
       expect(_capsule, findsOneWidget);
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       expect(harness.controllers['fork-session']?.sent ?? const <String>[], isEmpty);
-      expect(find.text('先选一个模型'), findsOneWidget);
+      expect(find.text('Select a model first'), findsOneWidget);
 
       await tester.tap(_capsule);
       await pumpFrames(tester);
-      expect(find.descendant(of: find.byType(GenerateSheet), matching: find.text('请选择')), findsOneWidget);
-      await tester.tap(find.text('模型'));
+      expect(find.descendant(of: find.byType(GenerateSheet), matching: find.text('Please select')), findsOneWidget);
+      await tester.tap(find.text('Model'));
       await pumpFrames(tester);
-      expect(find.text('阿里云百炼'), findsOneWidget);
-      expect(find.text('家里'), findsOneWidget);
-      await tester.tap(find.text('通义千问图像 3.0').last);
+      expect(find.text('Alibaba Cloud Bailian'), findsOneWidget);
+      expect(find.text('Home'), findsOneWidget);
+      await tester.tap(find.text('Qwen Image 3.0').last);
       await pumpFrames(tester);
       await tester.tapAt(const Offset(195, 100));
       await pumpFrames(tester);
@@ -293,36 +293,36 @@ void main() {
       await tester.tap(_capsule);
       await pumpFrames(tester);
       expect(find.byType(GenerateSheet), findsOneWidget);
-      expect(find.text('约 ¥0.30'), findsOneWidget);
+      expect(find.text('About ¥0.30'), findsOneWidget);
       await tester.tap(find.text('3:4'));
       await pumpFrames(tester);
       await tester.tap(find.descendant(of: find.byType(GenerateSheet), matching: find.text('2')));
       await pumpFrames(tester);
-      expect(find.text('约 ¥0.60'), findsOneWidget);
-      expect(find.descendant(of: _capsule, matching: find.text('图像 · 3:4 · 2 张')), findsOneWidget);
+      expect(find.text('About ¥0.60'), findsOneWidget);
+      expect(find.descendant(of: _capsule, matching: find.text('Image · 3:4 · 2 images')), findsOneWidget);
 
-      await tester.tap(find.text('视频'));
+      await tester.tap(find.text('Video'));
       await pumpFrames(tester);
-      expect(find.text('时长'), findsOneWidget);
+      expect(find.text('Duration'), findsOneWidget);
       // Header v1 has no sound field: nothing to switch (§4.6.4).
-      expect(find.text('声音'), findsNothing);
-      expect(find.text('约 ¥4'), findsOneWidget);
-      expect(find.descendant(of: _capsule, matching: find.text('视频 · 5 秒 · 720p')), findsOneWidget);
+      expect(find.text('Audio'), findsNothing);
+      expect(find.text('About ¥4'), findsOneWidget);
+      expect(find.descendant(of: _capsule, matching: find.text('Video · 5 sec · 720p')), findsOneWidget);
     });
 
-    testWidgets('quality starts on 自动, which leaves it to the host; a pick goes as its own value', (tester) async {
+    testWidgets('quality starts on Auto, which leaves it to the host; a pick goes as its own value', (tester) async {
       final harness = await pumpGenerate(tester);
       await enterMode(tester);
       await tester.tap(_capsule);
       await pumpFrames(tester);
-      for (final word in ['自动', '标准', '高清', '4K']) {
+      for (final word in ['Auto', 'Standard', 'HD', '4K']) {
         expect(find.descendant(of: find.byType(GenerateSheet), matching: find.text(word)), findsOneWidget);
       }
-      await tester.tap(find.text('高清'));
+      await tester.tap(find.text('HD'));
       await pumpFrames(tester);
       await tester.tapAt(const Offset(195, 100));
       await pumpFrames(tester);
-      await tester.enterText(find.byType(TextField), '猫');
+      await tester.enterText(find.byType(TextField), 'Cat');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
@@ -351,15 +351,15 @@ void main() {
       );
       final harness = await pumpGenerate(tester, catalog: bare);
       await enterMode(tester);
-      expect(find.descendant(of: _capsule, matching: find.text('图像 · 1 张')), findsOneWidget);
+      expect(find.descendant(of: _capsule, matching: find.text('Image · 1 image')), findsOneWidget);
       await tester.tap(_capsule);
       await pumpFrames(tester);
-      expect(find.text('比例'), findsNothing);
-      expect(find.text('清晰度'), findsNothing);
-      expect(find.text('数量'), findsNothing);
+      expect(find.text('Aspect ratio'), findsNothing);
+      expect(find.text('Quality'), findsNothing);
+      expect(find.text('Count'), findsNothing);
       await tester.tapAt(const Offset(195, 100));
       await pumpFrames(tester);
-      await tester.enterText(find.byType(TextField), '猫');
+      await tester.enterText(find.byType(TextField), 'Cat');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
@@ -368,18 +368,18 @@ void main() {
       ]);
     });
 
-    testWidgets('模型 is a page of its own, by service, with 管理 at the end', (tester) async {
+    testWidgets('Model is a page of its own, by service, with Manage at the end', (tester) async {
       await pumpGenerate(tester);
       await enterMode(tester);
       await tester.tap(_capsule);
       await pumpFrames(tester);
-      await tester.tap(find.text('模型'));
+      await tester.tap(find.text('Model'));
       await pumpFrames(tester);
-      expect(find.text('火山方舟'), findsOneWidget);
-      expect(find.text('阿里云百炼'), findsOneWidget);
-      expect(find.text('¥0.30 / 张'), findsOneWidget);
-      expect(find.text('管理'), findsOneWidget);
-      await tester.tap(find.text('通义千问图像 3.0'));
+      expect(find.text('Volcengine Ark'), findsOneWidget);
+      expect(find.text('Alibaba Cloud Bailian'), findsOneWidget);
+      expect(find.text('¥0.30 / image'), findsOneWidget);
+      expect(find.text('Manage'), findsOneWidget);
+      await tester.tap(find.text('Qwen Image 3.0'));
       await pumpFrames(tester);
       // Back on the first page, the model's own choices.
       expect(find.text('9:16'), findsNothing);
@@ -391,11 +391,11 @@ void main() {
     testWidgets('an ordinary message with the header; the mode stays for the next batch', (tester) async {
       final harness = await pumpGenerate(tester);
       await enterMode(tester);
-      await tester.enterText(find.byType(TextField), '  画一只在窗台上打盹的橘猫 ');
+      await tester.enterText(find.byType(TextField), 'Draw an orange cat dozing on the windowsill');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
-      // Header v1 (§4.6): quality 自动 is left out; the model carries its marker.
+      // Header v1 (§4.6): quality Auto is left out; the model carries its marker.
       expect(harness.controllers['s1']!.sent, [
         '〔生成图像 · 1:1 · 1 张 · Seedream 5.0〈ark/doubao-seedream-5-0-pro〉〕\n画一只在窗台上打盹的橘猫',
       ]);
@@ -407,56 +407,56 @@ void main() {
       await pumpGenerate(
         tester,
         harness: harness,
-        catalog: testMediaCatalogWith(services: [testMediaService('bailian', '阿里云百炼', 'qwen-image-3.0-pro')]),
+        catalog: testMediaCatalogWith(services: [testMediaService('bailian', 'Alibaba Cloud Bailian', 'qwen-image-3.0-pro')]),
       );
       await enterMode(tester);
-      await tester.tap(find.bySemanticsLabel('添加图片或文件'));
+      await tester.tap(find.bySemanticsLabel('Add image or file'));
       await pumpFrames(tester);
-      await tester.tap(find.text('相册'));
+      await tester.tap(find.text('Gallery'));
       await pumpFrames(tester);
-      await tester.enterText(find.byType(TextField), '换成油画');
+      await tester.enterText(find.byType(TextField), 'Change to oil painting');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       expect(harness.controllers['s1']?.sent ?? const <String>[], isEmpty);
-      expect(find.text('这个模型不支持参考图'), findsOneWidget);
+      expect(find.text('This model doesn’t support reference images'), findsOneWidget);
     });
 
     testWidgets('a description past 4096 bytes: nothing goes, and it says so', (tester) async {
       final harness = await pumpGenerate(tester);
       await enterMode(tester);
-      await tester.enterText(find.byType(TextField), '猫' * 1366);
+      await tester.enterText(find.byType(TextField), 'Cat' * 1366);
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       expect(harness.controllers['s1']?.sent ?? const <String>[], isEmpty);
-      expect(find.text('描述太长，删短一些再生成'), findsOneWidget);
+      expect(find.text('Description too long—shorten it before generating'), findsOneWidget);
     });
 
-    testWidgets('reference pictures go as attachments; video labels them 首帧 and 尾帧', (tester) async {
+    testWidgets('reference pictures go as attachments; video labels them First frame and Last frame', (tester) async {
       final harness = ChatHarness(session: 's1')
         ..picker.images = [DraftAttachment.sniff('a.png', tinyPng), DraftAttachment.sniff('b.png', tinyPng)];
       await pumpGenerate(tester, harness: harness);
       await enterMode(tester);
       await tester.tap(_capsule);
       await pumpFrames(tester);
-      await tester.tap(find.text('视频'));
+      await tester.tap(find.text('Video'));
       await pumpFrames(tester);
       await tester.tapAt(const Offset(195, 100));
       await pumpFrames(tester);
-      await tester.tap(find.bySemanticsLabel('添加图片或文件'));
+      await tester.tap(find.bySemanticsLabel('Add image or file'));
       await pumpFrames(tester);
-      await tester.tap(find.text('相册'));
+      await tester.tap(find.text('Gallery'));
       await pumpFrames(tester);
-      expect(find.text('首帧'), findsOneWidget);
-      expect(find.text('尾帧'), findsOneWidget);
-      await tester.enterText(find.byType(TextField), '镜头推近');
+      expect(find.text('First frame'), findsOneWidget);
+      expect(find.text('Last frame'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Camera pushes in');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       // This model takes no last frame: the send waits and says so.
       expect(harness.controllers['s1']?.sent ?? const <String>[], isEmpty);
-      expect(find.text('这个模型不支持尾帧'), findsOneWidget);
+      expect(find.text('This model doesn’t support a last frame'), findsOneWidget);
     });
 
     testWidgets('nothing described: nothing sent', (tester) async {
@@ -505,7 +505,7 @@ void main() {
         await enterMode(tester);
         await tester.tap(_capsule);
         await pumpFrames(tester);
-        await tester.tap(find.text('视频'));
+        await tester.tap(find.text('Video'));
         await tester.pumpAndSettle();
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/generate_sheet_video_$suffix.png'));
       });
@@ -531,7 +531,7 @@ void main() {
         await pumpFrames(tester);
         await enterMode(tester);
         // The capsule beside the ⚠, the summary cut before it wraps.
-        await tester.enterText(find.byType(TextField), '一只橘猫');
+        await tester.enterText(find.byType(TextField), 'An orange cat');
         await pumpFrames(tester, 4);
         expect(tester.takeException(), isNull);
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/generate_320_capsule_$suffix.png'));

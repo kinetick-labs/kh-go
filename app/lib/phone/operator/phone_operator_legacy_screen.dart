@@ -9,7 +9,7 @@ final _backgroundHeaderTail = RegExp(r' · (?:横屏|竖屏) · (?:键盘弹出|
 final _bareCarriageReturn = RegExp(r'\r(?!\n)');
 final _delta = RegExp(r'^（(?:与 [sb]\d+ 相同，编号不变|(?:只列变化|变化摘要)：其余 \d+ 项与 [sb]\d+ 相同，编号不变)）$');
 // LocalOcrVisual appends same-capture visual records after the counted native rows.
-const _numberedOcr = '本机文字区域（方括号编号可用于 tap，仍走原坐标确认；V 行只读，文字不证明页面完整或目标可点击）：';
+const _numberedOcr = 'Local text area (bracketed numbers can be used for tap, still goes through original coordinate confirmation; V lines are read-only, and text does not prove the page is complete or the target is clickable):';
 final _readOnlyOcr = RegExp(r'^本机文字区域（截图像素 \d+×\d+）：V 编号不是 tap 的原生 id；坐标仅供 tap_xy，仍须原有确认。文字不证明完整、安全或可点击。$');
 bool _ocrHeader(String line) => line == _numberedOcr || _readOnlyOcr.hasMatch(line);
 
@@ -23,7 +23,8 @@ bool _protectedScreen(String text) {
     r'(?:^|\n)屏幕 [sb]\d+[^\n]*\n(?:安全窗口（禁止截屏 / 读取）。要操作请 handoff。|当前应用隐藏了无障碍内容，无法读取或操作。请 handoff。)(?:$|\n)',
   ).hasMatch(text);
   final protected =
-      text.contains('\n提示：这是系统权限 / 安全相关页面，DSH 只看不操作；需要的话用 handoff 交给用户。') ||
+      text.contains('\n提示：这是系统权限 / 安全相关页面，KH Go 只看不操作；需要的话用 handoff 交给用户。') ||
+      text.contains('\n提示：可继续读屏，列表可尝试 scroll。需点击或输入时用 handoff 交给用户。') ||
       RegExp(r'(?:^|\n)屏幕 b\d+ · 后台屏 · (?:受保护页面（支付或密码）|应用隐藏了无障碍内容)，已交还用户(?:$|\n)').hasMatch(text);
   return unreadable || protected;
 }
@@ -55,7 +56,7 @@ class _OcrAppendix {
 
   bool readLine(String line) {
     if (line.isEmpty) return true;
-    if (line == '文字识别列表已截断，结果不完整；不能据此证明页面安全。') {
+    if (line == 'The text recognition list has been truncated; the result is incomplete and cannot be used to prove the page is safe.') {
       truncated = true;
       return true;
     }
@@ -167,9 +168,9 @@ class _Frame extends PhoneOperatorScreen {
       }
       final trimmed = line.trimLeft();
       // Only one exact native status can prove completeness. OCR and labels cannot supply it.
-      if (background && trimmed.startsWith('（树扫描')) {
+      if (background && trimmed.startsWith('(tree scan')) {
         backgroundStatuses++;
-        if (line == '（树扫描完整；已读元素全列出）' && rows.length == count) backgroundComplete = true;
+        if (line == '(tree scan complete; all read elements are listed)' && rows.length == count) backgroundComplete = true;
         continue;
       }
       if (!PhoneOperatorElement.row.hasMatch(trimmed)) continue;
@@ -191,11 +192,11 @@ class _Frame extends PhoneOperatorScreen {
                 body.skip(1).any(_backgroundHeaderTail.hasMatch)) ||
         body.any(
           (line) =>
-              line.trimLeft().startsWith('…另有 ') ||
-              line.startsWith('提示：部分窗口或元素读不到') ||
-              line.startsWith('提示：页面元素太多') ||
-              line.startsWith('（本次已读取的元素中另有 ') ||
-              line == '（控件树扫描未完整结束；未读取的节点数量未知）',
+              line.trimLeft().startsWith('…plus') ||
+              line.startsWith('Note: some windows or elements cannot be read') ||
+              line.startsWith('Note: too many page elements') ||
+              line.startsWith('(among the elements read this time there are also') ||
+              line == '(control tree scan did not complete fully; the number of unread nodes is unknown)',
         );
     final frameText = rawBackground ?? body.join('\n') + (ocr != null && text.endsWith('\n') ? '\n' : '');
     return _Frame(frameText, id, rows, incompleteCapture, identity.join('\n'), fromRead, ocr, header[4] != null);
@@ -208,12 +209,12 @@ class _StepStop implements Exception {
   final String detail;
 }
 
-const _unsupported = _StepStop(PhoneOperatorOutcome.unknown, '旧版读屏没有核对该条件或选择器所需的属性'); // l10n:keep
-const _absent = _StepStop(PhoneOperatorOutcome.notFound, '当前屏幕没有目标'); // l10n:keep
+const _unsupported = _StepStop(PhoneOperatorOutcome.unknown, 'The legacy screen reader does not have the attributes needed to verify this condition or selector'); // l10n:keep
+const _absent = _StepStop(PhoneOperatorOutcome.notFound, 'There is no target on the current screen'); // l10n:keep
 
 PhoneOperatorElement? _target(_Frame frame, Map<String, Object?> sel, {bool membership = false}) {
   if (sel.containsKey('id')) {
-    if (sel['screen'] != frame.id) throw const _StepStop(PhoneOperatorOutcome.unknown, '目标编号属于旧屏幕'); // l10n:keep
+    if (sel['screen'] != frame.id) throw const _StepStop(PhoneOperatorOutcome.unknown, 'The target number belongs to an old screen'); // l10n:keep
     final id = sel['id'] as int;
     final ocr = frame.ocr;
     if (ocr != null && id >= ocr.firstId && id < ocr.firstId + ocr.coordinates) throw _unsupported;
@@ -383,7 +384,7 @@ bool _matches(
       }
       final element = _conditionTarget(selector, frame, before);
       if (element == null) return false;
-      final text = element.role == '输入框' ? element.value : element.label;
+      final text = element.role == 'Input field' ? element.value : element.label;
       if (text == null || text.endsWith('…')) throw _unsupported;
       return text == args['text'];
     case 'any':

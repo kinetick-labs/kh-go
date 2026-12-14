@@ -1,16 +1,18 @@
-// 视觉小说 layout (docs/design/roleplay-ui.md §4): the character's picture on
+// Visual novel layout (docs/design/roleplay.md): the character's picture on
 // the stage, one paragraph at a time in a glass box at the bottom; tap the box
-// for the next one, typed out at 酒馆设置's speed (a tap while it types shows
-// it whole). 自动 turns the pages on their own; 跳过 goes to the newest. A card
+// for the next one, typed out at Tavern Settings' speed (a tap while it types shows
+// it whole). Auto turns the pages on their own; Skip goes to the newest. A card
 // with expression pictures shows the one each page's words call for.
 
 import 'dart:async';
+import 'dart:collection';
 import 'dart:io';
 
 import 'package:dsh_tavern/dsh_tavern.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../tavern/tavern_components.dart' show tavernComponentTagsOut;
 import '../../tavern/tavern_markers.dart';
@@ -31,7 +33,7 @@ class TavernPage {
   final String text;
   final bool streaming;
 
-  /// The expression marker in force on this page ([表情:x]): the last one
+  /// The expression marker in force on this page ([expression:x]): the last one
   /// before it in its message, else the message's first.
   final String? marker;
 }
@@ -51,6 +53,63 @@ List<TavernPage> tavernPages(
       streaming: m.nodeId == streamNode,
     ),
 ];
+
+/// Prepare the stored path once for a visual novel view. Only the reply's
+/// pages can change on a streaming beat; older snapshots keep their own reply.
+List<TavernPage> Function(String) tavernLivePages(
+  List<TavernMessage> path, {
+  required String Function(TavernMessage) shown,
+  String? streamNode,
+  TavernMessage? pending,
+}) {
+  final stored = <TavernPage>[];
+  TavernMessage? active;
+  var at = 0;
+  for (final message in path) {
+    if (message.nodeId == streamNode) {
+      at = stored.length;
+      active = message;
+    } else {
+      stored.addAll(_messagePages(message, shown(message), streaming: false));
+    }
+  }
+  final history = UnmodifiableListView(stored);
+  final reply = active ?? pending;
+  if (reply == null) return (_) => history;
+  final inPath = active != null;
+  final insert = inPath ? at : history.length;
+  return (text) {
+    if (text.isEmpty) return history;
+    // A reply not yet stored is a single draft page, with its live speaker.
+    final pages = inPath ? _messagePages(reply, text, streaming: true) : [TavernPage(reply, text, streaming: true)];
+    return pages.isEmpty ? history : _ReplyPages(history, insert, pages);
+  };
+}
+
+/// Index the immutable reply between the unchanged pages without copying
+/// the transcript on every beat.
+class _ReplyPages extends ListBase<TavernPage> {
+  _ReplyPages(this.history, this.at, this.reply);
+  final List<TavernPage> history;
+  final int at;
+  final List<TavernPage> reply;
+
+  @override
+  int get length => history.length + reply.length;
+
+  @override
+  TavernPage operator [](int index) {
+    if (index < at) return history[index];
+    if (index < at + reply.length) return reply[index - at];
+    return history[index - reply.length];
+  }
+
+  @override
+  set length(int value) => throw UnsupportedError('Read-only visual novel pages');
+
+  @override
+  void operator []=(int index, TavernPage value) => throw UnsupportedError('Read-only visual novel pages');
+}
 
 /// [m]'s pages from [text]: each paragraph's, markers taken out, each page
 /// carrying the marker in force. Kept with the message: the view is built
@@ -82,13 +141,13 @@ Iterable<String> _paragraphs(String text) =>
     text.split(RegExp(r'\n\s*\n')).map((p) => p.trim()).where((p) => p.isNotEmpty);
 
 /// About what the box shows without scrolling on a phone: some six lines at
-/// 酒馆设置's middle text size.
+/// Tavern settings' middle text size.
 const tavernPageChars = 120;
 
-/// What ends a sentence; a run of them ends it once (「……」, 「？！」).
-const _sentenceEnds = '。！？!?…';
-const _opens = '「『“（(';
-const _closes = '」』”）)';
+/// What ends a sentence; a run of them ends it once ("......", "?!").
+const _sentenceEnds = '.!?!?...';
+const _opens = ' " "" ((';
+const _closes = '" " "))';
 
 /// [paragraph] as pages of about [tavernPageChars] characters, each ending
 /// where a sentence does: never inside a quote, an `*action*`, a tag or code,
@@ -129,7 +188,7 @@ List<String> tavernParagraphPages(String paragraph) {
     final ends =
         _sentenceEnds.contains(c) ||
         (c == '.' && (next == ' ' || next == '')) ||
-        // A quote that ends a sentence: 「好。」
+        // A quote that ends a sentence: 'Okay.'
         (_closes.contains(c) && i > 0 && _sentenceEnds.contains(paragraph[i - 1]));
     if (ends) cuts.add(i + 1);
   }
@@ -173,6 +232,7 @@ class TavernVisualNovelView extends StatefulWidget {
     this.sprites = const {},
     this.onPage,
     this.onReadingBack,
+    this.followRequest = 0,
     this.revealRate,
     this.castFor,
   });
@@ -204,6 +264,9 @@ class TavernVisualNovelView extends StatefulWidget {
 
   /// Paging back to an older page (true), or to the newest again (false).
   final ValueChanged<bool>? onReadingBack;
+
+  /// Changes when the reader starts a turn or sends a line from the composer.
+  final int followRequest;
 
   /// How fast a page turned to is typed out, in characters a second; null
   /// shows each page whole.
@@ -263,7 +326,7 @@ class _TavernVisualNovelViewState extends State<TavernVisualNovelView> with Sing
   /// The backlog is open over the stage.
   bool _log = false;
 
-  /// 自动: each page, once whole, waits as long as it takes to read and turns.
+  /// Auto: each page, once whole, waits as long as it takes to read and turns.
   bool _auto = false;
   Timer? _autoTimer;
 
@@ -278,12 +341,149 @@ class _TavernVisualNovelViewState extends State<TavernVisualNovelView> with Sing
 
   int get _last => widget.pages.length - 1;
 
+  /// A historical page can move when earlier messages gain or lose paragraphs.
+  int? _historicalPage(List<TavernPage> before, int at) {
+    final after = widget.pages;
+    if (after.isEmpty) return null;
+    final page = before[at], node = page.message.nodeId;
+    if (at < after.length && identical(after[at], page)) return at;
+    final start = after.indexWhere((p) => p.message.nodeId == node);
+    if (start >= 0) {
+      var oldStart = at;
+      while (oldStart > 0 && before[oldStart - 1].message.nodeId == node) {
+        oldStart--;
+      }
+      var oldEnd = at + 1, end = start;
+      while (oldEnd < before.length && before[oldEnd].message.nodeId == node) {
+        oldEnd++;
+      }
+      while (end < after.length && after[end].message.nodeId == node) {
+        if (identical(after[end], page)) return end;
+        end++;
+      }
+
+      // Unchanged leading and trailing paragraphs have already been matched.
+      // A rewritten occurrence must not claim a neighbour with the same words.
+      bool same(TavernPage a, TavernPage b) => a.text == b.text && a.marker == b.marker && a.streaming == b.streaming;
+      var left = start, right = end;
+      while (oldStart <= at && left < right && same(before[oldStart], after[left])) {
+        if (oldStart == at) return left;
+        oldStart++;
+        left++;
+      }
+      while (oldEnd > at && right > left && same(before[oldEnd - 1], after[right - 1])) {
+        if (oldEnd - 1 == at) return right - 1;
+        oldEnd--;
+        right--;
+      }
+      // Edits at both ends can leave the outer ranges empty. If the reader's
+      // words occurred twice, distinct surviving neighbours inside the message
+      // delimit which occurrence could have been edited.
+      if (left < right && before.getRange(oldStart, oldEnd).where((p) => p.text == page.text).skip(1).isNotEmpty) {
+        Map<(String, String?, bool), int> uniquePositions(List<TavernPage> pages, int from, int to) {
+          final positions = <(String, String?, bool), int>{};
+          for (var i = from; i < to; i++) {
+            final p = pages[i], key = (p.text, p.marker, p.streaming);
+            positions[key] = positions.containsKey(key) ? -1 : i;
+          }
+          return positions;
+        }
+
+        final was = uniquePositions(before, oldStart, oldEnd);
+        final now = uniquePositions(after, left, right);
+        int? anchor(int i) {
+          final p = before[i], key = (p.text, p.marker, p.streaming);
+          return was[key] == i ? now[key] : null;
+        }
+
+        var afterLeft = left, afterRight = right, beforeLeft = oldStart;
+        for (var i = at - 1; i >= oldStart; i--) {
+          if (anchor(i) case final pos? when pos >= 0) {
+            afterLeft = pos + 1;
+            beforeLeft = i + 1;
+            break;
+          }
+        }
+        for (var i = at + 1; i < oldEnd; i++) {
+          if (anchor(i) case final pos? when pos >= 0) {
+            afterRight = pos;
+            break;
+          }
+        }
+        if (afterLeft <= afterRight) {
+          left = afterLeft;
+          right = afterRight;
+          oldStart = beforeLeft;
+        }
+      }
+      if (left == right) return left.clamp(start, end - 1);
+      final expected = left + at - oldStart;
+      int? nearest;
+      var bestMatch = 0, distance = 0;
+      for (var i = left; i < right; i++) {
+        final candidate = after[i];
+        if (candidate.text == page.text) {
+          final match = same(candidate, page) ? 2 : 1;
+          final gap = (i - expected).abs();
+          if (match > bestMatch || (match == bestMatch && gap < distance)) {
+            nearest = i;
+            bestMatch = match;
+            distance = gap;
+          }
+        }
+      }
+      return nearest ?? expected.clamp(left, right - 1);
+    }
+
+    // The message disappeared. Continue at the next surviving old message,
+    // or the last page of the preceding one. A whole new path follows its end.
+    final first = <String, int>{}, last = <String, int>{};
+    for (var i = 0; i < after.length; i++) {
+      final id = after[i].message.nodeId;
+      first.putIfAbsent(id, () => i);
+      last[id] = i;
+    }
+    for (var i = at + 1; i < before.length; i++) {
+      if (first[before[i].message.nodeId] case final next?) return next;
+    }
+    for (var i = at - 1; i >= 0; i--) {
+      if (last[before[i].message.nodeId] case final prior?) return prior;
+    }
+    return null;
+  }
+
   @override
   void didUpdateWidget(TavernVisualNovelView old) {
     super.didUpdateWidget(old);
-    // Reading the newest page when more arrive: keep up with them.
-    if (_page != null && _page! >= old.pages.length - 1) _page = null;
-    if (_page != null && _page! > _last) _page = null;
+    if (old.followRequest != widget.followRequest) {
+      _cancelAuto();
+      _page = null;
+    } else if (_page case final before?) {
+      final next = _historicalPage(old.pages, before);
+      _page = next;
+      if (next != null) {
+        final prior = old.pages[before], current = widget.pages[next];
+        final sameNode = current.message.nodeId == prior.message.nodeId;
+        if (next != before && sameNode && current.text == prior.text) {
+          if (_typing case final typing? when typing.at == before) typing.at = next;
+        }
+        final sameCue =
+            sameNode &&
+            prior.streaming == current.streaming &&
+            (current.streaming ||
+                (prior.text == current.text &&
+                    prior.marker == current.marker &&
+                    prior.message.role == current.message.role));
+        // Moving the same paragraph keeps its reading time. Changed words
+        // need their own interval, even when there is no stage callback.
+        if (!sameCue || next == _last) _cancelAuto();
+        if (_told == (prior.message.nodeId, before, prior.streaming)) {
+          _told = sameCue ? (current.message.nodeId, next, current.streaming) : null;
+        }
+      } else {
+        _cancelAuto();
+      }
+    }
     // The page being typed out moved off screen or changed: no more typing.
     if (_typing case final typing?) {
       final at = _page ?? _last;
@@ -318,7 +518,12 @@ class _TavernVisualNovelViewState extends State<TavernVisualNovelView> with Sing
 
   void _next() {
     final at = _page ?? _last;
-    if (at < _last) _go(at + 1 == _last ? null : at + 1, type: true);
+    if (at < _last) {
+      _go(at + 1 == _last ? null : at + 1, type: true);
+    } else if (_page != null) {
+      // The held historical paragraph became the end after a deletion.
+      _go(null);
+    }
   }
 
   void _previous() {
@@ -326,7 +531,7 @@ class _TavernVisualNovelViewState extends State<TavernVisualNovelView> with Sing
     if (at > 0) _go(at - 1);
   }
 
-  /// 跳过: to the newest page, whole.
+  /// Skip: to the newest page, whole.
   void _skip() => _go(null);
 
   /// A tap on the box: the page whole while it types, else the next one.
@@ -341,7 +546,7 @@ class _TavernVisualNovelViewState extends State<TavernVisualNovelView> with Sing
     setState(() => _log = true);
   }
 
-  /// Starts typing out page [at], unless pages show whole: at 立即, with
+  /// Starts typing out page [at], unless pages show whole: at Immediately, with
   /// motion reduced, for a reply still being written (it types itself) and
   /// for your own lines.
   void _type(int at) {
@@ -389,7 +594,7 @@ class _TavernVisualNovelViewState extends State<TavernVisualNovelView> with Sing
     setState(() => _auto = on);
   }
 
-  /// With 自动 on, page [at], whole and not the last, waits as long as it
+  /// With Auto on, page [at], whole and not the last, waits as long as it
   /// takes to read, then turns.
   void _schedule(TavernPage? page, int at) {
     if (!_auto || _autoTimer != null || _typing != null || _log) return;
@@ -508,7 +713,7 @@ class _TavernVisualNovelViewState extends State<TavernVisualNovelView> with Sing
             key: const ValueKey('tavern-vn-box'),
             behavior: HitTestBehavior.opaque,
             onTap: _tap,
-            onLongPress: page == null ? null : () => widget.onMenu(page.message),
+            onLongPress: page == null ? null : feelPress(() => widget.onMenu(page.message)),
             onHorizontalDragEnd: (d) {
               final v = d.primaryVelocity ?? 0;
               if (v > 200) _previous();
@@ -685,7 +890,7 @@ class _Typing {
   _Typing(this.node, this.at, this.text) : cuts = _cuts(text);
 
   final String node;
-  final int at;
+  int at;
   final String text;
 
   /// Where [text] is cut as it is typed: see [_cuts].
@@ -721,7 +926,7 @@ List<int> _cuts(String text) {
   return cuts;
 }
 
-/// One of the box's keys (自动, 跳过), as a visual novel labels them: a word,
+/// One of the box's keys (Auto, Skip), as a visual novel labels them: a word,
 /// in the accent while it is on.
 class _BoxKey extends StatelessWidget {
   const _BoxKey({super.key, required this.label, required this.onTap, this.on = false});
@@ -766,7 +971,7 @@ class _BoxKey extends StatelessWidget {
 String _plain(String text) => text.replaceAll(RegExp(r'(\*\*|\*|__)'), '');
 
 /// A line not yours in the backlog, under whoever says it: in a group each
-/// member (the name over the story is the group's), the narrator as 旁白;
+/// member (the name over the story is the group's), the narrator as Narrator;
 /// named and coloured as in the chat.
 CompanionLogEntry _logLine(BuildContext context, TavernMessage message, String text, {required String lead}) {
   final who = tavernSpeaker(context, message);

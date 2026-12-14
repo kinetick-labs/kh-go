@@ -1,9 +1,9 @@
-// A text field's own 粘贴, from its long-press menu or Ctrl+V. Flutter shows the item
+// A text field's own Paste, from its long-press menu or Ctrl+V. Flutter shows the item
 // whenever the system says the clipboard holds something, which a plain HarmonyOS package
 // may ask, but its Clipboard.getData then asks for a permission the package doesn't have
 // and answers null, so the item does nothing. The framework reads through its own channel
 // and offers no other way in, so that one message is answered here, through the system's
-// paste button. Nothing reads without a person pressing 粘贴: no one else calls it on
+// paste button. Nothing reads without a person pressing Paste: no one else calls it on
 // HarmonyOS ([FieldPaste] and the rest go to [PasteReader] directly).
 
 import 'package:flutter/services.dart';

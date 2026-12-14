@@ -61,7 +61,7 @@ void main() {
             SharedPlugin(
               name: '@deepseek-ai/dsh-experimental-session-titles-bundle',
               source: PluginSourceKind.official,
-              title: '普通分享标点案例',
+              title: 'Regular share punctuation example',
             ),
           );
           var code = encodeShareCode(payload);
@@ -72,8 +72,8 @@ void main() {
             const StandardMethodCodec().encodeMethodCall(
               MethodCall('share', {
                 'text': switch (punctuation) {
-                  'period' => '试试这个：$url。',
-                  'parenthesis' => '（$url）',
+                  'period' => 'Try this: $url.',
+                  'parenthesis' => '($url)',
                   _ => url,
                 },
                 'files': <Object>[],
@@ -114,7 +114,7 @@ void codecCases() {
       try {
         final code = encodeShareCode(payload);
         final url = ShareLink.inline(ShareKind.plugin, code).webLink;
-        final text = '试试这个：$url。';
+        final text = 'Try this: $url.';
         final share = IncomingShare(text: text);
         expect(share.text, text);
         expect(share.composedText, text);
@@ -136,9 +136,9 @@ void codecCases() {
       for (final url in [
         gist.appLink.toString(),
         gist.webLink,
-        '${legacyShareLandingUrls.single}#gist=${gist.gistId}&c=${gist.gistSum}',
+        for (final base in legacyShareLandingUrls) '$base#gist=${gist.gistId}&c=${gist.gistSum}',
       ]) {
-        final link = IncomingShare(text: '（$url）').shareLink!;
+        final link = IncomingShare(text: '($url)').shareLink!;
         expect(link.gistId, gist.gistId);
         expect(link.gistSum, gist.gistSum);
       }
@@ -151,7 +151,7 @@ void codecCases() {
     try {
       const code = 'ab_cd-ef.Gh_iJ-kL';
       final encoded = '$shareLandingUrl#p=ab%5Fcd-ef.Gh%5FiJ-kL';
-      expect(IncomingShare(text: '（$encoded）').shareLink!.code, code);
+      expect(IncomingShare(text: '($encoded)').shareLink!.code, code);
       expect(
         () => decodeShareCode(IncomingShare(text: '$encoded。').shareLink!.code!),
         throwsA(isA<ShareDecodeException>()),
@@ -166,7 +166,7 @@ void codecCases() {
       );
       expect(IncomingShare(text: valid, skipped: const [SkippedShare(ShareSkipReason.unreadable)]).shareLink, isNull);
       // The general parser deliberately keeps its previous contract.
-      expect(ShareLink.find('（$valid）')!.code, endsWith('）'));
+      expect(ShareLink.find('($valid)')!.code, endsWith(')'));
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }

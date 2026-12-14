@@ -18,8 +18,8 @@ test('Node adapter executes shared-library Python repeatedly with absolute file 
   const dir = mkdtempSync(join(tmpdir(), 'python-native-'));
   try {
     const file = join(dir, 'value.txt');
-    const result = await run(['-c', `import sys\nopen(sys.argv[1], 'w').write('saved')\nprint(sys.argv[2])\nprint('err',file=sys.stderr)`, file, '参数']);
-    assert.deepEqual(result, { exitCode: 0, stdout: '参数\n', stderr: 'err\n' });
+    const result = await run(['-c', `import sys\nopen(sys.argv[1], 'w').write('saved')\nprint(sys.argv[2])\nprint('err',file=sys.stderr)`, file, 'Parameter']);
+    assert.deepEqual(result, { exitCode: 0, stdout: 'Parameter\n', stderr: 'err\n' });
     assert.equal(readFileSync(file, 'utf8'), 'saved');
     assert.equal((await run(['-c', 'print(2)'])).stdout, '2\n');
   } finally { rmSync(dir, { recursive: true }); }

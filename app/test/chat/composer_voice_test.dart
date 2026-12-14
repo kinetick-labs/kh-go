@@ -1,9 +1,10 @@
-// Voice input in the composer: the mic key on an empty draft, dictation with
+// Voice input in the composer: touch shortcuts, draft editing, dictation with
 // the system recognizer (preferred: partials stream into the draft), the
 // engine's recognizer as the fallback when the phone has none (record, then
 // transcribe), cancel, the permission flow, and goldens. Regenerate with
 // `flutter test --update-goldens test/chat/composer_voice_test.dart`.
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dsh_app/ui/chat/composer.dart';
@@ -19,6 +20,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/composer_fakes.dart';
 import 'support/harness.dart';
+
+class _PendingPermission extends FakeVoiceBridge {
+  final result = Completer<VoicePermission>();
+
+  @override
+  Future<VoicePermission> requestPermission() {
+    calls.add('permission');
+    return result.future;
+  }
+}
 
 class _Rig {
   _Rig({FakeVoiceBridge? bridge, this.client, this.modelReady = false}) : bridge = bridge ?? FakeVoiceBridge();
@@ -38,7 +49,13 @@ class _Rig {
   );
   var sent = 0;
 
-  Future<void> pump(WidgetTester tester, {Brightness brightness = Brightness.light}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    Brightness brightness = Brightness.light,
+    bool running = false,
+    bool busy = false,
+    bool withFooter = false,
+  }) async {
     usePhoneView(tester);
     addTearDown(voice.dispose);
     await tester.pumpWidget(
@@ -52,7 +69,9 @@ class _Rig {
                 child: Composer(
                   controller: input,
                   connected: true,
-                  running: false,
+                  running: running,
+                  busy: busy,
+                  footer: withFooter ? const Text('Model') : null,
                   onSend: () => sent++,
                   onStop: () {},
                   leading: AttachButton(onPressed: () {}),
@@ -82,15 +101,186 @@ Future<void> _settle(WidgetTester tester) async {
 void main() {
   setUpAll(loadTestFonts);
 
-  testWidgets('the mic shows on an empty draft and gives way to send', (tester) async {
+  testWidgets('hold to dictate, release to stop even after partial text, never auto-send', (tester) async {
+    final rig = _Rig();
+    await rig.pump(tester);
+    final touch = await tester.startGesture(tester.getCenter(find.byType(TextField)));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(rig.bridge.calls, ['permission', 'recognizer']);
+    rig.bridge.emit(const VoicePartial('Take a look first'));
+    await _settle(tester);
+    expect(rig.input.text, 'Take a look first');
+    expect(rig.voice.phase, VoicePhase.listening);
+    await touch.up();
+    await _settle(tester);
+    expect(tester.testTextInput.isVisible, isFalse);
+    expect(rig.bridge.calls, ['permission', 'recognizer', 'stop']);
+    expect(rig.voice.phase, VoicePhase.transcribing);
+    rig.bridge.emit(const VoiceFinal('Take a quick look'));
+    await _settle(tester);
+    expect(rig.input.text, 'Take a quick look');
+    expect(rig.voice.phase, VoicePhase.idle);
+    expect(rig.sent, 0);
+  });
+
+  testWidgets('a tap still edits and an empty focused field supports hold to talk', (tester) async {
+    final rig = _Rig();
+    await rig.pump(tester);
+    final field = find.byType(TextField);
+    await tester.tap(field);
+    await _settle(tester);
+    expect(tester.testTextInput.isVisible, isTrue);
+    expect(rig.bridge.calls, isEmpty);
+    await tester.longPress(field);
+    await tester.pump();
+    expect(rig.bridge.calls, ['permission', 'recognizer', 'stop']);
+    expect(rig.voice.phase, VoicePhase.transcribing);
+    rig.bridge.emit(const VoiceEnd());
+    await _settle(tester);
+  });
+
+  testWidgets('releasing while permission is pending cannot start the mic later', (tester) async {
+    final bridge = _PendingPermission();
+    final rig = _Rig(bridge: bridge);
+    await rig.pump(tester);
+    await tester.longPress(find.byType(TextField));
+    bridge.result.complete(VoicePermission.granted);
+    await _settle(tester);
+    expect(bridge.calls, ['permission', 'cancel']);
+    expect(rig.voice.phase, VoicePhase.idle);
+    expect(rig.sent, 0);
+  });
+
+  testWidgets('an interrupted hold discards provisional words', (tester) async {
+    final rig = _Rig();
+    await rig.pump(tester);
+    final touch = await tester.startGesture(tester.getCenter(find.byType(TextField)));
+    await tester.pump(const Duration(milliseconds: 600));
+    rig.bridge.emit(const VoicePartial('Don’t keep it'));
+    await _settle(tester);
+    await touch.cancel();
+    await _settle(tester);
+    expect(rig.bridge.calls.last, 'cancel');
+    expect(rig.input.text, isEmpty);
+    expect(rig.voice.phase, VoicePhase.idle);
+  });
+
+  testWidgets('a system error after release never starts a fallback recording', (tester) async {
+    final carrier = FakeRpcCarrier({'speech/catalog': (_) => readySpeechCatalog()});
+    final rig = _Rig(client: DshClient.withCarrier(carrier));
+    await rig.pump(tester);
+    await tester.longPress(find.byType(TextField));
+    rig.bridge.emit(const VoiceError(5));
+    await _settle(tester);
+    expect(rig.bridge.calls, ['permission', 'recognizer', 'stop']);
+    expect(rig.voice.phase, VoicePhase.idle);
+  });
+
+  testWidgets('holding draft text selects it instead of starting voice', (tester) async {
+    final rig = _Rig();
+    rig.input.text = 'select this';
+    await rig.pump(tester);
+    final field = tester.getRect(find.byType(TextField));
+    await tester.longPressAt(field.centerLeft + const Offset(12, 0));
+    await tester.pump();
+    expect(rig.bridge.calls, isEmpty);
+    expect(rig.input.selection.isCollapsed, isFalse);
+  });
+
+  testWidgets('a drag cancels the shortcut', (tester) async {
+    final rig = _Rig();
+    await rig.pump(tester);
+    final touch = await tester.startGesture(tester.getCenter(find.byType(TextField)));
+    await touch.moveBy(const Offset(0, -60));
+    await tester.pump(const Duration(milliseconds: 600));
+    await touch.up();
+    expect(rig.bridge.calls, isEmpty);
+  });
+
+  for (final state in ['running', 'busy']) {
+    testWidgets('no hold shortcut when the composer is $state', (tester) async {
+      final rig = _Rig();
+      await rig.pump(tester, running: state == 'running', busy: state == 'busy');
+      await tester.longPress(find.byType(TextField));
+      expect(rig.bridge.calls, isEmpty);
+    });
+  }
+
+  testWidgets('a draft keeps the mic next to send; dictation inserts at the caret', (tester) async {
     final rig = _Rig();
     await rig.pump(tester);
     expect(_mic, findsOneWidget);
-    expect(find.bySemanticsLabel('语音输入'), findsOneWidget);
-    rig.input.text = '你好';
+    expect(find.bySemanticsLabel('Voice input'), findsOneWidget);
+    rig.input.value = const TextEditingValue(text: 'See you today', selection: TextSelection.collapsed(offset: 2));
     await _settle(tester);
-    expect(_mic, findsNothing);
+    expect(_mic, findsOneWidget);
     expect(find.byIcon(AppIcons.send), findsOneWidget);
+    await tester.tap(_mic);
+    await _settle(tester);
+    rig.bridge.emit(const VoiceFinal('Afternoon'));
+    await _settle(tester);
+    expect(rig.input.text, 'See you this afternoon');
+    expect(rig.input.selection, const TextSelection.collapsed(offset: 4));
+    expect(rig.sent, 0);
+    await tester.tap(find.byIcon(AppIcons.send));
+    expect(rig.sent, 1);
+  });
+
+  testWidgets('cancel in the expanding composer restores the draft and selection', (tester) async {
+    final rig = _Rig();
+    const draft = TextEditingValue(text: 'One two three', selection: TextSelection.collapsed(offset: 1));
+    rig.input.value = draft;
+    await rig.pump(tester, withFooter: true);
+    await tester.tap(_mic);
+    await _settle(tester);
+    rig.bridge.emit(const VoicePartial('Plus'));
+    await tester.pump();
+    expect(rig.input.text, 'One plus two three');
+    await tester.tap(_cancel);
+    await _settle(tester);
+    expect(rig.input.value, draft);
+    expect(rig.sent, 0);
+  });
+
+  testWidgets('dictating a chip label keeps the words; cancel restores the chip and selection', (tester) async {
+    final rig = _Rig();
+    const draft = TextEditingValue(
+      text: '@README.md tail',
+      selection: TextSelection(baseOffset: 10, extentOffset: 0),
+    );
+    rig.input.value = draft;
+    await rig.pump(tester);
+    await rig.voice.start();
+    rig.bridge.emit(const VoicePartial('README.md'));
+    await tester.pump();
+    expect(rig.input.text, 'README.md tail');
+    expect(rig.input.tokens, isEmpty);
+    expect(rig.input.provisional, const TextRange(start: 0, end: 9));
+
+    await rig.voice.cancel();
+    expect(rig.input.value, draft);
+    expect(rig.input.tokens.single.label, 'README.md');
+    expect(rig.input.provisional, TextRange.empty);
+
+    // The same text delta from a forward delete must still remove the whole chip.
+    rig.input.selection = const TextSelection.collapsed(offset: 0);
+    rig.input.value = const TextEditingValue(text: 'README.md tail', selection: TextSelection.collapsed(offset: 0));
+    expect(rig.input.text, ' tail');
+  });
+
+  testWidgets('a final transcript replaces the selected chip without reparsing its neighbours', (tester) async {
+    final rig = _Rig();
+    rig.input.text = '@README.md ';
+    rig.input.insertMention('@LICENSE', start: 11, end: 11);
+    rig.input.selection = const TextSelection(baseOffset: 0, extentOffset: 10);
+    await rig.pump(tester);
+    await rig.voice.start();
+    rig.bridge.emit(const VoiceFinal('README.md'));
+    await _settle(tester);
+    expect(rig.input.text, 'README.md @LICENSE ');
+    expect(rig.input.selection, const TextSelection.collapsed(offset: 9));
+    final token = rig.input.tokens.single;
+    expect((token.start, token.end, token.label), (10, 18, 'LICENSE'));
   });
 
   testWidgets('no recognizer and no engine: no mic', (tester) async {
@@ -98,6 +288,8 @@ void main() {
     await rig.pump(tester);
     expect(_mic, findsNothing);
     expect(find.byIcon(AppIcons.send), findsOneWidget);
+    await tester.longPress(find.byType(TextField));
+    expect(rig.bridge.calls, isEmpty);
   });
 
   testWidgets('the recorder alone needs the engine recognizer', (tester) async {
@@ -118,19 +310,19 @@ void main() {
     expect(_cancel, findsOneWidget);
     expect(_stop, findsOneWidget);
     expect(find.byType(VoiceWaveform), findsOneWidget);
-    expect(find.text('正在聆听…'), findsOneWidget);
+    expect(find.text('Listening…'), findsOneWidget);
     expect(find.byIcon(AppIcons.add), findsNothing);
 
     rig.bridge.emit(const VoiceLevel(0.8));
-    rig.bridge.emit(const VoicePartial('帮我看看'));
+    rig.bridge.emit(const VoicePartial('Take a look for me'));
     await tester.pump();
-    expect(rig.input.text, '帮我看看');
+    expect(rig.input.text, 'Take a look for me');
     expect(rig.input.provisional, const TextRange(start: 0, end: 4));
 
-    rig.bridge.emit(const VoicePartial('帮我看看日志'));
-    rig.bridge.emit(const VoiceFinal('帮我看看日志'));
+    rig.bridge.emit(const VoicePartial('Take a look at the logs for me'));
+    rig.bridge.emit(const VoiceFinal('Take a look at the logs for me'));
     await _settle(tester);
-    expect(rig.input.text, '帮我看看日志');
+    expect(rig.input.text, 'Take a look at the logs for me');
     expect(rig.input.provisional, TextRange.empty);
     expect(rig.voice.phase, VoicePhase.idle);
     expect(find.byIcon(AppIcons.add), findsOneWidget);
@@ -143,17 +335,17 @@ void main() {
     await rig.pump(tester);
     await tester.tap(_mic);
     await _settle(tester);
-    rig.bridge.emit(const VoicePartial('明天'));
+    rig.bridge.emit(const VoicePartial('Tomorrow'));
     await tester.pump();
     await tester.tap(_stop);
     await tester.pump();
     expect(rig.bridge.calls.last, 'stop');
     expect(rig.voice.phase, VoicePhase.transcribing);
-    expect(find.text('明天'), findsOneWidget);
-    rig.bridge.emit(const VoiceFinal('明天下午三点'));
+    expect(find.text('Tomorrow'), findsOneWidget);
+    rig.bridge.emit(const VoiceFinal('Tomorrow at 3 PM'));
     rig.bridge.emit(const VoiceEnd());
     await _settle(tester);
-    expect(rig.input.text, '明天下午三点');
+    expect(rig.input.text, 'Tomorrow at 3 PM');
     expect(rig.voice.phase, VoicePhase.idle);
   });
 
@@ -162,7 +354,7 @@ void main() {
     await rig.pump(tester);
     await tester.tap(_mic);
     await _settle(tester);
-    rig.bridge.emit(const VoicePartial('算了'));
+    rig.bridge.emit(const VoicePartial('Never mind'));
     await tester.pump();
     await tester.tap(_cancel);
     await _settle(tester);
@@ -178,7 +370,7 @@ void main() {
     await _settle(tester);
     rig.bridge.emit(const VoiceError(7));
     await _settle(tester);
-    expect(find.text('没有听清，再说一次'), findsOneWidget);
+    expect(find.text('Didn’t catch that, say it again'), findsOneWidget);
     expect(rig.input.text, '');
     expect(rig.voice.phase, VoicePhase.idle);
   });
@@ -188,7 +380,7 @@ void main() {
     await rig.pump(tester);
     await tester.tap(_mic);
     await _settle(tester);
-    expect(find.text('需要麦克风权限才能语音输入'), findsOneWidget);
+    expect(find.text('Microphone permission is required for voice input'), findsOneWidget);
     expect(rig.bridge.calls, ['permission']);
     expect(rig.voice.phase, VoicePhase.idle);
 
@@ -197,8 +389,8 @@ void main() {
     await _settle(tester);
     await tester.tap(_mic);
     await _settle(tester);
-    expect(find.text('麦克风权限已关闭'), findsOneWidget);
-    await tester.tap(find.text('去设置'));
+    expect(find.text('Microphone permission is off'), findsOneWidget);
+    await tester.tap(find.text('Go to settings'));
     await tester.pump();
     expect(rig.bridge.calls.last, 'settings');
   });
@@ -233,7 +425,7 @@ void main() {
   testWidgets('no system recognizer: the engine records, then transcribes', (tester) async {
     final carrier = FakeRpcCarrier({
       'speech/catalog': (_) => readySpeechCatalog(),
-      'speech/transcribe': (_) => {'text': '把测试再跑一遍', 'audioSeconds': 1.0, 'inferenceSeconds': 0.3},
+      'speech/transcribe': (_) => {'text': 'Run the tests again', 'audioSeconds': 1.0, 'inferenceSeconds': 0.3},
     });
     // A ROM without Google: no recognition service.
     final bridge = FakeVoiceBridge(caps: const VoiceCapabilities(recognizer: false, recorder: true))
@@ -250,7 +442,7 @@ void main() {
     await tester.tap(_stop);
     await tester.pump();
     await _settle(tester);
-    expect(rig.input.text, '把测试再跑一遍');
+    expect(rig.input.text, 'Run the tests again');
     final request = carrier.argsOf('speech/transcribe').single['request'] as Map;
     expect(request['providerId'], 'sensevoice-local');
     expect(request['language'], 'auto');
@@ -268,7 +460,7 @@ void main() {
     await tester.tap(_stop);
     await _settle(tester);
     expect(carrier.argsOf('speech/transcribe'), isEmpty);
-    expect(find.text('没有听清，再说一次'), findsOneWidget);
+    expect(find.text('Didn’t catch that, say it again'), findsOneWidget);
   });
 
   testWidgets('Latin words get a space at the seam, CJK does not', (tester) async {
@@ -282,11 +474,11 @@ void main() {
     await tester.pump();
     expect(input.text, 'run the tests');
 
-    input.value = const TextEditingValue(text: '跑一下', selection: TextSelection.collapsed(offset: 3));
+    input.value = const TextEditingValue(text: 'Run it', selection: TextSelection.collapsed(offset: 3));
     await voice.start();
-    bridge.emit(const VoiceFinal('测试'));
+    bridge.emit(const VoiceFinal('Tests'));
     await tester.pump();
-    expect(input.text, '跑一下测试');
+    expect(input.text, 'Run the tests');
   });
 
   for (final brightness in Brightness.values) {
@@ -300,7 +492,7 @@ void main() {
         rig.bridge.emit(VoiceLevel(level));
         await tester.pump(const Duration(milliseconds: 60));
       }
-      rig.bridge.emit(const VoicePartial('帮我看看昨天的构建日志'));
+      rig.bridge.emit(const VoicePartial('Take a look at yesterday’s build logs for me'));
       await _settle(tester);
       await expectLater(
         find.byType(Composer),

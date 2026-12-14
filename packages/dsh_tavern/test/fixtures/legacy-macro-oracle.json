@@ -1,5 +1,5 @@
 {
-  "description": "自制输入；期望值来自固定 SillyTavern 真实函数。Dart 未在网页环境运行。",
+  "description": "Handcrafted input; expected values come from fixed real SillyTavern functions. Dart is not run in the web environment.",
   "sourceCommit": "7e8663cd9c184a550b37238218bdd32c6efc68e9",
   "sourceFiles": [
     "public/scripts/macros.js",
@@ -16,8 +16,8 @@
     "droll": "0.2.1",
     "chevrotain": "11.2.0"
   },
-  "adapters": "浏览器/UI/存储以显式内存环境替换；时间固定；random 熵函数固定0.99；pick使用真实seedrandom；dice源夹具只用1d1。",
-  "intentionallyExcluded": "动态函数throw第二次的探针不能由String overrides表达；Dart以空变量名和postProcess异常覆盖同类批次回退。",
+  "adapters": "Browser/UI/storage are replaced with an explicit in-memory environment; time is fixed; the random entropy function is fixed at 0.99; pick uses the real seedrandom; the dice source fixture uses only 1d1.",
+  "intentionallyExcluded": "A probe for the second throw from a dynamic function cannot be expressed by String overrides; Dart covers the equivalent batch fallback with an empty variable name and a postProcess exception.",
   "actualDartRun": false,
   "legacyCases": [
     {
@@ -3208,7 +3208,7 @@
         "lastGenerationType": ""
       },
       "overrides": {
-        "prefix": "中文"
+        "prefix": "Chinese"
       },
       "config": {
         "instruct": {},
@@ -3216,7 +3216,7 @@
         "contextTemplate": {}
       },
       "legacy": {
-        "output": "中文/i",
+        "output": "Chinese/i",
         "local": {},
         "global": {}
       }
@@ -3282,7 +3282,7 @@
         "maxContext": 900,
         "maxResponse": 100,
         "maxPrompt": 800,
-        "chatId": "对话-甲",
+        "chatId": "Dialogue A",
         "preferCharacterPrompt": true,
         "preferCharacterJailbreak": true,
         "collapseNewlines": false,

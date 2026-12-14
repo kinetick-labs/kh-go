@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { Context } from '@deepseek-ai/cordis';
 import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt';
 import { ToolRuntime } from '@deepseek-ai/dsh-tools';
+import * as nativeTools from '@deepseek-ai/dsh-tool-registry-native';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -17,9 +18,10 @@ new SystemPrompt(ctx, {});
 new ToolRuntime(ctx);
 let fiber;
 try {
+  await ctx.plugin(nativeTools);
   fiber = await ctx.plugin(phone, { directory, runId });
   const catalog = JSON.parse(await readFile(new URL('../../../runtime/ios/phone/catalog.json', import.meta.url)));
-  const schemas = ctx.tools.schemas();
+  const schemas = ctx.tools.getAll();
   for (const tool of catalog) {
     const schema = schemas.find(value => value.name === `mcp__phone__${tool.name}`);
     assert.ok(schema, tool.name);
@@ -36,18 +38,18 @@ try {
     const response = await fetch(endpoint.baseUrl + route, { method: 'POST', headers: { authorization: `Bearer ${token}` }, body: JSON.stringify({ runId, ...value }) });
     assert.equal(response.status, 200); return response.json();
   };
-  const call = ctx.tools.get('mcp__phone__clipboard').execute({ set: '实际 registry + MCP adapter' }, {
+  const call = ctx.tools.get('mcp__phone__clipboard').execute({ set: 'Actual registry + MCP adapter' }, {
     callId: 'fixture-call', agent: { session: { id: 'fixture-session' } }, signal: new AbortController().signal,
   });
   const { request } = await post('/claim');
   assert.equal(request.action.kind, 'clipboard-set');
   await post('/begin', { id: request.id });
-  await post('/result', { id: request.id, text: '用户确认后已写入', isError: false });
-  assert.equal((await call).content[0].text, '用户确认后已写入');
+  await post('/result', { id: request.id, text: 'Written after user confirmation', isError: false });
+  assert.equal((await call).content[0].text, 'Written after user confirmation');
   console.log('13 actual ToolRuntime registrations + MCP adapter result PASS; native peer simulated; no full agent turn claimed');
 } finally {
   await fiber?.dispose();
   nativeTest.clear(runId);
-  assert.equal(ctx.tools.schemas().length, 0);
+  assert.equal(ctx.tools.getAll().length, 0);
   await rm(directory, { recursive: true, force: true });
 }

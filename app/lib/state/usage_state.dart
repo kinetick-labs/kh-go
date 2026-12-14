@@ -4,8 +4,9 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'connection_state.dart';
+import 'session_control_stream.dart';
 
-/// Token use and context pressure of one session, from DSH projections
+/// Token use and context pressure of one session, from KH Go projections
 /// (`tokenUsage`, `contextPressure`, `contextBreakdown`, `sessionStats`).
 class SessionUsage {
   const SessionUsage({
@@ -59,7 +60,7 @@ class SessionUsage {
 
   static const empty = SessionUsage();
 
-  /// Session totals. DSH reports uncached input separately; billed input is
+  /// Session totals. KH Go reports uncached input separately; billed input is
   /// uncached + cache reads + cache writes.
   final int uncachedInput;
   final int output;
@@ -114,7 +115,7 @@ class TokenPricing {
   final double outputPerMillion;
 }
 
-/// Prices by `provider/model`. Deliberately empty: neither DSH's catalog nor
+/// Prices by `provider/model`. Deliberately empty: neither KH Go's catalog nor
 /// any API the app can reach states what `deepseek-flash` / `deepseek-v4-pro`
 /// cost, and a guessed number on a bill is worse than none. The usage sheet
 /// shows a cost line only for routes listed here.
@@ -152,25 +153,24 @@ class SessionUsageController extends Notifier<SessionUsage> {
     _keySeq.clear();
     _hasControlCut = false;
     if (conn == null) return SessionUsage.empty;
-    final sub = conn.client.watchSessionControl().listen(
-      (update) => _onControl(update, conn.client),
-      onError: (Object _) {},
-    );
-    ref.onDispose(() => unawaited(sub.cancel()));
-    unawaited(_seed(conn.client));
+    final hub = ref.watch(sessionControlHubProvider(conn.client));
+    final cancel = hub.subscribe(sessionId, (update) => _onControl(update, hub));
+    ref.onDispose(cancel);
+    if (!hub.hasResidentBaseline(sessionId)) unawaited(_seed(hub));
     return SessionUsage.empty;
   }
 
-  Future<void> _seed(DshClient client) async {
+  Future<void> _seed(SessionControlHub hub) async {
     // Notifier.ref changes when dependencies rebuild; this read belongs to this build.
     final r = ref;
+    final client = hub.client;
     final ticket = ++_seedTicket;
     // HTTP projections remain usable without a ready WebSocket. Retire the
     // reply if a newer mux generation became ready after this read started,
     // including before the first control baseline reached this controller.
     final readyGeneration = client.mux.lastReadyGenerationNumber;
     try {
-      final projections = await client.projections(sessionId);
+      final projections = await hub.projections(sessionId);
       if (!r.mounted ||
           ticket != _seedTicket ||
           client.mux.lastReadyGenerationNumber != readyGeneration ||
@@ -183,7 +183,7 @@ class SessionUsageController extends Notifier<SessionUsage> {
     }
   }
 
-  void _onControl(SessionControlUpdate update, DshClient client) {
+  void _onControl(SessionControlUpdate update, SessionControlHub hub) {
     if (!ref.mounted) return;
     switch (update) {
       case SessionControlBaseline(:final projections):
@@ -198,7 +198,7 @@ class SessionUsageController extends Notifier<SessionUsage> {
           // The control baseline enumerates resident sessions only. A cold
           // session needs a query, not deletion of its last visible values.
           _keySeq.clear();
-          unawaited(_seed(client));
+          unawaited(_seed(hub));
         }
       case SessionControlProjection(:final sessionId, :final key, :final value, :final seq)
           when sessionId == this.sessionId && _keys.contains(key):

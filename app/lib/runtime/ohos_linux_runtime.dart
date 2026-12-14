@@ -471,7 +471,7 @@ class OhosLinuxSnapshot {
   final String? nativeMemoryRelease;
   String? get nativeMemoryNotice => nativeMemoryRelease == null
       ? null
-      : 'Linux 原生内存仍保留在当前 App 进程；线程退役不表示内存释放，需退出整个 App 进程后由系统回收。';
+      : 'Linux native memory is still retained in the current App process; a retired thread does not mean memory is freed—the entire App process must exit before the system reclaims it.';
   final OhosLinuxState state;
   final bool enabled;
   final bool admission;
@@ -513,7 +513,7 @@ class OhosLinuxRuntime {
   Future<OhosLinuxSnapshot> setProxy(OhosLinuxProxyConfiguration proxy) =>
       _call('setLinuxProxy', {'proxy': proxy.toMap()});
 
-  /// 重新安装 Linux: deletes everything inside Linux. Only while it is off (or
+  /// Reinstall Linux: deletes everything inside Linux. Only while it is off (or
   /// its install has failed) and idle; it never switches Linux on. The next
   /// switch-on installs afresh. Unlike [setEnabled] the snapshot comes back
   /// after the deletion has finished.

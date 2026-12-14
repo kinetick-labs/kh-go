@@ -177,7 +177,7 @@ export async function run({ skipDart = false, log = console.log } = {}) {
       value.account?.origin === ACCOUNT_ORIGIN && value.account?.clientId === REHEARSAL_CLIENT_ID,
       'capabilities_do_not_match_local_configuration');
     check(value.preview && Object.entries(REHEARSAL_PREVIEW).filter(([key]) => key !== 'sources').every(([key, expected]) => value.preview[key] === expected) &&
-      Array.isArray(value.preview.sources) && value.preview.sources.length === 2 && REHEARSAL_PREVIEW.sources.every(source => value.preview.sources.includes(source)),
+      Array.isArray(value.preview.sources) && value.preview.sources.length === REHEARSAL_PREVIEW.sources.length && REHEARSAL_PREVIEW.sources.every(source => value.preview.sources.includes(source)),
     'public_preview_capabilities_missing_or_changed');
   };
   const catalog = async (options = {}) => {
@@ -230,7 +230,7 @@ export async function run({ skipDart = false, log = console.log } = {}) {
     return made.submissionId;
   };
   const approve = async sid => {
-    const response = await call(`${ADMIN}/submissions/${sid}/review`, { method: 'POST', admin: true, body: { decision: 'approve', reason: '本地合成材料审核通过' } });
+    const response = await call(`${ADMIN}/submissions/${sid}/review`, { method: 'POST', admin: true, body: { decision: 'approve', reason: 'Local synthetic material approved' } });
     check(response.value.submission?.submissionId === sid && response.value.submission?.status === 'approved', 'approval_not_recorded');
     const shown = pendingPreviews.get(sid);
     if (shown) check(JSON.stringify(previewDescriptor(response.value.submission.preview, response.value.submission.metadata)) === JSON.stringify(shown.preview), 'approval_changed_registered_preview');
@@ -321,14 +321,14 @@ export async function run({ skipDart = false, log = console.log } = {}) {
     else log('PARTIAL - Dart stage explicitly skipped; full rehearsal cannot PASS');
     await phase('05 report handling does not withdraw its target', async () => {
       const target = { kind: 'pet', id: PET_ID, version: '2.0.0' };
-      const reported = await call(API + '/reports', { method: 'POST', author: true, body: { ...target, reason: '本地演练：请核对作品来源' }, status: 201 });
+      const reported = await call(API + '/reports', { method: 'POST', author: true, body: { ...target, reason: 'Local drill: please verify the source of the work' }, status: 201 });
       const rid = reported.value.reportId; check(/^[a-f0-9]{32}$/.test(rid), 'missing_report_id');
       const listed = await call(ADMIN + '/reports?status=open&kind=pet', { admin: true });
       check(listed.value.reports.some(report => report.reportId === rid && report.kind === target.kind && report.id === target.id && report.version === target.version), 'report_not_listed');
       const handled = await call(`${ADMIN}/reports/${rid}/resolve`, { method: 'POST', admin: true,
-        body: { decision: 'handled', reason: '本地演练：已核对，保留发布' } });
+        body: { decision: 'handled', reason: 'Local drill: verified, keep the release' } });
       check(handled.value.report?.status === 'resolved' && handled.value.report?.resolution?.decision === 'handled' &&
-        handled.value.report?.resolution?.actor === 'admin' && handled.value.report?.resolution?.reason === '本地演练：已核对，保留发布' &&
+        handled.value.report?.resolution?.actor === 'admin' && handled.value.report?.resolution?.reason === 'Local drill: verified, keep the release' &&
         handled.value.target?.current === true && handled.value.target?.withdrawal === null && matches(handled.value.target.release, fixtures.v2), 'report_resolution_changed_target');
       const current = (await catalog()).value.entries.find(entry => entry.kind === 'pet' && entry.id === PET_ID);
       check(current, 'report_handling_unpublished_target'); await download(current, fixtures.v2);
@@ -336,7 +336,7 @@ export async function run({ skipDart = false, log = console.log } = {}) {
     });
     let previousTag, history;
     await phase('06 withdrawal removes current release without reviving v1', async () => {
-      const response = await call(`${API}/submissions/${sid2}/withdraw`, { method: 'POST', author: true, body: { reason: '本地演练结束，撤回本版本' } });
+      const response = await call(`${API}/submissions/${sid2}/withdraw`, { method: 'POST', author: true, body: { reason: 'Local drill ended; withdraw this version' } });
       check(response.value.submission?.status === 'withdrawn', 'withdrawal_not_recorded');
       const current = await catalog();
       check(!current.value.entries.some(entry => entry.kind === 'pet' && entry.id === PET_ID) &&

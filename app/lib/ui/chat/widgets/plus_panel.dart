@@ -1,17 +1,16 @@
-// The composer's ＋ panel (docs/design/settings-ia.md §4.4, media-generation
-// §4.2): the attachment tiles (相册 · 拍照 · 文件, and 生成 where the host can
-// generate), then what applies to this conversation (本对话: permissions and
+// The composer's ＋ panel: the attachment tiles (Album · Camera · Files, and Generate where the host can
+// generate), then what applies to this conversation (This Chat: permissions and
 // plan mode) and, while phone control is on, how it confirms.
 //
 // ```
 //                  ───
 //  ╭──────╮  ╭──────╮  ╭──────╮  ╭──────╮
-//  │ 相册 │  │ 拍照 │  │ 文件 │  │ 生成 │     equal, 8 apart, 16 from the sides
+//  │ Album │  │ Camera │  │ Files │  │ Generate │     equal, 8 apart, 16 from the sides
 //  ╰──────╯  ╰──────╯  ╰──────╯  ╰──────╯
-//   本对话
+//   This conversation
 //  ╭────────────────────────────────────╮   card edges = the tiles' edges
-//  │ 权限               工作区内修改  › │
-//  │ 计划模式                     [○  ] │
+//  │ Permissions Modify within workspace › │
+//  │ Plan mode [○  ] │
 //  ╰────────────────────────────────────╯
 // ```
 
@@ -61,12 +60,12 @@ final class AttachChoice extends PlusChoice {
   final AttachSource source;
 }
 
-/// 「生成」: into generation mode.
+///  "Generate": into generation mode.
 final class GenerateChoice extends PlusChoice {
   const GenerateChoice();
 }
 
-/// 「语音通话」: a call with this conversation (speech/call/).
+///  "Voice Call": a call with this conversation (speech/call/).
 final class CallChoice extends PlusChoice {
   const CallChoice();
 }
@@ -89,8 +88,8 @@ abstract final class PlusPanelMetrics {
   static const square = 60.0;
 }
 
-/// The ＋ panel. [files] false (DSH Remote stages no files) leaves 文件 out;
-/// [generate] adds 生成; [call] adds 语音通话; [sessionId] adds 本对话 (a new
+/// The ＋ panel. [files] false (KH Go Remote stages no files) leaves Files out;
+/// [generate] adds Generate; [call] adds Voice Call; [sessionId] adds This Conversation (a new
 /// chat has no conversation to set yet).
 Future<PlusChoice?> showPlusPanel(
   BuildContext context, {
@@ -113,7 +112,7 @@ Future<PlusChoice?> showPlusPanel(
   );
 }
 
-/// 本对话的权限 on its own (the permission pill above the composer).
+/// This conversation's permissions on their own (the permission pill above the composer).
 Future<void> showPermissionSheet(BuildContext context, String sessionId) {
   return showAppSheet<void>(
     context,
@@ -262,7 +261,7 @@ class PlusTile extends StatelessWidget {
   }
 }
 
-/// 本对话: the preset (opens its page) and plan mode.
+/// This conversation: the preset (opens its page) and plan mode.
 class _ThisChatCard extends ConsumerWidget {
   const _ThisChatCard({required this.sessionId});
 
@@ -290,8 +289,8 @@ class _ThisChatCard extends ConsumerWidget {
   }
 }
 
-/// 计划模式 as a switch row: [sessionId]'s, switched with `/plan`. The ＋ panel and
-/// the side panel's 信息 both show it.
+/// Plan mode as a switch row: [sessionId]'s, switched with `/plan`. The ＋ panel and
+/// the side panel's Info both show it.
 class PlanModeRow extends ConsumerStatefulWidget {
   const PlanModeRow({super.key, required this.sessionId, this.icon});
 
@@ -339,7 +338,7 @@ class _PlanModeRowState extends ConsumerState<PlanModeRow> {
   }
 }
 
-/// 手机操控: how phone actions are confirmed.
+/// Phone control: how phone actions are confirmed.
 class _PhoneCard extends ConsumerWidget {
   const _PhoneCard();
 
@@ -361,7 +360,7 @@ class _PhoneCard extends ConsumerWidget {
   }
 }
 
-/// 系统操作: confirmed the way the chat's permissions say, so there is no mode to
+/// System actions: confirmed the way the chat's permissions say, so there is no mode to
 /// pick here; the row opens its page.
 class _SystemActionsCard extends StatelessWidget {
   const _SystemActionsCard();
@@ -386,7 +385,7 @@ class _SystemActionsCard extends StatelessWidget {
   }
 }
 
-/// 本对话的权限: the four presets, then what new conversations start with.
+/// This Conversation's Permissions: the four presets, then what new conversations start with.
 class SessionPermissionPage extends ConsumerStatefulWidget {
   const SessionPermissionPage({super.key, required this.sessionId});
 
@@ -522,7 +521,7 @@ class _SessionPermissionPageState extends ConsumerState<SessionPermissionPage> {
   }
 }
 
-/// 确认方式 inside the panel: the three modes; 始终免确认 asks first.
+/// Confirmation method inside the panel: the three modes; Always skip confirmation asks first.
 class _ConfirmModePage extends ConsumerWidget {
   const _ConfirmModePage();
 

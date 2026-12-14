@@ -4,6 +4,7 @@ import 'package:dsh_app/state/chat_state.dart';
 import 'package:dsh_app/state/connection_state.dart';
 import 'package:dsh_app/state/features_state.dart';
 import 'package:dsh_app/state/header_schedule_state.dart';
+import 'package:dsh_app/state/session_detail_state.dart';
 import 'package:dsh_app/state/sessions_state.dart';
 import 'package:dsh_app/ui/chat/chat_screen.dart';
 import 'package:flutter/material.dart';
@@ -35,6 +36,13 @@ Future<void> _pumpUntil(WidgetTester tester, bool Function() ready) async {
   fail('UI/IO did not settle');
 }
 
+class _NoPanels extends SessionPanelsController {
+  _NoPanels(super.sessionId);
+
+  @override
+  SessionPanels build() => SessionPanels.empty;
+}
+
 Future<SyncHarness> _start(WidgetTester tester, ReplyHold hold) async {
   usePhoneView(tester);
   mockClipboard(tester);
@@ -51,6 +59,8 @@ Future<SyncHarness> _start(WidgetTester tester, ReplyHold hold) async {
           chatProvider.overrideWith2(_ObservedController.new),
           skillsProvider.overrideWith((ref, sessionId) async => const []),
           sessionSchedulesProvider.overrideWith((ref, sessionId) async => const []),
+          // The chat's panels stay empty: no read of them is left open when the Host closes.
+          sessionPanelsProvider.overrideWith2(_NoPanels.new),
         ],
       );
     }, RealSyncHttp()),
@@ -76,7 +86,7 @@ void main() {
       final hold = ReplyHold()..arm('session/updateQueue');
       final h = await _start(tester, hold);
       try {
-        await tester.tap(find.text('撤回'));
+        await tester.tap(find.text('Recall'));
         await _pumpUntil(tester, () => hold.received!.isCompleted);
         expect(h.methods.where((method) => method == 'session/updateQueue'), ['session/updateQueue']);
         h.container.read(currentSessionProvider.notifier).select(destination);
@@ -90,7 +100,7 @@ void main() {
         expect((h.chat as _ObservedController).returned, isTrue);
         await pumpFrames(tester);
         expect(_input(tester), isEmpty);
-        expect(find.text('已撤回，可修改后再发'), findsNothing);
+        expect(find.text('Withdrawn; edit and resend'), findsNothing);
         expect(tester.takeException(), isNull);
       } finally {
         await _close(tester, h, hold);
@@ -102,14 +112,14 @@ void main() {
     final hold = ReplyHold()..arm('session/updateQueue');
     final h = await _start(tester, hold);
     try {
-      await tester.tap(find.text('撤回'));
+      await tester.tap(find.text('Recall'));
       await _pumpUntil(tester, () => hold.received!.isCompleted);
       await tester.runAsync(() async => hold.finish());
       await _pumpUntil(tester, () => (h.chat as _ObservedController).returned != null);
       expect((h.chat as _ObservedController).returned, isTrue);
       await pumpFrames(tester);
       expect(_input(tester), 'queue-run-1');
-      expect(find.text('已撤回，可修改后再发'), findsOneWidget);
+      expect(find.text('Withdrawn; edit and resend'), findsOneWidget);
       expect(tester.takeException(), isNull);
     } finally {
       await _close(tester, h, hold);

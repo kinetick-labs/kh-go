@@ -1,11 +1,11 @@
 // Symmetry of the forum's floating and paired controls, measured:
-// - the composer's bottom row: 图片 / 分享码 / 发送 all 40 tall on one line,
+// - the composer's bottom row: Image / Share code / Send all 40 tall on one line,
 //   the first and last [kSheetGutter] in from the sheet's edges;
-// - the topic page's 「写回复…」 pill: 12 from both screen edges, like the
+// - the topic page's "Write a reply..."  pill: 12 from both screen edges, like the
 //   chat composer;
 // - the home bar: the account key and the bell are the same 44 circle on one
 //   line, 12 from the right edge like the back key on the left;
-// - 「发帖」 floats 12 from the right and bottom (above the gesture bar);
+// -  "Post"  floats 12 from the right and bottom (above the gesture bar);
 // - a share card: the glyph's left inset equals the button's right inset.
 
 import 'package:dsh_app/ui/common/app_sheet.dart' show kSheetGutter;
@@ -73,7 +73,7 @@ void main() {
 
   testWidgets('reply pill: 12 from both edges and above the gesture bar', (tester) async {
     await pump(tester, const ForumTopicPage(topicId: 101));
-    final pill = tester.getRect(find.ancestor(of: find.text('写回复…'), matching: find.byType(GlassSurface)).first);
+    final pill = tester.getRect(find.ancestor(of: find.text('Write a reply...'), matching: find.byType(GlassSurface)).first);
     expect(pill.left, closeTo(12, 0.01));
     expect(_width - pill.right, closeTo(12, 0.01));
     expect(_height - pill.bottom, closeTo(_bottomInset + 12, 0.01));
@@ -86,8 +86,8 @@ void main() {
   testWidgets('home bar: bell and account are twin 44 circles, mirrored with the back key', (tester) async {
     await pump(tester, const ForumHomePage());
     final back = tester.getRect(find.byType(GlassIconButton).first);
-    final bell = tester.getRect(find.byTooltip('通知，3 条未读'));
-    final account = tester.getRect(find.byTooltip('论坛账号'));
+    final bell = tester.getRect(find.byTooltip('Notifications, 3 unread'));
+    final account = tester.getRect(find.byTooltip('Forum account'));
     expect(account.size, const Size(44, 44));
     expect(bell.size, account.size);
     expect(account.center.dy, closeTo(bell.center.dy, 0.01));
@@ -104,7 +104,7 @@ void main() {
   testWidgets('signed out: the account key alone takes the same seat', (tester) async {
     await pump(tester, const ForumHomePage(), signedIn: false);
     final back = tester.getRect(find.byType(GlassIconButton).first);
-    final account = tester.getRect(find.byTooltip('登录论坛'));
+    final account = tester.getRect(find.byTooltip('Log in to forum'));
     expect(account.size, const Size(44, 44));
     expect(_width - account.right, closeTo(back.left, 0.01));
   });
@@ -112,7 +112,7 @@ void main() {
   testWidgets('share card: glyph and button inset alike, centred on one line', (tester) async {
     await pump(tester, const ForumTopicPage(topicId: 101));
     final card = tester.getRect(find.byType(ForumShareCard));
-    final button = tester.getRect(find.widgetWithText(FilledButton, '安装'));
+    final button = tester.getRect(find.widgetWithText(FilledButton, 'Install'));
     final glyph = tester.getRect(
       find.ancestor(of: find.byIcon(AppIcons.plugin), matching: find.byType(SizedBox)).first,
     );

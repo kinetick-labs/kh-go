@@ -35,7 +35,7 @@ test('real OH PluginManager inspects, installs, updates and removes a registry J
 for (const [label, definition, code] of [
   ['no bundle declaration', { manifest: { dsh: {} } }, 'not-bundle'],
   ['invalid bundle YAML', { yaml: '[invalid: [\n' }, 'operation-error'],
-  ['incompatible DSH engine', { manifest: { engines: { dsh: '>=999.0.0' } } }, 'incompatible-version'],
+  ['incompatible KH Go engine', { manifest: { engines: { dsh: '>=999.0.0' } } }, 'incompatible-version'],
 ]) test(`post-install ${label} restores profile files and root links`, { timeout: 30000 }, async t => {
   const f = await fixture(t, { '1.0.0': definition });
   await writeFile(join(f.dir, 'user-note.txt'), 'keep existing user data');
@@ -62,6 +62,7 @@ test('failed update preserves old root, package files and enabled selection', { 
   assert.deepEqual(await readFile(oldEntry), oldBytes);
   const row = (await f.manager.listBundles()).find(row => row.name === name);
   assert.equal(row.version, '1.0.0'); assert.equal(row.enabled, true);
+  assert.equal(update.result.packageResult.kind, 'integrity', 'archive digest mismatch retains the official failure classification');
 });
 
 test('cancelInstall waits for a held tar download to stop and restores the profile', { timeout: 30000 }, async t => {

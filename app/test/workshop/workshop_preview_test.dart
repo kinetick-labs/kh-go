@@ -108,7 +108,7 @@ void main() {
       'preview': futurePreview,
     }]));
     final entry = catalog.entries.single;
-    expect(entry.metadata.title['zh'], '小猫');
+    expect(entry.metadata.title['zh'], 'Kitty');
     expect(entry.preview, isNull);
     expect(entry.toJson().containsKey('preview'), isFalse);
     expect(catalog.unavailable(entry, '2.0.0'), 'workshop_unsupported_kind');
@@ -266,7 +266,7 @@ void main() {
       final cached = (await client.cachedCatalog())!;
       expect(cached.stale, isTrue);
       expect(cached.catalog.entries.single.preview, isNull);
-      expect(cached.catalog.entries.single.metadata.title['zh'], '小猫');
+      expect(cached.catalog.entries.single.metadata.title['zh'], 'Kitty');
       expect(http.requests, isEmpty);
       http.route = (_, _, headers, _) {
         expect(headers.containsKey('if-none-match'), isFalse);
@@ -323,7 +323,7 @@ void main() {
 
     test('dropping the legacy ETag does not drop its known withdrawal history', () async {
       final withdrawal = {'kind': 'pet', 'id': 'cat', 'version': '0.9.0',
-        'reason': '作者撤回旧版', 'at': workshopTestDate};
+        'reason': 'Author withdrew old version', 'at': workshopTestDate};
       legacyCache(withdrawn: [withdrawal]);
       http.route = (_, _, headers, _) {
         expect(headers.containsKey('if-none-match'), isFalse);

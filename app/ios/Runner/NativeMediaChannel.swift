@@ -474,7 +474,7 @@ private final class CaptionPill: UIView {
   private let close = UIButton(type: .custom)
   private let onClose: () -> Void
 
-  /// The app's 雾蓝 surfaces, as android/.../nativemedia/MediaOverlays.kt draws them.
+  /// The app's Mist Blue surfaces, as android/.../nativemedia/MediaOverlays.kt draws them.
   private static let surface = adaptive(0xEEF1F9, 0x1C1F28)
   private static let stroke = adaptive(0xDCE0E8, 0x343841)
   private static let ink = adaptive(0x1E232E, 0xE6E9F0)
@@ -497,7 +497,7 @@ private final class CaptionPill: UIView {
   private static var closeLabel: String {
     let chosen = UserDefaults.standard.string(forKey: "flutter.app_language")
     let chinese = chosen == "zh" || (chosen != "en" && Locale.preferredLanguages.first?.hasPrefix("zh") == true)
-    return chinese ? "关闭字幕" : "Close caption"
+    return chinese ? "Turn off subtitles" : "Close caption"
   }
 
   init(onClose: @escaping () -> Void) {

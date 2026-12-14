@@ -1,5 +1,5 @@
 /// Pure-Dart client for ds-harness-remote (https://github.com/liguobao/ds-harness-remote,
-/// MIT): reach a remote Host's DSH Harness API through the Server Relay, or
+/// MIT): reach a remote Host's KH Go Harness API through the Server Relay, or
 /// directly over WebRTC, with end-to-end Noise IK encryption, using the same
 /// `DshClient` API as the local engine.
 ///
@@ -47,7 +47,8 @@ export 'src/crypto/noise_ik.dart'
         createNoisePrologue,
         formatFingerprint,
         identityFingerprint,
-        noiseIkProtocol;
+        noiseIkProtocol,
+        x25519;
 export 'src/pairing/device_pairing.dart';
 export 'src/protocol/control.dart' show ControlFrame, ControlFrameLimits, ProtocolError, protocolVersion;
 export 'src/protocol/messages.dart' show RemoteMessage, SecureMessageCodec, maxSecureMessageBytes;

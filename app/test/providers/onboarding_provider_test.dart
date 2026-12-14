@@ -1,4 +1,4 @@
-// First run with only a custom provider: 「其他模型渠道」 on the connect step
+// First run with only a custom provider:  "Other model providers"  on the connect step
 // opens the add form; saving finishes the step and stops it coming back.
 
 import 'package:dsh_app/phone/operator/phone_operator_credentials.dart';
@@ -18,7 +18,7 @@ import 'support.dart';
 void main() {
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
-  testWidgets('其他模型渠道 → add form → save finishes the connect step', (tester) async {
+  testWidgets('Other model channels → add form → save finishes the connect step', (tester) async {
     await tester.runAsync(loadGoldenFonts);
     tester.view.devicePixelRatio = 2;
     tester.view.physicalSize = const Size(390 * 2, 1400 * 2);
@@ -39,26 +39,26 @@ void main() {
     await settle(tester);
 
     // The two quiet ways on share the row equally.
-    final other = tester.getRect(find.widgetWithText(TextButton, '其他模型渠道'));
-    final later = tester.getRect(find.widgetWithText(TextButton, '稍后设置'));
+    final other = tester.getRect(find.widgetWithText(TextButton, 'Other model channels'));
+    final later = tester.getRect(find.widgetWithText(TextButton, 'Set up later'));
     expect(other.width, moreOrLessEquals(later.width, epsilon: 0.6));
     expect(other.center.dy, moreOrLessEquals(later.center.dy, epsilon: 0.6));
 
-    await tester.tap(find.text('其他模型渠道'));
+    await tester.tap(find.text('Other model channels'));
     await settle(tester);
     expect(find.byType(ProviderFormPage), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).at(1), 'https://api.siliconflow.cn/v1');
     await tester.enterText(find.byType(TextField).at(2), 'sk-sf-1');
-    await tester.tap(find.text('手动添加'));
+    await tester.tap(find.text('Add manually'));
     await settle(tester);
     await tester.enterText(
       find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)),
       'deepseek-ai/DeepSeek-V3.2',
     );
-    await tester.tap(find.widgetWithText(FilledButton, '添加'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await settle(tester);
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await settle(tester);
 
     expect(backend.profiles.single.route, 'custom-siliconflow');

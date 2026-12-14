@@ -1,4 +1,4 @@
-// The big graphics of the nine headline features (全部功能, their empty states,
+// The big graphics of the nine headline features (All features, their empty states,
 // the phone page's overview) in three styles the user picks from.
 //
 // - Flat duotone (the default) and minimal geometric are vectors: SVG masters in
@@ -38,7 +38,7 @@ class FeatureTile extends ConsumerWidget {
   final int? tint;
   final String? semanticLabel;
 
-  /// In a 全部功能 card (the circle badge it replaces is 36 too).
+  /// In an All features card (the circle badge it replaces is 36 too).
   static const card = 36.0;
 
   /// Over an empty state, in place of `EmptyView`'s 64 badge.
@@ -68,7 +68,7 @@ class FeatureTile extends ConsumerWidget {
 /// white). So in light the body is the deep accent and the back
 /// shapes are light; in dark the body is the light accent and the back shapes are
 /// deep, like the app's own filled buttons. A tone that falls short (a quiet
-/// accent such as 石墨) is pushed toward [ink] until it reads.
+/// accent such as Graphite) is pushed toward [ink] until it reads.
 @immutable
 class TilePalette {
   const TilePalette({required this.wash, required this.mid, required this.ink, required this.on});
@@ -265,11 +265,11 @@ class _GlassTile extends StatelessWidget {
   }
 }
 
-/// Turns the glass set, painted in the default accent (雾蓝), to another accent.
+/// Turns the glass set, painted in the default accent (Mist Blue), to another accent.
 ///
 /// A hue rotation (the SVG / CSS `hueRotate` matrix), solved so the default
 /// accent lands exactly on the target's hue, and a saturation cut for quiet
-/// accents (石墨) so the glass doesn't stay vivid blue among grey controls.
+/// accents (Graphite) so the glass doesn't stay vivid blue among grey controls.
 abstract final class GlassTint {
   /// Width and height of the masters: 96dp at 3x.
   static const assetPixels = 288;

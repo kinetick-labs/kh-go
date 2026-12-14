@@ -1,0 +1,25 @@
+{
+  "name": "@sophiacyl/dsh-plugin-waves",
+  "version": "0.1.0-beta.2",
+  "title": {
+    "zh": "Wuthering Waves · Native beta",
+    "en": "Waves native beta"
+  },
+  "summary": {
+    "zh": "Wuthering Waves queries, character panels, build progress and native settings. Mobile adaptation based on Loping151/dsh-plugin-waves; dependencies and assets are downloaded on first launch, and logging in may kick the Kuro BBS session.",
+    "en": "Native Wuthering Waves queries, panels and settings, adapted from Loping151/dsh-plugin-waves. Downloads runtime assets on first use. Login may invalidate Kuro BBS sessions."
+  },
+  "category": "fun",
+  "tags": [
+    "game",
+    "android"
+  ],
+  "keywords": [
+    "Wuthering Waves",
+    "Kuro BBS",
+    "Character panel",
+    "Wuthering Waves"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/Sophiacyl/dsh-plugin-waves/tree/release/npm"
+}

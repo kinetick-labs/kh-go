@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
+package io.github.ccch1mneyyy.d<Parameters>pp.phone.skills
 
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneToolCatalog
 import io.github.ccch1mneyyy.dsh_app.phone.SensitiveWords

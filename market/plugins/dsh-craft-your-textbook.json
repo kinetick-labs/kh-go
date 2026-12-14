@@ -1,0 +1,29 @@
+{
+  "name": "dsh-craft-your-textbook",
+  "version": "2.0.2",
+  "title": {
+    "zh": "Textbook Workbench",
+    "en": "Textbook Workbench"
+  },
+  "summary": {
+    "zh": "Turns textbook PDFs into a teaching blueprint an AI teacher can use directly for class, or into a readable textbook. A six-stage pipeline; key decisions stop and wait for the user to decide.",
+    "en": "Turns textbook PDFs into a teaching blueprint an AI tutor can teach from, or a readable textbook: a six-stage pipeline whose checkpoints wait for the user."
+  },
+  "category": "productivity",
+  "tags": [
+    "research"
+  ],
+  "keywords": [
+    "textbook",
+    "PDF",
+    "book creation",
+    "teaching",
+    "learning"
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/xx-hub/dsh-craft-your-textbook/main/assets/shot-demo-phase-1.png",
+    "https://raw.githubusercontent.com/xx-hub/dsh-craft-your-textbook/main/assets/shot-demo-phase-2.png",
+    "https://raw.githubusercontent.com/xx-hub/dsh-craft-your-textbook/main/assets/shot-demo-phase-6-delivered.png"
+  ],
+  "homepage": "https://github.com/xx-hub/dsh-craft-your-textbook"
+}

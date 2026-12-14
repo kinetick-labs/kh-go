@@ -58,7 +58,7 @@ Map<String, Object?> _request(String id, {String session = 's'}) => {
 };
 
 void main() {
-  AppLocale.use(AppLocale.zhCN);
+  AppLocale.use(AppLocale.en);
   late CompanionSignalTestHost host;
   late DshClient client;
   late _Source source;

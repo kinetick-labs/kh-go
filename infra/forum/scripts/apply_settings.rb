@@ -37,15 +37,15 @@ end
 def apply_setting(name, value)
   sym = name.to_sym
   unless SiteSetting.has_setting?(sym)
-    warn_line "#{name}：这个 Discourse 版本没有该设置，已跳过"
+    warn_line "#{name}: This Discourse version does not have that setting; skipped"
     return
   end
   if SiteSetting.shadowed_settings.include?(sym)
-    say "  = #{name}（已由 app.yml 的环境变量设置）"
+    say "  = #{name} (already set by an environment variable in app.yml)"
     return
   end
   if placeholder?(value)
-    warn_line "#{name}：还是占位符，先在文件里填好"
+    warn_line "#{name}: still a placeholder; fill it in the file first"
     return
   end
 
@@ -60,10 +60,10 @@ def apply_setting(name, value)
     return
   end
   SiteSetting.set_and_log(sym, value)
-  shown = SiteSetting.secret_settings.include?(sym) ? "[已设置]" : value.inspect
+  shown = SiteSetting.secret_settings.include?(sym) ? "[Set]" : value.inspect
   say "  ✓ #{name} → #{shown}"
 rescue StandardError => e
-  warn_line "#{name}：#{e.message}"
+  warn_line "#{name}: #{e.message}"
 end
 
 settings = load_yaml(File.join(dir, "site_settings.yml"))
@@ -71,22 +71,22 @@ secrets = load_yaml(File.join(dir, "secrets.yml"))
 community = load_yaml(File.join(dir, "community.yml"))
 
 if secrets.empty?
-  warn_line "没有找到 secrets.yml：第三方登录和 S3 备份不会启用"
+  warn_line "secrets.yml not found: third-party login and S3 backup will not be enabled"
 end
 
 # ── 1. 敏感值（凭据要先于 enable 开关写入，否则校验器会拒绝开启）────────
-say "\n[1/5] 凭据"
+say "\n[1/5] Credentials"
 secrets.each do |name, value|
   next if value.blank?
   apply_setting(name, value)
 end
 
 # ── 2. 常规设置 ────────────────────────────────────────────────────────
-say "\n[2/5] 站点设置"
+say "\n[2/5] Site settings"
 settings.each { |name, value| apply_setting(name, value) }
 
 # ── 3. 登录方式开关：凭据齐全才开启 ──────────────────────────────────
-say "\n[3/5] 登录方式"
+say "\n[3/5] Login method"
 providers = {
   "GitHub" => [:enable_github_logins, %i[github_client_id github_client_secret]],
   "LINUX DO" => [:openid_connect_enabled, %i[openid_connect_client_id openid_connect_client_secret]],
@@ -94,19 +94,19 @@ providers = {
 }
 providers.each do |label, (flag, keys)|
   unless SiteSetting.has_setting?(flag)
-    warn_line "#{label}：找不到 #{flag}，对应插件可能没加载"
+    warn_line "#{label}: cannot find #{flag}; the corresponding plugin may not be loaded"
     next
   end
   ready = keys.all? { |k| SiteSetting.has_setting?(k) && SiteSetting.get(k).present? }
   if ready
     apply_setting(flag, true)
   else
-    say "  - #{label}：secrets.yml 里没填凭据，保持关闭"
+    say   - #{label}: no credentials filled in secrets.yml; keep it off
   end
 end
 
 # ── 4. 分类与标签 ──────────────────────────────────────────────────────
-say "\n[4/5] 分类与标签"
+say "\n[4/5] Categories and tags"
 system_user = Discourse.system_user
 
 # rails runner 的 I18n.locale 是 en：不切换的话，新分类的「关于」帖标题会是
@@ -141,7 +141,7 @@ Array(community["categories"]).each do |spec|
           reused.topic.first_post.revise(system_user, { raw: spec["description"] }, skip_validations: true)
         end
         category = reused
-        say "  ✓ 分类「#{old_name}」改为「#{name}」"
+        say "  ✓ Category "#{old_name}"  changed to "#{name}" "
       end
     end
 
@@ -159,14 +159,14 @@ Array(community["categories"]).each do |spec|
       perms = sym_permissions(spec["permissions"])
       category.set_permissions(perms) if perms
       category.save!
-      say "  ✓ 新建分类「#{name}」（/c/#{slug}）"
+      say "  ✓ Created category "#{name}"  (/c/#{slug})"
     else
       category.color = spec["color"] if spec["color"].present?
       category.text_color = spec["text_color"] if spec["text_color"].present?
       perms = sym_permissions(spec["permissions"])
       category.set_permissions(perms) if perms
       category.save! if category.changed? || perms
-      say "  = 分类「#{category.name}」已存在"
+      say "  = Category "#{category.name}"  already exists"
     end
 
     if spec.key?("solved")
@@ -178,7 +178,7 @@ Array(community["categories"]).each do |spec|
       end
     end
   rescue StandardError => e
-    warn_line "分类「#{name}」：#{e.message}"
+    warn_line "Category "#{name}": #{e.message}"
   end
 end
 
@@ -186,13 +186,13 @@ Array(community["tags"]).each do |raw|
   tag_name = DiscourseTagging.clean_tag(raw.to_s)
   next if tag_name.blank?
   if Tag.where("lower(name) = ?", tag_name.downcase).exists?
-    say "  = 标签 #{tag_name}"
+    say "  = Label #{tag_name}"
   else
     Tag.create!(name: tag_name)
-    say "  ✓ 新建标签 #{tag_name}"
+    say "  ✓ New tag #{tag_name}"
   end
 rescue StandardError => e
-  warn_line "标签 #{raw}：#{e.message}"
+  warn_line "Tag #{raw}: #{e.message}"
 end
 
 I18n.locale = previous_locale
@@ -202,13 +202,13 @@ I18n.locale = previous_locale
 begin
   I18n.with_locale(site_locale) { Site.clear_cache }
   Site.clear_anon_cache!
-  say "  ✓ 已清分类缓存"
+  say "  ✓ Cleared classification cache"
 rescue StandardError => e
-  warn_line "清分类缓存：#{e.message}"
+  warn_line "Clear classification cache: #{e.message}"
 end
 
 # ── 5. 界面文字覆盖 ────────────────────────────────────────────────────
-say "\n[5/5] 界面文字"
+say "\n[5/5] UI text"
 (community["translation_overrides"] || {}).each do |locale, pairs|
   pairs.each do |key, value|
     existing = TranslationOverride.find_by(locale: locale, translation_key: key)
@@ -219,8 +219,8 @@ say "\n[5/5] 界面文字"
       say "  ✓ #{locale} #{key} → #{value}"
     end
   rescue StandardError => e
-    warn_line "#{locale} #{key}：#{e.message}"
+    warn_line "#{locale} #{key}: #{e.message}"
   end
 end
 
-say "\n完成。带 ! 的行需要处理；改完文件再执行一次即可。"
+say "\nDone. Lines with! need attention; after editing the files, run it once more."

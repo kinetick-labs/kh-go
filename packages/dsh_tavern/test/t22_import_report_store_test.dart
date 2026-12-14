@@ -6,13 +6,39 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('regex report freshness follows each owned document, including a restored match', () {
+    final values = <int>[1, 2];
+    final raw = <String, Object?>{'nested': values};
+    final report = TavernImportReport(
+      kind: TavernImportKind.regex,
+      checkedAt: DateTime.utc(2026),
+      verdict: TavernImportVerdict.usable,
+      counts: const {},
+      findings: const [],
+      fingerprint: importFingerprint(TavernImportKind.regex, raw),
+      stale: true,
+    );
+    TavernRegexScript record() =>
+        TavernRegexScript(id: 'rule', sourceText: '', raw: raw, importedAt: report.checkedAt, importReport: report);
+
+    final first = record();
+    values.add(3);
+    expect(first.importReport!.toJson(), report.withStale(false).toJson());
+    final edited = record();
+    expect(edited.importReport!.toJson(), report.toJson());
+    (edited.raw['nested'] as List).clear();
+    values.removeLast();
+    expect(edited.importReport!.stale, isTrue);
+    expect(record().importReport!.toJson(), first.importReport!.toJson());
+  });
+
   test('report collections are detached and immutable, with complete JSON roundtrip', () {
     final counts = <String, int>{'regexScripts': 2};
     final findings = <TavernImportFinding>[
       const TavernImportFinding(
         path: r'$.entries[2].content',
         code: 'example',
-        message: '说明',
+        message: 'Description',
         kind: TavernImportFindingKind.conditional,
         identifier: 'same',
         line: 3,
@@ -52,7 +78,7 @@ void main() {
       TavernImportKind.character,
       {
         'b': [1, null, true],
-        'a': {'z': '海', 'y': 2},
+        'a': {'z': 'sea', 'y': 2},
       },
       envelope: {'v': 1},
       embeddedAssetPaths: ['b.png', 'a.png'],
@@ -60,7 +86,7 @@ void main() {
     final b = importFingerprint(
       TavernImportKind.character,
       {
-        'a': {'y': 2, 'z': '海'},
+        'a': {'y': 2, 'z': 'sea'},
         'b': [1, null, true],
       },
       envelope: {'v': 1},
@@ -71,7 +97,7 @@ void main() {
       importFingerprint(
         TavernImportKind.character,
         {
-          'a': {'y': 2, 'z': '海'},
+          'a': {'y': 2, 'z': 'sea'},
           'b': [null, 1, true],
         },
         envelope: {'v': 1},
@@ -80,7 +106,7 @@ void main() {
       importFingerprint(
         TavernImportKind.character,
         {
-          'a': {'y': 2, 'z': '海'},
+          'a': {'y': 2, 'z': 'sea'},
           'b': [1, null, true],
         },
         envelope: {'v': 2},
@@ -89,7 +115,7 @@ void main() {
       importFingerprint(
         TavernImportKind.character,
         {
-          'a': {'y': 2, 'z': '海'},
+          'a': {'y': 2, 'z': 'sea'},
           'b': [1, null, true],
         },
         envelope: {'v': 1},
@@ -98,7 +124,7 @@ void main() {
       importFingerprint(
         TavernImportKind.preset,
         {
-          'a': {'y': 2, 'z': '海'},
+          'a': {'y': 2, 'z': 'sea'},
           'b': [1, null, true],
         },
         envelope: {'v': 1},
@@ -130,7 +156,7 @@ void main() {
     });
 
     test('genuine v2 gains a nullable report without changing existing content or selections', () {
-      const source = '\uFEFF{\r\n "海": "🌊"\r\n}\r\n';
+      const source = '\uFEFF{\r\n "sea": "🌊"\r\n}\r\n';
       final before = _withDatabase(path, (database) {
         _createV2(database);
         database.execute('ALTER TABLE presets ADD COLUMN future_column TEXT');
@@ -138,7 +164,7 @@ void main() {
           '''INSERT INTO presets
           (id, name, source_text, raw_json, envelope_json, created_at, updated_at, future_column)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?)''',
-          ['saved', '旧预设', source, '{"foreign":[null,true]}', '{"future":99}', 1000, 2000, 'keep'],
+          ['saved', 'Old preset', source, '{"foreign":[null,true]}', '{"future":99}', 1000, 2000, 'keep'],
         );
         database.execute("UPDATE preset_preferences SET default_preset_id = 'saved'");
         database.execute('''INSERT INTO chats(id, character_id, title, created_at, updated_at, preset_id)

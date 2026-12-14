@@ -1,6 +1,5 @@
-// One door for everything a tavern takes in (docs/design/roleplay-roadmap.md
-// §4): what a picked file is — a card, a preset, a lorebook, regex, a quick
-// reply set, a chat or 酒馆助手 scripts — told by its name and contents, never
+// One door for everything a tavern takes in: what a picked file is — a card, a preset, a lorebook, regex, a quick
+// reply set, a chat or Tavern Assistant scripts — told by its name and contents, never
 // by asking.
 
 import 'dart:convert';
@@ -49,7 +48,7 @@ TavernFileKind _kindOfMap(Map<String, Object?> map) {
   return TavernFileKind.unknown;
 }
 
-/// A 酒馆助手 script ({type: script, content}) or folder of them ({type:
+/// A Tavern Assistant script ({type: script, content}) or folder of them ({type:
 /// folder, scripts}), as it exports one.
 bool _isHelperScript(Object? node) => switch (node) {
   {'type': 'script', 'content': String _} => true,
@@ -96,7 +95,7 @@ String? tavernChatCharacterName(Uint8List bytes) {
   try {
     var text = utf8.decode(bytes);
     if (text.startsWith('﻿')) text = text.substring(1);
-    final first = const LineSplitter().convert(text).firstWhere((l) => l.trim().isNotEmpty, orElse: () => '');
+    final first = LineSplitter.split(text).firstWhere((l) => l.trim().isNotEmpty, orElse: () => '');
     final head = jsonDecode(first);
     final name = head is Map ? head['character_name'] : null;
     return name is String && name.trim().isNotEmpty ? name.trim() : null;

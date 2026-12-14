@@ -44,7 +44,7 @@ void main() {
       expect(withModifiers('b', alt: true), '\x1bb');
       expect(withModifiers('x', ctrl: true, alt: true), '\x1b\x18');
       expect(withModifiers('ls', ctrl: true), 'ls', reason: 'more than one character passes through');
-      expect(withModifiers('中', ctrl: true), '中');
+      expect(withModifiers('Middle', ctrl: true), 'Middle');
     });
 
     test('a tap arms one key, a long press locks', () {
@@ -61,7 +61,7 @@ void main() {
   });
 
   group('what the engine says about a terminal', () {
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
     List<Override> on(String os, RuntimeSupport pty) => [
       operatingSystemProvider.overrideWithValue(os),
       runtimeCapabilitiesProvider.overrideWith(
@@ -179,15 +179,15 @@ void main() {
     // Only the composing pill changes. The emulator keeps its view and laid-out characters.
     expect(tester.widget<TerminalView>(find.byType(TerminalView)), same(view));
     expect(attach.written, 'ls\x7f\r');
-    edit('  中');
+    edit('  middle');
     await settleTerminal(tester);
     expect(find.text('zhong'), findsNothing);
-    expect(attach.written, 'ls\x7f\r中');
+    expect(attach.written, 'ls\x7f\rChinese');
 
     // A multi-line commit is lines with Enters.
     edit('  a\nb');
     await settleTerminal(tester);
-    expect(attach.written, endsWith('中a\rb'));
+    expect(attach.written, endsWith('Chinese a\rb'));
 
     // A key-row key commits what is still composing first (`git ch` + Tab).
     edit('  ch', composing: const TextRange(start: 2, end: 4));
@@ -198,40 +198,40 @@ void main() {
     expect(find.text('ch'), findsNothing);
   });
 
-  testWidgets('ended: 已结束 with the exit code; 新建终端 starts a fresh one in place', (tester) async {
+  testWidgets('ended: Ended with the exit code; New terminal starts a fresh one in place', (tester) async {
     final backend = FakeTerminalBackend(terminals: [infoJson('a', title: 'build')]);
     await pumpTerminalPage(tester, backend);
     backend.attachOf('a').state(infoJson('a', title: 'build', state: 'exited', exitCode: 1), writable: false);
     await settleTerminal(tester);
-    expect(find.text('已结束 · 退出码 1'), findsOneWidget);
+    expect(find.text('Finished · exit code 1'), findsOneWidget);
     expect(_key(TerminalExtraKey.esc), findsNothing);
 
-    await tester.tap(find.text('新建终端'));
+    await tester.tap(find.text('New terminal'));
     await settleTerminal(tester);
     expect(backend.calls, contains('close:a'));
     expect(backend.created, hasLength(1));
-    expect(find.text('已结束 · 退出码 1'), findsNothing);
+    expect(find.text('Finished · exit code 1'), findsNothing);
     expect(_key(TerminalExtraKey.esc), findsOneWidget);
   });
 
-  testWidgets('a dropped link offers 重新连接; another device holding input offers 接管', (tester) async {
+  testWidgets('a dropped link offers Reconnect; another device holding input offers Take over', (tester) async {
     final backend = FakeTerminalBackend(terminals: [infoJson('a')]);
     await pumpTerminalPage(tester, backend);
     backend.attachOf('a').lose();
     await settleTerminal(tester);
-    expect(find.text('连接已断开'), findsOneWidget);
-    await tester.tap(find.text('重新连接'));
+    expect(find.text('Connection disconnected'), findsOneWidget);
+    await tester.tap(find.text('Reconnect'));
     await settleTerminal(tester);
     expect(backend.attaches, hasLength(2));
     expect(_key(TerminalExtraKey.esc), findsOneWidget);
 
     backend.attachOf('a').state(infoJson('a'), writable: false);
     await settleTerminal(tester);
-    expect(find.text('其他设备正在输入'), findsOneWidget);
-    await tester.tap(find.text('接管'));
+    expect(find.text('Other device is typing'), findsOneWidget);
+    await tester.tap(find.text('Take over'));
     await settleTerminal(tester);
     expect(backend.attaches, hasLength(3));
-    expect(find.text('其他设备正在输入'), findsNothing);
+    expect(find.text('Other device is typing'), findsNothing);
   });
 
   testWidgets('tabs: switch, add, and the actions sheet closes one', (tester) async {
@@ -247,7 +247,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('terminal-tab-b')));
     await settleTerminal(tester);
-    expect(find.text('已结束'), findsOneWidget);
+    expect(find.text('Ended'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('terminal-new')));
     await settleTerminal(tester);
@@ -256,8 +256,8 @@ void main() {
 
     await tester.longPress(find.byKey(const ValueKey('terminal-tab-b')));
     await settleTerminal(tester);
-    expect(find.text('重命名'), findsOneWidget);
-    await tester.tap(find.text('关闭终端'));
+    expect(find.text('Rename'), findsOneWidget);
+    await tester.tap(find.text('Close terminal'));
     await settleTerminal(tester);
     expect(backend.calls, contains('close:b'));
     expect(find.byKey(const ValueKey('terminal-tab-b')), findsNothing);
@@ -268,10 +268,10 @@ void main() {
     await pumpTerminalPage(tester, backend);
     await tester.tap(find.byKey(const ValueKey('terminal-more')));
     await settleTerminal(tester);
-    await tester.tap(find.text('关闭终端'));
+    await tester.tap(find.text('Close terminal'));
     await settleTerminal(tester);
-    expect(find.text('关闭「server」？'), findsOneWidget);
-    await tester.tap(find.text('取消'));
+    expect(find.text('Close "server"?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
     await settleTerminal(tester);
     expect(backend.calls.where((c) => c.startsWith('close:')), isEmpty);
   });
@@ -281,15 +281,15 @@ void main() {
     await pumpTerminalPage(tester, backend);
     await tester.tap(find.byKey(const ValueKey('terminal-more')));
     await settleTerminal(tester);
-    await tester.tap(find.text('新建终端'));
+    await tester.tap(find.text('New terminal'));
     await settleTerminal(tester);
-    expect(find.text('选择 Shell'), findsOneWidget);
+    expect(find.text('Select Shell'), findsOneWidget);
     await tester.tap(find.text('fish'));
     await settleTerminal(tester);
     expect(backend.created.single['shellPath'], '/usr/bin/fish');
   });
 
-  testWidgets('long press selects; 复制 copies the selection, 粘贴 pastes', (tester) async {
+  testWidgets('long press selects; Copy copies the selection, Paste pastes', (tester) async {
     String? clipboard = 'echo pasted';
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
       if (call.method == 'Clipboard.setData') clipboard = (call.arguments as Map)['text'] as String?;
@@ -303,26 +303,26 @@ void main() {
     final view = tester.getRect(find.byType(TerminalView));
     await tester.longPressAt(view.topLeft + const Offset(14, 8));
     await settleTerminal(tester);
-    expect(find.text('复制'), findsOneWidget);
-    await tester.tap(find.text('复制'));
+    expect(find.text('Copy'), findsOneWidget);
+    await tester.tap(find.text('Copy'));
     await settleTerminal(tester);
     expect(clipboard, 'hello');
-    expect(find.text('复制'), findsNothing);
+    expect(find.text('Copy'), findsNothing);
 
     clipboard = 'echo pasted';
     await tester.longPressAt(view.topLeft + const Offset(14, 8));
     await settleTerminal(tester);
-    await tester.tap(find.text('粘贴'));
+    await tester.tap(find.text('Paste'));
     await settleTerminal(tester);
     expect(backend.attachOf('a').written, contains('echo pasted'));
   });
 
-  group('粘贴 on HarmonyOS', () {
+  group('Paste on HarmonyOS', () {
     Future<void> selectAndPaste(WidgetTester tester) async {
       final view = tester.getRect(find.byType(TerminalView));
       await tester.longPressAt(view.topLeft + const Offset(14, 8));
       await settleTerminal(tester);
-      await tester.tap(find.text('粘贴'));
+      await tester.tap(find.text('Paste'));
       await settleTerminal(tester);
     }
 
@@ -405,23 +405,23 @@ void main() {
 
   testWidgets('a connection without terminal support says so', (tester) async {
     await pumpTerminalPage(tester, FakeTerminalBackend(supported: false));
-    expect(find.text('这个连接用不了终端'), findsOneWidget);
+    expect(find.text('This connection cannot use the terminal'), findsOneWidget);
     expect(find.byType(TerminalView), findsNothing);
     expect(find.byKey(const ValueKey('terminal-more')), findsNothing);
   });
 
-  testWidgets('a terminal the engine lost: 这个终端已不在了 → 新建终端', (tester) async {
+  testWidgets('a terminal the engine lost: This terminal is no longer there → New terminal', (tester) async {
     final backend = FakeTerminalBackend(terminals: [infoJson('a')]);
     await pumpTerminalPage(tester, backend);
     backend.host.remove('a');
     backend.attachOf('a').lose();
     await settleTerminal(tester);
-    await tester.tap(find.text('重新连接'));
+    await tester.tap(find.text('Reconnect'));
     await settleTerminal(tester);
-    expect(find.text('这个终端已不在了'), findsOneWidget);
-    await tester.tap(find.text('新建终端'));
+    expect(find.text('This terminal is gone'), findsOneWidget);
+    await tester.tap(find.text('New terminal'));
     await settleTerminal(tester);
     expect(backend.created, hasLength(1));
-    expect(find.text('这个终端已不在了'), findsNothing);
+    expect(find.text('This terminal is gone'), findsNothing);
   });
 }

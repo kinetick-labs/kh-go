@@ -9,7 +9,7 @@ void main() {
   Future<(PreviewTavern, String)> chatWithReply() async {
     final tavern = PreviewTavern(tick: Duration.zero);
     final chat = await tavern.createChat('sample-innkeeper');
-    await tavern.send(chat, '外面怎么了？').drain<void>();
+    await tavern.send(chat, 'What’s happening outside?').drain<void>();
     return (tavern, chat);
   }
 
@@ -23,8 +23,8 @@ void main() {
     expect(tree.firstWhere((n) => n.nodeId == reply.nodeId).isCurrentPath, isFalse);
     expect(tree.last.siblingCount, 2);
 
-    await tavern.nameBranch(chat, reply.nodeId, '  她先说了地下室 ');
-    expect((await tavern.tree(chat)).firstWhere((n) => n.nodeId == reply.nodeId).branchName, '她先说了地下室');
+    await tavern.nameBranch(chat, reply.nodeId, 'She mentioned the basement first');
+    expect((await tavern.tree(chat)).firstWhere((n) => n.nodeId == reply.nodeId).branchName, 'She mentioned the basement first');
     await tavern.nameBranch(chat, reply.nodeId, '');
     expect((await tavern.tree(chat)).firstWhere((n) => n.nodeId == reply.nodeId).branchName, isNull);
   });
@@ -40,12 +40,12 @@ void main() {
 
   test('a line goes in without a reply; narration as the narrator', () async {
     final (tavern, chat) = await chatWithReply();
-    final mine = await tavern.sendOnly(chat, '（我没说话，只是坐下。）');
-    final told = await tavern.narrate(chat, '  雨停了。 ');
+    final mine = await tavern.sendOnly(chat, '(I said nothing, just sat down.)');
+    final told = await tavern.narrate(chat, 'The rain stopped.');
     final path = await tavern.path(chat);
     expect(path.map((m) => m.nodeId).skip(3), [mine.nodeId, told.nodeId]);
     expect(told.role, TavernRole.narrator);
-    expect(told.text, '雨停了。');
+    expect(told.text, 'The rain has stopped.');
     expect(await tavern.readVariables(chat), isEmpty);
   });
 
@@ -58,12 +58,12 @@ void main() {
     ];
     final had = await entries();
     await tavern.addCharacterBookEntry('sample-innkeeper', {
-      'keys': ['地下室'],
-      'content': '锁着。',
+      'keys': ['The cellar'],
+      'content': 'Locked.',
     });
     await tavern.addCharacterBookEntry('sample-innkeeper', {
-      'keys': ['码头'],
-      'content': '有船。',
+      'keys': ['The dock'],
+      'content': 'There is a boat.',
     });
     final now = await entries();
     expect(now, hasLength(had.length + 2));
@@ -71,13 +71,13 @@ void main() {
     expect({for (final e in now) e['id']}, hasLength(now.length));
 
     final first = had.length;
-    await tavern.updateCharacterBookEntry('sample-innkeeper', first, {'content': '钥匙在她身上。'});
-    expect((await entries())[first]['content'], '钥匙在她身上。');
-    expect((await entries())[first]['keys'], ['地下室']);
+    await tavern.updateCharacterBookEntry('sample-innkeeper', first, {'content': 'She has the key.'});
+    expect((await entries())[first]['content'], 'She has the key.');
+    expect((await entries())[first]['keys'], ['The cellar']);
     expect(() => tavern.updateCharacterBookEntry('sample-innkeeper', first, {'id': 9}), throwsArgumentError);
     expect(() => tavern.updateCharacterBookEntry('sample-innkeeper', first + 5, {}), throwsRangeError);
 
     await tavern.deleteCharacterBookEntry('sample-innkeeper', first);
-    expect((await entries()).skip(had.length).map((e) => e['content']), ['有船。']);
+    expect((await entries()).skip(had.length).map((e) => e['content']), ['There is a boat.']);
   });
 }

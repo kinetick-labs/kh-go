@@ -75,7 +75,7 @@ SessionLogEvent _turnEnd(int seq, String kind, {int turn = 1}) => _event(seq, 't
   'reason': {'kind': kind},
 });
 
-/// The shape DSH 0.2.1-rc.2 writes for two idle-sent prompts (captured live,
+/// The shape KH Go 0.2.1-rc.2 writes for two idle-sent prompts (captured live,
 /// bookkeeping events kept so the walk has to step over them).
 List<SessionLogEvent> _twoTurns() => [
   _event(0, 'permission/preset', {'preset': 'workspace-write'}),
@@ -88,17 +88,17 @@ List<SessionLogEvent> _twoTurns() => [
   _event(7, 'system/message', {'turn': 1, 'step': 1}),
   _prompt(8, 'first prompt'),
   _event(9, 'request/header'),
-  _event(10, 'session/title', {'title': '测试'}),
-  _reply(11, '这是测试回复。'),
+  _event(10, 'session/title', {'title': 'Test'}),
+  _reply(11, 'This is a test reply.'),
   _event(12, 'step/end', {'turn': 1, 'step': 1}),
   _turnEnd(13, 'completed'),
-  _event(14, 'session/title', {'title': '测试标题'}),
+  _event(14, 'session/title', {'title': 'Test title'}),
   _event(15, 'agent/inbox/spliced', {'target': 'next-turn', 'start': 0, 'inserted': <Object?>[]}),
   _event(16, 'turn/start', {'turn': 2}),
   _event(17, 'agent/inbox/spliced', {'target': 'next-turn', 'start': 0, 'removedCount': 1, 'inserted': <Object?>[]}),
   _event(18, 'step/start', {'turn': 2, 'step': 1}),
   _prompt(19, 'second prompt'),
-  _reply(20, '第二个回复', turn: 2),
+  _reply(20, 'Second reply', turn: 2),
   _event(21, 'step/end', {'turn': 2, 'step': 1}),
   _turnEnd(22, 'completed', turn: 2),
 ];
@@ -193,9 +193,9 @@ void main() {
   });
 
   test('bumpedForkTitle counts up like the web client', () {
-    expect(bumpedForkTitle('修复登录'), '修复登录 (1)');
-    expect(bumpedForkTitle('修复登录 (1)'), '修复登录 (2)');
-    expect(bumpedForkTitle('修复登录（9）'), '修复登录（10）');
+    expect(bumpedForkTitle('Fix login'), 'Fix login (1)');
+    expect(bumpedForkTitle('Fix login (1)'), 'Fix login (2)');
+    expect(bumpedForkTitle('Fix login (9)'), 'Fix login (10)');
     expect(bumpedForkTitle('v(99999999999999999999)'), 'v(100000000000000000000)');
   });
 
@@ -235,11 +235,12 @@ void main() {
     }
 
     test('drops inherited queued prompts and numbers the title', () async {
-      childProjections(title: '测试标题', queued: ['q1', 'q2']);
-      final outcome = await client.forkAt('src', 13, sourceTitle: '我改过的标题');
+      childProjections(title: 'Test title', queued: ['q1', 'q2']);
+      final outcome = await client.forkAt('src', 13, sourceTitle: 'The title I changed');
       expect(outcome.sessionId, 'child');
-      expect(outcome.title, '我改过的标题 (1)');
+      expect(outcome.title, 'Title I edited (1)');
       expect(outcome.leftQueued, 0);
+      expect(outcome.queueStateUnknown, isFalse);
       expect(carrier.endpoints, [
         'session/fork',
         'session/projections',
@@ -253,13 +254,28 @@ void main() {
         'itemId': 'q1',
         'action': {'kind': 'remove'},
       });
-      expect(carrier.calls[4].$2, {'sessionId': 'child', 'title': '我改过的标题 (1)'});
+      expect(carrier.calls[4].$2, {'sessionId': 'child', 'title': 'Title I edited (1)'});
     });
 
     test('a fork without a title keeps automatic titling', () async {
       childProjections();
-      final outcome = await client.forkAt('src', 2, sourceTitle: '测试标题');
+      final outcome = await client.forkAt('src', 2, sourceTitle: 'Test title');
       expect(outcome.title, isNull);
+      expect(carrier.endpoints, ['session/fork', 'session/projections']);
+    });
+
+    test('in-chat versions keep the current title even when the prefix lacks it', () async {
+      childProjections();
+      final outcome = await client.forkAt('src', 2, sourceTitle: 'The title I changed', bumpTitle: false);
+      expect(outcome.title, 'The title I changed');
+      expect(carrier.endpoints, ['session/fork', 'session/projections', 'session/rename']);
+      expect(carrier.calls.last.$2, {'sessionId': 'child', 'title': 'The title I changed'});
+    });
+
+    test('in-chat versions do not rename an already matching title', () async {
+      childProjections(title: 'T');
+      final outcome = await client.forkAt('src', 13, sourceTitle: 'T', bumpTitle: false);
+      expect(outcome.title, 'T');
       expect(carrier.endpoints, ['session/fork', 'session/projections']);
     });
 
@@ -274,8 +290,23 @@ void main() {
       final outcome = await client.forkAt('src', 13);
       expect(outcome.sessionId, 'child');
       expect(outcome.leftQueued, 1);
+      expect(outcome.queueStateUnknown, isFalse);
       expect(outcome.title, isNull);
     });
+
+    for (final (name, result) in <(String, RpcResult)>[
+      ('fails', const RpcError(DshRemoteException('gateway/internal', 'Session projection read failed'))),
+      ('returns no session', const RpcOk(null)),
+    ]) {
+      test('keeps the fork but reports unknown queue state when its read $name', () async {
+        carrier.handlers['session/projections'] = (_) => result;
+        final outcome = await client.forkAt('src', 13);
+        expect(outcome.sessionId, 'child');
+        expect(outcome.queueStateUnknown, isTrue);
+        expect(outcome.leftQueued, 0, reason: 'unknown is not a fabricated remaining count');
+        expect(carrier.endpoints, ['session/fork', 'session/projections']);
+      });
+    }
 
     test('a refused fork throws the Host error', () async {
       carrier.handlers['session/fork'] = (_) =>
@@ -323,7 +354,7 @@ void main() {
         'm11',
         FeedbackRating.negative,
         ifVersion: null,
-        note: '太贵了',
+        note: 'Too expensive',
         category: FeedbackCategory.resourceCost,
       );
       expect(item.rating, FeedbackRating.negative);
@@ -332,7 +363,7 @@ void main() {
         'sessionId': 's1',
         'messageId': 'm11',
         'rating': 'negative',
-        'note': '太贵了',
+        'note': 'Too expensive',
         'category': 'resource-cost',
         'ifVersion': null,
       });
@@ -442,8 +473,24 @@ void _liveGroup() {
       final opening = forkPointBeforePrompt(events, first.seq)!;
       final blank = await client.forkAt(source, opening, sourceTitle: 'ignored');
       expect(blank.title, isNull, reason: 'no inherited title: automatic titling stays on');
-      final row = (await client.listSessions()).firstWhere((s) => s.sessionId == blank.sessionId);
-      expect(row.parentSessionId, source);
+      final blankEvents = (await snapshot(blank.sessionId)).events;
+      expect(
+        [for (final e in blankEvents.where((e) => e.seq <= opening)) [e.seq, e.time, e.type, e.data]],
+        [for (final e in events.where((e) => e.seq <= opening)) [e.seq, e.time, e.type, e.data]],
+      );
+      final endSeed = blankEvents.singleWhere((e) => e.type == 'session/end-seed');
+      expect(endSeed.seq, opening + 1);
+      expect(endSeed.data['inherited'], isTrue);
+      expect(blankEvents.whereType<UserMessageEvent>(), isEmpty);
+
+      final listed = await client.listSessions();
+      final populated = listed.firstWhere((s) => s.sessionId == outcome.sessionId);
+      expect(populated.blank, isFalse);
+      expect(populated.isSubagent, isFalse);
+      expect(populated.parentSessionId, isNull);
+      final row = listed.firstWhere((s) => s.sessionId == blank.sessionId);
+      expect(row.isSubagent, isFalse);
+      expect(row.parentSessionId, isNull, reason: 'an ordinary fork inherits events without a subagent parent');
       expect(row.blank, isTrue);
     });
 
@@ -496,12 +543,12 @@ void _liveGroup() {
         FeedbackRating.negative,
         ifVersion: liked.version,
         category: FeedbackCategory.taskResult,
-        note: '测试反馈',
+        note: 'Test feedback',
       );
       expect(disliked.version, isNot(liked.version));
       final listed = await client.listMessageFeedback(source);
       expect(listed.single.category, FeedbackCategory.taskResult);
-      expect(listed.single.note, '测试反馈');
+      expect(listed.single.note, 'Test feedback');
       await expectLater(
         client.putMessageFeedback(source, reply.message.id, FeedbackRating.positive, ifVersion: liked.version),
         throwsA(isA<MessageFeedbackException>().having((e) => e.current?.version, 'current', disliked.version)),

@@ -6,6 +6,12 @@
   "voiceModeAutoHint": "Uses DeepSeek when you’re signed in or have an API key, otherwise the voice model or the phone’s service",
   "voiceModeSystemHint": "Use the recognition service selected on this phone",
   "voiceModeEngineHint": "Recognizes speech with the engine’s voice model",
+  "voiceRemoteHint": "Send recordings to the current remote host for recognition by its model or cloud service",
+  "voiceRemoteNotReady": "Speech recognition isn’t ready on this host. Check voice settings or choose another method.",
+  "voiceRemoteUnavailable": "Speech recognition isn’t supported or enabled on this host",
+  "voiceRemoteFooter": "Downloading a model or changing the host’s default service won’t change the recognition method above.",
+  "voiceRemoteCloud": "Cloud service",
+  "voiceRemoteUse": "Set default",
   "voiceFallbackStarted": "Switched to the voice model. Please speak again.",
   "voiceChooseSystem": "Select a speech recognition service in system settings",
   "voiceConfigureEngine": "Download the voice model in voice settings first",
@@ -79,5 +85,71 @@
   "voiceCloudSection": "Cloud recognition service",
   "voiceCloudFooter": "Recordings are sent to this service. The key stays on this phone.",
   "voiceCloudBaseHelper": "Up to /v1; the app calls …/audio/transcriptions",
-  "voiceCloudModelHelper": "For example whisper-1 or FunAudioLLM/SenseVoiceSmall"
+  "voiceCloudModelHelper": "For example whisper-1 or FunAudioLLM/SenseVoiceSmall",
+  "@voiceModelBytes": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@voiceModelReadyNote": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@voiceModelAbsentNote": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@voiceModelFailStorage": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@voiceModelMeteredBody": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@voiceModelStartedToast": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@voiceModelResumedToast": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "@voiceModelFailedToast": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@voiceModelNoticeDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  }
 }

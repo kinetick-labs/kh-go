@@ -1,4 +1,4 @@
-// 本机引擎 → Linux 环境 (iOS): what the section offers in each state, and what it asks the
+// Local engine → Linux environment (iOS): what the section offers in each state, and what it asks the
 // installer to do.
 
 import 'dart:async';

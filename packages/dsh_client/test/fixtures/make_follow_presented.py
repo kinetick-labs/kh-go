@@ -1,7 +1,7 @@
 """Writes test/fixtures/follow_presented.jsonl (run from packages/dsh_client/:
 `python3 test/fixtures/make_follow_presented.py test/fixtures/follow_presented.jsonl`).
 
-A synthetic two-turn session in DSH 0.2.1 follow-frame shape around the
+A synthetic two-turn session in KH Go 0.2.1 follow-frame shape around the
 `present` tool (@deepseek-ai/dsh-tool-present): `files: [{path, description?}]`
 in the call, `Presented <path>` per file in the result, then one durable
 `deliverables/presented` event `{turn, callId, files}` per successful call.

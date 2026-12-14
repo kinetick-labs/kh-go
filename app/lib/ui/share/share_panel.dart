@@ -1,10 +1,10 @@
-// 「分享」: one panel for everything a conversation or a delivered file can
+//  "Share": one panel for everything a conversation or a delivered file can
 // become — a link, a picture, a file, plain text. What to share (the scope and
 // what it includes) is set once on the first page; each way out is a page of
-// its own (share_panel_pages.dart). docs/design/share-redesign.md.
+// its own (share_panel_pages.dart).
 //
 // The state lives in a [SharePanelModel] above the panel's own page stack, so
-// going into 「链接」 and back keeps the scope, the privacy choices and a link
+// going into "Links" and back keeps the scope, the privacy choices and a link
 // just made.
 
 import 'dart:async';
@@ -21,6 +21,7 @@ import '../../share_code/conversation_export.dart';
 import '../../share_code/conversation_html.dart';
 import '../../share_code/conversation_redact.dart' show markdownWithoutImages, redactText;
 import '../../share_code/conversation_share.dart';
+import '../../share_code/share_codec.dart' show maxConversationBodyBytes;
 import '../../share_hosted/hosted_client.dart' show HostedShareException;
 import '../../share_hosted/hosted_links_state.dart' show HostedStorageException;
 import '../../state/app_info.dart';
@@ -93,7 +94,7 @@ sealed class ShareSubject {
 }
 
 /// A conversation: one in the chat ([sessionId]) or a replayed one
-/// ([replay]). [reply] is the reply the panel was opened from (「这条回复」);
+/// ([replay]). [reply] is the reply the panel was opened from ( "This reply");
 /// without it the panel starts at the whole conversation.
 final class ConversationSubject extends ShareSubject {
   const ConversationSubject({this.sessionId, this.replay, this.reply}) : assert(sessionId != null || replay != null);
@@ -217,9 +218,11 @@ typedef ShareFileText = ({String text, int bytes});
 
 /// What the panel has made of the current scope and privacy.
 class ShareBuild {
-  ShareBuild(this.share, this.file, {this.assets = const {}});
+  ShareBuild(this.share, this.file, {this.assets = const {}})
+    : _bodyBytes = utf8.encode(jsonEncode(share.toJson())).length;
 
   final ConversationShare share;
+  final int _bodyBytes;
 
   /// The pictures the file carries, by asset id (for its replay preview).
   final Map<String, ConversationAsset> assets;
@@ -236,8 +239,11 @@ class ShareBuild {
     ConversationFormat.markdown => _markdown ??= _sized(conversationMarkdown(share)),
   };
 
-  /// Over what a file can carry (`maxConversationFileBytes`).
-  bool get tooLarge => file.bytes > maxConversationFileBytes;
+  /// Over what a reader can inflate or a file can carry.
+  bool get tooLarge => _bodyBytes > maxConversationBodyBytes || file.bytes > maxConversationFileBytes;
+
+  /// The limit to name in the panel's too-large notice.
+  int get sizeLimit => _bodyBytes > maxConversationBodyBytes ? maxConversationBodyBytes : maxConversationFileBytes;
 
   static ShareFileText _sized(String text) => (text: text, bytes: utf8.encode(text).length);
 }
@@ -266,7 +272,7 @@ class SharePanelModel extends ChangeNotifier {
   final DateTime Function() _clock;
   final ExportImageLoader? _loadImage;
 
-  /// The card's look, shared by the preview and 「图片」.
+  /// The card's look, shared by the preview and "Image".
   final style = ShareCardStyle();
 
   /// The panel's clock (a link's expiry, a file's time).
@@ -355,14 +361,14 @@ class SharePanelModel extends ChangeNotifier {
   ShareScope get scope => _scope;
   SharePrivacy get privacy => _privacy;
 
-  /// The scopes this conversation offers: 「这条回复」 only with a reply.
+  /// The scopes this conversation offers: "This reply" only with a reply.
   List<ShareScope> get scopes => [
     if (conversation?.reply != null) ShareScope.reply,
     ShareScope.picked,
     ShareScope.whole,
   ];
 
-  /// What 「选中消息」 starts with: the picks so far, else the reply and its
+  /// What "Select messages" starts with: the picks so far, else the reply and its
   /// question, else the last exchange.
   Set<String> get pickStart {
     if (_picked case final picked?) return picked;
@@ -385,7 +391,7 @@ class SharePanelModel extends ChangeNotifier {
     if (scope == ShareScope.whole) unawaited(_loadHistory());
   }
 
-  /// 「选中消息」 with [keys].
+  /// "Selected message" with [keys].
   void pick(Set<String> keys) {
     if (keys.isEmpty) return;
     _picked = {...keys};
@@ -509,6 +515,7 @@ class SharePanelModel extends ChangeNotifier {
   Future<ShareBuild> prepare() => _building ??= _build();
 
   Future<ShareBuild> _build() async {
+    await _loadHistory();
     final key = _contentKey;
     final export = await (_export ??= _makeExport());
     final whole = _scope == ShareScope.whole;
@@ -608,9 +615,9 @@ class SharePanelModel extends ChangeNotifier {
     }
   }
 
-  // ── 文字 ─────────────────────────────────────────────────────────────────
+  // ── Text ─────────────────────────────────────────────────────────────────
 
-  /// The text 「文字」 hands to the share sheet: a reply's own words, or the
+  /// The text "Text" hands to the share sheet: a reply's own words, or the
   /// picked / whole conversation as Markdown.
   Future<String> shareTextContent() async {
     final reply = anchor;
@@ -636,7 +643,7 @@ class SharePanelModel extends ChangeNotifier {
     }
   });
 
-  // ── 链接 ─────────────────────────────────────────────────────────────────
+  // ── Links ─────────────────────────────────────────────────────────────────
 
   LinkExpiry _expiry = LinkExpiry.month;
   ConversationLink? _link;
@@ -683,7 +690,7 @@ class SharePanelModel extends ChangeNotifier {
     }
   });
 
-  /// 「停止分享」: the link stops working once the undo window passes.
+  ///  "Stop sharing": the link stops working once the undo window passes.
   Future<void> stopLink() async {
     final maker = linkMaker;
     final link = this.link;
@@ -712,7 +719,7 @@ class SharePanelModel extends ChangeNotifier {
     _notify();
   }
 
-  /// Takes 「停止分享」 back.
+  /// Takes "Stop sharing"  back.
   Future<void> restoreLink() async {
     final maker = linkMaker;
     final stopped = _stopped;
@@ -757,7 +764,7 @@ class SharePanelModel extends ChangeNotifier {
     }
   }
 
-  // ── 文件 ─────────────────────────────────────────────────────────────────
+  // ── Files ─────────────────────────────────────────────────────────────────
 
   ConversationFormat _format = ConversationFormat.file;
   bool _fileSaved = false;
@@ -773,7 +780,7 @@ class SharePanelModel extends ChangeNotifier {
     _notify();
   }
 
-  /// Just saved: 「已保存」 for a moment.
+  /// Just saved:  "Saved"  for a moment.
   bool get fileSaved => _fileSaved;
 
   /// The chosen form can't go out: over the size a file can carry.
@@ -786,11 +793,12 @@ class SharePanelModel extends ChangeNotifier {
       } else {
         final out = _ref.read(conversationOutProvider);
         final built = await prepare();
+        if (_format.carriesFile && built.tooLarge) return;
         final content = built.of(_format).text;
         await out.save(ConversationOut.fileName(built.share.title, _format), content, _format);
       }
       _shared();
-      Feel.tap();
+      Feel.finished();
       _fileSaved = true;
       _doneTimer?.cancel();
       _doneTimer = Timer(const Duration(milliseconds: 2400), () {
@@ -812,6 +820,7 @@ class SharePanelModel extends ChangeNotifier {
       } else {
         final out = _ref.read(conversationOutProvider);
         final built = await prepare();
+        if (_format.carriesFile && built.tooLarge) return;
         final content = built.of(_format).text;
         final file = await out.write(ConversationOut.fileName(built.share.title, _format), content);
         await out.shareFile(file, _format);

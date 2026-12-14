@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
-
-/**
+package i(This result is still unconfirmed; please check the screen first, and don't retry automatically.)ke effect. If you can take a screenshot, check it; otherwise continue as planned and ask the user to verify at the end. Don't repeat this step directly.en.hasn't changed; it may have reached the end.tted, but the result can't be verified: not enough readable content; possibly limited by sensitive view policy.)e app just reported a UI update: some displays (e.g., a calculator's digit screen) can't be read by screen readers,
  * What an action may honestly say about the screen after it.
  *
  * The one rule: **缺少观测依据不等于界面没变**。Empty fingerprints on both sides, or a screen
@@ -41,6 +39,21 @@ internal object ScreenVerdict {
         else -> UNCHANGED
     }
 
+    data class Effect(val note: String, val screenChanged: Boolean?)
+
+    fun effect(observations: ActionObservations, current: ScreenObservation, numberedTap: Boolean,
+               ok: Boolean, scrolled: Boolean, appReported: Boolean,
+               admittedTap: ScreenObservation? = observations.beforeDispatch): Effect {
+        // A retained number binds the target; its page may have changed before the tap.
+        val before = if (numberedTap) admittedTap else observations.published
+        val comparable = before != null && current.comparableTo(before)
+        val changed = before != null && current.changedFrom(before)
+        val keyboard = before?.let(current::keyboardChange)
+        val note = if (ok) note(comparable, changed, keyboard, scrolled, appReported)
+            else unconfirmedActionNote(comparable, changed, keyboard)
+        return Effect(note, screenChanged(comparable, changed, appReported))
+    }
+
     /** What the step trace may record: an unseen change is neither "changed" nor "unchanged". */
     fun screenChanged(comparable: Boolean, changed: Boolean, appReported: Boolean): Boolean? = when {
         !comparable -> null
@@ -49,3 +62,8 @@ internal object ScreenVerdict {
         else -> false
     }
 }
+
+/** No completed-request receipt: unchanged content is not evidence that scrolling reached its end. */
+internal fun unconfirmedActionNote(comparable: Boolean, changed: Boolean, keyboard: String?): String =
+    keyboard ?: if (comparable && changed) "" else
+        "（本次结果仍未确认，请先核对屏幕，不要自动重试。）" // l10n:keep agent result

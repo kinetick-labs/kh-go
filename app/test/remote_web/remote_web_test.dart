@@ -39,8 +39,8 @@ class _RelayActive extends ActiveHostController {
   HostRef build() => const HostRef.relay('host');
 }
 
-/// 网页版 as every native entry opens it ([openDshWeb]): nothing watches the
-/// active host's DSH Web before the tap.
+/// Web Version as every native entry opens it ([openDshWeb]): nothing watches the
+/// active host's KH Go Web before the tap.
 class _Opener extends ConsumerWidget {
   const _Opener();
 
@@ -70,7 +70,7 @@ void main() {
   late HostLinkStatus linkStatus;
 
   setUp(() {
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     SharedPreferences.setMockInitialValues({});
     rpc = WebRpc();
     session = RemoteHostSession(rpc: rpc, capabilities: const ['dsh.web.v1']);
@@ -116,7 +116,7 @@ void main() {
     await _frames(tester);
   }
 
-  testWidgets('网页版 follows the fresh session capability and its replacement', (tester) async {
+  testWidgets('Web version follows the fresh session capability and its replacement', (tester) async {
     carrier.current = RemoteHostSession(rpc: rpc, capabilities: const []);
     final container = await pump(tester);
     final sub = container.listen(remoteWebSessionProvider, (_, _) {});
@@ -133,7 +133,7 @@ void main() {
     await remove(tester);
   });
 
-  testWidgets('connected without dsh.web.v1: 网页版 says what the Host needs', (tester) async {
+  testWidgets('connected without dsh.web.v1: Web version says what the Host needs', (tester) async {
     carrier.current = RemoteHostSession(rpc: rpc, capabilities: const []);
     await pump(tester);
     await tester.tap(find.text('open'));
@@ -144,7 +144,7 @@ void main() {
     await remove(tester);
   });
 
-  testWidgets('not connected yet: 网页版 asks to connect the host first', (tester) async {
+  testWidgets('not connected yet: Web version asks to connect the host first', (tester) async {
     _initial = null;
     linkStatus = HostLinkStatus.idle;
     await pump(tester);
@@ -155,7 +155,7 @@ void main() {
     await remove(tester);
   });
 
-  testWidgets('OHOS keeps 网页版 unavailable over DSH Remote without sending open', (tester) async {
+  testWidgets('OHOS keeps the web version unavailable over KH Go Remote without sending open', (tester) async {
     await pump(tester, os: 'ohos');
     await tester.tap(find.text('open'));
     await tester.pump();
@@ -165,7 +165,7 @@ void main() {
     await remove(tester);
   });
 
-  testWidgets('disconnected or closed Noise session cannot expose 网页版', (tester) async {
+  testWidgets('disconnected or closed Noise session cannot expose the web version', (tester) async {
     final container = await pump(tester);
     carrier.disconnect();
     await _frames(tester);
@@ -173,7 +173,7 @@ void main() {
     await remove(tester);
   });
 
-  testWidgets('Noise done retires 网页版 before the mux reconnect event', (tester) async {
+  testWidgets('Noise done retires Web version before the mux reconnect event', (tester) async {
     final container = await pump(tester);
     final sub = container.listen(remoteWebSessionProvider, (_, _) {});
     await _frames(tester);
@@ -187,7 +187,7 @@ void main() {
     await remove(tester);
   });
 
-  testWidgets('a failed page drops 重试 once its session goes away', (tester) async {
+  testWidgets('a failed page drops Retry once its session goes away', (tester) async {
     rpc.handler = (method) {
       if (method == 'dsh.web.open') throw RemoteRpcException('RATE_LIMITED', 'busy');
       return {'closed': true};
@@ -240,7 +240,57 @@ void main() {
     await remove(tester);
   });
 
-  testWidgets('重试 after a failure closes the old lease, then opens once more', (tester) async {
+  testWidgets('custom tunnel exchanges and refreshes only on its assigned HTTPS port', (tester) async {
+    const origin = 'https://studio.custom.example:8443';
+    rpc.handler = (method) => method == 'dsh.web.open' ? {...webReply(), 'url': '$origin/'} : {'closed': true};
+    await pump(tester);
+    await open(tester);
+    final web = platform.last;
+    final exchange = web.exchanges.single;
+    expect(exchange.baseUrl, '$origin/__remote/session-bootstrap');
+    expect(exchange.html, contains('<form method="post" action="/__remote/session">'));
+    final navigate = web.navigation.navigate!;
+    for (final url in ['$origin/__remote/session', '$origin/', '$origin/sessions?view=all']) {
+      expect(await navigate(NavigationRequest(url: url, isMainFrame: true)), NavigationDecision.navigate);
+    }
+    for (final url in [
+      'https://studio.custom.example/',
+      'https://studio.custom.example:8444/',
+      'https://elsewhere.custom.example:8443/',
+      'https://user@studio.custom.example:8443/',
+      'http://studio.custom.example:8443/',
+    ]) {
+      expect(await navigate(NavigationRequest(url: url, isMainFrame: true)), NavigationDecision.prevent);
+    }
+    web.navigation.onPageStarted!('$origin/__remote/session');
+    web.navigation.onPageFinished!('$origin/');
+    await _frames(tester);
+    expect(find.text(appL10n.remoteWebOpening), findsNothing);
+    await tester.tap(find.byTooltip(appL10n.remoteWebRefresh));
+    await _frames(tester);
+    expect(web.requests.single.uri, Uri.parse('$origin/'));
+    expect(web.requests.single.method, LoadRequestMethod.get);
+    expect(web.exchanges, hasLength(1));
+    web.navigation.onPageStarted!('https://studio.custom.example:8444/');
+    await _frames(tester);
+    expect(find.text(appL10n.remoteWebUnsafeUrl), findsOneWidget);
+    expect(rpc.calls, ['dsh.web.open', 'dsh.web.close']);
+    await remove(tester);
+  });
+
+  testWidgets('expired custom grant never reaches the WebView', (tester) async {
+    rpc.handler = (method) => method == 'dsh.web.open'
+        ? {...webReply(), 'url': 'https://studio.custom.example:8443/', 'expiresAt': 1}
+        : {'closed': true};
+    await pump(tester);
+    await open(tester);
+    expect(platform.last.exchanges, isEmpty);
+    expect(find.text(appL10n.remoteWebSessionExpired), findsOneWidget);
+    expect(rpc.calls, ['dsh.web.open', 'dsh.web.close']);
+    await remove(tester);
+  });
+
+  testWidgets('Retry after a failure closes the old lease, then opens once more', (tester) async {
     var opens = 0;
     rpc.handler = (method) {
       if (method != 'dsh.web.open') return {'closed': true};
@@ -258,7 +308,7 @@ void main() {
     await remove(tester);
   });
 
-  testWidgets('a session that is gone offers no 重试 on its page', (tester) async {
+  testWidgets('a session that is gone offers no Retry on its page', (tester) async {
     await pump(tester);
     await open(tester);
     carrier.disconnect();
@@ -268,7 +318,7 @@ void main() {
     await remove(tester);
   });
 
-  testWidgets('as the home in 网页模式 the handle takes the back button\'s seat', (tester) async {
+  testWidgets('as the home in Web mode the handle takes the back button\'s seat', (tester) async {
     usePhoneView(tester);
     await tester.pumpWidget(
       testApp(
@@ -401,7 +451,7 @@ void main() {
     };
     await pump(tester);
     await open(tester);
-    expect(find.text('人太多了，请稍后重试'), findsOneWidget);
+    expect(find.text('Too many people; please try again later'), findsOneWidget);
     expect(find.textContaining(testGrant), findsNothing);
     expect(rpc.calls, ['dsh.web.open', 'dsh.web.close']);
     expect(platform.last.exchanges, isEmpty);
@@ -417,8 +467,8 @@ void main() {
     };
     await pump(tester);
     await open(tester);
-    expect(find.text('暂时无法打开，请稍后重试'), findsOneWidget);
-    expect(find.text('人太多了，请稍后重试'), findsNothing);
+    expect(find.text('Unable to open right now; please try again later'), findsOneWidget);
+    expect(find.text('Too many people; please try again later'), findsNothing);
     expect(find.textContaining(testGrant), findsNothing);
     expect(rpc.calls, ['dsh.web.open', 'dsh.web.close']);
     expect(platform.last.exchanges, isEmpty);
@@ -459,7 +509,7 @@ void main() {
         ),
       );
       await _frames(tester);
-      expect(find.text('人太多了，请稍后重试'), findsOneWidget);
+      expect(find.text('Too many people; please try again later'), findsOneWidget);
       expect(web.exchanges, hasLength(1));
       expect(rpc.calls, ['dsh.web.open', 'dsh.web.close']);
       expect(find.byKey(fakeWebViewKey), findsNothing);
@@ -524,7 +574,7 @@ void main() {
   });
 
   test('error text is actionable and never displays raw server messages', () {
-    expect(remoteWebErrorText(appL10n, 'RATE_LIMITED'), '人太多了，请稍后重试');
+    expect(remoteWebErrorText(appL10n, 'RATE_LIMITED'), 'Too many people; please try again later');
     expect(remoteWebErrorText(appL10n, 'MEMBERSHIP_REQUIRED'), appL10n.remoteWebPairingRequired);
     expect(remoteWebErrorText(appL10n, 'WEB_ENTITLEMENT_REQUIRED'), appL10n.remoteWebTryAgain);
     expect(remoteWebErrorText(appL10n, 'DSH_WEB_NOT_READY'), contains('0.6.6'));

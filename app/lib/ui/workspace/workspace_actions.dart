@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../state/connection_state.dart';
+import '../../state/deepseek_import_state.dart';
 import '../../state/sessions_state.dart';
 import '../../state/workspaces_state.dart';
 import '../common/app_dialog.dart';
@@ -19,6 +20,7 @@ import '../common/sheet_navigator.dart';
 import '../common/sheet_title_bar.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
+import 'deepseek_import_pane.dart';
 import 'directory_picker.dart';
 import 'text_prompt.dart';
 import 'workspace_format.dart';
@@ -53,7 +55,7 @@ final workspaceCountsProvider = Provider<Map<String, int>>((ref) {
   };
 });
 
-/// 「N 个对话」, or 「没有对话」.
+/// "N conversations", or "No conversations".
 String conversationCountLabel(int n) => n == 0 ? appL10n.remoteWorkspaceNoChats : appL10n.remoteWorkspaceChatCount(n);
 
 /// The per-workspace sheet. [onNewConversation] starts a conversation there
@@ -124,7 +126,7 @@ Future<void> _remove(
   }
 }
 
-/// 「重命名工作区」: the new title, or null.
+/// 'Rename workspace': the new title, or null.
 Future<String?> askWorkspaceTitle(BuildContext context, String initial) => showTextPrompt(
   context,
   title: context.l10n.remoteWorkspaceRename,
@@ -134,7 +136,7 @@ Future<String?> askWorkspaceTitle(BuildContext context, String initial) => showT
   validate: (v) => v.isEmpty ? context.l10n.remoteWorkspaceNameRequired : null,
 );
 
-/// 「移除「name」？」 — the folder and its conversations stay.
+///  "Remove "name"?"  — the folder and its conversations stay.
 Future<bool> confirmRemoveWorkspace(BuildContext context, String name) async {
   final l10n = context.l10n;
   final ok = await showAppDialog<bool>(
@@ -225,6 +227,14 @@ class _WorkspaceActions extends ConsumerWidget {
                     chevron: false,
                     onTap: onNewConversation,
                   ),
+                if (ref.watch(deepSeekImportLimitsProvider).value != null)
+                  ListPageRow(
+                    icon: AppIcons.download,
+                    title: l10n.dsImportTitle,
+                    onTap: () => SheetNavigator.of(
+                      context,
+                    ).push((_) => DeepSeekImportPane(workspaceId: workspaceId)),
+                  ),
                 ListPageRow(icon: AppIcons.rename, title: l10n.commonRename, chevron: false, onTap: onRename),
                 ListPageRow(
                   icon: pinned ? AppIcons.pinActive : AppIcons.pin,
@@ -260,7 +270,7 @@ class _WorkspaceActions extends ConsumerWidget {
   }
 }
 
-/// 「分组」: no group, the groups in use, or a new one.
+///  "Group": no group, the groups in use, or a new one.
 class _GroupPicker extends ConsumerWidget {
   const _GroupPicker({required this.workspaceId});
 
@@ -339,7 +349,7 @@ class _GroupPicker extends ConsumerWidget {
   }
 }
 
-/// 「新建分组」: the group's name, or null.
+/// "New group": the group's name, or null.
 Future<String?> askGroupName(BuildContext context) => showTextPrompt(
   context,
   title: context.l10n.remoteWorkspaceNewGroup,

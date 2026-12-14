@@ -59,19 +59,19 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
-  testWidgets('选择 picks cards instead of opening them; 删除 asks once for all of them', (tester) async {
+  testWidgets('Select picks cards instead of opening them; Delete asks once for all of them', (tester) async {
     final (tavern, _) = await _open(tester);
     await _tap(tester, find.byKey(const ValueKey('tavern-shelf-select')));
-    expect(find.text('已选 0 个'), findsOneWidget);
+    expect(find.text('0 selected'), findsOneWidget);
 
     await _tap(tester, _tile('sample-innkeeper'));
     expect(find.byType(TavernCharacterPage), findsNothing);
     await _tap(tester, _tile('sample-navigator'));
-    expect(find.text('已选 2 个'), findsOneWidget);
+    expect(find.text('2 selected'), findsOneWidget);
 
     await _tap(tester, find.byKey(const ValueKey('tavern-shelf-delete')));
-    expect(find.text('删除这 2 个角色？'), findsOneWidget);
-    await _tap(tester, find.widgetWithText(TextButton, '删除'));
+    expect(find.text('Delete these 2 characters?'), findsOneWidget);
+    await _tap(tester, find.widgetWithText(TextButton, 'Delete'));
     // Their files go after: real IO, let it finish.
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await tester.pumpAndSettle();
@@ -81,19 +81,19 @@ void main() {
     expect(find.byKey(const ValueKey('tavern-shelf-picked')), findsNothing); // out of picking
   });
 
-  testWidgets('导出 shares the picked cards together, as PNG', (tester) async {
+  testWidgets('Export shares the picked cards together, as PNG', (tester) async {
     final (_, shared) = await _open(tester);
     await _tap(tester, find.byKey(const ValueKey('tavern-shelf-select')));
     await _tap(tester, _tile('sample-innkeeper'));
     expect(find.byKey(const ValueKey('tavern-pick-sample-innkeeper')), findsOneWidget);
     await _tap(tester, find.byKey(const ValueKey('tavern-shelf-export')));
 
-    expect(shared.single.map((f) => f.$1), ['林晚.png']);
+    expect(shared.single.map((f) => f.$1), ['Lin Wan.png']);
     expect(shared.single.single.$2, isNotEmpty);
-    expect(find.text('已选 1 个'), findsOneWidget); // still picking
+    expect(find.text('1 selected'), findsOneWidget); // still picking
   });
 
-  testWidgets('nothing picked, nothing to do; 取消 goes back to opening cards', (tester) async {
+  testWidgets('nothing picked, nothing to do; Cancel goes back to opening cards', (tester) async {
     await _open(tester);
     await _tap(tester, find.byKey(const ValueKey('tavern-shelf-select')));
     expect(tester.widget<IconButton>(find.byKey(const ValueKey('tavern-shelf-delete'))).onPressed, isNull);

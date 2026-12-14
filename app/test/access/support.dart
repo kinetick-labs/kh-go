@@ -120,7 +120,7 @@ class FlakyAccessDriver extends FakeAccessDriver {
 List<Override> accessOverrides(FakeAccessDriver driver) => [accessDriverProvider.overrideWithValue(driver)];
 
 /// The local engine as the native side keeps it: a start mounts the phone's
-/// files as 访问手机文件 stood when it was asked, until the next start.
+/// files as Access phone files stood when it was asked, until the next start.
 class FakeEngine extends LocalRuntimeController {
   FakeEngine(this.phase, {this.storageMounted = false});
 
@@ -129,7 +129,7 @@ class FakeEngine extends LocalRuntimeController {
   /// What the engine starting or running now mounts.
   bool storageMounted;
 
-  /// 访问手机文件 as each start was given it, in order.
+  /// Access phone files as each start was given it, in order.
   final starts = <bool>[];
   int stops = 0;
 
@@ -150,7 +150,7 @@ class FakeEngine extends LocalRuntimeController {
   }
 }
 
-/// Settings whose 访问手机文件 is written once [hold] completes (at once
+/// Settings whose Access phone files is written once [hold] completes (at once
 /// without one).
 class StorageSettings extends FakeSettings {
   StorageSettings() : super(const AppSettings(loaded: true));

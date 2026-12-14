@@ -2,9 +2,9 @@
   "schema": 1,
   "version": "1.2.0+7",
   "tag": "v1.2.0",
-  "title": "DSH 1.2.0",
+  "title": "KH Go 1.2.0",
   "publishedAt": "2026-10-23T16:32:00Z",
-  "notes": "## 新功能\n\n- 应用内更新：设置 → 关于 → 检查更新\n- 聊天里的代码块可以横向滚动\n\n## 修复\n\n- 修复了切换对话时偶尔丢失草稿的问题",
+  "notes": "## New features\n\n- In-app updates: Settings → About → Check for updates\n- Code blocks in chat can scroll horizontally\n\n## Fixes\n\n- Fixed an occasional issue where drafts were lost when switching conversations",
   "page": "https://github.com/kinetick-labs/kh-go/releases/tag/v1.2.0",
   "assets": {
     "arm64": {

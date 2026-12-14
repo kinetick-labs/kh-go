@@ -112,19 +112,19 @@ test('read-only sessions get read-only views; user-granted roots and other direc
   const plugin = f.router.spawnPlugin({ argv: ['python3', '-c', 'print(3)'], cwd: f.outside, graceMs: 1000,
     stdio: { stdin: 'ignore', stdout: { maxBytes: 4096 }, stderr: { maxBytes: 4096 } } });
   assert.deepEqual(await plugin.done, { exitCode: 126, signal: null });
-  assert.match(plugin.collected.stderr.snapshot().bytes.toString(), /ERR_OHOS_LINUX_WORKSPACE_UNAVAILABLE: .*不在 App 交给 Linux 环境的工作区内/);
+  assert.match(plugin.collected.stderr.snapshot().bytes.toString(), /ERR_OHOS_LINUX_WORKSPACE_UNAVAILABLE: .*not in the workspace provided to the Linux environment by the App/);
   assert.equal(f.starts.length, 1);
 });
 
 test('with Linux off a command ends with 127 and says where to turn it on; nothing starts', async t => {
   const f = await fixture(t, { enable: false });
   const result = await f.bash('python3 -c "print(1)"; echo "status=$?"');
-  assert.match(result.stderr, /^ERR_OHOS_LINUX_DISABLED: Linux 环境未开启：请在 设置 · 能力 · Linux 环境 中打开后重试。\n$/);
+  assert.match(result.stderr, /^ERR_OHOS_LINUX_DISABLED: Linux environment is not enabled: please turn it on in Settings · Capabilities · Linux Environment and try again.\n$/);
   assert.equal(result.stdout, 'status=127\n');
   const last = await f.bash('gh --version');
   assert.equal(last.exitCode, 127);
   assert.match(last.stderr, /^ERR_OHOS_LINUX_DISABLED: [^\n]+\n$/);
-  await assert.rejects(f.router.resolveExecutable('gh'), /Linux 环境未开启/);
+  await assert.rejects(f.router.resolveExecutable('gh'), /Linux environment not enabled/);
   assert.equal(f.control.status().ownerRetained, false);
   assert.equal(f.starts.length, 0);
 });
@@ -151,7 +151,7 @@ test('the single guest lane: a long-lived plugin server makes a later command fa
   server.stdout.resume(); server.stderr.resume();
   await server.started;
   const busy = await f.bash('gh --version');
-  assert.match(busy.stderr, /ERR_OHOS_LINUX_BUSY: .*python3 占用/);
+  assert.match(busy.stderr, /ERR_OHOS_LINUX_BUSY: .*python3 in use/);
   assert.equal(f.starts.length, 1);
   assert.throws(() => f.command('runPrivateGuest', { requestId: f.control.status().nextRequestId, argv: ['true'], cwd: '/workspace' }), { code: 'ERR_OHOS_LINUX_BUSY' });
   server.terminate();
@@ -210,4 +210,64 @@ test('an unconfirmed guest exit is never reported as exited, and its output erro
   await assert.rejects(backend.dispose(), { code: 'ERR_OHOS_LINUX_QUARANTINED' });
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(unhandled, []);
+});
+
+
+test('routed environment keeps explicit deletions and guest path defaults', async t => {
+  const f = await fixture(t);
+  const observed = [];
+  for (const [label, env] of [
+    ['absent', {}],
+    ['explicit', { LANG: 'C', PATH: '/host/path-must-not-pass', HOME: '/host/home-must-not-pass' }],
+    ['deleted', { LANG: undefined, PATH: undefined, HOME: undefined }],
+  ]) {
+    const argv = f.router.prepare(['python3', '-c', 'import os; print(os.environ.get("LANG"))'],
+      { mode: 'read-only', workspaceRoot: f.work });
+    const handle = f.router.spawn({ argv, cwd: f.work, env, graceMs: 1000,
+      stdio: { stdin: 'ignore', stdout: { maxBytes: 1024 }, stderr: { maxBytes: 1024 } } });
+    const outcome = await handle.done;
+    const start = f.starts.at(-1);
+    observed.push({ label, inputHasLANG: Object.hasOwn(env, 'LANG'),
+      sentHasLANG: Object.hasOwn(start.env, 'LANG'), env: start.env, outcome });
+  }
+  t.diagnostic(JSON.stringify({ scope: 'production router/control/runtime on real TCP; guest and native are protocol fixtures, Python was not executed',
+    observed, live: f.router.live.size, admission: f.control.status().admission }));
+  assert.equal(observed[0].env.LANG, 'C.UTF-8');
+  assert.equal(observed[1].env.LANG, 'C');
+  for (const entry of observed) {
+    assert.equal(entry.env.HOME, '/workspace');
+    assert.equal(entry.env.PATH, '/workspace/.local/bin:/usr/local/bin:/usr/bin:/bin');
+  }
+  assert.equal(observed[2].sentHasLANG, false, 'undefined removes the ordinary guest default');
+  assert.equal(f.router.live.size, 0);
+  assert.equal(f.control.status().admission, true);
+});
+
+test('routed pip bootstrap preserves explicit program paths', async t => {
+  const f = await fixture(t);
+  const requests = [
+    ['pip', '--version'],
+    ['python', '-m', 'pip', '--version'],
+    ['python3', '-m', 'pip', '--version'],
+    ['/workspace/.venv/bin/python3', '-m', 'pip', '--version'],
+    ['/workspace/.venv/bin/pip', '--version'],
+  ];
+  const observed = [];
+  for (const input of requests) {
+    const argv = f.router.prepare(input, { mode: 'read-only', workspaceRoot: f.work });
+    const handle = f.router.spawn({ argv, cwd: f.work, env: {}, graceMs: 1000,
+      stdio: { stdin: 'ignore', stdout: { maxBytes: 1024 }, stderr: { maxBytes: 1024 } } });
+    const outcome = await handle.done;
+    observed.push({ input, sent: f.starts.at(-1).argv, outcome });
+  }
+  t.diagnostic(JSON.stringify({ scope: 'production router/control/runtime and actual TCP start.argv; guest/native are protocol fixtures; programs were not executed',
+    observed, live: f.router.live.size, admission: f.control.status().admission }));
+  for (const entry of observed.slice(0, 3)) {
+    assert.equal(entry.sent[0], 'python3'); assert.equal(entry.sent[1], '-c');
+    assert.match(entry.sent[2], /ensurepip/); assert.deepEqual(entry.sent.slice(3), ['--version']);
+  }
+  assert.equal(observed[3].sent[0], requests[3][0], 'the explicit Python interpreter must remain selected');
+  assert.deepEqual(observed[3].sent.slice(1), observed[2].sent.slice(1), 'only interpreter identity differs from bare bootstrap');
+  assert.deepEqual(observed[4].sent, requests[4], 'an explicit pip path is the requested program, not the bare pip alias');
+  assert.equal(f.router.live.size, 0); assert.equal(f.control.status().admission, true);
 });

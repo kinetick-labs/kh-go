@@ -86,7 +86,7 @@ void main() {
     expect(b.right, lessThanOrEqualTo(22 + 0.05));
     expect(b.bottom, lessThanOrEqualTo(22 + 0.05));
     expect(b.left, closeTo(24 - b.right, 0.1));
-    // Same outline as the 新对话 shortcut.
+    // Same outline as the New Chat shortcut.
     expect(glyph.pathData, VectorGlyph.load('ic_shortcut_new_chat_glyph').pathData);
   });
 
@@ -101,7 +101,7 @@ void main() {
 
     String attr(String block, String name) => RegExp('android:$name="([^"]+)"').firstMatch(block)!.group(1)!;
 
-    test('新对话 then 语音输入, with their labels and icons', () {
+    test('New chat then voice input, with their labels and icons', () {
       expect(shortcuts.map((s) => attr(s, 'shortcutId')), ['new_chat', 'voice_input']);
       final labels = {
         for (final m in RegExp(r'<string name="([^"]+)">([^<]+)</string>').allMatches(strings))
@@ -109,13 +109,13 @@ void main() {
       };
       expect(
         [for (final s in shortcuts) labels[attr(s, 'shortcutShortLabel').replaceFirst('@string/', '')]],
-        ['新对话', '语音输入'],
+        ['New chat', 'Voice input'],
       );
       for (final s in shortcuts) {
         final icon = attr(s, 'icon').replaceFirst('@drawable/', '');
         expect(File('$resDir/drawable/$icon.xml').existsSync(), isTrue, reason: icon);
       }
-      expect(labels['tile_new_chat'], '新对话');
+      expect(labels['tile_new_chat'], 'New chat');
       // English is the default resource set (values/), Chinese values-zh/.
       expect(readRes('values/entry_strings.xml'), contains('<string name="shortcut_new_chat">New chat</string>'));
     });

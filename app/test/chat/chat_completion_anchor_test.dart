@@ -54,7 +54,7 @@ void main() {
       await tester.showKeyboard(editor);
       tester.view.viewInsets = const FakeViewPadding(bottom: 600);
       const editing = TextEditingValue(
-        text: '正在输入下一条消息',
+        text: 'Typing the next message',
         selection: TextSelection.collapsed(offset: 7),
         composing: TextRange(start: 3, end: 7),
       );

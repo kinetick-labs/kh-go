@@ -45,7 +45,7 @@ import kotlin.math.sin
 
 /** What the capsule and its card show; ControlOverlay builds it from the task and the line. */
 internal data class CapsuleState(
-    /** The header's line: what DSH does now, or 已暂停 / 等你确认 / 已停止. */
+    /** The header's line: what KH Go does now, or 已暂停 / 等你确认 / 已停止. */
     val line: String,
     val look: MarkLook,
     val paused: Boolean,
@@ -64,17 +64,17 @@ internal data class CapsuleState(
     val sub: String? = null,
     /** When the task started (uptime ms), for the time on the second line; null: no time. */
     val startedAt: Long? = null,
-    /** The app DSH works in, in the mark's place; null: the mark. */
+    /** The app KH Go works in, in the mark's place; null: the mark. */
     val icon: android.graphics.drawable.Drawable? = null,
-    /** What DSH thinks now: its latest words in the chat (the card shows the tail); null: nothing yet. */
+    /** What KH Go thinks now: its latest words in the chat (the card shows the tail); null: nothing yet. */
     val thought: String? = null,
 )
 
 /**
  * The control's open window (TYPE_ACCESSIBILITY_OVERLAY): one dark island surface that is a capsule
- * — the default: the app DSH works in, what it does now over 「微信 · 第 6 步 · 0:42」, 暂停 (held a
+ * — the default: the app KH Go works in, what it does now over 「微信 · 第 6 步 · 0:42」, 暂停 (held a
  * second: 停止) and 回到 KH Go — or the card that grows out of it, and shrinks to a circle when it
- * folds into the ball. While DSH works a beam runs round its edge. The card is for watching DSH
+ * folds into the ball. While KH Go works a beam runs round its edge. The card is for watching KH Go
  * work: what it thinks (its own words from the chat) and the steps it took, on a timeline that
  * runs out from the app's icon, each new step sliding in with its node popping; then 插话 and
  * 收成小球 / 停止. The surface is one view drawing one rounded rect that the morphs animate
@@ -102,7 +102,7 @@ internal class OverlayCapsule(
         val unlocksDescription: String, val review: String,
         val foldRow: String, val holdHint: String, val separator: String,
         val moveLeft: String, val moveCentre: String, val moveRight: String,
-        /** The screen reader's name for the thought row: 「DSH 的想法」. */
+        /** The screen reader's name for the thought row: 「KH Go 的想法」. */
         val thought: String,
     )
 
@@ -281,7 +281,7 @@ internal class OverlayCapsule(
     }
 
     /**
-     * What DSH thinks now — its own words in the chat, the tail that fits [THOUGHT_LINES] lines —
+     * What KH Go thinks now — its own words in the chat, the tail that fits [THOUGHT_LINES] lines —
      * next to the line, a sparkle for its node on the timeline.
      */
     private val thought = TextView(ctx).apply {
@@ -425,7 +425,7 @@ internal class OverlayCapsule(
 
     /**
      * The card's second layer, on the header's far side ([arrange]): out from the line, 免确认,
-     * what DSH thinks, its steps (newest first), the lifted limits, 插话 and 收成小球 / 停止 — in
+     * what KH Go thinks, its steps (newest first), the lifted limits, 插话 and 收成小球 / 停止 — in
      * that order down from an island at the top, mirrored up from a capsule lower down, so what
      * belongs to the line stays next to it. Under the rows, the timeline ([drawTimeline]).
      */
@@ -505,7 +505,7 @@ internal class OverlayCapsule(
     /**
      * The timeline in the mark's column, out from under the app's icon: the thought's sparkle, then
      * a dot per step — the newest in the accent, popping in when it arrives, the rest faint — joined
-     * by a hairline broken round each node. While DSH works, a small light runs now and then from
+     * by a hairline broken round each node. While KH Go works, a small light runs now and then from
      * the oldest step back to the line: the work flows toward now.
      */
     private fun drawTimeline(canvas: Canvas, v: View) {
@@ -589,7 +589,7 @@ internal class OverlayCapsule(
         },
     )
 
-    /** The light runs while DSH works and the card shows (never with 移除动画). */
+    /** The light runs while KH Go works and the card shows (never with 移除动画). */
     private fun syncFlow() {
         val want = state?.look == MarkLook.RUNNING && layer.visibility == View.VISIBLE && body.isShown &&
             body.isAttachedToWindow && OverlayMotion.on()
@@ -658,7 +658,7 @@ internal class OverlayCapsule(
     private var shownSteps: List<String> = emptyList()
 
     /**
-     * What DSH thinks: a longer version of the same words (they stream in) changes in place; other
+     * What KH Go thinks: a longer version of the same words (they stream in) changes in place; other
      * words cross-fade. Only the tail that fits shows, after an ellipsis: the newest words matter.
      */
     private fun setThought(raw: String?, animated: Boolean) {
@@ -1344,7 +1344,7 @@ internal class OverlaySurface(context: Context, private val c: OverlayPalette, p
     private val painter = SurfacePainter(context)
     private val radius = context.dpf(CapsuleMetrics.RADIUS_DP.toFloat())
 
-    /** The beam round the edge while DSH works. */
+    /** The beam round the edge while KH Go works. */
     val beam = IslandBeam(this)
     private val headerH = context.dp(CapsuleMetrics.HEIGHT_DP)
 

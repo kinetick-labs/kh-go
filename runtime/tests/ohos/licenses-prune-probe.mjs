@@ -38,10 +38,10 @@ try {
   check('shell-pipeline', await run(['bash', '-c', "printf 'b\\na\\n' | sort | head -n 1"]), { exitCode: 0, stdout: 'a\n' });
   check('shell-files', await run(['bash', '-c', "printf 'hello\\n' > a.txt; cp a.txt b.txt; mv b.txt c.txt; cat c.txt; rm a.txt c.txt"]), { exitCode: 0, stdout: 'hello\n' });
   check('shell-loop', await run(['bash', '-c', 'for x in 1 2 3; do printf "$x"; done']), { exitCode: 0, stdout: '123' });
-  await writeFile(join(work, '中文.txt'), '中文 foo\n');
-  const grep = await run(['rg', '--json', '--regexp=\\b中文\\b', '--glob=*.txt']);
+  await writeFile(join(work, 'Chinese.txt'), 'Chinese foo\n');
+  const grep = await run(['rg', '--json', '--regexp=\\bChinese\\b', '--glob=*.txt']);
   check('unicode-json-rg', grep, { exitCode: 0 });
-  assert.equal(JSON.parse(grep.stdout).data.submatches[0].match.text, '中文');
+  assert.equal(JSON.parse(grep.stdout).data.submatches[0].match.text, 'Chinese');
   for (const name of ['python3', 'sqlite3', 'node']) check(name + '-unavailable', await run([name, '--version']), { exitCode: 127 });
   const git = (await import(pathToFileURL(require.resolve('isomorphic-git')))).default;
   const repo = join(work, 'repo'); await mkdir(repo);

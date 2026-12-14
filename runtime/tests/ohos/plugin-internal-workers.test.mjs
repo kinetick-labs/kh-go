@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { getEnvironmentData, Worker } from 'node:worker_threads';
 import { VirtualSubprocessRuntime } from '../../ohos/process/runtime.mjs';
 
-// This is an actual DSH registration and actual Worker test. The native addon
+// This is an actual KH Go registration and actual Worker test. The native addon
 // and strict simulation are supplied by the caller's existing fixture, never
 // copied into an internal command's environment by this test.
 const registrationKey = '@deepseek-ai/dsh-app-boot/profile-resolution';
@@ -17,7 +17,7 @@ const [{ Context }, { PluginPackages, createRuntimeResolution, loadProfile }, { 
   load('cordis'), load('dsh-app-boot'), load('dsh-subprocess'),
 ]);
 
-test('DSH profile registration does not enter internal command Worker subtrees', { timeout: 90000 }, async t => {
+test('KH Go profile registration does not enter internal command Worker subtrees', { timeout: 90000 }, async t => {
   assert.equal(process.platform, 'openharmony', 'exercise the OH product branch');
   assert.equal(globalThis[Symbol.for('dsh.go.ohos.sim')], true, 'explicit host fixture only');
   assert.equal(getEnvironmentData(registrationKey), undefined);
@@ -31,7 +31,7 @@ test('DSH profile registration does not enter internal command Worker subtrees',
   await writeFile(join(profile, 'package.json'), JSON.stringify({
     name: 'internal-worker-boundary', private: true, dependencies: {}, dsh: { profile: { bundles: [] } },
   }));
-  await writeFile(join(workspace, 'input.txt'), '真实中文命中\n');
+  await writeFile(join(workspace, 'input.txt'), 'Real Chinese match\n');
   const runtime = new VirtualSubprocessRuntime({ workspaceRoots: [workspace], temporaryRoot });
   let ctx;
   async function run(argv, env = {}) {
@@ -49,7 +49,7 @@ test('DSH profile registration does not enter internal command Worker subtrees',
     cwd: process.cwd(), bytes: require('node:fs').readFileSync('./input.txt', 'utf8')
   })`;
   const expectedNode = { registered: false, privatePaths: true, native: null, addons: null,
-    cwd: workspace, bytes: '真实中文命中\n' };
+    cwd: workspace, bytes: 'Real Chinese match\n' };
   const shellQuote = value => "'" + value.replaceAll("'", "'\\''") + "'";
   try {
     await t.test('unregistered shell control keeps the original environment scrub', async () => {
@@ -71,9 +71,9 @@ test('DSH profile registration does not enter internal command Worker subtrees',
       assert.equal(result.stdout, 'ok||');
     });
     await t.test('registered rg executes the real search provider', async () => {
-      const result = await run(['rg', '真实中文', 'input.txt']);
+      const result = await run(['rg', 'Real Chinese', 'input.txt']);
       assert.equal(result.exitCode, 0, result.stderr);
-      assert.match(result.stdout, /真实中文命中/);
+      assert.match(result.stdout, /real Chinese match/);
     });
     await t.test('direct Node keeps private cwd and fs without profile or addon inputs', async () => {
       const result = await run(['node', '-p', inspect]);
@@ -93,7 +93,7 @@ test('DSH profile registration does not enter internal command Worker subtrees',
         import { readFileSync } from 'node:fs';
         import value from './relative.mjs';
         assert.equal(value, 'relative-ok');
-        assert.equal(readFileSync('./input.txt', 'utf8'), '真实中文命中\\n');
+        assert.equal(readFileSync('./input.txt', 'utf8'), 'Real Chinese match\\n');
         assert.throws(() => spawn('node', ['-e', '']), { code: 'ERR_OHOS_CHILD_PROCESS_UNAVAILABLE' });
         assert.throws(() => readFileSync('../outside.txt'), error => error.code === 'EACCES' && /OHOS_SANDBOX_DENIED/.test(error.message));
         console.log('internal-esm-guard-ok');
@@ -104,7 +104,7 @@ test('DSH profile registration does not enter internal command Worker subtrees',
         assert.equal(result.stdout, 'internal-esm-guard-ok\n');
       }
     });
-    await t.test('a Node script ordinary descendant inherits no DSH profile registration', async () => {
+    await t.test('a Node script ordinary descendant inherits no KH Go profile registration', async () => {
       await writeFile(join(workspace, 'descendant.mjs'), `
         import { parentPort, getEnvironmentData } from 'node:worker_threads';
         parentPort.postMessage({ registered: getEnvironmentData(${JSON.stringify(registrationKey)}) !== undefined,

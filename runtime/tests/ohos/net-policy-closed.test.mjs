@@ -12,7 +12,7 @@ let factories = 0;
 const originalFactory = network.createDispatcher;
 network.createDispatcher = (...args) => { factories++; return originalFactory(...args); };
 
-for (const style of ['legacy', 'v8']) test(`real DSH closed policy reports one ${style} handler error and opens no transport`, async () => {
+for (const style of ['legacy', 'v8']) test(`real KH Go closed policy reports one ${style} handler error and opens no transport`, async () => {
   const dispose = await installProxyFromEnvironment(new Map(), () => {}), dispatcher = api.getGlobalDispatcher();
   try {
     await dispatcher.close();

@@ -1,11 +1,12 @@
 // Tool-group summaries, per-turn change detection and their place in the
-// chat rows, over captured DSH frames (packages/dsh_client/test/fixtures)
+// chat rows, over captured KH Go frames (packages/dsh_client/test/fixtures)
 // and a synthetic file-editing session in the same wire shape
 // (test/chat/fixtures/follow_file_changes.jsonl).
 
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/state/chat_state.dart';
 import 'package:dsh_app/ui/chat/chat_rows.dart';
 import 'package:dsh_app/ui/chat/render/diff_view.dart';
@@ -84,7 +85,31 @@ void main() {
     forgetToolSummaries({a.callId, b.callId});
   });
 
-  group('captured DSH turns', () {
+  test('long sessions (>200 turns, >600 tools) reuse cached turn changes without LRU thrashing', () {
+    addTearDown(() => AppLocale.use(AppLocale.en));
+    final turns = [
+      for (var t = 0; t < 240; t++)
+        [
+          for (var k = 0; k < 3; k++)
+            tool('long-$t-$k', 'edit', {
+              'file_path': '/root/workspace/f_${t}_$k.dart',
+              'old_string': 'a\nb',
+              'new_string': 'a\nc$t',
+            }),
+        ],
+    ];
+    final firstPass = [for (final turn in turns) fileChangesOf(turn)];
+    // Every turn (including turn 0 evicted from the 200-turn global LRU) hits the per-item cache.
+    for (var t = 0; t < turns.length; t++) {
+      expect(fileChangesOf(turns[t]), same(firstPass[t]), reason: 'turn $t');
+    }
+    // Switching language invalidates the per-item cache cleanly.
+    AppLocale.use(AppLocale.en);
+    expect(fileChangesOf(turns.first), isNot(same(firstPass.first)));
+    forgetToolSummaries({for (final turn in turns) for (final item in turn) item.callId});
+  });
+
+  group('captured KH Go turns', () {
     test('approval turn: one command, no file changes', () {
       final t = _load('$_clientFixtures/follow_approval_with_resync.jsonl');
       final tools = _tools(t);
@@ -92,7 +117,7 @@ void main() {
       final summary = summarizeTools(tools);
       expect(summary.commands, 1);
       expect(summary.failed, 0);
-      expect(summary.label, '执行 1 条命令');
+      expect(summary.label, 'Run 1 command');
       expect(fileChangesOf(tools), isEmpty);
       expect(turnChanges(t.items), isEmpty);
     });
@@ -101,7 +126,7 @@ void main() {
       final t = _load('$_clientFixtures/follow_reply_ok.jsonl');
       expect(_tools(t), isEmpty);
       expect(turnChanges(t.items), isEmpty);
-      expect(summarizeTools(const []).label, '使用了 0 个工具');
+      expect(summarizeTools(const []).label, 'Used 0 tools');
     });
   });
 
@@ -117,7 +142,7 @@ void main() {
       expect(summary.editedFiles, 2, reason: 'two edits of one file + README');
       expect(summary.readFiles, 1);
       expect(summary.searches, 1);
-      expect(summary.label, '执行 1 条命令 · 改了 2 个文件 · 读了 1 个文件 · 搜索 1 次');
+      expect(summary.label, 'Ran 1 command · Changed 2 files · Read 1 file · Searched 1 time');
     });
 
     test('changes per turn: create, merged edits, update; failures skipped', () {
@@ -215,7 +240,7 @@ void main() {
   });
 
   group('edge cases', () {
-    test('整文件新增保留 CRLF、末尾空行和重复读取的行文本', () {
+    test('Whole-file additions preserve CRLF, trailing blank lines, and repeatedly read line text', () {
       final write = tool(
         'whole-write-eol',
         'write',
@@ -230,7 +255,7 @@ void main() {
       expect(file.patch, patch);
       expect(file.patch, patch);
 
-      // 再算一遍时正文已不在摘要缓存的视图里,要从原始参数取回,后面的修改照样对位。
+      // On recalculation, the body is no longer in the summary cache's view; retrieve it from the raw parameters, and later edits still line up.
       final edit = tool('whole-write-edit', 'edit', {'file_path': 'f', 'old_string': 'b', 'new_string': 'c'});
       expect(sessionChangesOf([write, edit]).single.patch, '$patch@@ -3,1 +3,1 @@\n-b\n+c\n');
     });
@@ -249,7 +274,7 @@ void main() {
       final summary = summarizeTools(tools);
       expect(summary.editedFiles, 1, reason: 'only the one still streaming');
       expect(summary.failed, 1);
-      expect(summary.label, '改了 1 个文件');
+      expect(summary.label, 'Changed 1 file');
     });
 
     test('str_replace_editor: view reads, create and insert change', () {
@@ -286,7 +311,7 @@ void main() {
       final summary = summarizeTools(tools);
       expect(summary.commands, 1);
       expect(summary.failed, 0);
-      expect(summary.label, '执行 1 条命令 · 搜索 1 次 · 联网 1 次 · 更新了待办 · 其他工具 1 次');
+      expect(summary.label, 'Ran 1 command · searched 1 time · went online 1 time · updated todos · other tools 1 time');
     });
   });
 }

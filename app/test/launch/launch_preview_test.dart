@@ -1,4 +1,4 @@
-// 设置里的开屏预览：自定义画面播完前按返回，它的播放器随页面一起释放。
+// Launch preview in Settings: if Back is pressed before the custom screen finishes playing, its player is released along with the page.
 
 import 'dart:async';
 

@@ -6,8 +6,8 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-test('客户端合包直接编码各段并复用首次响应，不再编码完整中间字符串', {
-  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的引擎',
+test('Client packet assembly directly encodes each segment and reuses the first response, no longer encoding the full intermediate string', {
+  skip: !prefix && 'Please set DSH_PREFIX to point to the prepared engine',
 }, async t => {
   const packages = join(resolve(prefix), 'node_modules/@deepseek-ai');
   const load = name => import(pathToFileURL(join(packages, name, 'lib/index.js')));
@@ -18,7 +18,7 @@ test('客户端合包直接编码各段并复用首次响应，不再编码完�
     try { await ctx.fiber.dispose(); }
     finally { await rm(root, { recursive: true, force: true }); }
   });
-  const scripts = ['globalThis.first = "鲸鱼😀";\n', 'globalThis.second = "二";\n'];
+  const scripts = ['globalThis.first = "whale😀";\n', 'globalThis.second = "two";\n'];
   const entries = [];
   for (const [index, script] of scripts.entries()) {
     const name = `combo-fixture-${index}`;
@@ -29,7 +29,7 @@ test('客户端合包直接编码各段并复用首次响应，不再编码完�
     }));
     const client = join(dir, 'client.js');
     await writeFile(client, script + '//# sourceMappingURL=discarded.map\n');
-    entries.push({ options: { name: pathToFileURL(client).href }, fiber: {},
+    entries.push({ options: { name: pathToFileURL(client).href }, fiber: { ctx },
       parent: { tree: { ctx: { baseUrl: pathToFileURL(root + '/').href } } } });
   }
   ctx.provide('loader', { entries: () => entries });
@@ -58,5 +58,6 @@ test('客户端合包直接编码各段并复用首次响应，不再编码完�
   const first = await read();
   assert.deepEqual(first, bytes);
   assert.equal(await read(), first);
+  t.diagnostic(JSON.stringify({ joinedEncodings, scriptBytes: bytes.length, sharedResponseBuffer: true }));
   assert.equal(joinedEncodings, 0);
 });

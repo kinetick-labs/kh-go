@@ -21,30 +21,30 @@ export 'orb_presets.dart' show OrbSize, OrbState;
 /// the web build freezes at the same raw engine time.
 const _stillT = 0.6;
 
-/// 点的深浅按哪种底色画。
+/// Which background color determines the dot's shade.
 enum OrbTheme {
-  /// 跟 [Theme.of] 的明暗走。光球放在和主题明暗相反的卡片上时(浅色 App 里的深色面板),
-  /// 要钉成 [dark] 或 [light]。
+  /// follows the light/dark mode of [Theme.of]. When the orb is placed on a card whose lightness is opposite the theme's (a dark panel in a light app),
+  /// Pin to [dark] or [light].
   auto,
 
-  /// 深色底:近处的点亮。
+  /// Dark background: nearby dots are light.
   dark,
 
-  /// 浅色底:近处的点深。
+  /// Light background: nearby dots are dark.
   light,
 }
 
-/// 光球的墨色。近处的点就是这个颜色;越远,在深色底上越暗,在浅色底上越淡,
-/// 所以换了颜色立体感也不变(作者的着色规则)。
+/// Ink color of the orb. Nearby dots are this color; the farther away, the darker on a dark background and the paler on a light background,
+/// So the 3D feel stays the same even when colors change (the author's shading rules).
 @immutable
 final class OrbInk {
-  /// 跟主题色走(默认):主色的色相,饱和度压低,深浅跟着底色,只透出一点颜色。
+  /// Follow theme color (default): the primary hue with reduced saturation; lightness follows the background, letting only a little color through.
   const OrbInk.theme() : color = null, _mono = false;
 
-  /// 作者原版的灰阶墨:深色底上是白,浅色底上是黑。
+  /// The author's original grayscale ink: white on dark backgrounds, black on light backgrounds.
   const OrbInk.mono() : color = null, _mono = true;
 
-  /// 指定墨色(作者的 `color` 属性)。
+  /// Specify ink color (the author's `color` property).
   const OrbInk.tint(Color this.color) : _mono = false;
 
   final Color? color;
@@ -68,15 +68,15 @@ final class OrbInk {
   int get hashCode => Object.hash(color, _mono);
 }
 
-/// 点阵小光球:表示 AI 正在做什么的加载指示。九种状态([OrbState])各是作者手调的一套动画,
-/// 两档尺寸([OrbSize])各有自己的点数、点大小和速度。
+/// Dot-matrix orb: a loading indicator showing what the AI is doing. Each of the nine states ([OrbState]) is a hand-tuned animation set,
+/// The two sizes ([OrbSize]) each have their own dot count, dot size, and speed.
 ///
-/// 用法(作者的规矩):放在一行说明文字旁边(「正在搜索…」),或者没地方放字时单独放;
-/// 2 秒以内的等待不要用,一闪而过像故障;有确定进度的(上传、已知步数)用进度条。
-/// 一屏不要同时放几十个。
+/// Usage (the author's rule): place next to a line of explanatory text ( "Searching..."), or on its own when there is no room for text;
+/// Don't use it for waits under 2 seconds; a flash looks like a glitch. For determinate progress (uploads, known step counts), use a progress bar.
+/// Do not put dozens on one screen at once.
 ///
-/// 不可见时不耗电:动画跟着 [TickerMode] 停(切走的页面、收起的标签页);系统要求减少
-/// 动画时只画一帧静止画面。所有光球读同一个帧时钟,同屏的几个步调一致。
+/// Uses no power when invisible: animations stop with [TickerMode] (pages switched away, collapsed tabs); when the system requests reduced
+/// During animation, only one still frame is drawn. All orbs read the same frame clock, so several on screen stay in sync.
 class ThinkingOrb extends StatefulWidget {
   const ThinkingOrb({
     super.key,
@@ -90,29 +90,29 @@ class ThinkingOrb extends StatefulWidget {
     this.semanticLabel,
   });
 
-  /// 播哪段动画。
+  /// Which animation to play.
   final OrbState state;
 
-  /// 调好的尺寸档:64 用在头像位置,20 跟一行字并排。
+  /// The tuned size tiers: 64 for avatar spots, 20 alongside a line of text.
   final OrbSize size;
 
-  /// 点按深色底还是浅色底画。
+  /// Whether to draw on a dark or light background.
   final OrbTheme theme;
 
-  /// 墨色,默认跟主题色。
+  /// Ink color; defaults to the theme color.
   final OrbInk ink;
 
-  /// 在作者调好的速度上再乘的倍数。
+  /// Multiplier applied on top of the author-tuned speed.
   final double speed;
 
-  /// 停在当前这一帧。
+  /// Stop at the current frame.
   final bool paused;
 
-  /// 实际占多大(逻辑像素)。几何仍按 [size] 那一档,只是整体缩放后画,依然清晰;
-  /// 作者自己的例子把 64 档放进 56 的胶囊。和档位差得太多,点会显得过粗或过碎。
+  /// How much space it actually takes (logical pixels). Geometry still uses the [size] tier, just drawn after overall scaling, and still sharp;
+  /// The author's own example puts 64 steps into a 56 capsule. If it differs too much from the step count, dots look too coarse or too fragmented.
   final double? displaySize;
 
-  /// 读屏文字。旁边已经有说明文字时留空,光球不进语义树。
+  /// Screen-reader text. Leave empty when explanatory text is already nearby; the orb does not enter the semantics tree.
   final String? semanticLabel;
 
   @override
@@ -194,8 +194,8 @@ class _ThinkingOrbState extends State<ThinkingOrb> with SingleTickerProviderStat
   }
 }
 
-/// 把下面所有 [ThinkingOrb] 定在引擎时间 [t] 秒(原样,不乘速度),不再走动。给截图和
-/// 测试用(一直在动的光球会让 `pumpAndSettle` 等不完);作者 SwiftUI 版的 `orbFrozenTime`。
+/// Freezes every [ThinkingOrb] below at engine time [t] seconds (verbatim, no speed multiplier), and they stop moving. For screenshots and
+/// For testing (a constantly moving orb makes `pumpAndSettle` wait forever); the author's SwiftUI version's `orbFrozenTime`.
 class OrbFrozenTime extends InheritedWidget {
   const OrbFrozenTime({super.key, required this.t, required super.child});
 

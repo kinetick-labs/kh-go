@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
+package io.github.; the screen changed noticeably since the last observation (does not mean the action succeeded)change since the last observation (does not mean the action failed; do not retry based on this)the last observation (does not mean the action failed; do not retry based on this)ound
 
 import io.github.ccch1mneyyy.dsh_app.phone.SensitiveWords
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ImageObservation

@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_fonts.dart';
 
-/// The preview, answering 测一下 with [answer] when given, or failing.
+/// The preview, answering Test with [answer] when given, or failing.
 class _Traced extends PreviewTavern {
   _Traced({this.answer, this.fail = false}) : super(tick: Duration.zero);
 
@@ -32,7 +32,7 @@ class _Traced extends PreviewTavern {
   }
 }
 
-/// 世界书 of the sample innkeeper, then 测一下.
+/// Worldbook of the sample innkeeper, then Test.
 Future<void> _open(WidgetTester tester, PreviewTavern tavern) async {
   SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = const Size(390, 844) * 2;
@@ -67,13 +67,13 @@ Finder _hit(String uid) => find.byKey(ValueKey('tavern-lore-hit-$uid'));
 void main() {
   testWidgets('a line brings in its keyed entry, the always-on one too, highest order first', (tester) async {
     await _open(tester, _Traced());
-    await _try(tester, '我想去地下室看看');
+    await _try(tester, 'I want to go look at the basement');
 
-    expect(find.text('会带进提示词的（2）'), findsOneWidget);
-    expect(find.descendant(of: _hit('0'), matching: find.text('地下室')), findsOneWidget);
-    expect(find.descendant(of: _hit('0'), matching: find.text('关键词「地下室」 · 角色设定前 · 顺序 100')), findsOneWidget);
-    expect(find.descendant(of: _hit('0'), matching: find.text('旅店地下室名义上是酒窖，钥匙只有林晚有。')), findsOneWidget);
-    expect(find.descendant(of: _hit('1'), matching: find.text('常驻 · 角色设定前 · 顺序 90')), findsOneWidget);
+    expect(find.text('Will be included in the prompt (2)'), findsOneWidget);
+    expect(find.descendant(of: _hit('0'), matching: find.text('Basement')), findsOneWidget);
+    expect(find.descendant(of: _hit('0'), matching: find.text('Keyword ’basement’ · Before character definition · order 100')), findsOneWidget);
+    expect(find.descendant(of: _hit('0'), matching: find.text('The inn’s basement is nominally a wine cellar; only Lin Wan has the key.')), findsOneWidget);
+    expect(find.descendant(of: _hit('1'), matching: find.text('Constant · Before character definition · order 90')), findsOneWidget);
     expect(tester.getTopLeft(_hit('0')).dy, lessThan(tester.getTopLeft(_hit('1')).dy));
   });
 
@@ -81,9 +81,9 @@ void main() {
     final tavern = _Traced();
     await tavern.updateCharacterBookEntry('sample-innkeeper', 1, {'enabled': false});
     await _open(tester, tavern);
-    await _try(tester, '今天天气不错');
+    await _try(tester, 'The weather is nice today');
     expect(find.byKey(const ValueKey('tavern-lore-test-none')), findsOneWidget);
-    expect(find.text('这句话不会带出任何条目。'), findsOneWidget);
+    expect(find.text('This sentence will not bring out any entries.'), findsOneWidget);
   });
 
   testWidgets('the engine’s reasons and positions read in words; over budget says so', (tester) async {
@@ -96,12 +96,12 @@ void main() {
             {
               'uid': '0',
               'reason': 'keywords',
-              'primaryKey': '酒窖',
-              'secondaryMatches': ['钥匙'],
+              'primaryKey': 'Wine cellar',
+              'secondaryMatches': ['Key'],
               'position': 4,
               'depth': 2,
               'order': 100,
-              'content': '展开后的内容',
+              'content': 'Expanded content',
             },
             {'uid': '9', 'reason': 'sticky', 'position': 2, 'order': 5, 'content': '别的书来的\n第二行'},
             {'uid': '1', 'reason': 'decorator-activate', 'position': 7, 'order': 90, 'content': ''},
@@ -109,22 +109,22 @@ void main() {
         },
       ),
     );
-    await _try(tester, '酒窖的钥匙');
+    await _try(tester, 'Wine cellar key');
 
-    expect(find.text('关键词「酒窖」 + 「钥匙」 · 倒数第 2 条消息处 · 顺序 100'), findsOneWidget);
-    expect(find.text('展开后的内容'), findsOneWidget); // what goes in, after macros
+    expect(find.text('Keywords ’wine cellar’ + ’key’ · at the second-to-last message · order 100'), findsOneWidget);
+    expect(find.text('Expanded content'), findsOneWidget); // what goes in, after macros
     // No entry of this book has uid 9: its first line names it.
-    expect(find.descendant(of: _hit('9'), matching: find.text('别的书来的')), findsOneWidget);
-    expect(find.text('粘性，还在生效 · 作者注释旁 · 顺序 5'), findsOneWidget);
-    expect(find.text('装饰器 · 出口 · 顺序 90'), findsOneWidget);
+    expect(find.descendant(of: _hit('9'), matching: find.text('From another book')), findsOneWidget);
+    expect(find.text('Sticky, still active · beside author’s note · order 5'), findsOneWidget);
+    expect(find.text('Decorator · Exit · order 90'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-lore-test-overflow')), findsOneWidget);
   });
 
   testWidgets('a hit opens its entry; coming back tries the same line again', (tester) async {
     final tavern = _Traced();
     await _open(tester, tavern);
-    await _try(tester, '酒窖');
-    expect(tavern.lines, ['酒窖']);
+    await _try(tester, 'Wine cellar');
+    expect(tavern.lines, ['Wine cellar']);
 
     await tester.tap(_hit('0'));
     await tester.pumpAndSettle();
@@ -135,14 +135,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(TavernLorebookTestPage), findsOneWidget);
-    expect(tavern.lines, ['酒窖', '酒窖']);
-    expect(find.descendant(of: _hit('0'), matching: find.textContaining('常驻')), findsOneWidget);
+    expect(tavern.lines, ['Wine cellar', 'Wine cellar']);
+    expect(find.descendant(of: _hit('0'), matching: find.textContaining('Constant')), findsOneWidget);
   });
 
   testWidgets('a try that fails says why and shows nothing old', (tester) async {
     await _open(tester, _Traced(fail: true));
-    await _try(tester, '地下室');
-    expect(find.textContaining('没能测：'), findsOneWidget);
+    await _try(tester, 'Basement');
+    expect(find.textContaining('Could not test:'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-lore-test-hits')), findsNothing);
   });
 

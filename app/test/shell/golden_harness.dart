@@ -74,7 +74,9 @@ class FakeSettings extends SettingsController {
 }
 
 class FakeOnboardingPrefs extends OnboardingPrefsController {
-  FakeOnboardingPrefs([this.initial = const OnboardingPrefs(loaded: true, welcomeSeen: true)]);
+  FakeOnboardingPrefs([
+    this.initial = const OnboardingPrefs(loaded: true, welcomeSeen: true, officialChannelsSeen: true),
+  ]);
 
   final OnboardingPrefs initial;
 
@@ -83,6 +85,9 @@ class FakeOnboardingPrefs extends OnboardingPrefsController {
 
   @override
   Future<void> markWelcomeSeen() async => state = state.copyWith(welcomeSeen: true);
+
+  @override
+  Future<void> markOfficialChannelsSeen() async => state = state.copyWith(officialChannelsSeen: true);
 
   @override
   Future<void> setKeySkipped(bool skipped) async => state = state.copyWith(keySkipped: skipped);
@@ -137,7 +142,7 @@ const sampleLogs = [
   'dsh web: http://127.0.0.1:3080/?token=•••',
   '\x1B[2m[gateway]\x1B[0m listening on 127.0.0.1:3080',
   '[gateway] session store: /root/.dsh/sessions (12 sessions)',
-  '[dsh-app] DSH is listening at http://127.0.0.1:3080',
+  '[dsh-app] KH Go is listening at http://127.0.0.1:3080',
   '[agent] model deepseek-v4-pro · thinking: medium',
   '[agent] turn started · session 01JB7Q…',
   '[tool] bash: flutter test test/auth --reporter compact',
@@ -159,8 +164,8 @@ SessionSummary _session(String id, String title, DateTime at, {bool running = fa
 );
 
 /// Today / yesterday / earlier, anchored to today's midnight so grouping is stable.
-/// Noon on the latest Saturday: the drawer groups by calendar week (今天 /
-/// 昨天 / 本周 / 更早), so goldens pin the day it thinks it is and the sample
+/// Noon on the latest Saturday: the drawer groups by calendar week (Today /
+/// Yesterday / This week / Earlier), so goldens pin the day it thinks it is and the sample
 /// dates hang off the same day; any weekday the tests run on looks the same.
 final DateTime sampleNow = () {
   final now = DateTime.now();
@@ -171,14 +176,14 @@ final DateTime sampleNow = () {
 List<SessionSummary> sampleSessions() {
   final midnight = DateTime(sampleNow.year, sampleNow.month, sampleNow.day);
   return [
-    _session('s1', '修复登录按钮重复提交', midnight.add(const Duration(seconds: 3)), running: true),
-    _session('s2', '给设置页加深色模式', midnight.add(const Duration(seconds: 2))),
-    _session('s3', '解释 proot 的 link2symlink', midnight.add(const Duration(seconds: 1))),
-    _session('s4', '重构 sessions_state 的刷新逻辑', midnight.subtract(const Duration(hours: 3))),
-    _session('s5', '写一个解析 tar.xz 的 Kotlin 工具', midnight.subtract(const Duration(hours: 9))),
-    _session('s6', 'DeepSeek API 计费怎么算', midnight.subtract(const Duration(days: 3))),
-    _session('s7', '把 README 翻译成英文', midnight.subtract(const Duration(days: 6))),
-    _session('s8', '整理 Flutter 3.47 的新特性', midnight.subtract(const Duration(days: 12))),
+    _session('s1', 'Fix duplicate login button submission', midnight.add(const Duration(seconds: 3)), running: true),
+    _session('s2', 'Add dark mode to the settings page', midnight.add(const Duration(seconds: 2))),
+    _session('s3', 'Explain proot’s link2symlink', midnight.add(const Duration(seconds: 1))),
+    _session('s4', 'Refactor the refresh logic in sessions_state', midnight.subtract(const Duration(hours: 3))),
+    _session('s5', 'Write a Kotlin tool for parsing tar.xz', midnight.subtract(const Duration(hours: 9))),
+    _session('s6', 'How is DeepSeek API billing calculated', midnight.subtract(const Duration(days: 3))),
+    _session('s7', 'Translate the README into English', midnight.subtract(const Duration(days: 6))),
+    _session('s8', 'Summarize the new features of Flutter 3.47', midnight.subtract(const Duration(days: 12))),
   ];
 }
 

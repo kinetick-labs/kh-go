@@ -147,7 +147,7 @@ void main() {
     for (final (a, b) in [(ours.r, theirs.r), (ours.g, theirs.g), (ours.b, theirs.b)]) {
       expect(a, moreOrLessEquals(b, epsilon: 2 / 255));
     }
-    // Only the slider: 压暗 at 50% lays 40% of the page's veil over it.
+    // Only the slider: Dim at 50% lays 40% of the page's veil over it.
     final toned = await bake(tester, w.copyWith(guard: false, dim: 0.5), frame, density: 0.5);
     final dim = (await tester.runAsync(() => Pixels.of(toned)))!.mean(const Rect.fromLTWH(0, 0, 195, 20));
     toned.dispose();
@@ -216,5 +216,15 @@ void main() {
       expect(guarded.extension<DshColors>()!.textTertiary, look.guard(colors.textTertiary));
       expect(guarded.colorScheme.primary, look.guard(scheme.primary));
     }
+  });
+
+  test('WallpaperBake.blurScale and blurFilter downscale high-sigma live blurs', () {
+    expect(WallpaperBake.blurScale(3.0, 0), 1.0);
+    expect(WallpaperBake.blurScale(3.0, 6.0), 1.0);
+    expect(WallpaperBake.blurScale(3.0, 12.0), lessThan(1.0));
+    expect(WallpaperBake.blurScale(3.0, 20.0), lessThan(WallpaperBake.blurScale(3.0, 12.0)));
+    expect(WallpaperBake.blurFilter(4.0, 3.0).toString(), contains('ImageFilter.blur'));
+    expect(WallpaperBake.blurFilter(14.0, 3.0).toString(), contains('ImageFilter.compose'));
+    expect(WallpaperBake.blurFilter(14.0, 3.0).toString(), contains('matrix('));
   });
 }

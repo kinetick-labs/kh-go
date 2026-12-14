@@ -1,8 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.benchmark
-
-import io.github.ccch1mneyyy.dsh_app.phone.*
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
-import io.github.ccch1mneyyy.dsh_app.phone.runtime.PlanOutcome
+package io.github.cccNumber unchanged)are Been ([sb][0-9]+) 5 items（read 3 pages，stop reason：no more items found，possibly at the endmo page: page 1tCHAgin required. Please complete identity verificationge 2-Qinglan7hoe C circles onlyled by the user; you can keep viewingn requiredtems after filtering circles only pageete LAB-AsandboxHAput box draftllablerollableollable
+Save count：1；Send count：0lue-Misty Blueollected 5 items（read 1 page，stop reason：pageLimit's behalfneuestone items after filteringaged to sandboxlablercle A user to handle blank demo canvas handle CAPTCHAhiteve count：1；Send count：0e Andndaily reminder · Ons provided P：17isty Blueraftete LAB-Ahiteircle CHandled by user P：17d by userlablene.Circle Auser to handle demo login walld shownmitrtCircle CgiSubmitub.ccch1mneSubmity.dsh_app.phone.a11y.*
+import io.github.Keyboard hiddenubmitmneyyy.dsh_app.phone.runtime.PlanOutcome
 
 internal data class ModelStep(
     val tool: String,
@@ -293,15 +291,15 @@ internal object PhoneDeviceBenchmarks {
                 listOf(read, ModelStep("tap", "只看圆形", expect = "筛选后 2 项", expectInOrder = listOf("圆形 A", "圆形 C")))),
             BenchmarkScenario("collect-until", listPage(1), (2..3).map { change("scroll", "list", listPage(it)) },
                 listOf(read, ModelStep("collect", "可下滑", args = mapOf("max_pages" to 5, "until" to "Page 3 item 4"),
-                    expect = "收集到 15 条（翻了 3 页", expectInOrder = listOf("Page 1 item 1", "Page 2 item 1", "Page 3 item 1")))),
+                    expect = "收集到 15 条（读取 3 页", expectInOrder = listOf("Page 1 item 1", "Page 2 item 1", "Page 3 item 1")))),
             BenchmarkScenario("collect-repeat-stop", listPage(1), List(2) { change("scroll", "list", listPage(1)) },
                 listOf(read, ModelStep("collect", "可下滑", args = mapOf("max_pages" to 10),
-                    expect = "收集到 5 条（翻了 3 页，停下原因：没有读到更多条目，可能已经到底"))),
+                    expect = "收集到 5 条（读取 3 页，停下原因：没有读到更多条目，可能已经到底"))),
             BenchmarkScenario("background-read", shelf, emptyList(),
                 listOf(read.copy(args = mapOf("background" to true), expect = "仓格 P：17")), screen = PhoneScreen.BACKGROUND),
             BenchmarkScenario("background-collect-one", listPage(1), emptyList(),
                 listOf(read.copy(args = mapOf("background" to true)), ModelStep("collect", "可下滑",
-                    args = mapOf("max_pages" to 1), expect = "收集到 5 条（翻了 1 页，停下原因：pageLimit")),
+                    args = mapOf("max_pages" to 1), expect = "收集到 5 条（读取 1 页，停下原因：pageLimit")),
                 screen = PhoneScreen.BACKGROUND),
             BenchmarkScenario("visual-empty-handoff", noFrame, emptyList(),
                 listOf(read.copy(args = mapOf("image" to false), expect = "未提供视觉元素"),

@@ -17,20 +17,20 @@ import 'message_selection.dart';
 import 'quote_chip.dart';
 import 'theme_role_tag.dart';
 
-/// 用户消息:**右对齐的软气泡**,比页面深一档,像"按进去"的。
+/// User message: **right-aligned soft bubble**, one level deeper than the page, like "pressed in".
 ///
-/// 禁配:气泡底上只用主文字 / 次级文字;三级文字(4.32)与主色(4.22)
-/// 不过 AA。
+/// Forbidden pairing: on bubble backgrounds use only primary text / secondary text; tertiary text (4.32) and primary color (4.22)
+/// Does not pass AA.
 ///
-/// 长按气泡里的字就地选字([MessageSelection])，可直接「编辑后重发」([onEdit])；
-/// 选区上的「更多」打开完整菜单。
+/// Long-press text in the bubble to select it in place ([MessageSelection]); you can directly "Edit and Resend"  ([onEdit]);
+///  "More"  on the selection opens the full menu.
 ///
-/// 以引用块开头的消息(引用追问),引文画在气泡顶部([BubbleQuote]),
-/// 下面是正文;复制、选择文字、编辑拿到的仍是发出去的原文。
+/// Messages that start with a quote block (quote follow-up); the quote is drawn at the top of the bubble ([BubbleQuote]),
+/// Below is the body; copy, select text, and edit still get the original sent text.
 ///
-/// 可识别的凭据(API Key、令牌、私钥、地址里的密码)只在屏幕上遮挡
-/// ([SecretText]);复制、选择文字、编辑拿到的都是原文。已发送的消息每段
-/// 带眼睛可以显示,乐观气泡只遮挡。
+/// Recognizable credentials (API keys, tokens, private keys, passwords in addresses) are only obscured on screen
+/// ([SecretText]); copy, text selection, and editing all get the original text. For sent messages, each paragraph
+/// With an eye it can be shown; optimistic bubbles only obscure.
 class UserBubble extends StatelessWidget {
   const UserBubble({
     super.key,
@@ -41,27 +41,35 @@ class UserBubble extends StatelessWidget {
     this.pendingActions = const [],
     this.onEdit,
     this.onQuote,
+    this.onTap,
+    this.stamp,
   });
 
   final String text;
 
-  /// Images and file cards, shown right-aligned above the bubble (附件不塞进
-  /// 气泡里)。
+  /// Images and file cards, shown right-aligned above the bubble (attachments are not stuffed into
+  /// inside the bubble).
   final Widget? attachments;
 
-  /// 非空 = 乐观气泡(还没被 DSH 回显),显示在气泡下方("发送中" / "排队中")。
+  /// Non-null = optimistic bubble (not yet echoed by KH Go), displayed below the bubble ("Sending" / "Queued").
   final String? pendingLabel;
   final IconData pendingIcon;
 
-  /// Small text actions after the pending label ("改为插话", "撤回").
+  /// Small text actions after the pending label ("Change to interject", "Withdraw").
   final List<(String, VoidCallback)> pendingActions;
 
-  /// "编辑后重发" in the selection toolbar and the full menu. Optimistic
-  /// bubbles leave it out; they have "撤回" instead.
+  /// "Resend after editing" in the selection toolbar and the full menu. Optimistic
+  /// bubbles leave it out; they have "Recall" instead.
   final VoidCallback? onEdit;
 
-  /// "引用" in the long-press menu (and in 选择文字); null leaves it out.
+  /// "Quote" in the long-press menu (and in Select text); null leaves it out.
   final ValueChanged<String>? onQuote;
+
+  /// A tap on the bubble (its text or its padding); the list opens [stamp].
+  final VoidCallback? onTap;
+
+  /// The line under the bubble that a tap opens (when it was sent).
+  final Widget? stamp;
 
   /// What the bubble shows: a generation request without its header.
   String get _shown => GenerateHeader.parse(text)?.description ?? text;
@@ -71,8 +79,8 @@ class UserBubble extends StatelessWidget {
     final onQuote = this.onQuote;
     final action = await showMessageMenu(
       context,
-      // 菜单顶部的预览也是显示,同样遮挡;预览会把 `**` 当粗体删掉,
-      // 所以这里用 •。
+      // The preview at the top of the menu is also display and likewise covered; the preview deletes `**` as bold,
+      // So use • here.
       text: maskSecrets(_shown, mark: '•'),
       actions: [
         MessageAction.copy,
@@ -171,18 +179,26 @@ class UserBubble extends StatelessWidget {
       container: true,
       header: true,
       onLongPress: () => _menu(context),
-      child: DecoratedBox(
-        decoration: bubbleDecoration,
-        child: Padding(
-          padding: themeStyle.pack == null
-              ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
-              : EdgeInsets.symmetric(horizontal: themeStyle.shapes.bubblePadH, vertical: themeStyle.shapes.bubblePadV),
-          child: MessageSelection(
-            text: _shown,
-            onQuote: onQuote,
-            onEdit: onEdit,
-            onMore: () => _menu(context),
-            child: content,
+      // The padding's taps; the text's come through MessageSelection.
+      child: GestureDetector(
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: bubbleDecoration,
+          child: Padding(
+            padding: themeStyle.pack == null
+                ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
+                : EdgeInsets.symmetric(
+                    horizontal: themeStyle.shapes.bubblePadH,
+                    vertical: themeStyle.shapes.bubblePadV,
+                  ),
+            child: MessageSelection(
+              text: _shown,
+              onQuote: onQuote,
+              onEdit: onEdit,
+              onMore: () => _menu(context),
+              onTap: onTap,
+              child: content,
+            ),
           ),
         ),
       ),
@@ -227,6 +243,7 @@ class UserBubble extends StatelessWidget {
                     child: GenerateParamsLine(header: header),
                   ),
                 ),
+              ?stamp,
               _PendingSlot(label: pendingLabel, icon: pendingIcon, actions: pendingActions),
             ],
           ),
@@ -236,9 +253,9 @@ class UserBubble extends StatelessWidget {
   }
 }
 
-/// [_PendingMeta] 的位置:回显时(同一行,标签变成 null)这一行和输入条上
-/// 的胶囊同一节奏收起,气泡平稳落位,不会"啪"地矮一截。收起途中还画着
-/// 最后一次的状态。
+/// Position of [_PendingMeta]: when echoed (same row, label becomes null), this row and the input bar
+/// the pill collapses in the same rhythm, the bubble settles smoothly, and won't "snap" shorter. While collapsing it still draws
+/// Last state.
 class _PendingSlot extends StatefulWidget {
   const _PendingSlot({required this.label, required this.icon, required this.actions});
 
@@ -279,10 +296,10 @@ class _PendingSlotState extends State<_PendingSlot> {
   );
 }
 
-/// 乐观气泡下方的状态与文字操作;放不下时按可用宽度换行。
+/// The status and text actions below the optimistic bubble; wrap at the available width when they don't fit.
 ///
-/// 右端与气泡的直边对齐(缩进 8):只有状态时状态文字留 8;有操作时最后
-/// 一个操作自带左右 8 的点按区,文字同样停在 8 处。
+/// The right end aligns with the bubble's straight edge (inset 8): when there is only status, the status text keeps 8; when there are actions, the last
+/// Each action has its own 8pt tap area on the left and right; the text also stops at 8.
 class _PendingMeta extends StatelessWidget {
   const _PendingMeta({required this.label, required this.icon, required this.actions});
 
@@ -328,7 +345,7 @@ class _PendingMeta extends StatelessWidget {
   }
 }
 
-/// 「图像 · 3:4 · 2 张」 under a generation request: the pending line's look
+///  "Image · 3:4 · 2 images"  under a generation request: the pending line's look
 /// (12 icon, small tertiary text), its right end 8 in from the bubble's
 /// straight edge.
 class GenerateParamsLine extends StatelessWidget {

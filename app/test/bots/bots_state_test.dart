@@ -111,13 +111,13 @@ void main() {
   });
 
   group('notices', () {
-    Map<String, Object?> notice(int seq, {String kind = 'message', String? roomId, String text = '初稿写好了'}) => {
+    Map<String, Object?> notice(int seq, {String kind = 'message', String? roomId, String text = 'Draft is ready'}) => {
       'seq': seq,
       'kind': kind,
       'botId': 'b2',
       'name': 'Writer',
       'roomId': ?roomId,
-      'title': roomId == null ? null : '发布会',
+      'title': roomId == null ? null : 'Launch event',
       'text': text,
       'time': DateTime.now().millisecondsSinceEpoch,
     };
@@ -129,16 +129,16 @@ void main() {
       container.read(appForegroundProvider.notifier).set(false);
 
       transport.emit('notice', notice(1, roomId: 'r1'));
-      transport.emit('notice', notice(2, kind: 'question', text: '要发布吗？'));
+      transport.emit('notice', notice(2, kind: 'question', text: 'Publish?'));
       await settle();
 
       final inbox = container.read(dsBotInboxProvider);
       expect(inbox.unreadOf('r1'), 1);
       expect(inbox.unreadOf('b2'), 1);
-      expect(inbox.latest['r1']!.text, '初稿写好了');
+      expect(inbox.latest['r1']!.text, 'Draft is ready');
       expect(notify.shown.map((p) => (p.title, p.text, p.attention, p.kind, p.sessionId)), [
-        ('发布会', 'Writer：初稿写好了', false, dsBotTapRoom, 'r1'),
-        ('Writer', 'Writer 问你：要发布吗？', true, dsBotTapBot, 'b2'),
+        ('Launch event', 'Writer: the first draft is ready', false, dsBotTapRoom, 'r1'),
+        ('Writer', 'Writer asks you: Publish?', true, dsBotTapBot, 'b2'),
       ]);
       expect(notify.shown.first.group, dsBotNotifyGroup(HostRef.local, 'r1'));
     });
@@ -171,7 +171,7 @@ void main() {
       transport.emit('notice', notice(1));
       transport.emit('notice', notice(2, kind: 'approval', text: 'bash'));
       await settle();
-      expect(notify.shown.map((p) => p.text), ['Writer 等你批准：bash']);
+      expect(notify.shown.map((p) => p.text), ['Writer is waiting for your approval: bash']);
     });
 
     test('after a reconnect, notices since the last one read are caught up', () async {
@@ -251,8 +251,8 @@ void main() {
       'botId': 'b2',
       'name': 'Writer',
       'roomId': 'r1',
-      'title': '群 $key',
-      'text': '结果 $key',
+      'title': 'Group $key',
+      'text': 'Result $key',
       'time': 1,
     });
     final post = dsBotPost(HostRef.local, notice);
@@ -272,42 +272,42 @@ void main() {
       final chat = container.read(botChatProvider('b2').notifier);
       expect(container.read(botChatProvider('b2')).sessionId, 'b2-c');
 
-      expect(await chat.send('  写个开场白 '), isTrue);
+      expect(await chat.send('  Write an opening line '), isTrue);
       expect(transport.calls.last.$1, 'send');
-      expect(transport.calls.last.$2, {'sessionId': 'b2', 'text': '写个开场白'});
-      expect(container.read(botChatProvider('b2')).pending.single.text, '写个开场白');
+      expect(transport.calls.last.$2, {'sessionId': 'b2', 'text': 'Write an opening'});
+      expect(container.read(botChatProvider('b2')).pending.single.text, 'Write an opening');
 
       final time = DateTime.now().millisecondsSinceEpoch;
       transport.emit('message', {
         'botId': 'b2',
         'sessionId': 'b2-c',
-        'item': {'kind': 'user', 'text': '写个开场白', 'time': time},
+        'item': {'kind': 'user', 'text': 'Write an opening', 'time': time},
       });
       transport.emit('stream', {'botId': 'b2', 'sessionId': 'b2-c', 'attemptId': 'a1', 'phase': 'start'});
-      transport.emit('stream', {'botId': 'b2', 'sessionId': 'b2-c', 'attemptId': 'a1', 'text': '各位'});
-      transport.emit('stream', {'botId': 'b2', 'sessionId': 'b2-c', 'attemptId': 'a1', 'text': '好'});
+      transport.emit('stream', {'botId': 'b2', 'sessionId': 'b2-c', 'attemptId': 'a1', 'text': 'Everyone'});
+      transport.emit('stream', {'botId': 'b2', 'sessionId': 'b2-c', 'attemptId': 'a1', 'text': 'good'});
       // Another Bot's reply does not leak in.
       transport.emit('stream', {'botId': 'm1', 'sessionId': 'm1c', 'attemptId': 'a9', 'phase': 'start'});
       await settle();
       var state = container.read(botChatProvider('b2'));
       expect(state.pending, isEmpty);
-      expect(state.items.single.text, '写个开场白');
-      expect(state.streaming, '各位好');
+      expect(state.items.single.text, 'Write an opening');
+      expect(state.streaming, 'Hello everyone');
 
       transport.emit('message', {
         'botId': 'b2',
         'sessionId': 'b2-c',
-        'item': {'kind': 'bot', 'text': '各位好', 'time': time + 1},
+        'item': {'kind': 'bot', 'text': 'Hello everyone', 'time': time + 1},
       });
       // The same entry twice (feed and page) shows once.
       transport.emit('message', {
         'botId': 'b2',
         'sessionId': 'b2-c',
-        'item': {'kind': 'bot', 'text': '各位好', 'time': time + 1},
+        'item': {'kind': 'bot', 'text': 'Hello everyone', 'time': time + 1},
       });
       await settle();
       state = container.read(botChatProvider('b2'));
-      expect(state.items.map((i) => i.text), ['写个开场白', '各位好']);
+      expect(state.items.map((i) => i.text), ['Write an opening', 'Hello everyone']);
       expect(state.streaming, isNull);
     });
 
@@ -321,13 +321,13 @@ void main() {
       expect(await container.read(botChatProvider('b2').notifier).send('hi'), isFalse);
       final state = container.read(botChatProvider('b2'));
       expect(state.pending, isEmpty);
-      expect(state.error, '另一个 DSH 正在使用这个团队');
+      expect(state.error, 'Another KH Go is using this team');
     });
 
     test('a group chat reads its newest page again on its room event; live replies keep their place', () async {
       final transport = FakeDsBotTransport()
         ..roomItems = [
-          {'id': '1', 'kind': 'user', 'text': '报数', 'time': 1},
+          {'id': '1', 'kind': 'user', 'text': 'Count Off', 'time': 1},
           {'id': 'c:0', 'kind': 'bot', 'botId': 'm1', 'name': 'Chief', 'text': '1', 'time': 2, 'live': true},
         ]
         ..roomRunning = true
@@ -342,7 +342,7 @@ void main() {
 
       transport
         ..roomItems = [
-          {'id': '1', 'kind': 'user', 'text': '报数', 'time': 1},
+          {'id': '1', 'kind': 'user', 'text': 'Count Off', 'time': 1},
           {'id': 'c:0', 'kind': 'bot', 'botId': 'm1', 'name': 'Chief', 'text': '1', 'time': 2},
           {'id': 'c:1', 'kind': 'bot', 'botId': 'b2', 'name': 'Writer', 'text': '2', 'time': 3},
         ]
@@ -404,17 +404,17 @@ void main() {
         selection: TextSelection.collapsed(offset: caret ?? text.length),
       );
       expect(activeBotMention(at('@')), (start: 0, query: ''));
-      expect(activeBotMention(at('你好 @Wri')), (start: 3, query: 'Wri'));
+      expect(activeBotMention(at('Hello @Wri')), (start: 3, query: 'Wri'));
       expect(activeBotMention(at('mail a@b')), isNull);
-      expect(activeBotMention(at('@Writer 你好')), isNull);
-      expect(activeBotMention(at('@Writer 你好', 4)), (start: 0, query: 'Wri'));
+      expect(activeBotMention(at('@Writer hello')), isNull);
+      expect(activeBotMention(at('@Writer hello', 4)), (start: 0, query: 'Wri'));
       final limit = List.filled(20, '😀').join();
       expect(activeBotMention(at(' @$limit')), (start: 1, query: limit));
       expect(activeBotMention(at(' @${limit}x')), isNull);
     });
 
     test('the mention picker writes @Name and lists the admin first', () {
-      final input = TextEditingController(text: '请 @w');
+      final input = TextEditingController(text: 'Please @w');
       final mentions = BotMentionController(
         input: input,
         members: const [
@@ -428,42 +428,42 @@ void main() {
       expect(mentions.isOpen, isTrue);
       expect(mentions.options.map((o) => o.label), ['Writer']);
       input
-        ..text = '请 @'
+        ..text = 'Please @'
         ..selection = const TextSelection.collapsed(offset: 3);
       expect(mentions.options.map((o) => o.label), ['Chief', 'Writer', mentionEveryone]);
       mentions.pick(mentions.options[1]);
-      expect(input.text, '请 @Writer ');
+      expect(input.text, 'Please @Writer ');
       expect(input.selection.baseOffset, input.text.length);
       expect(mentions.isOpen, isFalse);
     });
 
     test('words for work, times, previews and posts', () {
-      expect(workPhrase(const DsBotWork(tool: 'bash')), '正在运行命令');
-      expect(workPhrase(null, activity: 'thinking'), '正在思考');
+      expect(workPhrase(const DsBotWork(tool: 'bash')), 'Running command');
+      expect(workPhrase(null, activity: 'thinking'), 'Thinking');
       expect(workPhrase(null), isNull);
-      expect(workPhrase(const DsBotWork(switching: true)), '正在整理笔记');
+      expect(workPhrase(const DsBotWork(switching: true)), 'Organizing notes');
       final now = DateTime(2026, 10, 24, 15);
-      expect(shortTime(now.subtract(const Duration(seconds: 20)), now: now), '刚刚');
+      expect(shortTime(now.subtract(const Duration(seconds: 20)), now: now), 'Just Now');
       expect(shortTime(DateTime(2026, 10, 24, 9, 5), now: now), '09:05');
-      expect(shortTime(DateTime(2026, 10, 23, 9, 5), now: now), '昨天');
-      expect(shortTime(DateTime(2026, 3, 2), now: now), '3月2日');
+      expect(shortTime(DateTime(2026, 10, 23, 9, 5), now: now), 'Yesterday');
+      expect(shortTime(DateTime(2026, 3, 2), now: now), 'March 2');
       expect(compactCount(980), '980');
-      expect(compactCount(12345), '1.2 万');
+      expect(compactCount(12345), '12K');
       final team = DsBotTeam(
         revision: 1,
         bots: const [DsBot(id: 'b2', name: 'Writer')],
         rooms: const [
-          DsBotRoom(id: 'r1', name: 'R', members: ['b2'], preview: 'Writer：好'),
-          DsBotRoom(id: 'r2', name: 'R2', members: ['b2'], preview: '大家好'),
+          DsBotRoom(id: 'r1', name: 'R', members: ['b2'], preview: 'Writer: OK'),
+          DsBotRoom(id: 'r2', name: 'R2', members: ['b2'], preview: 'Hello everyone'),
         ],
       );
-      expect(roomPreview(team.rooms[0], team), 'Writer：好');
-      expect(roomPreview(team.rooms[1], team), '你：大家好');
+      expect(roomPreview(team.rooms[0], team), 'Writer: OK');
+      expect(roomPreview(team.rooms[1], team), 'You: Hello everyone');
       final post = dsBotPost(
         HostRef.local,
-        const DsBotNotice(seq: 1, kind: 'done', botId: 'b2', name: 'Writer', roomId: 'r1', title: '发布会'),
+        const DsBotNotice(seq: 1, kind: 'done', botId: 'b2', name: 'Writer', roomId: 'r1', title: 'Launch event'),
       );
-      expect((post.title, post.text, post.publicText), ('发布会', 'Writer 完成了工作', 'Bot 有新消息'));
+      expect((post.title, post.text, post.publicText), ('Launch event', 'Writer has finished the work', 'Bot has a new message'));
     });
   });
 }

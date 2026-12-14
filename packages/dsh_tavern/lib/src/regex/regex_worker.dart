@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:isolate';
 
+import 'regex_display_replace.dart';
 import 'regex_program.dart';
 import 'regex_types.dart';
 
@@ -34,6 +35,50 @@ final class RegexCaptureResult {
   final String? code;
   final String? message;
   bool get skipped => code != null && code != 'literal-fallback';
+}
+
+final class RegexDisplayBatchRule {
+  const RegexDisplayBatchRule({
+    required this.ruleIndex,
+    required this.ruleId,
+    required this.ruleName,
+    required this.pattern,
+    required this.template,
+    required this.templateBytes,
+    required this.references,
+    required this.trimStrings,
+  });
+  final int ruleIndex;
+  final String ruleId;
+  final String ruleName;
+  final String pattern;
+  final String template;
+  final int templateBytes;
+  final List<String> references;
+  final List<String> trimStrings;
+}
+
+final class RegexDisplayBatchResult {
+  const RegexDisplayBatchResult({
+    required this.text,
+    required this.replacements,
+    required this.completedRules,
+    this.warnings = const [],
+    this.stoppedEmpty = false,
+    this.needsHost = false,
+    this.yielded = false,
+    this.workerErrorCode,
+    this.workerErrorMessage,
+  });
+  final String text;
+  final int replacements;
+  final int completedRules;
+  final List<RegexDisplayWarning> warnings;
+  final bool stoppedEmpty;
+  final bool needsHost;
+  final bool yielded;
+  final String? workerErrorCode;
+  final String? workerErrorMessage;
 }
 
 /// One long-lived worker, with sequential bounded requests and fresh epochs
@@ -85,8 +130,8 @@ final class RegexWorker implements RegexExecutor {
     RegexDialect dialect = RegexDialect.script,
     bool caseSensitive = true,
   }) async {
-    final reply = regexUtf8Length(text, stopAfter: limits.maxInputBytes) > limits.maxInputBytes
-        ? _skipped('input-limit', '关键词扫描输入超过保护上限。')
+    final reply = regexExceedsUtf8Limit(text, limits.maxInputBytes)
+        ? _skipped('input-limit', 'Keyword scan input exceeds the protection limit.')
         : await _checkedRequest(pattern, {
             'operation': 'match',
             'pattern': pattern,
@@ -125,10 +170,10 @@ final class RegexWorker implements RegexExecutor {
       copiedReferences.add(reference);
     }
     final Map<String, Object?> reply;
-    if (regexUtf8Length(text, stopAfter: limits.maxOutputBytes) > limits.maxOutputBytes) {
-      reply = _skipped('input-limit', '显示中间文本超过保护上限。');
+    if (regexExceedsUtf8Limit(text, limits.maxOutputBytes)) {
+      reply = _skipped('input-limit', 'Displayed intermediate text exceeds the protection limit.');
     } else if (referenceBytes > limits.maxCaptureBytes) {
-      reply = _skipped('capture-limit', '捕获引用描述超过内部传输上限。');
+      reply = _skipped('capture-limit', 'Captured reference description exceeds the internal transfer limit.');
     } else {
       reply = await _checkedRequest(pattern, {
         'operation': 'captures',
@@ -165,45 +210,117 @@ final class RegexWorker implements RegexExecutor {
     );
   }
 
+  /// Executes a contiguous slice of pure (macro-free) display rules in a single
+  /// Isolate round-trip while enforcing per-rule caps, soft yield budgeting,
+  /// and exact warning attribution.
+  Future<RegexDisplayBatchResult> runDisplayBatch(
+    String text, {
+    required List<RegexDisplayBatchRule> rules,
+    required int maxReplacements,
+    required bool checkMacroTriggers,
+  }) async {
+    final cappedMatches = maxReplacements < 0
+        ? 0
+        : maxReplacements > limits.maxReplacements
+        ? limits.maxReplacements
+        : maxReplacements;
+    final softBudgetMs = (limits.timeout.inMilliseconds ~/ 2).clamp(1, limits.timeout.inMilliseconds);
+    final reply = await _request({
+      'operation': 'displayBatch',
+      'text': text,
+      'rules': [
+        for (final rule in rules)
+          {
+            'pattern': rule.pattern,
+            'template': rule.template,
+            'templateBytes': rule.templateBytes,
+            'references': rule.references,
+            'trimStrings': rule.trimStrings,
+            'scriptName': rule.ruleName,
+          },
+      ],
+      'maxReplacements': cappedMatches,
+      'maxCaptureBytes': limits.maxCaptureBytes,
+      'maxOutputBytes': limits.maxOutputBytes,
+      'checkMacroTriggers': checkMacroTriggers,
+      'softBudgetMs': softBudgetMs,
+    });
+    final completed = reply['completed'] as int?;
+    if (completed == null) {
+      return RegexDisplayBatchResult(
+        text: text,
+        replacements: 0,
+        completedRules: 0,
+        workerErrorCode: reply['code'] as String? ?? 'worker-error',
+        workerErrorMessage: reply['message'] as String? ?? 'Regular-expression job failed; this rule is skipped.',
+      );
+    }
+    final rawWarnings = reply['warnings'] as List<Object?>? ?? const [];
+    final warnings = <RegexDisplayWarning>[
+      for (final item in rawWarnings)
+        (() {
+          final map = item! as Map<String, Object?>;
+          final slot = map['slot']! as int;
+          final rule = rules[slot];
+          return RegexDisplayWarning(
+            ruleId: rule.ruleId,
+            ruleName: rule.ruleName,
+            ruleIndex: rule.ruleIndex,
+            reason: map['code']! as String,
+            message: map['message']! as String,
+          );
+        })(),
+    ];
+    return RegexDisplayBatchResult(
+      text: reply['text']! as String,
+      replacements: reply['replacements']! as int,
+      completedRules: completed,
+      warnings: warnings,
+      stoppedEmpty: reply['stoppedEmpty'] == true,
+      needsHost: reply['needsHost'] == true,
+      yielded: reply['yielded'] == true,
+    );
+  }
+
   Future<Map<String, Object?>> _checkedRequest(String pattern, Map<String, Object?> command) {
-    if (regexUtf8Length(pattern, stopAfter: limits.maxInputBytes) > limits.maxInputBytes) {
-      return Future.value(_skipped('pattern-limit', '正则模式超过保护上限。'));
+    if (regexExceedsUtf8Limit(pattern, limits.maxInputBytes)) {
+      return Future.value(_skipped('pattern-limit', 'Regex mode exceeds the protection limit.'));
     }
     return _request(command);
   }
 
   Future<Map<String, Object?>> _request(Map<String, Object?> command) {
     if (_closed) {
-      return Future.value(_skipped('worker-closed', '正则服务已关闭。'));
+      return Future.value(_skipped('worker-closed', 'Regex service closed.'));
     }
     if (_pending >= limits.maxPending) {
-      return Future.value(_skipped('worker-busy', '正则等待队列已满，本次规则跳过。'));
+      return Future.value(_skipped('worker-busy', 'Regex wait queue is full; this rule was skipped.'));
     }
     _pending++;
     final result = _queue.then((_) async {
       _pending--;
       if (_closed) {
-        return _skipped('worker-closed', '正则服务已关闭。');
+        return _skipped('worker-closed', 'Regex service closed.');
       }
       final session = await _readySession();
       if (_closed) {
-        return _skipped('worker-closed', '正则服务已关闭。');
+        return _skipped('worker-closed', 'Regex service closed.');
       }
       final port = session.commands;
       if (session.retiring || port == null) {
-        return _skipped(session.failure ?? 'worker-unavailable', '正则 worker 尚未恢复，本次规则跳过。');
+        return _skipped(session.failure ?? 'worker-unavailable', 'The regex worker has not recovered yet; this rule is skipped.');
       }
       final job = _WorkerJob(++_nextId);
       session.active = job;
       job.timer = Timer(limits.timeout, () {
         if (identical(session.active, job)) {
-          _retire(session, 'timeout', '规则执行超过时限，已请求终止 worker。');
+          _retire(session, 'timeout', 'Rule execution exceeded the time limit; a request was made to terminate the worker.');
         }
       });
       try {
         port.send({...command, 'epoch': session.epoch, 'id': job.id});
       } catch (_) {
-        _retire(session, 'worker-transport', '无法发送正则工作请求。');
+        _retire(session, 'worker-transport', 'Unable to send regex work request.');
       }
       return job.result.future;
     });
@@ -231,7 +348,7 @@ final class RegexWorker implements RegexExecutor {
     final session = _WorkerSession(++_epoch);
     _session = session;
     session.responses.listen((message) => _receive(session, message));
-    session.errors.listen((_) => _retire(session, 'worker-error', '正则 worker 发生错误，本次规则跳过。'));
+    session.errors.listen((_) => _retire(session, 'worker-error', 'A regex worker error occurred; this rule is skipped.'));
     session.exits.listen((_) => _exited(session));
     unawaited(
       Future<Isolate>.sync(
@@ -244,7 +361,7 @@ final class RegexWorker implements RegexExecutor {
           }
         },
         onError: (Object _, StackTrace _) {
-          _retire(session, 'worker-start-failed', '无法启动正则 worker。');
+          _retire(session, 'worker-start-failed', 'Unable to start regex worker.');
           // A failed spawn has no live isolate whose exit must be awaited.
           _exited(session);
         },
@@ -258,7 +375,7 @@ final class RegexWorker implements RegexExecutor {
     await session.ready.future.timeout(
       limits.timeout,
       onTimeout: () {
-        _retire(session, 'worker-start-timeout', '正则 worker 启动超过时限。');
+        _retire(session, 'worker-start-timeout', 'Regex worker startup exceeded the time limit.');
         return null;
       },
     );
@@ -310,7 +427,7 @@ final class RegexWorker implements RegexExecutor {
     if (session.exited.isCompleted) {
       return;
     }
-    _retire(session, 'worker-exited', '正则 worker 已退出，本次规则跳过。');
+    _retire(session, 'worker-exited', 'The regex worker has exited; this rule was skipped.');
     session.exited.complete();
     session.responses.close();
     session.errors.close();
@@ -326,7 +443,7 @@ final class RegexWorker implements RegexExecutor {
     _closed = true;
     final session = _session;
     if (session != null) {
-      _retire(session, 'worker-closed', '正则服务已关闭。');
+      _retire(session, 'worker-closed', 'Regex service closed.');
     }
     await _queue;
     // A stuck VM must not make the owner's close future wait forever. The
@@ -390,44 +507,42 @@ void _workerMain(SendPort replies) {
     }
     Map<String, Object?> reply;
     try {
-      final dialectName = message['dialect']! as String;
-      final pattern = message['pattern']! as String;
-      final sensitive = message['caseSensitive']! as bool;
-      final key = (dialectName, pattern, sensitive);
-      var program = cache.remove(key);
-      program ??= compileRegexProgram(pattern, RegexDialect.values.byName(dialectName), caseSensitive: sensitive);
-      if (cache.length >= 1000) {
-        cache.remove(cache.keys.first);
-      }
-      cache[key] = program;
-      final diagnostic = program.compilation;
-      reply = {
-        'status': diagnostic.status.name,
-        if (diagnostic.code != null) 'code': diagnostic.code,
-        if (diagnostic.message != null) 'message': diagnostic.message,
-      };
       final operation = message['operation'];
-      final regex = program.regex;
-      if (regex != null && operation == 'match') {
-        final text = message['text']! as String;
-        reply['matched'] = program.sticky ? regex.matchAsPrefix(text) != null : regex.hasMatch(text);
-      } else if (regex != null && operation == 'captures') {
-        reply = _captureReply(program, message, reply);
+      if (operation == 'displayBatch') {
+        reply = _displayBatchReply(cache, message);
+      } else {
+        final dialectName = message['dialect']! as String;
+        final pattern = message['pattern']! as String;
+        final sensitive = message['caseSensitive']! as bool;
+        final program = _lookupProgram(cache, dialectName, pattern, sensitive);
+        final diagnostic = program.compilation;
+        reply = {
+          'status': diagnostic.status.name,
+          if (diagnostic.code != null) 'code': diagnostic.code,
+          if (diagnostic.message != null) 'message': diagnostic.message,
+        };
+        final regex = program.regex;
+        if (regex != null && operation == 'match') {
+          final text = message['text']! as String;
+          reply['matched'] = program.sticky ? regex.matchAsPrefix(text) != null : regex.hasMatch(text);
+        } else if (regex != null && operation == 'captures') {
+          reply = _captureReply(program, message, reply);
+        }
       }
     } on FormatException {
       reply = {
         'status': RegexCompileStatus.incompatible.name,
         'code': 'incompatible-pattern',
-        'message': '当前运行时无法执行此正则，保留原文并跳过。',
+        'message': 'The current runtime cannot execute this regex; keeping the original text and skipping.',
       };
     } on ArgumentError {
       reply = {
         'status': RegexCompileStatus.incompatible.name,
         'code': 'incompatible-pattern',
-        'message': '当前运行时无法执行此正则，保留原文并跳过。',
+        'message': 'The current runtime cannot execute this regex; keeping the original text and skipping.',
       };
     } catch (_) {
-      reply = _skipped('worker-error', '正则工作失败，本次规则跳过。');
+      reply = _skipped('worker-error', 'Regex work failed; this rule was skipped.');
     }
     replies.send({...reply, 'epoch': message['epoch'], 'id': message['id']});
   });
@@ -449,7 +564,7 @@ Map<String, Object?> _captureReply(
   final matches = program.global ? program.regex!.allMatches(text) : program.regex!.allMatches(text).take(1);
   for (final match in matches) {
     if (output.length >= maxMatches) {
-      return {...diagnostic, 'code': 'replacement-limit', 'message': '本次显示累计替换次数将超过保护上限。'};
+      return {...diagnostic, 'code': 'replacement-limit', 'message': 'This display would exceed the protection limit for cumulative replacements.'};
     }
     bytes += 64;
     final groups = <String, String?>{};
@@ -471,12 +586,12 @@ Map<String, Object?> _captureReply(
         bytes += regexUtf8Length(value, stopAfter: maxBytes);
       }
       if (bytes > maxBytes) {
-        return {...diagnostic, 'code': 'capture-limit', 'message': '捕获数据超过内部传输上限。'};
+        return {...diagnostic, 'code': 'capture-limit', 'message': 'Captured data exceeds the internal transfer limit.'};
       }
       groups[reference] = value;
     }
     if (bytes > maxBytes) {
-      return {...diagnostic, 'code': 'capture-limit', 'message': '匹配描述超过内部传输上限。'};
+      return {...diagnostic, 'code': 'capture-limit', 'message': 'Match description exceeds the internal transfer limit.'};
     }
     output.add({
       'start': match.start,
@@ -487,4 +602,200 @@ Map<String, Object?> _captureReply(
     });
   }
   return {...diagnostic, 'captures': output};
+}
+
+RegexProgram _lookupProgram(
+  Map<(String, String, bool), RegexProgram> cache,
+  String dialectName,
+  String pattern,
+  bool sensitive,
+) {
+  final key = (dialectName, pattern, sensitive);
+  var program = cache.remove(key);
+  program ??= compileRegexProgram(pattern, RegexDialect.values.byName(dialectName), caseSensitive: sensitive);
+  if (cache.length >= 1000) {
+    cache.remove(cache.keys.first);
+  }
+  cache[key] = program;
+  return program;
+}
+
+Map<String, Object?> _displayBatchReply(
+  Map<(String, String, bool), RegexProgram> cache,
+  Map<String, Object?> command,
+) {
+  var text = command['text']! as String;
+  final rules = (command['rules']! as List).cast<Map<String, Object?>>();
+  final maxReplacements = command['maxReplacements']! as int;
+  final maxCaptureBytes = command['maxCaptureBytes']! as int;
+  final maxOutputBytes = command['maxOutputBytes']! as int;
+  final checkMacroTriggers = command['checkMacroTriggers']! as bool;
+  final softBudgetMs = command['softBudgetMs']! as int;
+  final stopwatch = Stopwatch()..start();
+  final warnings = <Map<String, Object?>>[];
+  var totalReplacements = 0;
+
+  void warn(int slot, String code, String message) {
+    warnings.add({'slot': slot, 'code': code, 'message': message});
+  }
+
+  for (var slot = 0; slot < rules.length; slot++) {
+    if (text.isEmpty) {
+      return {
+        'status': RegexCompileStatus.compatible.name,
+        'text': text,
+        'replacements': totalReplacements,
+        'warnings': warnings,
+        'completed': slot,
+        'stoppedEmpty': true,
+      };
+    }
+    if (slot > 0 && stopwatch.elapsedMilliseconds >= softBudgetMs) {
+      return {
+        'status': RegexCompileStatus.compatible.name,
+        'text': text,
+        'replacements': totalReplacements,
+        'warnings': warnings,
+        'completed': slot,
+        'yielded': true,
+      };
+    }
+    if (regexExceedsUtf8Limit(text, maxOutputBytes)) {
+      warn(slot, 'input-limit', '显示中间文本超过保护上限。');
+      continue;
+    }
+    final rule = rules[slot];
+    final pattern = rule['pattern']! as String;
+    final RegexProgram program;
+    try {
+      program = _lookupProgram(cache, RegexDialect.script.name, pattern, true);
+    } on FormatException {
+      warn(slot, 'incompatible-pattern', '当前运行时无法执行此正则，保留原文并跳过。');
+      continue;
+    } on ArgumentError {
+      warn(slot, 'incompatible-pattern', '当前运行时无法执行此正则，保留原文并跳过。');
+      continue;
+    }
+    final diagnostic = program.compilation;
+    final regex = program.regex;
+    if (diagnostic.status != RegexCompileStatus.compatible || regex == null) {
+      warn(slot, diagnostic.code ?? 'incompatible-pattern', diagnostic.message ?? '正则不兼容或暂不可执行，已跳过。');
+      continue;
+    }
+    final warningBase = warnings.length;
+    if (diagnostic.code == 'literal-fallback') {
+      warn(slot, 'literal-fallback', diagnostic.message!);
+    }
+
+    final references = (rule['references']! as List).cast<String>();
+    final remaining = maxReplacements - totalReplacements;
+    final matches = program.global ? regex.allMatches(text) : regex.allMatches(text).take(1);
+    final matched = <RegExpMatch>[];
+    var bytes = 32;
+    String? skipCode;
+    String? skipMessage;
+    for (final match in matches) {
+      if (matched.length >= remaining) {
+        skipCode = 'replacement-limit';
+        skipMessage = '本次显示累计替换次数将超过保护上限。';
+        break;
+      }
+      bytes += 64;
+      for (final reference in references) {
+        final number = int.tryParse(reference);
+        String? value;
+        if (number != null) {
+          if (number >= 0 && number <= match.groupCount) {
+            value = match[number];
+          }
+        } else if (reference.startsWith('n:')) {
+          final name = reference.substring(2);
+          if (match.groupNames.contains(name)) {
+            value = match.namedGroup(name);
+          }
+        }
+        bytes += regexUtf8Length(reference) + 16;
+        if (value != null) {
+          bytes += regexUtf8Length(value, stopAfter: maxCaptureBytes);
+        }
+        if (bytes > maxCaptureBytes) {
+          skipCode = 'capture-limit';
+          skipMessage = '捕获数据超过内部传输上限。';
+          break;
+        }
+      }
+      if (skipCode != null) break;
+      if (bytes > maxCaptureBytes) {
+        skipCode = 'capture-limit';
+        skipMessage = '匹配描述超过内部传输上限。';
+        break;
+      }
+      matched.add(match);
+    }
+    if (skipCode != null) {
+      warnings.length = warningBase;
+      warn(slot, skipCode, skipMessage!);
+      continue;
+    }
+    if (matched.isEmpty) continue;
+
+    final template = rule['template']! as String;
+    final templateBytes = rule['templateBytes']! as int;
+    final trimStrings = (rule['trimStrings']! as List).cast<String>();
+    final scriptName = rule['scriptName']! as String;
+    var ruleReplacements = 0;
+    try {
+      final output = RegexBoundedText(maxOutputBytes);
+      var previousEnd = 0;
+      for (final match in matched) {
+        output.add(text.substring(previousEnd, match.start));
+        if (totalReplacements + ruleReplacements >= maxReplacements) {
+          throw const RegexDisplayLimit('replacement-limit', '本次显示累计替换已达上限。');
+        }
+        ruleReplacements++;
+        final replacement = references.isEmpty
+            ? template
+            : replacePureDisplayTemplate(
+                scriptName: scriptName,
+                template: template,
+                templateBytes: templateBytes,
+                trimStrings: trimStrings,
+                match: match,
+                input: text,
+                maximum: maxOutputBytes,
+              );
+        // A captured group may introduce macro syntax from the message itself;
+        // yield cleanly before committing this rule so the host runs `expand`.
+        if (checkMacroTriggers && references.isNotEmpty && hasDisplayMacroSyntax(replacement)) {
+          warnings.length = warningBase;
+          return {
+            'status': RegexCompileStatus.compatible.name,
+            'text': text,
+            'replacements': totalReplacements,
+            'warnings': warnings,
+            'completed': slot,
+            'needsHost': true,
+          };
+        }
+        output.add(replacement);
+        previousEnd = match.end;
+      }
+      output.add(text.substring(previousEnd));
+      totalReplacements += ruleReplacements;
+      text = output.toString();
+    } on RegexDisplayLimit catch (error) {
+      totalReplacements += ruleReplacements;
+      warn(slot, error.code, error.message);
+    } catch (_) {
+      totalReplacements += ruleReplacements;
+      warn(slot, 'replacement-error', '显示规则的宏或替换失败，保留前一条规则的文本。');
+    }
+  }
+  return {
+    'status': RegexCompileStatus.compatible.name,
+    'text': text,
+    'replacements': totalReplacements,
+    'warnings': warnings,
+    'completed': rules.length,
+  };
 }

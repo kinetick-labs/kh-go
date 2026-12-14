@@ -1,4 +1,4 @@
-// 桌面图标: the picker switches the launcher icon through the native side and
+// Desktop Icon: the picker switches the launcher icon through the native side and
 // says so; the row is measured; the previews match the shipped icon layers.
 // Goldens:
 //
@@ -49,7 +49,7 @@ Widget _page() => Scaffold(
   body: SafeArea(
     child: ListView(
       children: const [
-        SettingsSection(title: '桌面图标', children: [AppIconPicker()]),
+        SettingsSection(title: 'Desktop icon', children: [AppIconPicker()]),
       ],
     ),
   ),
@@ -89,7 +89,7 @@ void main() {
       await _pump(tester, _FakeLauncher(current: AppIcon.night));
       final xs = [for (final icon in AppIcon.values) tester.getCenter(find.text(icon.label)).dx];
       expect(xs, orderedEquals([...xs]..sort()));
-      expect(AppIcon.values.map((i) => i.label), ['雾蓝', '夜幕', '霜白', '墨']);
+      expect(AppIcon.values.map((i) => i.label), ['Mist Blue', 'Nightfall', 'Frost White', 'ink']);
       expect(_chosen(tester), AppIcon.night);
       handle.dispose();
     });
@@ -98,11 +98,11 @@ void main() {
       final handle = tester.ensureSemantics();
       final launcher = _FakeLauncher();
       await _pump(tester, launcher);
-      await tester.tap(find.text('霜白'));
+      await tester.tap(find.text('Frost White'));
       await tester.pumpAndSettle();
       expect(launcher.sets, [AppIcon.frost]);
       expect(_chosen(tester), AppIcon.frost);
-      expect(find.text('桌面图标已选择，回到桌面后更新'), findsOneWidget);
+      expect(find.text('Desktop icon selected; update after returning to desktop'), findsOneWidget);
       handle.dispose();
     });
 
@@ -110,11 +110,11 @@ void main() {
       final handle = tester.ensureSemantics();
       final launcher = _FakeLauncher()..fail = true;
       await _pump(tester, launcher);
-      await tester.tap(find.text('墨'));
+      await tester.tap(find.text('ink'));
       await tester.pumpAndSettle();
       expect(launcher.sets, [AppIcon.ink]);
       expect(_chosen(tester), AppIcon.mist);
-      expect(find.text('没能更换，稍后再试'), findsOneWidget);
+      expect(find.text('Could not switch, try again later'), findsOneWidget);
       handle.dispose();
     });
 
@@ -122,18 +122,18 @@ void main() {
       final handle = tester.ensureSemantics();
       final launcher = _FakeLauncher()..fail = true;
       await _pump(tester, launcher, os: 'ohos');
-      await tester.tap(find.text('墨'));
+      await tester.tap(find.text('ink'));
       await tester.pumpAndSettle();
       expect(_chosen(tester), AppIcon.mist);
-      expect(find.text('没能更换。使用自定义主题或应用分身时不能换桌面图标'), findsOneWidget);
-      expect(find.text('没能更换，稍后再试'), findsNothing);
+      expect(find.text('Could not change it. The launcher icon cannot be changed when using a custom theme or app clone'), findsOneWidget);
+      expect(find.text('Could not switch, try again later'), findsNothing);
       handle.dispose();
     });
 
     testWidgets('the current icon does nothing', (tester) async {
       final launcher = _FakeLauncher();
       await _pump(tester, launcher);
-      await tester.tap(find.text('雾蓝'));
+      await tester.tap(find.text('Mist Blue'));
       await tester.pumpAndSettle();
       expect(launcher.sets, isEmpty);
       expect(find.byType(SnackBar), findsNothing);
@@ -143,11 +143,11 @@ void main() {
       final handle = tester.ensureSemantics();
       final launcher = _FakeLauncher()..gate = Completer<void>();
       await _pump(tester, launcher);
-      await tester.tap(find.text('夜幕'));
+      await tester.tap(find.text('Nightfall'));
       await tester.pump();
       // Shown at once, before the launcher answers.
       expect(_chosen(tester), AppIcon.night);
-      await tester.tap(find.text('墨'));
+      await tester.tap(find.text('ink'));
       await tester.pump();
       expect(_chosen(tester), AppIcon.ink);
       expect(launcher.sets, [AppIcon.night]);
@@ -296,7 +296,7 @@ void main() {
       }
     });
 
-    testWidgets("墨's glyph colour", (tester) async {
+    testWidgets("Ink's glyph colour", (tester) async {
       final bytes = File('$res/mipmap-xxxhdpi/ic_launcher_ink_foreground.png').readAsBytesSync();
       final rgba = await tester.runAsync(() async {
         final frame = await (await ui.instantiateImageCodec(bytes)).getNextFrame();

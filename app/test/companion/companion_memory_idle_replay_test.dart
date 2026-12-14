@@ -131,7 +131,7 @@ class _Phone {
         input: {
           'kind': 'preference',
           'text': text,
-          'keywords': ['酸奶'],
+          'keywords': ['Yogurt'],
         },
       );
       expect(result.applied, isTrue);
@@ -176,10 +176,10 @@ void main() {
 
   test('fixture 15 an examined unchanged archive makes no auxiliary HTTP request across 24 hours', () async {
     final phone = _Phone();
-    final a = phone.say('a', '酸奶我只买原味。');
-    final b = phone.say('b', '我买酸奶一直只选原味。');
-    phone.remember(a, '你买酸奶只选原味。');
-    phone.remember(b, '酸奶你只买原味的。');
+    final a = phone.say('a', 'I only buy plain yogurt.');
+    final b = phone.say('b', 'I always buy only plain yogurt.');
+    phone.remember(a, 'You only buy plain yogurt.');
+    phone.remember(b, 'You only buy plain yogurt.');
     expect(phone.store.cards(), hasLength(2));
     expect(phone.store.requests(), isEmpty);
     // Day-0 sources are already a complete local day before the first
@@ -188,7 +188,7 @@ void main() {
     phone.answer = (input) {
       expect(input['kind'], 'extract');
       expect((input['sources'] as List).map((row) => (row as Map)['id']), unorderedEquals(['a', 'b']));
-      return '原话已检查，没有新增条目。';
+      return 'Original wording checked; no new entries.';
     };
     expect(await phone.worker.extract(offsetMinutes: _offsetMinutes), CompanionMemoryWork.committed);
     phone.answer = (input) {
@@ -196,7 +196,7 @@ void main() {
       expect(input['local_day'], '2026-11-21');
       expect((input['sources'] as List).map((row) => (row as Map)['id']), unorderedEquals(['a', 'b']));
       expect(input['cards'], hasLength(2));
-      return '已有条目已检查，没有修改。';
+      return 'Existing entries checked; no changes.';
     };
     expect(await phone.worker.consolidate(offsetMinutes: _offsetMinutes), CompanionMemoryWork.committed);
     expect(phone.posts, hasLength(2));
@@ -215,7 +215,7 @@ void main() {
     // Two distinct sentences still exist. Zero subsequent cloud work is due
     // to examined versions, not to an empty candidate set after a local merge.
     final retained = phone.store.cards().map((row) => row['text']).toSet();
-    expect(retained, {'你买酸奶只选原味。', '酸奶你只买原味的。'});
+    expect(retained, {'You only buy plain yogurt.', 'You only buy plain skyr.'});
     await _quietDay(phone);
     expect(phone.store.cards().map((row) => row['text']).toSet(), retained);
   });

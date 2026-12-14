@@ -60,7 +60,7 @@ void main() {
         'v': 2,
         'type': 'actions',
         'items': [
-          {'label': '短', 'action': 'a'},
+          {'label': 'Short', 'action': 'a'},
           {'label': 'A longer button label', 'action': 'b'},
         ],
       }, scale: 2),
@@ -74,7 +74,7 @@ void main() {
       expect(size.width, greaterThanOrEqualTo(48));
       expect(size.height, greaterThanOrEqualTo(48));
     }
-    for (final label in ['短', 'A longer button label']) {
+    for (final label in ['Short', 'A longer button label']) {
       final padding = tester.widget<Padding>(find.byKey(ValueKey('plugin-v2-button-padding:$label')));
       expect(padding.padding, const EdgeInsets.all(12));
     }
@@ -83,7 +83,7 @@ void main() {
 
   testWidgets('v2 confirmation shares the plugin outline rather than a grant control', (tester) async {
     usePhoneView(tester);
-    await tester.pumpWidget(page({'v': 2, 'type': 'confirm', 'id': 'save', 'confirmLabel': '保存', 'cancelLabel': '返回'}));
+    await tester.pumpWidget(page({'v': 2, 'type': 'confirm', 'id': 'save', 'confirmLabel': 'Save', 'cancelLabel': 'Back'}));
     expect(find.byType(DshUiV2ActionButton), findsNWidgets(2));
     expect(find.byType(FilledButton), findsNothing);
     expect(find.byType(AlertDialog), findsNothing);
@@ -429,6 +429,8 @@ void main() {
     testWidgets('v2 $kind keeps painted category contrast after selecting another category', (tester) async {
       usePhoneView(tester);
       for (final brightness in Brightness.values) {
+        // A fresh chart for each theme: the same data again keeps its selection.
+        await tester.pumpWidget(const SizedBox());
         await tester.pumpWidget(
           page({
             'v': 2,

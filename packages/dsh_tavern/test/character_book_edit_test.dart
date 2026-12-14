@@ -52,15 +52,15 @@ void main() {
     final expected = _copy(record.card.json);
     final fields = <String, Object?>{
       'enabled': false,
-      'keys': ['灯塔', '鲸'],
-      'secondary_keys': ['红', '蓝'],
+      'keys': ['Lighthouse', 'whale'],
+      'secondary_keys': ['red', 'blue'],
       'selective': true,
       'position': 'after_char',
       'insertion_order': 0,
       'constant': true,
       'use_regex': true,
-      'content': '@@depth 2\r\n 原文 {{user}} / \$1 🐋 \n',
-      'comment': '保留空白的说明 ',
+      'content': '@@depth 2\r\n Original {{user}} / \$1 🐋 \n',
+      'comment': 'Explanation preserving whitespace ',
       'extensions': {
         'selectiveLogic': 3,
         'position': 4,
@@ -90,7 +90,7 @@ void main() {
     expectedEntry['extensions'] = {
       ...(fields['extensions']! as Map<String, Object?>),
       'unknown': {
-        'nested': '保留',
+        'nested': 'Keep',
         'added': ['nested', null],
       },
     };
@@ -98,15 +98,21 @@ void main() {
     expect(edited.card.json, expected);
     expect(edited.importedAt, importedAt);
     expect(edited.avatarPath, record.avatarPath);
-    expect(edited.card.originalBytes, orderedEquals(record.card.originalBytes!));
-    expect(edited.card.png, record.card.png);
-    expect(edited.card.assets, record.card.assets);
+    expect(edited.assetPaths, record.assetPaths);
+    expect(edited.hasPng, record.hasPng);
+    expect(edited.card.originalBytes, isNull);
+    expect(edited.card.png, isNull);
+    expect(edited.card.assets, isEmpty);
     final afterFiles = await _files(directory);
     expect(afterFiles.keys, unorderedEquals(beforeFiles.keys));
     for (final name in beforeFiles.keys.where((name) => name != 'card.json')) {
       expect(afterFiles[name], orderedEquals(beforeFiles[name]!), reason: name);
     }
-    expect((await CharacterLibrary(root).read(record.id))!.card.json, expected);
+    final reloaded = (await CharacterLibrary(root).read(record.id))!;
+    expect(reloaded.card.json, expected);
+    expect(reloaded.card.originalBytes, orderedEquals(record.card.originalBytes!));
+    expect(reloaded.card.png, record.card.png);
+    expect(reloaded.card.assets, record.card.assets);
   });
 
   test('extensions recursively merge objects replace arrays and retain explicit null', () async {
@@ -169,7 +175,7 @@ void main() {
       );
       final added = await library.addBookEntry(record.id, {
         'keys': ['new'],
-        'content': '正文',
+        'content': 'Body',
       });
       expect((await CharacterLibrary(root).list()).singleWhere((item) => item.id == record.id).hasLorebook, isTrue);
       final entry = _entries(added).single;
@@ -177,7 +183,7 @@ void main() {
         'id': 0,
         'keys': ['new'],
         'secondary_keys': <String>[],
-        'content': '正文',
+        'content': 'Body',
         'enabled': true,
         'constant': false,
         'selective': false,
@@ -552,7 +558,7 @@ void main() {
     now = editedAt;
     await library.updateBookEntry(record.id, 0, {
       'keys': ['edited'],
-      'content': '@@depth 0\r\n{{user}} 中文',
+      'content': '@@depth 0\r\n{{user}} Chinese',
     });
     final edited = await library.addBookEntry(record.id, {
       'content': 'new entry',

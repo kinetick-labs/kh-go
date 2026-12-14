@@ -59,21 +59,21 @@ class FakeHost {
 }
 
 void main() {
-  final file = Uint8List.fromList(utf8.encode('{"dshgo":2,"kind":"conversation","name":"修复登录"}'));
+  final file = Uint8List.fromList(utf8.encode('{"dshgo":2,"kind":"conversation","name":"Fix login"}'));
   final now = DateTime.utc(2026, 10, 25, 8);
 
   test('upload: only ciphertext leaves, and the link opens it', () async {
     final host = FakeHost();
     final client = HostedShareClient(client: host.client, origin: 'https://go.example', clock: () => now);
-    final link = await client.upload(file, HostedTtl.week, title: '  修复登录  ');
+    final link = await client.upload(file, HostedTtl.week, title: '  Fix login ');
     final sent = host.requests.single;
     expect(sent.url.toString(), 'https://go.example/api/v1/c?ttl=7d');
     expect(sent.bodyBytes.sublist(0, 4), hostedMagic);
-    expect(utf8.decode(sent.bodyBytes, allowMalformed: true), isNot(contains('修复登录')));
+    expect(utf8.decode(sent.bodyBytes, allowMalformed: true), isNot(contains('Fix login')));
     expect(sent.url.toString(), isNot(contains(link.key)));
 
     expect(link.id, 'A000000001');
-    expect(link.title, '修复登录');
+    expect(link.title, 'Fix login');
     expect(link.createdAt, now);
     expect(link.expiresAt, DateTime.utc(2026, 11, 24));
     expect(link.url, startsWith('https://go.example/c/A000000001#k='));
@@ -89,7 +89,7 @@ void main() {
     final a = await client.upload(file, HostedTtl.forever);
     final b = await client.upload(file, HostedTtl.month);
     expect(a.expiresAt, isNull);
-    expect(a.title, '对话');
+    expect(a.title, 'Dialogue');
     expect(host.requests.last.url.queryParameters['ttl'], '30d');
     expect(a.key, isNot(b.key));
   });
@@ -111,10 +111,10 @@ void main() {
     final limited = await failing(429);
     expect(limited.kind, HostedShareError.rateLimited);
     expect(limited.retryAfter, const Duration(seconds: 120));
-    expect(limited.message, '分享太频繁，稍后再试');
+    expect(limited.message, 'Sharing too frequently. Try again later.');
     expect((await failing(503)).kind, HostedShareError.unavailable);
     expect((await failing(400)).kind, HostedShareError.rejected);
-    expect((await failing(415)).message, '没能生成链接');
+    expect((await failing(415)).message, 'Failed to generate link');
   });
 
   test('network trouble is one error', () async {
@@ -174,7 +174,7 @@ void main() {
       id: 'M000000001',
       key: encodeHostedKey(newHostedKey()),
       deleteToken: 'tok',
-      title: '标题',
+      title: 'Title',
       createdAt: now,
       ttl: HostedTtl.month,
       expiresAt: now.add(const Duration(days: 30)),
@@ -182,11 +182,14 @@ void main() {
     );
     final back = HostedLink.fromJson(jsonDecode(jsonEncode(link.toJson())))!;
     expect(back.url, link.url);
+    final legacy = HostedLink.fromJson({...link.toJson(), 'origin': 'https://go.dshtui.com'})!;
+    expect(legacy.url, 'https://go.chimneys.ai/c/${link.id}#k=${link.key}');
+    expect(legacy.deleteToken, link.deleteToken);
     expect(back.deleteToken, 'tok');
     expect(back.expiresAt, link.expiresAt);
     expect(back.ttl, HostedTtl.month);
     expect(HostedLink.fromJson({'id': 'bad'}), isNull);
     expect(HostedLink.fromJson({...link.toJson(), 'k': 'short'}), isNull);
-    expect(HostedLink.fromJson({...link.toJson(), 'origin': 'http://evil'})!.origin, 'https://go.dshtui.com');
+    expect(HostedLink.fromJson({...link.toJson(), 'origin': 'http://evil'})!.origin, 'https://go.chimneys.ai');
   });
 }

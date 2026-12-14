@@ -1,0 +1,23 @@
+{
+  "name": "dshgo-transcript-import",
+  "version": "0.1.5",
+  "title": {
+    "zh": "Transcript import (fixed)",
+    "en": "Transcript Import (fixed)"
+  },
+  "summary": {
+    "zh": "Import an existing chat transcript (JSON/JSONL export) into a brand-new KH Go session as real session events. Pure JS, no install scripts, works on any KH Go host.",
+    "en": "Import an existing chat transcript (JSON/JSONL export) into a brand-new KH Go session as real session events. Pure JS, no install scripts, works on any KH Go host."
+  },
+  "category": "tools",
+  "tags": [
+    "import"
+  ],
+  "keywords": [
+    "transcript import",
+    "JSON",
+    "JSONL"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/xuduanfeng/dshgo-transcript-import"
+}

@@ -18,11 +18,12 @@ import 'performance/performance_state.dart';
 import 'performance/refresh_rate.dart';
 import 'remote/remote_background.dart';
 import 'state/app_info.dart';
+import 'state/exec_host_bridge_state.dart' show execHostBridgeStatusProvider;
 import 'state/appearance_state.dart';
-import 'state/locale_state.dart';
-import 'state/notify_state.dart' show notifyChannelProvider;
 import 'state/star_prompt.dart' show starPromptGateProvider, starPromptProvider;
+import 'state/talk_days_state.dart' show talkDaysProvider;
 import 'state/tile_style_state.dart';
+import 'state/visit_days_state.dart' show visitDaysProvider;
 import 'ui/chat/dsh_ui/dsh_ui_model.dart' show DshUiAppAccent;
 import 'ui/chat/run_info.dart' show runActivityProvider;
 import 'ui/common/keyboard_motion.dart';
@@ -53,19 +54,19 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
   bool? _fluid;
   ThemePack? _themePack;
   Map<String, String> _loadedFonts = const {};
-  late ThemeData _light;
-  late ThemeData _dark;
+  ThemeData? _light;
+  ThemeData? _dark;
 
   /// The language last shown; a change after the first frame rebuilds the
   /// whole tree (text read through `appL10n` has no dependency to notify).
   Locale? _shown;
 
   /// The stored palette arrives a moment after launch; that first switch
-  /// lands without a cross-fade, later ones fade (切换配色).
+  /// lands without a cross-fade, later ones fade (switch color scheme).
   bool _settled = false;
 
   /// Reduced motion as of the last build. Switching it changes the theme's page transitions,
-  /// and that lands at once rather than half a cross-fade later (减少动画).
+  /// and that lands at once rather than half a cross-fade later (reduce animation).
   bool? _reducedBefore;
 
   /// MaterialApp builds Theme for AnimationStyle.noAnimation and AnimatedTheme for anything else,
@@ -78,16 +79,16 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    // Start loading the stored tile style now, so 全部功能 opens in it rather
+    // Start loading the stored tile style now, so all features open in it rather
     // than flashing the default first.
     ref.read(tileStyleProvider);
     // KH Go: usage statistics are compiled out (UsageBuild.active == false); the
     // controller is never started, so nothing counts and nothing is ever sent.
-    // 公测版: the star prompt counts time in front from launch, in either 界面.
+    // Open beta: the star prompt counts time in front from launch, in either interface.
     if (ref.read(starPromptGateProvider)) ref.read(starPromptProvider);
-    // 伙伴小屋: her invitation ledger is read now, so it is known before the room opens.
+    // Partner Cabin: her invitation ledger is read now, so it is known before the room opens.
     ref.read(companionInitiativeProvider);
-    // 刷新率: some systems cap third-party apps at 60 Hz and then show their per-app
+    // Refresh rate: some systems cap third-party apps at 60 Hz and then show their per-app
     // switch as an in-app setting; the app answers frames to run at the fastest rate
     // while it is actually drawing (see RefreshRateService).
     RefreshRateService.instance.start();
@@ -98,15 +99,6 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
-  }
-
-  /// 跟随系统: the system language changed while the app was open.
-  @override
-  void didChangeLocales(List<Locale>? locales) {
-    if (ref.read(appLanguageProvider) != AppLanguage.system) return;
-    setState(() {});
-    // Android re-registers the notification channels under the new language.
-    unawaited(ref.read(notifyChannelProvider).status());
   }
 
   /// Decoded pet sheets nobody pins and cached avatar stills go, as Flutter's
@@ -122,6 +114,11 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
   @override
   void didChangeAccessibilityFeatures() => setState(() {});
 
+  /// System brightness changed while the app was open: in [ThemeMode.system],
+  /// lazily build the opposite brightness theme on demand.
+  @override
+  void didChangePlatformBrightness() => setState(() {});
+
   void _themesFor(
     AppAccent accent,
     bool english,
@@ -129,53 +126,57 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
     bool instantPages,
     bool fluid,
     ThemePack? themePack,
-    Map<String, String> loadedFonts,
-  ) {
-    if (accent == _accent &&
-        english == _english &&
-        glassBlur == _glassBlur &&
-        instantPages == _instantPages &&
-        fluid == _fluid &&
-        themePack == _themePack &&
-        mapEquals(loadedFonts, _loadedFonts)) {
-      return;
+    Map<String, String> loadedFonts, {
+    required bool needDark,
+  }) {
+    final changed =
+        accent != _accent ||
+        english != _english ||
+        glassBlur != _glassBlur ||
+        instantPages != _instantPages ||
+        fluid != _fluid ||
+        themePack != _themePack ||
+        !mapEquals(loadedFonts, _loadedFonts);
+    if (changed) {
+      _accent = accent;
+      _english = english;
+      _glassBlur = glassBlur;
+      _instantPages = instantPages;
+      _fluid = fluid;
+      _themePack = themePack;
+      _loadedFonts = loadedFonts;
+      _light = null;
+      _dark = null;
+      // Plugin views that ask for `accent: "app"` follow the palette.
+      DshUiAppAccent.set(accent.seed.toARGB32());
     }
-    _accent = accent;
-    _english = english;
-    _glassBlur = glassBlur;
-    _instantPages = instantPages;
-    _fluid = fluid;
-    _themePack = themePack;
-    _loadedFonts = loadedFonts;
-    // Plugin views that ask for `accent: "app"` follow the palette.
-    DshUiAppAccent.set(accent.seed.toARGB32());
     // English UI still shows Chinese content: keep its glyphs Chinese.
-    final glyphs = english ? AppLocale.zhCN : null;
-    _light = buildLightTheme(
-      accent: accent,
-      glyphLocale: glyphs,
-      glassBlur: glassBlur,
-      instantPages: instantPages,
-      fluid: fluid,
-      themePack: themePack,
-      loadedFonts: loadedFonts,
-    );
-    _dark = buildDarkTheme(
-      accent: accent,
-      glyphLocale: glyphs,
-      glassBlur: glassBlur,
-      instantPages: instantPages,
-      fluid: fluid,
-      themePack: themePack,
-      loadedFonts: loadedFonts,
-    );
+    final glyphs = english ? AppLocale.glyphs : null;
+    if (needDark) {
+      _dark ??= buildDarkTheme(
+        accent: accent,
+        glyphLocale: glyphs,
+        glassBlur: glassBlur,
+        instantPages: instantPages,
+        fluid: fluid,
+        themePack: themePack,
+        loadedFonts: loadedFonts,
+      );
+    } else {
+      _light ??= buildLightTheme(
+        accent: accent,
+        glyphLocale: glyphs,
+        glassBlur: glassBlur,
+        instantPages: instantPages,
+        fluid: fluid,
+        themePack: themePack,
+        loadedFonts: loadedFonts,
+      );
+    }
   }
 
   Locale _resolveLocale() {
-    final locale = AppLocale.resolve(
-      ref.watch(appLanguageProvider).locale,
-      WidgetsBinding.instance.platformDispatcher.locales,
-    );
+    final locale = AppLocale.en;
     if (locale != _shown) {
       final first = _shown == null;
       _shown = locale;
@@ -204,15 +205,26 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(companionAlwaysOnOwnerProvider);
     if (widget.home == null) ref.watch(remoteBackgroundProvider);
     // Only Android's native phone control knows her sessions.
     if (Platform.isAndroid) {
       ref.watch(companionPhoneSessionsBridgeProvider);
       ref.watch(phoneOperatorBridgeProvider);
     }
-    if (ref.watch(companionResidencyProvider).enabled) ref.watch(petOverlayBridgeProvider);
-    // 刷新率设置改动时告诉原生;setMode 对同一个值不做任何事。
+    if (Platform.isAndroid || Platform.operatingSystem == 'ohos') {
+      ref.listen(execHostBridgeStatusProvider, (_, _) {});
+    }
+    ref.watch(companionAlwaysOnOwnerProvider);
+    // Each day the app is opened counts for days visited, from the first launch on;
+    // and the turns of past year's conversations count from launch, before anything is sent.
+    if (widget.home == null) {
+      ref.listen(visitDaysProvider, (_, _) {});
+      ref.listen(talkDaysProvider, (_, _) {});
+    }
+    if (ref.watch(companionResidencyProvider.select((s) => s.enabled))) {
+      ref.watch(petOverlayBridgeProvider);
+    }
+    // When refresh rate setting changes, notify native; setMode does nothing for the same value.
     unawaited(RefreshRateService.instance.setMode(ref.watch(performancePrefsProvider.select((p) => p.refreshRate))));
     final themeMode = ref.watch(uiThemeModeProvider.select((s) => s.value));
     final appearance = ref.watch(appearanceProvider);
@@ -222,13 +234,25 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
     final locale = _resolveLocale();
     final performance = ref.watch(
       performanceDefaultsProvider.select(
-        (p) => (blur: p.blur, reduceMotion: p.reduceMotion, fluidMotion: p.fluidMotion),
+        (p) => (
+          blur: p.blur,
+          reduceMotion: p.reduceMotion,
+          fluidMotion: p.fluidMotion,
+          progressiveBlur: p.progressiveBlur,
+          textShimmer: p.textShimmer,
+          textScramble: p.textScramble,
+          dynamicToolbar: p.dynamicToolbar,
+        ),
       ),
     );
     final reduced =
         performance.reduceMotion || WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
     final fluid = performance.fluidMotion && !reduced;
     FrameClock.instance.enabled = fluid;
+    final platformBrightness =
+        MediaQuery.maybePlatformBrightnessOf(context) ?? WidgetsBinding.instance.platformDispatcher.platformBrightness;
+    final needDark =
+        themeMode == ThemeMode.dark || (themeMode == ThemeMode.system && platformBrightness == Brightness.dark);
     _themesFor(
       ref.watch(accentProvider),
       locale.languageCode == 'en',
@@ -237,6 +261,7 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
       fluid,
       ref.watch(activeThemePackProvider),
       ref.watch(activeThemeFontsProvider),
+      needDark: needDark,
     );
     if (!waiting && !_settled) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _settled = true);
@@ -263,7 +288,7 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
       supportedLocales: AppLocale.supported,
       localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
       // A phone on its side: the cutout's inset on both sides (side_insets). Over everything,
-      // the launch screen of a cold start (启动画面).
+      // the launch screen of a cold start (splash screen).
       builder: (context, child) {
         final media = MediaQuery.of(context);
         return MediaQuery(
@@ -271,6 +296,10 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
           data: media.copyWith(disableAnimations: media.disableAnimations || performance.reduceMotion),
           child: AppMotionScope(
             fluid: fluid,
+            progressiveBlur: performance.progressiveBlur && !reduced,
+            textShimmer: performance.textShimmer && !reduced,
+            textScramble: performance.textScramble && !reduced,
+            dynamicToolbar: performance.dynamicToolbar && !reduced,
             child: ThemeRevealHost(
               child: Stack(
                 fit: StackFit.expand,

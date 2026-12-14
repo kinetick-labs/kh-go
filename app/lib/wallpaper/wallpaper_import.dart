@@ -1,8 +1,8 @@
-// 自定义壁纸的导入：就是启动画面那条链路（lib/launch/launch_import.dart：系统选择器 → 按字节
-// 上限流式拷进私有目录 → 看文件头认类型 → 解码一遍确认能读、取边缘色），换成壁纸的预算：
-// 图片 15 MB、视频 30 MB 以内，放 `<support>/wallpaper/`。动图（GIF、动画 WebP / PNG）记成动图：
-// 烘焙只取首帧，播放由 wallpaper_frames.dart 逐帧解码。视频（能播视频的平台才收：鸿蒙没有）
-// 由原生读出长宽、有没有声音，存下第一帧当 poster；播放见 wallpaper_video.dart。
+// Importing a custom wallpaper: it's the same path as the launch screen (lib/launch/launch_import.dart: system picker → by bytes
+// stream-copy up to the limit into a private directory → inspect the file header to identify the type → decode once to confirm it can be read and extract edge colors), converted to the wallpaper budget:
+// Images within 15 MB, videos within 30 MB, placed in `<support>/wallpaper/`. Animated images (GIF, animated WebP / PNG) are recorded as animated:
+// Baking takes only the first frame; playback is decoded frame by frame by wallpaper_frames.dart. Video (accepted only on platforms that can play video: HarmonyOS does not)
+// Read width/height and whether there is audio natively, store the first frame as the poster; for playback see wallpaper_video.dart.
 
 import 'dart:async';
 import 'dart:io';

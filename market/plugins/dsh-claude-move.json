@@ -1,0 +1,25 @@
+{
+  "name": "dsh-claude-move",
+  "version": "0.4.23",
+  "title": {
+    "zh": "Session migration wizard",
+    "en": "Session migration wizard"
+  },
+  "summary": {
+    "zh": "Migration wizard for Claude Code, Codex, OpenCode and Hermes: migrate sessions, memories, skills, instructions and slash commands into KH Go; the /move wizard can be resumed.",
+    "en": "Migration wizard for Claude Code, Codex, OpenCode and Hermes: move sessions, memories, skills, instructions and slash commands into KH Go with a resumable /move wizard."
+  },
+  "category": "tools",
+  "tags": [
+    "import",
+    "long-memory"
+  ],
+  "keywords": [
+    "Claude Code",
+    "Codex",
+    "OpenCode",
+    "Session migration"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/PerryLink/dsh-claude-move"
+}

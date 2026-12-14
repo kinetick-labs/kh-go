@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
-
-import io.github.ccch1mneyyy.dsh_app.phone.SensitiveWords
+package io.github.ccch1mneyyy.dsh_apPage only partially read; cannot confirm whether the list has reached the end.t io.github.ccch1mneyyy.dsh_app.phone.SensitiveWords
 
 // A plain copy of the accessibility tree: what ScreenFormat needs and nothing
 // Android-typed, so the formatting rules run in a JVM test. TreeCapture
@@ -101,6 +99,9 @@ class UiNode(
     val actionClick: Boolean = false,
     /** Actual enumeration result; default/legacy copies do not assert coverage. */
     internal val subtreeReadComplete: Boolean = false,
+    /** Taken from the native node, never the previous text-change event. */
+    val packageName: String? = null,
+    val notificationMarker: Boolean = false,
 )
 
 enum class WindowKind { APP, SYSTEM }

@@ -1,4 +1,5 @@
 import '../../ohos/plugins/preload.mjs';
+import { installMemorySessions } from './session-fixture.mjs';
 import { selectedPackage as readSelectedPackage } from './plugin-selection-fixture.mjs';
 import assert from 'node:assert/strict';
 import { createServer, request } from 'node:http';
@@ -29,18 +30,20 @@ export function selectedEntry(dir, packageName = name) {
 }
 export async function runInstalledTool(dir, expectedVersion) {
   const [{ Context }, { SystemPrompt }, { ToolRuntime }, native] = await Promise.all([
-    'cordis', 'dsh-system-prompt', 'dsh-tools', 'dsh-tool-executor-native',
+    'cordis', 'dsh-system-prompt', 'dsh-tools', 'dsh-tool-registry-native',
   ].map(load));
   const ctx = new Context();
   try {
+    await installMemorySessions(ctx, load);
+    await ctx.plugin((await load('dsh-session-projection')).SessionProjectionRegistry);
     await ctx.plugin(SystemPrompt, {}); await ctx.plugin(ToolRuntime, {}); await ctx.plugin(native);
     const entry = selectedEntry(dir);
     await ctx.plugin(await import(pathToFileURL(entry)));
     const batch = await ctx.tools.execute({ calls: [{ id: 'installed-echo', name: 'ohos_installed_echo',
-      arguments: JSON.stringify({ text: '已安装纯JS工具' }) }], signal: new AbortController().signal });
+      arguments: JSON.stringify({ text: 'Installed pure JS tool' }) }], signal: new AbortController().signal });
     const result = batch.results[0].result;
     assert.notEqual(result.isError, true, JSON.stringify(result));
-    assert.deepEqual(JSON.parse(result.content[0].text), { text: '已安装纯JS工具', version: expectedVersion });
+    assert.deepEqual(JSON.parse(result.content[0].text), { text: 'Installed pure JS tool', version: expectedVersion });
     return { entry, result };
   } finally { await ctx.fiber.dispose(); }
 }
@@ -118,14 +121,14 @@ export async function fixture(t, definitions = {}, { profileName = 'web', requir
   const rows = [{ insert: [{ id: 'manager', name: pathToFileURL(managerEntry).href, config: { registry, fallbackRegistries: network?.fallbackRegistries ?? [], inspectTimeoutMs: 5000 } }] }];
   if (hmr) rows[0].insert.unshift(...[
     ['timer', 'cordis-plugin-timer'], ['hmr', 'dsh-hmr'],
-    ['system-prompt', 'dsh-system-prompt'], ['tools', 'dsh-tools'], ['executor', 'dsh-tool-executor-native'],
+    ['system-prompt', 'dsh-system-prompt'], ['tools', 'dsh-tools'], ['executor', 'dsh-tool-registry-native'],
   ].map(([id, pkg]) => ({ id, name: pathToFileURL(join(prefix, 'node_modules/@deepseek-ai', pkg, 'lib/index.js')).href,
     ...(id === 'hmr' ? { config: { root: [] } } : {}) })));
   await writeFile(patchPath, JSON.stringify(rows));
   const start = async (active = false) => {
     await ctx?.fiber.dispose();
     const activeRows = active ? [{ insert: [
-      ...['dsh-system-prompt', 'dsh-tools', 'dsh-tool-executor-native'].map((pkg, i) => ({
+      ...['dsh-system-prompt', 'dsh-tools', 'dsh-tool-registry-native'].map((pkg, i) => ({
         id: 'fixture-service-' + i, name: pathToFileURL(join(prefix, 'node_modules/@deepseek-ai', pkg, 'lib/index.js')).href })),
       { id: 'installed-root', name },
     ] }] : [];
@@ -134,13 +137,17 @@ export async function fixture(t, definitions = {}, { profileName = 'web', requir
     const resolution = hmr ? await createRuntimeResolution({ installAnchor, home,
       profile: loadProfile('dsh', profileName, installAnchor, home) }) : undefined;
     ctx = await boot('dsh', main, [...rows, ...activeRows], async c => {
+      if (hmr || active) {
+        await installMemorySessions(c, load);
+        await c.plugin((await load('dsh-session-projection')).SessionProjectionRegistry);
+      }
       if (hmr) c.provide('appReady', { onReady(listener) {
         if (ready) listener(); else listeners.add(listener);
         return () => listeners.delete(listener);
       } });
       c.provide('profileContext', {
-      dir, home, installAnchor: join(prefix, 'node_modules/@deepseek-ai/dsh/package.json'), patchPath,
-      overlays: [], startedBundles: active ? [name] : [], telemetryDisabledEnv: '1',
+      name: profileName, cwd: dir, dir, home, installAnchor: join(prefix, 'node_modules/@deepseek-ai/dsh/package.json'), patchPath,
+      overlayPaths: [], startedBundles: active ? [name] : [], telemetryDisabledEnv: '1',
     });
       if (hmr) await c.plugin(PluginPackages, { resolution });
     });
@@ -183,8 +190,8 @@ export async function fixture(t, definitions = {}, { profileName = 'web', requir
 
 
 export async function executeTool(ctx, version) {
-  const batch = await ctx.tools.execute({ calls: [{ id: 'hmr-echo', name: 'ohos_installed_echo', arguments: JSON.stringify({ text: 'HMR真实工具' }) }], signal: new AbortController().signal });
+  const batch = await ctx.tools.execute({ calls: [{ id: 'hmr-echo', name: 'ohos_installed_echo', arguments: JSON.stringify({ text: 'HMR real tool' }) }], signal: new AbortController().signal });
   const result = batch.results[0].result;
   assert.notEqual(result.isError, true, JSON.stringify(result));
-  assert.deepEqual(JSON.parse(result.content[0].text), { text: 'HMR真实工具', version });
+  assert.deepEqual(JSON.parse(result.content[0].text), { text: 'HMR real tool', version });
 }

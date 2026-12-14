@@ -17,12 +17,12 @@ async function fixture(t) {
   const f = await createFixture({ now: () => clock });
   t.after(() => f.dispose());
   const { agent } = await f.createAgent('CONTEXT');
-  const message = (rpcId, text = '  真人逐字原话\n') => f.engine.llm.createUserMessage({
+  const message = (rpcId, text = '  Verbatim words from the person\n') => f.engine.llm.createUserMessage({
     source: { kind: 'user', rpcId }, content: [{ type: 'text', text }],
   });
   const body = (requestId, extra = {}) => ({ v: 1, sessionId: agent.id, requestId,
     instanceId: f.promptContext.info(agent).instanceId, events: [], ...extra });
-  const event = id => ({ id, kind: 'pet', at: clock, detail: '摸了摸头' });
+  const event = id => ({ id, kind: 'pet', at: clock, detail: 'Patted head' });
   return { ...f, agent, message, body, event, now: () => clock, setTime: value => { clock = value; } };
 }
 
@@ -39,6 +39,29 @@ integration('actual Inbox same-turn steer clears the overnight gap after actual 
   assert.doesNotMatch(s.render(agent), /idleSinceHumanMinutes/);
 });
 
+for (const [label, first, second, kept, tied] of [
+  ['older delivery arrives last', [8, 9, 10, 11, 12, 13, 14, 15], [1, 2, 3, 4], [8, 9, 10, 11, 12, 13, 14, 15]],
+  ['interleaved deliveries', [1, 3, 5, 7, 9, 11, 13, 15], [4, 6, 8, 10, 12, 14], [8, 9, 10, 11, 12, 13, 14, 15]],
+  ['in-order delivery', [1, 2, 3, 4], [8, 9, 10, 11, 12, 13, 14, 15], [8, 9, 10, 11, 12, 13, 14, 15]],
+  ['simultaneous events arrive on separate claims', [0, 2, 4, 6, 8], [1, 3, 5, 7, 9], [2, 3, 4, 5, 6, 7, 8, 9], true],
+]) {
+  integration(`same-turn room context keeps the eight latest interactions when ${label}`, async t => {
+    const f = await fixture(t), s = f.promptContext, { agent } = f;
+    const events = values => values.map(value => ({ ...f.event(`touch-${value}`), at: f.now() - 20 + (tied ? 0 : value) }));
+    s.prepare(agent, f.body('first', { events: events(first) }));
+    s.prepare(agent, f.body('later', { events: events(second) }));
+    const original = f.message('first');
+    agent.inbox.append('next-turn', original);
+    agent.inbox.claim('next-turn', 1);
+    agent.session.append('user/message', original, { surfaceOp: 'append' });
+    agent.inbox.append('next-step', f.message('later'));
+    agent.inbox.claim('next-step', 1);
+    const rendered = s.render(agent);
+    const entry = JSON.parse(rendered.slice('<companion_context>'.length, -'</companion_context>'.length));
+    assert.deepEqual(entry.events.map(event => event.id), kept.map(value => `touch-${value}`));
+  });
+}
+
 integration('actual non-RPC owner steer clears same-turn idle and the previous query context', async t => {
   const f = await fixture(t), s = f.promptContext, { agent } = f;
   s.prepare(agent, f.body('morning'), [{ text: 'PREVIOUS_RPC_QUERY', expiresAt: null }], f.now() - 20 * 3600000);
@@ -49,7 +72,7 @@ integration('actual non-RPC owner steer clears same-turn idle and the previous q
   const committed = agent.session.append('user/message', first, { surfaceOp: 'append' });
   f.setTime(committed.time + 60000);
   const followup = f.engine.llm.createUserMessage({ source: { kind: 'user' },
-    content: [{ type: 'text', text: '  真人通过非 RPC 入口继续说话\n' }] });
+    content: [{ type: 'text', text: '  A real person continues speaking through a non-RPC entry\n' }] });
   agent.inbox.append('next-step', followup); agent.inbox.claim('next-step', 1);
   assert.equal(s.render(agent), '');
   assert.equal(Object.hasOwn(followup.source, 'rpcId'), false);
@@ -59,9 +82,9 @@ integration('actual Inbox edit preserves request-bound event and retrieval despi
   const f = await fixture(t), s = f.promptContext, { agent } = f;
   s.prepare(agent, f.body('edit', { events: [f.event('pet-edit')] }), [{ text: 'QUERY_EDIT', expiresAt: null }]);
   const original = f.message('edit'); agent.inbox.append('next-turn', original);
-  agent.inbox.replace(original.id, Object.freeze({ ...original, content: [{ type: 'text', text: '  编辑后的原话  ' }] }));
+  agent.inbox.replace(original.id, Object.freeze({ ...original, content: [{ type: 'text', text: '  Edited original words ' }] }));
   const [line] = agent.inbox.claim('next-turn', 1);
-  assert.equal(line.source.rpcId, 'edit'); assert.equal(line.content[0].text, '  编辑后的原话  ');
+  assert.equal(line.source.rpcId, 'edit'); assert.equal(line.content[0].text, '  Edited original words ');
   assert.match(s.render(agent), /pet-edit/); assert.match(s.render(agent), /QUERY_EDIT/);
 });
 
@@ -158,7 +181,7 @@ integration('query await across memory change and bind keeps profile/events but 
   }
   assert.equal(humans.length, 1);
   assert.equal(humans[0].source.rpcId, 'await');
-  assert.equal(humans[0].content[0].text, '  真人逐字原话\n');
+  assert.equal(humans[0].content[0].text, '  Verbatim words from the person\n');
   await f.coordinator.revoke({ v: 1, operationId: randomUUID(), bindingId: binding.bindingId, reason: 'user-off' });
   assert.equal(f.promptContext.info(agent).memoryMode, 'automatic', 'revoke cannot reopen old query memory');
   const next = f.body('after-revoke', { query: 'tea', events: [f.event('pet-after-revoke')] });
@@ -206,7 +229,7 @@ integration('same-id replacement Session and new bridge policy never copy old si
   s.prepare(agent, f.body('old', { events: [f.event('old-event')] }), [{ text: 'OLD_QUERY', expiresAt: null }]);
   const oldTicket = s.captureMemory(agent);
   await f.bind(agent.id);
-  agent.session = f.engine.session.Session.create(agent.id);
+  agent.session = f.detachedSession(agent.id);
   agent.session.append('agent-preset/selected', { agentPreset: 'dsh-go-companion-full' });
   try {
     assert.equal(f.coordinator.allowsQueryContext(agent), false);

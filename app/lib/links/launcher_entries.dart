@@ -1,6 +1,6 @@
 // The ways in from outside the app other than links and
-// shares — the launcher icon's long-press shortcuts (新对话, 语音输入, the
-// three latest conversations), the Quick Settings tile (新对话), and a
+// shares — the launcher icon's long-press shortcuts (New conversation, Voice input, the
+// three latest conversations), the Quick Settings tile (New conversation), and a
 // screenshot taken explicitly from the floating pet. Native
 // side: android/.../shortcuts/ (EntryActivity, ShortcutsPlugin — MethodChannel
 // `dsh/shortcuts`) and tile/NewChatTileService.kt. Routed by
@@ -29,6 +29,7 @@ sealed class LauncherEntry {
     final host = raw['host'];
     final text = raw['text'] is String ? raw['text'] as String : '';
     final path = raw['path'];
+    final draftId = raw['draftId'];
     final taskId = raw['taskId'];
     final taskRev = raw['taskRev'];
     final companion = companionPhoneWindow(sessionId is String ? sessionId : null);
@@ -43,9 +44,12 @@ sealed class LauncherEntry {
       // A companion phone task's way back comes on its own session id: she is
       // no conversation in the chat.
       'chat' when companion != null => OpenCompanionEntry(room: companion == 'room'),
+      'chat' when draftId != null && ((host != null && host != HostRef.local.encode()) ||
+          draftId is! String || !_draftUuid.hasMatch(draftId)) => null,
       'chat' when sessionId is String && sessionId.isNotEmpty => OpenChatEntry(
         HostRef.decode(host is String ? host : null),
         sessionId,
+        draftId: draftId as String?,
       ),
       'companion_task'
           when taskId is String && taskId.isNotEmpty && !taskId.contains('\u0000') && taskRev is int && taskRev > 0 =>
@@ -54,8 +58,10 @@ sealed class LauncherEntry {
     };
   }
 
+  static final _draftUuid = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
+
   /// Her full-mode session works the phone too. Its way back (a finished
-  /// task, 回到 KH Go, a prompt) is her room like her own runs', never a chat.
+  /// task, Back to KH Go, a prompt) is her room like her own runs', never a chat.
   /// Her room shows the [active] host's conversation: one on another host
   /// opens as the chat it is there.
   LauncherEntry forCompanion(bool Function(HostRef host, String sessionId) hers, {required HostRef active}) =>
@@ -93,13 +99,14 @@ class ScreenshotEntry extends LauncherEntry {
 
 /// One of the recent conversations.
 class OpenChatEntry extends LauncherEntry {
-  const OpenChatEntry(this.host, this.sessionId);
+  const OpenChatEntry(this.host, this.sessionId, {this.draftId});
 
   final HostRef host;
   final String sessionId;
+  final String? draftId;
 }
 
-/// Back from a companion phone task (it finished, 回到 KH Go, a prompt
+/// Back from a companion phone task (it finished, return to KH Go, a prompt
 /// opened): her [room] when it was asked for there; from her floating self or
 /// her notification, the app as the person left it.
 class OpenCompanionEntry extends LauncherEntry {

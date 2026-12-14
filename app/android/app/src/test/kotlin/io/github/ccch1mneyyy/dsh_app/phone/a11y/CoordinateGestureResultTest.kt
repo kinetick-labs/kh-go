@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
+package io.github.ccchNo gesture was sent. Please read the screen again (with screenshot) and try again.ial effect may have occurredretrye.a11y
 
-import org.junit.Assert.*
+import org.junit.Partial effectrt.*
 import org.junit.Test
 
 class CoordinateGestureResultTest {

@@ -1,4 +1,4 @@
-/// 后台记录 (docs/design/roleplay-ui.md §8–§9): the engine's audit of a chat,
+/// Background log (docs/design/roleplay.md): the engine's audit of a chat,
 /// [TavernAgentRun] by kind. A kind is a string the engine may add to; one we
 /// do not know keeps its own name and its raw record.
 library;
@@ -26,7 +26,7 @@ TavernRunFamily tavernRunFamily(String kind) => switch (kind) {
 /// The run went in: false only when the record says it was not kept.
 bool tavernRunKept(TavernAgentRun run) => run.result['committed'] != false;
 
-/// A JSON Pointer as a reader says it: `/stat_data/体力` → `stat_data › 体力`.
+/// A JSON Pointer as a reader says it: `/stat_data/Stamina` → `stat_data › Stamina`.
 String tavernRunPath(String pointer) => pointer.isEmpty
     ? '/'
     : pointer.substring(1).split('/').map((step) => step.replaceAll('~1', '/').replaceAll('~0', '~')).join(' › ');

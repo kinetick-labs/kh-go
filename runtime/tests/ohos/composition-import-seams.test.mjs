@@ -17,8 +17,8 @@ const hmac = (key, value) => createHmac('sha256', key).update(value).digest();
 test('the existing locked Smithy checksum preserves async SHA256/HMAC/reset semantics', async () => {
   for (const secret of [undefined, 'fixture-HMAC-secret']) {
     const value = new Sha256(secret);
-    value.update('中文'); value.update(Buffer.from([0, 255, 195, 169]));
-    const input = Buffer.concat([Buffer.from('中文'), Buffer.from([0, 255, 195, 169])]);
+    value.update('Chinese'); value.update(Buffer.from([0, 255, 195, 169]));
+    const input = Buffer.concat([Buffer.from('Chinese'), Buffer.from([0, 255, 195, 169])]);
     const pending = value.digest();
     assert.equal(typeof pending.then, 'function');
     const expected = secret ? hmac(secret, input).toString('hex') : hash(input);
@@ -40,7 +40,7 @@ for (const extension of ['mjs', 'js']) {
         observed = { url: new URL(String(url)), ...init, headers: new Headers(init.headers) };
         return new Response('{"ok":true}', { headers: { 'content-type': 'application/json' } });
       } });
-    assert.deepEqual(await client.post('/model/fixture/invoke', { body: { prompt: '中文 payload' } }), { ok: true });
+    assert.deepEqual(await client.post('/model/fixture/invoke', { body: { prompt: 'Chinese payload' } }), { ok: true });
     assert(observed);
     const authorization = observed.headers.get('authorization');
     const match = /^AWS4-HMAC-SHA256 Credential=FIXTURE_ACCESS\/([^,]+), SignedHeaders=([^,]+), Signature=([a-f0-9]{64})$/.exec(authorization);
@@ -60,7 +60,7 @@ test('reachable Negotiate auth refuses explicitly before attempting an unshipped
   assert.equal(process.platform, 'openharmony');
   const { createNegotiateAuth } = await import(pathToFileURL(join(prefix, 'node_modules/proxy-agent-negotiate/dist/index.js')));
   await assert.rejects(createNegotiateAuth()({ scheme: 'Negotiate', response: { headers: {} } }),
-    error => error.code === 'OHOS_PROXY_NEGOTIATE_UNAVAILABLE' && /电脑/.test(error.message) && !/npm install/.test(error.message));
+    error => error.code === 'OHOS_PROXY_NEGOTIATE_UNAVAILABLE' && /computer/.test(error.message) && !/npm install/.test(error.message));
 });
 
 test('real shell gzip remains usable while the already unavailable tar entry stays explicit', async () => {
@@ -68,7 +68,7 @@ test('real shell gzip remains usable while the already unavailable tar entry sta
   const work = await mkdtemp(join(tmpdir(), 'ohos-tar-codecs-'));
   const runtime = new VirtualSubprocessRuntime({ workspaceRoots: [work] });
   try {
-    await writeFile(join(work, 'input.txt'), '中文 archive\n');
+    await writeFile(join(work, 'input.txt'), 'Chinese archive\n');
     for (const command of ['gzip -c input.txt > file.gz; gunzip -c file.gz',
       'tar -czf gzip.tar.gz input.txt', 'tar -cJf xz.tar.xz input.txt', 'tar --zstd -cf zstd.tar.zst input.txt']) {
       const handle = runtime.spawn({ argv: ['bash', '-c', command], cwd: work, graceMs: 200,
@@ -77,11 +77,11 @@ test('real shell gzip remains usable while the already unavailable tar entry sta
       const stderr = handle.collected.stderr.readFrom(0).text;
       if (command.startsWith('tar ')) {
         assert.equal(result.exitCode, 127);
-        assert.match(stderr, /不可用.*电脑/);
+        assert.match(stderr, /unavailable.*computer/);
         assert.doesNotMatch(stderr, /Cannot find|ERR_MODULE_NOT_FOUND|npm install|apt|brew/);
       } else {
         assert.equal(result.exitCode, 0, stderr);
-        assert.equal(handle.collected.stdout.readFrom(0).text, '中文 archive\n');
+        assert.equal(handle.collected.stdout.readFrom(0).text, 'Chinese archive\n');
         assert((await readFile(join(work, 'file.gz'))).length > 0);
       }
       assert.equal(await handle.waitForExit(), true);

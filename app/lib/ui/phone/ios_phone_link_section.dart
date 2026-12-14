@@ -1,4 +1,4 @@
-// 手机操控 → 本机连接 (iOS): three steps (pairing record, developer connection, check), the
+// Phone control → Local connection (iOS): three steps (pairing record, developer connection, check), the
 // developer disk image, the borrowed clipboard and the XCTest enhancement. Every question is the
 // native side's own dialog (tooling/ios/phone-control/UI-CONTRACT.md): this page never answers
 // one, and shows a failure as it came back instead of retrying some other way.
@@ -86,7 +86,7 @@ class PhoneLinkClipboardCard extends ConsumerWidget {
   }
 }
 
-/// 本机连接: the steps, then the disk image and what is under way.
+/// Local connection: the steps, then the disk image and what is under way.
 class PhoneLinkSection extends ConsumerWidget {
   const PhoneLinkSection({super.key});
 
@@ -132,13 +132,24 @@ class PhoneLinkSection extends ConsumerWidget {
       paired || status.enabled ? l10n.iosPhoneLinkEnableHint : l10n.iosPhoneLinkErrorPairingRequired,
     );
     final checkLine = pick(
-      failureFor({PhoneLinkStep.check, PhoneLinkStep.mount}),
+      failureFor({PhoneLinkStep.check}),
       checked
           ? (status.lastCheckCapabilities['touch'] == false ? l10n.iosPhoneLinkReadOnly : l10n.iosPhoneLinkChecked)
           : l10n.iosPhoneLinkCheckHint,
     );
     final canCheck = status.enabled && paired && !busy && !faulted;
     final mounted = status.lastCheckChecks['ddiMounted'] ?? false;
+    final ddiCached = status.ddiCached;
+    final ddiLine = pick(
+      failureFor({PhoneLinkStep.mount}),
+      mounted
+          ? l10n.iosPhoneLinkDdiMountedHint
+          : ddiCached
+          ? l10n.iosPhoneLinkDdiCachedHint
+          : l10n.iosPhoneLinkDdiHint,
+    );
+    final ddiDownloadFailure = failureFor({PhoneLinkStep.downloadDdi});
+    final ddiDownloadLine = pick(ddiDownloadFailure, l10n.iosPhoneLinkDdiDownloadOnlyHint);
 
     return ListPageCard(
       title: l10n.iosPhoneLinkTitle,
@@ -189,19 +200,31 @@ class PhoneLinkSection extends ConsumerWidget {
             onPressed: canCheck ? () => run(PhoneLinkStep.check) : null,
           ),
         ),
-        if (status.enabled && paired)
+        if (status.enabled && paired) ...[
           ListPageRow(
             icon: AppIcons.download,
             title: l10n.iosPhoneLinkDdi,
-            subtitle: l10n.iosPhoneLinkDdiHint,
+            subtitle: ddiLine,
             subtitleMaxLines: 4,
             trailing: mounted
                 ? DoneMark(label: l10n.iosPhoneLinkDdiMounted)
                 : FixButton(
-                    label: l10n.iosPhoneLinkDdiPrepare,
+                    label: ddiCached ? l10n.iosPhoneLinkDdiMount : l10n.iosPhoneLinkDdiPrepare,
                     onPressed: canCheck ? () => run(PhoneLinkStep.mount) : null,
                   ),
           ),
+          if (!mounted && (!ddiCached || ddiDownloadFailure.isNotEmpty))
+            ListPageRow(
+              icon: AppIcons.fetchModels,
+              title: l10n.iosPhoneLinkDdiDownloadOnly,
+              subtitle: ddiDownloadLine,
+              subtitleMaxLines: 3,
+              trailing: FixButton(
+                label: l10n.iosPhoneLinkDdiDownload,
+                onPressed: canCheck ? () => run(PhoneLinkStep.downloadDdi) : null,
+              ),
+            ),
+        ],
         if (faulted)
           ListPageRow(
             icon: AppIcons.warning,

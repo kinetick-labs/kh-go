@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../feel/feel.dart';
 import '../theme/theme.dart';
 import 'pressable.dart';
 import 'status_dot.dart';
@@ -10,81 +11,26 @@ import 'smooth_size.dart';
 
 export 'status_dot.dart' show StatusTone, StatusDot;
 
-/// [StatusDot] 的渐变版:换状态时颜色在 [AppMotion.standard] 内平滑过渡,
-/// [StatusTone.busy] 时同样缓慢呼吸。系统关闭动画时直接换色、不呼吸。
-class AnimatedStatusDot extends StatefulWidget {
+/// Gradient version of [StatusDot]: when the status changes, the color transitions smoothly within [AppMotion.standard],
+/// Also breathes slowly when [StatusTone.busy]. When the system disables animations, it switches color directly without breathing.
+class AnimatedStatusDot extends StatelessWidget {
   const AnimatedStatusDot({super.key, required this.tone, this.size = 8});
 
   final StatusTone tone;
   final double size;
 
   @override
-  State<AnimatedStatusDot> createState() => _AnimatedStatusDotState();
+  Widget build(BuildContext context) => StatusDot(tone: tone, size: size, animateColor: true);
 }
 
-class _AnimatedStatusDotState extends State<AnimatedStatusDot> with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  );
-
-  late final Animation<double> _opacity = _pulse.drive(
-    Tween(begin: 1.0, end: 0.35).chain(CurveTween(curve: AppMotion.std)),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(AnimatedStatusDot oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _sync();
-  }
-
-  void _sync() {
-    if (widget.tone == StatusTone.busy && !AppMotion.reduced(context)) {
-      if (!_pulse.isAnimating) _pulse.repeat(reverse: true);
-    } else {
-      _pulse
-        ..stop()
-        ..value = 0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _pulse.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _opacity,
-      child: TweenAnimationBuilder<Color?>(
-        tween: ColorTween(end: StatusDot.colorFor(context, widget.tone)),
-        duration: AppMotion.of(context, AppMotion.standard),
-        curve: AppMotion.std,
-        builder: (context, color, _) => DecoratedBox(
-          decoration: ShapeDecoration(color: color, shape: const CircleBorder()),
-          child: SizedBox.square(dimension: widget.size),
-        ),
-      ),
-    );
-  }
-}
-
-/// 带色点的小胶囊:`( ● 运行中 )`。
+/// Small pill with a colored dot: `( ● Running)`.
 ///
-/// - 底色是状态色的淡彩,文字是同色相的深色;[StatusTone.idle] 是中性灰;
-/// - 换状态时底色、点色、文字色一起渐变,文字交叉淡变,宽度平滑过渡;
-/// - 左右内边距相等(色点没有自带留白,不做光学补偿)。
+/// - Background is a light tint of the status color; text is a darker shade of the same hue; [StatusTone.idle] is neutral gray;
+/// - On state change, background, dot color, and text color transition together; text cross-fades, and width transitions smoothly;
+/// - Equal left and right padding (the color dot has no built-in whitespace, so no optical compensation).
 ///
 /// ```dart
-/// StatusChip(tone: StatusTone.ok, label: '运行中')
+/// StatusChip(tone: StatusTone.ok, label: 'Running')
 /// ```
 class StatusChip extends StatelessWidget {
   const StatusChip({super.key, required this.tone, required this.label, this.onTap});
@@ -95,13 +41,13 @@ class StatusChip extends StatelessWidget {
   /// Optional: the chip becomes a button (e.g. "open the engine page").
   final VoidCallback? onTap;
 
-  /// 胶囊高度(文字放大时随之变高)。
+  /// Pill height (grows with enlarged text).
   static const height = 24.0;
 
-  /// 胶囊左右内边距。
+  /// Capsule horizontal padding.
   static const padding = 10.0;
 
-  /// (底色, 前景色) for [tone].
+  /// (background color, foreground color) for [tone].
   static (Color, Color) colorsFor(BuildContext context, StatusTone tone) {
     final theme = Theme.of(context);
     final colors = DshColors.of(context);
@@ -157,21 +103,23 @@ class StatusChip extends StatelessWidget {
         ],
       ),
     );
-    if (onTap != null) {
+    // Touch and screen reader alike.
+    final tap = feelTap(onTap);
+    if (tap != null) {
       chip = Pressable(
         behavior: HitTestBehavior.translucent,
         child: Material(
           type: MaterialType.transparency,
           shape: const StadiumBorder(),
           clipBehavior: Clip.antiAlias,
-          child: InkWell(onTap: onTap, child: chip),
+          child: InkWell(onTap: tap, child: chip),
         ),
       );
     }
     return Semantics(
       container: true,
-      button: onTap != null,
-      onTap: onTap,
+      button: tap != null,
+      onTap: tap,
       label: label,
       excludeSemantics: true,
       child: chip,

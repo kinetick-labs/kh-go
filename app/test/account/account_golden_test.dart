@@ -38,32 +38,32 @@ void main() {
   // ── Onboarding ──
   goldenBoth(
     'connect_choose',
-    () => OnboardingProgress(step: 2, steps: 2, child: ConnectPage(onDone: () {})),
+    () => OnboardingProgress(step: 4, steps: 4, child: ConnectPage(onDone: () {})),
     overrides: () => _fixed(_signedOut),
   );
 
   goldenBoth(
     'connect_failure',
-    () => OnboardingProgress(step: 2, steps: 2, child: ConnectPage(onDone: () {})),
+    () => OnboardingProgress(step: 4, steps: 4, child: ConnectPage(onDone: () {})),
     overrides: () => _fixed(_signedOut.copyWith(failure: const SignInFailure(SignInFailureKind.offline))),
   );
 
   goldenBoth(
     'connect_starting',
-    () => OnboardingProgress(step: 2, steps: 2, child: ConnectPage(onDone: () {})),
+    () => OnboardingProgress(step: 4, steps: 4, child: ConnectPage(onDone: () {})),
     overrides: () =>
         _fixed(const AccountState(phase: AccountPhase.signingIn, stage: SignInStage.preparing, connected: false)),
   );
 
   goldenBoth(
     'connect_waiting',
-    () => OnboardingProgress(step: 2, steps: 2, child: ConnectPage(onDone: () {})),
+    () => OnboardingProgress(step: 4, steps: 4, child: ConnectPage(onDone: () {})),
     overrides: () => _fixed(_waiting),
   );
 
   goldenBoth(
     'connect_returned',
-    () => OnboardingProgress(step: 2, steps: 2, child: ConnectPage(onDone: () {})),
+    () => OnboardingProgress(step: 4, steps: 4, child: ConnectPage(onDone: () {})),
     overrides: () => _fixed(_waiting.copyWith(browserHint: BrowserHint.returned)),
   );
 
@@ -93,13 +93,13 @@ class _TileGallery extends StatelessWidget {
       child: SheetGroup(title: title, children: const [AccountTile()]),
     );
     return AppPage.list(
-      title: '设置',
+      title: 'Settings',
       children: [
-        tile('已登录', _signedIn),
-        tile('未登录', _signedOut),
-        tile('登录中', _waiting),
+        tile('Logged in', _signedIn),
+        tile('Not logged in', _signedOut),
+        tile('Logging in', _waiting),
         tile(
-          '已登录（只有手机号）',
+          'Signed in (phone number only)',
           _signedIn.copyWith(
             profile: const AccountProfile(id: 'u-2', contact: '139****0021'),
           ),

@@ -23,8 +23,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../chat/support/harness.dart' show loadTestFonts;
 
-const sampleTitle = '修复登录按钮重复提交';
-const sampleQuestion = '登录按钮连点会提交两次，帮我看看 login_controller.dart 怎么改？';
+const sampleTitle = 'Fix duplicate login button submission';
+const sampleQuestion = 'Rapidly clicking the login button submits twice; can you take a look at how to change login_controller.dart?';
 
 const sampleAnswer = r'''问题在 `submit()` 没有防重入：第一次请求还没回来，第二次点击又进来了。
 
@@ -51,16 +51,16 @@ Future<void> submit() async {
 
 /// What the sample turn did.
 const sampleProcess = [
-  ShareProcessItem('查看文件', 4, tool: 'read'),
-  ShareProcessItem('修改文件', 2, tool: 'edit'),
-  ShareProcessItem('运行命令', 1, tool: 'bash'),
+  ShareProcessItem('Files viewed', 4, tool: 'read'),
+  ShareProcessItem('Files modified', 2, tool: 'edit'),
+  ShareProcessItem('Commands run', 1, tool: 'bash'),
 ];
 
 ShareContent sampleReplyContent() => ShareContent(
   title: sampleTitle,
   blocks: [const ShareQuestion(sampleQuestion), ShareAnswer(shareMarkdown(sampleAnswer))],
   model: 'deepseek-v4-pro',
-  stats: '53 秒 · 8 步',
+  stats: '53 sec · 8 steps',
   process: sampleProcess,
 );
 
@@ -70,18 +70,18 @@ String longAnswer() =>
         .join('\n\n');
 
 ShareContent sampleLongContent() => ShareContent(
-  title: '把整个登录流程梳理一遍',
-  blocks: [const ShareQuestion('从头到尾梳理一下登录流程，列出每一步要检查的点。'), ShareAnswer(shareMarkdown(longAnswer()))],
+  title: 'Walk through the entire login flow',
+  blocks: [const ShareQuestion('Walk through the login flow from start to finish and list the points to check at each step.'), ShareAnswer(shareMarkdown(longAnswer()))],
   model: 'deepseek-v4-pro',
-  stats: '2 分 14 秒 · 21 步',
+  stats: '2 min 14 sec · 21 steps',
 );
 
 const samplePlugin = SharePlugin(
   name: '@dshfind/dsh-plugin-novel-writer',
-  title: '小说写作助手',
+  title: 'Novel writing assistant',
   author: 'dshfind',
-  description: '大纲、人物卡、章节续写和润色，一套写长篇的工作流。支持把设定存进工作区，下次打开接着写。',
-  facts: [('128', '星标'), ('1.4.2', '版本'), ('2026.10.12', '更新')],
+  description: 'Outlines, character cards, chapter continuation, and polishing: a workflow for writing long novels. Supports saving settings in the workspace so you can continue next time.',
+  facts: [('128', 'Starred'), ('1.4.2', 'Version'), ('2026.10.12', 'Update')],
 );
 
 /// [samplePlugin]'s share-code landing link, as a plugin card carries it
@@ -92,9 +92,9 @@ String samplePluginLink() => pluginShareWebLink(
     source: PluginSourceKind.npm,
     spec: '@dshfind/dsh-plugin-novel-writer@1.4.2',
     version: '1.4.2',
-    title: '小说写作助手',
+    title: 'Novel writing assistant',
     author: 'dshfind',
-    summary: '大纲、人物卡、章节续写和润色，一套写长篇的工作流。支持把设定存进工作区，下次打开接着写。',
+    summary: 'Outlines, character cards, chapter continuation, and polishing: a workflow for writing long novels. Supports saving settings in the workspace so you can continue next time.',
   ),
 )!;
 
@@ -249,11 +249,11 @@ ChatState shareChatState() {
     UserChatItem(
       seq: 11,
       time: _t0,
-      text: '顺便把按钮置灰也加上，token 是 sk-test1234567890abcdef',
+      text: 'Also add graying out the button; the token is sk-test1234567890abcdef',
       images: const [],
       files: const [],
     ),
-    const AssistantChatItem(id: 'a14', seq: 14, text: '加好了：请求期间 `onPressed` 为 null，按钮自动置灰。', reasoning: ''),
+    const AssistantChatItem(id: 'a14', seq: 14, text: 'Added: `onPressed` is null during the request, so the button grays out automatically.', reasoning: ''),
   ];
   return ChatState(
     items: items,

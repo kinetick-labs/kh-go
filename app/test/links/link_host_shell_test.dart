@@ -34,13 +34,13 @@ const _plugin = SharedPlugin(
   source: PluginSourceKind.npm,
   spec: 'dsh-notes@1.4.2',
   version: '1.4.2',
-  title: '读书笔记',
-  summary: '把对话整理成读书笔记',
+  title: 'Reading notes',
+  summary: 'Turn the conversation into reading notes',
 );
 
 List<Override> _shareOverrides(FakeEngine engine) => [
   importTargetsProvider.overrideWithValue([
-    ImportTarget(HostConnection(client: DshClient.withCarrier(engine), label: '本机', isLocal: true), isActive: false),
+    ImportTarget(HostConnection(client: DshClient.withCarrier(engine), label: 'Local', isLocal: true), isActive: false),
   ]),
   shareNetProvider.overrideWithValue(FakeShareNet()),
   guestFsProvider.overrideWith((ref) async => null),
@@ -134,7 +134,7 @@ void main() {
     await tester.pump();
     expect(got.map((u) => u.queryParameters['payload']), ['cold', 'warm']);
     await tester.pump(const Duration(seconds: 5));
-    expect(find.text('无法打开这个链接'), findsNothing);
+    expect(find.text('Cannot open this link'), findsNothing);
   });
 
   testWidgets('a cold-start dshgo://share/plugin link opens the install sheet', (tester) async {
@@ -144,30 +144,30 @@ void main() {
 
     final engine = FakeEngine();
     await tester.pumpWidget(_shell(extra: _shareOverrides(engine)));
-    await _waitFor(tester, find.text('安装插件'));
-    expect(find.text('读书笔记'), findsOneWidget);
+    await _waitFor(tester, find.text('Install plugin'));
+    expect(find.text('Reading notes'), findsOneWidget);
     await tester.pumpAndSettle();
-    expect(find.text('安装'), findsOneWidget);
-    expect(find.text('无法打开这个链接'), findsNothing);
+    expect(find.text('Install'), findsOneWidget);
+    expect(find.text('Cannot open this link'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('share-import-primary')));
     await tester.pumpAndSettle();
     expect(engine.argsOf('pluginManager/installBundle').single['spec'], 'dsh-notes@1.4.2');
-    expect(find.text('已完成'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
   });
 
   testWidgets('a cold-start file with spaces and Unicode opens and installs', (tester) async {
     final dir = Directory.systemTemp.createTempSync('share-links-');
     addTearDown(() => dir.deleteSync(recursive: true));
-    final file = File('${dir.path}/团队 配置.dshgo')..writeAsStringSync(encodeShareFile(const PluginShare(_plugin)));
+    final file = File('${dir.path}/team config.dshgo')..writeAsStringSync(encodeShareFile(const PluginShare(_plugin)));
     final native = _FakeLinksNative(tester);
     await native.arrive(file.uri.toString());
     final engine = FakeEngine();
     await tester.pumpWidget(_shell(extra: _shareOverrides(engine)));
-    await _waitFor(tester, find.text('安装插件'));
+    await _waitFor(tester, find.text('Install plugin'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('share-import-primary')));
-    await _waitFor(tester, find.text('已完成'));
+    await _waitFor(tester, find.text('Completed'));
     expect(engine.argsOf('pluginManager/installBundle').single['spec'], 'dsh-notes@1.4.2');
     expect(tester.takeException(), isNull);
   });
@@ -184,21 +184,23 @@ void main() {
       await tester.pumpWidget(_shell(extra: _shareOverrides(FakeEngine())));
       await tester.pump();
       await native.arrive(file.uri.toString());
-      await _waitFor(tester, find.text(kind == 'missing' ? '没能读取这个文件' : '这个分享码不完整或已损坏'));
-      expect(find.text('安装插件'), findsNothing);
-      expect(find.text('导入配置'), findsNothing);
-      expect(find.text('无法打开这个文件'), findsNothing);
+      await _waitFor(tester, find.text(kind == 'missing' ? 'Failed to read this file' : 'This share code is incomplete or corrupted'));
+      expect(find.text('Install plugin'), findsNothing);
+      expect(find.text('Import config'), findsNothing);
+      expect(find.text('Cannot open this file'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('the landing web link opens through the registered router', (tester) async {
-    final native = _FakeLinksNative(tester);
-    final link = ShareLink.inline(ShareKind.plugin, encodeShareCode(const PluginShare(_plugin)));
-    await native.arrive(link.webLink.toString());
-    await tester.pumpWidget(_shell(extra: _shareOverrides(FakeEngine())));
-    await _waitFor(tester, find.text('安装插件'));
-  });
+  for (final base in [shareLandingUrl, ...legacyShareLandingUrls]) {
+    testWidgets('the landing web link opens through the registered router at $base', (tester) async {
+      final native = _FakeLinksNative(tester);
+      final code = encodeShareCode(const PluginShare(_plugin));
+      await native.arrive('$base#p=$code');
+      await tester.pumpWidget(_shell(extra: _shareOverrides(FakeEngine())));
+      await _waitFor(tester, find.text('Install plugin'));
+    });
+  }
 
   testWidgets('the home shell without links leaves no timers or errors behind', (tester) async {
     await tester.pumpWidget(_shell());

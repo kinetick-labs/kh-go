@@ -5,15 +5,15 @@ import { TextDecoder } from 'node:util';
 // network operator caused a failure. Never include argv, URLs, credentials or
 // arbitrary stderr text in a hint. Job lifecycle and outcome remain unchanged.
 const hint = (category, evidence, message) => Object.freeze({ category, evidence, message });
-const unknown = hint('unknown', 'none', '命令失败；错误输出不足以确定原因，尚不能归类为 DNS、连接或 TLS 错误。');
+const unknown = hint('unknown', 'none', '"The command failed; the error output is insufficient to determine the cause and cannot yet be classified as a DNS, connection, or TLS error."');
 const kinds = [
-  { hint: hint('dns', 'stderr', '命令输出提示域名解析失败。请检查网络、DNS 或代理设置。'),
+  { hint: hint('dns', 'stderr', '"Command output indicates domain name resolution failed. Check your network, DNS, or proxy settings."'),
     pattern: /could(?: not|n't) resolve (?:host|proxy)\b|temporary failure in name resolution|name or service not known|no address associated with hostname|\blookup [^\r\n]{1,2048}: (?:no such host|server misbehaving|i\/o timeout)\b/i },
-  { hint: hint('connection', 'stderr', '命令输出提示无法建立连接或连接超时。请检查网络以及代理地址和端口。'),
+  { hint: hint('connection', 'stderr', '"Command output indicates unable to establish a connection or connection timed out. Check your network and proxy address and port."'),
     pattern: /failed to connect to\b|\bconnect(?:ion)? (?:timed out|timeout)\b|connection refused|network is unreachable|no route to host|\bdial tcp [^\r\n]{1,2048}: (?:i\/o timeout|connect:)/i },
-  { hint: hint('tls-interrupted', 'stderr', '命令输出提示 TLS 连接被中途断开。请检查网络或代理；仅凭此输出无法判断断开方。'),
+  { hint: hint('tls-interrupted', 'stderr', '"Command output indicates the TLS connection was interrupted midway. Check your network or proxy; this output alone cannot determine which side disconnected."'),
     pattern: /\b(?:TLS connect error|SSL routines::|SSL:)[^\r\n]{0,2048}\bunexpected eof\b/i },
-  { hint: hint('tls-certificate', 'stderr', '命令输出提示 TLS 证书校验失败。请检查设备时间、代理证书和证书配置，不要关闭证书验证。'),
+  { hint: hint('tls-certificate', 'stderr', '"Command output indicates TLS certificate verification failed. Check the device time, proxy certificate, and certificate configuration; do not disable certificate verification."'),
     pattern: /SSL certificate problem|certificate verify failed|CERTIFICATE_VERIFY_FAILED|x509: certificate (?:signed by unknown authority|has expired|is not valid for)|hostname[^\r\n]{0,2048}(?:doesn't|does not) match/i },
 ];
 

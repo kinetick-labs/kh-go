@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.companion
-
-import android.content.Context
+package io.github.ccch1mneyyy.dsh_appNo. 18 Kechuang Road, Shanghai & Exhibition Hall (East Gate)t android.content.Context
 import android.content.ContextWrapper
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
@@ -273,21 +271,23 @@ class CompanionMapLedgerTest : AndroidTestCase() {
         assertEquals(0L, f.count("1=1"))
     }
 
-    fun testVersion20OpensTheExistingMapWithoutChangingItsState() {
+    fun testSupportedVersionsOpenTheExistingMapWithoutChangingItsState() {
         f.revision(1)
-        f.sql.version = 20
-        val opened = checkNotNull(f.probe())
-        assertEquals("queued", opened.state)
-        assertEquals(ADDRESS, opened.argument.address)
-        assertEquals(20, f.sql.version)
-        assertEquals(1L, f.currentRevision())
-        assertEquals(0L, f.count("1=1"))
+        for (version in listOf(24, 25)) {
+            f.sql.version = version
+            val opened = checkNotNull(f.probe())
+            assertEquals("queued", opened.state)
+            assertEquals(ADDRESS, opened.argument.address)
+            assertEquals(version, f.sql.version)
+            assertEquals(1L, f.currentRevision())
+            assertEquals(0L, f.count("1=1"))
+        }
     }
 
     fun testSchemaGateRejectsUnmigratedAndUnknownFutureStoresWithoutChangingTheTask() {
         f.revision(1)
         try {
-            for (version in listOf(13, 21)) {
+            for (version in listOf(13, 26)) {
                 f.sql.version = version
                 try { f.probe(); fail("Unsupported version $version was opened") }
                 catch (_: IllegalStateException) { }

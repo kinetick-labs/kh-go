@@ -1,7 +1,6 @@
-// The packs one scope uses (STAGE3-APP-INTEGRATION §4, §6): global, a
-// character or a chat. Changes gather here — add, turn off, order, pick a
-// version, map its characters, remove — and 保存 adopts them in one batch
-// against the snapshot they were made on. 预览 composes them without saving.
+// The packs one scope uses: global, a character or a chat. Changes gather here — add, turn off, order, pick a
+// version, map its characters, remove — and Save adopts them in one batch
+// against the snapshot they were made on. Preview composes them without saving.
 
 import 'dart:async';
 
@@ -35,7 +34,7 @@ class TavernPackBindingsPage extends ConsumerStatefulWidget {
   /// A version to add on opening, ready to save.
   final TavernPackVersionRef? adding;
 
-  /// The real context 预览 composes for; without a character there is none.
+  /// The real context Preview composes for; without a character there is none.
   final String? characterId;
   final String? chatId;
 

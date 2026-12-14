@@ -48,7 +48,7 @@ const AUTHOR_ROUTES = (sid: string) => [
 it('requires a well-formed GitHub bearer token at every author entry before any upstream call', async () => {
   const f = setup();
   for (const authorization of [undefined, '', 'Bearer ', 'token synthetic_github_token', 'Bearer gho-has-dash',
-    'Bearer two words', `Bearer ${'a'.repeat(256)}`]) {
+    'Bearer two words', 'Bearer\tsynthetic_github_token', 'Bearersynthetic_github_token', `Bearer ${'a'.repeat(256)}`]) {
     for (const [path, method] of AUTHOR_ROUTES('0123456789abcdef0123456789abcdef')) {
       const response = await worker.fetch(new Request('https://example.org' + API + path, {
         method, headers: { 'X-Workshop-Account-Origin': 'https://github.com', ...(authorization === undefined ? {} : { Authorization: authorization }) },
@@ -58,12 +58,30 @@ it('requires a well-formed GitHub bearer token at every author entry before any 
   }
   expect(fetch).not.toHaveBeenCalled(); expect(f.bucket.objects.size).toBe(0);
 });
-it('requires the GitHub account assertion at every author entry before any upstream call', async () => {
+it.each(['bearer ', 'bEaReR ', 'Bearer  ', 'bEaReR   '])('accepts authorization prefix %j without changing the GitHub token', async prefix => {
+  const f = setup(), token = 'synthetic_Github_token', changed = 'synthetic_github_token', seen: (string | null)[] = [];
+  vi.mocked(fetch).mockImplementation(async (url, init) => {
+    expect(url).toBe('https://api.github.com/user');
+    const authorization = new Headers(init?.headers).get('Authorization'); seen.push(authorization);
+    return authorization === `Bearer ${token}`
+      ? Response.json({ id: 42, login: 'synthetic-42' }) : new Response(null, { status: 401 });
+  });
+  const canonical = await f.call(API + '/submissions', 'GET', undefined, false, { Authorization: `Bearer ${token}` });
+  expect(canonical.status).toBe(200); expect(await canonical.json()).toEqual({ submissions: [], nextCursor: null });
+  expect(seen).toEqual([`Bearer ${token}`]);
+  const wrong = await f.call(API + '/submissions', 'GET', undefined, false, { Authorization: `Bearer ${changed}` });
+  expect(wrong.status).toBe(401); expect(await wrong.json()).toEqual({ error: 'workshop_account_auth_invalid' });
+  expect(seen).toEqual([`Bearer ${token}`, `Bearer ${changed}`]); expect(f.bucket.objects.size).toBe(0);
+  const accepted = await f.call(API + '/submissions', 'GET', undefined, false, { Authorization: `${prefix}${token}` });
+  expect(accepted.status).toBe(200); expect(await accepted.json()).toEqual({ submissions: [], nextCursor: null });
+  expect(seen).toEqual([`Bearer ${token}`, `Bearer ${changed}`, `Bearer ${token}`]); expect(f.bucket.objects.size).toBe(0);
+});
+it.each(['Bearer ', 'Bearer  '])('requires the GitHub account assertion with prefix %j before any upstream call', async prefix => {
   const f = setup();
   for (const expected of [undefined, '', 'https://github.com/', 'https://api.github.com', 'https://forum.dshtui.com']) {
     for (const [path, method] of AUTHOR_ROUTES('0123456789abcdef0123456789abcdef')) {
       const response = await worker.fetch(new Request('https://example.org' + API + path, {
-        method, headers: { Authorization: 'Bearer synthetic_github_token', ...(expected === undefined ? {} : { 'X-Workshop-Account-Origin': expected }) },
+        method, headers: { Authorization: `${prefix}synthetic_github_token`, ...(expected === undefined ? {} : { 'X-Workshop-Account-Origin': expected }) },
       }), f.env, makeCtx().ctx);
       expect(response.status).toBe(409); expect(await response.json()).toEqual({ error: 'workshop_account_origin' });
     }
@@ -103,7 +121,7 @@ it('keeps public queries and the independent admin gate free of author assertion
 it('binds idempotency, GitHub identity and metadata without retaining the token', async () => {
   const f = setup(), item = await f.create();
   const same = await f.call(API + '/submissions', 'POST', { ...item.meta, requestId: item.requestId }); expect(same.status).toBe(200);
-  const changed = await f.call(API + '/submissions', 'POST', { ...item.meta, title: { zh: '变更', en: 'Changed' }, requestId: item.requestId }); expect(changed.status).toBe(409);
+  const changed = await f.call(API + '/submissions', 'POST', { ...item.meta, title: { zh: 'Changes', en: 'Changed' }, requestId: item.requestId }); expect(changed.status).toBe(409);
   const [origin, init] = vi.mocked(fetch).mock.calls[0]!;
   expect(origin).toBe('https://api.github.com/user'); expect(init?.redirect).toBe('manual');
   expect(init?.headers).toEqual({ Authorization: 'Bearer synthetic_github_token', Accept: 'application/vnd.github+json',
@@ -116,7 +134,7 @@ it('binds idempotency, GitHub identity and metadata without retaining the token'
   expect((await f.call(`${API}/submissions/${item.sid}/archive`, 'PUT', item.bytes)).status).toBe(404);
 });
 it('retains optional display metadata through creation and publication without embedding it in the pack', async () => {
-  const f = setup(), fields = { description: 'A small companion', tags: ['pet', '猫'] };
+  const f = setup(), fields = { description: 'A small companion', tags: ['pet', 'Cat'] };
   const item = await f.publish(pet(), fields);
   expect(f.state().submissions[0].metadata).toMatchObject(fields);
   const response = await f.call(`${API}/submissions/${item.sid}`);
@@ -281,7 +299,7 @@ it('lets moderators terminate abandoned drafts while retaining immutable metadat
 it('auto-approves a checked upload when the switch is on, idempotently, and leaves version conflicts pending', async () => {
   const f = setup(); f.env.WORKSHOP_AUTO_APPROVE = '1';
   const item = await f.create(), out = await f.upload(item);
-  expect(out.submission).toMatchObject({ status: 'approved', review: { decision: 'approve', reason: '自动通过' } });
+  expect(out.submission).toMatchObject({ status: 'approved', review: { decision: 'approve', reason: 'Auto-approve' } });
   expect((await (await f.call('/market/workshop.json')).json() as any).entries).toHaveLength(1);
   expect((await f.call(assetUrl(item.meta))).status).toBe(200);
   expect((await f.upload(item)).submission.status).toBe('approved');

@@ -167,7 +167,7 @@ test('replacement of the fixed lock name after a genuine flock is detected befor
   await fs.access(active.target); assert.equal((await read(active)).state, 'clean');
 });
 
-// 重新安装 Linux: the explicit, user-confirmed discard under the real flock.
+// Reinstall Linux: the explicit, user-confirmed discard under the real flock.
 const discard = (f, extra) => discardLinuxInstance({ directory: f.data, lockExclusive: f.internals.lockExclusive }, extra);
 const entries = async f => (await fs.readdir(f.data)).sort();
 async function opensFresh(f) {

@@ -1,0 +1,24 @@
+{
+  "name": "dsh-go-memo",
+  "version": "0.11.0",
+  "title": {
+    "zh": "Memory Book",
+    "en": "Memory Book"
+  },
+  "summary": {
+    "zh": "Local long-term memory: a hand-written memory book + pooled retrieval + supersede mechanism + event cards + on-device semantic recall. Data is plain text, offline by default, and requires no API key.",
+    "en": "Local-first long-term memory for dsh-go: a curated memory book with fact/event pooling, supersede history, event cards and on-device semantic recall. Plain text files, no network, no API key."
+  },
+  "category": "memory",
+  "tags": [
+    "long-memory",
+    "android"
+  ],
+  "keywords": [
+    "memory book",
+    "semantic recall",
+    "offline memory"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/Theicecold/dsh-go-memo"
+}

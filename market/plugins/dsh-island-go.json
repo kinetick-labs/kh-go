@@ -1,0 +1,26 @@
+{
+  "name": "dsh-island-go",
+  "version": "0.1.2",
+  "title": {
+    "zh": "Dynamic Island",
+    "en": "Island"
+  },
+  "summary": {
+    "zh": "A status line above the input box: thinking/responding/executing, context usage, today's estimated cost; the panel shows the last 7 days of usage and cost per model",
+    "en": "A status line above the composer (state, context usage, today's estimated cost) and a panel with 7-day usage and cost per model"
+  },
+  "category": "usage",
+  "tags": [
+    "quota",
+    "context",
+    "android"
+  ],
+  "keywords": [
+    "Dynamic Island",
+    "status bar",
+    "context usage",
+    "cost"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/a961282799-crypto/dsh-island-go"
+}

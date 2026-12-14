@@ -10,7 +10,7 @@ void main() {
     final header = <String, Object?>{
       'chat_metadata': {
         'integrity': 'fixture-integrity',
-        'main_chat': '母对话',
+        'main_chat': 'Parent conversation',
         'chat_id_hash': 12345,
         'variables': {'visits': 2},
         'future': {
@@ -19,36 +19,36 @@ void main() {
       },
       'user_name': 'unused',
       'character_name': 'unused',
-      'future_header': '保留',
+      'future_header': 'Keep',
     };
     final message = <String, Object?>{
-      'name': '鲸',
+      'name': 'whale',
       'is_user': false,
       'is_system': true,
-      'mes': '第一行\r\n第二行🐋',
+      'mes': 'First line\r\nSecond line🐋',
       'send_date': '2026-11-10 @04h 05m 06s 007ms',
-      'swipes': ['相同回复', '相同回复'],
+      'swipes': ['Same reply', 'Same reply'],
       'swipe_id': 1,
       'swipe_info': [
         {
           'send_date': 123,
-          'extra': {'reasoning': '原思考', 'unknown': 1},
+          'extra': {'reasoning': 'Original thought', 'unknown': 1},
         },
         {
-          'send_date': '另一日期',
+          'send_date': 'Another date',
           'gen_started': 'S',
           'gen_finished': 'F',
           'extra': {
-            'reasoning': '另一思考',
+            'reasoning': 'Another thought',
             'unknown': [1, null],
           },
         },
       ],
       'force_avatar': 'https://example.invalid/avatar.png',
       'extra': {
-        'display_text': '显示',
-        'branches': ['分支'],
-        'bookmark_link': '存档',
+        'display_text': 'Show',
+        'branches': ['Branch'],
+        'bookmark_link': 'Archive',
         'dshgo': {'future': true},
         'unknown': {'preserve': true},
       },
@@ -60,11 +60,11 @@ void main() {
           'stat_data': {'value': 2},
         },
       ],
-      'unknown_message': '未识别消息字段',
+      'unknown_message': 'Unrecognized message field',
     };
     final bytes = _bytes('${jsonEncode(header)}\n${jsonEncode(message)}');
-    final doc = StChatDocument.decode('母对话.jsonl', bytes);
-    expect(doc.fileName, '母对话.jsonl');
+    final doc = StChatDocument.decode('parent-conversation.jsonl', bytes);
+    expect(doc.fileName, 'parent-conversation.jsonl');
     expect(doc.header, header);
     expect(doc.messages, [message]);
     expect(doc.messageLines, [2]);
@@ -75,17 +75,17 @@ void main() {
 
   test('BOM, CRLF and skipped blank lines retain physical message line numbers', () {
     final doc = StChatDocument.decode(
-      '空白.jsonl',
+      'Blank.jsonl',
       Uint8List.fromList([
         0xef,
         0xbb,
         0xbf,
-        ...utf8.encode('\r\n \t\r\n{"head":true}\r\n\r\n{"mes":"一"}\r\n \t\r\n{"mes":"二"}\r\n'),
+        ...utf8.encode('\r\n \t\r\n{"head":true}\r\n\r\n{"mes":"one"}\r\n \t\r\n{"mes":"two"}\r\n'),
       ]),
     );
     expect(doc.header, {'head': true});
     expect(doc.headerLineNumber, 3);
-    expect(doc.messages.map((message) => message['mes']), ['一', '二']);
+    expect(doc.messages.map((message) => message['mes']), ['one', 'two']);
     expect(doc.messageLines, [5, 7]);
   });
 
@@ -118,10 +118,10 @@ void main() {
   test('JSON whitespace is ignored outside objects without trimming field text', () {
     final doc = StChatDocument.decode(
       'spaces.jsonl',
-      _bytes(' \t{ "future key": " 头 " } \t\n\t{"mes":"  文本\\r\\n\\t  "}  '),
+      _bytes(' \t{ "future key": " head " } \t\n\t{"mes":"  text\\r\\n\\t "}  '),
     );
-    expect(doc.header, {'future key': ' 头 '});
-    expect(doc.messages.single['mes'], '  文本\r\n\t  ');
+    expect(doc.header, {'future key': ' Head '});
+    expect(doc.messages.single['mes'], '  Text\r\n\t ');
   });
 
   test('empty, BOM-only and whitespace-only documents fail at the absent header', () {
@@ -217,7 +217,7 @@ void main() {
   });
 
   test('text preserves BOM characters, emoji, quotes, backslashes and escaped surrogates', () {
-    final text = '\ufeff鲸🐋 "quote" \\ path\r\nnext';
+    final text = '\ufeffwhale🐋 "quote" \\ path\r\nnext';
     final doc = StChatDocument(
       fileName: 'text.jsonl',
       header: {},
@@ -338,7 +338,7 @@ void main() {
 
   test('canonical encoding adds no BOM, trailing newline, integrity or filename rewrite', () {
     final doc = StChatDocument(
-      fileName: '../原名.JSONL',
+      fileName: '../original name.JSONL',
       header: {
         'chat_metadata': {'integrity': 'original'},
       },
@@ -347,7 +347,7 @@ void main() {
         {'mes': 'B'},
       ],
     );
-    expect(doc.fileName, '../原名.JSONL');
+    expect(doc.fileName, '../original name.JSONL');
     final output = utf8.decode(doc.encode());
     expect(output.startsWith('\ufeff'), isFalse);
     expect(output.endsWith('\n'), isFalse);

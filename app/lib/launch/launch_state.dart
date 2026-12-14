@@ -1,24 +1,24 @@
-// 启动画面：系统的启动窗口（Android 12+ 的启动画面，或 8–11 的启动窗口背景）交给
-// App 自己的启动画面，中间看不出切换；再在界面可用时收起，不为动画多等一刻。
+// Splash screen: the system's launch window (the splash screen on Android 12+, or the launch window background on 8–11) is handed to
+// The app's own launch screen, with no visible transition in between; then it collapses when the UI is ready, without waiting an extra moment for animation.
 //
-// 原生侧：android/.../launch/LaunchScreen.kt（MethodChannel `dsh/launch`）；鸿蒙是
-// ohos/.../LaunchPlugin.ets，只有默认动画，系统启动页自己淡出（systemSplash 为 false）；iOS 是
-// Runner/LaunchChannel.swift，系统启动页是一页空白的系统底色，首帧画同一页，图标随动画进来。
+// Native side: android/.../launch/LaunchScreen.kt (MethodChannel `dsh/launch`); HarmonyOS is
+// ohos/.../LaunchPlugin.ets, only the default animation; the system splash fades out on its own (systemSplash is false); iOS is
+// Runner/LaunchChannel.swift, the system launch screen is a blank page of the system background color; the first frame draws the same page, and the icon comes in with the animation.
 //
-//   main()             begin：系统画了什么（图标像素、方块大小、底色）→ 首帧原样画出
-//   首帧               Android 12+：系统启动画面盖在首帧上，原生量出它的图标位置送来
-//                      （systemSplash）→ 按量到的位置再画一帧 → reveal：系统画面淡出
-//   交接完成           动画开始（默认是小鲸鱼跳进图标，whale_motion.dart）；8–11 首帧即开始
-//   RootGate 出界面    ready：每次 App 冷启动都把动画播完一轮再收，不管引擎在跑、现起还是没开：
-//                      自定义画面按它本身的长度，不设上限（轻量模式也播，只有系统要求减少动画时
-//                      停在首帧、不等）；默认动画 4.3 s（轻量 / 减少动画时只有静止的图标，界面
-//                      可用就收）。轻点屏幕随时跳过
+//   main() begin: what the system drew (icon pixels, tile size, background color) → the first frame is drawn as-is
+//   First frame Android 12+: the system splash screen covers the first frame; native measures its icon position and sends it over
+//                      (systemSplash) → draw another frame at the measured position → reveal: system screen fades out
+//   handoff complete animation starts (default is the little whale jumping into the icon, whale_motion.dart); 8–11 starts on the first frame
+//   RootGate shows UI ready: every cold app start plays the animation through once before collapsing, whether the engine is running, just starting, or not started:
+//                      Custom screens follow their own length, with no upper limit (they also play in lightweight mode; only when the system requests reduced motion
+//                      stops on the first frame without waiting); default animation 4.3 s (under Lite / Reduce Motion only a static icon, the UI
+//                      use it if available). Tap the screen to skip at any time
 //
-// 系统阶段画不画图标（systemIcon）：清单里的启动主题画不了用户选的桌面图标（activity-alias
-// 不能各有主题），所以只铺页面底色；Android 13+ 由原生把下一次启动的启动主题换成所选图标
-// 自己的（launch/LaunchThemes.kt），那时系统画的就是它。没有图标时，App 在动画开头把图标淡入。
+// Whether the system phase draws an icon (systemIcon): a launch theme in the manifest cannot draw the user-selected home screen icon (activity-alias
+// cannot each have their own theme), so only the page background is laid; on Android 13+, the native side swaps the next launch's splash theme to the selected icon
+// its own (launch/LaunchThemes.kt), and that is what the system draws then. When there is no icon, the app fades the icon in at the start of the animation.
 //
-// 没有原生侧（测试、其他平台）或这次不是冷启动：没有启动画面，RootGate 照旧。
+// No native side (tests, other platforms) or this isn't a cold start: no splash screen; RootGate as usual.
 
 import 'dart:async';
 import 'dart:ui' as ui;
@@ -285,9 +285,11 @@ class LaunchController extends ChangeNotifier {
   /// screen this time (no native side, a warm start).
   static Future<LaunchController?> begin({LaunchChannel channel = const LaunchChannel(), Size? screen}) async {
     try {
+      final customFuture = CustomLaunch.load().catchError((Object _) => null);
+      unawaited(customFuture);
       final snapshot = await LaunchSnapshot.fromMap(await channel.begin());
       if (snapshot == null) return null;
-      final stored = await CustomLaunch.load();
+      final stored = await customFuture;
       final custom = stored != null && stored.on ? stored : null;
       if (_gaveUp) {
         snapshot.icon?.dispose();
@@ -373,7 +375,7 @@ class LaunchController extends ChangeNotifier {
   }
 
   /// The app is usable (RootGate shows its first page). The motion plays its round first (the
-  /// user's picture, or the default whale); with nothing playing (减少动画) it leaves now.
+  /// user's picture, or the default whale); with nothing playing (Reduce motion) it leaves now.
   void ready() {
     if (_ready) return;
     _ready = true;
@@ -434,7 +436,7 @@ class LaunchController extends ChangeNotifier {
     _leaveIfDone();
   }
 
-  /// 减少动画, as the overlay finds it for what shows (the user's own picture: the system's
+  /// Reduce motion, as the overlay finds it for what shows (the user's own picture: the system's
   /// setting alone, not a light phone's): nothing plays, so nothing is waited for.
   bool get reduced => _reduced;
   set reduced(bool value) {

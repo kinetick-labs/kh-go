@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare private OHOS composition inputs from the existing DSH, process and bridge npm locks.
+"""Prepare private OHOS composition inputs from the existing KH Go, process and bridge npm locks.
 
 No hardlink clone or lifecycle scripts. Partial failures are kept for diagnosis.
 """
@@ -89,7 +89,7 @@ def main():
         raise ValueError('Node version differs from the fixed composition recipe')
     if run('npm-version', [str(args.npm), '--version'], output) != config['installation']['npmVersion']:
         raise ValueError('npm version differs from the fixed composition recipe')
-    for name, source in [('dsh', repo / 'runtime/locks/dsh-0.2.2-rc.1'),
+    for name, source in [('dsh', repo / 'runtime/locks' / ('dsh-' + config['dshVersion'])),
                          ('process', repo / 'runtime/ohos/process'),
                          ('bridge', repo / 'runtime/bridge/dsh-go-bridge')]:
         prefix = output / name

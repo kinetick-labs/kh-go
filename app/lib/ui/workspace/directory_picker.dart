@@ -3,7 +3,7 @@
 // (the home folder, the engine's default folder, the phone's storage, recent
 // places), then a full page that walks the host's folders one level at a
 // time through `directoryPicker/list` — breadcrumb capsules on top, folders
-// only, 「新建文件夹」 through `directoryPicker/createDirectory`. Remote hosts
+// only,  "New folder"  through `directoryPicker/createDirectory`. Remote hosts
 // browse their own disks through the same calls.
 
 import 'dart:async';
@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/l10n.dart';
 import '../../runtime/local_paths.dart';
 import '../../state/connection_state.dart';
+import '../../state/hosts_state.dart' show HostKind;
 import '../../state/sessions_state.dart' show localWorkspaceDir;
 import '../../state/settings_state.dart';
 import '../../state/workspaces_state.dart';
@@ -33,7 +34,7 @@ import 'text_prompt.dart';
 import 'workspace_format.dart';
 
 /// Picks a folder on the active host; null when dismissed. [confirmLabel]
-/// is the verb on the browser's button (「添加」 → 「添加「dsh-app」」).
+/// is the verb on the browser's button ( "Add"  →  "Add "dsh-app"").
 Future<String?> showDirectoryPicker(
   BuildContext context, {
   String? title,
@@ -103,7 +104,7 @@ List<DirectoryShortcut> directoryShortcuts({required bool local, required bool p
 }
 
 /// The picker's first step (a sheet): places to start, recent places,
-/// 「输入路径」.
+/// "Input path".
 class DirectoryLocationsSheet extends ConsumerWidget {
   const DirectoryLocationsSheet({super.key, required this.title, required this.confirmLabel, this.onRouteChanged});
 
@@ -264,7 +265,7 @@ Future<String?> askFolderName(
 typedef Crumb = ({String label, String path});
 
 /// Breadcrumbs as people read them: inside the phone's storage from
-/// 「手机存储」, inside the home folder from 「主目录」, else from the root.
+/// "Phone storage", inside the home folder from "Home directory", else from the root.
 List<Crumb> displayCrumbs(DirectoryLevel level, {required bool local}) {
   final crumbs = level.crumbs;
   final storage = local ? crumbs.indexWhere((c) => c.path == phoneStorageRoot) : -1;
@@ -300,11 +301,12 @@ class DirectoryBrowserPage extends ConsumerStatefulWidget {
 
 class _DirectoryBrowserPageState extends ConsumerState<DirectoryBrowserPage> {
   DirectoryLevel? _level;
+  DshClient? _levelOwner;
   Object? _error;
   bool _busy = false;
   bool _showHidden = false;
 
-  /// Folders walked through, for 「返回」 one level at a time.
+  /// Folders walked through, for "Back"  one level at a time.
   final List<String> _history = [];
 
   DshClient? get _client => ref.read(activeConnectionProvider).value?.client;
@@ -329,6 +331,7 @@ class _DirectoryBrowserPageState extends ConsumerState<DirectoryBrowserPage> {
       setState(() {
         if (record && _level != null && _level!.path != level.path) _history.add(_level!.path);
         _level = level;
+        _levelOwner = client;
         _error = null;
         _showHidden = false;
       });
@@ -345,29 +348,39 @@ class _DirectoryBrowserPageState extends ConsumerState<DirectoryBrowserPage> {
   }
 
   Future<void> _back() async {
-    if (_history.isEmpty) return;
+    if (_busy || _history.isEmpty) return;
     final previous = _history.removeLast();
     await _open(previous, record: false);
   }
 
   Future<void> _newFolder() async {
     final level = _level;
-    final client = _client;
-    if (level == null || client == null) return;
+    final client = _levelOwner;
+    if (level == null || client == null || _busy) return;
     final local = ref.read(activeConnectionProvider).value?.isLocal ?? true;
     final name = await askFolderName(
       context,
       parentName: levelTitle(level, local: local),
       onRouteChanged: widget.onRouteChanged,
     );
-    if (name == null || !mounted) return;
+    if (name == null || !mounted || _client != client) return;
+    setState(() => _busy = true);
+    final String created;
     try {
-      final created = await client.createDirectory(level.path, name);
-      if (!mounted) return;
-      await _open(created);
+      created = await client.createDirectory(level.path, name);
     } catch (e) {
-      if (mounted) _toast(workspaceErrorText(e, fallback: context.l10n.remoteDirectoryErrCreate));
+      if (!mounted || _client != client) return;
+      final unsupported = client.isOptionalEndpointAbsent(e, 'directoryPicker/createDirectory');
+      _toast(
+        unsupported
+            ? context.l10n.remoteWorkspaceErrUnsupported
+            : workspaceErrorText(e, fallback: context.l10n.remoteDirectoryErrCreate),
+      );
+      return;
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
+    if (mounted && _client == client) await _open(created);
   }
 
   @override
@@ -378,7 +391,12 @@ class _DirectoryBrowserPageState extends ConsumerState<DirectoryBrowserPage> {
     final level = _level;
     final title = level == null ? l10n.remoteDirectoryPickerTitle : levelTitle(level, local: local);
     final confirmLabel = widget.confirmLabel ?? l10n.remoteDirectoryChoose;
-    final canCreate = conn?.client.canCreateDirectories ?? false;
+    final canCreate =
+        conn != null &&
+        level != null &&
+        conn.client == _levelOwner &&
+        conn.client.canCreateDirectories &&
+        (conn.kind != HostKind.relay || level.canCreateDirectory);
 
     final Widget body;
     if (level == null && _error != null) {
@@ -406,8 +424,12 @@ class _DirectoryBrowserPageState extends ConsumerState<DirectoryBrowserPage> {
       key: ValueKey(level?.path),
       title: title,
       actions: [
-        if (canCreate && level != null)
-          GlassIconButton(icon: AppIcons.newFolder, tooltip: l10n.remoteDirectoryNewFolder, onPressed: _newFolder),
+        if (canCreate)
+          GlassIconButton(
+            icon: AppIcons.newFolder,
+            tooltip: l10n.remoteDirectoryNewFolder,
+            onPressed: _busy ? null : _newFolder,
+          ),
       ],
       slivers: [
         SliverList.list(

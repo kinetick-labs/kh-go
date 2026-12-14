@@ -223,7 +223,7 @@ List<PromptInjection> _cardEventTurnInjections(_Turn turn) {
       PromptInjection(
         fragment: PromptFragment(
           prompt['text']! as String,
-          PromptSource('directorEventPrompt', sourceId, label: '事件提示'),
+          PromptSource('directorEventPrompt', sourceId, label: 'Event prompt'),
           trimOnOverflow: true,
           expandMacros: false,
         ),
@@ -239,7 +239,7 @@ List<PromptInjection> _cardEventTurnInjections(_Turn turn) {
       PromptInjection(
         fragment: PromptFragment(
           row.prompt['text']! as String,
-          PromptSource('directorEventPrompt', sourceId, label: '事件提示'),
+          PromptSource('directorEventPrompt', sourceId, label: 'Event prompt'),
           trimOnOverflow: true,
           expandMacros: false,
         ),

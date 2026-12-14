@@ -20,12 +20,12 @@ import 'action_log_page.dart';
 import 'phone_disclosure_sheet.dart';
 import 'phone_widgets.dart';
 
-/// 设置 → 系统操作, HarmonyOS's page where Android has 手机操控: the switch, what
+/// Settings → System operations, HarmonyOS's page where Android has Phone control: the switch, what
 /// the phone tools can and can't do there, how each call is confirmed, and the log.
 class SystemActionsPage extends ConsumerStatefulWidget {
   const SystemActionsPage({super.key});
 
-  /// Entries shown in 「最近操作」 on this page.
+  /// Entries shown in "Recent actions" on this page.
   static const recentCount = 3;
 
   @override
@@ -205,7 +205,7 @@ String systemActionsLine(L10n l10n, SystemActionsLink link) => switch (link) {
   SystemActionsLink.unsupported => l10n.systemActionsUnsupported,
 };
 
-/// 操作记录 on HarmonyOS: the rows of [PhoneActionLogPage], from this app's own
+/// Action log on HarmonyOS: the rows of [PhoneActionLogPage], from this app's own
 /// log (the native log behind that page is Android's).
 class SystemActionsLogPage extends ConsumerWidget {
   const SystemActionsLogPage({super.key});

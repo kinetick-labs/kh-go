@@ -1,0 +1,29 @@
+{
+  "name": "dshgo-context-panel",
+  "version": "0.1.3",
+  "title": {
+    "zh": "Context Monitor Panel",
+    "en": "Context Monitor Panel"
+  },
+  "summary": {
+    "zh": "Native context pressure, usage trends, tool and file activity, session event counts and command timings, compaction state, optional local 7/30-day insights, and per-model usage cost estimates.",
+    "en": "Native context pressure, usage trends, tool and file activity, session event counts and command timings, compaction state, optional local 7/30-day insights, and per-model usage cost estimates."
+  },
+  "category": "memory",
+  "tags": [
+    "context",
+    "quota",
+    "android"
+  ],
+  "keywords": [
+    "context monitoring",
+    "usage trends",
+    "command timings",
+    "compaction status"
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/LingMowen/dshgo-context-panel/1d9c1f128002bac109a7942a2b04278a453223c8/preview/native-round-20261201-1796124221860/native-overview-trend-fleet-light.png",
+    "https://raw.githubusercontent.com/LingMowen/dshgo-context-panel/1d9c1f128002bac109a7942a2b04278a453223c8/preview/native-round-20261201-1796124221860/native-overview-trend-fleet-dark.png"
+  ],
+  "homepage": "https://github.com/LingMowen/dshgo-context-panel"
+}

@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
+package io.github.ccch1WeChatChateyyy.dsh_app.pPrivate Searchskills
 
 import io.github.ccch1mneyyy.dsh_app.phone.Json
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen

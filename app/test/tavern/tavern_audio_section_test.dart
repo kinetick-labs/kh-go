@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dsh_app/tavern/tavern_canvas.dart';
 import 'package:dsh_app/tavern/tavern_canvas_audio.dart';
 import 'package:dsh_app/ui/settings/settings_widgets.dart';
 import 'package:dsh_app/ui/tavern/tavern_audio_section.dart';
@@ -16,6 +20,33 @@ Map<String, Object?> _channel(String title, {bool playing = true, int tracks = 2
   'settings': settings ?? {'enabled': true, 'mode': 'repeat_all', 'muted': false, 'volume': 80},
 };
 
+Future<Map<String, dynamic>> _playlistControls(WidgetTester tester, {required bool unnamed}) async {
+  return (await tester.runAsync(() async {
+    const ink = Color(0xff112233);
+    final html = tavernCanvasDocument(
+      text: ink,
+      accent: ink,
+      muted: ink,
+      quote: ink,
+      emphasis: ink,
+      userTint: ink,
+      fontSize: 15,
+      lineHeight: 1.6,
+      nonce: 'audio-controls',
+      page: 1,
+    );
+    final dir = await Directory.systemTemp.createTemp('dsh-audio-controls-');
+    try {
+      final file = await File('${dir.path}/page.json').writeAsString(jsonEncode({'html': html, 'unnamed': unnamed}));
+      final run = await Process.run('node', ['test/tavern/support/canvas_audio_controls.mjs', file.path]);
+      expect(run.exitCode, 0, reason: '${run.stderr}');
+      return (jsonDecode(run.stdout as String) as Map)['states'] as Map<String, dynamic>;
+    } finally {
+      await dir.delete(recursive: true);
+    }
+  }))!;
+}
+
 void main() {
   setUpAll(loadTestFonts);
 
@@ -27,13 +58,13 @@ void main() {
     Future<void> send(Map<String, Object?> command) async => sent.add(command);
 
     audio.report({
-      'bgm': _channel('雨夜', settings: {'enabled': false, 'mode': 'shuffle', 'volume': 300}),
+      'bgm': _channel('Rainy Night', settings: {'enabled': false, 'mode': 'shuffle', 'volume': 300}),
       'ambient': 'not a player',
       'voice': _channel('x'),
     });
     final now = container.read(tavernCanvasAudioProvider('c1'));
     expect(now.keys, ['bgm']);
-    expect(now['bgm'], const TavernAudioNow(title: '雨夜', playing: true, tracks: 2, enabled: false, mode: 'shuffle'));
+    expect(now['bgm'], const TavernAudioNow(title: 'Rainy Night', playing: true, tracks: 2, enabled: false, mode: 'shuffle'));
     expect(container.read(tavernCanvasAudioProvider('c2')), isEmpty);
 
     // Nothing up to tell yet.
@@ -60,7 +91,7 @@ void main() {
     expect(sent, hasLength(2));
   });
 
-  group('舞台 › 会话 › 音乐和音效', () {
+  group('Stage › Session › Music and sound effects', () {
     late ProviderContainer container;
     late List<Map<String, Object?>> sent;
 
@@ -94,7 +125,7 @@ void main() {
     testWidgets('no canvas page up: no section', (tester) async {
       await pump(tester, null);
       expect(find.byType(SettingsSection), findsNothing);
-      expect(find.text('音乐和音效'), findsNothing);
+      expect(find.text('Music and sound effects'), findsNothing);
     });
 
     testWidgets('a page with nothing to play: only a way to add music of your own', (tester) async {
@@ -102,8 +133,8 @@ void main() {
         'bgm': _channel('', playing: false, tracks: 0),
         'ambient': _channel('', playing: false, tracks: 0),
       });
-      expect(find.text('音乐和音效'), findsOneWidget);
-      expect(find.text('背景音乐'), findsNothing);
+      expect(find.text('Music and sound effects'), findsOneWidget);
+      expect(find.text('Background music'), findsNothing);
       expect(find.byKey(const ValueKey('tavern-audio-add')), findsOneWidget);
     });
 
@@ -111,15 +142,15 @@ void main() {
       await pump(tester, {'bgm': _channel('', playing: false, tracks: 0)});
       await tester.tap(find.byKey(const ValueKey('tavern-audio-add')));
       await tester.pumpAndSettle();
-      expect(find.text('背景音乐的链接'), findsOneWidget);
+      expect(find.text('Background music link'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'file:///sdcard/a.mp3');
-      await tester.tap(find.text('加入'));
+      await tester.tap(find.text('Join'));
       await tester.pumpAndSettle();
-      expect(find.text('要以 http:// 或 https:// 开头'), findsOneWidget);
+      expect(find.text('Must start with http:// or https://'), findsOneWidget);
       expect(sent, isEmpty);
 
       await tester.enterText(find.byType(TextField), ' https://example.com/rain.mp3 ');
-      await tester.tap(find.text('加入'));
+      await tester.tap(find.text('Join'));
       await tester.pumpAndSettle();
       expect(sent, [
         {
@@ -131,19 +162,65 @@ void main() {
       ]);
     });
 
+    for (final unnamed in [false, true]) {
+      testWidgets('a current track stays controllable after its list is cleared (unnamed: $unnamed)', (tester) async {
+        final states = await _playlistControls(tester, unnamed: unnamed);
+        TavernCanvasAudio audio() => container.read(tavernCanvasAudioProvider('c1').notifier);
+        final toggle = find.byKey(const ValueKey('tavern-audio-bgm-toggle'));
+        await pump(tester, unnamed ? states['empty'] : states['cleared']);
+        if (unnamed) {
+          expect(toggle, findsNothing);
+          // This report differs from the empty player only in current availability.
+          audio().report(states['paused']);
+          await tester.pumpAndSettle();
+          expect(toggle, findsOneWidget);
+          expect(tester.widget<IconButton>(toggle).onPressed, isNotNull);
+          audio().report(states['cleared']);
+          await tester.pumpAndSettle();
+        }
+        expect(toggle, findsOneWidget);
+        expect(tester.widget<IconButton>(toggle).onPressed, isNotNull);
+        expect(find.byTooltip('Pause'), findsOneWidget);
+        await tester.tap(toggle);
+        expect(sent, [
+          {'type': 'bgm', 'action': 'toggle'},
+        ]);
+
+        audio().report(states['paused']);
+        await tester.pumpAndSettle();
+        expect(toggle, findsOneWidget);
+        expect(tester.widget<IconButton>(toggle).onPressed, isNotNull);
+        expect(find.byTooltip('Play'), findsOneWidget);
+        await tester.tap(toggle);
+        expect(sent, [
+          {'type': 'bgm', 'action': 'toggle'},
+          {'type': 'bgm', 'action': 'toggle'},
+        ]);
+        audio().report(states['resumed']);
+        await tester.pumpAndSettle();
+        expect(find.byTooltip('Pause'), findsOneWidget);
+
+        audio().report(states['disabled']);
+        await tester.pumpAndSettle();
+        expect(toggle, findsOneWidget);
+        expect(tester.widget<IconButton>(toggle).onPressed, isNull);
+        expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      });
+    }
+
     testWidgets("each player with something on: what it is on, and the person's controls", (tester) async {
-      await pump(tester, {'bgm': _channel('雨夜'), 'ambient': _channel('', playing: false, tracks: 1)});
-      expect(find.text('音乐和音效'), findsOneWidget);
-      expect(find.text('背景音乐'), findsOneWidget);
-      expect(find.text('雨夜'), findsOneWidget);
-      expect(find.text('音效'), findsOneWidget);
-      expect(find.text('没在放'), findsOneWidget);
-      expect(find.byTooltip('暂停'), findsOneWidget);
-      expect(find.byTooltip('播放'), findsOneWidget);
+      await pump(tester, {'bgm': _channel('Rainy Night'), 'ambient': _channel('', playing: false, tracks: 1)});
+      expect(find.text('Music and sound effects'), findsOneWidget);
+      expect(find.text('Background music'), findsOneWidget);
+      expect(find.text('Rainy Night'), findsOneWidget);
+      expect(find.text('SFX'), findsOneWidget);
+      expect(find.text('Not playing'), findsOneWidget);
+      expect(find.byTooltip('Pause'), findsOneWidget);
+      expect(find.byTooltip('Play'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('tavern-audio-bgm-toggle')));
       await tester.tap(
-        find.descendant(of: find.byKey(const ValueKey('tavern-audio-ambient-mode')), matching: find.text('随机')),
+        find.descendant(of: find.byKey(const ValueKey('tavern-audio-ambient-mode')), matching: find.text('Random')),
       );
       await tester.tap(
         find.descendant(of: find.byKey(const ValueKey('tavern-audio-bgm-allow')), matching: find.byType(Switch)),
@@ -179,7 +256,7 @@ void main() {
 
     testWidgets('a player the card may not use cannot be started from here', (tester) async {
       await pump(tester, {
-        'bgm': _channel('雨夜', playing: false, settings: {'enabled': false}),
+        'bgm': _channel('Rainy Night', playing: false, settings: {'enabled': false}),
       });
       final toggle = tester.widget<IconButton>(find.byKey(const ValueKey('tavern-audio-bgm-toggle')));
       expect(toggle.onPressed, isNull);

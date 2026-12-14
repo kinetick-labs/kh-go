@@ -7,7 +7,7 @@ import {openFind, putDraft, load} from './companion-find-runner-fixture.mjs';
 import {ordinary, textLines, paintImage} from './companion-receipt-pdf.mjs';
 const {createReceiptsToSheetRunner, receiptInputFormats} = await load('companion/receipts-to-sheet.js');
 const {verifyReceiptWorkbook} = await load('companion/receipt-workbook.js');
-export const textReceipt = '日期：2026-11-20\n项目：交通\n金额：CNY 128.50\n';
+export const textReceipt = 'Date: 2026-11-20\nProject: Transportation\nAmount: CNY 128.50\n';
 export const receiptReportOf = snapshot => snapshot.steps.findLast(value => value.result?.completion?.report)?.result.completion.report;
 export const receiptOperation = (f, expectedTaskRev = 1, operationId = 'receipt-operation') => ({v: 1,
   hostStoreId: f.store.hostStoreId, kind: 'host.receipts_to_sheet', operationId, expectedTaskRev, taskRev: expectedTaskRev + 1});
@@ -60,7 +60,7 @@ export async function receiptFixture(t, options = {}) {
   t.after(async () => { await f.close(); await rm(root, {recursive: true, force: true}); });
   const folder = (await f.request('/folders', {v: 1, hostStoreId: f.store.hostStoreId, path: join(root, 'notes')})).body;
   const fixtures = options.fixtures ?? [
-    {name: '01交通.txt', bytes: Buffer.from(textReceipt)},
+    {name: '01Transport.txt', bytes: Buffer.from(textReceipt)},
     {name: '02hotel.md', bytes: Buffer.from('Date: 2026-11-21\nItem: Hotel\nAmount: USD 90.00\n')},
     {name: '03train.pdf', bytes: ordinary([textLines(['Date: 2026-11-20', 'Item: Train', 'Amount: CNY 80.00'])])},
     {name: '04scan.pdf', bytes: ordinary([paintImage])},
@@ -75,7 +75,7 @@ export async function receiptFixture(t, options = {}) {
   const body = {v: 1, hostStoreId: f.store.hostStoreId, taskId: 'receipts-one', taskRev: 1, kind: 'host.receipts_to_sheet',
     origin: {sourceSessionId: 'light:original-room', messageId: 'receipt-message', itemNo: 0}, hostSessionId: null,
     args: {inputs: inputs.map(value => ({sourceRef: value.sourceRef, version: value.version})), outputDirRef: folder.folderRef,
-      outputName: '差旅小表.xlsx', writeMode: 'createNew'}, deadlineAtMs: null, afterExit: 'continue', allowQueue: true};
+      outputName: 'Travel list.xlsx', writeMode: 'createNew'}, deadlineAtMs: null, afterExit: 'continue', allowQueue: true};
   return {...f, folder, fixtures, inputs, body};
 }
 export async function completeReceipts(f, body = f.body) {

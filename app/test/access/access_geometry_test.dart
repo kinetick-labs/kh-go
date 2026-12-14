@@ -38,7 +38,7 @@ Future<void> _pump(
   bool english = false,
 }) async {
   if (english) AppLocale.use(AppLocale.en);
-  addTearDown(() => AppLocale.use(AppLocale.zhCN));
+  addTearDown(() => AppLocale.use(AppLocale.en));
   tester.view.devicePixelRatio = 2;
   tester.view.physicalSize = size * 2;
   tester.view.padding = const FakeViewPadding(top: 32 * 2, bottom: 24 * 2);
@@ -56,7 +56,7 @@ Future<void> _pump(
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: withTestFonts(buildLightTheme()),
-        locale: english ? AppLocale.en : AppLocale.zhCN,
+        locale: english ? AppLocale.en : AppLocale.en,
         supportedLocales: AppLocale.supported,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         builder: (context, child) => MediaQuery(
@@ -184,12 +184,12 @@ void main() {
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(find.text('还没开启'), findsOneWidget);
+      expect(find.text('Not enabled yet'), findsOneWidget);
       expect(tester.getRect(find.byKey(const ValueKey('access-primary'))), before);
       // In line with the title and the tile, not centred.
       final tile = tester.getRect(find.byKey(const ValueKey('access-tile')));
-      expect(tester.getRect(find.text('还没开启')).left, moreOrLessEquals(tile.left, epsilon: 0.01));
-      expect(tester.getRect(find.text('允许在后台运行')).left, moreOrLessEquals(tile.left, epsilon: 0.01));
+      expect(tester.getRect(find.text('Not enabled yet')).left, moreOrLessEquals(tile.left, epsilon: 0.01));
+      expect(tester.getRect(find.text('Allow running in the background')).left, moreOrLessEquals(tile.left, epsilon: 0.01));
     });
   });
 

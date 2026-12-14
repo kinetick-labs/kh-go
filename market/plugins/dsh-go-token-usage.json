@@ -1,0 +1,27 @@
+{
+  "name": "dsh-go-token-usage",
+  "version": "0.3.5",
+  "title": {
+    "zh": "Token usage",
+    "en": "Token usage"
+  },
+  "summary": {
+    "zh": "Token usage and cache hits for this chat / today / 7 days / 30 days; the status strip shows DeepSeek peak/off-peak pricing and can generate a usage card",
+    "en": "Token usage of this chat, today, 7 and 30 days with cache hits, a DeepSeek peak/off-peak tag on the strip, and a generated usage card"
+  },
+  "category": "usage",
+  "tags": [
+    "quota",
+    "android"
+  ],
+  "keywords": [
+    "Token stats",
+    "Cache hits",
+    "DeepSeek peak/off-peak pricing"
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/boyexquisite/dsh-go-token-usage/main/docs/panel.jpg",
+    "https://raw.githubusercontent.com/boyexquisite/dsh-go-token-usage/main/docs/preview.png"
+  ],
+  "homepage": "https://github.com/boyexquisite/dsh-go-token-usage"
+}

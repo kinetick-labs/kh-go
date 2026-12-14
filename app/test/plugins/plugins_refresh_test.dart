@@ -1,10 +1,11 @@
-// 设置 › 插件 keeps up with what the engine has: a list read earlier is read
+// Settings › Plugins keeps up with what the engine has: a list read earlier is read
 // again on entering, pulling down reads it again, and so does a change in
 // the engine's plugins (the contributions coming back changed). Rows and the
 // detail sheet name a plugin by its own title, the package name only as the
 // quiet line in the sheet.
 
 import 'package:dsh_app/plugins/native/native_state.dart';
+import 'package:dsh_app/state/market_stats.dart';
 import 'package:dsh_app/state/plugins_state.dart';
 import 'package:dsh_app/ui/plugins/installed_tab.dart';
 import 'package:dsh_app/ui/plugins/plugin_detail_sheet.dart';
@@ -38,7 +39,7 @@ void main() {
   tearDown(() => client.close());
 
   /// A home that has read the list already (as the chat page does), with a
-  /// button into 设置 › 插件.
+  /// button into Settings › Plugins.
   Future<void> pumpHome(WidgetTester tester, {FakeBridge? bridge}) async {
     usePhoneView(tester);
     await tester.pumpWidget(
@@ -93,7 +94,7 @@ void main() {
     await pumpHome(tester, bridge: bridge);
     await open(tester);
     final before = lists;
-    bridge.raw = contributions([plugin('dsh-approval-gate', title: '危险确认')], rev: 'r2');
+    bridge.raw = contributions([plugin('dsh-approval-gate', title: 'Danger confirmation')], rev: 'r2');
     final container = ProviderScope.containerOf(tester.element(find.byType(PluginsScreen)));
     container.invalidate(nativeRawContributionsProvider);
     await tester.pumpAndSettle();
@@ -101,16 +102,16 @@ void main() {
   });
 
   testWidgets('a plugin goes by its own title; the package is the quiet line in its sheet', (tester) async {
-    final bridge = FakeBridge(contributions([plugin('dsh-approval-gate', title: '危险确认')]));
+    final bridge = FakeBridge(contributions([plugin('dsh-approval-gate', title: 'Danger confirmation')]));
     await pumpHome(tester, bridge: bridge);
     await open(tester);
-    expect(find.widgetWithText(BundleTile, '危险确认'), findsOneWidget);
+    expect(find.widgetWithText(BundleTile, 'Danger confirmation'), findsOneWidget);
     expect(find.descendant(of: find.byType(BundleTile), matching: find.text('dsh-approval-gate')), findsNothing);
 
-    await tester.tap(find.widgetWithText(BundleTile, '危险确认'));
+    await tester.tap(find.widgetWithText(BundleTile, 'Danger confirmation'));
     await tester.pumpAndSettle();
     final hero = find.byType(PluginHero);
-    expect(find.descendant(of: hero, matching: find.text('危险确认')), findsOneWidget);
+    expect(find.descendant(of: hero, matching: find.text('Danger confirmation')), findsOneWidget);
     expect(find.descendant(of: hero, matching: find.text('dsh-approval-gate')), findsOneWidget);
   });
 
@@ -120,5 +121,36 @@ void main() {
     await tester.tap(find.widgetWithText(BundleTile, 'dsh-approval-gate'));
     await tester.pumpAndSettle();
     expect(find.descendant(of: find.byType(PluginHero), matching: find.text('dsh-approval-gate')), findsOneWidget);
+  });
+
+  testWidgets('refreshing the market tab invalidates marketStatsProvider and reloads fresh counts', (tester) async {
+    usePhoneView(tester);
+    var statsReads = 0;
+    await tester.pumpWidget(
+      testApp(
+        const PluginsScreen(initialTab: PluginsTab.market),
+        overrides: [
+          ...pluginOverrides(
+            fakeHost(client),
+            official: () async => officialFixtureMarket(),
+            fetchMarketStats: () async {
+              statsReads++;
+              return MarketStatsSnapshot(
+                generatedAt: DateTime.utc(2026, 12, 10, 0, statsReads),
+                plugins: {
+                  '@dsh-go/media': ItemEngagementStats(downloads: 100 * statsReads, likes: statsReads),
+                },
+              );
+            },
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(statsReads, 1);
+
+    await tester.fling(find.byType(CustomScrollView), const Offset(0, 400), 1200);
+    await tester.pumpAndSettle();
+    expect(statsReads, 2);
   });
 }

@@ -1,7 +1,7 @@
-// An in-memory DSH host for the workspace tests: the workspace registry
+// An in-memory KH Go host for the workspace tests: the workspace registry
 // (`workspace/*` + the `workspace/follow` stream), a folder tree for
 // `directoryPicker/*`, and `session/list` / `session/create`. It behaves
-// like DSH 0.2.1-rc.2 did against a throwaway `dsh web`: new workspaces go
+// like KH Go 0.2.1-rc.2 did against a throwaway `dsh web`: new workspaces go
 // to the front, only `workspaceId` attaches a conversation, removal keeps
 // folders and conversations.
 
@@ -34,11 +34,20 @@ class FakeWorkspaceHost extends DshCarrier {
 
   final String home;
 
-  /// False imitates the DSH Remote allow-list (listing only).
+  /// The carrier can still block creation independently of the Host listing.
   final bool canCreate;
+  final Map<String, bool> createByPath = {};
 
   /// False imitates a Host that composes the native picker.
   final bool browse;
+
+  /// The Host's agent presets (`agentPresets/list`); null: no preset roster,
+  /// every create succeeds.
+  List<Map<String, Object?>>? presets;
+
+  /// What a create naming no preset gets — possibly one not in [presets],
+  /// as when the plugin that declared it did not load.
+  String? defaultPreset;
 
   final Set<String> folders = {'/'};
   final List<Map<String, Object?>> workspaces = [];
@@ -129,7 +138,27 @@ class FakeWorkspaceHost extends DshCarrier {
     switch (endpoint) {
       case 'session/list':
         return RpcOk({'items': sessions});
+      case 'agentPresets/list':
+        return RpcOk({
+          'presets': [
+            for (final p in presets ?? const <Map<String, Object?>>[]) {...p, 'isDefault': p['id'] == defaultPreset},
+          ],
+        });
       case 'session/create':
+        if (presets case final presets?) {
+          final preset = request['agentPreset'] ?? defaultPreset;
+          if (preset == null) {
+            return _fail('agent-preset/no-default', {
+              'available': [for (final p in presets) p['id']],
+            });
+          }
+          if (!presets.any((p) => p['id'] == preset)) {
+            return _fail('agent-preset/not-found', {
+              'agentPreset': preset,
+              'available': [for (final p in presets) p['id']],
+            });
+          }
+        }
         final id = 'session-new-${++_seq}';
         final workspaceId = request['workspaceId'];
         if (workspaceId != null) {
@@ -210,6 +239,7 @@ class FakeWorkspaceHost extends DshCarrier {
     return {
       'path': path,
       'home': home,
+      'canCreateDirectory': ?createByPath[path],
       'crumbs': crumbs,
       'entries': [
         for (final c in children)
@@ -297,7 +327,7 @@ class _Link implements DshMuxLink {
 HostConnection workspaceHost(FakeWorkspaceHost carrier, {bool local = true, String? workingDirectory}) =>
     HostConnection(
       client: DshClient.withCarrier(carrier),
-      label: local ? '本机' : '电脑',
+      label: local ? 'Local' : 'Computer',
       isLocal: local,
       kind: local ? HostKind.local : HostKind.ssh,
       hostId: local ? null : 'pc',
@@ -309,7 +339,7 @@ HostConnection workspaceHost(FakeWorkspaceHost carrier, {bool local = true, Stri
 /// A phone engine with three workspaces and eight conversations, anchored to
 /// the midnight of [sampleNow] (the drawer's pinned clock in goldens) so the
 /// day groups do not move with the real date: dsh-app holds s1, s2, s4, s6;
-/// 博客 (in the phone's storage) holds s3; notes is empty.
+/// Blog (in the phone's storage) holds s3; notes is empty.
 FakeWorkspaceHost sampleWorkspaceHost({DateTime? now}) {
   final host = FakeWorkspaceHost(
     folders: [
@@ -327,12 +357,12 @@ FakeWorkspaceHost sampleWorkspaceHost({DateTime? now}) {
   final today = now ?? sampleNow;
   final midnight = DateTime(today.year, today.month, today.day);
   const titles = {
-    's1': '修复登录按钮重复提交',
-    's2': '给设置页加深色模式',
-    's3': '写一篇 proot 入门',
-    's4': '重构 sessions_state 的刷新逻辑',
-    's5': '写一个解析 tar.xz 的 Kotlin 工具',
-    's6': 'DeepSeek API 计费怎么算',
+    's1': 'Fix duplicate login button submissions',
+    's2': 'Add dark mode to the settings page',
+    's3': 'Write an introduction to proot',
+    's4': 'Refactor the refresh logic of sessions_state',
+    's5': 'Write a Kotlin tool that parses tar.xz',
+    's6': 'How is DeepSeek API billing calculated?',
   };
   final ages = {
     's1': const Duration(seconds: -3),
@@ -346,7 +376,7 @@ FakeWorkspaceHost sampleWorkspaceHost({DateTime? now}) {
     host.seedSession(key, value, midnight.subtract(ages[key]!), running: key == 's1');
   }
   host.seedWorkspace('/root/notes');
-  host.seedWorkspace('/sdcard/Documents/blog', title: '博客', sessionIds: ['s3']);
+  host.seedWorkspace('/sdcard/Documents/blog', title: 'Blog', sessionIds: ['s3']);
   host.seedWorkspace('/root/code/dsh-app', sessionIds: ['s1', 's2', 's4', 's6']);
   return host;
 }
@@ -366,7 +396,7 @@ const samplePrefs = WorkspacePrefs(
   loaded: true,
   selected: 'ws-3',
   pinned: ['ws-3'],
-  groups: {'ws-2': '个人'},
+  groups: {'ws-2': 'Personal'},
   recent: ['/root/code', '/sdcard/Documents'],
 );
 

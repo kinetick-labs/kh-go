@@ -1,7 +1,7 @@
-// The editing half of 投稿: pick what to send, fill in what the workshop
+// The editing half of Submission: pick what to send, fill in what the workshop
 // shows about it, then look at what was packed and tick the rights box.
 //
-// What the person types stays on this page until 「下一步」; only then is it
+// What the person types stays on this page until "Next"; only then is it
 // handed to workshopPublishProvider, checked with the state layer's own
 // rules and packed. A change the state layer refuses is never drawn as if it
 // had been accepted, and nothing is sent to the workshop from this file
@@ -198,7 +198,7 @@ class _SourceRow extends StatelessWidget {
   }
 }
 
-/// 「从文件选择」: validate a ZIP without changing what's installed.
+/// "Choose from file": validate a ZIP without changing what's installed.
 class _FileRow extends ConsumerStatefulWidget {
   const _FileRow({required this.onPick});
 
@@ -280,7 +280,7 @@ Future<WorkshopPublishSource?> showWorkshopPublishSources(BuildContext context) 
 
 /// The metadata form for one source. [seed] fills the fields when the form
 /// opens; after that the fields are the page's draft, and the state layer
-/// hears of them at 「下一步」.
+/// hears of them at "Next step".
 class WorkshopPublishForm extends ConsumerStatefulWidget {
   const WorkshopPublishForm({
     super.key,
@@ -304,10 +304,10 @@ class WorkshopPublishForm extends ConsumerStatefulWidget {
   /// Another cover was taken by the state layer, or none.
   final ValueChanged<WorkshopCover?> onCover;
 
-  /// 「更换」: the page asks about unsaved edits and shows the sources.
+  /// "Change": the page asks about unsaved edits and shows the sources.
   final VoidCallback onChangeSource;
 
-  /// 「下一步」 was accepted: the page may show the packed result when ready.
+  ///  "Next"  was accepted: the page may show the packed result when ready.
   final VoidCallback onNext;
 
   /// Page-level lines above the form (a consent that could not be saved).
@@ -326,8 +326,11 @@ class _WorkshopPublishFormState extends ConsumerState<WorkshopPublishForm> {
   late final _source = TextEditingController(text: widget.seed.source);
   late final _description = TextEditingController(text: widget.seed.description);
   late final _tags = TextEditingController(text: workshopTagsLine(widget.seed.tags));
-  // A licence the workshop does not offer is not kept behind the chips.
+  // A licence or category the workshop does not offer is not kept behind the chips.
   late final _license = ValueNotifier(_offered().contains(widget.seed.license) ? widget.seed.license : '');
+  late final _category = ValueNotifier(
+    _offeredCategories().contains(widget.seed.category) ? widget.seed.category : '',
+  );
   late final _minApp = widget.seed.minApp;
   late final _edits = Listenable.merge([
     _titleZh,
@@ -336,13 +339,14 @@ class _WorkshopPublishFormState extends ConsumerState<WorkshopPublishForm> {
     _version,
     _author,
     _source,
+    _category,
     _description,
     _tags,
     _license,
   ]);
   final _fieldKeys = {for (final field in PublishField.drawn) field: GlobalKey()};
 
-  /// Field → stable code, from the last 「下一步」. Editing a field clears its own.
+  /// Field → stable code, from the last "Next". Editing a field clears its own.
   Map<String, String> _errors = const {};
 
   @override
@@ -351,6 +355,7 @@ class _WorkshopPublishFormState extends ConsumerState<WorkshopPublishForm> {
       controller.dispose();
     }
     _license.dispose();
+    _category.dispose();
     super.dispose();
   }
 
@@ -362,6 +367,30 @@ class _WorkshopPublishFormState extends ConsumerState<WorkshopPublishForm> {
       for (final license in workshopLicenses)
         if (allowed.contains(license)) license,
     ];
+  }
+
+  /// Controlled categories offered for this submission's kind.
+  List<String> _offeredCategories() {
+    final caps = ref.read(workshopAccessProvider).capabilities;
+    return caps?.categoriesFor(widget.source.kind) ?? workshopCategoriesByKind[widget.source.kind] ?? const [];
+  }
+
+  void _toggleRecommendedTag(String tag) {
+    final existing = workshopTagsOf(_tags.text);
+    final key = tag.toLowerCase();
+    final idx = existing.indexWhere((item) => item.toLowerCase() == key);
+    final List<String> next;
+    if (idx >= 0) {
+      next = [...existing]..removeAt(idx);
+    } else if (existing.length >= 8) {
+      showBriefNotice(context, context.l10n.workshopPublishBadTags);
+      return;
+    } else {
+      next = [...existing, tag];
+    }
+    final text = workshopTagsLine(next);
+    _tags.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+    _edited(PublishField.tags);
   }
 
   static final _lineBreaks = RegExp(r'[\u0000-\u001f]');
@@ -386,6 +415,7 @@ class _WorkshopPublishFormState extends ConsumerState<WorkshopPublishForm> {
     author: _author.text,
     license: _license.value,
     source: _source.text,
+    category: _category.value,
     description: _description.text,
     tags: workshopTagsOf(_tags.text),
   );
@@ -414,7 +444,7 @@ class _WorkshopPublishFormState extends ConsumerState<WorkshopPublishForm> {
     FocusManager.instance.primaryFocus?.unfocus();
     final draft = _draft();
     // The state layer's own rules, before anything is packed or sent.
-    final errors = draft.errors(includeRights: false);
+    final errors = draft.errors(includeRights: false, kind: widget.source.kind);
     if (errors.isNotEmpty) {
       _showErrors(errors);
       return;
@@ -590,7 +620,7 @@ class _WorkshopPublishFormState extends ConsumerState<WorkshopPublishForm> {
                                   CapsuleChoiceChip(
                                     label: workshopLicenseText(l10n, license),
                                     selected: selected == license,
-                                    // Tapped again: none, which publishes as 作者授权.
+                                    // Tapped again: none, which publishes as Author authorization.
                                     onSelected: () {
                                       _license.value = selected == license ? '' : license;
                                       _edited(PublishField.license);
@@ -624,6 +654,31 @@ class _WorkshopPublishFormState extends ConsumerState<WorkshopPublishForm> {
                   children: [
                     FormFieldGroup(
                       children: [
+                        if (_offeredCategories() case final categories when categories.isNotEmpty)
+                          FormFieldBlock(
+                            key: _fieldKeys[PublishField.category],
+                            label: l10n.workshopPublishCategory,
+                            error: error(PublishField.category),
+                            helper: l10n.workshopPublishCategoryHelper,
+                            child: ValueListenableBuilder<String>(
+                              valueListenable: _category,
+                              builder: (context, selected, _) => Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  for (final cat in categories)
+                                    CapsuleChoiceChip(
+                                      label: workshopCategoryText(l10n, cat),
+                                      selected: selected == cat,
+                                      onSelected: () {
+                                        _category.value = selected == cat ? '' : cat;
+                                        _edited(PublishField.category);
+                                      },
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
                         FormFieldBlock(
                           key: _fieldKeys[PublishField.description],
                           label: l10n.workshopAbout,
@@ -648,12 +703,45 @@ class _WorkshopPublishFormState extends ConsumerState<WorkshopPublishForm> {
                           label: l10n.workshopPublishTags,
                           error: error(PublishField.tags),
                           helper: l10n.workshopPublishTagsHelper,
-                          child: TextField(
-                            key: const ValueKey('workshop-publish-tags'),
-                            controller: _tags,
-                            textInputAction: TextInputAction.done,
-                            onChanged: (_) => _edited(PublishField.tags),
-                            decoration: decoration(PublishField.tags),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              TextField(
+                                key: const ValueKey('workshop-publish-tags'),
+                                controller: _tags,
+                                textInputAction: TextInputAction.done,
+                                onChanged: (_) => _edited(PublishField.tags),
+                                decoration: decoration(PublishField.tags),
+                              ),
+                              if (widget.source.recommendedTags case final suggested when suggested.isNotEmpty) ...[
+                                const SizedBox(height: 10),
+                                Text(
+                                  l10n.workshopPublishRecommendedTags,
+                                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: DshColors.of(context).textTertiary,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                ValueListenableBuilder<TextEditingValue>(
+                                  valueListenable: _tags,
+                                  builder: (context, value, _) {
+                                    final active = workshopTagsOf(value.text).map((t) => t.toLowerCase()).toSet();
+                                    return Wrap(
+                                      spacing: 6,
+                                      runSpacing: 6,
+                                      children: [
+                                        for (final tag in suggested)
+                                          CapsuleChoiceChip(
+                                            label: tag,
+                                            selected: active.contains(tag.toLowerCase()),
+                                            onSelected: () => _toggleRecommendedTag(tag),
+                                          ),
+                                      ],
+                                    );
+                                  },
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                       ],
@@ -699,7 +787,7 @@ void workshopPublishTickRights(BuildContext context, WidgetRef ref) {
   if (!accepted) showBriefNotice(context, context.l10n.workshopErrorBusy);
 }
 
-/// The rights tick: 「投稿」 is only sent with it, and only the person can
+/// The rights tick:  "Submit"  is only sent with it, and only the person can
 /// give it. [error] replaces the line under it.
 class WorkshopPublishRights extends StatelessWidget {
   const WorkshopPublishRights({super.key, required this.ticked, required this.onTap, this.error, this.note});
@@ -769,7 +857,7 @@ class WorkshopPublishRights extends StatelessWidget {
 }
 
 /// What was packed, as the workshop will show it, and the rights tick that
-/// 「投稿」 needs. Everything here is read from the state layer's prepared
+/// What Submission needs. Everything here is read from the state layer's prepared
 /// result, not from the form.
 class WorkshopPublishReview extends ConsumerWidget {
   const WorkshopPublishReview({
@@ -780,7 +868,7 @@ class WorkshopPublishReview extends ConsumerWidget {
     this.notes = const [],
   });
 
-  /// 「修改资料」: back to the form.
+  ///  "Edit profile": back to the form.
   final VoidCallback onEdit;
   final VoidCallback onSubmit;
 
@@ -817,7 +905,10 @@ class WorkshopPublishReview extends ConsumerWidget {
             avatar: WorkshopAvatar(meta, size: 64),
             title: workshopTitleOf(meta, Localizations.localeOf(context).languageCode),
             subtitle: l10n.workshopByAuthor(meta.author),
-            badges: [PluginBadge(workshopKindText(l10n, meta.kind))],
+            badges: [
+              PluginBadge(workshopKindText(l10n, meta.kind)),
+              if (meta.category case final cat?) PluginBadge(workshopCategoryText(l10n, cat)),
+            ],
           ),
         ),
         Padding(

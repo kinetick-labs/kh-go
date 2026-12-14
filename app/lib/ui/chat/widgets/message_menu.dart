@@ -1,7 +1,7 @@
-// One menu for every message, after DSH Web's `MessageIconActions` (copy,
+// One menu for every message, after KH Go Web's `MessageIconActions` (copy,
 // branch) with a long-press sheet. Long-press a bubble or a reply,
 // or tap ⋯ at the end of a reply's action row: the same sheet. A preview, then
-// what you do with this message, then what opens a new conversation (DSH
+// what you do with this message, then what opens a new conversation (KH Go
 // forks; the source stays as it is). Pictures in messages get the same sheet
 // with the picture as the preview.
 
@@ -286,9 +286,9 @@ String menuPreview(String text) => text
     .replaceAll(RegExp(r'\n\s*\n+'), '\n')
     .trim();
 
-/// 「选择文字」: the whole message, freely selectable. Replies render as
+/// "Select text": the whole message, freely selectable. Replies render as
 /// Markdown ([markdown]), prompts as plain text. With [onQuote], the
-/// selection toolbar also offers 「引用」: the sheet closes and the selected
+/// selection toolbar also offers "Quote": the sheet closes and the selected
 /// passage goes to [onQuote].
 Future<void> showSelectTextSheet(
   BuildContext context,

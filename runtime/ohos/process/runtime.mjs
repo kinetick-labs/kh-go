@@ -18,7 +18,7 @@ import { borrowProcessGrantAuthority, isLogicalWorkspacePath, processGrantNative
 
 const confinedProgram = '/dsh-go/ohos/confined';
 const validateArgv = argv => {
-  if (!argv.length || !argv[0] || argv.some(value => typeof value !== 'string' || value.includes('\0'))) throw new TypeError('argv 必须是无 NUL 的字符串数组，且命令名非空');
+  if (!argv.length || !argv[0] || argv.some(value => typeof value !== 'string' || value.includes('\0'))) throw new TypeError('"argv must be an array of strings without NUL, and the command name must be non-empty"');
 };
 const commandName = command => {
   const name = basename(command);
@@ -44,7 +44,7 @@ export class VirtualSubprocessRuntime {
   #concurrent;
 
   constructor({ workspaceRoots, temporaryRoot, onSpillFailure = () => {} } = {}, internals = {}) {
-    // Explicit trusted test seam; never read from Worker messages or DSH config.
+    // Explicit trusted test seam; never read from Worker messages or KH Go config.
     this.#createOwnedGitServer = internals.createOwnedGitServer ?? createOwnedGitServer;
     this.#selectExternal = internals.selectExternal;
     // The owner's Linux backend, looked up when a shell starts.
@@ -52,7 +52,7 @@ export class VirtualSubprocessRuntime {
     this.#concurrent = internals.concurrent === true;
     if (typeof this.#createOwnedGitServer !== 'function') throw new TypeError('Invalid owned-resource server factory');
     if (!Array.isArray(workspaceRoots) || workspaceRoots.length === 0) {
-      throw new TypeError('workspaceRoots 必须由宿主显式配置为非空的绝对工作区目录数组');
+      throw new TypeError('"workspaceRoots must be explicitly configured by the host as a non-empty array of absolute workspace directories"');
     }
     const directory = (path, label) => {
       if (typeof path !== 'string' || !isAbsolute(path) || path.includes('\0')) {
@@ -64,7 +64,7 @@ export class VirtualSubprocessRuntime {
       }
       return canonical;
     };
-    // 验证所有宿主输入后才分配自身资源；配置拒绝不能留下新 mkdtemp。
+    // Allocate own resources only after validating all host input; config rejection must not leave a new mkdtemp.
     this.workspaceRoots = distinctRoots(workspaceRoots.map(root => isLogicalWorkspacePath(root)
       ? processWorkspaceGrant(root).mountPoint : directory(root, 'workspaceRoots')));
     if (temporaryRoot !== undefined) this.temporaryRoot = directory(temporaryRoot, 'temporaryRoot');
@@ -79,13 +79,13 @@ export class VirtualSubprocessRuntime {
   }
 
   prepare(argv, policy, signal) {
-    if (this.closed) throw new Error('鸿蒙虚拟进程服务已关闭');
+    if (this.closed) throw new Error('"HarmonyOS virtual process service is closed"');
     signal?.throwIfAborted();
     validateArgv(argv);
-    if (policy.mode !== 'read-only' && policy.mode !== 'workspace-write') throw new Error('非法的受限运行模式');
+    if (policy.mode !== 'read-only' && policy.mode !== 'workspace-write') throw new Error('"Invalid restricted execution mode"');
     const grant = isLogicalWorkspacePath(policy.workspaceRoot) ? processWorkspaceGrant(policy.workspaceRoot) : undefined;
     const workspaceRoot = grant?.mountPoint ?? realpathSync(policy.workspaceRoot);
-    if (!grant && !this.roots.some(root => isInside(root, workspaceRoot))) throw Object.assign(new Error('EACCES: OHOS_SANDBOX_DENIED: 会话工作区未由宿主授权'), { code: 'EACCES' });
+    if (!grant && !this.roots.some(root => isInside(root, workspaceRoot))) throw Object.assign(new Error('"EACCES: OHOS_SANDBOX_DENIED: session workspace was not authorized by the host"'), { code: 'EACCES' });
     const token = randomUUID();
     const cancel = () => this.prepared.delete(token);
     this.prepared.set(token, { argv: [...argv], policy: { ...policy, workspaceRoot }, grant, signal, cancel });
@@ -95,7 +95,7 @@ export class VirtualSubprocessRuntime {
 
   async resolveExecutable(command, _env, signal) {
     signal?.throwIfAborted();
-    if (!command || (!isAbsolute(command) && command.includes('/'))) throw new Error('必须使用虚拟命令名或绝对路径');
+    if (!command || (!isAbsolute(command) && command.includes('/'))) throw new Error('"Must use a virtual command name or absolute path"');
     const name = commandName(command);
     if (!name || (name === 'node' && !nodeScriptAvailable())) throw new SubprocessExecutableNotFoundError(unavailableMessage);
     return `/dsh-go/ohos/bin/${name}`;
@@ -106,24 +106,33 @@ export class VirtualSubprocessRuntime {
     return { platform: 'posix', defaultShell: '/dsh-go/ohos/bin/bash' };
   }
 
-  async spawnTerminal() {
-    throw Object.assign(new Error('鸿蒙本机没有 PTY，可以连接电脑执行'), { code: 'ERR_OHOS_PTY_UNAVAILABLE' });
+  async spawnTerminal(spec) {
+    // No process will consume the ticket after this PTY request is refused.
+    const argv = spec?.argv;
+    const prepared = argv?.[0] === confinedProgram && argv.length === 2 ? this.prepared.get(argv[1]) : undefined;
+    if (prepared) {
+      this.prepared.delete(argv[1]);
+      prepared.signal?.removeEventListener('abort', prepared.cancel);
+    }
+    throw Object.assign(new Error('"HarmonyOS on-device has no PTY; you can connect to a computer to execute"'), { code: 'ERR_OHOS_PTY_UNAVAILABLE' });
   }
 
   spawn(spec) {
-    if (this.closed) throw new Error('鸿蒙虚拟进程服务已关闭');
+    if (this.closed) throw new Error('"HarmonyOS virtual process service is closed"');
     if (!Number.isFinite(spec.graceMs) || spec.graceMs <= 0 || spec.graceMs > MAX_TIMER_DELAY_MS) throw new Error(`subprocess graceMs must be a positive finite number no greater than ${MAX_TIMER_DELAY_MS}`);
     if (spec.signal?.aborted) {
       let reason = 'aborted';
       try { reason = String(spec.signal.reason ?? reason); } catch {}
-      throw new Error(`aborted before spawn: ${reason}`);
+      const error = new Error(`aborted before spawn: ${reason}`);
+      error.name = 'AbortError';
+      throw error;
     }
     validateArgv(spec.argv);
     let argv = [...spec.argv];
     let policy, grant;
     if (argv[0] === confinedProgram) {
       const prepared = argv.length === 2 && this.prepared.get(argv[1]);
-      if (!prepared) throw Object.assign(new Error('无效或已使用的鸿蒙执行票据'), { code: 'ERR_OHOS_INVALID_CONFINEMENT' });
+      if (!prepared) throw Object.assign(new Error('"Invalid or already used HarmonyOS execution ticket"'), { code: 'ERR_OHOS_INVALID_CONFINEMENT' });
       this.prepared.delete(argv[1]);
       prepared.signal?.removeEventListener('abort', prepared.cancel);
       argv = prepared.argv;
@@ -169,7 +178,7 @@ export class VirtualSubprocessRuntime {
       const providerErrors = new Set([cleanupFailure, state.providerFailure].filter(Boolean));
       spec.signal?.removeEventListener('abort', handle.terminate);
       input?.destroy();
-      if (!didStart) started.reject(state.failure ?? Object.assign(new Error('任务在启动前已结束'), { code: 'ERR_OHOS_NOT_STARTED' }));
+      if (!didStart) started.reject(state.failure ?? Object.assign(new Error('"Task ended before startup"'), { code: 'ERR_OHOS_NOT_STARTED' }));
       for (const collector of Object.values(collected)) {
         try { collector.seal(); } catch (error) { providerErrors.add(error); }
       }
@@ -244,7 +253,7 @@ export class VirtualSubprocessRuntime {
         try {
           const name = commandName(argv[0]);
           if (spec.stdio.control === 'pipe' || (spec.stdio.stdin === 'pipe' && name !== 'node')) {
-            throw Object.assign(new Error('当前虚拟 shell 只支持批量 stdin；交互字节通道尚未实现'), { code: 'ERR_OHOS_STREAM_UNAVAILABLE' });
+            throw Object.assign(new Error('"The current virtual shell only supports batch stdin; interactive byte channels are not implemented yet"'), { code: 'ERR_OHOS_STREAM_UNAVAILABLE' });
           }
           if (!name) {
             write('stderr', Buffer.from(unavailableMessage + '\n'));
@@ -258,16 +267,16 @@ export class VirtualSubprocessRuntime {
           const cwd = grant ? resolve(spec.cwd) : realpathSync(resolve(spec.cwd));
           if (grant ? (!isAbsolute(spec.cwd) || spec.cwd !== cwd || !isInside(grant.mountPoint, cwd))
             : (!this.roots.some(root => isInside(root, cwd)) || !statSync(cwd).isDirectory())) {
-            throw Object.assign(new Error('EACCES: 工作目录不在授权工作区内'), { code: 'EACCES' });
+            throw Object.assign(new Error('"EACCES: working directory is not within an authorized workspace"'), { code: 'EACCES' });
           }
-          // 没有会话票据的调用只保守取得本次 cwd；不能推断它拥有其他宿主根。
+          // Calls without a session ticket only conservatively obtain this cwd; they cannot be assumed to own other host roots.
           const roots = grant ? [this.temporaryRoot] : distinctRoots([policy?.workspaceRoot ?? cwd, this.temporaryRoot]);
           if (!grant && !roots.some(root => isInside(root, cwd))) {
-            throw Object.assign(new Error('EACCES: OHOS_SANDBOX_DENIED: 工作目录不在本次会话授权根内'), { code: 'EACCES' });
+            throw Object.assign(new Error('"EACCES: OHOS_SANDBOX_DENIED: working directory is not within the authorization root for this session"'), { code: 'EACCES' });
           }
           const env = { ...scrubbedParentEnv(), ...spec.env, TMPDIR: this.temporaryRoot };
           for (const [key, value] of Object.entries(env)) if (value === undefined) delete env[key];
-          // Worker 通过继承 --import 重新建立测试标记；环境变量不能启用仿真。
+          // Worker re-establishes the test marker by inheriting --import; environment variables cannot enable emulation.
           const workerEnv = { ...env };
           if (grant) workerEnv.DSH_GO_OHOS_NATIVE_LIBRARY_DIR = processGrantNativeDirectory();
           if (globalThis[Symbol.for('dsh.go.ohos.sim')] === true && process.env.DSH_GO_OHOS_SIM_PLATFORM) {
@@ -276,7 +285,7 @@ export class VirtualSubprocessRuntime {
           const nodeTask = name === 'node';
           const linux = this.#linux();
           if (grant && (nodeTask || name === 'git')) throw Object.assign(new Error(
-            'ERR_WORKSPACE_SCOPE_UNSUPPORTED: Node 脚本与 owned-git 尚未接入目录租约'), { code: 'ERR_WORKSPACE_SCOPE_UNSUPPORTED' });
+            '"ERR_WORKSPACE_SCOPE_UNSUPPORTED: Node scripts and owned-git are not yet connected to directory leases"'), { code: 'ERR_WORKSPACE_SCOPE_UNSUPPORTED' });
           let worker;
           if (nodeTask) {
             try {
@@ -310,7 +319,7 @@ export class VirtualSubprocessRuntime {
             });
             worker = new Worker(new URL('./worker.mjs', import.meta.url), {
               workerData: {
-                // This fixed provider entry is independent of DSH's plugin
+                // This fixed provider entry is independent of KH Go's plugin
                 // profile. Do not bootstrap that profile in its scrubbed env.
                 dshOhosVirtualProcess: { protocol: 1 },
                 ...(state.workspace ? { dshOhosWorkspaceGrants: { mounts: state.workspace.mounts } } : {}),
@@ -417,7 +426,7 @@ export class VirtualSubprocessRuntime {
       });
       if (!current) return;
       if (!current.isDirectory() || current.dev !== owner.dev || current.ino !== owner.ino) {
-        throw Object.assign(new Error('鸿蒙虚拟进程临时根的身份已改变，拒绝删除替换目录'), { code: 'ERR_OHOS_TEMP_ROOT_REPLACED' });
+        throw Object.assign(new Error('"The identity of the HarmonyOS virtual process temporary root has changed; refusing to delete the replacement directory"'), { code: 'ERR_OHOS_TEMP_ROOT_REPLACED' });
       }
       await rm(owner.path, { recursive: true });
     })();

@@ -1,6 +1,6 @@
 // Engine settings (`settings/describe`, `settings/mutate`, `credentials/*`)
 // and the plugin inventory (`pluginInventory/list`) of the active host: the
-// state behind the native 引擎设置 pages (lib/ui/engine_settings/).
+// state behind the native Engine Settings pages (lib/ui/engine_settings/).
 //
 // The engine owns the values. Every namespace is one Loader entry with a
 // schemastery schema and three layers (`base` beneath the profile, the
@@ -808,10 +808,9 @@ class EngineSettingsController extends AsyncNotifier<EngineSettings?> {
     var ok = false;
     final base = _confirmed[ns];
     if (!write.retried && base != null && !_holds(base, write)) {
-      // Made on top of something the Host doesn't confirm: an earlier edit of
-      // the field, still in flight then, was refused, or a read since brought
-      // someone else's value. Not sent on a revision it never saw (CR-e0b8ece
-      // B1); the field shows what the Host has, with the earlier reason.
+      // Made on top of unconfirmed state: an earlier in-flight edit was
+      // refused, or a newer read brought someone else's value. Do not send
+      // against an unseen revision; surface the Host's value and earlier reason.
       final current = _current;
       errors = {for (final f in write.fields) f.key: current?.errors[f.key] ?? appL10n.stateSettingsRefreshed};
     } else {
@@ -1057,7 +1056,7 @@ class InventoryItem {
   final String? icon;
   final InventoryStatus status;
 
-  /// The bundle that brings it, in words (「DSH 内置」, 「智能体团队」).
+  /// The bundle that brings it, in words ( "KH Go built-in",  "Agent team").
   final String? source;
 
   /// Package name of that bundle.
@@ -1072,7 +1071,7 @@ class InventoryItem {
   final List<String> enabledIn;
 
   /// The package carries no Chinese name: an internal component, listed
-  /// under 「系统组件」 by its package id.
+  /// under "System components"  by its package id.
   final bool system;
 
   /// The bundle row id, which is also its settings namespace.

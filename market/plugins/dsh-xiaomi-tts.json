@@ -1,0 +1,29 @@
+{
+  "name": "dsh-xiaomi-tts",
+  "version": "5.7.3",
+  "title": {
+    "en": "Voice Studio",
+    "zh": "Voice Studio"
+  },
+  "summary": {
+    "en": "Multi-engine TTS & ASR plugin for KH Go supporting Xiaomi MiMo, Doubao, Breeze, DeepSeek, local MOSS, streaming read-aloud, live subtitles & orb, multi-role audio drama studio, and ecosystem integrations.",
+    "zh": "Multi-engine TTS and recording-studio plugin for KH Go: supports Xiaomi MiMo, Doubao, Breeze, DeepSeek, and local MOSS; provides streaming read-aloud, real-time subtitle response orb, /director multi-role audio drama synthesis, and ecosystem integrations."
+  },
+  "category": "media",
+  "tags": [
+    "voice",
+    "android"
+  ],
+  "keywords": [
+    "TTS",
+    "voice read-aloud",
+    "MiMo",
+    "Doubao",
+    "MOSS",
+    "audio drama"
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/ppy-web/dsh-plugin-xiaomi-mimo-tts/main/assets/social.webp"
+  ],
+  "homepage": "https://github.com/ppy-web/dsh-plugin-xiaomi-mimo-tts"
+}

@@ -9,7 +9,7 @@ const failed = { id, status: 'failed', error };
 const request = {
   service: { profile: 'ark-video', baseUrl: 'https://ark.cn-beijing.volces.com' },
   model: CATALOG.models.find(model => model.profile === 'ark-video'),
-  prompt: '合成协议夹具',
+  prompt: 'Synthetic protocol fixture',
 };
 const response = (body, status = 200) => ({ status, body: Buffer.from(JSON.stringify(body)) });
 function fixture(...responses) {

@@ -61,7 +61,7 @@ export function apply(ctx){ctx.dshGo.micro('caption',{data(scope,emit){
  return{core,probe,write,messages,next,send,first,before,registration};
 }
 
-for(const change of ['main','none','other'])test(`micro cached subscription respects ${change} manifest ownership`,{skip:!prefixArg&&'set DSH_TEST_PREFIX or DSH_PREFIX to a prepared DSH prefix',timeout:5000},async t=>{
+for(const change of ['main','none','other'])test(`micro cached subscription respects ${change} manifest ownership`,{skip:!prefixArg&&'set DSH_TEST_PREFIX or DSH_PREFIX to a prepared KH Go prefix',timeout:5000},async t=>{
  const f=await fixture(t);
  if(change!=='none')await f.write(change,'1.0.10');
  f.send({t:'micro.sub',sub:'new',pkg:PKG,id:'caption'});

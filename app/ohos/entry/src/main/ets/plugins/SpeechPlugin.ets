@@ -131,7 +131,7 @@ export default class SpeechPlugin implements FlutterPlugin, AbilityAware {
       this.handle(call, binding).then((value: Any): void => {
         try { result.success(value); } catch (_) { /* transport retired; exactly one reply attempt */ }
       }, (_error: Error): void => {
-        try { result.error('speech-output', '音频输出操作未完成，请停止后重试。', null); } catch (_) {}
+        try { result.error('speech-output', 'The audio output operation did not complete; please stop and try again.', null); } catch (_) {}
       });
     } });
   }

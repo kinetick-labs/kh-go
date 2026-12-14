@@ -52,8 +52,8 @@ void main() {
     root = Directory.systemTemp.createTempSync('companion-server');
     pack = Directory('${root.path}/pack')..createSync();
     File('${pack.path}/ok.png').writeAsStringSync('png');
-    Directory('${pack.path}/character/贴图 1').createSync(recursive: true);
-    File('${pack.path}/character/贴图 1/t.png').writeAsStringSync('tex');
+    Directory('${pack.path}/character/texture 1').createSync(recursive: true);
+    File('${pack.path}/character/texture 1/t.png').writeAsStringSync('tex');
     File('${root.path}/secret.txt').writeAsStringSync('secret');
     server = await CompanionServer.start(_Assets(), pack);
     client = HttpClient();

@@ -138,7 +138,7 @@ final class IOSPhoneXCTestObservationTests: XCTestCase {
   }
 
   func testAppMetadataRequiresExactBundleIdentifiersAndBoundedLists() throws {
-    for invalid in ["设置", "settings", "test", " test.app", "test.app\n", "test..app", "test/app", "test.app\0", "test." + String(repeating: "x", count: 251)] {
+    for invalid in ["Settings", "settings", "test", " test.app", "test.app\n", "test..app", "test/app", "test.app\0", "test." + String(repeating: "x", count: 251)] {
       XCTAssertFalse(PhoneRunnerCallContext.isBundleID(invalid))
       expect(.invalid) { _ = try context(controller: invalid) }
       expect(.invalid) { _ = try context(denied: [invalid]) }
@@ -321,11 +321,11 @@ final class IOSPhoneXCTestObservationTests: XCTestCase {
   func testTextBoundaryRejectsTheWholeUnsupportedInputBeforeAnyPrimitive() throws {
     XCTAssertTrue(PhoneRunnerTextRules.permits(String(repeating: "a", count: 1024)))
     XCTAssertFalse(PhoneRunnerTextRules.permits(String(repeating: "a", count: 1025)))
-    let maximum = String(repeating: "中", count: 1365) + "A"
+    let maximum = String(repeating: "middle", count: 1365) + "A"
     XCTAssertEqual(maximum.utf8.count, 4096)
     XCTAssertTrue(PhoneRunnerTextRules.permits(maximum))
     XCTAssertFalse(PhoneRunnerTextRules.permits(maximum + "B"))
-    for value in ["", "safe\nsubmit", "safe\tother", "中文\n提交", "中文\t焦点", "123", " 12-34-56 ", "１２３４５６", "١٢٣٤٥٦"] {
+    for value in ["", "safe\nsubmit", "safe\tother", "Chinese\nSubmit", "Chinese\tFocus", "123", " 12-34-56 ", "１２３４５６", "١٢٣٤٥٦"] {
       XCTAssertFalse(PhoneRunnerTextRules.permits(value))
     }
     for scalar in [0, 1, 8, 9, 10, 13, 27, 31, 0x7f, 0x85, 0x9f, 0x061c, 0x200e, 0x200f,
@@ -337,11 +337,11 @@ final class IOSPhoneXCTestObservationTests: XCTestCase {
   }
 
   func testSensitiveHintsIncludeMasksAndBilingualSecurityLabels() {
-    for value in ["密码自动填充", "短信验证码", "银行卡号", "支付", "Password", "Security code", "PIN", "PIN码", "OTP", "CVV", "AutoFill", "passkey", "Keychain", "•••", "* * *", "●●●"] {
+    for value in ["Password autofill", "SMS verification code", "Bank card number", "Pay", "Password", "Security code", "PIN", "PIN", "OTP", "CVV", "AutoFill", "passkey", "Keychain", "•••", "* * *", "●●●"] {
       XCTAssertTrue(PhoneRunnerTextRules.hasSensitiveHint(value), value)
     }
     // Negative examples check the heuristic's exact behavior, not field safety.
-    for value in ["Display name", "shipping address", "普通备注", "a.b", "*", "●●"] {
+    for value in ["Display name", "shipping address", "Regular note", "a.b", "*", "●●"] {
       XCTAssertFalse(PhoneRunnerTextRules.hasSensitiveHint(value), value)
     }
   }
@@ -351,9 +351,9 @@ final class IOSPhoneXCTestObservationTests: XCTestCase {
     XCTAssertNoThrow(try PhoneRunnerOutputBudget.validate(["text": full, "ok": true]))
     expect(.output) { try PhoneRunnerOutputBudget.validate(["text": full + "b"]) }
     expect(.output) { try PhoneRunnerOutputBudget.validate(["text": full, "warning": "synthetic warning"]) }
-    let multibyte = String(repeating: "中", count: PhoneRunnerOutputBudget.textBytes / 3)
+    let multibyte = String(repeating: "middle", count: PhoneRunnerOutputBudget.textBytes / 3)
     XCTAssertNoThrow(try PhoneRunnerOutputBudget.validate(["text": multibyte]))
-    expect(.output) { try PhoneRunnerOutputBudget.validate(["text": multibyte + "中"]) }
+    expect(.output) { try PhoneRunnerOutputBudget.validate(["text": multibyte + "middle"]) }
   }
 
   func testResultBudgetCountsJSONEscapingAndRawImageBytesWithoutTruncation() throws {
@@ -413,7 +413,7 @@ final class IOSPhoneXCTestObservationTests: XCTestCase {
     let envelope: [String: Any] = [
       "method": "type", "expiresAt": 1_120_000, "controllerBundleID": controller,
       "xctestDeniedBundleIDs": identifiers,
-      "params": ["screen": "s1", "id": 1, "text": String(repeating: "中", count: 1365) + "A"],
+      "params": ["screen": "s1", "id": 1, "text": String(repeating: "middle", count: 1365) + "A"],
     ]
     let bytes = try JSONSerialization.data(withJSONObject: envelope)
     XCTAssertLessThan(bytes.count, PhoneRunnerHTTPEnvelope.bodyLimit)

@@ -1,10 +1,23 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 
-test('作业终态可继续查询并消费结果，同时释放生产者取消回调', {
-  skip: !process.env.DSH_PREFIX && '需要已应用覆片的 DSH_PREFIX',
+test('a settled native producer releases its hooks while its result remains queryable', async t => {
+  const { stdout } = await promisify(execFile)(process.execPath, [
+    '--expose-gc', fileURLToPath(new URL('./fixtures/job-producer-release.mjs', import.meta.url)),
+  ], { timeout: 10000 });
+  const observed = JSON.parse(stdout);
+  assert.equal(observed.producerRetained, false);
+  assert.equal(observed.status, 'completed');
+  assert.deepEqual(observed.result, { retained: 'job-result' });
+  t.diagnostic(JSON.stringify(observed));
+});
+
+test('"The job’s terminal state can still be queried and its result consumed while releasing the producer’s cancel callback"', {
+  skip: !process.env.DSH_PREFIX && '"Requires a DSH_PREFIX with the patch applied"',
 }, async t => {
   const root = join(resolve(process.env.DSH_PREFIX), 'node_modules/@deepseek-ai');
   const load = name => import(pathToFileURL(join(root, name, 'lib/index.js')));
@@ -21,7 +34,7 @@ test('作业终态可继续查询并消费结果，同时释放生产者取消�
     assert.equal(reason, 'user');
     cancelled++;
   } };
-  const id = jobs.start({ kind: 'test', label: '取消', run: () => producer });
+  const id = jobs.start({ kind: 'test', label: '"Cancel"', run: () => producer });
   assert.equal(jobs.kill(id, undefined, 'user'), 'requested');
   done.resolve({ status: 'killed', result: 'done' });
   assert.equal((await jobs.wait(id, 1000)).status, 'killed');

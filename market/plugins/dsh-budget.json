@@ -1,0 +1,25 @@
+{
+  "name": "dsh-budget",
+  "version": "0.4.29",
+  "title": {
+    "zh": "Usage and cost budgets",
+    "en": "Usage and cost budgets"
+  },
+  "summary": {
+    "zh": "Cost governance: track tokens and costs by model, session, and date; budget caps with threshold alerts and over-limit policies; plus carbon footprint estimates.",
+    "en": "Cost governance: token/cost metering per model, session and day, budget caps with threshold alerts and over-limit policies, plus carbon-footprint estimates."
+  },
+  "category": "usage",
+  "tags": [
+    "quota"
+  ],
+  "keywords": [
+    "budget",
+    "cost",
+    "token",
+    "alerts",
+    "carbon footprint"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/PerryLink/dsh-budget"
+}

@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../theme/app_icons.dart';
 import 'app_sheet.dart' show groupTitleStyle;
@@ -27,10 +28,10 @@ class SheetTitleBar extends StatelessWidget {
   /// up with the first line.
   final int? maxLines;
 
-  /// 弹层内容的左右内缩。
+  /// Horizontal inset for popover content.
   static const inset = 20.0;
 
-  /// 圆键看得见的直径与可点范围。
+  /// The visible diameter and tappable area of the round key.
   static const keySize = 32.0;
   static const _hit = 44.0;
   static const _slack = (_hit - keySize) / 2;
@@ -93,7 +94,7 @@ class SheetTitleBar extends StatelessWidget {
   static double _lineHeight(BuildContext context, TextStyle? style) {
     final base = DefaultTextStyle.of(context);
     final painter = TextPainter(
-      text: TextSpan(text: '国A', style: base.style.merge(style)),
+      text: TextSpan(text: 'Country A', style: base.style.merge(style)),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
       textHeightBehavior: base.textHeightBehavior,
@@ -115,7 +116,7 @@ extension on Widget {
         );
 }
 
-/// 弹层标题行里的圆钮:32 的淡色圆 + 18 的图标,点击区 44。
+/// The circular button in a sheet's title row: 32 tinted circle + 18 icon, 44 tap target.
 class SheetIconButton extends StatelessWidget {
   const SheetIconButton({super.key, required this.icon, required this.tooltip, required this.onPressed});
 
@@ -127,17 +128,19 @@ class SheetIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final dark = scheme.brightness == Brightness.dark;
+    // Touch and screen reader alike.
+    final tap = feelTap(onPressed);
     return Tooltip(
       message: tooltip,
       child: Semantics(
         button: true,
         enabled: onPressed != null,
         label: tooltip,
-        onTap: onPressed,
+        onTap: tap,
         excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: onPressed,
+          onTap: tap,
           child: SizedBox.square(
             dimension: 44,
             child: Center(
@@ -159,12 +162,12 @@ class SheetIconButton extends StatelessWidget {
   }
 }
 
-/// 弹层里的分组小标题:**小而淡**,与页面、[SheetGroup] 的组标题同一种字
-/// ([groupTitleStyle]),比内容边再进 8,离下面的内容 8。
+/// Group subheadings in the sheet: **small and faint**, the same type as page and [SheetGroup] group headings
+/// ([groupTitleStyle]), inset 8 further than the content edge, and 8 from the content below.
 ///
 /// ```
-///   思考深度              ← inset + 8
-///   ((  不思考 ) 低  高  最高 )   ← inset
+///   Thinking depth ← inset + 8
+///   ((  No thinking) Low High Highest) ← inset
 /// ```
 class SheetSectionLabel extends StatelessWidget {
   const SheetSectionLabel(this.text, {super.key, this.inset = SheetTitleBar.inset});

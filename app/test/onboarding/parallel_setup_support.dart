@@ -1,5 +1,4 @@
-// Shared fakes for the set-up-while-unpacking tests
-// (docs/design/onboarding-parallel-setup.md): a runtime that unpacks on
+// Shared fakes for the set-up-while-unpacking tests: a runtime that unpacks on
 // command, an account that records sign-in requests, and the root gate on a
 // phone without the runtime.
 
@@ -36,7 +35,7 @@ const failedStatus = RuntimeStatus(
   phase: RuntimePhase.error,
   bundledVersion: bundled,
   abi: 'arm64-v8a',
-  error: 'install failed: 存储空间不足：需要约 862 MB，当前可用 600 MB',
+  error: 'install failed: not enough storage: about 862 MB needed, 600 MB available',
 );
 
 RuntimeProgressEvent unpackProgress(double fraction) =>
@@ -139,7 +138,7 @@ Future<void> frames(WidgetTester tester, [int n = 10]) async {
 Future<GateRig> pumpGate(
   WidgetTester tester, {
   LocalRuntimeState runtime = const LocalRuntimeState(loaded: true, status: missingStatus),
-  OnboardingPrefs prefs = const OnboardingPrefs(loaded: true, welcomeSeen: true),
+  OnboardingPrefs prefs = const OnboardingPrefs(loaded: true, welcomeSeen: true, officialChannelsSeen: true),
   AppSettings settings = const AppSettings(loaded: true),
   List<Override> overrides = const [],
 }) async {
@@ -168,24 +167,33 @@ Future<GateRig> pumpGate(
   return GateRig(fake, account, ProviderScope.containerOf(tester.element(find.byType(RootGate))), starts);
 }
 
-/// 外观's 继续, then 跳过 on 想让 KH Go 帮你做哪些事: on to what comes next.
+/// Appearance's Continue, then Skip on What would you like KH Go to help with: on to what comes next.
 Future<void> pastAppearance(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(FilledButton, '继续'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
   await frames(tester);
-  await tester.tap(find.widgetWithText(TextButton, '跳过'));
+  await tester.tap(find.widgetWithText(TextButton, 'Skip'));
   await frames(tester);
 }
 
-/// On the choice: 「本机」 is suggested on a roomy phone; 继续.
-Future<void> chooseThisPhone(WidgetTester tester, {bool keepNotice = false}) async {
-  await tester.tap(find.widgetWithText(FilledButton, '继续'));
+/// On the choice:  "This phone"  is suggested on a roomy phone; Continue. Then, unless
+/// [atSlim] (or the notice is kept over it), Slim it down? keeps Full: on to Appearance.
+Future<void> chooseThisPhone(WidgetTester tester, {bool keepNotice = false, bool atSlim = false}) async {
+  await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
   await frames(tester);
-  if (!keepNotice) await closeUsagePrivacyNotice(tester);
+  if (keepNotice) return;
+  await closeUsagePrivacyNotice(tester);
+  if (!atSlim) await keepEverything(tester);
+}
+
+/// Want it more concise: continue with full.
+Future<void> keepEverything(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('slim-continue')));
+  await frames(tester);
 }
 
 Future<void> closeUsagePrivacyNotice(WidgetTester tester) async {
   await tester.tap(
-    find.descendant(of: find.byKey(const ValueKey('usage-privacy-notice')), matching: find.byTooltip('关闭')),
+    find.descendant(of: find.byKey(const ValueKey('usage-privacy-notice')), matching: find.byTooltip('Close')),
   );
   await frames(tester);
 }

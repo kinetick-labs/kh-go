@@ -1,5 +1,5 @@
 // Nobody can pay for DeepSeek speech: signed in, the account cannot here (an
-// older DSH, or DSH Remote), and that is what is said, not "sign in".
+// older KH Go, or KH Go Remote), and that is what is said, not "sign in".
 
 import 'dart:typed_data';
 

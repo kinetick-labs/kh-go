@@ -12,7 +12,7 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 
 /// Supplies a custom backdrop to descendant [AppPage] widgets in place of the
-/// default [AppBackdrop] (e.g. 伙伴小屋's scene or custom image behind subpages).
+/// default [AppBackdrop] (e.g. Companion Cabin's scene or custom image behind subpages).
 class AppPageBackdrop extends InheritedWidget {
   const AppPageBackdrop({
     super.key,
@@ -85,7 +85,7 @@ class AppPage extends StatefulWidget {
   final bool solidBar;
 
   /// Takes the back button's seat (a page that is the app's home, with
-  /// nothing to go back to: 网页模式's native handle).
+  /// nothing to go back to: Web mode's native handle).
   final Widget? leading;
 
   /// The widest the page's column gets: the chat's reading width.
@@ -345,6 +345,7 @@ class GlassIconButton extends StatelessWidget {
     this.tier = GlassTier.chrome,
     this.size = 44,
     this.iconSize = 22,
+    this.glyph,
     this.badge,
   });
 
@@ -359,6 +360,9 @@ class GlassIconButton extends StatelessWidget {
 
   /// The glyph in it; smaller buttons in a page's own chrome shrink it.
   final double iconSize;
+
+  /// Optional custom glyph (e.g. animated check mark) keeping [GlassIconButton] mounted.
+  final Widget? glyph;
 
   /// Small widget pinned to the top-right corner (e.g. a status dot).
   final Widget? badge;
@@ -375,7 +379,9 @@ class GlassIconButton extends StatelessWidget {
         grouped: grouped,
         onTap: onPressed,
         child: Center(
-          child: Icon(icon, size: iconSize, color: enabled ? scheme.onSurface : DshColors.of(context).textDisabled),
+          child:
+              glyph ??
+              Icon(icon, size: iconSize, color: enabled ? scheme.onSurface : DshColors.of(context).textDisabled),
         ),
       ),
     );

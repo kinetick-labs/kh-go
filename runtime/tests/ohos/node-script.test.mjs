@@ -17,7 +17,7 @@ const plainChildSpawn = childProcess.ChildProcess.prototype.spawn;
 
 async function fixture(t) {
   const root = await promises.mkdtemp(join(tmpdir(), 'ohos-node-worker-'));
-  const workspace = join(root, '工作区'), temporary = join(root, '临时区');
+  const workspace = join(root, 'Workspace'), temporary = join(root, 'Temp area');
   await promises.mkdir(workspace); await promises.mkdir(temporary);
   const active = new Set(), parentFds = new Set();
   t.after(async () => {
@@ -33,7 +33,7 @@ async function fixture(t) {
     await promises.writeFile(entry, source);
     const worker = createNodeScriptWorker({ args: [entry, ...(options.args ?? [])], cwd: options.cwd ?? workspace,
       roots: [workspace, temporary], workspaceRoots: [workspace], readOnly: options.readOnly,
-      env: { CHECK_ENV: '隔离值', ...(options.env ?? {}) }, stdin: options.stdin ?? '' });
+      env: { CHECK_ENV: 'Isolated value', ...(options.env ?? {}) }, stdin: options.stdin ?? '' });
     active.add(worker);
     const stdout = [], stderr = [], errors = [], messages = [];
     let firstOutput, timedOut = false;
@@ -97,19 +97,19 @@ test('private batch stdin is byte exact when read and cannot keep an ignoring sc
 });
 
 test('two cwd values, process.chdir, path.resolve and Chinese paths stay within their own Worker', async t => {
-  const f = await fixture(t), a = join(f.workspace, '甲'), b = join(f.workspace, '乙');
+  const f = await fixture(t), a = join(f.workspace, 'A'), b = join(f.workspace, 'B');
   await promises.mkdir(a); await promises.mkdir(b);
-  await promises.writeFile(join(a, '输入.txt'), 'A'); await promises.writeFile(join(b, '输入.txt'), 'B');
+  await promises.writeFile(join(a, 'input.txt'), 'A'); await promises.writeFile(join(b, 'input.txt'), 'B');
   const source = `import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {resolve} from 'node:path';
-    const initial=process.cwd();const value=readFileSync('输入.txt','utf8');
-    assert.equal(resolve('输入.txt'),initial+'/输入.txt');
+    const initial=process.cwd();const value=readFileSync('input.txt','utf8');
+    assert.equal(resolve('input.txt'),initial+'/input.txt');
     assert.throws(()=>process.chdir(${JSON.stringify(f.temporary)}),{code:'EACCES'});
     process.chdir('..');assert.equal(process.cwd(),${JSON.stringify(f.workspace)});
     console.log(JSON.stringify({initial,value,current:process.cwd(),environment:process.env.CHECK_ENV}));`;
   const aw = await f.launch(source, { cwd: a }), bw = await f.launch(source, { cwd: b });
   const [ar, br] = await Promise.all([aw.done, bw.done]);
   assert.deepEqual([successful(ar).value, successful(br).value], ['A', 'B']);
-  assert.equal(successful(ar).environment, '隔离值');
+  assert.equal(successful(ar).environment, 'Isolated value');
   assert.equal(process.cwd, plainCwd);
   const control = new Worker("const fs=require('node:fs');require('node:worker_threads').parentPort.postMessage({cwd:process.cwd(),name:fs.readFileSync.name});", { eval: true });
   // Node may drain a queued message from its exit handler. Register both
@@ -193,15 +193,15 @@ test('read-only is enforced for path writes, fd writes and FileHandle mutation m
 test('UTF-8 Buffer and file URL paths, empty paths and ignored stream path preserve their stated boundaries', async t => {
   const f = await fixture(t);
   const source = `import assert from 'node:assert/strict';import fs from 'node:fs';import fsp from 'node:fs/promises';import {pathToFileURL} from 'node:url';import {promisify} from 'node:util';
-    const name='输入 中文';fs.writeFileSync(Buffer.from(name),'payload');
+    const name='Input Chinese';fs.writeFileSync(Buffer.from(name),'payload');
     const url=pathToFileURL(process.cwd()+'/'+name);assert.equal(await fsp.readFile(url,'utf8'),'payload');
     assert.equal(await promisify(fs.readFile)(Buffer.from(name),'utf8'),'payload');
-    const target=pathToFileURL(process.cwd()+'/目标 中文');fs.renameSync(Buffer.from(name),target);
+    const target=pathToFileURL(process.cwd()+'/target Chinese');fs.renameSync(Buffer.from(name),target);
     assert.equal(fs.readFileSync(target,'utf8'),'payload');
     assert.throws(()=>fs.readFileSync(Buffer.from([255])),{code:'ERR_OHOS_NODE_PATH_ENCODING'});
     assert.throws(()=>fs.readFileSync(''),{code:'ENOENT'});await assert.rejects(fsp.writeFile('','bad'),{code:'ENOENT'});
-    const real=await promisify(fs.realpath)(Buffer.from('目标 中文'),{encoding:'buffer'});
-    assert(Buffer.isBuffer(real));assert.equal(real.toString(),process.cwd()+'/目标 中文');
+    const real=await promisify(fs.realpath)(Buffer.from('Target Chinese'),{encoding:'buffer'});
+    assert(Buffer.isBuffer(real));assert.equal(real.toString(),process.cwd()+'/target Chinese');
     const fd=fs.openSync(target,'r');const stream=fs.createReadStream('/outside/ignored-path',{fd,autoClose:true});
     const chunks=[];for await(const chunk of stream)chunks.push(chunk);assert.equal(Buffer.concat(chunks).toString(),'payload');
     assert.throws(()=>fs.closeSync(fd),{code:'ERR_OHOS_NODE_FD_UNAVAILABLE'});
@@ -254,32 +254,32 @@ test('fd wrappers preserve native customPromisifyArgs results and buffer identit
 test('inline Node expressions, print, version and stdin use the inherited guarded Worker', async t => {
   const f = await fixture(t);
   const run = async (args, stdin = '') => {
-    const worker = createNodeScriptWorker({args,cwd:f.workspace,roots:[f.workspace,f.temporary],workspaceRoots:[f.workspace],env:{CHECK_ENV:'环境值'},stdin});
+    const worker = createNodeScriptWorker({args,cwd:f.workspace,roots:[f.workspace,f.temporary],workspaceRoots:[f.workspace],env:{CHECK_ENV:'Environment value'},stdin});
     const stdout=[],stderr=[],errors=[];
     worker.stdout.on('data',b=>stdout.push(b));worker.stderr.on('data',b=>stderr.push(b));worker.on('error',e=>errors.push(e));
     const exitCode=await new Promise(resolve=>worker.once('exit',resolve));
     return {exitCode,stdout:Buffer.concat(stdout).toString(),stderr:Buffer.concat(stderr).toString(),errors};
   };
-  await promises.writeFile(join(f.workspace,'relative.cjs'),'module.exports="相对模块";');
-  const inline=await run(['-e', 'console.log(JSON.stringify({cwd:process.cwd(),env:process.env.CHECK_ENV,arg:process.argv[1],value:require("./relative.cjs")}));process.exitCode=7;', '--', '参数']);
+  await promises.writeFile(join(f.workspace,'relative.cjs'),'module.exports="relative module";');
+  const inline=await run(['-e', 'console.log(JSON.stringify({cwd:process.cwd(),env:process.env.CHECK_ENV,arg:process.argv[1],value:require("./relative.cjs")}));process.exitCode=7;', '--', 'Parameter']);
   assert.equal(inline.exitCode,7,JSON.stringify({stderr:inline.stderr,errors:inline.errors.map(e=>({message:e.message,stack:e.stack,code:e.code}))}));assert.deepEqual(inline.errors,[]);
-  assert.deepEqual(JSON.parse(inline.stdout),{cwd:f.workspace,env:'环境值',arg:'参数',value:'相对模块'});
-  for(const [expression,expected] of [['1+2','3\n'],['undefined','undefined\n'],['({x:"中文",n:2})',"{ x: '中文', n: 2 }\n"]]){
+  assert.deepEqual(JSON.parse(inline.stdout),{cwd:f.workspace,env:'Environment value',arg:'Parameter',value:'Relative module'});
+  for(const [expression,expected] of [['1+2','3\n'],['undefined','undefined\n'],['({x:"Chinese",n:2})',"{ x: 'Chinese', n: 2 }\n"]]){
     const result=await run(['-p',expression]);assert.equal(result.exitCode,0);assert.equal(result.stdout,expected);
   }
   assert.equal((await run(['--version'])).stdout,process.version+'\n');
   assert.equal((await run(['-p','(setTimeout(()=>console.log("later"),0),42)'])).stdout,'later\n42\n');
   for(const code of ['const console=null;42','(setTimeout(()=>{console.log=()=>{}},0),42)']) assert.equal((await run(['-p',code])).stdout,'42\n');
   assert.equal((await run(['-e','console.log(import.meta.main)'])).stdout,'false\n');
-  for(const args of [[],['-']]) assert.equal((await run(args,'console.log("管道中文")')).stdout,'管道中文\n');
+  for(const args of [[],['-']]) assert.equal((await run(args,'console.log("Pipeline Chinese")')).stdout,'pipe Chinese\n');
   assert.equal((await run(['-e','"use strict";console.log((function(){return this})()===undefined)'])).stdout,'true\n');
-  assert.equal((await run(['-e','import path from "node:path";console.log(await Promise.resolve(path.basename(process.cwd())))'])).stdout,'工作区\n');
+  assert.equal((await run(['-e','import path from "node:path";console.log(await Promise.resolve(path.basename(process.cwd())))'])).stdout,'Workspace\n');
 });
 
 test('inline ESM resource URLs preserve special cwd, real same-name modules and path guards', { timeout: 30000 }, async t => {
-  const f = await fixture(t), cwd = join(f.workspace, '目录 #%');
+  const f = await fixture(t), cwd = join(f.workspace, 'Directory #%');
   await promises.mkdir(cwd);
-  await promises.writeFile(join(cwd, '资料 #%.txt'), '资源355');
+  await promises.writeFile(join(cwd, 'Document #%.txt'), 'Resource355');
   await promises.writeFile(join(cwd, '[eval].mjs'), 'export default "real-eval";');
   await promises.writeFile(join(cwd, '[stdin].mjs'), 'export default "real-stdin";');
   await promises.writeFile(join(f.root, 'outside.txt'), 'outside');
@@ -287,8 +287,8 @@ test('inline ESM resource URLs preserve special cwd, real same-name modules and 
     const source = `#!/usr/bin/env node
 import assert from 'node:assert/strict';import fs from 'node:fs';import {pathToFileURL} from 'node:url';
 import a from './[eval].mjs';import b from './[stdin].mjs';
-const resource=new URL('./资料%20%23%25.txt',import.meta.url);
-assert.equal(fs.readFileSync(resource,'utf8'),'资源355');assert.equal(a,'real-eval');assert.equal(b,'real-stdin');
+const resource=new URL('./data%20%23%25.txt',import.meta.url);
+assert.equal(fs.readFileSync(resource,'utf8'),'Resource355');assert.equal(a,'real-eval');assert.equal(b,'real-stdin');
 assert.equal(import.meta.main,false);assert.equal(import.meta.dirname,${JSON.stringify(cwd)});
 assert.equal(Object.getPrototypeOf(import.meta),null);assert.equal(Object.getOwnPropertyDescriptor(import.meta,'url').writable,true);
 assert.equal(fs.readFileSync(new URL(import.meta.url),'utf8'),${JSON.stringify(`export default "real-${mode}";`)});
@@ -296,8 +296,8 @@ assert.throws(()=>fs.readFileSync(${JSON.stringify(join(f.root, 'outside.txt'))}
 assert.throws(()=>fs.readFileSync(new URL('./missing355',import.meta.url),'utf8'),{code:'ENOENT'});
 const output=new URL('./output%20%23%25.txt',import.meta.url);
 ${readOnly ? "assert.throws(()=>fs.writeFileSync(output,'x'),{code:'EACCES'});" : "fs.writeFileSync(output,'ok');assert.equal(fs.readFileSync(output,'utf8'),'ok');"}
-const resolved=import.meta.resolve('./资料%20%23%25.txt');import.meta.url='file:///changed/no.mjs';
-assert.equal(import.meta.resolve('./资料%20%23%25.txt'),resolved);
+const resolved=import.meta.resolve('./data%20%23%25.txt');import.meta.url='file:///changed/no.mjs';
+assert.equal(import.meta.resolve('./data%20%23%25.txt'),resolved);
 console.log(JSON.stringify({mode:${JSON.stringify(mode)},readOnly:${readOnly},value:fs.readFileSync(resource,'utf8'),sameName:[a,b]}));`;
     const worker = createNodeScriptWorker({ args: mode === 'eval' ? ['-e', source] : ['-'],
       cwd, roots: [f.workspace, f.temporary], workspaceRoots: [f.workspace], readOnly, env: {}, stdin: mode === 'stdin' ? source : '' });
@@ -306,6 +306,6 @@ console.log(JSON.stringify({mode:${JSON.stringify(mode)},readOnly:${readOnly},va
     worker.stderr.resume();const timer=setTimeout(()=>worker.terminate(),10000);
     const exit = await new Promise(resolve => worker.once('exit', resolve));clearTimeout(timer);
     assert.equal(exit,0,JSON.stringify(errors));assert.deepEqual(errors,[]);
-    assert.deepEqual(JSON.parse(Buffer.concat(output).toString()),{mode,readOnly,value:'资源355',sameName:['real-eval','real-stdin']});
+    assert.deepEqual(JSON.parse(Buffer.concat(output).toString()),{mode,readOnly,value:'Resource355',sameName:['real-eval','real-stdin']});
   }
 });

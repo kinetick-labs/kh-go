@@ -9,6 +9,7 @@ import 'package:dsh_app/ui/companion/companion_chrome.dart';
 import 'package:dsh_app/ui/companion/companion_page.dart';
 import 'package:dsh_app/ui/companion/companion_room_panel.dart';
 import 'package:dsh_app/ui/companion/companion_stage.dart';
+import 'package:dsh_app/ui/fx/gooey/gooey.dart';
 import 'package:dsh_app/ui/shell/page_frame.dart';
 import 'package:dsh_app/ui/theme/accent.dart';
 import 'package:dsh_app/ui/theme/app_icons.dart';
@@ -16,6 +17,7 @@ import 'package:dsh_app/ui/theme/app_theme.dart';
 import 'package:dsh_app/ui/theme/backdrop.dart';
 import 'package:dsh_app/ui/theme/motion.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -87,10 +89,10 @@ void main() {
                       selected: selected,
                       onSelect: (i) => setState(() => selected = i),
                       items: const [
-                        (icon: AppIcons.home, activeIcon: null, label: '小屋'),
-                        (icon: AppIcons.bookmark, activeIcon: AppIcons.bookmarkActive, label: '记忆'),
-                        (icon: AppIcons.reminder, activeIcon: null, label: '交代的事'),
-                        (icon: AppIcons.postLike, activeIcon: AppIcons.postLikeActive, label: '她'),
+                        (icon: AppIcons.home, activeIcon: null, label: 'Cabin'),
+                        (icon: AppIcons.bookmark, activeIcon: AppIcons.bookmarkActive, label: 'Memories'),
+                        (icon: AppIcons.reminder, activeIcon: null, label: 'Requests'),
+                        (icon: AppIcons.postLike, activeIcon: AppIcons.postLikeActive, label: 'Her'),
                       ],
                     ),
                   ),
@@ -102,11 +104,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('记忆'));
+      await tester.tap(find.text('Memories'));
       await tester.pumpAndSettle();
       expect(selected, 1);
 
-      await tester.tap(find.text('她'));
+      await tester.tap(find.text('Her'));
       await tester.pumpAndSettle();
       expect(selected, 3);
 
@@ -118,6 +120,89 @@ void main() {
       await tester.pumpAndSettle();
       expect(selected, 0);
     }
+  });
+
+  testWidgets('CompanionSectionNav preserves Liquid state and animates across overNativeView toggle', (tester) async {
+    var selected = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildDarkTheme(fluid: true),
+        home: AppMotionScope(
+          fluid: true,
+          child: StatefulBuilder(
+            builder: (context, setState) => Scaffold(
+              body: Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: CompanionSectionNav(
+                    selected: selected,
+                    overNativeView: selected == 0,
+                    onSelect: (i) => setState(() => selected = i),
+                    items: const [
+                      (icon: AppIcons.home, activeIcon: null, label: 'Cabin'),
+                      (icon: AppIcons.bookmark, activeIcon: AppIcons.bookmarkActive, label: 'Memories'),
+                      (icon: AppIcons.reminder, activeIcon: null, label: 'Requests'),
+                      (icon: AppIcons.postLike, activeIcon: AppIcons.postLikeActive, label: 'Her'),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    BackdropFilter navFilter() => tester.widget<BackdropFilter>(
+      find.descendant(of: find.byType(CompanionSectionNav), matching: find.byType(BackdropFilter)),
+    );
+    double pillLeft() => tester.getTopLeft(find.byType(LiquidItem)).dx;
+
+    expect(navFilter().enabled, isFalse, reason: 'over native WebView on room tab: backdrop filter stays unsampled');
+    final liquidElement = tester.element(find.byType(Liquid));
+    final slot0Left = pillLeft();
+
+    // Switch from room (overNativeView: true) to memory (overNativeView: false).
+    await tester.tap(find.text('Memories'));
+    await tester.pump();
+    expect(navFilter().enabled, isTrue, reason: 'blur resumes on Flutter subpages');
+    expect(
+      identical(tester.element(find.byType(Liquid)), liquidElement),
+      isTrue,
+      reason: 'Liquid group must not remount when leaving the room tab',
+    );
+
+    // Mid-flight frames: pill slides between slot 0 and slot 1 with active liquid ticks.
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    final midToMemory = pillLeft();
+    expect(SchedulerBinding.instance.transientCallbackCount, greaterThan(0));
+    await tester.pumpAndSettle();
+    final slot1Left = pillLeft();
+    expect(slot1Left, greaterThan(slot0Left + 20));
+    expect(midToMemory, greaterThan(slot0Left));
+    expect(midToMemory, lessThan(slot1Left));
+
+    // Switch back from memory (overNativeView: false) to room (overNativeView: true).
+    await tester.tap(find.text('Cabin'));
+    await tester.pump();
+    expect(navFilter().enabled, isFalse);
+    expect(
+      identical(tester.element(find.byType(Liquid)), liquidElement),
+      isTrue,
+      reason: 'Liquid group must not remount when returning to the room tab',
+    );
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    final midBackToRoom = pillLeft();
+    expect(midBackToRoom, lessThan(slot1Left));
+    expect(midBackToRoom, greaterThan(slot0Left));
+    await tester.pumpAndSettle();
+    expect(pillLeft(), closeTo(slot0Left, 0.5));
   });
 
   testWidgets('CompanionAppearanceSheet updates backdrop, accent, and brightness live', (tester) async {
@@ -144,8 +229,8 @@ void main() {
                 builder: (context) => Scaffold(
                   body: Center(
                     child: FilledButton(
-                      onPressed: () => showCompanionAppearanceSheet(context, companionName: '小鲸'),
-                      child: const Text('打开外观'),
+                      onPressed: () => showCompanionAppearanceSheet(context, companionName: 'Little Whale'),
+                      child: const Text('Open appearance'),
                     ),
                   ),
                 ),
@@ -157,35 +242,35 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('打开外观'));
+    await tester.tap(find.text('Open appearance'));
     await tester.pumpAndSettle();
-    expect(find.text('小屋外观'), findsOneWidget);
+    expect(find.text('Cabin appearance'), findsOneWidget);
 
     // Switch backdrop to curated scene and choose Warm Dusk.
-    await tester.tap(find.text('精选景致'));
+    await tester.tap(find.text('Featured scenery'));
     await tester.pumpAndSettle();
     expect(container.read(companionAppearanceProvider).backdrop, CompanionBackdropKind.scene);
 
-    await tester.tap(find.text('暖屿暮霞'));
+    await tester.tap(find.text('Warm Isle Dusk Glow'));
     await tester.pumpAndSettle();
     expect(container.read(companionAppearanceProvider).scene, CompanionScenePreset.sunset);
 
     // Switch accent to Amber.
-    await tester.ensureVisible(find.text('琥珀'));
+    await tester.ensureVisible(find.text('Amber'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('琥珀'));
+    await tester.tap(find.text('Amber'));
     await tester.pumpAndSettle();
     expect(container.read(companionAppearanceProvider).accent, CompanionAccentChoice.amber);
 
     // Switch brightness to light.
-    await tester.ensureVisible(find.text('浅色'));
+    await tester.ensureVisible(find.text('Light'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('浅色'));
+    await tester.tap(find.text('Light'));
     await tester.pumpAndSettle();
     expect(container.read(companionAppearanceProvider).brightness, CompanionBrightness.light);
 
     // Reset back to defaults.
-    await tester.tap(find.text('恢复默认'));
+    await tester.tap(find.text('Restore default'));
     await tester.pumpAndSettle();
     expect(container.read(companionAppearanceProvider), const CompanionAppearance());
   });
@@ -198,17 +283,17 @@ void main() {
           body: Align(
             alignment: Alignment.bottomCenter,
             child: CompanionSpeech(
-              speakerName: '小鲸',
+              speakerName: 'Little Whale',
               activity: CompanionActivity.speaking,
-              text: '今天辛苦啦，要不要泡杯热茶休息一下？',
+              text: 'You worked hard today; would you like to make a cup of hot tea and rest a bit?',
             ),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('小鲸'), findsOneWidget);
-    expect(find.text('今天辛苦啦，要不要泡杯热茶休息一下？'), findsOneWidget);
+    expect(find.text('Little Whale'), findsOneWidget);
+    expect(find.text('You worked hard today; would you like to make a cup of hot tea and rest a bit?'), findsOneWidget);
 
     // Also verifies custom image fallback does not throw when file is missing.
     await tester.pumpWidget(
@@ -368,7 +453,7 @@ void main() {
                     forSubpage: true,
                     child: child,
                   ),
-                  child: const AppPage(title: '记忆', slivers: []),
+                  child: const AppPage(title: 'Memories', slivers: []),
                 ),
               );
             },
@@ -398,7 +483,7 @@ void main() {
           home: Scaffold(
             body: Center(
               child: CompanionNamePlate(
-                name: '小鲸',
+                name: 'Little Whale',
                 activity: CompanionActivity.idle,
                 onTap: () => tapped = true,
               ),
@@ -408,17 +493,192 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final finder = find.bySemanticsLabel(RegExp('小鲸'));
+      final finder = find.bySemanticsLabel(RegExp('Little Whale'));
       expect(finder, findsOneWidget);
       final node = tester.getSemantics(finder);
       expect(node.flagsCollection.isButton, isTrue);
       expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
 
-      tester.semantics.tap(find.semantics.byLabel(RegExp('小鲸')));
+      tester.semantics.tap(find.semantics.byLabel(RegExp('Little Whale')));
       await tester.pumpAndSettle();
       expect(tapped, isTrue);
     } finally {
       semantics.dispose();
     }
+  });
+
+  testWidgets('CompanionSectionNav uses 4.9 liquid blur and popCurve icon scale only in fluid tier', (tester) async {
+    Future<void> pumpNav({required bool fluid, bool disableAnimations = false}) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(disableAnimations: disableAnimations),
+          child: MaterialApp(
+            theme: buildDarkTheme(fluid: fluid),
+            home: AppMotionScope(
+              fluid: fluid,
+              child: Scaffold(
+                body: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: CompanionSectionNav(
+                    selected: 1,
+                    onSelect: (_) {},
+                    items: const [
+                      (icon: AppIcons.home, activeIcon: null, label: 'Cabin'),
+                      (icon: AppIcons.bookmark, activeIcon: AppIcons.bookmarkActive, label: 'Memories'),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await pumpNav(fluid: true);
+    expect(tester.widget<Liquid>(find.byType(Liquid)).blur, 4.9);
+    final fluidScale = tester.widget<AnimatedScale>(
+      find.descendant(of: find.byType(CompanionSectionNav), matching: find.byType(AnimatedScale)).first,
+    );
+    expect(fluidScale.curve, AppMotion.popCurve);
+    expect(fluidScale.duration, AppMotion.popCurve.duration);
+
+    await pumpNav(fluid: false);
+    expect(find.byType(Liquid), findsNothing);
+    final standardScale = tester.widget<AnimatedScale>(
+      find.descendant(of: find.byType(CompanionSectionNav), matching: find.byType(AnimatedScale)).first,
+    );
+    expect(standardScale.curve, AppMotion.enter);
+    expect(standardScale.duration, AppMotion.quick);
+
+    await pumpNav(fluid: true, disableAnimations: true);
+    expect(find.byType(Liquid), findsNothing);
+    final reducedScale = tester.widget<AnimatedScale>(
+      find.descendant(of: find.byType(CompanionSectionNav), matching: find.byType(AnimatedScale)).first,
+    );
+    expect(reducedScale.curve, AppMotion.enter);
+    expect(reducedScale.duration, Duration.zero);
+  });
+
+  testWidgets('CompanionTabLayer links horizontal slide direction in fluid tier and falls back cleanly', (
+    tester,
+  ) async {
+    var active = 0;
+    var direction = 0;
+    var fluid = true;
+    var disableAnimations = false;
+    late StateSetter setOuterState;
+
+    await tester.pumpWidget(
+      StatefulBuilder(
+        builder: (context, setState) {
+          setOuterState = setState;
+          return MediaQuery(
+            data: MediaQueryData(disableAnimations: disableAnimations),
+            child: MaterialApp(
+              theme: buildDarkTheme(fluid: fluid),
+              themeAnimationDuration: Duration.zero,
+              home: AppMotionScope(
+                fluid: fluid,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CompanionTabLayer(
+                      key: const ValueKey('tab-room'),
+                      active: active == 0,
+                      direction: direction,
+                      duration: const Duration(milliseconds: 160),
+                      child: const ColoredBox(color: Colors.blue, child: Text('Room')),
+                    ),
+                    CompanionTabLayer(
+                      key: const ValueKey('tab-memory'),
+                      active: active == 1,
+                      direction: direction,
+                      duration: const Duration(milliseconds: 160),
+                      child: const ColoredBox(color: Colors.green, child: Text('Memory')),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    Offset translationOf(String key) => tester
+        .widget<FractionalTranslation>(
+          find.descendant(of: find.byKey(ValueKey(key)), matching: find.byType(FractionalTranslation)).first,
+        )
+        .translation;
+    Offstage offstageOf(String key) => tester.widget<Offstage>(
+      find.descendant(of: find.byKey(ValueKey(key)), matching: find.byType(Offstage)).first,
+    );
+    TickerMode tickerOf(String key) => tester.widget<TickerMode>(
+      find.descendant(of: find.byKey(ValueKey(key)), matching: find.byType(TickerMode)).first,
+    );
+
+    // Fluid tier: moving right (0 -> 1, direction +1) slides incoming from +x and outgoing to -x.
+    setOuterState(() {
+      direction = 1;
+      active = 1;
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(tickerOf('tab-room').enabled, isFalse);
+    expect(tickerOf('tab-memory').enabled, isTrue);
+    expect(translationOf('tab-memory').dx, greaterThan(0));
+    expect(translationOf('tab-memory').dy, 0);
+    expect(translationOf('tab-room').dx, lessThan(0));
+    expect(translationOf('tab-room').dy, 0);
+    await tester.pumpAndSettle();
+    expect(translationOf('tab-memory'), Offset.zero);
+    expect(offstageOf('tab-room').offstage, isTrue);
+
+    // Fluid tier: moving left (1 -> 0, direction -1) mirrors both directions.
+    setOuterState(() {
+      direction = -1;
+      active = 0;
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(translationOf('tab-room').dx, lessThan(0));
+    expect(translationOf('tab-memory').dx, greaterThan(0));
+    await tester.pumpAndSettle();
+    expect(translationOf('tab-room'), Offset.zero);
+    expect(offstageOf('tab-memory').offstage, isTrue);
+
+    // Standard tier keeps original vertical transition.
+    setOuterState(() => fluid = false);
+    await tester.pump();
+    setOuterState(() {
+      direction = 1;
+      active = 1;
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(translationOf('tab-memory').dx, 0);
+    expect(translationOf('tab-memory').dy, greaterThan(0));
+    expect(translationOf('tab-room').dx, 0);
+    expect(translationOf('tab-room').dy, greaterThan(0));
+    await tester.pumpAndSettle();
+
+    // Reduced motion snaps instantly and settles outgoing tab offstage with zero ticks.
+    setOuterState(() {
+      fluid = true;
+      disableAnimations = true;
+    });
+    await tester.pump();
+    setOuterState(() {
+      direction = -1;
+      active = 0;
+    });
+    await tester.pump();
+    expect(SchedulerBinding.instance.transientCallbackCount, 0);
+    expect(translationOf('tab-room'), Offset.zero);
+    expect(offstageOf('tab-room').offstage, isFalse);
+    expect(offstageOf('tab-memory').offstage, isTrue);
   });
 }

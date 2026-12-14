@@ -26,8 +26,8 @@ final _task = ScheduleTask(
   id: 'sch-1',
   sessionId: 's1',
   kind: 'every',
-  title: '检查夜间构建',
-  prompt: '看一眼构建',
+  title: 'Check nightly build',
+  prompt: 'Take a look at the build',
   active: true,
   record: const {'id': 'sch-1', 'kind': 'every'},
   everySeconds: 7200,
@@ -45,7 +45,7 @@ Future<void> _pump(
   required double width,
   required double scale,
   required _Scheduled scheduled,
-  String status = '连接已断开',
+  String status = 'Connection disconnected',
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, 800);
@@ -59,7 +59,7 @@ Future<void> _pump(
             body: Align(
               alignment: Alignment.topCenter,
               child: ChatHeader(
-                title: '修复登录重复提交',
+                title: 'Fix duplicate login submission',
                 status: HeaderStatus(StatusTone.error, status),
                 trailing: ModelChip(selection: testCatalog.defaultSelection, onSelected: (_) {}, grouped: true),
                 onOpenDrawer: () {},
@@ -115,8 +115,8 @@ void main() {
         final pill = _rect(tester, 'chat-title-pill');
         final menu = _rect(tester, 'chat-menu');
         final fresh = _rect(tester, 'chat-new-chat');
-        final title = tester.getRect(find.text('修复登录重复提交'));
-        final status = tester.getRect(find.text('连接已断开'));
+        final title = tester.getRect(find.text('Fix duplicate login submission'));
+        final status = tester.getRect(find.text('Connection disconnected'));
 
         // The mirror is untouched.
         expect(pill.top - bar.top, closeTo(bar.bottom - pill.bottom, 0.1));
@@ -134,18 +134,18 @@ void main() {
         // the clock still costs the title nothing, below), 16 in from the
         // pill's left.
         expect(
-          tester.renderObject<RenderParagraph>(find.text('连接已断开')).didExceedMaxLines,
+          tester.renderObject<RenderParagraph>(find.text('Connection disconnected')).didExceedMaxLines,
           isFalse,
           reason: 'five characters of status fit',
         );
-        final chars = _titleChars(tester, '修复登录重复提交');
+        final chars = _titleChars(tester, 'Fix duplicate login submission');
         if (!(width == 360 && scale == 2)) {
           expect(chars, greaterThanOrEqualTo(4), reason: 'title floor');
         }
         expect(title.left - pill.left, moreOrLessEquals(16, epsilon: 0.5));
 
         final clock = find.byKey(const ValueKey('chat-schedule'));
-        final readOut = find.bySemanticsLabel(RegExp('^自动化任务'));
+        final readOut = find.bySemanticsLabel(RegExp('^Automation task'));
         if (_clockGoes.contains((width, scale))) {
           // Not enough room: the clock gives way, the pill ends in its 16,
           // nothing to tap or read out there.
@@ -164,7 +164,7 @@ void main() {
           await _pump(tester, width: width, scale: scale, scheduled: _Scheduled(false));
           expect(_rect(tester, 'chat-title-pill'), scheduledPill);
           expect(tester.getRect(find.byType(ModelChip)), scheduledChip);
-          expect(_titleChars(tester, '修复登录重复提交'), chars);
+          expect(_titleChars(tester, 'Fix duplicate login submission'), chars);
           semantics.dispose();
           return;
         }

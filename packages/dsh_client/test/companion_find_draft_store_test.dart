@@ -53,7 +53,7 @@ void main() {
       sessionId: session,
       role: role,
       scope: scope,
-      text: '等电脑开了，在演讲稿文件夹这一层找昨天改的稿子，我走了继续。',
+      text: 'Once the computer is on, look for the draft I edited yesterday at the level of the speech draft folder, and keep going after I leave.',
       saidAtUtc: now,
       offsetMinutes: 480,
       zoneId: zone ? 'Asia/Shanghai' : null,
@@ -74,7 +74,7 @@ void main() {
     hostKey: hostKey,
     directoryHostStoreId: hostStore,
     agreement: selected ?? agreement(),
-    directoryLabels: {'source': '演讲稿'},
+    directoryLabels: {'source': 'speech draft'},
   );
 
   MemoryRow? prepare(String id, int revision, {String hostStore = 'store-original', bool replay = false}) =>
@@ -240,7 +240,7 @@ void main() {
     expect(create('source'), task);
     expect(store.hostTaskCommands(id).single, original);
     expect(store.hostTask(id)!['agreement'], agreement());
-    expect(database.select('PRAGMA user_version').single['user_version'], 20);
+    expect(database.select('PRAGMA user_version').single['user_version'], 25);
   });
 
   test(
@@ -328,7 +328,7 @@ void main() {
     expect(pending.single['source_session_id'], 'light:original-room');
     expect(store.hostTaskCommands(id).single['possible_sent_at_ms'], isNull);
     expect(store.hostTaskDirectories(hostKey: 'ssh:original-host'), [
-      {'hostStoreId': 'store-original', 'folderRef': 'bound-speeches', 'displayPath': '演讲稿'},
+      {'hostStoreId': 'store-original', 'folderRef': 'bound-speeches', 'displayPath': 'speech draft'},
     ]);
   });
 
@@ -388,7 +388,7 @@ void main() {
     final id = create('original')['task_id']! as String;
     accept(id, snapshot(id, state: 'done', reports: {1: report()}));
     expect(store.hostTaskDirectories(hostKey: 'ssh:original-host'), [
-      {'hostStoreId': 'store-original', 'folderRef': 'bound-speeches', 'displayPath': '演讲稿'},
+      {'hostStoreId': 'store-original', 'folderRef': 'bound-speeches', 'displayPath': 'speech draft'},
     ]);
     say('amend-directory');
     final changed = agreement();
@@ -400,7 +400,7 @@ void main() {
       expectedSourceRev: 1,
       itemNo: 0,
       agreement: changed,
-      directoryLabels: {'source': '第二目录'},
+      directoryLabels: {'source': 'second directory'},
     );
     say('same-directory');
     create('same-directory');
@@ -413,7 +413,7 @@ void main() {
       itemNo: 0,
       roomMode: 'light',
       hostKey: 'ssh:original-host',
-      directoryLabels: {'source': '笔记目录'},
+      directoryLabels: {'source': 'notes directory'},
       agreement: {
         'args': {
           'folderRef': 'notes-folder',
@@ -651,7 +651,7 @@ void main() {
       sessionId: 'light:original-room',
       role: 'user',
       scope: 'real',
-      text: '这次只找 txt，仍按原来的日子。',
+      text: 'This time only look for txt, still by the original date.',
       saidAtUtc: now,
       offsetMinutes: -300,
       zoneId: 'America/New_York',
@@ -703,7 +703,7 @@ void main() {
         sessionId: origin['sourceSessionId']! as String,
         role: 'user',
         scope: 'real',
-        text: '在已选演讲稿目录找2026年11月20日改的md和txt。',
+        text: 'In the chosen speech draft directory, find the md and txt files edited on November 20, 2026.',
         saidAtUtc: now,
         offsetMinutes: 0,
         zoneId: 'UTC',

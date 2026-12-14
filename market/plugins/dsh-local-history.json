@@ -1,0 +1,23 @@
+{
+  "name": "dsh-local-history",
+  "version": "0.1.5",
+  "title": {
+    "zh": "DeepSeek chat history import",
+    "en": "DeepSeek Chat History Import"
+  },
+  "summary": {
+    "zh": "Import chats exported by DeepSeek into regular conversations on the Android on-device engine. Swipe up to view the original Q&A and continue chatting. The import runs locally on the phone.",
+    "en": "Import selected chats from a DeepSeek export ZIP into regular local conversations on Android. Scroll through the original messages and continue chatting. Import runs on the device."
+  },
+  "category": "tools",
+  "tags": [
+    "import",
+    "android"
+  ],
+  "keywords": [
+    "DeepSeek",
+    "chat import",
+    "history"
+  ],
+  "homepage": "https://github.com/DIONG39/dsh-local-history"
+}

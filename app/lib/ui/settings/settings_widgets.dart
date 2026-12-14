@@ -27,9 +27,9 @@ const kSettingsGroupMargin = EdgeInsets.fromLTRB(16, 0, 16, 24);
 /// `test/settings/settings_geometry_test.dart` together.
 ///
 /// ```
-/// |16| (32) |12| 标题 / 副标题 …… 值 |4| ›   |16 到字形|
-/// |16| (32) |12| 标题 …………………………  [ 开关轨道 ] |16|
-/// |16| 标签 ………………………………………………………… 值 |16|
+/// |16| (32) |12| Title / Subtitle...... value |4| ›   |16 to glyph|
+/// |16| (32) |12| Title..............................  [ switch track ] |16|
+/// |16| Label.................................................................. Value |16|
 /// ```
 abstract final class SettingsMetrics {
   /// Card edge → icon disc / plain label on the left, and → switch track,
@@ -168,7 +168,8 @@ class SettingsTile extends StatelessWidget {
     return anchorSpot(
       spot,
       InkWell(
-        onTap: onTap,
+        // Felt as a tap unless the row's own handler feels it (a switch's toggle).
+        onTap: feelTap(onTap),
         splashFactory: rowSplash(context),
         highlightColor: scheme.onSurface.withValues(alpha: 0.05),
         child: ConstrainedBox(
@@ -336,7 +337,7 @@ class SettingsSection extends StatelessWidget {
   final String? title;
   final List<Widget> children;
 
-  /// The card as one place in the settings index (界面's 网页版): its rows
+  /// The card as one place in the settings index (Interface's Web version): its rows
   /// light together, inside the card's rounded edge.
   final SettingSpot? spot;
 
@@ -395,7 +396,7 @@ class SettingsSection extends StatelessWidget {
 /// every slider in settings: the page's accent stays with the switches.
 ///
 /// ```
-/// |16| 模糊 …………………………………………………… 30% |16|
+/// |16| Blur............................................................ 30% |16|
 /// |16| ━━━━━━━━━●──────────────────────── |16|
 /// ```
 ///
@@ -468,7 +469,7 @@ class SettingsSliderTile extends StatelessWidget {
                 onChanged: (raw) {
                   final next = _snap(raw);
                   if (next == _snap(v)) return;
-                  Feel.tick();
+                  Feel.detent();
                   onChanged(next);
                 },
                 onChangeEnd: (raw) => onChangeEnd(_snap(raw)),
@@ -481,9 +482,9 @@ class SettingsSliderTile extends StatelessWidget {
   }
 }
 
-/// 设置里的分段选择行(主题、字号这类二到四选一):放得下就和标题排一行、
-/// 控件靠右;放不下(窄屏、系统大字号)就把控件放到标题下面整行显示,
-/// 选项不会被挤成竖排。左右内边距与 [SettingsTile] 相同,胶囊右缘与开关轨道对齐。
+/// Segmented selection rows in Settings (two-to-four choices like theme or font size): if it fits, put it on the same line as the title,
+/// Controls are right-aligned; if they don't fit (narrow screen, large system font), put the controls on a full row below the title,
+/// Options are not squeezed into a vertical layout. Left and right padding match [SettingsTile], and the pill's right edge aligns with the switch track.
 class SettingsSegmentTile<T> extends StatelessWidget {
   const SettingsSegmentTile({
     super.key,

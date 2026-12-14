@@ -24,7 +24,7 @@ void main() {
   test('import, reload and export keep raw bytes and unknown resources', () async {
     final original = await File('test/fixtures/card-assets.charx').readAsBytes();
     final imported = await library.importCard(original, fileName: '../../not-a-storage-path.charx');
-    expect(imported.card.name, '知更');
+    expect(imported.card.name, 'Robin');
     expect(imported.avatarPath, isNotNull);
     expect(await File(imported.avatarPath!).exists(), true);
     expect(imported.importedAt, importedAt);
@@ -132,7 +132,7 @@ void main() {
     );
     expect(await library.list(), isEmpty);
     final record = await library.importCard(await File('test/fixtures/card-v1.json').readAsBytes());
-    expect((await library.read(record.id))!.card.name, '灯塔守望者 🐳');
+    expect((await library.read(record.id))!.card.name, 'Lighthouse Keeper 🐳');
   });
 
   test('recovery discards staging and deletion trash but keeps committed imports', () async {

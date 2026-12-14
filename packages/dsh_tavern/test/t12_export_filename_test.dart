@@ -23,13 +23,13 @@ void main() {
         expected: 'a${_repeat('🌊', 62)}.jsonl',
       ),
       (source: '${_repeat('a', 110)}.JSONL', requested: null, expected: '${_repeat('a', 100)}.jsonl'),
-      (source: 'A海🌊 title.JSONL', requested: null, expected: 'A海🌊 title.jsonl'),
+      (source: 'A sea🌊 title.JSONL', requested: null, expected: 'A sea🌊 title.jsonl'),
       (source: 'reserved-source.jsonl', requested: '../../CON.jsonl', expected: '_CON.jsonl'),
     ];
     final originals = <String>[];
     for (var index = 0; index < cases.length; index++) {
       final imported = await h.engine.importChats(h.characterId, [
-        _file(cases[index].source, [_row('原文 $index 海🌊 {{user}}')]),
+        _file(cases[index].source, [_row('Original text $index sea🌊 {{user}}')]),
       ]);
       expect(imported.chatIds, hasLength(1));
       originals.add(imported.chatIds.single);
@@ -42,7 +42,7 @@ void main() {
       expect(files, hasLength(1));
       final file = files.single;
       final document = StChatDocument.decode(file.fileName, file.bytes);
-      expect(document.messages.single['mes'], '原文 $index 海🌊 {{user}}');
+      expect(document.messages.single['mes'], 'Original text $index sea🌊 {{user}}');
 
       // First defect-specific oracle: the old product returns 306 bytes for
       // the first case. The same public assertion runs on both products.
@@ -58,7 +58,7 @@ void main() {
     await h.reopen();
     for (var index = 0; index < cases.length; index++) {
       for (final chatId in [originals[index], reimported[index]]) {
-        expect((await h.engine.path(chatId)).single.text, '原文 $index 海🌊 {{user}}');
+        expect((await h.engine.path(chatId)).single.text, 'Original text $index sea🌊 {{user}}');
       }
       final file = (await h.engine.exportChat(reimported[index])).single;
       expect(file.fileName, cases[index].expected);
@@ -69,7 +69,7 @@ void main() {
   test('Unicode collision suffixes retain branch links and original labels after reopen and reimport', () async {
     final h = await _Fixture.open();
     addTearDown(h.dispose);
-    final longStem = _repeat('海', 100);
+    final longStem = _repeat('sea', 100);
     final names = [for (var index = 0; index < 12; index++) '$longStem-source-$index.jsonl'];
     final links = [for (final name in names.skip(1)) _stem(name)];
     final inputs = [
@@ -150,7 +150,7 @@ String _sourceName(StChatDocument value) {
 }
 
 Map<String, Object?> _row(String text, {bool user = false, Map<String, Object?> extra = const {}}) => {
-  'name': user ? 'User' : '鲸',
+  'name': user ? 'User' : 'whale',
   'is_user': user,
   'is_system': false,
   'send_date': _at.toIso8601String(),
@@ -217,7 +217,7 @@ Uint8List _card() => Uint8List.fromList(
       'spec': 'chara_card_v3',
       'spec_version': '3.0',
       'data': {
-        'name': '鲸',
+        'name': 'whale',
         'description': '',
         'personality': '',
         'scenario': '',

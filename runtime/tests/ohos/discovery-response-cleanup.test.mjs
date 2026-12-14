@@ -11,7 +11,7 @@ import http from 'node:http';
 import {createHttpDispatcher} from '../../ohos/net/dispatcher.mjs';
 import {createFetch} from '../../ohos/net/fetch.mjs';
 
-assert(process.env.DSH_DISCOVERY_PREFIX, 'DSH_DISCOVERY_PREFIX must identify actual locked DSH input');
+assert(process.env.DSH_DISCOVERY_PREFIX, 'DSH_DISCOVERY_PREFIX must identify actual locked KH Go input');
 const prefix = resolve(process.env.DSH_DISCOVERY_PREFIX);
 const source = await readFile(join(prefix, 'node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js'), 'utf8');
 const digest = createHash('sha256').update(source).digest('hex');

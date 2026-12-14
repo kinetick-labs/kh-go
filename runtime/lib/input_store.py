@@ -254,7 +254,7 @@ def collect_one(obj, store, mirror_base=None):
 
 def collect_objects(objects, store, mirror_base=None, output=None):
     result = {"objects": len(objects), "cached": 0, "collected": 0, "bytes": 0, "errors": [],
-              "self_mirror": "configured" if mirror_base else "自留回落不可用（未配置 --mirror-base）"}
+              "self_mirror": "configured" if mirror_base else "Self-hosted fallback unavailable (--mirror-base not configured)"}
     checksums = {}
     if output is not None:
         output.mkdir(parents=True, exist_ok=True)

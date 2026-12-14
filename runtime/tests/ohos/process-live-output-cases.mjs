@@ -23,7 +23,7 @@ export const independentOpenCases = [
   { name: 'nested-shell-live-alias', command: "bash -c 'printf C; printf E >&2' 2>&1 > result.bin" },
   { name: 'input-process-substitution-live-alias', command: '{ cat <(printf C; printf E >&2); } 2>&1 > result.bin' },
   { name: 'raw-bytes-live-alias', command: '{ cat b; cat e >&2; } 2>&1 > result.bin' },
-  { name: 'utf8-live-alias', command: '{ printf 中文; printf 错误 >&2; } 2>&1 > result.bin' },
+  { name: 'utf8-live-alias', command: '{ printf Chinese; printf Error >&2; } 2>&1 > result.bin' },
   { name: 'numeric-swap-live-alias', command: 'exec 3>&1; { printf C; printf E >&2; } 1>&2 2>&3 > result.bin' },
   { name: 'pipe-captures-both-live-streams', command: '{ printf C; printf E >&2; } 2>&1 | cat > result.bin' },
   { name: 'nested-capture-keeps-numeric-live-alias', command: 'exec 3>&1; printf "<%s>" "$(printf "%s" "$(printf C; printf E >&3)")" > result.bin' },

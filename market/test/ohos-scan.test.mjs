@@ -16,8 +16,8 @@ function input(extra = {}, contents = {}) {
 }
 test('pure JS screening is explicitly static and preserves a reproducible source fingerprint', () => {
   const { report, pkg, files } = input();
-  assert.equal(report.status, 'usable'); assert.equal(report.label, '可用');
-  assert.equal(report.deviceValidated, false); assert.match(report.meaning, /不是运行证明/);
+  assert.equal(report.status, 'usable'); assert.equal(report.label, 'Available');
+  assert.equal(report.deviceValidated, false); assert.match(report.meaning, /not proof of execution/);
   assert.equal(report.source.sha256, scanOhos(new Map([...files].reverse()), pkg).source.sha256);
   files.set('index.js', Buffer.from('export const value = 2;'));
   assert.notEqual(report.source.sha256, scanOhos(files, pkg).source.sha256);
@@ -66,6 +66,21 @@ test('unknown required and optional dependencies prevent a clean single-package 
   assert.equal(optional.status, 'partial'); assert(optional.reasons.some(row => row.code === 'optional-dependencies'));
   const peer = input({ optionalDependencies: { other: '^1' }, peerDependencies: { other: '^1' } }).report;
   assert.equal(peer.dependencies.required[0].kind, 'peer');
+  const optionalPeer = input({
+    peerDependencies: { 'opt-peer': '^1' },
+    peerDependenciesMeta: { 'opt-peer': { optional: true } },
+  }).report;
+  assert.equal(optionalPeer.status, 'partial');
+  assert.deepEqual(optionalPeer.dependencies.required, []);
+  assert.deepEqual(optionalPeer.dependencies.optional, ['opt-peer']);
+  assert(optionalPeer.reasons.some(row => row.code === 'optional-dependencies'));
+  const requiredAndOptionalPeer = input({
+    dependencies: { shared: '^1' },
+    peerDependencies: { shared: '^1' },
+    peerDependenciesMeta: { shared: { optional: true } },
+  }).report;
+  assert.deepEqual(requiredAndOptionalPeer.dependencies.required.map(r => r.name), ['shared']);
+  assert.deepEqual(requiredAndOptionalPeer.dependencies.optional, []);
 });
 test('installed closure terminates cycles, checks dependency versions and propagates evidence', async () => {
   const root = await mkdtemp(join(tmpdir(), 'ohos-scan-graph-'));

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""核对收录字节与固定闭包；不会把已记录的 BLOCKED 当成发行通过。"""
+"Verify the included bytes and fixed closure; recorded BLOCKED entries are not treated as release approval."
 import argparse
 import hashlib
 import json
@@ -52,13 +52,13 @@ def dependency_paths(lock, roots):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--process-prefix', required=True, type=pathlib.Path,
-                        help='含已锁定 node_modules 的 process 依赖目录；只读')
+                        help="Process dependency directory containing locked node_modules; read-only")
     parser.add_argument('--esbuild-prefix', required=True, type=pathlib.Path,
-                        help='含 esbuild 0.27.3 / @esbuild/linux-x64 的构建工具目录；只读')
+                        help="Build tool directory containing esbuild 0.27.3 / @esbuild/linux-x64; read-only")
     parser.add_argument('--fetch-sources', action='store_true',
-                        help='重新读取清单中的 5 个公开许可 URL 并核摘要；不下载第三方实现')
+                        help="Re-read the 5 public license URLs in the manifest and verify digests; does not download third-party implementations")
     parser.add_argument('--require-complete', action='store_true',
-                        help='存在已记录的发布缺项时退出 2；默认只检验收录的准确性')
+                        help="Exit 2 when there are recorded release gaps; by default only verify the accuracy of the inclusions")
     args = parser.parse_args()
     here = pathlib.Path(__file__).resolve().parent
     manifest = json.loads((here / 'manifest.json').read_text())
@@ -72,11 +72,11 @@ def main():
     assert len(paths) == manifest['packageCount'] == 91
 
     declared_documents = {item['path']: item for item in manifest['documents']}
-    assert len(declared_documents) == len(manifest['documents']), '重复通知路径'
+    assert len(declared_documents) == len(manifest['documents']), "Duplicate notice path"
     by_package = {item['name']: item for item in manifest['packages']}
 
-    # 明确的源内嵌入反例不能仅靠 LICENSE/NOTICE 文件名枚举发现。
-    # 这里只固定已核的 Angular 两处来源，不宣称通用扫描可穷尽许可。
+    #Explicit in-source embedded counterexamples cannot be found only by enumerating LICENSE/NOTICE filenames.
+    #This only pins the two verified Angular sources and does not claim that generic scanning can exhaustively cover licenses.
     angular_paths = {
         'texts/mixmark-io--domino-2.2.0/ANGULAR-LICENSE.txt',
         'texts/mixmark-io--domino-2.2.0/ANGULAR-STYLE-PARSER-NOTICE.txt',
@@ -84,9 +84,9 @@ def main():
     }
     angular = [item for item in manifest['embeddedComponents']
                if item.get('id') == 'angular-style-parser']
-    assert len(angular) == 1, '遗漏已知 Angular 源内组件'
-    assert set(angular[0]['documents']) == angular_paths, 'Angular 通知引用不完整'
-    assert angular_paths <= declared_documents.keys(), '遗漏已知 Angular 通知文本'
+    assert len(angular) == 1, "Missing known Angular in-source components"
+    assert set(angular[0]['documents']) == angular_paths, "Angular notice references are incomplete"
+    assert angular_paths <= declared_documents.keys(), "Missing known Angular notice text"
     angular_terms = declared_documents['texts/mixmark-io--domino-2.2.0/ANGULAR-LICENSE.txt']
     assert angular_terms['sha256'] == '1d65ce0e0d6f0f237eeeb8fa186402ec8c6169d05ddadac6bcf9fa683eb5b34b'
     assert angular_terms['source']['url'] == 'https://raw.githubusercontent.com/angular/angular/92e41e9cb417223d9888a4c23b4c0e73188f87d0/LICENSE'

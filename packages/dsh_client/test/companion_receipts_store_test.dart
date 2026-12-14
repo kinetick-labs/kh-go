@@ -27,7 +27,7 @@ void main() {
       sessionId: session,
       role: role,
       scope: scope,
-      text: '这四张票帮我做成差旅小表，新建一个文件，电脑上线后继续，离开也继续。',
+      text: 'Turn these four tickets into a small travel expense table for me, create a new file, continue after the computer comes online, and continue even if I leave.',
       saidAtUtc: now,
       offsetMinutes: 480,
       zoneId: 'Asia/Shanghai',
@@ -96,7 +96,7 @@ void main() {
     expect(command['possible_sent_at_ms'], isNull);
     expect((command['request']! as MemoryRow)['args'], receiptAgreement()['args']);
     expect((command['request']! as MemoryRow).containsKey('hostStoreId'), isFalse);
-    expect(database.select('PRAGMA user_version').single['user_version'], 20);
+    expect(database.select('PRAGMA user_version').single['user_version'], 25);
     expect(store.requests(), isEmpty);
     store.deleteMessage(id: 'source', expectedSourceRev: 1);
     reopen();

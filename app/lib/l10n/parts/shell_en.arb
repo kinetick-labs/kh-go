@@ -39,9 +39,16 @@
   "shellEngineLogs": "Engine logs",
   "shellWelcomeMessage": "The DeepSeek agent,\nin your pocket",
   "shellGetStarted": "Start",
+  "shellOfficialChannelsTitle": "Download only from official channels",
+  "shellOfficialChannelsMessage": "Unofficial websites and modified builds posing as KH Go have appeared and may contain malware. Download only from the official channels below, never from third-party sources.",
+  "shellOfficialDownloadSection": "Official download channels",
+  "shellOfficialGithubRepo": "GitHub repository",
+  "shellOfficialWebsite": "Official website",
+  "shellOfficialAuthorSection": "Author profiles · {author}",
+  "shellOfficialChannelsContinue": "I understand, continue",
   "shellUsagePrivacyNotice": "Use and privacy notice",
   "shellUsageTermsTitle": "Open-source license and use",
-  "shellUsageTermsBody": "KH Go is an unofficial open-source app built on DeepSeek Harness (AGPL-3.0). Models, remote hosts, and plugins use their own terms.",
+  "shellUsageTermsBody": "KH Go is an unofficial open-source app built on KH Go (AGPL-3.0). Models, remote hosts, and plugins use their own terms.",
   "shellUsageDisclaimerTitle": "Risks and disclaimer",
   "shellUsageDisclaimerBody": "AI can make mistakes. Review key actions before running commands, editing files, or controlling your phone, and grant only needed permissions. Provided as is where permitted by law, without limiting your statutory rights.",
   "shellUsagePrivacyTitle": "Privacy notice",
@@ -156,7 +163,7 @@
   "shellEarlier": "Earlier",
   "shellSeatNative": "Native",
   "shellSeatIsland": "Embedded Web",
-  "shellSeatWeb": "Open in DSH Web",
+  "shellSeatWeb": "Open in KH Go Web",
   "shellPlugins": "Plugins",
   "shellHeaderActions": "Header buttons",
   "shellAllHidden": "All hidden",
@@ -214,7 +221,7 @@
   "shellConfigReservedKey": "Used by the system or keyboard",
   "shellConfigDuplicateShortcut": "Duplicates {pointer}",
   "shellConfigSlotName": "Invalid slot name format",
-  "shellConfigUnknownSlot": "This slot isn’t in DSH yet, kept for later",
+  "shellConfigUnknownSlot": "This slot isn’t in KH Go yet, kept for later",
   "shellConfigUnseatableSlot": "Plugins aren’t supported here",
   "shellConfigPackageName": "Invalid package name format",
   "shellConfigActionNoun": "action",
@@ -283,6 +290,425 @@
     "placeholders": {
       "path": {
         "type": "String"
+      }
+    }
+  },
+  "autoResumeTitle": "After the restart",
+  "autoResumeWaiting": "{count, plural, =1{The host restarted with 1 session mid-task} other{The host restarted with {count} sessions mid-task}}",
+  "@autoResumeWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoResumeWaitingBody": "Pick them up and KH Go carries on where it stopped",
+  "autoResumeMoving": "{count, plural, =1{Bringing 1 session back} other{Bringing {count} sessions back}}",
+  "@autoResumeMoving": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoResumeMovingBody": "You’ll see here when they’re back",
+  "autoResumeSettled": "Recovery after the restart is done",
+  "autoResumeSettledBody": "{resumed} picked up, {failed} couldn’t be recovered",
+  "@autoResumeSettledBody": {
+    "placeholders": {
+      "resumed": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "autoResumeAll": "Resume all",
+  "autoResumeDetails": "Details",
+  "autoResumeClear": "Got it",
+  "autoResumeFailed": "That didn’t go through. Try again",
+  "autoResumeNothing": "Nothing to recover right now",
+  "autoResumeSheetHint": "These sessions were mid-task when the host restarted. Choose which to pick up, up to {limit} at a time; the rest are let go.",
+  "@autoResumeSheetHint": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "autoResumeSheetSettled": "How each session came back after the restart.",
+  "autoResumeGroupWaiting": "Waiting for you",
+  "autoResumeGroupNow": "This time",
+  "autoResumeGroupEarlier": "Earlier",
+  "autoResumeLetGo": "Let them go",
+  "autoResumeChosen": "{count, plural, =1{Resume 1} other{Resume {count}}}",
+  "@autoResumeChosen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoResumeQueued": "Queued",
+  "autoResumeResuming": "Resuming",
+  "autoResumeResumed": "Picked up",
+  "autoResumeUnflushed": "Back, though its last output may not have been saved",
+  "autoResumeFailedItem": "Couldn’t be recovered",
+  "autoResumeUntitled": "Untitled session",
+  "@shellOnboardingStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "steps": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellRuntimeSecondsRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellRuntimeMinutesRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellOfficialAuthorSection": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellFolderDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellMovedToFolder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellChatsUnpinned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellChatsPinned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellChatsStoppedArchived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellChatsArchived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellFilterLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellFolderLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellFolderChatCount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellFolderColor": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellHostNotConnected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellSearchHostChats": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellChatStoppedArchived": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellChatArchived": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellHostUnreachable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellHostReconnecting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellHostConnecting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellCurrentHostLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "view": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellSettingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellSuggestionCardCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellConfigVersionTooHigh": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellConfigMissing": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellConfigTruncated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellConfigTooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellConfigTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellConfigUnsupportedValue": {
+    "placeholders": {
+      "noun": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellConfigDuplicateShortcut": {
+    "placeholders": {
+      "pointer": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellJsonPosition": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellJsonUnknownContent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellJsonUnexpectedContent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellSkillInstallPrompt": {
+    "placeholders": {
+      "skill": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellSkillInstallDirectory": {
+    "placeholders": {
+      "skill": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellSkillInstallFile": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellConfigDroppedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellConfigAppliedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellConfigValueOptions": {
+    "placeholders": {
+      "noun": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "options": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellSkillInstallCheck": {
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellChatsArchivedPartial": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellPanelTokensUsed": {
+    "placeholders": {
+      "tokens": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellPanelMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shellPanelTodosLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

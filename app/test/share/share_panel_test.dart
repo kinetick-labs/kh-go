@@ -1,4 +1,4 @@
-// The share panel (「分享」): goldens of its pages, the scope and privacy choices
+// The share panel ('Share'): goldens of its pages, the scope and privacy choices
 // driving every way out (card, file, link, text), a link's life (make, copy, QR,
 // share, stop, undo), the three file forms, large text and narrow phones, and
 // the symmetry of every row.
@@ -13,6 +13,7 @@ import 'dart:ui' as ui;
 
 import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/share_code/conversation_share.dart';
+import 'package:dsh_app/share_code/share_codec.dart';
 import 'package:dsh_app/state/artifacts.dart' show FilesChannel;
 import 'package:dsh_app/state/chat_state.dart';
 import 'package:dsh_app/state/connection_state.dart';
@@ -146,6 +147,18 @@ class _Chat extends FakeChatController {
   Iterable<SessionLogEvent> get events => log;
 }
 
+class _HistoryChat extends _Chat {
+  _HistoryChat(String sessionId, ChatState initial, this.historyGate) : super(sessionId, initial, const []);
+
+  final Future<void> historyGate;
+
+  @override
+  Future<void> loadOlder() async {
+    loadOlderCalls++;
+    await historyGate;
+  }
+}
+
 class _Panel {
   _Panel(this.exporter, this.out, this.links);
 
@@ -156,7 +169,7 @@ class _Panel {
 
 /// The two-turn conversation of the export tests, as the chat holds it.
 ChatState _fixture() =>
-    ChatState(items: fixtureItems, turns: fixtureTurns, commands: fixtureCommands, title: '修复登录重复提交', loading: false);
+    ChatState(items: fixtureItems, turns: fixtureTurns, commands: fixtureCommands, title: 'Fix duplicate login submission', loading: false);
 
 AssistantChatItem _reply(ChatState state, String id) =>
     state.items.whereType<AssistantChatItem>().firstWhere((r) => r.id == id);
@@ -173,6 +186,8 @@ Future<_Panel> _open(
   double textScale = 1,
   Size? size,
   String? operatingSystem,
+  _Chat? controller,
+  bool settle = true,
 }) async {
   await tester.runAsync(loadTestFonts);
   usePhoneView(tester);
@@ -227,12 +242,17 @@ Future<_Panel> _open(
         shareExporterProvider.overrideWithValue(panel.exporter),
         conversationOutProvider.overrideWithValue(panel.out),
         conversationLinkMakerProvider.overrideWithValue(links ? panel.links : null),
-        chatProvider.overrideWith2((id) => _Chat(id, chat, state == null ? const [] : fixtureEvents)),
+        chatProvider.overrideWith2((id) => controller ?? _Chat(id, chat, state == null ? const [] : fixtureEvents)),
       ],
     ),
   );
   await tester.tap(find.text('open'));
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+  }
   return panel;
 }
 
@@ -257,7 +277,7 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 Future<void> _key(WidgetTester tester, String key) => _tap(tester, find.byKey(ValueKey(key)));
 
 Future<void> _back(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('返回'));
+  await tester.tap(find.byTooltip('Back'));
   await tester.pumpAndSettle();
 }
 
@@ -333,7 +353,7 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/en_share_panel_light.png'));
   });
 
-  testWidgets('golden: 链接 before and after it is made', (tester) async {
+  testWidgets('golden: Link before and after it is made', (tester) async {
     await _open(tester, state: _fixture(), reply: 'a6');
     await _key(tester, 'share-to-link');
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/share_link_light.png'));
@@ -341,7 +361,7 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/share_link_ready_light.png'));
   });
 
-  testWidgets('golden: 文件', (tester) async {
+  testWidgets('golden: File', (tester) async {
     await _open(tester, state: _fixture(), reply: 'a6', scope: ShareScope.whole);
     await _key(tester, 'share-to-file');
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/share_file_light.png'));
@@ -349,74 +369,74 @@ void main() {
 
   // ── Scope and privacy ─────────────────────────────────────────────────────
 
-  testWidgets('the scope drives the preview; 选中消息 picks, 调整 changes the picks', (tester) async {
+  testWidgets('the scope drives the preview; Selected messages picks, Adjust changes the picks', (tester) async {
     await _open(tester);
     expect(_card(tester).content.blocks, hasLength(2));
-    expect(_summary(tester), '2 条消息 · 密钥已隐藏');
+    expect(_summary(tester), '2 messages · secrets hidden');
     expect(find.byKey(const ValueKey('share-adjust')), findsNothing);
 
-    await _tap(tester, find.text('整段对话'));
+    await _tap(tester, find.text('Whole conversation'));
     expect(_card(tester).content.blocks, hasLength(4));
-    expect(_summary(tester), '4 条消息 · 密钥已隐藏');
+    expect(_summary(tester), '4 messages · secrets hidden');
 
-    await _tap(tester, find.text('选中消息'));
+    await _tap(tester, find.text('Selected messages'));
     expect(find.byType(MessagePicker), findsOneWidget);
-    expect(find.text('完成（2）'), findsOneWidget, reason: 'the reply and its question to start with');
-    expect(find.byTooltip('关闭'), findsNothing);
-    await tester.tap(find.textContaining('顺便把按钮置灰'));
-    await tester.tap(find.textContaining('加好了'));
+    expect(find.text('Done (2)'), findsOneWidget, reason: 'the reply and its question to start with');
+    expect(find.byTooltip('Close'), findsNothing);
+    await tester.tap(find.textContaining('Also gray out the button'));
+    await tester.tap(find.textContaining('Added'));
     await tester.pump();
-    await _tap(tester, find.text('完成（4）'));
+    await _tap(tester, find.text('Done (4)'));
     expect(find.byType(MessagePicker), findsNothing);
     final pill = tester.widget<SegmentedPill<ShareScope>>(find.byType(SegmentedPill<ShareScope>));
     expect(pill.selected, ShareScope.picked);
     expect(_card(tester).content.blocks, hasLength(4));
 
     await _key(tester, 'share-adjust');
-    expect(find.text('完成（4）'), findsOneWidget, reason: 'the picks so far');
-    await tester.tap(find.textContaining('登录按钮连点'));
+    expect(find.text('Done (4)'), findsOneWidget, reason: 'the picks so far');
+    await tester.tap(find.textContaining('Login button repeated clicks'));
     await tester.pump();
-    await _tap(tester, find.text('完成（3）'));
+    await _tap(tester, find.text('Done (3)'));
     expect(_card(tester).content.blocks.map((b) => b.runtimeType), [ShareAnswer, ShareQuestion, ShareAnswer]);
-    expect(_summary(tester), '3 条消息 · 密钥已隐藏');
+    expect(_summary(tester), '3 messages · secrets hidden');
 
     // Back to the reply: its two messages again.
-    await _tap(tester, find.text('这条回复'));
+    await _tap(tester, find.text('This reply'));
     expect(_card(tester).content.blocks, hasLength(2));
   });
 
-  testWidgets('from the drawer: no 这条回复, the whole conversation first', (tester) async {
+  testWidgets('from the drawer: no This reply, the whole conversation first', (tester) async {
     await _open(tester, reply: null);
     final pill = tester.widget<SegmentedPill<ShareScope>>(find.byType(SegmentedPill<ShareScope>));
-    expect([for (final s in pill.segments) s.label], ['选中消息', '整段对话']);
+    expect([for (final s in pill.segments) s.label], ['Selected messages', 'Whole conversation']);
     expect(pill.selected, ShareScope.whole);
     expect(_card(tester).content.blocks, hasLength(4));
-    await _tap(tester, find.text('选中消息'));
-    expect(find.text('完成（2）'), findsOneWidget, reason: 'the last exchange to start with');
+    await _tap(tester, find.text('Selected messages'));
+    expect(find.text('Done (2)'), findsOneWidget, reason: 'the last exchange to start with');
   });
 
   testWidgets('privacy capsules change the card at once', (tester) async {
     await _open(tester, state: _fixture(), reply: 'a6');
     var card = _card(tester).content;
     final question = card.blocks.first as ShareQuestion;
-    expect(question.text, startsWith('帮我看看 ~/code/app'), reason: 'home folders go as on a file');
+    expect(question.text, startsWith('Take a look at ~/code/app for me'), reason: 'home folders go as on a file');
     expect(question.text, isNot(contains('abcdefghij0123456789')));
     expect(question.images, hasLength(1));
     expect((card.blocks.last as ShareAnswer).markdown, contains('![](/root/workspace/shot.png)'));
-    expect(_summary(tester), '2 条消息 · 1 次工具调用 · 1 张图片 · 密钥已隐藏');
+    expect(_summary(tester), '2 messages · 1 tool call · 1 image · secrets hidden');
 
-    await _tap(tester, find.byKey(const ValueKey('share-toggle-图片')));
+    await _tap(tester, find.byKey(const ValueKey('share-toggle-Image')));
     card = _card(tester).content;
     expect((card.blocks.first as ShareQuestion).images, isEmpty);
-    expect((card.blocks.last as ShareAnswer).markdown, contains('〔截图〕'));
-    expect(_summary(tester), '2 条消息 · 1 次工具调用 · 密钥已隐藏');
+    expect((card.blocks.last as ShareAnswer).markdown, contains('[Screenshot]'));
+    expect(_summary(tester), '2 messages · 1 tool call · secrets hidden');
 
     await _open(tester);
     expect(find.byKey(const ValueKey('share-process')), findsOneWidget);
-    await _tap(tester, find.byKey(const ValueKey('share-toggle-工具调用')));
+    await _tap(tester, find.byKey(const ValueKey('share-toggle-Tool call')));
     expect(_card(tester).content.process, isEmpty);
     expect(find.byKey(const ValueKey('share-process')), findsNothing);
-    expect(find.byKey(const ValueKey('share-toggle-check-工具调用')), findsNothing);
+    expect(find.byKey(const ValueKey('share-toggle-check-Tool call')), findsNothing);
   });
 
   testWidgets('privacy reaches the file, the link and the text alike', (tester) async {
@@ -430,10 +450,10 @@ void main() {
     expect(file.assets, hasLength(1));
     await _back(tester);
 
-    for (final label in ['思考过程', '工具调用', '图片']) {
+    for (final label in ['Thinking process', 'Tool call', 'Image']) {
       await _tap(tester, find.byKey(ValueKey('share-toggle-$label')));
     }
-    expect(_summary(tester), '5 条消息 · 密钥已隐藏');
+    expect(_summary(tester), '5 messages · secrets hidden');
 
     void quiet(ConversationShare share, {required String why}) {
       expect(share.entries.whereType<ToolEntry>(), isEmpty, reason: why);
@@ -458,25 +478,25 @@ void main() {
 
     await _key(tester, 'share-to-text');
     final text = panel.out.texts.single;
-    expect(text, startsWith('# 修复登录重复提交'));
+    expect(text, startsWith('# Fix duplicate login submission'));
     expect(text, isNot(contains('npm test')), reason: 'no tool lines');
     expect(text, isNot(contains(secret)));
     expect(text, isNot(contains('/home/user')));
   });
 
-  testWidgets('文字 on a reply: its own words, redacted; pictures as alt text when left out', (tester) async {
+  testWidgets('Text on a reply: its own words, redacted; pictures as alt text when left out', (tester) async {
     final panel = await _open(tester, state: _fixture(), reply: 'a6');
     await _key(tester, 'share-to-text');
-    expect(panel.out.texts.last, startsWith('登录测试挂在重复提交上。看图：![截图](/root/workspace/shot.png)'));
+    expect(panel.out.texts.last, startsWith('The login test hangs on duplicate submission. See image: ![Screenshot](/root/workspace/shot.png)'));
     expect(panel.out.texts.last, isNot(contains('dsh-ui')), reason: 'a visual reply as its one line');
-    await _tap(tester, find.byKey(const ValueKey('share-toggle-图片')));
+    await _tap(tester, find.byKey(const ValueKey('share-toggle-Image')));
     await _key(tester, 'share-to-text');
-    expect(panel.out.texts.last, startsWith('登录测试挂在重复提交上。看图：〔截图〕'));
+    expect(panel.out.texts.last, startsWith('The login test hangs on duplicate submission. See image: [Screenshot]'));
   });
 
-  // ── 链接 ──────────────────────────────────────────────────────────────────
+  // ── Link ──────────────────────────────────────────────────────────────────
 
-  testWidgets('链接: 30 天 by default, the reply uploaded, copy / QR / share, stop and undo', (tester) async {
+  testWidgets('Link: 30 days by default, the reply uploaded, copy / QR / share, stop and undo', (tester) async {
     String? clipboard;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
       if (call.method == 'Clipboard.setData') clipboard = (call.arguments as Map)['text'] as String?;
@@ -484,41 +504,41 @@ void main() {
     });
     final panel = await _open(tester, state: _fixture(), reply: 'a6');
     await _key(tester, 'share-to-link');
-    expect(find.text('端到端加密，服务器看不到内容'), findsOneWidget);
+    expect(find.text('End-to-end encrypted; the server cannot see the content'), findsOneWidget);
     expect(tester.widget<SegmentedPill<LinkExpiry>>(find.byType(SegmentedPill<LinkExpiry>)).selected, LinkExpiry.month);
-    expect(find.byTooltip('关闭'), findsNothing);
-    await _tap(tester, find.text('永久'));
+    expect(find.byTooltip('Close'), findsNothing);
+    await _tap(tester, find.text('Permanent'));
     await _key(tester, 'share-link-make');
     final (bytes, expiry, title) = panel.links.uploads.single;
     expect(expiry, LinkExpiry.forever);
-    expect(title, '修复登录重复提交');
+    expect(title, 'Fix duplicate login submission');
     final uploaded = decodeConversationFile(utf8.decode(bytes));
     expect(uploaded.share.entries.map((e) => e.type), ['turn', 'user', 'tool', 'todos', 'reply']);
     expect(uploaded.share.range, (from: 1, to: 1, of: 2));
     expect(uploaded.assets, hasLength(1));
     expect(find.text('go.example.cn/c/a1B2c3D4e5'), findsOneWidget);
-    expect(find.text('永久有效'), findsOneWidget);
+    expect(find.text('Valid forever'), findsOneWidget);
 
     await _key(tester, 'share-link-copy');
     expect(clipboard, startsWith('https://go.example.cn/c/a1B2c3D4e5#k='));
-    expect(find.text('已复制'), findsOneWidget);
+    expect(find.text('Copied'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
 
     await _key(tester, 'share-link-share');
-    expect(panel.out.texts.single, contains('「修复登录重复提交」'));
+    expect(panel.out.texts.single, contains('’Fix duplicate login submission’'));
     expect(panel.out.texts.single, contains('https://go.example.cn/c/'));
 
     await _key(tester, 'share-link-qr');
     expect(find.byType(ShareQrPage), findsOneWidget);
-    expect(find.byTooltip('关闭'), findsNothing);
+    expect(find.byTooltip('Close'), findsNothing);
     await _back(tester);
 
     await _key(tester, 'share-link-stop');
-    expect(find.text('停止分享？'), findsOneWidget);
-    expect(find.text('「修复登录重复提交」的链接会立即失效'), findsOneWidget);
+    expect(find.text('Stop sharing?'), findsOneWidget);
+    expect(find.text('The link for ’Fix duplicate login submission’ will expire immediately'), findsOneWidget);
     await _key(tester, 'share-link-stop-confirm');
     expect(panel.links.revoked, ['a1B2c3D4e5']);
-    expect(find.text('已停止分享'), findsOneWidget);
+    expect(find.text('Sharing stopped'), findsOneWidget);
     expect(find.byKey(const ValueKey('share-link-make')), findsOneWidget);
     await _key(tester, 'share-link-restore');
     expect(panel.links.restored, ['a1B2c3D4e5']);
@@ -529,7 +549,7 @@ void main() {
     await _key(tester, 'share-link-stop-confirm');
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
-    expect(find.text('已停止分享'), findsNothing);
+    expect(find.text('Sharing stopped'), findsNothing);
     expect(find.byKey(const ValueKey('share-link-make')), findsOneWidget);
   });
 
@@ -542,7 +562,7 @@ void main() {
     panel.links.fail = true;
     await model.stopLink();
     expect(model.link, same(original));
-    expect(model.error, isNot(contains('生成')));
+    expect(model.error, isNot(contains('Generate')));
     expect(tester.takeException(), isNull);
   });
 
@@ -555,7 +575,7 @@ void main() {
     panel.links.fail = true;
     await model.restoreLink();
     expect(model.link, isNull);
-    expect(model.error, isNot(contains('生成')));
+    expect(model.error, isNot(contains('Generate')));
     await tester.pump(const Duration(seconds: 5));
     expect(model.stopped, isNull);
     expect(tester.takeException(), isNull);
@@ -567,7 +587,7 @@ void main() {
     await _key(tester, 'share-to-link');
     await _key(tester, 'share-link-make');
     expect(find.byKey(const ValueKey('share-link-copy')), findsOneWidget);
-    expect(find.textContaining('链接已生成可用'), findsOneWidget);
+    expect(find.textContaining('Link generated and ready to use'), findsOneWidget);
   });
   testWidgets('session-only undo restores the link and displays restart warning', (tester) async {
     final panel = await _open(tester, state: _fixture(), reply: 'a6', operatingSystem: 'ohos');
@@ -580,24 +600,24 @@ void main() {
     await tester.pump();
     expect(model.link, isNotNull);
     expect(model.stopped, isNull);
-    expect(find.textContaining('重启后可能继续删除'), findsOneWidget);
+    expect(find.textContaining('Deletion may continue after restart'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     expect(model.link, isNotNull);
   });
-  testWidgets('a new scope or privacy asks for a new link; the old one stays in 我的分享链接', (tester) async {
+  testWidgets('a new scope or privacy asks for a new link; the old one stays in My share links', (tester) async {
     await _open(tester, state: _fixture(), reply: 'a6');
     await _key(tester, 'share-to-link');
     await _key(tester, 'share-link-make');
     expect(find.byKey(const ValueKey('share-link-copy')), findsOneWidget);
     await _back(tester);
-    await _tap(tester, find.byKey(const ValueKey('share-toggle-工具调用')));
+    await _tap(tester, find.byKey(const ValueKey('share-toggle-Tool call')));
     await _key(tester, 'share-to-link');
     expect(find.byKey(const ValueKey('share-link-make')), findsOneWidget);
     await _back(tester);
-    await _tap(tester, find.byKey(const ValueKey('share-toggle-工具调用')));
+    await _tap(tester, find.byKey(const ValueKey('share-toggle-Tool call')));
     await _key(tester, 'share-to-link');
     expect(find.byKey(const ValueKey('share-link-copy')), findsOneWidget, reason: 'the same content, the same link');
-    expect(find.text('我的分享链接'), findsOneWidget);
+    expect(find.text('My share links'), findsOneWidget);
   });
 
   testWidgets('[link-undo] restoring unchanged settings keeps the original link', (tester) async {
@@ -631,7 +651,7 @@ void main() {
       await _tapAndPump(tester, find.byKey(const ValueKey('share-link-stop')));
       await _tapAndPump(tester, find.byKey(const ValueKey('share-link-stop-confirm')));
       await _back(tester);
-      await _tapAndPump(tester, find.byKey(const ValueKey('share-toggle-工具调用')));
+      await _tapAndPump(tester, find.byKey(const ValueKey('share-toggle-Tool call')));
       await _tapAndPump(tester, find.byKey(const ValueKey('share-to-link')));
       final model = SharePanelScope.of(tester.element(find.byType(ShareLinkPage)));
       expect(model.privacy.tools, isFalse);
@@ -643,7 +663,7 @@ void main() {
       expect(find.byKey(const ValueKey('share-link-copy')), findsNothing);
       expect(find.byKey(const ValueKey('share-link-make')), findsOneWidget);
       await _back(tester);
-      await _tapAndPump(tester, find.byKey(const ValueKey('share-toggle-工具调用')));
+      await _tapAndPump(tester, find.byKey(const ValueKey('share-toggle-Tool call')));
       await _tapAndPump(tester, find.byKey(const ValueKey('share-to-link')));
       expect(
         find.byKey(const ValueKey('share-link-copy')),
@@ -688,12 +708,12 @@ void main() {
     }
   });
 
-  testWidgets('a failed upload says so; without a share host there is no 链接', (tester) async {
+  testWidgets('a failed upload says so; without a share host there is no Link', (tester) async {
     final panel = await _open(tester, state: _fixture(), reply: 'a6');
     panel.links.fail = true;
     await _key(tester, 'share-to-link');
     await _key(tester, 'share-link-make');
-    expect(_status(tester), '没能生成链接，稍后再试');
+    expect(_status(tester), 'Could not generate a link; try again later');
 
     await _open(tester, links: false);
     expect(find.byKey(const ValueKey('share-to-link')), findsNothing);
@@ -702,53 +722,128 @@ void main() {
     }
   });
 
-  // ── 文件 ──────────────────────────────────────────────────────────────────
+  // ── File ──────────────────────────────────────────────────────────────────
 
-  testWidgets('文件: backing out of the save window reads as neither saved nor failed', (tester) async {
+  testWidgets('File: backing out of the save window reads as neither saved nor failed', (tester) async {
     final panel = await _open(tester, state: _fixture(), reply: 'a6', scope: ShareScope.whole);
     await _key(tester, 'share-to-file');
     panel.out.saveError = PlatformException(code: 'cancelled');
     await _key(tester, 'share-file-save');
-    expect(find.text('已保存'), findsNothing);
-    expect(find.text('没能保存，请重试'), findsNothing);
+    expect(find.text('Saved'), findsNothing);
+    expect(find.text('Could not save; please try again'), findsNothing);
 
     panel.out.saveError = PlatformException(code: 'failed');
     await _key(tester, 'share-file-save');
-    expect(find.text('没能保存，请重试'), findsOneWidget);
+    expect(find.text('Could not save; please try again'), findsOneWidget);
   });
 
-  testWidgets('文件: a KH Go file, a web page, Markdown; 预览 opens the replay', (tester) async {
+  testWidgets('whole export remains usable when history adds messages during its first preparation', (tester) async {
+    final initial = ChatState(
+      items: [
+        UserChatItem(seq: 3, time: at(3000), text: 'Recent question', images: const [], files: const []),
+        AssistantChatItem(id: 'a4', seq: 4, time: at(4000), text: 'Recent reply', reasoning: ''),
+      ],
+      title: 'Complete history',
+      loading: false,
+      hasMoreHistory: true,
+    );
+    final loaded = ChatState(
+      items: [
+        UserChatItem(seq: 1, time: at(1000), text: 'Earlier question', images: const [], files: const []),
+        AssistantChatItem(id: 'a2', seq: 2, time: at(2000), text: 'Earlier reply', reasoning: ''),
+        ...initial.items,
+      ],
+      title: initial.title,
+      loading: false,
+      hasMoreHistory: false,
+    );
+    final gate = Completer<void>();
+    final controller = _HistoryChat('s1', initial, gate.future);
+    try {
+      final panel = await _open(
+        tester,
+        state: initial,
+        reply: null,
+        scope: ShareScope.whole,
+        controller: controller,
+        settle: false,
+      );
+      final model = SharePanelScope.of(tester.element(find.byType(SharePanelHome)));
+      expect(controller.loadOlderCalls, 1);
+      expect(model.historyLoading, isTrue);
+      expect(model.keys, {for (final item in initial.items) item.key});
+      final file = find.byKey(const ValueKey('share-to-file'));
+      await tester.ensureVisible(file);
+      await tester.pump();
+      await tester.tap(file);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(ShareFilePage), findsOneWidget);
+      final preparing = model.prepare();
+      expect(model.built, isNull);
+
+      // History publishes its items before the awaited page read completes.
+      controller.emit(loaded);
+      await tester.pump();
+      expect(model.keys, {for (final item in loaded.items) item.key});
+      expect(gate.isCompleted, isFalse);
+      gate.complete();
+      await preparing;
+      await tester.pump();
+      expect(model.historyLoading, isFalse);
+      expect(controller.loadOlderCalls, 1);
+      expect(model.built, isNotNull, reason: 'the completed whole export must enable its file actions');
+
+      await _key(tester, 'share-file-save');
+      expect(panel.out.saved, hasLength(1));
+      final (saved, format) = panel.out.saved.single;
+      expect(format, ConversationFormat.file);
+      final text = (await tester.runAsync(saved.readAsString))!;
+      final decoded = _decode(text);
+      expect(decoded.range, isNull);
+      expect(decoded.entries.whereType<UserEntry>().map((entry) => entry.text), ['Earlier question', 'Recent question']);
+      expect(decoded.entries.whereType<ReplyEntry>().map((entry) => entry.text), ['Earlier reply', 'Recent reply']);
+      expect(tester.takeException(), isNull);
+    } finally {
+      if (!gate.isCompleted) gate.complete();
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    }
+  });
+
+  testWidgets('File: a KH Go file, a web page, Markdown; Preview opens the replay', (tester) async {
     final panel = await _open(tester, state: _fixture(), reply: 'a6', scope: ShareScope.whole);
     await _key(tester, 'share-to-file');
     expect(find.text('修复登录重复提交.dshgo'), findsOneWidget);
-    expect(find.text('在 KH Go 里回放、接着聊'), findsOneWidget);
+    expect(find.text('Replay and continue chatting in KH Go'), findsOneWidget);
     await _key(tester, 'share-file-save');
     final (saved, format) = panel.out.saved.single;
     expect(format, ConversationFormat.file);
     expect(saved.uri.pathSegments.last, '修复登录重复提交.dshgo');
     expect(_decode(saved.readAsStringSync()).range, isNull, reason: 'the whole conversation');
-    expect(find.text('已保存'), findsOneWidget);
+    expect(find.text('Saved'), findsOneWidget);
 
-    await _tap(tester, find.text('网页'));
-    expect(find.text('任何浏览器都能打开，不用联网'), findsOneWidget);
+    await _tap(tester, find.text('Web page'));
+    expect(find.text('Opens in any browser; no internet needed'), findsOneWidget);
     await _key(tester, 'share-file-send');
     final (page, pageFormat) = panel.out.shared.single;
     expect(pageFormat, ConversationFormat.page);
     expect(page.uri.pathSegments.last, '修复登录重复提交.html');
     final html = page.readAsStringSync();
-    expect(html, contains('<title>修复登录重复提交 · KH Go</title>'));
+    expect(html, contains('<title>Fix duplicate login submission · KH Go</title>'));
     expect(html, contains("connect-src 'none'"));
 
     await _tap(tester, find.text('Markdown'));
-    expect(find.text('纯文本，随处可读'), findsOneWidget);
+    expect(find.text('Plain text, readable anywhere'), findsOneWidget);
     expect(find.byKey(const ValueKey('share-preview-replay')), findsNothing, reason: 'Markdown does not replay');
     await _key(tester, 'share-file-send');
     final (md, mdFormat) = panel.out.shared.last;
     expect(mdFormat, ConversationFormat.markdown);
     expect(md.uri.pathSegments.last, '修复登录重复提交.md');
-    expect(md.readAsStringSync(), startsWith('# 修复登录重复提交'));
+    expect(md.readAsStringSync(), startsWith('# Fix duplicate login submission'));
 
-    await _tap(tester, find.text('对话文件'));
+    await _tap(tester, find.text('Conversation file'));
     await tester.tap(find.byKey(const ValueKey('share-preview-replay')));
     await tester.pumpAndSettle();
     expect(find.byType(ReplayPage), findsOneWidget);
@@ -760,16 +855,16 @@ void main() {
     const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
     final noise = String.fromCharCodes(List.generate(5200000, (_) => alphabet.codeUnitAt(random.nextInt(64))));
     final state = ChatState(
-      title: '很长',
+      title: 'Very long',
       loading: false,
       items: [
-        UserChatItem(seq: 1, time: t0, text: '把日志原样贴回来', images: const [], files: const []),
+        UserChatItem(seq: 1, time: t0, text: 'Paste the logs back as-is', images: const [], files: const []),
         AssistantChatItem(id: 'a2', seq: 2, time: t0, text: noise, reasoning: ''),
       ],
     );
     final panel = await _open(tester, state: state, reply: 'a2');
     await _key(tester, 'share-to-file');
-    expect(_status(tester), '超过 4 MB，请缩小范围');
+    expect(_status(tester), 'Over 4 MB; please narrow the range');
     await tester.tap(find.byKey(const ValueKey('share-file-send')));
     await _settle(tester);
     expect(panel.out.shared, isEmpty);
@@ -777,31 +872,47 @@ void main() {
     expect(find.byKey(const ValueKey('share-status')), findsNothing);
     await _back(tester);
     await _key(tester, 'share-to-link');
-    expect(_status(tester), '超过 4 MB，请缩小范围');
+    expect(_status(tester), 'Over 4 MB; please narrow the range');
     await tester.tap(find.byKey(const ValueKey('share-link-make')));
     await _settle(tester);
     expect(panel.links.uploads, isEmpty);
   });
 
-  // ── 图片 ──────────────────────────────────────────────────────────────────
+  test('a conversation whose text inflates past what readers open is too large to share', () {
+    final text = 'Han' * 100000;
+    ShareBuild build(int count) => ShareBuild(
+      ConversationShare(
+        title: 'Long conversation',
+        start: t0,
+        entries: [
+          for (var i = 0; i < count; i++) i.isEven ? UserEntry(t: i, text: text) : ReplyEntry(t: i, text: text),
+        ],
+      ),
+      (text: '', bytes: 0),
+    );
+    expect(build(55).tooLarge, isFalse);
+    final over = build(56);
+    expect(over.tooLarge, isTrue);
+    expect(over.sizeLimit, maxConversationBodyBytes);
+  });
 
-  testWidgets('图片: templates and toggles drive the card, and the first page keeps them', (tester) async {
+  testWidgets('Image: templates and toggles drive the card, and the first page keeps them', (tester) async {
     await _open(tester);
     await _key(tester, 'share-to-image');
     expect(_card(tester).template, ShareTemplate.light);
-    await _tap(tester, find.text('卡片'));
+    await _tap(tester, find.text('Card'));
     expect(_card(tester).template, ShareTemplate.card);
     expect(ShareCardStyle.lastTemplate, ShareTemplate.card, reason: 'remembered for the next card');
 
     expect(find.text(sampleQuestion), findsOneWidget);
-    await _tap(tester, find.text('提问'));
+    await _tap(tester, find.text('Question'));
     expect(_card(tester).showQuestion, isFalse);
     expect(find.text(sampleQuestion), findsNothing);
 
-    for (final pill in ['deepseek-v4-pro', '53 秒', '8 步']) {
+    for (final pill in ['deepseek-v4-pro', '53 sec', '8 steps']) {
       expect(find.byKey(ValueKey('share-pill-$pill')), findsOneWidget);
     }
-    await _tap(tester, find.text('模型与过程'));
+    await _tap(tester, find.text('Model and process'));
     expect(find.byKey(const ValueKey('share-pills')), findsNothing);
     expect(find.byKey(const ValueKey('share-process')), findsNothing);
 
@@ -812,7 +923,7 @@ void main() {
     expect(home.showMeta, isFalse);
   });
 
-  testWidgets('图片: exporting pins the resolved style and disables toggle semantics until cleanup', (tester) async {
+  testWidgets('Image: exporting pins the resolved style and disables toggle semantics until cleanup', (tester) async {
     final semantics = tester.ensureSemantics();
     try {
       final panel = await _open(tester);
@@ -860,7 +971,7 @@ void main() {
     }
   });
 
-  testWidgets('图片: 分享 hands a 1170 px wide PNG over, 保存图片 confirms in place', (tester) async {
+  testWidgets('Image: Share hands a 1170 px wide PNG over, Save image confirms in place', (tester) async {
     final panel = await _open(tester);
     await _key(tester, 'share-to-image');
     final cardHeight = tester.getSize(find.byType(ShareCard)).height;
@@ -880,26 +991,26 @@ void main() {
     await _settle(tester);
     expect(panel.exporter.saved, hasLength(1));
     expect(panel.exporter.shareCacheWrites, 1, reason: 'only the share sheet uses the share cache');
-    expect(find.text('已保存'), findsOneWidget);
+    expect(find.text('Saved'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
-    expect(find.text('保存图片'), findsOneWidget);
+    expect(find.text('Save image'), findsOneWidget);
   });
 
-  testWidgets('图片: backing out of the save window reads as neither saved nor failed', (tester) async {
+  testWidgets('Image: backing out of the save window reads as neither saved nor failed', (tester) async {
     final panel = await _open(tester, state: _fixture(), reply: 'a6', scope: ShareScope.whole);
     await _key(tester, 'share-to-image');
     panel.exporter.saveError = PlatformException(code: 'cancelled');
     await tester.tap(find.byKey(const ValueKey('share-save')));
     await _settle(tester);
-    expect(find.text('已保存'), findsNothing);
-    expect(find.text('没能保存，请重试'), findsNothing);
-    expect(find.text('保存图片'), findsOneWidget);
+    expect(find.text('Saved'), findsNothing);
+    expect(find.text('Could not save; please try again'), findsNothing);
+    expect(find.text('Save image'), findsOneWidget);
 
     panel.exporter.saveError = PlatformException(code: 'failed');
     await tester.tap(find.byKey(const ValueKey('share-save')));
     await _settle(tester);
-    expect(find.text('没能保存，请重试'), findsOneWidget);
+    expect(find.text('Could not save; please try again'), findsOneWidget);
   });
 
   // ── Large text, narrow phones ─────────────────────────────────────────────
@@ -908,19 +1019,19 @@ void main() {
     testWidgets('$scale× text at ${size.width.round()} wide: every page fits, no label cut', (tester) async {
       await _open(tester, state: _fixture(), reply: 'a6', textScale: scale, size: size);
       expect(tester.takeException(), isNull);
-      for (final label in ['这条回复', '选中消息', '整段对话', '思考过程', '工具调用', '链接', '文件', '文字']) {
+      for (final label in ['This reply', 'Selected messages', 'Whole conversation', 'Thinking process', 'Tool call', 'Link', 'File', 'Text']) {
         _expectWhole(tester, label);
       }
-      _expectWhole(tester, '2 条消息 · 1 次工具调用 · 1 张图片 · 密钥已隐藏');
+      _expectWhole(tester, '2 messages · 1 tool call · 1 image · secrets hidden');
 
       await _key(tester, 'share-to-link');
       expect(tester.takeException(), isNull);
-      for (final label in ['7 天', '30 天', '永久', '生成链接', '我的分享链接']) {
+      for (final label in ['7 days', '30 days', 'Permanent', 'Generate link', 'My share links']) {
         _expectWhole(tester, label);
       }
       await _key(tester, 'share-link-make');
       expect(tester.takeException(), isNull);
-      for (final label in ['复制链接', '二维码', '分享', '停止分享']) {
+      for (final label in ['Copy link', 'QR code', 'Share', 'Stop sharing']) {
         _expectWhole(tester, label);
       }
       _expectWhole(tester, 'go.example.cn/c/a1B2c3D4e5');
@@ -928,14 +1039,14 @@ void main() {
 
       await _key(tester, 'share-to-file');
       expect(tester.takeException(), isNull);
-      for (final label in ['对话文件', '网页', 'Markdown', '保存', '分享', '在 KH Go 里回放、接着聊']) {
+      for (final label in ['Conversation file', 'Web page', 'Markdown', 'Save', 'Share', 'Replay and continue chatting in KH Go']) {
         _expectWhole(tester, label);
       }
       await _back(tester);
 
       await _key(tester, 'share-to-image');
       expect(tester.takeException(), isNull);
-      for (final label in ['浅色', '深色', '纸张', '玻璃', '卡片', '提问', '模型与过程', '保存图片', '分享']) {
+      for (final label in ['Light', 'Dark', 'Paper', 'Glass', 'Card', 'Question', 'Model and process', 'Save image', 'Share']) {
         _expectWhole(tester, label);
       }
     });
@@ -956,7 +1067,7 @@ void main() {
     }
     expect(keys.first.left - sheet.left, moreOrLessEquals(20));
     expect(sheet.right - keys.last.right, moreOrLessEquals(20));
-    for (final (k, label) in [('share-to-link', '链接'), ('share-to-text', '文字')]) {
+    for (final (k, label) in [('share-to-link', 'Link'), ('share-to-text', 'Text')]) {
       final cell = tester.getRect(find.byKey(ValueKey(k)));
       final text = tester.getRect(find.descendant(of: find.byKey(ValueKey(k)), matching: find.text(label)));
       final circle = tester.getRect(
@@ -972,7 +1083,7 @@ void main() {
   testWidgets('privacy capsules: 12 of air at both ends, one height, on one line', (tester) async {
     await _open(tester);
     final rects = <Rect>[];
-    for (final label in ['思考过程', '工具调用', '图片']) {
+    for (final label in ['Thinking process', 'Tool call', 'Image']) {
       final capsule = tester.getRect(find.byKey(ValueKey('share-toggle-$label')));
       final check = tester.getRect(find.byKey(ValueKey('share-toggle-check-$label')));
       final text = tester.getRect(
@@ -989,31 +1100,31 @@ void main() {
       expect(r.center.dy, moreOrLessEquals(rects.first.center.dy));
     }
     // Off: no check, the same air.
-    await _tap(tester, find.byKey(const ValueKey('share-toggle-图片')));
-    final capsule = tester.getRect(find.byKey(const ValueKey('share-toggle-图片')));
+    await _tap(tester, find.byKey(const ValueKey('share-toggle-Image')));
+    final capsule = tester.getRect(find.byKey(const ValueKey('share-toggle-Image')));
     final text = tester.getRect(
-      find.descendant(of: find.byKey(const ValueKey('share-privacy')), matching: find.text('图片')),
+      find.descendant(of: find.byKey(const ValueKey('share-privacy')), matching: find.text('Image')),
     );
     expect(text.left - capsule.left, moreOrLessEquals(ShareToggle.padding));
     expect(capsule.right - text.right, moreOrLessEquals(ShareToggle.padding));
   });
 
-  testWidgets('the summary line: its glyph centred on the text; 调整 does not move it', (tester) async {
+  testWidgets('the summary line: its glyph centred on the text; Adjust does not move it', (tester) async {
     await _open(tester);
     final row = find.byKey(const ValueKey('share-summary'));
     final glyph = tester.getRect(find.byIcon(AppIcons.redacted));
     final before = tester.getRect(row);
     expect(glyph.center.dy, moreOrLessEquals(before.center.dy, epsilon: 0.5));
     expect(glyph.left, moreOrLessEquals(tester.getRect(find.byType(SharePanel)).left + 20));
-    await _tap(tester, find.text('选中消息'));
-    await _tap(tester, find.text('完成（2）'));
+    await _tap(tester, find.text('Selected messages'));
+    await _tap(tester, find.text('Done (2)'));
     final after = tester.getRect(row);
     expect(after.center.dy, moreOrLessEquals(before.center.dy, epsilon: 0.5));
     final adjust = tester.getRect(find.byKey(const ValueKey('share-adjust')));
     expect(adjust.center.dy, moreOrLessEquals(after.center.dy, epsilon: 0.5));
   });
 
-  testWidgets('文件 and 链接 buttons: equal halves 12 apart on the 20 gutter; the make button full width', (tester) async {
+  testWidgets('File and Link buttons: equal halves 12 apart on the 20 gutter; the make button full width', (tester) async {
     await _open(tester, state: _fixture(), reply: 'a6');
     final sheet = tester.getRect(find.byType(SharePanel));
     await _key(tester, 'share-to-file');
@@ -1047,11 +1158,11 @@ void main() {
 
   testWidgets('no close key anywhere: the panel and its pages drag down to close', (tester) async {
     await _open(tester);
-    expect(find.byTooltip('关闭'), findsNothing);
+    expect(find.byTooltip('Close'), findsNothing);
     for (final key in ['share-to-link', 'share-to-image', 'share-to-file']) {
       await _key(tester, key);
-      expect(find.byTooltip('关闭'), findsNothing, reason: key);
-      expect(find.byTooltip('返回'), findsOneWidget, reason: key);
+      expect(find.byTooltip('Close'), findsNothing, reason: key);
+      expect(find.byTooltip('Back'), findsOneWidget, reason: key);
       await _back(tester);
     }
     expect(find.byType(SharePanelHome), findsOneWidget);
@@ -1098,12 +1209,12 @@ void _selectionTests() {
           await _selectionTap(tester, find.byKey(const ValueKey('share-to-file')));
           final first = await model.prepare();
           expect(first.share.entries.whereType<ReplyEntry>().map((e) => e.text), contains(_reply(initial, 'a15').text));
-          await _selectionTap(tester, find.byTooltip('返回'));
+          await _selectionTap(tester, find.byTooltip('Back'));
 
           final addedPrompt = UserChatItem(
             seq: 19,
             time: at(150100),
-            text: '请补充本轮验收结论',
+            text: 'Please add the acceptance conclusion for this round',
             images: const [],
             files: const [],
           );
@@ -1111,7 +1222,7 @@ void _selectionTests() {
             id: 'a20',
             seq: 20,
             time: at(151000),
-            text: '新增验收结论：第三轮已完整核对。',
+            text: 'Added acceptance conclusion: the third round has been fully checked.',
             reasoning: '',
             model: 'deepseek-v4-pro',
           );
@@ -1143,7 +1254,7 @@ void _selectionTests() {
           }
           final target = append ? addedReply : _reply(initial, 'a15');
           final prompt = append ? addedPrompt : initial.items.whereType<UserChatItem>().last;
-          await _selectionTap(tester, find.text('选中消息'));
+          await _selectionTap(tester, find.text('Selected messages'));
           final picker = tester.widget<MessagePicker>(find.byType(MessagePicker));
           expect(picker.items.map((i) => i.key), contains(target.key));
           expect(picker.selected, {prompt.key, target.key});
@@ -1153,7 +1264,7 @@ void _selectionTests() {
             find.byWidgetPredicate((w) => w is MessagePickRow && w.item.key == target.key),
           );
           expect(targetRow.picked, isTrue);
-          await _selectionTap(tester, find.text('完成（1）'));
+          await _selectionTap(tester, find.text('Done (1)'));
           expect(model.keys, {target.key});
           expect(model.scope, ShareScope.picked);
           expect(model.card!.blocks.whereType<ShareAnswer>().map((b) => b.markdown), [target.text]);
@@ -1221,14 +1332,14 @@ void _wholeScopeAfterUpdateTests() {
           first.share.entries.whereType<ReplyEntry>().where((entry) => entry.text == _reply(initial, 'a15').text),
           hasLength(1),
         );
-        await _wholeScopeTap(tester, find.byTooltip('返回'));
+        await _wholeScopeTap(tester, find.byTooltip('Back'));
         expect(tester.state(find.byType(SharePanel)), same(panelState));
         expect(SharePanelScope.of(tester.element(find.byType(SharePanelHome))), same(model));
 
         final addedPrompt = UserChatItem(
           seq: 19,
           time: at(150100),
-          text: '请补充本轮验收结论',
+          text: 'Please add the acceptance conclusion for this round',
           images: const [],
           files: const [],
         );
@@ -1236,7 +1347,7 @@ void _wholeScopeAfterUpdateTests() {
           id: 'a20',
           seq: 20,
           time: at(151000),
-          text: '新增验收结论：第三轮已完整核对。',
+          text: 'Added acceptance conclusion: the third round has been fully checked.',
           reasoning: '',
           model: 'deepseek-v4-pro',
         );
@@ -1276,7 +1387,7 @@ void _wholeScopeAfterUpdateTests() {
           expect(initial.items.map((item) => item.key), isNot(contains(addedReply.key)));
         }
         expect(first.share.entries.whereType<ReplyEntry>().map((e) => e.text), isNot(contains(addedReply.text)));
-        await _wholeScopeTap(tester, find.text('整段对话'));
+        await _wholeScopeTap(tester, find.text('Whole conversation'));
         expect(
           tester.widget<SegmentedPill<ShareScope>>(find.byType(SegmentedPill<ShareScope>)).selected,
           ShareScope.whole,

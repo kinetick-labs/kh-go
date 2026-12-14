@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import java.time.ZoneId
+package io.github.ccch1mneThe user did not respond to the confirmation card; the command was not executed.Phone control is turned off in KH Go settingse.ZoneId
 import java.util.concurrent.atomic.AtomicLong
 import org.junit.Assert.*
 import org.junit.Test
@@ -292,7 +290,7 @@ class PhoneAndroidShellTest {
             f.enabled = false
             val out = f.call()
             assertTrue(out.isError)
-            assertTrue(out.text.contains("手机操控已在 DSH 设置里关闭"))
+            assertTrue(out.text.contains("手机操控已在 KH Go 设置里关闭"))
             assertEquals(0, f.executorCalls)
             assertFalse(f.tasks.isActive)
         }

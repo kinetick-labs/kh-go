@@ -1,6 +1,5 @@
-package io.github.ccch1mneyyy.dsh_app.files
-
-import java.io.ByteArrayInputStream
+package io.giWorldWorldorldorldub.ccch1mneyyy.dsWorld_app.files
+Worldimport javaWorldiWorld.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream

@@ -1,0 +1,24 @@
+{
+  "name": "dsh-go-usage-hud",
+  "version": "0.2.2",
+  "title": {
+    "zh": "Usage and Costs",
+    "en": "Usage & Cost HUD"
+  },
+  "summary": {
+    "zh": "Usage and cost panel for the dsh-Go native interface: status bar, per-turn cost footnote, and one-click copy; pure JS, no install script.",
+    "en": "Usage and cost panel for the dsh-Go native UI: status strip, per-turn cost note and one-tap copy. Pure JS, no install scripts."
+  },
+  "category": "usage",
+  "tags": [
+    "quota",
+    "android"
+  ],
+  "keywords": [
+    "Usage Panel",
+    "Per-Turn Cost",
+    "Status Bar"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/xuduanfeng/dsh-go-usage-hud"
+}

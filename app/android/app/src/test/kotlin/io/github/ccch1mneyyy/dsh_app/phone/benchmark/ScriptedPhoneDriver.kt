@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.benchmark
-
-import io.github.ccch1mneyyy.dsh_app.phone.*
+package io.github.ccch1mneyyy.dsh_app.This task is paused or stopped is paused or stoppedonfirm it's still the same list (screen changed)isn't allowed from this page sourceitems read; may be at the enduch content, stopping heredable items in the list; can't confirm the end's still the same list (screen changed)s screen (may be limited by sensitive view policy) this page can't be readch1mneyyy.dsh_app.phone.*
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.*
 
@@ -405,11 +403,13 @@ internal class ScriptedPhoneDriver(
         val wanted = until?.trim()?.takeIf { it.isNotEmpty() }
         val source = DeviceFrame.PACKAGE
         check(allowed() && canRead(source)) { "Fixture collection was refused" }
+        val published = ScreenFormat.index(previous.frame.windows)
+        val initial = published.singleOrNull { it.windowId == selected.windowId && it.ref == selected.ref &&
+            it.kind == ElementKind.LIST && it.fingerprint == selected.fingerprint }
+            ?: return CollectResult(emptyList(), 0, "无法确认仍是原列表（界面变了）", null, setOf(source))
         if (screen == PhoneScreen.BACKGROUND) {
             check(pages == 1) { "Only BackgroundDisplay's cached single-page path is modeled" }
-            val list = checkNotNull(ScreenFormat.followList(ScreenFormat.index(previous.frame.windows),
-                selected.fingerprint, selected.bounds))
-            val items = list.itemTexts.distinct()
+            val items = initial.itemTexts.distinct()
             // BackgroundDisplay's max_pages=1 path uses its last observation, with no new capture.
             return CollectResult(items, 1,
                 if (until != null && items.any { it.contains(until) }) "untilMatched" else "pageLimit",
@@ -420,7 +420,7 @@ internal class ScriptedPhoneDriver(
         val deadline = clock.now + 100_000
         var read = 0
         var misses = 0
-        var lastBounds = selected.bounds
+        val follower = ScreenFormat.ListFollower(initial, published, selected.dispatchCaptureComplete)
         var sourceDenied = false
         var pending: DeviceFrame? = null
         val stop: String
@@ -431,15 +431,14 @@ internal class ScriptedPhoneDriver(
             val captured = pending ?: capture()
             pending = null
             if (captured.windows.isEmpty()) { stop = "这一屏读不到内容（可能受敏感视图策略限制）"; break }
-            val list = ScreenFormat.followList(ScreenFormat.index(captured.windows), selected.fingerprint, lastBounds)
-            if (list == null) { stop = "列表不见了（界面变了）"; break }
+            val list = follower.follow(ScreenFormat.index(captured.windows), captured.targetComplete && captured.windows.all { it.root != null })
+            if (list == null) { stop = "无法确认仍是原列表（界面变了）"; break }
             if (!canRead(source)) { sourceDenied = true; stop = "本页内容不允许读取"; break }
             sources += source
             val page = items.readPage(list.itemTexts, wanted, incomplete = false)
             if (list.itemTexts.isNotEmpty()) read++
             if (page.stopReason != null) { stop = page.stopReason; break }
             if (list.itemTexts.isEmpty()) { stop = "列表没有可读条目，无法确认是否到底"; break }
-            lastBounds = list.bounds
             if (page.found) { stop = "找到了「$wanted」"; break }
             if (items.chars > 60_000) { stop = "内容太多，先停在这里"; break }
             if (read > 1 && page.added == 0) {

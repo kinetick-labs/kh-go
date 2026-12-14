@@ -23,7 +23,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('dsh/runtime');
   final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  final l10n = lookupL10n(AppLocale.zhCN);
+  final l10n = lookupL10n(AppLocale.en);
   const audio = ValueKey('background-protection-audio');
   const location = ValueKey('background-protection-location');
   const task = ValueKey('background-protection-task');
@@ -229,7 +229,7 @@ void main() {
     await pump(tester, os: 'ohos');
     expect(find.byType(SettingsSwitchTile), findsNWidgets(2));
     expect(toggle(tester, task).value, isFalse);
-    expect(toggle(tester, remoteAudio).value, isFalse);
+    expect(toggle(tester, remoteAudio).value, isTrue, reason: 'remote audio is on by default on HarmonyOS');
     expect(find.byKey(remoteLocation), findsNothing);
     update = (call) {
       actual = {

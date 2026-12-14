@@ -42,15 +42,17 @@ export function nativeBridge() {
     child.stdin.on('error', connection.fail);
     child.stdout.setEncoding('utf8').on('data', data => {
       if (connection.closed) return;
-      connection.buffer += data;
-      for (;;) {
-        const end = connection.buffer.indexOf('\n');
-        if ((end < 0 ? connection.buffer.length : end + 1) > 2 * 1024 * 1024) { connection.fail(); return; }
-        if (end < 0) break;
+      let start = 0;
+      while (start < data.length) {
+        const end = data.indexOf('\n', start);
+        const size = connection.buffer.length + (end < 0 ? data.length : end + 1) - start;
+        if (size > 2 * 1024 * 1024) { connection.fail(); return; }
+        if (end < 0) { connection.buffer += data.slice(start); break; }
         let response;
-        try { response = JSON.parse(connection.buffer.slice(0, end)); }
+        try { response = JSON.parse(connection.buffer + data.slice(start, end)); }
         catch { connection.fail(); return; }
-        connection.buffer = connection.buffer.slice(end + 1);
+        connection.buffer = '';
+        start = end + 1;
         if (response?.method === 'dsh-go/phone-skills/catalog-part') {
           const part = response.params, request = connection.pending.get(part?.id);
           if (request === undefined) continue;
@@ -110,11 +112,14 @@ function userHint(messages) {
   return user ? plainText(user).toLowerCase() : '';
 }
 
+let wordSegmenter;
+
 export function selectSkills(skills, hint) {
   const available = skills.filter(skill => skill.state !== 'suspended');
   if (available.length < 2) return available;
   const tokens = new Set();
-  for (const { segment, isWordLike } of new Intl.Segmenter(undefined, { granularity: 'word' }).segment(hint)) {
+  wordSegmenter ??= new Intl.Segmenter(undefined, { granularity: 'word' });
+  for (const { segment, isWordLike } of wordSegmenter.segment(hint)) {
     if (isWordLike && segment.length > 1) tokens.add(segment);
   }
   const score = skill => {
@@ -150,9 +155,9 @@ function bodyOf(document) {
   return document.slice(end + 5).trim();
 }
 
-// l10n:keep 模型使用说明；脚本使用现有 run 入口。
-const SCRIPT_GUIDANCE = '有脚本的技能用 run 的 skill 形式直接回放，params 按所列参数名传值。' +
-  '名称不同时，可按目录中的应用包名和参数名做字面与结构对照，寻找可能适用的技能。';
+// l10n:keep model usage instructions; the script uses the existing run entry.
+const SCRIPT_GUIDANCE = '"Skills with scripts can be replayed directly using the skill form of run; pass params using the listed parameter names."' +
+  '"When names differ, compare application package names and parameter names from the catalog literally and structurally to find potentially applicable skills."';
 
 function parameterNames(skill) {
   return (skill.scriptParameters ?? []).map(parameter => parameter.name);
@@ -161,19 +166,23 @@ function parameterNames(skill) {
 export function skillContent(skill) {
   const body = bodyOf(skill.body);
   if (skill.hasScript !== true) return body;
-  // l10n:keep 模型可读的脚本标记和参数名称。
+  // l10n:keep script markers and parameter names readable by the model.
   return '## 可直接回放\n参数名：' + JSON.stringify(parameterNames(skill)) +
-    // l10n:keep 模型可读的生命周期状态。
+    // l10n:keep lifecycle states readable by the model.
     (skill.needsRelearn === true ? '\n需要重新学习：是。' : '') + '\n' + SCRIPT_GUIDANCE + '\n\n' + body;
+}
+
+function skillDescription(skill) {
+  return (skill.state === 'trial' ?
+    '(Trial: not yet successful in use; verify each result.) ' : '') +
+    // l10n:keep scripts in the model skill directory and the relearn marker.
+    (skill.hasScript === true ? '"[Directly replayable]"' : '') + (skill.needsRelearn === true ? '"[Relearning required]"' : '') + skill.description;
 }
 
 function summary(skill, state) {
   const enabled = state.enabled && skill.state !== 'suspended';
   return {
-    name: skill.name, description: (skill.state === 'trial' ?
-      '(Trial: not yet successful in use; verify each result.) ' : '') +
-      // l10n:keep 模型技能目录中的脚本和重新学习标记。
-      (skill.hasScript === true ? '[可直接回放] ' : '') + (skill.needsRelearn === true ? '[需重新学习] ' : '') + skill.description,
+    name: skill.name, description: skillDescription(skill),
     whenToUse: skill.whenToUse,
     provider: PROVIDER, source: 'user-dsh',
     path: '/root/.dsh/skills/' + skill.name + '/SKILL.md',
@@ -198,7 +207,7 @@ export function indexText(state) {
     'a sensitive action. Trial procedures need a fresh screen check at each step.\n' +
     (selected.some(skill => skill.hasScript === true) ? SCRIPT_GUIDANCE + '\n' : '') +
     selected.map(skill =>
-      JSON.stringify({ name: skill.name, display: skill.display, description: summary(skill, state).description,
+      JSON.stringify({ name: skill.name, display: skill.display, description: skillDescription(skill),
         whenToUse: skill.whenToUse, apps: skill.apps,
         state: skill.state,
         ...(skill.hasScript === true ? { hasScript: true, parameterNames: parameterNames(skill) } : {}),
@@ -225,7 +234,7 @@ export function attachPhoneSkills(ctx, bridge, renderSkillContent, guestNames = 
     if (!state.turn || state.turn.number !== number) {
       state.turn = { number, route: undefined, mixed: false, signalMismatch: false, ready: [], pending: undefined,
         controller: new AbortController(), ending: false, observationComplete: true,
-        goalCandidates: new Map(), goals: new Map(), readReceipts: new Set() };
+        goalCandidates: new Map(), goals: new Map(), readReceipts: new Map() };
     }
     return state.turn;
   }
@@ -319,7 +328,11 @@ export function attachPhoneSkills(ctx, bridge, renderSkillContent, guestNames = 
   ctx.on('system-prompt/assemble', async (assembly, context, next) => {
     const state = lookup(context.agent);
     if (state) {
-      state.enabled = context.toolSet?.view(context.agent).has('mcp__phone__screen') === true;
+      // 0.3 scopes registrations before either the native or PTC root presents them.
+      // PTC declares only run_code at its root, so inspect its scoped bindings too.
+      state.enabled = context.toolStep
+        ? ctx.tools.registered('mcp__phone__screen', context.agent) !== undefined
+        : context.toolSet?.view(context.agent).has('mcp__phone__screen') === true;
       if (state.enabled) {
         try {
           const catalog = await bridge.call({ op: 'catalog' });
@@ -350,9 +363,12 @@ export function attachPhoneSkills(ctx, bridge, renderSkillContent, guestNames = 
       const run = turn(state, number);
       run.step = step;
       run.signal = signal;
-      for (const message of messages) if (message.role === 'user' && message.source.kind === 'user')
-        run.goalCandidates.set(message.id, plainText(message));
-      const hint = userHint(messages);
+      let lastUserText;
+      for (const message of messages) if (message.role === 'user' && message.source.kind === 'user') {
+        lastUserText = plainText(message);
+        run.goalCandidates.set(message.id, lastUserText);
+      }
+      const hint = lastUserText?.toLowerCase();
       if (hint) select(state, hint);
     }
     return next();
@@ -369,6 +385,9 @@ export function attachPhoneSkills(ctx, bridge, renderSkillContent, guestNames = 
       // Discard any proof whose tool result never reached the session.
       state.pendingResults.clear();
       const reads = new Map(), loaded = new Map(), proofs = new Map(), instructions = new Map();
+      const record = proof => {
+        if ((reads.get(proof.name)?.sequence ?? -1) < proof.sequence) reads.set(proof.name, proof);
+      };
       const eligible = proof => {
         // A successful get after the catalog can already have observed a new version or suspension.
         const latest = state.lookups.get(proof.name);
@@ -378,15 +397,16 @@ export function attachPhoneSkills(ctx, bridge, renderSkillContent, guestNames = 
           current.readFingerprint === proof.fingerprint;
       };
       for (const message of options.messages) {
-        if (message.role === 'user' && message.source?.kind === 'user' &&
-          run.goalCandidates.get(message.id) === plainText(message))
-          run.goals.set(message.id, plainText(message));
+        if (message.role === 'user' && message.source?.kind === 'user') {
+          const goal = run.goalCandidates.get(message.id);
+          if (goal !== undefined && goal === plainText(message)) run.goals.set(message.id, goal);
+        }
         if (message.role === 'tool') {
           const proof = state.proofs.get(message.id);
           if (proof) {
             proofs.set(message.id, proof);
             if (!message.isError && eligible(proof) && plainText(message) === proof.rendered)
-              reads.set(proof.name, proof);
+              record(proof);
           }
         } else if (message.role === 'user' && message.source?.kind === 'skill-invocation' &&
           message.source.form === 'instructions') {
@@ -396,7 +416,7 @@ export function attachPhoneSkills(ctx, bridge, renderSkillContent, guestNames = 
             (current && rendered === current.rendered ? current : undefined);
           if (proof && proof.name === message.source.name) {
             instructions.set(message.id, proof);
-            if (eligible(proof) && rendered === proof.rendered) reads.set(proof.name, proof);
+            if (eligible(proof) && rendered === proof.rendered) record(proof);
           }
         }
       }
@@ -406,7 +426,8 @@ export function attachPhoneSkills(ctx, bridge, renderSkillContent, guestNames = 
       state.proofs = proofs;
       state.instructions = instructions;
       run.pending = { ...route, step: run.step,
-        reads: [...reads.values()].map(({ name, fingerprint }) => ({ name, fingerprint })) };
+        reads: [...reads.values()].map(({ name, fingerprint, sequence }) =>
+          ({ witness: { name, fingerprint }, id: JSON.stringify([name, fingerprint]), sequence })) };
     }
     return next();
   });
@@ -427,12 +448,16 @@ export function attachPhoneSkills(ctx, bridge, renderSkillContent, guestNames = 
     if (state?.enabled && run && exec.phoneCaller && exec.name.startsWith('mcp__phone__')) {
       run.caller = { ...exec.phoneCaller, runLifecycle: 1 };
       runs.set(key(run.caller), { state, run });
-      const unread = run.ready.filter(read => !run.readReceipts.has(JSON.stringify(read)));
+      const unread = run.ready.filter(read => read.sequence > (run.readReceipts.get(read.id) ?? -1));
       if (unread.length) {
         try {
-          const result = await bridge.call({ op: 'read', ...run.caller, reads: unread });
+          const result = await bridge.call({ op: 'read', ...run.caller, reads: unread.map(read => read.witness) });
           if (result?.error) throw new Error('PHONE_SKILLS_READ_REFUSED');
-          for (const read of unread) run.readReceipts.add(JSON.stringify(read));
+          for (const read of unread) {
+            // A suspended body may be reported again only after a newer get reaches model input.
+            const through = result?.suspended?.includes(read.witness.name) ? read.sequence : Infinity;
+            run.readReceipts.set(read.id, Math.max(run.readReceipts.get(read.id) ?? -1, through));
+          }
         } catch {
           run.observationComplete = false;
           warn('READ_WITNESS_UNAVAILABLE');

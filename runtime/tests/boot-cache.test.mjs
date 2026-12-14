@@ -11,7 +11,7 @@ import { install, createBootCache, PASS } from '../boot/boot-cache.mjs';
 
 const MODULE = fileURLToPath(new URL('../boot/boot-cache.mjs', import.meta.url));
 
-/** A tree with the shapes DSH's install has: hoisted packages, file links, a dir link, an outside link. */
+/** A tree with the shapes KH Go's install has: hoisted packages, file links, a dir link, an outside link. */
 function tree(context) {
   const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'boot-cache-')));
   context.after(() => fs.rmSync(base, { recursive: true, force: true }));
@@ -240,6 +240,33 @@ test('a URL line written as bytes ends it too', (context) => {
   const out = fakeStdout();
   install({ roots: t.roots, fsImpl: f, stdout: out });
   out.write(new TextEncoder().encode('dsh web: http://127.0.0.1:3080/?token=abc\n'));
+  assert.equal(f.existsSync, original);
+});
+
+test('a URL marker split across stdout chunks still uninstalls the cache', (context) => {
+  const t = tree(context);
+  const { f } = spyFs();
+  const original = f.existsSync;
+  const out = fakeStdout();
+  const originalWrite = out.write;
+  install({ roots: t.roots, fsImpl: f, stdout: out });
+  out.write('dsh web: http://127.0.0.1:3080/?to');
+  assert.notEqual(f.existsSync, original);
+  out.write('ken=abc\n');
+  assert.equal(f.existsSync, original);
+  assert.equal(out.write, originalWrite);
+});
+
+test('a URL marker streamed one byte at a time still uninstalls the cache', (context) => {
+  const t = tree(context);
+  const { f } = spyFs();
+  const original = f.existsSync;
+  const out = fakeStdout();
+  install({ roots: t.roots, fsImpl: f, stdout: out });
+  const bytes = new TextEncoder().encode('dsh web: http://127.0.0.1:3080/?token=abc\n');
+  for (let i = 0; i < bytes.length; i++) {
+    out.write(bytes.subarray(i, i + 1));
+  }
   assert.equal(f.existsSync, original);
 });
 

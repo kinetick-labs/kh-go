@@ -1,0 +1,26 @@
+{
+  "name": "dsh-webdemo-chatds",
+  "version": "0.12.6",
+  "title": {
+    "zh": "ChatDS chat workspace",
+    "en": "ChatDS WebChat"
+  },
+  "summary": {
+    "zh": "Standalone chat workspace for KH Go, supporting Rich streaming conversations, reasoning and web-search toggles, Agent Side Chat, and end-to-end encrypted data sharing.",
+    "en": "Standalone WebChat workspace for KH Go with Rich streaming, reasoning/search toggles, Agent Side Chat, and optional encrypted Data Sharing."
+  },
+  "category": "communication",
+  "tags": [
+    "desktop",
+    "remote"
+  ],
+  "keywords": [
+    "ChatDS",
+    "WebChat",
+    "chat workspace",
+    "side chat",
+    "encrypted sharing"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/Ritacuk/dsh-webdemo-chatds"
+}

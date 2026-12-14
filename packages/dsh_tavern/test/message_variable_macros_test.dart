@@ -14,7 +14,7 @@ void main() {
           <String, Object?>{'value': 'first', r'$private': true},
           <String, Object?>{'value': null},
         ],
-        '中文': <String, Object?>{'名字': '日常'},
+        'Chinese': <String, Object?>{'Name': 'Daily'},
         r'$internal': <String, Object?>{'kept': 1},
       },
       'schema': <String, Object?>{'type': 'object'},
@@ -28,10 +28,10 @@ void main() {
           '{{get_message_variable::stat_data.count}}|'
           '{{get_message_variable::stat_data.rows.0.value}}|'
           '{{get_message_variable::stat_data.rows[1].value}}|'
-          '{{get_message_variable::stat_data.中文.名字}}',
+          '{{get_message_variable::stat_data.Chinese.name}}',
           context,
         ),
-        '  quiet  |2|first|null|日常',
+        '  quiet |2|first|null|daily',
         reason: entry.key,
       );
       final encoded = entry.value('{{get_message_variable::stat_data}}', context);

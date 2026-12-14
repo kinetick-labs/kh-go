@@ -1,0 +1,25 @@
+{
+  "name": "dsh-forge-pack",
+  "version": "0.2.0",
+  "title": {
+    "zh": "MetaForge + GameForge toolkit",
+    "en": "MetaForge + GameForge toolkit"
+  },
+  "summary": {
+    "zh": "Bundles the MetaForge meta-methodology toolchain and the zero-dependency Canvas game kit GameForge into a single KH Go plugin: two skill sets, Lab OS, the engine, assets and the production line all install together.",
+    "en": "Packages the MetaForge meta-methodology toolkit and the zero-dependency GameForge canvas game kit as one KH Go plugin: both skills, Lab OS, engine, assets and production line in a single install."
+  },
+  "category": "tools",
+  "tags": [
+    "dev",
+    "game"
+  ],
+  "keywords": [
+    "MetaForge",
+    "GameForge",
+    "Canvas",
+    "game development"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/TheTouYu/dsh-forge-pack"
+}

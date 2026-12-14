@@ -5,25 +5,25 @@ import { secretsFixture, deferred } from './secrets-fixture.mjs';
 
 test('first empty reads are empty without generating a key; four methods preserve Unicode namespaces', async t => {
   const f = await secretsFixture(t);
-  assert.deepEqual(await f.request('read', { key: 'remote.未保存' }), { value: null });
+  assert.deepEqual(await f.request('read', { key: 'remote.unsaved' }), { value: null });
   assert.deepEqual(await f.request('readAll'), { value: {} });
   assert.deepEqual(await f.request('delete', { key: 'absent' }), { value: null });
   assert.equal(f.events.filter(row => row.op === 'generate').length, 0);
-  const value = '秘密材料—中文🔐\nsecond line';
-  assert.deepEqual(await f.request('write', { key: 'remote.密码', value }), { value: null });
+  const value = 'Secret material—Chinese🔐\nsecond line';
+  assert.deepEqual(await f.request('write', { key: 'remote.password', value }), { value: null });
   assert.deepEqual(await f.request('write', { key: 'deepseek_api_key', value: '' }), { value: null });
-  assert.deepEqual(await f.request('read', { key: 'remote.密码' }), { value });
-  assert.deepEqual(await f.request('readAll'), { value: { 'remote.密码': value, deepseek_api_key: '' } });
+  assert.deepEqual(await f.request('read', { key: 'remote.password' }), { value });
+  assert.deepEqual(await f.request('readAll'), { value: { 'remote.password': value, deepseek_api_key: '' } });
   const bytes = await fs.readFile(f.vaultPath);
   assert.equal(bytes.includes(Buffer.from(value)), false);
-  assert.equal(bytes.includes(Buffer.from('remote.密码')), false);
-  assert.deepEqual(await f.request('delete', { key: 'remote.密码' }), { value: null });
+  assert.equal(bytes.includes(Buffer.from('remote.password')), false);
+  assert.deepEqual(await f.request('delete', { key: 'remote.password' }), { value: null });
   assert.deepEqual(await f.request('readAll'), { value: { deepseek_api_key: '' } });
 });
 
 test('large private-key/hosted-list text exceeds Asset size and HUKS chunk size; actual short file IO completes', async t => {
   const f = await secretsFixture(t, { maxRead: 8191, maxWrite: 4093 });
-  const value = '-----BEGIN PRIVATE KEY-----\n' + '中文内容-and-key-data\n'.repeat(12000) + '-----END PRIVATE KEY-----';
+  const value = '-----BEGIN PRIVATE KEY-----\n' + 'Chinese content-and-key-data\n'.repeat(12000) + '-----END PRIVATE KEY-----';
   assert(Buffer.byteLength(value) > 100 * 1024);
   assert.deepEqual(await f.request('write', { key: 'remote.private-key', value }), { value: null });
   assert.deepEqual(await f.request('read', { key: 'remote.private-key' }), { value });
@@ -106,7 +106,7 @@ test('failed ciphertext write preserves the prior vault and does not poison late
 
 test('GCM finish failure after partial update never returns unauthenticated plaintext and aborts the session', async t => {
   const f = await secretsFixture(t);
-  await f.request('write', { key: 'remote.private-key', value: '秘密'.repeat(50000) });
+  await f.request('write', { key: 'remote.private-key', value: 'Secret'.repeat(50000) });
   const before = await fs.readFile(f.vaultPath);
   f.change({ finishFailure: true });
   const result = await f.request('readAll');
@@ -261,7 +261,7 @@ test('ordinary file sync, close and rename failures remain errors and retain the
 });
 
 
-const ownAlias = 'DSH.Go.Secrets.AES256.GCM.v1';
+const ownAlias = 'KH Go.Go.Secrets.AES256.GCM.v1';
 test('explicit recovery replaces an existing unusable key and touches only its fixed alias', async t => {
   const f = await secretsFixture(t);
   await f.request('write', { key: 'old', value: 'old-secret' });
@@ -297,7 +297,7 @@ for (const code of [201, 12000004, 12000005, 12000012]) test(`key deletion error
   f.change({ deleteKeyError: code });
   const failed = await f.request('recover', { confirmed: true });
   assert.equal(failed.error, 'secrets_recovery_failed');
-  assert(!failed.message.includes('已保留'));
+  assert(!failed.message.includes('Kept'));
   await assert.rejects(fs.access(f.vaultPath), { code: 'ENOENT' });
   assert.equal(f.keys.has(ownAlias), true);
   f.change({ deleteKeyError: undefined });
@@ -360,7 +360,7 @@ test('failed recovery with an unusable residual alias stays visible to read prob
   for (const [method, args] of [['read', { key: 'probe' }], ['readAll', {}], ['write', { key: 'new', value: 'blocked' }]]) {
     const reply = await f.request(method, args, next.channel);
     assert.equal(reply.error, 'secrets_key_unusable');
-    assert(!reply.message.includes('已保留'), 'there is no ciphertext left to claim preserved');
+    assert(!reply.message.includes('Kept'), 'there is no ciphertext left to claim preserved');
   }
   assert.equal(f.events.filter(e => e.op === 'generate').length, 1);
   f.change({ deleteKeyError: undefined });
@@ -392,7 +392,7 @@ test('empty-vault probes report transient key-service failure and retry without 
   const f = await secretsFixture(t, { keyQueryError: 12000005 });
   const reply = await f.request('readAll');
   assert.equal(reply.error, 'secrets_unavailable');
-  assert(!reply.message.includes('已保留'), 'first use has no old ciphertext');
+  assert(!reply.message.includes('Kept'), 'first use has no old ciphertext');
   assert.equal(f.keys.size, 0);
   f.change({ keyQueryError: undefined });
   assert.deepEqual(await f.request('readAll'), { value: {} });

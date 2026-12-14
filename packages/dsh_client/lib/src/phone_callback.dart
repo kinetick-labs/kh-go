@@ -326,7 +326,7 @@ final class DshPhoneException implements Exception {
 
 /// Owns a bounded local HTTP connection, while using the current signed cookie
 /// from [authenticated]. Closing it aborts its long poll without closing the
-/// application's normal DSH connection. No redirect, tunnel, proxy override or
+/// application's normal KH Go connection. No redirect, tunnel, proxy override or
 /// remote endpoint may receive the native owner capability.
 final class DshPhoneClient {
   factory DshPhoneClient(DshConnection authenticated, DshPhoneOwner owner) {

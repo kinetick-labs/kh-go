@@ -25,8 +25,8 @@ void main() {
     var container = ProviderContainer();
     var store = container.read(draftStoreProvider.notifier);
     final image = DraftAttachment.sniff('图片.png', tinyPng);
-    store.save('a', 'A 草稿', [image]);
-    store.save('b', 'B 草稿', const []);
+    store.save('a', 'A draft', [image]);
+    store.save('b', 'B draft', const []);
     store.clear('b');
     await store.flush();
     container.dispose();
@@ -34,7 +34,7 @@ void main() {
     store = container.read(draftStoreProvider.notifier);
     await store.flush();
     final drafts = container.read(draftStoreProvider).drafts;
-    expect(drafts['a']!.text, 'A 草稿');
+    expect(drafts['a']!.text, 'A draft');
     expect(drafts['a']!.attachments, isEmpty);
     expect(drafts.containsKey('b'), isFalse);
     container.dispose();
@@ -50,7 +50,7 @@ void main() {
         'png': {'t': png, 'at': 4},
         'both': {'t': '看看这张图 $jpeg', 'at': 3},
         'cafe': {'t': 'café$png', 'at': 2},
-        'typed': {'t': '明天再问', 'at': 1},
+        'typed': {'t': 'Ask again tomorrow', 'at': 1},
       }),
     });
     final container = ProviderContainer();
@@ -58,26 +58,26 @@ void main() {
     await store.flush();
     final drafts = container.read(draftStoreProvider).drafts;
     expect(drafts.keys, ['both', 'cafe', 'typed']);
-    expect(drafts['both']!.text, '看看这张图');
+    expect(drafts['both']!.text, 'Look at this image');
     expect(drafts['cafe']!.text, 'café');
-    expect(drafts['typed']!.text, '明天再问');
+    expect(drafts['typed']!.text, 'Ask again tomorrow');
     container.dispose();
   });
 
   test('what was typed before the saved drafts load wins', () async {
     SharedPreferences.setMockInitialValues({
       DraftStore.preferenceKey: jsonEncode({
-        'a': {'t': '旧文', 'at': 1},
-        'b': {'t': 'B 的旧文', 'at': 2},
+        'a': {'t': 'Old text', 'at': 1},
+        'b': {'t': 'B’s old text', 'at': 2},
       }),
     });
     final container = ProviderContainer();
     final store = container.read(draftStoreProvider.notifier);
-    store.save('a', '刚输入的', const []);
+    store.save('a', 'Just typed', const []);
     await store.flush();
     final drafts = container.read(draftStoreProvider).drafts;
-    expect(drafts['a']!.text, '刚输入的');
-    expect(drafts['b']!.text, 'B 的旧文');
+    expect(drafts['a']!.text, 'Just typed');
+    expect(drafts['b']!.text, 'B’s old text');
     container.dispose();
   });
 
@@ -100,19 +100,49 @@ void main() {
     await pumpFrames(tester);
     final container = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
     final image = DraftAttachment.sniff('图片.png', tinyPng);
-    container.read(draftStoreProvider.notifier).save('b', 'B 草稿', [image]);
-    await tester.enterText(find.byType(TextField), 'A 草稿');
+    container.read(draftStoreProvider.notifier).save('b', 'B draft', [image]);
+    await tester.enterText(find.byType(TextField), 'A draft');
     container.read(currentSessionProvider.notifier).select('b');
     await tester.pump();
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'B 草稿');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'B draft');
     expect(tester.widget<ComposerTray>(find.byType(ComposerTray)).items, [image]);
     container.read(currentSessionProvider.notifier).select('a');
     await tester.pump();
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'A 草稿');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'A draft');
     expect(find.byType(ComposerTray), findsNothing);
     container.read(currentSessionProvider.notifier).select('c');
     await tester.pump();
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+    expect(find.byType(ComposerTray), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 500));
+  });
+
+  testWidgets('changing conversations exits fullscreen without blending similar mention chips', (tester) async {
+    usePhoneView(tester);
+    mockClipboard(tester);
+    final harness = ChatHarness(session: 'a');
+    await tester.pumpWidget(testApp(const ChatScreen(), overrides: harness.overrides));
+    await pumpFrames(tester);
+    final container = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
+    final image = DraftAttachment.sniff('图片.png', tinyPng);
+    container.read(draftStoreProvider.notifier).save('b', '@lib/b.dart ', [image]);
+    final field = find.byType(TextField);
+    await tester.enterText(field, '@lib/a.dart ');
+    await pumpFrames(tester);
+    await tester.longPress(find.byType(AttachButton));
+    await pumpFrames(tester);
+    expect(tester.widget<TextField>(field).expands, isTrue);
+    final editor = tester.state<EditableTextState>(find.byType(EditableText));
+    container.read(currentSessionProvider.notifier).select('b');
+    await pumpFrames(tester);
+    expect(editor.mounted, isFalse);
+    expect(tester.widget<TextField>(field).expands, isFalse);
+    expect(tester.widget<TextField>(field).controller!.text, '@lib/b.dart ');
+    expect(tester.widget<ComposerTray>(find.byType(ComposerTray)).items, [image]);
+    container.read(currentSessionProvider.notifier).select('a');
+    await pumpFrames(tester);
+    expect(tester.widget<TextField>(field).controller!.text, '@lib/a.dart ');
     expect(find.byType(ComposerTray), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 500));
@@ -126,20 +156,20 @@ void main() {
     await pumpFrames(tester);
     final result = Completer<bool>();
     harness.controllers['a']!.sendResult = result.future;
-    await tester.enterText(find.byType(TextField), 'A 的消息');
+    await tester.enterText(find.byType(TextField), 'A’s message');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await tester.pump();
     final container = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
     container.read(currentSessionProvider.notifier).select('b');
     await tester.pump();
-    await tester.enterText(find.byType(TextField), 'B 的草稿');
+    await tester.enterText(find.byType(TextField), 'B’s draft');
     result.complete(false);
     await tester.pump();
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'B 的草稿');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'B’s draft');
     container.read(currentSessionProvider.notifier).select('a');
     await tester.pump();
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'A 的消息');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'A’s message');
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 500));
   });
@@ -155,9 +185,11 @@ void main() {
     await pumpFrames(tester);
     final voice = tester.widget<Composer>(find.byType(Composer)).voice!;
     await voice.start();
-    bridge.emit(const VoicePartial('听写内容'));
+    bridge.emit(const VoicePartial('Dictated content'));
     await tester.pump();
     expect(voice.active, isTrue);
+    await pumpFrames(tester);
+    expect(find.byType(AttachButton), findsNothing);
     final container = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
     container.read(currentSessionProvider.notifier).select('b');
     await tester.pump();
@@ -175,7 +207,7 @@ void main() {
     await tester.pumpWidget(testApp(const ChatScreen(), overrides: harness.overrides));
     await pumpFrames(tester);
     final container = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
-    await tester.enterText(find.byType(TextField), '你好');
+    await tester.enterText(find.byType(TextField), 'Hello');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await pumpFrames(tester);

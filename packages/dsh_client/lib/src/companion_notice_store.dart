@@ -10,6 +10,7 @@ extension CompanionNoticeStore on CompanionMemoryStore {
     required String appName,
     required String text,
     required int observedAtMs,
+    int? lifetimeStartMs,
     required int expectedControlRevision,
     String? personId,
   }) {
@@ -29,7 +30,9 @@ extension CompanionNoticeStore on CompanionMemoryStore {
     return _transaction(() {
       final at = _checkedNow();
       if (archive['control_revision'] != expectedControlRevision) throw _conflict;
-      if (observedAtMs < 0 || observedAtMs > at || at - observedAtMs >= _noticeLifetimeMs) return null;
+      // Keep the original publication time for attribution and ordering across a phone clock correction.
+      final start = lifetimeStartMs ?? observedAtMs;
+      if (observedAtMs < 0 || start > at || at - start >= _noticeLifetimeMs) return null;
       if (noticeSuppressed(eventId)) return null;
       final existing = _db.select('SELECT card_id FROM memory_notice_sources WHERE event_id=?', [eventId]);
       if (existing.isNotEmpty) return null;
@@ -134,11 +137,11 @@ extension CompanionNoticeStore on CompanionMemoryStore {
     if (personId == null || noticeSuppressed(eventId)) return false;
     final spent = _db.select(
       '''
-      SELECT n.*,COALESCE(s.presented_at_ms,s.reserved_at_ms) AS at
+      SELECT n.*,${CompanionMemoryStore._initiativeSpendAt} AS at
       FROM memory_notice_spends n JOIN memory_initiative_spends s ON s.id=n.spend_id
-      WHERE s.state!='released' AND COALESCE(s.presented_at_ms,s.reserved_at_ms)>?
+      WHERE s.state!='released' AND ${CompanionMemoryStore._initiativeSpendAt}>?2
     ''',
-      [nowMs - 86400000],
+      [nowMs, nowMs - 86400000],
     );
     if (spent.length >= 6) return false;
     return !spent.any((row) => nowMs - (row['at'] as int) < 7200000 && row['person_id'] == personId);
@@ -155,7 +158,7 @@ extension CompanionNoticeStore on CompanionMemoryStore {
     // the complete rebuild and checks every foreign key before committing.
     _db.execute('PRAGMA foreign_keys=OFF');
     try {
-      _transaction(() {
+      _migrateTo(17, () {
         final triggers = [
           for (final row in _db.select(
             "SELECT sql FROM sqlite_master WHERE type='trigger' AND tbl_name='memory_cards'",
@@ -182,16 +185,16 @@ void _noticeIdentity(String value) {
 }
 
 final _noticeSecret = RegExp(
-  r'验证码|校验码|校驗碼|动态码|動態碼|口令|密码|密碼|驗證碼|\bone[- ]time\b|\b(?:otp|passcode|password|verification code)\b',
+  r'verification-code|check-code|check-code|dynamic-code|dynamic-code|passphrase|password|password|verification-code|\bone[- ]time\b|\b(?:otp|passcode|password|verification code)\b',
   caseSensitive: false,
 );
 // A second, deterministic boundary for recognizable sensitive source or output.
 // The prompt also restricts semantic classification to mundane, affirmative topics.
 final _noticeSensitive = RegExp(
-  r'健康|医疗|醫療|医院|醫院|门诊|門診|看病|诊断|診斷|病历|病歷|药物|藥物|用药|用藥|治疗|治療|体检|體檢|血压|血壓|血糖|抑郁|抑鬱|怀孕|懷孕|自杀|自殺|'
-  r'财务|金融|银行|銀行|账单|帳單|余额|餘額|信用卡|还款|還款|贷款|貸款|转账|轉帳|交易|账户|帳戶|投资|投資|工资|工資|薪资|薪資|薪水|'
-  r'政治|选举|選舉|投票|政党|政黨|宗教|信仰|教会|教會|教堂|清真寺|佛教|基督|伊斯兰|'
-  r'性取向|同性恋|同性戀|双性恋|雙性戀|伴侣|伴侶|配偶|夫妻|婚姻|离婚|離婚|丈夫|妻子|老婆|老公|女友|男友|男朋友|女朋友|恋爱|戀愛|分手|约会|'
+  r'health|medical|medical|hospital|hospital|clinic|clinic|see-a-doctor|diagnosis|diagnosis|medical-record|medical-record|medication|medication|medication-use|medication-use|treatment|treatment|physical-exam|physical-exam|blood-pressure|blood-pressure|blood-sugar|depression|depression|pregnancy|pregnancy|suicide|suicide|'
+  r'finance|finance|bank|bank|bill|bill|balance|balance|credit-card|repayment|repayment|loan|loan|transfer|transfer|transaction|account|account|investment|investment|salary|salary|salary|salary|salary|'
+  r'politics|election|election|voting|political party|political party|religion|belief|church|church|cathedral|mosque|Buddhism|Christianity|Islam|'
+  r'sexual-orientation|homosexuality|homosexuality|bisexuality|bisexuality|partner|partner|spouse|married-couple|marriage|divorce|divorce|husband|wife|wife|husband|girlfriend|boyfriend|boyfriend|girlfriend|romance|romance|breakup|date|'
   r'\b(?:medical|health|clinic|doctor|hospital|diagnosis|prescription|therapy|depression|insulin|disease|pregnan\w*|suicid\w*|'
   r'financial|bank|banking|salary|loan|mortgage|credit card|balance|payment|debt|invoice|invest\w*|'
   r'politic\w*|election|ballot|religio\w*|church|mosque|temple|sexual orientation|gay|lesbian|bisexual|'

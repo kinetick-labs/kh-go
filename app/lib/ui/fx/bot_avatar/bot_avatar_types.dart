@@ -32,11 +32,11 @@ enum BotAvatarType {
 /// The author's three states; [idle] is the author's `default` (a reserved word
 /// in Dart), whose own label is "idle".
 ///
-/// 状态映射（接 agent 的真实状态，不要用计时器模拟）：
+/// State mapping (connect to the agent's real state; don't simulate with timers):
 /// - running / streaming / pending / busy → [working]
 /// - idle / ready / online → [idle]
-/// - offline / away / disabled / scheduled → [sleeping]（作者 Pro 版的离线态；
-///   或者 [idle] 加 `paused`，一个不动的机器人）
+/// - offline / away / disabled / scheduled → [sleeping] (the author's Pro edition offline state;
+///   or [idle] plus `paused`, a motionless robot)
 enum BotAvatarState {
   /// Looks from corner to corner, blinks, a jump with a full turn now and then.
   idle,

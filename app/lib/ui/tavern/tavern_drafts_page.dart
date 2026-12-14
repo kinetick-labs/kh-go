@@ -1,6 +1,6 @@
-// 草稿 (STAGE2-IMPLEMENTATION-R3 §6): the drafts kept so far, newest first.
-// From a character's page, its own drafts and 新草稿; from 资源库, all of
-// them and 从文件起稿, which keeps a file as a draft without importing it.
+// Drafts: the drafts kept so far, newest first.
+// From a character's page, its own drafts and New draft; from Library, all of
+// them and Draft from file, which keeps a file as a draft without importing it.
 
 import 'dart:async';
 
@@ -26,7 +26,7 @@ import 'tavern_lorebooks_page.dart' show tavernLorebooksProvider;
 class TavernDraftsPage extends ConsumerStatefulWidget {
   const TavernDraftsPage({super.key, this.characterId});
 
-  /// Only this character's drafts, with 新草稿 for it; null for all of them.
+  /// Only this character's drafts, with New draft for it; null for all of them.
   final String? characterId;
 
   static Route<void> route({String? characterId}) =>
@@ -59,7 +59,7 @@ class _TavernDraftsPageState extends ConsumerState<TavernDraftsPage> {
   }
 
   /// A card or a lorebook file kept as a draft: nothing is imported until
-  /// 另存为新的 in the draft.
+  /// Save as new in the draft.
   Future<void> _fromFile() async {
     final l10n = context.l10n;
     final picked = await pickTavernFiles(context, ref);

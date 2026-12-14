@@ -20,29 +20,81 @@ test('SOURCE_INTEGRATION actual ledger, selected files, one model candidate, one
   assert.deepEqual(s.steps.map(value => value.stepKey), ['selectInputs', 'readInputs', 'model', 'writePage']);
   assert(s.steps.every(value => value.state === 'done'));
   const page = await f.store.artifact(f.body.taskId, s.artifacts[0].artifactId);
-  assert.equal(page.status, 'available'); assert.match(page.content, /周五配镜/);
-  assert.match(page.content, /完整读回 1 份，列出 1 项/);
+  assert.equal(page.status, 'available'); assert.match(page.content, /Friday glasses fitting/);
+  assert.match(page.content, /fully read back 1 copy, listed 1 item/);
   const receipt = s.steps[2].result.completion.usage;
   assert.equal(receipt.output_tokens, 13); assert.equal(receipt.input_uncached, null);
   assert.equal(receipt.start_usage.input_tokens, 17);
-  assert.equal(JSON.stringify(s).includes('随手记录'), false);
+  assert.equal(JSON.stringify(s).includes('Quick note'), false);
   const disk = await readFile(join(f.root, 'storage', 'companion_tasks.json'), 'utf8');
   assert(disk.includes(s.artifacts[0].sha256));
   await unlink(output(f));
   assert.equal((await f.store.artifact(f.body.taskId, s.artifacts[0].artifactId)).status, 'missing');
   assert.equal(f.counters.links, 1); assert.equal(f.counters.modelCalls, 1);
 });
+test('SOURCE_INTEGRATION artifact reads clone only the selected reference from the completed task', async t => {
+  const f = await fixture(t); await launch(f); await until(() => snapshot(f).state === 'done', 'actual artifact');
+  await f.store.stop();
+  const record = f.store.stored(f.body.taskId), artifact = record.artifacts[0];
+  assert.equal(record.notes['1'].inputs.entries[0].text, 'Quick note.\nTODO: glasses fitting on Friday\n');
+  assert.match(record.notes['1'].candidate.content, /Friday glasses fitting/);
+  const stored = JSON.stringify(record);
+  const disk = await readFile(join(f.root, 'storage', 'companion_tasks.json'));
+  const content = await readFile(output(f), 'utf8');
+  const countObjects = root => {
+    const seen = new Set();
+    const visit = value => {
+      if (value === null || typeof value !== 'object' || seen.has(value)) return;
+      seen.add(value);
+      for (const child of Object.values(value)) visit(child);
+    };
+    visit(root); return seen.size;
+  };
+  const artifactObjects = countObjects(artifact);
+  const clone = globalThis.structuredClone, read = f.fs.dshGoReadNotesArtifact;
+  let copiedObjects = 0, copiedPrivateInputs = false, delivered;
+  t.mock.method(globalThis, 'structuredClone', (value, options) => {
+    const result = clone(value, options);
+    copiedObjects += countObjects(value);
+    copiedPrivateInputs ||= value?.notes?.['1']?.inputs !== undefined;
+    return result;
+  });
+  t.mock.method(f.fs, 'dshGoReadNotesArtifact', function (directory, name, selected, signal) {
+    delivered = selected;
+    assert.notEqual(selected, artifact);
+    assert.notEqual(selected.reference, artifact.reference);
+    assert.notEqual(directory, artifact.reference.directory);
+    assert.notEqual(directory.target, artifact.reference.directory.target);
+    assert.equal(directory, selected.reference.directory);
+    assert.equal(name, artifact.relativePath);
+    assert.deepEqual(selected, artifact);
+    return read.call(this, directory, name, selected, signal);
+  });
+  const page = await f.store.artifact(f.body.taskId, artifact.artifactId);
+  assert.deepEqual(page, {v: 1, hostStoreId: f.store.hostStoreId, taskId: f.body.taskId,
+    hostExecutionId: record.hostExecutionId, artifactId: artifact.artifactId, mediaType: artifact.mediaType,
+    content, reason: null, status: 'available'});
+  delivered.reference.directory.target.displayPath = 'changed consumer copy';
+  delivered.reference.directory.identity = 'changed consumer identity';
+  assert.equal(JSON.stringify(f.store.stored(f.body.taskId)), stored);
+  assert.deepEqual(await readFile(join(f.root, 'storage', 'companion_tasks.json')), disk);
+  assert.equal(await readFile(output(f), 'utf8'), content);
+  assert.equal(f.counters.modelCalls, 1); assert.equal(f.counters.links, 1);
+  t.diagnostic(JSON.stringify({recordObjects: countObjects(record), artifactObjects, copiedObjects, copiedPrivateInputs}));
+  assert(copiedObjects <= artifactObjects, 'opening one artifact must not copy the unrelated task object graph');
+  assert.equal(copiedPrivateInputs, false);
+});
 test('SOURCE_INTEGRATION zero confirmed todos still requires a real page and verified artifact', async t => {
   const f = await fixture(t, {proposal: {todos: []}}); await launch(f);
   await until(() => snapshot(f).state === 'done', 'empty valid page');
-  assert.match(await readFile(output(f), 'utf8'), /这些已读笔记中未见明确待办/);
+  assert.match(await readFile(output(f), 'utf8'), /no clear to-dos found in these read notes/);
   assert.equal(snapshot(f).steps.find(s => s.stepKey === 'model').result.completion.itemCount, 0);
 });
 test('SOURCE_INTEGRATION unreadable selected input yields a real partial page with a named gap', async t => {
   const f = await fixture(t); await writeNote(f.root, 'bad.md', Buffer.from([0xff, 0xfe])); await launch(f);
   await until(() => snapshot(f).state === 'partial', 'partial page');
   assert.equal(snapshot(f).artifacts[0].sourceCount, 1);
-  assert.match(await readFile(output(f), 'utf8'), /bad\.md：不是可读的 UTF-8 纯文本/);
+  assert.match(await readFile(output(f), 'utf8'), /bad\.md: not readable UTF-8 plain text/);
   assert.equal(f.counters.modelCalls, 1);
 });
 test('SOURCE_INTEGRATION no matching sources creates no model request or file', async t => {

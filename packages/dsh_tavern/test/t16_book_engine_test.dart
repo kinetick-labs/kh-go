@@ -144,7 +144,7 @@ void main() {
       'extensions': {
         'unknown': {'kept': 1, 'changed': 2},
       },
-      'foreignEntry': ['鲸', null],
+      'foreignEntry': ['whale', null],
     });
     expect(added.hasLorebook, isTrue);
     await changed.timeout(const Duration(seconds: 5));
@@ -161,7 +161,7 @@ void main() {
     expect(edited['id'], id);
     expect(edited['keys'], ['beacon']);
     expect(edited['content'], 'UPDATED');
-    expect(edited['foreignEntry'], ['鲸', null]);
+    expect(edited['foreignEntry'], ['whale', null]);
     expect(_map(edited['extensions'])['unknown'], {'kept': 1, 'changed': 3});
     await h.reopen();
     expect((await _entries(h.engine, character.id)).single, edited);

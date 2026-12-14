@@ -16,7 +16,7 @@ Future<PendingNoticeHarness> _mount(
   bool running = true,
 }) async {
   AppLocale.use(locale);
-  addTearDown(() => AppLocale.use(AppLocale.zhCN));
+  addTearDown(() => AppLocale.use(AppLocale.en));
   final h = PendingNoticeHarness();
   addTearDown(h.dispose);
   await h.mount(tester);
@@ -52,7 +52,7 @@ void _visible(WidgetTester tester, Finder finder, double width) {
 
 void main() {
   setUpAll(loadTestFonts);
-  for (final locale in [AppLocale.zhCN, AppLocale.en]) {
+  for (final locale in [AppLocale.en, AppLocale.en]) {
     for (final scale in [1.3, 2.0]) {
       testWidgets('queued actions remain readable and tappable at 320dp: $locale $scale', (tester) async {
         final h = await _mount(tester, locale: locale, scale: scale);

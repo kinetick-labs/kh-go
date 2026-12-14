@@ -1,0 +1,24 @@
+{
+  "name": "dsh-go-skills-manager",
+  "version": "1.0.8",
+  "title": {
+    "zh": "Skills manager",
+    "en": "Skills manager"
+  },
+  "summary": {
+    "zh": "Manage dsh-go skills: panel toggles, pin by workspace, install, update, and doctor",
+    "en": "Manage dsh-go skills: panel toggles, per-workspace pinning, install, update and doctor"
+  },
+  "category": "tools",
+  "tags": [
+    "android",
+    "dev"
+  ],
+  "keywords": [
+    "skills management",
+    "skills",
+    "workspace"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/xiroic-x/dsh-go-skills-manager"
+}

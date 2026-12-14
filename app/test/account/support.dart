@@ -38,7 +38,7 @@ SignInAttempt attempt(SignInPhase phase, {String id = 'att-1', String? url, Sign
   errorCode: error,
 );
 
-const sampleProfile = AccountProfile(id: 'u-1001', name: '雾蓝', contact: '138****5678');
+const sampleProfile = AccountProfile(id: 'u-1001', name: 'Mist Blue', contact: '138****5678');
 
 const sampleBalance = AccountBalance(
   recharge: [AccountWallet(currency: 'CNY', balance: '128.4567')],
@@ -188,10 +188,13 @@ class NoConnection extends LocalConnectionController {
 
 class FakeOnboardingPrefs extends OnboardingPrefsController {
   @override
-  OnboardingPrefs build() => const OnboardingPrefs(loaded: true, welcomeSeen: true);
+  OnboardingPrefs build() => const OnboardingPrefs(loaded: true, welcomeSeen: true, officialChannelsSeen: true);
 
   @override
   Future<void> markWelcomeSeen() async => state = state.copyWith(welcomeSeen: true);
+
+  @override
+  Future<void> markOfficialChannelsSeen() async => state = state.copyWith(officialChannelsSeen: true);
 
   @override
   Future<void> setKeySkipped(bool skipped) async => state = state.copyWith(keySkipped: skipped);

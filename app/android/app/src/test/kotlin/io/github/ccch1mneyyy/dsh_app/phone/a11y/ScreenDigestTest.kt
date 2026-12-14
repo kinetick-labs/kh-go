@@ -1,7 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
-
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+package io.github.ccch1mneAyA2ottomandidate listidate list22pANearby resultsby resultseadable elementsnumbering unchanged summaryte itemnge summary: the other 6 items are the same as s7, numbering unchanged)summary: the other 3 items are the same as s7, numbering unchanged)g unchanged)yinal goaled itemsed itemsChange summary: the other 5 items are the same as s7, numbering unchanged)ginal goalname Aginal goalname AtompmExampleampleampleampleNew goalname A goalname B name Bpleddlerg.jNew name BpleiExampleBottomin to bottomto topmpleopist [rby resultsuped itemsificationspandidate listfication settingstings itemslertMiddleBottomlsBottommpList [oUpdate itemunit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 

@@ -1,8 +1,7 @@
-package io.github.ccch1mneyyy.dsh_app.pet
+package io.github.ccchOne two three four…fixingersations doneicate login submissions · Donep.pet
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
+imOne two three four five sixrg.junit.Assert.assSomething went wrongething went wrongething went wrongEquals
+3 conversations donelicate login submissions · Doneit.AssertFix loginertFix duplicate login submissionsport org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -46,6 +45,11 @@ class PetPushTest {
     @Test fun applicationReduceMotionIsOptionalAndExplicit() {
         assertFalse(PetPush.fromMap(emptyMap<String, Any>(), now).reduceMotion)
         assertTrue(PetPush.fromMap(mapOf("reduceMotion" to true), now).reduceMotion)
+        // Older senders say nothing of fading or the app's sound and touch: as before, on.
+        val old = PetPush.fromMap(emptyMap<String, Any>(), now)
+        assertTrue(old.fade && old.alertSound && old.alertHaptics)
+        val off = PetPush.fromMap(mapOf("fade" to false, "alertSound" to false, "alertHaptics" to false), now)
+        assertFalse(off.fade || off.alertSound || off.alertHaptics)
         assertFalse(PetPush.fromMap(mapOf("reduceMotion" to "true"), now).reduceMotion)
         assertFalse(PetPush.fromMap(mapOf("reduceMotion" to false), now).reduceMotion)
     }

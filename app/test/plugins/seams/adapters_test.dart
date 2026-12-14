@@ -51,12 +51,12 @@ void main() {
       expect(SchemaConfigAdapter.namespacesFor(page, _info(['pet', 'pet-voice'])), ['pet', 'pet-voice']);
     });
 
-    testWidgets('as a row: one 「设置」 row for a single namespace; the form waits for the settings', (tester) async {
+    testWidgets('as a row: one "Settings"  row for a single namespace; the form waits for the settings', (tester) async {
       final bundle = PluginBundle.fromJson({
         'name': 'dsh-pet',
         'installed': true,
         'enabled': true,
-        'meta': {'title': '桌宠'},
+        'meta': {'title': 'Desktop pet'},
         'rows': [
           {'rowId': 'pet', 'moduleName': 'dsh-pet'},
         ],
@@ -95,10 +95,10 @@ void main() {
       );
       await pump(SeatPlacement.row);
       await tester.pump();
-      expect(find.text('设置'), findsOneWidget);
+      expect(find.text('Settings'), findsOneWidget);
       await pump(SeatPlacement.page);
       await tester.pump();
-      expect(find.text('设置'), findsNothing);
+      expect(find.text('Settings'), findsNothing);
       expect(tester.getSize(find.byType(SchemaConfigSeat)), Size.zero);
     });
   });
@@ -109,7 +109,7 @@ void main() {
       'pluginId': 'weather',
       'agentId': 'session-1',
       'packages': [
-        {'packageId': 'weather@2', 'name': '天气', 'purpose': '看天气', 'hasClientHalf': true},
+        {'packageId': 'weather@2', 'name': 'Weather', 'purpose': 'Check weather', 'hasClientHalf': true},
       ],
     })!;
 
@@ -127,6 +127,26 @@ void main() {
       expect(m('weather@2', 'x'), isTrue);
       expect(m('x', 'weather@2'), isTrue);
       expect(m('x', 'y'), isFalse);
+    });
+
+    test('matches rc.1 Cordis slots only by the complete owner and package key', () {
+      final dynamicPlugin = CordisPlugin.fromJson({
+        'pluginId': 'weather-1',
+        'agentId': 's1',
+        'packages': [
+          {'packageId': 'pkg-1', 'name': 'Weather card', 'hasClientHalf': true},
+          {'packageId': 'pkg-2', 'name': 'Weather card', 'hasClientHalf': true},
+        ],
+      })!;
+      bool matches(String package, String cell) =>
+          CordisAdapter.matches(dynamicPlugin, SlotOccupant(slot: Slots.cordisView, package: package, cell: cell));
+
+      expect(matches('dyn/weather-1', 'weather-1.pkg-1'), isTrue);
+      expect(matches('dyn/weather-1', 'weather-1.pkg-2'), isTrue);
+      expect(matches('dyn/weather-10', 'weather-1.pkg-1'), isFalse);
+      expect(matches('dyn/weather-1', 'weather-10.pkg-1'), isFalse);
+      expect(matches('dyn/weather-1', 'weather-1.pkg-3'), isFalse);
+      expect(matches('dyn/weather-1', 'weather-1.pkg-10'), isFalse);
     });
 
     testWidgets('draws the matching Cordis row, nothing otherwise', (tester) async {
@@ -148,12 +168,12 @@ void main() {
       );
       await pump('weather@2');
       await tester.pump();
-      expect(find.text('天气'), findsOneWidget);
-      expect(find.text('看天气'), findsOneWidget);
-      expect(find.text('未运行'), findsOneWidget);
+      expect(find.text('Weather'), findsOneWidget);
+      expect(find.text('Check weather'), findsOneWidget);
+      expect(find.text('Not running'), findsOneWidget);
       await pump('someone-else');
       await tester.pump();
-      expect(find.text('天气'), findsNothing);
+      expect(find.text('Weather'), findsNothing);
     });
   });
 

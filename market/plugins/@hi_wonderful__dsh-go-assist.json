@@ -1,0 +1,25 @@
+{
+  "name": "@hi_wonderful/dsh-go-assist",
+  "version": "1.0.0",
+  "title": {
+    "zh": "Voice assistant bridge",
+    "en": "Voice assistant bridge"
+  },
+  "summary": {
+    "zh": "Hosts offline speech recognition and local small-model routing inside the engine: voice tasks ask the local 0.6B first, and if it can't answer, hand off to KH Go for a round",
+    "en": "Hosts offline ASR and a local small-model router inside the engine: voice tasks are answered locally first, then handed to KH Go"
+  },
+  "category": "media",
+  "tags": [
+    "voice",
+    "provider",
+    "android"
+  ],
+  "keywords": [
+    "speech recognition",
+    "ASR",
+    "offline voice",
+    "local model"
+  ],
+  "screenshots": []
+}

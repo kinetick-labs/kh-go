@@ -20,12 +20,12 @@ export async function admitGeneration(request, context) {
     }
     const hold = budget.unknownHoldMicros;
     const reason = [
-      request.model.kind === 'video' ? '生成视频会产生服务费用。' : '生成或编辑图片会产生服务费用。',
-      `服务 ${request.service.id}；目标 ${request.service.baseUrl}；模型 ${request.model.label}（${request.model.id}）。`,
-      `尚无覆盖本次输入的可靠价格；本地预留 ¥${hold / 1_000_000}，每日预算 ¥${state.dailyLimitMicros / 1_000_000}。`,
-      '预留不是报价或供应商扣费上限，实际费用以服务账单为准；提交后失败或停止等待也保留预留。',
-      request.model.kind === 'video' ? '仅排队阶段可能取消；开始生成后服务端可能继续并收费。' : '',
-      request.refs?.length ? '将发送以下工作区文件（本次已读取的内容，文件更改后拒绝提交）：\n' + request.refs.join('\n') : '',
+      request.model.kind === 'video' ? 'Generating video incurs service fees.' : 'Generating or editing images incurs service fees.',
+      `Service ${request.service.id}; target ${request.service.baseUrl}; model ${request.model.label} (${request.model.id}).`,
+      `No reliable price covering this input is available yet; local hold ¥${hold / 1_000_000}; daily budget ¥${state.dailyLimitMicros / 1_000_000}.`,
+      'A reservation is not a quote or a provider charge cap; actual costs are based on the service bill. The reservation remains even if the submission fails or you stop waiting.',
+      request.model.kind === 'video' ? 'Cancellation is only possible while queued; after generation starts, the server may continue and charge.' : '',
+      request.refs?.length ? 'The following workspace files will be sent (content read this time; submission is refused if the files change):\n' + request.refs.join('\n') : '',
     ].filter(Boolean).join('\n');
     if (!approve || await approve(reason) !== 'allowed-once') fail('approval_required');
     checkAbort(signal);
@@ -60,9 +60,10 @@ export async function admitGeneration(request, context) {
     };
   } catch (error) { throw budgetFailure(error); }
 }
-function budgetFailure(error) {
+export function budgetFailure(error) {
   if (!(error instanceof BudgetError)) return error;
   if (error.code === 'budget_exceeded') { try { fail('budget_exceeded'); } catch (safe) { return safe; } }
+  if (error.code === 'durability_unavailable') { try { fail('storage'); } catch (safe) { return safe; } }
   try { fail('budget'); } catch (safe) { return safe; }
 }
 
@@ -71,7 +72,8 @@ function budgetFailure(error) {
 export async function recoverAdmission(rid, context) {
   if (!/^m_[a-f0-9-]{36}$/.test(rid)) fail('invalid_request');
   const ledger = createBudgetLedger(join(context.hostStateDir, 'budget'));
-  const state = await ledger.snapshot({ signal: context.signal });
+  const state = await ledger.snapshot({ signal: context.signal })
+    .catch(error => { checkAbort(context.signal); throw budgetFailure(error); });
   const record = state.requests.find(row => row.rid === rid);
   if (!record || record.request.sessionId !== context.sessionId || !record.payload) fail('permission');
   if (!['submitted', 'settled'].includes(record.state) || !record.providerTaskId) fail('recovery_unavailable');
@@ -93,7 +95,7 @@ export async function recoverAdmission(rid, context) {
         const rel = relative(policy.cwd, item.path);
         if (!isAbsolute(item.path) || isAbsolute(rel) || rel === '..' || rel.startsWith('..' + sep) || await realpath(item.path) !== item.path) fail('permission');
       }
-      completed = { meta: index.media, text: '已恢复此前保存的媒体：\n' + index.media.items.map(item => item.path).join('\n') };
+      completed = { meta: index.media, text: 'Restored previously saved media:\n' + index.media.items.map(item => item.path).join('\n') };
     } catch (error) {
       if (error?.code !== 'ENOENT') throw error;
       if (handle) fail('storage');
@@ -101,6 +103,12 @@ export async function recoverAdmission(rid, context) {
     finally { await handle?.close(); }
   }
   return { completed, request: record.payload, keyRef: record.request.keyRef, providerTaskId: record.providerTaskId,
-    admission: { rid, outputDate: record.outputDate, async settle() { await ledger.settle(rid, record.identity, { chargeMicros: record.estimateMicros, basis: 'estimate' }); }, async releaseUnsent() {} },
+    admission: { rid, outputDate: record.outputDate,
+      async settle() {
+        try { await ledger.settle(rid, record.identity, { chargeMicros: record.estimateMicros, basis: 'estimate' }); }
+        catch (error) { throw budgetFailure(error); }
+      },
+      async releaseUnsent() {},
+    },
   };
 }

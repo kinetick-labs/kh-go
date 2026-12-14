@@ -32,7 +32,7 @@ function freeze(value) {
 }
 
 function invalid() {
-  throw new Error('图像服务配置无效，请检查服务、模型和凭据引用。');
+  throw new Error('"Invalid image service configuration; please check the service, model, and credential reference."');
 }
 
 // Reuse the message formatter so catalog values cannot advertise parameters
@@ -40,7 +40,7 @@ function invalid() {
 // validating a video row here does not enable a video provider or tool.
 export function validateCatalogHeaderModel(model) {
   try {
-    const value = { kind: model.kind, prompt: '目录校验', model: { label: model.label } };
+    const value = { kind: model.kind, prompt: '"Directory validation"', model: { label: model.label } };
     // Check the label without a marker as well: a marker must not hide a label
     // that the grammar classifies as an aspect, count, duration or resolution.
     formatGenerationMessage(value);
@@ -192,27 +192,27 @@ export function validateServices(services) {
 
 const Service = z.object({
   id: z.string().pattern(/^[a-z][a-z0-9_]{0,31}$/).required()
-    .description('服务 ID（唯一小写标识；图片与视频各建一个）'),
-  label: z.string().max(80).default('').description('显示名称'),
-  enabled: z.boolean().default(false).description('启用'),
-  provider: z.string().max(80).default('openai').description('服务商（如 ark、aliyun、openai）'),
+    .description('"Service ID (unique lowercase identifier; create one each for images and videos)"'),
+  label: z.string().max(80).default('').description('"Display name"'),
+  enabled: z.boolean().default(false).description('"Enable"'),
+  provider: z.string().max(80).default('openai').description('"Provider (e.g. ark, aliyun, openai)"'),
   baseUrl: z.string().max(2048).default('https://api.openai.com/v1')
-    .description('服务地址（HTTPS API 根路径，由服务商预设带入）'),
+    .description('"Service URL (HTTPS API root path, supplied by provider preset)"'),
   profile: z.union(PROFILES)
-    .default('openai-gpt-image').description('请求协议（由服务商预设决定）'),
+    .default('openai-gpt-image').description('"Request protocol (determined by provider preset)"'),
   responseFormat: z.union(['', 'url', 'b64_json']).default('')
-    .description('兼容接口返回格式（仅 OpenAI 兼容服务需要；其他协议留空）'),
+    .description('"Compatible API response format (only needed for OpenAI-compatible services; leave blank for other protocols)"'),
   models: z.string().max(2048).default('gpt-image-2.5-flare')
-    .description('允许的模型 ID（英文逗号分隔，来自已安装目录）'),
+    .description('"Allowed model IDs (comma-separated, from installed catalog)"'),
   keyRef: z.string().pattern(/^[A-Za-z_][A-Za-z0-9_]{0,127}$/).required()
-    .description('凭据名（任意已配置的凭据，如 DSH_MEDIA_ARK_API_KEY；旧版固定槽仍可用）'),
+    .description('"Credential name (any configured credential, such as DSH_MEDIA_ARK_API_KEY; legacy fixed slot still works)"'),
 });
 
 // Exact-empty validation with a fixed error avoids Schemastery's const "got"
 // diagnostic echoing a misplaced secret. Keep a transform leaf: f87 treats
 // intersect nodes as groups before checking their secret role.
 const SecretSentinel = z.transform(z.any(), value => {
-  if (value !== '') throw new Error('密钥只能通过凭据服务写入。');
+  if (value !== '') throw new Error('"Secrets can only be written through the credential service."');
   return '';
 }, true).default('').role('secret');
 
@@ -220,8 +220,8 @@ function credentialSlot(ref, number) {
   return z.object({
     credentialRef: z.const(ref).default(ref).role('credential-ref'),
     apiKey: SecretSentinel
-      .description('写入密钥：' + ref),
-  }).description('凭据槽 ' + number + '：' + ref);
+      .description('"Write secret:"' + ref),
+  }).description('"Credential slot"' + number + '":"' + ref);
 }
 
 const Credentials = z.object(Object.fromEntries(
@@ -230,43 +230,43 @@ const Credentials = z.object(Object.fromEntries(
 
 export const Config = z.object({
   // Deployment-only. It is intentionally not volatile or editable via settings.
-  dshHome: z.string().description('DSH 数据根（仅主机部署配置）'),
+  dshHome: z.string().description('"KH Go data root (host deployment config only)"'),
   services: z.transform(z.array(Service).max(8), validateServices, true)
     .default([]).volatile()
     .extra('extra', { [CATALOG_META_KEY]: CATALOG })
-    .description('服务（图片或视频各建一个，可共用同一凭据）'),
+    .description('"Services (create one each for image and video; can share the same credential)"'),
   credentials: Credentials.volatile()
-    .description('旧版固定密钥槽，仅为兼容保留；新版 App 会按服务自动创建凭据，不需要在这里重复填'),
+    .description('"Legacy fixed secret slot, kept only for compatibility; the new App creates credentials automatically per service, no need to fill it in again here"'),
   defaults: z.object({
     serviceId: z.string().max(32).default('')
-      .description('默认服务 ID（旧版通用设置；新版按图片/视频分别设置）'),
+      .description('"Default service ID (legacy general setting; new version sets separately for image/video)"'),
     modelId: z.string().max(160).default('')
-      .description('默认模型 ID（旧版通用设置）'),
+      .description('"Default model ID (legacy general setting)"'),
     imageServiceId: z.string().max(32).default('')
-      .description('图片默认服务 ID（留空使用首个可用图片服务）'),
+      .description('"Default image service ID (leave blank to use the first available image service)"'),
     imageModelId: z.string().max(160).default('')
-      .description('图片默认模型 ID（留空使用所选服务首项）'),
+      .description('"Default image model ID (leave blank to use the first item of the selected service)"'),
     videoServiceId: z.string().max(32).default('')
-      .description('视频默认服务 ID（留空使用首个可用视频服务）'),
+      .description('"Default video service ID (leave blank to use the first available video service)"'),
     videoModelId: z.string().max(160).default('')
-      .description('视频默认模型 ID（留空使用所选服务首项）'),
-  }).volatile().description('默认值（图片与视频可分别设置）'),
+      .description('"Default video model ID (leave blank to use the first item of the selected service)"'),
+  }).volatile().description('"Defaults (image and video can be set separately)"'),
   budget: z.object({
-    dailyCny: z.string().default('20').description('每日本地预算（人民币，上海日期）'),
-    unknownPriceHoldCny: z.string().default('20').description('无可靠价格时每次预留金额；逐次确认，非供应商收费上限'),
-  }).volatile().description('费用保护'),
+    dailyCny: z.string().default('20').description('"Daily local budget (CNY, Shanghai date)"'),
+    unknownPriceHoldCny: z.string().default('20').description('"Amount reserved per request when no reliable price is available; confirmed per request, not a provider billing cap"'),
+  }).volatile().description('"Cost protection"'),
   limits: z.object({
     maxVideoBytes: z.number().step(1).min(1).max(HARD_LIMITS.maxVideoBytes)
-      .default(HARD_LIMITS.maxVideoBytes).description('视频原件字节上限'),
+      .default(HARD_LIMITS.maxVideoBytes).description('"Video original file byte limit"'),
     maxImages: z.number().step(1).min(1).max(HARD_LIMITS.maxImages)
-      .default(HARD_LIMITS.maxImages).description('单次图片张数上限'),
+      .default(HARD_LIMITS.maxImages).description('"Max images per request"'),
     maxImageBytes: z.number().step(1).min(1).max(HARD_LIMITS.maxImageBytes)
-      .default(HARD_LIMITS.maxImageBytes).description('单张原件字节上限'),
+      .default(HARD_LIMITS.maxImageBytes).description('"Max bytes per original file"'),
     maxResponseBytes: z.number().step(1).min(1).max(HARD_LIMITS.maxResponseBytes)
-      .default(HARD_LIMITS.maxResponseBytes).description('服务响应字节上限'),
+      .default(HARD_LIMITS.maxResponseBytes).description('"Service response byte limit"'),
     maxTotalImageBytes: z.number().step(1).min(1).max(HARD_LIMITS.maxTotalImageBytes)
-      .default(HARD_LIMITS.maxTotalImageBytes).description('单次原件总字节上限'),
-  }).volatile().description('请求与存储上限（不含每日费用预算）'),
+      .default(HARD_LIMITS.maxTotalImageBytes).description('"Max total original bytes per request"'),
+  }).volatile().description('"Request and storage limits (excluding daily cost budget)"'),
 });
 
 function current(ref) {

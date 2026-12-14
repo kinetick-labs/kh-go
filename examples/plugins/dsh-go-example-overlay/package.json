@@ -2,7 +2,7 @@
   "name": "dsh-go-example-overlay",
   "version": "0.1.0",
   "private": true,
-  "description": "DSH web seam example: a draggable overlay and three single-package page entries.",
+  "description": "KH Go web seam example: a draggable overlay and three single-package page entries.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -14,7 +14,7 @@
     "lib",
     "cordis.patch.yml",
     "README.md",
-    "README.en.md",
+    "README.md",
     "LICENSE"
   ],
   "scripts": {
@@ -22,9 +22,9 @@
     "check": "node --check lib/index.js && node --check lib/client.js"
   },
   "engines": {
-    "dsh": ">=0.2.2-rc.1 <0.3.0-0"
+    "dsh": ">=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"
   },
-  "author": "DSH-TUI (ccch1mneyyy)",
+  "author": "KH Go-TUI (ccch1mneyyy)",
   "license": "MIT",
   "dsh": {
     "bundle": {

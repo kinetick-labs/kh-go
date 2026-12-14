@@ -1,6 +1,6 @@
 // What the draft pages count on from the real engine: applying a draft, the
-// newest version being the current one (历史版本 restores against it), and
-// 按现在的版本继续 carrying the changes not applied yet.
+// newest version being the current one (Version history restores against it), and
+// Continue with current version carrying the changes not applied yet.
 
 import 'dart:io';
 
@@ -31,7 +31,7 @@ void main() {
     final draft = await tavern.editAuthoringDraft(
       created.id,
       draftRevision: created.draftRevision,
-      changes: [set('greeting', '/data/first_mes', '你又来了。'), set('scene', '/data/scenario', '雨夜')],
+      changes: [set('greeting', '/data/first_mes', 'You are here again.'), set('scene', '/data/scenario', 'Rainy night')],
     );
     final receipt = await tavern.applyAuthoringChanges(
       draft.id,
@@ -42,10 +42,10 @@ void main() {
       operationId: 'op-1',
     );
     expect(receipt.committed, isTrue);
-    expect((await tavern.characterFields(card.id))!['first_mes'], '你又来了。');
+    expect((await tavern.characterFields(card.id))!['first_mes'], 'You are here again.');
 
     // An ordinary edit is a version too; the newest is what restore expects.
-    await tavern.updateCharacterFields(card.id, {'personality': '慢'});
+    await tavern.updateCharacterFields(card.id, {'personality': 'Slow'});
     final versions = await tavern.listAuthoringRevisions(resource);
     final current = (await tavern.createAuthoringDraft([target])).sources.single.authorityRevision!;
     expect(TavernAuthorityRevision(domainId: versions.first.domainId, revision: versions.first.revision), current);
@@ -78,7 +78,7 @@ void main() {
     );
     expect(second.committed, isTrue);
     final fields = (await tavern.characterFields(card.id))!;
-    expect(fields['scenario'], '雨夜');
-    expect(fields['personality'], '慢');
+    expect(fields['scenario'], 'Rainy night');
+    expect(fields['personality'], 'Slow');
   });
 }

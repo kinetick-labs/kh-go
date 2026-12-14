@@ -1,0 +1,22 @@
+{
+  "name": "local-round-compaction",
+  "version": "1.0.0",
+  "title": {
+    "zh": "Round compaction",
+    "en": "Round compaction"
+  },
+  "summary": {
+    "zh": "After 80 model replies in each session, automatically invokes the existing context compaction engine to help accommodate upstream limits on some API gateways.",
+    "en": "Automatically invokes the existing context compaction engine after 80 model replies in each session to help accommodate upstream context limits on some API gateways."
+  },
+  "category": "memory",
+  "tags": [
+    "context"
+  ],
+  "keywords": [
+    "round compaction",
+    "automatic compaction",
+    "API gateway"
+  ],
+  "screenshots": []
+}

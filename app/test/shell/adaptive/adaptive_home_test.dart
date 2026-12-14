@@ -1,5 +1,5 @@
 // The home screen on a tablet (1280 × 800) and an open foldable (720 × 900):
-// the rail, the sidebar, 对话详情 as a column and as a sheet, measured
+// the rail, the sidebar, Chat details as a column and as a sheet, measured
 // against the chat header and the composer; the keys that fold the panel
 // sharing one spot; insets; and goldens in light and dark. Regenerate with
 //
@@ -50,7 +50,7 @@ Future<void> _openSheet(WidgetTester tester, {bool full = false}) async {
   SessionDetailPage.open(tester.element(find.byType(ChatScreen)), 's1');
   await pumpFrames(tester, 8);
   if (full) {
-    await tester.tap(find.bySemanticsLabel('展开'));
+    await tester.tap(find.bySemanticsLabel('Expand'));
     await pumpFrames(tester, 8);
   }
 }
@@ -63,7 +63,7 @@ void main() {
   });
   tearDown(thawClocks);
 
-  group('1280 × 800, 对话详情 beside the chat', () {
+  group('1280 × 800, Chat details beside the chat', () {
     testWidgets('rail keys on the header line and the composer line', (tester) async {
       await _pumpHome(tester);
       expect(tester.takeException(), isNull);
@@ -100,7 +100,7 @@ void main() {
       expect(1280 - collapse.right, _near(12));
       expect(collapse.center.dy, _near(pill.center.dy));
       // The label starts where the figures under it do.
-      final label = tester.getRect(find.text('对话详情'));
+      final label = tester.getRect(find.text('Chat details'));
       expect(label.left, _near(896 + 24));
       expect(label.center.dy, _near(collapse.center.dy));
       final segments = tester.getRect(find.byType(GlassSegments));
@@ -147,7 +147,7 @@ void main() {
       SessionDetailPage.open(context, 's1', tab: SessionTab.progress);
       await pumpFrames(tester, 8);
       final tabs = tester.widget<GlassSegments>(find.byType(GlassSegments));
-      expect(tabs.labels[tabs.controller.index], '进度');
+      expect(tabs.labels[tabs.controller.index], 'Progress');
     });
 
     testWidgets('swiping the panel turns its tabs, never pulls the drawer', (tester) async {
@@ -156,10 +156,10 @@ void main() {
       await tester.fling(view, const Offset(-300, 0), 1200);
       await pumpFrames(tester, 8);
       GlassSegments tabs() => tester.widget<GlassSegments>(find.byType(GlassSegments));
-      expect(tabs().labels[tabs().controller.index], '改动');
+      expect(tabs().labels[tabs().controller.index], 'Changes');
       await tester.fling(view, const Offset(300, 0), 1200);
       await pumpFrames(tester, 8);
-      expect(tabs().labels[tabs().controller.index], '轨迹');
+      expect(tabs().labels[tabs().controller.index], 'Track');
       expect(find.byType(SessionsDrawer), findsNothing);
     });
 
@@ -202,12 +202,12 @@ void main() {
       await _openSheet(tester);
       final sheet = _key(tester, 'detail-sheet');
       expect(sheet, const Rect.fromLTWH(0, 450, 720, 450));
-      final title = tester.getRect(find.text('对话详情'));
+      final title = tester.getRect(find.text('Chat details'));
       expect(title.left - sheet.left, _near(20));
       final segments = tester.getRect(find.byType(GlassSegments));
       expect(segments.left - sheet.left, _near(20));
       expect(sheet.right - segments.right, _near(20));
-      await tester.tap(find.bySemanticsLabel('展开'));
+      await tester.tap(find.bySemanticsLabel('Expand'));
       await pumpFrames(tester, 8);
       expect(_key(tester, 'detail-sheet').top, _near(statusBar + 12));
       semantics.dispose();
@@ -222,7 +222,7 @@ void main() {
       await pumpFrames(tester, 8);
       expect(find.byType(DetailSheetScope), findsNothing);
       final tabs = tester.widget<GlassSegments>(find.byType(GlassSegments));
-      expect(tabs.labels[tabs.controller.index], '改动');
+      expect(tabs.labels[tabs.controller.index], 'Changes');
       expect(tester.getRect(find.byType(SessionDetailPage)).right, _near(1280));
     });
   });

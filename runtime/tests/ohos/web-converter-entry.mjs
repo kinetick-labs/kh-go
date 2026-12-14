@@ -8,6 +8,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
+import { installMemorySessions } from './session-fixture.mjs';
 
 const prefix=resolve(process.env.DSH_PREFIX),out=resolve(process.env.OHOS_WEB_CONVERTER_OUT);
 const mode=process.env.OHOS_WEB_CONVERTER_MODE??'cold';
@@ -36,20 +37,21 @@ const observed=()=>({loaded:state.loads.length,constructs:state.constructs,conve
 const checkpoint=phase=>{state.phase=phase;report.checkpoints.push({phase,...observed()});};
 const load=name=>import(pathToFileURL(require.resolve('@deepseek-ai/'+name)));
 const fixtures={
- text:{type:'text/plain',body:'Plain 中文🙂 <b>literal</b>.'},
+ text:{type:'text/plain',body:'Plain Chinese🙂 <b>literal</b>.'},
  deep:{type:'text/html',body:'<div>'.repeat(513)+'secret<script>never expose</script>'+'</div>'.repeat(513)},
- first:{type:'text/html',body:'<h1>标题🙂</h1><p>Visible <strong>bold</strong> <del>old</del> <a href="https://example.test/a">link</a>.</p><script>SECRET_SCRIPT</script><span hidden>SECRET_HIDDEN</span><p style="display:none !important">SECRET_STYLE</p><pre><code>line1\nline2</code></pre>'},
- table:{type:'text/html',body:'<table><thead><tr><th align="left">A|B</th><th style="text-align:right">C</th></tr></thead><tbody><tr><td rowspan="999999">一<br>二</td><td colspan="999999"><del>x</del></td></tr></tbody></table>'},
- malformed:{type:'text/html',body:'<ul><li>one<li>two</ul><p><em>open &amp; 中文🙂'},
+ first:{type:'text/html',body:'<h1>Title🙂</h1><p>Visible <strong>bold</strong> <del>old</del> <a href="https://example.test/a">link</a>.</p><script>SECRET_SCRIPT</script><span hidden>SECRET_HIDDEN</span><p style="display:none!important">SECRET_STYLE</p><pre><code>line1\nline2</code></pre>'},
+ table:{type:'text/html',body:'<table><thead><tr><th align="left">A|B</th><th style="text-align:right">C</th></tr></thead><tbody><tr><td rowspan="999999">One<br>Two</td><td colspan="999999"><del>x</del></td></tr></tbody></table>'},
+ malformed:{type:'text/html',body:'<ul><li>one<li>two</ul><p><em>open &amp; Chinese🙂'},
  empty:{type:'text/html',body:''},
  unicode:{type:'text/html',body:'<p>'+'a'.repeat(4090)+'🙂tail</p>'},
 };
 let ctx,plugin,server,origin,failure;
 const requests=[];report.publicCallTimings=[];let activeRequests=0,maxInFlight=0;
 try {
- assert.equal(process.version,'v24.22.1');
+ const composition=JSON.parse(await readFile(new URL('../../ohos/package/composition.json',import.meta.url),'utf8'));
+ assert.equal(process.version,'v'+composition.nodeVersion);
  const began=performance.now();
- const [{Context},{SystemPrompt},{ToolRuntime},native,{WebRuntime},provider,tool]=await Promise.all(['cordis','dsh-system-prompt','dsh-tools','dsh-tool-executor-native','dsh-web','dsh-web-fetch-http','dsh-tool-web'].map(load));
+ const [{Context},{SystemPrompt},{SessionProjectionRegistry},{ToolRuntime},native,{WebRuntime},provider,tool]=await Promise.all(['cordis','dsh-system-prompt','dsh-session-projection','dsh-tools','dsh-tool-registry-native','dsh-web','dsh-web-fetch-http','dsh-tool-web'].map(load));
  report.importMs=performance.now()-began;checkpoint('after-import');
  server=http.createServer((req,res)=>{
   const name=new URL(req.url,'http://fixture.invalid').pathname.slice(1),f=fixtures[name];
@@ -60,15 +62,16 @@ try {
   if(name==='first'||name==='table')setTimeout(send,10);else send();
  });await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));origin=`http://127.0.0.1:${server.address().port}`;
  const canonical=value=>JSON.parse(JSON.stringify(value).replaceAll(origin,'http://fixture.invalid'));
- ctx=new Context();await ctx.plugin(SystemPrompt,{});await ctx.plugin(ToolRuntime,{});await ctx.plugin(native);await ctx.plugin(WebRuntime,{});await ctx.plugin(provider,{maxBodyChars:10000});
+ ctx=new Context();await installMemorySessions(ctx,load);await ctx.plugin(SessionProjectionRegistry);await ctx.plugin(SystemPrompt,{});await ctx.plugin(ToolRuntime,{});await ctx.plugin(native);await ctx.plugin(WebRuntime,{});await ctx.plugin(provider,{maxBodyChars:10000});
+ for(const name of ['dsh-agent','dsh-llm','dsh-session-checkpoint-policy','dsh-agent-loop']){const module=await load(name);await ctx.plugin(module.default??module,{});}
  plugin=await ctx.plugin(tool,{fetchMaxOutputChars:4096});
+ const {agent}=await ctx.agents.create({sessionId:'web-converter-fixture'});
  for(const name of ['web_search','web_fetch']){const t=ctx.tools.get(name);assert(t,name);report[name]={name:t.name,description:t.description,parameters:t.parameters,timeoutMs:t.timeoutMs};}
  checkpoint('after-registration');
  async function execute(name){
   const began=performance.now();
   const signal=new AbortController().signal;
-  const toolSet=await ctx.tools.resolve({agent:undefined,modelSelection:{provider:'local-fixture',model:'fixture'},signal});
-  try {const batch=await ctx.tools.execute({calls:[{id:'fetch-'+name,name:'web_fetch',arguments:JSON.stringify({url:origin+'/'+name})}],toolSet,signal});const result=batch.results[0].result;assert.equal(result.isError,false,JSON.stringify(result));return canonical(result);}finally{toolSet.dispose();report.publicCallTimings.push({name,durationMs:performance.now()-began});}
+  try {const batch=await ctx.tools.execute({agent,calls:[{id:'fetch-'+name,name:'web_fetch',arguments:JSON.stringify({url:origin+'/'+name})}],signal});const result=batch.results[0].result;assert.equal(result.isError,false,JSON.stringify(result));return canonical(result);}finally{report.publicCallTimings.push({name,durationMs:performance.now()-began});}
  }
  report.outputs.push({case:'text',value:await execute('text')});checkpoint('after-text');
  report.outputs.push({case:'deep',value:await execute('deep')});checkpoint('after-depth-rejection');
@@ -78,7 +81,7 @@ try {
   const first=await execute('first');assert(first.content[0].text.includes('[HTML content omitted: unable to convert safely.]'));assert(!first.content[0].text.includes('SECRET_SCRIPT'));
   report.firstFaultState=observed();assert.equal(state.constructs,1,'render/presentationMeta must not retry a failed frozen result');
   assert.equal(state.conversions,fault==='conversion'?1:0);
-  const second=await execute('first');assert(second.content[0].text.includes('# 标题🙂'));assert(!second.content[0].text.includes('SECRET_SCRIPT'));
+  const second=await execute('first');assert(second.content[0].text.includes('# Title🙂'));assert(!second.content[0].text.includes('SECRET_SCRIPT'));
   assert.equal(state.constructs,fault==='conversion'?1:2);assert.equal(state.customRuleAttempts,fault==='constructor'?1:fault==='rule'?2:1);
   report.outputs.push({case:'injected-failure',value:first},{case:'recovered-new-result',value:second});
   report.recovered=true;checkpoint('after-fault-recovery');
@@ -87,7 +90,7 @@ try {
   const values=await Promise.all([execute('first'),execute('table')]);
   report.firstHTMLPairMs=performance.now()-firstStart;report.firstHTMLCallMs=report.publicCallTimings.find(row=>row.name==='first').durationMs;assert.equal(maxInFlight,2,'both real provider requests must overlap before conversion');
   report.outputs.push({case:'first',value:values[0]},{case:'table',value:values[1]});
-  assert(values[0].content[0].text.includes('# 标题🙂'));assert(!/SECRET_SCRIPT|SECRET_HIDDEN|SECRET_STYLE/.test(values[0].content[0].text));assert(values[1].content[0].text.includes('\\|'));
+  assert(values[0].content[0].text.includes('# Title🙂'));assert(!/SECRET_SCRIPT|SECRET_HIDDEN|SECRET_STYLE/.test(values[0].content[0].text));assert(values[1].content[0].text.includes('\\|'));
   if(!timing){assert.equal(state.constructs,1);assert.equal(state.customRuleAttempts,1);assert.equal(state.conversions,2);}
   checkpoint('after-first-html-pair');
   const again=performance.now();report.outputs.push({case:'first-repeat',value:await execute('first')});report.repeatedHTMLMs=performance.now()-again;

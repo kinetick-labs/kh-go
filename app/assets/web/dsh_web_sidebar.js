@@ -3,7 +3,7 @@
 // the official layout turns the sidebar into a drawer (phone widths) — the
 // app's own phone layout has its own drawer (dsh_web_phone.js).
 //
-// The app's marker sits in DSH Web's leading seat, over the page's own header
+// The app's marker sits in KH Go Web's leading seat, over the page's own header
 // row; the sidebar, opened, slides over that row. So the marker steps aside
 // while the sidebar is up instead of covering the sidebar's brand and rows.
 (function () {

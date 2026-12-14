@@ -1,0 +1,25 @@
+{
+  "name": "@undertale11121/dsh-phone-bridge",
+  "version": "0.6.20",
+  "title": {
+    "zh": "Phone bridge",
+    "en": "Phone bridge"
+  },
+  "summary": {
+    "zh": "Connect a KH Go desktop host and a dsh-go phone into a two-way channel: the desktop can view the phone screen, tap, open apps, run shell, and transfer files; the models on both sides can also hand tasks to each other.",
+    "en": "Connect a KH Go desktop host with a dsh-go phone in both directions: the desktop can drive the phone (screen, tap, open apps, shell, files), and either model can hand tasks to the other."
+  },
+  "category": "communication",
+  "tags": [
+    "remote",
+    "android",
+    "desktop"
+  ],
+  "keywords": [
+    "Phone bridge",
+    "Screen control",
+    "Cross-device",
+    "File transfer"
+  ],
+  "screenshots": []
+}

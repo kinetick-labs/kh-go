@@ -139,7 +139,7 @@ void main() {
         expect(find.byKey(const ValueKey('chat-title-pill')).hitTestable(), findsNothing);
         // The last row of the run, whole, between the status bar and the
         // composer.
-        final last = tester.getRect(find.text('运行').last);
+        final last = tester.getRect(find.text('Run').last);
         expect(last.bottom, lessThanOrEqualTo(composer.top));
         expect(last.top, greaterThanOrEqualTo(win.top));
         // Not just the last row: the header's 64 is the chat's now, about
@@ -156,16 +156,16 @@ void main() {
         await _home(tester, win);
         await tester.tap(find.byKey(const ValueKey('chat-menu')));
         await pumpFrames(tester, 8);
-        final search = tester.getRect(find.text('搜索对话').first);
+        final search = tester.getRect(find.text('Search conversations').first);
         expect(search.left, greaterThan(side + 10));
         // Scrolling the list takes the brand, search and filters with it.
-        final before = tester.getRect(find.text('给设置页加深色模式').last).top;
-        await tester.drag(find.text('给设置页加深色模式').last, const Offset(0, -200));
+        final before = tester.getRect(find.text('Add dark mode to the settings page').last).top;
+        await tester.drag(find.text('Add dark mode to the settings page').last, const Offset(0, -200));
         await pumpFrames(tester, 8);
-        expect(tester.getRect(find.text('给设置页加深色模式').last).top, lessThan(before - 150));
+        expect(tester.getRect(find.text('Add dark mode to the settings page').last).top, lessThan(before - 150));
       });
 
-      testWidgets('对话详情 opens as a page; hero and tabs on the reading column', (tester) async {
+      testWidgets('Conversation details opens as a page; hero and tabs on the reading column', (tester) async {
         await _home(tester, win);
         SessionDetailPage.open(tester.element(find.byType(ChatScreen)), 's1');
         await pumpFrames(tester, 10);
@@ -173,7 +173,7 @@ void main() {
         expect(tabs.center.dx, _near(centre));
         // The column's side is floored to whole points.
         expect(tabs.width, closeTo(AppSpace.readingWidth - 32, 1));
-        final back = tester.getRect(find.byTooltip('返回').last);
+        final back = tester.getRect(find.byTooltip('Back').last);
         expect(back.left, _near(side + 12));
       });
 
@@ -191,7 +191,7 @@ void main() {
       testWidgets('a dialog is centred on the glass', (tester) async {
         useWin(tester, win);
         await tester.pumpWidget(
-          testApp(_Launcher((context) => confirmDelete(context, title: '删除这个任务？', body: '删除后不能恢复。'))),
+          testApp(_Launcher((context) => confirmDelete(context, title: 'Delete this task?', body: 'This can’t be undone after deletion.'))),
         );
         await tester.tap(find.text('open'));
         await pumpFrames(tester, 6);
@@ -205,8 +205,8 @@ void main() {
         );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 600));
-        expect(tester.getRect(find.byTooltip('返回')).left, _near(side + 12));
-        final title = tester.getRect(find.text('设置').first);
+        expect(tester.getRect(find.byTooltip('Back')).left, _near(side + 12));
+        final title = tester.getRect(find.text('Settings').first);
         // The column: 720 centred (24 in for the large title).
         expect(title.left, _near(((win.size.width - AppSpace.readingWidth) / 2).floorToDouble() + 24));
       });
@@ -216,20 +216,20 @@ void main() {
   testWidgets('turning a phone keeps the draft and the conversation', (tester) async {
     const upright = Win('upright', Size(412, 915));
     await _home(tester, upright);
-    await tester.enterText(find.byType(EditableText).first, '先别动草稿');
+    await tester.enterText(find.byType(EditableText).first, 'Don’t touch the draft yet');
     await pumpFrames(tester, 2);
     final state = tester.state(find.byType(ChatScreen));
 
     useWin(tester, phoneLeft);
     await pumpFrames(tester, 6);
     expect(tester.state(find.byType(ChatScreen)), same(state));
-    expect(find.text('先别动草稿'), findsOneWidget);
+    expect(find.text('Don’t touch the draft yet'), findsOneWidget);
     expect(tester.getRect(find.byType(Composer)).center.dx, _near(915 / 2));
 
     useWin(tester, upright);
     await pumpFrames(tester, 6);
     expect(tester.state(find.byType(ChatScreen)), same(state));
-    expect(find.text('先别动草稿'), findsOneWidget);
+    expect(find.text('Don’t touch the draft yet'), findsOneWidget);
   });
 
   group('600 × 900', () {
@@ -281,7 +281,7 @@ void main() {
           overrides: [
             sessionsProvider.overrideWith(() => SearchSessions(sampleSearchSessions(), sampleArchivedSessions())),
             sessionContentSearchProvider.overrideWithValue(
-              FakeContentSearch(results: {'登录': (items: loginHits, hasMore: false)}),
+              FakeContentSearch(results: {'Sign in': (items: loginHits, hasMore: false)}),
             ),
             currentSessionProvider.overrideWith(() => FakeCurrentSession('s2')),
           ],
@@ -291,8 +291,8 @@ void main() {
       final field = tester.getRect(find.byType(TextField));
       expect(field.center.dx, _near(640));
       expect(field.width, lessThanOrEqualTo(AppSpace.floatingWidth));
-      expect(tester.getRect(find.byTooltip('返回')).left, _near(12));
-      await tester.enterText(find.byType(TextField), '登录');
+      expect(tester.getRect(find.byTooltip('Back')).left, _near(12));
+      await tester.enterText(find.byType(TextField), 'Sign in');
       await tester.pump(SessionSearchController.debounce);
       await pumpFrames(tester, 4);
       final tile = tester.getRect(find.byType(SearchResultTile).first);
@@ -319,7 +319,7 @@ void main() {
     testWidgets('a dialog keeps Material\'s 560', (tester) async {
       useWin(tester, w1280);
       await tester.pumpWidget(
-        testApp(_Launcher((context) => confirmDelete(context, title: '删除这个任务？', body: '很长的说明' * 40))),
+        testApp(_Launcher((context) => confirmDelete(context, title: 'Delete this task?', body: 'Very long description' * 40))),
       );
       await tester.tap(find.text('open'));
       await pumpFrames(tester, 6);

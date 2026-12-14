@@ -8,6 +8,7 @@ import '../../runtime/local_footprint.dart';
 import '../../runtime/runtime_state.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
+import '../../state/slim_mode_state.dart';
 import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
 import '../common/status_chip.dart';
@@ -19,7 +20,7 @@ import '../theme/theme.dart';
 import 'host_key_dialog.dart';
 import 'host_status.dart';
 
-/// Drawer-header chip: `● 本机 · 运行中 ⌄` / `● 电脑 · 已连接 ⌄`. Opens the
+/// Drawer-header chip: `● This device · Running ⌄` / `● Computer · Connected ⌄`. Opens the
 /// host sheet.
 class HostChip extends ConsumerWidget {
   const HostChip({super.key, required this.onTap});
@@ -67,7 +68,7 @@ class HostChip extends ConsumerWidget {
   }
 }
 
-/// "切换主机": 本机, saved SSH hosts and the DSH Remote account's hosts, each
+/// "Switch host": This device, saved SSH hosts and the KH Go Remote account's hosts, each
 /// with its state; picking one makes it active. [onManage] opens the remote
 /// page.
 Future<void> showHostSheet(BuildContext context, {required VoidCallback onManage}) {
@@ -87,6 +88,7 @@ class HostSheet extends ConsumerWidget {
     final ssh = ref.watch(hostsProvider.select((s) => s.ssh));
     final account = ref.watch(relayAccountProvider).value;
     final relayHosts = account?.signedIn == true ? account!.hosts : const <RelayHost>[];
+    final companion = ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.companion)));
 
     Future<void> pick(HostRef host) async {
       if (host == active) {
@@ -98,9 +100,9 @@ class HostSheet extends ConsumerWidget {
       if (ok && navigator.mounted) navigator.pop();
     }
 
-    // 本机 without its runtime: the row installs it, and switches to it once
+    // This device without its runtime: the row installs it, and switches to it once
     // installed (leaving the install page keeps the current host). A build
-    // without the runtime has no 本机 row at all.
+    // without the runtime has no local row at all.
     final localMissing = ref.watch(localRuntimeProvider.select((s) => s.status.runtimeMissing));
     final localAvailable = ref.watch(localRuntimeProvider.select((s) => s.available));
     void installLocal() {
@@ -162,17 +164,20 @@ class HostSheet extends ConsumerWidget {
               SheetGroup(
                 margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
                 children: [
-                  SettingsTile(
-                    icon: AppIcons.pet,
-                    tinted: false,
-                    title: l10n.companionTitle,
-                    subtitle: l10n.companionEntrySubtitle,
-                    onTap: () {
-                      final navigator = Navigator.of(context);
-                      navigator.pop();
-                      unawaited(navigator.push(MaterialPageRoute<void>(builder: (_) => const CompanionPage(sections: true))));
-                    },
-                  ),
+                  if (companion)
+                    SettingsTile(
+                      icon: AppIcons.pet,
+                      tinted: false,
+                      title: l10n.companionTitle,
+                      subtitle: l10n.companionEntrySubtitle,
+                      onTap: () {
+                        final navigator = Navigator.of(context);
+                        navigator.pop();
+                        unawaited(
+                          navigator.push(MaterialPageRoute<void>(builder: (_) => const CompanionPage(sections: true))),
+                        );
+                      },
+                    ),
                   SettingsTile(
                     icon: ssh.isEmpty && relayHosts.isEmpty ? AppIcons.add : AppIcons.configure,
                     tinted: false,
@@ -214,7 +219,7 @@ class _HostRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    // Live state for 本机 and the active remote host; presence for relay
+    // Live state for Local and the active remote host; presence for relay
     // hosts; nothing for idle SSH hosts (connecting just to show a dot
     // would cost a login).
     final HostStatusView? view = host.isLocal || active

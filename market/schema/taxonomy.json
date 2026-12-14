@@ -1,0 +1,34 @@
+{
+  "categories": {
+    "usage": { "title": { "zh": "Usage & Cost", "en": "Usage & Cost" } },
+    "memory": { "title": { "zh": "Memory & Context", "en": "Memory & Context" } },
+    "models": { "title": { "zh": "Models & Providers", "en": "Models & Providers" } },
+    "media": { "title": { "zh": "Media & Voice", "en": "Media & Voice" } },
+    "search": { "title": { "zh": "Search & Knowledge", "en": "Search & Knowledge" } },
+    "productivity": { "title": { "zh": "Productivity & Writing", "en": "Productivity & Writing" } },
+    "communication": { "title": { "zh": "Messaging & Bridges", "en": "Messaging & Bridges" } },
+    "tools": { "title": { "zh": "Dev & System Tools", "en": "Dev & System Tools" } },
+    "fun": { "title": { "zh": "Games & Fun", "en": "Games & Fun" } },
+    "other": { "title": { "zh": "Other", "en": "Other" } }
+  },
+  "tags": {
+    "quota": { "title": { "zh": "Quota & Balance", "en": "Quota & Balance" } },
+    "context": { "title": { "zh": "Context", "en": "Context" } },
+    "long-memory": { "title": { "zh": "Long-term Memory", "en": "Long-term Memory" } },
+    "provider": { "title": { "zh": "Model Provider", "en": "Model Provider" } },
+    "web-search": { "title": { "zh": "Web Search", "en": "Web Search" } },
+    "image": { "title": { "zh": "Image & Vision", "en": "Image & Vision" } },
+    "video": { "title": { "zh": "Video", "en": "Video" } },
+    "voice": { "title": { "zh": "Voice & TTS", "en": "Voice & TTS" } },
+    "mcp": { "title": { "zh": "MCP", "en": "MCP" } },
+    "preset": { "title": { "zh": "Presets & Prompts", "en": "Presets & Prompts" } },
+    "import": { "title": { "zh": "Import & Migration", "en": "Import & Migration" } },
+    "im": { "title": { "zh": "IM & Chatbots", "en": "IM & Chatbots" } },
+    "remote": { "title": { "zh": "Remote & Sync", "en": "Remote & Sync" } },
+    "android": { "title": { "zh": "Android & Mobile", "en": "Android & Mobile" } },
+    "desktop": { "title": { "zh": "Desktop", "en": "Desktop" } },
+    "dev": { "title": { "zh": "Dev & Debug", "en": "Dev & Debug" } },
+    "research": { "title": { "zh": "Research & Docs", "en": "Research & Docs" } },
+    "game": { "title": { "zh": "Games & Gacha", "en": "Games & Gacha" } }
+  }
+}

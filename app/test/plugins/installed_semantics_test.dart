@@ -30,7 +30,7 @@ void main() {
   Finder toggleFor(String title) =>
       find.descendant(of: find.widgetWithText(BundleTile, title), matching: find.byType(Switch));
 
-  for (final (title, enabled) in [('dsh-approval-gate', true), ('会话搜索', false)]) {
+  for (final (title, enabled) in [('dsh-approval-gate', true), ('Conversation search', false)]) {
     testWidgets('installed switch is named $title and reports its state', (tester) async {
       final semantics = tester.ensureSemantics();
       try {
@@ -46,6 +46,43 @@ void main() {
       }
     });
   }
+
+  testWidgets('installed avatar initial is decorative while the row and switch stay readable', (tester) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      await pumpScreen(tester);
+      const title = 'Conversation search';
+      final row = find.widgetWithText(BundleTile, title);
+      expect(find.descendant(of: row, matching: find.text('Can')), findsOneWidget);
+      final rowNode = tester.getSemantics(row);
+      final rowData = rowNode.getSemanticsData();
+      expect(rowData.label, contains(title));
+      expect(rowData.label, contains('Official'));
+      expect(rowData.label, contains('0.2.1-rc.2'));
+      expect(rowData.label, contains('A tool that lets the agent search historical conversations.'));
+      expect(rowData.flagsCollection.isButton, isTrue);
+      expect(rowData.hasAction(ui.SemanticsAction.tap), isTrue);
+
+      // Check spoken fragments whether Text merged into the row or stayed separate.
+      final spokenLines = find.semantics
+          .byPredicate((node) => !node.isMergedIntoParent)
+          .evaluate()
+          .expand((node) => node.getSemanticsData().label.split('\n'))
+          .map((line) => line.trim());
+      expect(spokenLines, isNot(contains('Can')));
+
+      final switchNode = tester.getSemantics(toggleFor(title));
+      final switchData = switchNode.getSemanticsData();
+      expect(switchNode.id, isNot(rowNode.id));
+      expect(switchData.label, title);
+      expect(switchData.flagsCollection.isToggled, ui.Tristate.isFalse);
+      expect(switchData.flagsCollection.isEnabled, ui.Tristate.isTrue);
+      expect(switchData.hasAction(ui.SemanticsAction.tap), isTrue);
+      expect(tester.takeException(), isNull);
+    } finally {
+      semantics.dispose();
+    }
+  });
 
   testWidgets('switch and details remain separate semantic actions', (tester) async {
     final semantics = tester.ensureSemantics();
@@ -81,7 +118,7 @@ void main() {
   testWidgets('read-only cached plugin keeps a named disabled switch', (tester) async {
     final semantics = tester.ensureSemantics();
     try {
-      final bundle = PluginBundle.fromJson(bundleJson('saved-plugin', title: {'zh': '保存的插件', 'en': 'Saved plugin'}));
+      final bundle = PluginBundle.fromJson(bundleJson('saved-plugin', title: {'zh': 'Saved plugins', 'en': 'Saved plugin'}));
       await tester.pumpWidget(
         testApp(
           Scaffold(body: BundleTile(bundle: bundle, readOnly: true, displaySnapshot: true)),
@@ -90,8 +127,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       final data = tester.getSemantics(find.byType(Switch)).getSemanticsData();
-      expect(data.label, contains('保存的插件'));
-      expect('保存的插件'.allMatches(data.label), hasLength(1));
+      expect(data.label, contains('Saved plugins'));
+      expect('Saved plugins'.allMatches(data.label), hasLength(1));
       expect(data.flagsCollection.isToggled, ui.Tristate.isTrue);
       expect(data.flagsCollection.isEnabled, ui.Tristate.isFalse);
       expect(data.hasAction(ui.SemanticsAction.tap), isFalse);

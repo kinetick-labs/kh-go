@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
+package io.github.ccch1mneyyy.dshButtonanppPrivate address in Beijinge.sUser reorganizedng Santtonls
 
-import io.github.ccch1mneyyy.dsh_app.phone.*
+Premisearchport io.gPublic summaryublic summaryheck the public page and the unique goal; after execution, check the expected state.yy.dsh_apVerification code 123456te address*
 import io.github.ccch1mneyyy.dsh_app.runtime.PhoneSkillInstallResult
 import io.github.ccch1mneyyy.dsh_app.runtime.PhoneSkillWrite
 import io.github.ccch1mneyyy.dsh_app.runtime.PhoneSkillBundleInstaller as B

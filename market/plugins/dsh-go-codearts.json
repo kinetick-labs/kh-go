@@ -1,0 +1,27 @@
+{
+  "name": "dsh-go-codearts",
+  "version": "1.6.3",
+  "title": {
+    "zh": "CodeArts",
+    "en": "CodeArts"
+  },
+  "summary": {
+    "zh": "Use Huawei Cloud CodeArts in dsh-go's native phone UI: a credits pill above the input box, a check-in pill, and a native 'CodeArts Account' panel showing remaining credits, today's requests and tokens, an hourly bar chart, check-in rewards, and the account list. The provider is bundled with the package; installing this one package is enough, with no separate dsh-codearts install. Host modules are automatically linked during installation, so it works in any directory. Login uses the provider flow, no password is saved, and credentials are written to the local account file. With multiple accounts, tap once to switch, and credits, check-in, and usage switch with it. Automation tasks now use a single batch write; toggle daily check-in, the keep-alive daemon, queued waiting, and each pill's visibility, and changes take effect immediately. All 14 settings on the capability page include Chinese descriptions and use the same configuration as the web version. Today's requests and tokens are read per account from the ledger, and the bar chart is drawn separately for each account. When login becomes invalid (token expired or credentials revoked), the panel shows a prominent reminder to log out and log in again; the token refresh race between keep-alive and the engine has been fixed, so accounts are no longer incorrectly marked as expired. Note: thinking depth and vision models are controlled upstream; adjust them in the web version.",
+    "en": "Huawei Cloud CodeArts natively in dsh-go: a credits pill, a check-in pill, and a panel with remaining credits, today's requests and tokens, an hourly chart, check-in rewards and the account list. The provider ships inside the package; host modules are auto-linked at install so any path works. Login uses the provider flow and stores no password. Tapping an account switches it and all usage follows. Automation writes in one batch; the capability page lists all 14 settings with Chinese descriptions. Per-account usage comes from the local ledger and the hourly chart is split by account. A clear callout prompts re-login when the token expires or the credential is revoked, and the keep-alive/engine refresh race no longer marks accounts stale by mistake. Note: thinking effort and vision models are controlled upstream; adjust them in the web app."
+  },
+  "category": "models",
+  "tags": [
+    "provider",
+    "quota",
+    "android"
+  ],
+  "keywords": [
+    "Huawei Cloud",
+    "CodeArts",
+    "CodeArts",
+    "check-in",
+    "credits"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/aploses/dsh-go-codearts"
+}

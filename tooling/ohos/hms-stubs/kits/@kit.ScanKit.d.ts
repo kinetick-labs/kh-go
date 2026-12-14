@@ -1,4 +1,4 @@
-// 非官方，只为检查调用方逻辑。无 HMS 实现。
+// Unofficial; only for checking caller logic. No HMS implementation.
 import scanBarcode from '@hms.core.scan.scanBarcode';
 import scanCore from '@hms.core.scan.scanCore';
 export { scanBarcode, scanCore };

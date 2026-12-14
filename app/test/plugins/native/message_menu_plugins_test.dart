@@ -1,6 +1,6 @@
 // A reply's long-press menu with plugins: one group per plugin under its
 // name, after the menu's own; a tap goes to the plugin with the reply's id
-// (and its text, only after the one-time 「要读取这条回复」).
+// (and its text, only after the one-time "Allow reading this reply").
 
 import 'package:dsh_app/state/chat_state.dart';
 import 'package:dsh_app/ui/chat/widgets/assistant_message.dart';
@@ -14,7 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../chat/support/harness.dart';
 import 'support.dart';
 
-const _reply = AssistantChatItem(id: 'a18', seq: 18, text: '这是**回复**正文。', reasoning: '');
+const _reply = AssistantChatItem(id: 'a18', seq: 18, text: 'This is the **reply** body.', reasoning: '');
 
 Future<FakeComposer> pumpReply(WidgetTester tester, FakeBridge bridge, {bool inChat = true}) async {
   usePhoneView(tester);
@@ -46,9 +46,9 @@ Future<FakeComposer> pumpReply(WidgetTester tester, FakeBridge bridge, {bool inC
 }
 
 Future<void> openMenu(WidgetTester tester) async {
-  await tester.longPress(find.textContaining('正文'));
+  await tester.longPress(find.textContaining('Body'));
   await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, '更多'));
+  await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
   await tester.pumpAndSettle();
 }
 
@@ -62,9 +62,9 @@ void main() {
         quickPlugin(),
         plugin(
           'reader',
-          title: '朗读助手',
+          title: 'Read-aloud assistant',
           menu: [
-            {'id': 'read', 'label': '朗读'},
+            {'id': 'read', 'label': 'Read aloud'},
           ],
         ),
       ]),
@@ -72,30 +72,30 @@ void main() {
     await pumpReply(tester, bridge);
     await openMenu(tester);
     final groups = tester.widgetList<SheetGroup>(find.byType(SheetGroup)).toList();
-    expect(groups.map((g) => g.title), [null, '快捷指令', '朗读助手']);
-    // The app's own 朗读 and each plugin's.
-    expect(find.text('朗读'), findsNWidgets(3));
-    expect(find.text('要点'), findsOneWidget);
-    // The plugin groups come after 复制.
-    expect(tester.getTopLeft(find.text('要点')).dy, greaterThan(tester.getTopLeft(find.text('复制')).dy));
+    expect(groups.map((g) => g.title), [null, 'Shortcuts', 'Read-aloud assistant']);
+    // The app's own Read Aloud and each plugin's.
+    expect(find.text('Read aloud'), findsNWidgets(3));
+    expect(find.text('Key points'), findsOneWidget);
+    // The plugin groups come after Copy.
+    expect(tester.getTopLeft(find.text('Key points')).dy, greaterThan(tester.getTopLeft(find.text('Copy')).dy));
   });
 
   testWidgets('a tap sends the reply id; the plugin answer runs in the chat', (tester) async {
     final bridge = FakeBridge(contributions([quickPlugin()]))
       ..answer = (_) => DshGoInvokeResult.fromJson({
         'effects': [
-          {'type': 'insert', 'text': '要点：一、二、三'},
+          {'type': 'insert', 'text': 'Key points: one, two, three'},
         ],
       });
     final composer = await pumpReply(tester, bridge);
     await openMenu(tester);
-    await tester.tap(find.text('要点'));
+    await tester.tap(find.text('Key points'));
     await tester.pumpAndSettle();
     final call = bridge.invocations.single;
     expect((call.pkg, call.id, call.surface), ('dsh-go-example-quick', 'summary', 'message.actions'));
     expect(call.scope, const DshGoScope(sessionId: 's1', messageId: 'm18'));
     expect(call.message, isNull, reason: 'the text only for a plugin that wants it');
-    expect(composer.inserted, ['要点：一、二、三']);
+    expect(composer.inserted, ['Key points: one, two, three']);
   });
 
   testWidgets('wants: message — asks once, then sends the reply text', (tester) async {
@@ -103,36 +103,36 @@ void main() {
       contributions([
         plugin(
           'reader',
-          title: '朗读助手',
+          title: 'Read-aloud assistant',
           wants: ['message'],
           menu: [
-            {'id': 'read', 'label': '朗读'},
+            {'id': 'read', 'label': 'Read aloud'},
           ],
         ),
       ]),
     );
     await pumpReply(tester, bridge);
     await openMenu(tester);
-    // The plugin's, under its name (after the app's own 朗读).
-    await tester.tap(find.text('朗读').last);
+    // The plugin's, under its name (after the app's own Read Aloud).
+    await tester.tap(find.text('Read aloud').last);
     await tester.pumpAndSettle();
-    expect(find.text('「朗读助手」要读取这条回复'), findsOneWidget);
-    await tester.tap(find.text('允许'));
+    expect(find.text('"Read Aloud Assistant" wants to read this reply'), findsOneWidget);
+    await tester.tap(find.text('Allow'));
     await tester.pumpAndSettle();
-    expect(bridge.invocations.single.message, '这是**回复**正文。');
+    expect(bridge.invocations.single.message, 'This is the **reply** body.');
 
     await openMenu(tester);
-    // The plugin's, under its name (after the app's own 朗读).
-    await tester.tap(find.text('朗读').last);
+    // The plugin's, under its name (after the app's own Read Aloud).
+    await tester.tap(find.text('Read aloud').last);
     await tester.pumpAndSettle();
-    expect(find.text('「朗读助手」要读取这条回复'), findsNothing);
+    expect(find.text('"Read Aloud Assistant" wants to read this reply'), findsNothing);
     expect(bridge.invocations, hasLength(2));
   });
 
   testWidgets('outside the chat (no composer lent) or without plugins: the menu is as before', (tester) async {
     await pumpReply(tester, FakeBridge(contributions([quickPlugin()])), inChat: false);
     await openMenu(tester);
-    expect(find.text('要点'), findsNothing);
+    expect(find.text('Key points'), findsNothing);
     expect(tester.widgetList<SheetGroup>(find.byType(SheetGroup)).map((g) => g.title), [null]);
   });
 }

@@ -16,7 +16,7 @@ const nullableNumber = { oneOf: [{ type: 'number' }, { type: 'null' }] }
 const CARD_MAX_BYTES = 8 * 1024
 
 /**
- * Wrap a view builder for `presentationMeta`. DSH fails the whole tool call
+ * Wrap a view builder for `presentationMeta`. KH Go fails the whole tool call
  * when presentationMeta throws or returns anything that is not lossless JSON
  * (undefined, NaN, Infinity, -0), so: catch, round-trip through JSON, cap the
  * size, and fall back to no card. Same as `toolCard()` in @dsh-go/plugin-kit.
@@ -36,6 +36,7 @@ function toolCard(build) {
 export function apply(ctx) {
   ctx.tools.register(defineTool({
     name: 'weather_forecast',
+    host: 'independent',
     description:
       'Daily weather forecast for a city: conditions, high/low temperature and chance of rain, 1-7 days. ' +
       'Use it when the user asks about the weather. The user sees the result as a card, so do not repeat every number.',

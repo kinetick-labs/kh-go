@@ -6,6 +6,7 @@ import {RECEIPT_LIMITS, ReceiptTaskError, receiptTextLines, receiptObservation, 
   excludeReceiptAtPublish, receiptGrid, completeReceiptReport} from './receipt-content.js';
 
 const finished = new Set(['done', 'partial', 'failed', 'cancelled']);
+const raw = value => value?.[Symbol.for('cordis.original')] ?? value;
 const stepOf = (record, key, rev = record.taskRev) => record.steps.findLast(step => step.taskRev === rev && step.stepKey === key);
 const notesOf = (record, rev = record.taskRev) => record.notes[String(rev)];
 const unresolved = record => record.steps.some(step => step.finishedAtMs === null ||
@@ -45,7 +46,7 @@ export function createReceiptsToSheetRunner({ctx, store, execution}) {
       throw new ReceiptTaskError('task_agreement_changed');
     if (record.agreement.deadlineAtMs !== null && Date.now() >= record.agreement.deadlineAtMs)
       throw new ReceiptTaskError('deadline_expired');
-    if (ctx.get('fs') !== fs) throw new ReceiptTaskError('filesystem_owner_changed');
+    if (raw(ctx.get('fs')) !== raw(fs)) throw new ReceiptTaskError('filesystem_owner_changed');
     owner?.guard(); return record;
   }
   function observedReport(record, rev, missingReason = 'input_not_read') {
@@ -136,7 +137,7 @@ export function createReceiptsToSheetRunner({ctx, store, execution}) {
     if (!requestedMode) throw new ReceiptTaskError('output_policy_unavailable');
     guard(record.taskId, record.taskRev, signal, owner, store.stored);
     return owner.approve('writeSheet', {requestedMode,
-      justification: `只在 ${directory.target.displayPath} 新建《${record.agreement.args.outputName}》，将本人选定的四份票据整理为日期、项目、金额和来源；不覆盖已有文件，不改原票。`}, signal);
+      justification: `Create '${record.agreement.args.outputName}' only in ${directory.target.displayPath}, and organize the four receipts selected by the user into date, item, amount, and source; do not overwrite existing files or modify the original receipts.`}, signal);
   }
   async function verifyOriginal(observation, signal) {
     if (!observation.sha256) return false;

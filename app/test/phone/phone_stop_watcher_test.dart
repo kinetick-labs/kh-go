@@ -31,13 +31,13 @@ class _Local extends LocalConnectionController {
   final DshClient client;
 
   @override
-  Future<HostConnection?> build() async => HostConnection(client: client, label: '本机', isLocal: true);
+  Future<HostConnection?> build() async => HostConnection(client: client, label: 'This device', isLocal: true);
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('停止 on the overlay cancels the turn running on the local engine', () async {
+  test('Stop on the overlay cancels the turn running on the local engine', () async {
     final native = FakePhoneNative(status: phoneStatus(taskActive: true))..install();
     final client = _Client();
     final container = ProviderContainer(overrides: [localConnectionProvider.overrideWith(() => _Local(client))]);

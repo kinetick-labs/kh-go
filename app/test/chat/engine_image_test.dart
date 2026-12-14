@@ -71,7 +71,7 @@ void main() {
     await tester.pumpWidget(scene(url));
     await tester.pump();
     expect(reader.reads, [url]);
-    expect(find.textContaining('离线'), findsNothing);
+    expect(find.textContaining('Offline'), findsNothing);
     ProviderScope.containerOf(tester.element(find.byType(MarkdownImage))).read(_files.notifier).reconnect();
     await tester.pump();
     await tester.pump();
@@ -110,7 +110,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(reader.reads, [_emoji]);
-    final retry = find.textContaining('重试');
+    final retry = find.textContaining('Retry');
     expect(retry, findsOneWidget);
     await tester.tap(retry);
     await tester.pump();
@@ -129,7 +129,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(reader.reads, [_emoji, _emoji]);
-    expect(find.textContaining('重试'), findsNothing);
+    expect(find.textContaining('Retry'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 
 import 'background_protection.dart';
 
-/// Lifecycle of the on-device Linux runtime and the local DSH server.
+/// Lifecycle of the on-device Linux runtime and the local KH Go server.
 enum RuntimePhase {
   notInstalled,
   installing,
@@ -20,7 +20,7 @@ enum RuntimePhase {
   bool get isBusy => this == installing || this == starting || this == stopping;
 }
 
-/// Which profile the local DSH boots: the user's `web`, or the rescue profile.
+/// Which profile the local KH Go boots: the user's `web`, or the rescue profile.
 enum EngineMode {
   normal,
   safe;
@@ -48,19 +48,19 @@ enum SafeModeState {
 
 /// How a run that nobody asked to stop ended (Kotlin `FailureKind`).
 enum FailureKind {
-  /// The shell could not execute DSH before its login line.
+  /// The shell could not execute KH Go before its login line.
   launchFailed,
 
-  /// DSH printed a fatal error before its login line.
+  /// KH Go printed a fatal error before its login line.
   startupFailed,
 
-  /// DSH printed a fatal error within two minutes of its login line.
+  /// KH Go printed a fatal error within two minutes of its login line.
   crashedEarly,
 
-  /// DSH printed a fatal error after running longer than that.
+  /// KH Go printed a fatal error after running longer than that.
   crashedLate,
 
-  /// The process went away without a DSH fatal error (low memory, battery saver, ...).
+  /// The process went away without a KH Go fatal error (low memory, battery saver, ...).
   killed,
 
   /// The output mentions a full disk.
@@ -71,11 +71,11 @@ enum FailureKind {
   /// Counts toward the two consecutive failures that switch to safe mode.
   bool get counts => this == startupFailed || this == crashedEarly;
 
-  /// A plugin or configuration problem (DSH itself reported it).
+  /// A plugin or configuration problem (KH Go itself reported it).
   bool get isFatal => this == startupFailed || this == crashedEarly || this == crashedLate;
 }
 
-/// The last unexpected exit of the local DSH, classified natively.
+/// The last unexpected exit of the local KH Go, classified natively.
 class RuntimeFailure {
   const RuntimeFailure({
     required this.kind,
@@ -123,7 +123,7 @@ class RuntimeFailure {
   /// The failed run was itself a safe-mode run.
   final bool safeMode;
 
-  /// First fatal line (English, from DSH).
+  /// First fatal line (English, from KH Go).
   final String? summary;
 
   /// Built-in rows the startup audit names; broken, not necessarily the culprit.
@@ -135,7 +135,7 @@ class RuntimeFailure {
   /// Bundles enabled or upgraded since the last good run.
   final List<String> recent;
 
-  /// Guest path of DSH's startup diagnostics file.
+  /// Guest path of KH Go's startup diagnostics file.
   final String? diagnostics;
   final int? upSeconds;
 
@@ -212,6 +212,10 @@ class RuntimeStatus {
     this.backgroundTask,
     this.longTaskEligible = false,
     this.continuedRun = false,
+    this.safShareAvailable = false,
+    this.workspaceShareEnabled = false,
+    this.rootMaintenanceEnabled = false,
+    this.documentsAuthority,
   });
 
   const RuntimeStatus.unknown() : this(phase: RuntimePhase.notInstalled);
@@ -304,6 +308,18 @@ class RuntimeStatus {
   /// iOS: the system is letting the engine keep running while the app is away.
   final bool continuedRun;
 
+  /// Android: SAF DocumentsProvider sharing switches are supported by this host.
+  final bool safShareAvailable;
+
+  /// Android: `/root/workspace` is currently exposed via SAF DocumentsProvider.
+  final bool workspaceShareEnabled;
+
+  /// Android: full `rootfs` maintenance mode is on and engine startup is locked.
+  final bool rootMaintenanceEnabled;
+
+  /// Android: dynamic DocumentsProvider authority (`<packageName>.documents`).
+  final String? documentsAuthority;
+
   Map<String, Object?> get launchDiagnostics => {
     'directEngineEnabled': directEngineEnabled,
     'directEngineAvailable': directEngineAvailable,
@@ -378,10 +394,14 @@ class RuntimeStatus {
     tidyingFiles: map['tidyingFiles'] == true,
     resetPending: map['resetPending'] == true,
     continuedRun: map['continuedRun'] == true,
+    safShareAvailable: map['safShareAvailable'] == true,
+    workspaceShareEnabled: map['workspaceShareEnabled'] == true,
+    rootMaintenanceEnabled: map['rootMaintenanceEnabled'] == true,
+    documentsAuthority: map['documentsAuthority'] as String?,
   );
 }
 
-/// What "恢复上次正常的配置" would change in the main profile.
+/// What "Restore last working configuration" would change in the main profile.
 class LastKnownGood {
   const LastKnownGood({
     required this.available,
@@ -527,7 +547,7 @@ List<RuntimeLogEntry> _logEntries(Object? raw) => [
   for (final entry in raw as List) RuntimeLogEntry.fromMap(entry as Map<Object?, Object?>),
 ];
 
-/// One-off message from the native side, e.g. "已用安全模式启动".
+/// One-off message from the native side, e.g. "Started in safe mode".
 class RuntimeNoticeEvent extends RuntimeEvent {
   const RuntimeNoticeEvent(this.text);
   final String text;
@@ -540,7 +560,7 @@ class BackgroundSettingsInfo {
   final String? label;
 }
 
-/// What 「重置运行环境」 keeps of the old /root (Kotlin `ResetKeep`); the next
+/// What "Reset runtime environment"  keeps of the old /root (Kotlin `ResetKeep`); the next
 /// install puts it back.
 class ResetKeep {
   const ResetKeep({this.uiAndSkills = false, this.pluginsAndSettings = false});
@@ -664,6 +684,29 @@ class RuntimeBridge {
     return map == null ? const LastKnownGood.none() : LastKnownGood.fromMap({...map, 'available': true});
   }
 
+  /// Enabled third-party bundle names in `profiles/web/package.json`.
+  Future<List<String>> thirdPartyPlugins() async {
+    try {
+      final list = await _methods.invokeListMethod<Object?>('thirdPartyPlugins') ?? const [];
+      return [
+        for (final e in list)
+          if (e is String && e.isNotEmpty) e,
+      ];
+    } on MissingPluginException {
+      return const [];
+    }
+  }
+
+  /// Removes enabled third-party bundles from `profiles/web/package.json` without uninstalling
+  /// packages. Needs the engine stopped (or in safe mode on Android).
+  Future<List<String>> disableThirdPartyPlugins() async {
+    final list = await _methods.invokeListMethod<Object?>('disableThirdPartyPlugins') ?? const [];
+    return [
+      for (final e in list)
+        if (e is String && e.isNotEmpty) e,
+    ];
+  }
+
   /// HarmonyOS: whether this build may schedule system reminders: `granted`,
   /// `denied` or `unsupported`.
   Future<String?> reminderAccess() => _methods.invokeMethod<String>('reminderAccess');
@@ -693,6 +736,24 @@ class RuntimeBridge {
   /// verifies the engine is stopped; this call does not start or stop it.
   Future<void> setWorkspaceRecovery(bool enabled) =>
       _methods.invokeMethod<void>('setWorkspaceRecovery', {'enabled': enabled});
+
+  /// Toggles SAF sharing of `/root/workspace` (allowed while the engine runs).
+  Future<void> setWorkspaceShare(bool enabled) =>
+      _methods.invokeMethod<void>('setWorkspaceShare', {'enabled': enabled});
+
+  /// Toggles full `rootfs` maintenance mode. Enabling requires the engine stopped.
+  Future<void> setRootMaintenance(bool enabled) =>
+      _methods.invokeMethod<void>('setRootMaintenance', {'enabled': enabled});
+
+  /// Tries to open the system SAF file browser for [scope] (`workspace` or `rootfs`).
+  /// Returns false when the device hides DocumentsUI or the host doesn't support it.
+  Future<bool> openDocumentsUi({String scope = 'workspace'}) async {
+    try {
+      return await _methods.invokeMethod<bool>('openDocumentsUi', {'scope': scope}) ?? false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
 
   /// Takes effect on the next start; native code rejects changes while active.
   Future<void> setDirectEngine(bool enabled) => _methods.invokeMethod<void>('setDirectEngine', {'enabled': enabled});
@@ -743,7 +804,7 @@ class RuntimeBridge {
     }
   }
 
-  /// Whether Android leaves DSH out of battery optimization; null without the native side.
+  /// Whether Android leaves KH Go out of battery optimization; null without the native side.
   Future<bool?> batteryExempt() async {
     try {
       return await _methods.invokeMethod<bool>('batteryExempt');
@@ -815,6 +876,9 @@ class RuntimeBridge {
 
   /// iOS and Android: report a local turn to the native background protection owner.
   Future<void> setTurnRunning(bool running) => _methods.invokeMethod<void>('turnRunning', {'running': running});
+
+  /// Android: report any active local turn regardless of selected shell host so DshService holds WakeLock.
+  Future<void> setLocalWorkRunning(bool running) => _methods.invokeMethod<void>('localWorkRunning', {'running': running});
 
   /// Deletes the runtime with everything in /root except [keep].
   Future<void> reset({ResetKeep keep = const ResetKeep()}) => _methods.invokeMethod<void>('reset', {'keep': keep.wire});

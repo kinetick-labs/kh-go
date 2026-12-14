@@ -1,0 +1,28 @@
+{
+  "name": "@elvisw/dsh-magic-context",
+  "version": "0.18.15",
+  "title": {
+    "zh": "Magic Context",
+    "en": "Magic Context"
+  },
+  "summary": {
+    "zh": "Magic Context frees up context in long KH Go sessions and carries important project background into the next conversation. It summarizes older conversations and reclaims tool output that is not needed for now and can still be retrieved by tag when needed, reducing the hassle of repeatedly explaining the background after reopening a session.",
+    "en": "Magic Context frees up context in long KH Go sessions and carries project knowledge into the next conversation. It summarizes older exchanges and reclaims tool output that can still be retrieved by tag, so starting a new session means less explaining from scratch."
+  },
+  "category": "memory",
+  "tags": [
+    "context",
+    "long-memory"
+  ],
+  "keywords": [
+    "context compression",
+    "summary",
+    "Magic Context"
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/elvisw/dsh-plugin-magic-context/v0.18.0/docs/img/dsh-go-context.zh.png",
+    "https://raw.githubusercontent.com/elvisw/dsh-plugin-magic-context/v0.18.0/docs/img/dsh-go-embedding.zh.png",
+    "https://raw.githubusercontent.com/elvisw/dsh-plugin-magic-context/v0.18.0/docs/img/dsh-go-config.zh.png"
+  ],
+  "homepage": "https://github.com/elvisw/dsh-plugin-magic-context"
+}

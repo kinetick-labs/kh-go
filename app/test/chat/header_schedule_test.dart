@@ -1,5 +1,5 @@
 // The header's schedule clock: shown only while the conversation has active
-// tasks; one task opens its page (rule, next runs, 立即运行, 管理), more open
+// tasks; one task opens its page (rule, next runs, Run now, Manage), more open
 // a list; a failed refresh keeps the clock; the key reads out what it opens.
 
 import 'package:dsh_app/ui/common/app_sheet.dart';
@@ -31,7 +31,7 @@ final _now = DateTime(2026, 10, 24, 15, 30);
 /// This machine's zone: rules in it read the same on the local clock.
 late String _zone;
 
-ScheduleTask _daily({String id = 'sch-1', String title = '日报提醒', DateTime? next}) => ScheduleTask(
+ScheduleTask _daily({String id = 'sch-1', String title = 'Daily report reminder', DateTime? next}) => ScheduleTask(
   id: id,
   sessionId: 's1',
   kind: 'daily',
@@ -48,8 +48,8 @@ ScheduleTask _every() => ScheduleTask(
   id: 'sch-2',
   sessionId: 's1',
   kind: 'every',
-  title: '检查夜间构建',
-  prompt: '看一眼构建',
+  title: 'Check the nightly build',
+  prompt: 'Take a look at the build',
   active: true,
   record: const {'id': 'sch-2', 'kind': 'every'},
   everySeconds: 7200,
@@ -78,7 +78,7 @@ List<Override> _overrides(DshClient client, _Schedules schedules) => [
   sessionSchedulesProvider.overrideWith((ref, id) => schedules.read()),
   scheduleClockProvider.overrideWithValue(() => _now),
   deviceTimeZoneProvider.overrideWith((ref) async => _zone),
-  // What 「管理」's detail page reads.
+  // What the 'Manage' detail page reads.
   schedulesProvider.overrideWith((ref) async => schedules.tasks),
   scheduleHistoryProvider.overrideWith((ref, task) async => const ScheduleHistory()),
 ];
@@ -91,8 +91,8 @@ Future<void> _pump(WidgetTester tester, DshClient client, _Schedules schedules, 
         body: Align(
           alignment: Alignment.topCenter,
           child: ChatHeader(
-            title: '每天的构建检查',
-            status: const HeaderStatus(StatusTone.ok, '本机'),
+            title: 'Daily build check',
+            status: const HeaderStatus(StatusTone.ok, 'This device'),
             trailing: ModelChip(selection: testCatalog.defaultSelection, onSelected: (_) {}, grouped: true),
             onOpenDrawer: () {},
             onNewChat: () {},
@@ -127,8 +127,8 @@ void main() {
     await _pump(tester, client, _Schedules([]));
     expect(_key, findsNothing);
     final pill = tester.getRect(find.byKey(const ValueKey('chat-title-pill')));
-    final title = tester.getRect(find.text('每天的构建检查'));
-    final status = tester.getRect(find.text('本机'));
+    final title = tester.getRect(find.text('Daily build check'));
+    final status = tester.getRect(find.text('This device'));
     expect(title.left - pill.left, 16);
     expect(pill.right - (title.right > status.right ? title.right : status.right), moreOrLessEquals(16, epsilon: 0.5));
   });
@@ -141,15 +141,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(titleTaps, 0);
     expect(find.byType(ScheduleTaskSheetPage), findsOneWidget);
-    expect(find.text('日报提醒'), findsOneWidget);
-    expect(find.text('每天 21:30'), findsOneWidget);
-    expect(find.text('接下来'), findsOneWidget);
-    expect(find.text('今天 21:30'), findsOneWidget);
-    expect(find.text('6 小时后'), findsOneWidget);
-    expect(find.text('明天 21:30'), findsOneWidget);
-    expect(find.text('周一 21:30'), findsOneWidget);
-    expect(find.text('立即运行'), findsOneWidget);
-    expect(find.text('管理'), findsOneWidget);
+    expect(find.text('Daily report reminder'), findsOneWidget);
+    expect(find.text('Daily at 21:30'), findsOneWidget);
+    expect(find.text('Up next'), findsOneWidget);
+    expect(find.text('Today 21:30'), findsOneWidget);
+    expect(find.text('In 6 hours'), findsOneWidget);
+    expect(find.text('Tomorrow 21:30'), findsOneWidget);
+    expect(find.text('Mon 21:30'), findsOneWidget);
+    expect(find.text('Run now'), findsOneWidget);
+    expect(find.text('Manage'), findsOneWidget);
   });
 
   testWidgets('a tap just beside the key still lands on it', (tester) async {
@@ -190,7 +190,7 @@ void main() {
     expect(request['sessionId'], 's1');
     expect(request['mode'], 'queue');
     expect(request['content'], [
-      {'type': 'text', 'text': '日报提醒：整理今天的提交，写一段日报。'},
+      {'type': 'text', 'text': 'Daily report reminder: summarise today’s commits and write a short daily report.'},
     ]);
     expect(find.byType(HeaderScheduleSheet), findsNothing);
   });
@@ -202,9 +202,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('schedule-run-now')));
     await tester.pumpAndSettle();
-    expect(find.text('没能发送'), findsOneWidget);
+    expect(find.text('Couldn’t send'), findsOneWidget);
     expect(find.byType(HeaderScheduleSheet), findsOneWidget);
-    expect(find.text('立即运行'), findsOneWidget, reason: 'can try again');
+    expect(find.text('Run now'), findsOneWidget, reason: 'can try again');
   });
 
   testWidgets('more tasks: a list, soonest first; a row opens its page', (tester) async {
@@ -212,19 +212,19 @@ void main() {
     await tester.tap(_key);
     await tester.pumpAndSettle();
     expect(find.byType(ScheduleTaskSheetList), findsOneWidget);
-    expect(find.text('自动化任务'), findsOneWidget);
+    expect(find.text('Automations'), findsOneWidget);
     // The interval task is ten minutes overdue: it leads, in warning.
-    final overdue = find.text('每 2 小时 · 已逾期 10 分钟');
-    final upcoming = find.text('每天 21:30 · 下次 今天 21:30');
+    final overdue = find.text('Every 2 hours · 10 minutes overdue');
+    final upcoming = find.text('Daily at 21:30 · next Today 21:30');
     expect(overdue, findsOneWidget);
     expect(upcoming, findsOneWidget);
     expect(tester.getRect(overdue).top, lessThan(tester.getRect(upcoming).top));
-    await tester.tap(find.text('日报提醒'));
+    await tester.tap(find.text('Daily report reminder'));
     await tester.pumpAndSettle();
     expect(find.byType(ScheduleTaskSheetPage), findsOneWidget);
-    expect(find.text('6 小时后'), findsOneWidget);
-    expect(find.byTooltip('返回'), findsOneWidget);
-    await tester.tap(find.byTooltip('返回'));
+    expect(find.text('In 6 hours'), findsOneWidget);
+    expect(find.byTooltip('Back'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.byType(ScheduleTaskSheetList), findsOneWidget);
   });
@@ -240,17 +240,17 @@ void main() {
     expect(_key, findsOneWidget);
     await tester.tap(_key);
     await tester.pumpAndSettle();
-    expect(find.text('今天 21:30'), findsOneWidget);
-    expect(find.text('没能刷新'), findsOneWidget);
+    expect(find.text('Today 21:30'), findsOneWidget);
+    expect(find.text('Couldn’t refresh'), findsOneWidget);
     schedules.fail = false;
     final before = schedules.reads;
-    await tester.tap(find.text('没能刷新'));
+    await tester.tap(find.text('Couldn’t refresh'));
     await tester.pumpAndSettle();
     expect(schedules.reads, before + 1);
-    expect(find.text('没能刷新'), findsNothing);
+    expect(find.text('Couldn’t refresh'), findsNothing);
   });
 
-  testWidgets('the task ending while open: 已结束, still manageable', (tester) async {
+  testWidgets('the task ending while open: Ended, still manageable', (tester) async {
     final schedules = _Schedules([_daily()]);
     await _pump(tester, client, schedules);
     await tester.tap(_key);
@@ -258,10 +258,10 @@ void main() {
     schedules.tasks = [];
     ProviderScope.containerOf(tester.element(find.byType(ChatHeader))).invalidate(sessionSchedulesProvider('s1'));
     await tester.pumpAndSettle();
-    expect(find.text('已结束'), findsOneWidget);
-    expect(find.text('接下来'), findsNothing);
-    expect(find.text('日报提醒'), findsOneWidget, reason: 'last copy kept');
-    expect(find.text('管理'), findsOneWidget);
+    expect(find.text('Ended'), findsOneWidget);
+    expect(find.text('Up next'), findsNothing);
+    expect(find.text('Daily report reminder'), findsOneWidget, reason: 'last copy kept');
+    expect(find.text('Manage'), findsOneWidget);
     // The header lets the clock go once the sheet closes.
     await tester.tap(find.byType(SheetDragHandle));
     await tester.pumpAndSettle();
@@ -273,12 +273,12 @@ void main() {
     await _pump(tester, client, _Schedules([_daily()]));
     final node = tester.getSemantics(find.byKey(const ValueKey('cap')));
     final data = node.getSemanticsData();
-    expect(data.label, '自动化任务：日报提醒，下次今天 21:30');
+    expect(data.label, 'Automations: Daily report reminder, next Today 21:30');
     expect(data.flagsCollection.isButton, isTrue);
     expect(data.hasAction(SemanticsAction.tap), isTrue);
     // The pill keeps its own label; the key isn't merged into it.
-    expect(find.bySemanticsLabel(RegExp('每天的构建检查')), findsWidgets);
-    expect(find.bySemanticsLabel(RegExp('每天的构建检查.*自动化任务')), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Daily build check')), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp('Daily build check.*Automations')), findsNothing);
     semantics.dispose();
   });
 }

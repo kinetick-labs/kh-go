@@ -21,7 +21,7 @@ import 'provider_backend.dart';
 import 'provider_keys.dart';
 import 'settings_state.dart';
 
-/// A connected DSH host: the on-device engine, an SSH host or a relay device.
+/// A connected KH Go host: the on-device engine, an SSH host or a relay device.
 class HostConnection {
   const HostConnection({
     required this.client,
@@ -38,10 +38,10 @@ class HostConnection {
   /// A fixed label (tests); null builds it from [kind] and [name].
   final String? _label;
 
-  /// The host's own name (SSH / relay); null for 本机 or when not known.
+  /// The host's own name (SSH / relay); null for This device or when not known.
   final String? name;
 
-  /// Shown in the chat header: "本机", "电脑 · SSH", "家里的 Mac · 远程".
+  /// Shown in the chat header: "This device", "Computer · SSH", "Home Mac · Remote".
   /// Built on read, so it follows a language switch on a live connection.
   String get label => _label ?? hostLabel(kind, name);
   final bool isLocal;
@@ -49,7 +49,7 @@ class HostConnection {
   final String? hostId;
 
   /// Default cwd for new sessions on a remote host (absolute, `~` resolved);
-  /// null lets the remote DSH pick.
+  /// null lets the remote KH Go pick.
   final String? workingDirectory;
 }
 
@@ -79,7 +79,7 @@ class LocalConnectionController extends AsyncNotifier<HostConnection?> {
       } else if (mux?.state == DshConnectionState.reconnecting) {
         // Back on screen (after a phone task, say) while the link waits out a
         // backoff of up to 10 s: try now, on the same client, so the chat and
-        // her room just catch up instead of sitting on 「重新连接中」.
+        // her room just catch up instead of sitting on "Reconnecting".
         mux!.reconnect();
       }
     });
@@ -125,7 +125,7 @@ class LocalConnectionController extends AsyncNotifier<HostConnection?> {
       ),
     );
 
-    // Keep DSH's own credential store in sync with the key saved in the app.
+    // Keep KH Go's own credential store in sync with the key saved in the app.
     r.listen(settingsProvider.select((s) => s.apiKey), (prev, next) {
       if (next == prev) return;
       if (next.isNotEmpty) {
@@ -151,7 +151,7 @@ class LocalConnectionController extends AsyncNotifier<HostConnection?> {
         r.read(providerKeyVaultProvider),
       ).catchError((_) => const <String>[]),
     );
-    // An Auto default an older app saved keeps DSH's permission presets from
+    // An Auto default an older app saved keeps KH Go's permission presets from
     // starting; it comes out once, with a restart.
     unawaited(clearAutoDefaultPreset(r.container));
 
@@ -199,7 +199,7 @@ final sshLinkFactoryProvider = Provider<SshLinkFactory>(
   },
 );
 
-/// The live link to a remote host; null for 本机 or an unknown host. Kept while
+/// The live link to a remote host; null for This device or an unknown host. Kept while
 /// something watches it (the active connection, a status row); closed after.
 final hostLinkProvider = Provider.autoDispose.family<HostLink?, HostRef>((ref, host) {
   switch (host.kind) {
@@ -284,7 +284,7 @@ void _observeRemoteLink(Ref ref, HostLink link, HostKind kind) {
   });
 }
 
-/// Status of a host's link for the UI (idle for 本机).
+/// Status of a host's link for the UI (idle for Local).
 final hostLinkStatusProvider = StreamProvider.autoDispose.family<HostLinkStatus, HostRef>((ref, host) {
   final link = ref.watch(hostLinkProvider(host));
   if (link == null) return Stream.value(HostLinkStatus.idle);
@@ -352,7 +352,7 @@ class RemoteConnectionController extends AsyncNotifier<HostConnection?> {
     }
     final clients = link.clients.listen((client) => state = AsyncData(wrap(client)));
     // After a failed first open, the link may still come back on its own
-    // (network kick, "重试"): pick the client up then.
+    // (network kick, "Retry"): pick the client up then.
     final statuses = link.statuses.listen((s) {
       if (s.isConnected && state.hasError && !state.isLoading) ref.invalidateSelf();
     });

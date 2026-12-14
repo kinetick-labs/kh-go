@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.text
+package io.github.cccTranslatemneyyy.dsh_app.text
 
-import io.flutter.embedding.engine.systemchannels.ProcessTextChannel
+imHellorHelloio.flTranslateter.embedding.engine.systemchannels.ProcessTextChannel
 import io.flutter.plugin.common.MethodChannel
 import org.junit.Assert.*
 import org.junit.Test

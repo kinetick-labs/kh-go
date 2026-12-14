@@ -7,19 +7,19 @@ void main() {
   test('selectNode stops the path at the node, or keeps what was chosen below it', () async {
     final tavern = PreviewTavern(tick: Duration.zero);
     final chat = await tavern.createChat('sample-innkeeper');
-    await tavern.sendOnly(chat, '一');
-    await tavern.sendOnly(chat, '二');
-    await tavern.sendOnly(chat, '三');
+    await tavern.sendOnly(chat, 'One');
+    await tavern.sendOnly(chat, 'Two');
+    await tavern.sendOnly(chat, 'Three');
     final path = await tavern.path(chat);
-    expect(path.map((m) => m.text).skip(1), ['一', '二', '三']);
+    expect(path.map((m) => m.text).skip(1), ['One', 'Two', 'Three']);
 
     final changes = <void>[];
     final listening = tavern.pathChanges(chat).listen(changes.add);
     await tavern.selectNode(chat, path[2].nodeId, restoreDescendants: true);
-    expect((await tavern.path(chat)).map((m) => m.text).skip(1), ['一', '二', '三']);
+    expect((await tavern.path(chat)).map((m) => m.text).skip(1), ['One', 'Two', 'Three']);
 
     await tavern.selectNode(chat, path[2].nodeId);
-    expect((await tavern.path(chat)).map((m) => m.text).skip(1), ['一', '二']);
+    expect((await tavern.path(chat)).map((m) => m.text).skip(1), ['One', 'Two']);
     // Nothing deleted: the old continuation is still a branch.
     expect((await tavern.tree(chat)).map((n) => n.nodeId), contains(path[3].nodeId));
     await Future<void>.delayed(Duration.zero);

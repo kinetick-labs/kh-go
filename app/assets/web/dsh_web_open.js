@@ -1,10 +1,12 @@
-// "Open this page" bridge for DSH Web. Injected by dsh-app's WebView page
+// "Open this page" bridge for KH Go Web. Injected by dsh-app's WebView page
 // after every load (phone layout on or off); idempotent. The app calls
 // window.__dshAppOpen(target) once to land on a page the official web client
 // has no URL for:
 //
 //   {session: id}             open a session (stored selection + one load)
 //   {panel: 'plugins'|'schedules'}
+//   {panel: 'plugins', pluginsTab: id}  a tab another plugin adds to the
+//                             Plugins page (`plugins.tab` id: 'connectors')
 //   {panel: 'cordis'}         the Cordis plugin panel (sidebar footer badge)
 //   {settings: id, settingsLabels?: [names]}  a settings section; true: dialog only
 //   {pluginItem: [labels]}    a card on the Plugins page (built-in config or
@@ -13,7 +15,7 @@
 //                             by its title
 //   {rightbar: 'files'|'terminal'}  needs a session on screen
 //   {sidebar: true}           the sessions / workspaces sidebar
-//   {newSession: true}        a new conversation (the sidebar's 新会话)
+//   {newSession: true}        a new conversation (the sidebar's New conversation)
 //
 // and window.__dshAppCompose({text, files}) puts a share in the composer on
 // screen the way a paste does (files: {name, type, data: base64}); what
@@ -45,8 +47,8 @@
   // Where the Plugins page marks a card: a bundle's package name, an
   // official item's id.
   var CARD_MARKS = ['data-plugin-package', 'data-plugin-item'];
-  // A card's way into its page ("查看 …").
-  var CARD_OPEN = 'button[aria-label^="查看 "], button[aria-label^="View "]';
+  // A card's way into its page ("View...").
+  var CARD_OPEN = 'button[aria-label^="View "], button[aria-label^="View "]';
   // The crumb back at the top of a page inside the Plugins panel (a
   // plugin's, one of its parts', the experimental list).
   var PLUGINS_CRUMB = '[data-plugin-panel] button[class*="_crumb"]';
@@ -54,27 +56,32 @@
   // can be in (they are matched, never shown).
   var LABELS = {
     panel: {
-      plugins: ['插件', 'Plugins'],
-      schedules: ['自动化任务', 'Automation tasks'],
+      plugins: ['Plugin', 'Plugins'],
+      schedules: ['Automation tasks', 'Automation tasks'],
     },
     settings: {
-      general: ['通用设置', 'General'],
-      models: ['模型', 'Models'],
-      plugins: ['内置插件', 'Built-in plugins'],
-      'agent-presets': ['Agent 预设', 'Agent presets'],
-      account: ['账号与余额', 'Account'],
+      general: ['General settings', 'General'],
+      models: ['Model', 'Models'],
+      // Older hosts (and islands made for them) only: 0.3 has no such section.
+      plugins: ['Built-in plugins', 'Built-in plugins'],
+      'agent-presets': ['Agent presets', 'Agent presets'],
+      account: ['Account and balance', 'Account'],
     },
-    settingsButton: ['设置', 'Settings'],
-    accountMenu: ['账号菜单', 'Account menu'],
-    more: ['更多', 'More'],
-    openRightbar: ['打开右侧边栏', 'Open right sidebar'],
-    newTab: ['新标签页', 'New tab'],
-    pluginsBack: ['返回插件', 'Back to plugins'],
-    files: ['工作区文件', 'Workspace files'],
-    terminal: ['新建终端', 'New terminal'],
-    openSidebar: ['打开侧边栏', 'Open sidebar'],
-    cordis: ['Cordis 插件', 'Cordis plugins'],
-    newSession: ['新会话', '新对话', 'New session', 'New chat'],
+    settingsButton: ['Settings', 'Settings'],
+    accountMenu: ['Account menu', 'Account menu'],
+    more: ['More', 'More'],
+    openRightbar: ['Open right sidebar', 'Open right sidebar'],
+    newTab: ['New tab', 'New tab'],
+    pluginsBack: ['Back to plugins', 'Back to plugins'],
+    pluginsTab: {
+      installed: ['Installed', 'Installed'],
+      connectors: ['Connector', 'Connectors'],
+    },
+    files: ['Workspace files', 'Workspace files'],
+    terminal: ['New terminal', 'New terminal'],
+    openSidebar: ['Open sidebar', 'Open sidebar'],
+    cordis: ['Cordis plugin', 'Cordis plugins'],
+    newSession: ['New session', 'New chat', 'New session', 'New chat'],
   };
 
   function report(ok, step) {
@@ -137,7 +144,7 @@
 
   // A control whose aria-label, text, or the text of one of its leaf
   // elements (cards: title + description) is one of [labels]; a label may
-  // also be followed by a space ("新建终端 在会话工作区运行命令").
+  // also be followed by a space ("New terminal runs commands in the conversation workspace").
   function byName(root, selector, labels) {
     if (!root) return null;
     var nodes = root.querySelectorAll(selector);
@@ -288,7 +295,7 @@
     if (!(await openPanel(r, 'plugins'))) return false;
     var main = function () { return document.querySelector('[data-slot="main"]'); };
     var names = [];
-    labels.forEach(function (l) { names.push(l, '查看 ' + l, 'View ' + l); });
+    labels.forEach(function (l) { names.push(l, 'View ' + l, 'View ' + l); });
     // Wait for the page's cards, then look for ours. The panel remembers a
     // page opened earlier (a plugin's, one of its parts', the experimental
     // list): back to the list first, by its crumb, a press at a time and a
@@ -301,7 +308,11 @@
       var cards = root.querySelector(CARD_OPEN);
       if (cards) return cards;
       if (backs < 3 && Date.now() - pressedAt > 600) {
-        var back = byName(root, 'button', LABELS.pluginsBack) || root.querySelector(PLUGINS_CRUMB);
+        // The panel also remembers another plugin's tab: Installed holds the cards.
+        var list = pluginsTabList();
+        var installed = list && pluginsTabIn(list, 'installed');
+        var back = (installed && !selected(installed) && installed) ||
+          byName(root, 'button', LABELS.pluginsBack) || root.querySelector(PLUGINS_CRUMB);
         if (press(r, back)) {
           backs++;
           pressedAt = Date.now();
@@ -311,11 +322,67 @@
     }, 6000, r);
     if (!rendered) return false;
     var card = pluginCard(main(), labels, names);
-    // Experimental bundles past the first few sit behind the group's "更多".
+    // Experimental bundles past the first few sit behind the group's "More".
     if (!card && press(r, byName(main(), 'button', LABELS.more))) {
       card = await waitFor(function () { return pluginCard(main(), labels, names); }, 2000, r);
     }
     return press(r, card);
+  }
+
+  // The Plugins page's tab list (0.3: only while another plugin adds a tab).
+  function pluginsTabList() {
+    return document.querySelector('[data-plugin-header-part="tabs"] [role="tablist"]');
+  }
+
+  // A tab of that list: the page gives each tab the id `<list id>-<tab id>`,
+  // else (no ids) its label. The list id is what every tab's id starts with
+  // (the list always has Installed and at least one more), so `connectors` never
+  // matches `extra-connectors`; with ids, a label never stands in for a
+  // missing tab.
+  function pluginsTabIn(list, id) {
+    var tabs = list.querySelectorAll('[role="tab"]');
+    var prefix = tabs.length > 1 ? tabs[0].id || '' : '';
+    for (var i = 1; i < tabs.length && prefix; i++) {
+      var other = tabs[i].id || '';
+      var n = 0;
+      while (n < prefix.length && prefix.charAt(n) === other.charAt(n)) n++;
+      prefix = prefix.slice(0, n);
+    }
+    prefix = prefix.slice(0, prefix.lastIndexOf('-') + 1);
+    if (!prefix) return byName(list, '[role="tab"]', LABELS.pluginsTab[id] || []);
+    for (var j = 0; j < tabs.length; j++) {
+      if (tabs[j].id === prefix + id) return tabs[j];
+    }
+    return null;
+  }
+
+  function selected(tab) {
+    return tab.getAttribute('aria-selected') === 'true';
+  }
+
+  // A tab of the Plugins page. A page opened inside a tab hides the tabs:
+  // back by its crumb first, a press at a time and a few at most. The tab
+  // only exists while the plugin that adds it is on.
+  async function openPluginsTab(r, id) {
+    var main = function () { return document.querySelector('[data-slot="main"]'); };
+    var backs = 0;
+    var pressedAt = 0;
+    var tab = await waitFor(function () {
+      var list = pluginsTabList();
+      if (list) return pluginsTabIn(list, id);
+      if (backs < 3 && Date.now() - pressedAt > 600) {
+        var root = main();
+        var back = root && (byName(root, 'button', LABELS.pluginsBack) || root.querySelector(PLUGINS_CRUMB));
+        if (press(r, back)) {
+          backs++;
+          pressedAt = Date.now();
+        }
+      }
+      return null;
+    }, 6000, r);
+    if (!tab) return false;
+    if (selected(tab)) return live(r);
+    return press(r, tab);
   }
 
   async function openRightbar(r, kind) {
@@ -404,7 +471,7 @@
       if (!card) return 0;
       // rc.4 renders one direct rail child per image or file. Keep the
       // count inside this editor's composer, away from conversation history.
-      var rails = card.querySelectorAll('[role="group"][aria-label="Pending attachments"], [role="group"][aria-label="待发送附件"]');
+      var rails = card.querySelectorAll('[role="group"][aria-label="Pending attachments"], [role="group"][aria-label="Pending attachments"]');
       var count = 0;
       for (var i = 0; i < rails.length; i++) count += rails[i].children.length;
       return count;
@@ -539,6 +606,10 @@
     } else if (target.panel) {
       step = 'panel';
       ok = await openPanel(r, target.panel);
+      if (ok && target.panel === 'plugins' && target.pluginsTab) {
+        step = 'pluginsTab';
+        ok = await openPluginsTab(r, target.pluginsTab);
+      }
     } else if (target.settings) {
       step = 'settings';
       ok = await openSettings(r, target.settings, target.settingsLabels, target.settingsPackage);

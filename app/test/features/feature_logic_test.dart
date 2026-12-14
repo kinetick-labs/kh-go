@@ -1,4 +1,4 @@
-// 全部功能 logic: deep-link targets (what the DSH Web bridge receives), the
+// All features logic: deep-link targets (what the KH Go Web bridge receives), the
 // feature catalog's invariants, and the Chinese wording of schedule rules,
 // job states and presets.
 
@@ -52,8 +52,8 @@ void main() {
       expect(const DshWebTarget().isHome, isTrue);
       expect(const DshWebTarget(panel: DshWebPanel.schedules).toJson(), {'panel': 'schedules'});
       expect(const DshWebTarget(settings: DshWebSettings.agentPresets).toJson(), {'settings': 'agent-presets'});
-      expect(const DshWebTarget(pluginItem: ['Agent 循环', 'Agent loop']).toJson(), {
-        'pluginItem': ['Agent 循环', 'Agent loop'],
+      expect(const DshWebTarget(pluginItem: ['Agent loop', 'Agent loop']).toJson(), {
+        'pluginItem': ['Agent loop', 'Agent loop'],
       });
       expect(const DshWebTarget(sessionId: 'session-1', rightbar: DshWebRightbar.terminal).toJson(), {
         'session': 'session-1',
@@ -80,7 +80,7 @@ void main() {
 
     test('bridge results become a short Chinese line on a miss', () {
       expect(DshWebOpenResult.parse('{"ok":true,"step":null}')!.problem, isNull);
-      expect(DshWebOpenResult.parse('{"ok":false,"step":"pluginItem"}')!.problem, contains('没找到这个插件'));
+      expect(DshWebOpenResult.parse('{"ok":false,"step":"pluginItem"}')!.problem, contains('Plugin not found'));
       expect(DshWebOpenResult.parse('{"ok":false}')!.problem, isNotNull);
       expect(DshWebOpenResult.parse('not json'), isNull);
     });
@@ -121,12 +121,12 @@ void main() {
       expect((page as TerminalPage).sessionId, 's1');
       expect(terminal.webFor(null), isNull);
       expect(terminal.webFor('s1'), isNull);
-      // Settings left 全部功能 for 设置; their links still open the page.
+      // Settings left All features for Settings; their links still open the page.
       expect(pageForId('agent-loop', null), isA<AgentLoopSettingsPage>());
     });
 
     test('official surfaces named in the parity table are all present', () {
-      // In 全部功能, or (settings) in 设置 by the same link id.
+      // In All features, or (settings) in Settings by the same link id.
       final ids = {...items.map((i) => i.id), ...SettingsIndex.linkIds};
       expect(
         ids,
@@ -174,37 +174,37 @@ void main() {
 
   group('wording', () {
     test('schedule rules', () {
-      expect(scheduleRule(task('daily', time: '09:00')), '每天 09:00');
-      expect(scheduleRule(task('daily', time: '09:00:30.000')), '每天 09:00:30');
-      expect(scheduleRule(task('weekly', time: '09:00', weekdays: [1, 2, 3, 4, 5])), '每个工作日 09:00');
-      expect(scheduleRule(task('weekly', time: '18:30', weekdays: [3, 1])), '每周一、三 18:30');
-      expect(scheduleRule(task('weekly', time: '10:00', weekdays: [6, 7])), '每个周末 10:00');
-      expect(scheduleRule(task('every', everySeconds: 7200)), '每 2 小时');
-      expect(scheduleRule(task('every', everySeconds: 60)), '每分钟');
-      expect(scheduleRule(task('every', everySeconds: 90)), '每 90 秒');
+      expect(scheduleRule(task('daily', time: '09:00')), 'Every day at 09:00');
+      expect(scheduleRule(task('daily', time: '09:00:30.000')), 'Every day at 09:00:30');
+      expect(scheduleRule(task('weekly', time: '09:00', weekdays: [1, 2, 3, 4, 5])), 'Every weekday at 09:00');
+      expect(scheduleRule(task('weekly', time: '18:30', weekdays: [3, 1])), 'Every Monday and Wednesday at 18:30');
+      expect(scheduleRule(task('weekly', time: '10:00', weekdays: [6, 7])), 'Every weekend at 10:00');
+      expect(scheduleRule(task('every', everySeconds: 7200)), 'Every 2 hours');
+      expect(scheduleRule(task('every', everySeconds: 60)), 'Every minute');
+      expect(scheduleRule(task('every', everySeconds: 90)), 'Every 90 seconds');
       // Cron reads like the builder rule it states, else the official sentence.
-      expect(scheduleRule(task('cron', expression: '0 9 * * 1')), '每周一 09:00');
-      expect(scheduleRule(task('cron', expression: '*/15 9-17 * * 1-5')), '周一至周五 09 至 17 点内每 15 分钟');
-      expect(scheduleRule(task('at')), '仅一次');
+      expect(scheduleRule(task('cron', expression: '0 9 * * 1')), 'Every Monday at 09:00');
+      expect(scheduleRule(task('cron', expression: '*/15 9-17 * * 1-5')), 'Every 15 minutes from 09:00 to 17:00, Monday to Friday');
+      expect(scheduleRule(task('at')), 'Once');
     });
 
     test('relative times and summaries', () {
       final now = DateTime(2026, 10, 24, 15);
-      expect(formatWhen(DateTime(2026, 10, 24, 9, 5), now: now), '今天 09:05');
-      expect(formatWhen(DateTime(2026, 10, 25, 9), now: now), '明天 09:00');
-      expect(formatWhen(DateTime(2026, 10, 23, 21, 15), now: now), '昨天 21:15');
-      expect(formatWhen(DateTime(2026, 11, 2, 8), now: now), '11月2日 08:00');
-      expect(formatWhen(DateTime(2025, 1, 3, 8), now: now), '2025年1月3日 08:00');
+      expect(formatWhen(DateTime(2026, 10, 24, 9, 5), now: now), 'Today at 09:05');
+      expect(formatWhen(DateTime(2026, 10, 25, 9), now: now), 'Tomorrow at 09:00');
+      expect(formatWhen(DateTime(2026, 10, 23, 21, 15), now: now), 'Yesterday at 21:15');
+      expect(formatWhen(DateTime(2026, 11, 2, 8), now: now), 'November 2 at 08:00');
+      expect(formatWhen(DateTime(2025, 1, 3, 8), now: now), 'January 3, 2025 at 08:00');
       expect(
         scheduleSummary(
           task('daily', time: '09:00', scheduledAt: DateTime(2026, 10, 25, 9)),
           now: now,
         ),
-        '每天 09:00 · 下次 明天 09:00',
+        'Every day at 09:00 · Next: tomorrow at 09:00',
       );
       expect(
         scheduleSummary(task('at', active: false, lastDeliveredAt: DateTime(2026, 10, 24, 8)), now: now),
-        '已结束 · 今天 08:00 运行过',
+        'Finished · Ran today at 08:00',
       );
     });
 
@@ -220,14 +220,14 @@ void main() {
       expect(at(2026, 3, 9, 0, 0).difference(at(2026, 3, 8, 0, 0)).inHours, 23);
       expect(at(2026, 11, 2, 0, 0).difference(at(2026, 11, 1, 0, 0)).inHours, 25);
       for (final (now, value, expected) in [
-        (at(2026, 3, 9), at(2026, 3, 8), '昨天 09:05'),
-        (at(2026, 3, 9), at(2026, 3, 7), '3月7日 09:05'),
-        (at(2026, 3, 8), at(2026, 3, 9), '明天 09:05'),
-        (at(2026, 3, 7), at(2026, 3, 9), '3月9日 09:05'),
-        (at(2026, 11, 2), at(2026, 11, 1), '昨天 09:05'),
-        (at(2026, 11, 1), at(2026, 11, 2), '明天 09:05'),
-        (at(2026, 1, 1), at(2025, 12, 31), '昨天 09:05'),
-        (at(2028, 3, 1), at(2028, 2, 29), '昨天 09:05'),
+        (at(2026, 3, 9), at(2026, 3, 8), 'Yesterday at 09:05'),
+        (at(2026, 3, 9), at(2026, 3, 7), 'March 7 at 09:05'),
+        (at(2026, 3, 8), at(2026, 3, 9), 'Tomorrow at 09:05'),
+        (at(2026, 3, 7), at(2026, 3, 9), 'March 9 at 09:05'),
+        (at(2026, 11, 2), at(2026, 11, 1), 'Yesterday at 09:05'),
+        (at(2026, 11, 1), at(2026, 11, 2), 'Tomorrow at 09:05'),
+        (at(2026, 1, 1), at(2025, 12, 31), 'Yesterday at 09:05'),
+        (at(2028, 3, 1), at(2028, 2, 29), 'Yesterday at 09:05'),
       ]) {
         expect(value.toLocal(), same(value));
         expect(formatWhen(value, now: now), expected, reason: '$now / $value');
@@ -244,7 +244,7 @@ void main() {
         startedAt: now.subtract(const Duration(minutes: 3, seconds: 5)),
         progress: 'ready on :5173',
       );
-      expect(jobSummary(running, now: now), '运行中 · 已运行 3 分 05 秒 · ready on :5173');
+      expect(jobSummary(running, now: now), 'Running · Running for 3 min 05 sec · ready on :5173');
       final done = JobInfo(
         id: 'j2',
         kind: 'bash',
@@ -253,14 +253,14 @@ void main() {
         startedAt: now.subtract(const Duration(seconds: 40)),
         finishedAt: now.subtract(const Duration(seconds: 28)),
       );
-      expect(jobSummary(done, now: now), '失败 · 用时 12 秒');
+      expect(jobSummary(done, now: now), 'Failed · Took 12 seconds');
     });
 
     test('preset names follow the official copy', () {
-      expect(permissionName('workspace-write'), '工作区内修改');
-      expect(permissionName('my-preset', '我的预设'), '我的预设');
-      expect(agentPresetName(const AgentPresetInfo(id: 'cordis')), '创造模式');
-      expect(agentPresetName(const AgentPresetInfo(id: 'mine', name: '我的')), '我的');
+      expect(permissionName('workspace-write'), 'Changes in workspace');
+      expect(permissionName('my-preset', 'My presets'), 'My presets');
+      expect(agentPresetName(const AgentPresetInfo(id: 'cordis')), 'Creator mode');
+      expect(agentPresetName(const AgentPresetInfo(id: 'mine', name: 'Mine')), 'Mine');
       expect(agentPresetName(const AgentPresetInfo(id: 'mine')), 'mine');
     });
   });
@@ -269,7 +269,7 @@ void main() {
     const skill = SlashCommand(
       name: 'code-review',
       label: 'code-review',
-      description: '审查改动',
+      description: 'Review changes',
       hint: '',
       kind: SlashCommandKind.skill,
     );
@@ -289,15 +289,15 @@ void main() {
       final all = mergeSlashCommands(host, skills: const [skill, clash]);
       expect(all.map((c) => c.name), ['new', 'model', 'compact', 'export', 'features', 'deploy', 'code-review']);
       expect(all.firstWhere((c) => c.name == 'compact').kind, SlashCommandKind.host);
-      expect(all.firstWhere((c) => c.name == 'features').label, '全部功能');
+      expect(all.firstWhere((c) => c.name == 'features').label, 'All features');
     });
 
     test('a skill takes free text and gets its own icon', () {
       final all = mergeSlashCommands(host, skills: const [skill]);
       expect(resolveSlashCommand(all, 'code-review')?.kind, SlashCommandKind.skill);
-      expect(PaletteContent.of(all, '/code-review 看看 auth 模块'), isNull, reason: 'the argument is already there');
+      expect(PaletteContent.of(all, '/code-review check the auth module'), isNull, reason: 'the argument is already there');
       expect(slashIcon(skill), isNot(slashIconFor('code-review')));
-      expect(resolveSlashCommand(all, '全部功能')?.name, 'features');
+      expect(resolveSlashCommand(all, 'All features')?.name, 'features');
     });
   });
 }

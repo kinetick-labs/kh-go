@@ -30,10 +30,10 @@ async function fixture(t) {
   const [work, outside, temporaryRoot] = ['work', 'outside', 'temporary'].map(name => join(root, name));
   await Promise.all([work, outside, temporaryRoot].map(path => mkdir(path)));
   await writeFile(join(outside, 'secret'), 'OUTSIDE_SECRET');
-  await writeFile(join(outside, '中文'), 'OUTSIDE_UNICODE_SECRET');
+  await writeFile(join(outside, 'Chinese'), 'OUTSIDE_UNICODE_SECRET');
   await writeFile(join(work, 'own'), 'inside');
   await writeFile(join(work, 'binary'), Buffer.from([0, 255, 195, 169]));
-  await writeFile(join(work, 'unicode'), '你好');
+  await writeFile(join(work, 'unicode'), 'Hello');
   await symlinkFixture(outside, join(work, 'escape'));
   const runtime = new VirtualSubprocessRuntime({ workspaceRoots: [work], temporaryRoot });
   t.after(async () => { await runtime.dispose(); await rm(root, { recursive: true, force: true }); });
@@ -52,9 +52,9 @@ async function fixture(t) {
 
 for (const [name, command, merged = false] of [
   ['cat escape', 'cat escape/secret || printf recovered'],
-  ['Unicode cat merged', 'cat escape/中文 2>&1 || printf recovered', true],
+  ['Unicode cat merged', 'cat escape/Chinese 2>&1 || printf recovered', true],
   ['input redirection', 'cat < escape/secret || printf recovered'],
-  ['Unicode input redirection merged', 'cat 2>&1 < escape/中文 || printf recovered', true],
+  ['Unicode input redirection merged', 'cat 2>&1 < escape/Chinese || printf recovered', true],
   ['cd escape', 'cd escape || printf recovered'],
   ['cd merged', 'cd escape 2>&1 || printf recovered', true],
   ['numeric input descriptor', 'cat 3<escape/secret <&3 || printf recovered'],
@@ -67,7 +67,7 @@ for (const [name, command, merged = false] of [
   assert.doesNotMatch(result.stdout + result.stderr, /OUTSIDE_|No such file|\uFFFD/);
   if (merged) assert.equal(result.stderr, '');
   else assert.equal(result.stdout, 'recovered');
-  if (command.includes('中文')) assert.match(result.stdout + result.stderr, /中文/);
+  if (command.includes('Chinese')) assert.match(result.stdout + result.stderr, /Chinese/);
   assert.equal(await readFile(join(f.outside, 'secret'), 'utf8'), 'OUTSIDE_SECRET');
 });
 
@@ -84,13 +84,13 @@ for (const command of [
 
 test('an earlier stderr file redirection receives a later input-denial error', async t => {
   const f = await fixture(t);
-  const result = await f.run('cat 2>diagnostic.txt < escape/中文 || printf recovered');
+  const result = await f.run('cat 2>diagnostic.txt < escape/Chinese || printf recovered');
   assert.equal(result.exitCode, 0);
   assert.equal(result.stdout, 'recovered');
   assert.equal(result.stderr, '');
   const diagnostic = await readFile(join(f.work, 'diagnostic.txt'), 'utf8');
   assert.match(diagnostic, /EACCES/);
-  assert.match(diagnostic, /中文/);
+  assert.match(diagnostic, /Chinese/);
   assert.doesNotMatch(diagnostic, /No such file|OUTSIDE_|\uFFFD/);
 });
 
@@ -105,38 +105,38 @@ for (const command of ['cat missing', 'cat < missing', 'cd missing']) {
 }
 
 test('raw stdout retains 0xff and UTF-8 stderr exactly once after 2>&1', async t => {
-  const f = await fixture(t), result = await f.run('cat binary 缺失文件 2>&1');
+  const f = await fixture(t), result = await f.run('cat binary missing-file 2>&1');
   assert.equal(result.exitCode, 1);
   assert.equal(result.stderrBytes.length, 0);
   assert.deepEqual(result.stdoutBytes, Buffer.concat([
-    Buffer.from([0, 255, 195, 169]), Buffer.from('cat: 缺失文件: No such file or directory\n'),
+    Buffer.from([0, 255, 195, 169]), Buffer.from('cat: missing file: No such file or directory\n'),
   ]));
 });
 
 test('a shared file sink receives binary stdout and UTF-8 stderr unchanged', async t => {
-  const f = await fixture(t), result = await f.run('cat binary 缺失文件 >all 2>&1');
+  const f = await fixture(t), result = await f.run('cat binary missing file >all 2>&1');
   assert.equal(result.exitCode, 1);
   assert.equal(result.stdoutBytes.length, 0);
   assert.equal(result.stderrBytes.length, 0);
   assert.deepEqual(await readFile(join(f.work, 'all')), Buffer.concat([
-    Buffer.from([0, 255, 195, 169]), Buffer.from('cat: 缺失文件: No such file or directory\n'),
+    Buffer.from([0, 255, 195, 169]), Buffer.from('cat: missing file: No such file or directory\n'),
   ]));
 });
 
 test('2>&1 followed by >file keeps the original two sink identities', async t => {
-  const f = await fixture(t), result = await f.run('cat unicode 缺失文件 2>&1 >out');
+  const f = await fixture(t), result = await f.run('cat unicode missing file 2>&1 >out');
   assert.equal(result.exitCode, 1);
-  assert.equal(result.stdout, 'cat: 缺失文件: No such file or directory\n');
+  assert.equal(result.stdout, 'cat: missing file: No such file or directory\n');
   assert.equal(result.stderr, '');
-  assert.equal(await readFile(join(f.work, 'out'), 'utf8'), '你好');
+  assert.equal(await readFile(join(f.work, 'out'), 'utf8'), 'Hello');
 });
 
 for (const [command, expected, exitCode = 0] of [
-  ["for x in 1 2; do printf '你好'; done", '你好你好'],
-  ["if true; then printf '你好'; fi", '你好'],
-  ["printf '你好'; exit 7", '你好', 7],
-  ["f(){ printf '你好'; return 7; }; f", '你好', 7],
-  ["{ printf '你好'; } | cat", '你好'],
+  ["for x in 1 2; do printf 'hello'; done", 'Hello hello'],
+  ["if true; then printf 'hello'; fi", 'Hello'],
+  ["printf 'Hello'; exit 7", 'Hello', 7],
+  ["f(){ printf 'Hello'; return 7; }; f", 'Hello', 7],
+  ["{ printf 'Hello'; } | cat", 'Hello'],
 ]) test(`existing Unicode compound output remains exact: ${command}`, async t => {
   const f = await fixture(t), result = await f.run(command);
   assert.equal(result.exitCode, exitCode);

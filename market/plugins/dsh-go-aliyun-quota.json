@@ -1,0 +1,26 @@
+{
+  "name": "dsh-go-aliyun-quota",
+  "version": "0.1.2",
+  "title": {
+    "zh": "Aliyun quota",
+    "en": "Aliyun quota"
+  },
+  "summary": {
+    "zh": "View Aliyun account balance, coupons and expiry reminders in the status strip and native panels, plus monthly and per-model billing trends and token usage; the AccessKey is stored only on the device.",
+    "en": "Aliyun balance, coupons and expiry on a status strip and native panels, plus monthly spend and per-model token usage. The AccessKey stays on the device."
+  },
+  "category": "usage",
+  "tags": [
+    "quota",
+    "android"
+  ],
+  "keywords": [
+    "Aliyun",
+    "balance",
+    "coupon",
+    "bill",
+    "Aliyun"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/juicer139/dsh-go-aliyun-quota"
+}

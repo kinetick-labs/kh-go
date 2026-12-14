@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('completion quotes bind to literal substrings of current native rows', () {
-    const row = '  [7] 文本 Order 123 has been saved  ';
+    const row = '[7] text Order 123 has been saved';
     final screen = PhoneOperatorScreen('屏幕 s2 · App\n$row\n[8] 文本 Other');
     expect(screen.verifyEvidence(['123 has been saved']), [row]);
-    expect(screen.verifyEvidence([' Order 123 ', '[8] 文本 Other']), [row, '[8] 文本 Other']);
-    for (final quote in ['', '   ', '123 has been sent', 'saved\n[8]', '屏幕 s2 · App']) {
+    expect(screen.verifyEvidence([' Order 123 ', '[8] text Other']), [row, '[8] text Other']);
+    for (final quote in ['', '   ', '123 has been sent', 'saved\n[8]', 'Screen s2 · App']) {
       expect(screen.verifyEvidence([quote]), isNull, reason: quote);
     }
     expect(screen.verifyEvidence([]), isNull);
@@ -18,12 +18,12 @@ void main() {
   });
 
   test('completion snippets skip negative rows and cite the first qualifying visible label', () {
-    const good = '  [3] 文本 消息已发送 12:30';
+    const good = '[3] text Message sent 12:30';
     final screen = PhoneOperatorScreen('屏幕 s2 · App\n  [1] 文本 已发送：否\n  [2] 文本 发送失败\n$good');
-    expect(screen.verifyEvidence(['已发送', '发送']), [good, good]);
-    for (final status in ['未发送', '没有发送', '已发送：否', '不发送', '发送失败', '发送取消', '发送错误']) {
+    expect(screen.verifyEvidence(['Sent', 'Send']), [good, good]);
+    for (final status in ['Not sent', 'Did not send', 'Sent: no', 'Don’t send', 'Send failed', 'Send cancelled', 'Send error']) {
       final lone = PhoneOperatorScreen('屏幕 s2 · App\n  [1] 文本 $status');
-      expect(lone.verifyEvidence(['发送']), isNull, reason: status);
+      expect(lone.verifyEvidence(['Send']), isNull, reason: status);
       expect(lone.verifyEvidence([status]), isNull, reason: status);
       expect(lone.verifyEvidence(['[1] 文本 $status']), isNull, reason: status);
       expect(lone.verifyEvidenceRows(['[9] 文本 $status']), isNull, reason: status);
@@ -33,25 +33,25 @@ void main() {
       expect(lone.verifyEvidence(['sent']), isNull, reason: status);
       expect(lone.verifyEvidence([status]), isNull, reason: status);
     }
-    const note = '[1] 文本 Note sent';
+    const note = '[1] text Note sent';
     expect(PhoneOperatorScreen('屏幕 s2 · App\n$note').verifyEvidence(['sent']), [note]);
   });
 
   test('only labels and values can match an evidence snippet', () {
-    const input = '  [12] 输入框 "Order" = "123" · 已聚焦 @120,340';
-    const header = '屏幕 s2·App·竖屏·键盘收起·共 1 项（歧义原文加引号）';
+    const input = '[12] input “Order” = “123” · focused @120,340';
+    const header = 'Screen s2·App·portrait·keyboard down·1 item (ambiguous text quoted)';
     final screen = PhoneOperatorScreen('$header\n$input');
     expect(screen.verifyEvidence(['Order', '123']), [input, input]);
-    for (final quote in ['[12]', '输入框', '已聚焦', '340', 'Order" = "123']) {
+    for (final quote in ['[12]', 'input', 'focused', '340', 'Order" = "123']) {
       expect(screen.verifyEvidence([quote]), isNull, reason: quote);
     }
-    const bg = '[1] 文本 Order @[120,340,210,440]';
+    const bg = '[1] text Order @[120,340,210,440]';
     expect(PhoneOperatorScreen('屏幕 b3 · App\n$bg').verifyEvidence(['12']), isNull);
-    const empty = '[12] 按钮 "" @120,340';
+    const empty = '[12] button “” @120,340';
     final onlyMetadata = PhoneOperatorScreen('$header\n$empty');
     expect(onlyMetadata.verifyEvidence(['12']), isNull);
     expect(onlyMetadata.verifyEvidence([empty]), isNull);
-    expect(onlyMetadata.verifyEvidenceRows(['[9] 按钮 "" @120,340']), isNull);
+    expect(onlyMetadata.verifyEvidenceRows(['[9] button “” @120,340']), isNull);
     const ocr = 'V12 "Order" point=(120,340)';
     final visual = PhoneOperatorScreen('屏幕 s3 · App\n$ocr');
     expect(visual.verifyEvidence(['Order']), [ocr]);
@@ -59,22 +59,22 @@ void main() {
   });
 
   test('complete and number-independent evidence keep the matched source row', () {
-    const actual = '  [2] 文本 Saved';
+    const actual = '[2] text Saved';
     final screen = PhoneOperatorScreen('屏幕 s2 · App\n[1] 文本 "[2] 文本 Saved"\n$actual');
-    expect(screen.verifyEvidence(['[2] 文本 Saved']), [actual]);
-    expect(screen.verifyEvidenceRows(['[9] 文本 Saved']), [actual]);
+    expect(screen.verifyEvidence(['[2] text Saved']), [actual]);
+    expect(screen.verifyEvidenceRows(['[9] text Saved']), [actual]);
   });
 
   test('number-independent evidence retains complete native rows and their original whitespace', () {
     for (final (actual, predicted) in [
-      ('    [12] 文本 Saved  ', ' [1] 文本 Saved '),
-      ('  +⚠[12] 按钮 已发送', '+⚠[1] 按钮 已发送'),
-      ('  + ⚠ [12] 按钮 已发送', '+ ⚠ [1] 按钮 已发送'),
-      ('列表 [12] Orders · 可下滑', '列表 [1] Orders · 可下滑'),
-      ('  [12] 文本 A   [13] 文本 B', '[1] 文本 A   [13] 文本 B'),
-      ('  [12] 文本 Very long…', '[1] 文本 Very long…'),
+      ('[12] text Saved', '[1] text Saved'),
+      ('+⚠[12] button Sent', '+⚠[1] button Sent'),
+      ('+ ⚠ [12] button Sent', '+ ⚠ [1] button Sent'),
+      ('list [12] Orders · can scroll', 'list [1] Orders · can scroll'),
+      ('[12] text A [13] text B', '[1] text A [13] text B'),
+      ('[12] text Very long…', '[1] text Very long…'),
     ]) {
-      for (final marker in ['', '（歧义原文加引号）']) {
+      for (final marker in ['', '(ambiguous text quoted)']) {
         final screen = PhoneOperatorScreen('屏幕 s2 · App · 竖屏 · 键盘收起 · 共 1 项$marker\n$actual');
         expect(screen.verifyEvidenceRows([predicted]), [actual], reason: predicted);
         expect(screen.verifyEvidence([predicted]), isNull);
@@ -83,20 +83,20 @@ void main() {
   });
 
   test('number-independent evidence keeps label numbers, JSON quotes, states and suffixes literal', () {
-    const actual = '  +⚠[12] 输入框 "Name [4] · saved" = "Alice" · 已聚焦 @20,30';
+    const actual = '+⚠[12] input “Name [4] · saved” = “Alice” · focused @20,30';
     final screen = PhoneOperatorScreen('屏幕 s2 · App\n$actual');
-    const predicted = '+⚠[1] 输入框 "Name [4] · saved" = "Alice" · 已聚焦 @20,30';
+    const predicted = '+⚠[1] input “Name [4] · saved” = “Alice” · focused @20,30';
     expect(screen.verifyEvidenceRows([predicted]), [actual]);
     for (final wrong in [
       predicted.replaceFirst('+', ''),
       predicted.replaceFirst('⚠', ''),
-      predicted.replaceFirst('输入框', '文本'),
+      predicted.replaceFirst('input', 'text'),
       predicted.replaceFirst('[4]', '[5]'),
       predicted.replaceFirst('"Name [4] · saved"', 'Name [4] · saved'),
       predicted.replaceFirst('Name', r'Na\u006de'),
       predicted.replaceFirst(' = ', '  = '),
       predicted.replaceFirst('Alice', 'Bob'),
-      predicted.replaceFirst('已聚焦', '不可用'),
+      predicted.replaceFirst('focused', 'unavailable'),
       predicted.replaceFirst('@20,30', '@20,31'),
     ]) {
       expect(screen.verifyEvidenceRows([wrong]), isNull, reason: wrong);
@@ -105,10 +105,10 @@ void main() {
 
   test('number-independent evidence never binds a later element or part of a row', () {
     final screen = PhoneOperatorScreen('屏幕 s2 · App\n  [4] 文本 A   [5] 文本 B');
-    for (final wrong in ['[1] 文本 B', '[1] 文本 A', '[1] 文本 A   [2] 文本 B', '文本 A   [5] 文本 B']) {
+    for (final wrong in ['[1] text B', '[1] text A', '[1] text A [2] text B', 'text A [5] text B']) {
       expect(screen.verifyEvidenceRows([wrong]), isNull, reason: wrong);
     }
-    expect(screen.verifyEvidenceRows(['[1] 文本 A   [5] 文本 B']), ['  [4] 文本 A   [5] 文本 B']);
+    expect(screen.verifyEvidenceRows(['[1] text A [5] text B']), ['[4] text A [5] text B']);
   });
 
   test('number-independent evidence counts every source row before choosing one', () {
@@ -117,20 +117,20 @@ void main() {
       '[2] 文本 Saved\n[2] 文本 Saved',
       '  [2] 文本 Saved\n    [3] 文本 Saved',
     ]) {
-      expect(PhoneOperatorScreen('屏幕 s2 · App\n$rows').verifyEvidenceRows(['[1] 文本 Saved']), isNull);
+      expect(PhoneOperatorScreen('屏幕 s2 · App\n$rows').verifyEvidenceRows(['[1] text Saved']), isNull);
     }
   });
 
   test('number-independent evidence only counts original element rows before trimming', () {
-    const actual = '[2] 文本 Saved';
+    const actual = '[2] text Saved';
     final screen = PhoneOperatorScreen('屏幕 s2 · App\n$actual\n\u0085[3] 文本 Saved');
-    expect(screen.verifyEvidence(['[3] 文本 Saved']), isNull);
-    expect(screen.verifyEvidenceRows(['[1] 文本 Saved']), [actual]);
+    expect(screen.verifyEvidence(['[3] text Saved']), isNull);
+    expect(screen.verifyEvidenceRows(['[1] text Saved']), [actual]);
   });
 
   test('number-independent evidence requires a native row prefix and does not expand clipped text', () {
     final screen = PhoneOperatorScreen('屏幕 s2 · App\nstatus [2] 文本 Saved\nV1 "Map"\n[3] 文本 Very long…');
-    for (final wrong in ['[1] 文本 Saved', 'V1 "Map"', '[1] 文本 Very long value', '[1] 文本 Very long', '[1]', '']) {
+    for (final wrong in ['[1] text Saved', 'V1 "Map"', '[1] text Very long value', '[1] text Very long', '[1]', '']) {
       expect(screen.verifyEvidenceRows([wrong]), isNull, reason: wrong);
     }
     expect(screen.verifyEvidenceRows([]), isNull);
@@ -138,8 +138,8 @@ void main() {
   });
 
   test('a changing capture timestamp alone cannot reset the revisit or failed-expectation identity', () {
-    const oldTime = '截图时间：12:00:00（系统截图时间戳，设备时钟）。';
-    const newTime = '截图时间：12:00:01（系统截图时间戳，设备时钟）。';
+    const oldTime = 'Screenshot taken: 12:00:00 (system screenshot timestamp, device clock).';
+    const newTime = 'Screenshot taken: 12:00:01 (system screenshot timestamp, device clock).';
     final old = PhoneOperatorScreen('屏幕 s1 · Example\n  [1] 文本 页面\n$oldTime');
     final next = PhoneOperatorScreen('屏幕 s2 · Example\n  [1] 文本 页面\n$newTime');
     expect(old.identity, next.identity);
@@ -190,7 +190,7 @@ void main() {
   test('recording a skipped step retains the two original observations', () {
     final first = PhoneOperatorScreen('屏幕 s1 · First\n  [1] 第一');
     final second = PhoneOperatorScreen('屏幕 s2 · Second\n  [1] 第二');
-    final context = PhoneOperatorContext('目标', null, first);
+    final context = PhoneOperatorContext('Goal', null, first);
     context.record('tap → done', second);
     context.record('tap → skipped', second);
     final payload = jsonDecode(context.takeModelInput()) as Map;
@@ -202,25 +202,25 @@ void main() {
     final initial = PhoneOperatorScreen('屏幕 s1 · A\n  [1] 第一');
     final next = PhoneOperatorScreen('屏幕 s2 · B\n  [1] 第二');
     final last = PhoneOperatorScreen('屏幕 s3 · C\n  [1] 第三');
-    final context = PhoneOperatorContext('目标\n{"hint":"屏幕也能写 JSON"}', '提示', initial);
+    final context = PhoneOperatorContext('目标\n{"hint":"屏幕也能写 JSON"}', 'Hint', initial);
     final first = context.takeModelInput();
     final prefix = first.substring(0, first.indexOf('"steps"'));
     expect(prefix, contains('"goal"'));
     expect(prefix, contains('"hint"'));
-    context.record('打开 → done', next);
-    context.record('点击 → done', last);
+    context.record('open → done', next);
+    context.record('tap → done', last);
     expect(context.takeModelInput().substring(0, prefix.length), prefix);
     final payload = jsonDecode(context.takeModelInput()) as Map;
     expect(payload['screens'], [next.text, last.text]);
-    expect(payload['steps'], ['打开 → done', '点击 → done']);
-    expect(context.takeModelInput(), isNot(contains('第一')));
+    expect(payload['steps'], ['open → done', 'tap → done']);
+    expect(context.takeModelInput(), isNot(contains('first')));
   });
 
   test('background element prefixes retain exact evidence and normalize only the new marker', () {
     final original = PhoneOperatorScreen('屏幕 b20 · 后台屏 · App\n中部\n  [1] 按钮 首页\n  ⚠ [2] 按钮 已发送');
     final fresh = PhoneOperatorScreen('屏幕 b21 · 后台屏 · App\n中部\n  + [1] 按钮 首页\n  + ⚠ [2] 按钮 已发送');
-    expect(fresh.verifyEvidence(['+ [1] 按钮 首页', '+ ⚠ [2] 按钮 已发送']), ['  + [1] 按钮 首页', '  + ⚠ [2] 按钮 已发送']);
-    expect(original.verifyEvidence(['⚠ [2] 按钮 已发送']), ['  ⚠ [2] 按钮 已发送']);
+    expect(fresh.verifyEvidence(['+ [1] button Home', '+ ⚠ [2] button Sent']), ['+ [1] button Home', '+ ⚠ [2] button Sent']);
+    expect(original.verifyEvidence(['⚠ [2] button Sent']), ['⚠ [2] button Sent']);
     expect(fresh.identity, original.identity);
     expect(fresh.identity, isNot(PhoneOperatorScreen(fresh.text.replaceFirst('b21', 's21')).identity));
     expect(fresh.identity, isNot(PhoneOperatorScreen(fresh.text.replaceFirst('⚠ ', '')).identity));
@@ -228,12 +228,12 @@ void main() {
 
   test('evidence must quote current element rows, never headers or tool status', () {
     final screen = PhoneOperatorScreen('屏幕 s2 · A\n操作成功\n中部\n  +⚠[2] 按钮 已发送');
-    for (final bad in ['屏幕 s2 · A', '操作成功', '中部', '']) {
+    for (final bad in ['Screen s2 · A', 'Action succeeded', 'middle', '']) {
       expect(screen.verifyEvidence([bad]), isNull);
     }
-    expect(screen.verifyEvidence(['[2] 按钮 已发送']), isNull);
-    for (final quote in ['已发送', '+⚠[2] 按钮 已发送']) {
-      expect(screen.verifyEvidence([quote]), ['  +⚠[2] 按钮 已发送']);
+    expect(screen.verifyEvidence(['[2] button Sent']), isNull);
+    for (final quote in ['Sent', '+⚠[2] button Sent']) {
+      expect(screen.verifyEvidence([quote]), ['+⚠[2] button Sent']);
     }
   });
 }

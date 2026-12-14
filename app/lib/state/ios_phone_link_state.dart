@@ -1,4 +1,4 @@
-// 手机操控 → 本机连接 (iOS): the pairing record, the developer connection switch, connection
+// Phone control → Local connection (iOS): the pairing record, the developer connection switch, connection
 // checks and the developer disk image, through lib/phone/ios_phone_link.dart. The native side
 // asks the user every question itself; this only starts each step and shows what came back.
 
@@ -16,7 +16,18 @@ final phoneLinkApiProvider = Provider<PhoneLinkApi?>(
 );
 
 /// A setup step the page can start.
-enum PhoneLinkStep { importPairing, migratePairing, clearPairing, enable, disable, xctestOn, xctestOff, check, mount }
+enum PhoneLinkStep {
+  importPairing,
+  migratePairing,
+  clearPairing,
+  enable,
+  disable,
+  xctestOn,
+  xctestOff,
+  check,
+  downloadDdi,
+  mount,
+}
 
 class PhoneLinkView {
   const PhoneLinkView({this.status, this.failure, this.failedStep, this.checked = false});
@@ -80,6 +91,7 @@ class PhoneLinkController extends Notifier<PhoneLinkView> {
         PhoneLinkStep.xctestOn => api.setXCTestEnabled(true),
         PhoneLinkStep.xctestOff => api.setXCTestEnabled(false),
         PhoneLinkStep.check => api.checkConnection(),
+        PhoneLinkStep.downloadDdi => api.downloadDDI(),
         PhoneLinkStep.mount => api.mountDDI(),
       };
     } on PlatformException catch (error) {

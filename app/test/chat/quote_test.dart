@@ -1,4 +1,4 @@
-// 引用追问: the passage travels as a Markdown blockquote in front of the
+// Quote follow-up: the passage travels as a Markdown blockquote in front of the
 // message and comes back out of it for the bubble. In the composer, the quote
 // chip is a capsule whose quote mark and ✕ sit like end caps (equal insets,
 // mirrored); it sits 12 from the glass's top and sides — concentric with the
@@ -20,10 +20,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/harness.dart';
 
-const _short = '超时重试多发了一次请求';
+const _short = 'Timeout retry sent one extra request';
 const _long =
-    '是**超时重试**多发了一次请求：第一次请求在 30 秒时超时，客户端重试，'
-    '而服务端其实已经处理完了第一次，于是同一笔订单被提交了两次。';
+    'The **timeout retry** sent one extra request: the first request timed out at 30 seconds, the client retried,'
+    'but the server had actually already finished the first one, so the same order was submitted twice.';
 
 final _files = [
   DraftAttachment(name: '复现日志.txt', bytes: Uint8List(2400)),
@@ -104,14 +104,14 @@ void main() {
 
   group('blockquote', () {
     test('a quote goes in front as a blockquote, a blank line after', () {
-      expect(withQuote('第一行\n\n第三行', '这是为什么？'), '> 第一行\n>\n> 第三行\n\n这是为什么？');
-      expect(withQuote('  只有引文  ', ''), '> 只有引文');
-      expect(withQuote('   ', '原样'), '原样');
+      expect(withQuote('第一行\n\n第三行', 'Why is this?'), '> 第一行\n>\n> 第三行\n\n这是为什么？');
+      expect(withQuote('Quote only', ''), '> Quote only');
+      expect(withQuote('   ', 'As is'), 'As is');
     });
 
     test('normalizeQuote folds blank runs and cuts long passages', () {
       expect(normalizeQuote('a  \r\nb\n\n\n\nc\n'), 'a\nb\n\nc');
-      final long = normalizeQuote('字' * (maxQuoteLength + 50));
+      final long = normalizeQuote('char' * (maxQuoteLength + 50));
       expect(long.runes.length, maxQuoteLength + 1);
       expect(long.endsWith('…'), isTrue);
     });
@@ -126,21 +126,21 @@ void main() {
       expect(plain.quote, isNull);
       expect(plain.body, '没有引文\n> 中间的不算');
 
-      expect(splitQuote('> 只有引文'), (quote: '只有引文', body: ''));
+      expect(splitQuote('> Quote only'), (quote: 'Quote only', body: ''));
     });
 
     test('quoteLine shows the passage on one line without Markdown marks', () {
-      expect(quoteLine('## 原因\n- 是**超时重试**\n- `retry` 多了一次'), '原因 是超时重试 retry 多了一次');
+      expect(quoteLine('## 原因\n- 是**超时重试**\n- `retry` 多了一次'), 'The cause is the timeout retry, one extra time');
     });
 
     test('quotes are kept per conversation', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
       final quotes = container.read(composerQuoteProvider.notifier);
-      quotes.set('s1', '  第一段  ');
-      quotes.set('s2', '第二段');
+      quotes.set('s1', 'First paragraph');
+      quotes.set('s2', 'Second paragraph');
       quotes.set('s3', '   ');
-      expect(container.read(composerQuoteProvider), {'s1': '第一段', 's2': '第二段'});
+      expect(container.read(composerQuoteProvider), {'s1': 'First paragraph', 's2': 'Second paragraph'});
       quotes.clear('s1');
       expect(container.read(composerQuoteProvider).keys, ['s2']);
     });
@@ -207,7 +207,7 @@ void main() {
     var removed = 0;
     await _pump(tester, onRemove: () => removed++);
     expect(find.bySemanticsLabel('引用：$_short'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('移除引用'));
+    await tester.tap(find.bySemanticsLabel('Remove quote'));
     expect(removed, 1);
     semantics.dispose();
   });

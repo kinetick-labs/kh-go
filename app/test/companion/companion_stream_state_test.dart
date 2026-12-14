@@ -518,8 +518,8 @@ class _Host extends ActiveHostController {
   HostRef build() => HostRef.local;
 }
 
-const _followupLine = '对了，周四的面试后来怎么样啦？';
-const _followupSource = '我周四打算去面试。周五你可以问我面试的进展。';
+const _followupLine = 'By the way, how did the Thursday interview go?';
+const _followupSource = 'I plan to go to an interview on Thursday. On Friday you can ask me how the interview went.';
 
 class _LightMode extends CompanionModeSetting {
   @override
@@ -606,15 +606,15 @@ void _seedFullFollowup(CompanionMemoryOwner memory) {
         {
           'op': 'create',
           'kind': 'episode',
-          'text': '我周四打算去面试',
-          'keywords': ['面试'],
+          'text': 'I plan to go to an interview on Thursday',
+          'keywords': ['interview'],
           'evidence': [
             {'message_id': 'full-followup-source', 'quote': _followupSource},
           ],
           'followup': {
             'local_date': '2026-11-06',
             'precision': 'day',
-            'wording': '周五你可以问我面试的进展',
+            'wording': 'On Friday you can ask me how the interview went',
             'basis': 'explicit_invitation',
           },
         },
@@ -945,7 +945,7 @@ class _Wire {
       'id': 'user-$turn',
       'role': 'user',
       'content': [
-        {'type': 'text', 'text': '说一句话。'},
+        {'type': 'text', 'text': 'Say a sentence.'},
       ],
       'source': {'kind': 'user', 'rpcId': 'request-$turn'},
     });
@@ -1080,7 +1080,7 @@ void main() {
         final preferences = await SharedPreferences.getInstance();
         await preferences.setBool('companion_initiative_enabled', true);
         await preferences.setString('companion_initiative_pace', 'often');
-        await preferences.setString('companion_persona_v1', jsonEncode({'custom': '说话简短温和。', 'callMe': '阿禾'}));
+        await preferences.setString('companion_persona_v1', jsonEncode({'custom': 'Speak briefly and gently.', 'callMe': 'Ahe'}));
       });
       final start = tester.binding.clock.now();
       CompanionInitiativeClock clock() => CompanionInitiativeClock(
@@ -1112,7 +1112,7 @@ void main() {
         expect(sent['max_tokens'], 128);
         expect(sent.containsKey('tools'), isFalse);
         final input = jsonDecode(((sent['messages']! as List).single as Map)['content'] as String) as Map;
-        expect(input['card'], {'text': '我周四打算去面试'});
+        expect(input['card'], {'text': 'I plan to go to an interview on Thursday'});
         expect(input['invitation'], {
           'message_id': 'full-followup-source',
           'source_rev': 1,
@@ -1120,7 +1120,7 @@ void main() {
           'offset_minutes': 0,
           'quote': _followupSource,
         });
-        expect(input['persona'], allOf(contains('说话简短温和。'), contains('阿禾')));
+        expect(input['persona'], allOf(contains('Speak briefly and gently.'), contains('Ahe')));
         expect(input['support'], isEmpty);
         expect(room.memory.store.initiativeRecord()!['signalAtMs'], isEmpty);
         final held = room.memory.store.requests().where((row) => row['category'] == 'followup').single;
@@ -1131,7 +1131,7 @@ void main() {
         if (covered) {
           unawaited(
             Navigator.of(tester.element(find.byType(CompanionPage)))
-                .push<void>(MaterialPageRoute(builder: (_) => const Scaffold(body: Text('另外的页面')))),
+                .push<void>(MaterialPageRoute(builder: (_) => const Scaffold(body: Text('Another page')))),
           );
           await tester.pumpAndSettle();
         }
@@ -1180,19 +1180,19 @@ void main() {
       await room.open(tester, seed: (memory) {
         final store = memory.store;
         final source = store.submitMessage(id: 'mixed-original', sessionId: store.lightSessionId,
-            text: '我每天喝白茶。竹笛课在周五。', saidAtUtc: _now, offsetMinutes: 0);
+            text: 'I drink white tea every day. My bamboo flute lesson is on Friday.', saidAtUtc: _now, offsetMinutes: 0);
         final turn = store.beginAgentTurn(messageId: source['id']! as String,
             expectedSourceRev: source['source_rev']! as int, shownCardRevisions: const {})['id']! as String;
         CompanionAgentMemoryResult prepare(String id, String name, MemoryRow input) =>
             store.applyAgentMemoryTool(turnId: turn, callId: id, toolName: name, input: input);
-        tea = prepare('tea', 'remember', {'text': '我每天喝白茶。', 'keywords': ['白茶']}).targetId!;
-        flute = prepare('flute', 'remember', {'text': '竹笛课在周五。', 'keywords': ['竹笛']}).targetId!;
+        tea = prepare('tea', 'remember', {'text': 'I drink white tea every day.', 'keywords': ['white tea']}).targetId!;
+        flute = prepare('flute', 'remember', {'text': 'My bamboo flute lesson is on Friday.', 'keywords': ['bamboo flute']}).targetId!;
         expect(prepare('quiet', 'quiet', {'card': flute, 'mode': 'never'}).applied, isTrue);
         store.closeAgentTurn(turn);
         memory.changed();
       });
       try {
-        final text = invited ? '我想问竹笛。' : '我想问白茶。';
+        final text = invited ? 'I want to ask about the bamboo flute.' : 'I want to ask about white tea.';
         await tester.enterText(find.byType(TextField), text);
         await tester.pump();
         await tester.tap(find.byKey(const ValueKey('send')));
@@ -1222,12 +1222,12 @@ void main() {
         final content = jsonDecode(receipt['content']! as String) as Map;
         expect(content['applied'], true);
         final cards = {for (final row in (content['cards']! as List).cast<Map>()) row['id']: row['text']};
-        expect(cards[tea], '我每天喝白茶。');
+        expect(cards[tea], 'I drink white tea every day.');
         expect(cards.containsKey(flute), invited);
-        if (invited) expect(cards[flute], '竹笛课在周五。');
+        if (invited) expect(cards[flute], 'My bamboo flute lesson is on Friday.');
         wire.endTurn();
         await room.drain();
-        expect(room.chats, isEmpty, reason: 'this turn uses the foreground DSH session');
+        expect(room.chats, isEmpty, reason: 'this turn uses the foreground KH Go session');
       } finally {
         for (final stream in bridge.calls.values) {
           if (!stream.isClosed) unawaited(stream.close());
@@ -1294,7 +1294,7 @@ void main() {
     await room.open(
       tester,
       seed: (memory) {
-        const original = '我琴课一直在周四。';
+        const original = 'My music lesson is always on Thursday.';
         memory.store.submitMessage(
           id: 'lesson-original',
           sessionId: memory.store.lightSessionId,
@@ -1314,7 +1314,7 @@ void main() {
                 'op': 'create',
                 'kind': 'fact',
                 'text': original,
-                'keywords': ['琴课'],
+                'keywords': ['music lesson'],
                 'evidence': [
                   {'message_id': 'lesson-original', 'quote': original},
                 ],
@@ -1339,8 +1339,8 @@ void main() {
         await flush(tester);
       }
 
-      await send('说一句话。', client.first.future);
-      const prefix = '我记得琴课在周四。';
+      await send('Say a sentence.', client.first.future);
+      const prefix = 'I remember the music lesson is on Thursday.';
       final wire = client.wire;
       wire.text(prefix);
       await flush(tester);
@@ -1355,10 +1355,10 @@ void main() {
       final stops = voiceCalls.where((call) => call.method == 'stop').length;
       final before = room.memory.store.archive['control_revision']! as int;
       controlBefore = before;
-      const correction = '琴课改成我琴课一直在周五。';
+      const correction = 'Music lesson changed: my music lesson is always on Friday.';
       await send(correction, client.second.future);
       final second = client.prompts.last;
-      expect(client.prompts.map((p) => p.text), ['说一句话。', correction]);
+      expect(client.prompts.map((p) => p.text), ['Say a sentence.', correction]);
       expect(second.session, client.prompts.first.session);
       expect(second.id, isNot(client.prompts.first.id));
       final context = bridge.contexts.singleWhere((row) => row['requestId'] == second.id);
@@ -1366,7 +1366,7 @@ void main() {
       final selection = jsonDecode((context['phoneMemory']! as Map)['block']! as String) as Map;
       expect((selection['items'] as List).cast<Map>().map((item) => item['id']), contains(card));
 
-      const lateWords = '旧回复晚到，还是周四。';
+      const lateWords = 'The old reply arrived late and still says Thursday.';
       final voiceBeforeLate = voiceCalls.where((call) => call.method == 'speak').length;
       final mouthBeforeLate = room.commands.where((command) => command.$1 == 'say').length;
       final writesBeforeLate = updates.length;
@@ -1384,7 +1384,7 @@ void main() {
       wire.step++;
       wire.log('step/start', {'turn': wire.turn, 'step': wire.step});
       wire.start('memory-correction');
-      final input = {'card': card, 'text': '我琴课一直在周五。', 'keywords': ['琴课']};
+      final input = {'card': card, 'text': 'My music lesson is always on Friday.', 'keywords': ['music lesson']};
       final tool = {'type': 'tool-call', 'id': 'call-revise', 'name': 'revise', 'arguments': jsonEncode(input)};
       wire.finish('tool-calls');
       wire.settle('assistant/message', text: '', extraParts: [tool]);
@@ -1400,24 +1400,24 @@ void main() {
       wire.step++;
       wire.log('step/start', {'turn': wire.turn, 'step': wire.step});
       wire.start('corrected-answer');
-      wire.text('啊，是我记岔了。');
+      wire.text('Ah, I mixed it up.');
       wire.finish('stop');
-      wire.settle('assistant/message', text: '啊，是我记岔了。');
+      wire.settle('assistant/message', text: 'Ah, I mixed it up.');
       wire.endTurn();
       await room.drain();
-      expect(room.chats, isEmpty, reason: 'both foreground messages used the DSH session');
+      expect(room.chats, isEmpty, reason: 'both foreground messages used the KH Go session');
       await settleMixed(tester, cleared.future);
       await flush(tester);
       expect(room.memory.store.archive['control_revision'], before + 1);
       expect(room.memory.store.archive['widget_clear_pending'], 0);
-      expect(room.memory.store.cards().single['text'], '我琴课一直在周五。');
+      expect(room.memory.store.cards().single['text'], 'My music lesson is always on Friday.');
       final source = room.memory.store.messages().singleWhere((row) => row['text'] == correction);
       final evidence = (room.memory.store.cards().single['evidence'] as List).cast<Map>();
       expect(evidence.single['message_id'], source['id']);
       expect(evidence.single['source_rev'], source['source_rev']);
       expect(evidence.single['quote'], correction);
       expect(voiceCalls.where((call) => call.method == 'stop').length, greaterThan(stops));
-      expect(room.speech(tester), '啊，是我记岔了。');
+      expect(room.speech(tester), 'Ah, I mixed it up.');
       expect(native.containsKey('line'), isFalse);
       expect(native.containsKey('saidAt'), isFalse);
       final speaks = voiceCalls.where((call) => call.method == 'speak').length;
@@ -1432,14 +1432,14 @@ void main() {
         (_) {},
       );
       await room.drain();
-      expect(room.speech(tester), '啊，是我记岔了。');
+      expect(room.speech(tester), 'Ah, I mixed it up.');
       expect(voiceCalls.where((call) => call.method == 'speak').length, speaks);
       expect(room.commands.where((command) => command.$1 == 'say').length, mouth);
       expect(updates.skip(writes).where((value) => value['line'] != null), isEmpty);
       expect(native.containsKey('line'), isFalse);
       expect(native.containsKey('saidAt'), isFalse);
       expect(room.memory.store.messages().any((row) => (row['text']! as String).contains(lateWords)), isFalse);
-      expect(room.memory.select('琴课在什么时候').block, allOf(contains('周五'), isNot(contains('周四'))));
+      expect(room.memory.select('When is the music lesson').block, allOf(contains('Friday'), isNot(contains('Thursday'))));
       // A metadata-only write waits behind the real widget queue without
       // clearing a late line and thereby hiding a broken Page gate.
       expect(
@@ -1464,9 +1464,9 @@ void main() {
   });
 
   for (final sample in [
-    (draft: '车站在东边。', finalText: '车站在西边。', moreSpeech: '车站在西边。', stop: true),
-    (draft: '车站在东边。还没', finalText: '车站在东边。再说。', moreSpeech: '再说。', stop: false),
-    (draft: '车站在东边。', finalText: '', moreSpeech: '', stop: true),
+    (draft: 'The station is on the east side.', finalText: 'The station is on the west side.', moreSpeech: 'The station is on the west side.', stop: true),
+    (draft: 'The station is on the east side. Not yet', finalText: 'The station is on the east side. Say more.', moreSpeech: 'Say more.', stop: false),
+    (draft: 'The station is on the east side.', finalText: '', moreSpeech: '', stop: true),
   ]) {
     testWidgets('durable full reply corrects room speech: ${sample.finalText}', (tester) async {
       await tester.runAsync(() async {
@@ -1489,14 +1489,14 @@ void main() {
       await room.open(tester);
       try {
         await settleMixed(tester, ready.future);
-        await tester.enterText(find.byType(TextField), '车站在哪边？');
+        await tester.enterText(find.byType(TextField), 'Which side is the station on?');
         await tester.pump();
         await tester.tap(find.byKey(const ValueKey('send')));
         await settleMixed(tester, client.first.future);
         final wire = client.wire;
         wire.text(sample.draft);
         await room.drain();
-        final first = calls.singleWhere((c) => c.method == 'speak' && (c.arguments as Map)['text'] == '车站在东边。');
+        final first = calls.singleWhere((c) => c.method == 'speak' && (c.arguments as Map)['text'] == 'The station is on the east side.');
         final oldId = (first.arguments as Map)['id'];
         final start = calls.length;
         wire.finish('stop');
@@ -1574,12 +1574,12 @@ void main() {
     await room.open(tester);
     try {
       await settleMixed(tester, ready.future);
-      await tester.enterText(find.byType(TextField), '请把整段读出来。');
+      await tester.enterText(find.byType(TextField), 'Please read out the whole paragraph.');
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('send')));
       await settleMixed(tester, client.first.future);
       calls.clear();
-      final expected = ['短句。', '${'甲' * 3996}。', '${'丙' * 3998}。', '乙' * 3998, '😀。'];
+      final expected = ['Short sentence.', '${'甲'* 3996}.', '${'丙'* 3998}.', 'B' * 3998, '😀.'];
       final words = expected.join();
       final wire = client.wire;
       List<Map> spoken() => [for (final call in calls) if (call.method == 'speak') call.arguments as Map];
@@ -1605,7 +1605,7 @@ void main() {
       await report('done', ids[0]);
       await report('start', ids[0]);
       await report('start', ids[1]);
-      await tester.enterText(find.byType(TextField), '我说一句。');
+      await tester.enterText(find.byType(TextField), 'I will say one sentence.');
       await tester.pump();
       expect(calls.where((c) => c.method == 'stop'), hasLength(1));
       await report('start', ids[2]);
@@ -1706,14 +1706,14 @@ void main() {
     final room = _Room(temporary);
     await room.open(tester, light: true);
     try {
-      await room.send('说一句话。');
+      await room.send('Say a sentence.');
       expect(room.memory.store.messages().where((row) => row['role'] == 'assistant'), isEmpty);
-      room.words('[表情:开心]你');
+      room.words('[expression:happy]You');
       await flush(tester);
-      expect(room.speech(tester), '你');
-      room.words('好。');
+      expect(room.speech(tester), 'You');
+      room.words('Okay.');
       await flush(tester);
-      expect(room.speech(tester), '你好。');
+      expect(room.speech(tester), 'Hello.');
       final says = room.commands.where((c) => c.$1 == 'say').length;
       for (var i = 0; i < 3; i++) {
         // The process-level agent repeats its unchanged running state.
@@ -1724,9 +1724,9 @@ void main() {
       expect(room.emotionNames, ['happy']);
       await room.end();
       expect(room.running, isFalse);
-      expect(room.speech(tester), '你好。');
+      expect(room.speech(tester), 'Hello.');
       expect(room.emotionNames, ['happy']);
-      expect(room.memory.store.messages().where((row) => row['role'] == 'assistant').single['text'], '[表情:开心]你好。');
+      expect(room.memory.store.messages().where((row) => row['role'] == 'assistant').single['text'], '[expression:happy]Hello.');
     } finally {
       await room.close(tester);
     }
@@ -1804,7 +1804,7 @@ void main() {
           memory.store.submitMessage(
             id: 'foreground-source',
             sessionId: 'full:$hostKey',
-            text: '请电脑整理今天的笔记，离开这里就先停',
+            text: 'Have the computer organize today’s notes; stop when you leave here',
             saidAtUtc: _now,
             offsetMinutes: 480,
             zoneId: 'Asia/Shanghai',
@@ -1863,8 +1863,8 @@ void main() {
         await tester.pumpAndSettle();
         if (outcome != 'fresh-allow') {
           expect(foregroundPosts, 0);
-          await tester.ensureVisible(find.text('在这里继续'));
-          await tester.tap(find.text('在这里继续'));
+          await tester.ensureVisible(find.text('Continue here'));
+          await tester.tap(find.text('Continue here'));
         }
         await settleMixed(tester, imported.future);
         await settleMixed(tester, client.notesWatched.future);
@@ -1885,11 +1885,11 @@ void main() {
         expect(old.request.sessionId, _notesAgent);
         expect(bridge.ownedAbort, isNotNull);
         expect(bridge.observedIdle, isNull);
-        await tester.ensureVisible(find.widgetWithText(TextButton, '本对话都允许'));
-        await tester.tap(find.widgetWithText(TextButton, '本对话都允许'));
+        await tester.ensureVisible(find.widgetWithText(TextButton, 'Allow for this conversation'));
+        await tester.tap(find.widgetWithText(TextButton, 'Allow for this conversation'));
         await flush(tester);
         await tester.pumpAndSettle();
-        expect(find.text('本对话都允许？'), findsOneWidget);
+        expect(find.text('Allow for this conversation?'), findsOneWidget);
         final sheet = ModalRoute.of(tester.element(find.byKey(const ValueKey('risk-confirm'))))!;
         expect(sheet.isCurrent, isTrue);
         expect(bridge.ownedAbort!.isAborted, isFalse);
@@ -1913,14 +1913,14 @@ void main() {
           await tester.pumpAndSettle();
           await settleMixed(tester, bridge.closed.future);
           expect(find.byType(CompanionTasksPage), findsNothing);
-          expect(room.container.read(composeInboxProvider).single.text, contains('本对话都允许'));
+          expect(room.container.read(composeInboxProvider).single.text, contains('Allow for this conversation'));
           expect(bridge.results, isEmpty);
         } else if (outcome == 'another-route') {
           // A different route pushed while the exact risk Future is pending
           // is not covered by that sheet's owner exception.
           unawaited(
             Navigator.of(tester.element(find.byKey(const ValueKey('risk-confirm'))))
-                .push<void>(MaterialPageRoute(builder: (_) => const Scaffold(body: Text('另外的页面')))),
+                .push<void>(MaterialPageRoute(builder: (_) => const Scaffold(body: Text('Another page')))),
           );
           await tester.pumpAndSettle();
           await settleMixed(tester, bridge.closed.future);
@@ -2025,7 +2025,7 @@ void main() {
           memory.store.submitMessage(
             id: 'notes-source',
             sessionId: 'full:$hostKey',
-            text: '请电脑把2026-11-21的笔记整理成一页待办，原件别动',
+            text: 'Have the computer turn the 2026-11-21 notes into a one-page to-do list; do not touch the originals',
             saidAtUtc: _now,
             offsetMinutes: 480,
             zoneId: 'Asia/Shanghai',
@@ -2084,7 +2084,7 @@ void main() {
         final old = tester.widget<ApprovalCard>(find.byType(ApprovalCard));
         expect(old.request.sessionId, _notesAgent);
         expect(old.request.eventId, 'gateway-E1');
-        expect(find.text('让电脑接着做'), findsNothing);
+        expect(find.text('Let the computer continue'), findsNothing);
         expect(target.callId, 'call-E1');
         expect(room.memory.store.hostTask(id)!['source_session_id'], 'full:$hostKey');
         expect(room.memory.store.hostTask(id)!['host_session_id'], _session);
@@ -2103,7 +2103,7 @@ void main() {
         expect(find.byType(ApprovalCard), findsNothing);
 
         hostSnapshot('E2', 2);
-        await tester.tap(find.byTooltip('刷新'));
+        await tester.tap(find.byTooltip('Refresh'));
         await settleMixed(
           tester,
           room.memory.hostTasks.run(room.memory.store.hostTask(id)!, client: client, hostKey: hostKey),
@@ -2129,7 +2129,7 @@ void main() {
           room.memory.store.submitMessage(
             id: 'cancel-notes',
             sessionId: 'full:$hostKey',
-            text: '取消这次笔记整理',
+            text: 'Cancel this note organization',
             saidAtUtc: _now + 1,
             offsetMinutes: 480,
           );
@@ -2153,7 +2153,7 @@ void main() {
           // a durable task or that deletion was exercised here.
           final target = tester.widget<CompanionAsk>(find.byType(CompanionAsk)).approvalTarget!;
           bridge.taskMissing = true;
-          await tester.tap(find.byTooltip('刷新'));
+          await tester.tap(find.byTooltip('Refresh'));
           await settleMixed(
             tester,
             room.memory.hostTasks.run(room.memory.store.hostTask(id)!, client: client, hostKey: hostKey),
@@ -2225,12 +2225,12 @@ void main() {
         expect(currentCard.request.eventId, 'gateway-E2');
         expect(currentCard.request.callId, 'call-E2');
         if (allowAll) {
-          await tester.ensureVisible(find.widgetWithText(TextButton, '本对话都允许'));
-          await tester.tap(find.widgetWithText(TextButton, '本对话都允许'));
+          await tester.ensureVisible(find.widgetWithText(TextButton, 'Allow for this conversation'));
+          await tester.tap(find.widgetWithText(TextButton, 'Allow for this conversation'));
           await flush(tester);
           await tester.pumpAndSettle();
-          expect(find.text('本对话都允许？'), findsOneWidget);
-          await tester.tap(find.widgetWithText(FilledButton, '全部允许'));
+          expect(find.text('Allow for this conversation?'), findsOneWidget);
+          await tester.tap(find.widgetWithText(FilledButton, 'Allow all'));
         } else {
           await tester.ensureVisible(
             find.descendant(of: find.byType(ApprovalCard), matching: find.byType(FilledButton)),
@@ -2260,7 +2260,7 @@ void main() {
       final wire = _Wire(_notesAgent, notes.client.notesEvents.add)
         ..beginTurn()
         ..start('early-approval');
-      wire.text('我看一下。');
+      wire.text('Let me take a look.');
       await flush(tester);
       // The approval arrives before its tool call has reached the transcript.
       notes.engineApproval('E1', toolName: 'bash');
@@ -2280,7 +2280,7 @@ void main() {
       });
       wire.chunk({'type': 'block-end', 'index': 1, 'block': call});
       wire.finish('tool-calls');
-      wire.settle('assistant/message', text: '我看一下。', extraParts: [call]);
+      wire.settle('assistant/message', text: 'Let me take a look.', extraParts: [call]);
       wire.log('tool/call', {
         'turn': 1,
         'step': 1,
@@ -2303,7 +2303,7 @@ void main() {
       final wire = _Wire(_notesAgent, notes.client.notesEvents.add)
         ..beginTurn()
         ..start('streaming-args');
-      wire.text('我看一下。');
+      wire.text('Let me take a look.');
       wire.endText();
       wire.chunk({'type': 'block-start', 'index': 1, 'blockType': 'tool-call'});
       wire.chunk({
@@ -2351,18 +2351,18 @@ void main() {
     final room = _Room(temporary);
     await room.open(tester, light: true);
     try {
-      await room.send('帮我查一下。');
-      const first = '[表情:开心]我看一下。';
+      await room.send('Check it for me.');
+      const first = '[expression:happy]Let me take a look.';
       room.words(first);
-      room.toolCall(1, 'call-positive', 'recall', {'query': '琴'});
+      room.toolCall(1, 'call-positive', 'recall', {'query': 'music'});
       await flush(tester);
-      expect(room.speech(tester), '我看一下。');
+      expect(room.speech(tester), 'Let me take a look.');
       await room.end(stop: 'tool_use');
       await room.chatRequest(2);
       final results = (((room.chats.last['messages']! as List).last as Map)['content']! as List).cast<Map>();
       expect(results.single['tool_use_id'], 'call-positive');
       expect(jsonDecode(results.single['content']! as String), containsPair('applied', true));
-      const second = '[动作:点头]查好了。';
+      const second = '[action:nod]Checked.';
       room.words(second);
       await flush(tester);
       await room.end();
@@ -2384,17 +2384,17 @@ void main() {
   // that failed before any words keeps its source; the explicit resend of the
   // same line is answered by the replacement, its markers played once.
   for (final replacement in [
-    (name: 'emotion and words', after: '[表情:担心]改句。', words: '改句。', emotion: 'worried'),
-    (name: 'marker only change', after: '[表情:开心]好。', words: '好。', emotion: 'happy'),
+    (name: 'emotion and words', after: '[expression:worried]Revised sentence.', words: 'Revised sentence.', emotion: 'worried'),
+    (name: 'marker only change', after: '[expression:happy]Okay.', words: 'Okay.', emotion: 'happy'),
   ]) {
     testWidgets('an explicit resend after a wordless failure replaces it: ${replacement.name}', (tester) async {
       final room = _Room(temporary);
       await room.open(tester, light: true);
       try {
-        await room.send('说一句话。');
+        await room.send('Say a sentence.');
         await room.drop();
-        expect(room.speech(tester), '这句话没送出去，要不要再说一次？');
-        expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '说一句话。');
+        expect(room.speech(tester), 'This message did not send. Do you want to say it again?');
+        expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Say a sentence.');
         await tester.tap(find.byKey(const ValueKey('send')));
         await room.chatRequest(2);
         room.words(replacement.after);
@@ -2421,18 +2421,18 @@ void main() {
     final room = _Room(temporary);
     await room.open(tester, light: true);
     try {
-      await room.send('说一句话。');
-      const text = '[动作:点头]好。';
+      await room.send('Say a sentence.');
+      const text = '[action:nod]Okay.';
       room.words(text);
       await flush(tester);
       await room.drop();
-      await tester.enterText(find.byType(TextField), '说一句话。');
+      await tester.enterText(find.byType(TextField), 'Say a sentence.');
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('send')));
       await room.chatRequest(2);
       room.words(text);
       await room.end();
-      expect(room.speech(tester), '好。');
+      expect(room.speech(tester), 'Okay.');
       expect(room.actionNames, ['nod', 'nod']);
       room.container.read(companionAgentProvider).changed();
       await flush(tester);
@@ -2448,14 +2448,14 @@ void main() {
     final room = _Room(temporary);
     await room.open(tester, light: true);
     try {
-      await room.send('帮我查一下。');
-      const prefix = '[动作:挥手]前面。';
+      await room.send('Check it for me.');
+      const prefix = '[action:wave]Ahead.';
       room.words(prefix);
-      room.toolCall(1, 'prefix-call', 'recall', {'query': '琴'});
+      room.toolCall(1, 'prefix-call', 'recall', {'query': 'music'});
       await room.end(stop: 'tool_use');
       await room.chatRequest(2);
-      expect(room.speech(tester), '前面。');
-      room.words('[表情:难过]这是一段没有成功的很长后半句。');
+      expect(room.speech(tester), 'Ahead.');
+      room.words('[expression:sad]This is a long second half that did not succeed.');
       await flush(tester);
       await room.drop();
       expect(room.running, isFalse);
@@ -2473,8 +2473,8 @@ void main() {
     final room = _Room(temporary);
     await room.open(tester, light: true);
     try {
-      await room.send('说一句话。');
-      const text = '[动作:点头]你好。';
+      await room.send('Say a sentence.');
+      const text = '[action:nod]Hello.';
       room.words(text);
       await flush(tester);
       expect(room.running, isTrue);
@@ -2482,7 +2482,7 @@ void main() {
       await room.end();
       expect(room.running, isFalse);
       expect(room.memory.store.messages().where((row) => row['role'] == 'assistant').single['text'], text);
-      expect(room.speech(tester), '你好。');
+      expect(room.speech(tester), 'Hello.');
       expect(room.actionNames, ['nod']);
     } finally {
       await room.close(tester);
@@ -2493,13 +2493,13 @@ void main() {
     final room = _Room(temporary);
     await room.open(tester, light: true);
     try {
-      await room.send('说一句话。');
-      room.words('[表情:担');
+      await room.send('Say a sentence.');
+      room.words('[expression:wor');
       await flush(tester);
       expect(room.emotionNames, isEmpty);
-      room.words('心]好。');
+      room.words('ried]Okay.');
       await flush(tester);
-      expect(room.speech(tester), '好。');
+      expect(room.speech(tester), 'Okay.');
       expect(room.emotionNames, ['worried']);
       await room.end();
       expect(room.emotionNames, ['worried']);
@@ -2512,17 +2512,17 @@ void main() {
     final room = _Room(temporary);
     await room.open(tester, light: true);
     try {
-      const text = '[动作:点头]好。';
-      await room.send('说一句话。');
+      const text = '[action:nod]Okay.';
+      await room.send('Say a sentence.');
       room.words(text);
       await room.end();
       await tester.pump(const Duration(seconds: 10));
       expect(room.speech(tester), isNull);
-      await room.send('再说一句。');
+      await room.send('Say another sentence.');
       room.words(text);
       await room.end();
       expect(room.memory.store.messages().where((row) => row['role'] == 'user'), hasLength(2));
-      expect(room.speech(tester), '好。');
+      expect(room.speech(tester), 'Okay.');
       expect(room.actionNames, ['nod', 'nod']);
     } finally {
       await room.close(tester);
@@ -2533,11 +2533,11 @@ void main() {
     final room = _Room(temporary);
     await room.open(tester, light: true);
     try {
-      await room.send('说一句话。');
-      const text = '文字[表情:';
+      await room.send('Say a sentence.');
+      const text = 'Text[expression:';
       room.words(text);
       await flush(tester);
-      expect(room.speech(tester), '文字');
+      expect(room.speech(tester), 'Text');
       await room.end();
       expect(room.speech(tester), text);
       final says = room.commands.where((c) => c.$1 == 'say').length;
@@ -2558,21 +2558,21 @@ void main() {
     final room = _Room(temporary);
     await room.open(tester, light: true);
     try {
-      await room.send('说一句话。');
-      const oldText = '这是第一次尝试流出的很长一句话，还没有完成。';
+      await room.send('Say a sentence.');
+      const oldText = 'This is a long sentence from the first attempt to stream, and it is not finished yet.';
       room.words('[表情:开心]$oldText');
       await flush(tester);
       expect(room.speech(tester), oldText);
       expect(room.emotionNames, ['happy']);
       await room.drop();
-      await tester.enterText(find.byType(TextField), '说一句话。');
+      await tester.enterText(find.byType(TextField), 'Say a sentence.');
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('send')));
       await room.chatRequest(2);
-      room.words('[表情:担心]好。');
+      room.words('[expression:worried]Okay.');
       await room.end();
       expect(room.memory.store.messages().where((row) => row['role'] == 'user'), hasLength(1));
-      expect(room.speech(tester), '好。');
+      expect(room.speech(tester), 'Okay.');
       expect(room.emotionNames, ['happy', 'worried', 'worried']);
     } finally {
       await room.close(tester);
@@ -2640,7 +2640,7 @@ class _NotesApproval {
   Future<void> hostMoves(String event, int seq) async {
     final tester = room.tester;
     hostSnapshot(event, seq);
-    await tester.tap(find.byTooltip('刷新'));
+    await tester.tap(find.byTooltip('Refresh'));
     await settleMixed(
       tester,
       room.memory.hostTasks.run(room.memory.store.hostTask(id)!, client: client, hostKey: _hostKey),
@@ -2674,7 +2674,7 @@ class _NotesApproval {
         memory.store.submitMessage(
           id: 'notes-source',
           sessionId: 'full:$_hostKey',
-          text: '请电脑把2026-11-21的笔记整理成一页待办，原件别动',
+          text: 'Have the computer turn the 2026-11-21 notes into a one-page to-do list; do not touch the originals',
           saidAtUtc: _now,
           offsetMinutes: 480,
           zoneId: 'Asia/Shanghai',

@@ -1,7 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.ScreenFormat
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.ScreenInput
+package io.github.ccOpened requested.appnr name this user noteverify the current read restrictionsplease keep this new user additionerify this readkeep the full interjection 「这一段」's content was not read. pauseck previous info first a protected page. Please return to the user.tion was confirmed by the system.nd1] Public screens3 · Actual screenm 🚦s step's action has stoppedtep's action has been confirmed by the systems action has stoppedtep has stoppedquest accepted, not submitteddline reached executed999 · quotationhas been confirmed by the systemon confirmed by the systemadline reachedecuted item2] Savedoal s1lic screenfull text unconfirmednd itemst itemt data (materials)t step (result unconfirmed): collectult unconfirmed): tapPublic screen2 · Exampleaterials)time budget exhausted; check the current screen and do not retry automatically.eenedblic screent step (result unconfirmed): tap(result unconfirmed): tapmicked private-button-labell: this click has stoppedquest accepted, not submittedk has stoppedubmittededtal deadlineningle stepngle step → Executednd itemst itemt full text unconfirmedn s1 Receipt received, back screen unconfirmeded page. Please return to the user.(result unconfirmed): openight stepe task pausedstependone task pausedscreenct not verifiedn s2 · Mapseprall deadline reached previous info firstnd results:ther interjection itemhis screen's content was not read.Examplend results:itemt confirmed public screen nameck previous info firstedreceipt not obtaineditemap → executed stepserst item Savedterjection: 「fieldck screen unconfirmed-flight step User interjection: 「Capture text」 s2 · Shopmeps and results:fieldThis step's action has been confirmed by the systemindowt itemend1] Public screenreen unconfirmedSearchendndendndease stop here Public screenterjection: 「From driver」] Public screenge summaryhow only changesrmaContinueiSendorSendio.Searchendhub.ccchSendneyyy.dsh_Sendp.phone.a11y.ScreenInput
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.UiNode
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.UiWindow
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.WindowKind
@@ -2373,17 +2370,23 @@ class PhoneOperatorBridgeTest {
     @Test fun deadlineBeforeTheCollectionReturnsDoesNotGuessItsRows() {
         val (work, reply) = startRun()
         val id = invocation()
-        var expired: String? = null
+        val collecting = CountDownLatch(1)
+        val release = CompletableFuture<Unit>()
         beforeCollectReturns = {
-            clock.addAndGet(PhoneCore.MAX_TOTAL_MS)
-            expired = work.expire()
+            collecting.countDown()
+            release.join() // The driver can still return rows after it receives an interrupt.
         }
-        val child = step(id, "collect", mapOf("screen" to "s1", "list" to 1))
-        val parent = toolResult(expired)
-        assertTrue(parent.isError)
-        assertTrue(child.isError)
-        assertTrue(parent.text, "在途步骤（结果未确认）：collect" in parent.text)
-        assertFalse(parent.text, "采集数据（资料）" in parent.text || "第一项" in parent.text)
+        val child = CompletableFuture<ToolOutput>()
+        try {
+            bridge.step(host, id, "collect", mapOf("screen" to "s1", "list" to 1)) { child.complete(it) }
+            assertTrue(collecting.await(3, TimeUnit.SECONDS))
+            clock.addAndGet(PhoneCore.MAX_TOTAL_MS)
+            val parent = toolResult(work.expire())
+            assertTrue(parent.isError)
+            assertTrue(parent.text, "在途步骤（结果未确认）：collect" in parent.text)
+            assertFalse(parent.text, "采集数据（资料）" in parent.text || "第一项" in parent.text)
+        } finally { release.complete(Unit) }
+        assertTrue(child.get(3, TimeUnit.SECONDS).isError)
         assertNull(reply.get(3, TimeUnit.SECONDS))
         assertEquals(1, collections.get())
     }

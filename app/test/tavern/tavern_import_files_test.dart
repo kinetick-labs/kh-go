@@ -29,23 +29,23 @@ final _preset = {
   'temperature': 1.0,
   'openai_max_context': 16384,
   'prompts': [
-    {'identifier': 'main', 'name': '主提示', 'content': '你是{{char}}。'},
+    {'identifier': 'main', 'name': 'Main hint', 'content': 'You are {{char}}.'},
   ],
 };
 
-final _helperScript = {'type': 'script', 'id': 's1', 'name': '状态栏', 'enabled': true, 'content': 'x'};
+final _helperScript = {'type': 'script', 'id': 's1', 'name': 'Status bar', 'enabled': true, 'content': 'x'};
 
 final _quickReplies = {
   'version': 2,
-  'name': '常用',
+  'name': 'Common',
   'qrList': [
-    {'id': 1, 'label': '看看四周', 'message': '我看了看四周。'},
-    {'id': 2, 'label': '生成', 'message': '/gen 继续'},
-    {'id': 3, 'label': '空', 'message': '  '},
+    {'id': 1, 'label': 'Look around', 'message': 'I looked around.'},
+    {'id': 2, 'label': 'Generate', 'message': '/gen continue'},
+    {'id': 3, 'label': 'Empty', 'message': '  '},
   ],
 };
 
-/// An ST chat: its header line names 林晚, then one message.
+/// An ST chat: its header line names Lin Wan, then one message.
 TavernChatFile _chat(String character) => TavernChatFile(
   fileName: 'chat.jsonl',
   bytes: Uint8List.fromList(
@@ -75,8 +75,13 @@ class _Importing extends PreviewTavern {
   }
 }
 
-Future<ProviderContainer> _home(WidgetTester tester, PreviewTavern tavern, List<TavernChatFile> picked) async {
-  SharedPreferences.setMockInitialValues({});
+Future<ProviderContainer> _home(
+  WidgetTester tester,
+  PreviewTavern tavern,
+  List<TavernChatFile> picked, {
+  List<String> savedReplies = const [],
+}) async {
+  SharedPreferences.setMockInitialValues({TavernQuickReplies.key: savedReplies});
   tester.view.physicalSize = const Size(390, 844) * 2;
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
@@ -150,12 +155,12 @@ void main() {
       TavernFileKind.regex,
     );
     expect(kind('qr.json', _quickReplies), TavernFileKind.quickReplies);
-    // 酒馆助手's scripts: one, a folder of them, or a list of either.
+    // Tavern Helper's scripts: one, a folder of them, or a list of either.
     expect(kind('s.json', _helperScript), TavernFileKind.helperScripts);
     final folder = {
       'type': 'folder',
       'id': 'f1',
-      'name': '工具',
+      'name': 'Tools',
       'scripts': [_helperScript],
     };
     expect(kind('f.json', folder), TavernFileKind.helperScripts);
@@ -190,38 +195,59 @@ void main() {
   });
 
   test("an ST chat names its character; a quick reply set gives its messages, not ST's commands", () {
-    expect(tavernChatCharacterName(_chat('林晚').bytes), '林晚');
+    expect(tavernChatCharacterName(_chat('Lin Wan').bytes), 'Lin Wan');
     expect(tavernChatCharacterName(Uint8List.fromList(utf8.encode('not json'))), isNull);
     final (:replies, :skipped) = tavernQuickRepliesOf(_bytes(_quickReplies));
-    expect(replies, ['我看了看四周。']);
+    expect(replies, ['I looked around.']);
     expect(skipped, 1);
   });
 
-  testWidgets('one preset from a file goes to the library, and its 体检 opens', (tester) async {
+  test('chat import reads the first nonblank header and validates UTF-8 throughout', () {
+    final headers = [
+      '\ufeff\r\n\u3000\r\n{"character_name":"  A-Qing "}',
+      '\r\n\t\n{"character_name":"A Qing"}\r',
+      '{"character_name":"A Qing"}\n{"mes":"another character_name"}',
+    ];
+    for (final header in headers) {
+      expect(tavernChatCharacterName(Uint8List.fromList(utf8.encode(header))), 'A Qing');
+    }
+    for (final invalid in ['\t\r\n', '[]\n{"character_name":"later"}', '{"character_name":3}']) {
+      expect(tavernChatCharacterName(Uint8List.fromList(utf8.encode(invalid))), isNull);
+    }
+    final invalidBody = Uint8List.fromList([...utf8.encode('{"character_name":"header"}\n'), 0xff]);
+    expect(tavernChatCharacterName(invalidBody), isNull);
+  });
+
+  testWidgets('one preset from a file goes to the library, and its Health Check opens', (tester) async {
     final tavern = _Importing();
-    await _home(tester, tavern, [_file('长篇小说.json', _preset)]);
+    await _home(tester, tavern, [_file('full-length novel.json', _preset)]);
     await _importFromFile(tester);
     final presets = (await tester.runAsync(() => tavern.watchPresets().first))!;
-    expect(presets.map((p) => p.name), ['长篇小说']);
+    expect(presets.map((p) => p.name), ['Novel']);
     expect(find.byType(TavernImportReportPage), findsOneWidget);
   });
 
   testWidgets('several files at once each go where they belong', (tester) async {
     final tavern = _Importing();
-    final container = await _home(tester, tavern, [
-      _file('长篇小说.json', _preset),
-      _file('常用.json', _quickReplies),
-      _chat('林晚'),
-      _chat('不在书架上'),
-      _file('状态栏.json', _helperScript),
-      TavernChatFile(fileName: 'notes.txt', bytes: Uint8List.fromList(utf8.encode('hello'))),
-    ]);
+    final container = await _home(
+      tester,
+      tavern,
+      [
+        _file('full-length novel.json', _preset),
+        _file('Common.json', _quickReplies),
+        _chat('Lin Wan'),
+        _chat('Not on the bookshelf'),
+        _file('status bar.json', _helperScript),
+        TavernChatFile(fileName: 'notes.txt', bytes: Uint8List.fromList(utf8.encode('hello'))),
+      ],
+      savedReplies: ['Previously saved reply'],
+    );
     await _importFromFile(tester);
 
-    expect((await tester.runAsync(() => tavern.watchPresets().first))!.map((p) => p.name), ['长篇小说']);
-    expect((await tester.runAsync(tavern.listGlobalScripts))!.map((s) => s.name), ['状态栏']);
-    expect(container.read(tavernQuickRepliesProvider), ['我看了看四周。']);
-    // The chat naming 林晚 went to her; the other found no one.
+    expect((await tester.runAsync(() => tavern.watchPresets().first))!.map((p) => p.name), ['Novel']);
+    expect((await tester.runAsync(tavern.listGlobalScripts))!.map((s) => s.name), ['Status bar']);
+    expect(container.read(tavernQuickRepliesProvider), ['Previously saved reply', 'I looked around.']);
+    // The chat naming Lin Wan went to her; the other found no one.
     expect(tavern.chats, [('sample-innkeeper', 'chat.jsonl')]);
     // Several files: no report page in the way.
     expect(find.byType(TavernImportReportPage), findsNothing);

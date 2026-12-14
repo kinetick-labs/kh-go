@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-/** The native backend is selected only by App settings, never by model arguments. */
+package io.github.ccch1mneyyy.dsh_apUser did not respond to the confirmation card; the command was not executed. native backend is selected only by App settings, never by model arguments. */
 fun interface PhoneShellExecutor {
     fun execute(ownerId: Long, command: String, timeoutMs: Long, stillWanted: () -> Boolean,
                 confirm: (String, Int) -> Decision): Map<String, Any?>

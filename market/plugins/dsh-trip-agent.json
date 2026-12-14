@@ -1,0 +1,29 @@
+{
+  "name": "dsh-trip-agent",
+  "version": "1.0.1",
+  "title": {
+    "zh": "Trip Agent",
+    "en": "Trip Agent"
+  },
+  "summary": {
+    "zh": "Real POIs, real road-network travel times, live flight/hotel/ticket prices, and offline itinerary export",
+    "en": "Real POIs and route times, live travel prices, offline itinerary export."
+  },
+  "category": "productivity",
+  "tags": [
+    "web-search"
+  ],
+  "keywords": [
+    "Travel",
+    "Guides",
+    "POI",
+    "Flights & hotels",
+    "Itinerary"
+  ],
+  "screenshots": [
+    "https://cdn.jsdelivr.net/gh/Lukeluoluo/dsh-trip-agent@main/screenshots/01-budget-and-flights.png",
+    "https://cdn.jsdelivr.net/gh/Lukeluoluo/dsh-trip-agent@main/screenshots/02-daily-itinerary.png",
+    "https://cdn.jsdelivr.net/gh/Lukeluoluo/dsh-trip-agent@main/screenshots/03-budget-summary.png"
+  ],
+  "homepage": "https://github.com/Lukeluoluo/dsh-trip-agent"
+}

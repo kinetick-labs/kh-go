@@ -1,16 +1,16 @@
-# J 票据 PDF 文字层依赖
+# J Receipt PDF Text Layer Dependency
 
-`pdfjs-dist` **6.5.438** 是 Mozilla PDF.js 的官方 npm 发布，采用 Apache-2.0。
-本仓库只提交依赖声明、标准 npm lock 和调用源码，不提交官方生成代码、字体、CMap 或安装目录。
+`pdfjs-dist` **6.5.438** is the official npm release of Mozilla PDF.js and is licensed under Apache-2.0.
+This repository commits only dependency declarations, the standard npm lock, and calling source code; it does not commit official generated code, fonts, CMap, or installation directories.
 
-- 官方包：`https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz`
-- npm integrity：`sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA==`
-- Node 要求沿官方包 `>=22.13.0 || >=24`；该功能另核当前 Node 提供 `registerHooks`。
-- 原许可证随安装包保留：`LICENSE`、`cmaps/LICENSE`、`standard_fonts/LICENSE_FOXIT`、`standard_fonts/LICENSE_LIBERATION`。
+- Official package: `https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz`
+- npm integrity: `sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA==`
+- Node requirements follow the official package: `>=22.13.0 || >=24`; this feature additionally verifies that the current Node provides `registerHooks`.
+- Original licenses are retained with the installed package: `LICENSE`, `cmaps/LICENSE`, `standard_fonts/LICENSE_FOXIT`, `standard_fonts/LICENSE_LIBERATION`.
 
-## 本机准备与装配
+## Local Preparation and Assembly
 
-从仓库根运行：
+Run from the repository root:
 
 ```sh
 python3 -I runtime/tests/test_bridge_dependencies.py
@@ -18,36 +18,35 @@ npm ci --prefix runtime/bridge/dsh-go-bridge --ignore-scripts --omit=optional --
 node --test runtime/tests/companion-receipt-pdf.test.mjs
 ```
 
-Python tooling 测试各自创建临时的假安装目录，只验证真实 staging、OH composer 的文件选择/复制、
-许可证路径保留和 Android recipe 输入边界；这些字节不是可执行 PDF.js，不运行或冒充 PDF 解析。
-因此 Generated files 任务的 Python discovery 无需事先安装 bridge 依赖，也不改工作区的安装目录。
-真实已安装依赖的版本、许可证及 **stage 后实际 PDF 文字提取**在上面的 Node suite 中硬性验证；
-缺少真包会失败，不自动跳过。现 Runtime CI 先执行同一 `npm ci`，再以 `runtime/tests/*.test.mjs`
-运行该 suite；这与不需要 npm 安装的 Python 工具测试是两项不同证据。
+The Python tooling tests each create their own temporary fake installation directories, verifying only actual staging, the OH composer's file selection/copying, license path retention, and Android recipe input boundaries; these bytes are not executable PDF.js and are neither run nor passed off as PDF parsing.
+Therefore, Python discovery for the Generated files task does not require bridge dependencies to be installed beforehand, and does not modify the workspace's installation directory.
+The versions and licenses of actually installed dependencies, as well as **actual PDF text extraction after staging**, are hard-verified in the Node suite above;
+missing real packages cause failure and are not skipped automatically. The current Runtime CI first runs the same `npm ci`, then runs that suite with `runtime/tests/*.test.mjs`;
+this and the Python tooling tests, which do not require npm installation, are two different pieces of evidence.
 
-`runtime/build-runtime.sh` 采用独立 bridge npm prefix，按同一 lock 运行 `npm ci --omit=optional`，再通过
-`runtime/lib/bridge_dependencies.py` 复制解析用的 190 个官方文件到临时 bridge，交给现有 `rtbuild --bridge`。
-OHOS 的现有 `prepare-inputs.py` 同样准备第三个 bridge prefix；`compose-runtime.py` 核对其安装收据和
-精确 lock，然后取同一子集。没有改变原生目录、模块补丁、Android/OHOS 补丁前缀或全局 provider。
-CI 也先按 lock 安装，然后运行原 source harness 和测试。
+`runtime/build-runtime.sh` uses an independent bridge npm prefix, runs `npm ci --omit=optional` against the same lock, then copies the 190 official files used for parsing to a temporary bridge via
+`runtime/lib/bridge_dependencies.py`, handing them to the existing `rtbuild --bridge`.
+OHOS's existing `prepare-inputs.py` likewise prepares a third bridge prefix; `compose-runtime.py` verifies its installation receipt and
+exact lock, then takes the same subset. The native directory, module patches, Android/OHOS patch prefixes, and global provider are unchanged.
+CI also installs against the lock first, then runs the original source harness and tests.
 
-APK 使用已准备的 `runtime/out/<ABI>/assets`：Gradle 的两个 ABI sourceSets 会把对应 runtime 归档带入包。
-`tooling/build-apk.sh` 的 release 入口先核该归档与 manifest，打 APK 本身不会代替上述 runtime/npm 准备；
-需要从当前源码先生成所选 ABI 的 runtime，再构建 APK。归档内的 bridge 保留所选 PDF 文件及以下许可证。
+The APK uses the prepared `runtime/out/<ABI>/assets`: Gradle's two ABI sourceSets bring the corresponding runtime archive into the package.
+The release entry point of `tooling/build-apk.sh` first verifies that archive and the manifest; building the APK itself does not replace the above runtime/npm preparation;
+you need to first generate the runtime for the selected ABI from the current source, then build the APK. The bridge inside the archive retains the selected PDF files and the following licenses.
 
-保留的子集是原始 package/README/许可证、`legacy/build/pdf.min.mjs`、`pdf.worker.min.mjs`、`cmaps/` 和
-`standard_fonts/`。不装 optional canvas，不装载 native addon，也不把 viewer、Wasm、源码映射和声明文件放进
-这两个手机运行时的 bridge payload。标准 npm 安装目录和临时运行时产物不属于提交内容。
+The retained subset is the original package/README/licenses, `legacy/build/pdf.min.mjs`, `pdf.worker.min.mjs`, `cmaps/`, and
+`standard_fonts/`. Optional canvas is not installed, native addons are not loaded, and the viewer, Wasm, source maps, and declaration files are not placed into
+the bridge payload of these two mobile runtimes. The standard npm installation directory and temporary runtime artifacts are not part of the committed content.
 
-lock 由 `npm install --package-lock-only --ignore-scripts --omit=optional --no-audit --no-fund` 生成。
-optional canvas 及平台包在标准 lock 中有记录，`--omit=optional` 不安装它们；worker 的实际 resolver 也拒绝
-`@napi-rs/canvas`，不因环境已有该包而加载它。
+The lock is generated by `npm install --package-lock-only --ignore-scripts --omit=optional --no-audit --no-fund`.
+Optional canvas and platform packages are recorded in the standard lock, but `--omit=optional` does not install them; the worker's actual resolver also rejects
+`@napi-rs/canvas` and does not load it just because the package is already present in the environment.
 
-## 执行边界
+## Execution Boundary
 
-只走 `receipt-pdf.js` 创建的有限 worker：继承原 Node preload/flags，使用原任务 abort，输入最多 4 MiB、
-最多 5 页、有限文本和条目预算。只提取 PDF 文字层，图片不做 OCR，不执行文档动作。
-worker 的 `fetch` 被拒绝；CMap/字体仅允许源码中的官方文件名集合，资源只能来自这个已安装包。
-解析缺依赖、版本不符、加密、限额或错误都明确失败，不以空成功代替。
+Only the constrained worker created by `receipt-pdf.js` is used: it inherits the original Node preload/flags, uses the original task abort, and has an input limit of 4 MiB,
+at most 5 pages, and bounded text and entry budgets. It extracts only the PDF text layer; images are not OCR'd, and document actions are not executed.
+The worker's `fetch` is denied; CMaps/fonts are limited to the official filename set in the source, and resources can only come from this installed package.
+Missing dependencies, version mismatches, encryption, quota limits, or errors during parsing all fail explicitly rather than being replaced by an empty success.
 
-本机还须实际执行完整 `npm ci`、两端运行时组成、完整 Node CI 和目标设备验证；源码轻测不能替代这些步骤。
+The local machine must still actually perform a full `npm ci`, runtime composition for both ends, the full Node CI, and target-device verification; lightweight source tests cannot replace these steps.

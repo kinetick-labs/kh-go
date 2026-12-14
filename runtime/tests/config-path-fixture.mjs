@@ -1,8 +1,8 @@
 import z from '__PREFIX__/node_modules/@deepseek-ai/schemastery/lib/index.mjs';
 export const name='wave10-config-fixture';
 export const Config=z.object({
-  ordinary:z.string().default('ordinary-old').description('普通字段'),
-  live:z.string().default('live-old').volatile().description('在线字段'),
+  ordinary:z.string().default('ordinary-old').description('Normal field'),
+  live:z.string().default('live-old').volatile().description('Online field'),
   secret:z.string().role('secret'),
   fail:z.boolean().default(false),
 });

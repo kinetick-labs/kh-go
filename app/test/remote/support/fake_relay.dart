@@ -113,7 +113,7 @@ class FakeRelayBackend implements RelayBackend {
 const sampleRelayUser = RelayUser(id: 'u1', displayName: 'chimney', provider: 'github');
 
 const sampleRelayProviders = [
-  RelayAuthProvider(id: 'zhihu', displayName: '知乎'),
+  RelayAuthProvider(id: 'zhihu', displayName: 'Zhihu'),
   RelayAuthProvider(id: 'github', displayName: 'GitHub'),
   RelayAuthProvider(id: 'google', displayName: 'Google'),
 ];
@@ -121,7 +121,7 @@ const sampleRelayProviders = [
 const sampleRelayHosts = [
   RelayHost(
     id: 'mac',
-    name: '家里的 Mac',
+    name: 'Home Mac',
     online: true,
     platform: 'darwin',
     harnessVersion: '0.2.1-rc.2',
@@ -129,7 +129,7 @@ const sampleRelayHosts = [
   ),
   RelayHost(
     id: 'nas',
-    name: '书房 NAS',
+    name: 'Study NAS',
     online: false,
     platform: 'linux',
     harnessVersion: '0.2.0-rc.2',

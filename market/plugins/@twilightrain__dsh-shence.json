@@ -1,0 +1,27 @@
+{
+  "name": "@twilightrain/dsh-shence",
+  "version": "0.1.0",
+  "title": {
+    "zh": "Shence's Day",
+    "en": "Shence's Day"
+  },
+  "summary": {
+    "zh": "Play through all 26,910 days of Shence's life in a KH Go panel: an offline text game with saves kept on device",
+    "en": "Play through all 26,910 days of Shence's life in a KH Go panel. Offline, saves stay on device"
+  },
+  "category": "fun",
+  "tags": [
+    "game"
+  ],
+  "keywords": [
+    "Text game",
+    "Offline game",
+    "Shence"
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/TwilightRainDev/dsh-shence/main/screenshots/1-day.png",
+    "https://raw.githubusercontent.com/TwilightRainDev/dsh-shence/main/screenshots/2-story.png",
+    "https://raw.githubusercontent.com/TwilightRainDev/dsh-shence/main/screenshots/3-in-dsh.png"
+  ],
+  "homepage": "https://github.com/TwilightRainDev/dsh-shence"
+}

@@ -1,4 +1,4 @@
-// The credit under the DSH Remote card: only the project name opens
+// The credit under the KH Go Remote card: only the project name opens
 // github.com/liguobao/ds-harness-remote; its tap area reaches 48dp tall into
 // the empty space around the line and stays clear of every control near it.
 
@@ -131,10 +131,10 @@ void main() {
 
   Finder card(String text) => find.ancestor(of: find.text(text), matching: find.byType(SheetGroup));
 
-  testWidgets('reads 服务由 liguobao/ds-harness-remote 提供', (tester) async {
+  testWidgets('reads service provided by liguobao/ds-harness-remote', (tester) async {
     await pump(tester);
-    expect(creditText(tester), startsWith('服务由 liguobao/ds-harness-remote\u2060\uFFFC 提供'));
-    expect(find.textContaining('李国宝', findRichText: true), findsNothing);
+    expect(creditText(tester), startsWith('Service provided by liguobao/ds-harness-remote\u2060\uFFFC'));
+    expect(find.textContaining('Li Guobao', findRichText: true), findsNothing);
   });
 
   testWidgets('tapping the project name opens its GitHub page', (tester) async {
@@ -152,8 +152,8 @@ void main() {
 
   testWidgets('the rest of the line does nothing', (tester) async {
     await pump(tester);
-    await tester.tapAt(partRect(tester, '服务由').center);
-    await tester.tapAt(partRect(tester, '提供').center);
+    await tester.tapAt(partRect(tester, 'Service by').center);
+    await tester.tapAt(partRect(tester, 'Provide').center);
     // Just past either end of the link, on its line.
     final name = partRect(tester, 'liguobao/ds-harness-remote');
     final glyph = tester.getRect(find.descendant(of: find.byType(RelayCredit), matching: find.byType(Icon)));
@@ -161,7 +161,7 @@ void main() {
     await tester.tapAt(Offset(glyph.right + 3, name.center.dy));
     // Below the reach of the link, and beside it in the space it reaches into.
     await tester.tapAt(Offset(name.center.dx, lineRect(tester).bottom + 23.5));
-    await tester.tapAt(Offset(partRect(tester, '服务由').center.dx, lineRect(tester).bottom + 10));
+    await tester.tapAt(Offset(partRect(tester, 'Service by').center.dx, lineRect(tester).bottom + 10));
     await frames(tester, 2);
     expect(opened, isEmpty);
   });
@@ -180,12 +180,12 @@ void main() {
 
   testWidgets('the tap area is 48dp tall and overlaps no other control', (tester) async {
     await pump(tester);
-    final relayCard = tester.getRect(card('登录 DSH Remote'));
+    final relayCard = tester.getRect(card('Log in to KH Go Remote'));
     // One button per sign-in provider; the lowest one sits nearest the credit line.
     final signIn = tester.getRect(find.byWidgetPredicate((w) => w is FilledButton).last);
-    final selfHosted = tester.getRect(find.widgetWithText(TextButton, '自建服务器 · 邮箱登录'));
-    final sshTitle = tester.getRect(find.text('SSH 主机'));
-    final sshCard = tester.getRect(card('添加 SSH 主机'));
+    final selfHosted = tester.getRect(find.widgetWithText(TextButton, 'Self-hosted server · email login'));
+    final sshTitle = tester.getRect(find.text('SSH host'));
+    final sshCard = tester.getRect(card('Add SSH host'));
     final line = lineRect(tester);
     final name = partRect(tester, 'liguobao/ds-harness-remote');
     final glyph = tester.getRect(find.descendant(of: find.byType(RelayCredit), matching: find.byType(Icon)));
@@ -226,17 +226,17 @@ void main() {
     await pump(tester);
     final line = lineRect(tester);
     // Card → 8 → the line → the section margin (24) → the next section's title.
-    expect(line.top - tester.getRect(card('登录 DSH Remote')).bottom, closeTo(8, 0.01));
-    expect(tester.getRect(find.text('SSH 主机')).top - line.bottom, closeTo(24, 0.01));
+    expect(line.top - tester.getRect(card('Log in to KH Go Remote')).bottom, closeTo(8, 0.01));
+    expect(tester.getRect(find.text('SSH host')).top - line.bottom, closeTo(24, 0.01));
   });
 
   testWidgets('signing in still opens the sign-in page, not the project', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('使用 GitHub 登录'));
+    await tester.tap(find.text('Sign in with GitHub'));
     await frames(tester, 3);
     expect(signInPages, [Uri.parse('https://dsh.r2049.cn/qr/scan/abc')]);
     expect(opened, isEmpty);
-    await tester.tap(find.text('取消'));
+    await tester.tap(find.text('Cancel'));
     await frames(tester, 3);
   });
 
@@ -252,7 +252,7 @@ void main() {
     await tester.tapAt(partRect(tester, 'liguobao/ds-harness-remote').center);
     await frames(tester, 4);
     expect(clipboard, _project);
-    expect(find.text('没能打开浏览器，网址已复制'), findsOneWidget);
+    expect(find.text('Could not open browser; URL copied'), findsOneWidget);
   });
 
   testWidgets('a browser that throws is a message, not a crash', (tester) async {
@@ -266,12 +266,12 @@ void main() {
     await tester.tapAt(partRect(tester, 'liguobao/ds-harness-remote').center);
     await frames(tester, 4);
     expect(tester.takeException(), isNull);
-    expect(find.text('没能打开浏览器'), findsOneWidget);
+    expect(find.text('Failed to open browser'), findsOneWidget);
   });
 
   testWidgets('a self-hosted server is named after the credit; the link still works', (tester) async {
     await pump(tester, relay: _SelfHostedRelay());
-    expect(creditText(tester), '服务由 liguobao/ds-harness-remote\u2060\uFFFC 提供 · 当前服务器 remote.example.com');
+    expect(creditText(tester), 'Service provided by liguobao/ds-harness-remote\u2060\uFFFC · Current server remote.example.com');
     await tester.tapAt(partRect(tester, 'remote.example.com').center);
     await frames(tester, 2);
     expect(opened, isEmpty);

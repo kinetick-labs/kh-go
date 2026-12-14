@@ -1,4 +1,4 @@
-// DSH Web on a touch screen: behaviour that CSS alone can't give the drawer
+// KH Go Web on a touch screen: behaviour that CSS alone can't give the drawer
 // layout in dsh_web_phone.css. Injected by dsh-app's WebView page after every
 // load; idempotent. Exposes window.__dshApp for the app's own buttons.
 //
@@ -23,7 +23,7 @@
   var OPEN = 'data-dsh-app-drawer';
 
   // The app picks the layout from the frame width (web_view_page.dart) and
-  // keeps it current through rotations and resizes. Below 768px DSH 0.2.2 on
+  // keeps it current through rotations and resizes. Below 768px KH Go 0.2.2 on
   // has a drawer of its own and ties `inert` on the page and the sidebar to its
   // state, so nothing can slide over it: the app's buttons drive that one.
   function drawer() {

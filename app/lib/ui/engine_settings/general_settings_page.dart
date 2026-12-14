@@ -1,8 +1,8 @@
-// 「通用设置」: the preferences the official General settings keep on the
+// 'General settings': the preferences the official General settings keep on the
 // engine — the code work view (`ui-settings`), work details, collapse timing,
 // performance & usage and link opening (`ui-chat`), the busy-Enter behaviour
 // (`ui-conversation`) — all of which only the web client reads, hence the
-// 网页版 groups. Language is left out: the app has its own. KH Go removes the
+// Web Version groups. Language is left out: the app has its own. KH Go removes the
 // session-log upload namespace entirely.
 
 import 'package:flutter/material.dart';
@@ -34,13 +34,18 @@ class GeneralSettingsPage extends StatelessWidget {
             _field('ui-settings', 'enabled'),
             _field('ui-chat', 'transcriptView'),
             _field('ui-chat', 'collapseTiming'),
+            _field('ui-chat', 'foldedReplies'),
             _field('ui-chat', 'performanceUsage'),
           ],
         ),
         SchemaFormSection(
           title: l10n.engineGeneralWebSending,
           footer: l10n.engineGeneralWebOnlyHint,
-          fields: [_field('ui-conversation', 'busyEnter'), _field('ui-chat', 'linkOpening')],
+          fields: [
+            _field('ui-conversation', 'busyEnter'),
+            _field('ui-chat', 'linkOpening'),
+            _field('ui-conversation', 'maxConcurrentFileUploads'),
+          ],
         ),
       ], settings: settings),
     );

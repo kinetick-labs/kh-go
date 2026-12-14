@@ -1,4 +1,4 @@
-// 启动画面 at the app root: RootGate says "ready" the frame its first page is up (no waiting
+// Launch screen at the app root: RootGate says "ready" the frame its first page is up (no waiting
 // for the engine), and the layer over the app comes and goes without the page under it losing
 // its state.
 

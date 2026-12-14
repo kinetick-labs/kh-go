@@ -1,0 +1,25 @@
+{
+  "name": "dsh-science-plugin",
+  "version": "0.15.1",
+  "title": {
+    "zh": "Science Workbench",
+    "en": "KH Go Science Workbench"
+  },
+  "summary": {
+    "zh": "Manage research questions, target results, and supporting evidence in the KH Go Web project panel, and dispatch research tasks. The interface is Web-only.",
+    "en": "Organizes research questions, target results, evidence and specialist-agent tasks in a project dashboard available only in KH Go Web."
+  },
+  "category": "productivity",
+  "tags": [
+    "research",
+    "desktop"
+  ],
+  "keywords": [
+    "research",
+    "project panel",
+    "research questions",
+    "evidence"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/SPYfighting/dsh-science-plugin"
+}

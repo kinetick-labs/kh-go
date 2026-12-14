@@ -9,7 +9,7 @@ void main() {
       tavernAudioState({
         'bgm': {
           'list': [
-            {'title': '雨夜', 'url': 'https://example.com/rain.mp3'},
+            {'title': 'Rainy Night', 'url': 'https://example.com/rain.mp3'},
             {'url': 'https://example.com/inn.ogg'},
             {'title': 'no url'},
             {'url': ''},
@@ -26,7 +26,7 @@ void main() {
       {
         'bgm': {
           'list': [
-            {'title': '雨夜', 'url': 'https://example.com/rain.mp3'},
+            {'title': 'Rainy Night', 'url': 'https://example.com/rain.mp3'},
             {'title': '', 'url': 'https://example.com/inn.ogg'},
           ],
           'settings': {'enabled': false, 'mode': 'shuffle', 'muted': true, 'volume': 100},

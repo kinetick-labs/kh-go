@@ -1,6 +1,5 @@
-// 舞台 › 本局 › 分支 (docs/design/roleplay-ui §7, engine T16): a chat's whole
-// message tree as its branches. A stretch of messages with no fork is one
-// row; where the story forks, the way it is going now carries on unindented
+// Stage › This session › Branches (docs/design/roleplay.md): a chat's whole message tree
+// as its branches. A stretch of messages with no fork is one row; where the story forks, the way it is going now carries on unindented
 // and every other way hangs indented under the fork. The current path is
 // marked. A row switches the story to that branch (its remembered path below
 // comes along), takes a name, or — one the story is not on — goes, for a few
@@ -94,7 +93,7 @@ List<TavernBranch> tavernBranches(List<TavernTreeNode> tree) {
 /// Makes [node] current, with every message above it and the path it last
 /// took below it.
 Future<void> switchTavernBranch(Tavern tavern, String chatId, TavernTreeNode node) =>
-    tavern.selectSibling(chatId, node.nodeId, node.siblingIndex);
+    tavern.selectSibling(chatId, node.nodeId);
 
 class TavernBranchesPage extends ConsumerStatefulWidget {
   const TavernBranchesPage({super.key, required this.chatId});
@@ -168,7 +167,7 @@ class _TavernBranchesPageState extends ConsumerState<TavernBranchesPage> {
               title: named ? l10n.tavernBranchRename : l10n.tavernBranchName,
               onTap: () => Navigator.of(sheet).pop(_BranchAction.name),
             ),
-            // The story's own way is deleted in the chat (删除这条及以后);
+            // The story's own way is deleted in the chat (Delete this and following);
             // here, only a way it is not on.
             if (!branch.current)
               SettingsTile(
@@ -209,7 +208,7 @@ class _TavernBranchesPageState extends ConsumerState<TavernBranchesPage> {
     return _tree.where((n) => under(n.nodeId)).length;
   }
 
-  /// Asks, then the branch and all that grew from it go; 撤销 brings them back.
+  /// Asks, then the branch and all that grew from it go; Undo brings them back.
   Future<void> _delete(TavernBranch branch) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -241,17 +240,18 @@ class _TavernBranchesPageState extends ConsumerState<TavernBranchesPage> {
 
   Future<void> _switch(TavernBranch branch) async {
     final l10n = context.l10n;
-    final navigator = Navigator.of(context);
+    final page = ModalRoute.of(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
     try {
       await switchTavernBranch(_tavern, widget.chatId, branch.last);
     } on Object catch (e) {
-      messenger?.showBriefNotice(l10n.tavernBranchFailed('$e'));
+      if (page?.isCurrent == true) messenger?.showBriefNotice(l10n.tavernBranchFailed('$e'));
       return;
     }
+    if (page == null || !page.isCurrent) return;
     // Back to the story, now on that branch, felt as a swipe to another reply is.
     Feel.tick();
-    if (mounted) navigator.pop();
+    page.navigator!.pop();
     messenger?.showBriefNotice(l10n.tavernBranchSwitched);
   }
 
@@ -338,7 +338,7 @@ class _BranchRow extends StatelessWidget {
     final speaker = first.role == TavernRole.narrator && (first.speaker.isEmpty || first.speaker == 'System')
         ? l10n.tavernNarrator
         : first.speaker;
-    final title = first.branchName ?? '$speaker：${line(first)}';
+    final title = first.branchName ?? '$speaker: ${line(first)}';
     final meta = [
       l10n.tavernBranchCount(branch.nodes.length),
       if (branch.nodes.length > 1) l10n.tavernBranchUntil(line(branch.last)),

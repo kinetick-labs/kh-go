@@ -15,19 +15,19 @@ void main() {
     zip = '${directory.path}/deepseek_data-2026-11-16.zip';
     File(zip).writeAsBytesSync(
       _export({
-        'short': _session('闲聊', current: 1, [
-          _message(1, null, 'USER', [_text('REQUEST', '今天几号')]),
-          _message(2, 1, 'ASSISTANT', [_text('RESPONSE', '十六号')]),
+        'short': _session('Casual chat', current: 1, [
+          _message(1, null, 'USER', [_text('REQUEST', 'What is the date today')]),
+          _message(2, 1, 'ASSISTANT', [_text('RESPONSE', 'The sixteenth')]),
         ]),
-        'long': _session('小满', current: 8, [
-          _message(1, null, 'USER', [_text('REQUEST', '你以后叫小满')]),
-          _message(2, 1, 'ASSISTANT', [_text('THINK', '想一想'), _text('RESPONSE', '好，我是小满')]),
-          _message(3, 2, 'USER', [_text('REQUEST', '在吗')]),
-          _message(4, 3, 'ASSISTANT', status: 'CONTENT_FILTER', [_text('TEMPLATE_RESPONSE', '换个话题吧')]),
-          _message(5, 3, 'ASSISTANT', [_text('RESPONSE', '在的')]),
-          _message(6, 5, 'USER', [_text('REQUEST', '晚安')]),
+        'long': _session('Xiaoman', current: 8, [
+          _message(1, null, 'USER', [_text('REQUEST', 'From now on, your name is Xiaoman.')]),
+          _message(2, 1, 'ASSISTANT', [_text('THINK', 'Think about it'), _text('RESPONSE', 'Okay, I am Xiaoman.')]),
+          _message(3, 2, 'USER', [_text('REQUEST', 'Are you there?')]),
+          _message(4, 3, 'ASSISTANT', status: 'CONTENT_FILTER', [_text('TEMPLATE_RESPONSE', 'Let’s change the subject.')]),
+          _message(5, 3, 'ASSISTANT', [_text('RESPONSE', 'I’m here.')]),
+          _message(6, 5, 'USER', [_text('REQUEST', 'Good night')]),
           _message(7, 6, 'ASSISTANT', status: 'FAILED', const []),
-          _message(8, 7, 'USER', [_text('REQUEST', '还在吗')]),
+          _message(8, 7, 'USER', [_text('REQUEST', 'Still there?')]),
         ]),
       }),
     );
@@ -37,22 +37,73 @@ void main() {
   test('an export lists its conversations longest first and keeps every branch', () {
     expect(isDeepSeekExport(zip), isTrue);
     final list = listDeepSeekExport(zip);
-    expect([for (final s in list) (s.id, s.title, s.messageCount)], [('long', '小满', 7), ('short', '闲聊', 2)]);
+    expect([for (final s in list) (s.id, s.title, s.messageCount)], [('long', 'Xiaoman', 7), ('short', 'Casual chat', 2)]);
     expect(list.first.updatedAt, DateTime.utc(2026, 11, 15));
 
     final session = readDeepSeekSessions(zip, ['long']).single;
     // The reply that failed before a word is gone; what came after it hangs
     // from the line above. The withdrawn reply stays, out of the model's sight.
-    expect([for (final m in session.currentPath) m.text], ['你以后叫小满', '好，我是小满', '在吗', '在的', '晚安', '还在吗']);
-    expect(session.messages.singleWhere((m) => m.id == 2).reasoning, '想一想');
+    expect([for (final m in session.currentPath) m.text], ['From now on, your name is Xiaoman.', 'Okay, I am Xiaoman.', 'Are you there?', 'I’m here.', 'Good night', 'Still there?']);
+    expect(session.messages.singleWhere((m) => m.id == 2).reasoning, 'Think about it');
     expect(
       [
         for (final m in session.messages)
           if (m.hidden) m.text,
       ],
-      ['换个话题吧'],
+      ['Let’s change the subject.'],
     );
     expect(session.messages.singleWhere((m) => m.id == 8).parentId, 6);
+  });
+
+  test('selecting a filtered root keeps its descendants outside the restored path', () async {
+    final messages = [
+      _message(1, null, 'ASSISTANT', const [], status: 'FAILED'),
+      _message(2, 1, 'USER', [_text('REQUEST', 'Another question')]),
+      _message(3, 2, 'ASSISTANT', [_text('RESPONSE', 'A later answer')]),
+      _message(4, 2, 'ASSISTANT', const [], status: 'FAILED'),
+      _message(5, null, 'ASSISTANT', const [], status: 'FAILED'),
+    ];
+    File(zip).writeAsBytesSync(
+      _export({
+        'selected': _session('Empty root', current: 1, messages),
+        'ancestor': _session('Has ancestor', current: 4, messages),
+        'unknown': _session('Unknown', current: 999, messages),
+        'missing': _session('Missing', messages)..remove('current_message_id'),
+        'null': _session('Empty value', messages),
+      }),
+    );
+    final states = readDeepSeekSessions(zip, ['selected', 'ancestor', 'unknown', 'missing', 'null']);
+    expect(states.map((s) => s.currentId), [null, 2, 3, 3, 3]);
+    expect(states.first.currentPath, isEmpty);
+    expect(states.first.messages.map((m) => (m.id, m.parentId)), [(2, null), (3, 2)]);
+
+    final model = _Model();
+    Future<TavernEngine> open() => TavernEngine.openDirectory(
+      Directory('${directory.path}/tavern'),
+      config: TavernModelConfig(apiKey: () async => 'fixture', model: 'fixture'),
+      modelClient: model,
+    );
+    final writer = await open();
+    final TavernDeepSeekImported imported;
+    try {
+      imported = (await writer.importDeepSeekSessions(zip, ['selected'])).single;
+    } finally {
+      await writer.close();
+    }
+    final reader = await open();
+    addTearDown(reader.close);
+    final chatId = imported.chatId;
+    expect(await reader.path(chatId), isEmpty);
+    final tree = await reader.tree(chatId);
+    expect(tree.map((n) => n.preview), ['Another question', 'A later answer']);
+    expect(tree.every((n) => !n.isCurrentPath), isTrue);
+    await reader.send(chatId, 'Continue chatting from here').toList();
+    final prompt = jsonEncode(model.bodies.single['messages']);
+    expect(prompt, contains('Continue chatting from here'));
+    expect(prompt, isNot(contains('Another question')));
+    expect(prompt, isNot(contains('A later answer')));
+    await reader.selectNode(chatId, tree.first.nodeId, restoreDescendants: true);
+    expect((await reader.path(chatId)).map((m) => m.text), ['Another question', 'A later answer']);
   });
 
   test('another zip is not an export', () {
@@ -61,6 +112,42 @@ void main() {
     expect(isDeepSeekExport(other), isFalse);
     expect(() => listDeepSeekExport(other), throwsA(isA<DeepSeekExportException>()));
   });
+
+  for (final (offset, truncatedEmoji) in [(38, '🌊'), (39, ''), (40, '')]) {
+    test('imported card text keeps whole surrogate pairs at title offset $offset', () async {
+      final namePrefix = 'Whale' * offset;
+      final bodyPrefix = 'Whale' * (3960 + offset);
+      final body = '$bodyPrefix🌊尾';
+      File(zip).writeAsBytesSync(
+        _export({
+          'one': _session('$namePrefix🌊尾', current: 3, [
+            _message(1, null, 'USER', [_text('REQUEST', body)]),
+            _message(2, 1, 'ASSISTANT', [_text('RESPONSE', body)]),
+            _message(3, 2, 'USER', [_text('REQUEST', 'Far' * 65536)]),
+          ]),
+        }),
+      );
+      Future<TavernEngine> open() => TavernEngine.openDirectory(
+        Directory('${directory.path}/tavern'),
+        config: TavernModelConfig(apiKey: () async => 'fixture', model: 'fixture'),
+        modelClient: _Model(),
+      );
+      final writer = await open();
+      final TavernDeepSeekImported imported;
+      try {
+        imported = (await writer.importDeepSeekSessions(zip, ['one'])).single;
+      } finally {
+        await writer.close();
+      }
+      final reader = await open();
+      addTearDown(reader.close);
+      final character = (await reader.character(imported.characterId))!;
+      final opening = '$bodyPrefix$truncatedEmoji…';
+      expect(character.name, '$namePrefix$truncatedEmoji');
+      expect(character.description, '这段对话最开始的内容，一直作为设定保留：\n\n用户：$opening\n\n你：$opening');
+      expect((await reader.path(imported.chatId)).first.text, body);
+    });
+  }
 
   test('a conversation taken in continues where it stopped', () async {
     final model = _Model();
@@ -74,8 +161,8 @@ void main() {
     final listed = await engine.inspectDeepSeekExport(zip);
     expect(listed.first.imported, isNull);
     final taken = (await engine.importDeepSeekSessions(zip, ['long'])).single;
-    expect((await engine.watchCharacters().first).single.name, '小满');
-    expect([for (final m in await engine.path(taken.chatId)) m.text], ['你以后叫小满', '好，我是小满', '在吗', '在的', '晚安', '还在吗']);
+    expect((await engine.watchCharacters().first).single.name, 'Xiaoman');
+    expect([for (final m in await engine.path(taken.chatId)) m.text], ['From now on, your name is Xiaoman.', 'Okay, I am Xiaoman.', 'Are you there?', 'I’m here.', 'Good night', 'Still there?']);
 
     // Taking it in again makes nothing new, nor do two imports asked for at once.
     final again = (await engine.importDeepSeekSessions(zip, ['long'])).single;
@@ -86,15 +173,15 @@ void main() {
     ]);
     expect(both.first.single.chatId, both.last.single.chatId);
     // 「闲聊」was left on its first line though a reply follows it: it opens there.
-    expect([for (final m in await engine.path(both.first.single.chatId)) m.text], ['今天几号']);
+    expect([for (final m in await engine.path(both.first.single.chatId)) m.text], ['What is the date today']);
     expect((await engine.inspectDeepSeekExport(zip)).first.imported?.chatId, taken.chatId);
     expect(await engine.watchCharacters().first, hasLength(2));
 
-    await engine.send(taken.chatId, '我回来了').toList();
+    await engine.send(taken.chatId, 'I’m back.').toList();
     final body = model.bodies.single;
     final sent = jsonEncode(body['messages']);
-    expect(sent, allOf(contains('接着最后一条'), contains('好，我是小满'), contains('我回来了')));
-    expect(sent, isNot(contains('换个话题吧')));
+    expect(sent, allOf(contains('Continue from the last message'), contains('Okay, I am Xiaoman.'), contains('I’m back.')));
+    expect(sent, isNot(contains('Let’s change the subject.')));
     expect(body['max_tokens'], 2000);
   });
 }
@@ -110,7 +197,7 @@ class _Model extends TavernModelClient {
     void Function(int attempt)? onRequestStarted,
   }) {
     bodies.add(jsonDecode(jsonEncode(body)) as Map<String, Object?>);
-    return Stream.fromIterable([const ModelText('回复'), const ModelFinished('stop')]);
+    return Stream.fromIterable([const ModelText('Reply'), const ModelFinished('stop')]);
   }
 }
 

@@ -12,7 +12,7 @@ import 'package:dsh_app/ui/chat/dsh_ui/dsh_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, Object?> text([String value = 'hello']) => {'type': 'text', 'text': value};
-Map<String, Object?> metric([String label = '进度', Object value = '70%']) => {
+Map<String, Object?> metric([String label = 'Progress', Object value = '70%']) => {
   'type': 'metric',
   'label': label,
   'value': value,
@@ -36,14 +36,14 @@ Map<String, Object?> confirm([String id = 'go']) => {
 Map<String, Object?> chart() => {
   'type': 'chart',
   'kind': 'bar',
-  'categories': ['5月', '6月', '7月'],
+  'categories': ['May', 'June', 'July'],
   'series': [
     {
-      'name': '支出',
+      'name': 'Expenses',
       'values': [3800, 4100, 3650],
     },
   ],
-  'unit': '元',
+  'unit': 'yuan',
 };
 Map<String, Object?> stack(List<Object?> children) => {'type': 'stack', 'children': children};
 
@@ -82,7 +82,7 @@ void main() {
       for (final json in [options(), confirm()]) {
         expect(ok(json).interactive, isTrue, reason: '${json['type']}');
       }
-      final card = ok(stack([text(), metric('进度', 70), chart(), options(), confirm('ship')]));
+      final card = ok(stack([text(), metric('Progress', 70), chart(), options(), confirm('ship')]));
       expect(card.interactive, isTrue);
       expect(card.issues, isEmpty);
       final metricNode = children(card)[1] as DshUiMetric;
@@ -127,7 +127,7 @@ void main() {
         'value': 70,
       });
       expect(normalizeDshUi(text('70')), text('70'), reason: 'text stays a string');
-      expect(normalizeDshUi(metric('进度', '70%')), metric('进度', '70%'), reason: 'a non-numeric string stays a string');
+      expect(normalizeDshUi(metric('Progress', '70%')), metric('Progress', '70%'), reason: 'a non-numeric string stays a string');
       expect(normalizeDshUi({'value': 'NaN'}), {'value': 'NaN'});
       // Input is not mutated.
       expect(wrapped['children'], isA<Map<String, Object?>>());
@@ -158,7 +158,7 @@ void main() {
       expect(placeholder.issue.path, 'view.children[2].type');
       expect(
         placeholder.issue.message,
-        '未知组件 "gauge"；可用：stack, row, text, metric, chart, compare, steps, callout, options, confirm',
+        'Unknown component ”gauge”; available: stack, row, text, metric, chart, compare, steps, callout, options, confirm',
       );
       expect(view.issues, contains(placeholder.issue));
       // The other children still draw.
@@ -166,11 +166,11 @@ void main() {
       expect(children(view)[1], isA<DshUiMetric>());
 
       // A broken root fails the whole block.
-      expect(invalid(null).toString(), 'view：应该是一个组件对象');
+      expect(invalid(null).toString(), 'view: should be a component object');
       expect(invalid(<Object?>[]).path, 'view.children');
-      expect(invalid({'type': 'text'}).toString(), 'view.text：应该是字符串');
+      expect(invalid({'type': 'text'}).toString(), 'view.text: should be a string');
       expect(invalid({'type': 'stack'}).path, 'view.children');
-      expect(invalid({'type': 'stack', 'children': <Object?>[]}).message, contains('1 到 16'));
+      expect(invalid({'type': 'stack', 'children': <Object?>[]}).message, contains('1 to 16'));
       expect(invalid({'type': 'nope'}).path, 'view.type');
 
       // Lenient where DS Bot is strict: unknown properties and tones.
@@ -182,8 +182,8 @@ void main() {
       // Too long a text is clipped and marked, not rejected.
       final long = ok({'type': 'text', 'text': 'x' * 2001});
       expect((long.root as DshUiText).text.length, 2001); // 2000 + '…'
-      expect(long.root.truncation, '已截断：文字过长');
-      expect(long.issues.single.message, '2001 个字符，超过上限 2000');
+      expect(long.root.truncation, 'Truncated: text too long');
+      expect(long.issues.single.message, '2001 characters, over the limit of 2000');
     });
 
     test('options, depth, node and child limits truncate instead of rejecting', () {
@@ -195,7 +195,7 @@ void main() {
         }),
       );
       expect((tooMany.root as DshUiOptions).options, hasLength(8));
-      expect(tooMany.root.truncation, '已截断：只显示前 8 个选项');
+      expect(tooMany.root.truncation, 'Truncated: showing only the first 8 options');
 
       expect(invalid(options('pick', {'options': <Object?>[]})).path, 'view.options');
       final dup = ok(
@@ -207,7 +207,7 @@ void main() {
         }),
       );
       expect((dup.root as DshUiOptions).labels, ['A']);
-      expect(dup.issues.single.message, contains('重复的 label "A"'));
+      expect(dup.issues.single.message, contains('Duplicate label ”A”'));
 
       // Six levels draw; the seventh becomes a placeholder.
       Map<String, Object?> deep = text();
@@ -217,20 +217,20 @@ void main() {
       expect(ok(deep).nodes.whereType<DshUiPlaceholder>(), isEmpty);
       final tooDeep = ok(stack([deep]));
       final leaf = tooDeep.nodes.whereType<DshUiPlaceholder>().single;
-      expect(leaf.issue.message, '第 7 层，超过上限 6 层');
+      expect(leaf.issue.message, 'Level 7, over the limit of 6 levels');
 
       expect(ok(nodes(40)).nodes, hasLength(40));
       final over = ok(nodes(41));
       expect(over.nodes, hasLength(40));
       expect(over.truncated, isTrue);
-      expect(over.issues.map((i) => i.message), contains(contains('超过 40 个组件')));
+      expect(over.issues.map((i) => i.message), contains(contains('More than 40 components')));
 
       // Ids are not checked: the reply carries labels, not ids.
       expect(ok(stack([options('same'), confirm('same')])).interactive, isTrue);
 
       final many = ok(stack([for (var i = 0; i < 17; i++) text()]));
       expect(children(many), hasLength(16));
-      expect(many.root.truncation, '已截断：还有 1 项没有显示');
+      expect(many.root.truncation, 'Truncated: 1 item not shown');
     });
 
     test('a "__proto__" key is plain data', () {
@@ -270,7 +270,7 @@ void main() {
     });
 
     test('bytes count the source in UTF-8', () {
-      final source = jsonEncode({...text('a'), 'title': '测'});
+      final source = jsonEncode({...text('a'), 'title': 'Test'});
       final view = (parseDshUiUncached(source) as DshUiParsed).view;
       expect(view.bytes, utf8.encode(source).length);
       expect(view.bytes, greaterThan(source.length));
@@ -279,20 +279,20 @@ void main() {
     test('the summary keeps a short list of component values', () {
       final view = ok(stack([metric(), options(), text(' ${'word ' * 30}')]));
       final summary = dshUiSummary(view);
-      expect(summary, startsWith('[视图] '));
-      final parts = summary.substring('[视图] '.length).split('；');
-      expect(parts[0], '进度=70%');
-      expect(parts[1], '选项：A/B/C');
+      expect(summary, startsWith('[View]'));
+      final parts = summary.substring('[View]'.length).split(';');
+      expect(parts[0], 'Progress=70%');
+      expect(parts[1], 'Options: A/B/C');
       expect(parts[2].length, lessThanOrEqualTo(40));
-      expect(parts[2], startsWith('文字：word word'));
+      expect(parts[2], startsWith('Text: word word'));
       final many = ok(stack([for (var i = 0; i < 9; i++) metric('m$i', '1')]));
-      expect(dshUiSummary(many).split('；'), hasLength(8));
-      expect(dshUiSummary(ok(stack([text('a')]))), '[视图] 文字：a');
+      expect(dshUiSummary(many).split(';'), hasLength(8));
+      expect(dshUiSummary(ok(stack([text('a')]))), '[View] Text: a');
       final titled = ok({
         ...stack([chart()]),
-        'title': '近 3 个月支出',
+        'title': 'Expenses over the last 3 months',
       });
-      expect(dshUiSummary(titled), '[视图] 近 3 个月支出：图表：5月=3,800 元, 6月=4,100 元, 7月=3,650 元');
+      expect(dshUiSummary(titled), '[View] Expenses over the last 3 months: Chart: May=3,800 yuan, June=4,100 yuan, July=3,650 yuan');
     });
 
     test('an answer keeps the question-card selection rules', () {
@@ -305,7 +305,7 @@ void main() {
       );
       // DS Bot keeps the first label in the order sent; a reply we build has
       // one label for a single choice, so ours keeps the first in option order.
-      final single = dshUiAnswerFor(view, const DshUiReply(kind: DshUiReplyKind.choice, value: 'Z、B、A'));
+      final single = dshUiAnswerFor(view, const DshUiReply(kind: DshUiReplyKind.choice, value: 'Z, B, A'));
       expect(single!.selected, ['A']);
       expect(single.nodePath, 'view.children[0]');
       final none = dshUiAnswerFor(view, const DshUiReply(kind: DshUiReplyKind.choice, value: 'nope'));
@@ -319,7 +319,7 @@ void main() {
       expect(no!.confirmed, isFalse);
 
       final multi = ok(options('many', {'multi': true}));
-      final picked = dshUiAnswerFor(multi, const DshUiReply(kind: DshUiReplyKind.choice, value: 'A、A、C、nope'));
+      final picked = dshUiAnswerFor(multi, const DshUiReply(kind: DshUiReplyKind.choice, value: 'A, A, C, nope'));
       expect(picked!.selected, ['A', 'C']);
     });
   });
@@ -330,22 +330,17 @@ void main() {
       expect(parsed, isA<DshUiInvalid>());
       final error = (parsed as DshUiInvalid).error;
       expect(error.path, 'view');
-      expect(error.message, startsWith('不是合法的 JSON'));
-      expect(parsed.resendText, startsWith('上一个 dsh-ui 视图无法显示：view：不是合法的 JSON'));
-      expect(parsed.resendText, endsWith('。请修正后重发。'));
+      expect(error.message, startsWith('Not valid JSON'));
+      expect(parsed.resendText, startsWith('The previous dsh-ui view couldn’t be displayed: view: not valid JSON'));
+      expect(parsed.resendText, endsWith('. Please fix and resend.'));
       expect(parseDshUiUncached('   '), isA<DshUiInvalid>());
     });
 
     test('comments and trailing commas are forgiven', () {
-      final parsed = parseDshUiUncached('''
-{
-  // 标题
-  "type": "text", /* 正文 */
-  "text": "a, b // not a comment",
-}''');
+      final parsed = parseDshUiUncached('''{ // Title ”type”: ”text”, /* Body */ ”text”: ”a, b // not a comment”, }''');
       final view = (parsed as DshUiParsed).view;
       expect((view.root as DshUiText).text, 'a, b // not a comment');
-      expect(view.issues.single.message, '含注释或尾逗号，已忽略');
+      expect(view.issues.single.message, 'Contains comments or trailing commas; ignored');
       final list = parseDshUiUncached('{"type":"steps","items":["a","b",],}');
       expect(((list as DshUiParsed).view.root as DshUiSteps).items, hasLength(2));
     });
@@ -366,7 +361,7 @@ void main() {
       expect(chartNode.kind, DshUiChartKind.donut);
       expect(chartNode.series, hasLength(1));
       expect(chartNode.series.single.values, [3800, null, null]);
-      expect(chartNode.truncation, '已截断：只画第一组数据');
+      expect(chartNode.truncation, 'Truncated: drawing only the first data series');
 
       final short =
           ok({
@@ -398,8 +393,8 @@ void main() {
       expect(w.categories, hasLength(60));
       expect(w.series, hasLength(6));
       expect(w.series.first.values, hasLength(60));
-      expect(w.truncation, '已截断：只显示前 60 个点，只显示前 6 组数据');
-      expect(wide.issues.first.message, contains('按柱状图画'));
+      expect(w.truncation, 'Truncated: showing only the first 60 points and the first 6 data series');
+      expect(wide.issues.first.message, contains('Draw as a bar chart'));
 
       // A flat list of numbers is one series; values on the chart too.
       final flat =
@@ -431,17 +426,17 @@ void main() {
             },
           ],
         }).message,
-        '没有一个有限的数值',
+        'No finite numeric value',
       );
     });
 
     test('metric values must be finite; numbers are formatted', () {
       final infinite = parseDshUiUncached('{"type":"metric","label":"n","value":1e400}');
-      expect((infinite as DshUiInvalid).error.message, '应该是有限的数');
+      expect((infinite as DshUiInvalid).error.message, 'Should be a finite number');
       expect((ok(metric('n', 41800)).root as DshUiMetric).value, '41,800');
       expect((ok(metric('n', 2024)).root as DshUiMetric).value, '2024');
       expect((ok(metric('n', 0.126)).root as DshUiMetric).value, '0.13');
-      expect((ok(metric('n', true)).root as DshUiMetric).value, '是');
+      expect((ok(metric('n', true)).root as DshUiMetric).value, 'Yes');
     });
 
     test('compare, steps and callout accept loose shapes', () {
@@ -449,15 +444,15 @@ void main() {
         'type': 'compare',
         'items': [
           {
-            'title': '方案 A',
-            'badge': '推荐',
-            'rows': {'月供': '¥4,200', '总利息': '¥31.2 万'},
+            'title': 'Plan A',
+            'badge': 'Recommended',
+            'rows': {'Monthly payment': '¥4,200', 'Total interest': '¥312k'},
           },
           {
-            'title': '方案 B',
+            'title': 'Plan B',
             'rows': [
-              ['月供', '¥5,100'],
-              {'label': '总利息', 'value': '¥22.8 万'},
+              ['Monthly payment', '¥5,100'],
+              {'label': 'Total interest', 'value': '¥228k'},
               'bad',
             ],
           },
@@ -466,10 +461,10 @@ void main() {
         ],
       });
       final c = compare.root as DshUiCompare;
-      expect(c.items.map((i) => i.title), ['方案 A', '方案 B', 'X0', 'X1']);
-      expect(c.items[0].rows, [('月供', '¥4,200'), ('总利息', '¥31.2 万')]);
-      expect(c.items[1].rows, [('月供', '¥5,100'), ('总利息', '¥22.8 万')]);
-      expect(c.truncation, '已截断：只显示前 4 项');
+      expect(c.items.map((i) => i.title), ['Plan A', 'Plan B', 'X0', 'X1']);
+      expect(c.items[0].rows, [('Monthly payment', '¥4,200'), ('Total interest', '¥312k')]);
+      expect(c.items[1].rows, [('Monthly payment', '¥5,100'), ('Total interest', '¥228k')]);
+      expect(c.truncation, 'Truncated: showing only the first 4 items');
 
       final steps = ok({
         'type': 'steps',
@@ -477,7 +472,7 @@ void main() {
           {'label': 'a', 'status': 'completed'},
           {'label': 'b', 'status': 'in_progress'},
           'c',
-          {'label': 'd', 'status': 'blocked', 'detail': '缺少权限'},
+          {'label': 'd', 'status': 'blocked', 'detail': 'Missing permission'},
           {'label': 'e', 'status': 'later'},
         ],
       });
@@ -490,7 +485,7 @@ void main() {
       ]);
       expect(steps.issues.single.path, 'view.items[4].status');
 
-      final callout = ok({'type': 'callout', 'text': '注意', 'tone': 'warning'});
+      final callout = ok({'type': 'callout', 'text': 'Note', 'tone': 'warning'});
       expect((callout.root as DshUiCallout).tone, DshUiCalloutTone.warn);
     });
 
@@ -498,20 +493,20 @@ void main() {
       final view = ok({
         'type': 'options',
         'options': [
-          '甲',
-          ' 乙 ',
+          'A',
+          'B',
           '',
-          {'label': '丙', 'description': '第三个'},
+          {'label': 'C', 'description': 'Third'},
         ],
         'multi': 'true',
       });
       final node = view.root as DshUiOptions;
-      expect(node.labels, ['甲', '乙', '丙']);
+      expect(node.labels, ['A', 'B', 'C']);
       expect(node.multi, isTrue);
       expect(node.id, 'options');
       final c = ok({'type': 'confirm'}).root as DshUiConfirm;
-      expect(c.confirmText, '确认');
-      expect(c.cancelText, '取消');
+      expect(c.confirmText, 'Confirm');
+      expect(c.cancelText, 'Cancel');
     });
 
     test('parses are cached by source', () {
@@ -554,17 +549,17 @@ void main() {
     });
 
     test('a string is both the switch and the hint', () {
-      final node = optionsNode('自己写一个方案');
+      final node = optionsNode('Write your own plan');
       expect(node.freetext, isTrue);
-      expect(node.freetextHint, '自己写一个方案');
+      expect(node.freetextHint, 'Write your own plan');
     });
   });
 
   group('plain text for copy and export', () {
     test('replaces dsh-ui blocks with their summary', () {
       final block = jsonEncode({
-        ...stack([metric('月均', '¥4,180')]),
-        'title': '支出',
+        ...stack([metric('Monthly average', '¥4,180')]),
+        'title': 'Expenses',
       });
       final markdown = '结论在这里。\n\n```dsh-ui\n$block\n```\n\n后记';
       expect(dshUiPlainText(markdown), '结论在这里。\n\n[视图] 支出：月均=¥4,180\n\n后记');
@@ -577,17 +572,17 @@ void main() {
 
     test('an unclosed or broken block still becomes one line', () {
       expect(dshUiPlainText('前文\n```dsh-ui\n{"type":"te'), '前文\n[视图]（格式有误，未能显示）');
-      expect(dshUiPlainText('没有视图'), '没有视图');
+      expect(dshUiPlainText('No view'), 'No view');
     });
 
     test('a bare view JSON is summarised too', () {
-      final block = jsonEncode({...stack([metric('月均', '¥4,180')]), 'title': '支出'});
+      final block = jsonEncode({...stack([metric('Monthly average', '¥4,180')]), 'title': 'Expenses'});
       expect(dshUiPlainText('结论在这里。\n\n$block\n\n后记'), '结论在这里。\n\n[视图] 支出：月均=¥4,180\n\n后记');
     });
   });
 
   group('a view JSON written without its fence', () {
-    final view = jsonEncode({...stack([metric('月均', '¥4,180')]), 'title': '本机实况'});
+    final view = jsonEncode({...stack([metric('Monthly average', '¥4,180')]), 'title': 'Local live'});
 
     test('gets its fence back so the block draws as a card', () {
       expect(fenceBareDshUiViews('先说结论。\n\n$view\n\n后记'), '先说结论。\n\n```dsh-ui\n$view\n```\n\n后记');
@@ -600,17 +595,17 @@ void main() {
     });
 
     test('braces inside strings do not end the block', () {
-      final braces = jsonEncode({'type': 'text', 'text': '一个 } 和 {"x":1}'});
+      final braces = jsonEncode({'type': 'text', 'text': 'A } and {”x”:1}'});
       expect(fenceBareDshUiViews(braces), '```dsh-ui\n$braces\n```');
     });
 
     test('prose, existing fences and JSON that is not a view stay as they are', () {
-      const prose = '返回 {"type":"text","text":"hi"} 这样一个对象';
+      const prose = 'Return an object like {”type”:”text”,”text”:”hi”}';
       expect(fenceBareDshUiViews(prose), prose);
       const fenced = '```json\n{"type":"text","text":"hi"}\n```';
       expect(fenceBareDshUiViews(fenced), fenced);
       expect(fenceBareDshUiViews('{"looks":"json"}'), '{"looks":"json"}');
-      expect(fenceBareDshUiViews('没有视图'), '没有视图');
+      expect(fenceBareDshUiViews('No view'), 'No view');
     });
 
     test('a half-streamed object stays text, and so does trailing prose', () {
@@ -629,12 +624,12 @@ void main() {
       expect(formatDshUiNumber(1e20), '1.0e+20');
     });
 
-    test('compact ticks use 万 and 亿', () {
+    test('compact ticks use ten-thousand and hundred-million units', () {
       expect(formatDshUiCompact(999), '999');
       expect(formatDshUiCompact(1500), '1,500');
-      expect(formatDshUiCompact(12000), '1.2万');
-      expect(formatDshUiCompact(320000000), '3.2亿');
-      expect(formatDshUiCompact(-20000), '-2万');
+      expect(formatDshUiCompact(12000), '12k');
+      expect(formatDshUiCompact(320000000), '320M');
+      expect(formatDshUiCompact(-20000), '-20k');
     });
   });
 }

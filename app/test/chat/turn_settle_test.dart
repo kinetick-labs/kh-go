@@ -26,13 +26,13 @@ ChatState state({
   items: [
     if (longHistory)
       user(0, List.generate(30, (i) => 'Earlier history paragraph $i remains above the current turn.').join('\n\n')),
-    user(2, '问题'),
+    user(2, 'Question'),
     for (var i = 0; i < steps; i++) ...[
       tool('t$i', 'bash', {'command': 'echo $i'}, result: '$i'),
-      assistant(i + 3, '', reasoning: '思考 $i'),
+      assistant(i + 3, '', reasoning: 'Thought $i'),
     ],
-    if (steering) user(50, '补充说明'),
-    assistant(100, '最终回答', rowKey: 'm1.20'),
+    if (steering) user(50, 'Additional notes'),
+    assistant(100, 'Final answer', rowKey: 'm1.20'),
   ],
   turns: [
     TurnTrace(
@@ -102,7 +102,7 @@ void main() {
               harness.controllers['s1']!.emit(state(longHistory: true, steering: steering));
               await tester.pump();
             }
-            final reply = find.byWidgetPredicate((w) => w is AssistantMessage && w.item.text == '最终回答');
+            final reply = find.byWidgetPredicate((w) => w is AssistantMessage && w.item.text == 'Final answer');
             final viewport = tester.getRect(find.byType(ChatList));
             // Keeping the running turn after the center must not introduce an initial jump.
             expect(tester.getBottomRight(reply).dy, closeTo(viewport.bottom - 6 - AppSpace.sm, .5));
@@ -137,7 +137,7 @@ void main() {
   testWidgets('pinned completion collapses monotonically and keeps the reply bottom fixed', (tester) async {
     // Keep this original bottom-follow contract in the scrollable regime.
     final harness = await mount(tester, longHistory: true);
-    final reply = find.byWidgetPredicate((w) => w is AssistantMessage && w.item.text == '最终回答');
+    final reply = find.byWidgetPredicate((w) => w is AssistantMessage && w.item.text == 'Final answer');
     final bottom = tester.getBottomRight(reply).dy;
     harness.controllers['s1']!.emit(state(running: false, longHistory: true));
     await tester.pump();
@@ -161,7 +161,7 @@ void main() {
   });
   testWidgets('a minimal short turn follows its actual net growth without a handoff jump', (tester) async {
     final harness = await mount(tester, steps: 1);
-    final reply = find.byWidgetPredicate((w) => w is AssistantMessage && w.item.text == '最终回答');
+    final reply = find.byWidgetPredicate((w) => w is AssistantMessage && w.item.text == 'Final answer');
     final expectedTop = tester.getTopLeft(find.byType(ChatList)).dy + AppSpace.sm;
     final initialBottom = tester.getBottomRight(reply).dy;
     harness.controllers['s1']!.emit(state(running: false, steps: 1));
@@ -196,7 +196,7 @@ void main() {
       tester,
     ) async {
       final harness = await mount(tester, steps: steps);
-      final reply = find.byWidgetPredicate((w) => w is AssistantMessage && w.item.text == '最终回答');
+      final reply = find.byWidgetPredicate((w) => w is AssistantMessage && w.item.text == 'Final answer');
       final anchoredBottom = tester.getBottomRight(reply).dy;
       final expectedTop = tester.getTopLeft(find.byType(ChatList)).dy + AppSpace.sm;
       harness.controllers['s1']!.emit(state(running: false, steps: steps));
@@ -265,7 +265,7 @@ void main() {
   testWidgets('a tool detail opened during the turn closes when the turn folds', (tester) async {
     final harness = await mount(tester);
     final last = find.byWidgetPredicate((w) => w is ToolRow && w.item.callId == 't14');
-    await tester.tap(find.descendant(of: last, matching: find.text('运行')));
+    await tester.tap(find.descendant(of: last, matching: find.text('Run')));
     await pumpFrames(tester, 5);
     expect(find.byType(ToolDetail), findsOneWidget);
     harness.controllers['s1']!.emit(state(running: false));

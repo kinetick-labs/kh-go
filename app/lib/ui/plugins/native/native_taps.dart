@@ -1,6 +1,5 @@
 // A tap on a plugin's native control and what it may do next
-// (docs/design/native-plugins-protocol.md §4.4, §5; native-plugins.md §3.7),
-// plus ui.json's own actions, which run through the same hands.
+// (docs/design/native-plugins-protocol.md), plus ui.json's own actions, which run through the same hands.
 //
 // - A control with a static effect runs it here and never asks the plugin.
 // - Otherwise the tap goes to the plugin (`invoke`); what comes back is read
@@ -299,7 +298,7 @@ Future<bool> runNativeTap(
   String? clipboard;
   if (wants.contains('clipboard')) {
     if (ref.read(operatingSystemProvider) == 'ohos') {
-      // 允许 above only said what may travel with a tap; the system's own button
+      // Allow above only said what may travel with a tap; the system's own button
       // still grants this read, and pressing it is the gesture from here on.
       final result = await ref.read(pasteReaderProvider).begin().finish();
       if (!context.mounted || !guard.current) return false;
@@ -583,7 +582,7 @@ Future<bool> _invoke(
   // A pending acknowledgement must itself arrive in the original tap window
   // before its later result can inherit gesture effects. Data remains allowed.
   // Deferred (v1.1): the control stays at work until the result comes on
-  // the stream, or is void; a tap on it (or 取消) drops it.
+  // the stream, or is void; a tap on it (or Cancel) drops it.
   final pending = result.pending;
   if (pending == null || stream == null) return true;
   var cancelled = false;
@@ -796,7 +795,7 @@ Future<void> runComposerCommand(BuildContext context, WidgetRef ref, String line
   await ref.read(chatProvider(sessionId).notifier).runCommand(line);
 }
 
-/// An app page by its ui.json / 全部功能 id, `new-chat` or `settings`.
+/// An app page by its ui.json / All features id, `new-chat` or `settings`.
 Future<void> openNativePage(BuildContext context, WidgetRef ref, String id, {String? sessionId}) async {
   final os = ref.read(operatingSystemProvider);
   // On HarmonyOS, Android's own pages lead to its form of them; with none, say so.
@@ -819,7 +818,7 @@ Future<void> openNativePage(BuildContext context, WidgetRef ref, String id, {Str
   }
   final item = [for (final section in featureSections) ...section.items].where((i) => i.id == page).firstOrNull;
   if (item == null) {
-    // Settings left 全部功能 for 设置; their ids still open the same page.
+    // Settings left All features for Settings; their ids still open the same page.
     if (settingsPageForLink(page, sessionId: sessionId) case final settings? when context.mounted) {
       await navigator.push(MaterialPageRoute<void>(builder: (_) => settings));
     }

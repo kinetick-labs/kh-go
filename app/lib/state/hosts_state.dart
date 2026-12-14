@@ -24,7 +24,7 @@ export '../remote/ssh/ssh_transport.dart' show PresentedHostKey;
 export '../remote/relay/relay_backend.dart' show RelayHost, RelayTrust, RelayUser;
 export '../remote/ssh/ssh_host_config.dart';
 
-/// The three kinds of DSH host the app can talk to.
+/// The three kinds of KH Go host the app can talk to.
 enum HostKind { local, ssh, relay }
 
 /// Identifies a host: the on-device engine, a saved SSH host, or a relay
@@ -75,7 +75,7 @@ class HostRef {
   String toString() => 'HostRef(${kind.name}:$id)';
 }
 
-/// Chat-header label for a connection: "本机", "电脑 · SSH", "家里的 Mac · 远程".
+/// Chat-header label for a connection: "Local", "Computer · SSH", "Home Mac · Remote".
 String hostLabel(HostKind kind, String? name) => switch (kind) {
   HostKind.local => appL10n.commonThisPhone,
   HostKind.ssh => '${_short(name ?? appL10n.stateSshHost)} · SSH',
@@ -236,7 +236,7 @@ class HostsController extends Notifier<HostsState> {
     );
   }
 
-  /// Removes the host and its secrets; switches back to 本机 if it was active.
+  /// Removes the host and its secrets; switches back to This Device if it was active.
   /// Returns whether the host list was saved; credential cleanup remains best effort.
   Future<bool> removeSsh(String id) async {
     if (!await _waitForSnapshot()) return false;
@@ -369,12 +369,12 @@ class ActiveHostController extends Notifier<HostRef> {
       final autoConnect = prefs.getBool(RemoteAutoConnectController.prefsKey) ?? true;
       if (!_touched && owner.mounted && autoConnect) state = restored;
     } catch (_) {
-      // No preferences backend (tests): stay on 本机.
+      // No preferences backend (tests): stay on This device.
     }
   }
 
   /// Switches hosts. The open conversation belongs to the old host, so the
-  /// chat goes back to "新对话".
+  /// chat goes back to "New chat".
   void select(HostRef host) {
     _touched = true;
     if (host == state && host.name == state.name) return;
@@ -389,8 +389,8 @@ class ActiveHostController extends Notifier<HostRef> {
   }
 
   /// Hosts matching [gone] no longer exist (a deleted SSH host, a signed-out
-  /// relay account): leave one in use for 本机, and drop one only saved for
-  /// the next launch (with 连接上次使用的主机 off, this launch never used it).
+  /// relay account): leave one in use for This Device, and drop one only saved for
+  /// the next launch (with Connect to last used host off, this launch never used it).
   Future<void> forget(bool Function(HostRef host) gone) async {
     if (gone(state)) {
       select(HostRef.local);
@@ -405,9 +405,9 @@ class ActiveHostController extends Notifier<HostRef> {
 
 final activeHostProvider = NotifierProvider<ActiveHostController, HostRef>(ActiveHostController.new);
 
-// ── DSH Remote (relay) account ───────────────────────────────────────────────
+// ── KH Go Remote (relay) account ───────────────────────────────────────────────
 
-/// The DSH Remote server: null for the hosted dsh.r2049.cn, else a
+/// The KH Go Remote server: null for the hosted dsh.r2049.cn, else a
 /// self-hosted origin with its own sign-in methods.
 class RelayServerController extends Notifier<String?> {
   static const prefsKey = 'remote_relay_server';
@@ -614,7 +614,7 @@ class RelayAccountState {
   );
 }
 
-/// DSH Remote account: login via browser + polling, host list with presence.
+/// KH Go Remote account: login via browser + polling, host list with presence.
 class RelayAccountController extends AsyncNotifier<RelayAccountState> {
   RelayLoginSession? _login;
   int _epoch = 0;

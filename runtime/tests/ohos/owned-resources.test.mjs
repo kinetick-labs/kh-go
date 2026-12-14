@@ -73,8 +73,8 @@ test('real durable reserve and marker identification precede the first payload b
       seen.push('identified-empty');
     }
   } });
-  const index = await session.createIndex({ target: join(f.workspace, 'index'), content: Buffer.from('完整索引\n'), mode: 0o600 });
-  assert.equal(await fs.readFile(index.path, 'utf8'), '完整索引\n');
+  const index = await session.createIndex({ target: join(f.workspace, 'index'), content: Buffer.from('full index\n'), mode: 0o600 });
+  assert.equal(await fs.readFile(index.path, 'utf8'), 'full index\n');
   assert.deepEqual(seen, ['reserved', 'created-empty', 'identified-empty']);
   await session.releaseIndex(index.id);
   assert.deepEqual(await records(f.directory), []);

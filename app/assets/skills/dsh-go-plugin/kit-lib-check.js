@@ -41,9 +41,9 @@ const WORDS = {
     view: (where, budget) => `视图 ${where}（${{ toolCard: '工具卡', panel: '面板', strip: '状态条' }[budget]}）`,
     viewOk: '能显示', viewFatal: '整块无法显示：', viewProblems: (n) => `，${n} 处问题`,
     unknownIcon: '不认识的图标，已换成默认图标',
-    notBundle: '不是 DSH 组合包：package.json 缺 dsh.bundle.patch，DSH 装不上',
+    notBundle: '不是 KH Go 组合包：package.json 缺 dsh.bundle.patch，KH Go 装不上',
     patchMissing: (p) => `找不到组合包补丁文件 ${p}`,
-    noEngines: '没写 engines.dsh：DSH 不检查版本，装到不兼容的 DSH 上会在运行时出错',
+    noEngines: '没写 engines.dsh：KH Go 不检查版本，装到不兼容的 KH Go 上会在运行时出错',
     noName: '缺少 name',
     cardBindings: '工具卡没有数据模型，绑定都会显示成「—」',
     cardTaps: '工具卡（第 0 期）不能点：按钮、确认不显示，选项只读',
@@ -82,9 +82,9 @@ const WORDS = {
     view: (where, budget) => `View ${where} (${{ toolCard: 'tool card', panel: 'panel', strip: 'strip' }[budget]})`,
     viewOk: 'renders', viewFatal: 'does not render: ', viewProblems: (n) => `, ${n} problem(s)`,
     unknownIcon: 'Unknown icon; drawn as the default icon',
-    notBundle: 'Not a DSH bundle: package.json lacks dsh.bundle.patch, DSH cannot install it',
+    notBundle: 'Not a KH Go bundle: package.json lacks dsh.bundle.patch, KH Go cannot install it',
     patchMissing: (p) => `Bundle patch file ${p} not found`,
-    noEngines: 'No engines.dsh: DSH does not check versions and an incompatible DSH fails at run time',
+    noEngines: 'No engines.dsh: KH Go does not check versions and an incompatible KH Go fails at run time',
     noName: 'Missing name',
     cardBindings: 'A tool card has no data model; every binding shows as "—"',
     cardTaps: 'Tool cards (phase 0) are not tappable: buttons and confirms are hidden, options read-only',
@@ -184,7 +184,7 @@ function packageIssues(pkgJson, dir, w) {
 let hooksInstalled = false
 
 /**
- * Let the plugin's `import … from '@deepseek-ai/…'` resolve: from an installed DSH (DSH_DIR,
+ * Let the plugin's `import … from '@deepseek-ai/…'` resolve: from an installed KH Go (DSH_DIR,
  * or the `dsh` on PATH) by resolving as if imported from inside it; `dsh-tools` falls back to a
  * stub whose defineTool returns the definition.
  */
@@ -234,7 +234,7 @@ function entryOf(pkgJson, dir) {
 const SAMPLE_SCOPES = { 'session.tab': { sessionId: 'check-session' }, 'chat.panel': { sessionId: 'check-session' }, features: {}, plugin: {} }
 
 async function loadHostHalf(pkgJson, dir, w) {
-  // The plugin's code runs here: keep it away from the real DSH home.
+  // The plugin's code runs here: keep it away from the real KH Go home.
   const saved = process.env.DSH_HOME
   const { mkdtempSync, rmSync } = await import('node:fs')
   const { tmpdir } = await import('node:os')
@@ -255,7 +255,10 @@ async function loadIn(pkgJson, dir, w) {
   await installHooks()
   let mod
   try {
-    mod = await import(pathToFileURL(entryOf(pkgJson, dir)).href)
+    const namespace = await import(pathToFileURL(entryOf(pkgJson, dir)).href)
+    mod = namespace.default !== null && typeof namespace.default === 'object'
+      ? namespace.default
+      : namespace
   } catch (error) {
     return { ok: false, error: w.loadFailed(String(error?.message ?? error).split('\n')[0]) }
   }
@@ -286,6 +289,7 @@ async function loadIn(pkgJson, dir, w) {
     }
     await mod.apply?.(host.ctx, config)
   } catch (error) {
+    host.dispose()
     return { ok: false, error: w.loadFailed(String(error?.message ?? error).split('\n')[0]) }
   }
   if (host.pending.some((p) => p.missing.some((n) => n.endsWith('?')))) {

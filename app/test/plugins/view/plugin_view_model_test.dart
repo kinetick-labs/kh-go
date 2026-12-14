@@ -45,7 +45,7 @@ void main() {
 
     test('weather card', () {
       final view = parsed(weatherCard, budget: PluginViewBudget.toolCard);
-      expect(view.title, '东京 · 未来 3 天');
+      expect(view.title, 'Tokyo · Next 3 days');
       expect(view.issues, isEmpty);
       final metrics = view.nodes.whereType<DshUiMetric>().toList();
       expect(metrics.map((m) => m.tone), [null, DshUiTone.info, DshUiTone.warn]);
@@ -54,8 +54,8 @@ void main() {
 
     test('list', () {
       final list = only<DshUiList>(parsed(listView));
-      expect(list.items.map((i) => i.title), ['单行', '两行', '可点']);
-      expect(list.items[1].subtitle, '副标题');
+      expect(list.items.map((i) => i.title), ['Single line', 'Two lines', 'Clickable']);
+      expect(list.items[1].subtitle, 'Subtitle');
       expect(list.items[1].tone, DshUiTone.warn);
       expect(list.items[0].icon, 'bolt');
       expect(list.items[2].action?.id, 'go');
@@ -64,14 +64,14 @@ void main() {
 
     test('keyValue as pairs, objects and a map', () {
       expect(only<DshUiKeyValue>(parsed(keyValueView)).items.map((i) => '${i.label}=${i.value}'), [
-        '模型=deepseek-v4',
-        '输入=12,480 tokens',
-        '状态=正常',
+        'Model=deepseek-v4',
+        'Input=12,480 tokens',
+        'Status=OK',
       ]);
       final map = only<DshUiKeyValue>(
         parsed({
           'type': 'keyValue',
-          'items': {'版本': '0.9.1', '构建': 10252108},
+          'items': {'Version': '0.9.1', 'Build': 10252108},
         }),
       );
       expect(map.items.map((i) => i.value), ['0.9.1', '10,252,108']);
@@ -201,7 +201,7 @@ void main() {
 
     test('text', () {
       expect(pluginBindingText(bind('data.n'), data), '3.5');
-      expect(pluginBindingText(bind('data.flag'), data), '是');
+      expect(pluginBindingText(bind('data.flag'), data), 'Yes');
       expect(pluginBindingText(bind('data.none'), data), '—');
       expect(pluginBindingText('  two\n lines ', data), 'two lines');
       expect(pluginBindingText('x' * 30, data, max: 24), '${'x' * 24}…');
@@ -432,7 +432,7 @@ void main() {
       final image = only<DshUiImage>(parsed(imageView));
       final source = image.source as DshUiDataImage;
       expect((source.width, source.height), (192, 108));
-      expect(image.alt, '黄昏的海面');
+      expect(image.alt, 'Sea at dusk');
     });
 
     test('plugin assets only, no traversal, no web', () {

@@ -93,36 +93,36 @@ try {
   must(opened.ok, 'could not open Settings');
   await sleep(1500);
   let screen = await rpc('screen', { image: true });
-  must(screen.ok && /屏幕 s\d+/.test(screen.text), 'no screen');
+  must(screen.ok && /Screen s\d+/.test(screen.text), 'no screen');
   must(typeof screen.image === 'string' && screen.image.length > 1000, 'no screenshot');
   notice('settings on screen', screen.text.slice(0, 1500));
   must(!(await rpc('tap_xy', { observation: 's0', x: 0, y: 0 })).ok, 'accepted an expired screenshot');
   must(!(await rpc('tap_xy', { observation: screen.screen, x: -1, y: 0 })).ok, 'accepted out-of-bounds screenshot coordinates');
   screen = await rpc('screen', { image: true });
   must(screen.ok, 'could not observe after rejected coordinates');
-  const list = idOf(screen.text, /\] (列表|滚动区)(?: |$)/);
+  const list = idOf(screen.text, /\] (List|Scroll Area)(?: |$)/);
   must(list !== undefined, 'Settings exposes no scroll container in the element tree');
   const collected = await rpc('collect', { screen: screen.screen, list, max_pages: 1 });
-  must(collected.ok && /General|通用/.test(collected.text), 'could not collect the selected Settings list');
+  must(collected.ok && /General/.test(collected.text), 'could not collect the selected Settings list');
   screen = await rpc('screen', { image: true });
-  let general = idOf(screen.text, /General|通用/);
+  let general = idOf(screen.text, /General/);
   must(general !== undefined, 'Settings has no General row in the tree');
   must(!(await rpc('tap', { screen: 's0', id: general })).ok, 'a stale screen number was accepted');
   screen = await rpc('screen', { image: true });
   must(screen.ok, 'could not observe after stale input refusal');
-  general = idOf(screen.text, /General|通用/);
+  general = idOf(screen.text, /General/);
   must(general !== undefined, 'fresh Settings screen has no General row');
   const tapped = await rpc('tap', { screen: screen.screen, id: general });
-  must(tapped.ok && /About|关于/.test(tapped.text), `tapping General didn't open it: ${tapped.text?.slice(0, 400)}`);
+  must(tapped.ok && /About/.test(tapped.text), `tapping General didn't open it: ${tapped.text?.slice(0, 400)}`);
 
   const scrolled = await rpc('scroll', { screen: tapped.screen, direction: 'down' });
   must(scrolled.ok, 'could not scroll');
   const back = await rpc('key', { screen: scrolled.screen, key: 'back' });
-  must(back.ok && /General|通用/.test(back.text), `back didn't return: ${back.text?.slice(0, 400)}`);
+  must(back.ok && /General/.test(back.text), `back didn't return: ${back.text?.slice(0, 400)}`);
 
   // Something that takes no text says so, promptly, rather than claiming it worked.
   screen = back;
-  const row = idOf(screen.text, /按钮 "/);
+  const row = idOf(screen.text, /Button "/);
   must(row !== undefined, 'nothing to try typing into');
   const refused = await rpc('type', { screen: screen.screen, id: row, text: 'x' });
   must(!refused.ok, 'typing into a button claimed to work');
@@ -136,7 +136,7 @@ try {
     const current = await rpc('open', { app });
     await sleep(2000);
     screen = await rpc('screen');
-    const field = idOf(screen.text ?? '', /\] (搜索框|输入框)/);
+    const field = idOf(screen.text ?? '', /\] (Search Field|Input Field)/);
     notice(`fields in ${app}`, (screen.text ?? current.error ?? '').split('\n').slice(0, 14).join('\n'));
     if (field === undefined) continue;
     typed = await rpc('type', { screen: screen.screen, id: field, text: 'wifi' });

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dsh_app/companion/companion_screen_origins.dart';
@@ -9,7 +10,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 class _Preferences extends InMemorySharedPreferencesStore {
   _Preferences(this.refuse, Map<String, Object> saved) : super.withData(saved);
-  final bool refuse;
+  bool refuse;
 
   @override
   Future<bool> setValue(String valueType, String key, Object value) =>
@@ -29,6 +30,19 @@ class _FirstReadFails extends _Preferences {
   }
 }
 
+class _PruneStore extends CompanionMemoryStore {
+  _PruneStore(super.database) : super(nowMilliseconds: () => 1000);
+
+  void Function()? afterDeletionRead;
+
+  @override
+  int get latestMessageDeletion {
+    final value = super.latestMessageDeletion;
+    afterDeletionRead?.call();
+    return value;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const session = 'room:🌊';
@@ -38,6 +52,45 @@ void main() {
   const second = 'screen:$session:00000000-0000-4000-8000-000000000002';
   const legacy = 'screen:$session:00000000-0000-8000-8000-000000000003';
   const unbound = 'screen::00000000-0000-4000-8000-000000000004';
+
+  for (final (name, hosts, sources, extra, secondHost) in <(String, Object?, Object?, Map<String, Object?>, bool)>[
+    ('healthy evidence', [a, b], {first: a, second: b}, {}, true),
+    ('one damaged source', [a], {first: a, second: 17}, {}, false),
+    ('one damaged Host name', [a, null], {first: a, second: b}, {}, true),
+    ('missing Host directory', null, {first: a, second: b}, {}, true),
+    ('one listed Host contradicts a proven second Host', [a], {first: a, second: b}, {}, true),
+    ('one listed Host contradicts a persisted source conflict', [a], {first: a, second: ''}, {}, false),
+    ('unreadable uncertainty flag', [a], {first: a, second: ''}, {'uncertain': 'unknown'}, false),
+  ]) {
+    test('cold screen routing preserves independently proven originals: $name', () async {
+      final original = SharedPreferencesStorePlatform.instance;
+      final key = 'flutter.companion_screen_origins_v1:${jsonEncode(['archive', 'role', session])}';
+      final backing = _Preferences(false, {key: jsonEncode({'hosts': hosts, 'sources': sources, ...extra})});
+      void install(SharedPreferencesStorePlatform platform) {
+        SharedPreferencesStorePlatform.instance = platform;
+        SharedPreferences.resetStatic();
+      }
+      install(backing);
+      addTearDown(() => install(original));
+      final origins = CompanionScreenOrigins();
+      await origins.ready;
+      final rows = [for (final id in [first, second, legacy]) <String, Object?>{'id': id}];
+      List<String> select(CompanionScreenOrigins reader, String host) =>
+          reader.select(archive: 'archive', role: 'role', session: session, host: host,
+            possibleHosts: {host}, rows: rows).map((row) => row['id']! as String).toList();
+
+      expect(select(origins, a), [first]);
+      expect(select(origins, b), [if (secondHost) second]);
+      await origins.settled;
+      install(_Preferences(false, await backing.getAll()));
+      final reopened = CompanionScreenOrigins();
+      await reopened.ready;
+      expect(select(reopened, a), [first]);
+      expect(select(reopened, b), [if (secondHost) second]);
+      expect(reopened.recordedHost('archive', 'role', session, first), a);
+      await reopened.settled;
+    });
+  }
 
   test('a temporary first read failure never rewrites the former Host as a unique legacy room', () async {
     final original = SharedPreferencesStorePlatform.instance;
@@ -74,6 +127,90 @@ void main() {
     await cold.settled;
   });
 
+  test('routing retries a deleted screen source after an archive read lock clears', () async {
+    SharedPreferences.setMockInitialValues({});
+    final directory = await Directory.systemTemp.createTemp('screen-origins-lock-');
+    addTearDown(() => directory.delete(recursive: true));
+    final path = '${directory.path}/memory.sqlite';
+    final store = _PruneStore(sqlite3.open(path));
+    addTearDown(store.close);
+    final writer = sqlite3.open(path);
+    addTearDown(writer.close);
+    final role = store.ensureCompanionCharacter(sourceKey: 'fixture')['id'] as String;
+    final archive = store.archiveId;
+    final origins = CompanionScreenOrigins();
+    await origins.ready;
+    store.submitMessage(id: first, sessionId: store.lightSessionId, role: 'assistant',
+        text: 'Watched together.', saidAtUtc: 1000, offsetMinutes: 0, characterId: role);
+    origins.record(archive: archive, role: role, session: session, host: a, source: first);
+    await origins.settled;
+    expect(origins.recordedHost(archive, role, session, first), a);
+    store.deleteMessage(id: first, expectedSourceRev: 1);
+    store.afterDeletionRead = () => writer.execute('BEGIN EXCLUSIVE');
+    try {
+      expect(() => origins.prune(store),
+          throwsA(isA<SqliteException>().having((error) => error.resultCode, 'resultCode', SqlError.SQLITE_BUSY)));
+    } finally {
+      store.afterDeletionRead = null;
+      writer.execute('ROLLBACK');
+    }
+    origins.prune(store);
+    await origins.settled;
+    SharedPreferences.resetStatic();
+    final reopened = CompanionScreenOrigins();
+    await reopened.ready;
+    expect(reopened.recordedHost(archive, role, session, first), isNull);
+  });
+
+  for (final reuseEmptyRoom in [true, false]) {
+    test('a pruned screen source stays removed after reopening (reuse empty room: $reuseEmptyRoom)', () async {
+      final original = SharedPreferencesStorePlatform.instance;
+      final backing = _Preferences(false, {});
+      void install(SharedPreferencesStorePlatform backend) {
+        SharedPreferences.resetStatic();
+        SharedPreferencesStorePlatform.instance = backend;
+      }
+      install(backing);
+      addTearDown(() => install(original));
+      final store = CompanionMemoryStore(sqlite3.openInMemory(), nowMilliseconds: () => 1000);
+      addTearDown(store.close);
+      final role = store.ensureCompanionCharacter(sourceKey: 'fixture')['id'] as String;
+      final archive = store.archive['id'] as String;
+      final origins = CompanionScreenOrigins();
+      await origins.ready;
+      void add(String id, [String? host]) {
+        store.submitMessage(id: id, sessionId: store.lightSessionId, role: 'assistant',
+            text: 'Watched together.', saidAtUtc: 1000, offsetMinutes: 0, characterId: role);
+        if (host != null) origins.record(archive: archive, role: role, session: session, host: host, source: id);
+      }
+      add(first, a);
+      if (!reuseEmptyRoom) add(second, b);
+      await origins.settled;
+      store.deleteMessage(id: first, expectedSourceRev: 1);
+      backing.refuse = !reuseEmptyRoom;
+      origins.prune(store);
+      if (reuseEmptyRoom) {
+        add(second, b);
+      } else {
+        await origins.settled;
+        expect((await backing.getAll()).values.join(), contains(first));
+        backing.refuse = false;
+        origins.prune(store);
+      }
+      add(legacy);
+      await origins.settled;
+      final saved = await backing.getAll();
+      install(_Preferences(false, saved));
+      final cold = CompanionScreenOrigins();
+      await cold.ready;
+      final selected = cold.select(archive: archive, role: role, session: session, host: b,
+          possibleHosts: {b}, rows: store.messages()).map((row) => row['id']).toList();
+      await cold.settled;
+      expect(selected, [second, if (reuseEmptyRoom) legacy]);
+      expect(saved.values.join(), isNot(contains(first)));
+    });
+  }
+
   test('a bound session starting with a colon still ends the genuinely unbound segment', () async {
     SharedPreferences.setMockInitialValues({});
     final origins = CompanionScreenOrigins();
@@ -83,7 +220,7 @@ void main() {
     final role = store.ensureCompanionCharacter(sourceKey: 'local:fixture')['id'] as String;
     final archive = store.archive['id'] as String;
     MemoryRow put(String id) => store.submitMessage(id: id, sessionId: store.lightSessionId,
-        role: 'assistant', text: '一条测试台词。', saidAtUtc: 1000, offsetMinutes: 0, characterId: role);
+        role: 'assistant', text: 'A test line.', saidAtUtc: 1000, offsetMinutes: 0, characterId: role);
     put(unbound);
     const bound = 'screen::restored:00000000-0000-4000-8000-000000000005';
     put(bound);
@@ -96,6 +233,39 @@ void main() {
     expect(chosen.map((row) => row['id']), [unbound, later]);
     await origins.settled;
   });
+
+  for (final room in [(host: a, possible: {a, b}), (host: b, possible: {b})]) {
+    test('a cold room keeps the saved host when the preference receipt is missing: ${room.host}', () async {
+      SharedPreferences.setMockInitialValues({});
+      final directory = Directory.systemTemp.createTempSync('screen-host-receipt');
+      final path = '${directory.path}/memory.sqlite';
+      CompanionMemoryStore open() => CompanionMemoryStore(sqlite3.open(path), nowMilliseconds: () => 1000);
+      var store = open();
+      addTearDown(() {
+        store.close();
+        directory.deleteSync(recursive: true);
+      });
+      final role = store.ensureCompanionCharacter(sourceKey: 'fixture')['id'] as String;
+      for (final id in [first, legacy, unbound]) {
+        store.submitMessage(id: id, sessionId: store.lightSessionId, role: 'assistant',
+            text: 'A line of screen narration.', saidAtUtc: 1000, offsetMinutes: 0, characterId: role,
+            sourceHostKey: id == first ? a : null);
+      }
+      store.close();
+      store = open();
+      final origins = CompanionScreenOrigins();
+      await origins.ready;
+      List<String> selected(List<MemoryRow> rows) => [
+        for (final row in origins.select(archive: store.archive['id'] as String, role: role, session: session,
+            host: room.host, possibleHosts: room.possible, rows: rows, store: store)) row['id'] as String,
+      ];
+      final expected = room.host == a ? [first] : [legacy];
+      expect(selected(store.modelMessages(characterId: role, idPrefix: 'screen:$session:')), expected);
+      expect(selected(store.screenMessagesForLog(hostSessionId: session, phoneSessionId: store.lightSessionId,
+          characterId: role)), [...expected, unbound]);
+      await origins.settled;
+    });
+  }
 
   for (final scenario in [(refuse: false, shared: true), (refuse: true, shared: true), (refuse: true, shared: false)]) {
     final (:refuse, :shared) = scenario;
@@ -120,7 +290,7 @@ void main() {
       final role = store.ensureCompanionCharacter(sourceKey: 'local:fixture')['id'] as String;
       void add(String id) {
         store.submitMessage(id: id, sessionId: store.lightSessionId, role: 'assistant',
-            text: '一条测试台词。', saidAtUtc: 1000, offsetMinutes: 0, characterId: role);
+            text: 'A test line.', saidAtUtc: 1000, offsetMinutes: 0, characterId: role);
       }
       var origins = CompanionScreenOrigins();
       await origins.ready;

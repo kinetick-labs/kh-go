@@ -17,9 +17,10 @@ PIN = '7703634b9ac323b0de2361790c055b9ec032ee1f71dd64a5248b549c39c35a9e'
 # a build that has lost that bound.
 BOUNDED = 'return ohosBuffer.from(t,"utf8").toString("latin1")'
 
-# The shared composition refuses every image, for want of a decoder on HarmonyOS. iOS has one,
-# so the attachment store loads runtime/ios/image/ios-sharp.cjs in place of sharp. ImageIO can't
-# write WebP, so alpha stays in PNG. Each has to match exactly once, or the build stops.
+# The shared store selects the HarmonyOS native codec through one explicit switch.
+# iOS keeps the store's request budgets and resize loop, using the ImageIO shim in
+# the Sharp path. ImageIO cannot write WebP, so alpha uses PNG and its own cache
+# identity. Each exact edit must match once, or the build stops.
 ATTACHMENTS = 'node_modules/@deepseek-ai/dsh-attachment-local/lib/index.js'
 IMAGE_CODEC = 'node_modules/@deepseek-ai/dsh-attachment-local/lib/ios-sharp.cjs'
 WORKER_ENV = 'runtime/ios/process/worker-env.mjs'
@@ -27,40 +28,41 @@ PRELOAD = 'runtime/ohos/preload.mjs'
 RELOCATION_FILES = ('runtime/ios/storage/relocate.mjs', 'runtime/ios/storage/preload.mjs')
 PRELOAD_BEFORE = "await import('./publication/preload.mjs');\n"
 PRELOAD_AFTER = PRELOAD_BEFORE + "await import('../ios/storage/preload.mjs');\n"
+APP_EXEC_PRELOAD = "await import('./local-web-preload.mjs');\n"
 # Keep platform diagnostics local to the iOS output; each exact edit must match once.
 DIAGNOSTIC_EDITS = {
     'runtime/ohos/process/rg.mjs': (
-        ('rg: 鸿蒙本机尚不支持', 'rg: iOS 本机尚不支持'),
+        ("Not yet supported on the HarmonyOS device", "Not yet supported on the iOS device"),
     ),
     'runtime/ohos/process/commands.mjs': (
-        ('这个命令在鸿蒙本机不可用，可以连接电脑执行', '这个命令在 iOS 本机不可用，可以连接电脑执行'),
+        ("This command is unavailable on the HarmonyOS device; connect to a computer to run it", "This command is unavailable on the iOS device; connect to a computer to run it"),
     ),
     'runtime/ohos/process/git.mjs': (
-        ('这个命令在鸿蒙本机不可用，可以连接电脑执行', '这个命令在 iOS 本机不可用，可以连接电脑执行'),
+        ("This command is unavailable on the HarmonyOS device; connect to a computer to run it", "This command is unavailable on the iOS device; connect to a computer to run it"),
         ('(OHOS subset)', '(iOS subset)'),
     ),
     'runtime/ohos/process/rg-select.mjs': (
-        ('遍历检查超过鸿蒙本机上限', '遍历检查超过 iOS 本机上限'),
-        ('候选文件数超过鸿蒙本机上限', '候选文件数超过 iOS 本机上限'),
+        ("Traversal check exceeds the HarmonyOS device limit", "Traversal check exceeds the iOS device limit"),
+        ("Number of candidate files exceeds the HarmonyOS device limit", "Number of candidate files exceeds the iOS device limit"),
     ),
     'runtime/ohos/process/runtime.mjs': (
         ("import { randomUUID } from 'node:crypto';", "import { randomUUID } from 'node:crypto';\nimport { workerEnvironment } from '../../ios/process/worker-env.mjs';"),
         ("          const workerEnv = { ...env };", "          const workerEnv = workerEnvironment(env);"),
-        ("prepare(argv, policy, signal) {\n    if (this.closed) throw new Error('鸿蒙虚拟进程服务已关闭')", "prepare(argv, policy, signal) {\n    if (this.closed) throw new Error('iOS 虚拟进程服务已关闭')"),
-        ('鸿蒙本机没有 PTY，可以连接电脑执行', 'iOS 本机没有 PTY，可以连接电脑执行'),
-        ("spawn(spec) {\n    if (this.closed) throw new Error('鸿蒙虚拟进程服务已关闭')", "spawn(spec) {\n    if (this.closed) throw new Error('iOS 虚拟进程服务已关闭')"),
-        ('无效或已使用的鸿蒙执行票据', '无效或已使用的 iOS 执行票据'),
-        ('鸿蒙虚拟进程临时根的身份已改变，拒绝删除替换目录', 'iOS 虚拟进程临时根的身份已改变，拒绝删除替换目录'),
+        ("prepare(argv, policy, signal) { if (this.closed) throw new Error('HarmonyOS virtual process service is closed')", "prepare(argv, policy, signal) { if (this.closed) throw new Error('iOS virtual process service is closed')"),
+        ("The HarmonyOS device has no PTY; connect to a computer to run it", "The iOS device has no PTY; connect to a computer to run it"),
+        ("spawn(spec) { if (this.closed) throw new Error('HarmonyOS virtual process service is closed')", "spawn(spec) { if (this.closed) throw new Error('iOS virtual process service is closed')"),
+        ("Invalid or already-used HarmonyOS execution ticket", "Invalid or already-used iOS execution ticket"),
+        ("The identity of the HarmonyOS virtual process temporary root has changed; refusing to delete the replacement directory", "The identity of the iOS virtual process temporary root has changed; refusing to delete the replacement directory"),
     ),
     'runtime/ohos/process/child-process.mjs': (
         ('OS child processes are unavailable on OpenHarmony; use the virtual runtime or a remote service.', 'OS child processes are unavailable on iOS; use the virtual runtime or a remote service.'),
     ),
     'runtime/ohos/process/index.mjs': (
-        ('鸿蒙虚拟进程后端只能由鸿蒙 profile 或仿真显式启用', 'iOS 虚拟进程后端只能由 iOS profile 或仿真显式启用'),
-        ('鸿蒙虚拟进程无法保留完整输出', 'iOS 虚拟进程无法保留完整输出'),
+        ("The HarmonyOS virtual process backend can only be explicitly enabled by a HarmonyOS profile or simulation", "The iOS virtual process backend can only be explicitly enabled by an iOS profile or simulation"),
+        ("The HarmonyOS virtual process cannot retain complete output", "The iOS virtual process cannot retain complete output"),
     ),
     'runtime/ohos/process/sandbox.mjs': (
-        ('鸿蒙沙箱后端只能由鸿蒙 profile 或仿真显式启用', 'iOS 沙箱后端只能由 iOS profile 或仿真显式启用'),
+        ("The HarmonyOS sandbox backend can only be explicitly enabled by a HarmonyOS profile or simulation", "The iOS sandbox backend can only be explicitly enabled by an iOS profile or simulation"),
     ),
     'runtime/ohos/publication/index.mjs': (
         ('OpenHarmony publication requires Node', 'iOS publication requires Node'),
@@ -81,14 +83,11 @@ DIAGNOSTIC_EDITS = {
         ('This native product is not packaged for OpenHarmony', 'This native product is not packaged for iOS'),
     ),
     'node_modules/proxy-agent-negotiate/dist/index.js': (
-        ('鸿蒙不提供 Kerberos 原生认证', 'iOS 不提供 Kerberos 原生认证'),
-    ),
-    'node_modules/@deepseek-ai/dsh-office-to-pdf/lib/index.js': (
-        ('鸿蒙本机不支持 Office 转换', 'iOS 本机不支持 Office 转换'),
+        ("HarmonyOS does not provide native Kerberos authentication", "iOS does not provide native Kerberos authentication"),
     ),
     'node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js': (
-        ('鸿蒙搜索需要提供受限执行票据的 subprocess 后端', 'iOS 搜索需要提供受限执行票据的 subprocess 后端'),
-        ('鸿蒙本机不读取全局 gitignore 或 core.excludesFile', 'iOS 本机不读取全局 gitignore 或 core.excludesFile'),
+        ("HarmonyOS search requires a subprocess backend that provides restricted execution tickets", "iOS search requires a subprocess backend that provides restricted execution tickets"),
+        ("The HarmonyOS device does not read global gitignore or core.excludesFile", "The iOS device does not read global gitignore or core.excludesFile"),
     ),
     'node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js': (
         ('OpenHarmony publication preload is required', 'iOS publication preload is required'),
@@ -98,19 +97,13 @@ DIAGNOSTIC_EDITS = {
         ('OpenHarmony publication preload is required', 'iOS publication preload is required'),
     ),
     'node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js': (
-        ('鸿蒙本机使用虚拟 shell', 'iOS 本机使用虚拟 shell'),
-    ),
-    'node_modules/@deepseek-ai/dsh-skill-office/lib/index.js': (
-        ('鸿蒙本机不提供 LibreOffice 转换、重算或渲染运行时', 'iOS 本机不提供 LibreOffice 转换、重算或渲染运行时'),
-    ),
-    'node_modules/@deepseek-ai/dsh-experimental-speech-to-text-sensevoice/lib/index.js': (
-        ('鸿蒙本机不提供 Sherpa 语音模型', 'iOS 本机不提供 Sherpa 语音模型'),
+        ("The HarmonyOS device uses a virtual shell", "The iOS device uses a virtual shell"),
     ),
     'node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js': (
-        ('鸿蒙本机不支持安装、更新或卸载插件包', 'iOS 本机不支持安装、更新或卸载插件包'),
+        ("The HarmonyOS device does not support installing, updating, or uninstalling plugin packages", "The iOS device does not support installing, updating, or uninstalling plugin packages"),
     ),
     'node_modules/@deepseek-ai/dsh-plugin-manager/lib/types/operations.js': (
-        ('鸿蒙本机不支持安装、更新或卸载插件包', 'iOS 本机不支持安装、更新或卸载插件包'),
+        ("The HarmonyOS device does not support installing, updating, or uninstalling plugin packages", "The iOS device does not support installing, updating, or uninstalling plugin packages"),
     ),
     'runtime/ohos/process/git-index.mjs': (
         ('OHOS Git currently supports index version 2 and 3', 'iOS Git currently supports index version 2 and 3'),
@@ -124,34 +117,39 @@ DIAGNOSTIC_EDITS = {
         ('Node scripts require the inherited OHOS product preload', 'Node scripts require the inherited iOS product preload'),
     ),
     'runtime/ohos/net/bootstrap.mjs': (
-        ('OHOS network bootstrap requires the locked DSH 0.2.2-rc.1 entry with Undici 8.11.2', 'iOS network bootstrap requires the locked DSH 0.2.2-rc.1 entry with Undici 8.11.2'),
-        ('OHOS network bootstrap was initialized for another DSH entry', 'iOS network bootstrap was initialized for another DSH entry'),
-        ('OHOS DSH network preload must run before the first Undici/global-dispatcher API import', 'iOS DSH network preload must run before the first Undici/global-dispatcher API import'),
+        ('OHOS network bootstrap requires a KH Go CLI entry with Undici dispatcher APIs', 'iOS network bootstrap requires a KH Go CLI entry with Undici dispatcher APIs'),
+        ('OHOS network bootstrap requires Undici getGlobalDispatcher/setGlobalDispatcher', 'iOS network bootstrap requires Undici getGlobalDispatcher/setGlobalDispatcher'),
+        ('OHOS network bootstrap was initialized for another KH Go entry', 'iOS network bootstrap was initialized for another KH Go entry'),
+        ('OHOS KH Go network preload must run before the first Undici/global-dispatcher API import', 'iOS KH Go network preload must run before the first Undici/global-dispatcher API import'),
     ),
     'node_modules/@deepseek-ai/dsh-http-proxy/lib/index.js': (
         ('OHOS network preload is required', 'iOS network preload is required'),
-        ('OHOS DSH network bootstrap is required before proxy installation', 'iOS DSH network bootstrap is required before proxy installation'),
-    ),
-    'node_modules/@deepseek-ai/dsh-workspace-changes/lib/index.js': (
-        ('OHOS workspace snapshots require the subprocess private temporaryRoot', 'iOS workspace snapshots require the subprocess private temporaryRoot'),
-    ),
-    'node_modules/@deepseek-ai/dsh-web-fetch-http/lib/index.js': (
-        ('OHOS network preload is required', 'iOS network preload is required'),
+        ('OHOS KH Go network bootstrap is required before proxy installation', 'iOS KH Go network bootstrap is required before proxy installation'),
     ),
 }
-ATTACHMENT_EDITS = (
-    ('* Establish this process\'s proof that one DSH_HOME entry and every ancestor\n* below the filesystem root (or installed Direct root) are durable.',
-     '* Sync the native iOS default DSH_HOME entry within its host-owned HOME.\n* Custom store homes retain the original Direct/filesystem-root boundary.'),
+ATTACHMENT_HOME_EDITS = (
+    ('* Establish this process\'s proof that one DSH_HOME entry and every ancestor\n'
+     '* below the filesystem root (or installed Direct root) are durable. Existence\n'
+     '* alone is insufficient: another creator may not have synced the parent yet.',
+     '* Sync the native iOS default DSH_HOME entry within its host-owned HOME.\n* Custom store homes retain the shared filesystem-root boundary.'),
     # The native host owns HOME and validates the default DSH_HOME = HOME/.dsh.
-    # Keep main's Direct-root boundary for any custom home instead of syncing
-    # container ancestors that the iOS app is not permitted to open.
-    ('\t\tconst boundary = typeof directRoot === "string" && (home === directRoot || home.startsWith(directRoot + "/")) ? directRoot : parse(home).root;',
+    # Only that default home may stop before the shared filesystem-root boundary.
+    # Publication still uses its shared owner; its OHOS boundary is not iOS HOME.
+    ('\t\tconst directRoot = globalThis[Symbol.for("dsh.go.direct")]?.root;\n'
+     '\t\tconst boundary = typeof directRoot === "string" && (home === directRoot || home.startsWith(directRoot + "/")) ? directRoot : parse(home).root;\n'
+     '\t\tconst ohosBoundary = process.platform === "openharmony"\n'
+     '\t\t\t? globalThis[Symbol.for("dsh.go.ohos.publication")]?.attachmentHomeBoundary?.(home) : void 0;\n'
+     '\t\tawait ensureDurableDirectory(home, ohosBoundary ?? boundary);',
      '\t\tconst hostHome = process.env.HOME;\n'
-     '\t\tconst boundary = hostHome && resolve(hostHome) === hostHome && home === join(hostHome, ".dsh") && home === resolveDshHome() ? hostHome : typeof directRoot === "string" && (home === directRoot || home.startsWith(directRoot + "/")) ? directRoot : parse(home).root;'),
-    ('const loadSharp = createLazyRequire("sharp", import.meta.url);',
-     'const loadSharp = createLazyRequire("./ios-sharp.cjs", import.meta.url);'),
-    ('\tif (process.platform === "openharmony") throw new AttachmentError("鸿蒙本机尚无可用的图像解码/重编码库；请连接电脑处理图像。普通文件仍可上传或保存。", "OHOS_IMAGE_CODEC_UNAVAILABLE");\n',
-     ''),
+     '\t\tconst boundary = hostHome && resolve(hostHome) === hostHome && home === join(hostHome, ".dsh") && home === resolveDshHome() ? hostHome : parse(home).root;\n'
+     '\t\tawait ensureDurableDirectory(home, boundary);'),
+)
+ATTACHMENT_IMAGE_EDITS = (
+    # Publication remains on its shared owner; only image operations change codec.
+    ('const useOhosImageCodec = process.platform === "openharmony";',
+     'const useOhosImageCodec = false;'),
+    ('const requireSharp = createLazyRequire("sharp", import.meta.url);',
+     'const requireSharp = createLazyRequire("./ios-sharp.cjs", import.meta.url);'),
     ('const mediaType = hasAlpha ? "image/webp" : "image/jpeg";',
      'const mediaType = hasAlpha ? "image/png" : "image/jpeg";'),
     ('(mediaType === "image/webp" ? pipeline.webp({\n\t\tquality,\n\t\teffort: 0\n\t}) : pipeline.jpeg({ quality }))',
@@ -159,7 +157,16 @@ ATTACHMENT_EDITS = (
     # PNG has no quality ladder: repeat encodes would produce the same pixels and bytes.
     ('return IMAGE_ENCODING_QUALITIES.map((quality) => (() => encode(prepared.clone(), mediaType, quality)));',
      'return (hasAlpha ? IMAGE_ENCODING_QUALITIES.slice(0, 1) : IMAGE_ENCODING_QUALITIES).map((quality) => (() => encode(prepared.clone(), mediaType, quality)));'),
+    ('transformVersion: useOhosImageCodec ? `${REQUEST_IMAGE_TRANSFORM_VERSION}-ohos-ndk26-v1` : REQUEST_IMAGE_TRANSFORM_VERSION,',
+     'transformVersion: `${REQUEST_IMAGE_TRANSFORM_VERSION}-ios-imageio-v1`,'),
+    ('encoding: useOhosImageCodec ? ohosImageIdentity() : {\n'
+     '\t\t\twebpQualities: IMAGE_ENCODING_QUALITIES,\n'
+     '\t\t\twebpEffort: 0,',
+     'encoding: {\n\t\t\tpng: "lossless",'),
+    ('order: ["alpha:webp", "opaque:jpeg"],',
+     'order: ["alpha:png", "opaque:jpeg"],'),
 )
+ATTACHMENT_EDITS = ATTACHMENT_HOME_EDITS + ATTACHMENT_IMAGE_EDITS
 
 
 def attachments_for_ios(original):
@@ -168,22 +175,6 @@ def attachments_for_ios(original):
         if text.count(before) != 1:
             raise ValueError('iOS attachment edit differs from the composed store: ' + before[:60])
         text = text.replace(before, after)
-    # Node reports OpenHarmony on iOS for the shared runtime. Keep its atomic
-    # publication path while sending images through the ImageIO-backed shim.
-    publication_gates = (
-        'if (process.platform === "openharmony") await publishOhosExclusive(source, target);',
-        'if (process.platform === "openharmony") await publishOhosExclusive(staged.path, target);',
-    )
-    for index, gate in enumerate(publication_gates):
-        if text.count(gate) != 1:
-            raise ValueError('iOS publication route differs from the composed store')
-        text = text.replace(gate, f'__DSH_IOS_PUBLICATION_GATE_{index}__')
-    image_gate = 'process.platform === "openharmony"'
-    if text.count(image_gate) != 12:
-        raise ValueError('iOS image routes differ from the composed store')
-    text = text.replace(image_gate, 'false')
-    for index, gate in enumerate(publication_gates):
-        text = text.replace(f'__DSH_IOS_PUBLICATION_GATE_{index}__', gate)
     return text.encode()
 
 
@@ -260,7 +251,7 @@ def specialize(expanded, out, composer):
             raise ValueError('iOS guest owner input differs from shared manifest: ' + name)
         for anchor in anchors:
             if data.count(anchor.encode()) != 1:
-                raise ValueError('iOS guest cleanup owner API differs from pinned source: ' + name)
+                raise ValueError('iOS guest input API differs from pinned source: ' + name)
     guest_overrides = {}
     guest_mapping = {}
     for name in guest.EDITS:
@@ -275,6 +266,11 @@ def specialize(expanded, out, composer):
     preload = (expanded / 'files' / PRELOAD).read_text()
     if preload.count(PRELOAD_BEFORE) != 1 or '../ios/storage/preload.mjs' in preload:
         raise ValueError('iOS relocation preload differs from the shared input')
+    # The iOS runner also exposes openharmony; exclude OH profile preparation
+    # before creating either the ordinary or guest preload.
+    if preload.count(APP_EXEC_PRELOAD) != 1:
+        raise ValueError('iOS local profile preload differs from the shared input')
+    preload = preload.replace(APP_EXEC_PRELOAD, '')
     guest_preload = (Path(__file__).with_name('guest-preload.js.txt')).read_text()
     guest_boot = preload.replace(PRELOAD_BEFORE, PRELOAD_AFTER + guest_preload)
     preload = preload.replace(PRELOAD_BEFORE, PRELOAD_AFTER).encode()

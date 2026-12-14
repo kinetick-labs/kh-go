@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:dsh_app/tavern/tavern_canvas_calls.dart';
 import 'package:dsh_app/tavern/tavern_interact.dart';
+import 'package:dsh_app/tavern/tavern_island_story.dart';
 import 'package:dsh_app/tavern/tavern_script_host.dart';
 import 'package:dsh_tavern/dsh_tavern.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,6 +47,24 @@ void main() {
     }
     return null;
   }
+
+  test('the island exposes the chat character only in a direct chat', () async {
+    final group = await tavern.createGroupChat([character], addGreetings: false);
+    final characterIds = <Object?>[];
+    for (final chatId in [chat, group]) {
+      final message = await tavern.sendOnly(chatId, 'View the roster');
+      final context = await tavern.scripts.openContext(TavernScriptContextSpec(instanceId: 'islands', chatId: chatId));
+      try {
+        final story = TavernIslandStory.of(await tavern.scripts.snapshot(context.id));
+        final words = story.words[story.floors[message.nodeId]!.floor]!;
+        expect((words.name, words.role, words.message), (message.speaker, 'user', 'View the roster'));
+        characterIds.add(story.characterId);
+      } finally {
+        await tavern.scripts.closeContext(context.id);
+      }
+    }
+    expect(characterIds, [character, null]);
+  });
 
   test("the engine's changes reach the page holding the context, in order, as JSON", () async {
     final pages = TavernScriptPages();
@@ -111,13 +130,13 @@ void main() {
       'status': 'completed',
       'mvu': {
         'data': {
-          'stat_data': {'好感度': 5},
+          'stat_data': {'Affection': 5},
         },
         'commands': [
           {
             'type': 'set',
-            'full_match': "_.set('好感度', 0, 5);",
-            'args': ['好感度', '0', '5'],
+            'full_match': "_.set(’Affection’, 0, 5);",
+            'args': ['Affection', '0', '5'],
             'reason': '',
           },
         ],
@@ -125,7 +144,7 @@ void main() {
     });
     final ack = await answer;
     expect(ack.mvu!.data, {
-      'stat_data': {'好感度': 5},
+      'stat_data': {'Affection': 5},
     });
     expect(ack.mvu!.commands!.single['type'], 'set');
     expect(ack.mvu!.beforeData, isNull);
@@ -285,6 +304,70 @@ void main() {
     await expectLater(gone, unavailable);
   });
 
+  test('early page answers and renderer loss settle all three operations before a late native result', () async {
+    for (final lost in [false, true]) {
+      final pages = TavernScriptPages();
+      final native = Completer<bool>();
+      pages.add('ctx', (_) => native.future, chatId: 'chat');
+      final lifecycle = pages.dispatch(
+        TavernScriptDispatch(kind: TavernScriptDispatchKind.lifecycle, eventId: 'event', contextId: 'ctx', seq: 1),
+        _Never(),
+      );
+      final filter = pages.invoke(
+        TavernScriptCallbackRequest(
+          requestId: 'filter',
+          ref: TavernScriptCallbackRef(contextId: 'ctx', instanceId: 'canvas', callbackId: 'k'),
+          kind: 'filter',
+        ),
+        _Never(),
+      );
+      final preset = pages.evaluateSPreset(
+        TavernSPresetEvaluationRequest(
+          requestId: 'preset',
+          chatId: 'chat',
+          generationId: 'g',
+          sessionId: 's',
+          stage: 'OutputPreprocessing',
+          source: '(x) => x',
+          arguments: const [1],
+        ),
+        _Never(),
+      );
+      final checks = [
+        expectLater(lifecycle, completion(isA<TavernScriptDispatchAck>().having(
+          (v) => v.issues.single.code, 'terminal issue', lost ? 'pageGone' : 'hookFailure',
+        ))),
+        expectLater(filter, lost
+            ? throwsA(isA<TavernScriptException>().having((e) => e.message, 'message', contains('before its filter answered')))
+            : completion(isA<TavernScriptCallbackResult>().having((v) => v.value, 'value', false))),
+        expectLater(preset, lost
+            ? throwsA(isA<TavernScriptException>().having((e) => e.message, 'message', contains('before it answered')))
+            : completion(isA<TavernSPresetEvaluationResult>().having((v) => v.value, 'value', 9))),
+      ];
+      if (lost) {
+        pages.drop('ctx');
+      } else {
+        pages.acknowledge('event', {
+          'status': 'failed',
+          'issues': [{'code': 'hookFailure', 'message': 'reported by the page'}],
+        });
+        pages.invoked('filter', {'status': 'completed', 'value': false});
+        pages.spresetAnswered({'requestId': 'preset', 'value': 9, 'arguments': [1]});
+      }
+      var settled = false;
+      final checked = Future.wait(checks).then((_) => settled = true);
+      await pumpEventQueue();
+      expect(settled, isTrue, reason: 'The page already settled this operation while native evaluation is pending.');
+      if (lost) {
+        native.completeError(StateError('late platform failure'));
+      } else {
+        native.complete(false);
+      }
+      await checked;
+      await pumpEventQueue();
+    }
+  });
+
   test("an injection's filter goes as this page's context and instance; listed so, and taken out", () async {
     final pages = TavernScriptPages();
     final calls = TavernCanvasCalls(tavern.scripts, chatId: chat, characterId: () => character, pages: pages);
@@ -350,9 +433,9 @@ void main() {
       );
       final asked = <(TavernInteractKind, Map<String, Object?>)>[];
       final answers = [
-        const TavernInteractAnswer(TavernInteractStatus.submitted, text: '阿青'),
-        const TavernInteractAnswer(TavernInteractStatus.submitted, buttonIndex: 1, label: '西'),
-        const TavernInteractAnswer(TavernInteractStatus.submitted, text: '再来一杯'),
+        const TavernInteractAnswer(TavernInteractStatus.submitted, text: 'A Qing'),
+        const TavernInteractAnswer(TavernInteractStatus.submitted, buttonIndex: 1, label: 'West'),
+        const TavernInteractAnswer(TavernInteractStatus.submitted, text: 'Another one'),
       ];
       pages.add(
         context.id,
@@ -363,24 +446,24 @@ void main() {
         },
       );
 
-      final input = await tavern.scripts.triggerSlash(context.id, '/input 你叫什么');
-      expect((await input.result).pipe, '阿青');
+      final input = await tavern.scripts.triggerSlash(context.id, '/input What is your name');
+      expect((await input.result).pipe, 'A Qing');
       final buttons = await tavern.scripts.triggerSlash(
         context.id,
-        '/buttons labels={{arg::labels}} 往哪走',
-        arguments: const {'labels': '["东","西"]'},
+        '/buttons labels={{arg::labels}} Which way',
+        arguments: const {'labels': '[“East”, “West”]'},
       );
-      expect((await buttons.result).pipe, '西');
-      final set = await tavern.scripts.triggerSlash(context.id, '/setinput 再来一杯');
-      expect((await set.result).pipe, '再来一杯');
+      expect((await buttons.result).pipe, 'West');
+      final set = await tavern.scripts.triggerSlash(context.id, '/setinput Another one');
+      expect((await set.result).pipe, 'Another one');
 
       expect(asked.map((a) => a.$1), [
         TavernInteractKind.input,
         TavernInteractKind.buttons,
         TavernInteractKind.setInput,
       ]);
-      expect(asked[0].$2['text'], '你叫什么');
-      expect(asked[1].$2['buttonLabels'], ['东', '西']);
+      expect(asked[0].$2['text'], 'What is your name');
+      expect(asked[1].$2['buttonLabels'], ['East', 'West']);
     },
   );
 
@@ -401,7 +484,7 @@ void main() {
       },
     );
 
-    final run = await tavern.scripts.triggerSlash(context.id, '/input 等一下', executionId: 'waiting');
+    final run = await tavern.scripts.triggerSlash(context.id, '/input Wait a moment', executionId: 'waiting');
     while (showing.isEmpty) {
       await Future<void>.delayed(const Duration(milliseconds: 5));
     }
@@ -537,7 +620,7 @@ void main() {
   });
 
   test(
-    "酒馆助手's URL image: fetched as a data URI; a failed download is the failure the engine skips; no named proxies",
+    "The Tavern Helper’s URL image: fetched as a data URI; a failed download is the failure the engine skips; no named proxies",
     () async {
       final pages = TavernScriptPages(
         client: () => MockClient((request) async {
@@ -563,7 +646,7 @@ void main() {
         pages.resolveHelperImage('https://x.test/page', _Never()),
         throwsA(isA<TavernHelperImageConversionFailure>()),
       );
-      expect(await pages.resolveHelperProxy('主代理', _Never()), isNull);
+      expect(await pages.resolveHelperProxy('Main proxy', _Never()), isNull);
       // Offline chosen: nothing is fetched, and it is not a skipped image.
       final offline = TavernScriptPages(client: () => throw StateError('fetched'), offline: () => true);
       await expectLater(

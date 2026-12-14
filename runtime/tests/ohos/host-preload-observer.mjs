@@ -1,6 +1,6 @@
 // This observer is a test-only import after the product wrapper. It verifies
-// pre-entry state using the actual DSH bin for package resolution, then exits;
-// it does not claim to have run a complete DSH application round.
+// pre-entry state using the actual KH Go bin for package resolution, then exits;
+// it does not claim to have run a complete KH Go application round.
 import assert from 'node:assert/strict';
 import { isMainThread, Worker } from 'node:worker_threads';
 import { createServer } from 'node:http';
@@ -35,9 +35,9 @@ if (isMainThread) {
   if (config.strict) assert.equal(typeof WebAssembly, 'undefined');
   const source = join(process.env.DSH_HOME, 'fixture-source');
   const target = join(process.env.DSH_HOME, 'fixture-final');
-  await writeFile(source, '完整发布');
+  await writeFile(source, 'Full release');
   const published = await publication.publish(source, target);
-  assert.equal(await readFile(target, 'utf8'), '完整发布');
+  assert.equal(await readFile(target, 'utf8'), 'Full release');
   assert.equal(published.method, config.strict ? 'rename-noreplace' : 'link');
   const server = createServer((_request, response) => response.end('startup-ready'));
   server.listen(0, '127.0.0.1'); await once(server, 'listening');

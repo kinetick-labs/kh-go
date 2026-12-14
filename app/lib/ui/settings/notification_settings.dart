@@ -26,7 +26,7 @@ mixin _RefreshOnResume<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       onResume: () {
         ref.invalidate(notifySystemStatusProvider);
         ref.invalidate(liveSystemStatusProvider);
-        // 实时活动 may have just been allowed there: offer the running activity
+        // Live Activities may have just been allowed there: offer the running activity
         // again (the native side posts nothing new if it already shows it).
         unawaited(ref.read(notifyChannelProvider).live(ref.read(livePushProvider)));
       },
@@ -40,7 +40,7 @@ mixin _RefreshOnResume<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   }
 }
 
-/// 设置 → 对话 → 通知: the current state at a glance; opens [NotificationSettingsPage].
+/// Settings → Conversation → Notifications: the current state at a glance; opens [NotificationSettingsPage].
 class NotificationSettingsTile extends ConsumerStatefulWidget {
   const NotificationSettingsTile({super.key, this.tint = 3});
 
@@ -198,7 +198,7 @@ class _NotificationSettingsPageState extends ConsumerState<NotificationSettingsP
     final prefs = ref.watch(notifyPrefsProvider);
     final notifier = ref.read(notifyPrefsProvider.notifier);
     final system = ref.watch(notifySystemStatusProvider).value ?? const NotifySystemStatus();
-    // Unknown until the phone answers: no 「不支持」 flashing up meanwhile.
+    // Unknown until the phone answers: no "Not supported" flashing up meanwhile.
     final live = ref.watch(liveSystemStatusProvider).value;
     final ohos = ref.watch(operatingSystemProvider) == 'ohos';
     // HarmonyOS has no live card in this build, only a plain progress notification.

@@ -1,4 +1,4 @@
-// `accent: "app"` (docs/design/plugin-ui-v3.md §4.3): a v2 view takes the
+// `accent: "app"` (docs/design/plugin-seams.md): a v2 view takes the
 // person's palette, still corrected to ≥ 4.5:1 on every painted background,
 // and parses again when the palette changes.
 
@@ -18,7 +18,7 @@ Map<String, Object?> _view() => {
   'v': 2,
   'accent': 'app',
   'type': 'stack',
-  'title': '本周',
+  'title': 'This week',
   'children': [
     {
       'type': 'stack',
@@ -26,28 +26,28 @@ Map<String, Object?> _view() => {
       'children': [
         {
           'type': 'text',
-          'text': '完成 7 / 10',
+          'text': 'Completed 7 / 10',
           'style': {'size': 'title', 'weight': 'bold', 'color': 'accent'},
         },
         {
           'type': 'text',
-          'text': '还剩 3 项',
+          'text': '3 items left',
           'spans': [
-            {'text': '还剩 '},
+            {'text': 'Remaining '},
             {'text': '3', 'mono': true, 'background': 'accent'},
-            {'text': ' 项'},
+            {'text': ' items'},
           ],
         },
       ],
     },
-    {'type': 'progress', 'value': 70, 'label': '进度'},
+    {'type': 'progress', 'value': 70, 'label': 'Progress'},
   ],
 };
 
 void main() {
   tearDown(() => DshUiAppAccent.set(DshUiAppAccent.fallback));
 
-  test("the default is the app's default palette, 雾蓝", () {
+  test("the default is the app's default palette, Mist Blue", () {
     expect(DshUiAppAccent.fallback, _rgb(AppAccent.mist.seed));
     final view = (parsePluginView(_view()) as DshUiParsed).view;
     expect(view.styles[view.root.path]!.accent.light, _rgb(AppAccent.mist.seed), reason: 'already ≥ 4.5:1 on the light surface');
@@ -97,7 +97,7 @@ void main() {
   group('golden', () {
     setUpAll(loadTestFonts);
     for (final brightness in Brightness.values) {
-      testWidgets('follows 黛青 (${brightness.name})', (tester) async {
+      testWidgets('follows Daiqing (${brightness.name})', (tester) async {
         DshUiAppAccent.set(_rgb(AppAccent.daiqing.seed));
         usePhoneView(tester);
         tester.view.physicalSize = const Size(780, 760);
@@ -107,7 +107,7 @@ void main() {
               body: AppBackdrop(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 56, 16, 24),
-                  children: [PluginFrame(pluginName: '进度', icon: 'chart', child: PluginView(view: _view()))],
+                  children: [PluginFrame(pluginName: 'Progress', icon: 'chart', child: PluginView(view: _view()))],
                 ),
               ),
             ),

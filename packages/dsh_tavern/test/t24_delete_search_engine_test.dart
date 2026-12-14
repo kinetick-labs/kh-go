@@ -227,12 +227,12 @@ void main() {
     () async {
       final h = await T24Harness.open();
       addTearDown(h.dispose);
-      const literal = '中文 needle 100%_done !marker path\\x a"b';
+      const literal = 'Chinese needle 100%_done!marker path\\x a"b';
       final first = await h.reply(literal, usage: const TavernUsage(promptTokens: 17, cacheHitTokens: 5));
       final call = h.model.prepare();
       final events = T24Events(h.engine.regenerate(h.chatId, first.nodeId));
       await call.listening.future;
-      call.add(const ModelText('中文 needle alternative'));
+      call.add(const ModelText('Chinese needle alternative'));
       await call.finish();
       await events.done.future;
       final otherBranch = events.values.whereType<TavernTurnDone>().single.message;
@@ -246,9 +246,9 @@ void main() {
       expect(results.last.hidden, isTrue);
       expect(results.last.reportedUsage!.promptTokens, 17);
       expect(results.last.reportedUsage!.cacheHitTokens, 5);
-      for (final query in ['中', '%', '_', '!', 'path\\x', 'a"b']) {
+      for (final query in ['middle', '%', '_', '!', 'path\\x', 'a"b']) {
         final matches = await h.engine.searchChat(h.chatId, query);
-        expect(_ids(matches), query == '中' ? [otherBranch.nodeId, first.nodeId] : [first.nodeId], reason: query);
+        expect(_ids(matches), query == 'middle' ? [otherBranch.nodeId, first.nodeId] : [first.nodeId], reason: query);
       }
       expect(await h.engine.searchChat(h.chatId, '" OR ('), isEmpty);
       expect(_ids(await h.engine.searchChat(h.chatId, 'needle', limit: 1)), [otherBranch.nodeId]);

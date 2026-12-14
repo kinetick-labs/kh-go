@@ -183,7 +183,7 @@ internal enum class Glyph(val filled: Boolean) {
                 lineTo(8.5f, 19.25f)
             }
             SPARK -> {
-                // What DSH thinks: a four-pointed sparkle, its sides drawn in.
+                // What KH Go thinks: a four-pointed sparkle, its sides drawn in.
                 moveTo(12f, 2.5f)
                 cubicTo(12.7f, 8.1f, 15.9f, 11.3f, 21.5f, 12f)
                 cubicTo(15.9f, 12.7f, 12.7f, 15.9f, 12f, 21.5f)
@@ -223,7 +223,7 @@ internal enum class Glyph(val filled: Boolean) {
 
 /**
  * The state mark, shared by the ball and the capsule's start so the two read as one object: a
- * ring with a dot that breathes while DSH works (the engine page's ring), two bars when paused,
+ * ring with a dot that breathes while KH Go works (the engine page's ring), two bars when paused,
  * three dots when it waits for the person, a rounded square when stopped. 22 dp across.
  */
 internal class MarkPainter(private val context: Context) {
@@ -722,7 +722,7 @@ internal class GlyphView(context: Context, private val glyph: Glyph, private val
 }
 
 /**
- * The mark at the capsule's start, the ball's twin: breathes while DSH works and visible,
+ * The mark at the capsule's start, the ball's twin: breathes while KH Go works and visible,
  * cross-fades between looks.
  */
 internal class MarkView(context: Context, private val palette: OverlayPalette) : View(context) {
@@ -796,7 +796,7 @@ internal class MarkView(context: Context, private val palette: OverlayPalette) :
         }
     }
 
-    /** The app DSH works in: drawn in the mark's place, the state as a badge on its corner. Null: the mark alone. */
+    /** The app KH Go works in: drawn in the mark's place, the state as a badge on its corner. Null: the mark alone. */
     var icon: android.graphics.drawable.Drawable? = null
         set(v) { if (field !== v) { field = v; invalidate() } }
 

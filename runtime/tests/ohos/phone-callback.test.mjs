@@ -5,17 +5,18 @@ import { getEventListeners } from 'node:events';
 import { Context } from '@deepseek-ai/cordis';
 import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt';
 import { ToolRuntime } from '@deepseek-ai/dsh-tools';
-import { NativeToolExecutor } from '@deepseek-ai/dsh-tool-executor-native';
+import * as nativeRegistry from '@deepseek-ai/dsh-tool-registry-native';
 import { ApprovalService } from '@deepseek-ai/dsh-user-approval';
-import { Session } from '@deepseek-ai/dsh-session';
+import { createSession, installMemorySessions } from './session-fixture.mjs';
 import { SessionProjectionRegistry } from '@deepseek-ai/dsh-session-projection';
 import { PhoneQueue, PHONE_PENDING_LIMIT } from '../../ohos/phone/queue.mjs';
 import { registerPhoneTools } from '../../ohos/phone/tools.mjs';
 import { phoneCatalog } from '../../ohos/phone/catalog.mjs';
 
+const load = name => import('@deepseek-ai/' + name);
 const proof = 'a'.repeat(64);
 const ok = (effect = 'opened_ui', evidence = effect) => ({ status: 'succeeded', effect, evidence,
-  dispatched: true, code: 'ok', message: '系统已接受本次动作。' });
+  dispatched: true, code: 'ok', message: 'The system accepted this action.' });
 
 // This is an explicit native-seam unit fixture, not a target-device or real-DSO claim.
 function fixture(t) {
@@ -92,7 +93,7 @@ test('cancellation after native dispatch is unknown and never requeues the side 
   assert.equal(f.queue.result(f.auth, lease.request.requestId, lease.executionNonce, ok()).accepted, false);
 });
 
-test('open may background DSH after dispatch while a confirmed native result remains opened_ui', async t => {
+test('open may background KH Go after dispatch while a confirmed native result remains opened_ui', async t => {
   const f = fixture(t), pending = f.enqueue(), lease = f.claim();
   assert(f.native.consume(lease)); f.state.foreground = false; f.native.finish();
   f.queue.result(f.auth, lease.request.requestId, lease.executionNonce, ok());
@@ -127,7 +128,7 @@ test('identical final result retry is idempotent; a conflicting result is reject
 });
 
 test('handoff waits across background, but requires foreground and the current nonce to continue', async t => {
-  const f = fixture(t), pending = f.enqueue('mcp__phone__handoff', { reason: '请完成验证' }), lease = f.claim();
+  const f = fixture(t), pending = f.enqueue('mcp__phone__handoff', { reason: 'Please complete verification' }), lease = f.claim();
   f.native.consume(lease); f.queue.waiting(f.auth, lease.request.requestId, lease.executionNonce);
   f.state.foreground = false;
   assert.throws(() => f.queue.result(f.auth, lease.request.requestId, lease.executionNonce, ok('none', 'user_confirmed')), { code: 'not_foreground' });
@@ -138,7 +139,7 @@ test('handoff waits across background, but requires foreground and the current n
 });
 
 test('600 seconds includes suspended time and a late handoff button cannot restore success', async t => {
-  const f = fixture(t), pending = f.enqueue('mcp__phone__handoff', { reason: '等待' }), lease = f.claim();
+  const f = fixture(t), pending = f.enqueue('mcp__phone__handoff', { reason: 'Waiting' }), lease = f.claim();
   f.native.consume(lease); f.queue.waiting(f.auth, lease.request.requestId, lease.executionNonce);
   f.state.nowMs += 600_000; assert.equal(f.queue.next(f.auth), null);
   assert.equal((await pending.promise).status, 'timed_out'); f.native.finish();
@@ -182,7 +183,9 @@ test('a throwing subscriber cannot orphan enqueue or interrupt closing the remai
 
 async function registryFixture(t) {
   const f = fixture(t), ctx = new Context();
-  await ctx.plugin(SystemPrompt, {}); await ctx.plugin(ToolRuntime, {}); ctx.tools.setExecutor(new NativeToolExecutor(ctx));
+  await installMemorySessions(ctx, load);
+  await ctx.plugin(SessionProjectionRegistry);
+  await ctx.plugin(SystemPrompt, {}); await ctx.plugin(ToolRuntime, {}); await ctx.plugin(nativeRegistry);
   const dispose = registerPhoneTools(ctx, f.queue), agent = { id: 'actual-registry-session', ctx };
   t.after(async () => { dispose(); await ctx.fiber.dispose(); });
   let calls = 0;
@@ -213,13 +216,14 @@ test('the real ToolRuntime rejects bad schemas and unsupported actions with isEr
 // The engine's own ApprovalService and session log; only the answerer is a stand-in.
 async function approvalFixture(t, policy, { auto = false } = {}) {
   const f = fixture(t), ctx = new Context();
-  await ctx.plugin(SystemPrompt, {}); await ctx.plugin(ToolRuntime, {}); ctx.tools.setExecutor(new NativeToolExecutor(ctx));
+  await installMemorySessions(ctx, load);
   await ctx.plugin(SessionProjectionRegistry);
+  await ctx.plugin(SystemPrompt, {}); await ctx.plugin(ToolRuntime, {}); await ctx.plugin(nativeRegistry);
   await ctx.plugin(ApprovalService, { policy });
   await ctx.inject(['approval'], () => {});
   if (auto) ctx.provide('permissionPresets', { current: () => 'auto' });
   const asks = [];
-  const session = Session.create('approval-session', undefined, { version: 4, id: 'approval-session', createdAt: Date.now(), isSeeded: false, cwd: process.cwd() });
+  const session = await createSession(ctx, 'approval-session', { cwd: process.cwd() });
   session.append('turn/start', { turn: 1 });
   let answer = 'allowed-once';
   ctx.on('approval/request', async request => { asks.push(request); return answer; });
@@ -259,7 +263,7 @@ test('an allowed phone call goes on to the queue; handoff is not asked about twi
   f.native.consume(call.lease); f.native.finish();
   f.queue.result(f.auth, call.lease.request.requestId, call.lease.executionNonce, ok());
   assert.equal((await call.result).isError, false);
-  const handoff = await executing(f, 'handoff', { reason: '请登录' });
+  const handoff = await executing(f, 'handoff', { reason: 'Please log in' });
   assert.equal(f.asks.length, 1, 'handoff waits for continue or stop instead');
   await f.queue.cancel(f.auth, handoff.lease.request.requestId); await handoff.result;
 });
@@ -276,7 +280,9 @@ for (const [name, policy, options] of [['full access', 'never', {}], ['Auto revi
 
 test('a registration conflict rolls back only this phone plugin contribution', async t => {
   const f = fixture(t), ctx = new Context();
-  await ctx.plugin(SystemPrompt, {}); await ctx.plugin(ToolRuntime, {}); ctx.tools.setExecutor(new NativeToolExecutor(ctx));
+  await installMemorySessions(ctx, load);
+  await ctx.plugin(SessionProjectionRegistry);
+  await ctx.plugin(SystemPrompt, {}); await ctx.plugin(ToolRuntime, {}); await ctx.plugin(nativeRegistry);
   const original = { name: 'mcp__phone__notify', description: 'existing', parameters: { type: 'object' },
     output: { schema: { type: 'string' }, render: () => [] }, execute: async () => 'existing' };
   ctx.tools.register(original); t.after(() => ctx.fiber.dispose());

@@ -442,7 +442,7 @@ internal class OverlayBall(
         private val surface = SurfacePainter(context)
         private val iconPainter = IconPainter()
 
-        /** The app DSH works in, the state as a badge on it (the capsule's mark column, as a ball). */
+        /** The app KH Go works in, the state as a badge on it (the capsule's mark column, as a ball). */
         var icon: android.graphics.drawable.Drawable? = null
             set(value) { if (field !== value) { field = value; invalidate() } }
         private val circle = RectF()

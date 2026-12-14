@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeDispatch
+package iTextagebelnkopdownderdio buttoneckboxtchstput fieldtongithub.cccThis screen does not support the verified phone route, so it was not executed. verify the original focused input connection; please hand off, do not switch to full-text replacement or repeated input.rt io.github.ccch1mneyySee you tonightsh_app.phone.runtime.RuntimeDispatch
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeDriverResult
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeFrame
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeWait
@@ -197,7 +195,7 @@ interface PendingSearchSubmit : AutoCloseable {
 }
 
 /** A definite refusal before collection starts; normal empty and partial results have none. */
-enum class CollectRejection { UNAVAILABLE, INVALID_TARGET, READ_REFUSED }
+enum class CollectRejection { UNAVAILABLE, INVALID_TARGET, READ_REFUSED, TARGET_NOT_FOUND, TARGET_AMBIGUOUS }
 
 data class CollectResult(
     /** De-duplicated items, one per line, in on-screen order. */
@@ -215,6 +213,11 @@ data class CollectResult(
 /** Whether a driver can work right now, and if not, a sentence the model can relay. */
 data class Availability(val ok: Boolean, val reason: String? = null, val userReason: String? = null)
 
+/** Native metadata issued by one driver for one active plan; never a model or stored-skill value. */
+interface NativeReference {
+    val screenId: String
+}
+
 /**
  * A screen the agent can read and drive. Implemented by the accessibility service
  * (MAIN) and by the virtual-display module (BACKGROUND). All calls block and must
@@ -229,6 +232,22 @@ interface PhoneDriver {
 
     /** Pure memory from this exact published capture. Callers still apply their usual read filter. */
     fun runtimeFrame(screenId: String): RuntimeFrame? = null
+
+    /** Freezes native identity from a recent returned screen for this call's existing lifetime. Memory only. */
+    fun nativeReference(screenId: String, allowed: () -> Boolean): NativeReference? = null
+
+    /** Commits exactly the observation included in the caller's result. Memory only; no new capture. */
+    fun commitReturnedObservation(screenId: String): Boolean = true
+
+    /** Opaque task/driver context for a recently delivered id; this is never a native action grant. */
+    fun returnedObservationContext(screenId: String): Any? = null
+
+    /** Revokes an expected old context while retaining its current capture privately for final delivery.
+     * A different owner, driver, context or current id must not be adopted. Memory only; no grant is issued. */
+    fun replaceObservationContext(screenId: String, previousContext: Any): Boolean = false
+
+    /** Revokes this task binding's returned ids and visual scope after a read refusal. Memory only. */
+    fun forgetObservations() {}
 
     /** Fresh private capture for a changed condition before an external launch; publishes no screen id. */
     fun runtimeBaseline(): RuntimeFrame? = null
@@ -279,6 +298,10 @@ interface PhoneDriver {
     fun resolveTarget(screenId: String, elementId: Int): Either<ActionResult, TargetInfo> =
         target(screenId, elementId)?.let { Either.Right(it) }
             ?: Either.Left(ActionResult(false, "", staleSnapshot = true))
+
+    /** A numbered scroll may act on a native list even when a row covers its centre. */
+    fun resolveTarget(screenId: String, elementId: Int, direction: PhoneAction.Direction): Either<ActionResult, TargetInfo> =
+        resolveTarget(screenId, elementId)
 
     /** Captures only the original committed observation's editor. */
     fun prepareFocusInput(screenId: String): Either<String, FocusInput> =
@@ -375,6 +398,9 @@ enum class HandoffCause(val rule: String) {
     }
 }
 
+/** Identity of one background handoff, carried from the waiting worker to its local card. */
+class HandoffTakeover internal constructor(internal val owner: PhoneTasks.Owner)
+
 /**
  * Asks the person. The main-screen implementation is the accessibility overlay
  * (ControlOverlay); without it, a heads-up notification. Confirm buttons must not be
@@ -392,7 +418,10 @@ interface UserGate {
     fun handoff(reason: String, timeoutMs: Long, cause: HandoffCause?, owner: PhoneTasks.Owner): HandoffResult =
         handoff(reason, timeoutMs, cause)
 
-    /** The one-line "DSH 正在操作 · 点「路线」" status; null clears it. */
+    fun handoff(reason: String, timeoutMs: Long, cause: HandoffCause?, owner: PhoneTasks.Owner, takeover: HandoffTakeover?): HandoffResult =
+        handoff(reason, timeoutMs, cause, owner)
+
+    /** The one-line "KH Go 正在操作 · 点「路线」" status; null clears it. */
     fun status(text: String?)
 
     /** Owner gate: only short memory writes belong inside [ifCurrent], never platform IO.

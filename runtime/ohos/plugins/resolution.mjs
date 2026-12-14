@@ -20,7 +20,7 @@ function nativeEsm(specifier, context) { return nativeResolver().defaultResolve(
 function packageName(request) {
   if (typeof request !== 'string' || isBuiltin(request) || /^[.#/]|^[A-Za-z][A-Za-z+.-]*:/.test(request)) return;
   const name = request.startsWith('@') ? request.split('/').slice(0, 2).join('/') : request.split('/')[0];
-  if (/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/.test(name)) return name;
+  if (/^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/.test(name)) return name;
 }
 
 function filename(anchor) {
@@ -52,21 +52,21 @@ function generationOwner(path, dir) {
   const prefix = dir + marker;
   if (!path.startsWith(prefix)) return;
   const name = path.slice(prefix.length).split(sep)[0];
-  if (!/^generation-[A-Za-z0-9]+$/.test(name)) throw failure('版本目录名称无效');
+  if (!/^generation-[A-Za-z0-9]+$/.test(name)) throw failure('Invalid version directory name');
   const root = join(prefix, name);
   let graph = graphs.get(root);
   if (!graph) {
     const lock = join(root, 'lock.json');
     const info = lstatSync(lock);
-    if (!info.isFile() || info.nlink !== 1 || realpathSync(root) !== root) throw failure('依赖锁不是独占普通文件');
+    if (!info.isFile() || info.nlink !== 1 || realpathSync(root) !== root) throw failure('The dependency lock is not an exclusive regular file');
     graph = JSON.parse(readFileSync(lock, 'utf8'));
     if (graph.schema !== 1 || !Array.isArray(graph.nodes) || !graph.nodes.some(node => node.id === graph.root))
-      throw failure('依赖锁无效');
+      throw failure('Dependency lock invalid');
     for (const node of graph.nodes) {
       const target = resolve(root, node.directory ?? '');
       if (typeof node.directory !== 'string' || !target.startsWith(root + sep)
         || !target.endsWith(`${sep}node_modules${sep}${node.name}`) || realpathSync(target) !== target)
-        throw failure('锁定包不属于真实版本目录');
+        throw failure('The locked package is not in a real version directory');
       node.packageDir = target;
     }
     graphs.set(root, graph);
@@ -77,7 +77,7 @@ function generationOwner(path, dir) {
 function packageAnchor(name, target, declarer) {
   if (declarer) return declarer;
   const suffix = `${sep}node_modules${sep}${name}`;
-  if (!target.endsWith(suffix)) throw failure('锁定包缺少原生解析锚点');
+  if (!target.endsWith(suffix)) throw failure('The lock package is missing the native parsing anchor');
   return join(target.slice(0, -suffix.length), '.ohos-resolve.cjs');
 }
 
@@ -99,7 +99,7 @@ function lookup(path, request) {
       Object.hasOwn(node.dependencies, name) ? node.dependencies[name] : undefined;
     if (!edge) return;
     const target = edge.type === 'host' ? edge : owner.graph.nodes.find(item => item.id === edge.id);
-    if (!target) throw failure('依赖锁引用了缺失的包');
+    if (!target) throw failure('The dependency lock references a missing package');
     return { packageDir: target.packageDir, anchor: packageAnchor(name, target.packageDir, target.declarer) };
   }
   // Keep native private dependencies of unmanaged packages inside a profile.
@@ -122,7 +122,7 @@ export function managedRequest(request, anchor) {
   if (filename(request)?.includes(marker))
     return { specifier: request, parentURL: pathToFileURL(path).href };
   // Generation-relative resources and native synthetic anchors must also bypass
-  // DSH's current-profile relocation; their physical identity is immutable.
+  // KH Go's current-profile relocation; their physical identity is immutable.
   if (path.includes(marker)) {
     const dir = profileOf(path);
     const owner = generationOwner(path, dir);
@@ -230,7 +230,7 @@ function resolveImports(request, context, scope) {
   return choose(target) ?? nextResolve(request, context);
 }
 
-// DSH's existing CJS seam receives the real options.paths; public module hooks
+// KH Go's existing CJS seam receives the real options.paths; public module hooks
 // do not. Keep validation and explicit search paths in Node's native resolver.
 function resolveManagedCjs(request, parent, main, options, conditions, original) {
   const path = parent?.filename;

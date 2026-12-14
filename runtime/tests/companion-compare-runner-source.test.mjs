@@ -54,7 +54,7 @@ test('I SOURCE_HTTP two explicitly bound originals produce real paragraph facts 
 });
 
 test('I SOURCE_HTTP identical originals finish without a model request or invented changes',async t=>{
-  const f=await compareFixture(t,{a:'同一份。\r\n\r\n末段😀',b:'同一份。\r\n\r\n末段😀'});
+  const f=await compareFixture(t,{a:'Same copy.\r\n\r\nLast paragraph😀',b:'Same copy.\r\n\r\nLast paragraph😀'});
   const {snapshot}=await completeCompare(f),report=comparison(snapshot);
   assert.equal(snapshot.state,'done');assert.equal(report.identical,true);
   assert.deepEqual(report.differences,[]);assert.equal(report.coverage.totalChangeGroups,0);
@@ -99,7 +99,7 @@ test('I SOURCE_HTTP equal-size and mtime replacement before report verification 
   let f;f=await compareFixture(t,{beforeFinish:async()=>{
     const source=f.store.input(f.body.args.a),time=Date.parse('2026-11-20T12:00:00Z');
     await rename(join(f.root,'notes',f.names.a),join(f.root,'original-A'));
-    const path=await putDraft(f.root,f.names.a,oldText.replaceAll('原','改'),time);
+    const path=await putDraft(f.root,f.names.a,oldText.replaceAll('original','change'),time);
     await utimes(path,new Date(time),new Date(time));
     assert.equal((await f.fs.lstat(path)).size,source.entry.size);
   }});
@@ -131,7 +131,7 @@ test('I SOURCE_RESTART a persisted report claim interrupted before its commit re
 test('I SOURCE_RESTART stopping the owner after reading A preserves partial facts for original-store recovery',async t=>{
   let enter,release;const entered=new Promise(resolve=>{enter=resolve;}),gate=new Promise(resolve=>{release=resolve;});
   const f=await compareFixture(t,{read:async(args,actual)=>{
-    if(args[1].name==='B新稿.txt'){enter();await gate;}return actual();
+    if(args[1].name==='B new draft.txt'){enter();await gate;}return actual();
   }});
   await f.request('',f.body);await entered;
   const stopping=f.store.stop();release();await stopping;await f.close();

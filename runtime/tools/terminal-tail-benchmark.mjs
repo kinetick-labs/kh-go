@@ -3,7 +3,7 @@ import { performance } from 'node:perf_hooks';
 import { createFixture } from './terminal-tail-fixture.mjs';
 const [prefix,label,scenario]=process.argv.slice(2);
 const cap=256*1024;
-const cases={tiny:['a'.repeat(64),cap,1000],exact:['a'.repeat(cap),cap,20],medium:['a'.repeat(cap*2),cap,3],large:['a'.repeat(3*1024*1024),cap,3],unicode:['中😀é'.repeat(300000),cap,3],multiline:[Array.from({length:5000},(_,i)=>String(i).padStart(6,'0')+'z'.repeat(58)).join('\n'),cap,20]};
+const cases={tiny:['a'.repeat(64),cap,1000],exact:['a'.repeat(cap),cap,20],medium:['a'.repeat(cap*2),cap,3],large:['a'.repeat(3*1024*1024),cap,3],unicode:['Chinese😀é'.repeat(300000),cap,3],multiline:[Array.from({length:5000},(_,i)=>String(i).padStart(6,'0')+'z'.repeat(58)).join('\n'),cap,20]};
 const [text,max,iterations]=cases[scenario];
 const request=scenario==='multiline'?{count:10,offset:5}:{count:1};
 const selected=scenario==='multiline'?text.split('\n').slice(-15,-5).join('\n'):text;

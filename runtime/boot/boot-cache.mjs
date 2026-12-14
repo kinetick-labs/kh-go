@@ -1,19 +1,19 @@
 // dsh-app boot cache for `dsh web`, preloaded by the /usr/local/bin/dsh shim (`--import`).
 //
-// Under proot every path lookup traps into the tracer. While DSH boots, its plugin loader
+// Under proot every path lookup traps into the tracer. While KH Go boots, its plugin loader
 // canonicalizes and probes the same read-only package tree thousands of times (realpath walks
 // every component, `existsSync` probes each node_modules level, the same package.json is read
 // again and again). Until the server prints its URL line, those calls for paths below ROOTS are
 // answered from a per-component cache: one lstat per path component, misses remembered. Other
 // paths, other call shapes, and everything after boot go straight to node:fs.
 //
-// ROOTS only holds trees nothing writes to while DSH runs (the runtime replaces them only while
-// DSH is stopped; the app's own files under /opt/dsh-app are written before the launch, and are
+// ROOTS only holds trees nothing writes to while KH Go runs (the runtime replaces them only while
+// KH Go is stopped; the app's own files under /opt/dsh-app are written before the launch, and are
 // not cached anyway). Symbolic links are followed only into ROOTS; ambiguous path
 // spellings and links outside those trees fall back to node:fs.
 import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
-import { resolve } from 'node:path';
+import { posix } from 'node:path';
 import { isMainThread } from 'node:worker_threads';
 
 export const ROOTS = ['/opt/dsh/', '/opt/node/', '/opt/dsh-go/'];
@@ -31,6 +31,8 @@ export function createBootCache({ roots = ROOTS, fsImpl = fs } = {}) {
   const logical = fsImpl.realpathSync.bind(fsImpl);
   // "<canonical parent>/<name>" -> its canonical path (key itself unless a link) | {link} | {code, at}
   const components = new Map();
+  // Full eligible paths that resolved to an ENOENT/ENOTDIR ancestor miss, for O(1) repeat misses.
+  const missPaths = new Map();
   const manifests = new Map(); // package.json path -> text
   const inRoots = (p) => roots.some((r) => (p + '/').startsWith(r));
   // Components inside ROOTS, and the directories above them (/opt).
@@ -40,8 +42,12 @@ export function createBootCache({ roots = ROOTS, fsImpl = fs } = {}) {
 
   function real(p) {
     const cached = components.get(p);
-    if (typeof cached === 'string') return cached;
-    const parts = resolve(p).split('/');
+    if (cached !== undefined) {
+      return typeof cached === 'string' ? cached : cached.code !== undefined ? cached : cached.link;
+    }
+    const miss = missPaths.get(p);
+    if (miss !== undefined) return miss;
+    const parts = posix.resolve(p).split('/');
     const last = parts.length - 1;
     let cur = '';
     for (let i = 1; i <= last; i++) {
@@ -54,7 +60,10 @@ export function createBootCache({ roots = ROOTS, fsImpl = fs } = {}) {
         } catch (error) {
           if (error?.code !== 'ENOENT' && error?.code !== 'ENOTDIR') return PASS;
           hit = { code: error.code, at: key };
-          if (cacheable(cur)) components.set(key, hit);
+          if (cacheable(cur)) {
+            components.set(key, hit);
+            if (key !== p) missPaths.set(p, hit);
+          }
           return hit;
         }
         if (st.isSymbolicLink()) {
@@ -70,7 +79,10 @@ export function createBootCache({ roots = ROOTS, fsImpl = fs } = {}) {
         if (cacheable(key)) components.set(key, hit);
       }
       if (typeof hit === 'object') {
-        if (hit.code !== undefined) return hit;
+        if (hit.code !== undefined) {
+          if (key !== p) missPaths.set(p, hit);
+          return hit;
+        }
         cur = hit.link;
         continue;
       }
@@ -96,6 +108,7 @@ export function createBootCache({ roots = ROOTS, fsImpl = fs } = {}) {
     },
     clear() {
       components.clear();
+      missPaths.clear();
       manifests.clear();
     },
   };
@@ -164,9 +177,11 @@ export function install({ roots = ROOTS, fsImpl = fs, stdout = process.stdout, m
   }
 
   let timer;
+  let tail = '';
   function uninstall() {
     if (!active) return;
     active = false;
+    tail = '';
     cache.clear();
     clearTimeout(timer);
     if (fsImpl.realpathSync === realpathSync) fsImpl.realpathSync = original.realpathSync;
@@ -179,7 +194,9 @@ export function install({ roots = ROOTS, fsImpl = fs, stdout = process.stdout, m
   function watch(chunk, ...rest) {
     const result = Reflect.apply(original.write, this, [chunk, ...rest]);
     const text = typeof chunk === 'string' ? chunk : ArrayBuffer.isView(chunk) ? Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength).toString() : String(chunk);
-    if (text.includes('?token=')) uninstall();
+    const window = tail + text;
+    if (window.includes('?token=')) uninstall();
+    else tail = window.slice(-6);
     return result;
   }
 
@@ -199,6 +216,6 @@ if (isMainThread && process.argv[2] === 'web' && process.env.DSH_GO_BOOT_CACHE !
     const root = globalThis[Symbol.for('dsh.go.direct')]?.root;
     install({ roots: root ? ROOTS.map((path) => root + path) : ROOTS });
   } catch {
-    // Never in the way of the launch: without the cache DSH just boots slower.
+    // Never in the way of the launch: without the cache KH Go just boots slower.
   }
 }

@@ -1,6 +1,6 @@
 // The update sheet's release notes in the app's language only: the beta
 // channel's `notesByLocale` first, else that language's section of notes
-// written as 「### 中文 … ### English …」, Chinese when the release has
+// written as "### Chinese... ### English...", Chinese when the release has
 // nothing in the app's language. The split survives the cached offer.
 
 import 'package:dsh_app/runtime/runtime_state.dart';
@@ -15,7 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../shell/golden_harness.dart';
 import '../support/english_preview.dart';
 
-const _both = '### 中文\n\n- 插件可以直接显示在原生界面里\n\n### English\n\n- Plugins can show up natively';
+const _both = '### Chinese\n\n- Plugins can show up directly in the native UI\n\n### English\n\n- Plugins can show up natively';
 
 ReleaseInfo _release({String notes = _both, Map<String, String>? byLocale}) => parseUpdateManifest({
   'schema': 1,
@@ -54,29 +54,29 @@ class _Offer extends AppUpdateController {
 void main() {
   group('releaseNotesFor', () {
     test('the source\'s own split wins; English falls back to Chinese', () {
-      final split = _release(byLocale: {'zh': '- 内测', 'en': '- Beta'});
-      expect(releaseNotesFor(split, 'zh'), '- 内测');
+      final split = _release(byLocale: {'zh': '- Beta', 'en': '- Beta'});
+      expect(releaseNotesFor(split, 'zh'), '- Beta');
       expect(releaseNotesFor(split, 'en'), '- Beta');
-      expect(releaseNotesFor(_release(byLocale: {'zh': '- 内测'}), 'en'), '- 内测');
+      expect(releaseNotesFor(_release(byLocale: {'zh': '- Beta'}), 'en'), '- Beta');
     });
 
     test('without a split: the language\'s section of the changelog\'s form', () {
       final release = _release();
-      expect(releaseNotesFor(release, 'zh'), '- 插件可以直接显示在原生界面里');
+      expect(releaseNotesFor(release, 'zh'), '- Plugins can be displayed directly in the native UI');
       expect(releaseNotesFor(release, 'en'), '- Plugins can show up natively');
-      expect(releaseNotesFor(_release(notes: '### 中文\n\n- 只有中文'), 'en'), '- 只有中文');
+      expect(releaseNotesFor(_release(notes: '### Chinese\n\n- Only Chinese'), 'en'), '- Chinese only');
     });
 
     test('notes without language sections stay as they are', () {
-      const plain = '## 新功能\n\n- 应用内更新';
+      const plain = '## New features\n\n- In-app updates';
       expect(releaseNotesFor(_release(notes: plain), 'en'), plain);
       expect(releaseNotesFor(_release(notes: ''), 'zh'), '');
     });
 
     test('the cached offer keeps the split', () {
-      final release = _release(byLocale: {'zh': '- 内测', 'en': '- Beta'});
+      final release = _release(byLocale: {'zh': '- Beta', 'en': '- Beta'});
       final again = parseUpdateManifest(release.toManifestJson());
-      expect(again.notesByLocale, {'zh': '- 内测', 'en': '- Beta'});
+      expect(again.notesByLocale, {'zh': '- Beta', 'en': '- Beta'});
     });
   });
 
@@ -102,8 +102,8 @@ void main() {
     }
 
     testWidgets('Chinese app: only the Chinese notes', (tester) async {
-      await pump(tester, _release(byLocale: {'zh': '- 内测通道', 'en': '- Beta channel'}));
-      expect(find.textContaining('内测通道'), findsOneWidget);
+      await pump(tester, _release(byLocale: {'zh': '- Beta channel', 'en': '- Beta channel'}));
+      expect(find.textContaining('Beta channel'), findsOneWidget);
       expect(find.textContaining('Beta channel'), findsNothing);
       expect(find.textContaining('English'), findsNothing);
     });
@@ -111,8 +111,8 @@ void main() {
     testWidgets('English app: only the English notes, also from the changelog\'s sections', (tester) async {
       await pump(tester, _release(), english: true);
       expect(find.textContaining('Plugins can show up natively'), findsOneWidget);
-      expect(find.textContaining('插件可以直接显示'), findsNothing);
-      expect(find.textContaining('中文'), findsNothing);
+      expect(find.textContaining('Plugin can display directly'), findsNothing);
+      expect(find.textContaining('Chinese'), findsNothing);
     });
   });
 }

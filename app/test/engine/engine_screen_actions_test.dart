@@ -60,21 +60,21 @@ void main() {
 
   testWidgets('stop cancellation leaves engine running, confirmation stops', (tester) async {
     final runtime = await pump(tester, RuntimePhase.running);
-    await tester.tap(find.text('停止'));
+    await tester.tap(find.text('Stop'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('取消'));
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(runtime.stops, 0);
-    await tester.tap(find.text('停止'));
+    await tester.tap(find.text('Stop'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, '停止'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Stop'));
     await tester.pumpAndSettle();
     expect(runtime.stops, 1);
   });
 
   testWidgets('restart stops then starts', (tester) async {
     final runtime = await pump(tester, RuntimePhase.running);
-    await tester.tap(find.text('重启'));
+    await tester.tap(find.text('Restart'));
     await tester.pumpAndSettle();
     expect(runtime.stops, 1);
     expect(runtime.starts, ['start']);
@@ -82,30 +82,30 @@ void main() {
 
   testWidgets('start while installed starts without stop', (tester) async {
     final runtime = await pump(tester, RuntimePhase.installed);
-    // The capsule, not the 启动 group under it.
-    await tester.tap(find.text('启动').first);
+    // The capsule, not the Launch group under it.
+    await tester.tap(find.text('Start').first);
     await tester.pumpAndSettle();
     expect(runtime.stops, 0);
     expect(runtime.starts, ['start']);
   });
 
   Future<void> openReset(WidgetTester tester) async {
-    await tester.scrollUntilVisible(find.text('重置运行环境'), 500, scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.text('重置运行环境'));
+    await tester.scrollUntilVisible(find.text('Reset runtime environment'), 500, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Reset runtime environment'));
     await tester.pumpAndSettle();
   }
 
   testWidgets('reset requires confirmation and keeps ui config and skills by default', (tester) async {
     final runtime = await pump(tester, RuntimePhase.running);
     await openReset(tester);
-    expect(find.text('会删除对话、工作区、插件和设置，然后重新安装运行环境。'), findsOneWidget);
-    await tester.tap(find.text('取消'));
+    expect(find.text('This will delete conversations, workspaces, plugins, and settings, then reinstall the runtime environment.'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(runtime.resets, isEmpty);
     await openReset(tester);
     // Beyond the choices: what else in /root goes with the runtime.
     expect(find.textContaining('AGENTS.md'), findsOneWidget);
-    await tester.tap(find.text('删除并重置'));
+    await tester.tap(find.text('Delete and reset'));
     await tester.pumpAndSettle();
     expect(runtime.resets, [const ResetKeep(uiAndSkills: true)]);
   });
@@ -116,19 +116,19 @@ void main() {
     final boxes = tester.widgetList<Checkbox>(find.byType(Checkbox)).map((c) => c.value).toList();
     expect(boxes, [true, false]);
 
-    await tester.tap(find.text('保留已装插件和设置'));
+    await tester.tap(find.text('Keep installed plugins and settings'));
     await tester.pump();
-    expect(find.text('会删除对话和工作区，然后重新安装运行环境。'), findsOneWidget);
-    await tester.tap(find.text('保留界面配置和技能'));
+    expect(find.text('This will delete the conversation and workspace, then reinstall the runtime environment.'), findsOneWidget);
+    await tester.tap(find.text('Keep UI configuration and skills'));
     await tester.pump();
-    expect(find.text('会删除对话、工作区、界面配置和技能，然后重新安装运行环境。'), findsOneWidget);
+    expect(find.text('This will delete conversations, workspaces, UI configuration, and skills, then reinstall the runtime environment.'), findsOneWidget);
     // The box itself toggles too.
     await tester.tap(find.byType(Checkbox).last);
     await tester.pump();
     await tester.tap(find.byType(Checkbox).last);
     await tester.pump();
 
-    await tester.tap(find.text('删除并重置'));
+    await tester.tap(find.text('Delete and reset'));
     await tester.pumpAndSettle();
     expect(runtime.resets, [const ResetKeep(pluginsAndSettings: true)]);
   });
@@ -136,14 +136,14 @@ void main() {
   testWidgets('reset options line up with the text and are equal rows', (tester) async {
     await pump(tester, RuntimePhase.running);
     await openReset(tester);
-    final body = tester.getRect(find.textContaining('会删除'));
+    final body = tester.getRect(find.textContaining('Will be deleted'));
     final rows = [
-      for (final label in ['保留界面配置和技能', '保留已装插件和设置'])
+      for (final label in ['Keep UI configuration and skills', 'Keep installed plugins and settings'])
         tester.getRect(find.ancestor(of: find.text(label), matching: find.byType(InkWell)).first),
     ];
     final checks = tester.getRect(find.byType(Checkbox).first);
     final labels = [
-      for (final l in ['保留界面配置和技能', '保留已装插件和设置']) tester.getRect(find.text(l)),
+      for (final l in ['Keep UI configuration and skills', 'Keep installed plugins and settings']) tester.getRect(find.text(l)),
     ];
     // The 18dp box paints centred in the checkbox: its left edge is the text's.
     expect(checks.center.dx - 9, moreOrLessEquals(body.left, epsilon: 0.01));
@@ -160,9 +160,9 @@ void main() {
   });
 
   test('reset summary lists what goes', () {
-    expect(resetDeletes(const ResetKeep()), '对话、工作区、插件、设置、界面配置和技能');
-    expect(resetDeletes(ResetKeep.suggested), '对话、工作区、插件和设置');
-    expect(resetDeletes(const ResetKeep(pluginsAndSettings: true)), '对话、工作区、界面配置和技能');
-    expect(resetDeletes(const ResetKeep(uiAndSkills: true, pluginsAndSettings: true)), '对话和工作区');
+    expect(resetDeletes(const ResetKeep()), 'Conversations, workspaces, plugins, settings, UI configuration, and skills');
+    expect(resetDeletes(ResetKeep.suggested), 'Conversations, workspace, plugins, and settings');
+    expect(resetDeletes(const ResetKeep(pluginsAndSettings: true)), 'Conversations, workspaces, UI configuration, and skills');
+    expect(resetDeletes(const ResetKeep(uiAndSkills: true, pluginsAndSettings: true)), 'Conversations and workspaces');
   });
 }

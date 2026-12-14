@@ -1,22 +1,29 @@
-// Runs assets/web/dsh_web_open.js against a model of DSH Web's Plugins page
+// Runs assets/web/dsh_web_open.js against a model of KH Go Web's Plugins page
 // (node, no DOM library) and prints what it pressed, as JSON. Used by
 // test/web/web_open_plugins_test.dart.
 //
 //   node plugins_page_harness.mjs <bridge.js> <scenario JSON>
 //
-// The model follows DSH 0.2.1-rc.4's dsh-client-ui-plugin-manager: the
-// sidebar's 「插件」 entry opens the panel (`section[data-plugin-panel]`, busy
+// The model follows KH Go 0.2.1-rc.4's dsh-client-ui-plugin-manager: the
+// sidebar's "Plugins"  entry opens the panel (`section[data-plugin-panel]`, busy
 // while the list loads); a card is `li[data-plugin-package=<name>]` with its
-// title button `查看 <title>` and its enable switch `启用 <title>` (an empty
-// thumb inside); experimental bundles past the first few sit behind 「更多」
+// title button `View <title>` and its enable switch `Enable <title>` (an empty
+// thumb inside); experimental bundles past the first few sit behind "More" 
 // (a page of their own); a bundle's page and a part's page have a crumb back
-// at the top (`返回插件`, `返回 <bundle>`). The panel remembers its page.
+// at the top (`Back to plugins`, `Back to <bundle>`). The panel remembers its page.
+// From KH Go 0.3, tabs other plugins add (`plugins.tab`) sit beside Installed in
+// a tab list (`[data-plugin-header-part="tabs"] [role="tablist"]`, each tab
+// `id="<list id>-<tab id>"`); a page opened inside a tab hides the list and
+// has a crumb back to the tab.
 //
 // Scenario:
 //   open       the target the app opens (window.__dshAppOpen)
-//   bundles    [{name, title, more}]  cards (more: behind 「更多」)
+//   bundles [{name, title, more}] cards (more: behind "More")
 //   view       the panel's remembered page: 'list' | 'more' |
 //              {package: name} | {row: name}
+//   tabs       [{id, label}]  contributed tabs (none: no tab list)
+//   tab        the remembered tab (default 'installed')
+//   tabPage    true: a page inside that tab is open
 //   bootMs     when the sidebar appears (default 0)
 //   loadMs     when the list has loaded (default 0; null: never)
 //   touchAt    ms: the person touches the page (a trusted pointerdown)
@@ -58,6 +65,7 @@ class El {
   getAttribute(n) { return n in this.attrs ? String(this.attrs[n]) : null; }
   hasAttribute(n) { return n in this.attrs; }
   get className() { return this.attrs.class || ''; }
+  get id() { return this.attrs.id || ''; }
   getClientRects() { return [{}]; }
   click() {
     out.presses.push({ at: now - t0, name: this.name });
@@ -78,7 +86,7 @@ class El {
   querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
 }
 
-// [text] split at [sep] outside brackets (`[aria-label^="查看 "]` is one part).
+// [text] split at [sep] outside brackets (`[aria-label^="View "]` is one part).
 function splitOutside(text, sep) {
   const parts = [''];
   let depth = 0;
@@ -134,6 +142,9 @@ function index(el) {
 const bundles = s.bundles || [];
 let panelOpen = false;
 let view = s.view || 'list';
+const tabs = s.tabs || [];
+let tab = s.tab || 'installed';
+let tabPage = !!s.tabPage;
 const booted = () => now - t0 >= (s.bootMs || 0);
 const loaded = () => s.loadMs !== null && now - t0 >= (s.loadMs || 0);
 
@@ -141,9 +152,9 @@ const btn = (label, text, extra = {}, kids = []) => new El('button', { 'aria-lab
 const titleOf = (name) => bundles.find((b) => b.name === name)?.title || name;
 
 function card(b) {
-  const open = btn(`查看 ${b.title}`, b.title, { class: 'X_cardTitle X_cardOpen' });
+  const open = btn(`View ${b.title}`, b.title, { class: 'X_cardTitle X_cardOpen' });
   open.onClick = () => { view = { package: b.name }; };
-  const toggle = btn(`启用 ${b.title}`, '', { role: 'switch' }, [new El('span', { class: 'X_thumb' })]);
+  const toggle = btn(`Enable ${b.title}`, '', { role: 'switch' }, [new El('span', { class: 'X_thumb' })]);
   toggle.onClick = () => out.switched.push(b.name);
   return new El('li', { 'data-plugin-package': b.name, class: 'X_card' }, [
     new El('span', { class: 'X_cardIcon' }, [new El('svg')]),
@@ -158,14 +169,29 @@ function crumb(label, text, back) {
   return new El('div', { class: 'X_detailTop' }, [b]);
 }
 
+function tabBar() {
+  if (!tabs.length || tabPage) return [];
+  const items = [{ id: 'installed', label: 'Installed' }, ...tabs].map((t) => {
+    const b = new El('button', { role: 'tab', id: `«r1»-${t.id}`, 'aria-selected': String(tab === t.id) }, [], t.label);
+    b.onClick = () => { tab = t.id; };
+    return b;
+  });
+  return [new El('div', { 'data-plugin-header-part': 'tabs' }, [new El('div', { role: 'tablist' }, items)])];
+}
+
 function pluginsPage() {
-  if (!loaded()) return new El('section', { 'data-plugin-panel': 'true', 'aria-busy': 'true' }, [], '正在读取插件…');
+  if (!loaded()) return new El('section', { 'data-plugin-panel': 'true', 'aria-busy': 'true' }, [], 'Reading plugins...');
   let body;
-  if (view === 'list') {
+  const contributed = tabs.find((t) => t.id === tab);
+  if (contributed) {
+    body = tabPage
+      ? [crumb(`Back to ${contributed.label}`, contributed.label, () => { tabPage = false; })]
+      : [new El('div', { role: 'tabpanel' }, [], contributed.label)];
+  } else if (view === 'list') {
     const more = bundles.some((b) => b.more);
-    const head = [new El('h3', {}, [], '实验性插件')];
+    const head = [new El('h3', {}, [], 'Experimental plugin')];
     if (more) {
-      const m = new El('button', { class: 'X_groupMore' }, [new El('svg')], '更多');
+      const m = new El('button', { class: 'X_groupMore' }, [new El('svg')], 'More');
       m.onClick = () => { view = 'more'; };
       head.push(m);
     }
@@ -176,39 +202,43 @@ function pluginsPage() {
       ]),
     ];
   } else if (view === 'more') {
-    body = [crumb('返回插件', '插件', () => { view = 'list'; }), new El('ul', {}, bundles.filter((b) => b.more).map(card))];
+    body = [crumb('Back to plugin', 'Plugin', () => { view = 'list'; }), new El('ul', {}, bundles.filter((b) => b.more).map(card))];
   } else if (view.package) {
     body = [
       new El('div', { 'data-plugin-detail': view.package }, [
-        crumb('返回插件', '插件', () => { view = 'list'; }),
+        crumb('Back to plugin', 'Plugin', () => { view = 'list'; }),
         new El('h3', {}, [], titleOf(view.package)),
-        btn(`配置 ${titleOf(view.package)}`, '配置'),
+        btn(`Configure ${titleOf(view.package)}`, 'Configure'),
       ]),
     ];
   } else {
     const pkg = view.row;
     body = [
       new El('div', { 'data-plugin-row-detail': `${pkg}#row` }, [
-        crumb(`返回 ${titleOf(pkg)}`, titleOf(pkg), () => { view = { package: pkg }; }),
+        crumb(`Back ${titleOf(pkg)}`, titleOf(pkg), () => { view = { package: pkg }; }),
       ]),
     ];
   }
-  return new El('section', { 'data-plugin-panel': 'true' }, body);
+  return new El('section', { 'data-plugin-panel': 'true' }, [...tabBar(), ...body]);
 }
 
 let sidebarEl = null;
 let mainEl = null;
 function render() {
-  const entry = btn('插件', '插件', { class: 'X_panelRow' });
+  const entry = btn('Plugin', 'Plugin', { class: 'X_panelRow' });
   entry.onClick = () => { panelOpen = true; };
-  const session = btn('更多', '', { class: 'X_rowActions' }, [new El('svg')]);
+  const session = btn('More', '', { class: 'X_rowActions' }, [new El('svg')]);
   sidebarEl = booted() ? new El('div', { 'data-slot': 'sidebar' }, [entry, session]) : null;
   mainEl = booted()
     ? new El('div', { 'data-slot': 'main' }, panelOpen ? [pluginsPage()] : [new El('div', { 'data-slot': 'main.conversation' })])
     : null;
   if (sidebarEl) index(sidebarEl);
   if (mainEl) index(mainEl);
-  out.view = !panelOpen ? 'conversation' : typeof view === 'string' ? view : view.package ? `package:${view.package}` : `row:${view.row}`;
+  out.view = !panelOpen
+    ? 'conversation'
+    : tab !== 'installed'
+      ? `${tabPage ? 'tabPage' : 'tab'}:${tab}`
+      : typeof view === 'string' ? view : view.package ? `package:${view.package}` : `row:${view.row}`;
 }
 
 // The page is drawn again before every timer (what time changes: boot, the

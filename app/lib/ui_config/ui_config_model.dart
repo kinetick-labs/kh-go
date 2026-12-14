@@ -17,12 +17,6 @@ sealed class UiAction {
 
   /// The canonical JSON form (also what [UiConfigEntry.hash] is taken of).
   Map<String, Object?> toJson();
-
-  @override
-  bool operator ==(Object other) => other is UiAction && jsonEncode(other.toJson()) == jsonEncode(toJson());
-
-  @override
-  int get hashCode => jsonEncode(toJson()).hashCode;
 }
 
 /// Puts [text] into the composer; the person still taps send.
@@ -33,6 +27,12 @@ final class UiSendAction extends UiAction {
 
   @override
   Map<String, Object?> toJson() => {'type': 'send', 'text': text};
+
+  @override
+  bool operator ==(Object other) => other is UiSendAction && other.text == text;
+
+  @override
+  int get hashCode => Object.hash(UiSendAction, text);
 }
 
 /// Opens a native page: a feature-catalog id, `new-chat` or `settings`.
@@ -43,6 +43,12 @@ final class UiOpenAction extends UiAction {
 
   @override
   Map<String, Object?> toJson() => {'type': 'open', 'page': page};
+
+  @override
+  bool operator ==(Object other) => other is UiOpenAction && other.page == page;
+
+  @override
+  int get hashCode => Object.hash(UiOpenAction, page);
 }
 
 /// Runs `/name args` in the current conversation (`commands/execute`).
@@ -58,6 +64,12 @@ final class UiCommandAction extends UiAction {
 
   @override
   Map<String, Object?> toJson() => {'type': 'command', 'name': name, 'args': ?args};
+
+  @override
+  bool operator ==(Object other) => other is UiCommandAction && other.name == name && other.args == args;
+
+  @override
+  int get hashCode => Object.hash(UiCommandAction, name, args);
 }
 
 /// Opens an https link in the browser after a confirmation that shows its
@@ -69,6 +81,12 @@ final class UiLinkAction extends UiAction {
 
   @override
   Map<String, Object?> toJson() => {'type': 'link', 'url': url.toString()};
+
+  @override
+  bool operator ==(Object other) => other is UiLinkAction && other.url == url;
+
+  @override
+  int get hashCode => Object.hash(UiLinkAction, url);
 }
 
 // ── Items ───────────────────────────────────────────────────────────────────
@@ -81,12 +99,6 @@ sealed class UiHeaderItem {
   const UiHeaderItem();
 
   Object toJson();
-
-  @override
-  bool operator ==(Object other) => other is UiHeaderItem && jsonEncode(other.toJson()) == jsonEncode(toJson());
-
-  @override
-  int get hashCode => jsonEncode(toJson()).hashCode;
 }
 
 final class UiHeaderBuiltinItem extends UiHeaderItem {
@@ -96,6 +108,12 @@ final class UiHeaderBuiltinItem extends UiHeaderItem {
 
   @override
   Object toJson() => builtin.name;
+
+  @override
+  bool operator ==(Object other) => other is UiHeaderBuiltinItem && other.builtin == builtin;
+
+  @override
+  int get hashCode => Object.hash(UiHeaderBuiltinItem, builtin);
 }
 
 final class UiHeaderCustomItem extends UiHeaderItem {
@@ -110,6 +128,17 @@ final class UiHeaderCustomItem extends UiHeaderItem {
 
   @override
   Object toJson() => {'id': id, 'icon': icon, 'label': label, 'action': action.toJson()};
+
+  @override
+  bool operator ==(Object other) =>
+      other is UiHeaderCustomItem &&
+      other.id == id &&
+      other.icon == icon &&
+      other.label == label &&
+      other.action == action;
+
+  @override
+  int get hashCode => Object.hash(UiHeaderCustomItem, id, icon, label, action);
 }
 
 /// A capsule above the composer.
@@ -196,7 +225,7 @@ enum UiPetPosition {
   final String wire;
 }
 
-/// `plugins.seats` values; [web] is the seat's 「在网页版打开」 row.
+/// `plugins.seats` values; [web] is the seat's "Open in web version"  row.
 enum UiSeatMode { native, island, web, hidden }
 
 /// `theme.accentPreset` ([presetId]) or `theme.accent` ([rgb], 0xRRGGBB).
@@ -240,8 +269,8 @@ class UiPetSpec {
 
 // ── Settings and their provenance ───────────────────────────────────────────
 
-/// One thing ui.json can set: the unit that is marked 「来自 ui.json」 and
-/// that 「恢复默认」 sets aside. Equality is by [id].
+/// One thing ui.json can set: the unit that is marked "From ui.json" and
+/// that "Restore defaults"  sets aside. Equality is by [id].
 @immutable
 class UiSettingKey {
   const UiSettingKey._(this.id);
@@ -294,7 +323,7 @@ class UiConfigEntry {
   /// The canonical JSON of the value as applied (after trimming).
   final Object? value;
 
-  /// Short fingerprint of [value]: a 「恢复默认」 lasts while it matches.
+  /// Short fingerprint of [value]: a "Restore defaults" lasts while it matches.
   String get hash => sha256.convert(utf8.encode(_canonical(value))).toString().substring(0, 16);
 
   /// The value for people: a string as is, anything else as compact JSON,
@@ -374,14 +403,14 @@ class UiConfig {
 
   bool get isEmpty => entries.isEmpty;
 
-  /// 「已应用 N 项」: one per setting (a list setting counts once, each
+  ///  "Applied N items": one per setting (a list setting counts once, each
   /// hidden item and each seat override once).
   int get appliedCount => entries.length;
 
   bool hides(UiHideItem item) => hide.contains(item);
 
   /// The same configuration without [keys] (settings set aside with
-  /// 「恢复默认」).
+  /// "Restore defaults").
   UiConfig without(Set<UiSettingKey> keys) {
     if (keys.isEmpty || !keys.any(entries.containsKey)) return this;
     bool keep(UiSettingKey key) => !keys.contains(key);
@@ -461,8 +490,8 @@ class UiConfigIssue {
 
   bool get fatal => kind == UiIssueKind.fatal;
 
-  /// `/composer/quickActions/2/action/url：只支持 https 链接`.
-  String get line => pointer.isEmpty ? message : '$pointer：$message';
+  /// `/composer/quickActions/2/action/url: only https links are supported`.
+  String get line => pointer.isEmpty ? message : '$pointer: $message';
 
   Map<String, Object?> toJson() => {'pointer': pointer, 'kind': kind.name, 'message': message};
 
@@ -502,7 +531,7 @@ class UiConfigLoad {
 
   bool get fatal => issues.any((i) => i.fatal);
 
-  /// 「N 处没生效」.
+  ///  "N places didn't take effect".
   int get notAppliedCount => issues.where((i) => i.kind.dropsSomething).length;
 
   int get appliedCount => fatal ? 0 : config.appliedCount;

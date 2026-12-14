@@ -58,7 +58,7 @@ object SafePolicy {
     fun onFailure(
         state: SafeState, strikes: Int, failure: RunFailure, autoSafe: Boolean,
         probationNotice: String = "正常模式还是起不来，已回到安全模式。", // l10n:keep test default
-        autoNotice: String = "DSH 连续两次启动失败，已用安全模式启动。你的对话都在。", // l10n:keep test default
+        autoNotice: String = "KH Go 连续两次启动失败，已用安全模式启动。你的对话都在。", // l10n:keep test default
     ): Outcome {
         // Safe-mode runs never count against the main profile; uncounted kinds change nothing.
         if (failure.safeMode || !failure.kind.counts) return Outcome(state, strikes, false, null, null)
@@ -79,18 +79,34 @@ object SafePolicy {
     fun directLaunchFailed(failure: RunFailure, direct: Boolean): Boolean =
         direct && failure.kind == FailureKind.LAUNCH_FAILED
 
+    /**
+     * A tawcroot launch that exited before reporting ready should fall back to PRoot only when
+     * tawcroot actually started and the failure is not a full disk or a recognized KH Go startup fatal.
+     */
+    fun tawcLaunchFailed(failure: RunFailure, tawc: Boolean, launchAttempted: Boolean): Boolean =
+        tawc && launchAttempted &&
+            failure.kind != FailureKind.NO_SPACE &&
+            failure.kind != FailureKind.STARTUP_FAILED
+
+    /**
+     * A synchronous exception during process setup should mark tawcroot as failed only once
+     * tawcroot-specific launch steps began, and never when host storage is full.
+     */
+    fun tawcStartExceptionFailed(error: Throwable, tawc: Boolean, launchAttempted: Boolean): Boolean =
+        tawc && launchAttempted && !CrashClassifier.isNoSpaceError(error)
+
     const val REASON_MANUAL = "manual"
     const val REASON_AUTO = "auto"
     const val REASON_PROBATION = "probation"
 }
 
-/** A file in the shared DSH home that also applies to the safe profile. */
+/** A file in the shared KH Go home that also applies to the safe profile. */
 data class Hazard(val path: String, val kind: String, val detail: String) {
     fun toMap(): Map<String, Any?> = mapOf("path" to path, "kind" to kind, "detail" to detail)
 }
 
 /**
- * The rescue profile: rebuilt from DSH's shipped `web` template on every safe start, with the
+ * The rescue profile: rebuilt from KH Go's shipped `web` template on every safe start, with the
  * app's overlay turning off plugin management and live recomposition, plus a briefing that tells
  * the agent what broke and how to repair the main profile.
  */
@@ -170,7 +186,7 @@ object SafeMode {
     /** Files that move aside on request; nothing else is ever renamed. */
     val MOVABLE = listOf("/root/.dsh/cordis.patch.yml", "/root/.dsh/.env", "/root/.env")
 
-    /** DSH 0.2.1's bootstrap-only names (`isBootstrapOnly` in dsh-app-boot): a `.env` setting one stops every profile. */
+    /** KH Go 0.2.1's bootstrap-only names (`isBootstrapOnly` in dsh-app-boot): a `.env` setting one stops every profile. */
     private val BOOTSTRAP_NAMES = setOf(
         "PATH", "HOME", "USERPROFILE", "SHELL", "NODE_OPTIONS", "NODE_PATH", "NODE_EXTRA_CA_CERTS",
         "LD_PRELOAD", "LD_LIBRARY_PATH", "LD_AUDIT", "BASH_ENV", "ENV", "SHELLOPTS", "BASHOPTS",
@@ -191,7 +207,7 @@ object SafeMode {
         return body.isEmpty() || body == "[]"
     }
 
-    /** Names in a `.env` that DSH refuses to start with ([home] = the `$DSH_HOME/.env`, which may set proxies). */
+    /** Names in a `.env` that KH Go refuses to start with ([home] = the `$DSH_HOME/.env`, which may set proxies). */
     fun launchOnlyNames(text: String, home: Boolean): List<String> = text.lineSequence()
         .mapNotNull { ENV_NAME.find(it)?.groupValues?.get(1) }
         .filter { name ->
@@ -204,9 +220,9 @@ object SafeMode {
 
     fun preflight(
         rootfs: File,
-        patchDetail: String = "全局补丁文件：对所有配置（包括安全模式）都生效，可能就是它让 DSH 起不来。", // l10n:keep test default
+        patchDetail: String = "全局补丁文件：对所有配置（包括安全模式）都生效，可能就是它让 KH Go 起不来。", // l10n:keep test default
         envDetail: (List<String>) -> String = { names ->
-            "设置了 ${names.joinToString("、")}，DSH 不允许在 .env 里设置这些变量，会拒绝启动。" // l10n:keep test default
+            "设置了 ${names.joinToString("、")}，KH Go 不允许在 .env 里设置这些变量，会拒绝启动。" // l10n:keep test default
         },
     ): List<Hazard> {
         val out = ArrayList<Hazard>()
@@ -302,13 +318,13 @@ object SafeMode {
     fun renderBriefing(b: Briefing): String = buildString {
         val f = b.failure
         // l10n:keep agent repair briefing
-        appendLine("<!-- dsh-app:safe-mode — DSH App 每次进入安全模式时重写本文件，改了也会被覆盖 -->")
+        appendLine("<!-- dsh-app:safe-mode — KH Go App 每次进入安全模式时重写本文件，改了也会被覆盖 -->")
         // l10n:keep agent repair briefing
         appendLine("# 你现在运行在「安全模式」")
         appendLine()
         appendLine(
             // l10n:keep agent repair briefing
-            "用户的正常配置（profile `web`）出了问题。App 用纯净 profile `$PROFILE` 启动了你：只有 DSH 自带组件，" +
+            "用户的正常配置（profile `web`）出了问题。App 用纯净 profile `$PROFILE` 启动了你：只有 KH Go 自带组件，" +
                 // l10n:keep agent repair briefing
                 "没有任何第三方插件，插件管理和热加载都关掉了。原对话、登录和 API Key 保留在原目录，未复制到救援环境；救援助手可能需要重新配置模型。" +
                 // l10n:keep agent repair briefing
@@ -342,7 +358,7 @@ object SafeMode {
             // l10n:keep agent repair briefing
             appendLine("- 失败前后的输出（token 已打码）：`$GUEST_DIR/last-failure.log`")
             // l10n:keep agent repair briefing
-            appendLine("- DSH 启动诊断：" + (f.diagnostics?.let { "`$it`（里面可能有密钥，不要整段贴给用户）" } ?: "无"))
+            appendLine("- KH Go 启动诊断：" + (f.diagnostics?.let { "`$it`（里面可能有密钥，不要整段贴给用户）" } ?: "无"))
         }
         when (b.reason) {
             // l10n:keep agent repair briefing
@@ -370,7 +386,7 @@ object SafeMode {
         // l10n:keep agent repair briefing
         appendLine("- 救援模式的 App 诊断快照在 `$HOME/dsh-app/diagnostics.md`；先在 App 设置里生成诊断。")
         // l10n:keep agent repair briefing
-        appendLine("- 无需模型或发送消息：已有救援会话可直接打开标题详情里的终端。首次空库时，先切换到「网页模式」，让官方页面自动创建空救援会话，再通过 DSH 原生悬浮手柄「切回原生界面」保留该会话，打开标题详情里的终端。运行 `$TOOL export \"\$PWD/dsh-recovery.tar\"`，再在该对话的文件页长按归档保存到手机。必须指定尚不存在、位于原数据目录之外的输出文件。")
+        appendLine("- 无需模型或发送消息：已有救援会话可直接打开标题详情里的终端。首次空库时，先切换到「网页模式」，让官方页面自动创建空救援会话，再通过 KH Go 原生悬浮手柄「切回原生界面」保留该会话，打开标题详情里的终端。运行 `$TOOL export \"\$PWD/dsh-recovery.tar\"`，再在该对话的文件页长按归档保存到手机。必须指定尚不存在、位于原数据目录之外的输出文件。")
         // l10n:keep agent repair briefing
         appendLine("- 导出保留原始 sessions、attachments 和 workspace 元数据，包括损坏记录；不会修复数据，不是完整插件或工作区备份。符号链接只保存链接，不读取目标。归档含私人对话和图片，妥善保存；诊断包使用 App 设置里的诊断导出入口。")
         appendLine()
@@ -381,7 +397,7 @@ object SafeMode {
         // l10n:keep agent repair briefing
         appendLine("- `/root/.dsh/profiles/web/cordis.patch.yml`：web 的设置层（网页版设置页改的东西在这里）。")
         // l10n:keep agent repair briefing
-        appendLine("- `/root/.dsh/profiles/web/.plugin-manager/logs/`：插件安装日志；`/root/.dsh/logs/`：DSH 的启动诊断。")
+        appendLine("- `/root/.dsh/profiles/web/.plugin-manager/logs/`：插件安装日志；`/root/.dsh/logs/`：KH Go 的启动诊断。")
         // l10n:keep agent repair briefing
         appendLine("- 原数据根下的配置受 `/root/.dsh/cordis.patch.yml`、`/root/.dsh/.env` 影响；救援数据根与它们隔离。工作目录的 `/root/.env` 仍需单独检查。")
         if (b.lkgAt == null) {
@@ -456,7 +472,7 @@ object SafeMode {
 
     private fun kindText(f: RunFailure): String = when (f.kind) {
         // l10n:keep agent repair briefing
-        FailureKind.LAUNCH_FAILED -> "本机运行环境未能执行 DSH（还未打印登录地址）"
+        FailureKind.LAUNCH_FAILED -> "本机运行环境未能执行 KH Go（还未打印登录地址）"
         // l10n:keep agent repair briefing
         FailureKind.STARTUP_FAILED -> "启动失败（还没打印登录地址就退出了）"
         // l10n:keep agent repair briefing
@@ -464,7 +480,7 @@ object SafeMode {
         // l10n:keep agent repair briefing
         FailureKind.CRASHED_LATE -> "运行中崩溃（打印登录地址 ${f.upSeconds ?: 0} 秒后退出）"
         // l10n:keep agent repair briefing
-        FailureKind.KILLED -> "被系统结束（没有 DSH 的致命错误信息，可能是内存不足或省电策略）"
+        FailureKind.KILLED -> "被系统结束（没有 KH Go 的致命错误信息，可能是内存不足或省电策略）"
         // l10n:keep agent repair briefing
         FailureKind.NO_SPACE -> "存储空间不足"
     }
@@ -543,11 +559,11 @@ object SafeMode {
 
     /**
      * `bin/dsh-app-plugins`, the agent's repair tool (list / disable / enable / blame / trial).
-     * Written without `$` so the raw string needs no escaping; verified on a PC DSH 0.2.1 home.
+     * Written without `$` so the raw string needs no escaping; verified on a PC KH Go 0.2.1 home.
      */
     // l10n:keep agent repair briefing
     const val PLUGINS_SCRIPT = """#!/usr/bin/env node
-// dsh-app safe mode helper. The DSH App rewrites this file on every safe start.
+// dsh-app safe mode helper. The KH Go App rewrites this file on every safe start.
 //   list                 plugins of the main profile (web): enabled, third-party, changed since the last good run
 //   disable <pkg>...     drop packages from dsh.profile.bundles (files stay; enable undoes it)
 //   enable <pkg>...      put installed packages back into dsh.profile.bundles
@@ -603,7 +619,7 @@ function installedVersion (name) {
   return pkg && typeof pkg.version === 'string' ? pkg.version : null
 }
 
-// Match DSH's installation-first package lookup without requiring a package
+// Match KH Go's installation-first package lookup without requiring a package
 // to export package.json. Resolve metadata only; enabling does not boot code.
 function requireInstalledBundle (name) {
   if (!/^(@[^/\\]+\/)?[^/\\]+$/.test(name) || name.split('/').some(function (part) { return part === '.' || part === '..' })) {
@@ -637,7 +653,7 @@ function requireInstalledBundle (name) {
       return
     }
   }
-  throw new Error(name + ' 在 DSH 安装和 web profile 中都无法解析，不能启用')
+  throw new Error(name + ' 在 KH Go 安装和 web profile 中都无法解析，不能启用')
 }
 
 // Publish a complete pid record at <file>.lock; the other writers follow symlinks.
@@ -715,7 +731,7 @@ function list () {
     const thirdParty = Object.prototype.hasOwnProperty.call(deps, name) || name.indexOf(SHIPPED) !== 0
     const version = installedVersion(name) || deps[name] || ''
     const notes = []
-    if (!thirdParty) notes.push('DSH 自带')
+    if (!thirdParty) notes.push('KH Go 自带')
     if (thirdParty && !Object.prototype.hasOwnProperty.call(deps, name)) notes.push('启用了但没安装')
     if (lkg) {
       const was = lkg.bundles.indexOf(name) >= 0
@@ -732,7 +748,7 @@ function list () {
 
 function disable (names) {
   if (!names.length) die('用法：dsh-app-plugins disable <包名>...')
-  for (const name of names) if (CORE.indexOf(name) >= 0) die(name + ' 是 DSH 的核心组件，不能停用')
+  for (const name of names) if (CORE.indexOf(name) >= 0) die(name + ' 是 KH Go 的核心组件，不能停用')
   const notEnabled = []
   const changed = updateBundles(function (bundles) {
     for (const name of names) if (bundles.indexOf(name) < 0) notEnabled.push(name)
@@ -880,7 +896,7 @@ function blame (ids) {
   })
   out('被第三方插件、设置层或全局补丁加入 / 改过的配置行（共 ' + rows.length + ' 行）：')
   for (const row of touched) out('  ' + describe(row))
-  if (!touched.length) out('  （没有，web 的配置行都来自 DSH 自带组件）')
+  if (!touched.length) out('  （没有，web 的配置行都来自 KH Go 自带组件）')
 }
 
 function trial (args) {

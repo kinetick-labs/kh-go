@@ -1,57 +1,56 @@
-// The measurements, colors and small motions the dsh-ui components share
-// (docs/design/page-design.md §4–§5).
+// Shared measurements, colors and small motions for dsh-ui components.
 
 import 'package:flutter/material.dart';
 
 import '../../theme/theme.dart';
 import 'dsh_ui_plugin_styles.dart';
 
-/// dsh-ui 的尺寸。间距都是 4 的倍数（页面设计 §4）。
+/// dsh-ui dimensions. Spacing is always a multiple of 4 (page design §4).
 abstract final class DshUiMetrics {
-  /// 视图外框：卡片圆角 20。
+  /// View frame: card corner radius 20.
   static const cardRadius = AppShape.lg;
   static const cardPadding = 16.0;
 
-  /// 卡片里的小井（选项行、对比卡、提示条、占位）。
+  /// Small well inside a card (option row, comparison card, hint bar, placeholder).
   static const wellRadius = 12.0;
 
-  /// 小标签（徽章）。
+  /// Small label (badge).
   static const tagRadius = 8.0;
 
-  /// 竖排里相邻组件的间距；标题到内容同。
+  /// Spacing between adjacent components in vertical layout; same from title to content.
   static const gap = 16.0;
 
-  /// 横排里相邻组件的间距。
+  /// Spacing between adjacent components in a horizontal row.
   static const rowGap = 12.0;
 
-  /// 选项行 / 确认按钮的最小高度（触控 ≥ 44）。
+  /// Minimum height for option rows / confirm buttons (touch ≥ 44).
   static const control = 48.0;
 
-  /// 柱状 / 折线图：绘图区 + 类别标签的总高。
+  /// Bar / line chart: total height of plot area + category labels.
   static const chartHeight = 196.0;
 
-  /// 横向柱状图每一类的行高。
+  /// Row height for each category in the horizontal bar chart.
   static const hbarRow = 32.0;
 
-  /// 环形图直径。
+  /// Donut chart diameter.
   static const donut = 148.0;
 }
 
-/// 图表的类别色：固定顺序，不随配色变（主色只给可点的东西；类别色是数据的
-/// 语义，换了配色同一组数据还是同一组颜色）。
+/// Chart category colors: fixed order, do not change with the palette (primary color is only for tappable things; category colors are for data
+/// semantics, so the same data group keeps the same colors even when the palette changes).
 ///
-/// 两套都校验过（相邻色在色盲模拟下 ΔE ≥ 8.4，
-/// 正常视觉 ≥ 16，对卡片底色 ≥ 3:1）：
-/// - 浅色对 `#F8FAFE`（浅色卡片叠在晨雾上的实际颜色）；
-/// - 深色对 `#272A33`。
+/// Both sets have been validated (adjacent colors under color-blind simulation have ΔE ≥ 8.4,
+/// Normal vision ≥ 16, against card background ≥ 3:1):
+/// - Light color against `#F8FAFE` (the actual color of a light card layered on morning mist);
+/// - Dark matches `#272A33`.
 abstract final class DshUiPalette {
   static const light = [
-    Color(0xFF3D6FD6), // 蓝
-    Color(0xFFDC6530), // 橙
-    Color(0xFF169470), // 青绿
-    Color(0xFFB88000), // 黄
-    Color(0xFFD0628F), // 品红
-    Color(0xFF6B58D0), // 紫
+    Color(0xFF3D6FD6), // Blue
+    Color(0xFFDC6530), // Orange
+    Color(0xFF169470), // teal
+    Color(0xFFB88000), // Yellow
+    Color(0xFFD0628F), // magenta
+    Color(0xFF6B58D0), // Purple
   ];
 
   static const dark = [
@@ -63,7 +62,7 @@ abstract final class DshUiPalette {
     Color(0xFF8A7DE0),
   ];
 
-  /// 环形图折叠出来的「其他」:中性灰,随配色换色调(雾蓝下就是这两个值)。
+  /// The "Other"  folded out of the donut chart: neutral gray, with hue adjusted by the palette (these are the two values under Mist Blue).
   static const otherLight = Color(0xFF9AA0AA);
   static const otherDark = Color(0xFF6B707A);
 
@@ -86,9 +85,9 @@ abstract final class DshUiPalette {
   }
 }
 
-/// dsh-ui 共用的颜色取法。
+/// Shared color lookup for dsh-ui.
 extension DshUiColors on BuildContext {
-  /// 卡片里的小井：比卡片深（浅色）/ 亮（深色）一点点，不画边。
+  /// The small well inside the card: slightly darker than the card (light mode) / lighter (dark mode), with no border.
   Color get dshUiWell {
     final style = DshUiPluginStyles.styleOf(this);
     if (style != null) return Theme.of(this).colorScheme.surface;
@@ -97,8 +96,8 @@ extension DshUiColors on BuildContext {
         : NeutralTones.current(this).shadowInk.withValues(alpha: 0.04);
   }
 
-  /// 卡片实际看上去的颜色（玻璃叠在页面渐变的中段上）：图表的「表面环」
-  /// 和柱间缝用它，看起来就是挖空的。
+  /// The color the card actually appears to be (glass over the middle of the page gradient): the chart's 'surface ring'
+  /// Use it with the gap between bars so it looks hollowed out.
   Color get dshUiCardSurface {
     if (DshUiPluginStyles.viewOf(this) != null) return Theme.of(this).colorScheme.surface;
     final surfaces = DshSurfaces.of(this);
@@ -107,15 +106,15 @@ extension DshUiColors on BuildContext {
   }
 }
 
-/// 第一次出现：淡入 + 上移 8，只播一次；[enabled] 为 false 或系统关了动画
-/// 时直接是终态。只动绘制，不动布局。
+/// First appearance: fade in + move up 8, played only once; [enabled] is false or the system has animations off
+/// is directly the final state. Only drawing changes, not layout.
 class DshUiAppear extends StatefulWidget {
   const DshUiAppear({super.key, required this.child, this.enabled = true, this.index = 0});
 
   final Widget child;
   final bool enabled;
 
-  /// 同一批里的第几项：晚 30ms × index 起步，最多前 8 项错开。
+  /// Which item in the same batch: starts at a delay of 30ms × index, staggering at most the first 8 items.
   final int index;
 
   @override
@@ -168,15 +167,15 @@ class _DshUiAppearState extends State<DshUiAppear> with SingleTickerProviderStat
   }
 }
 
-/// 数字和单位：数字等宽，单位（前缀 ¥、后缀 %、万、分钟…）小一号、次要色
-/// （页面设计 §4「数据」）。没有数字的文字整段按 [number] 样式。
+/// Number and unit: number is monospace; unit (prefix ¥, suffix %, K, minutes...) is one size smaller and secondary color
+/// (Page design §4 "Data"). Text without numbers uses the [number] style for the entire paragraph.
 TextSpan dshUiNumberSpan(String text, {required TextStyle number, required TextStyle unit}) {
   final match = _numberPattern.firstMatch(text);
   if (match == null) return TextSpan(text: text, style: number);
   final before = text.substring(0, match.start);
   final digits = match.group(0)!;
   final after = text.substring(match.end);
-  // 「3/5」「2024-10」这类不止一个数：整段等宽，不拆单位。
+  // Strings like "3/5"  and "2024-10"  that contain more than one number: keep the whole segment monospaced and don't split units.
   if (_digit.hasMatch(before) || _digit.hasMatch(after)) {
     return TextSpan(text: text, style: AppType.tabular(number));
   }

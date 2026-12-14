@@ -51,17 +51,45 @@ class CompanionScreenOrigins {
   String _key(_Room room) => '$_prefix${jsonEncode([room.archive, room.role, room.session])}';
 
   _RoomOrigins _read(_Room room) => _rooms.putIfAbsent(room,
-      () => _preferences == null ? _RoomOrigins() : _readSaved(_preferences!, room));
+      () => _dirty[room] ?? (_preferences == null ? _RoomOrigins() : _readSaved(_preferences!, room)));
 
   _RoomOrigins _readSaved(SharedPreferences preferences, _Room room) {
     try {
       final raw = preferences.getString(_key(room));
       if (raw == null) return _RoomOrigins();
-      final data = jsonDecode(raw) as Map;
-      return _RoomOrigins()
-        ..hosts.addAll((data['hosts'] as List).cast<String>())
-        ..sources.addAll((data['sources'] as Map).cast<String, String>())
-        ..uncertain = data['uncertain'] == true;
+      final data = jsonDecode(raw) as Map<String, Object?>;
+      final hosts = data['hosts'];
+      final sources = data['sources'];
+      // An incomplete directory cannot establish a sole Host. An explicit
+      // source in the same record can still name the Host that displayed it.
+      final origins = _RoomOrigins()..uncertain = data.containsKey('uncertain') && data['uncertain'] != false;
+      if (hosts is List<Object?>) {
+        for (final host in hosts) {
+          if (host is String) {
+            origins.hosts.add(host);
+          } else {
+            origins.uncertain = true;
+          }
+        }
+      } else {
+        origins.uncertain = true;
+      }
+      if (sources is Map<String, Object?>) {
+        for (final entry in sources.entries) {
+          final host = entry.value;
+          if (host is String) {
+            origins.sources[entry.key] = host;
+            if (host.isEmpty || !origins.hosts.contains(host)) {
+              origins.uncertain = true;
+            }
+          } else {
+            origins.uncertain = true;
+          }
+        }
+      } else {
+        origins.uncertain = true;
+      }
+      return origins;
     } on Object {
       // An unreadable record cannot attribute a legacy source to one Host.
       return _RoomOrigins()..uncertain = true;
@@ -116,10 +144,18 @@ class CompanionScreenOrigins {
     _save(room, data);
   }
 
+  /// A single original row can have evidence even in a room shared by several hosts.
+  /// A room binding by itself does not identify the host of a reply.
+  String? recordedHost(String archive, String? role, String session, String source) {
+    final host = _read((archive: archive, role: role, session: session)).sources[source];
+    return host == null || host.isEmpty ? null : host;
+  }
+
   bool _unbound(String id) => id.startsWith('screen::') && id.length > 8 && id.lastIndexOf(':') == 7;
 
   List<MemoryRow> select({required String archive, required String? role, required String session,
-      required String host, required Set<String> possibleHosts, bool hadSharedRoom = false, required List<MemoryRow> rows}) {
+      required String host, required Set<String> possibleHosts, bool hadSharedRoom = false,
+      required List<MemoryRow> rows, CompanionMemoryStore? store}) {
     if (rows.every((row) => _unbound(row['id'] as String))) return rows;
     final room = (archive: archive, role: role, session: session);
     final data = _read(room);
@@ -128,11 +164,18 @@ class CompanionScreenOrigins {
     if (data.hosts.length != before || _failed.contains(room)) _save(room, data);
     final legacy = loaded && !hadSharedRoom && !data.uncertain && data.hosts.length == 1 && data.hosts.contains(host);
     final prefix = 'screen:$session:';
+    final matches = store?.screenSourceHostMatches(hostKey: host, sourceIds: rows.map((row) => row['id'] as String));
+    bool belongs(String id) {
+      final proven = matches?[id];
+      if (proven != null) return proven;
+      final saved = data.sources[id];
+      return saved == null ? legacy : saved == host;
+    }
     return [
       for (final row in rows)
         if (_unbound(row['id'] as String) ||
             ((row['id'] as String).startsWith(prefix) && (row['id'] as String).lastIndexOf(':') == prefix.length - 1 &&
-             (data.sources[row['id']] == null ? legacy : data.sources[row['id']] == host))) row,
+             belongs(row['id'] as String))) row,
     ];
   }
 
@@ -142,8 +185,6 @@ class CompanionScreenOrigins {
     if (!loaded) return;
     final lastDeletion = store.latestMessageDeletion;
     if (identical(_prunedStore, store) && _lastDeletion == lastDeletion && _failed.isEmpty) return;
-    _prunedStore = store;
-    _lastDeletion = lastDeletion;
     final archive = store.archive['id'] as String;
     final rooms = {
       ..._rooms.keys.where((room) => room.archive == archive),
@@ -168,9 +209,11 @@ class CompanionScreenOrigins {
       } else {
         final before = data.sources.length;
         data.sources.removeWhere((id, _) => !retained.contains(id));
-        if (data.sources.length != before) _save(room, data);
+        if (data.sources.length != before || _failed.contains(room)) _save(room, data);
       }
     }
+    _prunedStore = store;
+    _lastDeletion = lastDeletion;
   }
 }
 

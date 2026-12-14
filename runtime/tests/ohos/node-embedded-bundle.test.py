@@ -32,7 +32,7 @@ class EmbeddedCopies(unittest.TestCase):
         self.assertEqual(self.copies(source, source.encode('utf-8'))['copies'], 0)
 
     def test_a_character_past_latin1_is_found_in_utf16(self):
-        source = '// 中文 Wärting\n'
+        source = '// Chinese Wärting\n'
         found = self.copies(source, source.encode('utf-16-le'))
         self.assertEqual((found['encoding'], found['copies']), ('utf-16-le', 1))
 

@@ -6,10 +6,10 @@
 // (lib/ui/plugins/islands/island_platform.dart,
 // android/.../islands/IslandsPlugin.kt) wraps a WebView's client so the loss is
 // reported instead; this attaches the app's own pages to it (the web page,
-// 网页模式's home, the chart preview).
+// Web mode's home, the chart preview).
 //
 // All WebViews of the app share one renderer: when it goes, every page shows
-// 「网页已关闭 · 重新打开」 and builds a new WebView on demand. The dead one is destroyed
+//  "Web page closed · Reopen"  and builds a new WebView on demand. The dead one is destroyed
 // once no WebViewWidget shows it.
 //
 // The same attach also gives the page `prefers-color-scheme` from the app's own
@@ -30,6 +30,8 @@ class WebViewGuard {
   final void Function(bool crashed) onGone;
 
   int? _id;
+  bool _paused = false;
+  bool _disposed = false;
   StreamSubscription<IslandPlatformEvent>? _events;
 
   IslandPlatform get _platform => IslandPlatform.instance;
@@ -56,6 +58,7 @@ class WebViewGuard {
       if (event is IslandRendererGone) onGone(event.crashed);
     });
     await _platform.attach(id, dark: dark, textZoom: textZoom);
+    if (_paused && !_disposed && _id == id) await _platform.pause(id);
   }
 
   Future<void> setDark(bool dark) async {
@@ -64,6 +67,20 @@ class WebViewGuard {
 
   Future<void> setTextZoom(int percent) async {
     if (_id case final id?) await _platform.setTextZoom(id, percent);
+  }
+
+  /// Suspends the WebView's rendering and timers while hidden or covered.
+  Future<void> pause() async {
+    if (_disposed || _paused) return;
+    _paused = true;
+    if (_id case final id?) await _platform.pause(id);
+  }
+
+  /// Resumes a WebView suspended by [pause].
+  Future<void> resume() async {
+    if (_disposed || !_paused) return;
+    _paused = false;
+    if (_id case final id?) await _platform.resume(id);
   }
 
   /// Destroys the WebView last attached; only once no WebViewWidget shows it.
@@ -81,7 +98,10 @@ class WebViewGuard {
     if (id != null) WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(IslandPlatform.instance.destroy(id)));
   }
 
+  /// Stops listening; keeps the id so a [destroy] after the frame still finds
+  /// the WebView a renderer loss left behind.
   void dispose() {
+    _disposed = true;
     unawaited(_events?.cancel());
     _events = null;
   }

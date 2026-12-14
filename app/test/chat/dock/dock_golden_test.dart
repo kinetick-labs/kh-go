@@ -1,20 +1,24 @@
 // The dock above the composer (light + dark): every state of the todo and
 // goal bars, the whole stack over the activity strip and the composer, and
-// the goal sheet and its 清除 confirmation.
+// the goal sheet and its Clear confirmation.
 // Regenerate with
 // `flutter test --update-goldens test/chat/dock/dock_golden_test.dart`.
 
+import 'package:dsh_app/state/android_features.dart';
 import 'package:dsh_app/state/chat_state.dart';
 import 'package:dsh_app/state/goal_dock_state.dart';
 import 'package:dsh_app/ui/chat/widgets/live_clock.dart';
 import 'package:dsh_app/ui/chat/dock/dock_pill.dart';
+import 'package:dsh_app/ui/chat/dock/dock_stack.dart';
 import 'package:dsh_app/ui/chat/dock/goal_bar.dart';
 import 'package:dsh_app/ui/chat/dock/todo_bar.dart';
 import 'package:dsh_app/ui/chat/widgets/activity_strip.dart';
+import 'package:dsh_app/ui/chat/widgets/permission_pill.dart' show StripRiskChip;
 import 'package:dsh_app/ui/chat/widgets/whale_tail.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/harness.dart';
@@ -27,9 +31,9 @@ Widget _behind(BuildContext context) {
   return Padding(
     padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
     child: Text(
-      '登录按钮连点会重复提交，是因为提交期间没有禁用按钮，'
-      '而且接口没有做幂等。先给提交加一把锁，再补一个连点测试。'
-      '测试跑完之后，我会更新 README 里的运行说明。',
+      'Clicking the login button repeatedly causes duplicate submissions because the button isn’t disabled during submission,'
+      'and the API isn’t idempotent. Add a lock to submission first, then add a repeated-click test.'
+      'After the tests finish, I’ll update the run instructions in the README.',
       style: theme.textTheme.bodyLarge,
     ),
   );
@@ -59,7 +63,7 @@ Future<void> _pumpStates(WidgetTester tester, Brightness brightness) async {
     ),
     GoalBar(
       goal: DockGoal(
-        projection: goalOf(phase: GoalPhase.blocked, blocked: '需要你确认数据库'),
+        projection: goalOf(phase: GoalPhase.blocked, blocked: 'Need you to confirm the database'),
       ),
       onTap: () {},
     ),
@@ -131,6 +135,82 @@ void main() {
         await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/dock_deck_spread_$suffix.png'));
       });
 
+      testWidgets('Android folded glass over contrasting wallpaper', (tester) async {
+        usePhoneView(tester);
+        Future<void> snapshot({required bool permission}) async {
+          final capture = GlobalKey();
+          final deck = DockStack(
+            cards: [
+              DockSlot(child: TodoBar(summary: TodoDockSummary.of(todosRunning, running: true)!)),
+              DockSlot(child: GoalBar(goal: DockGoal(projection: goalOf()))),
+              Padding(
+                padding: const EdgeInsets.only(bottom: DockMetrics.gap),
+                child: DockCardFace(stadium: true, child: ActivityStrip(activity: dockStrip(), todoProgress: false)),
+              ),
+            ],
+            accessory: permission
+                ? Builder(
+                    builder: (context) => StripRiskChip.permission(context, preset: 'danger-full-access', onTap: () {}),
+                  )
+                : const GlassSurface(
+                    tier: GlassTier.chrome,
+                    circle: true,
+                    grouped: true,
+                    child: SizedBox.square(
+                      dimension: DockMetrics.height,
+                      child: Icon(Icons.warning_amber_rounded, size: 18),
+                    ),
+                  ),
+          );
+          await tester.pumpWidget(
+            testApp(
+              Scaffold(
+                body: Center(
+                  child: RepaintBoundary(
+                    key: capture,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [Color(0xFF546387), Color(0xFFD2CEDA), Color(0xFF536386)],
+                        ),
+                      ),
+                      child: BackdropGroup(child: deck),
+                    ),
+                  ),
+                ),
+              ),
+              brightness: brightness,
+              overrides: [operatingSystemProvider.overrideWithValue('android')],
+            ),
+          );
+          if (permission) {
+            final risk = find.byType(StripRiskChip);
+            expect(tester.getSize(risk).width, greaterThan(StripRiskChip.height));
+            await tester.pump(StripRiskChip.wordsFor);
+          }
+          await pumpFrames(tester);
+          if (permission) {
+            expect(tester.getSize(find.byType(StripRiskChip)), const Size.square(StripRiskChip.height));
+          }
+          final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(capture));
+          final image = (await tester.runAsync(() => boundary.toImage(pixelRatio: 3)))!;
+          addTearDown(image.dispose);
+          final name = permission ? 'risk' : 'peeks';
+          await expectLater(image, matchesGoldenFile('goldens/dock_android_${name}_$suffix.png'));
+        }
+
+        // Keep the glass probe for shadow clipping, and compare the actual chat chip.
+        final disabled = debugDisableShadows;
+        debugDisableShadows = false;
+        try {
+          await snapshot(permission: false);
+          await snapshot(permission: true);
+        } finally {
+          debugDisableShadows = disabled;
+        }
+      });
+
       testWidgets('stack, checklist open', (tester) async {
         await DockHarness(
           state: ChatState(loading: false, running: true, todos: todosRunning, goal: goalOf()),
@@ -158,7 +238,7 @@ void main() {
         await DockHarness(
           state: ChatState(
             loading: false,
-            goal: goalOf(phase: GoalPhase.blocked, rounds: 12, max: 12, blocked: '轮次用完了，提高上限后再继续'),
+            goal: goalOf(phase: GoalPhase.blocked, rounds: 12, max: 12, blocked: 'Rounds are used up; raise the limit before continuing'),
           ),
         ).pump(tester, brightness: brightness);
         await tester.tap(find.byType(GoalBar));
@@ -166,15 +246,15 @@ void main() {
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/dock_goal_blocked_$suffix.png'));
       });
 
-      testWidgets('清除 confirmation', (tester) async {
+      testWidgets('Clear confirmation', (tester) async {
         await DockHarness(
-          state: ChatState(loading: false, goal: goalOf(objective: '把登录迁到新接口，并补齐连点测试')),
+          state: ChatState(loading: false, goal: goalOf(objective: 'Migrate login to the new API and add the repeated-click tests')),
         ).pump(tester, brightness: brightness);
         await tester.tap(find.byType(GoalBar));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('清除目标'));
+        await tester.tap(find.text('Clear goal'));
         await tester.pumpAndSettle();
-        expect(find.text('清除目标？'), findsOneWidget);
+        expect(find.text('Clear goal?'), findsOneWidget);
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/dock_goal_clear_$suffix.png'));
       });
     });

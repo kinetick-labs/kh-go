@@ -1,7 +1,7 @@
-// 启动画面的第一帧接上系统画的：系统阶段没画图标（Android 8–12、13+ 的第一次启动、或带自定义
-// 画面）时首帧也不画，鲸鱼动画开头把鲸尾图形直接淡入；系统画了图标（13+ 已换成所选图标的启动
-// 主题）时首帧原样接上，随后它的圆底淡出、换成鲸尾图形。四款图标逐款出 golden，自定义画面接在它
-// 自己的纯色系统画面后面。
+// The first frame of the launch screen follows what the system drew: no icon is drawn in the system phase (Android 8–12, the first launch on 13+, or with a custom
+// screen), the first frame isn't drawn either; the whale animation starts by fading the whale-tail graphic straight in; if the system drew the icon (13+ has changed to the selected icon's launch
+// theme), the first frame picks up as-is, then its round base fades out and becomes a whale-tail graphic. Golden tests are generated for each of the four icons; the custom screen follows it
+// Behind its own solid-color system screen.
 //
 //   flutter test --update-goldens test/launch/launch_icon_test.dart
 
@@ -118,7 +118,7 @@ void main() {
       await finish(tester, c);
     });
 
-    testWidgets('减少动画: no fade, the icon is simply there once the launch screen takes over', (tester) async {
+    testWidgets('Reduce motion: no fade, the icon is simply there once the launch screen takes over', (tester) async {
       final c = await start(tester, systemIcon: false, sdk: 30, systemSplash: false, reduceMotion: true);
       expect(_iconOpacity(tester), 0);
       await tester.pump();

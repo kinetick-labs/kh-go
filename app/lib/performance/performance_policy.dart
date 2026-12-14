@@ -40,17 +40,17 @@ class PerformanceSnapshot {
   Map<String, Object?> toMap() => {'available': available, 'loaded': loaded, 'device': device, 'thermal': thermal};
 }
 
-/// 屏幕刷新率(设置 → 性能)。有些系统把第三方 App 默认压在 60Hz;App 一旦声明
-/// 自己管刷新率,系统就会把开关显示成「应用内设置」——所以这里必须真的给用户一个
-/// 选择,包括「跟随系统」把决定权还回去。
+/// Screen refresh rate (Settings → Performance). Some systems cap third-party apps at 60Hz by default; once the app declares
+/// If you manage the refresh rate yourself, the system shows the switch as "In-app settings" — so here you must actually give the user a
+/// Selection, including "Follow system" to hand the decision back.
 enum RefreshRateMode {
-  /// 动画、滚动、流式输出时用屏幕最高刷新率;停下来交回系统。
+  /// Use the screen's highest refresh rate during animation, scrolling, and streaming output; hand control back to the system when stopped.
   auto,
 
-  /// 一直用最高刷新率。
+  /// Always use the highest refresh rate.
   max,
 
-  /// 不声明偏好,完全由系统的刷新率设置决定。
+  /// Does not declare a preference; determined entirely by the system refresh rate setting.
   system,
 }
 
@@ -61,6 +61,10 @@ class PerformancePrefs {
     this.blur,
     this.animations,
     this.fluid,
+    this.progressiveBlur,
+    this.textShimmer,
+    this.textScramble,
+    this.dynamicToolbar,
     this.refreshRate = RefreshRateMode.auto,
     this.frameCache = true,
     this.loaded = false,
@@ -70,8 +74,20 @@ class PerformancePrefs {
   final bool? blur;
   final bool? animations;
 
-  /// 灵动动效(见 `AppMotion.fluid`)。
+  /// Fluid motion (see `AppMotion.fluid`).
   final bool? fluid;
+
+  /// Progressive edge blur (see `AppMotion.progressiveBlur`).
+  final bool? progressiveBlur;
+
+  /// Shimmer on thinking and execution status text (see `AppMotion.textShimmer`).
+  final bool? textShimmer;
+
+  /// Titles and status transitions enter with character decoding (see `AppMotion.textScramble`, off by default).
+  final bool? textScramble;
+
+  /// Spring animation for showing and expanding the toolbar (see `AppMotion.dynamicToolbar`).
+  final bool? dynamicToolbar;
   final RefreshRateMode refreshRate;
 
   /// HarmonyOS's engine holds back one frame to smooth rate changes, at slightly more touch
@@ -79,11 +95,25 @@ class PerformancePrefs {
   final bool frameCache;
   final bool loaded;
 
+  /// Whether any per-effect override is active instead of following the profile.
+  bool get hasEffectOverrides =>
+      blur != null ||
+      animations != null ||
+      fluid != null ||
+      progressiveBlur != null ||
+      textShimmer != null ||
+      textScramble != null ||
+      dynamicToolbar != null;
+
   PerformancePrefs copyWith({
     PerformanceMode? mode,
     bool? blur,
     bool? animations,
     bool? fluid,
+    bool? progressiveBlur,
+    bool? textShimmer,
+    bool? textScramble,
+    bool? dynamicToolbar,
     RefreshRateMode? refreshRate,
     bool? frameCache,
     bool? loaded,
@@ -93,6 +123,10 @@ class PerformancePrefs {
     blur: resetEffects ? null : blur ?? this.blur,
     animations: resetEffects ? null : animations ?? this.animations,
     fluid: resetEffects ? null : fluid ?? this.fluid,
+    progressiveBlur: resetEffects ? null : progressiveBlur ?? this.progressiveBlur,
+    textShimmer: resetEffects ? null : textShimmer ?? this.textShimmer,
+    textScramble: resetEffects ? null : textScramble ?? this.textScramble,
+    dynamicToolbar: resetEffects ? null : dynamicToolbar ?? this.dynamicToolbar,
     refreshRate: refreshRate ?? this.refreshRate,
     frameCache: frameCache ?? this.frameCache,
     loaded: loaded ?? this.loaded,
@@ -105,6 +139,10 @@ class PerformanceDefaults {
     required this.blur,
     required this.reduceMotion,
     required this.fluidMotion,
+    this.progressiveBlur = false,
+    this.textShimmer = false,
+    this.textScramble = false,
+    this.dynamicToolbar = false,
     required this.petEnabled,
     required this.autoStartLocal,
     required this.recommendRemote,
@@ -118,12 +156,17 @@ class PerformanceDefaults {
           PerformanceMode.full => false,
           PerformanceMode.light => true,
         };
+    final blur = prefs.blur ?? !light;
     final reduceMotion = !(prefs.animations ?? !light);
     return PerformanceDefaults(
       lightweight: light,
-      blur: prefs.blur ?? !light,
+      blur: blur,
       reduceMotion: reduceMotion,
       fluidMotion: !reduceMotion && (prefs.fluid ?? !light),
+      progressiveBlur: blur && !reduceMotion && (prefs.progressiveBlur ?? !light),
+      textShimmer: !reduceMotion && (prefs.textShimmer ?? !light),
+      textScramble: !reduceMotion && (prefs.textScramble ?? false),
+      dynamicToolbar: !reduceMotion && (prefs.dynamicToolbar ?? !light),
       petEnabled: !light,
       autoStartLocal: !light,
       recommendRemote: light || snapshot.tier == DeviceTier.low,
@@ -134,8 +177,20 @@ class PerformanceDefaults {
   final bool blur;
   final bool reduceMotion;
 
-  /// 灵动档:动效没关,且用户选了或当前档位默认开(低端机、发热时默认关)。
+  /// Dynamic tier: animations are not off, and the user selected it or the current tier defaults to on (defaults off on low-end devices and when hot).
   final bool fluidMotion;
+
+  /// Progressive edge blur: applies by level or override when neither blur nor motion is disabled.
+  final bool progressiveBlur;
+
+  /// Shimmer sweep for thinking and execution status text.
+  final bool textShimmer;
+
+  /// Character-decode entrance for title and status switches (off by default; preserves the original effect).
+  final bool textScramble;
+
+  /// Spring transition for popping out and expanding the toolbar.
+  final bool dynamicToolbar;
   final bool petEnabled;
   final bool autoStartLocal;
   final bool recommendRemote;
@@ -148,6 +203,10 @@ class PerformanceDefaults {
     'blur': blur,
     'reduceMotion': reduceMotion,
     'fluidMotion': fluidMotion,
+    'progressiveBlur': progressiveBlur,
+    'textShimmer': textShimmer,
+    'textScramble': textScramble,
+    'dynamicToolbar': dynamicToolbar,
     'petEnabledDefault': petEnabled,
     'autoStartLocalDefault': autoStartLocal,
     'recommendRemote': recommendRemote,

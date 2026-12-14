@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 CikeSeven
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
-// Layout after DSH Web's ApprovalPanel (warning hairline, warning strip, title,
+// Layout after KH Go Web's ApprovalPanel (warning hairline, warning strip, title,
 // monospace command, right-aligned buttons).
 
 import 'package:dsh_client/dsh_client.dart';
@@ -19,24 +19,24 @@ import 'chat_card.dart';
 
 typedef ApprovalResponder = Future<void> Function(ApprovalRequest request, ApprovalDecision decision);
 
-/// "本对话都允许":允许这一次,并让本对话之后的审批都自动放行。
+/// "Allow for this conversation": allow this time and auto-approve all later approvals in this conversation.
 typedef ApprovalAllowAll = Future<void> Function(ApprovalRequest request);
 
-/// 审批卡:**屏幕上最显眼的东西,但不靠大红色**。
+/// Approval card: **the most prominent thing on screen, but not via bright red**.
 ///
-/// 本机没有 bash 沙箱,审批是最后一道闸。外壳与标题行是 [ChatCard] 的
-/// 「警示」语气:警示色盾牌 + 1px 警示细线,标题直接问「允许运行这条命令？」。
+/// There is no bash sandbox on this machine; approval is the last gate. The shell and title row are [ChatCard]'s
+/// "Warning" tone: warning-colored shield + 1px warning hairline; the title directly asks "Allow running this command?".
 ///
 /// ```
 /// ┌──────────────────────────────────┐
-/// │ ⛉ 允许运行这条命令？             │
-/// │   运行登录相关测试               │  说明(次级)
+/// │ ⛉ Allow running this command?             │
+/// │   Run login-related tests │  Description (secondary)
 /// │ ┌──────────────────────────────┐ │
-/// │ │ $ flutter test test/auth     │ │  命令井
+/// │ │ $ flutter test test/auth │ │  command well
 /// │ └──────────────────────────────┘ │
-/// │   沙箱外运行:需要联网            │  理由(三级)
-/// │ [    拒绝    ]  [   允许本次   ] │  等宽两键,主色只给"允许本次"
-/// │           本对话都允许           │  更宽的授权降为文字按钮,避免误触
+/// │   Run outside sandbox: needs network │  Reason (tertiary)
+/// │ [    Deny ] [   Allow once ] │  two equal-width buttons, primary color only for "Allow once"
+/// │           Allow for this conversation │  broader authorization is demoted to a text button to avoid accidental taps
 /// └──────────────────────────────────┘
 /// ```
 class ApprovalCard extends StatefulWidget {
@@ -52,11 +52,11 @@ class ApprovalCard extends StatefulWidget {
   final ApprovalRequest request;
   final ApprovalResponder onRespond;
 
-  /// null 时不显示"本对话都允许"。
+  /// When null, don't show "allowed for this conversation".
   final ApprovalAllowAll? onAllowAll;
   final ValueChanged<ModalRoute<Object?>>? onRiskRouteChanged;
 
-  /// 对应的工具调用(有的话用它的命令 / 路径做正文)。
+  /// The corresponding tool call (if any, use its command / path as the body).
   final ToolView? view;
 
   @override
@@ -71,7 +71,7 @@ class _ApprovalCardState extends State<ApprovalCard> {
     Feel.tap();
     setState(() => _busy = decision);
     await widget.onRespond(widget.request, decision);
-    // 成功时卡片会随 HostRequestCancelled 消失;失败时恢复可点。
+    // On success the card disappears with HostRequestCancelled; on failure it becomes tappable again.
     if (mounted) setState(() => _busy = null);
   }
 
@@ -206,14 +206,21 @@ class _CommandWell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final dsh = DshColors.of(context);
+    final guardedWallpaper = DshSurfaces.maybeOf(context)?.wallpaperGuarded ?? false;
+    final dark = theme.brightness == Brightness.dark;
     final style = AppType.mono(color: dsh.codeWellFg);
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: dsh.codeWellBg,
+        color: guardedWallpaper ? colors.onSurface.withValues(alpha: 0.045) : dsh.codeWellBg,
         shape: RoundedSuperellipseBorder(
           borderRadius: AppShape.radiusSm,
-          side: BorderSide(color: dsh.codeWellBorder, width: 0.5),
+          side: BorderSide(
+            color: guardedWallpaper ? colors.onSurface.withValues(alpha: dark ? 0.12 : 0.10) : dsh.codeWellBorder,
+            width: 0.5,
+          ),
         ),
       ),
       child: ConstrainedBox(
@@ -244,7 +251,7 @@ class _CommandWell extends StatelessWidget {
   static String displayPathIfPath(String text, bool isCommand) => isCommand ? text : displayPath(text);
 }
 
-/// 按钮文字与小环交叉淡变(按钮宽度不跟着跳)。
+/// Button text and small ring cross-fade (button width doesn't jump along).
 class _BusySwap extends StatelessWidget {
   const _BusySwap({required this.busy, required this.child, this.color});
 
@@ -258,11 +265,7 @@ class _BusySwap extends StatelessWidget {
       duration: AppMotion.of(context, AppMotion.quick),
       child: busy
           ? AppMotion.fluid(context)
-                ? QuietArc(
-                    key: const ValueKey('busy'),
-                    size: 16,
-                    color: color ?? Theme.of(context).colorScheme.primary,
-                  )
+                ? QuietArc(key: const ValueKey('busy'), size: 16, color: color ?? Theme.of(context).colorScheme.primary)
                 : SizedBox.square(
                     key: const ValueKey('busy'),
                     dimension: 16,

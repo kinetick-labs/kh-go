@@ -27,9 +27,9 @@ async function fixture(t) {
     }[name];
   } };
   const store = { async getContext({ query, limit }) {
-    state.recalls++; assert.equal(query, '茶'); assert.equal(limit, 6);
+    state.recalls++; assert.equal(query, 'tea'); assert.equal(limit, 6);
     await state.recallGate;
-    return { memories: [{ text: '喜欢无糖茶', expiresAt: null }] };
+    return { memories: [{ text: 'Likes unsweetened tea', expiresAt: null }] };
   } };
   const route = createCompanionRoutes({ ctx, promptContext: service, store,
     send(res, status, body) { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); } });
@@ -51,7 +51,7 @@ test('owner admission precedes resolution and recall; reader and anonymous canno
   const f = await fixture(t);
   for (const [auth, status] of [['reader', 403], ['anonymous', 401]]) {
     assert.equal((await f.request({ auth })).status, status);
-    assert.equal((await f.request({ auth, method: 'POST', body: f.body({ query: '茶' }) })).status, status);
+    assert.equal((await f.request({ auth, method: 'POST', body: f.body({ query: 'tea' }) })).status, status);
   }
   assert.equal(f.state.resolves, 0); assert.equal(f.state.recalls, 0);
   assert.equal((await f.request()).body.instanceId, 'boot');
@@ -79,7 +79,7 @@ test('a retired agent during asynchronous recall cannot acquire context or setti
   const f = await fixture(t);
   let release;
   f.state.recallGate = new Promise(resolve => { release = resolve; });
-  const pending = f.request({ method: 'POST', body: f.body({ query: '茶',
+  const pending = f.request({ method: 'POST', body: f.body({ query: 'tea',
     profile: { persona: 'changed', name: '', callMe: '', moves: '' }, expectedProfileRevision: 0 }) });
   while (!f.state.recalls) await new Promise(resolve => setImmediate(resolve));
   f.state.retired = true; release();
@@ -89,13 +89,13 @@ test('a retired agent during asynchronous recall cannot acquire context or setti
 
 test('prepared recall and last-human gap bind to the exact subsequent owner prompt', async t => {
   const f = await fixture(t);
-  assert.equal((await f.request({ method: 'POST', body: f.body({ query: '茶' }) })).status, 200);
+  assert.equal((await f.request({ method: 'POST', body: f.body({ query: 'tea' }) })).status, 200);
   assert.equal(f.service.render(f.agent), '');
   f.service.claim(f.agent, { source: { kind: 'user', rpcId: 'other' } }, 1);
-  assert(!f.service.render(f.agent).includes('喜欢无糖茶'), 'another request cannot claim this recall');
+  assert(!f.service.render(f.agent).includes('Likes unsweetened tea'), 'another request cannot claim this recall');
   assert.match(f.service.render(f.agent), /"idleSinceHumanMinutes":1440/, 'human gap is session state, even without a sidecar');
   f.service.claim(f.agent, { source: { kind: 'user', rpcId: 'r' } }, 2);
-  assert.match(f.service.render(f.agent), /喜欢无糖茶/);
+  assert.match(f.service.render(f.agent), /likes unsweetened tea/);
   assert.match(f.service.render(f.agent), /"idleSinceHumanMinutes":1440/);
   assert.equal(f.state.recalls, 1);
 });
@@ -104,7 +104,7 @@ test('an unloaded bridge cannot acknowledge a delayed recall write', async t => 
   const f = await fixture(t);
   let release;
   f.state.recallGate = new Promise(resolve => { release = resolve; });
-  const pending = f.request({ method: 'POST', body: f.body({ query: '茶',
+  const pending = f.request({ method: 'POST', body: f.body({ query: 'tea',
     profile: { persona: 'late', name: '', callMe: '', moves: '' }, expectedProfileRevision: 0 }) });
   while (!f.state.recalls) await new Promise(resolve => setImmediate(resolve));
   f.service.clear(); release();
@@ -128,7 +128,7 @@ test('real HTTP phone prepare, explicit empty and retries never consult the old 
   assert.equal((await f.request({ method: 'POST', body: changed })).body.error.code, 'companion/request-conflict');
   const empty = JSON.stringify({ type: 'companion_memory', version: 2, scope: 'real', items: [] });
   assert.equal((await f.request({ method: 'POST', body: f.body({ requestId: 'empty', phoneMemory: phoneMemory(empty) }) })).status, 200);
-  const query = await f.request({ method: 'POST', body: f.body({ requestId: 'legacy-query', query: '茶' }) });
+  const query = await f.request({ method: 'POST', body: f.body({ requestId: 'legacy-query', query: 'tea' }) });
   assert.equal(query.status, 409); assert.equal(query.body.error.code, 'companion/memory-mode-conflict');
   assert.equal(f.state.recalls, 0);
 });
@@ -136,7 +136,7 @@ test('real HTTP phone prepare, explicit empty and retries never consult the old 
 test('real HTTP phone boundary rejects incompatible input before model or host memory work', async t => {
   const f = await fixture(t), extra = { phoneMemory: phoneMemory(phoneBlock) };
   assert.equal((await f.request({ method: 'POST', auth: 'reader', body: f.body(extra) })).status, 403);
-  assert.equal((await f.request({ method: 'POST', body: f.body({ ...extra, query: '茶' }) })).status, 400);
+  assert.equal((await f.request({ method: 'POST', body: f.body({ ...extra, query: 'tea' }) })).status, 400);
   const unsupported = await f.request({ method: 'POST', body: f.body(extra) });
   assert.equal(unsupported.body.error.code, 'companion/phone-memory-unsupported');
   f.state.phoneHook = true;
@@ -147,8 +147,8 @@ test('real HTTP phone boundary rejects incompatible input before model or host m
 
 test('large Chinese profile survives real prompt-context HTTP intact', async t => {
   const f = await fixture(t);
-  const persona = '你是住在附近的小狐狸。'.repeat(1600);
-  const update = f.body({ profile: { persona, name: '小狐狸', callMe: '', moves: '' }, expectedProfileRevision: 0 });
+  const persona = 'You are the little fox who lives nearby.'.repeat(1600);
+  const update = f.body({ profile: { persona, name: 'Little fox', callMe: '', moves: '' }, expectedProfileRevision: 0 });
   assert(Buffer.byteLength(JSON.stringify(update)) > 32768);
   assert.equal((await f.request({ method: 'POST', body: update })).body.profileAccepted, true);
   assert.equal(f.service.profile(f.agent).persona, persona);

@@ -310,12 +310,12 @@ final class IOSPetOverlay: NSObject {
       result(FlutterError(code: "overlay_busy", message: "A foreground dialog is already open", details: nil)); return
     }
     let title = words(always ? "Always show the pet?" : "Enable the picture-in-picture pet?",
-      always ? "始终显示宠物？" : "开启宠物画中画？")
+      always ? "Always show pet?" : "Enable pet picture-in-picture?")
     let message = always
       ? words("The pet may keep its video and audio session active after phone control ends, allowing the local engine to continue while Picture in Picture is playing. iOS may interrupt it. This uses more battery; you can turn it off at any time.",
-          "手机操控任务结束后，宠物可以继续播放画中画，让本机引擎在画中画有效时继续运行。系统仍可能中断，会增加耗电；你随时可以关闭。")
+          "After a phone control task ends, the pet can keep playing picture-in-picture, letting the local engine continue running while picture-in-picture is active. The system may still interrupt it, and it increases battery use; you can turn it off at any time.")
       : words("While a phone-control task is running, a visible pet video can continue in Picture in Picture when you leave KH Go. iOS may interrupt it. This uses an audio session and may affect other audio. It stops when the task ends unless you separately choose Always show.",
-          "手机操控任务进行时，离开 KH Go 后可以在画中画里继续显示宠物。系统仍可能中断。它会使用音频会话，可能影响其他音频；任务结束即收起，除非另行选择始终显示。")
+          "While a Phone Control task is running, after leaving KH Go the pet can keep showing in Picture-in-Picture. The system may still interrupt it. It uses an audio session, which may affect other audio; it collapses when the task ends unless Always Show is chosen separately.")
     let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
     prompt = alert
     var answered = false
@@ -335,8 +335,8 @@ final class IOSPetOverlay: NSObject {
       result(self.statusSnapshot)
     }
     dismissPrompt = { finish(false) }
-    alert.addAction(UIAlertAction(title: words("Cancel", "取消"), style: .cancel) { _ in finish(false) })
-    alert.addAction(UIAlertAction(title: words("Enable", "开启"), style: .default) { _ in finish(true) })
+    alert.addAction(UIAlertAction(title: words("Cancel", "Cancel"), style: .cancel) { _ in finish(false) })
+    alert.addAction(UIAlertAction(title: words("Enable", "On"), style: .default) { _ in finish(true) })
     presenter.present(alert, animated: true)
   }
 
@@ -501,9 +501,9 @@ final class IOSPetOverlay: NSObject {
     guard inForeground, policy.needsStopConfirmation, let task = policy.task,
       prompt == nil, let presenter = presenter(), presenter.presentedViewController == nil else { return }
     let id = task.id
-    let alert = UIAlertController(title: words("Phone control paused", "手机操控已暂停"),
+    let alert = UIAlertController(title: words("Phone control paused", "Phone control paused"),
       message: words("Choose whether to continue this task or stop it. Returning to KH Go is not approval for another action.",
-        "请选择继续或停止本次任务。返回 KH Go 不会批准新的操作。"), preferredStyle: .alert)
+        "Choose whether to continue or stop this task. Returning to KH Go will not approve new actions."), preferredStyle: .alert)
     prompt = alert
     stopPromptTaskID = id
     let finish: () -> Bool = { [weak self, weak alert] in
@@ -514,8 +514,8 @@ final class IOSPetOverlay: NSObject {
       return true
     }
     dismissPrompt = { _ = finish() }
-    alert.addAction(UIAlertAction(title: words("Keep paused", "保持暂停"), style: .cancel) { _ in _ = finish() })
-    alert.addAction(UIAlertAction(title: words("Continue", "继续"), style: .default) { [weak self] _ in
+    alert.addAction(UIAlertAction(title: words("Keep paused", "Keep paused"), style: .cancel) { _ in _ = finish() })
+    alert.addAction(UIAlertAction(title: words("Continue", "Continue"), style: .default) { [weak self] _ in
       guard finish(), let self, self.inForeground, let resume = self.onTaskResumeConfirmed,
         self.policy.confirmResume(id: id) else { return }
       self.lastError = nil
@@ -524,7 +524,7 @@ final class IOSPetOverlay: NSObject {
       resume(id)
       self.evaluate()
     })
-    alert.addAction(UIAlertAction(title: words("Stop task", "停止任务"), style: .destructive) { [weak self] _ in
+    alert.addAction(UIAlertAction(title: words("Stop task", "Stop task"), style: .destructive) { [weak self] _ in
       guard finish(), let self, self.inForeground, self.policy.mayConfirmStop(id: id) else { return }
       self.policy.consumeRestore()
       self.onTaskStopConfirmed?(id)

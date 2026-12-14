@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.runtime
-
-import org.json.JSONArray
+package io.github.ccch1mneyyy.Plugin config is being modified by another program. Try again later.being modified by another program. Try again later.ofiles/web/package.json not found.json not foundONArray
 import org.json.JSONObject
 import java.io.File
 import java.nio.file.FileAlreadyExistsException
@@ -52,7 +50,7 @@ data class LkgPlan(
             }
             val target = lkg.bundles.filter { name ->
                 when {
-                    name !in lkg.deps -> true // ships with DSH
+                    name !in lkg.deps -> true // ships with KH Go
                     name !in current.deps -> false // uninstalled since
                     else -> sameVersion(name)
                 }
@@ -85,7 +83,7 @@ object LastKnownGood {
 
     fun webDir(rootfs: File): File = File(rootfs, "root/.dsh/profiles/web")
 
-    /** The main profile as it is now; null before DSH has created it. */
+    /** The main profile as it is now; null before KH Go has created it. */
     fun read(rootfs: File): ProfileSnapshot? {
         val dir = webDir(rootfs)
         val pkg = profileSource(rootfs, "package.json") ?: return null
@@ -100,7 +98,7 @@ object LastKnownGood {
 
     /**
      * What a normal run booted with, fixed when it reports ready: [atLaunch], or on a first boot
-     * (DSH creates the profile after the launch read found none) the profile [readNow] returns.
+     * (KH Go creates the profile after the launch read found none) the profile [readNow] returns.
      * Null when it is still missing or can't be read.
      */
     fun bootedAtReady(atLaunch: ProfileSnapshot?, readNow: () -> ProfileSnapshot?): ProfileSnapshot? =
@@ -175,7 +173,7 @@ object LastKnownGood {
     }
 
     /**
-     * Applies [LkgPlan.of] to the main profile under DSH's `package.json.lock`. The settings
+     * Applies [LkgPlan.of] to the main profile under KH Go's `package.json.lock`. The settings
      * layer being replaced is kept as `cordis.patch.yml.bak-<stamp>`.
      */
     fun restore(
@@ -194,7 +192,7 @@ object LastKnownGood {
                 val dsh = json.optJSONObject("dsh") ?: JSONObject().also { json.put("dsh", it) }
                 val profile = dsh.optJSONObject("profile") ?: JSONObject().also { dsh.put("profile", it) }
                 profile.put("bundles", JSONArray(plan.target))
-                // Android's org.json escapes every '/' as "\/"; undo that so the file stays as DSH writes it.
+                // Android's org.json escapes every '/' as "\/"; undo that so the file stays as KH Go writes it.
                 SafeMode.writeAtomic(pkg, json.toString(2).replace("\\/", "/") + "\n")
             }
             if (plan.patchChanged) {
@@ -207,18 +205,91 @@ object LastKnownGood {
         }
     }
 
+    private val CORE_BUNDLES = setOf(
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "@deepseek-ai/dsh-client-ui-exec-host",
+    )
+
+    /** Bundles in `dsh.profile.bundles` that are installed dependencies or outside `@deepseek-ai/`. */
+    fun thirdPartyBundles(bundles: List<String>, deps: Set<String>): List<String> =
+        bundles.filter { name ->
+            name !in CORE_BUNDLES && (name in deps || !name.startsWith("@deepseek-ai/"))
+        }.distinct()
+
+    /** Currently enabled third-party bundles in profile `web`; empty when the profile is absent. */
+    fun readThirdPartyBundles(rootfs: File): List<String> {
+        val snapshot = read(rootfs) ?: return emptyList()
+        return thirdPartyBundles(snapshot.bundles, snapshot.deps)
+    }
+
     /**
-     * DSH's writer lock (`dsh-atomic-write`): a sibling `<file>.lock` created exclusively,
-     * holding the writer's pid; a lock whose pid no longer exists is taken over.
+     * Removes enabled third-party bundles from `profiles/web/package.json` under KH Go's lock
+     * without uninstalling packages or touching `cordis.patch.yml`. Returns the disabled names.
      */
-    private fun <T> withLock(file: File, busyConfig: String, block: () -> T): T {
+    fun disableThirdPartyBundles(
+        rootfs: File,
+        missingConfig: String = "找不到主配置 profiles/web/package.json", // l10n:keep test default
+        busyConfig: String = "插件配置正被别的程序修改，稍后再试", // l10n:keep test default
+        pid: () -> Int = { android.os.Process.myPid() },
+    ): List<String> {
+        val dir = webDir(rootfs)
+        val pkg = File(dir, "package.json")
+        if (profileSource(rootfs, "package.json") == null) return emptyList()
+        return withLock(pkg, busyConfig, pid) {
+            val source = profileSource(rootfs, "package.json") ?: throw IllegalStateException(missingConfig)
+            val json = JSONObject(source.readText())
+            val dsh = json.optJSONObject("dsh") ?: return@withLock emptyList()
+            val profile = dsh.optJSONObject("profile") ?: return@withLock emptyList()
+            val bundles = profile.optJSONArray("bundles").strings()
+            val deps = json.optJSONObject("dependencies")?.keys()?.asSequence()?.toSet() ?: emptySet()
+            val disabled = thirdPartyBundles(bundles, deps)
+            if (disabled.isEmpty()) return@withLock emptyList()
+            val disabledSet = disabled.toSet()
+            val kept = bundles.filterNot { it in disabledSet }
+            profile.put("bundles", JSONArray(kept))
+            SafeMode.writeAtomic(pkg, json.toString(2).replace("\\/", "/") + "\n")
+            disabled
+        }
+    }
+
+    /**
+     * Whether the holder of a KH Go lock record (`<pid>\n` or `<pid>\n<boot_id>:<starttime>\n`)
+     * is gone. A recorded identity that no longer matches means the PID was reused.
+     */
+    internal fun lockHolderExited(record: String, proc: File = File("/proc")): Boolean {
+        val lines = record.lines()
+        val pid = lines.first().trim().toIntOrNull() ?: return false
+        if (!File(proc, "$pid").exists()) return true
+        val identity = lines.getOrNull(1)?.trim()?.split(':')?.takeIf { it.size == 2 } ?: return false
+        val boot = runCatching { File(proc, "sys/kernel/random/boot_id").readText().trim() }.getOrNull() ?: return false
+        if (boot != identity[0]) return true
+        val stat = runCatching { File(proc, "$pid/stat").readText() }.getOrNull() ?: return false
+        // The command name can contain spaces and parentheses; starttime is field 22.
+        val end = stat.lastIndexOf(") ")
+        if (end < 0) return false
+        val start = stat.substring(end + 2).split(' ').getOrNull(19) ?: return false
+        return start != identity[1]
+    }
+
+    /**
+     * KH Go's writer lock (`dsh-atomic-write`): a sibling `<file>.lock` created exclusively,
+     * holding the writer's pid (and, from KH Go's 0.3 patch, its boot/start identity);
+     * a lock whose holder is gone is taken over.
+     */
+    private fun <T> withLock(
+        file: File,
+        busyConfig: String,
+        pid: () -> Int = { android.os.Process.myPid() },
+        block: () -> T,
+    ): T {
         val lock = File(file.path + ".lock")
         val deadline = System.currentTimeMillis() + 3000
         val owner = File.createTempFile(".dsh-lkg-lock-", ".pid", file.parentFile)
         var published = false
         try {
             // Readers follow the relative link, which is published only after its PID is complete.
-            owner.writeText("${android.os.Process.myPid()}\n")
+            owner.writeText("${pid()}\n")
             while (true) {
                 try {
                     Files.createSymbolicLink(lock.toPath(), owner.toPath().fileName)
@@ -227,12 +298,12 @@ object LastKnownGood {
                 } catch (_: FileAlreadyExistsException) {
                     // Keep the existing PID read and stale-lock takeover rules.
                 }
-                val holder = try {
-                    lock.readText().trim().toIntOrNull()
+                val record = try {
+                    lock.readText()
                 } catch (_: Exception) {
                     null
                 }
-                if (holder != null && !File("/proc/$holder").exists()) {
+                if (record != null && lockHolderExited(record)) {
                     if (lock.delete()) continue
                 }
                 if (System.currentTimeMillis() > deadline) throw IllegalStateException(busyConfig)

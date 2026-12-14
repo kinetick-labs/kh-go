@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dsh_app/tavern/tavern_preview.dart';
 import 'package:dsh_app/tavern/tavern_provider.dart';
@@ -23,9 +24,9 @@ final _preset = jsonEncode({
   'openai_max_context': 16384,
   'openai_max_tokens': 1000,
   'prompts': [
-    {'identifier': 'main', 'name': '主提示', 'content': '你是林晚。'},
+    {'identifier': 'main', 'name': 'Main prompt', 'content': 'You are Lin Wan.'},
     {'identifier': 'chatHistory', 'name': 'Chat History', 'marker': true},
-    {'identifier': 'jailbreak', 'name': '收尾指令', 'content': '保持角色。'},
+    {'identifier': 'jailbreak', 'name': 'Closing instruction', 'content': 'Stay in character.'},
   ],
   'prompt_order': [
     {
@@ -49,10 +50,11 @@ Future<(PreviewTavern, String)> _open(
   WidgetTester tester, {
   Widget Function(String id)? home,
   PreviewTavern? using,
+  String? preset,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final tavern = using ?? PreviewTavern(tick: Duration.zero);
-  final id = (await tester.runAsync(() => tavern.importPreset(_preset, fileName: '长篇小说.json')))!.preset.id;
+  final id = (await tester.runAsync(() => tavern.importPreset(preset ?? _preset, fileName: '长篇小说.json')))!.preset.id;
   tester.view.physicalSize = const Size(390, 844) * 2;
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
@@ -80,7 +82,7 @@ class _Refusing extends PreviewTavern {
   Future<TavernPresetImportResult> updatePresetPrompt(String presetId, String identifier, Map<String, Object?> patch) =>
       Future.error(
         TavernPresetImportError([
-          TavernPresetIssue(path: 'prompts[0].role', code: 'role', message: '这一条暂时不能改', identifier: identifier),
+          TavernPresetIssue(path: 'prompts[0].role', code: 'role', message: 'This item cannot be changed for now', identifier: identifier),
         ]),
       );
 }
@@ -91,20 +93,20 @@ Future<Map<String, Object?>> _raw(WidgetTester tester, PreviewTavern tavern, Str
 void main() {
   test('the prompts come in the 100001 group\'s order, placeholders marked', () {
     final prompts = tavernPresetPrompts(jsonDecode(_preset) as Map<String, Object?>);
-    expect(prompts.map((p) => p.name), ['主提示', 'Chat History', '收尾指令']);
+    expect(prompts.map((p) => p.name), ['Main prompt', 'Chat History', 'Closing instruction']);
     expect(prompts.map((p) => p.enabled), [true, true, false]);
     expect(prompts[1].marker, isTrue);
   });
 
   testWidgets('the page shows the numbers and the prompts as the preset has them', (tester) async {
     await _open(tester);
-    expect(find.text('长篇小说'), findsWidgets);
+    expect(find.text('Long Novel'), findsWidgets);
     final order = [
       for (final id in ['main', 'chatHistory', 'jailbreak'])
         tester.getTopLeft(find.byKey(ValueKey('tavern-preset-prompt-$id'))).dy,
     ];
     expect(order, orderedEquals([...order]..sort()));
-    expect(find.text('占位'), findsOneWidget);
+    expect(find.text('Placeholder'), findsOneWidget);
   });
 
   testWidgets('a prompt switched on, and a number changed, are saved to the preset', (tester) async {
@@ -128,7 +130,7 @@ void main() {
     final (_, id) = await _open(tester, home: (_) => const TavernPresetsPage());
     await tester.tap(find.byKey(ValueKey('tavern-preset-$id')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('编辑预设'));
+    await tester.tap(find.text('Edit preset'));
     await tester.pumpAndSettle();
     expect(find.byType(TavernPresetPage), findsOneWidget);
   });
@@ -165,10 +167,165 @@ Future<void> _drag(WidgetTester tester, String id, int rows) async {
   await tester.pumpAndSettle();
 }
 
+class _OrderReceipts extends PreviewTavern {
+  _OrderReceipts(this.engine, this.disk, {required this.failFirst});
+  final Zone disk;
+  final Tavern engine;
+
+  @override
+  Future<TavernPresetImportResult> importPreset(String text, {String? fileName}) =>
+      engine.importPreset(text, fileName: fileName);
+
+  @override
+  Future<TavernPreset?> preset(String id) => engine.preset(id);
+
+  @override
+  Stream<List<TavernPresetSummary>> watchPresets() => engine.watchPresets();
+
+  final bool failFirst;
+  final started = Completer<void>();
+  final release = Completer<void>();
+  final calls = <(String, List<String>)>[];
+
+  int finished = 0;
+  final errors = <Object>[];
+  final diskWrites = <Future<TavernPresetImportResult>>[];
+
+  @override
+  Future<TavernPresetImportResult> setPresetOrder(String presetId, List<String> identifiers) async {
+    calls.add((presetId, [...identifiers]));
+    final first = calls.length == 1;
+    if (first) started.complete();
+    try {
+      if (first && failFirst) {
+        await release.future;
+        throw StateError('first save refused');
+      }
+      final write = disk.run(() => engine.setPresetOrder(presetId, identifiers));
+      diskWrites.add(write);
+      final stored = await write;
+      if (first) await release.future;
+      return stored;
+    } catch (error) {
+      errors.add(error);
+      rethrow;
+    } finally {
+      finished++;
+    }
+  }
+}
+
+List<String> _visibleOrder(WidgetTester tester) {
+  final ids = ['main', 'chatHistory', 'jailbreak'];
+  double top(String id) => tester.getTopLeft(find.byKey(ValueKey('tavern-preset-order-$id'))).dy;
+  return ids..sort((a, b) => top(a).compareTo(top(b)));
+}
+
+void witnessedOrders() {
+  for (final reopen in [false, true]) {
+    for (final failFirst in [false, true]) {
+      testWidgets('drag receipts persist across sheet dismissal (reopen: $reopen, first fails: $failFirst)', (
+        tester,
+      ) async {
+        final dir = (await tester.runAsync(() => Directory.systemTemp.createTemp('preset-order-')))!;
+        final engine = (await tester.runAsync(() => openTavern(dir.path)))!;
+        addTearDown(() async {
+          await engine.close();
+          if (dir.existsSync()) dir.deleteSync(recursive: true);
+        });
+        final disk = (await tester.runAsync(() async => Zone.current))!;
+        final store = _OrderReceipts(engine, disk, failFirst: failFirst);
+        final (_, id) = await _open(tester, using: store);
+        Future<void> show() async {
+          final open = find.byKey(const ValueKey('tavern-preset-order'));
+          await _center(tester, open);
+          await tester.tap(open);
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> close() async {
+          final list = find.byKey(const ValueKey('tavern-preset-order-list'));
+          Navigator.of(tester.element(list)).pop();
+          await tester.pumpAndSettle();
+          expect(list, findsNothing);
+        }
+
+        await show();
+        await _drag(tester, 'jailbreak', -2);
+        expect(store.started.isCompleted, isTrue);
+        await _drag(tester, 'chatHistory', -2);
+        final oldOrder = _visibleOrder(tester);
+        var intended = oldOrder;
+        var drops = 2;
+        await close();
+        if (reopen) {
+          await show();
+          final rows = _visibleOrder(tester);
+          // Choose a different first row in one drag, whatever the first save changed.
+          final index = rows.last != oldOrder.first ? 2 : 1;
+          await _drag(tester, rows[index], -index);
+          drops++;
+          intended = _visibleOrder(tester);
+          expect(intended.first, rows[index]);
+          expect(intended, isNot(oldOrder));
+          await close();
+          // The new sheet's accepted drop is durable before the older receipt arrives.
+          await tester.runAsync(() => Future.wait(store.diskWrites));
+          await tester.pump();
+        }
+        store.release.complete();
+        for (var i = 0; i < drops && store.finished < drops; i++) {
+          await tester.pump();
+          await tester.runAsync(() => Future.wait(store.diskWrites));
+          await tester.pump();
+        }
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(const SizedBox());
+        final reopened = await tester.runAsync(() async {
+          await engine.close();
+          final next = await openTavern(dir.path);
+          try {
+            return tavernPresetPrompts((await next.preset(id))!.raw);
+          } finally {
+            await next.close();
+          }
+        });
+        expect(store.finished, drops);
+        expect(store.errors.map((e) => e.toString()), failFirst ? ['Bad state: first save refused'] : isEmpty);
+        expect(store.calls.map((v) => v.$1), everyElement(id));
+        expect(
+          reopened!.map((p) => p.id),
+          intended,
+          reason: 'accepted order must survive the sheet and database restart',
+        );
+        expect(reopened.singleWhere((p) => p.id == 'jailbreak').enabled, isFalse);
+      });
+    }
+  }
+}
+
 void prefillAndOrder() {
+  witnessedOrders();
+  testWidgets('prefill and prompt previews keep complete visible characters on the first nonblank line', (
+    tester,
+  ) async {
+    final prefix = 'Lin' * 39;
+    final raw = jsonDecode(_preset) as Map<String, Object?>;
+    raw['assistant_prefill'] = '\r\n  $prefix🙂${' ' * 4000}\r\n下一行';
+    (raw['prompts'] as List).first['content'] = '$prefix👩🏽‍💻 继续\n下一行';
+    await _open(tester, preset: jsonEncode(raw));
+
+    final prefill = find.byKey(const ValueKey('tavern-preset-prefill-text'));
+    await _center(tester, prefill);
+    expect(find.descendant(of: prefill, matching: find.text('$prefix🙂')), findsOneWidget);
+    final main = find.byKey(const ValueKey('tavern-preset-prompt-main'));
+    await _center(tester, main);
+    expect(find.descendant(of: main, matching: find.text('$prefix👩🏽‍💻…')), findsOneWidget);
+  });
+
   testWidgets('the prefill is switched on, written, and put in the thinking; each part kept', (tester) async {
     final (tavern, id) = await _open(tester);
-    expect(find.text('还没写'), findsOneWidget);
+    expect(find.text('Not written yet'), findsOneWidget);
 
     await tester.tap(
       find.descendant(of: find.byKey(const ValueKey('tavern-preset-prefill')), matching: find.byType(Switch)),
@@ -179,15 +336,15 @@ void prefillAndOrder() {
     await tester.tap(find.byKey(const ValueKey('tavern-preset-prefill-text')));
     await tester.pumpAndSettle();
     expect(find.byType(TavernMessageEditPage), findsOneWidget);
-    expect(find.text('预填充'), findsWidgets);
+    expect(find.text('Prefill'), findsWidgets);
     await tester.enterText(find.byKey(const ValueKey('tavern-message-field')), '好的，我继续以林晚的身份写：\n第二行');
     await tester.tap(find.byKey(const ValueKey('tavern-message-save')));
     await tester.pumpAndSettle();
     expect((await _raw(tester, tavern, id))['assistant_prefill'], '好的，我继续以林晚的身份写：\n第二行');
-    expect(find.text('好的，我继续以林晚的身份写：'), findsOneWidget); // its first line
+    expect(find.text('Okay, I will continue writing as Lin Wan:'), findsOneWidget); // its first line
 
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-preset-prefill-target')), matching: find.text('思考')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-preset-prefill-target')), matching: find.text('Thinking')),
     );
     await tester.pumpAndSettle();
     final raw = await _raw(tester, tavern, id);
@@ -195,15 +352,15 @@ void prefillAndOrder() {
     expect(raw['prompts'], isA<List<Object?>>().having((p) => p.length, 'length', 3)); // the rest kept
   });
 
-  testWidgets('调整顺序 drags a prompt up; the order is saved, each switch with it', (tester) async {
+  testWidgets('Reorder drags a prompt up; the order is saved, each switch with it', (tester) async {
     final (tavern, id) = await _open(tester);
     final open = find.byKey(const ValueKey('tavern-preset-order'));
     await _center(tester, open);
     await tester.tap(open);
     await tester.pumpAndSettle();
-    expect(find.text('拖右侧把手排序。提示词按此顺序发出，关闭的项留在原位。'), findsOneWidget);
+    expect(find.text('Drag the handle on the right to reorder. Prompts are sent in this order; disabled items stay in place.'), findsOneWidget);
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-preset-order-jailbreak')), matching: find.text('已关')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-preset-order-jailbreak')), matching: find.text('Off')),
       findsOneWidget,
     );
 
@@ -217,50 +374,50 @@ void prefillAndOrder() {
 void promptText() {
   test('a prompt carries its text; a placeholder has none', () {
     final prompts = tavernPresetPrompts(jsonDecode(_preset) as Map<String, Object?>);
-    expect(prompts.map((p) => p.content), ['你是林晚。', null, '保持角色。']);
+    expect(prompts.map((p) => p.content), ['You are Lin Wan.', null, 'Stay in character.']);
   });
 
   testWidgets('a prompt opens to its text; what is saved goes to that prompt alone', (tester) async {
     final (tavern, id) = await _open(tester);
     final main = find.byKey(const ValueKey('tavern-preset-prompt-main'));
     await _center(tester, main);
-    expect(find.descendant(of: main, matching: find.text('你是林晚。')), findsOneWidget);
+    expect(find.descendant(of: main, matching: find.text('You are Lin Wan.')), findsOneWidget);
 
-    await tester.tap(find.descendant(of: main, matching: find.text('主提示')));
+    await tester.tap(find.descendant(of: main, matching: find.text('Main prompt')));
     await tester.pumpAndSettle();
     // The prompt's sheet; its text opens in the whole-page editor.
     await tester.tap(find.byKey(const ValueKey('tavern-prompt-content')));
     await tester.pumpAndSettle();
     expect(find.byType(TavernMessageEditPage), findsOneWidget);
-    expect(find.text('主提示'), findsWidgets); // the editor's title
+    expect(find.text('Main prompt'), findsWidgets); // the editor's title
     await tester.enterText(find.byKey(const ValueKey('tavern-message-field')), '你是林晚，旅店的老板娘。\n只说一半。');
     await tester.tap(find.byKey(const ValueKey('tavern-message-save')));
     await tester.pumpAndSettle();
 
     final raw = await _raw(tester, tavern, id);
-    expect(tavernPresetPrompts(raw).map((p) => p.content), ['你是林晚，旅店的老板娘。\n只说一半。', null, '保持角色。']);
+    expect(tavernPresetPrompts(raw).map((p) => p.content), ['你是林晚，旅店的老板娘。\n只说一半。', null, 'Stay in character.']);
     expect(tavernPresetPrompts(raw).first.enabled, isTrue); // the switch untouched
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-prompt-content')), matching: find.text('你是林晚，旅店的老板娘。')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-prompt-content')), matching: find.text('You are Lin Wan, the innkeeper.')),
       findsOneWidget,
     );
     await tester.tapAt(const Offset(195, 60)); // the sheet away
     await tester.pumpAndSettle();
-    expect(find.descendant(of: main, matching: find.text('你是林晚，旅店的老板娘。')), findsOneWidget);
+    expect(find.descendant(of: main, matching: find.text('You are Lin Wan, the innkeeper.')), findsOneWidget);
   });
 
   testWidgets("a prompt's sheet sets who says it and where it goes, as ST's prompt manager does", (tester) async {
     final (tavern, id) = await _open(tester);
     final main = find.byKey(const ValueKey('tavern-preset-prompt-main'));
     await _center(tester, main);
-    await tester.tap(find.descendant(of: main, matching: find.text('主提示')));
+    await tester.tap(find.descendant(of: main, matching: find.text('Main prompt')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-prompt-depth')), findsNothing); // in order: no depth
 
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-prompt-role')), matching: find.text('用户')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-prompt-role')), matching: find.text('User')));
     await tester.pumpAndSettle();
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-prompt-position')), matching: find.text('对话中')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-prompt-position')), matching: find.text('In conversation')),
     );
     await tester.pumpAndSettle();
     final depth = find.byKey(const ValueKey('tavern-prompt-depth-value'));
@@ -277,13 +434,13 @@ void promptText() {
     // Back on the page, the row says where it goes.
     await tester.tapAt(const Offset(195, 60));
     await tester.pumpAndSettle();
-    expect(find.descendant(of: main, matching: find.text('对话中 · 深度 5 · 你是林晚。')), findsOneWidget);
+    expect(find.descendant(of: main, matching: find.text('In conversation · depth 5 · You are Lin Wan.')), findsOneWidget);
 
     // Back in order: the depth is kept but no longer shown.
-    await tester.tap(find.descendant(of: main, matching: find.text('主提示')));
+    await tester.tap(find.descendant(of: main, matching: find.text('Main prompt')));
     await tester.pumpAndSettle();
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-prompt-position')), matching: find.text('按顺序')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-prompt-position')), matching: find.text('In order')),
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-prompt-depth')), findsNothing);
@@ -295,11 +452,11 @@ void promptText() {
     final (tavern, id) = await _open(tester);
     final main = find.byKey(const ValueKey('tavern-preset-prompt-main'));
     await _center(tester, main);
-    await tester.tap(find.descendant(of: main, matching: find.text('主提示')));
+    await tester.tap(find.descendant(of: main, matching: find.text('Main prompt')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-prompt-order')), findsNothing); // in order: none
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-prompt-position')), matching: find.text('对话中')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-prompt-position')), matching: find.text('In conversation')),
     );
     await tester.pumpAndSettle();
     final order = find.byKey(const ValueKey('tavern-prompt-order-value'));
@@ -324,11 +481,11 @@ void promptText() {
     final (_, _) = await _open(tester, using: _Refusing());
     final main = find.byKey(const ValueKey('tavern-preset-prompt-main'));
     await _center(tester, main);
-    await tester.tap(find.descendant(of: main, matching: find.text('主提示')));
+    await tester.tap(find.descendant(of: main, matching: find.text('Main prompt')));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-prompt-role')), matching: find.text('助手')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-prompt-role')), matching: find.text('Assistant')));
     await tester.pumpAndSettle();
-    expect(find.text('这一条暂时不能改'), findsOneWidget);
+    expect(find.text('This item cannot be changed for now'), findsOneWidget);
   });
 
   test('order and the lock read as the engine reads them', () {

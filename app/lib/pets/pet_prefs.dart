@@ -1,6 +1,6 @@
-// 宠物设置 (docs/design/pets.md §2.1, §7), kept in SharedPreferences like the
+// Pet Settings (docs/design/pets.md §2.1, §7), kept in SharedPreferences like the
 // other appearance settings: which pet (or none), its size, quiet mode, where
-// it stands, and 「藏起来 1 小时」. The overlay keeps its own switches natively.
+// it stands, and "Hide for 1 hour". The overlay keeps its own switches natively.
 
 import 'dart:convert';
 
@@ -26,7 +26,7 @@ enum PetOverlayRenderer {
   static PetOverlayRenderer fromName(String? value) => values.asNameMap()[value] ?? pixel;
 }
 
-/// 「取景」 for the companion in the overlay, as the stage reads `floatZoom`
+///  "Framing"  for the companion in the overlay, as the stage reads `floatZoom`
 /// and `floatY` (app/assets/companion/stage.js): her model stands 2 tall
 /// around 0, the camera looks at `y` and magnifies by `zoom`.
 enum PetOverlayFraming {
@@ -60,6 +60,7 @@ class PetPrefs {
     this.overlayRenderer = PetOverlayRenderer.pixel,
     this.floatZoom = 0.9,
     this.floatY = 0,
+    this.fade = true,
     this.loaded = false,
   });
 
@@ -67,29 +68,32 @@ class PetPrefs {
   /// jump-to-bottom key on the right.
   static const defaultPosition = 0.25;
 
-  /// The chosen pet, or [noPetId] (「不显示」).
+  /// The chosen pet, or [noPetId] ("Do not show").
   final String packId;
   final bool packExplicit;
   final PetSize size;
 
-  /// 自定义's body height, dp, within [PetSize.customMin]–[PetSize.customMax].
-  /// Kept while a preset is chosen, so going back to 自定义 finds it again.
+  /// Custom's body height, dp, within [PetSize.customMin]–[PetSize.customMax].
+  /// Kept while a preset is chosen, so going back to Custom finds it again.
   final double customHeight;
 
   /// The body height to draw at, dp.
   double get bodyHeight => size == PetSize.custom ? customHeight : size.bodyHeight;
 
-  /// 「安静模式」: moves only, no bubbles.
+  ///  "Quiet mode": moves only, no bubbles.
   final bool quiet;
 
   /// Where its foot stands along its perch, as a share of the perch's width.
   final double position;
 
-  /// 「藏起来 1 小时」 until then.
+  ///  "Hide for 1 hour"  until then.
   final DateTime? hiddenUntil;
   final PetOverlayRenderer overlayRenderer;
   final double floatZoom;
   final double floatY;
+
+  ///  "Fade when idle": out of the app, the pet (or her float) fades back when nothing goes on.
+  final bool fade;
   final bool loaded;
 
   bool get enabled => packId != noPetId;
@@ -108,6 +112,7 @@ class PetPrefs {
     PetOverlayRenderer? overlayRenderer,
     double? floatZoom,
     double? floatY,
+    bool? fade,
     bool? loaded,
   }) => PetPrefs(
     packId: packId ?? this.packId,
@@ -120,6 +125,7 @@ class PetPrefs {
     overlayRenderer: overlayRenderer ?? this.overlayRenderer,
     floatZoom: floatZoom ?? this.floatZoom,
     floatY: floatY ?? this.floatY,
+    fade: fade ?? this.fade,
     loaded: loaded ?? this.loaded,
   );
 
@@ -136,11 +142,12 @@ class PetPrefs {
       other.overlayRenderer == overlayRenderer &&
       other.floatZoom == floatZoom &&
       other.floatY == floatY &&
+      other.fade == fade &&
       other.loaded == loaded;
 
   @override
   int get hashCode => Object.hash(packId, packExplicit, size, customHeight, quiet, position, hiddenUntil,
-      overlayRenderer, floatZoom, floatY, loaded);
+      overlayRenderer, floatZoom, floatY, fade, loaded);
 }
 
 class PetPrefsController extends Notifier<PetPrefs> {
@@ -153,6 +160,7 @@ class PetPrefsController extends Notifier<PetPrefs> {
     hidden: 'pet.hidden_until',
     renderer: 'pet.overlay_renderer',
     framing: 'pet.overlay_framing',
+    fade: 'pet.overlay_fade',
   );
 
   late Future<void> _loaded;
@@ -209,6 +217,7 @@ class PetPrefsController extends Notifier<PetPrefs> {
         overlayRenderer: PetOverlayRenderer.fromName(prefs.getString(keys.renderer)),
         floatZoom: zoom,
         floatY: y,
+        fade: prefs.getBool(keys.fade) ?? true,
         loaded: true,
       );
     } catch (_) {
@@ -237,13 +246,13 @@ class PetPrefsController extends Notifier<PetPrefs> {
       });
 
   /// The pet changed for the person, not by them (theirs is being removed):
-  /// unlike [setPack], 「藏起来 1 小时」 stays as it was.
+  /// unlike [setPack], "Hide for 1 hour" stays as it was.
   Future<void> replacePack(String id) =>
       _save((s) => s.copyWith(packId: id, packExplicit: true), (p) => p.setString(keys.pack, id));
 
-  /// First run's 「桌宠与悬浮窗」 was picked: the default pet, unless a pet
-  /// (or 「不显示」) was chosen already. Without it a light phone, whose
-  /// default is no pet, would turn on 「App 外显示」 with nothing to show.
+  /// First run's "Desktop pet & floating window" was picked: the default pet, unless a pet
+  /// (or "Don't show") was chosen already. Without it a light phone, whose
+  /// default is no pet, would turn on 'Show outside app' with nothing to show.
   Future<void> adoptDefault() async {
     await _loaded;
     if (!ref.mounted || state.packExplicit) return;
@@ -252,7 +261,7 @@ class PetPrefsController extends Notifier<PetPrefs> {
 
   Future<void> setSize(PetSize v) => _save((s) => s.copyWith(size: v), (p) => p.setString(keys.size, v.name));
 
-  /// 自定义's height, dp; clamped to its range.
+  /// Custom's height, dp; clamped to its range.
   Future<void> setCustomHeight(double dp) {
     final h = _customHeight(dp);
     return _save((s) => s.copyWith(customHeight: h), (p) => p.setDouble(keys.customHeight, h));
@@ -261,6 +270,7 @@ class PetPrefsController extends Notifier<PetPrefs> {
   static double _customHeight(double? dp) =>
       dp == null || !dp.isFinite ? 30 : dp.clamp(PetSize.customMin, PetSize.customMax).toDouble();
   Future<void> setQuiet(bool v) => _save((s) => s.copyWith(quiet: v), (p) => p.setBool(keys.quiet, v));
+  Future<void> setFade(bool v) => _save((s) => s.copyWith(fade: v), (p) => p.setBool(keys.fade, v));
   Future<void> setOverlayRenderer(PetOverlayRenderer value) =>
       _save((s) => s.copyWith(overlayRenderer: value), (p) => p.setString(keys.renderer, value.name));
 
@@ -278,7 +288,7 @@ class PetPrefsController extends Notifier<PetPrefs> {
     return _save((s) => s.copyWith(position: x), (p) => p.setDouble(keys.position, x));
   }
 
-  /// 「藏起来 1 小时」.
+  /// "Hide for 1 hour."
   Future<void> hideUntil(DateTime until) =>
       _save((s) => s.copyWith(hiddenUntil: until), (p) => p.setInt(keys.hidden, until.millisecondsSinceEpoch));
 

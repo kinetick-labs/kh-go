@@ -1,4 +1,4 @@
-// Goldens (light + dark) for the 文件 page and the file previews. Regenerate
+// Goldens (light + dark) for the Files page and the file previews. Regenerate
 // with `flutter test --update-goldens test/files/files_golden_test.dart`.
 
 import 'dart:io';
@@ -44,7 +44,7 @@ Future<void> _preview(
 class _Player extends MediaVideoChannel {
   @override
   Future<MediaVideoHandle> open(String path, {bool audio = false}) async =>
-      const MediaVideoHandle(texture: 1, width: 0, height: 0, durationMs: 195000, title: '晚风', artist: '小屋乐队');
+      const MediaVideoHandle(texture: 1, width: 0, height: 0, durationMs: 195000, title: 'Evening Breeze', artist: 'Cabin band');
 
   @override
   Future<MediaVideoState> state(int texture) async =>
@@ -80,9 +80,9 @@ class _Files extends ArtifactFiles {
 /// A built site, zipped.
 Uint8List _site() {
   final archive = Archive()
-    ..add(ArchiveFile.string('index.html', '<!doctype html><title>官网</title>' * 40))
-    ..add(ArchiveFile.string('about.html', '<h1>关于我们</h1>' * 30))
-    ..add(ArchiveFile.string('README.md', '# 官网原型\n'))
+    ..add(ArchiveFile.string('index.html', '<!doctype html><title>Official website</title>' * 40))
+    ..add(ArchiveFile.string('about.html', '<h1>About Us</h1>' * 30))
+    ..add(ArchiveFile.string('README.md', '# Website prototype\n'))
     ..add(ArchiveFile.string('assets/app.js', 'console.log(1);' * 900))
     ..add(ArchiveFile.string('assets/style.css', 'body{margin:0}' * 300))
     ..add(ArchiveFile.string('assets/fonts/inter.woff2', 'w' * 48000))
@@ -91,30 +91,30 @@ Uint8List _site() {
   return Uint8List.fromList(ZipEncoder().encode(archive));
 }
 
-const _sales = '''地区,一月,二月,三月,季度合计,同比
-华东,120,132,141,393,12.4%
-华南,98,101,117,316,8.1%
-华北,87,90,95,272,-2.3%
-西南,64,70,77,211,15.0%
-西北,31,29,35,95,3.3%
-东北,45,47,44,136,-0.7%
-港澳台,12,15,16,43,22.9%
+const _sales = '''Region,January,February,March,Quarter total,YoY
+East China,120,132,141,393,12.4%
+South China,98,101,117,316,8.1%
+North China,87,90,95,272,-2.3%
+Southwest,64,70,77,211,15.0%
+Northwest,31,29,35,95,3.3%
+Northeast,45,47,44,136,-0.7%
+Hong Kong/Macau/Taiwan,12,15,16,43,22.9%
 ''';
 
 const _weekly = '''---
-title: 第 43 周周报
-owner: 李四
+title: Week 43 weekly report
+owner: Li Si
 date: 2026-10-24
 ---
-# 本周进展
+# Progress this week
 
-- 登录重复提交已修复，测试覆盖连点
-- Q3 报表按区域拆分，周一发出
+- Duplicate login submissions fixed; tests cover repeated taps
+- Q3 report split by region, going out Monday
 
-## 下周
+## Next week
 
-1. 移动端改版评审
-2. 运营活动预算复核
+1. Mobile redesign review
+2. Marketing campaign budget review
 ''';
 
 void main() {
@@ -126,7 +126,7 @@ void main() {
     testWidgets('table preview ($suffix)', (tester) async {
       final ws = sampleWorkspace()..write('out/sales.csv', _sales);
       await _preview(tester, ws, 'out/sales.csv', brightness);
-      await tester.tap(find.text('华南'));
+      await tester.tap(find.text('South China'));
       await pumpFrames(tester, 4);
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/preview_table_$suffix.png'));
     });
@@ -152,11 +152,11 @@ void main() {
 
     testWidgets('sound ($suffix)', (tester) async {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      final ws = sampleWorkspace()..write('out/晚风.mp3', 'ID3');
+      final ws = sampleWorkspace()..write('out/evening-breeze.mp3', 'ID3');
       await _preview(
         tester,
         ws,
-        'out/晚风.mp3',
+        'out/evening-breeze.mp3',
         brightness,
         overrides: [
           mediaVideoChannelProvider.overrideWithValue(_Player()),
@@ -169,8 +169,8 @@ void main() {
     });
 
     testWidgets('ZIP ($suffix)', (tester) async {
-      final ws = sampleWorkspace()..write('out/官网原型.zip', _site());
-      await _preview(tester, ws, 'out/官网原型.zip', brightness);
+      final ws = sampleWorkspace()..write('out/official-website-prototype.zip', _site());
+      await _preview(tester, ws, 'out/official-website-prototype.zip', brightness);
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/preview_zip_$suffix.png'));
     });
 

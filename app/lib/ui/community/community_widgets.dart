@@ -1,4 +1,4 @@
-// The pieces of the 社区 hub: a picked plugin's row,
+// The pieces of the Community hub: a picked plugin's row,
 // prompt tiles, group rows and the group sheet with its QR code.
 
 import 'dart:async';
@@ -11,9 +11,12 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/community_state.dart';
+import '../../state/market_stats.dart';
 import '../../state/plugins_state.dart';
 import '../common/app_sheet.dart';
+import '../common/fluid_bits.dart';
 import '../common/list_page_row.dart';
+import '../plugins/engagement_widgets.dart';
 import '../plugins/plugin_detail_sheet.dart' show showMarketPluginSheet;
 import '../plugins/plugin_widgets.dart';
 import '../settings/settings_widgets.dart' show SettingsTile;
@@ -41,7 +44,7 @@ Future<bool> openCommunityLink(BuildContext context, String url) async {
   return ok;
 }
 
-/// `10月24日` this year, `2025年10月` before.
+/// `October 24` this year, `October 2025` before.
 String communityDate(DateTime t, {DateTime? now}) {
   final local = t.toLocal();
   return local.year == (now ?? DateTime.now()).year
@@ -78,7 +81,7 @@ IconData communityGroupIcon(String kind) => switch (kind) {
 };
 
 /// A recommended plugin, market-row style: icon, name, the curator's line,
-/// and the 获取 capsule. Every state opens the market's detail sheet, where
+/// and the Get capsule. Every state opens the market's detail sheet, where
 /// installing happens (with its trust note), like the market itself.
 class CommunityPluginRow extends ConsumerWidget {
   const CommunityPluginRow({super.key, required this.pick, required this.entry});
@@ -92,23 +95,76 @@ class CommunityPluginRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final entry = this.entry;
     final plugin = entry?.plugin;
+    final locale = Localizations.localeOf(context).languageCode;
     final bundles = ref.watch(installedPluginsProvider.select((s) => s.value));
     final job = plugin == null ? null : ref.watch(pluginInstallsProvider.select((jobs) => jobs[plugin.name]));
-    final title = plugin?.displayTitle() ?? pick.name;
-    final subtitle = pick.note ?? plugin?.displayDescription() ?? plugin?.author;
+    final target = pluginStatsTarget(pick.name);
+    final itemStats = ref.watch(marketItemStatsProvider(target));
+    final liked = ref.watch(marketEngagementProvider.select((e) => e.isLiked(target)));
+    final title = entry?.title(locale) ?? pick.name;
+    final subtitle = pick.note ?? entry?.summary(locale) ?? plugin?.author;
     void open() => unawaited(showMarketPluginSheet(context, entry!));
-    return ListPageRow(
-      leading: PluginAvatar(name: pick.name, title: title, icon: plugin?.icon),
-      leadingWidth: 40,
-      title: title,
-      titleStyle: pluginRowTitle(context),
-      subtitle: subtitle,
-      trailing: PluginInstallButton(
-        status: plugin == null ? MarketInstallStatus.notInstalled : marketInstallStatus(plugin, bundles),
-        job: job,
-        onPressed: entry == null ? null : open,
-      ),
+    final trailing = PluginInstallButton(
+      status: plugin == null ? MarketInstallStatus.notInstalled : marketInstallStatus(plugin, bundles),
+      job: job,
+      onPressed: entry == null ? null : open,
+    );
+    if (!itemStats.hasCounts) {
+      return ListPageRow(
+        leading: PluginAvatar(name: pick.name, title: title, icon: plugin?.icon),
+        leadingWidth: 40,
+        title: title,
+        titleStyle: pluginRowTitle(context),
+        subtitle: subtitle,
+        trailing: trailing,
+        onTap: entry == null ? null : open,
+      );
+    }
+    final colors = DshColors.of(context);
+    return InkWell(
       onTap: entry == null ? null : open,
+      splashFactory: rowSplash(context),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 64),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: ListPageRow.horizontal, vertical: 10),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 40,
+                child: Center(child: PluginAvatar(name: pick.name, title: title, icon: plugin?.icon)),
+              ),
+              const SizedBox(width: ListPageRow.gap),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: pluginRowTitle(context)),
+                    if (subtitle != null && subtitle.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.textTertiary),
+                      ),
+                    ],
+                    const SizedBox(height: 4),
+                    EngagementInlineRow(
+                      downloads: itemStats.downloads,
+                      likes: itemStats.likes,
+                      liked: liked,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              trailing,
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -138,7 +194,7 @@ class CommunityGroupRow extends StatelessWidget {
 }
 
 /// A group up close: the QR code (to scan from another phone or to save),
-/// then 「复制」 and 「打开」.
+/// then "Copy" and "Open".
 Future<void> showCommunityGroupSheet(BuildContext context, CommunityGroup group) =>
     showAppSheet<void>(context, isScrollControlled: true, builder: (_) => CommunityGroupSheet(group: group));
 
@@ -190,7 +246,9 @@ class _CommunityGroupSheetState extends State<CommunityGroupSheet> {
           key: const ValueKey('group-copy'),
           style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
           onPressed: () => _copy(copy),
-          icon: Icon(_copied ? AppIcons.done : AppIcons.copy, size: 18),
+          icon: _copied && AppMotion.fluid(context)
+              ? const DrawnCheck(size: 18)
+              : Icon(_copied ? AppIcons.done : AppIcons.copy, size: 18),
           label: Text(_copied ? l10n.commonCopied : copyLabel),
         ),
       if (url != null)

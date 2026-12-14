@@ -1,7 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.notify
+package io.github.cWorkingking · 2 chats running page git pushin pagegdingendingkingking the login pageGo is workingpp.notify
 
-import io.github.ccch1mneyyy.dsh_app.phone.Json
-import org.junit.Assert.assertEquals
+import io.gKH Go is controlling the phonegub.cccDonemneyyTap「Send」endingpPendingeratingne.Very very long pilltrolling the phoneimport oRun: git pushndingert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -14,7 +13,7 @@ class LiveContentTest {
         "title" to "修一下登录页",
         "text" to "正在工作 · 2 个对话在跑",
         "chip" to "工作中",
-        "publicText" to "DSH 正在工作",
+        "publicText" to "KH Go 正在工作",
         "sinceMs" to 1_793_000_000_000L,
         "packId" to "deepy",
         "mood" to "working",
@@ -68,7 +67,7 @@ class LiveContentTest {
 
     @Test fun phoneControlOutranksTheAgent() {
         val agent = LiveContent.fromMap(running)!!
-        val phone = LiveContent(LiveContent.Kind.PHONE, "DSH 正在操作手机", "点击「发送」", "操作中", "DSH 正在操作手机")
+        val phone = LiveContent(LiveContent.Kind.PHONE, "KH Go 正在操作手机", "点击「发送」", "操作中", "KH Go 正在操作手机")
         assertSame(phone, LiveContent.pick(phone, agent))
         assertSame(agent, LiveContent.pick(null, agent))
         assertNull(LiveContent.pick(null, null))

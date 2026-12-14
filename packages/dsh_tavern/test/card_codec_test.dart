@@ -8,6 +8,20 @@ import 'package:dsh_tavern/src/io/card_codec.dart';
 import 'package:image/image.dart' as image;
 import 'package:test/test.dart';
 
+class _LiveAssets extends TavernCard {
+  _LiveAssets({required super.json});
+
+  final buffer = Uint8List(2);
+  var reads = 0;
+
+  @override
+  Uint8List assetBytes(String uri) {
+    buffer[0] = uri.codeUnitAt(uri.length - 1);
+    buffer[1] = ++reads;
+    return buffer;
+  }
+}
+
 void main() {
   const codec = CardCodec();
   final exportedAt = DateTime.utc(2026, 11, 10, 1, 2, 3);
@@ -40,7 +54,7 @@ void main() {
     final summary = card.toCharacter('one');
     expect(summary.regexCount, 1);
     expect(summary.scriptCount, 1);
-    expect(summary.greetings, ['第一句', '第二句']);
+    expect(summary.greetings, ['First sentence', 'Second sentence']);
     expect(summary.hasLorebook, true);
   });
 
@@ -62,27 +76,27 @@ void main() {
 
   test('nickname and language projection do not overwrite raw card fields', () {
     final card = codec.decode(_fixture('card-v3.json'));
-    expect(card.promptName, '小知');
-    expect(card.toCharacter('one', language: 'zh-CN').creatorNotes, '中文说明');
+    expect(card.promptName, 'Xiaozhi');
+    expect(card.toCharacter('one', language: 'zh-CN').creatorNotes, 'Chinese description');
     expect(card.toCharacter('one', language: 'ja').creatorNotes, 'English fallback');
     expect(card.toCharacter('one', language: 'en-US').creatorNotes, 'English note');
     expect(card.data['creator_notes'], 'English fallback');
     card.data['nickname'] = '';
-    expect(card.promptName, '知更');
+    expect(card.promptName, 'Robin');
   });
 
   test('JSON accepts BOM, CRLF, CJK and emoji', () {
     final bytes = _fixture('card-v1.json');
     final text = '\ufeff${utf8.decode(bytes).replaceAll('\n', '\r\n')}';
     final card = codec.decode(Uint8List.fromList(utf8.encode(text)));
-    expect(card.name, '灯塔守望者 🐳');
+    expect(card.name, 'Lighthouse Keeper 🐳');
     expect(card.data['description'], contains('🌊'));
   });
 
   test('worldbooks are classified independently from bad cards', () {
     for (final input in [
       {'entries': <String, Object?>{}},
-      {'name': '独立世界书', 'entries': <Object?>[]},
+      {'name': 'Independent world book', 'entries': <Object?>[]},
       {'spec': 'lorebook_v3', 'data': <String, Object?>{}},
     ]) {
       expect(
@@ -92,8 +106,8 @@ void main() {
     }
     final card = codec.decode(
       _bytes({
-        'name': '卡',
-        'first_mes': '问候',
+        'name': 'card',
+        'first_mes': 'Greeting',
         'entries': {'unknown': 1},
       }),
     );
@@ -116,7 +130,7 @@ void main() {
 
   test('PNG ccv3 wins even when chara appears first and casing differs', () {
     final card = codec.decode(_fixture('card-both.png'));
-    expect(card.name, '知更');
+    expect(card.name, 'Robin');
     expect(card.sourceFormat, TavernCardFormat.png);
     expect(card.png, orderedEquals(_fixture('card-both.png')));
   });
@@ -124,7 +138,7 @@ void main() {
   test('PNG chara-only input upgrades V2', () {
     final source = _fixture('card-both.png');
     final card = codec.decode(_removeText(source, 'ccv3'));
-    expect(card.name, '不应选中的旧名字');
+    expect(card.name, 'Old name that should not be selected');
     expect(card.json['spec'], 'chara_card_v3');
   });
 
@@ -155,17 +169,63 @@ void main() {
     final v2Data = v2['data'] as Map<String, Object?>;
     final v2Book = v2Data['character_book'] as Map<String, Object?>;
     final v2Entry = (v2Book['entries'] as List<Object?>).single as Map<String, Object?>;
-    expect(v2Entry['content'], '世界书正文\n第二行');
+    expect(v2Entry['content'], 'World book body\nSecond line');
     expect(v2Entry.containsKey('use_regex'), false);
     expect((v3['data'] as Map<String, Object?>)['character_book'], card.data['character_book']);
-    expect(codec.decode(exported).name, '知更');
+    expect(codec.decode(exported).name, 'Robin');
   });
 
-  test('truncated PNG or corrupt chunk CRC fails rather than returning a partial card', () {
-    final bytes = _fixture('card-both.png');
+  test('PNG V2 preserves opaque world-book entries without modifying the V3 book', () {
+    final source = _json(_fixture('card-v3.json'));
+    final data = source['data'] as Map<String, Object?>;
+    data['character_book'] = {
+      'entries': [
+        null,
+        7,
+        ['opaque'],
+        {
+          'content': {'opaque': 1},
+          'use_regex': true,
+        },
+        {
+          'content': '@@depth 2\r\nBody',
+          'use_regex': false,
+          'other': [1, 2],
+        },
+      ],
+    };
+    final card = codec.decode(_bytes(source));
+    final before = jsonEncode(card.json);
+    final blocks = _textChunks(codec.encode(card, modifiedAt: exportedAt));
+    Map<String, Object?> book(String key) {
+      final doc = _json(base64Decode(blocks.singleWhere((part) => part.$1 == key).$2));
+      return (doc['data'] as Map<String, Object?>)['character_book'] as Map<String, Object?>;
+    }
+
+    expect(book('ccv3'), data['character_book']);
+    expect(book('chara')['entries'], [
+      null,
+      7,
+      ['opaque'],
+      {
+        'content': {'opaque': 1},
+      },
+      {
+        'content': 'Body',
+        'other': [1, 2],
+      },
+    ]);
+    expect(jsonEncode(card.json), before);
+  });
+
+  test('PNG checksums respect the input view and reject truncated or corrupt chunks', () {
+    final source = _fixture('card-both.png');
+    final padded = Uint8List(source.length + 11)..setRange(7, 7 + source.length, source);
+    final bytes = Uint8List.sublistView(padded, 7, 7 + source.length);
+    expect(codec.decode(bytes).name, 'Robin');
     expect(() => codec.decode(Uint8List.sublistView(bytes, 0, bytes.length - 2)), throwsA(isA<TavernImportError>()));
-    final corrupted = Uint8List.fromList(bytes)..[20] ^= 1;
-    expect(() => codec.decode(corrupted), throwsA(isA<TavernImportError>()));
+    bytes[20] ^= 1;
+    expect(() => codec.decode(bytes), throwsA(isA<TavernImportError>()));
   });
 
   test('legacy PNG asset chunks decode, then export as data URIs without writing legacy chunks', () {
@@ -185,6 +245,18 @@ void main() {
     expect(reread.assetBytes(asset['uri'] as String), [0, 1, 127, 255]);
   });
 
+  test('PNG text ranges preserve empty assets and Latin-1 filenames inside a byte view', () {
+    final png = _insertText(
+      _insertText(_fixture('card-both.png'), 'chara-ext-asset_:café.bin', base64Encode([0, 255])),
+      'chara-ext-asset_:empty.bin',
+      '',
+    );
+    final padded = Uint8List(png.length + 10)..setRange(5, 5 + png.length, png);
+    final seed = codec.decodeSeed(Uint8List.sublistView(padded, 5, 5 + png.length));
+    expect(seed.assets['café.bin'], [0, 255]);
+    expect(seed.assets['empty.bin'], isEmpty);
+  });
+
   test('CHARX retains unknown root files, binary bytes, paths and extension fields', () {
     final original = codec.decode(_fixture('card-assets.charx'));
     final output = codec.encode(original, format: TavernCardFormat.charx, modifiedAt: exportedAt);
@@ -198,6 +270,21 @@ void main() {
     expect(reloaded.json['unknown_root'], original.json['unknown_root']);
     expect(reloaded.assetBytes('embeded://state.json'), original.assets['state.json']);
     expect(reloaded.assetBytes('https://example.invalid/avatar.png'), isNull);
+  });
+
+  test('CHARX stored and compressed assets own their bytes after decoding', () {
+    final payload = Uint8List.fromList([0, 1, 2, 255]);
+    final archive = Archive()
+      ..addFile(ArchiveFile.noCompress('stored.bin', payload.length, payload))
+      ..addFile(ArchiveFile.bytes('compressed.bin', payload)..compression = CompressionType.deflate)
+      ..addFile(ArchiveFile.bytes('card.json', _fixture('card-v3.json')));
+    final input = Uint8List.fromList(ZipEncoder().encode(archive));
+    final seed = codec.decodeSeed(input);
+    input.fillRange(0, input.length, 0);
+    expect(seed.assets['stored.bin'], orderedEquals(payload));
+    expect(seed.assets['compressed.bin'], orderedEquals(payload));
+    seed.assets['stored.bin']![0] = 99;
+    expect(seed.assets['compressed.bin'], orderedEquals(payload));
   });
 
   test('CHARX rejects truncated archives and missing root card.json', () {
@@ -293,6 +380,50 @@ void main() {
     expect(codec.decode(output).iconBytes, orderedEquals(jpeg));
   });
 
+  test('exported resource aliases use current bytes and their own MIME type', () {
+    final json = codec.decode(_fixture('card-v3.json')).json;
+    final data = json['data'] as Map<String, Object?>;
+    data['assets'] = [
+      for (final (uri, ext) in [
+        ('embeded://assets/one.bin', 'jpg'),
+        ('embedded://assets/one.bin', 'jpeg'),
+        ('__asset:assets/one.bin', 'ogg'),
+        ('__asset:assets/missing.bin', 'ogg'),
+      ])
+        {'type': 'x_custom', 'uri': uri, 'ext': ext},
+    ];
+    final bytes = Uint8List.fromList([1, 2, 3]);
+    final card = TavernCard(json: json, assets: {'assets/one.bin': bytes});
+    for (final format in [TavernCardFormat.json, TavernCardFormat.png]) {
+      bytes[0]++;
+      final read = codec.decode(codec.encode(card, format: format, modifiedAt: exportedAt));
+      final entries = (read.data['assets'] as List<Object?>).cast<Map<String, Object?>>();
+      for (var i = 0; i < 3; i++) {
+        final value = UriData.parse(entries[i]['uri'] as String);
+        expect(value.contentAsBytes(), orderedEquals(bytes));
+        expect(value.mimeType, i == 2 ? 'audio/ogg' : 'image/jpeg');
+      }
+      expect(entries[3]['uri'], '__asset:assets/missing.bin');
+    }
+    expect((data['assets'] as List<Object?>).cast<Map<String, Object?>>().first['uri'], 'embeded://assets/one.bin');
+  });
+
+  test('the public codec reads mutable resource views for each declaration', () {
+    for (final format in [TavernCardFormat.json, TavernCardFormat.png]) {
+      final card = _LiveAssets(json: codec.decode(_fixture('card-v3.json')).json);
+      card.data['assets'] = [
+        for (final name in ['A', 'B', 'A']) {'type': 'x_custom', 'uri': 'embedded://$name', 'ext': 'png'},
+      ];
+      final read = codec.decode(codec.encode(card, format: format, modifiedAt: exportedAt));
+      final entries = (read.data['assets'] as List<Object?>).cast<Map<String, Object?>>();
+      expect(entries.map((e) => UriData.parse(e['uri'] as String).contentAsBytes()), [
+        [65, 1],
+        [66, 2],
+        [65, 3],
+      ]);
+    }
+  });
+
   test('JSON without a portrait still exports a readable PNG card', () {
     final card = codec.decode(_fixture('card-v1.json'));
     final output = codec.encode(card, modifiedAt: exportedAt);
@@ -313,8 +444,7 @@ Uint8List _fixture(String name) => File('test/fixtures/$name').readAsBytesSync()
 Uint8List _bytes(Map<String, Object?> json) => Uint8List.fromList(utf8.encode(jsonEncode(json)));
 Map<String, Object?> _json(List<int> bytes) => jsonDecode(utf8.decode(bytes)) as Map<String, Object?>;
 
-// Fixture manipulation uses archive's independent CRC implementation. Production
-// PNG code cannot make these assertions pass by sharing its own chunk helpers.
+// Assemble and inspect fixture chunks independently of the card codec.
 List<(String, Uint8List)> _chunks(Uint8List bytes) {
   final chunks = <(String, Uint8List)>[];
   final data = ByteData.sublistView(bytes);

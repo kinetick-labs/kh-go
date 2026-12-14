@@ -30,13 +30,13 @@ export function apply(ctx) {
         if (request.operation === 'seed') {
           await ctx.credentials.set('W17_UPGRADE_SYNTHETIC', '00012345');
           await ctx.credentials.modifyRecord('wave17/account', () => ({ kind: 'grant', payload: { count: 7, enabled: true } }));
-          const workspace = await ctx.workspaceRegistry.create(request.project, '旧版工作区');
+          const workspace = await ctx.workspaceRegistry.create(request.project, 'Old workspace');
           await workspace.attachSession(request.sessionId);
           await ctx.configEditor.edit(entry(), current => ({ ...current, ordinary: 'persisted-by-rc4', live: 'old-live-value' }));
         } else if (request.operation === 'continue') {
           await ctx.credentials.set('W17_CONTINUED_SYNTHETIC', '009876');
           await ctx.credentials.modifyRecord('wave17/account', current => ({ ...current, payload: { ...current.payload, count: 8 } }));
-          await ctx.workspaceRegistry.get(request.workspaceId).setTitle('新版继续使用');
+          await ctx.workspaceRegistry.get(request.workspaceId).setTitle('New version continues to use');
           await ctx.configEditor.edit(entry(), current => ({ ...current, ordinary: 'continued-by-rc1', live: 'new-live-value' }));
         } else throw new Error('Unknown test operation');
       }

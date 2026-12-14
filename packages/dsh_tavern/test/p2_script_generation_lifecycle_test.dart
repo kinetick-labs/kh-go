@@ -33,7 +33,7 @@ void main() {
         'choices': [
           {
             'index': 0,
-            'delta': {'reasoning_content': '思'},
+            'delta': {'reasoning_content': 'think'},
             'finish_reason': null,
           },
         ],
@@ -42,23 +42,23 @@ void main() {
         'choices': [
           {
             'index': 0,
-            'delta': {'content': '你'},
+            'delta': {'content': 'you'},
             'finish_reason': null,
           },
         ],
       };
       final encoded = utf8.encode('data: ${jsonEncode(payload)}\n\n');
       generationSse(response, payload, splitAt: encoded.indexOf(0xe4) + 1);
-      await first.until((event) => event.kind == TavernScriptGenerationEventKind.textDelta && event.text == '你');
+      await first.until((event) => event.kind == TavernScriptGenerationEventKind.textDelta && event.text == 'you');
       final second = ScriptEvents(generation.events);
       final resumed = await second.until((event) => event.isSnapshot);
       expect(resumed.kind, TavernScriptGenerationEventKind.snapshot);
-      expect(resumed.text, '你');
-      expect(resumed.reasoning, '思');
+      expect(resumed.text, 'you');
+      expect(resumed.reasoning, 'think');
       expect(resumed.seq, resumed.lastSeq);
       await first.detach();
-      response.delta('好');
-      await second.until((event) => event.kind == TavernScriptGenerationEventKind.textDelta && event.text == '你好');
+      response.delta('good');
+      await second.until((event) => event.kind == TavernScriptGenerationEventKind.textDelta && event.text == 'Hello');
       generationSse(response, {
         'choices': <Object?>[],
         'usage': {'prompt_tokens': 3, 'completion_tokens': 2, 'total_tokens': 5},
@@ -66,8 +66,8 @@ void main() {
       response.finish();
       final result = await generation.result;
       await second.done.future;
-      expect(result.text, '你好');
-      expect(result.reasoning, '思');
+      expect(result.text, 'Hello');
+      expect(result.reasoning, 'think');
       expect(result.usage!.promptTokens, 3);
       expect(result.usage!.completionTokens, 2);
       expect(result.finishReason, 'stop');
@@ -87,8 +87,8 @@ void main() {
       expect(late.single.isSnapshot, isTrue);
       expect(late.single.seq, terminal.seq);
       expect(late.single.lastSeq, terminal.seq);
-      expect(late.single.text, '你好');
-      expect(late.single.reasoning, '思');
+      expect(late.single.text, 'Hello');
+      expect(late.single.reasoning, 'think');
       expect(first.values.where((event) => event.kind == TavernScriptGenerationEventKind.finished), isEmpty);
       expect(host.deliveries.where((event) => event.name == 'GENERATION_STARTED'), hasLength(1));
       expect(host.deliveries.where((event) => event.name == 'GENERATION_ENDED'), hasLength(1));
@@ -108,6 +108,71 @@ void main() {
     },
     timeout: const Timeout(Duration(seconds: 15)),
   );
+
+  test('an unobserved prefix survives late subscription, cancellation, and retry with the same ID', () async {
+    final h = await generationFixture();
+    final context = await h.bridge.openContext(const TavernScriptContextSpec(instanceId: 'late-observer'));
+    final host = GenerationHost();
+    final prefixDelivered = Completer<void>();
+    final tailDelivered = Completer<void>();
+    host.onDispatch = (request, cancellation) async {
+      if (request.name == 'STREAM_TOKEN_RECEIVED_FULLY') {
+        final text = request.args.single;
+        if (text == 'x' * 64) prefixDelivered.complete();
+        if (text == '${'x' * 64}!${'y' * 32}') tailDelivered.complete();
+      }
+      return TavernScriptDispatchAck(eventId: request.eventId);
+    };
+    h.bridge.attachHost(host);
+    final response = h.stream();
+    final request = _raw('no-listeners', stream: true, includeReasoning: true);
+    final old = await h.bridge.generateRaw(context.id, request);
+    await generationSignal(old, response.listening.future);
+    generationSse(response, {
+      'choices': [
+        {'index': 0, 'delta': {'reasoning_content': 'R'}, 'finish_reason': null},
+      ],
+    });
+    for (var i = 0; i < 64; i++) {
+      response.delta('x');
+    }
+    await generationSignal(old, prefixDelivered.future);
+    final listener = ScriptEvents(old.events);
+    final snapshot = await listener.until((event) => event.isSnapshot);
+    expect(snapshot.text, 'x' * 64);
+    expect(snapshot.reasoning, 'R');
+    expect(snapshot.seq, 66); // started, one reasoning delta, 64 text deltas
+    expect(snapshot.lastSeq, snapshot.seq);
+    response.delta('!');
+    final live = await listener.until((event) => event.delta == '!');
+    expect(live.seq, snapshot.seq + 1);
+    await listener.detach();
+    for (var i = 0; i < 32; i++) {
+      response.delta('y');
+    }
+    await generationSignal(old, tailDelivered.future);
+    expect(h.bridge.stopGenerationById('no-listeners'), isTrue);
+    expect((await generationFailure(old)).code, TavernScriptErrorCode.cancelled);
+
+    final replay = (await old.events.toList()).single;
+    expect(replay.status, TavernScriptGenerationStatus.cancelled);
+    expect(replay.text, '${'x' * 64}!${'y' * 32}');
+    expect(replay.reasoning, 'R');
+    expect(replay.seq, live.seq + 32 + 1);
+    await response.dispose();
+
+    final retryResponse = h.stream();
+    final retry = await h.bridge.generateRaw(context.id, request);
+    await generationSignal(retry, retryResponse.listening.future);
+    retryResponse.delta('new');
+    retryResponse.finish();
+    expect((await retry.result).text, 'new');
+    final retryReplay = (await retry.events.toList()).single;
+    expect(retryReplay.status, TavernScriptGenerationStatus.completed);
+    expect(retryReplay.seq, 3); // started, text delta, finished
+    expect((await old.events.toList()).single.seq, replay.seq);
+    expect(host.deliveries.where((event) => event.name == 'STREAM_TOKEN_RECEIVED_FULLY'), hasLength(98));
+  });
 
   test('stopping a pending key fixes the old record while reusing its id targets only the new operation', () async {
     final h = await generationFixture();

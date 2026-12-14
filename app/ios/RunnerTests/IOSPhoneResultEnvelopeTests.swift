@@ -11,7 +11,7 @@ final class IOSPhoneResultEnvelopeTests: XCTestCase {
   private static let base64Limit = 1200 * 1024
   private static let bodyLimit = 2 * 1024 * 1024
   private static let requestID = "synthetic-id:\"\\\n42"
-  private static let runID = "synthetic-run:中文🙂"
+  private static let runID = "synthetic-run:Chinese🙂"
   private static let rejectedMarker = "SYNTHETIC_REJECTED_RESULT_PAYLOAD_"
 
   private func values(_ text: String, isError: Bool = false, image: Data? = nil) -> [String: Any] {
@@ -64,7 +64,7 @@ final class IOSPhoneResultEnvelopeTests: XCTestCase {
     XCTAssertNil(envelope["image"], file: file, line: line)
     let text = try XCTUnwrap(envelope["text"] as? String, file: file, line: line)
     XCTAssertLessThan(text.utf8.count, 4096, file: file, line: line)
-    XCTAssertTrue(text.contains("不要自动重试"), file: file, line: line)
+    XCTAssertTrue(text.contains("Do not auto-retry"), file: file, line: line)
     if let forbiddenMarker {
       XCTAssertFalse(text.contains(forbiddenMarker),
         "the replacement error must not embed the rejected payload", file: file, line: line)
@@ -147,8 +147,8 @@ final class IOSPhoneResultEnvelopeTests: XCTestCase {
 
   func testCompleteBinaryDataAndExistingErrorFlagArePreserved() throws {
     let original = Data((0...255).map(UInt8.init))
-      + Data("synthetic binary tail\u{0000}中文🙂".utf8)
-    let text = "original synthetic failure: \"quoted\" \\ newline\n中文🙂"
+      + Data("synthetic binary tail\u{0000}Chinese🙂".utf8)
+    let text = "original synthetic failure: \"quoted\" \\ newline\nChinese🙂"
     let envelope = values(text, isError: true, image: original)
     assertOwners(envelope)
     XCTAssertEqual(envelope["isError"] as? Bool, true)

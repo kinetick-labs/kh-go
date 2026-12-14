@@ -1,6 +1,6 @@
 """Writes test/chat/fixtures/follow_run_info.jsonl (run from app/:
 `python3 test/chat/fixtures/make_follow_run_info.py test/chat/fixtures/follow_run_info.jsonl`): a synthetic two-turn
-session in DSH 0.2 follow-frame shape with realistic timing (step markers,
+session in KH Go 0.2 follow-frame shape with realistic timing (step markers,
 timed assistant streams, an approval wait, todo writes, usage)."""
 import difflib, json, sys
 
@@ -143,33 +143,33 @@ EDIT2 = {"file_path": f"{WS}/README.md", "old_string": "flutter run", "new_strin
 def read_meta(path, text):
     return {"path": path, "offset": 1, "lines": [{"number": i + 1, "text": l} for i, l in enumerate(text.split("\n"))], "lang": "dart"}
 
-TODOS1 = [{"content": "找到重复提交的原因", "status": "completed"}, {"content": "给提交加锁", "status": "in_progress"}, {"content": "补一个连点测试", "status": "pending"}]
+TODOS1 = [{"content": "Find the cause of duplicate submissions", "status": "completed"}, {"content": "Lock the commit", "status": "in_progress"}, {"content": "Add a rapid-click test", "status": "pending"}]
 TODOS2 = [dict(t, status="completed") for t in TODOS1]
-TODOS3 = TODOS2 + [{"content": "更新 README 的运行说明", "status": "in_progress"}, {"content": "跑一遍测试确认", "status": "pending"}]
-TODOS4 = TODOS2 + [{"content": "更新 README 的运行说明", "status": "completed"}, {"content": "跑一遍测试确认", "status": "in_progress"}]
+TODOS3 = TODOS2 + [{"content": "Update README run instructions", "status": "in_progress"}, {"content": "Run the tests to confirm", "status": "pending"}]
+TODOS4 = TODOS2 + [{"content": "Update README run instructions", "status": "completed"}, {"content": "Run the tests to confirm", "status": "in_progress"}]
 
 events = []
 E = events.append
 E(ev(-5000, "permission/preset", {"preset": "workspace-write"}))
 E(ev(-5000, "approval/policy", {"policy": "ask"}))
 E(ev(-4990, "model/selection", {"provider": "deepseek-official", "model": "deepseek-flash", "reasoningEffort": "high"}))
-E(ev(-10, "session/title", {"title": "修复登录重复提交", "source": {"kind": "provider"}}))
+E(ev(-10, "session/title", {"title": "Fix duplicate login submission", "source": {"kind": "provider"}}))
 # ---- turn 1
 E(ev(0, "turn/start", {"turn": 1}))
-E(ev(2, "user/message", {"id": "u-1", "role": "user", "content": [{"type": "text", "text": "登录按钮连点会重复提交,帮我修一下,顺便补个测试。"}], "source": {"kind": "user", "rpcId": "rpc-1"}}))
+E(ev(2, "user/message", {"id": "u-1", "role": "user", "content": [{"type": "text", "text": "Rapidly clicking the login button causes duplicate submissions; please fix it and add a test while you are at it."}], "source": {"kind": "user", "rpcId": "rpc-1"}}))
 E(ev(60, "step/start", {"turn": 1, "step": 1}))
-r1 = "用户说登录会重复提交。先读 login_controller.dart,再搜一下 submit 的调用点。"
-E(message(3260, 1, 1, "m-1-1", "先看看登录控制器和调用点。", r1,
+r1 = "The user says login gets submitted repeatedly. First read login_controller.dart, then search for where submit is called."
+E(message(3260, 1, 1, "m-1-1", "First look at the login controller and call sites.", r1,
           [("c-read", "read", {"file_path": f"{WS}/app/lib/auth/login_controller.dart"}),
            ("c-grep", "grep", {"pattern": "submit\\(", "path": f"{WS}/app/lib"})],
-          usage(4210, 8960, 286, 190), stream(60, 1100, r1, "先看看登录控制器和调用点。", 300)))
+          usage(4210, 8960, 286, 190), stream(60, 1100, r1, "First look at the login controller and call sites.", 300)))
 E(call(3270, 1, 1, "c-read", "read", {"file_path": f"{WS}/app/lib/auth/login_controller.dart"}))
 E(result(3380, 1, 1, "c-read", "<path>app/lib/auth/login_controller.dart</path>", read_meta("app/lib/auth/login_controller.dart", CONTROLLER)))
 E(call(3390, 1, 1, "c-grep", "grep", {"pattern": "submit\\(", "path": f"{WS}/app/lib"}))
 E(result(3720, 1, 1, "c-grep", "lib/auth/login_page.dart:52:  onPressed: controller.submit,"))
 E(ev(3730, "step/end", {"turn": 1, "step": 1}))
 E(ev(3740, "step/start", {"turn": 1, "step": 2}))
-r2 = "问题在 submit:请求返回前 _submitting 没有置位。进入时立刻加锁,finally 里复位。"
+r2 = "The problem is in submit: _submitting is not set before the request returns. Lock immediately on entry, reset in finally."
 E(message(10140, 1, 2, "m-1-2", "", r2,
           [("c-todo1", "todo_write", {"todos": TODOS1}),
            ("c-edit", "edit", EDIT1)],
@@ -181,8 +181,8 @@ E(call(10190, 1, 2, "c-edit", "edit", EDIT1))
 E(result(10290, 1, 2, "c-edit", "The file has been updated.", {"diffs": [dict(h, path=f"{WS}/app/lib/auth/login_controller.dart") for h in hunks(CONTROLLER, CONTROLLER2)]}))
 E(ev(10300, "step/end", {"turn": 1, "step": 2}))
 E(ev(10310, "step/start", {"turn": 1, "step": 3}))
-r3 = "改完了,跑一下登录相关的测试。"
-bash1 = {"command": "flutter test test/auth", "description": "运行登录相关测试", "sandbox_permissions": "danger-full-access", "justification": "需要联网下载依赖"}
+r3 = "Done, run the login-related tests."
+bash1 = {"command": "flutter test test/auth", "description": "Run login-related tests", "sandbox_permissions": "danger-full-access", "justification": "Need internet to download dependencies"}
 E(message(14410, 1, 3, "m-1-3", "", r3, [("c-test", "bash", bash1)], usage(980, 14848, 154, 60), stream(10310, 1300, r3, "", 600)))
 E(call(14420, 1, 3, "c-test", "bash", bash1))
 E(ev(14425, "approval/asked", {"id": "ap-1", "toolName": "bash", "callId": "c-test", "reason": "escalate sandbox to danger-full-access"}))
@@ -190,7 +190,7 @@ E(ev(62425, "approval/decided", {"id": "ap-1", "outcome": "allowed-once"}))
 E(result(74825, 1, 3, "c-test", "00:03 +6: All tests passed!"))
 E(ev(74830, "step/end", {"turn": 1, "step": 3}))
 E(ev(74840, "step/start", {"turn": 1, "step": 4}))
-r4 = "测试都过了。再补一个连点的测试。"
+r4 = "All tests passed. Add one more double-click test."
 E(message(77740, 1, 4, "m-1-4", "", r4,
           [("c-write", "write", {"file_path": f"{WS}/test/auth/login_controller_test.dart", "content": TEST + "\n"}),
            ("c-todo2", "todo_write", {"todos": TODOS2})],
@@ -202,19 +202,19 @@ E(ev(77870, "todo/write", {"todos": TODOS2}))
 E(result(77880, 1, 4, "c-todo2", "Todos updated"))
 E(ev(77885, "step/end", {"turn": 1, "step": 4}))
 E(ev(77890, "step/start", {"turn": 1, "step": 5}))
-reply = ("改好了。**原因**:`submit()` 在请求返回前没有加锁,两次点击之间的 `await` 让第二次点击也进了请求。\n\n"
-         "- 进入 `submit()` 时立刻置 `_submitting = true`,请求结束后在 `finally` 里复位;\n"
-         "- 新增 `test/auth/login_controller_test.dart`,模拟连点,确认只发出一次请求。")
-E(message(82890, 1, 5, "m-1-5", reply, "可以总结了。", [], usage(612, 16896, 420, 30), stream(77890, 800, "可以总结了。", reply, 0)))
+reply = ("Fixed. **Cause**: `submit()` did not lock before the request returned; the `await` between the two taps let the second tap also enter the request.\n\n"
+         "- On entering `submit()`, immediately set `_submitting = true`; reset it in `finally` after the request ends;\n"
+         "- Added `test/auth/login_controller_test.dart`, simulates rapid tapping, confirms only one request is sent.")
+E(message(82890, 1, 5, "m-1-5", reply, "You can summarize now.", [], usage(612, 16896, 420, 30), stream(77890, 800, "You can summarize now.", reply, 0)))
 E(ev(82895, "step/end", {"turn": 1, "step": 5}))
 E(ev(82900, "turn/end", {"turn": 1, "reason": {"kind": "completed"}}))
 turn1_end = seq
 # ---- turn 2 (still running)
 B = 140000
 E(ev(B, "turn/start", {"turn": 2}))
-E(ev(B + 2, "user/message", {"id": "u-2", "role": "user", "content": [{"type": "text", "text": "README 里的运行说明也更新一下,写上要先 flutter pub get。"}], "source": {"kind": "user", "rpcId": "rpc-2"}}))
+E(ev(B + 2, "user/message", {"id": "u-2", "role": "user", "content": [{"type": "text", "text": "Also update the run instructions in README, noting that flutter pub get must be run first."}], "source": {"kind": "user", "rpcId": "rpc-2"}}))
 E(ev(B + 60, "step/start", {"turn": 2, "step": 1}))
-s = "先看看 README 现在写了什么。"
+s = "First, let's see what the README says now."
 E(message(B + 2460, 2, 1, "m-2-1", "", s,
           [("c-todo3", "todo_write", {"todos": TODOS3}), ("c-readme", "read", {"file_path": f"{WS}/README.md"})],
           usage(860, 17920, 210, 80), stream(B + 60, 950, s, "", 500)))
@@ -225,7 +225,7 @@ E(call(B + 2500, 2, 1, "c-readme", "read", {"file_path": f"{WS}/README.md"}))
 E(result(B + 2580, 2, 1, "c-readme", "<path>README.md</path>", dict(read_meta("README.md", README), lang="markdown")))
 E(ev(B + 2590, "step/end", {"turn": 2, "step": 1}))
 E(ev(B + 2600, "step/start", {"turn": 2, "step": 2}))
-s = "在 Run 一节加上 flutter pub get,再加一个 Test 小节。"
+s = "Add flutter pub get to the Run section, and add a Test subsection."
 E(message(B + 5700, 2, 2, "m-2-2", "", s,
           [("c-edit2", "edit", EDIT2),
            ("c-todo4", "todo_write", {"todos": TODOS4})],
@@ -237,8 +237,8 @@ E(ev(B + 5810, "todo/write", {"todos": TODOS4}))
 E(result(B + 5820, 2, 2, "c-todo4", "Todos updated"))
 E(ev(B + 5830, "step/end", {"turn": 2, "step": 2}))
 E(ev(B + 5840, "step/start", {"turn": 2, "step": 3}))
-s = "跑一遍全部测试确认。"
-bash2 = {"command": "flutter test", "description": "运行全部测试"}
+s = "Run all tests once to confirm."
+bash2 = {"command": "flutter test", "description": "Run all tests"}
 E(message(B + 7640, 2, 3, "m-2-3", "", s, [("c-test2", "bash", bash2)], usage(310, 19456, 96, 40), stream(B + 5840, 700, s, "", 300)))
 E(call(B + 7650, 2, 3, "c-test2", "bash", bash2))
 

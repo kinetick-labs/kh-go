@@ -1,7 +1,7 @@
-// 设置 › 权限: the native mirror of the official permission surfaces
+// Settings › Permissions: the native mirror of the official permission surfaces
 // (`dsh-client-ui-permission-presets`) — the current session's preset (the
-// `/permission` popup) and the default for new sessions, where 完全权限 on
-// this phone is the app's own switch (it was 「自动执行命令」) — and what AI may
+// `/permission` popup) and the default for new sessions, where Full permissions on
+// this phone is the app's own switch (it was "Auto-run commands") — and what AI may
 // do on the phone: its files, and how phone control confirms.
 
 import 'dart:async';
@@ -37,7 +37,7 @@ import 'feature_widgets.dart';
 
 /// Writes [value] as the preset new conversations start with (the risk
 /// notice, if any, was shown already). On the phone outside safe mode full
-/// access is the app's 「自动执行命令」 switch; any other default turns it
+/// access is the app's "Auto-run commands" switch; any other default turns it
 /// off. Null when it worked, else the toast to show.
 Future<String?> writePermissionDefault(WidgetRef ref, DshClient client, String value, int revision) async {
   final localNormal =
@@ -119,7 +119,7 @@ class _PermissionPageState extends ConsumerState<PermissionPage> {
     }
   }
 
-  /// 访问手机文件: what AI may touch first, then the system's own grant; the
+  /// Access Phone Files: what AI may touch first, then the system's own grant; the
   /// engine restarts so its mounts follow.
   Future<void> _onPhoneFiles(bool next) async {
     final l10n = context.l10n;
@@ -172,7 +172,7 @@ class _PermissionPageState extends ConsumerState<PermissionPage> {
     final value = state.value;
     final autoApprove = ref.watch(settingsProvider.select((s) => s.autoApproveCommands));
     final isLocal = ref.watch(activeConnectionProvider).value?.isLocal ?? true;
-    // 「自动执行命令」 opens every new conversation on the phone with full access.
+    // "Auto-run commands" opens every new conversation on the phone with full access.
     final forced = isLocal && autoApprove && !ref.watch(localRuntimeProvider.select((s) => s.status.inSafeMode));
 
     List<Widget> options(List<PermissionOption> choices, String? selected, ValueChanged<String>? onPick) => [
@@ -204,7 +204,7 @@ class _PermissionPageState extends ConsumerState<PermissionPage> {
               trailing: Switch.adaptive(value: phoneFiles, onChanged: feelToggle((v) => unawaited(_onPhoneFiles(v)))),
             ),
           ),
-        // The control itself stays on 手机操控: this opens it at that row.
+        // The control itself stays on Phone control: this opens it at that row.
         ListPageRow(
           spot: Spots.permissionPhoneConfirm,
           value: confirm?.label,

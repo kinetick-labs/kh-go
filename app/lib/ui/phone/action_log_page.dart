@@ -45,7 +45,7 @@ String phoneDecisionLabel(PhoneLogEntry e) => switch (e.decision) {
     'stale' => appL10n.phoneDecisionScreenChanged,
     _ => appL10n.phoneDecisionFailed,
   },
-  // 系统操作's own words, for what isn't simply done or failed (HarmonyOS).
+  // System operations' own words, for what isn't simply done or failed (HarmonyOS).
   PhoneDecision.unknown => switch (e.rawDecision) {
     'opened_ui' => appL10n.systemActionsOpenedUi,
     'reminder_scheduled' => appL10n.harmonyReminderSet,
@@ -100,7 +100,7 @@ class ActionLogRow extends StatelessWidget {
   }
 }
 
-/// 操作记录: every step DSH took on the phone (no screen contents).
+/// Action log: every step KH Go took on the phone (no screen contents).
 class PhoneActionLogPage extends ConsumerStatefulWidget {
   const PhoneActionLogPage({super.key});
 

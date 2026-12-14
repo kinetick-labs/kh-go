@@ -1,5 +1,5 @@
-// The download page: DSH Go, the latest build and the routes it can be
-// fetched from (docs/design/share-links.md §14).
+// The download page: KH Go, the latest build and the routes it can be
+// fetched from (docs/design/sharing.md).
 //
 //  - key mode, /beta: an access key in; /beta/api/unlock answers with the
 //    release card rendered here, and beta.js puts it on the page.
@@ -10,6 +10,7 @@
 // page runs no script at all. Self-contained: no site build needed.
 
 import type { Build } from './beta';
+import { LINK_TTL_SECONDS } from './beta-auth';
 import { COMMON } from './files';
 import type { Route, RouteId } from './routes';
 
@@ -44,7 +45,7 @@ interface Text {
   notes: string;
   openInBrowser: string;
   footer: string;
-  /** What is counted and what isn't (docs/design/share-links.md §15). */
+  /** What is counted and what isn't (docs/design/sharing.md). */
   privacy: string;
   other: { lang: Lang; label: string };
 }
@@ -52,43 +53,43 @@ interface Text {
 const TEXT: Record<Lang, Text> = {
   zh: {
     htmlLang: 'zh-CN',
-    title: { key: 'DSH Go 内测', public: '下载 DSH Go' },
-    tag: { key: '内测', public: '公测' },
-    slogan: '随时随刻，想go就Go！',
-    pitch: ['手机上直接跑 DeepSeek Harness，', '也能遥控电脑上的那一个。'],
-    key: '密钥',
-    unlock: '获取安装包',
-    checking: '正在验证…',
-    invalid: '密钥无效',
-    busy: '尝试太频繁，请过几分钟再试',
-    empty: '请输入密钥',
-    none: '暂时没有可下载的版本',
-    offline: '网络不通，请重试',
-    routes: '下载线路',
-    route: { cn: '国内线路', global: '海外线路', github: 'GitHub' },
-    caption: { cn: '香港节点，国内直连更快', global: 'Cloudflare 全球加速', github: 'GitHub Releases，国内可能较慢' },
-    download: '下载安装包',
-    version: '版本',
-    size: '大小',
-    date: '发布日期',
-    same: '各线路相同',
-    install: '安装',
-    steps: ['下载完成后，点开安装包', '按提示允许浏览器「安装未知应用」', '需要 Android 8.0 或以上'],
-    notes: '更新内容',
-    openInBrowser: '点右上角 ···，选「在浏览器打开」',
-    footer: '社区作品，非 DeepSeek 官方应用',
+    title: { key: 'KH Go Beta', public: 'Download KH Go' },
+    tag: { key: 'Closed beta', public: 'Open beta' },
+    slogan: 'Any time, Go whenever you want!',
+    pitch: ['Run KH Go directly on your phone,', 'It can also remotely control the one on the computer.'],
+    key: 'Key',
+    unlock: 'Get installer',
+    checking: 'Verifying...',
+    invalid: 'Invalid key',
+    busy: 'Too many attempts. Please try again in a few minutes.',
+    empty: 'Please enter key',
+    none: 'No downloadable version for now',
+    offline: 'Network unavailable, please retry',
+    routes: 'Download route',
+    route: { cn: 'Domestic route', global: 'Overseas route', github: 'GitHub' },
+    caption: { cn: 'Hong Kong node, faster direct connection within mainland China', global: 'Cloudflare global acceleration', github: 'GitHub Releases; may be slow in China' },
+    download: 'Download installer',
+    version: 'Version',
+    size: 'Size',
+    date: 'Release date',
+    same: 'Same for all routes',
+    install: 'Install',
+    steps: ['After downloading, open the installer package', 'Follow the prompt to allow the browser to "install unknown apps" ', 'Requires Android 8.0 or later'],
+    notes: 'Update content',
+    openInBrowser: 'Tap ··· in the top right and select "Open in browser"',
+    footer: 'Community work, not an official DeepSeek app',
     privacy:
-      '隐私：我们只统计下载和更新检查的次数（含线路、版本、国家/地区），设备数用每天更换、无法还原的哈希估算。' +
-      'App 的匿名使用统计只含版本、系统及厂商系统版本、厂商和机型、语言、运行方式、各功能使用次数和模型回复报告的 token 数，以随机安装编号区分设备，可在 App 里关闭。' +
-      '这些统计记录里没有 IP，也不收集账号、对话和文件。',
+      'Privacy: we only count downloads and update checks (including channel, version, country/region); device counts are estimated with hashes that change daily and cannot be reversed.' +
+      'App's anonymous usage statistics include only the version, system and vendor system version, vendor and model, language, execution mode, usage count of each feature, and the token count reported in model replies. Devices are distinguished by a random installation ID; this can be turned off in the app.' +
+      'These statistics records contain no IPs, and accounts, conversations, and files are not collected.',
     other: { lang: 'en', label: 'English' },
   },
   en: {
     htmlLang: 'en',
-    title: { key: 'DSH Go beta', public: 'Download DSH Go' },
+    title: { key: 'KH Go beta', public: 'Download KH Go' },
     tag: { key: 'Beta', public: 'Public beta' },
     slogan: 'Anytime, anywhere. Just Go!',
-    pitch: ['Run DeepSeek Harness on your phone,', 'or drive the one on your computer.'],
+    pitch: ['Run KH Go on your phone,', 'or drive the one on your computer.'],
     key: 'Access key',
     unlock: 'Get the app',
     checking: 'Checking…',
@@ -115,7 +116,7 @@ const TEXT: Record<Lang, Text> = {
       'with a one-way hash that changes daily. The app\'s anonymous usage stats hold only its version, Android version, ' +
       'maker, model, the maker\'s system version, language, engine mode, feature counts and the token counts model replies report, tell devices apart by a random install ID, and can be turned ' +
       'off in the app. These records hold no IP addresses, and we never collect accounts, chats or files.',
-    other: { lang: 'zh', label: '中文' },
+    other: { lang: 'zh', label: 'Chinese' },
   },
 };
 
@@ -150,7 +151,7 @@ function hero(t: Text, mode: Mode): string {
   return `
   <header class="hero">
     ${ICON}
-    <h1>DSH Go<span class="tag">${t.tag[mode]}</span></h1>
+    <h1>KH Go<span class="tag">${t.tag[mode]}</span></h1>
     <p class="slogan">${t.slogan}</p>
     <p class="pitch">${t.pitch.map((p) => `<span>${p}</span>`).join(t.htmlLang === 'en' ? ' ' : '')}</p>
   </header>`;
@@ -263,7 +264,7 @@ export function releaseCard(lang: Lang, data: CardData): string {
   }`;
 }
 
-function page(lang: Lang, mode: Mode, body: string, options: { script?: boolean; inApp?: boolean } = {}): string {
+function page(lang: Lang, mode: Mode, body: string, options: { script?: boolean; inApp?: boolean; via?: RouteId } = {}): string {
   const t = TEXT[lang];
   const self = mode === 'public' ? '/download' : '/beta';
   return `<!doctype html>
@@ -287,7 +288,7 @@ ${body}
     <p class="privacy">${t.privacy}</p>
     <p class="line">
       <span>${t.footer}</span>
-      <a href="${self}?lang=${t.other.lang}" hreflang="${t.other.lang}" lang="${TEXT[t.other.lang].htmlLang}">${t.other.label}</a>
+      <a href="${self}?lang=${t.other.lang}${options.via ? `&amp;via=${options.via}` : ''}" hreflang="${t.other.lang}" lang="${TEXT[t.other.lang].htmlLang}">${t.other.label}</a>
     </p>
   </footer>
 </main>${options.script ? '\n<script src="/beta/beta.js"></script>' : ''}
@@ -325,10 +326,10 @@ export function lockPage(lang: Lang, inApp: boolean): string {
 }
 
 /** /download: the release, or a hint in WeChat / QQ, or "nothing yet". */
-export function publicPage(lang: Lang, inApp: boolean, data: CardData | null): string {
+export function publicPage(lang: Lang, inApp: boolean, data: CardData | null, via?: RouteId): string {
   const t = TEXT[lang];
   if (inApp) return page(lang, 'public', hint(t.openInBrowser), { inApp });
-  return page(lang, 'public', data ? releaseCard(lang, data) : hint(t.none));
+  return page(lang, 'public', data ? releaseCard(lang, data) : hint(t.none), { via });
 }
 
 export const PAGE_CSP =
@@ -500,15 +501,19 @@ export const PAGE_SCRIPT = `'use strict';
   var lock = document.getElementById('lock');
   var release = document.getElementById('release');
   var key = '';
-  var expiresAt = 0;
+  var expiresAt = { steady: 0, wall: 0 };
 
   function showError(text) {
     error.textContent = text;
     error.hidden = !text;
     input.setAttribute('aria-invalid', text ? 'true' : 'false');
   }
-  function failure(status) { return status === 429 ? d.busy : status === 404 ? d.none : d.invalid; }
+  function failure(status) { return status === 429 ? d.busy : status === 404 ? d.none : status === 403 ? d.invalid : d.offline; }
   function unlock() {
+    // Time the link on both of this page's clocks, from before the request:
+    // the steady one ignores a wall clock that is off or gets corrected, and
+    // the wall clock keeps counting while the device sleeps.
+    var expiresAt = { steady: performance.now() + ${LINK_TTL_SECONDS * 1000}, wall: Date.now() + ${LINK_TTL_SECONDS * 1000} };
     return fetch('/beta/api/unlock', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -516,15 +521,18 @@ export const PAGE_SCRIPT = `'use strict';
       cache: 'no-store',
       credentials: 'omit'
     }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (body) { return { status: res.status, body: body }; });
+      return res.json().catch(function () { return {}; }).then(function (body) { return { status: res.status, body: body, expiresAt: expiresAt }; });
     });
   }
-  function show(body) {
-    expiresAt = body.expiresAt;
+  function show(result, selectedRoute) {
+    var body = result.body;
+    expiresAt = result.expiresAt;
     release.innerHTML = body.card;
     lock.hidden = true;
     release.hidden = false;
-    var checked = release.querySelector('input[name="via"]:checked');
+    var checked = selectedRoute && release.querySelector('input[name="via"][value="' + selectedRoute + '"]');
+    if (checked) checked.checked = true;
+    else checked = release.querySelector('input[name="via"]:checked');
     var button = release.querySelector(checked ? '.p' + checked.id.slice(4) + ' .btn' : '.pane .btn');
     if (button) button.focus({ preventScroll: true });
   }
@@ -537,7 +545,7 @@ export const PAGE_SCRIPT = `'use strict';
     submit.disabled = true;
     submit.textContent = d.checking;
     unlock().then(function (r) {
-      if (r.status === 200 && r.body && r.body.card) return show(r.body);
+      if (r.status === 200 && r.body && r.body.card) return show(r);
       showError(failure(r.status));
       input.focus();
       input.select();
@@ -554,13 +562,13 @@ export const PAGE_SCRIPT = `'use strict';
   // fetch a fresh one with the same key.
   release.addEventListener('click', function (e) {
     var link = e.target.closest ? e.target.closest('a[data-route="global"]') : null;
-    if (!link || Date.now() < expiresAt - 60000) return;
+    if (!link || Math.min(expiresAt.steady - performance.now(), expiresAt.wall - Date.now()) > 60000) return;
     e.preventDefault();
     if (link.getAttribute('aria-disabled') === 'true') return;
     link.setAttribute('aria-disabled', 'true');
     unlock().then(function (r) {
       if (r.status === 200 && r.body && r.body.url) {
-        expiresAt = r.body.expiresAt;
+        show(r, 'global');
         link.href = r.body.url;
         location.href = r.body.url;
       } else {
@@ -568,7 +576,11 @@ export const PAGE_SCRIPT = `'use strict';
         lock.hidden = false;
         showError(failure(r.status));
       }
-    }, function () {}).then(function () { link.removeAttribute('aria-disabled'); });
+    }, function () {
+      release.hidden = true;
+      lock.hidden = false;
+      showError(d.offline);
+    }).then(function () { link.removeAttribute('aria-disabled'); });
   });
 })();
 `;

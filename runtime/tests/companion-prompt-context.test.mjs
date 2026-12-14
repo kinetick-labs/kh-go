@@ -5,10 +5,10 @@ import { renderCompanionProfile, companionFullRules } from '../bridge/dsh-go-bri
 import { apply as applyFullContext } from '../bridge/dsh-go-bridge/lib/companion/full-context.js';
 
 const START = Date.UTC(2026, 10, 8, 5, 20);
-const profile = { persona: 'Literal {{unknown}}', name: '小鲸', callMe: '阿明', moves: '' };
-const event = (id = 'pet1', at = START) => ({ id, kind: 'pet', at, detail: '摸了摸头' });
+const profile = { persona: 'Literal {{unknown}}', name: '"Little Whale"', callMe: '"Aming"', moves: '' };
+const event = (id = 'pet1', at = START) => ({ id, kind: 'pet', at, detail: '"patted head"' });
 const input = (sessionId = 's', requestId = 'r', extra = {}) => ({ v: 1, sessionId, requestId, instanceId: 'boot', events: [], ...extra });
-const message = (rpcId = 'r', extra = {}) => ({ content: [{ type: 'text', text: '用户原话' }], source: { kind: 'user', rpcId, ...extra } });
+const message = (rpcId = 'r', extra = {}) => ({ content: [{ type: 'text', text: '"user’s exact words"' }], source: { kind: 'user', rpcId, ...extra } });
 function fixture() {
   let now = START;
   const raw = createCompanionPromptContext({ instanceId: 'boot', now: () => now });
@@ -30,7 +30,7 @@ function fixture() {
 const fail = (fn, code) => assert.throws(fn, error => error.code === `companion/${code}`);
 
 test('memory guidance stays active with a custom full-mode persona', () => {
-  for (const current of [undefined, { persona: '你是一只猫娘。' }]) {
+  for (const current of [undefined, { persona: '"You are a catgirl."' }]) {
     const sections = new Map();
     applyFullContext({
       get: name => name === 'dshGoCompanionContext' ? { profile: () => current } : undefined,
@@ -51,7 +51,7 @@ test('memory guidance stays active with a custom full-mode persona', () => {
 });
 
 test('full-mode prompt preserves earlier screen remarks with either persona', () => {
-  for (const current of [undefined, { persona: '你是一只猫娘。' }]) {
+  for (const current of [undefined, { persona: '"You are a catgirl."' }]) {
     const sections = new Map();
     applyFullContext({
       get: name => name === 'dshGoCompanionContext' ? { profile: () => current } : undefined,
@@ -79,13 +79,13 @@ test('profile revisions, retry bytes and session isolation', () => {
   assert.equal(service.prepare(initial).profileRevision, 1);
   assert.equal(service.prepare(initial).profileRevision, 1);
   assert.equal(service.profile('b'), undefined);
-  const renamed = { ...profile, name: '小蓝' };
+  const renamed = { ...profile, name: '"Little Blue"' };
   assert.equal(service.prepare(input('a', 'rename', { profile: renamed, expectedProfileRevision: 1 })).profileRevision, 2);
   assert.equal(service.prepare(initial).profileAccepted, false, 'old HTTP retry cannot falsely acknowledge a later profile');
   fail(() => service.prepare(input('a', 'bad', { profile, expectedProfileRevision: 0 })), 'profile-conflict');
   fail(() => service.prepare({ ...initial, events: [event()] }), 'request-conflict');
   fail(() => service.prepare({ ...initial, instanceId: 'older-boot' }), 'context-restarted');
-  assert.equal(service.profile('a').name, '小蓝');
+  assert.equal(service.profile('a').name, '"Little Blue"');
 });
 
 test('ten ordinary turns do not repeat names or timestamps in dynamic context', () => {
@@ -97,11 +97,11 @@ test('ten ordinary turns do not repeat names or timestamps in dynamic context', 
     service.claim('s', line, turn); service.commit('s', line);
     assert.equal(service.render('s'), ''); assert.equal(JSON.stringify(line), bytes);
     const prompt = renderCompanionProfile(service.profile('s'));
-    assert.equal(prompt.split('小鲸').length - 1, 1);
+    assert.equal(prompt.split('"Little Whale"').length - 1, 1);
     assert(prompt.includes('{{unknown}}'));
     service.end('s');
   }
-  assert(companionFullRules.includes('真实点按'));
+  assert(companionFullRules.includes('"real tap"'));
 });
 
 test('events bind to exact owner rpcId, never another session or principal', () => {
@@ -111,7 +111,7 @@ test('events bind to exact owner rpcId, never another session or principal', () 
   service.claim('other', message('r'), 1); assert.equal(service.render('other'), '');
   service.claim('s', message('r', { principal: { kind: 'guest' } }), 1); assert.equal(service.render('s'), '');
   const original = message('r'); service.claim('s', original, 1);
-  assert(service.render('s').includes('摸了摸头')); assert.equal(original.content[0].text, '用户原话');
+  assert(service.render('s').includes('"patted head"')); assert.equal(original.content[0].text, '"user’s exact words"');
   const once = service.render('s'); service.claim('s', original, 1); assert.equal(service.render('s'), once);
 });
 
@@ -135,15 +135,186 @@ test('discard parks only its request lease and unrelated ids cannot claim it', (
   service.claim('s', message('a'), 3); assert(service.render('s').includes('"id":"a"'));
 });
 
+for (const context of ['claimed', 'pending', 'restored']) {
+  test(`a delayed tool round expires its original interaction after clock rollback (${context})`, t => {
+    let elapsed = 12000;
+    t.mock.method(performance, 'now', () => elapsed);
+    const f = fixture(), s = f.service, minute = 60000;
+    const start = Date.UTC(2026, 10, 8, 23, 48);
+    f.setTime(start);
+    const age = context === 'claimed' ? 0 : 12 * minute;
+    const body = input('s', 'original', { events: [event('first-pet', start - age)] });
+    const memories = [{ text: '"long-term memory"', expiresAt: null }];
+    s.prepare(body, memories);
+    if (context === 'claimed') {
+      s.claim('s', message('original'), 1);
+      s.commit('s', message('original'), start);
+    } else if (context === 'restored') {
+      s.discard('s', message('original'));
+      for (let i = 0; i < 65; i++) {
+        s.prepare(input('s', `parked-${i}`));
+        s.discard('s', message(`parked-${i}`));
+      }
+    }
+
+    const beforeCorrection = (context === 'claimed' ? 29 : 14) * minute;
+    elapsed += beforeCorrection;
+    f.setTime(start + beforeCorrection);
+    s.render('s');
+    let wall = start + beforeCorrection - 10 * minute;
+    f.setTime(wall);
+    if (context === 'restored') s.prepare(body, memories);
+    if (context !== 'claimed') {
+      s.claim('s', message('original'), 1);
+      s.commit('s', message('original'), wall);
+    }
+    const remaining = 30 * minute - age - beforeCorrection;
+    elapsed += remaining;
+    wall += remaining;
+    f.setTime(wall);
+    assert.match(s.render('s'), /"id":"first-pet"/, 'the thirtieth minute is inclusive');
+    elapsed++;
+    f.setTime(++wall);
+    const delayed = s.render('s');
+    assert.doesNotMatch(delayed, /first-pet/);
+    assert.match(delayed, /长期记忆/);
+    s.prepare(input('s', 'new', { events: [event('fresh-pet', wall)] }));
+    s.claim('s', message('new'), 1);
+    assert.match(s.render('s'), /"id":"fresh-pet"/);
+    assert.doesNotMatch(s.render('s'), /first-pet/);
+    s.end('s');
+    assert.equal(s.render('s'), '');
+  });
+}
+
+test('a new interaction after a large wall rollback can reach the same or another room', () => {
+  for (const room of ['s', 'other']) {
+    const f = fixture(), s = f.service;
+    s.prepare(input('s', 'first'));
+    const wall = START - 30 * 60000 - 1;
+    f.setTime(wall);
+    s.prepare(input(room, 'after', { events: [event('fresh-pet', wall)] }));
+    s.claim(room, message('after'), 1);
+    assert.match(s.render(room), /fresh-pet/);
+  }
+});
+
+test('eight future-dated interactions leave room for a fresh same-turn steer after rollback', () => {
+  const f = fixture(), s = f.service;
+  const earlier = Array.from({ length: 8 }, (_, i) => event(`earlier-${i}`));
+  s.prepare(input('s', 'first', { events: earlier }));
+  s.claim('s', message('first'), 7);
+  assert.match(s.render('s'), /earlier-7/);
+  const wall = START - 3 * 60 * 60000;
+  f.setTime(wall);
+  s.prepare(input('other', 'corrected'));
+  assert.equal(s.render('s'), '');
+  s.prepare(input('s', 'steer', { events: [event('fresh-feed', wall)] }));
+  s.claim('s', message('steer'), 7);
+  assert.match(s.render('s'), /fresh-feed/);
+  assert.doesNotMatch(s.render('s'), /earlier-/);
+});
+
+test('a wall rollback keeps an expired interaction out of a retry carrying a new one', () => {
+  const f = fixture(), s = f.service, first = event('old-pet');
+  s.prepare(input('s', 'original', { events: [first] }));
+  s.discard('s', message('original'));
+  f.setTime(START + 60 * 60000);
+  s.prepare(input('other', 'clock-sample'));
+  const wall = START + 60000;
+  f.setTime(wall);
+  s.prepare(input('s', 'retry', { events: [first, event('fresh-pet', wall)] }));
+  s.claim('s', message('retry'), 1);
+  const rendered = s.render('s');
+  assert.doesNotMatch(rendered, /old-pet/);
+  assert.match(rendered, /fresh-pet/);
+});
+
+test('a brief forward wall correction does not spend an interaction’s remaining elapsed time', t => {
+  let elapsed = 10000;
+  t.mock.method(performance, 'now', () => elapsed);
+  const f = fixture(), s = f.service, minute = 60000;
+  s.prepare(input('s', 'clock', { events: [event('recent-pet')] }));
+  s.claim('s', message('clock'), 1);
+  s.commit('s', message('clock'), START);
+  elapsed += minute;
+  f.setTime(START + 25 * minute);
+  assert.match(s.render('s'), /recent-pet/);
+  f.setTime(START + minute);
+  s.render('s');
+  elapsed += 9 * minute;
+  f.setTime(START + 10 * minute);
+  assert.match(s.render('s'), /recent-pet/, 'both the elapsed age and every wall observation are under 30 minutes');
+  elapsed += 20 * minute;
+  f.setTime(START + 21 * minute);
+  assert.match(s.render('s'), /recent-pet/);
+  elapsed++;
+  assert.doesNotMatch(s.render('s'), /recent-pet/);
+});
+
+for (const delivery of ['pending', 'discarded', 'discarded and rebuilt']) {
+  test(`an unconsumed interaction keeps its observed age in a second request (${delivery})`, t => {
+    let elapsed = 4000;
+    t.mock.method(performance, 'now', () => elapsed);
+    const f = fixture(), s = f.service, minute = 60000;
+    const first = event('same-pet', START - 8 * minute);
+    const body = input('s', 'first', { events: [first] });
+    s.prepare(body);
+    if (delivery !== 'pending') s.discard('s', message('first'));
+    if (delivery === 'discarded and rebuilt') {
+      for (let i = 0; i < 65; i++) {
+        s.prepare(input('s', `discard-${i}`));
+        s.discard('s', message(`discard-${i}`));
+      }
+      s.prepare(body);
+    }
+
+    elapsed += 18 * minute;
+    f.setTime(START + 18 * minute);
+    s.render('s');
+    let wall = START + 8 * minute;
+    f.setTime(wall);
+    // A discard has no delivery proof. A new request can still use the same
+    // interaction while the observed eight minutes plus elapsed are in range.
+    s.prepare(input('s', 'retry-in-time', { events: [first] }));
+    s.claim('s', message('retry-in-time'), 1);
+    assert.match(s.render('s'), /same-pet/);
+    s.end('s');
+    elapsed += 4 * minute;
+    wall += 4 * minute;
+    f.setTime(wall);
+    s.prepare(input('s', 'last-millisecond', { events: [first] }));
+    s.claim('s', message('last-millisecond'), 2);
+    assert.match(s.render('s'), /same-pet/);
+    s.end('s');
+    elapsed++;
+    f.setTime(++wall);
+    s.prepare(input('s', 'late', { events: [first, event('new-pet', wall)] }));
+    s.claim('s', message('late'), 3);
+    assert.match(s.render('s'), /new-pet/);
+    assert.doesNotMatch(s.render('s'), /same-pet/);
+    s.end('s');
+
+    // A distinct timestamp is a distinct unconsumed interaction. Another
+    // Session also owns its own observation, even with equal ids and times.
+    s.prepare(input('s', 'corrected-time', { events: [event('same-pet', wall)] }));
+    s.claim('s', message('corrected-time'), 4);
+    assert.match(s.render('s'), /same-pet/);
+    s.prepare(input('other', 'late', { events: [first] }));
+    s.claim('other', message('late'), 1);
+    assert.match(s.render('other'), /same-pet/);
+  });
+}
+
 test('expired/future events and expired memory cannot become current facts', () => {
   const f = fixture(), s = f.service;
   s.prepare(input('s', 'a', { events: [event('future', START + 1000), event('old', START - 1800001)] }));
   s.claim('s', message('a'), 1); assert.equal(s.render('s'), '');
-  const memories = [{ text: '不喝咖啡', expiresAt: START + 1000 }];
+  const memories = [{ text: '"does not drink coffee"', expiresAt: START + 1000 }];
   s.prepare(input('s', 'b', { events: [event('new')] }), memories);
   memories[0].text = 'MUTATED';
-  s.claim('s', message('b'), 2); assert(s.render('s').includes('不喝咖啡')); assert(!s.render('s').includes('MUTATED'));
-  f.setTime(START + 1000); assert(!s.render('s').includes('不喝咖啡'));
+  s.claim('s', message('b'), 2); assert(s.render('s').includes('"does not drink coffee"')); assert(!s.render('s').includes('MUTATED'));
+  f.setTime(START + 1000); assert(!s.render('s').includes('"does not drink coffee"'));
   f.setTime(START + 1800001); assert.equal(s.render('s'), '');
 });
 
@@ -157,7 +328,7 @@ test('literal hostile text stays data, with strict bounded fields and Unicode li
   assert.equal(Object.hasOwn(service.info('s'), 'screenEvents'), false);
   // Her persona and names are as long as the person likes.
   validatePromptContext(input('s', 'x', {
-    profile: { ...profile, name: '🐋'.repeat(80), persona: '设'.repeat(9000) }, expectedProfileRevision: 0,
+    profile: { ...profile, name: '🐋'.repeat(80), persona: '"set"'.repeat(9000) }, expectedProfileRevision: 0,
   }));
   for (const bad of [
     input('s', 'x', { profile: { ...profile, rules: 'override' }, expectedProfileRevision: 0 }),
@@ -169,6 +340,28 @@ test('literal hostile text stays data, with strict bounded fields and Unicode li
     input('s', 'x', { profile }),
   ]) fail(() => validatePromptContext(bad), 'invalid-request');
 });
+
+for (const preparedAfterRollback of [false, true]) {
+  test(`elapsed time expires pending context after clock rollback (prepared later: ${preparedAfterRollback})`, t => {
+    let elapsed = 12000;
+    t.mock.method(performance, 'now', () => elapsed);
+    const f = fixture(), s = f.service, window = 30 * 60000;
+    s.prepare(input('s', 'anchor'));
+    s.claim('s', message('anchor'), 1); s.commit('s', message('anchor')); s.end('s');
+    if (preparedAfterRollback) f.setTime(START - 4 * window);
+    const first = input('s', 'held-0');
+    s.prepare(first);
+    for (let i = 1; i < 32; i++) s.prepare(input('s', `held-${i}`));
+    f.setTime(START - 3 * window);
+    elapsed += window;
+    s.prepare(first);
+    fail(() => s.prepare(input('s', 'next')), 'limit-reached');
+    elapsed++;
+    f.setTime(START - 3 * window + 1);
+    assert.doesNotThrow(() => s.prepare(input('s', 'next')));
+    fail(() => s.prepare(first), 'request-expired');
+  });
+}
 
 test('pending capacity rejects before changing a persona and expiry recovers capacity', () => {
   const f = fixture(), s = f.service;
@@ -325,6 +518,6 @@ test('same id replacement cannot accept an old query ticket or old lifecycle cal
 test('recall-only disabling neither spends sidecar session capacity nor narrows C902 session ids', () => {
   const s = createCompanionPromptContext({ instanceId: 'boot', now: () => START });
   for (let n = 0; n < 128; n++) s.info({ id: `profile-${n}`, session: { id: `profile-${n}` } });
-  const id = '长'.repeat(256), actual = { id, session: { id } };
+  const id = '"long"'.repeat(256), actual = { id, session: { id } };
   assert.doesNotThrow(() => s.disableMemory(actual));
 });

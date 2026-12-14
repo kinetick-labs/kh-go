@@ -1,4 +1,4 @@
-// A stand-in for DSH + the dsh-go bridge, for unit tests of a plugin's host
+// A stand-in for KH Go + the dsh-go bridge, for unit tests of a plugin's host
 // half and for `check --load`. It runs your `apply(ctx)` against a fake
 // cordis context, records what you register through `ctx.dshGo`, and answers
 // like the bridge: the same manifest parse, the same `ready` / `no-handler` /
@@ -196,7 +196,9 @@ export function createTestHost(options = {}) {
         const set = listeners.get(name) ?? new Set()
         set.add(fn)
         listeners.set(name, set)
-        return () => set.delete(fn)
+        const dispose = () => set.delete(fn)
+        disposers.push(dispose)
+        return dispose
       },
       effect(fn) {
         const dispose = fn()

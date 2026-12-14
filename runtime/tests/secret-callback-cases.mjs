@@ -35,7 +35,7 @@ export function makeCases(z){
  const opaque=z.any();
  opaque.callback={producerPayload:source('OPAQUE_ANY')};
  add('opaque_any',z.transform(opaque,generated(source('OPAQUE_BOUNDARY'))).role('secret'),{token:value('OPAQUE')},[source('OPAQUE_ANY'),source('OPAQUE_BOUNDARY'),value('OPAQUE')],[],[[]]);
- const boundary=z.any().role('secret').description('Opaque boundary title').extra('i18n',{zh:'秘密槽'});
+ const boundary=z.any().role('secret').description('Opaque boundary title').extra('i18n',{zh:'Secret slot'});
  boundary.callback={producerPayload:source('BOUNDARY_ANY')};
  add('boundary_any',boundary,value('BOUNDARY_ANY'),[source('BOUNDARY_ANY'),value('BOUNDARY_ANY')],[],[[]]);
  add('dynamic',z.transform(z.string(),generated(source('DYNAMIC_VALUE_IN_SOURCE'))).role('secret'),value('DYNAMIC'),[source('DYNAMIC_VALUE_IN_SOURCE'),value('DYNAMIC')],[],[[]]);

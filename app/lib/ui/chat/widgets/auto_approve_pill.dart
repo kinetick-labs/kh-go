@@ -7,11 +7,11 @@ import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 import 'permission_pill.dart' show PermissionPillMetrics;
 
-/// 「自动允许中 ⓧ」:浮在输入条左上方的警示色小胶囊,和插件胶囊一样高
+/// "Auto-allowing ⓧ": a warning-colored small pill floating above the input bar's top-left, same height as plugin pills
 /// ([PermissionPillMetrics.height])。
 ///
-/// 自动允许意味着命令不再逐条询问,所以它必须一直看得见,而且一点就关。
-/// 两端都是图标(左 ✓✓、右 ⓧ),左右内边距相等。
+/// Auto-allow means commands are no longer asked one by one, so it must always be visible, and one tap turns it off.
+/// Icons on both ends (left ✓✓, right ⓧ), equal horizontal padding.
 class AutoApprovePill extends StatelessWidget {
   const AutoApprovePill({super.key, required this.onDisable});
 

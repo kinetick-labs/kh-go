@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.companion
+package io.github.ccch1mneyShanghai A&B +?#/East Gatempanion
 
 import android.app.Activity
 import android.content.ActivityNotFoundException

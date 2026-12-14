@@ -134,40 +134,40 @@ List<Map<String, Object?>> sampleLog() => [
   {
     'time': DateTime(2025, 10, 20, 14, 6).millisecondsSinceEpoch,
     'tool': 'tap',
-    'app': '高德地图',
-    'summary': '点「路线」',
+    'app': 'Amap',
+    'summary': 'Tap "Route" ',
     'decision': 'allowed',
   },
   {
     'time': DateTime(2025, 10, 20, 14, 5).millisecondsSinceEpoch,
     'tool': 'mcp__phone__type',
-    'app': '微信',
-    'summary': '给 张三 发送：“晚上见”',
+    'app': 'WeChat',
+    'summary': 'Send to Zhang San: "See you tonight"',
     'decision': 'confirmed',
   },
   {
     'time': DateTime(2025, 10, 20, 14, 2).millisecondsSinceEpoch,
     'tool': 'open',
-    'app': '支付宝',
-    'summary': '打开「支付宝」',
+    'app': 'Alipay',
+    'summary': 'Open "Alipay"',
     'decision': 'refused:deny-list',
   },
   {
     'time': DateTime(2025, 10, 20, 13, 58).millisecondsSinceEpoch,
     'tool': 'screen',
-    'app': '京东',
+    'app': 'JD',
     'summary': '',
     'decision': 'ok',
   },
 ];
 
 const sampleScreenText =
-    '屏幕 s7 · 京东 · 我的订单\n'
-    '[1] 按钮 返回\n'
-    '[2] 标签 全部 · 待付款 · 待收货\n'
-    '[3] 列表 订单\n'
-    '  [4] 文字 小米充电器 67W ¥89.00 已签收\n'
-    '  [5] 文字 抽纸 3 层 24 包 ¥39.90 运输中';
+    'Screen s7 · JD · My Orders\n'
+    '[1] button Back\n'
+    '[2] Tab All · Pending payment · Pending receipt\n'
+    '[3] list Orders\n'
+    '  [4] Text Xiaomi charger 67W ¥89.00 Delivered\n'
+    '  [5] Text facial tissues 3-ply 24 packs ¥39.90 In transit';
 
 class FakePhoneNative {
   FakePhoneNative({Map<String, Object?>? status, Map<String, Object?>? policies, List<Map<String, Object?>>? log})
@@ -202,8 +202,9 @@ class FakePhoneNative {
   /// Gate cleanup's asynchronous native response, without rerunning a probe.
   Future<bool> Function(String)? onAcknowledgeInterruption;
   Future<bool> Function()? onRetryInterruption;
+  Future<bool> Function(int)? onRetryCleanup;
 
-  /// The 悬浮条 settings as the native side keeps them.
+  /// The floating bar settings as the native side keeps them.
   Map<String, Object?> overlay = {'idleOpacity': 0.7, 'autoCollapse': false};
 
   /// Whether the phone has its own island (`systemIsland`): none by default.
@@ -277,8 +278,10 @@ class FakePhoneNative {
       case 'setEnabled':
         if (accept) status = {...status, 'enabled': args['enabled']};
         return accept;
-      case 'openAccessibilitySettings' || 'openAppDetails' || 'stopTask' || 'resumeTask' || 'retryTaskCleanup':
+      case 'openAccessibilitySettings' || 'openAppDetails' || 'stopTask' || 'resumeTask':
         return true;
+      case 'retryTaskCleanup':
+        return onRetryCleanup?.call(args['taskId'] as int) ?? true;
       case 'acknowledgeTaskInterruption':
         return onAcknowledgeInterruption?.call(args['batchToken'] as String) ?? false;
       case 'retryTaskInterruptionStorage':
@@ -381,6 +384,8 @@ class FakePhoneNative {
           'legacy': legacy.values.toList(), 'archived': archived.toList()};
       case 'skills.get':
         return result ?? skills[name] ?? {'error': 'changed', 'detail': 'Unknown skill.'};
+      case 'skills.previewImport':
+        return result ?? {'error': 'invalid', 'detail': 'No preview result configured.'};
       case 'skills.setLearn':
         learn = (result?['learn'] ?? args['on']) as bool;
         return {'learn': learn};
@@ -391,7 +396,7 @@ class FakePhoneNative {
         if (skills.remove(name) != null) archived.add(name!);
         legacy.remove(name);
         return {};
-      case 'skills.accept' || 'skills.save' || 'skills.setEnabled' || 'skills.restore':
+      case 'skills.importMarkdown' || 'skills.accept' || 'skills.save' || 'skills.setEnabled' || 'skills.restore':
         if (result == null) return {'error': 'changed', 'detail': 'No skill result configured.'};
         final savedName = result['name'] as String;
         skills[savedName] = result;
@@ -488,7 +493,7 @@ class FixedHosts extends HostsController {
     ssh: [
       SshHostConfig(
         id: 'lab',
-        name: '实验室服务器',
+        name: 'Lab server',
         host: 'lab.example.com',
         port: 22,
         user: 'root',

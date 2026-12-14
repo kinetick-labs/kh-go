@@ -8,8 +8,8 @@
   "iosNotificationSettingsFailed": "Couldn’t open system settings. Turn on notifications in Settings → KH Go → Notifications.",
   "iosVoiceSystemHint": "Use the system’s speech recognition",
   "iosVoiceAllowSystem": "Allow speech recognition in Settings",
-  "iosPluginsPermissionLocalThirdParty": "Runs with DSH's permissions: can read/write files, run commands, and read API keys outside the sandbox.\n\nThird-party; not reviewed by DSH.",
-  "iosPluginsPermissionLocalTrusted": "Runs with DSH's permissions: can read/write files, run commands, and read API keys outside the sandbox.\n\nOnly install plugins you trust.",
+  "iosPluginsPermissionLocalThirdParty": "Runs with KH Go's permissions: can read/write files, run commands, and read API keys outside the sandbox.\n\nThird-party; not reviewed by KH Go.",
+  "iosPluginsPermissionLocalTrusted": "Runs with KH Go's permissions: can read/write files, run commands, and read API keys outside the sandbox.\n\nOnly install plugins you trust.",
   "iosIconChanged": "Icon changed",
   "iosPhotosDenied": "Couldn’t save. Photos access is off.",
   "iosRelocationOriginUnavailable": "Found older chats, but their original location is missing. Your data is safe, though they can't resume yet.",
@@ -66,7 +66,13 @@
   "iosPhoneLinkDdi": "Developer disk image",
   "iosPhoneLinkDdiHint": "Needed for some features (~17 MB). Downloaded from the third-party DeveloperDiskImage mirror (not Apple), verified by fixed hash, then personalized for this iPhone by Apple.",
   "iosPhoneLinkDdiPrepare": "Prepare",
+  "iosPhoneLinkDdiMount": "Mount",
   "iosPhoneLinkDdiMounted": "Mounted",
+  "iosPhoneLinkDdiMountedHint": "Developer disk image is mounted on this iPhone.",
+  "iosPhoneLinkDdiCachedHint": "Image cached on this phone. Connect LocalDevVPN and tap Mount to personalize and mount.",
+  "iosPhoneLinkDdiDownloadOnly": "Download image cache first",
+  "iosPhoneLinkDdiDownloadOnlyHint": "Doesn't need LocalDevVPN. Download while GitHub is reachable, then switch to LocalDevVPN to mount.",
+  "iosPhoneLinkDdiDownload": "Download",
   "iosPhoneLinkWorking": "Working…",
   "iosPhoneLinkDownloading": "Downloading {done} of {total}",
   "iosPhoneLinkClear": "Clear the pairing record",
@@ -87,7 +93,7 @@
   "iosPhoneLinkErrorPairingRequired": "Import a pairing record first.",
   "iosPhoneLinkErrorTunnel": "Can't reach on-device services. Confirm LocalDevVPN is connected and Developer Mode is on, then check again.",
   "iosSpeechCallEndNoRecognizer": "No speech recognizer available: sign in to DeepSeek, add an API key, or set up another cloud recognizer.\n\nLocal voice model downloads aren't available on iOS yet.",
-  "iosSpeechCallEndNoRecognizerSignedIn": "This connection can't use your signed-in account for call audio (e.g., via DSH Remote).\n\nAdd a DeepSeek API key or another cloud recognizer (local voice models aren't available on iOS yet).",
+  "iosSpeechCallEndNoRecognizerSignedIn": "This connection can't use your signed-in account for call audio (e.g., via KH Go Remote).\n\nAdd a DeepSeek API key or another cloud recognizer (local voice models aren't available on iOS yet).",
   "iosPhoneLinkErrorPairingRejected": "The phone didn't accept this pairing record. Make a new one and import it.",
   "iosPhoneLinkErrorDdiNeeded": "The developer disk image needs preparing first.",
   "iosPhoneLinkErrorDdiDownload": "The download didn't work. Check the network and try again.",
@@ -119,5 +125,29 @@
   "iosPetPipErrorClosed": "Picture-in-picture was closed",
   "iosPetPipErrorOther": "Picture-in-picture stopped ({code})",
   "iosPetPipChoosePetHint": "Pick one in pet settings",
-  "iosPetPipReopen": "Get picture-in-picture ready again"
+  "iosPetPipReopen": "Get picture-in-picture ready again",
+  "@iosPhoneLinkDownloading": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@iosPhoneLinkErrorOther": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "@iosPetPipErrorOther": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

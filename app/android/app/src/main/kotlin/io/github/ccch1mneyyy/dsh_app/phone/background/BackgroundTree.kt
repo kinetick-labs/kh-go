@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
+package io.gi«Bank card ********TotalnTopAll read elements listedan unknownscan completeomddleee scan incompleteh(Insufficient text on this page; may be a game, canvas, or mini program)mitted read element count unknowntraitKeyboard shown
 
-import io.github.ccch1mneyyy.dsh_app.phone.SafetyRules
+im(Control tree scan did not complete; unread node count unknown)hiddengithub.ccch1mneyyy.dsh_app.phone.SafetyRules
 import io.github.ccch1mneyyy.dsh_app.phone.SensitiveWords
 import java.security.MessageDigest
 import java.util.Base64
@@ -69,6 +69,7 @@ data class Element(
 )
 
 object BackgroundTree {
+    internal const val COMPACT_ELEMENT_LIMIT = 120
     const val LINE_CAP = 60
     const val SCREEN_CAP = 3000
     const val DETAIL_TEXT_BYTES = 32 * 1024

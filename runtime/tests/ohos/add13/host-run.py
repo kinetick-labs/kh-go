@@ -100,7 +100,7 @@ try:
     assert not any(row['signal'] == 'SIGKILL' for row in actual['engineLifecycle']['requested'])
     if EXPECTATION == 'complete':
         assert actual['add13']['stdioInventory']['fiberPhase'] == 'active'
-        assert actual['add13']['stdioEcho']['result']['content'] == [{'type':'text','text':'真实 stdio MCP'}]
+        assert actual['add13']['stdioEcho']['result']['content'] == [{'type':'text','text':'real stdio MCP'}]
         assert actual['add13']['stdioProcessMarkers'] and all(row['worker'] for row in actual['add13']['stdioProcessMarkers'])
     report.update(status=actual['add13']['status'], endedUtc=utc(), engineLifecycle=actual['engineLifecycle'])
     save(OUT / 'report.json', report)

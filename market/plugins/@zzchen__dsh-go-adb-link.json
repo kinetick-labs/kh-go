@@ -1,0 +1,25 @@
+{
+  "name": "@zzchen/dsh-go-adb-link",
+  "version": "1.3.4",
+  "title": {
+    "zh": "ADB auto-link",
+    "en": "ADB auto-link"
+  },
+  "summary": {
+    "zh": "On the phone, enable classic TCP ADB (Stellar/Shizuku TCP or adb tcpip) before installation, or do a one-time pairing for Android 11+ wireless debugging; the plugin finds the port automatically and keeps the connection alive. The panel can pin the adbd port. When the AI uses adb, it states its purpose first; read-only queries can run directly, while system-level or write operations must be released by you tapping Allow once in the plugin panel. Red-line actions such as deleting data are always blocked.",
+    "en": "Requires classic TCP ADB on the phone (Stellar/Shizuku TCP or adb tcpip), or one-time pairing for Android 11+ wireless debugging. Finds the port and keeps it connected; the panel can pin adbd to a fixed port. The AI explains its purpose first; read-only queries run directly, while system-level or write commands need your one-time approval in the panel. Data-destroying commands are always blocked."
+  },
+  "category": "tools",
+  "tags": [
+    "android",
+    "dev"
+  ],
+  "keywords": [
+    "ADB",
+    "wireless debugging",
+    "Shizuku",
+    "device control"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/chen114514st/dsh-go-adb-link"
+}

@@ -152,7 +152,7 @@ void main() {
       expect(request.sessionId, startsWith('session-'));
       expect(request.callId, startsWith('call_'));
       expect(request.describe(), startsWith('Allow this operation'));
-      expect(request.describe('zh'), startsWith('允许本次操作'));
+      expect(request.describe('zh'), startsWith('Allow this operation'));
     });
 
     test('credentials and settings notifications', () {

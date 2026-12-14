@@ -1,6 +1,6 @@
 // Debug-only entry: real native overlay -> Dart actions -> loopback HTTP/mux.
 // No live engine, credentials, model downloads or paid requests. See
-// docs/testing/pet-actions-probe.md. Test fixtures are deliberately reused only
+// docs/testing/device-probes.md. Test fixtures are deliberately reused only
 // by this dev entry; neither production main nor the native plugin imports it.
 import 'dart:async';
 import 'dart:convert';
@@ -25,7 +25,7 @@ import '../state/hosts_state.dart';
 import '../state/notify_state.dart';
 import '../state/sessions_state.dart';
 import '../state/voice_state.dart';
-import '../ui/chat/voice/voice_bridge.dart';
+import '../voice/voice_bridge.dart';
 
 const probeHost = HostRef.ssh('pet-probe');
 const probeSession = 'probe-existing';
@@ -76,7 +76,11 @@ class _ProbeSessions extends SessionsController {
   @override
   Future<List<SessionSummary>> build() async => [session(probeSession, title: 'Pet probe')];
   @override
-  Future<String> create({bool autoApprove = true}) async => (await client.createSession(cwd: '/probe')).sessionId;
+  Future<String> create({
+    bool autoApprove = true,
+    String? agentPreset,
+    void Function(String?, String)? onPresetFallback,
+  }) async => (await client.createSession(cwd: '/probe', agentPreset: agentPreset)).sessionId;
 }
 
 /// Observes the real MethodChannel handler; never supplies a fake success.
@@ -374,7 +378,7 @@ class PetActionsProbe {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  AppLocale.use(AppLocale.zhCN);
+  AppLocale.use(AppLocale.en);
   final probe = await PetActionsProbe.start(
     controlPort: const int.fromEnvironment('PET_PROBE_PORT', defaultValue: 38080),
   );
@@ -382,7 +386,7 @@ Future<void> main() async {
     UncontrolledProviderScope(
       container: probe.container,
       child: MaterialApp(
-        locale: AppLocale.zhCN,
+        locale: AppLocale.en,
         localizationsDelegates: L10n.localizationsDelegates,
         supportedLocales: AppLocale.supported,
         home: Scaffold(
@@ -393,7 +397,7 @@ Future<void> main() async {
                 const PetOverlayBridge(),
                 const Padding(
                   padding: EdgeInsets.all(8),
-                  child: Text('原生浮窗动作 → 真实 Dart / HTTP / mux。语音固定回填 probe voice words；不会调用模型或自动发送。'),
+                  child: Text('Native floating-window actions → real Dart / HTTP / mux. Voice always fills in probe voice words; it does not call the model or send automatically.'),
                 ),
                 Wrap(
                   children: [

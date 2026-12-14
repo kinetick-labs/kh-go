@@ -1,0 +1,22 @@
+{
+  "name": "dsh-go-opencode-usage",
+  "version": "0.1.0",
+  "title": {
+    "zh": "Go usage quota",
+    "en": "Go usage"
+  },
+  "summary": {
+    "zh": "View OpenCode Go usage above the input box",
+    "en": "OpenCode Go usage in the composer strip"
+  },
+  "category": "usage",
+  "tags": [
+    "quota",
+    "android"
+  ],
+  "keywords": [
+    "OpenCode Go",
+    "subscription quota"
+  ],
+  "screenshots": []
+}

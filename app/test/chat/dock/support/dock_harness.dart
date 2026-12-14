@@ -1,4 +1,5 @@
 import 'package:dsh_app/state/chat_state.dart';
+import 'package:dsh_app/state/connection_state.dart';
 import 'package:dsh_app/state/goal_dock_state.dart';
 import 'package:dsh_app/ui/chat/composer.dart';
 import 'package:dsh_app/ui/chat/dock/chat_dock.dart';
@@ -19,25 +20,25 @@ import 'goal_fakes.dart';
 final dockNow = DateTime(2026, 10, 20, 15);
 
 const todosRunning = [
-  TodoItem('找到重复提交的原因', 'completed'),
-  TodoItem('给提交加锁', 'completed'),
-  TodoItem('补一个连点测试', 'completed'),
-  TodoItem('跑测试', 'in_progress'),
-  TodoItem('更新 README 的运行说明', 'pending'),
-  TodoItem('整理改动说明', 'pending'),
-  TodoItem('提交前再看一遍', 'pending'),
+  TodoItem('Find the cause of duplicate submissions', 'completed'),
+  TodoItem('Lock the commit', 'completed'),
+  TodoItem('Add a rapid-click test', 'completed'),
+  TodoItem('Run tests', 'in_progress'),
+  TodoItem('Update README run instructions', 'pending'),
+  TodoItem('Organize change notes', 'pending'),
+  TodoItem('Review again before submitting', 'pending'),
 ];
 
 const todosDone = [
-  TodoItem('找到重复提交的原因', 'completed'),
-  TodoItem('给提交加锁', 'completed'),
-  TodoItem('补一个连点测试', 'completed'),
+  TodoItem('Find the cause of duplicate submissions', 'completed'),
+  TodoItem('Lock the commit', 'completed'),
+  TodoItem('Add a rapid-click test', 'completed'),
 ];
 
 /// The strip of a running `flutter test`, as the chat shows it under the dock.
 RunActivity dockStrip() => RunActivity(
   kind: ActivityKind.tool,
-  title: '跑',
+  title: 'run',
   detail: 'flutter test test/auth',
   detailIsCode: true,
   since: dockNow.subtract(const Duration(seconds: 9)),
@@ -141,6 +142,8 @@ class DockHarness {
         overrides: [
           goalBackendProvider.overrideWithValue(backend),
           chatProvider.overrideWith2((id) => controllers[id] = FakeChatController(id, initial)),
+          // No Host: the dock's session panels (the timeline bar) stay empty.
+          activeConnectionProvider.overrideWithValue(const AsyncData<HostConnection?>(null)),
         ],
       ),
     );

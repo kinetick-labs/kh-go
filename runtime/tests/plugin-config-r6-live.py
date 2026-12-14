@@ -7,7 +7,7 @@ p.add_argument('--port',type=int,default=39307);p.add_argument('--mode',choices=
 prefix=a.prefix.resolve();a.out.mkdir(parents=True,exist_ok=True);run=pathlib.Path(tempfile.mkdtemp(prefix='run-',dir=a.out.resolve()));private=run/'private';private.mkdir();evidence=run/'evidence';evidence.mkdir()
 home=private/'home';profile=home/'profiles/web';(profile/'node_modules').mkdir(parents=True);workspace=private/'workspace';workspace.mkdir();agents=private/'agents';agents.mkdir()
 fixture=private/'fixture';fixture.mkdir();(fixture/'node_modules').symlink_to(prefix/'node_modules',target_is_directory=True);shutil.copyfile(here/'plugin-config-r6-fixture.mjs',fixture/'index.mjs')
-(fixture/'locale').mkdir();(fixture/'locale/en.json').write_text(json.dumps({'meta':{'title':'Local R6 fixture'}}));(fixture/'locale/zh.json').write_text(json.dumps({'meta':{'title':'本地 R6 夹具'}}))
+(fixture/'locale').mkdir();(fixture/'locale/en.json').write_text(json.dumps({'meta':{'title':'Local R6 fixture'}}));(fixture/'locale/zh.json').write_text(json.dumps({'meta':{'title':'Local R6 fixture'}}))
 (fixture/'package.json').write_text(json.dumps({'name':'wave10-r6-fixture','version':'1.0.0','type':'module','exports':{'.':'./index.mjs','./plain':'./index.mjs','./package.json':'./package.json','./locale/en.json':'./locale/en.json','./locale/zh.json':'./locale/zh.json'}}))
 observer=private/'observer';observer.mkdir();(observer/'node_modules').symlink_to(prefix/'node_modules',target_is_directory=True);shutil.copyfile(here/'plugin-config-r6-observer.mjs',observer/'index.mjs')
 media=private/'dsh-media';shutil.copytree(a.media.resolve(),media,ignore=shutil.ignore_patterns('node_modules','test'));(media/'node_modules').mkdir();(media/'node_modules/@deepseek-ai').symlink_to(prefix/'node_modules/@deepseek-ai',target_is_directory=True);(media/'node_modules/image-size').symlink_to(a.image_size.resolve(),target_is_directory=True)
@@ -72,7 +72,7 @@ def first(op,stage):
  # Add the known retired name only after normal startup. GET must not perform legacy manifest cleanup.
  data=json.loads(manifest.read_text());data['dsh']['profile']['bundles'].append('@deepseek-ai/dsh-experimental-schedule-bundle');manifest.write_text(json.dumps(data));before=snapshot('before-read-only-probes')
  status,catalog,_=request(op,stage,route);assert status==200;entries={x['entryId']:x for x in catalog['entries']}
- assert entries['normal']['label']=={'en':'Local R6 fixture','zh':'本地 R6 夹具'},entries['normal']['label'];assert entries['fallback-label']['label']=='fallback-label'
+ assert entries['normal']['label']=={'en':'Local R6 fixture','zh':'Local R6 fixture'},entries['normal']['label'];assert entries['fallback-label']['label']=='fallback-label'
  assert entries['normal']['writable'] and entries['flag-only']['writable']
  view=get(op,stage);facts={'.'.join(x['path']):x['configured'] for x in view['secrets']}
  expected={'explicit':True,'absent':False,'nil':False,'empty':False,'bool':True,'zero':True,'equal':True,'parent.secret':False,'emptyRef.secret':False,'multiple.first':False,'multiple.second':False,'composite.right':False,'rows.0.secret':False,'boundary':False,'structEmpty':False,'structArray':False,'structUnknown':False,'structNonempty':False}

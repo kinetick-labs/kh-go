@@ -1,0 +1,25 @@
+{
+  "name": "@taxueseek/argo-dsh",
+  "version": "2.25.0",
+  "title": {
+    "zh": "Argo Search",
+    "en": "Argo Search"
+  },
+  "summary": {
+    "zh": "Argo unified search, web scraping, and deep evidence verification plugin, with built-in settings UI and MCP tool mounting",
+    "en": "Unified search, web scraping, and evidence verification plugin with built-in settings UI and MCP tools"
+  },
+  "category": "search",
+  "tags": [
+    "web-search",
+    "mcp",
+    "research"
+  ],
+  "keywords": [
+    "Argo",
+    "web scraping",
+    "evidence verification"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/taxueseek/argo"
+}

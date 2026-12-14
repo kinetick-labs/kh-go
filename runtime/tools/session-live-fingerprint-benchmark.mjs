@@ -16,7 +16,7 @@ for (const [count, events] of [[1, 1], [1, 1000], [20, 100], [100, 100]]) {
     for (let i = 0; i < count; i++) {
       const session = ctx.sessions.create(`ordinary-${i}`, { meta: { cwd: '/own-workspace' } });
       for (let j = 0; j < events; j++) session.append('user/message', createUserMessage({
-        content: [{ type: 'text', text: `needle ordinary 中文😀 ${j}` }],
+        content: [{ type: 'text', text: `needle ordinary Chinese😀 ${j}` }],
         source: { kind: 'user', rpcId: `prompt-${i}-${j}` },
       }), { surfaceOp: 'append' });
     }

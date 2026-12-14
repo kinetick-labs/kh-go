@@ -7,31 +7,36 @@ import { tmpdir } from 'node:os';
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
 const cases = [
-  ['BOM replacement', '\uFEFFalpha\n中文\n', {command:'str_replace',old_str:'alpha',new_str:'beta'}, '\uFEFFbeta\n中文\n'],
-  ['BOM insertion', '\uFEFFalpha\n中文\n', {command:'insert',insert_line:1,new_str:'beta'}, '\uFEFFalpha\nbeta\n中文\n'],
-  ['plain replacement', 'alpha\n中文\n', {command:'str_replace',old_str:'alpha',new_str:'beta'}, 'beta\n中文\n'],
-  ['plain insertion', 'alpha\n中文\n', {command:'insert',insert_line:1,new_str:'beta'}, 'alpha\nbeta\n中文\n'],
+  ['BOM replacement', '\uFEFFalpha\nChinese\n', {command:'str_replace',old_str:'alpha',new_str:'beta'}, '\uFEFFbeta\nChinese\n'],
+  ['BOM insertion', '\uFEFFalpha\nChinese\n', {command:'insert',insert_line:1,new_str:'beta'}, '\uFEFFalpha\nbeta\nChinese\n'],
+  ['plain replacement', 'alpha\nChinese\n', {command:'str_replace',old_str:'alpha',new_str:'beta'}, 'beta\nChinese\n'],
+  ['plain insertion', 'alpha\nChinese\n', {command:'insert',insert_line:1,new_str:'beta'}, 'alpha\nbeta\nChinese\n'],
   ['double BOM replacement', '\uFEFF\uFEFFalpha\n', {command:'str_replace',old_str:'alpha',new_str:'beta'}, '\uFEFF\uFEFFbeta\n'],
   ['double BOM insertion', '\uFEFF\uFEFFalpha\n', {command:'insert',insert_line:1,new_str:'beta'}, '\uFEFF\uFEFFalpha\nbeta\n'],
   ['explicit FEFF replacement remains content', '\uFEFFalpha\n', {command:'str_replace',old_str:'alpha',new_str:'\uFEFFbeta'}, '\uFEFF\uFEFFbeta\n'],
   ['explicit FEFF insertion without original BOM', 'alpha\n', {command:'insert',insert_line:0,new_str:'\uFEFFbeta'}, '\uFEFFbeta\nalpha\n'],
-  ['CRLF is not an LF-only verbatim match', '\uFEFFalpha\r\n中文\r\n', {command:'str_replace',old_str:'alpha\n中文',new_str:'beta'}, '\uFEFFalpha\r\n中文\r\n', true],
+  ['CRLF is not an LF-only verbatim match', '\uFEFFalpha\r\nChinese\r\n', {command:'str_replace',old_str:'alpha\nChinese',new_str:'beta'}, '\uFEFFalpha\r\nChinese\r\n', true],
 ];
 for (const [name, before, args, expected, failure = false] of cases) {
   test(name, {skip: !prefix}, async () => {
     const require = createRequire(join(resolve(prefix), 'package.json'));
     const load = name => import(pathToFileURL(require.resolve('@deepseek-ai/' + name)));
     const [{Context}, {SystemPrompt}, {ToolRuntime}, {LocalFileSystem}, editor, native] =
-      await Promise.all(['cordis','dsh-system-prompt','dsh-tools','dsh-fs-local','dsh-tool-str-replace-editor','dsh-tool-executor-native'].map(load));
+      await Promise.all(['cordis','dsh-system-prompt','dsh-tools','dsh-fs-local','dsh-tool-str-replace-editor','dsh-tool-registry-native'].map(load));
+    const [{PersistedSessionDataService}, {SessionProjectionRegistry}] = await Promise.all([
+      'dsh-session-data-persisted', 'dsh-session-projection',
+    ].map(load));
     const root = await mkdtemp(join(tmpdir(), 'own-editor-bom-'));
     const path = join(root, 'ordinary.txt');
     const ctx = new Context();
     try {
-      await ctx.plugin(SystemPrompt, {});
-      await ctx.plugin(ToolRuntime, {});
-      await ctx.plugin(native);
-      await ctx.plugin(LocalFileSystem, {cwd: root});
-      await ctx.plugin(editor, {});
+      await ctx.plugin(PersistedSessionDataService).await();
+      await ctx.plugin(SessionProjectionRegistry).await();
+      await ctx.plugin(SystemPrompt, {}).await();
+      await ctx.plugin(ToolRuntime, {}).await();
+      await ctx.plugin(native).await();
+      await ctx.plugin(LocalFileSystem, {cwd: root}).await();
+      await ctx.plugin(editor, {}).await();
       await writeFile(path, before, 'utf8');
       const batch = await ctx.tools.execute({
         calls: [{id:'ordinary-edit',name:'str_replace_editor',arguments:JSON.stringify({...args,path})}],

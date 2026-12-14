@@ -20,6 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/l10n.dart';
 import 'hosts_state.dart';
+import 'new_chat_modes.dart' show presetInsteadOfMissing;
 import 'read_list_cache.dart';
 import 'read_list_identity.dart';
 
@@ -254,7 +255,7 @@ class WorkspacePrefs {
 
   final bool loaded;
 
-  /// The workspace the drawer shows; null is 全部对话.
+  /// The workspace the drawer shows; null is All conversations.
   final String? selected;
 
   /// Pinned workspace ids, most recently pinned first.
@@ -422,15 +423,12 @@ final workspacePrefsProvider = NotifierProvider<WorkspacePrefsController, Worksp
 // ── Derived views ────────────────────────────────────────────────────────────
 
 /// The workspace the drawer shows and new conversations start in; null for
-/// 全部对话 (or while the selection isn't on the host's list).
+/// All conversations (or while the selection isn't on the host's list).
 final selectedWorkspaceProvider = Provider<Workspace?>((ref) {
   final selected = ref.watch(workspacePrefsProvider.select((p) => p.selected));
   if (selected == null) return null;
   return ref.watch(workspacesProvider).byId(selected);
 });
-
-/// Id of [selectedWorkspaceProvider], for `session/create`.
-final selectedWorkspaceIdProvider = Provider<String?>((ref) => ref.watch(selectedWorkspaceProvider)?.workspaceId);
 
 /// Whether the drawer should wait before listing: a workspace is selected but
 /// the host's registry hasn't arrived yet (avoids flashing every conversation).
@@ -443,7 +441,7 @@ final workspaceFilterPendingProvider = Provider<bool>((ref) {
 
 enum WorkspaceSectionKind { pinned, group, rest }
 
-/// One block of the workspace list: 置顶, a group, or the rest.
+/// One block of the workspace list: pinned, a group, or the rest.
 class WorkspaceSection {
   const WorkspaceSection(this.kind, this.title, this.items);
 
@@ -548,22 +546,54 @@ Future<String?> workspaceForNewSession(Ref ref) async {
   return registry.ready ? registry.byId(selected)?.workspaceId : selected;
 }
 
+/// Called when a new conversation could not start in the preset it asked for
+/// ([missing]; null: the Host has no default) and started in [used] instead.
+typedef PresetFallback = void Function(String? missing, String used);
+
 /// Creates a conversation in [workspaceId] when one is selected, else in
-/// [cwd] (null lets the host pick). Falls back to [cwd] if the workspace was
-/// removed in the meantime.
+/// [cwd] (null lets the host pick), under [agentPreset] (null: the Host's
+/// default). Falls back to [cwd] if the workspace was removed in the
+/// meantime. A preset the Host no longer has — its default too, when the
+/// plugin that declared it did not load (#3685) — would fail every new
+/// conversation: it starts in the preset the Host still offers instead, and
+/// [onPresetFallback] hears which.
 Future<SessionCreated> createSessionInWorkspace(
   DshClient client,
   String? workspaceId, {
   String? cwd,
+  String? agentPreset,
   void Function()? checkCurrent,
+  PresetFallback? onPresetFallback,
 }) async {
-  checkCurrent?.call();
-  if (workspaceId == null) return client.createSession(cwd: cwd);
   try {
-    return await client.createSession(workspaceId: workspaceId);
+    return await _createSessionIn(client, workspaceId, cwd, agentPreset, checkCurrent);
+  } on DshRemoteException catch (e) {
+    if (e.code != 'agent-preset/not-found' && e.code != 'agent-preset/no-default') rethrow;
+    checkCurrent?.call();
+    final named = e.details['agentPreset'];
+    final missing = e.code == 'agent-preset/no-default' ? null : (named is String ? named : agentPreset);
+    final instead = presetInsteadOfMissing(await client.listAgentPresets());
+    if (instead == null || instead.id == missing) rethrow;
+    final created = await _createSessionIn(client, workspaceId, cwd, instead.id, checkCurrent);
+    onPresetFallback?.call(missing, instead.id);
+    return created;
+  }
+}
+
+Future<SessionCreated> _createSessionIn(
+  DshClient client,
+  String? workspaceId,
+  String? cwd,
+  String? agentPreset,
+  void Function()? checkCurrent,
+) async {
+  checkCurrent?.call();
+  if (workspaceId == null) return client.createSession(cwd: cwd, agentPreset: agentPreset);
+  try {
+    return await client.createSession(workspaceId: workspaceId, agentPreset: agentPreset);
   } on DshRemoteException catch (e) {
     if (e.code != WorkspaceErrors.notFound) rethrow;
     checkCurrent?.call();
-    return client.createSession(cwd: cwd);
+    return client.createSession(cwd: cwd, agentPreset: agentPreset);
   }
 }

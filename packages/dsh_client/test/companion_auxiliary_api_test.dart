@@ -470,7 +470,7 @@ void main() {
     final cap = (await client.readCompanionAuxiliaryCapability(_session))!;
     const system = '看🌏 "hi"\n\\';
     final messages = [
-      <String, Object?>{'role': 'user', 'content': '茶🍵'},
+      <String, Object?>{'role': 'user', 'content': 'Tea🍵'},
     ];
     final tools = [
       {
@@ -758,16 +758,16 @@ void main() {
     host.capability = _capability(generic: true);
     final cap = (await client.readCompanionAuxiliaryCapability(_session))!;
     final probe = _Probe();
-    const proposal = '{"action":"line","text":"周四的修琴，今天想聊聊吗？"}';
+    const proposal = '{”action”:”line”,”text”:”Thursday’s instrument repair — do you want to talk about it today?”}';
     final input = jsonEncode({
-      'card': {'text': '我周四去修琴'},
-      'persona': '说话自然、简短。',
+      'card': {'text': 'I’m getting my instrument repaired on Thursday'},
+      'persona': 'Speak naturally and briefly.',
       'invitation': {
         'message_id': 'invite-1',
         'source_rev': 1,
         'said_at_utc': '2026-11-16T04:00:00Z',
         'offset_minutes': 480,
-        'quote': '我周四去修琴，周五可以问我修琴的进展',
+        'quote': 'I’m getting my instrument repaired on Thursday, you can ask me about the progress on Friday',
       },
       'support': <Object?>[],
       'now_utc': '2026-11-20T01:00:00Z',
@@ -1010,6 +1010,58 @@ void main() {
     expect(host.paths, hasLength(2));
   });
 
+  for (final (name, contentType, body) in [
+    ('truncated-object', ContentType.json, '{'),
+    (
+      'truncated-preflight',
+      ContentType.json,
+      '{"error":{"code":"companion/auxiliary-busy"},"dispatched":false',
+    ),
+    ('oversized-html', ContentType.html, '<html>${'x' * 16384}</html>'),
+  ]) {
+    test('HTTP 429 keeps status for $name error metadata without dispatch proof', () async {
+      final cap = (await client.readCompanionAuxiliaryCapability(_session))!;
+      final probe = _Probe();
+      final methods = <String>[];
+      http.onOpen = methods.add;
+      host.answer = (request) async {
+        request.response
+          ..statusCode = 429
+          ..headers.contentType = contentType
+          ..write(body);
+        // The error body is deliberate; the server closes the response normally.
+        await request.response.close();
+      };
+      await expectLater(
+        _call(client, cap, probe, kind: 'followup'),
+        throwsA(
+          isA<CompanionAuxiliaryFailure>()
+              .having((e) => e.httpStatus, 'status', 429)
+              .having((e) => e.code, 'code', 'http-error')
+              .having((e) => e.terminal, 'terminal', 'http_error')
+              .having((e) => e.notSent, 'notSent', false),
+        ),
+      );
+      expect(methods, ['POST']);
+      expect(host.paths, hasLength(2));
+      expect(probe.events, ['uncertain', 'usage']);
+      expect(probe.usage, hasLength(1));
+      final usage = probe.usage.single;
+      expect(usage['complete'], isFalse);
+      expect(usage['proxy_finish_observed'], isFalse);
+      for (final field in [
+        'http_status',
+        'host_dispatch_at_ms',
+        'input_uncached',
+        'input_cache_read',
+        'input_cache_write',
+        'output_tokens',
+      ]) {
+        expect(usage[field], isNull, reason: field);
+      }
+    });
+  }
+
   test('an unclaimed bare auxiliary code cannot establish Host preflight proof', () async {
     final cap = (await client.readCompanionAuxiliaryCapability(_session))!;
     final probe = _Probe();
@@ -1210,7 +1262,7 @@ void main() {
         [
           _accepted(host.capability),
           _dispatch(),
-          {'type': 'text', 'requestId': _request, 'text': '记忆🙂'},
+          {'type': 'text', 'requestId': _request, 'text': 'Memory🙂'},
           _finish(host.capability),
         ].map((frame) => '${jsonEncode(frame)}\n').join(),
       );
@@ -1221,7 +1273,7 @@ void main() {
       await request.response.close();
     };
     final result = await _call(client, cap, probe);
-    expect(result.text, '记忆🙂');
+    expect(result.text, 'Memory🙂');
     expect(probe.events, ['uncertain', 'sent', 'usage']);
   });
 

@@ -100,7 +100,7 @@ void main() {
     expect(installed().listSync(recursive: true).where((f) => f.path.endsWith('.dsh-go-tmp')), isEmpty);
   });
 
-  test('no DSH home yet: nothing is created', () async {
+  test('no KH Go home yet: nothing is created', () async {
     root.deleteSync(recursive: true);
     root = tempRootfs(withHome: false);
     expect(await installUiSkill(root, guide), UiSkillInstallResult.noHome);
@@ -141,16 +141,16 @@ void main() {
       expect(harmony.files.keys.toSet(), guide.files.keys.toSet());
       expect(harmony.writeOrder.last.key, 'SKILL.md');
       expect(isManagedUiSkill(harmony.skillMd), isTrue);
-      expect(harmony.files['zh/04-phone-control.md'], startsWith('# 系统操作'));
+      expect(harmony.files['zh/04-phone-control.md'], startsWith('# System operations'));
       expect(harmony.files['en/04-phone-control.md'], startsWith('# System actions'));
-      expect(harmony.files['zh/09-appearance.md'], isNot(contains('跟随壁纸')));
+      expect(harmony.files['zh/09-appearance.md'], isNot(contains('Follow wallpaper')));
       expect(harmony.files['en/09-appearance.md'], isNot(contains('Use wallpaper colors')));
       expect(harmony.skillMd, contains('dshgo://open/system-actions'));
       expect(harmony.skillMd, isNot(contains('dshgo://open/phone')));
       // A page HarmonyOS says nothing different about is the one page both read.
       expect(harmony.files['zh/02-models.md'], guide.files['zh/02-models.md']);
 
-      expect(guide.files['zh/04-phone-control.md'], startsWith('# 手机操控'));
+      expect(guide.files['zh/04-phone-control.md'], startsWith('# Phone control'));
       for (final MapEntry(key: path, value: text) in guide.files.entries) {
         expect(text, File('$appDir/../docs/guide/$path').readAsStringSync(), reason: path);
       }
@@ -164,7 +164,7 @@ void main() {
       expect(ohos.files, android.files);
     });
 
-    test('every page link opens a page there, so none hits 「鸿蒙不支持」', () {
+    test('every page link opens a page there, so none hits "HarmonyOS not supported"', () {
       var checked = 0;
       for (final MapEntry(key: path, value: text) in harmony.files.entries) {
         for (final match in pageLink.allMatches(text)) {
@@ -180,7 +180,7 @@ void main() {
     for (final lang in ['zh', 'en']) {
       test('no $lang page names a row only Android has as if it were on screen', () {
         final l10n = lookupL10n(Locale(lang));
-        // 系统操作 has a row called this too.
+        // System operations has a row called this too.
         final shared = {l10n.systemActionsConfirmTitle};
         final absent = {
           for (final spot in SettingsIndex.spots)

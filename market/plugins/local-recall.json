@@ -1,0 +1,25 @@
+{
+  "name": "local-recall",
+  "version": "0.1.1",
+  "title": {
+    "zh": "Cross-chat recall",
+    "en": "Cross-chat recall"
+  },
+  "summary": {
+    "zh": "Find questions and conclusions from other conversations by keyword; when the user mentions \"earlier things\", the model checks past conversations first, then goes online",
+    "en": "Search your other conversations for past Q&A; the model checks history first, then the web"
+  },
+  "category": "memory",
+  "tags": [
+    "long-memory",
+    "context",
+    "android"
+  ],
+  "keywords": [
+    "cross-chat recall",
+    "history search",
+    "recall"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/polear234/dsh-local-recall"
+}

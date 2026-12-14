@@ -17,7 +17,7 @@ test('unchanged device Git stderr identifies reported TLS interruption, retainin
   assert.equal(createHash('sha256').update(tls).digest('hex'), '972e8f182b0dfaef685ad478937dec8b7839bf48b3400178526b1b5b28c47930');
   const input = failed(tls), before = JSON.stringify(input), result = deriveLinuxJobDiagnostic(input);
   assert.equal(result.category, 'tls-interrupted'); assert.equal(result.evidence, 'stderr');
-  assert.match(result.message, /输出提示 TLS 连接被中途断开/); assert.match(result.message, /无法判断断开方/);
+  assert.match(result.message, /output indicates TLS connection was interrupted midway/); assert.match(result.message, /cannot determine which side disconnected/);
   assert.equal(JSON.stringify(input), before); assert.equal(Object.isFrozen(result), true);
 });
 

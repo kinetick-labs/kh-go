@@ -1,7 +1,7 @@
 // The plugin configuration controller over the in-memory Host interface:
-// live fields at once, the rest held until 保存 and applied with a reload,
+// live fields at once, the rest held until Save and applied with a reload,
 // progress, a failed reload retried, put back or dropped, write-only secrets,
-// conflicts, and 全部恢复默认. Then the live-only adapter over DSH 0.2.1's
+// conflicts, and Restore all defaults. Then the live-only adapter over KH Go 0.2.1's
 // settings/describe and settings/mutate.
 
 import 'dart:async';
@@ -64,7 +64,7 @@ void main() {
     ]);
   });
 
-  test('保存 applies the held edits together with a reload, step by step', () async {
+  test('Save applies the held edits together with a reload, step by step', () async {
     final api = sampleConfigApi()..gate = Completer<void>();
     final c = await configContainer(api);
     final controller = c.read(pluginConfigProvider.notifier);
@@ -91,7 +91,7 @@ void main() {
     expect(state.settingsFor('speech-to-text-sensevoice').valueOf(voice(['threads'])), 4);
   });
 
-  test('a failed reload the Host undid keeps the edits for 重试', () async {
+  test('a failed reload the Host undid keeps the edits for Retry', () async {
     final api = sampleConfigApi()..failNextReload = 'model missing';
     final c = await configContainer(api);
     final controller = c.read(pluginConfigProvider.notifier);
@@ -104,14 +104,14 @@ void main() {
     expect(failure.rolledBack, isTrue);
     expect(failure.settled, isTrue);
     expect(api.entries['speech-to-text-sensevoice']!.user, isEmpty, reason: 'the Host put the old values back');
-    expect(state.draftOf('speech-to-text-sensevoice'), hasLength(1), reason: 'the edit waits for 重试');
+    expect(state.draftOf('speech-to-text-sensevoice'), hasLength(1), reason: 'the edit waits for retry');
     expect(await controller.retry('speech-to-text-sensevoice'), isTrue);
     state = c.read(pluginConfigProvider).value!;
     expect(state.hasDraft('speech-to-text-sensevoice'), isFalse);
     expect(api.entries['speech-to-text-sensevoice']!.user, {'precision': 'fp32'});
   });
 
-  test('a failed reload the Host could not undo is put back by 恢复原设置', () async {
+  test('a failed reload the Host could not undo is put back by Restore original settings', () async {
     final api = sampleConfigApi()
       ..failNextReload = 'crashed'
       ..undoFails = true;
@@ -134,7 +134,7 @@ void main() {
     expect(state.jobOf('speech-to-text-sensevoice')?.failure, isNull);
   });
 
-  test('放弃 drops the held edits; a refused save keeps them with the reason', () async {
+  test('Discard drops the held edits; a refused save keeps them with the reason', () async {
     final api = sampleConfigApi()..rejectNext = 'expected number <= 1 but got 3';
     final c = await configContainer(api);
     final controller = c.read(pluginConfigProvider.notifier);
@@ -186,7 +186,7 @@ void main() {
     expect(api.entries['speech-to-text-sensevoice']!.user, {'threads': 6, 'precision': 'fp32'});
   });
 
-  test('全部恢复默认: live fields at once, the rest held; keys stay', () async {
+  test('Restore all defaults: live fields at once, the rest held; keys stay', () async {
     final api = sampleConfigApi();
     api.entries['translator']!
       ..user = {'provider': 'google', 'timeoutMs': 5000}
@@ -200,7 +200,7 @@ void main() {
     expect(api.entries['translator']!.secrets, {'apiKey': 'sk'});
   });
 
-  test('DSH 0.2.1: the engine settings serve live fields only, written through settings/mutate', () async {
+  test('KH Go 0.2.1: the engine settings serve live fields only, written through settings/mutate', () async {
     // Thinking translation switched on: its rows are a plugin's.
     final host = FakeSettingsHost()..bundles = bridgeBundles();
     final c = ProviderContainer(overrides: engineOverrides(DshClient.withCarrier(host)));
@@ -212,7 +212,7 @@ void main() {
     await pumpEventQueue();
     final state = c.read(pluginConfigProvider).value!;
     expect(state.complete, isFalse);
-    expect(state['agent-loop'], isNull, reason: 'DSH\'s own, served with live fields too');
+    expect(state['agent-loop'], isNull, reason: 'KH Go\'s own, served with live fields too');
     final form = state['cot-translation']!;
     expect(form.allLive, isTrue);
     expect(form.isLive(['anything']), isTrue);

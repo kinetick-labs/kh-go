@@ -151,7 +151,7 @@ try {
   } else {
     await plugin;
     const tool = ctx.tools.get('mcp__pending1257__echo'); assert(tool);
-    for (const text of ['first before EOF', '第二次仍在同一进程']) {
+    for (const text of ['first before EOF', 'Second time still in the same process']) {
       const result = await tool.execute({ text }, { signal: new AbortController().signal });
       assert.deepEqual(result, { content: [{ type: 'text', text }] });
       assert.equal(children.at(-1).child._closed, false);

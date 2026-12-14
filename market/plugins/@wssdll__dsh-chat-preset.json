@@ -1,0 +1,27 @@
+{
+  "name": "@wssdll/dsh-chat-preset",
+  "version": "1.3.5",
+  "title": {
+    "zh": "Chat Mode",
+    "en": "Chat Mode"
+  },
+  "summary": {
+    "zh": "A chat-only preset for KH Go. Cuts tools from dozens to three and the tool schema from about 9458 to 376 tokens, retaining web search, page reading and attachment reading, with a Chinese reasoning chain and a web-chat feel as close as possible.",
+    "en": "A chat-only preset for KH Go. Cuts tools from dozens to three and the tool schema from about 9458 to 376 tokens, keeping web search, page fetch and attachment reading, with a Chinese reasoning chain and a chat-like feel."
+  },
+  "category": "productivity",
+  "tags": [
+    "preset",
+    "context"
+  ],
+  "keywords": [
+    "Chat Mode",
+    "Preset",
+    "Token-saving"
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/wssdll/dsh-chat-preset/main/screenshot-1.png",
+    "https://raw.githubusercontent.com/wssdll/dsh-chat-preset/main/screenshot-2.png"
+  ],
+  "homepage": "https://github.com/wssdll/dsh-chat-preset"
+}

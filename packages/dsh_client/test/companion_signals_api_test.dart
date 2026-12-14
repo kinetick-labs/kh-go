@@ -133,7 +133,7 @@ void main() {
   });
   test('event ID matches independent SHA256 JSON tuple vectors', () {
     expect(companionRunEventId('s-a', 'call-a', 4), '1Nkrc5fNYeUTTM3EcLZu5UejjHgxV2wvVVa_fuu8u-M');
-    expect(companionRunEventId('会话🐱', '调用🐈', 4), 'dZpCecXPIcz0IaFh3B6KpgQdp1UmQcFMR9hN74PSSps');
+    expect(companionRunEventId('Session🐱', 'Call🐈', 4), 'dZpCecXPIcz0IaFh3B6KpgQdp1UmQcFMR9hN74PSSps');
   });
   test('run before ready is a protocol error', () async {
     host.sendReady = false;
@@ -311,22 +311,35 @@ void main() {
     }
   });
   test('queued mux receipt retains old actual generation after reconnect', () async {
-    final events = <MuxEventReceipt>[];
-    final sub = client.mux.hostEventReceipts.listen(events.add);
-    sub.pause();
+    final generation = client.mux.generation!;
+    final target = client.mux.hostEventReceipts.where((receipt) {
+      final event = receipt.event;
+      return event is SessionStatusEvent && event.sessionId == 's' && !event.running;
+    });
+    final delivered = Completer<MuxEventReceipt>();
+    final sub = target.take(1).listen(delivered.complete)..pause();
+    addTearDown(sub.cancel);
+    // An unpaused listener confirms arrival on the old socket before reconnect.
+    final received = target.first;
+    host.event({
+      'type': 'emit',
+      'event': 'api-session/status',
+      'args': ['other', false],
+    });
     host.event({
       'type': 'emit',
       'event': 'api-session/status',
       'args': ['s', false],
     });
-    await Future<void>.delayed(const Duration(milliseconds: 5));
+    expect((await received).provenance.generation, same(generation));
+    expect(delivered.isCompleted, isFalse);
     client.mux.reconnect();
-    await client.mux.ready();
+    expect(await client.mux.ready(), isNot(same(generation)));
     sub.resume();
-    await Future<void>.delayed(const Duration(milliseconds: 5));
-    final old = events.firstWhere((r) => r.event is SessionStatusEvent);
+    final old = await delivered.future;
+    expect((old.event as SessionStatusEvent).sessionId, 's');
+    expect(old.provenance.generation, same(generation));
     expect(old.provenance.current, isFalse);
-    await sub.cancel();
   });
   test('local request resolution publishes clear with real provenance', () async {
     final next = client.mux.hostEventReceipts.firstWhere((r) => r.event is HostRequestCancelledEvent);

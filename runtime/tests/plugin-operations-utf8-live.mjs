@@ -44,6 +44,6 @@ socket.on('data',()=>{if(index===chunks.length){socket.end();return;}const [fd,b
   assert.equal(result.truncated, false);
   assert.deepEqual(await readFile(result.logPath), Buffer.from(chunks.flatMap(([, bytes]) => bytes)), 'raw log bytes remain exact');
   assert.equal(await readFile(join(dir, 'package.json'), 'utf8'), manifest);
-  assert.equal(streamed.stderr, '中', 'stderr has its own decoder');
+  assert.equal(streamed.stderr, 'middle', 'stderr has its own decoder');
   assert.equal(streamed.stdout, '😀�', 'split emoji survives and only incomplete EOF becomes U+FFFD');
 });

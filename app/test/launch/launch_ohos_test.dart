@@ -1,6 +1,6 @@
-// 鸿蒙的默认启动动画：原生答的就是这个形状（ohos/.../LaunchPlugin.ets，
-// runtime/tests/ohos/launch-channel.test.mjs 核那一半）。系统启动页自己淡出，没有交接；静止的图标
-// 在系统画它的地方等 App 就绪（最多 1.2 s），然后才开始动：App 头 0.7 s 的工作会卡住那几帧。
+// HarmonyOS's default launch animation: native answers with exactly this shape (ohos/.../LaunchPlugin.ets,
+// runtime/tests/ohos/launch-channel.test.mjs checks that half). The system launch page fades out by itself, with no handoff; the static icon
+// Wait for the App to become ready where the system draws it (at most 1.2 s), and only then start animating: the App's first 0.7 s of work will stall those frames.
 
 import 'dart:typed_data';
 

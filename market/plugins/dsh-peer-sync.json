@@ -1,0 +1,26 @@
+{
+  "name": "dsh-peer-sync",
+  "version": "0.9.3",
+  "title": {
+    "zh": "LAN peer sync",
+    "en": "LAN peer sync"
+  },
+  "summary": {
+    "zh": "Manually sync selected chats, attachments, shared files, and specified plugins over the same Wi-Fi, supporting Windows KH Go and Android KH Go.",
+    "en": "Manually sync selected chats, attachments, shared files, and configured plugins over Wi-Fi between Windows KH Go and Android KH Go."
+  },
+  "category": "communication",
+  "tags": [
+    "remote",
+    "android",
+    "desktop"
+  ],
+  "keywords": [
+    "LAN sync",
+    "Wi-Fi",
+    "Cross-device sync",
+    "Backup"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/yuguanghang516/dsh-peer-sync"
+}

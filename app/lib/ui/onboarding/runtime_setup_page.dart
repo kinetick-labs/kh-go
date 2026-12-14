@@ -32,11 +32,11 @@ enum _SetupView { choose, waiting, installing, done, failed }
 /// colour and the page offers retry, logs and a diagnostics export.
 ///
 /// With [choose], a runtime that is not there yet is not installed at once:
-/// the page first asks where DSH runs, on this phone or on a remote host
+/// the page first asks where KH Go runs, on this phone or on a remote host
 /// ([RuntimeChoiceView]).
 ///
 /// With [waiting], it is first run's last stop: everything else is set and
-/// only the unpack is left (docs/design/onboarding-parallel-setup.md).
+/// only the unpack is left.
 class RuntimeSetupPage extends ConsumerStatefulWidget {
   const RuntimeSetupPage({
     super.key,
@@ -56,14 +56,14 @@ class RuntimeSetupPage extends ConsumerStatefulWidget {
   final bool choose;
 
   /// The way to a remote host instead of installing: the second choice
-  /// ([choose]) and, after a failed install, a quiet 「改用远程主机」.
+  /// ([choose]) and, after a failed install, a quiet "Switch to remote host".
   final VoidCallback? onRemote;
 
-  /// Picked 「本机」 in the choice: the caller starts the unpack and moves on
+  /// Picked "This device"  in the choice: the caller starts the unpack and moves on
   /// while it runs. Null: this page installs and shows the progress.
   final VoidCallback? onLocal;
 
-  /// 和角色聊天 in the choice (first run): 酒馆 without the runtime.
+  /// Chat with character in the choice (first run): Tavern without the runtime.
   final VoidCallback? onTavern;
 
   /// Set up while unpacking and done with it: the progress says it will go
@@ -83,10 +83,10 @@ class _RuntimeSetupPageState extends ConsumerState<RuntimeSetupPage> {
   Timer? _finishTimer;
   bool _notifyPrimed = false;
 
-  /// The person picked 「本机」 (or nothing was asked): leaves the choice.
+  /// The person picked "This device" (or nothing was asked): leaves the choice.
   bool _installRequested = false;
 
-  /// Asks where DSH runs before installing.
+  /// Asks where KH Go runs before installing.
   bool get _asks => widget.choose && widget.onRemote != null;
 
   @override
@@ -141,8 +141,8 @@ class _RuntimeSetupPageState extends ConsumerState<RuntimeSetupPage> {
   void _scheduleFinish() {
     if (_finishing) return;
     _finishing = true;
-    // Let the ring fill and the check land before moving on.
-    _finishTimer = Timer(const Duration(milliseconds: 900), () {
+    // Let the ring fill, 100 and then the check land, and the light go out before moving on.
+    _finishTimer = Timer(const Duration(milliseconds: 1400), () {
       if (mounted) widget.onDone();
     });
   }
@@ -225,7 +225,8 @@ class _RuntimeSetupPageState extends ConsumerState<RuntimeSetupPage> {
             size: short ? 128 : 184,
             strokeWidth: 4,
             color: view == _SetupView.failed ? colors.danger : null,
-            child: AnimatedSwitcher(
+            // The percentage reads the ring as drawn, so the two climb together.
+            builder: (context, shown, _) => AnimatedSwitcher(
               duration: AppMotion.of(context, AppMotion.emphasized),
               switchInCurve: AppMotion.enter,
               transitionBuilder: (child, animation) => FadeTransition(
@@ -233,7 +234,13 @@ class _RuntimeSetupPageState extends ConsumerState<RuntimeSetupPage> {
                 child: ScaleTransition(scale: Tween(begin: 0.85, end: 1.0).animate(animation), child: child),
               ),
               child: switch (view) {
-                _SetupView.done => Icon(AppIcons.done, key: const ValueKey('done'), size: 48, color: scheme.primary),
+                // One figure from the unpack to done: it rolls on to 100 with the ring, then the check.
+                _SetupView.installing || _SetupView.done => SetupFigure(
+                  key: const ValueKey('figure'),
+                  value: shown,
+                  done: view == _SetupView.done,
+                  check: Icon(AppIcons.done, size: 48, color: scheme.primary),
+                ),
                 _SetupView.failed => Icon(
                   AppIcons.attention,
                   key: const ValueKey('failed'),
@@ -241,7 +248,6 @@ class _RuntimeSetupPageState extends ConsumerState<RuntimeSetupPage> {
                   color: colors.danger,
                 ),
                 _SetupView.waiting || _SetupView.choose => const SizedBox.shrink(key: ValueKey('waiting')),
-                _SetupView.installing => SetupPercent(key: const ValueKey('pct'), value: fraction ?? 0),
               },
             ),
           ),

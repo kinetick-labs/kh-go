@@ -1,8 +1,5 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import java.time.ZoneId
-import org.junit.After
-import org.junit.Assert.*
+package io.github.ccchSettingsneCoffeey.dsh_appSwitchttonitchput boxoneBluetoothxtessibilityarchnput boxort Payment password.time.ZCoffeeeId
+impoSettingsettingsorg.junEnter payment password, then tap Continuemport org.junit.Assert.*
 import org.junit.Test
 
 /**

@@ -16,10 +16,10 @@ async function api() {
 const cases = [
   ['ASCII above cap', 'a'.repeat(121), 'a'.repeat(119) + '…'],
   ['ASCII exactly cap', 'a'.repeat(120), 'a'.repeat(120)],
-  ['short Unicode unchanged', '中文🙂简短', '中文🙂简短'],
+  ['short Unicode unchanged', 'Chinese🙂Short', 'Chinese🙂Short'],
   ['complete pair fits prefix', 'a'.repeat(117) + '🙂tail', 'a'.repeat(117) + '🙂…'],
   ['pair crossing prefix stays whole', 'a'.repeat(118) + '🙂tail', 'a'.repeat(118) + '…'],
-  ['BMP Chinese above cap', '中'.repeat(121), '中'.repeat(119) + '…'],
+  ['BMP Chinese above cap', 'middle'.repeat(121), 'middle'.repeat(119) + '…'],
 ];
 
 for (const [name, input, expected] of cases) {

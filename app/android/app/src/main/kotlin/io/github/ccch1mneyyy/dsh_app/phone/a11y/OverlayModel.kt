@@ -15,8 +15,8 @@ import kotlin.math.roundToInt
 // OverlayCapsule and OverlayBall draw what these decide.
 
 /**
- * A status line as the capsule shows it. The core says 「免确认 · DSH 正在操作 · 点「发送」」; the
- * capsule is DSH's own, so it shows 「点「发送」」 and keeps 免确认 for the card.
+ * A status line as the capsule shows it. The core says 「免确认 · KH Go 正在操作 · 点「发送」」; the
+ * capsule is KH Go's own, so it shows 「点「发送」」 and keeps 免确认 for the card.
  */
 internal data class StatusLine(
     /** What the capsule shows. */

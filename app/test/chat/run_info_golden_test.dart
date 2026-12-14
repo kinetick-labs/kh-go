@@ -51,8 +51,8 @@ void main() {
     testWidgets('opening a folded turn opens downward from its header', (tester) async {
       final harness = ChatHarness(session: 's1', states: {'s1': runInfoState(finished: true)});
       await _pumpChat(tester, harness, Brightness.light);
-      final header = find.textContaining('次工具调用');
-      final reply = find.textContaining('改好了', findRichText: true);
+      final header = find.textContaining('tool calls');
+      final reply = find.textContaining('Fixed', findRichText: true);
       final before = tester.getRect(header);
       final answer = tester.getRect(reply);
 
@@ -63,7 +63,7 @@ void main() {
       final opened = tester.getRect(header);
       expect(opened.top, greaterThan(100));
       expect(opened.top, lessThanOrEqualTo(before.top + 1));
-      final firstStep = tester.getRect(find.text('思考').first);
+      final firstStep = tester.getRect(find.text('Thinking').first);
       expect(firstStep.top, greaterThan(opened.bottom));
       expect(tester.getRect(reply).top, greaterThan(answer.top + 100));
 
@@ -76,29 +76,29 @@ void main() {
     testWidgets('running: header timer and the activity strip', (tester) async {
       final harness = ChatHarness(session: 's1', states: {'s1': runInfoState()});
       await _pumpChat(tester, harness, Brightness.light);
-      expect(find.text('生成中'), findsOneWidget);
-      expect(find.textContaining('生成中 · 0:'), findsNothing);
+      expect(find.text('Generating'), findsOneWidget);
+      expect(find.textContaining('Generating · 0:'), findsNothing);
       expect(find.byType(ActivityStrip), findsOneWidget);
-      expect(find.text('跑'), findsOneWidget);
+      expect(find.text('run'), findsOneWidget);
       // The strip counts the turn, like the header.
       expect(find.text('0:19'), findsOneWidget);
       // The todo bar above the strip carries the count (the strip leaves it
       // out).
-      expect(find.text('进度 4/5'), findsNothing);
-      expect(find.text('4/5 · 正在：跑一遍测试确认'), findsOneWidget);
+      expect(find.text('Progress 4/5'), findsNothing);
+      expect(find.text('4/5 · In progress: run tests to confirm'), findsOneWidget);
 
       // The clock moves the timers only.
       runClock = () => runInfoTestDispatched.add(const Duration(milliseconds: 15300));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('0:22'), findsOneWidget);
-      expect(find.text('生成中'), findsOneWidget);
-      expect(find.textContaining('生成中 · 0:'), findsNothing);
+      expect(find.text('Generating'), findsOneWidget);
+      expect(find.textContaining('Generating · 0:'), findsNothing);
 
       // Tapping the strip opens the running turn's trajectory.
       await tester.tap(find.byType(ActivityStrip));
       await pumpFrames(tester, 8);
       expect(find.byType(TrajectorySheet), findsOneWidget);
-      expect(find.text('进行中'), findsOneWidget);
+      expect(find.text('In progress'), findsOneWidget);
     });
 
     testWidgets('footnote → trajectory → step detail → back', (tester) async {
@@ -107,23 +107,23 @@ void main() {
       expect(find.byType(TurnFootnote), findsOneWidget);
       // This width drops the token count before the speed, so the footnote shows
       // the shorter variant even though variants() still offers the full one.
-      expect(find.text('1 分 23 秒 · 5 步 · 117 tokens/秒'), findsOneWidget);
+      expect(find.text('1 min 23 sec · 5 steps · 117 tokens/sec'), findsOneWidget);
 
       await tester.tap(find.byType(TurnFootnote));
       await pumpFrames(tester, 8);
       expect(find.byType(TrajectorySheet), findsOneWidget);
-      expect(find.text('等待确认'), findsOneWidget);
-      expect(find.text('等你 48 秒'), findsOneWidget);
+      expect(find.text('Waiting for confirmation'), findsOneWidget);
+      expect(find.text('Waits for you for 48 seconds'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('等待确认'));
+      await tester.ensureVisible(find.text('Waiting for confirmation'));
       await pumpFrames(tester, 2);
-      await tester.tap(find.text('等待确认'));
+      await tester.tap(find.text('Waiting for confirmation'));
       await pumpFrames(tester, 8);
       expect(find.byType(StepDetailPage), findsOneWidget);
       expect(find.text('flutter test test/auth'), findsWidgets);
-      expect(find.text('48 秒 · 允许了'), findsOneWidget);
-      expect(find.text('12 秒'), findsOneWidget);
-      await tester.tap(find.byTooltip('返回'));
+      expect(find.text('48s · allowed'), findsOneWidget);
+      expect(find.text('12 seconds'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
       await pumpFrames(tester, 8);
       expect(find.byType(TrajectorySheet), findsOneWidget);
     });
@@ -155,15 +155,15 @@ void main() {
     testWidgets('change card opens the change page; swipe moves the chip', (tester) async {
       final harness = ChatHarness(session: 's1', states: {'s1': runInfoState(finished: true)});
       await _pumpChat(tester, harness, Brightness.light);
-      await tester.tap(find.text('查看改动'));
+      await tester.tap(find.text('View changes'));
       await pumpFrames(tester, 8);
       expect(find.byType(ChangeDiffPage), findsOneWidget);
       // Line numbers come from the read that preceded the edit.
-      expect(find.text('第 9 行起'), findsOneWidget);
+      expect(find.text('From line 9'), findsOneWidget);
       expect(find.text('16'), findsWidgets);
       await tester.fling(find.byType(PageView), const Offset(-300, 0), 1200);
       await pumpFrames(tester, 8);
-      expect(find.text('新建文件'), findsOneWidget);
+      expect(find.text('New file'), findsOneWidget);
     });
   });
 
@@ -186,7 +186,7 @@ void main() {
       testWidgets('finished turn, process open', (tester) async {
         final harness = ChatHarness(session: 's1', states: {'s1': runInfoState(finished: true)});
         await _pumpChat(tester, harness, brightness);
-        await tester.tap(find.textContaining('次工具调用'));
+        await tester.tap(find.textContaining('tool calls'));
         await pumpFrames(tester, 10);
         await expectLater(find.byType(ChatScreen), matchesGoldenFile('goldens/run_finished_open_$suffix.png'));
       });

@@ -1,0 +1,25 @@
+{
+  "name": "local-mcp-manager",
+  "version": "0.9.1",
+  "title": {
+    "zh": "MCP Manager",
+    "en": "MCP Manager"
+  },
+  "summary": {
+    "zh": "KH Go desktop MCP workbench: manage MCP connections, trial-run tools, review tool changes and troubleshoot failures in the browser; the Web workbench and the dsh-go mobile native panel share the same set of servers.",
+    "en": "MCP workbench for KH Go desktop (KH Go Web): manage this host's MCP connections, run tools, review definition changes and troubleshoot failures. The Web workbench and the dsh-go native panel share the same servers."
+  },
+  "category": "tools",
+  "tags": [
+    "mcp",
+    "dev",
+    "android"
+  ],
+  "keywords": [
+    "MCP Manager",
+    "Trial run",
+    "Troubleshooting"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/Aouky7/dsh-mcp-manager"
+}

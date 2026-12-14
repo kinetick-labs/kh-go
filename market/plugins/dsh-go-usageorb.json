@@ -1,0 +1,26 @@
+{
+  "name": "dsh-go-usageorb",
+  "version": "0.5.1",
+  "title": {
+    "zh": "Mistral usage orb",
+    "en": "Usage orb"
+  },
+  "summary": {
+    "zh": "A draggable floating orb on the screen shows the Mistral subscription quota; tap it to see the API / Vibe budgets and local token usage. Credentials are resolved through the host service, and data never leaves the device.",
+    "en": "A draggable floating orb showing the Mistral plan budget; tap for both budgets and local token totals. Credentials resolve through the host service and nothing leaves the machine."
+  },
+  "category": "usage",
+  "tags": [
+    "quota",
+    "android"
+  ],
+  "keywords": [
+    "Mistral",
+    "usage orb",
+    "subscription quota",
+    "Vibe",
+    "token"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/xingxue-ux/dsh-go-usageorb"
+}

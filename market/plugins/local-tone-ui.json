@@ -1,0 +1,25 @@
+{
+  "name": "local-tone-ui",
+  "version": "0.1.0",
+  "title": {
+    "zh": "Tone Panel",
+    "en": "Tone Panel"
+  },
+  "summary": {
+    "zh": "Pick a tone above the composer and toggle subagent injection (requires local-tone)",
+    "en": "Pick a response voice from the composer and toggle subagent injection (needs local-tone)"
+  },
+  "category": "productivity",
+  "tags": [
+    "preset",
+    "android"
+  ],
+  "keywords": [
+    "tone panel",
+    "tone",
+    "polish",
+    "style"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/Yves11923331/dsh-tone"
+}

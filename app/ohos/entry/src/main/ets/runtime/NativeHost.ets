@@ -1,4 +1,4 @@
-// 动态 Native 模块的 default 对象遵循公开 ArkTS import 约定；目标装载仍待真机核实。
+// The default object of a dynamic Native module follows the public ArkTS import convention; target loading still needs verification on a real device.
 import type { HostState, HostEvent, HostOptions, HostLifecycleSnapshot, HostPhoneSnapshot, HostPhoneKey } from 'libdsh_host.so';
 import { RuntimeChannelError } from './RuntimeCore';
 
@@ -33,7 +33,7 @@ let loading: Promise<NativeHostModule> | null = null;
 let touched: boolean = false;
 
 export function configureNativeRecovery(gate: NativeRecoveryGate): void {
-  if (recovery !== null && recovery !== gate) throw new RuntimeChannelError('ohos_recovery_owner', '原生恢复门已配置，不能替换执行代际。');
+  if (recovery !== null && recovery !== gate) throw new RuntimeChannelError('ohos_recovery_owner', 'The native recovery gate is configured; the execution generation cannot be replaced.');
   recovery = gate;
 }
 export function nativeHostTouched(): boolean { return touched; }
@@ -56,7 +56,7 @@ async function importNative(gate: NativeRecoveryGate): Promise<NativeHostModule>
     touched = true;
     const module: ESObject = await import('libdsh_host.so');
     const host: NativeHostModule | undefined = module.default;
-    if (host === undefined) throw new RuntimeChannelError('ohos_native_unavailable', '随包原生宿主无法加载，请检查安装包。');
+    if (host === undefined) throw new RuntimeChannelError('ohos_native_unavailable', 'The bundled native host could not be loaded; please check the installation package.');
     loaded = host;
     await gate.finish(id, true);
     settled = true;
@@ -70,7 +70,7 @@ async function importNative(gate: NativeRecoveryGate): Promise<NativeHostModule>
 
 export async function loadNativeHost(): Promise<NativeHostModule> {
   const gate = recovery;
-  if (gate === null) throw new RuntimeChannelError('ohos_recovery_unconfigured', '原生恢复门尚未配置。');
+  if (gate === null) throw new RuntimeChannelError('ohos_recovery_unconfigured', 'Native recovery gate not configured yet.');
   gate.check();
   if (loading === null) {
     loading = importNative(gate).catch((error: Error): NativeHostModule => {

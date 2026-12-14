@@ -1,0 +1,25 @@
+{
+  "name": "dsh-modelscope-pool",
+  "version": "0.11.1",
+  "title": {
+    "en": "ModelScope key pool",
+    "zh": "ModelScope key pool"
+  },
+  "summary": {
+    "en": "Pools many ModelScope API keys into one OpenAI-compatible gateway and silently rotates to the next key on rate limits, exhausted quota or missing permissions. The model never changes; the UI follows the system language and shows quota usage.",
+    "zh": "Pools multiple ModelScope API keys into one OpenAI-compatible gateway: automatically and seamlessly switches to the next key on rate limits, insufficient quota, or missing permissions, while the model never changes. The UI follows the system language and includes quota and usage views."
+  },
+  "category": "models",
+  "tags": [
+    "provider",
+    "quota"
+  ],
+  "keywords": [
+    "ModelScope",
+    "ModelScope",
+    "key pool",
+    "OpenAI-compatible"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/Yizutt/dsh-modelscope-pool"
+}

@@ -1,5 +1,5 @@
 import { basename, dirname, join, relative, resolve } from 'node:path';
-import { RE2JS } from './build/re2js-unicode.mjs';
+import { RE2JS, RE2JSSyntaxException } from './build/re2js-unicode.mjs';
 
 const escape = character => character.replace(/[\\.*+?()[\]{}|^$]/g, '\\$&');
 // rg's glob engine matches bytes; this bijection keeps one regex scalar per UTF-8 byte.
@@ -24,10 +24,10 @@ function globRule(pattern, ignoreFile = false) {
     let out = '';
     while (i < pattern.length) {
       const char = pattern[i++];
-      if (char === '}') { if (!inBrace) throw new Error('rg: glob 有未配对的 }'); i--; break; }
+      if (char === '}') { if (!inBrace) throw new Error('rg: error parsing glob: unmatched }'); i--; break; }
       if (char === ',' && inBrace) { i--; break; }
       if (char === '\\') {
-        if (i === pattern.length) throw new Error('rg: glob 有不完整的转义');
+        if (i === pattern.length) throw new Error('rg: error parsing glob: incomplete escape');
         out += escape(pattern[i++]);
       } else if (char === '*') {
         const before = i - 2;
@@ -50,14 +50,14 @@ function globRule(pattern, ignoreFile = false) {
           else if (c === '[' || c === '^') cls += '\\' + c;
           else cls += c;
         }
-        if (!closed) throw new Error('rg: glob 有未闭合的字符类');
+        if (!closed) throw new Error('rg: error parsing glob: unclosed character class');
         out += '[' + cls + ']';
       } else if (char === '{') {
         const parts = [];
         while (true) {
           parts.push(sequence(true));
           if (pattern[i] === '}') { i++; break; }
-          if (pattern[i] !== ',') throw new Error('rg: glob 有未闭合的花括号');
+          if (pattern[i] !== ',') throw new Error('rg: error parsing glob: unclosed brace');
           i++;
         }
         out += '(?:' + parts.join('|') + ')';
@@ -65,7 +65,13 @@ function globRule(pattern, ignoreFile = false) {
     }
     return out;
   }
-  const regex = RE2JS.compile('^(?:' + sequence() + ')$', RE2JS.DOTALL);
+  let regex;
+  try { regex = RE2JS.compile('^(?:' + sequence() + ')$', RE2JS.DOTALL); }
+  catch (error) {
+    // The search tool classifies glob syntax separately from I/O failures.
+    if (!(error instanceof RE2JSSyntaxException)) throw error;
+    throw new Error(`rg: error parsing glob: ${error.message}`, { cause: error });
+  }
   return { negative, matches(path, directory) { return (!directoryOnly || directory) && regex.matches(byteString(basenameOnly ? basename(path) : path.replace(/^\.\//, ''))); } };
 }
 
@@ -90,14 +96,18 @@ export function rgDiagnostic(error) {
   return `rg: ${message}\n`;
 }
 
-export async function selectRgFiles(ctx, options, globs, roots) {
+export async function selectRgFiles(ctx, options, globs, roots, sortByPath = false) {
   const overrides = globs.map(pattern => globRule(pattern)).filter(Boolean);
   const hasPositive = overrides.some(rule => !rule.negative);
   const hidden = options.includes('--hidden'), noIgnore = options.includes('--no-ignore');
   const contexts = new Map(), result = [], diagnostics = [];
   const diagnostic = error => diagnostics.push(rgDiagnostic(error));
   let visited = 0;
-  const checkpoint = () => { if (++visited > ctx.limits.maxGlobOperations) throw new SelectionLimitError(`遍历检查超过鸿蒙本机上限（${ctx.limits.maxGlobOperations}）；结果不完整`); };
+  const checkpoint = () => { if (++visited > ctx.limits.maxGlobOperations) throw new SelectionLimitError(`Traversal check exceeded the HarmonyOS local limit (${ctx.limits.maxGlobOperations}); results are incomplete`); };
+  const admit = path => {
+    if (result.length >= ctx.limits.maxArrayElements) throw new SelectionLimitError(`The number of candidate files exceeds the HarmonyOS local limit (${ctx.limits.maxArrayElements}); results are incomplete`);
+    result.push(path);
+  };
   async function readRules(base, name) {
     const path = join(base, name);
     if (!await ctx.fs.exists(path)) return [];
@@ -112,7 +122,7 @@ export async function selectRgFiles(ctx, options, globs, roots) {
     if (!noIgnore) {
       if (await ctx.fs.exists(join(base, '.git'))) {
         const stat = await ctx.fs.stat(join(base, '.git'));
-        if (!stat.isDirectory && !stat.isFile) throw new Error('rg: .git 不是普通文件或目录');
+        if (!stat.isDirectory && !stat.isFile) throw new Error('rg:.git is not a regular file or directory');
         value.repo = true;
         // Worktree/submodule gitdir can lie outside the authorized workspace.
         // A .git file starts a repository boundary; do not follow its pointer.
@@ -153,6 +163,8 @@ export async function selectRgFiles(ctx, options, globs, roots) {
       diagnostic(error);
       return;
     }
+    if (sortByPath) entries = entries.map(entry => ({ entry, key: Buffer.from(entry.name) }))
+      .sort((a, b) => Buffer.compare(a.key, b.key)).map(({ entry }) => entry);
     for (const entry of entries) {
       checkpoint();
       if (entry.isSymbolicLink) continue;
@@ -160,14 +172,24 @@ export async function selectRgFiles(ctx, options, globs, roots) {
       if (!decision(absolute, entry.isDirectory, rules)) continue;
       const shown = display === '.' ? entry.name : display === './' ? './' + entry.name : display.replace(/\/$/, '') + '/' + entry.name;
       if (entry.isDirectory) await walk(absolute, shown);
-      else if (entry.isFile) {
-        if (result.length >= ctx.limits.maxArrayElements) throw new SelectionLimitError(`候选文件数超过鸿蒙本机上限（${ctx.limits.maxArrayElements}）；结果不完整`);
-        result.push(shown);
-      }
+      else if (entry.isFile) admit(shown);
     }
   }
   try {
-    for (const root of roots.length ? roots : ['.']) await walk(resolve(ctx.cwd, root), root);
+    for (const root of roots.length ? roots : ['.']) {
+      const path = resolve(ctx.cwd, root);
+      if (sortByPath) {
+        try {
+          if ((await ctx.fs.stat(path)).isFile) { checkpoint(); admit(root); continue; }
+        } catch (error) {
+          if (!isRgFilesystemError(error)) throw error;
+          diagnostic(error);
+          checkpoint();
+          continue;
+        }
+      }
+      await walk(path, root);
+    }
   } catch (error) {
     if (!(error instanceof SelectionLimitError)) throw error;
     diagnostic(error);

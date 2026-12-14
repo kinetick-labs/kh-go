@@ -62,7 +62,7 @@ void main() {
     };
     for (final MapEntry(key: name, value: token) in keys.entries) {
       test(name, () {
-        expect(found('用这个:$token 试试'), [(token, keep8(token))]);
+        expect(found('Try this:$token'), [(token, keep8(token))]);
         expect(found(token), [(token, keep8(token))]);
       });
     }
@@ -124,7 +124,7 @@ void main() {
     });
 
     test('one mark per character, a surrogate pair is one', () {
-      expect(found('https://u:密码🔑@host'), [('密码🔑', '***')]);
+      expect(found('https://u:password🔑@host'), [('Password🔑', '***')]);
     });
   });
 
@@ -135,7 +135,7 @@ void main() {
           'MIIEowIBAAK\n'
           'CAQEAx\n'
           '-----END RSA PRIVATE KEY-----';
-      expect(found('私钥:\n$block\n用完删掉'), [
+      expect(found('Private key:\n$block\nDelete after use'), [
         (
           block,
           '-----BEGIN RSA PRIVATE KEY-----\n'
@@ -162,9 +162,9 @@ void main() {
     });
 
     test('without an END line the block runs to the end of the text', () {
-      const text = '看 -----BEGIN EC PRIVATE KEY-----\nabc\ndef 后面';
+      const text = 'See -----BEGIN EC PRIVATE KEY-----\nabc\ndef afterward';
       expect(found(text), [
-        ('-----BEGIN EC PRIVATE KEY-----\nabc\ndef 后面', '-----BEGIN EC PRIVATE KEY-----\n***\n******'),
+        ('-----BEGIN EC PRIVATE KEY-----\nabc\ndef later', '-----BEGIN EC PRIVATE KEY-----\n***\n******'),
       ]);
     });
 
@@ -194,13 +194,13 @@ void main() {
     });
 
     test('several credentials, in order', () {
-      final text = '$_sk 和 $_ghp,还有 mysql://root:toor@localhost';
+      final text = '$_sk and $_ghp, and mysql://root:toor@localhost';
       expect(found(text), [(_sk, keep8(_sk)), (_ghp, keep8(_ghp)), ('toor', '****')]);
-      expect(maskSecrets(text), '${keep8(_sk)} 和 ${keep8(_ghp)},还有 mysql://root:****@localhost');
+      expect(maskSecrets(text), '${keep8(_sk)} and ${keep8(_ghp)}, and mysql://root:****@localhost');
     });
 
     test('no credential: the text itself', () {
-      const text = '帮我看看这个报错';
+      const text = 'Help me look at this error';
       expect(maskSecrets(text), same(text));
     });
   });
@@ -213,7 +213,7 @@ void main() {
     const size = 1 << 20;
     String repeat(String unit) => unit * (size ~/ unit.length);
     final hostile = <String, String>{
-      'prose': repeat('这是一段普通的文字,没有凭据。hello world 12345 '),
+      'prose': repeat('This is ordinary text, with no credentials. hello world 12345 '),
       'sk- chain without digits': repeat('sk-'),
       'sk- run, digit far away': '${repeat('sk-a')}1',
       'keys before an endless password': repeat('AKIAIOSFODNN7EXAMPLE:'),
@@ -235,7 +235,7 @@ void main() {
   });
 
   group('bubble', () {
-    final text = '用这个 Key 跑一下:$_sk 谢谢';
+    final text = 'Run it with this Key:$_sk Thanks';
     final display = keep8(_sk);
 
     Future<void> pump(WidgetTester tester, Widget bubble) async {
@@ -255,14 +255,14 @@ void main() {
       expect(find.textContaining(_sk), findsNothing);
       final masked = tester.getSize(find.byType(SecretText));
 
-      await tester.tap(find.bySemanticsLabel('显示密钥'));
+      await tester.tap(find.bySemanticsLabel('Show key'));
       await tester.pump();
       expect(find.bySemanticsLabel(_sk), findsOneWidget);
-      expect(find.bySemanticsLabel('隐藏密钥'), findsOneWidget);
+      expect(find.bySemanticsLabel('Hide key'), findsOneWidget);
       // Monospace, same length: showing it moves nothing around it.
       expect(tester.getSize(find.byType(SecretText)), masked);
 
-      await tester.tap(find.bySemanticsLabel('隐藏密钥'));
+      await tester.tap(find.bySemanticsLabel('Hide key'));
       await tester.pump();
       expect(find.bySemanticsLabel(display), findsOneWidget);
     });
@@ -279,29 +279,29 @@ void main() {
       // On the plain words before the key: the key itself is a masked run.
       await tester.longPressAt(tester.getTopLeft(find.byType(SecretText)) + const Offset(8, 10));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, '更多'));
+      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
       await tester.pumpAndSettle();
       expect(find.text(maskSecrets(text, mark: '•')), findsOneWidget);
-      await tester.tap(find.text('复制'));
+      await tester.tap(find.text('Copy'));
       await tester.pumpAndSettle();
       expect(copied, text);
     });
 
     testWidgets('an optimistic bubble masks without the eye', (tester) async {
-      await pump(tester, UserBubble(text: text, pendingLabel: '排队中'));
+      await pump(tester, UserBubble(text: text, pendingLabel: 'Queued'));
       expect(find.bySemanticsLabel(display), findsOneWidget);
-      expect(find.bySemanticsLabel('显示密钥'), findsNothing);
+      expect(find.bySemanticsLabel('Show key'), findsNothing);
     });
 
     testWidgets('every mount, and every other value, starts masked', (tester) async {
       await pump(tester, UserBubble(text: text));
-      await tester.tap(find.bySemanticsLabel('显示密钥'));
+      await tester.tap(find.bySemanticsLabel('Show key'));
       await tester.pump();
       expect(find.bySemanticsLabel(_sk), findsOneWidget);
 
       // Same place, another key: masked again.
       final other = 'sk-${fill(32, '0123456789abcdef')}';
-      await pump(tester, UserBubble(text: '用这个 Key 跑一下:$other 谢谢'));
+      await pump(tester, UserBubble(text: 'Run it with this key:$other Thanks'));
       expect(find.bySemanticsLabel(keep8(other)), findsOneWidget);
 
       // Remounted: masked again.
@@ -342,9 +342,9 @@ void main() {
     });
 
     testWidgets('text without credentials is a plain Text', (tester) async {
-      await pump(tester, const UserBubble(text: '帮我看看这个报错'));
-      expect(find.text('帮我看看这个报错'), findsOneWidget);
-      expect(find.bySemanticsLabel('显示密钥'), findsNothing);
+      await pump(tester, const UserBubble(text: 'Help me look at this error'));
+      expect(find.text('Help me look at this error'), findsOneWidget);
+      expect(find.bySemanticsLabel('Show key'), findsNothing);
     });
   });
 }

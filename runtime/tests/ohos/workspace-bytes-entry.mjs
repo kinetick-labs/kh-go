@@ -1,6 +1,7 @@
 // Exactly two ordinary 11-byte file windows; direct actual service components.
 // SDK chooser/Preferences are explicit fixtures, not phone or RPC execution.
 import { isMainThread } from 'node:worker_threads';
+import { createSession, installMemorySessions } from './session-fixture.mjs';
 if (isMainThread) {
   const assert = (await import('node:assert/strict')).default;
   const fs = await import('node:fs/promises');
@@ -19,9 +20,9 @@ if (isMainThread) {
   const range = Object.freeze({ offset: 2, length: 6 });
   const report = {
     schema: 1,
-    scope: 'Actual DSH bin/sole preload; real WorkspaceFiles.stat then readBytes(range), registered workspaceFileScope resolver, in-memory SessionStore/Session, SandboxedFileSystem and read-only policy. SDK chooser/Preferences fixtures. No full Host/RPC, Dart, UI, persistent Session, device, whole-file readBytes, multiple windows or extra scenarios.',
+    scope: 'Actual KH Go bin/sole preload; real WorkspaceFiles.stat then readBytes(range), registered workspaceFileScope resolver, in-memory SessionStore/Session, SandboxedFileSystem and read-only policy. SDK chooser/Preferences fixtures. No full Host/RPC, Dart, UI, persistent Session, device, whole-file readBytes, multiple windows or extra scenarios.',
     started: new Date().toISOString(),
-    fixedOracle: { filename, utf8Text: 'AB中文CD\n', wholeHex, wholeBytes: 11,
+    fixedOracle: { filename, utf8Text: 'ABChineseCD\n', wholeHex, wholeBytes: 11,
       range, dataHex: windowHex, data: windowBytes, dataBytes: 6, eof: false, mode: 0o600 },
     cases: names.map(name => ({ name, status: 'BLOCKED', pass: false,
       preludePassed: false, targetCallStarted: false, targetEntered: false,
@@ -42,7 +43,7 @@ if (isMainThread) {
   const metadata = info => ({ dev: info.dev, ino: info.ino, mode: info.mode & 0o777 });
   async function prepareOwned(root) {
     assert.deepEqual(await fs.readdir(root), []);
-    const bytes = Buffer.from('AB中文CD\n', 'utf8');
+    const bytes = Buffer.from('ABChineseCD\n', 'utf8');
     assert.equal(bytes.length, 11);
     assert.equal(bytes.toString('hex'), wholeHex);
     await fs.writeFile(join(root, filename), bytes, { flag: 'wx', mode: 0o600 });
@@ -89,10 +90,10 @@ if (isMainThread) {
     assert.equal(typeof globalThis[Symbol.for('dsh.go.ohos.workspace-paths')]?.statFile, 'function');
     assert.equal(globalThis[Symbol.for('dsh.go.direct')], undefined);
     report.noSeparateDirectMapping = true;
-    const [{ Context }, { Session, SessionStore }, { SystemPrompt }, { SessionProjectionRegistry },
+    const [{ Context }, { Session }, { SystemPrompt }, { SessionProjectionRegistry },
       { SandboxPolicyService }, { SandboxedFileSystem }, { LocalFileSystem },
       { TypertRegistry }, { WorkspaceFiles }, { FsError }, { remoteErrorOf }] = await Promise.all([
-        'cordis', 'dsh-session', 'dsh-system-prompt', 'dsh-session-projection',
+        'cordis', 'dsh-session-store', 'dsh-system-prompt', 'dsh-session-projection',
         'dsh-sandbox-policy', 'dsh-fs-sandbox', 'dsh-fs-local',
         'dsh-typert-registry', 'dsh-api-workspace-files', 'dsh-fs', 'dsh-typert-protocol',
       ].map(load));
@@ -110,9 +111,10 @@ if (isMainThread) {
       try {
         ctx = new Context();
         await ctx.plugin(SystemPrompt, {});
+        await installMemorySessions(ctx, load);
         await ctx.plugin(SessionProjectionRegistry);
         await ctx.plugin(TypertRegistry);
-        await ctx.plugin(SessionStore);
+
         await ctx.plugin(SandboxPolicyService, { mode: 'read-only', workspaceRoot: directory });
         await ctx.plugin(SandboxedFileSystem, { cwd: directory });
         await ctx.plugin(WorkspaceFiles, {});
@@ -126,7 +128,7 @@ if (isMainThread) {
         assert.equal(entry.services.workspaceFiles, 'WorkspaceFiles');
         assert.equal(entry.services.mode, 'read-only');
         const id = '939-' + entry.name;
-        session = ctx.sessions.create(id, { meta: { cwd: directory } });
+        session = await createSession(ctx, id, { cwd: directory });
         assert(session instanceof Session);
         assert.equal(ctx.sessions.get(id), session);
         assert.equal(session.header.cwd, directory);

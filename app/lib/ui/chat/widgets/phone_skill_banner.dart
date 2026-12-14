@@ -5,13 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../runtime/runtime_state.dart';
+import '../../../state/phone_skill_draft_target.dart';
 import '../../../state/phone_skills_state.dart';
 import '../../../state/phone_state.dart';
 import '../../common/brief_notice.dart';
 import '../../phone/phone_skills_page.dart';
 
-/// Above the composer of the chat a phone task ran in (docs/design/phone-skills.md
-/// §6.4): the skill DSH drafted from it, to accept, edit or discard; and a
+/// Above the composer of the chat a phone task ran in (docs/design/phone-control.md):
+/// the skill KH Go drafted from it, to accept, edit or discard; and a
 /// short note when one of its skills is promoted or turned off. Draws nothing
 /// off Android or without a draft from this chat.
 class PhoneSkillBanner extends ConsumerStatefulWidget {
@@ -27,9 +29,31 @@ class PhoneSkillBanner extends ConsumerStatefulWidget {
 }
 
 class _PhoneSkillBannerState extends ConsumerState<PhoneSkillBanner> {
+  AppLifecycleListener? _lifecycle;
   Stream<PhoneSkillOutcomeEvent>? _earlyOutcomes;
   Stream<PhoneSkillEvent>? _source;
   StreamSubscription<PhoneSkillEvent>? _outcomes;
+
+  @override
+  void initState() {
+    super.initState();
+    if (PhoneSkillBanner.supported) {
+      _lifecycle = AppLifecycleListener(
+        onResume: () {
+          if (ModalRoute.isCurrentOf(context) == false) return;
+          final listing = ref.read(phoneSkillsProvider);
+          if (listing.hasError &&
+              !listing.hasValue &&
+              !listing.isLoading &&
+              !listing.retrying &&
+              ref.read(localRuntimeProvider).status.installedVersion != null) {
+            // A failed first list released its subscription. Rebuilding reinstates both.
+            ref.invalidate(phoneSkillsProvider);
+          }
+        },
+      );
+    }
+  }
 
   void _listen({required bool listed}) {
     final early = ref.read(phoneSkillsProvider.notifier).outcomes;
@@ -48,6 +72,7 @@ class _PhoneSkillBannerState extends ConsumerState<PhoneSkillBanner> {
 
   @override
   void dispose() {
+    _lifecycle?.dispose();
     unawaited(_outcomes?.cancel());
     super.dispose();
   }
@@ -59,7 +84,7 @@ class _PhoneSkillBannerState extends ConsumerState<PhoneSkillBanner> {
     final messenger = ScaffoldMessenger.maybeOf(context);
     messenger?.showSnackBar(
       SnackBar(
-        // A screen reader needs the time to reach 「恢复」.
+        // A screen reader needs the time to reach "Restore".
         persist: MediaQuery.of(context).accessibleNavigation,
         showCloseIcon: MediaQuery.of(context).accessibleNavigation,
         content: Text(suspended ? l10n.phoneSkillSuspended(event.display) : l10n.phoneSkillPromoted(event.display)),
@@ -88,18 +113,32 @@ class _PhoneSkillBannerState extends ConsumerState<PhoneSkillBanner> {
   Widget build(BuildContext context) {
     if (!PhoneSkillBanner.supported) return const SizedBox.shrink();
     final hidden = ref.watch(hiddenSkillDraftsProvider);
-    final listing = ref.watch(phoneSkillsProvider).value;
+    final data = ref.watch(phoneSkillsProvider);
+    final listing = data.value;
     _listen(listed: listing != null);
     final drafts = listing?.drafts ?? const <PhoneSkillDraft>[];
     final mine = drafts.where((d) => d.from.sessionId == widget.sessionId && !hidden.contains(d.id)).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    if (mine.isEmpty) return const SizedBox.shrink();
+    final target = ref.watch(phoneSkillDraftTargetProvider);
+    var draft = mine.firstOrNull;
+    VoidCallback? onHandled;
+    if (target != null && target.sessionId == widget.sessionId) {
+      if (data.isLoading || data.hasError) return const SizedBox.shrink();
+      draft = mine.where((d) => d.id == target.draftId).firstOrNull;
+      onHandled = () {
+        if (mounted && identical(ref.read(phoneSkillDraftTargetProvider), target)) {
+          ref.read(phoneSkillDraftTargetProvider.notifier).open(target.sessionId, null);
+        }
+      };
+    }
+    if (draft == null) return const SizedBox.shrink();
     return Padding(
       padding: widget.padding,
       child: PhoneSkillDraftCard(
-        key: ValueKey('phone-skill-banner-${mine.first.id}'),
-        draft: mine.first,
+        key: ValueKey('phone-skill-banner-${draft.id}'),
+        draft: draft,
         showSource: false,
+        onHandled: onHandled,
         compact: true,
       ),
     );

@@ -1,8 +1,8 @@
-// 全部功能: every official DSH Web feature with a way in — the app's own page
+// All Features: every official KH Go Web feature with a way in — the app's own page
 // or the official page inside the app — as a hub of two-column cards in the
 // accent; the nine headline features carry their tile in the user's style.
-// It holds what you go to do now; settings live in 设置, and the last group
-// is a few shortcuts there plus 全部设置 (settings search over the hub).
+// It holds what you go to do now; settings live in Settings, and the last group
+// is a few shortcuts there plus All Settings (settings search over the hub).
 
 import 'dart:async';
 
@@ -28,7 +28,7 @@ import '../settings/settings_screen.dart';
 import 'feature_catalog.dart';
 import 'feature_widgets.dart';
 
-/// Opens DSH Web on a target; tests swap it for a recorder.
+/// Opens KH Go Web on a target; tests swap it for a recorder.
 typedef DshWebOpener = void Function(BuildContext context, WidgetRef ref, DshWebTarget target);
 
 final dshWebOpenerProvider = Provider<DshWebOpener>(
@@ -36,7 +36,7 @@ final dshWebOpenerProvider = Provider<DshWebOpener>(
       (context, ref, target) => openDshWeb(context, ref, target: target),
 );
 
-/// 全部设置: the settings hub, with search open over it (back lands on the
+/// All settings: the settings hub, with search open over it (back lands on the
 /// hub, then here).
 void openAllSettings(BuildContext context) {
   final navigator = Navigator.of(context);
@@ -144,7 +144,7 @@ class FeatureGroupLabel extends StatelessWidget {
 }
 
 /// One feature as a card: its [FeatureTile] when it has one, else its icon on
-/// an accent circle; 「网页版」 in the corner for items that only live there, a
+/// an accent circle;  "Web version"  in the corner for items that only live there, a
 /// small globe for items that have both.
 class FeatureTileFor extends ConsumerWidget {
   const FeatureTileFor({
@@ -181,7 +181,7 @@ class FeatureTileFor extends ConsumerWidget {
       title: item.title,
       subtitle: enabled ? item.summary : l10n.catalogOpenChatFirst,
       enabled: enabled,
-      // 「网页版」 itself needs no badge saying so.
+      // "Web version" itself needs no badge saying so.
       badge: unread > 0
           ? (unread > 99 ? '99+' : '$unread')
           : item.webOnly && item.web != const DshWebTarget()
@@ -201,7 +201,7 @@ class FeatureTileFor extends ConsumerWidget {
   }
 }
 
-/// The hub's overview: which conversation the 「当前对话」 tiles act on; a tap
+/// The hub's overview: which conversation the "Current conversation"  tiles act on; a tap
 /// goes back to it.
 class _ConversationCard extends ConsumerWidget {
   const _ConversationCard({required this.sessionId, this.title});

@@ -7,12 +7,12 @@
   "description": "Test-only native plugin (never shipped): panel + data feed + strip, plus /native-fixture/* control routes for runtime/tests/native-bridge.mjs.",
   "dshGo": {
     "v": 1,
-    "title": { "zh": "用量", "en": "Usage" },
+    "title": { "zh": "Usage", "en": "Usage" },
     "icon": "chart",
     "contributes": {
       "composer.strip": [{ "id": "cost", "icon": "coin", "panel": "usage" }],
       "panels": [
-        { "id": "usage", "title": { "zh": "用量", "en": "Usage" }, "icon": "chart", "placement": ["session.tab", "features"] },
+        { "id": "usage", "title": { "zh": "Usage", "en": "Usage" }, "icon": "chart", "placement": ["session.tab", "features"] },
         { "id": "plain", "title": "Plain" }
       ]
     }

@@ -1,0 +1,25 @@
+{
+  "name": "dsh-go-adb-link",
+  "version": "1.2.4",
+  "title": {
+    "zh": "ADB auto-connect",
+    "en": "ADB auto-link"
+  },
+  "summary": {
+    "zh": "Before installing, enable classic TCP ADB on the phone (Stellar/Shizuku TCP or adb tcpip); the plugin automatically finds the port and keeps the connection alive, and lets the AI proactively run system-level adb commands (when auto-approval is on, they may run without another confirmation).",
+    "en": "Requires classic TCP ADB enabled on the phone (Stellar/Shizuku TCP or adb tcpip) before installing. Finds the ADB port and keeps it connected, and lets the AI run system-level adb commands proactively, which may run without another prompt when auto-approval is on."
+  },
+  "category": "tools",
+  "tags": [
+    "android",
+    "dev"
+  ],
+  "keywords": [
+    "ADB",
+    "TCP ADB",
+    "Shizuku",
+    "phone control"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/edgy7493/dsh-go-adb-link"
+}

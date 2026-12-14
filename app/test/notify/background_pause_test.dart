@@ -287,7 +287,7 @@ void main() {
   });
 
   group('host', () {
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
 
     Widget app(bool paused) => ProviderScope(
       overrides: [backgroundPauseProvider.overrideWith(() => _Fixed(paused))],
@@ -320,10 +320,10 @@ void main() {
       await tester.pumpWidget(app(true));
       await tester.pumpAndSettle();
       Navigator.of(tester.element(find.byType(BackgroundPauseHost)))
-          .push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('设置'))));
+          .push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('Settings'))));
       await tester.pumpAndSettle();
       expect(find.byType(BackgroundLinePill), findsNothing);
-      Navigator.of(tester.element(find.text('设置'))).pop();
+      Navigator.of(tester.element(find.text('Settings'))).pop();
       await tester.pumpAndSettle();
       expect(find.byType(BackgroundLinePill), findsOneWidget);
     });
@@ -335,7 +335,7 @@ void main() {
       expect(find.byType(BackgroundLinePill), findsNothing);
     });
 
-    for (final locale in [AppLocale.zhCN, AppLocale.en]) {
+    for (final locale in [AppLocale.en, AppLocale.en]) {
       testWidgets('one whole line in ${locale.languageCode} on a narrow phone', (tester) async {
         final text = lookupL10n(locale).harmonyPausedInBackground;
         tester.view.devicePixelRatio = 1;

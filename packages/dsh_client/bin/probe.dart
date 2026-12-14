@@ -17,7 +17,7 @@ import 'dart:io';
 import 'package:dsh_client/dsh_client.dart';
 
 const _usage = '''
-dsh_probe — talk to a running `dsh web` (DSH 0.2.0-rc.2 / 0.2.1-rc.2 API)
+dsh_probe — talk to a running `dsh web` (KH Go 0.2.0-rc.2 / 0.2.1-rc.2 API)
 
 Connection (one of):
   --url <url>             launch URL printed by dsh web (with ?token=)

@@ -1,7 +1,7 @@
-// The workspace's pull request in the side panel's 信息: one row in the basics
-// (its state as the glyph's colour, 「#123 · CI 4/5 · 待审」, a dot for how CI
+// The workspace's pull request in the side panel's Info: one row in the basics
+// (its state as the glyph's colour, "#123 · CI 4/5 · Pending Review", a dot for how CI
 // stands) and, a tap away, a sheet with the failing checks (the rest a tap
-// further), the review, whether it can merge and 「在 GitHub 打开」.
+// further), the review, whether it can merge and "Open on GitHub".
 //
 // The row only shows once there is something to say: a pull request, or a way to
 // see one (sign in for a private repository, wait out GitHub's hourly limit). A
@@ -440,7 +440,12 @@ class _PullChecksState extends State<_PullChecks> {
         if (rest > 0)
           ListPageRow(
             key: const ValueKey('pull-request-checks-more'),
-            icon: _all ? AppIcons.collapse : AppIcons.expand,
+            leading: AnimatedRotation(
+              turns: _all ? 0.5 : 0,
+              duration: AppMotion.of(context, AppMotion.collapse),
+              curve: AppMotion.collapseCurve,
+              child: Icon(AppIcons.expand, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
             title: _all ? l10n.pullRequestChecksHideRest : l10n.pullRequestChecksShowRest(rest),
             chevron: false,
             onTap: () => setState(() => _all = !_all),

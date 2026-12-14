@@ -1,9 +1,9 @@
 // A plugin's View of a conversation (`conversation.view`, rc.4;
-// docs/design/plugin-ui-v3.md §3.3) opens in 对话详情 › 插件 as a page
+// docs/design/plugin-seams.md) opens in Conversation details › Plugins as a page
 // island: only with the bridge's occupancy (it is found by the name the
 // occupancy reports), the route guard on this phone's engine, and room in
 // the island budget. Every way it can't — no guard, no room, no bridge, no
-// name, no ready within 12 s, the page giving up — is 「在网页版打开」, never
+// name, no ready within 12 s, the page giving up — is "Open in web version", never
 // an error and never Chat in the plugin's place.
 
 import 'dart:io';
@@ -27,12 +27,12 @@ import 'support.dart';
 SlotOccupant _view(String cell, {String package = probe, String? label, bool official = false}) =>
     SlotOccupant(slot: Slots.conversationView, package: package, cell: cell, label: label, official: official);
 
-/// The probe's 「记忆」 view beside the official Chat and Trajectory.
+/// The probe's "Memory"  view beside the official Chat and Trajectory.
 final _views = <String, List<SlotOccupant>>{
   Slots.conversationView: [
     _view('chat', package: '@deepseek-ai/dsh-client-ui-conversation', label: 'Chat', official: true),
     _view('trajectory', package: '@deepseek-ai/dsh-client-ui-trajectory', label: 'Trajectory', official: true),
-    _view('memory', label: '记忆'),
+    _view('memory', label: 'Memory'),
   ],
 };
 
@@ -65,7 +65,7 @@ void main() {
   setUp(openedWeb.clear);
 
   group('plan', () {
-    test('a view is a page island in its conversation; the official views stay DSH Web\'s', () {
+    test('a view is a page island in its conversation; the official views stay KH Go Web\'s', () {
       final plan = _plan(seatOverrides(inventory: seatInventory(occupancy: _views)));
       final item = plan.visible.single;
       expect(item.occupant.cell, 'memory');
@@ -75,15 +75,15 @@ void main() {
       expect(spec.slot, Slots.conversationView);
       expect(spec.cell, 'memory');
       expect(spec.sessionId, 's1');
-      expect(spec.maskOfficial, isFalse, reason: 'DSH Web shows one view at a time: nothing to hide');
+      expect(spec.maskOfficial, isFalse, reason: 'KH Go Web shows one view at a time: nothing to hide');
     });
 
-    test('no route guard on this phone\'s engine: 在网页版打开', () {
+    test('no route guard on this phone\'s engine: open in the web version', () {
       final item = _plan(seatOverrides(inventory: seatInventory(occupancy: _views, routeGuard: false))).visible.single;
       expect(item.mode, SeatMode.webLink);
     });
 
-    test('no room in the island budget: 在网页版打开', () {
+    test('no room in the island budget: Open in web version', () {
       final item = _plan(
         seatOverrides(
           inventory: seatInventory(occupancy: _views),
@@ -93,7 +93,7 @@ void main() {
       expect(item.mode, SeatMode.webLink);
     });
 
-    test('without the bridge (Tier A) there is no name to find the view by: 在网页版打开', () {
+    test('without the bridge (Tier A) there is no name to find the view by: Open in Web Version', () {
       final inventory = SeatInventory(
         tier: ClientInventoryTier.boot,
         routeGuard: true,
@@ -122,7 +122,7 @@ void main() {
             occupancy: {
               ..._viewsAndPanels,
               Slots.rightPaneTab: [occupant(Slots.rightPaneTab, probe, 'k4-tab')],
-              Slots.rightPaneTabTitle: [occupant(Slots.rightPaneTabTitle, probe, 'k4-tab', label: '探针页签')],
+              Slots.rightPaneTabTitle: [occupant(Slots.rightPaneTabTitle, probe, 'k4-tab', label: 'Probe tab')],
             },
           ),
         ),
@@ -142,12 +142,12 @@ void main() {
     );
 
     test('the conversation, then the view by its id and names; 12 s to show', () {
-      expect(book.targetFor(spec(), labels: ['记忆', 'Memory']), {
+      expect(book.targetFor(spec(), labels: ['Memory', 'Memory']), {
         'session': 's1',
         'then': {
           'view': {
             'id': 'memory',
-            'names': ['记忆', 'Memory'],
+            'names': ['Memory', 'Memory'],
           },
         },
       });
@@ -155,13 +155,13 @@ void main() {
       expect(recipe.ready, IslandTiming.viewReady);
       expect(IslandTiming.viewReady, const Duration(seconds: 12));
       expect(recipe.stretch, IslandStretch.child);
-      expect(book.labels['moreViews'], ['更多会话视图', 'More conversation views']);
+      expect(book.labels['moreViews'], ['More conversation views', 'More conversation views']);
     });
 
     test('no name to find it by, no id or no conversation: no island (the seat falls back)', () {
       expect(book.targetFor(spec()), isNull);
-      expect(book.targetFor(spec(cell: null), labels: ['记忆']), isNull);
-      expect(book.targetFor(spec(session: null), labels: ['记忆']), isNull);
+      expect(book.targetFor(spec(cell: null), labels: ['Memory']), isNull);
+      expect(book.targetFor(spec(session: null), labels: ['Memory']), isNull);
     });
 
     test('the other islands keep the measured 15 s', () {
@@ -170,7 +170,7 @@ void main() {
     });
   });
 
-  group('对话详情', () {
+  group('Conversation details', () {
     testWidgets('view and global panels open their own slot and scope, even with the same cell', (tester) async {
       await _pumpDetail(
         tester,
@@ -178,20 +178,20 @@ void main() {
           inventory: seatInventory(
             occupancy: {
               ..._viewsAndPanels,
-              Slots.conversationView: [_view('k4-panel', label: '记忆')],
+              Slots.conversationView: [_view('k4-panel', label: 'Memory')],
             },
           ),
         ),
       );
       expect(tester.takeException(), isNull);
-      expect(find.text('记忆'), findsOneWidget);
-      expect(find.text('探针面板'), findsOneWidget);
-      expect(find.text('桌宠面板'), findsOneWidget);
+      expect(find.text('Memory'), findsOneWidget);
+      expect(find.text('Probe panel'), findsOneWidget);
+      expect(find.text('Desktop pet panel'), findsOneWidget);
       expect(find.byType(FakeIsland), findsNothing, reason: 'the list waits for the user to choose a page');
 
-      await tester.tap(find.text('桌宠面板'));
+      await tester.tap(find.text('Desktop pet panel'));
       expect(openedWeb.single, const DshWebTarget(sidebar: true));
-      await tester.tap(find.text('探针面板'));
+      await tester.tap(find.text('Probe panel'));
       await chat.pumpFrames(tester, 8);
       var page = tester.widget<PluginSeatPage>(find.byType(PluginSeatPage));
       expect(page.request.slot, Slots.main);
@@ -200,9 +200,9 @@ void main() {
       expect(page.request.sessionId, isNull);
       expect(tester.widget<FakeIsland>(find.byType(FakeIsland)).spec.sessionId, isNull);
 
-      await tester.tap(find.byTooltip('返回'));
+      await tester.tap(find.byTooltip('Back'));
       await chat.pumpFrames(tester, 8);
-      await tester.tap(find.text('记忆'));
+      await tester.tap(find.text('Memory'));
       await chat.pumpFrames(tester, 8);
       page = tester.widget<PluginSeatPage>(find.byType(PluginSeatPage));
       expect(page.request.slot, Slots.conversationView);
@@ -219,29 +219,29 @@ void main() {
         seats: seatOverrides(inventory: seatInventory(occupancy: _viewsAndPanels, routeGuard: false)),
       );
       expect(find.byType(FakeIsland), findsNothing);
-      expect(find.text('记忆'), findsOneWidget);
-      expect(find.text('探针面板'), findsOneWidget);
-      expect(find.text('桌宠面板'), findsOneWidget);
-      await tester.tap(find.text('记忆'));
-      await tester.tap(find.text('探针面板'));
+      expect(find.text('Memory'), findsOneWidget);
+      expect(find.text('Probe panel'), findsOneWidget);
+      expect(find.text('Desktop pet panel'), findsOneWidget);
+      await tester.tap(find.text('Memory'));
+      await tester.tap(find.text('Probe panel'));
       expect(openedWeb, [const DshWebTarget(sessionId: 's1'), const DshWebTarget(sidebar: true)]);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('one view fills 插件 under its name, as its island', (tester) async {
+    testWidgets('one view fills Plugins under its name, as its island', (tester) async {
       await _pumpDetail(
         tester,
         seats: seatOverrides(inventory: seatInventory(occupancy: _views)),
       );
-      expect(find.text('插件'), findsOneWidget);
-      expect(find.text('记忆'), findsOneWidget);
+      expect(find.text('Plugin'), findsOneWidget);
+      expect(find.text('Memory'), findsOneWidget);
       final spec = tester.widget<FakeIsland>(find.byType(FakeIsland)).spec;
       expect(spec.slot, Slots.conversationView);
       expect(spec.cell, 'memory');
       expect(find.text('Chat'), findsNothing);
     });
 
-    testWidgets('an island that can\'t come up is 在网页版打开 into the conversation, not an error', (tester) async {
+    testWidgets('an island that can\'t come up gets "Open in web version" in the conversation, not an error', (tester) async {
       await _pumpDetail(
         tester,
         seats: seatOverrides(
@@ -250,8 +250,8 @@ void main() {
         ),
       );
       expect(find.byType(FakeIsland), findsNothing);
-      expect(find.text('记忆'), findsOneWidget);
-      await tester.tap(find.text('在网页版打开'));
+      expect(find.text('Memory'), findsOneWidget);
+      await tester.tap(find.text('Open in web version'));
       expect(openedWeb.single, const DshWebTarget(sessionId: 's1'));
       expect(tester.takeException(), isNull);
     });
@@ -264,14 +264,14 @@ void main() {
             occupancy: {
               ..._views,
               Slots.rightPaneTab: [occupant(Slots.rightPaneTab, probe, 'k4-tab')],
-              Slots.rightPaneTabTitle: [occupant(Slots.rightPaneTabTitle, probe, 'k4-tab', label: '探针页签')],
+              Slots.rightPaneTabTitle: [occupant(Slots.rightPaneTabTitle, probe, 'k4-tab', label: 'Probe tab')],
             },
           ),
         ),
       );
-      expect(find.text('探针页签'), findsOneWidget);
-      expect(find.text('记忆'), findsOneWidget);
-      await tester.tap(find.text('记忆'));
+      expect(find.text('Probe tab'), findsOneWidget);
+      expect(find.text('Memory'), findsOneWidget);
+      await tester.tap(find.text('Memory'));
       await chat.pumpFrames(tester, 8);
       final page = tester.widget<PluginSeatPage>(find.byType(PluginSeatPage));
       expect(page.request.slot, Slots.conversationView);
@@ -280,7 +280,7 @@ void main() {
       expect(tester.widget<FakeIsland>(find.byType(FakeIsland)).spec.slot, Slots.conversationView);
     });
 
-    testWidgets('only official views: no 插件 tab', (tester) async {
+    testWidgets('only official views: no Plugins tab', (tester) async {
       await _pumpDetail(
         tester,
         seats: seatOverrides(
@@ -289,7 +289,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('插件'), findsNothing);
+      expect(find.text('Plugin'), findsNothing);
       expect(find.byType(SessionPluginsTab), findsNothing);
     });
   });

@@ -58,37 +58,58 @@ void main() {
 
   testWidgets('failure card: restoring the last good config confirms, restores, starts normally', (tester) async {
     await pump(tester, page(const EngineFailureCard()), failedStatus());
-    expect(find.text('DSH 启动失败'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, '恢复配置'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, '进入安全模式'), findsOneWidget);
-    expect(find.text('查看日志'), findsOneWidget);
-    expect(find.text('恢复会停用：break-required'), findsNothing);
+    expect(find.text('KH Go failed to start'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Restore config'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Enter safe mode'), findsOneWidget);
+    expect(find.text('View logs'), findsOneWidget);
+    expect(find.text('Restore will be disabled: break-required'), findsNothing);
     expect(find.text(startupFailure().summary!), findsNothing);
 
-    await tester.tap(find.text('恢复配置'));
+    await tester.tap(find.text('Restore config'));
     await tester.pumpAndSettle();
-    expect(find.text('恢复上次正常的配置？'), findsOneWidget);
-    expect(find.textContaining('• 停用：break-required'), findsOneWidget);
-    await tester.tap(find.text('恢复并启动'));
+    expect(find.text('Restore the last working configuration?'), findsOneWidget);
+    expect(find.textContaining('• Disabled: break-required'), findsOneWidget);
+    await tester.tap(find.text('Restore and start'));
     await tester.pumpAndSettle();
     expect(bridge.calls, contains('restoreLastKnownGood'));
     expect(runtime.starts, ['normal']);
   });
 
+  testWidgets('failure card: disabling third-party plugins confirms, disables, and restarts normally', (tester) async {
+    bridge = FakeBridge(thirdParty: const ['dshmarket', 'dsh-plugin-save-token']);
+    await pump(tester, page(const EngineFailureCard()), failedStatus());
+    expect(find.widgetWithText(OutlinedButton, 'Disable third-party plugins'), findsOneWidget);
+
+    await tester.tap(find.text('Disable third-party plugins'));
+    await tester.pumpAndSettle();
+    expect(find.text('Disable third-party plugins and restart normally?'), findsOneWidget);
+    expect(find.textContaining('dshmarket、dsh-plugin-save-token'), findsOneWidget);
+    await tester.tap(find.text('Disable and restart'));
+    await tester.pumpAndSettle();
+    expect(bridge.calls, contains('disableThirdPartyPlugins'));
+    expect(runtime.starts, ['normal']);
+  });
+
+  testWidgets('safe-mode card: offers disable third-party plugins when enabled', (tester) async {
+    bridge = FakeBridge(thirdParty: const ['dshmarket']);
+    await pump(tester, page(const SafeModeCard()), safeStatus());
+    expect(find.widgetWithText(OutlinedButton, 'Disable third-party plugins'), findsOneWidget);
+  });
+
   testWidgets('failure card: entering safe mode offers to move home-level files aside', (tester) async {
     bridge = FakeBridge(
-      hazards: const [SafeHazard(path: '/root/.dsh/.env', kind: 'homeEnv', detail: '设置了 NODE_OPTIONS，DSH 会拒绝启动。')],
+      hazards: const [SafeHazard(path: '/root/.dsh/.env', kind: 'homeEnv', detail: 'If NODE_OPTIONS is set, KH Go will refuse to start.')],
     );
     await pump(tester, page(const EngineFailureCard()), failedStatus());
     // No useful LKG: safe mode is the primary action.
-    expect(find.widgetWithText(FilledButton, '进入安全模式'), findsOneWidget);
-    expect(find.text('恢复配置'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Enter safe mode'), findsOneWidget);
+    expect(find.text('Restore config'), findsNothing);
 
-    await tester.tap(find.text('进入安全模式'));
+    await tester.tap(find.text('Enter safe mode'));
     await tester.pumpAndSettle();
-    expect(find.text('先移开这些文件？'), findsOneWidget);
+    expect(find.text('Move these files aside first?'), findsOneWidget);
     expect(find.text('/root/.dsh/.env'), findsOneWidget);
-    await tester.tap(find.text('移开并启动'));
+    await tester.tap(find.text('Move aside and start'));
     await tester.pumpAndSettle();
     expect(bridge.moved, [
       ['/root/.dsh/.env'],
@@ -100,20 +121,20 @@ void main() {
     bridge = FakeBridge(
       lkg: lkgUseful,
       hazards: const [
-        SafeHazard(path: '/root/.dsh/cordis.patch.yml', kind: 'homePatch', detail: '全局补丁文件：对所有配置（包括安全模式）都生效。'),
+        SafeHazard(path: '/root/.dsh/cordis.patch.yml', kind: 'homePatch', detail: 'Global patch file: applies to all configurations (including safe mode).'),
       ],
     );
     await pump(tester, page(const SafeModeCard()), safeStatus());
     await tester.pump();
     expect(find.byType(FilledButton), findsOneWidget);
-    final primary = tester.getRect(find.widgetWithText(FilledButton, '帮我修复'));
-    final move = tester.getRect(find.widgetWithText(OutlinedButton, '移开补丁'));
+    final primary = tester.getRect(find.widgetWithText(FilledButton, 'Help me fix'));
+    final move = tester.getRect(find.widgetWithText(OutlinedButton, 'Remove patch'));
     expect(move.top, greaterThan(primary.bottom));
     // Every button sits in RecoveryActions, so the gaps are its gaps.
     expect(find.descendant(of: find.byType(RecoveryActions), matching: find.byType(OutlinedButton)), findsNWidgets(3));
     expect(find.byType(OutlinedButton), findsNWidgets(3));
 
-    await tester.tap(find.text('移开补丁'));
+    await tester.tap(find.text('Remove patch'));
     await tester.pumpAndSettle();
     expect(bridge.moved, [
       ['/root/.dsh/cordis.patch.yml'],
@@ -124,16 +145,16 @@ void main() {
   test('the move-aside button names what it moves', () {
     const patch = SafeHazard(path: 'p', kind: 'homePatch', detail: '');
     const env = SafeHazard(path: 'e', kind: 'homeEnv', detail: '');
-    expect(SafeModeActions.moveAsideLabel(const [patch]), '移开补丁');
-    expect(SafeModeActions.moveAsideLabel(const [env]), '移开文件');
-    expect(SafeModeActions.moveAsideLabel(const [patch, env]), '移开文件');
+    expect(SafeModeActions.moveAsideLabel(const [patch]), 'Remove patch');
+    expect(SafeModeActions.moveAsideLabel(const [env]), 'Remove file');
+    expect(SafeModeActions.moveAsideLabel(const [patch, env]), 'Remove file');
   });
 
   testWidgets('failure card: the log sheet shows the failure output', (tester) async {
     await pump(tester, page(const EngineFailureCard()), failedStatus());
-    await tester.tap(find.text('查看日志'));
+    await tester.tap(find.text('View logs'));
     await tester.pumpAndSettle();
-    expect(find.text('失败前后的日志'), findsOneWidget);
+    expect(find.text('Logs before and after the failure'), findsOneWidget);
     final log = tester.widget<LogView>(find.byType(LogView));
     expect(log.lines, bridge.log);
     expect(find.text(startupFailure().summary!), findsOneWidget);
@@ -141,25 +162,25 @@ void main() {
 
   testWidgets('failure card stays hidden while the engine runs', (tester) async {
     await pump(tester, page(const EngineFailureCard()), const RuntimeStatus(phase: RuntimePhase.running));
-    expect(find.text('DSH 启动失败'), findsNothing);
+    expect(find.text('KH Go failed to start'), findsNothing);
     expect(find.byType(FilledButton), findsNothing);
   });
 
   testWidgets('banner: repair draft is queued, not sent; leaving safe mode restarts normally', (tester) async {
     final container = await pump(tester, page(const SafeModeBanner()), safeStatus());
-    expect(find.text('安全模式 · 插件没有加载'), findsOneWidget);
+    expect(find.text('Safe Mode · Plugins not loaded'), findsOneWidget);
 
-    await tester.tap(find.text('帮我修复'));
+    await tester.tap(find.text('Help me fix'));
     await tester.pump();
     final draft = container.read(repairDraftProvider);
-    expect(draft, startsWith('我的 DSH 正常模式出了问题（启动失败，可疑插件：break-required）'));
+    expect(draft, startsWith('My KH Go normal mode has a problem (startup failed, suspicious plugin: break-required)'));
     expect(container.read(repairDraftProvider.notifier).take(), draft);
     expect(container.read(repairDraftProvider), isNull);
 
-    await tester.tap(find.text('正常启动'));
+    await tester.tap(find.text('Normal startup'));
     await tester.pumpAndSettle();
-    expect(find.text('恢复正常模式？'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, '恢复正常模式'));
+    expect(find.text('Return to normal mode?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Return to normal mode'));
     await tester.pumpAndSettle();
     expect(runtime.stops, 1);
     expect(runtime.starts, ['normal']);
@@ -168,7 +189,7 @@ void main() {
   testWidgets('banner: a custom repair callback replaces the default', (tester) async {
     var called = 0;
     await pump(tester, page(SafeModeBanner(onRepair: () => called++)), safeStatus());
-    await tester.tap(find.text('帮我修复'));
+    await tester.tap(find.text('Help me fix'));
     expect(called, 1);
   });
 
@@ -178,20 +199,20 @@ void main() {
       page(const SafeModeBanner()),
       const RuntimeStatus(phase: RuntimePhase.running, safeState: SafeModeState.probation),
     );
-    expect(find.text('正在试用正常模式'), findsOneWidget);
-    expect(find.text('正常启动'), findsNothing);
+    expect(find.text('Trying normal mode'), findsOneWidget);
+    expect(find.text('Normal startup'), findsNothing);
   });
 
   testWidgets('notices show once as snack bars', (tester) async {
     await pump(tester, page(const SafeModeNoticeListener(child: SizedBox.expand())), safeStatus());
-    runtime.emit(runtime.state.copyWith(notice: const RuntimeNotice(1, 'DSH 连续两次启动失败，已用安全模式启动。你的对话都在。')));
+    runtime.emit(runtime.state.copyWith(notice: const RuntimeNotice(1, 'KH Go failed to start twice in a row and was started in safe mode. Your conversations are all still there.')));
     await tester.pump();
-    expect(find.text('DSH 连续两次启动失败，已用安全模式启动。你的对话都在。'), findsOneWidget);
+    expect(find.text('KH Go failed to start twice in a row and was started in safe mode. Your conversations are all still there.'), findsOneWidget);
   });
 
   testWidgets('settings tiles switch automatic safe mode natively', (tester) async {
     await pump(tester, page(const SafeModeSettingsTiles()), failedStatus());
-    expect(find.text('以安全模式启动'), findsOneWidget);
+    expect(find.text('Start in safe mode'), findsOneWidget);
     await tester.tap(find.byType(Switch));
     await tester.pump();
     expect(bridge.calls, contains('setAutoSafe:false'));
@@ -213,7 +234,7 @@ void main() {
         bridge = FakeBridge(
           lkg: lkgUseful,
           hazards: const [
-            SafeHazard(path: '/root/.dsh/cordis.patch.yml', kind: 'homePatch', detail: '全局补丁文件：对所有配置（包括安全模式）都生效。'),
+            SafeHazard(path: '/root/.dsh/cordis.patch.yml', kind: 'homePatch', detail: 'Global patch file: applies to all configurations (including safe mode).'),
           ],
         );
         return overrides(safeStatus());

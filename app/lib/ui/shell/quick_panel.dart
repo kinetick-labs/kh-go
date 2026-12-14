@@ -1,12 +1,13 @@
-// 快捷入口: the panel a left swipe over the chat pulls in from the right, the
+// Quick Access: the panel a left swipe over the chat pulls in from the right, the
 // sessions drawer's mirror. It lists destinations the drawer already has and
 // opens them the way the drawer does; what each page requires stays with the
-// page. Which ones and in what order: 设置 › 界面 (quick_panel_items_sheet.dart).
+// page. Which ones and in what order: Settings › Interface (quick_panel_items_sheet.dart).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../state/chat_reveal.dart';
 import '../../state/quick_panel_state.dart';
 import '../common/pressable.dart';
 import '../session/conversation_overview.dart' show ConversationPanelClose;
@@ -15,7 +16,7 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'drawer/drawer_destination.dart';
 
-/// A destination as 快捷入口 and its settings show it, by the name and the
+/// A destination as Quick access and its settings show it, by the name and the
 /// glyph its other ways in use.
 extension DrawerDestinationLook on DrawerDestination {
   IconData get icon => switch (this) {
@@ -69,6 +70,11 @@ class QuickPanel extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final items = ref.watch(quickPanelProvider.select((p) => p.items));
+    // A turn picked in its trajectory (here, or on the page opened over it):
+    // the chat is where it is read.
+    ref.listen(chatRevealProvider, (_, reveal) {
+      if (reveal != null && reveal.toTurn && reveal.sessionId == sessionId) onClose?.call();
+    });
     final content = Material(
       type: MaterialType.transparency,
       child: SafeArea(

@@ -17,7 +17,7 @@ import UIKit
 final class IOSLiveActivity {
   static let shared = IOSLiveActivity()
 
-  /// `dsh/notify`, which Dart answers 停止 on.
+  /// `dsh/notify`, which Dart answers stop on.
   weak var channel: FlutterMethodChannel?
   private var engine: AnyObject?
 
@@ -29,7 +29,7 @@ final class IOSLiveActivity {
     }
   }
 
-  /// Called at launch, before an engine: 停止 can bring the app up in the background.
+  /// Called at launch, before an engine: Stop can bring the app up in the background.
   func prepare() {}
 
   func status() -> [String: Any] {
@@ -133,7 +133,7 @@ private final class LiveActivityEngine {
     let live = all.filter { $0.activityState == .active || $0.activityState == .stale }
     let enabled = args["enabled"] as? Bool == true
     guard enabled, let state = content(args) else {
-      // The last run left the list and its 做完了 / 出错了 is still on the way. iOS
+      // The last run left the list and its Done / Failed is still on the way. iOS
       // won't start a new card from the background, so this one waits for it.
       if enabled, mayHold, UIApplication.shared.applicationState != .active,
         live.contains(where: { $0.content.state.running }) {

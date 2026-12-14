@@ -42,7 +42,7 @@ class JsonPeerTest(unittest.IsolatedAsyncioTestCase):
         await self.peer.close()
 
     async def test_nested_callback_preserves_text_and_null(self):
-        value = {"text": "屏幕😀\n第二行", "unknown": None, "zero": 0}
+        value = {"text": "Screen😀\nSecond line", "unknown": None, "zero": 0}
         actual = await asyncio.wait_for(self.peer.request("outer", value), 2)
         self.assertEqual(value, actual)
 

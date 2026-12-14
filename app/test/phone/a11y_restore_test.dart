@@ -72,7 +72,7 @@ void main() {
     await tester.tap(row);
     await tester.pumpAndSettle();
     expect(find.byType(A11yRestoreSheet), findsOneWidget);
-    expect(find.textContaining('要关闭手机操控'), findsOneWidget);
+    expect(find.textContaining('Turn off phone control'), findsOneWidget);
     expect(n.callsOf('grantSecureSettings'), isEmpty);
     await tester.tap(find.byKey(const Key('a11y-restore-grant')));
     await tester.pumpAndSettle();
@@ -101,7 +101,7 @@ void main() {
     await pumpPhone(tester, const Scaffold(body: A11yRestoreSheet()), native: n);
     await tester.tap(find.byKey(const Key('a11y-restore-grant')));
     await tester.pumpAndSettle();
-    expect(find.text('请在 Shizuku 中允许授权'), findsOneWidget);
+    expect(find.text('Please allow authorization in Shizuku'), findsOneWidget);
     expect(find.byKey(const Key('a11y-restore-grant')), findsOneWidget);
     n.results['grantSecureSettings'] = {'ok': false, 'reason': 'denied'};
     await tester.tap(find.byKey(const Key('a11y-restore-grant')));
@@ -128,11 +128,11 @@ void main() {
   const sheet = Scaffold(body: A11yRestoreSheet());
 
   for (final (path, label) in [
-    ('shizuku', '通过 Shizuku 授予'),
-    ('shizukuPermission', '先授权 Shizuku，再授予权限'),
-    ('sui', '通过 Sui 授予'),
-    ('suiPermission', '先授权 Sui，再授予权限'),
-    ('adb', '通过自连 ADB 授予'),
+    ('shizuku', 'Grant via Shizuku'),
+    ('shizukuPermission', 'Authorize Shizuku first, then grant permissions'),
+    ('sui', 'Grant via Sui'),
+    ('suiPermission', 'Authorize Sui first, then grant permission'),
+    ('adb', 'Grant via self-connected ADB'),
   ]) {
     testWidgets('the versioned path $path names its way', (tester) async {
       await pumpPhone(tester, sheet, native: modern(grantPath: path));
@@ -144,8 +144,8 @@ void main() {
   testWidgets('root grants over its connection, and only on the tap', (tester) async {
     final n = modern(grantPath: 'root', rootSelected: true);
     await pumpPhone(tester, sheet, native: n);
-    expect(find.widgetWithText(FilledButton, '通过 root 授予'), findsOneWidget);
-    expect(find.text('通过已授权的 root 连接，只授予这一项权限。'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Grant via root'), findsOneWidget);
+    expect(find.text('Connect via authorized root and grant only this permission.'), findsOneWidget);
     expect(n.callsOf('grantSecureSettings'), isEmpty);
     await tester.tap(find.byKey(const Key('a11y-restore-grant')));
     await tester.pumpAndSettle();
@@ -159,20 +159,20 @@ void main() {
     await pumpPhone(tester, sheet, native: n);
     await tester.tap(find.byKey(const Key('a11y-restore-grant')));
     await tester.pumpAndSettle();
-    expect(find.text('请在 Sui 中允许授权'), findsOneWidget);
+    expect(find.text('Please allow authorization in Sui'), findsOneWidget);
   });
 
   testWidgets('with nothing set up root is offered, below Android 14 too, after its notice', (tester) async {
     final n = modern(androidOk: false);
     await pumpPhone(tester, sheet, native: n);
-    expect(find.text('配置 Shizuku 或无线调试'), findsOneWidget);
+    expect(find.text('Configure Shizuku or wireless debugging'), findsOneWidget);
     await tester.tap(find.byKey(const Key('a11y-restore-root')));
     await tester.pumpAndSettle();
     expect(n.callsOf('prepareRoot'), isEmpty);
     await tester.tap(find.byKey(const ValueKey('risk-confirm')));
     await tester.pumpAndSettle();
     expect(n.callsOf('prepareRoot'), hasLength(1));
-    // Only the connection: 不打扰模式 stays off, nothing is granted yet.
+    // Only the connection: Do not disturb mode stays off, nothing is granted yet.
     expect(n.callsOf('setBackgroundMode'), isEmpty);
     expect(n.callsOf('grantSecureSettings'), isEmpty);
   });
@@ -180,9 +180,9 @@ void main() {
   testWidgets('a lost root connection is asked for again, never swapped for another way', (tester) async {
     final n = modern(rootSelected: true);
     await pumpPhone(tester, sheet, native: n);
-    expect(find.text('配置 Shizuku 或无线调试'), findsNothing);
+    expect(find.text('Configure Shizuku or wireless debugging'), findsNothing);
     expect(find.byKey(const Key('a11y-restore-root')), findsNothing);
-    expect(find.widgetWithText(FilledButton, '申请 root 授权'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Request root permission'), findsOneWidget);
     await tester.tap(find.byKey(const Key('a11y-restore-grant')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('risk-confirm')));
@@ -193,7 +193,7 @@ void main() {
 
   testWidgets('an old native module offers no root', (tester) async {
     await pumpPhone(tester, sheet, native: native(path: 'setup'));
-    expect(find.text('配置 Shizuku 或无线调试'), findsOneWidget);
+    expect(find.text('Configure Shizuku or wireless debugging'), findsOneWidget);
     expect(find.byKey(const Key('a11y-restore-root')), findsNothing);
   });
 }

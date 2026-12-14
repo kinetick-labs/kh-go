@@ -582,7 +582,7 @@ class CompanionAgentTaskTools {
         } else {
           args.addAll({
             'outputDirRef': folder,
-            'outputName': _optionalText(input, 'outputName') ?? oldArgs?['outputName'] ?? '$date-待办.md',
+            'outputName': _optionalText(input, 'outputName') ?? oldArgs?['outputName'] ?? '$date-todo.md',
             'writeMode': 'createNew',
           });
         }

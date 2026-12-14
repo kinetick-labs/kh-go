@@ -17,18 +17,18 @@ import 'reveal.dart';
 export 'cycle.dart' show ImageGenerationPhase;
 export 'presets.dart' show ImageGenerationPreset;
 
-/// 生图占位：图还在生成时，盒子里是一片慢慢翻涌的像素马赛克；图到了，马赛克
-/// 一格一格溶解成这张图并停住；再生成时，图碎回像素翻涌，新图再从翻涌里溶出来。
+/// Image-generation placeholder: while the image is still generating, the box holds a slowly churning pixel mosaic; when the image arrives, the mosaic
+/// Dissolves cell by cell into this image and stops; when generating again, the image shatters back into churning pixels, and the new image dissolves out of that churn.
 ///
-/// 移植自 Libraries.dev 的 Image（npm `img-fx`）：马赛克是原库 WebGL 着色器的
-/// Flutter 片元着色器版本（两遍：每格一次的格子场，再逐像素合成），溶解、停住、
-/// 淡出、再生成翻涌照搬原库 `reveal.ts` 的状态机和时长（溶解 3 秒、淡出 300ms、
-/// 翻涌像素化 0.8 秒、新图交接约 2 秒），帧率按原库封顶 10fps。
+/// Ported from Libraries.dev's Image (npm `img-fx`): the mosaic is the original library's WebGL shader's
+/// Flutter fragment shader version (two passes: a per-cell grid field once per cell, then per-pixel compositing), dissolve, freeze,
+/// fade-out, then regenerate churn copy the state machine and timings from the original library `reveal.ts` (dissolve 3 s, fade-out 300 ms,
+/// churning pixelation 0.8 seconds, new image handoff about 2 seconds); frame rate capped at 10fps like the original library.
 ///
-/// 尺寸跟父级走（需要有界约束，通常外面是最终图片比例的盒子）。默认配色跟主题：
-/// 主色色相、低饱和、深浅跟主题；`themed: false` 用原库预设的灰阶。
+/// Size follows the parent (requires bounded constraints; usually the outside is a box with the final image aspect ratio). Default colors follow the theme:
+/// Primary hue, low saturation, lightness follows the theme; `themed: false` uses the original library's preset grayscale.
 ///
-/// 系统要求减少动画时只画一帧静止的马赛克，图到了直接显示，不播溶解。
+/// When the system requests reduced motion, draw a single static mosaic frame; show the image directly when it arrives, with no dissolve.
 class ImageGeneration extends StatefulWidget {
   const ImageGeneration({
     super.key,
@@ -51,59 +51,59 @@ class ImageGeneration extends StatefulWidget {
     this.child,
   });
 
-  /// 生成好的图。null 时是翻涌的马赛克；有图（且 [generating] 为假）时马赛克溶解成
-  /// 它并停住；换成另一张图时，旧图碎成像素再溶成新图。
+  /// The generated image. When null, it is a churning mosaic; when there is an image (and [generating] is false), the mosaic dissolves into
+  /// it and stop; when switching to another image, the old image breaks into pixels and dissolves into the new one.
   final ImageProvider? image;
 
-  /// 正在生成。图已显示时打开它，图碎回像素一直翻涌（原库的 Regenerate），直到它
-  /// 变回假，[image] 再从翻涌里溶出来；这期间把 [image] 清掉也照样翻涌。没有图时
-  /// 不影响什么。
+  /// Generating. If the image is already shown, opening it makes the image shatter back into pixels churning continuously (the original library's Regenerate), until it
+  /// turns back to false, [image] dissolves out of the churn again; clearing [image] during this still churns. When there is no image
+  /// Does not affect anything.
   final bool generating;
 
-  /// 跑哪种效果。
+  /// Which effect to run.
   final ImageGenerationPreset preset;
 
-  /// 跟主题配色（默认）。false 用原库预设自己的配色。
+  /// Follow the theme colors (default). false uses the original library preset's own colors.
   final bool themed;
 
-  /// 逐格覆盖调色板（最多 7 格）；null 的格子保留预设或主题的颜色。
+  /// Override the palette cell by cell (up to 7 cells); cells that are null keep the preset or theme color.
   final List<Color?>? colors;
 
-  /// 卡片底色：画在最底下，也是着色器做对比的颜色（和它太接近的格子会淡掉）。
-  /// 默认跟主题时取 `colorScheme.surfaceContainerHigh`，预设配色时取预设的底色。
+  /// Card base color: drawn at the very bottom, and also the color the shader uses for contrast (cells too close to it fade out).
+  /// When following the theme by default, use `colorScheme.surfaceContainerHigh`; when using a preset palette, use the preset's base color.
   final Color? cardBg;
 
-  /// 深浅，默认跟 `Theme.of(context).brightness`。
+  /// light/dark, defaulting to `Theme.of(context).brightness`.
   final Brightness? brightness;
 
-  /// 0..2。0..1 只改马赛克的不透明度；大于 1 时加强配色和高光。
+  /// 0..2. 0..1 only changes the mosaic opacity; above 1 strengthens coloring and highlights.
   final double strength;
 
-  /// 动画速度倍数，1 是预设自己的节奏。
+  /// Animation speed multiplier; 1 is the preset's own pace.
   final double speed;
 
-  /// 像素格大小倍数：2 是格子大一倍，0.5 小一半。
+  /// Pixel grid size multiplier: 2 doubles the cell size, 0.5 halves it.
   final double pixelScale;
 
-  /// 冻结动画，停在当前帧；溶解等动作也跟着停，解冻后接着走。
+  /// Freeze the animation at the current frame; dissolve and similar actions stop too and continue after unfreezing.
   final bool paused;
 
-  /// 帧率上限（1..60）。原库是 10：马赛克漂得慢，10 帧够看也省电。
+  /// Frame-rate cap (1..60). The original library uses 10: the mosaic drifts slowly; 10 fps is enough to look good and saves power.
   final double frameRate;
 
-  /// 再生成时，翻涌的颜色从正在碎掉的那张图里取（原库 `tintFromImage`）。
+  /// When regenerated, the surging colors are taken from the image that is breaking apart (original library `tintFromImage`).
   final bool tintFromImage;
 
-  /// 圆角，用 RSuperellipse 裁。null 时不裁，交给外面。
+  /// Corner radius, clipped with RSuperellipse. When null, do not clip; leave it to the outside.
   final BorderRadius? borderRadius;
 
-  /// 阶段变化（溶解开始、图完整显示、开始淡出、回到马赛克）。
+  /// Phase changes (dissolve starts, image fully shown, fade-out starts, back to mosaic).
   final ValueChanged<ImageGenerationPhase>? onPhase;
 
-  /// [image] 解码失败；没给时按 Flutter 的方式报错。失败后留在马赛克。
+  /// [image] failed to decode; when not provided, report the error the Flutter way. After failure, stay on the mosaic.
   final ImageErrorListener? onImageError;
 
-  /// 画在效果上面的内容（比如进度文字），撑满整块。
+  /// Content drawn above the effect (such as progress text), filling the whole block.
   final Widget? child;
 
   /// Fixes the random start, cell orders and churn pick (previews, tests).

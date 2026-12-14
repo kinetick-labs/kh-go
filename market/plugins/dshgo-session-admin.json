@@ -1,0 +1,22 @@
+{
+  "name": "dshgo-session-admin",
+  "version": "0.1.2",
+  "title": {
+    "zh": "Session Admin (list / delete)",
+    "en": "Session Admin (list / delete)"
+  },
+  "summary": {
+    "zh": "List and permanently delete KH Go sessions in the local engine (session records only, workspace files untouched). Requires the dsh-Go engine to expose the dshGoDeletion interface.",
+    "en": "List and permanently delete KH Go sessions on the device (session records only, workspace files untouched). Requires the dsh-Go engine dshGoDeletion seam."
+  },
+  "category": "tools",
+  "tags": [
+    "android"
+  ],
+  "keywords": [
+    "Session management",
+    "Delete session"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/xuduanfeng/dshgo-session-admin"
+}

@@ -1,12 +1,12 @@
-// 「对话回放」 — a shared conversation, read-only, played back the way it happened.
-// Opened from a `.dshgo` file (system share, 「打开方式」) or as the share sheet's
+//  "Conversation replay"  — a shared conversation, read-only, played back the way it happened.
+// Opened from a `.dshgo` file (system share, "Open with") or as the share sheet's
 // preview.
 //
-//   (‹) (  修复登录重复提交      ) (≡)     ← back · title · 全文
+//   (‹) (  Fix duplicate login submission) (≡) ← back · title · full text
 //   ( ▶  ━━━━━●─────────  0:42 / 3:10  1× )
 //   … the conversation, drawn by the chat's own rows …
 //   [ todo / goal bars, as in the chat ]
-//   [              接着聊              ]
+//   [              Continue chat ]
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -41,7 +41,7 @@ import 'replay_list.dart';
 import 'replay_scope.dart';
 
 /// Opens the replay of [conversation] over the current page. [preview]: the
-/// sharer looking before sending (no 「接着聊」).
+/// sharer looking before sending (no "Continue chatting").
 Future<void> openConversationReplay(BuildContext context, DecodedConversation conversation, {bool preview = false}) {
   Feel.tick();
   return Navigator.of(context).push(
@@ -158,7 +158,8 @@ class _ReplayPageState extends ConsumerState<ReplayPage> with SingleTickerProvid
   void _stop() {
     _autoplay?.cancel();
     if (_ticker.isActive) _ticker.stop();
-    if (mounted) setState(() => _playing = false);
+    _playing = false;
+    if (mounted) _draw(live: _live);
   }
 
   void _seek(double at) {
@@ -332,7 +333,7 @@ class _ReplayPageState extends ConsumerState<ReplayPage> with SingleTickerProvid
     canChange: false,
   );
 
-  /// 「10 月 24 日 · 12 分钟」, or the rounds of a part.
+  /// "Oct 24 · 12 minutes", or the rounds of a part.
   static String _subtitle(ReplayFrames frames) {
     final share = frames.share;
     final start = share.start.toLocal();
@@ -346,7 +347,7 @@ class _ReplayPageState extends ConsumerState<ReplayPage> with SingleTickerProvid
   }
 }
 
-/// 「12 秒」「12 分钟」「1 小时 5 分钟」.
+///  "12 seconds"  "12 minutes"  "1 hour 5 minutes".
 String formatReplaySpan(Duration d) {
   if (d.inSeconds < 60) return appL10n.viewReplaySeconds(math.max(1, d.inSeconds));
   final minutes = (d.inSeconds / 60).round();
@@ -361,7 +362,7 @@ String formatReplayClock(double ms) {
   return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 }
 
-/// The top of the replay: back, the title, 「全文」; under them the transport
+/// The top of the replay: back, the title, "Full text"; under them the transport
 /// capsule — play / pause, the progress bar, the time, the speed.
 class ReplayHeader extends StatelessWidget {
   const ReplayHeader({
@@ -665,7 +666,7 @@ class _Progress extends StatelessWidget {
   }
 }
 
-/// The 对话字号 setting on the conversation only (as the chat does).
+/// The Chat font size setting on the conversation only (as the chat does).
 class _ChatTextScale extends ConsumerWidget {
   const _ChatTextScale({required this.child});
 

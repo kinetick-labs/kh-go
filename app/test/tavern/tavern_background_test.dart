@@ -56,7 +56,7 @@ Future<String> _open(WidgetTester tester, {_FakeImport? import, String? chatId, 
   return chat;
 }
 
-/// 舞台 › 本局, where the chat's background is picked.
+/// Stage › This round, where the chat's background is picked.
 Future<void> _quickLook(WidgetTester tester) async {
   await tester.tap(find.byKey(const ValueKey('bot-action')));
   await tester.pumpAndSettle();
@@ -77,7 +77,7 @@ void main() {
 
     await _quickLook(tester);
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-chat-background')), matching: find.text('无')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-chat-background')), matching: find.text('None')),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const ValueKey('tavern-chat-background')));
@@ -87,7 +87,7 @@ void main() {
     expect(jsonDecode(prefs.getString('tavern.background.$chat')!)['path'], _first.path);
 
     // A second pick replaces the first (whose file the import lets go).
-    await tester.tap(find.text('换一张'));
+    await tester.tap(find.text('Change image'));
     await tester.pumpAndSettle();
     expect(import.previous, [null, _first]);
     expect(_shown(tester)?.path, _second.path);
@@ -109,12 +109,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-chat-background')));
     await tester.pumpAndSettle();
     expect(_shown(tester), isNull);
-    expect(find.text('支持 PNG、JPEG、WebP 和 GIF'), findsNothing);
+    expect(find.text('Supports PNG, JPEG, WebP, and GIF'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('tavern-chat-background')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('支持 PNG、JPEG、WebP 和 GIF'), findsOneWidget);
+    expect(find.text('Supports PNG, JPEG, WebP, and GIF'), findsOneWidget);
     expect(_shown(tester), isNull);
     await tester.pumpAndSettle(const Duration(seconds: 5));
   });

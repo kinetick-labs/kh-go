@@ -1,0 +1,24 @@
+{
+  "name": "@brody715/dsh-skincare",
+  "version": "0.3.1",
+  "title": {
+    "zh": "Skin care knowledge base",
+    "en": "Skin care"
+  },
+  "summary": {
+    "zh": "Enhance the host Agent's skin-care knowledge and evidence-checking capabilities: 13 linked Chinese knowledge modules and an AAD source index for on-demand discussions of care and medical-referral risk boundaries, with no profile setup or check-ins",
+    "en": "Skin-care knowledge and evidence checking for the host agent: 13 linked Chinese modules and an AAD source index for on-demand care discussions and medical referral boundaries, with no profile setup or check-ins"
+  },
+  "category": "search",
+  "tags": [
+    "research"
+  ],
+  "keywords": [
+    "skin care",
+    "knowledge base",
+    "skincare",
+    "AAD"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/brody715/dsh-skincare"
+}

@@ -31,7 +31,7 @@
         }
       ],
       "outputDirRef": "d5c867a0-bfec-48db-a7d3-0c1ccb37733e",
-      "outputName": "差旅小表.xlsx",
+      "outputName": "Travel Expenses.xlsx",
       "writeMode": "createNew"
     },
     "deadlineAtMs": null,
@@ -115,7 +115,7 @@
           }
         ],
         "outputDirRef": "d5c867a0-bfec-48db-a7d3-0c1ccb37733e",
-        "outputName": "差旅小表.xlsx",
+        "outputName": "Travel Expenses.xlsx",
         "writeMode": "createNew"
       },
       "deadlineAtMs": null,
@@ -148,7 +148,7 @@
               }
             ],
             "outputDirRef": "d5c867a0-bfec-48db-a7d3-0c1ccb37733e",
-            "outputName": "差旅小表.xlsx",
+            "outputName": "Travel Expenses.xlsx",
             "writeMode": "createNew"
           },
           "deadlineAtMs": null,
@@ -234,18 +234,18 @@
                       "page": null,
                       "lineStart": 1,
                       "lineEnd": 1,
-                      "quote": "日期：2026-11-20"
+                      "quote": "Date: 2026-11-20"
                     },
                     "reason": null
                   },
                   "item": {
                     "state": "verified",
-                    "value": "交通",
+                    "value": "Transport",
                     "evidence": {
                       "page": null,
                       "lineStart": 2,
                       "lineEnd": 2,
-                      "quote": "项目：交通"
+                      "quote": "Category: Transport"
                     },
                     "reason": null
                   },
@@ -256,7 +256,7 @@
                       "page": null,
                       "lineStart": 3,
                       "lineEnd": 3,
-                      "quote": "金额：CNY 128.50"
+                      "quote": "Amount: CNY 128.50"
                     },
                     "reason": null
                   }
@@ -271,18 +271,18 @@
                       "page": null,
                       "lineStart": 1,
                       "lineEnd": 1,
-                      "quote": "日期：2026-11-20"
+                      "quote": "Date: 2026-11-20"
                     },
                     "reason": null
                   },
                   "item": {
                     "state": "verified",
-                    "value": "交通",
+                    "value": "Transport",
                     "evidence": {
                       "page": null,
                       "lineStart": 2,
                       "lineEnd": 2,
-                      "quote": "项目：交通"
+                      "quote": "Category: Transport"
                     },
                     "reason": null
                   },
@@ -293,7 +293,7 @@
                       "page": null,
                       "lineStart": 3,
                       "lineEnd": 3,
-                      "quote": "金额：CNY 128.50"
+                      "quote": "Amount: CNY 128.50"
                     },
                     "reason": null
                   }
@@ -308,18 +308,18 @@
                       "page": null,
                       "lineStart": 1,
                       "lineEnd": 1,
-                      "quote": "日期：2026-11-20"
+                      "quote": "Date: 2026-11-20"
                     },
                     "reason": null
                   },
                   "item": {
                     "state": "verified",
-                    "value": "交通",
+                    "value": "Transport",
                     "evidence": {
                       "page": null,
                       "lineStart": 2,
                       "lineEnd": 2,
-                      "quote": "项目：交通"
+                      "quote": "Category: Transport"
                     },
                     "reason": null
                   },
@@ -330,7 +330,7 @@
                       "page": null,
                       "lineStart": 3,
                       "lineEnd": 3,
-                      "quote": "金额：CNY 128.50"
+                      "quote": "Amount: CNY 128.50"
                     },
                     "reason": null
                   }
@@ -345,18 +345,18 @@
                       "page": null,
                       "lineStart": 1,
                       "lineEnd": 1,
-                      "quote": "日期：2026-11-20"
+                      "quote": "Date: 2026-11-20"
                     },
                     "reason": null
                   },
                   "item": {
                     "state": "verified",
-                    "value": "交通",
+                    "value": "Transport",
                     "evidence": {
                       "page": null,
                       "lineStart": 2,
                       "lineEnd": 2,
-                      "quote": "项目：交通"
+                      "quote": "Category: Transport"
                     },
                     "reason": null
                   },
@@ -367,7 +367,7 @@
                       "page": null,
                       "lineStart": 3,
                       "lineEnd": 3,
-                      "quote": "金额：CNY 128.50"
+                      "quote": "Amount: CNY 128.50"
                     },
                     "reason": null
                   }
@@ -453,7 +453,7 @@
           }
         ],
         "outputDirRef": "d5c867a0-bfec-48db-a7d3-0c1ccb37733e",
-        "outputName": "差旅小表.xlsx",
+        "outputName": "Travel Expenses.xlsx",
         "writeMode": "createNew"
       },
       "deadlineAtMs": null,
@@ -486,7 +486,7 @@
               }
             ],
             "outputDirRef": "d5c867a0-bfec-48db-a7d3-0c1ccb37733e",
-            "outputName": "差旅小表.xlsx",
+            "outputName": "Travel Expenses.xlsx",
             "writeMode": "createNew"
           },
           "deadlineAtMs": null,
@@ -519,7 +519,7 @@
               }
             ],
             "outputDirRef": "d5c867a0-bfec-48db-a7d3-0c1ccb37733e",
-            "outputName": "差旅小表.xlsx",
+            "outputName": "Travel Expenses.xlsx",
             "writeMode": "createNew"
           },
           "deadlineAtMs": null,
@@ -605,18 +605,18 @@
                       "page": null,
                       "lineStart": 1,
                       "lineEnd": 1,
-                      "quote": "日期：2026-11-20"
+                      "quote": "Date: 2026-11-20"
                     },
                     "reason": null
                   },
                   "item": {
                     "state": "verified",
-                    "value": "交通",
+                    "value": "Transport",
                     "evidence": {
                       "page": null,
                       "lineStart": 2,
                       "lineEnd": 2,
-                      "quote": "项目：交通"
+                      "quote": "Category: Transport"
                     },
                     "reason": null
                   },
@@ -627,7 +627,7 @@
                       "page": null,
                       "lineStart": 3,
                       "lineEnd": 3,
-                      "quote": "金额：CNY 128.50"
+                      "quote": "Amount: CNY 128.50"
                     },
                     "reason": null
                   }
@@ -642,18 +642,18 @@
                       "page": null,
                       "lineStart": 1,
                       "lineEnd": 1,
-                      "quote": "日期：2026-11-20"
+                      "quote": "Date: 2026-11-20"
                     },
                     "reason": null
                   },
                   "item": {
                     "state": "verified",
-                    "value": "交通",
+                    "value": "Transport",
                     "evidence": {
                       "page": null,
                       "lineStart": 2,
                       "lineEnd": 2,
-                      "quote": "项目：交通"
+                      "quote": "Category: Transport"
                     },
                     "reason": null
                   },
@@ -664,7 +664,7 @@
                       "page": null,
                       "lineStart": 3,
                       "lineEnd": 3,
-                      "quote": "金额：CNY 128.50"
+                      "quote": "Amount: CNY 128.50"
                     },
                     "reason": null
                   }
@@ -679,18 +679,18 @@
                       "page": null,
                       "lineStart": 1,
                       "lineEnd": 1,
-                      "quote": "日期：2026-11-20"
+                      "quote": "Date: 2026-11-20"
                     },
                     "reason": null
                   },
                   "item": {
                     "state": "verified",
-                    "value": "交通",
+                    "value": "Transport",
                     "evidence": {
                       "page": null,
                       "lineStart": 2,
                       "lineEnd": 2,
-                      "quote": "项目：交通"
+                      "quote": "Category: Transport"
                     },
                     "reason": null
                   },
@@ -701,7 +701,7 @@
                       "page": null,
                       "lineStart": 3,
                       "lineEnd": 3,
-                      "quote": "金额：CNY 128.50"
+                      "quote": "Amount: CNY 128.50"
                     },
                     "reason": null
                   }
@@ -716,18 +716,18 @@
                       "page": null,
                       "lineStart": 1,
                       "lineEnd": 1,
-                      "quote": "日期：2026-11-20"
+                      "quote": "Date: 2026-11-20"
                     },
                     "reason": null
                   },
                   "item": {
                     "state": "verified",
-                    "value": "交通",
+                    "value": "Transport",
                     "evidence": {
                       "page": null,
                       "lineStart": 2,
                       "lineEnd": 2,
-                      "quote": "项目：交通"
+                      "quote": "Category: Transport"
                     },
                     "reason": null
                   },
@@ -738,7 +738,7 @@
                       "page": null,
                       "lineStart": 3,
                       "lineEnd": 3,
-                      "quote": "金额：CNY 128.50"
+                      "quote": "Amount: CNY 128.50"
                     },
                     "reason": null
                   }
@@ -816,7 +816,7 @@
           }
         ],
         "outputDirRef": "d5c867a0-bfec-48db-a7d3-0c1ccb37733e",
-        "outputName": "差旅小表.xlsx",
+        "outputName": "Travel Expenses.xlsx",
         "writeMode": "createNew"
       },
       "deadlineAtMs": null,
@@ -849,7 +849,7 @@
               }
             ],
             "outputDirRef": "d5c867a0-bfec-48db-a7d3-0c1ccb37733e",
-            "outputName": "差旅小表.xlsx",
+            "outputName": "Travel Expenses.xlsx",
             "writeMode": "createNew"
           },
           "deadlineAtMs": null,
@@ -882,7 +882,7 @@
               }
             ],
             "outputDirRef": "d5c867a0-bfec-48db-a7d3-0c1ccb37733e",
-            "outputName": "差旅小表.xlsx",
+            "outputName": "Travel Expenses.xlsx",
             "writeMode": "createNew"
           },
           "deadlineAtMs": null,
@@ -968,18 +968,18 @@
                       "page": null,
                       "lineStart": 1,
                       "lineEnd": 1,
-                      "quote": "日期：2026-11-20"
+                      "quote": "Date: 2026-11-20"
                     },
                     "reason": null
                   },
                   "item": {
                     "state": "verified",
-                    "value": "交通",
+                    "value": "Transport",
                     "evidence": {
                       "page": null,
                       "lineStart": 2,
                       "lineEnd": 2,
-                      "quote": "项目：交通"
+                      "quote": "Category: Transport"
                     },
                     "reason": null
                   },
@@ -990,7 +990,7 @@
                       "page": null,
                       "lineStart": 3,
                       "lineEnd": 3,
-                      "quote": "金额：CNY 128.50"
+                      "quote": "Amount: CNY 128.50"
                     },
                     "reason": null
                   }
@@ -1005,18 +1005,18 @@
                       "page": null,
                       "lineStart": 1,
                       "lineEnd": 1,
-                      "quote": "日期：2026-11-20"
+                      "quote": "Date: 2026-11-20"
                     },
                     "reason": null
                   },
                   "item": {
                     "state": "verified",
-                    "value": "交通",
+                    "value": "Transport",
                     "evidence": {
                       "page": null,
                       "lineStart": 2,
                       "lineEnd": 2,
-                      "quote": "项目：交通"
+                      "quote": "Category: Transport"
                     },
                     "reason": null
                   },
@@ -1027,7 +1027,7 @@
                       "page": null,
                       "lineStart": 3,
                       "lineEnd": 3,
-                      "quote": "金额：CNY 128.50"
+                      "quote": "Amount: CNY 128.50"
                     },
                     "reason": null
                   }
@@ -1042,18 +1042,18 @@
                       "page": null,
                       "lineStart": 1,
                       "lineEnd": 1,
-                      "quote": "日期：2026-11-20"
+                      "quote": "Date: 2026-11-20"
                     },
                     "reason": null
                   },
                   "item": {
                     "state": "verified",
-                    "value": "交通",
+                    "value": "Transport",
                     "evidence": {
                       "page": null,
                       "lineStart": 2,
                       "lineEnd": 2,
-                      "quote": "项目：交通"
+                      "quote": "Category: Transport"
                     },
                     "reason": null
                   },
@@ -1064,7 +1064,7 @@
                       "page": null,
                       "lineStart": 3,
                       "lineEnd": 3,
-                      "quote": "金额：CNY 128.50"
+                      "quote": "Amount: CNY 128.50"
                     },
                     "reason": null
                   }
@@ -1079,18 +1079,18 @@
                       "page": null,
                       "lineStart": 1,
                       "lineEnd": 1,
-                      "quote": "日期：2026-11-20"
+                      "quote": "Date: 2026-11-20"
                     },
                     "reason": null
                   },
                   "item": {
                     "state": "verified",
-                    "value": "交通",
+                    "value": "Transport",
                     "evidence": {
                       "page": null,
                       "lineStart": 2,
                       "lineEnd": 2,
-                      "quote": "项目：交通"
+                      "quote": "Category: Transport"
                     },
                     "reason": null
                   },
@@ -1101,7 +1101,7 @@
                       "page": null,
                       "lineStart": 3,
                       "lineEnd": 3,
-                      "quote": "金额：CNY 128.50"
+                      "quote": "Amount: CNY 128.50"
                     },
                     "reason": null
                   }
@@ -1196,18 +1196,18 @@
                       "page": null,
                       "lineStart": 1,
                       "lineEnd": 1,
-                      "quote": "日期：2026-11-20"
+                      "quote": "Date: 2026-11-20"
                     },
                     "reason": null
                   },
                   "item": {
                     "state": "verified",
-                    "value": "交通",
+                    "value": "Transport",
                     "evidence": {
                       "page": null,
                       "lineStart": 2,
                       "lineEnd": 2,
-                      "quote": "项目：交通"
+                      "quote": "Category: Transport"
                     },
                     "reason": null
                   },
@@ -1218,7 +1218,7 @@
                       "page": null,
                       "lineStart": 3,
                       "lineEnd": 3,
-                      "quote": "金额：CNY 128.50"
+                      "quote": "Amount: CNY 128.50"
                     },
                     "reason": null
                   }
@@ -1233,18 +1233,18 @@
                       "page": null,
                       "lineStart": 1,
                       "lineEnd": 1,
-                      "quote": "日期：2026-11-20"
+                      "quote": "Date: 2026-11-20"
                     },
                     "reason": null
                   },
                   "item": {
                     "state": "verified",
-                    "value": "交通",
+                    "value": "Transport",
                     "evidence": {
                       "page": null,
                       "lineStart": 2,
                       "lineEnd": 2,
-                      "quote": "项目：交通"
+                      "quote": "Category: Transport"
                     },
                     "reason": null
                   },
@@ -1255,7 +1255,7 @@
                       "page": null,
                       "lineStart": 3,
                       "lineEnd": 3,
-                      "quote": "金额：CNY 128.50"
+                      "quote": "Amount: CNY 128.50"
                     },
                     "reason": null
                   }
@@ -1270,18 +1270,18 @@
                       "page": null,
                       "lineStart": 1,
                       "lineEnd": 1,
-                      "quote": "日期：2026-11-20"
+                      "quote": "Date: 2026-11-20"
                     },
                     "reason": null
                   },
                   "item": {
                     "state": "verified",
-                    "value": "交通",
+                    "value": "Transport",
                     "evidence": {
                       "page": null,
                       "lineStart": 2,
                       "lineEnd": 2,
-                      "quote": "项目：交通"
+                      "quote": "Category: Transport"
                     },
                     "reason": null
                   },
@@ -1292,7 +1292,7 @@
                       "page": null,
                       "lineStart": 3,
                       "lineEnd": 3,
-                      "quote": "金额：CNY 128.50"
+                      "quote": "Amount: CNY 128.50"
                     },
                     "reason": null
                   }
@@ -1307,18 +1307,18 @@
                       "page": null,
                       "lineStart": 1,
                       "lineEnd": 1,
-                      "quote": "日期：2026-11-20"
+                      "quote": "Date: 2026-11-20"
                     },
                     "reason": null
                   },
                   "item": {
                     "state": "verified",
-                    "value": "交通",
+                    "value": "Transport",
                     "evidence": {
                       "page": null,
                       "lineStart": 2,
                       "lineEnd": 2,
-                      "quote": "项目：交通"
+                      "quote": "Category: Transport"
                     },
                     "reason": null
                   },
@@ -1329,7 +1329,7 @@
                       "page": null,
                       "lineStart": 3,
                       "lineEnd": 3,
-                      "quote": "金额：CNY 128.50"
+                      "quote": "Amount: CNY 128.50"
                     },
                     "reason": null
                   }
@@ -1353,7 +1353,7 @@
         "artifactId": "bd95deff-6156-45b8-af34-8b763eb3f2a8",
         "taskRev": 1,
         "stepKey": "writeSheet",
-        "relativePath": "差旅小表.xlsx",
+        "relativePath": "Travel Expenses.xlsx",
         "mediaType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "size": 4061,
         "sha256": "6731e3a0858508ac0761179bbef5fcac60c094dfbd5cf7c0384398a0f81a9ed2",

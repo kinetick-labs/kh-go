@@ -16,7 +16,7 @@ Future<(PreviewTavern, String)> _open(WidgetTester tester) async {
   final tavern = PreviewTavern(tick: Duration.zero);
   final chat = (await tester.runAsync(() async {
     final chat = await tavern.createChat('sample-innkeeper');
-    for (final line in ['（我推门进来。）', '（我坐到炉边。）', '（我看向楼梯。）']) {
+    for (final line in ['(I push the door open and come in.)', '(I sit by the stove.)', '(I look toward the stairs.)']) {
       await tavern.sendOnly(chat, line);
     }
     return chat;
@@ -46,28 +46,28 @@ Future<void> _menuOn(WidgetTester tester, String text) async {
 }
 
 void main() {
-  testWidgets('从这里分叉 ends the story at that message and keeps the rest; 撤销 picks the old end', (tester) async {
+  testWidgets('Branch from here ends the story at that message and keeps the rest; Undo picks the old end', (tester) async {
     final (tavern, chat) = await _open(tester);
-    await _menuOn(tester, '我坐到炉边');
+    await _menuOn(tester, 'I sit by the stove');
     await tester.tap(find.byKey(const ValueKey('tavern-menu-branchHere')));
     await tester.pumpAndSettle();
 
     final path = (await tester.runAsync(() => tavern.path(chat)))!;
-    expect(path.last.text, '（我坐到炉边。）');
-    expect(find.textContaining('我看向楼梯', findRichText: true), findsNothing);
+    expect(path.last.text, '(I sit by the stove.)');
+    expect(find.textContaining('I look at the stairs', findRichText: true), findsNothing);
     // Nothing gone: the old end is still in the tree.
     final tree = (await tester.runAsync(() => tavern.tree(chat)))!;
-    expect(tree.map((n) => n.preview), contains('（我看向楼梯。）'));
+    expect(tree.map((n) => n.preview), contains('(I look toward the stairs.)'));
 
-    await tester.tap(find.text('撤销'));
+    await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
-    expect((await tester.runAsync(() => tavern.path(chat)))!.last.text, '（我看向楼梯。）');
-    expect(find.textContaining('我看向楼梯', findRichText: true), findsOneWidget);
+    expect((await tester.runAsync(() => tavern.path(chat)))!.last.text, '(I look toward the stairs.)');
+    expect(find.textContaining('I look at the stairs', findRichText: true), findsOneWidget);
   });
 
   testWidgets('the newest message has nothing after it to branch from', (tester) async {
     await _open(tester);
-    await _menuOn(tester, '我看向楼梯');
+    await _menuOn(tester, 'I look at the stairs');
     expect(find.byKey(const ValueKey('tavern-menu-branchHere')), findsNothing);
   });
 }

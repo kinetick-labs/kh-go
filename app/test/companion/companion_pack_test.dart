@@ -13,8 +13,8 @@ Map<String, List<int>> _runtime() => {_core: utf8.encode('core'), 'runtime/cubis
 Map<String, List<int>> _character() => {
   'character/m.model3.json': utf8.encode('{}'),
   'character/m.moc3': [1, 2, 3],
-  'character/character.json': utf8.encode('{"name":"鲸鱼娘","author":"某人"}'),
-  'character/贴图 1/texture_00.png': [4, 5],
+  'character/character.json': utf8.encode('{"name":"Whale Girl","author":"Someone"}'),
+  'character/Texture 1/texture_00.png': [4, 5],
 };
 
 String _digest(Map<String, List<int>> files) => runtimeDigest({
@@ -50,7 +50,7 @@ void main() {
   });
 
   test('isSafePackPath', () {
-    for (final ok in ['a', 'a/b.png', '贴图 1/texture.png', 'a..b/c']) {
+    for (final ok in ['a', 'a/b.png', 'texture 1/texture.png', 'a..b/c']) {
       expect(isSafePackPath(ok), isTrue, reason: ok);
     }
     for (final bad in ['', '/etc/passwd', '../x', 'a/../b', 'a/./b', r'a\b', 'a//b', 'a/']) {
@@ -62,13 +62,45 @@ void main() {
     expect(await store.installed(), isFalse);
     await store.install(zip({..._runtime(), ..._character()}));
     expect(await store.installed(), isTrue);
-    expect(File('${store.pack.path}/character/贴图 1/texture_00.png').readAsBytesSync(), [4, 5]);
+    expect(File('${store.pack.path}/character/texture 1/texture_00.png').readAsBytesSync(), [4, 5]);
     final index = jsonDecode(File('${store.pack.path}/character/index.json').readAsStringSync()) as List;
     expect(index, contains('m.model3.json'));
     final character = await store.character();
-    expect(character.name, '鲸鱼娘');
-    expect(character.author, '某人');
+    expect(character.name, 'Whale Girl');
+    expect(character.author, 'Someone');
     expect(character.license, isNull);
+  });
+
+  test('repairs lone surrogates in display metadata without changing package data', () async {
+    const metadata =
+        r'{"name":"Fin\ud800","author":"\udfffMaker","license":"CC0 \ud800\ud83d\udc0b",'
+        r'"source":" https://source.example/\ud800A\udfff ","lines":{"pat":[" A soft tap. "]}}';
+    final bytes = utf8.encode(metadata);
+    await store.install(zip({..._runtime(), ..._character(), 'character/character.json': bytes}));
+    final character = await store.character();
+    expect(character.name, 'Fin\uFFFD');
+    expect(character.author, '\uFFFDMaker');
+    expect(character.license, 'CC0 \uFFFD🐋');
+    expect(character.source, ' https://source.example/\uFFFDA\uFFFD ');
+    expect(character.lines?['pat'], ['A soft tap.']);
+    expect(File('${store.pack.path}/character/character.json').readAsBytesSync(), bytes);
+  });
+
+  test('display metadata preserves valid Unicode and the existing blank-field behavior', () {
+    const valid = ' \uFEFFname Cafe\u0301 🐋 \u200B ';
+    for (final (value, expected) in const <(Object?, String?)>[
+      (valid, valid),
+      ('\u200B', '\u200B'),
+      ('', null),
+      (' \t\n ', null),
+      (null, null),
+      (7, null),
+    ]) {
+      final character = CompanionCharacter.fromJson({
+        for (final key in ['name', 'author', 'license', 'source']) key: value,
+      });
+      expect([character.name, character.author, character.license, character.source], List.filled(4, expected));
+    }
   });
 
   test('refuses a runtime it does not know, and keeps what was there', () async {
@@ -88,9 +120,9 @@ void main() {
   test('a character alone keeps the installed runtime', () async {
     await store.install(zip({..._runtime(), ..._character()}));
     await store.install(
-      zip({'character/new.model3.json': utf8.encode('{}'), 'character/character.json': utf8.encode('{"name":"新角色"}')}),
+      zip({'character/new.model3.json': utf8.encode('{}'), 'character/character.json': utf8.encode('{"name":"New Character"}')}),
     );
-    expect((await store.character()).name, '新角色');
+    expect((await store.character()).name, 'New role');
     expect(File('${store.pack.path}/$_core').readAsStringSync(), 'core');
     expect(File('${store.pack.path}/character/m.moc3').existsSync(), isFalse);
   });
@@ -137,29 +169,29 @@ void main() {
     await store.install(zip({..._runtime(), ..._character()}));
     await store.install(
       zip({
-        '大肥鱼/大肥鱼.model3.json': utf8.encode('{}'),
-        '大肥鱼/大肥鱼.moc3': [1, 2, 3],
-        '大肥鱼/大肥鱼.4096/texture_00.png': [4, 5],
-        '大肥鱼/Animation/挥手.motion3.json': utf8.encode('{}'),
+        'big-fat-fish/big-fat-fish.model3.json': utf8.encode('{}'),
+        'BigFatFish/BigFatFish.moc3': [1, 2, 3],
+        'BigFatFish/BigFatFish.4096/texture_00.png': [4, 5],
+        'BigFatFish/Animation/Wave.motion3.json': utf8.encode('{}'),
         // The editor's files and the archiver's own are left behind.
-        '大肥鱼/大肥鱼.cmo3': [6],
-        '大肥鱼/notes.psd': [7],
-        '大肥鱼/.DS_Store': [8],
-        '__MACOSX/大肥鱼/._大肥鱼.moc3': [9],
+        'BigFatFish/BigFatFish.cmo3': [6],
+        'BigFatFish/notes.psd': [7],
+        'BigFatFish/.DS_Store': [8],
+        '__MACOSX/BigFatFish/._BigFatFish.moc3': [9],
       }),
     );
     final pack = store.pack.path;
-    expect((await store.character()).name, '大肥鱼');
+    expect((await store.character()).name, 'Big Fat Fish');
     final character = jsonDecode(File('$pack/character/character.json').readAsStringSync()) as Map;
-    expect(character['model'], '大肥鱼.model3.json');
-    expect(File('$pack/character/大肥鱼.4096/texture_00.png').existsSync(), isTrue);
-    expect(File('$pack/character/Animation/挥手.motion3.json').existsSync(), isTrue);
-    expect(File('$pack/character/大肥鱼.cmo3').existsSync(), isFalse);
+    expect(character['model'], 'big-fat-fish.model3.json');
+    expect(File('$pack/character/big-fat-fish.4096/texture_00.png').existsSync(), isTrue);
+    expect(File('$pack/character/Animation/wave.motion3.json').existsSync(), isTrue);
+    expect(File('$pack/character/BigFatFish.cmo3').existsSync(), isFalse);
     expect(File('$pack/character/notes.psd').existsSync(), isFalse);
     expect(Directory('$pack/character/__MACOSX').existsSync(), isFalse);
     expect(File('$pack/$_core').readAsStringSync(), 'core');
     final index = (jsonDecode(File('$pack/character/index.json').readAsStringSync()) as List).cast<String>();
-    expect(index, containsAll(['大肥鱼.model3.json', 'Animation/挥手.motion3.json', 'character.json']));
+    expect(index, containsAll(['big-fat-fish.model3.json', 'Animation/wave.motion3.json', 'character.json']));
   });
 
   test('a bare model with no folder, or in folders of its own', () async {

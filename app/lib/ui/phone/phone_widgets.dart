@@ -329,7 +329,7 @@ class BulletLines extends StatelessWidget {
   }
 }
 
-/// One fact row with a state word: "已安装 Shizuku · 是".
+/// One fact row with a state word: "Shizuku installed · Yes".
 class CheckRow extends StatelessWidget {
   const CheckRow({super.key, required this.label, required this.done, this.unknown = false});
 
@@ -382,7 +382,7 @@ class PageFootnote extends StatelessWidget {
   }
 }
 
-/// 闲置时不透明度: the row with its percent, the slider under the title (from
+/// Idle opacity: the row with its percent, the slider under the title (from
 /// the title's left edge to the value's right one). Neutral, like every slider
 /// in settings: the page's accent stays with the switches.
 class OverlayOpacityRow extends StatelessWidget {
@@ -421,7 +421,7 @@ class OverlayOpacityRow extends StatelessWidget {
             ListPageRow.horizontal,
             12,
           ),
-          // One node: "闲置时不透明度, 70%".
+          // One node: "opacity when idle, 70%".
           child: MergeSemantics(
             child: Semantics(
               label: title,
@@ -437,7 +437,7 @@ class OverlayOpacityRow extends StatelessWidget {
                 onChanged: (v) {
                   final next = v.round();
                   if (next == percent) return;
-                  Feel.tick();
+                  Feel.detent();
                   onChanged(next);
                 },
               ),

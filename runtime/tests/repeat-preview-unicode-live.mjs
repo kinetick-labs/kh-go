@@ -15,7 +15,7 @@ async function runCase(caseName) {
   const home = join(root, 'home'), workspace = join(root, 'workspace');
   const cap = caseName === 'minimum-cap' ? 1 : 500;
   const prefixLength = '{"document":{"label":"'.length;
-  const value = caseName === 'untruncated' ? '短🙂' :
+  const value = caseName === 'untruncated' ? 'Short🙂' :
     caseName === 'minimum-cap' ? 'ascii' :
     caseName === 'ascii' ? 'a'.repeat(510) :
     'a'.repeat((caseName === 'split-pair' ? 499 : 498) - prefixLength) + '🙂tail';

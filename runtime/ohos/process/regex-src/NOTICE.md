@@ -1,7 +1,7 @@
-# re2js 私有构建归属
+# re2js Private Build Attribution
 
-来源：re2js 1.3.3，Copyright (c) 2023 Alexey Vasiliev，MIT License。构建从该固定 npm 包的原始 sourcemap 恢复源码；不修改 npm 安装本身。
+Source: re2js 1.3.3, Copyright (c) 2023 Alexey Vasiliev, MIT License. The build restores source from the original sourcemap of this pinned npm package; it does not modify the npm installation itself.
 
-OHOS rg 修改：Unicode 16 shorthand/word 分类；UTF-8 continuation 位置的零宽上下文与有效标量判断。修改由相邻最小 source diff 和 UnicodeGroups.js 表达；它们只进入 OHOS rg 私有构建，不替换其他消费者的模块。
+OHOS rg modifications: Unicode 16 shorthand/word classification; zero-width context and valid scalar determination at UTF-8 continuation positions. The modifications are expressed by adjacent minimal source diffs and UnicodeGroups.js; they only enter the OHOS rg private build and do not replace modules for other consumers.
 
-构建器从原包 LICENSE 逐字读取完整 MIT 文本，并把它和修改说明保留在生成物头部。产物仅在 build/ 生成，不作为源码提交。具体源、工具和输出 SHA256 见 ../M4-1.md 及构建 proof。
+The builder reads the full MIT text verbatim from the original package's LICENSE and preserves it along with modification notes in the generated artifact header. Artifacts are generated only in build/ and are not committed as source. See../README.md for the build entry point and rg scope notes.

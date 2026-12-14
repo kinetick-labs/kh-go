@@ -106,12 +106,12 @@ final class IOSPhoneRPCDispatchTests: XCTestCase {
     request.httpMethod = "POST"
     request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
     request.setValue("synthetic-request-42", forHTTPHeaderField: "X-Request-ID")
-    request.httpBody = Data("{\"id\":\"synthetic\",\"text\":\"中文🙂 é\",\"replace\":true}".utf8)
+    request.httpBody = Data("{\"id\":\"synthetic\",\"text\":\"Chinese🙂 é\",\"replace\":true}".utf8)
     return request
   }
 
   private func reply() -> Reply {
-    let bytes = Data([0x00, 0x01, 0x7f, 0x80, 0xff]) + Data("synthetic 中文🙂".utf8)
+    let bytes = Data([0x00, 0x01, 0x7f, 0x80, 0xff]) + Data("synthetic Chinese🙂".utf8)
     let response = HTTPURLResponse(url: URL(string: "https://example.invalid/phone-rpc")!,
       statusCode: 200, httpVersion: "HTTP/1.1",
       headerFields: ["Content-Type": "application/octet-stream"])!

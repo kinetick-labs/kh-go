@@ -17,7 +17,7 @@
                 "flags": ""
               },
               "required": true,
-              "description": "服务 ID（唯一小写标识）"
+              "description": "Service ID (unique lowercase identifier)"
             }
           },
           "7002": {
@@ -25,14 +25,14 @@
             "meta": {
               "max": 80,
               "default": "",
-              "description": "显示名称"
+              "description": "Display name"
             }
           },
           "7003": {
             "type": "boolean",
             "meta": {
               "default": false,
-              "description": "启用"
+              "description": "Enabled"
             }
           },
           "7004": {
@@ -40,7 +40,7 @@
             "meta": {
               "max": 80,
               "default": "openai",
-              "description": "服务商标识"
+              "description": "Provider identifier"
             }
           },
           "7005": {
@@ -48,7 +48,7 @@
             "meta": {
               "max": 2048,
               "default": "https://api.openai.com/v1",
-              "description": "服务地址（HTTPS API 根路径）"
+              "description": "Service URL (HTTPS API root path)"
             }
           },
           "7006": {
@@ -65,7 +65,7 @@
             "type": "union",
             "meta": {
               "default": "openai-gpt-image",
-              "description": "请求协议"
+              "description": "Request protocol"
             },
             "list": [
               7006,
@@ -91,7 +91,7 @@
             "type": "union",
             "meta": {
               "default": "",
-              "description": "兼容接口返回格式（按模型目录；GPT Image 留空）"
+              "description": "Compatible API response format (per model catalog; leave empty for GPT Image)"
             },
             "list": [
               7009,
@@ -104,7 +104,7 @@
             "meta": {
               "max": 2048,
               "default": "gpt-image-2.5-flare",
-              "description": "允许的模型 ID（英文逗号分隔，来自已安装目录）"
+              "description": "Allowed model IDs (comma-separated, from the installed catalog)"
             }
           },
           "7014": {
@@ -115,7 +115,7 @@
                 "flags": ""
               },
               "required": true,
-              "description": "凭据引用（必填；选择固定槽或已知引用）"
+              "description": "Credential reference (required; choose a fixed slot or known reference)"
             }
           },
           "7015": {
@@ -334,7 +334,7 @@
                   ]
                 }
               },
-              "description": "图像服务"
+              "description": "Image service"
             },
             "inner": 7016
           },
@@ -354,14 +354,14 @@
             "type": "transform",
             "meta": {
               "role": "secret",
-              "description": "写入密钥：DSH_MEDIA_SLOT_1_API_KEY"
+              "description": "Write secret: DSH_MEDIA_SLOT_1_API_KEY"
             },
             "inner": 7019
           },
           "7021": {
             "type": "object",
             "meta": {
-              "description": "凭据槽 1：DSH_MEDIA_SLOT_1_API_KEY"
+              "description": "Credential slot 1: DSH_MEDIA_SLOT_1_API_KEY"
             },
             "dict": {
               "credentialRef": 7018,
@@ -384,14 +384,14 @@
             "type": "transform",
             "meta": {
               "role": "secret",
-              "description": "写入密钥：DSH_MEDIA_SLOT_2_API_KEY"
+              "description": "Write secret: DSH_MEDIA_SLOT_2_API_KEY"
             },
             "inner": 7023
           },
           "7025": {
             "type": "object",
             "meta": {
-              "description": "凭据槽 2：DSH_MEDIA_SLOT_2_API_KEY"
+              "description": "Credential slot 2: DSH_MEDIA_SLOT_2_API_KEY"
             },
             "dict": {
               "credentialRef": 7022,
@@ -414,14 +414,14 @@
             "type": "transform",
             "meta": {
               "role": "secret",
-              "description": "写入密钥：DSH_MEDIA_SLOT_3_API_KEY"
+              "description": "Write secret: DSH_MEDIA_SLOT_3_API_KEY"
             },
             "inner": 7027
           },
           "7029": {
             "type": "object",
             "meta": {
-              "description": "凭据槽 3：DSH_MEDIA_SLOT_3_API_KEY"
+              "description": "Credential slot 3: DSH_MEDIA_SLOT_3_API_KEY"
             },
             "dict": {
               "credentialRef": 7026,
@@ -444,14 +444,14 @@
             "type": "transform",
             "meta": {
               "role": "secret",
-              "description": "写入密钥：DSH_MEDIA_SLOT_4_API_KEY"
+              "description": "Write secret: DSH_MEDIA_SLOT_4_API_KEY"
             },
             "inner": 7031
           },
           "7033": {
             "type": "object",
             "meta": {
-              "description": "凭据槽 4：DSH_MEDIA_SLOT_4_API_KEY"
+              "description": "Credential slot 4: DSH_MEDIA_SLOT_4_API_KEY"
             },
             "dict": {
               "credentialRef": 7030,
@@ -461,7 +461,7 @@
           "7034": {
             "type": "object",
             "meta": {
-              "description": "密钥（固定目标，只写）"
+              "description": "Secret (fixed target, write-only)"
             },
             "dict": {
               "slot1": 7021,
@@ -475,7 +475,7 @@
             "meta": {
               "max": 32,
               "default": "",
-              "description": "默认服务 ID（留空使用首个已配置服务）"
+              "description": "Default service ID (leave blank to use the first configured service)"
             }
           },
           "7036": {
@@ -483,13 +483,13 @@
             "meta": {
               "max": 160,
               "default": "",
-              "description": "默认模型 ID（留空使用所选服务首项）"
+              "description": "Default model ID (leave blank to use the first model of the selected service)"
             }
           },
           "7037": {
             "type": "object",
             "meta": {
-              "description": "默认值"
+              "description": "Default values"
             },
             "dict": {
               "serviceId": 7035,
@@ -503,7 +503,7 @@
               "min": 1,
               "max": 4,
               "default": 4,
-              "description": "单次图片张数上限"
+              "description": "Maximum images per request"
             }
           },
           "7039": {
@@ -513,7 +513,7 @@
               "min": 1,
               "max": 20971520,
               "default": 20971520,
-              "description": "单张原件字节上限"
+              "description": "Maximum bytes per original file"
             }
           },
           "7040": {
@@ -523,7 +523,7 @@
               "min": 1,
               "max": 33554432,
               "default": 33554432,
-              "description": "服务响应字节上限"
+              "description": "Maximum service response bytes"
             }
           },
           "7041": {
@@ -533,13 +533,13 @@
               "min": 1,
               "max": 67108864,
               "default": 67108864,
-              "description": "单次原件总字节上限"
+              "description": "Maximum total original bytes per request"
             }
           },
           "7042": {
             "type": "object",
             "meta": {
-              "description": "请求与存储上限（不含每日费用预算）"
+              "description": "Request and storage limits (excluding daily cost budget)"
             },
             "dict": {
               "maxImages": 7038,
@@ -566,7 +566,7 @@
         "services": [
           {
             "id": "office",
-            "label": "办公室",
+            "label": "Office",
             "enabled": true,
             "provider": "openai",
             "baseUrl": "https://api.openai.com/v1",
@@ -605,7 +605,7 @@
         "services": [
           {
             "id": "office",
-            "label": "办公室",
+            "label": "Office",
             "enabled": true,
             "provider": "openai",
             "baseUrl": "https://api.openai.com/v1",

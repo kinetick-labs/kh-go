@@ -29,10 +29,10 @@ import 'usage_sheet.dart' show formatTokens;
 import 'widgets/live_clock.dart';
 import '../common/brief_notice.dart';
 
-/// 显示的输出上限;复制拿到的永远是全文。
+/// Display output limit; copying always gets the full text.
 const _maxShownChars = 60000;
 
-/// 一步的全貌。模型请求按步号找,工具调用(和它的审批)按 callId 找。
+/// The full picture of one step. Model requests are found by step number; tool calls (and their approvals) by callId.
 class StepDetailPage extends ConsumerWidget {
   const StepDetailPage({
     super.key,
@@ -115,7 +115,7 @@ class _Missing extends StatelessWidget {
 }
 
 // -----------------------------------------------------------------------------
-// 工具调用
+// Tool calls
 
 class _ToolStep extends StatelessWidget {
   const _ToolStep({required this.trace, required this.span, required this.skew, this.work, this.wait, this.item});
@@ -140,6 +140,7 @@ class _ToolStep extends StatelessWidget {
         view.phoneResult!.word,
         view.phoneResult!.isFault ? dsh.danger : dsh.textTertiary,
       ),
+      ToolStatus.succeeded when view.searchIncomplete => (l10n.activityStepIncomplete, dsh.warning),
       ToolStatus.succeeded => (l10n.activityStepSuccess, dsh.success),
       ToolStatus.failed when view.sandboxBlocked => (l10n.activityStepNeedsPermission, dsh.textTertiary),
       ToolStatus.failed => (l10n.commonFailed, dsh.danger),
@@ -257,7 +258,7 @@ class _ToolStep extends StatelessWidget {
         );
       }
     }
-    final result = tool.resultText.trimRight();
+    final result = view.shownResultText.trimRight();
     if (result.isNotEmpty) {
       // A phone tool's reported outcome that isn't a fault (HarmonyOS) isn't an error.
       final fault = view.phoneResult?.isFault ?? true;
@@ -309,7 +310,7 @@ class _ToolStep extends StatelessWidget {
 }
 
 // -----------------------------------------------------------------------------
-// 模型请求
+// Model request
 
 class _ModelStep extends StatelessWidget {
   const _ModelStep({
@@ -515,16 +516,16 @@ class _CallRow extends StatelessWidget {
 }
 
 // -----------------------------------------------------------------------------
-// 共用件
+// Shared components
 
-/// `15:20:31`(本地时间)。
+/// `15:20:31` (local time).
 String clockTime(DateTime t) {
   final local = t.toLocal();
   String two(int n) => n.toString().padLeft(2, '0');
   return '${two(local.hour)}:${two(local.minute)}:${two(local.second)}';
 }
 
-/// 审批答复的人话。
+/// Plain-language approval reply.
 String approvalLabel(ApprovalOutcome outcome) => switch (outcome) {
   ApprovalOutcome.allowedOnce => appL10n.activityApprovalAllowed,
   ApprovalOutcome.rejected => appL10n.commonDeclined,
@@ -533,7 +534,7 @@ String approvalLabel(ApprovalOutcome outcome) => switch (outcome) {
   ApprovalOutcome.unknown => appL10n.activityApprovalAnswered,
 };
 
-/// JSON 原文缩进排好;不是 JSON 时原样。
+/// Pretty-print the JSON source; leave non-JSON as-is.
 String prettyJson(String raw) {
   try {
     return const JsonEncoder.withIndent('  ').convert(jsonDecode(raw));
@@ -548,7 +549,7 @@ TextStyle? _value(BuildContext context, [Color? color]) => AppType.tabular(
 
 Widget _plain(BuildContext context, String text) => Text(text, style: _value(context));
 
-/// 度量值(时长、token 数、速度):数字等宽,单位小一号、次级色。
+/// Metric values (duration, token count, speed): numbers in monospace, units one size smaller and in secondary color.
 Widget _measure(BuildContext context, String text) => Text.rich(
   TextSpan(children: measureSpans(text, _value(context)!, unitColor: Theme.of(context).colorScheme.onSurfaceVariant)),
 );
@@ -558,12 +559,12 @@ Widget _mono(BuildContext context, String text) => SelectableText(
   style: AppType.mono(
     size: 13,
     color: Theme.of(context).colorScheme.onSurface,
-    // 与左边标签(bodyMedium 14 / 1.55)同一个行高,首行文字对齐。
+    // Same line height as the label on the left (bodyMedium 14 / 1.55), with first-line text aligned.
     height: 14 * 1.55 / 13,
   ),
 );
 
-/// 被 [_wellText] 截断的一段,在段头给一个进全文页的入口;没截断就没有。
+/// For a passage truncated by [_wellText], provide an entry to the full-text page at the start of the passage; if not truncated, there is none.
 (String, VoidCallback)? _viewAll(BuildContext context, String title, String text, {bool ansi = false, Color? color}) {
   if (text.length <= _maxShownChars) return null;
   return (
@@ -587,7 +588,7 @@ Widget _wellText(BuildContext context, String text, {bool ansi = false, Color? c
   );
 }
 
-/// 进行中的段落走秒,结束的写死。
+/// In-progress paragraphs tick by seconds; finished ones are fixed.
 class _Elapsed extends StatelessWidget {
   const _Elapsed({required this.span, required this.skew, this.suffix = '', this.warn = false});
 
@@ -621,7 +622,7 @@ class _Elapsed extends StatelessWidget {
   }
 }
 
-/// 一组"名称 — 值"的事实,一块玻璃卡。
+/// A set of "name — value" facts, one glass card.
 class FactsCard extends StatelessWidget {
   const FactsCard({super.key, required this.facts, this.title});
 
@@ -663,7 +664,7 @@ class FactsCard extends StatelessWidget {
   }
 }
 
-/// 带标题、复制键的一块代码井(参数、输出、diff)。[prose] 时铺成普通卡片。
+/// A code well with a title and copy button (arguments, output, diff). When [prose], it renders as a normal card.
 class CodeSection extends StatelessWidget {
   const CodeSection({
     super.key,
@@ -718,7 +719,7 @@ class CodeSection extends StatelessWidget {
       child: prose
           ? GlassSurface(tier: GlassTier.card, borderRadius: AppShape.radiusLg, child: body)
           : DecoratedBox(
-              // 与上面的事实卡同一圆角(20):整页的块是一家。
+              // Same corner radius as the fact card above (20): the blocks on the page belong together.
               decoration: ShapeDecoration(
                 color: dsh.codeWellBg,
                 shape: RoundedSuperellipseBorder(

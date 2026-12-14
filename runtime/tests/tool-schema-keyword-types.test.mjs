@@ -4,8 +4,8 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-test('校验标量工具模式时复用关键字类型表', {
-  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的引擎',
+test('Reuse the keyword type table when validating scalar tool schemas', {
+  skip: !prefix && 'Please set DSH_PREFIX to point to the prepared engine',
 }, async t => {
   const file = join(resolve(prefix), 'node_modules/@deepseek-ai/dsh-tools/lib/index.js');
   const { assertSupportedJsonSchema } = await import(pathToFileURL(file));

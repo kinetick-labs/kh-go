@@ -9,6 +9,7 @@ import { mkdtemp, rm, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { installMemorySessions } from './session-fixture.mjs';
 
 const prefix = resolve(process.env.DSH_PREFIX);
 const load = name => import(pathToFileURL(join(prefix, 'node_modules/@deepseek-ai', name, 'lib/index.js')));
@@ -32,7 +33,7 @@ function profileFor(baseUrl, fetchImpl, idleMs = 5000) {
   const model = { id: 'vision', name: 'fixture', api: 'openai-completions', provider: 'fixture', baseUrl,
     reasoning: false, input: ['text', 'image'], cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: 10000, maxTokens: 100 };
   return { maxRequestImageBytes: 1048576, maxRequestImages: 10, imageOffloadCountQuantum: 1,
-    requestImagePixelBudget: 4194304, requestImageMaxBytes: 1048576, provider: 'fixture', displayName: 'fixture',
+    requestImageBudgetCount: 20, requestImagePixelBudget: 4194304, maxImageBytes: 1048576, provider: 'fixture', displayName: 'fixture',
     streamIdleTimeoutMs: idleMs, modelErrors: new Map(), configuredMaxTokens: new Map(),
     piProvider: { id: 'fixture', name: 'fixture', auth: { apiKey: { resolve: async ({ credential }) => ({ auth: { apiKey: credential.key } }) } },
       getModels: () => [model, { ...model, id: 'text', input: ['text'] }],
@@ -46,14 +47,14 @@ function adapterFor(profile, resolveAttachments) {
 }
 const cases = ['missing', 'corrupt', ...(process.platform === 'openharmony' ? ['codec-unavailable'] : []),
   'third-party-code', 'forged-attachment-code', 'code-getter'];
-for (const damage of cases) test(`attachment ${damage}: durable diagnostic and existing same-session recovery`, { timeout: 10000 }, async t => {
+for (const damage of cases) test(`attachment ${damage}: recorded diagnostic and existing same-session recovery`, { timeout: 10000 }, async t => {
   const home = await mkdtemp(join(tmpdir(), 'attachment-diagnostic-'));
   const requests = [];
   const server = createServer(async (req, res) => {
     const buffers = []; for await (const b of req) buffers.push(b);
     requests.push(JSON.parse(Buffer.concat(buffers)));
     res.writeHead(200, { 'content-type': 'text/event-stream' });
-    res.end(chunk({ content: '文字请求完成' }) + chunk({}, 'stop') + 'data: [DONE]\n\n');
+    res.end(chunk({ content: 'Text request completed' }) + chunk({}, 'stop') + 'data: [DONE]\n\n');
   });
   server.listen(0, '127.0.0.1'); await once(server, 'listening');
   const dispatcher = createHttpDispatcher({ proxyEnv: {}, bodyTimeout: 1000, headersTimeout: 1000 });
@@ -62,9 +63,10 @@ for (const damage of cases) test(`attachment ${damage}: durable diagnostic and e
     await ctx.fiber.dispose(); await dispatcher.destroy(); server.closeAllConnections();
     await new Promise(done => server.close(done)); await rm(home, { recursive: true, force: true });
   });
+  await installMemorySessions(ctx, load);
   for (const [pkg, symbol] of [['dsh-llm', 'LlmRuntime'], ['dsh-session-projection', 'SessionProjectionRegistry'],
-    ['dsh-agent', 'AgentRegistry'], ['dsh-session', 'SessionStore'], ['dsh-system-prompt', 'SystemPrompt'],
-    ['dsh-tools', 'ToolRuntime'], ['dsh-tool-executor-native', null], ['dsh-agent-loop', 'AgentLoop']]) {
+    ['dsh-agent', 'AgentRegistry'], ['dsh-system-prompt', 'SystemPrompt'],
+    ['dsh-tools', 'ToolRuntime'], ['dsh-tool-registry-native', null], ['dsh-agent-loop', 'AgentLoop']]) {
     const mod = await load(pkg); await ctx.plugin(symbol ? mod[symbol] : mod, {});
   }
   const { LocalAttachmentStore } = await load('dsh-attachment-local');
@@ -99,7 +101,7 @@ for (const damage of cases) test(`attachment ${damage}: durable diagnostic and e
   t.diagnostic(JSON.stringify({ damage, requests: requests.length, failed }));
   assert.equal(requests.length, 0); assert.equal(failed.data.reason.kind, 'error'); assert.equal(getterReads, 0);
   const known = { missing: 'ATTACHMENT_NOT_FOUND', corrupt: 'ATTACHMENT_CORRUPT', 'codec-unavailable': 'OHOS_IMAGE_CODEC_UNAVAILABLE' };
-  assert.equal(failed.data.reason.error.code, process.platform === 'openharmony' ? known[damage] ?? 'UNKNOWN' : 'UNKNOWN');
+  assert.equal(failed.data.reason.error.code, known[damage] ?? 'UNKNOWN');
   assert(!failed.data.reason.error.message.includes(home), 'public diagnostic must not expose fixture storage path');
   // This recovery already worked before the fix; it is a non-regression control.
   agent.model.select({ provider: 'fixture', model: 'text' });

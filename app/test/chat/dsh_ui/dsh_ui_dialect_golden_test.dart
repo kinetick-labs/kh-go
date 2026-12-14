@@ -1,4 +1,4 @@
-// genui blocks (docs/design/plugin-ui-v3.md §3.2) as the chat draws them, in
+// genui blocks (docs/design/plugin-seams.md) as the chat draws them, in
 // light and dark. Look at each image after regenerating (`--update-goldens`).
 
 import 'dart:convert';
@@ -13,58 +13,58 @@ import '../support/harness.dart';
 String j(Object json) => jsonEncode(json);
 
 /// A build report: figures, a table, progress, a warning, and two parts the
-/// app leaves to DSH Web.
+/// app leaves to KH Go Web.
 final report = j({
-  'title': '本周构建',
+  'title': 'Builds this week',
   'items': [
     {
       'type': 'grid',
       'cols': 3,
       'items': [
-        {'type': 'stat', 'label': '通过', 'value': '26', 'delta': '+4'},
-        {'type': 'stat', 'label': '失败', 'value': '2', 'delta': '-1'},
-        {'type': 'stat', 'label': '平均耗时', 'value': '6.2 分'},
+        {'type': 'stat', 'label': 'Passed', 'value': '26', 'delta': '+4'},
+        {'type': 'stat', 'label': 'Failed', 'value': '2', 'delta': '-1'},
+        {'type': 'stat', 'label': 'Average latency', 'value': '6.2 points'},
       ],
     },
     {
       'type': 'table',
-      'columns': ['任务', '状态', '耗时（秒）'],
+      'columns': ['Task', 'Status', 'Time (s)'],
       'rows': [
-        ['lint', '通过', 42],
-        ['unit', '通过', 318],
-        ['e2e', '失败', 905],
+        ['lint', 'Passed', 42],
+        ['unit', 'Passed', 318],
+        ['e2e', 'Failed', 905],
       ],
     },
     {
       'type': 'steps',
       'current': 1,
       'steps': [
-        {'title': '拉代码'},
-        {'title': '跑测试', 'desc': 'e2e 第 2 个分片超时'},
-        {'title': '发布'},
+        {'title': 'Pull code'},
+        {'title': 'Run tests', 'desc': 'e2e shard 2 timed out'},
+        {'title': 'Release'},
       ],
     },
-    {'type': 'callout', 'tone': 'warning', 'title': '注意', 'content': 'e2e 的 [日志](https://ci.example/1) 里有 ==超时==，先重跑一次'},
+    {'type': 'callout', 'tone': 'warning', 'title': 'Note', 'content': 'The e2e [logs](https://ci.example/1) show ==timeout==; rerun once first'},
     {'type': 'echart', 'preset': 'line', 'data': []},
-    {'type': 'button', 'label': '重跑', 'action': 'rerun'},
+    {'type': 'button', 'label': 'Rerun', 'action': 'rerun'},
   ],
 });
 
 /// An explainer: a card with an eyebrow, a list, a timeline and code.
 final explainer = j({
   'items': [
-    {'type': 'text', 'size': 'h1', 'content': '发布流程'},
+    {'type': 'text', 'size': 'h1', 'content': 'Release process'},
     {
       'type': 'card',
       'tone': 'info',
-      'eyebrow': '第 1 章',
-      'title': '准备',
+      'eyebrow': 'Chapter 1',
+      'title': 'Prepared',
       'items': [
         {
           'type': 'list',
           'items': [
-            {'title': '冻结代码', 'desc': '周四 18:00 之后只合修复'},
-            {'title': '跑全量', 'desc': '六千多个测试，约 25 分钟'},
+            {'title': 'Code freeze', 'desc': 'After Thursday 18:00, only merge fixes'},
+            {'title': 'Run full suite', 'desc': 'Over 6,000 tests, about 25 minutes'},
           ],
         },
       ],
@@ -72,15 +72,15 @@ final explainer = j({
     {
       'type': 'timeline',
       'items': [
-        {'time': '10-29', 'title': '候选版', 'desc': '内部试用'},
-        {'time': '10-30', 'title': '公测'},
+        {'time': '10-29', 'title': 'Candidate version', 'desc': 'Internal trial'},
+        {'time': '10-30', 'title': 'Beta'},
       ],
     },
     {
       'type': 'keyvalue',
       'pairs': [
-        {'key': '版本', 'value': '0.10.0'},
-        {'key': '引擎', 'value': 'DSH 0.2.1-rc.4'},
+        {'key': 'Version', 'value': '0.10.0'},
+        {'key': 'Engine', 'value': 'KH Go 0.2.1-rc.4'},
       ],
     },
     {'type': 'code', 'lang': 'sh', 'code': 'flutter build apk --release'},

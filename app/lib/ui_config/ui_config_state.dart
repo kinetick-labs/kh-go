@@ -1,9 +1,9 @@
 // ui.json as app state. Each host has its own file: [uiConfigProvider] follows
 // one host's, keeps its last good text per host for the next cold start, and
 // [uiOverridesProvider] gives the active host's configuration minus the
-// settings set aside with 「恢复默认」. The ui*Provider values at the bottom merge
+// settings set aside with "Restore defaults". The ui*Provider values at the bottom merge
 // ui.json over the app's own settings for the screens to read, each with the
-// entry that set it (for 「来自 ui.json」).
+// entry that set it (for "from ui.json").
 
 import 'dart:async';
 import 'dart:io';
@@ -20,8 +20,9 @@ import '../state/appearance_state.dart';
 import '../state/connection_state.dart';
 import '../state/drawer_view_state.dart';
 import '../state/hosts_state.dart';
+import '../state/sessions_state.dart';
 import '../state/settings_state.dart';
-import '../ui/theme/accent.dart';
+import '../themes/accent.dart';
 import 'ui_config_ignores.dart';
 import 'ui_config_model.dart';
 import 'ui_config_parser.dart';
@@ -80,7 +81,34 @@ UiConfigSource? defaultUiConfigSource(Ref ref, HostRef host) {
   if (ref.watch(activeHostProvider) != host) return null;
   final conn = ref.watch(activeConnectionProvider.select((c) => c.value));
   if (conn == null || conn.isLocal || conn.kind != host.kind || conn.hostId != host.id) return null;
-  return RemoteUiConfigSource(host: DshUiRemoteHost(conn.client), kicks: ref.watch(uiConfigKicksProvider));
+  return RemoteUiConfigSource(
+    host: DshUiRemoteHost(
+      conn.client,
+      knownSessions: () async {
+        // Reuse the active host's already-loaded or in-flight session list
+        // instead of downloading the full unpaginated session/list a second
+        // time over a remote link.
+        if (!ref.mounted || !ref.exists(sessionsProvider)) return null;
+        if (ref.read(activeHostProvider) != host) return null;
+        if (!identical(ref.read(activeConnectionProvider).value?.client, conn.client)) return null;
+        final loaded = ref.read(sessionsProvider);
+        if (loaded.isLoading) {
+          try {
+            await ref.read(sessionsProvider.future);
+          } catch (_) {
+            return null;
+          }
+          if (!ref.mounted || ref.read(activeHostProvider) != host) return null;
+          if (!identical(ref.read(activeConnectionProvider).value?.client, conn.client)) return null;
+        } else if (!loaded.hasValue) {
+          return null;
+        }
+        final all = ref.read(sessionsProvider.notifier).allSessions;
+        return all.isEmpty ? null : all;
+      },
+    ),
+    kicks: ref.watch(uiConfigKicksProvider),
+  );
 }
 
 // ── One host's file ─────────────────────────────────────────────────────────
@@ -106,7 +134,7 @@ enum UiConfigAvailability {
   /// A remote host with no conversation yet.
   noSession,
 
-  /// A remote host where the dsh-go-ui skill is not installed and DSH home
+  /// A remote host where the dsh-go-ui skill is not installed and KH Go home
   /// is unknown.
   noSkill,
 
@@ -175,6 +203,9 @@ class UiConfigController extends Notifier<UiConfigState> {
 
   @override
   UiConfigState build() {
+    // Keep the singleton local host warm across brief host switches while
+    // allowing remote host entries to auto-dispose once inactive.
+    if (host.isLocal) ref.keepAlive();
     final source = ref.read(uiConfigSourceBuilderProvider)(ref, host);
     _source = source;
     if (!_now.restored) unawaited(_restore());
@@ -280,11 +311,13 @@ class UiConfigController extends Notifier<UiConfigState> {
   }
 }
 
-final uiConfigProvider = NotifierProvider.family<UiConfigController, UiConfigState, HostRef>(UiConfigController.new);
+final uiConfigProvider = NotifierProvider.autoDispose.family<UiConfigController, UiConfigState, HostRef>(
+  UiConfigController.new,
+);
 
 // ── The active host's configuration ─────────────────────────────────────────
 
-/// The active host's ui.json after 「恢复默认」: what the screens apply.
+/// The active host's ui.json after "Restore defaults": what the screens apply.
 class UiOverrides {
   const UiOverrides({required this.host, this.config = UiConfig.empty, this.load});
 
@@ -323,7 +356,7 @@ final uiSettingEntryProvider = Provider.family<UiConfigEntry?, UiSettingKey>(
   (ref, key) => ref.watch(uiOverridesProvider.select((o) => o.entryFor(key))),
 );
 
-/// 「恢复默认」 for [key] on the active host: the app's own setting applies
+/// "Restore Defaults" for [key] on the active host: the app's own setting applies
 /// again while the file keeps this value.
 Future<void> restoreUiDefault(UiOverrides overrides, UiIgnoresController ignores, UiSettingKey key) async {
   final entry = overrides.entryFor(key);
@@ -348,7 +381,7 @@ class UiValue<T> {
   int get hashCode => Object.hash(value, entry);
 }
 
-/// Light / dark: ui.json's `theme.mode` over 设置 › 外观.
+/// Light / dark: ui.json's `theme.mode` over Settings › Appearance.
 final uiThemeModeProvider = Provider<UiValue<ThemeMode>>((ref) {
   final mode = ref.watch(uiOverridesProvider.select((o) => o.config.themeMode));
   if (mode == null) return UiValue(ref.watch(settingsProvider.select((s) => s.themeMode)));
@@ -359,7 +392,7 @@ final uiThemeModeProvider = Provider<UiValue<ThemeMode>>((ref) {
   }, ref.watch(uiSettingEntryProvider(UiSettingKey.themeMode)));
 });
 
-/// The palette: ui.json's `theme.accentPreset` / `theme.accent` over 外观's.
+/// The palette: ui.json's `theme.accentPreset` / `theme.accent` over Appearance's.
 /// A custom colour goes through the same derivation and contrast guard as
 /// the appearance page's.
 final uiAccentProvider = Provider<UiValue<AppAccent>>((ref) {
@@ -406,11 +439,4 @@ final uiSeatOverridesProvider = Provider<SeatOverrides>((ref) {
 /// Whether ui.json hides [UiHideItem] on the active host.
 final uiHiddenProvider = Provider.family<bool, UiHideItem>(
   (ref, item) => ref.watch(uiOverridesProvider.select((o) => o.hides(item))),
-);
-
-// ── Skill auto-install hook ─────────────────────────────────────────────────
-
-/// True while the on-device engine is running (the skill installer's cue).
-final uiLocalEngineRunningProvider = Provider<bool>(
-  (ref) => ref.watch(localRuntimeProvider.select((s) => s.status.phase == RuntimePhase.running)),
 );

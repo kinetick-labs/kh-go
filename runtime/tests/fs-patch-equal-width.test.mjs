@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-const options = { skip: !prefix && 'prepared DSH prefix required' };
+const options = { skip: !prefix && 'prepared KH Go prefix required' };
 let modulePromise;
 function api() {
   if (!modulePromise) {
@@ -23,7 +23,7 @@ async function check(before, body, after) {
 }
 
 test('equal width replacement preserves Unicode content', options, async () => {
-  await check('a\n中文🙂\nc\n', '-中文🙂\n+新🙂', 'a\n新🙂\nc\n');
+  await check('a\nChinese🙂\nc\n', '-Chinese🙂\n+New🙂', 'a\nNew🙂\nc\n');
 });
 test('several separated equal width hunks retain intervening lines', options, async () => {
   await check('a\nb\nc\nd\ne\n', '-a\n+A\n@@\n-c\n+C\n@@\n-e\n+E', 'A\nb\nC\nd\nE\n');
@@ -64,4 +64,28 @@ test('unmatched hunk reports structured failure without changing caller inputs',
     failure: { hunkLineNumber: 3, stage: 'oldLines', searchStart: 0, pattern: ['missing'] },
   });
   assert.deepEqual(operation.hunks, saved);
+});
+
+test('many equal-width hunks do not copy untouched file lines', options, async t => {
+  const { applyHunks } = await api();
+  const lines = Array.from({ length: 10000 }, (_, index) => `line-${index}`);
+  const hunks = Array.from({ length: 1000 }, (_, index) => ({
+    lineNumber: index + 1, oldLines: [lines[1 + index * 9]],
+    newLines: [`edited-${index}`], isEndOfFile: false,
+  }));
+  const expected = lines.map((line, index) => index >= 1 && (index - 1) % 9 === 0 && index <= 8992
+    ? `edited-${(index - 1) / 9}` : line).join('\n') + '\n';
+  const slice = Array.prototype.slice;
+  let copied = 0;
+  Array.prototype.slice = function(...args) {
+    const result = Reflect.apply(slice, this, args);
+    if (this.length === 10000 && this[0] === 'line-0') copied += result.length;
+    return result;
+  };
+  let result;
+  try { result = applyHunks(lines.join('\n') + '\n', hunks); }
+  finally { Array.prototype.slice = slice; }
+  assert.deepEqual(result, { ok: true, after: expected });
+  t.diagnostic(JSON.stringify({ lines: lines.length, hunks: hunks.length, copied }));
+  assert.equal(copied, 0);
 });

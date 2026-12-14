@@ -47,12 +47,12 @@ void main() {
   testWidgets('schedule task renders complete instructions and every metadata field as readable text', (tester) async {
     final request = _request();
     await _chat(tester, request);
-    final prompt = [for (var i = 1; i <= 45; i++) '$i. 检查合成项目，保留完整结果与换行。', '最后一行：只报告测试结果。'].join('\n');
+    final prompt = [for (var i = 1; i <= 45; i++) '$i. Check the composite project and preserve the complete result and line breaks.', 'Last line: report only the test results.'].join('\n');
     expect(find.text(prompt), findsOneWidget, reason: 'real line feeds, not JSON escape text');
     expect(tester.widget<Text>(find.text(prompt)).maxLines, isNull);
     for (final text in [
       'update',
-      '合成每日检查',
+      'Synthesize daily check',
       'synthetic-task',
       'daily',
       '23:00:00.000',
@@ -88,13 +88,13 @@ void main() {
     testWidgets('scrolling the full schedule body keeps choices stationary at $size/$scale', (tester) async {
       final request = _request();
       final harness = await _chat(tester, request, size: size, scale: scale);
-      final submit = find.widgetWithText(FilledButton, '提交');
+      final submit = find.widgetWithText(FilledButton, 'Submit');
       // ChatList follows pending questions to their actions. Check that real
       // position; ensureVisible assumes a viewport without ChatList's anchor.
       expect(submit.hitTestable(), findsOneWidget);
-      expect(find.text('授权 / Authorize').hitTestable(), findsOneWidget);
+      expect(find.text('Authorize / Authorize').hitTestable(), findsOneWidget);
       expect(tester.widget<FilledButton>(submit).onPressed, isNull);
-      final choiceRect = tester.getRect(find.text('授权 / Authorize'));
+      final choiceRect = tester.getRect(find.text('Authorize / Authorize'));
       final submitRect = tester.getRect(submit);
       final scroll = find.descendant(of: find.byType(ScheduleQuestionBody), matching: find.byType(Scrollable));
       final position = tester.state<ScrollableState>(scroll).position;
@@ -103,7 +103,7 @@ void main() {
       await tester.drag(find.byType(ScheduleQuestionBody), const Offset(0, -180));
       await pumpFrames(tester);
       expect(position.pixels, greaterThan(before + 100));
-      expect(tester.getRect(find.text('授权 / Authorize')), choiceRect);
+      expect(tester.getRect(find.text('Authorize / Authorize')), choiceRect);
       expect(tester.getRect(submit), submitRect);
       // Use actual inner drags: Flutter's scrollUntilVisible ends by revealing
       // every ancestor, which would also move the anchored outer ChatList.
@@ -112,10 +112,10 @@ void main() {
         await pumpFrames(tester, 2);
       }
       expect(find.text('null').hitTestable(), findsOneWidget, reason: 'the last optional field is reachable');
-      expect(tester.getRect(find.text('授权 / Authorize')), choiceRect);
+      expect(tester.getRect(find.text('Authorize / Authorize')), choiceRect);
       expect(tester.getRect(submit), submitRect);
       expect(harness.controllers['s1']!.answers, isEmpty);
-      await tester.tap(find.text('授权 / Authorize'));
+      await tester.tap(find.text('Authorize / Authorize'));
       await tester.pump();
       expect(harness.controllers['s1']!.answers, isEmpty, reason: 'selecting is not submitting');
       await tester.tap(submit);
@@ -123,14 +123,14 @@ void main() {
       final answer = harness.controllers['s1']!.answers.single;
       expect(identical(answer.$1, request), isTrue);
       expect(answer.$2.single.id, request.questions.single.id);
-      expect(answer.$2.single.selected, ['授权 / Authorize']);
+      expect(answer.$2.single.selected, ['Authorize / Authorize']);
       expect(answer.$2.single.custom, isNull);
       expect(tester.takeException(), isNull);
     });
   }
 
   testWidgets('a short schedule keeps real newlines distinct from literal backslashes', (tester) async {
-    const prompt = '第一行\n第二行中的字面量 \\n 保持原样。';
+    const prompt = 'First line\nThe literal \\n in the second line stays as-is.';
     final payload = _payload();
     final question = (payload['questions'] as List).single as Map<String, dynamic>;
     final original = question['question'] as String;
@@ -141,9 +141,9 @@ void main() {
     final request = UserQuestionRequest.fromWaterfall('short-task', 's1', payload);
     await _chat(tester, request);
     expect(find.text(prompt), findsOneWidget);
-    expect(find.text('合成每日检查'), findsOneWidget);
+    expect(find.text('Synthesize daily check'), findsOneWidget);
     expect(find.text(r'visible\u202ekey'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '提交')).onPressed, isNull);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Submit')).onPressed, isNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -172,12 +172,55 @@ void main() {
     });
   }
 
+  testWidgets('schedule authorization ignores a restored custom draft and requires an explicit choice', (tester) async {
+    usePhoneView(tester);
+    final bucket = PageStorageBucket();
+    final answers = <QuestionAnswer>[];
+    final payload = _payload();
+    (payload['questions'] as List).single['question'] = 'Select an item';
+    Widget page(String purpose) => testApp(
+      Scaffold(
+        body: PageStorage(
+          bucket: bucket,
+          child: QuestionCard(
+            key: ValueKey(purpose),
+            request: UserQuestionRequest.fromWaterfall('same-event', 's1', {...payload, 'purpose': purpose}),
+            onAnswer: (_, value) async => answers.addAll(value),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(page('ordinary'));
+    await tester.tap(find.text('Other answers'));
+    await pumpFrames(tester);
+    await tester.enterText(find.byType(TextField), 'Additional notes');
+    await tester.pump();
+    final submit = find.widgetWithText(FilledButton, 'Submit');
+    expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
+    await tester.tap(find.text('Authorize / Authorize'));
+    await tester.pump();
+
+    await tester.pumpWidget(page('schedule-authorization'));
+    expect(find.text('Other answers'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+    expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+    await tester.tap(find.text('Authorize / Authorize'));
+    await tester.pump();
+    expect(answers, isEmpty);
+    await tester.tap(submit);
+    await tester.pump();
+    expect(answers.single.selected, ['Authorize / Authorize']);
+    expect(answers.single.custom, isNull);
+  });
+
   testWidgets('a matching purpose alone does not reinterpret an unrelated question id', (tester) async {
     final payload = _payload();
     (payload['questions'] as List).single['id'] = 'ordinary-question';
     final request = UserQuestionRequest.fromWaterfall('ordinary', 's1', payload);
     await _chat(tester, request);
     expect(find.byType(ScheduleQuestionBody), findsNothing);
+    expect(find.text('Other answers'), findsOneWidget);
     expect(find.text(request.questions.single.question), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

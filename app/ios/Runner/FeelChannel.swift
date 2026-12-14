@@ -3,7 +3,7 @@ import CoreHaptics
 import Flutter
 import UIKit
 
-// 声音与触感: dsh/feel (lib/feel/feel.dart), after android/.../feel/FeelPlugin.kt.
+// Sound & haptics: dsh/feel (lib/feel/feel.dart), after android/.../feel/FeelPlugin.kt.
 //
 // Every haptic is a few beats (lib/feel/feel_patterns.dart) — when, how strong, how
 // sharp, and for a swell how long it builds — and Core Haptics plays exactly
@@ -36,7 +36,8 @@ final class FeelChannel {
       guard let self else { return result(nil) }
       switch call.method {
       case "probe":
-        result(["haptics": true, "sounds": true])
+        // Core Haptics is the Taptic Engine: fine enough for the faint, quick beats.
+        result(["haptics": true, "sounds": true, "motor": supportsHaptics ? "composed" : "basic"])
       case "patterns":
         if let raw = call.arguments as? [String: [[NSNumber]]] { self.setPatterns(raw) }
         result(nil)

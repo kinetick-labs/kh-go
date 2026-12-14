@@ -1,7 +1,7 @@
-// 酒馆 › 模型渠道: where the tavern sends its requests. DeepSeek's own API
+// Tavern › Model channels: where the tavern sends its requests. DeepSeek's own API
 // with the app's key is built in; the person may add any OpenAI-compatible
 // endpoint (a relay, OpenRouter, a model on their own computer) with its own
-// key and model. The list lives in 酒馆设置 (tavern_settings.dart); each
+// key and model. The list lives in Tavern settings (tavern_settings.dart); each
 // channel's key is kept in the Keystore-backed secure storage, never in
 // preferences.
 
@@ -39,7 +39,7 @@ class TavernChannel {
   final String model;
 
   /// Speaks DeepSeek's own API (a relay in front of it): prefix continuation
-  /// on `/beta` and the 思考 switch. Off, a plain Chat Completions endpoint.
+  /// on `/beta` and the Thinking switch. Off, a plain Chat Completions endpoint.
   final bool deepseek;
 
   /// Sent with every request (OpenRouter's `HTTP-Referer`, Azure's

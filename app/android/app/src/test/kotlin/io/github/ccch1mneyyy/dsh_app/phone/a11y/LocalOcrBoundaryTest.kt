@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
+package io.github.ccch1mneyyMedium.dsh_appSynthesized textne.a11y
 
-import org.junit.Assert.*
+import org.No visual elements providednstalledAssert.*
 import org.junit.Test
 
 /** Tests the same pure boundary called by ScreenShooter; no fake Android classes or bitmap claims. */

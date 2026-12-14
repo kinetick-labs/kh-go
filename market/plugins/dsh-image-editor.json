@@ -1,0 +1,25 @@
+{
+  "name": "dsh-image-editor",
+  "version": "0.2.0",
+  "title": {
+    "zh": "Shenhuo Layer Editor",
+    "en": "Image Editor"
+  },
+  "summary": {
+    "zh": "Upload images via MCP, separate layers after confirming credits, edit in an external browser, export PSD on demand and download to the current host workspace.",
+    "en": "Upload images through MCP, separate layers after confirming the credit quote, edit in an external browser, and export PSD files to the active host workspace."
+  },
+  "category": "media",
+  "tags": [
+    "image",
+    "mcp"
+  ],
+  "keywords": [
+    "Shenhuo",
+    "layer editing",
+    "PSD",
+    "photo editing"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/chenyth/dsh-image-editor"
+}

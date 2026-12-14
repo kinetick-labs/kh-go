@@ -49,14 +49,14 @@ void main() {
     final harness = _Harness();
     await tester.pumpWidget(testApp(const ChatScreen(), overrides: harness.overrides));
     await pumpFrames(tester, 4);
-    final branch = find.byTooltip('从这里分叉');
+    final branch = find.byTooltip('Fork from here');
     await tester.tap(branch);
     await tester.tap(branch);
     await tester.pump();
     expect(harness.controller.branched, [2]);
     expect(find.descendant(of: branch, matching: find.byType(CircularProgressIndicator)), findsOneWidget);
     final button = find.ancestor(of: branch, matching: find.byType(IconButton));
-    final copy = find.byTooltip('复制');
+    final copy = find.byTooltip('Copy');
     expect(tester.getSize(button), const Size(36, 36));
     expect(tester.getSize(branch), tester.getSize(copy));
     harness.controller.gate.complete(const ForkOutcome('fork-session'));

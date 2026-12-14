@@ -1,0 +1,25 @@
+{
+  "name": "dsh-draw",
+  "version": "0.2.31",
+  "title": {
+    "zh": "Multi-engine image generation",
+    "en": "Multi-engine image generation"
+  },
+  "summary": {
+    "zh": "Static image generation routing: a single image_generate tool, routed by configuration to OpenAI Images, Zhipu CogView or compatible endpoints, with health-aware fallback and session quota.",
+    "en": "Static image generation router: one image_generate tool with config-driven routing to OpenAI Images, Zhipu CogView or any compatible endpoint, health-aware fallback and per-session quota."
+  },
+  "category": "media",
+  "tags": [
+    "image",
+    "provider"
+  ],
+  "keywords": [
+    "Text-to-image",
+    "OpenAI Images",
+    "CogView",
+    "AI drawing"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/PerryLink/dsh-draw"
+}

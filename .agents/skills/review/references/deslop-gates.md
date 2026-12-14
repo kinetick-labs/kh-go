@@ -1,46 +1,48 @@
-# dsh-Go 清理判据与分类
+# dsh-Go cleanup criteria and classification
 
-本文件定义审查发现的类型、严重度、置信度及删除证明；[报告格式](report-contract.md)负责呈现与最终裁决。仓库约束仍以 [AGENTS.md](../../../../AGENTS.md) 和 [CONTRIBUTING.md](../../../../CONTRIBUTING.md) 为准，不复制或另造运行时、协议和生成物规则。
+This document defines the types, severity, confidence, and deletion proof for review findings; [report format](report-contract.md) covers presentation and final adjudication. Repository constraints remain governed by [AGENTS.md](../../../../AGENTS.md) and [CONTRIBUTING.md](../../../../CONTRIBUTING.md); do not copy or invent runtime, protocol, or generated-artifact rules.
 
-## 先判断是否值得报告
+## First decide whether it is worth reporting
 
-1. **候选**：重复代码、单调用者、空 catch、fallback、过时注释或扫描器告警，只说明需要核查，不能直接判错或删除。
-2. **发现**：指出当前可达的错误结果、契约违反或具体维护成本，并能定位到当前改动；不能靠作者风格、代码行数或“以后可能有问题”定性。
-3. **可修改项**：在发现之外，证明删除或合并不会损失行为、所有权边界、兼容性和回归覆盖。没有这项证明，就只报告或提问，不自动清理。
+1. **Candidate**: duplicated code, single caller, empty catch, fallback, outdated comment, or scanner warning only indicates that verification is needed; it cannot be directly judged wrong or deleted.
+2. **Finding**: identifies a currently reachable incorrect result, contract violation, or concrete maintenance cost, and can be traced to the current change; it cannot be characterized based on author style, line count, or "might be a problem later."
+3. **Actionable item**: beyond a finding, proves that deletion or consolidation will not lose behavior, ownership boundaries, compatibility, or regression coverage. Without this proof, only report or ask questions; do not clean up automatically.
 
-## 严重度与熵类型
+## Severity and entropy types
 
-| 分类 | 判定依据 | 审查轴 |
+| Category | Basis for determination | Review axis |
 |---|---|---|
-| defect | 已有具体错误行为，或违反公共契约、安全与仓库硬规则；即使表面只是冗余、注释或测试问题，也按实际影响分类 | A–D |
-| slop | 没有已证明的行为缺陷，但有双处维护、无收益的状态/异常边界、误导性文档或与主题无关的审查成本 | E |
-| 纯偏好 | 只涉及命名、空行、排序或个人认为更优雅的写法，且未违反仓库明文规则 | 不报告 |
+| defect | Already has concrete incorrect behavior, or violates public contracts, security, or hard repository rules; even if it appears to be only redundancy, comments, or test issues, classify by actual impact | A–D |
+| slop | No proven behavioral defect, but has dual maintenance, state/exception boundaries with no benefit, misleading documentation, or review cost unrelated to the topic | E |
+| pure preference | Only involves naming, blank lines, ordering, or a style the individual considers more elegant, and does not violate explicit repository rules | Do not report |
 
-- **❌ 阻断**：当前改动引入了可证明的实质错误、安全问题或硬规则违反，不能通过隐瞒风险或改测试期待来接受。
-- **⚠️ 待闭环**：有明确影响或必要验证尚缺；合并前应修复、补证，或由维护者明确接受具体残余风险。不能用它包装只有猜测的缺陷。
-- **💡 可选改进**：证据充分但影响仅限较小维护成本，不应冒充合并阻断项。
+- **❌ Blocking**: the current change introduces a provable substantive error, security issue, or hard-rule violation, and cannot be accepted by hiding risk or changing test expectations.
+- **⚠️ Needs closure**: has a clear impact or necessary verification is still missing; before merge it should be fixed, substantiated, or the specific residual risk explicitly accepted by the maintainer. It cannot be used to package defects that are only conjectural.
+- **💡 Optional improvement**: evidence is sufficient, but the impact is limited to minor maintenance cost; it should not masquerade as a merge blocker.
 
-置信度与严重度独立：**高**表示因果链、位置与影响均已有直接证据；**中**表示机制确定，但影响范围仍有限定。只有猜测、未知调用方或缺少关键前提的条目进入澄清问题，不作为低置信 finding 发布。高置信度不等于高严重度。
+Confidence and severity are independent: **High** means the causal chain, location, and impact all have direct evidence; **Medium** means the mechanism is certain, but the scope of impact is still bounded. Only items that are guesses, have unknown callers, or lack key prerequisites go into clarification questions and are not published as low-confidence findings. High confidence does not equal high severity.
 
-## 删除或合并前的证明
+## Proof before deletion or consolidation
 
-共同检查静态引用、字符串/动态注册、公共 API、模块副作用、生成来源、测试夹具和平台分支。不能把搜索无匹配当成无调用方。
+Check static references, string/dynamic registration, public APIs, module side effects, generation sources, test fixtures, and platform branches jointly. A search with no matches must not be treated as no callers.
 
-| 候选 | 需要补的证据 |
+| Candidate | Evidence to add |
 |---|---|
-| 未使用符号或死路径 | 检查 Dart 导出、JS package exports、Cordis 服务/事件、Riverpod provider、平台通道、插件协议与生成器等实际入口；未知的公共消费者不得直接删除 |
-| 重复 helper | 对比输入边界、错误语义、返回值、生命周期、平台差异与副作用；先确定权威实现，再迁移调用方；文本相似不代表语义等价 |
-| 单调用者封装 | 证明它不承担资源所有权、第三方适配、版本兼容、平台隔离或测试替换边界；仅有一次调用不是冗余证据 |
-| catch / fallback / 防御分支 | 证明它吞掉真实错误、伪装成功、掩盖契约漂移，或与已有检查完全重叠且没有独立可达路径；资源清理、旧主机兼容、断线与异步状态隔离不能仅因分支多就删除 |
-| 注释或文档 | 证明它与当前实现、入口或命令矛盾；保留解释不变量、兼容原因和平台限制的短说明 |
-| 测试或快照 | 证明删除不丢失独立不变量与平台覆盖；按[验证映射](verification-map.md#反假绿检查)检查坏基线和独立判定依据，不能靠更新 golden 或放宽断言掩盖失败 |
-| 无关改动 | 指出它与当前目标无关以及增加的审查/回滚成本，优先拆分，不借机扩大清理范围 |
+| Unused symbols or dead paths | Check actual entry points such as Dart exports, JS package exports, Cordis services/events, Riverpod providers, platform channels, plugin protocols, and generators; unknown public consumers must not be deleted directly |
+| Duplicate helper | Compare input boundaries, error semantics, return values, lifecycle, platform differences, and side effects; determine the authoritative implementation first, then migrate callers; textual similarity does not imply semantic equivalence |
+| Single-caller wrapper | Prove that it does not carry resource ownership, third-party adaptation, version compatibility, platform isolation, or test replacement boundaries; a single call is not evidence of redundancy |
+| catch / fallback / defensive branches | Prove that it swallows real errors, fakes success, masks contract drift, or, for internal calls already guaranteed by types/upper layers, invents overly strict condition checks, hard range truncation, and fallbacks with no independently reachable path beyond the requirements; resource cleanup, legacy host compatibility, disconnection, and async state isolation must not be deleted merely because there are many branches |
+| Continued file bloat / fake abstraction | New logic is mindlessly stuffed into an existing giant file instead of being naturally split smaller according to existing responsibilities, or conversely creates empty-shell wrapper layers with no benefit and switches outside the requirements; splitting must keep ownership clear and not introduce additional abstraction tax |
+| Comment noise and documentation dead links | Prove that it is a What comment restating code, AI wave/dispatch numbering (`Pro`/`W17`/`STAGE*`/`Phase`/`CR-*`/`ADD##`), an explanation that contradicts the current implementation, or a dead link pointing to a nonexistent local `.md`; retain short explanations of Why, non-obvious invariants, compatibility reasons, and platform limitations |
+| Ownerless process `.md` | Check whether it belongs to a single-patch `docs/maintenance/` contract, a one-off progress diary/acceptance report/wave note, `docs/_wip/`, or a `docs/design/` file not registered in `docs/architecture.md` / `docs/design/harmonyos/README.md`; violations of `tooling/check_docs_hygiene.py` are ❌ Blocking, and the rest are treated as slop and required to be moved into the Commit/PR description or deleted (also check whether any test or script reads the file) |
+| Tests or snapshots | Prove that deletion does not lose independent invariants and platform coverage; follow [verification mapping](verification-map.md#anti-fake-green-check) to check bad baselines and independent determination bases; do not mask failures by updating golden files or loosening assertions |
+| Unrelated changes | Point out that it is unrelated to the current goal and the added review/rollback cost; prefer splitting it out, and do not use it as an opportunity to expand the cleanup scope |
 
-## DSH Go 的边界
+## KH Go boundaries
 
-- 先保用户输入与会话事实、请求幂等和资源归属，再考虑减少代码；不得以精简为由把引擎事实改成客户端猜测。
-- Flutter 原生界面、纯 Dart 客户端、bridge 和 patched runtime 是不同职责；跨端核验按[契约门禁](contract-gates.md)执行，不把架构分层误判成重复实现。
-- 测试从聚焦回归开始，是否扩大以改动风险和证据决定；手机上的 CPU、温度和可用工具链是实际限制，停止或未运行如实记录。
-- 本文件不依赖另一份项目 checkout、全局技能目录或外部扫描脚本。部署仓库时保留整个 `.agents/skills/review/`，由支持项目技能目录的 Coding Agent 加载。
+- Preserve user input and session facts, request idempotency, and resource ownership first, then consider reducing code; do not turn engine facts into client guesses under the pretext of simplification.
+- Flutter native UI, pure Dart client, bridge, and patched runtime have different responsibilities; cross-platform verification follows [contract gates](contract-gates.md); do not misjudge architectural layering as duplicate implementation.
+- Testing starts with focused regression; whether to expand is determined by change risk and evidence; when target devices, architecture engines, or toolchains are missing, truthfully record what was not run and why.
+- This document does not depend on another project checkout, a global skill directory, or an external scanning script. When deploying the repository, keep the entire `.agents/skills/review/` so that Coding Agents that support project skill directories can load it.
 
-实施顺序与授权边界遵循 [SKILL.md](../SKILL.md) 的“阶段 6”；不要另建一套清理流程。未获得当次授权，不自动修改文件、发布评论或提交代码。
+Implementation order and authorization boundaries follow "Phase 6" in [SKILL.md](../SKILL.md); do not create a separate cleanup process. Without authorization for the current task, do not automatically modify files, post comments, or commit code.

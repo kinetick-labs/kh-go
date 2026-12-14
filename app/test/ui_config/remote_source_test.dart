@@ -1,4 +1,4 @@
-// The remote source against a fake host: DSH home from the skill or $HOME,
+// The remote source against a fake host: KH Go home from the skill or $HOME,
 // reads, paging, `workspaceFiles/changes`, the polling fallback, refusals.
 
 import 'dart:async';
@@ -26,7 +26,7 @@ class FakeRemoteHost implements UiRemoteHost {
   int probes = 0;
   DshRemoteException? refuse;
 
-  /// Older hosts refuse to watch a file that does not exist; DSH 0.2.1
+  /// Older hosts refuse to watch a file that does not exist; KH Go 0.2.1
   /// watches it and reports the creation.
   bool watchMissingFails = false;
   final watchers = <String, StreamController<DshWorkspaceWatchFrame>>{};
@@ -138,14 +138,14 @@ void main() {
     await kicks.close();
   });
 
-  test('DSH home from the skill path', () {
+  test('KH Go home from the skill path', () {
     expect(dshHomeFromSkillPath('/srv/dsh/skills/dsh-go-ui/SKILL.md'), '/srv/dsh');
     expect(dshHomeFromSkillPath('/srv/dsh/skills/dsh-go-ui/'), '/srv/dsh');
     expect(dshHomeFromSkillPath('/srv/dsh/skills/other/SKILL.md'), isNull);
     expect(dshHomeFromSkillPath('skills/dsh-go-ui/SKILL.md'), isNull);
   });
 
-  test('reads the file under the skill\'s DSH home and follows its changes', () async {
+  test('reads the file under the skill\'s KH Go home and follows its changes', () async {
     host.write(customPath, '{"version": 1, "density": "compact"}');
     start();
     await until(() => lastText() != null);
@@ -303,6 +303,48 @@ void main() {
     expect(page.version, 'v1');
     await client.mux.ready();
     expect(remote.userHome, '/home/remote');
+  });
+
+  test('DshUiRemoteHost reuses knownSessions without session/list, and falls back if retried with same id', () async {
+    final carrier = _Carrier();
+    carrier.handlers['session/list'] = (_) => {
+      'items': [
+        {'sessionId': 'fallback', 'updatedAt': 7000},
+      ],
+    };
+    final client = DshClient.withCarrier(carrier);
+    addTearDown(client.close);
+    final cached = [
+      SessionSummary(
+        sessionId: 'old',
+        updatedAt: DateTime.fromMillisecondsSinceEpoch(1000, isUtc: true),
+        running: false,
+        blank: false,
+        agentAvailable: false,
+      ),
+      SessionSummary(
+        sessionId: 'sub',
+        updatedAt: DateTime.fromMillisecondsSinceEpoch(9000, isUtc: true),
+        running: false,
+        blank: false,
+        agentAvailable: false,
+        origin: 'subagent',
+      ),
+      SessionSummary(
+        sessionId: 'cached-new',
+        updatedAt: DateTime.fromMillisecondsSinceEpoch(5000, isUtc: true),
+        running: false,
+        blank: false,
+        agentAvailable: false,
+      ),
+    ];
+    final remote = DshUiRemoteHost(client, knownSessions: () => cached);
+    expect(await remote.recentSessionId(), 'cached-new');
+    expect(carrier.calls.where((c) => c == 'session/list'), isEmpty);
+
+    // Asking again while knownSessions still has the same rejected id falls back to live session/list.
+    expect(await remote.recentSessionId(), 'fallback');
+    expect(carrier.calls.where((c) => c == 'session/list'), hasLength(1));
   });
 
   test('a refusal is denied', () async {

@@ -37,7 +37,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../../../tooling/companion/offline_http.dart';
 
-const _line = '这个报错终于少了一行，我陪你松口气。';
+const _line = 'This error finally has one less line; I will breathe a sigh of relief with you.';
 final _at = DateTime.utc(2026, 12, 1, 15, 59, 59).millisecondsSinceEpoch;
 
 class _Host extends ActiveHostController {
@@ -54,7 +54,7 @@ class _Pack extends CompanionPackStore {
   _Pack(super.root);
   @override
   Future<({CompanionCharacter character, String? key})> characterIdentity() async =>
-      (character: const CompanionCharacter(name: '伙伴'), key: 'receipt-character');
+      (character: const CompanionCharacter(name: 'Companion'), key: 'receipt-character');
 }
 
 /// [openApp]: the line comes before she opens an app on the phone.
@@ -91,7 +91,7 @@ http.Response _reply({String text = _line, bool openApp = false, String toolId =
         'index': 1,
         'delta': {
           'type': 'input_json_delta',
-          'partial_json': jsonEncode({'app': '计算器'}),
+          'partial_json': jsonEncode({'app': 'Calculator'}),
         },
       },
       {'type': 'content_block_stop', 'index': 1},
@@ -298,9 +298,9 @@ void main() {
         CompanionLocal.at(root, nowMilliseconds: () => _at),
         nowMilliseconds: () => _at,
       );
-      const opening = '我先打开计算器。';
-      const whileLocked = '我再打开一次确认。';
-      const afterUnlock = '计算器已经打开好了。';
+      const opening = 'I will open the calculator first.';
+      const whileLocked = 'I will open it once more to confirm.';
+      const afterUnlock = 'The calculator is already open.';
       final muted = os == 'android' && interactive == false;
       final warming = Completer<void>();
       final firstReady = Completer<bool>();
@@ -482,7 +482,7 @@ void main() {
         await container.read(companionResidencyProvider.notifier).refresh();
         await owner.submit('');
         expect(owner.active, isTrue);
-        expect(await owner.submit('打开计算器，再打开一次确认'), isTrue);
+        expect(await owner.submit('Open the calculator, then open it once more to confirm'), isTrue);
         await warming.future.timeout(const Duration(seconds: 5));
         await secondRequested.future.timeout(const Duration(seconds: 5));
         if (!preparing) {
@@ -571,7 +571,7 @@ void main() {
     });
   }
 
-  Future<void> shownWhileVoiceWaits({bool checkScreenPace = false}) async {
+  Future<void> shownWhileVoiceWaits({bool checkScreenPace = false, bool preview = false, bool? lateDisplay}) async {
     SharedPreferences.setMockInitialValues({});
     final root = await Directory.systemTemp.createTemp('screen-display-receipt-');
     final database = sqlite3.openInMemory();
@@ -583,6 +583,13 @@ void main() {
     );
     final preparing = Completer<void>();
     final ready = Completer<bool>();
+    final fetching = Completer<void>();
+    final audio = Completer<http.Response>();
+    final settings = CompanionVoiceSettings(on: true,
+        source: preview ? CompanionVoiceSource.openai : CompanionVoiceSource.system);
+    final displayRequested = Completer<void>();
+    final displayAnswer = Completer<bool>();
+    var containerClosed = false;
     final displayed = <String>[];
     final bubbleIds = <String>[];
     final spoken = <String>[];
@@ -603,6 +610,10 @@ void main() {
       if (call.method == 'companionLine') {
         displayed.add((call.arguments! as Map)['text']! as String);
         bubbleIds.add((call.arguments! as Map)['id']! as String);
+        if (lateDisplay != null) {
+          displayRequested.complete();
+          return displayAnswer.future;
+        }
         return true;
       }
       if (call.method == 'status') {
@@ -647,7 +658,13 @@ void main() {
     });
     messenger.setMockMethodCallHandler(CompanionResidency.channel, (_) async => {'enabled': false, 'epoch': 0});
     final voice = CompanionVoice(voiceChannel);
-    final speaker = CompanionSpeaker(voice, () => MockClient((_) async => _reply()), () async => root);
+    final speaker = CompanionSpeaker(voice, () => MockClient((request) async {
+      if ((jsonDecode(request.body) as Map)['input'] == _line) {
+        fetching.complete();
+        return audio.future;
+      }
+      return http.Response.bytes([0x49, 0x44, 0x33, 0x03, 0], 200);
+    }), () async => root);
     final background = CompanionLightMemoryTransport(apiKey: () => '');
     final provider = Provider<({CompanionAgent agent, CompanionAlwaysOnOwner owner})>((ref) {
       final agent = CompanionAgent(
@@ -669,9 +686,7 @@ void main() {
         companionFloatStoreProvider.overrideWithValue(() async => _Pack(root)),
         companionMemoryOwnerProvider(root.absolute.path).overrideWith((ref) => memory),
         companionSpeakerProvider.overrideWithValue(speaker),
-        companionEffectiveVoiceProvider.overrideWithValue(
-          const CompanionVoiceSettings(on: true, source: CompanionVoiceSource.system),
-        ),
+        companionEffectiveVoiceProvider.overrideWithValue(settings),
         petOverlayProvider.overrideWith(_ShownOverlay.new),
         companionInitiativeClockProvider.overrideWithValue(
           () => CompanionInitiativeClock(wallMs: now, monoMs: now - _at, offsetMinutes: 480),
@@ -696,6 +711,18 @@ void main() {
         },
         isCurrentObservation: () async => true,
       );
+      if (lateDisplay != null) {
+        await Future.any<void>([displayRequested.future, observation.then((_) {})]);
+        expect(displayed, [_line]);
+        keep.close();
+        container.dispose();
+        containerClosed = true;
+        displayAnswer.complete(lateDisplay);
+        expect(await observation, lateDisplay);
+        expect(memory.store.messages().map((row) => row['text']), [if (lateDisplay) _line]);
+        expect(preparing.isCompleted, isFalse);
+        return;
+      }
       await preparing.future;
       await Future<void>.delayed(Duration.zero);
       expect(displayed, [_line]);
@@ -707,7 +734,17 @@ void main() {
       expect(bubbleIds.single, startsWith('screen:'), reason: 'a screen aside uses the native screen reading time');
       expect(bubbleIds.single, isNot(rows.single['id']), reason: 'a transient bubble has its own identity');
 
-      if (checkScreenPace) {
+      if (preview) {
+        expect(await observation, isTrue);
+        await fetching.future.timeout(const Duration(seconds: 5));
+        await resident.owner.screen.configure(enabled: true);
+        await Future<void>.delayed(const Duration(seconds: 3));
+        expect(captures, 0, reason: 'the pending sentence still owns its voice slot');
+        expect(await speaker.preview(settings, 'Preview.'), isNull);
+        await captured.future.timeout(const Duration(seconds: 5), onTimeout: () {});
+        expect(captures, greaterThan(0), reason: 'preview stopped the sentence before native playback could report it');
+        expect(spoken, isEmpty);
+      } else if (checkScreenPace) {
         expect(await observation, isTrue);
         await resident.owner.screen.configure(enabled: true);
         expect(resident.owner.screen.state.value, containsPair('resident_active', true));
@@ -752,9 +789,13 @@ void main() {
       expect(memory.store.messages().where((row) => (row['id']! as String).startsWith('screen:')), hasLength(1));
     } finally {
       if (!ready.isCompleted) ready.complete(false);
+      if (!audio.isCompleted) audio.complete(http.Response('closed', 503));
+      if (!displayAnswer.isCompleted) displayAnswer.complete(false);
       if (observation != null) await observation;
-      keep.close();
-      container.dispose();
+      if (!containerClosed) {
+        keep.close();
+        container.dispose();
+      }
       speaker.dispose();
       voice.dispose();
       memory.dispose();
@@ -773,9 +814,16 @@ void main() {
     }
   }
 
+  for (final shown in [false, true]) {
+    test('the native overlay answer survives closing its provider: $shown', () => shownWhileVoiceWaits(lateDisplay: shown));
+  }
+
   test('a shown screen line is recorded before voice preparation settles', () => shownWhileVoiceWaits());
   test('screen observing waits for voice warm-up, speech and the actual remaining bubble',
     () => shownWhileVoiceWaits(checkScreenPace: true));
+
+  test('a same-voice preview releases screen capture while the old sentence is still fetching',
+    () => shownWhileVoiceWaits(preview: true));
 
   test('an older screen voice preparation cannot replace a newer accepted line', () async {
     await HttpOverrides.runZoned(() async {
@@ -808,8 +856,8 @@ void main() {
         await request.response.close();
       }
 
-      const earlier = '这一页的报错少了一行。';
-      const later = '新页面已经显示编译成功了。';
+      const earlier = 'This page has one less error line.';
+      const later = 'The new page now shows that compilation succeeded.';
       const key = 'sk-screen-voice-order-fixture';
       const wait = Duration(seconds: 3);
       final displayed = <String>[];
@@ -1004,8 +1052,8 @@ void main() {
       CompanionLocal.at(root, nowMilliseconds: () => _at),
       nowMilliseconds: () => _at,
     );
-    const opening = '我先打开计算器。';
-    const screenLine = '这里的计算结果已经出来了。';
+    const opening = 'I will open the calculator first.';
+    const screenLine = 'The calculation result here is ready.';
     final fetching = Completer<void>();
     final audio = Completer<http.Response>();
     final nextRound = Completer<void>();
@@ -1046,7 +1094,7 @@ void main() {
           return jsonEncode({
             'result': {
               'content': [
-                {'type': 'text', 'text': '已打开计算器'},
+                {'type': 'text', 'text': 'Calculator opened'},
               ],
             },
           });
@@ -1127,7 +1175,7 @@ void main() {
     try {
       await container.read(companionResidencyProvider.notifier).refresh();
       await owner.submit(''); // Wait for the real resident to open.
-      expect(await owner.submit('打开计算器'), isTrue);
+      expect(await owner.submit('Open calculator'), isTrue);
       // Her opening is still being fetched, never reached the native voice, as her phone work goes on.
       await fetching.future.timeout(const Duration(seconds: 5));
       await nextRound.future.timeout(const Duration(seconds: 5));
@@ -1187,4 +1235,173 @@ void main() {
       }
     }
   });
+
+  Future<void> checkFloatingReply(String mark) async {
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
+    final root = await Directory.systemTemp.createTemp('float-answer-once-');
+    final memory = CompanionMemoryOwner(
+      CompanionMemoryStore(sqlite3.openInMemory(), nowMilliseconds: () => _at),
+      CompanionLocal.at(root, nowMilliseconds: () => _at),
+      nowMilliseconds: () => _at,
+    );
+    const answer = 'I am here; I saw that part just now too.';
+    final bubbles = <({String id, String text})>[];
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const overlayChannel = MethodChannel('dsh/pet_overlay');
+    const voiceChannel = MethodChannel('dsh/companion_voice');
+    const phoneChannel = MethodChannel('dsh/phone');
+    const screenEvents = MethodChannel('dsh/companion_screen/state');
+    const widgetChannel = MethodChannel('dsh/companion_widget');
+    const remindersChannel = MethodChannel('dsh/companion_reminders');
+    messenger.setMockMethodCallHandler(overlayChannel, (call) async {
+      if (call.method == 'companionLine') {
+        final args = call.arguments! as Map;
+        bubbles.add((id: args['id']! as String, text: args['text']! as String));
+        return true;
+      }
+      if (call.method == 'status') return {'showing': true, 'interactive': true};
+      return null;
+    });
+    messenger.setMockMethodCallHandler(voiceChannel, (_) async => true);
+    messenger.setMockMethodCallHandler(phoneChannel, (call) async {
+      if (call.method == 'companionScreenState' && (call.arguments as Map?)?['op'] == 'cost') return null;
+      return {'enabled': false, 'resident_active': true};
+    });
+    messenger.setMockMethodCallHandler(screenEvents, (_) async => null);
+    messenger.setMockMethodCallHandler(widgetChannel, (_) async => true);
+    messenger.setMockMethodCallHandler(remindersChannel, (call) async {
+      if (call.method == 'clock') return {'utcMs': _at, 'zoneId': 'Asia/Shanghai', 'offsetSeconds': 28800};
+      if (call.method == 'capabilities') return {'executorId': 'receipt-phone'};
+      return null;
+    });
+    messenger.setMockMethodCallHandler(CompanionResidency.channel, (call) async {
+      if (call.method == 'update') return true;
+      if (call.method == 'clear') return null;
+      return {'enabled': true, 'running': true, 'epoch': 1};
+    });
+    final voice = CompanionVoice(voiceChannel);
+    final speaker = CompanionSpeaker(voice, () => MockClient((_) async => http.Response('', 503)), () async => root);
+    final background = CompanionLightMemoryTransport(apiKey: () => '');
+    late final CompanionAgent agent;
+    var modelCalls = 0;
+    final container = ProviderContainer(
+      overrides: [
+        activeHostProvider.overrideWith(_Host.new),
+        activeConnectionProvider.overrideWithValue(const AsyncData<HostConnection?>(null)),
+        companionFloatStoreProvider.overrideWithValue(() async => _Pack(root)),
+        companionMemoryOwnerProvider(root.absolute.path).overrideWith((ref) => memory),
+        companionSpeakerProvider.overrideWithValue(speaker),
+        companionEffectiveVoiceProvider.overrideWithValue(null),
+        companionAgentProvider.overrideWith((ref) {
+          final created = CompanionAgent(
+            ref: ref,
+            memoryTransport: () => background,
+            host: () => null,
+            apiKey: () => 'controlled-float-key',
+            client: () => MockClient((_) async {
+              if (++modelCalls == 1) return _reply(text: '$mark$answer');
+              // Anything else she notifies while looking at the screen.
+              agent.notifyListeners();
+              return _reply();
+            }),
+          );
+          ref.onDispose(created.dispose);
+          return created;
+        }),
+        petOverlayProvider.overrideWith(_ShownOverlay.new),
+        companionInitiativeClockProvider.overrideWithValue(
+          () => CompanionInitiativeClock(wallMs: _at, monoMs: 0, offsetMinutes: 480),
+        ),
+      ],
+    );
+    await container.read(companionModeProvider.notifier).choose(CompanionMode.light);
+    final keep = container.listen(companionAlwaysOnOwnerProvider, (_, _) {});
+    final owner = container.read(companionAlwaysOnOwnerProvider);
+    agent = container.read(companionAgentProvider);
+    final finished = Completer<void>();
+    void onFinished() {
+      if (!agent.running && agent.text.contains(answer) && !finished.isCompleted) finished.complete();
+    }
+
+    try {
+      await container.read(companionResidencyProvider.notifier).refresh();
+      await owner.submit(''); // Wait for the real resident to open.
+      agent.addListener(onFinished);
+      expect(await owner.submit('Are you there', fromFloat: true), isTrue);
+      await finished.future.timeout(const Duration(seconds: 5));
+      await pumpEventQueue();
+      expect(modelCalls, 1);
+      expect(memory.store.requests().where((row) => row['category'] == 'chat'), hasLength(1));
+      final completed = bubbles.where((bubble) => bubble.text.contains(answer)).toList();
+      expect(completed, isNotEmpty);
+      final firstShown = completed.first;
+      expect(completed.map((bubble) => bubble.text).toSet(), {answer});
+      expect(completed.map((bubble) => bubble.id).toSet(), {firstShown.id});
+      final before = bubbles.length;
+
+      await owner.screen.refresh();
+      expect(
+        await agent.observeScreen(
+          context: {
+            'type': 'screen_observation',
+            'observed_at_ms': _at,
+            'text': 'A compiler error has just disappeared.',
+          },
+          isCurrentObservation: () async => true,
+        ),
+        isTrue,
+      );
+      agent.notifyListeners();
+      await pumpEventQueue();
+      expect(
+        bubbles.skip(before).map((b) => b.text),
+        [_line],
+        reason: 'her answer stays put while she looks, and does not come back over her screen line',
+      );
+
+      // Opening her floating chat again: the screen line is part of the conversation.
+      final callsBeforeOpening = modelCalls;
+      final requestIdsBeforeOpening = memory.store.requests().map((row) => row['id']).toSet();
+      final opened = Completer<Object?>();
+      await messenger.handlePlatformMessage(
+        overlayChannel.name,
+        overlayChannel.codec.encodeMethodCall(const MethodCall('companionAskTarget')),
+        (data) => opened.complete(data == null ? null : overlayChannel.codec.decodeEnvelope(data)),
+      );
+      final target = await opened.future.timeout(const Duration(seconds: 5));
+      final recent = [for (final row in (target! as Map)['recent']! as List) ((row as Map)['role'], row['text'])];
+      expect(recent, [('user', 'Are you there'), ('assistant', answer), ('assistant', _line)]);
+      expect(recent[1].$2, firstShown.text);
+      expect(modelCalls, callsBeforeOpening);
+      expect(memory.store.requests().map((row) => row['id']).toSet(), requestIdsBeforeOpening);
+    } finally {
+      agent.removeListener(onFinished);
+      owner.close();
+      await pumpEventQueue();
+      keep.close();
+      container.dispose();
+      speaker.dispose();
+      voice.dispose();
+      memory.dispose();
+      await root.delete(recursive: true);
+      for (final channel in [
+        overlayChannel,
+        voiceChannel,
+        phoneChannel,
+        screenEvents,
+        widgetChannel,
+        remindersChannel,
+        CompanionResidency.channel,
+      ]) {
+        messenger.setMockMethodCallHandler(channel, null);
+      }
+    }
+  }
+
+  test('her answer in the floating chat is not shown again while she looks at the screen', () => checkFloatingReply(''));
+  for (final (kind, mark) in [('emotion', '[emotion:happy]'), ('action', '[action:nod]')]) {
+    test('the Android floating Light reply hides its $kind mark on first display and reopening',
+        () => checkFloatingReply(mark));
+  }
 }

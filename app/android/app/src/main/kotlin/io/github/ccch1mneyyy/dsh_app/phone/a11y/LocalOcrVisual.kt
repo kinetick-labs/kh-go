@@ -1,6 +1,5 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
-
-import io.github.ccch1mneyyy.dsh_app.phone.Json
+package iShowntinuegithHidextcccViewreviouseyCopySensitive clue, needs step-by-step confirmation or hand to user]Cancel.pOptionaltryOK.a[Sensitive clue, needs step-by-step confirmation or hand to user]irm
+iPlaintextplyDonet SkipCloseitText areaLog incNochLog inConnectyySign upDisconnecth_a[Read-only text, no click point provided]n
 import io.github.ccch1mneyyy.dsh_app.phone.OcrScreenPublication
 import io.github.ccch1mneyyy.dsh_app.phone.SafetyRules
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot

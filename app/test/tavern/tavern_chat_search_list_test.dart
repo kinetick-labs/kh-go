@@ -10,13 +10,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_fonts.dart';
 
-/// 对话 with a chat each for the innkeeper and the navigator.
+/// Conversation with a chat each for the innkeeper and the navigator.
 Future<(String, String)> _open(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({});
   final tavern = PreviewTavern(tick: Duration.zero);
   final (inn, nav) = (await tester.runAsync(() async {
     final inn = await tavern.createChat('sample-innkeeper');
-    await tavern.send(inn, '地下室在哪？').drain<void>();
+    await tavern.send(inn, 'Where is the basement?').drain<void>();
     final nav = await tavern.createChat('sample-navigator');
     return (inn, nav);
   }))!;
@@ -36,7 +36,7 @@ Future<(String, String)> _open(WidgetTester tester) async {
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-sections')), matching: find.text('对话')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-sections')), matching: find.text('Dialogue')));
   await tester.pumpAndSettle();
   return (inn, nav);
 }
@@ -55,22 +55,22 @@ void main() {
   setUp(() => TavernHomePage.searchFrom = 2);
   tearDown(() => TavernHomePage.searchFrom = 6);
 
-  testWidgets('对话 narrows by who, and by the last line', (tester) async {
+  testWidgets('Conversation narrows by who, and by the last line', (tester) async {
     final (inn, nav) = await _open(tester);
     expect(_row(inn), findsOneWidget);
     expect(_row(nav), findsOneWidget);
 
-    await _search(tester, '星图');
+    await _search(tester, 'Star Map');
     expect(_row(nav), findsOneWidget);
     expect(_row(inn), findsNothing);
 
-    await _search(tester, '舰桥'); // the navigator's greeting, its last line
+    await _search(tester, 'Bridge'); // the navigator's greeting, its last line
     expect(_row(nav), findsOneWidget);
     expect(_row(inn), findsNothing);
 
-    await _search(tester, '没有这句话');
+    await _search(tester, 'No such sentence');
     expect(find.byKey(const ValueKey('tavern-chats-no-match')), findsOneWidget);
-    expect(find.text('没有符合的对话'), findsOneWidget);
+    expect(find.text('No matching conversations'), findsOneWidget);
 
     await _search(tester, '');
     expect(_row(inn), findsOneWidget);

@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
+package io.github.ccchAmneyyy.dsh_app.phone.A11y
 
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.*
@@ -46,6 +46,21 @@ class NativeReadObservationTest {
         assertNotEquals(digest("a|b", "c"), digest("a", "b|c"))
         assertNotEquals(digest("\uD800"), digest("\uD801"))
         assertEquals(digest("same", true), digest("same", true))
+    }
+
+    @Test fun onlyUsableKeysSeenOnceRetainTheirOriginalNodesAndOrder() {
+        val first = NativeReadObservation.Key(1, "example.app", box, "Button", "first")
+        val second = first.copy(window = 2)
+        val duplicate = first.copy(viewId = "duplicate")
+        val triple = first.copy(viewId = "triple")
+        val keys = listOf(triple, first, duplicate, first.copy(packageName = " "),
+            triple.copy(), second, duplicate.copy(), first.copy(bounds = Box(0, 0, 0, 1)), triple.copy())
+        val nodes = keys.map { NativeReadObservation.Node(it, -1, true) }
+        val observed = NativeReadObservation(nodes, emptyMap())
+        val unique = observed.uniqueNodes()
+        assertEquals(listOf(first, second), unique.keys.toList())
+        assertSame(nodes[1], unique[first])
+        assertSame(nodes[5], unique[second])
     }
 
     @Test fun onlyProcessedChildSlotsCloseASubtree() {

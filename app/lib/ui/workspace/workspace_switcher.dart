@@ -1,20 +1,23 @@
 // The drawer's workspace switcher: one quiet row above the conversations
-// (「全部对话 ⌄」 / 「dsh-app ⌄」) that opens a sheet of the host's workspaces —
-// pinned first, then groups, then the rest — with 「添加工作区」 and
-// 「管理工作区」. Picking one filters the drawer and new conversations start
+// ( "All conversations ⌄"  /  "dsh-app ⌄") that opens a sheet of the host's workspaces —
+// pinned first, then groups, then the rest — with "Add workspace" and
+//  "Manage workspace". Picking one filters the drawer and new conversations start
 // there (official sidebar: `dsh-client-ui-workspace`).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/connection_state.dart';
 import '../../state/drawer_view_state.dart';
 import '../../state/sessions_state.dart';
 import '../../state/workspaces_state.dart';
 import '../common/app_sheet.dart';
+import '../common/empty_view.dart';
 import '../common/list_page_row.dart';
 import '../common/row_marks.dart';
+import '../common/search_capsule.dart';
 import '../common/sheet_title_bar.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
@@ -99,7 +102,7 @@ class WorkspaceSwitcher extends ConsumerWidget {
 
 enum _SheetAction { add, manage }
 
-/// 「工作区」: 全部对话, the host's workspaces, 「添加工作区」, 「管理工作区」.
+///  "Workspace": All Conversations, the host's workspaces,  "Add Workspace",  "Manage Workspaces".
 Future<void> showWorkspaceSheet(BuildContext context, {required VoidCallback onManage}) async {
   final action = await showAppSheet<_SheetAction>(
     context,
@@ -117,19 +120,53 @@ Future<void> showWorkspaceSheet(BuildContext context, {required VoidCallback onM
   }
 }
 
-class WorkspaceSheet extends ConsumerWidget {
+class WorkspaceSheet extends ConsumerStatefulWidget {
   const WorkspaceSheet({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<WorkspaceSheet> createState() => _WorkspaceSheetState();
+}
+
+class _WorkspaceSheetState extends ConsumerState<WorkspaceSheet> {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final workspaces = ref.watch(workspacesProvider.select((s) => s.workspaces));
-    final sections = ref.watch(workspaceSectionsProvider);
+    final searchable = workspaces.length >= 5 || _search.text.isNotEmpty;
+    final query = _search.text.trim().toLowerCase();
+    var sections = ref.watch(workspaceSectionsProvider);
     final selected = ref.watch(selectedWorkspaceProvider)?.workspaceId;
     final counts = ref.watch(workspaceCountsProvider);
     final total = ref.watch(sessionsProvider.select((s) => s.value?.length ?? 0));
     final local = ref.watch(activeConnectionProvider.select((c) => c.value?.isLocal ?? true));
     final prefs = ref.read(workspacePrefsProvider.notifier);
+
+    if (query.isNotEmpty) {
+      // Filtering before grouping could reorder groups. Pinned rows still match their saved group.
+      final groups = ref.watch(workspacePrefsProvider.select((p) => p.groups));
+      bool matches(String? text) => text?.toLowerCase().contains(query) ?? false;
+      final filtered = <WorkspaceSection>[];
+      for (final section in sections) {
+        final items = [
+          for (final w in section.items)
+            if (matches(workspaceTitle(w)) ||
+                matches(w.path) ||
+                matches(displayPath(w.path, local: local)) ||
+                matches(groups[w.workspaceId]))
+              w,
+        ];
+        if (items.isNotEmpty) filtered.add(WorkspaceSection(section.kind, section.title, items));
+      }
+      sections = filtered;
+    }
 
     void pick(String? id) {
       prefs.select(id);
@@ -137,28 +174,50 @@ class WorkspaceSheet extends ConsumerWidget {
     }
 
     const margin = EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12);
+    final height = MediaQuery.sizeOf(context).height * 0.8;
     return SafeArea(
       top: false,
+      minimum: EdgeInsets.only(bottom: searchable ? MediaQuery.viewInsetsOf(context).bottom : 0),
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+        // Keep the field still as the result list shrinks.
+        constraints: BoxConstraints(minHeight: searchable ? height : 0, maxHeight: height),
         child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SheetTitleBar(l10n.remoteWorkspace),
-              SheetGroup(
-                margin: margin,
-                children: [
-                  _ChoiceRow(
-                    icon: AppIcons.conversations,
-                    title: l10n.remoteWorkspaceAllChats,
-                    count: total,
-                    selected: selected == null,
-                    onTap: () => pick(null),
+              if (searchable)
+                Padding(
+                  padding: margin,
+                  child: SearchCapsule(
+                    controller: _search,
+                    hint: MaterialLocalizations.of(context).searchFieldLabel,
+                    onChanged: (_) => setState(() {}),
+                    onClear: () => setState(_search.clear),
                   ),
-                ],
-              ),
+                ),
+              if (query.isEmpty)
+                SheetGroup(
+                  margin: margin,
+                  children: [
+                    _ChoiceRow(
+                      icon: AppIcons.conversations,
+                      title: l10n.remoteWorkspaceAllChats,
+                      count: total,
+                      selected: selected == null,
+                      onTap: () => pick(null),
+                    ),
+                  ],
+                )
+              else if (sections.isEmpty)
+                EmptyView(
+                  icon: AppIcons.noResults,
+                  title: l10n.botsNoResults,
+                  compact: true,
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                ),
               for (final section in sections)
                 SheetGroup(
                   title: section.title,
@@ -172,7 +231,7 @@ class WorkspaceSheet extends ConsumerWidget {
                         count: counts[w.workspaceId] ?? 0,
                         selected: selected == w.workspaceId,
                         onTap: () => pick(w.workspaceId),
-                        onLongPress: () => showWorkspaceActions(context, w),
+                        onLongPress: feelPress(() => showWorkspaceActions(context, w)),
                       ),
                   ],
                 ),
@@ -234,7 +293,7 @@ class _ChoiceRow extends StatelessWidget {
           title: title,
           subtitle: subtitle,
           meta: count == 0 ? null : '$count',
-          // The ✓'s ink ends on the edge 「管理工作区」's › ends on.
+          // The ✓'s ink ends on the edge "Manage workspaces" 's › ends on.
           trailing: RowCheck(visible: selected),
           onTap: onTap,
         ),

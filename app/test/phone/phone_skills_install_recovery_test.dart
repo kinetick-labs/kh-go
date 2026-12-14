@@ -30,18 +30,18 @@ Map<String, Object?> _draft(String id, String display, {String session = _localS
   'id': id,
   'name': 'phone-$id',
   'display': display,
-  'description': '在应用里搜索',
-  'whenToUse': '需要搜索时',
+  'description': 'Search in app',
+  'whenToUse': 'When search is needed',
   'apps': <String>[],
   'kind': 'new',
   'sections': {
-    'entry': '打开搜索页',
-    'steps': '1. 输入搜索词\n2. 搜索',
-    'pitfalls': '- 等待结果',
-    'success': '出现搜索结果',
-    'handoff': '找不到输入框时',
+    'entry': 'Open search page',
+    'steps': '1. Enter search term\n2. Search',
+    'pitfalls': '- Wait for result',
+    'success': 'Search results appear',
+    'handoff': 'When input box is not found',
   },
-  'body': '# 搜索\n\n打开搜索页，输入搜索词并确认出现结果。',
+  'body': '# Search\n\nOpen the search page, enter a search term, and confirm that results appear.',
   'from': {'sessionId': session, 'taskId': 7},
   'createdAt': 101,
 };
@@ -186,7 +186,7 @@ Future<_Harness> _pump(
   await tester.pumpWidget(
     goldenApp(
       brightness: Brightness.light,
-      prefs: const OnboardingPrefs(loaded: true, welcomeSeen: true, localDeclined: true),
+      prefs: const OnboardingPrefs(loaded: true, welcomeSeen: true, officialChannelsSeen: true, localDeclined: true),
       overrides: [
         operatingSystemProvider.overrideWithValue('android'),
         if (phonePlugin) phoneChannelProvider.overrideWithValue(PhoneChannel(events: phoneEvents)),
@@ -283,14 +283,14 @@ void main() {
       expect(h.container.read(phoneSkillsProvider).hasError, isFalse);
       expect(h.container.read(phoneSkillsProvider).value!.drafts, isEmpty);
 
-      final local = _draft('local', '本机草稿');
-      native.listing = _listing([_draft('remote', '远程草稿', session: _remoteSession), local]);
+      final local = _draft('local', 'Local draft');
+      native.listing = _listing([_draft('remote', 'Remote draft', session: _remoteSession), local]);
       native.pushSkill({'type': 'skillDraft', 'draft': local});
       await _flush(tester);
       expect(native.reads, 14);
       expect(find.byType(PhoneSkillDraftCard), findsOneWidget);
-      expect(find.text('本机草稿'), findsOneWidget);
-      expect(find.text('远程草稿'), findsNothing);
+      expect(find.text('Local draft'), findsOneWidget);
+      expect(find.text('Remote draft'), findsNothing);
       expect(h.container.read(activeHostProvider), HostRef.local);
 
       for (final phase in [
@@ -309,13 +309,67 @@ void main() {
     }
   });
 
+  testWidgets('an exhausted installed chat lists its saved draft when the app returns', (tester) async {
+    final native = _Native()..listing = _io;
+    final h = await _pump(
+      tester,
+      native: native,
+      runtime: _Runtime(const RuntimeStatus(phase: RuntimePhase.installed, installedVersion: 'v1')),
+    );
+    Future<void> background() async {
+      for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await _flush(tester);
+    }
+
+    Future<void> foreground() async {
+      for (final state in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await _flush(tester);
+    }
+
+    try {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      h.container.read(activeHostProvider.notifier).select(HostRef.local);
+      await _flush(tester);
+      h.container.read(currentSessionProvider.notifier).select(_localSession);
+      await _flush(tester);
+      await background();
+      await foreground();
+      expect(native.reads, 1); // The scheduled first retry still owns this read.
+      for (final ms in [200, 400, 800, 1600, 3200, 6400, 6400, 6400, 6400, 6400]) {
+        await tester.pump(Duration(milliseconds: ms));
+        await _flush(tester);
+      }
+      expect(native.reads, 11);
+      expect(native.listening, isFalse);
+      await background();
+      final memo = _draft('memo', 'Weekly notes');
+      native.listing = _listing([memo]);
+      native.pushSkill({'type': 'skillDraft', 'draft': memo});
+      await _flush(tester);
+      expect(native.reads, 11);
+      await foreground();
+      expect(native.reads, 12);
+      expect(native.listening, isTrue);
+      expect(find.byKey(const ValueKey('phone-skill-banner-memo')), findsOneWidget);
+      await background();
+      await foreground();
+      expect(native.reads, 12);
+    } finally {
+      await h.close(tester);
+    }
+  });
+
   testWidgets('drafts saved during the initial list request refresh the chat banner once', (tester) async {
     final native = _Native();
     final snapshot = native.holdRead();
     final h = await _pump(tester, native: native);
     try {
-      final other = _draft('other', '其他会话的草稿');
-      final draft = _draft('new', '刚生成的草稿', session: _remoteSession);
+      final other = _draft('other', 'Drafts from other conversations');
+      final draft = _draft('new', 'Just-generated draft', session: _remoteSession);
       native.listing = _listing([other, draft]);
       native.pushSkill({'type': 'skillDraft', 'draft': other});
       native.pushSkill({'type': 'skillDraft', 'draft': draft});
@@ -324,8 +378,8 @@ void main() {
       snapshot.complete(_listing());
       await _flush(tester);
       expect(native.reads, 2);
-      expect(find.text('刚生成的草稿'), findsOneWidget);
-      expect(find.text('其他会话的草稿'), findsNothing);
+      expect(find.text('Just-generated draft'), findsOneWidget);
+      expect(find.text('Drafts from other conversations'), findsNothing);
       expect(tester.takeException(), isNull);
     } finally {
       await h.close(tester);
@@ -351,13 +405,13 @@ void main() {
           h.visible.value = false;
           await _flush(tester);
         }
-        native.pushSkill(_outcome('计时技能', session: session, change: change));
+        native.pushSkill(_outcome('Timer skill', session: session, change: change));
         await _flush(tester);
         h.visible.value = true;
         await _flush(tester);
         final expected = visible && session == _remoteSession ? findsOneWidget : findsNothing;
         expect(find.byType(SnackBar), expected);
-        expect(find.textContaining('计时技能'), expected);
+        expect(find.textContaining('Timer skill'), expected);
         expect(find.byType(SnackBarAction), change == 'suspended' ? findsOneWidget : findsNothing);
         expect(native.reads, 1);
 
@@ -377,11 +431,11 @@ void main() {
     final first = native.holdRead();
     final h = await _pump(tester, native: native);
     try {
-      native.pushSkill(_outcome('名单返回时的提示'));
+      native.pushSkill(_outcome('Prompt when the list is returned'));
       first.complete(_listing());
       await _flush(tester);
       expect(native.reads, 2);
-      expect(find.textContaining('名单返回时的提示'), findsOneWidget);
+      expect(find.textContaining('Prompt when the list is returned'), findsOneWidget);
       ScaffoldMessenger.of(tester.element(find.byType(PhoneSkillBanner))).removeCurrentSnackBar();
       await tester.pump(const Duration(milliseconds: 300));
       await _flush(tester);
@@ -401,9 +455,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       await _flush(tester);
       expect(native.reads, 2);
-      native.pushSkill(_outcome('首次读取重试中的提示'));
+      native.pushSkill(_outcome('Message while retrying first read'));
       await _flush(tester);
-      expect(find.textContaining('首次读取重试中的提示'), findsOneWidget);
+      expect(find.textContaining('Message while retrying first read'), findsOneWidget);
       expect(native.reads, 2);
       native.listing = _listing();
       retry.complete(native.listing);
@@ -429,9 +483,9 @@ void main() {
       h.runtime.report(const RuntimeStatus(phase: RuntimePhase.installed, installedVersion: 'two'));
       await _flush(tester);
       expect(native.reads, 2);
-      native.pushSkill(_outcome('读取失败期间的提示'));
+      native.pushSkill(_outcome('Prompt during read failure'));
       await _flush(tester);
-      expect(find.textContaining('读取失败期间的提示'), findsOneWidget);
+      expect(find.textContaining('Prompt during read failure'), findsOneWidget);
       expect(native.listening, isTrue);
       expect(native.reads, 2);
       for (final ms in [200, 400, 800, 1600, 3200, 6400, 6400, 6400, 6400, 6400]) {
@@ -440,9 +494,9 @@ void main() {
       }
       expect(native.reads, 12);
       expect(h.container.read(phoneSkillsProvider).isLoading, isFalse);
-      native.pushSkill(_outcome('重试耗尽后的提示'));
+      native.pushSkill(_outcome('Prompt after retries are exhausted'));
       await _flush(tester);
-      expect(find.textContaining('重试耗尽后的提示'), findsOneWidget);
+      expect(find.textContaining('Prompt after retries are exhausted'), findsOneWidget);
       expect(native.reads, 12);
       h.visible.value = false;
       await _flush(tester);
@@ -552,15 +606,15 @@ void main() {
       // Native installation and list reads share a worker. Its version event
       // can reach Dart before the older queued list response; keep list replies
       // FIFO, with the replacement build pending when the old response arrives.
-      old.complete(_listing([_draft('old', '旧草稿', session: _remoteSession)]));
+      old.complete(_listing([_draft('old', 'Old draft', session: _remoteSession)]));
       await _flush(tester);
       expect(h.container.read(phoneSkillsProvider).isLoading, isTrue);
-      final draft = _draft('current', '当前草稿', session: _remoteSession);
+      final draft = _draft('current', 'Current draft', session: _remoteSession);
       native.listing = _listing([draft]);
       current.complete(native.listing);
       await _flush(tester);
-      expect(find.text('当前草稿'), findsOneWidget);
-      expect(find.text('旧草稿'), findsNothing);
+      expect(find.text('Current draft'), findsOneWidget);
+      expect(find.text('Old draft'), findsNothing);
 
       native.pushSkill({'type': 'skillDraft', 'draft': draft});
       await _flush(tester);
@@ -583,7 +637,7 @@ void main() {
       expect(reads, 1);
       h.runtime.report(const RuntimeStatus(phase: RuntimePhase.installing, installedVersion: 'v1'));
       final old = native.holdRead();
-      final oldDraft = _draft('old', '旧草稿', session: _remoteSession);
+      final oldDraft = _draft('old', 'Old draft', session: _remoteSession);
       native.pushSkill({'type': 'skillDraft', 'draft': oldDraft});
       native.pushSkill({'type': 'skillDraft', 'draft': _draft('another-old', 'Earlier draft')});
       await _flush(tester);
@@ -598,13 +652,13 @@ void main() {
       final waiting = h.container.read(phoneSkillsProvider);
       expect(waiting.isLoading, isTrue);
       expect(waiting.value?.drafts ?? const [], isEmpty);
-      expect(find.text('旧草稿'), findsNothing);
+      expect(find.text('Old draft'), findsNothing);
 
-      final draft = _draft('current', '当前草稿', session: _remoteSession);
+      final draft = _draft('current', 'Current draft', session: _remoteSession);
       native.listing = _listing([draft]);
       current.complete(native.listing);
       await _flush(tester);
-      expect(find.text('当前草稿'), findsOneWidget);
+      expect(find.text('Current draft'), findsOneWidget);
       native.pushSkill({'type': 'skillDraft', 'draft': draft});
       await _flush(tester);
       expect(native.reads, reads + 3);

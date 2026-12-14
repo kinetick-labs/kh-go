@@ -3,17 +3,18 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const prefix = process.argv[2];
-if (!prefix) throw new Error('用法：node link-dsh.mjs <已安装且版本锁定的 DSH prefix>');
+if (!prefix) throw new Error('Usage: node link-dsh.mjs <installed and version-locked KH Go prefix>');
+const { dshVersion } = JSON.parse(await readFile(new URL('../package/composition.json', import.meta.url), 'utf8'));
 const source = await realpath(join(resolve(prefix), 'node_modules/@deepseek-ai'));
 for (const name of ['dsh-subprocess', 'dsh-subprocess-local', 'dsh-sandbox']) {
   const pkg = JSON.parse(await readFile(join(source, name, 'package.json'), 'utf8'));
-  if (pkg.version !== '0.2.2-rc.1') throw new Error(`${name} 版本不符：${pkg.version}`);
+  if (pkg.version !== dshVersion) throw new Error(`${name} version mismatch: ${pkg.version}, expected ${dshVersion}`);
 }
 const target = join(dirname(fileURLToPath(import.meta.url)), 'node_modules/@deepseek-ai');
 const existing = await lstat(target).catch(error => {
   if (error.code !== 'ENOENT') throw error;
 });
 if (existing) {
-  if (!existing.isSymbolicLink() || await realpath(target) !== source) throw new Error('目标已有不同的 DSH 依赖；不覆盖，请使用独立安装目录');
+  if (!existing.isSymbolicLink() || await realpath(target) !== source) throw new Error('Target already has a different KH Go dependency; not overwriting; use a separate installation directory');
 } else await symlink(source, target, 'dir');
-console.log('O4 DSH 依赖版本与解析路径已核对');
+console.log('O4 KH Go dependency versions and resolution paths have been verified');

@@ -1,0 +1,26 @@
+{
+  "name": "dsh-gacha-calendar-go",
+  "version": "0.13.1",
+  "title": {
+    "zh": "Gacha Calendar · Mobile",
+    "en": "Gacha Calendar Go"
+  },
+  "summary": {
+    "zh": "Native view of gacha banners and event schedules, with game following, search, countdowns and manual refresh.",
+    "en": "Native gacha and event schedules with game selection, search, countdowns and manual refresh."
+  },
+  "category": "fun",
+  "tags": [
+    "game",
+    "android"
+  ],
+  "keywords": [
+    "gacha calendar",
+    "banner",
+    "gacha pull",
+    "countdown",
+    "gacha"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/Sophiacyl/dsh-gacha-calendar-go"
+}

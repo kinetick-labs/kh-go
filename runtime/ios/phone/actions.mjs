@@ -9,7 +9,7 @@ const text = (value, name, max = 8192) => {
 const optional = (value, name, max) => value === undefined ? undefined : text(value, name, max);
 const number = value => {
   const result = text(value, 'number', 100);
-  if (!/^[+\d ()-]+$/.test(result) || !/\d/.test(result)) throw invalid('号码只能含数字、+、空格、括号和连字符，不支持服务码。');
+  if (!/^[+\d ()-]+$/.test(result) || !/\d/.test(result)) throw invalid('"Phone numbers may contain only digits, +, spaces, parentheses, and hyphens; service codes are not supported."');
   return result;
 };
 
@@ -17,24 +17,24 @@ const number = value => {
 export function actionFor(name, args) {
   switch (name) {
     case 'open': {
-      if (args.background === true) throw unsupported('iOS 没有后台屏。');
+      if (args.background === true) throw unsupported('"iOS has no background screen."');
       if (args.app !== undefined) return runner('open', { app: text(args.app, 'app', 256) });
       const value = text(args.url, 'url', 2048);
       let url;
-      try { url = new URL(value); } catch { throw invalid('url 不是有效网址。'); }
+      try { url = new URL(value); } catch { throw invalid('"url is not a valid URL."'); }
       if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) {
-        throw unsupported('iOS open 仅支持无内嵌凭据的 HTTP/HTTPS 链接；拨号、分享请使用对应 intent。');
+        throw unsupported('"iOS open supports only HTTP/HTTPS links without embedded credentials; use the corresponding intent for dialing or sharing."');
       }
       return { kind: 'open', url: url.href };
     }
     case 'notify': return { kind: 'notify', title: text(args.title, 'title', 256), text: text(args.text, 'text') };
     case 'clipboard': {
       if (typeof args.set === 'string' && args.get !== true) {
-        if (Buffer.byteLength(args.set) > 8192 || args.set.includes('\0')) throw invalid('剪贴板文字过长或含空字节。');
+        if (Buffer.byteLength(args.set) > 8192 || args.set.includes('\0')) throw invalid('"Clipboard text is too long or contains null bytes."');
         return { kind: 'clipboard-set', text: args.set };
       }
       if (args.get === true && args.set === undefined) return { kind: 'clipboard-get' };
-      throw invalid('clipboard 必须且只能指定 set 或 get:true。');
+      throw invalid('"clipboard must specify exactly one of set or get:true."');
     }
     case 'intent': {
       switch (args.kind) {
@@ -45,26 +45,26 @@ export function actionFor(name, args) {
         case 'dial': return { kind: 'dial', number: number(args.number) };
         case 'sms_draft': return { kind: 'sms-draft', number: args.number === undefined ? undefined : number(args.number), text: text(args.text, 'text') };
         case 'share': {
-          if (args.app !== undefined) throw unsupported('iOS 分享由用户在系统分享面板选择目标，不能按 Android 应用名指定。');
+          if (args.app !== undefined) throw unsupported('"For iOS sharing, the user chooses the target in the system share sheet; it cannot be specified by Android app name."');
           return { kind: 'share', text: text(args.text, 'text') };
         }
         case 'settings': {
-          if (args.page !== 'home' || args.app !== undefined) throw unsupported('iOS 只支持 settings(page:"home") 打开 DSH Go 自身设置，不能打开其他系统设置页或其他 App 设置。');
+          if (args.page !== 'home' || args.app !== undefined) throw unsupported('"iOS supports only settings(page:”home”) to open KH Go’s own settings; it cannot open other system settings pages or other app settings."');
           return { kind: 'settings' };
         }
         case 'navigate': {
-          if (args.lat !== undefined || args.lng !== undefined) throw unsupported('目录中的坐标语义是 GCJ-02，不能直接作为 Apple Maps 坐标；iOS 请改用 destination 地址或地点名。');
-          if (args.map !== undefined) throw unsupported('iOS 此实现使用 Apple Maps，不接受 Android 目录中的 amap/baidu 选择。');
+          if (args.lat !== undefined || args.lng !== undefined) throw unsupported('"Coordinates in the catalog use GCJ-02 semantics and cannot be used directly as Apple Maps coordinates; on iOS, use a destination address or place name instead."');
+          if (args.map !== undefined) throw unsupported('"This iOS implementation uses Apple Maps and does not accept amap/baidu selections from the Android catalog."');
           const mode = args.mode ?? 'drive';
-          if (!['drive', 'walk', 'transit'].includes(mode)) throw unsupported('iOS 暂支持 drive、walk、transit；ride 暂不支持。');
+          if (!['drive', 'walk', 'transit'].includes(mode)) throw unsupported('"iOS currently supports drive, walk, and transit; ride is not yet supported."');
           return { kind: 'navigate', destination: text(args.destination, 'destination', 1024), mode };
         }
-        default: throw unsupported('iOS 此实现不提供系统闹钟或计时器；可使用 calendar 打开由用户保存的日程编辑器。');
+        default: throw unsupported('"This iOS implementation does not provide system alarms or timers; you can use calendar to open the event editor saved by the user."');
       }
     }
     case 'handoff': return { kind: 'runner-handoff', text: text(args.reason, 'reason', 1024) };
     case 'apps': case 'screen': case 'collect': case 'tap': case 'type': case 'scroll': case 'key': case 'tap_xy':
-      if (args.background === true) throw unsupported('iOS 没有后台屏。');
+      if (args.background === true) throw unsupported('"iOS has no background screen."');
       return runner(name, args);
     default: throw unsupported(`iOS 没有 ${name} 这个工具。`);
   }
@@ -74,6 +74,6 @@ export function actionFor(name, args) {
 // again: a password field, say, is refused there, where the screen can be seen.
 function runner(method, args) {
   const params = JSON.stringify(args);
-  if (Buffer.byteLength(params) > 16384) throw invalid('参数太长。');
+  if (Buffer.byteLength(params) > 16384) throw invalid('"Parameter is too long."');
   return { kind: 'runner-call', method, params };
 }

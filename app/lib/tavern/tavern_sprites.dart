@@ -1,5 +1,4 @@
-// 视觉小说的表情图 (docs/design/roleplay-roadmap.md P1, T16f): a card's own
-// `emotion` pictures stand in for the card face, one picked for each page by
+// Visual novel expression images: a card's own `emotion` pictures stand in for the card face, one picked for each page by
 // what its words show.
 
 import 'package:dsh_tavern/dsh_tavern.dart';
@@ -19,7 +18,7 @@ Map<String, String> tavernSprites(Iterable<TavernCharacterAsset>? assets) => {
 /// The picture for a page of hers: a sprite named in its words (the first
 /// one), else one for the feeling the words show, else her neutral one;
 /// null when the card has none of these (the card face then). A [marker]
-/// ([表情:x], tavern_markers.dart) comes first: a sprite of that name, else
+/// ([expression:x], tavern_markers.dart) comes first: a sprite of that name, else
 /// one for the feeling it names.
 String? tavernSpriteFor(Map<String, String> sprites, String text, {String? marker}) {
   if (sprites.isEmpty) return null;
@@ -66,13 +65,13 @@ String? tavernSpriteFor(Map<String, String> sprites, String text, {String? marke
 /// What cards name the pictures for each feeling the words can show: ST's
 /// expression labels first, then plain English and Chinese.
 const _names = {
-  'happy': ['joy', 'amusement', 'excitement', 'happy', 'smile', 'laugh', '开心', '高兴', '微笑', '笑'],
-  'shy': ['embarrassment', 'shy', 'blush', '害羞', '脸红'],
-  'surprised': ['surprise', 'realization', 'surprised', 'shock', '惊讶', '吃惊'],
-  'angry': ['anger', 'annoyance', 'angry', 'mad', '生气', '愤怒'],
-  'sad': ['sadness', 'grief', 'sad', 'cry', 'crying', '难过', '伤心', '哭'],
-  'worried': ['nervousness', 'fear', 'worried', 'nervous', 'anxious', '担心', '紧张', '不安'],
-  'confused': ['confusion', 'curiosity', 'confused', 'thinking', '疑惑', '困惑'],
+  'happy': ['joy', 'amusement', 'excitement', 'happy', 'smile', 'laugh', 'Happy', 'Glad', 'Smile', 'smile'],
+  'shy': ['embarrassment', 'shy', 'blush', 'Shy', 'Blush'],
+  'surprised': ['surprise', 'realization', 'surprised', 'shock', 'Surprised', 'Shocked'],
+  'angry': ['anger', 'annoyance', 'angry', 'mad', 'Angry', 'Furious'],
+  'sad': ['sadness', 'grief', 'sad', 'cry', 'crying', 'Sad', 'Heartbroken', 'cry'],
+  'worried': ['nervousness', 'fear', 'worried', 'nervous', 'anxious', 'Worried', 'Nervous', 'Uneasy'],
+  'confused': ['confusion', 'curiosity', 'confused', 'thinking', 'Puzzled', 'Confused'],
 };
 
-const _neutral = ['neutral', 'default', 'idle', 'normal', 'calm', '平静', '默认', '正常'];
+const _neutral = ['neutral', 'default', 'idle', 'normal', 'calm', 'Calm', 'Default', 'Normal'];

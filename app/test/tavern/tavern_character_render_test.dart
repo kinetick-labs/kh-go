@@ -15,7 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../support/test_fonts.dart';
 
 const _lin = 'sample-innkeeper';
-const _status = '<div class="bar"><b>好感</b> 42</div>';
+const _status = '<div class=”bar”><b>Affection</b> 42</div>';
 final _key = TavernCharacterRenderController.keyFor(_lin);
 
 Widget _fakeIsland(String html) => SizedBox(key: ValueKey('island:$html'), height: 40);
@@ -49,10 +49,10 @@ Future<void> _chat(WidgetTester tester, Map<String, Object> prefs) async {
 }
 
 final _island = find.byKey(const ValueKey('island:$_status'));
-final _asText = find.byWidgetPredicate((w) => w is MarkdownBody && w.text.contains('好感'));
+final _asText = find.byWidgetPredicate((w) => w is MarkdownBody && w.text.contains('Affection'));
 
 Future<void> _setup(WidgetTester tester) async {
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('配置')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Config')));
   await tester.pumpAndSettle();
   await tester.scrollUntilVisible(
     find.byKey(const ValueKey('tavern-character-render')),
@@ -84,7 +84,7 @@ void main() {
     expect(_island, findsOneWidget);
   });
 
-  testWidgets('配置 › 显示方式 shows the settings until chosen, keeps the choice, and follows again', (tester) async {
+  testWidgets('Config › Display mode shows the settings until chosen, keeps the choice, and follows again', (tester) async {
     SharedPreferences.setMockInitialValues({TavernSettingsController.islandsKey: true});
     final tavern = PreviewTavern(tick: Duration.zero);
     _phone(tester);
@@ -95,7 +95,7 @@ void main() {
     final follow = find.byKey(const ValueKey('tavern-character-render-follow'));
     expect(follow, findsNothing);
 
-    await tester.tap(find.descendant(of: tile, matching: find.text('整页画布')));
+    await tester.tap(find.descendant(of: tile, matching: find.text('Full-page canvas')));
     await tester.pumpAndSettle();
     expect((await SharedPreferences.getInstance()).getString(_key), 'canvas');
     expect(follow, findsOneWidget);

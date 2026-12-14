@@ -151,7 +151,7 @@ Future<T?> showFieldSheet<T>(
   SheetDismissal dismissal = SheetDismissal.button,
 }) => showAppSheet<T>(context, isScrollControlled: true, dismissal: dismissal, builder: builder);
 
-/// The action row of a sheet that edits one value: 完成, with 恢复默认 on
+/// The action row of a sheet that edits one value: Done, with Restore defaults on
 /// its left while the value is the user's own ([onRestore]). Both wait while
 /// a save is in flight.
 class EditorSheetActions extends StatelessWidget {
@@ -479,7 +479,7 @@ class _NumberFieldSheetState extends State<NumberFieldSheet> with _AcknowledgedS
                   : (v) {
                       final index = ((v - _min!) / _sliderStep).round();
                       final snapped = decimalStepValue(_min!, _sliderStep, index) ?? v;
-                      if (snapped != stored) Feel.tick();
+                      if (snapped != stored) Feel.detent();
                       _setStored(snapped);
                     },
             ),
@@ -683,6 +683,9 @@ class SchemaColorSwatches extends StatelessWidget {
 }
 
 class _TextFieldSheetState extends State<TextFieldSheet> with _AcknowledgedSheet<TextFieldSheet> {
+  /// A block of text: the schema's `textarea`, or the page asked for one.
+  bool get _multiline => widget.meta.role == 'textarea' || widget.keyboardType == TextInputType.multiline;
+
   late final _controller = TextEditingController(text: widget.modified ? widget.current ?? '' : '');
 
   @override
@@ -693,7 +696,7 @@ class _TextFieldSheetState extends State<TextFieldSheet> with _AcknowledgedSheet
 
   void _submit() {
     if (_busy) return;
-    final text = widget.meta.role == 'textarea' || widget.meta.role == 'regexp'
+    final text = _multiline || widget.meta.role == 'regexp'
         ? _controller.text
         : _controller.text.trim();
     if (text.isEmpty) {
@@ -737,7 +740,7 @@ class _TextFieldSheetState extends State<TextFieldSheet> with _AcknowledgedSheet
 
   @override
   Widget build(BuildContext context) {
-    final multiline = widget.meta.role == 'textarea';
+    final multiline = _multiline;
     final colorRole = widget.meta.role == 'color';
     final dateRole = widget.meta.role == 'datetime';
     // The page's own choice (a URL setting) first, then the schema role.
@@ -1263,7 +1266,7 @@ class _DictFieldSheetState extends ConsumerState<DictFieldSheet> {
         value = num.parse(raw);
       case 'boolean':
         // l10n:keep accepted boolean input aliases
-        value = raw == 'true' || raw == '1' || raw == '是' || raw == '开';
+        value = raw == 'true' || raw == '1' || raw == 'yes' || raw == 'on';
       default:
         final error = validateText(raw, _node.meta);
         if (error != null) return setState(() => _error = error);

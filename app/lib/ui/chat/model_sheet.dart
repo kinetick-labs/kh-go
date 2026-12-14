@@ -16,12 +16,13 @@ import '../../l10n/l10n.dart';
 import '../../state/models_state.dart';
 import '../../state/settings_state.dart';
 import '../common/app_sheet.dart';
+import '../common/edge_fade.dart';
 import '../common/empty_view.dart';
-import '../common/fluid_bits.dart';
 import '../common/pressable.dart';
 import '../common/segmented_pill.dart';
 import '../common/sheet_title_bar.dart';
 import '../common/smooth_size.dart';
+import '../common/text_scramble.dart';
 import '../common/read_list_status.dart';
 import '../common/ui_trace.dart';
 import '../onboarding/api_key_page.dart';
@@ -31,10 +32,16 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'composer.dart';
 
-/// 模型名的短写:去掉 "DeepSeek-" 前缀,连字符换空格,首字母大写。
-/// `DeepSeek-V4-Pro` → `V4 Pro`。
+/// Short form of model names: drop the repeated vendor path (`deepseek/deepseek-...`) and the "DeepSeek-" prefix, turn hyphens into spaces,
+/// Capitalize the first letter. `DeepSeek-V4-Pro` → `V4 Pro`;`deepseek/deepseek-v4.1-flash` → `V4.1 Flash`.
+/// Keep other vendors' paths: `a/shared` and `b/shared` can still be told apart.
 String shortModelName(String raw) {
-  final stripped = raw.replaceFirst(RegExp(r'^deepseek[-_ ]?', caseSensitive: false), '');
+  final slash = raw.indexOf('/');
+  final vendor = slash > 0 ? raw.substring(0, slash).toLowerCase() : null;
+  final name = vendor != null && raw.substring(slash + 1).toLowerCase().startsWith(vendor)
+      ? raw.substring(slash + 1)
+      : raw;
+  final stripped = name.replaceFirst(RegExp(r'^deepseek[-_ ]?', caseSensitive: false), '');
   final words = stripped
       .split(RegExp(r'[-_ ]+'))
       .where((w) => w.isNotEmpty)
@@ -43,13 +50,13 @@ String shortModelName(String raw) {
   return words.isEmpty ? raw : words;
 }
 
-/// 胶囊上的模型短名;没有选择时是「选择模型」。
+/// Short model name on the capsule; when nothing is selected it is "Select model".
 String modelShortName(ModelSelection? selection, ModelCatalog? catalog) {
   if (selection == null) return appL10n.viewModelSelect;
   return shortModelName(findModel(catalog, selection)?.name ?? selection.model);
 }
 
-/// 思考深度的中文名。协议词(off/low/high/max)不直接给人看。
+/// Chinese display name for thinking depth. Protocol words (off/low/high/max) are not shown directly to users.
 String effortLabel(String id, [String? fallback]) => switch (id) {
   'off' || 'none' => appL10n.viewModelThinkingOff,
   'minimal' => appL10n.viewModelThinkingMinimal,
@@ -83,6 +90,7 @@ class ComposerModelPill extends ConsumerWidget {
       Composer.prepareFooterAction(context);
       showModelSheet(context, current: effective, onSelected: onSelected);
     }
+
     return Semantics(
       button: true,
       label: [
@@ -110,17 +118,14 @@ class ComposerModelPill extends ConsumerWidget {
                 duration: AppMotion.of(context, AppMotion.quick),
                 curve: AppMotion.std,
                 alignment: AlignmentDirectional.centerStart,
-                child: FluidTextSwap(
-                  value: label,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontSize: 12.5,
-                      color: colors.onSurface,
-                      fontWeight: FontWeight.w400,
-                    ),
+                child: TextScramble(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontSize: 12.5,
+                    color: colors.onSurface,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ),
@@ -132,15 +137,15 @@ class ComposerModelPill extends ConsumerWidget {
   }
 }
 
-/// 顶栏右侧的模型胶囊:"✦ V4 Pro · 高 ⌄"。换模型时宽度平滑过渡、文字淡变。
+/// Model capsule on the right of the top bar: "✦ V4 Pro · High ⌄". Width transitions smoothly and text fades when switching models.
 ///
-/// 位置不够时依次让出:先收起「· 高」(读屏照读),再截短模型名,最后只留
-/// ✦ 和 ⌄。给多宽由顶栏量了再定([ChatHeader]),胶囊自己不猜屏宽:它的
-/// 最小固有宽度是「完整模型名、不带深度」,最大固有宽度是「名字加深度」。
+/// When space is insufficient, give up in order: first collapse "· High"  (screen readers still read it), then truncate the model name, and finally leave only
+/// ✦ and ⌄. How wide to give it is measured by the header and then decided ([ChatHeader]); the capsule does not guess the screen width itself: its
+/// The minimum intrinsic width is "full model name without depth"; the maximum intrinsic width is "name plus depth".
 class ModelChip extends ConsumerWidget {
   const ModelChip({super.key, required this.selection, required this.onSelected, this.grouped = false});
 
-  /// 当前生效的选择;null 时显示目录默认值。
+  /// The currently effective selection; when null, show the catalog default.
   final ModelSelection? selection;
   final ValueChanged<ModelSelection> onSelected;
   final bool grouped;
@@ -163,9 +168,75 @@ class ModelChip extends ConsumerWidget {
     final effort = effective?.reasoningEffort;
     final label = modelShortName(effective, catalog);
     final quick = AppMotion.of(context, AppMotion.quick);
+    final scramble = AppMotion.textScramble(context);
     final em = MediaQuery.textScalerOf(context).scale(13);
     final style = theme.textTheme.labelMedium?.copyWith(fontSize: 13);
     void open() => showModelSheet(context, current: effective, onSelected: onSelected);
+    final chipLabel = scramble
+        ? _ChipLabel(
+            gap: 5,
+            minTextWidth: em * 2.5,
+            maxTextWidth: em * 10,
+            children: [
+              if (effort != null)
+                Row(
+                  key: const ValueKey('chip-name-effort'),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: TextScramble(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+                    ),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: em * 4.5),
+                      child: TextScramble(
+                        ' · ${effortLabel(effort)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: style?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontWeight: FontWeight.w400),
+                      ),
+                    ),
+                  ],
+                ),
+              TextScramble(
+                label,
+                key: const ValueKey('chip-name'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: style,
+              ),
+            ],
+          )
+        : AnimatedSwitcher(
+            duration: quick,
+            layoutBuilder: (current, previous) =>
+                Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
+            child: _ChipLabel(
+              key: ValueKey('$label\u0000$effort'),
+              gap: 5,
+              // About two letters and an ellipsis; a long name
+              // stops at ten characters' width.
+              minTextWidth: em * 2.5,
+              maxTextWidth: em * 10,
+              children: [
+                if (effort != null)
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: label),
+                        TextSpan(
+                          text: ' · ${effortLabel(effort)}',
+                          style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontWeight: FontWeight.w400),
+                        ),
+                      ],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: style,
+                  ),
+                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+              ],
+            ),
+          );
     return GlassSurface(
       tier: GlassTier.chrome,
       // Built by the screen, not by the header, so it asks for the header's glass itself.
@@ -192,42 +263,7 @@ class ModelChip extends ConsumerWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Flexible(
-                    child: AnimatedSwitcher(
-                      duration: quick,
-                      layoutBuilder: (current, previous) =>
-                          Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
-                      child: _ChipLabel(
-                        key: ValueKey('$label\u0000$effort'),
-                        gap: 5,
-                        // About two letters and an ellipsis; a long name
-                        // stops at ten characters' width.
-                        minTextWidth: em * 2.5,
-                        maxTextWidth: em * 10,
-                        children: [
-                          if (effort != null)
-                            Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(text: label),
-                                  TextSpan(
-                                    text: ' · ${effortLabel(effort)}',
-                                    style: TextStyle(
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                      fontWeight: FontWeight.w400,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: style,
-                            ),
-                          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
-                        ],
-                      ),
-                    ),
-                  ),
+                  Flexible(child: chipLabel),
                   Icon(AppIcons.expand, size: _chevron, color: theme.colorScheme.onSurfaceVariant),
                 ],
               ),
@@ -408,8 +444,8 @@ class _RenderChipLabel extends RenderBox
   }
 }
 
-/// 模型弹层:点模型卡立即生效(深度沿用或取默认);选思考深度立即生效,
-/// 滑块落位后弹层自己收起。
+/// Model sheet: tapping a model card takes effect immediately (depth is kept or defaults); choosing thinking depth takes effect immediately,
+/// After the slider settles, the popover collapses by itself.
 Future<void> showModelSheet(
   BuildContext context, {
   required ModelSelection? current,
@@ -425,20 +461,20 @@ Future<void> showModelSheet(
 
 /// ```
 ///                    ───
-///   选择模型                               (×)
+///   Select model (×)
 ///
-///   ((  DeepSeek  )   OpenRouter            )    渠道多于一个时
+///   ((  DeepSeek) OpenRouter) when there is more than one channel
 ///
 ///   ╭─────────────────╮  ╭─────────────────╮
 ///   │ V4 Pro       (✓)│  │ V41 Flash    ( )│
-///   │ 更强的推理与编码  │  │ 更快、更省        │
+///   │ Stronger reasoning and coding │  │ Faster, cheaper │
 ///   ╰─────────────────╯  ╰─────────────────╯
 ///
-///   思考深度
-///   (( 不思考 )  低      ( 高 )     最高   )
+///   Thinking depth
+///   (( No thinking) Low ( High) Highest)
 /// ```
 ///
-/// 渠道条只是筛选,不改当前选择;打开时停在当前模型所在的渠道。
+/// The channel bar only filters and does not change the current selection; when opened, it stays on the channel of the current model.
 class _ModelSheet extends ConsumerStatefulWidget {
   const _ModelSheet({required this.current, required this.onSelected, required this.confirmSelection});
 
@@ -560,6 +596,12 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             SheetTitleBar(catalog == null ? l10n.viewModelSelect : readListHeading(l10n.viewModelSelect, view.status)),
+            if (active && catalog != null && !view.readOnly && officialCatalogUnavailable(catalog))
+              TextButton.icon(
+                onPressed: () => ref.invalidate(modelCatalogProvider),
+                icon: const Icon(AppIcons.retry),
+                label: Text('OpenAI · ${l10n.engineSubscriptionModelsFailed} · ${l10n.commonRetry}'),
+              ),
             body,
             if (picking && widget.confirmSelection && !isValidModelSelection(catalog, _selection))
               Padding(
@@ -585,7 +627,7 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
                   child: Text(l10n.commonSave),
                 ),
               ),
-            // 「管理模型 ›」: 设置 › 模型, over the sheet (back returns here).
+            //  "Manage Models ›": Settings › Models, over the sheet (back returns here).
             if (picking) ...[const SizedBox(height: 12), const ManageModelsLink()],
           ],
         ),
@@ -679,7 +721,7 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
   }
 }
 
-/// 选择模型底部的「管理模型 ›」:居中的文字键,去 设置 › 模型。
+/// The 'Manage models ›' at the bottom of model selection: a centered text button that goes to Settings › Models.
 class ManageModelsLink extends StatelessWidget {
   const ManageModelsLink({super.key});
 
@@ -702,8 +744,8 @@ class ManageModelsLink extends StatelessWidget {
   }
 }
 
-/// 渠道筛选:放得下就是一条整宽的 [SegmentedPill];渠道多、放不下时换成
-/// 横向可滑的一排胶囊(两端与内容对齐,滑动时可以出到弹层边缘)。
+/// Channel filter: if it fits, a full-width [SegmentedPill]; if there are many channels and it doesn't fit, switch to
+/// A horizontally scrollable row of pills (aligned to content at both ends; while scrolling it can extend to the popover edges).
 class _ChannelBar extends StatelessWidget {
   const _ChannelBar({required this.groups, required this.shown, required this.onChanged});
 
@@ -735,16 +777,18 @@ class _ChannelBar extends StatelessWidget {
         final rowHeight = MediaQuery.textScalerOf(context).scale(height);
         return SizedBox(
           height: rowHeight,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: inset),
-            itemCount: groups.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (context, i) => _ChannelChip(
-              label: groups[i].name,
-              selected: groups[i].id == shown,
-              style: style,
-              onTap: () => onChanged(groups[i].id),
+          child: HorizontalEdgeFade(
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: inset),
+              itemCount: groups.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, i) => _ChannelChip(
+                label: groups[i].name,
+                selected: groups[i].id == shown,
+                style: style,
+                onTap: () => onChanged(groups[i].id),
+              ),
             ),
           ),
         );
@@ -753,8 +797,8 @@ class _ChannelBar extends StatelessWidget {
   }
 }
 
-/// 一颗渠道胶囊:选中的和 [SegmentedPill] 的滑块同一种料(浅色白、深色亮灰,
-/// 带一点投影),没选中的是底槽色。
+/// A channel pill: the selected one uses the same material as the [SegmentedPill] thumb (white in light mode, bright gray in dark mode,
+/// with a slight shadow), unselected uses the track color.
 class _ChannelChip extends StatelessWidget {
   const _ChannelChip({required this.label, required this.selected, required this.style, required this.onTap});
 
@@ -806,7 +850,7 @@ class _ChannelChip extends StatelessWidget {
   }
 }
 
-/// 两列等宽的模型卡,同一行等高、间距 12;单数时最后一张占满整行。
+/// Two equal-width model cards per row, equal height within a row, 12 spacing; with an odd count, the last one fills the row.
 class _ModelGrid extends StatelessWidget {
   const _ModelGrid({super.key, required this.models, required this.selected, required this.onPick});
 
@@ -892,8 +936,8 @@ class _ModelGrid extends StatelessWidget {
   }
 }
 
-/// 一张模型卡:短名(最多两行)+ 一行描述,右上角选择圈。选中时卡面染一层
-/// 很淡的主色、描一圈主色细边、圈里是实心对勾 —— 这一屏唯一的实心主色。
+/// A model card: short name (at most two lines) + one line of description, with a selection circle in the top-right. When selected, the card surface is tinted with a layer of
+/// very pale primary color, outlined with a thin primary border, and a solid checkmark in the circle—the only solid primary color on this screen.
 class _ModelCard extends StatelessWidget {
   const _ModelCard({super.key, required this.model, required this.selected, required this.onTap});
 
@@ -981,7 +1025,7 @@ class _ModelCard extends StatelessWidget {
   }
 }
 
-/// 20 的选择圈:没选中是一道细环,选中是实心主色 + 白对勾(缩放淡入)。
+/// 20 selection circle: unselected is a thin ring; selected is a solid primary color + white check (scale fade-in).
 class _CheckMark extends StatelessWidget {
   const _CheckMark({required this.selected});
 
@@ -1028,7 +1072,7 @@ class _CheckMark extends StatelessWidget {
 /// Room around an empty / failed catalog inside the sheet.
 const _emptyPadding = EdgeInsets.fromLTRB(32, 16, 32, 8);
 
-/// 目录还在路上:一颗安静的小环,高度和一排模型卡差不多,来了不跳。
+/// Directory is still on the way: a quiet little ring, about the height of a row of model cards, doesn't jump when it arrives.
 class _Loading extends StatelessWidget {
   const _Loading();
 
@@ -1048,9 +1092,9 @@ class _Loading extends StatelessWidget {
   );
 }
 
-/// 目录是空的:DSH 0.2.1 在没有可用凭据时不列任何模型。什么都没配就引导去填
-/// DeepSeek 的 Key,或者添加别的渠道;配了还是空,多半是 Key 还没同步到引擎或者
-/// 无效,去「模型渠道」看。
+/// The catalog is empty: KH Go 0.2.1 lists no models when no credentials are available. If nothing is configured, guide the user to fill in
+/// DeepSeek's key, or add another channel; if configured but still empty, it's probably because the key hasn't synced to the engine yet or
+/// Invalid; check "Model Channels."
 class _EmptyCatalog extends StatelessWidget {
   const _EmptyCatalog({required this.configured, this.failure});
 

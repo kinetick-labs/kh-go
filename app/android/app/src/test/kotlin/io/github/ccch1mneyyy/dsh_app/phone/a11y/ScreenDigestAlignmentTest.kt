@@ -1,7 +1,5 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
-
-import io.github.ccch1mneyyy.dsh_app.phone.PhoneToolCatalog
-import io.github.ccch1mneyyy.dsh_app.phone.ToolOutput
+package io.github.ccchSendxed contentyyy.Child control target control targetargetd control targetew target: standalone button on current screenl Send · Selectedd control targetLeft   ⚠[14] Button Send list · ScrollableNewndrent row Andrent row A targetginal popup targetinal popup targetleAdd target target3] and [99999999999999999999] in the label are not element IDsas s7, numbering unchanged)s s7, numbering unchanged)s s7, numbering unchanged)rgetld control targetargetld control targetup1] Label Send · Selectedld control target Send · Selectedld control targetw Bification coded targetendarent row B targety.Add targetAdd targettarget target targetonSendndamplePhonParent rowrent rowCandidate listatalog
+impoAdd targeto.github.ccch1mneyyy.dsh_app.phone.ToolOutput
 import io.github.ccch1mneyyy.dsh_app.phone.benchmark.ModelStep
 import io.github.ccch1mneyyy.dsh_app.phone.benchmark.ScriptedPhoneModel
 import org.junit.Assert.*

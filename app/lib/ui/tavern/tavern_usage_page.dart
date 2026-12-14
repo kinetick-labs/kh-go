@@ -1,5 +1,4 @@
-// 酒馆设置 › 数据 › 用量统计 (docs/design/roleplay-roadmap.md §4, 我的 › 用量):
-// what every chat has taken, as the model reported it: the whole at a glance,
+// Tavern settings › Data › Usage statistics (Me › Usage): what every chat has taken, as the model reported it: the whole at a glance,
 // then each chat, the one that took the most first. A chat opens from here.
 
 import 'dart:async';
@@ -48,7 +47,7 @@ class TavernUsagePage extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
           )
         else ...[
-          // The whole, as 本局用量 shows one chat.
+          // The whole, as Session usage shows one chat.
           Padding(
             key: const ValueKey('tavern-usage-total'),
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
@@ -74,7 +73,7 @@ class TavernUsagePage extends ConsumerWidget {
               ],
             ),
           ),
-          // What the priced replies cost, as 本局用量 says it; the rest counted apart.
+          // What the priced replies cost, as Usage this round says it; the rest counted apart.
           if (all.fold(0, (n, c) => n + c.usage.replies - c.usage.unpriced) > 0)
             Padding(
               key: const ValueKey('tavern-usage-cost'),

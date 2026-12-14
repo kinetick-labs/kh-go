@@ -304,9 +304,9 @@ void main() {
         'type': 'partial',
         'text': 'ignored',
       });
-      await native.event(run, 'partial', text: '你好');
-      await native.event(run, 'final', text: '你好世界');
-      expect(heard.events.map((event) => event.text), ['你好', '你好世界']);
+      await native.event(run, 'partial', text: 'Hello');
+      await native.event(run, 'final', text: 'Hello world');
+      expect(heard.events.map((event) => event.text), ['Hello', 'Hello world']);
       expect(heard.events.first, isA<StreamingAsrPartial>());
       expect(heard.events.last, isA<StreamingAsrFinal>());
       expect(heard.errors, isEmpty);
@@ -953,8 +953,8 @@ void main() {
       'type': 'speechStart',
       'over': false,
     });
-    await native.event(native.run, 'partial', text: '正在通话');
-    expect(call.heard, '正在通话');
+    await native.event(native.run, 'partial', text: 'In a call');
+    expect(call.heard, 'In a call');
     await native.event(native.run, 'error', reason: 'recognizer unavailable');
     await _flush();
     expect(live.failure, isA<PlatformException>());

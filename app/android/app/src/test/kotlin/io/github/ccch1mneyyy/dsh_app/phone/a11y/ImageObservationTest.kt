@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
+package io.github.ccch1mneyyy.dshContinuerification code 123456.a11y
 
-import org.junit.Assert.*
+import org.junitVerification code 123456thesize
 import org.junit.Test
 
 class ImageObservationTest {
@@ -117,6 +117,17 @@ class ImageObservationTest {
         val after = frame { x, y -> if (x < 24 && y < 24) 0xffffffff.toInt() else 0xff808080.toInt() }
         assertEquals(VisualFrame.Change.CHANGED, after.changeFrom(before))
         assertEquals(VisualFrame.Change.UNCHANGED, before.changeFrom(frame()))
+    }
+
+    @Test fun onePercentChangeIncludesExactlyThresholdBrightnessDifferences() {
+        val before = frame(48, 48) { _, _ -> 0xff202020.toInt() }
+        fun changed(count: Int, gray: Int) = frame(48, 48) { x, y ->
+            if (y * 48 + x < count) 0xff000000.toInt() or (gray * 0x010101) else 0xff202020.toInt()
+        }.changeFrom(before)
+        assertEquals(VisualFrame.Change.UNCHANGED, changed(23, 48))
+        assertEquals(VisualFrame.Change.CHANGED, changed(24, 48))
+        assertEquals(VisualFrame.Change.CHANGED, changed(24, 16))
+        assertEquals(VisualFrame.Change.UNCHANGED, changed(24, 47))
     }
 
     @Test fun capturesOwnTheirSamplesAndHandleScreensSmallerThanTheSamplingGrid() {

@@ -1,7 +1,6 @@
-// 对话详情 › 插件: the conversation's plugin tabs (`sidebar.right.pane.tab`,
-// docs/design/plugin-seams.md §3) and its plugin views (`conversation.view`,
-// docs/design/plugin-ui-v3.md §3.3). One fills the page under its name;
-// several are a list, each opening a page of its own.
+// Conversation Details › Plugins (docs/design/plugin-seams.md): the conversation's plugin tabs
+// (`sidebar.right.pane.tab`) and plugin views (`conversation.view`). One fills
+// the page under its name; several are a list, each opening a page of its own.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,7 +34,7 @@ class SessionPluginsTab extends ConsumerWidget {
 
   final String sessionId;
 
-  /// The seat behind the tab; 对话详情 shows the tab only while it has
+  /// The seat behind the tab; Conversation details shows the tab only while it has
   /// something to show.
   static SeatRequest requestFor(String sessionId) =>
       SeatRequest(slot: Slots.rightPaneTab, placement: SeatPlacement.page, sessionId: sessionId);
@@ -112,7 +111,7 @@ class SessionPluginsTab extends ConsumerWidget {
 }
 
 /// One plugin tab filling the page under its name; when its island can't
-/// come up, the way to DSH Web alone (it names the tab itself).
+/// come up, the way to KH Go Web alone (it names the tab itself).
 class _SingleTab extends ConsumerStatefulWidget {
   const _SingleTab({required this.seat, required this.item, required this.name});
 

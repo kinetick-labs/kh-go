@@ -1,11 +1,10 @@
-// Expression markers (docs/design/roleplay-roadmap.md P1, T16f): presets and
-// cards often ask the model to say how she looks — 「[表情:开心]」,
-// 「【表情：害羞】」, "[expression: joy]". The marker picks her picture (a
+// Expression markers: presets and cards often ask the model to say how she looks —  "[expression:happy]",
+// " [Expression: shy] ", "[expression: joy]". The marker picks her picture (a
 // sprite or her Live2D figure's feeling) ahead of what the words suggest,
 // and is never shown as text.
 
 final _marker = RegExp(
-  r'[ \t]*[\[【]\s*(?:表情|情绪|expression|emotion)\s*[:：]\s*([^\]】\n]{1,32}?)\s*[\]】]',
+  r'[ \t]*[\[ []\s*(?:facial expression|mood|expression|emotion)\s*[:: ]\s*([^\]] \n]{1,32}?)\s*[\]] ]',
   caseSensitive: false,
 );
 

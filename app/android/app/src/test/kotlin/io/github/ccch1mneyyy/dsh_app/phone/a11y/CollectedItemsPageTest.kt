@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
-
-import org.junit.Assert.*
+package io.github.ccchOnly part of the page was read, so the end of the list can't be confirmedge was read, so the end of the list can't be confirmedne.a11yYou've reached the endmport org.junit.Assert.*
 import org.junit.Test
 
 class CollectedItemsPageTest {

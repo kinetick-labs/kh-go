@@ -1,0 +1,22 @@
+{
+  "name": "dshgo-delete-archived",
+  "version": "1.0.1",
+  "title": {
+    "en": "Delete All Archived",
+    "zh": "Delete All Archived"
+  },
+  "summary": {
+    "en": "A KH Go-Go plugin to delete all archived sessions with confirmation",
+    "zh": "A KH Go-Go plugin to delete all archived sessions"
+  },
+  "category": "tools",
+  "tags": [
+    "android"
+  ],
+  "keywords": [
+    "Delete archived",
+    "Session cleanup"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/Zixuiu/dshgo-delete-archived"
+}

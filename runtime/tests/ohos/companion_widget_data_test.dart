@@ -19,9 +19,9 @@ void main() {
 
   test('unchanged consumer sends exactly the Android channel and nine fields', () async {
     const values = <String, Object?>{
-      'name': '鲸鱼娘 🐋', 'status': '吃点心', 'activity': 'snack',
-      'untilMs': 1794744000001, 'statusAsleep': '睡着了', 'statusWaiting': '在小屋里等你',
-      'bond': 2, 'line': '今天过得怎么样？', 'saidAt': 1794744000000,
+      'name': 'Whale Girl 🐋', 'status': 'Have a snack', 'activity': 'snack',
+      'untilMs': 1794744000001, 'statusAsleep': 'Asleep', 'statusWaiting': 'Waiting for you in the cabin',
+      'bond': 2, 'line': 'How was your day?', 'saidAt': 1794744000000,
     };
     await CompanionWidget().update(values);
     expect(received, hasLength(1));

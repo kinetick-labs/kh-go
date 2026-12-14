@@ -1,6 +1,6 @@
-// 做卡草稿 (Pro 阶段二, STAGE2-IMPLEMENTATION-R3 §6): a card or a book copied
-// into a draft, changed there by the player's AI or by hand, and applied to
-// the real one only when the player picks which changes go in.
+// Card draft: a card or a book copied into a draft, changed there by the player's
+// AI or by hand, and applied to the real one only when the player picks which
+// changes go in.
 
 import 'dart:convert';
 
@@ -40,8 +40,8 @@ List<String> _pointer(String path) => [
   for (final part in path.split('/').skip(1)) part.replaceAll('~1', '/').replaceAll('~0', '~'),
 ];
 
-/// Where [path] is, in the words the card and lorebook pages use: 开场白,
-/// 世界书 › 第 3 条 › 内容. A place those pages do not name stays a pointer.
+/// Where [path] is, in the words the card and lorebook pages use: Opening,
+/// World Book › Entry 3 › Content. A place those pages do not name stays a pointer.
 String tavernDraftPlace(L10n l10n, String path) {
   final parts = _pointer(path);
   // A card's fields live under data; a book's entries at its root.

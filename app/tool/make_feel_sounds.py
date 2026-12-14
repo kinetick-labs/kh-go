@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Writes the sounds of 声音与触感 (lib/feel/feel.dart) to assets/sounds/.
+"""Writes the sounds of Sounds & Haptics (lib/feel/feel.dart) to assets/sounds/.
 
 Every sound is synthesized here, so there is nothing to license, and every one
 is in D major (D E F# A B), so they read as one family:
 
-  instruments  glass (a handbell's inharmonic partials), wood (a marimba bar's),
+  instruments glass (a handbell's inharmonic partials), wood (a marimba bar's),
                felt (a damped piano-ish note for what went wrong), a breath of
                filtered noise and a soft pad for the swells
-  space        one small synthetic room (decaying, darkening stereo noise) on
+  space one small synthetic room (decaying, darkening stereo noise) on
                everything, a little wetter on the long sounds
-  rhythm       each sound keeps the beats of its haptic (lib/feel/feel_patterns.dart):
+  rhythm each sound keeps the beats of its haptic (lib/feel/feel_patterns.dart):
                what you hear and what you feel land together
 
 Water (the launch's whale) is made of bubbles, the way water actually sounds: each one rings
@@ -365,7 +365,7 @@ def mode_work():
 
 
 def mode_companion():
-    # Into 伙伴小屋: a warm breath, then a heartbeat — D5 (480 ms), A4 softer (630 ms) —
+    # Into Companion Cottage: a warm breath, then a heartbeat — D5 (480 ms), A4 softer (630 ms) —
     # with a faint F#6 above it.
     mix = silence(1.8)
     place(mix, pan(pad([NOTE["D4"], NOTE["F#4"], NOTE["A4"]], 1.0, 0.45, 0.9) * 0.18, 0.0), 0.0)
@@ -452,6 +452,14 @@ SOUNDS = {
     "settle": settle,
 }
 
+def sound_digest(data: bytes) -> str:
+    """FNV-1a over length and every 61st byte — matches Feel._digest in lib/feel/feel.dart."""
+    h = 0x811C9DC5 ^ len(data)
+    for i in range(0, len(data), 61):
+        h = ((h ^ data[i]) * 0x01000193) & 0xFFFFFFFF
+    return f"{h:x}"
+
+
 if __name__ == "__main__":
     for old in OUT.glob("*.wav"):
         if old.stem not in SOUNDS:
@@ -459,4 +467,5 @@ if __name__ == "__main__":
     for name, make in SOUNDS.items():
         RNG = np.random.default_rng([20261130, zlib.crc32(name.encode())])
         write(name, make())
-        print(name)
+        digest = sound_digest((OUT / f"{name}.wav").read_bytes())
+        print(f"{name}: {digest}")

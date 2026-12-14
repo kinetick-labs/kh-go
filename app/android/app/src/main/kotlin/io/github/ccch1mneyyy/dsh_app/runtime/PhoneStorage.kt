@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.runtime
-
-import android.Manifest
+package io.github.ccch1mneyyy.dsh_app.runroot/Phone storageort android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager

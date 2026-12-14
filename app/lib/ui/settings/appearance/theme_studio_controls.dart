@@ -65,8 +65,13 @@ class StudioGroup extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 foregroundColor: theme.colorScheme.onSurfaceVariant,
               ),
-              icon: Icon(open ? AppIcons.collapse : AppIcons.expand, size: 14),
-              label: Text(open ? studioText('收起', 'Show less') : studioText('更多选项', 'More options')),
+              icon: AnimatedRotation(
+                turns: open ? 0.5 : 0,
+                duration: AppMotion.of(context, AppMotion.collapse),
+                curve: AppMotion.collapseCurve,
+                child: const Icon(AppIcons.expand, size: 14),
+              ),
+              label: Text(open ? studioText('Collapse', 'Show less') : studioText('More options', 'More options')),
             ),
           ),
           ExpandReveal(
@@ -158,7 +163,7 @@ class StudioSlider extends StatelessWidget {
   final double step;
   final String Function(double value)? format;
 
-  /// What an unset field follows (「跟随材质」), also the key that unsets it.
+  /// What an unset field follows ( "Follow material"), also the key that unsets it.
   final String? follows;
   final ValueChanged<double?> onChanged;
 
@@ -177,12 +182,12 @@ class StudioSlider extends StatelessWidget {
     final scheme = theme.colorScheme;
     final value = this.value;
     String number(double v) => format?.call(v) ?? v.toStringAsFixed(_decimals);
-    final following = follows ?? studioText('默认', 'Default');
+    final following = follows ?? studioText('Default', 'Default');
     final shown = value != null
         ? number(value)
         : (effective == null
               ? following
-              : studioText('$following · 当前 ${number(effective!)}', '$following · now ${number(effective!)}'));
+              : studioText('$following · Current ${number(effective!)}', '$following · now ${number(effective!)}'));
     // Faint but solid: a see-through thumb would show the track through it.
     final resting = Color.alphaBlend(scheme.onSurfaceVariant.withValues(alpha: 0.32), scheme.surface);
     return Column(
@@ -204,7 +209,7 @@ class StudioSlider extends StatelessWidget {
                     minimumSize: const Size(0, 28),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: Text(fallback == null && follows != null ? follows! : studioText('恢复默认', 'Reset')),
+                  child: Text(fallback == null && follows != null ? follows! : studioText('Restore defaults', 'Reset')),
                 ),
             ],
           ),
@@ -222,7 +227,10 @@ class StudioSlider extends StatelessWidget {
             inactiveColor: scheme.onSurface.withValues(alpha: 0.1),
             onChanged: (raw) {
               final next = _snap(raw);
-              if (next != value) onChanged(next);
+              if (next != value) {
+                Feel.detent();
+                onChanged(next);
+              }
             },
           ),
         ),
@@ -456,12 +464,12 @@ class StudioHexField extends StatelessWidget {
     hint: hint,
     dense: dense,
     mono: true,
-    invalidText: studioText('写成 #RRGGBB', 'Use #RRGGBB'),
+    invalidText: studioText('Write as #RRGGBB', 'Use #RRGGBB'),
     prefix: onPick == null
         ? null
         : Semantics(
             button: true,
-            label: studioText('选颜色', 'Pick a color'),
+            label: studioText('Choose color', 'Pick a color'),
             child: InkResponse(
               radius: 20,
               onTap: onPick,
@@ -517,7 +525,7 @@ class StudioLocalizedText extends StatelessWidget {
             child: StudioField.text(
               value: value?.zh ?? '',
               onChanged: (text) => _write(zh: text, en: value?.en),
-              label: studioText('中文', 'Chinese'),
+              label: studioText('Chinese', 'Chinese'),
               maxLength: maxLength,
             ),
           ),
@@ -526,7 +534,7 @@ class StudioLocalizedText extends StatelessWidget {
             child: StudioField.text(
               value: value?.en ?? '',
               onChanged: (text) => _write(zh: value?.zh, en: text),
-              label: studioText('英文', 'English'),
+              label: studioText('English', 'English'),
               maxLength: maxLength,
             ),
           ),
@@ -549,10 +557,10 @@ class StudioAssetRow extends StatelessWidget {
     this.icon = AppIcons.image,
   });
 
-  /// What the file is, once picked (「背景图」).
+  /// What the file is, once picked ("Background image").
   final String title;
 
-  /// The button while nothing is picked (「选择背景图」).
+  /// The button while nothing is picked ("Choose background image").
   final String pickLabel;
   final String? fileName;
   final bool missing;
@@ -576,7 +584,7 @@ class StudioAssetRow extends StatelessWidget {
               label: Text(fileName == null ? pickLabel : '$title · $fileName'),
               onPressed: onPick,
             ),
-            if (fileName != null) TextButton(onPressed: onClear, child: Text(studioText('清除', 'Clear'))),
+            if (fileName != null) TextButton(onPressed: onClear, child: Text(studioText('Clear', 'Clear'))),
           ],
         ),
         if (missing) StudioMissingNote(fileName!),
@@ -596,7 +604,7 @@ class StudioMissingNote extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Text(
-        studioText('还缺文件 $fileName，重新选一个才能保存。', 'The file $fileName is missing. Pick one again before saving.'),
+        studioText('File $fileName is still missing; select one again to save.', 'The file $fileName is missing. Pick one again before saving.'),
         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
       ),
     );

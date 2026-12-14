@@ -20,7 +20,7 @@
     "maxN": 4,
     "promptUtf8Bytes": 4096
   },
-  "availability": "仅展示已启用且凭据已配置的服务；模型权限与地区由供应商决定。",
+  "availability": "Only enabled services with configured credentials are shown; model access and regions are determined by the provider.",
   "sources": [
     {
       "id": "openai-images-reference",
@@ -280,7 +280,7 @@
     },
     {
       "id": "wan2.7-image",
-      "label": "万相 2.7 图像",
+      "label": "Wan 2.7 Image",
       "kind": "image",
       "profile": "ali-wan-image",
       "ratios": [
@@ -304,7 +304,7 @@
     },
     {
       "id": "Qwen/Qwen-Image",
-      "label": "硅基 Qwen Image",
+      "label": "SiliconFlow Qwen Image",
       "kind": "image",
       "profile": "silicon-image",
       "ratios": [
@@ -328,7 +328,7 @@
     },
     {
       "id": "Qwen/Qwen-Image-Edit-2509",
-      "label": "硅基 Qwen Image Edit",
+      "label": "SiliconFlow Qwen Image Edit",
       "kind": "image",
       "profile": "silicon-image",
       "ratios": [],
@@ -376,7 +376,7 @@
     },
     {
       "id": "wan2.7-t2v-2026-06-12",
-      "label": "万相 2.7 文生视频",
+      "label": "Wan 2.7 Text-to-Video",
       "kind": "video",
       "profile": "ali-video",
       "ratios": [
@@ -405,7 +405,7 @@
     },
     {
       "id": "wan2.7-i2v-2026-04-25",
-      "label": "万相 2.7 图生视频",
+      "label": "Wan 2.7 Image-to-Video",
       "kind": "video",
       "profile": "ali-video",
       "ratios": [],
@@ -431,7 +431,7 @@
     },
     {
       "id": "Wan-AI/Wan2.2-T2V-A14B",
-      "label": "硅基 Wan 2.2 文生视频",
+      "label": "SiliconFlow Wan 2.2 Text-to-Video",
       "kind": "video",
       "profile": "silicon-video",
       "ratios": [
@@ -461,7 +461,7 @@
     },
     {
       "id": "Wan-AI/Wan2.2-I2V-A14B",
-      "label": "硅基 Wan 2.2 图生视频",
+      "label": "SiliconFlow Wan 2.2 Image-to-Video",
       "kind": "video",
       "profile": "silicon-video",
       "ratios": [
@@ -494,7 +494,7 @@
   "presets": [
     {
       "id": "ark-image",
-      "label": "火山方舟 · 图片",
+      "label": "Volcengine Ark · Image",
       "labelEn": "Volcengine Ark · Image",
       "provider": "ark",
       "profile": "ark-image",
@@ -508,7 +508,7 @@
     },
     {
       "id": "ark-video",
-      "label": "火山方舟 · 视频",
+      "label": "Volcengine Ark · Video",
       "labelEn": "Volcengine Ark · Video",
       "provider": "ark",
       "profile": "ark-video",
@@ -522,7 +522,7 @@
     },
     {
       "id": "aliyun-image",
-      "label": "阿里云百炼 · 图片",
+      "label": "Alibaba Cloud Model Studio · Image",
       "labelEn": "Alibaba Model Studio · Image",
       "provider": "aliyun",
       "profile": "ali-wan-image",
@@ -536,7 +536,7 @@
     },
     {
       "id": "aliyun-video",
-      "label": "阿里云百炼 · 视频",
+      "label": "Alibaba Cloud Model Studio · Video",
       "labelEn": "Alibaba Model Studio · Video",
       "provider": "aliyun",
       "profile": "ali-video",
@@ -551,7 +551,7 @@
     },
     {
       "id": "siliconflow-image",
-      "label": "硅基流动 · 图片",
+      "label": "SiliconFlow · Image",
       "labelEn": "SiliconFlow · Image",
       "provider": "siliconflow",
       "profile": "silicon-image",
@@ -566,7 +566,7 @@
     },
     {
       "id": "siliconflow-video",
-      "label": "硅基流动 · 视频",
+      "label": "SiliconFlow · Video",
       "labelEn": "SiliconFlow · Video",
       "provider": "siliconflow",
       "profile": "silicon-video",
@@ -581,7 +581,7 @@
     },
     {
       "id": "openai-image",
-      "label": "OpenAI · 图片",
+      "label": "OpenAI · Image",
       "labelEn": "OpenAI · Image",
       "provider": "openai",
       "profile": "openai-gpt-image",
@@ -597,7 +597,7 @@
     },
     {
       "id": "gemini-image",
-      "label": "Gemini · 图片",
+      "label": "Gemini · Image",
       "labelEn": "Gemini · Image",
       "provider": "gemini",
       "profile": "openai-compatible",

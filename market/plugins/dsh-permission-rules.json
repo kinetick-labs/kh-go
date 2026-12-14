@@ -1,0 +1,24 @@
+{
+  "name": "dsh-permission-rules",
+  "version": "0.8.8",
+  "title": {
+    "zh": "Permission rules",
+    "en": "Permission rules"
+  },
+  "summary": {
+    "zh": "Claude Code-style declarative permission rules: ordered allow/deny/ask YAML rules matching tool names, arguments and workspace paths, with session-log audit and hot reload.",
+    "en": "Claude Code-style declarative permission rules: ordered allow/deny/ask YAML rules matching tool names, arguments and workspace paths, with session-log audit and hot reload."
+  },
+  "category": "tools",
+  "tags": [
+    "dev"
+  ],
+  "keywords": [
+    "permission rules",
+    "YAML",
+    "audit",
+    "security"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/PerryLink/dsh-permission-rules"
+}

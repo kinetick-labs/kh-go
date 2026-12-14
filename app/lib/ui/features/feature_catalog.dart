@@ -1,7 +1,6 @@
-// Every user-facing surface of the official DSH Web client (0.2.1-rc.2) and
-// where it lives in the app: a native page, the official page inside the app
-// (DSH Web with a deep link), or both. The parity table behind it is
-// `docs/official-parity.md`.
+// Every user-facing surface of the official KH Go Web client and where it lives
+// in the app: a native page, the official page inside the app (KH Go Web with a
+// deep link), or both.
 
 import 'dart:async';
 
@@ -15,6 +14,7 @@ import '../../plugins/native/native_state.dart';
 import '../../plugins/seams/seams.dart';
 import '../../state/android_features.dart';
 import '../../state/plugins_state.dart';
+import '../../state/slim_mode_state.dart';
 import '../common/feature_tile.dart';
 import '../agents/team_page.dart';
 import '../bots/bots_page.dart';
@@ -51,7 +51,7 @@ typedef FeaturePageBuilder = Widget Function(String? sessionId);
 /// Does something other than pushing a page (a sheet, back to the chat).
 typedef FeatureAction = FutureOr<void> Function(BuildContext context, WidgetRef ref, String? sessionId);
 
-/// One entry of 全部功能.
+/// One entry of All features.
 class FeatureItem {
   const FeatureItem({
     required this.id,
@@ -149,7 +149,7 @@ class FeatureSection {
 
 String _session(String? id) => id ?? '';
 
-/// 社区, with the forum card at its top opening the forum's home.
+/// Community, with the forum card at its top opening the forum's home.
 Widget communityPage() =>
     Builder(builder: (context) => CommunityPage(onOpenForum: () => Navigator.of(context).push(ForumHomePage.route())));
 
@@ -178,15 +178,15 @@ Future<void> _bundleSheet(BuildContext context, WidgetRef ref, String name) asyn
   await showBundleSheet(context, bundle);
 }
 
-/// DSH's optional reasoning-translation bundle.
+/// KH Go's optional reasoning-translation bundle.
 const cotTranslationBundle = '@deepseek-ai/dsh-experimental-cot-translation-bundle';
 
 /// The last section: shortcuts to settings pages (the same pages, by the same
-/// names), followed by 全部设置.
+/// names), followed by All settings.
 const settingsFeatureSection = 'settings';
 
-/// What 全部功能 holds: things to do now. Settings live in 设置; the last
-/// group is a few shortcuts there (docs/design/settings-ia.md §4.6).
+/// What All features holds: things to do now. Settings live in Settings; the last
+/// group is a few shortcuts there.
 final featureSections = <FeatureSection>[
   FeatureSection.localized((l10n) => l10n.catalogCurrentChat, [
     FeatureItem.localized(
@@ -318,8 +318,8 @@ final featureSections = <FeatureSection>[
       summary: (l10n) => l10n.catalogVoiceInputSummary,
       icon: AppIcons.voice,
       action: _backToChat,
-      // l10n:keep DSH Web plugin title aliases used for deep-link matching
-      web: const DshWebTarget(pluginItem: ['语音输入', 'Voice input']),
+      // l10n:keep KH Go Web plugin title aliases used for deep-link matching
+      web: const DshWebTarget(pluginItem: ['Voice input', 'Voice input']),
     ),
   ]),
   FeatureSection.localized((l10n) => l10n.catalogCommunitySharingSection, [
@@ -382,8 +382,8 @@ final featureSections = <FeatureSection>[
       web: const DshWebTarget(),
     ),
   ]),
-  // The same pages as in 设置 (one home, one name), for people who look
-  // here first; 全部设置 follows them (AllFeaturesPage).
+  // The same pages as in Settings (one home, one name), for people who look
+  // here first; All Settings follows them (AllFeaturesPage).
   FeatureSection.localized((l10n) => l10n.commonSettings, [
     FeatureItem.localized(
       id: 'models',
@@ -418,7 +418,7 @@ final featureSections = <FeatureSection>[
   ], id: settingsFeatureSection),
 ];
 
-/// [featureSections] with HarmonyOS's own page where 手机操控 isn't there
+/// [featureSections] with HarmonyOS's own page where Phone control isn't there
 /// (androidSystemFeaturesProvider).
 final _sectionsWithoutAndroid = <FeatureSection>[
   for (final section in featureSections)
@@ -448,10 +448,33 @@ final _sectionsWithoutAndroid = <FeatureSection>[
 /// The section the host's plugin panels join.
 String get pluginFeatureSection => appL10n.catalogPlugins;
 
-/// 全部功能's sections, with an entry per plugin panel the host has (`main`)
-/// at the end of 插件. Exactly [featureSections] without one (on Android).
+/// What Lite mode's Community takes out of all features.
+const _communityItems = {'forum', 'community'};
+
+/// [sections] without the forum and the groups.
+List<FeatureSection> _withoutCommunity(List<FeatureSection> sections) => [
+  for (final section in sections)
+    if (section.items.any((item) => _communityItems.contains(item.id)))
+      FeatureSection.localized(
+        section.titleIn,
+        [
+          for (final item in section.items)
+            if (!_communityItems.contains(item.id)) item,
+        ],
+        note: section.note,
+        id: section.id,
+      )
+    else
+      section,
+];
+
+/// All Features' sections, with an entry per plugin panel the host has (`main`)
+/// at the end of Plugins, and without Community when Slim mode put it away. Exactly
+/// [featureSections] without either (on Android).
 final featureSectionsProvider = Provider.autoDispose<List<FeatureSection>>((ref) {
-  final sections = ref.watch(androidSystemFeaturesProvider) ? featureSections : _sectionsWithoutAndroid;
+  final base = ref.watch(androidSystemFeaturesProvider) ? featureSections : _sectionsWithoutAndroid;
+  final community = ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.community)));
+  final sections = community ? base : _withoutCommunity(base);
   final plan = ref.watch(seatPlanProvider(const SeatRequest(slot: Slots.main, placement: SeatPlacement.page)));
   final items = plan.visible;
   if (items.isEmpty) return sections;
@@ -480,10 +503,10 @@ final featureSectionsProvider = Provider.autoDispose<List<FeatureSection>>((ref)
   ];
 });
 
-/// One plugin panel as an entry: its native or island page, or DSH Web (the
-/// card then says 「网页版」) when neither can come up. [owner] is the
+/// One plugin panel as an entry: its native or island page, or KH Go Web (the
+/// card then says "Web version") when neither can come up. [owner] is the
 /// plugin's name for people (its declared title); a package name is never
-/// shown: then the card just says 「插件面板」.
+/// shown: then the card just says "Plugin panel".
 FeatureItem pluginPanelFeature(SeatItem item, {List<PluginBundle>? bundles, SeatInventory? inventory, String? owner}) {
   final o = item.occupant;
   final bundle = seatBundleOf(bundles, o.package);

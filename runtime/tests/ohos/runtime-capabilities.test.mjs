@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { runtimeCapabilities } from '../../ohos/capabilities/snapshot.mjs';
 import { capabilities, shellCommands } from '../../ohos/process/commands.mjs';
 
-test('未装服务不能把包内命令表当已装shell，未知原生模块不冒报loaded', () => {
+test('"When the service is not installed, the in-package command table must not be treated as an installed shell, and unknown native modules must not falsely report loaded"', () => {
   const result = runtimeCapabilities({ get: () => undefined }, 'test-boot');
   assert.deepEqual(result.shell, { kind: 'none', commands: [], pty: 'unsupported' });
   assert.equal(result.processSpawn, 'unknown');
@@ -16,7 +16,7 @@ test('未装服务不能把包内命令表当已装shell，未知原生模块不
   assert.equal(result.background.resume, 'none');
 });
 
-test('实际安装服务的同源命令表、锁范围与卸载状态逐次读取，响应不修改服务', () => {
+test('"The same-origin command table, lock scope, and uninstall state of the actually installed service are read each time; responses do not modify the service"', () => {
   const services = new Map([
     ['shell', {}], ['subprocess', { capabilities }],
     ['sessionPersistence', { dshGoRuntimeCapabilities: { sessionLock: 'main-thread' } }],
@@ -42,7 +42,7 @@ test('实际安装服务的同源命令表、锁范围与卸载状态逐次读�
   assert.equal(after.storage.sessionLock, 'unknown');
 });
 
-test('Node Worker协议值逐次读取，未知或未装配入口不冒报可用', () => {
+test('"Node Worker protocol values are read each time; unknown or unassembled entries must not falsely report availability"', () => {
   let nodeScripts = 'worker-rebased';
   const ctx = { get: name => name === 'subprocess' ? { capabilities: { nodeScripts } } : undefined };
   assert.equal(runtimeCapabilities(ctx, 'test-boot').nodeScripts, 'worker-rebased');
@@ -52,7 +52,7 @@ test('Node Worker协议值逐次读取，未知或未装配入口不冒报可用
   assert.equal(runtimeCapabilities(ctx, 'test-boot').nodeScripts, 'unknown');
 });
 
-test('publication.atomic实时读取，读接口不调用publish或猜测死亡原因', t => {
+test('"publication.atomic is read in real time; the read interface does not call publish or guess the cause of termination"', t => {
   const symbol = Symbol.for('dsh.go.ohos.publication');
   const previous = Object.getOwnPropertyDescriptor(globalThis, symbol);
   let atomic = 'untried', publishes = 0;
@@ -71,7 +71,7 @@ test('publication.atomic实时读取，读接口不调用publish或猜测死亡�
   assert.equal(publishes, 0);
 });
 
-test('生命周期能力每次读取已安装owner，缺失、关闭、持久化故障和异常立即熔断且不执行控制', () => {
+test('"Lifecycle capabilities read the installed owner each time; missing, closed, persistence failure, and exceptions circuit-break immediately and do not execute control"', () => {
   let owner, calls = 0, controls = 0;
   const ctx = { get: name => name === 'ohosLifecycle' ? owner : undefined };
   const read = () => runtimeCapabilities(ctx, 'test-boot').background;

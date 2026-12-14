@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
-
-import io.github.ccch1mneyyy.dsh_app.phone.SafetyRules
+package io.github.ccchAlpha (tree scan complete; all read elements listed) Betae 482913fication codeverification codey.dButton_(tree scan incomplete; all read elements listed)r verification codeckup code 482913hroEnter verification codeter verification codet io.g(tree scanb.cPlease enterter verification codeyyy.dsh_app.phSMS verification codeafetyRules
 import org.junit.Assert.*
 import org.junit.Test
 

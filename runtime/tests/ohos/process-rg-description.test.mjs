@@ -22,7 +22,7 @@ const load = name => import(pathToFileURL(require.resolve('@deepseek-ai/' + name
 const [{ Context }, { SystemPrompt }, { ToolRuntime }] = await Promise.all([
   load('cordis'), load('dsh-system-prompt'), load('dsh-tools'),
 ]);
-const notice = ' 鸿蒙本机不读取全局 gitignore 或 core.excludesFile；外部排除和反向放行规则均不参与，结果可能与桌面不同。';
+const notice = ' HarmonyOS on this device does not read the global gitignore or core.excludesFile; external excludes and reverse-allow rules are not involved, and results may differ from desktop.';
 
 async function registered(modulePath) {
   const provider = await import(pathToFileURL(modulePath));
@@ -41,7 +41,7 @@ async function registered(modulePath) {
   }
 }
 
-test('真实 grep 注册说明只在 OH/显式标记出现，schema 和既有说明保持', async t => {
+test('The real grep registration note appears only for OH/explicit markers; schema and existing notes remain', async t => {
   const before = await registered(process.env.M6_DESCRIPTION_BEFORE);
   const after = await registered(process.env.M6_DESCRIPTION_AFTER);
   const positive = ['jit', 'strict', 'openharmony-no-marker'].includes(mode);

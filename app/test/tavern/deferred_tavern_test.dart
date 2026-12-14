@@ -79,7 +79,7 @@ void main() {
     final opening = Completer<Tavern>();
     final deferred = DeferredTavern(opening.future);
     final run = deferred.startAuthoringRun(
-      const TavernAuthoringRunRequest(runId: 'r1', draftId: 'd1', draftRevision: 1, instruction: '写一张卡'),
+      const TavernAuthoringRunRequest(runId: 'r1', draftId: 'd1', draftRevision: 1, instruction: 'Write a card'),
     );
     expect(run.runId, 'r1');
 
@@ -100,7 +100,7 @@ void main() {
         draftRevision: 1,
         changeIds: const [],
         context: const TavernAuthoringSampleContext(characterResourceId: 'character:lin'),
-        userInputs: const ['你好'],
+        userInputs: const ['Hello'],
         at: DateTime.utc(2026, 11, 14),
         seed: 1,
       ),
@@ -112,7 +112,7 @@ void main() {
     final engine = _Authoring();
     opening.complete(engine);
     await trial.cancel();
-    expect(engine.tried!.userInputs, ['你好']);
+    expect(engine.tried!.userInputs, ['Hello']);
     expect(trial.view.captureId, 'engine-capture');
   });
 
@@ -128,8 +128,8 @@ void main() {
     final preview = PreviewTavern(tick: const Duration(milliseconds: 1));
     opening.complete(preview);
 
-    expect((await characters).map((c) => c.name), containsAll(['林晚', '星图']));
-    final events = await deferred.send(await chat, '你好').toList();
+    expect((await characters).map((c) => c.name), containsAll(['Lin Wan', 'Starmap']));
+    final events = await deferred.send(await chat, 'Hello').toList();
     // The thinking set before it opened applies: the reply thinks first.
     expect(events.whereType<TavernReasoningDelta>(), isNotEmpty);
     expect(events.last, isA<TavernTurnDone>());
@@ -209,13 +209,13 @@ void main() {
     final chat = await deferred.createChat(character.id);
     final context = await deferred.scripts.openContext(TavernScriptContextSpec(instanceId: 'frame', chatId: chat));
 
-    await deferred.scripts.injectPrompts(context.id, [TavernScriptInjection(id: 'weather', content: '外面在下雨。')]);
+    await deferred.scripts.injectPrompts(context.id, [TavernScriptInjection(id: 'weather', content: 'It is raining outside.')]);
     final listed = await deferred.scripts.listInjections(context.id);
-    expect(listed.map((v) => v.injection?.content), contains('外面在下雨。'));
+    expect(listed.map((v) => v.injection?.content), contains('It is raining outside.'));
     await deferred.scripts.uninjectPrompts(context.id, ['weather']);
     expect(
       (await deferred.scripts.listInjections(context.id)).map((v) => v.injection?.content),
-      isNot(contains('外面在下雨。')),
+      isNot(contains('It is raining outside.')),
     );
     expect(deferred.scripts.stopGenerationById('nothing'), isFalse);
   });
@@ -245,23 +245,23 @@ void main() {
       TavernScriptContextSpec(instanceId: 'frame', chatId: chat, characterId: character.id),
     );
 
-    final run = await deferred.scripts.triggerSlash(context.id, '/pass {{char}} | /pass 到了', executionId: 'hello');
-    expect((await run.result).pipe, '到了');
+    final run = await deferred.scripts.triggerSlash(context.id, '/pass {{char}} | /pass Arrived', executionId: 'hello');
+    expect((await run.result).pipe, 'Arrived');
     expect(deferred.scripts.stopScript('hello'), isFalse);
-    expect(await deferred.scripts.substituteMacros(context.id, '{{char}}在柜台后'), '林晚在柜台后');
+    expect(await deferred.scripts.substituteMacros(context.id, '{{char}} is behind the counter'), 'Lin Wan is behind the counter');
 
     final embedded = TavernScriptBookRef.embedded(characterId: character.id);
     final books = await deferred.scripts.getContextBooks(context.id);
     expect(books.map((b) => b.ref).whereType<TavernScriptEmbeddedBookRef>(), isNotEmpty);
     final read = await deferred.scripts.readBook(context.id, embedded);
-    expect(read.book['name'], '雨镇');
+    expect(read.book['name'], 'Rain Town');
     final replaced = await deferred.scripts.replaceBook(context.id, embedded, {
       ...read.book,
-      'name': '雨镇（改）',
+      'name': 'Rain Town (edited)',
     }, expectedVersion: read.version);
-    expect(replaced.book['name'], '雨镇（改）');
+    expect(replaced.book['name'], 'Rain Town (edited)');
     expect(replaced.version, isNot(read.version));
-    expect((await deferred.scripts.readBook(context.id, embedded)).book['name'], '雨镇（改）');
+    expect((await deferred.scripts.readBook(context.id, embedded)).book['name'], 'Rain Town (edited)');
     // The old version no longer matches.
     await expectLater(
       deferred.scripts.replaceBook(context.id, embedded, read.book, expectedVersion: read.version),
@@ -329,7 +329,7 @@ void main() {
     expect((await deferred.presetSelection(chatId: chat)).source, PresetSelectionSource.stDefault);
     expect(await deferred.listRegexScripts(), isEmpty);
     expect(await deferred.listLorebooks(), isEmpty);
-    expect((await deferred.displayText(chat, text: '*她笑了*')).text, '*她笑了*');
+    expect((await deferred.displayText(chat, text: '*She smiled*')).text, '*She smiled*');
     // Presets and lorebooks go through to the preview's own.
     final imported = await deferred.importPreset('{"temperature": 1}', fileName: 'a.json');
     expect((await deferred.listPresets()).single.id, imported.preset.id);
@@ -343,12 +343,12 @@ void main() {
     final library = deferred.watchGlobalScripts().firstWhere((l) => l.isNotEmpty);
     final running = deferred.watchChatScripts('c1', characterId: 'x').firstWhere((c) => c.scripts.isNotEmpty);
     final imported = deferred.importGlobalScripts(
-      '{"type":"script","id":"s1","name":"状态栏","enabled":true,"content":"x"}',
+      '{”type”:”script”,”id”:”s1”,”name”:”Status bar”,”enabled”:true,”content”:”x”}',
     );
 
     opening.complete(PreviewTavern(tick: Duration.zero));
     expect((await imported).single.id, 's1');
-    expect((await library).single.name, '状态栏');
+    expect((await library).single.name, 'Status bar');
     final chosen = await running;
     expect((chosen.characterId, chosen.scripts.single.owner.scriptId), ('x', 's1'));
     await deferred.setGlobalScriptEnabled('s1', false);

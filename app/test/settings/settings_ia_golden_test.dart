@@ -1,6 +1,6 @@
-// Goldens of the regrouped settings (docs/design/settings-ia.md §4.2–4.3):
+// Goldens of the regrouped settings:
 // the whole hub on a tall phone, with values in its rows, and the pages it
-// gained — 个性化, 界面, 隐私与分享, 关于 KH Go — light and dark.
+// gained — Personalization, Interface, Privacy & Sharing, About KH Go — light and dark.
 //
 //   flutter test --update-goldens test/settings/settings_ia_golden_test.dart
 
@@ -49,7 +49,7 @@ List<Override> _local({bool autoApprove = false}) => [
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  // The whole hub at once: 完全权限 for new chats (warning), 后台运行 not yet
+  // The whole hub at once: Full permissions for new chats (warning), Background running not yet
   // allowed (warning), one saved SSH host.
   for (final brightness in Brightness.values) {
     final mode = brightness == Brightness.dark ? 'dark' : 'light';
@@ -91,7 +91,7 @@ void main() {
     overrides: () => [
       ..._local(),
       guestFsProvider.overrideWith((ref) async => fs),
-      replyPrefsProvider.overrideWith((ref) async => '回答简洁，先给结论。\n用中文。'),
+      replyPrefsProvider.overrideWith((ref) async => 'Answer concisely and give the conclusion first.\nUse Chinese.'),
     ],
   );
 
@@ -116,7 +116,7 @@ void main() {
   }
 }
 
-/// A guest file system that exists (个人偏好 shows only with one at hand).
+/// A guest file system that exists (Personal preferences shows only with one at hand).
 GuestFs tempGuestFs() {
   final dir = Directory.systemTemp.createTempSync('ia-guest-');
   return GuestFs(Directory('${dir.path}/rootfs')..createSync());

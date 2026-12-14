@@ -9,17 +9,17 @@ import 'package:flutter/material.dart';
 import 'mention_chip.dart';
 import 'mention_syntax.dart';
 
-/// 输入框的文字控制器:`@` 引用是一个整体。
+/// Text controller for the input field: an `@` reference is a single unit.
 ///
-/// - 文字永远是要发出去的原文(`@lib/main.dart`、
-///   `@[标题](dsh-session:…)`);每个引用画成一枚行内小签:第一个字符换成
-///   签(WidgetSpan),其余字符画成零宽;
-/// - 光标进不了签的内部:落进去就吸到边上(向左走一格吸到左边);
-/// - 删除碰到签的任何一部分,整枚一起删;在签中间插字会落到签后面;
-/// - 整段换进来的文字(恢复草稿、粘贴)里的引用自动成签,一个字一个字打出来
-///   的 `@xxx` 仍是普通文字,要从面板里选。
+/// - The text is always the original text to send (`@lib/main.dart`,
+///   `@[Title](dsh-session:...)`); each reference is drawn as an inline chip: the first character is replaced with
+///   sign (WidgetSpan), all other characters drawn zero-width;
+/// - The cursor cannot enter the inside of the sign: if it falls in, it snaps to the edge (one cell to the left snaps to the left);
+/// - Deleting any part of a tag deletes the whole tag; inserting text in the middle of a tag lands after the tag;
+/// - Quotes in whole-block inserted text (restored draft, paste) automatically become chips; typing one character at a time
+///   the `@xxx` is still plain text; select it from the panel.
 ///
-/// [provisional] 是语音识别还没定下来的那一段,画成次级文字色。
+/// [provisional] is the segment speech recognition has not finalized; draw it in secondary text color.
 class MentionTextController extends TextEditingController {
   MentionTextController({super.text}) {
     _tokens = parseDraftMentions(text);
@@ -32,6 +32,17 @@ class MentionTextController extends TextEditingController {
 
   /// The references in [text], in order.
   List<MentionToken> get tokens => _tokens;
+
+  // Two conversations can differ by one letter inside a chip. A whole draft
+  // replacement is not a partial deletion of the previous conversation’s chip.
+  void restoreDraft(String text) {
+    _tokens = parseDraftMentions(text);
+    _provisional = TextRange.empty;
+    super.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
 
   TextRange _provisional = TextRange.empty;
 
@@ -97,17 +108,7 @@ class MentionTextController extends TextEditingController {
       }
     }
     final text = widened ? prev.text.replaceRange(start, end, inserted) : next.text;
-    final delta = inserted.length - (end - start);
-    final added =
-        _incoming ??
-        (inserted.length > 1 && !next.composing.isValid && inserted.contains('@')
-            ? parseDraftMentions(text, start, start + inserted.length)
-            : const <MentionToken>[]);
-    _tokens = [
-      for (final t in _tokens)
-        if (t.end <= start) t else if (t.start >= end) t.shifted(delta),
-      ...added,
-    ]..sort((a, b) => a.start.compareTo(b.start));
+    _replaceTokens(text, start, end, inserted, composing: next.composing.isValid);
     if (_provisional.isValid && (_provisional.end > text.length || _provisional.end > start)) {
       _provisional = TextRange.empty;
     }
@@ -118,6 +119,32 @@ class MentionTextController extends TextEditingController {
       selection: _snap(prev.selection, selection),
       composing: widened ? TextRange.empty : next.composing,
     );
+  }
+
+  // A shared suffix can fool _diff into seeing a one-character deletion
+  // inside a chip. Dictation knows the entire replacement in the original
+  // draft; on cancel restore even picked tokens that cannot be parsed.
+  void setDictationValue(TextEditingValue next, List<MentionToken> original, {(int, int, String)? replacement}) {
+    _tokens = original;
+    if (replacement != null) {
+      final (start, end, inserted) = replacement;
+      _replaceTokens(next.text, start, end, inserted);
+    }
+    super.value = next;
+  }
+
+  void _replaceTokens(String text, int start, int end, String inserted, {bool composing = false}) {
+    final delta = inserted.length - (end - start);
+    final added =
+        _incoming ??
+        (inserted.length > 1 && !composing && inserted.contains('@')
+            ? parseDraftMentions(text, start, start + inserted.length)
+            : const <MentionToken>[]);
+    _tokens = [
+      for (final t in _tokens)
+        if (t.end <= start) t else if (t.start >= end) t.shifted(delta),
+      ...added,
+    ]..sort((a, b) => a.start.compareTo(b.start));
   }
 
   /// The edit from [a] to [b] as `[start, end)` of [a] replaced by a string,

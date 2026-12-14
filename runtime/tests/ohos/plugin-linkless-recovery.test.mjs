@@ -55,7 +55,7 @@ test('an imported old successful-link journal is rejected before changing any sa
   const { dir, root } = fixture(t, 'failed-link', '../.plugin-manager/ohos/generations/generation-Existing/.package-old');
   const before = readFileSync(join(root, 'transaction.json')), manifest = readFileSync(join(dir, 'package.json'));
   const code = `import { recoverProfile } from ${JSON.stringify(store)};
-    import assert from 'node:assert/strict'; assert.throws(() => recoverProfile(${JSON.stringify(dir)}), /保留现场/);`;
+    import assert from 'node:assert/strict'; assert.throws(() => recoverProfile(${JSON.stringify(dir)}), /preserve the scene/);`;
   const result = spawnSync(process.execPath, ['--jitless', '--import', sim, '--input-type=module', '-e', code], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(readFileSync(join(root, 'transaction.json')), before);
@@ -73,7 +73,7 @@ test('committed legacy links retain the journal when rejecting an imported old l
   writeFileSync(join(root, 'transaction.json'), JSON.stringify(record));
   const before = readFileSync(join(root, 'transaction.json'));
   const code = `import { recoverProfile } from ${JSON.stringify(store)};
-    import assert from 'node:assert/strict'; assert.throws(() => recoverProfile(${JSON.stringify(dir)}), /保留现场/);`;
+    import assert from 'node:assert/strict'; assert.throws(() => recoverProfile(${JSON.stringify(dir)}), /preserve the scene/);`;
   const result = spawnSync(process.execPath, ['--jitless', '--import', sim, '--input-type=module', '-e', code], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(readFileSync(join(root, 'transaction.json')), before);

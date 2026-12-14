@@ -16,7 +16,7 @@ test('below and exactly at byte budget keep complete ASCII text', async () => {
   for(const max of [6,7]){const f=await createFixture(prefix,'abcdef',max);try{assert.equal(f.session.read({count:1}).text,'abcdef');assert.equal(f.session.read({count:1}).truncated,false);}finally{await f.close();}}
 });
 test('UTF8 two three and four byte suffixes remain whole on both budget sides', async () => {
-  for(const [text,max,expected] of [['xé',2,'é'],['xé',1,''],['x中',3,'中'],['x中',2,''],['x😀',4,'😀'],['x😀',3,''],['xé中😀',7,'中😀'],['xé中😀',8,'中😀']]){
+  for(const [text,max,expected] of [['xé',2,'é'],['xé',1,''],['xMid',3,'middle'],['xMid',2,''],['x😀',4,'😀'],['x😀',3,''],['xémiddle😀',7,'Mid😀'],['xémiddle😀',8,'Mid😀']]){
     const f=await createFixture(prefix,text,max);try{const r=f.session.read({count:1});assert.equal(r.text,expected);assert.equal(r.truncated,true);assert.equal(r.lineEnd,expected?1:0);}finally{await f.close();}
   }
 });

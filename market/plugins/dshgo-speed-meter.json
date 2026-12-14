@@ -1,0 +1,23 @@
+{
+  "name": "dshgo-speed-meter",
+  "version": "0.1.0",
+  "title": {
+    "zh": "dshgo-speed-meter",
+    "en": "dshgo-speed-meter"
+  },
+  "summary": {
+    "zh": "Self-contained model output speed meter",
+    "en": "Self-contained output speed meter"
+  },
+  "category": "usage",
+  "tags": [
+    "android"
+  ],
+  "keywords": [
+    "speedometer",
+    "tokens/s",
+    "output speed"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/ccch1mneyyy/dsh-go-market"
+}

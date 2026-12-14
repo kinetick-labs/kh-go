@@ -3,16 +3,16 @@
 //
 //   share sheet        a lone `.dshgo` file or a share link → the share-code
 //                      importer (as if opened); a hosted conversation link →
-//                      its replay; a lone character card → 酒馆; anything
-//                      else → 新对话 with the text and attachments in the
+//                      its replay; a lone character card → Tavern; anything
+//                      else → New chat with the text and attachments in the
 //                      composer, not sent
-//   launcher shortcut  新对话 / 语音输入 → 新对话 (listening) · a recent
+//   launcher shortcut New chat / Voice input → New chat (listening) · a recent
 //                      conversation → that conversation, on its host
-//   Quick Settings     新对话
-//   pet screenshot     新对话 with the image attached, focused and unsent
+//   Quick Settings New conversation
+//   pet screenshot New chat with the image attached, focused and unsent
 //   companion phone    back to her room when the task was asked for there;
 //   task               otherwise the app as it was
-//   a file opened with the app that no feature claims → 新对话 with it attached
+//   a file opened with the app that no feature claims → New chat with it attached
 //
 // and keeps the launcher's recent conversations current. Bridges:
 // lib/links/share_intake.dart, lib/links/launcher_entries.dart; the composer
@@ -39,6 +39,7 @@ import '../../state/attachments.dart';
 import '../../state/compose_inbox.dart';
 import '../../state/draft_store.dart';
 import '../../state/hosts_state.dart';
+import '../../state/phone_skill_draft_target.dart';
 import '../../state/sessions_state.dart';
 import '../common/discard_guard.dart';
 import '../companion/companion_page.dart';
@@ -62,6 +63,7 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
   StreamSubscription<LauncherEntry>? _entries;
   VoidCallback? _offFiles;
   int _entryGeneration = 0;
+  int _lastDraftEntry = 0;
 
   @override
   void initState() {
@@ -98,7 +100,7 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
       ref.read(appLinksProvider).add(link.appLink);
       return;
     }
-    // A lone character card goes to 酒馆.
+    // A lone character card goes to Tavern.
     if (share.files case [final file]
         when share.skipped.isEmpty && await isTavernCardFile(File(file.path), file.name)) {
       final ui = ref.read(linkRouterProvider).context ?? (mounted ? context : null);
@@ -107,7 +109,7 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
       if (share.consumption case final consumption?) unawaited(consumption.finish());
       return;
     }
-    // DeepSeek's chat export goes to 酒馆 too, to be continued there.
+    // DeepSeek's chat export goes to Tavern too, to be continued there.
     if (share.files case [final file]
         when share.skipped.isEmpty &&
             file.name.toLowerCase().endsWith('.zip') &&
@@ -126,7 +128,7 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
       return;
     }
     // HarmonyOS's and iOS's inboxes hold a batch until it is used. Read after
-    // the answer: shares arriving behind an unanswered 「放弃修改？」 wait in the
+    // the answer: shares arriving behind an unanswered "Discard changes?" wait in the
     // cache, not in memory.
     await _showChat();
     if (!mounted) return ComposeRequest.discardShare(share);
@@ -146,10 +148,17 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
 
   Future<void> _onEntry(LauncherEntry entry) async {
     final generation = ++_entryGeneration;
+    var selection = entry is OpenChatEntry && entry.draftId != null
+        ? ref.read(currentSessionProvider.notifier).selectionRevision
+        : null;
+    if (selection != null) _lastDraftEntry = generation;
+    bool current() => mounted && generation >= _lastDraftEntry &&
+        (selection == null ||
+            (generation == _entryGeneration && ref.read(currentSessionProvider.notifier).selectionRevision == selection));
     if (entry is OpenChatEntry) {
       // A cold start may still be reading her saved sessions.
       await ref.read(companionSessionsProvider.notifier).ready;
-      if (!mounted) return;
+      if (!current()) return;
       entry = entry.forCompanion(ref.read(companionSessionFilterProvider), active: ref.read(activeHostProvider));
     }
     switch (entry) {
@@ -170,8 +179,8 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
         );
         await _untilResumed();
         if (mounted) await _compose(request);
-      case OpenChatEntry(:final host, :final sessionId):
-        if (!await _showChat() || !mounted) return;
+      case OpenChatEntry(:final host, :final sessionId, :final draftId):
+        if (!await _showChat(current: current) || !current()) return;
         if (host.kind == HostKind.ssh) {
           final selection = ref.read(currentSessionProvider.notifier).selectionRevision;
           await ref.read(hostsProvider.notifier).ready;
@@ -186,8 +195,19 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
         }
         // Always select the host: it also stops a pending restore of the last
         // one from switching away on a cold start (as notification taps do).
+        if (draftId != null && !ref.read(activeHostProvider).isLocal && ref.read(currentSessionProvider) != null) {
+          final previousHost = ref.read(activeHostProvider);
+          final session = ref.read(currentSessionProvider.notifier)..select(null);
+          selection = session.selectionRevision;
+          await WidgetsBinding.instance.endOfFrame;
+          if (!mounted) return;
+          if (!current() || ModalRoute.isCurrentOf(context) == false || ref.read(activeHostProvider) != previousHost) return;
+        }
         ref.read(activeHostProvider.notifier).select(host);
         ref.read(currentSessionProvider.notifier).select(sessionId);
+        if (draftId != null || ref.exists(phoneSkillDraftTargetProvider)) {
+          ref.read(phoneSkillDraftTargetProvider.notifier).open(sessionId, draftId);
+        }
       case OpenCompanionTaskEntry(:final taskId, :final taskRev):
         await _untilResumed();
         if (mounted) {
@@ -245,8 +265,8 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
   /// Back to the chat: pages and sheets above it closed (unsaved edits only
   /// with the person's say-so), the drawer pushed away. False when they chose
   /// to stay.
-  Future<bool> _showChat() async {
-    if (!mounted || !await DiscardGuard.confirmLeave(context) || !mounted) {
+  Future<bool> _showChat({bool Function()? current}) async {
+    if (!mounted || !await DiscardGuard.confirmLeave(context) || !mounted || current?.call() == false) {
       return false;
     }
     widget.onReveal?.call(false);

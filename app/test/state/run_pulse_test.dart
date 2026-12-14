@@ -17,10 +17,10 @@ UnknownEvent logEvent(int seq, String type, DateTime time) => UnknownEvent(seq, 
 void main() {
   group('token estimate', () {
     test('Chinese 0.6 per character, the rest 0.3, whitespace free', () {
-      expect(estimateTokens('你好世界'), closeTo(2.4, 1e-9));
+      expect(estimateTokens('Hello world'), closeTo(2.4, 1e-9));
       expect(estimateTokens('hello world'), closeTo(3.0, 1e-9));
       expect(estimateTokens('  \n\t'), 0);
-      expect(estimateTokens('改 main.dart'), closeTo(0.6 + 2.7, 1e-9));
+      expect(estimateTokens('Edit main.dart'), closeTo(0.6 + 2.7, 1e-9));
     });
   });
 
@@ -138,7 +138,7 @@ void main() {
           chunk(
             index,
             index.isEven
-                ? const ReasoningDeltaChunk(0, '我想一想这个')
+                ? const ReasoningDeltaChunk(0, 'Let me think about this')
                 : const ToolCallDeltaChunk(1, id: 'c1', argumentsDelta: '{"command'),
             time: now,
           ),

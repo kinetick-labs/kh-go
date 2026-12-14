@@ -1,0 +1,26 @@
+{
+  "name": "@mist-rill/dsh-remote-dshgo",
+  "version": "1.6.0-dshgo.1",
+  "title": {
+    "zh": "SSH Remote Workspaces (dsh-Go Edition)",
+    "en": "SSH Remote Workspaces (dsh-Go)"
+  },
+  "summary": {
+    "zh": "Turn SSH hosts into everyday development workspaces: 4 dsh-Go native panels to manage hosts, test connections and browse remote directories, plus native tool cards on all 21 rw_* tools; the web side supports remote file editing, terminals, Git diffs and port tunnels. Forked from flymysql/dsh-remote (MIT).",
+    "en": "Turn SSH hosts into daily dev workspaces: 4 dsh-Go native panels to manage hosts, test connections and browse remote files, plus a native card on all 21 rw_* tools; the web side adds remote editing, terminals, Git diffs and port tunnels. Fork of flymysql/dsh-remote (MIT)."
+  },
+  "category": "communication",
+  "tags": [
+    "remote",
+    "dev",
+    "android"
+  ],
+  "keywords": [
+    "SSH",
+    "Remote workspace",
+    "Terminal",
+    "Tunnel"
+  ],
+  "screenshots": [],
+  "homepage": "https://github.com/mist-rill/dsh-remote-dshgo"
+}

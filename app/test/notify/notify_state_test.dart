@@ -97,15 +97,15 @@ void main() {
         sessionId: 's9',
         kind: AlertKind.approval,
         key: 'e1',
-        title: '部署',
-        text: '等你确认：运行命令',
+        title: 'Deploy',
+        text: 'Waiting for your confirmation: run command',
         eventId: 'e1',
       ),
     );
     expect(post.group, 'ssh:lab|s9');
     expect(post.attention, isTrue);
     expect(post.canApprove, isFalse);
-    expect(post.publicText, '有一步等你确认');
+    expect(post.publicText, 'One step is waiting for your confirmation');
     expect(post.toMap(), containsPair('host', _ssh.encode()));
     expect(post.toMap(), containsPair('eventId', 'e1'));
     expect(postFor(_alert('s1', AlertKind.done)).attention, isFalse);
@@ -120,15 +120,15 @@ void main() {
         kind: AlertKind.approval,
         key: 'e1',
         eventId: 'e1',
-        title: '部署',
-        text: '运行：echo ok',
-        fullText: '运行：echo ok',
+        title: 'Deploy',
+        text: 'Run: echo ok',
+        fullText: 'Run: echo ok',
         canApprove: true,
       ),
     );
     expect(post.canApprove, isTrue);
     expect(post.toMap(), containsPair('canApprove', true));
-    expect(post.fullText, '运行：echo ok');
+    expect(post.fullText, 'Run: echo ok');
   });
 
   group('NotifyTap.fromMap', () {
@@ -137,7 +137,7 @@ void main() {
       expect(tap, const NotifyTap(host: _ssh, sessionId: 's1', kind: 'approval', eventId: 'e1'));
     });
 
-    test('defaults to 本机 and rejects garbage', () {
+    test('defaults to local device and rejects garbage', () {
       expect(NotifyTap.fromMap({'sessionId': 's1'})!.host, HostRef.local);
       expect(NotifyTap.fromMap({'sessionId': ''}), isNull);
       expect(NotifyTap.fromMap({'host': 'x'}), isNull);
@@ -171,8 +171,8 @@ void main() {
     setUp(() {
       SharedPreferences.setMockInitialValues({});
       channel = FakeNotifyChannel();
-      local = FakeAlertSource()..sessions = [session('s1', title: '修复登录按钮'), session('s2', title: '深色模式')];
-      remote = FakeAlertSource()..sessions = [session('r1', title: '服务器上的任务')];
+      local = FakeAlertSource()..sessions = [session('s1', title: 'Fix login button'), session('s2', title: 'Dark mode')];
+      remote = FakeAlertSource()..sessions = [session('r1', title: 'Tasks on the server')];
     });
 
     Future<void> foreground(bool value) async {
@@ -191,8 +191,8 @@ void main() {
       expect(post.group, 'local:local|s1');
       expect(post.key, 'e1');
       expect(post.attention, isTrue);
-      expect(post.title, '修复登录按钮');
-      expect(post.publicText, '有一步等你确认');
+      expect(post.title, 'Fix login button');
+      expect(post.publicText, 'One step is waiting for your confirmation');
       expect(container.read(chatAlertsProvider), isNull);
     });
 
@@ -201,7 +201,7 @@ void main() {
       await settle();
       container.read(currentSessionProvider.notifier).select('s2');
       await settle();
-      local.emit(question('q1', 's1', ['继续吗？']));
+      local.emit(question('q1', 's1', ['Continue?']));
       await settle();
       expect(channel.shown, isEmpty);
       expect(container.read(chatAlertsProvider)?.sessionId, 's1');
@@ -304,7 +304,7 @@ void main() {
       expect(channel.shown.map((p) => p.group), unorderedEquals(['ssh:lab|r1', 'local:local|s1']));
       expect(channel.shown.firstWhere((p) => p.key == 'e9').host, _ssh);
 
-      // Tapping the local one switches back to 本机 and opens it.
+      // Tapping the local one switches back to This device and opens it.
       container.read(chatAlertsProvider.notifier).open(HostRef.local, 's1');
       expect(container.read(activeHostProvider), HostRef.local);
       expect(container.read(currentSessionProvider), 's1');
@@ -422,7 +422,7 @@ void main() {
     test('C907 a same-client rename retains request history; a new client retires it', () async {
       final old = fakeHostConnection(local: false, kind: HostKind.ssh, hostId: 'lab');
       final selected = NotifierProvider<_MutableConnection, HostConnection>(() => _MutableConnection(old));
-      final request = question('q1', 'r1', ['继续吗？']);
+      final request = question('q1', 'r1', ['Continue?']);
       remote.pending = [request];
       var sources = 0;
       container = ProviderContainer(

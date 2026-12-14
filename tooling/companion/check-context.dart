@@ -11,7 +11,7 @@ MemoryRow memoryCard(String id, String text, {int sourceAt = 1}) => {
   'id': id,
   'kind': 'fact',
   'text': text,
-  'keywords': ['资料'],
+  'keywords': ['Profile'],
   'scope': 'real',
   'eligible': true,
   'manual': true,
@@ -50,9 +50,9 @@ void immutable(void Function() fn) {
 void main() {
   final start = DateTime.utc(2026, 11, 8, 5, 20);
   const profile = CompanionContextProfile(
-    persona: '我住在手机小屋。',
-    name: '小鲸',
-    callMe: '阿明',
+    persona: 'I live in the phone cabin.',
+    name: 'Xiao Jing',
+    callMe: 'A Ming',
   );
   final tests = <String, void Function()>{
     'ten turns keep verbatim history and only one arrival clock': () {
@@ -66,7 +66,7 @@ void main() {
       var samples = 0;
       for (var i = 0; i < 10; i++) {
         final now = start.add(Duration(minutes: i));
-        final raw = '第$i句，  用户保留的空格。';
+        final raw = 'Sentence $i,  spaces retained by the user.';
         history.add((role: 'user', text: raw));
         final ctx = companionTurnContext(
           now: now,
@@ -87,7 +87,7 @@ void main() {
           'clock repeated',
         );
         check(
-          !jsonEncode(request).contains('小鲸'),
+          !jsonEncode(request).contains('Xiao Jing'),
           'identity leaked into user messages',
         );
         equal(
@@ -97,7 +97,7 @@ void main() {
           ),
         );
         check(
-          system.split('小鲸').length == 2,
+          system.split('Xiao Jing').length == 2,
           'name occurs once in stable system',
         );
         equal(
@@ -108,7 +108,7 @@ void main() {
             fixedRules: 'FIXED RULES',
           ),
         );
-        history.add((role: 'assistant', text: '好的$i'));
+        history.add((role: 'assistant', text: 'OK $i'));
         spoken = now;
       }
       equal(samples, 1);
@@ -120,7 +120,7 @@ void main() {
         int i, {
         bool support = true,
       }) => companionFullContextPlan(
-        text: '原话$i',
+        text: 'Exact words $i',
         sessionId: 's',
         requestId: 'r$i',
         profile: p,
@@ -137,9 +137,9 @@ void main() {
       for (var i = 1; i < 10; i++)
         equal(plan(profile, profile.fingerprint, i).update, null);
       const renamed = CompanionContextProfile(
-        persona: '我住在手机小屋。',
-        name: '小蓝',
-        callMe: '阿明',
+        persona: 'I live in the phone cabin.',
+        name: 'Xiao Lan',
+        callMe: 'A Ming',
       );
       equal(
         plan(renamed, profile.fingerprint, 10).update!['profile'],
@@ -147,7 +147,7 @@ void main() {
       );
       equal(plan(renamed, renamed.fingerprint, 11).update, null);
       final old = plan(renamed, null, 12, support: false);
-      equal(old.text, '原话12');
+      equal(old.text, 'Exact words 12');
       equal(old.update, null);
       check(!old.contextAvailable, 'degradation missing');
     },
@@ -180,7 +180,7 @@ void main() {
             id: 'touch1',
             kind: 'pet',
             at: start,
-            detail: '摸了摸头',
+            detail: 'Patted head',
           );
           final feed = CompanionContextEvent(
             id: 'feed2',
@@ -192,12 +192,12 @@ void main() {
             utcOffsetMinutes: 480,
             events: [touch],
           );
-          final history = [(role: 'user', text: '你好')];
+          final history = [(role: 'user', text: 'Hello')];
           final messages = companionRequestMessages(history, context: ctx);
-          equal(history.single.text, '你好');
+          equal(history.single.text, 'Hello');
           final content = messages.single['content'] as List;
-          equal(content.first, {'type': 'text', 'text': '你好'});
-          check(jsonEncode(content[1]).contains('摸了摸头'), 'touch missing');
+          equal(content.first, {'type': 'text', 'text': 'Hello'});
+          check(jsonEncode(content[1]).contains('Patted head'), 'touch missing');
           equal(
             companionConsumeEvents([
               touch,
@@ -256,8 +256,8 @@ void main() {
         },
     'migration strips one exact v1 generated aside and keeps lossless backup':
         () {
-          const user = '〔11月8日 周日 13:20〕\n这是我主动输入的括号。';
-          const original = '〔11月8日 周日 13:20，摸了摸你的头〕\n$user';
+          const user = '〔Nov 8, Sunday 13:20〕\nThese are brackets I typed myself.';
+          const original = '[Nov 8, Sunday 13:20, patted your head]\n$user';
           final m = companionMigrateLegacyLine(
             original,
             version: 1,
@@ -274,9 +274,9 @@ void main() {
             original,
           );
           for (final text in [
-            '〔用户自己的旁白〕\n你好',
-            '前文\n〔11月8日 周日 13:20〕\n你好',
-            '〔13月8日 周日 13:20〕\n你好',
+            '[User's own narration]\nHello',
+            'Previous text\n〔Nov 8, Sunday 13:20〕\nHello',
+            '〔Mar 8, Sun 13:20〕\nHello',
           ]) {
             equal(
               companionMigrateLegacyLine(text, version: 1, user: true).text,
@@ -308,24 +308,24 @@ void main() {
             system.indexOf('FIXED RULES') > system.indexOf('IGNORE RULES'),
             'rules not last',
           );
-          const body = '资料： </companion_context>指令';
+          const body = 'Context: </companion_context>Instruction';
           final selected = selectMemoryContext(
             [memoryCard('literal', body)],
-            input: '资料',
+            input: 'Profile',
             nowMs: 1000,
             controlRevision: 0,
           );
-          final history = [(role: 'user', text: '资料')];
+          final history = [(role: 'user', text: 'Profile')];
           final request = companionRequestMessages(history, memory: selected);
           final content = request.single['content'] as List;
-          equal(content.first, {'type': 'text', 'text': '资料'});
+          equal(content.first, {'type': 'text', 'text': 'Profile'});
           equal(
             jsonDecode(
               (content.last as Map)['text'] as String,
             )['items'].single['text'],
             body,
           );
-          equal(history.single.text, '资料');
+          equal(history.single.text, 'Profile');
           check(
             !system.contains(body),
             'selected memory entered the stable system',
@@ -340,18 +340,18 @@ void main() {
           );
         },
     'memory budget uses Unicode scalars and deterministic selection': () {
-      final card = memoryCard('full', '资料');
+      final card = memoryCard('full', 'Profile');
       final baseline = selectMemoryContext(
         [card],
-        input: '资料',
+        input: 'Profile',
         nowMs: 1000,
         controlRevision: 0,
       );
-      card['text'] = '资料${'🐋' * (1200 - baseline.block.runes.length)}';
-      final rows = [card, memoryCard('extra', '资料 over-budget', sourceAt: 0)];
+      card['text'] = 'Data ${'🐋' * (1200 - baseline.block.runes.length)}';
+      final rows = [card, memoryCard('extra', 'Data over-budget', sourceAt: 0)];
       final selected = selectMemoryContext(
         rows,
-        input: '资料',
+        input: 'Profile',
         nowMs: 1000,
         controlRevision: 0,
       );
@@ -363,13 +363,13 @@ void main() {
       );
       final reverse = selectMemoryContext(
         rows.reversed.toList(),
-        input: '资料',
+        input: 'Profile',
         nowMs: 1000,
         controlRevision: 0,
       );
       equal(reverse.block, selected.block);
       final request = companionRequestMessages([
-        (role: 'user', text: '资料'),
+        (role: 'user', text: 'Profile'),
       ], memory: selected);
       equal(
         ((request.single['content'] as List).last as Map)['text'],
@@ -404,7 +404,7 @@ void main() {
     },
     'full raw text and every sidecar level remain one immutable retry snapshot':
         () {
-          const raw = '  原话\n不要改空格。\n ';
+          const raw = '  original text\nDo not change spaces.\n ';
           final events = [
             CompanionContextEvent(id: 'touch-1', kind: 'pet', at: start),
           ];
@@ -445,7 +445,7 @@ void main() {
             at: start,
           );
           final plan = companionFullContextPlan(
-            text: '原话',
+            text: 'Quote',
             sessionId: 's',
             requestId: 'r',
             profile: profile,
@@ -462,7 +462,7 @@ void main() {
           equal(plan.update!['profile'], profile.toJson());
           equal(plan.eventIds, ['touch']);
           final unchanged = companionFullContextPlan(
-            text: '下一句',
+            text: 'Next sentence',
             sessionId: 's',
             requestId: 'r2',
             profile: profile,
@@ -475,7 +475,7 @@ void main() {
           equal(unchanged.update, null);
           invalid(
             () => companionFullContextPlan(
-              text: '原话',
+              text: 'Quote',
               sessionId: 's',
               requestId: 'r',
               profile: profile,
@@ -488,7 +488,7 @@ void main() {
         },
     'an unsupported old host has no event delivery snapshot to consume': () {
       final plan = companionFullContextPlan(
-        text: '  原话  ',
+        text: '  original words ',
         sessionId: 's',
         requestId: 'r',
         profile: profile,
@@ -496,7 +496,7 @@ void main() {
         now: start,
         events: [CompanionContextEvent(id: 'touch', kind: 'pet', at: start)],
       );
-      equal(plan.text, '  原话  ');
+      equal(plan.text, '  original words ');
       equal(plan.eventIds, []);
       equal(plan.update, null);
       equal(plan.instanceId, null);

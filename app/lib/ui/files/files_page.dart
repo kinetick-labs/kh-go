@@ -1,4 +1,4 @@
-// 文件: one conversation's workspace as a list page — the official file panel
+// Files: one conversation's workspace as a list page — the official file panel
 // (`dsh-client-ui-sidebar-files`) and its document preview, native.
 
 import 'dart:math' as math;
@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/connection_state.dart';
 import '../../state/workspace_state.dart';
@@ -21,7 +22,7 @@ String homePath(String path, String? home) {
   return path;
 }
 
-/// 文件 (list page): large title with the workspace folder as subtitle, then the
+/// Files (list page): large title with the workspace folder as subtitle, then the
 /// search field, path capsules and the current folder. Pull to refresh; updates
 /// itself while the agent writes files; back goes up a folder first.
 class WorkspaceFilesPage extends ConsumerWidget {
@@ -51,7 +52,7 @@ class WorkspaceFilesPage extends ConsumerWidget {
       handleBack: true,
       now: now,
       builder: (context, slivers, refresh) => RefreshIndicator(
-        onRefresh: refresh,
+        onRefresh: feelRefresh(refresh),
         edgeOffset: MediaQuery.paddingOf(context).top + 56,
         child: AppPage(
           title: l10n.botsFiles,

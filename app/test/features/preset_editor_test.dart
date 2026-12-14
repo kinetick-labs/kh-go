@@ -1,5 +1,5 @@
-// Agent 预设: 新建 / 复制 / 编辑 hand creator mode the exact bundle (a new
-// conversation switched to `cordis`, one request with both files), 删除
+// Agent Preset: New / Copy / Edit hand creator mode the exact bundle (a new
+// conversation switched to `cordis`, one request with both files), Delete
 // removes the declaring bundle; goldens (light + dark). Regenerate with
 // `flutter test --update-goldens test/features/preset_editor_test.dart`.
 
@@ -35,6 +35,8 @@ class _Sessions extends SessionsController {
     HostConnection conn, {
     required bool Function() isCurrent,
     bool autoApprove = true,
+    String? agentPreset,
+    void Function(String?, String)? onPresetFallback,
   }) async {
     creates++;
     return 'new-1';
@@ -86,7 +88,7 @@ void main() {
         {'id': 'ptc', 'order': 2, 'isDefault': false},
         {'id': 'minimal', 'order': 3, 'isDefault': false},
         {'id': 'cordis', 'order': 4, 'isDefault': false},
-        {'id': 'review', 'order': 10, 'isDefault': false, 'name': '代码审查', 'description': '只读审查改动'},
+        {'id': 'review', 'order': 10, 'isDefault': false, 'name': 'Code Review', 'description': 'Review changes read-only'},
       ],
     };
     carrier.handlers['agentPresets/read'] = (args) {
@@ -142,7 +144,7 @@ void main() {
       await tester.tap(find.text('Broken preset'));
       await tester.pumpAndSettle();
       expect(find.text(broken), findsOneWidget);
-      await tester.tap(find.text('设为新对话默认'));
+      await tester.tap(find.text('Set as default for new conversations'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('settings/update'), isEmpty);
     });
@@ -164,31 +166,31 @@ void main() {
     );
   });
 
-  testWidgets('新建: creator mode gets the bundle, the chat opens', (tester) async {
+  testWidgets('New: creator mode gets the bundle, the chat opens', (tester) async {
     await pump(tester, const AgentPresetsPage());
-    await tester.tap(find.byTooltip('新建'));
+    await tester.tap(find.byTooltip('New'));
     await tester.pumpAndSettle();
-    expect(find.text('新建 Agent 预设'), findsWidgets);
+    expect(find.text('New agent preset'), findsWidgets);
 
-    await tester.enterText(find.widgetWithText(TextField, '比如：代码审查'), 'Code Review');
+    await tester.enterText(find.widgetWithText(TextField, 'For example: Code Review'), 'Code Review');
     await pumpFrames(tester);
     expect(find.widgetWithText(TextField, 'code-review'), findsOneWidget, reason: 'id follows the name');
-    await tester.enterText(find.widgetWithText(TextField, '一句话说明它适合做什么'), '只读审查改动');
+    await tester.enterText(find.widgetWithText(TextField, 'Describe in one sentence what it is good for'), 'Review changes read-only');
     await tester.enterText(
       find.widgetWithText(TextField, 'You are a coding agent powered by the {{model}} model.'),
-      '你是代码审查员，只读不改。',
+      'You are a code reviewer; read only, do not modify.',
     );
-    await reveal(tester, find.text('网页搜索与读取工具'));
-    await tester.tap(find.text('网页搜索与读取工具'));
+    await reveal(tester, find.text('Web search and reading tools'));
+    await tester.tap(find.text('Web search and reading tools'));
     await pumpFrames(tester);
 
-    await tester.tap(find.text('开始创建'));
+    await tester.tap(find.text('Start creating'));
     await tester.pumpAndSettle();
 
     expect(sessions.creates, 1);
     expect(carrier.argsOf('agentPresets/select').single, {'agentId': 'new-1', 'agentPreset': 'cordis'});
     final text = sentText();
-    expect(text, startsWith('新建 Agent 预设「Code Review」（code-review）：在工作区写下这两个文件（内容原样）'));
+    expect(text, startsWith('Create agent preset Code Review (code-review): write these two files in the workspace (content as-is)'));
     expect(text, contains('"name": "@local/dsh-preset-code-review"'));
     expect(text, contains('    - id: preset-code-review\n'));
     expect(text, contains('        description: "只读审查改动"\n        order: 11\n'));
@@ -198,78 +200,78 @@ void main() {
         '          - id: tool-web\n            name: \'@deepseek-ai/dsh-tool-web\'\n            disabled: true\n',
       ),
     );
-    expect(text, contains('            prefix: "你是代码审查员，只读不改。"'));
+    expect(text, contains('prefix: ’You are a code reviewer; read only, do not modify.’'));
     expect(find.byType(PresetEditorPage), findsNothing, reason: 'back to the chat');
     final container = ProviderScope.containerOf(tester.element(find.byType(AgentPresetsPage)));
     expect(container.read(currentSessionProvider), 'new-1');
   });
 
-  testWidgets('复制: a free id and the source composition', (tester) async {
+  testWidgets('Copy: a free id and the source composition', (tester) async {
     await pump(tester, const AgentPresetsPage());
-    await tester.tap(find.text('PTC 模式'));
+    await tester.tap(find.text('PTC mode'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('复制为新预设'));
+    await tester.tap(find.text('Duplicate as new preset'));
     await tester.pumpAndSettle();
-    expect(find.text('复制 Agent 预设'), findsWidgets);
-    expect(find.widgetWithText(TextField, 'PTC 模式 副本'), findsOneWidget);
+    expect(find.text('Duplicate agent preset'), findsWidgets);
+    expect(find.widgetWithText(TextField, 'PTC mode copy'), findsOneWidget);
     expect(find.widgetWithText(TextField, 'ptc-copy'), findsOneWidget);
-    expect(find.text('基于'), findsNothing);
+    expect(find.text('Based on'), findsNothing);
     expect((carrier.argsOf('agentPresets/read').last)['agentPreset'], 'ptc');
   });
 
-  testWidgets('标识 already taken is flagged in place', (tester) async {
+  testWidgets('Identifier already taken is flagged in place', (tester) async {
     await pump(tester, const PresetEditorPage());
-    await tester.enterText(find.widgetWithText(TextField, '比如：代码审查'), 'Review');
+    await tester.enterText(find.widgetWithText(TextField, 'For example: Code Review'), 'Review');
     await pumpFrames(tester);
     await tester.enterText(find.widgetWithText(TextField, 'review-2'), 'review');
-    await tester.tap(find.text('开始创建'));
+    await tester.tap(find.text('Start creating'));
     await tester.pumpAndSettle();
-    expect(find.text('这个标识已被使用'), findsOneWidget);
+    expect(find.text('This identifier is already in use'), findsOneWidget);
     expect(carrier.argsOf('session/prompt'), isEmpty);
   });
 
-  testWidgets('custom preset: 编辑 replaces its bundle, 删除 removes it', (tester) async {
+  testWidgets('custom preset: Edit replaces its bundle, Delete removes it', (tester) async {
     carrier.handlers['pluginManager/removeBundle'] = (_) => {'changed': true, 'application': 'applied'};
     await pump(tester, const AgentPresetsPage());
-    await tester.tap(find.text('代码审查'));
+    await tester.tap(find.text('Code Review'));
     await tester.pumpAndSettle();
-    expect(find.text('编辑'), findsOneWidget);
-    expect(find.text('删除'), findsOneWidget);
+    expect(find.text('Edit'), findsOneWidget);
+    expect(find.text('Delete'), findsOneWidget);
 
-    await tester.tap(find.text('编辑'));
+    await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
-    expect(find.text('编辑 Agent 预设'), findsWidgets);
+    expect(find.text('Edit agent preset'), findsWidgets);
     final id = tester.widget<TextField>(find.widgetWithText(TextField, 'review'));
     expect(id.enabled, isFalse);
-    await tester.tap(find.text('开始更新'));
+    await tester.tap(find.text('Start update'));
     await tester.pumpAndSettle();
     final text = sentText();
-    expect(text, startsWith('更新 Agent 预设「代码审查」（review）'));
-    expect(text, contains('先移除组合包 `@local/dsh-preset-review`，再用 install_bundle 安装 `dsh-preset-review` 目录'));
+    expect(text, startsWith('Update agent preset Code Review (review)'));
+    expect(text, contains('First remove bundle `@local/dsh-preset-review`, then use install_bundle to install the `dsh-preset-review` directory'));
     expect(text, contains('        order: 10\n'));
   });
 
-  testWidgets('删除 asks, then removes the declaring bundle', (tester) async {
+  testWidgets('Delete asks, then removes the declaring bundle', (tester) async {
     carrier.handlers['pluginManager/removeBundle'] = (_) => {'changed': true, 'application': 'applied'};
     await pump(tester, const AgentPresetsPage());
-    await tester.tap(find.text('代码审查'));
+    await tester.tap(find.text('Code Review'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('删除'));
+    await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
-    expect(find.text('删除「代码审查」？'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, '删除'));
+    expect(find.text('Delete Code Review?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(carrier.argsOf('pluginManager/removeBundle').single, {'name': '@local/dsh-preset-review'});
-    expect(find.text('已删除'), findsOneWidget);
+    expect(find.text('Deleted'), findsOneWidget);
   });
 
-  testWidgets('built-in presets offer no 编辑 / 删除', (tester) async {
+  testWidgets('built-in presets offer no Edit / Delete', (tester) async {
     await pump(tester, const AgentPresetsPage());
-    await tester.tap(find.text('标准模式'));
+    await tester.tap(find.text('Standard mode'));
     await tester.pumpAndSettle();
-    expect(find.text('复制为新预设'), findsOneWidget);
-    expect(find.text('编辑'), findsNothing);
-    expect(find.text('删除'), findsNothing);
+    expect(find.text('Duplicate as new preset'), findsOneWidget);
+    expect(find.text('Edit'), findsNothing);
+    expect(find.text('Delete'), findsNothing);
   });
 
   for (final brightness in Brightness.values) {
@@ -277,8 +279,8 @@ void main() {
     group('goldens ($mode)', () {
       testWidgets('new preset', (tester) async {
         await pump(tester, const PresetEditorPage(), brightness: brightness);
-        await tester.enterText(find.widgetWithText(TextField, '比如：代码审查'), 'Code Review');
-        await tester.enterText(find.widgetWithText(TextField, '一句话说明它适合做什么'), '只读审查改动，逐条列出问题');
+        await tester.enterText(find.widgetWithText(TextField, 'For example: Code Review'), 'Code Review');
+        await tester.enterText(find.widgetWithText(TextField, 'Describe in one sentence what it is good for'), 'Review changes read-only and list issues one by one');
         FocusManager.instance.primaryFocus?.unfocus();
         await pumpFrames(tester);
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/preset_editor_new_$mode.png'));
@@ -286,13 +288,13 @@ void main() {
 
       testWidgets('tool switches', (tester) async {
         await pump(tester, const PresetEditorPage(), brightness: brightness);
-        await reveal(tester, find.text('文件搜索工具'));
+        await reveal(tester, find.text('File search tool'));
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/preset_editor_tools_$mode.png'));
       });
 
       testWidgets('custom preset sheet', (tester) async {
         await pump(tester, const AgentPresetsPage(), brightness: brightness);
-        await tester.tap(find.text('代码审查'));
+        await tester.tap(find.text('Code Review'));
         await tester.pumpAndSettle();
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/preset_sheet_custom_$mode.png'));
       });

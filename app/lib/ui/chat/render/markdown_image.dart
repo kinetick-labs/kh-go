@@ -841,7 +841,7 @@ class _MarkdownImageState extends ConsumerState<MarkdownImage> {
     return framed;
   }
 
-  /// Long-press on a drawn picture: 「保存到相册」 / 「分享」 with its own bytes
+  /// Long-press on a drawn picture: 'Save to album' / 'Share' with its own bytes
   /// (the workspace file, the web image, the `data:` payload), not the
   /// smaller copy drawn inline. Wins over the reply's own long-press menu.
   void _actions(ImageProvider provider) => showImageActions(
@@ -906,6 +906,7 @@ class _ImagePlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dsh = DshColors.of(context);
+    final hasWallpaper = DshSurfaces.maybeOf(context)?.hasWallpaper ?? false;
     final known = size ?? hint;
     final aspect = known == null || known.height <= 0 ? 4 / 3 : known.width / known.height;
     return ConstrainedBox(
@@ -917,10 +918,13 @@ class _ImagePlaceholder extends StatelessWidget {
         aspectRatio: aspect,
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: dsh.codeWellBg,
+            color: hasWallpaper ? dsh.codeWellBg.withValues(alpha: 0.72) : dsh.codeWellBg,
             shape: RoundedSuperellipseBorder(
               borderRadius: AppShape.radiusMd,
-              side: BorderSide(color: dsh.codeWellBorder, width: 0.5),
+              side: BorderSide(
+                color: hasWallpaper ? dsh.codeWellBorder.withValues(alpha: 0.55) : dsh.codeWellBorder,
+                width: 0.5,
+              ),
             ),
           ),
           child: Center(child: Icon(AppIcons.image, size: 22, color: dsh.textTertiary)),
@@ -938,7 +942,7 @@ class _ImageError extends StatelessWidget {
   final String name;
   final String message;
 
-  /// What a tap does (`轻点重试`), appended to [message].
+  /// What a tap does (`Tap to retry`), appended to [message].
   final String? action;
   final VoidCallback? onTap;
 
@@ -946,13 +950,17 @@ class _ImageError extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dsh = DshColors.of(context);
+    final hasWallpaper = DshSurfaces.maybeOf(context)?.hasWallpaper ?? false;
     final text = theme.textTheme.bodyMedium;
     Widget tile = DecoratedBox(
       decoration: ShapeDecoration(
-        color: dsh.codeWellBg,
+        color: hasWallpaper ? dsh.codeWellBg.withValues(alpha: 0.72) : dsh.codeWellBg,
         shape: RoundedSuperellipseBorder(
           borderRadius: AppShape.radiusMd,
-          side: BorderSide(color: dsh.codeWellBorder, width: 0.5),
+          side: BorderSide(
+            color: hasWallpaper ? dsh.codeWellBorder.withValues(alpha: 0.55) : dsh.codeWellBorder,
+            width: 0.5,
+          ),
         ),
       ),
       child: Padding(

@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
-import org.junit.Assert.*
+import oPayment passwordfication codejunit.Assert.*
 import org.junit.Test
 
 class NativeSecretPathTest {

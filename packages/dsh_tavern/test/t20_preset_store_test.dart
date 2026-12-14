@@ -35,10 +35,10 @@ void main() {
       store.createPreset(name: name, sourceText: 'source:$name', raw: raw ?? {'temperature': 0.7}, envelope: envelope);
 
   test('source text is exact and both stored JSON documents are detached', () {
-    const source = '\uFEFF{\r\n  "unknown": "海 🌊 {{user}}"\r\n}\r\n';
+    const source = '\uFEFF{\r\n "unknown": "Sea 🌊 {{user}}"\r\n}\r\n';
     final raw = <String, Object?>{
       'prompts': [
-        {'identifier': 'x', 'role': 'user', 'content': '海 {{user}}'},
+        {'identifier': 'x', 'role': 'user', 'content': 'Sea {{user}}'},
       ],
       'unknown': <String, Object?>{
         'nested': [1, null, true],
@@ -64,9 +64,9 @@ void main() {
     };
     final expectedRaw = jsonDecode(jsonEncode(raw));
     final expectedEnvelope = jsonDecode(jsonEncode(envelope));
-    final saved = store.createPreset(name: '海', sourceText: source, raw: raw, envelope: envelope);
+    final saved = store.createPreset(name: 'sea', sourceText: source, raw: raw, envelope: envelope);
     expect(saved.id, 'preset-0');
-    expect(saved.name, '海');
+    expect(saved.name, 'sea');
     expect(saved.createdAt, DateTime.fromMillisecondsSinceEpoch(1000, isUtc: true));
     expect(saved.updatedAt, saved.createdAt);
     expect(saved.sourceText, source);
@@ -85,7 +85,7 @@ void main() {
   });
 
   for (final entry in <String, String>{
-    'no BOM': '{"x":"海 🌊"}\r\n',
+    'no BOM': '{"x":"sea 🌊"}\r\n',
     'one leading BOM': '\uFEFF{}',
     'two leading BOMs': '\uFEFF\uFEFF{}',
     'interior BOM': '{"x":"\uFEFF"}',
@@ -215,7 +215,7 @@ void main() {
       id: 'root',
       parentId: null,
       role: TavernRole.character,
-      speaker: '鲸',
+      speaker: 'whale',
       text: 'saved beacon',
       state: {
         'variables': {'n': 4},
@@ -428,7 +428,7 @@ void main() {
       id: 'node',
       parentId: null,
       role: TavernRole.user,
-      speaker: '我',
+      speaker: 'I',
       text: 'retained beacon',
       state: {
         'variables': {'n': 7},

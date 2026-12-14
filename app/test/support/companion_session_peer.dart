@@ -25,6 +25,7 @@ class CompanionSessionPeer extends DshClient {
   Completer<void>? releaseEcho;
   Completer<void>? releaseCommit;
   final scriptedWords = <String, String>{};
+  final committedWords = <String, String>{};
   Future<void>? holdBeforeResponse;
   final firstPrompt = Completer<void>();
   final firstTurnEnded = Completer<void>();
@@ -120,7 +121,7 @@ class CompanionSessionPeer extends DshClient {
     });
     if (hold != null) await cancelled.future;
     final commit = releaseCommit;
-    final words = scriptedWords[text] ?? (commit == null ? '会话回复' : '[动作:点头]找到文件了。');
+    final words = scriptedWords[text] ?? (commit == null ? 'Conversation reply' : '[action:nod]Found the file.');
     var revision = 0;
     void stream(Map<String, Object?> frame) {
       final data = {'type': 'assistant-stream', 'frame': {'attemptId': 'try-$turn', 'revision': ++revision, ...frame}};
@@ -142,7 +143,7 @@ class CompanionSessionPeer extends DshClient {
       'step': 1,
       'message': {
         'role': 'assistant',
-        'content': [{'type': 'reasoning', 'text': '不显示的内部推理'}, {'type': 'text', 'text': words}],
+        'content': [{'type': 'reasoning', 'text': 'Hidden internal reasoning'}, {'type': 'text', 'text': committedWords[text] ?? words}],
       },
     });
     if (commit != null) {
@@ -150,7 +151,7 @@ class CompanionSessionPeer extends DshClient {
       event('step/end', {'turn': turn, 'step': 1});
       event('step/start', {'turn': turn, 'step': 2});
       event('assistant/message', {'turn': turn, 'step': 2, 'message': {
-        'role': 'assistant', 'content': [{'type': 'text', 'text': '里面有三行。'}],
+        'role': 'assistant', 'content': [{'type': 'text', 'text': 'There are three lines inside.'}],
       }});
       event('step/end', {'turn': turn, 'step': 2});
     }
@@ -271,7 +272,7 @@ class PageTaskSessionPeer extends CompanionSessionPeer {
       }
       if (port.closed) return;
       journal(port.session, 'assistant/message', {'turn': port.turn, 'step': 1, 'message': {'role': 'assistant',
-        'content': [{'type': 'text', 'text': replies[text] ?? '嗯。'}]}});
+        'content': [{'type': 'text', 'text': replies[text] ?? 'Mm.'}]}});
       _retire(port, completed: true);
     } catch (error) {
       if (!port.closed) {

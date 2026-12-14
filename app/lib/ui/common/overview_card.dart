@@ -3,37 +3,38 @@
 
 import 'package:flutter/material.dart';
 
+import '../../feel/feel.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'pressable.dart';
 import 'status_chip.dart';
 
-/// 枢纽页的概览卡外壳。
+/// Shell for the hub page's overview card.
 ///
 /// ```
 /// ┌──────────────────────────────────────────────┐
-/// │ ( 52 )  标题                              ›  │  ← onTap(整块)
-/// │         副标题                               │
-/// │ ──────────────────────────────────────────── │  ← 细分隔(仅有 footer 时)
-/// │   ●     引擎 · 运行中 · DSH 0.2.1          ›  │  ← footer,onFooterTap
+/// │ ( 52) Title ›  │  ← onTap(whole block)
+/// │         Subtitle │
+/// │ ──────────────────────────────────────────── │  ← thin divider (only with a footer)
+/// │   ●     Engine · Running · KH Go 0.2.1 ›  │  ← footer,onFooterTap
 /// └──────────────────────────────────────────────┘
 /// ```
 ///
-/// 几何(量过,改动时同步 `test/settings/settings_geometry_test.dart`):
-/// - 头像位 [avatarSize] 距卡片左、上、下都是 [inset];
-/// - 尾部(箭头字形 / 开关轨道)右缘距卡片右缘 [inset];
-/// - footer 的前导(色点)以头像位的中线为中心,footer 文字与标题左对齐;
-/// - 按下整卡缩到 0.97(共用的 `Pressable`,关闭动画时不缩)。
+/// Geometry (measured; sync `test/settings/settings_geometry_test.dart` when changing):
+/// - The avatar slot [avatarSize] is [inset] from the card's left, top, and bottom;
+/// - The trailing edge (arrow glyph / switch track) is [inset] from the card's right edge;
+/// - The footer's leading (color dot) is centered on the avatar slot's midline; footer text is left-aligned with the title;
+/// - When pressed, the whole card scales to 0.97 (shared `Pressable`; no scaling when animations are off).
 ///
-/// 用法:
+/// Usage:
 /// ```dart
 /// OverviewCard(
 ///   leading: OverviewGlyph(AppIcons.phoneControl, tint: 6),
-///   title: const Text('手机操控'),
-///   subtitle: const Text('可以操作手机'),
-///   trailing: Switch.adaptive(value: on, onChanged: ...),   // 不传且有 onTap 时画箭头
+///   title: const Text('Phone control'),
+///   subtitle: const Text('Can control phone'),
+///   trailing: Switch.adaptive(value: on, onChanged:...),   // when not passed and onTap is present, draw an arrow
 ///   onTap: ...,
-///   footer: OverviewFooter(tone: StatusTone.ok, text: '无障碍已开启'),
+///   footer: OverviewFooter(tone: StatusTone.ok, text: 'Accessibility enabled'),
 ///   onFooterTap: ...,
 /// )
 /// ```
@@ -70,7 +71,7 @@ class OverviewCard extends StatefulWidget {
   final VoidCallback? onFooterTap;
   final EdgeInsetsGeometry margin;
 
-  /// Read for the top part instead of its texts (e.g. "DeepSeek 账号：雾蓝").
+  /// Read for the top part instead of its texts (e.g. "DeepSeek account: Mist Blue").
   final String? semanticLabel;
 
   static const avatarSize = 52.0;
@@ -113,7 +114,7 @@ class _OverviewCardState extends State<OverviewCard> {
 
     Widget tappable(Widget child, VoidCallback? onTap) => onTap == null
         ? child
-        : InkWell(onTap: onTap, splashFactory: rowSplash(context), highlightColor: highlight, child: child);
+        : InkWell(onTap: feelTap(onTap), splashFactory: rowSplash(context), highlightColor: highlight, child: child);
 
     Widget chevron() => const OverviewChevron();
 
@@ -233,7 +234,7 @@ class _OverviewCardState extends State<OverviewCard> {
 /// slot, then one line of text lined up with the title.
 ///
 /// ```dart
-/// OverviewFooter(tone: StatusTone.ok, text: '引擎 · 运行中 · DSH 0.2.1')
+/// OverviewFooter(tone: StatusTone.ok, text: 'Engine · Running · KH Go 0.2.1')
 /// ```
 class OverviewFooter extends StatelessWidget {
   const OverviewFooter({super.key, required this.tone, required this.text, this.leading});

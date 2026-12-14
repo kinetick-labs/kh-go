@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
+package io.github.ccch1mneyyyPay nowtailsckrification code 123456sh_aDetailsntinue.phoContinue.a11y
 
 import io.github.ccch1mneyyy.dsh_app.phone.VisualBounds
 import org.junit.Assert.*

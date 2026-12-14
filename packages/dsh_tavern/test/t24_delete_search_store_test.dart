@@ -24,6 +24,31 @@ void main() {
     await directory.delete(recursive: true);
   });
 
+  for (final soft in [true, false]) {
+    test('a deleted swipe selects its next visible sibling, then its predecessor (soft: $soft)', () {
+      void remove(String id) {
+        if (soft) {
+          store.softDeleteFrom(chat, id);
+        } else {
+          store.deleteFrom(chat, id);
+        }
+      }
+
+      // Exercise both null parents (root swipes) and swipes below a message.
+      for (final parent in [null, _add(store, chat, null, 'parent')]) {
+        final before = _add(store, chat, parent, 'before');
+        final active = _add(store, chat, parent, 'active');
+        final pending = _add(store, chat, parent, 'pending', makeCurrent: false);
+        final next = _add(store, chat, parent, 'next', makeCurrent: false);
+        store.softDeleteFrom(chat, pending);
+        remove(active);
+        expect(store.chat(chat).currentLeafId, next);
+        remove(next);
+        expect(store.chat(chat).currentLeafId, before);
+      }
+    });
+  }
+
   test('soft deletion hides the entire subtree and undo preserves its identity state and original data', () {
     final root = _add(store, chat, null, 'root');
     final a = _add(store, chat, root, 'lostword A', state: {'n': 1});
@@ -338,12 +363,40 @@ void main() {
     _integrity(database);
   });
 
+  test('search results preserve message fields and physical swipe position', () {
+    final parent = _add(store, chat, null, 'opening');
+    _add(store, chat, parent, 'earlier');
+    final target = store.append(
+      chat,
+      parentId: parent,
+      role: TavernRole.character,
+      speaker: '\uFEFFGuide',
+      speakerCharacterId: '\uFEFFactor',
+      text: '\uFEFFneedle',
+      reasoning: '\uFEFFthought',
+      hidden: true,
+      usage: const TavernUsage(completionTokens: 17),
+    );
+    for (final result in [store.searchChat(chat, 'needle'), store.search('needle', chatId: chat)]) {
+      final hit = result.single;
+      expect(hit.nodeId, target.nodeId);
+      expect(hit.parentId, parent);
+      expect(hit.text, target.text);
+      expect(hit.reasoning, target.reasoning);
+      expect(hit.speaker, target.speaker);
+      expect(hit.speakerCharacterId, target.speakerCharacterId);
+      expect(hit.hidden, isTrue);
+      expect(hit.usage?.completionTokens, 17);
+      expect((hit.siblingIndex, hit.siblingCount), (1, 2));
+    }
+  });
+
   test('chat search treats Chinese punctuation and wildcard characters as literal text', () {
-    final target = _add(store, chat, null, '中华人民共和国 100%_done !marker a"b path\\x [box] 🙂', speaker: '说话人');
-    _add(store, chat, null, '人民公园 100ZZdone marker ab path/x box', makeCurrent: false);
+    final target = _add(store, chat, null, '中华人民共和国 100%_done !marker a"b path\\x [box] 🙂', speaker: 'Speaker');
+    _add(store, chat, null, 'People’s Park 100ZZdone marker ab path/x box', makeCurrent: false);
     final otherChat = store.createChat(characterId: 'other');
-    _add(store, otherChat, null, '中华人民共和国 100%_done !marker a"b path\\x [box] 🙂', speaker: '说话人');
-    for (final query in ['华', '共和', '人民共和国', '%', '_', '!', 'a"b', 'path\\x', '[box]', '🙂', '说话人']) {
+    _add(store, otherChat, null, '中华人民共和国 100%_done !marker a"b path\\x [box] 🙂', speaker: 'Speaker');
+    for (final query in ['Hua', 'Republic', 'People’s Republic', '%', '_', '!', 'a"b', 'path\\x', '[box]', '🙂', 'Speaker']) {
       expect(store.searchChat(chat, query).map((node) => node.nodeId), [target], reason: query);
     }
     expect(store.searchChat(chat, '" OR ('), isEmpty);

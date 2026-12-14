@@ -1,5 +1,5 @@
-// 舞台 › 会话 › 音乐和音效: the player for a card's music and sounds on the
-// canvas (酒馆助手's 音频播放器): what each of its two players is on, play or
+// Stage › Session › Music and sound effects: the player for a card's music and sounds on the
+// canvas (Tavern Assistant's audio player): what each of its two players is on, play or
 // pause, how it goes on, how loud, and whether the card may play at all.
 // Shown only while the chat's canvas has something to play.
 
@@ -49,7 +49,9 @@ class TavernAudioSection extends ConsumerWidget {
                 offset: Offset(Directionality.of(context) == TextDirection.rtl ? -12 : 12, 0),
                 child: Icon(now.playing ? AppIcons.mediaPause : AppIcons.mediaPlay),
               ),
-              onPressed: now.enabled && now.tracks > 0 ? () => unawaited(audio.toggle(type)) : null,
+              onPressed: now.enabled && (now.hasCurrent || now.playing || now.tracks > 0)
+                  ? () => unawaited(audio.toggle(type))
+                  : null,
             ),
           ),
           SettingsSegmentTile<String>(

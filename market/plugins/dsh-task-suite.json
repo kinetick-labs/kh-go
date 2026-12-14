@@ -1,0 +1,27 @@
+{
+  "name": "dsh-task-suite",
+  "version": "1.2.5",
+  "title": {
+    "zh": "Task Pipeline",
+    "en": "Task Pipeline"
+  },
+  "summary": {
+    "zh": "Turn one KH Go agent into a small engineering team: a Markdown task pool, a lead agent that dispatches isolated background workers, machine-verified acceptance (test rerun, baseline diff, test-weakening audit), async intake, and a read-only Web dashboard. Git optional.",
+    "en": "Turn one KH Go agent into a small engineering team: a Markdown task pool, a lead agent that dispatches isolated background workers, machine-verified acceptance (test rerun, baseline diff, test-weakening audit), async intake, and a read-only Web dashboard. Git optional."
+  },
+  "category": "productivity",
+  "tags": [
+    "dev"
+  ],
+  "keywords": [
+    "task pipeline",
+    "multi-agent",
+    "automated acceptance"
+  ],
+  "screenshots": [
+    "https://raw.githubusercontent.com/qiqll/dsh-task-suite/v1.2.0/docs/screenshots/dashboard-running.png",
+    "https://raw.githubusercontent.com/qiqll/dsh-task-suite/v1.2.0/docs/screenshots/dashboard-overview.png",
+    "https://raw.githubusercontent.com/qiqll/dsh-task-suite/v1.2.0/docs/screenshots/dashboard-verify.png"
+  ],
+  "homepage": "https://qiqll.github.io/dsh-task-suite/"
+}

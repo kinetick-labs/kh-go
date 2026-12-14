@@ -50,7 +50,7 @@ Future<ProviderContainer> _pump(
       brightness: Brightness.light,
       overrides: [
         activeHostProvider.overrideWith(() => _ActiveHost(host)),
-        hostNameProvider.overrideWith((ref, host) => host.isLocal ? '本机' : _name),
+        hostNameProvider.overrideWith((ref, host) => host.isLocal ? 'Local' : _name),
         hostLinkStatusProvider.overrideWith((ref, host) async* {
           onWatchLink?.call();
           yield status;
@@ -86,7 +86,7 @@ Future<ProviderContainer> _pump(
 }
 
 void main() {
-  setUp(() => AppLocale.use(AppLocale.zhCN));
+  setUp(() => AppLocale.use(AppLocale.en));
 
   for (final path in RelayPath.values) {
     testWidgets('host icon opens confirmed ${path.name} details; name still switches hosts', (tester) async {
@@ -121,11 +121,11 @@ void main() {
       final sheet = find.byType(RemoteNetworkDetailsSheet);
       expect(tester.widget<RemoteNetworkDetailsSheet>(sheet).host, _host);
       expect(find.descendant(of: sheet, matching: find.text(_name)), findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('DSH Remote')), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('KH Go Remote')), findsOneWidget);
       expect(find.descendant(of: sheet, matching: find.text(path.label)), findsOneWidget);
-      expect(find.text('315 毫秒'), findsOneWidget);
-      expect(find.text('47 毫秒'), findsOneWidget);
-      if (path == RelayPath.relay) expect(find.text('TURN 连接超时，已使用 Relay 中继'), findsOneWidget);
+      expect(find.text('315 ms'), findsOneWidget);
+      expect(find.text('47 ms'), findsOneWidget);
+      if (path == RelayPath.relay) expect(find.text('TURN connection timed out; used Relay relay'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -133,13 +133,13 @@ void main() {
   testWidgets('a connected but unconfirmed route is never called P2P', (tester) async {
     await _pump(tester);
     final footer = find.byType(IdentityBar);
-    expect(find.descendant(of: footer, matching: find.text('已连接')), findsOneWidget);
+    expect(find.descendant(of: footer, matching: find.text('Connected')), findsOneWidget);
     expect(find.descendant(of: footer, matching: find.text(RelayPath.p2p.label)), findsNothing);
     await tester.tap(find.byKey(_detailsKey));
     await _frames(tester);
-    expect(find.text('尚未确认'), findsOneWidget);
+    expect(find.text('Not confirmed yet'), findsOneWidget);
     expect(find.text(RelayPath.p2p.label), findsNothing);
-    expect(find.text('未测量'), findsNWidgets(2));
+    expect(find.text('Not measured'), findsNWidgets(2));
   });
 
   testWidgets('reconnecting retires the old route and measured timings', (tester) async {
@@ -159,12 +159,12 @@ void main() {
     );
     await _frames(tester);
     final footer = find.byType(IdentityBar);
-    expect(find.descendant(of: footer, matching: find.text('重新连接中')), findsOneWidget);
+    expect(find.descendant(of: footer, matching: find.text('Reconnecting')), findsOneWidget);
     expect(find.descendant(of: footer, matching: find.text(RelayPath.p2p.label)), findsNothing);
     await tester.tap(find.byKey(_detailsKey));
     await _frames(tester);
-    expect(find.text('尚未确认'), findsOneWidget);
-    expect(find.text('47 毫秒'), findsNothing);
+    expect(find.text('Not confirmed yet'), findsOneWidget);
+    expect(find.text('47 ms'), findsNothing);
     expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
   });
 
@@ -179,8 +179,8 @@ void main() {
       onLocalDetails: () => localDetails++,
       onWatchLink: () => linkWatches++,
     );
-    expect(find.byTooltip('本机引擎'), findsOneWidget);
-    expect(find.byTooltip('网络详情'), findsNothing);
+    expect(find.byTooltip('Local engine'), findsOneWidget);
+    expect(find.byTooltip('Network details'), findsNothing);
     await tester.tap(find.byKey(_detailsKey));
     await _frames(tester);
     expect(localDetails, 1);
@@ -209,7 +209,7 @@ void main() {
     expect(find.text(appL10n.hostDetailsSshNetworkHint), findsOneWidget);
     expect(find.text(appL10n.remoteNetworkAutomatic), findsNothing);
     expect(find.text(RelayPath.p2p.label), findsNothing);
-    expect(find.text('47 毫秒'), findsNothing);
+    expect(find.text('47 ms'), findsNothing);
     expect(find.byType(FilledButton), findsNothing);
   });
 
@@ -229,11 +229,11 @@ void main() {
       await _pump(tester, scale: scale);
       expect(tester.takeException(), isNull);
       expect(tester.getSize(find.byKey(_detailsKey)), const Size.square(44));
-      expect(find.byTooltip('网络详情'), findsOneWidget);
-      expect(tester.getSemantics(find.byKey(_detailsKey)).getSemanticsData().tooltip, '网络详情');
+      expect(find.byTooltip('Network details'), findsOneWidget);
+      expect(tester.getSemantics(find.byKey(_detailsKey)).getSemanticsData().tooltip, 'Network details');
       expect(
         tester.getSemantics(find.byKey(_switcherKey)),
-        isSemantics(isButton: true, hasTapAction: true, label: appL10n.shellCurrentHostLabel(_name, '已连接')),
+        isSemantics(isButton: true, hasTapAction: true, label: appL10n.shellCurrentHostLabel(_name, 'Connected')),
       );
       semantics.dispose();
     });

@@ -1,4 +1,4 @@
-// The dock above the composer (DSH's `conversation.input.dock`): the todo
+// The dock above the composer (KH Go's `conversation.input.dock`): the todo
 // bar, then the goal bar, stacked over the activity strip in the composer
 // column (on the chat page, cards of one deck: dock_stack.dart).
 
@@ -10,14 +10,15 @@ import '../../../state/goal_dock_state.dart';
 import 'dock_pill.dart';
 import 'goal_bar.dart';
 import 'goal_sheet.dart';
+import 'timeline_bar.dart';
 import 'todo_bar.dart';
 
-/// 输入条上方的停靠区:待办在上、目标在下(官方的顺序:Todo、Goal),再往下
-/// 是思考胶囊和输入条。两根条各自长出 / 收回;都没有时零高。
+/// Dock area above the input bar: to-dos on top, goals below (official order: Todo, Goal), and further down
+/// These are the thinking pill and input bar. Each bar grows / retracts on its own; when neither is present, height is zero.
 ///
-/// 放在输入条那一列里(和横幅、思考胶囊同一列),列表的下沿、底色遮罩
-/// 跟着整列的高度走,不需要另外的插槽。聊天页把两根条分开交给
-/// `DockStack`(dock_stack.dart,可以叠成一摞),这里是不叠的那一列。
+/// Placed in the input bar's column (same column as the banner and reasoning pill), the list's bottom edge, background scrim
+/// Follows the height of the whole column; no separate slot is needed. The chat page hands the two bars separately to
+/// `DockStack` (dock_stack.dart, can stack into a pile); here is the non-stacking column.
 class ChatDock extends StatelessWidget {
   const ChatDock({super.key, required this.sessionId});
 
@@ -31,6 +32,7 @@ class ChatDock extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          TimelineDockSlot(sessionId: sessionId),
           TodoDockSlot(sessionId: sessionId),
           GoalDockSlot(sessionId: sessionId),
         ],

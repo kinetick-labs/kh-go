@@ -38,7 +38,7 @@ late Uint8List v1Webp;
 
 Map<String, Object?> metadata({int version = 1, String sheet = 'atlas.png'}) => {
   'id': 'test-pet',
-  'displayName': '测试宠物',
+  'displayName': 'Test pet',
   'description': 'Original colored-cell fixture',
   'spritesheetPath': sheet,
   'spriteVersionNumber': version,
@@ -111,7 +111,7 @@ void main() {
     expect(converted.warnings, contains('dsh-state-loops-replace-codex-settle-to-idle'));
   });
 
-  test('DSH states, all working tiers, reactions and sleep have explicit mappings', () {
+  test('KH Go states, all working tiers, reactions and sleep have explicit mappings', () {
     final pack = CodexPetConverter.convertArchive(petZip(metadata())).validated.pack;
     const expected = {
       'idle': 'idle',

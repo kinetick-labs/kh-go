@@ -47,7 +47,7 @@ test('phone TLS stderr through production control gets a hint without changing t
   assert.equal(state.job.stderr.truncated, false);
   assert.equal(state.job.diagnostic?.category, 'tls-interrupted');
   assert.equal(state.job.diagnostic.evidence, 'stderr');
-  assert.match(state.job.diagnostic.message, /TLS.*中途断开/);
+  assert.match(state.job.diagnostic.message, /TLS.*disconnected midway/);
 });
 
 test('a successful command with the same error-like bytes has no failure hint', async () => {

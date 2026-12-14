@@ -11,7 +11,7 @@ const source = readFileSync(new URL('../../app/android/app/src/main/kotlin/io/gi
 const script = source.match(/const val PLUGINS_SCRIPT = """([\s\S]*?)"""/)[1];
 
 // Run the shipped helper against real Node streams. Only the child and clock
-// are controlled; no DSH installation, model, Android or real waiting is needed.
+// are controlled; no KH Go installation, model, Android or real waiting is needed.
 function trial(t) {
   const child = new EventEmitter();
   child.stdout = new PassThrough();
@@ -134,11 +134,11 @@ test('trial keeps bounded line prefixes without losing a later login marker', t 
 
 test('trial keeps a UTF-8 character whole across pipe buffers', t => {
   const run = trial(t);
-  const bytes = Buffer.from('ordinary 中 output\n');
+  const bytes = Buffer.from('ordinary middle output\n');
   const boundary = Buffer.byteLength('ordinary ') + 1;
   run.child.stderr.write(bytes.subarray(0, boundary));
   run.child.stderr.write(bytes.subarray(boundary));
   run.exit();
   assert.equal(run.status, 1);
-  assert.equal(run.stdout.includes('ordinary 中 output'), true);
+  assert.equal(run.stdout.includes('ordinary Chinese output'), true);
 });

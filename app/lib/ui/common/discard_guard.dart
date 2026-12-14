@@ -6,7 +6,7 @@ import 'app_dialog.dart';
 import 'sheet_dismissal.dart';
 
 /// Wraps an edit page: while [isDirty], back (button, gesture or a
-/// notification popping back to the chat) asks 「放弃修改？」 first. In a
+/// notification popping back to the chat) asks "Discard changes?" first. In a
 /// draggable sheet a drag down asks too ([SheetDragHolds]).
 ///
 /// [listenable] is what the page's edits notify through (its text fields);
@@ -21,7 +21,7 @@ class DiscardGuard extends StatefulWidget {
   static final _guards = <_DiscardGuardState>{};
   static Future<bool>? _asking;
 
-  /// True when nothing open has unsaved edits, or the person chose 「放弃」.
+  /// True when nothing open has unsaved edits, or the person chose "Discard".
   static Future<bool> confirmLeave(BuildContext context) {
     if (!_guards.any((guard) => guard.widget.isDirty())) return Future.value(true);
     return _confirm(context);

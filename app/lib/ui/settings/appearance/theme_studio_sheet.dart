@@ -22,13 +22,13 @@ import 'theme_studio_problems.dart';
 
 /// The groups in page order, with the names the jump row shows.
 const _groups = <(String id, String zh, String en)>[
-  ('info', '基本信息', 'Basics'),
-  ('colors', '颜色', 'Colors'),
-  ('surfaces', '材质与背景', 'Material'),
-  ('typography', '字体', 'Fonts'),
-  ('shapes', '形状与间距', 'Shape'),
-  ('components', '界面组件', 'Components'),
-  ('empty', '新对话页', 'New chat'),
+  ('info', 'Basic information', 'Basics'),
+  ('colors', 'Color', 'Colors'),
+  ('surfaces', 'Materials and background', 'Material'),
+  ('typography', 'Font', 'Fonts'),
+  ('shapes', 'Shape and spacing', 'Shape'),
+  ('components', 'UI components', 'Components'),
+  ('empty', 'New chat page', 'New chat'),
 ];
 
 /// Creates a theme from [initial] as a template, or edits it in place when [editing]. Pops with the saved pack.
@@ -94,7 +94,7 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
     _resolved = (_previewDark ? buildDarkTheme : buildLightTheme)(
       accent: AppAccent.fromThemePack(draft),
       glassBlur: _glassBlur,
-      glyphLocale: AppLocale.isEnglish ? AppLocale.zhCN : null,
+      glyphLocale: AppLocale.glyphs,
       themePack: draft,
       loadedFonts: {...?_savedFonts, ..._c.fontFamilies},
     );
@@ -156,7 +156,7 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
       builder: (sheetContext) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SheetHeader(english ? 'Start from a Template' : '切换起手模板'),
+          SheetHeader(english ? 'Start from a Template' : 'Switch starter template'),
           Flexible(
             child: ListView(
               shrinkWrap: true,
@@ -238,30 +238,30 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
           ListenableBuilder(
             listenable: _c,
             builder: (context, _) => SheetHeader(
-              english ? 'Theme Studio' : '主题工坊创作器',
+              english ? 'Theme Studio' : 'Theme Workshop Creator',
               actions: [
                 SheetIconButton(
                   key: const ValueKey('theme-studio-undo'),
                   icon: AppIcons.restart,
-                  tooltip: english ? 'Undo' : '撤销上一步',
+                  tooltip: english ? 'Undo' : 'Undo last step',
                   onPressed: _c.canUndo ? _c.undo : null,
                 ),
                 SheetIconButton(
                   key: const ValueKey('theme-studio-template'),
                   icon: AppIcons.mediaVary,
-                  tooltip: english ? 'Switch starter template' : '切换起手模板',
+                  tooltip: english ? 'Switch starter template' : 'Switch starter template',
                   onPressed: () => unawaited(_pickTemplate()),
                 ),
                 SheetIconButton(
                   key: const ValueKey('theme-studio-randomize'),
                   icon: AppIcons.generateMedia,
-                  tooltip: english ? 'Random inspiration' : '随机灵感风格',
+                  tooltip: english ? 'Random inspiration' : 'Random inspiration style',
                   onPressed: _c.randomizeLook,
                 ),
                 SheetIconButton(
                   key: const ValueKey('theme-studio-json'),
                   icon: AppIcons.code,
-                  tooltip: english ? 'Edit as JSON' : '直接编辑 JSON',
+                  tooltip: english ? 'Edit as JSON' : 'Edit JSON directly',
                   onPressed: () => unawaited(_editJson()),
                 ),
               ],
@@ -340,7 +340,7 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
                     FilledButton(
                       key: const ValueKey('theme-studio-save'),
                       onPressed: _saving ? null : () => unawaited(_save()),
-                      child: Text(english ? 'Save & Apply Theme Pack' : '保存并启用主题包'),
+                      child: Text(english ? 'Save & Apply Theme Pack' : 'Save and enable theme pack'),
                     ),
                   ],
                 ),
@@ -400,17 +400,17 @@ class _PreviewDock extends StatelessWidget {
               spacing: 12,
               children: [
                 StudioChoice<StudioPreviewPage>(
-                  label: english ? 'Preview' : '预览哪一页',
+                  label: english ? 'Preview' : 'Which page to preview',
                   items: [
-                    (StudioPreviewPage.chat, english ? 'Chat' : '对话'),
-                    (StudioPreviewPage.newChat, english ? 'New chat' : '新对话页'),
+                    (StudioPreviewPage.chat, english ? 'Chat' : 'Dialog'),
+                    (StudioPreviewPage.newChat, english ? 'New chat' : 'New chat page'),
                   ],
                   value: page,
                   onChanged: onPage,
                 ),
                 StudioChoice<bool>(
-                  label: english ? 'Appearance' : '明暗',
-                  items: [(false, english ? 'Light' : '浅色'), (true, english ? 'Dark' : '深色')],
+                  label: english ? 'Appearance' : 'Light/Dark',
+                  items: [(false, english ? 'Light' : 'Light'), (true, english ? 'Dark' : 'Dark')],
                   value: dark,
                   onChanged: onDark,
                 ),

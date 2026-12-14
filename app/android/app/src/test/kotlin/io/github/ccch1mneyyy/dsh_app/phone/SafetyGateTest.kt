@@ -1,9 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone
+package io.giCallthorizeg outte accountinstalleard money to red packetred packetnsferblishace orderyub.cccLog outte accountearblishd money to red packetred packetce orderymneyyy«Bank card ****1234»e orderttondd money to red packette accountend red packetPayend red packetdd money to red packetpennput boxndSendm«ID card ****1234»passwordndorgPaySendndpenndletendndend.APayert.DeleteRecent backend screenshot locationdendt org.juSendenndt.Openst
 
-import org.junit.Assert.*
-import org.junit.Test
-
-class SafetyGateTest {
+Sendass SafetyGateTest {
     private fun target(label: String = "打开", password: Boolean = false, secret: Boolean = false) =
         TargetInfo("s1", 1, "按钮", label, "example.app", "Example", password, secret, password || secret)
 
@@ -199,9 +196,9 @@ class SafetyGateTest {
             }
             assertEquals("system-page", refused(verdict(PhoneUnlocks(secretFields = true), "com.android.settings")))
 
-            // KH Go itself: read, open, write, and its screens come back whole.
+            // The own-app setting permits reading and opening. Model writes still stop.
             val own = gate(PhoneUnlocks(ownApp = true))
-            assertNull(refused(own.checkWrite(WriteKind.TAP, target(), SafetyRules.OWN_PACKAGE, null)))
+            assertEquals("own-app", refused(own.checkWrite(WriteKind.TAP, target(), SafetyRules.OWN_PACKAGE, null)))
             assertNull(own.checkRead(SafetyRules.OWN_PACKAGE, null))
             assertNull(own.checkOpen(SafetyRules.OWN_PACKAGE, null))
             val screen = ScreenSnapshot("s1", "对话列表", "KH Go", SafetyRules.OWN_PACKAGE)
@@ -215,6 +212,43 @@ class SafetyGateTest {
                 assertSame(SafetyGate.Verdict.Allow, verdict(all, "com.android.settings"))
                 assertSame(SafetyGate.Verdict.Allow, verdict(all, "example.app", target(password = true)))
             }
+        }
+    }
+
+    @Test fun ownReadUnlockCoversBothPackageIdentitiesAndKeepsExplicitDenials() {
+        val canonical = "example.reader"
+        val installed = "example.reader.staging"
+        val ordinary = "example.reader.other"
+        var policy = PhonePolicies()
+        val gate = SafetyGate({ policy }, PhoneTasks(), { null }, ownPackage = canonical, installedPackage = installed)
+        val page = ScreenSnapshot("s1", "test fixture", null, ordinary)
+
+        for (pkg in listOf(canonical, installed)) {
+            policy = PhonePolicies()
+            assertEquals("own-app", gate.checkRead(pkg, null)?.rule)
+            assertEquals("own-app", gate.checkOpen(pkg, null)?.rule)
+            assertEquals(SafetyGate.OWN_APP, gate.filterScreen(page.copy(packageName = pkg)).text.lineSequence().last())
+            assertEquals(SafetyGate.OWN_APP, gate.filterScreen(page.copy(readPackages = setOf(pkg))).text.lineSequence().last())
+            assertSame(page, gate.filterScreen(page))
+
+            val withImage = page.copy(image = byteArrayOf(1), imageReadPackages = setOf(pkg))
+            val filtered = gate.filterScreen(withImage)
+            assertNull(filtered.image)
+            assertTrue(filtered.text.startsWith(page.text))
+
+            policy = policy.copy(denyPackages = listOf(pkg))
+            assertEquals("own-app", gate.checkRead(pkg, null)?.rule)
+            assertEquals("own-app", gate.checkOpen(pkg, null)?.rule)
+            policy = policy.copy(unlocks = PhoneUnlocks(ownApp = true))
+            assertEquals("deny-list", gate.checkRead(pkg, null)?.rule)
+            assertEquals("deny-list", gate.checkOpen(pkg, null)?.rule)
+            assertEquals(SafetyGate.denied(pkg), gate.filterScreen(page.copy(readPackages = setOf(pkg))).text.lineSequence().last())
+
+            policy = policy.copy(denyPackages = emptyList())
+            assertNull(gate.checkRead(pkg, null))
+            assertNull(gate.checkOpen(pkg, null))
+            val ownPage = page.copy(packageName = pkg, readPackages = setOf(pkg))
+            assertSame(ownPage, gate.filterScreen(ownPage))
         }
     }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actual appAuth dynamic RPC on real DSH; local synthetic OAuth flow only."""
+"""Actual appAuth dynamic RPC on real KH Go; local synthetic OAuth flow only."""
 import argparse, pathlib, tempfile, json, os, subprocess, time, re, shutil
 import http.cookiejar, urllib.request
 p=argparse.ArgumentParser();p.add_argument('--prefix',required=True,type=pathlib.Path);p.add_argument('--out',required=True,type=pathlib.Path);p.add_argument('--port',type=int,default=39421);a=p.parse_args()

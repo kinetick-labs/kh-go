@@ -1,6 +1,5 @@
-// Under a reply: what its turn did with tools (STAGE1-APP-INTEGRATION §4, §5)
-// — the dice the model rolled, as the engine adopted them, and what it
-// proposed to remember, with 记住 / 不用 while that can still be decided.
+// Under a reply: what its turn did with tools — the dice the model rolled, as
+// the engine adopted them, and what it proposed to remember, with Remember / Don't while that can still be decided.
 
 import 'package:dsh_tavern/dsh_tavern.dart';
 import 'package:flutter/material.dart';
@@ -34,7 +33,7 @@ String tavernToolRollText(L10n l10n, TavernToolReceipt roll) {
   };
   final result = roll.result;
   final label = switch (result?['label'] ?? params['label']) {
-    final String l when l.trim().isNotEmpty => '$l：',
+    final String l when l.trim().isNotEmpty => '$l:',
     _ => '',
   };
   return switch (roll.committed) {
@@ -81,10 +80,10 @@ class TavernToolStrip extends StatelessWidget {
 
   final TavernToolTurnView view;
 
-  /// 记住 / 不用 on a proposal waiting for the player.
+  /// Remember / Don't use on a proposal waiting for the player.
   final void Function(TavernMemoryProposalSnapshot proposal, TavernMemoryDecision decision) onDecide;
 
-  /// 重试: the decision that did not go through, sent again unchanged.
+  /// Retry: the decision that did not go through, sent again unchanged.
   final void Function(TavernMemoryIntent intent) onRetry;
 
   @override

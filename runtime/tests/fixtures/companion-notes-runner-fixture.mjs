@@ -16,7 +16,7 @@ const {openCompanionTaskStore} = await load('companion/task-store.js');
 const {createNotesToTodosRunner} = await load('companion/notes-to-todos.js');
 const providers = await notesProviders(notesSourceRoot());
 export const proposal = {todos: [{source: 'one.md', startLine: 2, endLine: 2,
-  quote: 'TODO: 周五配镜', task: '周五配镜', assignee: null, due: '周五'}]};
+  quote: 'TODO: Get glasses on Friday', task: 'Friday glasses fitting', assignee: null, due: 'Friday'}]};
 
 export async function until(check, label, ms = 6000) {
   const deadline = Date.now() + ms;
@@ -100,14 +100,14 @@ export async function openFixture(root, options = {}) {
 export async function fixture(t, options = {}) {
   const root = await mkdtemp(join(process.cwd(), 'notes-runner-'));
   await mkdir(join(root, 'notes')); await mkdir(join(root, 'storage'));
-  await writeNote(root, 'one.md', '随手记录。\nTODO: 周五配镜\n');
+  await writeNote(root, 'one.md', 'Quick note.\nTODO: glasses fitting on Friday\n');
   const f = await openFixture(root, options);
   const folder = await f.store.bindFolder({v: 1, hostStoreId: f.store.hostStoreId, path: join(root, 'notes')});
   const body = {v: 1, hostStoreId: f.store.hostStoreId, taskId: 'task-one', taskRev: 1, kind: 'host.notes_to_todo',
     origin: {sourceSessionId: 'light:original-room', messageId: 'original-message', itemNo: 0}, hostSessionId: null,
     deadlineAtMs: null, afterExit: 'continue', allowQueue: true,
     args: {folderRef: folder.folderRef, outputDirRef: folder.folderRef, localDate: '2026-11-20', timeZone: 'UTC',
-      dateBy: 'modified', outputName: '今日待办.md', writeMode: 'createNew'}};
+      dateBy: 'modified', outputName: 'TodayTodo.md', writeMode: 'createNew'}};
   t.after(async () => {await f.close(); await rm(root, {recursive: true, force: true});});
   return {...f, body};
 }
