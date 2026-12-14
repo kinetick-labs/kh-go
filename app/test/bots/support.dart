@@ -330,7 +330,7 @@ const sampleApprovals = <Object?>[
 FakeDsBotTransport approvalTransport({bool readOnly = false}) {
   final data = sampleTeam(working: false);
   data.addAll(liveOf(data, approvals: sampleApprovals));
-  if (readOnly) data['readOnly'] = 'Another DSH is using this team';
+  if (readOnly) data['readOnly'] = 'Another KH Go is using this team';
   final transport = FakeDsBotTransport(team: data);
   transport.handlers['state'] = (_) => data;
   transport.handlers['approval-answer'] = (_) => true;

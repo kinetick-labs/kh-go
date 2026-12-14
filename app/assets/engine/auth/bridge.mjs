@@ -2,7 +2,7 @@
 //
 // dsh-app auth bridge: the state machine behind the `appAuth` Remote service.
 //
-// DSH 0.2.1 already ships subscription sign-in. The built-in `llm-pi-ai` adapter
+// KH Go 0.2.1 already ships subscription sign-in. The built-in `llm-pi-ai` adapter
 // registers one `ctx.authorization` flow per pi-ai provider that has a login
 // (`llm-pi-ai/openai-codex` for ChatGPT, `llm-pi-ai/anthropic` for Claude), and
 // the flow stores pi-ai's OAuth grant through `ctx.credentials` (credentials-local
@@ -18,7 +18,7 @@
 // (`llm-pi-ai.providers.<id>`) so the provider's models show up; sign-out removes
 // the route and deletes the grant. Token refresh stays with pi-ai, per request.
 //
-// This file has no imports from DSH: `index.mjs` wires it into the host, and the
+// This file has no imports from KH Go: `index.mjs` wires it into the host, and the
 // tests drive it with a fake context.
 
 import { randomUUID } from 'node:crypto'
@@ -430,7 +430,7 @@ export class AuthBridge {
       throw new this.#RemoteError('app-auth/unknown-provider', '"This login method is not supported"', {})
     }
     this.#prune()
-    // Tapping "sign in" again replaces the attempt in flight (DSH runs one per key).
+    // Tapping "sign in" again replaces the attempt in flight (KH Go runs one per key).
     const previous = this.#liveByProvider.get(provider)
     if (previous !== undefined) {
       previous.cancelRequested = true

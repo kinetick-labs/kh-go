@@ -1,4 +1,4 @@
-// All features logic: deep-link targets (what the DSH Web bridge receives), the
+// All features logic: deep-link targets (what the KH Go Web bridge receives), the
 // feature catalog's invariants, and the Chinese wording of schedule rules,
 // job states and presets.
 

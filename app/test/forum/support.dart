@@ -293,8 +293,8 @@ List<ForumTopic> sampleTopics() => [
     posters: [3, 1, 2],
     unseen: true,
   ),
-  sampleTopic(102, 'Battery-saving config for running DSH on a phone (share code attached)', category: 3, posts: 6, ago: const Duration(hours: 2), posters: [4, 5]),
-  sampleTopic(103, 'Have DSH put together a news briefing every morning', category: 4, posts: 21, ago: const Duration(hours: 5), posters: [2, 6, 1]),
+  sampleTopic(102, 'Battery-saving config for running KH Go on a phone (share code attached)', category: 3, posts: 6, ago: const Duration(hours: 2), posters: [4, 5]),
+  sampleTopic(103, 'Have KH Go put together a news briefing every morning', category: 4, posts: 21, ago: const Duration(hours: 5), posters: [2, 6, 1]),
   sampleTopic(104, 'Remote connecting to the home computer shows ’Could not connect to the engine’', category: 5, posts: 4, ago: const Duration(hours: 26), posters: [6, 3]),
   sampleTopic(105, 'Suggestion: plugin marketplace should support sorting by rating', category: 6, posts: 9, ago: const Duration(days: 4), posters: [5, 4, 2]),
   sampleTopic(106, 'A tip for batch-renaming photo files with dsh-go', category: 4, posts: 2, ago: const Duration(days: 6), posters: [1]),
@@ -352,7 +352,7 @@ ForumTopicDetail sampleTopicDetail({List<int>? stream, List<ForumPost>? posts}) 
         samplePost(
           1001,
           1,
-          '<p>I’ve been using this plugin lately. <strong>No API Key needed</strong>—install it and DSH can look up real-time info'
+          '<p>I’ve been using this plugin lately. <strong>No API Key needed</strong>—install it and KH Go can look up real-time info'
           '<img src="/images/emoji/twitter/tada.png?v=12" title=":tada:" class="emoji" alt=":tada:"></p>'
           '<p><a href="${link.webLink}">插件：ModSearch 联网搜索</a></p>'
           '<p>After installing, just ask in the chat:</p>'
@@ -366,7 +366,7 @@ ForumTopicDetail sampleTopicDetail({List<int>? stream, List<ForumPost>? posts}) 
           2,
           '<aside class="quote" data-username="chimney" data-post="1" data-topic="101">'
           '<div class="title"><img alt="" width="24" height="24" src="/user_avatar/forum.test/chimney/48/1_2.png" class="avatar"> chimney:</div>'
-          '<blockquote><p>No API Key needed—install it and DSH can look up real-time info</p></blockquote></aside>'
+          '<blockquote><p>No API Key needed—install it and KH Go can look up real-time info</p></blockquote></aside>'
           '<p>Tried it—works great <img src=’/images/emoji/twitter/+1.png?v=12’ title=’:+1:’ class=’emoji’ alt=’:+1:’>'
           '<a class=’mention’ href=’/u/chimney’>@chimney</a> Can search results include source links?</p>',
           user: 1,
@@ -381,7 +381,7 @@ ForumTopicDetail sampleTopicDetail({List<int>? stream, List<ForumPost>? posts}) 
           '<aside class="onebox githubrepo" data-onebox-src="https://github.com/liustack/modsearch">'
           '<header class="source"><a href="https://github.com/liustack/modsearch">github.com</a></header>'
           '<article class="onebox-body"><h3><a href="https://github.com/liustack/modsearch">liustack/modsearch</a></h3>'
-          '<p>Free web search for DeepSeek Harness, no key needed.</p></article></aside>',
+          '<p>Free web search for KH Go, no key needed.</p></article></aside>',
           user: 2,
           likes: 1,
           ago: const Duration(minutes: 40),
@@ -424,8 +424,8 @@ ForumNotificationPage sampleNotifications() {
   return ForumNotificationPage(
     notifications: [
       n(1, 2, 'xiamu', 'Sharing an online search plugin: install it and look up real-time info', const Duration(minutes: 5)),
-      n(2, 5, 'liguobao', 'Battery-saving config for running DSH on a phone (share code attached)', const Duration(minutes: 50), extra: {'count': 3}),
-      n(3, 1, 'mika', 'Have DSH put together a news briefing every morning', const Duration(hours: 4)),
+      n(2, 5, 'liguobao', 'Battery-saving config for running KH Go on a phone (share code attached)', const Duration(minutes: 50), extra: {'count': 3}),
+      n(3, 1, 'mika', 'Have KH Go put together a news briefing every morning', const Duration(hours: 4)),
       n(4, 12, 'system', '', const Duration(days: 1), read: true, extra: {'badge_name': 'New here'}),
       n(5, 3, 'kiwi', 'Remote connecting to the home computer shows ’Could not connect to the engine’', const Duration(days: 2), read: true),
     ],

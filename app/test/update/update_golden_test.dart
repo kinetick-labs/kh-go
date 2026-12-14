@@ -230,7 +230,7 @@ void main() {
       final update = await pump(tester, FakeUpdate(_offer()));
       await _openSheet(tester);
       expect(find.text('New version found'), findsOneWidget);
-      expect(find.text('DSH 1.2.0'), findsOneWidget);
+      expect(find.text('KH Go 1.2.0'), findsOneWidget);
       expect(find.textContaining('171.8 MB'), findsOneWidget);
       expect(find.byKey(const ValueKey('update-star')), findsNothing);
       await tester.tap(find.text('Update now'));
@@ -358,8 +358,8 @@ void main() {
       final update = await pump(tester, FakeUpdate(_offer(), checkedRelease: newer));
       await _openSheet(tester);
       expect(update.calls, ['check']);
-      expect(find.text('DSH 1.4.0'), findsOneWidget);
-      expect(find.text('DSH 1.2.0'), findsNothing);
+      expect(find.text('KH Go 1.4.0'), findsOneWidget);
+      expect(find.text('KH Go 1.2.0'), findsNothing);
     });
 
     testWidgets('a failed refresh still opens the cached offer after restart', (tester) async {
@@ -368,7 +368,7 @@ void main() {
       expect(update.calls, ['check']);
       expect(find.text('Can’t check right now'), findsOneWidget);
       expect(find.text('New version found'), findsNothing);
-      expect(find.text('DSH 1.2.0'), findsOneWidget);
+      expect(find.text('KH Go 1.2.0'), findsOneWidget);
       await tester.tap(find.text('Update now'));
       expect(update.calls, ['check', 'startDownload']);
     });

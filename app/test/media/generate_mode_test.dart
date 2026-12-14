@@ -153,7 +153,7 @@ void main() {
       await pumpFrames(tester);
       expect(_capsule, findsNothing);
       expect(find.text('Orange cat'), findsOneWidget);
-      expect(tester.widget<TextField>(find.byType(TextField)).decoration!.hintText, 'Message DSH…');
+      expect(tester.widget<TextField>(find.byType(TextField)).decoration!.hintText, 'Message KH Go…');
     });
   });
 

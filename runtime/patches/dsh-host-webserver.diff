@@ -12,7 +12,7 @@
 +						"Cache-Control": "no-store",
 +						...configUnavailable ? { "Content-Type": "application/json; charset=utf-8", "X-Dsh-Go-Guard": "reject" } : {}
 +					});
-+					res.end(configUnavailable ? req.method === "HEAD" ? void 0 : JSON.stringify({ v: 1, code: "host-unavailable", message: "The host configuration service is temporarily unavailable; please try again later." }) : admission.status === 401 ? "unauthorized" : admission.status === 503 ? "authentication unavailable" : "forbidden");
++					res.end(configUnavailable ? req.method === "HEAD" ? void 0 : JSON.stringify({ v: 1, code: "host-unavailable", message: "主机配置服务暂不可用，请稍后重试。" }) : admission.status === 401 ? "unauthorized" : admission.status === 503 ? "authentication unavailable" : "forbidden");
  					return;
  				}
  				if ("resource" in responder) await this.serveResource(req, res, target, responder.resource, abort.signal, admission.peer);

@@ -1,5 +1,5 @@
 // The active phone offers only the bindings made for this person's message.
-// Host and Flutter each own one side of the same DSH callId.
+// Host and Flutter each own one side of the same KH Go callId.
 import 'dart:async';
 import 'dart:convert';
 

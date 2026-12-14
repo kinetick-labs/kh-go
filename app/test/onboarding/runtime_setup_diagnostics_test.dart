@@ -461,7 +461,7 @@ void main() {
         phase: RuntimePhase.error,
         bundledVersion: _newRuntime,
         installedVersion: _newRuntime,
-        error: 'DSH exited unexpectedly (code 1)',
+        error: 'KH Go exited unexpectedly (code 1)',
       ),
     );
     await fixture.pump(tester);

@@ -680,7 +680,7 @@ void main() {
       await tester.pump();
       expect(harness.controllers['s2']!.cancels, 1);
 
-      // With text in the field the same button sends (DSH queues it).
+      // With text in the field the same button sends (KH Go queues it).
       await tester.enterText(find.byType(TextField), 'Add one more thing');
       await pumpFrames(tester, 3);
       expect(find.byIcon(AppIcons.stopGenerating), findsNothing);
@@ -827,7 +827,7 @@ void main() {
       expect(find.textContaining('Message 11'), findsOneWidget);
     });
 
-    testWidgets('a captured DSH turn renders through the transcript', (tester) async {
+    testWidgets('a captured KH Go turn renders through the transcript', (tester) async {
       final transcript = ChatTranscript();
       final file = File('../packages/dsh_client/test/fixtures/follow_approval_with_resync.jsonl');
       for (final line in file.readAsLinesSync()) {

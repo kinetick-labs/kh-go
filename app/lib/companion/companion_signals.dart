@@ -511,7 +511,7 @@ final class CompanionSignalGate {
   CompanionSignalPreview? previewMetadata(CompanionSignalSlot slot, {String language = 'zh'}) =>
       _slotCurrent(slot) ? CompanionSignalPreview._(this, slot, _template(slot.signal, language), false) : null;
 
-  /// A user-selected DSH result only. The loader receives the exact client,
+  /// A user-selected KH Go result only. The loader receives the exact client,
   /// session and seq; it must not substitute the latest result or scan all chats.
   Future<CompanionSignalPreview?> loadLocalDetail(
     CompanionSignalSlot slot,

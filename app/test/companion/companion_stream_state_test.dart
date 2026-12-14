@@ -1227,7 +1227,7 @@ void main() {
         if (invited) expect(cards[flute], 'My bamboo flute lesson is on Friday.');
         wire.endTurn();
         await room.drain();
-        expect(room.chats, isEmpty, reason: 'this turn uses the foreground DSH session');
+        expect(room.chats, isEmpty, reason: 'this turn uses the foreground KH Go session');
       } finally {
         for (final stream in bridge.calls.values) {
           if (!stream.isClosed) unawaited(stream.close());
@@ -1405,7 +1405,7 @@ void main() {
       wire.settle('assistant/message', text: 'Ah, I mixed it up.');
       wire.endTurn();
       await room.drain();
-      expect(room.chats, isEmpty, reason: 'both foreground messages used the DSH session');
+      expect(room.chats, isEmpty, reason: 'both foreground messages used the KH Go session');
       await settleMixed(tester, cleared.future);
       await flush(tester);
       expect(room.memory.store.archive['control_revision'], before + 1);

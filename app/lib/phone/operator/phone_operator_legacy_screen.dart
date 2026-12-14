@@ -23,7 +23,7 @@ bool _protectedScreen(String text) {
     r'(?:^|\n)屏幕 [sb]\d+[^\n]*\n(?:安全窗口（禁止截屏 / 读取）。要操作请 handoff。|当前应用隐藏了无障碍内容，无法读取或操作。请 handoff。)(?:$|\n)',
   ).hasMatch(text);
   final protected =
-      text.contains('\n提示：这是系统权限 / 安全相关页面，DSH 只看不操作；需要的话用 handoff 交给用户。') ||
+      text.contains('\n提示：这是系统权限 / 安全相关页面，KH Go 只看不操作；需要的话用 handoff 交给用户。') ||
       text.contains('\n提示：可继续读屏，列表可尝试 scroll。需点击或输入时用 handoff 交给用户。') ||
       RegExp(r'(?:^|\n)屏幕 b\d+ · 后台屏 · (?:受保护页面（支付或密码）|应用隐藏了无障碍内容)，已交还用户(?:$|\n)').hasMatch(text);
   return unreadable || protected;

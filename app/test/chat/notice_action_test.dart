@@ -217,11 +217,11 @@ void main() {
       expect(find.widgetWithText(TextButton, 'Continue'), findsNothing);
     });
   }
-  group('the engine refuses the model (DSH 0.2.1-rc.4 listed catalog)', () {
+  group('the engine refuses the model (KH Go 0.2.1-rc.4 listed catalog)', () {
     const unsupported =
-        'DeepSeek model "deepseek-x" is not supported by DeepSeek Harness; current version is 0.2.1-rc.4';
+        'DeepSeek model "deepseek-x" is not supported by KH Go; current version is 0.2.1-rc.4';
     const upgrade =
-        'DeepSeek model "deepseek-v5" requires DeepSeek Harness 0.3.0 or later; current version is 0.2.1-rc.4';
+        'DeepSeek model "deepseek-v5" requires KH Go 0.3.0 or later; current version is 0.2.1-rc.4';
 
     Future<ChatHarness> refused(
       WidgetTester tester,
@@ -402,7 +402,7 @@ class _UpToDate extends AppUpdateController {
   }
 }
 
-/// A DSH Remote host is the active one.
+/// A KH Go Remote host is the active one.
 class _RelayHost extends ActiveHostController {
   @override
   HostRef build() => const HostRef.relay('r1', name: 'Mac');

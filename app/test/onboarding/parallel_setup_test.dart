@@ -468,7 +468,7 @@ void main() {
     testWidgets('unpack died with the app: same page, unpacking again', (tester) async {
       final rig = await pumpGate(tester, prefs: _seen.copyWith(setupStep: SetupStep.appearance));
       expect(find.byType(AppearanceStepPage), findsOneWidget);
-      expect(find.text('Where does DSH run?'), findsNothing);
+      expect(find.text('Where does KH Go run?'), findsNothing);
       expect(rig.runtime.calls, ['install']);
       expect(find.byKey(_capsule), findsOneWidget);
     });

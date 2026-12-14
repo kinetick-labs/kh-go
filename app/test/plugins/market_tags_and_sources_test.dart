@@ -34,7 +34,7 @@ Map<String, Object?> _proSampleIndex() {
   };
   return {
     'format': 1,
-    'title': {'en': 'dsh-market-pro.com', 'zh': 'DSH Market Pro'},
+    'title': {'en': 'dsh-market-pro.com', 'zh': 'KH Go Market Pro'},
     'metadata': {
       'categories': {
         'agents-workflows': {'title': {'en': 'Agents & Workflows', 'zh': 'Agent workflow'}},
@@ -89,7 +89,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   group('community sources & file cache', () {
-    test('defaults to DSH Market Pro and persists selection in SharedPreferences', () async {
+    test('defaults to KH Go Market Pro and persists selection in SharedPreferences', () async {
       final first = ProviderContainer();
       addTearDown(first.dispose);
       expect(first.read(communityMarketSourceProvider).id, CommunityMarketSourceId.dshMarketPro);
@@ -381,7 +381,7 @@ void main() {
     });
     tearDown(() => client.close());
 
-    testWidgets('community source failure never blocks DSH Go Market; views keep independent filters', (tester) async {
+    testWidgets('community source failure never blocks KH Go Market; views keep independent filters', (tester) async {
       usePhoneView(tester);
       await tester.pumpWidget(
         testApp(
@@ -398,7 +398,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Default view is DSH Go Market and works despite Pro failing.
+      // Default view is KH Go Market and works despite Pro failing.
       expect(find.widgetWithText(MarketCard, 'Image & Video Generation'), findsOneWidget);
       expect(find.text('The plugin catalog did not open'), findsNothing);
 
@@ -425,8 +425,8 @@ void main() {
       expect(find.widgetWithText(MarketCard, 'Simultaneous translation'), findsOneWidget);
       expect(find.widgetWithText(MarketCard, 'novel-writer'), findsNothing);
 
-      // Switch back to DSH Go Market: previous category+tag filter stayed intact; Reset filters restores all 5.
-      await tester.tap(find.text('DSH Go Market'));
+      // Switch back to KH Go Market: previous category+tag filter stayed intact; Reset filters restores all 5.
+      await tester.tap(find.text('KH Go Market'));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(MarketCard, 'Image & Video Generation'), findsOneWidget);
       expect(find.widgetWithText(MarketCard, 'Weather'), findsNothing);
@@ -464,12 +464,12 @@ void main() {
       expect(find.descendant(of: sheet, matching: find.text('Image & Vision')), findsOneWidget);
       expect(find.descendant(of: sheet, matching: find.text('Video')), findsOneWidget);
 
-      // Close sheet and inspect a Git-sourced community plugin from DSH Market Pro.
+      // Close sheet and inspect a Git-sourced community plugin from KH Go Market Pro.
       Navigator.of(tester.element(sheet)).pop();
       await tester.pumpAndSettle();
       await tester.tap(find.text('Community catalog'));
       await tester.pumpAndSettle();
-      expect(find.text('7 plugins · from DSH Market Pro'), findsOneWidget);
+      expect(find.text('7 plugins · from KH Go Market Pro'), findsOneWidget);
       expect(find.descendant(of: find.widgetWithText(MarketCard, 'MCP bridge'), matching: find.text('Git')), findsOneWidget);
 
       await tester.tap(find.widgetWithText(MarketCard, 'MCP bridge'));
@@ -516,7 +516,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Official media plugin'), findsOneWidget);
       expect(find.text('Community MCP bridge'), findsOneWidget);
-      expect(find.text('Plugin information comes from DSH Market Pro'), findsOneWidget);
+      expect(find.text('Plugin information comes from KH Go Market Pro'), findsOneWidget);
     });
 
     testWidgets('PluginsScreen refresh only awaits active view and never blocks on slow inactive source', (
@@ -551,7 +551,7 @@ void main() {
       expect(officialCalls, 1);
       expect(communityCalls, 0);
 
-      // Refresh on DSH Go Market: refreshes official only, never fetches or blocks on community.
+      // Refresh on KH Go Market: refreshes official only, never fetches or blocks on community.
       await tester.tap(find.byIcon(AppIcons.refresh));
       await tester.pumpAndSettle();
       expect(officialCalls, 2);

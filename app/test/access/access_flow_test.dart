@@ -237,7 +237,7 @@ void main() {
 
       expect(find.text('Turn on accessibility'), findsOneWidget);
       expect(find.text('First allow restricted settings'), findsOneWidget);
-      expect(find.text('In accessibility, tap DSH Phone Control; when Restricted settings appears, tap OK'), findsOneWidget);
+      expect(find.text('In accessibility, tap KH Go Phone Control; when Restricted settings appears, tap OK'), findsOneWidget);
       expect(find.text('In App info, tap the three dots at the top right and choose Allow restricted settings'), findsOneWidget);
       expect(find.text('See the illustration'), findsOneWidget);
       expect(_primaryLabel(tester), 'Go to accessibility');

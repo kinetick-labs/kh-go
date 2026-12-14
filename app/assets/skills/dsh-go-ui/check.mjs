@@ -98,7 +98,7 @@ const M = {
   reserved: '"Reserved by the system or input method"',
   duplicateShortcut: (p) => `和 ${p} 重复`,
   slotName: '"Invalid slot name format"',
-  unknownSlot: '"Current DSH does not have this slot; keeping it for now"',
+  unknownSlot: '"Current KH Go does not have this slot; keeping it for now"',
   unseatableSlot: '"Plugins are not placed in this position"',
   packageName: '"Invalid package name format"',
 };

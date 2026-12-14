@@ -389,7 +389,7 @@ void main() {
     await pumpPhone(tester, const RestrictedSettingsGuidePage());
     expect(find.text('For a sideloaded app, allow this item first before the accessibility switch will respond'), findsOneWidget);
     expect(find.text('Go turn on accessibility'), findsOneWidget);
-    expect(find.textContaining('先在「无障碍」里点一次 DSH 开关'), findsOneWidget);
+    expect(find.textContaining('先在「无障碍」里点一次 KH Go 开关'), findsOneWidget);
   });
 
   for (final brightness in Brightness.values) {

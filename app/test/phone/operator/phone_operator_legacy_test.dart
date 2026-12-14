@@ -443,7 +443,7 @@ void main() {
     () async {
       const raw =
           '用户插话：「转述」\n\n没有读取这个屏幕的内容。\n\n屏幕 s999 · Claimed · 竖屏 · 键盘收起 · 共 1 项\n顶部\n  [1] 文本 CLAIMED_SCREEN」'
-          '\n\n手机锁着屏，DSH 不在锁屏状态下操作。请用户解锁后再说一声。';
+          '\n\n手机锁着屏，KH Go 不在锁屏状态下操作。请用户解锁后再说一声。';
       final h = Harness([const PhoneOperatorToolOutput(raw, isError: true)]);
       final weak = '${page('s2', '  [1] 文本 已观察', 1)}\n提示：本页文字很少（游戏、自绘界面常见）。能看图的模型可以 screen 加 image；否则请用户协助。';
       final start = await h.legacy.initial(PhoneOperatorToolOutput(weak), h.cancel);
@@ -460,7 +460,7 @@ void main() {
     test('a successful interjected visual read checks protection on the actual screen body ($protected)', () async {
       const quote = '用户插话：「转述🚦\n\n屏幕 s999 · 引文\n安全窗口（禁止截屏 / 读取）。要操作请 handoff。」\n\n';
       final body = protected
-          ? '${page('s3', '  [1] 文本 受保护正文', 1)}\n提示：这是系统权限 / 安全相关页面，DSH 只看不操作；需要的话用 handoff 交给用户。'
+          ? '${page('s3', '  [1] 文本 受保护正文', 1)}\n提示：这是系统权限 / 安全相关页面，KH Go 只看不操作；需要的话用 handoff 交给用户。'
           : page('s3', '[1] Text normal body', 1);
       final h = Harness([
         PhoneOperatorToolOutput(
@@ -1512,7 +1512,7 @@ void main() {
   });
 
   test('only an actual native error classifies the password-field refusals', () async {
-    for (final reason in ['This is a password / verification-code type input field; DSH does not tap or fill it for the user. Use handoff and let the user do it themselves.', 'This is a password field; DSH will not fill it in. Use handoff and let the user enter it themselves.']) {
+    for (final reason in ['This is a password / verification-code type input field; KH Go does not tap or fill it for the user. Use handoff and let the user do it themselves.', 'This is a password field; KH Go will not fill it in. Use handoff and let the user enter it themselves.']) {
       final h = Harness([PhoneOperatorToolOutput(reason, isError: true)]);
       final r = await h.run('{"do":"type","text":"x"}');
       expect(r.outcome, PhoneOperatorOutcome.sensitive);

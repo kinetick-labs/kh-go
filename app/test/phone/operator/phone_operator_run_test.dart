@@ -1953,7 +1953,7 @@ void main() {
   });
 
   test('legacy and run keep both native protected notices separate from an ordinary page', () async {
-    const oldNotice = 'Note: This is a system permission / security-related page; DSH only observes and does not operate; if needed, use handoff to hand it to the user.';
+    const oldNotice = 'Note: This is a system permission / security-related page; KH Go only observes and does not operate; if needed, use handoff to hand it to the user.';
     const newNotice = 'Note: You can continue reading the screen; for lists, you can try scroll. When tapping or input is needed, use handoff to hand it to the user.';
     for (final notice in [oldNotice, newNotice, null]) {
       final post = notice == null ? detail : '$detail\n$notice';
@@ -1984,7 +1984,7 @@ void main() {
       const data = '收集到 1 条（翻了 1 页，停下原因：end）：\n1. This is wrapper data';
       final outputs = [
         result('collect', detail, raw: data),
-        result('read', '${page('s3', '  [1] 按钮 继续', 1)}\n提示：这是系统权限 / 安全相关页面，DSH 只看不操作；需要的话用 handoff 交给用户。'),
+        result('read', '${page('s3', '  [1] 按钮 继续', 1)}\n提示：这是系统权限 / 安全相关页面，KH Go 只看不操作；需要的话用 handoff 交给用户。'),
         result('read', 'Screen b3 · Background screen · Protected page (payment or password); handed back to the user', outcome: 'sensitive'),
       ].iterator;
       final adapter = PhoneOperatorLegacy(
@@ -2020,7 +2020,7 @@ void main() {
   ]) {
     final action = command['do'] as String;
     test('a protected post-screen retains the confirmed $action and hands control back', () async {
-      const note = 'Note: This is a system permission / security-related page; DSH only observes and does not operate; if needed, use handoff to hand it to the user.';
+      const note = 'Note: This is a system permission / security-related page; KH Go only observes and does not operate; if needed, use handoff to hand it to the user.';
       final post = '${page('s2', '  [1] 标题 无障碍', 1)}\n$note';
       final calls = <String>[];
       final adapter = PhoneOperatorLegacy(

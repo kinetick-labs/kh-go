@@ -313,7 +313,7 @@ void main() {
       }
 
       await pick('Alipay', 'As usual');
-      expect(find.text('Let DSH operate ’Alipay’?'), findsOneWidget);
+      expect(find.text('Let KH Go operate ’Alipay’?'), findsOneWidget);
       expect(find.textContaining('Freeze account'), findsOneWidget);
       // Every time, in the danger colour: the cost lands outside the app.
       final notice = tester.widget<RiskNoticeSheet>(find.byType(RiskNoticeSheet)).notice;

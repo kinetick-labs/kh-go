@@ -108,7 +108,7 @@ class _ReplayPageState extends State<_ReplayPage> {
         final request = await client.postUrl(Uri(scheme: 'http', host: '127.0.0.1', port: port, path: '/a3-key'));
         request.followRedirects = false;
         request.contentLength = 0;
-        request.headers.set('X-DSH-A3-Token', claimSecret);
+        request.headers.set('X-KH Go-A3-Token', claimSecret);
         if (!mounted || cancelled) throw StateError('Manual configuration stopped');
         final response = await request.close();
         if (response.statusCode != HttpStatus.ok) throw StateError('Local key handoff failed');

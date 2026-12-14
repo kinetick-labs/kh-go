@@ -407,7 +407,7 @@ class GenerateHeader {
 
   /// A conversation title that starts with a request's header (§4.6.6): its
   /// kind and what follows the header ('' when the title was cut inside the
-  /// header or nothing follows). DSH's fallback title is the first message,
+  /// header or nothing follows). KH Go's fallback title is the first message,
   /// whitespace runs folded to one space, cut short. Null for any other
   /// title, which shows as it is.
   static ({GenerateKind kind, String rest})? splitTitle(String title) {

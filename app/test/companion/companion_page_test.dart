@@ -4229,7 +4229,7 @@ void main() {
             isEmpty,
           );
           expect(host.offered.first, contains('receipts_to_sheet'));
-          expect(phone.chats, isEmpty, reason: 'An online room task must use its DSH Session');
+          expect(phone.chats, isEmpty, reason: 'An online room task must use its KH Go Session');
           expect(host.errors, isEmpty);
           expect(host.prompts, hasLength(scenario == 'cancel-during-fourth-input' ? 2 : 1));
           expect(host.results, hasLength(scenario == 'accepted' || scenario == 'cancel-during-fourth-input' ? 1 : 0));
@@ -4822,7 +4822,7 @@ void main() {
             isEmpty,
           );
           expect(host.offered.first, contains('compare_drafts'));
-          expect(phone.chats, isEmpty, reason: 'An online room task must use its DSH Session');
+          expect(phone.chats, isEmpty, reason: 'An online room task must use its KH Go Session');
           expect(host.errors, isEmpty);
           expect(host.prompts, hasLength(scenario == 'cancel-during-second-input' ? 2 : 1));
           expect(host.results, hasLength(scenario == 'accepted' || scenario == 'cancel-during-second-input' ? 1 : 0));
@@ -5466,7 +5466,7 @@ void main() {
             expect(source['session_id'], originalSession);
             expect(taskCountsAtBind, lostDuringSelection ? isEmpty : (two || followingFind ? [0, 1] : [0]));
             expect(host.offered.first, contains('notes_to_todo'));
-            expect(phone.chats, isEmpty, reason: 'An online room task must use its DSH Session');
+            expect(phone.chats, isEmpty, reason: 'An online room task must use its KH Go Session');
             expect(host.errors, isEmpty);
             expect(host.prompts, hasLength(1));
             expect(host.results, hasLength(two || followingFind || followingCancel ? 2 : scenario == 'host-return-before-acceptance' ? 0 : 1));
@@ -6074,7 +6074,7 @@ void main() {
             reopened.close();
           }
           expect(host.offered.first, contains(hostCall.$1));
-          expect(phone.chats, isEmpty, reason: 'An online room task must use its DSH Session');
+          expect(phone.chats, isEmpty, reason: 'An online room task must use its KH Go Session');
           expect(host.errors, isEmpty);
           expect(host.prompts, hasLength(scenario.startsWith('cancel-') ? 2 : 1));
           expect(host.results, hasLength(scenario == 'cancel-after-acceptance' ? 3 : scenario == 'accepted' || scenario == 'cancel-during-bind' ? 1 : 0));

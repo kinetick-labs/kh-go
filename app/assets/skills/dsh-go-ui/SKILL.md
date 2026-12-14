@@ -2,7 +2,7 @@
 # dsh-go:managed — the dsh-go app keeps this skill up to date; delete this line to keep your own edits.
 name: dsh-go-ui
 description: dsh-go phone App native UI configuration (`$DSH_HOME/dsh-go/ui.json`) — top bar buttons, quick capsules above the input box, new-chat suggestion cards, drawer grouping and sorting, density, hidden elements, theme and accent color, tablet shortcuts, plugin seats. Only change the **dsh-go phone native UI**; when the user wants to change the Harness Web UI / desktop, or make Cordis plugins or web plugins, use the official skills, not this skill. Load it first when the user wants to change how the App itself looks, for example "change XX in the top bar to YY," "add a summarize button above the input box," "put a few common questions on the new chat page," "sort the drawer by creation time," "hide the turn footer," "switch to dark / daiqing," "add ctrl+k to open search." Change how the dsh-go phone app's native screens look and behave by editing ui.json; the Harness Web UI / Cordis plugins are the official skills' business.
-whenToUse: The user asks to change the dsh-go app (phone App / native UI) itself. Not for the Harness Web UI, Cordis plugins or DSH settings; anything that needs logic or data is a plugin (dsh-go-plugin).
+whenToUse: The user asks to change the dsh-go app (phone App / native UI) itself. Not for the Harness Web UI, Cordis plugins or KH Go settings; anything that needs logic or data is a plugin (dsh-go-plugin).
 ---
 
 # dsh-go UI configuration (ui.json)

@@ -208,7 +208,7 @@ void main() {
         find.descendant(of: find.widgetWithText(BundleTile, 'dsh-approval-gate'), matching: find.byType(Switch)),
       );
       await tester.pumpAndSettle();
-      expect(find.text(remote ? 'Disabled; takes effect after restarting DSH on the computer' : 'Disabled; takes effect after restarting the engine'), findsOneWidget);
+      expect(find.text(remote ? 'Disabled; takes effect after restarting KH Go on the computer' : 'Disabled; takes effect after restarting the engine'), findsOneWidget);
       expect(find.byType(SnackBarAction), remote ? findsNothing : findsOneWidget);
       if (!remote) expect(find.text('Restart now'), findsOneWidget);
     });
@@ -224,7 +224,7 @@ void main() {
     await tester.tap(find.text('Community catalog'));
     await tester.pumpAndSettle();
     expect(tester.getRect(find.byType(PluginAvatar).first).left, closeTo(installed.left, 0.01));
-    expect(tester.getRect(find.textContaining('plugins · from DSH Market Pro')).left, closeTo(24, 0.01));
+    expect(tester.getRect(find.textContaining('plugins · from KH Go Market Pro')).left, closeTo(24, 0.01));
     final switchText = find.textContaining('web plugins');
     expect(tester.getRect(switchText).right, closeTo(tester.getSize(find.byType(MaterialApp)).width - 24, 0.01));
   });
@@ -239,7 +239,7 @@ void main() {
       expect(find.text('Session search'), findsOneWidget);
       expect(find.text('Official'), findsOneWidget);
       expect(find.text('@deepseek-ai/dsh-base'), findsNothing);
-      expect(find.text('Not a DSH plugin; cannot load'), findsOneWidget);
+      expect(find.text('Not a KH Go plugin; cannot load'), findsOneWidget);
     });
 
     testWidgets('switch calls setBundleEnabled', (tester) async {
@@ -322,7 +322,7 @@ void main() {
       expect(card('Approval Gate'), findsOneWidget);
       expect(card('Memory Lite'), findsOneWidget);
       expect(card('Pink Skin'), findsNothing);
-      expect(find.text('3 plugins · from DSH Market Pro'), findsOneWidget);
+      expect(find.text('3 plugins · from KH Go Market Pro'), findsOneWidget);
       expect(find.descendant(of: cardButton('Approval Gate'), matching: find.text('Update')), findsOneWidget);
       expect(find.descendant(of: cardButton('novel-writer'), matching: find.text('Get')), findsOneWidget);
 
@@ -351,8 +351,8 @@ void main() {
       carrier.handlers['pluginManager/installBundle'] = (_) => finish.future;
       await openCommunity(tester);
       await openSheet(tester, 'novel-writer');
-      expect(find.textContaining('Plugins run with DSH permissions'), findsOneWidget);
-      expect(find.textContaining('Provided by a third party; not officially reviewed by DSH.'), findsOneWidget);
+      expect(find.textContaining('Plugins run with KH Go permissions'), findsOneWidget);
+      expect(find.textContaining('Provided by a third party; not officially reviewed by KH Go.'), findsOneWidget);
       expect(carrier.argsOf('pluginManager/installBundle'), isEmpty, reason: 'opening the sheet installs nothing');
 
       await tapSheetAction(tester, 'Install on this device');
@@ -503,7 +503,7 @@ void main() {
         // code until it restarts: the restart offer appears, nothing restarts.
         expect(find.text('Installed ’Approval Gate’'), findsNothing);
         if (remote) {
-          expect(find.text('Installed ’Approval Gate’; takes effect after restarting DSH on the computer'), findsOneWidget);
+          expect(find.text('Installed ’Approval Gate’; takes effect after restarting KH Go on the computer'), findsOneWidget);
           expect(find.text('Engine restart required'), findsNothing);
         } else {
           expect(find.text('Engine restart required'), findsOneWidget);

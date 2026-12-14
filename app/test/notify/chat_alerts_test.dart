@@ -372,7 +372,7 @@ void main() {
           'error',
           error: const LlmFailure(
             message:
-                'DeepSeek model "deepseek-v5" requires DeepSeek Harness 0.3.0 or later; current version is 0.2.1-rc.4',
+                'DeepSeek model "deepseek-v5" requires KH Go 0.3.0 or later; current version is 0.2.1-rc.4',
             code: 'CLIENT_UPGRADE_REQUIRED',
           ),
         ).text,

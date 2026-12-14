@@ -1,6 +1,6 @@
 // Which files a turn delivered or generated (lib/state/artifacts.dart) and
 // where their card sits among the chat rows, over a synthetic session in the
-// DSH 0.2.1 wire shape (test/chat/fixtures/follow_artifacts.jsonl) and the
+// KH Go 0.2.1 wire shape (test/chat/fixtures/follow_artifacts.jsonl) and the
 // presented-files fixture of packages/dsh_client.
 
 import 'dart:convert';
@@ -178,7 +178,7 @@ void main() {
       expect(a('/w/s.xlsx').typeLabel, 'Spreadsheet · XLSX');
       expect(a('/w/x.bin').typeLabel, 'BIN');
       expect(a('$phoneOutputDir/r.pdf').inPhoneDownloads, isTrue);
-      expect(a('/sdcard/Download/DSH/r.pdf').inPhoneDownloads, isTrue);
+      expect(a('/sdcard/Download/KH Go/r.pdf').inPhoneDownloads, isTrue);
       expect(a('/root/workspace/r.pdf').inPhoneDownloads, isFalse);
     });
 
@@ -206,13 +206,13 @@ void main() {
       const reply =
           'See [Report](<out/Q3 report.pdf>) and ![Chart](chart%20v2.png ’Trend’),'
           '[Annual report](https://example.com/a.pdf), [anchor](#top), [line](<src/a.py#L3-L9>),'
-          '[Absolute](/sdcard/Download/DSH/x.xlsx), [mentioned again](<out/Q3 report.pdf>),'
+          '[Absolute](/sdcard/Download/KH Go/x.xlsx), [mentioned again](<out/Q3 report.pdf>),'
           '[Phone](/sdcard/Download/KH-Go/y.pdf).';
       expect(linkedPaths(reply, cwd: _ws), [
         '$_ws/out/Q3 report.pdf',
         '$_ws/chart v2.png',
         '$_ws/src/a.py',
-        '/sdcard/Download/DSH/x.xlsx',
+        '/sdcard/Download/KH Go/x.xlsx',
         '$phoneOutputDir/y.pdf',
       ]);
     });

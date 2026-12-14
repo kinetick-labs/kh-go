@@ -102,7 +102,7 @@ class CompanionAgentPhotoTools {
         return _error(
           'photo_no_vision',
           'The photo was retrieved, but there is no model that can view images right now. Ask them to choose ‘the model used for viewing images’ under ‘Watch the Screen with You’ in the Companion Cabin'
-              '(It needs to be connected to DSH on the computer.) Once it is selected, you can view it.',
+              '(It needs to be connected to KH Go on the computer.) Once it is selected, you can view it.',
         );
       }
       final text = seen.text;

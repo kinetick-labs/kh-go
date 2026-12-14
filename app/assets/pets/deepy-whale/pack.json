@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "id": "deepy-whale",
-  "name": "Deepy Little Whale",
+  "name": "Deepy the Little Whale",
   "author": "KH Go-TUI",
-  "license": "KH Go-TUI mascot, author-authorized for dsh-go use",
+  "license": "KH Go-TUI mascot, licensed by the author for dsh-go use",
   "source": "KH Go-TUI (Clawd on Desk theme pack v1.0.0)",
   "pixelArt": true,
   "scale": 5,

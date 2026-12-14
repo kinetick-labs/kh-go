@@ -128,7 +128,7 @@ void _environment(StringBuffer b, DiagnosticsSnapshot s) {
       '${st.strikes > 0 ? ' · 连续失败 ${st.strikes}' : ''}',
     )
     ..writeln(
-      '- 版本：内置 ${_short(st.bundledVersion)} · 已装 ${_short(st.installedVersion)} · DSH ${st.dshVersion ?? '—'} · Node ${st.nodeVersion ?? '—'}',
+      '- 版本：内置 ${_short(st.bundledVersion)} · 已装 ${_short(st.installedVersion)} · KH Go ${st.dshVersion ?? '—'} · Node ${st.nodeVersion ?? '—'}',
     )
     ..writeln(
       '- 启动方式：${st.currentExecutionMode ?? st.launchSelectedMode ?? (st.directEngineEnabled ? 'direct（未观测）' : 'proot')}'

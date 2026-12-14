@@ -469,7 +469,7 @@ void main() {
       ..bundles = sampleBundles();
     await open(tester, const PluginInventoryPage(), fake: fake);
     expect(find.text('17 components · 13 enabled'), findsOneWidget);
-    expect(find.text('DSH built-in · 0.2.1-rc.2'), findsOneWidget);
+    expect(find.text('KH Go built-in · 0.2.1-rc.2'), findsOneWidget);
     expect(find.text('Enabled'), findsNothing);
     expect(find.byType(AnimatedStatusDot), findsWidgets);
     expect(find.text('Disabled'), findsNothing);

@@ -64,7 +64,7 @@ void main() {
         of(installResult(application: 'failed', error: {'code': 'already-installed'})).kind,
         PluginFailureKind.alreadyInstalled,
       );
-      expect(of(installResult(application: 'failed', error: {'code': 'not-bundle'})).title, 'This is not a DSH plugin');
+      expect(of(installResult(application: 'failed', error: {'code': 'not-bundle'})).title, 'This is not a KH Go plugin');
 
       final now = DateTime.utc(2026, 10, 23, 12);
       final fresh = of(
@@ -98,7 +98,7 @@ void main() {
         ),
       );
       expect(incompatible.kind, PluginFailureKind.incompatible);
-      expect(incompatible.message, 'This plugin requires DSH >=0.3.0; current version is 0.2.1-rc.2.');
+      expect(incompatible.message, 'This plugin requires KH Go >=0.3.0; current version is 0.2.1-rc.2.');
 
       final blocked = of(installResult(application: 'failed', kind: 'build-blocked', pendingBuilds: ['esbuild']));
       expect(blocked.canApproveBuilds, isTrue);

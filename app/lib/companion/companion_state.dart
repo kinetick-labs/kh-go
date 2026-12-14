@@ -755,7 +755,7 @@ enum CompanionMode {
   /// The phone calls the model itself: chat only, no engine, no host.
   light,
 
-  /// A conversation on the active host's DSH engine.
+  /// A conversation on the active host's KH Go engine.
   full,
 }
 

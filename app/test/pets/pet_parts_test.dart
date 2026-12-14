@@ -286,7 +286,7 @@ void main() {
       expect(find.text('Deepy the little whale'), findsOneWidget);
       expect(find.text('Whale Girl'), findsOneWidget);
       expect(find.text('Hidden'), findsOneWidget);
-      expect(find.textContaining('From DSH-TUI'), findsOneWidget);
+      expect(find.textContaining('From KH Go-TUI'), findsOneWidget);
       expect(find.text('Size'), findsOneWidget);
       for (final s in ['Small', 'Standard', 'Large', 'Custom']) {
         expect(find.text(s), findsOneWidget);

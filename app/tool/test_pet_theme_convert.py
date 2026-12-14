@@ -289,8 +289,8 @@ class GenericInputTest(unittest.TestCase):
         self._solid(48, 48, (240, 60, 80)).save(os.path.join(self.dir, 'idle.png'))
         self._solid(48, 48, (50, 150, 230)).save(os.path.join(self.dir, 'thinking.png'))
         pack = C.build(self.dir, self.out, 'zh')
-        self.assertEqual(pack['states']['idle'], ['Idle'])
-        self.assertEqual(pack['states']['thinking'], ['Thinking'])
+        self.assertEqual(pack['states']['idle'], ['idle'])
+        self.assertEqual(pack['states']['thinking'], ['thinking'])
 
     def test_single_still_becomes_idle(self):
         self._solid(48, 48, (160, 120, 200)).save(os.path.join(self.dir, 'solo.png'))

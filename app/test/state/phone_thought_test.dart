@@ -12,7 +12,7 @@ ToolChatItem _tool(String name) =>
     ToolChatItem(callId: name, name: name, arguments: '{}', status: ToolStatus.succeeded);
 
 void main() {
-  group('phoneThoughtOf — what the island card says DSH thinks', () {
+  group('phoneThoughtOf — what the island card says KH Go thinks', () {
     test('the newest reply in this turn, its last paragraph, on one line', () {
       final items = [
         _user('Send ’See you tomorrow’ to Zhang San', 1),

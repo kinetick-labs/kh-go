@@ -21,7 +21,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((pairs, arg, i, all) => (arg.startsWith('--') ? [...pairs, [arg.slice(2), all[i + 1]]] : pairs), []))
-const DSH = resolve(args.dsh ?? join(homedir(), '.dsh-runtime/npm/lib/node_modules/@deepseek-ai/dsh'))
+const KH Go = resolve(args.dsh ?? join(homedir(), '.dsh-runtime/npm/lib/node_modules/@deepseek-ai/dsh'))
 const WORK = resolve(args.work ?? mkdtempSync(join(tmpdir(), 'dsh-auth-smoke-')))
 const PORT = Number(args.port ?? 38931)
 const BRIDGE = resolve(dirname(fileURLToPath(import.meta.url)), '../../assets/engine/auth')
@@ -50,7 +50,7 @@ writeFileSync(overlay, `- insert:\n    - id: dsh-app-auth\n      name: ${join(gu
 
 // ── start dsh web ─────────────────────────────────────────────────────────
 const log = []
-const child = spawn(process.execPath, [join(DSH, 'lib/bin.js'), 'web', '--patch', overlay, '--host', '127.0.0.1', '--port', String(PORT), '--no-open'], {
+const child = spawn(process.execPath, [join(KH Go, 'lib/bin.js'), 'web', '--patch', overlay, '--host', '127.0.0.1', '--port', String(PORT), '--no-open'], {
   cwd: WORK,
   env: { PATH: `${dirname(process.execPath)}:/usr/bin:/bin`, HOME: home, DSH_HOME: dshHome, TMPDIR: join(WORK, 'tmp'), LANG: 'C.UTF-8' },
   stdio: ['ignore', 'pipe', 'pipe'],
@@ -80,7 +80,7 @@ try {
     if (line === undefined) await sleep(500)
   }
   if (line === undefined) throw new Error(`dsh web did not start:\n${log.join('').slice(-3000)}`)
-  console.log(`== dsh web up (${DSH})`)
+  console.log(`== dsh web up (${KH Go})`)
   check(!/did not activate/.test(log.join('')), 'every entry activated (the bridge loaded)')
 
   const url = new URL(line.slice('dsh web: '.length).trim())

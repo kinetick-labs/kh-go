@@ -427,7 +427,7 @@ void main() {
     }
   });
 
-  testWidgets('DSH draft, durable message and second step share one bubble and run one stage action', (tester) async {
+  testWidgets('KH Go draft, durable message and second step share one bubble and run one stage action', (tester) async {
     final room = _Room(root)..bridge.chatUsage = true;
     await room.open(tester);
     final commit = room.client.releaseCommit = Completer<void>();

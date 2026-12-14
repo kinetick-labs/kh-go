@@ -1,4 +1,4 @@
-// Where an open lands in DSH Web: the names a plugin card target carries
+// Where an open lands in KH Go Web: the names a plugin card target carries
 // (web_target.dart), and that the landing waits out a load that failed
 // (web_view_page.dart): the WebView finishes its own error page too, and the
 // one landing an open gets was spent there, so retry came back on the home page.

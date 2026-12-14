@@ -246,7 +246,7 @@ void main() {
     testWidgets('remote host: explains it only works on the local engine', (tester) async {
       await pumpPhone(tester, const PhoneControlScreen(), host: const HostRef.ssh('lab'));
       expect(find.text('Currently connected to a remote host'), findsOneWidget);
-      expect(find.textContaining('DSH on ’Lab Server’ cannot operate this phone'), findsOneWidget);
+      expect(find.textContaining('KH Go on ’Lab Server’ cannot operate this phone'), findsOneWidget);
       expect(find.text('Available only with the local engine'), findsOneWidget);
     });
   });

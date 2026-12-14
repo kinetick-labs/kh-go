@@ -1052,7 +1052,7 @@ void main() {
       (const PhoneOperatorToolOutput('$after\n提示：页面元素太多', openedPackage: package), true),
       (
         const PhoneOperatorToolOutput(
-          '$after\n提示：这是系统权限 / 安全相关页面，DSH 只看不操作；需要的话用 handoff 交给用户。',
+          '$after\n提示：这是系统权限 / 安全相关页面，KH Go 只看不操作；需要的话用 handoff 交给用户。',
           openedPackage: package,
         ),
         false,
