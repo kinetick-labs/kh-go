@@ -1,8 +1,8 @@
 // One short, tool-free model call with the default model the person picked in
-// KH Go (the one new chats start with). Used by "Translate to English"  through a deferred
+// DSH (the one new chats start with). Used by 「译成英文」 through a deferred
 // result: the tap answers at once, the translation lands up to 60 s later.
 //
-// Services (both from KH Go, looked up per call so a model change applies at once):
+// Services (both from DSH, looked up per call so a model change applies at once):
 //   ctx.agentDefaultModel.currentSelection() → { provider, model, reasoningEffort? }
 //   ctx.llm.prepareCall({ provider, model, reasoningEffort?, maxTokens }, signal) → { config, stream(options) }
 

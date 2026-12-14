@@ -6,15 +6,15 @@ const pkg = (dshGo) => ({ name: 'demo', version: '1.0.0', dshGo })
 
 const manifest = {
   v: 1,
-  title: { zh: 'Demo', en: 'Demo' },
+  title: { zh: '演示', en: 'Demo' },
   wants: ['clipboard'],
   contributes: {
     'composer.actions': [
-      { id: 'static', label: 'Static', effect: { type: 'insert', text: 'hi' } },
-      { id: 'dyn', label: 'Dynamic' },
+      { id: 'static', label: '静态', effect: { type: 'insert', text: 'hi' } },
+      { id: 'dyn', label: '动态' },
     ],
     'composer.strip': [{ id: 'line', panel: 'main' }],
-    panels: [{ id: 'main', title: 'Panel' }],
+    panels: [{ id: 'main', title: '面板' }],
   },
 }
 
@@ -24,9 +24,9 @@ test('newer places: tools, chat actions and turn notes run as the bridge does', 
       v: 1,
       wants: ['draft'],
       contributes: {
-        panels: [{ id: 'main', title: 'Panel', presentation: 'sheet', placement: ['plugin'] }],
-        'composer.tools': [{ id: 'open', label: 'Open', panel: 'main' }, { id: 'count', label: 'Number' }],
-        'session.actions': [{ id: 'export', label: 'Export' }],
+        panels: [{ id: 'main', title: '面板', presentation: 'sheet', placement: ['plugin'] }],
+        'composer.tools': [{ id: 'open', label: '打开', panel: 'main' }, { id: 'count', label: '数字' }],
+        'session.actions': [{ id: 'export', label: '导出' }],
         'turn.note': [{ id: 'cost' }],
       },
     }),
@@ -37,7 +37,7 @@ test('newer places: tools, chat actions and turn notes run as the bridge does', 
     ctx.dshGo.on('count', (scope) => ({ toast: scope.draft }))
     ctx.dshGo.on('export', (scope) => ({ toast: scope.sessionId }))
     ctx.dshGo.turnNote('cost', (scope, emit) => {
-      emit({ 1: { text: 'one two three four five six seven eight nine ten one two three four five six seven', tone: 'good' }, 2: { text: ' ' }, 3: 'junk' })
+      emit({ 1: { text: '一二三四五六七八九十一二三四五六七', tone: 'good' }, 2: { text: ' ' }, 3: 'junk' })
       return () => {}
     })
   })
@@ -47,18 +47,18 @@ test('newer places: tools, chat actions and turn notes run as the bridge does', 
   assert.equal(row.contributes.panels[0].presentation, 'sheet')
   assert.deepEqual(row.contributes.panels[0].placement, ['plugin'])
   assert.deepEqual(row.contributes['turn.note'], [{ id: 'cost', ready: true }])
-  const count = await host.invoke('count', { surface: 'composer.tools', context: { draft: 'Draft' } })
-  assert.equal(count.effects[0].text, 'Draft')
+  const count = await host.invoke('count', { surface: 'composer.tools', context: { draft: '草稿' } })
+  assert.equal(count.effects[0].text, '草稿')
   const exported = await host.invoke('export', { surface: 'session.actions', scope: { sessionId: 's1' } })
   assert.equal(exported.effects[0].text, 's1')
   const feed = host.subscribe('cost', { sessionId: 's1' })
-  assert.deepEqual(feed.data, { 1: { text: 'one two three four five six seven eight nine ten one two three four five six', tone: 'good' } })
+  assert.deepEqual(feed.data, { 1: { text: '一二三四五六七八九十一二三四五六', tone: 'good' } })
   feed.stop()
 })
 
 test('an app without a newer placement gets the panel where it can draw it', () => {
   const host = createTestHost({
-    pkg: pkg({ v: 1, contributes: { panels: [{ id: 'main', title: 'Panel', view: undefined, placement: ['plugin'] }] } }),
+    pkg: pkg({ v: 1, contributes: { panels: [{ id: 'main', title: '面板', view: undefined, placement: ['plugin'] }] } }),
     dir: '/nonexistent',
   })
   const row = host.contributions({ surfaces: ['panels'] })
@@ -104,10 +104,10 @@ test('a throwing handler is a 500 plugin-error and a violation', async () => {
 test('subscribe: strip values are cleaned like the bridge does', () => {
   const host = createTestHost({ pkg: pkg(manifest), dir: '/nonexistent' })
   host.ctx.inject(['dshGo'], (ctx) => ctx.dshGo.strip('line', (_s, emit) => {
-    emit({ text: 'one two three four five six seven eight nine ten one two three four five six seven eight nine ten one two three four five six', tone: 'loud', icon: 'BAD' })
+    emit({ text: '一二三四五六七八九十一二三四五六七八九十一二三四五六', tone: 'loud', icon: 'BAD' })
   }))
   const feed = host.subscribe('line')
-  assert.deepEqual(feed.data, { text: 'one two three four five six seven eight nine ten one two three four five six seven eight nine ten one two three four' })
+  assert.deepEqual(feed.data, { text: '一二三四五六七八九十一二三四五六七八九十一二三四' })
 })
 
 test('view: static object or function, with stats', async () => {
@@ -121,12 +121,12 @@ test('view: static object or function, with stats', async () => {
 test('deferred results: pending at once, done later, only the deferred whitelist', async () => {
   const host = createTestHost({ pkg: pkg(manifest), dir: '/nonexistent' })
   host.ctx.inject(['dshGo'], (ctx) => ctx.dshGo.on('dyn', (scope) => ({
-    pending: { label: 'Processing', timeoutMs: 999_999 },
+    pending: { label: '处理中', timeoutMs: 999_999 },
     result: async () => [{ insert: scope.clipboard }, { type: 'command', name: 'compact' }],
   })))
   const r = await host.invoke('dyn', { context: { clipboard: 'abc' } })
   assert.deepEqual(r.effects, [])
-  assert.deepEqual({ label: r.pending.label, timeoutMs: r.pending.timeoutMs }, { label: 'Processing', timeoutMs: 60000 }, 'timeout clamped to 60 s')
+  assert.deepEqual({ label: r.pending.label, timeoutMs: r.pending.timeoutMs }, { label: '处理中', timeoutMs: 60000 }, 'timeout clamped to 60 s')
   const settled = await r.settled
   assert.equal(settled.t, 'done')
   assert.deepEqual(settled.effects, [{ type: 'insert', text: 'abc' }])
@@ -157,14 +157,14 @@ test('strip and panel data functions get caps with the locale', () => {
 test('turn notes come out as the bridge cleans them', () => {
   const host = createTestHost({ pkg: pkg({ v: 1, contributes: { 'turn.note': [{ id: 'cost' }] } }), dir: '/nonexistent' })
   host.ctx.inject(['dshGo'], (ctx) => ctx.dshGo.turnNote('cost', (_s, emit) => {
-    emit({ 1: { text: '  One\u2028Two\u0085 Three ' } })
+    emit({ 1: { text: '  一\u2028二\u0085  三 ' } })
     return () => {}
   }))
-  assert.deepEqual(host.subscribe('cost', { sessionId: 's' }).data, { 1: { text: 'One two three' } })
+  assert.deepEqual(host.subscribe('cost', { sessionId: 's' }).data, { 1: { text: '一 二 三' } })
 })
 
 test('subscribe goes by what the manifest says an id is', () => {
-  const host = createTestHost({ pkg: pkg({ v: 1, contributes: { panels: [{ id: 'main', title: 'Panel' }] } }), dir: '/nonexistent' })
+  const host = createTestHost({ pkg: pkg({ v: 1, contributes: { panels: [{ id: 'main', title: '面板' }] } }), dir: '/nonexistent' })
   host.ctx.inject(['dshGo'], (ctx) => {
     ctx.dshGo.panel('main', { view: { type: 'text', text: 'x' }, data: (_s, emit) => { emit({ from: 'panel' }); return () => {} } })
     ctx.dshGo.turnNote('main', (_s, emit) => { emit({ 1: { text: 'note' } }); return () => {} })
@@ -196,7 +196,7 @@ test('an async data function: its late cleanup still runs, its failure is record
 })
 
 test('removing a registration ends its feeds, as the bridge does', () => {
-  const host = createTestHost({ pkg: pkg({ v: 1, contributes: { 'turn.note': [{ id: 'note' }], 'composer.strip': [{ id: 'line' }], panels: [{ id: 'main', title: 'Panel' }] } }), dir: '/nonexistent' })
+  const host = createTestHost({ pkg: pkg({ v: 1, contributes: { 'turn.note': [{ id: 'note' }], 'composer.strip': [{ id: 'line' }], panels: [{ id: 'main', title: '面板' }] } }), dir: '/nonexistent' })
   const cleaned = []
   const emits = {}
   const data = (id) => (_s, emit) => {

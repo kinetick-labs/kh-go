@@ -2,7 +2,7 @@
   "name": "dsh-go-example-overlay",
   "version": "0.1.0",
   "private": true,
-  "description": "KH Go web seam example: a draggable overlay and three single-package page entries.",
+  "description": "DSH web seam example: a draggable overlay and three single-package page entries.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -24,7 +24,7 @@
   "engines": {
     "dsh": ">=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"
   },
-  "author": "KH Go-TUI (ccch1mneyyy)",
+  "author": "DSH-TUI (ccch1mneyyy)",
   "license": "MIT",
   "dsh": {
     "bundle": {

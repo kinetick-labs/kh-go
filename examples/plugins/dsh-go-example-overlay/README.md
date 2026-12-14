@@ -2,7 +2,7 @@
 
 [Chinese](README.md)
 
-A web-only KH Go plugin: one draggable, tap-to-count button and three common long-tail slots. It declares no native `dshGo` contributions, adds no native `pets` / `bubbles` / `actions` protocol and cannot float across apps.
+A web-only DSH plugin: one draggable, tap-to-count button and three common long-tail slots. It declares no native `dshGo` contributions, adds no native `pets` / `bubbles` / `actions` protocol and cannot float across apps.
 
 ## Package contract
 

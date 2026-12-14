@@ -1,7 +1,7 @@
 {
  "ok-weather-card": {
   "fatal": false,
-  "title": "Hangzhou · Next 3 days",
+  "title": "杭州 · 未来 3 天",
   "issues": []
  },
  "root-not-object": {
@@ -10,7 +10,7 @@
   "issues": [
    {
     "path": "view",
-    "message": "Expected a component object",
+    "message": "应该是一个组件对象",
     "kind": "fatal"
    }
   ]
@@ -21,7 +21,7 @@
   "issues": [
    {
     "path": "view.type",
-    "message": "Unknown component \"gauge\"; available: stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image",
+    "message": "未知组件 \"gauge\"；可用：stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image",
     "kind": "fatal"
    }
   ]
@@ -32,7 +32,7 @@
   "issues": [
    {
     "path": "view.type",
-    "message": "Missing type; available: stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image",
+    "message": "缺少 type；可用：stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image",
     "kind": "fatal"
    }
   ]
@@ -43,7 +43,7 @@
   "issues": [
    {
     "path": "view.children[0].type",
-    "message": "Unknown component \"gauge\"; available: stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image",
+    "message": "未知组件 \"gauge\"；可用：stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image",
     "kind": "fatal"
    }
   ]
@@ -54,7 +54,7 @@
   "issues": [
    {
     "path": "view.children[0].type",
-    "message": "Unknown component \"gauge\"; available: stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image",
+    "message": "未知组件 \"gauge\"；可用：stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image",
     "kind": "broken"
    }
   ]
@@ -65,7 +65,7 @@
   "issues": [
    {
     "path": "view",
-    "message": "View is 2463 bytes, exceeding the 2048-byte limit",
+    "message": "视图有 2463 字节，超过上限 2048 字节",
     "kind": "fatal"
    }
   ]
@@ -76,7 +76,7 @@
   "issues": [
    {
     "path": "view.children[0].children[0].children[0]",
-    "message": "Level 4 exceeds the 3-level limit",
+    "message": "第 4 层，超过上限 3 层",
     "kind": "broken"
    }
   ]
@@ -87,7 +87,7 @@
   "issues": [
    {
     "path": "view.children",
-    "message": "Exceeds 4 items; the last 2 were truncated",
+    "message": "超过 4 项，后 2 项已截断",
     "kind": "note"
    }
   ]
@@ -98,22 +98,22 @@
   "issues": [
    {
     "path": "view.children[0].value",
-    "message": "Expected a string or number",
+    "message": "应该是字符串或数字",
     "kind": "broken"
    },
    {
     "path": "view.children[1].label",
-    "message": "Expected a string",
+    "message": "应该是字符串",
     "kind": "broken"
    },
    {
     "path": "view.children[2].tone",
-    "message": "Unknown tone \"red\", ignored; available: good, warn, bad, info, muted",
+    "message": "未知 tone \"red\"，已忽略；可用：good, warn, bad, info, muted",
     "kind": "note"
    },
    {
     "path": "view.children[3].tone",
-    "message": "Unknown tone \"muted\", ignored; available: good, warn, bad, info, muted",
+    "message": "未知 tone \"muted\"，已忽略；可用：good, warn, bad, info, muted",
     "kind": "note"
    }
   ]
@@ -124,7 +124,7 @@
   "issues": [
    {
     "path": "view.text",
-    "message": "203 characters, exceeding the 200 limit",
+    "message": "203 个字符，超过上限 200",
     "kind": "note"
    }
   ]
@@ -135,32 +135,32 @@
   "issues": [
    {
     "path": "view.children[0].kind",
-    "message": "Unknown chart \"radar\"; drawing as a bar chart; available: bar, hbar, line, donut",
+    "message": "未知图表 \"radar\"，按柱状图画；可用：bar, hbar, line, donut",
     "kind": "note"
    },
    {
     "path": "view.children[0].series[0].values",
-    "message": "1 value is not a finite number; left blank",
+    "message": "1 个值不是有限的数，已留空",
     "kind": "note"
    },
    {
     "path": "view.children[0].series[1].values",
-    "message": "Expected an array of numbers; this series was skipped",
+    "message": "应该是数字数组，这组已跳过",
     "kind": "note"
    },
    {
     "path": "view.children[0].series[2].values",
-    "message": "2 values for 3 categories; extras truncated, missing left blank",
+    "message": "2 个值对 3 个类别，多的截掉、缺的留空",
     "kind": "note"
    },
    {
     "path": "view.children[1].series",
-    "message": "Donut charts draw only one series; the other 1 series was ignored",
+    "message": "环形图只画一组数据，其余 1 组已忽略",
     "kind": "note"
    },
    {
     "path": "view.children[3].categories",
-    "message": "Expected a non-empty array of labels",
+    "message": "应该是非空的标签数组",
     "kind": "broken"
    }
   ]
@@ -171,42 +171,42 @@
   "issues": [
    {
     "path": "view.children[3].tone",
-    "message": "Unknown tone {...}, ignored; available: good, warn, bad, info, muted",
+    "message": "未知 tone {…}，已忽略；可用：good, warn, bad, info, muted",
     "kind": "note"
    },
    {
     "path": "view.children[4].items[0].rows[1]",
-    "message": "Expected [name, value]; skipped",
+    "message": "应该是 [名称, 值]，已跳过",
     "kind": "note"
    },
    {
     "path": "view.children[4].items[1]",
-    "message": "Expected {title, badge?, rows}; skipped",
+    "message": "应该是 {title, badge?, rows}，已跳过",
     "kind": "note"
    },
    {
     "path": "view.children[4].items[2].title",
-    "message": "Expected a non-empty string; this item was skipped",
+    "message": "应该是非空字符串，这项已跳过",
     "kind": "note"
    },
    {
     "path": "view.children[5].items[2].label",
-    "message": "Expected a string; this step was skipped",
+    "message": "应该是字符串，这步已跳过",
     "kind": "note"
    },
    {
     "path": "view.children[5].items[3].status",
-    "message": "Unknown status \"weird\"; drawing as todo; available: done, current, todo, failed",
+    "message": "未知状态 \"weird\"，按 todo 画；可用：done, current, todo, failed",
     "kind": "note"
    },
    {
     "path": "view.children[5].items[4]",
-    "message": "Expected {label, status, detail?}; skipped",
+    "message": "应该是 {label, status, detail?}，已跳过",
     "kind": "note"
    },
    {
     "path": "view.children[6].tone",
-    "message": "Unknown tone \"purple\"; drawing as info; available: info, good, warn, bad",
+    "message": "未知 tone \"purple\"，按 info 画；可用：info, good, warn, bad",
     "kind": "note"
    }
   ]
@@ -217,22 +217,22 @@
   "issues": [
    {
     "path": "view.children[0].options[1].label",
-    "message": "Duplicate label \"A\"; skipped",
+    "message": "重复的 label \"A\"，已跳过",
     "kind": "note"
    },
    {
     "path": "view.children[0].options[3].label",
-    "message": "Expected a non-empty string; this item was skipped",
+    "message": "应该是非空字符串，这项已跳过",
     "kind": "note"
    },
    {
     "path": "view.children[1].id",
-    "message": "Action id \"bad id\" is invalid; this element is not clickable",
+    "message": "动作 id \"bad id\" 不合规，这个元素不可点",
     "kind": "note"
    },
    {
     "path": "view.children[3].id",
-    "message": "action id null is invalid; this element is not clickable",
+    "message": "动作 id null 不合规，这个元素不可点",
     "kind": "note"
    }
   ]
@@ -243,47 +243,47 @@
   "issues": [
    {
     "path": "view.children[0].items[0].icon",
-    "message": "unknown icon \"loudspeaker\"; drawing default icon",
+    "message": "未知图标 \"loudspeaker\"，画默认图标",
     "kind": "note"
    },
    {
     "path": "view.children[0].items[0].tone",
-    "message": "unknown tone \"loud\", ignored; available: good, warn, bad, info, muted",
+    "message": "未知 tone \"loud\"，已忽略；可用：good, warn, bad, info, muted",
     "kind": "note"
    },
    {
     "path": "view.children[0].items[1].title",
-    "message": "must be a non-empty string; this item was skipped",
+    "message": "应该是非空字符串，这项已跳过",
     "kind": "note"
    },
    {
     "path": "view.children[0].items[2]",
-    "message": "expected {title, subtitle?, trailing?, icon?, tone?, action?}; this item was skipped",
+    "message": "应该是 {title, subtitle?, trailing?, icon?, tone?, action?}，这项已跳过",
     "kind": "note"
    },
    {
     "path": "view.children[0].items[3].action.args",
-    "message": "action must be an id string or {id, args?}; ignored",
+    "message": "动作应该是 id 字符串或 {id, args?}，已忽略",
     "kind": "note"
    },
    {
     "path": "view.children[0].items[4].action",
-    "message": "action must be an id string or {id, args?}; ignored",
+    "message": "动作应该是 id 字符串或 {id, args?}，已忽略",
     "kind": "note"
    },
    {
     "path": "view.children[1].items[2]",
-    "message": "expected [label, value] | {label, value, tone?}; this item was skipped",
+    "message": "应该是 [label, value] | {label, value, tone?}，这项已跳过",
     "kind": "note"
    },
    {
     "path": "view.children[1].items[3]",
-    "message": "expected [label, value] | {label, value, tone?}; this item was skipped",
+    "message": "应该是 [label, value] | {label, value, tone?}，这项已跳过",
     "kind": "note"
    },
    {
     "path": "view.children[3].items",
-    "message": "must be an array; each item is {title, subtitle?, trailing?, icon?, tone?, action?}",
+    "message": "应该是数组，每项是 {title, subtitle?, trailing?, icon?, tone?, action?}",
     "kind": "broken"
    }
   ]
@@ -294,37 +294,37 @@
   "issues": [
    {
     "path": "view.children[0].max",
-    "message": "max must be a number greater than 0; using 100",
+    "message": "max 应该是大于 0 的数，按 100 算",
     "kind": "note"
    },
    {
     "path": "view.children[0].tone",
-    "message": "unknown tone \"muted\", ignored; available: good, warn, bad, info, muted",
+    "message": "未知 tone \"muted\"，已忽略；可用：good, warn, bad, info, muted",
     "kind": "note"
    },
    {
     "path": "view.children[1].value",
-    "message": "must be a finite number",
+    "message": "应该是有限的数",
     "kind": "broken"
    },
    {
     "path": "view.children[2].value",
-    "message": "must be a finite number",
+    "message": "应该是有限的数",
     "kind": "note"
    },
    {
     "path": "view.children[3].columns",
-    "message": "9 columns, exceeding the limit of 8",
+    "message": "9 列，超过上限 8",
     "kind": "note"
    },
    {
     "path": "view.children[3].rows[1]",
-    "message": "expected [cell,...]; this item was skipped",
+    "message": "应该是 [cell, …]，这项已跳过",
     "kind": "note"
    },
    {
     "path": "view.children[4].columns",
-    "message": "must be an array; each item is label | {label, align?}",
+    "message": "应该是数组，每项是 label | {label, align?}",
     "kind": "broken"
    }
   ]
@@ -335,52 +335,52 @@
   "issues": [
    {
     "path": "view.children[1].items[0].style",
-    "message": "a view can have only one primary button; rendering this as a normal button",
+    "message": "一张视图只能有一个主按钮，这个按普通按钮画",
     "kind": "note"
    },
    {
     "path": "view.children[1].items[0].icon",
-    "message": "unknown icon \"nope\"; drawing default icon",
+    "message": "未知图标 \"nope\"，画默认图标",
     "kind": "note"
    },
    {
     "path": "view.children[1].items[1].action",
-    "message": "action must be an id string or {id, args?}; ignored",
+    "message": "动作应该是 id 字符串或 {id, args?}，已忽略",
     "kind": "note"
    },
    {
     "path": "view.children[1].items[2].action.args",
-    "message": "action must be an id string or {id, args?}; ignored",
+    "message": "动作应该是 id 字符串或 {id, args?}，已忽略",
     "kind": "note"
    },
    {
     "path": "view.children[1].items[3].label",
-    "message": "must be a non-empty string; this item was skipped",
+    "message": "应该是非空字符串，这项已跳过",
     "kind": "note"
    },
    {
     "path": "view.children[2].src",
-    "message": "images only accept plugin assets asset:<path> (png, jpg, webp, gif) or data:image/...",
+    "message": "图片只收插件资源 asset:<路径>（png、jpg、webp、gif）或 data:image/…",
     "kind": "note"
    },
    {
     "path": "view.children[2].aspect",
-    "message": "aspect must be a number between 0.25 and 4; ignored",
+    "message": "aspect 应该是 0.25 到 4 之间的数，已忽略",
     "kind": "note"
    },
    {
     "path": "view.children[4].src",
-    "message": "images only accept plugin assets asset:<path> (png, jpg, webp, gif) or data:image/...",
+    "message": "图片只收插件资源 asset:<路径>（png、jpg、webp、gif）或 data:image/…",
     "kind": "note"
    },
    {
     "path": "view.children[5].src",
-    "message": "images only accept plugin assets asset:<path> (png, jpg, webp, gif) or data:image/...",
+    "message": "图片只收插件资源 asset:<路径>（png、jpg、webp、gif）或 data:image/…",
     "kind": "note"
    },
    {
     "path": "view.children[6].src",
-    "message": "image could not be decoded (only PNG, JPEG, WebP, GIF accepted)",
+    "message": "图片无法解码（只收 PNG、JPEG、WebP、GIF）",
     "kind": "note"
    }
   ]
@@ -391,12 +391,12 @@
   "issues": [
    {
     "path": "view.children[5].type",
-    "message": "missing type; available: stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image",
+    "message": "缺少 type；可用：stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image",
     "kind": "broken"
    },
    {
     "path": "view.children[6].text",
-    "message": "must be a string",
+    "message": "应该是字符串",
     "kind": "broken"
    }
   ]
@@ -412,7 +412,7 @@
   "issues": [
    {
     "path": "view.children[2].children",
-    "message": "more than 40 components; the last 4 items were truncated",
+    "message": "超过 40 个组件，后 4 项已截断",
     "kind": "note"
    }
   ]
@@ -423,17 +423,17 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 corrected to #698FDF, contrast at least 4.5:1",
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1",
     "kind": "note"
    },
    {
     "path": "view.style.padding",
-    "message": "invalid style; supported values: S / M / L",
+    "message": "样式无效，支持 S / M / L",
     "kind": "note"
    },
    {
     "path": "view.style.gap",
-    "message": "invalid style; supported values: S / M / L",
+    "message": "样式无效，支持 S / M / L",
     "kind": "note"
    }
   ]
@@ -444,17 +444,17 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 corrected to #698FDF, contrast at least 4.5:1",
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1",
     "kind": "note"
    },
    {
     "path": "view.style.padding",
-    "message": "invalid style; supported values: S / M / L",
+    "message": "样式无效，支持 S / M / L",
     "kind": "note"
    },
    {
     "path": "view.style.gap",
-    "message": "invalid style; supported values: S / M / L",
+    "message": "样式无效，支持 S / M / L",
     "kind": "note"
    }
   ]
@@ -465,17 +465,17 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 corrected to #698FDF, contrast at least 4.5:1",
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1",
     "kind": "note"
    },
    {
     "path": "view.style.padding",
-    "message": "invalid style; supported values are S / M / L",
+    "message": "样式无效，支持 S / M / L",
     "kind": "note"
    },
    {
     "path": "view.style.gap",
-    "message": "invalid style; supported values are S / M / L",
+    "message": "样式无效，支持 S / M / L",
     "kind": "note"
    }
   ]
@@ -486,17 +486,17 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 corrected to #698FDF, contrast at least 4.5:1",
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1",
     "kind": "note"
    },
    {
     "path": "view.style.padding",
-    "message": "invalid style; supported values are S / M / L",
+    "message": "样式无效，支持 S / M / L",
     "kind": "note"
    },
    {
     "path": "view.style.gap",
-    "message": "invalid style; supported values are S / M / L",
+    "message": "样式无效，支持 S / M / L",
     "kind": "note"
    }
   ]

@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { fetchForecast } from '../lib/open-meteo.js'
 import { forecastText, forecastView } from '../lib/view.js'
 
-const GEO = { results: [{ name: 'Hangzhou', admin1: 'Zhejiang', country: 'China', latitude: 30.29, longitude: 120.16 }] }
+const GEO = { results: [{ name: '杭州', admin1: '浙江', country: '中国', latitude: 30.29, longitude: 120.16 }] }
 const DAILY = {
   daily: {
     time: ['2026-10-25', '2026-10-26', '2026-10-27', '2026-10-28', '2026-10-29', '2026-10-30', '2026-10-31'],
@@ -32,23 +32,23 @@ function fakeFetch(calls = []) {
 const isLosslessJson = (v) => JSON.stringify(JSON.parse(JSON.stringify(v))) === JSON.stringify(v)
 
 test('three days: one metric per day, credit line', async () => {
-  const forecast = await fetchForecast({ city: 'Hangzhou', days: 3 }, { fetch: fakeFetch() })
+  const forecast = await fetchForecast({ city: '杭州', days: 3 }, { fetch: fakeFetch() })
   const view = forecastView(forecast)
   assert.equal(view.type, 'stack')
-  assert.equal(view.title, 'Hangzhou · Next 3 days')
+  assert.equal(view.title, '杭州 · 未来 3 天')
   const [row, credit] = view.children
-  assert.deepEqual(row.children.map((m) => m.label), ['Today', 'Tomorrow', 'Tuesday'])
+  assert.deepEqual(row.children.map((m) => m.label), ['今天', '明天', '周二'])
   assert.equal(row.children[0].value, '23° / 15°')
-  assert.equal(row.children[0].caption, 'Cloudy · Precipitation 10%')
+  assert.equal(row.children[0].caption, '多云 · 降水 10%')
   assert.equal(row.children[0].tone, undefined)
   assert.equal(row.children[2].tone, 'warn', 'thunderstorm is flagged')
-  assert.deepEqual(credit, { type: 'text', text: 'Data: Open-Meteo', tone: 'muted' })
+  assert.deepEqual(credit, { type: 'text', text: '数据：Open-Meteo', tone: 'muted' })
 })
 
 test('a week: two metrics and a temperature line', async () => {
-  const forecast = await fetchForecast({ city: 'Hangzhou', days: 7, language: 'en' }, { fetch: fakeFetch() })
+  const forecast = await fetchForecast({ city: '杭州', days: 7, language: 'en' }, { fetch: fakeFetch() })
   const view = forecastView(forecast)
-  assert.equal(view.title, 'Hangzhou · Next 7 days')
+  assert.equal(view.title, '杭州 · Next 7 days')
   const [row, chart] = view.children
   assert.equal(row.children.length, 2)
   assert.equal(chart.kind, 'line')
@@ -63,7 +63,7 @@ test('days are clamped to 1–7 and missing values stay null', async () => {
   assert.equal(forecast.days.length, 7)
   assert.match(calls[1], /forecast_days=7/)
   const gap = forecastView({ city: 'x', region: '', language: 'zh', days: [{ date: '2026-10-25', high: null, low: null, rain: null, code: null }] })
-  assert.equal(gap.title, 'x · today')
+  assert.equal(gap.title, 'x · 今天')
   assert.equal(gap.children[0].children[0].value, '— / —')
   assert.ok(isLosslessJson(gap))
 })
@@ -80,10 +80,10 @@ test('unknown city and HTTP errors reach the model as plain errors', async () =>
 })
 
 test('model text is one line per day', async () => {
-  const forecast = await fetchForecast({ city: 'Hangzhou', days: 2 }, { fetch: fakeFetch() })
+  const forecast = await fetchForecast({ city: '杭州', days: 2 }, { fetch: fakeFetch() })
   assert.equal(
     forecastText(forecast),
-    'Forecast for Hangzhou, Zhejiang (source: Open-Meteo):\n' +
+    'Forecast for 杭州, 浙江 (source: Open-Meteo):\n' +
       '2026-10-25: Partly cloudy, high 23°C, low 15°C, 10% chance of rain\n' +
       '2026-10-26: Light rain, high 20°C, low 15°C, 65% chance of rain',
   )
@@ -95,7 +95,7 @@ test(`tool definition (${realDshTools ? 'real dsh-tools' : 'stub'}): card in pre
   const saved = globalThis.fetch
   globalThis.fetch = fakeFetch()
   try {
-    const args = { city: 'Hangzhou', days: 7 }
+    const args = { city: '杭州', days: 7 }
     const value = await tool.execute(args, { signal: new AbortController().signal })
     if (realDshTools) {
       const { validateJsonSchemaValue } = await import(realDshTools)
@@ -119,10 +119,10 @@ test('a broken view never fails the tool call', async () => {
 })
 
 test('selected execution host keeps public weather requests available', {
-  skip: !realDshTools && 'Set DSH_TOOLS_DIR to a KH Go install with the execution-host pipeline',
+  skip: !realDshTools && 'Set DSH_TOOLS_DIR to a DSH install with the execution-host pipeline',
 }, async (t) => {
   const { ToolsService, HostUnsupportedError } = await import(realDshTools)
-  if (!HostUnsupportedError) return t.skip('This KH Go version has no execution-host tool contract')
+  if (!HostUnsupportedError) return t.skip('This DSH version has no execution-host tool contract')
   const require = createRequire(realDshTools)
   const load = (name) => import(pathToFileURL(require.resolve(name)).href)
   const { ToolExecutionPipeline, executeToolBatch, NativeToolRegistry } = await load('@deepseek-ai/dsh-tools/pipeline')
@@ -147,16 +147,16 @@ test('selected execution host keeps public weather requests available', {
   globalThis.fetch = fakeFetch(calls)
   try {
     const batch = await executeToolBatch({
-      calls: [{ id: 'weather-call', name: 'weather_forecast', arguments: JSON.stringify({ city: 'Hangzhou', days: 3 }) }],
+      calls: [{ id: 'weather-call', name: 'weather_forecast', arguments: JSON.stringify({ city: '杭州', days: 3 }) }],
       signal: new AbortController().signal,
     }, pipeline)
     const { result } = batch.results[0]
     assert.equal(result.isError, false, JSON.stringify({ result, requests: calls.length }))
     assert.equal(calls.length, 2)
-    assert.equal(result.value.city, 'Hangzhou')
+    assert.equal(result.value.city, '杭州')
     assert.equal(result.value.days.length, 3)
-    assert.match(result.content[0].text, /Forecast for Hangzhou/)
-    assert.equal(result.meta['dsh-go/view'].title, 'Hangzhou · Next 3 days')
+    assert.match(result.content[0].text, /Forecast for 杭州/)
+    assert.equal(result.meta['dsh-go/view'].title, '杭州 · 未来 3 天')
   } finally {
     globalThis.fetch = saved
   }

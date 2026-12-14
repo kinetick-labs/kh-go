@@ -18,7 +18,7 @@ test('views: discriminated components, unevaluated properties, bindings', () => 
 })
 
 test('manifest, invoke, stream, contributions defs resolve across files', () => {
-  ok({ v: 1, contributes: { 'composer.actions': [{ id: 'a', label: { zh: 'A' }, effect: { type: 'insert', text: 'x' } }] } }, 'manifest.schema.json')
+  ok({ v: 1, contributes: { 'composer.actions': [{ id: 'a', label: { zh: '甲' }, effect: { type: 'insert', text: 'x' } }] } }, 'manifest.schema.json')
   bad({ v: 1, contributes: { 'composer.actions': [{ id: 'a', label: 'x', effect: { type: 'refresh' } }] } }, 'manifest.schema.json')
   ok({ v: 1, pkg: 'a', id: 'b', surface: 'composer.actions', context: { clipboard: 'x' } }, 'invoke.schema.json')
   ok({ v: 1, effects: [{ type: 'copy', text: 'x' }] }, 'invoke.schema.json', '/$defs/response')
@@ -29,8 +29,8 @@ test('manifest, invoke, stream, contributions defs resolve across files', () => 
 
 test('string length counts code points', () => {
   // toast text ≤ 40 characters: 40 CJK characters are 40, not 120 bytes.
-  ok({ v: 1, effects: [{ type: 'toast', text: 'character'.repeat(40) }] }, 'invoke.schema.json', '/$defs/response')
-  bad({ v: 1, effects: [{ type: 'toast', text: 'character'.repeat(41) }] }, 'invoke.schema.json', '/$defs/response')
+  ok({ v: 1, effects: [{ type: 'toast', text: '字'.repeat(40) }] }, 'invoke.schema.json', '/$defs/response')
+  bad({ v: 1, effects: [{ type: 'toast', text: '字'.repeat(41) }] }, 'invoke.schema.json', '/$defs/response')
 })
 
 test('v1.2 schemas validate new envelopes but keep static and deferred closed', () => {
@@ -42,7 +42,7 @@ test('v1.2 schemas validate new envelopes but keep static and deferred closed', 
   bad(play, 'invoke.schema.json', '/$defs/staticEffect')
   bad(play, 'invoke.schema.json', '/$defs/deferredEffect')
   ok({ t: 'cap.event', lease: 'opaque', seq: 1, event: 'voice.speechStart' }, 'stream.schema.json', '/$defs/up')
-  ok({ t: 'micro.data', sub: 'one', rev: '0123456789abcdef.1', data: { text: 'Hello', progress: null } }, 'stream.schema.json', '/$defs/down')
+  ok({ t: 'micro.data', sub: 'one', rev: '0123456789abcdef.1', data: { text: '你好', progress: null } }, 'stream.schema.json', '/$defs/down')
   bad({ text: 'a', effects: [] }, 'stream.schema.json', '/$defs/microData')
   bad({ progress: -1 }, 'stream.schema.json', '/$defs/microData')
 })

@@ -2,20 +2,20 @@
 
 English | [Chinese](README.md)
 
-A KH Go plugin example: it registers a `weather_forecast` tool. The model reads plain text; the dsh-go app shows a native weather card.
+A DSH plugin example: it registers a `weather_forecast` tool. The model reads plain text; the dsh-go app shows a native weather card.
 
 | Days | Card |
 |---|---|
 | 1–3 | One number block per day: high / low, conditions, chance of rain; thunderstorms, heavy rain and rain ≥ 70 % use the warning tone |
 | 4–7 | Today and tomorrow as number blocks, plus a temperature line |
 
-The card travels in `presentationMeta`: no bridge, no manifest. It shows on on-device, SSH and relay hosts alike and stays in the conversation history. The KH Go web UI keeps showing its generic tool card.
+The card travels in `presentationMeta`: no bridge, no manifest. It shows on on-device, SSH and relay hosts alike and stays in the conversation history. The DSH web UI keeps showing its generic tool card.
 
 Weather data: [Open-Meteo](https://open-meteo.com) (free, no key, CC BY 4.0); the card credits it.
 
 ## Install
 
-Requires KH Go 0.2.1-rc.2 or later (`engines.dsh`). Put the folder on the host, then:
+Requires DSH 0.2.1-rc.2 or later (`engines.dsh`). Put the folder on the host, then:
 
 ```sh
 dsh plugin --profile web add /absolute/path/to/dsh-go-example-weather
@@ -25,7 +25,7 @@ dsh plugin --profile web add /absolute/path/to/dsh-go-example-weather
 |---|---|
 | On-device engine | Inside the on-device environment (e.g. `/root/.dsh/dsh-go/plugins/`, kept when the engine is reset); run the command in the app's Terminal |
 | SSH / relay host | Any directory on the host; run it in the host's shell, with the profile that host uses |
-| Dev machine | Same; restart KH Go after code changes |
+| Dev machine | Same; restart DSH after code changes |
 
 Then ask "What's the weather in Hangzhou for the next three days?". Uninstall: `dsh plugin --profile web remove dsh-go-example-weather`.
 
@@ -37,7 +37,7 @@ Then ask "What's the weather in Hangzhou for the next three days?". Uninstall: `
 | `lib/view.js` | Pure functions: forecast → card view, forecast → text for the model |
 | `lib/open-meteo.js` | City name → coordinates → daily forecast |
 | `cordis.patch.yml` | Bundle patch with a single `insert`, mounted on install |
-| `test/` | `npm test` (Node's test runner; uses the real `defineTool` when a KH Go install is found) |
+| `test/` | `npm test` (Node's test runner; uses the real `defineTool` when a DSH install is found) |
 
 ## The lines that matter
 
@@ -60,4 +60,4 @@ npm run check        # the sdk/plugin-kit checker in this repo
 
 ## License
 
-MIT © KH Go-TUI (ccch1mneyyy)
+MIT © DSH-TUI (ccch1mneyyy)

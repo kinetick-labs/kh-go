@@ -45,7 +45,7 @@ async function fixture(t, reasoningEffort) {
   apply(host.ctx)
   t.after(() => host.dispose())
   const translate = async () => {
-    const result = await host.invoke('translate', { context: { clipboard: 'The weather is nice today' } })
+    const result = await host.invoke('translate', { context: { clipboard: '今天天气不错' } })
     assert.equal(result.pending.timeoutMs, 60000)
     assert.deepEqual(await result.settled, {
       t: 'done', effects: [{ type: 'insert', text: 'The weather is nice today.' }],

@@ -5,9 +5,9 @@ import { cacheHitRate, compact, lastDays, percent, totalTokens } from './tally.j
 
 const WORDS = {
   zh: {
-    session: '"This conversation"', today: '"Today"', hit: '"Cache hits"', week: '"Last 7 days · tokens"', models: '"Today’s models"',
-    input: '"Input"', cached: '"Cache read"', cacheWrite: '"Cache write"', output: '"Output"', reasoning: '"of which reasoning"', calls: '"Model calls"',
-    copy: '"Copy stats"', copied: '"Copied"', strip: (s, t) => (s === null ? `今日 ${t}` : `本对话 ${s} · 今日 ${t}`),
+    session: '本对话', today: '今日', hit: '缓存命中', week: '近 7 天 · tokens', models: '今日模型',
+    input: '输入', cached: '缓存读取', cacheWrite: '缓存写入', output: '输出', reasoning: '其中推理', calls: '模型调用',
+    copy: '复制统计', copied: '已复制', strip: (s, t) => (s === null ? `今日 ${t}` : `本对话 ${s} · 今日 ${t}`),
   },
   en: {
     session: 'This chat', today: 'Today', hit: 'Cache hits', week: 'Last 7 days · tokens', models: 'Models today',

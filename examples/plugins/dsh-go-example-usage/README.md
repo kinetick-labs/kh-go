@@ -17,7 +17,7 @@ Everything comes from the engine's own session events (`usage` on each `assistan
 
 ## Install
 
-Shows on hosts with the dsh-go bridge (the on-device engine ships it). Requires KH Go 0.2.1-rc.2 or later.
+Shows on hosts with the dsh-go bridge (the on-device engine ships it). Requires DSH 0.2.1-rc.2 or later.
 
 ```sh
 dsh plugin --profile web add /absolute/path/to/dsh-go-example-usage
@@ -50,4 +50,4 @@ npm run check -- --load        # manifest + loads the host half and checks the v
 
 ## License
 
-MIT © KH Go-TUI (ccch1mneyyy)
+MIT © DSH-TUI (ccch1mneyyy)

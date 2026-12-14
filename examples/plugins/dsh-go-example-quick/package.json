@@ -2,8 +2,8 @@
   "name": "dsh-go-example-quick",
   "version": "0.1.0",
   "private": true,
-  "description": "KH Go plugin example for the dsh-go app: composer capsules (static and invoked) and reply menu items.",
-  "author": "KH Go-TUI (ccch1mneyyy)",
+  "description": "DSH plugin example for the dsh-go app: composer capsules (static and invoked) and reply menu items.",
+  "author": "DSH-TUI (ccch1mneyyy)",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
@@ -30,55 +30,22 @@
   },
   "dshGo": {
     "v": 1,
-    "title": {
-      "zh": "Quick",
-      "en": "Quick"
-    },
+    "title": { "zh": "快捷", "en": "Quick" },
     "icon": "bolt",
-    "wants": [
-      "clipboard",
-      "message"
-    ],
+    "wants": ["clipboard", "message"],
     "contributes": {
       "composer.actions": [
         {
           "id": "summarize",
-          "label": {
-            "zh": "Summarize",
-            "en": "Summarize"
-          },
+          "label": { "zh": "总结", "en": "Summarize" },
           "icon": "summary",
-          "effect": {
-            "type": "insert",
-            "text": "Summarize the conversation above and list three key points."
-          }
+          "effect": { "type": "insert", "text": "总结上面的对话，列三条要点。" }
         },
-        {
-          "id": "translate",
-          "label": {
-            "zh": "Translate to English",
-            "en": "To English"
-          },
-          "icon": "translate"
-        }
+        { "id": "translate", "label": { "zh": "译成英文", "en": "To English" }, "icon": "translate" }
       ],
       "message.actions": [
-        {
-          "id": "copy-md",
-          "label": {
-            "zh": "Copy as Markdown",
-            "en": "Copy as MD"
-          },
-          "icon": "document"
-        },
-        {
-          "id": "save-note",
-          "label": {
-            "zh": "Save to notes",
-            "en": "Save note"
-          },
-          "icon": "note"
-        }
+        { "id": "copy-md", "label": { "zh": "复制为 Markdown", "en": "Copy as MD" }, "icon": "document" },
+        { "id": "save-note", "label": { "zh": "存进笔记", "en": "Save note" }, "icon": "note" }
       ]
     }
   },

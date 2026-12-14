@@ -8,15 +8,15 @@ const english = locale => typeof locale === 'string' && locale.toLowerCase().sta
 export function fileView(scope, caps) {
   const en = english(caps?.locale)
   if (!caps?.features?.includes('files')) return {
-    type: 'text', text: en ? 'File selection is unavailable on this connection' : '"The current connection does not support file selection"', tone: 'muted',
+    type: 'text', text: en ? 'File selection is unavailable on this connection' : '当前连接不支持文件选择', tone: 'muted',
   }
   return { type: 'stack', children: [
-    { type: 'text', text: en ? 'Choose files to calculate their SHA-256' : '"Select a file to compute the SHA-256 of its contents"' },
+    { type: 'text', text: en ? 'Choose files to calculate their SHA-256' : '选择文件，计算内容的 SHA-256' },
     { type: 'actions', items: [
-      { label: en ? 'Files' : '"File"', icon: 'document', action: 'chooseFiles' },
-      { label: en ? 'Images' : '"Image"', icon: 'image', action: 'chooseImages' },
+      { label: en ? 'Files' : '文件', icon: 'document', action: 'chooseFiles' },
+      { label: en ? 'Images' : '图片', icon: 'image', action: 'chooseImages' },
     ] },
-    { type: 'metric', label: en ? 'Files read' : '"File read"', value: { $: 'data.count' } },
+    { type: 'metric', label: en ? 'Files read' : '已读文件', value: { $: 'data.count' } },
     { type: 'list', items: { $: 'data.files' } },
   ] }
 }
@@ -32,7 +32,7 @@ export function apply(ctx) {
         selected: (scope, event) => {
           const selection = event.value
           if (selection.status === 'cancelled') return
-          if (selection.status === 'error') return { toast: english(event.locale) ? 'Files could not be read' : '"Failed to read file"' }
+          if (selection.status === 'error') return { toast: english(event.locale) ? 'Files could not be read' : '未能读取文件' }
           const files = selection.files.map(file => {
             // The service returns a copy. Retaining only the handle would be wrong:
             // it is revoked as soon as this callback settles.

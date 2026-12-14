@@ -27,13 +27,13 @@ test('a template tool opens its panel without host code', () => {
 })
 
 test('count reads the draft', async () => {
-  const r = await host().invoke('count', { scope: { sessionId: 's' }, context: { draft: 'Hello' } })
-  assert.equal(r.effects[0].text, 'There are 2 characters in the input box')
+  const r = await host().invoke('count', { scope: { sessionId: 's' }, context: { draft: '你好' } })
+  assert.equal(r.effects[0].text, '输入框里有 2 个字')
 })
 
 test('turn notes cover a conversation', () => {
   const feed = host().subscribe('turn', { sessionId: 's' })
-  assert.equal(feed.data['3'].text, 'Round 3')
+  assert.equal(feed.data['3'].text, '第 3 轮')
   feed.stop()
 })
 

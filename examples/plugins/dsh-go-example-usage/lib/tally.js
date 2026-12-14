@@ -1,4 +1,4 @@
-// Token tallies from KH Go session events. Pure: no I/O, no clock.
+// Token tallies from DSH session events. Pure: no I/O, no clock.
 //
 // A model call is recorded as an `assistant/message` event whose `data.usage`
 // is a TokenUsage (@deepseek-ai/dsh-llm): the counts are disjoint —

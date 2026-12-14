@@ -4,10 +4,10 @@ const words = locale => String(locale).startsWith('en') ? {
   rest: 'Leave room for a break', done: 'Previous goal complete', copy: 'Copy summary', open: 'Read the guide',
   prefix: 'Completed ', suffix: ' — keep going.', hours: 'h',
 } : {
-  title: '"Focus on today"', subtitle: '"Make a little progress every day"', week: '"This week’s focus"', tasks: '"Completed"',
-  next: '"Next goal"', goal: '"Write down one clear small goal and leave enough time to complete it."',
-  rest: '"Leaving blank space is also part of the plan"', done: '"Previous goal completed"', copy: '"Copy summary"', open: '"Reading guide"',
-  prefix: '"Completed"', suffix: '", keep it up."', hours: '"hours"',
+  title: '专注于今天', subtitle: '每天前进一点', week: '本周专注', tasks: '已完成',
+  next: '下一个目标', goal: '写下一个清晰的小目标，留出足够的时间完成它。',
+  rest: '留白也是计划的一部分', done: '上一个目标已完成', copy: '复制摘要', open: '阅读指南',
+  prefix: '完成 ', suffix: '，继续保持。', hours: '小时',
 }
 
 export const focusData = Object.freeze({ hours: '12.4', completed: '7 / 10' })

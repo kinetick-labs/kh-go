@@ -30,7 +30,7 @@ export function apply(ctx, options = {}) {
   /**
    * First look at a session: its totals from its log, and its calls the
    * ledger has not seen (made before the plugin was watching) counted once,
-   * so "Today"  includes them too.
+   * so 「今日」 includes them too.
    */
   function look(session) {
     let events

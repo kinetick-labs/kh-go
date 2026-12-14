@@ -46,8 +46,8 @@ for (const pkg of ['dsh-go-example-usage', 'dsh-go-example-quick']) {
   check(Array.isArray(p?.issues) && p.issues.length === 0, `${pkg}: no issues`, p?.issues)
 }
 const quick = byPkg['dsh-go-example-quick']
-check(quick?.title === 'Shortcut', 'quick title (zh)', quick?.title)
-check(JSON.stringify(quick?.contributes['composer.actions'].map((a) => [a.id, a.label, a.ready, a.effect?.[0]?.type ?? null])) === JSON.stringify([['summarize', 'Summary', true, 'insert'], ['translate', 'Translate into English', true, null]]), 'quick capsules: static summarize + ready translate', quick?.contributes['composer.actions'])
+check(quick?.title === '快捷', 'quick title (zh)', quick?.title)
+check(JSON.stringify(quick?.contributes['composer.actions'].map((a) => [a.id, a.label, a.ready, a.effect?.[0]?.type ?? null])) === JSON.stringify([['summarize', '总结', true, 'insert'], ['translate', '译成英文', true, null]]), 'quick capsules: static summarize + ready translate', quick?.contributes['composer.actions'])
 check(quick?.contributes['message.actions'].every((a) => a.ready), 'quick menu items ready', quick?.contributes['message.actions'])
 check(JSON.stringify(quick?.wants) === JSON.stringify(['clipboard', 'message']), 'quick wants clipboard + message', quick?.wants)
 const usage = byPkg['dsh-go-example-usage']
@@ -57,7 +57,7 @@ const en = await get(`/dsh-go/v1/contributions?${CAPS}&locale=en-US`)
 const quickEn = en.json?.plugins.find((p) => p.pkg === 'dsh-go-example-quick')
 check(quickEn?.title === 'Quick' && quickEn.contributes['composer.actions'][1].label === 'To English' && quickEn.issues.length === 0, 'English labels fit, no issues', quickEn)
 
-section('tool card: one weather_forecast call through KH Go\'s tool registry')
+section('tool card: one weather_forecast call through DSH\'s tool registry')
 {
   const r = await fetch(`${base}/dsh-go-e2e-probe/weather`, { headers: H })
   const body = await r.json().catch(() => undefined)
@@ -108,17 +108,17 @@ const strip = await next((m) => m.sub === 's1' && m.t === 'data' && m.data !== n
 check(/^Today \d/.test(strip.data.text) && strip.data.icon === 'chart', `strip data "${strip.data.text}" (English via caps.locale)`, strip.data)
 
 section('invoke')
-const copy = await post({ pkg: 'dsh-go-example-quick', id: 'copy-md', surface: 'message.actions', scope: { sessionId: 'e2e-session' }, context: { message: 'Conclusion.\n\n```dsh-ui\n{"type":"text","text":"x"}\n```\n\n- One' }, locale: 'zh-CN' })
-check(copy.status === 200 && JSON.stringify(copy.json.effects) === JSON.stringify([{ type: 'copy', text: 'Conclusion.\n\n- One' }, { type: 'toast', text: 'Copied' }]), 'copy-md -> copy + toast', copy.json)
+const copy = await post({ pkg: 'dsh-go-example-quick', id: 'copy-md', surface: 'message.actions', scope: { sessionId: 'e2e-session' }, context: { message: '结论。\n\n```dsh-ui\n{"type":"text","text":"x"}\n```\n\n- 一' }, locale: 'zh-CN' })
+check(copy.status === 200 && JSON.stringify(copy.json.effects) === JSON.stringify([{ type: 'copy', text: '结论。\n\n- 一' }, { type: 'toast', text: '已复制' }]), 'copy-md -> copy + toast', copy.json)
 const stat = await post({ pkg: 'dsh-go-example-quick', id: 'summarize', surface: 'composer.actions' })
 check(stat.status === 409 && stat.json?.error?.code === 'no-handler', 'static capsule is never invoked (409 no-handler)', stat)
 const panelCopy = await post({ pkg: 'dsh-go-example-usage', id: 'usage', surface: 'panel', action: 'copy', scope: { sessionId: 'e2e-session' }, locale: 'zh-CN' })
-check(panelCopy.status === 200 && panelCopy.json.effects[0]?.type === 'copy' && panelCopy.json.effects[1]?.text === 'Copied', 'panel button -> copy + toast', panelCopy.json)
+check(panelCopy.status === 200 && panelCopy.json.effects[0]?.type === 'copy' && panelCopy.json.effects[1]?.text === '已复制', 'panel button -> copy + toast', panelCopy.json)
 const empty = await post({ pkg: 'dsh-go-example-quick', id: 'translate', surface: 'composer.actions', context: {}, locale: 'zh-CN', stream: welcome.conn })
-check(empty.status === 200 && empty.json.effects[0]?.text === 'No text in clipboard', 'translate with an empty clipboard -> toast', empty.json)
-const tr = await post({ pkg: 'dsh-go-example-quick', id: 'translate', surface: 'composer.actions', context: { clipboard: 'Hello' }, locale: 'zh-CN', stream: welcome.conn })
+check(empty.status === 200 && empty.json.effects[0]?.text === '剪贴板里没有文字', 'translate with an empty clipboard -> toast', empty.json)
+const tr = await post({ pkg: 'dsh-go-example-quick', id: 'translate', surface: 'composer.actions', context: { clipboard: '你好' }, locale: 'zh-CN', stream: welcome.conn })
 if (tr.json?.pending) {
-  check(tr.status === 200 && tr.json.pending.label === 'Translating', `translate -> pending "${tr.json.pending.label}" (${tr.json.pending.timeoutMs} ms)`, tr.json)
+  check(tr.status === 200 && tr.json.pending.label === '正在翻译', `translate -> pending "${tr.json.pending.label}" (${tr.json.pending.timeoutMs} ms)`, tr.json)
   const settled = await next((m) => m.pending === tr.json.pending.id && (m.t === 'done' || m.t === 'void' || m.t === 'result'), 70000)
   check(settled.t === 'void' || settled.t === 'done' || settled.t === 'result', `deferred result settled: ${settled.t}${settled.reason ? ` (${settled.reason})` : ''}`, settled)
 } else {

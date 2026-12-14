@@ -1,4 +1,4 @@
-// dsh-go-example-readaloud: Read aloud in a reply's long-press menu reads it aloud, stops the moment you
+// dsh-go-example-readaloud: 朗读 in a reply's long-press menu reads it aloud, stops the moment you
 // start talking, and shows what it is reading as a floating caption. Native plugin capabilities
 // v1.2 (docs/plugins/voice.md):
 //
@@ -22,7 +22,7 @@ export function apply(ctx) {
   ctx.inject(['dshGo'], (ctx) => {
     ctx.dshGo.on('read', (scope, event) => {
       const key = readings.begin(scope, scope.message)
-      if (!key) return { toast: event?.locale?.startsWith('zh') === false ? 'Nothing to read in this reply' : 'This reply has no readable text' }
+      if (!key) return { toast: event?.locale?.startsWith('zh') === false ? 'Nothing to read in this reply' : '这条回复没有可读的文字' }
       // One instance for the three: the bridge gives them one lease, the app one owner.
       return [
         { type: 'audio', op: 'play', instance: 'reading', src: 'media:speech', key },
