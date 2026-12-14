@@ -17,7 +17,7 @@ const meanings = {
   'install-script': '"Contains install lifecycle scripts or an implicit node-gyp build; install scripts are not executed in the app."',
   'platform-excluded': '"The os/cpu conditions in package.json exclude openharmony/arm64."',
   'invalid-platform-declaration': '"Invalid os/cpu declaration format; target platform support cannot be inferred."',
-  'binary-main': '"The package’s only main is a native or Wasm file, with no exports or DSH bundle alternative entry."',
+  'binary-main': '"The package’s only main is a native or Wasm file, with no exports or KH Go bundle alternative entry."',
   'unresolved-dependencies': '"Not all required dependencies were scanned; a single-package result cannot prove the dependency closure runs on HarmonyOS."',
   'optional-dependencies': '"Optional dependencies not included in the required closure exist; related functionality still needs separate verification."',
   'dependency-findings': '"The pinned dependency closure still contains static risks or uncovered packages; see dependency scan results for details."',
