@@ -158,7 +158,7 @@ def main():
                              one["elapsed_ms"], plan["elapsed_ms"], c["elapsed_ms"]])
 
         def show(value):
-            return "Unknown" if value is None else str(value)
+            return "unknown" if value is None else str(value)
 
         def table(selected):
             rows = []
@@ -166,7 +166,7 @@ def main():
                 rows.append([title, len(selected), sum(data[k]["model_calls"] for k in selected), 0,
                              sum(data[k]["output_chars"] for k in selected), 0,
                              sum(data[k]["elapsed_ms"] for k in selected)])
-            rows.append(["task start (with explicit fallback)", len(selected),
+            rows.append(["task startup (with explicit fallback)", len(selected),
                          *[total(tasks[k]["counts"][field] for k in selected) for field in
                            ("main_model_calls", "fast_model_calls", "main_tool_output_chars", "fast_observation_chars", "elapsed_ms")]])
             return ["| Route | Scenario count | Primary-side requests | Fast-path requests | Primary-side body UTF-16 | Fast-path observation UTF-16 | Logical ms |",
@@ -185,7 +185,7 @@ def main():
                     "## Restricted scenarios", ""]
         for key in keys:
             if key not in verified:
-                markdown += [f"- `{key}`:" + ";".join(tasks[key]["native"]["assertion_failures"])]
+                markdown += [f"- `{key}`: " + "; ".join(tasks[key]["native"]["assertion_failures"])]
         if len(verified) == len(keys):
             markdown.append("There are no restricted scenarios this time.")
         phase_totals = None

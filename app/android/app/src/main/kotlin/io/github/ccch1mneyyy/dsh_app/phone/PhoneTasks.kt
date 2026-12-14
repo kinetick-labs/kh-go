@@ -75,7 +75,7 @@ internal class OperatorWriteRetry(
 }
 
 /**
- * The current phone task: roughly one DSH turn. It starts with the first phone tool call,
+ * The current phone task: roughly one KH Go turn. It starts with the first phone tool call,
  * and ends on stop (overlay, notification, Flutter, screen off), or after [idleMs] without calls.
  * A paused task is never idle, nor is one with a call still running: a pause holds the task — its
  * waiver included — until the person resumes or stops it, and the idle clock restarts on resume.
@@ -713,7 +713,7 @@ class PhoneTasks(
 
         /** No confirmation surface is reachable, so this one action did not run. */
         // l10n:keep agent no-gate protocol
-        const val NO_CONFIRM_MESSAGE = "This action needs your confirmation, but the confirmation UI cannot be shown right now, so it was not executed; other phone operations in this run are unaffected. Please allow DSH notifications, or enable accessibility"
+        const val NO_CONFIRM_MESSAGE = "This action needs your confirmation, but the confirmation UI cannot be shown right now, so it was not executed; other phone operations in this run are unaffected. Please allow KH Go notifications, or enable accessibility"
 
         /** This turn's authorization key: the app plus the kind of action the person allowed for this turn. */
         fun grantKey(pkg: String?, kind: String): String = (pkg ?: "") + "\u0000" + kind

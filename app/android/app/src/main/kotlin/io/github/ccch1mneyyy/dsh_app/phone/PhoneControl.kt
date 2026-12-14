@@ -59,7 +59,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Process-wide owner of phone control on Android: the master switch and app lists (prefs), the
- * bridge's lifecycle around the engine (started before DSH launches, stopped when it exits, never
+ * bridge's lifecycle around the engine (started before KH Go launches, stopped when it exits, never
  * in safe mode), the [PhoneEnv] the core runs against, the task's status line, the screen-off
  * stop, and the status pushed to Flutter. [io.github.ccch1mneyyy.dsh_app.runtime.RuntimeController]
  * calls [prepareLaunch] / [launched] / [onEngineReady] / [onEngineStopped].
@@ -575,7 +575,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
     // ── Engine lifecycle (RuntimeController's worker thread) ───────────────────────
 
     /**
-     * Before a normal DSH launch, mounts the bridge even with control off: diagnostics is independent.
+     * Before a normal KH Go launch, mounts the bridge even with control off: diagnostics is independent.
      * Other tools still require the control switch. Safe mode mounts no phone tools.
      */
     fun prepareLaunch(rootfs: File, safe: Boolean, log: (String) -> Unit): Boolean {
@@ -619,7 +619,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
     }
 
     /**
-     * DSH printed its login line, so every plugin (including the MCP client's first connection)
+     * KH Go printed its login line, so every plugin (including the MCP client's first connection)
      * has loaded. No authenticated connection 5 s later means the guest couldn't reach the abstract socket:
      * open the loopback fallback now (the client's reconnect re-reads bridge.json) and keep it on
      * for later launches.
@@ -637,10 +637,10 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
                 val ep = bridge.endpoint ?: return
                 if (ep.token != token) return
                 if (ep.tcpPort != null) {
-                    logger("[dsh-app] phone control: DSH did not connect to the phone bridge (unix socket nor loopback)")
+                    logger("[dsh-app] phone control: KH Go did not connect to the phone bridge (unix socket nor loopback)")
                     return
                 }
-                logger("[dsh-app] phone control: DSH did not reach the unix socket; adding the loopback fallback")
+                logger("[dsh-app] phone control: KH Go did not reach the unix socket; adding the loopback fallback")
                 val next = bridge.addTcp() ?: return
                 rootfs?.let { PhoneGuest.writeConfig(it, next) }
             }
@@ -1039,7 +1039,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
 
     /**
      *  "Read the current screen": the person's own on-device check, never sent to a model, so it shows
-     * whatever is in front (DSH's own settings page included; the own-app rule is for tool calls).
+     * whatever is in front (KH Go's own settings page included; the own-app rule is for tool calls).
      */
     fun testScreen(): Map<String, Any?> {
         val driver = PhoneRegistry.mainDriver

@@ -28,8 +28,8 @@ object GuestSetup {
 
     // l10n:keep agent prompt
     private val AGENTS_MD = ("""
-        |<!-- dsh-app:managed — after deleting this line, DSH App will no longer overwrite this file -->
-        |# Runtime environment (DSH mobile version)
+        |<!-- dsh-app:managed — after deleting this line, KH Go App will no longer overwrite this file -->
+        |# Runtime environment (KH Go mobile version)
         |
         |- You run in an Ubuntu 24.04 environment on an Android phone (proot, no root). There is no usable sandbox backend here (neither bubblewrap nor Landlock is available), so `workspace-write` sandbox mode will definitely be rejected.
 """ +
@@ -48,8 +48,8 @@ object GuestSetup {
         |""").trimMargin()
 
     private val AGENTS_MD_EN = """
-        |<!-- dsh-app:managed — Remove this line to prevent DSH App from overwriting this file -->
-        |# Runtime environment (DSH mobile app)
+        |<!-- dsh-app:managed — Remove this line to prevent KH Go App from overwriting this file -->
+        |# Runtime environment (KH Go mobile app)
         |
         |- You are running in an Ubuntu 24.04 environment (proot, no root required) on an Android phone. There is no usable sandbox backend here (neither bubblewrap nor Landlock is available), and the `workspace-write` sandbox mode will always be rejected.
         |- When you need to run a bash command, request execution directly with `sandbox_permissions: "danger-full-access"` and give a one-sentence reason; do not try sandbox mode first.
@@ -163,7 +163,7 @@ object GuestSetup {
         return file
     }
 
-    /** Global DSH instructions ($DSH_HOME/AGENTS.md); left alone once the user removes the marker. */
+    /** Global KH Go instructions ($DSH_HOME/AGENTS.md); left alone once the user removes the marker. */
     fun writeAgentsMd(
         rootfs: File,
         phoneStorage: Boolean,
@@ -308,7 +308,7 @@ object GuestSetup {
             val target = File(etc, "resolv.conf")
             stage = DnsConfigStage.READ
             if (target.isFile && target.readText() == text) return DnsConfigReport(DnsConfigOutcome.UNCHANGED, requested)
-            // Swapped in whole while DSH runs; also replaces a symlink (e.g. to systemd-resolved) with a plain file.
+            // Swapped in whole while KH Go runs; also replaces a symlink (e.g. to systemd-resolved) with a plain file.
             val temp = File(etc, ".resolv.conf.dsh-tmp")
             stage = DnsConfigStage.WRITE
             temp.writeText(text)

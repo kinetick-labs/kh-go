@@ -165,7 +165,7 @@ object PhoneToolCatalog {
         Tool(
             CLIPBOARD,
             // l10n:keep agent tool catalog
-            "Read/write clipboard: set writes text; get:true reads it (the system only allows foreground apps to read; DSH cannot read while not in the foreground).",
+            "Read/write clipboard: set writes text; get:true reads it (the system only allows foreground apps to read; KH Go cannot read while not in the foreground).",
             // l10n:keep agent tool catalog
             linkedMapOf("set" to str("Text to write"), "get" to bool("Read clipboard")),
             emptyList(),

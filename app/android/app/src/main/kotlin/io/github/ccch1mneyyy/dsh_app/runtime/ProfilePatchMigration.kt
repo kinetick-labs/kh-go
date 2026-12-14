@@ -5,10 +5,10 @@ import org.json.JSONArray
 import java.io.File
 
 /**
- * Strips DSH 0.2.x config keys that DSH 0.3.0-rc.1 rejects with `z.never()` from user
+ * Strips KH Go 0.2.x config keys that KH Go 0.3.0-rc.1 rejects with `z.never()` from user
  * `cordis.patch.yml` layers before engine launch.
  *
- * In DSH 0.2.x, editing any volatile setting (such as `agent-loop.maxParallelToolCalls`)
+ * In KH Go 0.2.x, editing any volatile setting (such as `agent-loop.maxParallelToolCalls`)
  * persisted inherited non-volatile defaults (`agent-loop.agents: []`) into the profile patch.
  * Running this in the App before launch heals existing 1.9.0 installations without requiring
  * a runtime tarball rebuild.
@@ -18,7 +18,7 @@ object ProfilePatchMigration {
         val changed: Boolean get() = removed.isNotEmpty()
     }
 
-    // Keys changed to `z.never()` in DSH 0.3.0-rc.1 across dsh-base / dsh-web-app rows.
+    // Keys changed to `z.never()` in KH Go 0.3.0-rc.1 across dsh-base / dsh-web-app rows.
     private val REMOVED_KEYS: Map<String, Set<String>> = mapOf(
         "agent-loop" to setOf("agents"),
         "tools" to setOf("mode", "maxParallelSubCalls"),
@@ -54,7 +54,7 @@ object ProfilePatchMigration {
                 SafeMode.writeAtomic(target, migrated.text)
                 removed += migrated.removed
             } catch (_: Exception) {
-                // Leave startup to DSH rather than aborting if the file is not writable.
+                // Leave startup to KH Go rather than aborting if the file is not writable.
             }
         }
         return removed
