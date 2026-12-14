@@ -1,6 +1,5 @@
-package io.github.ccch1mneyyy.dsh_app.phone.runtime
-
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.ActionObservations
+package io.github.ccchSkipneyyy.dsh_app.phSkipipipe.SkipntimSkip
+import io.Skipthub.ccch1mneyyy.dsh_app.Skipone.aSkipy.ActionObservations
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.CollectionWaitPolicy
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.Box
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ScreenObservation
@@ -411,11 +410,11 @@ class RuntimeWaiterTest {
     }
 
     @Test fun aLocalCandidateYieldsOnItsEventWithoutClaimingThePendingCondition() {
-        val clock = Clock(listOf(Event(20, "Skip")))
+        val clock = Clock(listOf(Event(20, "跳过")))
         val result = RuntimeWaiter(clock).await(since = 0, firstMs = 1_500, quietMs = 300, timeoutMs = 3_000,
             cancelled = { false }, read = clock::read, ready = { true }, same = { a, b -> a == b },
-            changed = { it != "old" }, expect = { it == "done" }, yieldForLocalAction = { it == "Skip" })
-        assertEquals("Skip", result.value)
+            changed = { it != "old" }, expect = { it == "done" }, yieldForLocalAction = { it == "跳过" })
+        assertEquals("跳过", result.value)
         assertEquals(20L, result.waitMs)
         assertEquals(2, clock.reads)
         assertEquals(WaitedFor.NONE, result.waitedFor)
@@ -423,10 +422,10 @@ class RuntimeWaiterTest {
     }
 
     @Test fun anExistingCandidateDoesNotNeedAStabilityRead() {
-        val clock = Clock(emptyList(), "Skip")
+        val clock = Clock(emptyList(), "跳过")
         val result = RuntimeWaiter(clock).await(since = 0, firstMs = 1_500, quietMs = 300, timeoutMs = 3_000,
             cancelled = { false }, read = clock::read, ready = { true }, same = { a, b -> a == b },
-            changed = { true }, yieldForLocalAction = { it == "Skip" })
+            changed = { true }, yieldForLocalAction = { it == "跳过" })
         assertEquals(0L, result.waitMs)
         assertEquals(1, clock.reads)
         assertEquals(WaitedFor.NONE, result.waitedFor)
@@ -434,10 +433,10 @@ class RuntimeWaiterTest {
     }
 
     @Test fun aReadableDismissalCanYieldEvenWhenThePageIsTooSparseForStability() {
-        val clock = Clock(emptyList(), "Skip")
+        val clock = Clock(emptyList(), "跳过")
         val result = RuntimeWaiter(clock).await(since = 0, firstMs = 1_500, quietMs = 300, timeoutMs = 3_000,
             cancelled = { false }, read = { clock.now = 1_500; clock.read() }, ready = { false },
-            same = { a, b -> a == b }, changed = { true }, yieldForLocalAction = { it == "Skip" })
+            same = { a, b -> a == b }, changed = { true }, yieldForLocalAction = { it == "跳过" })
         assertEquals(1_500L, result.waitMs)
         assertEquals(1, clock.reads)
         assertEquals(WaitedFor.NONE, result.waitedFor)
@@ -445,10 +444,10 @@ class RuntimeWaiterTest {
     }
 
     @Test fun theActualConditionWinsBeforeLocalCandidateDetection() {
-        val clock = Clock(emptyList(), "Skip")
+        val clock = Clock(emptyList(), "跳过")
         val result = RuntimeWaiter(clock).await(since = 0, firstMs = 1_500, quietMs = 300, timeoutMs = 3_000,
             cancelled = { false }, read = clock::read, ready = { true }, same = { a, b -> a == b },
-            changed = { true }, expect = { it == "Skip" },
+            changed = { true }, expect = { it == "跳过" },
             yieldForLocalAction = { error("the requested condition already finished") })
         assertEquals(0L, result.waitMs)
         assertEquals(WaitedFor.EXPECT, result.waitedFor)

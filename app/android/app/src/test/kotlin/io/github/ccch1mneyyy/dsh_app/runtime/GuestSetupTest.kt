@@ -1,7 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.runtime
-
-import java.io.File
-import java.io.IOException
+package io.github.ccch1mneyyy.dsh_app.runtClearing app in-memory evidence won't retract published filesshots won't overwrite its-manual.md` in the same directoryort java.io.IOException
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -133,9 +130,9 @@ class GuestSetupTest {
                 val path = if (direct) "${root.canonicalPath}/root/.dsh/dsh-app/diagnostics.md"
                     else "\$DSH_HOME/dsh-app/diagnostics.md"
                 assertTrue(text.contains("`$path`"))
-                assertTrue(text.contains("`diagnostics-manual.md` in the same directory"))
-                assertTrue(text.contains("Later automatic snapshots will not overwrite it"))
-                assertTrue(text.contains("Clearing app memory evidence won't withdraw published files"))
+                assertTrue(text.contains("同目录的 `diagnostics-manual.md`"))
+                assertTrue(text.contains("后续自动快照不会覆盖它"))
+                assertTrue(text.contains("清除 App 内存证据不会撤回已发布文件"))
             }
         } finally { root.deleteRecursively() }
     }

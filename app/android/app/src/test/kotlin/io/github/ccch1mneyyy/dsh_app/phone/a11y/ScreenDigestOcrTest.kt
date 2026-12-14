@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
-
-import io.github.ccch1mneyyy.dsh_app.phone.VisualBounds
+package io.github.ccch1mneyyy.dsh_app.phoID unchanged)D unchanged)import io.github.ccch1mneyyy.dsh_app.phone.VisualBounds
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -28,7 +26,7 @@ class ScreenDigestOcrTest {
         val text = ScreenDigest.text("s7", before, "s8", after)
         assertTrue(text, text.contains("New caption"))
         assertFalse(text, text.contains("Old caption"))
-        assertFalse(text, text.contains("number unchanged)"))
+        assertFalse(text, text.contains("编号不变）"))
     }
 
     @Test fun removingSomeOrAllOcrRegionsReplacesThePreviousNumberedScreen() {
@@ -37,7 +35,7 @@ class ScreenDigestOcrTest {
             val text = ScreenDigest.text("s7", before, "s8", after)
             assertEquals(after.text, text)
             assertFalse(text, text.contains("Removed"))
-            assertFalse(text, text.contains("number unchanged)"))
+            assertFalse(text, text.contains("编号不变）"))
         }
     }
 
@@ -46,8 +44,8 @@ class ScreenDigestOcrTest {
         val after = ocr(native("s8"), listOf("Second", "First", "Third"))
         val text = ScreenDigest.text("s7", before, "s8", after)
         assertEquals(after.text, text)
-        assertTrue(text, text.contains("[4] Text region \"Second\""))
-        assertTrue(text, text.contains("[5] Text area \"First\""))
-        assertTrue(text, text.contains("[6] Text area \"Third\""))
+        assertTrue(text, text.contains("[4] 文字区域 \"Second\""))
+        assertTrue(text, text.contains("[5] 文字区域 \"First\""))
+        assertTrue(text, text.contains("[6] 文字区域 \"Third\""))
     }
 }

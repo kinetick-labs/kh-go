@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import android.os.Bundle
+package io.github.ccch1mneyyy.dsh_app.phoDon't retry automaticallyffects may already be appliedrt android.os.Bundle
 import io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundDisplay
 import io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundDisplayIo
 import io.github.ccch1mneyyy.dsh_app.phone.background.PrivilegedCalls
@@ -217,8 +215,8 @@ class PhoneCorePolicyRevocationTest {
         }
         val result = tap()
         assertTrue(result.isError); assertEquals(1, main.writes)
-        assertTrue(result.text.contains("Some effects may already be present"))
-        assertTrue(result.text.contains("Do not auto-retry"))
+        assertTrue(result.text.contains("可能已有部分效果"))
+        assertTrue(result.text.contains("不要自动重试"))
     }
 
     @Test fun policyTighteningWhileTheActualBackgroundChannelWaitsSendsNothing() {

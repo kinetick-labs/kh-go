@@ -1,7 +1,5 @@
-package io.github.ccch1mneyyy.dsh_app.files.saf
-
-import java.io.File
-import org.junit.Assert.*
+package io.github.ccch1mneyyy.dsh_app.fileroot/workspace/Chinese fileFile
+imChinese fileg.junit.Assert.*
 import org.junit.Test
 
 class SafHostPathsTest {
@@ -9,9 +7,9 @@ class SafHostPathsTest {
     private val paths = SafHostPaths(root)
 
     @Test fun normalGuestFilesAreRelativeToTheTrustedFilesDirectory() {
-        val plan = paths.plan(File(root, "root/workspace/Chinese file"), SafHostAccess.WRITE)
+        val plan = paths.plan(File(root, "root/workspace/中文 file"), SafHostAccess.WRITE)
         assertEquals(File("/app/files"), paths.base)
-        assertEquals(listOf("runtime", "rootfs", "root", "workspace", "Chinese file"), plan.segments)
+        assertEquals(listOf("runtime", "rootfs", "root", "workspace", "中文 file"), plan.segments)
         assertFalse(plan.pool)
     }
 

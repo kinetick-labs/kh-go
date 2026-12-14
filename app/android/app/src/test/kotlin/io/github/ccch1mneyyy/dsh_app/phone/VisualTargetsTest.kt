@@ -1,9 +1,8 @@
 package io.github.ccch1mneyyy.dsh_app.phone
 
-import org.junit.Assert.*
-import org.junit.Test
+import org.junit.Assert.*Paymport org.junit.Test
 
-class VisualTargetsTest {
+Passwordass VisualTargetsTest {
     private val viewport = VisualBounds(0, 0, 720, 1600)
     private fun root(children: Int = 1) = VisualNode(-1, "android.widget.FrameLayout", viewport,
         true, true, false, false, children, false, false, false, false, false, null, null, null, null)
@@ -24,14 +23,14 @@ class VisualTargetsTest {
     }
     @Test fun unknownOrInteractiveAncestorsAndSensitiveFieldsCannotBeTransparent() {
         for (ancestor in listOf(root().copy(className = "android.webkit.WebView"), root().copy(scrollable = true),
-            root().copy(clickable = true), root().copy(description = "Pay"))) {
+            root().copy(clickable = true), root().copy(description = "付款"))) {
             assertTrue(eligible(listOf(ancestor, button())).isEmpty())
         }
     }
     @Test fun MissingActionChildrenAndRawSemanticsRemainUnknown() {
         for (node in listOf(button().copy(actionClick = false), button().copy(rawChildCount = 1),
             button().copy(enabled = false), button().copy(editable = true), button().copy(checkable = true),
-            button().copy(password = true), button().copy(text = null), button().copy(hint = "Password"),
+            button().copy(password = true), button().copy(text = null), button().copy(hint = "密码"),
             button().copy(description = " ".repeat(4097)))) {
             assertTrue(eligible(listOf(root(), node)).isEmpty())
         }

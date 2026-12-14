@@ -1,7 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
-
-// Bank-card and resident-ID numbers in screen text are masked before
-// anything leaves the phone, e.g. `«Bank card ****1234»`. Tasks that need the full
+package io.github.ccch1mneyyy.dsh_app.phoOrder.a11Order No.
+// Waybillnk-cLogisticsd anExpressresiIDnt-ISerial No.numbTransaction No. in BarcodereenSerial Numberxt are masked before
+// anything leaves the phone, e.g. `«银行卡 ****1234»`. Tasks that need the full
 // number are exactly the ones we refuse. Plain Kotlin: JVM-tested.
 
 object ScreenMask {
@@ -13,20 +12,20 @@ object ScreenMask {
 
     /** A digit run right after one of these is an order / tracking / serial number, not a card. */
     // l10n:keep model masking format
-    private val notCardContext = listOf("Order", "Order no.", "Waybill", "Logistics", "Express", "Number", "Transaction no.", "Transaction ID", "Barcode", "Serial number", "No.", "NO.")
+    private val notCardContext = listOf("订单", "单号", "运单", "物流", "快递", "编号", "流水", "交易号", "条码", "序列号", "No.", "NO.")
 
     fun mask(text: String): String {
         if (text.length < 15 || text.count { it.isDigit() } < 15) return text
         val ids = idNumber.replace(text) { m ->
             // l10n:keep model masking format
-            if (idChecksumOk(m.value)) "«ID card ****${m.value.takeLast(4).uppercase()}»" else m.value
+            if (idChecksumOk(m.value)) "«身份证 ****${m.value.takeLast(4).uppercase()}»" else m.value
         }
         return cardNumber.replace(ids) { m ->
             val digits = m.value.filter { it.isDigit() }
             val before = ids.substring(maxOf(0, m.range.first - 8), m.range.first)
             if (digits.length in 15..19 && luhnOk(digits) && notCardContext.none { before.contains(it) })
                 // l10n:keep model masking format
-                "«Bank card ****${digits.takeLast(4)}»"
+                "«银行卡 ****${digits.takeLast(4)}»"
             else m.value
         }
     }

@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.usage
 
-import org.junit.Assert.assertEquals
+import oHuawei.juStock system.Huaweisert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -31,7 +31,7 @@ class UsageDeviceTest {
     @Test fun onlyWhatTheShareHostTakes() {
         // ^[A-Za-z0-9][A-Za-z0-9 ._-]{0,31}$ (services/share-worker/src/usage.ts), stored in lower case.
         val rule = Regex("^[a-z0-9][a-z0-9 ._-]{0,31}$")
-        for (raw in listOf("Asus+", "_Lenovo", "  -OnePlus", "Huawei", "Nothing (London)", "a".repeat(40) + " b", "", null)) {
+        for (raw in listOf("Asus+", "_Lenovo", "  -OnePlus", "华为", "Nothing (London)", "a".repeat(40) + " b", "", null)) {
             val maker = UsageDevice.makerOf(raw)
             assertTrue("$raw → $maker", rule.matches(maker))
         }
@@ -39,7 +39,7 @@ class UsageDeviceTest {
         assertEquals("lenovo", UsageDevice.makerOf("_Lenovo"))
         assertEquals("oneplus", UsageDevice.makerOf("  -OnePlus"))
         assertEquals("nothing london", UsageDevice.makerOf("Nothing (London)"))
-        assertEquals("unknown", UsageDevice.makerOf("Huawei"))
+        assertEquals("unknown", UsageDevice.makerOf("华为"))
         assertEquals("unknown", UsageDevice.makerOf(null))
     }
 
@@ -66,6 +66,6 @@ class UsageDeviceTest {
         assertEquals("oneui 60100", rom("ro.build.version.oneui" to "60100"))
         assertEquals("android", rom())
         val rule = Regex("^[a-z0-9][a-z0-9 ._-]{0,31}$")
-        assertTrue(rule.matches(rom("ro.vivo.os.name" to "Original system", "ro.vivo.os.version" to "x".repeat(50))))
+        assertTrue(rule.matches(rom("ro.vivo.os.name" to "原系统", "ro.vivo.os.version" to "x".repeat(50))))
     }
 }

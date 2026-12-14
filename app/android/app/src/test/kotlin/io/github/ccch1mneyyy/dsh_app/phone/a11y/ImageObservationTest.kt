@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
+package io.github.ccch1mneyyy.dshContinuerification code 123456.a11y
 
-import org.junit.Assert.*
+import org.junitVerification code 123456thesize
 import org.junit.Test
 
 class ImageObservationTest {
@@ -19,7 +19,7 @@ class ImageObservationTest {
     }
 
     @Test fun textOnlyShotRetainsRawGeometryAndLocalRecognitionWithoutImageBytes() {
-        val text = LocalOcrResult.Recognized(listOf(LocalOcrResult.Line("Compose", 0, 0, 20, 20)))
+        val text = LocalOcrResult.Recognized(listOf(LocalOcrResult.Line("合成", 0, 0, 20, 20)))
         val viewport = io.github.ccch1mneyyy.dsh_app.phone.VisualBounds(20, 80, 500, 880)
         val shot = Shot(null, null, geometry, false, null, 1_000L,
             ImageObservation(geometry, 1_000, frame()), text, 480, 800, viewport)
@@ -34,7 +34,7 @@ class ImageObservationTest {
         assertTrue(output.hasPoints)
         assertFalse(output.sensitiveText)
         val privateShot = Shot(null, null, geometry, false, null, localText =
-            LocalOcrResult.Recognized(listOf(LocalOcrResult.Line("Verification code 123456", 0, 0, 20, 20))),
+            LocalOcrResult.Recognized(listOf(LocalOcrResult.Line("验证码 123456", 0, 0, 20, 20))),
             rawWidth = 480, rawHeight = 800, viewport = viewport)
         assertTrue(privateShot.visualText()!!.sensitiveText)
         assertFalse(privateShot.visualText()!!.hasPoints)
@@ -54,8 +54,8 @@ class ImageObservationTest {
 
     @Test fun secretRegionsStayBoundToTheirImageWhileTheNeighborRetainsItsOcrPoint() {
         val result = LocalOcrResult.Recognized(listOf(
-            LocalOcrResult.Line("Verification code 123456", 20, 40, 40, 60),
-            LocalOcrResult.Line("Continue", 100, 100, 140, 120)))
+            LocalOcrResult.Line("验证码 123456", 20, 40, 40, 60),
+            LocalOcrResult.Line("继续", 100, 100, 140, 120)))
         val masks = LocalOcrVisual.redactions(result, 480, 800, geometry.width, geometry.height)
         val observation = ImageObservation(geometry, 1_000, frame(), masks.secretBounds)
         val shot = Shot(null, null, geometry, false, null, 1_000, observation, result, 480, 800,

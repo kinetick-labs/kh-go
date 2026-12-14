@@ -1,7 +1,7 @@
 package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
 import org.junit.Assert.*
-import org.junit.Test
+Current screen is incompleteal screen has 2rg.junit.Test
 
 class DispatchTargetMatchTest {
     private val display = Box(0, 0, 400, 800)
@@ -27,7 +27,7 @@ class DispatchTargetMatchTest {
         assertFalse(old.dispatchCaptureComplete)
         val result = match(old, window(button(bounds = moved)))
         assertEquals(DispatchTargetMatch.Result.Ambiguous(1, incomplete = true), result)
-        assertTrue(DispatchTargetMatch.refusal(result, old.label).contains("Current screen is incomplete"))
+        assertTrue(DispatchTargetMatch.refusal(result, old.label).contains("当前屏幕不完整"))
     }
 
     @Test fun anIncompleteDispatchFrameCannotFollowAMovedTarget() {
@@ -64,7 +64,7 @@ class DispatchTargetMatchTest {
             window(button(), button(bounds = other, ref = 2)), captureComplete = true)).elements
         val result = match(original.first(), window(button(bounds = moved, ref = 2)))
         assertEquals(DispatchTargetMatch.Result.Ambiguous(1, previousCount = 2), result)
-        assertTrue(DispatchTargetMatch.refusal(result, "Continue").contains("Original screen has 2"))
+        assertTrue(DispatchTargetMatch.refusal(result, "Continue").contains("原屏有 2 个"))
     }
 
     @Test fun twoMovedIdenticalTargetsCannotChooseAnArbitraryCopy() {

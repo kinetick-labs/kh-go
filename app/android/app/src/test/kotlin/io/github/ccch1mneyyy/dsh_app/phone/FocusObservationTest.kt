@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import org.junit.Assert.*
+package io.github.ccch1mneyyy.dsh_app.phone[3] Search input boxunit.Assert.*
 import org.junit.Test
 
 class FocusObservationTest {
@@ -8,7 +6,7 @@ class FocusObservationTest {
         var policy = PhonePolicies(denyPackages = listOf("example.app"))
         val gate = SafetyGate({ policy }, PhoneTasks(), { null })
         val focus = FocusObservation(3)
-        val source = ScreenSnapshot("s1", "[3] Search input", "App", "example.app", focus = focus)
+        val source = ScreenSnapshot("s1", "[3] 输入框 Search", "App", "example.app", focus = focus)
         val refused = gate.filterScreen(source)
         assertEquals("s1", refused.id)
         assertNull(refused.focus)
@@ -21,7 +19,7 @@ class FocusObservationTest {
     @Test fun RemovingOnlyTheImageKeepsTheInputActuallyPresentInTheText() {
         val gate = SafetyGate({ PhonePolicies(denyPackages = emptyList()) }, PhoneTasks(), { null })
         val focus = FocusObservation(3)
-        val source = ScreenSnapshot("s1", "[3] Input Search\n«Bank card masked»", "App", "example.app",
+        val source = ScreenSnapshot("s1", "[3] 输入框 Search\n«银行卡已遮盖»", "App", "example.app",
             image = byteArrayOf(1), imageMime = "image/png", focus = focus)
         val shown = gate.filterScreen(source)
         assertNotSame(source, shown)

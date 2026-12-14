@@ -34,7 +34,7 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * Where the "Ask a question" action sends, as Dart answers `askTarget` (docs/design/pets.md §2.7): the conversation the
+ * Where 问一句 sends, as Dart answers `askTarget` (docs/design/pets.md §2.7): the conversation the
  * pet stands for when it has one and it is idle ([current]), else a new chat on the host in use
  * ([fresh]); [problem] when nothing can be sent there (the engine is off, no host); whether the
  * offline voice model can take a recording ([voice]); for the resident companion, her
@@ -49,16 +49,16 @@ data class AskTarget(
     val offer: Long? = null,
     val recent: List<AskLine> = emptyList(),
 ) {
-    /** One conversation (null [sessionId]: a new one) and its one line,  "Fix login · This device". */
+    /** One conversation (null [sessionId]: a new one) and its one line, 「修复登录 · 本机」. */
     data class AskChat(val sessionId: String?, val host: String?, val line: String)
 
     /** One message shown above the input: the person's ([user]) or hers. */
     data class AskLine(val user: Boolean, val text: String)
 
-    /** Where a send goes: [fresh] when asked for ("New conversation") or when there is no [current]. */
+    /** Where a send goes: [fresh] when asked for (「新对话」) or when there is no [current]. */
     fun chat(wantFresh: Boolean): AskChat? = if (wantFresh || current == null) fresh else current
 
-    /** The "New Chat" switch shows: there is a conversation to switch away from. */
+    /** The 「新对话」 switch shows: there is a conversation to switch away from. */
     val canSwitch: Boolean get() = current != null && fresh != null
 
     companion object {
@@ -120,11 +120,11 @@ object AskPlace {
 }
 
 /**
- * The Ask-a-question input bar (docs/design/pets.md §2.7): the target in one line with a "New chat"  switch, the
+ * 问一句's input bar (docs/design/pets.md §2.7): the target in one line with a 「新对话」 switch, the
  * text, hold-to-talk and send, a status line for what can't be done. A window of its own that
  * takes focus while it is open, so the keyboard comes; a touch outside or back closes it.
  *
- * For the resident [companion] it is her chat: her name and Go to the cabin on top, her conversation over
+ * For the resident [companion] it is her chat: her name and 去小屋 on top, her conversation over
  * the input (hers on the left, the person's on the right, newest at the bottom, scrolled back for
  * more). It stays open after a send: the person's words go in at once, then her reply as she
  * says it ([herLine]).
@@ -149,7 +149,7 @@ internal class AskBarView(
         /** The keyboard covers this much of the bar's bottom, px, and whether it is up at all. */
         fun onIme(overlap: Int, visible: Boolean)
 
-        /** Go to the cabin, on her chat. */
+        /** 去小屋, on her chat. */
         fun onOpenRoom()
     }
 
@@ -350,7 +350,7 @@ internal class AskBarView(
         isFocusable = true
     }
 
-    /** The target's line, and the switch: [on] when 'New conversation' is chosen. */
+    /** The target's line, and the switch: [on] when 「新对话」 is chosen. */
     fun setTarget(line: String?, switchShown: Boolean, on: Boolean) {
         target.text = line ?: ""
         setSwitch(on, switchShown)

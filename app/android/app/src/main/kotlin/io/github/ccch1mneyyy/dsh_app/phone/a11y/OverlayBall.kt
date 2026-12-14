@@ -42,7 +42,7 @@ import kotlin.math.roundToInt
  * the right, level with the capsule. Dragged, it follows the finger and settles on the nearer side
  * — or back at the top centre, let go near it — where it stays (kept across tasks, like the pet's
  * dock: pet/EdgeSnap.kt). A confirm card lifts a ball resting on a side above it. Left alone it
- * fades, all of it alike, to the idle opacity, and one on a side slides half out of sight over it
+ * fades, all of it alike, to the 闲置时不透明度, and one on a side slides half out of sight over it
  * ([tucked]); a touch brings it back. The whole window (the ball and the room round it) takes the
  * touch, so the half that shows is easy to hit, and it is kept out of the system's edge-back
  * gesture.
@@ -189,7 +189,7 @@ internal class OverlayBall(
         ball.stopLabel = stopLabel
     }
 
-    /** The whole ball's opacity: the Idle opacity when idle, full otherwise. */
+    /** The whole ball's opacity: the 闲置时不透明度 when idle, full otherwise. */
     fun setIdle(alpha: Float, animated: Boolean, durationMs: Long) = OverlayMotion.fadeIdle(root, alpha, animated, durationMs)
 
     /**
@@ -351,7 +351,7 @@ internal class OverlayBall(
 
     /**
      * The ring round the ball while it is held; the stop when it closes. Frame callbacks on the
-     * wall clock ([HoldToStop]), not an animator: with Remove animations on, an animator would end at once and the
+     * wall clock ([HoldToStop]), not an animator: with 移除动画 an animator would end at once and the
      * hold would never stop anything.
      */
     private val holdTick = object : Runnable {

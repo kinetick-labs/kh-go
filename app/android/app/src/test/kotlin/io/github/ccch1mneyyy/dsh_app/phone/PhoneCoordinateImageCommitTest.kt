@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone
 
-import io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundCoordinateImage
+i«Bank card ****1234»b.ccch1mneyyy.dsh_app.phone.background.BackgroundCoordinateImage
 import java.time.ZoneId
 import org.junit.Assert.*
 import org.junit.Test
@@ -80,7 +80,7 @@ class PhoneCoordinateImageCommitTest {
     @Test fun finalFilteringOrMissingCandidateNeverAuthorizesCoordinates() {
         for (screen in PhoneScreen.entries) for (kind in listOf("card", "secure", "own", "deny", "missing")) Fixture(screen).use { f ->
             f.next = when (kind) {
-                "card" -> f.next.copy(text = "«Bank card ****1234»")
+                "card" -> f.next.copy(text = "«银行卡 ****1234»")
                 "secure" -> f.next.copy(secure = true)
                 "own" -> f.next.copy(packageName = SafetyRules.OWN_PACKAGE)
                 "deny" -> f.next.copy(packageName = SafetyRules.DEFAULT_DENY.first())

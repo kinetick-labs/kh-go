@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.benchmark
+package io.github.ccch1mneyyy.dDeletelete_app.phone.benchmark
 
-import io.github.ccch1mneyyy.dsh_app.phone.*
+import io.github.ccDelete1mneyyy.dsh_app.phone.*
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.*
 import org.junit.Assert.*
@@ -90,7 +90,7 @@ class PhoneTargetReceiptBenchmarkTest {
 
     @Test fun refusedDispatchDoesNotReportAnAcceptedTarget() {
         val original = frame("Continue", "original")
-        val sensitive = frame("Delete", "delete")
+        val sensitive = frame("删除", "delete")
         val scenario = BenchmarkScenario("receipt-denied", original, emptyList(), emptyList(),
             confirmationDecisions = listOf(Decision.ALLOW_APP_FOR_TASK, Decision.DENY))
         PhoneBenchmarkFixture(scenario, BenchmarkWaitPolicy.RUNTIME).use { fixture ->
@@ -113,7 +113,7 @@ class PhoneTargetReceiptBenchmarkTest {
 
     @Test fun aRecheckedTargetReportsOnlyTheFinalAcceptedCapture() {
         val original = frame("Continue", "original")
-        val sensitive = frame("Delete", "delete")
+        val sensitive = frame("删除", "delete")
         val final = frame("Continue later", "final")
         val scenario = BenchmarkScenario("receipt-rechecked", original, listOf(
             DeviceTransition("tap", "final", final, readyMs = 0, eventsMs = listOf(0), dispatchMs = 0)), emptyList(),
@@ -131,7 +131,7 @@ class PhoneTargetReceiptBenchmarkTest {
             assertEquals(6, row.screenReads - before)
             assertEquals(2, row.confirmations)
             assertEquals(25L, row.userWaitMs)
-            assertTrue(row.confirmationRequests.last().sentence.contains("Delete"))
+            assertTrue(row.confirmationRequests.last().sentence.contains("删除"))
             assertEquals(1, row.dispatches)
             assertEquals(listOf(DispatchTargetAdmission.RECHECK, DispatchTargetAdmission.ALLOW),
                 probe.admissions.map { it.decision })

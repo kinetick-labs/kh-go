@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
-
-import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
+package io.github.ccchHand the password and verification code to the user. The fee is <参数>. Call back <参数>, using <参数>.ion code to the user. The fee is 120 yuan. Call back +86 138 0013 8000, using “Wang Ming”.tent>b.ccch1mneyyy.dsh_app.p## StepsPhon## Entryen
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -43,7 +41,7 @@ class PhoneSkillDrafterTest {
             assertFalse(prompt.contains(privateValue))
         for (publicValue in listOf("TAP_XY", "<input>", document.apps.single(), "S1", document.display, document.description, document.whenToUse, "accepted_unverified"))
             assertTrue(prompt.contains(publicValue))
-        assertTrue(request(english = false).prompt.contains("<input content>"))
+        assertTrue(request(english = false).prompt.contains("<输入内容>"))
         assertNull(PhoneSkillDrafter.prepare("Instructions", true, trace.copy(eligible = false), emptyList()))
     }
 
@@ -67,7 +65,7 @@ class PhoneSkillDrafterTest {
         val chinese = document.copy(name = "phone-query", english = false)
         assertFalse(request(false).parse(markdown(chinese))!!.document.english)
         assertEquals("invalid", problem { request(true).parse(markdown(chinese)) }.code)
-        assertEquals("invalid", problem { request(false).parse(markdown(chinese).replace("## Steps", "## Entry")) }.code)
+        assertEquals("invalid", problem { request(false).parse(markdown(chinese).replace("## 步骤", "## 入口")) }.code)
     }
 
     @Test fun metadataAndBodyRedactionPreserveAppDigitsAndRealEdits() {
@@ -85,8 +83,8 @@ class PhoneSkillDrafterTest {
     }
 
     @Test fun archivedLegacyTextRetainsSafetyInstructionsAndRemovesPrivateValues() {
-        val original = "Leave passwords and verification codes to the user. The fee is one hundred twenty yuan. Call back at +86 138 0013 8000, using "Wang Ming"."
-        assertEquals("Hand passwords and verification codes to the user. The fee is <parameter>. Call back <parameter>; use <parameter>.",
+        val original = "密码、验证码交给用户。费用为壹佰贰拾元。回电 +86 138 0013 8000，用“王明”。"
+        assertEquals("密码、验证码交给用户。费用为<参数>。回电 <参数>，用<参数>。",
             PhoneSkillValidation.redactLegacy(original))
         val canary = "fixtureOnlyAlphabeticSecret"
         for (value in listOf("API_KEY=$canary", "Authorization: Bearer $canary", "sk-$canary", "Cookie: SID=$canary")) {

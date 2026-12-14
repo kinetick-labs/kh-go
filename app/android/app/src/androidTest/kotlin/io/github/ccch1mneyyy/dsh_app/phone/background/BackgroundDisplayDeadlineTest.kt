@@ -1,7 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
-
-import android.os.Bundle
-import android.os.SystemClock
+package io.github.ccch1mneExecuted on background screend on background screenfielddsh_app.phone.Screen (b[0-9]+)ext request acceptedListstTextInput fieldtText request acceptedstarted yetl effectstarted yettarted yetxtTexts.BuTextNo further submissionistrt anText request accepted.os.SystemClock
 import android.test.AndroidTestCase
 import io.github.ccch1mneyyy.dsh_app.phone.A11yState
 import io.github.ccch1mneyyy.dsh_app.phone.ActionLog
@@ -39,7 +36,7 @@ class BackgroundDisplayDeadlineTest : AndroidTestCase() {
                 val listReply = f.respond
                 f.respond = { request -> listReply(request).apply {
                     putInt(Proto.COUNT, 4)
-                    putStringArray(Proto.A_ROLE, arrayOf("List", "Text", "Text", "Text"))
+                    putStringArray(Proto.A_ROLE, arrayOf("列表", "文本", "文本", "文本"))
                     val labels = arrayOf("named", "left", "nested", "outside")
                     putStringArray(Proto.A_LABEL, labels)
                     val bounds = IntArray(16) { if (it % 4 < 2) 0 else 100 }
@@ -239,7 +236,7 @@ class BackgroundDisplayDeadlineTest : AndroidTestCase() {
                     Proto.OP_PROBE -> putInt(Proto.RUNTIME_WAIT, 1)
                     Proto.OP_TAP, Proto.OP_OBSERVE -> {
                         putInt(Proto.COUNT, rows)
-                        putStringArray(Proto.A_ROLE, Array(rows) { "Text" })
+                        putStringArray(Proto.A_ROLE, Array(rows) { "文本" })
                         putStringArray(Proto.A_LABEL, Array(rows) { "row${it + 1}" })
                         putIntArray(Proto.A_FLAGS, IntArray(rows))
                         putIntArray(Proto.A_INDENT, IntArray(rows))
@@ -312,7 +309,7 @@ class BackgroundDisplayDeadlineTest : AndroidTestCase() {
                 when (request.getString(Proto.OP)) {
                     Proto.OP_OBSERVE -> {
                         putInt(Proto.COUNT, 2)
-                        putStringArray(Proto.A_ROLE, arrayOf("List", "Text"))
+                        putStringArray(Proto.A_ROLE, arrayOf("列表", "文本"))
                         putStringArray(Proto.A_LABEL, arrayOf("", "row-one"))
                         putIntArray(Proto.A_FLAGS, intArrayOf(Proto.FLAG_SCROLLABLE, 0))
                         putIntArray(Proto.A_INDENT, intArrayOf(0, 1))
@@ -352,7 +349,7 @@ class BackgroundDisplayDeadlineTest : AndroidTestCase() {
                     putBoolean(Proto.ACCEPTED, inputApplied)
                     putBundle(Proto.SEARCH_SUBMIT_TARGET, Bundle().apply {
                         putInt(Proto.COUNT, 1)
-                        putStringArray(Proto.A_ROLE, arrayOf("Input field"))
+                        putStringArray(Proto.A_ROLE, arrayOf("输入框"))
                         putStringArray(Proto.A_LABEL, arrayOf("field"))
                         putIntArray(Proto.A_INDENT, intArrayOf(0))
                         putIntArray(Proto.A_FLAGS, intArrayOf(Proto.FLAG_EDITABLE))
@@ -365,10 +362,10 @@ class BackgroundDisplayDeadlineTest : AndroidTestCase() {
                 try {
                     val stopped = pending.perform { allowed }
                     assertFalse(stopped.ok)
-                    assertEquals(stopped.message, inputApplied, stopped.message.contains("Text request accepted"))
+                    assertEquals(stopped.message, inputApplied, stopped.message.contains("已接受文字请求"))
                     if (inputApplied) {
                         assertFalse(stopped.stoppedBeforeWrite)
-                        assertTrue(stopped.message, stopped.message.contains("Did not continue submitting"))
+                        assertTrue(stopped.message, stopped.message.contains("没有继续提交"))
                     }
                     assertFalse(stopped.message.contains("private-value"))
                     assertFalse(pending.perform { true }.ok)
@@ -394,8 +391,8 @@ class BackgroundDisplayDeadlineTest : AndroidTestCase() {
             val result = f.withDeadline { f.display.perform(PhoneAction.Type(f.screenId, 1, "private-value", submit = true)) }
             assertFalse(result.ok)
             assertTrue(result.deadlineReached)
-            assertTrue(result.message, result.message.contains("Text request accepted"))
-            assertFalse(result.message, result.message.contains("Not started yet"))
+            assertTrue(result.message, result.message.contains("已接受文字请求"))
+            assertFalse(result.message, result.message.contains("尚未开始执行"))
             assertFalse(result.message, result.message.contains("private-value"))
             assertEquals(listOf(Proto.OP_TEXT), f.operations())
         } finally { f.close() }
@@ -416,9 +413,9 @@ class BackgroundDisplayDeadlineTest : AndroidTestCase() {
                 val result = f.withDeadline { f.display.perform(PhoneAction.Type(f.screenId, 1, "value", submit = true)) }
                 assertFalse(result.ok)
                 assertTrue(result.deadlineReached)
-                assertEquals(!attempted, result.message.contains("Not started yet"))
-                assertEquals(attempted, result.message.contains("Partial effect"))
-                assertFalse(result.message.contains("Text request accepted"))
+                assertEquals(!attempted, result.message.contains("尚未开始执行"))
+                assertEquals(attempted, result.message.contains("部分效果"))
+                assertFalse(result.message.contains("已接受文字请求"))
                 assertEquals(listOf(Proto.OP_TEXT), f.operations())
             } finally { f.close() }
         }
@@ -437,7 +434,7 @@ class BackgroundDisplayDeadlineTest : AndroidTestCase() {
             val result = f.withDeadline { f.display.perform(PhoneAction.Type(f.screenId, 1, "value", submit = true)) }
             assertFalse(result.ok)
             assertFalse(result.deadlineReached)
-            assertFalse(result.message, result.message.contains("Not started yet"))
+            assertFalse(result.message, result.message.contains("尚未开始执行"))
             assertEquals(listOf(Proto.OP_TEXT), f.operations())
         } finally { f.close() }
     }
@@ -508,7 +505,7 @@ class BackgroundDisplayDeadlineTest : AndroidTestCase() {
                 putString(Proto.PKG, pkg)
                 if (uid == null) remove(Proto.TARGET_UID) else putInt(Proto.TARGET_UID, uid)
                 putInt(Proto.COUNT, 2)
-                putStringArray(Proto.A_ROLE, arrayOf("List", "Text"))
+                putStringArray(Proto.A_ROLE, arrayOf("列表", "文本"))
                 putStringArray(Proto.A_LABEL, arrayOf("rows", "item"))
                 putIntArray(Proto.A_FLAGS, intArrayOf(Proto.FLAG_SCROLLABLE, 0))
                 putIntArray(Proto.A_INDENT, intArrayOf(0, 1))
@@ -581,7 +578,7 @@ class BackgroundDisplayDeadlineTest : AndroidTestCase() {
                 }
                 putInt(Proto.COUNT, count)
                 putInt(Proto.ELEMENT_OVERFLOW, 131 - count)
-                putStringArray(Proto.A_ROLE, Array(count) { if (it + 1 == listId) "List" else "Text" })
+                putStringArray(Proto.A_ROLE, Array(count) { if (it + 1 == listId) "列表" else "文本" })
                 val labels = Array(count) { if (it + 1 == listId) "rows" else "item-$it" }
                 putStringArray(Proto.A_LABEL, labels)
                 val bounds = IntArray(count * 4) { if (it % 4 < 2) 0 else 100 }
@@ -786,7 +783,7 @@ class BackgroundDisplayDeadlineTest : AndroidTestCase() {
             assertEquals(102L, now)
             assertEquals(PlanOutcome.TIMEOUT, observed.stop?.outcome)
             assertTrue(observed.value.ok)
-            assertEquals("Executed on background screen", observed.value.message)
+            assertEquals("已在后台屏执行", observed.value.message)
             assertFalse(observed.value.deadlineReached)
             assertNull(observed.value.screen)
             assertFalse(Thread.currentThread().isInterrupted)
@@ -832,7 +829,7 @@ class BackgroundDisplayDeadlineTest : AndroidTestCase() {
             f.ready()
             val first = core.call(PhoneToolCatalog.SCREEN, mapOf("background" to true))
             assertFalse(first.text, first.isError)
-            val oldId = checkNotNull(Regex("Screen (b[0-9]+)").find(first.text)).groupValues[1]
+            val oldId = checkNotNull(Regex("屏幕 (b[0-9]+)").find(first.text)).groupValues[1]
             assertNotNull(f.display.target(oldId, 1))
             f.requests.clear()
 
@@ -843,7 +840,7 @@ class BackgroundDisplayDeadlineTest : AndroidTestCase() {
             assertEquals(102L, now)
             assertEquals(PlanOutcome.TIMEOUT, observed.stop?.outcome)
             assertTrue(observed.value.ok)
-            assertEquals("Executed on background screen", observed.value.message)
+            assertEquals("已在后台屏执行", observed.value.message)
             assertFalse(observed.value.deadlineReached)
             assertNull(observed.value.screen)
             assertFalse(Thread.currentThread().isInterrupted)
@@ -854,7 +851,7 @@ class BackgroundDisplayDeadlineTest : AndroidTestCase() {
 
             val next = core.call(PhoneToolCatalog.TAP, mapOf("screen" to oldId, "id" to 1))
             assertTrue(next.text, next.isError)
-            assertTrue(next.text, next.text.contains("Screen $oldId has expired"))
+            assertTrue(next.text, next.text.contains("屏幕 $oldId 已经过期"))
             assertEquals("stale", core.log.last()?.decision)
             assertNull(oldTarget)
             assertNull(oldFrame)
@@ -1041,11 +1038,11 @@ class BackgroundDisplayDeadlineTest : AndroidTestCase() {
         fun ready() {
             val peerReply = respond
             try {
-                openFrame("Input field", "field", Proto.FLAG_EDITABLE or Proto.FLAG_SCROLLABLE, "android.widget.EditText")
+                openFrame("输入框", "field", Proto.FLAG_EDITABLE or Proto.FLAG_SCROLLABLE, "android.widget.EditText")
             } finally { respond = peerReply }
         }
 
-        fun openList(label: String = "rows") = openFrame("List", label, Proto.FLAG_SCROLLABLE, "android.widget.ListView")
+        fun openList(label: String = "rows") = openFrame("列表", label, Proto.FLAG_SCROLLABLE, "android.widget.ListView")
 
         private fun openFrame(role: String, label: String, flags: Int, className: String): String {
             assertTrue(display.open(target).ok)
@@ -1097,7 +1094,7 @@ class BackgroundDisplayDeadlineTest : AndroidTestCase() {
 
         fun frameReply(reply: Bundle) = reply.apply {
             putInt(Proto.COUNT, 1)
-            putStringArray(Proto.A_ROLE, arrayOf("Text"))
+            putStringArray(Proto.A_ROLE, arrayOf("文本"))
             putStringArray(Proto.A_LABEL, arrayOf("ready"))
             putIntArray(Proto.A_FLAGS, intArrayOf(0))
             putIntArray(Proto.A_INDENT, intArrayOf(0))

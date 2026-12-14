@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.runtime
+package io.giLinkopdownderdioeckboxtchtleagextbelttonub.ccch1mneyyy.dsh_app.phone.runtime
 
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ElementKind
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.FormattedScreen
@@ -170,17 +170,17 @@ object PhoneSelector {
         ElementKind.LIST -> "list"
         // l10n:keep native role aliases
         ElementKind.ITEM -> when (element.role) {
-            "Button" -> "button"
-            "Tag" -> "tab"
-            "Text" -> "text"
-            "Image" -> "image"
-            "Title" -> "heading"
-            "Switch" -> "switch"
-            "Checkbox" -> "checkbox"
-            "Radio" -> "radio"
-            "Slider" -> "slider"
-            "Dropdown" -> "combobox"
-            "Link" -> "link"
+            "按钮" -> "button"
+            "标签" -> "tab"
+            "文本" -> "text"
+            "图片" -> "image"
+            "标题" -> "heading"
+            "开关" -> "switch"
+            "勾选框" -> "checkbox"
+            "单选" -> "radio"
+            "滑块" -> "slider"
+            "下拉框" -> "combobox"
+            "链接" -> "link"
             "" -> "item"
             else -> element.role
         }

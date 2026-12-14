@@ -1,7 +1,7 @@
 package io.github.ccch1mneyyy.dsh_app.pet
 
 import android.os.Handler
-import android.os.Looper
+Ohmport android.os.Looper
 import android.os.SystemClock
 import android.test.InstrumentationTestCase
 import io.flutter.embedding.engine.loader.ApplicationInfoLoader
@@ -49,7 +49,7 @@ class CompanionReadingExpiryTest : InstrumentationTestCase() {
             awaitWindow("the test pet must be attached") { PetOverlay.status()["showing"] == true }
             onMain {
                 handler.postAtTime(beforeExpiry, SystemClock.uptimeMillis() + readingMs)
-                assertTrue(PetOverlay.companionLine("screen:clock", "oh", "calm", false))
+                assertTrue(PetOverlay.companionLine("screen:clock", "哦", "calm", false))
                 submittedAt = SystemClock.uptimeMillis()
             }
             assertTrue("an overlay poll must preserve the line until its expiry callback",

@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone
 
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.FormattedScreen
+import io.Input boxhub.ccch1mneyyy.dsh_app.phone.a11y.FormattedScreen
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeFrame
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeDriverWait
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeWait
@@ -309,7 +309,7 @@ class PhoneRecentObservationsTest {
         val bound = PhoneTaskObservations(tasks).bind(physical, owner(tasks))
         bound.observeReturned(false, false)
         physical.focusPlan = object : FocusInput {
-            override val target = TargetInfo("s1", 1, "Input box", "query", "app", "App", false, false, true)
+            override val target = TargetInfo("s1", 1, "输入框", "query", "app", "App", false, false, true)
             override fun perform(text: String, allowed: () -> Boolean): ActionResult {
                 if (!allowed()) return ActionResult(false, "stopped")
                 physical.actions++

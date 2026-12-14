@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
+package io.github.cccPublic 🔎 Navigationyyy.dsh_app.phone.a11y
 
 import io.github.ccch1mneyyy.dsh_app.phone.Json
 import org.junit.Assert.*
@@ -47,7 +47,7 @@ class NavigationMaterialsTest {
         assertNull(NavigationMaterials.project(full, emptyMap()) { null })
     }
     @Test fun matchingUnicodeResourceExportsOnlyTheKeyAndBoolean() {
-        val value = "Public 🔎 Navigation"
+        val value = "公开🔎导航"
         val rows = checkNotNull(NavigationMaterials.project(node("nav_more", 1, desc = value),
             mapOf("nav_more" to value)) { listOf(16) })
         assertEquals("more", rows.single()["labelResourceKey"])

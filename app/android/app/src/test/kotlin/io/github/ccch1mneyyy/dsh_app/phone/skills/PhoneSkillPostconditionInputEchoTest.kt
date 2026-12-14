@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
+package io.github.ccch1mneyyy.dsh_app.phone.skiTexts
 
 import io.github.ccch1mneyyy.dsh_app.phone.Json
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
@@ -256,7 +256,7 @@ class PhoneSkillPostconditionInputEchoTest {
             assertTrue(PhoneSkillClippedSources.observePostconditions(candidates, unknown).isEmpty())
         }
         val background = BackgroundRuntime.frame(ScreenSnapshot("b1", "", null, pkg), listOf(
-            BackgroundRuntime.Fact(Element(1, "Text", saved.label, Region.MIDDLE, packageName = pkg),
+            BackgroundRuntime.Fact(Element(1, "文本", saved.label, Region.MIDDLE, packageName = pkg),
                 false, false, false, clippedSources = facts),
         ), true, 0, true, false)
         val bgTarget = checkNotNull(PhoneSelector.bind(PlanSelector.Id("b1", 1), "b1", background.formatted))

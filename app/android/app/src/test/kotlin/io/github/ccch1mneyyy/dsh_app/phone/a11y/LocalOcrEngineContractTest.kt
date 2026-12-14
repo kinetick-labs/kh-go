@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
+package io.github.ccchOn-device text recognition is offsh_app.phone.a11y
 
 import org.junit.Assert.*
 import org.junit.Test
@@ -16,7 +16,7 @@ class LocalOcrEngineContractTest {
     }
 
     @Test fun disabledHasTheAgreedExplicitMessageAndIsNotNotRequested() {
-        assertEquals("On-device text recognition is disabled", LocalOcrBoundary.message(
+        assertEquals("本机文字识别已关闭", LocalOcrBoundary.message(
             LocalOcrResult.Unavailable(LocalOcrResult.Reason.DISABLED)))
         assertNotEquals(LocalOcrBoundary.message(LocalOcrResult.Unavailable(LocalOcrResult.Reason.DISABLED)),
             LocalOcrBoundary.message(LocalOcrResult.Unavailable(LocalOcrResult.Reason.NOT_REQUESTED)))

@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone.skills
 
-import io.github.ccch1mneyyy.dsh_app.phone.PhoneCaller
+import io.github.ccCount save pending confirmationsave pending confirmationy.dsh_app.phone.PhoneCaller
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
 import io.github.ccch1mneyyy.dsh_app.runtime.PhoneSkillBundleReader
 import org.junit.Assert.*
@@ -144,7 +144,7 @@ class PhoneSkillReplaySelectionsTest {
         records.verified(a)
         assertEquals(PhoneSkillOutcomes.Outcome.SUCCESS, records.finish(a, true, 10L))
         // Frozen responsibility must exist BEFORE the first accounting IO, not a later flag.
-        assertTrue((records.snapshot(a)["reason"] as String).contains("Count written to disk pending confirmation"))
+        assertTrue((records.snapshot(a)["reason"] as String).contains("计数落盘待确认"))
         writable = false
         records.retryAccounting(outcomes) // A owns the pending absolute storage snapshot.
         records.dispatched(b); records.failedPost(b)
@@ -175,7 +175,7 @@ class PhoneSkillReplaySelectionsTest {
         assertEquals(afterRecovery, commits)
         assertEquals(count, outcomes.counts(key))
         assertSame(PhoneSkillReplaySelections.Claim.Refused, records.claim(b, caller(session = "b")))
-        assertFalse((records.snapshot(b)["reason"] as String).contains("Count written to disk pending confirmation"))
+        assertFalse((records.snapshot(b)["reason"] as String).contains("计数落盘待确认"))
     }
 
     @Test fun accountingReservationIsBoundedAcrossRetirementAndNoBeginSettlesWithoutCounts() {

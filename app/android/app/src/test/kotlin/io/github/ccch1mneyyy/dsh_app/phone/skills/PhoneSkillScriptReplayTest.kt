@@ -1,5 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
-
+package io.github.ccch1mneyyy.dsh_app.phone.skilNot started started
 import io.github.ccch1mneyyy.dsh_app.phone.Either
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneTasks
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PhonePlan
@@ -163,7 +162,7 @@ class PhoneSkillScriptReplayTest {
         assertEquals(before, record(saved.document.name).readText())
         for (params in listOf(emptyMap(), mapOf("query" to null), values + ("extra" to "PRIVATE_EXTRA"))) {
             val rejected = resolve(saved.document.name, params, owner) as Either.Left
-            assertTrue(rejected.value.contains("Not started"))
+            assertTrue(rejected.value.contains("未开始"))
             assertFalse(rejected.value.contains("PRIVATE_"))
             assertFalse(rejected.value.contains('\n'))
         }
@@ -269,7 +268,7 @@ class PhoneSkillScriptReplayTest {
             val result = replay.replay(name, values, runtime) as PhoneSkillScriptReplay.Preparation.NotStarted
             assertEquals(PhoneSkillScriptReplay.NotStartedReason.NOT_FOUND, result.reason)
             assertFalse(result.message.contains(name))
-            assertTrue(result.message.contains("Not started"))
+            assertTrue(result.message.contains("未开始"))
         }
         assertEquals(0, runtime.calls)
     }

@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.runtime
-
-import java.io.File
+package io.github.ccch1mneyyy.dsh_app.Place output files for the user in `/sdcard/Download/KH-Go/`.nt (KH Go Mobile)Environment (KH Go Mobile)
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Paths
@@ -15,7 +13,7 @@ class GuestAgentsModeTest {
             val file = File(root, "root/.dsh/AGENTS.md")
             GuestSetup.writeAgentsMd(root, phoneStorage = true, phoneControl = true)
             val original = file.readBytes()
-            assertTrue(file.readText().contains("# Runtime environment (KH Go mobile edition)"))
+            assertTrue(file.readText().contains("# 运行环境（KH Go 手机版）"))
 
             GuestSetup.writeAgentsMd(root, phoneStorage = true, phoneControl = true, nativeLocale = "en")
             val english = file.readText()
@@ -26,7 +24,7 @@ class GuestAgentsModeTest {
             assertTrue(english.contains("## Local diagnostics"))
             assertTrue(english.contains("Ubuntu 24.04 environment (proot, no root required)"))
             assertTrue(english.contains("`/sdcard/Download/KH-Go/`"))
-            assertFalse(english.contains("# Runtime environment (KH Go mobile edition)"))
+            assertFalse(english.contains("# 运行环境（KH Go 手机版）"))
 
             GuestSetup.writeAgentsMd(root, phoneStorage = true, phoneControl = true, directEngine = true, nativeLocale = "en")
             val direct = file.readText()
@@ -332,7 +330,7 @@ class GuestAgentsModeTest {
             GuestSetup.writeAgentsMd(root, phoneStorage = true)
             val text = File(root, "root/.dsh/AGENTS.md").readText()
             // The folder FilesPlugin saves into and lists, with no space to quote in shell commands.
-            assertTrue(text.contains("Put output files for the user in `/sdcard/Download/KH-Go/`."))
+            assertTrue(text.contains("给用户的产出文件放到 `/sdcard/Download/KH-Go/`。"))
             assertFalse(text.contains("/sdcard/Download/KH Go/"))
         } finally { root.deleteRecursively() }
     }
@@ -343,7 +341,7 @@ class GuestAgentsModeTest {
             val file = File(root, "root/.dsh/AGENTS.md")
             GuestSetup.writeAgentsMd(root, phoneStorage = false)
             val proot = file.readText()
-            assertTrue(proot.contains("## Local diagnostics"))
+            assertTrue(proot.contains("## 本机诊断"))
             assertTrue(proot.contains("`\$DSH_HOME/dsh-app/diagnostics.md`"))
             assertTrue(proot.contains("dsh-go-support"))
             GuestSetup.writeAgentsMd(root, phoneStorage = false, directEngine = true)

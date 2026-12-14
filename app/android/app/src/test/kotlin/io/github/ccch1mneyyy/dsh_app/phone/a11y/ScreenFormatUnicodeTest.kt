@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
-
-import io.github.ccch1mneyyy.dsh_app.phone.Json
+package io.giAAub.cAch1mneyyy.dsA_aAp.pB/CnA.a11yAAimport io.github.ccch1mneyyy.dsh_app.phone.Json
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -21,21 +19,21 @@ class ScreenFormatUnicodeTest {
         assertEquals(expected, screen.elements.single().label)
         assertEquals(raw, screen.elements.single().fullText)
         assertEquals("Published screen text must survive UTF-8 without replacement", screen.text, received)
-        assertTrue(received.contains("[1] Button $expected"))
+        assertTrue(received.contains("[1] 按钮 $expected"))
     }
 
     @Test fun clippingDoesNotSplitASupplementaryCharacterInAPublishedLabel() {
-        val raw = "A".repeat(58) + "\uD83D\uDE00" + "B"
-        assertPublishedLabel(raw, "A".repeat(58) + "…")
+        val raw = "甲".repeat(58) + "\uD83D\uDE00" + "乙"
+        assertPublishedLabel(raw, "甲".repeat(58) + "…")
     }
 
     @Test fun clippingKeepsBmpAndCompleteSupplementaryBoundariesUnchanged() {
         val emoji = "\uD83D\uDE00"
         val cases = listOf(
-            "A".repeat(61) to ("A".repeat(59) + "…"),
-            ("A".repeat(58) + emoji) to ("A".repeat(58) + emoji),
-            ("A".repeat(59) + emoji + "B") to ("A".repeat(59) + "…"),
-            ("A".repeat(57) + emoji + "BC") to ("A".repeat(57) + emoji + "…"),
+            "甲".repeat(61) to ("甲".repeat(59) + "…"),
+            ("甲".repeat(58) + emoji) to ("甲".repeat(58) + emoji),
+            ("甲".repeat(59) + emoji + "乙") to ("甲".repeat(59) + "…"),
+            ("甲".repeat(57) + emoji + "乙丙") to ("甲".repeat(57) + emoji + "…"),
         )
         for ((raw, expected) in cases) assertPublishedLabel(raw, expected)
     }

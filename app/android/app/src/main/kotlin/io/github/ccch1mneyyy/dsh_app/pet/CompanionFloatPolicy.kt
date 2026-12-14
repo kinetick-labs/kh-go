@@ -51,7 +51,7 @@ internal class CompanionFloatRecovery {
 
 /**
  * When the floating pet or her float sits half past the edge, peeking round it: nothing going on
- * for long enough (no touch, no bubble), or put away by hand (a fling, "tucked to the edge"). Put away by
+ * for long enough (no touch, no bubble), or put away by hand (a fling, 「收到边上」). Put away by
  * hand, the bubble up then goes with her and the rest of that reply stays tucked; a new reply
  * brings her out. Pure, for the JVM tests.
  */
@@ -76,7 +76,7 @@ internal class CompanionTuck(private val idleMs: Long) {
         return want
     }
 
-    /** Flung at the side or "Sent to the Side": her bubble up now ([bubbleId]) goes with her. */
+    /** Flung at the side or 「收到边上」: her bubble up now ([bubbleId]) goes with her. */
     fun putAway(bubbleId: String?) {
         byHand = true
         putAwayBubble = bubbleId

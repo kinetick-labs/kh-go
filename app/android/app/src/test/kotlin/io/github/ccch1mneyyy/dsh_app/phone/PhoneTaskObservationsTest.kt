@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone
 
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.MainScreenDriver
+import io.Input fieldut fieldut fieldut fieldhub.ccch1mneyyy.dsh_app.phone.a11y.MainScreenDriver
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.FormattedScreen
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.ConditionCheck
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeDispatch
@@ -705,7 +705,7 @@ class PhoneTaskObservationsTest {
         bound.observeReturned(false, false)
         var closed = 0
         physical.focusPlan = object : FocusInput {
-            override val target = TargetInfo("s1", 1, "Input box", "Search", "app", "App", false, false, true)
+            override val target = TargetInfo("s1", 1, "输入框", "Search", "app", "App", false, false, true)
             override fun perform(text: String, allowed: () -> Boolean): ActionResult = error("retired plan dispatched")
             override fun close() { closed++ }
         }
@@ -723,7 +723,7 @@ class PhoneTaskObservationsTest {
         var physicalInputs = 0
         var admission: (() -> Boolean)? = null
         physical.focusPlan = object : FocusInput {
-            override val target = TargetInfo("s1", 1, "Input box", "Search", "app", "App", false, false, true)
+            override val target = TargetInfo("s1", 1, "输入框", "Search", "app", "App", false, false, true)
             override fun perform(text: String, allowed: () -> Boolean): ActionResult {
                 admission = allowed
                 if (!allowed()) return ActionResult(false, "refused")
@@ -753,7 +753,7 @@ class PhoneTaskObservationsTest {
         var called = 0
         var closed = 0
         physical.focusPlan = object : FocusInput {
-            override val target = TargetInfo("s1", 1, "Input box", "Search", "app", "App", false, false, true)
+            override val target = TargetInfo("s1", 1, "输入框", "Search", "app", "App", false, false, true)
             override fun perform(text: String, allowed: () -> Boolean): ActionResult { called++; return ActionResult(true, "unexpected") }
             override fun close() { closed++ }
         }
@@ -771,7 +771,7 @@ class PhoneTaskObservationsTest {
         val bound = PhoneTaskObservations(tasks).bind(physical, owner(tasks))
         bound.observeReturned(false, false)
         physical.focusPlan = object : FocusInput {
-            override val target = TargetInfo("s1", 1, "Input box", "Search", "app", "App", false, false, true)
+            override val target = TargetInfo("s1", 1, "输入框", "Search", "app", "App", false, false, true)
             override fun perform(text: String, allowed: () -> Boolean) =
                 ActionResult(allowed(), "after", ScreenSnapshot("sAfter", "new INPUT", "App", "app"))
             override fun close() {}

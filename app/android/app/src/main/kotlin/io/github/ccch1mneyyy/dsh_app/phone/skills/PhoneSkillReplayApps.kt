@@ -24,7 +24,7 @@ internal object PhoneSkillReplayApps {
     fun summary(route: PhoneSkillRoute.Route): String? {
         if (route.descriptorId !in descriptors || SkillReplaySupport.screen(route) == null) return null
         return route.steps.indices.joinToString("\n") { index ->
-            "${index + 1}. Check the currently selected app, navigation page, and the single more-options item; if already selected, do not tap again; otherwise try only once and verify the actual selected state."
+            "${index + 1}. 核对当前所选应用、导航页面和唯一更多选项；已选中不再点击，否则只尝试一次，并核对实际选中状态。"
         }
     }
 }

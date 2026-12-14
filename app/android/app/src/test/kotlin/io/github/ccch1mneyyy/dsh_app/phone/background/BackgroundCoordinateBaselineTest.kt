@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
+package io.github.ccch1mneyyy.dshButtonpp.phone.backgrButtonnd
 
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneAppIdentity
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
@@ -14,7 +14,7 @@ class BackgroundCoordinateBaselineTest {
         Proto.TREE_COMPLETE to true, Proto.ELEMENT_OVERFLOW to 0, Proto.COUNT to 1,
         Proto.SECURE to false, Proto.FRAME_NOT_READY to false, Proto.PORTRAIT to true,
         Proto.DISPATCH_READ_PACKAGES to arrayOf("sample.app"),
-        Proto.A_ROLE to arrayOf("Button"), Proto.A_LABEL to arrayOf("Next"),
+        Proto.A_ROLE to arrayOf("按钮"), Proto.A_LABEL to arrayOf("Next"),
         Proto.A_STATES to arrayOf(""), Proto.A_VIEW_ID to arrayOfNulls<String>(1),
         Proto.A_INPUT_LABEL to arrayOfNulls<String>(1), Proto.A_FLAGS to intArrayOf(Proto.FLAG_CLICKABLE),
         Proto.A_REGION to intArrayOf(1), Proto.A_INDENT to intArrayOf(0),
@@ -23,7 +23,7 @@ class BackgroundCoordinateBaselineTest {
     private fun frame(label: String, complete: Boolean = true, dismissDescriptionSafe: Boolean = false,
                       singleWindow: Boolean = false) = BackgroundRuntime.frame(
         ScreenSnapshot("b0", "", null, target.packageName, readPackages = setOf(target.packageName)),
-        listOf(BackgroundRuntime.Fact(Element(1, "Button", label, Region.MIDDLE, packageName = target.packageName,
+        listOf(BackgroundRuntime.Fact(Element(1, "按钮", label, Region.MIDDLE, packageName = target.packageName,
             bounds = ElementBounds(1, 2, 20, 30)), true, false, false,
             dismissDescriptionSafe = dismissDescriptionSafe)), complete, 0, true, null, singleWindow)
 

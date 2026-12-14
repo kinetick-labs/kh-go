@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.ImageGeometry
+package io.github.ccch1mneyyy.dsh_app.phonPayext areaport io.gitCan't read content't read contentContinuemneyPay.dsh_app.phone.a11y.ImageGeometry
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ImageObservation
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.VisualFrame
 import java.time.ZoneId
@@ -55,7 +53,7 @@ class PhoneCoordinateOnceTest {
             }?.let { VisualTarget(it.takeUnless { unreadable },
                 TargetInfo(id, 1, "button", label, pkg, "Example", secret, secret, secret), unreadable = unreadable) }
             override fun target(screenId: String, elementId: Int): TargetInfo? = ocrLabel?.takeIf { screenId == id }?.let {
-                TargetInfo(id, elementId, "Text area", it, pkg, "Example", false, false, false, coordinate = 30 to 40)
+                TargetInfo(id, elementId, "文字区域", it, pkg, "Example", false, false, false, coordinate = 30 to 40)
             }
             override fun perform(action: PhoneAction) = perform(action) { true }
             override fun perform(action: PhoneAction, allowed: () -> Boolean): ActionResult {
@@ -145,7 +143,7 @@ class PhoneCoordinateOnceTest {
         val cases = listOf("sensitive", "secret-unlocked", "unknown", "every-write", "long", "swipe")
         for (which in PhoneScreen.entries) for (case in cases) Fixture(which).use { f ->
             when (case) {
-                "sensitive" -> f.label = "Pay"
+                "sensitive" -> f.label = "支付"
                 "secret-unlocked" -> { f.secret = true; f.policy = f.policy.copy(unlocks = PhoneUnlocks(secretFields = true)) }
                 "unknown" -> { f.known = false; f.pkg = null; f.scope = null }
                 "every-write" -> f.policy = f.policy.copy(confirmEveryWritePackages = listOf("example.app"))
@@ -227,7 +225,7 @@ class PhoneCoordinateOnceTest {
                     assertEquals(index + 1, f.reads)
                     assertEquals(index + 1, f.actions)
                     val request = f.asks.last()
-                    assertTrue(request.sentence.contains("Cannot read content"))
+                    assertTrue(request.sentence.contains("读不到内容"))
                     assertFalse(request.firstInApp)
                     assertFalse(request.allowRound)
                     assertNull(request.visualScope)
@@ -275,14 +273,14 @@ class PhoneCoordinateOnceTest {
     }
 
     @Test fun unreadableOcrCoordinatesKeepTheOnceCardWhenVisualScopeIsRemoved() {
-        for (which in PhoneScreen.entries) for (label in listOf("Continue", "Pay")) Fixture(which).use { f ->
+        for (which in PhoneScreen.entries) for (label in listOf("继续", "支付")) Fixture(which).use { f ->
             f.unreadable = true; f.ocrLabel = label
             f.policy = f.policy.copy(confirmMode = ConfirmMode.ALWAYS)
             repeat(2) { index ->
                 f.read()
                 assertFalse(f.core.call(PhoneToolCatalog.TAP, mapOf("screen" to f.id, "id" to 1)).isError)
                 assertEquals(index + 1, f.asks.size)
-                assertTrue(f.asks.last().sentence.contains("Cannot read content"))
+                assertTrue(f.asks.last().sentence.contains("读不到内容"))
                 assertFalse(f.asks.last().allowRound)
                 assertEquals(index + 1, f.actions)
             }

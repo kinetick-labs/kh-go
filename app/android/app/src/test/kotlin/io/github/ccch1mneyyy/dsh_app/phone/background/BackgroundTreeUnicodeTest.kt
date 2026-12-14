@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
+package io.giAhub.cAchAmn[1] Buttony.dAh_aButton.BBone.bAAkground
 
 import io.github.ccch1mneyyy.dsh_app.phone.Json
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
@@ -11,10 +11,10 @@ class BackgroundTreeUnicodeTest {
         Json.parse(String(Json.write(text).toByteArray(Charsets.UTF_8), Charsets.UTF_8)) as String
 
     @Test fun aClippedLabelCopiedFromUtf8OutputStillFindsItsBackgroundElement() {
-        val raw = "A".repeat(58) + "\uD83D\uDE00" + "B"
+        val raw = "甲".repeat(58) + "\uD83D\uDE00" + "乙"
         val label = BackgroundTree.label(raw, "", filled = true, password = false, secret = false)
         val elements = (1..5).map { id ->
-            Element(id, "Button", if (id == 1) label else "ordinary $id", Region.MIDDLE,
+            Element(id, "按钮", if (id == 1) label else "ordinary $id", Region.MIDDLE,
                 packageName = "example.app")
         }
         val text = BackgroundTree.render("b1", "Example", true, false, elements,
@@ -25,7 +25,7 @@ class BackgroundTreeUnicodeTest {
         assertTrue(frame.complete)
         assertEquals(5, frame.formatted.elements.size)
         val received = utf8RoundTrip(text)
-        val rowPrefix = "[1] Button "
+        val rowPrefix = "[1] 按钮 "
         val copied = received.lineSequence().map(String::trimStart)
             .single { it.startsWith(rowPrefix) }.removePrefix(rowPrefix)
         val request = Json.write(mapOf("screen" to "background", "steps" to listOf(mapOf(
@@ -39,7 +39,7 @@ class BackgroundTreeUnicodeTest {
             resolution is SelectorResolution.Found)
         assertEquals(1, (resolution as SelectorResolution.Found).element.id)
         assertEquals(ConditionCheck.Pending, gone)
-        assertEquals("A".repeat(58) + "…", copied)
+        assertEquals("甲".repeat(58) + "…", copied)
         assertEquals(label, copied)
         assertEquals(text, received)
         assertEquals(copied, BackgroundTree.inputLabel(raw, null, null, false, null))
@@ -48,10 +48,10 @@ class BackgroundTreeUnicodeTest {
     @Test fun normalClippingBoundariesKeepTheirExistingLabelsAndUtf16Budget() {
         val emoji = "\uD83D\uDE00"
         val cases = listOf(
-            "A".repeat(57) + emoji + "BB" to "A".repeat(57) + emoji + "…",
-            "A".repeat(59) + emoji + "B" to "A".repeat(59) + "…",
-            "A".repeat(61) to "A".repeat(59) + "…",
-            "A".repeat(58) + emoji to "A".repeat(58) + emoji,
+            "甲".repeat(57) + emoji + "乙乙" to "甲".repeat(57) + emoji + "…",
+            "甲".repeat(59) + emoji + "乙" to "甲".repeat(59) + "…",
+            "甲".repeat(61) to "甲".repeat(59) + "…",
+            "甲".repeat(58) + emoji to "甲".repeat(58) + emoji,
         )
         for ((raw, expected) in cases) {
             val label = BackgroundTree.label(raw, "", filled = true, password = false, secret = false)
@@ -59,7 +59,7 @@ class BackgroundTreeUnicodeTest {
             assertTrue(label.length <= BackgroundTree.LINE_CAP)
             assertEquals(expected, BackgroundTree.inputLabel(raw, null, null, false, null))
             val text = BackgroundTree.render("b1", "Example", true, false,
-                listOf(Element(1, "Button", label, Region.MIDDLE)), background = true, poorTree = true,
+                listOf(Element(1, "按钮", label, Region.MIDDLE)), background = true, poorTree = true,
                 overflow = 0, treeComplete = true)
             assertEquals(text, utf8RoundTrip(text))
         }

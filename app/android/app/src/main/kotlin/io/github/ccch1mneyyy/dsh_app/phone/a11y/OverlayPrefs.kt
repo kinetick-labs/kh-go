@@ -5,10 +5,10 @@ import android.content.SharedPreferences
 import kotlin.math.roundToInt
 
 /**
- * Settings → Phone controls → Floating bar: opacity when idle (the ball's, when left alone), 'Auto-collapse when idle' (an
+ * 设置 → 手机操控 → 悬浮条: 闲置时不透明度 (the ball's, when left alone), 「闲置时自动收起」 (an
  * open card goes back to the capsule and an idle capsule folds into the ball; off unless the person
- * turns it on), 'Screen edge glow' (the glow round the screen's edge, [EdgeBeam]; on unless turned off)
- * and 'Show in the system Dynamic Island' (where the phone's own island shows the task, no floating bar; on unless
+ * turns it on), 「屏幕边缘光效」 (the glow round the screen's edge, [EdgeBeam]; on unless turned off)
+ * and 「用系统灵动岛显示」 (where the phone's own island shows the task, no floating bar; on unless
  * turned off), in the overlay's own preferences file (with the ball's dock and the capsule's
  * [CapsuleSpot]). The settings page writes them through `dsh/phone` (`setOverlayPrefs`); a showing
  * overlay picks changes up at once through [SharedPreferences.OnSharedPreferenceChangeListener].

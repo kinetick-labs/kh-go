@@ -1,7 +1,5 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
-import io.github.ccch1mneyyy.dsh_app.phone.benchmark.ModelStep
+package io.github.ccch1mneyyy.dsh_app.phoneDevice offce offge summary changes onlyice off「Skip」ice offce offio.gitCannot confirm plan completion yetce offce offistneyyListdsh_aSubmitted send / search action on keyboard..*
+imporInputio.github.ccch1mneyyy.dsPayapp.phone.benchmark.ModelStep
 import io.github.ccch1mneyyy.dsh_app.phone.benchmark.ScriptedPhoneModel
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.*
 import java.time.ZoneId
@@ -201,7 +199,7 @@ class PhoneLocalDismissTest {
                         observationChanged = previous?.observationKeys != after.observationKeys)
                     else after.snapshot.text
                 val message = if (nativeTypeReceipt && action is PhoneAction.Type)
-                    typedNote(label, ReadBackMatch.SAME) + if (action.submit) "Submitted the send / search action on the keyboard." else ""
+                    typedNote(label, ReadBackMatch.SAME) + if (action.submit) "已提交键盘上的发送 / 搜索操作。" else ""
                     else "Tap done"
                 return ActionResult(true, message, after.snapshot.copy(text = text + resultNote).takeUnless { discardActionScreen })
             }
@@ -339,7 +337,7 @@ class PhoneLocalDismissTest {
         Fixture().use { f ->
             f.driver.nodes = listPage()
             f.answer = { Decision.DENY }
-            val result = f.run(mapOf("do" to "collect", "on" to mapOf("role" to "List"), "max_pages" to 1))
+            val result = f.run(mapOf("do" to "collect", "on" to mapOf("role" to "列表"), "max_pages" to 1))
             assertEquals(1, f.collections)
             assertTrue(f.tapped.isEmpty())
             assertEquals(PlanOutcome.DENIED, result.outcome)
@@ -398,7 +396,7 @@ class PhoneLocalDismissTest {
             assertEquals(PlanOutcome.EXPECT_FAILED, result.outcome)
             assertEquals(listOf("Continue", "Skip"), f.tapped)
             assertEquals(false, result.steps.single().localActions.single().closed)
-            assertFalse(f.last!!.text.contains("This device is off"))
+            assertFalse(f.last!!.text.contains("本机关了"))
         }
     }
 
@@ -414,7 +412,7 @@ class PhoneLocalDismissTest {
             assertEquals(PlanOutcome.DONE, local.outcome)
             assertEquals(false, local.closed)
             assertNull(local.resolved)
-            assertFalse(f.last!!.text, f.last!!.text.contains("This device is off"))
+            assertFalse(f.last!!.text, f.last!!.text.contains("本机关了"))
         }
     }
 
@@ -427,7 +425,7 @@ class PhoneLocalDismissTest {
             assertEquals(PlanOutcome.DONE, local.outcome)
             assertNull(local.closed)
             assertNull(local.resolved)
-            assertFalse(f.last!!.text, f.last!!.text.contains("This device is off"))
+            assertFalse(f.last!!.text, f.last!!.text.contains("本机关了"))
         }
     }
 
@@ -493,7 +491,7 @@ class PhoneLocalDismissTest {
                 assertEquals(message, revocation == "none", message.contains(inputName))
                 assertEquals(message, revocation == "none", message.contains(detailed))
                 assertTrue(message, message.contains(PhoneTasks.CANCELLED_MESSAGE))
-                assertTrue("the input acknowledgement remains visible: $message", message.contains("Input"))
+                assertTrue("the input acknowledgement remains visible: $message", message.contains("输入"))
             }
         }
     }
@@ -513,7 +511,7 @@ class PhoneLocalDismissTest {
     @Test fun aDescriptionChangedDuringConfirmationIsRejectedByTheFreshCapture() {
         Fixture().use { f ->
             f.answer = {
-                if (f.prompts.size == 2) f.driver.nodes = listOf(button("Skip", viewId = "sample.app:id/skip", description = "Pay"))
+                if (f.prompts.size == 2) f.driver.nodes = listOf(button("Skip", viewId = "sample.app:id/skip", description = "支付"))
                 Decision.ALLOW_ONCE
             }
             val result = f.run(tap())
@@ -542,7 +540,7 @@ class PhoneLocalDismissTest {
                     viewId = "sample.app:id/row_${index + 1}") }
             f.driver.nodes = rows("Continue", "Old item")
             f.driver.digestActions = true
-            f.driver.resultNote = "\nOCR/V caption for the same final frame"
+            f.driver.resultNote = "\n同次最终帧 OCR/V 附文"
             f.afterTap = { label -> f.driver.nodes = rows(if (label == "Continue") "Skip" else "Ready", "New item") }
             val model = ScriptedPhoneModel()
             model.receive(f.call(PhoneToolCatalog.SCREEN, mapOf("image" to false)), ModelStep(PhoneToolCatalog.SCREEN))
@@ -558,8 +556,8 @@ class PhoneLocalDismissTest {
             assertEquals(final.snapshot.id, next["screen"])
             assertEquals(final.formatted.elements.single { it.label == "New item 7" }.id, next["id"])
             assertTrue(out.text.contains(final.snapshot.text + f.driver.resultNote))
-            assertFalse(out.text.contains("List changes only"))
-            assertFalse(out.text.contains("Change summary"))
+            assertFalse(out.text.contains("只列变化"))
+            assertFalse(out.text.contains("变化摘要"))
         }
     }
 
@@ -771,7 +769,7 @@ class PhoneLocalDismissTest {
             assertEquals(PlanCondition.Exists(PlanSelector.Literal(text = "Ready")), step.satisfiedExpect)
             assertEquals(listOf(closedSkip(1)), step.localActions)
             assertTrue(f.last!!.text.contains("Skip"))
-            assertTrue(f.last!!.text.contains("1 step"))
+            assertTrue(f.last!!.text.contains("1 步"))
             assertFalse(f.last!!.text.contains("localActions"))
         }
     }
@@ -983,7 +981,7 @@ class PhoneLocalDismissTest {
     @Test fun runCollectionKeepsItsBodyWhenItsFinalPromptIsDismissed() {
         Fixture().use { f ->
             f.driver.nodes = listPage()
-            val result = f.run(mapOf("do" to "collect", "on" to mapOf("role" to "List"),
+            val result = f.run(mapOf("do" to "collect", "on" to mapOf("role" to "列表"),
                 "max_pages" to 1, "expect" to exists("Ready")))
             assertEquals(PlanOutcome.DONE, result.outcome)
             assertEquals(1, f.collections)
@@ -996,7 +994,7 @@ class PhoneLocalDismissTest {
             val text = ((wire["content"] as List<*>).single() as Map<*, *>)["text"] as String
             assertEquals(out.text, text)
             assertEquals(1, text.split(checkNotNull(step.output)).size - 1)
-            assertTrue(text, text.contains("This machine turned off "Skip""))
+            assertTrue(text, text.contains("本机关了「Skip」"))
             assertEquals("Skip", step.localActions.single().label)
         }
     }
@@ -1014,7 +1012,7 @@ class PhoneLocalDismissTest {
             assertEquals(PlanOutcome.STOPPED, result.outcome)
             assertTrue(result.steps.single().completed)
             assertEquals(after.snapshot.text, result.screen)
-            assertTrue(result.message.orEmpty().contains("Cannot yet confirm the plan is complete"))
+            assertTrue(result.message.orEmpty().contains("尚不能确认计划完成"))
             assertEquals(listOf("Continue", "Skip"), f.tapped)
             assertTrue(after.complete)
             assertTrue(after.formatted.hidden > 0)
@@ -1025,7 +1023,7 @@ class PhoneLocalDismissTest {
             assertNull(action.resolved)
             assertNull(action.packageName)
             assertNull(action.traceIndex)
-            assertFalse(f.last!!.text.contains("This device is off"))
+            assertFalse(f.last!!.text.contains("本机关了"))
         }
     }
 
@@ -1122,7 +1120,7 @@ class PhoneLocalDismissTest {
             assertTrue(step.completed)
             assertEquals(listOf(LocalActionResult("Skip")), step.localActions)
             assertTrue(out.text.contains("Skip"))
-            assertFalse(out.text.contains("This device is off"))
+            assertFalse(out.text.contains("本机关了"))
         }
     }
 
@@ -1137,7 +1135,7 @@ class PhoneLocalDismissTest {
             assertEquals(PlanOutcome.STOPPED, out.nativePlanResult!!.outcome)
             assertEquals(listOf(LocalActionResult("Skip")), out.nativePlanResult!!.steps.single().localActions)
             assertTrue(out.text.contains("Skip"))
-            assertFalse(out.text.contains("This device is off"))
+            assertFalse(out.text.contains("本机关了"))
         }
     }
 
@@ -1147,7 +1145,7 @@ class PhoneLocalDismissTest {
             f.collectSources = setOf("earlier.app", "sample.app")
             f.afterTap = { f.driver.nodes = page(); f.policies = f.policies.copy(denyPackages = listOf("earlier.app")) }
             val out = if (runtime) {
-                f.run(mapOf("do" to "collect", "on" to mapOf("role" to "List"), "expect" to exists("Ready")))
+                f.run(mapOf("do" to "collect", "on" to mapOf("role" to "列表"), "expect" to exists("Ready")))
                 checkNotNull(f.last)
             } else {
                 f.call(PhoneToolCatalog.SCREEN, mapOf("image" to false))
@@ -1229,7 +1227,7 @@ class PhoneLocalDismissTest {
                 f.policies = f.policies.copy(denyPackages = listOf("earlier.app"))
             }
             val out = f.call(PhoneToolCatalog.RUN, mapOf("steps" to listOf(
-                mapOf("do" to "collect", "on" to mapOf("role" to "List")),
+                mapOf("do" to "collect", "on" to mapOf("role" to "列表")),
                 mapOf("do" to "tap", "on" to mapOf("text" to "Next")))))
             assertTrue(out.isError)
             assertEquals(listOf("Skip"), f.tapped)

@@ -1,7 +1,7 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
+package io.github.ccch1mneyyySearch_2_app.phSearch_2skiQuerys
 
-import io.github.ccch1mneyyy.dsh_app.phone.Json
-import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
+import io.github.cSearch_2mneyyy.dsh_app.phSearch_2Json
+impoSearch_2o.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PhonePlan
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PhonePlanResult
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PlanAction
@@ -131,13 +131,13 @@ class PhoneSkillScriptEditingTest {
         val s = store()
         val before = install(s)
         val old = PhoneSkillScript.parse(checkNotNull(before.script))
-        val reply = call("skills.renameScriptParameter", s, mapOf("parameter" to "query", "newName" to "Search_2"))
+        val reply = call("skills.renameScriptParameter", s, mapOf("parameter" to "query", "newName" to "搜索_2"))
         val changed = PhoneSkillScript.parse(reply["script"] as Map<*, *>)
-        assertEquals(listOf("Search_2", "scope"), changed.parameters.map { it.name })
+        assertEquals(listOf("搜索_2", "scope"), changed.parameters.map { it.name })
         assertEquals(old.parameters.map { it.label }, changed.parameters.map { it.label })
         assertEquals(old.revision, changed.revision)
         assertEquals(old.apps, changed.apps)
-        val bound = changed.bind(mapOf("Search_2" to "item", "scope" to "folder"))
+        val bound = changed.bind(mapOf("搜索_2" to "item", "scope" to "folder"))
         assertEquals(old.bind(mapOf("query" to "item", "scope" to "folder")), bound)
         assertEquals("query", ((bound.steps.last().action as PlanAction.Tap).on as PlanSelector.Literal).text)
         val persisted = store().get(name)
@@ -145,7 +145,7 @@ class PhoneSkillScriptEditingTest {
         assertEquals(before.status, persisted.status)
         assertNotEquals(before.readFingerprint, persisted.readFingerprint)
         assertEquals(Json.write(changed.toMap()), Json.write(persisted.script))
-        call("skills.renameScriptParameter", s, mapOf("parameter" to "Search_2", "newName" to "Search_2"))
+        call("skills.renameScriptParameter", s, mapOf("parameter" to "搜索_2", "newName" to "搜索_2"))
         assertEquals(persisted.history, store().get(name).history)
         assertEquals(Json.write(before.script), Json.write(call("skills.restore", s)["script"]))
     }
@@ -348,7 +348,7 @@ class PhoneSkillScriptEditingTest {
         }
         val bound = script().bind(mapOf("query" to "item", "scope" to "folder"))
         // The compiler's character rule permits digits first, Unicode letters and underscores.
-        for (newName in listOf("1query", "_", "Query", "한글", "𠮷", "𐐀", "𐒥")) {
+        for (newName in listOf("1query", "_", "查询", "한글", "𠮷", "𐐀", "𐒥")) {
             call("skills.renameScriptParameter", s, mapOf("parameter" to "query", "newName" to newName))
             val reopened = PhoneSkillScript.parse(checkNotNull(store().get(name).script))
             assertEquals(newName, reopened.parameters.first().name)

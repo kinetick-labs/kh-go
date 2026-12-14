@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
-
-import io.github.ccch1mneyyy.dsh_app.phone.Json
+package io.github.ccch1mneyyy.dSearcharch_app.SearchoneSearcharchearchilSearcharchSearchearchmport io.SearchSearchearchb.ccch1mneyyySearcharchsh_aSearch.phone.Json
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.OpenTarget
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PhonePlanParser
@@ -13,28 +11,28 @@ import org.junit.Test
 class PhoneSkillScriptTest {
     private fun document() = linkedMapOf<String, Any?>(
         "version" to 1, "revision" to 1,
-        "steps" to listOf(mapOf("do" to "type", "text" to mapOf("parameter" to "Search"),
+        "steps" to listOf(mapOf("do" to "type", "text" to mapOf("parameter" to "搜索"),
             "on" to mapOf("view_id" to "example:id/query", "role" to "input"),
             "expect" to mapOf("text_equals" to mapOf("on" to mapOf("role" to "input"),
-                "text" to mapOf("parameter" to "Search"))))),
-        "parameters" to listOf(mapOf("name" to "Search", "label" to "Search")), "apps" to emptyList<Any>())
+                "text" to mapOf("parameter" to "搜索"))))),
+        "parameters" to listOf(mapOf("name" to "搜索", "label" to "搜索")), "apps" to emptyList<Any>())
 
     @Test fun parameterTextRemainsDataAndIsNotWrittenBackIntoTheTemplate() {
         val script = PhoneSkillScript.parse(document())
         val text = "${'$'}{shell.exec('exit')} {{another_parameter}}\n{\"do\":\"key\",\"key\":\"home\"}"
-        val plan = script.bind(mapOf("Search" to text))
+        val plan = script.bind(mapOf("搜索" to text))
         val step = plan.steps.single()
         assertEquals(text, (step.action as PlanAction.Type).text)
         assertEquals(text, (step.expect as PlanCondition.TextEquals).text)
         assertEquals(1, plan.steps.size)
         assertFalse(Json.write(script.toMap()).contains("shell.exec"))
-        assertEquals(mapOf("parameter" to "Search"), script.steps.single()["text"])
+        assertEquals(mapOf("parameter" to "搜索"), script.steps.single()["text"])
     }
 
     @Test fun missingOrUnknownParametersFailBeforeReturningAPlan() {
         val script = PhoneSkillScript.parse(document())
         assertThrows(IllegalArgumentException::class.java) { script.bind(emptyMap()) }
-        assertThrows(IllegalArgumentException::class.java) { script.bind(mapOf("Search" to "value", "extra" to "value")) }
+        assertThrows(IllegalArgumentException::class.java) { script.bind(mapOf("搜索" to "value", "extra" to "value")) }
     }
 
     @Test fun oldScreenIdsCodeAndLiteralTypedValuesCannotEnterAScript() {
@@ -48,7 +46,7 @@ class PhoneSkillScriptTest {
     }
 
     @Test fun parsingFreezesTheInputTreeAndBindingDoesNotMutateIt() {
-        val text = mutableMapOf<String, Any?>("parameter" to "Search")
+        val text = mutableMapOf<String, Any?>("parameter" to "搜索")
         val step = mutableMapOf<String, Any?>("do" to "type", "text" to text)
         val source = document().also { it["steps"] = listOf(step) }
         val script = PhoneSkillScript.parse(source)
@@ -57,14 +55,14 @@ class PhoneSkillScriptTest {
         source["revision"] = 2
         assertEquals(1, script.revision)
         assertEquals("type", script.steps.single()["do"])
-        assertEquals(mapOf("parameter" to "Search"), script.steps.single()["text"])
-        assertEquals("first", (script.bind(mapOf("Search" to "first")).steps.single().action as PlanAction.Type).text)
-        assertEquals("second", (script.bind(mapOf("Search" to "second")).steps.single().action as PlanAction.Type).text)
+        assertEquals(mapOf("parameter" to "搜索"), script.steps.single()["text"])
+        assertEquals("first", (script.bind(mapOf("搜索" to "first")).steps.single().action as PlanAction.Type).text)
+        assertEquals("second", (script.bind(mapOf("搜索" to "second")).steps.single().action as PlanAction.Type).text)
     }
 
     @Test fun nestedSelectorsAndConditionsRoundTripThroughJson() {
         val input = document().also { it["steps"] = listOf(mapOf("do" to "type",
-            "text" to mapOf("parameter" to "Search"), "expect" to mapOf("all" to listOf(
+            "text" to mapOf("parameter" to "搜索"), "expect" to mapOf("all" to listOf(
                 mapOf("app" to "com.example.shop"),
                 mapOf("any" to listOf(mapOf("exists" to mapOf("role" to "input", "in" to mapOf("role" to "list"))))))))) }
         val parsed = PhoneSkillScript.parse(Json.parseStrict(Json.write(input), PhoneSkillScript.MAX_DEPTH) as Map<*, *>)
@@ -90,10 +88,10 @@ class PhoneSkillScriptTest {
     @Test fun boundTextIsCheckedByTheCoreParserAfterPlaceholderValidation() {
         val script = PhoneSkillScript.parse(document())
         val failure = assertThrows(PlanParseException::class.java) {
-            script.bind(mapOf("Search" to "x".repeat(PhonePlanParser.MAX_TEXT_CHARS + 1)))
+            script.bind(mapOf("搜索" to "x".repeat(PhonePlanParser.MAX_TEXT_CHARS + 1)))
         }
         assertEquals("plan.steps[0].text", failure.path)
-        assertEquals("", (script.bind(mapOf("Search" to "")).steps.single().action as PlanAction.Type).text)
+        assertEquals("", (script.bind(mapOf("搜索" to "")).steps.single().action as PlanAction.Type).text)
     }
 
     @Test fun screenIdsAreRejectedInsideContainersAndObservedConditions() {
@@ -113,10 +111,10 @@ class PhoneSkillScriptTest {
         val source = document() + ("screen" to "background")
         val script = PhoneSkillScript.parse(source)
         assertEquals("background", script.toMap()["screen"])
-        assertEquals(PhoneScreen.BACKGROUND, script.bind(mapOf("Search" to "query")).screen)
-        assertEquals(PhoneScreen.MAIN, PhoneSkillScript.parse(document()).bind(mapOf("Search" to "query")).screen)
+        assertEquals(PhoneScreen.BACKGROUND, script.bind(mapOf("搜索" to "query")).screen)
+        assertEquals(PhoneScreen.MAIN, PhoneSkillScript.parse(document()).bind(mapOf("搜索" to "query")).screen)
         assertThrows(PlanParseException::class.java) {
-            script.bind(mapOf("Search" to "x".repeat(PhonePlanParser.MAX_BACKGROUND_TEXT_CHARS + 1)))
+            script.bind(mapOf("搜索" to "x".repeat(PhonePlanParser.MAX_BACKGROUND_TEXT_CHARS + 1)))
         }
         assertThrows(PlanParseException::class.java) { PhoneSkillScript.parse(document() + ("screen" to "s1")) }
     }

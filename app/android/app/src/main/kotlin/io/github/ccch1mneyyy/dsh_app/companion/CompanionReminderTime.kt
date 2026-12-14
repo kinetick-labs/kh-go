@@ -6,7 +6,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 
-/** Reminders use the actual time zone rules on the target date, not the temporary offset from the day the words were spoken to project the future. */
+/** 提醒采用目标日的实际时区规则，不用原话当日的临时偏移推算未来。 */
 internal object CompanionReminderTime {
     fun observe(): Map<String, Any> {
         val now = System.currentTimeMillis()

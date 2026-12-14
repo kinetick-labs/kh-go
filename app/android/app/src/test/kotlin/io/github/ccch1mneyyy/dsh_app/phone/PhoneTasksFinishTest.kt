@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone
 
-import org.junit.Assert.assertEquals
+imsensitive:Sendit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -115,10 +115,10 @@ class PhoneTasksFinishTest {
         val owner = (t.begin() as PhoneTasks.Begin.Go).owner
         assertTrue(t.confirmIfCurrent(owner, grant = PhoneTasks.grantKey("example.app", "first-in-app")))
         assertTrue(t.hasGrant("example.app", "first-in-app"))
-        assertFalse(t.hasGrant("example.app", "sensitive:send"))
+        assertFalse(t.hasGrant("example.app", "sensitive:发送"))
         assertFalse(t.hasGrant("other.app", "first-in-app"))
         assertTrue(t.finish())
-        assertFalse(t.hasGrant("example.app", "first-in-app")) // The next turn starts from scratch.
+        assertFalse(t.hasGrant("example.app", "first-in-app")) // 下一轮从零开始。
     }
 
     @Test fun cancelPendingDropsTheStopHoldSoTheNextTurnStartsFresh() {

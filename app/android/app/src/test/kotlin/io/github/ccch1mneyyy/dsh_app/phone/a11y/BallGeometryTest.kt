@@ -46,7 +46,7 @@ class BallGeometryTest {
         assertTrue(OverlayBall.BALL_DP >= 48)
     }
 
-    // ---- Capsule at the lower middle of the screen ---------------------------------------------------------------------------
+    // ---- 胶囊在屏幕中下方 ---------------------------------------------------------------------------
 
     @Test fun theCapsuleSitsInTheLowerMiddleOfTheSafeArea() {
         val safeH = area.screenH - area.top - area.bottom
@@ -108,7 +108,7 @@ class BallGeometryTest {
         assertEquals(dp(300), CapsulePlacement.bodyHeight(natural = dp(300), maxCard = Int.MAX_VALUE, headerPart = headerH))
     }
 
-    // ---- Ball ------------------------------------------------------------------------------------
+    // ---- 小球 ------------------------------------------------------------------------------------
 
     @Test fun aBallNeverMovedRestsOnTheRightLevelWithTheCapsule() {
         val dock = BallGeometry.dockLevel(area, size, margin, centre)
@@ -167,7 +167,7 @@ class BallGeometryTest {
         assertEquals(30, BallGeometry.circleLeft(30, 30 + cardW, ball, Side.LEFT))
     }
 
-    // ---- Capsule draggable: remembers vertical, three horizontal anchors --------------------------------------------------------------------
+    // ---- 胶囊可拖：纵向记住、横向三个锚点 --------------------------------------------------------------------
 
     @Test fun aDraggedCapsuleKeepsItsHeightAsAShareOfTheSafeHeight() {
         val dropped = 700
@@ -284,7 +284,7 @@ class BallGeometryTest {
         }
     }
 
-    // ---- Ball half-hidden at the edge --------------------------------------------------------------------------------
+    // ---- 小球贴边半藏 --------------------------------------------------------------------------------
 
     @Test fun anIdleBallTucksHalfOutOfSightOverItsSide() {
         val right = EdgeSnap.position(Dock(Side.RIGHT, 0.5f), size, size, area, margin)
@@ -301,7 +301,7 @@ class BallGeometryTest {
         assertEquals(2400 - 63, BallGeometry.tucked(WindowPos(0, 0), Side.RIGHT, land, pad, ball).x + pad + ball / 2)
     }
 
-    // ---- Default top-centered island: the card expands downward, the small orb sits dead center -------------------------------------------------------
+    // ---- 默认顶部居中的岛：卡片向下展开，小球收在正中 -------------------------------------------------------
 
     @Test fun theDefaultIslandSitsAtTheTopCentreUnderTheStatusBarAndOpensDown() {
         val spot = CapsuleSpot()

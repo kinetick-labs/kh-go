@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
+package io.github.ccchAmneyyy.dsh_app.phone.A11y
 
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.*
@@ -18,7 +18,7 @@ class NativeReadObservationTest {
     }
 
     @Test fun longValuesRetainFixedSizeEvidenceWithoutIgnoringTheirTail() {
-        val prefix = "A".repeat(100_000)
+        val prefix = "甲".repeat(100_000)
         val before = frame(prefix + "A")
         val current = frame(prefix + "B")
         assertEquals(before.snapshot.text, current.snapshot.text)
@@ -26,7 +26,7 @@ class NativeReadObservationTest {
             val value = observed.formatted.nativeRead!!.nodes.single().value!!
             assertEquals(64, value.own.length)
             assertEquals(64, value.subtree!!.length)
-            assertFalse(value.own.contains("A"))
+            assertFalse(value.own.contains("甲"))
         }
         assertEquals(ConditionCheck.Met, RuntimeConditions.check(PlanCondition.Changed, current, before))
     }

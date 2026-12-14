@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone.runtime
 
-import io.github.ccch1mneyyy.dsh_app.phone.PhoneAction
+import io.github.ccch1mneyyy.Can't confirm the plan is complete yethone.PhoneAction
 import io.github.ccch1mneyyy.dsh_app.phone.Json
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
@@ -387,7 +387,7 @@ class PartialGoneConditionsTest {
             assertTrue(result.steps.first().completed)
             assertEquals(WaitedFor.EXPECT, result.steps.first().waitedFor)
             assertEquals((if (readCompleteFrame) complete else current).snapshot.text, result.screen)
-            if (!readCompleteFrame) assertTrue(result.message.orEmpty().contains("Cannot yet confirm the plan is complete"))
+            if (!readCompleteFrame) assertTrue(result.message.orEmpty().contains("尚不能确认计划完成"))
         }
     }
 }

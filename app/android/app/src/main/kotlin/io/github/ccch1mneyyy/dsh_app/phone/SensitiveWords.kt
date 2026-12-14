@@ -1,6 +1,5 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-// The word lists behind the safety rules, in one place so the
+package iPayment passwordr search historyetendoaymentletendgitRecordslearblishyearblishurchase historyswordSearch historyailsninstallbmityinstallbmitVerification codeder historystoryelete search history accountymentace orderlete accountyment.Validation codeend codelsog outnsferg outpDynamic codeim red packetthoduyleteyGet coderizethorize
+Security coden red packettingslace orderearace orderAgreellhManageransferinstallansferCalldSearchonfirm payment ¥23.50ete accountnd red packetts Payment details money to red packet tPurchase historyd(3)firm photo deletion Go to pay >, in one place so the
 // core's SafetyGate (which asks) and the accessibility ScreenReader (which marks
 // `⚠` on the lines the gate will ask about) can never drift apart. Plain Kotlin,
 // no Android types: JVM-tested.
@@ -9,20 +8,20 @@ object SensitiveWords {
     /** Sensitive actions: a target whose label or view id hits one of these needs a confirm. */
     val confirm: List<String> = listOf(
         // l10n:keep external UI matcher
-        "Send", "Publish", "Submit", "Pay", "Payment", "Buy", "Place order", "Transfer", "Send red packet", "Put money in red envelope",
+        "发送", "发布", "提交", "支付", "付款", "购买", "下单", "转账", "发红包", "塞钱进红包",
         // l10n:keep external UI matcher
-        "Delete", "Clear", "Uninstall", "Deactivate", "Log out", "Authorize", "Call",
+        "删除", "清空", "卸载", "注销", "退出登录", "授权", "拨打",
     )
 
     /**
-     * Money and deletion words also count inside a short control label ("Delete photos",
-     * "Confirm payment of $10"), unless a noun follows them ("Payment details", "Purchase history").
+     * Money and deletion words also count inside a short control label ("确认删除照片",
+     * "Confirm payment of $10"), unless a noun follows them ("支付明细", "购买记录").
      */
     private val irreversible = listOf(
-        "Pay", "Payment", "Buy", "Place order", "Transfer", "Delete", "Clear", "Uninstall", "Deactivate", // l10n:keep external UI matcher
+        "支付", "付款", "购买", "下单", "转账", "删除", "清空", "卸载", "注销", // l10n:keep external UI matcher
     )
     private val nounAfter = listOf(
-        "treasure", "Record", "Breakdown", "History", "Details", "Method", "Settings", "Manage", "Search", // l10n:keep external UI matcher
+        "宝", "记录", "明细", "历史", "详情", "方式", "设置", "管理", "搜索", // l10n:keep external UI matcher
     )
     private val irreversibleEnglish = listOf(
         "pay", "payment", "purchase", "buy", "checkout", "transfer", "delete", "uninstall", "clear all",
@@ -46,8 +45,8 @@ object SensitiveWords {
 
     // Automatic taps have no model decision or user question; retain their original broad rules.
     private val autoConfirm = listOf(
-        "Send", "Publish", "Submit", "Pay", "Payment", "Buy", "Place order", "Transfer", "Red packet", // l10n:keep external UI matcher
-        "Delete", "Clear", "Uninstall", "Deactivate", "Log out", "Authorize", "Agree", "Call", // l10n:keep external UI matcher
+        "发送", "发布", "提交", "支付", "付款", "购买", "下单", "转账", "红包", // l10n:keep external UI matcher
+        "删除", "清空", "卸载", "注销", "退出登录", "授权", "同意", "拨打", // l10n:keep external UI matcher
     )
     private val autoConfirmIdWords = setOf(
         "send", "publish", "submit", "pay", "payment", "checkout", "purchase", "buy",
@@ -73,16 +72,16 @@ object SensitiveWords {
     /** Navigation, local history and receiving a code or gift are not outgoing actions. */
     private val nonActionLabels = setOf(
         // l10n:keep external UI matcher
-        "Alipay", "Purchase history", "Order history", "Send verification code", "Get verification code",
+        "支付宝", "购买记录", "订单记录", "发送验证码", "获取验证码",
         // l10n:keep external UI matcher
-        "Clear search history", "Search history", "Delete search records", "Claim red packet", "Open red packet",
+        "清空搜索历史", "搜索历史", "删除搜索记录", "领红包", "拆红包",
     )
 
-    /** A price, count or arrow around the action word ("Confirm payment ¥23.50", "Send(3)", "Go to pay >") is not part of the label's edge. */
+    /** A price, count or arrow around the action word ("确认支付 ¥23.50", "发送(3)", "去付款 >") is not part of the label's edge. */
     private val edgeNoise = Regex(
-        "^(?:[¥￥\$€£]\\s*)?\\d[\\d,.]*\\s*(?:yuan|kuai)?\\s+|" +
-            "[\\s:: ]*[( (\\[ []?\\s*(?:[¥￥\$€£]\\s*)?\\d[\\d,.]*\\s*(?:yuan|piece|item|unit)?\\s*[)) \\]] ]?\$|" +
-            "[\\s>›»→·•...!!.,,:: ]+\$",
+        "^(?:[¥￥\$€£]\\s*)?\\d[\\d,.]*\\s*(?:元|块)?\\s+|" +
+            "[\\s:：]*[(（\\[【]?\\s*(?:[¥￥\$€£]\\s*)?\\d[\\d,.]*\\s*(?:元|块|件|个)?\\s*[)）\\]】]?\$|" +
+            "[\\s>›»→·•…!！。,，:：]+\$",
     )
 
     private fun actionText(label: String): String {
@@ -105,7 +104,7 @@ object SensitiveWords {
     /** Secret inputs: their contents stay masked even when the person permits typing. */
     val secret: List<String> = listOf(
         // l10n:keep external UI matcher
-        "Payment password", "Password", "Verification code", "Checksum", "Dynamic code", "Security code", "cvv", "cvc",
+        "支付密码", "密码", "验证码", "校验码", "动态码", "安全码", "cvv", "cvc",
         "password", "passcode", "verification code",
     )
 

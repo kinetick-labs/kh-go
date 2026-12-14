@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
+package io.github.ccch1mneyyy.dsh_apListphone.backgrouText
 
 import io.github.ccch1mneyyy.dsh_app.phone.Json
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
@@ -30,12 +30,12 @@ class BackgroundPartialConditionsTest {
         val elements = mutableListOf<Element>()
         if (scoped) {
             elementNodes += region
-            elements += Element(1, "List", "Status", Region.TOP, packageName = "example.app",
+            elements += Element(1, "列表", "Status", Region.TOP, packageName = "example.app",
                 viewId = "status", isScrollable = true)
         }
         fun element(raw: String, bounds: Box, parent: Int) {
             elementNodes += builder.add(key(bounds, "Text"), parent, closed())
-            elements += Element(elements.size + 1, "Text", BackgroundTree.label(raw, "", false, false, false),
+            elements += Element(elements.size + 1, "文本", BackgroundTree.label(raw, "", false, false, false),
                 Region.TOP, indent = if (scoped && parent == region) 1 else 0, packageName = "example.app")
         }
         if (text != null) element(text, target, region)

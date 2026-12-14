@@ -29,8 +29,8 @@ class ScreenFormatTest {
 
     @Test fun companionRecallsIndividualChildrenOfOneClickableRow() {
         val bounds = Box(0, 100, 300, 150)
-        val title = "Lighthouse · Episode 8"
-        val author = "A Zhou"
+        val title = "灯塔 · 第八集"
+        val author = "阿舟"
         val row = UiNode(clickable = true, bounds = bounds, children = listOf(
             UiNode(text = title, bounds = bounds),
             UiNode(desc = author, bounds = bounds),
@@ -47,12 +47,12 @@ class ScreenFormatTest {
 
     @Test fun companionKeepsTheChildrenOfAnAbsorbedCheckbox() {
         val bounds = Box(0, 100, 300, 150)
-        val title = "Lighthouse · Episode 8"
-        val author = "A Zhou"
+        val title = "灯塔 · 第八集"
+        val author = "阿舟"
         val check = UiNode(checkable = true, bounds = bounds, children = listOf(
             UiNode(text = title, bounds = bounds), UiNode(text = author, bounds = bounds),
         ))
-        for (prefix in listOf(null, "Favorite")) {
+        for (prefix in listOf(null, "收藏")) {
             val row = UiNode(clickable = true, bounds = bounds, children =
                 listOfNotNull(prefix?.let { UiNode(text = it, bounds = bounds) }, check))
             val input = companionInput(row)
@@ -67,28 +67,28 @@ class ScreenFormatTest {
         fun row(vararg labels: String, own: String? = null) = UiNode(text = own, clickable = true,
             bounds = bounds, children = labels.map { UiNode(text = it, bounds = bounds) })
         val input = companionInput(
-            row("Visible author", "A".repeat(220), "Truncated author"),
-            row("Hidden child", own = "Parent tag"),
-            *Array(12) { row("B".repeat(70), "Middle row author $it") },
+            row("可见作者", "甲".repeat(220), "截断后的作者"),
+            row("未展示的孩子", own = "父标签"),
+            *Array(12) { row("乙".repeat(70), "中间行作者$it") },
             budget = 600,
         )
         val screen = companion(input)
         assertTrue(screen.hidden > 0)
         val terms = screen.companionElementTexts
-        assertTrue(terms.contains("Visible author"))
-        assertTrue(terms.contains("Parent tag"))
-        assertFalse(terms.contains("Hidden child"))
-        assertFalse(terms.contains("A".repeat(220)))
-        assertFalse(terms.contains("Truncated author"))
+        assertTrue(terms.contains("可见作者"))
+        assertTrue(terms.contains("父标签"))
+        assertFalse(terms.contains("未展示的孩子"))
+        assertFalse(terms.contains("甲".repeat(220)))
+        assertFalse(terms.contains("截断后的作者"))
         for (index in 0 until 12) {
-            val author = "Middle row author $index"
+            val author = "中间行作者$index"
             assertEquals(screen.elements.any { it.label.endsWith(" · $author") }, terms.contains(author))
         }
     }
 
     @Test fun companionKeepsLongChatAndPostTextWithoutChangingPhoneLabels() {
         for (length in listOf(180, 199, 200)) {
-            val raw = "A".repeat(length - 6) + "Cookie lighthouse goodbye"
+            val raw = "甲".repeat(length - 6) + "饼干灯塔再见"
             val input = companionInput(UiNode(className = "android.widget.TextView", text = raw,
                 bounds = Box(0, 100, 300, 150)))
             val phone = ScreenFormat.format(input)
@@ -96,7 +96,7 @@ class ScreenFormatTest {
             assertEquals(raw, screen.elements.single().label)
             assertTrue(screen.text, screen.text.contains(raw))
             assertEquals(raw, screen.elements.single().fullText)
-            assertEquals("A".repeat(59) + "…", phone.elements.single().label)
+            assertEquals("甲".repeat(59) + "…", phone.elements.single().label)
             assertEquals(phone.text, ScreenFormat.format(input).text)
         }
     }
@@ -104,11 +104,11 @@ class ScreenFormatTest {
     @Test fun companionCapsAtTwoHundredWithoutSplittingUnicodeOrEscapingTheOriginalTwice() {
         val emoji = "\uD83D\uDE00"
         val cases = listOf(
-            "A".repeat(201) to ("A".repeat(199) + "…"),
-            ("A".repeat(198) + emoji) to ("A".repeat(198) + emoji),
-            ("A".repeat(198) + emoji + "B") to ("A".repeat(198) + "…"),
-            ("A".repeat(197) + emoji + "Yi Bing") to ("A".repeat(197) + emoji + "…"),
-            ("Draft \"A\" \\ " + "A".repeat(150)) to ("Draft \"A\" \\ " + "A".repeat(150)),
+            "甲".repeat(201) to ("甲".repeat(199) + "…"),
+            ("甲".repeat(198) + emoji) to ("甲".repeat(198) + emoji),
+            ("甲".repeat(198) + emoji + "乙") to ("甲".repeat(198) + "…"),
+            ("甲".repeat(197) + emoji + "乙丙") to ("甲".repeat(197) + emoji + "…"),
+            ("草稿 \"A\" \\ " + "甲".repeat(150)) to ("草稿 \"A\" \\ " + "甲".repeat(150)),
         )
         for ((raw, expected) in cases) {
             val input = companionInput(UiNode(className = "android.widget.Button", text = raw, clickable = true,
@@ -121,20 +121,20 @@ class ScreenFormatTest {
             assertEquals(screen.text, received)
             assertFalse(received.contains('\uFFFD'))
             val published = if ('"' in expected || '\\' in expected) Json.write(expected) else expected
-            assertTrue(received, received.contains("[1] Button $published"))
+            assertTrue(received, received.contains("[1] 按钮 $published"))
             assertTrue(ScreenFormat.format(input).elements.single().label.length <= 60)
         }
     }
 
     @Test fun companionReadsLongInputNamesAndValuesThroughTheSameMasking() {
-        val label = "Draft" + "A".repeat(178)
-        val value = "B".repeat(190)
+        val label = "草稿" + "甲".repeat(178)
+        val value = "乙".repeat(190)
         val input = companionInput(
             UiNode(className = "android.widget.EditText", desc = label, text = value, editable = true,
                 bounds = Box(0, 100, 300, 150)),
-            UiNode(className = "android.widget.EditText", hint = "Password", text = "never-visible-password",
+            UiNode(className = "android.widget.EditText", hint = "密码", text = "never-visible-password",
                 password = true, editable = true, bounds = Box(0, 200, 300, 250)),
-            UiNode(className = "android.widget.EditText", hint = "Verification code", text = "123456",
+            UiNode(className = "android.widget.EditText", hint = "验证码", text = "123456",
                 editable = true, bounds = Box(0, 300, 300, 350)),
         )
         val screen = companion(input)
@@ -145,7 +145,7 @@ class ScreenFormatTest {
         assertFalse(screen.text.contains("123456"))
         val phone = ScreenFormat.format(input)
         assertEquals(60, phone.elements.first().label.length)
-        assertTrue(phone.text.contains(Json.write("B".repeat(59) + "…")))
+        assertTrue(phone.text.contains(Json.write("乙".repeat(59) + "…")))
         assertFalse(phone.text.contains(value))
     }
 
@@ -163,10 +163,10 @@ class ScreenFormatTest {
             screen.text.length <= 600)
         assertTrue(screen.elements.isNotEmpty())
         assertEquals(nodes.first().text, screen.elements.first().label)
-        assertTrue(screen.text.contains("...plus ${screen.hidden} more items"))
+        assertTrue(screen.text.contains("…另有 ${screen.hidden} 项"))
         assertFalse(screen.text.contains("collect"))
         assertFalse(screen.text.contains("scroll"))
-        assertTrue(before.text.contains("Use collect or scroll"))
+        assertTrue(before.text.contains("用 collect 或 scroll"))
         assertEquals(before.text, after.text)
         assertEquals(before.keys, after.keys)
         assertEquals(before.elements.map { it.fingerprint }, after.elements.map { it.fingerprint })
@@ -174,7 +174,7 @@ class ScreenFormatTest {
     }
 
     @Test fun companionDropsGeneratedPoorTreeAdviceButKeepsThoseWordsInPageText() {
-        val raw = "This post discusses the difference between collect and scroll."
+        val raw = "这条帖子讨论 collect 和 scroll 的区别。"
         val input = companionInput(UiNode(text = raw, bounds = Box(0, 100, 300, 150)))
         val screen = companion(input)
         assertTrue(screen.poorTree)
@@ -186,7 +186,7 @@ class ScreenFormatTest {
 
     private fun buttonWindows(viewId: String?): List<UiWindow> {
         val frame = Box(0, 0, 400, 800)
-        val button = UiNode(className = "android.widget.Button", text = "Continue", clickable = true,
+        val button = UiNode(className = "android.widget.Button", text = "继续", clickable = true,
             viewId = viewId, bounds = Box(0, 100, 300, 150))
         return listOf(UiWindow(1, WindowKind.APP, "example.app", null, frame,
             UiNode(bounds = frame, children = listOf(button))))
@@ -228,9 +228,9 @@ class ScreenFormatTest {
 
     @Test fun passwordContentsNeverAppearAndCodesAreSecret() {
         val screen = format(
-            UiNode(className = "android.widget.EditText", text = "never-visible-password", hint = "Password",
+            UiNode(className = "android.widget.EditText", text = "never-visible-password", hint = "密码",
                 bounds = Box(0, 100, 300, 150), editable = true, password = true),
-            UiNode(className = "android.widget.EditText", text = "123456", hint = "Verification code",
+            UiNode(className = "android.widget.EditText", text = "123456", hint = "验证码",
                 bounds = Box(0, 200, 300, 250), editable = true),
         )
         assertFalse(screen.text.contains("never-visible-password"))
@@ -240,7 +240,7 @@ class ScreenFormatTest {
     }
 
     @Test fun warningMarkerAndWriteGateUseTheSameSensitiveSource() {
-        val screen = format(UiNode(className = "android.widget.Button", text = "Send",
+        val screen = format(UiNode(className = "android.widget.Button", text = "发送",
             bounds = Box(0, 100, 300, 150), clickable = true))
         val element = screen.elements.single()
         assertTrue(screen.text.contains("⚠"))
@@ -257,12 +257,12 @@ class ScreenFormatTest {
         val windows = listOf(UiWindow(1, WindowKind.APP, "com.github.android", "GitHub", frame, UiNode(bounds = frame)))
         val unreadable = ScreenFormat.format(
             ScreenInput("s1", "GitHub", "com.github.android", 400, 800, false, windows,
-                notes = listOf("Hint: this screen cannot be read"), unreadable = true),
+                notes = listOf("提示：这一屏读不到"), unreadable = true),
         )
         assertFalse(unreadable.text.contains(ScreenFormat.POOR_TREE_NOTE))
-        assertTrue(unreadable.text.contains("Cannot read this screen"))
+        assertTrue(unreadable.text.contains("这一屏读不到"))
 
-        // Same empty tree: without evidence of "being filtered", still report insufficient textual information.
+        // 同样的空树,没有"被过滤"的证据时,照旧说文字信息不足。
         val poor = ScreenFormat.format(ScreenInput("s2", "GitHub", "com.github.android", 400, 800, false, windows))
         assertTrue(poor.text.contains(ScreenFormat.POOR_TREE_NOTE))
     }
@@ -273,7 +273,7 @@ class ScreenFormatTest {
         val codeBox = Box(0, 600, 300, 650)
         val root = UiNode(bounds = frame, children = listOf(
             UiNode(bounds = passwordBox, password = true, editable = true),
-            UiNode(bounds = codeBox, text = "Verification code", showingHint = true, editable = true),
+            UiNode(bounds = codeBox, text = "验证码", showingHint = true, editable = true),
             UiNode(bounds = Box(0, 100, 300, 150), text = "ordinary", editable = true),
         ))
         val windows = listOf(UiWindow(1, WindowKind.APP, "example.app", null, frame, root))
@@ -335,13 +335,13 @@ class ScreenFormatTest {
         val display = format(UiNode(className = "android.widget.EditText", text = "", hint = "",
             viewId = "com.android.bbkcalculator:id/formula", bounds = Box(0, 100, 300, 150), clickable = true, editable = true))
         val line = display.text.lines().single { it.contains("formula") }
-        assertFalse(line, line.contains("empty"))
-        val search = format(UiNode(className = "android.widget.EditText", text = "Search", showingHint = true,
+        assertFalse(line, line.contains("空"))
+        val search = format(UiNode(className = "android.widget.EditText", text = "搜索", showingHint = true,
             bounds = Box(0, 100, 300, 150), editable = true))
-        assertTrue(search.text, search.text.lines().single { it.contains("Search") }.contains("empty"))
+        assertTrue(search.text, search.text.lines().single { it.contains("搜索") }.contains("空"))
         // Hint metadata alone is not a hint on screen.
-        val hinted = format(UiNode(className = "android.widget.EditText", hint = "Nickname",
+        val hinted = format(UiNode(className = "android.widget.EditText", hint = "昵称",
             bounds = Box(0, 100, 300, 150), editable = true))
-        assertFalse(hinted.text, hinted.text.lines().single { it.contains("Nickname") }.contains("empty"))
+        assertFalse(hinted.text, hinted.text.lines().single { it.contains("昵称") }.contains("空"))
     }
 }

@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
-import org.junit.Assert.*
+import oPayment passwordfication codejunit.Assert.*
 import org.junit.Test
 
 class NativeSecretPathTest {
@@ -20,8 +20,8 @@ class NativeSecretPathTest {
 
     @Test fun allNativeSecretKindsAllowASeparatePointAndProtectTheirOwnBounds() {
         val fields = listOf(password(),
-            UiNode(bounds = far, editable = true, hint = "Verification code"),
-            UiNode(bounds = far, editable = true, desc = "Payment password"),
+            UiNode(bounds = far, editable = true, hint = "验证码"),
+            UiNode(bounds = far, editable = true, desc = "支付密码"),
             UiNode(bounds = far, editable = true, viewId = "example.app:id/otp_input"),
             UiNode(bounds = far, editable = true, text = "verification code", showingHint = true))
         for (field in fields) {

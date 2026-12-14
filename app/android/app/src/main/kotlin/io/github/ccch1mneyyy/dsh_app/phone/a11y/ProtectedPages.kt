@@ -1,8 +1,7 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
+package iInstall from external sourcesibilityithuAccessibilitypecial app accesseveloper optionsLock screenshDeveloper optionsen lockhonePasswordvice adminy
+FingerprintPermissionsorFaceInstall unknown appsometricsl.Unknown sourcescurityle
 
-import java.util.Locale
-
-// System pages always handed back to the person: accessibility, device admin, developer options, app
+Privacy System pages always handed back to the person: accessibility, device admin, developer options, app
 // install / uninstall, permission pages — so the agent can never grant itself
 // anything. The driver reads these pages but refuses to act on them. Plain Kotlin.
 
@@ -88,9 +87,9 @@ object ProtectedPages {
 
     val titleWords: List<String> = listOf(
         // l10n:keep external UI matcher
-        "Accessibility", "Accessibility", "Developer options", "Developer options", "Device management", "Permission", "Install unknown apps", "Unknown source",
+        "无障碍", "辅助功能", "开发者选项", "开发人员选项", "设备管理", "权限", "安装未知应用", "未知来源",
         // l10n:keep external UI matcher
-        "Install from external sources", "Special app access", "Lock screen", "Screen lock", "Password", "Fingerprint", "Face", "Biometrics", "Security", "Privacy",
+        "安装外部来源", "特殊应用权限", "锁屏", "屏幕锁定", "密码", "指纹", "人脸", "生物识别", "安全", "隐私",
         "Accessibility", "Developer options", "Device admin", "Permission", "Install unknown", "Security", "Privacy",
     )
 

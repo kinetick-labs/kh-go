@@ -23,11 +23,11 @@ object SessionSearchGuest {
     private const val DSH_WEB = "/usr/local/bin/dsh web"
 
     // l10n:keep guest config comment
-    val PATCH_YAML = """# dsh-app: message search (conversation search). The KH Go App rewrites this file at every engine start and
+    val PATCH_YAML = """# dsh-app: message search (搜索对话). The KH Go App rewrites this file at every engine start and
 # passes it with --patch on normal launches (never in safe mode). Edits do not survive.
 - id: session-query-sqlite
   config:
-    path:!!js dshHomePath('session-search.sqlite')
+    path: !!js dshHomePath('session-search.sqlite')
     openAt: first-search
 """
 

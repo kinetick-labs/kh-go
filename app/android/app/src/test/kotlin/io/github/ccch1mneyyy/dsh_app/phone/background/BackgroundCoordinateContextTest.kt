@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
+package io.github.ccch1mneyyPaydshDeletepp.phone.background
 
-import io.github.ccch1mneyyy.dsh_app.phone.*
+import io.github.ccch1mneyyy.dPay_app.phone.*
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
 import java.nio.ByteBuffer
 import java.security.MessageDigest
@@ -88,7 +88,7 @@ class BackgroundCoordinateContextTest {
 
     @Test fun remoteRiskAndUnknownLongTailsDoNotBecomeSafePrefixes() {
         val nodes=nodes();val before=context(nodes)
-        for(word in listOf("Pay","Delete","password","verification code","A".repeat(5000)+"Pay")) {
+        for(word in listOf("支付","删除","password","verification code","A".repeat(5000)+"支付")) {
             assertFalse(matches(before,context(changed(nodes,2) {it.copy(text=word)})))
             assertFalse(matches(before,context(changed(nodes,2) {it.copy(description=word)})))
         }

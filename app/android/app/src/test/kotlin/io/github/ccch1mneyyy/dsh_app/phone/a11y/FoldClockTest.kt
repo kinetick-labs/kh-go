@@ -19,7 +19,7 @@ class FoldClockTest {
         start(now)
     }
 
-    // ---- Capsule: default form, fades after idle, restores on touch --------------------------------------------------------
+    // ---- 胶囊：默认形态，闲置后变淡，一碰就恢复 --------------------------------------------------------
 
     @Test fun itStartsAsTheCapsuleAndFadesWhenLeftAlone() {
         val c = open(1_000)
@@ -29,7 +29,7 @@ class FoldClockTest {
         assertEquals(Tick.NONE, c.tick(1_000 + dim - 1))
         assertEquals(Tick.DIM, c.tick(1_000 + dim))
         assertTrue(c.dimmed)
-        // Faded, it stays the capsule: without auto-collapse nothing more is due.
+        // Faded, it stays the capsule: without 自动收起 nothing more is due.
         assertNull(c.nextAt)
         assertEquals(Tick.NONE, c.tick(1_000 + 100 * dim))
         assertEquals(Form.CAPSULE, c.form)
@@ -70,7 +70,7 @@ class FoldClockTest {
         assertEquals(Tick.FOLD, c.tick(fold))
     }
 
-    // ---- Card: grows out of the capsule, stays open to watch KH Go work; only "Auto-collapse when idle"  folds it back ----------------------------
+    // ---- 卡片：从胶囊长出来，开着看 KH Go 干活；只有「闲置时自动收起」才收回 ----------------------------
 
     @Test fun theCardStaysOpenUntilTheLineIsTappedAgain() {
         val c = open()
@@ -136,7 +136,7 @@ class FoldClockTest {
         }
     }
 
-    // ---- Ball: collapsed manually; stays that way for this task until tapped open -------------------------------------------------
+    // ---- 小球：手动收起，本任务里一直保持，直到点开 -------------------------------------------------
 
     @Test fun theMarkFoldsUntilTheBallIsTapped() {
         val c = open()
@@ -189,7 +189,7 @@ class FoldClockTest {
         assertEquals(Form.CAPSULE, c.form)
     }
 
-    // ---- Auto-collapse ---------------------------------------------------------------------------------
+    // ---- 自动收起 ---------------------------------------------------------------------------------
 
     @Test fun autoFoldFoldsAnIdleCapsule() {
         val c = open(auto = true)
@@ -221,7 +221,7 @@ class FoldClockTest {
             assertTrue("$h opens it", c.hold(h, fold + 1))
             assertEquals(Form.CAPSULE, c.form)
         }
-        // The Stopped note doesn't: it is gone in a moment anyway.
+        // The 已停止 note doesn't: it is gone in a moment anyway.
         val c = open(auto = true)
         c.tick(fold)
         assertFalse(c.hold(Hold.STOPPED, fold + 1))
@@ -237,7 +237,7 @@ class FoldClockTest {
         assertEquals(2_000 + dim, c.nextAt)
     }
 
-    // ---- Waiting: nothing changes during confirmation, handback, interjection, or stopped ----------------------------------------------------
+    // ---- 等待：确认、交还、插话、已停止时什么都不变 ----------------------------------------------------
 
     @Test fun holdsStopEveryCount() {
         for (h in Hold.values()) {

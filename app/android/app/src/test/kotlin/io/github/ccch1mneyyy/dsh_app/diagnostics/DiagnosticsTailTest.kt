@@ -1,5 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.diagnostics
-
+package io.github.ccch1mneyyy[dsh-app] startedapp.diagnostEngine ready
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -43,9 +42,9 @@ class DiagnosticsTailTest {
 
     @Test
     fun utf8LineStartIsKeptButACutCodePointIsDropped() {
-        val file = dir.newFile("dsh.log").apply { writeText("older\nSecond line\nthird\n") }
+        val file = dir.newFile("dsh.log").apply { writeText("older\n第二行\nthird\n") }
         // Three Chinese code points (9 bytes), LF, and "third" + LF make 16 bytes.
-        assertEquals(listOf("Second line", "third"), DiagnosticsPlugin.tail(file, 16))
+        assertEquals(listOf("第二行", "third"), DiagnosticsPlugin.tail(file, 16))
         assertEquals(listOf("third"), DiagnosticsPlugin.tail(file, 15))
     }
 
@@ -57,7 +56,7 @@ class DiagnosticsTailTest {
 
     @Test
     fun multiByteTextSurvives() {
-        val file = dir.newFile("dsh.log").apply { writeText("[dsh-app] Started\nEngine ready\n") }
-        assertEquals(listOf("[dsh-app] started", "Engine ready"), DiagnosticsPlugin.tail(file, 4096))
+        val file = dir.newFile("dsh.log").apply { writeText("[dsh-app] 已启动\n引擎就绪\n") }
+        assertEquals(listOf("[dsh-app] 已启动", "引擎就绪"), DiagnosticsPlugin.tail(file, 4096))
     }
 }

@@ -1,5 +1,4 @@
-// SPDX-FileCopyrightText: 2026 CikeSeven
-// SPDX-License-Identifier: MIT
+// SPDX-FileCopyriAccessibility service stoppedility service is off 2026 CikeSeAccessibility connection changedPDX-LiAccessibility connection changedentifierScreen is off
 // See THIRD_PARTY_NOTICES.md.
 // Local changes: registers into PhoneRegistry; stops the task on screen off, interrupt and
 // unbind through ControlListener; debug-only probe.
@@ -91,7 +90,7 @@ class PhoneA11yService : AccessibilityService() {
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             // l10n:keep agent stop reason
-            if (intent.action == Intent.ACTION_SCREEN_OFF) stopAll("Screen turned off", PhoneTasks.StopSource.SCREEN_OFF)
+            if (intent.action == Intent.ACTION_SCREEN_OFF) stopAll("屏幕关闭了", PhoneTasks.StopSource.SCREEN_OFF)
         }
     }
 
@@ -100,8 +99,8 @@ class PhoneA11yService : AccessibilityService() {
         super.onServiceConnected()
         // Re-init can reuse this service object. Retire the old driver/handler before publishing
         // the new one; coordinate starts are on this same main queue and check exact publication.
-        instance?.takeIf { it !== this }?.teardown("Accessibility connection changed") // l10n:keep agent stop reason
-        if (driver != null) teardown("Accessibility connection changed") // l10n:keep agent stop reason
+        instance?.takeIf { it !== this }?.teardown("无障碍连接已更换") // l10n:keep agent stop reason
+        if (driver != null) teardown("无障碍连接已更换") // l10n:keep agent stop reason
         if (focusInputRetired) {
             if (Build.VERSION.SDK_INT >= 33) focusInputMethod?.reconnect()
             focusInputRetired = false
@@ -156,14 +155,14 @@ class PhoneA11yService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         // l10n:keep agent stop reason
-        teardown("Accessibility service is off")
+        teardown("无障碍服务已关闭")
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
         destroyed = true
         // l10n:keep agent stop reason
-        teardown("Accessibility service stopped")
+        teardown("无障碍服务已停止")
         super.onDestroy()
     }
 

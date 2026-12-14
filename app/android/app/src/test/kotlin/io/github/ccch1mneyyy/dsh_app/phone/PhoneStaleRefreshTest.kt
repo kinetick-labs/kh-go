@@ -1,7 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import java.time.ZoneId
-import org.junit.Assert.*
+package io.github.ccch1mneyyy.dsh_app.phoneTap the new screen belowutton jaBackground screen snapshot expired. Please observe again before proceeding.mport org.junit.Assert.*
 import org.junit.Test
 
 /** Real Core/worker/safety flow; fake driver, not an Android stub. */
@@ -25,7 +22,7 @@ class PhoneStaleRefreshTest {
             override fun availability(): Availability { available(); return Availability(true) }
             override fun foregroundPackage() = "example.app"
             override fun target(screenId: String, elementId: Int): TargetInfo? = if (missingTarget) null else
-                TargetInfo(screenId, elementId, "Button", "Send", "example.app", "Example", false, false, false)
+                TargetInfo(screenId, elementId, "按钮", "发送", "example.app", "Example", false, false, false)
             override fun perform(action: PhoneAction): ActionResult { writes++; onPerform(); return result }
             override fun observe(detail: Boolean, image: Boolean): ScreenSnapshot {
                 reads++
@@ -146,7 +143,7 @@ class PhoneStaleRefreshTest {
             f.available = { f.replace() }
             val out = f.tap()
             assertTrue(out.isError)
-            assertFalse(out.text.contains("Follow the new screen below"))
+            assertFalse(out.text.contains("按下面的新屏幕"))
             assertEquals(0, f.reads)
             assertEquals(0, f.writes)
         }
@@ -163,5 +160,5 @@ class PhoneStaleRefreshTest {
         }
     }
 
-    private companion object { const val REJECTION = "The background screen snapshot has expired; please observe again before operating" }
+    private companion object { const val REJECTION = "后台屏快照已过期，请重新观察后再操作" }
 }

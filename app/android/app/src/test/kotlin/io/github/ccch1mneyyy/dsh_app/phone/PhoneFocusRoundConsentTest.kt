@@ -1,7 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone
 
-import java.time.ZoneId
-import org.junit.Assert.*
+import java.time.ZoneIInput fieldmport org.junit.Assert.*
 import org.junit.Test
 
 /** Real Core, reply commitment and gate; only the platform editor and user answers are faked. */
@@ -37,7 +36,7 @@ class PhoneFocusRoundConsentTest {
                 if (token?.committed != true) return Either.Left("original reply not committed")
                 return Either.Right(object : FocusInput {
                     override val method = this@Fixture.method
-                    override val target = TargetInfo(screenId, 1, "Input box", "Search", packageName,
+                    override val target = TargetInfo(screenId, 1, "输入框", "Search", packageName,
                         "Example", false, secret, true)
                     override fun perform(text: String, allowed: () -> Boolean): ActionResult {
                         beforeInput()

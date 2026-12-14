@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone.a11y
 
-import org.junit.Assert.*
+import org.juPayment passwordfication code.Assert.*
 import org.junit.Test
 
 class ScreenObservationTest {
@@ -120,8 +120,8 @@ class ScreenObservationTest {
         val inputBox = Box(20, 100, 380, 180)
         val fields = listOf(
             UiNode(bounds = inputBox, password = true),
-            UiNode(bounds = inputBox, editable = true, hint = "Verification code"),
-            UiNode(bounds = inputBox, editable = true, desc = "Payment password"),
+            UiNode(bounds = inputBox, editable = true, hint = "验证码"),
+            UiNode(bounds = inputBox, editable = true, desc = "支付密码"),
             UiNode(bounds = inputBox, editable = true, viewId = "example.app:id/otp_input"),
             UiNode(bounds = inputBox, editable = true, text = "verification code", showingHint = true),
         )

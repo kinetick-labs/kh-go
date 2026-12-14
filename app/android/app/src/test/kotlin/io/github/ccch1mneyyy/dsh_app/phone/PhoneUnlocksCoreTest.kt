@@ -1,12 +1,9 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import java.time.ZoneId
-import org.junit.After
-import org.junit.Assert.*
+package io.github.ccchSettingsneCoffeey.dsh_appSwitchttonitchput boxoneBluetoothxtessibilityarchnput boxort Payment password.time.ZCoffeeeId
+impoSettingsettingsorg.junEnter payment password, then tap Continuemport org.junit.Assert.*
 import org.junit.Test
 
 /**
- * Lifting a restriction through the real PhoneCore: a password typed once allowed never shows its value in the
+ * 解除限制 through the real PhoneCore: a password typed once allowed never shows its value in the
  * action log or the status line, and a handoff after a hard refusal names the rule on its card.
  */
 class PhoneUnlocksCoreTest {
@@ -14,7 +11,7 @@ class PhoneUnlocksCoreTest {
     private var policies = PhonePolicies(confirmMode = ConfirmMode.ALWAYS)
     private val handoffs = mutableListOf<HandoffCause?>()
     private val statuses = mutableListOf<String?>()
-    private var field = TargetInfo("s1", 1, "Input box", "Payment password", "example.app", "Example", true, true, true)
+    private var field = TargetInfo("s1", 1, "输入框", "支付密码", "example.app", "Example", true, true, true)
     private var foreground = "example.app"
     private var writes = 0
     private val log = ActionLog()
@@ -56,7 +53,7 @@ class PhoneUnlocksCoreTest {
 
     private fun type(text: String) = core.call(PhoneToolCatalog.TYPE, mapOf("screen" to "s1", "id" to 1, "text" to text))
     private fun tap() = core.call(PhoneToolCatalog.TAP, mapOf("screen" to "s1", "id" to 1))
-    private fun handoff() = core.call(PhoneToolCatalog.HANDOFF, mapOf("reason" to "Enter the payment password, then tap Continue"))
+    private fun handoff() = core.call(PhoneToolCatalog.HANDOFF, mapOf("reason" to "输入支付密码后点继续"))
 
     @Test fun aLockedPasswordFieldIsRefusedAndItsLogEntryIsMasked() {
         assertTrue(type("135790").isError)
@@ -81,12 +78,12 @@ class PhoneUnlocksCoreTest {
     }
 
     @Test fun anOrdinaryFieldKeepsItsLengthInTheLog() {
-        field = TargetInfo("s1", 1, "Input box", "Search", "example.app", "Example", false, false, true)
-        assertFalse(type("Coffee").isError)
+        field = TargetInfo("s1", 1, "输入框", "搜索", "example.app", "Example", false, false, true)
+        assertFalse(type("咖啡").isError)
         val entry = log.last()!!
         assertFalse(entry.summary.contains(SafetyRules.MASK))
         assertTrue(entry.summary.contains("2"))
-        assertTrue(statuses.filterNotNull().any { it.contains("Coffee") })
+        assertTrue(statuses.filterNotNull().any { it.contains("咖啡") })
     }
 
     @Test fun theHandoffAfterAHardRefusalNamesTheRule() {
@@ -99,7 +96,7 @@ class PhoneUnlocksCoreTest {
         assertEquals(null, handoffs.last())
 
         foreground = "com.android.settings"
-        field = TargetInfo("s1", 1, "Switch", "Accessibility", "com.android.settings", "Settings", false, false, false)
+        field = TargetInfo("s1", 1, "开关", "无障碍", "com.android.settings", "设置", false, false, false)
         assertTrue(tap().isError)
         assertEquals("refused:system-page", log.last()!!.decision)
         assertFalse(handoff().isError)
@@ -108,7 +105,7 @@ class PhoneUnlocksCoreTest {
 
     @Test fun aWriteThatGoesThroughClearsTheRefusalBeforeIt() {
         assertTrue(type("135790").isError)
-        field = TargetInfo("s1", 1, "Button", "Next", "example.app", "Example", false, false, false)
+        field = TargetInfo("s1", 1, "按钮", "下一步", "example.app", "Example", false, false, false)
         assertFalse(tap().isError)
         assertFalse(handoff().isError)
         assertEquals(listOf<HandoffCause?>(null), handoffs)
@@ -124,11 +121,11 @@ class PhoneUnlocksCoreTest {
     @Test fun liftedSystemPagesAreDrivenAndLoggedAsUsual() {
         policies = policies.copy(unlocks = PhoneUnlocks(systemPages = true))
         foreground = "com.android.settings"
-        field = TargetInfo("s1", 1, "Switch", "Bluetooth", "com.android.settings", "Settings", false, false, false)
+        field = TargetInfo("s1", 1, "开关", "蓝牙", "com.android.settings", "设置", false, false, false)
         assertFalse(tap().isError)
         assertEquals(1, writes)
         val entry = log.last()!!
         assertEquals("allowed", entry.decision)
-        assertEquals("Settings", entry.app)
+        assertEquals("设置", entry.app)
     }
 }

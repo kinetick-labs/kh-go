@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.trace
-
-import io.github.ccch1mneyyy.dsh_app.phone.*
+package io.github.ccch1mneyyy.dsh_app.phone.traceButtonimport io.github.ccch1mneyyy.dsh_app.phone.*
 import java.time.ZoneId
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -37,7 +35,7 @@ class PhoneTraceSessionsTest {
                 return ScreenSnapshot("s1", "fixture", "Example", "example.app")
             }
             override fun target(screenId: String, elementId: Int) =
-                TargetInfo(screenId, elementId, "Button", "Next", "example.app", "Example", false, false, false) // l10n:keep fixture role
+                TargetInfo(screenId, elementId, "按钮", "Next", "example.app", "Example", false, false, false) // l10n:keep fixture role
             override fun perform(action: PhoneAction): ActionResult = error("denied action must not execute")
             override fun open(target: PhoneAppIdentity): ActionResult = error("unused")
             override fun collect(screenId: String, listElementId: Int, maxPages: Int, until: String?): CollectResult = error("unused")

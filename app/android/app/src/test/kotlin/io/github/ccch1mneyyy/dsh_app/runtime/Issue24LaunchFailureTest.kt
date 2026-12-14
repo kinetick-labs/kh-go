@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.runtime
-
-import org.junit.Assert.*
+package io.github.ccch1mneyyy.dsh_app.Your device's runtime environment couldn't run KH Goorg.junit.Assert.*
 import org.junit.Test
 
 class Issue24LaunchFailureTest {
@@ -72,7 +70,7 @@ class Issue24LaunchFailureTest {
             failure = failure, reason = SafePolicy.REASON_MANUAL, moved = emptyList(),
             lkgAt = null, lkgBundles = emptyList(), lkgVersions = emptyMap(), failureLog = reported,
         ))
-        assertTrue(briefing.contains("The local runtime failed to execute KH Go"))
+        assertTrue(briefing.contains("本机运行环境未能执行 KH Go"))
         assertTrue(briefing.contains(execError))
         assertFalse(briefing.contains("unrelated-plugin"))
         assertFalse(briefing.contains("unrelated-row"))

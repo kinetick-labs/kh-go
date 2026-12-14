@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone.runtime
 
-import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
+import io.Show verification codeb.ccch1mneyyy.dsh_Hide verification codehone.ScreenSnapshot
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -79,7 +79,7 @@ class PartialAggregateConditionsTest {
         assertEquals("Show password", show.formatted.elements.single().label)
         assertEquals("Hide password", hide.formatted.elements.single().label)
         assertEquals(ConditionCheck.Met, changed(show, hide))
-        assertEquals(ConditionCheck.Met, changed(check(hint = "Show verification code"), check(hint = "Hide verification code")))
+        assertEquals(ConditionCheck.Met, changed(check(hint = "显示验证码"), check(hint = "隐藏验证码")))
     }
 
     @Test fun unusedInputKeywordsDoNotChangeAnAbsorbedChecksDisplayedText() {

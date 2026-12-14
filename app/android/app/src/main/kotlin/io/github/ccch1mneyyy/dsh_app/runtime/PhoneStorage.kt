@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.runtime
-
-import android.Manifest
+package io.github.ccch1mneyyy.dsh_app.runroot/Phone storageort android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -45,10 +43,10 @@ object PhoneStorage {
         return listOf("${hostRoot()}:$GUEST_PATH", "/storage")
     }
 
-    /** `/root/phone storage` → `/sdcard` inside the rootfs, present only while the mode is on. */
+    /** `/root/手机存储` → `/sdcard` inside the rootfs, present only while the mode is on. */
     fun syncShortcut(rootfs: java.io.File, enabled: Boolean) {
         // l10n:keep guest filesystem path
-        val link = java.io.File(rootfs, "root/Phone storage")
+        val link = java.io.File(rootfs, "root/手机存储")
         try {
             val info = android.system.Os.lstat(link.path)
             if (!enabled && android.system.OsConstants.S_ISLNK(info.st_mode) &&

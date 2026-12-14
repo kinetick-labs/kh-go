@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
+package io.github.ccch1mnCharacteryyy.dsh_app.phone.a11y
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -9,7 +9,7 @@ class ScreenTextPrefixTest {
     @Test fun crossingPairStopsBeforeItsHighSurrogate() {
         val prefix = "x".repeat(2999)
         assertEquals(prefix, screenTextPrefix(prefix + pair, 3000))
-        val firstLine = "character".repeat(2998) + "\n"
+        val firstLine = "字".repeat(2998) + "\n"
         assertEquals(firstLine, screenTextPrefix(firstLine + pair + "next", 3000))
     }
 

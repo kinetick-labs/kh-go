@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.pet
-
-import io.github.ccch1mneyyy.dsh_app.i18n.AppStrings
+package io.github.ccch1mneyyy.dsh_apIt's done over there. Want to take a look?problem over there. Let's take a look together.o.github.ccch1mneyyy.dsh_app.i18n.AppStrings
 import android.Manifest
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
@@ -69,13 +67,13 @@ import kotlin.random.Random
  * The out-of-app pet (docs/design/pets.md): a window the size of the pack's wide hit
  * box (grown around the lifted pose while held, and around an animation that reaches past it while
  * that shows, [PetFrames]), a separate bubble window (with a
- * request's answers on it), a long-press menu, the Ask input bar, and a "×" target while
+ * request's answers on it), a long-press menu, 问一句's input bar, and a 「×」 target while
  * dragging. Dart pushes the reduced state ([push]) and does what the bar and the bubble ask
  * ([Listener.call]); when it shows is [OverlayMachine]'s call, the permission branches
  * [OverlayAccess]'s, the dock [EdgeSnap]'s, what plays [PetPlayer]'s.
  *
  * Window type: TYPE_ACCESSIBILITY_OVERLAY through the phone-control accessibility service when it
- * is on (no other permission), else TYPE_APPLICATION_OVERLAY with "Display over other apps". Whether
+ * is on (no other permission), else TYPE_APPLICATION_OVERLAY with 「显示在其他应用上层」. Whether
  * that works is decided by adding the window, not by `canDrawOverlays` (vendor switches).
  *
  * Process-wide, main thread only. [init] comes from [PetOverlayPlugin] with the engine.
@@ -85,7 +83,7 @@ internal object PetOverlay {
         fun onStatus(status: Map<String, Any?>)
         fun onOpenSettings()
 
-        /** Asks Dart [method] (ask a question, an answer, Stop,...); [reply] gets null when Dart can't answer. */
+        /** Asks Dart [method] (问一句, an answer, 停止, …); [reply] gets null when Dart can't answer. */
         fun call(method: String, args: Any?, reply: (Any?) -> Unit)
     }
 
@@ -107,7 +105,7 @@ internal object PetOverlay {
     private const val LEAN_DEG = 8f
     /** A conversation's result notification rang this recently: her bubble for it, a moment later, doesn't. */
     private const val NOTICE_RANG_MS = 5_000L
-    /** Her menu's "Hide for one hour". */
+    /** Her menu's 「隐藏一小时」. */
     private const val HIDE_MS = 60 * 60_000L
     private const val POLL_MS = 2_000L
     private const val OPEN_CHECK_MS = 1_500L
@@ -119,7 +117,7 @@ internal object PetOverlay {
     private const val NOTICE_ID = 3091
     /** An answer key takes touches this long after its bubble shows (as phone control's prompt). */
     private const val ARM_MS = 600L
-    /** Ask a question's bar: as wide as there is room beside the pet, within these. */
+    /** 问一句's bar: as wide as there is room beside the pet, within these. */
     private const val ASK_MIN_DP = 240f
     private const val ASK_MAX_DP = 360f
     /** Less than this much recording is nothing heard (the composer's rule, 0.3 s at 16 kHz). */
@@ -139,7 +137,7 @@ internal object PetOverlay {
     private val producer = OverlayProducerOwner()
 
     /**
-     * The pet is on screen, lit, not hidden by the system, with bubbles on:  "Done"  "Error" 
+     * The pet is on screen, lit, not hidden by the system, with bubbles on: 「做完了」「出错了」
      * notifications go silent meanwhile (notify/ChatNotifier.kt), the bubble says it.
      */
     @Volatile var speaksForResults = false
@@ -299,7 +297,7 @@ internal object PetOverlay {
 
     /**
      * A brought pet's files changed (imported again, removed): what was read of [id] is stale even
-     * though its id and size are not. Read it again if it is the one out. If it isn't (not shown,
+     * though its id and size are not. Read it again if it is the one out. If it isn't (不显示,
      * another pet), what is kept or still loading of it goes, so choosing it again reads it fresh.
      */
     fun reloadPack(id: String) {
@@ -451,8 +449,8 @@ internal object PetOverlay {
         if (!companionResident || original == null || original.ask != null) return original
         val chinese = app.resources.configuration.locales[0].language == "zh"
         val words = when (original.kind) {
-            "done" -> if (chinese) "It's done over there; want to take a look?" else "That task is done. Want to take a look?"
-            "error" -> if (chinese) "Something went wrong over there. Let's take a look together." else "That task hit a problem. Shall we look?"
+            "done" -> if (chinese) "那边做完了，要看看吗？" else "That task is done. Want to take a look?"
+            "error" -> if (chinese) "那边遇到点问题，一起看看吧。" else "That task hit a problem. Shall we look?"
             else -> return original
         }
         return original.copy(text = words)
@@ -522,7 +520,7 @@ internal object PetOverlay {
         )
     }
 
-    /** "Don't show again today": hidden until local midnight. */
+    /** 「今天不再显示」: hidden until local midnight. */
     fun snoozeToday() {
         val c = Calendar.getInstance().apply {
             add(Calendar.DAY_OF_YEAR, 1)
@@ -872,7 +870,7 @@ internal object PetOverlay {
     }
 
     /**
-     * Put away by hand (a fling,  "Tuck to the side"): the bubble she has up goes with her, else a reply
+     * Put away by hand (a fling, 「收到边上」): the bubble she has up goes with her, else a reply
      * still showing would keep her out (the menu and the drag only remove its window).
      */
     private fun putAway() {
@@ -2002,7 +2000,7 @@ internal object PetOverlay {
             }
             PetMenuItem.UNWATCH -> {
                 dismissMenu(animated = true)
-                // The same switch as the notification's "Pause screen watching"; Watch with me again here turns it back on.
+                // The same switch as the notification's 「暂停看屏」; 再陪我看 here turns it back on.
                 CompanionScreenBridge.pause(app)
                 Toast.makeText(app, AppStrings.get(app, R.string.pet_companion_unwatched), Toast.LENGTH_SHORT).show()
             }
@@ -2023,7 +2021,7 @@ internal object PetOverlay {
         }
     }
 
-    /** Switch host: the menu's rows become the hosts, the one in use muted. */
+    /** 切换主机: the menu's rows become the hosts, the one in use muted. */
     /** The rows this phone can offer: the accessibility screenshot exists from Android 11. */
     private fun menuItems(push: PetPush?) = if (companionResident) PetMenuItem.companion(
         push, watching = CompanionScreenBridge.isEnabled(app), tuck = petView?.companionGeometry != null,
@@ -2123,7 +2121,7 @@ internal object PetOverlay {
         l.call(method, args, reply)
     }
 
-    // ---- Ask ---------------------------------------------------------------------------------
+    // ---- 问一句 ---------------------------------------------------------------------------------
 
     private var askView: AskBarView? = null
     private var askParams: WindowManager.LayoutParams? = null
@@ -2158,7 +2156,7 @@ internal object PetOverlay {
     private var askRequest = 0L
 
     /**
-     * Opens the bar beside the docked pet ([fresh]: on "New chat"), focused, the keyboard up; asks
+     * Opens the bar beside the docked pet ([fresh]: on 「新对话」), focused, the keyboard up; asks
      * Dart where a send would go meanwhile.
      */
     private fun showAsk(fresh: Boolean, companion: Boolean = companionResident && !fresh) {
@@ -2418,7 +2416,7 @@ internal object PetOverlay {
         askTarget = null
     }
 
-    // ---- Voice Ask ---------------------------------------------------------------------------------
+    // ---- 语音问 ---------------------------------------------------------------------------------
 
     private var recorder: WavRecorder? = null
     private var recorderMic = 0
@@ -2547,7 +2545,7 @@ internal object PetOverlay {
 
     /**
      * Opens [sessionId] (or just the app) through EntryActivity. A tap on an overlay may start an
-     * activity on stock Android, but some vendors block "background pop-up interface" on their own: when the app
+     * activity on stock Android, but some vendors block 「后台弹出界面」 on their own: when the app
      * isn't up shortly after, a notification takes the tap instead (as SystemActions.kt does).
      */
     private fun open(sessionId: String?, host: String?, title: String?) = openIntent(
@@ -2628,7 +2626,7 @@ internal object PetOverlay {
         override fun onTrimMemory(level: Int) {
             if (petView != null) return
             loaded?.release()
-            // Do Not Show: its idle picture, kept to come back quickly, has nothing to come back to.
+            // 不显示: its idle picture, kept to come back quickly, has nothing to come back to.
             if (packKey(machine.last) == null) {
                 loaded = null
                 loadedKey = null
@@ -2680,7 +2678,7 @@ internal object PetOverlay {
         override fun onActivityDestroyed(activity: Activity) = Unit
     }
 
-    /** For the debug probe: Ask a question's bar, as the menu opens it. */
+    /** For the debug probe: 问一句's bar, as the menu opens it. */
     fun probeAsk(fresh: Boolean) {
         if (alive(petTicket)) showAsk(fresh)
     }

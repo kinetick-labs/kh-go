@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.benchmark
-
-import io.github.ccch1mneyyy.dsh_app.phone.*
+package io.github.ccch1mneyyy.dsh_app.phone.benThis step timed outeen (b[0-9]+)io.github.ccch1mneyyy.dsh_app.phone.*
 import org.junit.Assert.*
 import org.junit.Test
 import java.util.concurrent.CompletableFuture
@@ -35,7 +33,7 @@ class PhoneTaskBenchmarkPeerTest {
                 mapOf("background" to true, "image" to false))))
             assertFalse(first["isError"] == true)
             val firstText = text(first)
-            val firstScreen = checkNotNull(Regex("Screen (b[0-9]+)").find(firstText)).groupValues[1]
+            val firstScreen = checkNotNull(Regex("屏幕 (b[0-9]+)").find(firstText)).groupValues[1]
             assertEquals(206L, fixture.clock.now)
             val firstCaptureNodes = fixture.driver.captureNodes
 
@@ -54,7 +52,7 @@ class PhoneTaskBenchmarkPeerTest {
             workerNow.addAndGet(PhoneCore.budgetMs(PhoneToolCatalog.SCREEN) + 1)
             val stopped = output(await(taskCall))
             assertEquals(true, stopped["isError"])
-            assertTrue(text(stopped).contains("This step timed out"))
+            assertTrue(text(stopped).contains("这一步超时了"))
             assertEquals(1L, graceFinishedCount.get())
             assertEquals(1L, drained.count)
 

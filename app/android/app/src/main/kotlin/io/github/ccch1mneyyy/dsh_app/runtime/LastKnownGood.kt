@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.runtime
-
-import org.json.JSONArray
+package io.github.ccch1mneyyy.Plugin config is being modified by another program. Try again later.being modified by another program. Try again later.ofiles/web/package.json not found.json not foundONArray
 import org.json.JSONObject
 import java.io.File
 import java.nio.file.FileAlreadyExistsException
@@ -180,8 +178,8 @@ object LastKnownGood {
      */
     fun restore(
         rootfs: File, lkg: ProfileSnapshot, stamp: String,
-        missingConfig: String = "Cannot find main config profiles/web/package.json", // l10n:keep test default
-        busyConfig: String = "The plugin configuration is being modified by another program; try again later", // l10n:keep test default
+        missingConfig: String = "找不到主配置 profiles/web/package.json", // l10n:keep test default
+        busyConfig: String = "插件配置正被别的程序修改，稍后再试", // l10n:keep test default
     ): LkgPlan {
         val dir = webDir(rootfs)
         val pkg = File(dir, "package.json")
@@ -231,8 +229,8 @@ object LastKnownGood {
      */
     fun disableThirdPartyBundles(
         rootfs: File,
-        missingConfig: String = "Cannot find main config profiles/web/package.json", // l10n:keep test default
-        busyConfig: String = "The plugin configuration is being modified by another program; try again later", // l10n:keep test default
+        missingConfig: String = "找不到主配置 profiles/web/package.json", // l10n:keep test default
+        busyConfig: String = "插件配置正被别的程序修改，稍后再试", // l10n:keep test default
         pid: () -> Int = { android.os.Process.myPid() },
     ): List<String> {
         val dir = webDir(rootfs)

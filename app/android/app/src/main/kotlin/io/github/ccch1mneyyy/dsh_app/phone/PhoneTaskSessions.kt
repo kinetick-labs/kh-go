@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import io.github.ccch1mneyyy.dsh_app.phone.background.Reasons
+package iThe overall time limit for this phone operation has been reached. It may or may not have run. Do not automatically retry the same action; once the original operation ends, check the screen first. identities. Please end and clean up this task before opening other apps.creen or app resources; no action was taken this time. Please end or release the resources occupied by another task, then retry.ot match the original preparation, so it was not executed.lifecycle reserved by this engine has reached its maximum, so it cannot safely accept new tasks. Please restart the local engine and retry; existing tasks can still be ended. another conversation. Waited 30 seconds; no action was taken. Please try again later or end the occupying task.d released; no action was taken. The next background request will automatically retry cleanup and will not replay old actions.em was not executed. Try again later.ask is not yet confirmed.ckground screen cannot currently accept new tasks; no action was taken. Please check the background channel status and retry. currently using the phone. Please try again later.aking over. Please wait until the handover is complete.ne.background.Reasons
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.name
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.planWarningText
 import io.github.ccch1mneyyy.dsh_app.phone.skills.PhoneSkillReplaySelections
@@ -129,7 +127,7 @@ class PhoneTaskSessions(
     }
 
     private fun deadlineOutput(admission: Admission? = null) = refusalOutput(
-        "The overall time limit for this phone session has been reached; it may or may not have run. Do not automatically retry the same action; after the original operation finishes, check the screen first.", // l10n:keep agent deadline result
+        "本次手机调用总期限已到，可能执行了也可能没有。不要自动重试同一个动作；待原操作结束后先查看屏幕。", // l10n:keep agent deadline result
         admission,
     )
 
@@ -266,10 +264,10 @@ class PhoneTaskSessions(
         return synchronized(lock) {
             if (attribution?.runLifecycle == 1) modernCallerSeen = true
             // l10n:keep agent resource admission
-            if (selfCheck != null) return Admission(null, epoch, "Local self-check is using the phone; please try again later.", startedAt = startedAt, caller = attribution, parentDeadlineMs = parentDeadlineMs)
+            if (selfCheck != null) return Admission(null, epoch, "本地自检正在占用手机，请稍后重试。", startedAt = startedAt, caller = attribution, parentDeadlineMs = parentDeadlineMs)
             // Runtime reset / an old task still winding down refuses this one call only.
             if (resetting || retiring.any { it.cancelling })
-                return Admission(null, epoch, "Phone control is resetting; this entry was not executed; try again later.", startedAt = startedAt, caller = attribution, parentDeadlineMs = parentDeadlineMs) // l10n:keep agent reset result
+                return Admission(null, epoch, "手机操控正在重置，这一条没有执行；稍后再试。", startedAt = startedAt, caller = attribution, parentDeadlineMs = parentDeadlineMs) // l10n:keep agent reset result
             // B1 attribution alone does not prove the client can deliver an exact run end.
             val caller = attribution?.takeIf { it.runLifecycle == 1 }
             val key = Key(caller?.sessionId, caller?.runId)
@@ -288,7 +286,7 @@ class PhoneTaskSessions(
             }
             if (task.companionDomain !== companionDomain || task.sessionClosed)
                 return Admission(null, epoch, PhoneTasks.RUN_ENDED_MESSAGE, startedAt = startedAt, caller = attribution, parentDeadlineMs = parentDeadlineMs)
-            if (task.takeover != null) return Admission(null, epoch, "The user is taking over. Wait until handback finishes.", // l10n:keep agent handoff result
+            if (task.takeover != null) return Admission(null, epoch, "用户正在接手，请等待交还结束。", // l10n:keep agent handoff result
                 startedAt = startedAt, caller = attribution, parentDeadlineMs = parentDeadlineMs)
             if (!blocked(task) && !task.closing) {
                 lastAdmitted[task.sessionId] = task
@@ -408,7 +406,7 @@ class PhoneTaskSessions(
         task.tasks.callStarted()
         try {
             if (replay != null && (task.sessionId != replay.request.session || task.runId != replay.run))
-                return ToolOutput("The route call identity does not match the original preparation; not executed.", isError = true) // l10n:keep replay result
+                return ToolOutput("路线调用身份与原准备不匹配，未执行。", isError = true) // l10n:keep replay result
             if (remainingMs(admission) <= 0) return deadlineOutput()
             val callJournal = if (name == PhoneToolCatalog.APPS) null else journal
             callJournal?.refusal()?.let { return ToolOutput(it, isError = true) }
@@ -451,7 +449,7 @@ class PhoneTaskSessions(
                                 synchronized(lock) { settleSkill(task, null) }
                             } catch (_: Exception) {
                                 synchronized(lock) { task.cleanupFailed = true }
-                                task.tasks.stop("Old task cleanup not yet confirmed", PhoneTasks.StopSource.ENVIRONMENT) // l10n:keep agent lifecycle result
+                                task.tasks.stop("旧任务清理尚未确认", PhoneTasks.StopSource.ENVIRONMENT) // l10n:keep agent lifecycle result
                                 return stopped()
                             }
                         }
@@ -703,7 +701,7 @@ class PhoneTaskSessions(
             if (!current()) return PhoneTasks.STOPPED_MESSAGE
             if (needsBackgroundSlot(task, needed) && hasParkedScreen(task)) return PARKED_MESSAGE
             if ((task.heldApps + known).size > MAX_APPS_PER_SCOPE)
-                return "This task can keep at most 16 app identities; finish and clean up this task before opening other apps." // l10n:keep agent resource result
+                return "本任务最多可保留 16 个应用身份，请结束并清理本任务后再打开其他应用。" // l10n:keep agent resource result
             val limit = backgroundCapacity()
             if (needsBackgroundSlot(task, needed) && limit == 0) return BACKGROUND_UNAVAILABLE
             if (mandatoryBlockers(task, needed, known, unknown).isEmpty() &&
@@ -728,9 +726,9 @@ class PhoneTaskSessions(
                         (!needsBackgroundSlot(task, needed) || heldSlotCount() < limit)) return acquire()
                     // Zero means unavailable for new slots, never a zero-threshold waiting cycle.
                     if (closedWaitSetContains(task, limit))
-                        return "Screen or app resources formed a wait cycle, so no action was taken this time. End or release the resource held by another task and retry." // l10n:keep agent resource result
+                        return "屏幕或应用资源形成等待环，本次没有操作。请结束或交还另一任务占用的资源后重试。" // l10n:keep agent resource result
                     val left = until - clock()
-                    if (left <= 0) return "The screen or app resource is in use by another conversation. Waited 30 seconds; no action was taken this time. Please try again later or end the occupying task." // l10n:keep agent resource result
+                    if (left <= 0) return "屏幕或应用资源正被另一个对话使用，已等待 30 秒，本次没有操作。请稍后再试或结束占用任务。" // l10n:keep agent resource result
                     lock.wait(minOf(left, remainingMs(a), 1_000).coerceAtLeast(1))
                 }
             }
@@ -1327,14 +1325,14 @@ class PhoneTaskSessions(
 
     companion object {
         // l10n:keep agent resource admission
-        private const val BACKGROUND_UNAVAILABLE = "The background screen cannot currently accept new tasks; no operation was performed this time. Check the background channel status and try again."
-        private const val PARKED_MESSAGE = "The old background screen has not been confirmed released, so no action was taken this time. The next background request will automatically retry cleanup and will not replay old actions." // l10n:keep agent resource result
+        private const val BACKGROUND_UNAVAILABLE = "后台屏当前无法接纳新任务，本次没有操作。请检查后台通道状态后重试。"
+        private const val PARKED_MESSAGE = "旧后台屏尚未确认释放，本次没有操作。下次后台请求会自动重试清理，不会重放旧动作。" // l10n:keep agent resource result
         internal const val PARK_IDLE_MS = 10 * 60 * 1000L
         private const val MAX_APPS_PER_SCOPE = 16
         // An implementation memory bound, not a measured throughput limit. Never evict a fence.
         const val MAX_RUNS_PER_LAUNCH = 256
         // l10n:keep agent lifecycle capacity result
-        const val CAPACITY_MESSAGE = "This engine has reached its limit of retained phone task lifecycles and cannot safely accept new tasks. Restart the local engine and try again; existing tasks can still be ended."
+        const val CAPACITY_MESSAGE = "本次引擎保留的手机任务生命周期已达上限，不能安全接收新任务。请重启本地引擎后重试；已有任务仍可结束。"
     }
 
 }

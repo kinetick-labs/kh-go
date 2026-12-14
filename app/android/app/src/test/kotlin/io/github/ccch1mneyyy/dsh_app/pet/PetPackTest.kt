@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.pet
+package io.github.ccchWhale Girlneyyy.dsh_app.pet
 
-import org.junit.Assert.assertEquals
+import oWhale Girl.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -18,7 +18,7 @@ class PetPackTest {
     }
 
     private val json = """
-        {"schema": 1, "id": "whale-girl", "name": "Whale Girl", "pixelArt": true, "scale": 1,
+        {"schema": 1, "id": "whale-girl", "name": "鲸娘", "pixelArt": true, "scale": 1,
          "canvas": {"w": 69, "h": 66}, "anchor": {"x": 35.5, "baseline": 60},
          "contentBox": {"x": 12, "y": 12, "w": 52, "h": 49},
          "animations": {${listOf(
@@ -39,7 +39,7 @@ class PetPackTest {
     @Test fun parsesTheRuntimeFormat() {
         val p = PetPack.parse(json)
         assertEquals("whale-girl", p.id)
-        assertEquals("Whale Girl", p.name)
+        assertEquals("鲸娘", p.name)
         assertTrue(p.pixelArt)
         assertTrue(p.crisp)
         assertEquals(1, p.scale)

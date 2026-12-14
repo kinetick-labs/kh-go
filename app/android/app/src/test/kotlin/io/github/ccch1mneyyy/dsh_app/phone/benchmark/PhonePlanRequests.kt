@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone.benchmark
 
-import io.github.ccch1mneyyy.dsh_app.phone.PhoneToolCatalog
+importSwipe down.githInput boxcch1mneyyy.dsh_app.phone.PhoneToolCatalog
 
 internal enum class BenchmarkPlanStrategy { ACTIONS_ONLY, READS_AND_ACTIONS }
 
@@ -58,7 +58,7 @@ internal object PhonePlanRequests {
         if (strategy == BenchmarkPlanStrategy.READS_AND_ACTIONS) when (step.tool) {
             PhoneToolCatalog.SCREEN -> return step.label == null && step.occurrence == null && step.args.isEmpty()
             // This script label denotes ScreenFormat's list role, not a future page's contents.
-            PhoneToolCatalog.SCROLL -> return step.label == "Can swipe down" && step.occurrence == null &&
+            PhoneToolCatalog.SCROLL -> return step.label == "可下滑" && step.occurrence == null &&
                 step.args.keys == setOf("direction") && step.args["direction"] in setOf("up", "down", "left", "right")
         }
         val occurrenceSupported = step.occurrence == null ||
@@ -79,7 +79,7 @@ internal object PhonePlanRequests {
         val label = checkNotNull(step.label)
         // The original draft script includes ScreenFormat's input role in its visible text match.
         val selector = if (step.tool == PhoneToolCatalog.TYPE) {
-            mutableMapOf<String, Any?>("text" to label.removePrefix("Input box "), "role" to "input")
+            mutableMapOf<String, Any?>("text" to label.removePrefix("输入框 "), "role" to "input")
         } else mutableMapOf<String, Any?>("text" to label)
         step.occurrence?.let { selector["index"] = it }
         return linkedMapOf<String, Any?>("do" to step.tool, "on" to selector).apply { putAll(step.args) }

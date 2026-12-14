@@ -59,7 +59,7 @@ class EntryActivity : Activity() {
                     if (kind == ShortcutsPlugin.KIND_CHAT) {
                         intent.getStringExtra(ShortcutsPlugin.EXTRA_DRAFT)?.let { putExtra(ShortcutsPlugin.EXTRA_DRAFT, it) }
                     }
-                    // Ask a question's text the pet couldn't send: into the composer, unsent. Only from the pet.
+                    // 问一句's text the pet couldn't send: into the composer, unsent. Only from the pet.
                     if (intent.hasExtra(EXTRA_PET_GENERATION)) {
                         intent.getStringExtra(EXTRA_TEXT)?.take(MAX_TEXT)?.let { putExtra(ShortcutsPlugin.EXTRA_TEXT, it) }
                     }

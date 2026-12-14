@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import android.os.Handler
+package io.giRead the text and elements on the current screen. Numbers are valid only on this screen; use background:true to read background screens. Hand off if the target can't be verified.nown and can't be retried automatically.'t accept this item right now; it wasn't requeued.dy submitted and can't be repeated automatically.ed, so no phone action was performed.ters were incomplete, so nothing was executed..os.Handler
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.Executor
@@ -41,7 +39,7 @@ internal class CompanionPhoneBridge(
         it.name != PhoneToolCatalog.DIAGNOSTICS && it.name != PhoneToolCatalog.TAP_XY
     }.map {
         if (it.name == PhoneToolCatalog.SCREEN) PhoneToolCatalog.Tool(it.name,
-            "Read the text and elements on the current screen. Numbers are valid only on this screen; background:true reads the background screen. If the target cannot be verified, hand off.", // l10n:keep agent tool catalog
+            "读当前屏幕的文字和元素。编号只在本屏有效，background:true 读后台屏。无法核对目标就 handoff。", // l10n:keep agent tool catalog
             it.properties - "image", it.required)
         else it
     }
@@ -97,13 +95,13 @@ internal class CompanionPhoneBridge(
         val run = key?.let(runs::get)
         if (args == null || key == null || callId == null || name !in names || input == null ||
             args.keys != setOf("sessionId", "runId", "callId", "name", "arguments")) {
-            result.success(failure(callId, "Phone tool parameters are incomplete; nothing was executed.")); return // l10n:keep agent error
+            result.success(failure(callId, "手机工具参数不完整，没有执行。")); return // l10n:keep agent error
         }
         if (run == null || !current(run) || key in ended) {
-            result.success(failure(callId, "This round has ended; no phone action was performed.")); return // l10n:keep agent error
+            result.success(failure(callId, "这一轮已经结束，没有执行手机操作。")); return // l10n:keep agent error
         }
         if (!run.callIds.add(callId)) {
-            result.success(failure(callId, "This call has already been submitted; the operation cannot be repeated automatically.")); return // l10n:keep agent error
+            result.success(failure(callId, "此调用已经提交过，不能自动重复操作。")); return // l10n:keep agent error
         }
         val step = AtomicReference<Step?>(null)
         val work = try {
@@ -114,7 +112,7 @@ internal class CompanionPhoneBridge(
             control.companionPhoneCall(PhoneCaller(key.session, key.run, callId, 1), name!!, arguments, run.epoch, domain,
                 { current(run) }, { reply, publish -> step.set(Step(reply, publish)) })
         } catch (_: Exception) {
-            result.success(failure(callId, "The phone cannot accept this item right now; it was not requeued.")); return // l10n:keep agent error
+            result.success(failure(callId, "手机暂时无法接纳这一条，没有重新排队。")); return // l10n:keep agent error
         }
         run.pending++
         val answered = AtomicBoolean(false)
@@ -134,7 +132,7 @@ internal class CompanionPhoneBridge(
             try {
                 work.run()?.let(::deliver)
             } catch (_: Throwable) {
-                deliver(failure(callId, "The phone operation result is unknown; cannot retry automatically.")) // l10n:keep agent error
+                deliver(failure(callId, "手机操作结果未知，不能自动重试。")) // l10n:keep agent error
             } finally {
                 main.post { run.pending--; finish(run) }
             }

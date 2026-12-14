@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
+packaThe system didn't confirm the gesture completed; some effects may have occurred. Read the screen first, don't retry directly.creen again (with a screenshot), then try again.yy.dsh_app.phone.a11y
 
 import io.github.ccch1mneyyy.dsh_app.phone.ActionDeadline
 import java.util.concurrent.CountDownLatch
@@ -73,5 +73,5 @@ internal class CoordinateDispatch(
 
 /** A rejected admission never reached the physical send and must not claim a partial effect. */
 internal fun coordinateFailureMessage(attempted: Boolean): String = if (attempted)
-    "The system did not confirm the gesture completed; some effects may already have occurred. Read the screen first; do not retry directly." // l10n:keep agent gesture result
-else "No gesture was sent; read the screen again (with a screenshot) and try again." // l10n:keep agent gesture result
+    "系统未确认手势完成；可能已产生部分效果，请先读屏，不要直接重试。" // l10n:keep agent gesture result
+else "没有发出手势，请重新读屏（带截图）后再试。" // l10n:keep agent gesture result

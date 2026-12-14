@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
-
-import io.github.ccch1mneyyy.dsh_app.phone.PhoneAppIdentity
+package io.github.ccch1mneyyy.Target is outside this screen's output range and was not collected; please reselect based on the new screen.ort io.github.ccch1mneyyy.dsh_app.phone.PhoneAppIdentity
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.DispatchTargetMatch
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ScreenFormat
 
@@ -102,7 +100,7 @@ internal object BackgroundObserveTarget {
         is Result.Ambiguous -> DispatchTargetMatch.refusal(
             DispatchTargetMatch.Result.Ambiguous(result.count, previousCount = result.previousCount, incomplete = result.incomplete), label)
         is Result.Replaced -> DispatchTargetMatch.refusal(DispatchTargetMatch.Result.Replaced(result.label), label)
-        is Result.Omitted -> "The target is outside this screen output's range, so nothing was collected; please re-select based on the new screen." // l10n:keep agent collect result
+        is Result.Omitted -> "目标在本次屏幕输出范围之外，没有收集；请按新屏幕重新选择。" // l10n:keep agent collect result
         is Result.Found -> error("A matched visible target has no refusal")
     }
 }

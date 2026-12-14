@@ -1,7 +1,5 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
-
-import io.github.ccch1mneyyy.dsh_app.phone.Json
-import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
+package io.giPrivate querycccLowest priceate queryeyyy.dsh_app.phoneSortarcharchkillsMaybe laterpoSortneralarch io.Sortthub.ccch1mneyyy.dsh_app.phonePickeron
+import Sort.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.OpenTarget
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PhonePlan
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PhonePlanParser
@@ -91,16 +89,16 @@ class PhoneSkillScriptCompilerTest {
         val before = run.toString()
         val script = ready(run)
         assertEquals(3, script.steps.size)
-        assertEquals(listOf(PhoneSkillScript.Parameter("Search", "")), script.parameters)
-        assertEquals(mapOf("parameter" to "Search"), script.steps.last()["text"])
-        assertEquals(mapOf("exists" to mapOf("text" to "General", "role" to "tab")), script.steps.last()["expect"])
+        assertEquals(listOf(PhoneSkillScript.Parameter("搜索", "")), script.parameters)
+        assertEquals(mapOf("parameter" to "搜索"), script.steps.last()["text"])
+        assertEquals(mapOf("exists" to mapOf("text" to "综合", "role" to "tab")), script.steps.last()["expect"])
         val target = script.steps[1]["on"] as Map<*, *>
         assertEquals("com.example.shop:id/search", target["view_id"])
         assertFalse(target.containsKey("screen"))
         assertFalse(target.containsKey("id"))
         assertFalse(Json.write(script.toMap()).contains("private-query-417"))
         assertEquals(before, run.toString())
-        assertEquals(3, script.bind(mapOf("Search" to "another query")).steps.size)
+        assertEquals(3, script.bind(mapOf("搜索" to "another query")).steps.size)
     }
 
     @Test fun collectionStopTextSurvivesDirectCompilationAndSerialization() {
@@ -148,7 +146,7 @@ class PhoneSkillScriptCompilerTest {
             "private-stop-417" to "End: private-stop-417",
             "  private-stop-417  " to "private-stop-417",
             "ＰＲＩＶＡＴＥ４１７" to "PRIVATE417",
-            "Private query" to "End:%e7%a7%81%e6%9c%89%20%e6%9f%a5%e8%af%a2",
+            "私有 查询" to "End:%e7%a7%81%e6%9c%89%20%e6%9f%a5%e8%af%a2",
             "alice@example.test" to "End: ALICE@EXAMPLE.TEST")
         for ((value, echo) in echoes) {
             val typed = one(mapOf("do" to "type", "on" to input.toJson(), "text" to value),
@@ -169,7 +167,7 @@ class PhoneSkillScriptCompilerTest {
         val script = ready(fixture("popup-run"))
         assertEquals(true, script.steps[1]["optional"])
         assertEquals(1, script.parameters.size)
-        val target = PlanSelector.Literal(text = "Maybe later")
+        val target = PlanSelector.Literal(text = "以后再说")
         val requestedOptional = one(mapOf("do" to "tap", "on" to mapOf("screen" to "s1", "id" to 1), "optional" to true),
             target, PlanCondition.Gone(target))
         assertFalse(ready(requestedOptional).steps.single().containsKey("optional"))
@@ -245,7 +243,7 @@ class PhoneSkillScriptCompilerTest {
     }
 
     @Test fun aSelectorEmptiedByInputRemovalRejectsTheTaskWithAReason() {
-        val value = "Private query"
+        val value = "私有查询"
         for (target in listOf(
             PlanSelector.Literal(viewId = "example:id/$value"),
             PlanSelector.Literal(desc = "https://example.test/?q=%e7%a7%81%e6%9c%89%e6%9f%a5%e8%af%a2"),
@@ -253,19 +251,19 @@ class PhoneSkillScriptCompilerTest {
         )) {
             val result = compile(one(mapOf("do" to "type", "text" to value), target, done, "Query"))
             assertEquals(PhoneSkillScriptCompiler.Result.Rejected(PhoneSkillScriptCompiler.Reason.EMPTY_SELECTOR), result)
-            assertTrue((result as PhoneSkillScriptCompiler.Result.Rejected).message.contains("Selector"))
+            assertTrue((result as PhoneSkillScriptCompiler.Result.Rejected).message.contains("选择器"))
         }
     }
 
     @Test fun selectedOptionsRequireAnExplicitSource() {
-        val value = "Lowest price"
+        val value = "价格最低"
         val step = mapOf("do" to "tap", "on" to mapOf("screen" to "s2", "id" to 4))
         val target = PlanSelector.Literal(text = value, role = "button")
-        val selection = PhoneSkillScriptCompiler.Selection(PhoneSkillScriptCompiler.Selection.Field.TEXT, "Sort")
+        val selection = PhoneSkillScriptCompiler.Selection(PhoneSkillScriptCompiler.Selection.Field.TEXT, "排序")
         val script = ready(one(step, target, done, selection = selection))
-        assertEquals(listOf(PhoneSkillScript.Parameter("Sort", "Sort")), script.parameters)
+        assertEquals(listOf(PhoneSkillScript.Parameter("排序", "排序")), script.parameters)
         assertFalse(Json.write(script.toMap()).contains(value))
-        assertEquals(mapOf("parameter" to "Sort"), (script.steps.single()["on"] as Map<*, *>)["text"])
+        assertEquals(mapOf("parameter" to "排序"), (script.steps.single()["on"] as Map<*, *>)["text"])
         assertTrue(ready(one(step, target, done)).parameters.isEmpty())
     }
 

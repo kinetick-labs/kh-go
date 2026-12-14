@@ -512,14 +512,14 @@ class PhonePromptTest {
         val scope = VisualScope.Background("resource", PhoneAppIdentity("example.app", 10123), Any())
         val request = ConfirmRequest("visual", "App", "example.app", false, visualScope = scope)
         val content = PromptContent(PromptKind.NATIVE_CONFIRM, "visual", request)
-        // A visual scope provides only its own one-time authorization, without the normal "Allow for this round".
+        // 视觉 scope 只提供自己的一次授权，不带普通「本轮允许」。
         assertEquals(listOf(PromptChoice.ALLOW_VISUAL, PromptChoice.ALLOW_ONCE, PromptChoice.REJECT), content.choices)
         assertEquals(listOf(PromptChoice.ALLOW_ONCE, PromptChoice.REJECT), content.notificationChoices)
-        // Normal confirmation = Allow once / Allow this turn / Cancel; the notification matches the full card.
+        // 普通确认 = 允许一次 / 本轮允许 / 取消，通知与完整卡片一致。
         val ordinary = content.copy(native = request.copy(visualScope = null, firstInApp = true))
         assertEquals(listOf(PromptChoice.ALLOW_ONCE, PromptChoice.ALLOW_APP, PromptChoice.REJECT), ordinary.choices)
         assertEquals(ordinary.choices, ordinary.notificationChoices)
-        // A one-time authorization request (allowRound = false) has only two options.
+        // 单次授权请求（allowRound = false）只有两档。
         val once = content.copy(native = request.copy(visualScope = null, allowRound = false))
         assertEquals(listOf(PromptChoice.ALLOW_ONCE, PromptChoice.REJECT), once.choices)
         assertEquals(once.choices, once.notificationChoices)

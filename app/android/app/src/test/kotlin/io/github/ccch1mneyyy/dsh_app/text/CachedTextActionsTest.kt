@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.text
+package io.github.cccTranslatemneyyy.dsh_app.text
 
-import io.flutter.embedding.engine.systemchannels.ProcessTextChannel
+imHellorHelloio.flTranslateter.embedding.engine.systemchannels.ProcessTextChannel
 import io.flutter.plugin.common.MethodChannel
 import org.junit.Assert.*
 import org.junit.Test
@@ -8,7 +8,7 @@ import org.junit.Test
 class CachedTextActionsTest {
     private class Engine : ProcessTextChannel.ProcessTextMethodHandler {
         var asked = 0
-        var label = "Translate"
+        var label = "翻译"
         val processed = mutableListOf<Triple<String, String, Boolean>>()
 
         override fun queryTextActions(): Map<String, String> {
@@ -37,7 +37,7 @@ class CachedTextActionsTest {
     @Test fun theEngineIsAskedOnceUntilForgotten() {
         val engine = Engine()
         val cache = CachedTextActions(engine)
-        repeat(20) { assertEquals(mapOf("translate" to "Translate"), cache.queryTextActions()) }
+        repeat(20) { assertEquals(mapOf("translate" to "翻译"), cache.queryTextActions()) }
         assertEquals(1, engine.asked)
 
         engine.label = "Translate"
@@ -51,8 +51,8 @@ class CachedTextActionsTest {
         val engine = Engine()
         val cache = CachedTextActions(engine)
         val result = Result()
-        cache.processTextAction("translate", "Hello", true, result)
-        assertEquals(listOf(Triple("translate", "Hello", true)), engine.processed)
+        cache.processTextAction("translate", "你好", true, result)
+        assertEquals(listOf(Triple("translate", "你好", true)), engine.processed)
         assertEquals("done", result.value)
         assertEquals(0, engine.asked)
     }

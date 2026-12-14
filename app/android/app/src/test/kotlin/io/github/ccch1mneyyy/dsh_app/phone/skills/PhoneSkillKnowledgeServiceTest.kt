@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
+package io.github.ccch1mneyyy.dsh_app.phonButtonttonskButtonls
 
 import io.github.ccch1mneyyy.dsh_app.phone.Json
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneAction
@@ -159,7 +159,7 @@ class PhoneSkillKnowledgeServiceTest {
             val box = Box(20, top, 380, top + 45)
             nodes += builder.add(NativeReadObservation.Key(4, app, box, "Button", selector.viewId), -1, true)
             // Published background rows have no individual package field on the flat wire.
-            val element = Element(index + 1, "Button", label, Region.MIDDLE, viewId = selector.viewId,
+            val element = Element(index + 1, "按钮", label, Region.MIDDLE, viewId = selector.viewId,
                 bounds = ElementBounds(box.left, box.top, box.right, box.bottom))
             BackgroundRuntime.Fact(element, clickable = true, longClickable = false, focused = false)
         }
@@ -293,7 +293,7 @@ class PhoneSkillKnowledgeServiceTest {
     private fun tracedClose(label: String, long: Boolean = false): LocalActionResult {
         val pkg = "example.popup"
         val index = trace.snapshot(owner)!!.steps.size
-        val target = TargetInfo("s1", 2, "Button", label, pkg, null, false, false, false)
+        val target = TargetInfo("s1", 2, "按钮", label, pkg, null, false, false, false)
         trace.finish(trace.beginAction(owner, PhoneAction.Tap("s1", 2, long), target), true, false, true)
         return LocalActionResult(label, PlanOutcome.DONE, true, PlanSelector.Literal(text = label), pkg, index)
     }
@@ -313,7 +313,7 @@ class PhoneSkillKnowledgeServiceTest {
         val original = execute(record = false)
         val popupPackage = "example.popup"
         val index = trace.snapshot(owner)!!.steps.size
-        val target = TargetInfo("s1", 2, "Button", "Skip", popupPackage, null, false, false, false)
+        val target = TargetInfo("s1", 2, "按钮", "Skip", popupPackage, null, false, false, false)
         trace.finish(trace.beginAction(owner, PhoneAction.Tap("s1", 2, false), target), true, false, true)
         // Native receipts are fixtures here; the real Runs/Service consumes them without a Core substitute.
         val local = LocalActionResult("Skip", PlanOutcome.DONE, true,
@@ -379,7 +379,7 @@ class PhoneSkillKnowledgeServiceTest {
 
     @Test fun inputBeforeOrAfterTheCloseRemovesItsTextBeforeDrainingAndStorage() {
         val store = store()
-        for (value in listOf("Skip", "SKIP", "Skip", "ki")) for (inputFirst in listOf(true, false)) {
+        for (value in listOf("Skip", "SKIP", "Ｓｋｉｐ", "ki")) for (inputFirst in listOf(true, false)) {
             val epoch = runs.start(owner, key.session, key.run)!!
             fun inputCall() = execute(actions = listOf(PlanAction.Type(value, input), PlanAction.Tap(next), PlanAction.Tap(next)))
             if (inputFirst) inputCall()

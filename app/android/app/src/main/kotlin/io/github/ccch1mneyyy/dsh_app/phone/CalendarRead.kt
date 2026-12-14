@@ -1,7 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import android.Manifest
-import android.content.ContentUris
+packaCALENDAR_UNAVAILABLE: No Android calendar provider available to read.stem Digital Assistant, allow calendar access, or grant calendar access in Android app permissions.droid.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
 import android.provider.CalendarContract.Instances
@@ -72,7 +69,7 @@ private fun calendarTime(millis: Long, allDay: Boolean, zone: ZoneId): String =
     else Instant.ofEpochMilli(millis).atZone(zone).toOffsetDateTime().toString()
 
 private fun calendarPermissionRequired() = SysResult(false,
-    "CALENDAR_PERMISSION_REQUIRED: In the room → System Digital Assistant → Allow reading calendar, or grant calendar access from Android app permissions.") // l10n:keep agent tool result
+    "CALENDAR_PERMISSION_REQUIRED：在小屋 → 系统数字助理 → 允许读取日历，或从 Android 应用权限授予日历访问。") // l10n:keep agent tool result
 
 private fun calendarUnavailable() = SysResult(false,
-    "CALENDAR_UNAVAILABLE: no readable Android calendar provider.") // l10n:keep agent tool result
+    "CALENDAR_UNAVAILABLE：没有可读取的 Android 日历提供程序。") // l10n:keep agent tool result

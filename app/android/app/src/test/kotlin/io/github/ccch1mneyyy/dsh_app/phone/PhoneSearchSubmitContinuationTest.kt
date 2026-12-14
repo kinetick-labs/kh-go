@@ -1,7 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import java.time.ZoneId
-import java.util.concurrent.CountDownLatch
+package io.github.ccch1mneyyy.dsh_app.phoText enteredmText input stage confirmed by the systemstage confirmed by the systemut action confirmed by the systemaction confirmed by the system stage confirmed by the systems may already be presentsend / submit this existing text input stage confirmed by the systema.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
@@ -21,7 +18,7 @@ class PhoneSearchSubmitContinuationTest {
     private var submits = 0
     private var closes = 0
     private var inputApplied = true
-    private var original = TargetInfo("s1", 1, "Input box", "Search", "example.app", "Example",
+    private var original = TargetInfo("s1", 1, "输入框", "Search", "example.app", "Example",
         false, false, true, viewId = "example.app:id/query", inputLabel = "Search", isSearchField = true)
     private var actual = original.copy(isSearchField = false)
     private var completion: (() -> Boolean) -> ActionResult = { allowed ->
@@ -89,7 +86,7 @@ class PhoneSearchSubmitContinuationTest {
         assertEquals(1, questions.size)
         assertEquals("example.app", questions.single().packageName)
         assertTrue(questions.single().sentence.contains("Search"))
-        assertTrue(questions.single().sentence.contains("Only send / submit this existing text"))
+        assertTrue(questions.single().sentence.contains("仅发送 / 提交这些现有文字"))
         assertEquals(1, writes)
         assertEquals(1, submits)
         assertEquals(1, closes)
@@ -109,7 +106,7 @@ class PhoneSearchSubmitContinuationTest {
         decision = Decision.DENY
         val result = submit()
         assertTrue(result.isError)
-        assertTrue(result.text.contains("Text entered"))
+        assertTrue(result.text.contains("文字已输入"))
         assertEquals(1, questions.size)
         assertEquals(1, writes)
         assertEquals(0, submits)
@@ -134,8 +131,8 @@ class PhoneSearchSubmitContinuationTest {
         onConfirm = { tasks.stop("test stop") }
         val out = submit()
         assertTrue(out.isError)
-        assertTrue(out.text, out.text.contains("Text input stage confirmed by the system"))
-        assertFalse(out.text, out.text.contains("Input action confirmed by the system"))
+        assertTrue(out.text, out.text.contains("文字输入阶段已获系统确认"))
+        assertFalse(out.text, out.text.contains("输入操作已获系统确认"))
         assertEquals(0, submits)
         assertEquals(1, closes)
     }
@@ -164,9 +161,9 @@ class PhoneSearchSubmitContinuationTest {
             val plan = checkNotNull(out.nativePlanResult)
             assertTrue(out.text, out.isError)
             assertEquals(1L, release.count)
-            assertEquals(applied, out.text.contains("Text input stage confirmed by the system"))
-            assertEquals(applied, plan.message.orEmpty().contains("Text input stage confirmed by the system"))
-            assertFalse(out.text, out.text.contains("Input action confirmed by the system"))
+            assertEquals(applied, out.text.contains("文字输入阶段已获系统确认"))
+            assertEquals(applied, plan.message.orEmpty().contains("文字输入阶段已获系统确认"))
+            assertFalse(out.text, out.text.contains("输入操作已获系统确认"))
             assertFalse(plan.steps.single().completed)
             assertNull(plan.screen)
             assertNull(plan.steps.single().resolved)
@@ -191,7 +188,7 @@ class PhoneSearchSubmitContinuationTest {
         val out = submit()
         assertTrue(out.isError)
         val receipt = out.text + out.nativePlanResult?.toJson()
-        assertFalse(receipt, receipt.contains("Text input stage confirmed by the system"))
+        assertFalse(receipt, receipt.contains("文字输入阶段已获系统确认"))
         assertTrue(questions.isEmpty())
         assertEquals(0, submits)
         assertEquals(1, closes)
@@ -208,7 +205,7 @@ class PhoneSearchSubmitContinuationTest {
         onConfirm = { policies = policies.copy(denyPackages = listOf("example.app")) }
         val result = submit()
         assertTrue(result.isError)
-        assertTrue(result.text, result.text.contains("Some effects may already be present"))
+        assertTrue(result.text, result.text.contains("可能已有部分效果"))
         assertEquals(1, questions.size)
         assertEquals(1, writes)
         assertEquals(0, submits)

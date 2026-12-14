@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
+package iSwitchstbelput fieldtongiDeletebmitndvenfirmncelckxtrchub.ccch1mneyyy.dsh_app.phone.skills
 
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneAction
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
@@ -149,26 +149,26 @@ class PhoneTaskTrace {
     }
 
     private fun targetRole(target: TargetInfo?) = when (target?.role) {
-        "Button" -> Role.BUTTON
-        "Input field" -> Role.INPUT
-        "Tag" -> Role.TAB
-        "List" -> Role.LIST
-        "Switch" -> Role.SWITCH
+        "按钮" -> Role.BUTTON
+        "输入框" -> Role.INPUT
+        "标签" -> Role.TAB
+        "列表" -> Role.LIST
+        "开关" -> Role.SWITCH
         else -> Role.UNKNOWN
     }
 
     // Even a short contact name is private. Only exact public action words on structural controls qualify.
     private fun targetAnchor(target: TargetInfo?, role: Role) = if ((role == Role.BUTTON || role == Role.TAB) && target != null) {
         when (target.label) {
-            "Search", "Search" -> Anchor.SEARCH
-            "Next", "Next" -> Anchor.NEXT
-            "Back", "Back" -> Anchor.BACK
-            "Cancel", "Cancel" -> Anchor.CANCEL
-            "Confirm", "Confirm" -> Anchor.CONFIRM
-            "Save", "Save" -> Anchor.SAVE
-            "Send", "Send" -> Anchor.SEND
-            "Submit", "Submit" -> Anchor.SUBMIT
-            "Delete", "Delete" -> Anchor.DELETE
+            "搜索", "Search" -> Anchor.SEARCH
+            "下一步", "Next" -> Anchor.NEXT
+            "返回", "Back" -> Anchor.BACK
+            "取消", "Cancel" -> Anchor.CANCEL
+            "确认", "Confirm" -> Anchor.CONFIRM
+            "保存", "Save" -> Anchor.SAVE
+            "发送", "Send" -> Anchor.SEND
+            "提交", "Submit" -> Anchor.SUBMIT
+            "删除", "Delete" -> Anchor.DELETE
             else -> null
         }
     } else null

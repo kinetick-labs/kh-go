@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
-
-import io.github.ccch1mneyyy.dsh_app.phone.SensitiveWords
+package io.github.ccch1mneyyy.dsh_apPage only partially read; cannot confirm whether the list has reached the end.t io.github.ccch1mneyyy.dsh_app.phone.SensitiveWords
 
 // A plain copy of the accessibility tree: what ScreenFormat needs and nothing
 // Android-typed, so the formatting rules run in a JVM test. TreeCapture
@@ -167,7 +165,7 @@ class CollectedItems {
             if (until != null && text.contains(until, ignoreCase = true)) found = true
         }
         // l10n:keep agent screen result
-        val stop = if (incomplete) "Only part of the page was read; cannot confirm whether the list reached the end" else null
+        val stop = if (incomplete) "页面只读了一部分，无法确认列表是否到底" else null
         return PageRead(added, found, stop)
     }
 

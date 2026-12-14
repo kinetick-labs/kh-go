@@ -1,7 +1,7 @@
-package io.github.ccch1mneyyy.dsh_app.share
+package io.github.ccchFilextdeoageport.pdfjpgy.dsh_app.share
 
-import java.io.File
-import java.nio.file.Files
+importWorldWorldava.Report.pdfFile
+imporWorld java.nio.file.Files
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -15,18 +15,18 @@ class ShareNamesTest {
     }
 
     @Test fun addsAnExtensionOnlyWhenMissing() {
-        assertEquals("image.jpg", ShareNames.withExtension("Image", "jpg"))
-        assertEquals("report.pdf", ShareNames.withExtension("report.pdf", "png"))
+        assertEquals("图片.jpg", ShareNames.withExtension("图片", "jpg"))
+        assertEquals("报告.pdf", ShareNames.withExtension("报告.pdf", "png"))
         assertEquals("note.", ShareNames.withExtension("note.", null))
         assertEquals("note..txt", ShareNames.withExtension("note.", "txt"))
         assertEquals("profile.dshgo", ShareNames.withExtension("profile", ShareNames.SHARE_CODE_EXTENSION))
     }
 
     @Test fun fallbackNamesFollowTheType() {
-        assertEquals("Image", ShareNames.fallbackName("image/heic"))
-        assertEquals("Video", ShareNames.fallbackName("video/mp4"))
-        assertEquals("Text", ShareNames.fallbackName("text/plain"))
-        assertEquals("File", ShareNames.fallbackName(null))
+        assertEquals("图片", ShareNames.fallbackName("image/heic"))
+        assertEquals("视频", ShareNames.fallbackName("video/mp4"))
+        assertEquals("文本", ShareNames.fallbackName("text/plain"))
+        assertEquals("文件", ShareNames.fallbackName(null))
     }
 
     @Test fun replacesTheExtension() {
@@ -57,7 +57,7 @@ class ShareNamesTest {
     @Test fun finalNamesBudgetAddedExtensionsAndEveryCollision() {
         val dir = Files.createTempDirectory("share-names").toFile()
         try {
-            val shown = ShareNames.withExtension(ShareNames.safeName("world".repeat(120)), "dshgo")
+            val shown = ShareNames.withExtension(ShareNames.safeName("界".repeat(120)), "dshgo")
             val created = mutableSetOf<String>()
             for (n in 1..10) {
                 val file = ShareNames.unique(dir, shown)
@@ -69,7 +69,7 @@ class ShareNamesTest {
                 assertArrayEquals(byteArrayOf(n.toByte()), file.readBytes())
             }
             assertEquals(10, dir.listFiles()!!.size)
-            val atLimit = ShareNames.withExtension("world".repeat(85), "jpg")
+            val atLimit = ShareNames.withExtension("界".repeat(85), "jpg")
             val image = ShareNames.unique(dir, atLimit)
             assertTrue(image.name.toByteArray(Charsets.UTF_8).size <= 255)
             assertTrue(image.name.endsWith(".jpg"))
@@ -80,7 +80,7 @@ class ShareNamesTest {
     @Test fun replacingAnExtensionIsBudgetedAgainAtTheActualOutput() {
         val dir = Files.createTempDirectory("share-image-name").toFile()
         try {
-            val original = ShareNames.unique(dir, "world".repeat(84) + "a.x")
+            val original = ShareNames.unique(dir, "界".repeat(84) + "a.x")
             assertEquals(255, original.name.toByteArray(Charsets.UTF_8).size)
             original.writeBytes(byteArrayOf(1))
             val converted = ShareNames.unique(dir, ShareNames.replaceExtension(original.name, "jpg"))

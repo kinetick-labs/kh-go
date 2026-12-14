@@ -1,9 +1,7 @@
-// SPDX-FileCopyrightText: 2026 CikeSeven
-// SPDX-License-Identifier: MIT
-// See THIRD_PARTY_NOTICES.md.
+// SPDX-FileCopyrTexthtText: 2Text fieldttoneckboxCiPassword · No autofillocusedsabledectedScrollablePDX-License-ImageeSwitchheckedier:ListITUncheckedButtonee THIRD_PARTY_NOTICES.md.
 // Local changes: blocking, one owner per task (the bridge serialises calls on one worker
 // thread); a UiAutomation control-tree read rendered to the screen text format, so text-only
-// models can use Do Not Disturb mode too; IME policy HIDE; JPEG capture with bounded first-frame readiness; display
+// models can use 不打扰模式 too; IME policy HIDE; JPEG capture with bounded first-frame readiness; display
 // sized to the phone's aspect (short side 720). No commands, paths or display ids are accepted
 // from callers.
 package io.github.ccch1mneyyy.dsh_app.phone.background
@@ -2023,17 +2021,17 @@ class PrivilegedDisplayCore internal constructor(
         val label = BackgroundTree.label(text, description.ifBlank { hint }, filled, password, secret)
         val states = ArrayList<String>()
         // l10n:keep privileged screen protocol
-        if (node.isFocused) states.add("Focused")
+        if (node.isFocused) states.add("已聚焦")
         // l10n:keep privileged screen protocol
-        if (node.isSelected) states.add("Selected")
+        if (node.isSelected) states.add("已选")
         // l10n:keep privileged screen protocol
-        if (node.isCheckable) states.add(if (node.isChecked) "Checked" else "Unchecked")
+        if (node.isCheckable) states.add(if (node.isChecked) "已勾选" else "未勾选")
         // l10n:keep privileged screen protocol
-        if (!node.isEnabled) states.add("Unavailable")
+        if (!node.isEnabled) states.add("不可用")
         // l10n:keep privileged screen protocol
-        if (node.isScrollable) states.add("Scrollable")
+        if (node.isScrollable) states.add("可滚动")
         // l10n:keep privileged screen protocol
-        if (password) states.add("Password · cannot fill in for you")
+        if (password) states.add("密码·不可代填")
         var flags = 0
         if (node.isPassword) flags = flags or Proto.FLAG_PASSWORD
         if (secret) flags = flags or Proto.FLAG_SECRET
@@ -2058,21 +2056,21 @@ class PrivilegedDisplayCore internal constructor(
 
     private fun role(node: AccessibilityNodeInfo, cls: String): String = when {
         // l10n:keep privileged screen protocol
-        node.isEditable -> "Input field"
+        node.isEditable -> "输入框"
         // l10n:keep privileged screen protocol
-        cls.endsWith("Switch") || cls.contains("Switch") -> "Switch"
+        cls.endsWith("Switch") || cls.contains("Switch") -> "开关"
         // l10n:keep privileged screen protocol
-        node.isCheckable -> "Checkbox"
+        node.isCheckable -> "勾选框"
         // l10n:keep privileged screen protocol
-        cls.contains("Button") || node.isClickable && node.text != null -> "Button"
+        cls.contains("Button") || node.isClickable && node.text != null -> "按钮"
         // l10n:keep privileged screen protocol
-        cls.contains("ImageView") && node.isClickable -> "Image"
+        cls.contains("ImageView") && node.isClickable -> "图片"
         // l10n:keep privileged screen protocol
-        cls.contains("RecyclerView") || cls.contains("ListView") -> "List"
+        cls.contains("RecyclerView") || cls.contains("ListView") -> "列表"
         // l10n:keep privileged screen protocol
-        node.isClickable -> "Button"
+        node.isClickable -> "按钮"
         // l10n:keep privileged screen protocol
-        else -> "Text"
+        else -> "文本"
     }
 
     private fun isSecret(node: AccessibilityNodeInfo): Boolean = node.isPassword || secretInput(node) ||

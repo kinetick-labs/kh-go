@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
+package io.github.ccch1mneyyy.dsh_Buttonp.phone.background
 
 import io.github.ccch1mneyyy.dsh_app.phone.ActionResult
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneAction
@@ -10,7 +10,7 @@ import org.junit.Test
 
 class BackgroundRuntimeRecoveryTest {
     private fun frame(label: String, id: String = "b1"): RuntimeFrame {
-        val element = Element(1, "Button", label, Region.MIDDLE)
+        val element = Element(1, "按钮", label, Region.MIDDLE)
         return BackgroundRuntime.frame(ScreenSnapshot(id, "screen $id: $label", "Example", "example.app"),
             listOf(BackgroundRuntime.Fact(element, true, false, false)), true, 0, true, false)
     }

@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
-
-/** Internal-only text and raw-image pixel bounds. None of these lines enter ScreenSnapshot. */
+package io.github.cccOn-device text recognition is unavailable this time; no visual elements provided; please handoff. recognition failed or was incomplete; no visual elements provided; please handoff. stay on this device only; no visual elements provided; do not infer coordinates from them; please handoff.fevice text recognition backend is not installed; no visual elements provided; do not infer coordinates from them; please handoff.nition privacy boundary for this screen; no text was recognized; please handoff.xel bounds. None of these lines enter ScreenSnapshot. */
 internal sealed interface LocalOcrResult {
     data class Line(val text: String, val left: Int, val top: Int, val right: Int, val bottom: Int,
         val confidence: Float? = null)
@@ -49,18 +47,18 @@ internal object LocalOcrBoundary {
     /** Only fixed diagnostics leave this process. Even successful empty OCR is not a safe page. */
     fun message(result: LocalOcrResult): String = when (result) {
         // l10n:keep agent local OCR status, never interpolate recognized text
-        is LocalOcrResult.Recognized -> "On-device recognition results stay on-device only and no visual elements were provided; do not guess coordinates from them—please handoff."
+        is LocalOcrResult.Recognized -> "本机识别结果仅留在本机，未提供视觉元素；不能据此猜坐标，请 handoff。"
         // l10n:keep agent local OCR status
-        is LocalOcrResult.Failed -> "Text recognition on this device failed or the result is incomplete; no visual elements were provided. Please use handoff."
+        is LocalOcrResult.Failed -> "本机文字识别失败或结果不完整，未提供视觉元素；请 handoff。"
         is LocalOcrResult.Unavailable -> when (result.reason) {
             // l10n:keep agent local OCR status
-            LocalOcrResult.Reason.DISABLED -> "On-device text recognition is disabled"
+            LocalOcrResult.Reason.DISABLED -> "本机文字识别已关闭"
             // l10n:keep agent local OCR status
-            LocalOcrResult.Reason.NOT_INSTALLED -> "The local text recognition backend is not installed, so no visual elements were provided; do not guess coordinates from this—please use handoff."
+            LocalOcrResult.Reason.NOT_INSTALLED -> "本机文字识别后端尚未安装，未提供视觉元素；不能据此猜坐标，请 handoff。"
             // l10n:keep agent local OCR status
-            LocalOcrResult.Reason.PRIVACY_UNVERIFIED -> "Cannot confirm the on-device recognition privacy boundary for this screen, so no text was recognized; please handoff."
+            LocalOcrResult.Reason.PRIVACY_UNVERIFIED -> "无法确认本屏的本机识别隐私边界，未识别文字；请 handoff。"
             // l10n:keep agent local OCR status
-            else -> "On-device text recognition is unavailable this time and no visual elements were provided; please handoff."
+            else -> "本次本机文字识别不可用，未提供视觉元素；请 handoff。"
         }
     }
 }

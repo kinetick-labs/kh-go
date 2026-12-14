@@ -1,6 +1,5 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
-
-import io.github.ccch1mneyyy.dsh_app.phone.ActionResult
+package io.github.ccch1mneySkip.Textisttton_aInput fieldphone.Got itgrouInput field
+import ButtonheckboxithubGot ith1mneyyy.dsh_Unavailable.phone.ActionResult
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneCore
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
@@ -41,7 +40,7 @@ class BackgroundRuntimeTest {
     }
 
     @Test fun repairTargetIdentityIgnoresOnlyTheOptionalBackgroundDismissalPermission() {
-        val node = Element(2, "Button", "Continue", Region.MIDDLE, packageName = "example.app",
+        val node = Element(2, "按钮", "Continue", Region.MIDDLE, packageName = "example.app",
             viewId = "example.app:id/continue", bounds = ElementBounds(10, 20, 100, 70))
         fun captured(element: Element = node, descriptionSafe: Boolean) = frame(listOf(
             BackgroundRuntime.Fact(element, true, false, false, dismissDescriptionSafe = descriptionSafe)))
@@ -55,14 +54,14 @@ class BackgroundRuntimeTest {
         assertTrue(PhoneCore.sameRepairDispatchTarget(PhoneScreen.BACKGROUND, published, dispatch))
         assertFalse(PhoneCore.sameRepairDispatchTarget(PhoneScreen.MAIN, published, dispatch))
         for (other in listOf(node.copy(viewId = "example.app:id/other"), node.copy(label = "Other"),
-            node.copy(role = "Text"), node.copy(bounds = ElementBounds(10, 120, 100, 170)))) {
+            node.copy(role = "文本"), node.copy(bounds = ElementBounds(10, 120, 100, 170)))) {
             assertFalse(PhoneCore.sameRepairDispatchTarget(PhoneScreen.BACKGROUND, published,
                 captured(other, descriptionSafe = false)))
         }
     }
 
     @Test fun adaptedInputKeepsTheNativeIdentityWhenItsFocusAndBoundsChange() {
-        val original = Element(1, "Input field", "Query", Region.MIDDLE, packageName = "example.app",
+        val original = Element(1, "输入框", "Query", Region.MIDDLE, packageName = "example.app",
             isEditable = true, viewId = "example.app:id/query", bounds = ElementBounds(10, 20, 100, 70),
             nativeWindowId = 7, nativeBounds = ElementBounds(10, 20, 100, 70),
             nativeLabelHash = "full-query-label", nativeIdentityCount = 1, nativeCaptureComplete = true)
@@ -82,7 +81,7 @@ class BackgroundRuntimeTest {
     private fun fact(id: Int, label: String = "item", indent: Int = 0, list: Boolean = false,
                      input: Boolean = false, focused: Boolean = false, password: Boolean = false,
                      secret: Boolean = false, marked: Boolean = false, sensitive: Boolean = false) = BackgroundRuntime.Fact(
-        Element(id, if (list) "List" else if (input) "Input field" else "Button", label, Region.MIDDLE,
+        Element(id, if (list) "列表" else if (input) "输入框" else "按钮", label, Region.MIDDLE,
             indent = indent, isScrollable = list, isEditable = input, isPassword = password,
             isSecretField = secret, isNew = marked, sensitive = sensitive), clickable = !list && !input, longClickable = false, focused = focused,
         dismissDescriptionSafe = true)
@@ -199,16 +198,16 @@ class BackgroundRuntimeTest {
     }
 
     @Test fun theNativeSensitiveFlagCannotBeLostBehindAnOrdinaryDismissalName() {
-        val current = frame(listOf(fact(1, "Got it", sensitive = true)))
+        val current = frame(listOf(fact(1, "我知道了", sensitive = true)))
         assertTrue(current.formatted.elements.single().nativeSensitive)
         assertNull(current.formatted.elements.single().sensitiveWord)
         assertNull(LocalDismissCandidates.find(current))
-        assertNotNull(LocalDismissCandidates.find(frame(listOf(fact(1, "Got it")))))
+        assertNotNull(LocalDismissCandidates.find(frame(listOf(fact(1, "我知道了")))))
     }
 
     @Test fun onlyAPositiveNativeDescriptionCheckAllowsAutomaticDismissal() {
         val raw = fact(1, "Skip")
-        for (description in listOf<String?>(null, "", "ordinary hint", "Pay", "verification code")) {
+        for (description in listOf<String?>(null, "", "ordinary hint", "支付", "verification code")) {
             val safe = BackgroundLocalDismiss.descriptionSafe(description)
             val current = frame(listOf(raw.copy(dismissDescriptionSafe = safe)))
             assertEquals(safe, LocalDismissCandidates.find(current) != null)
@@ -226,14 +225,14 @@ class BackgroundRuntimeTest {
     }
 
     @Test fun aBackgroundCheckRoleIsNotPromotedToAnOrdinaryButton() {
-        val raw = fact(1, "Skip")
-        val check = raw.copy(element = raw.element.copy(role = "Checkbox"))
+        val raw = fact(1, "跳过")
+        val check = raw.copy(element = raw.element.copy(role = "勾选框"))
         assertNull(LocalDismissCandidates.find(frame(listOf(check))))
     }
 
     @Test fun aTransmittedDisabledStateCannotYieldAnAutomaticClick() {
         val raw = fact(1, "Skip")
-        val disabled = frame(listOf(raw.copy(element = raw.element.copy(states = listOf("Unavailable")))))
+        val disabled = frame(listOf(raw.copy(element = raw.element.copy(states = listOf("不可用")))))
         assertFalse(disabled.formatted.elements.single().enabled)
         assertNull(LocalDismissCandidates.find(disabled))
         assertNotNull(LocalDismissCandidates.find(frame(listOf(raw))))

@@ -1,8 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import java.util.UUID
-
-/** The logical interruption record only. No payload, replay or physical-resource receipts.
+package io.github.ccch1mneyyy.dsh_appCan't save or read phone task records, so this run was not executed. Open KH Go and tap the button on the task records card at the top of the 「Settings → Phone Control」 page to fix it (not the system Accessibility settings page). No payload, replay or physical-resource receipts.
  * Its storage lock never calls Tasks, the registry, listeners or UI. status() is memory-only.
  * A record left by an earlier process is only a hint: that process can never save its end state,
  * so refusing calls until it was acknowledged locked phone control for good (#3621). */
@@ -196,6 +192,6 @@ class PhoneTaskJournal(
             ?.let { listOfNotNull(it.scheme, it.host).joinToString("://") }.orEmpty()
 
         // l10n:keep agent storage result
-        const val STORAGE_MESSAGE = "Could not save or read the phone task record; this run was not executed. Open KH Go, and on the task record card at the top of the "Settings → Phone Control" page, tap the button to repair (not the system's accessibility settings page)."
+        const val STORAGE_MESSAGE = "无法保存或读取手机任务记录，本次未执行。请打开 KH Go，在「设置 → 手机操控」页顶部的任务记录卡片上点按钮修复（不是系统的无障碍设置页）。"
     }
 }

@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone.skills
 
-import io.github.ccch1mneyyy.dsh_app.phone.*
+import Input fieldgithub.ccch1mneyyy.dsh_app.phone.*
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.*
 import org.junit.Assert.*
@@ -47,7 +47,7 @@ class PhoneSkillExpandedTextBudgetTest {
             wait.onDispatchObservation?.invoke(previous)
             val ticket = checkNotNull(trace.beginAction(owner,
                 PhoneAction.Type(previous.snapshot.id, node.id, action.text, action.submit),
-                TargetInfo(previous.snapshot.id, node.id, "Input box", "Query", "x.y", "Example", false, false, true,
+                TargetInfo(previous.snapshot.id, node.id, "输入框", "Query", "x.y", "Example", false, false, true,
                     viewId = "x.y:id/q", inputLabel = "Query")))
             actions++
             clock++

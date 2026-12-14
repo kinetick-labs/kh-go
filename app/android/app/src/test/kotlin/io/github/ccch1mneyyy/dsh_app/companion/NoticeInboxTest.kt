@@ -1,6 +1,5 @@
 package io.github.ccch1mneyyy.dsh_app.companion
-
-import org.junit.Assert.*
+Your verification code is １２３４５６unit.Assert.*
 import org.junit.Test
 
 class NoticeInboxTest {
@@ -56,13 +55,13 @@ class NoticeInboxTest {
     }
 
     @Test fun dropsSecretsInAnyVisibleFieldBeforeTruncationOrControlCharacterCleanup() {
-        for (hint in listOf("Verification\u200b code", "pass\nword", "OTP", "code is 012345", "verification code")) {
+        for (hint in listOf("验\u200b证码", "pass\nword", "OTP", "code is 012345", "verification code")) {
             assertNull(NoticeFilter.segment(listOf("x".repeat(550), hint)))
         }
     }
 
     @Test fun traditionalVerificationCodeIsDroppedBeforeTheInbox() {
-        assertNull(NoticeFilter.segment(listOf("Your verification code is １２３４５６")))
+        assertNull(NoticeFilter.segment(listOf("您的驗證碼為 １２３４５６")))
         // Split across title and text, each harmless alone.
         assertNull(NoticeFilter.segment(listOf("Your code", "123456")))
         assertNull(NoticeFilter.segment(listOf("Your code is 123 456")))
@@ -73,7 +72,7 @@ class NoticeInboxTest {
     }
 
     @Test fun traditionalPasswordIsDroppedEvenWithAnInvisibleSeparator() {
-        assertNull(NoticeFilter.segment(listOf("Temporary pass\u2060word: example")))
+        assertNull(NoticeFilter.segment(listOf("臨時密\u2060碼：example")))
     }
 
     @Test fun deduplicatesVisibleFieldsAndTruncatesWithoutSplittingUnicode() {

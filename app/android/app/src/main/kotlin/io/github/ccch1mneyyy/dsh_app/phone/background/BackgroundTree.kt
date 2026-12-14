@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
+package io.gi«Bank card ********TotalnTopAll read elements listedan unknownscan completeomddleee scan incompleteh(Insufficient text on this page; may be a game, canvas, or mini program)mitted read element count unknowntraitKeyboard shown
 
-import io.github.ccch1mneyyy.dsh_app.phone.SafetyRules
+im(Control tree scan did not complete; unread node count unknown)hiddengithub.ccch1mneyyy.dsh_app.phone.SafetyRules
 import io.github.ccch1mneyyy.dsh_app.phone.SensitiveWords
 import java.security.MessageDigest
 import java.util.Base64
@@ -11,7 +11,7 @@ import java.util.Base64
 // The virtual-display engine walks AccessibilityNodeInfo into [Element]s (that part
 // is Android-only) and calls [render] here.
 
-/** Vertical zone a line sits in (top / middle / bottom). */
+/** Vertical zone a line sits in (顶部 / 中部 / 底部). */
 enum class Region { TOP, MIDDLE, BOTTOM }
 
 /** Screen-pixel bounds, only supplied by explicit detailed background observations. */
@@ -24,14 +24,14 @@ data class ElementBounds(val left: Int, val top: Int, val right: Int, val bottom
 data class Element(
     /** 1-based number, valid only for the snapshot it belongs to. */
     val id: Int,
-    /** Chinese role word (button, input, switch, checkbox, label, image, link, list, text). */
+    /** Chinese role word (按钮, 输入框, 开关, 勾选框, 标签, 图片, 链接, 列表, 文本). */
     val role: String,
     /** Visible text / description / hint, length-capped and redacted. Never password contents. */
     val label: String,
     val region: Region,
     /** One indent level when inside a scrollable container. */
     val indent: Int = 0,
-    /** State words: focused, selected, checked, unavailable, can swipe down, password · do not fill. */
+    /** State words: 已聚焦, 已选, 已勾选, 不可用, 可下滑, 密码·不可代填. */
     val states: List<String> = emptyList(),
     /** Hit by the SafetyGate sensitive-word list: rendered with a ⚠ prefix. */
     val sensitive: Boolean = false,
@@ -149,19 +149,19 @@ object BackgroundTree {
         return cap(redact(name)).takeIf { it.isNotBlank() }
     }
 
-    /** Mask bank-card / ID-card runs to «Bank card ****1234» style. Pure. */
+    /** Mask bank-card / ID-card runs to «银行卡 ****1234» style. Pure. */
     fun redact(text: String): String {
         var out = text
         // Mainland ID card first (17 digits + digit/X), so the broader card pattern can't swallow it.
         out = Regex("(?<!\\d)\\d{17}[\\dXx](?!\\d)").replace(out) { m ->
             // l10n:keep model screen format and matchers
-            "«ID card ****" + m.value.takeLast(4) + "»"
+            "«身份证 ****" + m.value.takeLast(4) + "»"
         }
         // 13–19 digit card numbers (optionally spaced/dashed); greedy so a long run is taken whole.
         out = Regex("(?<!\\d)(?:\\d[ -]?){12,18}\\d(?!\\d)").replace(out) { m ->
             val digits = m.value.filter(Char::isDigit)
             // l10n:keep model screen format and matchers
-            "«Bank card ****" + digits.takeLast(4) + "»"
+            "«银行卡 ****" + digits.takeLast(4) + "»"
         }
         return out
     }
@@ -175,7 +175,7 @@ object BackgroundTree {
     }
 
     /**
-     * Render the screen text. [screenId] e.g. "b1"; background screens carry the background-screen marker.
+     * Render the screen text. [screenId] e.g. "b1"; background screens carry the 后台屏 marker.
      * [overflow] counts native prefix omissions, or is unknown; [omittedByHost] counts decoded
      * elements omitted by the publisher. [treeComplete] describes the bounded scan only.
      */
@@ -194,21 +194,21 @@ object BackgroundTree {
     ): String {
         val header = buildString {
             // l10n:keep model screen format and matchers
-            append("Screen ").append(screenId)
+            append("屏幕 ").append(screenId)
             // l10n:keep model screen format and matchers
-            if (background) append(" · background screen")
+            if (background) append(" · 后台屏")
             appLabel?.let { append(" · ").append(it) }
             // l10n:keep model screen format and matchers
-            append(" · ").append(if (portrait) "Portrait" else "Landscape")
+            append(" · ").append(if (portrait) "竖屏" else "横屏")
             // l10n:keep model screen format and matchers
-            append(" · ").append(if (keyboardUp) "Keyboard shown" else "Keyboard hidden")
+            append(" · ").append(if (keyboardUp) "键盘弹出" else "键盘收起")
             // l10n:keep model screen format and matchers
-            append(" · Total ").append(elements.size).append(" item")
+            append(" · 共 ").append(elements.size).append(" 项")
         }
         val lines = ArrayList<String>()
         lines.add(header)
         // l10n:keep model screen format and matchers
-        if (poorTree) lines.add("(Insufficient text information on this page; it may be a game, canvas, or mini program)")
+        if (poorTree) lines.add("（本页文字信息不足，可能是游戏、画布或小程序）")
         var lastRegion: Region? = null
         for (e in elements) {
             if (e.region != lastRegion) {
@@ -222,36 +222,36 @@ object BackgroundTree {
         // l10n:keep-begin bounded observation facts for the model and legacy consumer
         if (background) {
             val scan = when (treeComplete) {
-                true -> "Tree scan complete"
-                false -> "Tree scan incomplete"
-                null -> "Tree scan unknown"
+                true -> "树扫描完整"
+                false -> "树扫描未完整"
+                null -> "树扫描未知"
             }
             val omitted = when {
-                totalOverflow == null && omittedByHost > 0 -> "At least $omittedByHost read elements are not listed; total unknown"
-                totalOverflow == null -> "Number of omitted read elements is unknown"
-                totalOverflow > 0 -> "$totalOverflow more read elements are not listed"
-                else -> "All read elements listed"
+                totalOverflow == null && omittedByHost > 0 -> "至少 $omittedByHost 项已读元素未列出，总数未知"
+                totalOverflow == null -> "已读元素省略数未知"
+                totalOverflow > 0 -> "另有 $totalOverflow 项已读元素未列出"
+                else -> "已读元素全列出"
             }
-            lines.add("($scan; $omitted)")
+            lines.add("（$scan；$omitted）")
         }
         if (totalOverflow != null && totalOverflow > 0) {
-            if (detailed) lines.add("(Among the elements read this time, another $totalOverflow items are not listed; unlisted elements have no usable number)")
-            else if (!background) lines.add("...plus $totalOverflow more items; use collect or scroll")
+            if (detailed) lines.add("（本次已读取的元素中另有 $totalOverflow 项未列出；未列出的元素没有可用编号）")
+            else if (!background) lines.add("  …另有 $totalOverflow 项，用 collect 或 scroll")
         }
         // l10n:keep-end
         // This is the bounded accessibility scan, never a claim about all app/web content.
         // l10n:keep model screen format
-        if (detailed && treeComplete == false) lines.add("(The control tree scan did not complete fully; the number of unread nodes is unknown)")
+        if (detailed && treeComplete == false) lines.add("（控件树扫描未完整结束；未读取的节点数量未知）")
         return lines.joinToString("\n")
     }
 
     private fun regionLabel(region: Region): String = when (region) {
         // l10n:keep model screen format and matchers
-        Region.TOP -> "Top"
+        Region.TOP -> "顶部"
         // l10n:keep model screen format and matchers
-        Region.MIDDLE -> "Middle"
+        Region.MIDDLE -> "中部"
         // l10n:keep model screen format and matchers
-        Region.BOTTOM -> "Bottom"
+        Region.BOTTOM -> "底部"
     }
 
     private fun renderLine(e: Element): String {
@@ -263,7 +263,7 @@ object BackgroundTree {
         sb.append(e.role)
         val label = cap(e.label)
         if (label.isNotEmpty()) sb.append(' ').append(label)
-        if (e.states.isNotEmpty()) sb.append("(").append(e.states.joinToString(",")).append(")")
+        if (e.states.isNotEmpty()) sb.append("（").append(e.states.joinToString("，")).append("）")
         e.bounds?.let { sb.append(" @[").append(it.left).append(',').append(it.top)
             .append(',').append(it.right).append(',').append(it.bottom).append(']') }
         return sb.toString()

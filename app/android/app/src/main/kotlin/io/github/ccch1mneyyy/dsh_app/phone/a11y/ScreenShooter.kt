@@ -1,7 +1,5 @@
-// SPDX-FileCopyrightText: 2026 CikeSeven
-// SPDX-License-Identifier: MIT
-// See THIRD_PARTY_NOTICES.md.
-// Local changes: blocking with a timeout; API 30–33 full-display capture with the overlay
+// SPDX-FileCopyrCould not determine the value area of the secret field; entire screenshot omittedenshot failedeven
+// SScreenshot failedLicense-IdeScreenshots are not allowed on this page (secure window)rols were not fully hidden before the screenshot. Please observe again later. failedreenshot is all black; cause unknown. You can continue using text.ds device is below Android 11 and does not support accessibility screenshotsnshot failedTY_NOTICES.Screenshot timed out// LocScreenshot timed outhanges: blocking with a timeout; API 30–33 full-display capture with the overlay
 // hidden; element numbers drawn on the image; near-black frames omitted; JPEG, long
 // side ≤ 1300 px.
 
@@ -86,24 +84,24 @@ internal class ScreenShooter(private val service: AccessibilityService, private 
         require(maxImageSide in 1..1300)
         val deadline = SystemClock.uptimeMillis() + timeoutMs
         // l10n:keep agent screenshot result
-        if (Build.VERSION.SDK_INT < 30) return Shot(null, null, null, false, "This device is below Android 11 and does not support accessibility screenshots")
+        if (Build.VERSION.SDK_INT < 30) return Shot(null, null, null, false, "本机系统低于 Android 11，不支持无障碍截图")
         val useWindow = Build.VERSION.SDK_INT >= 34 && window != null
         var hiddenOverlayWindowIds: Set<Int> = emptySet()
         val raw = if (useWindow) capture(timeoutMs) { cb -> service.takeScreenshotOfWindow(window.id, callbackExecutor, cb) }
         else {
             try {
                 hiddenOverlayWindowIds = overlay.hideForCaptureWithReceipt()
-                    ?: return Shot(null, null, null, false, "Hiding the floating control before screenshot did not complete; observe again later.") // l10n:keep agent screenshot result
+                    ?: return Shot(null, null, null, false, "截图前悬浮控件隐藏未完成，请稍后重新观察。") // l10n:keep agent screenshot result
                 capture(timeoutMs) { cb -> service.takeScreenshot(Display.DEFAULT_DISPLAY, callbackExecutor, cb) }
             } finally { overlay.hideForCapture(false) }
         }
         // l10n:keep agent screenshot result
-        if (raw.secure) return Shot(null, null, null, true, "Screenshots are prohibited on this page (secure window)")
+        if (raw.secure) return Shot(null, null, null, true, "此页面禁止截图（安全窗口）")
         // l10n:keep agent screenshot result
-        val bitmap = raw.bitmap ?: return Shot(null, null, null, false, raw.error ?: "Screenshot failed")
+        val bitmap = raw.bitmap ?: return Shot(null, null, null, false, raw.error ?: "截图失败")
         try {
             // l10n:keep agent screenshot result
-            if (looksBlack(bitmap)) return Shot(null, null, null, false, "The screenshot is all black; the cause cannot be determined. You can continue using text.")
+            if (looksBlack(bitmap)) return Shot(null, null, null, false, "截图全黑，无法判断原因；可继续使用文字")
             val grid = frameWanted?.let { CompanionScreenChange.grid(bitmap) }
             if (grid != null && !frameWanted!!(grid)) return Shot(null, null, null, false, null,
                 raw.takenAtMillis, rawWidth = bitmap.width, rawHeight = bitmap.height,
@@ -129,7 +127,7 @@ internal class ScreenShooter(private val service: AccessibilityService, private 
             val redactions = LocalOcrVisual.redactions(localText, bitmap.width, bitmap.height, w, h)
             val viewport = io.github.ccch1mneyyy.dsh_app.phone.VisualBounds(origin.left, origin.top, origin.right, origin.bottom)
             if (redactions.omitImage) return Shot(null, null, geometry, false,
-                "Couldn't determine the value area of the secret field; the entire screenshot was omitted", takenAt, localText = localText, // l10n:keep agent screenshot result
+                "未能确定秘密字段的值区域，已省略整张截图", takenAt, localText = localText, // l10n:keep agent screenshot result
                 rawWidth = bitmap.width, rawHeight = bitmap.height, viewport = viewport,
                 capturedWindowId = if (useWindow) window.id else null,
                 hiddenOverlayWindowIds = hiddenOverlayWindowIds, luminanceGrid = grid)
@@ -189,10 +187,10 @@ internal class ScreenShooter(private val service: AccessibilityService, private 
                             // l10n:keep agent screenshot result
                             // ScreenshotResult.getTimestamp(): milliseconds on the uptime clock.
                             val wallClock = ScreenshotClock.wallTime(screenshot.timestamp, SystemClock.uptimeMillis(), System.currentTimeMillis())
-                            Raw(software, false, if (software == null) "Screenshot failed" else null, wallClock, screenshot.timestamp)
+                            Raw(software, false, if (software == null) "截图失败" else null, wallClock, screenshot.timestamp)
                         } catch (_: Throwable) {
                             // l10n:keep agent screenshot result
-                            Raw(null, false, "Screenshot failed")
+                            Raw(null, false, "截图失败")
                         }
                         publish(next)
                     } finally {
@@ -204,7 +202,7 @@ internal class ScreenShooter(private val service: AccessibilityService, private 
                 override fun onFailure(errorCode: Int) {
                     val secure = Build.VERSION.SDK_INT >= 34 && errorCode == AccessibilityService.ERROR_TAKE_SCREENSHOT_SECURE_WINDOW
                     // l10n:keep agent screenshot result
-                    publish(Raw(null, secure, "Screenshot failed (error $errorCode)"), errorCode == AccessibilityService.ERROR_TAKE_SCREENSHOT_INTERVAL_TIME_SHORT)
+                    publish(Raw(null, secure, "截图失败（错误 $errorCode）"), errorCode == AccessibilityService.ERROR_TAKE_SCREENSHOT_INTERVAL_TIME_SHORT)
                     latch.countDown()
                 }
             }
@@ -212,12 +210,12 @@ internal class ScreenShooter(private val service: AccessibilityService, private 
             var retry = false
             try {
                 // l10n:keep agent screenshot result
-                if (synchronized(captureLock) { closed }) return Raw(null, false, "Screenshot failed")
+                if (synchronized(captureLock) { closed }) return Raw(null, false, "截图失败")
                 if (Thread.currentThread().isInterrupted) throw InterruptedException()
                 start(callback)
                 // l10n:keep agent screenshot result
                 val remaining = deadline - SystemClock.uptimeMillis()
-                if (remaining <= 0 || !latch.await(remaining, TimeUnit.MILLISECONDS)) return Raw(null, false, "Screenshot timed out")
+                if (remaining <= 0 || !latch.await(remaining, TimeUnit.MILLISECONDS)) return Raw(null, false, "截图超时")
                 synchronized(captureLock) {
                     if (!closed) {
                         received = result
@@ -233,13 +231,13 @@ internal class ScreenShooter(private val service: AccessibilityService, private 
                 abandoned?.bitmap?.recycle()
             }
             // l10n:keep agent screenshot result
-            if (!retry || attempt == 1) return received ?: Raw(null, false, "Screenshot failed")
+            if (!retry || attempt == 1) return received ?: Raw(null, false, "截图失败")
             // The retry shares the original budget, including the system interval wait.
-            if (deadline - SystemClock.uptimeMillis() <= 1_050) return received ?: Raw(null, false, "Screenshot timed out")
+            if (deadline - SystemClock.uptimeMillis() <= 1_050) return received ?: Raw(null, false, "截图超时")
             Thread.sleep(1_050)
         }
         // l10n:keep agent screenshot result
-        return Raw(null, false, "Screenshot failed")
+        return Raw(null, false, "截图失败")
     }
 
     /** ≥ 97% of a 32×32 sample near-black: a FLAG_SECURE layer blanked out of a display capture. */

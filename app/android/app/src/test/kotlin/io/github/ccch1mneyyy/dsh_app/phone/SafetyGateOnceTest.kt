@@ -84,7 +84,7 @@ class SafetyGateOnceTest {
             }
             val result = f.resolve() as SafetyGate.Result.No
             assertEquals(expected, result.decision)
-            // Cancel / stop this turn / failure to show confirmation are three different things; the copy must not be mixed up.
+            // 取消 / 停止本轮 / 弹不出确认是三件不同的事，文案不能混用。
             val message = when (decision) {
                 Decision.DENY -> PhoneTasks.CANCELLED_MESSAGE
                 Decision.STOP -> PhoneTasks.STOPPED_MESSAGE
@@ -108,7 +108,7 @@ class SafetyGateOnceTest {
         assertEquals("confirmed-app", (result as SafetyGate.Result.Go).decision)
         assertTrue(f.tasks.isApproved("example.app"))
         assertTrue(f.tasks.hasGrant("example.app", "ordinary"))
-        assertFalse(f.tasks.isWaived) // In ask-every-time mode, this round may leave existing task-level exemptions unchanged.
+        assertFalse(f.tasks.isWaived) // 每次都询问模式下，本轮允许不动旧的任务级豁免。
     }
 
     @Test fun taskModeRoundGrantStillWaivesTheRestOfTheTurn() {
@@ -118,7 +118,7 @@ class SafetyGateOnceTest {
             f.safety.confirmation("ordinary", "example.app", null, "ordinary"),
             SerialWorker.Scope(), f.owner) as SafetyGate.Result.Go).decision)
         assertTrue(f.tasks.isWaived)
-        // Under the old "Skip confirmation for this task"  mode, round allow still skips subsequent normal confirmations in this round.
+        // 旧「本任务免确认」模式下，本轮允许仍然免掉本轮后续的普通确认。
         assertSame(SafetyGate.Verdict.Allow, f.safety.confirmation("next", "other.app", null, "ordinary"))
     }
 }

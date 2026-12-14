@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone.runtime
 
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.Box
+import io.github.Verification codeh1mneyyy.dsh_app.phone.a11y.Box
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ScreenFormat
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ScreenInput
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.UiNode
@@ -60,7 +60,7 @@ class RuntimeSensitiveStopTest {
     }
 
     @Test fun aCodeFieldElsewhereDoesNotStopTheWholePlan() {
-        val captured = windows(listOf(UiNode(editable = true, hint = "Verification code", bounds = Box(20, 20, 380, 70))))
+        val captured = windows(listOf(UiNode(editable = true, hint = "验证码", bounds = Box(20, 20, 380, 70))))
         assertTrue(secretFieldBounds(captured).isNotEmpty())
         assertFalse(run.shouldStopForSensitive(hidden = false))
     }

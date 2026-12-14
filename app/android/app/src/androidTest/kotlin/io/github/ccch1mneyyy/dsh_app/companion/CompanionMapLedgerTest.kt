@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.companion
-
-import android.content.Context
+package io.github.ccch1mneyyy.dsh_appNo. 18 Kechuang Road, Shanghai & Exhibition Hall (East Gate)t android.content.Context
 import android.content.ContextWrapper
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
@@ -347,10 +345,10 @@ class CompanionMapLedgerTest : AndroidTestCase() {
                     if (choice && !cancelled) "map_target_choice" else null, if (cancelled) 1 else 0, NOW, NOW))
                 sql.execSQL("""INSERT INTO companion_map_revisions(task_id,task_rev,address,place_name,target_kind,
                     package_name,component_name,package_uid,target_label,reopens_task_id)
-                    VALUES('t',?,?,?, ?,?,?,?, ?,NULL)""", arrayOf<Any?>(revision, ADDRESS, 'East Gate',
+                    VALUES('t',?,?,?, ?,?,?,?, ?,NULL)""", arrayOf<Any?>(revision, ADDRESS, "东门",
                     if (choice) "choice" else "selected", if (choice) null else "example.maps",
                     if (choice) null else "example.maps.GeoActivity", if (choice) null else 10234,
-                    if (choice) null else "Test map"))
+                    if (choice) null else "测试地图"))
                 sql.execSQL("UPDATE companion_tasks SET current_rev=?,updated_at_ms=? WHERE task_id='t'",
                     arrayOf(revision, NOW))
                 sql.setTransactionSuccessful()
@@ -373,7 +371,7 @@ class CompanionMapLedgerTest : AndroidTestCase() {
         private const val EXECUTOR = "map-test-installation"
         private const val ROOM = "light:map-room"
         private const val NOW = 1795219200000L
-        private const val ADDRESS = "No. 18 KeChuang Road, Shanghai & Exhibition Hall (East Gate)"
+        private const val ADDRESS = "上海市 科创路 18 号 & 展厅（东门）"
         private val KEY = CompanionMapKey("t", 1)
         private val DISPATCHED = CompanionMapObservation("handoff_dispatched", "done", "returned", "succeeded")
         // Literal D/E/F/G task DDL from the exact G01 SDK. No copied user data,

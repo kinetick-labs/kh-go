@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
-
-import io.github.ccch1mneyyy.dsh_app.phone.ActionResult
+package io.github.ccch1mneyyy.dsh_apThe current app has hidden accessibility content, so no further action was taken; please return to the user.ailablet io.github.ccch1mneyyy.dsh_app.phone.ActionResult
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.Box
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ElementKind
@@ -58,7 +56,7 @@ internal object BackgroundRuntime {
         accept(fresh)
         if (fresh == null || !wait.shouldStopForSensitive(fresh.snapshot.hidden)) return null
         // The same capture gets a real public id through the driver's existing publication gate.
-        return ActionResult(false, "The current app hides accessibility content; no further actions were taken. Hand back to the user.", // l10n:keep
+        return ActionResult(false, "当前应用隐藏了无障碍内容，没有继续操作；请交回用户。", // l10n:keep
             publish(checkNotNull(captured)))
     }
 
@@ -88,7 +86,7 @@ internal object BackgroundRuntime {
                 checkable = false, scroll = 0, horizontal = false, viewId = e.viewId, sensitiveWord = null,
                 listId = parent, parentId = null, fingerprint = key, key = key, observationKey = observationKey,
                 description = null, value = null, focused = e.isEditable && fact.focused,
-                nativeSensitive = e.sensitive, enabled = "Unavailable" !in e.states, // l10n:keep native state matcher
+                nativeSensitive = e.sensitive, enabled = "不可用" !in e.states, // l10n:keep native state matcher
                 nativeDismissAllowed = singleWindow && fact.dismissDescriptionSafe,
                 clippedSources = fact.clippedSources, selectorName = e.label,
                 dispatchIdentity = native?.identity, dispatchIdentityCount = e.nativeIdentityCount ?: 0,

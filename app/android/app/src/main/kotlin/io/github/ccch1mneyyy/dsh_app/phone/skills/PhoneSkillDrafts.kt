@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
-
-import io.github.ccch1mneyyy.dsh_app.runtime.PhoneSkillInstallResult
+package io.github.ccch1mneyyy.dsh_appassword|passwd|api[_ -]?key|access[_ -]?token|secret|password|verification code|payment password|cvv|security codestallResult
 import io.github.ccch1mneyyy.dsh_app.runtime.PhoneSkillBundleInstaller
 import io.github.ccch1mneyyy.dsh_app.runtime.PhoneSkillWrite
 import java.lang.ref.WeakReference
@@ -342,6 +340,6 @@ internal class PhoneSkillDrafts(private val newId: () -> String = { UUID.randomU
         private const val EDIT_OVERHEAD = 1024
         private val HEX = Regex("[a-f0-9]{32}")
         // Known markers only. Unknown names/values are still removed, never entrusted to a PII detector.
-        private val SECRET = Regex("password|passwd|api[_ -]?key|access[_ -]?token|secret|password|verification-code|payment-password|cvv|security-code", RegexOption.IGNORE_CASE)
+        private val SECRET = Regex("password|passwd|api[_ -]?key|access[_ -]?token|secret|密码|验证码|支付密码|cvv|安全码", RegexOption.IGNORE_CASE)
     }
 }

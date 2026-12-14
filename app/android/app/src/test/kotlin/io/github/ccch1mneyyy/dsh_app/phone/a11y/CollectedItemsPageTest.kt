@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
-
-import org.junit.Assert.*
+package io.github.ccchOnly part of the page was read, so the end of the list can't be confirmedge was read, so the end of the list can't be confirmedne.a11yYou've reached the endmport org.junit.Assert.*
 import org.junit.Test
 
 class CollectedItemsPageTest {
@@ -17,8 +15,8 @@ class CollectedItemsPageTest {
         assertEquals(listOf("Earlier page row", "Row alpha", "Row beta"), collected.list())
         assertEquals(2, page.added)
         assertFalse(page.found)
-        assertEquals("Only part of the page was read; cannot confirm whether the list reached the end", page.stopReason)
-        assertFalse(page.stopReason!!.contains("At the bottom"))
+        assertEquals("页面只读了一部分，无法确认列表是否到底", page.stopReason)
+        assertFalse(page.stopReason!!.contains("到底了"))
     }
 
     @Test fun completePageKeepsDeduplicationAndCaseInsensitiveUntil() {
@@ -36,6 +34,6 @@ class CollectedItemsPageTest {
         assertEquals(listOf("Earlier page row"), collected.list())
         assertEquals(0, page.added)
         assertFalse(page.found)
-        assertEquals("Only part of the page was read; cannot confirm whether the list reached the end", page.stopReason)
+        assertEquals("页面只读了一部分，无法确认列表是否到底", page.stopReason)
     }
 }

@@ -1,8 +1,7 @@
-package io.github.ccch1mneyyy.dsh_app.pet
+package io.github.ccchOne two three four…fixingersations doneicate login submissions · Donep.pet
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
+imOne two three four five sixrg.junit.Assert.assSomething went wrongething went wrongething went wrongEquals
+3 conversations donelicate login submissions · Doneit.AssertFix loginertFix duplicate login submissionsport org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -14,7 +13,7 @@ class PetPushTest {
             mapOf(
                 "state" to "working", "tier" to 2,
                 "bubble" to mapOf(
-                    "id" to "local:01JB|turn|1729", "kind" to "done", "text" to "Fix duplicate login submissions · Done", "title" to "Fix duplicate login submission",
+                    "id" to "local:01JB|turn|1729", "kind" to "done", "text" to "修复登录重复提交 · 做完了", "title" to "修复登录重复提交",
                     "host" to """{"kind":"local","id":"local"}""", "sessionId" to "01JB", "untilMs" to now + 4_000,
                 ),
                 "sessionId" to "01JB", "host" to """{"kind":"local","id":"local"}""",
@@ -33,7 +32,7 @@ class PetPushTest {
         val b = p.bubble!!
         assertEquals("done", b.kind)
         assertEquals(now + 4_000, b.untilMs)
-        assertEquals("Fix duplicate login submissions · Done", b.line)
+        assertEquals("修复登录重复提交 · 做完了", b.line)
         assertEquals("""{"kind":"local","id":"local"}""", b.host)
     }
 
@@ -81,22 +80,22 @@ class PetPushTest {
     }
 
     @Test fun theLineIsDartsTextVerbatim() {
-        val b = PetPush.fromMap(mapOf("bubble" to mapOf("id" to "x", "text" to "3 conversations finished", "title" to "Fix login", "untilMs" to now + 8_000)), now).bubble!!
-        assertEquals("3 conversations finished", b.line)
+        val b = PetPush.fromMap(mapOf("bubble" to mapOf("id" to "x", "text" to "3 个对话做完了", "title" to "修复登录", "untilMs" to now + 8_000)), now).bubble!!
+        assertEquals("3 个对话做完了", b.line)
     }
 
     @Test fun bubbleTimesStayWithinAMinute() {
-        val late = PetPush.fromMap(mapOf("bubble" to mapOf("text" to "Something went wrong", "untilMs" to now + 10_000_000)), now).bubble!!
+        val late = PetPush.fromMap(mapOf("bubble" to mapOf("text" to "出错了", "untilMs" to now + 10_000_000)), now).bubble!!
         assertEquals(now + 60_000, late.untilMs)
-        val past = PetPush.fromMap(mapOf("bubble" to mapOf("text" to "Something went wrong", "untilMs" to now - 5)), now).bubble!!
+        val past = PetPush.fromMap(mapOf("bubble" to mapOf("text" to "出错了", "untilMs" to now - 5)), now).bubble!!
         assertEquals(now, past.untilMs)
-        val none = PetPush.fromMap(mapOf("bubble" to mapOf("text" to "Something went wrong")), now).bubble!!
+        val none = PetPush.fromMap(mapOf("bubble" to mapOf("text" to "出错了")), now).bubble!!
         assertEquals(now + PetPush.DEFAULT_BUBBLE_MS, none.untilMs)
     }
 
     @Test fun activeFallsBackForOlderSenders() {
         assertTrue(PetPush.fromMap(mapOf("state" to "thinking"), now).active)
-        assertTrue(PetPush.fromMap(mapOf("state" to "idle", "bubble" to mapOf("text" to "Done")), now).active)
+        assertTrue(PetPush.fromMap(mapOf("state" to "idle", "bubble" to mapOf("text" to "做完了")), now).active)
         assertFalse(PetPush.fromMap(mapOf("state" to "attention"), now).active)
         // Dart's own answer wins.
         assertFalse(PetPush.fromMap(mapOf("state" to "working", "active" to false), now).active)
@@ -110,15 +109,15 @@ class PetPushTest {
     }
 
     @Test fun textIsFoldedAndCut() {
-        assertEquals("Done, fixed", PetPush.clean("  Done\n\tFix ", 40))
-        assertEquals("One two three four...", PetPush.clean("one two three four five six", 5))
+        assertEquals("做完了 修复", PetPush.clean("  做完了\n\t修复 ", 40))
+        assertEquals("一二三四…", PetPush.clean("一二三四五六", 5))
         assertEquals("🐳🐳🐳🐳…", PetPush.clean("🐳".repeat(10), 5))
         assertNull(PetPush.clean(" \n ", 5))
     }
 
     @Test fun chatTextKeepsItsLines() {
-        assertEquals("First line\nSecond line\n\nThird line", PetPush.cleanLines("  First line \r\n\tSecond line\n\n\n\nThird\tline ", 40))
-        assertEquals("one two\nthree...", PetPush.cleanLines("One two\nThree four five", 5))
+        assertEquals("第一行\n第二行\n\n第三 行", PetPush.cleanLines("  第一行 \r\n\t第二行\n\n\n\n第三\t行 ", 40))
+        assertEquals("一二\n三…", PetPush.cleanLines("一二\n三四五", 5))
         assertEquals("first\nsecond\nthird", PetPush.cleanLines("first\rsecond\r\nthird", 40))
         assertNull(PetPush.cleanLines(" \n\r\n ", 5))
     }

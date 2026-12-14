@@ -1,20 +1,20 @@
-package io.github.ccch1mneyyy.dsh_app.shortcuts
+package io.github.cccTurn the weekly report into a table and send it to everyone on the teamport into a table and…ate login submissionnyyy.dsh_app.shortcuts
 
-import org.junit.Assert.*
+imFix login org.junit.Assert.*
 import org.junit.Test
 
 class ShortcutLabelsTest {
     @Test fun shortTitlesStayWhole() {
-        assertEquals("Fix login", ShortcutLabels.short("Fix login"))
-        assertEquals("Fix duplicate login submission", ShortcutLabels.long("  Fix login\nDuplicate submit ").replace(" ", ""))
+        assertEquals("修复登录", ShortcutLabels.short("修复登录"))
+        assertEquals("修复登录重复提交", ShortcutLabels.long("  修复登录\n重复提交 ").replace(" ", ""))
     }
 
     @Test fun longTitlesEndInAnEllipsisWithinTheLimit() {
-        val title = "Turn the weekly report into a table and send it to everyone on the team"
+        val title = "把周报整理成表格并发给团队里的每一个人"
         val short = ShortcutLabels.short(title)
         assertEquals(ShortcutLabels.SHORT, short.codePointCount(0, short.length))
         assertTrue(short.endsWith("…"))
-        assertEquals("Turn the weekly report into a table and...", short)
+        assertEquals("把周报整理成表格并…", short)
     }
 
     @Test fun emojiAreNeverCutInHalf() {

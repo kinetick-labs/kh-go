@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
-
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.DispatchTargetMatch
+package io.github.cccButtonight columnterrgettion|c=falseh_aCheckboxphLeft columnnterption|c=falselumnherntertherherhergrouListTargeterification codergetListother personOthererification codegiOption|c=falseer on screenListeyOther.dsh_aAnother personhone.a11y.DispatchTargetMatch
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PlanSelector
 import org.junit.Assert.*
 import org.junit.Test
@@ -9,9 +7,9 @@ class BackgroundTargetMatchTest {
     private val left = ElementBounds(10, 20, 90, 60)
     private val right = ElementBounds(30, 100, 110, 140)
     private val third = ElementBounds(30, 180, 110, 220)
-    private fun element(id: Int = 1, label: String = "Target", bounds: ElementBounds = left,
+    private fun element(id: Int = 1, label: String = "目标", bounds: ElementBounds = left,
                         window: Int = 41, checked: Boolean? = null, viewId: String? = "example:id/target") =
-        Element(id, "Button", BackgroundTree.label(label, "", false, false, false), Region.MIDDLE, viewId = viewId,
+        Element(id, "按钮", BackgroundTree.label(label, "", false, false, false), Region.MIDDLE, viewId = viewId,
             nativeWindowId = window, nativeBounds = bounds, nativeChecked = checked,
             nativeLabelHash = BackgroundTree.labelHash(label, "", false, false, false), nativeCaptureComplete = true)
     private fun match(old: Element, current: List<Element>, original: List<Element> = listOf(old), complete: Boolean = true) =
@@ -39,7 +37,7 @@ class BackgroundTargetMatchTest {
 
     @Test fun aMovedUniqueNativeTargetUsesItsNewIndexAndBounds() {
         val old = element()
-        val fresh = listOf(element(label = "Other", bounds = third, viewId = "example:id/other"),
+        val fresh = listOf(element(label = "别的", bounds = third, viewId = "example:id/other"),
             element(2, bounds = right))
         val found = match(old, fresh) as DispatchTargetMatch.Result.Found<Element>
         assertSame(fresh[1], found.target)
@@ -74,8 +72,8 @@ class BackgroundTargetMatchTest {
     }
 
     @Test fun aDifferentLabelAtTheOldPositionRefusesTheMovedTarget() {
-        val result = match(element(), listOf(element(bounds = right), element(2, label = "Another person")))
-        assertEquals(DispatchTargetMatch.Result.Replaced("Another person"), result)
+        val result = match(element(), listOf(element(bounds = right), element(2, label = "另一个人")))
+        assertEquals(DispatchTargetMatch.Result.Replaced("另一个人"), result)
     }
 
     @Test fun identicalTargetsThatAllMovedRemainAmbiguous() {
@@ -92,9 +90,9 @@ class BackgroundTargetMatchTest {
     }
 
     @Test fun aMissingTargetHasTheMissingReason() {
-        val result = match(element(), listOf(element(label = "Other", bounds = right)))
+        val result = match(element(), listOf(element(label = "别的", bounds = right)))
         assertEquals(DispatchTargetMatch.Result.Missing, result)
-        assertTrue(DispatchTargetMatch.refusal(result, "Target").contains("No longer on the current screen"))
+        assertTrue(DispatchTargetMatch.refusal(result, "目标").contains("已不在当前屏幕"))
     }
 
     @Test fun aClippedLabelCannotAliasAnotherNativeTarget() {
@@ -130,8 +128,8 @@ class BackgroundTargetMatchTest {
     }
 
     @Test fun secretAndPasswordContentsNeverEnterTheLabelHash() {
-        assertEquals(BackgroundTree.labelHash("first-secret", "Verification code", true, false, true),
-            BackgroundTree.labelHash("second-secret", "Verification code", true, false, true))
+        assertEquals(BackgroundTree.labelHash("first-secret", "验证码", true, false, true),
+            BackgroundTree.labelHash("second-secret", "验证码", true, false, true))
         assertEquals(BackgroundTree.labelHash("first-password", "one", true, true, true),
             BackgroundTree.labelHash("second-password", "two", true, true, true))
         assertNotEquals(BackgroundTree.labelHash("\uD800", "", false, false, false),
@@ -143,9 +141,9 @@ class BackgroundTargetMatchTest {
             Proto.A_WINDOW_ID to intArrayOf(73), Proto.A_NATIVE_BOUNDS to intArrayOf(10, 20, 90, 60),
             Proto.A_CHECKED to intArrayOf(0), Proto.A_MATCH_COUNT to intArrayOf(2),
             Proto.A_CLASS_NAME to arrayOf("android.widget.CheckBox"),
-            Proto.A_LABEL_HASH to arrayOf(BackgroundTree.labelHash("Option|c=false", "", false, false, false)))
+            Proto.A_LABEL_HASH to arrayOf(BackgroundTree.labelHash("选项|c=false", "", false, false, false)))
         val decoded = checkNotNull(BackgroundTargetMatch.native(1, native::get)).single()
-        val ordinary = Element(1, "Checkbox", "Option|c=false", Region.MIDDLE, viewId = null,
+        val ordinary = Element(1, "勾选框", "选项|c=false", Region.MIDDLE, viewId = null,
             nativeWindowId = decoded.windowId, nativeBounds = decoded.bounds, nativeChecked = decoded.checked,
             nativeLabelHash = decoded.labelHash, nativeIdentityCount = decoded.identityCount, nativeCaptureComplete = decoded.complete,
             nativeClassName = decoded.className)
@@ -153,7 +151,7 @@ class BackgroundTargetMatchTest {
         assertEquals(73, expected.identity.windowId)
         assertEquals(false, expected.identity.checked)
         assertNull(expected.identity.viewId)
-        assertEquals("Option|c=false", expected.identity.label)
+        assertEquals("选项|c=false", expected.identity.label)
         assertEquals(ordinary.nativeLabelHash, expected.identity.labelHash)
         assertEquals(2, BackgroundTargetMatch.request(ordinary, listOf(ordinary))[Proto.EXPECT_MATCH_COUNT])
         assertEquals(1, BackgroundTargetMatch.request(ordinary, listOf(ordinary))[Proto.EXPECT_CAPTURE_COMPLETE])
@@ -174,7 +172,7 @@ class BackgroundTargetMatchTest {
         val same = element(bounds = right)
         assertSame(same, (BackgroundTargetMatch.resolve(request::get, listOf(same), true) as DispatchTargetMatch.Result.Found<Element>).target)
         assertEquals(DispatchTargetMatch.Result.Missing,
-            BackgroundTargetMatch.resolve(request::get, listOf(same.copy(label = "Other")), true))
+            BackgroundTargetMatch.resolve(request::get, listOf(same.copy(label = "其他")), true))
     }
 
     @Test fun absentOrInconsistentNativeArraysDoNotInventAWindow() {
@@ -189,11 +187,11 @@ class BackgroundTargetMatchTest {
     private fun facts(elements: List<Element>) = elements.map { BackgroundRuntime.Fact(it, true, false, false) }
 
     @Test fun aMovedNativeMatchRecordsTheActualCurrentTarget() {
-        val current = listOf(element(label = "Other", bounds = third), element(2, bounds = right))
+        val current = listOf(element(label = "别的", bounds = third), element(2, bounds = right))
         val selected = (match(element(), current) as DispatchTargetMatch.Result.Found<Element>).target
         val recorded = BackgroundTargetMatch.canonical(selected, facts(current), "example.app", true, 0)
         assertEquals(2, recorded.id)
-        assertEquals("Target", recorded.selectorResolved?.text)
+        assertEquals("目标", recorded.selectorResolved?.text)
         assertEquals(true, recorded.selectorResolvedRecordable)
         assertEquals(selected.copy(selectorRecordable = true, selectorResolved = recorded.selectorResolved,
             selectorResolvedRecordable = true), recorded)
@@ -201,7 +199,7 @@ class BackgroundTargetMatchTest {
 
     @Test fun canonicalMetadataCannotTurnAnOldIndexIntoACurrentTarget() {
         val previous = element()
-        val current = listOf(element(label = "Other", bounds = third), element(2, bounds = right))
+        val current = listOf(element(label = "别的", bounds = third), element(2, bounds = right))
         assertSame(previous, BackgroundTargetMatch.canonical(previous, facts(current), "example.app", true, 0))
         assertNull(previous.selectorResolved)
     }
@@ -215,26 +213,26 @@ class BackgroundTargetMatchTest {
 
     @Test fun hiddenOrOmittedFactsDoNotBecomeCanonicalEvidence() {
         val actual = element(2, bounds = right)
-        val current = listOf(element(label = "Other", bounds = third), actual)
+        val current = listOf(element(label = "别的", bounds = third), actual)
         assertSame(actual, BackgroundTargetMatch.canonical(actual, facts(current), "example.app", true, 1))
         assertSame(actual, BackgroundTargetMatch.canonical(actual, facts(current.take(1)), "example.app", true, 1))
     }
 
     @Test fun canonicalMetadataUsesTheCurrentParentScope() {
-        val leftList = element(label = "Left column").copy(role = "List", isScrollable = true, viewId = null)
-        val rightList = element(3, label = "Right column", bounds = third).copy(role = "List", isScrollable = true, viewId = null)
-        val leftButton = element(2, label = "Enter").copy(indent = 1)
-        val actual = element(4, label = "Enter", bounds = right).copy(indent = 1)
+        val leftList = element(label = "左栏").copy(role = "列表", isScrollable = true, viewId = null)
+        val rightList = element(3, label = "右栏", bounds = third).copy(role = "列表", isScrollable = true, viewId = null)
+        val leftButton = element(2, label = "进入").copy(indent = 1)
+        val actual = element(4, label = "进入", bounds = right).copy(indent = 1)
         val current = listOf(leftList, leftButton, rightList, actual)
         val recorded = BackgroundTargetMatch.canonical(actual, facts(current), "example.app", true, 0)
-        assertEquals("Enter", recorded.selectorResolved?.text)
-        assertEquals("Right column", (recorded.selectorResolved?.within as? PlanSelector.Literal)?.text)
+        assertEquals("进入", recorded.selectorResolved?.text)
+        assertEquals("右栏", (recorded.selectorResolved?.within as? PlanSelector.Literal)?.text)
         assertNull(recorded.selectorResolved?.index)
         assertEquals(true, recorded.selectorResolvedRecordable)
     }
 
     private fun list(className: String = "android.widget.ListView", id: Int = 1, bounds: ElementBounds = left) =
-        element(id, "Results", bounds).copy(role = "List", isScrollable = true, nativeClassName = className)
+        element(id, "Results", bounds).copy(role = "列表", isScrollable = true, nativeClassName = className)
 
     @Test fun aDifferentNativeListClassCannotBorrowAnExactOrMovedListIdentity() {
         val old = list()

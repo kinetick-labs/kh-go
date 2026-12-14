@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
+package io.github.ccch1mneyyy.d<Parameters>pp.phone.skills
 
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneToolCatalog
 import io.github.ccch1mneyyy.dsh_app.phone.SensitiveWords
@@ -6,14 +6,14 @@ import java.text.Normalizer
 
 /** Shared by model proposals and edits. Errors identify fields, never their original contents. */
 internal object PhoneSkillValidation {
-    private const val PARAM = "<parameter>"
+    private const val PARAM = "<参数>"
     private val quoted = Regex("""“[^”\n]*”|‘[^’\n]*’|「[^」\n]*」|『[^』\n]*』|"[^"\n]*"|(?<![\p{L}\p{N}])'[^'\n]*'(?![\p{L}\p{N}])""")
     private val url = Regex("""(?i)\b(?:[a-z][a-z0-9+.\-]*://|www\.)[^\s<>]+""")
     private val email = Regex("""[\w.+%-]+@[\w.-]+\.[A-Za-z]{2,}""")
-    private val amount = Regex("""(?i)(?:\p{Sc}|USD|CNY|RMB|EUR|GBP|HKD)\s*[-+]?\s*\p{Nd}[\p{Nd}.,]*|(?<![\p{Nd}.,])[-+]?\p{Nd}[\p{Nd}.,]*\s*(?:\p{Sc}|(?:USD|CNY|HKD|EUR|GBP|yuan|kuai|kuai|jiao|mao|fen(?!zhong))|(?:USD|CNY|RMB|EUR|GBP|HKD|dollars?|yuan|euros?|pounds?)\b)|[0-9]+(?:USD|EUR|GBP|HKD|kuai|kuai|yuan|jiao|mao|fen(?!zhong))""")
+    private val amount = Regex("""(?i)(?:\p{Sc}|USD|CNY|RMB|EUR|GBP|HKD)\s*[-+]?\s*\p{Nd}[\p{Nd}.,]*|(?<![\p{Nd}.,])[-+]?\p{Nd}[\p{Nd}.,]*\s*(?:\p{Sc}|(?:美元|人民币|港元|欧元|英镑|元|块钱|块|角|毛|分(?!钟))|(?:USD|CNY|RMB|EUR|GBP|HKD|dollars?|yuan|euros?|pounds?)\b)|[零〇一二两三四五六七八九十百千万亿点壹贰叁肆伍陆柒捌玖拾佰仟萬億]+(?:美元|欧元|英镑|港元|块钱|块|元|角|毛|分(?!钟))""")
     private val numberGroup = Regex("""\+?\p{Nd}(?:[ ().-]*\p{Nd}){3,14}""")
     private val digits = Regex("""\p{Nd}+(?:[.,]\p{Nd}+)+|\p{Nd}{2,}""")
-    private val assignedCredential = Regex("""(?im)(?<![\w])(?:[a-z]+[_-])*(?:api[_ -]?key|secret|token|password|passwd|authorization|(?:set-)?cookie|api key|token|password)["']?[ \t]*[:=][ \t]*[^\r\n]+""")
+    private val assignedCredential = Regex("""(?im)(?<![\w])(?:[a-z]+[_-])*(?:api[_ -]?key|secret|token|password|passwd|authorization|(?:set-)?cookie|密钥|令牌|密码)["']?[ \t]*[:=][ \t]*[^\r\n]+""")
     private val tokenValue = Regex("""(?i)(?:\bsk-[a-z0-9_-]{16,}|\bgh[pousr]_[a-z0-9_]{16,}|\bgithub_pat_[a-z0-9_]{16,}|\b(?:bearer|basic)[ \t]+[a-z0-9./_+~=-]{8,})""")
     private val tool = Regex("""(?i)(?<![\w.])(?:mcp__phone__|phone\.)([a-z_][a-z0-9_-]*)""")
     private val secretMarker = Regex("""(?i)\b(?:api[_ -]?key|access[_ -]?token|passwd|pwd|sms[_ -]?code|auth[_ -]?code|verify[_ -]?code)\b""")

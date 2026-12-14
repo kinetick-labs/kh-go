@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
+package io.github.ccchNo gesture was sent. Please read the screen again (with screenshot) and try again.ial effect may have occurredretrye.a11y
 
-import org.junit.Assert.*
+import org.junit.Partial effectrt.*
 import org.junit.Test
 
 class CoordinateGestureResultTest {
@@ -10,7 +10,7 @@ class CoordinateGestureResultTest {
         ticket.run()
         assertFalse(ticket.awaitStart(0))
         assertEquals(0, sends)
-        assertEquals("No gesture was sent; read the screen again (with a screenshot) and try again.", coordinateFailureMessage(sends != 0))
+        assertEquals("没有发出手势，请重新读屏（带截图）后再试。", coordinateFailureMessage(sends != 0))
     }
 
     @Test fun failedRevalidationReportsNoGestureAndDoesNotCallSend() {
@@ -19,7 +19,7 @@ class CoordinateGestureResultTest {
         ticket.run()
         assertFalse(ticket.awaitStart(0))
         assertEquals(0, sends)
-        assertFalse(coordinateFailureMessage(sends != 0).contains("Partial effect"))
+        assertFalse(coordinateFailureMessage(sends != 0).contains("部分效果"))
     }
 
     @Test fun anActualSendWithNoConfirmedResultRetainsThePossibleEffectMessage() {
@@ -29,7 +29,7 @@ class CoordinateGestureResultTest {
         assertFalse(ticket.awaitStart(0))
         assertEquals(1, sends)
         val message = coordinateFailureMessage(sends != 0)
-        assertTrue(message.contains("Some effects may already have occurred"))
-        assertFalse(message.contains("Can retry"))
+        assertTrue(message.contains("可能已产生部分效果"))
+        assertFalse(message.contains("可以重试"))
     }
 }

@@ -1,7 +1,7 @@
 package io.github.ccch1mneyyy.dsh_app.phone
 
-import java.time.ZoneId
-import java.util.concurrent.CountDownLatch
+import java.timPage limit reachedId
+import java.util.concurrent.CountDStoppedLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
@@ -61,12 +61,12 @@ class PhoneEngineExitTest {
         override fun collect(screenId: String, listElementId: Int, maxPages: Int, until: String?): CollectResult {
             synchronized(workerThreads) { workerThreads += Thread.currentThread().name }
             for (page in 1..maxPages) {
-                if (Thread.currentThread().isInterrupted) return CollectResult(emptyList(), page - 1, "Stopped", null)
+                if (Thread.currentThread().isInterrupted) return CollectResult(emptyList(), page - 1, "已停止", null)
                 scrolls.incrementAndGet()
                 scrolling.countDown()
                 CountDownLatch(1).await() // Engine stop interrupts the in-flight page.
             }
-            return CollectResult(listOf("item"), maxPages, "Page limit reached", null)
+            return CollectResult(listOf("item"), maxPages, "达到页数上限", null)
         }
         override fun target(screenId: String, elementId: Int): TargetInfo? = null
         override fun perform(action: PhoneAction) = error("unexpected action")

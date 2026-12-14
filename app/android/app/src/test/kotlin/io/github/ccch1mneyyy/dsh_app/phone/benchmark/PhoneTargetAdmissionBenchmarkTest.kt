@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.benchmark
+package io.github.ccch1mneyPasswordDeletendeleteelete_app.phone.benchmark
 
-import io.github.ccch1mneyyy.dsh_app.phone.*
+impDeleteome effects may already applyncompleteub.ccch1mnSendleteeletey.dsh_app.phone.*
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.PlanOutcome
 import org.junit.Assert.*
@@ -39,7 +39,7 @@ class PhoneTargetAdmissionBenchmarkTest {
                 assertEquals(if (indexed) PlanOutcome.AMBIGUOUS else PlanOutcome.DONE, output.nativePlanResult!!.outcome)
                 assertEquals(if (indexed) 0 else 1, fixture.driver.actions)
                 if (indexed) {
-                    assertTrue(output.text, output.text.contains("Incomplete"))
+                    assertTrue(output.text, output.text.contains("不完整"))
                     assertTrue(fixture.driver.dispatchedTargets.isEmpty())
                     assertEquals(if (changeAfterMs == 6L) 3 else 4, fixture.driver.screenReads)
                     assertEquals(if (changeAfterMs == 6L) 2 else 3, fixture.driver.screenReads - readsBefore)
@@ -54,7 +54,7 @@ class PhoneTargetAdmissionBenchmarkTest {
 
     @Test fun aNewSensitiveTargetUsesItsOwnConfirmationAndCapturesAgainAfterWaiting() {
         val original = frame("Continue", "original")
-        val sensitive = frame("Delete", "delete")
+        val sensitive = frame("删除", "delete")
         val final = frame("Continue later", "final")
         val scenario = BenchmarkScenario("literal-new-confirmation", original,
             listOf(DeviceTransition("tap", "final", final, readyMs = 0, eventsMs = listOf(0), dispatchMs = 0)), emptyList(),
@@ -72,14 +72,14 @@ class PhoneTargetAdmissionBenchmarkTest {
             val measured = fixture.finish(2, output.text.length.toLong())
             assertEquals(2, measured.confirmations)
             assertEquals(1, measured.dispatches)
-            assertTrue(measured.confirmationRequests.last().sentence.contains("Delete"))
+            assertTrue(measured.confirmationRequests.last().sentence.contains("删除"))
             assertEquals(25L, measured.userWaitMs)
         }
     }
 
     @Test fun aDifferentSensitiveReasonCannotBorrowTheEarlierOnceConfirmation() {
-        val original = frame("Delete", "delete")
-        val current = frame("Send", "send")
+        val original = frame("删除", "delete")
+        val current = frame("发送", "send")
         val scenario = BenchmarkScenario("literal-different-sensitive-reason", original,
             listOf(DeviceTransition("tap", "send", current, readyMs = 0, eventsMs = listOf(0), dispatchMs = 0)), emptyList(),
             confirmationDecisions = listOf(Decision.ALLOW_ONCE, Decision.ALLOW_ONCE))
@@ -95,14 +95,14 @@ class PhoneTargetAdmissionBenchmarkTest {
             assertEquals(io.github.ccch1mneyyy.dsh_app.phone.skills.PhoneTaskTrace.Anchor.SEND, trace.steps.single().anchor)
             val measured = fixture.finish(2, output.text.length.toLong())
             assertEquals(2, measured.confirmations)
-            assertTrue(measured.confirmationRequests.first().sentence.contains("Delete"))
-            assertTrue(measured.confirmationRequests.last().sentence.contains("Send"))
+            assertTrue(measured.confirmationRequests.first().sentence.contains("删除"))
+            assertTrue(measured.confirmationRequests.last().sentence.contains("发送"))
         }
     }
 
     @Test fun refusingTheActualTargetDoesNotDispatchOrClaimPartialEffects() {
         val original = frame("Continue", "original")
-        val current = frame("Delete", "delete")
+        val current = frame("删除", "delete")
         val scenario = BenchmarkScenario("literal-confirmation-denied", original, emptyList(), emptyList(),
             confirmationDecisions = listOf(Decision.ALLOW_APP_FOR_TASK, Decision.DENY))
         PhoneBenchmarkFixture(scenario, BenchmarkWaitPolicy.RUNTIME).use { fixture ->
@@ -113,8 +113,8 @@ class PhoneTargetAdmissionBenchmarkTest {
             assertEquals(PlanOutcome.DENIED, output.nativePlanResult!!.outcome)
             assertEquals(0, fixture.driver.actions)
             assertTrue(fixture.driver.dispatchedTargets.isEmpty())
-            assertFalse(output.text, output.text.contains("Some effects may already be present"))
-            assertTrue(output.text, output.text.contains("Delete"))
+            assertFalse(output.text, output.text.contains("可能已有部分效果"))
+            assertTrue(output.text, output.text.contains("删除"))
             assertEquals(2, fixture.finish(2, output.text.length.toLong()).confirmations)
         }
     }
@@ -132,7 +132,7 @@ class PhoneTargetAdmissionBenchmarkTest {
                 UiNode(ref = 1, className = "android.widget.EditText", desc = "Account field", hint = hint,
                     editable = true, clickable = true, viewId = "account", bounds = Box(20, 40, 120, 80)))))))
         val before = input("Account")
-        val fresh = input("Password")
+        val fresh = input("密码")
         val oldElement = ScreenFormat.format(ScreenInput("s1", "Example", DeviceFrame.PACKAGE,
             400, 800, false, before.windows)).elements.single()
         val newElement = ScreenFormat.format(ScreenInput("s2", "Example", DeviceFrame.PACKAGE,
@@ -183,7 +183,7 @@ class PhoneTargetAdmissionBenchmarkTest {
             assertEquals(output.text, if (hidden) PlanOutcome.SENSITIVE else PlanOutcome.NOT_FOUND,
                 output.nativePlanResult!!.outcome)
             if (hidden) assertFalse(output.text, replacement in output.text)
-            else assertTrue(output.text, output.text.startsWith("The original location is now "$replacement" "))
+            else assertTrue(output.text, output.text.startsWith("原位置现在是「$replacement」"))
         }
     }
 

@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.benchmark
-
-import io.github.ccch1mneyyy.dsh_app.phone.*
+package io.github.ccch1mneyyy.dsh_app.This task is paused or stopped is paused or stoppedonfirm it's still the same list (screen changed)isn't allowed from this page sourceitems read; may be at the enduch content, stopping heredable items in the list; can't confirm the end's still the same list (screen changed)s screen (may be limited by sensitive view policy) this page can't be readch1mneyyy.dsh_app.phone.*
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.*
 
@@ -119,7 +117,7 @@ internal class ScriptedPhoneDriver(
         // BackgroundTree retains spaced header separators and the background marker.
         // Only this header follows that contract; the fixture's body remains ScreenFormat output.
         val header = formatted.text.substringBefore('\n').replace("·", " · ")
-            .replaceFirst("Screen $id", "Screen $id · background screen")
+            .replaceFirst("屏幕 $id", "屏幕 $id · 后台屏")
         val text = header + formatted.text.substringAfter('\n', "").let { if (it.isEmpty()) "" else "\n$it" }
         return FormattedScreen(text, formatted.elements, formatted.textNodes, formatted.poorTree,
             formatted.keys, formatted.hidden)
@@ -408,7 +406,7 @@ internal class ScriptedPhoneDriver(
         val published = ScreenFormat.index(previous.frame.windows)
         val initial = published.singleOrNull { it.windowId == selected.windowId && it.ref == selected.ref &&
             it.kind == ElementKind.LIST && it.fingerprint == selected.fingerprint }
-            ?: return CollectResult(emptyList(), 0, "Cannot confirm it is still the original list (UI changed)", null, setOf(source))
+            ?: return CollectResult(emptyList(), 0, "无法确认仍是原列表（界面变了）", null, setOf(source))
         if (screen == PhoneScreen.BACKGROUND) {
             check(pages == 1) { "Only BackgroundDisplay's cached single-page path is modeled" }
             val items = initial.itemTexts.distinct()
@@ -429,29 +427,29 @@ internal class ScriptedPhoneDriver(
         // MainScreenDriver.collect's ordinary complete-list path. Native node liveness,
         // truncated captures, actuator rejection and cancellation races are outside this adapter.
         while (true) {
-            if (!allowed()) { stop = "This task has been paused or stopped"; break }
+            if (!allowed()) { stop = "本任务已暂停或停止"; break }
             val captured = pending ?: capture()
             pending = null
-            if (captured.windows.isEmpty()) { stop = "Cannot read content on this screen (may be restricted by sensitive-view policy)"; break }
+            if (captured.windows.isEmpty()) { stop = "这一屏读不到内容（可能受敏感视图策略限制）"; break }
             val list = follower.follow(ScreenFormat.index(captured.windows), captured.targetComplete && captured.windows.all { it.root != null })
-            if (list == null) { stop = "Cannot confirm it is still the original list (UI changed)"; break }
-            if (!canRead(source)) { sourceDenied = true; stop = "Reading the content of this page is not allowed"; break }
+            if (list == null) { stop = "无法确认仍是原列表（界面变了）"; break }
+            if (!canRead(source)) { sourceDenied = true; stop = "本页内容不允许读取"; break }
             sources += source
             val page = items.readPage(list.itemTexts, wanted, incomplete = false)
             if (list.itemTexts.isNotEmpty()) read++
             if (page.stopReason != null) { stop = page.stopReason; break }
-            if (list.itemTexts.isEmpty()) { stop = "The list has no readable items; cannot confirm whether it has reached the end"; break }
-            if (page.found) { stop = "Found '$wanted'"; break }
-            if (items.chars > 60_000) { stop = "Too much content; stopping here for now"; break }
+            if (list.itemTexts.isEmpty()) { stop = "列表没有可读条目，无法确认是否到底"; break }
+            if (page.found) { stop = "找到了「$wanted」"; break }
+            if (items.chars > 60_000) { stop = "内容太多，先停在这里"; break }
             if (read > 1 && page.added == 0) {
-                if (++misses >= 2) { stop = "No more entries read; may have reached the bottom"; break }
+                if (++misses >= 2) { stop = "没有读到更多条目，可能已经到底"; break }
             } else misses = 0
-            if (read >= pages) { stop = "Reached the page limit ($pages pages)"; break }
-            if (!allowed()) { stop = "This task has been paused or stopped"; break }
+            if (read >= pages) { stop = "达到页数上限（$pages 页）"; break }
+            if (!allowed()) { stop = "本任务已暂停或停止"; break }
             if (!canRead(source) || !scrollSourcesAllowed(captured.windows.mapNotNull { it.packageName }.toSet())) {
-                sourceDenied = true; stop = "The current page source does not allow scrolling"; break
+                sourceDenied = true; stop = "当前页面来源不允许滚动"; break
             }
-            if (clock.now > deadline) { stop = "Timeout"; break }
+            if (clock.now > deadline) { stop = "超时"; break }
             val since = begin(PhoneToolCatalog.SCROLL, selected)
             if (waitPolicy == BenchmarkWaitPolicy.RUNTIME) {
                 val wait = CollectionWaitPolicy(misses > 0)

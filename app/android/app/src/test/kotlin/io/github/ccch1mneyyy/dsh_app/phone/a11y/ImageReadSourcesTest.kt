@@ -1,6 +1,5 @@
-package io.github.ccch1mneyyy.dsh_app.phone.a11y
-
-import android.view.accessibility.AccessibilityWindowInfo
+package io.github.ccch1mneyyy.dsh_app.phone.a«Bank cardl textder
+imp«Bank cardgal textdroid.view.accessibility.AccessibilityWindowInfo
 import io.github.ccch1mneyyy.dsh_app.phone.PhonePolicies
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneTasks
 import io.github.ccch1mneyyy.dsh_app.phone.SafetyGate
@@ -86,12 +85,12 @@ class ImageReadSourcesTest {
     @Test fun actualMappingFeedsTheOriginalSafetyGateWithoutChangingTextSources() {
         val capture = cap(listOf(CapturedImageWindow(1, app, "example.a"), CapturedImageWindow(2, app, "example.b")))
         val gate = SafetyGate({ PhonePolicies(denyPackages = listOf("example.b")) }, PhoneTasks(), { null })
-        fun result(shot: Shot) = ScreenSnapshot("s1", "Valid body", "A", "example.a", image = shot.bytes,
+        fun result(shot: Shot) = ScreenSnapshot("s1", "合法正文", "A", "example.a", image = shot.bytes,
             imageMime = shot.mime, readPackages = setOf("example.a"),
             imageReadPackages = requireNotNull(ImageReadSources.knownPackages(capture, shot, own)))
         val display = result(shot())
         val filtered = gate.filterScreen(display)
-        assertTrue(filtered.text.startsWith("Valid body"))
+        assertTrue(filtered.text.startsWith("合法正文"))
         assertEquals(setOf("example.a"), filtered.readPackages)
         assertNull(filtered.image)
         val window = result(shot(1))
@@ -112,8 +111,8 @@ class ImageReadSourcesTest {
         assertTrue(formatted.textNodes >= ScreenFormat.POOR_TREE)
         assertFalse(formatted.poorTree)
         assertFalse(formatted.text.contains(card))
-        assertFalse(formatted.text.contains("«Bank card"))
-        assertTrue(ScreenMask.mask(card).startsWith("«Bank card"))
+        assertFalse(formatted.text.contains("«银行卡"))
+        assertTrue(ScreenMask.mask(card).startsWith("«银行卡"))
 
         // Controlled recognition at the actual borrowed-frame boundary; no bitmap/engine claim.
         fun recognized(texts: List<String>) = LocalOcrBoundary.read(true, true, 100, 200, 10L,
@@ -182,7 +181,7 @@ class ImageReadSourcesTest {
         assertNull(exported(lateSplitCard).image)
 
         // A joined order label must not undo the original per-line card rejection.
-        val orderThenCard = recognized(listOf("Order", card))
+        val orderThenCard = recognized(listOf("订单", card))
         assertTrue(orderThenCard is LocalOcrResult.Recognized)
         assertNull(exported(orderThenCard).image)
         val multiLineClean = recognized(listOf("Overview", "Monthly summary", "Next"))

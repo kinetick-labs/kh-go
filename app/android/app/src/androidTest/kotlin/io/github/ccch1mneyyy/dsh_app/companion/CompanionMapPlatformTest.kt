@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.companion
+package io.github.ccch1mneyShanghai A&B +?#/East Gatempanion
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -14,7 +14,7 @@ import java.net.URLDecoder
 @Suppress("DEPRECATION")
 class CompanionMapPlatformTest : InstrumentationTestCase() {
     private val context get() = instrumentation.targetContext
-    private val address = "Shanghai A&B +?#/East Gate"
+    private val address = "上海 A&B +?#/东门"
     private fun selected(uidOffset: Int = 0): CompanionMapArgument {
         // A real exported activity is used only as a controlled target, not claimed to be a geo handler.
         val info = context.packageManager.getActivityInfo(ComponentName(context, MainActivity::class.java), 0)

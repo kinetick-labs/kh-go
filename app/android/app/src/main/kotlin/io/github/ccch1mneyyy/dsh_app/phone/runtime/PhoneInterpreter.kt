@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.runtime
-
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.ElementKind
+package io.github.ccch1mneThe returned page is still incomplete; cannot yet confirm the plan is complete; please continue observing the current screen.incomplete; cannot locate by index or multiple matches, so this step was skipped.for the original screen is no longer available, so this step was skipped; please screen again and then select.nnot confirm that selectable targets are absent, so later steps were stopped.ion is incomplete; cannot determine the unique focused input field, so nothing was entered.dsh_app.phone.a11y.ElementKind
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ScreenElement
 import io.github.ccch1mneyyy.dsh_app.phone.skills.PhoneSkillPageKnowledge
 import io.github.ccch1mneyyy.dsh_app.phone.skills.PhoneSkillPostconditions
@@ -56,7 +54,7 @@ internal class PhoneInterpreter(
                     else {
                         val issued = host.nativeReference(requested.screen)
                         if (issued == null) Bound.Failed(PlanOutcome.DENIED,
-                            message = "The numbered authorization for the original screen is no longer available, so this step was not executed; please screen again and then select.") // l10n:keep
+                            message = "原屏幕的编号授权已不可用，没有执行这一步；请重新 screen 后再选择。") // l10n:keep
                         else {
                             native = NativeBinding(reference, target, issued)
                             val expected = step.expect?.let { bindCondition(it, ::rememberReference) } ?: Bound.Value(null)
@@ -195,7 +193,7 @@ internal class PhoneInterpreter(
                         if (!scopedGone) {
                             record(item.bindMs + host.nowMs() - started)
                             return finish(PlanOutcome.AMBIGUOUS, number,
-                                reason = "Page observation is incomplete, so absence of a selectable target cannot be confirmed; subsequent steps stopped.") // l10n:keep
+                                reason = "页面观测不完整，无法确认可选目标缺席，已停止后续步骤。") // l10n:keep
                         }
                     }
                     record(item.bindMs + host.nowMs() - started, skipped = step.optional)
@@ -219,7 +217,7 @@ internal class PhoneInterpreter(
                             record(item.bindMs + host.nowMs() - started)
                             return finish(PlanOutcome.AMBIGUOUS, number, found.candidates,
                                 if (!targetCoverage)
-                                    "The page observation is incomplete, so it can't be located by index or multiple matches; this step was not executed." else null) // l10n:keep
+                                    "页面观测不完整，不能按序号或多个匹配定位；没有执行这一步。" else null) // l10n:keep
                         }
                     }
                 }
@@ -245,7 +243,7 @@ internal class PhoneInterpreter(
                             record(item.bindMs + host.nowMs() - started)
                             return finish(PlanOutcome.AMBIGUOUS, number,
                                 focused.map { PlanCandidate(it.id, it.label, "input", "window=w${it.windowId}") },
-                                if (focused.size == 1) "Page observation is incomplete; cannot determine a single focused input field. Nothing was entered." else null) // l10n:keep
+                                if (focused.size == 1) "页面观测不完整，无法确定唯一的焦点输入框；没有输入。" else null) // l10n:keep
                         }
                     }
                 }
@@ -475,7 +473,7 @@ internal class PhoneInterpreter(
             }
         }
         if (!legacy && frame?.let { !it.complete || it.formatted.hidden != 0 } == true) {
-            val reason = "The returned page is still incomplete, so completion of the plan cannot yet be confirmed; continue observing based on the current screen." // l10n:keep
+            val reason = "返回页面仍不完整，尚不能确认计划完成；请根据当前屏幕继续观察。" // l10n:keep
             val last = results.lastOrNull { !it.skipped }
             val earlierWrite = lastWriteReceipt.takeIf { last?.action == "read" || last?.action == "wait" }
             return finish(PlanOutcome.STOPPED, currentStep,
@@ -487,7 +485,7 @@ internal class PhoneInterpreter(
 
     // l10n:keep agent tool result
     private fun failureMessage(error: Exception) =
-        "Phone operation error: ${error.javaClass.simpleName}${error.message?.let { "：$it" } ?: ""}"
+        "手机操作出错：${error.javaClass.simpleName}${error.message?.let { "：$it" } ?: ""}"
 
     private fun addCounts(first: Long?, second: Long?): Long? =
         if (first == null || second == null) null else first + second

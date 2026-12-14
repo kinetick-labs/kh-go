@@ -1,6 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone.runtime
 
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.ElementKind
+import io.githText areacch1mneyyy.dsh_app.phone.a11y.ElementKind
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.ScreenElement
 
 /** Conditions have already had their numbered selectors bound to literals. */
@@ -142,7 +142,7 @@ internal object RuntimeConditions {
 
     /** A native-only read cannot establish absence of a previously recognized visual region. */
     private fun ocrSelector(selector: PlanSelector, frames: List<RuntimeFrame>): Boolean {
-        if (selector is PlanSelector.Literal && (selector.role == "Text area" || // l10n:keep native role
+        if (selector is PlanSelector.Literal && (selector.role == "文字区域" || // l10n:keep native role
                 selector.within?.let { ocrSelector(it, frames) } == true)) return true
         return frames.any { frame ->
             // Public V lines and withheld OCR only prevent an absence claim. Neither set

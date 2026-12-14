@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone
+package io.github.ccch1mney«Bank card ****1234»**1234»ayne
 
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
+import io.github.ccch1mneyyy.dsh_app.phonePay nowrification code.*
 import java.time.ZoneId
 import org.junit.Assert.*
 import org.junit.Test
@@ -192,7 +192,7 @@ class PhoneVisualPermissionTest {
     @Test fun filteredPostActionImageKeepsTheActionFactButDoesNotAcceptItsCandidate() {
         Fixture().use { f ->
             f.knownTarget = false; f.decision = { Decision.ALLOW_ONCE }
-            f.afterText = "«Bank card ****1234»"; f.afterImage = byteArrayOf(1); f.afterCoordinates = true
+            f.afterText = "«银行卡 ****1234»"; f.afterImage = byteArrayOf(1); f.afterCoordinates = true
             f.read()
             val result = f.tap()
             assertFalse(result.isError); assertEquals(1, f.actions)
@@ -250,7 +250,7 @@ class PhoneVisualPermissionTest {
         Fixture(PhoneScreen.MAIN).use { f ->
             f.read(); assertFalse(f.tap().isError)
             assertEquals(1, f.asks.size)
-            f.nativeNodes = listOf(UiNode(className = "android.widget.Button", text = "Pay now",
+            f.nativeNodes = listOf(UiNode(className = "android.widget.Button", text = "立即支付",
                 bounds = Box(20, 30, 100, 80), clickable = true, actionClick = true, rawChildCount = 0))
             for (scope in listOf(f.scope, null)) {
                 f.scope = scope
@@ -265,7 +265,7 @@ class PhoneVisualPermissionTest {
     @Test fun nativeSecretCoordinateStillRefusesAfterAppRoundConsent() {
         Fixture(PhoneScreen.MAIN).use { f ->
             f.read(); assertFalse(f.tap().isError)
-            f.nativeNodes = listOf(UiNode(className = "android.widget.EditText", hint = "Verification code",
+            f.nativeNodes = listOf(UiNode(className = "android.widget.EditText", hint = "验证码",
                 editable = true, bounds = Box(20, 30, 100, 80)))
             for (gesture in listOf("tap", "long")) {
                 f.scope = null
@@ -297,7 +297,7 @@ class PhoneVisualPermissionTest {
             f.read(); assertFalse(f.tap().isError)
             f.nativeNodes = listOf(UiNode(className = "android.view.SurfaceView", bounds = Box(0, 0, 400, 800), rawChildCount = 0))
             f.decision = { Decision.ALLOW_ONCE }
-            for (word in listOf("Send", "Pay")) {
+            for (word in listOf("发送", "支付")) {
                 f.ocrLines = listOf(LocalOcrResult.Line(word, 20, 30, 100, 80))
                 f.read(); assertFalse(f.tap().isError)
             }
@@ -307,7 +307,7 @@ class PhoneVisualPermissionTest {
     }
     @Test fun filteredImageStillRefusesAndWaiverSkipsConfirmationCallback() {
         Fixture().use { f ->
-            f.screenText = "«Bank card ****1234»"; f.read()
+            f.screenText = "«银行卡 ****1234»"; f.read()
             assertFalse(f.accepted); f.decision = { Decision.ALLOW_ONCE }
             assertTrue(f.tap().isError); assertEquals(0, f.actions)
         }
@@ -331,7 +331,7 @@ class PhoneVisualPermissionTest {
         Fixture().use { f ->
             f.policy = PhonePolicies(alwaysAllowEnabled = true, alwaysAllowPackages = listOf("example.app"))
             f.read(); assertFalse(f.tap().isError)
-            // A normal first ask is exempted by 'Always allow', but the visual scope still has to be confirmed once separately.
+            // 普通首问被「始终允许」豁免，但视觉 scope 仍必须单独确认一次。
             assertEquals(1, f.asks.size)
             assertNotNull(f.asks.single().visualScope)
             assertFalse(f.asks.single().allowRound)

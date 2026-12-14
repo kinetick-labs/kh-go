@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone
+package io.github.ccch1mneyyy.dsh_aDo not auto-repeat input or submission submit initiatedquest acceptedut entered or submittede
 
-import io.github.ccch1mneyyy.dsh_app.phone.background.Reasons
+Input fieldort io.github.ccch1mneyyy.dsh_app.phone.background.Reasons
 import java.time.ZoneId
 import org.junit.After
 import org.junit.Assert.*
@@ -12,7 +12,7 @@ class PhoneSearchSubmitConsentTest {
     private var policies = PhonePolicies()
     private var asked = 0
     private var duringPerform: (PhoneAction.Type) -> Unit = {}
-    private var field = TargetInfo("s1", 1, "Input box", "Entry", "example.app", "Example",
+    private var field = TargetInfo("s1", 1, "输入框", "Entry", "example.app", "Example",
         false, false, true, viewId = "example.app:id/editor", inputLabel = "Entry", isSearchField = true)
     private val actions = mutableListOf<PhoneAction.Type>()
     private val driver = object : PhoneDriver {
@@ -123,11 +123,11 @@ class PhoneSearchSubmitConsentTest {
 
     @Test fun aSearchChangeReceiptDistinguishesBeforeAndAfterTextEntry() {
         val before = Reasons.of("textSearchChanged", null, textAccepted = false)
-        assertTrue(before.contains("Not entered or submitted"))
+        assertTrue(before.contains("未输入或提交"))
         val after = Reasons.of("textSearchChanged", null, textAccepted = true)
-        assertTrue(after.contains("Text request accepted"))
-        assertTrue(after.contains("Keyboard submission not initiated"))
-        assertFalse(after.contains("Not entered"))
-        assertTrue(after.contains("Do not automatically re-enter or submit"))
+        assertTrue(after.contains("已接受文字请求"))
+        assertTrue(after.contains("未发起键盘提交"))
+        assertFalse(after.contains("未输入"))
+        assertTrue(after.contains("不要自动重复输入或提交"))
     }
 }

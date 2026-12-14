@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
+package io.github.cccA1mnButtonyy.Nightsh_app.😀Bone.skills
 
-import io.github.ccch1mneyyy.dsh_app.phone.Json
+import io.github.ccList1mneyyy.Buttonh_app.phone.Json
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
@@ -16,7 +16,7 @@ class PhoneSkillUnicodeInputEchoTest {
     private val status = PlanSelector.Literal(viewId = "example:id/status", role = "button")
     private val done = mapOf("app" to "example.app")
     private val supplementary = listOf("𐐨-937" to "𐐀-937", "𐐀-937" to "𐐨-937")
-    private val compatibility = listOf("ADA" to "ADA", "ADA" to "ADA")
+    private val compatibility = listOf("ADA" to "ＡＤＡ", "ＡＤＡ" to "ADA")
     private val expanding = listOf("straße-937" to "STRASSE-937", "STRASSE-937" to "straße-937",
         "straße-937" to "STRAẞE-937", "STRAẞE-937" to "straße-937",
         "STRAẞE-937" to "STRASSE-937", "STRASSE-937" to "STRAẞE-937")
@@ -280,7 +280,7 @@ class PhoneSkillUnicodeInputEchoTest {
     }
 
     @Test fun unrelatedUnicodeLiteralsArePreservedWithoutNormalizationOrOrdinalChanges() {
-        val target = PlanSelector.Literal(text = "BOB", desc = "Account 𐐩-937", viewId = "example:id/result",
+        val target = PlanSelector.Literal(text = "ＢＯＢ", desc = "Account 𐐩-937", viewId = "example:id/result",
             role = "button", index = 2, within = PlanSelector.Literal(text = "ＰＵＢＬＩＣ", role = "list", index = 1))
         val calls = listOf(typed("ADA"), tap(target, mapOf("exists" to target.toJson())))
         for (legacy in listOf(false, true)) {
@@ -371,7 +371,7 @@ class PhoneSkillUnicodeInputEchoTest {
     }
 
     @Test fun percentEncodingBeforeDisplayClippingRemainsPrivateInBothCompilers() {
-        for (value in listOf("night".repeat(80), "orchard path ".repeat(30).trim())) {
+        for (value in listOf("夜".repeat(80), "orchard path ".repeat(30).trim())) {
             val encoded = URLEncoder.encode(value, "UTF-8")
             for (echo in listOf(encoded, encoded.replace("+", "%20")).distinct())
                 transformedBeforeDisplayClipping(value, echo)
@@ -397,7 +397,7 @@ class PhoneSkillUnicodeInputEchoTest {
         assertEquals(2, received.size)
         val frame = BackgroundRuntime.frame(ScreenSnapshot("b1", "", null, "example.app",
             readPackages = setOf("example.app")), labels.mapIndexed { index, label ->
-            BackgroundRuntime.Fact(Element(index + 1, if (index == 1) "List" else "Button", label, Region.MIDDLE,
+            BackgroundRuntime.Fact(Element(index + 1, if (index == 1) "列表" else "按钮", label, Region.MIDDLE,
                 indent = if (index == 2) 1 else 0, packageName = "example.app", isScrollable = index == 1,
                 viewId = "example:id/row$index", bounds = ElementBounds(0, index * 100, 200, index * 100 + 80)),
                 true, false, false, clippedSources = if (index == 2) received else emptyList())
@@ -440,10 +440,10 @@ class PhoneSkillUnicodeInputEchoTest {
     }
 
     @Test fun backgroundUnicodeBoundaryEchoIsRemovedInBothTaskOrdersAndCompilers() {
-        val value = "A".repeat(58) + "😀B"
+        val value = "甲".repeat(58) + "😀乙"
         val label = BackgroundTree.label(value, "", false, false, false)
         val elements = (1..5).map { id ->
-            Element(id, "Button", if (id == 1) label else "Stable row $id", Region.MIDDLE,
+            Element(id, "按钮", if (id == 1) label else "Stable row $id", Region.MIDDLE,
                 packageName = "example.app", viewId = if (id == 1) "example:id/result" else "example:id/stable$id",
                 bounds = ElementBounds(0, id * 100, 200, id * 100 + 80))
         }

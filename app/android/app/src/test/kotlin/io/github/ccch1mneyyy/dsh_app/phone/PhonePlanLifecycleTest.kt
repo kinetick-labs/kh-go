@@ -1,6 +1,6 @@
-package io.github.ccch1mneyyy.dsh_app.phone
+package io.github.ccch1mneThis step timed out before it started.one
 
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.*
+import io.gitOverall deadline reachedrall deadline reachedrall deadline reachedmneyyy.Listh_appListhone.a11y.*
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.*
 import io.github.ccch1mneyyy.dsh_app.phone.skills.*
 import io.github.ccch1mneyyy.dsh_app.phone.trace.PhoneTrace
@@ -269,7 +269,7 @@ class PhonePlanLifecycleTest {
         for (screen in PhoneScreen.entries) for (tail in listOf(null, "Next", "Missing")) Fixture().use { f ->
             val item = "private collected row for ${screen.name}"
             f.collectionItems = listOf(item)
-            val actions = listOf(PlanAction.Collect(PlanSelector.Literal(role = "List"), maxPages = 1)) +
+            val actions = listOf(PlanAction.Collect(PlanSelector.Literal(role = "列表"), maxPages = 1)) +
                 listOfNotNull(tail?.let { PlanAction.Tap(PlanSelector.Literal(text = it)) })
             val plan = f.plan(actions, screen)
             f.resolve = { Either.Right(plan) }
@@ -346,7 +346,7 @@ class PhonePlanLifecycleTest {
             val suffix = " private collection suffix"
             f.collectionItems = listOf(first)
             f.afterCollect = { f.collectionItems = listOf(first + suffix) }
-            val collect = PlanAction.Collect(PlanSelector.Literal(role = "List"), maxPages = 1)
+            val collect = PlanAction.Collect(PlanSelector.Literal(role = "列表"), maxPages = 1)
             val plan = f.plan(listOf(collect, collect), screen)
             f.resolve = { Either.Right(plan) }
             val caller = Thread.currentThread()
@@ -453,7 +453,7 @@ class PhonePlanLifecycleTest {
             val native = checkNotNull(output.nativePlanResult)
             assertEquals(PlanOutcome.TIMEOUT, native.outcome)
             assertEquals(1, native.stoppedAt)
-            assertEquals("This step timed out before it even started.", native.message)
+            assertEquals("这一步尚未开始执行就已超时。", native.message)
             assertTrue(output.text.contains(checkNotNull(native.message)))
             assertSame(native, f.recorded.single().result)
             assertSame(native, f.finished.single())
@@ -621,7 +621,7 @@ class PhonePlanLifecycleTest {
                     // The outer deadline now wins its transport reply, after the worker observed STOP.
                     f.time.set(f.sessions.deadlineMs(admission) + 1)
                     val expired = checkNotNull(work.expire())
-                    assertTrue(expired, expired.contains("Overall deadline reached"))
+                    assertTrue(expired, expired.contains("总期限已到"))
                 }
                 assertNull(response.get(5, TimeUnit.SECONDS))
                 val native = checkNotNull(returned.get()?.nativePlanResult)
@@ -690,7 +690,7 @@ class PhonePlanLifecycleTest {
                     // Expiry wins before the worker's next budget observation, with one shared clock.
                     f.time.set(f.sessions.deadlineMs(admission))
                     val deadline = checkNotNull(work.expire())
-                    assertTrue(deadline, deadline.contains("Overall deadline reached"))
+                    assertTrue(deadline, deadline.contains("总期限已到"))
                 } else if (interruption == Interruption.EARLY_EXPIRY) {
                     // Bridge cancellation uses expire too; its stop flag is not a clock fact.
                     assertTrue(f.now() < f.sessions.deadlineMs(admission))
@@ -860,7 +860,7 @@ class PhonePlanLifecycleTest {
                 val output = result.get(5, TimeUnit.SECONDS)
                 assertTrue(output.isError)
                 assertEquals(PlanOutcome.TIMEOUT, output.nativePlanResult?.outcome)
-                assertTrue(output.text, output.text.contains("Overall deadline reached"))
+                assertTrue(output.text, output.text.contains("总期限已到"))
                 assertFalse(output.text, output.text.contains(PhoneTasks.STOPPED_MESSAGE))
                 original.release.countDown()
                 assertTrue(original.completed.await(5, TimeUnit.SECONDS))

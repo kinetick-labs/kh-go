@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.skills
+package io.github.ccch1mneyyy.dsh_apTextphTexte.skills
 
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneAction
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneAppIdentity
@@ -104,14 +104,14 @@ class PhoneSkillPostconditionsTest {
         fun background(portrait: Boolean?, label: String = "Result") = BackgroundRuntime.frame(
             ScreenSnapshot("b0", "", "Observed", pkg, readPackages = setOf(pkg)),
             (0 until 5).map { index -> BackgroundRuntime.Fact(
-                Element(index + 1, "Text", if (index == 0) label else "Detail $index", Region.MIDDLE,
+                Element(index + 1, "文本", if (index == 0) label else "Detail $index", Region.MIDDLE,
                     packageName = pkg, viewId = "$pkg:id/item$index", bounds = ElementBounds(0, index * 100, 400, index * 100 + 80)),
                 false, false, false) }, true, 0, portrait, null)
         val payload = mapOf<String, Any?>(Proto.DISPATCH_OBSERVATION_VERSION to 1,
             Proto.TARGET_IDENTITY_VERSION to 1, Proto.PKG to pkg, Proto.TARGET_UID to identity.uid,
             Proto.TREE_COMPLETE to true, Proto.POOR to false, Proto.ELEMENT_OVERFLOW to 0, Proto.COUNT to 5,
             Proto.DISPATCH_HAS_SECRETS to false, Proto.DISPATCH_READ_PACKAGES to arrayOf(pkg),
-            Proto.A_ROLE to Array(5) { "Text" }, Proto.A_LABEL to Array(5) { if (it == 0) "Result" else "Detail $it" },
+            Proto.A_ROLE to Array(5) { "文本" }, Proto.A_LABEL to Array(5) { if (it == 0) "Result" else "Detail $it" },
             Proto.A_STATES to Array(5) { "" }, Proto.A_VIEW_ID to Array(5) { "$pkg:id/item$it" },
             Proto.A_INPUT_LABEL to arrayOfNulls<String>(5), Proto.A_FLAGS to IntArray(5),
             Proto.A_REGION to IntArray(5) { 1 }, Proto.A_INDENT to IntArray(5), Proto.A_BOUNDS to IntArray(20))

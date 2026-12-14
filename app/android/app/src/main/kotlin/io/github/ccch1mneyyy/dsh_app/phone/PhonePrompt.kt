@@ -66,7 +66,7 @@ data class PromptContent(
         PromptKind.APPROVAL -> listOf(PromptChoice.ALLOW_ONCE, PromptChoice.REJECT)
         PromptKind.REVIEW -> listOf(PromptChoice.OPEN, PromptChoice.LATER)
         PromptKind.HANDOFF -> listOf(PromptChoice.CONTINUE, PromptChoice.STOP)
-        // Allow once / Allow this turn / Cancel. A visual scope keeps its own grant and never inherits this turn.
+        // 允许一次 / 本轮允许 / 取消. A visual scope keeps its own grant and never inherits 本轮.
         PromptKind.NATIVE_CONFIRM -> buildList {
             if (native?.visualScope != null) add(PromptChoice.ALLOW_VISUAL)
             if (native?.appPackages.isNullOrEmpty()) add(PromptChoice.ALLOW_ONCE)

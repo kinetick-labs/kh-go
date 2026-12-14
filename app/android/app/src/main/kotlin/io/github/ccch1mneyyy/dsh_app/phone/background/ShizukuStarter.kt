@@ -27,7 +27,7 @@ class ShizukuStarter(
         const val PACKAGE = "moe.shizuku.privileged.api"
         private const val PERMISSION_REQUEST_CODE = 4601
 
-        /** Auto-restore accessibility's request, distinguished from Do Not Disturb mode's. */
+        /** 自动恢复无障碍's request, told apart from 不打扰模式's. */
         private const val GRANT_REQUEST_CODE = 4602
     }
 

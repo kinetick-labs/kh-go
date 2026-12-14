@@ -1,6 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone.background
-
-import io.github.ccch1mneyyy.dsh_app.phone.PhonePolicies
+package io.github.ccch[1] Button.dssensitive:SendBank card ****012…groundSendimport io.github.ccch1mne«Bank card ****012…hone.PhonePolicies
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneScreen
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneTasks
 import io.github.ccch1mneyyy.dsh_app.phone.SafetyGate
@@ -19,7 +17,7 @@ import org.junit.Test
 
 class BackgroundLabelConsistencyTest {
     @Test fun expandedRedactionStillNamesTheRenderedTarget() {
-        assertRenderedTarget("x".repeat(47) + "1234567890123", "x".repeat(47) + "«Bank card ****012...")
+        assertRenderedTarget("x".repeat(47) + "1234567890123", "x".repeat(47) + "«银行卡 ****012…")
     }
 
     @Test fun shortLabelsKeepTheirRenderedName() {
@@ -36,33 +34,33 @@ class BackgroundLabelConsistencyTest {
 
     @Test fun inputNamesAlreadyCapExpandedRedaction() {
         val name = BackgroundTree.inputLabel("x".repeat(47) + "1234567890123", null, null, false, null)
-        assertEquals("x".repeat(47) + "«Bank card ****012...", name)
+        assertEquals("x".repeat(47) + "«银行卡 ****012…", name)
         assertEquals(BackgroundTree.LINE_CAP, name!!.length)
     }
 
     @Test fun aSensitiveSuffixStillRequiresItsExistingConfirmation() {
-        val raw = "1234567890123" + "x".repeat(45) + "Send"
+        val raw = "1234567890123" + "x".repeat(45) + "发送"
         val label = BackgroundTree.label(raw, "", filled = false, password = false, secret = false)
         val tasks = PhoneTasks().apply { begin(); approve("example.app") }
         val gate = SafetyGate({ PhonePolicies() }, tasks, { null })
-        val target = TargetInfo("b1", 1, "Button", label, "example.app", "Example", false, false, false)
+        val target = TargetInfo("b1", 1, "按钮", label, "example.app", "Example", false, false, false)
         val verdict = gate.checkWrite(WriteKind.TAP, target, "example.app", "Example", screen = PhoneScreen.BACKGROUND)
         val reason = (verdict as? SafetyGate.Verdict.Confirm)?.reason
         val evidence = "label=${label.length}, hit=${SensitiveWords.confirmHit(label, null)}, verdict=${if (verdict === SafetyGate.Verdict.Allow) "Allow" else reason}"
-        assertEquals(evidence, "sensitive:send", reason)
+        assertEquals(evidence, "sensitive:发送", reason)
     }
 
     private fun assertRenderedTarget(raw: String, expected: String) {
         val label = BackgroundTree.label(raw, "", filled = false, password = false, secret = false)
-        val target = Element(1, "Button", label, Region.MIDDLE,
+        val target = Element(1, "按钮", label, Region.MIDDLE,
             bounds = ElementBounds(0, 10, 100, 20), packageName = "example.app")
         val elements = listOf(target) + (2..5).map { id ->
-            Element(id, "Text", "Other $id", Region.MIDDLE,
+            Element(id, "文本", "Other $id", Region.MIDDLE,
                 bounds = ElementBounds(0, id * 10, 100, id * 10 + 10), packageName = "example.app")
         }
         val text = BackgroundTree.render("b1", "Example", true, false, elements,
             background = true, poorTree = false, overflow = 0, detailed = true, treeComplete = true)
-        val prefix = "  [1] Button "
+        val prefix = "  [1] 按钮 "
         val suffix = " @[0,10,100,20]"
         val row = text.lineSequence().single { it.startsWith(prefix) }
         assertTrue(row.endsWith(suffix))

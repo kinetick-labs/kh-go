@@ -1,7 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.phone
-
-import org.junit.Assert.*
-import org.junit.Test
+package io.giSend Red Packet NowVerification Code Search Historyse Historyayb.ccch1mneyyAdd Money to Red Packetsh_apClaim Red Packetearch Historye and Continueuttonder Historyfirm Deletelete PhototonSend Verification Coderg.junSubmit Ordernd Verification Coden Red Packetelete Search HistoryimpoTransfer org.junit.Test
 
 class SafetyGateActionLabelsTest {
     private class Fixture {
@@ -22,7 +19,7 @@ class SafetyGateActionLabelsTest {
         })
 
         fun tap(label: String, id: String? = null): SafetyGate.Verdict {
-            val target = TargetInfo("s1", 1, "Button", label, "example.app", "Example", false, false, false,
+            val target = TargetInfo("s1", 1, "按钮", label, "example.app", "Example", false, false, false,
                 viewId = id?.let { "example.app:id/$it" })
             val verdict = gate.checkWrite(WriteKind.TAP, target, "example.app", "Example")
             assertTrue(gate.resolve(verdict, scope) is SafetyGate.Result.Go)
@@ -33,10 +30,10 @@ class SafetyGateActionLabelsTest {
     @Test fun approvedAppDoesNotAskAgainForNavigationSearchOrConsentControls() {
         val f = Fixture()
         for ((label, id) in listOf(
-            "Alipay" to "pay_button", "Claim red packet" to "receiveHongbao", "Open red packet" to "openRedpacket",
-            "Purchase history" to "purchaseHistory", "Order history" to "orderHistory",
-            "Clear search history" to "iv_delete", "Agree and continue" to "cb_agree", "Send verification code" to "btnSend",
-            "Get verification code" to "btnGetCode", "Search history" to "searchHistory", "Delete search history" to "btnDelete",
+            "支付宝" to "pay_button", "领红包" to "receiveHongbao", "拆红包" to "openRedpacket",
+            "购买记录" to "purchaseHistory", "订单记录" to "orderHistory",
+            "清空搜索历史" to "iv_delete", "同意并继续" to "cb_agree", "发送验证码" to "btnSend",
+            "获取验证码" to "btnGetCode", "搜索历史" to "searchHistory", "删除搜索记录" to "btnDelete",
             "" to "cb_agree", "Clear search" to "btnClear",
             "Agree and continue" to "cbAgree", "" to "receiveRedpacket",
         )) {
@@ -49,9 +46,9 @@ class SafetyGateActionLabelsTest {
     @Test fun outgoingActionsStillAskAndChargeOnlyTheFakeUserWait() {
         val f = Fixture()
         for ((label, id) in listOf(
-            "Pay now" to null, "Send" to null, "Confirm delete" to null, "Submit order" to null, "Transfer" to null,
-            "Send red packet" to null, "Put money in red envelope" to null, "Delete photo" to "iv_delete",
-            "" to "btnSend", "" to "btnDelete", "" to "iv_delete", "Clear" to "btnClear",
+            "立即支付" to null, "发送" to null, "确认删除" to null, "提交订单" to null, "转账" to null,
+            "发红包" to null, "塞钱进红包" to null, "删除照片" to "iv_delete",
+            "" to "btnSend", "" to "btnDelete", "" to "iv_delete", "清空" to "btnClear",
         )) {
             val verdict = f.tap(label, id) as SafetyGate.Verdict.Confirm
             assertTrue(label, verdict.reason.startsWith("sensitive:"))
@@ -63,7 +60,7 @@ class SafetyGateActionLabelsTest {
     @Test fun excludedLabelsDoNotLiftSecretFieldsDenyListsOrWechatRules() {
         val tasks = PhoneTasks().apply { begin(); approve("example.app"); approve("com.tencent.mm") }
         val gate = SafetyGate({ PhonePolicies() }, tasks, { null })
-        val target = TargetInfo("s1", 1, "Button", "Send verification code", "example.app", "Example", false, false, false)
+        val target = TargetInfo("s1", 1, "按钮", "发送验证码", "example.app", "Example", false, false, false)
         fun write(pkg: String, t: TargetInfo = target) = gate.checkWrite(WriteKind.TAP, t, pkg, null)
         assertEquals("secret-field", (write("example.app", target.copy(isEditable = true, isSecretField = true))
             as SafetyGate.Verdict.Refuse).rule)

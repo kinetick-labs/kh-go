@@ -1,11 +1,11 @@
-package io.github.ccch1mneyyy.dsh_app.phone
+package io.github.ccchChineseneyyy.dsh_app.phone
 
 import org.junit.Assert.*
 import org.junit.Test
 
 class JsonTest {
     @Test fun roundTripsObjectsArraysEscapesAndNumbers() {
-        val value = linkedMapOf("line" to "a\n\"b\\c", "values" to listOf(null, true, false, 12L, -3L, 1.25), "nested" to mapOf("Chinese" to "value"))
+        val value = linkedMapOf("line" to "a\n\"b\\c", "values" to listOf(null, true, false, 12L, -3L, 1.25), "nested" to mapOf("中文" to "值"))
         assertEquals(value, Json.parse(Json.write(value)))
     }
 
@@ -55,7 +55,7 @@ class JsonTest {
             assertEquals(expected, Json.parseStrict("\"$contents\""))
             assertEquals(mapOf(expected to expected), Json.parseStrict("{\"$contents\":\"$contents\"}"))
         }
-        assertEquals("Chinese", Json.parseStrict("\"\\u4e2d\\u6587\""))
+        assertEquals("中文", Json.parseStrict("\"\\u4e2d\\u6587\""))
         assertEquals("\b\u000c\n\r\t", Json.parseStrict("\"\\b\\f\\n\\r\\t\""))
     }
 
