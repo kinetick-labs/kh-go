@@ -348,7 +348,7 @@ class _ThemeStudioColorsSheetState extends State<ThemeStudioColorsSheet> {
                   icon: AppIcons.clearAll,
                   tooltip: english
                       ? 'Reset all ${_dark ? 'dark' : 'light'} overrides'
-                      : '清空当前${_dark ? '深色' : '浅色'}Custom',
+                      : 'Clear current ${_dark ? 'dark' : 'light'} overrides',
                   onPressed: hasAny ? () => widget.controller.clearColorOverrides(dark: _dark) : null,
                 ),
               ],
@@ -444,7 +444,7 @@ class _ColorRow extends StatelessWidget {
         children: [
           Semantics(
             button: true,
-            label: AppLocale.isEnglish ? 'Pick $name' : '选择$name',
+            label: AppLocale.isEnglish ? 'Pick $name' : 'Pick $name',
             child: InkResponse(
               key: ValueKey('theme-color-swatch-$id'),
               radius: 22,

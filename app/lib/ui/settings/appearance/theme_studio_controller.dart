@@ -158,7 +158,7 @@ class ThemeStudioController extends ChangeNotifier {
     // A new theme is the user's own: the template's titles, tags and attribution stay behind.
     return ThemePack(
       id: id,
-      name: AppLocale.isEnglish ? '${base.displayName('en')} · Custom' : '${base.name} · 自定义',
+      name: AppLocale.isEnglish ? '${base.displayName('en')} · Custom' : '${base.name} · Custom',
       description: base.description,
       palette: base.palette,
       surfaces: base.surfaces,
@@ -553,7 +553,7 @@ class ThemeStudioController extends ChangeNotifier {
         {name: bytes},
       );
     } on ThemeValidationException catch (e) {
-      return fail(_t('这张图片没通过检查（${e.code}）。', 'This image did not pass the check (${e.code}).'));
+      return fail(_t('This image did not pass the check (${e.code}).', 'This image did not pass the check (${e.code}).'));
     }
     _pushUndo();
     assets[name] = bytes;
@@ -665,7 +665,7 @@ class ThemeStudioController extends ChangeNotifier {
     }
     if (!savesOverInitial && existingIds.contains(pack.id)) {
       return _t(
-        '主题 ID「${pack.id}」已经有了，换一个以免盖掉原来的主题。',
+        'A theme with ID "${pack.id}" already exists. Pick another ID so it is not replaced.',
         'A theme with ID "${pack.id}" already exists. Pick another ID so it is not replaced.',
       );
     }
@@ -680,7 +680,7 @@ class ThemeStudioController extends ChangeNotifier {
     final missing = missingAssets;
     if (missing.isNotEmpty) {
       return _t(
-        '还缺素材文件：${missing.join('、')}. Please pick a new one wherever it is used.',
+        'Missing files: ${missing.join(', ')}. Pick them again where they are used.',
         'Missing files: ${missing.join(', ')}. Pick them again where they are used.',
       );
     }

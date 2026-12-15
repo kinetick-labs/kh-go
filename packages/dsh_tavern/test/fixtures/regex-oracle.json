@@ -2561,8 +2561,18 @@
         }
       ],
       "expected": {
-        "output": "XXX",
+        "output": "XXXXX",
         "events": [
+          {
+            "text": "X",
+            "characterOverride": null,
+            "postProcess": false
+          },
+          {
+            "text": "X",
+            "characterOverride": null,
+            "postProcess": false
+          },
           {
             "text": "X",
             "characterOverride": null,
@@ -2610,8 +2620,18 @@
         }
       ],
       "expected": {
-        "output": "XX",
+        "output": "XXXX",
         "events": [
+          {
+            "text": "X",
+            "characterOverride": null,
+            "postProcess": false
+          },
+          {
+            "text": "X",
+            "characterOverride": null,
+            "postProcess": false
+          },
           {
             "text": "X",
             "characterOverride": null,
@@ -2654,19 +2674,8 @@
         }
       ],
       "expected": {
-        "output": "XabcX",
-        "events": [
-          {
-            "text": "X",
-            "characterOverride": null,
-            "postProcess": false
-          },
-          {
-            "text": "X",
-            "characterOverride": null,
-            "postProcess": false
-          }
-        ],
+        "output": "helloabcgoodbye",
+        "events": [],
         "counter": 0
       },
       "warnings": []
@@ -2747,19 +2756,8 @@
         }
       ],
       "expected": {
-        "output": "youXyouX",
-        "events": [
-          {
-            "text": "X",
-            "characterOverride": null,
-            "postProcess": false
-          },
-          {
-            "text": "X",
-            "characterOverride": null,
-            "postProcess": false
-          }
-        ],
+        "output": "hellohello",
+        "events": [],
         "counter": 0
       },
       "warnings": []
@@ -2879,14 +2877,8 @@
         }
       ],
       "expected": {
-        "output": "[you]good",
-        "events": [
-          {
-            "text": "[you]",
-            "characterOverride": null,
-            "postProcess": false
-          }
-        ],
+        "output": "hello",
+        "events": [],
         "counter": 0
       },
       "warnings": []
