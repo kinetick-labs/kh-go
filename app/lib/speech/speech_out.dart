@@ -123,12 +123,12 @@ String speakable(String markdown) {
   return s.replaceAll(RegExp(r'\n{2,}'), '\n').trim();
 }
 
-final _sentenceEnd = RegExp(r'[.!?!?...~~;;\n]+|[.](?=\s)');
-final _pause = RegExp(r'[,,,::))" " ]');
+final _sentenceEnd = RegExp(r'[。！？!?…~～；;\n]+|[.](?=\s|$)');
+final _pause = RegExp(r'[，,、：:）)」』]');
 
 /// Where the first piece may end before its sentence does: a comma or a colon
 /// (an ASCII one only before a space, so 1,000 and 3:30 stay whole).
-final _firstPause = RegExp(r'[,,:; ]|[,:](?=\s)');
+final _firstPause = RegExp(r'[，、：；]|[,:](?=\s)');
 
 /// Cuts text arriving in pieces into what can be spoken: whole sentences,
 /// the first one short (to start soon: it may end at a comma once it has

@@ -4,7 +4,7 @@
 // and is never shown as text.
 
 final _marker = RegExp(
-  r'[ \t]*[\[ []\s*(?:facial expression|mood|expression|emotion)\s*[:: ]\s*([^\]] \n]{1,32}?)\s*[\]] ]',
+  r'[ \t]*[\[【]\s*(?:表情|情绪|facial expression|mood|expression|emotion)\s*[:：]\s*([^\]】\n]{1,32}?)\s*[\]】]',
   caseSensitive: false,
 );
 

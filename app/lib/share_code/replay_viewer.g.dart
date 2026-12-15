@@ -11,7 +11,7 @@ const replayViewerPage = r'''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5fGRRdS93O/jF7zWS/o1IkS1yMlJODl6adD2AanjRdc='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-e8xXjviDvy6rniQBfIzuyjs+lrzHeV6UiAuXdX5I2Qg='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <title>__DSHGO_TITLE__</title>
 <style>/* dsh-go conversation viewer (viewer.js). Shared by the landing page and the
@@ -248,7 +248,7 @@ const replayViewerPage = r'''<!doctype html>
 // three ways a conversation arrives ([boot]):
 //
 //   - a `.dshgo` file picked or dropped on the landing page (site/share/);
-//   - the app's "Export as web page": this script inlined into one self-contained
+//   - the app's 「导出为网页」: this script inlined into one self-contained
 //     page with the file in it (app/tool/make_replay_viewer.py →
 //     app/lib/share_code/replay_viewer.g.dart);
 //   - a hosted link `https://<host>/c/<id>#k=<key>`: the page fetches
@@ -268,65 +268,65 @@ const replayViewerPage = r'''<!doctype html>
   if (typeof document !== 'undefined' && document.documentElement) document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   var I18N = {
     "zh": {
-      "chat": "Dialogue",
-      "copy": "Copy",
-      "copied": "Copied",
-      "allText": "Full Text",
-      "progress": "Playback progress",
-      "speed": "Speed",
-      "openApp": "Open with dsh-go",
-      "download": "Download dsh-go",
-      "saveChat": "Save as conversation file",
-      "pause": "Pause",
-      "replay": "Replay",
-      "play": "Play",
-      "goalResume": "Resume target",
-      "schedule": "Scheduled task",
-      "auto": "Auto",
-      "image": "Image",
-      "thinkingActive": "Thinking",
-      "thinking": "Thinking",
-      "interrupted": "Interrupted",
-      "declined": "Rejected",
-      "failed": "Failed",
-      "cancelled": "Canceled",
-      "outputCut": "Output (truncated)",
-      "output": "Output",
-      "stopped": "Stopped",
-      "error": "Something went wrong",
-      "completed": "Completed",
-      "allDone": "All done",
-      "now": "Doing:",
-      "next": "Next:",
-      "goal": "Target",
-      "paused": "Paused",
-      "blocked": "Blocked",
-      "achieved": "Achieved",
-      "pickFile": "Choose file",
-      "viewChat": "View conversation",
-      "pickHint": "Select or drag in a.dshgo file",
-      "fileTooLarge": "File too large",
-      "drop": "Release to open",
-      "opening": "Opening...",
-      "errorNewer": "Update dsh-go to open",
-      "errorBrowser": "This browser can't open it; try a newer version",
-      "errorKind": "This is not a conversation file",
-      "errorGone": "The link has expired or been deleted",
-      "errorNetwork": "Could not open; check your network and try again",
-      "errorKey": "Incomplete link",
-      "errorFormat": "This file is incomplete or corrupted",
-      "seconds": "{n} seconds",
-      "minutes": "{n} minutes",
-      "hours": "{n} hours",
-      "date": "{month} {day}, {year}",
-      "turnRangeOne": "Round {from} of {total}",
-      "turnRange": "Turns {from}–{to} of {total}",
-      "steps": "{n} steps",
-      "toolCalls": "{n} tool calls",
-      "messages": "{n} messages",
-      "thoughts": "{n} thought segments",
+      "chat": "对话",
+      "copy": "复制",
+      "copied": "已复制",
+      "allText": "全文",
+      "progress": "回放进度",
+      "speed": "倍速",
+      "openApp": "用 dsh-go 打开",
+      "download": "下载 dsh-go",
+      "saveChat": "存为对话文件",
+      "pause": "暂停",
+      "replay": "重新播放",
+      "play": "播放",
+      "goalResume": "目标续跑",
+      "schedule": "定时任务",
+      "auto": "自动",
+      "image": "图片",
+      "thinkingActive": "思考中",
+      "thinking": "思考",
+      "interrupted": "已中断",
+      "declined": "已拒绝",
+      "failed": "失败",
+      "cancelled": "已取消",
+      "outputCut": "输出（已截断）",
+      "output": "输出",
+      "stopped": "已停止",
+      "error": "出错了",
+      "completed": "已完成",
+      "allDone": "全部完成",
+      "now": "正在：",
+      "next": "下一步：",
+      "goal": "目标",
+      "paused": "已暂停",
+      "blocked": "受阻",
+      "achieved": "已达成",
+      "pickFile": "选择文件",
+      "viewChat": "查看对话",
+      "pickHint": "选择或拖入 .dshgo 文件",
+      "fileTooLarge": "文件太大",
+      "drop": "松手打开",
+      "opening": "正在打开…",
+      "errorNewer": "需要更新 dsh-go 才能打开",
+      "errorBrowser": "这个浏览器打不开，换个新版浏览器试试",
+      "errorKind": "这不是对话文件",
+      "errorGone": "链接已过期或被删除",
+      "errorNetwork": "没能打开，检查网络后重试",
+      "errorKey": "链接不完整",
+      "errorFormat": "这个文件不完整或已损坏",
+      "seconds": "{n} 秒",
+      "minutes": "{n} 分钟",
+      "hours": "{n} 小时",
+      "date": "{year} 年 {month} 月 {day} 日",
+      "turnRangeOne": "第 {from} 轮，共 {total} 轮",
+      "turnRange": "第 {from}–{to} 轮，共 {total} 轮",
+      "steps": "{n} 步",
+      "toolCalls": "{n} 次工具调用",
+      "messages": "{n} 条消息",
+      "thoughts": "{n} 段思考",
       "tokenCount": "{count} tokens",
-      "viewerTitle": "View conversation · dsh-go"
+      "viewerTitle": "查看对话 · dsh-go"
     },
     "en": {
       "chat": "Chat",
@@ -1864,7 +1864,7 @@ const replayViewerPage = r'''<!doctype html>
     return c;
   }
 
-  /** "View conversation": pick a `.dshgo` file or drop one anywhere on the page. */
+  /** 「查看对话」: pick a `.dshgo` file or drop one anywhere on the page. */
   function opener(host, opts) {
     opts = opts || {};
     var selection = 0;
@@ -1998,4 +1998,4 @@ DshgoViewer.boot();
 ''';
 
 /// What the page was built from (test/share_code/replay_viewer_sync_test.dart).
-const replayViewerSourceHash = 'bc412c57bf410f35f4d2f2f59489db108d44eaef377dfdd4049653894f7c29b7';
+const replayViewerSourceHash = 'b10e231d7e15b4ef55a62daa93270afdff8eea4f6734addf8691e9e1d933826b';

@@ -5,7 +5,7 @@
       "schedule",
       "detail",
       "newChat",
-      { "id": "daily", "icon": "bolt", "label": "Daily report", "action": { "type": "send", "text": "Write today's daily report using the template" } }
+      { "id": "daily", "icon": "bolt", "label": "Daily", "action": { "type": "send", "text": "Write today's daily report using the template" } }
     ]
   },
   "composer": {

@@ -247,7 +247,7 @@ def image_frames(path):
 
 def sanitize(name):
     """A folder or file name as a pack animation name."""
-    # Letters in any script: idle and thinking stay two names, each its own state.
+    # Letters of any script: Standby and Thinking remain two names, each its own state.
     cleaned = re.sub(r'[^\w-]+', '-', name.lower()).strip('-')
     return cleaned or 'anim'
 

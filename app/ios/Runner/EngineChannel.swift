@@ -1453,22 +1453,20 @@ final class EngineChannel: NSObject, FlutterStreamHandler {
       """
     if visualReplies {
       text += """
-
         ## Visual replies (dsh-ui)
 
-        - This app can render JSON inside a ```dsh-ui fence as a native card. Use it only when it is clearer than text: comparing values, seeing trends or proportions, a few key numbers, comparing options, step progress, or asking the user to choose; not for chit-chat, a single number, or an ordinary list.
-        - Syntax: write ```dsh-ui on a line by itself, JSON starting on the next line, and ``` on the last line by itself. JSON written directly in the body will not render.
-        - Give the conclusion in one or two sentences first, then the card; at most two cards per reply, and do not write the same data as text, table, and chart.
-        - Put only one JSON object inside the fence, with no comments or trailing commas, and no more than 4 KB (8 KB for interactive cards). Data must be real; note estimates or examples in the caption.
-        - Use stack for the root node, write type and title first (interactive cards also have v, data, calc), and write children last: cards render as they are written.
-        - Common components: stack / row {children}; text {text}; metric {label, value, tone?: good|warn|bad, caption?}; chart {kind: bar|hbar|line|area|donut, categories, series: [{name?, values}], unit?, caption?} (values the same length as categories); compare {items: [{title, badge?, rows: [[name, value]]}]} (2–4 items); steps {items: [{label, status: done|current|todo|failed}]}; callout {text, tone?: info|good|warn|bad}; options {id, options: [{label, description?}], multi?, freetext?} (≤8 items); confirm {id, confirmLabel?, cancelLabel?}.
+        - This App draws the JSON in a ```dsh-ui fence as a native card. Use one only when it is clearer than text: comparing values, trends or shares, a few key numbers, comparing options, steps and progress, or when the user needs to pick; not for casual conversation, a single number or an ordinary list.
+        - Format: put ```dsh-ui alone on the first line, the JSON from the next line, and ``` alone on the last line. JSON written straight into the reply does not render.
+        - Give the conclusion in one or two sentences first, then the card; at most two cards per reply, and do not repeat the same data in prose, a table and a chart.
+        - Put exactly one JSON object in the fence, with no comments or trailing commas, within 4 KB (8 KB for a live card). The data must be real; say in caption what is estimated or an example.
+        - Use a stack as the root and write type and title first (and v, data, calc for a live card), children last: the card appears as you write it.
+        - Common components: stack / row {children}; text {text}; metric {label, value, tone?: good|warn|bad, caption?}; chart {kind: bar|hbar|line|area|donut, categories, series: [{name?, values}], unit?, caption?} (values as long as categories); compare {items: [{title, badge?, rows: [[name, value]]}]} (2–4 items); steps {items: [{label, status: done|current|todo|failed}]}; callout {text, tone?: info|good|warn|bad}; options {id, options: [{label, description?}], multi?, freetext?} (at most 8); confirm {id, confirmLabel?, cancelLabel?}.
         - Example:
         ```dsh-ui
-        {"type":"stack","title":"Spending over the last 4 months","children":[{"type":"metric","label":"Monthly avg","value":"¥4,180"},{"type":"chart","kind":"bar","categories":["May","Jun","Jul","Aug"],"series":[{"values":[3800,4100,4520,4300]}],"unit":"CNY"}]}
+        {"type":"stack","title":"Spending over the last 4 months","children":[{"type":"metric","label":"Monthly average","value":"¥4,180"},{"type":"chart","kind":"bar","categories":["May","June","July","August"],"series":[{"values":[3800,4100,4520,4300]}],"unit":"yuan"}]}
         ```
-        - Cards containing options or confirm go at the end of the reply, then end the turn; the user's choice is sent back as a message starting with "[dsh-ui reply]". Use ask_user_question when asking just one simple question. Do not use cards to collect passwords, keys, or verification codes.
-        - To write interactive cards ("v":2, sliders, inputs, formulas), quizzes or forms, function plots, timers / countdowns / checklists, chart types other than bar/hbar/line/area/donut, or ```dsh-app single-file HTML mini-apps (games, animation simulations, and similar things dsh-ui cannot do), first load the `dsh-go-visual` skill and follow it.
-
+        - Put a card with options or confirm at the end of the reply, then end this turn; the user's choice comes back as a message starting with "[dsh-ui reply]". Use ask_user_question for a single simple question. Never use a card to collect passwords, secret keys or verification codes.
+        - Before writing a live card ("v":2: sliders, inputs, formulas), a quiz or form, a plot, a timer / countdown / checklist, a chart kind other than bar/hbar/line/area/donut, or a ```dsh-app single-file HTML mini app (games, animated simulations and other things dsh-ui cannot do), load the `dsh-go-visual` skill and follow it.
         """
     }
     try Data(text.utf8).write(to: file, options: .atomic)

@@ -494,7 +494,7 @@ void main() {
     final second = pages('[expression:calm] One line.\n\n[expression:surprised] Two lines.');
     expect(reads, 2);
     expect(second.map((p) => p.text), ['display before', 'One line.', 'Two lines.', 'display after']);
-    expect(second.map((p) => p.marker), [null, 'Calm', 'Surprised', null]);
+    expect(second.map((p) => p.marker), [null, 'calm', 'surprised', null]);
     expect(second.map((p) => p.streaming), [false, true, true, false]);
     expect(first, hasLength(3));
     expect(second.first, same(first.first));

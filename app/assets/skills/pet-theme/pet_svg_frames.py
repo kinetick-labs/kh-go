@@ -56,7 +56,7 @@ def hex_rgba(s):
     return (int(s[0:2],16), int(s[2:4],16), int(s[4:6],16), 255)
 
 # ---------------------------------------------------------------- animation table
-# Parameters are copied from the CSS in clawd-stickers dev-life/theme/svg.py (see the comments for each animation).
+# Parameters copied from the CSS in clawd-stickers dev-life/theme/svg.py (see the comments for each animation).
 def kf(pairs, easing):
     """keyframes: [(time_fraction, value)], interpolated within the loop."""
     pts = sorted(pairs)
@@ -203,7 +203,7 @@ def rasterise(svg_path, anim_name, t):
             hi = rasterise(os.path.join(base, f), anim, t)
             lo = downsample(hi)
             tiles.append((lo, hi, ms))
-        # Build preview: top row is 288 original render, bottom row is 48 downsampled and enlarged
+        # Assemble preview: top row 288 original render, bottom row 48 downsampled and enlarged
         n = len(tiles)
         canvas = Image.new('RGBA', (n*300, 620), (245,246,250,255))
         for i, (lo, hi, ms) in enumerate(tiles):

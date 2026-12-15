@@ -17,13 +17,13 @@ enum OverWords {
 }
 
 const _backchannel = [
-  'Uh-huh', 'hmm', 'oh', 'oh', 'oh', 'ah', 'uh', 'right', 'Yes', 'yes', 'OK', 'good', 'ok', 'Got it', 'Understood', 'Sure', 'Right', //
-  'mhm', 'mmhmm', 'uhhuh', 'okay', 'ok', 'yeah', 'yes', 'yep', 'right', 'sure', 'got it', 'gotit', 'i see', 'isee',
+  'uh-huh', 'uhhuh', 'hmm', 'oh', 'ah', 'uh', 'right', 'yes', 'ok', 'good', 'got it', 'gotit', 'understood', 'sure', //
+  'mhm', 'mmhmm', 'okay', 'yeah', 'yep', 'i see', 'isee',
 ];
 
 const _stop = [
-  'stop', 'Stop', 'Pause', 'Hold on', 'Stop for a moment', 'Wait a moment', 'Wait', 'Later', 'Wait a bit', 'Stop talking', 'Say no more', 'Stop', 'Okay, okay', //
-  'stop', 'wait', 'hold on', 'holdon',
+  'stop', 'pause', 'hold on', 'holdon', 'stop for a moment', 'stopforamoment', 'wait a moment', 'waitamoment', //
+  'wait', 'later', 'wait a bit', 'waitabit', 'stop talking', 'stoptalking', 'say no more', 'saynomore',
 ];
 
 final _noise = RegExp(r'[^\p{L}\p{N} ]', unicode: true);
@@ -37,8 +37,9 @@ OverWords overWords(String text) {
   // Made only of agreement sounds, in any run: mm-hmm, right right right, okay okay, ok ok.
   var rest = tight;
   while (rest.isNotEmpty) {
-    final word = _backchannel.map((w) => w.replaceAll(' ', '')).where(rest.startsWith).firstOrNull;
-    if (word == null) return OverWords.speech;
+    final matches = _backchannel.map((w) => w.replaceAll(' ', '')).where(rest.startsWith);
+    if (matches.isEmpty) return OverWords.speech;
+    final word = matches.reduce((a, b) => b.length > a.length ? b : a);
     rest = rest.substring(word.length);
   }
   return OverWords.backchannel;

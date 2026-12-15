@@ -10,8 +10,8 @@
   "composer": {
     "quickActions": [
       { "label": "Continue", "action": { "type": "send", "text": "Continue" } },
-      { "label": "Explain code", "action": { "type": "send", "text": "Explain what the code above does, section by section" } },
-      { "label": "Compact context", "action": { "type": "command", "name": "compact" } },
+      { "label": "Explain", "action": { "type": "send", "text": "Explain what the code above does, section by section" } },
+      { "label": "Compact", "action": { "type": "command", "name": "compact" } },
       { "label": "Changelog", "action": { "type": "link", "url": "https://github.com/ccch1mneyyy/dsh-Go/releases" } }
     ]
   }

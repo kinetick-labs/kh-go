@@ -564,7 +564,7 @@ bool _fitsTitle(String text) => text.runes.length <= _titleRunes && !text.contai
 
 String _firstSentence(String text) {
   // l10n:keep schema sentence boundary pattern
-  final first = text.split(RegExp(r'(?<=[..!?!? ])\s*|\n')).first.trim();
+  final first = text.split(RegExp(r'(?<=[。.!?！？])\s*|\n')).first.trim();
   return first.runes.length > 40 ? '${String.fromCharCodes(first.runes.take(39))}…' : first;
 }
 
@@ -576,7 +576,7 @@ String _firstSentence(String text) {
 /// seldom reads as a name, and a comma usually ends a condition, not a name.
 ({String title, String rest})? leadingPhrase(String text) {
   // l10n:keep schema punctuation pattern
-  final stop = RegExp(r'[ ((:;;.!? \n]|:(?!//)').firstMatch(text);
+  final stop = RegExp(r'[（(：；;。！？\n]|:(?!//)').firstMatch(text);
   if (stop == null) return null;
   final title = text.substring(0, stop.start).trim();
   final length = title.runes.length;

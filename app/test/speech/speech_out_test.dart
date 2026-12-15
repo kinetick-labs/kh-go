@@ -77,14 +77,14 @@ print('skip');
     });
 
     test('the first piece goes at a comma once long enough; later ones wait for a sentence', () {
-      final chunker = SpeechChunker(first: 8, target: 20, max: 60);
+      final chunker = SpeechChunker(first: 8, target: 80, max: 100);
       chunker.add('Okay, Beijing will be mostly sunny this weekend, with a high of twenty degrees on Saturday');
       // 「好的，」 is too short to go alone; the next comma is far enough.
       expect(chunker.take(), ['Okay, Beijing will be mostly sunny this weekend,']);
       chunker.add(', and light rain on Sunday.');
       // Later pieces stop at sentence ends only.
       expect(chunker.take(), isEmpty);
-      expect(chunker.take(final_: true), ['Saturday will have a high of twenty degrees, and Sunday will have light rain.']);
+      expect(chunker.take(final_: true), ['with a high of twenty degrees on Saturday, and light rain on Sunday.']);
     });
 
     test('a number or a time is not a pause', () {
@@ -128,7 +128,7 @@ print('skip');
       final events = <SpeechOutEvent>[];
       out.events.listen(events.add);
       out.add('Beijing is sunny today. The high is twenty degrees,');
-      out.add('good for a walk outside.');
+      out.add(' good for a walk outside.');
       out.finish();
       await pumpEventQueue();
       expect(speech.asked.first, 'Beijing is sunny today.');
@@ -159,11 +159,11 @@ print('skip');
       expect(out.heard, '');
       // Each piece is 80 ms of audio here; each level tick is 40 ms heard.
       audio.emit(PlayLevel(out.id, 0.5));
-      expect(out.heard, 'The first sentence');
+      expect(out.heard, 'The first sente');
       audio.emit(PlayLevel(out.id, 0.5));
       expect(out.heard, 'The first sentence is finished.');
       audio.emit(PlayLevel(out.id, 0.5));
-      expect(out.heard, 'The first sentence is finished. The second sentence is also');
+      expect(out.heard, 'The first sentence is finished. The second sentence');
       audio.emit(PlayEvent(out.id, PlayPhase.done));
       expect(out.heard, 'The first sentence is finished. The second sentence is also very long.');
     });

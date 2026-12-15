@@ -157,7 +157,7 @@ WHALE_GIRL = dict(
         'juggling': [{'min': 2, 'anim': 'conducting'}, {'min': 1, 'anim': 'music'}],
     },
     idle_pool=['idle-look', 'idle-spout'],
-    # "Not bound to an event; can be a random Easter egg on completion"
+    # "不绑定事件，可做完成时的随机彩蛋"
     bonus={'attention': ['smile-hearts', 'thumbs-up']},
     reactions={'tapLeft': 'poke-left', 'tapRight': 'poke-right', 'tickle': 'tickle',
                'drag': 'drag'},
@@ -817,11 +817,11 @@ def render_preview(pack, pack_dir, out_png, zoom, per_row=24):
     img = Image.new('RGBA', (width, height), (250, 250, 252, 255))
     d = ImageDraw.Draw(img)
     a0 = pack['anchor']
-    how = 'Nearest-neighbor scaling' if resample == Image.NEAREST else 'BOX shrink'
+    how = '最近邻放大' if resample == Image.NEAREST else 'BOX 缩小'
     d.text((16, 12), f'{pack["name"]}  ·  {pack["id"]}  ·  scale {s}  ·  canvas {cw}×{ch}  ·  '
-                     f'Preview {zoom} px/logical pixel ({how})', fill=(20, 22, 40), font=f_title)
+                     f'预览 {zoom} px/逻辑像素（{how}）', fill=(20, 22, 40), font=f_title)
     d.text((16, 42), f'anchor x {a0["x"]}  baseline {a0["baseline"]}  ·  contentBox {pack["contentBox"]}'
-                     f'  ·  red line = baseline, red dot = anchor.x, orange box = hit box of this animation',
+                     f'  ·  红线 = baseline，红点 = anchor.x，橙框 = 这段动画的命中框',
            fill=(90, 94, 120), font=f_cap)
     # checkerboard tile
     chk = np.zeros((fh, fw, 4), np.uint8)
@@ -840,8 +840,8 @@ def render_preview(pack, pack_dir, out_png, zoom, per_row=24):
         hb, hk = hit_box_of(pack, n)
         d.text((16, y + 4), f'{n}', fill=(20, 22, 40), font=f_head)
         tx = 16 + d.textlength(n, font=f_head) + 14
-        d.text((tx, y + 7), f'{"  ·  ".join(roles(pack, n)) or "—"}   |   {len(a["frames"])} frames'
-                            f'(stored {stored}) ·  {a["ms"]} ms ·  {loop}  ·  hit box {hk}',
+        d.text((tx, y + 7), f'{"  ·  ".join(roles(pack, n)) or "—"}   |   {len(a["frames"])} 帧'
+                            f'（存 {stored}）  ·  {a["ms"]} ms  ·  {loop}  ·  命中框 {hk}',
                fill=(63, 91, 216), font=f_cap)
         y += head
         for k, fr in enumerate(pack_frames(pack, pack_dir, n)):

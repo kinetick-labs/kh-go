@@ -560,9 +560,13 @@ internal class PhoneOperatorBridge(private val clock: () -> Long, private val tr
         private fun ToolOutput.directNotice() = nativeInterjections.joinToString("\n\n") { "User interjected: \"$it\"" } // l10n:keep native tool envelope
 
         private fun ToolOutput.bodyWithoutInterjections(): String? {
-            val notice = directNotice()
-            val prefix = if (notice.isEmpty()) "" else "$notice\n\n"
-            return text.takeIf { it.startsWith(prefix) }?.substring(prefix.length)
+            val prefixes = listOf(
+                directNotice().takeIf { it.isNotEmpty() }?.plus("\n\n"),
+                nativeInterjections.takeIf { it.isNotEmpty() }
+                    ?.joinToString("\n\n") { "User interjected:  \"$it」" }?.plus("\n\n"),
+            ).filterNotNull()
+            for (prefix in prefixes) if (text.startsWith(prefix)) return text.substring(prefix.length)
+            return text.takeIf { prefixes.isEmpty() }
         }
 
         private fun ToolOutput.readRestricted(tool: String) =

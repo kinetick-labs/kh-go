@@ -2076,7 +2076,7 @@ class ThemePack {
     emptyState: ThemeEmptyStateSpec(
       layout: ThemeEmptyLayout.centered,
       heroStyle: ThemeHeroStyle.glyph,
-      heroGlyph: 'bamboo',
+      heroGlyph: '竹',
       heroScale: 1.1,
       useReadingFontForGreeting: true,
       showConnectedSubtitle: true,

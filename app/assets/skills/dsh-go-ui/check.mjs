@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const schemaPath = [join(here, '..', 'schema.json'), join(here, 'schema.json')].find((p) => existsSync(p));
 if (!schemaPath) {
-  process.stderr.write('找不到 schema.json（应在 check.mjs 同级或上一级）\n');
+  process.stderr.write('Cannot find schema.json (expected beside check.mjs or one level up)\n');
   process.exit(3);
 }
 const schema = JSON.parse(readFileSync(schemaPath, 'utf8'));
@@ -57,50 +57,50 @@ const S = {
 
 const runes = (s) => [...s];
 const M = {
-  fileTooLarge: '"File exceeds 64 KiB"',
-  rootNotObject: '"Top level must be an object"',
-  versionMissing: '"Missing version"',
-  versionNotInt: '"version must be an integer"',
-  versionTooLow: '"version starts at 1"',
-  versionTooHigh: (v) => `需要更新 App 才能使用版本 ${v}`,
-  notObject: '"Should be an object"',
-  notArray: '"Should be an array"',
-  notString: '"Should be a string"',
-  notBool: '"Should be true or false"',
-  empty: '"Must not be empty"',
-  unknownKey: '"Unknown key, ignored"',
-  duplicateKey: '"Duplicate key, only the last one is used"',
-  duplicateItem: '"Duplicate, ignored"',
-  missing: (k) => `缺少 ${k}`,
-  truncated: (n) => `超过 ${n} 个字，已截断`,
-  tooLong: (n) => `超过 ${n} 个字`,
-  tooMany: (n) => `最多 ${n} 个，多出的已忽略`,
-  badValue: (value, options, noun = '"Value"') => {
+  fileTooLarge: 'File exceeds 64 KiB',
+  rootNotObject: 'Top level must be an object',
+  versionMissing: 'Missing version',
+  versionNotInt: 'version must be an integer',
+  versionTooLow: 'version starts at 1',
+  versionTooHigh: (v) => `Update the app to use version ${v}`,
+  notObject: 'Expected an object',
+  notArray: 'Expected an array',
+  notString: 'Expected a string',
+  notBool: 'Expected true or false',
+  empty: 'Can’t be empty',
+  unknownKey: 'Unknown key, ignored',
+  duplicateKey: 'Duplicate key, only the last one applies',
+  duplicateItem: 'Duplicate, ignored',
+  missing: (k) => `Missing ${k}`,
+  truncated: (n) => (n === 1 ? 'Exceeds 1 character, truncated' : `Exceeds ${n} characters, truncated`),
+  tooLong: (n) => (n === 1 ? 'Exceeds 1 character' : `Exceeds ${n} characters`),
+  tooMany: (n) => (n === 1 ? 'Up to 1 item, extras ignored' : `Up to ${n} items, extras ignored`),
+  badValue: (value, options, noun = 'value') => {
     const r = runes(value);
     const shown = r.length <= 32 ? value : `${r.slice(0, 32).join('')}…`;
-    const base = `不支持的${noun}「${shown}」`;
-    return options.length <= 8 ? `${base}，可选：${options.join('、')}` : base;
+    const base = `Unsupported ${noun} “${shown}”`;
+    return options.length <= 8 ? `${base}, options: ${options.join(', ')}` : base;
   },
-  headerItem: '"Should be a button id or object"',
-  headerId: '"id may contain only letters, numbers, and -, and must start with a lowercase letter"',
-  idTaken: '"Duplicate id"',
-  commandSlash: '"Command name must not contain /; removed"',
-  commandName: '"Command name may contain only letters, numbers, and : . _ -"',
-  noNewline: '"Must not contain newlines"',
-  httpsOnly: '"Only https links are supported"',
-  badUrl: '"Invalid link format"',
-  accentFormat: '"Color must be written as #RRGGBB"',
-  accentBoth: '"Choose either this or accentPreset; accentPreset is used"',
-  petId: '"id may contain only lowercase letters, numbers, and -"',
-  keysFormat: '"Invalid format, for example ctrl+k"',
-  systemKey: '"System keys cannot be used"',
-  needModifier: '"Must include ctrl or alt"',
-  reserved: '"Reserved by the system or input method"',
-  duplicateShortcut: (p) => `和 ${p} 重复`,
-  slotName: '"Invalid slot name format"',
-  unknownSlot: '"Current KH Go does not have this slot; keeping it for now"',
-  unseatableSlot: '"Plugins are not placed in this position"',
-  packageName: '"Invalid package name format"',
+  headerItem: 'Expected a button ID or object',
+  headerId: 'IDs can use letters, numbers, and -, starting with a lowercase letter',
+  idTaken: 'Duplicate ID',
+  commandSlash: 'Command names don’t include /, removed',
+  commandName: 'Command names can only use letters, numbers, and : . _ -',
+  noNewline: 'Line breaks aren’t allowed',
+  httpsOnly: 'Only HTTPS links are supported',
+  badUrl: 'Invalid link format',
+  accentFormat: 'Use #RRGGBB for colors',
+  accentBoth: 'Choose either this or accentPreset; accentPreset used',
+  petId: 'IDs can only use lowercase letters, numbers, and -',
+  keysFormat: 'Invalid format, for example ctrl+k',
+  systemKey: 'System keys aren’t allowed',
+  needModifier: 'Include ctrl or alt',
+  reserved: 'Used by the system or keyboard',
+  duplicateShortcut: (p) => `Duplicates ${p}`,
+  slotName: 'Invalid slot name format',
+  unknownSlot: 'This slot isn’t in KH Go yet, kept for later',
+  unseatableSlot: 'Plugins aren’t supported here',
+  packageName: 'Invalid package name format',
 };
 
 // ── Strict JSON reader (twin of ui_json_reader.dart) ──────────────────────
@@ -114,7 +114,7 @@ class JNum {
 
 class SyntaxErr extends Error {
   constructor(line, column, reason) {
-    super(`第 ${line} 行第 ${column} 列：${reason}`);
+    super(`Line ${line}, column ${column}: ${reason}`);
     this.line = line;
     this.column = column;
     this.reason = reason;
@@ -153,7 +153,7 @@ function readJson(s) {
 
   function value(pointer, depth) {
     ws();
-    if (end()) fail(i, '"Incomplete file"');
+    if (end()) fail(i, 'File is incomplete');
     const ch = c();
     if (ch === 0x7b) return object(pointer, depth + 1);
     if (ch === 0x5b) return array(pointer, depth + 1);
@@ -171,14 +171,14 @@ function readJson(s) {
       i += 4;
       return null;
     }
-    if (ch === 0x2f) fail(i, '"Comments are not supported"');
-    if (ch === 0x27) fail(i, '"Strings must use double quotes"');
-    if (ch === 0x7d || ch === 0x5d || ch === 0x2c) fail(i, '"A value is missing here"');
-    fail(i, `无法识别的内容「${s[i]}」`);
+    if (ch === 0x2f) fail(i, 'Comments aren’t supported');
+    if (ch === 0x27) fail(i, 'Strings need double quotes');
+    if (ch === 0x7d || ch === 0x5d || ch === 0x2c) fail(i, 'Missing a value here');
+    fail(i, `Unrecognized content “${s[i]}”`);
   }
 
   function object(pointer, depth) {
-    if (depth > S.maxDepth) fail(i, '"Nesting is too deep"');
+    if (depth > S.maxDepth) fail(i, 'Nesting is too deep');
     i++;
     const map = new Map();
     ws();
@@ -189,26 +189,26 @@ function readJson(s) {
     let comma = -1;
     for (;;) {
       ws();
-      if (end()) fail(i, '"Incomplete file"');
+      if (end()) fail(i, 'File is incomplete');
       const ch = c();
       if (ch !== 0x22) {
-        if (ch === 0x7d && comma >= 0) fail(comma, '"Extra comma"');
-        if (ch === 0x2f) fail(i, '"Comments are not supported"');
-        if (ch === 0x27) fail(i, '"Strings must use double quotes"');
-        if (identStart(ch)) fail(i, '"Keys must be enclosed in double quotes"');
-        fail(i, '"Expected a key here"');
+        if (ch === 0x7d && comma >= 0) fail(comma, 'Extra comma');
+        if (ch === 0x2f) fail(i, 'Comments aren’t supported');
+        if (ch === 0x27) fail(i, 'Strings need double quotes');
+        if (identStart(ch)) fail(i, 'Keys need double quotes');
+        fail(i, 'Expected a key here');
       }
       const key = string();
       ws();
-      if (end()) fail(i, '"Incomplete file"');
-      if (c() !== 0x3a) fail(i, '"Missing colon after key"');
+      if (end()) fail(i, 'File is incomplete');
+      if (c() !== 0x3a) fail(i, 'Missing a colon after the key');
       i++;
       const child = `${pointer}/${escapeToken(key)}`;
       const v = value(child, depth);
       if (map.has(key)) duplicates.push(child);
       map.set(key, v);
       ws();
-      if (end()) fail(i, '"Incomplete file"');
+      if (end()) fail(i, 'File is incomplete');
       const next = c();
       if (next === 0x2c) {
         comma = i;
@@ -219,14 +219,14 @@ function readJson(s) {
         i++;
         return map;
       }
-      if (next === 0x2f) fail(i, '"Comments are not supported"');
-      if (startsValue(next)) fail(i, '"Missing comma here"');
-      fail(i, `这里不应该出现「${s[i]}」`);
+      if (next === 0x2f) fail(i, 'Comments aren’t supported');
+      if (startsValue(next)) fail(i, 'Missing a comma here');
+      fail(i, `Unexpected “${s[i]}” here`);
     }
   }
 
   function array(pointer, depth) {
-    if (depth > S.maxDepth) fail(i, '"Nesting is too deep"');
+    if (depth > S.maxDepth) fail(i, 'Nesting is too deep');
     i++;
     const list = [];
     ws();
@@ -237,10 +237,10 @@ function readJson(s) {
     let comma = -1;
     for (;;) {
       ws();
-      if (!end() && c() === 0x5d && comma >= 0) fail(comma, '"Extra comma"');
+      if (!end() && c() === 0x5d && comma >= 0) fail(comma, 'Extra comma');
       list.push(value(`${pointer}/${list.length}`, depth));
       ws();
-      if (end()) fail(i, '"Incomplete file"');
+      if (end()) fail(i, 'File is incomplete');
       const next = c();
       if (next === 0x2c) {
         comma = i;
@@ -251,9 +251,9 @@ function readJson(s) {
         i++;
         return list;
       }
-      if (next === 0x2f) fail(i, '"Comments are not supported"');
-      if (startsValue(next)) fail(i, '"Missing comma here"');
-      fail(i, `这里不应该出现「${s[i]}」`);
+      if (next === 0x2f) fail(i, 'Comments aren’t supported');
+      if (startsValue(next)) fail(i, 'Missing a comma here');
+      fail(i, `Unexpected “${s[i]}” here`);
     }
   }
 
@@ -262,14 +262,14 @@ function readJson(s) {
     i++;
     let out = '';
     for (;;) {
-      if (end()) fail(start, '"Unterminated string"');
+      if (end()) fail(start, 'Unterminated string');
       const ch = c();
       if (ch === 0x22) {
         i++;
         return out;
       }
       if (ch === 0x5c) {
-        if (i + 1 >= s.length) fail(start, '"Unterminated string"');
+        if (i + 1 >= s.length) fail(start, 'Unterminated string');
         const e = s.charCodeAt(i + 1);
         switch (e) {
           case 0x22:
@@ -294,19 +294,19 @@ function readJson(s) {
             break;
           case 0x75: {
             const hex = s.substring(i + 2, i + 6);
-            if (i + 6 > s.length || !/^[0-9A-Fa-f]{4}$/.test(hex)) fail(i, '"Invalid escape in string"');
+            if (i + 6 > s.length || !/^[0-9A-Fa-f]{4}$/.test(hex)) fail(i, 'Invalid string escape');
             out += String.fromCharCode(parseInt(hex, 16));
             i += 4;
             break;
           }
           default:
-            fail(i, '"Invalid escape in string"');
+            fail(i, 'Invalid string escape');
         }
         i += 2;
         continue;
       }
-      if (ch === 0x0a || ch === 0x0d) fail(i, '"String cannot contain a raw newline"');
-      if (ch < 0x20) fail(i, '"Control character in string"');
+      if (ch === 0x0a || ch === 0x0d) fail(i, 'Strings can’t contain literal line breaks');
+      if (ch < 0x20) fail(i, 'String contains a control character');
       out += s[i];
       i++;
     }
@@ -315,22 +315,22 @@ function readJson(s) {
   function number() {
     const start = i;
     if (c() === 0x2d) i++;
-    if (end()) fail(i, '"Invalid number format"');
+    if (end()) fail(i, 'Invalid number format');
     if (c() === 0x30) i++;
     else if (digit(c())) while (!end() && digit(c())) i++;
-    else fail(i, '"Invalid number format"');
+    else fail(i, 'Invalid number format');
     let integer = true;
     if (!end() && c() === 0x2e) {
       integer = false;
       i++;
-      if (end() || !digit(c())) fail(i, '"Invalid number format"');
+      if (end() || !digit(c())) fail(i, 'Invalid number format');
       while (!end() && digit(c())) i++;
     }
     if (!end() && (c() === 0x65 || c() === 0x45)) {
       integer = false;
       i++;
       if (!end() && (c() === 0x2b || c() === 0x2d)) i++;
-      if (end() || !digit(c())) fail(i, '"Invalid number format"');
+      if (end() || !digit(c())) fail(i, 'Invalid number format');
       while (!end() && digit(c())) i++;
     }
     const literal = s.substring(start, i);
@@ -340,10 +340,10 @@ function readJson(s) {
 
   if (!end() && c() === 0xfeff) i++;
   ws();
-  if (end()) fail(i, '"File is empty"');
+  if (end()) fail(i, 'File is empty');
   const v = value('', 0);
   ws();
-  if (!end()) fail(i, '"Extra content after the end"');
+  if (!end()) fail(i, 'Extra content at the end');
   return { value: v, duplicates };
 }
 
@@ -384,7 +384,7 @@ function validate(root, duplicates) {
     issue(p, M.notArray);
     return null;
   };
-  const choice = (v, p, options, noun = '"Value"') => {
+  const choice = (v, p, options, noun = 'value') => {
     if (!isString(v)) {
       issue(p, M.notString);
       return null;
@@ -433,7 +433,7 @@ function validate(root, duplicates) {
       issue(tp, M.missing('type'));
       return null;
     }
-    const type = choice(map.get('type'), tp, S.actionTypes, '"Action"');
+    const type = choice(map.get('type'), tp, S.actionTypes, 'action');
     if (type === null) return null;
     switch (type) {
       case 'send': {
@@ -468,7 +468,7 @@ function validate(root, duplicates) {
           issue(fp, M.missing('page'));
           return null;
         }
-        const page = choice(map.get('page'), fp, S.pages, '"Page"');
+        const page = choice(map.get('page'), fp, S.pages, 'page');
         return page === null ? null : { type: 'open', page };
       }
       case 'command': {
@@ -555,7 +555,7 @@ function validate(root, duplicates) {
     list.forEach((item, index) => {
       const ip = `${ap}/${index}`;
       if (isString(item)) {
-        const id = choice(item, ip, S.headerBuiltins, '"Button"');
+        const id = choice(item, ip, S.headerBuiltins, 'button');
         if (id === null) return;
         if (seen.has(id)) {
           issue(ip, M.duplicateItem, 'ignored');
@@ -606,7 +606,7 @@ function validate(root, duplicates) {
     if (!map.has('icon')) {
       issue(iconp, M.missing('icon'));
       ok = false;
-    } else if (choice(map.get('icon'), iconp, S.icons, '"Icon"') === null) {
+    } else if (choice(map.get('icon'), iconp, S.icons, 'icon') === null) {
       ok = false;
     }
     const labelp = child(p, 'label');
@@ -971,7 +971,7 @@ function defaultPath() {
   return join(homedir(), '.dsh', 'dsh-go', 'ui.json');
 }
 
-const kindLabel = { fatal: '"Error"', invalid: '"Error"', ignored: '"Ignore"', adjusted: '"Hint"' };
+const kindLabel = { fatal: 'Error', invalid: 'Error', ignored: 'Ignore', adjusted: 'Hint' };
 
 function main(argv) {
   const json = argv.includes('--json');
@@ -984,7 +984,7 @@ function main(argv) {
     } else {
       if (!existsSync(path)) {
         if (json) process.stdout.write(`${JSON.stringify({ file: path, missing: true })}\n`);
-        else process.stdout.write(`还没有 ui.json：${path}\n`);
+        else process.stdout.write(`No ui.json: ${path}\n`);
         return 3;
       }
       if (statSync(path).size > S.maxBytes) {
@@ -994,7 +994,7 @@ function main(argv) {
       }
     }
   } catch (e) {
-    process.stdout.write(`读不了 ${path}：${e.message}\n`);
+    process.stdout.write(`Cannot read ${path}: ${e.message}\n`);
     return 3;
   }
   const result =
@@ -1006,11 +1006,11 @@ function main(argv) {
   } else {
     const dropped = result.issues.filter((i) => i.kind !== 'adjusted').length;
     if (result.fatal) {
-      process.stdout.write(`ui.json 没有生效：${result.issues[0].pointer ? `${result.issues[0].pointer}：` : ''}${result.issues[0].message}\n`);
+      process.stdout.write(`ui.json did not take effect: ${result.issues[0].pointer ? `${result.issues[0].pointer}: ` : ''}${result.issues[0].message}\n`);
     } else {
-      process.stdout.write(`ui.json：已应用 ${result.applied} 项${dropped > 0 ? `，${dropped} 处没生效` : ''}\n`);
+      process.stdout.write(`ui.json: Applied ${result.applied} ${result.applied === 1 ? 'item' : 'items'}${dropped > 0 ? `, ${dropped} ${dropped === 1 ? 'issue' : 'issues'} not applied` : ''}\n`);
       for (const i of result.issues) {
-        process.stdout.write(`${kindLabel[i.kind]} ${i.pointer ? `${i.pointer}：` : ''}${i.message}\n`);
+        process.stdout.write(`${kindLabel[i.kind]} ${i.pointer ? `${i.pointer}: ` : ''}${i.message}\n`);
       }
     }
   }

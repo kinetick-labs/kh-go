@@ -145,9 +145,9 @@ Iterable<String> _paragraphs(String text) =>
 const tavernPageChars = 120;
 
 /// What ends a sentence; a run of them ends it once ("......", "?!").
-const _sentenceEnds = '.!?!?...';
-const _opens = ' " "" ((';
-const _closes = '" " "))';
+const _sentenceEnds = '。！？!?…';
+const _opens = '「『“（(';
+const _closes = '」』”）)"';
 
 /// [paragraph] as pages of about [tavernPageChars] characters, each ending
 /// where a sentence does: never inside a quote, an `*action*`, a tag or code,
@@ -158,6 +158,7 @@ List<String> tavernParagraphPages(String paragraph) {
   final cuts = <int>[];
   var depth = 0;
   var stars = 0;
+  var straight = false;
   var tag = false;
   var code = false;
   for (var i = 0; i < paragraph.length; i++) {
@@ -170,6 +171,7 @@ List<String> tavernParagraphPages(String paragraph) {
       if (c == '>') tag = false;
       continue;
     }
+    if (c == '"') straight = !straight;
     switch (c) {
       case '`':
         code = true;
@@ -182,14 +184,14 @@ List<String> tavernParagraphPages(String paragraph) {
       case _ when _closes.contains(c):
         if (depth > 0) depth--;
     }
-    if (depth > 0 || stars.isOdd) continue;
+    if (depth > 0 || straight || stars.isOdd) continue;
     final next = i + 1 < paragraph.length ? paragraph[i + 1] : '';
-    if (_sentenceEnds.contains(next) || _closes.contains(next)) continue; // the end goes on
+    if (next.isNotEmpty && (_sentenceEnds.contains(next) || _closes.contains(next))) continue; // the end goes on
     final ends =
         _sentenceEnds.contains(c) ||
         (c == '.' && (next == ' ' || next == '')) ||
         // A quote that ends a sentence: 'Okay.'
-        (_closes.contains(c) && i > 0 && _sentenceEnds.contains(paragraph[i - 1]));
+        (_closes.contains(c) && i > 0 && (_sentenceEnds.contains(paragraph[i - 1]) || paragraph[i - 1] == '.'));
     if (ends) cuts.add(i + 1);
   }
   final pages = <String>[];
@@ -198,20 +200,21 @@ List<String> tavernParagraphPages(String paragraph) {
   for (final cut in cuts) {
     while (cut - start > tavernPageChars) {
       final end = best ?? cut;
-      pages.add(paragraph.substring(start, end).trim());
+      pages.add(paragraph.substring(start, end).trimRight());
       start = end;
       best = null;
     }
     if (cut > start) best = cut;
   }
-  final rest = paragraph.substring(start).trim();
+  final restRaw = paragraph.substring(start).trimRight();
+  final rest = restRaw.trim();
   if (rest.isEmpty) return pages;
   // A last few words go with the page before, not on a page of their own: at
   // most a quarter page more, or onto a page that scrolls already.
   if (pages.isNotEmpty && rest.length < tavernPageChars ~/ 4) {
-    pages.last = '${pages.last}${paragraph.substring(start).trimRight()}';
+    pages.last = '${pages.last}$restRaw';
   } else {
-    pages.add(rest);
+    pages.add(restRaw);
   }
   return pages.where((p) => p.isNotEmpty).toList();
 }

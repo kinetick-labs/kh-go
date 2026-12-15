@@ -83,7 +83,9 @@ class IncomingShare {
     // A forwarded Chinese sentence may put punctuation right next to its
     // link. Split only the extraction copy; the original chat text stays intact.
     final input = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
-        ? body.replaceAll(RegExp(r'[.!?;,,  () [] "" ""'']'), ' ')
+        ? body
+            .replaceAll(RegExp(r'''[。！？；，、（）【】「」“”‘’()"']'''), ' ')
+            .replaceAll(RegExp(r'[.,;!?]+(?=\s|$)'), ' ')
         : body;
     return ShareLink.find(input);
   }

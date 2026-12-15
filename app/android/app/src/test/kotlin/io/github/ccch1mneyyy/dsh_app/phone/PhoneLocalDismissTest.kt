@@ -487,13 +487,13 @@ class PhoneLocalDismissTest {
             assertNull(step.localActions.single().closed)
             assertTrue(result.screen.orEmpty(), result.screen.orEmpty().contains("Skip"))
             val detailed = typedNote(inputName, ReadBackMatch.SAME)
-            val escapedDetailed = detailed.replace("\"", "\\\"")
             val messages = listOf(result.message.orEmpty(), out.text, Json.write(McpServer.toolResult(out)))
             for (message in messages) {
                 assertFalse(message, message.contains(inputText))
                 assertEquals(message, revocation == "none", message.contains(inputName))
-                assertEquals(message, revocation == "none",
-                    message.contains(detailed) || message.contains(escapedDetailed))
+                var readable = message
+                repeat(3) { readable = readable.replace("\\\"", "\"") }
+                assertEquals(message, revocation == "none", readable.contains(detailed))
                 assertTrue(message, message.contains(PhoneTasks.CANCELLED_MESSAGE))
                 assertTrue("the input acknowledgement remains visible: $message", message.contains("Entered in") || message.contains("输入"))
             }
