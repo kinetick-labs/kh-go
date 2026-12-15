@@ -2681,7 +2681,7 @@ class CompanionMemoryStore {
     }
 
     final body = normalizeMemoryText(word.replaceFirst(RegExp(r'[..!!?? ]+$'), ''));
-    if (body == word || body.isEmpty || RegExp(r'[.;]|\.(?!\p{Nd})', unicode: true).hasMatch(body)) return;
+    if (body == word || body.isEmpty || RegExp(r';|\.(?!\p{Nd})', unicode: true).hasMatch(body)) return;
     // Match both *outside* edges of each candidate. An internal ! in a title
     // belongs to the literal. Line and paragraph breaks delimit clauses even beside whitespace.
     const boundary = r'(?:[,,.;;!!?? \r\n\v\f\u2028\u2029]|\.(?!\p{Nd}))';
