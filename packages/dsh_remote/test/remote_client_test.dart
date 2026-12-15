@@ -206,7 +206,7 @@ void main() {
         sessionId: 'session-1',
         id: id,
         text: 'We just laughed together.',
-        saw: 'The captain’s raincoat',
+        saw: 'Captain’s coat',
         saidAtUtc: 1796126400000,
         source: const ModelSelection(provider: 'phone-provider', model: 'phone-model'),
       );
@@ -216,7 +216,7 @@ void main() {
           'sessionId': 'session-1',
           'id': id,
           'text': 'We just laughed together.',
-          'saw': 'The captain’s raincoat',
+          'saw': 'Captain’s coat',
           'saidAtUtc': 1796126400000,
           'source': {'provider': 'phone-provider', 'model': 'phone-model'},
         },
@@ -245,8 +245,8 @@ void main() {
           'source': {'provider': 'phone-provider', 'model': 'phone-model'}};
         await client.appendCompanionScreenLine(sessionId: 'session-1', id: id, text: 'We just laughed together.',
           saidAtUtc: 1796126400000, source: const ModelSelection(provider: 'phone-provider', model: 'phone-model'),
-          saw: 'The captain’s raincoat');
-        expect(writes, [{...original, 'saw': 'The captain’s raincoat'}, original]);
+          saw: 'Captain’s coat');
+        expect(writes, [{...original, 'saw': 'Captain’s coat'}, original]);
         expect(admitted, [original]);
       });
     }
@@ -258,7 +258,7 @@ void main() {
         host.handlers['session/prompt'] = (args) => {'ok': false, 'error': {'code': code, 'message': code}};
         await expectLater(client.appendCompanionScreenLine(sessionId: 'session-1',
           id: 'screen:session-1:550e8400-e29b-41d4-a716-446655440000', text: 'We just laughed together.', saidAtUtc: 1796126400000,
-          source: const ModelSelection(provider: 'phone-provider', model: 'phone-model'), saw: 'The captain’s raincoat'),
+          source: const ModelSelection(provider: 'phone-provider', model: 'phone-model'), saw: 'Captain’s coat'),
           throwsA(isA<DshRemoteException>().having((error) => error.code, 'code', code)));
         expect(host.calls.where((call) => call.$1 == 'session/prompt'), hasLength(1));
       });

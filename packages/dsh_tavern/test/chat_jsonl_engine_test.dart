@@ -178,11 +178,11 @@ void main() {
     await engine.setHidden(chatId, hidden.nodeId, false);
     _done(await engine.send(chatId, '').toList());
     expect(_bodyText(model.bodies.last), contains('lighthouse_secret'));
-    expect(_bodyText(model.bodies.last), contains('LAST_USER=Lighthouse_secret'));
+    expect(_bodyText(model.bodies.last), contains('LAST_USER=lighthouse_secret'));
     expect(_bodyText(model.bodies.last), contains('WI_VISIBLE'));
     final files = await engine.exportChat(chatId);
     final messages = StChatDocument.decode(files.first.fileName, files.first.bytes).messages;
-    expect(messages.firstWhere((message) => message['mes'] == '灯塔_secret')['is_system'], isFalse);
+    expect(messages.firstWhere((message) => message['mes'] == 'lighthouse_secret')['is_system'], isFalse);
     await engine.close();
     engine = await open();
     expect((await engine.path(chatId)).firstWhere((message) => message.nodeId == hidden.nodeId).hidden, isFalse);
@@ -371,7 +371,7 @@ void main() {
       },
     });
     final unmapped = await engine.importChats(id, [file]);
-    expect(unmapped.notices.join('\n'), contains('book.jsonl:3: world book "Chinese world book" has no local mapping'));
+    expect(unmapped.notices.join('\n'), contains('book.jsonl:3: World book "Chinese world book" has no local mapping'));
     _done(await engine.send(unmapped.chatIds.single, '').toList());
     expect(_bodyText(model.bodies.last), isNot(contains('MAPPED_WORLD_INFO')));
     final mapped = await engine.importChats(id, [file], lorebookIds: {'Chinese world book': 'local-wi'});
@@ -506,13 +506,13 @@ void main() {
     _done(await engine.send(chatId, '').toList());
     expect(_bodyText(model.bodies.last), contains('BEFORE=0'));
     expect(_bodyText(model.bodies.last), contains('WI_N=1'));
-    expect((await engine.path(chatId)).first.text, '1Lighthouse_User');
+    expect((await engine.path(chatId)).first.text, '1lighthouse_User');
     expect(engine.variables(chatId), {'n': 1});
     _done(await engine.send(chatId, '').toList());
     expect(engine.variables(chatId), {'n': 1});
     await engine.close();
     engine = await open();
-    expect((await engine.path(chatId)).first.text, '1Lighthouse_User');
+    expect((await engine.path(chatId)).first.text, '1lighthouse_User');
   });
 
   test('a hidden first message has its ST pre-WI side effect but remains excluded from history', () async {
@@ -626,7 +626,7 @@ void main() {
     final target = (await engine.path(chatId)).single;
     final done = _done(await engine.continueReply(chatId, target.nodeId).toList());
     expect(done.nodeId, target.nodeId);
-    expect(done.text, 'Hello User reply');
+    expect(done.text, 'Hello User Reply');
     expect((await engine.path(chatId)).single.text, done.text);
   });
 

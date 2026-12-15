@@ -248,10 +248,10 @@ void main() {
     );
     read = await store.companionSnapshot();
     now++;
-    await store.saveCompanionMemory(read.storeId, read.revision, item(id2, text: 'middle' * 300, pinned: true));
+    await store.saveCompanionMemory(read.storeId, read.revision, item(id2, text: 'm' * 300, pinned: true));
     read = await store.companionSnapshot();
     now++;
-    await store.saveCompanionMemory(read.storeId, read.revision, item(id3, text: 'new' * 300, pinned: true));
+    await store.saveCompanionMemory(read.storeId, read.revision, item(id3, text: 'n' * 300, pinned: true));
     final saved = await disk(dir).readAsString();
     var context = await store.pinnedCompanionContext();
     expect(context.memories.map((m) => m.id), [id3]);

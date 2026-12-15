@@ -29,13 +29,13 @@ void main() {
   test('native sticky, lookbehind and named groups use actual runtime support', () async {
     final worker = RegexWorker();
     addTearDown(worker.close);
-    expect((await worker.hasMatch('/cat/y', 'Cat tail', dialect: RegexDialect.nativeKeyword)).status, RegexMatchStatus.matched);
+    expect((await worker.hasMatch('/cat/y', 'cat tail', dialect: RegexDialect.nativeKeyword)).status, RegexMatchStatus.matched);
     expect(
       (await worker.hasMatch('/cat/y', 'Front cat', dialect: RegexDialect.nativeKeyword)).status,
       RegexMatchStatus.notMatched,
     );
     expect(
-      (await worker.hasMatch(r'/(?<=before)(?<pet>cat)/u', 'Front cat', dialect: RegexDialect.nativeKeyword)).status,
+      (await worker.hasMatch(r'/(?<=before)(?<pet>cat)/u', 'beforecat', dialect: RegexDialect.nativeKeyword)).status,
       RegexMatchStatus.matched,
     );
     expect(
@@ -106,7 +106,7 @@ void main() {
   test('raw input and pattern boundaries count UTF8 bytes', () async {
     final worker = RegexWorker(limits: const RegexLimits(maxInputBytes: 8));
     addTearDown(worker.close);
-    const exact = 'You😀a';
+    const exact = 'you😀a';
     expect(regexUtf8Length(exact), 8);
     expect((await worker.hasMatch('you', exact, dialect: RegexDialect.v3Keyword)).status, RegexMatchStatus.matched);
     expect((await worker.hasMatch('you', '${exact}b', dialect: RegexDialect.v3Keyword)).code, 'input-limit');

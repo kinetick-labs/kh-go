@@ -168,7 +168,7 @@ Map<String, Object?> _deepSeekCard(DeepSeekSession session) {
       : [
           'The beginning of this conversation has been kept as setup all along:',
           for (final message in spoken.take(2))
-            '${message.isUser ? '用户' : '你'}：${_deepSeekExcerpt(message.text, _deepSeekOpeningChars, suffix: '…')}',
+            '${message.isUser ? 'User' : 'You'}: ${_deepSeekExcerpt(message.text, _deepSeekOpeningChars, suffix: '…')}',
         ].join('\n\n');
   return {
     'spec': 'chara_card_v2',

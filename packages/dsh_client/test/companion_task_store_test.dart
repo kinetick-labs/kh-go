@@ -9,7 +9,7 @@ import 'companion_memory_flow_test.dart' as fixture;
 import 'support/old_memory_schema.dart';
 
 const _eight = CompanionReminderSpec(
-  text: 'Bring ID',
+  text: 'bring my ID',
   localDate: '2026-11-03',
   localTime: '08:00',
   zoneId: 'Asia/Shanghai',
@@ -17,7 +17,7 @@ const _eight = CompanionReminderSpec(
   epochMs: 1793664000000,
 );
 const _eightThirty = CompanionReminderSpec(
-  text: 'Bring ID',
+  text: 'bring my ID',
   localDate: '2026-11-03',
   localTime: '08:30',
   zoneId: 'Asia/Shanghai',
@@ -258,13 +258,13 @@ void main() {
       expect(displayed.every((row) => row['kind'] == 'phone.map_open'), isTrue);
       final before = taskRows();
       final changes = database.select('SELECT total_changes() AS n').single['n'];
-      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'Bring ID'), [original]);
+      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my ID'), [original]);
       expect(store.reminderTargets(sourceSessionId: 'room:original'), [original]);
       expect(database.select('SELECT total_changes() AS n').single['n'], changes);
       expect(taskRows(), before);
       reopen();
       final reopenedChanges = database.select('SELECT total_changes() AS n').single['n'];
-      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'Bring ID'), [original]);
+      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my ID'), [original]);
       expect(store.reminderTargets(sourceSessionId: 'room:original'), [original]);
       expect(database.select('SELECT total_changes() AS n').single['n'], reopenedChanges);
       expect(taskRows(), before);
@@ -282,20 +282,20 @@ void main() {
       expect(displayed.map((row) => row['task_id']), isNot(contains(old)));
       expect(displayed.where((row) => row['kind'] == 'phone.reminder').single['task_id'], recent);
       expect(
-        store.reminderTargets(sourceSessionId: 'room:original', text: 'Bring ID').map((row) => row['task_id']),
+        store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my ID').map((row) => row['task_id']),
         unorderedEquals([old, recent]),
       );
       final before = taskRows();
       reopen();
       expect(
-        store.reminderTargets(sourceSessionId: 'room:original', text: 'Bring ID').map((row) => row['task_id']),
+        store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my ID').map((row) => row['task_id']),
         unorderedEquals([old, recent]),
       );
       expect(taskRows(), before);
       now++;
       say('third');
       final third = create('third')['task_id'] as String;
-      final witnesses = store.reminderTargets(sourceSessionId: 'room:original', text: 'Bring ID');
+      final witnesses = store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my ID');
       expect(witnesses, hasLength(2));
       expect(witnesses.map((row) => row['task_id']).toSet(), hasLength(2));
       expect(witnesses.every((row) => {old, recent, third}.contains(row['task_id'])), isTrue);
@@ -337,7 +337,7 @@ void main() {
         id,
         'rename',
         reminder: const CompanionReminderSpec(
-          text: 'Bring keys',
+          text: 'bring my keys',
           localDate: '2026-11-03',
           localTime: '08:00',
           zoneId: 'Asia/Shanghai',
@@ -346,11 +346,11 @@ void main() {
         ),
       );
       expect(revised['task_rev'], 2);
-      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'Bring keys'), [revised]);
-      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'Bring ID'), isEmpty);
-      expect(store.reminderTargets(sourceSessionId: 'room:other', text: 'Bring ID'), [elsewhere]);
-      expect(store.reminderTargets(sourceSessionId: 'room:other', text: 'Bring keys'), isEmpty);
-      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'Bring keys'), isEmpty);
+      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my keys'), [revised]);
+      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my ID'), isEmpty);
+      expect(store.reminderTargets(sourceSessionId: 'room:other', text: 'bring my ID'), [elsewhere]);
+      expect(store.reminderTargets(sourceSessionId: 'room:other', text: 'bring my keys'), isEmpty);
+      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my keys '), isEmpty);
       expect(store.reminderTargets(sourceSessionId: 'room:original', text: ''), isEmpty);
       expect(store.reminderTargets(sourceSessionId: 'room:original', text: "' OR 1=1 --"), isEmpty);
       expect(store.reminderTargets(sourceSessionId: 'room:original '), isEmpty);
@@ -397,7 +397,7 @@ void main() {
       expect(current['state'], 'done');
       expect(current['epoch_ms'] as int, lessThan(now));
       expect(current['notification_claim_id'], 'notification-one');
-      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'Bring ID'), [current]);
+      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my ID'), [current]);
       reopen();
       expect(store.reminderTargets(sourceSessionId: 'room:original'), [current]);
       expect(store.taskReceipts(id), facts);
@@ -419,7 +419,7 @@ void main() {
       database.execute("UPDATE companion_task_revisions SET state='unknown' WHERE task_id=? AND task_rev=1", [id]);
       final pending = store.task(id)!;
       expect(
-        store.reminderTargets(sourceSessionId: 'room:original', text: 'Bring ID'),
+        store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my ID'),
         unorderedEquals([original, pending]),
       );
     });
@@ -450,7 +450,7 @@ void main() {
     final waiting = create(
       'source',
       reminder: const CompanionReminderSpec(
-        text: 'Bring ID',
+        text: 'bring my ID',
         localDate: '2026-11-03',
         zoneId: 'Asia/Shanghai',
         waitReason: 'time_missing',
@@ -476,27 +476,27 @@ void main() {
 
   for (final invalid in <String, CompanionReminderSpec>{
     'nonexistent calendar date': const CompanionReminderSpec(
-      text: 'Bring ID',
+      text: 'bring my ID',
       localDate: '2026-02-30',
       zoneId: 'Asia/Shanghai',
       waitReason: 'time_missing',
     ),
     'invalid clock': const CompanionReminderSpec(
-      text: 'Bring ID',
+      text: 'bring my ID',
       localDate: '2026-11-03',
       localTime: '24:00',
       zoneId: 'Asia/Shanghai',
       waitReason: 'time_gap',
     ),
     'epoch without selected offset': const CompanionReminderSpec(
-      text: 'Bring ID',
+      text: 'bring my ID',
       localDate: '2026-11-03',
       localTime: '08:00',
       zoneId: 'Asia/Shanghai',
       epochMs: 1793664000000,
     ),
     'inconsistent epoch and explicit offset': const CompanionReminderSpec(
-      text: 'Bring ID',
+      text: 'bring my ID',
       localDate: '2026-11-03',
       localTime: '08:00',
       zoneId: 'Asia/Shanghai',
@@ -504,7 +504,7 @@ void main() {
       epochMs: 1793665800000,
     ),
     'no actual missing field': const CompanionReminderSpec(
-      text: 'Bring ID',
+      text: 'bring my ID',
       localDate: '2026-11-03',
       localTime: '08:00',
       zoneId: 'Asia/Shanghai',
@@ -528,13 +528,13 @@ void main() {
       final id = create('source')['task_id'] as String;
       receipt(id);
       database.execute("UPDATE companion_task_revisions SET state='unknown' WHERE task_id=? AND task_rev=1", [id]);
-      say('amend', text: '改到 ${unresolved.date} ${unresolved.time}。');
+      say('amend', text: 'Change it to ${unresolved.date} ${unresolved.time}.');
       // The native resolver owns this classification; this checks storage only.
       final task = amend(
         id,
         'amend',
         reminder: CompanionReminderSpec(
-          text: 'Bring ID',
+          text: 'bring my ID',
           localDate: unresolved.date,
           localTime: unresolved.time,
           zoneId: 'America/Los_Angeles',
@@ -568,7 +568,7 @@ void main() {
       store.editMessage(id: 'stale', expectedSourceRev: 1, text: 'Change it to eight thirty, bring ID.');
       expect(() => operation == 'amend' ? amend(id, 'stale') : cancel(id, 'stale'), error('companion/conflict'));
       expect(store.task(id), accepted);
-      say('original', text: operation == 'amend' ? '改到八点半。' : '取消提醒。');
+      say('original', text: operation == 'amend' ? 'Change it to eight thirty.' : 'Cancel the reminder.');
       final revised = operation == 'amend' ? amend(id, 'original') : cancel(id, 'original');
       expect(revised['source_session_id'], 'room:original');
       expect(revised['room_mode'], 'full');

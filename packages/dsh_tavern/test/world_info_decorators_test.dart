@@ -17,7 +17,7 @@ void main() {
       '@@@missing_three\r\n@@@missing_four\r\n@@@activate\r\n\r\n text🐳 \r\n',
       text: 'absent',
     );
-    expect(result.beforeText, ' Text🐳 \r\n');
+    expect(result.beforeText, ' text🐳 \r\n');
     expect(result.activated.single.reason, 'decorator-activate');
   });
 

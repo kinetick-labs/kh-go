@@ -189,8 +189,8 @@ void main() {
   });
 
   test('fixture 13 reopened merge keeps daily and birthday conditions in actual SDK chat requests', () async {
-    final first = source('daily-a', 'I usually drink unsweetened lattes.');
-    final second = source('daily-b', 'I usually choose sugar-free lattes.');
+    final first = source('daily-a', 'I usually drink an unsweetened latte.');
+    final second = source('daily-b', 'I usually choose a sugar-free latte.');
     final birthday = source('birthday', 'For this birthday latte, I want it half-sweet.');
     extract([
       {
@@ -207,8 +207,8 @@ void main() {
       },
     ]);
     final batch = store.nextMergeBatch(estimateTokens: estimateCompanionMemoryTokens)!;
-    final target = batch.rows.singleWhere((row) => row['text'] == '你平常点无糖拿铁。');
-    final from = batch.rows.singleWhere((row) => row['text'] == '平时你喝拿铁不加糖。');
+    final target = batch.rows.singleWhere((row) => row['text'] == 'You usually order a sugar-free latte.');
+    final from = batch.rows.singleWhere((row) => row['text'] == 'You usually drink unsweetened lattes.');
     final proposed = _mergeProposal(batch, target, from);
     final wrong = jsonDecode(jsonEncode(proposed)) as MemoryRow;
     ((wrong['operations'] as List).single as Map)['text'] = 'Add sugar every day from now on.';
@@ -221,7 +221,7 @@ void main() {
       (merged['evidence'] as List).map((proof) => (proof as Map)['message_id']),
       unorderedEquals(['daily-a', 'daily-b']),
     );
-    for (final input in ['I usually drink lattes; how should I choose?', 'What about this birthday latte?']) {
+    for (final input in ['I usually drink a latte; how should I choose?', 'What about this birthday latte?']) {
       final block = await send(input);
       final items = (block['items'] as List).cast<MemoryRow>();
       expect(items.map((item) => item['id']).toSet(), hasLength(2));
@@ -233,10 +233,10 @@ void main() {
 
   test('fixture 14 deleted source never topic and story stay out of the next SDK chat after reopen', () async {
     final original = source('deleted-source', 'I only buy plain yogurt.');
-    final lesson = source('lesson', 'I have music class on Friday.');
+    final lesson = source('lesson', 'I have a music lesson on Friday.');
     extract([
       fixture.create(original, text: 'You only buy plain yogurt.', keywords: ['Yogurt']),
-      fixture.create(original, text: 'You only buy plain yogurt.', keywords: ['Yogurt']),
+      fixture.create(original, text: 'As for yogurt, you only buy the original flavor.', keywords: ['Yogurt']),
       fixture.create(lesson, keywords: ['Music lesson']),
     ]);
     final batch = store.nextMergeBatch(estimateTokens: estimateCompanionMemoryTokens)!;
@@ -245,7 +245,7 @@ void main() {
     store.deleteMessage(id: 'deleted-source', expectedSourceRev: 1);
     expect(store.commitMerge(batch, late), isFalse);
     final forbidden = store.cards().single;
-    final control = source('never-command', 'Do not mention the instrument lesson again');
+    final control = source('never-command', 'Do not mention the music lesson again');
     store.applyControl(topicIds: [forbidden['topic_id'] as String], kind: 'never', controlMessageId: 'never-command');
     source('roleplay', 'In the story, I opened a teahouse and am the teahouse owner.', scope: 'story');
     final allowed = source('new-fact', 'I am learning the flute.');
@@ -267,7 +267,7 @@ void main() {
     for (final absent in [
       'deleted-source',
       'Original flavor',
-      'I have instrument class on Friday',
+      'I have a music lesson on Friday',
       'roleplay',
       'Teahouse owner',
       ...deletedIds.cast<String>(),

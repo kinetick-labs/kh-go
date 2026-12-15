@@ -80,7 +80,7 @@ void main() {
       final plugin = index.plugins.single;
       expect(plugin.name, 'novel-writer');
       expect(plugin.displayTitle(), 'novel-writer');
-      expect(plugin.displayDescription(), startsWith('小说创作模式'));
+      expect(plugin.displayDescription(), startsWith('Novel writing mode'));
       expect(plugin.icon, 'https://avatars.githubusercontent.com/sailoumili?s=96');
       expect(plugin.author, 'sailoumili');
       expect(plugin.repositoryUrl, 'https://github.com/sailoumili/novel-writer');

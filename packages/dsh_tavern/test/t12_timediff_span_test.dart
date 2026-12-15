@@ -13,10 +13,10 @@ void main() {
     // Fixed ST 7e8663cd + Moment 2.30.1: four pairs, en/zh-cn, both original
     // entry points. All operands are valid ISO dates with zero host fallback.
     const sourceCases = [
-      ('+200000-01-01T00:00:00Z', '-200000-01-01T00:00:00Z', 'in 400000 years', '400000 years later'),
-      ('-200000-01-01T00:00:00Z', '+200000-01-01T00:00:00Z', '400000 years ago', '400000 years ago'),
-      ('+146138-01-01T00:00:00Z', '-146138-01-01T00:00:00Z', 'in 292276 years', '292276 years later'),
-      ('+146139-01-01T00:00:00Z', '-146139-01-01T00:00:00Z', 'in 292278 years', '292278 years later'),
+      ('+200000-01-01T00:00:00Z', '-200000-01-01T00:00:00Z', 'in 400000 years', '400000 年后'),
+      ('-200000-01-01T00:00:00Z', '+200000-01-01T00:00:00Z', '400000 years ago', '400000 年前'),
+      ('+146138-01-01T00:00:00Z', '-146138-01-01T00:00:00Z', 'in 292276 years', '292276 年后'),
+      ('+146139-01-01T00:00:00Z', '-146139-01-01T00:00:00Z', 'in 292278 years', '292278 年后'),
     ];
     // These protect the existing public MacroContext extension. Their literal
     // expectations come from the old product, not another ST/Node experiment.

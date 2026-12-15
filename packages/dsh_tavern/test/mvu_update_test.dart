@@ -563,7 +563,7 @@ _.add(a.b, 2); //json_patch
 _.set('score', -100, '6');
 _.add('score', 0.25);
 _.set('nullable', null);
-_.set('text', 'comma, and); stay text');
+_.set('text', 'comma, and ); stay text');
 _.set('group.item[0]', 7);
 _.add('day', 86400000);
 _.add('invalidDay', 86400000);
@@ -769,7 +769,7 @@ _.insert('absent', 'x', 1);''';
       'label': 'snow"\n\\',
     };
     Object? tree = leaf;
-    var expected = r'{"2":[0,1e-7,100000000000000000000,1e+21],"10":[],"01":{},"label":"Snow\"\n\\"}';
+    var expected = r'{"2":[0,1e-7,100000000000000000000,1e+21],"10":[],"01":{},"label":"snow\"\n\\"}';
     for (var level = 0; level < 120; level++) {
       if (level.isEven) {
         tree = <Object?>[tree];

@@ -65,7 +65,7 @@ void main() {
   setUp(() {
     // Literal B1 card/quote pairs from 09s. Storage-only fields are synthetic.
     first = _row('m11', 2, 'You only buy plain yogurt.', 's11', 'I only buy plain yogurt.');
-    second = _row('m12', 4, 'You only buy plain yogurt.', 's12', 'When I buy yogurt, I still only choose plain.', day: 16);
+    second = _row('m12', 4, 'As for yogurt, you only buy the original flavor.', 's12', 'When I buy yogurt, I still only choose plain.', day: 16);
     batch = MemoryMergeBatch(id: 'b1', controlRevision: 9, memoryRevision: 12, rows: [first, second]);
   });
 
@@ -229,10 +229,10 @@ void main() {
   });
 
   test('complete connected groups include every old card when one card joins two literal edges', () {
-    final a = _row('a', 3, 'Your piano lesson is on Friday.', 'a-source', 'Instrument class is on Friday.')
+    final a = _row('a', 3, 'Your piano lesson is on Friday.', 'a-source', 'Music lesson is on Friday.')
       ..['keywords'] = ['Music Lesson', 'Friday']
       ..['maintenance_row_rev'] = 3;
-    final b = _row('b', 2, 'You go to piano lessons every week.', 'b-source', 'I have music class every week.')
+    final b = _row('b', 2, 'You go to piano lessons every week.', 'b-source', 'I have a music lesson every week.')
       ..['keywords'] = ['Music Lesson']
       ..['maintenance_row_rev'] = 2;
     final c = _row('c', 1, 'You have class on Friday.', 'c-source', 'There is class on Friday.')

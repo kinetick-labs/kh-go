@@ -403,8 +403,8 @@ void main() {
     // What schemastery 3.18.5 `.description('…').i18n({…})` serializes:
     // mergeDesc keeps the plain description under '' beside each locale.
     test('plain text written in the UI language beats English', () {
-      final retries = LocalizedText.fromJson({'': 'Maximum retry count', 'en': 'Maximum retries'})!;
-      expect(retries.resolve('zh'), 'Maximum retry count');
+      final retries = LocalizedText.fromJson({'': '最大重试次数', 'en': 'Maximum retries'})!;
+      expect(retries.resolve('zh'), '最大重试次数');
       expect(retries.resolve('en'), 'Maximum retries');
       final endpoint = LocalizedText.fromJson({'': 'Upstream endpoint', 'zh-CN': 'Upstream address', 'en': 'Upstream'})!;
       expect(endpoint.resolve('zh'), 'Upstream address');

@@ -209,16 +209,16 @@ void main() {
       final failure = active.events.values.whereType<TavernTurnFailed>().single;
       expect(failure.kind, TavernFailure.cancelled);
       expect(active.events.values.whereType<TavernTurnDone>(), isEmpty);
-      _expectChannels(failure.partial!, '$body\uFEFFtail', '$reasoning\uFEFFthought tail');
+      _expectChannels(failure.partial!, '$body\uFEFFtail', '$reasoning\uFEFFThought tail');
       expect(timers.single.isActive, isFalse);
       final terminal = _storedBytes(h, live.nodeId);
       expect(terminal['text_bytes'], utf8.encode('$body\uFEFFtail'));
-      expect(terminal['reasoning_bytes'], utf8.encode('$reasoning\uFEFFthought tail'));
+      expect(terminal['reasoning_bytes'], utf8.encode('$reasoning\uFEFFThought tail'));
       expect(terminal['stream_text_bytes'], isNull);
       expect(terminal['stream_reasoning_bytes'], isNull);
       await h.reopen();
-      _expectChannels((await h.engine.path(h.chatId)).last, '$body\uFEFFtail', '$reasoning\uFEFFthought tail');
-      _expectRow(await _exportedRow(h, h.chatId, live.nodeId), '$body\uFEFFtail', '$reasoning\uFEFFthought tail');
+      _expectChannels((await h.engine.path(h.chatId)).last, '$body\uFEFFtail', '$reasoning\uFEFFThought tail');
+      _expectRow(await _exportedRow(h, h.chatId, live.nodeId), '$body\uFEFFtail', '$reasoning\uFEFFThought tail');
     }),
     timeout: const Timeout(Duration(seconds: 15)),
   );

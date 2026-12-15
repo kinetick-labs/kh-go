@@ -1681,9 +1681,9 @@ class _MacroClock {
     'November',
     'December',
   ];
-  static const _zhMonths = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  static const _zhMonths = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
   static const _days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  static const _zhDays = ['day', 'one', 'two', 'three', 'four', 'five', 'six'];
+  static const _zhDays = ['日', '一', '二', '三', '四', '五', '六'];
   static const _longEn = {
     'LT': 'h:mm A',
     'LTS': 'h:mm:ss A',
@@ -1700,13 +1700,13 @@ class _MacroClock {
     'LT': 'HH:mm',
     'LTS': 'HH:mm:ss',
     'L': 'YYYY/MM/DD',
-    'LL': 'YYYY year M month D day',
-    'LLL': 'YYYY/M/D Ah:mm',
-    'LLLL': 'YYYY year M month D day dddd Ah hour mm minute',
+    'LL': 'YYYY年M月D日',
+    'LLL': 'YYYY年M月D日Ah点mm分',
+    'LLLL': 'YYYY年M月D日ddddAh点mm分',
     'l': 'YYYY/M/D',
-    'll': 'YYYY year M month D day',
-    'lll': 'YYYY/M/D HH:mm',
-    'llll': 'YYYY year M month D day dddd HH:mm',
+    'll': 'YYYY年M月D日',
+    'lll': 'YYYY年M月D日 HH:mm',
+    'llll': 'YYYY年M月D日dddd HH:mm',
   };
   static final _tokens = <String>[
     'YYYYYY',
@@ -1829,9 +1829,9 @@ class _MacroClock {
   String _ordinal(int n, String unit) {
     if (chinese) {
       return switch (unit) {
-        'd' || 'D' || 'DDD' => '$n day',
-        'M' => '$n month',
-        'w' || 'W' => '$n week',
+        'd' || 'D' || 'DDD' => '$n日',
+        'M' => '$n月',
+        'w' || 'W' => '$n周',
         _ => '$n',
       };
     }
@@ -1849,12 +1849,12 @@ class _MacroClock {
   String _meridiem() {
     if (!chinese) return local.hour < 12 ? 'AM' : 'PM';
     final hm = local.hour * 100 + local.minute;
-    if (hm < 600) return 'Early morning';
-    if (hm < 900) return 'Morning';
-    if (hm < 1130) return 'AM';
-    if (hm < 1230) return 'Noon';
-    if (hm < 1800) return 'Afternoon';
-    return 'Evening';
+    if (hm < 600) return '凌晨';
+    if (hm < 900) return '早上';
+    if (hm < 1130) return '上午';
+    if (hm < 1230) return '中午';
+    if (hm < 1800) return '下午';
+    return '晚上';
   }
 
   String _token(String token) {
@@ -1900,7 +1900,7 @@ class _MacroClock {
       case 'MM':
         return _pad(local.month);
       case 'MMM':
-        return chinese ? '${local.month} month' : _months[local.month - 1].substring(0, 3);
+        return chinese ? '${local.month}月' : _months[local.month - 1].substring(0, 3);
       case 'MMMM':
         return (chinese ? _zhMonths : _months)[local.month - 1];
       case 'D':
@@ -1914,7 +1914,7 @@ class _MacroClock {
       case 'DDDD':
         return dayOfYear == null ? '-NaN' : _pad(dayOfYear, 3);
       case 'DDDo':
-        return dayOfYear == null ? (chinese ? 'NaN day' : 'NaNth') : _ordinal(dayOfYear, 'DDD');
+        return dayOfYear == null ? (chinese ? 'NaN日' : 'NaNth') : _ordinal(dayOfYear, 'DDD');
       case 'd':
         return '$day';
       case 'do':
@@ -1922,9 +1922,9 @@ class _MacroClock {
       case 'dd':
         return chinese ? _zhDays[day] : _days[day].substring(0, 2);
       case 'ddd':
-        return chinese ? 'Week${_zhDays[day]}' : _days[day].substring(0, 3);
+        return chinese ? '周${_zhDays[day]}' : _days[day].substring(0, 3);
       case 'dddd':
-        return chinese ? 'Weekday ${_zhDays[day]}' : _days[day];
+        return chinese ? '星期${_zhDays[day]}' : _days[day];
       case 'e':
         return '${(day + (chinese ? 6 : 0)) % 7}';
       case 'E':
@@ -2101,18 +2101,18 @@ class _MacroClock {
         : ('yy', years);
     final forms = chinese
         ? const {
-            's': 'A few seconds',
-            'ss': '%d seconds',
-            'm': '1 minute',
-            'mm': '%d minutes',
-            'h': '1 hour',
-            'hh': '%d hours',
-            'd': '1 day',
-            'dd': '%d days',
-            'M': '1 month',
-            'MM': '%d months',
-            'y': '1 year',
-            'yy': '%d years',
+            's': '几秒',
+            'ss': '%d 秒',
+            'm': '1 分钟',
+            'mm': '%d 分钟',
+            'h': '1 小时',
+            'hh': '%d 小时',
+            'd': '1 天',
+            'dd': '%d 天',
+            'M': '1 个月',
+            'MM': '%d 个月',
+            'y': '1 年',
+            'yy': '%d 年',
           }
         : const {
             's': 'a few seconds',

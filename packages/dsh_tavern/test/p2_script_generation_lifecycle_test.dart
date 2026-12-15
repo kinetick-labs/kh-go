@@ -42,23 +42,23 @@ void main() {
         'choices': [
           {
             'index': 0,
-            'delta': {'content': 'you'},
+            'delta': {'content': 'yöu'},
             'finish_reason': null,
           },
         ],
       };
       final encoded = utf8.encode('data: ${jsonEncode(payload)}\n\n');
-      generationSse(response, payload, splitAt: encoded.indexOf(0xe4) + 1);
-      await first.until((event) => event.kind == TavernScriptGenerationEventKind.textDelta && event.text == '你');
+      generationSse(response, payload, splitAt: encoded.indexOf(0xc3) + 1);
+      await first.until((event) => event.kind == TavernScriptGenerationEventKind.textDelta && event.text == 'yöu');
       final second = ScriptEvents(generation.events);
       final resumed = await second.until((event) => event.isSnapshot);
       expect(resumed.kind, TavernScriptGenerationEventKind.snapshot);
-      expect(resumed.text, 'you');
+      expect(resumed.text, 'yöu');
       expect(resumed.reasoning, 'think');
       expect(resumed.seq, resumed.lastSeq);
       await first.detach();
       response.delta('good');
-      await second.until((event) => event.kind == TavernScriptGenerationEventKind.textDelta && event.text == '你好');
+      await second.until((event) => event.kind == TavernScriptGenerationEventKind.textDelta && event.text == 'yöugood');
       generationSse(response, {
         'choices': <Object?>[],
         'usage': {'prompt_tokens': 3, 'completion_tokens': 2, 'total_tokens': 5},
@@ -66,7 +66,7 @@ void main() {
       response.finish();
       final result = await generation.result;
       await second.done.future;
-      expect(result.text, 'Hello');
+      expect(result.text, 'yöugood');
       expect(result.reasoning, 'think');
       expect(result.usage!.promptTokens, 3);
       expect(result.usage!.completionTokens, 2);
@@ -87,7 +87,7 @@ void main() {
       expect(late.single.isSnapshot, isTrue);
       expect(late.single.seq, terminal.seq);
       expect(late.single.lastSeq, terminal.seq);
-      expect(late.single.text, 'Hello');
+      expect(late.single.text, 'yöugood');
       expect(late.single.reasoning, 'think');
       expect(first.values.where((event) => event.kind == TavernScriptGenerationEventKind.finished), isEmpty);
       expect(host.deliveries.where((event) => event.name == 'GENERATION_STARTED'), hasLength(1));

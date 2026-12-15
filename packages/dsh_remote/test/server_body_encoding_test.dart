@@ -62,7 +62,7 @@ void main() {
     );
   });
   test('valid UTF8 split writes retain Unicode and BOM response acceptance', () async {
-    final fixture = await _server(200, [0xef, 0xbb, 0xbf, ...utf8.encode('{"account":"user😀"}')]);
+    final fixture = await _server(200, [0xef, 0xbb, 0xbf, ...utf8.encode('{"account":"User😀"}')]);
     final api = RemoteServerApi(fixture.url);
     addTearDown(() async {
       api.close();

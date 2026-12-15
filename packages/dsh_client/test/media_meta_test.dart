@@ -56,7 +56,7 @@ void main() {
     expect(meta.request.seconds, 5);
     expect(meta.request.refs, 1);
     expect(meta.prompt, 'Draw an orange cat dozing on the windowsill');
-    expect(meta.promptToCopy, startsWith('午后逆光'));
+    expect(meta.promptToCopy, startsWith('Backlit in the afternoon'));
     expect(meta.cost!.estimate, 0.6);
     expect(meta.cost!.currency, 'CNY');
     expect(meta.provenance!.c2pa, isTrue);

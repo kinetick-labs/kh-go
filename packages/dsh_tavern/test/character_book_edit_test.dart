@@ -90,7 +90,7 @@ void main() {
     expectedEntry['extensions'] = {
       ...(fields['extensions']! as Map<String, Object?>),
       'unknown': {
-        'nested': 'Keep',
+        'nested': 'preserve',
         'added': ['nested', null],
       },
     };

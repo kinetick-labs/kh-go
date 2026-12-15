@@ -554,7 +554,7 @@ void main() {
         'kept': [null, 9],
       },
     };
-    final result = await h.engine.importLorebook(jsonEncode(raw), fileName: '世界.json');
+    final result = await h.engine.importLorebook(jsonEncode(raw), fileName: 'World.json');
     expect(result.book.name, 'World');
     expect(result.book.stWorldName, 'World');
     expect(result.diagnostics.where((issue) => issue.status == TavernRegexCompatibility.incompatible), hasLength(2));

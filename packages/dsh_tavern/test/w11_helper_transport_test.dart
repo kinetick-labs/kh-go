@@ -320,10 +320,10 @@ void main() {
       );
       final result = await generation.result;
       await Future<void>.delayed(Duration.zero);
-      expect(result.reasoning, 'Thinking');
+      expect(result.reasoning, 'thinkconsider');
       expect(result.toHelperValue(), {
         'content': '',
-        'reasoning': 'Thinking',
+        'reasoning': 'thinkconsider',
         'reasoning_signature': 'reasoning-signature',
         'tool_calls': [
           {
@@ -336,12 +336,12 @@ void main() {
       });
       expect(recorder.requests.single.body['reasoning'], containsPair('exclude', false));
       expect(host.deliveries.where((event) => event.name == 'REASONING_TOKEN_RECEIVED_FULLY').last.args, [
-        'Thinking',
+        'thinkconsider',
         'tool-stream',
       ]);
       final names = host.deliveries.map((event) => event.name).toList();
       expect(names.indexOf('GENERATION_BEFORE_END'), lessThan(names.indexOf('GENERATION_ENDED')));
-      expect(host.deliveries.singleWhere((event) => event.name == 'GENERATION_ENDED').args, ['', 'tool-stream', '思考']);
+      expect(host.deliveries.singleWhere((event) => event.name == 'GENERATION_ENDED').args, ['', 'tool-stream', 'thinkconsider']);
     },
   );
 

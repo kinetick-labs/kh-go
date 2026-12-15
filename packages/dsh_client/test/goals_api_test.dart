@@ -174,7 +174,7 @@ void main() {
         'ref': {'id': 'goal-2', 'revision': 1},
       });
       final client = await connect();
-      final ref = await client.createGoal('s1', ' fixed build ');
+      final ref = await client.createGoal('s1', ' Fix the build ');
       expect(argsOf('goals/create'), {
         'agentId': 's1',
         'request': {'objective': 'Fix the build'},

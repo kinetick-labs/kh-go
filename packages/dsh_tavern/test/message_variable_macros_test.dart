@@ -28,10 +28,10 @@ void main() {
           '{{get_message_variable::stat_data.count}}|'
           '{{get_message_variable::stat_data.rows.0.value}}|'
           '{{get_message_variable::stat_data.rows[1].value}}|'
-          '{{get_message_variable::stat_data.Chinese.name}}',
+          '{{get_message_variable::stat_data.Chinese.Name}}',
           context,
         ),
-        '  quiet |2|first|null|daily',
+        '  quiet  |2|first|null|Daily',
         reason: entry.key,
       );
       final encoded = entry.value('{{get_message_variable::stat_data}}', context);

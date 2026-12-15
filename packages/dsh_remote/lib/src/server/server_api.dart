@@ -619,7 +619,7 @@ class RemoteServerApi {
     if (!RegExp(r'^/api/v1/device-pairing/sessions/[0-9a-fA-F-]{36}/[a-z/]+$').hasMatch(path)) {
       throw ArgumentError.value(path, 'path');
     }
-    return _request('POST', path, rawJson: rawJson, headers: {'X-KH Go-Pairing-Proof': proof});
+    return _request('POST', path, rawJson: rawJson, headers: {'X-DSH-Pairing-Proof': proof});
   }
 
   void close() {

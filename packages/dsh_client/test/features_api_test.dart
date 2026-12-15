@@ -30,7 +30,7 @@ const _daily = {
 const _legacyAt = {
   'id': 'sch-at',
   'kind': 'at',
-  'prompt': '看一下构建结果\n然后告诉我',
+  'prompt': 'Take a look at the build result\nThen tell me',
   'scheduledAt': '2026-10-20T08:00:00.000Z',
   'sessionId': 'session-2',
   'status': 'inactive',

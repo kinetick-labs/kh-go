@@ -236,9 +236,9 @@ void main() {
 
     test('drops inherited queued prompts and numbers the title', () async {
       childProjections(title: 'Test title', queued: ['q1', 'q2']);
-      final outcome = await client.forkAt('src', 13, sourceTitle: 'The title I changed');
+      final outcome = await client.forkAt('src', 13, sourceTitle: 'The title I edited');
       expect(outcome.sessionId, 'child');
-      expect(outcome.title, 'Title I edited (1)');
+      expect(outcome.title, 'The title I edited (1)');
       expect(outcome.leftQueued, 0);
       expect(outcome.queueStateUnknown, isFalse);
       expect(carrier.endpoints, [
@@ -254,7 +254,7 @@ void main() {
         'itemId': 'q1',
         'action': {'kind': 'remove'},
       });
-      expect(carrier.calls[4].$2, {'sessionId': 'child', 'title': 'Title I edited (1)'});
+      expect(carrier.calls[4].$2, {'sessionId': 'child', 'title': 'The title I edited (1)'});
     });
 
     test('a fork without a title keeps automatic titling', () async {

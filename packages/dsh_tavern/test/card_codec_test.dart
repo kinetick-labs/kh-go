@@ -54,7 +54,7 @@ void main() {
     final summary = card.toCharacter('one');
     expect(summary.regexCount, 1);
     expect(summary.scriptCount, 1);
-    expect(summary.greetings, ['First sentence', 'Second sentence']);
+    expect(summary.greetings, ['First line', 'Second line']);
     expect(summary.hasLorebook, true);
   });
 
@@ -76,8 +76,8 @@ void main() {
 
   test('nickname and language projection do not overwrite raw card fields', () {
     final card = codec.decode(_fixture('card-v3.json'));
-    expect(card.promptName, 'Xiaozhi');
-    expect(card.toCharacter('one', language: 'zh-CN').creatorNotes, 'Chinese description');
+    expect(card.promptName, 'Little Robin');
+    expect(card.toCharacter('one', language: 'zh-CN').creatorNotes, 'Chinese note');
     expect(card.toCharacter('one', language: 'ja').creatorNotes, 'English fallback');
     expect(card.toCharacter('one', language: 'en-US').creatorNotes, 'English note');
     expect(card.data['creator_notes'], 'English fallback');

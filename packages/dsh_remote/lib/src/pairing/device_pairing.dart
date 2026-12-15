@@ -280,7 +280,7 @@ class PairingOffer {
 // ---------------------------------------------------------------------------
 // Proof of key possession
 
-/// `X-KH Go-Pairing-Proof` for one pairing POST, unpadded base64url of
+/// `X-DSH-Pairing-Proof` for one pairing POST, unpadded base64url of
 ///
 /// ```text
 /// HMAC-SHA256(

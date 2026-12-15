@@ -101,7 +101,7 @@ class _PairingServer {
       path: path,
       rawJson: raw,
     );
-    if (request.headers.value('X-KH Go-Pairing-Proof') != expected) {
+    if (request.headers.value('X-DSH-Pairing-Proof') != expected) {
       proofFailures.add(operation);
       return error(401, 'PAIRING_PROOF_INVALID');
     }

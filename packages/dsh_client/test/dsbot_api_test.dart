@@ -503,7 +503,7 @@ void main() {
       'b2': ('cyan', 2402036085),
       '01JB7Q8XYZ': ('green', 1701597717),
       '019a1b2c-3d4e-7f80-9abc-def012345678': ('cyan', 2794792167),
-      'Session': ('blue', 861184368),
+      'Session': ('yellow', 541641879),
       '🐳x': ('cyan', 2621675451),
     };
     for (final MapEntry(key: id, value: (color, hash)) in expected.entries) {

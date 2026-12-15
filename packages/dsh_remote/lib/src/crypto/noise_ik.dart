@@ -552,7 +552,7 @@ class NoiseIkSession {
   }
 }
 
-/// UTF-8 `KH Go-REMOTE\0v=1\0connection=<id>\0host=<id>\0client=<id>`: binds
+/// UTF-8 `DSH-REMOTE\0v=1\0connection=<id>\0host=<id>\0client=<id>`: binds
 /// the handshake to protocol v1, the Server connection and both devices.
 Uint8List createNoisePrologue(String connectionId, String hostDeviceId, String clientDeviceId) {
   for (final (name, value) in [
@@ -566,7 +566,7 @@ Uint8List createNoisePrologue(String connectionId, String hostDeviceId, String c
   }
   return Uint8List.fromList(
     utf8.encode(
-      'KH Go-REMOTE\u0000v=1\u0000connection=$connectionId\u0000host=$hostDeviceId\u0000client=$clientDeviceId',
+      'DSH-REMOTE\u0000v=1\u0000connection=$connectionId\u0000host=$hostDeviceId\u0000client=$clientDeviceId',
     ),
   );
 }

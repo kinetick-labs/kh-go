@@ -303,7 +303,7 @@ class _Harness {
 
   Future<_SavedBook> importA() async {
     final raw = _book('A');
-    final imported = await engine.importLorebook(jsonEncode(raw), fileName: r'exports\source-A.json');
+    final imported = await engine.importLorebook(jsonEncode(raw), fileName: r'exports\Source-A.json');
     final id = imported.book.id;
     await bind(id);
     final file = File('${root.path}/lorebooks/$id.json');

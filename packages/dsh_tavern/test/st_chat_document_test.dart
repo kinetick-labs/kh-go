@@ -118,7 +118,7 @@ void main() {
   test('JSON whitespace is ignored outside objects without trimming field text', () {
     final doc = StChatDocument.decode(
       'spaces.jsonl',
-      _bytes(' \t{ "future key": " head " } \t\n\t{"mes":"  text\\r\\n\\t "}  '),
+      _bytes(' \t{ "future key": " Head " } \t\n\t{"mes":"  Text\\r\\n\\t "}  '),
     );
     expect(doc.header, {'future key': ' Head '});
     expect(doc.messages.single['mes'], '  Text\r\n\t ');

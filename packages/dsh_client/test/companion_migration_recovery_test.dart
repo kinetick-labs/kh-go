@@ -46,8 +46,12 @@ Map<String, Object?> _ack(int revision, int memoryRevision) => {
   'deleted': true,
 };
 
-void _openArchive((String, SendPort) input) {
-  final (path, port) = input;
+void _openArchive((String, SendPort, SendPort) input) async {
+  final (path, port, ready) = input;
+  final go = ReceivePort();
+  ready.send(go.sendPort);
+  await go.first;
+  go.close();
   final db = sqlite3.open(path);
   var entered = false;
   db.trace = SqliteTraceCallback(
@@ -81,6 +85,13 @@ Future<List<String>> _overlap(String file, {bool newerWriter = false, SendPort? 
   // its shared lock when the newer writer promotes its transaction to commit.
   final gate = sqlite3.open(file)..execute('PRAGMA busy_timeout=1000');
   final port = ReceivePort();
+  final ready = ReceivePort();
+  final readyDone = Completer<void>();
+  final goPorts = <SendPort>[];
+  ready.listen((event) {
+    goPorts.add(event as SendPort);
+    if (goPorts.length == 2) readyDone.complete();
+  });
   final started = Completer<void>();
   final finished = Completer<List<String>>();
   final results = <String>[];
@@ -95,7 +106,13 @@ Future<List<String>> _overlap(String file, {bool newerWriter = false, SendPort? 
   });
   try {
     gate.execute('BEGIN IMMEDIATE');
-    await Future.wait([for (var i = 0; i < 2; i++) Isolate.spawn(_openArchive, (file, port.sendPort))]);
+    await Future.wait([
+      for (var i = 0; i < 2; i++) Isolate.spawn(_openArchive, (file, port.sendPort, ready.sendPort)),
+    ]);
+    await readyDone.future.timeout(const Duration(seconds: 5));
+    for (final go in goPorts) {
+      go.send(null);
+    }
     // SQLite reports that both constructors have reached their first write transaction.
     await started.future.timeout(const Duration(seconds: 5));
     if (newerWriter) {
@@ -113,6 +130,7 @@ Future<List<String>> _overlap(String file, {bool newerWriter = false, SendPort? 
     return await finished.future.timeout(const Duration(seconds: 10));
   } finally {
     port.close();
+    ready.close();
     gate.close();
   }
 }
@@ -327,7 +345,7 @@ void main() {
     final receipt = mapping();
     // Independently computed using Python hashlib.sha256 over the documented
     // UTF-8 JSON tuple; this expected value does not call the Dart hash helper.
-    expect(receipt['source_fingerprint'], 'sha256-v1:298541073299e45ff7571324f61cdc0d0ec20b90a8e66c5b452938c13daf9142');
+    expect(receipt['source_fingerprint'], 'sha256-v1:cd8a7d256d0ab6ce4232c432924229097e013a1a1cd243fe885388d9f5567785');
     expect(jsonEncode(receipt), isNot(contains(_originalText)));
     expect(receipt['read_revision'], 2);
     expect(receipt['cleanup_read_revision'], 2);
@@ -489,7 +507,7 @@ void main() {
         () => oldWriter.execute('''
           INSERT INTO memory_migrations(legacy_store_id,legacy_card_id,read_revision,
             local_card_id,result,source_fingerprint,cleanup_read_revision) VALUES(?,?,2,?,'imported',?,2)
-        ''', [_oldStore, _oldCard, 'old-card', 'sha256-v1:298541073299e45ff7571324f61cdc0d0ec20b90a8e66c5b452938c13daf9142']),
+        ''', [_oldStore, _oldCard, 'old-card', 'sha256-v1:cd8a7d256d0ab6ce4232c432924229097e013a1a1cd243fe885388d9f5567785']),
         throwsA(isA<SqliteException>().having((error) => error.resultCode & 255, 'code', SqlError.SQLITE_CONSTRAINT)),
       );
       expect(oldWriter.autocommit, isTrue);

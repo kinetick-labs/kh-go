@@ -347,7 +347,7 @@ void main() {
         PromptHistoryMessage(id: 'a', role: 'assistant', name: 'Whale fish', content: 'reply'),
       ],
     );
-    expect(result.beforePostProcessing.last.message['name'], '___');
+    expect(result.beforePostProcessing.last.message['name'], 'Whale_fish');
     expect(_contents(result), contains('scene\nline'));
     expect(result.excluded.map((item) => item.id), containsAll(['hidden', 'sys']));
   });

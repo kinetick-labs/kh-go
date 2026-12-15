@@ -6,7 +6,13 @@ import { checkView } from '../lib/view-check.js'
 import { evaluateFormula, resolveFormulas } from '../lib/formula.js'
 import { inputPath, inputBindings } from '../lib/controls-check.js'
 import { SchemaSet } from '../lib/json-schema.js'
-import { expected } from '../scripts/gen-controls-parity.mjs'
+function expected() {
+  const cases = JSON.parse(readFileSync(new URL('./parity/controls-inputs.json', import.meta.url), 'utf8'))
+  return `${JSON.stringify(Object.fromEntries(cases.map((c) => {
+    const r = checkView(c.view, { budget: c.budget, data: c.data, lang: 'en' })
+    return [c.name, { fatal: r.fatal, title: r.title, issues: r.issues.map(({ path, message }) => ({ path, message })) }]
+  })), null, 1)}\n`
+}
 
 test('controls parity corpus stays reproducible', () => {
   assert.equal(expected(), readFileSync(new URL('./parity/controls-expected.json', import.meta.url), 'utf8'))

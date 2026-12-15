@@ -10,7 +10,7 @@ void main() {
     accumulator.add(_fragment(9, arguments: '{"name":"'));
     accumulator.add(_fragment(2, arguments: '{"ops":['));
     accumulator.add(
-      ModelToolFragment(index: 9, id: 'call-9', type: 'function', name: 'update_state', arguments: 'Whale🐋"}'),
+      ModelToolFragment(index: 9, id: 'call-9', type: 'function', name: 'update_state', arguments: 'Sea🐋"}'),
     );
     accumulator.add(ModelToolFragment(index: 2, arguments: '1,2]}'));
     final batch = accumulator.finish();

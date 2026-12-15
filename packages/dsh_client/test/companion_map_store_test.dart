@@ -450,7 +450,7 @@ void main() {
   });
 
   test('raw memory forget removes the source but preserves its independent map agreement and receipt', () {
-    final source = say('mixed', text: '我咖啡只喝无糖。把 $_address 在地图打开。');
+    final source = say('mixed', text: 'I only drink sugar-free coffee. Open $_address on the map.');
     final id = create('mixed')['task_id']! as String;
     receipt(id);
     final batch = store.nextBatch(forceTail: true, estimateTokens: fixture.estimate)!;
@@ -463,7 +463,7 @@ void main() {
       ),
       isTrue,
     );
-    const words = 'Forget that I only drink sugar-free coffee, delete the original words too';
+    const words = 'Forget I only drink sugar-free coffee, delete the original words too';
     say('forget', text: words);
     final control = parseMemoryControl(
       words,

@@ -115,12 +115,12 @@ void main() {
 
   for (final (offset, truncatedEmoji) in [(38, '🌊'), (39, ''), (40, '')]) {
     test('imported card text keeps whole surrogate pairs at title offset $offset', () async {
-      final namePrefix = 'Whale' * offset;
-      final bodyPrefix = 'Whale' * (3960 + offset);
-      final body = '$bodyPrefix🌊尾';
+      final namePrefix = 'w' * offset;
+      final bodyPrefix = 'w' * (3960 + offset);
+      final body = '$bodyPrefix🌊tail';
       File(zip).writeAsBytesSync(
         _export({
-          'one': _session('$namePrefix🌊尾', current: 3, [
+          'one': _session('$namePrefix🌊tail', current: 3, [
             _message(1, null, 'USER', [_text('REQUEST', body)]),
             _message(2, 1, 'ASSISTANT', [_text('RESPONSE', body)]),
             _message(3, 2, 'USER', [_text('REQUEST', 'Far' * 65536)]),
@@ -144,7 +144,7 @@ void main() {
       final character = (await reader.character(imported.characterId))!;
       final opening = '$bodyPrefix$truncatedEmoji…';
       expect(character.name, '$namePrefix$truncatedEmoji');
-      expect(character.description, '这段对话最开始的内容，一直作为设定保留：\n\n用户：$opening\n\n你：$opening');
+      expect(character.description, 'The beginning of this conversation has been kept as setup all along:\n\nUser: $opening\n\nYou: $opening');
       expect((await reader.path(imported.chatId)).first.text, body);
     });
   }
@@ -180,7 +180,7 @@ void main() {
     await engine.send(taken.chatId, 'I’m back.').toList();
     final body = model.bodies.single;
     final sent = jsonEncode(body['messages']);
-    expect(sent, allOf(contains('Continue from the last message'), contains('Okay, I am Xiaoman.'), contains('I’m back.')));
+    expect(sent, allOf(contains('continue naturally from the last message'), contains('Okay, I am Xiaoman.'), contains('I’m back.')));
     expect(sent, isNot(contains('Let’s change the subject.')));
     expect(body['max_tokens'], 2000);
   });

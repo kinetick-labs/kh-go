@@ -223,8 +223,8 @@ void main() {
   });
 
   test('fixture 13 merges the two daily preferences while keeping the birthday cup exception', () {
-    final first = source('daily-a', 'I usually drink lattes without sugar.', saidAt: now - 172800000);
-    final second = source('daily-b', 'I usually choose sugar-free lattes.', saidAt: now - 86400000);
+    final first = source('daily-a', 'I usually drink a latte without sugar.', saidAt: now - 172800000);
+    final second = source('daily-b', 'I usually choose a sugar-free latte.', saidAt: now - 86400000);
     final birthday = source('birthday', 'For my birthday, I want this latte with half sugar.');
     extract([
       _create(first, 'You usually order sugar-free lattes.', keywords: ['latte']),
@@ -441,12 +441,12 @@ void main() {
     store.releaseMergeBatch(oldBatch, examined: true);
     reopen();
     expect(store.messages().any((row) => row['id'] == 's11'), isFalse);
-    expect(store.messages().singleWhere((row) => row['id'] == 'roleplay')['text'], '故事里的我开了茶馆。');
+    expect(store.messages().singleWhere((row) => row['id'] == 'roleplay')['text'], 'In the story, I opened a teahouse.');
     final a = source('new-a', 'I love eating sour apples.');
     final b = source('new-b', 'Sour apples are what I love to eat.');
     extract([
-      _create(a, 'You love eating sour apples.', keywords: ['apple']),
-      _create(b, 'Sour apples are what you love to eat.', keywords: ['apple']),
+      _create(a, 'You love eating sour apples.', keywords: ['apples']),
+      _create(b, 'Sour apples are what you love to eat.', keywords: ['apples']),
     ]);
     final body = jsonEncode(consolidationInput(claim()));
     for (final absent in ['s11', 's12', 'yogurt', 'teahouse', 'roleplay']) {
@@ -532,8 +532,8 @@ void main() {
     final appleB = source('apple-b', 'Sour apples are what I love to eat.');
     extract([
       _create(third, 'You still choose plain yogurt.'),
-      _create(appleA, 'You love eating sour apples.', keywords: ['apple']),
-      _create(appleB, 'Sour apples are what you love to eat.', keywords: ['apple']),
+      _create(appleA, 'You love eating sour apples.', keywords: ['apples']),
+      _create(appleB, 'Sour apples are what you love to eat.', keywords: ['apples']),
     ]);
     int twoOnly(String text) => RegExp('"row_rev":').allMatches(text).length * 2500;
     final batch = claim(estimate: twoOnly);
@@ -551,8 +551,8 @@ void main() {
     final a = source('apple-a', 'I love eating sour apples.');
     final b = source('apple-b', 'Sour apples are what I love to eat.');
     extract([
-      _create(a, 'You love eating sour apples.', keywords: ['apple']),
-      _create(b, 'Sour apples are what you love to eat.', keywords: ['apple']),
+      _create(a, 'You love eating sour apples.', keywords: ['apples']),
+      _create(b, 'Sour apples are what you love to eat.', keywords: ['apples']),
     ]);
     int oneGroup(String text) => RegExp('"row_rev":').allMatches(text).length * 2500;
     final first = claim(estimate: oneGroup);
@@ -702,7 +702,7 @@ void main() {
         'followup': {
           'local_date': '2026-11-20',
           'precision': 'day',
-          'wording': 'You can ask me about the instrument repair progress on Friday',
+          'wording': 'you can ask me about the instrument repair progress on Friday',
           'basis': 'explicit_invitation',
         },
       };

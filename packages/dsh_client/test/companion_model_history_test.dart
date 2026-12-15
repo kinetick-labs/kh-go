@@ -76,7 +76,7 @@ void main() {
   });
 
   test('direction-only edits leave room for earlier spoken screen history', () {
-    const marks = [' [AcTiOn:nod] ', '[emoji:happy]\u2060', '[act[emotion:calm]ion:nod]'];
+    const marks = [' [AcTiOn:nod] ', '[emotion:happy]\u2060', '[act[emotion:calm]ion:nod]'];
     final user = say('user::before', role: 'user');
     store.editMessage(id: user['id']! as String, expectedSourceRev: 1, text: marks.first);
     for (var i = 0; i < 16; i++) {
@@ -96,14 +96,14 @@ void main() {
     expect(store.screenLineTextForDelivery('screen::lamp-15', archiveId: store.archiveId), isNull);
     expect(store.messages().singleWhere((row) => row['id'] == 'screen::lamp-15')['text'], marks.first);
     expect(history(limit: 2).first['text'], marks.first);
-    store.editMessage(id: 'screen::lamp-15', expectedSourceRev: 2, text: ' [expression:happy] The light came on again.');
+    store.editMessage(id: 'screen::lamp-15', expectedSourceRev: 2, text: ' [emotion:happy] The light came on again.');
     expect(ids(history()).where((id) => spoken.contains(id) || id == 'screen::lamp-15'),
         [...spoken.skip(1), 'screen::lamp-15']);
   });
 
   for (final reader in ['model history', 'first Host input', 'late delivery']) {
     test('a mixed screen correction sends its displayed words through $reader', () {
-      const raw = '[Action: nod] The lamp by the pier [Emoji: happy].', spoken = 'The light by the pier.';
+      const raw = '[Action: nod] The lamp by the pier[Emotion: happy].', spoken = 'The lamp by the pier.';
       const id = 'screen::lantern', literal = 'It literally says [action:rotate].';
       say('user::first', role: 'user');
       store.editMessage(id: 'user::first', expectedSourceRev: 1, text: literal);

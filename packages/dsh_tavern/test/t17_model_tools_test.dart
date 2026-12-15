@@ -260,7 +260,7 @@ void main() {
       (h) async {
         final events = await h.generate();
         expect(events.whereType<ModelToolFragment>(), isEmpty);
-        expect(events.whereType<ModelText>().map((event) => event.text).join(), 'Old card');
+        expect(events.whereType<ModelText>().map((event) => event.text).join(), 'oldcard');
         expect(events.whereType<ModelFinished>().single.reason, 'stop');
         expect(h.requests.single.containsKey('tools'), isFalse);
         expect(h.requests.single.containsKey('tool_choice'), isFalse);

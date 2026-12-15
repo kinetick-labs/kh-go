@@ -246,9 +246,9 @@ void main() {
       expect(results.last.hidden, isTrue);
       expect(results.last.reportedUsage!.promptTokens, 17);
       expect(results.last.reportedUsage!.cacheHitTokens, 5);
-      for (final query in ['middle', '%', '_', '!', 'path\\x', 'a"b']) {
+      for (final query in ['Chinese', '%', '_', '!', 'path\\x', 'a"b']) {
         final matches = await h.engine.searchChat(h.chatId, query);
-        expect(_ids(matches), query == '中' ? [otherBranch.nodeId, first.nodeId] : [first.nodeId], reason: query);
+        expect(_ids(matches), query == 'Chinese' ? [otherBranch.nodeId, first.nodeId] : [first.nodeId], reason: query);
       }
       expect(await h.engine.searchChat(h.chatId, '" OR ('), isEmpty);
       expect(_ids(await h.engine.searchChat(h.chatId, 'needle', limit: 1)), [otherBranch.nodeId]);

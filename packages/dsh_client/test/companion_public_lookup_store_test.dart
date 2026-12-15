@@ -182,7 +182,7 @@ void main() {
       String executor = 'phone-installation',
       bool full = false,
     }) {
-      say(source, session: room, text: '帮我查今天$place开不开，给我馆方公告。');
+      say(source, session: room, text: 'Help me check whether $place is open today and give me the official museum announcement.');
       return store.createLookupFromMessage(
         messageId: source,
         expectedSourceRev: 1,
@@ -226,7 +226,7 @@ void main() {
       for (var index = 0; index < 99; index++) {
         now++;
         final source = 'later-reminder-$index';
-        say(source, text: '2026-11-22 08:00提醒我处理第$index件事');
+        say(source, text: '2026-11-22 08:00 remind me to handle item $index');
         store.createReminderFromMessage(
           messageId: source,
           expectedSourceRev: 1,
@@ -234,7 +234,7 @@ void main() {
           roomMode: 'light',
           executorId: 'phone-installation',
           reminder: CompanionReminderSpec(
-            text: '处理第$index件事',
+            text: 'handle item $index',
             localDate: '2026-11-22',
             localTime: '08:00',
             zoneId: 'Asia/Shanghai',
@@ -346,7 +346,7 @@ void main() {
         store.lookupTargets(sourceSessionId: 'room-one', placeName: 'Qingqiao Art Museum').map((row) => row['executor_id']),
         unorderedEquals(['phone-installation', 'another-phone']),
       );
-      for (final text in ['Qingqiao Art Museum', '', "' OR 1=1 --"]) {
+      for (final text in ['Qingqiao Art Museum ', '', "' OR 1=1 --"]) {
         expect(store.lookupTargets(sourceSessionId: 'room-one', placeName: text), isEmpty);
       }
       expect(store.lookupTargets(sourceSessionId: 'room-one '), isEmpty);
@@ -793,7 +793,7 @@ void main() {
       roomMode: 'light',
       executorId: 'phone-installation',
       reminder: const CompanionReminderSpec(
-        text: 'bring ID',
+        text: 'bring my ID',
         localDate: '2026-11-21',
         localTime: '08:00',
         zoneId: 'Asia/Shanghai',

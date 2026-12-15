@@ -26,8 +26,8 @@ void main() {
         final prefix =
             '\uFEFF: keepalive$end'
             'data: {"text":$end'
-            'data: "first half🐋"}$end$end';
-        const first = '{"text":\n"First half of the sentence🐋"}';
+            'data: "First half🐋"}$end$end';
+        const first = '{"text":\n"First half🐋"}';
         for (final payload in ['{"finish_reason":"stop"}', '[DONE]']) {
           final pending = 'data: $payload';
           // A complete JSON value (or DONE marker) is still an incomplete

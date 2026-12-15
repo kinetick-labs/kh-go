@@ -455,7 +455,7 @@ void main() {
       now = DateTime.utc(2026, 3, 8, 18).millisecondsSinceEpoch;
       final saved = screenStory([(spring, -300)]);
       // Real planner statistics for many unrelated originals and proof rows.
-      database.execute('''WITH RECURSIVE numbers(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM numbers WHERE n<4000) INSERT INTO memory_messages(id,session_id,first_seq,source_rev,event_seq,role,scope,text,said_at_utc,offset_minutes) SELECT ’other:’||n,’old’,10000+n,1,10000+n,’user’,’real’,’other topics’,10000+n,0 FROM numbers''');
+      database.execute('''WITH RECURSIVE numbers(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM numbers WHERE n<4000) INSERT INTO memory_messages(id,session_id,first_seq,source_rev,event_seq,role,scope,text,said_at_utc,offset_minutes) SELECT 'other:'||n,'old',10000+n,1,10000+n,'user','real','other topics',10000+n,0 FROM numbers''');
       database.execute('''
         INSERT INTO memory_cards(id,row_rev,kind,text,eligible,manual,topic_id,source_at_ms,created_at_ms,updated_at_ms)
         SELECT id,1,'fact',text,1,0,?,said_at_utc,said_at_utc,said_at_utc FROM memory_messages WHERE session_id='old'

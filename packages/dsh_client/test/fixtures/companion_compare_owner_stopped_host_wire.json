@@ -34,7 +34,7 @@
       "sourceRef": "03eb799c-b3be-42a2-bb65-e1b0c5630ff0",
       "displayName": "A-old-draft.md",
       "version": "27:1320999:50:1795176000000000000:1795284852098951689",
-      "size": 50,
+      "size": 74,
       "mediaType": "text/markdown"
     },
     "b": {
@@ -43,7 +43,7 @@
       "sourceRef": "bfc27d63-ec6b-486a-a87f-88d13b6a85c0",
       "displayName": "B-new-draft.txt",
       "version": "27:1321000:50:1795176000000000000:1795284852102951491",
-      "size": 50,
+      "size": 64,
       "mediaType": "text/plain"
     }
   },
@@ -254,7 +254,7 @@
                 "version": "27:1320999:50:1795176000000000000:1795284852098951689",
                 "displayName": "A-old-draft.md",
                 "mediaType": "text/markdown",
-                "size": 50,
+                "size": 74,
                 "readComplete": true,
                 "verifiedAtPublish": true,
                 "reason": null
@@ -265,7 +265,7 @@
                 "version": "27:1321000:50:1795176000000000000:1795284852102951491",
                 "displayName": "B-new-draft.txt",
                 "mediaType": "text/plain",
-                "size": 50,
+                "size": 64,
                 "readComplete": true,
                 "verifiedAtPublish": false,
                 "reason": "task_owner_stopping"
@@ -291,8 +291,8 @@
                 "id": "change:190a43495ec372124fc4e5680be7cd5aaa139bfc898093d80636f444289bd3c3:14-20:14-20",
                 "kind": "replace",
                 "a": {
-                  "from": 14,
-                  "to": 20,
+                  "from": 47,
+                  "to": 74,
                   "lineStart": 5,
                   "lineEnd": 6,
                   "paragraphs": {
@@ -302,8 +302,8 @@
                   "boundary": null,
                   "excerpts": [
                     {
-                      "from": 14,
-                      "to": 20,
+                      "from": 47,
+                      "to": 74,
                       "text": "Closing original sentence.\n",
                       "lineStart": 5,
                       "lineEnd": 6,
@@ -316,8 +316,8 @@
                   ]
                 },
                 "b": {
-                  "from": 14,
-                  "to": 20,
+                  "from": 42,
+                  "to": 64,
                   "lineStart": 5,
                   "lineEnd": 6,
                   "paragraphs": {
@@ -327,8 +327,8 @@
                   "boundary": null,
                   "excerpts": [
                     {
-                      "from": 14,
-                      "to": 20,
+                      "from": 42,
+                      "to": 64,
                       "text": "Closing new sentence.\n",
                       "lineStart": 5,
                       "lineEnd": 6,
@@ -346,7 +346,7 @@
                 "kind": "replace",
                 "a": {
                   "from": 0,
-                  "to": 6,
+                  "to": 27,
                   "lineStart": 1,
                   "lineEnd": 2,
                   "paragraphs": {
@@ -357,7 +357,7 @@
                   "excerpts": [
                     {
                       "from": 0,
-                      "to": 6,
+                      "to": 27,
                       "text": "Opening original sentence.\n",
                       "lineStart": 1,
                       "lineEnd": 2,
@@ -371,7 +371,7 @@
                 },
                 "b": {
                   "from": 0,
-                  "to": 6,
+                  "to": 22,
                   "lineStart": 1,
                   "lineEnd": 2,
                   "paragraphs": {
@@ -382,7 +382,7 @@
                   "excerpts": [
                     {
                       "from": 0,
-                      "to": 6,
+                      "to": 22,
                       "text": "Opening new sentence.\n",
                       "lineStart": 1,
                       "lineEnd": 2,
@@ -629,7 +629,7 @@
                 "version": "27:1320999:50:1795176000000000000:1795284852098951689",
                 "displayName": "A-old-draft.md",
                 "mediaType": "text/markdown",
-                "size": 50,
+                "size": 74,
                 "readComplete": true,
                 "verifiedAtPublish": true,
                 "reason": null
@@ -640,7 +640,7 @@
                 "version": "27:1321000:50:1795176000000000000:1795284852102951491",
                 "displayName": "B-new-draft.txt",
                 "mediaType": "text/plain",
-                "size": 50,
+                "size": 64,
                 "readComplete": true,
                 "verifiedAtPublish": false,
                 "reason": "task_owner_stopping"
@@ -666,8 +666,8 @@
                 "id": "change:190a43495ec372124fc4e5680be7cd5aaa139bfc898093d80636f444289bd3c3:14-20:14-20",
                 "kind": "replace",
                 "a": {
-                  "from": 14,
-                  "to": 20,
+                  "from": 47,
+                  "to": 74,
                   "lineStart": 5,
                   "lineEnd": 6,
                   "paragraphs": {
@@ -677,8 +677,8 @@
                   "boundary": null,
                   "excerpts": [
                     {
-                      "from": 14,
-                      "to": 20,
+                      "from": 47,
+                      "to": 74,
                       "text": "Closing original sentence.\n",
                       "lineStart": 5,
                       "lineEnd": 6,
@@ -691,8 +691,8 @@
                   ]
                 },
                 "b": {
-                  "from": 14,
-                  "to": 20,
+                  "from": 42,
+                  "to": 64,
                   "lineStart": 5,
                   "lineEnd": 6,
                   "paragraphs": {
@@ -702,8 +702,8 @@
                   "boundary": null,
                   "excerpts": [
                     {
-                      "from": 14,
-                      "to": 20,
+                      "from": 42,
+                      "to": 64,
                       "text": "Closing new sentence.\n",
                       "lineStart": 5,
                       "lineEnd": 6,
@@ -721,7 +721,7 @@
                 "kind": "replace",
                 "a": {
                   "from": 0,
-                  "to": 6,
+                  "to": 27,
                   "lineStart": 1,
                   "lineEnd": 2,
                   "paragraphs": {
@@ -732,7 +732,7 @@
                   "excerpts": [
                     {
                       "from": 0,
-                      "to": 6,
+                      "to": 27,
                       "text": "Opening original sentence.\n",
                       "lineStart": 1,
                       "lineEnd": 2,
@@ -746,7 +746,7 @@
                 },
                 "b": {
                   "from": 0,
-                  "to": 6,
+                  "to": 22,
                   "lineStart": 1,
                   "lineEnd": 2,
                   "paragraphs": {
@@ -757,7 +757,7 @@
                   "excerpts": [
                     {
                       "from": 0,
-                      "to": 6,
+                      "to": 22,
                       "text": "Opening new sentence.\n",
                       "lineStart": 1,
                       "lineEnd": 2,
@@ -807,7 +807,7 @@
                 "version": "27:1320999:50:1795176000000000000:1795284852098951689",
                 "displayName": "A-old-draft.md",
                 "mediaType": "text/markdown",
-                "size": 50,
+                "size": 74,
                 "readComplete": true,
                 "verifiedAtPublish": true,
                 "reason": null
@@ -818,7 +818,7 @@
                 "version": "27:1321000:50:1795176000000000000:1795284852102951491",
                 "displayName": "B-new-draft.txt",
                 "mediaType": "text/plain",
-                "size": 50,
+                "size": 64,
                 "readComplete": true,
                 "verifiedAtPublish": true,
                 "reason": null
@@ -839,8 +839,8 @@
                 "id": "change:190a43495ec372124fc4e5680be7cd5aaa139bfc898093d80636f444289bd3c3:14-20:14-20",
                 "kind": "replace",
                 "a": {
-                  "from": 14,
-                  "to": 20,
+                  "from": 47,
+                  "to": 74,
                   "lineStart": 5,
                   "lineEnd": 6,
                   "paragraphs": {
@@ -850,8 +850,8 @@
                   "boundary": null,
                   "excerpts": [
                     {
-                      "from": 14,
-                      "to": 20,
+                      "from": 47,
+                      "to": 74,
                       "text": "Closing original sentence.\n",
                       "lineStart": 5,
                       "lineEnd": 6,
@@ -864,8 +864,8 @@
                   ]
                 },
                 "b": {
-                  "from": 14,
-                  "to": 20,
+                  "from": 42,
+                  "to": 64,
                   "lineStart": 5,
                   "lineEnd": 6,
                   "paragraphs": {
@@ -875,8 +875,8 @@
                   "boundary": null,
                   "excerpts": [
                     {
-                      "from": 14,
-                      "to": 20,
+                      "from": 42,
+                      "to": 64,
                       "text": "Closing new sentence.\n",
                       "lineStart": 5,
                       "lineEnd": 6,
@@ -894,7 +894,7 @@
                 "kind": "replace",
                 "a": {
                   "from": 0,
-                  "to": 6,
+                  "to": 27,
                   "lineStart": 1,
                   "lineEnd": 2,
                   "paragraphs": {
@@ -905,7 +905,7 @@
                   "excerpts": [
                     {
                       "from": 0,
-                      "to": 6,
+                      "to": 27,
                       "text": "Opening original sentence.\n",
                       "lineStart": 1,
                       "lineEnd": 2,
@@ -919,7 +919,7 @@
                 },
                 "b": {
                   "from": 0,
-                  "to": 6,
+                  "to": 22,
                   "lineStart": 1,
                   "lineEnd": 2,
                   "paragraphs": {
@@ -930,7 +930,7 @@
                   "excerpts": [
                     {
                       "from": 0,
-                      "to": 6,
+                      "to": 22,
                       "text": "Opening new sentence.\n",
                       "lineStart": 1,
                       "lineEnd": 2,

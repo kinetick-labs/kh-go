@@ -99,7 +99,7 @@ void main() {
         ],
       },
     });
-    expect((await engine.path(chatId)).single.text, 'Visitor, I am Little Whale.');
+    expect((await engine.path(chatId)).single.text, 'Visitor, I am Xiaojing.');
     transport.reply(
       'Hello🐋',
       reasoning: 'Think',
@@ -118,7 +118,7 @@ void main() {
     expect(done.usage!.cacheHitTokens, 60);
     expect(done.usage!.completionTokens, 8);
     final path = await engine.path(chatId);
-    expect(path.map((m) => m.text), ['Visitor, I am Little Whale.', 'Visitor comes to the lighthouse', 'Hello🐋']);
+    expect(path.map((m) => m.text), ['Visitor, I am Xiaojing.', 'Visitor arrives at the lighthouse', 'Hello🐋']);
     expect(path.last.nodeId, done.nodeId);
     expect(transport.requests.single.uri.path, '/beta/chat/completions');
     expect(_requestText(transport.requests.single.body), contains('There is only one lighthouse on the island.'));
@@ -178,7 +178,7 @@ void main() {
     final (_, chatId) = await chat();
     final greeting = (await engine.path(chatId)).single;
     await engine.edit(chatId, greeting.nodeId, '**Rewrite** <b>Opening</b>');
-    expect((await engine.watchChats().first).single.lastText, 'Rewrite opening');
+    expect((await engine.watchChats().first).single.lastText, 'Rewrite Opening');
     await engine.setHidden(chatId, greeting.nodeId, true);
     transport.reply('Next sentence');
     await engine.send(chatId, '').drain<void>();
@@ -245,8 +245,8 @@ void main() {
     final events = await engine.continueReply(chatId, first.nodeId).toList();
     final continued = _done(events);
     expect(continued.nodeId, first.nodeId);
-    expect(continued.text, 'Tail\n~Continued text');
-    expect(events.whereType<TavernTextDelta>().single.text, '~Continued text');
+    expect(continued.text, 'Tail\n~Continuation');
+    expect(events.whereType<TavernTextDelta>().single.text, '~Continuation');
     final lastRequest = _messages(transport.requests.last.body).last;
     expect(lastRequest['role'], 'assistant');
     expect(lastRequest['prefix'], true);
@@ -580,14 +580,14 @@ void main() {
       await engine.send(chatId, '{{setglobalvar::flag::save}}ask').drain<void>();
       final content = _requestText(transport.requests.single.body);
       expect(content, contains('Reader persona'));
-      expect(content, contains('Before comment\nOriginal author comment\nAfter comment'));
+      expect(content, contains('Before comment\nOriginal author note\nAfter comment'));
       expect(content, contains('Depth entry'));
-      expect(content, contains('Exit = fork'));
+      expect(content, contains('Exit=Fork'));
       expect(engine.inspect(chatId)!.worldInfo.activated.map((hit) => hit.bookId).toSet(), {'custom-book'});
-      expect(engine.globalVariables['flag'], 'Save');
+      expect(engine.globalVariables['flag'], 'save');
       await engine.close();
       engine = await open();
-      expect(engine.globalVariables['flag'], 'Save');
+      expect(engine.globalVariables['flag'], 'save');
       expect(engine.settings()['foreign'], {
         'zero': 0,
         'nested': {'a': 1, 'b': 2},
@@ -870,7 +870,7 @@ void main() {
     await engine.send(chatId, input).drain<void>();
     final path = await engine.path(chatId);
     expect(path[path.length - 2].text, expected);
-    expect(_requestText(transport.requests.single.body), contains('Supporting role: historical text'));
+    expect(_requestText(transport.requests.single.body), contains('Supporting character: History body'));
   });
 
   test('a per-chat preset is complete and does not inherit fields from the previous global preset', () async {
@@ -895,7 +895,7 @@ void main() {
     transport.reply('Answer 3');
     await engine.send(chatId, 'last={{lastUserMessage}}').drain<void>();
     final after = await engine.path(chatId);
-    expect(after[after.length - 2].text, 'last=visible user message');
+    expect(after[after.length - 2].text, 'last=Visible user message');
   });
 
   test(

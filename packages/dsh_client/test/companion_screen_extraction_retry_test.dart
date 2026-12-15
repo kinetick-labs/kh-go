@@ -230,7 +230,7 @@ void main() {
       expect(replayed.targetId, isNull);
       expect(store.cards().single['id'], cardId);
       expect(store.cards().single['pinned'], edit == 'pin');
-      expect(store.cards().single['keywords'], [edit == 'pin' ? '雨衣' : '企鹅']);
+      expect(store.cards().single['keywords'], [edit == 'pin' ? 'raincoat' : 'penguin']);
       // A new creation can coincide with the owner's edited card.
       final distinct = apply(retry, 'new-creation', {...fact, ...after, 'keywords': ['penguin']});
       expect(distinct.changedCardIds, hasLength(1));
@@ -344,7 +344,7 @@ void main() {
       final reply = companionUserMessageId('host', 'raincoat');
       store.submitMessage(
         id: reply, sessionId: store.lightSessionId, role: 'user',
-        text: replay == 'different time anchor' ? '企鹅的雨衣真可爱。' : '我也喜欢那件黄色雨衣。',
+        text: replay == 'different time anchor' ? 'The penguin’s raincoat is really cute.' : 'I also like that yellow raincoat.',
         saidAtUtc: now + 1, offsetMinutes: 480, characterId: character,
       );
       final timed = replay.endsWith('time anchor');
@@ -406,7 +406,7 @@ void main() {
     expect(original.applied, isTrue);
     reopen();
 
-    store.editMessage(id: source, expectedSourceRev: 1, text: '$firstFact 它打开了伞。');
+    store.editMessage(id: source, expectedSourceRev: 1, text: '$firstFact It opened an umbrella.');
     final editedTurn = start(character);
     final edited = remember(editedTurn, 'revised', source, firstFact);
     expect(edited.applied, isTrue, reason: edited.code);

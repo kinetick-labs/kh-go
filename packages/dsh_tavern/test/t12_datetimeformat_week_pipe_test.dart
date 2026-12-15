@@ -13,7 +13,7 @@ void main() {
     const format = 'w|ww|wo|W|WW|Wo|gg|gggg|GG|GGGG';
     const rows = [
       ('en', 'LEFTw|01|1st|W|53|53rd|21|2021|20|2020RIGHT'),
-      ('zh-cn', 'LEFTw|53|53 weeks|W|53|53 weeks|20|2020|20|2020RIGHT'),
+      ('zh-cn', 'LEFTw|53|53 week|W|53|53 week|20|2020|20|2020RIGHT'),
     ];
     for (final (locale, expected) in rows) {
       final context = MacroContext(

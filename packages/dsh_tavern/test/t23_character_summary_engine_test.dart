@@ -196,7 +196,7 @@ void main() {
     expect((await engine.watchCharacters().first).single.name, 'Robin');
     expect(await File('${root.path}/character-index/${imported.id}.json').exists(), true);
     // Detail reads use metadata-only JSON without touching original or media bytes.
-    expect((await engine.character(imported.id))!.name, '知更');
+    expect((await engine.character(imported.id))!.name, 'Robin');
     // Full export still requires the binary media/original files on disk.
     await expectLater(engine.exportCard(imported.id, format: TavernCardFormat.charx), throwsA(isA<FileSystemException>()));
   });

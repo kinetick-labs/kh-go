@@ -12,7 +12,7 @@ void main() {
   test('the imported filename retains native sticky identity independently of display title after reopen', () async {
     final h = await _open();
     final raw = _book('Display-only title');
-    final imported = await h.engine.importLorebook(jsonEncode(raw), fileName: r'C:\exports\原生来源.JSON');
+    final imported = await h.engine.importLorebook(jsonEncode(raw), fileName: r'C:\exports\Native source.JSON');
     final id = imported.book.id;
     expect(id, isNot('Native source'));
     expect(imported.book.name, 'Display-only title');
@@ -58,7 +58,7 @@ void main() {
   test('put keeps imported source identity while publishing only a complete raw revision', () async {
     final h = await _open();
     final raw = _book('Old display name');
-    final id = (await h.engine.importLorebook(jsonEncode(raw), fileName: '/exports/original-file.json')).book.id;
+    final id = (await h.engine.importLorebook(jsonEncode(raw), fileName: '/exports/Original file.json')).book.id;
     await h.engine.bindLorebooks([id]);
     final chat = await h.chatWithSticky(raw, 'Original file');
     await h.expectSticky(chat, raw, 'Original file', id);
