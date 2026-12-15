@@ -689,6 +689,14 @@ jobs:
       # minute, and the JVM tests read none of it.
       - working-directory: app/android
         run: gradle --stacktrace :app:testArm64DebugUnitTest -x :app:compileFlutterBuildArm64Debug
+      - name: Upload Android unit test reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-unit-test-reports
+          path: app/build/reports/tests/testArm64DebugUnitTest/**
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Compare simulated phone wait policies
         run: |
           python3 tooling/phone_compare.py app/build/reports/phone-benchmark/core-baseline.tsv app/build/reports/phone-benchmark/core-runtime.tsv --format tsv --output app/build/reports/phone-benchmark/core-wait-comparison.tsv
