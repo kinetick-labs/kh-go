@@ -1517,3 +1517,21 @@ internal fun capacityStatusForDelivery(status: Map<String, Any?>, configuredLimi
     if (sampled == configuredLimit) return status
     return status + ("background" to (background - "parallelism"))
 }
+
+internal fun phoneNeedsPeriodicTick(
+    hasActiveOwner: Boolean,
+    backgroundHeldSlots: Int,
+    hasParkedDisplays: Boolean,
+    enabled: Boolean,
+    a11yConnected: Boolean,
+    a11yKeeperGranted: Boolean,
+    appVisible: Boolean,
+    hasSinks: Boolean,
+    settingsObserving: Boolean,
+): Boolean {
+    if (hasActiveOwner) return true
+    if (backgroundHeldSlots > 0 || hasParkedDisplays) return true
+    if (enabled && !a11yConnected && a11yKeeperGranted) return true
+    if (enabled && appVisible && hasSinks && settingsObserving) return true
+    return false
+}
