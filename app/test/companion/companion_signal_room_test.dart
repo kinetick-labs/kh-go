@@ -42,7 +42,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_platfor
 import '../../../packages/dsh_client/test/support/companion_signal_host.dart';
 import 'initiative_memory.dart';
 
-const _done = 'This round is complete.';
+const _done = 'This turn completed.';
 
 class _UnavailablePaceRead extends InMemorySharedPreferencesStore {
   _UnavailablePaceRead(bool enabled)
@@ -123,7 +123,7 @@ _PacePreferences _installPacePreferences() {
 Future<void> _pickPace(WidgetTester tester, String label) async {
   await tester.tap(find.byIcon(AppIcons.more));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('How proactive she is'));
+  await tester.tap(find.text('How often she speaks up'));
   await tester.pumpAndSettle();
   await tester.tap(find.text(label));
   await tester.pumpAndSettle();
@@ -167,13 +167,13 @@ class _Source extends DshAlertSource {
       'blank': false,
       'agentAvailable': true,
       'updatedAt': 1794090000000,
-      'projections': {'title': 'Organizing photos'},
+      'projections': {'title': 'Sort photos'},
     }),
   ];
   @override
   Future<TurnOutcome?> lastTurn(String sessionId) async => outcomeFromEvents([
     TurnEndedEvent(seq, DateTime.utc(2026, 11, 7), const {}, turn: 2, reason: TurnEndReason(reason)),
-  ], title: 'Organizing photos');
+  ], title: 'Sort photos');
 }
 
 class _Room {
@@ -328,7 +328,7 @@ class _Room {
         sessionId: 's-photos',
         key: 'turn',
         at: DateTime.now(),
-        title: 'Organizing photos',
+        title: 'Sort photos',
       ),
     );
     await tester.pump();
@@ -396,7 +396,7 @@ void main() {
         await room.wait(const Duration(seconds: 8));
         await tester.tap(find.byIcon(AppIcons.more));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('What she will bring up'));
+        await tester.tap(find.text('What she brings up'));
         await tester.pumpAndSettle();
         Switch row(String title) => tester.widget<Switch>(
           find.descendant(
@@ -404,16 +404,16 @@ void main() {
             matching: find.byType(Switch),
           ),
         );
-        expect(find.textContaining('Do not send to the model'), findsOneWidget);
-        expect(row('Pay attention to other conversations').value, isTrue);
-        expect(row('Mention it briefly').value, isTrue);
+        expect(find.textContaining('never sent to the model'), findsOneWidget);
+        expect(row('Keep track of other conversations').value, isTrue);
+        expect(row('Mention it').value, isTrue);
         expect(row('Say it out loud').value, isFalse);
-        expect(row('Remind you to rest late at night').value, isFalse);
+        expect(row('Late-night reminder to rest').value, isFalse);
 
-        await tester.tap(find.text('Pay attention to other conversations'));
+        await tester.tap(find.text('Keep track of other conversations'));
         await tester.pumpAndSettle();
-        expect(row('Pay attention to other conversations').value, isFalse);
-        expect(row('Mention it briefly').onChanged, isNull);
+        expect(row('Keep track of other conversations').value, isFalse);
+        expect(row('Mention it').onChanged, isNull);
         expect(row('Say it out loud').onChanged, isNull);
         expect(room.container.read(companionSignalConsentProvider)!.state, isFalse);
         await tester.tapAt(const Offset(20, 20));
@@ -432,10 +432,10 @@ void main() {
       Future<void> pick(String choice) async {
         await tester.tap(find.byIcon(AppIcons.more));
         await tester.pumpAndSettle();
-        expect(find.text('How proactive she is'), findsOneWidget);
-        await tester.tap(find.text('How proactive she is'));
+        expect(find.text('How often she speaks up'), findsOneWidget);
+        await tester.tap(find.text('How often she speaks up'));
         await tester.pumpAndSettle();
-        expect(find.text('At most 6 times a day, at least 2 hours apart'), findsOneWidget);
+        expect(find.text('Up to 6 times a day, at least 2 hours apart'), findsOneWidget);
         await tester.tap(find.text(choice));
         await tester.pumpAndSettle();
       }
@@ -446,7 +446,7 @@ void main() {
       await pick('Quiet');
       expect(room.container.read(companionInitiativeEnabledProvider), isFalse);
       expect(room.container.read(companionInitiativePaceProvider), CompanionInitiativePace.often);
-      await pick('Talkative');
+      await pick('Chatty');
       expect(room.container.read(companionInitiativeEnabledProvider), isTrue);
       expect(room.container.read(companionInitiativePaceProvider), CompanionInitiativePace.chatty);
     } finally {
@@ -543,7 +543,7 @@ void main() {
         disk.unavailable = false;
         await tester.tap(find.byIcon(AppIcons.more));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('How proactive she is'));
+        await tester.tap(find.text('How often she speaks up'));
         await tester.pumpAndSettle();
         expect(room.container.read(companionInitiativeEnabledProvider), savedOn);
         expect(room.container.read(companionInitiativePaceProvider), CompanionInitiativePace.chatty);
@@ -569,8 +569,9 @@ void main() {
     await room.open();
     try {
       // A touch first: this visit then has no invitation, which would share the allowance.
+      // Long enough for her pat line to leave the bubble before the signal arrives.
       room.events!.onTouch('head', 'pat');
-      await room.wait(const Duration(seconds: 6));
+      await room.wait(const Duration(seconds: 8));
       room.commands.clear();
       final agent = room.container.read(companionAgentProvider);
       final pageUi = tester.state(find.byType(CompanionPage)) as CompanionAgentRoomUi;
@@ -585,7 +586,7 @@ void main() {
       // Not quiet long enough yet: nothing said; the pill is there at once and
       // does not drop what she is holding.
       expect(find.text(_done), findsNothing);
-      expect(find.text('Go take a look · Sort photos'), findsOneWidget);
+      expect(find.text('Take a look · Sort photos'), findsOneWidget);
       expect(posts, isEmpty);
       expect(room.memory.store.requests(), receiptsBeforeEvent);
       expect(room.commands.where((c) => c.$1 == 'say'), isEmpty);

@@ -270,7 +270,7 @@ void main() {
       await c.read(sessionsProvider.future);
       final recents = c.read(recentShortcutsProvider)!;
       expect(recents.map((r) => r.sessionId), ['n1', 'n2', 'n3']);
-      expect(recents.map((r) => r.title), ['Latest', 'Untitled conversation', 'Third']);
+      expect(recents.map((r) => r.title), ['Latest', 'Untitled chat', 'Third']);
       expect(recents.every((r) => r.host == const HostRef.ssh('box')), isTrue);
     });
 

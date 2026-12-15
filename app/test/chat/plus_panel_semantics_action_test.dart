@@ -28,10 +28,10 @@ void main() {
   setUpAll(loadTestFonts);
 
   for (final (label, source) in <(String, AttachSource?)>[
-    ('Album', AttachSource.gallery),
-    ('Take Photo', AttachSource.camera),
+    ('Photos', AttachSource.gallery),
+    ('Take photo', AttachSource.camera),
     ('File', AttachSource.files),
-    ('Generate', null),
+    ('Create', null),
   ]) {
     testWidgets('$label semantic tap returns its choice and closes the panel', (tester) async {
       final handle = tester.ensureSemantics();
@@ -63,7 +63,7 @@ void main() {
     try {
       PlusChoice? choice;
       await _open(tester, (value) => choice = value);
-      await tester.tap(find.widgetWithText(PlusTile, 'Generate'));
+      await tester.tap(find.widgetWithText(PlusTile, 'Create'));
       await pumpFrames(tester);
       expect(find.byType(PlusTile), findsNothing);
       expect(choice, isA<GenerateChoice>());

@@ -42,13 +42,13 @@ void main() {
 
     test('refuses names, out-of-range values, wrong field counts, padding', () {
       final cases = {
-        '0 9 * * MON': 'Segment 5 (weekday) is formatted incorrectly',
-        '0 9 32 * *': 'Segment 3 (date) is formatted incorrectly',
-        '60 * * * *': 'Segment 1 (minute) is formatted incorrectly',
-        '0 9 * *': '5 paragraphs required; currently 4',
+        '0 9 * * MON': 'Field 5 (Day of week) is invalid',
+        '0 9 32 * *': 'Field 3 (Date) is invalid',
+        '60 * * * *': 'Field 1 (Minutes) is invalid',
+        '0 9 * *': 'Expected 5 fields, got 4',
         ' 0 9 * * *': 'No leading or trailing spaces',
-        '0 9 5-1 * *': 'Segment 3 (date) is formatted incorrectly',
-        '*/0 * * * *': 'Segment 1 (minute) is formatted incorrectly',
+        '0 9 5-1 * *': 'Field 3 (Date) is invalid',
+        '*/0 * * * *': 'Field 1 (Minutes) is invalid',
         '': 'Enter a 5-field Cron expression',
       };
       for (final MapEntry(:key, :value) in cases.entries) {
@@ -64,18 +64,18 @@ void main() {
 
     test('describes with the official zh sentences', () {
       final cases = {
-        '0 9 * * 1-5': 'Monday to Friday 09:00',
+        '0 9 * * 1-5': 'Mon–Fri 09:00',
         '*/15 * * * *': 'Every 15 minutes',
         '* * * * *': 'Every minute',
         '0 * * * *': 'Every hour',
         '0 */2 * * *': 'Every 2 hours',
-        '5 * * * *': 'Every day at minute 5 of every hour',
-        '0 9 1 * *': '09:00 on the 1st of every month',
-        '0 9 1 * 1': 'Every month on the 1st or Monday 09:00',
-        '30 8 * * 1,3': 'Monday, Wednesday 08:30',
+        '5 * * * *': 'Every day At minute 5 of every hour',
+        '0 9 1 * *': 'Monthly on 1 09:00',
+        '0 9 1 * 1': 'Monthly on 1 or Mon 09:00',
+        '30 8 * * 1,3': 'Mon, Wed 08:30',
         '0 9 * 1,7 *': 'Every day (January, July) 09:00',
-        '0 9-17 * * *': 'At minute 0 every day from 09 to 17',
-        '0 9,18 * * *': 'Every day at 09:00 and 18:00',
+        '0 9-17 * * *': 'Every day At minute 0 during hour 09 to 17',
+        '0 9,18 * * *': 'Every day 09:00, 18:00',
       };
       for (final MapEntry(:key, :value) in cases.entries) {
         expect(cronPreview(tryParseCron(key)!), value, reason: key);
@@ -118,7 +118,7 @@ void main() {
       expect(d.kind, RepeatKind.daily);
       expect(d.clock, '07:15:30');
       expect(d.timeZone, 'Europe/Berlin');
-      expect(d.describe(), 'Every day 07:15:30');
+      expect(d.describe(), 'Daily at 07:15:30');
     });
 
     test('weekly Mon–Fri opens as Weekdays; other sets as Weekly', () {
@@ -132,7 +132,7 @@ void main() {
         now: _now,
       );
       expect(workdays.kind, RepeatKind.weekdays);
-      expect(workdays.describe(), 'Every workday 09:00');
+      expect(workdays.describe(), 'Weekdays at 09:00');
       final some = ScheduleDraft.fromTask(
         _task('weekly', {
           'time': '18:30:00.000',
@@ -143,7 +143,7 @@ void main() {
         now: _now,
       );
       expect(some.kind, RepeatKind.weekly);
-      expect(some.describe(), 'Every Monday, Wednesday, and Friday at 18:30');
+      expect(some.describe(), 'Every Mon, Wed, Fri at 18:30');
     });
 
     test('cron opens as the shape it states, else stays Advanced', () {
@@ -173,7 +173,7 @@ void main() {
       );
       expect(d.kind, RepeatKind.once);
       expect((d.date, d.hour, d.minute), (DateTime.utc(2026, 12, 1), 10, 0));
-      expect(d.describe(now: _now), 'Once only · Dec 1, 10:00');
+      expect(d.describe(now: _now), 'Once · Dec 1 10:00');
     });
   });
 
@@ -241,7 +241,7 @@ void main() {
 
     test('short reasons', () {
       expect(base.validate(_now), isNull);
-      expect(base.copyWith(kind: RepeatKind.weekly, weekdays: {}).validate(_now), 'Select at least one day');
+      expect(base.copyWith(kind: RepeatKind.weekly, weekdays: {}).validate(_now), 'Choose at least one day');
       expect(
         base.copyWith(kind: RepeatKind.interval, interval: 30, unit: IntervalUnit.second).validate(_now),
         'At least 1 minute',
@@ -250,8 +250,8 @@ void main() {
         base.copyWith(kind: RepeatKind.once, date: DateTime.utc(2026, 10, 24), hour: 9, minute: 0).validate(_now),
         'Choose a future time',
       );
-      expect(base.copyWith(kind: RepeatKind.cron, expression: '0 0 31 2 *').validate(_now), 'This expression will not run');
-      expect(base.copyWith(kind: RepeatKind.cron, expression: '0 9 * *').validate(_now), '5 paragraphs required; currently 4');
+      expect(base.copyWith(kind: RepeatKind.cron, expression: '0 0 31 2 *').validate(_now), 'This expression never runs');
+      expect(base.copyWith(kind: RepeatKind.cron, expression: '0 9 * *').validate(_now), 'Expected 5 fields, got 4');
       expect(base.copyWith(timeZone: 'Mars/Base').validate(_now), 'Time zone unavailable');
     });
   });
@@ -263,24 +263,24 @@ void main() {
     test('weekdays skip the weekend', () {
       expect(
         fmt(base.withKind(RepeatKind.weekdays).nextRuns(_now)),
-        'Oct 26 Mon 09:00 / Oct 27 Tue 09:00 / Oct 28 Wed 09:00',
+        'Mon, Oct 26 09:00 / Tue, Oct 27 09:00 / Wed, Oct 28 09:00',
       );
     });
 
     test('daily starts tomorrow once today has passed', () {
-      expect(fmt(base.nextRuns(_now)), 'Tomorrow 09:00 / Oct 26 Mon 09:00 / Oct 27 Tue 09:00');
-      expect(fmt(base.copyWith(hour: 18).nextRuns(_now)), 'Today 18:00 / Tomorrow 18:00 / Oct 26 Mon 18:00');
+      expect(fmt(base.nextRuns(_now)), 'Tomorrow 09:00 / Mon, Oct 26 09:00 / Tue, Oct 27 09:00');
+      expect(fmt(base.copyWith(hour: 18).nextRuns(_now)), 'Today 18:00 / Tomorrow 18:00 / Mon, Oct 26 18:00');
     });
 
     test('monthly skips months without the day', () {
       final d = base.copyWith(kind: RepeatKind.monthly, monthDays: {31});
-      expect(fmt(d.nextRuns(_now)), 'Oct 31 Sat 09:00 / Dec 31 Thu 09:00 / Jan 31, 2027 Sun 09:00');
+      expect(fmt(d.nextRuns(_now)), 'Sat, Oct 31 09:00 / Thu, Dec 31 09:00 / Sun, Jan 31, 2027 09:00');
     });
 
     test('other zones resolve through their own rules', () {
       // 09:00 in New York is 21:00 in Shanghai until 1 November, then 22:00.
       final ny = base.copyWith(timeZone: 'America/New_York');
-      expect(fmt(ny.nextRuns(_now, count: 3)), 'Today 21:00 / Tomorrow 21:00 / Oct 26 Mon 21:00');
+      expect(fmt(ny.nextRuns(_now, count: 3)), 'Today 21:00 / Tomorrow 21:00 / Mon, Oct 26 21:00');
       final later = DateTime.utc(2026, 11, 2);
       expect(ny.nextRuns(later, count: 1).single, DateTime.utc(2026, 11, 2, 14));
     });
@@ -298,7 +298,7 @@ void main() {
 
     test('cron in a zone', () {
       final d = base.copyWith(kind: RepeatKind.cron, expression: '30 8 * * 1-5');
-      expect(fmt(d.nextRuns(_now)), 'Oct 26 Mon 08:30 / Oct 27 Tue 08:30 / Oct 28 Wed 08:30');
+      expect(fmt(d.nextRuns(_now)), 'Mon, Oct 26 08:30 / Tue, Oct 27 08:30 / Wed, Oct 28 08:30');
     });
 
     test('one-shot runs once', () {

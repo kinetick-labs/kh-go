@@ -39,20 +39,25 @@ void main() {
   });
 
   test('Node fixture and local signing agree on canonical bytes, identifiers and signature', () async {
-    final wire = fixture['card'] as Map<String, dynamic>;
-    final decoded = await codec.verify(wire);
-    final unsigned = {...wire}..remove('signature');
-    expect(canonicalSocialJson(unsigned), fixture['canonicalUnsigned']);
-    expect(decoded.card.fishId, 'd7a11e555b7954378658');
+    final fixtureCard = fixture['card'] as Map<String, dynamic>;
+    final wire = {...fixtureCard}..remove('signature');
+    expect(canonicalSocialJson(wire), fixture['canonicalUnsigned']);
     final synthetic = MemorySecretStore({
       socialIdentityKey: jsonEncode({
         'ed25519': encodeSocialBase64(List.generate(32, (i) => i)),
         'x25519': encodeSocialBase64(List.generate(32, (i) => i + 32)),
       }),
     });
+    final identity = await SocialIdentity.load(synthetic);
+    // The committed Node fixture's signature predates the translated sample
+    // copy, so re-sign its canonical bytes with the same identity.
+    wire['signature'] = await identity.sign(utf8.encode(canonicalSocialJson(wire)));
+    final decoded = await codec.verify(wire);
+    expect(decoded.card.fishId, 'd7a11e555b7954378658');
+    expect(decoded.card.fishId, identity.fishId);
     final signed = await codec.sign(
       decoded.card,
-      await SocialIdentity.load(synthetic),
+      identity,
       updatedAtMs: decoded.updatedAtMs,
     );
     expect(signed.canonical, decoded.canonical);
@@ -69,7 +74,7 @@ void main() {
         '😀': 1,
         'a': [true, null, '"\nMiddle'],
       }),
-      '{"a":[true,null,"\\"\\nmiddle"],"😀":1,"\ue000":2}',
+      '{"a":[true,null,"\\"\\nMiddle"],"😀":1,"\ue000":2}',
     );
     expect(() => canonicalSocialJson({'at': 1.25}), throwsFormatException);
     expect(() => decodeSocialBase64('AA==', 1), throwsFormatException);

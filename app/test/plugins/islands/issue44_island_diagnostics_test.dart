@@ -113,10 +113,10 @@ void main() {
       );
       fail(mainFrame: false);
       await tester.pump();
-      expect(find.text('The page did not open'), findsNothing);
+      expect(find.text('Couldn’t open the page'), findsNothing);
       fail(mainFrame: true);
       await tester.pumpAndSettle();
-      expect(find.text('The page did not open'), findsOneWidget);
+      expect(find.text('Couldn’t open the page'), findsOneWidget);
       expect(
         messages.any((line) => line.contains('[webview] resource: code=-2 type=hostLookup mainFrame=false')),
         isTrue,

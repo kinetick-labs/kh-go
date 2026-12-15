@@ -41,7 +41,7 @@ void main() {
   testWidgets('a live field takes effect at once: no bar', (tester) async {
     final api = sampleConfigApi();
     await _open(tester, 'speech-to-text-sensevoice', api);
-    await tester.tap(find.text('Detect language'));
+    await tester.tap(find.text('Language'));
     await settle(tester);
     await tester.tap(find.text('ja').last);
     await settle(tester);
@@ -53,24 +53,24 @@ void main() {
   testWidgets('a reload field waits for Save, then reloads with progress', (tester) async {
     final api = sampleConfigApi()..gate = Completer<void>();
     await _open(tester, 'speech-to-text-sensevoice', api);
-    await tester.tap(find.text('Auto punctuation'));
+    await tester.tap(find.text('Add punctuation'));
     await settle(tester);
     expect(find.text('Unsaved'), findsOneWidget);
-    expect(_statusText(tester), '1 change · Reload the plugin after saving');
+    expect(_statusText(tester), '1 change · Saving reloads the plugin');
     expect(api.calls.where((c) => c.$1 == 'apply'), isEmpty);
 
     await tester.tap(find.byKey(_primary));
     await settle(tester);
-    expect(_statusText(tester), 'Saving...');
+    expect(_statusText(tester), 'Saving…');
     expect(tester.widget<FilledButton>(find.byKey(_primary)).onPressed, isNull);
     final first = api.gate!;
     api.gate = Completer<void>();
     first.complete();
     await settle(tester);
-    expect(_statusText(tester), 'Reloading...');
+    expect(_statusText(tester), 'Reloading…');
     api.gate!.complete();
     await settle(tester);
-    expect(_statusText(tester), 'Took effect');
+    expect(_statusText(tester), 'Applied');
     expect(api.entries['speech-to-text-sensevoice']!.user, {'punctuation': false});
     expect(find.text('Unsaved'), findsNothing);
 
@@ -82,17 +82,17 @@ void main() {
   testWidgets('a failed reload the Host undid: retry', (tester) async {
     final api = sampleConfigApi()..failNextReload = 'model missing';
     await _open(tester, 'speech-to-text-sensevoice', api);
-    await tester.tap(find.text('Auto punctuation'));
+    await tester.tap(find.text('Add punctuation'));
     await settle(tester);
     await tester.tap(find.byKey(_primary));
     await settle(tester);
-    expect(_statusText(tester), 'Did not take effect · Original settings restored');
+    expect(_statusText(tester), "Didn't take effect · Previous settings restored");
     expect(find.descendant(of: find.byKey(_primary), matching: find.text('Retry')), findsOneWidget);
     expect(find.descendant(of: find.byKey(_secondary), matching: find.text('Discard')), findsOneWidget);
     expect(find.text('Unsaved'), findsOneWidget, reason: 'the edit is still there');
     await tester.tap(find.byKey(_primary));
     await settle(tester);
-    expect(_statusText(tester), 'Took effect');
+    expect(_statusText(tester), 'Applied');
     expect(api.entries['speech-to-text-sensevoice']!.user, {'punctuation': false});
   });
 
@@ -101,23 +101,23 @@ void main() {
       ..failNextReload = 'crashed'
       ..undoFails = true;
     await _open(tester, 'speech-to-text-sensevoice', api);
-    await tester.tap(find.text('Auto punctuation'));
+    await tester.tap(find.text('Add punctuation'));
     await settle(tester);
     await tester.tap(find.byKey(_primary));
     await settle(tester);
-    expect(_statusText(tester), 'Did not take effect, and the original settings could not be restored');
-    expect(find.text('Plugin not started'), findsOneWidget);
+    expect(_statusText(tester), "Didn't take effect, and the previous settings couldn't be restored");
+    expect(find.text("The plugin didn't start"), findsOneWidget);
     await tester.tap(find.byKey(_secondary));
     await settle(tester);
     expect(api.entries['speech-to-text-sensevoice']!.user, isEmpty);
     expect(api.entries['speech-to-text-sensevoice']!.failed, isFalse);
-    expect(find.text('Plugin not started'), findsNothing);
+    expect(find.text("The plugin didn't start"), findsNothing);
   });
 
   testWidgets('Discard drops held edits and puts the values back', (tester) async {
     final api = sampleConfigApi();
     await _open(tester, 'speech-to-text-sensevoice', api);
-    await tester.tap(find.text('Auto punctuation'));
+    await tester.tap(find.text('Add punctuation'));
     await settle(tester);
     await tester.tap(find.byKey(_secondary));
     await settle(tester);
@@ -151,8 +151,8 @@ void main() {
       ],
     );
     expect(find.text('City'), findsOneWidget);
-    expect(find.text('Unit'), findsOneWidget);
-    final web = find.text('Settings in web version');
+    expect(find.text('Units'), findsOneWidget);
+    final web = find.text('Set up on the web');
     expect(web, findsOneWidget);
     expect(tester.getTopLeft(web).dy, lessThan(tester.getTopLeft(find.text('City')).dy), reason: 'its page comes first');
     await tester.tap(web);
@@ -167,13 +167,13 @@ void main() {
       ..unavailable['clock'] = ('inactive', 'not-active');
     await _open(tester, 'translator', api);
     expect(api.calls, contains(('read', 'translator')));
-    expect(find.text('Translation service'), findsOneWidget);
+    expect(find.text('Service'), findsOneWidget);
 
     await _open(tester, 'nested', api);
-    expect(find.text('Setting this here is not supported yet'), findsOneWidget);
+    expect(find.text("Can't be set here yet"), findsOneWidget);
     expect(api.calls, isNot(contains(('read', 'nested'))), reason: 'not asked for a form it cannot give');
     await _open(tester, 'clock', api);
-    expect(find.text('Plugin is not running'), findsOneWidget);
+    expect(find.text('Plugin isn’t running'), findsOneWidget);
   });
 
   testWidgets('KH Go\'s own entry, listed and configurable on the Host: not drawn, not read', (tester) async {
@@ -185,7 +185,7 @@ void main() {
       ),
     ], lazy: true);
     await _open(tester, 'webserver', api);
-    expect(find.text('Setting this here is not supported yet'), findsOneWidget);
+    expect(find.text("Can't be set here yet"), findsOneWidget);
     expect(find.text('127.0.0.1'), findsNothing);
     expect(api.calls, isNot(contains(('read', 'webserver'))));
   });
@@ -193,48 +193,48 @@ void main() {
   testWidgets('the plugin list can\'t be read: no form, said so, and Retry brings it back (CR-a17797b)', (tester) async {
     final host = FakeSettingsHost()..bundles = configBundles();
     await pumpConfigPage(tester, const PluginConfigPage(ns: 'translator'), sampleConfigApi(), host: host, height: 1400);
-    expect(find.text('Translation service'), findsOneWidget);
+    expect(find.text('Service'), findsOneWidget);
     host.failListBundles = true;
     final c = ProviderScope.containerOf(tester.element(find.byType(PluginConfigPage)));
     await tester.runAsync(() => c.read(installedPluginsProvider.notifier).refresh().catchError((Object _) {}));
     await flush(tester);
-    expect(find.text('Failed to read the plugin manifest. Try again later.'), findsOneWidget);
-    expect(find.text('Translation service'), findsNothing, reason: 'the list on screen is not the Host\'s answer any more');
+    expect(find.text("Couldn't read the plugin list. Try again later."), findsOneWidget);
+    expect(find.text('Service'), findsNothing, reason: 'the list on screen is not the Host\'s answer any more');
     host.failListBundles = false;
     await tester.tap(find.text('Retry'));
     await flush(tester);
-    expect(find.text('Translation service'), findsOneWidget);
+    expect(find.text('Service'), findsOneWidget);
   });
 
   testWidgets('Settings › Engine Parameters offers to read the plugin list again when it failed', (tester) async {
     final host = FakeSettingsHost()..bundles = configBundles();
     await pumpConfigPage(tester, const EngineSettingsHubPage(), sampleConfigApi(), host: host, height: 1400);
-    expect(find.text('Translate'), findsOneWidget);
+    expect(find.text('Translator'), findsOneWidget);
     host.failListBundles = true;
     final c = ProviderScope.containerOf(tester.element(find.byType(EngineSettingsHubPage)));
     await tester.runAsync(() => c.read(installedPluginsProvider.notifier).refresh().catchError((Object _) {}));
     await flush(tester);
-    expect(find.text('Failed to read the plugin manifest. Try again later.'), findsOneWidget);
-    expect(find.text('Translate'), findsNothing);
+    expect(find.text("Couldn't read the plugin list. Try again later."), findsOneWidget);
+    expect(find.text('Translator'), findsNothing);
     host.failListBundles = false;
-    await tester.tap(find.text('Failed to read the plugin manifest. Try again later.'));
+    await tester.tap(find.text("Couldn't read the plugin list. Try again later."));
     await flush(tester);
-    expect(find.text('Translate'), findsOneWidget);
+    expect(find.text('Translator'), findsOneWidget);
   });
 
   testWidgets('a plugin without a web page has no such row', (tester) async {
     await _open(tester, 'translator', sampleConfigApi());
-    expect(find.text('Settings in web version'), findsNothing);
+    expect(find.text('Set up on the web'), findsNothing);
   });
 
   testWidgets('search finds folded fields; nothing found says so', (tester) async {
     await _open(tester, 'speech-to-text-sensevoice', sampleConfigApi());
-    expect(find.text('Recognition timeout'), findsNothing, reason: 'folded under Advanced');
+    expect(find.text('Inference timeout ms'), findsNothing, reason: 'folded under Advanced');
     expect(find.text('Advanced'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'timeout');
     await settle(tester);
-    expect(find.text('Recognition timeout'), findsOneWidget);
-    expect(find.text('Detect language'), findsNothing);
+    expect(find.text('Inference timeout ms'), findsOneWidget);
+    expect(find.text('Language'), findsNothing);
     expect(find.text('Advanced'), findsNothing);
     await tester.enterText(find.byType(TextField), 'zzz');
     await settle(tester);
@@ -250,13 +250,13 @@ void main() {
     final api = sampleConfigApi();
     api.entries['translator']!.user = {'provider': 'google'};
     await _open(tester, 'translator', api);
-    await tester.tap(find.text('Restore all defaults'));
+    await tester.tap(find.text('Reset all to defaults'));
     await settle(tester);
-    expect(find.text('Restore all defaults?'), findsOneWidget);
-    await tester.tap(find.text('Restore'));
+    expect(find.text('Reset all to defaults?'), findsOneWidget);
+    await tester.tap(find.text('Reset'));
     await settle(tester);
     expect(api.entries['translator']!.user, isEmpty);
-    expect(find.text('Restore all defaults'), findsNothing);
+    expect(find.text('Reset all to defaults'), findsNothing);
   });
 
   testWidgets('leaving with held edits asks; Discard drops them', (tester) async {
@@ -277,7 +277,7 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await flush(tester);
-    await tester.tap(find.text('Auto punctuation'));
+    await tester.tap(find.text('Add punctuation'));
     await settle(tester);
     final container = _container(tester);
     await tester.tap(find.byTooltip('Back'));
@@ -330,8 +330,8 @@ void main() {
     testWidgets('Settings › Engine parameters › Plugins lists every plugin with settings', (tester) async {
       final api = sampleConfigApi();
       await pumpConfigPage(tester, const EngineSettingsHubPage(), api, height: 1200);
-      expect(find.text('On-device speech recognition'), findsOneWidget);
-      expect(find.text('Translate'), findsOneWidget);
+      expect(find.text('On-device recognition'), findsOneWidget);
+      expect(find.text('Translator'), findsOneWidget);
       expect(find.text('Weather'), findsOneWidget);
       await tester.tap(find.text('Weather'));
       await flush(tester);

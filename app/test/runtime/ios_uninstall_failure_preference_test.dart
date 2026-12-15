@@ -51,10 +51,10 @@ void main() {
         );
         await frames(tester);
         final container = ProviderScope.containerOf(tester.element(find.byType(EngineScreen)));
-        await tester.scrollUntilVisible(find.text('Uninstall runtime environment'), 500, scrollable: find.byType(Scrollable).first);
-        await tester.ensureVisible(find.text('Uninstall runtime environment'));
+        await tester.scrollUntilVisible(find.text('Uninstall runtime'), 500, scrollable: find.byType(Scrollable).first);
+        await tester.ensureVisible(find.text('Uninstall runtime'));
         await frames(tester);
-        await tester.tap(find.text('Uninstall runtime environment'));
+        await tester.tap(find.text('Uninstall runtime'));
         await frames(tester);
         await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
         await frames(tester);

@@ -67,7 +67,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Community catalog'));
+      await tester.tap(find.text('Community'));
       await tester.pumpAndSettle();
       final c = ProviderScope.containerOf(tester.element(find.byType(PluginsScreen)));
       await tester.tap(
@@ -80,7 +80,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Update to 0.4.0'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.textContaining('The update will uninstall 0.3.0 first, then install 0.4.0'), findsOneWidget);
+      expect(find.textContaining('Uninstalls 0.3.0 before installing 0.4.0'), findsOneWidget);
       if (['other', 'roundtrip', 'no-frame'].contains(mode)) {
         c.read(activeHostProvider.notifier).select(HostRef.ssh('fake-host'));
         c.read(switchConnectionProvider.notifier).set(bh);
@@ -119,15 +119,15 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Update ’Approval Gate’?'), findsNothing);
+      expect(find.text('Update “Approval Gate”?'), findsNothing);
       // A dispatched update on the phone ends in the restart offer; nothing else opens one.
-      expect(find.text('Engine restart required'), ['same', 'refresh'].contains(mode) ? findsOneWidget : findsNothing);
+      expect(find.text('Engine restart needed'), ['same', 'refresh'].contains(mode) ? findsOneWidget : findsNothing);
       expect(
-        find.text('The host changed; not executed'),
+        find.text('Host changed — nothing was done'),
         !['same', 'refresh', 'cancel', 'version-changed', 'removed'].contains(mode) ? findsOneWidget : findsNothing,
       );
       if (!['same', 'refresh', 'cancel', 'version-changed', 'removed'].contains(mode)) {
-        expect(snackBarOnTop(tester, 'The host changed; not executed'), isTrue, reason: 'never left under the plugin sheet');
+        expect(snackBarOnTop(tester, 'Host changed — nothing was done'), isTrue, reason: 'never left under the plugin sheet');
       }
       List<String> writes(FakePluginCarrier carrier) => [
         for (final (endpoint, _) in carrier.calls)

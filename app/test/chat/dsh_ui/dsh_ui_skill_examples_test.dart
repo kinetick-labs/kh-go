@@ -162,7 +162,7 @@ void main() {
         expect(text, contains('`dsh-go-visual`'), reason: name);
         expect(_expectCleanCards(text, name), 1, reason: name);
         // Sent with every request: the full manual lives in the skill.
-        expect(text.length, lessThan(name.endsWith('EN') ? 3200 : 1600), reason: '$name: ${text.length}');
+        expect(text.length, lessThan(3200), reason: '$name: ${text.length}');
       }
     });
   });

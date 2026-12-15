@@ -14,7 +14,7 @@ void main() {
       expect(release.version.name, '1.2.0');
       expect(release.tag, 'v1.2.0');
       expect(release.title, 'KH Go 1.2.0');
-      expect(release.notes, startsWith('## New features\n\n- In-app updates'));
+      expect(release.notes, startsWith('## New Features\n\n- In-app updates: Settings → About → Check for Updates'));
       expect(release.notes, isNot(contains('\r')));
       expect(release.publishedAt, DateTime.utc(2026, 11, 1, 8));
       expect(release.pageUrl.toString(), 'https://github.com/kinetick-labs/kh-go/releases/tag/v1.2.0');

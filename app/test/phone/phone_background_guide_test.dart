@@ -22,9 +22,9 @@ void main() {
     );
     await tester.tap(find.byType(Switch).first);
     await tester.pumpAndSettle();
-    expect(find.text('Before enabling phone control'), findsNothing);
+    expect(find.text('Before turning on Phone control'), findsNothing);
     expect(find.byKey(const Key('phone-background-guide')), findsOneWidget);
-    expect(find.textContaining('Pop up interface in background'), findsOneWidget);
+    expect(find.textContaining('Display pop-up windows in the background'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Open system settings'));
     await tester.pumpAndSettle();
     expect(h.native!.callsOf('openAppDetails'), hasLength(1));
@@ -37,15 +37,15 @@ void main() {
       const PhoneControlScreen(),
       native: FakePhoneNative(status: {...phoneStatus(a11y: true), 'confirmationNotifications': false}),
     );
-    expect(find.text('Please allow pop-up reminders for phone-controlled notifications'), findsOneWidget);
-    final row = find.ancestor(of: find.text('Notification'), matching: find.byType(PhoneStepRow));
+    expect(find.text('Allow pop-up alerts for phone-control notifications'), findsOneWidget);
+    final row = find.ancestor(of: find.text('Notifications'), matching: find.byType(PhoneStepRow));
     expect(find.descendant(of: row, matching: find.byType(DoneMark)), findsNothing);
-    await tester.tap(find.descendant(of: row, matching: find.text('Enable it')));
+    await tester.tap(find.descendant(of: row, matching: find.text('Turn on')));
     await tester.pump();
     expect(h.native!.callsOf('openAppDetails'), hasLength(1));
     h.native!.push({...phoneStatus(a11y: true), 'confirmationNotifications': true});
     await settlePhone(tester);
-    expect(find.text('Notification'), findsNothing);
+    expect(find.text('Notifications'), findsNothing);
   });
 
   testWidgets('the help remains scrollable on a narrow screen with large text', (tester) async {

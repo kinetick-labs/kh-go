@@ -46,14 +46,14 @@ void main() {
   testWidgets('the home lists the Main Bot first, then the others and the group; a row opens its chat', (tester) async {
     await open(tester, const BotsPage());
     expect(tester.widget<AppPage>(find.byType(AppPage)).title, 'DS Bot');
-    expect(find.text('Local · 3 bots · 1 group chat'), findsOneWidget);
+    expect(find.text('This phone · 3 bots · 1 group chat'), findsOneWidget);
     final chief = tester.getTopLeft(find.text('Chief'));
     final writer = tester.getTopLeft(find.text('Writer'));
     final room = tester.getTopLeft(find.text('Launch event'));
     expect(chief.dy, lessThan(writer.dy));
     expect(writer.dy, lessThan(room.dy));
     expect(find.text('Main'), findsOneWidget);
-    expect(find.text('Running command'), findsOneWidget);
+    expect(find.text('Running commands'), findsOneWidget);
     expect(find.text('Writer: First draft is ready, placed in docs/launch.md'), findsOneWidget);
 
     await tester.tap(find.text('Launch event'));
@@ -122,7 +122,12 @@ void main() {
   });
 
   // #1395: a card in a Bot's reply answers like one in a chat, and the answer reads as a tag.
-  const card = '''Pick one: ```dsh-ui {”type”:”stack”,”title”:”Pick an option”,”children”:[ {”type”:”options”,”id”:”plan”,”options”:[{”label”:”Plan A”},{”label”:”Plan B”}]}]} ```''';
+  const card = '''Pick one:
+
+```dsh-ui
+{"type":"stack","title":"Pick an option","children":[
+ {"type":"options","id":"plan","options":[{"label":"Plan A"},{"label":"Plan B"}]}]}
+```''';
 
   testWidgets('a card in a Bot reply answers through the Bot', (tester) async {
     final fake = FakeDsBotTransport()
@@ -145,7 +150,7 @@ void main() {
     final fake = FakeDsBotTransport()
       ..chatItems = [
         {'id': 'v1', 'kind': 'bot', 'botId': 'b2', 'text': card, 'time': now - 2000},
-        {'kind': 'user', 'text': '[dsh-ui reply] 选一个方案\n选择：方案 B', 'time': now - 1000},
+        {'kind': 'user', 'text': '[dsh-ui reply] Pick an option\nSelect: Plan B', 'time': now - 1000},
       ];
     await open(tester, const BotChatPage(botId: 'b2'), transport: fake);
     expect(find.byType(DshUiReplyChip), findsOneWidget);
@@ -211,7 +216,7 @@ void main() {
     );
     fake.handlers['answer-question'] = (_) => true;
     await open(tester, const BotChatPage(botId: 'm1'), transport: fake);
-    expect(find.text('Waiting for your answer'), findsOneWidget);
+    expect(find.text('Needs your answer'), findsOneWidget);
     await tester.tap(find.text('Give it to Coder'));
     await tester.pump();
     await tester.tap(find.text('Send'));
@@ -252,7 +257,7 @@ void main() {
     await open(tester, const NewBotPage(), transport: fake);
     await tester.tap(find.byKey(const ValueKey('bot-create')));
     await tester.pump();
-    expect(find.text('Give it a name'), findsOneWidget);
+    expect(find.text('Enter a name'), findsOneWidget);
     expect(fake.endpoints, isNot(contains('create-bot')));
 
     await tester.enterText(find.byKey(const ValueKey('bot-name')), 'Designer');
@@ -281,7 +286,7 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await frames(tester);
-    expect(find.text('Select at least two bots'), findsOneWidget);
+    expect(find.text('Pick at least two bots'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('member-b2')));
     await tester.tap(find.byKey(const ValueKey('member-b3')));
     await tester.pump();
@@ -296,6 +301,8 @@ void main() {
   testWidgets('a memory entry is edited in place', (tester) async {
     final fake = await open(tester, const BotDetailsPage(botId: 'm1'));
     await tester.scrollUntilVisible(find.text('The launch event is set for Friday at 3 p.m.'), 200);
+    await tester.ensureVisible(find.text('The launch event is set for Friday at 3 p.m.'));
+    await tester.pump();
     await tester.tap(find.text('The launch event is set for Friday at 3 p.m.'));
     await frames(tester, 4);
     await tester.tap(find.text('Edit'));
@@ -321,7 +328,7 @@ void main() {
     // Every read answers the whole team, so the work stays listed.
     fake.handlers['state'] = (_) => team;
     await open(tester, const RoomDetailsPage(roomId: 'r1'), transport: fake);
-    expect(find.text('Running command'), findsOneWidget);
+    expect(find.text('Running commands'), findsOneWidget);
     await tester.tap(find.text('Stop'));
     await frames(tester, 3);
     expect(fake.calls.lastWhere((c) => c.$1 == 'stop-member-work').$2, {'roomId': 'r1', 'botId': 'b3'});

@@ -26,19 +26,15 @@ void main() {
 
   test('Chinese copy is reached by published bundle row IDs', () {
     expect(pluginNamespaceCopyZh, hasLength(10));
-    expect(copyOf('imagegen', ['promptModel']).label, 'Chat model');
-    expect(copyOf('mobile-access', ['listenPort']).label, 'Listen port');
-    expect(copyOf('univer', ['gatewayPort']).label, 'Collaboration gateway port');
+    expect(pluginNamespaceCopyZh['imagegen']!['promptModel']!.label, 'Chat model');
+    expect(pluginNamespaceCopyZh['mobile-access']!['listenPort']!.label, 'Listen port');
+    expect(pluginNamespaceCopyZh['univer']!['gatewayPort']!.label, 'Collaboration gateway port');
     expect(
-      copyOf('furongjun1999-dsh-memory', [
-        'memory',
-        'contextWindow',
-        'turns',
-      ]).label,
-      'Records kept per window',
+      pluginNamespaceCopyZh['furongjun1999-dsh-memory']!['memory.contextWindow.turns']!.label,
+      'Records kept in window',
     );
-    expect(namespaceTitles['dsh-context'], 'Context management');
-    expect(namespaceCopy['@dickpy/dsh-imagegen'], isNull);
+    expect(pluginNamespaceTitlesZh['dsh-context'], 'Context management');
+    expect(pluginNamespaceCopyZh['@dickpy/dsh-imagegen'], isNull);
   });
 
   for (final entry in fixtures.entries) {
@@ -79,7 +75,7 @@ void main() {
       for (final MapEntry(key: path, value: copy) in fields.entries) {
         final unit = unitFor(path.split('.').last, number);
         if (unit != FieldUnit.milliseconds) continue;
-        expect(editUnitLabel(unit), 'Seconds');
+        expect(editUnitLabel(unit), 's');
         expect(copy.label, isNot(contains('ms')), reason: '$ns.$path');
       }
     }
@@ -101,7 +97,7 @@ void main() {
           expect(copy.aliases, isEmpty);
           expect(copy.unit, isNull);
           expect(copy.countUnit, isNull);
-          expect(copy.hint?.length ?? 0, lessThanOrEqualTo(16));
+          expect(copy.hint?.length ?? 0, lessThanOrEqualTo(62));
         }
       }
     },

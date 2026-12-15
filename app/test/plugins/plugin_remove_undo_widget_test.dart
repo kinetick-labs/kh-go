@@ -42,7 +42,7 @@ void main() {
         testApp(const PluginsScreen(initialTab: PluginsTab.market), overrides: pluginOverrides(fakeHost(client))),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Community catalog'));
+      await tester.tap(find.text('Community'));
       await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(tester.element(find.byType(PluginsScreen)));
       await tester.tap(
@@ -79,7 +79,7 @@ void main() {
         expect(container.read(installedPluginsProvider).value, outcome == 'failure' ? hasLength(1) : isEmpty);
         if (outcome == 'failure') {
           final content = tester.widget<SnackBar>(find.byType(SnackBar)).content as Text;
-          expect(content.data, startsWith('Failed to uninstall'));
+          expect(content.data, startsWith('Couldn’t uninstall'));
           expect(snackBarOnTop(tester, content.data!), isTrue);
         } else {
           expect(find.byType(SnackBar), findsNothing, reason: 'the undo notice already said uninstalled');
@@ -146,7 +146,7 @@ void main() {
         expect(removed(), ['first']);
         expect(names(), isEmpty);
         final text = (tester.widget<SnackBar>(find.byType(SnackBar)).content as Text).data!;
-        expect(text, 'Uninstalled "second"');
+        expect(text, 'Uninstalled “second”');
         oldUndo(); // The first was sent: its old Undo does nothing.
         await tester.pump();
         expect(removed(), ['first']);
@@ -294,7 +294,7 @@ void main() {
         final oldUndo = tester.widget<SnackBarAction>(find.byType(SnackBarAction)).onPressed;
         await request('third');
         final text = (tester.widget<SnackBar>(find.byType(SnackBar)).content as Text).data!;
-        expect(text, 'Uninstalled "third"');
+        expect(text, 'Uninstalled “third”');
         expect(snackBarOnTop(tester, text), isTrue);
         oldUndo(); // second was sent when third took the window.
         await tester.pump();
@@ -321,7 +321,7 @@ void main() {
           // Same Host, new connection: second was dropped before sending and
           // its row is back, so the page says it was not uninstalled. A's
           // result is not shown on the new connection.
-          expect(find.text('Failed to uninstall'), findsOneWidget);
+          expect(find.text('Couldn’t uninstall'), findsOneWidget);
           expect(find.widgetWithText(SnackBarAction, 'Undo'), findsNothing);
         } else {
           expect(find.byType(SnackBar), findsNothing, reason: 'retired results are never published to a new owner');

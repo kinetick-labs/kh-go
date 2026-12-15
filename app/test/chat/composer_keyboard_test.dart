@@ -94,7 +94,11 @@ void main() {
   testWidgets('opt-in Enter leaves IME composition alone and supports numpad Enter', (tester) async {
     var sends = 0;
     final (input, _) = await pump(tester, text: 'spell', enterSends: true, send: () => sends++);
-    input.value = const TextEditingValue(text: 'spell', composing: TextRange(start: 0, end: 1));
+    input.value = const TextEditingValue(
+      text: 'spell',
+      selection: TextSelection.collapsed(offset: 5),
+      composing: TextRange(start: 0, end: 1),
+    );
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     expect(sends, 0);
     input.clearComposing();
@@ -170,7 +174,11 @@ void main() {
       ),
       KeyEventResult.ignored,
     );
-    input.value = const TextEditingValue(text: 'spell', composing: TextRange(start: 0, end: 1));
+    input.value = const TextEditingValue(
+      text: 'spell',
+      selection: TextSelection.collapsed(offset: 5),
+      composing: TextRange(start: 0, end: 1),
+    );
     expect(
       focus.onKeyEvent!(
         node,

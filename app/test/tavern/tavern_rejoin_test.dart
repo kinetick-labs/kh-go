@@ -56,7 +56,7 @@ Stream<TavernEvent> _halfWritten() async* {
     message: _reply('She turns the lamp up'),
   );
   await Future<void>.delayed(const Duration(milliseconds: 300));
-  yield const TavernTextDelta('live', 'a little, then sits back down behind the counter.');
+  yield const TavernTextDelta('live', ' a little, then sits back down behind the counter.');
   await Future<void>.delayed(const Duration(milliseconds: 300));
   yield TavernTurnDone(_reply('She turns the lamp up a little, then sits back down behind the counter.'));
 }
@@ -172,6 +172,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
     }
     await tester.pumpAndSettle();
-    expect(find.textContaining('The cellar', findRichText: true), findsOneWidget);
+    expect(find.textContaining('地下室', findRichText: true), findsOneWidget);
   });
 }

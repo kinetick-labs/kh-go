@@ -206,13 +206,13 @@ void main() {
       const reply =
           'See [Report](<out/Q3 report.pdf>) and ![Chart](chart%20v2.png ’Trend’),'
           '[Annual report](https://example.com/a.pdf), [anchor](#top), [line](<src/a.py#L3-L9>),'
-          '[Absolute](/sdcard/Download/KH Go/x.xlsx), [mentioned again](<out/Q3 report.pdf>),'
+          '[Absolute](/sdcard/Download/KH-Go/x.xlsx), [mentioned again](<out/Q3 report.pdf>),'
           '[Phone](/sdcard/Download/KH-Go/y.pdf).';
       expect(linkedPaths(reply, cwd: _ws), [
         '$_ws/out/Q3 report.pdf',
         '$_ws/chart v2.png',
         '$_ws/src/a.py',
-        '/sdcard/Download/KH Go/x.xlsx',
+        '/sdcard/Download/KH-Go/x.xlsx',
         '$phoneOutputDir/y.pdf',
       ]);
     });
@@ -271,7 +271,7 @@ void main() {
       expect(groups.map((g) => g.turn), [1]);
       expect(
         [for (final f in groups.single.files) (f.name, f.description)],
-        [('report.pdf', 'Quarterly Sales Report (Final)'), ('chart.png', null), ('data.xlsx', 'Raw data')],
+        [('report.pdf', 'Quarterly Sales Report (Final)'), ('chart.png', null), ('data.xlsx', 'Original data')],
       );
       expect(groups.single.files.last.path, '$_ws/out/data.xlsx');
     });

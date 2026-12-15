@@ -571,7 +571,7 @@ void main() {
               host: HostRef.local,
               sessionId: 'other',
               key: 'turn',
-              title: 'Fix duplicate login submission',
+              title: 'Fix login',
               at: clock.now,
               bubble: true,
             ),
@@ -580,7 +580,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       final bubble = find.byType(PetBubbleView);
       expect(bubble, findsOneWidget);
-      expect(find.text('Fix duplicate login submission'), findsOneWidget);
+      expect(find.text('Fix login'), findsOneWidget);
       expect(find.text('Something went wrong'), findsOneWidget);
       final r = tester.getRect(bubble);
       // Over the body and over what the state holds up (error's sparks).

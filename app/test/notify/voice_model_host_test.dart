@@ -48,7 +48,7 @@ void main() {
     Future<void> fail() async {
       model.sent.add(const VoiceModelEvent(VoiceModelEventKind.failed, failure: VoiceModelFailure.network));
       await tester.pumpAndSettle();
-      expect(find.text('Voice model download failed: network connection failed'), findsOneWidget);
+      expect(find.text('Voice model download failed: Couldn’t reach the download source'), findsOneWidget);
     }
 
     // Started on Wi-Fi and failed; by the time Retry is tapped the phone is on mobile data.
@@ -56,8 +56,8 @@ void main() {
     model.isMetered = true;
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
-    expect(find.text('Download using mobile data?'), findsOneWidget);
-    expect(find.text('Voice model is about 200 MB and will use mobile data.'), findsOneWidget);
+    expect(find.text('Download over mobile data?'), findsOneWidget);
+    expect(find.text('The voice model is about 200 MB and will use mobile data.'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(model.actions, isEmpty, reason: 'declined: nothing downloads');
@@ -92,7 +92,7 @@ void main() {
     await tester.pump();
     model.sent.add(const VoiceModelEvent(VoiceModelEventKind.failed, failure: VoiceModelFailure.network, again: true));
     await tester.pumpAndSettle();
-    expect(find.text('Voice model download failed: network connection failed'), findsOneWidget);
+    expect(find.text('Voice model download failed: Couldn’t reach the download source'), findsOneWidget);
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     expect(model.actions, ['redownload']);

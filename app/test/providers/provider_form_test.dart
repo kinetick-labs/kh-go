@@ -131,7 +131,7 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   await settle(tester);
 }
 
-Future<void> _openHeaders(WidgetTester tester) => _tapVisible(tester, find.text('Headers (optional)'));
+Future<void> _openHeaders(WidgetTester tester) => _tapVisible(tester, find.text('Request headers (optional)'));
 
 Future<void> _addHeader(WidgetTester tester, String name, String value) async {
   await _tapVisible(tester, find.text('Add header'));
@@ -176,7 +176,7 @@ void main() {
     await _type(tester, 'API Key', 'sk-new');
     backend.response.completeError(listingRefused('https://gw.example.com/v1', 401));
     await settle(tester);
-    expect(find.text('API Key is invalid or lacks permission'), findsNothing);
+    expect(find.text('API key is invalid or lacks permission'), findsNothing);
     expect(tester.widget<TextField>(_field('API Key')).controller!.text, 'sk-new');
     expect(find.text('Fetch models'), findsOneWidget);
   });
@@ -296,7 +296,7 @@ void main() {
       await _type(tester, 'Base URL', 'https://gw.example.com/v1');
       await _type(tester, 'API Key', 'sk-test');
       await _openHeaders(tester);
-      expect(find.textContaining('Do not redact logs'), findsOneWidget);
+      expect(find.textContaining('redacted from logs'), findsOneWidget);
       await _addHeader(tester, ' x-opencode-session ', 'session-1');
       await _tapVisible(tester, find.text('Fetch models'));
       expect(backend.calls.firstWhere((call) => call.$1 == 'discover').$2['headers'], {
@@ -388,7 +388,7 @@ void main() {
       await _openHeaders(tester);
       await _addHeader(tester, 'X-OPENCODE-SESSION', 'other');
       await _tapVisible(tester, find.text('Fetch models'));
-      expect(find.text('Duplicate header name (case-insensitive)'), findsOneWidget);
+      expect(find.text('Header names must be unique (case-insensitive)'), findsOneWidget);
       await tester.tap(find.text('Save'));
       await settle(tester);
       expect(backend.callNames.where((name) => name != 'read'), isEmpty);
@@ -421,7 +421,7 @@ void main() {
         }
         await settle(tester);
         expect(find.byType(ModelPickerSheet), findsNothing);
-        expect(find.text('API Key is invalid or lacks permission'), findsNothing);
+        expect(find.text('API key is invalid or lacks permission'), findsNothing);
         expect(tester.widget<TextFormField>(_headerField('value')).initialValue, 'new-session');
       });
     }
@@ -437,7 +437,7 @@ void main() {
       await tester.tap(find.text('Save'));
       await settle(tester);
       expect(backend.profiles.single.headers, {'x-opencode-session': 'session-1'});
-      expect(find.textContaining('Provider saved, but the key was not stored'), findsOneWidget);
+      expect(find.textContaining('Provider saved, but the key wasn’t'), findsOneWidget);
       backend.storeKeyError = null;
       await _tapVisible(tester, find.text('Delete'));
       await tester.tap(find.text('Save'));
@@ -468,15 +468,15 @@ void main() {
       await _open(tester, backend);
       await tester.tap(find.text('Save'));
       await settle(tester);
-      expect(find.text('Enter Base URL'), findsOneWidget);
-      expect(find.text('Enter API Key'), findsOneWidget);
+      expect(find.text('Enter a Base URL'), findsOneWidget);
+      expect(find.text('Enter an API key'), findsOneWidget);
       expect(find.text('Add at least one model'), findsOneWidget);
       expect(backend.callNames.where((c) => c != 'read'), isEmpty);
 
       // Typing clears that field's error only.
       await _type(tester, 'Base URL', 'https://gw.example.com/v1');
-      expect(find.text('Enter Base URL'), findsNothing);
-      expect(find.text('Enter API Key'), findsOneWidget);
+      expect(find.text('Enter a Base URL'), findsNothing);
+      expect(find.text('Enter an API key'), findsOneWidget);
     });
 
     testWidgets('a bad URL or a pasted env line is refused in place', (tester) async {
@@ -485,8 +485,8 @@ void main() {
       await _type(tester, 'API Key', 'OPENAI_API_KEY=sk-123');
       await tester.tap(find.text('Save'));
       await settle(tester);
-      expect(find.text('Full address starting with http:// or https://'), findsOneWidget);
-      expect(find.text('Paste only the key itself, without the variable name'), findsOneWidget);
+      expect(find.text('Enter a full URL starting with http:// or https://'), findsOneWidget);
+      expect(find.text('Paste only the key, without the variable name'), findsOneWidget);
     });
 
     testWidgets('fetching needs a key on a new provider', (tester) async {
@@ -495,7 +495,7 @@ void main() {
       await _type(tester, 'Base URL', 'https://gw.example.com/v1');
       await tester.tap(find.text('Fetch models'));
       await settle(tester);
-      expect(find.text('Enter API Key first'), findsOneWidget);
+      expect(find.text('Enter an API key first'), findsOneWidget);
       expect(backend.callNames, isNot(contains('discover')));
     });
 
@@ -643,7 +643,7 @@ void main() {
       await tester.tap(find.text('Fetch models'));
       await settle(tester);
       expect(find.byType(ModelPickerSheet), findsNothing);
-      expect(find.text('API Key is invalid or lacks permission'), findsOneWidget);
+      expect(find.text('API key is invalid or lacks permission'), findsOneWidget);
     });
 
     testWidgets('a model added by hand is checked for duplicates', (tester) async {
@@ -659,7 +659,7 @@ void main() {
       expect(find.text('Already added'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       await settle(tester);
-      expect(find.text('Models · 1'), findsOneWidget);
+      expect(find.text('Model · 1'), findsOneWidget);
 
       // Anthropic drops a pasted /v1; the hand-added model is saved with the
       // image / thinking defaults.
@@ -694,7 +694,7 @@ void main() {
       await settle(tester);
       await tester.tap(find.text('Save'));
       await settle(tester);
-      expect(find.textContaining('Provider saved, but the key was not stored'), findsOneWidget);
+      expect(find.textContaining('Provider saved, but the key wasn’t'), findsOneWidget);
       expect(find.text('Edit provider'), findsWidgets);
 
       backend.storeKeyError = null;
@@ -820,7 +820,7 @@ void main() {
       final vault = MemoryProviderKeyVault();
       await _open(tester, backend, existing: gw, vault: vault);
       expect(find.text('Edit provider'), findsWidgets);
-      expect(find.text('Saved; leave blank to keep unchanged'), findsOneWidget);
+      expect(find.text('Saved. Leave blank to keep it'), findsOneWidget);
       expect(find.text('Models · 3'), findsOneWidget);
       await tester.tap(find.byTooltip('Remove kimi-k2-0905'));
       await settle(tester);
@@ -850,7 +850,7 @@ void main() {
 
   testWidgets('without an engine the form waits instead of failing', (tester) async {
     await _open(tester, null);
-    final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Waiting for engine connection'));
+    final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Waiting for engine'));
     expect(button.onPressed, isNull);
   });
 
@@ -921,7 +921,7 @@ void main() {
       final fetchRow = tester.getRect(find.ancestor(of: find.text('Fetch models'), matching: find.byType(InkWell)).first);
       expect(fetchRow.height, moreOrLessEquals(SettingsMetrics.rowHeight, epsilon: tol));
       final modelRow = tester.getRect(
-        find.ancestor(of: find.text('Qwen3 Coder'), matching: find.byType(InkWell)).first,
+        find.ancestor(of: find.text('glm-4.6'), matching: find.byType(InkWell)).first,
       );
       expect(modelRow.height, moreOrLessEquals(SettingsMetrics.rowHeightTwoLine, epsilon: tol));
     });

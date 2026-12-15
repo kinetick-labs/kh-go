@@ -139,7 +139,7 @@ void main() {
       await tester.pumpAndSettle();
       switch (action) {
         case 'toggle':
-          await _act(tester, first.id, 'Disable');
+          await _act(tester, first.id, 'Turn off');
         case 'delete':
           await _act(tester, first.id, 'Delete regex');
           await tester.tap(find.widgetWithText(TextButton, 'Delete'));
@@ -188,7 +188,7 @@ void main() {
     await _import(tester);
     final scripts = await tavern.listRegexScripts();
     expect(scripts.map((s) => s.name), ['Remove thinking', 'Status bar']);
-    expect(find.text('Imported 2 regexes'), findsOneWidget);
+    expect(find.text('Imported 2 regex scripts'), findsOneWidget);
     expect(find.text('Remove thinking'), findsOneWidget);
     expect(find.textContaining('<think>'), findsOneWidget);
     expect(
@@ -204,16 +204,16 @@ void main() {
     final id = (await tavern.listRegexScripts()).first.id;
     final row = find.byKey(ValueKey('tavern-regex-$id'));
 
-    await _act(tester, id, 'Disable');
+    await _act(tester, id, 'Turn off');
     expect((await tavern.listRegexScripts()).first.enabled, isFalse);
     expect(find.descendant(of: row, matching: find.text('Off')), findsOneWidget);
 
     await _act(tester, id, 'Export regex');
-    expect(shared.single.single.fileName, 'RemoveThinking.json');
+    expect(shared.single.single.fileName, 'Remove thinking.json');
     expect(utf8.decode(shared.single.single.bytes), contains('<think>'));
 
     await _act(tester, id, 'Delete regex');
-    expect(find.text('Delete regex "Remove thinking"?'), findsOneWidget);
+    expect(find.text('Delete the regex “Remove thinking”?'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect((await tavern.listRegexScripts()).map((s) => s.name), ['Status bar']);
@@ -224,6 +224,6 @@ void main() {
     await _open(tester, tavern, picked: [_file('note.txt', 'Not JSON')]);
     await _import(tester);
     expect(await tavern.listRegexScripts(), isEmpty);
-    expect(find.textContaining('Import failed'), findsOneWidget);
+    expect(find.textContaining("Couldn't import"), findsOneWidget);
   });
 }

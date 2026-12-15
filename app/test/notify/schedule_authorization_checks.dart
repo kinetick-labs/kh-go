@@ -86,8 +86,8 @@ Map<String, Object?> scheduleQuestionFrame(
             'Session: $session\nModify\nAutonomous execution risk\n'
             '{"id":"task","prompt":"complete instruction","kind":"daily","timeZone":"Asia/Shanghai"}',
         'options': [
-          {'label': 'Authorize / Authorize'},
-          {'label': 'Reject / Reject'},
+          {'label': '授权 / Authorize'},
+          {'label': '拒绝 / Reject'},
         ],
       },
     ],
@@ -147,7 +147,7 @@ Future<void> runScheduleAuthorizationChecks() async {
     carrier.link.push({'type': 'cancel', 'eventId': withdrawn.eventId});
     // Cancellation is synchronous in the mux, even before the broadcast fires.
     await scope.answer(withdrawn, [
-      QuestionAnswer(withdrawn.questions.single.id, selected: ['Authorize / Authorize']),
+      QuestionAnswer(withdrawn.questions.single.id, selected: ['授权 / Authorize']),
     ]);
     _check(carrier.results.isEmpty, 'stale card authorized a synchronously withdrawn request');
     await _flush();
@@ -166,14 +166,14 @@ Future<void> runScheduleAuthorizationChecks() async {
     _check(carrier.results.isEmpty, 'redelivery automatically answered the question');
     final request = scope.requests.single;
     await scope.answer(request, [
-      QuestionAnswer(request.questions.single.id, selected: ['Authorize / Authorize']),
+      QuestionAnswer(request.questions.single.id, selected: ['授权 / Authorize']),
     ]);
     _check(carrier.results.length == 1, 'explicit answer was not sent exactly once');
     final outcome = carrier.results.single['outcome']! as Map;
     _check(outcome['kind'] == 'result', 'manual authorization did not use question response protocol');
     final answers = (outcome['value']! as Map)['answers']! as List;
     final answer = answers.single as Map;
-    _check((answer['selected']! as List).single == 'Authorize / Authorize', 'wrong authorization label');
+    _check((answer['selected']! as List).single == '授权 / Authorize', 'wrong authorization label');
     _check(!answer.containsKey('custom'), 'manual selection unexpectedly sent a custom answer');
     await scope.answer(request, []);
     _check(carrier.results.length == 1, 'settled request answered twice');
@@ -199,7 +199,7 @@ Future<void> runScheduleAuthorizationChecks() async {
       await _flush();
       final customRequest = scope.requests.firstWhere((r) => r.eventId == 'custom-$custom');
       await scope.answer(customRequest, [
-        QuestionAnswer(customRequest.questions.single.id, selected: ['Authorize / Authorize'], custom: custom),
+        QuestionAnswer(customRequest.questions.single.id, selected: ['授权 / Authorize'], custom: custom),
       ]);
       _check((carrier.results.last['outcome']! as Map)['kind'] == 'rejected', 'custom answer authorized execution');
       scope.dispose();
@@ -213,7 +213,7 @@ Future<void> runScheduleAuthorizationChecks() async {
     final responsesBeforeRebind = carrier.results.length;
     scope.setSession('s2');
     await scope.answer(beforeRebind, [
-      QuestionAnswer(beforeRebind.questions.single.id, selected: ['Authorize / Authorize']),
+      QuestionAnswer(beforeRebind.questions.single.id, selected: ['授权 / Authorize']),
     ]);
     await _flush();
     _check(scope.requests.every((r) => r.sessionId == 's2'), 'rebind retained the old session card');
@@ -237,7 +237,7 @@ Future<void> runScheduleAuthorizationChecks() async {
     await _flush();
     final responsesBeforeReconnect = carrier.results.length;
     await scope.answer(disconnected, [
-      QuestionAnswer(disconnected.questions.single.id, selected: ['Authorize / Authorize']),
+      QuestionAnswer(disconnected.questions.single.id, selected: ['授权 / Authorize']),
     ]);
     _check(scope.requests.isEmpty, 'disconnected generation retained its card');
     _check(carrier.results.length == responsesBeforeReconnect, 'old generation callback authorized after reconnect');
@@ -266,7 +266,7 @@ Future<void> runScheduleAuthorizationChecks() async {
       final before = carrier.results.length;
       scope.dispose();
       await scope.answer(old, [
-        QuestionAnswer(old.questions.single.id, selected: ['Authorize / Authorize']),
+        QuestionAnswer(old.questions.single.id, selected: ['授权 / Authorize']),
       ]);
       await _flush();
       final cancellations = carrier.results.skip(before).toList();

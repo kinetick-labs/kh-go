@@ -49,19 +49,19 @@ void main() {
     expect(guide.files.keys.toSet(), files.values.toSet());
     expect(
       guide.files.keys,
-      containsAll(['SKILL.md', 'README.md', 'zh/04-phone-control.md', 'en/04-phone-control.md']),
+      containsAll(['SKILL.md', 'README.md', '04-phone-control.md', '19-companion.md']),
     );
     expect(guide.writeOrder.last.key, 'SKILL.md');
     expect(guide.skillMd.split('\n').first, '---');
     expect(isManagedUiSkill(guide.skillMd), isTrue);
     expect(guide.skillMd, contains('name: $guideSkillName\n'));
 
-    Set<String> pages(String locale) => {
-      for (final path in guide.files.keys)
-        if (path.startsWith('$locale/')) path.substring(locale.length + 1),
-    };
-    expect(pages('zh'), isNotEmpty);
-    expect(pages('en'), pages('zh'));
+    expect(
+      guide.files.keys.where((path) => path.startsWith('zh/') || path.startsWith('en/')),
+      isEmpty,
+      reason: 'the guide ships one English set of pages',
+    );
+    expect(guide.files.keys.where((path) => RegExp(r'^\d\d-').hasMatch(path)), isNotEmpty);
 
     // Relative links land on a file of the bundle, wherever it is installed.
     final link = RegExp(r'\]\(([^)\s]+)\)');
@@ -83,10 +83,10 @@ void main() {
     expect(File('${installed().path}/SKILL.md').readAsStringSync(), contains(uiSkillManagedMarker));
     expect(await installUiSkill(root, guide), UiSkillInstallResult.unchanged);
 
-    final page = File('${installed().path}/zh/04-phone-control.md');
+    final page = File('${installed().path}/04-phone-control.md');
     page.writeAsStringSync('outdated');
     expect(await installUiSkill(root, guide), UiSkillInstallResult.updated);
-    expect(page.readAsStringSync(), guide.files['zh/04-phone-control.md']);
+    expect(page.readAsStringSync(), guide.files['04-phone-control.md']);
 
     // The person deletes the managed line: the folder is theirs from now on.
     final skill = File('${installed().path}/SKILL.md');
@@ -141,16 +141,14 @@ void main() {
       expect(harmony.files.keys.toSet(), guide.files.keys.toSet());
       expect(harmony.writeOrder.last.key, 'SKILL.md');
       expect(isManagedUiSkill(harmony.skillMd), isTrue);
-      expect(harmony.files['zh/04-phone-control.md'], startsWith('# System operations'));
-      expect(harmony.files['en/04-phone-control.md'], startsWith('# System actions'));
-      expect(harmony.files['zh/09-appearance.md'], isNot(contains('Follow wallpaper')));
-      expect(harmony.files['en/09-appearance.md'], isNot(contains('Use wallpaper colors')));
+      expect(harmony.files['04-phone-control.md'], startsWith('# System actions'));
+      expect(harmony.files['09-appearance.md'], isNot(contains('Use wallpaper colors')));
       expect(harmony.skillMd, contains('dshgo://open/system-actions'));
       expect(harmony.skillMd, isNot(contains('dshgo://open/phone')));
       // A page HarmonyOS says nothing different about is the one page both read.
-      expect(harmony.files['zh/02-models.md'], guide.files['zh/02-models.md']);
+      expect(harmony.files['02-models.md'], guide.files['02-models.md']);
 
-      expect(guide.files['zh/04-phone-control.md'], startsWith('# Phone control'));
+      expect(guide.files['04-phone-control.md'], startsWith('# Phone control'));
       for (final MapEntry(key: path, value: text) in guide.files.entries) {
         expect(text, File('$appDir/../docs/guide/$path').readAsStringSync(), reason: path);
       }
@@ -177,10 +175,10 @@ void main() {
       expect(checked, greaterThan(10));
     });
 
-    for (final lang in ['zh', 'en']) {
+    for (final lang in ['en']) {
       test('no $lang page names a row only Android has as if it were on screen', () {
         final l10n = lookupL10n(Locale(lang));
-        // System operations has a row called this too.
+        // System actions has a row called this too.
         final shared = {l10n.systemActionsConfirmTitle};
         final absent = {
           for (final spot in SettingsIndex.spots)
@@ -188,7 +186,6 @@ void main() {
         }.difference(shared);
         expect(absent, isNotEmpty);
         for (final MapEntry(key: path, value: text) in harmony.files.entries) {
-          if (!path.startsWith('$lang/')) continue;
           for (final title in absent) {
             expect(text, isNot(contains('**$title**')), reason: '$path: $title');
           }

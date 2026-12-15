@@ -122,7 +122,7 @@ void main() {
       settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true, apiKey: _key))),
     ],
     before: (tester) async {
-      await tester.scrollUntilVisible(find.text('Chat font size'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Chat text size'), 300, scrollable: find.byType(Scrollable).first);
       await tester.drag(find.byType(CustomScrollView), const Offset(0, 260));
       await tester.pump(const Duration(milliseconds: 600));
     },
@@ -139,7 +139,7 @@ void main() {
       settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true, apiKey: _key))),
     ],
     before: (tester) async {
-      await tester.scrollUntilVisible(find.text('Chat font size'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Chat text size'), 300, scrollable: find.byType(Scrollable).first);
       await tester.drag(find.byType(CustomScrollView), const Offset(0, 260));
       await tester.pump(const Duration(milliseconds: 600));
     },

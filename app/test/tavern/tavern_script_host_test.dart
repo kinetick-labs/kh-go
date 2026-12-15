@@ -135,7 +135,7 @@ void main() {
         'commands': [
           {
             'type': 'set',
-            'full_match': "_.set(’Affection’, 0, 5);",
+            'full_match': "_.set('Affection', 0, 5);",
             'args': ['Affection', '0', '5'],
             'reason': '',
           },
@@ -451,7 +451,7 @@ void main() {
       final buttons = await tavern.scripts.triggerSlash(
         context.id,
         '/buttons labels={{arg::labels}} Which way',
-        arguments: const {'labels': '[“East”, “West”]'},
+        arguments: const {'labels': '["East", "West"]'},
       );
       expect((await buttons.result).pipe, 'West');
       final set = await tavern.scripts.triggerSlash(context.id, '/setinput Another one');

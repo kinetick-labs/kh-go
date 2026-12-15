@@ -121,7 +121,7 @@ void main() {
     }
 
     final folds = secondFold();
-    final answer = tester.getRect(find.textContaining('Better for going out'));
+    final answer = tester.getRect(find.textContaining('better for going out'));
     expect(card.top, greaterThan(tester.getRect(folds).bottom));
     expect(card.bottom, lessThan(answer.top));
     // The first turn had no card: nothing of it is outside its fold.

@@ -49,7 +49,7 @@ void main() {
       final bridge = FakeBridge(contributions([quickPlugin()]))..answer = (_) => pending.future;
       final container = await _mount(tester, bridge, from);
       await tester.enterText(find.byType(TextField).first, 'source draft');
-      await tester.tap(find.text('Translate to English'));
+      await tester.tap(find.text('To English'));
       await pumpFrames(tester, 2);
       expect(bridge.invocations, hasLength(1));
       expect(bridge.invocations.single.scope.sessionId, from);
@@ -80,7 +80,7 @@ void main() {
         'pending': {'id': 'p1', 'label': 'working', 'timeoutMs': 30000},
       });
     final container = await _mount(tester, bridge, 's1');
-    await tester.tap(find.text('Translate to English'));
+    await tester.tap(find.text('To English'));
     await pumpFrames(tester, 2);
     expect(bridge.invocations, hasLength(1));
     container.read(currentSessionProvider.notifier).select('s2');
@@ -112,7 +112,7 @@ void main() {
           composer: [
             {
               'id': 'copy-insert',
-              'label': 'Copy and insert',
+              'label': 'Copy+add',
               'effect': [
                 {'type': 'copy', 'text': 'copied'},
                 {'type': 'insert', 'text': 'plugin result'},
@@ -123,7 +123,7 @@ void main() {
       ]),
     );
     final container = await _mount(tester, bridge, 's1');
-    await tester.tap(find.text('Copy and insert'));
+    await tester.tap(find.text('Copy+add'));
     await pumpFrames(tester, 2);
     container.read(currentSessionProvider.notifier).select('s2');
     await pumpFrames(tester, 2);
@@ -141,7 +141,7 @@ void main() {
       final bridge = FakeBridge(contributions([quickPlugin()]))..answer = (_) => pending.future;
       final container = await _mount(tester, bridge, 's1');
       await tester.enterText(find.byType(TextField).first, 'source draft');
-      await tester.tap(find.text('Translate to English'));
+      await tester.tap(find.text('To English'));
       await pumpFrames(tester, 2);
       expect(bridge.invocations, hasLength(1));
       container.read(currentSessionProvider.notifier).select('s2');
@@ -160,7 +160,7 @@ void main() {
     final pending = Completer<DshGoInvokeResult>();
     final bridge = FakeBridge(contributions([quickPlugin()]))..answer = (_) => pending.future;
     await _mount(tester, bridge, 's1');
-    await tester.tap(find.text('Translate to English'));
+    await tester.tap(find.text('To English'));
     await pumpFrames(tester, 2);
     await tester.enterText(find.byType(TextField).first, 'new typing');
     pending.complete(_insert());
@@ -174,7 +174,7 @@ void main() {
     final container = await _mount(tester, bridge, 's1');
     container.read(currentSessionProvider.notifier).select('s2');
     // No frame has rebuilt the capsule closure; it still carries scope s1.
-    await tester.tap(find.text('Translate to English'));
+    await tester.tap(find.text('To English'));
     await pumpFrames(tester, 2);
     expect(bridge.invocations, isEmpty);
     expect(_draft(tester), isEmpty);

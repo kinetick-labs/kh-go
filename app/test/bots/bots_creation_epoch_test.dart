@@ -146,7 +146,7 @@ void main() {
         } else {
           expect(page, findsOneWidget);
           if (mode.contains('host') || mode == 'late-reconnect') {
-            expect(find.text('The connection has changed. Reopen the create page before trying again.'), findsOneWidget);
+            expect(find.text('The connection changed. Reopen this form to create on the current host.'), findsOneWidget);
             expect(find.byType(CircularProgressIndicator), findsNothing);
           }
           expect(next.endpoints, isNot(contains(endpoint)));

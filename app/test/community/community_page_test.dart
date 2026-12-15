@@ -174,8 +174,8 @@ void main() {
 
   test('dates: this year short, other years with the year', () {
     final now = DateTime(2026, 10, 24);
-    expect(communityDate(DateTime(2026, 3, 5), now: now), 'March 5');
-    expect(communityDate(DateTime(2025, 12, 1), now: now), 'December 2025');
+    expect(communityDate(DateTime(2026, 3, 5), now: now), 'Mar 5');
+    expect(communityDate(DateTime(2025, 12, 1), now: now), 'Dec 2025');
   });
 
   testWidgets('picked plugins enrich with stats.json counts and rank hotter picks first', (tester) async {

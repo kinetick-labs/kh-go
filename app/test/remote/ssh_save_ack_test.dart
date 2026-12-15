@@ -155,7 +155,7 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       expect(jsonDecode(prefs.getString(HostsController.prefsKey)!), isEmpty);
       expect(find.byType(SshHostFormPage), findsOneWidget);
-      expect(find.text('Failed to delete'), findsOneWidget);
+      expect(find.text('Couldn’t delete'), findsOneWidget);
       expect(rig.returned, isEmpty);
       expect(tester.takeException(), isNull);
 
@@ -186,7 +186,7 @@ void main() {
         findsOneWidget,
         reason: 'a refused save must not return success to its caller',
       );
-      expect(find.text('Failed to save'), findsOneWidget);
+      expect(find.text('Couldn’t save'), findsOneWidget);
       expect(rig.returned, isEmpty);
       expect(tester.takeException(), isNull);
 
@@ -194,7 +194,7 @@ void main() {
       await rig.save(tester);
       expect(rig.hostWrites, 2);
       expect(find.byType(SshHostFormPage), findsNothing);
-      expect(find.text('Failed to save'), findsNothing);
+      expect(find.text('Couldn’t save'), findsNothing);
       rig.expectSaved();
     });
   }
@@ -223,7 +223,7 @@ void main() {
     expect(rig.hostWrites, 0);
     expect(rig.platformHost, _host);
     expect(find.byType(SshHostFormPage), findsOneWidget);
-    expect(find.text('Failed to save'), findsOneWidget);
+    expect(find.text('Couldn’t save'), findsOneWidget);
     expect(rig.returned, isEmpty);
     expect(tester.takeException(), isNull);
 
@@ -244,7 +244,7 @@ void main() {
     rig.writeGate!.complete();
     await tester.pumpAndSettle();
     expect(find.text('next page'), findsOneWidget);
-    expect(find.text('Failed to save'), findsNothing);
+    expect(find.text('Couldn’t save'), findsNothing);
     expect(rig.platformHost, _host);
     expect(tester.takeException(), isNull);
   });

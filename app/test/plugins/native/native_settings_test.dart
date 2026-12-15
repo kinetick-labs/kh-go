@@ -85,7 +85,7 @@ void main() {
         ],
       );
       expect(tile(tester).onChanged, isNotNull);
-      expect(find.text('This device cannot listen when you speak'), findsNothing);
+      expect(find.text("This device can't listen for you"), findsNothing);
       expect(platform.asked, 0);
     });
 
@@ -99,7 +99,7 @@ void main() {
           nativeMediaPlatformProvider.overrideWithValue(_Features(const {'audio', 'voice'})),
         ],
       );
-      expect(find.text('This device cannot listen when you speak'), findsNothing);
+      expect(find.text("This device can't listen for you"), findsNothing);
       await tester.tap(find.byKey(const ValueKey('native-switch-voice')));
       await pumpFrames(tester);
       expect(tile(tester).value, isTrue);
@@ -115,7 +115,7 @@ void main() {
           nativeMediaPlatformProvider.overrideWithValue(_Features(const {'audio'})),
         ],
       );
-      expect(find.text('This device cannot listen when you speak'), findsOneWidget);
+      expect(find.text("This device can't listen for you"), findsOneWidget);
       expect(tile(tester).onChanged, isNull);
       await tester.tap(find.byKey(const ValueKey('native-switch-voice')));
       await pumpFrames(tester);
@@ -125,13 +125,13 @@ void main() {
 
   testWidgets('a switch per declared place, then the status line', (tester) async {
     final container = await pumpSection(tester, FakeBridge(contributions([quickPlugin()])), 'dsh-go-example-quick');
-    expect(find.text('Input field buttons'), findsOneWidget);
+    expect(find.text('Composer buttons'), findsOneWidget);
     expect(find.text('Message menu'), findsOneWidget);
-    expect(find.text('Status bar'), findsNothing, reason: 'only what the plugin declares');
+    expect(find.text('Status line'), findsNothing, reason: 'only what the plugin declares');
     expect(find.text('Native UI'), findsOneWidget);
-    expect(find.text('Normal'), findsOneWidget);
+    expect(find.text('No problems'), findsOneWidget);
 
-    await tester.tap(find.text('Input field buttons'));
+    await tester.tap(find.text('Composer buttons'));
     await pumpFrames(tester);
     expect(container.read(nativeComposerActionsProvider), isEmpty);
     expect(container.read(nativeMessageActionsProvider), isNotEmpty);
@@ -163,21 +163,21 @@ void main() {
     container.read(nativeDiagnosticsProvider.notifier)
       ..view('p', 3277)
       ..invoked('p', const Duration(milliseconds: 48))
-      ..report('p', '/runtime/a', [const NativeIssue('', 'The plugin did not respond in time', code: 'timeout')]);
+      ..report('p', '/runtime/a', [const NativeIssue('', "The plugin didn't answer in time", code: 'timeout')]);
     await pumpFrames(tester);
-    expect(find.text('3 items have errors'), findsOneWidget);
-    expect(find.text('View 3.2 KB · Response 48 ms'), findsOneWidget);
+    expect(find.text('3 problems'), findsOneWidget);
+    expect(find.text('View 3.2 KB · 48 ms'), findsOneWidget);
 
     await tester.tap(find.text('Native UI'));
     await tester.pumpAndSettle();
-    expect(find.text('Recent view'), findsOneWidget);
+    expect(find.text('Last view'), findsOneWidget);
     expect(find.text('3.2 KB'), findsOneWidget);
     expect(find.text('48 ms'), findsOneWidget);
-    expect(find.text('The plugin did not respond in time'), findsOneWidget);
+    expect(find.text("The plugin didn't answer in time"), findsOneWidget);
     expect(find.text('/runtime/a'), findsOneWidget);
-    expect(find.text('Text too long; truncated'), findsOneWidget);
+    expect(find.text('Too long; shortened'), findsOneWidget);
     expect(find.text('/dshGo/contributes/composer.actions/2/label'), findsOneWidget);
-    expect(find.text('Cannot read the view file'), findsOneWidget);
+    expect(find.text("Couldn't read the view file"), findsOneWidget);
   });
 
   testWidgets('a plugin for a newer app: no switches, the line says why', (tester) async {
@@ -197,7 +197,7 @@ void main() {
       'old',
     );
     expect(find.byType(Switch), findsNothing);
-    expect(find.text('App update required'), findsOneWidget);
+    expect(find.text('Needs a newer app'), findsOneWidget);
   });
 
   testWidgets('a plugin without a native part: nothing here', (tester) async {

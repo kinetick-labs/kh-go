@@ -80,7 +80,7 @@ void main() {
       ),
     );
     expect(find.byType(HorizontalEdgeFade), findsOneWidget);
-    await tester.tap(find.byTooltip('Word wrap'));
+    await tester.tap(find.byTooltip('Wrap lines'));
     await tester.pump();
     expect(find.byType(HorizontalEdgeFade), findsNothing);
   });

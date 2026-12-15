@@ -116,7 +116,7 @@ void main() {
         container.read(pluginConfigProvider).value!.settingsFor('translator').valueOf(translator(['targetLanguage'])),
         'current-host',
       );
-      expect(find.text('Translation service'), findsOneWidget);
+      expect(find.text('Service'), findsOneWidget);
       expect(find.text('old-host'), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -134,7 +134,7 @@ void main() {
     await _until(tester, () => api.reads.length == 2);
     await api.reads.last.succeed();
     await settle(tester);
-    expect(find.text('Translation service'), findsOneWidget);
+    expect(find.text('Service'), findsOneWidget);
     expect(find.text('form read failed'), findsNothing);
     expect(tester.takeException(), isNull);
   });

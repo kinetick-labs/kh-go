@@ -55,7 +55,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Community catalog'));
+      await tester.tap(find.text('Community'));
       await tester.pumpAndSettle();
       final c = ProviderScope.containerOf(tester.element(find.byType(PluginsScreen)));
       await tester.tap(
@@ -65,13 +65,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Install to A'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Install on A'));
       await tester.pumpAndSettle();
       expect(a.argsOf('pluginManager/installBundle'), hasLength(1));
-      expect(find.text('Build script must run'), findsOneWidget);
-      await tester.ensureVisible(find.text('Allow the build script and retry'));
+      expect(find.text('Build scripts required'), findsOneWidget);
+      await tester.ensureVisible(find.text('Allow scripts and retry'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Allow the build script and retry'));
+      await tester.tap(find.text('Allow scripts and retry'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.text('• esbuild'), findsOneWidget);
@@ -105,9 +105,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
-      expect(find.text('The host changed; not executed'), !['same', 'refresh', 'cancel'].contains(mode) ? findsOneWidget : findsNothing);
+      expect(find.text('Host changed — nothing was done'), !['same', 'refresh', 'cancel'].contains(mode) ? findsOneWidget : findsNothing);
       if (!['same', 'refresh', 'cancel'].contains(mode)) {
-        expect(snackBarOnTop(tester, 'The host changed; not executed'), isTrue, reason: 'never left under the plugin sheet');
+        expect(snackBarOnTop(tester, 'Host changed — nothing was done'), isTrue, reason: 'never left under the plugin sheet');
       }
       List<Map<String, Object?>> approved(FakePluginCarrier carrier) => [
         for (final args in carrier.argsOf('pluginManager/installBundle'))

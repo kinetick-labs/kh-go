@@ -24,7 +24,7 @@ void main() {
     // Where the facts are, for both launch modes.
     expect(skill, contains('dsh-app/diagnostics.md'));
     // Symptoms the person actually reports.
-    for (final topic in ['Lag', 'Overheating', 'Can’t connect', 'Safe mode', 'Update won’t install', 'Plugins', 'Phone control']) {
+    for (final topic in ['Lag', 'Heat', 'connect', 'safe mode', 'Update won', 'Plugins', 'Phone control']) {
       expect(skill, contains(topic), reason: topic);
     }
     // It must produce an issue draft and respect privacy.

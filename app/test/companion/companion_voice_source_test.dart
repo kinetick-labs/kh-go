@@ -192,7 +192,7 @@ void main() {
       final audio = await fetchCompanionVoice(settings, '她说"你好"\n然后笑了', client);
       expect(sent.method, 'POST');
       expect(sent.headers['X-Token'], 'abc');
-      expect(sent.headers['X-Speaker'], 'Whale Girl');
+      expect(sent.headers['X-Speaker'], '鲸鱼娘');
       expect(jsonDecode(sent.body), {'text': '她说"你好"\n然后笑了', 'lang': 'zh'});
       expect(audio.ext, 'mp3');
     });
@@ -454,11 +454,11 @@ void main() {
       expect(companionPersona(), companionPersonaCore);
       expect(companionPersonaCore, startsWith(companionPersonaDefault));
       final own = companionPersona(custom: 'You are a catgirl.', name: 'Xiaolan', callMe: 'Azhou');
-      expect(own, startsWith('你的名字是「小蓝」。\n你是一只猫娘。\n称呼对方为「阿周」。'));
-      expect(own, endsWith('Just go do it.'));
+      expect(own, startsWith('你的名字是「Xiaolan」。\nYou are a catgirl.\n称呼对方为「Azhou」。'));
+      expect(own, endsWith('and you’ll do it.'));
       expect(own, contains(companionPersonaRules));
-      expect(companionPersona(custom: 'You are a catgirl.', tools: true), isNot(contains('No tools needed')));
-      expect(companionPersona(custom: 'You are a catgirl.', tools: true), endsWith('Do not read out steps, numbers, or tool names.'));
+      expect(companionPersona(custom: 'You are a catgirl.', tools: true), isNot(contains('no tools are needed')));
+      expect(companionPersona(custom: 'You are a catgirl.', tools: true), endsWith('don’t read out steps, numbers, or tool names.'));
     });
 
     test('her persona under the name she was given', () {
@@ -470,13 +470,13 @@ void main() {
     test('tool-enabled chat remembers worthwhile details without waiting to be asked', () {
       for (final custom in [null, 'You are a catgirl.']) {
         final prompt = companionLightSystem(persona: companionPersona(custom: custom, tools: true));
-        expect(prompt, contains('Proactively use remember'));
-        expect(prompt, contains('No need to wait for the other person to say remember'));
-        expect(prompt, contains('Facts, preferences, plans, moods'));
-        expect(prompt, contains('Look at the screen together'));
-        expect(prompt, contains('Do not create duplicate cards'));
+        expect(prompt, contains('proactively use remember'));
+        expect(prompt, contains('no need to wait for them to say'));
+        expect(prompt, contains('preferences, plans, moods'));
+        expect(prompt, contains('watching the screen together'));
+        expect(prompt, contains('creating duplicate cards'));
       }
-      expect(companionPersona(), isNot(contains('Proactively use remember')));
+      expect(companionPersona(), isNot(contains('proactively use remember')));
     });
   });
 
@@ -726,10 +726,10 @@ void main() {
       final code = separator.codeUnitAt(0).toRadixString(16);
       test('a displayed hard break speaks the completed line once (U+$code)', () {
         final lines = CompanionPhoneLines();
-        final partial = '第一行$separator下一';
+        final partial = 'First line${separator}Next';
         expect(lines.read(partial, steps: 0, running: true).say, 'First line');
         expect(lines.read(partial, steps: 0, running: true).say, isEmpty);
-        expect(lines.read('$partial句话', steps: 0, running: false).say, 'The next sentence');
+        expect(lines.read('$partial sentence', steps: 0, running: false).say, 'Next sentence');
       });
     }
 
@@ -761,7 +761,7 @@ void main() {
     });
 
     test('a decorated sentence stop stays on its spoken sentence', () {
-      expect(companionSystemSpeechParts('好。\uFE00过后还有', limit: 5), ['好。\uFE00', 'There is more later']);
+      expect(companionSystemSpeechParts('好。\uFE00过后还有', limit: 5), ['好。\uFE00', '过后还有']);
     });
 
     test('a single family emoji longer than one utterance preserves every scalar', () {
@@ -812,7 +812,7 @@ void main() {
         final text = args['text'] as String;
         expect(ids.add(id), isTrue);
         expect(text.length, inInclusiveRange(1, 3999));
-        if (count == 1) expect(text, 'A' * 119);
+        if (count == 1) expect(text, '甲' * 119);
         if (count == 2) expect(text, '🐳${'乙' * 117}');
         await native('start', id);
         await native('range', id, start: 0, end: text.length);

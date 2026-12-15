@@ -201,7 +201,7 @@ void main() {
       vault.failure = 'secrets_unreadable';
       await pumpPrivacy(tester, 'ohos');
       await openDialog(tester);
-      for (final words in ['API Key', 'KH Go Remote Login', 'SSH password', 'Refill', 'Conversation and host list are kept']) {
+      for (final words in ['API keys', 'KH Go Remote', 'SSH passwords', 'clear and start fresh', 'Chats and hosts stay']) {
         expect(_zh.harmonyCredentialsClearBody, contains(words));
       }
       final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, _zh.harmonyCredentialsClearAction));

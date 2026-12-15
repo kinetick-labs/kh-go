@@ -21,7 +21,7 @@ Future<void> _pump(
   required double width,
   required double scale,
   String title = 'Fix duplicate login submission',
-  String status = 'Connection disconnected',
+  String status = 'Disconnected',
   String? detail,
   bool chip = true,
   bool agents = false,
@@ -83,14 +83,14 @@ void main() {
 
     testWidgets('a long workspace shortens, the status does not', (tester) async {
       await _pump(tester, width: 360, scale: 1, chip: false, detail: 'A workspace with a really really really really really really really really long name');
-      expect(cut(tester, 'Connection disconnected'), isFalse);
-      expect(cut(tester, 'Workspace'), isTrue);
+      expect(cut(tester, 'Disconnected'), isFalse);
+      expect(cut(tester, 'workspace'), isTrue);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('a short workspace leaves the status all the room', (tester) async {
-      await _pump(tester, width: 360, scale: 1, chip: false, status: 'Reconnecting to the remote host', detail: 'dsh');
-      expect(cut(tester, 'Reconnecting to the remote host'), isFalse);
+      await _pump(tester, width: 360, scale: 1, chip: false, status: 'Reconnecting to remote host', detail: 'dsh');
+      expect(cut(tester, 'Reconnecting to remote host'), isFalse);
       expect(cut(tester, 'dsh'), isFalse);
       expect(tester.takeException(), isNull);
     });
@@ -114,7 +114,7 @@ void main() {
         final pill = _rect(tester, 'chat-title-pill');
         final menu = _rect(tester, 'chat-menu');
         final fresh = _rect(tester, 'chat-new-chat');
-        final status = tester.getRect(find.text('Connection disconnected'));
+        final status = tester.getRect(find.text('Disconnected'));
         expect(pill.top - bar.top, closeTo(bar.bottom - pill.bottom, 0.1));
         expect(menu.size, const Size.square(44));
         expect(fresh.size, menu.size);
@@ -125,7 +125,7 @@ void main() {
         expect(tester.getRect(find.byType(ModelChip)).center.dy, closeTo(pill.center.dy, 0.1));
         expect(status.top, greaterThanOrEqualTo(pill.top));
         expect(status.bottom, lessThanOrEqualTo(pill.bottom));
-        expect(_paragraph(tester, 'Connection disconnected').didExceedMaxLines, isFalse);
+        expect(_paragraph(tester, 'Disconnected').didExceedMaxLines, isFalse);
         // No automation task: no clock, the pill's own 16 on both sides.
         expect(find.byKey(const ValueKey('chat-schedule')), findsNothing);
         final title = tester.getRect(find.text('Fix duplicate login submission'));
@@ -134,10 +134,10 @@ void main() {
         expect(pill.right - text, moreOrLessEquals(16, epsilon: 0.5));
         if (scale == 1) expect(bar.height, 56);
         final live = find.byWidgetPredicate((w) => w is Semantics && w.properties.liveRegion == true);
-        expect(tester.getSemantics(live).getSemanticsData().label, 'Connection disconnected');
+        expect(tester.getSemantics(live).getSemanticsData().label, 'Disconnected');
         expect(tester.getSemantics(live).getSemanticsData().flagsCollection.isLiveRegion, isTrue);
         await tester.pump(const Duration(seconds: 2));
-        expect(tester.getSemantics(live).getSemanticsData().label, 'Connection disconnected');
+        expect(tester.getSemantics(live).getSemanticsData().label, 'Disconnected');
         semantics.dispose();
       });
     }
@@ -237,11 +237,11 @@ void main() {
     }
 
     testWidgets('a short title leaves the chip whole, depth included', (tester) async {
-      await _pump(tester, width: 360, scale: 1, title: 'New conversation', status: 'Local');
+      await _pump(tester, width: 360, scale: 1, title: 'New', status: 'Local');
       final words = _chipWords(tester)!;
       expect(words.text.toPlainText(), 'V4 Pro · High');
       expect(words.didExceedMaxLines, isFalse);
-      expect(_paragraph(tester, 'New conversation').didExceedMaxLines, isFalse);
+      expect(_paragraph(tester, 'New').didExceedMaxLines, isFalse);
     });
 
     testWidgets('the depth is still read out when it is not shown', (tester) async {
@@ -250,7 +250,7 @@ void main() {
       expect(find.text('V4 Pro · High'), findsNothing);
       expect(find.text('V4 Pro'), findsOneWidget);
       expect(
-        tester.getSemantics(find.bySemanticsLabel('Model: V4 Pro, high thinking depth')),
+        tester.getSemantics(find.bySemanticsLabel('Model: V4 Pro, Thinking effort High')),
         isSemantics(isButton: true, hasTapAction: true),
       );
       semantics.dispose();

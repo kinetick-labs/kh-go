@@ -40,7 +40,7 @@ Future<void> _open(WidgetTester tester) async {
 }
 
 Future<void> _chronicle(WidgetTester tester) async {
-  await tester.tap(find.text('Timeline 4'));
+  await tester.tap(find.text('Chronicle 4'));
   await pumpFrames(tester, 6);
 }
 
@@ -51,20 +51,20 @@ void main() {
     await _open(tester);
     await _chronicle(tester);
     expect(find.text('All 4'), findsOneWidget);
-    expect(find.text('Periodic report 1'), findsOneWidget);
-    expect(find.text('Task evolution 3'), findsOneWidget);
-    expect(find.text('Discussion 1'), findsOneWidget);
+    expect(find.text('Reports 1'), findsOneWidget);
+    expect(find.text('Task updates 3'), findsOneWidget);
+    expect(find.text('Discussions 1'), findsOneWidget);
 
     expect(find.text('4h'), findsOneWidget);
     expect(find.text('8 calls'), findsOneWidget);
-    expect(find.text('20:40 ·  Work 58s'), findsOneWidget, reason: 'the time and the work by the mark');
+    expect(find.text('20:40  ·  worked 58s'), findsOneWidget, reason: 'the time and the work by the mark');
     expect(find.textContaining('Now you can let me take the verified field table'), findsOneWidget);
     expect(find.textContaining('Demo leaf'), findsOneWidget);
     expect(find.textContaining('67→65%'), findsOneWidget);
-    expect(find.textContaining('Paused for 7 days 9 hours'), findsOneWidget);
+    expect(find.textContaining('Idle 7d 9h'), findsOneWidget);
     expect(find.textContaining('Only verification was done this hour'), findsNothing, reason: 'the 1h report is inside the 4h one');
 
-    await tester.tap(find.text('View subordinate summary (1h · 15m)'));
+    await tester.tap(find.text('Child reports (1h · 15m)'));
     await pumpFrames(tester, 6);
     expect(find.text('Only checking was done this hour.'), findsOneWidget);
     expect(find.text('1h'), findsOneWidget);
@@ -74,18 +74,21 @@ void main() {
   testWidgets('a burst of updates shows three, the rest on a tap; a row opens the task', (tester) async {
     await _open(tester);
     await _chronicle(tester);
-    await tester.tap(find.text('Task evolution 3'));
+    await tester.tap(find.text('Task updates 3'));
     await pumpFrames(tester, 6);
-    await tester.scrollUntilVisible(find.text('Expand the other 3 items'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(find.text('3 more'));
+    await pumpFrames(tester, 4);
     expect(find.text('High-priority todo'), findsNothing);
-    await tester.tap(find.text('Expand the other 3 items'));
+    await tester.tap(find.text('3 more'));
     await pumpFrames(tester, 6);
     expect(find.text('High-priority todo'), findsOneWidget);
     expect(find.text('0→100%'), findsWidgets);
 
+    await tester.ensureVisible(find.text('High-priority todo'));
+    await pumpFrames(tester, 4);
     await tester.tap(find.text('High-priority todo'));
     await pumpFrames(tester, 6);
-    expect(find.text('Evolution record'), findsOneWidget);
+    expect(find.text('History'), findsOneWidget);
     expect(find.text('Demo leaf'), findsWidgets, reason: 'the group above, in the trail');
   });
 
@@ -94,25 +97,25 @@ void main() {
     await _chronicle(tester);
     await tester.tap(find.text('8 calls'));
     await pumpFrames(tester, 6);
-    expect(find.text('Periodic report · 4 hours'), findsOneWidget);
-    expect(find.text('58 seconds'), findsOneWidget);
-    expect(find.text('What you need to do'), findsOneWidget);
-    expect(find.text('Tasks advanced during this period'), findsOneWidget);
-    expect(find.text('Child summary'), findsOneWidget);
+    expect(find.text('Reports · 4 hours'), findsOneWidget);
+    expect(find.text('58 sec'), findsOneWidget);
+    expect(find.text('For you to do'), findsOneWidget);
+    expect(find.text('Tasks moved in this period'), findsOneWidget);
+    expect(find.text('Child reports'), findsOneWidget);
 
     // Scrolled down, down a level, and back up twice; the page is where it
     // was left.
-    double scrolled() => Scrollable.of(tester.element(find.text('Child summary'))).position.pixels;
-    await tester.drag(find.text('Child summary'), const Offset(0, -160));
+    double scrolled() => Scrollable.of(tester.element(find.text('Child reports'))).position.pixels;
+    await tester.drag(find.byType(ListView).last, const Offset(0, -160));
     await pumpFrames(tester, 6);
     final offset = scrolled();
     expect(offset, greaterThan(0));
     await tester.tap(find.text('Only checking was done this hour.'));
     await pumpFrames(tester, 6);
-    expect(find.text('Periodic report · 1 hour'), findsOneWidget);
+    expect(find.text('Reports · 1 hour'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await pumpFrames(tester, 6);
-    expect(find.text('Periodic report · 4 hours'), findsOneWidget);
+    expect(find.text('Reports · 4 hours'), findsOneWidget);
     expect(scrolled(), offset);
     await tester.tap(find.byTooltip('Back'));
     await pumpFrames(tester, 6);
@@ -123,16 +126,16 @@ void main() {
   testWidgets('a discussion card opens in full, and its task is a tap away', (tester) async {
     await _open(tester);
     await _chronicle(tester);
-    await tester.tap(find.text('Discussion 1'));
+    await tester.tap(find.text('Discussions 1'));
     await pumpFrames(tester, 6);
     expect(find.text('What is this?'), findsOneWidget);
-    expect(find.text('Replied'), findsOneWidget);
+    expect(find.text('Answered'), findsOneWidget);
     expect(find.text('8 calls'), findsNothing);
     await tester.tap(find.text('Low-priority todo'));
     await pumpFrames(tester, 6);
     expect(find.byType(SheetTitleBar), findsOneWidget);
     expect(find.text('2 / 5'), findsOneWidget);
-    expect(find.text('Discussion'), findsOneWidget);
+    expect(find.text('Discussions'), findsOneWidget);
   });
 
   testWidgets('a long press opens a task\'s page: its place, history and actions', (tester) async {
@@ -143,11 +146,11 @@ void main() {
     await tester.longPress(find.text('Subagent A: organize read-view field list'));
     await pumpFrames(tester, 6);
     expect(find.text('Timeline feature demo'), findsOneWidget);
-    expect(find.text('Evolution record'), findsOneWidget);
+    expect(find.text('History'), findsOneWidget);
     expect(find.text('0% → 100%'), findsOneWidget);
-    expect(find.text('Detailed record'), findsOneWidget);
+    expect(find.text('Details'), findsOneWidget);
     expect(find.text('Related reports'), findsNothing, reason: 'no report covers that day');
-    expect(find.text('Message'), findsOneWidget);
+    expect(find.text('Note'), findsOneWidget);
     expect(find.text('Pause'), findsNothing, reason: 'done');
   });
 
@@ -155,24 +158,24 @@ void main() {
     await _open(tester);
     await tester.longPress(find.text('Field list'));
     await pumpFrames(tester, 6);
-    expect(find.text('Subtask'), findsOneWidget);
-    expect(find.text('In progress simultaneously'), findsOneWidget);
-    await tester.tap(find.text('Sub-agent B: organize the usage FAQ'));
+    expect(find.text('Subtasks'), findsOneWidget);
+    expect(find.text('In parallel'), findsOneWidget);
+    await tester.tap(find.text('Subagent B: organize the usage FAQ'));
     await pumpFrames(tester, 6);
-    expect(find.text('In progress simultaneously'), findsNothing, reason: 'on the subtask now');
+    expect(find.text('In parallel'), findsNothing, reason: 'on the subtask now');
     expect(find.byIcon(AppIcons.back), findsOneWidget);
 
     // Its trail leads back up to the group.
     await tester.tap(find.text('Field list'));
     await pumpFrames(tester, 6);
-    expect(find.text('Subtask'), findsOneWidget);
+    expect(find.text('Subtasks'), findsOneWidget);
   });
 
   testWidgets('the overview opens in full: every task under way and every one stuck', (tester) async {
     await _open(tester);
     expect(find.text('Merge into one description'), findsWidgets);
     expect(find.textContaining('+1'), findsWidgets);
-    await tester.tap(find.text('Doing'));
+    await tester.tap(find.text('Now'));
     await pumpFrames(tester, 6);
     expect(find.text('Low-priority todo'), findsNWidgets(2), reason: 'in the overview and in the tree');
   });
@@ -241,7 +244,7 @@ void main() {
     expect(find.text('任务条目 #59', skipOffstage: false), findsNothing);
 
     // Switch to chronicle: top report visible, far-offscreen report #39 not built.
-    await tester.tap(find.textContaining('时间脉络'));
+    await tester.tap(find.textContaining('Chronicle'));
     await pumpFrames(tester, 6);
     expect(find.textContaining('第 0 条周期报告正文内容'), findsOneWidget);
     expect(find.textContaining('第 39 条周期报告正文内容', skipOffstage: false), findsNothing);

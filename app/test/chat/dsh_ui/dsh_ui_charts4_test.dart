@@ -176,7 +176,7 @@ void main() {
         ...plan,
         'tasks': [
           ...plan['tasks']! as List,
-          {'name': 'Retrospective', 'start': 'December 21, 2026 14:30'},
+          {'name': 'Retrospective', 'start': '2026-12-21 14:30'},
         ],
       });
       final g = chart.gantt!;
@@ -325,12 +325,12 @@ void main() {
     });
 
     test('each reads as one line', () {
-      expect(summary(plan), '[View] Chart: Gantt chart, 4 items, 12/1 to 12/20');
-      expect(summary(funnel), '[View] Chart: visits=1,000 people, sign-ups=400 people, orders=120 people');
+      expect(summary(plan), '[View] Chart: Gantt chart, 4 tasks, 12/1 to 12/');
+      expect(summary(funnel), '[View] Chart: Visits=1,000 person, Sign-ups=400');
       // (Clipped where every summary is.)
-      expect(summary(waterfall), startsWith('[View] Chart: Revenue=+1M, Subsidy=+300K, Cost=−400K, Profit=90'));
-      expect(summary(boxes), '[View] Chart: Class 1 median 5.5 points, Class 2 median 6 points');
-      expect(summary(candles), '[View] Chart: 3 candlesticks, last close 12.6 yuan (+20%)');
+      expect(summary(waterfall), '[View] Chart: Revenue=+100 ten thousand, Subsid');
+      expect(summary(boxes), '[View] Chart: Class 1 median 5.5 cent, Class 2 ');
+      expect(summary(candles), '[View] Chart: 3 candles, last close 12.6 yuan (');
     });
   });
 
@@ -362,15 +362,15 @@ void main() {
       expect(find.text('Progress'), findsOneWidget);
 
       await tapAt(funnel, '_FunnelPainter', (r) => Offset(r.center.dx, r.top + 60));
-      expect(find.text('Conversion rate'), findsOneWidget);
+      expect(find.text('Conversion'), findsOneWidget);
       expect(find.textContaining('40%', findRichText: true), findsWidgets);
 
       await tapAt(waterfall, '_WaterfallPainter', (r) => Offset(r.left + r.width * 0.62, r.center.dy));
-      expect(find.text('Cumulative'), findsOneWidget);
+      expect(find.text('Running total'), findsOneWidget);
 
       await tapAt(boxes, '_BoxPainter', (r) => Offset(r.left + r.width * 0.4, r.center.dy));
       expect(find.text('Median'), findsOneWidget);
-      expect(find.text('Outlier'), findsOneWidget);
+      expect(find.text('Outliers'), findsOneWidget);
 
       await tapAt(candles, '_CandlePainter', (r) => Offset(r.right - 20, r.center.dy));
       expect(find.text('Close'), findsOneWidget);
@@ -420,10 +420,10 @@ void main() {
       final handle = tester.ensureSemantics();
       for (final (json, label) in [
         (plan, RegExp('^Gantt chart. Design: 12/1 to 12/5, progress 60%')),
-        (funnel, RegExp('^Funnel chart. 1,000 visitors, 400 sign-ups, 40% conversion')),
-        (waterfall, RegExp('^Waterfall chart. Revenue \\+1 million, cumulative 1 million.*Profit: total 900k')),
-        (boxes, RegExp('^Box plot. Class 1: min 1 point, lower quartile 3.25 points, median 5.5 points.*1 outlier')),
-        (candles, RegExp('^K-line chart. 3 candles, 2026-12-01 to 2026-12-03: high 13 yuan, low 9 yuan')),
+        (funnel, RegExp(r'^Funnel chart\. Visits 1,000 person, Sign-ups 400 person, conversion 40%')),
+        (waterfall, RegExp(r'^Waterfall chart\. Revenue \+100 ten thousand, running total 100 ten thousand.*Profit: total 90 ten thousand')),
+        (boxes, RegExp(r'^Box plot\. Class 1: min 1 cent, Q1 3\.25 cent, median 5\.5 cent.*1 outlier')),
+        (candles, RegExp(r'^Candlestick chart\. 3 candles, 2026-12-01 to 2026-12-03: high 13 yuan, low 9 yuan')),
       ]) {
         await tester.pumpWidget(host(DshUiChartView(chart: chartOf(json))));
         expect(find.bySemanticsLabel(label), findsOneWidget, reason: '${json['kind']}');
@@ -766,7 +766,7 @@ void main() {
       });
       final g = (view.root as DshUiChart).gantt!;
       expect(g.tasks[0].end, DateTime.utc(2026, 12, 1).add(const Duration(days: 36500)));
-      expect(view.issues.single.message, '1 task is longer than 100 years; draw it as 100 years');
+      expect(view.issues.single.message, '1 task is longer than 100 years; drawn as 100 years');
       expect(g.timed, isFalse);
       expect([for (final t in g.tasks.skip(1)) t.progress], [0.01, 1.0, 0.4, 0.4]);
 
@@ -777,7 +777,7 @@ void main() {
       };
       final h = chartOf(half).gantt!;
       expect((h.tasks.single.end, h.timed), (DateTime.utc(2026, 12, 1, 12), true));
-      expect(summary(half), '[View] Chart: Gantt chart, 1 item, 12/1 00:00 to 12/1 12:00');
+      expect(summary(half), '[View] Chart: Gantt chart, 1 task, 12/1 00:00 t');
     });
 
     test('ends put the right way round keep how precisely each was given', () {
@@ -794,7 +794,7 @@ void main() {
     test('a plan of whole days ends on its last day, a milestone after it included', () {
       Map<String, Object?> plan(List<Map<String, Object?>> tasks) => {'type': 'chart', 'kind': 'gantt', 'tasks': tasks};
       final work = {'name': 'a', 'start': '2026-12-01', 'end': '2026-12-20'};
-      expect(summary(plan([work])), '[View] Chart: Gantt chart, 1 item, 12/1 to 12/20');
+      expect(summary(plan([work])), '[View] Chart: Gantt chart, 1 task, 12/1 to 12/2');
       expect(
         summary(
           plan([
@@ -802,7 +802,7 @@ void main() {
             {'name': 'm', 'start': '2026-12-21', 'milestone': true},
           ]),
         ),
-        '[View] Chart: Gantt chart, 2 items, 12/1 to 12/21',
+        '[View] Chart: Gantt chart, 2 tasks, 12/1 to 12/',
       );
     });
 
@@ -816,7 +816,7 @@ void main() {
           {'label': 'c'},
         ],
       });
-      expect(view.issues.single.message, '2 values are not finite numbers and were left blank');
+      expect(view.issues.single.message, '2 non-finite values left blank');
     });
 
     testWidgets('a box plot says how many outliers there are, not how many are drawn', (tester) async {
@@ -1088,7 +1088,7 @@ void main() {
       };
       final g = chartOf(json).gantt!;
       expect((g.tasks.single.end, g.timed), (DateTime.utc(2026, 12, 1, 0, 1), true));
-      expect(summary(json), '[View] Chart: Gantt chart, 1 item, 12/1 00:00 to 12/1 00:01');
+      expect(summary(json), '[View] Chart: Gantt chart, 1 task, 12/1 00:00 t');
     });
 
     test('axis numbers too small for decimals read as powers of ten', () {

@@ -117,7 +117,7 @@ void main() {
 
   testWidgets('long-press and slide stretches the pick over the rows passed', (tester) async {
     await _open(tester)();
-    final start = tester.getCenter(find.text('Question 1: help me check this step'));
+    final start = tester.getCenter(find.text('Question 1: help me look at this step'));
     final gesture = await tester.startGesture(start);
     await tester.pump(const Duration(milliseconds: 600));
     expect(_picked(tester), {'u1'}, reason: 'nothing picked yet: the stretch starts where it was pressed');
@@ -125,7 +125,7 @@ void main() {
     await tester.pump();
     expect(_picked(tester), {'u1', 'a0', 'u11', 'a1'});
     // Back up a row: the stretch shrinks with the finger.
-    await gesture.moveTo(tester.getCenter(find.text('Question 2: help me check this step')));
+    await gesture.moveTo(tester.getCenter(find.text('Question 2: help me look at this step')));
     await tester.pump();
     expect(_picked(tester), {'u1', 'a0', 'u11'});
     await gesture.up();
@@ -179,7 +179,7 @@ void main() {
     expect(find.text('[Image] Help me adjust it'), findsOneWidget);
     AppLocale.use(AppLocale.en);
     await show();
-    expect(find.text('[Image] Help me tune it'), findsOneWidget);
+    expect(find.text('[Image] Help me adjust it'), findsOneWidget);
   });
 
   testWidgets('picked neighbours share a rail through their checks', (tester) async {
@@ -207,7 +207,7 @@ void main() {
 
   testWidgets('a pictures-only prompt reads as one', (tester) async {
     await _open(tester)();
-    expect(find.text('〔Image〕'), findsOneWidget);
+    expect(find.text('[Image]'), findsOneWidget);
     expect(
       MessagePickRow.preview(
         UserChatItem(
@@ -221,7 +221,7 @@ void main() {
           files: const [],
         ),
       ),
-      '〔2 images〕 Help me tune it',
+      '[2 images] Help me adjust it',
     );
   });
 

@@ -50,7 +50,7 @@ void main() {
   testWidgets('HarmonyOS: the box opens the system scan page and reports its text', (tester) async {
     await tester.pumpWidget(app('ohos'));
     expect(find.text('Recognize from album'), findsNothing, reason: 'the system scan page has its own album entry');
-    expect(find.text('Use system scanning; screenshots from album are also supported'), findsOneWidget);
+    expect(find.text('Uses the system scanner; also supports picking a screenshot'), findsOneWidget);
     expect(calls, isEmpty, reason: 'nothing opens before the tap');
 
     await tester.tap(find.text('Scan'));
@@ -67,8 +67,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(calls, ['scanQrCode']);
     expect(reported, isEmpty);
-    expect(find.textContaining('Scanner unavailable'), findsNothing);
-    expect(find.text('Use system scanning; screenshots from album are also supported'), findsOneWidget);
+    expect(find.textContaining('QR scanner unavailable'), findsNothing);
+    expect(find.text('Uses the system scanner; also supports picking a screenshot'), findsOneWidget);
     // Ready for another try.
     answer = () async => _code;
     await tester.tap(find.text('Scan'));
@@ -84,13 +84,13 @@ void main() {
       await tester.tap(find.text('Scan'));
       await tester.pumpAndSettle();
       expect(reported, isEmpty);
-      expect(find.text('Scanner unavailable; you can paste the pairing link to continue'), findsOneWidget);
+      expect(find.text('QR scanner unavailable. Paste the pairing link instead.'), findsOneWidget);
       expect(find.text('native text'), findsNothing);
 
       answer = () async => _code;
       await tester.tap(find.text('Scan'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Scanner unavailable'), findsNothing);
+      expect(find.textContaining('QR scanner unavailable'), findsNothing);
       expect(reported, [_code]);
       await leave(tester);
     });
@@ -102,7 +102,7 @@ void main() {
     await tester.pumpWidget(app('ohos'));
     await tester.tap(find.text('Scan'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Scanner unavailable'), findsOneWidget);
+    expect(find.textContaining('QR scanner unavailable'), findsOneWidget);
     expect(reported, isEmpty);
     await leave(tester);
   });
@@ -112,7 +112,7 @@ void main() {
     await tester.pumpWidget(app('ohos'));
     await tester.tap(find.text('Scan'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Scanner unavailable'), findsNothing);
+    expect(find.textContaining('QR scanner unavailable'), findsNothing);
     expect(reported, isEmpty);
     await leave(tester);
   });

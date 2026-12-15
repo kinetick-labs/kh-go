@@ -94,8 +94,8 @@ void main() {
     SharedPreferences.setMockInitialValues({ActiveHostController.prefsKey: const HostRef.relay('mac').encode()});
     await pump(tester, const RemoteScreen());
     await frames(tester, 3);
-    expect(find.text('Log in again'), findsOneWidget);
-    expect(find.text('Log in to KH Go Remote'), findsOneWidget);
+    expect(find.text('Sign in again'), findsOneWidget);
+    expect(find.text('Sign in to KH Go Remote'), findsOneWidget);
   });
 
   testWidgets('signed-out card offers one button per sign-in provider, GitHub first', (tester) async {
@@ -103,10 +103,10 @@ void main() {
     await pump(tester, const RemoteScreen());
     await frames(tester, 3);
     for (final provider in ['GitHub', 'Zhihu', 'Google']) {
-      expect(find.widgetWithText(FilledButton, 'Sign in with $provider'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Continue with $provider'), findsOneWidget);
     }
-    expect(tester.getTopLeft(find.text('Sign in with GitHub')).dy, lessThan(tester.getTopLeft(find.text('Log in with Zhihu')).dy));
-    await tester.tap(find.text('Sign in with GitHub'));
+    expect(tester.getTopLeft(find.text('Continue with GitHub')).dy, lessThan(tester.getTopLeft(find.text('Continue with Zhihu')).dy));
+    await tester.tap(find.text('Continue with GitHub'));
     await tester.pump();
     expect(relay.loginProviderIds, ['github']);
     // Let the flow finish so nothing keeps the controller alive after teardown.
@@ -119,7 +119,7 @@ void main() {
     relay.listError = StateError('raw server error');
     await pump(tester, const RemoteScreen());
     await frames(tester, 3);
-    expect(find.text('Could not get host list · tap to retry'), findsOneWidget);
+    expect(find.text('Couldn’t load hosts · Tap to retry'), findsOneWidget);
     expect(find.text('No hosts yet'), findsNothing);
     expect(find.textContaining('raw server'), findsNothing);
   });
@@ -149,10 +149,10 @@ void main() {
     await frames(tester, 3);
     final account = find.byKey(const ValueKey('remote-account'));
     expect(account, findsOneWidget);
-    expect(find.descendant(of: account, matching: find.text('Exit')), findsOneWidget);
+    expect(find.descendant(of: account, matching: find.text('Sign out')), findsOneWidget);
     expect(find.descendant(of: account, matching: find.text('Home Mac')), findsNothing);
     expect(tester.getRect(account).bottom, lessThan(tester.getTopLeft(find.text('Home Mac')).dy));
-    expect(find.byTooltip('Refresh host list'), findsOneWidget, reason: 'refresh lives in the bar now');
+    expect(find.byTooltip('Refresh hosts'), findsOneWidget, reason: 'refresh lives in the bar now');
   });
 
   testWidgets('an offline host is checked again when tapped, then used once it is online', (tester) async {
@@ -246,12 +246,12 @@ void main() {
     relay.user = null;
     final c = await pump(tester, const RemoteScreen());
     await frames(tester, 3);
-    await tester.tap(find.text('Self-hosted server · email login'));
+    await tester.tap(find.text('Self-hosted server · Email sign-in'));
     await frames(tester);
     await tester.enterText(find.byType(TextField).at(0), 'remote.example.com');
     await tester.enterText(find.byType(TextField).at(1), 'me@example.com');
     await tester.enterText(find.byType(TextField).at(2), 'pw');
-    await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await frames(tester);
     expect(relay.passwordLogins, [('me@example.com', 'pw')]);
     expect(c.read(relayServerProvider), 'https://remote.example.com');
@@ -262,12 +262,12 @@ void main() {
     relay.user = null;
     await pump(tester, const RemoteScreen());
     await frames(tester, 3);
-    await tester.tap(find.text('Self-hosted server · email login'));
+    await tester.tap(find.text('Self-hosted server · Email sign-in'));
     await frames(tester);
     await tester.enterText(find.byType(TextField).at(0), 'http://public.example.com');
     await tester.enterText(find.byType(TextField).at(1), 'me@example.com');
     await tester.enterText(find.byType(TextField).at(2), 'pw');
-    await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await frames(tester);
     expect(find.textContaining('Invalid server address'), findsOneWidget);
     expect(relay.passwordLogins, isEmpty);
@@ -344,7 +344,7 @@ void main() {
       goldenApp(home: const SshHostFormPage(), brightness: Brightness.dark, overrides: overrides()),
     );
     await frames(tester);
-    for (final label in ['Test connection', 'Save']) {
+    for (final label in ['Test', 'Save']) {
       final key = tester.getRect(
         find.ancestor(of: find.text(label), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)),
       );
@@ -369,7 +369,7 @@ void main() {
     await frames(tester);
     await tester.tap(find.text('Save'));
     await frames(tester);
-    expect(find.text('Enter the host address (IP or domain name)'), findsOneWidget, reason: 'shown under the field it is about');
+    expect(find.text('Enter a host address (IP or domain)'), findsOneWidget, reason: 'shown under the field it is about');
   });
 
   testWidgets('Switch back to local from the remote page', (tester) async {
@@ -380,7 +380,7 @@ void main() {
     final c = await pump(tester, const RemoteScreen());
     await frames(tester, 3);
     expect(c.read(activeHostProvider), HostRef.ssh(sampleSsh.id));
-    await tester.tap(find.text('Switch back to this device'));
+    await tester.tap(find.text('Use this phone'));
     await tester.pump();
     expect(c.read(activeHostProvider), HostRef.local);
   });

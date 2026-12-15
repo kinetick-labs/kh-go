@@ -161,7 +161,7 @@ Map<String, Object?> quickPlugin({List<String> wants = const []}) => plugin(
   icon: 'bolt',
   wants: wants,
   composer: [
-    {'id': 'translate', 'label': 'Translate to English', 'icon': 'translate'},
+    {'id': 'translate', 'label': 'To English', 'icon': 'translate'},
     {
       'id': 'hello',
       'label': 'Say hi',

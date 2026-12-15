@@ -144,7 +144,7 @@ void main() {
       await tester.tap(find.text('Broken preset'));
       await tester.pumpAndSettle();
       expect(find.text(broken), findsOneWidget);
-      await tester.tap(find.text('Set as default for new conversations'));
+      await tester.tap(find.text('Use for new chats'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('settings/update'), isEmpty);
     });
@@ -172,16 +172,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('New agent preset'), findsWidgets);
 
-    await tester.enterText(find.widgetWithText(TextField, 'For example: Code Review'), 'Code Review');
+    await tester.enterText(find.widgetWithText(TextField, 'For example: Code review'), 'Code Review');
     await pumpFrames(tester);
     expect(find.widgetWithText(TextField, 'code-review'), findsOneWidget, reason: 'id follows the name');
-    await tester.enterText(find.widgetWithText(TextField, 'Describe in one sentence what it is good for'), 'Review changes read-only');
+    await tester.enterText(find.widgetWithText(TextField, 'Describe what it’s for in one sentence'), 'Review changes read-only');
     await tester.enterText(
       find.widgetWithText(TextField, 'You are a coding agent powered by the {{model}} model.'),
       'You are a code reviewer; read only, do not modify.',
     );
-    await reveal(tester, find.text('Web search and reading tools'));
-    await tester.tap(find.text('Web search and reading tools'));
+    await reveal(tester, find.text('Web search and fetch tool'));
+    await tester.tap(find.text('Web search and fetch tool'));
     await pumpFrames(tester);
 
     await tester.tap(find.text('Start creating'));
@@ -190,17 +190,17 @@ void main() {
     expect(sessions.creates, 1);
     expect(carrier.argsOf('agentPresets/select').single, {'agentId': 'new-1', 'agentPreset': 'cordis'});
     final text = sentText();
-    expect(text, startsWith('Create agent preset Code Review (code-review): write these two files in the workspace (content as-is)'));
+    expect(text, startsWith('Create agent preset “Code Review” (code-review): Write these two files verbatim in the workspace'));
     expect(text, contains('"name": "@local/dsh-preset-code-review"'));
     expect(text, contains('    - id: preset-code-review\n'));
-    expect(text, contains('        description: "只读审查改动"\n        order: 11\n'));
+    expect(text, contains('        description: "Review changes read-only"\n        order: 11\n'));
     expect(
       text,
       contains(
         '          - id: tool-web\n            name: \'@deepseek-ai/dsh-tool-web\'\n            disabled: true\n',
       ),
     );
-    expect(text, contains('prefix: ’You are a code reviewer; read only, do not modify.’'));
+    expect(text, contains('prefix: "You are a code reviewer; read only, do not modify."'));
     expect(find.byType(PresetEditorPage), findsNothing, reason: 'back to the chat');
     final container = ProviderScope.containerOf(tester.element(find.byType(AgentPresetsPage)));
     expect(container.read(currentSessionProvider), 'new-1');
@@ -210,7 +210,7 @@ void main() {
     await pump(tester, const AgentPresetsPage());
     await tester.tap(find.text('PTC mode'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Duplicate as new preset'));
+    await tester.tap(find.text('Duplicate preset'));
     await tester.pumpAndSettle();
     expect(find.text('Duplicate agent preset'), findsWidgets);
     expect(find.widgetWithText(TextField, 'PTC mode copy'), findsOneWidget);
@@ -221,12 +221,12 @@ void main() {
 
   testWidgets('Identifier already taken is flagged in place', (tester) async {
     await pump(tester, const PresetEditorPage());
-    await tester.enterText(find.widgetWithText(TextField, 'For example: Code Review'), 'Review');
+    await tester.enterText(find.widgetWithText(TextField, 'For example: Code review'), 'Review');
     await pumpFrames(tester);
     await tester.enterText(find.widgetWithText(TextField, 'review-2'), 'review');
     await tester.tap(find.text('Start creating'));
     await tester.pumpAndSettle();
-    expect(find.text('This identifier is already in use'), findsOneWidget);
+    expect(find.text('This ID is already in use'), findsOneWidget);
     expect(carrier.argsOf('session/prompt'), isEmpty);
   });
 
@@ -243,11 +243,11 @@ void main() {
     expect(find.text('Edit agent preset'), findsWidgets);
     final id = tester.widget<TextField>(find.widgetWithText(TextField, 'review'));
     expect(id.enabled, isFalse);
-    await tester.tap(find.text('Start update'));
+    await tester.tap(find.text('Start updating'));
     await tester.pumpAndSettle();
     final text = sentText();
-    expect(text, startsWith('Update agent preset Code Review (review)'));
-    expect(text, contains('First remove bundle `@local/dsh-preset-review`, then use install_bundle to install the `dsh-preset-review` directory'));
+    expect(text, startsWith('Update agent preset “Code Review” (review):'));
+    expect(text, contains('remove bundle `@local/dsh-preset-review`, then use install_bundle to install the `dsh-preset-review` directory'));
     expect(text, contains('        order: 10\n'));
   });
 
@@ -258,7 +258,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
-    expect(find.text('Delete Code Review?'), findsOneWidget);
+    expect(find.text('Delete “Code Review”?'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(carrier.argsOf('pluginManager/removeBundle').single, {'name': '@local/dsh-preset-review'});
@@ -269,7 +269,7 @@ void main() {
     await pump(tester, const AgentPresetsPage());
     await tester.tap(find.text('Standard mode'));
     await tester.pumpAndSettle();
-    expect(find.text('Duplicate as new preset'), findsOneWidget);
+    expect(find.text('Duplicate preset'), findsOneWidget);
     expect(find.text('Edit'), findsNothing);
     expect(find.text('Delete'), findsNothing);
   });
@@ -279,8 +279,8 @@ void main() {
     group('goldens ($mode)', () {
       testWidgets('new preset', (tester) async {
         await pump(tester, const PresetEditorPage(), brightness: brightness);
-        await tester.enterText(find.widgetWithText(TextField, 'For example: Code Review'), 'Code Review');
-        await tester.enterText(find.widgetWithText(TextField, 'Describe in one sentence what it is good for'), 'Review changes read-only and list issues one by one');
+        await tester.enterText(find.widgetWithText(TextField, 'For example: Code review'), 'Code Review');
+        await tester.enterText(find.widgetWithText(TextField, 'Describe what it’s for in one sentence'), 'Review changes read-only and list issues one by one');
         FocusManager.instance.primaryFocus?.unfocus();
         await pumpFrames(tester);
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/preset_editor_new_$mode.png'));

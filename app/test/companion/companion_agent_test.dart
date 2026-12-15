@@ -136,7 +136,7 @@ void main() {
     expect(results.map((result) => result['tool_use_id']), ['call-one', 'call-two']);
     expect(results.first['is_error'], isTrue);
     expect(results.first['content'], contains('Not applied'));
-    expect(agent.text, '我先看看。\n第一件没改，第二件处理好了。');
+    expect(agent.text, 'Let me take a look first.\nThe first was not changed; the second is handled.');
     expect(agent.error, isNull);
     expect(agent.running, isFalse);
     expect(usage.map((receipt) => receipt.outputTokens), [5, 7]);
@@ -428,7 +428,7 @@ void main() {
     expect(hostResults.first['is_error'], isTrue);
     expect(hostResults.first['content'], contains('Not applied'));
     expect(hostResults.last['content'], '{"ok":true}');
-    expect(hostAgent.text, '我先看看。已核对两项。\n第一件没改，第二件处理好了。');
+    expect(hostAgent.text, 'Let me take a look first. Both items checked.\nThe first was not changed; the second is handled.');
     expect(hostAgent.error, isNull);
     expect(hostAgent.running, isFalse);
     expect(hostUsage, hasLength(2));
@@ -958,14 +958,14 @@ void main() {
 
     await heard.future;
     final first = frames.last;
-    expect(first.words, 'A');
+    expect(first.words, '甲');
     expect(first.wordRangesFrom(1, 2), isEmpty);
     release.complete();
     await turn;
     expect(agent.error, isNull);
     expect(posts, 1);
     expect(agent.text, '$firstRaw\uDE42尾');
-    expect(frames.last.words, 'A🙂tail');
+    expect(frames.last.words, '甲🙂尾');
     expect(frames.every((frame) => !RegExp(r'\p{Cs}', unicode: true).hasMatch(frame.words)), isTrue);
     expect(first.wordRangesFrom(1, 2), isEmpty);
   });
@@ -1228,7 +1228,7 @@ void main() {
         onSelected: adapter.grantSelection,
       );
       expect(agent.error, isNull);
-      expect(agent.text, '那条已经忘掉了。\n没问题。');
+      expect(agent.text, 'That one has already been forgotten.\nNo problem.');
       expect(memory.store.noticeSuppressed('c' * 64), isTrue);
       expect(memory.store.messages().map((r) => r['role']), ['user']);
     },

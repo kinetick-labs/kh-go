@@ -23,7 +23,7 @@ void main() {
         hit.spot?.id,
     ];
     expect(search('Phone control'), contains('page:phone'));
-    expect(search('Return when done'), contains('phone-return'));
+    expect(search('Back to KH Go when done'), contains('phone-return'));
     expect(search('Phone control', ios: false), isNot(contains('page:phone')));
     expect(SettingsIndex.androidOnlyLink('phone', ios: true), isFalse);
     expect(SettingsIndex.androidOnlyLink('phone'), isTrue);

@@ -116,7 +116,7 @@ void main() {
     });
     await _show(tester, 'tavern-tool-remember-mode');
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-tool-remember-mode')), matching: find.text('Auto')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-tool-remember-mode')), matching: find.text('Automatically')),
     );
     await tester.pumpAndSettle();
     expect(engine.patches.last, {
@@ -145,7 +145,7 @@ void main() {
     await _settings(tester, DeferredTavern(Future.value(engine)));
     await _show(tester, 'tavern-tool-roll');
     await _flip(tester, 'tavern-tool-roll');
-    expect(find.text('Not changed: invalid_stored_policy'), findsOneWidget);
+    expect(find.text("Didn't change: invalid_stored_policy"), findsOneWidget);
     expect(_on(tester, 'tavern-tool-roll'), isTrue);
   });
 
@@ -156,7 +156,7 @@ void main() {
       ];
     await _settings(tester, DeferredTavern(Future.value(engine)));
     await _show(tester, 'tavern-tool-remember');
-    expect(find.text('Some parts of the settings cannot be understood; the corresponding tools stay off for now'), findsOneWidget);
+    expect(find.text("Part of this setting couldn't be read; the tool it belongs to is off for now"), findsOneWidget);
   });
 
   testWidgets('the preview keeps no tools, so there is no Tools', (tester) async {

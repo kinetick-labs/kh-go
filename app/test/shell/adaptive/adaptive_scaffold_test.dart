@@ -303,14 +303,14 @@ void main() {
     // Rail: its own ≡ key, the header's goes; the panel shows.
     expect(chrome().showsMenuKey, isFalse);
     expect(chrome().showsPanelKey, isFalse);
-    expect(chrome().menuTooltip, 'Chat list');
+    expect(chrome().menuTooltip, 'Chats');
 
     open = false;
     tester.state<_HostState>(find.byType(_Host)).rebuild();
     await tester.pump();
     // Sidebar: the header's ≡ folds it; the corner key brings the panel.
     expect(chrome().showsMenuKey, isTrue);
-    expect(chrome().menuTooltip, 'Collapse conversation list');
+    expect(chrome().menuTooltip, 'Collapse chat list');
     expect(chrome().showsPanelKey, isTrue);
   });
 }

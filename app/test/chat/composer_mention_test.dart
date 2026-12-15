@@ -37,7 +37,7 @@ void main() {
 
     test('a sent message: wire, echoed labels, paths, not emails or words', () {
       final text =
-          'Check @lib/main.dart, $_login and @fix login] issue and also @"my dir/ '
+          'Check @lib/main.dart, $_login and @Fix login] issue and also @"my dir/ '
           'Send to a@b.com @everyone @README.md.';
       final tokens = parseMessageMentions(text, labels: ['Fix login] issue']);
       expect(
@@ -56,8 +56,8 @@ void main() {
     });
 
     test('the @ word at the caret', () {
-      expect(activeMentionQuery('Look at @ma', 6)?.query, 'ma');
-      expect(activeMentionQuery('Look at @ma', 6)?.start, 3);
+      expect(activeMentionQuery('Look at @ma', 11)?.query, 'ma');
+      expect(activeMentionQuery('Look at @ma', 11)?.start, 8);
       expect(activeMentionQuery('@', 1)?.query, '');
       expect(activeMentionQuery('@"my fi', 7)?.quoted, isTrue);
       expect(activeMentionQuery('@lib/', 5)?.pathOnly, isTrue);
@@ -78,14 +78,14 @@ void main() {
       expect(word, greaterThan(inside));
       expect(inside, greaterThan(spread));
       expect(fuzzyScore('readme', 'xyz'), isNull);
-      expect(fuzzyScore('Fix login', 'Sign In'), isNotNull);
+      expect(fuzzyScore('Fix login issue', 'login'), isNotNull);
     });
 
     test('ages read like the official menu', () {
       final now = DateTime(2026, 10, 24, 12);
       expect(mentionAge(now.subtract(const Duration(seconds: 20)), now), 'Just now');
-      expect(mentionAge(now.subtract(const Duration(minutes: 5)), now), '5 minutes');
-      expect(mentionAge(now.subtract(const Duration(hours: 3)), now), '3 hours');
+      expect(mentionAge(now.subtract(const Duration(minutes: 5)), now), '5 min');
+      expect(mentionAge(now.subtract(const Duration(hours: 3)), now), '3 h');
       expect(mentionAge(now.subtract(const Duration(days: 2)), now), '2 days');
       expect(mentionAge(now.subtract(const Duration(days: 70)), now), '2 months');
       expect(mentionAge(now.subtract(const Duration(days: 800)), now), '2 years');
@@ -97,43 +97,43 @@ void main() {
 
     setUp(() {
       c = MentionTextController();
-      c.value = const TextEditingValue(text: 'Look at @ma', selection: TextSelection.collapsed(offset: 6));
-      c.insertMention('@lib/main.dart', start: 3, end: 6);
+      c.value = const TextEditingValue(text: 'Look at @ma', selection: TextSelection.collapsed(offset: 11));
+      c.insertMention('@lib/main.dart', start: 8, end: 11);
     });
 
     test('picking replaces the @ word with the wire text and a space', () {
       expect(c.text, 'Look at @lib/main.dart ');
-      expect(c.selection, const TextSelection.collapsed(offset: 18));
+      expect(c.selection, const TextSelection.collapsed(offset: 23));
       expect(c.tokens.single.label, 'main.dart');
-      expect((c.tokens.single.start, c.tokens.single.end), (3, 17));
+      expect((c.tokens.single.start, c.tokens.single.end), (8, 22));
     });
 
     test('backspace at the chip deletes all of it', () {
       // The space first, then the chip in one go.
-      c.value = const TextEditingValue(text: 'Look at @lib/main.dart', selection: TextSelection.collapsed(offset: 17));
+      c.value = const TextEditingValue(text: 'Look at @lib/main.dart', selection: TextSelection.collapsed(offset: 22));
       expect(c.tokens, hasLength(1));
-      c.value = const TextEditingValue(text: 'Check @lib/main.dar', selection: TextSelection.collapsed(offset: 16));
-      expect(c.text, 'Look ');
-      expect(c.selection, const TextSelection.collapsed(offset: 3));
+      c.value = const TextEditingValue(text: 'Look at @lib/main.dar', selection: TextSelection.collapsed(offset: 21));
+      expect(c.text, 'Look at ');
+      expect(c.selection, const TextSelection.collapsed(offset: 8));
       expect(c.tokens, isEmpty);
     });
 
     test('the caret never rests inside a chip', () {
-      c.selection = const TextSelection.collapsed(offset: 9);
-      expect(c.selection.baseOffset, 17);
+      c.selection = const TextSelection.collapsed(offset: 12);
+      expect(c.selection.baseOffset, 22);
       // One step left from the end jumps to the start.
-      c.selection = const TextSelection.collapsed(offset: 16);
-      expect(c.selection.baseOffset, 3);
+      c.selection = const TextSelection.collapsed(offset: 21);
+      expect(c.selection.baseOffset, 8);
       // A range grows to whole chips.
-      c.selection = const TextSelection(baseOffset: 1, extentOffset: 8);
-      expect((c.selection.start, c.selection.end), (1, 17));
+      c.selection = const TextSelection(baseOffset: 1, extentOffset: 12);
+      expect((c.selection.start, c.selection.end), (1, 22));
     });
 
     test('typing inside a chip lands after it; text around it shifts it', () {
-      c.value = const TextEditingValue(text: 'Look at @lib/mXain.dart ', selection: TextSelection.collapsed(offset: 10));
+      c.value = const TextEditingValue(text: 'Look at @lib/mXain.dart ', selection: TextSelection.collapsed(offset: 15));
       expect(c.text, 'Look at @lib/main.dartX ');
       c.value = const TextEditingValue(text: 'Please take a look at @lib/main.dartX ', selection: TextSelection.collapsed(offset: 1));
-      expect((c.tokens.single.start, c.tokens.single.end), (4, 18));
+      expect((c.tokens.single.start, c.tokens.single.end), (22, 36));
     });
 
     test('a pasted or restored prompt gets its chips', () {
@@ -205,13 +205,13 @@ void main() {
       final c = await pump(tester);
       await tester.tap(find.byType(TextField));
       await tester.pump();
-      c.value = const TextEditingValue(text: 'View @', selection: TextSelection.collapsed(offset: 3));
-      c.insertMention('@lib/main.dart', start: 2, end: 3);
+      c.value = const TextEditingValue(text: 'View @', selection: TextSelection.collapsed(offset: 6));
+      c.insertMention('@lib/main.dart', start: 5, end: 6);
       await tester.pump();
       // Delete the trailing space, then the chip.
       await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
       await tester.pump();
-      expect(c.text, 'Check @lib/main.dart');
+      expect(c.text, 'View @lib/main.dart');
       await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
       await tester.pump();
       expect(c.text, 'View ');
@@ -227,7 +227,7 @@ void main() {
           const Scaffold(
             body: Align(
               alignment: Alignment.topRight,
-              child: UserBubble(text: 'See what relation @lib/main.dart has to the @fix login] issue'),
+              child: UserBubble(text: 'See what relation @lib/main.dart has to the @Fix login] issue'),
             ),
           ),
         ),
@@ -256,7 +256,7 @@ void main() {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const UserBubble(text: 'See what relation @lib/main.dart has to the @fix login] issue'),
+                  const UserBubble(text: 'See what relation @lib/main.dart has to the @Fix login] issue'),
                   const SizedBox(height: 16),
                   UserBubble(text: 'Go through the pages under @lib/ui/ again against $_login and revise them', pendingLabel: 'Sending'),
                 ],

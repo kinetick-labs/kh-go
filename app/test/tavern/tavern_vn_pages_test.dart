@@ -2,7 +2,7 @@ import 'package:dsh_app/ui/tavern/tavern_vn_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// [n] sentences of about 25 characters each.
-String _sentences(int n) => List.generate(n, (i) => 'At sentence $i, she pushes the cup over, and the firelight flickers in her eyes.').join();
+String _sentences(int n) => List.generate(n, (i) => 'At sentence $i, she pushes the cup over, and the firelight flickers in her eyes.') .join(' ');
 
 int _count(String text, String c) => c.allMatches(text).length;
 
@@ -18,7 +18,7 @@ void main() {
     expect(pages.join(), paragraph); // nothing lost, nothing added
     for (final page in pages) {
       expect(page.length, lessThanOrEqualTo(tavernPageChars + 30));
-      expect(page, endsWith('。'));
+      expect(page, endsWith('.'));
     }
   });
 

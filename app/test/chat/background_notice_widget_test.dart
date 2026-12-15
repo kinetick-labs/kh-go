@@ -87,7 +87,7 @@ void main() {
                 'job-${'0123456789abcdef' * 8}\n'
                 '[View output](https://example.test/output)\n'
                 '{"source":{"kind":"user"}}';
-            final title = locale == AppLocale.en ? 'Background task notice' : 'Background task notification';
+            final title = locale == AppLocale.en ? 'Background task notice' : 'Background task notice';
             final name = '${locale.languageCode}-${brightness.name}-$scale';
             final captureCase =
                 (locale == AppLocale.en && brightness == Brightness.light && scale == 1) ||
@@ -167,7 +167,7 @@ void main() {
         'sk-0123456789abcdef0123456789abcdef';
     final prompt = notice(body);
     await tester.pumpWidget(noticeApp(prompt));
-    await tester.tap(find.text('Background task notification'));
+    await tester.tap(find.text('Background task notice'));
     await tester.pumpAndSettle();
     final displayed = tester.widget<SelectableText>(find.byType(SelectableText)).data!;
     expect(displayed, maskSecrets(body, mark: '•'));
@@ -200,12 +200,12 @@ void main() {
     );
     await tester.pumpWidget(screen('a'));
     await pumpFrames(tester);
-    await tester.tap(find.text('Background task notification'));
+    await tester.tap(find.text('Background task notice'));
     await pumpFrames(tester);
     expect(find.byType(SelectableText), findsOneWidget);
     await tester.pumpWidget(screen('b'));
     await tester.pump();
-    expect(find.text('Background task notification'), findsOneWidget);
+    expect(find.text('Background task notice'), findsOneWidget);
     expect(find.byType(SelectableText), findsNothing);
   });
 }

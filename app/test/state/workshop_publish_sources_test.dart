@@ -478,7 +478,7 @@ void main() {
       expect(localInput.description, 'Paper-ink reading theme with clear code blocks and light/dark dual colors.');
       expect(localInput.tags, ['Paper Ink', 'Cobalt Blue', 'Minimal']);
       expect(localInput.category, 'minimal');
-      expect(localSource.recommendedTags, containsAll(['Paper Ink', 'Serif']));
+      expect(localSource.recommendedTags, containsAll(['Paper & ink', '衬线']));
 
       // Picked theme ZIP also prefills all fields and infers retro category for mono terminal theme.
       final retroZip = workshopZip(root, {
@@ -500,7 +500,7 @@ void main() {
       expect(zipInput.description, 'Green phosphor retro terminal theme');
       expect(zipInput.tags, ['Terminal', 'Retro']);
       expect(zipInput.category, 'retro');
-      expect(zipSource.recommendedTags, contains('Monospace'));
+      expect(zipSource.recommendedTags, contains('等宽'));
     } finally {
       messenger.setMockMethodCallHandler(paths, null);
       container.dispose();

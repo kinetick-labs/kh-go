@@ -237,8 +237,8 @@ void main() {
       if (!staysInEditor) {
         expect(find.byType(saved ? PhoneSkillDetailPage : PhoneSkillsPage), findsOneWidget);
       }
-      final notice = fails ? 'This skill changed while you were editing; this modification did not overwrite it. Go back and look again.' :
-          saved ? 'Saved' : 'Received "WeChat send voice"; try it first';
+      final notice = fails ? "The skill changed meanwhile, so this edit didn't overwrite it. Go back and look again." :
+          saved ? 'Saved' : "Accepted “Send voice on WeChat”; it's on trial";
       expect(find.text(notice), timing == 'current' ? findsOneWidget : findsNothing);
       expect(changes, hasLength(1));
       expect(tester.takeException(), isNull);
@@ -318,13 +318,13 @@ void main() {
   testWidgets('the page: Learn from what you have done on by default, a learned skill with its state, turning learning off', (tester) async {
     final native = FakePhoneNative()..skills['phone-wechat-voice'] = _skill(state: 'active', uses: 12);
     await pumpPhone(tester, const PhoneSkillsPage(), native: native);
-    expect(find.text('Learn from what was done'), findsOneWidget);
+    expect(find.text('Learn from what KH Go does'), findsOneWidget);
     expect(find.text('Send voice on WeChat'), findsOneWidget);
-    expect(find.text('Frequently used · used 12 times'), findsOneWidget);
-    await tester.tap(find.text('Learn from what was done'));
+    expect(find.text('In use · used 12 times'), findsOneWidget);
+    await tester.tap(find.text('Learn from what KH Go does'));
     await settlePhone(tester);
     expect(native.learn, isFalse);
-    expect(find.text('When off, no new skills are drafted; those already accepted are still used as usual'), findsOneWidget);
+    expect(find.text('While off, no new drafts; accepted skills still work'), findsOneWidget);
   });
 
   testWidgets('adding a tied skill leaves the other rows in place', (tester) async {
@@ -382,7 +382,7 @@ void main() {
     expect(native.callsOf('skills.setEnabled').single.arguments, {'name': name, 'on': false});
     expect(native.callsOf('skills.list').length, reads + 1);
     expect(tester.widget<Switch>(toggle).value, isFalse);
-    expect(find.text('Phone skills are temporarily unavailable, try again later.'), findsOneWidget);
+    expect(find.text('Phone skills are unavailable right now; try again later.'), findsOneWidget);
   });
 
   for (final (host, selected) in [
@@ -424,13 +424,13 @@ void main() {
       ..drafts['d1'] = _draft()
       ..results['skills.accept'] = _skill();
     await pumpPhone(tester, const PhoneSkillsPage(drafts: true), native: native);
-    expect(find.text('Pending confirmation 1'), findsOneWidget);
-    expect(find.text('KH Go learned a new approach'), findsOneWidget);
+    expect(find.text('To review 1'), findsOneWidget);
+    expect(find.text('KH Go learned a new way to do this'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('phone-skill-draft-accept')));
     await settlePhone(tester);
     expect(native.calls.where((c) => c.method == 'skills.accept'), hasLength(1));
     expect(native.drafts, isEmpty);
-    expect(find.text('No draft to confirm'), findsOneWidget);
+    expect(find.text('Nothing to review'), findsOneWidget);
   });
 
   for (final (error, expired, extraReads) in [('changed', true, 1), ('changed', false, 1), ('sensitive', false, 0)]) {
@@ -667,7 +667,7 @@ void main() {
     expect(native.callsOf('skills.list'), isEmpty);
     await tester.tap(find.byKey(const ValueKey('open-skills')));
     await tester.pumpAndSettle();
-    expect(find.text('No draft to confirm'), findsOneWidget);
+    expect(find.text('Nothing to review'), findsOneWidget);
     final reads = native.callsOf('skills.list').length;
     expect(reads, 1);
     Navigator.of(tester.element(find.byType(PhoneSkillsPage))).pop();
@@ -677,7 +677,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('open-skills')));
     await tester.pumpAndSettle();
     expect(native.callsOf('skills.list').length, reads + 1);
-    expect(find.text('Pending confirmation 1'), findsOneWidget);
+    expect(find.text('To review 1'), findsOneWidget);
     expect(find.byType(PhoneSkillDraftCard), findsOneWidget);
   });
 
@@ -717,7 +717,7 @@ void main() {
       inChat.value = false;
       await tester.pumpAndSettle();
       expect(banner.mounted, isFalse);
-      await tester.tap(find.text('Restore'));
+      await tester.tap(find.text('Turn on'));
       await settlePhone(tester);
       if (disposeScope) {
         expect(native.callsOf('skills.setEnabled'), isEmpty);
@@ -726,7 +726,7 @@ void main() {
       }
       expect(native.callsOf('skills.setEnabled').single.arguments, {'name': 'phone-wechat-voice', 'on': true});
       expect(native.skills['phone-wechat-voice']!['state'], refused ? 'suspended' : 'active');
-      expect(find.text('This skill changed while you were editing; this modification did not overwrite it. Go back and look again.'), refused ? findsOneWidget : findsNothing);
+      expect(find.text("The skill changed meanwhile, so this edit didn't overwrite it. Go back and look again."), refused ? findsOneWidget : findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

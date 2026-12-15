@@ -20,7 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/harness.dart';
 
-const _short = 'Timeout retry sent one extra request';
+const _short = 'Timeout retry';
 const _long =
     'The **timeout retry** sent one extra request: the first request timed out at 30 seconds, the client retried,'
     'but the server had actually already finished the first one, so the same order was submitted twice.';
@@ -104,7 +104,7 @@ void main() {
 
   group('blockquote', () {
     test('a quote goes in front as a blockquote, a blank line after', () {
-      expect(withQuote('第一行\n\n第三行', 'Why is this?'), '> 第一行\n>\n> 第三行\n\n这是为什么？');
+      expect(withQuote('第一行\n\n第三行', 'Why is this?'), '> 第一行\n>\n> 第三行\n\nWhy is this?');
       expect(withQuote('Quote only', ''), '> Quote only');
       expect(withQuote('   ', 'As is'), 'As is');
     });
@@ -130,7 +130,7 @@ void main() {
     });
 
     test('quoteLine shows the passage on one line without Markdown marks', () {
-      expect(quoteLine('## 原因\n- 是**超时重试**\n- `retry` 多了一次'), 'The cause is the timeout retry, one extra time');
+      expect(quoteLine('## Reason\n- **Timeout retry**\n- `retry` once extra'), 'Reason Timeout retry retry once extra');
     });
 
     test('quotes are kept per conversation', () {
@@ -206,7 +206,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     var removed = 0;
     await _pump(tester, onRemove: () => removed++);
-    expect(find.bySemanticsLabel('引用：$_short'), findsOneWidget);
+    expect(find.bySemanticsLabel('Quote: $_short'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Remove quote'));
     expect(removed, 1);
     semantics.dispose();

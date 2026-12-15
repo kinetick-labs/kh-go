@@ -143,7 +143,7 @@ void main() {
     expect(find.byKey(stageKey), findsOneWidget);
     expect(installed(), isTrue);
     // Straight on to her: the stage loading, no setup screen in between.
-    expect(find.text('She is swimming over…'), findsOneWidget);
+    expect(find.text("She's swimming over…"), findsOneWidget);
     expect(find.text('Bring her home'), findsNothing);
     // Nothing left lying around next to her folder.
     expect(temporaryPacks(), isEmpty);
@@ -154,15 +154,15 @@ void main() {
     SharedPreferences.setMockInitialValues({'companion_pack_removed': true});
     await open(tester, () async => _zip());
     await settle(tester, until: () => find.text('Bring her home').evaluate().isNotEmpty);
-    expect(find.text('Bring her home'), findsOneWidget);
-    expect(find.text('Import another asset pack'), findsOneWidget);
+    expect(find.text('Bring her home'), findsNWidgets(2));
+    expect(find.text('Import another pack'), findsOneWidget);
     expect(installed(), isFalse);
 
-    await tester.tap(find.text('Bring her home'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Bring her home'));
     await settle(tester, until: installationSettled);
     expect(find.byKey(stageKey), findsOneWidget);
     expect(installed(), isTrue);
-    expect(find.text('She is swimming over…'), findsOneWidget);
+    expect(find.text("She's swimming over…"), findsOneWidget);
     expect(temporaryPacks(), isEmpty);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool('companion_pack_removed'), isNull);
@@ -177,13 +177,13 @@ void main() {
     await IOOverrides.runWithIOOverrides(() async {
       await open(tester, () async => _zip());
       await settle(tester, until: () => find.text('Bring her home').evaluate().isNotEmpty);
-      expect(find.text('Bring her home'), findsOneWidget);
+      expect(find.text('Bring her home'), findsNWidgets(2));
       expect(installed(), isFalse);
       expect(leftovers(), isEmpty);
 
-      await tester.tap(find.text('Bring her home'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Bring her home'));
       await settle(tester, rounds: 10);
-      expect(find.text('Bring her home'), findsOneWidget);
+      expect(find.text('Bring her home'), findsNWidgets(2));
       expect(leftovers(), isEmpty);
       await close(tester);
     }, _FailingWrites());
@@ -193,8 +193,8 @@ void main() {
     await open(tester, () async => null);
     await settle(tester, until: () => find.text('Import asset pack').evaluate().isNotEmpty);
     expect(find.text('Import asset pack'), findsOneWidget);
-    expect(find.text('Bring her home'), findsNothing);
-    expect(find.text('Import another asset pack'), findsNothing);
+    expect(find.text('Bring her home'), findsOneWidget);
+    expect(find.text('Import another pack'), findsNothing);
     await close(tester);
   });
 }

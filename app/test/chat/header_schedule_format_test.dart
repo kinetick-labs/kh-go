@@ -40,11 +40,11 @@ void main() {
       DateTime(2026, 10, 24, 21, 30): 'Today 21:30',
       DateTime(2026, 10, 25, 9): 'Tomorrow 09:00',
       DateTime(2026, 10, 23, 21, 15): 'Yesterday 21:15',
-      DateTime(2026, 10, 27, 9): 'Tuesday 09:00',
-      DateTime(2026, 10, 30, 9): 'Friday 09:00',
-      DateTime(2026, 10, 31, 9): 'October 31, 09:00',
-      DateTime(2026, 10, 20, 9): 'October 20, 09:00',
-      DateTime(2027, 1, 4, 9): 'January 4, 2027 09:00',
+      DateTime(2026, 10, 27, 9): 'Tue 09:00',
+      DateTime(2026, 10, 30, 9): 'Fri 09:00',
+      DateTime(2026, 10, 31, 9): 'Oct 31 09:00',
+      DateTime(2026, 10, 20, 9): 'Oct 20 09:00',
+      DateTime(2027, 1, 4, 9): 'Jan 4, 2027 09:00',
     };
     for (final MapEntry(key: at, value: text) in cases.entries) {
       test(text, () => expect(scheduleStamp(at, _now), text));
@@ -64,22 +64,22 @@ void main() {
 
   group('scheduleRelative', () {
     final cases = {
-      const Duration(hours: 3): 'In 3 hours',
-      const Duration(hours: 2, minutes: 30): 'In 3 hours',
-      const Duration(hours: 1): 'In 1 hour',
-      const Duration(minutes: 59): 'In 59 minutes',
-      const Duration(hours: 23, minutes: 30): 'In 24 hours',
+      const Duration(hours: 3): 'In 3 h',
+      const Duration(hours: 2, minutes: 30): 'In 3 h',
+      const Duration(hours: 1): 'In 1 h',
+      const Duration(minutes: 59): 'In 59 min',
+      const Duration(hours: 23, minutes: 30): 'In 24 h',
       // From a day on: calendar days, agreeing with "Tomorrow / Tuesday".
       const Duration(days: 1, seconds: 1): 'In 1 day',
       const Duration(hours: 30): 'In 1 day',
       const Duration(days: 2, hours: 17, minutes: 40): 'In 3 days',
-      const Duration(seconds: 10): 'In 10 seconds',
-      const Duration(milliseconds: 300): 'In 1 second',
-      const Duration(minutes: -5): '5 minutes overdue',
-      const Duration(minutes: -5, seconds: -59): '5 minutes overdue',
-      const Duration(hours: -26): 'Overdue by 1 day',
-      const Duration(milliseconds: -500): 'Overdue by 1 second',
-      Duration.zero: 'Running soon',
+      const Duration(seconds: 10): 'In 10 sec',
+      const Duration(milliseconds: 300): 'In 1 sec',
+      const Duration(minutes: -5): '5 min overdue',
+      const Duration(minutes: -5, seconds: -59): '5 min overdue',
+      const Duration(hours: -26): '1 day overdue',
+      const Duration(milliseconds: -500): '1 sec overdue',
+      Duration.zero: 'Due now',
     };
     for (final MapEntry(key: offset, value: text) in cases.entries) {
       test('$offset → $text', () {
@@ -199,25 +199,25 @@ void main() {
   group('scheduleRuleLine', () {
     test('names a zone only when its clock differs from the phone', () {
       final shanghai = _task('daily', time: '21:30', zone: 'Asia/Shanghai');
-      expect(scheduleRuleLine(shanghai, deviceZone: 'Asia/Shanghai'), 'Every day 21:30');
+      expect(scheduleRuleLine(shanghai, deviceZone: 'Asia/Shanghai'), 'Daily at 21:30');
       // Same offset, another name: the same clock.
-      expect(scheduleRuleLine(shanghai, deviceZone: 'Asia/Hong_Kong', at: _now), 'Every day 21:30');
+      expect(scheduleRuleLine(shanghai, deviceZone: 'Asia/Hong_Kong', at: _now), 'Daily at 21:30');
       final tokyo = _task('daily', time: '09:00', zone: 'Asia/Tokyo');
-      expect(scheduleRuleLine(tokyo, deviceZone: 'Asia/Shanghai', at: _now), 'Every day at 09:00 (Tokyo · UTC+09:00)');
-      expect(scheduleRuleLine(tokyo), 'Every day 09:00');
+      expect(scheduleRuleLine(tokyo, deviceZone: 'Asia/Shanghai', at: _now), 'Daily at 09:00 (Tokyo · UTC+09:00)');
+      expect(scheduleRuleLine(tokyo), 'Daily at 09:00');
     });
 
     test('interval and one-shot rules carry no zone', () {
       expect(scheduleRuleLine(_task('every', every: 7200), deviceZone: 'UTC'), 'Every 2 hours');
-      expect(scheduleRuleLine(_task('at', next: DateTime.utc(2026, 10, 25)), deviceZone: 'UTC'), 'Once only');
+      expect(scheduleRuleLine(_task('at', next: DateTime.utc(2026, 10, 25)), deviceZone: 'UTC'), 'Once');
     });
   });
 
   test('headerScheduleLabel names one task, counts more', () {
     final one = _task('daily', next: DateTime(2026, 10, 24, 21, 30));
-    expect(headerScheduleLabel([one], _now), 'Automation task: daily report reminder, next today at 21:30');
+    expect(headerScheduleLabel([one], _now), 'Automation: Daily report reminder, next Today 21:30');
     final other = _task('every', title: 'Check build');
-    expect(headerScheduleLabel([one, other], _now), '2 automation tasks, next at today 21:30');
-    expect(headerScheduleLabel([_task('daily', title: '')], _now), 'Automation task: unnamed task');
+    expect(headerScheduleLabel([one, other], _now), '2 automations, next Today 21:30');
+    expect(headerScheduleLabel([_task('daily', title: '')], _now), 'Automation: Untitled automation');
   });
 }

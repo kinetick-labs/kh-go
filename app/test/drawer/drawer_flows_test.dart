@@ -75,7 +75,7 @@ void main() {
     );
     await tester.longPress(find.widgetWithText(DrawerFolderHeader, 'Work'));
     await _settle(tester);
-    await tester.tap(find.text('New conversation').last);
+    await tester.tap(find.text('New chat').last);
     await _settle(tester);
     expect(container.read(currentSessionProvider), isNull);
     expect(container.read(pendingSessionFolderProvider), 'f1');
@@ -107,7 +107,7 @@ void main() {
     await _settle(tester);
     final folderId = container.read(drawerViewProvider).folders.single.id;
     expect(container.read(drawerViewProvider).folderOf, {'s2': folderId});
-    expect(find.text('Moved to "Work" '), findsOneWidget);
+    expect(find.text('Moved to “Work”'), findsOneWidget);
     // Inside the folder: one indent in.
     final header = tester.getRect(find.widgetWithText(DrawerFolderHeader, 'Work'));
     final title = tester.getRect(find.descendant(of: _tile('Dark mode'), matching: find.text('Dark mode')));
@@ -144,18 +144,18 @@ void main() {
 
   testWidgets('filters: Running and Pending confirmation show only their matches, or say there are none', (tester) async {
     await _start(tester, pending: {'s3': PendingKind.approval});
-    expect(find.descendant(of: _tile('proot intro'), matching: find.text('Pending confirmation')), findsOneWidget);
+    expect(find.descendant(of: _tile('proot intro'), matching: find.text('Pending')), findsOneWidget);
     await tester.tap(find.widgetWithText(CapsuleChoiceChip, 'Running'));
     await _settle(tester);
     expect(_tile('Fix login button'), findsOneWidget);
     expect(_tile('Dark mode'), findsNothing);
-    await tester.tap(find.widgetWithText(CapsuleChoiceChip, 'Pending confirmation 1'));
+    await tester.tap(find.widgetWithText(CapsuleChoiceChip, 'Pending 1'));
     await _settle(tester);
     expect(_tile('proot intro'), findsOneWidget);
     expect(_tile('Fix login button'), findsNothing);
     await tester.tap(find.widgetWithText(CapsuleChoiceChip, 'Unread'));
     await _settle(tester);
-    expect(find.text('No unread conversations'), findsOneWidget);
+    expect(find.text('No unread chats'), findsOneWidget);
   });
 
   testWidgets('multi-select: delayed archive undo keeps folders, pin and the open one without Host writes', (
@@ -174,7 +174,7 @@ void main() {
     );
     await tester.tap(find.byType(DrawerViewButton));
     await _settle(tester);
-    await tester.tap(find.text('Multi-select'));
+    await tester.tap(find.text('Select'));
     await _settle(tester);
     expect(find.byType(SelectionActionBar), findsOneWidget);
     await tester.tap(_tile('Dark mode'));
@@ -185,7 +185,7 @@ void main() {
     await _settle(tester);
     expect(host.argsOf('workspace/archiveSession'), isEmpty);
     expect(host.argsOf('workspace/unarchiveSession'), isEmpty);
-    expect(find.text('Archived 2 conversations'), findsOneWidget);
+    expect(find.text('Archived 2 chats'), findsOneWidget);
     expect(host.pinned, ['s3']);
     expect(container.read(drawerViewProvider).folderOf, {'s2': 'f1', 's3': 'f1'});
     expect(container.read(drawerSelectionProvider), isNull);
@@ -210,7 +210,7 @@ void main() {
     final (_, container) = await _start(tester);
     await tester.longPress(_tile('Dark mode'));
     await _settle(tester);
-    await tester.tap(find.text('Multi-select'));
+    await tester.tap(find.text('Select'));
     await _settle(tester);
     expect(container.read(drawerSelectionProvider), {'s2'});
     await tester.tap(find.byType(DoneButton));

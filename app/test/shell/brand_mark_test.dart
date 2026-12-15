@@ -154,7 +154,7 @@ void main() {
         );
         await tester.pump();
         final word = await expectBrandLockup(tester, find.byType(BrandLockup));
-        final tagline = tester.getRect(find.text('KH Go on phone · Scan code to get'));
+        final tagline = tester.getRect(find.text('KH Go on your phone · Scan to get it'));
         expect(tagline.left, closeTo(word.left, 0.01));
         expect(tagline.top, greaterThanOrEqualTo(word.bottom));
       });

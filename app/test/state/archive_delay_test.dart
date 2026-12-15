@@ -119,7 +119,7 @@ void main() {
       }
       expect(host.argsOf('workspace/archiveSession'), isEmpty);
       expect(find.widgetWithText(SessionTile, 'Archive test'), findsNothing);
-      expect(find.text(bulk ? 'Archived 1 conversation' : 'Archived "Archive test"'), findsOneWidget);
+      expect(find.text(bulk ? 'Archived 1 chat' : 'Archived “Archive test”'), findsOneWidget);
       expect(container.read(currentSessionProvider), isNull);
       await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
       await _settle(tester);
@@ -314,10 +314,10 @@ void main() {
   testWidgets('a plan dropped by a reconnect says it was not archived and brings the row back', (tester) async {
     final (host, container) = await start(tester);
     await archive(tester);
-    expect(find.text('Archived "Archive test"'), findsOneWidget);
+    expect(find.text('Archived “Archive test”'), findsOneWidget);
     container.read(activeConnectionProvider).value!.client.mux.reconnect();
     await _settle(tester);
-    expect(find.text('Could not archive. Try again later.'), findsOneWidget);
+    expect(find.text('Couldn’t archive. Try again later.'), findsOneWidget);
     expect(find.widgetWithText(SnackBarAction, 'Undo'), findsNothing);
     expect(find.widgetWithText(SessionTile, 'Archive test'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
@@ -410,7 +410,7 @@ void main() {
         await _settle(tester);
         await tester.tap(find.text('Archive'));
         await _settle(tester);
-        expect(find.text('Archived "Third" '), findsOneWidget);
+        expect(find.text('Archived “Third”'), findsOneWidget);
         oldUndo(); // Second was sent when Third took the window.
         await tester.pump();
         expect(find.widgetWithText(SnackBarAction, 'Undo'), findsOneWidget);
@@ -441,7 +441,7 @@ void main() {
       await _settle(tester);
       expect(host.argsOf('workspace/archiveSession'), hasLength(outcome == 'third' ? 2 : 1));
       expect(host.argsOf('workspace/unarchiveSession'), isEmpty);
-      if (outcome == 'failure') expect(find.text('Could not archive. Try again later.'), findsOneWidget);
+      if (outcome == 'failure') expect(find.text('Couldn’t archive. Try again later.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

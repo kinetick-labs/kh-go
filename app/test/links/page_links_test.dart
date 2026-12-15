@@ -160,7 +160,7 @@ void main() {
       expect(await router.open(Uri.parse('dshgo://open/nope')), isFalse);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('Cannot open this link'), findsOneWidget);
+      expect(find.text('Can’t open this link'), findsOneWidget);
       expect(opened, isEmpty);
     });
 
@@ -216,7 +216,7 @@ void main() {
         expect(await router.open(Uri.parse('dshgo://open/nope')), isFalse);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
-        expect(find.text('Cannot open this link'), findsOneWidget);
+        expect(find.text('Can’t open this link'), findsOneWidget);
         expect(find.text(zh.harmonyPageUnavailable), findsNothing);
       });
     });

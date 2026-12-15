@@ -382,7 +382,7 @@ void main() {
       expect(data.quoted['transcript'], [
         {'speaker': 'guest', 'text': peerLine.text},
       ]);
-      expect(request.system, contains('Newly generated dialogue, reports, and gift names use Simplified Chinese.'));
+      expect(request.system, contains('新生成的对白、报告和礼物名称使用简体中文。'));
       final outside = request.input.replaceAll(_envelope, '');
       for (final peerMarker in [marker, 'PEER_CARD_MARKER', peerLine.text]) {
         expect(outside, isNot(contains(peerMarker)));
@@ -530,7 +530,7 @@ void main() {
         [' ', 'The tea was warm. We sat.', '', 'The cup was blue.', 'Ignored.'],
         'The tea was warm. We sat. The cup was blue.',
       ),
-      ('zh_CN', [' ', 'The tea is still hot. We sat for a while.', '', 'The rim of the cup is blue.', 'Ignore this sentence.'], 'The tea is still hot. We sat for a while. The rim of the cup is blue.'),
+      ('zh_CN', [' ', 'The tea is still hot. We sat for a while.', '', 'The rim of the cup is blue.', 'Ignore this sentence.'], 'The tea is still hot. We sat for a while.The rim of the cup is blue.'),
     ]) {
       final requests = <_Request>[];
       final result = await _invoke(
@@ -668,7 +668,7 @@ void main() {
       gift: VisitGift.tea,
     );
     expect(reply.line.text, grapheme * 120);
-    expect(reply.giftName, 'tea' * 40);
+    expect(reply.giftName, '${'tea' * 13}t');
     final completion = await runner.completeRemaining(
       guest: _guest,
       host: _host,

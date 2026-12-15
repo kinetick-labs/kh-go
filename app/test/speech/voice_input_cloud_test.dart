@@ -51,7 +51,7 @@ void main() {
   testWidgets('automatic: DeepSeek records, recognizes, and fills the draft', (tester) async {
     final cloud = FakeCloud('Hello world');
     final rig = _Rig(mode: VoiceMode.auto, cloud: cloud);
-    rig.input.selection = const TextSelection.collapsed(offset: 3);
+    rig.input.selection = TextSelection.collapsed(offset: rig.input.text.length);
     await rig.voice.start();
     expect(rig.voice.engine, VoiceEngine.cloud);
     expect(rig.voice.phase, VoicePhase.listening);
@@ -59,24 +59,24 @@ void main() {
     expect(rig.bridge.calls, isNot(contains('recognizer')));
     await rig.voice.stop();
     expect(cloud.heard, hasLength(1));
-    expect(rig.input.text, 'Before Hello World');
+    expect(rig.input.text, 'Before Hello world');
     expect(rig.voice.phase, VoicePhase.idle);
   });
 
   testWidgets('live words show in the draft while recording; the recording\'s text replaces them', (tester) async {
     final rig = _Rig(mode: VoiceMode.auto, cloud: FakeCloud('Hello world'), live: true);
-    rig.input.selection = const TextSelection.collapsed(offset: 3);
+    rig.input.selection = TextSelection.collapsed(offset: rig.input.text.length);
     await rig.voice.start();
     await tester.pump();
     rig.words!('Hello');
-    expect(rig.input.text, 'Ahead Hello');
+    expect(rig.input.text, 'Before Hello');
     rig.words!('Hello wo');
-    expect(rig.input.text, 'Before Hello World');
+    expect(rig.input.text, 'Before Hello wo');
     await rig.voice.stop();
-    expect(rig.input.text, 'Before Hello World');
+    expect(rig.input.text, 'Before Hello world');
     // Late words after the end change nothing.
     rig.words!('Hello world');
-    expect(rig.input.text, 'Before Hello World');
+    expect(rig.input.text, 'Before Hello world');
   });
 
   testWidgets('live words the recording does not confirm go: the draft is as it was', (tester) async {
@@ -122,7 +122,7 @@ void main() {
     await rig.voice.start();
     await rig.voice.stop();
     expect(rig.input.text, 'Before ');
-    expect(rig.messages.last.text, contains('Balance'));
+    expect(rig.messages.last.text, contains('DeepSeek balance'));
   });
 
   testWidgets('the system mode never asks for a cloud recognizer', (tester) async {

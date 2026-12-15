@@ -70,7 +70,7 @@ void main() {
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
     expect(
-      find.descendant(of: find.byKey(const ValueKey('code')), matching: find.text('Let her put on her going-out card first, so the neighbors recognize her.')),
+      find.descendant(of: find.byKey(const ValueKey('code')), matching: find.text('Dress her in an outfit card first, so neighbors know who she is.')),
       findsOneWidget,
     );
     expect(social.state.card, isNull);
@@ -109,7 +109,7 @@ void main() {
     await tester.pumpAndSettle();
     social.arrive(sampleStrangers.first);
     await tester.pumpAndSettle();
-    expect(find.text('Just became neighbors: ${sampleStrangers.first.fishName}'), findsOneWidget);
+    expect(find.text('New neighbors: ${sampleStrangers.first.fishName}'), findsOneWidget);
   });
 
   testWidgets('her code stays up and says who arrived as friends pair through it', (tester) async {
@@ -128,7 +128,7 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Several friends'), findsOneWidget);
+    expect(find.textContaining('several friends'), findsOneWidget);
 
     final [first, second] = sampleStrangers.take(2).toList();
     // Two friends fetched in one poll are both listed.
@@ -136,7 +136,7 @@ void main() {
       ..arrive(first)
       ..arrive(second);
     await tester.pumpAndSettle();
-    expect(find.text('Just became neighbors: ${first.fishName}, ${second.fishName}'), findsOneWidget);
+    expect(find.text('New neighbors: ${first.fishName}、${second.fishName}'), findsOneWidget);
     expect(find.byKey(const ValueKey('code')), findsOneWidget);
   });
 

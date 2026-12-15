@@ -76,7 +76,7 @@ void main() {
     expect(find.text(zh.workshopMineReasonEmpty), findsOneWidget);
     expect(world.client.reports, isEmpty);
 
-    await tester.enterText(find.byType(TextField), '抄了别人的图\n没有授权');
+    await tester.enterText(find.byType(TextField), 'Copied someone else’s image\nwithout permission');
     await tester.pump();
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Copied someone else’s image without permission');
     expect(find.text(zh.workshopMineReasonEmpty), findsNothing);

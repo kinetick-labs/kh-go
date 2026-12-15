@@ -57,9 +57,9 @@ void main() {
         },
       );
       expect(read, hasLength(4));
-      expect(request.text, '报价\nhttps://example.com/a');
+      expect(request.text, 'Quote\nhttps://example.com/a');
       expect(request.attachments.map((a) => (a.name, a.isImage)), [('a.png', true), ('报价单.pdf', false)]);
-      expect(request.problems, ['’movie.mp4’ is too large and was not added', 'Could not read ’gone.txt’', '’empty.txt’ is an empty file']);
+      expect(request.problems, ['“movie.mp4” is too large and wasn’t added', 'Couldn’t read “gone.txt”', '“empty.txt” is empty']);
       expect(request.voice, isFalse);
     });
 
@@ -82,9 +82,9 @@ void main() {
 
     test('says what each skip means', () {
       expect(skippedText(const SkippedShare(ShareSkipReason.tooMany)), 'Up to 9 attachments per message');
-      expect(skippedText(const SkippedShare(ShareSkipReason.tooLarge)), 'Some files were too large and were not added');
-      expect(skippedText(const SkippedShare(ShareSkipReason.unreadable, 'a.doc')), 'Could not read ’a.doc’');
-      expect(skippedText(const SkippedShare(ShareSkipReason.unreadable)), 'Some files could not be read');
+      expect(skippedText(const SkippedShare(ShareSkipReason.tooLarge)), 'A file was too large and wasn’t added');
+      expect(skippedText(const SkippedShare(ShareSkipReason.unreadable, 'a.doc')), 'Couldn’t read “a.doc”');
+      expect(skippedText(const SkippedShare(ShareSkipReason.unreadable)), 'Couldn’t read a file');
     });
   });
 
@@ -96,7 +96,7 @@ void main() {
       read: (_) async => throw const FileSystemException('x'),
     );
     expect(failed.attachments, isEmpty);
-    expect(failed.problems, ['Could not read ’a.bin’']);
+    expect(failed.problems, ['Couldn’t read “a.bin”']);
   });
 
   group('mergeIntoDraft', () {
@@ -108,7 +108,7 @@ void main() {
         request: ComposeRequest(text: 'Shared from', attachments: [_file('a.txt')]),
         filesAllowed: true,
       );
-      expect(merged.text, '先写了一句\n\n分享来的');
+      expect(merged.text, 'Wrote one sentence first\n\nShared from');
       expect(merged.attachments.map((a) => a.name), ['mine.png', 'a.txt']);
       expect(merged.problem, isNull);
     });
@@ -154,7 +154,7 @@ void main() {
         filesAllowed: false,
       );
       expect(merged.attachments.map((a) => a.name), ['b.png']);
-      expect(merged.problem, 'The current host can only send images');
+      expect(merged.problem, 'This host can only send images');
     });
 
     test('the request’s own problems come first', () {
@@ -187,7 +187,7 @@ void main() {
         filesAllowed: false,
       );
       expect(cut.text.length, maxComposerShareChars);
-      expect(cut.problem, '文字太长，只保留了前 $maxComposerShareChars 字');
+      expect(cut.problem, 'Text is too long. Kept the first $maxComposerShareChars characters.');
     });
 
     test('never cuts an emoji in half', () {

@@ -32,7 +32,7 @@ void main() {
         await tester.pumpAndSettle();
         // HTML renders in the app; a Word document needs the Host to convert it.
         expect(find.text('Preview'), extension == 'html' || converts ? findsOneWidget : findsNothing);
-        expect(find.text('Open with another app'), findsOneWidget);
+        expect(find.text('Open in another app'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
@@ -49,7 +49,7 @@ void main() {
     await tester.tap(find.byTooltip('View source'));
     await pumpFrames(tester, 8);
     expect(tester.widget<CodeBlock>(find.byType(CodeBlock)).code, contains(source));
-    expect(find.byTooltip('View effect'), findsOneWidget);
+    expect(find.byTooltip('View rendered'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

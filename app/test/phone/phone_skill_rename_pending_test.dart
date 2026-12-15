@@ -222,7 +222,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
     expect(native.renames, [_request('query', 'term')]);
-    expect(find.textContaining('This change did not overwrite it'), findsOneWidget);
+    expect(find.textContaining("this edit didn't overwrite it"), findsOneWidget);
     expect(find.text('〔query〕'), findsOneWidget);
     expect(find.text('〔term〕'), findsNothing);
     expect(tester.takeException(), isNull);

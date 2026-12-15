@@ -247,28 +247,28 @@ void main() {
         h.spot?.id ?? 'feature:${h.feature!.id}',
     ];
 
-    test('on Android: found by name in both languages', () {
+    test('on Android: found by name', () {
       expect(ids('Phone control', android: true), contains('page:phone'));
       expect(ids('phone control', android: true), contains('page:phone'));
-      expect(ids('Backend', android: true), contains('page:background'));
+      expect(ids('Keep alive', android: true), contains('page:background'));
       expect(ids('Battery optimization', android: true), contains('page:background'));
-      expect(ids('Desktop icon', android: true), contains('app-icon'));
-      expect(ids('Floating window', android: true), contains('pet-outside-app'));
-      expect(ids('System operation', android: true), isNot(contains('page:systemActions')));
+      expect(ids('App icon', android: true), contains('app-icon'));
+      expect(ids('Show outside the app', android: true), contains('pet-outside-app'));
+      expect(ids('System actions', android: true), isNot(contains('page:systemActions')));
       expect(ids('Calendar', android: true), isNot(contains('page:systemActions')));
     });
 
     test('on HarmonyOS: the words for what isn\'t there don\'t lead to pages without it', () {
-      for (final q in ['Color Picker', 'wallpaper']) {
+      for (final q in ['wallpaper']) {
         expect(ids(q, android: false), isNot(contains('accent')), reason: q);
         expect(ids(q, android: true), contains('accent'), reason: q);
       }
-      for (final q in ['Floating', 'overlay']) {
+      for (final q in ['overlay']) {
         expect(ids(q, android: false), isNot(contains('page:pets')), reason: q);
         expect(ids(q, android: true), contains('page:pets'), reason: q);
       }
-      expect(ids('Theme color', android: false), contains('accent'));
-      expect(ids('Desktop Pet', android: false), contains('page:pets'));
+      expect(ids('Colors', android: false), contains('accent'));
+      expect(ids('Pets', android: false), contains('page:pets'));
     });
 
     test('what isn\'t there isn\'t promised for later', () {
@@ -281,7 +281,7 @@ void main() {
     });
 
     test('the progress notification goes by its own name on HarmonyOS, the live activity on Android', () {
-      for (final q in ['Progress notification', 'Notification bar progress', 'Show progress notification', 'progress notification']) {
+      for (final q in ['Progress notification', 'progress notification', 'status bar progress', 'Show a progress notification']) {
         expect(ids(q, android: false), contains('notify-live'), reason: q);
         expect(ids(q, android: true), isNot(contains('notify-live')), reason: q);
       }
@@ -291,18 +291,17 @@ void main() {
       }
     });
 
-    test('on HarmonyOS: System operations by its name and what it does, in both languages', () {
+    test('on HarmonyOS: System actions by its name and what it does', () {
       for (final q in [
-        'System operation',
+        'System actions',
         'system actions',
-        'Dial',
+        'open app',
+        'calendar',
         'dialer',
-        'Send notification',
-        'Write clipboard',
+        'notification',
         'clipboard',
         'Phone control',
-        'Operate phone',
-        'Act on behalf',
+        'control phone',
         'phone control',
       ]) {
         expect(ids(q, android: false), contains('page:systemActions'), reason: q);
@@ -325,7 +324,7 @@ void main() {
     });
 
     test('on HarmonyOS: Background running by what happens there, not by a battery switch it hasn\'t got', () {
-      for (final q in ['Backend', 'Run in background', 'Kill background', 'Suspend', 'suspended']) {
+      for (final q in ['Background running', 'Keep alive', 'Suspend', 'suspended', 'paused', 'killed']) {
         expect(ids(q, android: false), contains('page:background'), reason: q);
       }
       for (final q in ['Battery optimization', 'Auto-start', 'autostart']) {

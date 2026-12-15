@@ -134,7 +134,7 @@ void main() {
     await tester.pump();
     expect(got.map((u) => u.queryParameters['payload']), ['cold', 'warm']);
     await tester.pump(const Duration(seconds: 5));
-    expect(find.text('Cannot open this link'), findsNothing);
+    expect(find.text('Can’t open this link'), findsNothing);
   });
 
   testWidgets('a cold-start dshgo://share/plugin link opens the install sheet', (tester) async {
@@ -148,7 +148,7 @@ void main() {
     expect(find.text('Reading notes'), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.text('Install'), findsOneWidget);
-    expect(find.text('Cannot open this link'), findsNothing);
+    expect(find.text('Can’t open this link'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('share-import-primary')));
     await tester.pumpAndSettle();
@@ -184,10 +184,10 @@ void main() {
       await tester.pumpWidget(_shell(extra: _shareOverrides(FakeEngine())));
       await tester.pump();
       await native.arrive(file.uri.toString());
-      await _waitFor(tester, find.text(kind == 'missing' ? 'Failed to read this file' : 'This share code is incomplete or corrupted'));
+      await _waitFor(tester, find.text(kind == 'missing' ? 'Couldn’t read this file' : 'This share code is incomplete or damaged'));
       expect(find.text('Install plugin'), findsNothing);
-      expect(find.text('Import config'), findsNothing);
-      expect(find.text('Cannot open this file'), findsNothing);
+      expect(find.text('Import settings'), findsNothing);
+      expect(find.text('Can’t open this file'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

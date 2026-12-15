@@ -49,7 +49,7 @@ void main() {
   testWidgets('while generating, typing and tapping send goes out right away', (tester) async {
     final harness = ChatHarness(session: 's1', states: {'s1': runningWith(const [])});
     await pumpScreen(tester, harness);
-    expect(find.text('Generating · you can interject'), findsOneWidget);
+    expect(find.text('Generating · Type to steer'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'Use pnpm not npm');
     // Let the stop key finish turning into ↑ before tapping it.
@@ -72,10 +72,10 @@ void main() {
     await tester.longPress(find.byIcon(AppIcons.send));
     await pumpFrames(tester);
     expect(find.text('Send mode'), findsOneWidget);
-    expect(find.text('Interject'), findsOneWidget);
+    expect(find.text('Steer'), findsOneWidget);
     expect(find.text('Queue'), findsOneWidget);
 
-    await tester.tap(find.text('Stop and send'));
+    await tester.tap(find.text('Interrupt and send'));
     await pumpFrames(tester);
     final c = harness.controllers['s1']!;
     expect(c.sent, ['Hold on a moment']);
@@ -103,21 +103,21 @@ void main() {
       },
     );
     await pumpScreen(tester, harness);
-    expect(find.text('Queued · sends after this turn'), findsOneWidget);
-    expect(pendingActions(tester), ['Send now', 'Switch to interject', 'Withdraw']);
+    expect(find.text('Queued · Next turn'), findsOneWidget);
+    expect(pendingActions(tester), ['Send now', 'Steer instead', 'Undo']);
 
-    await tester.tap(find.text('Switch to interject'));
+    await tester.tap(find.text('Steer instead'));
     await pumpFrames(tester);
     final c = harness.controllers['s1']!;
     expect(c.steered, ['r1']);
 
-    await tester.tap(find.text('Withdraw'));
+    await tester.tap(find.text('Undo'));
     await pumpFrames(tester);
     expect(c.withdrawn, ['r1']);
     // Back in the composer for editing.
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.controller!.text, 'Also update the README');
-    expect(find.text('Withdrawn; you can edit it and send again'), findsOneWidget);
+    expect(find.text('Undone. Edit and send again.'), findsOneWidget);
   });
 
   testWidgets('a steering message says the agent will see it next, no Switch to interject', (tester) async {
@@ -128,8 +128,8 @@ void main() {
       },
     );
     await pumpScreen(tester, harness);
-    expect(find.text('Interject · takes effect next step'), findsOneWidget);
-    expect(pendingActions(tester), ['Send now', 'Withdraw']);
+    expect(find.text('Steer · Next step'), findsOneWidget);
+    expect(pendingActions(tester), ['Send now', 'Undo']);
 
     await tester.tap(find.text('Send now'));
     await pumpFrames(tester);
@@ -148,8 +148,8 @@ void main() {
     );
     await pumpScreen(tester, harness);
     expect(find.text('Not sent'), findsOneWidget);
-    expect(find.text('Interject · takes effect next step'), findsNothing);
-    expect(pendingActions(tester), ['Send', 'Withdraw']);
+    expect(find.text('Steer · Next step'), findsNothing);
+    expect(pendingActions(tester), ['Send', 'Undo']);
 
     await tester.tap(find.text('Send'));
     await pumpFrames(tester);
@@ -166,7 +166,7 @@ void main() {
       },
     );
     await pumpScreen(tester, harness);
-    expect(pendingActions(tester), ['Switch to interject', 'Withdraw']);
+    expect(pendingActions(tester), ['Steer instead', 'Undo']);
   });
 
   testWidgets('before the Host reports it, a bubble has no actions', (tester) async {
@@ -178,7 +178,7 @@ void main() {
     );
     await pumpScreen(tester, harness);
     expect(find.text('Stopping this turn'), findsOneWidget);
-    expect(find.text('Withdraw'), findsNothing);
+    expect(find.text('Undo'), findsNothing);
   });
 
   testWidgets('a notice shows in info colours and can be dismissed', (tester) async {
@@ -187,12 +187,12 @@ void main() {
       states: {'s1': const ChatState(loading: false, notice: 'The current model can only read text, so the image was sent to the AI as a file')},
     );
     await pumpScreen(tester, harness);
-    expect(find.textContaining('Text only'), findsOneWidget);
+    expect(find.textContaining('can only read text'), findsOneWidget);
     expect(find.byIcon(AppIcons.info), findsOneWidget);
     expect(find.byIcon(AppIcons.error), findsNothing);
 
     await tester.tap(find.byTooltip('Close'));
     await pumpFrames(tester);
-    expect(find.textContaining('Text only'), findsNothing);
+    expect(find.textContaining('can only read text'), findsNothing);
   });
 }

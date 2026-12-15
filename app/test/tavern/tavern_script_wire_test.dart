@@ -602,7 +602,7 @@ void main() {
       expect((mvu['chatId'], mvu['enabled']), (chat, true));
       expect(mvu['issues'], isA<List<Object?>>());
       final parsed = await ok('parseMvuMessage', {
-        'message': "<UpdateVariable>_.set('affection', 0, 10);// had a drink</UpdateVariable>",
+        'message': "<UpdateVariable>_.set('Affection', 0, 10);// had a drink</UpdateVariable>",
         'previousData': {
           'stat_data': {'Affection': 0},
         },

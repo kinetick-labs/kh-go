@@ -89,7 +89,7 @@ void main() {
     test('strings with escapes and the comments a model card allows', () {
       const source = '{"type":"stack", // root\n"title":"a\\"b\\u4e2d","children":[$_metric,';
       final partial = readDshUiPartial(source)!;
-      expect(partial.json['title'], 'a"b middle');
+      expect(partial.json['title'], 'a"b中');
       expect(readDshUiPartial('{"type":"stack","title":"a\\u4e'), isNull);
     });
 

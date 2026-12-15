@@ -81,7 +81,7 @@ void main() {
     expect(find.text('75%'), findsOneWidget); // 150 of 200 from the cache
     expect(find.text('54'), findsOneWidget); // the reply
     expect(find.byType(TavernWorldHitTile), findsOneWidget);
-    expect(find.textContaining('the rain in town'), findsOneWidget);
+    expect(find.textContaining('raining in town'), findsOneWidget);
 
     // The whole record is a tap away.
     await tester.tap(find.byKey(const ValueKey('tavern-stage-inspect')));
@@ -97,7 +97,7 @@ void main() {
     await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('State')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-stage-state')), findsOneWidget);
-    expect(find.text('This card has no state yet'), findsOneWidget);
+    expect(find.text('This card keeps no state yet'), findsOneWidget);
 
     await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('Director')));
     await tester.pumpAndSettle();
@@ -148,7 +148,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('bot-action')));
     await tester.pumpAndSettle();
     final tile = find.byKey(const ValueKey('tavern-chat-preset'));
-    expect(find.descendant(of: tile, matching: find.text('Follow the default')), findsOneWidget);
+    expect(find.descendant(of: tile, matching: find.text('Default')), findsOneWidget);
 
     await tester.tap(tile);
     await tester.pumpAndSettle();

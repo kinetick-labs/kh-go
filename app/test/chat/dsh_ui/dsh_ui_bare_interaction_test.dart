@@ -31,7 +31,7 @@ void main() {
   for (final fenced in [false, true]) {
     final format = fenced ? 'fenced' : 'bare';
     for (final view in [
-      (name: 'options', source: _options, label: 'Option B', reply: 'Choose: Plan B'),
+      (name: 'options', source: _options, label: 'Option B', reply: 'Select: Option B'),
       (name: 'confirm', source: _confirm, label: 'Start', reply: 'Confirm: Start'),
     ]) {
       testWidgets('$format ${view.name}: the visible native answer can be sent', (tester) async {
@@ -80,7 +80,7 @@ void main() {
       final harness = await _mount(tester, _message(source, true));
       expect(find.byType(DshUiDialectCard), findsOneWidget);
       expect(find.byType(DshUiCard), findsNothing);
-      final fallback = find.descendant(of: find.byType(DshUiDialectCard), matching: find.textContaining('View in web version'));
+      final fallback = find.descendant(of: find.byType(DshUiDialectCard), matching: find.textContaining('View in KH Go Web'));
       expect(fallback, findsOneWidget);
       await tester.tap(fallback);
       await pumpFrames(tester);

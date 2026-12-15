@@ -65,13 +65,13 @@ void main() {
     // More than three lines: the window is pinned to three lines high (13 pt × 1.3 line height × 3), and does not grow with the content.
     expect(tester.getSize(ticker).height, closeTo(13 * 1.3 * 3, 0.5));
     // One continuous block of text with the latest characters still present; no more line splitting or ellipsis.
-    expect(find.descendant(of: ticker, matching: find.textContaining('The section being written is a bit longer')), findsOneWidget);
+    expect(find.descendant(of: ticker, matching: find.textContaining('This paragraph being written is a bit longer')), findsOneWidget);
     expect(find.textContaining('…'), findsNothing, reason: 'no ellipsis on the ticker');
     // Expand: the live window gives way to the full text; the two blocks won't both be in the tree.
     await tester.tap(find.text('Thinking'));
     await pumpFrames(tester, 6);
     expect(find.byType(ThinkingTicker), findsNothing);
-    expect(find.textContaining('The section being written is a bit longer'), findsOneWidget);
+    expect(find.textContaining('This paragraph being written is a bit longer'), findsOneWidget);
     // Click again: return to the three-line window.
     await tester.tap(find.text('Thinking'));
     await pumpFrames(tester, 6);
@@ -178,10 +178,10 @@ void main() {
         final path = tester.widget<SelectableText>(
           find.byWidgetPredicate(
             (w) =>
-                w is SelectableText && (w.textSpan?.toPlainText().contains('Line\u00a040\u2060–\u206044\u00a0') ?? false),
+                w is SelectableText && (w.textSpan?.toPlainText().contains('Lines\u00a040\u2060–\u206044') ?? false),
           ),
         );
-        expect(path.textSpan!.toPlainText(), contains('\u00a0·\u00a0line\u00a040\u2060–\u206044\u00a0'));
+        expect(path.textSpan!.toPlainText(), contains('\u00a0·\u00a0Lines\u00a040\u2060–\u206044'));
         // A long path wraps; the line never starts with the 「·」 (or
         // inside "lines 40–44"): the range goes with the path's last
         // part.

@@ -42,14 +42,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Visiting now'), findsOneWidget);
     expect(find.text(g0.text), findsOneWidget);
-    expect(find.text('等${host.fishName}回话…'), findsOneWidget);
+    expect(find.text('Waiting for ${host.fishName} to reply…'), findsOneWidget);
 
     social.converse([g0, h0]);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text(h0.text), findsOneWidget);
-    expect(find.text('Whale Girl is thinking of the next sentence…'), findsOneWidget);
-    expect(find.text('等${host.fishName}回话…'), findsNothing);
+    expect(find.text('${sampleMyCard.fishName} is thinking what to say…'), findsOneWidget);
+    expect(find.text('Waiting for ${host.fishName} to reply…'), findsNothing);
 
     social.converse([g0, h0, g1, h1]);
     await tester.pump();
@@ -57,25 +57,25 @@ void main() {
     for (final line in [g0, h0, g1, h1]) {
       expect(find.text(line.text), findsOneWidget);
     }
-    expect(find.text('Whale Girl is writing the journal for this visit…'), findsOneWidget);
+    expect(find.text('${sampleMyCard.fishName} is writing it up…'), findsOneWidget);
   });
 
   testWidgets('a line her model did not give waits for the owner to retry', (tester) async {
     final social = await openPorch(tester);
     social.stall();
     await tester.pump();
-    expect(find.text('One sentence was not said during the visit'), findsOneWidget);
+    expect(find.text("A line didn't come out during a visit"), findsOneWidget);
 
     await tester.tap(find.text('Retry'));
     await tester.pump();
     expect(social.calls, contains('retry'));
-    expect(find.text('One sentence was not said during the visit'), findsNothing);
+    expect(find.text("A line didn't come out during a visit"), findsNothing);
   });
 
   testWidgets('she hosts visitors by default and keeps your days to herself until allowed', (tester) async {
     final social = await openPorch(tester);
-    final hosts = find.text('She hosts guests herself');
-    final shares = find.text('You can talk about your own matters when visiting');
+    final hosts = find.text('She hosts visitors herself');
+    final shares = find.text('She may talk about your days together');
     // Settings sit at the foot of a lazily built list.
     await tester.dragUntilVisible(shares, find.byType(CustomScrollView).last, const Offset(0, -300));
     await tester.pump(const Duration(milliseconds: 500));
@@ -92,14 +92,14 @@ void main() {
 
   testWidgets('she hosts five guests a day in person unless the owner changes it', (tester) async {
     final social = await openPorch(tester);
-    final cap = find.text('At most personally host per day');
+    final cap = find.text('Hosts in person, per day');
     await tester.dragUntilVisible(cap, find.byType(CustomScrollView).last, const Offset(0, -300));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('5 times'), findsOneWidget);
 
     await tester.tap(cap);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Unlimited').last);
+    await tester.tap(find.text('No limit').last);
     await tester.pump();
     expect(social.state.hostDailyCap, isNull);
     await tester.tap(find.text('3 times'));
@@ -109,7 +109,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Not hosting at all: there is no limit to set.
-    await tester.tap(find.text('She hosts guests herself'));
+    await tester.tap(find.text('She hosts visitors herself'));
     await tester.pumpAndSettle();
     expect(cap, findsNothing);
   });

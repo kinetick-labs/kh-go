@@ -44,15 +44,15 @@ void main() {
   testWidgets('this conversation: at the caret, focused, confirmed', (tester) async {
     final container = await _pump(tester, ChatHarness(session: 's1', states: {'s1': const ChatState(loading: false)}));
     await tester.enterText(find.byType(TextField), 'Summarize this file');
-    _field(tester).selection = const TextSelection.collapsed(offset: 2);
+    _field(tester).selection = const TextSelection.collapsed(offset: 9);
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pump();
 
     container.read(composerInsertProvider.notifier).request(ComposerInsert.skill('pdf', sessionId: 's1'));
     await pumpFrames(tester, 14);
 
-    expect(_field(tester).text, 'Summarize this file /pdf');
-    expect(_field(tester).selection, const TextSelection.collapsed(offset: 8));
+    expect(_field(tester).text, 'Summarize /pdf this file');
+    expect(_field(tester).selection, const TextSelection.collapsed(offset: 15));
     expect(_focused(tester), isTrue);
     expect(container.read(composerInsertProvider), isNull, reason: 'taken once');
     expect(container.read(currentSessionProvider), 's1');

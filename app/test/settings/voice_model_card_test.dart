@@ -204,8 +204,8 @@ void main() {
     final model = await pumpCard(tester, states['absent']!, metered: true);
     await tester.tap(find.byKey(const ValueKey('voice-model-download')));
     await tester.pumpAndSettle();
-    expect(find.text('Download using mobile data?'), findsOneWidget);
-    expect(find.text('Voice model is about 241 MB and will use mobile data.'), findsOneWidget);
+    expect(find.text('Download over mobile data?'), findsOneWidget);
+    expect(find.text('The voice model is about 241 MB and will use mobile data.'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(model.actions, isEmpty);
@@ -230,11 +230,11 @@ void main() {
       const VoiceModelState(status: VoiceModelStatus.absent, doneBytes: 141000000),
       metered: true,
     );
-    expect(find.text('Continue download'), findsOneWidget);
-    expect(find.text('141 MB / 241 MB'), findsOneWidget);
+    expect(find.text('Resume'), findsOneWidget);
+    expect(find.text('141 MB of 241 MB'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('voice-model-download')));
     await tester.pumpAndSettle();
-    expect(find.text('Voice model is about 100 MB and will use mobile data.'), findsOneWidget);
+    expect(find.text('The voice model is about 100 MB and will use mobile data.'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('voice-model-metered-ok')));
     await tester.pumpAndSettle();
     expect(model.actions, ['download']);
@@ -244,7 +244,7 @@ void main() {
     final model = await pumpCard(tester, states['ready']!);
     await tester.tap(find.byKey(const ValueKey('voice-model-delete')));
     await tester.pumpAndSettle();
-    expect(find.text('Delete voice model?'), findsOneWidget);
+    expect(find.text('Delete the voice model?'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('voice-model-delete-ok')));
     await tester.pumpAndSettle();
     expect(model.actions, ['delete']);
@@ -273,22 +273,22 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('voice-model-delete-ok')));
       await tester.pumpAndSettle();
       expect(model.actions, ['delete']);
-      expect(find.text('The download is still stopping; delete later'), stopping ? findsOneWidget : findsNothing);
-      expect(find.text('Could not delete the voice model; please try again'), stopping ? findsNothing : findsOneWidget);
+      expect(find.text('The download is still stopping. Delete again in a moment.'), stopping ? findsOneWidget : findsNothing);
+      expect(find.text('Couldn’t delete the voice model. Try again.'), stopping ? findsNothing : findsOneWidget);
     });
   }
 
   testWidgets('cancel goes straight to the controller', (tester) async {
     final model = await pumpCard(tester, states['downloading']!);
     expect(find.text('44%'), findsOneWidget);
-    expect(find.text('108 MB / 241 MB'), findsOneWidget);
+    expect(find.text('108 MB of 241 MB'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('voice-model-cancel')));
     expect(model.actions, ['cancel']);
   });
 
   testWidgets('a failure says why and retries in one tap', (tester) async {
     final model = await pumpCard(tester, states['failed']!, metered: false);
-    expect(find.text('Network connection failed'), findsOneWidget);
+    expect(find.text('Couldn’t reach the download source'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('voice-model-retry')));
     await tester.pumpAndSettle();
     expect(model.actions, ['download']);
@@ -296,7 +296,7 @@ void main() {
 
   testWidgets('waiting for the engine with a download asked for offers cancel', (tester) async {
     final model = await pumpCard(tester, const VoiceModelState(status: VoiceModelStatus.waiting, wanted: true));
-    expect(find.text('Download will start after the engine starts'), findsOneWidget);
+    expect(find.text('The download starts once the engine is running'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('voice-model-cancel')));
     expect(model.actions, ['cancel']);
   });
@@ -316,7 +316,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('The current engine does not support speech models'), findsOneWidget);
+    expect(find.text('This engine has no voice model'), findsOneWidget);
     expect(find.byKey(const ValueKey('voice-model-actions')), findsNothing);
   });
 }

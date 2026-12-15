@@ -151,7 +151,7 @@ void main() {
         expect(title.center.dy, moreOrLessEquals(value.center.dy, epsilon: 0.6), reason: key);
       }
       // The plain rows' titles on the same line as the sliders' titles.
-      final frameTitle = tester.getRect(find.text('Adjust position'));
+      final frameTitle = tester.getRect(find.text('Reposition'));
       expect(frameTitle.left - card.left, moreOrLessEquals(16, epsilon: 0.01));
     });
   });
@@ -160,7 +160,7 @@ void main() {
     testWidgets('no picture yet: Custom picks one; it is chosen and its rows open', (tester) async {
       await pump(tester);
       expect(selected(tester, 'wallpaper-default'), isTrue);
-      expect(find.text('Adjust position'), findsNothing);
+      expect(find.text('Reposition'), findsNothing);
       final dir = Directory.systemTemp.createTempSync('wallpaper-section');
       addTearDown(() => dir.deleteSync(recursive: true));
       final copy = File('${dir.path}/w.jpg')..writeAsBytesSync(File(brightFixture).readAsBytesSync());
@@ -169,7 +169,7 @@ void main() {
       await settle(tester);
       expect(import.picks, 1);
       expect(selected(tester, 'wallpaper-custom'), isTrue);
-      expect(find.text('Adjust position'), findsOneWidget);
+      expect(find.text('Reposition'), findsOneWidget);
       expect(find.text('Wallpaper changed'), findsOneWidget);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(CustomWallpaper.prefsKey), contains(copy.path));
@@ -178,9 +178,9 @@ void main() {
     testWidgets('a refused file says why; nothing changes', (tester) async {
       await pump(tester);
       for (final (problem, text) in [
-        (LaunchImportProblem.tooLarge, 'Image exceeds 15 MB'),
-        (LaunchImportProblem.unsupported, 'Supports PNG, JPEG, WebP, GIF, and MP4'),
-        (LaunchImportProblem.unreadable, 'Cannot read this image'),
+        (LaunchImportProblem.tooLarge, 'The picture is over 15 MB'),
+        (LaunchImportProblem.unsupported, 'Use a PNG, JPEG, WebP, GIF or MP4'),
+        (LaunchImportProblem.unreadable, 'Couldn’t read this picture'),
       ]) {
         import.next = (null, problem);
         await tester.tap(find.byKey(const ValueKey('wallpaper-custom')));
@@ -198,7 +198,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('wallpaper-default')));
       await settle(tester);
       expect(selected(tester, 'wallpaper-default'), isTrue);
-      expect(find.text('Adjust position'), findsNothing);
+      expect(find.text('Reposition'), findsNothing);
       expect((await CustomWallpaper.load())!.on, isFalse);
       // Back: no picker, the same picture.
       await tester.tap(find.byKey(const ValueKey('wallpaper-custom')));
@@ -210,7 +210,7 @@ void main() {
 
     testWidgets('sliders: blur, and Brighten in light / Darken in dark, each stored when let go', (tester) async {
       await pump(tester, stored: fixtureWallpaper(brightFixture, tone: 0.2));
-      expect(find.descendant(of: find.byKey(const ValueKey('wallpaper-tone')), matching: find.text('Brighten')), findsOne);
+      expect(find.descendant(of: find.byKey(const ValueKey('wallpaper-tone')), matching: find.text('Lighten')), findsOne);
       await scrollToWallpaper(tester);
       await tester.drag(
         find.descendant(of: find.byKey(const ValueKey('wallpaper-blur')), matching: find.byType(Slider)),
@@ -247,7 +247,7 @@ void main() {
     testWidgets('an animation: Play GIF is stored when switched; the guard\'s note on it only while guarded', (
       tester,
     ) async {
-      const note = 'When playing animated images, only the text color is adjusted; no overlay is added to the image';
+      const note = 'While an animation plays, only text colours are adjusted; nothing is laid over the picture';
       const gif = CustomWallpaper(path: gifFixture, width: 120, height: 200, animated: true);
       await pump(tester, stored: gif, animations: true);
       await scrollToWallpaper(tester);
@@ -279,7 +279,7 @@ void main() {
       await tester.drag(find.descendant(of: volume, matching: find.byType(Slider)), const Offset(2000, 0));
       await settle(tester);
       expect((await CustomWallpaper.load())!.volume, 1);
-      expect(find.text('Change image or video'), findsOne);
+      expect(find.text('Replace picture or video'), findsOne);
     });
 
     testWidgets('a silent clip: play video, no video sound', (tester) async {
@@ -297,7 +297,7 @@ void main() {
 
     testWidgets('dark: the tone slider is dimmed', (tester) async {
       await pump(tester, stored: fixtureWallpaper(brightFixture), brightness: Brightness.dark);
-      expect(find.descendant(of: find.byKey(const ValueKey('wallpaper-tone')), matching: find.text('Darken')), findsOne);
+      expect(find.descendant(of: find.byKey(const ValueKey('wallpaper-tone')), matching: find.text('Dim')), findsOne);
     });
 
     testWidgets('Adjust position and Preview open their pages', (tester) async {
@@ -345,7 +345,7 @@ void main() {
       expect(find.descendant(of: customPhone, matching: find.byType(BackdropClipView)), findsNothing);
       await tester.tap(find.byKey(const ValueKey('wallpaper-preview')));
       await settle(tester);
-      expect(find.text('Preview · dynamic playback paused'), findsOneWidget);
+      expect(find.text('Preview · Motion paused'), findsOneWidget);
     });
 
     testWidgets('a picture that can no longer be read: the phone says so, nothing breaks', (tester) async {
@@ -354,7 +354,7 @@ void main() {
         find.descendant(of: find.byKey(const ValueKey('wallpaper-custom')), matching: find.byType(Text)),
         findsWidgets,
       );
-      expect(find.text('Unable to read'), findsOneWidget);
+      expect(find.text('Can’t be read'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
@@ -383,7 +383,7 @@ Future<void> settle(WidgetTester tester) async {
     final custom = find.byKey(const ValueKey('wallpaper-custom'));
     if (custom.evaluate().isEmpty) return true;
     return find.descendant(of: custom, matching: find.byType(RawImage)).evaluate().isNotEmpty ||
-        find.descendant(of: custom, matching: find.text('Unable to read')).evaluate().isNotEmpty ||
+        find.descendant(of: custom, matching: find.text('Can’t be read')).evaluate().isNotEmpty ||
         find.descendant(of: custom, matching: find.byIcon(AppIcons.addImage)).evaluate().isNotEmpty;
   }
 

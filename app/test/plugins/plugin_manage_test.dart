@@ -23,7 +23,7 @@ void main() {
         testApp(const PluginsScreen(initialTab: PluginsTab.market), overrides: pluginOverrides(fakeHost(client))),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Community catalog'));
+      await tester.tap(find.text('Community'));
       await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(
@@ -48,7 +48,7 @@ void main() {
       }
       await tester.tap(manage);
       await tester.pumpAndSettle();
-      expect(find.text('Manage plugins'), findsOneWidget);
+      expect(find.text('Manage plugin'), findsOneWidget);
       expect(find.byType(Switch), findsOneWidget);
       expect(find.text('Uninstall'), findsOneWidget);
       expect(find.text('Installation remains after disabling'), findsNothing);

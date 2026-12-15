@@ -97,14 +97,14 @@ void main() {
     await tester.pump();
 
     expect(TileStyle.values.first, TileStyle.duotone);
-    expect(tester.getSemantics(find.bySemanticsLabel('Flat two-color')).flagsCollection.isSelected, Tristate.isTrue);
-    expect(tester.getSemantics(find.bySemanticsLabel('Minimal geometric')).flagsCollection.isSelected, Tristate.isFalse);
+    expect(tester.getSemantics(find.bySemanticsLabel('Duotone')).flagsCollection.isSelected, Tristate.isTrue);
+    expect(tester.getSemantics(find.bySemanticsLabel('Geometric')).flagsCollection.isSelected, Tristate.isFalse);
 
-    await tester.tap(find.text('Minimal geometric'));
+    await tester.tap(find.text('Geometric'));
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(tester.element(find.byType(TileStylePicker)));
     expect(container.read(tileStyleProvider), TileStyle.geometric);
-    expect(tester.getSemantics(find.bySemanticsLabel('Minimal geometric')).flagsCollection.isSelected, Tristate.isTrue);
+    expect(tester.getSemantics(find.bySemanticsLabel('Geometric')).flagsCollection.isSelected, Tristate.isTrue);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('tile_style'), 'geometric');
     // The ring is drawn inside the edge: choosing moves nothing.
@@ -112,7 +112,7 @@ void main() {
       find.descendant(of: find.byKey(const ValueKey('tile-style-duotone')), matching: find.byType(FeatureTile)).first,
     );
     final before = (_preview(tester, TileStyle.duotone), firstTile());
-    await tester.tap(find.text('Flat two-color'));
+    await tester.tap(find.text('Duotone'));
     await tester.pumpAndSettle();
     expect((_preview(tester, TileStyle.duotone), firstTile()), before);
     handle.dispose();

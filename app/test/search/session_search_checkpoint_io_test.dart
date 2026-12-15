@@ -110,7 +110,7 @@ void main() {
     final checkpointDir = Directory('${root.path}/root/.dsh/storages/session_projcache/sessions');
     await checkpointDir.create(recursive: true);
     final checkpoint = File('${checkpointDir.path}/s1.json');
-    await checkpoint.writeAsString(_checkpointJson('Queued questions on disk'));
+    await checkpoint.writeAsString(_checkpointJson('Queue on disk now'));
     final guestFs = _FixtureGuestFs(root);
 
     final client = DshClient.withCarrier(FakePluginCarrier()..handlers['session/search'] = (_) => throw searchDisabled);
@@ -147,7 +147,7 @@ void main() {
     expect(guestFs.counts.reads, 1);
 
     // A size change invalidates the cached entry: the new text becomes searchable.
-    await checkpoint.writeAsString(_checkpointJson('Updated queued question, longer content than last time'));
+    await checkpoint.writeAsString(_checkpointJson('Updated queue on disk, longer content than last time'));
     final third = await backend.search('Updated queue');
     expect(third.items.map((hit) => hit.sessionId), ['s1']);
     expect(third.items.single.snippet, contains('Updated queue'));

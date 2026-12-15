@@ -46,7 +46,7 @@ void main() {
       expect(card.left, closeTo(gutter, .5));
       expect(card.right, closeTo(width - gutter, .5));
 
-      final open = rect(find.widgetWithText(FilledButton, 'Open in web version'));
+      final open = rect(find.widgetWithText(FilledButton, 'Open in KH Go Web'));
       final stop = rect(find.widgetWithText(OutlinedButton, 'Stop'));
       final remove = rect(find.widgetWithText(OutlinedButton, 'Remove'));
       expect(open.left, closeTo(gutter, .5));

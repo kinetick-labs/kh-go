@@ -83,13 +83,13 @@ void main() {
   test('only a name is needed: the rest is filled from the account, typed values stay', () {
     final filled = WorkshopPublicationInput(titleZh: 'Kitten Cat').withDefaults(login: 'octo', fallbackId: 'pet-abc123');
     expect(filled.titleEn, 'Kitten Cat');
-    expect(filled.id, 'cat');
+    expect(filled.id, 'kitten-cat');
     expect(filled.author, 'octo');
     expect(filled.license, 'LicenseRef-Author-Permission');
     expect(filled.source, 'https://github.com/octo');
     expect(filled.version, '1.0.0');
     expect(filled.errors(includeRights: false), isEmpty);
-    expect(WorkshopPublicationInput(titleEn: 'My cat').withDefaults(login: 'octo', fallbackId: 'pet-abc123').id, 'pet-abc123');
+    expect(WorkshopPublicationInput(titleEn: 'My cat').withDefaults(login: 'octo', fallbackId: 'pet-abc123').id, 'my-cat');
     expect(_valid().withDefaults(login: 'octo', fallbackId: 'x').errors(includeRights: false), isEmpty);
     expect(_valid().withDefaults(login: 'octo', fallbackId: 'x').source, 'https://source.example/cat');
     // Without an account the author and source still have to be typed.

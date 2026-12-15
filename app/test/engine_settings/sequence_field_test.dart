@@ -132,7 +132,7 @@ void main() {
     await settle(tester);
     final field = tester.widget<TextFormField>(find.byKey(const ValueKey('schema-json-input')));
     expect(field.controller!.text, 'null', reason: 'explicit null must not display the inherited object');
-    await tester.tap(find.text('Restore defaults'));
+    await tester.tap(find.text('Reset to default'));
     await flush(tester);
     expect(host.mutates().last['ops'], [
       {

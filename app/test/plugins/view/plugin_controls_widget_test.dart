@@ -343,14 +343,14 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('submit:view')));
     await tester.pump();
     expect(sent, 0);
-    expect(find.text('Please fill in this field'), findsOneWidget);
+    expect(find.text('Complete this field'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Local draft');
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('submit:view')));
     await tester.pump();
     expect(sent, 1);
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Local draft');
-    expect(find.text('Not saved, please try again'), findsWidgets);
+    expect(find.text('Not saved. Try again'), findsWidgets);
   });
 
   testWidgets('segmented, chips, toggle, stepper and select change local values', (tester) async {
@@ -407,7 +407,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('stepper-up:view.children[3]')));
     await tester.tap(find.byKey(const ValueKey('select:view.children[4]')));
     await tester.pumpAndSettle();
-    expect(find.text('Plugin option'), findsOneWidget);
+    expect(find.text('Plugin choices'), findsOneWidget);
     await tester.tap(find.text('Beta').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('submit:view')));
@@ -487,7 +487,7 @@ void main() {
     expect(find.byType(DatePickerDialog), findsOneWidget);
     expect(find.text('Plugin date'), findsOneWidget);
     await tester.tap(find.text('29').first);
-    await tester.tap(find.text('Confirm').last);
+    await tester.tap(find.text('OK').last);
     await tester.pumpAndSettle();
     expect(find.text('2026-10-29'), findsOneWidget);
     await tester.tap(find.text('09:30'));
@@ -496,7 +496,7 @@ void main() {
       tester.widget<TimePickerDialog>(find.byType(TimePickerDialog)).initialTime,
       const TimeOfDay(hour: 9, minute: 30),
     );
-    await tester.tap(find.text('Confirm').last);
+    await tester.tap(find.text('OK').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('rating:view.children[2]:4')));
     tester.widget<RangeSlider>(find.byType(RangeSlider)).onChanged!(const RangeValues(20, 90));
@@ -530,10 +530,10 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('select:view')));
     await tester.pumpAndSettle();
-    expect(find.text('Plugin option'), findsOneWidget);
-    final header = tester.getRect(find.text('Plugin option'));
+    expect(find.text('Plugin choices'), findsOneWidget);
+    final header = tester.getRect(find.text('Plugin choices'));
     final menuMaterial = tester.widget<Material>(
-      find.ancestor(of: find.text('Plugin option'), matching: find.byType(Material)).first,
+      find.ancestor(of: find.text('Plugin choices'), matching: find.byType(Material)).first,
     );
     expect(menuMaterial.color!.a, 1);
     expect(menuMaterial.surfaceTintColor, Colors.transparent);
@@ -542,7 +542,7 @@ void main() {
         .first;
     await tester.drag(scroll, const Offset(0, -200));
     await tester.pumpAndSettle();
-    expect(tester.getRect(find.text('Plugin option')), header);
+    expect(tester.getRect(find.text('Plugin choices')), header);
     for (final element in find.byType(MenuItemButton).evaluate()) {
       expect(tester.getSize(find.byWidget(element.widget)).height, greaterThanOrEqualTo(48));
     }

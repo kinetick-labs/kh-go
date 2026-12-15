@@ -197,7 +197,7 @@ void main() {
           await tester.tap(find.text('Settings'));
           await settle(tester);
         }
-        expect(find.text('Edit this item in the web version'), findsOneWidget);
+        expect(find.text('Edit this item on the web'), findsOneWidget);
         final field = find.byKey(ValueKey('$primary\u0000$role'));
         expect(field, findsOneWidget);
         await tester.ensureVisible(field);

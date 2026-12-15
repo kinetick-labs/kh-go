@@ -128,8 +128,8 @@ void main() {
 
       await bench.open();
       expect(find.text('Always skip confirmation?'), findsOneWidget);
-      expect(find.text('Opening apps, tapping, sending, and deleting all happen directly without asking you.'), findsOneWidget);
-      expect(find.descendant(of: _confirm, matching: find.text('Always skip confirmation')), findsOneWidget);
+      expect(find.text('Opening apps, tapping, sending and deleting will happen without asking you.'), findsOneWidget);
+      expect(find.descendant(of: _confirm, matching: find.text('Skip confirmation')), findsOneWidget);
       expect(find.byType(Checkbox), findsNothing);
       // The danger colour, with its own text colour.
       final style = tester.widget<FilledButton>(_confirm).style!;
@@ -173,9 +173,9 @@ void main() {
       final bench = await _pump(tester, () => RiskNotices.allowForChat, store: store);
 
       await bench.open();
-      expect(find.text('Allow for this conversation?'), findsOneWidget);
+      expect(find.text('Allow everything in this chat?'), findsOneWidget);
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
-      expect(find.text('Do not remind again'), findsOneWidget);
+      expect(find.text('Don’t show again'), findsOneWidget);
       // The primary colour: a bounded risk.
       expect(tester.widget<FilledButton>(_confirm).style!.backgroundColor, isNull);
       await tester.tap(_confirm);
@@ -200,7 +200,7 @@ void main() {
 
       await bench.open();
       // The whole line toggles, not just the box.
-      await tester.tap(find.text('Do not remind again'));
+      await tester.tap(find.text('Don’t show again'));
       await tester.pump();
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
       await tester.tap(_confirm);
@@ -237,7 +237,7 @@ void main() {
       expect(bench.results, [false]);
       expect(store.ids, isEmpty, reason: 'asking is not confirming');
       final queued = bench.container.read(composeInboxProvider).single;
-      expect(queued.text, '/dsh-go-guide Which actions does <Allow for this conversation> let through? How do I turn it off?');
+      expect(queued.text, '/dsh-go-guide What does “Allow for chat” let through, and how do I turn it off?');
     });
 
     testWidgets('only where the guide covers the topic', (tester) async {
@@ -359,7 +359,7 @@ void main() {
               // The checkbox's square sits on the main key's left edge.
               final box = tester.getRect(find.byType(Checkbox));
               expect(box.center.dx - 9, moreOrLessEquals(key.left, epsilon: .5));
-              final label = tester.getRect(find.text('Do not remind again'));
+              final label = tester.getRect(find.text('Don’t show again'));
               expect(label.center.dy, moreOrLessEquals(box.center.dy, epsilon: 1));
             } else {
               expect(find.byType(Checkbox), findsNothing);

@@ -106,6 +106,6 @@ void main() {
     await pumpRoot(tester, RuntimePhase.running);
     await settleInstall(tester);
     expect(skillMd(uiSkillName).readAsStringSync(), ui.skillMd);
-    expect(skillMd(pluginSkillName).readAsStringSync(), endsWith('My additions\n'));
+    expect(skillMd(pluginSkillName).readAsStringSync(), endsWith('My addition\n'));
   });
 }

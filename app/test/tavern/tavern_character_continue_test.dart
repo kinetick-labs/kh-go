@@ -48,18 +48,18 @@ void main() {
     expect(find.byKey(const ValueKey('tavern-start')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-lorebook')), findsNothing);
 
-    await tab('Setting');
+    await tab('Card');
     expect(find.byKey(const ValueKey('tavern-character-card')), findsOneWidget);
-    expect(find.textContaining('Knows a lot', findRichText: true), findsOneWidget);
+    expect(find.textContaining('knows a lot', findRichText: true), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-greetings')), findsNothing);
     expect(find.byKey(const ValueKey('tavern-continue-last')), findsOneWidget);
 
-    await tab('Config');
+    await tab('Setup');
     expect(find.byKey(const ValueKey('tavern-lorebook')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-character-report')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-character-card')), findsNothing);
 
-    await tab('Dialogue');
+    await tab('Chats');
     expect(find.byKey(const ValueKey('tavern-greetings')), findsOneWidget);
   });
 
@@ -77,15 +77,15 @@ void main() {
     expect(listed.description, isEmpty);
     await _openCharacter(tester, tavern);
 
-    expect(find.textContaining('Bringing in a gust of cold rain', findRichText: true), findsWidgets);
+    expect(find.textContaining('带进一阵冷雨', findRichText: true), findsWidgets);
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Setting')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Card')),
     );
     await tester.pumpAndSettle();
-    final definition = find.textContaining('Knows a lot', findRichText: true);
+    final definition = find.textContaining('knows a lot', findRichText: true);
     await tester.scrollUntilVisible(definition, 200, scrollable: find.byType(Scrollable).first);
     expect(definition, findsOneWidget);
-    expect(find.textContaining('Interface used to preview the tavern', findRichText: true), findsOneWidget);
+    expect(find.textContaining('used to preview the tavern interface', findRichText: true), findsOneWidget);
   });
 
   testWidgets('back again, Continue last opens the newest chat; a new one is from a greeting', (tester) async {
@@ -104,7 +104,7 @@ void main() {
       tester.getTopLeft(resume).dy,
       lessThan(tester.getTopLeft(find.byKey(const ValueKey('tavern-greetings'))).dy),
     );
-    expect(find.widgetWithText(OutlinedButton, 'Start a new conversation with this opener'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'New chat from this greeting'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Start'), findsNothing);
 
     await tester.tap(resume);

@@ -112,7 +112,7 @@ Future<void> _oneTurn(WidgetTester tester, Map<String, Object> prefs, [TavernUsa
   await tester.pumpAndSettle();
 }
 
-const _said = '这一回合约\u00a0US\$0.1663，超过了提醒线 US\$0.10';
+const _said = 'This turn cost about\u00a0US\$0.1663, over your reminder line of US\$0.10';
 
 void main() {
   testWidgets('a turn over the line is said over the composer; See what was sent opens what went in', (tester) async {
@@ -126,6 +126,8 @@ void main() {
 
   testWidgets('its button sits beside the words with room, under them when narrow and large', (tester) async {
     await _oneTurn(tester, {TavernSettingsController.costAlertKey: 0.1});
+    tester.view.physicalSize = const Size(480, 844) * 2;
+    await tester.pumpAndSettle();
     final notice = find.byKey(const ValueKey('tavern-notice'));
     final words = find.descendant(of: notice, matching: find.text(_said));
     final button = find.descendant(of: notice, matching: find.text('See what was sent'));

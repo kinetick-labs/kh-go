@@ -527,9 +527,9 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text(missing ? 'I can\'t see your phone\'s reminders right now. Check back in a bit?' : 'This one wasn\'t set on this phone, so I can\'t change or cancel it here.'), findsOneWidget);
+        expect(find.text(missing ? "I can't see your phone's reminders right now. Check back in a bit?" : "This one wasn't set on this phone, so I can't change or cancel it here."), findsOneWidget);
         expect(find.text('It was set up before.'), findsOneWidget);
-        expect(find.text('It’s set. I’ll call you when the time comes.'), findsNothing);
+        expect(find.text("All set. I'll ping you on time."), findsNothing);
         expect(find.byType(OutlinedButton), findsNothing);
         await tester.tap(find.byIcon(AppIcons.refresh));
         await tester.pumpAndSettle();
@@ -566,7 +566,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(line), findsOneWidget);
-      if (state == 'waiting') expect(find.textContaining('It’s set'), findsNothing);
+      if (state == 'waiting') expect(find.textContaining("It's set"), findsNothing);
       calls.clear();
       await tester.tap(find.widgetWithText(FilledButton, 'Open system settings'));
       await tester.pumpAndSettle();
@@ -615,8 +615,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Your request to cancel is saved. I haven\'t confirmed that this reminder has been removed.'), findsOneWidget);
-    expect(find.text('I’m not sure whether this reminder was set. Could you check the system alarm?'), findsNothing);
+    expect(find.text("Your request to cancel is saved. I haven't confirmed that this reminder has been removed."), findsOneWidget);
+    expect(find.text("I'm not sure this one got set. Mind checking your system alarms?"), findsNothing);
     expect(find.byType(OutlinedButton), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });

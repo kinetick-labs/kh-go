@@ -68,7 +68,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('tavern-character-more')));
     await tester.pumpAndSettle();
-    expect(find.text('Export character card (PNG)'), findsOneWidget);
+    expect(find.text('Export card (PNG)'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tavern-export-json')));
     await tester.pumpAndSettle();
 
@@ -88,6 +88,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(shared, isEmpty);
-    expect(find.text('Could not export this card'), findsOneWidget);
+    expect(find.text("Couldn't export this card"), findsOneWidget);
   });
 }

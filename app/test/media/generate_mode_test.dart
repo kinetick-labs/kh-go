@@ -54,7 +54,7 @@ Future<ChatHarness> pumpGenerate(
 Future<void> enterMode(WidgetTester tester) async {
   await tester.tap(find.bySemanticsLabel('Add image or file'));
   await pumpFrames(tester);
-  await tester.tap(find.text('Generate'));
+  await tester.tap(find.text('Create'));
   await pumpFrames(tester);
 }
 
@@ -67,15 +67,15 @@ void main() {
       await enterMode(tester);
       expect(_capsule, findsOneWidget);
       expect(find.descendant(of: _capsule, matching: find.text('Image · 1:1 · 1 image')), findsOneWidget);
-      expect(tester.widget<TextField>(find.byType(TextField)).decoration!.hintText, 'Describe the image you want…');
+      expect(tester.widget<TextField>(find.byType(TextField)).decoration!.hintText, 'Describe the picture…');
     });
 
     testWidgets('no plugin on the host: no Generate', (tester) async {
       await pumpGenerate(tester, plugin: MediaPluginState.absent);
       await tester.tap(find.bySemanticsLabel('Add image or file'));
       await pumpFrames(tester);
-      expect(find.text('Gallery'), findsOneWidget);
-      expect(find.text('Generate'), findsNothing);
+      expect(find.text('Photos'), findsOneWidget);
+      expect(find.text('Create'), findsNothing);
     });
 
     testWidgets('offered but not installed: Generate offers Install on this host', (tester) async {
@@ -116,7 +116,7 @@ void main() {
         await enterMode(tester);
         expect(_capsule, findsNothing);
         expect(find.text('Generation mode unavailable'), findsOneWidget);
-        expect(find.text('The image & video plugin version on this host is incompatible. You can still describe the image you want directly in the chat.'), findsOneWidget);
+        expect(find.text("The image and video plugin on this host isn't compatible. You can still describe what you want in chat."), findsOneWidget);
         await tester.tapAt(const Offset(195, 100));
         await pumpFrames(tester);
         await tester.enterText(find.byType(TextField), 'Draw a cat');
@@ -142,14 +142,14 @@ void main() {
       await pumpFrames(tester);
       expect(find.byType(GenerateSheet), findsOneWidget);
       expect(find.text('Video'), findsNothing);
-      expect(find.text('Aspect ratio'), findsOneWidget);
+      expect(find.text('Aspect'), findsOneWidget);
     });
 
     testWidgets('× leaves the mode and keeps the text', (tester) async {
       await pumpGenerate(tester);
       await enterMode(tester);
       await tester.enterText(find.byType(TextField), 'Orange cat');
-      await tester.tap(find.bySemanticsLabel('Exit generation'));
+      await tester.tap(find.bySemanticsLabel('Leave create mode'));
       await pumpFrames(tester);
       expect(_capsule, findsNothing);
       expect(find.text('Orange cat'), findsOneWidget);
@@ -160,7 +160,7 @@ void main() {
   group('round trip', () {
     // What the app sends: no edge whitespace (typed text is trimmed), inner
     // blank lines and indentation kept.
-    const sent = '〔生成图像 · 16:9 · 2 张 · 质量=1k · 通义千问图像 3.0〈bailian/qwen-image-3.0-pro〉〕\n一只猫\n\n  在窗台上';
+    const sent = '〔生成图像 · 16:9 · 2 张 · 质量=1k · Qwen Image 3.0〈bailian/qwen-image-3.0-pro〉〕\n一只猫\n\n  在窗台上';
 
     Future<ChatHarness> pumpSent(WidgetTester tester, String text, {MediaCatalog? catalog}) => pumpGenerate(
       tester,
@@ -179,9 +179,17 @@ void main() {
     );
 
     Future<void> editAndResend(WidgetTester tester, String shown) async {
-      await tester.longPress(find.text(shown));
+      final text = find.text(shown);
+      await tester.longPressAt(tester.getTopLeft(text) + const Offset(8, 8));
       await pumpFrames(tester);
-      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
+      // English labels can overflow the selection bar; open its overflow so
+      // the More action is visible.
+      final more = find.widgetWithText(TextSelectionToolbarTextButton, 'More');
+      if (more.evaluate().isEmpty) {
+        await tester.tap(find.byIcon(Icons.more_vert));
+        await pumpFrames(tester);
+      }
+      await tester.tap(more);
       await pumpFrames(tester);
       await tester.tap(find.widgetWithText(SettingsTile, 'Edit and resend'));
       await pumpFrames(tester);
@@ -204,17 +212,17 @@ void main() {
       final twin = testMediaCatalogWith(
         services: [...testMediaServices(), testMediaService('home', 'Home', 'qwen-image-3.0-pro')],
       );
-      final harness = await pumpSent(tester, '〔生成图像 · 16:9 · 通义千问图像 3.0〕\n猫', catalog: twin);
-      await editAndResend(tester, 'Cat');
+      final harness = await pumpSent(tester, '〔生成图像 · 16:9 · Qwen Image 3.0〕\n猫', catalog: twin);
+      await editAndResend(tester, '猫');
       expect(_capsule, findsOneWidget);
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       expect(harness.controllers['fork-session']?.sent ?? const <String>[], isEmpty);
-      expect(find.text('Select a model first'), findsOneWidget);
+      expect(find.text('Choose a model first'), findsOneWidget);
 
       await tester.tap(_capsule);
       await pumpFrames(tester);
-      expect(find.descendant(of: find.byType(GenerateSheet), matching: find.text('Please select')), findsOneWidget);
+      expect(find.descendant(of: find.byType(GenerateSheet), matching: find.text('Choose')), findsOneWidget);
       await tester.tap(find.text('Model'));
       await pumpFrames(tester);
       expect(find.text('Alibaba Cloud Bailian'), findsOneWidget);
@@ -229,7 +237,7 @@ void main() {
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       expect(harness.controllers['fork-session']!.sent, [
-        '〔生成图像 · 16:9 · 1 张 · 通义千问图像 3.0〈home/qwen-image-3.0-pro〉〕\n猫',
+        '〔生成图像 · 16:9 · 1 张 · Qwen Image 3.0〈home/qwen-image-3.0-pro〉〕\n猫',
       ]);
     });
 
@@ -303,11 +311,11 @@ void main() {
 
       await tester.tap(find.text('Video'));
       await pumpFrames(tester);
-      expect(find.text('Duration'), findsOneWidget);
+      expect(find.text('Length'), findsOneWidget);
       // Header v1 has no sound field: nothing to switch (§4.6.4).
       expect(find.text('Audio'), findsNothing);
       expect(find.text('About ¥4'), findsOneWidget);
-      expect(find.descendant(of: _capsule, matching: find.text('Video · 5 sec · 720p')), findsOneWidget);
+      expect(find.descendant(of: _capsule, matching: find.text('Video · 5 s · 720p')), findsOneWidget);
     });
 
     testWidgets('quality starts on Auto, which leaves it to the host; a pick goes as its own value', (tester) async {
@@ -322,12 +330,12 @@ void main() {
       await pumpFrames(tester);
       await tester.tapAt(const Offset(195, 100));
       await pumpFrames(tester);
-      await tester.enterText(find.byType(TextField), 'Cat');
+      await tester.enterText(find.byType(TextField), 'cat');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       expect(harness.controllers['s1']!.sent, [
-        '〔生成图像 · 1:1 · 1 张 · 质量=2k · Seedream 5.0〈ark/doubao-seedream-5-0-pro〉〕\n猫',
+        '〔生成图像 · 1:1 · 1 张 · 质量=2k · Seedream 5.0〈ark/doubao-seedream-5-0-pro〉〕\ncat',
       ]);
     });
 
@@ -354,17 +362,17 @@ void main() {
       expect(find.descendant(of: _capsule, matching: find.text('Image · 1 image')), findsOneWidget);
       await tester.tap(_capsule);
       await pumpFrames(tester);
-      expect(find.text('Aspect ratio'), findsNothing);
+      expect(find.text('Aspect'), findsNothing);
       expect(find.text('Quality'), findsNothing);
-      expect(find.text('Count'), findsNothing);
+      expect(find.text('Number'), findsNothing);
       await tester.tapAt(const Offset(195, 100));
       await pumpFrames(tester);
-      await tester.enterText(find.byType(TextField), 'Cat');
+      await tester.enterText(find.byType(TextField), 'cat');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       expect(harness.controllers['s1']!.sent, [
-        '〔生成图像 · 1 张 · Gemini 2.5 Flash Image〈google/gemini-2.5-flash-image〉〕\n猫',
+        '〔生成图像 · 1 张 · Gemini 2.5 Flash Image〈google/gemini-2.5-flash-image〉〕\ncat',
       ]);
     });
 
@@ -397,7 +405,7 @@ void main() {
       await pumpFrames(tester);
       // Header v1 (§4.6): quality Auto is left out; the model carries its marker.
       expect(harness.controllers['s1']!.sent, [
-        '〔生成图像 · 1:1 · 1 张 · Seedream 5.0〈ark/doubao-seedream-5-0-pro〉〕\n画一只在窗台上打盹的橘猫',
+        '〔生成图像 · 1:1 · 1 张 · Seedream 5.0〈ark/doubao-seedream-5-0-pro〉〕\nDraw an orange cat dozing on the windowsill',
       ]);
       expect(_capsule, findsOneWidget);
     });
@@ -412,25 +420,25 @@ void main() {
       await enterMode(tester);
       await tester.tap(find.bySemanticsLabel('Add image or file'));
       await pumpFrames(tester);
-      await tester.tap(find.text('Gallery'));
+      await tester.tap(find.text('Photos'));
       await pumpFrames(tester);
       await tester.enterText(find.byType(TextField), 'Change to oil painting');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       expect(harness.controllers['s1']?.sent ?? const <String>[], isEmpty);
-      expect(find.text('This model doesn’t support reference images'), findsOneWidget);
+      expect(find.text('This model takes no reference images'), findsOneWidget);
     });
 
     testWidgets('a description past 4096 bytes: nothing goes, and it says so', (tester) async {
       final harness = await pumpGenerate(tester);
       await enterMode(tester);
-      await tester.enterText(find.byType(TextField), 'Cat' * 1366);
+      await tester.enterText(find.byType(TextField), 'cat' * 1366);
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       expect(harness.controllers['s1']?.sent ?? const <String>[], isEmpty);
-      expect(find.text('Description too long—shorten it before generating'), findsOneWidget);
+      expect(find.text('Too long to generate. Shorten the description'), findsOneWidget);
     });
 
     testWidgets('reference pictures go as attachments; video labels them First frame and Last frame', (tester) async {
@@ -446,17 +454,17 @@ void main() {
       await pumpFrames(tester);
       await tester.tap(find.bySemanticsLabel('Add image or file'));
       await pumpFrames(tester);
-      await tester.tap(find.text('Gallery'));
+      await tester.tap(find.text('Photos'));
       await pumpFrames(tester);
-      expect(find.text('First frame'), findsOneWidget);
-      expect(find.text('Last frame'), findsOneWidget);
+      expect(find.text('First'), findsOneWidget);
+      expect(find.text('Last'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'Camera pushes in');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       // This model takes no last frame: the send waits and says so.
       expect(harness.controllers['s1']?.sent ?? const <String>[], isEmpty);
-      expect(find.text('This model doesn’t support a last frame'), findsOneWidget);
+      expect(find.text('This model takes no last frame'), findsOneWidget);
     });
 
     testWidgets('nothing described: nothing sent', (tester) async {

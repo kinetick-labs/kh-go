@@ -53,7 +53,7 @@ void main() {
     test('keeps text as it is otherwise', () {
       expect(const IncomingShare(text: 'Take a look at https://a.com', subject: 'Title').composedText, 'Take a look at https://a.com');
       expect(const IncomingShare(text: 'An article https://a.com', subject: 'An article').composedText, 'An article https://a.com');
-      expect(const IncomingShare(text: '  Body text ').composedText, 'Body');
+      expect(const IncomingShare(text: '  Body text ').composedText, 'Body text');
       // A subject next to files only (a mail subject, a file name) stays out.
       expect(
         const IncomingShare(

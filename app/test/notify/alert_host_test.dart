@@ -140,13 +140,13 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
     expect(find.text('Fix login button'), findsOneWidget);
-    expect(find.text('Waiting for your confirmation: run command'), findsOneWidget);
+    expect(find.text('Needs approval: Run command'), findsOneWidget);
 
     await tester.tap(find.text('Fix login button'));
     await tester.pumpAndSettle();
     expect(find.text('Settings page'), findsNothing);
     expect(container.read(currentSessionProvider), 's1');
-    expect(find.text('Waiting for your confirmation: run command'), findsNothing);
+    expect(find.text('Needs approval: Run command'), findsNothing);
     expect(channel.cancelledGroups, contains('local:local|s1'));
   });
 
@@ -169,10 +169,10 @@ void main() {
     source.emit(question('q1', 's1', ['Which database should be used?']));
     await tester.pump();
     await tester.pumpAndSettle();
-    expect(find.text('Asking you: which database should be used?'), findsOneWidget);
-    await tester.drag(find.text('Asking you: which database should be used?'), const Offset(0, -80));
+    expect(find.text('Question for you: Which database should be used?'), findsOneWidget);
+    await tester.drag(find.text('Question for you: Which database should be used?'), const Offset(0, -80));
     await tester.pumpAndSettle();
-    expect(find.text('Asking you: which database should be used?'), findsNothing);
+    expect(find.text('Question for you: Which database should be used?'), findsNothing);
   });
 
   testWidgets('Notification asks first: Cancel keeps the form, host, and conversation; only Discard switches', (tester) async {
@@ -200,7 +200,7 @@ void main() {
     const target = HostRef.ssh('lab');
     channel.tapController.add(const NotifyTap(host: target, sessionId: 's2', kind: 'done'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue editing'));
+    await tester.tap(find.text('Keep editing'));
     await tester.pumpAndSettle();
     expect(find.text('Settings page'), findsOneWidget);
     expect(text.text, 'Draft');
@@ -284,7 +284,7 @@ void main() {
     expect(
       tester.getSemantics(find.byType(AlertBanner)),
       matchesSemantics(
-        label: 'Fix login button, waiting for your confirmation: run command',
+        label: 'Fix login button，Needs approval: Run command',
         isButton: true,
         isLiveRegion: true,
         hasTapAction: true,
@@ -303,7 +303,7 @@ void main() {
     source.emit(approval('e1', 's1'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 30));
-    expect(find.text('Waiting for your confirmation: run command'), findsOneWidget);
+    expect(find.text('Needs approval: Run command'), findsOneWidget);
     container.read(chatAlertsProvider.notifier).dismissBanner(container.read(chatAlertsProvider)!);
     await tester.pumpAndSettle();
     source.outcomes['s2'] = outcome(9, 'completed', reply: 'Done');

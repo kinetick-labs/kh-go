@@ -291,7 +291,7 @@ void main() {
     await tester.pumpAndSettle();
     final whole = tester.widget<SelectableText>(find.byKey(const ValueKey('tavern-variable-whole')));
     expect(whole.data, contains('"hp": 10'));
-    expect(whole.data, contains('“key”'));
+    expect(whole.data, contains('"key"'));
   });
 
   testWidgets('a value deep inside is changed at its own path', (tester) async {
@@ -385,7 +385,7 @@ void main() {
   testWidgets("before anything is saved, the card's starting values say so", (tester) async {
     await _openState(tester, _Saved({'Affection': 0}, legacy: false, preview: true));
     expect(find.descendant(of: _row('Affection'), matching: find.text('0')), findsOneWidget);
-    expect(find.textContaining('Below are the initial values'), findsOneWidget);
+    expect(find.textContaining('these are the starting values'), findsOneWidget);
   });
 
   testWidgets('a value changed by hand goes to the engine at that message, and shows', (tester) async {
@@ -398,20 +398,20 @@ void main() {
     await _change(tester, 'affection', '9');
     expect(tavern.edits.single, ('/affection', 9, at.nodeId));
     expect(find.descendant(of: _row('affection'), matching: find.text('9')), findsOneWidget);
-    expect(find.text('Done'), findsOneWidget);
+    expect(find.text('Changed'), findsOneWidget);
 
     // Text stays text; JSON that does not read is not sent.
     await _change(tester, 'location', 'The cellar');
     expect(tavern.edits.last, ('/location', 'The cellar', at.nodeId));
     await _change(tester, 'affection', 'nine');
     expect(tavern.edits, hasLength(2));
-    expect(find.text('This is not valid JSON, nothing was changed'), findsOneWidget);
+    expect(find.text('That is not valid JSON; nothing changed'), findsOneWidget);
   });
 
   testWidgets('a change the card refuses says why, and the value stays', (tester) async {
     await _openState(tester, _Saved({'affection': 5}, legacy: false, refuse: 'Affection can only be changed by the story'));
     await _change(tester, 'affection', '99');
-    expect(find.text('Not changed: affection can only be changed by the story'), findsOneWidget);
+    expect(find.text('Not changed: Affection can only be changed by the story'), findsOneWidget);
     expect(find.descendant(of: _row('affection'), matching: find.text('5')), findsOneWidget);
   });
 

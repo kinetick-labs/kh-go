@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../chat/support/harness.dart';
 import 'support/fake_plugin_host.dart';
 
-Finder get _notice => find.text('Plugin marketplace risk notice and disclaimer');
+Finder get _notice => find.text('Plugin marketplace risks and disclaimer');
 Finder get _market => find.byType(MarketSliver, skipOffstage: false);
 
 Future<void> _choose(WidgetTester tester, String label) async {
@@ -54,11 +54,11 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.containsKey(marketDisclaimerAcceptedKey), isFalse);
 
-    await tester.tap(find.text('Plugin marketplace'));
+    await tester.tap(find.text('Plugin market'));
     await tester.pumpAndSettle();
     expect(_notice, findsOneWidget);
     expect(_market, findsNothing);
-    await _choose(tester, 'I have read it; enter the market');
+    await _choose(tester, 'I’ve read this. Continue');
     expect(_notice, findsNothing);
     expect(_market, findsOneWidget);
   });
@@ -70,13 +70,13 @@ void main() {
     expect(_notice, findsNothing);
     expect(find.byType(InstalledPluginsSliver), findsOneWidget);
 
-    await tester.tap(find.text('Plugin marketplace'));
+    await tester.tap(find.text('Plugin market'));
     await tester.pump();
     expect(_market, findsNothing);
     await tester.pumpAndSettle();
     expect(_notice, findsOneWidget);
     expect(_market, findsNothing);
-    await _choose(tester, 'I have read it; enter the market');
+    await _choose(tester, 'I’ve read this. Continue');
     expect(_notice, findsNothing);
     expect(_market, findsOneWidget);
     final prefs = await SharedPreferences.getInstance();

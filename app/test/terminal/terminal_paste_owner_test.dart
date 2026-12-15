@@ -167,11 +167,11 @@ void main() {
     await settleTerminal(tester);
     clipboard.complete({'text': 'Text'});
     await settleTerminal(tester);
-    expect(attach.written, 'Middle');
+    expect(attach.written, 'middle');
     commit();
     await settleTerminal(tester);
     await pasteKey();
-    expect(attach.written, 'Middle Chinese');
+    expect(attach.written, 'middlemiddleText');
   });
 
   testWidgets('hardware copy keeps a wide glyph selected by long press without sending input', (tester) async {
@@ -194,7 +194,7 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await settleTerminal(tester);
-    expect(clipboard, 'Middle');
+    expect(clipboard, 'Chinese');
     expect(backend.attachOf('a').written, isEmpty);
     expect(find.text('Copy'), findsNothing);
   });

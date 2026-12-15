@@ -124,7 +124,7 @@ void main() {
     });
 
     test('one mark per character, a surrogate pair is one', () {
-      expect(found('https://u:password🔑@host'), [('Password🔑', '***')]);
+      expect(found('https://u:password🔑@host'), [('password🔑', '*********')]);
     });
   });
 
@@ -164,7 +164,7 @@ void main() {
     test('without an END line the block runs to the end of the text', () {
       const text = 'See -----BEGIN EC PRIVATE KEY-----\nabc\ndef afterward';
       expect(found(text), [
-        ('-----BEGIN EC PRIVATE KEY-----\nabc\ndef later', '-----BEGIN EC PRIVATE KEY-----\n***\n******'),
+        ('-----BEGIN EC PRIVATE KEY-----\nabc\ndef afterward', '-----BEGIN EC PRIVATE KEY-----\n***\n*************'),
       ]);
     });
 

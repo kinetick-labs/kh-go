@@ -66,7 +66,7 @@ void main() {
     final pets = PetLibrary(() async => Directory('${temp.path}/pets'));
     final companion = CompanionPackStore(Directory('${temp.path}/companion'), expectedRuntime: workshopRuntimeDigest());
     await pets.install(workshopZip(temp, {
-      'pet-pack/pack.json': utf8.encode(jsonEncode(petJson)), 'Pet pack/$sheet': petPng,
+      'pet-pack/pack.json': utf8.encode(jsonEncode(petJson)), 'pet-pack/$sheet': petPng,
     }));
     await companion.install(workshopZip(temp, {
       ...workshopRuntime(),
@@ -128,7 +128,7 @@ void main() {
     expect(installedConfig['model'], model);
     expect((installedModel['FileReferences'] as Map)['Moc'], moc);
     expect((installedModel['FileReferences'] as Map)['Textures'], [texture]);
-    expect(File('$root/character/$moc').readAsBytesSync(), orderedEquals(mocBytes));
+    expect(File('$root/role/$moc').readAsBytesSync(), orderedEquals(mocBytes));
     expect(File('$root/role/$texture').readAsBytesSync(), orderedEquals(texturePng));
     expect(File('$root/m.moc3').existsSync(), isFalse);
     expect(http.requests, isEmpty);

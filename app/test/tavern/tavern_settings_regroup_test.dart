@@ -20,7 +20,7 @@ Future<(PreviewTavern, String)> _open(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({});
   final tavern = PreviewTavern(tick: Duration.zero);
   final id = (await tester.runAsync(
-    () => tavern.importPreset('{"temperature": 1.3, "openai_max_context": 16384}', fileName: 'full-length novel.json'),
+    () => tavern.importPreset('{"temperature": 1.3, "openai_max_context": 16384}', fileName: 'Novel.json'),
   ))!.preset.id;
   tester.view.physicalSize = const Size(390, 844) * 2;
   tester.view.devicePixelRatio = 2;
@@ -52,12 +52,12 @@ Future<void> _reveal(WidgetTester tester, Key key) async {
 void main() {
   testWidgets('Models and connections come first, then Generate with the default preset on top', (tester) async {
     await _open(tester);
-    expect(find.text('Models & Connections'), findsOneWidget);
+    expect(find.text('Model & connection'), findsOneWidget);
     final connection = tester.getTopLeft(find.byKey(const ValueKey('tavern-connection'))).dy;
     final generation = tester.getTopLeft(find.byKey(const ValueKey('tavern-generation'))).dy;
     expect(connection, lessThan(generation));
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-default-preset')), matching: find.text('SillyTavern default preset')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-default-preset')), matching: find.text('SillyTavern default')),
       findsOneWidget,
     );
   });
@@ -69,7 +69,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('tavern-default-preset')));
     await tester.pumpAndSettle();
-    expect(find.text('Preset for new conversations'), findsOneWidget);
+    expect(find.text('The preset new chats use'), findsOneWidget);
     await tester.tap(find.byKey(ValueKey('tavern-default-preset-$id')));
     await tester.pumpAndSettle();
 
@@ -81,8 +81,8 @@ void main() {
     );
     expect(find.byKey(const ValueKey('tavern-max-context')), findsNothing);
     expect(find.byKey(const ValueKey('tavern-temperature')), findsNothing);
-    expect(find.text('Edit "Novel"  parameters'), findsOneWidget);
-    expect(find.textContaining('New conversations default to "Novel"'), findsOneWidget);
+    expect(find.text("Change Novel's settings"), findsOneWidget);
+    expect(find.textContaining('New chats use “Novel”'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-default-preset-edit')));
     await tester.pumpAndSettle();
@@ -108,7 +108,7 @@ void main() {
 
     await tester.tap(tile);
     await tester.pumpAndSettle();
-    expect(find.text('Storage used · 44 MB'), findsOneWidget);
+    expect(find.text('Storage · 44 MB'), findsOneWidget);
     String size(String part) => tester
         .widgetList<Text>(
           find.descendant(of: find.byKey(ValueKey('tavern-storage-$part')), matching: find.byType(Text)),
@@ -119,7 +119,7 @@ void main() {
     expect(size('chats'), '512 KB');
     expect(size('live2d'), '40 MB');
     expect(size('other'), '2 KB');
-    expect(find.textContaining('Before switching devices or uninstalling'), findsOneWidget);
+    expect(find.textContaining('Stored on this device only'), findsOneWidget);
   });
 
   test('the folder is measured by part, all the way down; a missing one is empty', () async {

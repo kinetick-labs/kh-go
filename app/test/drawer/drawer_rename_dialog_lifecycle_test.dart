@@ -61,7 +61,7 @@ Future<(_RenameHost, ModalRoute<Object?>)> _openRename(WidgetTester tester, {boo
   addTearDown(container.read(activeConnectionProvider).value!.client.close);
   await tester.longPress(find.widgetWithText(SessionTile, '原对话'));
   await _settle(tester);
-  await tester.tap(find.text('重命名'));
+  await tester.tap(find.text('Rename'));
   await _settle(tester);
   await tester.pump(const Duration(seconds: 1));
 
@@ -103,11 +103,11 @@ void main() {
         await tester.enterText(_field, '  新对话  ');
         switch (exit) {
           case _Exit.save:
-            await tester.tap(find.text('保存'));
+            await tester.tap(find.text('Save'));
           case _Exit.submit:
             await tester.testTextInput.receiveAction(TextInputAction.done);
           case _Exit.cancel:
-            await tester.tap(find.text('取消'));
+            await tester.tap(find.text('Cancel'));
           case _Exit.back:
             await tester.binding.handlePopRoute();
         }
@@ -133,7 +133,7 @@ void main() {
     final (host, route) = await _openRename(tester);
     await tester.enterText(_field, '名' * 81);
     expect(tester.widget<TextField>(_field).controller!.text, '名' * 80);
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await _finishExit(tester, route.reverseTransitionDuration);
     expect(await route.popped, '名' * 80);
     expect(host.argsOf('session/rename'), [
@@ -147,7 +147,7 @@ void main() {
     testWidgets('drawer rename returns trimmed "$value" without a Host write', (tester) async {
       final (host, route) = await _openRename(tester);
       await tester.enterText(_field, value);
-      await tester.tap(find.text('保存'));
+      await tester.tap(find.text('Save'));
       await _finishExit(tester, route.reverseTransitionDuration);
       expect(await route.popped, value.trim());
       expect(host.argsOf('session/rename'), isEmpty);
@@ -159,10 +159,10 @@ void main() {
     final (host, route) = await _openRename(tester);
     host.rejectRename = true;
     await tester.enterText(_field, '新对话');
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await _finishExit(tester, route.reverseTransitionDuration);
     expect(host.argsOf('session/rename'), hasLength(1));
     expect(find.widgetWithText(SessionTile, '原对话'), findsOneWidget);
-    expect(find.text('没能重命名，稍后再试'), findsOneWidget);
+    expect(find.text('Couldn’t rename. Try again later.'), findsOneWidget);
   });
 }

@@ -402,6 +402,7 @@ void main() {
       final scramble = find.byKey(const ValueKey('performance-text-scramble'));
       expect(scramble, findsOneWidget);
       await tester.ensureVisible(scramble);
+      await tester.pumpAndSettle();
       await tester.tap(scramble);
       await tester.pumpAndSettle();
 
@@ -412,6 +413,7 @@ void main() {
       // Turning blur off also disables progressiveBlur.
       final blur = find.byKey(const ValueKey('performance-blur'));
       await tester.ensureVisible(blur);
+      await tester.pumpAndSettle();
       await tester.tap(blur);
       await tester.pumpAndSettle();
       expect(scope(tester).progressiveBlur, isFalse);
@@ -420,6 +422,7 @@ void main() {
       // Reset returns to profile defaults.
       final reset = find.byKey(const ValueKey('performance-reset-effects'));
       await tester.ensureVisible(reset);
+      await tester.pumpAndSettle();
       await tester.tap(reset);
       await tester.pumpAndSettle();
       expect(c.read(performancePrefsProvider).hasEffectOverrides, isFalse);

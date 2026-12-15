@@ -128,10 +128,10 @@ Map<String, Object?> _account(String key, {String? package, String title = 'Feis
   'packageName': ?package,
   'copy': {
     'title': {'en': title, 'zh': title},
-    'hint': {'en': 'Shared with the CLI', 'zh': 'Shared with the CLI in the terminal'},
+    'hint': {'en': 'Shared with the CLI in the terminal', 'zh': 'Shared with the CLI in the terminal'},
     'activation': {
-      'title': {'en': 'Connect', 'zh': 'Connect your account'},
-      'body': {'en': 'Connect to use it', 'zh': 'After connecting, you can use it in conversations'},
+      'title': {'en': 'Connect your account', 'zh': 'Connect your account'},
+      'body': {'en': 'Connect to use it', 'zh': 'Connect to use it'},
       'connect': {'en': 'Connect', 'zh': 'Connect'},
     },
   },
@@ -140,12 +140,12 @@ Map<String, Object?> _account(String key, {String? package, String title = 'Feis
     'status': {'en': 'Not connected', 'zh': 'Not connected'},
     'buttons': [
       {
-        'label': {'en': 'Connect', 'zh': 'Connect account'},
+        'label': {'en': 'Connect account', 'zh': 'Connect account'},
         'variant': 'primary',
         'command': {'kind': 'start', 'operation': 'connect'},
       },
       {
-        'label': {'en': 'Open', 'zh': 'Open the plugin page'},
+        'label': {'en': 'Open the plugin page', 'zh': 'Open the plugin page'},
         'command': {'kind': 'open'},
       },
     ],
@@ -228,21 +228,21 @@ void main() {
     await show(tester);
     await tapShown(tester, find.text('Add MCP server'));
     expect(host.argsOf('pluginManager/setBundleEnabled').single, {'name': connectorsBundle, 'enabled': true});
-    expect(find.text('The name can’t be changed after saving'), findsNothing);
+    expect(find.text('The name can’t change after saving'), findsNothing);
 
     await tester.enterText(find.byKey(const ValueKey('mcp-name')), 'docs');
     await tester.tap(find.text('Local command'));
     await pumpFrames(tester);
-    expect(find.text('The command runs on the host with your permissions, not in a sandbox'), findsOneWidget);
+    expect(find.text('The command runs on the host with your permissions, outside the sandbox'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('mcp-command')), 'npx');
     for (final (index, arg) in ['-y', '@acme/docs-mcp'].indexed) {
       await tapShown(tester, find.text('Add argument'));
       await tester.enterText(find.byKey(ValueKey('mcp-arg-$index')), arg);
     }
-    await tapShown(tester, find.text('Add environment variable'));
+    await tapShown(tester, find.text('Add variable'));
     await tester.enterText(find.byKey(const ValueKey('mcp-env-key-0')), 'API_KEY');
     await tester.enterText(find.byKey(const ValueKey('mcp-env-value-0')), 'fixture-key');
-    await tapShown(tester, find.text('Add environment variable'));
+    await tapShown(tester, find.text('Add variable'));
     await tester.enterText(find.byKey(const ValueKey('mcp-env-key-1')), 'REGION');
     await tester.enterText(find.byKey(const ValueKey('mcp-env-value-1')), 'cn');
     await pumpFrames(tester);
@@ -298,7 +298,7 @@ void main() {
     };
     await show(tester);
     expect(find.text('Connected · 2 tools · mcp.example.com'), findsOneWidget);
-    expect(find.text('Turned off · Unrecognized configuration; can only be changed on the host'), findsOneWidget);
+    expect(find.text('Off · Unrecognized entry; edit it on the host'), findsOneWidget);
     // A connector's server has no row of its own: status and the menu only.
     expect(find.text('feishu'), findsOneWidget);
     expect(find.byType(Switch), findsNWidgets(2));
@@ -314,11 +314,11 @@ void main() {
 
     await tester.tap(find.text('docs'));
     await pumpFrames(tester);
-    expect(find.text('The name can’t be changed after saving'), findsOneWidget);
-    expect(find.text('Saved; leave blank to keep it unchanged'), findsOneWidget);
+    expect(find.text('The name can’t change after saving'), findsOneWidget);
+    expect(find.text('Saved. Leave blank to keep it'), findsOneWidget);
     await tester.tap(find.text('Save'));
     await pumpFrames(tester);
-    expect(find.text('The server list just changed. Please try again'), findsOneWidget);
+    expect(find.text('The server list just changed. Try again'), findsOneWidget);
     await tester.tap(find.text('Save'));
     await pumpFrames(tester);
     final save = host.argsOf('connectors/saveServer').last;
@@ -337,7 +337,7 @@ void main() {
     await tester.tap(find.text('docs'));
     await pumpFrames(tester);
     await tapShown(tester, find.text('Delete server'));
-    expect(find.text('Delete ’docs’?'), findsOneWidget);
+    expect(find.text('Delete “docs”?'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await pumpFrames(tester);
     expect(host.argsOf('connectors/removeServer').single, {'id': 'mcp-server-docs', 'revision': 'r1'});
@@ -381,7 +381,7 @@ void main() {
     expect(find.text('Import 1'), findsOneWidget);
     expect(find.text('Project app only'), findsOneWidget);
     expect(find.text('node server.mjs'), findsOneWidget);
-    expect(find.text('The sse connection method is not supported'), findsOneWidget);
+    expect(find.text('The sse connection type isn’t supported'), findsOneWidget);
     await tester.tap(find.text('local'));
     await pumpFrames(tester);
     await tester.tap(find.text('Import 2'));
@@ -414,7 +414,7 @@ void main() {
     await pumpFrames(tester);
     await tester.tap(find.text('Save'));
     await pumpFrames(tester);
-    expect(find.text('This server was just changed elsewhere. Close and reopen it, then edit again'), findsOneWidget);
+    expect(find.text('This server was just changed elsewhere. Close it and open it again'), findsOneWidget);
     expect(host.argsOf('connectors/saveServer'), isEmpty);
     await close(tester);
   });
@@ -425,7 +425,7 @@ void main() {
     ];
     host.handlers['pluginManager/installBundle'] = (_) => installResult(target: '@deepseek-ai/dsh-dingtalk');
     await show(tester);
-    await tester.scrollUntilVisible(find.text('Official connector'), 200);
+    await tester.scrollUntilVisible(find.text('Official connectors'), 200);
     await pumpFrames(tester);
     final feishu = find.byKey(const ValueKey('connector-feishu'));
     final dingtalk = find.byKey(const ValueKey('connector-dingtalk'));
@@ -452,7 +452,7 @@ void main() {
     final feishu = find.byKey(const ValueKey('connector-feishu'));
     await tester.scrollUntilVisible(feishu, 200);
     expect(find.descendant(of: feishu, matching: find.text('Not connected')), findsOneWidget);
-    expect(find.textContaining('Web version'), findsNothing);
+    expect(find.textContaining('Web'), findsNothing);
 
     await tapShown(tester, find.descendant(of: feishu, matching: find.text('Feishu')));
     final account = find.byKey(const ValueKey('account-@deepseek-ai/dsh-feishu'));
@@ -535,7 +535,7 @@ void main() {
     final row = find.byKey(const ValueKey('mcp-host-hosted'));
     expect(row, findsOneWidget);
     await tapShown(tester, find.descendant(of: row, matching: find.text('hosted')));
-    await tapShown(tester, find.text('Load when needed'));
+    await tapShown(tester, find.text('When needed'));
     final toolCall = find.widgetWithText(TextField, '60');
     await tester.ensureVisible(toolCall);
     await tester.enterText(toolCall, '90');
@@ -638,7 +638,7 @@ void main() {
     await pumpFrames(tester);
     await tester.tap(find.byKey(const ValueKey('mcp-host-save')));
     await pumpFrames(tester);
-    expect(find.text('This server was just changed elsewhere. Close and reopen it, then edit again'), findsOneWidget);
+    expect(find.text('This server was just changed elsewhere. Close it and open it again'), findsOneWidget);
     expect(host.argsOf('settings/mutate'), hasLength(1));
     await close(tester);
   });
@@ -664,8 +664,8 @@ void main() {
     await tapShown(tester, find.text('docs'));
     await tapShown(tester, find.byKey(const ValueKey('mcp-advanced')));
     // A server that signs in also shows its OAuth timeouts.
-    expect(find.text('Wait for authorization (seconds)'), findsOneWidget);
-    await tester.tap(find.text('Load when needed'));
+    expect(find.text('Authorization wait (seconds)'), findsOneWidget);
+    await tester.tap(find.text('When needed'));
     await pumpFrames(tester);
     final toolCall = find.widgetWithText(TextField, '60');
     await tester.ensureVisible(toolCall);
@@ -715,7 +715,7 @@ void main() {
     Future<void> advancedThenSave() async {
       await tapShown(tester, find.text('docs'));
       await tapShown(tester, find.byKey(const ValueKey('mcp-advanced')));
-      await tester.tap(find.text('Load when needed'));
+      await tester.tap(find.text('When needed'));
       await pumpFrames(tester);
       await tester.tap(find.byKey(const ValueKey('mcp-advanced-save')));
       await pumpFrames(tester);
@@ -732,7 +732,7 @@ void main() {
     await pumpFrames(tester);
     elsewhere = {'url': 'https://mcp.example.com/v2'};
     await advancedThenSave();
-    expect(find.text('This server was just changed elsewhere. Close and reopen it, then edit again'), findsOneWidget);
+    expect(find.text('This server was just changed elsewhere. Close it and open it again'), findsOneWidget);
     expect(host.argsOf('connectors/saveServer'), hasLength(1));
     await close(tester);
   });

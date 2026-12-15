@@ -67,12 +67,12 @@ void main() {
       ProviderFormPage(existing: CustomProvider.fromProfile(gateway)),
       providerOverrides(sampleBackend()),
     );
-    aligned(tester, 'API Key', 'Saved; leave blank to keep unchanged');
-    final before = left(tester, 'Saved; leave blank to keep unchanged');
+    aligned(tester, 'API Key', 'Saved. Leave blank to keep it');
+    final before = left(tester, 'Saved. Leave blank to keep it');
     await tester.enterText(field('API Key'), 'OPENAI_API_KEY=sk-123');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    aligned(tester, 'API Key', 'Paste only the key itself, without the variable name', prior: before);
+    aligned(tester, 'API Key', 'Paste only the key, without the variable name', prior: before);
     expect(tester.widget<TextField>(field('API Key')).decoration!.errorText, isNull);
     expect(tester.widget<TextField>(field('API Key')).decoration!.error, isA<SizedBox>());
     expect(tester.takeException(), isNull);
@@ -107,11 +107,11 @@ void main() {
 
   testWidgets('Shared SSH field component: hint and error align with the label', (tester) async {
     await pump(tester, const SshHostFormPage(), [secretStoreProvider.overrideWithValue(MemorySecretStore())]);
-    aligned(tester, 'Startup command', 'If installed with nvm, enter the full path');
-    final before = left(tester, 'If installed with nvm, enter the full path');
+    aligned(tester, 'Start command', 'If installed with nvm, you can enter the full path');
+    final before = left(tester, 'If installed with nvm, you can enter the full path');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    aligned(tester, 'Host', 'Enter the host address (IP or domain)', prior: before);
+    aligned(tester, 'Host', 'Enter a host address (IP or domain)', prior: before);
     expect(tester.takeException(), isNull);
   });
 

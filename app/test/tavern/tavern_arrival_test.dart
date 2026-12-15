@@ -66,7 +66,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
     }
     await tester.pumpAndSettle();
-    expect(find.textContaining('The basement'), findsOneWidget);
+    expect(find.textContaining('地下室'), findsOneWidget);
     // Your line faded in; the reply, written live and then in, did not play again.
     final fades = _fades(tester);
     expect(fades, hasLength(1));
@@ -88,7 +88,7 @@ void main() {
     }
     final swapped = _fades(tester).where((f) => f.opacity.value < 1).single;
     expect(swapped.child, isA<RepaintBoundary>());
-    expect(find.descendant(of: find.byWidget(swapped), matching: find.textContaining('The basement')), findsOneWidget);
+    expect(find.descendant(of: find.byWidget(swapped), matching: find.textContaining('地下室')), findsOneWidget);
     await tester.pumpAndSettle();
   });
 

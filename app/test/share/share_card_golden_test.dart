@@ -72,7 +72,7 @@ void main() {
         ),
       );
       expect(find.byType(QrCodeView), findsNothing);
-      expect(find.text('KH Go on phone'), findsOneWidget);
+      expect(find.text('KH Go on your phone'), findsOneWidget);
       await expectLater(find.byKey(_cardKey), matchesGoldenFile('goldens/card_plugin_link_${template.name}.png'));
     });
   }

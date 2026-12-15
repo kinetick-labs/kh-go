@@ -172,7 +172,7 @@ Future<(PreviewTavern, String, _Canvas)> _chat(
     await tester.runAsync(() async {
       // [lines] of yours before the narration.
       for (var i = 1; i <= lines; i++) {
-        await tavern.sendOnly(chat, '第$i句');
+        await tavern.sendOnly(chat, 'Line $i');
       }
       await tavern.narrate(chat, '*雨停了。*\n\n"进来吧，" 她说。');
     });
@@ -278,7 +278,7 @@ void main() {
     expect(tavernToast({'type': 'toast'}), isNull);
     final short = tavernToast({'level': 'success', 'title': 'Save', 'message': 'Saved'})!;
     expect((short.title, short.message), ('Save', 'Saved'));
-    expect(short.duration, const Duration(milliseconds: 2000));
+    expect(short.duration, const Duration(milliseconds: 2040));
     final text = tavernToast({'level': 'info', 'message': 'Content only'})!;
     expect((text.title, text.message), ('', 'Content only'));
     final title = tavernToast({'level': 'info', 'title': 'Title only', 'message': 3})!;
@@ -286,8 +286,8 @@ void main() {
     expect(tavernToast({'level': 'error', 'message': 'Broken'})!.duration, const Duration(milliseconds: 4000));
     expect(tavernToast({'level': 'warning', 'message': 'Careful'})!.duration, const Duration(milliseconds: 4000));
     final long = tavernToast({'level': 'info', 'title': 'Topic' * 80, 'message': 'Long' * 400})!;
-    expect(long.title, '${'题' * tavernToastTitleMax}…');
-    expect(long.message, '${'长' * tavernToastMax}…');
+    expect(long.title, '${('Topic' * 80).substring(0, tavernToastTitleMax)}…');
+    expect(long.message, '${('Long' * 400).substring(0, tavernToastMax)}…');
     expect(long.duration, const Duration(milliseconds: 6000));
     expect(tavernToast({'level': 'error', 'message': 'Long' * 400})!.duration, const Duration(milliseconds: 8000));
     // Characters, not UTF-16 units: an emoji is not split.
@@ -311,8 +311,8 @@ void main() {
     expect(draft('<pre>一行\n另一行</pre>'), '<pre>一行\n另一行</pre>');
     expect(draft('<pre>plain text &lt;svg&gt;</pre>'), '<pre>plain text &lt;svg&gt;</pre>');
     expect(draft('<pre><svg><circle/></svg>'), isEmpty);
-    expect(draft('<pre><svg><circle/></svg></pre>\n后文。'), '<p>Later text.</p>');
-    expect(draft('<svg><svg/><svg><svg /></svg></svg>\n**后文**'), '<p><strong>Later text</strong></p>');
+    expect(draft('<pre><svg><circle/></svg></pre>\nLater text.'), '<p>Later text.</p>');
+    expect(draft('<svg><svg/><svg><svg /></svg></svg>\n**Later text**'), '<p><strong>Later text</strong></p>');
     expect(draft('<div><div/>Later text.'), isEmpty);
   });
 
@@ -334,17 +334,17 @@ void main() {
     expect(fenced.querySelector('template')?.text, '<div class="bar">"x"</div>');
     expect(tavernStoryHtml('<div class="bar">\n"好感" 42\n</div>'), '<div class="bar">\n"好感" 42\n</div>');
     expect(tavernStoryHtml('## Chapter One'), '<h2>Chapter One</h2>');
-    expect(tavernStoryHtml('> 引文\n> 第二行'), '<blockquote><p>Quotation<br>Second line</p></blockquote>');
+    expect(tavernStoryHtml('> Quotation\n> Second line'), '<blockquote><p>Quotation<br>Second line</p></blockquote>');
     expect(tavernStoryHtml('a_b_c and _italic_'), '<p>a_b_c and <em>italic</em></p>');
   });
 
   test("a front-end card's pages go as written, in a code block of any language or bare", () {
-    const page = '<!DOCTYPE html>\n<html><head><style>\n.a{}\n\n.b{}\n</style></head><body><div>状态</div></body></html>';
+    const page = '<!DOCTYPE html>\n<html><head><style>\n.a{}\n\n.b{}\n</style></head><body><div>Status</div></body></html>';
     // No language: Tavern Helper draws a whole page whatever the block says.
     expect(html.parseFragment(tavernStoryHtml('```\n$page\n```')).querySelector('template')?.text, page);
     expect(html.parseFragment(tavernStoryHtml('```text\n$page\n```')).querySelector('template')?.text, page);
     expect(tavernStoryHtml('```\n<div>x</div>\n```'), '<pre><code>&lt;div&gt;x&lt;/div&gt;</code></pre>');
-    final mixed = html.parseFragment(tavernStoryHtml('前文。\n\n$page\n\n中间。\n\n$page\n\n后文。'));
+    final mixed = html.parseFragment(tavernStoryHtml('Earlier text.\n\n$page\n\nMiddle text.\n\n$page\n\nLater text.'));
     expect(mixed.querySelectorAll('template').map((el) => el.text), [page, page]);
     expect(mixed.querySelectorAll('p').map((el) => el.text), ['Earlier text.', 'Middle text.', 'Later text.']);
     // Bare, its CSS and code across blank lines kept whole.
@@ -441,14 +441,14 @@ void main() {
     expect(open, contains("m.className='mes'"));
     expect(open, contains("m.setAttribute('mesid'"));
     expect(open, contains('DshTavern.postMessage'));
-    expect(open, contains('var userLabel=”You”'));
+    expect(open, contains('var userLabel="You"'));
     expect(open, isNot(contains('Content-Security-Policy')));
     // Component tags are Web Components there, in the reader's words.
     for (final tag in ['dsh-letter', 'dsh-item', 'dsh-clue', 'dsh-phone', 'dsh-roll', 'dsh-notice', 'dsh-game']) {
       expect(open, contains("define('$tag'"));
     }
-    expect(open, contains('”letterFrom”:”{from}’s letter”'));
-    expect(open, contains('”taken”:”Obtained”'));
+    expect(open, contains('"letterFrom":"{from}’s letter"'));
+    expect(open, contains('"taken":"Obtained"'));
     // To a screen reader (roleplay-ui §12; the tree itself was read in
     // Edge): each message an article named by who speaks; a component a
     // group named by its head, the head not said twice; the reply being
@@ -519,7 +519,7 @@ void main() {
     );
     // The chat's card likewise (its questions checked in Edge); none for a
     // group, or when scripts do not run.
-    expect(withScripts(), contains(r'var card={"name":"林晚","description":"店主\u003c/script>"},cardId="char-1";'));
+    expect(withScripts(), contains(r'var card={"name":"Lin Wan","description":"Shopkeeper\u003c/script>"},cardId="char-1";'));
     // A comment opener and a script opener in a card's text cannot derail ours.
     final opener = withScripts(card: const {'description': '<!--<script>'});
     expect(opener, isNot(contains('<!--<script>')));
@@ -830,8 +830,8 @@ void main() {
 
     const a = 'sample-innkeeper', b = 'sample-navigator';
     await begin();
-    final body = 'A soft breeze stirs the grass and trees.' * (102400 ~/ 5);
-    final draft = '$body**末**';
+    final body = 'A soft breeze stirs the grass and trees.' * (102400 ~/ 41);
+    final draft = '$body**End**';
     await show(a, draft);
     final initial = canvas.streaming!.value!;
     expect(initial.$1, 'Lin Wan');
@@ -845,7 +845,7 @@ void main() {
     held.active.add(TavernGroupProgressChanged(speaking(b)));
     await tester.pump(const Duration(milliseconds: 70));
     final changed = canvas.streaming!.value!;
-    expect(changed.$1, 'Starmap');
+    expect(changed.$1, 'Star chart');
     expect(changed.$2, initial.$2);
     // A new writer still gets the existing draft HTML. Real UI rebuilds have
     // not replaced it with an identical, freshly formatted string.
@@ -890,12 +890,12 @@ void main() {
     }
     await tester.pumpAndSettle();
 
-    // Each member under their own name; never the group's title (林晚、星图).
-    expect(writers, containsAll(['Lin Wan', 'Starmap']));
-    expect(writers, isNot(contains('Lin Wan, Starmap')));
+    // Each member under their own name; never the group's title (Lin Wan,Star chart).
+    expect(writers, containsAll(['Lin Wan', 'Star chart']));
+    expect(writers, isNot(contains('Lin Wan,Star chart')));
     final path = (await tester.runAsync(() => tavern.path(chat)))!;
     expect(path.map((m) => m.speakerCharacterId), [null, 'sample-innkeeper', 'sample-navigator']);
-    expect(canvas.entries.skip(1).map((e) => e.name), ['Lin Wan', 'Starmap']);
+    expect(canvas.entries.skip(1).map((e) => e.name), ['Lin Wan', 'Star chart']);
     expect(canvas.streaming!.value, isNull);
   });
 
@@ -914,7 +914,7 @@ void main() {
     tester,
   ) async {
     final global = _script('s1', kind: TavernScriptOwnerKind.global, buttons: ['Global']);
-    final card = _script('s1', buttons: ['Go', 'View backpack']);
+    final card = _script('s1', buttons: ['Go', 'Backpack']);
     final (_, _, canvas) = await _chat(
       tester,
       overrides: [
@@ -924,7 +924,7 @@ void main() {
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-quick-replies'));
     expect(find.descendant(of: row, matching: find.text('Go')), findsOneWidget);
-    expect(find.descendant(of: row, matching: find.text('View backpack')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('Backpack')), findsOneWidget);
     // In order: global, then the card's, then Roll dice.
     final first = tester.getTopLeft(find.byKey(const ValueKey('tavern-script-button-0'))).dx;
     final second = tester.getTopLeft(find.byKey(const ValueKey('tavern-script-button-1'))).dx;
@@ -941,7 +941,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-script-button-0')));
     await tester.pump();
     expect(pressed, [
-      {'kind': 'button', 'key': tavernScriptKey(card.owner), 'name': 'View backpack'},
+      {'kind': 'button', 'key': tavernScriptKey(card.owner), 'name': 'Backpack'},
       {'kind': 'button', 'key': tavernScriptKey(global.owner), 'name': 'Global'},
     ]);
   });
@@ -1006,10 +1006,10 @@ void main() {
       ],
     );
     await tester.pumpAndSettle();
-    canvas.calls!.hostButtons.value = [(id: '7', label: 'Cat God · Theater')];
+    canvas.calls!.hostButtons.value = [(id: '7', label: 'Cat God · Show')];
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-quick-replies'));
-    expect(find.descendant(of: row, matching: find.text('Cat God · Theater')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('Cat God · Show')), findsOneWidget);
     final own = tester.getTopLeft(find.byKey(const ValueKey('tavern-script-button-0'))).dx;
     final host = tester.getTopLeft(find.byKey(const ValueKey('tavern-script-button-1'))).dx;
     expect(own < host, isTrue);
@@ -1027,7 +1027,7 @@ void main() {
     // A new page: none until it says.
     canvas.calls!.hostButtons.value = const [];
     await tester.pumpAndSettle();
-    expect(find.text('Cat God · Theater'), findsNothing);
+    expect(find.text('Cat God · Show'), findsNothing);
   });
 
   testWidgets('no script buttons where the scripts do not run: 不运行卡的脚本 on, or the native list', (tester) async {
@@ -1052,7 +1052,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final hint = find.byKey(const ValueKey('tavern-scripts-hint'));
-    expect(find.descendant(of: hint, matching: find.text('2 card scripts need the full-page canvas to run')), findsOneWidget);
+    expect(find.descendant(of: hint, matching: find.text('2 card scripts need Whole-page canvas')), findsOneWidget);
     expect(find.byKey(const ValueKey('fake-canvas')), findsNothing);
 
     await tester.tap(find.descendant(of: hint, matching: find.text('Turn on')));
@@ -1087,7 +1087,7 @@ void main() {
     await _chat(tester, prefs: {TavernSettingsController.canvasKey: false}, overrides: [override]);
     await tester.pumpAndSettle();
     final hint = find.byKey(const ValueKey('tavern-scripts-hint'));
-    expect(find.descendant(of: hint, matching: find.text('1 card script needs the full-page canvas to run')), findsOneWidget);
+    expect(find.descendant(of: hint, matching: find.text('1 card script needs Whole-page canvas')), findsOneWidget);
     await tester.tap(find.descendant(of: hint, matching: find.byType(IconButton)));
     await tester.pumpAndSettle();
     expect(hint, findsNothing);
@@ -1115,8 +1115,8 @@ void main() {
     // The first edit forms a new marker across the characters it removes.
     expect(await edit('[expr[emotion:x]ession:y]'), '<p>[expression:y]</p>');
     expect(await edit('[expression:y]'), isEmpty);
-    expect(await edit('【表情：开心】\n*正文*'), '<p><em>Body text</em></p>');
-    final marked = await edit('[emotion:joy]\n*正文*');
+    expect(await edit('[emotion:happy]\n*Body text*'), '<p><em>Body text</em></p>');
+    final marked = await edit('[emotion:joy]\n*Body text*');
     expect(marked, '<p><em>Body text</em></p>');
     // Removing just the marker keeps the already-rendered HTML.
     expect(await edit('*Body text*'), same(marked));

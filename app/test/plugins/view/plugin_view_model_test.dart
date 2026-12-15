@@ -66,7 +66,7 @@ void main() {
       expect(only<DshUiKeyValue>(parsed(keyValueView)).items.map((i) => '${i.label}=${i.value}'), [
         'Model=deepseek-v4',
         'Input=12,480 tokens',
-        'Status=OK',
+        'Status=Normal',
       ]);
       final map = only<DshUiKeyValue>(
         parsed({

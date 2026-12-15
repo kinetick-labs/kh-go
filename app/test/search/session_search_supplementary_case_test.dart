@@ -11,7 +11,7 @@ const _lower = '\u{10428}\u{10429}\u{1044F}';
 const _changedQueries = [
   ('ASCII repeated phrase', 'A a', 'a'),
   ('supplementary repeated phrase', '\u{10400} \u{10428}', '\u{10428}'),
-  ('full-width word', 'A', 'A'),
+  ('full-width word', 'Ａ', 'A'),
   ('full-width word with supplementary case', 'Ａ \u{10400}', 'A \u{10428}'),
 ];
 

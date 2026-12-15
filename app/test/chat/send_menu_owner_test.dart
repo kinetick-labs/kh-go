@@ -94,7 +94,7 @@ void main() {
         }
         await pumpFrames(tester);
         final before = tester.widget<TextField>(find.byType(TextField)).controller!.text;
-        await tester.tap(find.text('Queued'));
+        await tester.tap(find.text('Queue'));
         await pumpFrames(tester);
         if (change == 'unchanged') {
           expect(ui.controllers['A']!.sent, ['original draft']);
@@ -146,7 +146,7 @@ void main() {
       await client.close();
       expect(client.mux.generation, isNull);
       expect(client.mux.lastReadyGenerationNumber, 1);
-      await tester.tap(find.text('Queued'));
+      await tester.tap(find.text('Queue'));
       await pumpFrames(tester);
       expect(ui.controllers['A']!.sent, isEmpty);
       expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'original generation draft');

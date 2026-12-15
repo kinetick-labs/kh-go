@@ -99,7 +99,7 @@ void main() {
     expect(userPetIdFor('my-cat'), 'user-my-cat');
     // Anything else: made safe, told apart by a hash of the whole id.
     expect(userPetIdFor('My Cat!'), matches(RegExp(r'^user-my-cat-[0-9a-f]{8}$')));
-    expect(userPetIdFor('Little Cat'), matches(RegExp(r'^user-pet-[0-9a-f]{8}$')));
+    expect(userPetIdFor('Little Cat'), matches(RegExp(r'^user-little-cat-[0-9a-f]{8}$')));
     expect(userPetIdFor('a' * 60), matches(RegExp('^user-${'a' * 32}-[0-9a-f]{8}\$')));
     final ids = ['Little Cat', 'Little Dog', 'my cat', 'My Cat', 'my-cat', 'my_cat', 'cat', 'Cat', 'a' * 60, 'a' * 61];
     expect({for (final id in ids) userPetIdFor(id)}, hasLength(ids.length));
@@ -481,9 +481,9 @@ void main() {
     final pack = PetPack.parse(json, dir: dir.path);
     final warnings = codexImportWarnings(pack);
     expect(warnings, ['roam-left-mirrors-right-track', 'missing-license', 'something-new']);
-    final l10n = lookupL10n(const Locale('zh'));
-    expect(codexWarningText(l10n, warnings[0]), 'Walking left uses the mirror of the row for walking right');
-    expect(codexWarningText(l10n, warnings[1]), 'No authorization specified in package');
+    final l10n = lookupL10n(const Locale('en'));
+    expect(codexWarningText(l10n, warnings[0]), 'Walking left mirrors the walking-right row');
+    expect(codexWarningText(l10n, warnings[1]), 'The pack names no license');
     // One this app doesn't know yet: shown as it is.
     expect(codexWarningText(l10n, warnings[2]), 'something-new');
     // Any other pet: nothing to say.

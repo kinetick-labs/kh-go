@@ -244,14 +244,14 @@ void main() {
 
     await tester.tap(find.text('Open appearance'));
     await tester.pumpAndSettle();
-    expect(find.text('Cabin appearance'), findsOneWidget);
+    expect(find.text('Room appearance'), findsOneWidget);
 
     // Switch backdrop to curated scene and choose Warm Dusk.
-    await tester.tap(find.text('Featured scenery'));
+    await tester.tap(find.text('Curated scenes'));
     await tester.pumpAndSettle();
     expect(container.read(companionAppearanceProvider).backdrop, CompanionBackdropKind.scene);
 
-    await tester.tap(find.text('Warm Isle Dusk Glow'));
+    await tester.tap(find.text('Warm dusk'));
     await tester.pumpAndSettle();
     expect(container.read(companionAppearanceProvider).scene, CompanionScenePreset.sunset);
 
@@ -270,7 +270,7 @@ void main() {
     expect(container.read(companionAppearanceProvider).brightness, CompanionBrightness.light);
 
     // Reset back to defaults.
-    await tester.tap(find.text('Restore default'));
+    await tester.tap(find.text('Reset defaults'));
     await tester.pumpAndSettle();
     expect(container.read(companionAppearanceProvider), const CompanionAppearance());
   });

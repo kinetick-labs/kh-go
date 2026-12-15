@@ -151,9 +151,9 @@ void main() {
     await tester.ensureVisible(_deleteAction);
     await tester.tap(_deleteAction);
     await _settle(tester);
-    expect(find.text('Permanently delete ’A first’?'), findsOneWidget);
-    expect(find.textContaining('Cannot be undone'), findsOneWidget);
-    expect(find.textContaining('Working directories, files, branched conversations, shared attachments, and cloud shares will be kept'), findsOneWidget);
+    expect(find.text('Permanently delete “A first”?'), findsOneWidget);
+    expect(find.textContaining('This can’t be undone'), findsOneWidget);
+    expect(find.textContaining('Working folders, files, forks, shared attachments, and cloud shares stay intact'), findsOneWidget);
     await tester.tap(find.descendant(of: _confirmation, matching: find.text('Cancel')));
     await _settle(tester);
     expect(fixture.backend.calls, isEmpty);
@@ -172,7 +172,7 @@ void main() {
     expect(_tile('A second'), findsOneWidget);
     expect(fixture.container.read(currentSessionProvider), isNull);
     expect(fixture.host.argsOf('workspace/archiveSession'), isEmpty);
-    expect(find.text('Permanently deleted 1 conversation'), findsOneWidget);
+    expect(find.text('Permanently deleted 1 chat'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -183,7 +183,7 @@ void main() {
     await _singleConfirmation(tester);
     await tester.tap(_confirm);
     await _settle(tester);
-    expect(find.text('Permanently deleted 1 conversation'), findsOneWidget);
+    expect(find.text('Permanently deleted 1 chat'), findsOneWidget);
 
     // The drawer's scrim closes it while the receipt is still on screen.
     final size = tester.view.physicalSize / tester.view.devicePixelRatio;
@@ -191,7 +191,7 @@ void main() {
     await _settle(tester);
     final input = find.descendant(of: find.byType(Composer), matching: find.byType(EditableText));
     expect(input, findsOneWidget);
-    final receipt = find.text('Permanently deleted 1 conversation');
+    final receipt = find.text('Permanently deleted 1 chat');
     final receiptCard = find.ancestor(of: receipt, matching: find.byType(Material)).first;
     expect(tester.getRect(receiptCard).bottom, lessThan(tester.getRect(input).top));
     await tester.tap(input);
@@ -202,7 +202,7 @@ void main() {
 
     tester.view.viewInsets = FakeViewPadding(bottom: 300 * tester.view.devicePixelRatio);
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Permanently deleted 1 conversation'), findsOneWidget);
+    expect(find.text('Permanently deleted 1 chat'), findsOneWidget);
     expect(tester.getRect(receiptCard).bottom, lessThan(tester.getRect(input).top));
     expect(tester.widget<EditableText>(input).focusNode.hasFocus, isTrue);
     await tester.pump(const Duration(seconds: 4));
@@ -251,7 +251,7 @@ void main() {
     final tile = tester.widget<ListTile>(_deleteAction);
     expect(tile.enabled, isFalse);
     expect(tile.onTap, isNull);
-    expect(find.text('This host does not support permanent deletion; you can use archive for now.'), findsOneWidget);
+    expect(find.text('Permanent deletion isn’t supported on this host. Use Archive instead.'), findsOneWidget);
     expect(find.text('Archive'), findsOneWidget);
     expect(fixture.backend.calls, isEmpty);
     expect(fixture.host.argsOf('workspace/archiveSession'), isEmpty);
@@ -264,7 +264,7 @@ void main() {
     await _settle(tester);
     await tester.ensureVisible(_deleteAction);
     expect(tester.widget<ListTile>(_deleteAction).onTap, isNull);
-    expect(find.text('Permanent deletion is temporarily unavailable. Please reconnect or update the host (not automatically archived).'), findsOneWidget);
+    expect(find.text('Permanent deletion is unavailable. Reconnect or update the host (nothing was archived).'), findsOneWidget);
     expect(backend.calls, isEmpty);
     expect(fixture.host.argsOf('workspace/archiveSession'), isEmpty);
   });
@@ -306,8 +306,8 @@ void main() {
         );
     // Not asked yet (no live connection / no ready mux generation) is a
     // "temporarily unavailable", never "this host does not support it".
-    expect(reason(SessionDeletionSupport.unknown), 'Permanent deletion is temporarily unavailable. Please reconnect or update the host (not automatically archived).');
-    expect(reason(SessionDeletionSupport.unsupported), 'This host does not support permanent deletion; you can use archive for now.');
+    expect(reason(SessionDeletionSupport.unknown), 'Permanent deletion is unavailable. Reconnect or update the host (nothing was archived).');
+    expect(reason(SessionDeletionSupport.unsupported), 'Permanent deletion isn’t supported on this host. Use Archive instead.');
     expect(reason(SessionDeletionSupport.supported, ids: const []), isNull);
   });
 
@@ -317,7 +317,7 @@ void main() {
     await _settle(tester);
     await tester.ensureVisible(_deleteAction);
     expect(tester.widget<ListTile>(_deleteAction).onTap, isNull);
-    expect(find.textContaining('Please stop the running task first'), findsOneWidget);
+    expect(find.textContaining('Stop running work first'), findsOneWidget);
     await tester.tapAt(const Offset(380, 100));
     await _settle(tester);
     fixture.container.read(drawerSelectionProvider.notifier).start('s1');
@@ -333,14 +333,14 @@ void main() {
     final backend = _DeletionBackend()..failures['s2'] = 'writer-held';
     final fixture = await _start(tester, backend: backend);
     await _bulkConfirmation(tester, fixture.container);
-    expect(find.text('Permanently delete 2 conversations?'), findsOneWidget);
+    expect(find.text('Permanently delete 2 chats?'), findsOneWidget);
     await tester.tap(_confirm);
     await _settle(tester);
     expect(backend.calls.map((call) => call.id), ['s1', 's2']);
     expect(_tile('A first'), findsNothing);
     expect(_tile('A second'), findsOneWidget);
     expect(fixture.container.read(drawerSelectionProvider), {'s2'});
-    expect(find.text('Deleted 1, failed 1'), findsOneWidget);
+    expect(find.text('Deleted 1 chat; 1 failed'), findsOneWidget);
     expect(find.textContaining('A second\ns2\n'), findsOneWidget);
     expect(find.textContaining('(writer-held)'), findsOneWidget);
     expect(fixture.host.argsOf('workspace/archiveSession'), isEmpty);
@@ -358,7 +358,7 @@ void main() {
     expect(_tile('A first'), findsOneWidget);
     expect(_tile('A second'), findsOneWidget);
     expect(fixture.container.read(drawerSelectionProvider), {'s1', 's2'});
-    expect(find.text('Deleted 0, failed 2'), findsOneWidget);
+    expect(find.text('Deleted 0 chats; 2 failed'), findsOneWidget);
     expect(find.textContaining('A first\ns1\n'), findsOneWidget);
     expect(find.textContaining('(session-active)'), findsOneWidget);
     expect(find.textContaining('A second\ns2\n'), findsOneWidget);
@@ -377,7 +377,7 @@ void main() {
     expect(_tile('A second'), findsOneWidget);
     expect(find.textContaining('(connection-lost)'), findsOneWidget);
     expect(find.textContaining('(not-attempted)'), findsOneWidget);
-    expect(find.textContaining('The connection dropped; it is unclear whether it was deleted. Please refresh the list and check again.'), findsOneWidget);
+    expect(find.textContaining('Connection lost—deletion unconfirmed. Refresh the chat list first.'), findsOneWidget);
     expect(fixture.container.read(drawerSelectionProvider), {'s1', 's2'});
     expect(tester.takeException(), isNull);
   });
@@ -413,7 +413,7 @@ void main() {
     await _settle(tester);
     expect(find.byKey(const ValueKey('session-delete-progress')), findsNothing);
     expect(fixture.container.read(drawerSelectionProvider), isNull);
-    expect(find.text('Permanently deleted 2 conversations'), findsOneWidget);
+    expect(find.text('Permanently deleted 2 chats'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -436,7 +436,7 @@ void main() {
       } else {
         expect(tester.widget<ListTile>(_deleteAction).onTap, isNull);
       }
-      expect(find.text('The host or connection changed, so the previous confirmation is no longer valid. Please cancel and try again.'), findsOneWidget);
+      expect(find.text('Host or connection changed. Cancel and start deletion again.'), findsOneWidget);
       expect(fixture.backend.calls, isEmpty);
       expect(tester.takeException(), isNull);
     });
@@ -452,7 +452,7 @@ void main() {
     // Deleting is one HTTP request, not an event-stream operation: the same
     // client reconnected to the same host is still the same authority, so the
     // confirmation is not thrown away (nor shown as "the host changed").
-    expect(find.text('The host or connection changed, so the previous confirmation is no longer valid. Please cancel and try again.'), findsNothing);
+    expect(find.text('Host or connection changed. Cancel and start deletion again.'), findsNothing);
     await _settle(tester);
     expect(tester.widget<FilledButton>(_confirm).onPressed, isNotNull);
     expect(fixture.backend.calls, isEmpty);

@@ -77,7 +77,7 @@ Future<_Fixture> _open(WidgetTester tester, {bool noProviders = false, Completer
   );
   await _frames(tester);
   final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.tap(find.text('Self-hosted server · email login'));
+  await tester.tap(find.text('Self-hosted server · Email sign-in'));
   await _frames(tester);
   return _Fixture(container, backends);
 }
@@ -99,8 +99,8 @@ void main() {
     expect(f.container.read(relayServerProvider), _server);
     expect((await SharedPreferences.getInstance()).getString(RelayServerController.prefsKey), _server);
     expect(f.container.read(relayAccountProvider).value?.signedIn, isFalse);
-    expect(find.text('Sign in with Company SSO'), findsOneWidget);
-    expect(find.text('Sign in with GitHub'), findsNothing);
+    expect(find.text('Continue with Company SSO'), findsOneWidget);
+    expect(find.text('Continue with GitHub'), findsNothing);
     expect(f.backends.values.expand((backend) => backend.passwordLogins), isEmpty);
     expect(f.backends.values.expand((backend) => backend.loginProviderIds), isEmpty);
   });
@@ -131,9 +131,9 @@ void main() {
   testWidgets('password submit still requires email and password', (tester) async {
     final f = await _open(tester);
     await tester.enterText(_fields.at(0), _server);
-    await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await _frames(tester);
-    expect(find.text('Enter server address, email, and password'), findsOneWidget);
+    expect(find.text('Enter the server address, email and password'), findsOneWidget);
     expect(f.container.read(relayServerProvider), isNull);
     expect(f.backends.values.single.passwordLogins, isEmpty);
   });

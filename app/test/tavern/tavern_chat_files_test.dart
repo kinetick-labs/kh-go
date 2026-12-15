@@ -101,9 +101,9 @@ void main() {
     expect(tavern.imported, [
       ['mainline.jsonl'],
     ]);
-    expect(find.text('Imported 1 conversation'), findsOneWidget);
+    expect(find.text('Imported 1 chat'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-import-notices')), findsOneWidget);
-    expect(find.textContaining('World book "Rain Town" cannot be found locally'), findsOneWidget);
+    expect(find.textContaining('World book "Rain Town" not found locally'), findsOneWidget);
   });
 
   testWidgets('files that are not .jsonl are not imported', (tester) async {
@@ -112,7 +112,7 @@ void main() {
     await _importFromMore(tester);
 
     expect(tavern.imported, isEmpty);
-    expect(find.text('Can only import.jsonl chat logs'), findsOneWidget);
+    expect(find.text('Only .jsonl chat files can be imported'), findsOneWidget);
   });
 
   testWidgets('a file read failure is reported without importing chats', (tester) async {
@@ -126,7 +126,7 @@ void main() {
     await _importFromMore(tester);
 
     expect(tavern.imported, isEmpty);
-    expect(find.text("Could not import: FileSystemException: read failed, path = 'unreadable.jsonl'"), findsOneWidget);
+    expect(find.text("Couldn't import: FileSystemException: read failed, path = 'unreadable.jsonl'"), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -154,7 +154,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.longPress(find.byKey(ValueKey('tavern-chat-$chat')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Export chat history'));
+    await tester.tap(find.text('Export chat'));
     await tester.pumpAndSettle();
 
     expect(tavern.exported.single.$1, chat);

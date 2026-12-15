@@ -36,7 +36,7 @@ Future<(String, String)> _open(WidgetTester tester) async {
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-sections')), matching: find.text('Dialogue')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-sections')), matching: find.text('Chats')));
   await tester.pumpAndSettle();
   return (inn, nav);
 }
@@ -60,17 +60,17 @@ void main() {
     expect(_row(inn), findsOneWidget);
     expect(_row(nav), findsOneWidget);
 
-    await _search(tester, 'Star Map');
+    await _search(tester, 'Star chart');
     expect(_row(nav), findsOneWidget);
     expect(_row(inn), findsNothing);
 
-    await _search(tester, 'Bridge'); // the navigator's greeting, its last line
+    await _search(tester, '舰桥'); // the navigator's greeting, its last line
     expect(_row(nav), findsOneWidget);
     expect(_row(inn), findsNothing);
 
     await _search(tester, 'No such sentence');
     expect(find.byKey(const ValueKey('tavern-chats-no-match')), findsOneWidget);
-    expect(find.text('No matching conversations'), findsOneWidget);
+    expect(find.text('No matching chats'), findsOneWidget);
 
     await _search(tester, '');
     expect(_row(inn), findsOneWidget);

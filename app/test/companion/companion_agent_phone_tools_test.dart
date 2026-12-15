@@ -133,7 +133,7 @@ void main() {
     });
     await phone.prepare();
     expect(phone.bindings.single.definition.name, 'phone_open');
-    expect(phone.bindings.single.definition.description, contains('Use directly'));
+    expect(phone.bindings.single.definition.description, contains('Use this directly'));
     final result = await phone.execute(
       const CompanionAgentToolCall(id: 'busy-open', name: 'phone_open', input: {'app': 'calendar'}),
     );
@@ -260,7 +260,7 @@ void main() {
   });
 
   test('a long phone progress line ends on a complete character', () async {
-    final prefix = 'character' * 159;
+    final prefix = 'x' * 159;
     final line = '$prefix𠮷 saw it';
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(_channel, (call) async => switch (call.method) {

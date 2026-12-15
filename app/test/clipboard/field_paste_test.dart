@@ -86,11 +86,11 @@ void main() {
   });
 
   const words = {
-    'empty': 'There is no pasteable text in the clipboard',
-    'denied': 'Paste permission not granted, please tap <Paste> again',
-    'busy': 'The paste dialog has not closed yet, please complete or cancel it first and then retry',
-    'readFailed': 'Cannot read the clipboard, please retry or type it manually',
-    'unavailable': 'Cannot read the clipboard, please retry or type it manually',
+    'empty': 'No text on the clipboard to paste',
+    'denied': 'Paste wasn’t allowed. Tap Paste again.',
+    'busy': 'The paste prompt is still closing. Finish or cancel it, then retry.',
+    'readFailed': 'Couldn’t read clipboard. Retry or type it in.',
+    'unavailable': 'Couldn’t read clipboard. Retry or type it in.',
   };
 
   for (final MapEntry(key: status, value: text) in words.entries) {

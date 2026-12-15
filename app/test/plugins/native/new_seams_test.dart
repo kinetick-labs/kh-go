@@ -61,7 +61,7 @@ void main() {
       final p = _shape(
         _plugin(
           tools: [
-            {'id': 'a', 'label': 'one two three four five six seven eight nine'},
+            {'id': 'a', 'label': 'Tool label toolong'},
             {'id': 'b', 'label': 'B', 'ready': false},
           ],
           actions: [
@@ -73,7 +73,7 @@ void main() {
           ],
         ),
       );
-      expect(p.composerTools.single.label, 'one two three four five six seven eight');
+      expect(p.composerTools.single.label, 'Tool lab');
       expect(p.composerTools.single.surface, NativeSurface.composerTools);
       expect(p.sessionActions.single.surface, NativeSurface.sessionActions);
       expect(p.turnNotes, ['on']);
@@ -138,7 +138,7 @@ void main() {
       );
       await open(tester, row);
       final key = find.byKey(const ValueKey('plus-tool|p|stickers'));
-      final gallery = tester.getSize(find.widgetWithText(PlusTile, 'Album'));
+      final gallery = tester.getSize(find.widgetWithText(PlusTile, 'Photos'));
       expect(tester.getSize(key).width, moreOrLessEquals(gallery.width, epsilon: 40));
       await tester.tap(key);
       await tester.pumpAndSettle();

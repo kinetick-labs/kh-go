@@ -98,6 +98,8 @@ void main() {
           );
           final details = find.descendant(of: find.byType(InventorySheet), matching: find.byType(Scrollable));
           await tester.scrollUntilVisible(find.textContaining(metadataFailure), 200, scrollable: details.first);
+          await tester.ensureVisible(find.textContaining(metadataFailure));
+          await tester.pumpAndSettle();
           expect(find.textContaining(metadataFailure).hitTestable(), findsOneWidget);
           expectAllButtonsTappable();
           if (hasSchema) {
@@ -155,7 +157,7 @@ void main() {
         final fallback = find.byType(SchemaUnsupportedField);
         final data = tester.getSemantics(fallback).getSemanticsData();
         expect(data.label, contains('Callable'));
-        expect(data.label, contains('Edit this item in the web version'));
+        expect(data.label, contains('Edit this item on the web'));
         expect(data.flagsCollection.isButton, isTrue);
         expect(data.hasAction(ui.SemanticsAction.tap), isTrue);
         expect(tester.getSize(fallback).height, greaterThanOrEqualTo(48));

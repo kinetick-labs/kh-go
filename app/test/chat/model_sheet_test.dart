@@ -158,7 +158,17 @@ Future<void> _openSheetAlone(WidgetTester tester, ModelCatalog catalog, {double 
   await pumpFrames(tester, 8);
 }
 
-Finder _card(String name) => find.ancestor(of: find.text(name), matching: find.byType(GlassSurface)).first;
+Finder _card(String name) => find
+    .ancestor(
+      of: find
+          .descendant(
+            of: find.byWidgetPredicate((w) => w.runtimeType.toString() == '_ModelSheet'),
+            matching: find.text(name),
+          )
+          .first,
+      matching: find.byType(GlassSurface),
+    )
+    .first;
 
 ModelSelection? _picked(WidgetTester tester, ChatHarness harness) {
   final container = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
@@ -187,7 +197,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(
-      tester.getSemantics(find.bySemanticsLabel('Model: V4 Pro, thinking depth High')),
+      tester.getSemantics(find.bySemanticsLabel('Model: V4 Pro, Thinking effort High')),
       isSemantics(isButton: true, hasTapAction: true),
     );
     semantics.dispose();
@@ -227,10 +237,10 @@ void main() {
       expect(find.text('DeepSeek'), findsOneWidget);
       expect(find.text('V4 Pro'), findsOneWidget);
       expect(find.text('V41 Flash'), findsOneWidget);
-      expect(find.text('Thinking depth'), findsOneWidget);
+      expect(find.text('Thinking effort'), findsOneWidget);
       // Only the effort selector is a segmented pill.
       expect(find.byType(SegmentedPill<String>), findsOneWidget);
-      for (final label in ['No thinking', 'Low', 'High', 'Max']) {
+      for (final label in ['Off', 'Low', 'High', 'Max']) {
         expect(find.text(label), findsOneWidget);
       }
     });
@@ -253,7 +263,7 @@ void main() {
       expect(find.text('GLM 4.6'), findsNothing);
       expect(harness.controllers['s1']!.models, isEmpty, reason: 'filter');
       // The selected model's efforts stay on screen while browsing.
-      expect(find.text('Thinking depth'), findsOneWidget);
+      expect(find.text('Thinking effort'), findsOneWidget);
 
       await tester.tap(find.text('V41 Flash'));
       await pumpFrames(tester, 4);
@@ -273,12 +283,12 @@ void main() {
       final picked = _picked(tester, harness)!;
       expect(picked.model, 'moonshotai/kimi-k2');
       expect(picked.reasoningEffort, isNull);
-      expect(find.text('Thinking depth'), findsNothing);
+      expect(find.text('Thinking effort'), findsNothing);
 
       // Back to a model with efforts: its default comes in.
       await tester.tap(find.text('GLM 4.6'));
       await pumpFrames(tester, 6);
-      expect(find.text('Thinking depth'), findsOneWidget);
+      expect(find.text('Thinking effort'), findsOneWidget);
       expect(_picked(tester, harness)!.reasoningEffort, 'high');
     });
 
@@ -294,7 +304,7 @@ void main() {
       await pumpFrames(tester, 4);
       await tester.tap(find.text('Qwen3 Coder'));
       await pumpFrames(tester, 6);
-      expect(_picked(tester, harness)!.reasoningEffort, 'medium', reason: 'not No thinking');
+      expect(_picked(tester, harness)!.reasoningEffort, 'medium', reason: 'not Off');
       expect(tester.widget<SegmentedPill<String>>(find.byType(SegmentedPill<String>).last).selected, 'medium');
 
       await tester.tap(find.text('GLM 4.6'));
@@ -307,9 +317,9 @@ void main() {
       await tester.tap(find.text('Max'));
       await tester.pump();
       expect(_picked(tester, harness)!.reasoningEffort, 'max');
-      expect(find.text('Thinking depth'), findsOneWidget, reason: 'thumb first');
+      expect(find.text('Thinking effort'), findsOneWidget, reason: 'thumb first');
       await pumpFrames(tester, 8);
-      expect(find.text('Thinking depth'), findsNothing);
+      expect(find.text('Thinking effort'), findsNothing);
       expect(find.text('V4 Pro Max'), findsOneWidget);
     });
 
@@ -317,12 +327,12 @@ void main() {
       final semantics = tester.ensureSemantics();
       final harness = await _openSheet(tester, _harness(testCatalog));
       expect(
-        tester.getSemantics(find.bySemanticsLabel('V4 Pro, stronger reasoning and coding')),
+        tester.getSemantics(find.bySemanticsLabel('V4 Pro, Stronger reasoning and coding')),
         isSemantics(isButton: true, isSelected: true, hasTapAction: true),
       );
-      final flash = find.bySemanticsLabel('V41 Flash, faster and cheaper');
+      final flash = find.bySemanticsLabel('V41 Flash, Faster, cheaper');
       expect(tester.getSemantics(flash), isSemantics(isButton: true, isSelected: false, hasTapAction: true));
-      tester.semantics.tap(find.semantics.byLabel('V41 Flash, faster and cheaper'));
+      tester.semantics.tap(find.semantics.byLabel('V41 Flash, Faster, cheaper'));
       await pumpFrames(tester, 2);
       expect(_picked(tester, harness)!.model, 'deepseek-flash');
       semantics.dispose();
@@ -346,10 +356,10 @@ void main() {
           catalog: ModelCatalog.fromJson(const {'groups': <Object?>[]}),
         ),
       );
-      expect(find.text('Needs an API key'), findsOneWidget);
+      expect(find.text('API key needed'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Enter API key'), findsOneWidget);
       // The other way in: a provider with its own Base URL and key.
-      expect(find.widgetWithText(TextButton, 'Add another provider'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Add provider'), findsOneWidget);
     });
 
     testWidgets('set up but empty: one way to the channels page', (tester) async {
@@ -362,7 +372,7 @@ void main() {
       );
       expect(find.text('No models available'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Manage providers'), findsOneWidget);
-      expect(find.text('Add another provider'), findsNothing);
+      expect(find.text('Add provider'), findsNothing);
     });
   });
 

@@ -126,8 +126,8 @@ void main() {
     await _open(tester, tavern, 'r2');
 
     final cache = find.byKey(const ValueKey('tavern-inspect-cache'));
-    expect(find.descendant(of: cache, matching: find.text('Changed from paragraph 2 onward')), findsOneWidget);
-    expect(find.descendant(of: cache, matching: find.textContaining('About 420 tokens missed the cache')), findsOneWidget);
+    expect(find.descendant(of: cache, matching: find.text('Changed from part 2')), findsOneWidget);
+    expect(find.descendant(of: cache, matching: find.textContaining('~420 tokens')), findsOneWidget);
     final mark = find.byKey(const ValueKey('tavern-inspect-cache-break'));
     expect(mark, findsOneWidget);
     expect(
@@ -144,7 +144,7 @@ void main() {
     });
     await _open(tester, tavern, 'r2');
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-inspect-cache')), matching: find.text('Same prefix as the previous contract')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-inspect-cache')), matching: find.text('Same start as the last turn')),
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('tavern-inspect-cache-break')), findsNothing);

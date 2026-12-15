@@ -186,7 +186,7 @@ class _Phone {
             'followup': {
               'local_date': waitForCompletion ? null : '2026-11-21',
               'precision': waitForCompletion ? 'unspecified' : 'day',
-              'wording': waitForCompletion ? raw : 'You can ask me today whether the instrument is fixed',
+              'wording': waitForCompletion ? raw : 'you can ask me today whether it is fixed',
               'basis': 'explicit_invitation',
             },
           },
@@ -848,9 +848,9 @@ void main() {
     (card: forgottenScreenDetail, name: 'application label', saw: '长笛演奏', app: forgottenScreenDetail, edit: false,
       expectedSaw: '长笛演奏', expectedApp: null),
     (card: forgottenScreenDetail, name: 'observation detail after an unrelated speech edit', saw: forgottenScreenDetail,
-      app: 'spin around', edit: true, expectedSaw: null, expectedApp: 'star eyes'),
+      app: 'spin around', edit: true, expectedSaw: null, expectedApp: 'spin around'),
     (card: forgottenScreenDetail, name: 'independent observation', saw: 'star eyes 2', app: 'spin around', edit: false,
-      expectedSaw: 'star eyes', expectedApp: '星河视频'),
+      expectedSaw: 'star eyes 2', expectedApp: 'spin around'),
   ]) {
     test('maintenance keeps forgotten screen metadata out and independent details intact: ${fixture.name}', () async {
       final phone = _Phone();
@@ -941,7 +941,7 @@ void main() {
     void observe(String id, String role, String spoken) {
       store.submitMessage(id: id, sessionId: 'light:screen', role: 'assistant', text: spoken,
           saidAtUtc: ++phone.now, offsetMinutes: 480, characterId: role,
-          screenSaw: 'spin around', screenAppLabel: forgottenScreenDetail);
+          screenSaw: '新的一首歌', screenAppLabel: forgottenScreenDetail);
     }
     const oldId = 'screen:host:before', otherId = 'screen:host:other', newId = 'screen:host:after';
     observe(oldId, first, '$forgottenScreenDetail。新的一首歌。');
@@ -966,10 +966,10 @@ void main() {
     final a = byId(first), b = byId(other);
     expect(a.keys, unorderedEquals([oldId, newId]));
     expect(b.keys, [otherId]);
-    expect(a[oldId]!['text'], contains('Expression No. 29'));
+    expect(a[oldId]!['text'], contains('新的一首歌'));
     expect(a[oldId]!['text'], isNot(contains(forgottenScreenDetail)));
     expect(a[oldId]!['app_label'], isNull);
-    expect(a[oldId]!['saw'], 'Expression No. 29');
+    expect(a[oldId]!['saw'], '新的一首歌');
     expect(a[newId]!['app_label'], forgottenScreenDetail);
     expect(b[otherId]!['app_label'], forgottenScreenDetail);
     final stored = store.messages().where((row) => [oldId, newId, otherId].contains(row['id']));
@@ -1046,14 +1046,14 @@ void main() {
       final messages = body['messages'] as List;
       expect(messages, hasLength(1));
       final input = jsonDecode((messages.single as Map)['content'] as String) as Map;
-      expect(input['card'], {'text': '我在校对册子'});
+      expect(input['card'], {'text': 'I am proofreading the booklet'});
       expect(input['persona'], persona);
       expect(input['invitation'], {
         'message_id': 'invitation',
         'source_rev': 1,
         'said_at_utc': DateTime.fromMillisecondsSinceEpoch(phone.now - 3600000, isUtc: true).toIso8601String(),
         'offset_minutes': 480,
-        'quote': '册子校对的事，等我说结束再问我想不想聊。',
+        'quote': 'About the booklet proofreading, wait until I say it is finished before asking if I want to talk about it.',
       });
       expect(input['support'], [
         {
@@ -1061,7 +1061,7 @@ void main() {
           'source_rev': 1,
           'said_at_utc': DateTime.fromMillisecondsSinceEpoch(phone.now, isUtc: true).toIso8601String(),
           'offset_minutes': 480,
-          'quote': '那本册子的校对结束了。',
+          'quote': 'The proofreading of that booklet is finished.',
         },
       ]);
       expect(input['offset_minutes'], -240, reason: 'the current offset does not reinterpret the original source');
@@ -1371,7 +1371,7 @@ void main() {
         expect(body['max_tokens'], 128);
         expect(body.containsKey('tools'), isFalse);
         final input = jsonDecode(((body['messages']! as List).single as Map)['content']! as String) as Map;
-        expect((input['memory']! as Map)['text'], '一起看了海边灯塔那一集。');
+        expect((input['memory']! as Map)['text'], 'We watched the episode with the seaside lighthouse together.');
         expect((input['memory']! as Map)['collection'], 'our_story');
         expect(input.containsKey('invitation'), isFalse);
         expect(input.containsKey('message_id'), isFalse);

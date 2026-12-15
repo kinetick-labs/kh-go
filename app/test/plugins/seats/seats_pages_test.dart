@@ -75,7 +75,7 @@ List<Override> _pluginHost() {
 
 /// Plugins › Installed › Island Probe.
 Future<void> _openProbeSheet(WidgetTester tester) async {
-  await tester.tap(find.text('Island Probe').first);
+  await tester.tap(find.text('Island probe').first);
   await _settle(tester);
 }
 
@@ -242,7 +242,7 @@ void main() {
       );
       await _openProbeSheet(tester);
       final row = find.ancestor(of: find.text('Settings'), matching: find.byType(InkWell)).first;
-      expect(find.descendant(of: row, matching: find.text('Web version')), findsOneWidget);
+      expect(find.descendant(of: row, matching: find.text('Web')), findsOneWidget);
       // On a host without the occupancy table the rest of its web part is one
       // more row under "Web interface"  (plugin-ui-v3 §3.5).
       expect(find.byKey(const ValueKey('web-place-unknown')), findsOneWidget);
@@ -262,7 +262,7 @@ void main() {
       );
       await _openProbeSheet(tester);
       final config = find.ancestor(of: find.text('Settings'), matching: find.byType(InkWell)).first;
-      expect(find.descendant(of: config, matching: find.text('Web version')), findsNothing);
+      expect(find.descendant(of: config, matching: find.text('Web')), findsNothing);
       await tester.tap(find.text('Settings'));
       await _settle(tester);
       expect(find.byType(PluginSeatPage), findsOneWidget);
@@ -293,7 +293,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Plugin'), findsOneWidget);
+      expect(find.text('Plugins'), findsOneWidget);
       expect(find.text('Probe panel'), findsOneWidget);
       final spec = tester.widget<FakeIsland>(find.byType(FakeIsland)).spec;
       expect(spec.slot, Slots.main);
@@ -351,7 +351,7 @@ void main() {
       );
       expect(find.byType(FakeIsland), findsNothing);
       expect(find.text('Probe panel'), findsOneWidget);
-      await tester.tap(find.text('Open in web version'));
+      await tester.tap(find.text('Open in KH Go Web'));
       expect(openedWeb.single, const DshWebTarget(sidebar: true));
     });
 
@@ -377,13 +377,13 @@ void main() {
             ),
           );
       await chat.pumpFrames(tester, 6);
-      expect(find.text('Plugin'), findsOneWidget);
+      expect(find.text('Plugins'), findsOneWidget);
       expect(find.text('Probe panel'), findsOneWidget);
       expect(find.text('Probe tab'), findsNothing);
       expect(tester.widget<FakeIsland>(find.byType(FakeIsland)).spec.sessionId, isNull);
       container.read(_inventoryProvider.notifier).set(seatInventory());
       await chat.pumpFrames(tester, 6);
-      expect(find.text('Plugin'), findsNothing);
+      expect(find.text('Plugins'), findsNothing);
       expect(find.byType(SessionPluginsTab), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -394,21 +394,21 @@ void main() {
         tab: SessionTab.changes,
         seats: seatOverrides(inventoryOf: (ref) => ref.watch(_inventoryProvider)),
       );
-      expect(find.text('Plugin'), findsNothing);
+      expect(find.text('Plugins'), findsNothing);
       final container = ProviderScope.containerOf(tester.element(find.byType(SessionDetailPage)));
       container.read(_inventoryProvider.notifier).set(seatInventory(occupancy: fullOccupancy));
       await chat.pumpFrames(tester, 4);
-      expect(find.text('Plugin'), findsOneWidget);
+      expect(find.text('Plugins'), findsOneWidget);
       // Still on changes.
       expect(find.byType(ChangesTab), findsOneWidget);
-      await tester.tap(find.text('Plugin'));
+      await tester.tap(find.text('Plugins'));
       await chat.pumpFrames(tester, 6);
       expect(find.byType(FakeIsland), findsOneWidget);
       expect(find.text('Probe tab'), findsOneWidget);
       // Gone again: back to the first tab, nothing breaks.
       container.read(_inventoryProvider.notifier).set(null);
       await chat.pumpFrames(tester, 4);
-      expect(find.text('Plugin'), findsNothing);
+      expect(find.text('Plugins'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -424,8 +424,8 @@ void main() {
       await chat.pumpFrames(tester, 2);
       // Named once, by the entry itself.
       expect(find.text('Probe tab'), findsOneWidget);
-      expect(find.text('Open in web version'), findsOneWidget);
-      await tester.tap(find.text('Open in web version'));
+      expect(find.text('Open in KH Go Web'), findsOneWidget);
+      await tester.tap(find.text('Open in KH Go Web'));
       expect(openedWeb.single, const DshWebTarget(sessionId: 's1'));
     });
 
@@ -447,7 +447,7 @@ void main() {
       );
       expect(find.text('Probe tab'), findsOneWidget);
       expect(find.text('Desktop pet status'), findsOneWidget);
-      expect(find.text('Web version'), findsOneWidget);
+      expect(find.text('Web'), findsOneWidget);
       await tester.tap(find.text('Desktop pet status'));
       expect(openedWeb.single, const DshWebTarget(sessionId: 's1'));
       await tester.tap(find.text('Probe tab'));
@@ -520,8 +520,8 @@ void main() {
         extra: _hub,
         seats: seatOverrides(inventory: seatInventory()),
       );
-      await _reveal(tester, find.text('Plugin'));
-      expect(find.text('Plugin'), findsOneWidget); // the plugin row itself
+      await _reveal(tester, find.text('Plugins'));
+      expect(find.text('Plugins'), findsOneWidget); // the plugin row itself
       expect(find.text('Island Probe'), findsNothing);
     });
   });
@@ -559,7 +559,7 @@ void main() {
       expect(spec.package, 'dyn/weather-1');
       expect(spec.cell, 'weather-1.pkg-1');
       expect(spec.sessionId, 's1');
-      expect(find.text('Open in web version'), findsOneWidget);
+      expect(find.text('Open in KH Go Web'), findsOneWidget);
 
       Navigator.pop(tester.element(find.byType(CordisIslandSeat)));
       await _settle(tester);
@@ -567,7 +567,7 @@ void main() {
       await _settle(tester);
       expect(find.byType(FakeIsland), findsNothing);
       expect(tester.getSize(find.byType(CordisIslandSeat)).height, 0);
-      expect(find.text('Open in web version'), findsOneWidget);
+      expect(find.text('Open in KH Go Web'), findsOneWidget);
     });
 
     testWidgets('the region folds away when its island can\'t come up', (tester) async {
@@ -583,7 +583,7 @@ void main() {
       await tester.tap(find.text('Desktop clock'));
       await _settle(tester);
       expect(tester.getSize(find.byType(CordisIslandSeat)).height, 0);
-      expect(find.text('Open in web version'), findsOneWidget);
+      expect(find.text('Open in KH Go Web'), findsOneWidget);
     });
 
     testWidgets('only the plugin\'s own region: none for another plugin', (tester) async {
@@ -593,7 +593,7 @@ void main() {
         extra: cordisOverrides(),
         seats: seatOverrides(inventory: seatInventory(occupancy: fullOccupancy)),
       );
-      await tester.tap(find.text('Build notification'));
+      await tester.tap(find.text('Build notifications'));
       await _settle(tester);
       expect(find.byType(FakeIsland), findsNothing);
       expect(tester.getSize(find.byType(CordisIslandSeat)).height, 0);

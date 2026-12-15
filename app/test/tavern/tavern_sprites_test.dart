@@ -82,7 +82,6 @@ void main() {
       'sadness': '/sad.png',
       'shy': '/shy.png',
       'neutral': '/neutral.png',
-      'smile': '/one.png',
     };
     // Named in the words: the first one named wins over a feeling.
     expect(tavernSpriteFor(sprites, 'She is a little shy, but she smiles anyway.'), '/shy.png');
@@ -93,7 +92,7 @@ void main() {
     expect(tavernSpriteFor(sprites, 'She hands over a cup of tea with a smile.'), '/joy.png');
     expect(tavernSpriteFor(sprites, 'She lowers her head and tears fall.'), '/sad.png');
     // A cold smile is not a happy one; nothing shown: neutral.
-    expect(tavernSpriteFor(sprites, 'She gives a cold laugh.'), '/neutral.png');
+    expect(tavernSpriteFor(sprites, 'She gives a cold sneer.'), '/neutral.png');
     // No neutral picture: the card face (null).
     expect(tavernSpriteFor({'joy': '/joy.png'}, 'She pushes the door open.'), isNull);
     expect(tavernSpriteFor(const {}, 'She smiles.'), isNull);

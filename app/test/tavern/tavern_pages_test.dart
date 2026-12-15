@@ -58,7 +58,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('tavern-character-sample-innkeeper')));
     await tester.pumpAndSettle();
-    expect(find.text('Opening 1/2'), findsOneWidget);
+    expect(find.text('Greeting 1/2'), findsOneWidget);
 
     // To the middle: scrolled to the top it would sit under the glass header.
     unawaited(Scrollable.ensureVisible(tester.element(find.byKey(const ValueKey('tavern-start'))), alignment: 0.5));
@@ -66,7 +66,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-start')));
     await tester.pumpAndSettle();
     expect(find.byType(TavernChatPage), findsOneWidget);
-    expect(find.textContaining('The stove is still warm'), findsOneWidget);
+    expect(find.textContaining('炉子还热着'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'What’s happening outside?');
     await tester.pump();
@@ -74,7 +74,7 @@ void main() {
     await _finishReply(tester);
 
     expect(find.text('What’s happening outside?'), findsOneWidget);
-    expect(find.textContaining('Basement'), findsOneWidget);
+    expect(find.textContaining('地下室'), findsOneWidget);
     expect(find.text('1/1'), findsNothing); // one version: only ↻
 
     // Past the last alternative, › writes a new one.
@@ -85,7 +85,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-prev')).first);
     await tester.pumpAndSettle();
     expect(find.text('1/2'), findsNWidgets(2)); // the greeting and the reply
-    expect(find.textContaining('Basement'), findsOneWidget);
+    expect(find.textContaining('地下室'), findsOneWidget);
   });
 
   testWidgets('swiping the reply sideways steps through its alternatives', (tester) async {
@@ -106,7 +106,7 @@ void main() {
     expect(find.text('1/1'), findsNothing); // one version: only ↻
 
     // Left past the last alternative writes a new one.
-    await tester.drag(find.textContaining('Basement'), const Offset(-200, 0));
+    await tester.drag(find.textContaining('地下室'), const Offset(-200, 0));
     await _finishReply(tester);
     expect(find.text('2/2'), findsOneWidget);
 
@@ -116,7 +116,7 @@ void main() {
     );
     await tester.drag(swipes.first, const Offset(200, 0));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Basement'), findsOneWidget);
+    expect(find.textContaining('地下室'), findsOneWidget);
     expect(find.text('1/2'), findsNWidgets(2)); // the greeting and the reply
   });
 
@@ -128,7 +128,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete character'));
     await tester.pumpAndSettle();
-    expect(find.text('Delete ’Star chart’?'), findsOneWidget);
+    expect(find.text('Delete “Star chart”?'), findsOneWidget);
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
 
@@ -168,7 +168,7 @@ void main() {
     expect(find.descendant(of: tags, matching: find.text('Mystery')), findsOneWidget);
     expect(find.descendant(of: tags, matching: find.text('Sci-fi')), findsOneWidget);
     // Both are Example: choosing it would narrow nothing.
-    expect(find.descendant(of: tags, matching: find.text('Example')), findsNothing);
+    expect(find.descendant(of: tags, matching: find.text('Sample')), findsNothing);
 
     await tester.tap(find.descendant(of: tags, matching: find.text('Sci-fi')));
     await tester.pumpAndSettle();
@@ -225,7 +225,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('tavern-open-failed')), findsOneWidget);
-    expect(find.text('Tavern could not open'), findsOneWidget);
+    expect(find.text("The tavern couldn't open"), findsOneWidget);
 
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();

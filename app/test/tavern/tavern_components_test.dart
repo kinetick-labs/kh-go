@@ -16,7 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_fonts.dart';
 
-const _letter = '<dsh-letter from=’Lin’ date=’March 7th’>It is like seeing you. A &amp; B<br>Do not worry.</dsh-letter>';
+const _letter = '<dsh-letter from="Lin" date="March 7th">It is like seeing you. A &amp; B<br>Do not worry.</dsh-letter>';
 
 Widget _fakeIsland(String html) => SizedBox(key: ValueKey('island:$html'), height: 40);
 
@@ -65,11 +65,11 @@ void main() {
     expect(letter.kind, TavernComponentKind.letter);
     expect(letter.attribute(const ['from']), 'Lin');
     expect(letter.attribute(const ['date']), 'March 7th');
-    expect(letter.body, '见字如面。A & B\n勿念。');
+    expect(letter.body, 'It is like seeing you. A & B\nDo not worry.');
     expect(pieces.last, '\n\n「收好。」');
 
     // A bare attribute is there; a self-closing tag has no words.
-    final item = tavernSplitComponents('<dsh-item name=’bronze key’ take>Rusty all over, with deep teeth.</dsh-item>').single as TavernComponent;
+    final item = tavernSplitComponents('<dsh-item name="bronze key" take>Rusty all over, with deep teeth.</dsh-item>').single as TavernComponent;
     expect(item.kind, TavernComponentKind.item);
     expect(item.has('take'), isTrue);
     expect(item.has('given'), isFalse);
@@ -80,25 +80,25 @@ void main() {
     expect(game.body, '');
 
     // A kind not drawn here reads as its words; a tag never closed stays as written.
-    expect(tavernSplitComponents('Go<dsh-map> to the northern forest</dsh-map> and take a look'), ['Go to the northern forest and take a look']);
-    expect(tavernSplitComponents('<dsh-letter from=’Lin’>not finished'), ['<dsh-letter from=’Lin’>not finished']);
+    expect(tavernSplitComponents('Go<dsh-map> to the northern forest</dsh-map> and take a look'), ['Goto the northern forest and take a look']);
+    expect(tavernSplitComponents('<dsh-letter from="Lin">not finished'), ['<dsh-letter from="Lin">not finished']);
     // Blank attributes don't count; the first one with a value does.
     final roll =
-        tavernSplitComponents('<dsh-roll skill=’’ check=’Stealth’ value=’14’ target=’12’ result=’success’/>').single
+        tavernSplitComponents('<dsh-roll skill="" check="Stealth" value="14" target="12" result="success"/>').single
             as TavernComponent;
     expect(roll.attribute(const ['skill', 'check']), 'Stealth');
   });
 
   test('outside an HTML block a component is a part of its own; inside it, the island keeps it', () {
-    final parts = tavernParts('她把信递过来。\n\n$_letter\n\n「收好。」');
+    final parts = tavernParts('She hands the letter over.\n\n$_letter\n\n「收好。」');
     expect(parts.map((p) => p.runtimeType), [TavernTextPart, TavernComponentPart, TavernTextPart]);
     expect((parts[0] as TavernTextPart).markdown, 'She hands the letter over.');
     expect((parts[2] as TavernTextPart).markdown, '「收好。」');
 
     // The 。 after a card in the middle of a sentence ends the sentence before it.
-    final inline = tavernParts('She hands you <dsh-item name=’bronze key’>a rusty thing</dsh-item>.');
+    final inline = tavernParts('She hands you <dsh-item name="bronze key">a rusty thing</dsh-item>.');
     expect(inline.map((p) => p.runtimeType), [TavernTextPart, TavernComponentPart]);
-    expect((inline.first as TavernTextPart).markdown, 'She hands it to you.');
+    expect((inline.first as TavernTextPart).markdown, 'She hands you.');
 
     final fenced = tavernParts('```html\n<div>$_letter</div>\n```');
     expect(fenced.single, isA<TavernIslandPart>());
@@ -112,10 +112,10 @@ void main() {
   });
 
   test('while a reply is written, its component tags give only their words', () {
-    expect(tavernComponentTagsOut('她写道：$_letter'), 'She wrote: It is like seeing you. A &amp; B<br>Do not worry.');
-    expect(tavernComponentTagsOut('She wrote: <dsh-letter from=’Lin’>seeing your writing'), 'She wrote: seeing your writing');
-    expect(tavernComponentTagsOut('She wrote: <dsh-let'), 'She wrote:');
-    expect(tavernComponentTagsOut('She wrote: <dsh-letter from=’Lin'), 'She wrote:');
+    expect(tavernComponentTagsOut('She wrote: $_letter'), 'She wrote: It is like seeing you. A &amp; B<br>Do not worry.');
+    expect(tavernComponentTagsOut('She wrote: <dsh-letter from="Lin">seeing your writing'), 'She wrote: seeing your writing');
+    expect(tavernComponentTagsOut('She wrote: <dsh-let'), 'She wrote: ');
+    expect(tavernComponentTagsOut('She wrote: <dsh-letter from="Lin'), 'She wrote: ');
     expect(tavernComponentTagsOut('a < b, <b>bold</b>'), 'a < b, <b>bold</b>');
   });
 
@@ -127,43 +127,43 @@ void main() {
     }
 
     await show(_letter);
-    expect(find.text('Lin’s letter'), findsOneWidget);
+    expect(find.text('A letter from Lin'), findsOneWidget);
     expect(find.text('March 7th'), findsOneWidget);
-    expect(find.text('见字如面。A & B\n勿念。'), findsOneWidget);
+    expect(find.text('It is like seeing you. A & B\nDo not worry.'), findsOneWidget);
     // Short: nothing to fold.
     expect(find.byKey(const ValueKey('tavern-component-fold')), findsNothing);
 
-    await show('<dsh-item name=’bronze key’ take>Rusty all over, with deep teeth.</dsh-item>');
+    await show('<dsh-item name="bronze key" take>Rusty all over, with deep teeth.</dsh-item>');
     expect(find.text('bronze key'), findsOneWidget);
-    expect(find.text('Obtained'), findsOneWidget);
+    expect(find.text('Got'), findsOneWidget);
     expect(find.text('Rusty all over, with deep teeth.'), findsOneWidget);
-    await show('<dsh-item name=’old map’>One corner is burnt.</dsh-item>');
-    expect(find.text('Obtained'), findsNothing);
+    await show('<dsh-item name="old map">One corner is burnt.</dsh-item>');
+    expect(find.text('Got'), findsNothing);
 
-    await show('<dsh-clue title=’footprints’>The footprints in the mud point north.</dsh-clue>');
+    await show('<dsh-clue title="footprints">The footprints in the mud point north.</dsh-clue>');
     expect(find.text('footprints'), findsOneWidget);
     await show('<dsh-clue>There are scratches on the windowsill.</dsh-clue>');
-    expect(find.text('clue'), findsOneWidget);
+    expect(find.text('Clue'), findsOneWidget);
 
-    await show('<dsh-phone from=’Lin’ time=’21:04’>Are you there?</dsh-phone>');
-    expect(find.text('Lin sent a message'), findsOneWidget);
+    await show('<dsh-phone from="Lin" time="21:04">Are you there?</dsh-phone>');
+    expect(find.text('Message from Lin'), findsOneWidget);
     expect(find.text('21:04'), findsOneWidget);
     expect(find.text('Are you there?'), findsOneWidget);
 
-    await show('<dsh-roll skill=’Stealth’ value=’14’ target=’12’ result=’failure’>1d20+3</dsh-roll>');
+    await show('<dsh-roll skill="Stealth" value="14" target="12" result="failure">1d20+3</dsh-roll>');
     expect(find.text('Check: Stealth'), findsOneWidget);
     expect(find.text('14 / 12'), findsOneWidget);
     final failed = tester.widget<Text>(find.text('Failure'));
     expect(failed.style?.color, DshColors.of(tester.element(find.text('Failure'))).danger);
     expect(find.text('1d20+3'), findsOneWidget);
     // A result we don't know is shown as written, uncoloured.
-    await show('<dsh-roll skill=’Persuasion’ result=’barely passed’/>');
-    expect(find.text('Barely passed'), findsOneWidget);
+    await show('<dsh-roll skill="Persuasion" result="barely passed"/>');
+    expect(find.text('barely passed'), findsOneWidget);
 
     await show('<dsh-notice>Affection +5</dsh-notice>');
     expect(find.text('Affection +5'), findsOneWidget);
     await show('<dsh-game id="lockpick"/>');
-    expect(find.textContaining('Minigame'), findsOneWidget);
+    expect(find.textContaining('mini-game'), findsOneWidget);
   });
 
   testWidgets('a long letter folds past four lines and opens on Expand', (tester) async {
@@ -172,14 +172,14 @@ void main() {
     await tester.pumpWidget(_app(TavernComponentView(component: component)));
     await tester.pumpAndSettle();
     final folded = tester.getSize(find.text(long)).height;
-    await tester.tap(find.text('Expand'));
+    await tester.tap(find.text('Show all'));
     await tester.pumpAndSettle();
     expect(tester.getSize(find.text(long)).height, greaterThan(folded * 1.4));
-    expect(find.text('Collapse'), findsOneWidget);
+    expect(find.text('Show less'), findsOneWidget);
   });
 
   testWidgets('in the story, a component is a card between the words around it', (tester) async {
-    await _chat(tester, '她把信递过来。\n\n$_letter\n\n「收好。」');
+    await _chat(tester, 'She hands the letter over.\n\n$_letter\n\n「收好。」');
     expect(find.byKey(const ValueKey('tavern-component-letter')), findsOneWidget);
     expect(find.byWidgetPredicate((w) => w is MarkdownBody && w.text.trim() == 'She hands the letter over.'), findsWidgets);
     expect(find.byWidgetPredicate((w) => w is MarkdownBody && w.text.contains('dsh-letter')), findsNothing);

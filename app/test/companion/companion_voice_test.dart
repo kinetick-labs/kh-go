@@ -33,52 +33,52 @@ const _channel = MethodChannel('dsh/companion_voice');
 void main() {
   group('companionSpeakable', () {
     test('the room retains only the spoken stop when its selector arrives in the first frame', () {
-      final (first, cut) = companionSpeakable('发出。\uFE00', 0, final_: false);
-      expect((first, cut), ('Sent.', 3));
-      expect(companionSpeakable('Sent.', cut, final_: false), ('', 3));
-      expect(companionSpeakable('发出。\uFE00', cut, final_: true), ('', 3));
-      expect(companionSpeakable('发出。\u{E0100}', 0, final_: false), ('Sent.', 3));
-      expect(companionSpeakable('Sent. Next sentence.', cut, final_: false), ('Next sentence.', 7));
+      final (first, cut) = companionSpeakable('Sent!\uFE00', 0, final_: false);
+      expect((first, cut), ('Sent!', 5));
+      expect(companionSpeakable('Sent!', cut, final_: false), ('', 5));
+      expect(companionSpeakable('Sent!\uFE00', cut, final_: true), ('', 5));
+      expect(companionSpeakable('Sent!\u{E0100}', 0, final_: false), ('Sent!', 5));
+      expect(companionSpeakable('Sent! Next sentence!', cut, final_: false), ('Next sentence!', 20));
     });
 
     test('accented stops retain a stable spoken prefix when a selector is withdrawn', () {
       for (final tail in ['\u0301\uFE00', '\uFE00\u0301']) {
-        expect(companionSpeakable('发出。$tail', 0, final_: false), ('Sent.', 3));
-        expect(companionSpeakable('发出。\u0301', 3, final_: false), ('', 3));
+        expect(companionSpeakable('Sent!$tail', 0, final_: false), ('Sent!', 5));
+        expect(companionSpeakable('Sent!\u0301', 5, final_: false), ('', 5));
       }
     });
 
     test('whole sentences while streaming, the rest once finished', () {
       expect(companionSpeakable('Hello', 0, final_: false), ('', 0));
-      expect(companionSpeakable('Hello. Today', 0, final_: false), ('Hello.', 3));
-      expect(companionSpeakable('Hello. I am so tired today! I', 3, final_: false), ('I am so tired today!', 8));
-      expect(companionSpeakable('Hello. I am so tired today! I am', 8, final_: true), ('I am', 10));
-      expect(companionSpeakable('Hello.', 3, final_: true), ('', 3));
+      expect(companionSpeakable('Hello! Today', 0, final_: false), ('Hello!', 6));
+      expect(companionSpeakable('Hello! I am so tired today! I', 6, final_: false), ('I am so tired today!', 27));
+      expect(companionSpeakable('Hello! I am so tired today! I am', 27, final_: true), ('I am', 32));
+      expect(companionSpeakable('Hello!', 6, final_: true), ('', 6));
     });
 
     test('a late selector leaves the spoken stop and its cursor alone until another sentence', () {
-      final (first, from) = companionSpeakable('Sent.', 0, final_: false);
-      expect(first, 'Sent.');
-      expect(companionSpeakable('发出。\uFE00', from, final_: false), ('', from));
-      const continued = '发出。\uFE00等';
+      final (first, from) = companionSpeakable('Sent!', 0, final_: false);
+      expect(first, 'Sent!');
+      expect(companionSpeakable('Sent!\uFE00', from, final_: false), ('', from));
+      const continued = 'Sent!\uFE00Wa';
       final (correction, to) = companionSpeakable(continued, from, final_: false);
       expect((correction, to), ('', from));
-      expect(companionSpeakable('$continued一', to, final_: false), ('', to));
-      expect(companionSpeakable('$continued一下。', to, final_: false), ('Wait a moment.', 8));
+      expect(companionSpeakable('${continued}i', to, final_: false), ('', to));
+      expect(companionSpeakable('${continued}it!', to, final_: false), ('Wait!', 11));
     });
 
     test('a retry that took words back starts over from where it now ends', () {
-      expect(companionSpeakable('Okay.', 10, final_: false), ('', 2));
+      expect(companionSpeakable('Okay!', 10, final_: false), ('', 5));
     });
   });
 
   group('CompanionPhoneLines', () {
     test('an intact final sentence outranks a previously observed tail after a prefix rewrite', () {
       final lines = CompanionPhoneLines();
-      for (final words in ['South. East.', 'South. East. Behind.', 'West. East. East behind']) {
+      for (final words in ['South! East!', 'South! East! Behind.', 'West! East! East behind']) {
         lines.read(words, steps: 1, running: true);
       }
-      expect(lines.read('West. East. East behind then', steps: 1, running: true), (line: 'East behind then', say: ''));
+      expect(lines.read('West! East! East behind then', steps: 1, running: true), (line: 'East behind then', say: ''));
     });
 
     test('her line before a step is said as the step starts, even without a full stop', () {
@@ -88,11 +88,11 @@ void main() {
       // She opens the calculator: that line is done.
       expect(lines.read('I will open the calculator first', steps: 1, running: true), (line: 'I will open the calculator first', say: 'I will open the calculator first'));
       // The bubble moves on to the next line; a whole sentence is said as it comes.
-      expect(lines.read('我先打开计算器哦\n好，点 7。', steps: 1, running: true), (line: 'Okay, tap 7.', say: 'Okay, tap 7.'));
+      expect(lines.read('I will open the calculator first\nOkay, tap 7!', steps: 1, running: true), (line: 'Okay, tap 7!', say: 'Okay, tap 7!'));
       // Two steps with nothing said between: nothing to say, the line stays.
-      expect(lines.read('我先打开计算器哦\n好，点 7。', steps: 3, running: true), (line: 'Okay, tap 7.', say: ''));
+      expect(lines.read('I will open the calculator first\nOkay, tap 7!', steps: 3, running: true), (line: 'Okay, tap 7!', say: ''));
       // The reply is in: the rest is said.
-      expect(lines.read('我先打开计算器哦\n好，点 7。\n算好了，是 7', steps: 3, running: false), (line: 'Done, it is 7', say: 'Done, it is 7'));
+      expect(lines.read('I will open the calculator first\nOkay, tap 7!\nDone, it is 7', steps: 3, running: false), (line: 'Done, it is 7', say: 'Done, it is 7'));
     });
 
     for (final lateSelector in [false, true]) {
@@ -100,33 +100,33 @@ void main() {
         final lines = CompanionPhoneLines();
         String say(String words) => lines.read(words, steps: 0, running: true).say;
         if (lateSelector) {
-          expect(say('Sent.'), 'Sent.');
+          expect(say('Sent!'), 'Sent!');
         }
-        const complete = '发出。\uFE00';
-        expect(say(complete), lateSelector ? '' : 'Sent.');
-        expect(say('$complete等'), isEmpty);
-        expect(say('$complete等一'), isEmpty);
-        expect(say('$complete等一下。'), 'Wait a moment.');
+        const complete = 'Sent!\uFE00';
+        expect(say(complete), lateSelector ? '' : 'Sent!');
+        expect(say('${complete}W'), isEmpty);
+        expect(say('${complete}Wa'), isEmpty);
+        expect(say('${complete}Wait!'), 'Wait!');
       });
     }
 
     test('a late decoration of a completed step does not open a punctuation-only bubble', () {
       final lines = CompanionPhoneLines();
-      lines.read('Wait a moment.', steps: 1, running: true);
-      expect(lines.read('等一下。\uFE00', steps: 1, running: true), (line: '', say: ''));
-      expect(lines.read('等一下。\uFE00等', steps: 1, running: true), (line: 'Wait', say: ''));
-      expect(lines.read('等一下。\uFE00等一下。', steps: 1, running: true), (line: 'Wait a moment.', say: 'Wait a moment.'));
+      lines.read('Wait a moment!', steps: 1, running: true);
+      expect(lines.read('Wait a moment!\uFE00', steps: 1, running: true), (line: '', say: ''));
+      expect(lines.read('Wait a moment!\uFE00Wait', steps: 1, running: true), (line: 'Wait', say: ''));
+      expect(lines.read('Wait a moment!\uFE00Wait a moment!', steps: 1, running: true), (line: 'Wait a moment!', say: 'Wait a moment!'));
     });
 
     test('removing a decoration from a spoken stop does not speak that stop again', () {
       final lines = CompanionPhoneLines();
-      lines.read('等一下。\uFE00', steps: 1, running: true);
-      expect(lines.read('Wait a moment.', steps: 1, running: true), (line: '', say: ''));
-      expect(lines.read('Wait a moment.', steps: 1, running: false), (line: '', say: ''));
-      expect(lines.read('Wait a moment. Next sentence.', steps: 1, running: true), (line: 'Next sentence.', say: 'Next sentence.'));
+      lines.read('Wait a moment!\uFE00', steps: 1, running: true);
+      expect(lines.read('Wait a moment!', steps: 1, running: true), (line: '', say: ''));
+      expect(lines.read('Wait a moment!', steps: 1, running: false), (line: '', say: ''));
+      expect(lines.read('Wait a moment! Next sentence!', steps: 1, running: true), (line: 'Next sentence!', say: 'Next sentence!'));
     });
 
-    for (final (whole, shorter) in [('👍🏽.', '👍'), ('e\u0301。', 'e'), ('👩‍🚀Here.', '👩')]) {
+    for (final (whole, shorter) in [('👍🏽!', '👍'), ('e\u0301!', 'e'), ('👩‍🚀Here!', '👩')]) {
       test('a completed rollback speaks the changed character only once ($shorter)', () {
         final lines = CompanionPhoneLines();
         lines.read(whole, steps: 1, running: true);
@@ -138,16 +138,16 @@ void main() {
 
     test('a retried round that took words back is not said again', () {
       final lines = CompanionPhoneLines();
-      lines.read('Okay, tap 7.', steps: 1, running: true);
+      lines.read('Okay, tap 7!', steps: 1, running: true);
       expect(lines.read('Okay,', steps: 1, running: true).say, '');
     });
 
     test("the Host's saved reply rewriting what she said is said and shown again from the change", () {
       final lines = CompanionPhoneLines();
-      expect(lines.read('East.', steps: 1, running: true), (line: 'East.', say: 'East.'));
-      expect(lines.read('West.', steps: 1, running: true), (line: 'West.', say: 'West.'));
+      expect(lines.read('East!', steps: 1, running: true), (line: 'East!', say: 'East!'));
+      expect(lines.read('West!', steps: 1, running: true), (line: 'West!', say: 'West!'));
       // Past the rewrite, her line since the step goes on as before.
-      expect(lines.read('West. Okay', steps: 1, running: true), (line: 'Okay', say: ''));
+      expect(lines.read('West! Okay', steps: 1, running: true), (line: 'Okay', say: ''));
     });
 
     for (final (before, after) in [
@@ -156,211 +156,211 @@ void main() {
     ]) {
       test('a corrected visible character is shown and spoken in full ($before to $after)', () {
         final lines = CompanionPhoneLines();
-        final original = '刚才看到了$before。';
+        final original = 'I just saw $before!';
         expect(lines.read(original, steps: 1, running: true), (line: original, say: original));
-        final corrected = lines.read('刚才看到了$after。', steps: 1, running: true);
-        expect(corrected, (line: '$after。', say: '$after。'));
-        final next = lines.read('刚才看到了$after。还有。', steps: 2, running: true);
-        expect(next, (line: 'There is more.', say: 'There is more.'));
+        final corrected = lines.read('I just saw $after!', steps: 1, running: true);
+        expect(corrected, (line: '$after!', say: '$after!'));
+        final next = lines.read('I just saw $after! There is more!', steps: 2, running: true);
+        expect(next, (line: 'There is more!', say: 'There is more!'));
       });
     }
 
-    for (final (before, corrected) in [('🇲🇽.', 'A B C D.'), ('A B C D.', '🇲🇽.'), ('Lighthouse.', 'Beside the lighthouse.')]) {
+    for (final (before, corrected) in [('🇲🇽!', 'ABCD!'), ('ABCD!', '🇲🇽!'), ('Lighthouse!', 'Lighthouses!')]) {
       test('the next bubble starts after a rewritten step ($before to $corrected)', () {
         final lines = CompanionPhoneLines();
         lines.read(before, steps: 1, running: true);
         lines.read(corrected, steps: 1, running: true);
-        expect(lines.read('$corrected还', steps: 1, running: true), (line: 'Still', say: ''));
-        expect(lines.read('$corrected还有。', steps: 2, running: true), (line: 'There is more.', say: 'There is more.'));
+        expect(lines.read('$corrected Still', steps: 1, running: true), (line: 'Still', say: ''));
+        expect(lines.read('$corrected Still more!', steps: 2, running: true), (line: 'Still more!', say: 'Still more!'));
       });
     }
 
     for (final (before, revised) in [
-      ('East.', 'West!'),
-      ('East.', 'West seaside!'),
-      ('East dock.', 'West!'),
-      ('Wind rises. East.', 'Seaside! West!'),
-      ('East.', 'West,'),
-      ('East.', 'West shore'),
-      ('East. Wind.', 'West shore wind!'),
-      ('From the east.', 'West! Come!'),
+      ('North?', 'West!'),
+      ('North?', 'West seaside!'),
+      ('East dock?', 'West!'),
+      ('Windy? Breeze?', 'Seaside! West!'),
+      ('North?', 'West,'),
+      ('East cove!', 'West shore'),
+      ('East dock?', 'West shore wind!'),
+      ('From below?', 'West! Come!'),
     ]) {
       test('a corrected step ends before the appended sentence ($before to $revised)', () {
         final lines = CompanionPhoneLines();
         expect(lines.read(before, steps: 1, running: true), (line: before, say: before));
-        final joined = '$revised先吃饭。';
+        final joined = '$revised Eat first!';
         expect(lines.read(joined, steps: 1, running: true), (line: joined, say: joined));
-        expect(lines.read('$joined再', steps: 1, running: true), (line: 'Eat first. Then', say: ''));
-        expect(lines.read('$joined再聊。', steps: 2, running: true), (line: 'Eat first. Then chat.', say: 'Then chat.'));
+        expect(lines.read('$joined Then', steps: 1, running: true), (line: 'Eat first! Then', say: ''));
+        expect(lines.read('$joined Then chat!', steps: 2, running: true), (line: 'Eat first! Then chat!', say: 'Then chat!'));
       });
     }
 
     for (final (before, revised) in [('👍', '👍🏽'), ('👍🏽', '👍'), ('e', 'e\u0301')]) {
       test('a changed final grapheme owns none of the appended sentence ($before to $revised)', () {
         final lines = CompanionPhoneLines();
-        lines.read('听$before', steps: 1, running: true);
-        expect(lines.read('听$revised先吃饭。', steps: 1, running: true),
-            (line: '$revised先吃饭。', say: '$revised先吃饭。'));
-        expect(lines.read('听$revised先吃饭。再', steps: 1, running: true), (line: 'Eat first. Then', say: ''));
+        lines.read('Listen $before', steps: 1, running: true);
+        expect(lines.read('Listen $revised Eat first!', steps: 1, running: true),
+            (line: '$revised Eat first!', say: '$revised Eat first!'));
+        expect(lines.read('Listen $revised Eat first! Then', steps: 1, running: true), (line: 'Eat first! Then', say: ''));
       });
     }
 
     test('a shared opening does not assign the appended sentence to the previous step', () {
       final lines = CompanionPhoneLines();
-      lines.read('East.', steps: 1, running: true);
-      expect(lines.read('Northeast, eat first.', steps: 1, running: true), (line: 'North, eat first.', say: 'North, eat first.'));
-      expect(lines.read('Northeast, eat first. Then', steps: 1, running: true), (line: 'Eat first. Then', say: ''));
+      lines.read('Star?', steps: 1, running: true);
+      expect(lines.read('Start Eat first!', steps: 1, running: true), (line: 't Eat first!', say: 't Eat first!'));
+      expect(lines.read('Start Eat first! Then', steps: 1, running: true), (line: 'Eat first! Then', say: ''));
     });
 
     test('new text before the known tail still belongs to the current step', () {
       final lines = CompanionPhoneLines();
-      lines.read('East.', steps: 1, running: true);
-      lines.read('East. Behind.', steps: 1, running: true);
-      expect(lines.read('West. Front and back', steps: 1, running: true), (line: 'West. Front and back', say: 'West.'));
-      expect(lines.read('West. Front and back.', steps: 2, running: true), (line: 'Front and back.', say: 'Front and back.'));
+      lines.read('East!', steps: 1, running: true);
+      lines.read('East! Behind', steps: 1, running: true);
+      expect(lines.read('West! Front and back', steps: 1, running: true), (line: 'West! Front and back', say: 'West!'));
+      expect(lines.read('West! Front and back!', steps: 2, running: true), (line: 'Front and back!', say: 'Front and back!'));
     });
 
     test('text inside a new sentence cannot stand in for the previous completed sentence', () {
       final lines = CompanionPhoneLines();
-      lines.read('East.', steps: 1, running: true);
-      lines.read('West! Toward the east.', steps: 1, running: true);
-      expect(lines.read('West! Toward the east. Then', steps: 1, running: true), (line: 'Toward the east. Then', say: ''));
+      lines.read('East!', steps: 1, running: true);
+      lines.read('West! Toward the east!', steps: 1, running: true);
+      expect(lines.read('West! Toward the east! Then', steps: 1, running: true), (line: 'Toward the east! Then', say: ''));
     });
 
     test('a retained ending moves an unpunctuated corrected step', () {
       final lines = CompanionPhoneLines();
       lines.read('Go to the old home', steps: 1, running: true);
       lines.read('Go to the new home', steps: 1, running: true);
-      expect(lines.read('Go to the new home, ah', steps: 1, running: true), (line: 'ah', say: ''));
+      expect(lines.read('Go to the new home ah', steps: 1, running: true), (line: 'ah', say: ''));
     });
 
     test('a shortened unpunctuated step keeps the cut proved by its surviving ending', () {
       final lines = CompanionPhoneLines();
       lines.read('Go to the foreigner’s home', steps: 1, running: true);
       lines.read('Go to the new home', steps: 1, running: true);
-      expect(lines.read('Go to the new home, ah', steps: 1, running: true).line, 'ah');
+      expect(lines.read('Go to the new home ah', steps: 1, running: true).line, 'ah');
     });
 
-    for (final tail in ['', 'Behind']) {
+    for (final tail in ['', ' Behind']) {
       test('adding a prefix keeps both previously completed sentences (observed tail: "$tail")', () {
         final lines = CompanionPhoneLines();
-        lines.read('South. North.', steps: 1, running: true);
-        if (tail.isNotEmpty) lines.read('南。北。$tail', steps: 1, running: true);
-        lines.read('东南。北。$tail', steps: 1, running: true);
-        expect(lines.read('Southeast. North. Behind.', steps: 2, running: true), (line: 'Behind.', say: 'Behind.'));
+        lines.read('East! North!', steps: 1, running: true);
+        if (tail.isNotEmpty) lines.read('East! North!$tail', steps: 1, running: true);
+        lines.read('Southeast! North!$tail', steps: 1, running: true);
+        expect(lines.read('Southeast! North! Behind!', steps: 2, running: true), (line: 'Behind!', say: 'Behind!'));
       });
     }
 
     test('appending a repeated old ending keeps the previously matched step', () {
       final lines = CompanionPhoneLines();
-      lines.read('South. North.', steps: 1, running: true);
-      lines.read('Sea. North. Behind', steps: 1, running: true);
-      expect(lines.read('Sea. North. Behind. North.', steps: 1, running: true),
-          (line: 'Behind. North.', say: 'Behind. North.'));
+      lines.read('South! North!', steps: 1, running: true);
+      lines.read('Sea! North! Behind', steps: 1, running: true);
+      expect(lines.read('Sea! North! Behind! North!', steps: 1, running: true),
+          (line: 'Behind! North!', say: 'Behind! North!'));
     });
 
     test('the following sentence cannot move the revised stop back to the old offset', () {
       final lines = CompanionPhoneLines();
-      lines.read('A B C D.', steps: 1, running: true);
+      lines.read('A B C D!', steps: 1, running: true);
       lines.read('Go!', steps: 1, running: true);
-      expect(lines.read('Go! Go again.', steps: 1, running: true), (line: 'Go again.', say: 'Go again.'));
+      expect(lines.read('Go! Go again!', steps: 1, running: true), (line: 'Go again!', say: 'Go again!'));
     });
 
     test('a retained old sentence can settle a cut while its correction is still arriving', () {
       final lines = CompanionPhoneLines();
-      lines.read('South. North.', steps: 1, running: true);
-      lines.read('Sea.', steps: 1, running: true);
-      lines.read('Sea. North. Behind', steps: 1, running: true);
-      expect(lines.read('Sea. North. Behind.', steps: 1, running: true), (line: 'Behind.', say: 'Behind.'));
+      lines.read('South! North!', steps: 1, running: true);
+      lines.read('Sea!', steps: 1, running: true);
+      lines.read('Sea! North! Behind', steps: 1, running: true);
+      expect(lines.read('Sea! North! Behind!', steps: 1, running: true), (line: 'Behind!', say: 'Behind!'));
     });
 
-    for (final (original, editedTail) in [('A B C D.', 'Where to.'), ('South. North.', 'North.')]) {
+    for (final (original, editedTail) in [('A B C D!', 'Where to?'), ('South! North!', 'North!')]) {
       test('editing the following sentence leaves the confirmed cut in place ($editedTail)', () {
         final lines = CompanionPhoneLines();
         lines.read(original, steps: 1, running: true);
         lines.read('Go!', steps: 1, running: true);
         lines.read('Go! Wait', steps: 1, running: true);
-        expect(lines.read('走！$editedTail', steps: 1, running: true), (line: editedTail, say: editedTail));
-        expect(lines.read('走！$editedTail再', steps: 1, running: true), (line: '$editedTail再', say: ''));
-        lines.read('Listen.', steps: 1, running: true);
-        expect(lines.read('Listen. Tomorrow.', steps: 1, running: true), (line: 'Tomorrow.', say: 'Tomorrow.'));
+        expect(lines.read('Go! $editedTail', steps: 1, running: true), (line: editedTail, say: editedTail));
+        expect(lines.read('Go! $editedTail Then', steps: 1, running: true), (line: '$editedTail Then', say: ''));
+        lines.read('Hi!', steps: 1, running: true);
+        expect(lines.read('Hi! Tomorrow!', steps: 1, running: true), (line: 'Tomorrow!', say: 'Tomorrow!'));
       });
     }
 
     test('a late selector completes the observed stop before the next bubble', () {
       final lines = CompanionPhoneLines();
-      lines.read('A B C D.', steps: 1, running: true);
+      lines.read('A B C D!', steps: 1, running: true);
       lines.read('Go!', steps: 1, running: true);
-      expect(lines.read('走！\uFE00再去。', steps: 1, running: true),
-          (line: 'Go again.', say: 'Go again.'));
+      expect(lines.read('Go!\uFE00Go again!', steps: 1, running: true),
+          (line: 'Go again!', say: 'Go again!'));
     });
 
     test('a repeated ending does not move the step boundary to its first occurrence', () {
       final lines = CompanionPhoneLines();
       lines.read('A B C', steps: 1, running: true);
       lines.read('C B C C', steps: 1, running: true);
-      expect(lines.read('C B C C.', steps: 2, running: true), (line: 'C.', say: 'C B C C.'));
+      expect(lines.read('C B C C!', steps: 2, running: true), (line: 'C!', say: 'C B C C!'));
     });
 
-    for (final tail in ['', 'Behind']) {
+    for (final tail in ['', ' Behind']) {
       test('restoring a temporarily withdrawn prefix shows the returning words once (tail: "$tail")', () {
         final lines = CompanionPhoneLines();
-        lines.read('A B C D.', steps: 1, running: true);
+        lines.read('A B C D!', steps: 1, running: true);
         lines.read('A B', steps: 1, running: true);
-        expect(lines.read('甲乙丙丁。$tail', steps: 1, running: true), (line: '丙丁。$tail', say: 'C D.'));
-        expect(lines.read('甲乙丙丁。$tail再', steps: 1, running: true), (line: '$tail再', say: ''));
+        expect(lines.read('A B C D!$tail', steps: 1, running: true), (line: 'C D!$tail', say: 'C D!'));
+        expect(lines.read('A B C D!$tail Then', steps: 1, running: true), (line: '$tail Then'.trim(), say: ''));
       });
     }
 
     test('an interior replacement stop leaves an identifiable current tail intact', () {
       final lines = CompanionPhoneLines();
-      lines.read('A B C.', steps: 1, running: true);
-      lines.read('A B C. Behind', steps: 1, running: true);
-      lines.read('A! B C behind', steps: 1, running: true);
-      expect(lines.read('A! B C behind then', steps: 1, running: true).line, 'behind then');
+      lines.read('ABC!', steps: 1, running: true);
+      lines.read('ABC! behind', steps: 1, running: true);
+      lines.read('A! BC behind', steps: 1, running: true);
+      expect(lines.read('A! BC behind then', steps: 1, running: true).line, 'behind then');
     });
 
     test('a retained run before the known tail can lose its original last character', () {
       final lines = CompanionPhoneLines();
-      lines.read('A B C D.', steps: 1, running: true);
-      lines.read('A B C D. Remaining explanation', steps: 1, running: true);
-      lines.read('A! B C remaining explanation', steps: 1, running: true);
-      expect(lines.read('A! B C remaining explanation then', steps: 1, running: true).line, 'remaining explanation then');
+      lines.read('A B C D!', steps: 1, running: true);
+      lines.read('A B C D! notes', steps: 1, running: true);
+      lines.read('A! B C notes', steps: 1, running: true);
+      expect(lines.read('A! B C notes then', steps: 1, running: true).line, 'notes then');
     });
 
     test('a later stop without a completed-step match does not consume the next sentence', () {
       final lines = CompanionPhoneLines();
-      lines.read('Open first.', steps: 1, running: true);
-      lines.read('Open it, wait for it to start. Then', steps: 1, running: true);
-      expect(lines.read('Open it, wait for it to start. Then operate.', steps: 1, running: false).line, 'Wait for it to start. Then operate.');
+      lines.read('Open first!', steps: 1, running: true);
+      lines.read('Open that! Wait for it to start! Then', steps: 1, running: true);
+      expect(lines.read('Open that! Wait for it to start! Then operate!', steps: 1, running: false).line, 'Wait for it to start! Then operate!');
     });
 
-    for (final partial in ['', 'Please start it, wait for it to load. Then']) {
+    for (final partial in ['', 'Please start it up! Wait for it to load! Then']) {
       test('chunking the following sentence leaves it in the bubble ($partial)', () {
         final lines = CompanionPhoneLines();
-        lines.read('Please tap it open.', steps: 1, running: true);
+        lines.read('Please tap it open!', steps: 1, running: true);
         if (partial.isNotEmpty) lines.read(partial, steps: 1, running: true);
-        const finalWords = 'Please start it, wait for it to load. Then operate.';
+        const finalWords = 'Please start it up! Wait for it to load! Then operate!';
         lines.read(finalWords, steps: 1, running: true);
-        expect(lines.read('$finalWords再', steps: 1, running: true).line, 'Wait for it to load. Then operate. Then');
+        expect(lines.read('$finalWords Then', steps: 1, running: true).line, 'Wait for it to load! Then operate! Then');
       });
     }
 
-    for (final partial in ['', 'West Sea', 'West seaside!', 'West seaside! First']) {
+    for (final partial in ['', 'West sea', 'West seaside!', 'West seaside! Eat']) {
       test('chunking a replacement step leaves the same following sentence ($partial)', () {
         final lines = CompanionPhoneLines();
-        lines.read('East.', steps: 1, running: true);
+        lines.read('North?', steps: 1, running: true);
         if (partial.isNotEmpty) lines.read(partial, steps: 1, running: true);
-        const finalWords = 'West seaside! Eat first.';
+        const finalWords = 'West seaside! Eat first!';
         lines.read(finalWords, steps: 1, running: true);
-        expect(lines.read('$finalWords再', steps: 1, running: true).line, 'Eat first. Then');
+        expect(lines.read('$finalWords Then', steps: 1, running: true).line, 'Eat first! Then');
       });
     }
 
     test('a rewrite inside an emoji is said and shown again from the whole emoji', () {
       final lines = CompanionPhoneLines();
-      expect(lines.read('😀.', steps: 1, running: true), (line: '😀.', say: '😀.'));
-      expect(lines.read('😁.', steps: 1, running: true), (line: '😁.', say: '😁.'));
+      expect(lines.read('😀!', steps: 1, running: true), (line: '😀!', say: '😀!'));
+      expect(lines.read('😁!', steps: 1, running: true), (line: '😁!', say: '😁!'));
     });
   });
 
@@ -475,7 +475,7 @@ void main() {
       Directory('${root.path}/pack/character').createSync(recursive: true);
       File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
       File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-      File('${root.path}/pack/character/character.json').writeAsStringSync('{’name’:’Whale Girl’}');
+      File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"Whale Girl"}');
       final commands = <(String, Map<String, Object?>)>[];
       CompanionStageEvents? stage;
       await tester.pumpWidget(
@@ -488,7 +488,7 @@ void main() {
             theme: buildDarkTheme(),
             localizationsDelegates: L10n.localizationsDelegates,
             supportedLocales: L10n.supportedLocales,
-            locale: const Locale('zh'),
+            locale: const Locale('en'),
             home: CompanionPage(
               storeOverride: CompanionPackStore(root),
               stageBuilder: (controller, events) {
@@ -512,7 +512,7 @@ void main() {
       }
       // The greeting, aloud.
       final greeting = calls.where((c) => c.method == 'speak').single.arguments as Map;
-      expect(greeting['text'], 'Hello there, I am Whale Girl. I will live here from now on, please treat me well.');
+      expect(greeting['text'], "Hi, I'm Whale Girl. I live here now, nice to meet you.");
       expect(greeting['flush'], isTrue);
 
       await tester.pump(const Duration(seconds: 8));
@@ -632,7 +632,7 @@ void main() {
             theme: buildDarkTheme(),
             localizationsDelegates: L10n.localizationsDelegates,
             supportedLocales: L10n.supportedLocales,
-            locale: const Locale('zh'),
+            locale: const Locale('en'),
             home: const CompanionVoicePage(),
           ),
         ),
@@ -640,14 +640,14 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Common services'));
+      await tester.tap(find.text('Popular services'));
       await tester.pumpAndSettle();
       expect(find.text('Xiaomi MiMo'), findsOneWidget);
       final key = find.byWidgetPredicate((w) => w is TextField && w.decoration?.hintText == 'sk-…');
       await tester.scrollUntilVisible(key, 200, scrollable: find.byType(Scrollable).first);
       await tester.enterText(key, 'mimo-key');
-      await tester.scrollUntilVisible(find.text('Jasmine · Female voice'), 200, scrollable: find.byType(Scrollable).first);
-      await tester.tap(find.text('Jasmine · Female voice'));
+      await tester.scrollUntilVisible(find.text('Jasmine · female'), 200, scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.text('Jasmine · female'));
       await tester.pump(const Duration(milliseconds: 500));
 
       await tester.scrollUntilVisible(find.text('Preview'), 300, scrollable: find.byType(Scrollable).first);
@@ -657,7 +657,7 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
         await tester.pump();
       }
-      expect(find.text('It works, can you hear it?'), findsOneWidget);
+      expect(find.text('It works. Did you hear her?'), findsOneWidget);
       expect(sent.single.url.host, 'api.xiaomimimo.com');
       expect(sent.single.headers['api-key'], 'mimo-key');
       expect(((jsonDecode(sent.single.body) as Map)['audio'] as Map)['voice'], 'Jasmine');
@@ -809,7 +809,7 @@ void main() {
             theme: buildDarkTheme(),
             localizationsDelegates: L10n.localizationsDelegates,
             supportedLocales: L10n.supportedLocales,
-            locale: const Locale('zh'),
+            locale: const Locale('en'),
             home: const CompanionVoicePage(),
           ),
         ),
@@ -817,16 +817,16 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Common services'));
+      await tester.tap(find.text('Popular services'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byWidgetPredicate((w) => w is TextField && w.decoration?.hintText == 'sk-…'),
         'mimo-key',
       );
-      await tester.tap(find.text('Clone voice'));
+      await tester.tap(find.text('Clone a voice'));
       await tester.pumpAndSettle();
       expect(find.text('No recording yet'), findsOneWidget);
-      expect(find.text('Jasmine · Female voice'), findsNothing);
+      expect(find.text('Jasmine · female'), findsNothing);
 
       await tester.tap(find.text('Choose a recording'));
       for (var i = 0; i < 20 && find.textContaining('Uploaded').evaluate().isEmpty; i++) {
@@ -841,7 +841,7 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
         await tester.pump();
       }
-      expect(find.text('It works, can you hear it?'), findsOneWidget);
+      expect(find.text('It works. Did you hear her?'), findsOneWidget);
       final body = jsonDecode(sent.single.body) as Map;
       expect(body['model'], 'mimo-v2.5-tts-voiceclone');
       expect((body['audio'] as Map)['voice'], startsWith('data:audio/wav;base64,'));
@@ -859,7 +859,7 @@ void main() {
 
       await tester.runAsync(() async {
         copying = Completer<void>();
-        await tester.tap(find.text('Change to another one'));
+        await tester.tap(find.text('Replace'));
         await copying.future;
       });
       // The picker has returned and keep is awaiting this recording's bytes.
@@ -867,7 +867,7 @@ void main() {
       expect(File('${folder.path}/voice-sample.wav').readAsBytesSync(), wav);
       await tester.tap(find.byType(Switch));
       await tester.pump();
-      await tester.tap(find.text('Preset voice'));
+      await tester.tap(find.text('Preset voices'));
       await tester.pump();
       await tester.tap(find.text('OpenAI'));
       await tester.pump();
@@ -950,7 +950,7 @@ void main() {
             theme: buildDarkTheme(),
             localizationsDelegates: L10n.localizationsDelegates,
             supportedLocales: L10n.supportedLocales,
-            locale: const Locale('zh'),
+            locale: const Locale('en'),
             home: const CompanionVoicePage(),
           ),
         ),
@@ -973,17 +973,17 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
         await tester.pump();
       }
-      expect(find.text('It works, can you hear it?'), findsOneWidget);
+      expect(find.text('It works. Did you hear her?'), findsOneWidget);
       expect(sent.single.headers['authorization'], 'Bearer sk-voice');
       expect((jsonDecode(sent.single.body) as Map)['voice'], 'nova');
 
       status = 401;
       await tester.tap(find.text('Preview'));
-      for (var i = 0; i < 20 && find.textContaining('Did not succeed').evaluate().isEmpty; i++) {
+      for (var i = 0; i < 20 && find.textContaining("Didn't work").evaluate().isEmpty; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
         await tester.pump();
       }
-      expect(find.textContaining('Did not succeed: HTTP 401'), findsOneWidget);
+      expect(find.textContaining("Didn't work: HTTP 401"), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -991,7 +991,7 @@ void main() {
       ('ohos', ['deepseek', 'system']),
       ('android', ['deepseek', 'system', 'preset', 'openai', 'custom']),
     ]) {
-      testWidgets('朗读 on $os offers the voices it can play: $sources', (tester) async {
+      testWidgets('Read aloud on $os offers the voices it can play: $sources', (tester) async {
         SharedPreferences.setMockInitialValues({});
         // The page saves on its way out, so the container outlives it.
         final container = ProviderContainer(overrides: [operatingSystemProvider.overrideWithValue(os)]);
@@ -1003,7 +1003,7 @@ void main() {
               theme: buildDarkTheme(),
               localizationsDelegates: L10n.localizationsDelegates,
               supportedLocales: L10n.supportedLocales,
-              locale: const Locale('zh'),
+              locale: const Locale('en'),
               home: const CompanionVoicePage(shared: true),
             ),
           ),
@@ -1030,7 +1030,7 @@ void main() {
             theme: buildDarkTheme(),
             localizationsDelegates: L10n.localizationsDelegates,
             supportedLocales: L10n.supportedLocales,
-            locale: const Locale('zh'),
+            locale: const Locale('en'),
             home: const CompanionVoicePage(),
           ),
         ),

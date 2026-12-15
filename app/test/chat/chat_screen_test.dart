@@ -161,7 +161,7 @@ void main() {
         states: {'s1': const ChatState(loading: false, streamLost: true, error: 'Chat sync interrupted')},
       ),
     );
-    expect(find.text('Connection lost'), findsOneWidget);
+    expect(find.text('Disconnected'), findsOneWidget);
     expect(find.text('Chat sync interrupted'), findsOneWidget);
   });
 
@@ -253,7 +253,7 @@ void main() {
       ),
     );
     await pumpFrames(tester);
-    expect(find.text('Couldn’t connect to the engine'), findsOneWidget);
+    expect(find.text('Can’t reach the engine'), findsOneWidget);
     expect(find.text('Reconnect'), findsOneWidget);
     expect(tester.getCenter(find.text('Reconnect')).dx, 195);
   });
@@ -276,9 +276,9 @@ void main() {
         ),
       );
       await pumpFrames(tester);
-      final chipText = find.text(failed ? 'Reconnect' : 'In Projects');
+      final chipText = find.text(failed ? 'Reconnect' : 'In “Projects”');
       final chip = find.ancestor(of: chipText, matching: find.byType(InkWell)).first;
-      final subtitle = find.text(failed ? 'Couldn’t connect to the engine' : 'What would you like to do today?');
+      final subtitle = find.text(failed ? 'Can’t reach the engine' : 'What would you like to do today?');
       expect(tester.getRect(chip).height, EmptyActions.height);
       expect(tester.getCenter(chip).dx, 195);
       return tester.getRect(chip).top - tester.getRect(subtitle).bottom;
@@ -300,8 +300,8 @@ void main() {
     );
     await tester.tap(find.text('Attachments'));
     await pumpFrames(tester);
-    expect(find.text('Files'), findsNothing);
-    final album = find.ancestor(of: find.text('Photo library'), matching: find.byType(InkWell)).first;
+    expect(find.text('File'), findsNothing);
+    final album = find.ancestor(of: find.text('Photos'), matching: find.byType(InkWell)).first;
     final camera = find.ancestor(of: find.text('Take photo'), matching: find.byType(InkWell)).first;
     final left = tester.getRect(album);
     final right = tester.getRect(camera);
@@ -326,11 +326,11 @@ void main() {
           },
         );
         await pumpScreen(tester, harness);
-        expect(tester.widget<TextField>(field).decoration!.hintText, count == 1 ? 'Type an answer…' : 'Waiting for your answer');
+        expect(tester.widget<TextField>(field).decoration!.hintText, count == 1 ? 'Type your answer…' : 'Needs your answer');
         await tester.enterText(field, 'Blue');
         await tester.pump();
-        expect(find.text(count == 1 ? 'Sending text will answer the pending question' : 'Send new message'), findsOneWidget);
-        expect(tester.widget<ChatHeader>(find.byType(ChatHeader)).status.label, 'Waiting for your answer');
+        expect(find.text(count == 1 ? 'Send text as an answer' : 'Send a new message'), findsOneWidget);
+        expect(tester.widget<ChatHeader>(find.byType(ChatHeader)).status.label, 'Needs your answer');
         await tester.tap(find.byIcon(AppIcons.send));
         await pumpFrames(tester);
         final controller = harness.controllers['s1']!;
@@ -369,7 +369,7 @@ void main() {
       await pumpFrames(tester);
       expect(tester.widget<TextField>(field).controller!.text, 'Blue');
       expect(harness.controllers['s1']!.sent, isEmpty);
-      expect(find.text('Sending text will answer the pending question'), findsOneWidget);
+      expect(find.text('Send text as an answer'), findsOneWidget);
       expect(find.text('Answered'), findsNothing, reason: 'a failed send is not a durable answer');
     });
 
@@ -397,8 +397,8 @@ void main() {
       await tester.pump();
       await tester.enterText(field, 'View image');
       await tester.pump();
-      expect(find.text('Send new message'), findsOneWidget);
-      expect(find.text('Sending text will answer the pending question'), findsNothing);
+      expect(find.text('Send a new message'), findsOneWidget);
+      expect(find.text('Send text as an answer'), findsNothing);
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       expect(harness.controllers['s1']!.sent, ['View image']);
@@ -427,8 +427,8 @@ void main() {
       containerOf(tester).read(composerQuoteProvider.notifier).set('s1', 'Quote original');
       await tester.enterText(field, 'Add something else');
       await tester.pump();
-      expect(find.text('Send new message'), findsOneWidget);
-      expect(find.text('Sending text will answer the pending question'), findsNothing);
+      expect(find.text('Send a new message'), findsOneWidget);
+      expect(find.text('Send text as an answer'), findsNothing);
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       expect(harness.controllers['s1']!.answers, isEmpty);
@@ -483,11 +483,11 @@ void main() {
     expect(chip.left - strip.right, DockStackMetrics.accessoryGap);
     expect(chip.right, moreOrLessEquals(composer.right, epsilon: 0.01));
     // Its words first, then only its icons; read out whole all along.
-    expect(find.text('Auto-allow on'), findsOneWidget);
+    expect(find.text('Auto-approving'), findsOneWidget);
     await tester.pump(StripRiskChip.wordsFor);
     await pumpFrames(tester);
-    expect(find.text('Auto-allow on'), findsNothing);
-    final auto = tester.getSemantics(find.bySemanticsLabel('Auto-allow commands')).getSemanticsData();
+    expect(find.text('Auto-approving'), findsNothing);
+    final auto = tester.getSemantics(find.bySemanticsLabel('Allow commands automatically')).getSemanticsData();
     expect(auto.hasAction(SemanticsAction.tap), isTrue);
     final activity = tester.getSemantics(find.byType(ActivityStrip)).getSemanticsData();
     expect(activity.hasAction(SemanticsAction.tap), isTrue);
@@ -535,7 +535,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(find.byKey(const ValueKey('composer-model')));
       await pumpFrames(tester, 4);
-      expect(find.text('Select model'), findsOneWidget);
+      expect(find.text('Choose model'), findsOneWidget);
       await tester.tap(find.text('V41 Flash'));
       await pumpFrames(tester, 2);
       final pending = containerOf(tester).read(pendingModelProvider)!;
@@ -574,11 +574,11 @@ void main() {
     testWidgets('approval card answers through the controller', (tester) async {
       final harness = ChatHarness(session: 's1', states: {'s1': conversationState()});
       await pumpScreen(tester, harness);
-      expect(find.text('Fix duplicate login submissions'), findsOneWidget);
-      expect(find.descendant(of: find.byType(ChatHeader), matching: find.text('Waiting for your confirmation')), findsOneWidget);
-      expect(find.text('Allow running this command?'), findsOneWidget);
+      expect(find.text(conversationState().title!), findsOneWidget);
+      expect(find.descendant(of: find.byType(ChatHeader), matching: find.text('Needs approval')), findsOneWidget);
+      expect(find.text('Allow this command?'), findsOneWidget);
 
-      await tester.tap(find.text('Allow this time'));
+      await tester.tap(find.text('Allow once'));
       await tester.pump();
       final (request, decision) = harness.controllers['s1']!.responses.single;
       expect(request.eventId, approval.eventId);
@@ -588,7 +588,7 @@ void main() {
     testWidgets('reject is a separate, explicit action', (tester) async {
       final harness = ChatHarness(session: 's1', states: {'s1': conversationState()});
       await pumpScreen(tester, harness);
-      await tester.tap(find.text('Deny'));
+      await tester.tap(find.text('Decline'));
       await tester.pump();
       expect(harness.controllers['s1']!.responses.single.$2, ApprovalDecision.reject);
     });
@@ -598,35 +598,35 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final harness = ChatHarness(session: 's1', states: {'s1': conversationState()});
       await pumpScreen(tester, harness);
-      expect(find.text('Auto-allow on'), findsNothing);
+      expect(find.text('Auto-approving'), findsNothing);
 
-      await tester.tap(find.text('Allow for this chat'));
+      await tester.tap(find.text('Allow for chat'));
       await pumpFrames(tester, 4);
       final chat = harness.controllers['s1']!;
       // Said once first: the whole conversation stops asking.
-      expect(find.text('Allow for this chat?'), findsOneWidget);
+      expect(find.text('Allow for chat'), findsOneWidget);
       expect(chat.allowAllRequests, isEmpty);
       await tester.tap(find.byKey(const ValueKey('risk-confirm')));
       await pumpFrames(tester, 4);
       expect(chat.allowAllRequests.single.eventId, approval.eventId);
       expect(chat.responses, isEmpty);
       // The auto-allowed request no longer shows a card; the mode is visible.
-      expect(find.text('Allow running this command?'), findsNothing);
-      expect(find.text('Waiting for confirmation'), findsNothing);
-      expect(find.text('Auto-allow on'), findsOneWidget);
+      expect(find.text('Allow this command?'), findsNothing);
+      expect(find.text('Waiting for approval'), findsNothing);
+      expect(find.text('Auto-approving'), findsOneWidget);
 
       // One tap on the pill turns it off.
-      await tester.tap(find.text('Auto-allow on'));
+      await tester.tap(find.text('Auto-approving'));
       await pumpFrames(tester, 4);
       expect(chat.autoApproveToggles, [true, false]);
-      expect(find.text('Auto-allow on'), findsNothing);
+      expect(find.text('Auto-approving'), findsNothing);
     });
 
     testWidgets('Allow for this chat › Ask AI leaves the request waiting and asks in a new chat', (tester) async {
       SharedPreferences.setMockInitialValues({});
       final harness = ChatHarness(session: 's1', states: {'s1': conversationState()});
       await pumpScreen(tester, harness);
-      await tester.tap(find.text('Allow for this chat'));
+      await tester.tap(find.text('Allow for chat'));
       await pumpFrames(tester, 4);
       await tester.tap(find.text('Not sure? Ask AI'));
       await pumpFrames(tester, 8);
@@ -635,7 +635,7 @@ void main() {
       final field = tester.widget<TextField>(
         find.descendant(of: find.byType(Composer), matching: find.byType(TextField)),
       );
-      expect(field.controller!.text, '/dsh-go-guide 「本对话都允许」会放行哪些操作？怎么关掉？');
+      expect(field.controller!.text, '/dsh-go-guide What does “Allow for chat” let through, and how do I turn it off?');
       // Waits for the person to send it.
       expect(harness.sessions.creates, 0);
     });
@@ -657,18 +657,18 @@ void main() {
         },
       );
       await pumpScreen(tester, harness);
-      expect(find.text('Allow running this command?'), findsNothing);
-      expect(find.text('Allow for this chat'), findsNothing);
-      expect(find.text('Auto-allow on'), findsOneWidget);
+      expect(find.text('Allow this command?'), findsNothing);
+      expect(find.text('Allow for chat'), findsNothing);
+      expect(find.text('Auto-approving'), findsOneWidget);
       // Nothing is waiting on the person any more.
-      expect(find.descendant(of: find.byType(ChatHeader), matching: find.text('Waiting for your confirmation')), findsNothing);
+      expect(find.descendant(of: find.byType(ChatHeader), matching: find.text('Needs approval')), findsNothing);
       expect(find.text('Generating'), findsOneWidget);
     });
 
     testWidgets('sandbox refusal reads as a neutral authorisation step', (tester) async {
       final harness = ChatHarness(session: 's1', states: {'s1': conversationState()});
       await pumpScreen(tester, harness);
-      expect(find.text('Authorization required before running'), findsOneWidget);
+      expect(find.text('Approval needed to run'), findsOneWidget);
       expect(find.byIcon(AppIcons.lock), findsOneWidget);
       expect(find.textContaining('no sandbox backend'), findsNothing);
     });
@@ -721,7 +721,7 @@ void main() {
         },
       );
       await pumpScreen(tester, harness);
-      expect(find.text('I have a question for you'), findsOneWidget);
+      expect(find.text('A question for you'), findsOneWidget);
       await tester.tap(find.text('PostgreSQL'));
       await tester.pump();
       await tester.tap(find.text('Submit'));
@@ -806,7 +806,7 @@ void main() {
 
     testWidgets('older history loads at the top without moving the view', (tester) async {
       ChatState page(int from) => ChatState(
-        items: [for (var i = from; i < 24; i++) user(i, '第 $i 条消息${'。' * 30}')],
+        items: [for (var i = from; i < 24; i++) user(i, 'Message $i ${'word ' * 13}')],
         hasMoreHistory: from > 0,
         loading: false,
       );
@@ -822,7 +822,7 @@ void main() {
       final anchor = find.textContaining('Message 13');
       final before = tester.getTopLeft(anchor);
       chat.emit(page(0));
-      await pumpFrames(tester, 4);
+      await pumpFrames(tester, 10);
       expect(tester.getTopLeft(anchor).dy, closeTo(before.dy, 1));
       expect(find.textContaining('Message 11'), findsOneWidget);
     });

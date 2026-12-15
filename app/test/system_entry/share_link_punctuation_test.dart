@@ -121,7 +121,7 @@ void codecCases() {
         if (os == 'ios') {
           expect(decodeShareCode(share.shareLink!.code!).toJson(), payload.toJson());
         } else {
-          expect(share.shareLink!.code, '$code。');
+          expect(share.shareLink!.code, '$code.');
           expect(() => decodeShareCode(share.shareLink!.code!), throwsA(isA<ShareDecodeException>()));
         }
       } finally {

@@ -39,18 +39,18 @@ void main() {
   const family = '👩‍👩‍👧‍👧';
   const accent = 'e\u0301';
   test('both model requests bound a peer card by the published format', () async {
-    final persona = '${'苇' * 57}。';
+    final persona = '${'苇' * 57}.';
     final host = SocialCard(
       fishId: 'b',
       fishName: 'sprout' * 70,
       ownerAlias: 'cyan' * 70,
       publicPersona: '$persona\n${'风' * 200}\n${'叶' * 200}',
-      tags: [family * 13, accent * 14, 'Listening to Rain', 'Fourth one'],
+      tags: [family * 13, accent * 14, 'Rain lover', 'Fourth one'],
       greetingLine: family * 31,
     );
     for (final data in await _hostSeenByModel(host)) {
       expect(data['publicPersona'], persona);
-      expect(data['tags'], [family * 12, accent * 12, 'Listening to Rain']);
+      expect(data['tags'], [family * 12, accent * 12, 'Rain lover']);
       expect(data['greetingLine'], family * 30);
       expect(data['fishName'], host.fishName);
       expect(data['ownerAlias'], host.ownerAlias);

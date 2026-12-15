@@ -62,10 +62,10 @@ void main() {
     };
     await pumpPhone(tester, const PhoneControlScreen(), native: native);
     expect(find.byKey(const ValueKey('phone-task-interruption')), findsOneWidget);
-    expect(find.text('The last phone task was interrupted midway'), findsOneWidget);
+    expect(find.text('Last phone task was cut off'), findsOneWidget);
     expect(find.textContaining('android_shell · nohup sleep'), findsOneWidget);
-    expect(find.textContaining('Phone control still works as usual'), findsOneWidget);
-    await tester.tap(find.text('I have checked it; continue using')); await settlePhone(tester);
+    expect(find.textContaining('Phone control still works.'), findsOneWidget);
+    await tester.tap(find.text('Checked, keep using')); await settlePhone(tester);
     expect(native.callsOf('acknowledgeTaskInterruption').single.arguments, {'batchToken': batch});
     expect(find.byKey(const ValueKey('phone-task-interruption')), findsNothing);
     for (final forbidden in ['resumeTask', 'stopTask', 'testScreen', 'setBackgroundMode']) {
@@ -78,9 +78,9 @@ void main() {
       status: {...phoneStatus(), 'taskInterruption': interruption(count: 2, tool: '', detail: '')},
     );
     await pumpPhone(tester, const PhoneControlScreen(), native: native);
-    expect(find.textContaining('No specific action recorded'), findsOneWidget);
-    expect(find.textContaining('2 tasks not finished'), findsOneWidget);
-    expect(find.text('I have checked it; continue using'), findsOneWidget);
+    expect(find.textContaining('Action not recorded'), findsOneWidget);
+    expect(find.textContaining('2 tasks hadn’t finished when the app closed'), findsOneWidget);
+    expect(find.text('Checked, keep using'), findsOneWidget);
   });
 
   testWidgets('pending or failed acknowledgement keeps the notice and prevents duplicate sends', (tester) async {
@@ -88,13 +88,13 @@ void main() {
     final native = FakePhoneNative(status: {...phoneStatus(), 'taskInterruption': interruption()});
     native.onAcknowledgeInterruption = (_) => reply.future;
     await pumpPhone(tester, const PhoneControlScreen(), native: native);
-    await tester.tap(find.text('I have checked it; continue using')); await tester.pump();
-    await tester.tap(find.text('I have checked it; continue using')); await tester.pump();
+    await tester.tap(find.text('Checked, keep using')); await tester.pump();
+    await tester.tap(find.text('Checked, keep using')); await tester.pump();
     expect(native.callsOf('acknowledgeTaskInterruption').length, 1);
     expect(find.byKey(const ValueKey('phone-task-interruption')), findsOneWidget);
     reply.complete(false); await settlePhone(tester);
     expect(find.byKey(const ValueKey('phone-task-interruption')), findsOneWidget);
-    expect(find.text('The task record has not been confirmed yet; please try again'), findsOneWidget);
+    expect(find.text('Task records are not confirmed yet. Please retry.'), findsOneWidget);
   });
 
   testWidgets('only a captured corrupt record can be rebuilt', (tester) async {
@@ -108,7 +108,7 @@ void main() {
       return true;
     };
     await pumpPhone(tester, const PhoneControlScreen(), native: native);
-    await tester.tap(find.text('Rebuild records'));
+    await tester.tap(find.text('Rebuild record'));
     await settlePhone(tester);
     expect(native.callsOf('acknowledgeTaskInterruption').single.arguments, {'batchToken': batch});
     expect(native.callsOf('retryTaskInterruptionStorage'), isEmpty);
@@ -128,6 +128,6 @@ void main() {
     await tester.tap(find.text('Retry saving or reading')); await settlePhone(tester);
     expect(native.callsOf('retryTaskInterruptionStorage').length, 1);
     expect(native.callsOf('acknowledgeTaskInterruption'), isEmpty);
-    expect(find.text('I have checked it; continue using'), findsOneWidget);
+    expect(find.text('Checked, keep using'), findsOneWidget);
   });
 }

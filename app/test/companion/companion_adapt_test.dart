@@ -196,7 +196,7 @@ void main() {
     expect(adapter.containsKey('framing'), isFalse);
     expect(adapter['tail'], ['TailSwing']);
     expect(adapter.containsKey('pose'), isFalse);
-    expect(adapter['notes'], 'The tail was replaced with the sway parameter');
+    expect(adapter['notes'], 'the tail was replaced with the sway parameter');
     expect(adapter.containsKey('script'), isFalse);
     expect(
       dropped,
@@ -227,7 +227,7 @@ void main() {
   });
 
   test('display notes keep valid Unicode and their existing length and empty rules', () {
-    final prefix = 'Fish' * 59;
+    final prefix = '${'Fish' * 14}Fin';
     final cases = <(Object?, String?)>[
       ('  对齐 🐋 e\u0301 \u200b  ', '对齐 🐋 e\u0301 \u200b'),
       ('$prefix🐋尾', '$prefix🐋'),

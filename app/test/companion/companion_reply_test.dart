@@ -52,30 +52,37 @@ void main() {
     });
 
     test('takes marks out of the words, in order', () {
-      const raw = '[expression:happy]Today is good.[action:nod]And you?';
+      const raw = '[emotion:happy]Today is good.[action:nod]And you?';
       final reply = parseCompanionReply(raw);
-      expect(reply.words, 'Today is good. How about you?');
+      expect(reply.words, 'Today is good.And you?');
       expect(reply.marks, const [
         CompanionMark(CompanionMarkKind.emotion, 'happy'),
         CompanionMark(CompanionMarkKind.action, 'nod'),
       ]);
       final boundary = raw.indexOf('[action');
-      expect(reply.wordRangesFrom(0, boundary), [(start: 0, end: 5)]);
-      expect(reply.wordRangesFrom(boundary, raw.length), [(start: 5, end: 8)]);
+      expect(reply.wordRangesFrom(0, boundary), [
+        (start: 0, end: 5),
+        (start: 6, end: 8),
+        (start: 9, end: 14),
+      ]);
+      expect(reply.wordRangesFrom(boundary, raw.length), [
+        (start: 14, end: 17),
+        (start: 18, end: 22),
+      ]);
       expect(reply.wordRangesFrom(0, raw.indexOf('Today')), isEmpty);
 
       // The complete bubble parser, not an independent parse of each source,
       // decides whether a mark crossing a source boundary contributes words.
-      const first = '[emoji:';
+      const first = '[emotion:';
       const second = 'happy] Yeah🙂\t ';
       const third = '[Action: nod]\nDone.';
       const combined = '$first\n$second\n$third';
       final joined = parseCompanionReply(combined);
-      expect(joined.words, 'Yeah🙂 \n\nOkay.');
+      expect(joined.words, 'Yeah🙂 \n\nDone.');
       expect(joined.marks, reply.marks);
       expect(joined.wordRangesFrom(0, first.length), isEmpty);
       final secondStart = first.length + 1;
-      expect(joined.wordRangesFrom(secondStart, secondStart + second.length), [(start: 0, end: 'Mm🙂'.length)]);
+      expect(joined.wordRangesFrom(secondStart, secondStart + second.length), [(start: 0, end: 'Yeah🙂'.length)]);
       final thirdStart = secondStart + second.length + 1;
       expect(joined.wordRangesFrom(thirdStart, combined.length), [
         (start: joined.words.indexOf('Done.'), end: joined.words.length),
@@ -86,7 +93,7 @@ void main() {
       for (final ending in ['\n', '\r\n', '\v', '\f', '\u2028', '\u2029', ' ', '\t', '\r', '\u0085']) {
         final hard = ['\n', '\r\n', '\v', '\f', '\u2028', '\u2029'].contains(ending);
         final reader = CompanionReplyStream();
-        for (final tail in ['', ending, '$ending[action:nod]', '$ending[action:nod][emoji:']) {
+        for (final tail in ['', ending, '$ending[action:nod]', '$ending[action:nod][emotion:']) {
           final raw = 'Night voyage$tail';
           final full = parseCompanionReply(raw, streaming: true);
           final read = reader.read(raw, streaming: true);
@@ -100,19 +107,22 @@ void main() {
     });
 
     test('takes the variants models actually write', () {
-      expect(parseCompanionReply(' [Emoji: shy] Yeah').marks.single.name, 'shy');
-      expect(parseCompanionReply('[expression: sad ] Yeah').marks.single.name, 'sad');
+      expect(parseCompanionReply(' [Emotion: shy] Yeah').marks.single.name, 'shy');
+      expect(parseCompanionReply('[emotion: sad ] Yeah').marks.single.name, 'sad');
       expect(parseCompanionReply('[emotion:Happy] hi').marks.single.name, 'happy');
       expect(parseCompanionReply('[ACTION:wave] hi').marks.single.name, 'wave');
     });
 
     test('an unknown name still disappears from the words', () {
-      const raw = '[Emoji:eye roll] Never mind.';
+      const raw = '[emotion:eye roll] Never mind.';
       final reply = parseCompanionReply(raw);
-      expect(reply.words, 'Forget it.');
+      expect(reply.words, 'Never mind.');
       expect(reply.marks, isEmpty);
-      expect(reply.wordRangesFrom(0, raw.indexOf('Forget it')), isEmpty);
-      expect(reply.wordRangesFrom(raw.indexOf('Forget it'), raw.length), [(start: 0, end: 3)]);
+      expect(reply.wordRangesFrom(0, raw.indexOf('Never mind')), isEmpty);
+      expect(reply.wordRangesFrom(raw.indexOf('Never mind'), raw.length), [
+        (start: 0, end: 5),
+        (start: 6, end: 11),
+      ]);
       const blank = '[Emotion:happy]\n \t ';
       expect(parseCompanionReply(blank).wordRangesFrom(0, blank.length), isEmpty);
       expect(parseCompanionReply('').wordRangesFrom(0, 0), isEmpty);
@@ -124,13 +134,13 @@ void main() {
     });
 
     test('holds back a mark still arriving, only while streaming', () {
-      for (final partial in ['Hello[', 'Hello[emoji', 'Hello [Emoji', 'Hello [emoji:', 'Hello[emote: ha', 'Hello [action: no', 'Hello[emot']) {
+      for (final partial in ['Hello[', 'Hello[emotio', 'Hello [Emotion', 'Hello [emotion:', 'Hello[emoti: ha', 'Hello [action: no', 'Hello[emot']) {
         final reply = parseCompanionReply(partial, streaming: true);
         expect(reply.words, 'Hello', reason: partial);
         expect(reply.wordRangesFrom(0, 2), [(start: 0, end: 2)], reason: partial);
-        expect(reply.wordRangesFrom(2, partial.length), isEmpty, reason: partial);
+        expect(reply.wordRangesFrom(5, partial.length), isEmpty, reason: partial);
       }
-      expect(parseCompanionReply('Hello[emote: ha', streaming: false).words, 'Hello[emote: ha');
+      expect(parseCompanionReply('Hello[emoti: ha', streaming: false).words, 'Hello[emoti: ha');
       // Not the start of a mark: shown straight away.
       expect(parseCompanionReply('Look [this', streaming: true).words, 'Look [this');
     });
@@ -199,7 +209,7 @@ void main() {
     });
 
     test('the same text gives the same marks on every streaming update', () {
-      const text = '[Emoji: happy] Hello [Action: wave], today';
+      const text = '[Emotion: happy] Hello [Action: wave], today';
       final seen = <CompanionMark>[];
       for (var i = 1; i <= text.length; i++) {
         final reply = parseCompanionReply(text.substring(0, i), streaming: true);
@@ -216,7 +226,7 @@ void main() {
     test('says the time and what just happened', () {
       expect(
         companionAside(now: DateTime(2026, 11, 6, 9, 5), notes: const ['The other person just patted your head']),
-        '〔Nov 6, Fri 09:05, they just patted your head〕',
+        '〔11月6日 x 09:05，The other person just patted your head〕',
       );
     });
 
@@ -226,7 +236,7 @@ void main() {
   });
 
   group('companionSaidText', () {
-    final aside = companionAside(now: DateTime(2026, 11, 8, 13, 20), notes: const ['The other person just patted your head'])!;
+    const aside = '〔11月8日 周日 13:20，The other person just patted your head〕';
 
     test('what the person typed, without what the page put in front', () {
       expect(companionSaidText('$aside\nSo tired today'), 'So tired today');
@@ -273,6 +283,7 @@ void main() {
   test('a note with a line break keeps the aside on one line', () {
     final aside = companionAside(now: DateTime(2026, 11, 8, 9, 0), notes: const [' "Tidy\nphotos"  finished over there'])!;
     expect(aside, isNot(contains('\n')));
-    expect(companionSaidText('$aside\nYou there?'), 'Are you there?');
+    expect(aside, contains('Tidy photos'));
+    expect(companionSaidText('〔11月8日 周日 09:00，the note〕\nYou there?'), 'You there?');
   });
 }

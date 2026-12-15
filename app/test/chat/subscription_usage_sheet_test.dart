@@ -47,7 +47,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(BalanceCard), findsNothing);
-    expect(find.text('Codex · subscription quota'), findsOneWidget);
+    expect(find.text('Codex · Subscription usage'), findsOneWidget);
     expect(find.text('5 hours'), findsOneWidget);
     expect(find.text('7 days'), findsOneWidget);
     expect(find.text('25% used'), findsOneWidget);
@@ -80,7 +80,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(BalanceCard), findsNothing);
-    expect(find.textContaining('Subscription quota'), findsNothing);
+    expect(find.textContaining('Subscription usage'), findsNothing);
     expect(profileReads, 0);
     expect(quotaReads, 0);
   });
@@ -107,7 +107,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(BalanceCard), findsOneWidget);
-    expect(find.text('Codex · subscription quota'), findsNothing);
+    expect(find.text('Codex · Subscription usage'), findsNothing);
     expect(requests, 0);
   });
 
@@ -132,17 +132,17 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('25% used'), findsOneWidget);
-    await tester.ensureVisible(find.text('Refresh quota'));
-    await tester.tap(find.text('Refresh quota'));
+    await tester.ensureVisible(find.text('Refresh usage'));
+    await tester.tap(find.text('Refresh usage'));
     await tester.pump();
-    expect(find.text('Checking subscription quota...'), findsOneWidget);
+    expect(find.text('Loading subscription usage…'), findsOneWidget);
     expect(find.text('25% used'), findsNothing);
-    expect(tester.widget<TextButton>(find.widgetWithText(TextButton, 'Refresh quota')).onPressed, isNull);
+    expect(tester.widget<TextButton>(find.widgetWithText(TextButton, 'Refresh usage')).onPressed, isNull);
     pending.complete(const SubscriptionUsage(status: SubscriptionUsageStatus.unavailable, reason: 'permission_denied'));
     await tester.pumpAndSettle();
-    expect(find.text('Current subscription cannot check quota'), findsOneWidget);
+    expect(find.text('This subscription can’t view usage'), findsOneWidget);
     expect(find.text('0% used'), findsNothing);
     expect(find.text('25% used'), findsNothing);
-    expect(tester.widget<TextButton>(find.widgetWithText(TextButton, 'Refresh quota')).onPressed, isNotNull);
+    expect(tester.widget<TextButton>(find.widgetWithText(TextButton, 'Refresh usage')).onPressed, isNotNull);
   });
 }

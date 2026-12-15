@@ -98,11 +98,11 @@ void main() {
         'plugin:my-local',
         'plugin:@deepseek-ai/dsh-experimental-session-titles-bundle',
       ]);
-      expect(plugins['plugin:dsh-notes']!.subtitle, 'npm · 1.4.2 · includes preset "Writing"');
+      expect(plugins['plugin:dsh-notes']!.subtitle, 'npm · 1.4.2 · Includes presets “Writing”');
       expect(plugins['plugin:dsh-writer']!.subtitle, 'GitHub · acme/dsh-writer');
       expect(plugins['plugin:my-local']!.available, isFalse);
       expect(source.section(ExportSection.skills).map((i) => i.title), ['outline', 'quick']);
-      expect(source.section(ExportSection.skills).first.subtitle, 'Outline');
+      expect(source.section(ExportSection.skills).first.subtitle, 'Create an outline');
       expect(source.section(ExportSection.agentsMd).single.defaultOn, isFalse);
       expect(source.items.every((i) => !i.available || i.bytes > 0), isTrue);
 
@@ -244,7 +244,7 @@ void main() {
       expect(byId['settings:subagent']!.detail, 'maxDepth 1 → 3');
       expect(byId['settings:subagent']!.kind, ChangeKind.change);
       expect(byId.containsKey('settings:ui-theme'), isFalse, reason: 'already the same');
-      expect(byId['settings:cot-translation']!.detail, startsWith('Apply after installing the plugin'));
+      expect(byId['settings:cot-translation']!.detail, startsWith('Apply after installing plugins · '));
 
       expect(byId['skill:outline']!.kind, ChangeKind.change);
       expect(byId['skill:outline']!.defaultOn, isFalse);
@@ -264,7 +264,7 @@ void main() {
         net: net,
         fs: fs,
       );
-      expect(plan.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, 'This engine cannot install marketplace plugins');
+      expect(plan.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, "This engine can't install market plugins");
     });
 
     test('a changed package or a host that cannot install blocks the plugin rows', () async {
@@ -274,7 +274,7 @@ void main() {
         net: net,
         fs: fs,
       );
-      expect(mismatch.changes.firstWhere((c) => c.id == 'plugin:dsh-notes').blocked, 'Version differs from when shared');
+      expect(mismatch.changes.firstWhere((c) => c.id == 'plugin:dsh-notes').blocked, 'Version differs from the shared version');
       expect(mismatch.changes.firstWhere((c) => c.id == 'plugin:dsh-notes').integrity, IntegrityStatus.mismatch);
 
       final relay = DshClient.withCarrier(FakeEngine(allowInstall: false)..addSettings('subagent'));
@@ -284,8 +284,8 @@ void main() {
         net: net,
         fs: fs,
       );
-      expect(plan.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, 'This host cannot install plugins from here');
-      expect(plan.changes.firstWhere((c) => c.id == 'skill:quick').blocked, 'Can only import to this device');
+      expect(plan.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, 'Can’t install plugins on this host from here');
+      expect(plan.changes.firstWhere((c) => c.id == 'skill:quick').blocked, 'Can only import to this phone');
       expect(plan.changes.firstWhere((c) => c.id == 'agents-md').toggleable, isFalse);
 
       final safe = await planImport(
@@ -294,7 +294,7 @@ void main() {
         net: net,
         fs: fs,
       );
-      expect(safe.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, 'Plugins cannot be installed in safe mode');
+      expect(safe.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, 'Can’t install plugins in Safe mode');
     });
 
     test('applies in order, pins a restore point first, backs up replaced files', () async {

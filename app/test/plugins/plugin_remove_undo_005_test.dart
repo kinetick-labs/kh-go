@@ -64,7 +64,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Community catalog'));
+      await tester.tap(find.text('Community'));
       await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(tester.element(find.byType(PluginsScreen)));
       await tester.tap(
@@ -95,7 +95,7 @@ void main() {
           expect(find.byType(SnackBar), findsNothing);
         } else {
           expect(find.byType(BottomSheet), findsNothing);
-          expect(snackBarOnTop(tester, 'Host switched; not executed'), isTrue);
+          expect(snackBarOnTop(tester, 'Host changed — nothing was done'), isTrue);
         }
         return;
       }
@@ -150,7 +150,7 @@ void main() {
         final text = tester
             .widget<Text>(find.descendant(of: find.byType(SnackBar), matching: find.byType(Text)).first)
             .data!;
-        expect(text, contains(outcome == 'restart' ? 'Uninstalled' : 'Failed to uninstall'));
+        expect(text, contains(outcome == 'restart' ? 'Uninstalled' : 'Couldn’t uninstall'));
         expect(
           snackBarOnTop(tester, text),
           isTrue,

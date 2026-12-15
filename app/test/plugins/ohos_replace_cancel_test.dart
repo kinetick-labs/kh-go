@@ -81,8 +81,8 @@ void main() {
         expect(result.phase, PluginInstallPhase.cancelled);
         expect(result.result!.changed, isTrue);
         expect(result.result!.stage, 'remove');
-        expect(result.failure!.title, 'Installation canceled');
-        expect(result.failure!.message, 'Uninstalled ’Novel Writer’');
+        expect(result.failure!.title, 'Installation cancelled');
+        expect(result.failure!.message, 'Uninstalled “Novel Writer”');
         expect(result.failure!.message, isNot(contains('No changes')));
       } else {
         expect(result.phase, PluginInstallPhase.succeeded, reason: 'Android and remote retain their existing path');

@@ -587,7 +587,7 @@ void main() {
     await tester.tap(find.text(_zh.mediaKindImage));
     await settle(tester);
     expect(find.text(_zh.engineFieldAuto), findsWidgets);
-    await tester.tap(find.text('Seedream 5.0 · Volcano Ark'));
+    await tester.tap(find.text('Seedream 5.0 · Volcengine Ark'));
     await flush(tester);
 
     final op = lastOp();
@@ -718,7 +718,7 @@ void main() {
     expect(find.text(_zh.mediaSettingsNoVideoModels), findsNothing, reason: 'no per-kind rows on 0.2.1');
     await tester.tap(find.text(_zh.mediaSettingsDefaultModel));
     await settle(tester);
-    await tester.tap(find.text('Seedream 5.0 · Volcano Ark'));
+    await tester.tap(find.text('Seedream 5.0 · Volcengine Ark'));
     await flush(tester);
 
     final op = lastOp();

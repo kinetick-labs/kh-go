@@ -88,7 +88,7 @@ void main() {
     expect(find.descendant(of: row, matching: find.text('None')), findsOneWidget);
     await tester.tap(row);
     await tester.pumpAndSettle();
-    expect(find.text('World book for this conversation'), findsOneWidget);
+    expect(find.text('Lorebooks for this chat'), findsOneWidget);
     expect(
       find.descendant(of: find.byKey(ValueKey('tavern-bind-lorebook-$town')), matching: find.text('1 entry · Global')),
       findsOneWidget,
@@ -100,14 +100,14 @@ void main() {
     expect(((await tavern.readSettings())['lorebooks'] as Map)['global'], [town]);
 
     await _closeSheet(tester);
-    expect(find.descendant(of: row, matching: find.text('1 book')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('1')), findsOneWidget);
   });
 
   testWidgets('the character page binds lorebooks to every chat with the character', (tester) async {
     final (tavern, town, inn) = await _library(tester);
     await _open(tester, tavern, const TavernCharacterPage(characterId: 'sample-innkeeper'));
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Config')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Setup')),
     );
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-character-lorebooks'));
@@ -115,7 +115,7 @@ void main() {
     await _center(tester, row);
     await tester.tap(row);
     await tester.pumpAndSettle();
-    expect(find.text('World book for "Lin Wan" '), findsOneWidget);
+    expect(find.text('Lorebooks for Lin Wan'), findsOneWidget);
 
     await _flip(tester, town);
     await _flip(tester, inn);
@@ -124,7 +124,7 @@ void main() {
     expect((settings['characterLorebooks'] as Map)['sample-innkeeper'], [inn]);
 
     await _closeSheet(tester);
-    expect(find.descendant(of: row, matching: find.text('1 book')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('1')), findsOneWidget);
   });
 
   testWidgets('a saved persona binds its own; a new one has no row yet', (tester) async {
@@ -135,7 +135,7 @@ void main() {
     await _center(tester, row);
     await tester.tap(row);
     await tester.pumpAndSettle();
-    expect(find.text('Worldbook when using "Ayao" '), findsOneWidget);
+    expect(find.text('Lorebooks as A Yao'), findsOneWidget);
     await _flip(tester, inn);
     expect(((await tavern.readSettings())['personaLorebooks'] as Map)[persona.id], [inn]);
 
@@ -151,7 +151,7 @@ void main() {
     });
     await _open(tester, tavern, const TavernCharacterPage(characterId: 'sample-innkeeper'));
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Config')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Setup')),
     );
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-character-lorebooks'));
@@ -159,19 +159,19 @@ void main() {
     await _center(tester, row);
     await tester.tap(row);
     await tester.pumpAndSettle();
-    expect(find.text('Deleted world book'), findsOneWidget);
+    expect(find.text('A deleted lorebook'), findsOneWidget);
     expect(find.byKey(ValueKey('tavern-bind-lorebook-$town')), findsOneWidget);
 
     await _flip(tester, inn);
     expect(((await tavern.readSettings())['characterLorebooks'] as Map)['sample-innkeeper'], isEmpty);
-    expect(find.text('Deleted world book'), findsNothing);
+    expect(find.text('A deleted lorebook'), findsNothing);
   });
 
   testWidgets('with an empty library the picker points to it', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
     await _open(tester, tavern, const TavernCharacterPage(characterId: 'sample-innkeeper'));
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Config')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Setup')),
     );
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-character-lorebooks'));

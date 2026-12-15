@@ -163,7 +163,7 @@ void main() {
       const TextEditingValue(text: '  middle', selection: TextSelection.collapsed(offset: 3)),
     );
     await settleTerminal(tester);
-    expect(attach.written, 'Middle');
+    expect(attach.written, 'middle');
   });
 
   testWidgets('the terminal actions can reopen a dismissed keyboard', (tester) async {

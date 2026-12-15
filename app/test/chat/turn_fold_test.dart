@@ -152,7 +152,7 @@ void main() {
 
   group('thinking preview', () {
     test('settled: the first line, without bold markers', () {
-      expect(thinkingPreview('**Look at the requirement**\nThe user wants to collapse tool calls'), 'Check requirements');
+      expect(thinkingPreview('**Look at the requirement**\nThe user wants to collapse tool calls'), 'Look at the requirement');
     });
 
     test('the live window keeps the tail, without bold markers or blank runs', () {

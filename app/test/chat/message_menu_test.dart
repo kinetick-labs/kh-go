@@ -97,12 +97,12 @@ void main() {
     final groups = find.byType(SheetGroup);
     expect(groups, findsNWidgets(2));
     expect(_labels(tester, groups.at(0)), ['Copy', 'Select text', 'Quote', 'Share']);
-    expect(_labels(tester, groups.at(1)), ['Regenerate answer', 'Fork from here']);
+    expect(_labels(tester, groups.at(1)), ['Regenerate', 'Branch here']);
     // The preview drops Markdown marks.
-    expect(find.textContaining('A timeout retry sent one extra request'), findsOneWidget);
-    expect(find.text('Keep the original answer and switch versions in the same conversation'), findsOneWidget);
+    expect(find.textContaining('It was timeout retry that sent one extra request'), findsOneWidget);
+    expect(find.text('Keep the original reply and switch versions in this chat.'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(SettingsTile, 'Regenerate answer'));
+    await tester.tap(find.widgetWithText(SettingsTile, 'Regenerate'));
     await tester.pumpAndSettle();
     expect(result, [MessageAction.regenerate]);
   });
@@ -140,8 +140,8 @@ void main() {
     );
     await _decodeImages(tester);
     expect(find.text('chart.png'), findsOneWidget);
-    expect(_labels(tester, find.byType(SheetGroup)), ['Save to album', 'Share']);
-    await tester.tap(find.widgetWithText(SettingsTile, 'Save to album'));
+    expect(_labels(tester, find.byType(SheetGroup)), ['Save to Photos', 'Share']);
+    await tester.tap(find.widgetWithText(SettingsTile, 'Save to Photos'));
     await tester.pumpAndSettle();
     expect(result, [ImageAction.save]);
   });
@@ -151,7 +151,7 @@ void main() {
     await _host(tester, (context) => showSelectTextSheet(context, _reply, markdown: true, onQuote: quoted.add));
     expect(find.byType(SelectionArea), findsOneWidget);
     expect(tester.widget<SelectionArea>(find.byType(SelectionArea)).selectionControls, same(glassSelectionControls));
-    await tester.longPress(find.textContaining('Server side', findRichText: true));
+    await tester.longPress(find.textContaining('server had actually', findRichText: true));
     await tester.pumpAndSettle();
     expect(find.text('Quote'), findsOneWidget);
     await tester.tap(find.text('Quote'));

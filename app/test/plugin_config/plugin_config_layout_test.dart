@@ -64,7 +64,7 @@ void main() {
       'limits.maxResponseBytes',
       'limits.maxLogBytes',
     ]);
-    expect([for (final s in layout.advanced) s.title], [null, 'Voice detection', 'Chunking', 'Limit']);
+    expect([for (final s in layout.advanced) s.title], [null, 'Voice detection', 'Segments', 'Limits']);
     expect(layout.advancedCount, 15);
   });
 
@@ -104,6 +104,7 @@ void main() {
     expect(_keys(pluginConfigLayout(form, query: 'Timeout').sections), [
       'prepareTimeoutMs',
       'inferenceTimeoutMs',
+      'idleTimeoutMs',
     ]);
     expect(_keys(pluginConfigLayout(form, query: 'timeout').sections), [
       'prepareTimeoutMs',

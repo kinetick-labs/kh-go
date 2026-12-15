@@ -7,12 +7,11 @@ import 'package:dsh_app/links/page_links.dart';
 import 'package:dsh_app/ui/features/feature_catalog.dart';
 import 'package:dsh_app/ui/phone/android_shell_page.dart';
 import 'package:dsh_app/ui/settings/index/settings_pages.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final zh = lookupL10n(const Locale('zh'));
-  final en = lookupL10n(const Locale('en'));
+  final zh = lookupL10n(AppLocale.en);
+  final en = lookupL10n(AppLocale.en);
 
   test('Android Shell has its real phone-control path and page', () {
     final entry = SettingsIndex.entry(SettingsPageId.phoneAndroidShell);
@@ -101,7 +100,7 @@ void main() {
   });
 
   test('the way there reads like the guide; a result path names the hub group', () {
-    expect(SettingsIndex.trail(Spots.phoneConfirm, zh), ['Settings', 'Phone control', 'Confirmation method']);
+    expect(SettingsIndex.trail(Spots.phoneConfirm, zh), ['Settings', 'Phone control', 'Confirmation']);
     expect(SettingsIndex.trail(SettingsIndex.entry(SettingsPageId.phone), zh), ['Settings', 'Phone control']);
     expect(SettingsIndex.trail(Spots.phoneConfirm, en), ['Settings', 'Phone control', 'Confirmation']);
     // A page shows the pages down to itself; a row the page it is on.

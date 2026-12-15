@@ -130,7 +130,7 @@ void main() {
     await tester.tap(find.byIcon(AppIcons.send));
     await _settle(tester);
     final draft = _draft(tester);
-    expect(draft.text, 'Look at @lib/main.dart ');
+    expect(draft.text, 'Check @lib/main.dart ');
     expect(find.byType(MentionChip), findsOneWidget);
     expect(find.byType(MentionPicker), findsNothing);
     expect(setup.harness.controllers['main']!.sent, isEmpty);
@@ -138,12 +138,12 @@ void main() {
     // The rest of the message, then a real send: the wire text goes out.
     draft.value = TextEditingValue(
       text: '${draft.text}Why is it erroring?',
-      selection: TextSelection.collapsed(offset: draft.text.length + 4),
+      selection: TextSelection.collapsed(offset: draft.text.length + 18),
     );
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await pumpFrames(tester, 2);
-    expect(setup.harness.controllers['main']!.sent, ['Look at @lib/main.dart to see why it errors']);
+    expect(setup.harness.controllers['main']!.sent, ['Check @lib/main.dart Why is it erroring?']);
   });
 
   testWidgets('sending a changed query without current results preserves literal sending', (tester) async {
@@ -169,7 +169,7 @@ void main() {
     await _type(tester, '@fix');
     await tester.tap(find.text('Fix duplicate login submission'));
     await _settle(tester);
-    expect(_draft(tester).text, '${formatSessionMention('login', '修复登录重复提交')} ');
+    expect(_draft(tester).text, '${formatSessionMention('login', 'Fix duplicate login submission')} ');
     expect(find.text('Fix duplicate login submission'), findsOneWidget); // the chip
     // Picked lately: first under "Recent"  on the next bare @.
     await _type(tester, '@');
@@ -235,12 +235,12 @@ void main() {
     await setup.pump(tester);
     await _type(tester, '@');
     expect(find.text('Fix duplicate login submission'), findsOneWidget);
-    expect(find.text('3 hours'), findsOneWidget);
+    expect(find.text('3 h'), findsOneWidget);
     expect(find.text('File'), findsNothing);
     expect(setup.carrier.calls, isEmpty);
     await tester.tap(find.text('Fix duplicate login submission'));
     await _settle(tester);
-    expect(_draft(tester).text, '${formatSessionMention('login', '修复登录重复提交')} ');
+    expect(_draft(tester).text, '${formatSessionMention('login', 'Fix duplicate login submission')} ');
   });
 
   for (final brightness in Brightness.values) {
@@ -262,17 +262,19 @@ void main() {
       await tester.tap(find.text('Fix duplicate login submission'));
       await _settle(tester);
       final draft = _draft(tester);
+      final withAt = '${draft.text} and @';
       draft.value = TextEditingValue(
-        text: '${draft.text} and @',
-        selection: TextSelection.collapsed(offset: draft.text.length + 3),
+        text: withAt,
+        selection: TextSelection.collapsed(offset: withAt.length),
       );
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pump();
       await tester.tap(find.text('README.md'));
       await _settle(tester);
+      final followup = '${draft.text}What is different?';
       draft.value = TextEditingValue(
-        text: '${draft.text}What is different?',
-        selection: TextSelection.collapsed(offset: draft.text.length + 5),
+        text: followup,
+        selection: TextSelection.collapsed(offset: followup.length),
       );
       await pumpFrames(tester, 4);
       await expectLater(

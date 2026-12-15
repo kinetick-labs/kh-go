@@ -143,7 +143,7 @@ void main() {
     );
     await pumpFrames(tester, 6);
     expect(find.text(_links[1].title), findsOneWidget);
-    expect(find.textContaining('Unsaved'), findsOneWidget);
+    expect(find.textContaining('Couldn’t save link changes'), findsOneWidget);
   });
   testWidgets('undo save failure restores the row and warns about restart instead of deleting', (tester) async {
     usePhoneView(tester);
@@ -176,12 +176,12 @@ void main() {
     expect(host.requests, isEmpty);
   });
   test('expiry wording', () {
-    expect(hostedExpiryText(_links[0], _now), 'Expires November 24');
+    expect(hostedExpiryText(_links[0], _now), 'Expires Nov 24');
     expect(hostedExpiryText(_links[1], _now), 'Expires tomorrow');
     expect(hostedExpiryText(_links[2], _now), 'Never expires');
     expect(hostedExpiryText(_links[3], _now), 'Expired');
     expect(hostedExpiryText(_link('A000000005', 't', expires: DateTime(2026, 10, 25, 20)), _now), 'Expires today');
-    expect(hostedExpiryText(_link('M000000006', 't', expires: DateTime(2027, 1, 3, 9)), _now), 'Expires on January 3, 2027');
+    expect(hostedExpiryText(_link('M000000006', 't', expires: DateTime(2027, 1, 3, 9)), _now), 'Expires Jan 3, 2027');
   });
 
   test('expiry wording uses calendar dates and preserves expiry instants across daylight saving changes', () {
@@ -197,7 +197,7 @@ void main() {
     expect(at(11, 2, 0, 0).difference(at(11, 1, 0, 0)).inHours, 25);
     for (final (now, expires, expected) in [
       (at(3, 8), at(3, 9), 'Expires tomorrow'),
-      (at(3, 7), at(3, 9), 'Expires March 9'),
+      (at(3, 7), at(3, 9), 'Expires Mar 9'),
       (at(11, 1), at(11, 2), 'Expires tomorrow'),
     ]) {
       expect(expires.toLocal(), same(expires));
@@ -217,11 +217,11 @@ void main() {
 
   testWidgets('lists every link with its expiry', (tester) async {
     await _pump(tester);
-    expect(find.text('My share link'), findsWidgets);
+    expect(find.text('My shared links'), findsWidgets);
     for (final l in _links) {
       expect(find.text(l.title), findsOneWidget);
     }
-    expect(find.text('Expires November 24'), findsOneWidget);
+    expect(find.text('Expires Nov 24'), findsOneWidget);
     expect(find.text('Never expires'), findsOneWidget);
     expect(find.text('Expired'), findsOneWidget);
     // An expired link can't be copied, only removed.
@@ -315,13 +315,13 @@ void main() {
     await tester.pump(HostedLinksController.undoWindow + const Duration(milliseconds: 50));
     await pumpFrames(tester, 3);
     expect(find.text(_links[2].title), findsOneWidget);
-    expect(find.text('Could not delete, try again later'), findsOneWidget);
+    expect(find.text('Couldn’t delete. Try again later.'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('empty', (tester) async {
     await _pump(tester, links: const []);
-    expect(find.text('No share link yet'), findsOneWidget);
+    expect(find.text('No shared links yet'), findsOneWidget);
   });
 
   testWidgets('row geometry: buttons alike, last glyph on the text inset', (tester) async {

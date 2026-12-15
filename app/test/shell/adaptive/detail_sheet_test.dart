@@ -87,8 +87,8 @@ void main() {
     await tester.tap(handle);
     await tester.pumpAndSettle();
     expect(tester.getRect(_sheet).top, _top + 12);
-    expect(find.bySemanticsLabel('Collapse'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Collapse'));
+    expect(find.bySemanticsLabel('Show less'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Show less'));
     await tester.pumpAndSettle();
     expect(tester.getRect(_sheet).top, 450);
     semantics.dispose();
@@ -103,7 +103,7 @@ void main() {
         await tester.tap(find.bySemanticsLabel('Expand'));
         await tester.pumpAndSettle();
       }
-      tester.semantics.dismiss(find.semantics.byLabel(full ? 'Collapse' : 'Expand'));
+      tester.semantics.dismiss(find.semantics.byLabel(full ? 'Show less' : 'Expand'));
       await tester.pumpAndSettle();
       expect(_sheet, findsNothing);
     }

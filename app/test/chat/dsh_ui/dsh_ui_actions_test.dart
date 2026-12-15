@@ -159,7 +159,7 @@ void main() {
   group('CSV', () {
     test('a category chart: categories down, a column per series, numbers in full', () {
       final chart = only<DshUiChart>((report['children']! as List)[1] as Map<String, Object?>);
-      expect(dshUiCsv(chart), ',Food,Transport\nJan,1200,300\nFeb,1350.5,280\nMar,980,');
+      expect(dshUiCsv(chart), ',Dining,Transport\nJan,1200,300\nFeb,1350.5,280\nMar,980,');
     });
 
     test('an unnamed series is named as its legend names it', () {
@@ -176,12 +176,12 @@ void main() {
           },
         ],
       });
-      expect(dshUiCsv(chart), ',Group 1,Group 2\na,1,3\nb,2,4.25');
+      expect(dshUiCsv(chart), ',Series 1,Series 2\na,1,3\nb,2,4.25');
     });
 
     test('a table: header and rows, quoted where a comma or quote needs it', () {
       final table = only<DshUiTable>((report['children']! as List)[2] as Map<String, Object?>);
-      expect(dshUiCsv(table), 'item,amount\nrent,"3,000"\n"utilities, ""internet""",200');
+      expect(dshUiCsv(table), 'Item,Amount\nRent,"3,000"\n"Water, electricity, ""internet""",200');
     });
 
     test('a heatmap: its grid with row labels', () {
@@ -195,7 +195,7 @@ void main() {
           [2.5, 4],
         ],
       });
-      expect(dshUiCsv(heat), ',One,Two\nMorning,1,\nAfternoon,2.5,4');
+      expect(dshUiCsv(heat), ',one,two\nMorning,1,\nAfternoon,2.5,4');
     });
 
     test('a plot and a gauge have no data to copy', () {
@@ -258,7 +258,7 @@ void main() {
       await closeSheet(tester);
 
       await longPressOn(tester, find.byType(DshUiChartView));
-      expect(sheetRows(tester), ['View fullscreen', 'Save image', 'Share image', 'Copy data', 'Copy text']);
+      expect(sheetRows(tester), ['View full screen', 'Save image', 'Share image', 'Copy data', 'Copy text']);
       await closeSheet(tester);
 
       // Three columns or fewer, six rows or fewer: no full screen, as no key.
@@ -330,7 +330,7 @@ void main() {
       await tester.tap(find.text('Copy text'));
       await tester.pumpAndSettle();
 
-      expect(copied, [',Food,Transport\nJan,1200,300\nFeb,1350.5,280\nMar,980,', dshUiSummary(viewOf(report))]);
+      expect(copied, [',Dining,Transport\nJan,1200,300\nFeb,1350.5,280\nMar,980,', dshUiSummary(viewOf(report))]);
       expect(find.text('Copied'), findsOneWidget);
     });
 
@@ -358,12 +358,12 @@ void main() {
       );
       // No key, no band: the chart starts where the view does.
       expect(find.byType(DshUiExpandable), findsNothing);
-      expect(find.bySemanticsLabel('View fullscreen'), findsNothing);
+      expect(find.bySemanticsLabel('View full screen'), findsNothing);
       expect(tester.getTopLeft(find.byType(DshUiChartView)).dy, tester.getTopLeft(find.byType(PluginView)).dy);
 
       await longPressOn(tester, find.byType(DshUiChartView));
-      expect(sheetRows(tester), ['View fullscreen', 'Save image', 'Share image', 'Copy data']);
-      await tester.tap(find.text('View fullscreen'));
+      expect(sheetRows(tester), ['View full screen', 'Save image', 'Share image', 'Copy data']);
+      await tester.tap(find.text('View full screen'));
       await tester.pumpAndSettle();
       expect(find.byType(DshUiChartFull), findsOneWidget);
     });
@@ -395,9 +395,9 @@ void main() {
       expect(png.sublist(1, 4), utf8.encode('PNG'));
       final header = ByteData.sublistView(png, 16, 24);
       expect(header.getUint32(0), closeTo(width * 3, 1));
-      expect(args['name'], 'RecentThreeMonthsExpenses.png');
+      expect(args['name'], 'Expenses over the last 3 months.png');
       await tester.pumpAndSettle();
-      expect(find.text('Saved to album'), findsOneWidget);
+      expect(find.text('Saved to Photos'), findsOneWidget);
       expect(find.byType(DshUiPicture), findsNothing);
     });
 
@@ -445,8 +445,8 @@ void main() {
       await longPressOn(tester, find.byType(DshUiChartView));
       await tester.tap(find.text('Save image'));
       await tester.pump();
-      await untilDone(tester, () => find.text('No storage permission; failed to save').evaluate().isNotEmpty);
-      expect(find.text('Go to settings'), findsOneWidget);
+      await untilDone(tester, () => find.text('Couldn’t save. Storage access is off.').evaluate().isNotEmpty);
+      expect(find.text('Open settings'), findsOneWidget);
     });
 
     test('a huge picture stays within 4096 px', () {
@@ -466,7 +466,7 @@ void main() {
       expect(find.byType(DshUiChartFull), findsOneWidget);
 
       // The page saves and shares the piece.
-      expect(find.byTooltip('Save to album'), findsOneWidget);
+      expect(find.byTooltip('Save to Photos'), findsOneWidget);
       expect(find.byTooltip('Share image'), findsOneWidget);
     });
   });

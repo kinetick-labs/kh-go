@@ -77,23 +77,23 @@ Future<void> _pump(WidgetTester tester, Widget page, List<Override> overrides) a
 
 void main() {
   final errors = <(Object, String?)>[
-    (const DshRemoteException('session/not-found', 'raw'), 'This conversation is no longer available'),
-    (const DshRemoteException('gateway/not-found', 'raw'), 'Current engine version does not support this'),
+    (const DshRemoteException('session/not-found', 'raw'), 'This chat is gone'),
+    (const DshRemoteException('gateway/not-found', 'raw'), 'Not supported by this engine version'),
     (const DshRemoteException('gateway/internal', 'raw'), null),
     (const DshRemoteException('settings/conflict', 'raw'), null),
-    (const DshTransportException('raw'), 'Failed to connect to engine'),
-    (TimeoutException('raw'), 'Failed to connect to engine'),
-    (const DshCarrierLostException('raw'), 'Failed to connect to engine'),
-    (const DshClosedException(), 'Failed to connect to engine'),
-    (const DshHttpException(401, 'raw'), 'Failed engine validation'),
-    (const DshHttpException(403, 'raw'), 'Failed engine validation'),
+    (const DshTransportException('raw'), 'Can’t reach the engine'),
+    (TimeoutException('raw'), 'Can’t reach the engine'),
+    (const DshCarrierLostException('raw'), 'Can’t reach the engine'),
+    (const DshClosedException(), 'Can’t reach the engine'),
+    (const DshHttpException(401, 'raw'), 'Engine authentication failed'),
+    (const DshHttpException(403, 'raw'), 'Engine authentication failed'),
     (const DshHttpException(500, 'raw'), null),
     (StateError('raw'), null),
   ];
   for (final (error, reason) in errors) {
     test('public reason: $error', () {
       expect(featureErrorReason(error), reason);
-      expect(featureErrorText('Failed to read', error), reason == null ? 'Failed to read' : 'Could not read: $reason');
+      expect(featureErrorText('Failed to read', error), reason == null ? 'Failed to read' : 'Failed to read: $reason');
     });
   }
   const failure = DshRemoteException('gateway/not-found', 'Unknown method Exception');
@@ -116,9 +116,9 @@ void main() {
         agentPresetsProvider.overrideWith((ref) async => throw failure),
         permissionStateProvider.overrideWith((ref, id) async => throw failure),
       ]);
-      expect(find.text('Current engine version does not support this'), findsOneWidget);
+      expect(find.text('Not supported by this engine version'), findsOneWidget);
       if (page is SchedulesPage || page is AgentPresetsPage) {
-        expect(find.byTooltip('Open in web version'), findsNothing);
+        expect(find.byTooltip('Open in KH Go Web'), findsNothing);
         expect(find.byTooltip('New'), findsOneWidget);
       }
       expect(find.textContaining('Exception'), findsNothing);
@@ -135,7 +135,7 @@ void main() {
         permissionStateProvider.overrideWith((ref, id) async => _permission),
       ]);
       final selected = find.ancestor(
-        of: find.text(safe ? 'Changes in workspace' : 'Full permissions'),
+        of: find.text(safe ? 'Workspace write' : 'Full access'),
         matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.selected == true),
       );
       expect(selected, findsOneWidget);
@@ -164,13 +164,13 @@ void main() {
         localRuntimeProvider.overrideWith(() => _Runtime(false)),
         permissionStateProvider.overrideWith((ref, id) async => _permission),
       ]);
-      await tester.tap(find.text('Changes in workspace'));
+      await tester.tap(find.text('Workspace write'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('settings/mutate').single['expectedRevision'], 2);
       final container = ProviderScope.containerOf(tester.element(find.byType(PermissionPage)));
       expect(container.read(settingsProvider).autoApproveCommands, conflict);
       expect(find.byType(AlertDialog), findsNothing);
-      if (conflict) expect(find.text('Just changed elsewhere; refreshed'), findsOneWidget);
+      if (conflict) expect(find.text('Changed elsewhere. Refreshed.'), findsOneWidget);
     });
   }
 
@@ -184,10 +184,10 @@ void main() {
       localRuntimeProvider.overrideWith(() => _Runtime(false)),
       permissionStateProvider.overrideWith((ref, id) async => _permission),
     ]);
-    await tester.tap(find.text('Full permissions'));
+    await tester.tap(find.text('Full access'));
     await tester.pumpAndSettle();
-    expect(find.text('Enable full permissions?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Enable full permissions'));
+    expect(find.text('Turn on Full access?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Turn on Full access'));
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(tester.element(find.byType(PermissionPage)));
     expect(container.read(settingsProvider).autoApproveCommands, isTrue);
@@ -202,7 +202,7 @@ void main() {
       hostNameProvider.overrideWith((ref, host) => 'Computer'),
     ]);
     expect(find.byType(QuietSpinner), findsOneWidget);
-    expect(find.text('Connecting to "Computer"...'), findsOneWidget);
+    expect(find.text('Connecting to “Computer”…'), findsOneWidget);
   });
   testWidgets('remote failure has a working retry', (tester) async {
     final remote = _Remote(host);
@@ -220,7 +220,7 @@ void main() {
         ),
       ),
     ]);
-    expect(find.text('Cannot connect to "Computer" '), findsOneWidget);
+    expect(find.text('Can’t connect to “Computer”'), findsOneWidget);
     expect(find.text('Network unavailable'), findsOneWidget);
     await tester.tap(find.text('Retry'));
     expect(remote.retries, 1);
@@ -231,7 +231,7 @@ void main() {
       activeHostProvider.overrideWith(() => _Host(HostRef.local)),
       localRuntimeProvider.overrideWith(() => throw StateError('must not watch native runtime')),
     ]);
-    expect(find.text('Failed to connect to engine'), findsOneWidget);
+    expect(find.text('Can’t reach the engine'), findsOneWidget);
     expect(find.byType(QuietSpinner), findsNothing);
     expect(find.text('Available after the engine is running or connected to a remote host'), findsNothing);
   });

@@ -7,11 +7,11 @@ import 'package:dsh_app/phone/operator/phone_operator_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 String frame(bool background, int id, String row, {bool partial = false}) =>
-    'Screen ${background? 'b' : 's'}$id · ${background ? '后台屏 · ' : ''}App · portrait · keyboard collapsed · 1 item total\n$row'
+    '屏幕 ${background ? 'b' : 's'}$id · ${background ? '后台屏 · ' : ''}App · 竖屏 · 键盘收起 · 共 1 项\n$row'
     '${background
         ? '\n${partial ? '（控件树扫描未完整结束；未读取的节点数量未知）' : '（树扫描完整；已读元素全列出）'}'
         : partial
-        ? '\nTip: some windows or elements cannot be read'
+        ? '\n提示：部分窗口或元素读不到'
         : ''}';
 
 PhoneOperatorToolOutput receipt(
@@ -149,7 +149,7 @@ void main() {
 
   test('native verified tap keeps warnings in the next request and final result', () async {
     for (final background in [false, true]) {
-      const notice = 'plan.steps[0]: Valid wait range restored';
+      const notice = 'plan.steps[0]：已恢复有效等待范围';
       final inputs = <Map<String, Object?>>[];
       var calls = 0;
       final native = PhoneOperatorLegacy(
@@ -171,7 +171,7 @@ void main() {
           return Stream.value(
             inputs.length == 1
                 ? '${jsonEncode(tap({'changed': true}).json)}\n'
-                : '{"done":true,"evidence":["[1] text Saved"]}\n',
+                : '{"done":true,"evidence":["[1] Text Saved"]}\n',
           );
         },
       );

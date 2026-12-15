@@ -223,7 +223,7 @@ void main() {
     host.removeReply.complete();
     await _settle(tester);
     expect(find.widgetWithText(SnackBarAction, 'Undo'), findsOneWidget);
-    expect(find.text('Archived "Archive A"'), findsOneWidget);
+    expect(find.text('Archived “Archive A”'), findsOneWidget);
     await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
     await tester.pump(const Duration(seconds: 5));
     expect(host.argsOf('workspace/archiveSession'), isEmpty);
@@ -240,7 +240,7 @@ void main() {
     await _openPlugins(tester, root);
     final pending = await _remove(tester, container, host, root);
     expect(host.argsOf('workspace/archiveSession'), hasLength(1), reason: 'A lost its notice, so it is sent now');
-    expect(find.text('Uninstalled "Cross B"'), findsOneWidget);
+    expect(find.text('Uninstalled “Cross B”'), findsOneWidget);
     expect(container.read(sessionsProvider).value!.map((row) => row.sessionId), isNot(contains('s1')));
     await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
     await tester.pump(const Duration(seconds: 5));
@@ -258,7 +258,7 @@ void main() {
     await _settle(tester);
     await _archive(tester);
     expect((await pending.done)!.succeeded, isTrue, reason: 'B lost its notice, so it is sent now');
-    expect(find.text('Archived "Archive A"'), findsOneWidget);
+    expect(find.text('Archived “Archive A”'), findsOneWidget);
     expect(container.read(installedPluginsProvider).value, isEmpty);
     expect(host.argsOf('pluginManager/removeBundle'), hasLength(1));
     await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));

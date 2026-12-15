@@ -22,8 +22,8 @@ TavernMessage _her(String text) =>
 
 void main() {
   test('a marker is read in its usual spellings and never shown', () {
-    expect(tavernMarkerIn('[emotion:happy]She smiled.'), 'Happy');
-    expect(tavernMarkerIn('She smiled. [emotion:shy]'), 'Shy');
+    expect(tavernMarkerIn('[emotion:happy]She smiled.'), 'happy');
+    expect(tavernMarkerIn('She smiled. [emotion:shy]'), 'shy');
     expect(tavernMarkerIn('[Expression: joy] She smiles.'), 'joy');
     expect(tavernMarkerIn('[emotion: sad]'), 'sad');
     expect(tavernMarkerIn('[Emotion: Surprised ]'), 'Surprised');
@@ -33,7 +33,7 @@ void main() {
     expect(tavernStripMarkers('[emotion:happy]She smiled.'), 'She smiled.');
     expect(tavernStripMarkers('She smiled. [expression: happy]\n"Come on."'), 'She smiled.\n"Come on."');
     // A line that was only a marker goes; the paragraphs keep their gap.
-    expect(tavernStripMarkers('She pushes the door open.\n\n[expression:surprised]\n\n"Who?"'), 'She pushed the door open.\n\n"Who?"');
+    expect(tavernStripMarkers('She pushes the door open.\n\n[expression:surprised]\n\n"Who?"'), 'She pushes the door open.\n\n"Who?"');
     const plain = 'She looked at [the map] and said.\n\nNext paragraph';
     expect(identical(tavernStripMarkers(plain), plain), isTrue);
     expect(tavernStoryParagraphs('[Expression: happy] She smiled.\n[Expression: sad]'), ['She smiled.']);
@@ -41,11 +41,11 @@ void main() {
 
   test("Visual novel's pages carry the marker in force, without its words", () {
     final pages = tavernPages([_her('[expression:happy] She smiles and hands over tea.\n\nShe lowers her head again.\n\n[expression:sad]\nTears fall.')]);
-    expect(pages.map((p) => p.text), ['She smiled and handed over the tea.', 'She lowered her head again.', 'Tears fell.']);
-    expect(pages.map((p) => p.marker), ['Happy', 'Happy', 'Sad']);
+    expect(pages.map((p) => p.text), ['She smiles and hands over tea.', 'She lowers her head again.', 'Tears fall.']);
+    expect(pages.map((p) => p.marker), ['happy', 'happy', 'sad']);
     // A marker only at the end: the whole message's.
     final trailing = tavernPages([_her('She pushes the door open.\n\n"Who?"\n\n[expression:surprised]')]);
-    expect(trailing.map((p) => (p.text, p.marker)), [('She pushes the door open.', 'Surprised'), ('"Who?"', 'Surprised')]);
+    expect(trailing.map((p) => (p.text, p.marker)), [('She pushes the door open.', 'surprised'), ('"Who?"', 'surprised')]);
     expect(tavernPages([_her('She pushes the door open.')]).single.marker, isNull);
   });
 
@@ -64,14 +64,14 @@ void main() {
     expect(emotion(marker: 'shy', text: 'She smiled.'), 'shy');
     expect(emotion(marker: 'Sad', text: 'She smiled.'), 'sad');
     expect(emotion(text: 'She smiled.'), 'happy');
-    expect(emotion(text: 'She pushes the door open.'), isNull);
+    expect(emotion(text: 'She hands over a cup of tea.'), isNull);
   });
 
   testWidgets('in the transcript a marker is not a word', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final tavern = PreviewTavern(tick: Duration.zero);
     final chat = (await tester.runAsync(() => tavern.createChat('sample-innkeeper')))!;
-    await tester.runAsync(() => tavern.narrate(chat, '[Emotion: happy] She smiled and handed over a cup of tea.'));
+    await tester.runAsync(() => tavern.narrate(chat, '[Emotion: happy] She smiles and hands over a cup of tea.'));
     tester.view.physicalSize = const Size(390, 844) * 2;
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
@@ -90,6 +90,6 @@ void main() {
     await tester.pumpAndSettle();
     final bodies = tester.widgetList<MarkdownBody>(find.byType(MarkdownBody)).map((b) => b.text);
     expect(bodies, contains('She smiles and hands over a cup of tea.'));
-    expect(bodies.where((t) => t.contains('[emoji')), isEmpty);
+    expect(bodies.where((t) => t.contains('[Emotion')), isEmpty);
   });
 }

@@ -61,7 +61,7 @@ void main() {
       expect(alert.key, 'e1');
       expect(alert.eventId, 'e1');
       expect(alert.title, 'Fix login button');
-      expect(alert.text, 'Waiting for your confirmation: run command · escalate to full access');
+      expect(alert.text, 'Needs approval: Run command · escalate to full access');
 
       // Redelivered (reconnect) with the same eventId: no second alert.
       source.emit(approval('e1', 's1'));
@@ -74,7 +74,7 @@ void main() {
       source.emit(question('q1', 's2', ['SQLite or Postgres?', 'Should an index be added?']));
       await settle();
       expect(out.alerts.single.kind, AlertKind.question);
-      expect(out.alerts.single.text, 'Asking you: SQLite or Postgres? (2 total)');
+      expect(out.alerts.single.text, 'Question for you: SQLite or Postgres? (2 total)');
     });
 
     test('answered anywhere: the alert is withdrawn', () async {
@@ -111,7 +111,7 @@ void main() {
       await settle();
       expect(out.alerts.single.sessionId, 's1');
       expect(out.alerts.single.title, 'Fix login button');
-      expect(out.alerts.single.text, 'Waiting for your confirmation: write file');
+      expect(out.alerts.single.text, 'Needs approval: Write file');
       source.emit(const HostRequestCancelledEvent('e1'));
       expect(out.withdrawn, [('s1', 'e1')]);
     });
@@ -138,7 +138,7 @@ void main() {
 
   group('turn ends', () {
     test('running → idle reads the outcome and alerts once per turn', () async {
-      source.outcomes['s1'] = outcome(18, 'completed', reply: '## 好了\n\n登录按钮已改成 **防抖**。', title: 'Fix login button');
+      source.outcomes['s1'] = outcome(18, 'completed', reply: '## Done.\n\nThe login button has been changed to **debounce**.', title: 'Fix login button');
       start();
       source.emit(const SessionStatusEvent('s1', true));
       source.emit(const SessionStatusEvent('s1', false));
@@ -173,8 +173,8 @@ void main() {
       await settle();
 
       final alert = out.alerts.single;
-      const prefix = 'Done sk-12345••••••';
-      expect(alert.text, '已完成 · $prefix${'🙂' * 103}…');
+      const prefix = '成 sk-12345•••••• ';
+      expect(alert.text, 'Completed · $prefix${'🙂' * 103}…');
       expect(alert.reply, '$prefix${'🙂' * 183}…');
     });
 
@@ -191,7 +191,7 @@ void main() {
       await settle();
       expect(
         {for (final a in out.alerts) a.sessionId: (a.kind, a.text)},
-        {'s1': (AlertKind.stopped, 'Stopped'), 's2': (AlertKind.failed, 'Error · No key configured yet')},
+        {'s1': (AlertKind.stopped, 'Stopped'), 's2': (AlertKind.failed, 'Error · No API key set')},
       );
     });
 
@@ -321,7 +321,7 @@ void main() {
 
   group('copy', () {
     test('snippet flattens markdown and caps the length', () {
-      expect(snippet('# 标题\n\n- 第一项\n- **第二项** 用 `flutter test`'), 'Title First item Second item Use flutter test');
+      expect(snippet('# 标题\n\n- 第一项\n- **第二项** 用 `flutter test`'), '标题 第一项 第二项 用 flutter test');
       expect(snippet('   '), isNull);
       final long = snippet('Text' * 200)!;
       expect(long.runes.length, 121);
@@ -330,7 +330,7 @@ void main() {
 
     test('reply secrets retain only their first eight characters', () {
       const key = 'sk-1234567890abcdefghijklmnopqrstuvwxyz';
-      expect(snippet('回复 $key'), 'Reply sk-12345••••••');
+      expect(snippet('回复 $key'), '回复 sk-12345••••••');
       expect(outcome(1, 'completed', reply: key).text, isNot(contains(key.substring(8))));
     });
 
@@ -343,28 +343,28 @@ void main() {
 
     test('notification titles mask credentials', () {
       const key = 'sk-1234567890abcdefghijklmnopqrstuvwxyz';
-      expect(alertTitle('部署 $key'), 'Deploy sk-12345••••••');
+      expect(alertTitle('部署 $key'), '部署 sk-12345••••••');
     });
 
     test('every kind has a lock-screen line without content', () {
-      expect(AlertKind.values.map((k) => k.publicText), ['One round completed', 'One round errored', 'One round stopped', 'A step is waiting for your confirmation', 'A question is waiting for your answer']);
+      expect(AlertKind.values.map((k) => k.publicText), ['A turn finished', 'A turn failed', 'A turn stopped', 'A step needs your approval', 'A question needs your answer']);
       expect(AlertKind.values.where((k) => k.attention), [AlertKind.approval, AlertKind.question]);
     });
 
     test('turn texts for the rarer endings', () {
-      expect(outcome(1, 'max-tokens').text, 'Ended · Reached the single-output length limit');
-      expect(outcome(1, 'interrupted').text, 'Interrupted · Engine was restarted');
+      expect(outcome(1, 'max-tokens').text, 'Ended · Output limit reached');
+      expect(outcome(1, 'interrupted').text, 'Interrupted · Engine restarted');
       expect(outcome(1, 'interrupted').kind, AlertKind.failed);
-      expect(outcome(1, 'blocked').text, 'This round was blocked');
-      expect(outcome(1, 'completed').text, 'This round completed');
-      expect(outcome(1, 'error').text, 'Something went wrong this round');
+      expect(outcome(1, 'blocked').text, 'This turn was blocked');
+      expect(outcome(1, 'completed').text, 'This turn finished');
+      expect(outcome(1, 'error').text, 'This turn failed');
       expect(
         outcome(
           1,
           'error',
           error: const LlmFailure(message: 'rate limited', code: 'RATE_LIMIT'),
         ).text,
-        'Something went wrong · Too many requests, try again later',
+        'Error · Too many requests. Try again later.',
       );
       expect(
         outcome(
@@ -376,7 +376,7 @@ void main() {
             code: 'CLIENT_UPGRADE_REQUIRED',
           ),
         ).text,
-        'Something went wrong · This model needs a newer engine',
+        'Error · This model needs a newer engine',
       );
     });
 
@@ -385,8 +385,8 @@ void main() {
       expect(alertTitle('  '), 'Untitled chat');
       expect(alertTitle('Fix bug'), 'Fix bug');
       // A generation request's header stays out, as in the drawer.
-      expect(alertTitle('〔生成图像 · 3:4 · 2 张 · Seedream'), 'Generate image');
-      expect(alertTitle('〔生成图像 · 1:1 · 1 张〕 橘猫'), 'Orange cat');
+      expect(alertTitle('〔生成图像 · 3:4 · 2 张 · Seedream'), 'New image');
+      expect(alertTitle('〔生成图像 · 1:1 · 1 张〕 橘猫'), '橘猫');
     });
   });
 }

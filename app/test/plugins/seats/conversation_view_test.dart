@@ -233,7 +233,7 @@ void main() {
         tester,
         seats: seatOverrides(inventory: seatInventory(occupancy: _views)),
       );
-      expect(find.text('Plugin'), findsOneWidget);
+      expect(find.text('Plugins'), findsOneWidget);
       expect(find.text('Memory'), findsOneWidget);
       final spec = tester.widget<FakeIsland>(find.byType(FakeIsland)).spec;
       expect(spec.slot, Slots.conversationView);
@@ -251,7 +251,7 @@ void main() {
       );
       expect(find.byType(FakeIsland), findsNothing);
       expect(find.text('Memory'), findsOneWidget);
-      await tester.tap(find.text('Open in web version'));
+      await tester.tap(find.text('Open in KH Go Web'));
       expect(openedWeb.single, const DshWebTarget(sessionId: 's1'));
       expect(tester.takeException(), isNull);
     });
@@ -289,7 +289,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Plugin'), findsNothing);
+      expect(find.text('Plugins'), findsNothing);
       expect(find.byType(SessionPluginsTab), findsNothing);
     });
   });

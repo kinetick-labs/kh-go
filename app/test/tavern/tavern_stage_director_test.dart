@@ -29,9 +29,9 @@ TavernDirectorRun _run(String id, {bool success = true, String beat = '', String
           'beat': beat,
           'prefetch': <Object?>[],
           'suggestions': [
-            {'text': 'Ask her about the room upstairs', 'risk': 'She will get suspicious'},
-            {'text': 'Hang the wet coat by the stove', 'risk': ''},
-            {'text': 'Bring up that letter', 'risk': 'Maybe too soon'},
+            {'text': 'Ask upstairs', 'risk': 'She will get suspicious'},
+            {'text': 'Hang coat', 'risk': ''},
+            {'text': 'The letter', 'risk': 'Maybe too soon'},
           ],
           'events': <Object?>[],
         }
@@ -65,7 +65,7 @@ class _Directed extends PreviewTavern {
   Future<TavernDirectorRun> runDirector(String chatId) async {
     runs++;
     await holding?.future;
-    final run = _run('r$runs', beat: '第 $runs 次：雨更大了');
+    final run = _run('r$runs', beat: 'Attempt $runs: the rain got heavier');
     views.add(
       TavernDirectorSnapshot(
         chatId: chatId,
@@ -152,9 +152,9 @@ void main() {
     final chat = await _openDirector(tester, tavern);
     expect(tester.widget<Text>(find.byKey(const ValueKey('tavern-director-beat'))).data, 'Get her to mention the guest upstairs');
     final stage = find.byKey(const ValueKey('tavern-stage'));
-    expect(find.descendant(of: stage, matching: find.text('Ask her about the room upstairs')), findsOneWidget);
+    expect(find.descendant(of: stage, matching: find.text('Ask upstairs')), findsOneWidget);
     expect(find.descendant(of: stage, matching: find.text('She will get suspicious')), findsOneWidget);
-    expect(find.descendant(of: stage, matching: find.text('Bring up that letter')), findsOneWidget);
+    expect(find.descendant(of: stage, matching: find.text('The letter')), findsOneWidget);
 
     // The notes are a spoiler until asked for.
     expect(find.text('She actually knows you, she just does not say so.'), findsNothing);
@@ -166,7 +166,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-director-suggestion-0')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-stage-drawer')), findsNothing);
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Ask her about the room upstairs');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Ask upstairs');
     expect((await tester.runAsync(() => tavern.path(chat)))!.length, before);
   });
 
@@ -184,7 +184,7 @@ void main() {
     final before = (await tester.runAsync(() => tavern.path(chat)))!.length;
     await tester.tap(find.byKey(const ValueKey('tavern-directed-0')));
     await tester.pumpAndSettle();
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Ask her about the room upstairs');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Ask upstairs');
     expect((await tester.runAsync(() => tavern.path(chat)))!.length, before);
 
     // Thought for an earlier moment: gone from the row.
@@ -205,7 +205,7 @@ void main() {
     await tester.pumpAndSettle();
     final path = (await tester.runAsync(() => tavern.path(chat)))!;
     expect(path.length, greaterThan(before));
-    expect(path.firstWhere((m) => m.role == TavernRole.user).text, 'Ask her about the room upstairs');
+    expect(path.firstWhere((m) => m.role == TavernRole.user).text, 'Ask upstairs');
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty); // not left in the box
   });
 
@@ -241,7 +241,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tavern.runs, 1);
     expect(tester.widget<Text>(find.byKey(const ValueKey('tavern-director-beat'))).data, 'Attempt 1: the rain got heavier');
-    expect(find.text('Let the director think'), findsOneWidget);
+    expect(find.text('Ask the director now'), findsOneWidget);
   });
 
   testWidgets('an old result is kept to read, not offered; a failed try says so', (tester) async {
@@ -257,6 +257,6 @@ void main() {
     expect(find.byKey(const ValueKey('tavern-director-stale')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-director-beat')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-director-suggestion-0')), findsNothing);
-    expect(find.text('Last time it did not work: director_queue_full'), findsOneWidget);
+    expect(find.text('The last try did not work: director_queue_full'), findsOneWidget);
   });
 }

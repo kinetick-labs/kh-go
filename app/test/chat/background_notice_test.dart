@@ -26,9 +26,9 @@ void main() {
               reason: 'P12 already hides send-now for nonhuman inbox messages.',
             );
             expect(find.byType(UserBubble), findsNothing);
-            expect(find.text('Background task notification'), findsOneWidget);
+            expect(find.text('Background task notice'), findsOneWidget);
             expect(find.text(backgroundNoticeBody), findsNothing);
-            for (final action in ['Send now', 'Send', 'Interject instead', 'Recall']) {
+            for (final action in ['Send now', 'Send', 'Steer instead', 'Undo']) {
               expect(find.text(action), findsNothing);
             }
             expect(find.bySemanticsLabel(RegExp(r'^I(?:\n|$)')), findsNothing);
@@ -72,14 +72,14 @@ void main() {
     h.running(true);
     await h.settle(tester);
     expect(find.byType(UserBubble), findsOneWidget);
-    expect(find.text('Background task notification'), findsNothing);
+    expect(find.text('Background task notice'), findsNothing);
     expect(h.state.pending.single.resendable, isTrue);
-    for (final action in ['Send now', 'Interject instead', 'Recall']) {
+    for (final action in ['Send now', 'Steer instead', 'Undo']) {
       expect(find.text(action), findsOneWidget);
     }
     await tester.tap(find.text('Send now'));
-    await tester.tap(find.text('Interject instead'));
-    await tester.tap(find.text('Recall'));
+    await tester.tap(find.text('Steer instead'));
+    await tester.tap(find.text('Undo'));
     await h.settle(tester);
     expect(h.sentNow.single.text, backgroundNoticeBody);
     expect(h.withdrawn.single.text, backgroundNoticeBody);
@@ -99,11 +99,11 @@ void main() {
       h.running(true);
       await h.settle(tester);
       expect(find.byType(UserBubble), findsOneWidget);
-      expect(find.text('Background task notification'), findsNothing);
+      expect(find.text('Background task notice'), findsNothing);
       expect(find.text('Background task message'), findsNothing);
       expect(find.text('Send now'), findsNothing);
-      expect(find.text('Interject instead'), findsOneWidget);
-      expect(find.text('Recall'), findsOneWidget);
+      expect(find.text('Steer instead'), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
       expect(await h.chat.steerQueued(h.state.pending.single), isTrue);
       expect(await h.chat.withdrawQueued(h.state.pending.single), isTrue);
       expect(h.client.calls, ['steer:notice-1', 'remove:notice-1']);

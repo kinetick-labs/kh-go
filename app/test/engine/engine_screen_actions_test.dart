@@ -90,15 +90,15 @@ void main() {
   });
 
   Future<void> openReset(WidgetTester tester) async {
-    await tester.scrollUntilVisible(find.text('Reset runtime environment'), 500, scrollable: find.byType(Scrollable).first);
-    await tester.tap(find.text('Reset runtime environment'));
+    await tester.scrollUntilVisible(find.text('Reset runtime'), 500, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Reset runtime'));
     await tester.pumpAndSettle();
   }
 
   testWidgets('reset requires confirmation and keeps ui config and skills by default', (tester) async {
     final runtime = await pump(tester, RuntimePhase.running);
     await openReset(tester);
-    expect(find.text('This will delete conversations, workspaces, plugins, and settings, then reinstall the runtime environment.'), findsOneWidget);
+    expect(find.text('This will delete chats, workspaces, plugins and settings, then reinstall the runtime.'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(runtime.resets, isEmpty);
@@ -118,10 +118,10 @@ void main() {
 
     await tester.tap(find.text('Keep installed plugins and settings'));
     await tester.pump();
-    expect(find.text('This will delete the conversation and workspace, then reinstall the runtime environment.'), findsOneWidget);
-    await tester.tap(find.text('Keep UI configuration and skills'));
+    expect(find.text('This will delete chats and workspaces, then reinstall the runtime.'), findsOneWidget);
+    await tester.tap(find.text('Keep interface settings and skills'));
     await tester.pump();
-    expect(find.text('This will delete conversations, workspaces, UI configuration, and skills, then reinstall the runtime environment.'), findsOneWidget);
+    expect(find.text('This will delete chats, workspaces, interface settings and skills, then reinstall the runtime.'), findsOneWidget);
     // The box itself toggles too.
     await tester.tap(find.byType(Checkbox).last);
     await tester.pump();
@@ -136,14 +136,14 @@ void main() {
   testWidgets('reset options line up with the text and are equal rows', (tester) async {
     await pump(tester, RuntimePhase.running);
     await openReset(tester);
-    final body = tester.getRect(find.textContaining('Will be deleted'));
+    final body = tester.getRect(find.textContaining('This will delete'));
     final rows = [
-      for (final label in ['Keep UI configuration and skills', 'Keep installed plugins and settings'])
+      for (final label in ['Keep interface settings and skills', 'Keep installed plugins and settings'])
         tester.getRect(find.ancestor(of: find.text(label), matching: find.byType(InkWell)).first),
     ];
     final checks = tester.getRect(find.byType(Checkbox).first);
     final labels = [
-      for (final l in ['Keep UI configuration and skills', 'Keep installed plugins and settings']) tester.getRect(find.text(l)),
+      for (final l in ['Keep interface settings and skills', 'Keep installed plugins and settings']) tester.getRect(find.text(l)),
     ];
     // The 18dp box paints centred in the checkbox: its left edge is the text's.
     expect(checks.center.dx - 9, moreOrLessEquals(body.left, epsilon: 0.01));
@@ -160,9 +160,9 @@ void main() {
   });
 
   test('reset summary lists what goes', () {
-    expect(resetDeletes(const ResetKeep()), 'Conversations, workspaces, plugins, settings, UI configuration, and skills');
-    expect(resetDeletes(ResetKeep.suggested), 'Conversations, workspace, plugins, and settings');
-    expect(resetDeletes(const ResetKeep(pluginsAndSettings: true)), 'Conversations, workspaces, UI configuration, and skills');
-    expect(resetDeletes(const ResetKeep(uiAndSkills: true, pluginsAndSettings: true)), 'Conversations and workspaces');
+    expect(resetDeletes(const ResetKeep()), 'chats, workspaces, plugins, settings, interface settings and skills');
+    expect(resetDeletes(ResetKeep.suggested), 'chats, workspaces, plugins and settings');
+    expect(resetDeletes(const ResetKeep(pluginsAndSettings: true)), 'chats, workspaces, interface settings and skills');
+    expect(resetDeletes(const ResetKeep(uiAndSkills: true, pluginsAndSettings: true)), 'chats and workspaces');
   });
 }

@@ -48,7 +48,7 @@ void main() {
       DraftStore.preferenceKey: jsonEncode({
         'pasted': {'t': jpeg, 'at': 5},
         'png': {'t': png, 'at': 4},
-        'both': {'t': '看看这张图 $jpeg', 'at': 3},
+        'both': {'t': 'Look at this image $jpeg', 'at': 3},
         'cafe': {'t': 'café$png', 'at': 2},
         'typed': {'t': 'Ask again tomorrow', 'at': 1},
       }),

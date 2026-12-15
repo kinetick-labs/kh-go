@@ -97,15 +97,15 @@ void main() {
   testWidgets('a recorded turn shows its parts, sources, lorebook hits and what was left out', (tester) async {
     await _open(tester, _Recorded(), const TavernInspectorPage(chatId: 'c', nodeId: 'r1'));
 
-    expect(find.text('About 128 tokens'), findsOneWidget);
-    expect(find.text('Input 131 (cache 96) · output 54'), findsOneWidget);
-    expect(find.text('2 segments sent'), findsOneWidget);
+    expect(find.text('about 128 tokens'), findsOneWidget);
+    expect(find.text('In 131 (cached 96) · out 54'), findsOneWidget);
+    expect(find.text('2 parts sent'), findsOneWidget);
     expect(find.text('Preset · Main Prompt'), findsOneWidget);
-    expect(find.text('Conversation · A-Yao'), findsOneWidget);
-    expect(find.text('World book hit 1 entry'), findsOneWidget);
-    expect(find.textContaining('Keyword ’Rain’'), findsOneWidget);
-    expect(find.text('1 segment not sent'), findsOneWidget);
-    expect(find.text('Off'), findsOneWidget);
+    expect(find.text('Chat · A-Yao'), findsOneWidget);
+    expect(find.text('1 lorebook entry matched'), findsOneWidget);
+    expect(find.textContaining('key “Rain”'), findsOneWidget);
+    expect(find.text('1 part left out'), findsOneWidget);
+    expect(find.text('Turned off'), findsOneWidget);
 
     // Folded, a part shows one line; a tap opens the whole text.
     expect(find.byType(SelectableText), findsNothing);
@@ -123,8 +123,8 @@ void main() {
       const TavernInspectorPage(chatId: 'c', nodeId: 'r1'),
     );
     final cost = find.byKey(const ValueKey('tavern-inspect-cost'));
-    expect(find.descendant(of: cost, matching: find.text('约\u00a0US\$0.0065')), findsOneWidget);
-    expect(find.descendant(of: cost, matching: find.text('At DeepSeek official pricing, peak hours')), findsOneWidget);
+    expect(find.descendant(of: cost, matching: find.text('about\u00a0US\$0.0065')), findsOneWidget);
+    expect(find.descendant(of: cost, matching: find.text("At DeepSeek's list prices, peak hours")), findsOneWidget);
   });
 
   testWidgets('off peak it is half', (tester) async {
@@ -135,16 +135,16 @@ void main() {
       _Recorded(usage: pro, at: DateTime.utc(2026, 11, 11, 12)),
       const TavernInspectorPage(chatId: 'c', nodeId: 'r1'),
     );
-    expect(find.descendant(of: cost, matching: find.text('约\u00a0US\$0.0032')), findsOneWidget);
-    expect(find.descendant(of: cost, matching: find.text('At DeepSeek official pricing, off-peak hours (half price)')), findsOneWidget);
+    expect(find.descendant(of: cost, matching: find.text('about\u00a0US\$0.0032')), findsOneWidget);
+    expect(find.descendant(of: cost, matching: find.text("At DeepSeek's list prices, off-peak (half price)")), findsOneWidget);
   });
 
   testWidgets('long usage numbers sit under the title, which stays on one line', (tester) async {
     const big = TavernUsage(promptTokens: 1234567, cacheHitTokens: 987654, completionTokens: 12345);
     await _open(tester, _Recorded(usage: big), const TavernInspectorPage(chatId: 'c', nodeId: 'r1'));
     final row = find.byKey(const ValueKey('tavern-inspect-usage'));
-    expect(find.descendant(of: row, matching: find.text('Input 1234567 (cache 987654) · output 12345')), findsOneWidget);
-    final title = tester.getSize(find.descendant(of: row, matching: find.text('Usage reported by the model'))).height;
+    expect(find.descendant(of: row, matching: find.text('In 1234567 (cached 987654) · out 12345')), findsOneWidget);
+    final title = tester.getSize(find.descendant(of: row, matching: find.text('Usage the model reported'))).height;
     expect(title, tester.getSize(find.text('Type')).height);
   });
 
@@ -188,7 +188,7 @@ void main() {
     await _open(tester, tavern, TavernChatPage(chatId: chat));
 
     final greeting = (await tavern.path(chat)).last;
-    await tester.longPress(find.textContaining('The stove is still warm'));
+    await tester.longPress(find.textContaining('炉子还热着', findRichText: true));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const ValueKey('tavern-menu-inspect')));
     await tester.pumpAndSettle();

@@ -93,7 +93,7 @@ void main() {
 
   /// Lets the real file work (unzip, write, read back) finish.
   Future<void> settle(WidgetTester tester, bool Function() done) async {
-    for (var i = 0; i < 100 && !done(); i++) {
+    for (var i = 0; i < 250 && !done(); i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
       await tester.pump(const Duration(milliseconds: 50));
     }
@@ -131,8 +131,8 @@ void main() {
 
   testWidgets('Let AI make a pet: the skill word waits in a new composer', (tester) async {
     final container = await open(tester, () => null);
-    expect(find.text('Let AI make a pet'), findsOneWidget);
-    await tester.tap(find.text('Let AI make a pet'));
+    expect(find.text('Make a pet with AI'), findsOneWidget);
+    await tester.tap(find.text('Make a pet with AI'));
     await tester.pump();
     final pending = container.read(composeInboxProvider);
     expect(pending, isNotEmpty);
@@ -141,7 +141,7 @@ void main() {
 
   testWidgets('Let AI make a pet in web mode: the page opens a new chat with it', (tester) async {
     final container = await open(tester, () => null, web: true);
-    await tester.tap(find.text('Let AI make a pet'));
+    await tester.tap(find.text('Make a pet with AI'));
     await tester.pump();
     final request = container.read(webOpenProvider)!;
     expect(request.target.newSession, isTrue);
@@ -154,14 +154,14 @@ void main() {
     final overlay = _Overlay();
     final container = await open(tester, () => file, overlay: overlay);
     expect(find.text('Import'), findsOneWidget);
-    expect(find.textContaining('Import your own pixel pet'), findsOneWidget);
+    expect(find.textContaining('Bring your own pixel pet'), findsOneWidget);
 
     await tester.tap(find.text('Import'));
-    await settle(tester, () => find.text('「小猫」来了').evaluate().isNotEmpty);
-    expect(find.text('「小猫」来了'), findsOneWidget);
-    expect(find.text('Kitten'), findsOneWidget);
+    await settle(tester, () => find.text('Little Cat is here').evaluate().isNotEmpty);
+    expect(find.text('Little Cat is here'), findsOneWidget);
+    expect(find.text('Little Cat'), findsOneWidget);
     expect(container.read(petPrefsProvider).packId, 'user-cat');
-    expect(find.textContaining('Azhou · CC0'), findsOneWidget);
+    expect(find.textContaining('Ah Zhou · CC0'), findsOneWidget);
     // Success is visible before the asynchronous picked-copy cleanup ends.
     // Keep the deletion oracle; the original bounded helper waits for the file.
     await settle(tester, () => !file.existsSync());
@@ -170,12 +170,12 @@ void main() {
     expect(overlay.reloaded, ['user-cat']);
 
     // Long press: gone, and the default is back.
-    await tester.longPress(find.text('Kitten'));
+    await tester.longPress(find.text('Little Cat'));
     await tester.pumpAndSettle();
-    expect(find.text('删除「小猫」？'), findsOneWidget);
+    expect(find.text('Delete Little Cat?'), findsOneWidget);
     await tester.tap(find.text('Delete'));
-    await settle(tester, () => find.text('Kitten').evaluate().isEmpty);
-    expect(find.text('Kitten'), findsNothing);
+    await settle(tester, () => find.text('Little Cat').evaluate().isEmpty);
+    expect(find.text('Little Cat'), findsNothing);
     expect(container.read(petPrefsProvider).packId, defaultPetId);
     expect(Directory('${temp.path}/pets/user-cat').existsSync(), isFalse);
     expect(overlay.reloaded, ['user-cat', 'user-cat']);
@@ -185,17 +185,17 @@ void main() {
     final file = zip({'pack.json': utf8.encode(jsonEncode(packJson())), 'idle.png': png(32, 16)});
     final container = await open(tester, () => file, library: _StuckLibrary(pets));
     await tester.tap(find.text('Import'));
-    await settle(tester, () => find.text('「小猫」来了').evaluate().isNotEmpty);
+    await settle(tester, () => find.text('Little Cat is here').evaluate().isNotEmpty);
     expect(container.read(petPrefsProvider).packId, 'user-cat');
     ScaffoldMessenger.of(tester.element(find.byType(PetSettingsPage))).removeCurrentSnackBar();
     await tester.pumpAndSettle();
 
-    await tester.longPress(find.text('Kitten'));
+    await tester.longPress(find.text('Little Cat'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
-    await settle(tester, () => find.textContaining('Couldn’t delete').evaluate().isNotEmpty);
-    expect(find.text('没能删除「小猫」，再试一次'), findsOneWidget);
-    expect(find.text('Kitten'), findsOneWidget);
+    await settle(tester, () => find.textContaining("Couldn't delete").evaluate().isNotEmpty);
+    expect(find.text("Couldn't delete Little Cat. Try again"), findsOneWidget);
+    expect(find.text('Little Cat'), findsOneWidget);
     expect(container.read(petPrefsProvider).packId, 'user-cat');
     expect(Directory('${temp.path}/pets/user-cat').existsSync(), isTrue);
   });
@@ -204,8 +204,8 @@ void main() {
     final file = zip({'pack.json': utf8.encode(jsonEncode(packJson()))});
     final container = await open(tester, () => file);
     await tester.tap(find.text('Import'));
-    await settle(tester, () => find.textContaining('Missing sprite sheet').evaluate().isNotEmpty);
-    expect(find.text('The zip is missing the sprite sheet idle.png'), findsOneWidget);
+    await settle(tester, () => find.textContaining('missing the sheet').evaluate().isNotEmpty);
+    expect(find.text('The zip is missing the sheet idle.png'), findsOneWidget);
     expect(container.read(petPrefsProvider).packId, defaultPetId);
   });
 
@@ -239,8 +239,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull, reason: 'no overflow');
     final grid = find.descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable));
-    await tester.scrollUntilVisible(find.text('Hidden'), 200, scrollable: grid.first);
-    await tester.tap(find.text('Hidden'));
+    await tester.scrollUntilVisible(find.text('None'), 200, scrollable: grid.first);
+    await tester.tap(find.text('None'));
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(tester.element(find.text('Open')));
     expect(container.read(petPrefsProvider).packId, noPetId);

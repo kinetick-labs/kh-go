@@ -42,8 +42,8 @@ Map<String, dynamic> _body(String text) {
 void main() {
   test('Chinese and English memories keep the controller date and correct local viewpoint', () {
     for (final (english, role, expectedEvent) in [
-      (false, VisitSpeaker.guest, 'I went to visit the neighbor.'),
-      (false, VisitSpeaker.host, 'The neighbor came to visit my home.'),
+      (false, VisitSpeaker.guest, 'I went to a neighbor’s house to visit.'),
+      (false, VisitSpeaker.host, 'A neighbor came to my house to visit.'),
       (true, VisitSpeaker.guest, 'I visited the neighbor at their home.'),
       (true, VisitSpeaker.host, 'The neighbor visited me at my home.'),
     ]) {

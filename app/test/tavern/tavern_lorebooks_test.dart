@@ -91,8 +91,8 @@ void main() {
     await _import(tester);
     final books = await tavern.listLorebooks();
     expect(books.single.name, 'Rain Town');
-    expect(find.text('Imported "Rain Town", 2 items'), findsOneWidget);
-    expect(find.text('2 items'), findsOneWidget);
+    expect(find.text('Imported “Rain Town”, 2 entries'), findsOneWidget);
+    expect(find.text('2 entries'), findsOneWidget);
   });
 
   testWidgets('a lorebook is used in every chat, then not; exported as it is', (tester) async {
@@ -102,17 +102,17 @@ void main() {
     final id = (await tavern.listLorebooks()).single.id;
     final row = find.byKey(ValueKey('tavern-lorebook-$id'));
 
-    await _act(tester, id, 'Applies to all conversations');
+    await _act(tester, id, 'Use in every chat');
     expect(await _global(tavern), [id]);
     expect(find.descendant(of: row, matching: find.text('Global')), findsOneWidget);
 
-    await _act(tester, id, 'No longer applies to all conversations');
+    await _act(tester, id, 'Stop using in every chat');
     expect(await _global(tavern), isEmpty);
     expect(find.descendant(of: row, matching: find.text('Global')), findsNothing);
 
-    await _act(tester, id, 'Export world book');
+    await _act(tester, id, 'Export lorebook');
     expect(shared.single.single.fileName, 'Rain Town.json');
-    expect(utf8.decode(shared.single.single.bytes), contains('Basement is locked'));
+    expect(utf8.decode(shared.single.single.bytes), contains('The basement is locked'));
   });
 
   testWidgets('deleting asks first, and takes it out of every chat too', (tester) async {
@@ -120,10 +120,10 @@ void main() {
     await _open(tester, tavern, picked: [_file('Rain Town.json', _world)]);
     await _import(tester);
     final id = (await tavern.listLorebooks()).single.id;
-    await _act(tester, id, 'Applies to all conversations');
+    await _act(tester, id, 'Use in every chat');
 
-    await _act(tester, id, 'Delete world book');
-    expect(find.text('Delete worldbook "Rain Town"?'), findsOneWidget);
+    await _act(tester, id, 'Delete lorebook');
+    expect(find.text('Delete the lorebook “Rain Town”?'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(await tavern.listLorebooks(), isEmpty);
@@ -135,6 +135,6 @@ void main() {
     await _open(tester, tavern, picked: [_file('Preset.json', '{"temperature": 1}')]);
     await _import(tester);
     expect(await tavern.listLorebooks(), isEmpty);
-    expect(find.textContaining('Import failed'), findsOneWidget);
+    expect(find.textContaining("Couldn't import"), findsOneWidget);
   });
 }

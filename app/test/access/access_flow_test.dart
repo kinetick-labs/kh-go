@@ -68,8 +68,8 @@ void main() {
     testWidgets('nothing picked to begin with; Skip goes on and writes nothing', (tester) async {
       var done = 0;
       await _pump(tester, AccessStepPage(onDone: () => done++), FakeAccessDriver(offPhone));
-      expect(find.text('What would you like KH Go to do for you'), findsOneWidget);
-      for (final name in ['Read and write files on your phone', 'Desktop pet and floating window', 'Phone control', 'Keep running in the background', 'Voice input']) {
+      expect(find.text('What should KH Go help with?'), findsOneWidget);
+      for (final name in ['Read and write phone files', 'Pet over other apps', 'Phone control', 'Keep running in background', 'Voice input']) {
         expect(find.text(name), findsOneWidget);
         expect(tester.getSemantics(find.text(name)), isSemantics(isChecked: false, hasCheckedState: true));
       }
@@ -84,46 +84,46 @@ void main() {
 
     testWidgets('voice says its download before it is picked', (tester) async {
       await _pump(tester, AccessStepPage(onDone: () {}), FakeAccessDriver(offPhone));
-      expect(find.text('Microphone permission needed'), findsOneWidget);
-      expect(find.text('Offline recognition, needs a voice model download of about 241 MB'), findsOneWidget);
-      expect(find.text('You are on mobile data; the download will use it'), findsNothing);
+      expect(find.text('Needs the microphone'), findsOneWidget);
+      expect(find.text('Works offline; downloads a voice model of about 241 MB'), findsOneWidget);
+      expect(find.text("You're on mobile data; the download will use it"), findsNothing);
     });
 
     testWidgets('…and that it would use mobile data, when on it', (tester) async {
       await _pump(tester, AccessStepPage(onDone: () {}), FakeAccessDriver(readingsWith(offPhone, metered: true)));
-      expect(find.text('Offline recognition, needs a voice model download of about 241 MB'), findsOneWidget);
-      expect(find.text('You are on mobile data; the download will use it'), findsOneWidget);
+      expect(find.text('Works offline; downloads a voice model of about 241 MB'), findsOneWidget);
+      expect(find.text("You're on mobile data; the download will use it"), findsOneWidget);
     });
 
     testWidgets('Phone control shows its disclosure first; Not now leaves it unpicked', (tester) async {
       final c = await _pump(tester, AccessStepPage(onDone: () {}), FakeAccessDriver(offPhone));
       await _tapText(tester, 'Phone control');
-      expect(find.text('Before turning on phone control'), findsOneWidget);
+      expect(find.text('Before turning on Phone control'), findsOneWidget);
       await _tapText(tester, 'Not now');
       expect(tester.getSemantics(find.text('Phone control')), isSemantics(isChecked: false, hasCheckedState: true));
       expect(c.read(phoneProvider).disclosureAccepted, isFalse);
 
       await _tapText(tester, 'Phone control');
-      await _tapText(tester, 'Agree and turn on');
+      await _tapText(tester, 'Agree');
       // Then how it confirms (test/access/phone_mode_test.dart).
-      await _tapText(tester, 'Ask me first for key steps');
+      await _tapText(tester, 'Ask me at key steps');
       await _tapText(tester, 'Continue');
       expect(tester.getSemantics(find.text('Phone control')), isSemantics(isChecked: true, hasCheckedState: true));
       expect(c.read(phoneProvider).disclosureAccepted, isTrue);
       // Accepted once: unpicking and picking again doesn't show it again.
       await _tapText(tester, 'Phone control');
       await _tapText(tester, 'Phone control');
-      expect(find.text('Before turning on phone control'), findsNothing);
+      expect(find.text('Before turning on Phone control'), findsNothing);
     });
 
     testWidgets('files says what AI may then do, without an engine restart to mention', (tester) async {
       await _pump(tester, AccessStepPage(onDone: () {}), FakeAccessDriver(offPhone));
-      await _tapText(tester, 'Read and write files on your phone');
-      expect(find.text('Let the AI access files on your phone?'), findsOneWidget);
-      expect(find.text('The AI can read and modify phone files such as photos, downloads and documents.'), findsOneWidget);
+      await _tapText(tester, 'Read and write phone files');
+      expect(find.text('Let AI access phone files?'), findsOneWidget);
+      expect(find.text('AI can read and change your photos, downloads and documents.'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('risk-confirm')));
       await _frames(tester);
-      expect(tester.getSemantics(find.text('Read and write files on your phone')), isSemantics(isChecked: true, hasCheckedState: true));
+      expect(tester.getSemantics(find.text('Read and write phone files')), isSemantics(isChecked: true, hasCheckedState: true));
     });
   });
 
@@ -145,14 +145,14 @@ void main() {
       var done = 0;
       final c = await _pump(tester, AccessStepPage(onDone: () => done++), driver);
       await _tapText(tester, 'Voice input');
-      await _tapText(tester, 'Keep running in the background');
+      await _tapText(tester, 'Keep running in background');
       await _tapPrimary(tester);
 
       // 1 / 5: the microphone's dialog answers when the call returns.
-      expect(find.text('Allow microphone access'), findsOneWidget);
+      expect(find.text('Allow the microphone'), findsOneWidget);
       expect(find.text('1 / 5'), findsOneWidget);
-      expect(find.text('Voice input needs this'), findsOneWidget);
-      expect(_primaryLabel(tester), 'Go turn it on');
+      expect(find.text('For voice input'), findsOneWidget);
+      expect(_primaryLabel(tester), 'Turn on');
       await _tapPrimary(tester);
       expect(driver.opened, ['mic']);
 
@@ -173,15 +173,15 @@ void main() {
       expect(driver.opened.last, 'battery+');
 
       // 4 / 5: vivo's own switch, with where it lives; the person's word for it.
-      expect(find.text('Allow high background battery use'), findsOneWidget);
-      expect(find.text('Location: Battery › Background power management › KH Go'), findsOneWidget);
-      expect(_primaryLabel(tester), 'Go to settings');
+      expect(find.text('Allow high background power usage'), findsOneWidget);
+      expect(find.text('Where: Battery › Background power consumption management › KH Go'), findsOneWidget);
+      expect(_primaryLabel(tester), 'Open settings');
       await _tapPrimary(tester);
       await awayAndBack(tester);
       expect(driver.opened.last, 'vendorBackground');
       expect(find.text('Did you turn it on there?'), findsOneWidget);
-      expect(_primaryLabel(tester), 'All set');
-      expect(find.text('Go again'), findsOneWidget);
+      expect(_primaryLabel(tester), 'It\'s set');
+      expect(find.text('Open again'), findsOneWidget);
       await _tapPrimary(tester);
       expect(c.read(accessVisitedProvider), {AccessItem.vendorBackground});
 
@@ -192,14 +192,14 @@ void main() {
       expect(c.read(accessSetupProvider).skipped, {AccessItem.autostart});
 
       // Where everything ended up, and what voice does next.
-      expect(find.text('1 item still off'), findsOneWidget);
-      expect(find.text('You can turn it on later in Settings › General › System permissions'), findsOneWidget);
+      expect(find.text('1 still off'), findsOneWidget);
+      expect(find.text('Turn on the rest anytime in Settings › General › System permissions'), findsOneWidget);
       for (final (title, state) in [
-        ('Allow microphone access', 'On'),
+        ('Allow the microphone', 'On'),
         ('Allow notifications', 'On'),
         ('Allow background running', 'On'),
-        ('Allow high background battery use', 'Went to settings'),
-        ('Allow auto-start', 'Go to settings'),
+        ('Allow high background power usage', 'Visited'),
+        ('Allow auto-start', 'Set up'),
       ]) {
         expect(
           find.descendant(of: find.ancestor(of: find.text(title), matching: find.byType(InkWell)), matching: find.text(state)),
@@ -207,7 +207,7 @@ void main() {
           reason: title,
         );
       }
-      expect(find.text('The voice model (about 241 MB) starts downloading once the engine is ready; check progress in Settings › General › Voice input'), findsOneWidget);
+      expect(find.text('The voice model (about 241 MB) starts downloading once the engine is ready. Follow it in Settings › General › Voice input.'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('access-summary-done')));
       await _frames(tester);
@@ -236,21 +236,21 @@ void main() {
       await _frames(tester);
 
       expect(find.text('Turn on accessibility'), findsOneWidget);
-      expect(find.text('First allow restricted settings'), findsOneWidget);
-      expect(find.text('In accessibility, tap KH Go Phone Control; when Restricted settings appears, tap OK'), findsOneWidget);
-      expect(find.text('In App info, tap the three dots at the top right and choose Allow restricted settings'), findsOneWidget);
-      expect(find.text('See the illustration'), findsOneWidget);
-      expect(_primaryLabel(tester), 'Go to accessibility');
+      expect(find.text('Allow restricted settings first'), findsOneWidget);
+      expect(find.text('In Accessibility, tap “KH Go Phone Control”; when “Restricted setting” appears, tap OK'), findsOneWidget);
+      expect(find.text('In App info, tap the three dots at the top right and choose “Allow restricted settings”'), findsOneWidget);
+      expect(find.text('See how'), findsOneWidget);
+      expect(_primaryLabel(tester), 'Open accessibility');
 
       await _tapPrimary(tester);
       await awayAndBack(tester);
-      expect(_primaryLabel(tester), 'Go to app info');
+      expect(_primaryLabel(tester), 'Open app info');
 
       await _tapPrimary(tester);
       await awayAndBack(tester);
       expect(driver.opened, ['accessibility', 'appInfo']);
-      expect(_primaryLabel(tester), 'Go to accessibility');
-      expect(find.text('First allow restricted settings'), findsOneWidget);
+      expect(_primaryLabel(tester), 'Open accessibility');
+      expect(find.text('Allow restricted settings first'), findsOneWidget);
 
       await _tapPrimary(tester);
       await awayAndBack(tester);
@@ -267,12 +267,12 @@ void main() {
       await c.read(accessSetupProvider.notifier).choose({AccessFeature.phone});
       await _frames(tester);
 
-      expect(find.text('First allow restricted settings'), findsNothing);
-      expect(_primaryLabel(tester), 'Go turn it on');
+      expect(find.text('Allow restricted settings first'), findsNothing);
+      expect(_primaryLabel(tester), 'Turn on');
       await _tapPrimary(tester);
       await awayAndBack(tester);
-      expect(find.text('First allow restricted settings'), findsOneWidget);
-      expect(_primaryLabel(tester), 'Go to app info');
+      expect(find.text('Allow restricted settings first'), findsOneWidget);
+      expect(_primaryLabel(tester), 'Open app info');
     });
 
     testWidgets('Xiaomi keeps the option under Advanced settings', (tester) async {
@@ -289,8 +289,8 @@ void main() {
       await c.read(phoneProvider.notifier).acceptDisclosure();
       await c.read(accessSetupProvider.notifier).choose({AccessFeature.phone});
       await _frames(tester);
-      expect(find.text('In App info › Advanced settings, turn on Allow restricted settings'), findsOneWidget);
-      expect(_primaryLabel(tester), 'Go to app info');
+      expect(find.text('In App info, open “Advanced settings” and turn on “Allow restricted settings”'), findsOneWidget);
+      expect(_primaryLabel(tester), 'Open app info');
     });
 
     testWidgets('killed in system settings: back on the same walk, past what was done and skipped', (tester) async {
@@ -318,7 +318,7 @@ void main() {
   group('Continue on the summary', () {
     /// Picks Read and write files on the phone (through its risk notice) and starts the walk.
     Future<void> pickFiles(WidgetTester tester) async {
-      await _tapText(tester, 'Read and write files on your phone');
+      await _tapText(tester, 'Read and write phone files');
       await tester.tap(find.byKey(const ValueKey('risk-confirm')));
       await _frames(tester);
       await _tapPrimary(tester);
@@ -346,7 +346,7 @@ void main() {
       await pickFiles(tester);
       expect(find.text('Allow file access'), findsOneWidget);
       await _tapText(tester, 'Skip');
-      expect(find.text('1 item still off'), findsOneWidget);
+      expect(find.text('1 still off'), findsOneWidget);
 
       // Its row: the same step, allowed this time, back on the summary.
       await _tapText(tester, 'Allow file access');
@@ -414,10 +414,10 @@ void main() {
         expect(section, findsOneWidget, reason: feature.name);
       }
       for (final (feature, title) in [
-        (AccessFeature.files, 'Read and write files on your phone'),
-        (AccessFeature.pet, 'Desktop pet and floating window'),
+        (AccessFeature.files, 'Read and write phone files'),
+        (AccessFeature.pet, 'Pet over other apps'),
         (AccessFeature.phone, 'Phone control'),
-        (AccessFeature.background, 'Keep running in the background'),
+        (AccessFeature.background, 'Keep running in background'),
         (AccessFeature.voice, 'Voice input'),
       ]) {
         await tester.scrollUntilVisible(find.byKey(ValueKey('access-section-${feature.name}')), -120, scrollable: list);
@@ -442,16 +442,16 @@ void main() {
       await tester.scrollUntilVisible(find.byKey(const ValueKey('access-item-autostart')), -120, scrollable: list);
       expect(find.byKey(const ValueKey('access-item-autostart')), findsOneWidget);
       expect(
-        find.descendant(of: find.byKey(const ValueKey('access-item-autostart')), matching: find.text('Went to settings')),
+        find.descendant(of: find.byKey(const ValueKey('access-item-autostart')), matching: find.text('Visited')),
         findsOneWidget,
       );
       expect(
-        find.descendant(of: find.byKey(const ValueKey('access-item-popup')), matching: find.text('Go to settings')),
+        find.descendant(of: find.byKey(const ValueKey('access-item-popup')), matching: find.text('Set up')),
         findsOneWidget,
       );
 
       await tester.scrollUntilVisible(find.byKey(const ValueKey('access-item-mic')), 120, scrollable: list);
-      await _tapText(tester, 'Allow microphone access');
+      await _tapText(tester, 'Allow the microphone');
       expect(find.byType(AccessWalk), findsOneWidget);
       await _tapPrimary(tester);
       await _frames(tester);
@@ -466,7 +466,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('access-item-autostart')));
       await _frames(tester);
       expect(find.byType(AccessWalk), findsOneWidget);
-      expect(_primaryLabel(tester), 'Go to settings');
+      expect(_primaryLabel(tester), 'Open settings');
     });
   });
 }

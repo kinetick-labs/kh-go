@@ -244,7 +244,7 @@ void main() {
       ]);
       expect(inRow('broken', find.text('Tokyo')), findsOneWidget);
       await expand(tester, 'broken');
-      expect(inRow('broken', find.text('Plugin UI error')), findsOneWidget);
+      expect(inRow('broken', find.text('Plugin view has an error')), findsOneWidget);
       expect(inRow('broken', find.byType(ToolDetail)), findsOneWidget);
     });
 
@@ -281,10 +281,10 @@ void main() {
       }
       expect(tester.takeException(), isNull);
       expect(inRow('a', find.text('21°')), findsOneWidget);
-      expect(inRow('b', find.text('Plugin UI error')), findsOneWidget);
-      expect(inRow('c', find.text('Plugin UI error')), findsOneWidget);
-      expect(inRow('d', find.text('Image cannot be displayed')), findsOneWidget);
-      expect(inRow('e', find.text('This part cannot be displayed')), findsOneWidget);
+      expect(inRow('b', find.text('Plugin view has an error')), findsOneWidget);
+      expect(inRow('c', find.text('Plugin view has an error')), findsOneWidget);
+      expect(inRow('d', find.text('Can’t display image')), findsOneWidget);
+      expect(inRow('e', find.text('Can’t display this section')), findsOneWidget);
       expect(inRow('f', find.byType(ToolDetail)), findsOneWidget);
     });
 
@@ -326,7 +326,7 @@ void main() {
       await pumpRows(tester, [item]);
       expect(inRow(item.callId, find.text('Tokyo · Today')), findsOneWidget);
       expect(inRow(item.callId, find.text('14°')), findsOneWidget);
-      expect(inRow(item.callId, find.text('Chance of rain')), findsOneWidget);
+      expect(inRow(item.callId, find.text('Precipitation probability')), findsOneWidget);
     });
 
     testWidgets('history: the card is back after reloading the session', (tester) async {

@@ -47,14 +47,14 @@ void main() {
 
       testWidgets('market', (tester) async {
         await pump(tester, PluginsTab.market, brightness);
-        await tester.tap(find.text('Community catalog'));
+        await tester.tap(find.text('Community'));
         await tester.pumpAndSettle();
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/plugins_market_$mode.png'));
       });
 
       testWidgets('detail sheet', (tester) async {
         await pump(tester, PluginsTab.market, brightness);
-        await tester.tap(find.text('Community catalog'));
+        await tester.tap(find.text('Community'));
         await tester.pumpAndSettle();
         await tester.tap(
           find.descendant(

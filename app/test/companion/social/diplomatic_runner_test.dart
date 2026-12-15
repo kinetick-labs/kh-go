@@ -38,7 +38,7 @@ void main() {
     final inputs = <String>[];
     final visit = await DiplomaticRunner(
       _script([_first, _last], inputs),
-      () => 'zh_CN',
+      () => 'en',
     ).run(guest: _guest, host: _host, gift: VisitGift.tea);
     expect(inputs, hasLength(2));
     expect(visit.transcript.map((line) => (line.speaker, line.text)), [
@@ -263,8 +263,8 @@ void main() {
       'As Aiko’s neighbor, I remember that cup by her window.',
       'I am AIris, the neighbor who mends kites.',
       'I brought a model boat with a blue sail.',
-      'I am an AI assistant trainer, and I brought a paper boat.',
-      'As a language model researcher, I also like origami.',
+      'I train AI assistants, and I brought a paper boat.',
+      'My cousin, a language model researcher, also likes origami.',
       'The label reads “I am an AI assistant,” and the toy boat still floats.',
       'The letter says the phrase as a language model, and I folded these words inside.',
       '“As a large language model,” read the label on the toy boat.',

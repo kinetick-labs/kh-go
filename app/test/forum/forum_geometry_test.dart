@@ -73,7 +73,7 @@ void main() {
 
   testWidgets('reply pill: 12 from both edges and above the gesture bar', (tester) async {
     await pump(tester, const ForumTopicPage(topicId: 101));
-    final pill = tester.getRect(find.ancestor(of: find.text('Write a reply...'), matching: find.byType(GlassSurface)).first);
+    final pill = tester.getRect(find.ancestor(of: find.text('Write a reply…'), matching: find.byType(GlassSurface)).first);
     expect(pill.left, closeTo(12, 0.01));
     expect(_width - pill.right, closeTo(12, 0.01));
     expect(_height - pill.bottom, closeTo(_bottomInset + 12, 0.01));
@@ -104,7 +104,7 @@ void main() {
   testWidgets('signed out: the account key alone takes the same seat', (tester) async {
     await pump(tester, const ForumHomePage(), signedIn: false);
     final back = tester.getRect(find.byType(GlassIconButton).first);
-    final account = tester.getRect(find.byTooltip('Log in to forum'));
+    final account = tester.getRect(find.byTooltip('Sign in to Forum'));
     expect(account.size, const Size(44, 44));
     expect(_width - account.right, closeTo(back.left, 0.01));
   });

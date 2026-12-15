@@ -114,7 +114,7 @@ void main() {
       await tester.pump();
       final alarm = sent('scheduleTimer').single;
       expect(alarm['atMs'], now.add(const Duration(seconds: 90)).millisecondsSinceEpoch);
-      expect((alarm['title'], alarm['text'], alarm['sessionId']), ('Brew tea', '1 minute 30 seconds is up', 's1'));
+      expect((alarm['title'], alarm['text'], alarm['sessionId']), ('Brew tea', '1 minute 30 seconds done', 's1'));
       expect(HostRef.decode(alarm['host'] as String?), HostRef.local);
 
       now = now.add(const Duration(seconds: 30));
@@ -138,7 +138,7 @@ void main() {
     });
   });
 
-  testWidgets('the card on screen says 时间到 itself, once; the alarm is the card title\'s', (tester) async {
+  testWidgets("the card on screen says Time's up itself, once; the alarm is the card title's", (tester) async {
     var now = DateTime(2026, 12, 11, 20);
     await withClock(Clock(() => now), () async {
       usePhoneView(tester);
@@ -155,7 +155,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Start'));
       await tester.pump();
-      expect((sent('scheduleTimer').single['title'], sent('scheduleTimer').single['text']), ('Pomodoro', '5 seconds is up'));
+      expect((sent('scheduleTimer').single['title'], sent('scheduleTimer').single['text']), ('Pomodoro', '5 seconds done'));
 
       now = now.add(const Duration(milliseconds: 3500));
       await tester.pump(const Duration(milliseconds: 60));
@@ -164,14 +164,14 @@ void main() {
       now = now.add(const Duration(seconds: 2));
       await tester.pump(const Duration(milliseconds: 60));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Time’s up'), findsOneWidget);
+      expect(find.text("Time's up"), findsOneWidget);
       expect(haptics.where((h) => h == 'success'), hasLength(1));
       expect(sent('scheduleTimer'), hasLength(1));
       expect(sent('cancelTimer'), hasLength(1));
     });
   });
 
-  testWidgets('leaving the app just before the end hands 时间到 back to the alarm', (tester) async {
+  testWidgets("leaving the app just before the end hands Time's up back to the alarm", (tester) async {
     var now = DateTime(2026, 12, 11, 20);
     await withClock(Clock(() => now), () async {
       usePhoneView(tester);
@@ -189,7 +189,7 @@ void main() {
       final again = sent('scheduleTimer');
       expect(again, hasLength(2));
       expect(again.last['atMs'], again.first['atMs']);
-      expect(again.last['title'], 'Time’s up');
+      expect(again.last['title'], "Time's up");
     });
   });
 
@@ -204,7 +204,7 @@ void main() {
       now = now.add(const Duration(minutes: 3));
       await tester.pump(const Duration(milliseconds: 16));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Time’s up'), findsOneWidget);
+      expect(find.text("Time's up"), findsOneWidget);
       expect(sent('cancelTimer'), isEmpty);
       expect(haptics.where((h) => h == 'success'), isEmpty);
     });
@@ -249,7 +249,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Start'));
     await settle(tester);
-    expect(find.text('Notifications are off; you won’t be alerted when the timer ends while the app is in the background'), findsOneWidget);
+    expect(find.text("Notifications are off, so a timer can't tell you it's done while KH Go is in the background"), findsOneWidget);
     await tester.tap(find.text('Turn on'));
     await settle(tester);
     expect(calls.where((c) => c.method == 'openSettings'), hasLength(1));
@@ -326,7 +326,7 @@ void main() {
       // Offscreen countdown uses a single one-shot completion timer (1 s remaining at scroll-off).
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Time’s up', skipOffstage: false), findsOneWidget);
+      expect(find.text("Time's up", skipOffstage: false), findsOneWidget);
       expect(haptics.where((h) => h == 'success'), isEmpty);
     });
   });
@@ -584,7 +584,7 @@ void main() {
       );
       scroll.jumpTo(scroll.position.maxScrollExtent);
       await tester.pump();
-      await tester.tap(find.text('开始'));
+      await tester.tap(find.text('Start'));
       // Let button press / label switch finish; the running timer itself uses no Ticker.
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
@@ -607,7 +607,7 @@ void main() {
     });
   });
 
-  testWidgets('covering the timer with a pushed route during takeOver hands 时间到 back to the alarm', (tester) async {
+  testWidgets("covering the timer with a pushed route during takeOver hands Time's up back to the alarm", (tester) async {
     var now = DateTime(2026, 12, 11, 20);
     await withClock(Clock(() => now), () async {
       usePhoneView(tester);
@@ -630,7 +630,7 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.tap(find.text('开始'));
+      await tester.tap(find.text('Start'));
       await tester.pump();
       expect(sent('scheduleTimer'), hasLength(1));
 
@@ -655,10 +655,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(haptics.where((h) => h == 'success'), isEmpty);
 
-      // Pop back: card already shows 时间到.
+      // Pop back: card already shows Time's up.
       Navigator.of(rootContext).pop();
       await tester.pumpAndSettle();
-      expect(find.text('时间到'), findsOneWidget);
+      expect(find.text("Time's up"), findsOneWidget);
     });
   });
 }

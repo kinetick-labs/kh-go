@@ -68,7 +68,7 @@ void main() {
       expect(prompt.sourceKind, 'tool-jobs');
       expect(prompt.sourceForm, form is String ? form : null);
       expect(find.text('Background task message'), findsOneWidget);
-      expect(find.text('Background task notification'), findsNothing);
+      expect(find.text('Background task notice'), findsNothing);
       expect(find.byType(UserBubble), findsNothing);
       expect(await h.chat.sendNow(prompt), isEmpty);
       expect(await h.chat.steerQueued(prompt), isFalse);
@@ -127,7 +127,7 @@ void main() {
     await h.settle(tester);
     expect(find.byType(DshUiReplyChip), findsNothing);
     expect(find.byType(BackgroundTaskNotice), findsOneWidget);
-    await tester.tap(find.text('Background task notification'));
+    await tester.tap(find.text('Background task notice'));
     await h.settle(tester);
     expect(tester.widget<SelectableText>(find.byType(SelectableText)).data, body);
     expect(find.byType(DshUiReplyChip), findsNothing);
@@ -141,7 +141,7 @@ void main() {
       await h.mount(tester);
       h.snapshot([pendingMessage(text: 'old technical details')]);
       await h.settle(tester);
-      await tester.tap(find.text('Background task notification'));
+      await tester.tap(find.text('Background task notice'));
       await h.settle(tester);
       expect(find.text('old technical details'), findsOneWidget);
       final replacement = pendingMessage(text: 'new technical details');
@@ -159,7 +159,7 @@ void main() {
         reason: 'Check the first replacement frame, not a settled animation.',
       );
       expect(find.text('old technical details'), findsNothing);
-      await tester.tap(find.text('Background task notification'));
+      await tester.tap(find.text('Background task notice'));
       await h.settle(tester);
       expect(find.text('new technical details'), findsOneWidget);
       expect(h.client.calls, isEmpty);
@@ -172,7 +172,7 @@ void main() {
     await h.mount(tester);
     h.snapshot([pendingMessage()]);
     await h.settle(tester);
-    await tester.tap(find.text('Background task notification'));
+    await tester.tap(find.text('Background task notice'));
     await h.settle(tester);
     h.splice(const [], removed: 1);
     h.log('user/message', pendingMessage());
@@ -197,7 +197,7 @@ void main() {
     await h.mount(tester);
     h.snapshot([pendingMessage(text: 'old host details')]);
     await h.settle(tester);
-    await tester.tap(find.text('Background task notification'));
+    await tester.tap(find.text('Background task notice'));
     await h.settle(tester);
     expect(find.text('old host details'), findsOneWidget);
     h.container.updateOverrides([
@@ -287,14 +287,14 @@ void main() {
       await tester.pumpWidget(testApp(const ChatScreen(), overrides: h.overrides));
       await pumpFrames(tester);
       expect(find.byType(BackgroundTaskNotice), findsOneWidget);
-      expect(find.text('Withdraw'), findsNothing);
-      expect(find.text('Change to interjection'), findsNothing);
+      expect(find.text('Undo'), findsNothing);
+      expect(find.text('Steer instead'), findsNothing);
       expect(find.text('Send now'), findsNothing);
       if (draft.isNotEmpty) {
         await tester.enterText(find.byType(TextField), draft);
         await pumpFrames(tester, 2);
       }
-      await tester.tap(find.text('Background task notification'));
+      await tester.tap(find.text('Background task notice'));
       await pumpFrames(tester);
       final controller = h.controllers['s']!;
       controller.emit(initial.copyWith(pending: const []));
@@ -305,7 +305,7 @@ void main() {
       expect(controller.sentNow, isEmpty);
       expect(controller.steered, isEmpty);
       expect(controller.sent, isEmpty);
-      expect(find.text('Withdrawn; you can edit and send again'), findsNothing);
+      expect(find.text('Undone. Edit and send again.'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

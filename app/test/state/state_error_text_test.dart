@@ -31,10 +31,10 @@ void main() {
   }
   test('offline copy is consistent', () {
     const error = DshTransportException('private timeout');
-    expect(describeProviderError(error), 'Failed to connect to engine');
-    expect(describeSettingsError(error), 'Failed to connect to engine');
-    expect(describePluginError(error).message, 'Failed to connect to engine');
-    expect(sessionExportErrorText(error), 'Failed to connect to engine');
-    expect(artifactErrorText(error), 'Failed to connect to engine');
+    expect(describeProviderError(error), 'Can’t reach the engine');
+    expect(describeSettingsError(error), 'Can’t reach the engine');
+    expect(describePluginError(error).message, 'Can’t reach the engine');
+    expect(sessionExportErrorText(error), 'Can’t reach the engine');
+    expect(artifactErrorText(error), 'Can’t reach the engine');
   });
 }

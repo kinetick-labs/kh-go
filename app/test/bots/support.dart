@@ -148,7 +148,7 @@ Map<String, Object?> sampleTeam({bool working = true, Map<String, Object?> quest
       {
         'id': 'm1',
         'name': 'Chief',
-        'role': 'Chief',
+        'role': 'Manager',
         'color': 'deepseek',
         'sessionId': 'm1c',
         'parts': ['m1'],
@@ -159,7 +159,7 @@ Map<String, Object?> sampleTeam({bool working = true, Map<String, Object?> quest
       {
         'id': 'b2',
         'name': 'Writer',
-        'role': 'Writer',
+        'role': 'Copywriter',
         'color': 'violet',
         'sessionId': 'b2',
         'model': 'deepseek/deepseek-v4-flash',
@@ -168,7 +168,7 @@ Map<String, Object?> sampleTeam({bool working = true, Map<String, Object?> quest
       {
         'id': 'b3',
         'name': 'Coder',
-        'role': 'Coder',
+        'role': 'Programmer',
         'avatar': {'imageRef': 'abc123'},
         'sessionId': 'b3',
         'model': 'deepseek/deepseek-v4-pro',
@@ -183,7 +183,7 @@ Map<String, Object?> sampleTeam({bool working = true, Map<String, Object?> quest
         'admin': 'm1',
         'mode': 'admin',
         'notice': 'Submit the first draft before Friday',
-        'preview': 'Writer: First draft is ready, placed in docs/launch.md',
+        'preview': 'Writer:First draft is ready, placed in docs/launch.md',
         'parts': ['g1', 'g2', 'g3'],
         'createdAt': now - 1800000,
       },
@@ -228,7 +228,7 @@ List<Object?> sampleChat() {
     {'kind': 'user', 'text': 'Check the launch event preparation progress for me', 'time': base},
     {
       'kind': 'bot',
-      'text': '好的。我刚问过 Writer，初稿已经写好了，放在 `docs/launch.md`。\n\n还差两件事：\n\n1. 海报的文案\n2. 现场演示的脚本',
+      'text': 'Okay. I just asked Writer, and the first draft is ready, placed in `docs/launch.md`.\n\nTwo things still missing:\n\n1. The poster copy\n2. The live demo script',
       'time': base + 60000,
     },
     {'kind': 'event', 'role': 'reply', 'botId': 'b2', 'name': 'Writer', 'time': base + 90000},

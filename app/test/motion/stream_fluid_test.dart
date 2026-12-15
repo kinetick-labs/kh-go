@@ -252,7 +252,7 @@ void main() {
 
     testWidgets('keeps its height and rises in small steps, never a line at once', (tester) async {
       usePhoneView(tester);
-      var text = 'Start thinking about this question, then keep thinking a bit more.' * 20;
+      var text = 'Think about this now.' * 20;
       await tester.pumpWidget(window(text));
       final height = tester.getSize(find.byType(ThinkingTicker)).height;
       await tester.pump();
@@ -262,7 +262,7 @@ void main() {
       var rises = 0;
       for (var i = 0; i < 400; i++) {
         if (i % 6 == 0) {
-          text += 'Keep thinking a bit more, continue thinking further.';
+          text += 'Think more now.';
           await tester.pumpWidget(window(text));
         }
         await tester.pump(const Duration(milliseconds: 16));

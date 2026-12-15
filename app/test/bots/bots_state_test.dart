@@ -137,8 +137,8 @@ void main() {
       expect(inbox.unreadOf('b2'), 1);
       expect(inbox.latest['r1']!.text, 'Draft is ready');
       expect(notify.shown.map((p) => (p.title, p.text, p.attention, p.kind, p.sessionId)), [
-        ('Launch event', 'Writer: the first draft is ready', false, dsBotTapRoom, 'r1'),
-        ('Writer', 'Writer asks you: Publish?', true, dsBotTapBot, 'b2'),
+        ('Launch event', 'Writer: Draft is ready', false, dsBotTapRoom, 'r1'),
+        ('Writer', 'Writer asks: Publish?', true, dsBotTapBot, 'b2'),
       ]);
       expect(notify.shown.first.group, dsBotNotifyGroup(HostRef.local, 'r1'));
     });
@@ -171,7 +171,7 @@ void main() {
       transport.emit('notice', notice(1));
       transport.emit('notice', notice(2, kind: 'approval', text: 'bash'));
       await settle();
-      expect(notify.shown.map((p) => p.text), ['Writer is waiting for your approval: bash']);
+      expect(notify.shown.map((p) => p.text), ['Writer needs approval: bash']);
     });
 
     test('after a reconnect, notices since the last one read are caught up', () async {
@@ -274,24 +274,24 @@ void main() {
 
       expect(await chat.send('  Write an opening line '), isTrue);
       expect(transport.calls.last.$1, 'send');
-      expect(transport.calls.last.$2, {'sessionId': 'b2', 'text': 'Write an opening'});
-      expect(container.read(botChatProvider('b2')).pending.single.text, 'Write an opening');
+      expect(transport.calls.last.$2, {'sessionId': 'b2', 'text': 'Write an opening line'});
+      expect(container.read(botChatProvider('b2')).pending.single.text, 'Write an opening line');
 
       final time = DateTime.now().millisecondsSinceEpoch;
       transport.emit('message', {
         'botId': 'b2',
         'sessionId': 'b2-c',
-        'item': {'kind': 'user', 'text': 'Write an opening', 'time': time},
+        'item': {'kind': 'user', 'text': 'Write an opening line', 'time': time},
       });
       transport.emit('stream', {'botId': 'b2', 'sessionId': 'b2-c', 'attemptId': 'a1', 'phase': 'start'});
-      transport.emit('stream', {'botId': 'b2', 'sessionId': 'b2-c', 'attemptId': 'a1', 'text': 'Everyone'});
-      transport.emit('stream', {'botId': 'b2', 'sessionId': 'b2-c', 'attemptId': 'a1', 'text': 'good'});
+      transport.emit('stream', {'botId': 'b2', 'sessionId': 'b2-c', 'attemptId': 'a1', 'text': 'Hello '});
+      transport.emit('stream', {'botId': 'b2', 'sessionId': 'b2-c', 'attemptId': 'a1', 'text': 'everyone'});
       // Another Bot's reply does not leak in.
       transport.emit('stream', {'botId': 'm1', 'sessionId': 'm1c', 'attemptId': 'a9', 'phase': 'start'});
       await settle();
       var state = container.read(botChatProvider('b2'));
       expect(state.pending, isEmpty);
-      expect(state.items.single.text, 'Write an opening');
+      expect(state.items.single.text, 'Write an opening line');
       expect(state.streaming, 'Hello everyone');
 
       transport.emit('message', {
@@ -307,7 +307,7 @@ void main() {
       });
       await settle();
       state = container.read(botChatProvider('b2'));
-      expect(state.items.map((i) => i.text), ['Write an opening', 'Hello everyone']);
+      expect(state.items.map((i) => i.text), ['Write an opening line', 'Hello everyone']);
       expect(state.streaming, isNull);
     });
 
@@ -404,7 +404,7 @@ void main() {
         selection: TextSelection.collapsed(offset: caret ?? text.length),
       );
       expect(activeBotMention(at('@')), (start: 0, query: ''));
-      expect(activeBotMention(at('Hello @Wri')), (start: 3, query: 'Wri'));
+      expect(activeBotMention(at('Hello @Wri')), (start: 6, query: 'Wri'));
       expect(activeBotMention(at('mail a@b')), isNull);
       expect(activeBotMention(at('@Writer hello')), isNull);
       expect(activeBotMention(at('@Writer hello', 4)), (start: 0, query: 'Wri'));
@@ -424,12 +424,12 @@ void main() {
         admin: 'm1',
       );
       addTearDown(mentions.dispose);
-      input.selection = const TextSelection.collapsed(offset: 4);
+      input.selection = const TextSelection.collapsed(offset: 9);
       expect(mentions.isOpen, isTrue);
       expect(mentions.options.map((o) => o.label), ['Writer']);
       input
         ..text = 'Please @'
-        ..selection = const TextSelection.collapsed(offset: 3);
+        ..selection = const TextSelection.collapsed(offset: 8);
       expect(mentions.options.map((o) => o.label), ['Chief', 'Writer', mentionEveryone]);
       mentions.pick(mentions.options[1]);
       expect(input.text, 'Please @Writer ');
@@ -438,22 +438,22 @@ void main() {
     });
 
     test('words for work, times, previews and posts', () {
-      expect(workPhrase(const DsBotWork(tool: 'bash')), 'Running command');
+      expect(workPhrase(const DsBotWork(tool: 'bash')), 'Running commands');
       expect(workPhrase(null, activity: 'thinking'), 'Thinking');
       expect(workPhrase(null), isNull);
       expect(workPhrase(const DsBotWork(switching: true)), 'Organizing notes');
       final now = DateTime(2026, 10, 24, 15);
-      expect(shortTime(now.subtract(const Duration(seconds: 20)), now: now), 'Just Now');
+      expect(shortTime(now.subtract(const Duration(seconds: 20)), now: now), 'Just now');
       expect(shortTime(DateTime(2026, 10, 24, 9, 5), now: now), '09:05');
       expect(shortTime(DateTime(2026, 10, 23, 9, 5), now: now), 'Yesterday');
-      expect(shortTime(DateTime(2026, 3, 2), now: now), 'March 2');
+      expect(shortTime(DateTime(2026, 3, 2), now: now), 'Mar 2');
       expect(compactCount(980), '980');
-      expect(compactCount(12345), '12K');
+      expect(compactCount(12345), '12.3K');
       final team = DsBotTeam(
         revision: 1,
         bots: const [DsBot(id: 'b2', name: 'Writer')],
         rooms: const [
-          DsBotRoom(id: 'r1', name: 'R', members: ['b2'], preview: 'Writer: OK'),
+          DsBotRoom(id: 'r1', name: 'R', members: ['b2'], preview: 'Writer:OK'),
           DsBotRoom(id: 'r2', name: 'R2', members: ['b2'], preview: 'Hello everyone'),
         ],
       );
@@ -463,7 +463,7 @@ void main() {
         HostRef.local,
         const DsBotNotice(seq: 1, kind: 'done', botId: 'b2', name: 'Writer', roomId: 'r1', title: 'Launch event'),
       );
-      expect((post.title, post.text, post.publicText), ('Launch event', 'Writer has finished the work', 'Bot has a new message'));
+      expect((post.title, post.text, post.publicText), ('Launch event', 'Writer finished working', 'New bot message'));
     });
   });
 }

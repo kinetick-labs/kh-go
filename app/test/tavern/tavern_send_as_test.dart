@@ -82,7 +82,7 @@ void main() {
     expect(path.last.text, '(I sat down and said nothing.)');
     expect(tavern.replies, 0);
     expect(find.textContaining('I sat down and said nothing', findRichText: true), findsOneWidget);
-    expect(find.text('Replying...'), findsNothing);
+    expect(find.text('Replying…'), findsNothing);
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
   });
 
@@ -119,6 +119,6 @@ void main() {
     await _open(tester, _Counted(broken: true));
     await _sendAs(tester, '(I sat down.)', 'tavern-send-only');
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '(I sat down.)');
-    expect(find.text('Failed to send'), findsOneWidget);
+    expect(find.text("Couldn't send"), findsOneWidget);
   });
 }

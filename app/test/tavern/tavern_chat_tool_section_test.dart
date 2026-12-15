@@ -104,20 +104,20 @@ void main() {
   testWidgets('Dice roll and memories each follow the settings, or are on or off for this chat', (tester) async {
     final engine = _Policy();
     await _section(tester, DeferredTavern(Future.value(engine)));
-    expect(_now(tester), 'This chat actual: dice on, memories off');
+    expect(_now(tester), 'In this chat: dice On, memories Off');
 
     await _pick(tester, 'tavern-chat-tool-roll', 'Off');
     _wrote(engine.writes.last, {
       'roll': {'enabled': false},
     });
-    expect(_now(tester), 'This chat actual: dice off, memories off');
+    expect(_now(tester), 'In this chat: dice Off, memories Off');
     expect(engine.global, isEmpty);
 
-    await _pick(tester, 'tavern-chat-tool-roll', 'Follow settings');
+    await _pick(tester, 'tavern-chat-tool-roll', 'As set');
     _wrote(engine.writes.last, {
       'roll': {'enabled': null},
     });
-    expect(_now(tester), 'This chat actual: dice on, memories off');
+    expect(_now(tester), 'In this chat: dice On, memories Off');
   });
 
   testWidgets('what the settings turned off stays off, and it says so', (tester) async {
@@ -133,8 +133,8 @@ void main() {
     _wrote(engine.writes.single, {
       'roll': {'enabled': true},
     });
-    expect(find.text('If it is off in tavern settings, turning it on here does not count'), findsOneWidget);
-    expect(_now(tester), 'This chat actual: dice off, memories off');
+    expect(find.text('What tavern settings turned off stays off, even if on here'), findsOneWidget);
+    expect(_now(tester), 'In this chat: dice Off, memories Off');
   });
 
   testWidgets('Memory mode shows while memories are on here, and is chosen for this chat', (tester) async {
@@ -144,20 +144,20 @@ void main() {
       },
     );
     await _section(tester, DeferredTavern(Future.value(engine)));
-    expect(_now(tester), 'This chat actual: dice on, memories ask me first');
+    expect(_now(tester), 'In this chat: dice On, memories Ask me first');
 
-    await _pick(tester, 'tavern-chat-tool-mode', 'Auto');
+    await _pick(tester, 'tavern-chat-tool-mode', 'Automatically');
     _wrote(engine.writes.single, {
       'remember': {'mode': 'auto'},
     });
-    expect(_now(tester), 'This chat actual: dice on, memories auto');
+    expect(_now(tester), 'In this chat: dice On, memories Automatically');
 
     // Off here: the way this chat chose stays in sight, to be put back.
     await _pick(tester, 'tavern-chat-tool-remember', 'Off');
-    expect(_now(tester), 'This chat actual: dice on, memories off');
+    expect(_now(tester), 'In this chat: dice On, memories Off');
     expect(find.byKey(const ValueKey('tavern-chat-tool-mode')), findsOneWidget);
 
-    await _pick(tester, 'tavern-chat-tool-mode', 'Follow settings');
+    await _pick(tester, 'tavern-chat-tool-mode', 'As set');
     _wrote(engine.writes.last, {
       'remember': {'mode': null},
     });

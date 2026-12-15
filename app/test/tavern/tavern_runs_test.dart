@@ -61,7 +61,7 @@ Future<void> _openRuns(WidgetTester tester, PreviewTavern tavern) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('bot-action')));
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('Status')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('State')));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('tavern-state-runs')));
   await tester.pumpAndSettle();
@@ -82,7 +82,7 @@ void main() {
     });
 
     test('what a run changed, and what went wrong', () {
-      expect(tavernRunChanges(_run('a', 'state.user', {'path': '/stat_data/stamina', 'value': 9})), ['stat_data › Stamina → 9']);
+      expect(tavernRunChanges(_run('a', 'state.user', {'path': '/stat_data/stamina', 'value': 9})), ['stat_data › stamina → 9']);
       expect(
         tavernRunChanges(
           _run('b', 'state.rules', {
@@ -92,7 +92,7 @@ void main() {
             ],
           }),
         ),
-        ['mood → close', 'a/b → —'],
+        ['mood → Close', 'a/b → —'],
       );
       final refused = _run('c', 'state.user', {
         'path': '/affection',
@@ -142,15 +142,15 @@ void main() {
 
     expect(tavern.limits, [100]);
     expect(find.byKey(const ValueKey('tavern-runs')), findsOneWidget);
-    expect(find.descendant(of: _row('u1'), matching: find.text('Your edit')), findsOneWidget);
-    expect(find.descendant(of: _row('u1'), matching: find.textContaining('Affinity → 55')), findsOneWidget);
+    expect(find.descendant(of: _row('u1'), matching: find.text('You')), findsOneWidget);
+    expect(find.descendant(of: _row('u1'), matching: find.textContaining('affection → 55')), findsOneWidget);
     // Refused: why, and that it was not kept.
-    expect(find.descendant(of: _row('u0'), matching: find.textContaining('Affection → 500 · Not accepted: outside 0–100')), findsOneWidget);
+    expect(find.descendant(of: _row('u0'), matching: find.textContaining('affection → 500 · Not kept: Exceeds 0–100')), findsOneWidget);
     // Three changes shown, the rest counted.
     expect(find.descendant(of: _row('m1'), matching: find.text('Card rules')), findsOneWidget);
-    expect(find.descendant(of: _row('m1'), matching: find.textContaining('a → 1; b → 1; c → 1; etc., 2 places')), findsOneWidget);
+    expect(find.descendant(of: _row('m1'), matching: find.textContaining('a → 1;b → 1;c → 1;and 2 more')), findsOneWidget);
     // A run whose message was deleted says so; a kind we do not know keeps its name.
-    expect(find.descendant(of: _row('d1'), matching: find.textContaining('That message was deleted')), findsOneWidget);
+    expect(find.descendant(of: _row('d1'), matching: find.textContaining('Its message is gone')), findsOneWidget);
     expect(find.descendant(of: _row('x1'), matching: find.text('future.kind')), findsOneWidget);
     expect(tester.getTopLeft(_row('u1')).dy, lessThan(tester.getTopLeft(_row('x1')).dy));
 
@@ -164,6 +164,6 @@ void main() {
   testWidgets('Background record with nothing yet says so', (tester) async {
     await _openRuns(tester, _Logged(const []));
     expect(find.byKey(const ValueKey('tavern-runs-empty')), findsOneWidget);
-    expect(find.text('No records yet'), findsOneWidget);
+    expect(find.text('Nothing yet'), findsOneWidget);
   });
 }

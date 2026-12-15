@@ -17,10 +17,10 @@ void main() {
     expect(localizedHostText({'zh': 'Chinese', 'en': 'English'}, locale: 'zh_CN'), 'Chinese');
   });
 
-  test('the generated Chinese instance and app locale select the same reason', () {
+  test('the generated instance and app locale select the same reason', () {
     final generatedLocale = lookupL10n(AppLocale.en).localeName;
-    expect(generatedLocale, 'zh');
-    expect(localizedHostText(reasons, locale: generatedLocale), 'Internet required');
+    expect(generatedLocale, 'en');
+    expect(localizedHostText(reasons, locale: generatedLocale), 'Network access is required');
     expect(
       localizedHostText(reasons, locale: generatedLocale),
       localizedHostText(reasons, locale: AppLocale.en.toLanguageTag()),

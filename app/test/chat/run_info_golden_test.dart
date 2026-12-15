@@ -51,8 +51,11 @@ void main() {
     testWidgets('opening a folded turn opens downward from its header', (tester) async {
       final harness = ChatHarness(session: 's1', states: {'s1': runInfoState(finished: true)});
       await _pumpChat(tester, harness, Brightness.light);
+      // Tall enough for the expanded process and the change card below it.
+      tester.view.physicalSize = const Size(780, 3200);
+      await pumpFrames(tester, 2);
       final header = find.textContaining('tool calls');
-      final reply = find.textContaining('Fixed', findRichText: true);
+      final reply = find.textContaining('Changed', findRichText: true);
       final before = tester.getRect(header);
       final answer = tester.getRect(reply);
 
@@ -79,13 +82,13 @@ void main() {
       expect(find.text('Generating'), findsOneWidget);
       expect(find.textContaining('Generating · 0:'), findsNothing);
       expect(find.byType(ActivityStrip), findsOneWidget);
-      expect(find.text('run'), findsOneWidget);
+      expect(find.descendant(of: find.byType(ActivityStrip), matching: find.text('Run')), findsOneWidget);
       // The strip counts the turn, like the header.
       expect(find.text('0:19'), findsOneWidget);
       // The todo bar above the strip carries the count (the strip leaves it
       // out).
       expect(find.text('Progress 4/5'), findsNothing);
-      expect(find.text('4/5 · In progress: run tests to confirm'), findsOneWidget);
+      expect(find.text('4/5 · Working on: Run the tests to confirm'), findsOneWidget);
 
       // The clock moves the timers only.
       runClock = () => runInfoTestDispatched.add(const Duration(milliseconds: 15300));
@@ -105,24 +108,23 @@ void main() {
       final harness = ChatHarness(session: 's1', states: {'s1': runInfoState(finished: true)});
       await _pumpChat(tester, harness, Brightness.light);
       expect(find.byType(TurnFootnote), findsOneWidget);
-      // This width drops the token count before the speed, so the footnote shows
-      // the shorter variant even though variants() still offers the full one.
-      expect(find.text('1 min 23 sec · 5 steps · 117 tokens/sec'), findsOneWidget);
+      // At this width the footnote drops the token count and speed first.
+      expect(find.text('1 min 23 sec · 5 steps'), findsOneWidget);
 
       await tester.tap(find.byType(TurnFootnote));
       await pumpFrames(tester, 8);
       expect(find.byType(TrajectorySheet), findsOneWidget);
-      expect(find.text('Waiting for confirmation'), findsOneWidget);
-      expect(find.text('Waits for you for 48 seconds'), findsOneWidget);
+      expect(find.text('Waiting for approval'), findsOneWidget);
+      expect(find.text('Waiting for you 48 sec'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Waiting for confirmation'));
+      await tester.ensureVisible(find.text('Waiting for approval'));
       await pumpFrames(tester, 2);
-      await tester.tap(find.text('Waiting for confirmation'));
+      await tester.tap(find.text('Waiting for approval'));
       await pumpFrames(tester, 8);
       expect(find.byType(StepDetailPage), findsOneWidget);
       expect(find.text('flutter test test/auth'), findsWidgets);
-      expect(find.text('48s · allowed'), findsOneWidget);
-      expect(find.text('12 seconds'), findsOneWidget);
+      expect(find.text('48 sec · Allowed'), findsOneWidget);
+      expect(find.text('12 sec'), findsOneWidget);
       await tester.tap(find.byTooltip('Back'));
       await pumpFrames(tester, 8);
       expect(find.byType(TrajectorySheet), findsOneWidget);

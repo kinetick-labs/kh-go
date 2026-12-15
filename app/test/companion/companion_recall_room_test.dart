@@ -456,10 +456,10 @@ void main() {
       expect(room.memory.store.messages().where((r) => r['role'] == 'assistant'), isEmpty);
       commit.complete();
       await room.settle(tester);
-      expect(tester.widget<CompanionSpeech>(find.byType(CompanionSpeech)).text, '找到文件了。\n里面有三行。');
+      expect(tester.widget<CompanionSpeech>(find.byType(CompanionSpeech)).text, 'Found the file.\nThere are three lines inside.');
       expect(room.actions.where((action) => action == 'nod'), hasLength(1));
       expect(room.memory.store.messages().where((r) => r['role'] == 'assistant').single['text'],
-          '[动作:点头]找到文件了。\n里面有三行。');
+          '[action:nod]Found the file.\nThere are three lines inside.');
       expect(room.memory.store.hostChatDeliveries().single['request_id'], room.client.prompts.single.requestId);
       tester.widget<CompanionSpeech>(find.byType(CompanionSpeech)).onPullBack!();
       await room.settle(tester);
@@ -476,7 +476,7 @@ void main() {
     final room = _Room(root);
     const first = 'I saw a fallen leaf while walking today.';
     const second = 'What about you?';
-    const firstReply = '[Expression: happy] I like fallen leaves too.';
+    const firstReply = '[emotion: happy] I like fallen leaves too.';
     const secondReply = '[Action: nod] The sunshine is warm today.';
     room.client.scriptedWords.addAll({first: firstReply, second: secondReply});
     await room.open(tester);
@@ -642,8 +642,8 @@ void main() {
           expect(stored.containsKey('local:${HostRef.local.id}'), failed);
           await tester.tap(find.byIcon(AppIcons.more));
           await tester.pumpAndSettle();
-          expect(find.text('Automatically recall memories in full mode'), findsNothing);
-          expect(find.text('Things she remembers'), findsOneWidget);
+          expect(find.text('Remember things in full mode'), findsNothing);
+          expect(find.text('What she remembers'), findsOneWidget);
         } finally {
           await room.close(tester);
         }

@@ -54,7 +54,7 @@ class _Rig {
       choices: () async => (bargeIn: bargeIn, speaker: true, spokenHint: '(Voice call)', pause: pause),
       keepInBackground: () async => background,
       callTitle: title,
-      cutNote: (heard) => '（被打断在：$heard）',
+      cutNote: (heard) => '(I cut you off at “$heard”; I didn’t hear the rest.)',
       thinkingCue: () async => cues++,
       confirmAfter: confirmAfter,
       cueAfter: cueAfter,
@@ -141,7 +141,7 @@ void main() {
     await pumpEventQueue();
     expect(rig.call.phase, CallPhase.thinking);
     expect(rig.call.heard, 'How is the weather today');
-    expect(rig.conversation.sent, ['（语音通话）\n今天天气怎么样']);
+    expect(rig.conversation.sent, ['(Voice call)\nHow is the weather today']);
 
     rig.conversation.reply('Beijing is sunny,');
     expect(rig.outs, hasLength(1));
@@ -149,7 +149,7 @@ void main() {
     expect(rig.call.phase, CallPhase.speaking);
     rig.conversation.reply('Beijing is sunny, with a high of twenty degrees.');
     rig.conversation.reply('Beijing is sunny, with a high of twenty degrees.', done: true);
-    expect(rig.outs.single.added, ['Beijing is sunny,', 'High of twenty degrees.']);
+    expect(rig.outs.single.added, ['Beijing is sunny,', ' with a high of twenty degrees.']);
     expect(rig.outs.single.finished, isTrue);
     rig.outs.single.emit(const SpeechOutDone());
     expect(rig.call.phase, CallPhase.listening);
@@ -186,7 +186,7 @@ void main() {
     expect(rig.call.turns.single.her, 'Change it to tomorrow.');
     old.emit(const SpeechOutDone());
     rig.conversation.reply('Change it to tomorrow. Nine o’clock.', done: true);
-    expect(corrected.added, ['Change it to tomorrow.', 'Nine o’clock.']);
+    expect(corrected.added, ['Change it to tomorrow.', ' Nine o’clock.']);
     expect(corrected.finished, isTrue);
     expect(rig.call.reply, 'Change it to tomorrow. Nine o’clock.');
     expect(rig.conversation.interrupts, 0);
@@ -274,7 +274,7 @@ void main() {
     await over(rig, 'Let’s change the subject');
     expect(rig.outs.single.stopped, isTrue);
     expect(rig.conversation.interrupts, 1);
-    expect(rig.conversation.sent.last, '（被打断在：好的，）\n换个话题吧');
+    expect(rig.conversation.sent.last, '(I cut you off at “Okay,”; I didn’t hear the rest.)\nLet’s change the subject');
   });
 
   test('verbatim companion call keeps app hint and cut-off assistant words out of the human prompt', () async {
@@ -374,7 +374,7 @@ void main() {
 
     rig.cloud.text = 'I want to ask something else';
     await rig.say();
-    expect(rig.conversation.sent.last, '（被打断在：好的，）\n我想问别的');
+    expect(rig.conversation.sent.last, '(I cut you off at “Okay,”; I didn’t hear the rest.)\nI want to ask something else');
   });
 
   test('talking on over her takes the turn before the words are known', () async {

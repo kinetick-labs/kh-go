@@ -64,7 +64,11 @@ Future<void> _settle(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 16));
     if (i > 4 && find.byType(CircularProgressIndicator).evaluate().isEmpty) break;
   }
-  await tester.pumpAndSettle();
+  // A background image placeholder may keep an indeterminate spinner alive;
+  // pump a bounded amount instead of waiting for every animation to stop.
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 32));
+  }
 }
 
 Future<void> _key(WidgetTester tester, String key) async {
@@ -153,21 +157,21 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Full text'));
+    await tester.tap(find.byTooltip('Full chat'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('reply-share')).last);
     await _settle(tester);
     expect(find.byType(SharePanel), findsOneWidget);
     final card = tester.widget<ShareCard>(find.byType(ShareCard)).content;
-    expect(card.title, 'Fix duplicate login submission');
-    expect((card.blocks.first as ShareQuestion).text, startsWith('Repeatedly clicking the login button causes duplicate submission'));
+    expect(card.title, 'Fix duplicate login submissions');
+    expect((card.blocks.first as ShareQuestion).text, startsWith('Rapid clicks on the login button cause duplicate submissions'));
 
     await _key(tester, 'share-to-file');
     await _key(tester, 'share-file-send');
     final file = decodeConversationFile(out.shared.single.$1.readAsStringSync());
-    expect(file.share.title, 'Fix duplicate login submission');
-    expect(file.share.entries.whereType<UserEntry>().single.text, startsWith('Repeatedly clicking the login button causes duplicate submission'));
+    expect(file.share.title, 'Fix duplicate login submissions');
+    expect(file.share.entries.whereType<UserEntry>().single.text, startsWith('Rapid clicks on the login button cause duplicate submissions'));
     expect(file.assets.keys, [asset.id], reason: 'the picture comes from the replayed file');
     await _back(tester);
     await _everyWayOut(tester, out);

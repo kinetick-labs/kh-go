@@ -25,7 +25,7 @@ void main() {
     });
 
     test('after a word: a space before it', () {
-      _expect(insertComposerToken(_at('Look at this', 4), '/pdf'), 'Take a look at this /pdf ', 10);
+      _expect(insertComposerToken(_at('Look at this', 4), '/pdf'), 'Look /pdf at this', 10);
     });
 
     test('before a space: none added after, the caret steps over it', () {
@@ -37,15 +37,15 @@ void main() {
     });
 
     test('at the start of the text', () {
-      _expect(insertComposerToken(_at('Summarize', 0), '/pdf'), '/pdf summarize', 5);
+      _expect(insertComposerToken(_at('Summarize', 0), '/pdf'), '/pdf Summarize', 5);
     });
 
     test('after a line break: no space before it', () {
-      _expect(insertComposerToken(_at('First line\n', 4), '/pdf'), 'First line\n/pdf ', 9);
+      _expect(insertComposerToken(_at('First line\n', 11), '/pdf'), 'First line\n/pdf ', 16);
     });
 
     test('an ideographic space counts as a boundary', () {
-      _expect(insertComposerToken(_at('Hello ', 3), '/pdf'), 'Hello /pdf ', 8);
+      _expect(insertComposerToken(_at('Hello\u3000', 6), '/pdf'), 'Hello\u3000/pdf ', 11);
     });
 
     test('no caret (never focused): at the end', () {
@@ -60,8 +60,8 @@ void main() {
     });
 
     test('already there as a word: nothing added, the caret goes after it', () {
-      _expect(insertComposerToken(_at('Check with /pdf', 0), '/pdf'), 'Check with /pdf', 7);
-      _expect(insertComposerToken(_at('Summarize /pdf', 0), '/pdf'), 'Summarize /pdf', 7);
+      _expect(insertComposerToken(_at('Check with /pdf', 0), '/pdf'), 'Check with /pdf', 15);
+      _expect(insertComposerToken(_at('Summarize /pdf', 0), '/pdf'), 'Summarize /pdf', 14);
     });
 
     test('a longer name that starts the same is another word', () {

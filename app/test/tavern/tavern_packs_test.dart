@@ -246,7 +246,7 @@ void main() {
     expect(find.byKey(const ValueKey('tavern-pack-cast-m-guard')), findsOneWidget);
     expect(find.text('Guard'), findsOneWidget);
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-pack-resource-rules')), matching: find.text('2 prompts')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-pack-resource-rules')), matching: find.text('2 notes')),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const ValueKey('tavern-pack-resource-rules')));
@@ -319,7 +319,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-pack-save')));
     await tester.pumpAndSettle();
     expect(tavern.reads, greaterThan(before));
-    expect(find.text('The configuration changed elsewhere and has been refreshed; please reconfirm this change'), findsOneWidget);
+    expect(find.text('Changed elsewhere. Refreshed: please make this change again'), findsOneWidget);
     expect(tester.widget<GlassIconButton>(find.byKey(const ValueKey('tavern-pack-save'))).onPressed, isNull);
     expect(tavern.saves, hasLength(1));
   });

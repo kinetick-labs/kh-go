@@ -182,8 +182,11 @@ void main() {
     });
 
     test('runtime errors read as sentences', () {
-      expect(humanizeRuntimeError('install failed: not enough storage: about 640 MB needed, 212 MB available'), 'Insufficient storage: about 640 MB required, 212 MB currently available');
-      expect(humanizeRuntimeError('KH Go exited unexpectedly (code 137)'), 'The engine exited unexpectedly');
+      expect(
+        humanizeRuntimeError('install failed: 存储空间不足：需要约 640 MB，当前可用 212 MB'),
+        'Not enough storage: about 640 MB needed, 212 MB available',
+      );
+      expect(humanizeRuntimeError('KH Go exited unexpectedly (code 137)'), 'The engine quit unexpectedly');
       expect(humanizeRuntimeError(null), isNull);
       expect(humanizeRuntimeError('install failed: raw native exception'), isNull);
       expect(humanizeRuntimeError('start failed: token=secret'), isNull);
@@ -226,8 +229,10 @@ void main() {
     );
     await tester.pump();
     expect(find.text('View logs'), findsOneWidget);
-    expect(find.text('Error while extracting'), findsOneWidget);
-    expect(tester.widgetList<Text>(find.byType(Text)).any((t) => RegExp(r'[A-Za-z]').hasMatch(t.data ?? '')), isFalse);
+    expect(find.text('Couldn’t extract files'), findsOneWidget);
+    final texts = tester.widgetList<Text>(find.byType(Text)).map((t) => t.data ?? '').join('\n');
+    expect(texts, isNot(contains('raw-secret')));
+    expect(texts, isNot(contains('install failed')));
     expect(tester.widget<ProgressHalo>(find.byType(ProgressHalo)).value, 0);
     final left = tester.getRect(find.widgetWithText(OutlinedButton, 'View logs'));
     final right = tester.getRect(find.widgetWithText(FilledButton, 'Retry'));
@@ -287,7 +292,7 @@ void main() {
     runtime.progress(2);
     await tester.pump();
     expect(channel.calls, 1);
-    expect(find.text('Completed entirely on this device'), findsOneWidget);
+    expect(find.text('Everything runs on this phone'), findsOneWidget);
   });
 
   group('while it installs', () {

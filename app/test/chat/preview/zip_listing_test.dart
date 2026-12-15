@@ -33,8 +33,8 @@ void main() {
     expect(noise.packed, lessThanOrEqualTo(bytes.length));
     expect(noise.name, 'noise.bin');
     expect(noise.parent, 'site');
-    expect(entries[3].name, 'Summary.md');
-    expect(entries[3].parent, 'Report');
+    expect(entries[3].name, 'summary.md');
+    expect(entries[3].parent, 'report');
     // The tail, then the directory: never the 300 KB of data.
     expect(reads, hasLength(2));
     expect(reads.first.$2, lessThan(70 * 1024));

@@ -164,7 +164,7 @@ void main() {
       for (var i = 0; i < before.length - 1; i++) {
         expect(identical(after[i], before[i]), isTrue, reason: 'block $i');
       }
-      expect(after.last.data, contains('Add a few words'));
+      expect(after.last.data, contains('Add a few more words'));
       expect(builds, 10, reason: 'one block per update, however long the reply');
       await tester.pumpWidget(const SizedBox());
     });

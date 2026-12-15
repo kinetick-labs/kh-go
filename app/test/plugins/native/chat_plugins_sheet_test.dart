@@ -168,7 +168,7 @@ Future<void> _openSheet(WidgetTester tester, List<Override> overrides) async {
   usePhoneView(tester);
   await tester.pumpWidget(_bar(overrides));
   await pumpFrames(tester);
-  await tester.tap(find.widgetWithText(ComposerCapsule, 'Plugin'));
+  await tester.tap(find.widgetWithText(ComposerCapsule, 'Plugins'));
   await pumpFrames(tester, 12);
 }
 
@@ -259,7 +259,7 @@ void main() {
           ]),
         );
         await pumpFrames(tester);
-        expect(_capsules(tester), ['Button 0', 'Plugin']);
+        expect(_capsules(tester), ['Button 0', 'Plugins']);
         final c = ProviderScope.containerOf(tester.element(find.byType(NativeComposerBar)));
         hidden = true;
         c.invalidate(uiHiddenProvider(UiHideItem.pluginCapsule));
@@ -274,7 +274,7 @@ void main() {
         hidden = false;
         c.invalidate(uiHiddenProvider(UiHideItem.pluginCapsule));
         await pumpFrames(tester);
-        expect(_capsules(tester), ['Button 0', 'Plugin']);
+        expect(_capsules(tester), ['Button 0', 'Plugins']);
       });
     }
 
@@ -287,10 +287,10 @@ void main() {
       // Native chat.panel panels by plugin name (Usage before Gallery); the
       // The conversation-details-only one is not here.
       final container = ProviderScope.containerOf(tester.element(find.byType(NativeComposerBar)));
-      expect(container.read(chatNativePanelsProvider).map((p) => p.id), ['usage', 'album']);
+      expect(container.read(chatNativePanelsProvider).map((p) => p.id), ['album', 'usage']);
       final labels = _capsules(tester);
       expect(labels, hasLength(9));
-      expect(labels.last, 'Plugin');
+      expect(labels.last, 'Plugins');
       expect(labels.where((l) => l.startsWith('Button')), hasLength(8));
 
       await tester.pumpWidget(_bar(_overrides(_bridge(panels: false, capsules: 1))));
@@ -310,12 +310,12 @@ void main() {
       usePhoneView(tester);
       await tester.pumpWidget(_bar(_overrides(_bridge(panels: false), web: _web)));
       await pumpFrames(tester);
-      expect(_capsules(tester), ['Plugin']);
+      expect(_capsules(tester), ['Plugins']);
     });
   });
 
   group('the side panel\'s pane', () {
-    Finder otherPages() => find.widgetWithText(ListPageRow, 'Plugin');
+    Finder otherPages() => find.widgetWithText(ListPageRow, 'Plugins');
 
     Future<void> pane(WidgetTester tester, Map<String, List<SlotOccupant>> web, {VoidCallback? onOtherPages}) async {
       usePhoneView(tester);
@@ -380,11 +380,11 @@ void main() {
       tester,
     ) async {
       await _openSheet(tester, _overrides(_bridge(), web: _web));
-      expect(find.text('Plugin'), findsWidgets);
+      expect(find.text('Plugins'), findsWidgets);
       final frames = find.byType(PluginFrame);
       expect(frames, findsNWidgets(2));
       final names = [for (final f in tester.widgetList<PluginFrame>(frames)) f.pluginName];
-      expect(names, ['Usage', 'Album']);
+      expect(names, ['Album', 'Usage']);
       final sources = tester.getRect(find.byKey(const ValueKey('chat-plugins-sources')));
       final island = tester.getRect(find.byKey(const ValueKey('chat-plugins-island')));
       final last = tester.getRect(frames.last);
@@ -416,7 +416,7 @@ void main() {
       await pumpFrames(tester);
       expect(find.byType(seats.FakeIsland), findsNothing);
       expect(find.byKey(const ValueKey('chat-plugins-web-link')), findsOneWidget);
-      await tester.tap(find.text('Open in web version'));
+      await tester.tap(find.text('Open in KH Go Web'));
       expect(seats.openedWeb.single, const DshWebTarget(sessionId: 's1'));
       expect(tester.takeException(), isNull);
     });

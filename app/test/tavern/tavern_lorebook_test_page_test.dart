@@ -69,11 +69,11 @@ void main() {
     await _open(tester, _Traced());
     await _try(tester, 'I want to go look at the basement');
 
-    expect(find.text('Will be included in the prompt (2)'), findsOneWidget);
+    expect(find.text('Goes into the prompt (2)'), findsOneWidget);
     expect(find.descendant(of: _hit('0'), matching: find.text('Basement')), findsOneWidget);
-    expect(find.descendant(of: _hit('0'), matching: find.text('Keyword ’basement’ · Before character definition · order 100')), findsOneWidget);
+    expect(find.descendant(of: _hit('0'), matching: find.text('Keyword 「Basement」 · Before the character · Order 100')), findsOneWidget);
     expect(find.descendant(of: _hit('0'), matching: find.text('The inn’s basement is nominally a wine cellar; only Lin Wan has the key.')), findsOneWidget);
-    expect(find.descendant(of: _hit('1'), matching: find.text('Constant · Before character definition · order 90')), findsOneWidget);
+    expect(find.descendant(of: _hit('1'), matching: find.text('Always · Before the character · Order 90')), findsOneWidget);
     expect(tester.getTopLeft(_hit('0')).dy, lessThan(tester.getTopLeft(_hit('1')).dy));
   });
 
@@ -83,7 +83,7 @@ void main() {
     await _open(tester, tavern);
     await _try(tester, 'The weather is nice today');
     expect(find.byKey(const ValueKey('tavern-lore-test-none')), findsOneWidget);
-    expect(find.text('This sentence will not bring out any entries.'), findsOneWidget);
+    expect(find.text('This line brings in no entry.'), findsOneWidget);
   });
 
   testWidgets('the engine’s reasons and positions read in words; over budget says so', (tester) async {
@@ -103,7 +103,7 @@ void main() {
               'order': 100,
               'content': 'Expanded content',
             },
-            {'uid': '9', 'reason': 'sticky', 'position': 2, 'order': 5, 'content': '别的书来的\n第二行'},
+            {'uid': '9', 'reason': 'sticky', 'position': 2, 'order': 5, 'content': 'From another book\nLine two'},
             {'uid': '1', 'reason': 'decorator-activate', 'position': 7, 'order': 90, 'content': ''},
           ],
         },
@@ -111,12 +111,12 @@ void main() {
     );
     await _try(tester, 'Wine cellar key');
 
-    expect(find.text('Keywords ’wine cellar’ + ’key’ · at the second-to-last message · order 100'), findsOneWidget);
+    expect(find.text('Keyword 「Wine cellar」 + 「Key」 · At depth 2 · Order 100'), findsOneWidget);
     expect(find.text('Expanded content'), findsOneWidget); // what goes in, after macros
     // No entry of this book has uid 9: its first line names it.
     expect(find.descendant(of: _hit('9'), matching: find.text('From another book')), findsOneWidget);
-    expect(find.text('Sticky, still active · beside author’s note · order 5'), findsOneWidget);
-    expect(find.text('Decorator · Exit · order 90'), findsOneWidget);
+    expect(find.text("Sticky, still on · By the author's note · Order 5"), findsOneWidget);
+    expect(find.text('Decorator · Outlet · Order 90'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-lore-test-overflow')), findsOneWidget);
   });
 
@@ -136,13 +136,13 @@ void main() {
 
     expect(find.byType(TavernLorebookTestPage), findsOneWidget);
     expect(tavern.lines, ['Wine cellar', 'Wine cellar']);
-    expect(find.descendant(of: _hit('0'), matching: find.textContaining('Constant')), findsOneWidget);
+    expect(find.descendant(of: _hit('0'), matching: find.textContaining('Always')), findsOneWidget);
   });
 
   testWidgets('a try that fails says why and shows nothing old', (tester) async {
     await _open(tester, _Traced(fail: true));
     await _try(tester, 'Basement');
-    expect(find.textContaining('Could not test:'), findsOneWidget);
+    expect(find.textContaining("Couldn't try it:"), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-lore-test-hits')), findsNothing);
   });
 

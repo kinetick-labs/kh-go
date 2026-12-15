@@ -36,7 +36,7 @@ ScheduleTask _daily({String id = 'sch-1', String title = 'Daily report reminder'
   sessionId: 's1',
   kind: 'daily',
   title: title,
-  prompt: '$title：整理今天的提交，写一段日报。',
+  prompt: '$title: summarise today’s commits and write a short daily report.',
   active: true,
   record: {'id': id, 'kind': 'daily', 'title': title},
   time: '21:30',
@@ -145,7 +145,7 @@ void main() {
     expect(find.text('Daily at 21:30'), findsOneWidget);
     expect(find.text('Up next'), findsOneWidget);
     expect(find.text('Today 21:30'), findsOneWidget);
-    expect(find.text('In 6 hours'), findsOneWidget);
+    expect(find.text('In 6 h'), findsOneWidget);
     expect(find.text('Tomorrow 21:30'), findsOneWidget);
     expect(find.text('Mon 21:30'), findsOneWidget);
     expect(find.text('Run now'), findsOneWidget);
@@ -214,15 +214,15 @@ void main() {
     expect(find.byType(ScheduleTaskSheetList), findsOneWidget);
     expect(find.text('Automations'), findsOneWidget);
     // The interval task is ten minutes overdue: it leads, in warning.
-    final overdue = find.text('Every 2 hours · 10 minutes overdue');
-    final upcoming = find.text('Daily at 21:30 · next Today 21:30');
+    final overdue = find.text('Every 2 hours · 10 min overdue');
+    final upcoming = find.text('Daily at 21:30 · Next Today 21:30');
     expect(overdue, findsOneWidget);
     expect(upcoming, findsOneWidget);
     expect(tester.getRect(overdue).top, lessThan(tester.getRect(upcoming).top));
     await tester.tap(find.text('Daily report reminder'));
     await tester.pumpAndSettle();
     expect(find.byType(ScheduleTaskSheetPage), findsOneWidget);
-    expect(find.text('In 6 hours'), findsOneWidget);
+    expect(find.text('In 6 h'), findsOneWidget);
     expect(find.byTooltip('Back'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
@@ -273,12 +273,12 @@ void main() {
     await _pump(tester, client, _Schedules([_daily()]));
     final node = tester.getSemantics(find.byKey(const ValueKey('cap')));
     final data = node.getSemanticsData();
-    expect(data.label, 'Automations: Daily report reminder, next Today 21:30');
+    expect(data.label, 'Automation: Daily report reminder, next Today 21:30');
     expect(data.flagsCollection.isButton, isTrue);
     expect(data.hasAction(SemanticsAction.tap), isTrue);
     // The pill keeps its own label; the key isn't merged into it.
     expect(find.bySemanticsLabel(RegExp('Daily build check')), findsWidgets);
-    expect(find.bySemanticsLabel(RegExp('Daily build check.*Automations')), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Daily build check.*Automation')), findsNothing);
     semantics.dispose();
   });
 }

@@ -77,13 +77,13 @@ void main() {
         git: _git,
         pull: _pull(checks: _checks, review: ReviewDecision.required),
       );
-      expect(pullRequestRowValue(zh, lookup, signedIn: false), '#12 · CI 1/3 · Pending review');
+      expect(pullRequestRowValue(zh, lookup, signedIn: false), '#12 · CI 1/3 · Review required');
       expect(pullRequestRowValue(en, lookup, signedIn: false), '#12 · CI 1/3 · Review required');
     });
 
     test('conflicts come before the review; the state is the glyph, not words', () {
       final conflicted = _pull(merge: MergeState.conflicts, review: ReviewDecision.approved);
-      expect(pullRequestRowValue(zh, PullRequestLookup(git: _git, pull: conflicted), signedIn: false), '#12 · Has conflicts');
+      expect(pullRequestRowValue(zh, PullRequestLookup(git: _git, pull: conflicted), signedIn: false), '#12 · Conflicts');
       final merged = _pull(state: PullState.merged, checks: _checks, review: ReviewDecision.approved);
       expect(pullRequestRowValue(zh, PullRequestLookup(git: _git, pull: merged), signedIn: false), '#12');
       expect(
@@ -101,15 +101,15 @@ void main() {
 
     test('without a PR: a way to see one, or nothing', () {
       const missing = PullRequestLookup(git: _git, failure: GitHubFailure.notFound);
-      expect(pullRequestRowValue(zh, missing, signedIn: false), 'Visible after login');
-      expect(pullRequestRowValue(zh, missing, signedIn: true), 'Repository not visible');
+      expect(pullRequestRowValue(zh, missing, signedIn: false), 'Sign in to see');
+      expect(pullRequestRowValue(zh, missing, signedIn: true), 'No access');
       expect(
         pullRequestRowValue(
           zh,
           const PullRequestLookup(git: _git, failure: GitHubFailure.rateLimited),
           signedIn: false,
         ),
-        'GitHub rate limited',
+        'GitHub rate limit',
       );
       for (final quiet in const [
         PullRequestLookup(),
@@ -188,21 +188,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('#12 Add the PR row'), findsOneWidget);
       expect(find.text('Open · feat/x → main · octo/app'), findsOneWidget);
-      expect(find.text('Checks · 1 failed · 1 in progress · 1 passed · 1 skipped'), findsOneWidget);
+      expect(find.text('Checks · 1 failed · 1 running · 1 passed · 1 skipped'), findsOneWidget);
       // Only the failed check until the rest are asked for.
       expect(find.text('test'), findsOneWidget);
       for (final name in ['lint', 'build', 'docs']) {
         expect(find.text(name), findsNothing);
       }
-      await tester.tap(find.text('Other 3 items'));
+      await tester.tap(find.text('3 more'));
       await tester.pumpAndSettle();
       for (final name in ['test', 'lint', 'build', 'docs']) {
         expect(find.text(name), findsOneWidget);
       }
-      expect(find.text('Collapse'), findsOneWidget);
+      expect(find.text('Show less'), findsOneWidget);
       expect(find.text('Changes requested'), findsOneWidget);
       expect(find.text('Blocked by branch protection'), findsOneWidget);
-      expect(find.text('Querying with GitHub account @octocat'), findsOneWidget);
+      expect(find.text('Checked as @octocat on GitHub'), findsOneWidget);
 
       await tester.tap(find.text('test'));
       await tester.tap(find.byTooltip('Refresh'));
@@ -242,16 +242,16 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('overview-pull-request')));
       await tester.pumpAndSettle();
       expect(find.text('build'), findsNothing);
-      expect(find.text('Other 2 items'), findsOneWidget);
+      expect(find.text('2 more'), findsOneWidget);
     });
 
     testWidgets('a private repository offers the sign-in and the branch on GitHub', (tester) async {
       final (browser, _) = await pump(tester, const PullRequestLookup(git: _git, failure: GitHubFailure.notFound));
-      expect(find.text('Visible after login'), findsOneWidget);
+      expect(find.text('Sign in to see'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('overview-pull-request')));
       await tester.pumpAndSettle();
-      expect(find.text('octo/app may be a private repository; log in to GitHub to see its PRs and checks.'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, 'Log in to GitHub'), findsOneWidget);
+      expect(find.text('octo/app may be private. Sign in to GitHub to see its pull request and checks.'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Sign in to GitHub'), findsOneWidget);
       await tester.ensureVisible(find.byKey(const ValueKey('pull-request-open')));
       await tester.tap(find.byKey(const ValueKey('pull-request-open')));
       await tester.pump();

@@ -485,7 +485,7 @@ void main() {
       ));
       final result = await _heard(client);
       expect(result.error, isNull);
-      expect(result.words, 'Boundary boundary');
+      expect(result.words, '界界');
       expect(result.usage.single.complete, isTrue);
     });
 
@@ -876,15 +876,15 @@ void main() {
         ..add(const CompanionLine.user('Are you there?'))
         ..add(const CompanionLine.user('〔她刚才被摸了头〕\n嘿'))
         ..add(const CompanionLine.her('I am here.'));
-      expect(history.context().map((l) => (l.role, l.text)), [('user', '在吗\n〔她刚才被摸了头〕\n嘿'), ('assistant', 'I am here.')]);
+      expect(history.context().map((l) => (l.role, l.text)), [('user', 'Are you there?\n〔她刚才被摸了头〕\n嘿'), ('assistant', 'I am here.')]);
     });
 
     test('only the latest lines go out, and only so many are kept', () {
       final history = CompanionLightHistory.at(root);
       for (var i = 0; i < 100; i++) {
         history
-          ..add(CompanionLine.user('问$i'))
-          ..add(CompanionLine.her('答$i'));
+          ..add(CompanionLine.user('Ask $i'))
+          ..add(CompanionLine.her('Answer $i'));
       }
       expect(history.lines, hasLength(CompanionLightHistory.keep));
       final sent = history.context();

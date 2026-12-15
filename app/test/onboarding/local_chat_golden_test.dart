@@ -58,7 +58,7 @@ void main() {
     );
     await tester.pumpWidget(testApp(const ChatScreen(), overrides: harness.overrides));
     await pumpFrames(tester);
-    expect(find.text('Engine not running'), findsOneWidget);
+    expect(find.text('Engine isn’t running'), findsOneWidget);
     await tester.tap(find.text('Start engine'));
     await tester.pump();
     final runtime = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)))

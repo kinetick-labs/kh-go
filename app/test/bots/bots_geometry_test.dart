@@ -173,7 +173,7 @@ void main() {
     final capsule = tester.getRect(find.byType(Composer));
     final field = tester.getRect(find.byType(TextField));
     near(field.left - capsule.left, 18, 'text starts without an empty key');
-    expect(tester.widget<TextField>(find.byType(TextField)).decoration!.hintText, 'Send a message to Writer...');
+    expect(tester.widget<TextField>(find.byType(TextField)).decoration!.hintText, 'Message Writer…');
     final send = tester.getRect(
       find.ancestor(of: find.byIcon(AppIcons.send), matching: find.byType(AnimatedContainer)).first,
     );
@@ -185,13 +185,13 @@ void main() {
 
   testWidgets('new rows align with the avatar rows', (tester) async {
     await pump(tester, const BotsPage());
-    for (final (add, title) in [('New Bot', 'Chief'), ('New group chat', 'Launch event')]) {
+    for (final (add, title) in [('New bot', 'Chief'), ('New group', 'Launch event')]) {
       near(tester.getRect(find.text(add)).left, tester.getRect(find.text(title)).left, 'title edges');
       final addRow = find.widgetWithText(ListPageRow, add);
       final row = find.widgetWithText(ListPageRow, title);
       final icon = tester.getRect(find.descendant(of: addRow, matching: find.byType(Icon)).first);
       final avatar = tester.getRect(
-        find.descendant(of: row, matching: find.byType(add == 'New Bot' ? BotAvatar : RoomAvatar)).first,
+        find.descendant(of: row, matching: find.byType(add == 'New bot' ? BotAvatar : RoomAvatar)).first,
       );
       near(icon.center.dx, avatar.center.dx, 'leading centres');
     }
@@ -201,7 +201,7 @@ void main() {
     await pump(tester, const RoomChatPage(roomId: 'r1'), transport: approvalTransport());
     final card = tester.getRect(find.byType(GroupApprovalCard));
     final composer = tester.getRect(find.byType(Composer));
-    final a = tester.getRect(find.widgetWithText(OutlinedButton, 'Reject'));
+    final a = tester.getRect(find.widgetWithText(OutlinedButton, 'Decline'));
     final b = tester.getRect(find.widgetWithText(FilledButton, 'Allow once'));
     near(card.left, composer.left, 'card and composer left');
     near(card.right, composer.right, 'card and composer right');

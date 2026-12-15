@@ -18,7 +18,7 @@ void main() {
     });
 
     test('images become their alt text; code fences are untouched', () {
-      final out = shareMarkdown('看图：![流程图](/root/a.png)\n\n![](x.png)\n\n```md\n![keep](me.png)\n```');
+      final out = shareMarkdown('See image: ![Flowchart](/root/a.png)\n\n![](x.png)\n\n```md\n![keep](me.png)\n```');
       expect(out, startsWith('See image: [Flowchart]'));
       expect(out, contains('![keep](me.png)'));
       expect(out, isNot(contains('x.png')));
@@ -57,8 +57,8 @@ void main() {
   group('pictures in a reply', () {
     test('follow their passage; pictures with no text between share a gallery', () {
       final segments = shareSegments(
-        '先看效果：\n\n![](a.png)\n\n![](b.png)\n![](c.png)\n\n'
-        '对比一下，左边 ![](d.png) 是原图。\n\n```md\n![](kept.png)\n```\n\n- ![](e.png)\n- 最后一条',
+        'See the result first:\n\n![](a.png)\n\n![](b.png)\n![](c.png)\n\n'
+        'Compare: the left one![](d.png) is the original image.\n\n```md\n![](kept.png)\n```\n\n- ![](e.png)\n- Last item',
       );
       expect(
         [for (final s in segments) s.isImages ? s.images : (s.code ? 'code' : s.text)],
@@ -120,7 +120,7 @@ void main() {
     test('what the turn did: tools counted by kind, most first, bookkeeping left out', () {
       final state = shareChatState();
       final content = shareContentForReply(state, firstReply(state));
-      expect(content.process.map((p) => '$p'), ['Files viewed 4', 'Files modified 2', 'Commands run 1']);
+      expect(content.process.map((p) => '$p'), ['View file 4', 'Edit file 2', 'Run command 1']);
       expect(content.process.first.tool, 'read');
     });
 
@@ -193,7 +193,7 @@ void main() {
           images: const [ImageAttachment(attachmentId: 'img1', mediaType: 'image/png', width: 800, height: 600)],
           files: const [],
         ),
-        const AssistantChatItem(id: 'a21', seq: 21, text: '图里是 /Users/alice/x：\n\n![走势](chart.png)', reasoning: ''),
+        const AssistantChatItem(id: 'a21', seq: 21, text: 'The image shows /Users/alice/x:\n\n![Trend](chart.png)', reasoning: ''),
       ];
       final chat = ChatState(items: [...state.items, ...items], title: sampleTitle, loading: false, turns: state.turns);
       final full = shareContentForReply(chat, items.last as AssistantChatItem);

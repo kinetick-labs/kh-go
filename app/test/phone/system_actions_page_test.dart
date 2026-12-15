@@ -173,7 +173,7 @@ void main() {
       expect(line, isNot(contains('SMS')), reason: 'sms_draft says unsupported');
       expect(line, isNot(contains('Alarm')), reason: 'alarms have their own row, by what this build can do');
     }
-    expect(_zh.systemActionsCannotOther, allOf(contains('SMS'), contains('Read clipboard')));
+    expect(_zh.systemActionsCannotOther, allOf(contains('SMS'), contains('Read the clipboard')));
     expect(_zh.systemActionsCannotOther, isNot(contains('Alarm')), reason: 'there is a public way now');
   });
 

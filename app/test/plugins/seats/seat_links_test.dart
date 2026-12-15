@@ -35,12 +35,12 @@ void main() {
       final target = seatWebTarget(
         occupant(Slots.settingsSection, probe, 'k4-probe', label: 'Probe settings'),
         bundle: probeBundle,
-        labels: ['Probe settings', 'Probe settings'],
+        labels: ['Probe settings', 'Probe settings alias'],
       );
       expect(target.toJson(), {
         'settings': 'k4-probe',
         'settingsPackage': probe,
-        'settingsLabels': ['Probe settings', 'Probe settings'],
+        'settingsLabels': ['Probe settings', 'Probe settings alias'],
       });
     });
 
@@ -101,7 +101,7 @@ void main() {
               slot: Slots.panelList,
               package: probe,
               cell: 'k4-panel',
-              label: LocalizedText.fromJson({'zh': 'Probe panel', 'en': 'Probe panel'}),
+              label: LocalizedText.fromJson({'zh': 'Probe panel', 'en': 'Probe panel (sidebar)'}),
             ),
             ClientSlotOccupant(
               slot: Slots.panelList,
@@ -116,7 +116,7 @@ void main() {
         occupant(Slots.main, probe, 'k4-panel'),
         const IslandSpec(host: HostRef.local, form: IslandForm.page, slot: Slots.main, cell: 'k4-panel'),
       );
-      expect(seatIslandLabels([item], bridge), ['Probe panel', 'Probe panel']);
+      expect(seatIslandLabels([item], bridge), ['Probe panel', 'Probe panel (sidebar)']);
       expect(seatIslandLabels([item], null), isEmpty);
     });
   });

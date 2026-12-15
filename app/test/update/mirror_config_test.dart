@@ -16,7 +16,6 @@ const _api = 'https://api.github.com/repos/kinetick-labs/kh-go/releases/latest';
 const _apk = 'dsh-go-0.9.0-arm64.apk';
 const _githubApk = 'https://github.com/kinetick-labs/kh-go/releases/download/v0.9.0/$_apk';
 const _manifest = 'https://github.com/kinetick-labs/kh-go/releases/latest/download/update.json';
-const _dlApk = 'https://dl.chimneys.ai/download/0.9.0/$_apk';
 const _mirror = 'https://dl.example.com';
 const _mirrorFeed = '$_mirror/update.json';
 const _mirrorApk = '$_mirror/download/0.9.0/$_apk';
@@ -26,7 +25,7 @@ void main() {
   group('KH Go defaults', () {
     final sources = buildUpdateSources();
 
-    test('dl.chimneys.ai and GitHub first; nothing on go.chimneys.ai', () {
+    test('GitHub only: no mirror, no accelerators, nothing on go.chimneys.ai or dl.chimneys.ai', () {
       expect(sources.channel, isNull);
       expect(sources.feed, isNull);
       expect(sources.mirrors.map((m) => m.id), ['github']);
@@ -35,15 +34,11 @@ void main() {
       expect(endpoints.map((e) => e.url.toString()), [_manifest, _api]);
       expect(endpoints.every((e) => e.headers.isEmpty), isTrue);
       final urls = sources.downloadUrls([Uri.parse(_githubApk)]);
-      expect(urls.map((u) => u.url.toString()), [
-        _dlApk,
-        _githubApk,
-        'https://ghfast.top/$_githubApk',
-        'https://gh-proxy.com/$_githubApk',
-      ]);
-      expect(urls.first.label, 'dl.chimneys.ai');
+      expect(urls.map((u) => u.url.toString()), [_githubApk]);
+      expect(urls.single.label, 'GitHub');
       expect(urls.every((u) => u.headers.isEmpty), isTrue);
       expect([for (final e in endpoints) e.url.host], isNot(contains('go.chimneys.ai')));
+      expect([for (final e in endpoints) e.url.host], isNot(contains('dl.chimneys.ai')));
     });
 
     test('the shipped configuration is the same with no token', () {
@@ -181,7 +176,20 @@ void main() {
   group('KH Go Run preview track (DSH_UPDATE_CHANNEL=run)', () {
     const runFeed = 'https://dl.chimneys.ai/run/update.json';
     const runApk = 'https://dl.chimneys.ai/run/1.6.2-run.1/dsh-run-1.6.2-run.1-arm64.apk';
-    final sources = buildUpdateSources(updateChannel: 'run', channelToken: 'dshc_should_be_ignored');
+    final sources = buildUpdateSources(
+      updateChannel: 'run',
+      channelToken: 'dshc_should_be_ignored',
+      mirror: 'https://dl.chimneys.ai',
+    );
+
+    test('the shipped run track is inert without a configured mirror', () {
+      final shipped = buildUpdateSources(updateChannel: 'run', channelToken: 'dshc_should_be_ignored');
+      expect(shipped.channel, isNull);
+      expect(shipped.feed, isNull);
+      expect(shipped.useGithubApi, isFalse);
+      expect(shipped.mirrors, isEmpty);
+      expect(shipped.metadataEndpoints(), isEmpty);
+    });
 
     test('asks only dl.chimneys.ai/run/update.json; never GitHub, mirrors, or beta channel', () {
       expect(sources.channel, isNull);

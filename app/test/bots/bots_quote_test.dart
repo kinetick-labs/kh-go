@@ -83,7 +83,7 @@ void main() {
     final fake = FakeDsBotTransport(team: sampleTeam(working: false))
       ..handlers['send'] = (_) => calls++ == 0 ? first.future : true;
     await _open(tester, fake);
-    _draft(tester, _bot).select('Exact Words');
+    _draft(tester, _bot).select('Original words');
     final composer = _composer(tester);
     composer.controller.text = 'First item';
     composer.onSend();
@@ -102,13 +102,13 @@ void main() {
     final fake = FakeDsBotTransport(team: sampleTeam(working: false))..handlers['send'] = (_) => pending.future;
     await _open(tester, fake, room: true);
     // Exactly 1,200 visible characters; escaping @ must not cut off the tail.
-    final padding = 'text' * 1192;
-    final passage = '@everyone $padding original wording';
+    final padding = 'word ' * 235;
+    final passage = '@everyone $padding original words';
     _draft(tester, _room).select(passage);
     final composer = _composer(tester);
     composer.controller.text = '@Writer What does this mean?';
     composer.onSend();
-    expect(_sends(fake).single['text'], '> @\u2060everyone $padding original text\n\n@Writer What does this mean?');
+    expect(_sends(fake).single['text'], '> @\u2060everyone $padding original words\n\n@Writer What does this mean?');
     await tester.pumpAndSettle();
     expect(find.byType(QuoteChip), findsNothing);
 

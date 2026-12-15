@@ -156,7 +156,7 @@ void main() {
       await rig.tap(tester, 'Paste');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('The paste dialog is not closed yet; finish or cancel it before trying again'), findsOneWidget);
+      expect(find.text('The paste prompt is still closing. Finish or cancel it, then retry.'), findsOneWidget);
       await tester.pumpAndSettle(const Duration(seconds: 3));
     });
 

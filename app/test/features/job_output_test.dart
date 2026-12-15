@@ -94,7 +94,7 @@ void main() {
       ),
     );
     await pumpFrames(tester, 6);
-    expect(find.text('Waiting for output...'), findsOneWidget);
+    expect(find.text('Waiting for output…'), findsOneWidget);
     carrier.jobs.output('hel');
     await tester.pump();
     carrier.jobs.output('lo\n');

@@ -103,7 +103,7 @@ Future<void> _edit(WidgetTester tester, String text, {bool save = true}) async {
 }
 
 Future<void> _menu(WidgetTester tester, String action) async {
-  await tester.tap(find.byTooltip('Options for this matter').first);
+  await tester.tap(find.byTooltip('Options for this memory').first);
   await tester.pumpAndSettle();
   await tester.tap(find.text(action).last);
   await tester.pumpAndSettle();
@@ -223,7 +223,7 @@ void main() {
     final phone = _Phone();
     await tester.pumpWidget(phone.app());
     await tester.pumpAndSettle();
-    expect(find.textContaining('Shared by both modes'), findsOneWidget);
+    expect(find.textContaining('shared by both modes'), findsOneWidget);
     await tester.tap(find.byTooltip('Add'));
     await tester.pumpAndSettle();
     await _edit(tester, 'My coffee sweetness is sugar-free');
@@ -251,7 +251,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
     expect(phone.store.cards().single['text'], 'My coffee sweetness is half sugar');
-    expect(find.text('It was changed elsewhere just now and has been refreshed'), findsOneWidget);
+    expect(find.text("It was just changed elsewhere, so it's been refreshed"), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -274,7 +274,7 @@ void main() {
     phone.automatic('My coffee sweetness is sugar-free');
     await tester.pumpWidget(phone.app());
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Options for this matter').first);
+    await tester.tap(find.byTooltip('Options for this memory').first);
     await tester.pumpAndSettle();
     expect(find.byType(PopupMenuItem<String>), findsNWidgets(2));
     expect(find.byTooltip('Model usage'), findsNothing);
@@ -342,7 +342,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(phone.store.cards(), isEmpty);
     expect(phone.store.archive['widget_clear_pending'], 1);
-    expect(find.text('That old line on the widget will be cleared later.'), findsOneWidget);
+    expect(find.text('The old line on the widget will clear shortly.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

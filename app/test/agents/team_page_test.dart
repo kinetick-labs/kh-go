@@ -76,7 +76,7 @@ void main() {
     expect(find.text('Current'), findsOneWidget);
     expect(find.textContaining('Owner'), findsOneWidget);
     expect(find.text('Running'), findsOneWidget);
-    expect(find.text('1 member is working'), findsOneWidget);
+    expect(find.text('1 member working'), findsOneWidget);
   });
 
   testWidgets('a teammate opens its conversation through the Lead', (tester) async {
@@ -115,7 +115,7 @@ void main() {
     await _pump(tester, team: sampleTeam());
     final pill = find.byWidgetPredicate((widget) => widget is SegmentedPill);
     final rects = <Rect>[];
-    for (final label in ['Member', 'Task', 'Message']) {
+    for (final label in ['Members', 'Tasks', 'Messages']) {
       final text = find.descendant(of: pill, matching: find.text(label));
       expect(text, findsOneWidget);
       rects.add(tester.getRect(find.ancestor(of: text, matching: find.byType(GestureDetector)).first));
@@ -127,9 +127,9 @@ void main() {
 
   testWidgets('tasks: three groups, a sheet with the details', (tester) async {
     await _pump(tester, team: sampleTeam());
-    await tester.tap(find.descendant(of: find.byWidgetPredicate((w) => w is SegmentedPill), matching: find.text('Task')));
+    await tester.tap(find.descendant(of: find.byWidgetPredicate((w) => w is SegmentedPill), matching: find.text('Tasks')));
     await settle(tester);
-    expect(find.text('Todo · 2'), findsOneWidget);
+    expect(find.text('To do · 2'), findsOneWidget);
     expect(find.text('In progress · 1'), findsOneWidget);
     expect(find.text('Done · 1'), findsOneWidget);
     expect(find.textContaining('Waiting for task-2'), findsOneWidget);
@@ -142,10 +142,10 @@ void main() {
 
   testWidgets('messages: newest first, sender → recipient', (tester) async {
     await _pump(tester, team: sampleTeam());
-    await tester.tap(find.text('Message'));
+    await tester.tap(find.text('Messages'));
     await settle(tester);
-    final first = tester.getTopLeft(find.textContaining('The second one returns 409'));
-    final second = tester.getTopLeft(find.textContaining('After debounce fix'));
+    final first = tester.getTopLeft(find.textContaining('the second returns 409'));
+    final second = tester.getTopLeft(find.textContaining('After fixing debounce'));
     expect(first.dy, lessThan(second.dy));
     expect(find.textContaining('reviewer'), findsWidgets);
   });
@@ -156,9 +156,9 @@ void main() {
       tester,
       team: TeamSnapshot(enabled: false, members: team.members, tasks: team.tasks),
     );
-    expect(find.text('This conversation does not have team mode enabled'), findsOneWidget);
-    expect(find.textContaining('The previous teammates and tasks are still there'), findsOneWidget);
-    expect(find.text('Enable team mode'), findsOneWidget);
+    expect(find.text('Team mode is off for this conversation'), findsOneWidget);
+    expect(find.textContaining('Earlier teammates and tasks are still here.'), findsOneWidget);
+    expect(find.text('Turn on team mode'), findsOneWidget);
     expect(find.text('reviewer'), findsNothing);
   });
 
@@ -173,7 +173,7 @@ void main() {
         team: TeamSnapshot(enabled: false, members: team.members, tasks: team.tasks),
         connection: fakeHost(client),
       );
-      await tester.tap(find.text('Enable team mode'));
+      await tester.tap(find.text('Turn on team mode'));
       await settle(tester);
       return carrier;
     }
@@ -183,7 +183,7 @@ void main() {
       expect(carrier.argsOf('agentTeams/setEnabled'), [
         {'agentId': parentId, 'enabled': true},
       ]);
-      expect(find.text('Switch failed, please retry'), findsNothing);
+      expect(find.text('That didn’t switch. Try again'), findsNothing);
     });
 
     testWidgets('a connection that cannot switch it says so', (tester) async {
@@ -193,20 +193,20 @@ void main() {
           'endpoint': 'agentTeams/setEnabled',
         }),
       );
-      expect(find.text('This connection cannot switch to team mode yet'), findsOneWidget);
+      expect(find.text("This connection can't switch team mode yet"), findsOneWidget);
     });
 
     testWidgets('a refusal says it did not switch', (tester) async {
       await switchOn(tester, (_) => throw const DshRemoteException('agentTeams/not-root', 'not a root'));
-      expect(find.text('Switch failed, please retry'), findsOneWidget);
+      expect(find.text('That didn’t switch. Try again'), findsOneWidget);
     });
   });
 
   testWidgets('bundle off: switch it on from the page', (tester) async {
     final installed = FakeInstalled([teamBundleOff]);
     await _pump(tester, installed: installed);
-    expect(find.text('Agent team is not enabled'), findsOneWidget);
-    await tester.tap(find.text('Enable team'));
+    expect(find.text('Agent team is off'), findsOneWidget);
+    await tester.tap(find.text('Turn on team'));
     await settle(tester);
     expect(installed.switched, [(agentTeamBundle, true)]);
   });
@@ -220,14 +220,14 @@ void main() {
       availability: 'installation',
     );
     await _pump(tester, installed: FakeInstalled([on]));
-    expect(find.text('Could not read team'), findsOneWidget);
+    expect(find.text('Couldn’t load the team'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
-    expect(find.text('Enable team'), findsNothing);
+    expect(find.text('Turn on team'), findsNothing);
   });
 
   testWidgets('a host without the bundle says so, nothing to press', (tester) async {
     await _pump(tester, installed: FakeInstalled(const []));
-    expect(find.text('This host has no agent team'), findsOneWidget);
+    expect(find.text('No agent team on this host'), findsOneWidget);
     expect(find.byType(FilledButton), findsNothing);
   });
 
@@ -241,7 +241,7 @@ void main() {
     before: (tester) async {
       runClock = () => agentsNow;
       await tester.tap(
-        find.descendant(of: find.byWidgetPredicate((w) => w is SegmentedPill), matching: find.text('Task')),
+        find.descendant(of: find.byWidgetPredicate((w) => w is SegmentedPill), matching: find.text('Tasks')),
       );
       await settle(tester);
     },
@@ -252,7 +252,7 @@ void main() {
     () => const TeamPage(),
     overrides: () => _overrides(team: sampleTeam()),
     before: (tester) async {
-      await tester.tap(find.text('Message'));
+      await tester.tap(find.text('Messages'));
       await settle(tester);
     },
   );

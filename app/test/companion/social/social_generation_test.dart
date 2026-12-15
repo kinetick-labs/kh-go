@@ -140,9 +140,9 @@ void main() {
         expect(text, contains('A cup.'));
       }
     }
-    expect(socialInput('Key: Spring Lantern'), isNot(contains('Spring lantern')));
+    expect(socialInput('secret key: Spring Lantern'), isNot(contains('Spring Lantern')));
     expect(
-      () => socialOutput('Key: Spring Lantern'),
+      () => socialOutput('secret key: Spring Lantern'),
       throwsA(isA<SocialException>().having((e) => e.failure, 'failure', SocialFailure.privateText)),
     );
   });

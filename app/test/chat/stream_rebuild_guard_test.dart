@@ -307,7 +307,7 @@ void main() {
     expect(tester.takeException(), isNull);
     g.chunk(const TextDeltaChunk(0, 'Continue'));
     await g.settle(tester);
-    expect(g.state.items.whereType<AssistantChatItem>().last.text, 'Answer continues');
+    expect(g.state.items.whereType<AssistantChatItem>().last.text, 'AnswerContinue');
     expect(items.whereType<AssistantChatItem>().last.text, 'Answer');
     await g.unmount(tester);
   });
@@ -382,7 +382,7 @@ void main() {
     } finally {
       debugOnRebuildDirtyWidget = previous;
     }
-    expect(g.state.items.whereType<AssistantChatItem>().last.text, '开始${'字' * _deltas}');
+    expect(g.state.items.whereType<AssistantChatItem>().last.text, 'Start${'char' * _deltas}');
     debugPrint('[GUARD] jump button builds=$builds for $_deltas text deltas');
     expect(builds, 0);
     await g.unmount(tester);
@@ -479,7 +479,7 @@ void main() {
     } finally {
       debugOnRebuildDirtyWidget = previous;
     }
-    expect(g.state.items.whereType<AssistantChatItem>().last.text, '开始${'字' * _deltas}');
+    expect(g.state.items.whereType<AssistantChatItem>().last.text, 'Start${'char' * _deltas}');
     expect(builds, 0);
 
     SharedPreferences.setMockInitialValues({});
@@ -529,7 +529,7 @@ void main() {
       expect(active.widget, isNot(same(previous)));
       previous = active.widget;
     }
-    expect(g.state.items.whereType<AssistantChatItem>().last.text, '开始${'字' * _deltas}');
+    expect(g.state.items.whereType<AssistantChatItem>().last.text, 'Start${'char' * _deltas}');
     await g.unmount(tester);
   });
 
@@ -655,9 +655,9 @@ void main() {
     ], slot: 'next-turn');
     h.running(true);
     await h.settle(tester);
-    expect(find.text('Queued · sends after this turn'), findsOneWidget);
+    expect(find.text('Queued · Next turn'), findsOneWidget);
     expect(find.text('Send now'), findsOneWidget);
-    expect(find.text('Withdraw'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
 
     // As app.dart does: switch, then rebuild every element (no inherited
     // change, and nothing in the chat changed).
@@ -672,6 +672,5 @@ void main() {
     expect(find.text('Queued · Next turn'), findsOneWidget);
     expect(find.text('Send now'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
-    expect(find.text('Withdraw'), findsNothing);
   });
 }

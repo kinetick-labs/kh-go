@@ -182,12 +182,12 @@ void main() {
     edit('  middle');
     await settleTerminal(tester);
     expect(find.text('zhong'), findsNothing);
-    expect(attach.written, 'ls\x7f\rChinese');
+    expect(attach.written, 'ls\x7f\rmiddle');
 
     // A multi-line commit is lines with Enters.
     edit('  a\nb');
     await settleTerminal(tester);
-    expect(attach.written, endsWith('Chinese a\rb'));
+    expect(attach.written, endsWith('middlea\rb'));
 
     // A key-row key commits what is still composing first (`git ch` + Tab).
     edit('  ch', composing: const TextRange(start: 2, end: 4));
@@ -203,14 +203,14 @@ void main() {
     await pumpTerminalPage(tester, backend);
     backend.attachOf('a').state(infoJson('a', title: 'build', state: 'exited', exitCode: 1), writable: false);
     await settleTerminal(tester);
-    expect(find.text('Finished · exit code 1'), findsOneWidget);
+    expect(find.text('Ended · Exit code 1'), findsOneWidget);
     expect(_key(TerminalExtraKey.esc), findsNothing);
 
     await tester.tap(find.text('New terminal'));
     await settleTerminal(tester);
     expect(backend.calls, contains('close:a'));
     expect(backend.created, hasLength(1));
-    expect(find.text('Finished · exit code 1'), findsNothing);
+    expect(find.text('Ended · Exit code 1'), findsNothing);
     expect(_key(TerminalExtraKey.esc), findsOneWidget);
   });
 
@@ -219,7 +219,7 @@ void main() {
     await pumpTerminalPage(tester, backend);
     backend.attachOf('a').lose();
     await settleTerminal(tester);
-    expect(find.text('Connection disconnected'), findsOneWidget);
+    expect(find.text('Disconnected'), findsOneWidget);
     await tester.tap(find.text('Reconnect'));
     await settleTerminal(tester);
     expect(backend.attaches, hasLength(2));
@@ -227,11 +227,11 @@ void main() {
 
     backend.attachOf('a').state(infoJson('a'), writable: false);
     await settleTerminal(tester);
-    expect(find.text('Other device is typing'), findsOneWidget);
+    expect(find.text('Another device is typing'), findsOneWidget);
     await tester.tap(find.text('Take over'));
     await settleTerminal(tester);
     expect(backend.attaches, hasLength(3));
-    expect(find.text('Other device is typing'), findsNothing);
+    expect(find.text('Another device is typing'), findsNothing);
   });
 
   testWidgets('tabs: switch, add, and the actions sheet closes one', (tester) async {
@@ -270,7 +270,7 @@ void main() {
     await settleTerminal(tester);
     await tester.tap(find.text('Close terminal'));
     await settleTerminal(tester);
-    expect(find.text('Close "server"?'), findsOneWidget);
+    expect(find.text('Close “server”?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await settleTerminal(tester);
     expect(backend.calls.where((c) => c.startsWith('close:')), isEmpty);
@@ -283,7 +283,7 @@ void main() {
     await settleTerminal(tester);
     await tester.tap(find.text('New terminal'));
     await settleTerminal(tester);
-    expect(find.text('Select Shell'), findsOneWidget);
+    expect(find.text('Choose shell'), findsOneWidget);
     await tester.tap(find.text('fish'));
     await settleTerminal(tester);
     expect(backend.created.single['shellPath'], '/usr/bin/fish');
@@ -405,7 +405,7 @@ void main() {
 
   testWidgets('a connection without terminal support says so', (tester) async {
     await pumpTerminalPage(tester, FakeTerminalBackend(supported: false));
-    expect(find.text('This connection cannot use the terminal'), findsOneWidget);
+    expect(find.text('Terminal isn’t available on this connection'), findsOneWidget);
     expect(find.byType(TerminalView), findsNothing);
     expect(find.byKey(const ValueKey('terminal-more')), findsNothing);
   });

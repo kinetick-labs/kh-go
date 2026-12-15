@@ -53,9 +53,9 @@ void main() {
     try {
       final harness = await mount(tester);
       await enter(tester, '/comp');
-      expectIntent('compact', 'Command · Execute');
+      expectIntent('compact', 'Command · Run');
       final node = tester.getSemantics(find.bySemanticsLabel('Compact, /compact'));
-      expect(node.getSemanticsData().hint, startsWith('Command · Execute'));
+      expect(node.getSemanticsData().hint, startsWith('Command · Run'));
       await tester.tap(row('compact'));
       await pumpFrames(tester, 3);
       expect(harness.controllers['s1']!.commandLines, ['/compact']);
@@ -114,7 +114,7 @@ void main() {
   testWidgets('the rest of a known name is not mistaken for a preserved draft', (tester) async {
     final harness = await mount(tester);
     await enter(tester, '/compact', caret: 4);
-    expectIntent('compact', 'Command · Execute');
+    expectIntent('compact', 'Command · Run');
     await tester.tap(row('compact'));
     await pumpFrames(tester, 3);
     expect(harness.controllers['s1']!.commandLines, ['/compact']);

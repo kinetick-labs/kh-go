@@ -49,8 +49,8 @@ class _LongChat extends PreviewTavern {
 void main() {
   test('a token count at a glance', () {
     expect(tavernTokenCount(8421, zh: true), '8421');
-    expect(tavernTokenCount(12345, zh: true), '12k');
-    expect(tavernTokenCount(1234567, zh: true), '1.23M');
+    expect(tavernTokenCount(12345, zh: true), '1.2万');
+    expect(tavernTokenCount(1234567, zh: true), '123万');
     expect(tavernTokenCount(12345, zh: false), '12.3k');
     expect(tavernTokenCount(123456, zh: false), '123k');
     expect(tavernTokenCount(2500000, zh: false), '2.5M');
@@ -136,14 +136,14 @@ void main() {
     await tester.pumpAndSettle();
     final usage = find.byKey(const ValueKey('tavern-session-usage'));
     expect(usage, findsOneWidget);
-    for (final text in ['Usage this round', '135k', '40%', '14k']) {
+    for (final text in ["This chat's usage", '13.5万', '40%', '1.4万']) {
       expect(
         find.descendant(of: usage, matching: find.text(text)),
         findsOneWidget,
         reason: text,
       );
     }
-    expect(find.descendant(of: usage, matching: find.textContaining('Current branch: 135 replies')), findsOneWidget);
+    expect(find.descendant(of: usage, matching: find.textContaining('135 replies on this branch')), findsOneWidget);
   });
 
   testWidgets('This round says about what the line cost, and says which replies it could not price', (tester) async {
@@ -173,10 +173,10 @@ void main() {
     await open(_LongChat(150, model: 'deepseek-flash'));
     final cost = tester.widget<Text>(find.byKey(const ValueKey('tavern-session-cost'))).data!;
     expect(cost, startsWith('About US'));
-    expect(find.textContaining('Not in the price list'), findsNothing);
+    expect(find.textContaining('not on the price list'), findsNothing);
 
     await open(_LongChat(150));
     expect(find.byKey(const ValueKey('tavern-session-cost')), findsNothing);
-    expect(find.textContaining('The model used by 135 replies is not in the price list'), findsOneWidget);
+    expect(find.textContaining('135 replies used a model not on the price list'), findsOneWidget);
   });
 }

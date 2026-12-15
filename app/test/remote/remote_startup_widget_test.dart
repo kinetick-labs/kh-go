@@ -55,7 +55,7 @@ void main() {
     expect(tester.widget<Switch>(toggle).value, isFalse);
     expect((await SharedPreferences.getInstance()).getBool(autoConnectKey), isFalse);
     expect(c.read(activeHostProvider), HostRef.ssh(sampleSsh.id));
-    expect(find.text('Connect to the last used host'), findsOneWidget);
+    expect(find.text('Connect to the last host'), findsOneWidget);
   });
 
   testWidgets('Ask AI in the bar asks how to connect a computer', (tester) async {
@@ -82,7 +82,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    expect(c.read(composeInboxProvider).single.text, '/dsh-go-guide How do I connect to my own computer or server? How is it different from using this device?');
+    expect(c.read(composeInboxProvider).single.text, '/dsh-go-guide How do I connect my own computer or server, and how is that different from this phone?');
   });
 
   testWidgets('the startup preference stays out of the way until a remote host exists', (tester) async {

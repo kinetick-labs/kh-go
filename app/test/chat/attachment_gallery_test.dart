@@ -207,7 +207,7 @@ void main() {
       await pumpFrames(tester);
       await tester.tap(find.bySemanticsLabel('Image').at(1));
       await pumpFrames(tester);
-      await tester.tap(find.byTooltip('Save to album'));
+      await tester.tap(find.byTooltip('Save to Photos'));
       await pumpFrames(tester);
       expect(saves, hasLength(1));
       expect((saves[0].arguments as Map)['name'], 'second.png');
@@ -215,12 +215,12 @@ void main() {
 
       await _swipe(tester, next: true);
       _expectPage(3, 3);
-      expect(find.byTooltip('Save to album'), findsOneWidget, reason: 'saved tick belongs to the previous picture');
+      expect(find.byTooltip('Save to Photos'), findsOneWidget, reason: 'saved tick belongs to the previous picture');
       await tester.longPress(find.byType(ImagePager));
       await pumpFrames(tester);
-      expect(find.widgetWithText(SettingsTile, 'Save to album'), findsOneWidget);
+      expect(find.widgetWithText(SettingsTile, 'Save to Photos'), findsOneWidget);
       expect(find.text('third.png'), findsWidgets);
-      await tester.tap(find.widgetWithText(SettingsTile, 'Save to album'));
+      await tester.tap(find.widgetWithText(SettingsTile, 'Save to Photos'));
       await pumpFrames(tester);
       expect(saves, hasLength(2));
       expect((saves[1].arguments as Map)['name'], 'third.png');

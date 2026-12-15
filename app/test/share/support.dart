@@ -66,7 +66,7 @@ ShareContent sampleReplyContent() => ShareContent(
 
 /// A reply longer than the old one-card truncation budget.
 String longAnswer() =>
-    [for (var i = 1; i <= 24; i++) '$i. 第 $i 步：检查 `step_$i.dart` 里的状态机，确认每个分支在出错时都会把按钮恢复成可点状态，并补一条对应的单元测试。']
+    [for (var i = 1; i <= 24; i++) '$i. Step $i: inspect the state machine in `step_$i.dart`, make sure each branch restores the button to tappable when an error occurs, and add a corresponding unit test.']
         .join('\n\n');
 
 ShareContent sampleLongContent() => ShareContent(

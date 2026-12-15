@@ -87,7 +87,7 @@ void main() {
     await _settle(tester);
     final path = await tavern.path(chat);
     expect(path.map((m) => m.text), contains('What is going on outside?'));
-    expect(find.textContaining('The cellar'), findsOneWidget); // the reply to it
+    expect(find.textContaining('地下室'), findsOneWidget); // the reply to it
     // The box keeps what was being written.
     expect(find.widgetWithText(TextField, '*sits down by the fireplace*'), findsOneWidget);
   });

@@ -80,7 +80,7 @@ void main() {
 
   testWidgets('a picture that can no longer be read: says so, nothing to save', (tester) async {
     await pump(tester, fixtureWallpaper(brokenFixture));
-    expect(find.text('Unable to read this image'), findsOneWidget);
+    expect(find.text('Couldn’t read this picture'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
@@ -91,7 +91,7 @@ Future<void> land(WidgetTester tester) async {
   bool landed() =>
       find.byType(WallpaperEditorPage).evaluate().isEmpty ||
       find.byKey(const ValueKey('wallpaper-editor-view')).evaluate().isNotEmpty ||
-      find.text('Unable to read this image').evaluate().isNotEmpty;
+      find.text('Couldn’t read this picture').evaluate().isNotEmpty;
   // Waiting doesn't move the test clock; the fixed pumps after it do.
   for (var i = 0; i < 8 || (!landed() && i < 400); i++) {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));

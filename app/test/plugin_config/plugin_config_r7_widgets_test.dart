@@ -27,9 +27,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../engine_settings/support.dart';
 import 'support.dart';
 
-const _fixed = 'Fixed by the config file';
-const _fixedNote = 'Fixed by the config file; you can only view it here';
-const _listFailed = 'Failed to read the plugin list. Try again later';
+const _fixed = 'Set by configuration file';
+const _fixedNote = 'Set by a configuration file. View only here.';
+const _listFailed = "Couldn't read the plugin list. Try again later.";
 
 /// A button that opens [open] from a context under the app's providers.
 Future<void> _launch(WidgetTester tester, void Function(BuildContext context) open, MemoryPluginConfigApi api) async {
@@ -61,12 +61,12 @@ void main() {
 
   testWidgets('Settings › Engine parameters › Plugins: three names apart, the covered one marked', (tester) async {
     await pumpConfigPage(tester, const EngineSettingsHubPage(), voiceKitApi(), host: voiceKitHost(), height: 1200);
-    for (final title in ['Voice input · Speech recognition', 'Voice input · SenseVoice local recognition', 'Voice input · Speech transcription API', 'Translation', 'Weather']) {
+    for (final title in ['Voice input · Speech recognition', 'Voice input · Local SenseVoice recognition', 'Voice input · Speech transcription API', 'Translator', 'Weather']) {
       expect(_tile(title), findsOneWidget, reason: title);
     }
     expect(find.text(_fixed), findsOneWidget);
-    expect(find.descendant(of: _tile('Voice input · SenseVoice local recognition'), matching: find.text(_fixed)), findsOneWidget);
-    await tester.tap(find.text('Voice input · SenseVoice local recognition'));
+    expect(find.descendant(of: _tile('Voice input · Local SenseVoice recognition'), matching: find.text(_fixed)), findsOneWidget);
+    await tester.tap(find.text('Voice input · Local SenseVoice recognition'));
     await flush(tester);
     expect(find.byType(PluginConfigPage), findsOneWidget);
     expect(find.text(_fixedNote), findsOneWidget);
@@ -79,7 +79,7 @@ void main() {
       voiceKitApi(),
       host: voiceKitHost(),
     );
-    expect(find.text('Voice input · SenseVoice local recognition'), findsWidgets);
+    expect(find.text('Voice input · Local SenseVoice recognition'), findsWidgets);
     expect(find.text(_fixedNote), findsOneWidget);
   });
 
@@ -94,15 +94,15 @@ void main() {
   ) async {
     final bundle = PluginBundle.fromJson(voiceKitBundles().first);
     await _launch(tester, (context) => showBundleSheet(context, bundle), voiceKitApi());
-    for (final name in ['Speech recognition', 'SenseVoice local recognition', 'Speech transcription API']) {
+    for (final name in ['Speech recognition', 'Local SenseVoice recognition', 'Speech transcription API']) {
       expect(_row(name), findsOneWidget, reason: name);
     }
-    expect(find.descendant(of: _row('SenseVoice local recognition'), matching: find.text(_fixed)), findsOneWidget);
+    expect(find.descendant(of: _row('Local SenseVoice recognition'), matching: find.text(_fixed)), findsOneWidget);
     expect(find.descendant(of: _row('Speech recognition'), matching: find.text(_fixed)), findsNothing);
-    await tester.tap(_row('SenseVoice local recognition'));
+    await tester.tap(_row('Local SenseVoice recognition'));
     await flush(tester);
     expect(find.byType(PluginConfigPage), findsOneWidget);
-    expect(find.text('Voice input · SenseVoice local recognition'), findsWidgets);
+    expect(find.text('Voice input · Local SenseVoice recognition'), findsWidgets);
     expect(find.text(_fixedNote), findsOneWidget);
   });
 
@@ -114,7 +114,7 @@ void main() {
     );
     await tester.enterText(find.byType(TextField), 'SenseVoice');
     await flush(tester);
-    expect(find.text('Voice input · SenseVoice local recognition'), findsOneWidget);
+    expect(find.text('Voice input · Local SenseVoice recognition'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'transcription api');
     await flush(tester);
     expect(find.text('Voice input · Speech transcription API'), findsOneWidget, reason: 'the English name finds the Chinese row');
@@ -138,12 +138,12 @@ void main() {
     await tester.runAsync(() => c.read(installedPluginsProvider.notifier).refresh().catchError((Object _) {}));
     await flush(tester);
     expect(find.text(_listFailed), findsOneWidget);
-    expect(_tile('Voice input · SenseVoice local recognition'), findsNothing);
+    expect(_tile('Voice input · Local SenseVoice recognition'), findsNothing);
     expect(find.text(_fixed), findsNothing);
     host.failListBundles = false;
     await tester.tap(find.text(_listFailed));
     await flush(tester);
-    expect(find.descendant(of: _tile('Voice input · SenseVoice local recognition'), matching: find.text(_fixed)), findsOneWidget);
+    expect(find.descendant(of: _tile('Voice input · Local SenseVoice recognition'), matching: find.text(_fixed)), findsOneWidget);
   });
 
   testWidgets('the plugin list failed on the covered page: the failure replaces the form and its note', (tester) async {
@@ -170,13 +170,13 @@ void main() {
       host: voiceKitHost(),
       height: 1200,
     );
-    for (final title in ['Speech recognition', 'SenseVoice local recognition', 'Speech transcription API', 'Translation', 'Weather']) {
+    for (final title in ['Speech recognition', 'Local SenseVoice recognition', 'Speech transcription API', 'Translator', 'Weather']) {
       expect(_tile(title), findsOneWidget, reason: title);
     }
     expect(find.textContaining('Voice input ·'), findsNothing);
     expect(find.text(_fixed), findsNothing);
     expect(find.text('Read-only'), findsNothing);
-    await tester.tap(find.text('SenseVoice local recognition'));
+    await tester.tap(find.text('Local SenseVoice recognition'));
     await flush(tester);
     expect(find.byType(PluginConfigPage), findsOneWidget);
     expect(find.text(_fixedNote), findsNothing, reason: 'the list did not say; the form is read-only as before');

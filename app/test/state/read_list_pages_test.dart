@@ -309,7 +309,7 @@ void main() {
       waiting.complete(response);
     });
     await tester.pump(const Duration(milliseconds: 16));
-    expect(find.textContaining('Last result'), findsWidgets);
+    expect(find.textContaining('previous results'), findsWidgets);
     final before = scroll.position.pixels;
     await tester.drag(_scrollFinder(scroll), const Offset(0, -250));
     await tester.pump(const Duration(milliseconds: 200));
@@ -371,7 +371,7 @@ void main() {
     await tester.tap(find.text('open-providers'));
     await tester.pumpAndSettle();
     expect(find.text('Provider 0'), findsOneWidget);
-    expect(find.textContaining('Last result'), findsOneWidget);
+    expect(find.textContaining('previous results'), findsOneWidget);
     expect(waiting.isCompleted, isFalse);
     // ignore: avoid_print
     print(

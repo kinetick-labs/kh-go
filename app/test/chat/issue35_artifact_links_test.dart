@@ -33,7 +33,7 @@ void main() {
     'file:///root/report%23v1.docx': '/root/report#v1.docx',
     'file://localhost/root/a%20b.docx': '/root/a b.docx',
     '<file://localhost/root/a%2520b.docx>': '/root/a%20b.docx',
-    'out/%E6%96%87%E6%A1%A3.docx': '$cwd/out/document.docx',
+    'out/%E6%96%87%E6%A1%A3.docx': '$cwd/out/文档.docx',
     '../report.docx': '/root/report.docx',
     '<out/word report.docx>': '$cwd/out/word report.docx',
     // A Windows Host (#1430): a click opens these as the artifact card does.

@@ -101,8 +101,8 @@ Map<String, Object?> reportJson(
 
 /// The burst at [planned]: six leaves moved, more than a card shows folded.
 final _plannedLeaves = [
-  taskJson('w1', 'High-weight to-do', status: 'done', history: [revisionJson(planned, 'done', 1, 0)]),
-  taskJson('w2', 'Low-weight to-do', status: 'active', done: [2, 5], history: [revisionJson(planned + 20000, 'active', 0.4, 0)]),
+  taskJson('w1', 'High-priority todo', status: 'done', history: [revisionJson(planned, 'done', 1, 0)]),
+  taskJson('w2', 'Low-priority todo', status: 'active', done: [2, 5], history: [revisionJson(planned + 20000, 'active', 0.4, 0)]),
   taskJson('w3', 'Parent-child hierarchy can nest arbitrarily deep', status: 'done', history: [revisionJson(planned + 40000, 'done', 1, null)]),
   taskJson(
     'w4',
@@ -126,7 +126,7 @@ Map<String, Object?> timelineJson({bool withError = false}) => {
         taskJson('g1', 'Field list', status: 'active', mode: 'parallel'),
         taskJson(
           'a',
-          'Sub-agent A: compile the read-view field list',
+          'Subagent A: organize read-view field list',
           parent: 'g1',
           status: 'done',
           details: 'Ownership table for 14 fields',
@@ -134,7 +134,7 @@ Map<String, Object?> timelineJson({bool withError = false}) => {
         ),
         taskJson(
           'b',
-          'Sub-agent B: compile the usage FAQ',
+          'Subagent B: organize the usage FAQ',
           parent: 'g1',
           status: 'done',
           history: [revisionJson(delegated - _minute, 'done', 1, 0)],
@@ -143,7 +143,7 @@ Map<String, Object?> timelineJson({bool withError = false}) => {
         for (final leaf in _plannedLeaves) {...leaf, 'parent': 'g2'},
         taskJson(
           'c',
-          'Merge into one document',
+          'Merge into one description',
           parent: 'g2',
           status: 'active',
           done: [1, 4],
@@ -174,7 +174,7 @@ Map<String, Object?> timelineJson({bool withError = false}) => {
       ],
       workMs: 58000,
       progress: ['No new changes this round; the task tree has 17 leaves and is 0.6675 complete.', 'Verified: the outputs of both parallel sub-agents have been archived.'],
-      userActions: ['Now you can have me merge the checked field table and Q&A list into one document.'],
+      userActions: ['Now you can let me take the verified field table and Q&A list into one document.'],
     ),
     reportJson(
       'r1h',
@@ -186,7 +186,7 @@ Map<String, Object?> timelineJson({bool withError = false}) => {
       ],
       workMs: 58000,
       children: ['r15'],
-      progress: ['Only verification was done this hour.'],
+      progress: ['Only checking was done this hour.'],
     ),
     reportJson(
       'r4h',
@@ -202,7 +202,7 @@ Map<String, Object?> timelineJson({bool withError = false}) => {
         'No new changes this round; the <Timeline feature demo> task tree has 17 leaves, 8 unfinished, and is 0.6675 complete; this data is still a valid reference.',
         'Verified: the outputs of both parallel sub-agents have been archived; the field-list sub-agent returned an ownership table for 14 fields, and after review and correction of 2 classification errors it was written to the tree.',
       ],
-      userActions: ['Now you can have me merge the checked field table and Q&A list into one document for easy reference later.'],
+      userActions: ['Now you can let me take the verified field table and Q&A list into one document for easy reference later.'],
     ),
     reportJson(
       'quiet',

@@ -58,17 +58,17 @@ void main() {
 
   testWidgets('failure card: restoring the last good config confirms, restores, starts normally', (tester) async {
     await pump(tester, page(const EngineFailureCard()), failedStatus());
-    expect(find.text('KH Go failed to start'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Restore config'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, 'Enter safe mode'), findsOneWidget);
+    expect(find.text('KH Go couldn’t start'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Restore configuration'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Enter Safe mode'), findsOneWidget);
     expect(find.text('View logs'), findsOneWidget);
     expect(find.text('Restore will be disabled: break-required'), findsNothing);
     expect(find.text(startupFailure().summary!), findsNothing);
 
-    await tester.tap(find.text('Restore config'));
+    await tester.tap(find.text('Restore configuration'));
     await tester.pumpAndSettle();
     expect(find.text('Restore the last working configuration?'), findsOneWidget);
-    expect(find.textContaining('• Disabled: break-required'), findsOneWidget);
+    expect(find.textContaining('• Disable: break-required'), findsOneWidget);
     await tester.tap(find.text('Restore and start'));
     await tester.pumpAndSettle();
     expect(bridge.calls, contains('restoreLastKnownGood'));
@@ -83,7 +83,7 @@ void main() {
     await tester.tap(find.text('Disable third-party plugins'));
     await tester.pumpAndSettle();
     expect(find.text('Disable third-party plugins and restart normally?'), findsOneWidget);
-    expect(find.textContaining('dshmarket、dsh-plugin-save-token'), findsOneWidget);
+    expect(find.textContaining('dshmarket, dsh-plugin-save-token'), findsOneWidget);
     await tester.tap(find.text('Disable and restart'));
     await tester.pumpAndSettle();
     expect(bridge.calls, contains('disableThirdPartyPlugins'));
@@ -102,14 +102,14 @@ void main() {
     );
     await pump(tester, page(const EngineFailureCard()), failedStatus());
     // No useful LKG: safe mode is the primary action.
-    expect(find.widgetWithText(FilledButton, 'Enter safe mode'), findsOneWidget);
-    expect(find.text('Restore config'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Enter Safe mode'), findsOneWidget);
+    expect(find.text('Restore configuration'), findsNothing);
 
-    await tester.tap(find.text('Enter safe mode'));
+    await tester.tap(find.text('Enter Safe mode'));
     await tester.pumpAndSettle();
     expect(find.text('Move these files aside first?'), findsOneWidget);
     expect(find.text('/root/.dsh/.env'), findsOneWidget);
-    await tester.tap(find.text('Move aside and start'));
+    await tester.tap(find.text('Move and start'));
     await tester.pumpAndSettle();
     expect(bridge.moved, [
       ['/root/.dsh/.env'],
@@ -127,14 +127,14 @@ void main() {
     await pump(tester, page(const SafeModeCard()), safeStatus());
     await tester.pump();
     expect(find.byType(FilledButton), findsOneWidget);
-    final primary = tester.getRect(find.widgetWithText(FilledButton, 'Help me fix'));
-    final move = tester.getRect(find.widgetWithText(OutlinedButton, 'Remove patch'));
+    final primary = tester.getRect(find.widgetWithText(FilledButton, 'Help me fix it'));
+    final move = tester.getRect(find.widgetWithText(OutlinedButton, 'Move patch aside'));
     expect(move.top, greaterThan(primary.bottom));
     // Every button sits in RecoveryActions, so the gaps are its gaps.
     expect(find.descendant(of: find.byType(RecoveryActions), matching: find.byType(OutlinedButton)), findsNWidgets(3));
     expect(find.byType(OutlinedButton), findsNWidgets(3));
 
-    await tester.tap(find.text('Remove patch'));
+    await tester.tap(find.text('Move patch aside'));
     await tester.pumpAndSettle();
     expect(bridge.moved, [
       ['/root/.dsh/cordis.patch.yml'],
@@ -145,16 +145,16 @@ void main() {
   test('the move-aside button names what it moves', () {
     const patch = SafeHazard(path: 'p', kind: 'homePatch', detail: '');
     const env = SafeHazard(path: 'e', kind: 'homeEnv', detail: '');
-    expect(SafeModeActions.moveAsideLabel(const [patch]), 'Remove patch');
-    expect(SafeModeActions.moveAsideLabel(const [env]), 'Remove file');
-    expect(SafeModeActions.moveAsideLabel(const [patch, env]), 'Remove file');
+    expect(SafeModeActions.moveAsideLabel(const [patch]), 'Move patch aside');
+    expect(SafeModeActions.moveAsideLabel(const [env]), 'Move files aside');
+    expect(SafeModeActions.moveAsideLabel(const [patch, env]), 'Move files aside');
   });
 
   testWidgets('failure card: the log sheet shows the failure output', (tester) async {
     await pump(tester, page(const EngineFailureCard()), failedStatus());
     await tester.tap(find.text('View logs'));
     await tester.pumpAndSettle();
-    expect(find.text('Logs before and after the failure'), findsOneWidget);
+    expect(find.text('Logs around the failure'), findsOneWidget);
     final log = tester.widget<LogView>(find.byType(LogView));
     expect(log.lines, bridge.log);
     expect(find.text(startupFailure().summary!), findsOneWidget);
@@ -162,22 +162,22 @@ void main() {
 
   testWidgets('failure card stays hidden while the engine runs', (tester) async {
     await pump(tester, page(const EngineFailureCard()), const RuntimeStatus(phase: RuntimePhase.running));
-    expect(find.text('KH Go failed to start'), findsNothing);
+    expect(find.text('KH Go couldn’t start'), findsNothing);
     expect(find.byType(FilledButton), findsNothing);
   });
 
   testWidgets('banner: repair draft is queued, not sent; leaving safe mode restarts normally', (tester) async {
     final container = await pump(tester, page(const SafeModeBanner()), safeStatus());
-    expect(find.text('Safe Mode · Plugins not loaded'), findsOneWidget);
+    expect(find.text('Safe mode · Plugins not loaded'), findsOneWidget);
 
-    await tester.tap(find.text('Help me fix'));
+    await tester.tap(find.text('Help me fix it'));
     await tester.pump();
     final draft = container.read(repairDraftProvider);
-    expect(draft, startsWith('My KH Go normal mode has a problem (startup failed, suspicious plugin: break-required)'));
+    expect(draft, startsWith('My KH Go has a problem in normal mode (Failed to start, suspected plugins: break-required)'));
     expect(container.read(repairDraftProvider.notifier).take(), draft);
     expect(container.read(repairDraftProvider), isNull);
 
-    await tester.tap(find.text('Normal startup'));
+    await tester.tap(find.text('Start normally'));
     await tester.pumpAndSettle();
     expect(find.text('Return to normal mode?'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Return to normal mode'));
@@ -189,7 +189,7 @@ void main() {
   testWidgets('banner: a custom repair callback replaces the default', (tester) async {
     var called = 0;
     await pump(tester, page(SafeModeBanner(onRepair: () => called++)), safeStatus());
-    await tester.tap(find.text('Help me fix'));
+    await tester.tap(find.text('Help me fix it'));
     expect(called, 1);
   });
 
@@ -200,7 +200,7 @@ void main() {
       const RuntimeStatus(phase: RuntimePhase.running, safeState: SafeModeState.probation),
     );
     expect(find.text('Trying normal mode'), findsOneWidget);
-    expect(find.text('Normal startup'), findsNothing);
+    expect(find.text('Start normally'), findsNothing);
   });
 
   testWidgets('notices show once as snack bars', (tester) async {
@@ -212,7 +212,7 @@ void main() {
 
   testWidgets('settings tiles switch automatic safe mode natively', (tester) async {
     await pump(tester, page(const SafeModeSettingsTiles()), failedStatus());
-    expect(find.text('Start in safe mode'), findsOneWidget);
+    expect(find.text('Start in Safe mode'), findsOneWidget);
     await tester.tap(find.byType(Switch));
     await tester.pump();
     expect(bridge.calls, contains('setAutoSafe:false'));

@@ -60,7 +60,7 @@ void main() {
       now = now.add(const Duration(seconds: 61));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Time’s up'), findsOneWidget);
+      expect(find.text("Time's up"), findsOneWidget);
       expect(find.text('00:00'), findsOneWidget);
       await tester.tap(find.byIcon(AppIcons.restart));
       await tester.pump(const Duration(milliseconds: 100));
@@ -133,16 +133,16 @@ void main() {
     await tester.pumpWidget(card(const ValueKey(2)));
     await tester.pump();
     expect(find.text('2/2'), findsOneWidget);
-    await tester.tap(find.text('Clear selections'));
+    await tester.tap(find.text('Clear ticks'));
     await pumpFrames(tester, 20);
     expect(find.text('0/2'), findsOneWidget);
   });
 
   test('a mini app is one line when a reply is copied', () {
-    const reply = '做好了：\n\n```dsh-app\n<!doctype html>\n<title> 贪吃蛇 </title>\n<canvas></canvas>\n```\n\n玩得开心';
-    expect(dshUiPlainText(reply), '做好了：\n\n[小应用] 贪吃蛇\n\n玩得开心');
+    const reply = 'Done:\n\n```dsh-app\n<!doctype html>\n<title> Snake </title>\n<canvas></canvas>\n```\n\nHave fun';
+    expect(dshUiPlainText(reply), 'Done:\n\n[Mini app] Snake\n\nHave fun');
     expect(dshUiPlainText('```dsh-app\n<p>hi</p>\n```'), '[Mini app] Mini app');
-    expect(dshUiPlainText('```dsh-app demo\n<TITLE>计时</TITLE>\n```'), '[Mini app] Timer');
+    expect(dshUiPlainText('```dsh-app demo\n<TITLE>Timer</TITLE>\n```'), '[Mini app] Timer');
     final hostile = '```dsh-app\n${'<title' * 20000}\n```';
     final watch = Stopwatch()..start();
     dshUiPlainText(hostile);
@@ -180,7 +180,7 @@ void main() {
       now = now.add(const Duration(minutes: 6));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('Time’s up'), findsOneWidget);
+      expect(find.text("Time's up"), findsOneWidget);
       expect(find.text('25:00'), findsOneWidget);
     });
   });

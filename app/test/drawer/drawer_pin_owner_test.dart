@@ -135,7 +135,7 @@ void main() {
           return;
         }
         if (focus == 'notice') {
-          expect(find.text(unpin ? 'Unpinned 2 conversations' : 'Pinned 2 conversations'), findsNothing);
+          expect(find.text(unpin ? 'Unpinned 2 chats' : 'Pinned 2 chats'), findsNothing);
         }
         expect(hostB.received, isEmpty, reason: 'A bulk intent cannot send its remaining request to B.');
         expect(
@@ -156,7 +156,7 @@ void main() {
     expect(host.received.map((item) => item.id), ['s2', 's1']);
     expect(host.pinned, ['s1', 's2']);
     expect(container.read(drawerSelectionProvider), isNull);
-    expect(find.text('Pinned 2 conversations'), findsOneWidget);
+    expect(find.text('Pinned 2 chats'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   for (final transition in ['ABA', 'reconnect', 'new selection', 'late error']) {
@@ -199,11 +199,11 @@ void main() {
       final newer = container.read(drawerSelectionProvider);
       gate.complete();
       await _settle(tester);
-      if (transition == 'late error') expect(find.text('Could not pin, try again later'), findsNothing);
+      if (transition == 'late error') expect(find.text('Couldn’t pin. Try again later.'), findsNothing);
       expect(container.read(drawerSelectionProvider), same(newer));
       expect(hostA.received, hasLength(transition == 'new selection' ? 2 : 1));
-      expect(find.text('Pinned 2 conversations'), findsNothing);
-      expect(find.text('Could not pin, try again later'), findsNothing);
+      expect(find.text('Pinned 2 chats'), findsNothing);
+      expect(find.text('Couldn’t pin. Try again later.'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
@@ -239,7 +239,7 @@ void main() {
     await _settle(tester);
     expect(host.received.map((item) => item.id), ['s2', 's1']);
     expect(container.read(drawerSelectionProvider), isNull);
-    expect(find.text('Could not pin, try again later'), findsOneWidget);
+    expect(find.text('Couldn’t pin. Try again later.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   testWidgets('container disposal retires a held batch without another request', (tester) async {
@@ -286,7 +286,7 @@ void main() {
     expect(host.received.map((item) => item.id), ['s2', 's1']);
     expect(newer, isNotNull);
     expect(container.read(drawerSelectionProvider), same(newer));
-    expect(find.text('Pinned 2 conversations'), findsNothing);
+    expect(find.text('Pinned 2 chats'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

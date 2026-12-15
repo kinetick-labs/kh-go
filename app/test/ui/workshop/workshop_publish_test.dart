@@ -220,7 +220,7 @@ void _expectWords(WidgetTester tester) {
 Finder _field(String name) => find.byKey(ValueKey('workshop-publish-$name'));
 
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
   await tester.pump();
   await tester.tap(finder);
   await _settle(tester);
@@ -247,7 +247,7 @@ Future<void> _toReview(WidgetTester tester) async {
 
 /// Picks the companion and fills in everything: it has no defaults.
 Future<void> _fillCompanion(WidgetTester tester) async {
-  await _tapVisible(tester, find.text('Current companion'));
+  await _tapVisible(tester, find.text('Your current companion'));
   await tester.enterText(_field('title-zh'), 'Buddy');
   await tester.enterText(_field('title-en'), 'Buddy');
   await tester.enterText(_field('id'), 'buddy');
@@ -267,7 +267,7 @@ Future<void> _toUnknown(WidgetTester tester, _World world) async {
 
 const _bothPreviews = ['pet-idle', 'companion-preview'];
 final _previewSwitch = find.byKey(const ValueKey('workshop-publish-preview-switch'));
-final _letGo = find.widgetWithText(TextButton, 'Drop this record');
+final _letGo = find.widgetWithText(TextButton, 'Let go of this record');
 final _letGoDialog = find.byType(AlertDialog);
 
 WorkshopPublishState _publish(WidgetTester tester) => _container(tester).read(workshopPublishProvider);
@@ -289,7 +289,7 @@ void main() {
       final world = _World(account: authSignedOut)..capabilities(uploads: false);
       await _open(tester, world);
 
-      expect(find.text('The workshop is not accepting submissions right now'), findsOneWidget);
+      expect(find.text("The Workshop isn't taking submissions right now"), findsOneWidget);
       expect(find.text('Sign in with GitHub'), findsNothing);
       expect(find.byType(FilledButton), findsNothing);
       _expectWords(tester);
@@ -299,8 +299,8 @@ void main() {
       final world = _World(account: authSignedOut);
       await _open(tester, world);
 
-      expect(find.text('Sign in to your GitHub account first'), findsOneWidget);
-      expect(find.text('The workshop uses a GitHub account to confirm who submitted.'), findsOneWidget);
+      expect(find.text('Sign in with GitHub first'), findsOneWidget);
+      expect(find.text('The Workshop uses your GitHub account to know who is submitting.'), findsOneWidget);
       expect(world.preferences.reads, 0);
 
       await tester.tap(find.text('Sign in with GitHub'));
@@ -314,23 +314,23 @@ void main() {
       world.client.readCapabilities = () async => throw const WorkshopException('workshop_network');
       await _open(tester, world);
 
-      expect(find.text('Cannot open the workshop right now'), findsOneWidget);
-      expect(find.text('No network connection; try again later.'), findsOneWidget);
+      expect(find.text("The Workshop can't be opened right now"), findsOneWidget);
+      expect(find.text('No connection. Try again later.'), findsOneWidget);
       _expectWords(tester);
 
       world.client.readCapabilities = null;
       await tester.tap(find.text('Retry'));
       await _settle(tester);
-      expect(find.text('Choose one to submit'), findsOneWidget);
+      expect(find.text('Choose what to submit'), findsOneWidget);
     });
 
     testWidgets('no account profile yet: nothing is read or started', (tester) async {
       final world = _World(account: authSignedIn(userId: null));
       await _open(tester, world);
 
-      expect(find.text('GitHub account profile has not been read yet'), findsOneWidget);
+      expect(find.text("Couldn't read your GitHub account yet"), findsOneWidget);
       expect(world.preferences.reads, 0);
-      expect(find.text('Choose one to submit'), findsNothing);
+      expect(find.text('Choose what to submit'), findsNothing);
     });
   });
 
@@ -339,8 +339,8 @@ void main() {
       final world = _World()..preferences.accepted.clear();
       await _open(tester, world);
 
-      expect(find.text('Let the workshop verify your GitHub identity'), findsOneWidget);
-      expect(find.textContaining('GitHub sign-in credentials'), findsOneWidget);
+      expect(find.text('Let the Workshop confirm your GitHub identity'), findsOneWidget);
+      expect(find.textContaining('GitHub sign-in credential'), findsOneWidget);
       expect(find.text(authWorker.host), findsOneWidget);
       expect(find.text(authAccount.host), findsOneWidget);
       expect(find.text('Agree and continue'), findsOneWidget);
@@ -361,7 +361,7 @@ void main() {
       expect(world.preferences.writes, 1);
       expect(world.preferences.accepted, {world.preferences.pair(authWorker, authAccount)});
       expect(world.events, ['read-pending']);
-      expect(find.text('Choose one to submit'), findsOneWidget);
+      expect(find.text('Choose what to submit'), findsOneWidget);
     });
 
     testWidgets('「暂不」 leaves the page and agrees to nothing', (tester) async {
@@ -388,18 +388,18 @@ void main() {
       await tester.pump();
 
       expect(world.preferences.writes, 0);
-      expect(find.text('The address just changed; please reconfirm according to what is shown now.'), findsOneWidget);
+      expect(find.text('The addresses just changed. Please confirm the ones shown now.'), findsOneWidget);
       expect(find.text('Agree and continue'), findsOneWidget);
       _expectWords(tester);
 
       gate.complete(world.client.value);
       await refresh;
       await _settle(tester);
-      expect(find.text('The address just changed; please reconfirm according to what is shown now.'), findsNothing);
+      expect(find.text('The addresses just changed. Please confirm the ones shown now.'), findsNothing);
       await tester.tap(find.text('Agree and continue'));
       await _settle(tester);
       expect(world.preferences.writes, 1);
-      expect(find.text('Choose one to submit'), findsOneWidget);
+      expect(find.text('Choose what to submit'), findsOneWidget);
     });
 
     testWidgets('a consent that could not be saved is said to be for now only', (tester) async {
@@ -410,8 +410,8 @@ void main() {
       await tester.tap(find.text('Agree and continue'));
       await _settle(tester);
 
-      expect(find.text('This consent has taken effect, but it could not be saved locally; it may ask again next time.'), findsOneWidget);
-      expect(find.text('Choose one to submit'), findsOneWidget);
+      expect(find.text("Your consent counts for now, but it couldn't be saved on this phone. You may be asked again."), findsOneWidget);
+      expect(find.text('Choose what to submit'), findsOneWidget);
       _expectWords(tester);
     });
   });
@@ -422,8 +422,8 @@ void main() {
       world.preferences.reading = (_) async => throw const WorkshopException('workshop_preferences');
       await _open(tester, world);
 
-      expect(find.text('Could not read the record of the last submission'), findsOneWidget);
-      expect(find.text('Choose one to submit'), findsNothing);
+      expect(find.text("Couldn't read the record of your last submission"), findsOneWidget);
+      expect(find.text('Choose what to submit'), findsNothing);
       expect(world.preferences.reads, 1, reason: 'asked once, not on every build');
       _expectWords(tester);
 
@@ -431,7 +431,7 @@ void main() {
       await tester.tap(find.text('Retry'));
       await _settle(tester);
       expect(world.preferences.reads, 2);
-      expect(find.text('Choose one to submit'), findsOneWidget);
+      expect(find.text('Choose what to submit'), findsOneWidget);
     });
 
     testWidgets('one left from before is shown instead of the form, and continues as the same request', (tester) async {
@@ -448,17 +448,17 @@ void main() {
       world.client.creating = null;
       await _open(tester, world);
 
-      expect(find.text('There is a submission that has not finished'), findsOneWidget);
+      expect(find.text("One submission isn't finished"), findsOneWidget);
       expect(find.text('Kitty'), findsOneWidget);
-      expect(find.text('Choose one to submit'), findsNothing);
+      expect(find.text('Choose what to submit'), findsNothing);
       expect(find.text('Next'), findsNothing);
       expect(world.client.creates, hasLength(1), reason: 'restoring sends nothing');
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Continue submitting'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
       await _settle(tester);
       expect(world.client.creates, hasLength(2));
       expect(world.client.creates.last.requestId, first);
-      expect(find.text('Submitted to the workshop, awaiting review'), findsOneWidget);
+      expect(find.text('Sent to the Workshop, waiting for review'), findsOneWidget);
     });
   });
 
@@ -486,15 +486,15 @@ void main() {
       final world = _World()..loadSources = () => loading.future;
       await _open(tester, world);
 
-      final chooseFile = find.text('Choose from files');
-      expect(find.text('A ZIP of a theme, pet, or companion; no need to import first'), findsOneWidget);
+      final chooseFile = find.text('Choose a file');
+      expect(find.text('A theme, pet, or companion ZIP; no need to import it first'), findsOneWidget);
       await _tapVisible(tester, chooseFile);
-      expect(find.text('Could not read or write files on the phone.'), findsOneWidget);
+      expect(find.text("Couldn't read or write files on this phone."), findsOneWidget);
       await _tapVisible(tester, chooseFile);
       expect(picker.picks, 2);
       loading.complete(WorkshopPublishSources(issues: {'theme': const WorkshopException('workshop_storage')}));
       await _settle(tester);
-      expect(find.text('Could not read local theme packages.'), findsOneWidget);
+      expect(find.text("Couldn't read the theme packs on this phone."), findsOneWidget);
       expect(chooseFile, findsOneWidget);
       await _clearNotice(tester);
     });
@@ -505,12 +505,12 @@ void main() {
       await _open(tester, world);
 
       expect(find.text('Cat'), findsOneWidget);
-      expect(find.text('Pixel Pet'), findsOneWidget);
-      expect(find.text('Current companion'), findsOneWidget);
-      expect(find.text('Companion works are temporarily closed.'), findsOneWidget);
+      expect(find.text('Pixel pets'), findsOneWidget);
+      expect(find.text('Your current companion'), findsOneWidget);
+      expect(find.text('Companion items are turned off for now.'), findsOneWidget);
       _expectWords(tester);
 
-      await tester.tap(find.text('Current companion'));
+      await tester.tap(find.text('Your current companion'));
       await _settle(tester);
       expect(find.text('Next'), findsNothing, reason: 'a source the workshop will not take is not picked');
     });
@@ -519,7 +519,7 @@ void main() {
       final world = _World()..issues = {'companion': const WorkshopException('workshop_companion_unavailable')};
       await _open(tester, world);
 
-      expect(find.text('There is no companion on this device yet; go to the Companion Cabin to invite one first.'), findsOneWidget);
+      expect(find.text("There's no companion on this phone yet. Invite one in the Companion room first."), findsOneWidget);
       _expectWords(tester);
     });
 
@@ -531,8 +531,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('The previous step has not finished; please wait.'), findsOneWidget);
-      expect(find.text('Choose one to submit'), findsOneWidget);
+      expect(find.text('The previous step is still running. One moment.'), findsOneWidget);
+      expect(find.text('Choose what to submit'), findsOneWidget);
       expect(find.text('Next'), findsNothing);
       await _clearNotice(tester);
     });
@@ -554,10 +554,10 @@ void main() {
 
       // Left empty is filled in (the other name, the account, Author authorization); only
       // what was typed wrong is said.
-      expect(find.text('Name cannot be empty, up to 120 characters'), findsNothing);
-      expect(find.text('Only lowercase letters, numbers, and hyphens, up to 40 characters'), findsOneWidget);
-      expect(find.text('Use a version number like 1.0.0'), findsOneWidget);
-      expect(find.text('Author cannot be empty, up to 256 characters'), findsNothing);
+      expect(find.text('Enter a name, up to 120 characters'), findsNothing);
+      expect(find.text('Lowercase letters, digits and hyphens only, up to 40 characters'), findsOneWidget);
+      expect(find.text('Write a version like 1.0.0'), findsOneWidget);
+      expect(find.text('Enter an author, up to 256 characters'), findsNothing);
       expect(find.text('Choose a license'), findsNothing);
       expect(find.text('Enter a link starting with https://'), findsNothing);
       expect(world.events, ['read-pending']);
@@ -567,14 +567,14 @@ void main() {
       // Mending a field takes its line away.
       await tester.enterText(_field('version'), '1.2.0');
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Use a version number like 1.0.0'), findsNothing);
+      expect(find.text('Write a version like 1.0.0'), findsNothing);
     });
 
     testWidgets('a line break typed or pasted into the description becomes a space', (tester) async {
       final world = _World();
       await _open(tester, world);
       await _fillForm(tester);
-      await tester.enterText(_field('description'), '一只猫\n会打哈欠');
+      await tester.enterText(_field('description'), 'A cat\nthat yawns');
       await tester.pump();
       expect(tester.widget<TextField>(_field('description')).controller!.text, 'A cat that yawns');
 
@@ -595,7 +595,7 @@ void main() {
       await tester.tap(find.byTooltip('Back'));
       await _settle(tester);
       expect(find.text('Discard changes?'), findsOneWidget);
-      await tester.tap(find.text('Continue editing'));
+      await tester.tap(find.text('Keep editing'));
       await _settle(tester);
       expect(find.byType(WorkshopPublishPage), findsOneWidget);
 
@@ -614,7 +614,7 @@ void main() {
       await tester.tap(find.text('Next'));
       await _settle(tester);
 
-      expect(find.text('Could not read or write files on the phone.'), findsOneWidget);
+      expect(find.text("Couldn't read or write files on this phone."), findsOneWidget);
       expect(find.text('Next'), findsOneWidget);
       expect(world.client.creates, isEmpty);
       _expectWords(tester);
@@ -634,25 +634,25 @@ void main() {
       expect(find.text('Kitty'), findsOneWidget);
       expect(find.text('Files in the package'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
-      expect(find.text('I confirm that I have the right to share this content'), findsOneWidget);
+      expect(find.text('I confirm I have the right to share this'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(FilledButton, 'Submit'));
       await _settle(tester);
-      expect(find.text('First confirm that you have the right to share this content'), findsOneWidget);
+      expect(find.text('Confirm that you have the right to share this first'), findsOneWidget);
       expect(world.client.creates, isEmpty);
       _expectWords(tester);
 
       await _tapVisible(tester, find.byKey(const ValueKey('workshop-publish-rights')));
-      expect(find.text('First confirm that you have the right to share this content'), findsNothing);
+      expect(find.text('Confirm that you have the right to share this first'), findsNothing);
       await tester.tap(find.widgetWithText(FilledButton, 'Submit'));
       await _settle(tester);
 
       expect(world.client.creates.single.rights, isTrue);
       expect(world.client.uploads, hasLength(1));
-      expect(find.text('Submitted to the workshop, awaiting review'), findsOneWidget);
+      expect(find.text('Sent to the Workshop, waiting for review'), findsOneWidget);
       _expectWords(tester);
 
-      await tester.tap(find.text('Back to my submissions'));
+      await tester.tap(find.text('Back to My uploads'));
       await _settle(tester);
       expect(find.byType(WorkshopPublishPage), findsNothing);
       expect(openMine, isTrue);
@@ -660,8 +660,8 @@ void main() {
       // Coming back is for sending something else, not for reading it again.
       await tester.tap(find.text('open'));
       await _settle(tester);
-      expect(find.text('Submitted to the workshop, awaiting review'), findsNothing);
-      expect(find.text('Choose one to submit'), findsOneWidget);
+      expect(find.text('Sent to the Workshop, waiting for review'), findsNothing);
+      expect(find.text('Choose what to submit'), findsOneWidget);
       expect(world.client.creates, hasLength(1));
     });
 
@@ -703,7 +703,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('The previous step has not finished; please wait.'), findsOneWidget);
+      expect(find.text('The previous step is still running. One moment.'), findsOneWidget);
       expect(_container(tester).read(workshopPublishProvider).input.rightsConfirmed, isFalse);
       await _clearNotice(tester);
     });
@@ -726,18 +726,18 @@ void main() {
       await tester.pump();
       expect(find.text('Uploading'), findsOneWidget);
       expect(tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value, 0.25);
-      expect(find.text('Submitted to the workshop, awaiting review'), findsNothing);
+      expect(find.text('Sent to the Workshop, waiting for review'), findsNothing);
 
       upload.progress!(4, 4);
       await tester.pump();
-      expect(find.text('Upload complete, waiting for the workshop to confirm…'), findsOneWidget);
+      expect(find.text('All sent. Waiting for the Workshop…'), findsOneWidget);
       expect(tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value, isNull);
-      expect(find.text('Submitted to the workshop, awaiting review'), findsNothing);
+      expect(find.text('Sent to the Workshop, waiting for review'), findsNothing);
       expect(find.byType(FilledButton), findsNothing, reason: 'nothing to press while it is being sent');
 
       answer.complete(publishResult(upload.draft.metadata, id: upload.draft.id, status: WorkshopSubmissionStatus.pending));
       await _settle(tester);
-      expect(find.text('Submitted to the workshop, awaiting review'), findsOneWidget);
+      expect(find.text('Sent to the Workshop, waiting for review'), findsOneWidget);
     });
 
     testWidgets('an unknown result is called unknown and only the same request can be asked again', (tester) async {
@@ -748,8 +748,8 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Submit'));
       await _settle(tester);
 
-      expect(find.text('Not sure whether it was submitted'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'View result'), findsOneWidget);
+      expect(find.text('Not sure whether it was sent'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Check result'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Submit'), findsNothing);
       expect(find.byType(FilledButton), findsOneWidget, reason: 'asking again is the only thing offered');
       expect(find.text('Next'), findsNothing);
@@ -757,12 +757,12 @@ void main() {
       expect(find.text('Retry'), findsNothing);
       _expectWords(tester);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'View result'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Check result'));
       await _settle(tester);
       expect(world.client.creates, hasLength(2));
       expect(world.client.creates.last.requestId, world.client.creates.first.requestId);
       expect(world.ids, 1, reason: 'no second request id was ever made');
-      expect(find.text('Not sure whether it was submitted'), findsOneWidget);
+      expect(find.text('Not sure whether it was sent'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Check again'), findsOneWidget);
 
       world.client.creating = (call) async =>
@@ -771,7 +771,7 @@ void main() {
       await _settle(tester);
       expect(world.client.creates.last.requestId, world.client.creates.first.requestId);
       expect(world.client.uploads, isEmpty, reason: 'it had arrived: nothing is uploaded twice');
-      expect(find.text('Submitted to the workshop, awaiting review'), findsOneWidget);
+      expect(find.text('Sent to the Workshop, waiting for review'), findsOneWidget);
     });
 
     testWidgets('refused before it was sent: the reason, a locked submission, and one way on', (tester) async {
@@ -782,20 +782,20 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Submit'));
       await _settle(tester);
 
-      expect(find.text('There is a submission that has not finished'), findsOneWidget);
-      expect(find.text('Companion works are temporarily closed.'), findsOneWidget);
-      expect(find.textContaining('Cannot edit right now'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Continue submitting'), findsOneWidget);
+      expect(find.text("One submission isn't finished"), findsOneWidget);
+      expect(find.text('Companion items are turned off for now.'), findsOneWidget);
+      expect(find.textContaining('Details are locked for now'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Continue'), findsOneWidget);
       expect(find.text('Change'), findsNothing);
       expect(find.text('Edit details'), findsNothing);
-      expect(find.text('Choose one to submit'), findsNothing);
+      expect(find.text('Choose what to submit'), findsNothing);
       _expectWords(tester);
 
       world.client.creating = null;
-      await tester.tap(find.widgetWithText(FilledButton, 'Continue submitting'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
       await _settle(tester);
       expect(world.client.creates.last.requestId, world.client.creates.first.requestId);
-      expect(find.text('Submitted to the workshop, awaiting review'), findsOneWidget);
+      expect(find.text('Sent to the Workshop, waiting for review'), findsOneWidget);
     });
 
     testWidgets('known not to have been sent: 「回去修改」 returns to the form with what was typed', (tester) async {
@@ -807,10 +807,10 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Submit'));
       await _settle(tester);
 
-      expect(find.text('There is a submission that has not finished'), findsOneWidget);
-      expect(find.textContaining('This one hasn’t been sent yet'), findsOneWidget);
-      expect(find.textContaining('Can’t edit it for now'), findsNothing);
-      expect(find.widgetWithText(FilledButton, 'Continue submitting'), findsOneWidget);
+      expect(find.text("One submission isn't finished"), findsOneWidget);
+      expect(find.textContaining('Not sent yet'), findsOneWidget);
+      expect(find.textContaining('Details are locked for now'), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Continue'), findsOneWidget);
       _expectWords(tester);
 
       await _tapVisible(tester, find.text('Go back and edit'));
@@ -821,7 +821,7 @@ void main() {
       // The form again, with the details as they were typed.
       expect(find.text('Next'), findsOneWidget);
       expect(tester.widget<TextField>(_field('id')).controller!.text, 'cat');
-      expect(find.text('A submission is still in progress'), findsNothing);
+      expect(find.text("One submission isn't finished"), findsNothing);
     });
 
     testWidgets('a rejected one can be sent again, with the tick taken back', (tester) async {
@@ -833,8 +833,8 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Submit'));
       await _settle(tester);
 
-      expect(find.text('This submission didn’t pass review'), findsOneWidget);
-      expect(find.text('Back to my submissions'), findsNothing);
+      expect(find.text("This submission wasn't approved"), findsOneWidget);
+      expect(find.text('Back to My uploads'), findsNothing);
 
       await tester.tap(find.text('Submit again'));
       await _settle(tester);
@@ -858,7 +858,7 @@ void main() {
       await _settle(tester);
       // Still the result, with the record already cleared: what failed is
       // the step after it.
-      expect(find.text('This submission didn’t pass review'), findsOneWidget);
+      expect(find.text("This submission wasn't approved"), findsOneWidget);
       expect(_container(tester).read(workshopPublishProvider).hasPending, isFalse);
       expect(_container(tester).read(workshopPublishProvider).preferenceError, isNotNull);
       _expectWords(tester);
@@ -881,15 +881,15 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Submit'));
       await _settle(tester);
 
-      expect(find.text('Handed to the workshop, awaiting review'), findsOneWidget);
-      expect(find.text('The result is confirmed, but the local submission record couldn’t be cleared.'), findsOneWidget);
+      expect(find.text('Sent to the Workshop, waiting for review'), findsOneWidget);
+      expect(find.text("The result is confirmed, but the record on this phone couldn't be cleared."), findsOneWidget);
       _expectWords(tester);
 
       world.preferences.clearing = null;
       await tester.tap(find.text('Retry'));
       await _settle(tester);
       expect(world.client.creates, hasLength(1), reason: 'clearing the record sends nothing');
-      expect(find.text('The result is confirmed, but the local submission record couldn’t be cleared.'), findsNothing);
+      expect(find.text("The result is confirmed, but the record on this phone couldn't be cleared."), findsNothing);
     });
   });
 
@@ -899,23 +899,23 @@ void main() {
       await _open(tester, world);
       await _fillForm(tester);
 
-      expect(find.text('Preview image'), findsOneWidget);
-      expect(find.text('Show a preview image in the workshop'), findsOneWidget);
-      expect(find.text('Use the first frame of the idle animation'), findsOneWidget);
+      expect(find.text('Preview'), findsOneWidget);
+      expect(find.text('Show a preview in the Workshop'), findsOneWidget);
+      expect(find.text('The first frame of the idle animation'), findsOneWidget);
       expect(tester.widget<Switch>(_previewSwitch).value, isTrue);
       expect(_publish(tester).source?.previewSource, 'pet-idle');
       expect(find.text('Cover (optional)'), findsNothing);
 
       await tester.tap(find.text('Next'));
       await _settle(tester);
-      expect(find.text('First frame of the idle animation'), findsOneWidget);
-      expect(find.text('No preview image'), findsNothing);
+      expect(find.text('First idle frame'), findsOneWidget);
+      expect(find.text('No preview'), findsNothing);
       await _tapVisible(tester, find.byKey(const ValueKey('workshop-publish-rights')));
       await tester.tap(find.widgetWithText(FilledButton, 'Submit'));
       await _settle(tester);
 
       expect(world.client.creates.single.metadata.previewSource, 'pet-idle');
-      expect(find.text('Handed to the workshop, awaiting review'), findsOneWidget);
+      expect(find.text('Sent to the Workshop, waiting for review'), findsOneWidget);
       _expectWords(tester);
     });
 
@@ -934,7 +934,7 @@ void main() {
 
       await tester.tap(find.text('Next'));
       await _settle(tester);
-      expect(find.text('No preview image'), findsOneWidget);
+      expect(find.text('No preview'), findsOneWidget);
       await _tapVisible(tester, find.byKey(const ValueKey('workshop-publish-rights')));
       await tester.tap(find.widgetWithText(FilledButton, 'Submit'));
       await _settle(tester);
@@ -958,7 +958,7 @@ void main() {
       await tester.tap(find.text('Next'));
       await _settle(tester);
       expect(world.drafts.preparations, 2);
-      expect(find.text('No preview image'), findsOneWidget);
+      expect(find.text('No preview'), findsOneWidget);
     });
 
     testWidgets('a workshop that takes no pictures shows no group and sets nothing', (tester) async {
@@ -966,12 +966,12 @@ void main() {
       await _open(tester, world);
       await _fillForm(tester);
 
-      expect(find.text('Preview image'), findsNothing);
+      expect(find.text('Preview'), findsNothing);
       expect(_previewSwitch, findsNothing);
       expect(_publish(tester).source?.preview, isNull);
       await tester.tap(find.text('Next'));
       await _settle(tester);
-      expect(find.text('No preview image'), findsOneWidget);
+      expect(find.text('No preview'), findsOneWidget);
       expect(_publish(tester).preparedMetadata?.previewSource, isNull);
     });
 
@@ -980,11 +980,11 @@ void main() {
         ..capabilities(previews: ['pet-idle'])
         ..sources = [publishSource, _companion];
       await _open(tester, world);
-      await _tapVisible(tester, find.text('Current companion'));
+      await _tapVisible(tester, find.text('Your current companion'));
 
       expect(find.text('Cover (optional)'), findsNothing);
       expect(find.text('Choose a cover'), findsNothing);
-      expect(find.text('Preview image'), findsNothing);
+      expect(find.text('Preview'), findsNothing);
       expect(_publish(tester).source?.preview, isNull);
     });
 
@@ -995,7 +995,7 @@ void main() {
         ..generateCover = true;
       await _open(tester, world);
       await _fillCompanion(tester);
-      expect(find.text('Generating a cover; you can also pick your own.'), findsOneWidget);
+      expect(find.text('Generating a cover. You can also choose your own.'), findsOneWidget);
 
       final png = workshopPng(48, 24);
       world.finishAutoCover!(png);
@@ -1009,7 +1009,7 @@ void main() {
       await _tapVisible(tester, find.text('Edit details'));
       await _tapVisible(tester, find.text('Remove'));
       expect(_publish(tester).source?.preview, isNull);
-      expect(find.text('Generating a cover; you can also pick your own.'), findsNothing);
+      expect(find.text('Generating a cover. You can also choose your own.'), findsNothing);
     });
 
     testWidgets('a late generated image cannot replace a manually selected cover', (tester) async {
@@ -1019,7 +1019,7 @@ void main() {
         ..generateCover = true
         ..pickCover = () async => workshopPng(32, 16);
       await _open(tester, world);
-      await _tapVisible(tester, find.text('Current companion'));
+      await _tapVisible(tester, find.text('Your current companion'));
       final finish = world.finishAutoCover!;
       await _tapVisible(tester, find.text('Choose a cover'));
       final chosen = _publish(tester).source!.preview;
@@ -1040,17 +1040,17 @@ void main() {
       await _fillCompanion(tester);
 
       expect(find.text('Cover (optional)'), findsOneWidget);
-      expect(find.text('Supports JPEG, PNG, WebP and more; shrunk automatically before upload. If none is picked, the first character of the name is shown.'), findsOneWidget);
-      expect(find.text('Preview image'), findsNothing);
+      expect(find.text('Supports JPEG, PNG, WebP and more, resized before upload. Without one, the first letter of the name is shown.'), findsOneWidget);
+      expect(find.text('Preview'), findsNothing);
       expect(_publish(tester).source?.preview, isNull, reason: 'a companion starts without a cover');
 
       await _tapVisible(tester, find.text('Choose a cover'));
       expect(find.text('32×16 · ${formatBytes(png.length)}'), findsOneWidget);
       expect(tester.getSize(find.byType(WorkshopCoverThumb)), const Size(64, 64));
-      expect(find.text('Change'), findsOneWidget);
+      expect(find.text('Replace'), findsOneWidget);
       expect(find.text('Remove'), findsOneWidget);
       expect(find.text('Choose a cover'), findsNothing);
-      expect(find.textContaining('If none is picked, shows'), findsNothing);
+      expect(find.textContaining('Without one, the first letter of the name is shown'), findsNothing);
       expect(_publish(tester).source?.previewSource, 'companion-preview');
       // The form's own text is not touched by the picture.
       expect(tester.widget<TextField>(_field('id')).controller!.text, 'buddy');
@@ -1059,26 +1059,26 @@ void main() {
       await tester.tap(find.text('Next'));
       await _settle(tester);
       expect(_publish(tester).preparedMetadata?.previewSource, 'companion-preview');
-      expect(find.text('Preview image'), findsOneWidget);
+      expect(find.text('Preview'), findsOneWidget);
       expect(tester.getSize(find.byType(WorkshopCoverThumb)), const Size(40, 40));
-      expect(find.text('No preview image'), findsNothing);
+      expect(find.text('No preview'), findsNothing);
       _expectWords(tester);
     });
 
     for (final (name, pick, words) in <(String, Future<Uint8List?> Function(), String)>[
-      ('an empty file', () async => Uint8List(0), 'The image is empty or over 32 MB. Try another one.'),
+      ('an empty file', () async => Uint8List(0), 'This image is empty or larger than 32 MB. Try another.'),
       (
         'a file over the limit, refused before it is read',
         () async => throw const WorkshopException('workshop_preview_size'),
-        'The image is empty or over 32 MB. Try another one.',
+        'This image is empty or larger than 32 MB. Try another.',
       ),
-      ('not an image', () async => Uint8List.fromList([1, 2, 3, 4]), 'The image is damaged or the format isn’t supported. Try another one.'),
+      ('not an image', () async => Uint8List.fromList([1, 2, 3, 4]), 'This image is damaged or in an unsupported format. Try another.'),
       (
         'over the source pixel limit',
         () async => throw const WorkshopException('workshop_preview_dimensions'),
-        'The image resolution is too high. Shrink it and pick again.',
+        'This image has too many pixels. Shrink it and choose again.',
       ),
-      ('a file that cannot be read', () async => throw StateError('gone'), 'Couldn’t read this image. Try another one.'),
+      ('a file that cannot be read', () async => throw StateError('gone'), "Couldn't read this image. Try another."),
     ]) {
       testWidgets('a cover that is $name is refused in words, and nothing is set', (tester) async {
         final world = _World()
@@ -1086,11 +1086,11 @@ void main() {
           ..sources = [_companion]
           ..pickCover = pick;
         await _open(tester, world);
-        await _tapVisible(tester, find.text('Current companion'));
+        await _tapVisible(tester, find.text('Your current companion'));
         await _tapVisible(tester, find.text('Choose a cover'));
 
         expect(find.text(words), findsOneWidget);
-        expect(find.textContaining('If none is picked, shows'), findsNothing, reason: 'the reason takes the helper line');
+        expect(find.textContaining('Without one, the first letter of the name is shown'), findsNothing, reason: 'the reason takes the helper line');
         expect(find.text('Choose a cover'), findsOneWidget);
         expect(find.byType(WorkshopCoverThumb), findsNothing);
         expect(_publish(tester).source?.preview, isNull);
@@ -1103,11 +1103,11 @@ void main() {
         ..capabilities(previews: _bothPreviews)
         ..sources = [_companion];
       await _open(tester, world);
-      await _tapVisible(tester, find.text('Current companion'));
+      await _tapVisible(tester, find.text('Your current companion'));
       await _tapVisible(tester, find.text('Choose a cover'));
 
       expect(find.text('Choose a cover'), findsOneWidget);
-      expect(find.textContaining('If none is picked, shows'), findsOneWidget);
+      expect(find.textContaining('Without one, the first letter of the name is shown'), findsOneWidget);
       expect(_publish(tester).source?.preview, isNull);
     });
 
@@ -1118,28 +1118,28 @@ void main() {
         ..sources = [_companion]
         ..pickCover = () async => png;
       await _open(tester, world);
-      await _tapVisible(tester, find.text('Current companion'));
+      await _tapVisible(tester, find.text('Your current companion'));
       await _tapVisible(tester, find.text('Choose a cover'));
       final first = _publish(tester).source!.preview;
 
       world.pickCover = () async => Uint8List.fromList([9, 9, 9]);
-      await _tapVisible(tester, find.text('Change'));
-      expect(find.text('The image is damaged or the format isn’t supported. Try another one.'), findsOneWidget);
+      await _tapVisible(tester, find.text('Replace'));
+      expect(find.text('This image is damaged or in an unsupported format. Try another.'), findsOneWidget);
       expect(_publish(tester).source?.preview, same(first));
       expect(find.byType(WorkshopCoverThumb), findsOneWidget);
 
       final other = workshopPng(8, 8);
       world.pickCover = () async => other;
-      await _tapVisible(tester, find.text('Change'));
+      await _tapVisible(tester, find.text('Replace'));
       expect(find.text('8×8 · ${formatBytes(other.length)}'), findsOneWidget);
-      expect(find.text('The image is damaged or the format isn’t supported. Try another one.'), findsNothing);
+      expect(find.text('This image is damaged or in an unsupported format. Try another.'), findsNothing);
       expect(_publish(tester).source?.preview, isNot(same(first)));
 
       await _tapVisible(tester, find.text('Remove'));
       expect(_publish(tester).source?.preview, isNull);
       expect(find.byType(WorkshopCoverThumb), findsNothing);
       expect(find.text('Choose a cover'), findsOneWidget);
-      expect(find.textContaining('If none is picked, shows'), findsOneWidget);
+      expect(find.textContaining('Without one, the first letter of the name is shown'), findsOneWidget);
     });
 
     testWidgets('another source starts with no cover', (tester) async {
@@ -1148,16 +1148,16 @@ void main() {
         ..sources = [publishSource, _companion]
         ..pickCover = () async => workshopPng(32, 16);
       await _open(tester, world);
-      await _tapVisible(tester, find.text('Current companion'));
+      await _tapVisible(tester, find.text('Your current companion'));
       await _tapVisible(tester, find.text('Choose a cover'));
       expect(find.byType(WorkshopCoverThumb), findsOneWidget);
 
       // To the pet and back: nothing typed, so nothing to confirm.
-      await _tapVisible(tester, find.text('Replace'));
+      await _tapVisible(tester, find.text('Change'));
       await _tapVisible(tester, find.text('Cat'));
       expect(_publish(tester).source?.previewSource, 'pet-idle');
-      await _tapVisible(tester, find.text('Replace'));
-      await _tapVisible(tester, find.text('Current companion').last);
+      await _tapVisible(tester, find.text('Change'));
+      await _tapVisible(tester, find.text('Your current companion').last);
 
       expect(_publish(tester).source?.kind, 'companion');
       expect(_publish(tester).source?.preview, isNull);
@@ -1175,12 +1175,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       // The default was refused: said once, and the form is there without it.
-      expect(find.text('The previous step hasn’t finished yet. One moment.'), findsOneWidget);
+      expect(find.text('The previous step is still running. One moment.'), findsOneWidget);
       expect(find.text('Next'), findsOneWidget);
       expect(_publish(tester).source?.preview, isNull);
       await _clearNotice(tester);
       await _settle(tester);
-      expect(find.text('The previous step hasn’t finished yet. One moment.'), findsNothing);
+      expect(find.text('The previous step is still running. One moment.'), findsNothing);
       // Still offered, because the workshop takes it.
       expect(tester.widget<Switch>(_previewSwitch).value, isFalse);
 
@@ -1189,7 +1189,7 @@ void main() {
       await tester.tap(_previewSwitch);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('The previous step hasn’t finished yet. One moment.'), findsOneWidget);
+      expect(find.text('The previous step is still running. One moment.'), findsOneWidget);
       expect(tester.widget<Switch>(_previewSwitch).value, isFalse);
       expect(tester.widget<TextField>(_field('author')).controller!.text, 'Someone');
       _expectWords(tester);
@@ -1206,15 +1206,15 @@ void main() {
       await tester.tap(find.text('Next'));
       await _settle(tester);
 
-      expect(find.text('This pet’s image is over 512 pixels, so a preview image can’t be made. Turn the preview image off and you can still submit.'), findsOneWidget);
+      expect(find.text("This pet's frame is larger than 512 px, so it can't have a preview. Turn the preview off to submit as usual."), findsOneWidget);
       expect(find.text('Next'), findsOneWidget);
       _expectWords(tester);
 
       await _tapVisible(tester, _previewSwitch);
-      expect(find.textContaining('Can’t make a preview image'), findsNothing);
+      expect(find.textContaining('This pet\'s frame is larger'), findsNothing);
       await tester.tap(find.text('Next'));
       await _settle(tester);
-      expect(find.text('No preview image'), findsOneWidget);
+      expect(find.text('No preview'), findsOneWidget);
     });
 
     testWidgets('a workshop that stopped taking previews: said in words, and the preview stays removable', (
@@ -1228,7 +1228,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Submit'));
       await _settle(tester);
 
-      expect(find.text('This workshop isn’t taking preview images right now. Drop the preview image and you can still submit.'), findsOneWidget);
+      expect(find.text("This Workshop isn't taking previews right now. Submit without one as usual."), findsOneWidget);
       _expectWords(tester);
 
       // The workshop's answer, read again, no longer lists any picture.
@@ -1247,7 +1247,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Submit'));
       await _settle(tester);
       expect(world.client.creates.last.metadata.previewSource, isNull);
-      expect(find.text('Handed to the workshop, awaiting review'), findsOneWidget);
+      expect(find.text('Sent to the Workshop, waiting for review'), findsOneWidget);
     });
 
     test('every preview failure has its own sentence', () {
@@ -1268,8 +1268,8 @@ void main() {
         expect(sentence, isNot(l10n.workshopErrorGeneric));
         expect(sentence, isNot(contains('workshop_')));
       }
-      expect(sentences['workshop_preview_conflict'], contains('Remove cover'));
-      expect(sentences['workshop_preview_dimensions'], contains('Turn off the preview image'));
+      expect(sentences['workshop_preview_conflict'], contains('Remove the cover'));
+      expect(sentences['workshop_preview_dimensions'], contains('Turn the preview off'));
     });
 
     for (final kind in ['pet', 'companion']) {
@@ -1288,13 +1288,13 @@ void main() {
           expect(_previewSwitch, findsOneWidget);
           await _tapVisible(tester, _previewSwitch);
         } else {
-          await _tapVisible(tester, find.text('Current companion'));
+          await _tapVisible(tester, find.text('Your current companion'));
           expect(find.text('Choose a cover'), findsOneWidget);
           await _tapVisible(tester, find.text('Choose a cover'));
           expect(find.byType(WorkshopCoverThumb), findsOneWidget);
           // The cover with a refusal under it is the tallest this group gets.
-          await _tapVisible(tester, find.text('Change'));
-          expect(find.text('The image resolution is too high. Shrink it and pick again.'), findsOneWidget);
+          await _tapVisible(tester, find.text('Replace'));
+          expect(find.text('This image has too many pixels. Shrink it and choose again.'), findsOneWidget);
           await _tapVisible(tester, find.text('Remove'));
           await _tapVisible(tester, find.text('Choose a cover'));
         }
@@ -1318,7 +1318,7 @@ void main() {
       await _settle(tester);
 
       // A result whose record was cleared has nothing left to let go.
-      expect(find.text('Handed to the workshop, awaiting review'), findsOneWidget);
+      expect(find.text('Sent to the Workshop, waiting for review'), findsOneWidget);
       expect(_publish(tester).canRequestPendingAbandonment, isFalse);
       expect(_letGo, findsNothing);
     });
@@ -1328,7 +1328,7 @@ void main() {
       world.preferences.reading = (_) async => throw const WorkshopException('workshop_storage');
       await _open(tester, world);
 
-      expect(find.text('Couldn’t read the last submission record'), findsOneWidget);
+      expect(find.text("Couldn't read the record of your last submission"), findsOneWidget);
       expect(_publish(tester).canRequestPendingAbandonment, isFalse);
       expect(find.text('Retry'), findsOneWidget);
       expect(_letGo, findsNothing);
@@ -1339,7 +1339,7 @@ void main() {
       world.preferences.reading = (_) async => throw const WorkshopException('workshop_preferences');
       await _open(tester, world);
 
-      expect(find.text('Couldn’t read the last submission record'), findsOneWidget);
+      expect(find.text("Couldn't read the record of your last submission"), findsOneWidget);
       expect(_publish(tester).canRequestPendingAbandonment, isTrue);
       expect(_letGo, findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Let go of this record'), findsNothing);
@@ -1354,10 +1354,10 @@ void main() {
       await _open(tester, world);
       await _toUnknown(tester, world);
 
-      expect(find.text('Not sure whether it went through'), findsOneWidget);
+      expect(find.text('Not sure whether it was sent'), findsOneWidget);
       expect(_letGo, findsOneWidget);
       expect(find.byType(FilledButton), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Check the result'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Check result'), findsOneWidget);
     });
 
     testWidgets('offered on a result whose record could not be cleared', (tester) async {
@@ -1368,8 +1368,8 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Submit'));
       await _settle(tester);
 
-      expect(find.text('Handed to the workshop, awaiting review'), findsOneWidget);
-      expect(find.text('The result is confirmed, but the local submission record couldn’t be cleared.'), findsOneWidget);
+      expect(find.text('Sent to the Workshop, waiting for review'), findsOneWidget);
+      expect(find.text("The result is confirmed, but the record on this phone couldn't be cleared."), findsOneWidget);
       expect(_letGo, findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Let go of this record'), findsNothing);
       expect(find.text('Retry'), findsOneWidget);
@@ -1384,16 +1384,16 @@ void main() {
       await _tapVisible(tester, _letGo);
       expect(_letGoDialog, findsOneWidget);
       Finder said(String part) => find.descendant(of: _letGoDialog, matching: find.textContaining(part));
-      expect(find.text('Let go of this record on this phone?'), findsOneWidget);
-      expect(said('This GitHub account'), findsOneWidget);
+      expect(find.text("Let go of this phone's record?"), findsOneWidget);
+      expect(said('this GitHub account'), findsOneWidget);
       expect(said(authWorker.host), findsOneWidget);
-      expect(said('Delete only on this phone'), findsOneWidget);
-      expect(said('All accounts'), findsNothing);
-      expect(said('The workshop won’t be told about a cancel'), findsOneWidget);
-      expect(said('My submissions'), findsOneWidget);
-      expect(said('There will be an extra copy'), findsOneWidget);
+      expect(said('Removes only this phone’s pending record'), findsOneWidget);
+      expect(said('all accounts'), findsNothing);
+      expect(said('The Workshop isn’t notified to cancel'), findsOneWidget);
+      expect(said('My uploads'), findsOneWidget);
+      expect(said('would create a duplicate'), findsOneWidget);
       expect(find.descendant(of: _letGoDialog, matching: find.widgetWithText(TextButton, 'Cancel')), findsOneWidget);
-      expect(find.descendant(of: _letGoDialog, matching: find.widgetWithText(FilledButton, 'Let go of the record')), findsOneWidget);
+      expect(find.descendant(of: _letGoDialog, matching: find.widgetWithText(FilledButton, 'Let go')), findsOneWidget);
       _expectWords(tester);
 
       await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
@@ -1403,8 +1403,8 @@ void main() {
       expect(world.preferences.pending, hasLength(1));
       expect(_publish(tester).hasPending, isTrue);
       expect(world.client.creates, hasLength(creates));
-      expect(find.text('Not sure whether it went through'), findsOneWidget);
-      expect(find.text('The record on this phone has been let go'), findsNothing);
+      expect(find.text('Not sure whether it was sent'), findsOneWidget);
+      expect(find.text("This phone's record was let go"), findsNothing);
       // Asking again is a new offer, and a new question.
       await _tapVisible(tester, _letGo);
       expect(_letGoDialog, findsOneWidget);
@@ -1419,22 +1419,22 @@ void main() {
 
       await _tapVisible(tester, _letGo);
       Finder said(String part) => find.descendant(of: _letGoDialog, matching: find.textContaining(part));
-      expect(said('Can’t be read as a whole'), findsOneWidget);
-      expect(said('All accounts'), findsOneWidget);
-      expect(said('Delete only on this phone'), findsNothing);
-      expect(said('This GitHub account'), findsOneWidget);
+      expect(said('Local submission records can’t be read'), findsOneWidget);
+      expect(said('all accounts on this phone'), findsOneWidget);
+      expect(said('Removes only this phone’s pending record'), findsNothing);
+      expect(said('this GitHub account'), findsOneWidget);
       expect(said(authWorker.host), findsOneWidget);
-      expect(said('The workshop won’t be told about a cancel'), findsOneWidget);
-      expect(said('There will be an extra copy'), findsOneWidget);
+      expect(said('The Workshop isn’t notified to cancel'), findsOneWidget);
+      expect(said('would create a duplicate'), findsOneWidget);
       _expectWords(tester);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Let go of the record'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Let go'));
       await _settle(tester);
       expect(world.journal.abandoned.single.range, WorkshopPendingAbandonRange.allLocalAccounts);
-      expect(find.text('The record on this phone has been let go'), findsOneWidget);
+      expect(find.text("This phone's record was let go"), findsOneWidget);
       // The check is done with: a new submission can start.
-      expect(find.text('Pick one to submit'), findsOneWidget);
-      expect(find.text('Couldn’t read the last submission record'), findsNothing);
+      expect(find.text('Choose what to submit'), findsOneWidget);
+      expect(find.text("Couldn't read the record of your last submission"), findsNothing);
       _expectNoCancelClaim(tester);
       await _clearNotice(tester);
     });
@@ -1453,14 +1453,14 @@ void main() {
       final offer = _publish(tester).abandonOffer;
       expect(offer, isNotNull);
       expect(publisher.confirmed, isEmpty, reason: 'nothing is removed before the person agrees');
-      await tester.tap(find.widgetWithText(FilledButton, 'Let go of the record'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Let go'));
       await _settle(tester);
 
       expect(publisher.confirmed.single, same(offer));
       expect(world.journal.abandoned, hasLength(1));
       expect(world.preferences.pending, isEmpty);
       expect(world.client.creates, hasLength(creates), reason: 'nothing is sent to the workshop');
-      expect(find.text('The record on this phone has been let go'), findsOneWidget);
+      expect(find.text("This phone's record was let go"), findsOneWidget);
       _expectNoCancelClaim(tester);
       _expectWords(tester);
       // Editable again, with what was typed and without the rights tick.
@@ -1487,20 +1487,20 @@ void main() {
 
       await _tapVisible(tester, _letGo);
       Finder said(String part) => find.descendant(of: _letGoDialog, matching: find.textContaining(part));
-      expect(said('The workshop won’t be told about a cancel'), findsOneWidget);
-      expect(said('The result stays the same'), findsOneWidget);
+      expect(said('The Workshop isn’t notified to cancel'), findsOneWidget);
+      expect(said('the result stays unchanged'), findsOneWidget);
       expect(said('Submit again'), findsNothing, reason: 'the workshop has it: nothing needs sending again');
       final offer = _publish(tester).abandonOffer;
-      await tester.tap(find.widgetWithText(FilledButton, 'Let go of the record'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Let go'));
       await _settle(tester);
 
       expect(publisher.confirmed.single, same(offer));
       expect(_publish(tester).result, same(result));
       expect(_publish(tester).hasPending, isFalse);
       expect(world.client.creates, hasLength(creates));
-      expect(find.text('Handed to the workshop, awaiting review'), findsOneWidget);
-      expect(find.text('The result is confirmed, but the local submission record couldn’t be cleared.'), findsNothing);
-      expect(find.text('The record on this phone has been let go'), findsOneWidget);
+      expect(find.text('Sent to the Workshop, waiting for review'), findsOneWidget);
+      expect(find.text("The result is confirmed, but the record on this phone couldn't be cleared."), findsNothing);
+      expect(find.text("This phone's record was let go"), findsOneWidget);
       expect(_letGo, findsNothing);
       _expectNoCancelClaim(tester);
       await _clearNotice(tester);
@@ -1515,16 +1515,16 @@ void main() {
       await _settle(tester);
       await tester.pumpWidget(const SizedBox.shrink());
       await _open(tester, world);
-      expect(find.text('A submission is still in progress'), findsOneWidget);
+      expect(find.text("One submission isn't finished"), findsOneWidget);
       final creates = world.client.creates.length;
 
       await _tapVisible(tester, _letGo);
-      await tester.tap(find.widgetWithText(FilledButton, 'Let go of the record'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Let go'));
       await _settle(tester);
       await _clearNotice(tester);
 
       expect(world.client.creates, hasLength(creates));
-      expect(find.text('Pick one to submit'), findsOneWidget);
+      expect(find.text('Choose what to submit'), findsOneWidget);
       await _tapVisible(tester, find.text('Cat'));
       expect(tester.widget<TextField>(_field('title-zh')).controller!.text, 'Kitty');
       expect(tester.widget<TextField>(_field('source')).controller!.text, 'https://source.example/cat');
@@ -1537,12 +1537,12 @@ void main() {
       world.journal.abandoning = () async => throw const WorkshopException('workshop_confirmation_stale');
 
       await _tapVisible(tester, _letGo);
-      await tester.tap(find.widgetWithText(FilledButton, 'Let go of the record'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Let go'));
       await _settle(tester);
 
-      expect(find.text('The record just changed. Tap once more to confirm again.'), findsOneWidget);
-      expect(find.text('The record on this phone has been let go'), findsNothing);
-      expect(find.text('Not sure whether it went through'), findsOneWidget);
+      expect(find.text('The record just changed. Tap again to confirm it anew.'), findsOneWidget);
+      expect(find.text("This phone's record was let go"), findsNothing);
+      expect(find.text('Not sure whether it was sent'), findsOneWidget);
       expect(_publish(tester).hasPending, isTrue);
       expect(world.journal.abandoned, isEmpty);
       _expectWords(tester);
@@ -1550,11 +1550,11 @@ void main() {
       world.journal.abandoning = null;
       await _tapVisible(tester, _letGo);
       expect(_letGoDialog, findsOneWidget);
-      expect(find.text('The record just changed. Tap once more to confirm again.'), findsNothing);
-      await tester.tap(find.widgetWithText(FilledButton, 'Let go of the record'));
+      expect(find.text('The record just changed. Tap again to confirm it anew.'), findsNothing);
+      await tester.tap(find.widgetWithText(FilledButton, 'Let go'));
       await _settle(tester);
       expect(world.journal.abandoned, hasLength(1));
-      expect(find.text('The record on this phone has been let go'), findsOneWidget);
+      expect(find.text("This phone's record was let go"), findsOneWidget);
       await _clearNotice(tester);
     });
 
@@ -1564,11 +1564,11 @@ void main() {
       await _toUnknown(tester, world);
       world.journal.abandoning = () async => throw StateError('disk');
       await _tapVisible(tester, _letGo);
-      await tester.tap(find.widgetWithText(FilledButton, 'Let go of the record'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Let go'));
       await _settle(tester);
 
-      expect(find.text('Couldn’t save the local record, so this step didn’t go on.'), findsOneWidget);
-      expect(find.text('The record on this phone has been let go'), findsNothing);
+      expect(find.text("Couldn't save the record on this phone, so this step didn't continue."), findsOneWidget);
+      expect(find.text("This phone's record was let go"), findsNothing);
       expect(_publish(tester).hasPending, isTrue);
       _expectWords(tester);
 
@@ -1579,8 +1579,8 @@ void main() {
       await _open(tester, plain);
       await _tapVisible(tester, _letGo);
       expect(_letGoDialog, findsNothing);
-      expect(find.text('This version can’t let go of the record here.'), findsOneWidget);
-      expect(find.text('Couldn’t read the last submission record'), findsOneWidget);
+      expect(find.text("This version can't let go of the record here."), findsOneWidget);
+      expect(find.text("Couldn't read the record of your last submission"), findsOneWidget);
       _expectWords(tester);
     });
 
@@ -1607,9 +1607,9 @@ void main() {
         await _tapVisible(tester, _letGo);
         expect(_letGoDialog, findsOneWidget);
         expect(tester.takeException(), isNull);
-        await tester.tap(find.widgetWithText(FilledButton, 'Let go of the record'));
+        await tester.tap(find.widgetWithText(FilledButton, 'Let go'));
         await _settle(tester);
-        expect(find.text('The record just changed. Tap once more to confirm again.'), findsOneWidget);
+        expect(find.text('The record just changed. Tap again to confirm it anew.'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }

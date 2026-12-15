@@ -77,7 +77,7 @@ Future<(DrawerHost, ProviderContainer)> _openArchive(
     await tester.tap(find.text('Archived'));
     await settle(tester);
   } else {
-    await tester.tap(find.bySemanticsLabel('Search conversation'));
+    await tester.tap(find.bySemanticsLabel('Search chats'));
     await settle(tester);
     await tester.enterText(find.byType(TextField), 'Archive');
     await settle(tester);
@@ -104,7 +104,7 @@ Future<void> _askDelete(WidgetTester tester) async {
   await tester.tap(_deleteAction);
   await settle(tester);
   expect(_confirmation, findsOneWidget);
-  expect(find.text('Permanently delete "Archived old conversations"?'), findsOneWidget);
+  expect(find.text('Permanently delete “Archived old conversation”?'), findsOneWidget);
 }
 
 void main() {
@@ -148,7 +148,7 @@ void main() {
       final backend = _DeletionBackend()..reply = reply;
       final (host, container) = await _openArchive(tester, backend: backend, archivedOnly: archivedOnly);
       await _askDelete(tester);
-      expect(find.textContaining('Cannot undo'), findsOneWidget);
+      expect(find.textContaining('This can’t be undone'), findsOneWidget);
       expect(backend.calls, isEmpty);
       expect(host.argsOf('workspace/unarchiveSession'), isEmpty);
       await tester.tap(_confirm);
@@ -187,7 +187,7 @@ void main() {
     await _openActions(tester);
     expect(tester.widget<ListTile>(_deleteAction).enabled, isFalse);
     expect(tester.widget<ListTile>(_deleteAction).onTap, isNull);
-    expect(find.text('This host does not support permanent deletion; you can use archive for now.'), findsOneWidget);
+    expect(find.text('Permanent deletion isn’t supported on this host. Use Archive instead.'), findsOneWidget);
     await tester.tap(find.text('Restore and open'));
     await settle(tester);
     expect(host.argsOf('workspace/unarchiveSession'), hasLength(1));

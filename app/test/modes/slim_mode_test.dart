@@ -159,7 +159,7 @@ void main() {
       expect(find.byKey(const ValueKey('mode-row-companion')), findsOneWidget);
       final startup = find.byKey(const ValueKey('mode-startup'));
       expect(find.descendant(of: startup, matching: find.text('Tavern')), findsNothing);
-      expect(find.descendant(of: startup, matching: find.text('Partner')), findsOneWidget);
+      expect(find.descendant(of: startup, matching: find.text('Companion')), findsOneWidget);
 
       // Work only stands in for Tavern; tapping it makes Work the choice, so
       // bringing Tavern back doesn't bring back launching into it.
@@ -174,7 +174,7 @@ void main() {
     await tester.pumpWidget(_app(const Scaffold(body: SingleChildScrollView(child: SlimModeSection()))));
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(tester.element(find.byType(SlimModeSection)));
-    expect(find.text('Compact mode'), findsOneWidget);
+    expect(find.text('Simple mode'), findsOneWidget);
     for (final feature in SlimFeature.values) {
       expect(find.byKey(ValueKey('slim-${feature.name}')), findsOneWidget);
     }

@@ -53,9 +53,9 @@ final single = only<DshUiPlot>({
 
 DshUiTable table(int columns, int rows) => only<DshUiTable>({
   'type': 'table',
-  'columns': [for (var c = 0; c < columns; c++) c == 0 ? 'Name' : '列$c'],
+  'columns': [for (var c = 0; c < columns; c++) c == 0 ? 'Name' : 'Column $c'],
   'rows': [
-    for (var r = 0; r < rows; r++) [for (var c = 0; c < columns; c++) c == 0 ? '行$r' : '${r * 100 + c}'],
+    for (var r = 0; r < rows; r++) [for (var c = 0; c < columns; c++) c == 0 ? 'Row $r' : '${r * 100 + c}'],
   ],
 });
 
@@ -142,7 +142,7 @@ void main() {
         child: DshUiPlotView(node: single),
       ),
     );
-    final key = find.bySemanticsLabel('View fullscreen');
+    final key = find.bySemanticsLabel('View full screen');
     expect(key, findsOneWidget);
     final size = tester.getSize(key);
     expect(size.width, greaterThanOrEqualTo(44));
@@ -168,7 +168,7 @@ void main() {
   testWidgets('small content gets no key', (tester) async {
     final small = table(3, 4);
     await pumpPage(tester, DshUiExpandable(node: small, child: const SizedBox(height: 100)));
-    expect(find.bySemanticsLabel('View fullscreen'), findsNothing);
+    expect(find.bySemanticsLabel('View full screen'), findsNothing);
   });
 
   testWidgets('the page closes with its close key and with system back', (tester) async {
@@ -450,7 +450,7 @@ void main() {
         ),
       ),
     );
-    expect(find.bySemanticsLabel('View fullscreen'), findsNothing);
+    expect(find.bySemanticsLabel('View full screen'), findsNothing);
     final scroll = find.descendant(of: find.byType(DshUiTableBlock), matching: find.byType(Scrollable));
     final state = tester.state<ScrollableState>(scroll);
     await tester.dragFrom(tester.getCenter(scroll), const Offset(-120, 0));
@@ -460,7 +460,7 @@ void main() {
 
     node.value = wide(7);
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('View fullscreen'), findsOneWidget);
+    expect(find.bySemanticsLabel('View full screen'), findsOneWidget);
     expect(tester.state<ScrollableState>(scroll), same(state));
     expect(state.position.pixels, offset);
   });
@@ -495,7 +495,7 @@ void main() {
     await tester.pump();
     final viewport = tester.getRect(find.byType(DshUiFullscreenFill));
     expect(tester.getRect(view).bottom, lessThanOrEqualTo(viewport.bottom));
-    expect(tester.getRect(find.textContaining('Five months')).bottom, lessThanOrEqualTo(viewport.bottom + 0.5));
+    expect(tester.getRect(find.textContaining('five months')).bottom, lessThanOrEqualTo(viewport.bottom + 0.5));
 
     // Upright, normal text: it fills the page, nothing to scroll.
     tester.platformDispatcher.clearTextScaleFactorTestValue();
@@ -504,7 +504,7 @@ void main() {
     expect(pageScroll(tester).maxScrollExtent, 0);
     expect(
       tester.getRect(find.byType(DshUiFullscreenFill)).bottom,
-      closeTo(tester.getRect(find.textContaining('Five months')).bottom, 1),
+      closeTo(tester.getRect(find.textContaining('five months')).bottom, 1),
     );
   });
 

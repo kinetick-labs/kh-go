@@ -38,7 +38,7 @@ import 'phone_keeper_fake.dart';
 import 'initiative_memory.dart';
 import 'companion_test_settle.dart';
 
-const _invite = 'Do you want to rest on the cushion with me for a while?';
+const _invite = 'Rest on the cushion with me for a bit?';
 const _followup = 'By the way, was that instrument repaired today?';
 const _genericFollowup = 'Do you want to talk about the thing mentioned last time now?';
 
@@ -149,14 +149,14 @@ void _seedFollowup(CompanionMemoryOwner memory, {bool invited = true}) {
           'op': 'create',
           'kind': 'episode',
           'text': 'I went to repair the instrument today',
-          'keywords': ['repairing the instrument', 'instrument'],
+          'keywords': ['repair the instrument', 'instrument'],
           'evidence': [
             {'message_id': 'room-invitation', 'quote': raw},
           ],
           'followup': {
             'local_date': '2026-11-05',
             'precision': 'day',
-            'wording': invited ? 'You can ask me today whether the instrument is fixed' : raw,
+            'wording': invited ? 'you can ask me today whether it is fixed' : raw,
             'basis': 'explicit_invitation',
           },
         },
@@ -286,7 +286,7 @@ class _Room {
     Directory('${root.path}/pack/character').createSync(recursive: true);
     File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
     File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-    File('${root.path}/pack/character/character.json').writeAsStringSync('{“name”: “Whale Girl”}');
+    File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"Whale Girl"}');
     // Both clocks follow the test's fake time, timers and all.
     final start = _clockStarted ??= tester.binding.clock.now();
     CompanionInitiativeClock clock() {
@@ -545,12 +545,12 @@ void main() {
   }
 
   for (final (label, raw, farewell) in [
-    ('farewell', 'Good night, I am heading off first', true),
+    ('farewell', 'Good night, I am leaving first', true),
     ('English farewell', 'Good night.', true),
     ('ordinary chat', 'I want to talk about something else today', false),
-    ('quoted farewell', '“Good night, I am heading off first” — how do you translate this sentence?', false),
+    ('quoted farewell', '“Good night, I am leaving first” — how do you translate this sentence?', false),
     ('negated farewell', 'I do not want to say goodbye yet; let’s keep talking.', false),
-    ('story dialogue', 'In the story I said: “Good night, I am heading off first”.', false),
+    ('story dialogue', 'In the story I said: “Good night, I am leaving first”.', false),
   ]) {
     testWidgets(
       label == 'farewell'
@@ -644,7 +644,7 @@ void main() {
       "CREATE TRIGGER reject_farewell BEFORE INSERT ON memory_events BEGIN SELECT RAISE(ABORT,'fixture'); END",
     );
     db.close();
-    await tester.enterText(find.byType(TextField), 'Good night, I am heading off first');
+    await tester.enterText(find.byType(TextField), 'Good night, I am leaving first');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send).last);
     await room.settle();
@@ -652,8 +652,8 @@ void main() {
     expect(room.requests, isEmpty);
     expect(room.memory.store.messages(), before);
     expect(room.memory.store.requests(), isEmpty);
-    expect(find.text('This sentence was not sent; do you want to say it again?'), findsOneWidget);
-    expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).input.text, 'Good night, I am heading off first');
+    expect(find.text("That didn't get through. Say it again?"), findsOneWidget);
+    expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).input.text, 'Good night, I am leaving first');
     final recovered = sqlite3.open('${root.path}/memory.sqlite');
     recovered.execute('DROP TRIGGER reject_farewell');
     recovered.close();
@@ -690,7 +690,7 @@ void main() {
     expect(followupRequest['category'], 'followup');
     expect(followupRequest['sent_at_ms'], isNotNull);
     expect(room.memory.store.initiativeRecord()!['signalAtMs'], isEmpty);
-    await room.sendChat('Good night, I am heading off first');
+    await room.sendChat('Good night, I am leaving first');
     var composer = tester.widget<CompanionComposer>(find.byType(CompanionComposer));
     expect(composer.input.text, isEmpty);
     expect(composer.busy, isFalse);
@@ -1021,6 +1021,7 @@ void main() {
     expect(calls.where((call) => call.method == 'speak' && (call.arguments as Map)['text'] == _followup), hasLength(1));
     // No completion callback for that sentence: its speech is still pending.
     await room.wait(const Duration(seconds: 6));
+    await tester.pump(const Duration(milliseconds: 700));
     expect(find.text(_followup), findsNothing);
     final stops = calls.where((call) => call.method == 'stop').length;
     // The framework only accepts the real path from resumed to paused.
@@ -1081,7 +1082,7 @@ void main() {
       await tester.tap(find.byIcon(AppIcons.send).last);
       await settleMixed(tester, chatEntered.future);
 
-      await tester.tap(find.text('She').last);
+      await tester.tap(find.text('Her').last);
       await room.settle();
       await tester.ensureVisible(find.text('Her voice'));
       await tester.tap(find.text('Her voice'));
@@ -1097,12 +1098,12 @@ void main() {
       await tester.scrollUntilVisible(find.text('Preview'), 300, scrollable: find.byType(Scrollable).first);
       await tester.tap(find.text('Preview'));
       await room.settle();
-      expect(find.text('Failed: HTTP 503 controlled voice failure'), findsOneWidget);
+      expect(find.text("Didn't work: HTTP 503 controlled voice failure"), findsOneWidget);
       speechReply.complete(unavailable());
       await room.settle();
       await tester.tap(find.byTooltip('Back'));
       await room.settle();
-      await tester.tap(find.text('Cabin'));
+      await tester.tap(find.text('Room'));
       await room.settle();
       await room.waitForFollowup();
     } finally {
@@ -1126,6 +1127,7 @@ void main() {
     final shownAt = room.commands.lastIndexWhere((c) => c.$1 == 'beckon');
     expect(room.names.skip(shownAt).where((n) => n == 'say'), isEmpty);
     expect(tester.binding.focusManager.primaryFocus?.context?.widget, isNot(isA<EditableText>()));
+    await room.wait(const Duration(seconds: 1));
 
     await tester.tap(find.text('Sure'));
     await room.settle();
@@ -1134,7 +1136,7 @@ void main() {
     expect(room.commands.where((c) => c.$1 == 'beckon').last.$2, {'prop': null});
     await room.wait(const Duration(seconds: 2));
     expect(find.text(_invite), findsNothing);
-    expect(find.textContaining(RegExp('Rest for a bit|Lying down now')), findsOneWidget);
+    expect(find.textContaining(RegExp(r"Hehe, just for a little while|I'll get comfy")), findsOneWidget);
 
     // One per visit.
     await room.wait(const Duration(minutes: 2));
@@ -1148,8 +1150,9 @@ void main() {
     await room.wait(const Duration(seconds: 52));
     expect(find.text(_invite), findsOneWidget);
     room.commands.clear();
+    await room.wait(const Duration(seconds: 1));
 
-    await tester.tap(find.text('Later'));
+    await tester.tap(find.text('Not now'));
     await room.settle();
     expect(room.commands.where((c) => c.$1 == 'action').single.$2, {'name': 'nodSmall'});
     expect(room.phone.events, isNot(contains('rest')));

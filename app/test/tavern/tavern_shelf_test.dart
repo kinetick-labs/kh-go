@@ -89,7 +89,7 @@ void main() {
 
   testWidgets('Sorting picks another order, and it is kept', (tester) async {
     await _open(tester);
-    expect(find.text('Recently chatted'), findsOneWidget);
+    expect(find.text('Recently played'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-shelf-sort')));
     await tester.pumpAndSettle();
@@ -100,30 +100,30 @@ void main() {
       find.descendant(of: find.byKey(const ValueKey('tavern-shelf-sort')), matching: find.text('Name')),
       findsOneWidget,
     );
-    expect(_innkeeperFirst(tester), isFalse); // Star before Lin
+    expect(_innkeeperFirst(tester), isTrue); // Lin before Star
     expect((await SharedPreferences.getInstance()).getString(TavernShelfController.orderKey), 'name');
   });
 
   testWidgets('a favourite goes first with a star; un-favouring takes it back', (tester) async {
     await _open(tester, prefs: {TavernShelfController.orderKey: 'name'});
-    expect(_innkeeperFirst(tester), isFalse);
+    expect(_innkeeperFirst(tester), isTrue);
 
-    await tester.longPress(_tile('sample-innkeeper'));
+    await tester.longPress(_tile('sample-navigator'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Favorite'));
     await tester.pumpAndSettle();
-    expect(_innkeeperFirst(tester), isTrue);
-    expect(find.byKey(const ValueKey('tavern-favorite-sample-innkeeper')), findsOneWidget);
+    expect(_innkeeperFirst(tester), isFalse);
+    expect(find.byKey(const ValueKey('tavern-favorite-sample-navigator')), findsOneWidget);
     expect((await SharedPreferences.getInstance()).getStringList(TavernShelfController.favoritesKey), [
-      'sample-innkeeper',
+      'sample-navigator',
     ]);
 
-    await tester.longPress(_tile('sample-innkeeper'));
+    await tester.longPress(_tile('sample-navigator'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Remove from favorites'));
     await tester.pumpAndSettle();
-    expect(_innkeeperFirst(tester), isFalse);
-    expect(find.byKey(const ValueKey('tavern-favorite-sample-innkeeper')), findsNothing);
+    expect(_innkeeperFirst(tester), isTrue);
+    expect(find.byKey(const ValueKey('tavern-favorite-sample-navigator')), findsNothing);
   });
 
   for (final changeOrder in [false, true]) {

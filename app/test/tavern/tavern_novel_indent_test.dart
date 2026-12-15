@@ -43,7 +43,7 @@ String _greeting(WidgetTester tester) => tester
       find.descendant(of: find.byKey(const ValueKey('tavern-transcript')), matching: find.byType(MarkdownBody)),
     )
     .map((b) => b.text)
-    .firstWhere((t) => t.contains('The inn door was pushed open by the wind'));
+    .firstWhere((t) => t.contains('旅店的门被风推开'));
 
 void main() {
   test('prose lines open on two ideographic spaces; structure, code and blank lines stay', () {
@@ -67,11 +67,11 @@ void main() {
 
   testWidgets('switched off, nothing is indented', (tester) async {
     await _open(tester, {TavernSettingsController.layoutKey: 'novel', TavernSettingsController.novelIndentKey: false});
-    expect(_greeting(tester), startsWith('*The inn door was pushed open by the wind'));
+    expect(_greeting(tester), startsWith('*旅店的门被风推开'));
   });
 
   testWidgets('bubbles are not indented', (tester) async {
     await _open(tester, {TavernSettingsController.layoutKey: 'bubble'});
-    expect(_greeting(tester), startsWith('*The inn door was pushed open by the wind'));
+    expect(_greeting(tester), startsWith('*旅店的门被风推开'));
   });
 }

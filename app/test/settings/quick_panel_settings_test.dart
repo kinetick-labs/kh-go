@@ -87,7 +87,7 @@ void main() {
       tester.widget<Switch>(find.descendant(of: find.byKey(_swipeRow), matching: find.byType(Switch))).value,
       isTrue,
     );
-    expect(find.descendant(of: find.byKey(_itemsRow), matching: find.text('Plugins, local engine, settings')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(_itemsRow), matching: find.text('Plugins, Local engine, Settings')), findsOneWidget);
     expect(await _stored(), isNull);
     expect((await SharedPreferences.getInstance()).getBool(QuickPanelController.swipeKey), isNull);
   });
@@ -145,7 +145,7 @@ void main() {
 
     await tester.binding.handlePopRoute();
     await _settle(tester);
-    expect(find.descendant(of: find.byKey(_itemsRow), matching: find.text('Plugins, local engine, settings, remote host')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(_itemsRow), matching: find.text('Plugins, Local engine, Settings, Remote host')), findsOneWidget);
   });
 
   testWidgets('the handle reorders; what is ticked is stored in the rows\' order', (tester) async {
@@ -178,7 +178,7 @@ void main() {
 
     await tester.binding.handlePopRoute();
     await _settle(tester);
-    expect(find.descendant(of: find.byKey(_itemsRow), matching: find.text('Nothing selected; swiping left will not open')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(_itemsRow), matching: find.text("Nothing chosen: a left swipe won't open it")), findsOneWidget);
 
     await _openSheet(tester);
     await tester.tap(_sheetRow(DrawerDestination.web));

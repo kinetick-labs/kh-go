@@ -184,12 +184,12 @@ void main() {
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(find.text('Not enabled yet'), findsOneWidget);
+      expect(find.text('Not on yet'), findsOneWidget);
       expect(tester.getRect(find.byKey(const ValueKey('access-primary'))), before);
       // In line with the title and the tile, not centred.
       final tile = tester.getRect(find.byKey(const ValueKey('access-tile')));
-      expect(tester.getRect(find.text('Not enabled yet')).left, moreOrLessEquals(tile.left, epsilon: 0.01));
-      expect(tester.getRect(find.text('Allow running in the background')).left, moreOrLessEquals(tile.left, epsilon: 0.01));
+      expect(tester.getRect(find.text('Not on yet')).left, moreOrLessEquals(tile.left, epsilon: 0.01));
+      expect(tester.getRect(find.text('Allow background running')).left, moreOrLessEquals(tile.left, epsilon: 0.01));
     });
   });
 

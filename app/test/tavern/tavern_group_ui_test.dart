@@ -59,7 +59,7 @@ void main() {
     final chat = await _group(tester, tavern);
     await _pump(tester, tavern, TavernChatPage(chatId: chat));
     // The group's own title over the story; its members to name, over the box.
-    expect(find.text('Lin Wan, Star Map'), findsWidgets);
+    expect(find.text('Lin Wan,Star chart'), findsWidgets);
     expect(find.byKey(const ValueKey('tavern-speak-$_lin')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-speak-$_star')), findsOneWidget);
 
@@ -73,10 +73,10 @@ void main() {
     expect(find.byKey(ValueKey('tavern-speaker-${path[1].nodeId}')), findsOneWidget);
     expect(find.byKey(ValueKey('tavern-speaker-${path[2].nodeId}')), findsOneWidget);
     expect(
-      find.descendant(of: find.byKey(ValueKey('tavern-speaker-${path[2].nodeId}')), matching: find.text('Star Map')),
+      find.descendant(of: find.byKey(ValueKey('tavern-speaker-${path[2].nodeId}')), matching: find.text('Star chart')),
       findsNothing,
     ); // the key is on the name's own Text
-    expect(tester.widget<Text>(find.byKey(ValueKey('tavern-speaker-${path[2].nodeId}'))).data, 'Star Map');
+    expect(tester.widget<Text>(find.byKey(ValueKey('tavern-speaker-${path[2].nodeId}'))).data, 'Star chart');
   });
 
   testWidgets('naming a member has that one speak, muted or not; Manual alone says no one spoke', (tester) async {
@@ -89,7 +89,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await _settle(tester);
-    expect(find.textContaining('No one replied this round'), findsOneWidget);
+    expect(find.textContaining('No one took this turn'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-speak-$_star')));
     await _settle(tester);
@@ -100,7 +100,7 @@ void main() {
   testWidgets('New group chat from Conversations: pick two, name it or not, and its chat opens', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
     await _pump(tester, tavern, const TavernHomePage());
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-sections')), matching: find.text('Dialogue')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-sections')), matching: find.text('Chats')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-group-new')));
     await tester.pumpAndSettle();
@@ -111,7 +111,7 @@ void main() {
     expect(tester.widget<FilledButton>(find.byKey(const ValueKey('tavern-group-create'))).onPressed, isNull);
     await tester.tap(find.byKey(const ValueKey('tavern-group-pick-$_lin')));
     await tester.pumpAndSettle();
-    expect(find.text('Create group (2 people)'), findsOneWidget);
+    expect(find.text('Create (2)'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('tavern-group-title')), 'Night Voyage');
     await tester.tap(find.byKey(const ValueKey('tavern-group-create')));
     await tester.pumpAndSettle();
@@ -149,7 +149,7 @@ void main() {
     expect(title.decoration?.hintText, 'New shopkeeper');
     submit();
     await tester.pumpAndSettle();
-    expect(find.textContaining('Failed to create group'), findsNothing);
+    expect(find.textContaining("Couldn't create the group"), findsNothing);
     expect(find.byType(TavernGroupNewPage), findsOneWidget);
   });
 
@@ -207,7 +207,7 @@ void main() {
     await tester.pumpAndSettle();
     group = (await tester.runAsync<TavernGroupChat?>(() => tavern.groupChat(chat)))!;
     expect(group.members.map((m) => m.characterId), [_lin]);
-    expect(find.text('Mute'), findsNothing);
+    expect(find.text('Muted'), findsNothing);
 
     // One more, from the shelf.
     await tester.tap(find.byKey(const ValueKey('tavern-group-add')));

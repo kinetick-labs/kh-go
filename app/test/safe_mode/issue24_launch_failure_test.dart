@@ -57,8 +57,8 @@ void main() {
       expect(f.kind.counts, isFalse);
       expect(f.kind.isFatal, isFalse);
       final model = FailureCardModel.of(f, lkgUseful: true);
-      expect(model.title, 'The local runtime failed to start');
-      expect(model.body, 'Check the logs for the reason, or connect to a remote host to continue');
+      expect(model.title, 'Local runtime couldn’t start');
+      expect(model.body, 'Check the logs, or connect to a remote host to continue');
       expect(model.detail, execError);
       expect(model.culprits, isEmpty);
       expect(model.primary, FailureAction.retry);

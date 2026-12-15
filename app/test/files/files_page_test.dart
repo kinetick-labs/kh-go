@@ -103,8 +103,8 @@ void main() {
     ws.failures['list out'] = const DshRemoteException('workspace-file/not-found', 'gone');
     await tester.tap(find.text('out'));
     await pumpFrames(tester, 8);
-    expect(find.text('This folder no longer exists'), findsOneWidget);
-    await tester.tap(find.text('Back to previous level'));
+    expect(find.text('This folder is gone'), findsOneWidget);
+    await tester.tap(find.text('Go up'));
     await pumpFrames(tester, 8);
     expect(find.text('README.md'), findsOneWidget);
   });
@@ -134,7 +134,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pump(const Duration(milliseconds: 300));
     await pumpFrames(tester, 4);
-    expect(find.text('Not found'), findsOneWidget);
+    expect(find.text('No results'), findsOneWidget);
   });
 
   testWidgets('tapping a file opens its preview', (tester) async {
@@ -151,7 +151,7 @@ void main() {
     final copied = _clipboard(tester);
     await tester.longPress(find.text('pubspec.yaml'));
     await pumpFrames(tester, 10);
-    for (final label in ['Preview', 'Open', 'Open with another app', 'Share', 'Save to "Downloads"', 'Copy path']) {
+    for (final label in ['Preview', 'Open', 'Open in another app', 'Share', 'Save to Downloads', 'Copy path']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
     await tester.tap(find.text('Copy path'));
@@ -230,7 +230,7 @@ void main() {
     final now = DateTime(2026, 10, 24, 15);
     expect(fileTimeLabel(DateTime(2026, 10, 24, 9, 5), now), '09:05');
     expect(fileTimeLabel(DateTime(2026, 10, 23, 22, 1), now), 'Yesterday 22:01');
-    expect(fileTimeLabel(DateTime(2026, 3, 2, 8), now), 'March 2');
+    expect(fileTimeLabel(DateTime(2026, 3, 2, 8), now), 'Mar 2');
     expect(fileTimeLabel(DateTime(2025, 1, 3), now), '2025/1/3');
   });
 
@@ -247,7 +247,7 @@ void main() {
     expect(at(2026, 11, 2, 0, 0).difference(at(2026, 11, 1, 0, 0)).inHours, 25);
     for (final (now, value, expected) in [
       (at(2026, 3, 9), at(2026, 3, 8), 'Yesterday 09:05'),
-      (at(2026, 3, 9), at(2026, 3, 7), 'March 7'),
+      (at(2026, 3, 9), at(2026, 3, 7), 'Mar 7'),
       (at(2026, 11, 2), at(2026, 11, 1), 'Yesterday 09:05'),
       (at(2026, 3, 8), at(2026, 3, 9), '09:05'),
       (at(2026, 1, 1), at(2025, 12, 31), 'Yesterday 09:05'),

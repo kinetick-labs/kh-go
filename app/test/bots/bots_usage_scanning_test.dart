@@ -61,7 +61,7 @@ void main() {
     expect(hero.stats.first.$1, '—');
     expect(hero.stats.first.$2, contains('24'));
     await reveal(t, scanning);
-    expect(find.text('Counting historical conversations; data will be completed shortly.'), findsOneWidget);
+    expect(find.text('Still counting older chats. Totals will fill in.'), findsOneWidget);
     expect(find.text('Last 24 hours'), findsOneWidget);
     expect(find.text('Today'), findsNothing);
   });

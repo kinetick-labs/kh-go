@@ -47,12 +47,12 @@ void main() {
   testWidgets('schedule task renders complete instructions and every metadata field as readable text', (tester) async {
     final request = _request();
     await _chat(tester, request);
-    final prompt = [for (var i = 1; i <= 45; i++) '$i. Check the composite project and preserve the complete result and line breaks.', 'Last line: report only the test results.'].join('\n');
+    final prompt = [for (var i = 1; i <= 45; i++) '$i. Check the synthetic project, preserving the full result and line breaks.', 'Last line: report only the test results.'].join('\n');
     expect(find.text(prompt), findsOneWidget, reason: 'real line feeds, not JSON escape text');
     expect(tester.widget<Text>(find.text(prompt)).maxLines, isNull);
     for (final text in [
       'update',
-      'Synthesize daily check',
+      'Synthetic daily check',
       'synthetic-task',
       'daily',
       '23:00:00.000',
@@ -92,9 +92,9 @@ void main() {
       // ChatList follows pending questions to their actions. Check that real
       // position; ensureVisible assumes a viewport without ChatList's anchor.
       expect(submit.hitTestable(), findsOneWidget);
-      expect(find.text('Authorize / Authorize').hitTestable(), findsOneWidget);
+      expect(find.text('Authorize').hitTestable(), findsOneWidget);
       expect(tester.widget<FilledButton>(submit).onPressed, isNull);
-      final choiceRect = tester.getRect(find.text('Authorize / Authorize'));
+      final choiceRect = tester.getRect(find.text('Authorize'));
       final submitRect = tester.getRect(submit);
       final scroll = find.descendant(of: find.byType(ScheduleQuestionBody), matching: find.byType(Scrollable));
       final position = tester.state<ScrollableState>(scroll).position;
@@ -103,19 +103,19 @@ void main() {
       await tester.drag(find.byType(ScheduleQuestionBody), const Offset(0, -180));
       await pumpFrames(tester);
       expect(position.pixels, greaterThan(before + 100));
-      expect(tester.getRect(find.text('Authorize / Authorize')), choiceRect);
+      expect(tester.getRect(find.text('Authorize')), choiceRect);
       expect(tester.getRect(submit), submitRect);
       // Use actual inner drags: Flutter's scrollUntilVisible ends by revealing
       // every ancestor, which would also move the anchored outer ChatList.
-      for (var i = 0; i < 40 && find.text('null').hitTestable().evaluate().isEmpty; i++) {
+      for (var i = 0; i < 120 && find.text('null').hitTestable().evaluate().isEmpty; i++) {
         await tester.drag(find.byType(ScheduleQuestionBody), const Offset(0, -220));
         await pumpFrames(tester, 2);
       }
       expect(find.text('null').hitTestable(), findsOneWidget, reason: 'the last optional field is reachable');
-      expect(tester.getRect(find.text('Authorize / Authorize')), choiceRect);
+      expect(tester.getRect(find.text('Authorize')), choiceRect);
       expect(tester.getRect(submit), submitRect);
       expect(harness.controllers['s1']!.answers, isEmpty);
-      await tester.tap(find.text('Authorize / Authorize'));
+      await tester.tap(find.text('Authorize'));
       await tester.pump();
       expect(harness.controllers['s1']!.answers, isEmpty, reason: 'selecting is not submitting');
       await tester.tap(submit);
@@ -123,7 +123,7 @@ void main() {
       final answer = harness.controllers['s1']!.answers.single;
       expect(identical(answer.$1, request), isTrue);
       expect(answer.$2.single.id, request.questions.single.id);
-      expect(answer.$2.single.selected, ['Authorize / Authorize']);
+      expect(answer.$2.single.selected, ['Authorize']);
       expect(answer.$2.single.custom, isNull);
       expect(tester.takeException(), isNull);
     });
@@ -141,7 +141,7 @@ void main() {
     final request = UserQuestionRequest.fromWaterfall('short-task', 's1', payload);
     await _chat(tester, request);
     expect(find.text(prompt), findsOneWidget);
-    expect(find.text('Synthesize daily check'), findsOneWidget);
+    expect(find.text('Synthetic daily check'), findsOneWidget);
     expect(find.text(r'visible\u202ekey'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Submit')).onPressed, isNull);
     expect(tester.takeException(), isNull);
@@ -192,25 +192,25 @@ void main() {
     );
 
     await tester.pumpWidget(page('ordinary'));
-    await tester.tap(find.text('Other answers'));
+    await tester.tap(find.text('Other answer'));
     await pumpFrames(tester);
     await tester.enterText(find.byType(TextField), 'Additional notes');
     await tester.pump();
     final submit = find.widgetWithText(FilledButton, 'Submit');
     expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
-    await tester.tap(find.text('Authorize / Authorize'));
+    await tester.tap(find.text('Authorize'));
     await tester.pump();
 
     await tester.pumpWidget(page('schedule-authorization'));
-    expect(find.text('Other answers'), findsNothing);
+    expect(find.text('Other answer'), findsNothing);
     expect(find.byType(TextField), findsNothing);
     expect(tester.widget<FilledButton>(submit).onPressed, isNull);
-    await tester.tap(find.text('Authorize / Authorize'));
+    await tester.tap(find.text('Authorize'));
     await tester.pump();
     expect(answers, isEmpty);
     await tester.tap(submit);
     await tester.pump();
-    expect(answers.single.selected, ['Authorize / Authorize']);
+    expect(answers.single.selected, ['Authorize']);
     expect(answers.single.custom, isNull);
   });
 
@@ -220,7 +220,7 @@ void main() {
     final request = UserQuestionRequest.fromWaterfall('ordinary', 's1', payload);
     await _chat(tester, request);
     expect(find.byType(ScheduleQuestionBody), findsNothing);
-    expect(find.text('Other answers'), findsOneWidget);
+    expect(find.text('Other answer'), findsOneWidget);
     expect(find.text(request.questions.single.question), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

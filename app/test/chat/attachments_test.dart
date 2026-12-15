@@ -51,10 +51,10 @@ void main() {
     });
 
     test('empty and oversized attachments are refused with a reason', () {
-      expect(attachmentProblem(textFile('a.txt', '')), contains('Empty file'));
+      expect(attachmentProblem(textFile('a.txt', '')), '“a.txt” is empty');
       expect(
         attachmentProblem(DraftAttachment(name: 'big.zip', bytes: Uint8List(maxFileBytes + 1))),
-        contains('200 MB'),
+        'File “big.zip” exceeds 200 MB',
       );
       expect(attachmentProblem(textFile('ok.txt')), isNull);
     });
@@ -67,8 +67,8 @@ void main() {
 
       await tester.tap(find.bySemanticsLabel('Add image or file'));
       await pumpFrames(tester);
-      expect(find.text('Album'), findsOneWidget);
-      expect(find.text('Take Photo'), findsOneWidget);
+      expect(find.text('Photos'), findsOneWidget);
+      expect(find.text('Take photo'), findsOneWidget);
       expect(find.text('File'), findsOneWidget);
 
       await tester.tap(find.text('File'));
@@ -82,7 +82,7 @@ void main() {
     testWidgets('an attachment alone can be sent, and the tray empties', (tester) async {
       final harness = ChatHarness(session: 's1')..picker.images = [DraftAttachment.sniff('cat.png', tinyPng)];
       await pumpScreen(tester, harness);
-      await attachFrom(tester, 'Album');
+      await attachFrom(tester, 'Photos');
       expect(harness.picker.calls, ['images:$maxAttachments']);
 
       await tester.tap(find.byIcon(AppIcons.send));
@@ -100,7 +100,7 @@ void main() {
       await pumpScreen(tester, harness);
       await attachFrom(tester, 'File');
 
-      await tester.tap(find.bySemanticsLabel('Remove "a.txt" '));
+      await tester.tap(find.bySemanticsLabel('Remove “a.txt”'));
       await pumpFrames(tester);
       expect(find.text('a.txt'), findsNothing);
       expect(find.text('b.txt'), findsOneWidget);
@@ -134,13 +134,13 @@ void main() {
       await attachFrom(tester, 'File');
       expect(find.text('small.txt'), findsOneWidget);
       expect(find.text('huge.bin'), findsNothing);
-      expect(find.textContaining('Over 200 MB'), findsOneWidget);
+      expect(find.text('File “huge.bin” exceeds 200 MB'), findsOneWidget);
     });
 
     testWidgets('a cancelled camera adds nothing', (tester) async {
       final harness = ChatHarness(session: 's1');
       await pumpScreen(tester, harness);
-      await attachFrom(tester, 'Take Photo');
+      await attachFrom(tester, 'Take photo');
       expect(harness.picker.calls, ['camera']);
       expect(find.byType(ComposerTray), findsNothing);
     });
@@ -150,7 +150,7 @@ void main() {
       await pumpScreen(tester, harness);
       await tester.tap(find.bySemanticsLabel('Add image or file'));
       await pumpFrames(tester);
-      expect(find.text('Album'), findsNothing);
+      expect(find.text('Photos'), findsNothing);
     });
   });
 

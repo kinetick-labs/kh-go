@@ -90,11 +90,11 @@ void main() {
 
     test('an entry id names its bundle: titles and package, after what was asked', () {
       final bundles = [
-        _bundle('@acme/dsh-weather', {'zh': 'Weather', 'en': 'Weather'}, ['weather', 'weather-alerts']),
+        _bundle('@acme/dsh-weather', {'zh': '天气', 'en': 'Weather'}, ['weather', 'weather-alerts']),
         _bundle('@acme/dsh-clock', {'zh': 'Clock', 'en': 'Clock'}, ['clock']),
       ];
       final target = const DshWebTarget(pluginItem: ['weather-alerts']).withPluginNames(bundles);
-      expect(target.pluginItem, ['weather-alerts', 'Weather', 'Weather', '@acme/dsh-weather']);
+      expect(target.pluginItem, ['weather-alerts', '天气', 'Weather', '@acme/dsh-weather']);
       // The open script carries them.
       final script = target.openScript;
       final json = jsonDecode(
@@ -160,7 +160,7 @@ void main() {
         ..fail()
         ..finish();
       await injected(tester, 1);
-      expect(find.text('The page didn’t open'), findsOneWidget);
+      expect(find.text('Couldn’t open the page'), findsOneWidget);
       expect(opens(), isEmpty, reason: 'not spent on the error page');
       expect(platform.controller.scripts.where((s) => s.contains('window.__dshAppOpen = function')), isEmpty);
 
@@ -170,9 +170,9 @@ void main() {
         ..start()
         ..finish();
       await injected(tester, 2);
-      expect(find.text('The page didn’t open'), findsNothing);
+      expect(find.text('Couldn’t open the page'), findsNothing);
       expect(opens(), hasLength(1));
-      expect(opens().single, contains('“pluginItem”:[“Weather”,“@acme/dsh-weather”]'));
+      expect(opens().single, contains('"pluginItem":["Weather","@acme/dsh-weather"]'));
 
       // A later load (a conversation hop) is the bridge's to finish.
       platform.controller

@@ -149,8 +149,8 @@ void main() {
 
     test('errors read as sentences', () {
       expect(sessionExportErrorText(const DshRemoteException('session-export/unsupported', 'x')), contains('Relay'));
-      expect(sessionExportErrorText(const DshRemoteException('session-export/http-500', 'x')), 'Export failed');
-      expect(sessionExportErrorText(const DshTransportException('down')), 'Failed to connect to engine');
+      expect(sessionExportErrorText(const DshRemoteException('session-export/http-500', 'x')), 'Couldn’t export');
+      expect(sessionExportErrorText(const DshTransportException('down')), 'Can’t reach the engine');
     });
   });
 
@@ -170,7 +170,7 @@ void main() {
       await pumpFrames(tester);
       expect(exporter.calls, ['share s1', 'save s1']);
       expect(find.text('Saved to Download/KH-Go/dsh-session-s1.zip'), findsOneWidget);
-      expect(find.text('Save to Downloads/KH-Go'), findsOneWidget);
+      expect(find.text('Save in Downloads/KH-Go'), findsOneWidget);
     });
 
     List<Override> onHarmony(_Recording exporter) => [
@@ -182,9 +182,9 @@ void main() {
     testWidgets('HarmonyOS: asks where, and says Saved instead of the URI', (tester) async {
       final exporter = _Recording(fakeConnection, savedAt: 'file://docs/storage/Users/currentUser/Download/s1.zip');
       await _pump(tester, overrides: onHarmony(exporter));
-      expect(find.text('Choose save location'), findsOneWidget);
+      expect(find.text('Choose where to save'), findsOneWidget);
       expect(find.text('Save to Downloads'), findsNothing);
-      expect(find.text('Save to Downloads/KH-Go'), findsNothing);
+      expect(find.text('Save in Downloads/KH-Go'), findsNothing);
       await tester.tap(find.text('Save to file'));
       await pumpFrames(tester);
       expect(exporter.calls, ['save s1']);
@@ -208,12 +208,12 @@ void main() {
       );
       await tester.tap(find.text('Save to file'));
       await pumpFrames(tester);
-      expect(find.text('Export failed'), findsOneWidget);
+      expect(find.text('Couldn’t export'), findsOneWidget);
     });
 
     testWidgets('the relay tunnel explains instead of offering buttons', (tester) async {
       await _pump(tester, overrides: [activeConnectionProvider.overrideWithValue(AsyncData(_relay))]);
-      expect(find.text('This connection cannot be exported'), findsOneWidget);
+      expect(find.text('Can’t export over this connection'), findsOneWidget);
       expect(find.text('Share'), findsNothing);
     });
 

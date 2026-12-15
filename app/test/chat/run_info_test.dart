@@ -31,13 +31,13 @@ ChatTranscript _load(String path) {
 void main() {
   group('formatting', () {
     test('static durations', () {
-      expect(formatSpan(const Duration(milliseconds: 40)), '<0.1 s');
-      expect(formatSpan(const Duration(milliseconds: 300)), '0.3 s');
-      expect(formatSpan(const Duration(milliseconds: 4000)), '4 seconds');
-      expect(formatSpan(const Duration(milliseconds: 4230)), '4.2 s');
-      expect(formatSpan(const Duration(seconds: 47)), '47 seconds');
+      expect(formatSpan(const Duration(milliseconds: 40)), '<0.1 sec');
+      expect(formatSpan(const Duration(milliseconds: 300)), '0.3 sec');
+      expect(formatSpan(const Duration(milliseconds: 4000)), '4 sec');
+      expect(formatSpan(const Duration(milliseconds: 4230)), '4.2 sec');
+      expect(formatSpan(const Duration(seconds: 47)), '47 sec');
       expect(formatSpan(const Duration(seconds: 65)), '1 min 05 sec');
-      expect(formatSpan(const Duration(minutes: 62)), '1 hour 02 minutes');
+      expect(formatSpan(const Duration(minutes: 62)), '1 h 02 min');
     });
 
     test('live clock', () {
@@ -51,8 +51,8 @@ void main() {
       expect(knownPricingIsEmpty, isTrue);
       final trace = runInfoState(finished: true).turns.single;
       expect(turnCostLabel(trace), isNull);
-      expect(formatCost(0.0349, 'CNY'), 'About ¥0.03');
-      expect(formatCost(0.004, 'CNY'), 'Less than ¥0.01');
+      expect(formatCost(0.0349, 'CNY'), '≈ ¥0.03');
+      expect(formatCost(0.004, 'CNY'), 'Under ¥0.01');
     });
   });
 
@@ -112,9 +112,9 @@ void main() {
       ];
       expect(labels, [
         'Thinking', 'Read', 'Search', //
-        'Thinking', 'Update to-do', 'Edit',
-        'Thinking', 'Waiting for confirmation', 'Run',
-        'Thinking', 'Write', 'Update to-do',
+        'Thinking', 'Update to-dos', 'Edit',
+        'Thinking', 'Waiting for approval', 'Run',
+        'Thinking', 'Write', 'Update to-dos',
         'Reply',
       ]);
       final wait = (rows[7] as SpanRow).span;
@@ -158,7 +158,7 @@ void main() {
       expect(s.runningTurn, isNotNull);
       final activity = runActivityOf(s)!;
       expect(activity.kind, ActivityKind.tool);
-      expect(activity.title, 'run');
+      expect(activity.title, 'Run');
       expect(activity.detail, 'flutter test');
       expect(activity.since, runInfoTestDispatched);
       expect((activity.todoDone, activity.todoTotal), (4, 5));
@@ -168,7 +168,7 @@ void main() {
     test('waiting on the person wins over everything else', () {
       final activity = runActivityOf(conversationState())!;
       expect(activity.kind, ActivityKind.approval);
-      expect(activity.title, 'Waiting for your confirmation');
+      expect(activity.title, 'Needs approval');
       expect(activity.detail, 'Run flutter test test/auth');
       expect(activity.since, isNull, reason: 'no trace in this state');
     });

@@ -83,8 +83,8 @@ void main() {
     await tester.tap(find.text('Auto review'));
     await tester.pumpAndSettle();
     // First time: said once, Do not show again ticked.
-    expect(find.text('Enable auto-review?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Enable automatic review'));
+    expect(find.text('Turn on Auto review?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Turn on Auto review'));
     await tester.pumpAndSettle();
     expect(carrier.argsOf('commands/execute').single['line'], '/permission auto');
     expect(carrier.argsOf('settings/mutate'), isEmpty);
@@ -111,9 +111,9 @@ void main() {
       };
     };
     await pump(tester, sessionId: 's1');
-    expect(find.text('Restore defaults'), findsOneWidget);
+    expect(find.text('Restore default'), findsOneWidget);
     expect(carrier.argsOf('settings/mutate'), isEmpty, reason: 'opening the page never changes permissions');
-    await tester.tap(find.text('Restore defaults'));
+    await tester.tap(find.text('Restore default'));
     await tester.pumpAndSettle();
     expect(carrier.argsOf('settings/mutate').single, {
       'ns': 'permission',
@@ -126,7 +126,7 @@ void main() {
       'expectedRevision': 7,
     });
     expect(carrier.argsOf('commands/execute'), isEmpty);
-    expect(find.text('Restore defaults'), findsNothing);
+    expect(find.text('Restore default'), findsNothing);
     expect(find.text('Auto review'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

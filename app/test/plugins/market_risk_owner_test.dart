@@ -45,9 +45,9 @@ void main() {
       final c = ProviderScope.containerOf(tester.element(find.byType(PluginsScreen)));
       await tester.tap(find.widgetWithText(MarketCard, 'Weather').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Install on this device'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Install on Local'));
       await tester.pumpAndSettle();
-      expect(find.text('’Weather’ has risk traits'), findsOneWidget);
+      expect(find.text('Weather has risky traits'), findsOneWidget);
       if (mode == 'other' || mode == 'roundtrip') {
         c.read(activeHostProvider.notifier).select(HostRef.ssh('fake-host'));
         if (mode == 'roundtrip') c.read(activeHostProvider.notifier).select(HostRef.local);

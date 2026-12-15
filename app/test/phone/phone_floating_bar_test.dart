@@ -23,10 +23,10 @@ import 'support.dart';
 
 const _group = 'Floating bar';
 const _opacity = 'Idle opacity';
-const _auto = 'Auto-collapse when idle';
+const _auto = 'Collapse when idle';
 const _glow = 'Screen edge glow';
-const _island = 'Show with system Dynamic Island';
-const _return = 'Return to KH Go after completion';
+const _island = 'Show in the system island';
+const _return = 'Back to KH Go when done';
 
 Finder _row(String title) => find.ancestor(of: find.text(title), matching: find.byType(ListPageRow)).first;
 
@@ -58,14 +58,14 @@ void main() {
       expect(_switch(tester, _auto).value, isFalse);
       expect(_switch(tester, _return).value, isTrue);
       // The rules card keeps only the rules.
-      final rulesBottom = tester.getBottomLeft(find.text('Confirmation method')).dy;
+      final rulesBottom = tester.getBottomLeft(find.text('Confirmation')).dy;
       expect(rulesBottom, lessThan(tester.getTopLeft(find.text(_group)).dy));
     });
 
     testWidgets('hidden while phone control is off', (tester) async {
       await pumpPhone(tester, const PhoneControlScreen(), native: FakePhoneNative(status: phoneStatus(enabled: false)));
       await openPhoneFold(tester, 'phone-more-options');
-      expect(find.text('Rule'), findsOneWidget);
+      expect(find.text('Rules'), findsOneWidget);
       for (final t in [_group, _opacity, _auto, _return]) {
         expect(find.text(t), findsNothing);
       }
@@ -132,7 +132,7 @@ void main() {
       await _reveal(tester);
       expect(_switch(tester, _island).value, isFalse);
       expect(_switch(tester, _island).onChanged, isNull);
-      expect(find.descendant(of: _row(_island), matching: find.text('This phone has no available system Dynamic Island; use the floating bar')), findsOneWidget);
+      expect(find.descendant(of: _row(_island), matching: find.text('This phone has no system island to use; the floating bar shows')), findsOneWidget);
     });
 
     testWidgets('Show in system Dynamic Island: on by default where there is one, the row turns it off natively', (tester) async {
@@ -153,7 +153,7 @@ void main() {
       await pumpPhone(tester, const PhoneControlScreen(), native: native);
       await openPhoneFold(tester, 'phone-more-options');
       await _reveal(tester);
-      expect(find.descendant(of: _row(_island), matching: find.textContaining('Live Activity')), findsOneWidget);
+      expect(find.descendant(of: _row(_island), matching: find.textContaining('Live activity')), findsOneWidget);
     });
 
     testWidgets('Screen edge light effect: on by default, the row turns it off on the native side', (tester) async {
@@ -199,7 +199,7 @@ void main() {
       expect(slider.label, contains(_opacity));
       expect(slider.value, '70%');
       final auto = tester.getSemantics(find.text(_auto)).getSemanticsData();
-      expect(auto.label, contains('Only collapses on manual tap'));
+      expect(auto.label, contains('collapses only when tapped'));
       expect(auto.flagsCollection.isToggled, Tristate.isFalse);
       final back = tester.getSemantics(find.text(_return)).getSemanticsData();
       expect(back.flagsCollection.isToggled, Tristate.isTrue);

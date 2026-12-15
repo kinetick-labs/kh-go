@@ -58,7 +58,7 @@ void main() {
       final media = sidecar.plugins['@dsh-go/media']!;
       expect(media.version, '0.2.0');
       expect(media.tier, MarketTier.official);
-      expect(media.title!.resolve('zh'), 'Image & Video Generation');
+      expect(media.title!.resolve('zh'), 'Images & video');
       expect(media.summary!.resolve('en'), startsWith('Generate images'));
       expect(media.screenshots, hasLength(2));
       expect(media.adapted, isTrue);
@@ -152,7 +152,7 @@ void main() {
       expect(names(MarketSection.adapted, 'Weather'), ['@someone/dsh-weather']);
       expect(names(MarketSection.official, 'Weather'), isEmpty);
       expect(official.byName['@dsh-go/media']!.title('en'), 'Images & video');
-      expect(official.byName['@dsh-go/media']!.summary(), startsWith('Use Jimeng in chat'));
+      expect(official.byName['@dsh-go/media']!.summary(), startsWith('Generate images and video in chat'));
     });
 
     test('a sidecar entry for another version is ignored', () {
@@ -229,7 +229,7 @@ void main() {
       final media = officialFixtureMarket().byName['@dsh-go/media']!;
       final request = marketInstallRequest(media);
       expect(request.spec, '@dsh-go/media@0.2.0');
-      expect(request.title, 'Image & Video Generation');
+      expect(request.title, 'Images & video');
       expect(request.integrity?.version, '0.2.0');
       expect(request.integrity?.integrity, media.listing!.integrity);
       expect(request.withApprovedBuilds(['esbuild']).integrity, request.integrity);
@@ -318,15 +318,15 @@ void main() {
     testWidgets('official market view: scope chips, all entries, badges and risk colours', (tester) async {
       await pumpScreen(tester);
       expect(find.text('KH Go Market'), findsOneWidget);
-      expect(find.text('Community catalog'), findsOneWidget);
-      for (final label in ['All', 'Official', 'Works with KH Go']) {
+      expect(find.text('Community'), findsOneWidget);
+      for (final label in ['All', 'Official', 'Made for KH Go']) {
         expect(find.widgetWithText(ChoiceChip, label), findsOneWidget, reason: label);
       }
-      expect(inCard('Image & Video Generation', 'Official'), findsOneWidget);
-      expect(inCard('Image & Video Generation', 'Medium risk'), findsNothing, reason: 'low risk shows no tag');
-      expect(inCard('Weather', 'Works with KH Go'), findsOneWidget);
+      expect(inCard('Images & video', 'Official'), findsOneWidget);
+      expect(inCard('Images & video', 'Medium risk'), findsNothing, reason: 'low risk shows no tag');
+      expect(inCard('Weather', 'Made for KH Go'), findsOneWidget);
       expect(inCard('Weather', 'Medium risk'), findsOneWidget);
-      expect(inCard('Native assistant', 'High risk'), findsOneWidget);
+      expect(inCard('Native helper', 'High risk'), findsOneWidget);
       // The tags' colours: amber for medium, red for high.
       final colors = DshColors.of(tester.element(card('Weather')));
       Color fill(String text) {
@@ -339,19 +339,19 @@ void main() {
       expect(fill('Medium risk'), colors.warningContainer);
       expect(fill('High risk'), colors.dangerContainer);
       // Non-adapted official-listed packages also appear under KH Go Market 'All'.
-      await tester.scrollUntilVisible(find.widgetWithText(MarketCard, 'Dangerous command approval'), 200, scrollable: page);
-      expect(inCard('Dangerous command approval', 'Update'), findsOneWidget);
+      await tester.scrollUntilVisible(find.widgetWithText(MarketCard, 'Approval Gate'), 200, scrollable: page);
+      expect(inCard('Approval Gate', 'Update'), findsOneWidget);
       // Scope chips narrow to Official / Adapted for KH Go.
       await tester.drag(page, const Offset(0, 600));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ChoiceChip, 'Official'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(MarketCard, 'Image & Video Generation'), findsOneWidget);
+      expect(find.widgetWithText(MarketCard, 'Images & video'), findsOneWidget);
       expect(find.widgetWithText(MarketCard, 'Weather'), findsNothing);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Works with KH Go'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Made for KH Go'));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(MarketCard, 'Weather'), findsOneWidget);
-      expect(find.widgetWithText(MarketCard, 'Image & Video Generation'), findsNothing);
+      expect(find.widgetWithText(MarketCard, 'Images & video'), findsNothing);
     });
 
     testWidgets('searching narrows the official market view', (tester) async {
@@ -359,14 +359,14 @@ void main() {
       await tester.enterText(find.byType(TextField), 'Weather');
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(MarketCard, 'Image & Video Generation'), findsNothing);
+      expect(find.widgetWithText(MarketCard, 'Images & video'), findsNothing);
       expect(card('Weather'), findsOneWidget);
     });
 
     testWidgets('not published yet (404): official view shows empty state, community view works', (tester) async {
       await pumpScreen(tester, official: () async => emptyOfficialMarket);
-      expect(find.text('The official catalog has no plugins yet'), findsOneWidget);
-      await tester.tap(find.text('Community catalog'));
+      expect(find.text('No plugins in the official market yet'), findsOneWidget);
+      await tester.tap(find.text('Community'));
       await tester.pumpAndSettle();
       expect(card('novel-writer'), findsOneWidget);
     });
@@ -380,15 +380,15 @@ void main() {
           return officialFixtureMarket();
         },
       );
-      expect(find.text('The official catalog did not open'), findsOneWidget);
-      await tester.tap(find.text('Community catalog'));
+      expect(find.text("The official catalogue didn't load"), findsOneWidget);
+      await tester.tap(find.text('Community'));
       await tester.pumpAndSettle();
       expect(card('novel-writer'), findsOneWidget);
       await tester.tap(find.text('KH Go Market'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(OutlinedButton, 'Retry'));
       await tester.pumpAndSettle();
-      expect(card('Image & Video Generation'), findsOneWidget);
+      expect(card('Images & video'), findsOneWidget);
     });
 
     testWidgets('a medium risk asks first, listing its flags; Cancel installs nothing', (tester) async {
@@ -396,22 +396,22 @@ void main() {
       await pumpScreen(tester);
       await openSheet(tester, 'Weather');
       // The detail: every flag in plain words, and the note.
-      expect(find.text('Automatic check'), findsOneWidget);
-      expect(find.text('The code calls system commands (child_process)'), findsOneWidget);
-      expect(find.textContaining('Traits found by the automatic check do not mean the plugin is malicious'), findsOneWidget);
+      expect(find.text('Automatic checks'), findsOneWidget);
+      expect(find.text('Its code runs system commands (child_process)'), findsOneWidget);
+      expect(find.textContaining("Traits the automatic checks found; they don't mean the plugin is malicious"), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Pinned version'), 200, scrollable: sheetList);
 
-      await tester.tap(sheetButton('Install on this device'));
+      await tester.tap(sheetButton('Install on Local'));
       await tester.pumpAndSettle();
-      expect(find.text('’Weather’ has risk traits'), findsOneWidget);
-      expect(find.descendant(of: find.byType(AlertDialog), matching: find.textContaining('Executes commands')), findsOneWidget);
+      expect(find.text('Weather has risky traits'), findsOneWidget);
+      expect(find.descendant(of: find.byType(AlertDialog), matching: find.textContaining('Runs commands')), findsOneWidget);
       expect(find.descendant(of: find.byType(AlertDialog), matching: find.textContaining('Network access')), findsOneWidget);
-      expect(inDialog('Traits found by the automatic check do not mean the plugin is malicious'), findsOneWidget);
+      expect(inDialog("Traits the automatic checks found; they don't mean the plugin is malicious"), findsOneWidget);
       await tester.tap(inDialog('Cancel'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('pluginManager/installBundle'), isEmpty);
 
-      await tester.tap(sheetButton('Install on this device'));
+      await tester.tap(sheetButton('Install on Local'));
       await tester.pumpAndSettle();
       await tester.tap(inDialog('Install anyway'));
       await tester.pumpAndSettle();
@@ -421,10 +421,10 @@ void main() {
 
     testWidgets('a high risk confirms with the danger colour', (tester) async {
       await pumpScreen(tester);
-      await openSheet(tester, 'Native assistant');
-      await tester.tap(sheetButton('Install on this device'));
+      await openSheet(tester, 'Native helper');
+      await tester.tap(sheetButton('Install on Local'));
       await tester.pumpAndSettle();
-      expect(find.text('’Native assistant’ has risk traits'), findsOneWidget);
+      expect(find.text('Native helper has risky traits'), findsOneWidget);
       final confirm = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Install anyway'));
       final colors = DshColors.of(tester.element(find.byType(AlertDialog)));
       expect(confirm.style?.backgroundColor?.resolve({}), colors.danger);
@@ -435,12 +435,12 @@ void main() {
       carrier.handlers['pluginManager/installBundle'] = (_) => installResult(target: '@dsh-go/media');
       final media = officialFixtureMarket().byName['@dsh-go/media']!;
       await pumpScreen(tester, npm: (_, _) => npm.future);
-      await openSheet(tester, 'Image & Video Generation');
-      await tester.tap(sheetButton('Install on this device'));
+      await openSheet(tester, 'Images & video');
+      await tester.tap(sheetButton('Install on Local'));
       await tester.pump();
       await tester.pump();
       expect(find.byType(AlertDialog), findsNothing);
-      expect(find.text('Verifying version…'), findsOneWidget);
+      expect(find.text('Checking the version…'), findsOneWidget);
       expect(carrier.argsOf('pluginManager/installBundle'), isEmpty, reason: 'nothing runs before the check');
 
       npm.complete(media.listing!.integrity);
@@ -451,31 +451,31 @@ void main() {
 
     testWidgets('npm reporting another integrity stops the install', (tester) async {
       await pumpScreen(tester, npm: (_, _) => 'sha512-c29tZXRoaW5nIGVsc2U=');
-      await openSheet(tester, 'Image & Video Generation');
-      await tester.tap(sheetButton('Install on this device'));
+      await openSheet(tester, 'Images & video');
+      await tester.tap(sheetButton('Install on Local'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('pluginManager/installBundle'), isEmpty);
-      expect(find.text('Version check mismatch'), findsWidgets);
-      expect(find.textContaining('The 0.2.0 on npm is not the same package the plugin market checked'), findsOneWidget);
+      expect(find.text('Version check failed'), findsWidgets);
+      expect(find.textContaining("0.2.0 on npm isn't the package the plugin market checked. Nothing was installed."), findsOneWidget);
     });
 
     testWidgets('npm not answering: installation stops with a retryable explanation', (tester) async {
       carrier.handlers['pluginManager/installBundle'] = (_) => installResult(target: '@dsh-go/media');
       await pumpScreen(tester, npm: (_, _) => null);
-      await openSheet(tester, 'Image & Video Generation');
-      await tester.tap(sheetButton('Install on this device'));
+      await openSheet(tester, 'Images & video');
+      await tester.tap(sheetButton('Install on Local'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('pluginManager/installBundle'), isEmpty);
-      expect(find.text('Cannot verify the version right now'), findsWidgets);
+      expect(find.text('Could not verify the version'), findsWidgets);
     });
 
     testWidgets('an app older than minApp shows the plugin but no install', (tester) async {
       await pumpScreen(tester);
-      await openSheet(tester, 'Simultaneous translation');
-      final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Requires KH Go 9.0.0 or later'));
+      await openSheet(tester, 'Live translate');
+      final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Needs KH Go 9.0.0 or later'));
       expect(button.onPressed, isNull);
       expect(find.text('Requires KH Go'), findsOneWidget);
-      expect(find.text('Install on this device'), findsNothing);
+      expect(find.text('Install on Local'), findsNothing);
     });
 
     testWidgets('Submit plugin opens the submission guide', (tester) async {
@@ -494,11 +494,11 @@ void main() {
         ),
       );
       await pumpScreen(tester);
-      await tester.scrollUntilVisible(find.text('Submit plugin'), 400, scrollable: page);
-      await tester.tap(find.text('Submit plugin'));
+      await tester.scrollUntilVisible(find.text('Submit a plugin'), 400, scrollable: page);
+      await tester.tap(find.text('Submit a plugin'));
       await tester.pumpAndSettle();
       expect(launched, [Uri.parse(marketSubmitUrl).toString()]);
-      expect(Uri.decodeComponent(Uri.parse(launched.single! as String).fragment), 'Submit plugin');
+      expect(Uri.decodeComponent(Uri.parse(launched.single! as String).fragment), 'submit-plugin');
     });
 
     group('updates and withdrawn versions', () {
@@ -514,8 +514,8 @@ void main() {
       testWidgets('Installed: Update available, and Delisted with the warning', (tester) async {
         await pumpScreen(tester, tab: PluginsTab.installed);
         expect(find.descendant(of: tile('Weather'), matching: find.text('Update available')), findsOneWidget);
-        expect(find.descendant(of: tile('dsh-approval-gate'), matching: find.text('Delisted')), findsOneWidget);
-        expect(find.descendant(of: tile('dsh-approval-gate'), matching: find.text('This version has been delisted; uninstalling is recommended')), findsOneWidget);
+        expect(find.descendant(of: tile('dsh-approval-gate'), matching: find.text('Withdrawn')), findsOneWidget);
+        expect(find.descendant(of: tile('dsh-approval-gate'), matching: find.text('Withdrawn version: uninstall recommended')), findsOneWidget);
         expect(find.descendant(of: tile('dsh-approval-gate'), matching: find.text('Update available')), findsNothing);
       });
 
@@ -523,8 +523,8 @@ void main() {
         await pumpScreen(tester, tab: PluginsTab.installed);
         await tester.tap(tile('dsh-approval-gate'));
         await tester.pumpAndSettle();
-        expect(find.text('This version has been delisted'), findsOneWidget);
-        expect(find.text('The installed 0.3.0 has been delisted from the plugin market; uninstalling is recommended'), findsOneWidget);
+        expect(find.text('This version was withdrawn'), findsOneWidget);
+        expect(find.text('The installed 0.3.0 was withdrawn from the plugin market. Uninstalling it is recommended.'), findsOneWidget);
         expect(find.widgetWithText(OutlinedButton, 'Uninstall'), findsOneWidget);
         await tester.tap(
           find.descendant(of: find.byType(BundleSheet), matching: find.widgetWithText(ListPageRow, 'Update available')),
@@ -535,13 +535,13 @@ void main() {
 
       testWidgets('the market detail: Update available, the warning with Uninstall', (tester) async {
         await pumpScreen(tester);
-        await tester.scrollUntilVisible(find.widgetWithText(MarketCard, 'Dangerous command approval'), 200, scrollable: page);
-        await openSheet(tester, 'Dangerous command approval');
+        await tester.scrollUntilVisible(find.widgetWithText(MarketCard, 'Approval Gate'), 200, scrollable: page);
+        await openSheet(tester, 'Approval Gate');
         expect(find.descendant(of: find.byType(PluginBadge), matching: find.text('Update available')), findsOneWidget);
-        expect(find.text('This version has been delisted'), findsOneWidget);
+        expect(find.text('This version was withdrawn'), findsOneWidget);
         await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
         await tester.pumpAndSettle();
-        expect(find.text('Uninstall ’dsh-approval-gate’?'), findsOneWidget);
+        expect(find.text('Uninstall “dsh-approval-gate”?'), findsOneWidget);
       });
     });
   });

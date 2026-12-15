@@ -168,14 +168,14 @@ void main() {
       await open(tester, pick: false);
       final add = tester.widget<FilledButton>(find.byKey(const ValueKey('shortcut-add')));
       expect(add.onPressed, isNull);
-      expect(find.text('Choose image'), findsOneWidget);
+      expect(find.text('Choose a picture'), findsOneWidget);
       // The honest note is always there.
-      expect(find.textContaining('Some desktops add a small badge to its corner'), findsOneWidget);
+      expect(find.textContaining('Some home screens put a small badge on its corner'), findsOneWidget);
     });
 
     testWidgets('pick, name, add: the launcher is asked; what to do if no dialog shows', (tester) async {
       await open(tester);
-      expect(find.text('Drag or pinch to zoom'), findsOneWidget);
+      expect(find.text('Drag or pinch to fit'), findsOneWidget);
       await tester.enterText(find.byKey(const ValueKey('shortcut-name')), 'My assistant');
       await tester.tap(find.byKey(const ValueKey('shortcut-add')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
@@ -184,14 +184,14 @@ void main() {
       // A 432 px PNG.
       final png = channel.pins.single.$2;
       expect(png.sublist(1, 4), 'PNG'.codeUnits);
-      expect(find.text('Confirm in the pop-up window'), findsOneWidget);
+      expect(find.text('Confirm in the dialog that appears'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('shortcut-settings')));
       expect(channel.settings, 1);
       // The launcher reports it added: the sheet closes and says so.
       channel.reportPinned();
       await tester.pumpAndSettle();
       expect(find.byType(IconShortcutSheet), findsNothing);
-      expect(find.text('Added to desktop'), findsOneWidget);
+      expect(find.text('Added to your home screen'), findsOneWidget);
     });
 
     testWidgets('a launcher without pinned shortcuts says so', (tester) async {
@@ -200,8 +200,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('shortcut-add')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
       await tester.pumpAndSettle();
-      expect(find.text('This desktop does not support adding shortcuts'), findsOneWidget);
-      expect(find.text('Confirm in the pop-up window'), findsNothing);
+      expect(find.text('This home screen doesn’t take shortcuts'), findsOneWidget);
+      expect(find.text('Confirm in the dialog that appears'), findsNothing);
     });
 
     testWidgets('the well is centred and square', (tester) async {

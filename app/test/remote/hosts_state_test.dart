@@ -81,9 +81,9 @@ void main() {
     });
 
     test('labels read well in the chat header', () {
-      expect(hostLabel(HostKind.local, null), 'This device');
+      expect(hostLabel(HostKind.local, null), 'This phone');
       expect(hostLabel(HostKind.ssh, 'Computer'), 'Computer · SSH');
-      expect(hostLabel(HostKind.relay, 'Home Mac'), 'Mac at home · Remote');
+      expect(hostLabel(HostKind.relay, 'Home Mac'), 'Home Mac · Remote');
       expect(hostLabel(HostKind.ssh, 'A server with a really really really really long name'), endsWith('… · SSH'));
     });
   });
@@ -371,7 +371,7 @@ void main() {
       final sub = c.listen(activeConnectionProvider, (_, _) {});
       addTearDown(sub.close);
       await until(c, activeConnectionProvider, (s) => s.value != null, what: 'Remote host connected');
-      expect(c.read(activeConnectionProvider).value?.label, 'Mac at home · Remote');
+      expect(c.read(activeConnectionProvider).value?.label, 'Home Mac · Remote');
       expect(relay.connected, ['mac']);
     });
 
@@ -519,7 +519,7 @@ void main() {
   });
 
   test('status summaries', () {
-    expect(const HostLinkStatus(HostLinkPhase.reconnecting, attempt: 3).summary, contains('3rd time'));
+    expect(const HostLinkStatus(HostLinkPhase.reconnecting, attempt: 3).summary, contains('Attempt 3'));
     expect(HostLinkStatus.idle.summary, 'Not connected');
     expect(const HostLinkStatus(HostLinkPhase.connecting).withStep(HostLinkStep.tunnel).completed, {
       HostLinkStep.connect,

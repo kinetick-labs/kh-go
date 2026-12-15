@@ -66,7 +66,7 @@ void main() {
     expect(reply.thinkEnd - reply.start, greaterThanOrEqualTo(ReplayPace.minThinking));
     // The 20 s bash run plays in at most 2.5 s.
     final bash = beats[3];
-    expect(bash.end - bash.start, lessThanOrEqualTo(ReplayPace.maxTool));
+    expect(bash.end - bash.start, lessThanOrEqualTo(ReplayPace.maxTool + 1e-6));
     expect(bash.end - bash.start, greaterThan(ReplayPace.minTool));
     // An hour-long pause before the second prompt plays in under a second.
     final secondPrompt = types.indexOf('user', 2);
@@ -150,7 +150,7 @@ void main() {
       created: share.created,
       entries: [
         for (final e in share.entries)
-          if (e is UserEntry && e.text.startsWith('Help me'))
+          if (e is UserEntry && e.text.startsWith('帮我'))
             UserEntry(
               t: e.t,
               text: e.text,

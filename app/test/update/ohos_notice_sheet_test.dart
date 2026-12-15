@@ -75,7 +75,7 @@ void main() {
     expect(find.text(l10n.harmonyUpdateNoticeText), findsOneWidget);
     // Whether a phone can install a HAP by hand isn't for this to promise.
     expect(l10n.harmonyUpdateNoticeText, isNot(contains('Manual install')));
-    expect(l10n.harmonyUpdateNoticeTitle, contains('Obtain method'));
+    expect(l10n.harmonyUpdateNoticeTitle, contains('release page'));
     expect(find.text(l10n.updateOpenReleasePage), findsOneWidget);
     expect(find.text(l10n.commonLater), findsOneWidget);
     expect(find.text(l10n.updateSkipVersion), findsOneWidget);

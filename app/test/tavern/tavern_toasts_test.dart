@@ -21,7 +21,7 @@ void main() {
     toasts.show(messenger, {'type': 'toast', 'level': 'success', 'title': 'Save', 'message': 'Saved'});
     await tester.pumpAndSettle();
     expect(_toast, findsOneWidget);
-    expect(find.text('Archive\nSaved'), findsOneWidget);
+    expect(find.text('Save\nSaved'), findsOneWidget);
     // The title is the heading.
     final words = tester.widget<Text>(find.byKey(const ValueKey('tavern-canvas-toast-text'))).textSpan! as TextSpan;
     expect((words.children!.first as TextSpan).style?.fontWeight, FontWeight.w600);
@@ -31,7 +31,7 @@ void main() {
     await tester.pump();
     expect(_toast, findsOneWidget);
     expect(find.text('Another one'), findsOneWidget);
-    expect(find.text('Archive\nSaved'), findsNothing);
+    expect(find.text('Save\nSaved'), findsNothing);
 
     // A tap puts it away; the next is a new notice.
     await tester.tap(find.text('Another one'));

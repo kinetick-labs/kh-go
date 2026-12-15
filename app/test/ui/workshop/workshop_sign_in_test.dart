@@ -62,7 +62,7 @@ void main() {
   testWidgets('asks for a code as it opens, then copies it and opens GitHub in one tap', (tester) async {
     await open(tester);
     expect(account.starts, 1);
-    expect(find.text('Requesting verification code from GitHub...'), findsOneWidget);
+    expect(find.text('Getting a code from GitHub…'), findsOneWidget);
 
     account.show(WorkshopAccountState(
       phase: WorkshopAccountPhase.awaitingCode,
@@ -71,13 +71,13 @@ void main() {
     ));
     await settle(tester);
     expect(find.text('WDJB-MJHT'), findsOneWidget);
-    expect(find.text('Waiting for you to authorize on GitHub...'), findsOneWidget);
+    expect(find.text('Waiting for you to authorize on GitHub…'), findsOneWidget);
 
     await tester.tap(find.text('Copy and open GitHub'));
     await settle(tester);
     expect(copied, ['WDJB-MJHT']);
     expect(browser.opened, [Uri.parse('https://github.com/login/device')]);
-    expect(find.text('Verification code copied'), findsOneWidget);
+    expect(find.text('Code copied'), findsOneWidget);
   });
 
   testWidgets('closes itself once signed in, and stops waiting when closed', (tester) async {
@@ -92,13 +92,13 @@ void main() {
     await open(tester);
     account.show(const WorkshopAccountState(phase: WorkshopAccountPhase.signedOut, error: WorkshopAccountError.expired));
     await settle(tester);
-    expect(find.text('The verification code has expired.'), findsOneWidget);
-    await tester.tap(find.text('Get a new verification code'));
+    expect(find.text('The code expired.'), findsOneWidget);
+    await tester.tap(find.text('Get a new code'));
     expect(account.starts, 2);
 
     account.show(const WorkshopAccountState(phase: WorkshopAccountPhase.signedOut, error: WorkshopAccountError.unconfigured));
     await settle(tester);
-    expect(find.text('This workshop has not enabled GitHub login yet.'), findsOneWidget);
-    expect(find.text('Get a new verification code'), findsNothing);
+    expect(find.text("This Workshop hasn't set up GitHub sign-in yet."), findsOneWidget);
+    expect(find.text('Get a new code'), findsNothing);
   });
 }

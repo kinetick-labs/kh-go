@@ -7,8 +7,8 @@ import 'package:dsh_app/phone/operator/phone_operator_prelaunch.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 String _page(String prefix, int id, String label) =>
-    'Screen $prefix$id · ${prefix == 'b' ? '后台屏 · ' : ''}Example · portrait · keyboard collapsed · 2 items total\n'
-    'Top\n [1] Text $label\nList [2] Scrollable\n(full tree scan; all read elements listed)';
+    '屏幕 $prefix$id · ${prefix == 'b' ? '后台屏 · ' : ''}Example · 竖屏 · 键盘收起 · 共 2 项\n'
+    '顶部\n  [1] Text $label\n列表 [2] Can scroll down\n（树扫描完整；已读元素全列出）';
 
 PhoneOperatorToolOutput _reply(
   String action,
@@ -78,7 +78,7 @@ void main() {
         request: (_, input, _) {
           inputs.add(jsonDecode(input) as Map<String, Object?>);
           return Stream.value(
-            inputs.length == 1 ? '${jsonEncode(command)}\n' : '{"done":true,"evidence":["[1] text Completed"]}\n',
+            inputs.length == 1 ? '${jsonEncode(command)}\n' : '{"done":true,"evidence":["[1] Text Completed"]}\n',
           );
         },
       );
@@ -92,7 +92,7 @@ void main() {
       expect(inputs.last['warnings'], isA<List>());
       final notices = (inputs.last['warnings'] as List).cast<String>();
       for (final field in ['timeout_ms', 'max_pages']) {
-        expect(notices.join(), contains('$field from'));
+        expect(notices.join(), contains('$field adjusted from'));
       }
       expect(notices.join(), contains('Ignored'));
       for (final notice in notices) {
@@ -141,7 +141,7 @@ void main() {
         },
       );
       expect(result.completed, finish);
-      expect(result.message, contains('plan: ignored 1 unknown field'));
+      expect(result.message, contains('plan: Ignored 1 unknown fields'));
       expect(result.message, isNot(contains('PRIVATE')));
       expect(result.confirmedActions, isEmpty);
       expect(calls, 0);
@@ -170,8 +170,8 @@ void main() {
       execute: adapter.execute,
     );
     expect(result.completed, isFalse);
-    expect(result.message, contains('timeout_ms changed from 0 to 1'));
-    expect(result.message, contains('Do not retry'));
+    expect(result.message, contains('timeout_ms adjusted from 0 to 1'));
+    expect(result.message, contains('do not retry'));
     expect(result.confirmedActions, isEmpty);
     expect(calls, 1);
     expect(requests, 1);
@@ -197,7 +197,7 @@ void main() {
         return Stream.value(
           inputs.length == 1
               ? '{"do":"tap","on":{"screen":"s1","id":1},"timeout_ms":0,"extra":"PRIVATE"}\n'
-              : '{"done":true,"evidence":["[1] text Completed"]}\n',
+              : '{"done":true,"evidence":["[1] Text Completed"]}\n',
         );
       },
       execute: (_, screen, _) async {
@@ -213,7 +213,7 @@ void main() {
     expect(result.evidence, ['  [1] Text Completed']);
     expect(inputs.last['warnings'], isA<List>());
     final notices = (inputs.last['warnings'] as List).cast<String>();
-    expect(notices.join(), contains('timeout_ms changed from 0 to 1'));
+    expect(notices.join(), contains('timeout_ms adjusted from 0 to 1'));
     expect(notices.join(), contains('["extra"]'));
     for (final notice in notices) {
       expect(result.message, contains(notice));
@@ -300,7 +300,7 @@ void main() {
       expect(result.completed, isFalse);
       expect(result.evidence, isEmpty);
       expect(result.confirmedActions, isEmpty);
-      expect(result.message, contains('Plan adjustment:\nplan: ignored 1 unknown field (["extra"])'));
+      expect(result.message, contains('Plan adjustment:\nplan: Ignored 1 unknown fields (["extra"])'));
       expect(result.message, isNot(contains('PRIVATE')));
       expect(requests, 1);
       expect(actions, 0);
@@ -323,7 +323,7 @@ void main() {
     ]) {
       final outputs = <PhoneOperatorResult>[];
       for (final includeWarnings in [false, true]) {
-        const notice = 'plan.steps[0]: ignored 1 unknown field ("extra")';
+        const notice = 'plan.steps[0]：已忽略 1 个未知字段（"extra"）';
         final inputs = <Map<String, Object?>>[];
         final calls = <String>[];
         final cancellation = PhoneOperatorCancellation();
@@ -356,7 +356,7 @@ void main() {
               inputs.length == 1
                   ? '{"do":"key","key":"back"}\n'
                   : mode == 'done'
-                  ? '{"done":true,"evidence":["[1] text Completed"]}\n'
+                  ? '{"done":true,"evidence":["[1] Text Completed"]}\n'
                   : '{"handoff":"Review current result"}\n',
             );
           },
@@ -400,7 +400,7 @@ void main() {
         timeBudget: const Duration(seconds: 2),
         execute: adapter.execute,
         request: (_, _, _) => Stream.value(
-          '{"do":"read"}\n{"done":true,"evidence":["[1] text ${inventsEvidence? 'Invented' : 'Completed'}"]}\n',
+          '{"do":"read"}\n{"done":true,"evidence":["[1] Text ${inventsEvidence ? 'Invented' : 'Completed'}"]}\n',
         ),
       );
       expect(result.completed, !inventsEvidence);
@@ -408,10 +408,10 @@ void main() {
       expect(result.screen.text, _page('s', 2, 'Completed'));
       if (inventsEvidence) {
         expect(result.evidence, isEmpty);
-        expect(result.reason, contains('Missing completion evidence'));
+        expect(result.reason, contains('lacks completion evidence'));
         expect(result.message, contains('Plan adjustment:\n[1] Text Invented'));
       } else {
-        expect(result.message, isNot(contains('Plan adjusted:')));
+        expect(result.message, isNot(contains('Plan adjustment:')));
       }
     }
   });

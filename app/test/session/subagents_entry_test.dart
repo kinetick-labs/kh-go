@@ -34,20 +34,20 @@ void main() {
   testWidgets('The subagent entry selects the subagent and shows an empty state when there is no assignment record', (tester) async {
     await pumpPage(tester, fromSubagents: true);
     final tabs = tester.widget<GlassSegments>(find.byType(GlassSegments));
-    expect(tabs.labels, contains('Subagent'));
-    expect(tabs.labels[tabs.controller.index], 'Subagent');
+    expect(tabs.labels, contains('Subagents'));
+    expect(tabs.labels[tabs.controller.index], 'Subagents');
     expect(find.byType(SubagentsTab), findsOneWidget);
-    expect(find.text('No subagents dispatched'), findsOneWidget);
+    expect(find.text('No subagents sent'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('The regular details entry still defaults to trace when there is no task-dispatch record and does not add a subagent tab', (tester) async {
     await pumpPage(tester, fromSubagents: false);
     final tabs = tester.widget<GlassSegments>(find.byType(GlassSegments));
-    expect(tabs.labels, isNot(contains('Subagent')));
-    expect(tabs.labels[tabs.controller.index], 'Trace');
+    expect(tabs.labels, isNot(contains('Subagents')));
+    expect(tabs.labels[tabs.controller.index], 'Trajectory');
     expect(find.byType(TrajectoryTab), findsOneWidget);
-    expect(find.text('No subagents dispatched'), findsNothing);
+    expect(find.text('No subagents sent'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

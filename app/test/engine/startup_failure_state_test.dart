@@ -20,8 +20,8 @@ import '../shell/golden_harness.dart';
 const _noToken = 'start failed: no startup token received within 180s';
 const _noPort = 'start failed: token seen but port 3080 never accepted connections';
 const _waiting = 'Startup failed; stopping';
-const _tokenReason = 'Startup timed out (no startup marker received within 180 seconds); please check the logs.';
-const _portReason = 'Startup marker received, but the local port is not ready; check the logs.';
+const _tokenReason = 'Startup timed out (no startup token after 180 seconds). Check the logs.';
+const _portReason = "Startup token received, but the local service port isn't ready. Check the logs.";
 const _private = 'synthetic-private-token';
 const _execError = '/bin/sh: 1: exec: /usr/local/bin/dsh: Bad address';
 
@@ -146,10 +146,10 @@ void main() {
     for (final locale in [AppLocale.en, AppLocale.en]) {
       AppLocale.use(locale);
       expect(
-        humanizeRuntimeError('install failed: not enough storage: about 640 MB needed, 212 MB available'),
+        humanizeRuntimeError('install failed: 存储空间不足：需要约 640 MB，当前可用 212 MB'),
         appL10n.phoneEngineStorageDetails('640', '212'),
       );
-      expect(humanizeRuntimeError('start failed: insufficient storage'), appL10n.commonStorageFull);
+      expect(humanizeRuntimeError('start failed: 存储空间不足'), appL10n.commonStorageFull);
     }
   });
 
@@ -157,8 +157,8 @@ void main() {
     for (final locale in [AppLocale.en, AppLocale.en]) {
       AppLocale.use(locale);
       for (final raw in [
-        'start failed: insufficient storage token=$_private',
-        'start failed: Not enough storage: about token=$_private MB required, 212 MB available now',
+        'start failed: 存储空间不足 token=$_private',
+        'start failed: 存储空间不足：需要约 token=$_private MB，当前可用 212 MB',
       ]) {
         expect(humanizeRuntimeError(raw), isNull);
         expect(engineDetail(_status(phase: RuntimePhase.error, error: raw)), appL10n.phoneEngineErrorSeeLogs);

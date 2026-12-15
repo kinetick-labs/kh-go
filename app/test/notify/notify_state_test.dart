@@ -105,7 +105,7 @@ void main() {
     expect(post.group, 'ssh:lab|s9');
     expect(post.attention, isTrue);
     expect(post.canApprove, isFalse);
-    expect(post.publicText, 'One step is waiting for your confirmation');
+    expect(post.publicText, 'A step needs your approval');
     expect(post.toMap(), containsPair('host', _ssh.encode()));
     expect(post.toMap(), containsPair('eventId', 'e1'));
     expect(postFor(_alert('s1', AlertKind.done)).attention, isFalse);
@@ -192,7 +192,7 @@ void main() {
       expect(post.key, 'e1');
       expect(post.attention, isTrue);
       expect(post.title, 'Fix login button');
-      expect(post.publicText, 'One step is waiting for your confirmation');
+      expect(post.publicText, 'A step needs your approval');
       expect(container.read(chatAlertsProvider), isNull);
     });
 

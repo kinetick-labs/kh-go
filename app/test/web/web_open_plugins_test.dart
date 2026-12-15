@@ -129,7 +129,7 @@ void main() {
         'tab': 'connectors',
         'tabPage': true,
       });
-      expect(pressed(run), ['Plugin', 'Back to Connectors']);
+      expect(pressed(run), ['Plugin', 'Back to Connector']);
       expect(run.view, 'tab:connectors');
       expect(landed(run), isTrue);
     }, skip: skip);
@@ -215,7 +215,7 @@ void main() {
         'bundles': [_weather, _clock],
         'view': {'row': '@acme/dsh-clock'},
       });
-      expect(pressed(run), ['Plugin', 'Return Clock', 'Back to plugin', 'View Weather']);
+      expect(pressed(run), ['Plugin', 'Back Clock', 'Back to plugin', 'View Weather']);
       final backs = run.presses.where((p) => p.name.startsWith('Back')).toList();
       expect(backs[1].at - backs[0].at, greaterThanOrEqualTo(600), reason: 'each crumb gets its page drawn first');
       expect(landed(run), isTrue);

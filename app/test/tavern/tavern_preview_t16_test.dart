@@ -45,7 +45,7 @@ void main() {
     final path = await tavern.path(chat);
     expect(path.map((m) => m.nodeId).skip(3), [mine.nodeId, told.nodeId]);
     expect(told.role, TavernRole.narrator);
-    expect(told.text, 'The rain has stopped.');
+    expect(told.text, 'The rain stopped.');
     expect(await tavern.readVariables(chat), isEmpty);
   });
 

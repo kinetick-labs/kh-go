@@ -59,7 +59,7 @@ void main() {
       await pumpFrames(tester);
       final container = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
       try {
-        await tester.tap(find.text('Recall'));
+        await tester.tap(find.text('Undo'));
         await pumpFrames(tester);
         expect(controllers['S']!.withdrawn, ['queued-local']);
         if (scenario == 'existing origin' || scenario == 'visible edited origin') {
@@ -87,7 +87,7 @@ void main() {
           expect(shown, scenario == 'typed target' ? 'target draft' : isEmpty);
           expect(drafts['T']?.attachments ?? const [], isEmpty);
           expect(quotes['T'], isNull);
-          expect(find.text('Withdrawn; edit and resend'), findsNothing);
+          expect(find.text('Undone. Edit and send again.'), findsNothing);
           if (scenario == 'existing origin') {
             expect(drafts['S']!.text, 'new origin draft');
             expect(drafts['S']!.attachments, isEmpty);

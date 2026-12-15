@@ -195,7 +195,7 @@ void main() {
   });
 
   test('the footer keeps what is true and promises no roadmap', () {
-    expect(zh.harmonyLiveFooter, contains('No longer updated'));
+    expect(zh.harmonyLiveFooter, contains('stops updating'));
     expect(zh.harmonyLiveFooter, isNot(contains('Live window')));
     expect(en.harmonyLiveFooter, isNot(contains('Live View')));
   });

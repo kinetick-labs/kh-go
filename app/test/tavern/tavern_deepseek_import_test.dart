@@ -72,13 +72,13 @@ void main() {
 
     expect(tavern.inspected, '/downloads/deepseek_data.zip');
     // The longest is ticked from the start; one tap would bring it over.
-    expect(find.text('Bring back (1)'), findsOneWidget);
-    expect(find.text('It has been reconnected; tap to continue'), findsOneWidget);
-    expect(find.text('Untitled conversation'), findsOneWidget);
+    expect(find.text('Bring over (1)'), findsOneWidget);
+    expect(find.text('Already here; tap to open'), findsOneWidget);
+    expect(find.text('Untitled chat'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-deepseek-short')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Bring back (2)'));
+    await tester.tap(find.text('Bring over (2)'));
     await tester.pumpAndSettle();
     expect(tavern.taken, ['long', 'short']);
   });

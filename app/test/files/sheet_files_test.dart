@@ -100,7 +100,7 @@ void main() {
       );
       expect(grids.single.name, 'Original_x0041_');
       expect(grids.single.rows.take(3), [
-        ['Before\rafter', '_x0041_', 'A'],
+        ['Before\rAfter', '_x0041_', 'A'],
         ['🚀', 'Line\nTwo', '_x000D_'],
         ['&amp;_x0041_', '_x004G_', '=HYPERLINK("x","y")'],
       ]);
@@ -139,7 +139,7 @@ void main() {
       expect(rows[6][5], 'Distant');
       expect(rows[4].every((c) => c.isEmpty), isTrue);
       // Rich runs joined, the phonetic hint left out.
-      expect(rows[98][0], 'Rich text');
+      expect(rows[98][0], '富文本');
       expect(sheets[1].rows, [
         ['Only one cell'],
       ]);

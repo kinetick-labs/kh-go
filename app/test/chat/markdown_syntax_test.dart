@@ -124,18 +124,18 @@ void main() {
     });
 
     test('a table waits for its delimiter row', () {
-      expect(repairStreamingMarkdown('前文\n\n| 模型 | 价格 |'), 'Earlier text');
-      expect(repairStreamingMarkdown('前文\n\n| 模型 | 价格 |\n|---|'), 'Earlier text');
-      expect(repairStreamingMarkdown('说明：\n| 模型 | 价格 |\n'), 'Note:');
+      expect(repairStreamingMarkdown('前文\n\n| 模型 | 价格 |'), '前文');
+      expect(repairStreamingMarkdown('前文\n\n| 模型 | 价格 |\n|---|'), '前文');
+      expect(repairStreamingMarkdown('说明：\n| 模型 | 价格 |\n'), '说明：');
       const ready = '| 模型 | 价格 |\n|---|---|\n| V4 | 4'; // rows stream in as they are
       expect(repairStreamingMarkdown(ready), ready);
     });
 
     test('lines that are only the start of a construct wait', () {
-      expect(repairStreamingMarkdown('段落\n\n#'), 'Paragraph');
-      expect(repairStreamingMarkdown('段落\n\n- '), 'Paragraph');
-      expect(repairStreamingMarkdown('标题\n=='), 'Heading');
-      expect(repairStreamingMarkdown('段落\n\n```pyth'), 'Paragraph');
+      expect(repairStreamingMarkdown('段落\n\n#'), '段落');
+      expect(repairStreamingMarkdown('段落\n\n- '), '段落');
+      expect(repairStreamingMarkdown('标题\n=='), '标题');
+      expect(repairStreamingMarkdown('段落\n\n```pyth'), '段落');
       expect(repairStreamingMarkdown('段落\n\n```python\nprint("hi'), '段落\n\n```python\nprint("hi');
       expect(repairStreamingMarkdown('Line break<b'), 'Line break');
     });

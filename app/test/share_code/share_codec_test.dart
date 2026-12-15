@@ -34,7 +34,7 @@ ProfileShare _profile() => ProfileShare(
   ],
   presets: const [SharedPreset(id: 'writer', name: 'Writing', bundle: 'dsh-writer')],
   skills: const [
-    SharedSkill(name: 'outline', files: {'SKILL.md': '---\nname: outline\ndescription: 列提纲\n---\n先列提纲。'}),
+    SharedSkill(name: 'outline', files: {'SKILL.md': '---\nname: outline\ndescription: Make an outline\n---\nMake an outline first.'}),
   ],
   agentsMd: 'Answer in Chinese.',
 );
@@ -60,7 +60,7 @@ void main() {
           'q1YqU7Iy1FHKzsxLUbJSKsgpTc_MU9KBMayqlfISc1OBMg6Jybmp-inFGbp5-SWpxUAlxfmlRckgqbyCXBC3IDUZU52DoZ6JnhFQuiy1qDgzH2iiEkwkM68kNb0os6QSKFackWhqaKRrYuicmZadbpZqEVKZE1yQUhJSkOoT5ltYFuzkGlYVUlLiUeYa5GJuYqhdkBdl4ehXZmBgYOIb5GNiHOgd4JLjbZnsXuZXYOYXFR4V6pST5B4RWVGRl25rC7StJLMkB-TYF-t3P9m57PmaKS_WbQAKJ5aWZOQXAcUdgc5WeLp96ZO9c56uWwLyT2lubmIRyHHPurqert_5Yv3cZ1O3PJ_Q9qxjArIh7_f0POvpfL56wYuupqd7Jz1buFipthYA.5oqXnV13';
       final plugin = (decodeShareCode(code) as PluginShare).plugin;
       expect(plugin.spec, '@acme/dsh-notes@1.4.2');
-      expect(plugin.title, 'Reading notes');
+      expect(plugin.title, '读书笔记');
     });
 
     test('a damaged or truncated code is refused', () {

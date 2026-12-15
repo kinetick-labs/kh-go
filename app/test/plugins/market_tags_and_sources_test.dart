@@ -25,7 +25,7 @@ Map<String, Object?> _proSampleIndex() {
   final labels = <String, Object?>{
     'npm': {'title': {'en': 'npm', 'zh': 'npm'}},
     'git': {'title': {'en': 'Git', 'zh': 'Git'}},
-    'featured': {'title': {'en': "Editor's pick", 'zh': 'Editor’s pick'}},
+    'featured': {'title': {'en': "Editor's pick", 'zh': "Editor's pick"}},
     'mcp': {'title': {'en': 'MCP', 'zh': 'MCP'}},
     'voice': {'title': {'en': 'Voice', 'zh': 'Voice'}},
     'memory': {'title': {'en': 'Memory', 'zh': 'Memory'}},
@@ -343,7 +343,7 @@ void main() {
       ]);
       // Label title & id
       expect(filterOfficialMarket(official, const MarketFilter(query: 'Image & Vision')).map((e) => e.name), ['@dsh-go/media']);
-      expect(filterOfficialMarket(official, const MarketFilter(query: 'Development & Debugging')).map((e) => e.name), [
+      expect(filterOfficialMarket(official, const MarketFilter(query: 'Dev & Debug')).map((e) => e.name), [
         '@someone/dsh-weather',
       ]);
       // dshGo.features
@@ -399,22 +399,22 @@ void main() {
       await tester.pumpAndSettle();
 
       // Default view is KH Go Market and works despite Pro failing.
-      expect(find.widgetWithText(MarketCard, 'Image & Video Generation'), findsOneWidget);
-      expect(find.text('The plugin catalog did not open'), findsNothing);
+      expect(find.widgetWithText(MarketCard, 'Images & video'), findsOneWidget);
+      expect(find.text('Couldn’t open the plugin directory'), findsNothing);
 
       // Filter official view by category & tag.
       await tester.tap(find.widgetWithText(ChoiceChip, 'Media'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ChoiceChip, 'Image & Vision'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(MarketCard, 'Image & Video Generation'), findsOneWidget);
+      expect(find.widgetWithText(MarketCard, 'Images & video'), findsOneWidget);
       expect(find.widgetWithText(MarketCard, 'Weather'), findsNothing);
 
       // Switch to Community directory: Pro failed, shows retry + Switch data source; switching to dshfind works!
-      await tester.tap(find.text('Community catalog'));
+      await tester.tap(find.text('Community'));
       await tester.pumpAndSettle();
-      expect(find.text('The plugin catalog did not open'), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, 'Switch data source'));
+      expect(find.text('Couldn’t open the plugin directory'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Switch source'));
       await tester.pumpAndSettle();
       expect(find.text('7 plugins · from dshfind'), findsOneWidget);
       expect(find.widgetWithText(MarketCard, 'novel-writer'), findsOneWidget);
@@ -422,13 +422,13 @@ void main() {
       // Filter community view independently.
       await tester.tap(find.widgetWithText(ChoiceChip, 'Tool integration'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(MarketCard, 'Simultaneous translation'), findsOneWidget);
+      expect(find.widgetWithText(MarketCard, 'Live translate'), findsOneWidget);
       expect(find.widgetWithText(MarketCard, 'novel-writer'), findsNothing);
 
       // Switch back to KH Go Market: previous category+tag filter stayed intact; Reset filters restores all 5.
       await tester.tap(find.text('KH Go Market'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(MarketCard, 'Image & Video Generation'), findsOneWidget);
+      expect(find.widgetWithText(MarketCard, 'Images & video'), findsOneWidget);
       expect(find.widgetWithText(MarketCard, 'Weather'), findsNothing);
       await tester.tap(find.widgetWithText(TextButton, 'Reset filters'));
       await tester.pumpAndSettle();
@@ -452,13 +452,13 @@ void main() {
       await tester.pumpAndSettle();
 
       // Official plugin detail: features + tags.
-      await tester.tap(find.widgetWithText(MarketCard, 'Image & Video Generation'));
+      await tester.tap(find.widgetWithText(MarketCard, 'Images & video'));
       await tester.pumpAndSettle();
       final sheet = find.byType(MarketPluginSheet);
       expect(sheet, findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('Supported capabilities')), findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('Native card')), findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('Native settings page')), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('KH Go features')), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('Native cards')), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('Native settings')), findsOneWidget);
       expect(find.descendant(of: sheet, matching: find.text('Media generation')), findsOneWidget);
       expect(find.descendant(of: sheet, matching: find.text('Tags')), findsOneWidget);
       expect(find.descendant(of: sheet, matching: find.text('Image & Vision')), findsOneWidget);
@@ -467,7 +467,7 @@ void main() {
       // Close sheet and inspect a Git-sourced community plugin from KH Go Market Pro.
       Navigator.of(tester.element(sheet)).pop();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Community catalog'));
+      await tester.tap(find.text('Community'));
       await tester.pumpAndSettle();
       expect(find.text('7 plugins · from KH Go Market Pro'), findsOneWidget);
       expect(find.descendant(of: find.widgetWithText(MarketCard, 'MCP bridge'), matching: find.text('Git')), findsOneWidget);
@@ -481,8 +481,8 @@ void main() {
       expect(find.descendant(of: proSheet, matching: find.text('MCP')), findsOneWidget);
       expect(find.descendant(of: proSheet, matching: find.text('1000+ stars')), findsNothing);
       final sheetScroll = find.descendant(of: proSheet, matching: find.byType(Scrollable)).first;
-      await tester.scrollUntilVisible(find.text('This plugin comes from a Git repository; installing it requires a connection to GitHub.'), 200, scrollable: sheetScroll);
-      expect(find.descendant(of: proSheet, matching: find.text('This plugin comes from a Git repository; installing it requires a connection to GitHub.')), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('This plugin installs from a Git repository and requires access to GitHub.'), 200, scrollable: sheetScroll);
+      expect(find.descendant(of: proSheet, matching: find.text('This plugin installs from a Git repository and requires access to GitHub.')), findsOneWidget);
     });
 
     testWidgets('CommunityPage resolves picks from both official and community catalogs with dynamic attribution', (
@@ -516,7 +516,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Official media plugin'), findsOneWidget);
       expect(find.text('Community MCP bridge'), findsOneWidget);
-      expect(find.text('Plugin information comes from KH Go Market Pro'), findsOneWidget);
+      expect(find.text('Plugin info from KH Go Market Pro'), findsOneWidget);
     });
 
     testWidgets('PluginsScreen refresh only awaits active view and never blocks on slow inactive source', (
@@ -560,7 +560,7 @@ void main() {
       // Switch to Community directory (satisfy initial community load), then make official hang on refresh:
       // refreshing in Community directory completes immediately via community without waiting for official.
       hangCommunity.complete(parseMarketIndex(sampleIndex, Uri.parse(dshMarketProIndexUrl)));
-      await tester.tap(find.text('Community catalog'));
+      await tester.tap(find.text('Community'));
       await tester.pumpAndSettle();
       expect(communityCalls, 1);
       expect(find.widgetWithText(MarketCard, 'novel-writer'), findsOneWidget);

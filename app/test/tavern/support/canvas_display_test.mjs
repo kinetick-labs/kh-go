@@ -78,12 +78,12 @@ test('selected role and depth choose the display regex and message variables bef
   ]}}});
   await ready;
   const helper=w.TavernHelper, input='{{get_message_variable::stat_data.value}} / {{lastMessageId}}';
-  assert.equal(helper.formatAsDisplayedMessage(input,{message_id:'last_char'}),'<p><strong>Hits</strong> / 2</p>');
+  assert.equal(helper.formatAsDisplayedMessage(input,{message_id:'last_char'}),'<p><strong>Hit</strong> / 2</p>');
   assert.equal(helper.formatAsDisplayedMessage(input,{message_id:0}),'<p>A / 2</p>');
-  assert.equal(helper.formatAsDisplayedMessage('# Title\n\n"Good" and `<x>`',{message_id:1}),'<h1>Title</h1>\n<p><q>"Good"</q> and <code>&lt;x&gt;</code></p>');
+  assert.equal(helper.formatAsDisplayedMessage('# Title\n\n"Good" and `<x>`',{message_id:1}),'<h1>Title</h1>\n<p><q>&quot;Good&quot;</q> and <code>&lt;x&gt;</code></p>');
   assert.throws(()=>helper.formatAsDisplayedMessage('A',{message_id:3}),/No such display floor/);
   for(const [text,expected] of [
-    ['<span><b>Weather</b>, <i>sunny</i></span>','<p><span><b>Weather</b>, <i>Sunny</i></span></p>'],
+    ['<span><b>Weather</b>, <i>sunny</i></span>','<p><span><b>Weather</b>, <i>sunny</i></span></p>'],
     ['<pre>`<b>A&amp;B</b>`</pre>','<pre>`<b>A&amp;B</b>`</pre>'],
     ['<UL><li>One</li><li>Two</li></UL>','<ul><li>One</li><li>Two</li></ul>'],
     ['<table><tr><td>1 < 2</td></tr></table>','<table><tr><td>1 &lt; 2</td></tr></table>'],

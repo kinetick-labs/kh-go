@@ -126,7 +126,7 @@ void main() {
     for (var i = 0; i < 20 && words.evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
-    expect(tester.widget<CaptionWindow>(words).span.toPlainText(), 'Bei');
+    expect(tester.widget<CaptionWindow>(words).span.toPlainText(), 'B');
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 60));
     }
@@ -268,7 +268,7 @@ void main() {
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 60));
     }
-    expect(find.text('Nothing has been said yet. Everything you say will be recorded here sentence by sentence.'), findsOneWidget);
+    expect(find.text('Nothing said yet. What you both say is written down here, line by line.'), findsOneWidget);
   });
 
   for (final (os, frosted) in [('android', true), ('ohos', false)]) {
@@ -304,9 +304,9 @@ void main() {
     expect(find.byKey(const ValueKey('call-voice')), findsOneWidget);
     expect(find.byKey(const ValueKey('call-recognition')), findsOneWidget);
     // How long a pause counts as done: Moderate by default; Patient is kept and reaches the call.
-    await tester.ensureVisible(find.text('Patience'));
+    await tester.ensureVisible(find.text('Long'));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('Patience'));
+    await tester.tap(find.text('Long'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
     await tester.pump();
@@ -316,7 +316,7 @@ void main() {
     );
     expect(audio.calls, contains('callPause:patient'));
     expect(find.text('Deep sea'), findsOneWidget);
-    expect(find.text('Choose an image'), findsOneWidget);
+    expect(find.text('Pick a picture'), findsOneWidget);
     // No companion pack in tests: her card is there but can't be chosen.
     await tester.tap(find.byKey(const ValueKey('backdrop-companion')));
     await tester.pump(const Duration(milliseconds: 300));
@@ -526,7 +526,7 @@ void main() {
     addTearDown(() => tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed));
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('The call ends when the app goes to the background'), findsOneWidget);
+    expect(find.text('Calls end when the app goes to the background'), findsOneWidget);
     // Advance past the 2.6 s leave delay, then resume so Flutter ticks the pop transition.
     await tester.pump(const Duration(seconds: 3));
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);

@@ -32,7 +32,7 @@ Future<PreviewTavern> _open(WidgetTester tester, String characterId) async {
   );
   await tester.pumpAndSettle();
   // On the Config tab.
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Settings')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Setup')));
   await tester.pumpAndSettle();
   final row = find.byKey(const ValueKey('tavern-lorebook'));
   await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
@@ -74,8 +74,8 @@ void main() {
       find.descendant(of: find.byKey(const ValueKey('tavern-lore-0')), matching: find.text('Basement')),
       findsOneWidget,
     );
-    expect(find.text('Keywords: basement, wine cellar'), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const ValueKey('tavern-lore-1')), matching: find.text('Constant')), findsOneWidget);
+    expect(find.text('Keys: Basement、Wine cellar'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('tavern-lore-1')), matching: find.text('Always')), findsOneWidget);
     expect(find.byType(Switch), findsNWidgets(2));
   });
 
@@ -95,15 +95,15 @@ void main() {
     expect(find.byType(TavernLorebookEntryPage), findsOneWidget);
     expect(find.text('Edit entry'), findsWidgets);
 
-    await tester.enterText(_input('tavern-lore-keys'), 'basement, wine cellar, key');
+    await tester.enterText(_input('tavern-lore-keys'), 'Basement, Cellar, Key');
     await tester.enterText(_input('tavern-lore-content'), 'The basement is locked; the key hangs at Lin Wan’s waist.');
     await _save(tester);
     expect(find.byType(TavernLorebookEntryPage), findsNothing);
     final cellar = (await _entries(tavern, 'sample-innkeeper')).firstWhere((e) => '${e['keys']}'.contains('Key'));
-    expect(cellar['keys'], ['Basement', 'Wine cellar', 'Key']);
+    expect(cellar['keys'], ['Basement', 'Cellar', 'Key']);
     expect(cellar['content'], 'The basement is locked; the key hangs at Lin Wan’s waist.');
     expect(cellar['insertion_order'], 100); // untouched
-    expect(find.text('Keywords: basement, wine cellar, key'), findsOneWidget);
+    expect(find.text('Keys: Basement、Cellar、Key'), findsOneWidget);
   });
 
   testWidgets("an entry’s place goes where the engine reads it, and More holds ST’s other fields", (tester) async {
@@ -119,7 +119,7 @@ void main() {
     // At a depth: how far up the chat, and as whom.
     final position = find.byKey(const ValueKey('tavern-lore-position'));
     await _center(tester, position);
-    await tester.tap(find.descendant(of: position, matching: find.text('By depth')));
+    await tester.tap(find.descendant(of: position, matching: find.text('At depth')));
     await tester.pumpAndSettle();
     await _center(tester, find.byKey(const ValueKey('tavern-lore-depth')));
     expect(tester.widget<Text>(find.byKey(const ValueKey('tavern-lore-depth-value'))).data, '4');
@@ -131,7 +131,7 @@ void main() {
     // More: how the secondary keys count, the chance, case.
     final logic = find.byKey(const ValueKey('tavern-lore-logic'));
     await _center(tester, logic);
-    await tester.tap(find.descendant(of: logic, matching: find.text('Neither')));
+    await tester.tap(find.descendant(of: logic, matching: find.text('None')));
     await tester.pumpAndSettle();
     final chance = find.byKey(const ValueKey('tavern-lore-chance'));
     await _center(tester, chance);
@@ -172,7 +172,7 @@ void main() {
     final position = find.byKey(const ValueKey('tavern-lore-position'));
     await _center(tester, position);
     expect(find.descendant(of: position, matching: find.text('Before examples')), findsOneWidget); // its own, shown
-    await tester.tap(find.descendant(of: position, matching: find.text('After character definition')));
+    await tester.tap(find.descendant(of: position, matching: find.text('After the character')));
     await tester.pumpAndSettle();
     await _save(tester);
     final cellar = (await _entries(tavern, 'sample-innkeeper'))[index];
@@ -187,7 +187,7 @@ void main() {
     expect(find.text('New entry'), findsWidgets);
     expect(find.byKey(const ValueKey('tavern-lore-delete')), findsNothing);
     await tester.enterText(_input('tavern-lore-name'), 'Dock');
-    await tester.enterText(_input('tavern-lore-keys'), 'dock, boat');
+    await tester.enterText(_input('tavern-lore-keys'), 'Dock, Boat');
     await tester.enterText(_input('tavern-lore-content'), 'There is a small dock east of town; boats do not run on rainy days.');
     await _save(tester);
     final entries = await _entries(tavern, 'sample-innkeeper');
@@ -202,7 +202,7 @@ void main() {
     await _center(tester, delete);
     await tester.tap(delete);
     await tester.pumpAndSettle();
-    expect(find.text('Delete entry ’Dock’?'), findsOneWidget);
+    expect(find.text('Delete the entry “Dock”?'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(await _entries(tavern, 'sample-innkeeper'), hasLength(2));

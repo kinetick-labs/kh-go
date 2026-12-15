@@ -235,7 +235,7 @@ void main() {
     testWidgets('landscape phone: back and menu clear the cutout, in the header row', (tester) async {
       await _pump(tester, _phoneLandscape);
       final back = tester.getRect(_button('Back'));
-      final menu = tester.getRect(_button('Conversation and workspace'));
+      final menu = tester.getRect(_button('Chats and workspaces'));
       expect(back.left, _side + WebChromeMetrics.edge);
       expect(back.top, 28 + WebChromeMetrics.inlineTop);
       expect(back.size, const Size.square(WebChromeMetrics.button));
@@ -314,7 +314,7 @@ void main() {
 
     testWidgets('tablet: back sits in the band above the sidebar, on the rail column', (tester) async {
       await _pump(tester, _tablet1280);
-      expect(_button('Conversation and workspace'), findsNothing);
+      expect(_button('Chats and workspaces'), findsNothing);
       final back = tester.getRect(_button('Back'));
       expect(back.center.dx, WebChromeMetrics.rail / 2);
       expect(back.center.dy, 24 + WebChromeMetrics.band / 2);
@@ -525,13 +525,13 @@ void main() {
         }
         _platform.controller.fail();
         await tester.pumpAndSettle();
-        expect(find.text('The page did not open'), findsOneWidget);
+        expect(find.text('Couldn’t open the page'), findsOneWidget);
         final back = tester.getRect(_button('Back'));
-        final graphic = tester.getRect(find.text('The page did not open'));
+        final graphic = tester.getRect(find.text('Couldn’t open the page'));
         expect(graphic.top, greaterThan(back.bottom));
         // Centred on the glass (the side insets are mirrored).
         expect(graphic.center.dx, moreOrLessEquals(window.size.width / 2, epsilon: 0.5));
-        expect(_button('Conversation and workspace').evaluate().every((e) => (e.widget as GlassIconButton).onPressed == null), isTrue);
+        expect(_button('Chats and workspaces').evaluate().every((e) => (e.widget as GlassIconButton).onPressed == null), isTrue);
         await tester.tap(_button('Back'));
         await tester.pumpAndSettle();
         expect(find.text('Open'), findsOneWidget);

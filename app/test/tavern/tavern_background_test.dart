@@ -87,7 +87,7 @@ void main() {
     expect(jsonDecode(prefs.getString('tavern.background.$chat')!)['path'], _first.path);
 
     // A second pick replaces the first (whose file the import lets go).
-    await tester.tap(find.text('Change image'));
+    await tester.tap(find.text('Change'));
     await tester.pumpAndSettle();
     expect(import.previous, [null, _first]);
     expect(_shown(tester)?.path, _second.path);
@@ -109,12 +109,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-chat-background')));
     await tester.pumpAndSettle();
     expect(_shown(tester), isNull);
-    expect(find.text('Supports PNG, JPEG, WebP, and GIF'), findsNothing);
+    expect(find.text('Use a PNG, JPEG, WebP or GIF'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('tavern-chat-background')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('Supports PNG, JPEG, WebP, and GIF'), findsOneWidget);
+    expect(find.text('Use a PNG, JPEG, WebP or GIF'), findsOneWidget);
     expect(_shown(tester), isNull);
     await tester.pumpAndSettle(const Duration(seconds: 5));
   });

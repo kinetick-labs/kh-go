@@ -129,7 +129,7 @@ void main() {
       ),
     );
     expect(_inUsage('2 requests'), findsOneWidget);
-    expect(_inUsage('Input: 100 confirmed, 1 request unknown\nCache: 60 confirmed, 1 request unknown\nOutput: 20 confirmed, 1 request unknown'), findsOneWidget);
+    expect(_inUsage('In: 100 known, 1 not known\nCached: 60 known, 1 not known\nOut: 20 known, 1 not known'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-inspect-cost')), findsNothing);
   });
 
@@ -146,7 +146,7 @@ void main() {
       ),
     );
     expect(_inUsage('3 requests'), findsOneWidget);
-    expect(_inUsage('Input: 100 known, 1 request not reported, 1 request reported the wrong number\nCache: 3 requests not reported\nOutput: 75'), findsOneWidget);
+    expect(_inUsage('In: 100 known, 1 not reported, 1 reported wrongly\nCached: 3 not reported\nOut: 75'), findsOneWidget);
   });
 
   testWidgets('every request reported all: the turn total, as before', (tester) async {
@@ -163,7 +163,7 @@ void main() {
       ),
     );
     expect(_inUsage('2 requests'), findsOneWidget);
-    expect(_inUsage('Input 300 (cached 200) · Output 50'), findsOneWidget);
+    expect(_inUsage('In 300 (cached 200) · out 50'), findsOneWidget);
   });
 
   testWidgets('a sum past 64 bits stays exact and is not called a total', (tester) async {
@@ -179,7 +179,7 @@ void main() {
         ),
       ),
     );
-    expect(_inUsage('Input: specified $huge\nCache: 0\nOutput: 9'), findsOneWidget);
+    expect(_inUsage('In: $huge known\nCached: 0\nOut: 9'), findsOneWidget);
   });
 
   testWidgets('one request: no count beside it', (tester) async {
@@ -196,7 +196,7 @@ void main() {
       ),
     );
     expect(_inUsage('1 request'), findsNothing);
-    expect(_inUsage('Input 131 (cached 96) · Output 54'), findsOneWidget);
+    expect(_inUsage('In 131 (cached 96) · out 54'), findsOneWidget);
   });
 
   test('a summary of a shape not known here, or of no request, is not read', () {

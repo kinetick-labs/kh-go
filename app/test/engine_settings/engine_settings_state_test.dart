@@ -121,7 +121,7 @@ void main() {
     expect(await controller().set(depth, 2), isFalse);
     expect(host.mutates(), hasLength(1));
     expect(read().valueOf(depth), 4);
-    expect(read().errorOf(depth), 'Just changed elsewhere; refreshed');
+    expect(read().errorOf(depth), 'Changed elsewhere. Refreshed.');
     controller().clearError(depth);
     expect(read().errorOf(depth), isNull);
   });
@@ -131,9 +131,9 @@ void main() {
     const count = FieldRef('web-deepseek-api', ['count']);
     expect(await controller().set(count, 51), isFalse);
     expect(read().valueOf(count), 10);
-    expect(read().errorOf(count), 'Cannot be greater than 50');
+    expect(read().errorOf(count), 'Must be at most 50');
     expect(await controller().set(depth, 1.5), isFalse);
-    expect(read().errorOf(depth), 'Please enter an integer');
+    expect(read().errorOf(depth), 'Enter a whole number');
   });
 
   test('a home patch locks the namespace, read or refused', () async {
@@ -150,7 +150,7 @@ void main() {
     // Same value as the composition: only the refused write tells.
     host.namespaces['subagent']!.overlay = {'maxDepth': 1};
     expect(await controller().set(depth, 2), isFalse);
-    expect(read().errorOf(depth), 'Fixed by configuration file');
+    expect(read().errorOf(depth), 'Set by configuration file');
     expect(read().isLocked('subagent'), isTrue);
     expect(read().layerOf(active), FieldLayer.locked);
   });
@@ -178,7 +178,7 @@ void main() {
     expect(read().secretWritable(key), isFalse);
     await expectLater(
       controller().setSecret(key, 'sk-other'),
-      throwsA(isA<EngineSettingsFailure>().having((f) => f.message, 'message', contains('Start environment'))),
+      throwsA(isA<EngineSettingsFailure>().having((f) => f.message, 'message', contains('environment'))),
     );
   });
 
@@ -254,13 +254,13 @@ void main() {
 
     test('settings errors in words', () {
       String words(String code, String message) => describeSettingsError(DshRemoteException(code, message));
-      expect(words('settings/rejected', r'invalid config:  - $.maxDepth expected number >= 0 but got -1'), 'Cannot be less than 0');
+      expect(words('settings/rejected', r'invalid config:  - $.maxDepth expected number >= 0 but got -1'), 'Must be at least 0');
       expect(words('settings/rejected', r'- $.indexes[0] expect string to match regexp /x/'), 'Invalid format');
-      expect(words('settings/rejected', 'Configuration for "x" is overridden by a home patch'), 'Fixed by configuration file');
-      expect(words('settings/conflict', 'changed'), 'Just changed elsewhere; refreshed');
-      expect(words('credential/rejected', 'env'), contains('Start environment'));
-      expect(words('gateway/method-not-found', 'no'), 'Current engine version does not support this');
-      expect(describeSettingsError(const DshClosedException('x')), 'Failed to connect to engine');
+      expect(words('settings/rejected', 'Configuration for "x" is overridden by a home patch'), 'Set by configuration file');
+      expect(words('settings/conflict', 'changed'), 'Changed elsewhere. Refreshed.');
+      expect(words('credential/rejected', 'env'), contains('environment'));
+      expect(words('gateway/method-not-found', 'no'), 'Not supported by this engine version');
+      expect(describeSettingsError(const DshClosedException('x')), 'Can’t reach the engine');
     });
 
     test('inventory rows: titles, sources, versions, states and presets', () {
@@ -269,12 +269,12 @@ void main() {
       final items = inventoryItems(inventory, bundles);
       final loop = items.global.firstWhere((i) => i.entryId == 'include:agent-loop');
       expect(loop.title, isNot(contains('@deepseek-ai')));
-      expect(loop.source, 'KH Go built-in');
+      expect(loop.source, 'Built into KH Go');
       expect(loop.version, '0.2.1-rc.2');
       expect(loop.status, InventoryStatus.running);
       expect(loop.rowId, 'agent-loop');
       final model = items.global.firstWhere((i) => i.entryId == 'include:subagent-model-selection-settings');
-      expect(model.source, 'Web version');
+      expect(model.source, 'Web');
       final hand = items.global.firstWhere((i) => i.entryId == '959f2f0f');
       expect(hand.source, 'Configuration file');
       final off = items.global.firstWhere((i) => i.entryId == 'include:tool-bash');
@@ -288,7 +288,7 @@ void main() {
       expect(remote.system, isTrue, reason: 'no Chinese name in its package');
       expect(remote.title, 'api-remote-access');
       expect(remote.description, isNull, reason: 'English one-liners are not shown');
-      expect(chineseText(LocalizedText.plain('Remote access')), 'Remote access');
+      expect(chineseText(LocalizedText.plain('远程访问')), '远程访问');
       expect(chineseText(LocalizedText.plain('Remote access')), isNull);
       expect(chineseText(const LocalizedText({'en': 'a', 'zh-cn': 'A'})), 'A');
       expect(loop.matches(['agent']), isTrue);

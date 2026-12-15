@@ -74,7 +74,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await pick('tavern-text-size', 'Small');
+    await pick('tavern-text-size', 'S');
     await pick('tavern-line-height', 'Loose');
     expect(_story(tester, preview).fontSize, 14);
     expect(_story(tester, preview).height, 1.8);

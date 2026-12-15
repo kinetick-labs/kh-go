@@ -105,7 +105,7 @@ void main() {
       expect(before.cut, 6);
       expect(before.key, 'tp0@6');
       expect(before.toolCalls, 2);
-      expect(turnProcessLabel(before), 'Done · 2 tool calls');
+      expect(turnProcessLabel(before), 'Completed · 2 tool calls');
 
       final last = rows[3] as TurnProcessRow;
       expect(last.cut, isNull);
@@ -199,7 +199,7 @@ void main() {
       expect(_types(rows), [UserRow, TurnProcessRow, UserRow, TurnProcessRow, AssistantRow]);
       final before = rows[1] as TurnProcessRow;
       expect(before.messages, 1);
-      expect(turnProcessLabel(before), 'Done · 1 tool call · 1 message');
+      expect(turnProcessLabel(before), 'Completed · 1 tool call · 1 message');
       _expectSane(rows);
     });
 

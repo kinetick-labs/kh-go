@@ -35,15 +35,15 @@ void main() {
 
   testWidgets('a few neighbors need no search field', (tester) async {
     await openPorch(tester, sampleNeighbors);
-    expect(find.widgetWithText(TextField, 'Find neighbors: name, nickname, or tag'), findsNothing);
+    expect(find.widgetWithText(TextField, 'Find a neighbor by name, owner or tag'), findsNothing);
   });
 
   testWidgets('many neighbors can be found by name, owner or tag', (tester) async {
     await openPorch(tester, many);
-    final search = find.widgetWithText(TextField, 'Find neighbors: name, nickname, or tag');
+    final search = find.widgetWithText(TextField, 'Find a neighbor by name, owner or tag');
     await tester.ensureVisible(search);
 
-    await tester.enterText(search, 'Ah Shan');
+    await tester.enterText(search, 'ACoral');
     await tester.pump();
     expect(find.text('Coral'), findsOneWidget);
     expect(find.text('Sea Salt'), findsNothing);
@@ -57,7 +57,7 @@ void main() {
 
     await tester.enterText(search, 'No such person');
     await tester.pump();
-    expect(find.text('No neighbor matches "no such person" '), findsOneWidget);
+    expect(find.text('No neighbor matches “No such person”'), findsOneWidget);
   });
 
   testWidgets('a long press pins a neighbor to the top', (tester) async {
@@ -71,6 +71,6 @@ void main() {
     expect(social.state.neighbors.first.card.fishId, last.fishId);
     expect(find.text('Pinned'), findsOneWidget);
     // The row itself says so, apart from the passing notice.
-    expect(find.bySemanticsLabel('${last.fishName}, pinned'), findsOneWidget);
+    expect(find.bySemanticsLabel('${last.fishName}, Pinned'), findsOneWidget);
   });
 }

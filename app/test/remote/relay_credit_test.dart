@@ -133,7 +133,7 @@ void main() {
 
   testWidgets('reads service provided by liguobao/ds-harness-remote', (tester) async {
     await pump(tester);
-    expect(creditText(tester), startsWith('Service provided by liguobao/ds-harness-remote\u2060\uFFFC'));
+    expect(creditText(tester), startsWith('Service by liguobao/ds-harness-remote\u2060\uFFFC'));
     expect(find.textContaining('Li Guobao', findRichText: true), findsNothing);
   });
 
@@ -153,7 +153,7 @@ void main() {
   testWidgets('the rest of the line does nothing', (tester) async {
     await pump(tester);
     await tester.tapAt(partRect(tester, 'Service by').center);
-    await tester.tapAt(partRect(tester, 'Provide').center);
+    await tester.tapAt(partRect(tester, 'Service').center);
     // Just past either end of the link, on its line.
     final name = partRect(tester, 'liguobao/ds-harness-remote');
     final glyph = tester.getRect(find.descendant(of: find.byType(RelayCredit), matching: find.byType(Icon)));
@@ -180,11 +180,11 @@ void main() {
 
   testWidgets('the tap area is 48dp tall and overlaps no other control', (tester) async {
     await pump(tester);
-    final relayCard = tester.getRect(card('Log in to KH Go Remote'));
+    final relayCard = tester.getRect(card('Sign in to KH Go Remote'));
     // One button per sign-in provider; the lowest one sits nearest the credit line.
     final signIn = tester.getRect(find.byWidgetPredicate((w) => w is FilledButton).last);
-    final selfHosted = tester.getRect(find.widgetWithText(TextButton, 'Self-hosted server · email login'));
-    final sshTitle = tester.getRect(find.text('SSH host'));
+    final selfHosted = tester.getRect(find.widgetWithText(TextButton, 'Self-hosted server · Email sign-in'));
+    final sshTitle = tester.getRect(find.text('SSH hosts'));
     final sshCard = tester.getRect(card('Add SSH host'));
     final line = lineRect(tester);
     final name = partRect(tester, 'liguobao/ds-harness-remote');
@@ -226,13 +226,13 @@ void main() {
     await pump(tester);
     final line = lineRect(tester);
     // Card → 8 → the line → the section margin (24) → the next section's title.
-    expect(line.top - tester.getRect(card('Log in to KH Go Remote')).bottom, closeTo(8, 0.01));
-    expect(tester.getRect(find.text('SSH host')).top - line.bottom, closeTo(24, 0.01));
+    expect(line.top - tester.getRect(card('Sign in to KH Go Remote')).bottom, closeTo(8, 0.01));
+    expect(tester.getRect(find.text('SSH hosts')).top - line.bottom, closeTo(24, 0.01));
   });
 
   testWidgets('signing in still opens the sign-in page, not the project', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Sign in with GitHub'));
+    await tester.tap(find.text('Continue with GitHub'));
     await frames(tester, 3);
     expect(signInPages, [Uri.parse('https://dsh.r2049.cn/qr/scan/abc')]);
     expect(opened, isEmpty);
@@ -252,7 +252,7 @@ void main() {
     await tester.tapAt(partRect(tester, 'liguobao/ds-harness-remote').center);
     await frames(tester, 4);
     expect(clipboard, _project);
-    expect(find.text('Could not open browser; URL copied'), findsOneWidget);
+    expect(find.text('Couldn’t open your browser. URL copied.'), findsOneWidget);
   });
 
   testWidgets('a browser that throws is a message, not a crash', (tester) async {
@@ -266,12 +266,12 @@ void main() {
     await tester.tapAt(partRect(tester, 'liguobao/ds-harness-remote').center);
     await frames(tester, 4);
     expect(tester.takeException(), isNull);
-    expect(find.text('Failed to open browser'), findsOneWidget);
+    expect(find.text('Couldn’t open the browser'), findsOneWidget);
   });
 
   testWidgets('a self-hosted server is named after the credit; the link still works', (tester) async {
     await pump(tester, relay: _SelfHostedRelay());
-    expect(creditText(tester), 'Service provided by liguobao/ds-harness-remote\u2060\uFFFC · Current server remote.example.com');
+    expect(creditText(tester), 'Service by liguobao/ds-harness-remote\u2060\uFFFC · Current server: remote.example.com');
     await tester.tapAt(partRect(tester, 'remote.example.com').center);
     await frames(tester, 2);
     expect(opened, isEmpty);

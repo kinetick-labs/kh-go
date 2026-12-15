@@ -66,7 +66,7 @@ void main() {
     final sub = c.listen(localConnectionProvider, (_, _) {});
     addTearDown(sub.close);
     final conn = (await until(c, localConnectionProvider, (s) => s.value != null, what: 'Local connection')).value!;
-    expect(conn.label, 'Local');
+    expect(conn.label, 'This phone');
 
     useEnglish();
     expect(conn.label, 'This phone');
@@ -76,11 +76,11 @@ void main() {
     _useChinese();
     final ssh = HostConnection(client: _client(), isLocal: false, kind: HostKind.ssh, hostId: 'mac', name: 'Mac in the study');
     final relay = HostConnection(client: _client(), isLocal: false, kind: HostKind.relay, hostId: 'r1');
-    expect(ssh.label, 'Study Mac · SSH');
+    expect(ssh.label, 'Mac in the st… · SSH');
     expect(relay.label, 'Remote host · Remote');
 
     useEnglish();
-    expect(ssh.label, 'Study Mac · SSH');
+    expect(ssh.label, 'Mac in the st… · SSH');
     expect(relay.label, 'Remote host · Remote');
   });
 

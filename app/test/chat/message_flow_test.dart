@@ -74,6 +74,18 @@ List<String> _composerTexts(WidgetTester tester) => [
   for (final field in tester.widgetList<TextField>(find.byType(TextField))) field.controller?.text ?? '',
 ];
 
+/// Opens the selection toolbar's More item, going through its overflow menu
+/// first when the English labels are too wide to fit on one row.
+Future<void> _tapToolbarMore(WidgetTester tester) async {
+  final more = find.widgetWithText(TextSelectionToolbarTextButton, 'More');
+  if (more.evaluate().isEmpty) {
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await pumpFrames(tester);
+  }
+  await tester.tap(more);
+  await pumpFrames(tester);
+}
+
 Finder _lastReply() => find.byType(AssistantMessage).last;
 
 class _PagedVersionChat extends FakeChatController {
@@ -115,7 +127,7 @@ Future<ProviderContainer> _openPagedVersion(WidgetTester tester, _PagedVersionCh
       );
   await pumpFrames(tester);
   await record;
-  await tester.tap(find.byTooltip('Next answer version'));
+  await tester.tap(find.byTooltip('Next reply version'));
   await tester.pump();
   expect(container.read(currentSessionProvider), chat.sessionId);
   expect(chat.loadOlderCalls, 0, reason: 'wait for the first snapshot');
@@ -129,22 +141,22 @@ void main() {
   group('Regenerate answer', () {
     testWidgets('forks before the prompt, opens the fork, sends it there', (tester) async {
       final harness = await _pump(tester);
-      expect(find.byTooltip('Regenerate answer'), findsOneWidget);
-      await tester.tap(find.byTooltip('Regenerate answer'));
+      expect(find.byTooltip('Regenerate'), findsOneWidget);
+      await tester.tap(find.byTooltip('Regenerate'));
       await pumpFrames(tester);
 
       final source = harness.controllers['s1']!;
       expect(source.edited, [1]);
-      expect(source.forkActions, ['Failed to regenerate answer']);
+      expect(source.forkActions, ['Couldn’t regenerate']);
       expect(_container(tester).read(currentSessionProvider), 'fork-session');
-      expect(find.text('Regenerating answer'), findsOneWidget);
+      expect(find.text('Regenerating reply'), findsOneWidget);
       final fork = harness.controllers['fork-session']!;
       expect(fork.sent, [_question]);
       expect(fork.sentAttachments.single, isEmpty);
       // Nothing waits in the fork's composer: it went out.
       expect(_composerTexts(tester), isNot(contains(_question)));
 
-      await tester.tap(find.text('Return to original conversation'));
+      await tester.tap(find.text('Back to original chat'));
       await pumpFrames(tester);
       expect(_container(tester).read(currentSessionProvider), 's1');
     });
@@ -168,7 +180,7 @@ void main() {
       source.emit(state.copyWith());
       await pumpFrames(tester);
 
-      final regen = find.byTooltip('Regenerate answer');
+      final regen = find.byTooltip('Regenerate');
       final target = tester.widget<AssistantMessage>(find.ancestor(of: regen, matching: find.byType(AssistantMessage)));
       expect(target.item.seq, 2);
       await tester.tap(regen);
@@ -184,16 +196,16 @@ void main() {
         ChatState(items: [_user(10, _question), _assistant(11, 'New answer')], loading: false),
       );
       await pumpFrames(tester);
-      await tester.tap(find.byTooltip('Previous answer version'));
+      await tester.tap(find.byTooltip('Previous reply version'));
       await pumpFrames(tester);
-      final next = find.byTooltip('Next answer version');
+      final next = find.byTooltip('Next reply version');
       final reply = tester.widget<DshUiScope>(find.ancestor(of: next, matching: find.byType(DshUiScope)).first);
       expect(reply.messageId, 'a2');
     });
 
     testWidgets('arrows switch the actual conversation that receives the next prompt', (tester) async {
       final harness = await _pump(tester);
-      await tester.tap(find.byTooltip('Regenerate answer'));
+      await tester.tap(find.byTooltip('Regenerate'));
       await pumpFrames(tester);
       final container = _container(tester);
       final index = container.read(replyVersionsProvider.notifier);
@@ -207,11 +219,11 @@ void main() {
       expect(find.text('2/2'), findsOneWidget);
       expect(find.text('New answer', findRichText: true), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Previous answer version'));
+      await tester.tap(find.byTooltip('Previous reply version'));
       await pumpFrames(tester);
       expect(container.read(currentSessionProvider), 's1');
       expect(find.text('1/2'), findsOneWidget);
-      await tester.tap(find.byTooltip('Next answer version'));
+      await tester.tap(find.byTooltip('Next reply version'));
       await pumpFrames(tester);
       expect(container.read(currentSessionProvider), 'fork-session');
       await tester.enterText(find.byType(TextField), 'Continue asking from this version');
@@ -228,7 +240,7 @@ void main() {
         state: _state(prompt: _user(1, 'Look at this image', images: const [_image])),
         overrides: [sessionImageProvider.overrideWith((ref, key) async => tinyPng)],
       );
-      await tester.tap(find.byTooltip('Regenerate answer'));
+      await tester.tap(find.byTooltip('Regenerate'));
       await pumpFrames(tester);
       final sent = harness.controllers['fork-session']!.sentAttachments.single;
       expect(sent, hasLength(1));
@@ -243,11 +255,11 @@ void main() {
         state: _state(prompt: _user(1, 'Look at this image', images: const [_image])),
         overrides: [sessionImageProvider.overrideWith((ref, key) async => throw StateError('gone'))],
       );
-      await tester.tap(find.byTooltip('Regenerate answer'));
+      await tester.tap(find.byTooltip('Regenerate'));
       await pumpFrames(tester);
       final source = harness.controllers['s1']!;
       expect(source.edited, isEmpty);
-      expect(source.reported, ['Failed to read the original image. Please try again.']);
+      expect(source.reported, ['Couldn’t read the original image. Try again.']);
       expect(_container(tester).read(currentSessionProvider), 's1');
     });
 
@@ -256,7 +268,7 @@ void main() {
       // The fork's controller exists before the send reaches it.
       _container(tester).read(chatProvider('fork-session').notifier);
       harness.controllers['fork-session']!.sendResult = Future.value(false);
-      await tester.tap(find.byTooltip('Regenerate answer'));
+      await tester.tap(find.byTooltip('Regenerate'));
       await pumpFrames(tester);
       expect(harness.controllers['fork-session']!.sent, [_question]);
       expect(_container(tester).read(currentSessionProvider), 'fork-session');
@@ -266,7 +278,7 @@ void main() {
     testWidgets('a failed fork stays put', (tester) async {
       final harness = await _pump(tester);
       harness.controllers['s1']!.forkOutcome = null;
-      await tester.tap(find.byTooltip('Regenerate answer'));
+      await tester.tap(find.byTooltip('Regenerate'));
       await pumpFrames(tester);
       expect(_container(tester).read(currentSessionProvider), 's1');
       expect(harness.controllers.containsKey('fork-session'), isFalse);
@@ -283,18 +295,18 @@ void main() {
           ),
         ),
       );
-      expect(find.byTooltip('Regenerate answer'), findsNothing);
+      expect(find.byTooltip('Regenerate'), findsNothing);
       // Branching is still there.
-      expect(find.byTooltip('Fork from here'), findsOneWidget);
+      expect(find.byTooltip('Branch here'), findsOneWidget);
     });
 
     testWidgets('also in the long-press menu, with the same result', (tester) async {
       final harness = await _pump(tester);
-      await tester.longPress(find.textContaining('Sent one extra request', findRichText: true).first);
+      await tester.longPress(find.textContaining('sent one extra request', findRichText: true).first);
       await pumpFrames(tester);
-      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
+      await _tapToolbarMore(tester);
       await pumpFrames(tester);
-      await tester.tap(find.widgetWithText(SettingsTile, 'Regenerate answer'));
+      await tester.tap(find.widgetWithText(SettingsTile, 'Regenerate'));
       await pumpFrames(tester);
       expect(harness.controllers['fork-session']!.sent, [_question]);
     });
@@ -312,7 +324,7 @@ void main() {
 
     expect(chat.loadOlderCalls, 2, reason: 'stop on a hit even with more history');
     expect(find.text('Older version prompt').hitTestable(), findsOneWidget);
-    expect(find.byTooltip('Previous answer version').hitTestable(), findsOneWidget);
+    expect(find.byTooltip('Previous reply version').hitTestable(), findsOneWidget);
   });
 
   testWidgets('a version lookup with no cursor progress falls back without reloading', (tester) async {
@@ -350,7 +362,7 @@ void main() {
     await _pump(tester);
     await tester.tap(find.byTooltip('More'));
     await pumpFrames(tester);
-    for (final label in ['Copy', 'Select text', 'Quote', 'Share', 'Regenerate answer', 'Fork from here']) {
+    for (final label in ['Copy', 'Select text', 'Quote', 'Share', 'Regenerate', 'Branch here']) {
       expect(find.widgetWithText(SettingsTile, label), findsOneWidget);
     }
     expect(find.widgetWithText(SettingsTile, 'Share image'), findsNothing, reason: 'one share for every form');
@@ -363,28 +375,28 @@ void main() {
       await pumpFrames(tester);
       await tester.tap(find.widgetWithText(SettingsTile, 'Quote'));
       await pumpFrames(tester);
-      expect(find.descendant(of: find.byType(QuoteChip), matching: find.text('It was a timeout retry that sent one extra request.')), findsOneWidget);
+      expect(find.descendant(of: find.byType(QuoteChip), matching: find.text('It was timeout retry that sent one extra request.')), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'Why did it retry?');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
-      expect(harness.controllers['s1']!.sent, ['> $_answer\n\nWhy retry?']);
+      expect(harness.controllers['s1']!.sent, ['> $_answer\n\nWhy did it retry?']);
       expect(find.byType(QuoteChip), findsNothing);
     });
 
     testWidgets('✕ drops the quote; a quote alone does not send', (tester) async {
       final harness = await _pump(tester);
-      await tester.longPress(find.textContaining('Sent one extra request', findRichText: true).first);
+      await tester.longPress(find.textContaining('sent one extra request', findRichText: true).first);
       await pumpFrames(tester);
-      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
+      await _tapToolbarMore(tester);
       await pumpFrames(tester);
       await tester.tap(find.widgetWithText(SettingsTile, 'Quote'));
       await pumpFrames(tester);
       await tester.tap(find.byIcon(AppIcons.send), warnIfMissed: false);
       await pumpFrames(tester);
       expect(harness.controllers['s1']!.sent, isEmpty);
-      await tester.tap(find.bySemanticsLabel('Remove citation'));
+      await tester.tap(find.bySemanticsLabel('Remove quote'));
       await pumpFrames(tester);
       expect(find.byType(QuoteChip), findsNothing);
     });
@@ -409,19 +421,18 @@ void main() {
       final quoted = _user(1, '> Timed out at 30 seconds the first time\n\nThen why retry?');
       final harness = await _pump(tester, state: _state(prompt: quoted));
       expect(find.byType(BubbleQuote), findsOneWidget);
-      expect(find.text('The first one timed out at 30 seconds'), findsOneWidget);
+      expect(find.text('Timed out at 30 seconds the first time'), findsOneWidget);
       expect(find.text('Then why retry?'), findsOneWidget);
 
       await tester.longPress(find.text('Then why retry?'));
       await pumpFrames(tester);
-      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
-      await pumpFrames(tester);
+      await _tapToolbarMore(tester);
       await tester.tap(find.widgetWithText(SettingsTile, 'Edit and resend'));
       await pumpFrames(tester);
       expect(harness.controllers['s1']!.edited, [1]);
       expect(_container(tester).read(currentSessionProvider), 'fork-session');
       expect(_composerTexts(tester), contains('Then why retry?'));
-      expect(find.descendant(of: find.byType(QuoteChip), matching: find.text('The first one timed out at 30 seconds')), findsOneWidget);
+      expect(find.descendant(of: find.byType(QuoteChip), matching: find.text('Timed out at 30 seconds the first time')), findsOneWidget);
     });
   });
 
@@ -446,12 +457,12 @@ void main() {
     edited.emit(ChatState(items: [_user(10, 'Edit this question'), _assistant(11, 'New answer')], loading: false));
     await pumpFrames(tester);
     expect(find.text('2/2'), findsOneWidget);
-    await tester.tap(find.byTooltip('Previous answer version'));
+    await tester.tap(find.byTooltip('Previous reply version'));
     await pumpFrames(tester);
     expect(container.read(currentSessionProvider), 's1');
     expect(find.text(_question), findsOneWidget);
     expect(find.text('Edit this question'), findsNothing);
-    expect(find.byTooltip('Next answer version'), findsOneWidget);
+    expect(find.byTooltip('Next reply version'), findsOneWidget);
   });
 
   testWidgets('long-press a sent picture: Save to album', (tester) async {
@@ -470,13 +481,13 @@ void main() {
     );
     await tester.longPress(find.bySemanticsLabel('Image').first);
     await pumpFrames(tester);
-    await tester.tap(find.widgetWithText(SettingsTile, 'Save to album'));
+    await tester.tap(find.widgetWithText(SettingsTile, 'Save to Photos'));
     await pumpFrames(tester);
     expect(saved.single.method, 'saveImage');
     final args = saved.single.arguments as Map;
     expect(args['name'], 'screenshot.png');
     expect(args['bytes'], tinyPng);
-    expect(find.text('Saved to album'), findsOneWidget);
+    expect(find.text('Saved to Photos'), findsOneWidget);
   });
 
   testWidgets('the row: ↻ and ⋯ are the same 36 keys, in one line', (tester) async {
@@ -484,8 +495,8 @@ void main() {
     Rect key(String tooltip) =>
         tester.getRect(find.ancestor(of: find.byTooltip(tooltip), matching: find.byType(IconButton)).first);
     final copy = key('Copy');
-    final branch = key('Fork from here');
-    final regenerate = key('Regenerate answer');
+    final branch = key('Branch here');
+    final regenerate = key('Regenerate');
     final more = key('More');
     for (final r in [branch, regenerate, more]) {
       expect(r.size, copy.size);

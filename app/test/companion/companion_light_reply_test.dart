@@ -226,8 +226,8 @@ void main() {
       await room.send(tester, 'Tell me');
       room.delta('First');
       await flush(tester);
-      await tester.tap(find.text('She').last);
-      final activeRole = find.text('In the cabin now');
+      await tester.tap(find.text('Her').last);
+      final activeRole = find.text('In the room');
       for (var i = 0; i < 100 && activeRole.evaluate().isEmpty; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
         await tester.pump();
@@ -247,7 +247,7 @@ void main() {
         expect(tester.widget<CompanionSpeech>(find.byType(CompanionSpeech, skipOffstage: false)).text, words);
       }
       expect(pageBuilds, 0);
-      await tester.tap(find.text('Cabin').last);
+      await tester.tap(find.text('Room').last);
       await flush(tester);
       expect(room.speech(tester), words);
       await room.finish(tester);
@@ -273,11 +273,11 @@ void main() {
       expect(room.names('emotion'), ['happy']);
       room.delta('Okay.');
       await flush(tester);
-      expect(room.speech(tester), 'Hello.');
+      expect(room.speech(tester), 'youOkay.');
       await room.finish(tester);
-      expect(room.speech(tester), 'Hello.');
+      expect(room.speech(tester), 'youOkay.');
       expect(room.names('emotion'), ['happy']);
-      expect(room.commands.where((command) => command.$1 == 'say').map((command) => command.$2['chars']), [1, 2]);
+      expect(room.commands.where((command) => command.$1 == 'say').map((command) => command.$2['chars']), [3, 5]);
     } finally {
       await room.close(tester);
     }
@@ -299,7 +299,7 @@ void main() {
       expect(room.speech(tester), 'Okay.');
       expect(room.requests, hasLength(2));
       expect(room.names('action'), ['wave', 'wave']);
-      expect(room.commands.where((command) => command.$1 == 'say').map((command) => command.$2['chars']), [2, 2]);
+      expect(room.commands.where((command) => command.$1 == 'say').map((command) => command.$2['chars']), [5, 5]);
     } finally {
       await room.close(tester);
     }

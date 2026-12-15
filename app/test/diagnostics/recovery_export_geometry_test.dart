@@ -36,7 +36,7 @@ void main() {
       await tester.pump();
       final primary = tester.getRect(find.widgetWithText(FilledButton, 'Safe mode'));
       final log = tester.getRect(find.widgetWithText(TextButton, 'View logs'));
-      final export = tester.getRect(find.widgetWithText(TextButton, 'Export diagnostic bundle'));
+      final export = tester.getRect(find.widgetWithText(TextButton, 'Export diagnostics bundle'));
       for (final rect in [primary, log, export]) {
         expect(rect.height, 50);
       }
@@ -53,7 +53,7 @@ void main() {
         }
         expect(export.top - log.bottom, closeTo(RecoveryActions.gap, .5));
       }
-      for (final label in ['View logs', 'Export diagnostic bundle']) {
+      for (final label in ['View logs', 'Export diagnostics bundle']) {
         expect(tester.widget<Text>(find.text(label)).maxLines, 1);
       }
       expect(tester.takeException(), isNull);
@@ -78,6 +78,6 @@ void main() {
     final log = tester.getRect(find.widgetWithText(TextButton, 'View logs'));
     expect(log.left, 16);
     expect(log.right, 390 - 16);
-    expect(find.text('Export diagnostic bundle'), findsNothing);
+    expect(find.text('Export diagnostics bundle'), findsNothing);
   });
 }

@@ -125,7 +125,7 @@ test('getAllVariables: global, character, chat, then this floor, each over the l
     g: 1,
     c: 2,
     chat: 3,
-    stat_data: { 世界: { 日期: 'Jan 17', 天气: 'Clear' } },
+    stat_data: { world: { date: 'Jan 17', weather: 'Clear' } },
   });
 });
 
@@ -174,7 +174,7 @@ test("SillyTavern.getContext(): the chat as ST keeps it, the names, the characte
   assert.equal(ctx.chat[2].mes, 'She sat down.');
   assert.equal(ctx.chat[4].is_user, true);
   assert.equal(ctx.chat[1], undefined);
-  assert.equal(ctx.name1, 'A Qing');
+  assert.equal(ctx.name1, 'A-Qing');
   assert.equal(ctx.name2, 'Shen Lusheng');
   assert.equal(ctx.characterId, 'char-1');
   assert.deepEqual(plain(ctx.chatMetadata.variables), { chat: 3 });
@@ -349,7 +349,7 @@ test("toastr is the app's notice, its text only", () => {
   run("toastr.success('<b>Saved</b>', 'variable')");
   run('toastr.clear()');
   assert.deepEqual(plain(posted), [
-    { type: 'toast', level: 'success', title: 'Variable', message: 'Saved', id: 1 },
+    { type: 'toast', level: 'success', title: 'variable', message: 'Saved', id: 1 },
     { type: 'toastClear', id: null },
   ]);
 });
@@ -399,13 +399,13 @@ test('the island story preload supports Markdown without lookbehind syntax', () 
   const {window} = island();
   const format = window.TavernHelper.formatAsDisplayedMessage;
   for (const [source, html] of [
-    ['**A** *B*, _C_. *D*', '<p><strong>A</strong> <em>B</em>, <em>C</em>.<em>D</em></p>'],
+    ['**A** *B*, _C_. *D*', '<p><strong>A</strong> <em>B</em>, <em>C</em>. <em>D</em></p>'],
     ['<pre>A\n\nB</pre>', '<pre>A\n\nB</pre>'],
     ['Before\n\n<PRE> A\n \t\n**B** </PRE>\n\nAfter', '<p>Before</p>\n<pre> A\n \t\n**B** </pre>\n<p>After</p>'],
-    ['<div><div>A</div>\n\nB</div>\n\nTail', '<div><div>A</div>\n\nB</div>\n<p>tail</p>'],
+    ['<div><div>A</div>\n\nB</div>\n\nTail', '<div><div>A</div>\n\nB</div>\n<p>Tail</p>'],
     ['<div>before</div><pre>A\n\nB</pre>', '<div>before</div><pre>A\n\nB</pre>'],
-    ['Explain with `<style>`\n\nEnd', '<p>Use <code>&lt;style&gt;</code> to explain</p>\n<p>End</p>'],
-    ['<hr>\n\nEnd', '<hr>\n<p>end</p>'],
+    ['Explain with `<style>`\n\nEnd', '<p>Explain with <code>&lt;style&gt;</code></p>\n<p>End</p>'],
+    ['<hr>\n\nEnd', '<hr>\n<p>End</p>'],
     ['a*b*c a_b_c **a ** _b _', '<p>a*b*c a_b_c **a ** _b _</p>'],
     ['````js\nfoo\n```\nbar\n`````', '<pre><code class="language-js">foo\n```\nbar</code></pre>'],
     ['~~~txt\nfoo\n```\nbar\n~~~~', '<pre><code class="language-txt">foo\n```\nbar</code></pre>'],
@@ -438,7 +438,7 @@ test('the island formatter sees allowed floors and display rules without grantin
   run('String.prototype.matchAll=undefined');
   assert.equal(run('TavernHelper.formatAsDisplayedMessage("{{get_message_variable::stat_data.world.weather}}", {message_id:"last_char"})'),'<p><strong>Clear</strong></p>');
   assert.equal(run('formatAsDisplayedMessage("{{user}} {{char}} {{lastMessageId}}")'),'<p>A-Qing Shen Lusheng 4</p>');
-  assert.equal(run('formatAsDisplayedMessage("<span><b>Weather</b> Sunny</span>")'),'<p><span><b>Weather</b>Sunny</span></p>');
+  assert.equal(run('formatAsDisplayedMessage("<span><b>Weather</b> Sunny</span>")'),'<p><span><b>Weather</b> Sunny</span></p>');
   assert.equal(run('formatAsDisplayedMessage("{{get_message_variable::n}}",{message_id:-1})'),'<p>1</p>');
   assert.throws(()=>run('formatAsDisplayedMessage("other",{message_id:"last_user"})'),e=>e.code==='unsupportedCapability');
   assert.throws(()=>run('formatAsDisplayedMessage("other",{message_id:-2})'),e=>e.code==='unsupportedCapability');

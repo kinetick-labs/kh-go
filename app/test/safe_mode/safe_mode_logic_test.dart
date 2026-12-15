@@ -85,18 +85,18 @@ void main() {
       expect(LastKnownGood.fromMap({'available': true, 'empty': true}).useful, isFalse);
       expect(LastKnownGood.fromMap({'available': false, 'at': null}).at, isNull);
       final text = SafeModeActions.describeRestore(lkg);
-      expect(text, contains('Disabled: a, b'));
-      expect(text, contains('Upgraded after b'));
+      expect(text, contains('Disable: a, b'));
+      expect(text, contains('b updated since then; can only be disabled for now'));
       expect(text, contains('Re-enable: c'));
-      expect(text, contains('Settings restored'));
-      expect(text, contains('No internet required'));
+      expect(text, contains('Restore settings to that version'));
+      expect(text, contains('no internet is needed'));
     });
   });
 
   group('failure card', () {
     test('LKG first when it would change something, safe mode next', () {
       final m = FailureCardModel.of(startupFailure(), lkgUseful: true);
-      expect(m.title, 'KH Go failed to start');
+      expect(m.title, 'KH Go couldn’t start');
       expect(m.primary, FailureAction.restoreLkg);
       expect(m.secondary, [FailureAction.enterSafe, FailureAction.showLog, FailureAction.retry]);
       expect(m.body, contains('break-required'));
@@ -105,7 +105,7 @@ void main() {
     test('without a useful LKG, safe mode is the primary action', () {
       final m = FailureCardModel.of(startupFailure(recent: const []), lkgUseful: false);
       expect(m.primary, FailureAction.enterSafe);
-      expect(m.body, 'Required component agent-loop failed startup check');
+      expect(m.body, 'Required components agent-loop failed startup checks');
     });
 
     test('offers disableThirdParty on fatal failures only when third-party plugins are enabled', () {
@@ -120,8 +120,8 @@ void main() {
         isNot(contains(FailureAction.disableThirdParty)),
       );
       final description = SafeModeActions.describeDisableThirdParty(const ['dshmarket', 'save-token']);
-      expect(description, contains('dshmarket、save-token'));
-      expect(description, contains('Will not uninstall plugins'));
+      expect(description, contains('dshmarket, save-token'));
+      expect(description, contains('No plugins are uninstalled'));
     });
 
     test('killed by the system: restart, no safe mode', () {
@@ -130,12 +130,12 @@ void main() {
       expect(m.secondary, isNot(contains(FailureAction.enterSafe)));
       expect(m.tone, StatusTone.warn);
       expect(m.secondary, contains(FailureAction.background));
-      expect(m.body, 'Most likely low memory or system power saving');
+      expect(m.body, 'Likely low memory or battery restrictions');
     });
 
     test('safe mode itself failed: runtime problem, not plugins', () {
       final m = FailureCardModel.of(startupFailure(safeMode: true), lkgUseful: true);
-      expect(m.title, 'Safe mode also failed to start');
+      expect(m.title, 'Couldn’t start even in Safe mode');
       expect(m.primary, FailureAction.retry);
       expect(m.secondary, contains(FailureAction.startNormal));
     });
@@ -156,9 +156,9 @@ void main() {
     test('engine chip', () {
       expect(EngineStatusView.of(s(safeStatus())).label, 'Safe mode');
       expect(EngineStatusView.of(s(safeStatus())).tone, StatusTone.warn);
-      expect(EngineStatusView.of(s(safeStatus(phase: RuntimePhase.starting))).label, 'Starting in safe mode');
-      expect(EngineStatusView.of(s(failedStatus())).label, 'Startup failed');
-      expect(EngineStatusView.of(s(const RuntimeStatus(phase: RuntimePhase.error))).label, 'Error');
+      expect(EngineStatusView.of(s(safeStatus(phase: RuntimePhase.starting))).label, 'Starting in Safe mode');
+      expect(EngineStatusView.of(s(failedStatus())).label, 'Couldn’t start');
+      expect(EngineStatusView.of(s(const RuntimeStatus(phase: RuntimePhase.error))).label, 'Something went wrong');
       expect(
         EngineStatusView.of(s(const RuntimeStatus(phase: RuntimePhase.running, safeState: SafeModeState.probation)))
             .label,
@@ -185,21 +185,21 @@ void main() {
     test('why safe mode is on', () {
       expect(safeModeReasonText(safeStatus()), contains('Failed to start twice in a row'));
       expect(safeModeReasonText(safeStatus(reason: 'probation')), contains('Crashed again'));
-      expect(safeModeReasonText(const RuntimeStatus(phase: RuntimePhase.running, mode: EngineMode.safe)), 'Enable manually');
+      expect(safeModeReasonText(const RuntimeStatus(phase: RuntimePhase.running, mode: EngineMode.safe)), 'Turned on manually');
     });
   });
 
   group('repair prompt', () {
     test('names the failure and points at the briefing; never sent by itself', () {
       final prompt = repairPrompt(safeStatus());
-      expect(prompt, startsWith('My KH Go normal mode has a problem (startup failed, suspicious plugin: break-required)'));
-      expect(prompt, contains(' "Safe mode"  description'));
+      expect(prompt, startsWith('My KH Go has a problem in normal mode (Failed to start, suspected plugins: break-required)'));
+      expect(prompt, contains('Safe mode instructions'));
       expect(prompt, contains('trial'));
-      expect(repairPrompt(const RuntimeStatus(phase: RuntimePhase.running)), contains('I manually entered safe mode'));
+      expect(repairPrompt(const RuntimeStatus(phase: RuntimePhase.running)), contains('I entered Safe mode manually'));
     });
 
     test('one-liners', () {
-      expect(failureOneLiner(startupFailure(recent: const [])), 'Startup failed; startup check did not pass: agent-loop');
+      expect(failureOneLiner(startupFailure(recent: const [])), 'Failed to start, startup checks failed: agent-loop');
       expect(
         failureOneLiner(
           RuntimeFailure(kind: FailureKind.crashedLate, at: failedAt, summary: 'fatal uncaught exception: x'),
@@ -219,7 +219,7 @@ void main() {
   test('formatWhen', () {
     final now = DateTime(2026, 10, 23, 18);
     expect(SafeModeActions.formatWhen(DateTime(2026, 10, 23, 9, 5), now: now), 'Today 09:05');
-    expect(SafeModeActions.formatWhen(DateTime(2026, 10, 22, 21, 30), now: now), 'October 22, 21:30');
+    expect(SafeModeActions.formatWhen(DateTime(2026, 10, 22, 21, 30), now: now), 'Oct 22 21:30');
   });
 
   group('platform channel', () {

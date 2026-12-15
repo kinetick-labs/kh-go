@@ -46,7 +46,7 @@ void main() {
       },
     });
     expect(gate.receive(gate.openIngress(source)!, late), CompanionSignalAdmission.accepted);
-    final slot = gate.slots.single, speech = gate.speechCandidate(gate.slots.single)!;
+    final slot = gate.slots.single, speech = gate.speechCandidate(gate.slots.single, language: 'en')!;
     expect(slot.receivedAtMonoMs, mono);
     final candidate = CompanionInitiativeSignal(
       id: speech.id,

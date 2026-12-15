@@ -149,11 +149,11 @@ void main() {
           final secondId = 'tavern:${second.nodeId}';
           expect(message.nodeId, isNot(path.last.nodeId));
 
-          await _openMenu(tester, 'Cold rain', stop: false);
+          await _openMenu(tester, '冷雨', stop: false);
           tavern.hold = true;
           await _select(tester);
           expect(tavern.called, [message.nodeId]);
-          await _openMenu(tester, same ? 'Cold rain' : 'The cellar', stop: false);
+          await _openMenu(tester, same ? '冷雨' : '地下室', stop: false);
           tavern.gates.first.complete();
           await tester.pumpAndSettle();
           expect(speech.toggled, [readId]);
@@ -162,7 +162,7 @@ void main() {
           // The sheet still offers Start because it was opened before A began playing.
           await _select(tester);
           expect(tavern.called, [message.nodeId, second.nodeId]);
-          await _openMenu(tester, 'Cold rain', stop: true);
+          await _openMenu(tester, '冷雨', stop: true);
           await _select(tester);
           expect(tavern.called, [message.nodeId, second.nodeId]);
           expect(container.read(readAloudProvider).id, isNull);
@@ -174,7 +174,7 @@ void main() {
           return;
         }
 
-        await _openMenu(tester, 'Cold rain', stop: choice != _Choice.begin);
+        await _openMenu(tester, '冷雨', stop: choice != _Choice.begin);
         if (choice == _Choice.finishBeforeTap) speech.playing(null);
         if (choice == _Choice.changeBeforeTap) speech.playing(otherId);
         await tester.pump();

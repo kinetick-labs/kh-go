@@ -42,7 +42,7 @@ void main() {
         'turn', 'user', 'reply', 'tool', 'todos', 'reply', 'command', //
         'turn', 'user', 'tool', 'tool', 'goal', 'reply', 'notice',
       ]);
-      expect(back.title, 'Fix duplicate login submission');
+      expect(back.title, 'Fix duplicate login submissions');
       expect(back.model, 'deepseek-v4-pro');
       expect(back.app, 'dsh-go 1.0.0');
     });
@@ -176,7 +176,7 @@ void main() {
       expect(text, contains('/root/workspace/src/login.ts'));
       // Pictures in replies become their alt text; dsh-ui gets a plain twin.
       final reply = _build().entries.whereType<ReplyEntry>().elementAt(1);
-      expect(reply.text, contains('[Screenshot]'));
+      expect(reply.text, contains('〔截图〕'));
       expect(reply.text, isNot(contains('shot.png')));
       expect(reply.plain, isNotNull);
       expect(reply.plain, isNot(contains('```dsh-ui')));
@@ -203,11 +203,11 @@ void main() {
     test('rounds: a prompt and what followed, its turn start first', () {
       final export = ConversationExport(fixtureSource());
       expect(export.rounds.map((r) => (r.index, r.startSeq)), [(1, 1), (2, 10)]);
-      expect(export.rounds.first.prompt, startsWith('Help me look at ~/code/app'));
+      expect(export.rounds.first.prompt, startsWith('帮我看看 ~/code/app'));
       final second = export.build(from: 2, to: 2, now: _now);
       expect(second.range, (from: 2, to: 2, of: 2));
       expect(second.entries.first, isA<TurnEntry>());
-      expect(second.entries.whereType<UserEntry>().single.text, 'Okay, fix it');
+      expect(second.entries.whereType<UserEntry>().single.text, 'OK, let me fix it');
       expect(second.entries.first.t, 0);
       final first = export.build(from: 1, to: 1, now: _now);
       expect(first.entries.map((e) => e.type), ['turn', 'user', 'reply', 'tool', 'todos', 'reply', 'command']);
@@ -227,7 +227,7 @@ void main() {
       // The first prompt and the turn's second reply (not the first one).
       final first = export.build(only: {key(2), key(6)}, now: _now);
       expect(first.entries.map((e) => e.type), ['turn', 'user', 'tool', 'todos', 'reply']);
-      expect(first.entries.whereType<ReplyEntry>().single.text, startsWith('Login test hangs on duplicate submission'));
+      expect(first.entries.whereType<ReplyEntry>().single.text, startsWith('登录测试挂在重复提交上'));
       expect(first.range, (from: 1, to: 1, of: 2));
       // A prompt alone brings no tool calls: they belong to the replies.
       final prompt = export.build(only: {key(11)}, now: _now);
@@ -284,7 +284,7 @@ void main() {
       final share = export.build(now: _now);
       final image = share.images.single;
       expect(image.id, assetIdOf(png));
-      expect(image.name, 'screenshot.png');
+      expect(image.name, '截图.png');
       final file = export.file(share);
       expect(decodeConversationFile(file.text).assets.keys, [image.id]);
       expect(file.bytes, lessThan(maxConversationFileBytes));

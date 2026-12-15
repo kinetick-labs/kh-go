@@ -160,7 +160,14 @@ void main() {
   group('authorization', () {
     testWidgets('complete Host task is readable and can be explicitly authorized from the editor', (tester) async {
       final result = Completer<Object?>();
-      final payload = jsonDecode(File('test/chat/fixtures/schedule_authorization_request.json').readAsStringSync());
+      final payload =
+          jsonDecode(File('test/chat/fixtures/schedule_authorization_request.json').readAsStringSync())
+              as Map<String, Object?>;
+      // The Host sends these wire option labels; the UI shows them verbatim.
+      ((payload['questions']! as List).cast<Map<String, Object?>>().single)['options'] = [
+        {'label': '授权 / Authorize'},
+        {'label': '拒绝 / Reject'},
+      ];
       carrier.handlers[r'$events/result'] = (_) => null;
       carrier.handlers['schedule/update'] = (_) {
         carrier.link!.push({
@@ -176,19 +183,19 @@ void main() {
       await tester.enterText(find.widgetWithText(TextField, 'Daily report reminder'), 'New name');
       await tester.tap(find.text('Save'));
       await pumpFrames(tester);
-      expect(find.text('Compose daily check'), findsOneWidget);
-      expect(find.textContaining('1. 检查合成项目，保留完整结果与换行。\n2.'), findsOneWidget);
+      expect(find.text('Synthetic daily check'), findsOneWidget);
+      expect(find.textContaining('1. Check the synthetic project, preserving the full result and line breaks.\n2.'), findsOneWidget);
       final submit = find.widgetWithText(FilledButton, 'Submit');
       await tester.ensureVisible(submit);
       await pumpFrames(tester);
       expect(submit.hitTestable(), findsOneWidget);
-      expect(find.text('Authorize').hitTestable(), findsOneWidget);
+      expect(find.text('授权 / Authorize').hitTestable(), findsOneWidget);
       expect(tester.widget<FilledButton>(submit).onPressed, isNull);
       final scroll = find.descendant(of: find.byType(ScheduleQuestionBody), matching: find.byType(Scrollable));
       await tester.scrollUntilVisible(find.text('null'), 220, scrollable: scroll, maxScrolls: 40);
       expect(find.text('null').hitTestable(), findsOneWidget);
       expect(carrier.argsOf(r'$events/result'), isEmpty);
-      await tester.tap(find.text('Authorize'));
+      await tester.tap(find.text('授权 / Authorize'));
       await tester.pump();
       expect(carrier.argsOf(r'$events/result'), isEmpty);
       await tester.tap(submit);
@@ -202,7 +209,7 @@ void main() {
             'answers': [
               {
                 'id': 'dsh-go-schedule-authorization-synthetic',
-                'selected': ['Authorize'],
+                'selected': ['授权 / Authorize'],
               },
             ],
           },
@@ -234,12 +241,12 @@ void main() {
       final card = tester.widget<QuestionCard>(find.byType(QuestionCard));
       expect(find.text(card.request.questions.single.question), findsOneWidget);
       expect(card.request.questions.single.question, contains('complete instruction'));
-      expect(find.text('Authorize'), findsOneWidget);
-      expect(find.text('Reject'), findsOneWidget);
+      expect(find.text('授权 / Authorize'), findsOneWidget);
+      expect(find.text('拒绝 / Reject'), findsOneWidget);
       expect(carrier.argsOf(r'$events/result'), isEmpty);
       final submit = find.widgetWithText(FilledButton, 'Submit');
       expect(tester.widget<FilledButton>(submit).onPressed, isNull);
-      await tester.tap(find.text('Authorize'));
+      await tester.tap(find.text('授权 / Authorize'));
       await tester.pump();
       expect(carrier.argsOf(r'$events/result'), isEmpty, reason: 'selection alone is not consent');
       await tester.ensureVisible(submit);
@@ -253,7 +260,7 @@ void main() {
           'answers': [
             {
               'id': 'dsh-go-schedule-authorization-edit-question',
-              'selected': ['Authorize'],
+              'selected': ['授权 / Authorize'],
             },
           ],
         },
@@ -268,7 +275,7 @@ void main() {
       final card = tester.widget<QuestionCard>(find.byType(QuestionCard));
       carrier.link!.push({'type': 'cancel', 'eventId': 'edit-question'});
       await card.onAnswer(card.request, [
-        QuestionAnswer(card.request.questions.single.id, selected: ['Authorize']),
+        QuestionAnswer(card.request.questions.single.id, selected: ['授权 / Authorize']),
       ]);
       await pumpFrames(tester);
       expect(find.byType(QuestionCard), findsNothing);
@@ -283,7 +290,7 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await pumpFrames(tester);
       await card.onAnswer(card.request, [
-        QuestionAnswer(card.request.questions.single.id, selected: ['Authorize']),
+        QuestionAnswer(card.request.questions.single.id, selected: ['授权 / Authorize']),
       ]);
       expect(carrier.argsOf(r'$events/result').single['outcome'], {
         'kind': 'rejected',
@@ -303,7 +310,7 @@ void main() {
       expect(find.byType(QuestionCard), findsNothing);
       expect((carrier.argsOf(r'$events/result').single['outcome']! as Map)['kind'], 'rejected');
       await card.onAnswer(card.request, [
-        QuestionAnswer(card.request.questions.single.id, selected: ['Authorize']),
+        QuestionAnswer(card.request.questions.single.id, selected: ['授权 / Authorize']),
       ]);
       expect(carrier.argsOf(r'$events/result'), hasLength(1));
       result.complete({'id': 'sch-1', 'updated': true, 'record': _daily});
@@ -323,7 +330,7 @@ void main() {
         return {'accepted': true};
       };
       await pump(tester, ScheduleEditorPage(now: _now));
-      await tester.enterText(find.widgetWithText(TextField, 'For example: Daily stand-up reminder'), 'Daily report');
+      await tester.enterText(find.widgetWithText(TextField, 'For example: Daily standup reminder'), 'Daily report');
       await tester.enterText(find.byType(TextField).at(1), 'Write daily report');
       await tester.tap(find.text('Create'));
       await pumpFrames(tester);
@@ -404,17 +411,17 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Edit automation task'), findsWidgets);
-      expect(find.text('Every day at 09:00'), findsOneWidget, reason: 'preview');
-      expect(find.text('Tomorrow at 09:00'), findsOneWidget);
+      expect(find.text('Edit automation'), findsWidgets);
+      expect(find.text('Daily at 09:00'), findsOneWidget, reason: 'preview');
+      expect(find.text('Tomorrow 09:00'), findsOneWidget);
 
       await tester.enterText(find.widgetWithText(TextField, 'Daily report reminder'), 'Stand-up reminder');
       await tester.tap(find.text('Repeat'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Weekdays').last);
       await tester.pumpAndSettle();
-      expect(find.text('Every weekday at 09:00'), findsOneWidget);
-      expect(find.text('Monday, October 26 at 09:00'), findsOneWidget);
+      expect(find.text('Weekdays at 09:00'), findsOneWidget);
+      expect(find.text('Mon, Oct 26 09:00'), findsOneWidget);
 
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
@@ -479,7 +486,7 @@ void main() {
         );
         final preview = tester.widget<SchedulePreview>(find.byType(SchedulePreview));
         expect(preview.draft.nextRuns(now, anchor: preview.anchor), [at]);
-        expect(find.text('Choose a time in the future'), findsNothing);
+        expect(find.text('Choose a future time'), findsNothing);
         await tester.enterText(find.byType(TextField).at(editPrompt ? 1 : 0), 'Updated content');
         await tester.tap(find.text('Save'));
         await tester.pumpAndSettle();
@@ -496,7 +503,7 @@ void main() {
       await tester.enterText(find.widgetWithText(TextField, 'Daily report reminder'), 'New name');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(find.text('The task was just changed; go back and try again'), findsOneWidget);
+      expect(find.text('This automation just changed. Go back and try again.'), findsOneWidget);
       expect(find.byType(ScheduleEditorPage), findsOneWidget);
     });
 
@@ -510,11 +517,11 @@ void main() {
       expect(field, findsOneWidget, reason: 'the daily rule as an expression');
       await tester.enterText(field, '0 9 * *');
       await pumpFrames(tester);
-      expect(find.text('Need 5 fields; currently 4'), findsWidgets);
+      expect(find.text('Expected 5 fields, got 4'), findsWidgets);
       await tester.enterText(find.byType(TextField).last, '30 8 * * 1-5');
       await pumpFrames(tester);
-      expect(find.text('Monday to Friday at 08:30'), findsOneWidget);
-      expect(find.text('Monday, October 26 at 08:30'), findsOneWidget);
+      expect(find.text('Mon–Fri 08:30'), findsOneWidget);
+      expect(find.text('Mon, Oct 26 08:30'), findsOneWidget);
     });
 
     testWidgets('Interval and Monthly save as every_seconds and cron', (tester) async {
@@ -539,7 +546,7 @@ void main() {
       await tester.tap(find.text('Minutes'));
       await pumpFrames(tester);
       expect(find.text('Every 30 minutes'), findsOneWidget);
-      expect(find.text('Today at 15:50'), findsOneWidget);
+      expect(find.text('Today 15:50'), findsOneWidget);
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
@@ -550,7 +557,7 @@ void main() {
       await pumpFrames(tester);
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
-      expect(find.text('Monthly on days 15 and 24 at 09:00'), findsOneWidget);
+      expect(find.text('Monthly on 15, 24 at 09:00'), findsOneWidget);
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(sent, [
@@ -602,9 +609,9 @@ void main() {
       await pump(tester, SchedulesPage(now: _now));
       await tester.tap(find.byTooltip('New'));
       await tester.pumpAndSettle();
-      expect(find.text('New automation task'), findsWidgets);
+      expect(find.text('New automation'), findsWidgets);
 
-      await tester.enterText(find.widgetWithText(TextField, 'For example: Daily stand-up reminder'), 'Stand-up reminder');
+      await tester.enterText(find.widgetWithText(TextField, 'For example: Daily standup reminder'), 'Stand-up reminder');
       await tester.enterText(find.byType(TextField).at(1), 'Summarize yesterday’s commits and send me a summary');
       await tester.tap(find.text('Repeat'));
       await tester.pumpAndSettle();
@@ -612,7 +619,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await reveal(tester, find.text('Model'));
-      expect(find.text('New conversation'), findsOneWidget);
+      expect(find.text('New chat'), findsOneWidget);
       expect(find.text('Default'), findsOneWidget, reason: 'workspace');
       await tester.tap(find.text('Model'));
       await tester.pumpAndSettle();
@@ -623,7 +630,7 @@ void main() {
 
       await tester.tap(find.text('Create'));
       await tester.pump();
-      expect(find.text('Creating in conversation'), findsOneWidget);
+      expect(find.text('Creating in chat'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
 
@@ -633,7 +640,7 @@ void main() {
       expect(prompt['sessionId'], 'new-1');
       expect(prompt['clientTimeZone'], 'Asia/Shanghai');
       final text = ((prompt['content']! as List).single as Map)['text']! as String;
-      expect(text, startsWith('新建自动化任务「站会提醒」：每个工作日 09:00。\n只调用一次 schedule_create'));
+      expect(text, startsWith('Create automation “Stand-up reminder”: Weekdays at 09:00.\nCall schedule_create exactly once'));
       final json = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
       expect(jsonDecode(json), {
         'title': 'Stand-up reminder',
@@ -653,7 +660,7 @@ void main() {
       carrier.handlers['session/create'] = (_) => {'sessionId': 'ws-1', 'agentPreset': 'standard'};
       carrier.handlers['session/prompt'] = (_) => throw const DshRemoteException('gateway/bad-request', 'nope');
       await pump(tester, ScheduleEditorPage(now: _now));
-      await tester.enterText(find.widgetWithText(TextField, 'For example: Daily stand-up reminder'), 'Daily report');
+      await tester.enterText(find.widgetWithText(TextField, 'For example: Daily standup reminder'), 'Daily report');
       await tester.enterText(find.byType(TextField).at(1), 'Write daily report');
       await reveal(tester, find.text('Workspace'));
       await tester.tap(find.text('Workspace'));
@@ -666,8 +673,8 @@ void main() {
         'request': {'workspaceId': 'w2'},
       });
       expect(sessions.creates, 0);
-      expect(find.text('Could not create: the engine did not accept this request'), findsOneWidget);
-      expect(find.text('Newly created conversation'), findsOneWidget);
+      expect(find.text('Couldn’t create: The engine didn’t accept this request'), findsOneWidget);
+      expect(find.text('Just-created chat'), findsOneWidget);
 
       await tester.tap(find.text('Create'));
       await tester.pumpAndSettle();
@@ -679,10 +686,10 @@ void main() {
       carrier.handlers['schedule/catalog'] = (_) => <Object?>[];
       carrier.handlers['session/prompt'] = (_) => {'accepted': true};
       await pump(tester, ScheduleEditorPage(now: _now));
-      await tester.enterText(find.widgetWithText(TextField, 'For example: Daily stand-up reminder'), 'Daily report');
+      await tester.enterText(find.widgetWithText(TextField, 'For example: Daily standup reminder'), 'Daily report');
       await tester.enterText(find.byType(TextField).at(1), 'Write daily report');
-      await reveal(tester, find.text('Conversation'));
-      await tester.tap(find.text('Conversation'));
+      await reveal(tester, find.text('Chat'));
+      await tester.tap(find.text('Chat'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Daily build check'));
       await tester.pumpAndSettle();
@@ -694,8 +701,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(sessions.creates, 0);
       expect((carrier.argsOf('session/prompt').single['request']! as Map)['sessionId'], 's2');
-      expect(find.text('Could not create: no result received yet'), findsOneWidget);
-      expect(find.text('Go to the conversation to check'), findsOneWidget);
+      expect(find.text('Couldn’t create: Still waiting for a result'), findsOneWidget);
+      expect(find.text('View chat'), findsOneWidget);
     });
   });
 
@@ -718,8 +725,8 @@ void main() {
       expect(request['sessionId'], 's1');
       expect(request['mode'], 'queue');
       expect(((request['content']! as List).single as Map)['text'], 'Summarize yesterday’s commits and send me a summary.');
-      expect(find.text('Sent to conversation'), findsOneWidget);
-      expect(find.text('Edit task'), findsOneWidget);
+      expect(find.text('Sent to chat'), findsOneWidget);
+      expect(find.text('Edit automation'), findsOneWidget);
     });
   });
 
@@ -754,7 +761,7 @@ void main() {
       expect(find.text('Weekly report draft'), findsOneWidget, reason: 'matches the rule Every weekday at 18:30');
       expect(find.text('Daily report reminder'), findsNothing);
       await search('Not found');
-      expect(find.text('No matching tasks'), findsOneWidget);
+      expect(find.text('No matching automations'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Clear'));
       await tester.pumpAndSettle();
       expect(find.text('Daily report reminder'), findsOneWidget);
@@ -851,7 +858,7 @@ void main() {
     group('goldens ($mode)', () {
       testWidgets('new task', (tester) async {
         await pump(tester, ScheduleEditorPage(now: _now), brightness: brightness);
-        await tester.enterText(find.widgetWithText(TextField, 'For example: Daily stand-up reminder'), 'Stand-up reminder');
+        await tester.enterText(find.widgetWithText(TextField, 'For example: Daily standup reminder'), 'Stand-up reminder');
         await tester.enterText(find.byType(TextField).at(1), 'Summarize yesterday’s commits and send me a summary');
         FocusManager.instance.primaryFocus?.unfocus();
         await pumpFrames(tester);
@@ -886,14 +893,14 @@ void main() {
         await reveal(tester, find.text('Time zone'));
         await tester.tap(find.text('Time zone'));
         await tester.pumpAndSettle();
-        expect(find.textContaining('This device'), findsOneWidget);
+        expect(find.textContaining('This phone'), findsOneWidget);
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/schedule_zone_sheet_$mode.png'));
       });
     });
   }
 
   test('labels', () {
-    expect(repeatLabels.values, ['Every day', 'Weekdays', 'Every week', 'Monthly', 'Interval', 'Once', 'Advanced']);
+    expect(repeatLabels.values, ['Daily', 'Weekdays', 'Weekly', 'Monthly', 'Interval', 'Once', 'Advanced']);
     expect(zoneLabel('Asia/Shanghai', at: _now), 'Shanghai · UTC+08:00');
   });
 }

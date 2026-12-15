@@ -43,7 +43,7 @@ void main() {
     await _openFile(tester, richFileText());
     expect(find.byType(ReplayPage), findsOneWidget);
     final page = tester.widget<ReplayPage>(find.byType(ReplayPage));
-    expect(page.share.title, 'Fix duplicate login submission');
+    expect(page.share.title, 'Fix duplicate login submissions');
     expect(page.assets, hasLength(1));
     expect(page.preview, isFalse);
   });
@@ -52,6 +52,6 @@ void main() {
     final text = richFileText().replaceFirst('"code":"', '"code":"x');
     await _openFile(tester, text);
     expect(find.byType(ReplayPage), findsNothing);
-    expect(find.text('This share code is incomplete or corrupted'), findsOneWidget);
+    expect(find.text('This share code is incomplete or damaged'), findsOneWidget);
   });
 }

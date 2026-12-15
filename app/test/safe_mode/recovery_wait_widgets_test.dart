@@ -35,8 +35,8 @@ class _WaitingRuntime extends RecordingRuntime {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  const beforeWrite = 'Could not confirm the engine stopped; configuration was not changed. Check the logs and retry.';
-  const afterWrite = 'The configuration has taken effect, but the engine has not stopped yet and has not been restarted. Wait for it to stop fully before starting.';
+  const beforeWrite = 'Couldn’t confirm the engine stopped, so settings weren’t changed. Check the logs and retry.';
+  const afterWrite = 'Configuration updated, but the engine hasn’t stopped yet. Wait for it to stop, then start it again.';
 
   Future<_WaitingRuntime> pump(
     WidgetTester tester, {
@@ -91,7 +91,7 @@ void main() {
     );
     final runtime = await pump(tester, status: safeStatus(), bridge: bridge, child: const SafeModeCard());
     await tester.pump();
-    await tester.tap(find.text('Remove patch'));
+    await tester.tap(find.text('Move patch aside'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 20));
     await tester.pump(const Duration(milliseconds: 300));
@@ -105,7 +105,7 @@ void main() {
     final bridge = FakeBridge(lkg: lkgUseful);
     final runtime = await pump(tester, status: safeStatus(), bridge: bridge, child: const SafeModeCard());
     await tester.pump();
-    await tester.tap(find.text('Restore config'));
+    await tester.tap(find.text('Restore configuration'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Restore and start'));
     await tester.pumpAndSettle();
@@ -116,7 +116,7 @@ void main() {
     expect(runtime.stops, 1);
     expect(runtime.starts, isEmpty);
     expect(find.text(afterWrite), findsOneWidget);
-    expect(find.text('Restored the last working configuration; starting...'), findsNothing);
+    expect(find.text('Restored the last working configuration. Starting…'), findsNothing);
     expect(find.text(beforeWrite), findsNothing);
   });
 }

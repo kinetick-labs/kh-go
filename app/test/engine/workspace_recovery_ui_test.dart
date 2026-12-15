@@ -148,13 +148,21 @@ void main() {
   }
 
   Future<void> open(WidgetTester tester) async {
-    await toBottom(tester);
+    await tester.scrollUntilVisible(
+      find.byKey(_tile),
+      500,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await Scrollable.ensureVisible(
+      tester.element(find.byKey(_tile)),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
     expect(
       find.byKey(_tile),
       findsOneWidget,
       reason: 'installed local runtime must expose index rescue without KH Go RPC',
     );
-    await tester.ensureVisible(find.byKey(_tile));
     await tester.tap(find.byKey(_tile));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
@@ -172,10 +180,10 @@ void main() {
     expect(f.container.read(localRuntimeProvider).status.isRunning, true);
     expect(f.container.read(activeConnectionProvider).hasError, true);
     await open(tester);
-    expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('Enable workspace index rescue')), findsOneWidget);
-    expect(find.textContaining('Original index'), findsWidgets);
-    expect(find.textContaining('Empty workspace'), findsOneWidget);
-    expect(find.textContaining('Original index not fixed'), findsOneWidget);
+    expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('Use a recovery workspace index')), findsOneWidget);
+    expect(find.textContaining('original index'), findsWidgets);
+    expect(find.textContaining('empty or missing folders'), findsOneWidget);
+    expect(find.textContaining('without repairing the original index'), findsOneWidget);
     expect(f.runtime.calls, isEmpty);
     expect(f.native, isEmpty);
   });
@@ -197,8 +205,8 @@ void main() {
     expect(f.native, [
       {'enabled': true},
     ]);
-    expect(find.text('Restore original index'), findsOneWidget);
-    expect(find.textContaining('Switched to rescue index'), findsOneWidget);
+    expect(find.text('Use the original index again'), findsOneWidget);
+    expect(find.textContaining('Using the recovery index'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -230,7 +238,7 @@ void main() {
     await tester.pump();
     expect(runtime.calls, ['stop']);
     expect(f.native, isEmpty);
-    expect(find.textContaining('Configuration unchanged'), findsOneWidget);
+    expect(find.textContaining('settings weren’t changed'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -241,7 +249,7 @@ void main() {
     await confirm(tester);
     expect(runtime.calls, ['stop']);
     expect(f.native, isEmpty);
-    expect(find.textContaining('Operation not completed'), findsOneWidget);
+    expect(find.textContaining('Operation didn’t finish'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -255,7 +263,7 @@ void main() {
       expect(f.native, [
         {'enabled': true},
       ]);
-      expect(find.text('Restore original index'), findsNothing);
+      expect(find.text('Use the original index again'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
@@ -267,7 +275,7 @@ void main() {
     await confirm(tester);
     expect(f.runtime.calls, ['stop']);
     expect(f.native, isEmpty);
-    expect(find.textContaining('Not supported in this version'), findsOneWidget);
+    expect(find.textContaining('isn’t supported in this version'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -280,31 +288,31 @@ void main() {
     expect(f.native, [
       {'enabled': true},
     ]);
-    expect(find.text('Restore original index'), findsOneWidget);
-    expect(find.textContaining('Operation not completed'), findsOneWidget);
+    expect(find.text('Use the original index again'), findsOneWidget);
+    expect(find.textContaining('Operation didn’t finish'), findsOneWidget);
     expect(find.textContaining('Health restored'), findsNothing);
   });
 
   testWidgets('disable explains the original fault and preserves the rescue domain', (tester) async {
     final f = await pump(tester, runtime: _Runtime(recovery: true));
     await open(tester);
-    expect(find.text('Restore original index'), findsWidgets);
-    expect(find.textContaining('Original fault may recur'), findsOneWidget);
-    expect(find.descendant(of: find.byType(AlertDialog), matching: find.textContaining('Rescue index and conversations created during the period will be preserved')), findsOneWidget);
+    expect(find.text('Use the original index again'), findsWidgets);
+    expect(find.textContaining('earlier fault may return'), findsOneWidget);
+    expect(find.descendant(of: find.byType(AlertDialog), matching: find.textContaining('The recovery index and chats created during recovery are kept')), findsOneWidget);
     await confirm(tester);
     expect(f.runtime.calls, ['stop', 'set:false', 'start']);
     expect(f.native, [
       {'enabled': false},
     ]);
-    expect(find.text('Enable workspace index rescue'), findsOneWidget);
+    expect(find.text('Use a recovery workspace index'), findsOneWidget);
   });
 
   testWidgets('old native status without the new field defaults to the original index', (tester) async {
     final f = await pump(tester, runtime: _Runtime(phase: RuntimePhase.installed));
     expect(f.runtime.wire.containsKey('workspaceRecovery'), false);
     await open(tester);
-    expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('Enable workspace index rescue')), findsOneWidget);
-    expect(find.text('Restore original index'), findsNothing);
+    expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('Use a recovery workspace index')), findsOneWidget);
+    expect(find.text('Use the original index again'), findsNothing);
     expect(f.native, isEmpty);
   });
 

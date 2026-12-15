@@ -123,10 +123,12 @@ void main() {
       VoidCallback? onRemote,
       bool choose = true,
       bool available = true,
+      double width = 390,
       OnboardingPrefs prefs = const OnboardingPrefs(loaded: true, welcomeSeen: true, officialChannelsSeen: true),
     }) async {
       final runtime = RecordingLocalRuntime(LocalRuntimeState(loaded: true, status: status, available: available));
       usePhoneSurface(tester);
+      if (width != 390) tester.view.physicalSize = Size(width * 2, 844 * 2);
       await tester.pumpWidget(
         goldenApp(
           home: RuntimeSetupPage(onDone: () {}, choose: choose, onRemote: onRemote),
@@ -143,9 +145,9 @@ void main() {
     testWidgets('asks first; This device installs, with what it costs', (tester) async {
       var remote = 0;
       final (runtime, _) = await pump(tester, onRemote: () => remote++);
-      expect(find.text('Where does KH Go run?'), findsOneWidget);
-      expect(find.text('Storage about 750 MB · memory about 300 MB'), findsOneWidget);
-      expect(find.text('Recommend'), findsNothing);
+      expect(find.text('Where should KH Go run?'), findsOneWidget);
+      expect(find.text('750 MB storage · 300 MB memory'), findsOneWidget);
+      expect(find.text('Recommended'), findsNothing);
       expect(tester.getSemantics(find.byKey(_local)), isSemantics(isSelected: true));
       expect(tester.getSemantics(find.byKey(_remote)), isSemantics(isSelected: false));
       expect(runtime.calls, isEmpty);
@@ -155,7 +157,7 @@ void main() {
       expect(runtime.calls, ['install']);
       expect(remote, 0);
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('Where does KH Go run?'), findsNothing);
+      expect(find.text('Where should KH Go run?'), findsNothing);
       expect(find.text('Preparing runtime'), findsOneWidget);
     });
 
@@ -194,7 +196,7 @@ void main() {
     testWidgets('a small phone suggests the remote host', (tester) async {
       var remote = 0;
       final (runtime, _) = await pump(tester, phone: smallPhone, onRemote: () => remote++);
-      expect(find.text('Recommend'), findsOneWidget);
+      expect(find.text('Recommended'), findsOneWidget);
       expect(tester.getSemantics(find.byKey(_remote)), isSemantics(isSelected: true));
       await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
       await tester.pump();
@@ -216,15 +218,15 @@ void main() {
 
     testWidgets('short of storage says how much it needs', (tester) async {
       await pump(tester, phone: fullPhone, onRemote: () {});
-      expect(find.text('Not enough storage space; about 900 MB is required'), findsOneWidget);
+      expect(find.text('Needs about 900 MB free'), findsOneWidget);
       expect(tester.getSemantics(find.byKey(_remote)), isSemantics(isSelected: true));
     });
 
     testWidgets('a build without the runtime only goes on with the remote host', (tester) async {
       var remote = 0;
       final (runtime, _) = await pump(tester, available: false, onRemote: () => remote++);
-      expect(find.text('This device cannot run KH Go locally for now'), findsOneWidget);
-      expect(find.text('Recommend'), findsNothing);
+      expect(find.text("KH Go can't run on this device yet"), findsOneWidget);
+      expect(find.text('Recommended'), findsNothing);
       expect(
         tester.getSemantics(find.byKey(_local)),
         isSemantics(isSelected: false, isEnabled: false, hasEnabledState: true),
@@ -253,7 +255,7 @@ void main() {
 
     testWidgets('resume, upgrade and reset install at once', (tester) async {
       final (runtime, _) = await pump(tester, choose: false, onRemote: () {});
-      expect(find.text('Where does KH Go run?'), findsNothing);
+      expect(find.text('Where should KH Go run?'), findsNothing);
       expect(runtime.calls, ['install']);
     });
 
@@ -264,7 +266,7 @@ void main() {
         status: const RuntimeStatus(phase: RuntimePhase.error, bundledVersion: bundled, error: 'install failed: x'),
         onRemote: () => remote++,
       );
-      final way = find.widgetWithText(TextButton, 'Switch to remote host');
+      final way = find.widgetWithText(TextButton, 'Use a remote host instead');
       expect(way, findsOneWidget);
       await tester.tap(way);
       expect(remote, 1);
@@ -275,7 +277,7 @@ void main() {
         tester,
         status: const RuntimeStatus(phase: RuntimePhase.error, bundledVersion: bundled, error: 'install failed: x'),
       );
-      expect(find.text('Switch to remote host'), findsNothing);
+      expect(find.text('Use a remote host instead'), findsNothing);
     });
   });
 
@@ -333,14 +335,14 @@ void main() {
 
     testWidgets('Remote host → pick a host → Keep it minimal? → home, nothing installed', (tester) async {
       final (runtime, container) = await pumpGate(tester);
-      expect(find.text('How do you want to use dsh-Go?'), findsOneWidget);
+      expect(find.text('How will you use dsh-Go?'), findsOneWidget);
       await chooseRemote(tester);
       expect(find.byType(RemoteScreen), findsOneWidget);
 
       await tester.tap(find.text('Computer'));
       await _frames(tester);
       expect(find.byType(RemoteScreen), findsNothing);
-      expect(find.text('Want it a bit shorter?'), findsOneWidget);
+      expect(find.text('Keep it simple?'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('slim-continue')));
       await _frames(tester);
       expect(find.text('home'), findsOneWidget);
@@ -355,7 +357,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await _frames(tester);
       expect(find.byType(RemoteScreen), findsNothing);
-      expect(find.text('How do you want to use dsh-Go?'), findsOneWidget);
+      expect(find.text('How will you use dsh-Go?'), findsOneWidget);
       expect(container.read(onboardingPrefsProvider).localDeclined, isFalse);
       expect(runtime.calls, isEmpty);
     });
@@ -419,7 +421,7 @@ void main() {
       runtime.emit(missingStatus);
       await _frames(tester);
       expect(find.byType(RuntimeSetupPage), findsOneWidget);
-      expect(find.text('Where does KH Go run?'), findsNothing);
+      expect(find.text('Where should KH Go run?'), findsNothing);
       expect(runtime.calls, ['install']);
     });
   });
@@ -467,9 +469,9 @@ void main() {
     testWidgets('says what it costs, installs on Install, starts the engine when done', (tester) async {
       final (runtime, container) = await pump(tester, useWhenDone: true);
       container.read(activeHostProvider.notifier).select(HostRef.ssh('elsewhere'));
-      expect(find.text('Install local runtime'), findsOneWidget);
-      expect(find.text('About 750 MB storage space'), findsOneWidget);
-      expect(find.text('About 300 MB of memory at runtime'), findsOneWidget);
+      expect(find.text('Install on this phone'), findsOneWidget);
+      expect(find.text('About 750 MB of storage'), findsOneWidget);
+      expect(find.text('About 300 MB of memory while running'), findsOneWidget);
       expect(runtime.calls, isEmpty);
 
       await tester.tap(find.widgetWithText(FilledButton, 'Install'));
@@ -500,8 +502,8 @@ void main() {
 
     testWidgets('a full phone hears it before installing', (tester) async {
       await pump(tester, phone: fullPhone);
-      expect(find.text('Not enough storage space; about 900 MB is required'), findsOneWidget);
-      expect(find.text('About 750 MB storage space'), findsNothing);
+      expect(find.text('Needs about 900 MB free'), findsOneWidget);
+      expect(find.text('About 750 MB of storage'), findsNothing);
     });
 
     testWidgets('back leaves before anything starts', (tester) async {
@@ -533,11 +535,11 @@ void main() {
       );
       await _frames(tester, 6);
       expect(find.text('Engine logs'), findsNothing);
-      expect(find.text('Reset runtime environment'), findsNothing);
-      expect(find.text('Uninstall runtime environment'), findsNothing);
+      expect(find.text('Reset runtime'), findsNothing);
+      expect(find.text('Uninstall runtime'), findsNothing);
       // The auto start switch stays where it was.
-      expect(find.text('Start automatically when the app opens'), findsOneWidget);
-      await tester.tap(find.text('Install runtime environment'));
+      expect(find.text('Start when KH Go opens'), findsOneWidget);
+      await tester.tap(find.text('Install runtime'));
       await _frames(tester, 8);
       expect(find.byType(LocalInstallPage), findsOneWidget);
       expect(runtime.calls, isEmpty);
@@ -559,12 +561,12 @@ void main() {
       await _frames(tester, 6);
       final container = ProviderScope.containerOf(tester.element(find.byType(EngineScreen)));
       container.read(currentSessionProvider.notifier).select('s1');
-      await tester.scrollUntilVisible(find.text('Uninstall runtime environment'), 500, scrollable: find.byType(Scrollable).first);
-      await tester.ensureVisible(find.text('Uninstall runtime environment'));
+      await tester.scrollUntilVisible(find.text('Uninstall runtime'), 500, scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(find.text('Uninstall runtime'));
       await _frames(tester, 2);
-      await tester.tap(find.text('Uninstall runtime environment'));
+      await tester.tap(find.text('Uninstall runtime'));
       await _frames(tester, 4);
-      expect(find.text('Conversations, workspaces, plugins, settings, UI configuration, and skills on this machine will all be deleted.'), findsOneWidget);
+      expect(find.text('Chats, workspaces, plugins, settings, interface settings and skills on this phone will be deleted.'), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
       await _frames(tester, 6);
       expect(runtime.calls, ['reset:']);
@@ -572,8 +574,8 @@ void main() {
       // Its conversations are gone: nothing reopens one.
       expect(container.read(currentSessionProvider), isNull);
       expect(find.byType(EngineScreen), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Install runtime environment'), -500, scrollable: find.byType(Scrollable).first);
-      expect(find.text('Install runtime environment'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Install runtime'), -500, scrollable: find.byType(Scrollable).first);
+      expect(find.text('Install runtime'), findsOneWidget);
     });
 
     testWidgets('host list: Local reads not installed and installs', (tester) async {
@@ -639,8 +641,8 @@ void main() {
         ),
       );
       await _frames(tester, 6);
-      expect(find.text('Runtime not installed on this machine'), findsOneWidget);
-      await tester.tap(find.text('Install runtime environment'));
+      expect(find.text('Not installed on this phone'), findsOneWidget);
+      await tester.tap(find.text('Install runtime'));
       await _frames(tester, 8);
       expect(find.byType(LocalInstallPage), findsOneWidget);
     });
@@ -670,9 +672,9 @@ void main() {
         ),
       );
       await _frames(tester, 6);
-      expect(find.text('This device cannot run KH Go locally for now'), findsOneWidget);
-      expect(find.text('Install runtime environment'), findsNothing);
-      await tester.tap(find.text('Switch to remote host'));
+      expect(find.text("KH Go can't run on this device yet"), findsOneWidget);
+      expect(find.text('Install runtime'), findsNothing);
+      await tester.tap(find.text('Use a remote host instead'));
       await _frames(tester, 8);
       expect(find.byType(RemoteScreen), findsOneWidget);
       expect(find.byType(LocalInstallPage), findsNothing);
@@ -702,8 +704,8 @@ void main() {
         ),
       );
       await _frames(tester, 6);
-      expect(find.text('Runtime not installed on this machine'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Install runtime environment'), findsOneWidget);
+      expect(find.text('Not installed on this phone'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Install runtime'), findsOneWidget);
     });
 
     testWidgets('chat empty state: one pill, suggestions folded', (tester) async {
@@ -725,7 +727,7 @@ void main() {
       expect(find.text('Engine not running'), findsOneWidget);
       await tester.tap(find.text('Start engine'));
       expect(taps, 1);
-      expect(find.text('View workspace'), findsNothing);
+      expect(find.text('Explore workspace'), findsNothing);
     });
 
     test('DeepSeek sign-in without the runtime fails at once', () async {
@@ -748,7 +750,7 @@ void main() {
       final result = await container.read(accountProvider.notifier).signIn().timeout(const Duration(seconds: 2));
       expect(result, SignInResult.failed);
       expect(container.read(accountProvider).failure?.kind, SignInFailureKind.noRuntime);
-      expect(container.read(accountProvider).failure?.title, 'Local runtime required');
+      expect(container.read(accountProvider).failure?.title, 'Needs KH Go on this phone');
     });
   });
 }

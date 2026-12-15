@@ -11,7 +11,7 @@ void main() {
   });
 
   test('a selection cut through a password keeps only the words around it', () {
-    expect(speakableSelection('Connect postgres://admin:hunter', _message), 'Connect to postgres://admin:');
+    expect(speakableSelection('Connect postgres://admin:hunter', _message), 'Connect postgres://admin:');
     expect(speakableSelection('2secret@db.example.com', _message), '@db.example.com');
   });
 

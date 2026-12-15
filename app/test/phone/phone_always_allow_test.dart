@@ -142,19 +142,19 @@ void main() {
       final h = await pumpPhone(tester, const PhoneAlwaysAllowPage());
       await tester.tap(find.byKey(const ValueKey('always-allow-switch')));
       await tester.pumpAndSettle();
-      expect(find.text('When enabled, KH Go will skip confirmation and send content directly to these apps; sending cannot be undone.'), findsOneWidget);
+      expect(find.text('Once on, KH Go sends content to these apps without asking—and sent items can’t be undone.'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(h.native!.callsOf('setPolicies'), isEmpty);
 
       await tester.tap(find.byKey(const ValueKey('always-allow-switch')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Confirm enable'));
+      await tester.tap(find.text('Turn on'));
       await tester.pumpAndSettle();
       final args = h.native!.callsOf('setPolicies').single.arguments as Map;
       expect(args['alwaysAllowEnabled'], isTrue);
       expect(args['alwaysAllowPackages'], isEmpty);
-      expect(find.text('No allowed apps yet'), findsOneWidget);
+      expect(find.text('No apps allowed yet'), findsOneWidget);
     });
 
     testWidgets('an allowed app can be removed', (tester) async {
@@ -172,13 +172,13 @@ void main() {
       final args = h.native!.callsOf('setPolicies').single.arguments as Map;
       expect(args['alwaysAllowEnabled'], isTrue);
       expect(args['alwaysAllowPackages'], isEmpty);
-      expect(find.text('No allowed apps yet'), findsOneWidget);
+      expect(find.text('No apps allowed yet'), findsOneWidget);
     });
 
     testWidgets('the settings row says Not enabled when off', (tester) async {
       await pumpPhone(tester, const PhoneControlScreen(), native: FakePhoneNative());
       expect(find.text('Always allow'), findsOneWidget);
-      expect(find.text('Not enabled'), findsOneWidget);
+      expect(find.text('Off'), findsOneWidget);
     });
 
     testWidgets('the settings row counts the allowed apps', (tester) async {
@@ -193,7 +193,7 @@ void main() {
           },
         ),
       );
-      expect(find.text('Allowed 2 apps'), findsOneWidget);
+      expect(find.text('2 apps allowed'), findsOneWidget);
     });
   });
 }

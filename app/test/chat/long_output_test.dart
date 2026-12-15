@@ -182,9 +182,9 @@ void main() {
     expect(shown, contains('line 1\n'));
     expect(shown, contains('line 5000'));
     expect(shown, isNot(contains('line 2500')));
-    expect(find.text('4,800 lines omitted in the middle'), findsOneWidget);
+    expect(find.text('4,800 lines hidden'), findsOneWidget);
     expect(
-      find.text('5,000 lines total · ${output.length ~/ 1000},${'${output.length % 1000}'.padLeft(3, '0')} chars'),
+      find.text('5,000 lines · ${output.length ~/ 1000},${'${output.length % 1000}'.padLeft(3, '0')} characters'),
       findsOneWidget,
     );
 
@@ -199,8 +199,8 @@ void main() {
     await tester.tap(find.byTooltip('Jump to end'));
     await tester.pumpAndSettle();
     expect(find.text('line 5000', findRichText: true), findsOneWidget);
-    expect(find.byTooltip('Back to start'), findsOneWidget);
-    await tester.tap(find.byTooltip('Back to start'));
+    expect(find.byTooltip('Back to top'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back to top'));
     await tester.pumpAndSettle();
     expect(find.text('line 1', findRichText: true), findsOneWidget);
 
@@ -209,7 +209,7 @@ void main() {
       if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
       return null;
     });
-    await tester.tap(find.byTooltip('Copy full text'));
+    await tester.tap(find.byTooltip('Copy all'));
     await tester.pump();
     expect(copied, output);
     await tester.pump(const Duration(seconds: 5));
@@ -217,9 +217,9 @@ void main() {
 
   testWidgets('the gap marker opens the full page too', (tester) async {
     await tester.pumpWidget(_detail(_numbered(3000)));
-    await tester.ensureVisible(find.text('2,800 lines omitted in the middle'));
+    await tester.ensureVisible(find.text('2,800 lines hidden'));
     await tester.pump();
-    await tester.tap(find.text('2,800 lines omitted in the middle'));
+    await tester.tap(find.text('2,800 lines hidden'));
     await tester.pumpAndSettle();
     expect(find.byType(OutputPage), findsOneWidget);
   });
@@ -228,7 +228,7 @@ void main() {
     final command = _numbered(2000);
     await tester.pumpWidget(_detail('ok', args: {'command': command}));
     expect(_shown(tester), contains(r'$ line 1'));
-    expect(find.text('1,800 lines omitted in the middle'), findsOneWidget);
+    expect(find.text('1,800 lines hidden'), findsOneWidget);
     await tester.tap(find.text('View all'));
     await tester.pumpAndSettle();
     expect(find.text('Command'), findsOneWidget);
@@ -240,7 +240,7 @@ void main() {
     final text = 'x' * 50000;
     await tester.pumpWidget(testApp(OutputPage(title: 'Output', text: text)));
     await tester.pump();
-    expect(find.text('1 line total · 50,000 characters'), findsOneWidget);
+    expect(find.text('1 line · 50,000 characters'), findsOneWidget);
     final longest = tester
         .widgetList<RichText>(find.byType(RichText))
         .map((w) => w.text.toPlainText().length)
@@ -275,8 +275,8 @@ void main() {
     expect(colourOf('here'), colourOf('failed'));
     expect(colourOf('ok'), isNot(colourOf('failed')));
     // Characters counted without the colour codes.
-    expect(find.text('3 lines total · 14 characters'), findsOneWidget);
-    await tester.tap(find.byTooltip('Copy full text'));
+    expect(find.text('3 lines · 14 characters'), findsOneWidget);
+    await tester.tap(find.byTooltip('Copy all'));
     await tester.pump();
     expect(copied, 'ok\nfailed\nhere');
     await tester.pump(const Duration(seconds: 5));
@@ -300,12 +300,12 @@ void main() {
     final sparse = '\x1B[31monce\n${'plain line\n' * 300000}end';
     await tester.pumpWidget(testApp(OutputPage(title: 'Output', text: sparse, ansi: true)));
     await tester.pump();
-    expect(find.text('Total 300,002 lines · 3,300,008 characters'), findsOneWidget);
+    expect(find.text('300,002 lines · 3,300,008 characters'), findsOneWidget);
 
     final oneLine = '\x1B[32m${'x' * 8000000}';
     await tester.pumpWidget(testApp(OutputPage(key: UniqueKey(), title: 'Output', text: oneLine, ansi: true)));
     await tester.pump();
-    expect(find.text('1 line total · 8,000,000 characters'), findsOneWidget);
+    expect(find.text('1 line · 8,000,000 characters'), findsOneWidget);
 
     // Megabytes of digits after ESC[ are not a colour: plain text, in bounded rows.
     final runaway = '\x1B[${'1;' * 2000000}m tail';

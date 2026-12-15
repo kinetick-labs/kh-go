@@ -68,7 +68,7 @@ void main() {
     await h.settle(tester);
     expect(h.state.pending, isEmpty);
     expect(find.byType(UserBubble), findsNothing);
-    expect(find.text('Recall'), findsNothing);
+    expect(find.text('Withdraw'), findsNothing);
   });
 
   testWidgets('the next send carries only the person\'s words; the note goes with that turn unseen', (tester) async {
@@ -79,10 +79,10 @@ void main() {
     await h.settle(tester);
     expect(await h.chat.send('Help me look at this project'), isTrue);
     await h.settle(tester);
-    expect(h.client.calls, ['prompt:queue:Take a look at this project for me']);
+    expect(h.client.calls, ['prompt:queue:Help me look at this project']);
     expect(h.state.pending.map((p) => p.text), ['Help me look at this project']);
     expect(find.byType(UserBubble), findsOneWidget);
-    expect(find.text('Recall'), findsNothing, reason: 'still on its way: no inbox entry yet');
+    expect(find.text('Withdraw'), findsNothing, reason: 'still on its way: no inbox entry yet');
     final requestId = h.client.sent.single.requestId;
     // KH Go: the turn starts, takes the notes and the prompt out of the inbox and logs them.
     h.splice([
@@ -100,7 +100,7 @@ void main() {
     expect(h.state.pending, isEmpty);
     expect(h.state.items.whereType<UserChatItem>().map((u) => u.text), ['Help me look at this project']);
     expect(find.text(_engineNotes['user-approval']!), findsNothing);
-    expect(h.client.calls, ['prompt:queue:Take a look at this project for me'], reason: 'the notes were never moved, removed or sent');
+    expect(h.client.calls, ['prompt:queue:Help me look at this project'], reason: 'the notes were never moved, removed or sent');
   });
 
   testWidgets('stop wakes the person\'s waiting prompt, never a note', (tester) async {
@@ -193,7 +193,7 @@ void main() {
     await pumpFrames(tester);
     expect(find.byType(UserBubble), findsNothing);
     expect(find.text(_engineNotes['user-approval']!), findsNothing);
-    expect(find.text('Recall'), findsNothing);
+    expect(find.text('Withdraw'), findsNothing);
     expect(find.text('Not sent'), findsNothing);
     expect(tester.takeException(), isNull);
   });

@@ -154,19 +154,19 @@ void main() {
 
     test('the request carries both files verbatim', () {
       final text = bundle.request();
-      expect(text, startsWith('Create Agent preset "Code Review"  (review):'));
+      expect(text, startsWith('Create agent preset “Code review” (review):'));
       expect(text, contains('```json\n${bundle.packageJson}\n```'));
       expect(text, contains('```yaml\n${bundle.patch}\n```'));
-      expect(bundle.request(replacing: '@local/dsh-preset-review'), contains('First remove the bundle `@local/dsh-preset-review`'));
+      expect(bundle.request(replacing: '@local/dsh-preset-review'), contains('remove bundle `@local/dsh-preset-review`, then use install_bundle'));
     });
   });
 
   test('ids', () {
     expect(presetIdFromName('Code Review!'), 'code-review');
-    expect(presetIdFromName('Code review'), isNull);
+    expect(presetIdFromName('Code review'), 'code-review');
     expect(presetIdError('review', {'standard'}), isNull);
-    expect(presetIdError('Review', {}), 'Use only lowercase letters, numbers, and hyphens');
-    expect(presetIdError('standard', {'standard'}), 'This identifier is already in use');
-    expect(presetIdError('', {}), 'Fill in identifier');
+    expect(presetIdError('Review', {}), 'Use lowercase letters, numbers, and hyphens');
+    expect(presetIdError('standard', {'standard'}), 'This ID is already in use');
+    expect(presetIdError('', {}), 'Enter an ID');
   });
 }

@@ -265,8 +265,8 @@ void main() {
 
     test('copied text: an app is its title line, in a quote too; an unclosed title is no title', () {
       final untitled = dshAppSummaryOf('<p>x</p>');
-      expect(dshAppSummaryOf('<title>Pomodoro</title><p>x</p>'), contains('Pomodoro timer'));
-      expect(dshAppSummaryOf('<title>Demo\n<p>${'很长的正文' * 50}</p>'), untitled);
+      expect(dshAppSummaryOf('<title>Pomodoro</title><p>x</p>'), '[Mini app] Pomodoro');
+      expect(dshAppSummaryOf('<title>Demo\n<p>${'very long body text' * 50}</p>'), untitled);
       const quoted =
           '> Look at this:\n'
           '> ```dsh-app\n'
@@ -279,7 +279,7 @@ void main() {
           'Body';
       expect(dshUiPlainText(quoted).split('\n'), [
         '> Look at this:',
-        '> ${dshAppSummaryOf('<title>番茄钟</title>\n\n<main>25:00</main>')}',
+        '> ${dshAppSummaryOf('<title>Pomodoro Timer</title>\n\n<main>25:00</main>')}',
         '> Is it useful?',
         '',
         'Body',
@@ -442,7 +442,7 @@ void main() {
       );
       await tester.pump();
       expect(find.byType(DshUiAppBlock), findsOneWidget);
-      expect(find.text('This device cannot run mini-apps; below is its source code'), findsOneWidget);
+      expect(find.text('Mini apps can’t run on this device. Here’s its source.'), findsOneWidget);
       await tester.pumpWidget(page(const MarkdownBody(text: '```html\n<p>hi</p>\n```\n', selectable: false)));
       await tester.pump();
       expect(find.byType(DshUiAppBlock), findsNothing);
@@ -485,21 +485,21 @@ void main() {
     testWidgets('interrupted, too large, no WebView: a note and the source', (tester) async {
       await tester.pumpWidget(page(const DshUiAppBlock(source: '<title>Half</title><div', closed: false)));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('The mini app is not finished'), findsOneWidget);
+      expect(find.text('The mini app wasn’t finished'), findsOneWidget);
       expect(find.byType(CodeBlock), findsOneWidget);
 
       debugDshAppWebView = true;
       final big = '<title>Large</title>${'a' * (130 * 1024)}';
       await tester.pumpWidget(page(DshUiAppBlock(source: big)));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('The mini-app is 131 KB, exceeding the 128 KB limit, and was not run'), findsOneWidget);
+      expect(find.text('This mini app is 131 KB, over the 128 KB limit, so it didn’t run'), findsOneWidget);
       expect(find.byType(CodeBlock), findsNothing);
       expect(find.text('Source'), findsOneWidget);
 
       debugDshAppWebView = false;
       await tester.pumpWidget(page(const DshUiAppBlock(source: snake)));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('This device cannot run mini-apps; below is its source code'), findsOneWidget);
+      expect(find.text('Mini apps can’t run on this device. Here’s its source.'), findsOneWidget);
       expect(find.byType(CodeBlock), findsOneWidget);
     });
 
@@ -561,18 +561,18 @@ void main() {
           ..say('e', 'Failed to load script https://cdn.example.com/x.js');
         await tester.pump(const Duration(milliseconds: 400));
         expect(find.text('2 errors'), findsOneWidget);
-        expect(find.text('Let AI fix it'), findsNothing);
+        expect(find.text('Ask AI to fix'), findsNothing);
 
         await tester.tap(find.text('2 errors'));
         await settle(tester);
         expect(find.textContaining('score is not defined'), findsOneWidget);
-        await tester.tap(find.text('Let AI fix it'));
+        await tester.tap(find.text('Ask AI to fix'));
         await settle(tester);
         expect(sent, hasLength(1));
         expect(sent.single, contains('Snake'));
         expect(sent.single, contains('- Uncaught ReferenceError: score is not defined'));
         expect(sent.single, contains('cdn.example.com'));
-        expect(find.text('Let AI fix it'), findsNothing);
+        expect(find.text('Ask AI to fix'), findsNothing);
 
         // A reload starts clean.
         await tester.tap(find.byTooltip('Run again'));
@@ -653,10 +653,10 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
         await tester.tap(find.text('1 error'));
         await settle(tester);
-        await tester.tap(find.text('Let AI fix it'));
+        await tester.tap(find.text('Ask AI to fix'));
         await settle(tester);
-        expect(sent.single, contains('Webpage "Snake"'));
-        expect(sent.single, contains('Complete HTML'));
+        expect(sent.single, contains('The page “Snake” hit errors'));
+        expect(sent.single, contains('complete HTML'));
         expect(sent.single, isNot(contains('dsh-app')));
       });
 
@@ -672,7 +672,7 @@ void main() {
         await tester.tap(find.text('1 error'));
         await settle(tester);
         expect(find.text('boom'), findsOneWidget);
-        expect(find.text('Let AI fix it'), findsNothing);
+        expect(find.text('Ask AI to fix'), findsNothing);
       });
 
       testWidgets('links: the app stays; the web asks once, only after a touch; the rest goes nowhere', (tester) async {
@@ -741,7 +741,7 @@ void main() {
         unawaited(app.alert!(request).then((_) => first = true));
         await settle(tester);
         expect(find.text('You win'), findsOneWidget);
-        await tester.tap(find.text('good'));
+        await tester.tap(find.text('OK'));
         await settle(tester);
         expect(first, isTrue);
         var second = false;
@@ -800,23 +800,23 @@ void main() {
           ..say('p', 1)
           ..say('e', 'boom');
         await settle(tester);
-        await tester.tap(find.byTooltip('Fullscreen'));
+        await tester.tap(find.byTooltip('Full screen'));
         await settle(tester);
         await settle(tester);
         expect(find.byType(DshAppPage), findsOneWidget);
         expect(web.apps, hasLength(1));
         expect(find.byKey(fakeWebViewKey), findsOneWidget);
-        expect(find.text('Running fullscreen', skipOffstage: false), findsOneWidget);
+        expect(find.text('Running full screen', skipOffstage: false), findsOneWidget);
         // The page offers the fix too.
         await tester.tap(find.text('1 error'));
         await settle(tester);
-        expect(find.text('Let AI fix it'), findsOneWidget);
+        expect(find.text('Ask AI to fix'), findsOneWidget);
 
         await tester.tap(find.byTooltip('Close'));
         await settle(tester);
         await settle(tester);
         expect(find.byType(DshAppPage), findsNothing);
-        expect(find.text('Running fullscreen'), findsNothing);
+        expect(find.text('Running full screen'), findsNothing);
         expect(find.byKey(fakeWebViewKey), findsOneWidget);
         expect(web.apps, hasLength(1));
       });
@@ -847,16 +847,16 @@ void main() {
           ..say('p', 1)
           ..say('e', 'boom');
         await settle(tester);
-        await tester.tap(find.byTooltip('Fullscreen'));
+        await tester.tap(find.byTooltip('Full screen'));
         await settle(tester);
         await settle(tester);
         await tester.tap(find.text('1 error'));
         await settle(tester);
         expect(find.text('boom'), findsOneWidget);
-        expect(find.text('Let AI fix it'), findsNothing);
+        expect(find.text('Ask AI to fix'), findsNothing);
         controller.emit(chat(running: false));
         await settle(tester);
-        await tester.tap(find.text('Let AI fix it'));
+        await tester.tap(find.text('Ask AI to fix'));
         await settle(tester);
         expect(sent, hasLength(1));
         expect(sent.single, contains('- boom'));
@@ -941,7 +941,7 @@ void main() {
         await tester.pump();
         final app = web.apps.single..say('p', 1);
         await settle(tester);
-        await tester.tap(find.byTooltip('Fullscreen'));
+        await tester.tap(find.byTooltip('Full screen'));
         // The page takes over after the next frame; none comes in the background.
         for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
           tester.binding.handleAppLifecycleStateChanged(state);

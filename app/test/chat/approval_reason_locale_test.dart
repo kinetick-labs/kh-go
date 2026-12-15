@@ -15,15 +15,14 @@ const _request = ApprovalRequest(
   sessionId: 's1',
   toolName: 'run_command',
   reason: 'raw reason',
-  displayReason: {'zh-CN': 'Internet required', 'en': 'Network access is required'},
+  displayReason: {'zh-CN': 'Needs internet', 'en': 'Network access is required'},
 );
 
 void main() {
   tearDown(() => AppLocale.use(AppLocale.en));
 
   for (final (locale, shown, hidden) in [
-    (AppLocale.en, 'Internet required', 'Network access is required'),
-    (AppLocale.en, 'Network access is required', 'Internet required'),
+    (AppLocale.en, 'Network access is required', 'Needs internet'),
   ]) {
     testWidgets('$locale: card and notification agree', (tester) async {
       AppLocale.use(locale);

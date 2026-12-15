@@ -1340,7 +1340,7 @@ void main() {
       }
 
       await send('Say a sentence.', client.first.future);
-      const prefix = 'I remember the music lesson is on Thursday.';
+      const prefix = 'I remember the music lesson is on Thursday!';
       final wire = client.wire;
       wire.text(prefix);
       await flush(tester);
@@ -1464,9 +1464,9 @@ void main() {
   });
 
   for (final sample in [
-    (draft: 'The station is on the east side.', finalText: 'The station is on the west side.', moreSpeech: 'The station is on the west side.', stop: true),
-    (draft: 'The station is on the east side. Not yet', finalText: 'The station is on the east side. Say more.', moreSpeech: 'Say more.', stop: false),
-    (draft: 'The station is on the east side.', finalText: '', moreSpeech: '', stop: true),
+    (draft: 'The station is on the east side!', finalText: 'The station is on the west side!', moreSpeech: 'The station is on the west side!', stop: true),
+    (draft: 'The station is on the east side! Not yet', finalText: 'The station is on the east side! Say more.', moreSpeech: 'Say more.', stop: false),
+    (draft: 'The station is on the east side!', finalText: '', moreSpeech: '', stop: true),
   ]) {
     testWidgets('durable full reply corrects room speech: ${sample.finalText}', (tester) async {
       await tester.runAsync(() async {
@@ -1496,7 +1496,7 @@ void main() {
         final wire = client.wire;
         wire.text(sample.draft);
         await room.drain();
-        final first = calls.singleWhere((c) => c.method == 'speak' && (c.arguments as Map)['text'] == 'The station is on the east side.');
+        final first = calls.singleWhere((c) => c.method == 'speak' && (c.arguments as Map)['text'] == 'The station is on the east side!');
         final oldId = (first.arguments as Map)['id'];
         final start = calls.length;
         wire.finish('stop');
@@ -1708,12 +1708,12 @@ void main() {
     try {
       await room.send('Say a sentence.');
       expect(room.memory.store.messages().where((row) => row['role'] == 'assistant'), isEmpty);
-      room.words('[expression:happy]You');
+      room.words('[emotion:happy]You');
       await flush(tester);
       expect(room.speech(tester), 'You');
       room.words('Okay.');
       await flush(tester);
-      expect(room.speech(tester), 'Hello.');
+      expect(room.speech(tester), 'YouOkay.');
       final says = room.commands.where((c) => c.$1 == 'say').length;
       for (var i = 0; i < 3; i++) {
         // The process-level agent repeats its unchanged running state.
@@ -1724,9 +1724,9 @@ void main() {
       expect(room.emotionNames, ['happy']);
       await room.end();
       expect(room.running, isFalse);
-      expect(room.speech(tester), 'Hello.');
+      expect(room.speech(tester), 'YouOkay.');
       expect(room.emotionNames, ['happy']);
-      expect(room.memory.store.messages().where((row) => row['role'] == 'assistant').single['text'], '[expression:happy]Hello.');
+      expect(room.memory.store.messages().where((row) => row['role'] == 'assistant').single['text'], '[emotion:happy]YouOkay.');
     } finally {
       await room.close(tester);
     }
@@ -1885,11 +1885,11 @@ void main() {
         expect(old.request.sessionId, _notesAgent);
         expect(bridge.ownedAbort, isNotNull);
         expect(bridge.observedIdle, isNull);
-        await tester.ensureVisible(find.widgetWithText(TextButton, 'Allow for this conversation'));
-        await tester.tap(find.widgetWithText(TextButton, 'Allow for this conversation'));
+        await tester.ensureVisible(find.widgetWithText(TextButton, 'Allow for chat'));
+        await tester.tap(find.widgetWithText(TextButton, 'Allow for chat'));
         await flush(tester);
         await tester.pumpAndSettle();
-        expect(find.text('Allow for this conversation?'), findsOneWidget);
+        expect(find.text('Allow everything in this chat?'), findsOneWidget);
         final sheet = ModalRoute.of(tester.element(find.byKey(const ValueKey('risk-confirm'))))!;
         expect(sheet.isCurrent, isTrue);
         expect(bridge.ownedAbort!.isAborted, isFalse);
@@ -1913,7 +1913,7 @@ void main() {
           await tester.pumpAndSettle();
           await settleMixed(tester, bridge.closed.future);
           expect(find.byType(CompanionTasksPage), findsNothing);
-          expect(room.container.read(composeInboxProvider).single.text, contains('Allow for this conversation'));
+          expect(room.container.read(composeInboxProvider).single.text, contains('What does “Allow for chat” let through'));
           expect(bridge.results, isEmpty);
         } else if (outcome == 'another-route') {
           // A different route pushed while the exact risk Future is pending
@@ -2084,7 +2084,7 @@ void main() {
         final old = tester.widget<ApprovalCard>(find.byType(ApprovalCard));
         expect(old.request.sessionId, _notesAgent);
         expect(old.request.eventId, 'gateway-E1');
-        expect(find.text('Let the computer continue'), findsNothing);
+        expect(find.text('Let the computer keep going'), findsNothing);
         expect(target.callId, 'call-E1');
         expect(room.memory.store.hostTask(id)!['source_session_id'], 'full:$hostKey');
         expect(room.memory.store.hostTask(id)!['host_session_id'], _session);
@@ -2225,11 +2225,11 @@ void main() {
         expect(currentCard.request.eventId, 'gateway-E2');
         expect(currentCard.request.callId, 'call-E2');
         if (allowAll) {
-          await tester.ensureVisible(find.widgetWithText(TextButton, 'Allow for this conversation'));
-          await tester.tap(find.widgetWithText(TextButton, 'Allow for this conversation'));
+          await tester.ensureVisible(find.widgetWithText(TextButton, 'Allow for chat'));
+          await tester.tap(find.widgetWithText(TextButton, 'Allow for chat'));
           await flush(tester);
           await tester.pumpAndSettle();
-          expect(find.text('Allow for this conversation?'), findsOneWidget);
+          expect(find.text('Allow everything in this chat?'), findsOneWidget);
           await tester.tap(find.widgetWithText(FilledButton, 'Allow all'));
         } else {
           await tester.ensureVisible(
@@ -2352,7 +2352,7 @@ void main() {
     await room.open(tester, light: true);
     try {
       await room.send('Check it for me.');
-      const first = '[expression:happy]Let me take a look.';
+      const first = '[emotion:happy]Let me take a look.';
       room.words(first);
       room.toolCall(1, 'call-positive', 'recall', {'query': 'music'});
       await flush(tester);
@@ -2372,7 +2372,7 @@ void main() {
         first,
         second,
       ]);
-      expect(room.speech(tester), '我看一下。\n查好了。');
+      expect(room.speech(tester), 'Let me take a look.\nChecked.');
       expect(room.emotionNames, ['happy']);
       expect(room.actionNames, ['nod']);
     } finally {
@@ -2384,8 +2384,8 @@ void main() {
   // that failed before any words keeps its source; the explicit resend of the
   // same line is answered by the replacement, its markers played once.
   for (final replacement in [
-    (name: 'emotion and words', after: '[expression:worried]Revised sentence.', words: 'Revised sentence.', emotion: 'worried'),
-    (name: 'marker only change', after: '[expression:happy]Okay.', words: 'Okay.', emotion: 'happy'),
+    (name: 'emotion and words', after: '[emotion:worried]Revised sentence.', words: 'Revised sentence.', emotion: 'worried'),
+    (name: 'marker only change', after: '[emotion:happy]Okay.', words: 'Okay.', emotion: 'happy'),
   ]) {
     testWidgets('an explicit resend after a wordless failure replaces it: ${replacement.name}', (tester) async {
       final room = _Room(temporary);
@@ -2393,7 +2393,7 @@ void main() {
       try {
         await room.send('Say a sentence.');
         await room.drop();
-        expect(room.speech(tester), 'This message did not send. Do you want to say it again?');
+        expect(room.speech(tester), "That didn't get through. Say it again?");
         expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Say a sentence.');
         await tester.tap(find.byKey(const ValueKey('send')));
         await room.chatRequest(2);
@@ -2455,7 +2455,7 @@ void main() {
       await room.end(stop: 'tool_use');
       await room.chatRequest(2);
       expect(room.speech(tester), 'Ahead.');
-      room.words('[expression:sad]This is a long second half that did not succeed.');
+      room.words('[emotion:sad]This is a long second half that did not succeed.');
       await flush(tester);
       await room.drop();
       expect(room.running, isFalse);
@@ -2494,7 +2494,7 @@ void main() {
     await room.open(tester, light: true);
     try {
       await room.send('Say a sentence.');
-      room.words('[expression:wor');
+      room.words('[emotion:wor');
       await flush(tester);
       expect(room.emotionNames, isEmpty);
       room.words('ried]Okay.');
@@ -2534,7 +2534,7 @@ void main() {
     await room.open(tester, light: true);
     try {
       await room.send('Say a sentence.');
-      const text = 'Text[expression:';
+      const text = 'Text[emotion:';
       room.words(text);
       await flush(tester);
       expect(room.speech(tester), 'Text');
@@ -2560,7 +2560,7 @@ void main() {
     try {
       await room.send('Say a sentence.');
       const oldText = 'This is a long sentence from the first attempt to stream, and it is not finished yet.';
-      room.words('[表情:开心]$oldText');
+      room.words('[emotion:happy]$oldText');
       await flush(tester);
       expect(room.speech(tester), oldText);
       expect(room.emotionNames, ['happy']);
@@ -2569,7 +2569,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('send')));
       await room.chatRequest(2);
-      room.words('[expression:worried]Okay.');
+      room.words('[emotion:worried]Okay.');
       await room.end();
       expect(room.memory.store.messages().where((row) => row['role'] == 'user'), hasLength(1));
       expect(room.speech(tester), 'Okay.');

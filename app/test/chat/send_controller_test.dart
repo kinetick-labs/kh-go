@@ -243,7 +243,7 @@ void main() {
       client.promptError = const DshRemoteException('session/agent-busy', 'busy', {'reason': 'x'});
       expect(await chat().send('Hello', attachments: [image]), isFalse);
       expect(client.prompts, hasLength(1));
-      expect(state().error, 'Send failed: AI is busy, try again later');
+      expect(state().error, 'Couldn’t send: AI is busy. Try again later.');
       expect(state().pending, isEmpty);
     });
   });
@@ -314,7 +314,7 @@ void main() {
       expect(await chat().send('read this', attachments: [file]), isFalse);
       expect(client.prompts, isEmpty);
       expect(state().pending, isEmpty);
-      expect(state().error, contains('Host rejected the upload'));
+      expect(state().error, 'Couldn’t upload attachment: The host refused the upload. Check the file size or try again later.');
     });
   });
 
@@ -340,7 +340,7 @@ void main() {
       await waitForChat((next) => next.running);
 
       await chat().send('Maybe later', mode: SendMode.queue);
-      expect(client.calls, ['prompt:queue:talk later']);
+      expect(client.calls, ['prompt:queue:Maybe later']);
 
       // Only a prompt that arrives after the stopped turn has ended starts the
       // next one: while it winds down, an interjection it hands back drops the
@@ -352,7 +352,7 @@ void main() {
       expect(state().stopping, isTrue);
       client.events.add(const SessionStatusEvent('s1', false));
       expect(await sending, isTrue);
-      expect(client.calls, ['upload:notes.md', 'cancel', 'prompt:queue:pause']);
+      expect(client.calls, ['upload:notes.md', 'cancel', 'prompt:queue:Stop']);
       expect(state().error, isNull);
     });
 
@@ -361,12 +361,12 @@ void main() {
       await settle();
       client.cancelError = const DshCarrierLostException('gone');
       expect(await chat().send('Stop', mode: SendMode.interrupt), isTrue);
-      expect(client.calls, ['cancel', 'prompt:steer:pause']);
+      expect(client.calls, ['cancel', 'prompt:steer:Stop']);
       final pending = state().pending.single;
       expect(pending.requestId, client.prompts.single.requestId);
       expect(pending.mode, SendMode.steer);
       expect(state().stopping, isFalse);
-      expect(state().error, 'Failed to stop this round; sent as an interjection');
+      expect(state().error, 'Couldn’t stop this turn. Sent as a steer.');
     });
 
     test('interrupt: stopped but not sent goes back to the caller', () async {
@@ -377,9 +377,9 @@ void main() {
       await settle();
       client.events.add(const SessionStatusEvent('s1', false));
       expect(await sending, isFalse);
-      expect(client.calls, ['cancel', 'prompt:queue:pause']);
+      expect(client.calls, ['cancel', 'prompt:queue:Stop']);
       expect(state().pending, isEmpty);
-      expect(state().error, 'Send failed: AI is busy, try again later');
+      expect(state().error, 'Couldn’t send: AI is busy. Try again later.');
     });
   });
 
@@ -437,10 +437,10 @@ void main() {
       const ApprovalRequest(eventId: 'a', sessionId: 's1', toolName: 'bash'),
       ApprovalDecision.allowOnce,
     );
-    expect(state().error, 'Failed to submit approval');
+    expect(state().error, 'Couldn’t submit approval');
     const question = UserQuestionRequest(eventId: 'q', sessionId: 's1', questions: []);
     expect(await chat().answer(question, const []), isFalse);
-    expect(state().error, 'Failed to submit answer');
+    expect(state().error, 'Couldn’t submit answer');
   });
 
   group('stopping', () {
@@ -464,7 +464,7 @@ void main() {
       client.cancelError = StateError('raw');
       await chat().cancel();
       expect(state().stopping, isFalse);
-      expect(state().error, 'Could not stop, try again');
+      expect(state().error, 'Couldn’t stop. Try again.');
     });
 
     testWidgets('a turn still going after ten seconds gets the key back', (tester) async {
@@ -509,7 +509,7 @@ void main() {
     expect(client.uploads, isEmpty);
     expect(client.prompts, hasLength(1));
     expect(state().pending, isEmpty);
-    expect(state().error, 'The model has not declared image recognition. Switch models, or set its input to "Text and images"  before sending');
+    expect(state().error, 'Model doesn’t declare vision. Switch models or set its Input to “Text + image” to send.');
   });
 
   test('P179 iOS same-named replacement image is a new request', () async {
@@ -1504,12 +1504,12 @@ void main() {
             await tester.pump(const Duration(milliseconds: 120));
             await waitingReady;
             expect(returnedBeforePublication, isFalse, reason: 'waiting must observe the public inbox, not a delay.');
-            expect(bubble('Interjection 1').inboxId, 'i-interjection one');
+            expect(bubble('Interjection 1').inboxId, 'i-Interjection 1');
             final sending = sendNowAfterStop(bubble('Interjection 1'));
             await tester.pump();
             await tester.pump(const Duration(milliseconds: 32));
             expect(await sending, isEmpty);
-            expect(client.calls, ['remove:i-interjection-one', 'cancel', 'remove:i-queued', 'prompt:steer:interjection one', 'prompt:queue:queued']);
+            expect(client.calls, ['remove:i-Interjection 1', 'cancel', 'remove:i-Queued', 'prompt:steer:Interjection 1', 'prompt:queue:Queued']);
           } finally {
             container.dispose();
           }
@@ -1533,7 +1533,7 @@ void main() {
       final sending = chat().sendNow(bubble('In Chinese'));
       await waitForChat((next) => next.stopping);
       await container.pump();
-      expect(client.calls, ['remove:i-use-Chinese', 'cancel']);
+      expect(client.calls, ['remove:i-In Chinese', 'cancel']);
 
       log('turn/end', {
         'turn': 1,
@@ -1544,10 +1544,10 @@ void main() {
       });
       log('turn/start', {'turn': 2});
       await container.pump();
-      expect(client.calls, ['remove:i-use-Chinese', 'cancel'], reason: 'The Host is still busy after the earlier turn ends.');
+      expect(client.calls, ['remove:i-In Chinese', 'cancel'], reason: 'The Host is still busy after the earlier turn ends.');
       client.events.add(const SessionStatusEvent('s1', false));
       expect(await sending, isEmpty);
-      expect(client.calls, ['remove:i-use-Chinese', 'cancel', 'prompt:steer:use Chinese']);
+      expect(client.calls, ['remove:i-In Chinese', 'cancel', 'prompt:steer:In Chinese']);
       // Back in under a new request id: the Host would only acknowledge the old one.
       expect(client.prompts.last.requestId, isNot(ids.single));
       expect(state().stopping, isFalse);
@@ -1584,12 +1584,12 @@ void main() {
 
     test('Send now: already read by the agent, nothing is stopped', () async {
       await waiting(['In Chinese']);
-      client.gone.add('i-in Chinese');
+      client.gone.add('i-In Chinese');
       expect(await chat().sendNow(bubble('In Chinese')), isEmpty);
-      expect(client.calls, ['remove:i-use-Chinese']);
+      expect(client.calls, ['remove:i-In Chinese']);
       expect(state().stopping, isFalse);
       expect(state().error, isNull);
-      expect(state().pending.single.inboxId, 'i-in Chinese');
+      expect(state().pending.single.inboxId, 'i-In Chinese');
     });
 
     test('Send now: files go up again, images inline', () async {
@@ -1602,7 +1602,7 @@ void main() {
       client.calls.clear();
       expect(await sendNowAfterStop(bubble('Look at this')), isEmpty);
       // Taking it out retired the receipt of the first upload.
-      expect(client.calls, ['remove:i1', 'cancel', 'upload:notes.md', 'prompt:steer:look at this']);
+      expect(client.calls, ['remove:i1', 'cancel', 'upload:notes.md', 'prompt:steer:Look at this']);
       expect(client.prompts.last.receipts, ['receipt-notes.md']);
       expect(client.prompts.last.images, 1);
       // Back in under a new request id: the Host would only acknowledge the old one.
@@ -1612,30 +1612,30 @@ void main() {
     test('Send now: the queue behind it goes back after it', () async {
       await waiting(['Interject'], ['First queued', 'Later queued']);
       expect(await sendNowAfterStop(bubble('First queued')), isEmpty);
-      expect(client.calls, ['remove:i-queued-first', 'cancel', 'remove:i-queued-later', 'prompt:queue:queued first', 'prompt:queue:queued later']);
+      expect(client.calls, ['remove:i-First queued', 'cancel', 'remove:i-Later queued', 'prompt:queue:First queued', 'prompt:queue:Later queued']);
     });
 
     test('Send Now on an interjection: the whole queue goes after it', () async {
       await waiting(['Interjection 1', 'Interjection 2'], ['Queued']);
       expect(await sendNowAfterStop(bubble('Interjection 1')), isEmpty);
-      expect(client.calls, ['remove:i-interjection-one', 'cancel', 'remove:i-queued', 'prompt:steer:interjection one', 'prompt:queue:queued']);
-    });
+      expect(client.calls, ['remove:i-Interjection 1', 'cancel', 'remove:i-Queued', 'prompt:steer:Interjection 1', 'prompt:queue:Queued']);
+          });
 
     test('Send Now: a failed stop keeps a retry card even if the removal event is late', () async {
       final ids = await waiting(['In Chinese'], ['Later queued']);
       client.cancelError = StateError('raw');
       expect(await chat().sendNow(bubble('In Chinese')), isEmpty);
-      expect(client.calls, ['remove:i-use-Chinese', 'cancel']);
+      expect(client.calls, ['remove:i-In Chinese', 'cancel']);
       expect(state().stopping, isFalse);
-      expect(state().error, 'Could not stop, try again');
+      expect(state().error, 'Couldn’t stop. Try again.');
       splice('next-turn', start: 1, inserted: [msg('new', 'Another item', 'new-request')]);
       await waitForChat((next) => next.pending.any((p) => p.inboxId == 'new'));
       splice('next-step', removed: 1, canceled: true);
-      await waitForChat((next) => next.pending.every((p) => p.inboxId != 'i-in Chinese'));
+      await waitForChat((next) => next.pending.every((p) => p.inboxId != 'i-In Chinese'));
       final failed = bubble('In Chinese');
       expect(failed.failed, isTrue);
       expect(failed.requestId, ids.first);
-      expect(bubble('Later queued').inboxId, 'i-back row');
+      expect(bubble('Later queued').inboxId, 'i-Later queued');
     });
 
     test('Send now: replacing the same Host follow during stop retains the removed message', () async {
@@ -1646,7 +1646,7 @@ void main() {
       splice('next-step', removed: 1, canceled: true);
       client.events.add(SessionSyncEvent(SessionFollowEpoch()));
       expect(await sending, isEmpty);
-      expect(client.calls, ['remove:i-use-Chinese', 'cancel']);
+      expect(client.calls, ['remove:i-In Chinese', 'cancel']);
       expect(state().controlReady, isFalse);
       expect(bubble('In Chinese').failed, isTrue);
       expect(bubble('In Chinese').requestId, ids.single);
@@ -1662,7 +1662,7 @@ void main() {
       await waitForChat((next) => !next.controlReady && next.pending.isEmpty);
       client.cancelResult!.complete();
       expect(await sending, isEmpty);
-      expect(client.calls, ['remove:i-use-Chinese', 'cancel']);
+      expect(client.calls, ['remove:i-In Chinese', 'cancel']);
       expect(bubble('In Chinese').failed, isTrue);
       expect(bubble('In Chinese').requestId, ids.single);
     });
@@ -1683,9 +1683,9 @@ void main() {
 
         await tester.pump(const Duration(seconds: 10));
         expect(await sending, isEmpty);
-        expect(client.calls, ['remove:i-use-Chinese', 'cancel']);
+        expect(client.calls, ['remove:i-In Chinese', 'cancel']);
         expect(state().stopping, isFalse);
-        expect(state().error, 'Could not stop, try again');
+        expect(state().error, 'Couldn’t stop. Try again.');
         expect(bubble('In Chinese').failed, isTrue);
         expect(bubble('In Chinese').requestId, ids.single);
       } finally {
@@ -1703,7 +1703,7 @@ void main() {
       expect([for (final p in lost) p.text], ['In Chinese']);
       await settle();
       expect(state().pending, isEmpty);
-      expect(state().error, 'Send failed: AI is busy, try again later');
+      expect(state().error, 'Couldn’t send: AI is busy. Try again later.');
     });
 
     test('Send now: an unknown outcome keeps the request id for a retry', () async {
@@ -1745,7 +1745,7 @@ void main() {
       await publish();
       client.promptResult!.complete('other');
       await sending;
-      expect(client.calls, ['remove:i1', 'cancel', 'prompt:queue:sent on computer']);
+      expect(client.calls, ['remove:i1', 'cancel', 'prompt:queue:Sent from computer']);
       // Back in under a new request id: the Host would only acknowledge the old one.
       expect(client.prompts.last.requestId, isNot('other'));
       // testWidgets checks pending timers before the outer tearDown runs.
@@ -1757,13 +1757,13 @@ void main() {
       await settle();
       expect(state().running, isFalse);
       expect(await chat().sendNow(bubble('Stuck')), isEmpty);
-      expect(client.calls, ['remove:i1', 'prompt:queue:stuck']);
+      expect(client.calls, ['remove:i1', 'prompt:queue:Stuck']);
     });
 
     test('stop: the last waiting prompt goes out and back, order kept', () async {
       final ids = await waiting(['Interjection 1', 'Interjection 2'], ['Queue 1', 'Queue 2']);
       expect(await chat().cancel(), isEmpty);
-      expect(client.calls, ['cancel', 'remove:i-queue-two', 'prompt:queue:queue two']);
+      expect(client.calls, ['cancel', 'remove:i-Queue 2', 'prompt:queue:Queue 2']);
       // Back in under a new request id: the Host would only acknowledge the old one.
       expect(client.prompts.last.requestId, isNot(ids.last));
     });
@@ -1771,7 +1771,7 @@ void main() {
     test('stop: interjections only, the last one goes back as one', () async {
       await waiting(['Interjection 1', 'Interjection 2']);
       await chat().cancel();
-      expect(client.calls, ['cancel', 'remove:i-interjection-two', 'prompt:steer:interjection two']);
+      expect(client.calls, ['cancel', 'remove:i-Interjection 2', 'prompt:steer:Interjection 2']);
     });
 
     test('stop: an empty inbox, or a failed stop, just stops', () async {
@@ -1786,7 +1786,7 @@ void main() {
       client.cancelError = StateError('raw');
       await chat().cancel();
       expect(client.calls, ['cancel']);
-      expect(state().error, 'Could not stop, try again');
+      expect(state().error, 'Couldn’t stop. Try again.');
     });
 
     test('stop: a last prompt that cannot go again stays put', () async {

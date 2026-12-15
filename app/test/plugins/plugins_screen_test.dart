@@ -63,7 +63,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Import from local'), visible ? findsOneWidget : findsNothing);
+      expect(find.text('Import from local file'), visible ? findsOneWidget : findsNothing);
     }
   });
 
@@ -79,7 +79,7 @@ void main() {
     final container = ProviderScope.containerOf(tester.element(find.byType(PluginsScreen)));
     await container.read(pluginInstallsProvider.notifier).install(request);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Allow the build script and retry'));
+    await tester.tap(find.text('Allow scripts and retry'));
     await tester.pumpAndSettle();
 
     tester.view.physicalSize = const Size(1440, 720); // 720 × 360 logical, still at 2×.
@@ -126,7 +126,7 @@ void main() {
       expect(job.failure?.canApproveBuilds, isTrue);
       await tester.pumpAndSettle();
 
-      final retry = find.text('Allow the build script and retry');
+      final retry = find.text('Allow scripts and retry');
       expect(retry, findsOneWidget);
       if (scenario == 'confirm') {
         carrier.handlers['pluginManager/listBundles'] = (_) => throw const DshRemoteException('OFFLINE', 'offline');
@@ -208,7 +208,7 @@ void main() {
         find.descendant(of: find.widgetWithText(BundleTile, 'dsh-approval-gate'), matching: find.byType(Switch)),
       );
       await tester.pumpAndSettle();
-      expect(find.text(remote ? 'Disabled; takes effect after restarting KH Go on the computer' : 'Disabled; takes effect after restarting the engine'), findsOneWidget);
+      expect(find.text(remote ? 'Disabled. Restart KH Go on Computer to apply.' : 'Disabled. Restart the engine to apply.'), findsOneWidget);
       expect(find.byType(SnackBarAction), remote ? findsNothing : findsOneWidget);
       if (!remote) expect(find.text('Restart now'), findsOneWidget);
     });
@@ -221,11 +221,11 @@ void main() {
     expect(tester.getRect(find.text('Installed').last).left, closeTo(24, 0.01));
     await tester.tap(find.text('Plugin market'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Community catalog'));
+    await tester.tap(find.text('Community'));
     await tester.pumpAndSettle();
     expect(tester.getRect(find.byType(PluginAvatar).first).left, closeTo(installed.left, 0.01));
     expect(tester.getRect(find.textContaining('plugins · from KH Go Market Pro')).left, closeTo(24, 0.01));
-    final switchText = find.textContaining('web plugins');
+    final switchText = find.textContaining('Web plugin');
     expect(tester.getRect(switchText).right, closeTo(tester.getSize(find.byType(MaterialApp)).width - 24, 0.01));
   });
 
@@ -233,13 +233,13 @@ void main() {
     testWidgets('lists third-party and official bundles, hides infrastructure, shows problems', (tester) async {
       await pumpScreen(tester);
       expect(find.text('Plugins'), findsWidgets);
-      expect(find.text('Install to: This device'), findsOneWidget);
+      expect(find.text('Install to: This phone'), findsOneWidget);
       expect(find.text('dsh-approval-gate'), findsOneWidget);
       expect(find.text('0.3.0 · Dangerous command confirmation'), findsOneWidget);
       expect(find.text('Session search'), findsOneWidget);
       expect(find.text('Official'), findsOneWidget);
       expect(find.text('@deepseek-ai/dsh-base'), findsNothing);
-      expect(find.text('Not a KH Go plugin; cannot load'), findsOneWidget);
+      expect(find.text('Not a KH Go plugin, can’t load'), findsOneWidget);
     });
 
     testWidgets('switch calls setBundleEnabled', (tester) async {
@@ -273,11 +273,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(OutlinedButton, 'Uninstall'));
       await tester.pumpAndSettle();
-      expect(find.text('Uninstall ’dsh-approval-gate’?'), findsOneWidget);
+      expect(find.text('Uninstall “dsh-approval-gate”?'), findsOneWidget);
       expect(carrier.argsOf('pluginManager/removeBundle'), isEmpty);
       await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
       await tester.pumpAndSettle();
-      expect(find.text('Uninstalled ’dsh-approval-gate’'), findsOneWidget);
+      expect(find.text('Uninstalled “dsh-approval-gate”'), findsOneWidget);
       expect(find.widgetWithText(SnackBarAction, 'Undo'), findsOneWidget);
       expect(find.widgetWithText(BundleTile, 'dsh-approval-gate'), findsNothing);
       expect(carrier.argsOf('pluginManager/removeBundle'), isEmpty);
@@ -290,15 +290,15 @@ void main() {
 
     testWidgets('not connected', (tester) async {
       await pumpScreen(tester, connected: false);
-      expect(find.text('Could not connect to the engine'), findsOneWidget);
+      expect(find.text('Can’t reach the engine'), findsOneWidget);
     });
 
     testWidgets('list failure shows a retry', (tester) async {
       carrier.handlers['pluginManager/listBundles'] = (_) =>
           throw const DshRemoteException('gateway/method-not-found', 'nope');
       await pumpScreen(tester);
-      expect(find.text('Could not read the plugin list'), findsOneWidget);
-      expect(find.text('The current engine does not support plugin management'), findsOneWidget);
+      expect(find.text('Couldn’t read the plugin list'), findsOneWidget);
+      expect(find.text('This engine doesn’t support plugin management'), findsOneWidget);
       carrier.handlers['pluginManager/listBundles'] = (_) => sampleBundles;
       await tester.tap(find.widgetWithText(OutlinedButton, 'Retry'));
       await tester.pumpAndSettle();
@@ -312,7 +312,7 @@ void main() {
       HostConnection? host,
     }) async {
       await pumpScreen(tester, tab: PluginsTab.market, host: host);
-      await tester.tap(find.text('Community catalog'));
+      await tester.tap(find.text('Community'));
       await tester.pumpAndSettle();
     }
 
@@ -341,7 +341,7 @@ void main() {
 
       await tester.tap(find.widgetWithText(ChoiceChip, 'All categories'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Showing 1 web plugin'));
+      await tester.tap(find.text('Show 1 Web plugin'));
       await tester.pumpAndSettle();
       expect(card('Pink Skin'), findsOneWidget);
     });
@@ -351,11 +351,11 @@ void main() {
       carrier.handlers['pluginManager/installBundle'] = (_) => finish.future;
       await openCommunity(tester);
       await openSheet(tester, 'novel-writer');
-      expect(find.textContaining('Plugins run with KH Go permissions'), findsOneWidget);
-      expect(find.textContaining('Provided by a third party; not officially reviewed by KH Go.'), findsOneWidget);
+      expect(find.textContaining('Runs with KH Go’s permissions'), findsOneWidget);
+      expect(find.textContaining('Third-party plugin — not reviewed by KH Go.'), findsOneWidget);
       expect(carrier.argsOf('pluginManager/installBundle'), isEmpty, reason: 'opening the sheet installs nothing');
 
-      await tapSheetAction(tester, 'Install on this device');
+      await tapSheetAction(tester, 'Install on Local');
       expect(find.text('Installing…'), findsOneWidget);
       expect(find.text('Downloading and installing'), findsOneWidget);
       final args = carrier.argsOf('pluginManager/installBundle').single;
@@ -368,7 +368,7 @@ void main() {
       finish.complete(installResult());
       await tester.pumpAndSettle();
       expect(find.widgetWithText(OutlinedButton, 'Manage'), findsWidgets);
-      expect(find.text('Installed ’novel-writer’'), findsOneWidget);
+      expect(find.text('Installed “novel-writer”'), findsOneWidget);
 
       await tester.tapAt(const Offset(200, 40));
       await tester.pumpAndSettle();
@@ -380,11 +380,11 @@ void main() {
           installResult(application: 'failed', kind: 'pnpm-missing');
       await openCommunity(tester);
       await openSheet(tester, 'novel-writer');
-      await tapSheetAction(tester, 'Install on this device');
+      await tapSheetAction(tester, 'Install on Local');
       await tester.pumpAndSettle();
-      expect(find.text('This phone is missing pnpm'), findsOneWidget);
-      expect(find.text('’novel-writer’ is missing pnpm'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Install on this device'), findsOneWidget);
+      expect(find.text('pnpm is missing on this phone'), findsOneWidget);
+      expect(find.text('“novel-writer” pnpm missing'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Install on Local'), findsOneWidget);
     });
 
     testWidgets('blocked build scripts: explicit approval, then retry with approvedBuilds', (tester) async {
@@ -396,31 +396,31 @@ void main() {
       };
       await openCommunity(tester);
       await openSheet(tester, 'novel-writer');
-      await tapSheetAction(tester, 'Install on this device');
+      await tapSheetAction(tester, 'Install on Local');
       await tester.pumpAndSettle();
-      expect(find.text('Build script must run'), findsOneWidget);
+      expect(find.text('Build scripts required'), findsOneWidget);
       expect(carrier.argsOf('pluginManager/installBundle'), hasLength(1));
 
-      await tester.ensureVisible(find.text('Allow the build script and retry'));
+      await tester.ensureVisible(find.text('Allow scripts and retry'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Allow the build script and retry'));
+      await tester.tap(find.text('Allow scripts and retry'));
       await tester.pumpAndSettle();
-      expect(find.text('Allow the build script?'), findsOneWidget);
+      expect(find.text('Allow build scripts?'), findsOneWidget);
       expect(find.text('• esbuild'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('pluginManager/installBundle'), hasLength(1), reason: 'nothing without consent');
 
-      await tester.ensureVisible(find.text('Allow the build script and retry'));
+      await tester.ensureVisible(find.text('Allow scripts and retry'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Allow the build script and retry'));
+      await tester.tap(find.text('Allow scripts and retry'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Allow and retry'));
       await tester.pumpAndSettle();
       final calls = carrier.argsOf('pluginManager/installBundle');
       expect(calls, hasLength(2));
       expect((calls.last['options']! as Map)['approvedBuilds'], ['esbuild']);
-      expect(find.text('Engine restart required'), findsNothing, reason: 'a first install that applied needs no restart');
+      expect(find.text('Engine restart needed'), findsNothing, reason: 'a first install that applied needs no restart');
     });
 
     testWidgets('an update blocked on build scripts, approved and retried, still asks for a restart', (tester) async {
@@ -443,18 +443,18 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Update').last);
       await tester.pumpAndSettle();
-      expect(find.text('Build script must run'), findsOneWidget);
+      expect(find.text('Build scripts required'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Allow the build script and retry'));
+      await tester.ensureVisible(find.text('Allow scripts and retry'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Allow the build script and retry'));
+      await tester.tap(find.text('Allow scripts and retry'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Allow and retry'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('pluginManager/removeBundle'), hasLength(1), reason: 'the retry only installs');
       expect(carrier.argsOf('pluginManager/installBundle'), hasLength(2));
-      expect(find.text('Engine restart required'), findsOneWidget);
-      expect(find.text('After the engine restarts, ’Approval Gate’ takes effect, and replies in progress will be interrupted.'), findsOneWidget);
+      expect(find.text('Engine restart needed'), findsOneWidget);
+      expect(find.text('Restart the engine to apply “Approval Gate”. Any active reply will stop.'), findsOneWidget);
     });
 
     testWidgets('restart-required on the phone offers Restart engine', (tester) async {
@@ -462,13 +462,13 @@ void main() {
           installResult(application: 'restart-required', restartReason: 'no-hmr');
       await openCommunity(tester);
       await openSheet(tester, 'novel-writer');
-      await tapSheetAction(tester, 'Install on this device');
+      await tapSheetAction(tester, 'Install on Local');
       await tester.pumpAndSettle();
-      expect(find.text('Engine restart required'), findsOneWidget);
+      expect(find.text('Engine restart needed'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Restart engine'), findsOneWidget);
       await tester.tap(find.text('Later'));
       await tester.pumpAndSettle();
-      expect(find.text('Engine restart required'), findsNothing);
+      expect(find.text('Engine restart needed'), findsNothing);
     });
 
     for (final remote in [false, true]) {
@@ -489,8 +489,8 @@ void main() {
         await openSheet(tester, 'Approval Gate');
         await tapSheetAction(tester, 'Update to 0.4.0');
         await tester.pumpAndSettle();
-        expect(find.text('Update ’Approval Gate’?'), findsOneWidget);
-        expect(find.textContaining('It will uninstall 0.3.0 first, then install 0.4.0'), findsOneWidget);
+        expect(find.text('Update “Approval Gate”?'), findsOneWidget);
+        expect(find.textContaining('Uninstalls 0.3.0 before installing 0.4.0'), findsOneWidget);
         // The dialog's button (the row's Update capsule sits under it).
         await tester.tap(find.widgetWithText(FilledButton, 'Update').last);
         await tester.pumpAndSettle();
@@ -501,16 +501,16 @@ void main() {
         expect(order, ['pluginManager/removeBundle', 'pluginManager/installBundle']);
         // The Host answered `applied`, but the running engine keeps the old
         // code until it restarts: the restart offer appears, nothing restarts.
-        expect(find.text('Installed ’Approval Gate’'), findsNothing);
+        expect(find.text('Installed “Approval Gate”'), findsNothing);
         if (remote) {
-          expect(find.text('Installed ’Approval Gate’; takes effect after restarting KH Go on the computer'), findsOneWidget);
-          expect(find.text('Engine restart required'), findsNothing);
+          expect(find.text('Installed “Approval Gate”. Restart KH Go on Computer to apply.'), findsOneWidget);
+          expect(find.text('Engine restart needed'), findsNothing);
         } else {
-          expect(find.text('Engine restart required'), findsOneWidget);
-          expect(find.text('After the engine restarts, ’Approval Gate’ takes effect, and replies in progress will be interrupted.'), findsOneWidget);
+          expect(find.text('Engine restart needed'), findsOneWidget);
+          expect(find.text('Restart the engine to apply “Approval Gate”. Any active reply will stop.'), findsOneWidget);
           await tester.tap(find.text('Later'));
           await tester.pumpAndSettle();
-          expect(find.text('Engine restart required'), findsNothing);
+          expect(find.text('Engine restart needed'), findsNothing);
         }
       });
     }
@@ -524,7 +524,7 @@ void main() {
         tester,
         host: fakeHost(relayClient, kind: HostKind.relay, label: 'Home Mac · Remote'),
       );
-      expect(find.text('Home Mac · Remote · via relay, only on/off is available; install on that computer'), findsOneWidget);
+      expect(find.text('Home Mac · Remote · Relay only supports turning plugins on or off. Install on that computer.'), findsOneWidget);
       await openSheet(tester, 'novel-writer');
       await tester.tap(find.text('Get install command'));
       await tester.pumpAndSettle();
@@ -553,11 +553,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Community catalog'));
+      await tester.tap(find.text('Community'));
       await tester.pumpAndSettle();
-      expect(find.text('Plugin catalog did not open'), findsOneWidget);
+      expect(find.text('Couldn’t open the plugin directory'), findsOneWidget);
       expect(find.text('Cannot reach the plugin catalog; check your network'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, 'Switch data source'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Switch source'), findsOneWidget);
       fail = false;
       await tester.tap(find.widgetWithText(OutlinedButton, 'Retry'));
       await tester.pumpAndSettle();

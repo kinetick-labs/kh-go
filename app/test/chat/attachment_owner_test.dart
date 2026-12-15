@@ -379,7 +379,7 @@ void main() {
     });
   }
 
-  for (final source in ['File', 'Gallery', 'Take photo']) {
+  for (final source in ['File', 'Photos', 'Take photo']) {
     testWidgets('the current $source selection still reaches the current draft', (tester) async {
       final rig = _Rig();
       await rig.pump(tester);

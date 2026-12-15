@@ -266,9 +266,9 @@ void main() {
 
   test('a change is placed in the words the card pages use; elsewhere it stays a pointer', () {
     expect(tavernDraftPlace(l10n, '/data/first_mes'), isNotEmpty);
-    expect(tavernDraftPlace(l10n, '/data/alternate_greetings/0'), 'Opening 2');
-    expect(tavernDraftPlace(l10n, '/data/character_book/entries/2/content'), 'World book › Entry 3 › Content');
-    expect(tavernDraftPlace(l10n, '/entries/0/keys'), 'Entry 1 › Keywords');
+    expect(tavernDraftPlace(l10n, '/data/alternate_greetings/0'), 'Greeting 2');
+    expect(tavernDraftPlace(l10n, '/data/character_book/entries/2/content'), 'Lorebook › Entry 3 › Text');
+    expect(tavernDraftPlace(l10n, '/entries/0/keys'), 'Entry 1 › Keys');
     expect(tavernDraftPlace(l10n, '/data/extensions/x~1y'), '/data/extensions/x~1y');
   });
 
@@ -297,7 +297,7 @@ void main() {
   ) async {
     final tavern = _Drafts();
     await _open(tester, tavern);
-    expect(find.descendant(of: _change('c1'), matching: find.text('Opening')), findsOneWidget);
+    expect(find.descendant(of: _change('c1'), matching: find.text('Greeting')), findsOneWidget);
     expect(find.descendant(of: _change('c1'), matching: find.text('You are here again.')), findsOneWidget);
 
     // c3's keys go with c2's content: unticking c2 unticks c3 too.
@@ -305,13 +305,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(_box(tester, 'c2').value, isFalse);
     expect(_box(tester, 'c3').value, isFalse);
-    expect(find.text('Apply 1 change'), findsOneWidget);
+    expect(find.text('Apply 1'), findsOneWidget);
 
     await tester.tap(find.byKey(ValueKey('tavern-draft-apply-${_card.physicalResourceId}')));
     await tester.pumpAndSettle();
     expect(tavern.applied.single.ids, ['c1']);
     expect(tavern.applied.single.expected, _authority);
-    expect(find.text('已应用到「林晚」'), findsOneWidget);
+    expect(find.text('Applied to Lin Wan'), findsOneWidget);
     expect(find.descendant(of: _change('c1'), matching: find.text('Applied')), findsOneWidget);
 
     await tester.tap(find.byKey(ValueKey('tavern-draft-catch-up-${_card.physicalResourceId}')));
@@ -326,7 +326,7 @@ void main() {
     await tester.tap(find.byKey(ValueKey('tavern-draft-apply-${_card.physicalResourceId}')));
     await tester.pumpAndSettle();
     expect(tavern.applied.single.ids, ['c1', 'c2', 'c3']);
-    expect(find.textContaining('It was changed again after drafting'), findsOneWidget);
+    expect(find.textContaining('changed since this draft started'), findsOneWidget);
 
     await tester.tap(find.byKey(ValueKey('tavern-draft-catch-up-${_card.physicalResourceId}')));
     await tester.pumpAndSettle();
@@ -431,7 +431,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('You’re here again.'), findsOneWidget);
-    expect(find.textContaining('Input 120 (cache 0) · output 8'), findsOneWidget);
+    expect(find.textContaining('In 120 (cached 0) · out 8'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-draft-trial-play')), findsOneWidget);
   });
 }

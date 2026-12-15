@@ -81,7 +81,7 @@ void main() {
     expect(_brightness(tester), Brightness.dark);
     expect(_selected(tester, 'Dark'), isTrue);
 
-    await tester.tap(_mode('Follow system'));
+    await tester.tap(_mode('System'));
     await tester.pumpAndSettle();
     expect(container.read(settingsProvider).themeMode, ThemeMode.system);
     expect(_brightness(tester), Brightness.light);
@@ -94,7 +94,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(container.read(settingsProvider).themeMode, ThemeMode.system);
-    expect(find.descendant(of: find.byType(AppearanceEntryTile), matching: find.text('Misty Blue · Dark')), findsOneWidget);
+    expect(find.descendant(of: find.byType(AppearanceEntryTile), matching: find.text('Mist · Dark')), findsOneWidget);
   });
 
   testWidgets('mode selection follows the file, including its removal', (tester) async {
@@ -106,11 +106,11 @@ void main() {
 
     expect(_brightness(tester), Brightness.dark);
     expect(_selected(tester, 'Dark'), isTrue);
-    expect(_selected(tester, 'Follow system'), isFalse);
+    expect(_selected(tester, 'System'), isFalse);
 
     source.push(const UiConfigAbsent());
     await tester.pumpAndSettle();
-    expect(_selected(tester, 'Follow system'), isTrue);
+    expect(_selected(tester, 'System'), isTrue);
     expect(find.byKey(const ValueKey('from-ui-json-theme.mode')), findsNothing);
     await tester.tap(_mode('Dark'));
     await tester.pumpAndSettle();
@@ -180,7 +180,7 @@ void main() {
     container.read(activeHostProvider.notifier).select(HostRef.local);
     await tester.pumpAndSettle();
     expect(_brightness(tester), Brightness.light);
-    expect(_selected(tester, 'Follow system'), isTrue);
+    expect(_selected(tester, 'System'), isTrue);
     expect(find.byKey(const ValueKey('from-ui-json-theme.mode')), findsNothing);
   });
 }

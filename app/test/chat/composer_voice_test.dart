@@ -211,16 +211,16 @@ void main() {
     await rig.pump(tester);
     expect(_mic, findsOneWidget);
     expect(find.bySemanticsLabel('Voice input'), findsOneWidget);
-    rig.input.value = const TextEditingValue(text: 'See you today', selection: TextSelection.collapsed(offset: 2));
+    rig.input.value = const TextEditingValue(text: 'See you Sunday', selection: TextSelection.collapsed(offset: 8));
     await _settle(tester);
     expect(_mic, findsOneWidget);
     expect(find.byIcon(AppIcons.send), findsOneWidget);
     await tester.tap(_mic);
     await _settle(tester);
-    rig.bridge.emit(const VoiceFinal('Afternoon'));
+    rig.bridge.emit(const VoiceFinal('this afternoon'));
     await _settle(tester);
-    expect(rig.input.text, 'See you this afternoon');
-    expect(rig.input.selection, const TextSelection.collapsed(offset: 4));
+    expect(rig.input.text, 'See you this afternoon Sunday');
+    expect(rig.input.selection, const TextSelection.collapsed(offset: 22));
     expect(rig.sent, 0);
     await tester.tap(find.byIcon(AppIcons.send));
     expect(rig.sent, 1);
@@ -228,12 +228,12 @@ void main() {
 
   testWidgets('cancel in the expanding composer restores the draft and selection', (tester) async {
     final rig = _Rig();
-    const draft = TextEditingValue(text: 'One two three', selection: TextSelection.collapsed(offset: 1));
+    const draft = TextEditingValue(text: 'One two three', selection: TextSelection.collapsed(offset: 4));
     rig.input.value = draft;
     await rig.pump(tester, withFooter: true);
     await tester.tap(_mic);
     await _settle(tester);
-    rig.bridge.emit(const VoicePartial('Plus'));
+    rig.bridge.emit(const VoicePartial('plus'));
     await tester.pump();
     expect(rig.input.text, 'One plus two three');
     await tester.tap(_cancel);
@@ -317,7 +317,7 @@ void main() {
     rig.bridge.emit(const VoicePartial('Take a look for me'));
     await tester.pump();
     expect(rig.input.text, 'Take a look for me');
-    expect(rig.input.provisional, const TextRange(start: 0, end: 4));
+    expect(rig.input.provisional, const TextRange(start: 0, end: 18));
 
     rig.bridge.emit(const VoicePartial('Take a look at the logs for me'));
     rig.bridge.emit(const VoiceFinal('Take a look at the logs for me'));
@@ -370,7 +370,7 @@ void main() {
     await _settle(tester);
     rig.bridge.emit(const VoiceError(7));
     await _settle(tester);
-    expect(find.text('Didn’t catch that, say it again'), findsOneWidget);
+    expect(find.text('Didn’t catch that. Try again.'), findsOneWidget);
     expect(rig.input.text, '');
     expect(rig.voice.phase, VoicePhase.idle);
   });
@@ -380,7 +380,7 @@ void main() {
     await rig.pump(tester);
     await tester.tap(_mic);
     await _settle(tester);
-    expect(find.text('Microphone permission is required for voice input'), findsOneWidget);
+    expect(find.text('Voice input needs microphone access'), findsOneWidget);
     expect(rig.bridge.calls, ['permission']);
     expect(rig.voice.phase, VoicePhase.idle);
 
@@ -389,8 +389,8 @@ void main() {
     await _settle(tester);
     await tester.tap(_mic);
     await _settle(tester);
-    expect(find.text('Microphone permission is off'), findsOneWidget);
-    await tester.tap(find.text('Go to settings'));
+    expect(find.text('Microphone access is off'), findsOneWidget);
+    await tester.tap(find.text('Open settings'));
     await tester.pump();
     expect(rig.bridge.calls.last, 'settings');
   });
@@ -460,7 +460,7 @@ void main() {
     await tester.tap(_stop);
     await _settle(tester);
     expect(carrier.argsOf('speech/transcribe'), isEmpty);
-    expect(find.text('Didn’t catch that, say it again'), findsOneWidget);
+    expect(find.text('Didn’t catch that. Try again.'), findsOneWidget);
   });
 
   testWidgets('Latin words get a space at the seam, CJK does not', (tester) async {
@@ -478,7 +478,7 @@ void main() {
     await voice.start();
     bridge.emit(const VoiceFinal('Tests'));
     await tester.pump();
-    expect(input.text, 'Run the tests');
+    expect(input.text, 'Run Tests it');
   });
 
   for (final brightness in Brightness.values) {

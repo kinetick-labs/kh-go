@@ -188,7 +188,7 @@ void main() {
   test('legacy factories still have no preview opt-in or registered image', () async {
     expect(workshopSampleEntry().metadata.previewSource, isNull);
     expect(workshopSampleEntry().preview, isNull);
-    final browse = await browseLoaded();
+    final browse = await browseCachedRefreshing();
     for (final item in browse.visibleItems) {
       expect(item.entry.metadata.previewSource, isNull);
       expect(item.entry.preview, isNull);

@@ -15,7 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../shell/golden_harness.dart';
 import '../support/english_preview.dart';
 
-const _both = '### Chinese\n\n- Plugins can show up directly in the native UI\n\n### English\n\n- Plugins can show up natively';
+const _both = '### 中文\n\n- Plugins can show up directly in the native UI\n\n### English\n\n- Plugins can show up natively';
 
 ReleaseInfo _release({String notes = _both, Map<String, String>? byLocale}) => parseUpdateManifest({
   'schema': 1,
@@ -62,9 +62,9 @@ void main() {
 
     test('without a split: the language\'s section of the changelog\'s form', () {
       final release = _release();
-      expect(releaseNotesFor(release, 'zh'), '- Plugins can be displayed directly in the native UI');
+      expect(releaseNotesFor(release, 'zh'), '- Plugins can show up directly in the native UI');
       expect(releaseNotesFor(release, 'en'), '- Plugins can show up natively');
-      expect(releaseNotesFor(_release(notes: '### Chinese\n\n- Only Chinese'), 'en'), '- Chinese only');
+      expect(releaseNotesFor(_release(notes: '### 中文\n\n- Only Chinese'), 'en'), '- Only Chinese');
     });
 
     test('notes without language sections stay as they are', () {
@@ -101,9 +101,9 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('Chinese app: only the Chinese notes', (tester) async {
-      await pump(tester, _release(byLocale: {'zh': '- Beta channel', 'en': '- Beta channel'}));
-      expect(find.textContaining('Beta channel'), findsOneWidget);
+    testWidgets('the sheet: only the current locale\'s notes, never the other language', (tester) async {
+      await pump(tester, _release(byLocale: {'zh': '- Chinese notes', 'en': '- Beta channel'}));
+      expect(find.textContaining('Chinese notes'), findsOneWidget);
       expect(find.textContaining('Beta channel'), findsNothing);
       expect(find.textContaining('English'), findsNothing);
     });
@@ -111,7 +111,7 @@ void main() {
     testWidgets('English app: only the English notes, also from the changelog\'s sections', (tester) async {
       await pump(tester, _release(), english: true);
       expect(find.textContaining('Plugins can show up natively'), findsOneWidget);
-      expect(find.textContaining('Plugin can display directly'), findsNothing);
+      expect(find.textContaining('Plugins can show up directly'), findsNothing);
       expect(find.textContaining('Chinese'), findsNothing);
     });
   });

@@ -59,7 +59,7 @@ Future<void> _openProbe(
   );
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 600));
-  await tester.tap(find.text('Island Probe').first);
+  await tester.tap(find.text('Island probe').first);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 600));
 }

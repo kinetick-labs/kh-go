@@ -72,13 +72,13 @@ const _page = TavernImportReportPage(kind: TavernImportKind.character, assetId: 
 void main() {
   testWidgets('a report says how much runs, what it holds, and what is kept but not run', (tester) async {
     await _open(tester, _Reported(filed: _report()), _page);
-    expect(find.text('Partially usable'), findsOneWidget);
-    expect(find.textContaining('Web page in a single message'), findsOneWidget);
+    expect(find.text('Partly works'), findsOneWidget);
+    expect(find.textContaining('Suggested display: a web view in the message'), findsOneWidget);
     expect(find.text('World book entry'), findsOneWidget);
     expect(find.text('37'), findsOneWidget);
     expect(find.text('Tavern assistant script'), findsOneWidget);
     expect(find.text('Script'), findsNothing); // a count of none is left out
-    expect(find.textContaining('Assistant script execution environment is not provided'), findsOneWidget);
+    expect(find.textContaining('assistant-script execution environment'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-report-stale')), findsNothing);
   });
 
@@ -86,10 +86,10 @@ void main() {
     final tavern = _Reported();
     await _open(tester, tavern, _page);
     expect(find.byKey(const ValueKey('tavern-report-none')), findsOneWidget);
-    await tester.tap(find.text('Check it'));
+    await tester.tap(find.text('Check now'));
     await tester.pumpAndSettle();
     expect(tavern.checks, 1);
-    expect(find.text('Partially usable'), findsOneWidget);
+    expect(find.text('Partly works'), findsOneWidget);
   });
 
   testWidgets('a report from before an edit says so and checks again', (tester) async {
@@ -104,14 +104,14 @@ void main() {
   testWidgets('the character page shows the verdict and opens the report', (tester) async {
     await _open(tester, _Reported(filed: _report()), const TavernCharacterPage(characterId: 'sample-innkeeper'));
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Config')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Setup')),
     );
     await tester.pumpAndSettle();
     final tile = find.byKey(const ValueKey('tavern-character-report'));
     await tester.scrollUntilVisible(tile, 300, scrollable: find.byType(Scrollable).first);
     await Scrollable.ensureVisible(tester.element(tile), alignment: 0.5);
     await tester.pumpAndSettle();
-    expect(find.descendant(of: tile, matching: find.text('Partially usable')), findsOneWidget);
+    expect(find.descendant(of: tile, matching: find.text('Partly works')), findsOneWidget);
     await tester.tap(tile);
     await tester.pumpAndSettle();
     expect(find.byType(TavernImportReportPage), findsOneWidget);

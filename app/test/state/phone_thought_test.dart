@@ -18,7 +18,7 @@ void main() {
         _user('Send ’See you tomorrow’ to Zhang San', 1),
         _say('Okay, I will use WeChat.', id: 'a1'),
         _tool('phone_open'),
-        _say('找到了和张三的对话。\n\n现在输入**明天见**，\n然后点发送。', id: 'a2'),
+        _say('Found the chat with Zhang San.\n\nNow enter **’See you tomorrow’**,\nthen tap Send.', id: 'a2'),
         _tool('phone_tap'),
       ];
       expect(phoneThoughtOf(items), 'Now enter ’See you tomorrow’, then tap Send.');

@@ -94,7 +94,7 @@ void main() {
     await _send(tester, '/sys The rain stopped.');
     await _send(tester, '/send I fold up the umbrella.');
     final path = (await tester.runAsync(() => tavern.path(chat)))!;
-    expect(path.map((m) => (m.role, m.text)).skip(1), [(TavernRole.narrator, 'The rain stopped.'), (TavernRole.user, 'I put my umbrella away.')]);
+    expect(path.map((m) => (m.role, m.text)).skip(1), [(TavernRole.narrator, 'The rain stopped.'), (TavernRole.user, 'I fold up the umbrella.')]);
   });
 
   testWidgets('/regen and /continue act on the latest reply; an unknown one is a line', (tester) async {

@@ -104,26 +104,26 @@ Finder _row(String title) => find.ancestor(of: find.text(title), matching: find.
 void main() {
   testWidgets('saving shows each step, then where it went', (tester) async {
     final exporter = await _pump(tester);
-    expect(find.text('Save to Downloads/KH-Go'), findsOneWidget);
+    expect(find.text('Save in Downloads/KH-Go'), findsOneWidget);
 
     await tester.tap(find.text('Save to Downloads'));
     await tester.pump();
-    expect(find.text('Collecting...'), findsOneWidget);
+    expect(find.text('Collecting…'), findsOneWidget);
     expect(find.descendant(of: _row('Save to Downloads'), matching: find.byType(CircularProgressIndicator)), findsOneWidget);
     // The other way out waits.
-    expect(tester.widget<ListPageRow>(_row('Share diagnostic bundle')).onTap, isNull);
+    expect(tester.widget<ListPageRow>(_row('Share diagnostics bundle')).onTap, isNull);
 
     exporter.packed.complete();
     await tester.pump();
-    expect(find.text('Packaging...'), findsOneWidget);
+    expect(find.text('Packing…'), findsOneWidget);
 
     exporter.done.complete();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Saved to Downloads/KH-Go/dsh-go-diagnostics-20261024-153012.zip'), findsOneWidget);
-    expect(find.text('Save to Downloads/KH-Go'), findsOneWidget);
+    expect(find.text('Save in Downloads/KH-Go'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(tester.widget<ListPageRow>(_row('Share diagnostic bundle')).onTap, isNotNull);
+    expect(tester.widget<ListPageRow>(_row('Share diagnostics bundle')).onTap, isNotNull);
   });
 
   testWidgets('a refused save says why in words', (tester) async {
@@ -134,26 +134,26 @@ void main() {
     exporter.done.complete();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('No storage permission; cannot save to "Downloads"'), findsOneWidget);
-    expect(find.text('Save to Downloads/KH-Go'), findsOneWidget);
+    expect(find.text('No storage permission to save to Downloads'), findsOneWidget);
+    expect(find.text('Save in Downloads/KH-Go'), findsOneWidget);
   });
 
   group('HarmonyOS, where the system asks where', () {
     const picked = 'file://docs/storage/Users/currentUser/Download/d.zip';
 
     test('the words, by OS and by what came back', () {
-      expect(diagnosticsStepText(DiagnosticsStep.saving, harmony: true), 'Saving...');
-      expect(diagnosticsStepText(DiagnosticsStep.saving, harmony: false), 'Saving to "Downloads"...');
-      expect(diagnosticsStepText(DiagnosticsStep.packing, harmony: true), 'Packaging...');
+      expect(diagnosticsStepText(DiagnosticsStep.saving, harmony: true), 'Saving…');
+      expect(diagnosticsStepText(DiagnosticsStep.saving, harmony: false), 'Saving to Downloads…');
+      expect(diagnosticsStepText(DiagnosticsStep.packing, harmony: true), 'Packing…');
       expect(diagnosticsSavedText(picked), 'Saved');
       expect(diagnosticsSavedText('Download/KH-Go/d.zip'), 'Saved to Downloads/KH-Go/d.zip');
     });
 
     testWidgets('asks where, and says Saved instead of the URI', (tester) async {
       final exporter = await _pump(tester, savedAt: picked, os: 'ohos');
-      expect(find.text('Choose save location'), findsOneWidget);
+      expect(find.text('Choose where to save'), findsOneWidget);
       expect(find.text('Save to Downloads'), findsNothing);
-      expect(find.text('Save to Downloads/KH-Go'), findsNothing);
+      expect(find.text('Save in Downloads/KH-Go'), findsNothing);
       await tester.tap(find.text('Save to file'));
       await tester.pump();
       exporter.packed.complete();
@@ -178,7 +178,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(SnackBar), findsNothing);
       expect(find.text('Saved'), findsNothing);
-      expect(find.text('Choose save location'), findsOneWidget);
+      expect(find.text('Choose where to save'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
     });
 
@@ -197,7 +197,7 @@ void main() {
       exporter.done.complete();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('Export diagnostic bundle'), findsOneWidget);
+      expect(find.text('Export diagnostics bundle'), findsOneWidget);
       expect(find.byType(SnackBar), findsNothing);
     });
 
@@ -213,7 +213,7 @@ void main() {
       exporter.done.complete();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Failed to export diagnostic package'), findsOneWidget);
+      expect(find.text('Couldn’t export diagnostics bundle'), findsOneWidget);
     });
   });
 
@@ -222,7 +222,7 @@ void main() {
     await tester.tap(find.text('Open export'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Export diagnostic bundle'), findsOneWidget);
+    expect(find.text('Export diagnostics bundle'), findsOneWidget);
     final sheetRow = find.text('Save to Downloads').last;
     await tester.tap(sheetRow);
     await tester.pump();
@@ -230,7 +230,7 @@ void main() {
     exporter.done.complete();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Export diagnostic bundle'), findsNothing);
+    expect(find.text('Export diagnostics bundle'), findsNothing);
     expect(find.text('Saved to Downloads/KH-Go/dsh-go-diagnostics-20261024-153012.zip'), findsOneWidget);
   });
 
@@ -239,14 +239,14 @@ void main() {
     await tester.tap(find.text('Open export'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    await tester.tap(find.text('Share diagnostic bundle').last);
+    await tester.tap(find.text('Share diagnostics bundle').last);
     await tester.pump();
     exporter.packed.complete();
     exporter.done.complete();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(exporter.shares, 1);
-    expect(find.text('Export diagnostic bundle'), findsNothing);
+    expect(find.text('Export diagnostics bundle'), findsNothing);
   });
 
   testWidgets('sheet geometry: the card on the 20 gutter, the note on its content column', (tester) async {
@@ -293,7 +293,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.widgetWithText(TextButton, 'View logs'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, 'Export diagnostic bundle'));
+    await tester.tap(find.widgetWithText(TextButton, 'Export diagnostics bundle'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.byType(DiagnosticsExportCard), findsOneWidget);

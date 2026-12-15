@@ -34,7 +34,6 @@ void main() {
     expect(linkedPaths(markdown, cwd: '/work'), [
       '/work/report.pdf ',
       '/work/report.pdf',
-      '/work/report.pdf',
       '/work/REPORT.pdf',
       'C:/work/report.pdf',
     ]);

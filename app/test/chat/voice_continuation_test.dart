@@ -110,7 +110,7 @@ void main() {
     expect(messages, isNot(contains('Speech recognition error')));
     expect(voiceErrorText(777), contains('777'));
     expect(voiceErrorText(13), contains('Download'));
-    expect(voiceErrorText(9), contains('Permission'));
+    expect(voiceErrorText(9), contains('microphone access'));
   });
 
   for (final code in [1, 2, 3, 4, 8, 10, 12, 13, 14, 15, 777]) {
@@ -206,8 +206,8 @@ void main() {
     await _flush(tester);
     expect(rig.voice.phase, VoicePhase.idle);
     expect(rig.input.text, 'keep');
-    expect(rig.messages.last, contains('System recognition'));
-    expect(rig.messages.last, contains('Speech model'));
+    expect(rig.messages.last, contains('phone’s service'));
+    expect(rig.messages.last, contains('voice model'));
     expect(rig.bridge.calls.where((s) => s.startsWith('recorder:')), isEmpty);
   });
 
@@ -229,7 +229,7 @@ void main() {
     await _flush(tester);
     expect(rig.voice.phase, VoicePhase.idle);
     expect(rig.bridge.calls.where((s) => s.startsWith('recorder:')), hasLength(1));
-    expect(rig.messages.last, 'Could not open the microphone');
+    expect(rig.messages.last, 'Couldn’t open microphone');
   });
 
   testWidgets('user cancellation ignores the recognizer error emitted afterwards', (tester) async {
@@ -244,11 +244,11 @@ void main() {
     expect(rig.wire.calls, isEmpty);
     expect(rig.messages, isEmpty);
 
-    rig.input.value = const TextEditingValue(text: 'Old draft', selection: TextSelection.collapsed(offset: 3));
+    rig.input.value = const TextEditingValue(text: 'Old draft', selection: TextSelection.collapsed(offset: 9));
     await rig.voice.start();
     rig.bridge.emit(const VoicePartial('Old recognition'));
     await _flush(tester);
-    expect(rig.input.text, 'Old draft old recognition');
+    expect(rig.input.text, 'Old draft Old recognition');
     const edited = TextEditingValue(
       text: 'I will switch to keyboard input.',
       selection: TextSelection(baseOffset: 1, extentOffset: 3),
@@ -442,7 +442,7 @@ void main() {
     await rig.voice.start();
     expect(rig.voice.phase, VoicePhase.idle);
     expect(rig.bridge.calls, ['permission']);
-    expect(rig.messages.last, contains('Voice settings'));
+    expect(rig.messages.last, contains('speech settings'));
   });
 
   testWidgets('recording stop exception has an audio message and sends no waveform', (tester) async {
@@ -451,7 +451,7 @@ void main() {
     rig.bridge.stopError = PlatformException(code: 'audio', details: {'code': 100});
     await rig.voice.stop();
     expect(rig.voice.phase, VoicePhase.idle);
-    expect(rig.messages.last, 'Could not open the microphone');
+    expect(rig.messages.last, 'Couldn’t open microphone');
     expect(rig.wire.calls.where((e) => e == 'speech/transcribe'), isEmpty);
   });
 
@@ -468,7 +468,7 @@ void main() {
       await _flush(tester);
       expect(rig.input.value, before);
       expect(rig.voice.phase, VoicePhase.idle);
-      expect(rig.messages.last, 'Did not catch that, please say it again');
+      expect(rig.messages.last, 'Didn’t catch that. Try again.');
     });
   }
 }

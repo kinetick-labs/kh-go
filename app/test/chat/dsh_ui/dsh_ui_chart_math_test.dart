@@ -56,7 +56,7 @@ void main() {
         '  {"type":"metric","label":"Monthly average","value":"¥4,180"},\n'
         '  {"type":"metric","label":"Highest"',
       );
-      expect(shape.title, '"Expenses" for the last 6 months');
+      expect(shape.title, 'Last 6 months"Expenses"');
       expect(shape.parts, [const DshUiGhostPart(DshUiGhost.metrics, 2)]);
     });
 

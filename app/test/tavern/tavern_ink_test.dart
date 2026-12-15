@@ -40,7 +40,7 @@ Map<String, Color?> _drawn(WidgetTester tester) {
   return out;
 }
 
-const _line = '*She smiled.* "Come in." The rain is still falling.';
+const _line = '*She smiled* "Come in." The rain is still falling.';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -58,7 +58,7 @@ void main() {
     await _pump(tester, const TavernReading(child: MarkdownBody(text: _line, selectable: false)));
     final ink = TavernInk.of(TavernPalette.ember, Brightness.light);
     final drawn = _drawn(tester);
-    expect(drawn[' "Come in." '], ink.dialogue);
+    expect(drawn['"Come in."'], ink.dialogue);
     expect(drawn['She smiled'], ink.action);
     expect(drawn['The rain is still falling.'], isNot(ink.dialogue));
     expect(drawn['The rain is still falling.'], isNot(ink.action));
@@ -101,9 +101,9 @@ void main() {
       final ink = TavernInk.of(palette, Brightness.light);
       final drawn = _drawn(tester);
       expect(drawn['"Good morning"'], ink.dialogue);
-      expect(drawn['Smile'], ink.action);
-      expect(drawn[' "Still talking" '], ink.dialogue);
-      expect(drawn['Wave'], ink.action);
+      expect(drawn['smile'], ink.action);
+      expect(drawn['"Still talking"'], ink.dialogue);
+      expect(drawn['wave'], ink.action);
       expect(find.byType(StreamingCursor), findsOneWidget);
       expect(tester.state(find.byKey(finished)), same(finishedState));
       expect(tester.state(find.byKey(live)), same(liveState));
@@ -121,7 +121,7 @@ void main() {
     await _pump(tester, const TavernReading(child: MarkdownBody(text: _line, selectable: false)));
     final ink = TavernInk.of(TavernPalette.ember, Brightness.light);
     final drawn = _drawn(tester);
-    expect(drawn[' "Come in." '], isNot(ink.dialogue));
+    expect(drawn['"Come in."'], isNot(ink.dialogue));
   });
 
   testWidgets('quotes in an HTML attribute are left alone', (tester) async {
@@ -137,14 +137,14 @@ void main() {
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
           home: const Scaffold(
-            body: TavernReading(child: MarkdownBody(text: ' "Come in,"  she said', streaming: true, selectable: false)),
+            body: TavernReading(child: MarkdownBody(text: '"Come in,"  she said', streaming: true, selectable: false)),
           ),
         ),
       ),
     );
     await tester.pump();
     expect(find.byType(StreamingCursor), findsOneWidget);
-    expect(_drawn(tester)[' "Come in" '], TavernInk.of(TavernPalette.ember, Brightness.light).dialogue);
+    expect(_drawn(tester)['"Come in,"'], TavernInk.of(TavernPalette.ember, Brightness.light).dialogue);
   });
 
   testWidgets('a quote still open at the end is said already, and the cursor stays after it', (tester) async {
@@ -153,7 +153,7 @@ void main() {
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
           home: const Scaffold(
-            body: TavernReading(child: MarkdownBody(text: 'She said:  "Come in', streaming: true, selectable: false)),
+            body: TavernReading(child: MarkdownBody(text: 'She said:  “Come in', streaming: true, selectable: false)),
           ),
         ),
       ),
@@ -161,10 +161,10 @@ void main() {
     await tester.pump();
     expect(find.byType(StreamingCursor), findsOneWidget);
     final drawn = _drawn(tester);
-    expect(drawn[' "Come in'], TavernInk.of(TavernPalette.ember, Brightness.light).dialogue);
+    expect(drawn['“Come in'], TavernInk.of(TavernPalette.ember, Brightness.light).dialogue);
     expect(drawn.keys.any((t) => t.contains('')), isFalse); // no cursor drawn as a character
     // Only at the very end: a quote left open on a line before is not.
-    expect(tavernInkPattern.pattern.allMatches('"Not closed\nNext line').map((m) => m[0]), isEmpty);
+    expect(tavernInkPattern.pattern.allMatches('“Not closed\nNext line').map((m) => m[0]), isEmpty);
   });
 
   testWidgets('the chat’s own character is named in the accent; anyone else in a colour of their own', (tester) async {
@@ -200,7 +200,7 @@ void main() {
     );
     await tester.ensureVisible(find.byKey(const ValueKey('tavern-palette')));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-palette')), matching: find.text('Cold')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-palette')), matching: find.text('Cool')));
     await tester.pumpAndSettle();
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(TavernSettingsController.paletteKey), 'ocean');

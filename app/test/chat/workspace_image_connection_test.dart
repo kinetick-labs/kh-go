@@ -175,7 +175,7 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.byType(Image), findsNothing);
-      expect(find.textContaining('Retry'), findsNothing);
+      expect(find.textContaining('Tap to retry'), findsNothing);
       expect(scene.reader.calls, [('s1', _path)]);
       final replacement = MemoryImage((await tester.runAsync(() => drawPicture(7, 3)))!);
       scene.reader.replies.single.complete(RasterImage(replacement));
@@ -203,8 +203,8 @@ void main() {
     scene.reader.replies.single.completeError(const ArtifactError('missing'));
     await tester.pump();
     await tester.pump();
-    expect(find.textContaining('Retry'), findsOneWidget);
-    await tester.tap(find.textContaining('Retry'));
+    expect(find.textContaining('Tap to retry'), findsOneWidget);
+    await tester.tap(find.textContaining('Tap to retry'));
     await tester.pump();
     expect(scene.reader.calls, [('s1', _path), ('s1', _path)]);
     final replacement = MemoryImage(tinyPng);

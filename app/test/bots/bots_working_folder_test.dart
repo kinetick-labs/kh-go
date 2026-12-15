@@ -148,7 +148,7 @@ void main() {
       expect(tester.widget<FilledButton>(save).onPressed, isNull);
       pending.completeError(DshRemoteException('bot/refused', 'Directory no longer exists'));
       await frames(tester);
-      expect(find.textContaining('Host rejected this directory'), findsOneWidget);
+      expect(find.textContaining('The host refused this folder'), findsOneWidget);
       expect(tester.widget<RadioGroup<String>>(find.byType(RadioGroup<String>)).groupValue, project);
       expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
       expect(h.fake.endpoints.where((e) => e == endpoint), hasLength(1));

@@ -63,7 +63,11 @@ void main() {
           return outcome == 'success';
         });
         await _openEntry(tester, settings: settings);
-        await tester.tap(find.text('Top up'));
+        await tester.tap(
+          settings
+              ? find.descendant(of: find.byType(BalanceCard), matching: find.text('Top up'))
+              : find.text('Top up'),
+        );
         await tester.pumpAndSettle();
 
         expect(calls, hasLength(1));
@@ -72,10 +76,10 @@ void main() {
         expect((calls.single.arguments as Map)['useWebView'], isFalse);
         expect((calls.single.arguments as Map)['headers'], isEmpty);
         if (outcome == 'success') {
-          expect(find.text('Could not open the browser'), findsNothing);
+          expect(find.text('Couldn’t open the browser'), findsNothing);
         } else {
           // A notice behind the modal balance sheet does not reach the user.
-          expect(find.text('Could not open the browser').hitTestable(), findsOneWidget);
+          expect(find.text('Couldn’t open the browser').hitTestable(), findsOneWidget);
           await tester.tap(find.text('Close'));
           await tester.pumpAndSettle();
         }
@@ -90,7 +94,7 @@ void main() {
       final pending = Completer<bool>();
       final calls = _launchResult(tester, () => pending.future);
       await _openEntry(tester, settings: true);
-      await tester.tap(find.text('Top up'));
+      await tester.tap(find.descendant(of: find.byType(BalanceCard), matching: find.text('Top up')));
       await tester.pump();
       expect(calls, hasLength(1));
 
@@ -104,7 +108,7 @@ void main() {
       }
       await tester.pumpAndSettle();
 
-      expect(find.text('Could not open the browser'), findsNothing);
+      expect(find.text('Couldn’t open the browser'), findsNothing);
       expect(find.byType(BalanceSettingsLine), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

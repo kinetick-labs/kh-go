@@ -57,14 +57,14 @@ void main() {
     expect(find.text('Loading image'), findsOneWidget);
     first.completeError(const ArtifactError('offline'));
     await tester.pump();
-    expect(find.text('Reload'), findsOneWidget);
-    await tester.tap(find.text('Reload'));
+    expect(find.text('Reload image'), findsOneWidget);
+    await tester.tap(find.text('Reload image'));
     await pumpFrames(tester);
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
     await pumpFrames(tester);
     expect(reader.calls, hasLength(2));
     expect(generated, 0);
-    expect(find.text('Reload'), findsNothing);
+    expect(find.text('Reload image'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -89,10 +89,10 @@ void main() {
     old.completeError(const ArtifactError('missing'));
     await tester.pump();
     expect(find.text('Loading image'), findsOneWidget);
-    expect(find.text('File no longer exists'), findsNothing);
+    expect(find.text('File is gone'), findsNothing);
     next.completeError(const ArtifactError('offline'));
     await tester.pump();
-    expect(find.text('Reload'), findsOneWidget);
+    expect(find.text('Reload image'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -109,13 +109,13 @@ void main() {
       ),
     );
     await pumpFrames(tester);
-    expect(find.text('Reload'), findsOneWidget);
-    await tester.tap(find.text('Reload'));
+    expect(find.text('Reload image'), findsOneWidget);
+    await tester.tap(find.text('Reload image'));
     await pumpFrames(tester);
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
     await pumpFrames(tester);
     expect(reader.calls, hasLength(2));
-    expect(find.text('Reload'), findsNothing);
+    expect(find.text('Reload image'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -135,7 +135,7 @@ void main() {
     final container = ProviderScope.containerOf(tester.element(find.byType(MediaViewerPage)));
     container.updateOverrides([workspaceImageReaderProvider.overrideWithValue(CachedImageReader(other))]);
     await tester.pump();
-    await tester.tap(find.text('Reload'));
+    await tester.tap(find.text('Reload image'));
     await pumpFrames(tester);
     expect(original.calls, hasLength(2));
     expect(other.calls, isEmpty);

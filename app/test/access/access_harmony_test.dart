@@ -144,7 +144,7 @@ void main() {
 
     testWidgets('on HarmonyOS the dialog answers at once; Retry goes to settings', (tester) async {
       final phone = await pump(tester, 'ohos');
-      expect(_primaryLabel(tester), 'Go turn it on');
+      expect(_primaryLabel(tester), 'Turn on');
       await tester.tap(find.byKey(_primary));
       await _frames(tester);
       expect(phone.opened, ['notifications']);
@@ -451,7 +451,7 @@ void main() {
     });
 
     test('not by what only Android has', () {
-      for (final q in ['Accessibility', 'Pop-up windows in the background', 'Restricted settings', 'overlay', 'restricted settings']) {
+      for (final q in ['Accessibility', 'background pop-ups', 'Restricted settings', 'overlay', 'restricted settings']) {
         expect(ids(q, android: false), isNot(contains('page:systemAccess')), reason: q);
         expect(ids(q, android: true), contains('page:systemAccess'), reason: q);
       }

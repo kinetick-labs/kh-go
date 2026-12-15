@@ -131,7 +131,7 @@ void main() {
     );
     await tester.pump();
     final state = container.read(chatProvider('S'));
-    expect(state.error, 'Conversation sync interrupted: the current engine is incompatible with this conversation format; please export a diagnostics package to troubleshoot');
+    expect(state.error, 'Chat sync interrupted: This engine can’t read this chat’s log format. Export diagnostics to check.');
     expect(state.streamLost, isTrue);
     expect(state.loading, isFalse);
     expect(_sessionErrors().last.message, contains('session/format-unsupported'));

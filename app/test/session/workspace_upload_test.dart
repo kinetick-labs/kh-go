@@ -60,7 +60,7 @@ Widget _app(_RemoteClient client, FakePicker picker) => testApp(
 void main() {
   testWidgets('hidden when the connection has no workspace upload', (tester) async {
     await tester.pumpWidget(_app(_RemoteClient(uploads: false), FakePicker()));
-    expect(find.text('Transfer files to computer'), findsNothing);
+    expect(find.text('Send files to the computer'), findsNothing);
   });
 
   testWidgets('picked files go to the conversation workspace one by one, original bytes', (tester) async {
@@ -68,18 +68,18 @@ void main() {
     final client = _RemoteClient()..release = Completer<void>();
     final picker = FakePicker()..files = [_file('a.txt', 3), _file('photo.heic', 5000)];
     await tester.pumpWidget(_app(client, picker));
-    expect(find.text('Transfer files to computer'), findsOneWidget);
+    expect(find.text('Send files to the computer'), findsOneWidget);
 
-    await tester.tap(find.text('Transfer files to computer'));
+    await tester.tap(find.text('Send files to the computer'));
     await tester.pump();
     expect(picker.calls, ['files'], reason: 'the file picker keeps originals; the gallery downscales');
-    expect(find.text('Transferring 1/2: a.txt'), findsOneWidget);
+    expect(find.text('Sending 1/2: a.txt'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
     client.release!.complete();
     await tester.pumpAndSettle();
     expect(client.sent, [('s1', 'a.txt', 3), ('s1', 'photo.heic', 5000)]);
-    expect(find.text('Uploaded to computer: a (1).txt, photo.heic'), findsOneWidget, reason: 'the Host-chosen names');
+    expect(find.text('Sent to the computer: a (1).txt、photo.heic'), findsOneWidget, reason: 'the Host-chosen names');
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -99,7 +99,7 @@ void main() {
         ],
       ),
     );
-    await tester.tap(find.text('Transfer files to computer'));
+    await tester.tap(find.text('Send files to the computer'));
     await tester.pump();
     final container = ProviderScope.containerOf(tester.element(find.byType(WorkspaceUploadRow)));
     container.read(_active.notifier).use(HostConnection(client: second, isLocal: false));
@@ -107,7 +107,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(first.sent.map((s) => s.$2), ['one.txt']);
     expect(second.sent, isEmpty);
-    expect(find.textContaining('Uploaded to computer'), findsNothing);
+    expect(find.textContaining('Sent to the computer'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -116,10 +116,10 @@ void main() {
     final client = _RemoteClient()..error = const DshRemoteException('UPLOAD_LIMIT', 'too large', {'remote': true});
     final picker = FakePicker()..files = [_file('big.zip', 10), _file('next.txt', 1)];
     await tester.pumpWidget(_app(client, picker));
-    await tester.tap(find.text('Transfer files to computer'));
+    await tester.tap(find.text('Send files to the computer'));
     await tester.pumpAndSettle();
     expect(client.sent.map((s) => s.$2), ['big.zip'], reason: 'nothing after a refusal');
-    expect(find.textContaining('Failed to transfer to computer'), findsOneWidget);
+    expect(find.textContaining('Couldn’t send to the computer'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

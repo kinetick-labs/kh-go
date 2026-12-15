@@ -196,7 +196,7 @@ void main() {
         budget: guarded ? const NoIslandBudget() : const OpenIslandBudget(),
       );
       await _reveal(tester, _customEntry());
-      expect(tester.widget<ListPageRow>(_customEntry()).meta, 'Web version');
+      expect(tester.widget<ListPageRow>(_customEntry()).meta, 'Web');
       await _tapCustom(tester);
       expect(find.byType(PluginSeatPage), findsNothing);
       expect(find.byType(FakeIsland), findsNothing);
@@ -240,7 +240,7 @@ void main() {
     await _reveal(tester, _settingsRows());
     expect(_settingsRows(), findsOneWidget);
     expect(tester.widget<PluginSeat>(find.byType(PluginSeat)).slot, Slots.bundleConfig);
-    expect(tester.widget<ListPageRow>(_settingsRows()).meta, 'Web version');
+    expect(tester.widget<ListPageRow>(_settingsRows()).meta, 'Web');
     expect(_customEntry(), findsNothing);
     await tester.tap(_settingsRows());
     expect(openedWeb.single.pluginItem, ['Mixed settings', 'Mixed settings', probe]);

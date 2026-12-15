@@ -106,6 +106,7 @@ void main() {
     final container = ProviderContainer(overrides: nativeOverrides(bridge));
     addTearDown(container.dispose);
     final stream = container.listen(nativeStreamProvider, (_, _) {});
+    await container.read(installedPluginsProvider.future);
     await container.read(nativeRawContributionsProvider.future);
     await _settle();
     expect(container.read(nativeLocaleProvider), 'en');

@@ -94,7 +94,7 @@ void main() {
 
     // There even without quick replies.
     expect(find.byKey(const ValueKey('tavern-dice')), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'I drew my sword and slashed');
+    await tester.enterText(find.byType(TextField), 'I draw my sword and slash at it');
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('tavern-dice')));
     await tester.pumpAndSettle();
@@ -129,6 +129,6 @@ void main() {
     final expected = const TavernDice().roll(math.Random(7));
     expect(tester.widget<RollingCount>(find.byKey(const ValueKey('tavern-dice-total'))).text, '${expected.total}');
     expect(find.text('Roll again'), findsOneWidget);
-    expect(find.text('Put into input box'), findsOneWidget);
+    expect(find.text('Put it in the box'), findsOneWidget);
   });
 }

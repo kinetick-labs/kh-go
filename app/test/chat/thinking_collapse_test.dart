@@ -23,9 +23,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/harness.dart';
 
 const _reasoning = 'First thought: first check whether the button is disabled during the request.\n\nSecond: then add a double-tap test.';
-const _preview = 'First thought: first confirm whether the button is disabled during the request.';
+const _preview = 'First thought: first check whether the button is disabled during the request.';
 
-const _english = 'The user wants double taps on the login button to send one request.';
+const _english = '用户希望在登录按钮上 double taps 时只发出一次请求。';
 const _translated = 'The user wants only one request to be sent when the login button is tapped repeatedly.';
 const _limits = CotTranslationLimits(
   maxTextChars: 4000,
@@ -215,12 +215,12 @@ void main() {
     expect(header.flagsCollection.isButton, isTrue);
     expect(header.flagsCollection.isExpanded, ui.Tristate.isTrue);
 
-    final bodySemantics = find.byWidgetPredicate((w) => w is Semantics && w.properties.hint == 'Collapse');
+    final bodySemantics = find.byWidgetPredicate((w) => w is Semantics && w.properties.hint == 'Show less');
     expect(bodySemantics, findsOneWidget);
     final data = tester.getSemantics(bodySemantics).getSemanticsData();
     expect(data.flagsCollection.isButton, isTrue);
     expect(data.hasAction(SemanticsAction.tap), isTrue);
-    expect(data.hint, 'Collapse');
+    expect(data.hint, 'Show less');
     handle.dispose();
   });
 

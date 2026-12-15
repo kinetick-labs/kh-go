@@ -506,7 +506,7 @@ void main() {
       }
       expect(tester.getTopLeft(rows[0]).dx, lessThan(tester.getTopLeft(rows[1]).dx));
       expect(tester.getTopLeft(rows[1]).dx, lessThan(tester.getTopLeft(rows[2]).dx));
-      expect(find.byTooltip('Plugin'), findsOneWidget);
+      expect(find.byTooltip('Plugins'), findsOneWidget);
       expect(find.byTooltip('Local engine'), findsOneWidget);
       expect(find.byTooltip('Settings'), findsOneWidget);
       for (final other in [

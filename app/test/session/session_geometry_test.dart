@@ -76,7 +76,7 @@ void main() {
     expect(back.width, 44);
     // The bar title (faded in once the hero scrolls away) is centred on the
     // screen: the back key's 44 is mirrored on the right.
-    final barTitle = find.text('Fix duplicate login submission').first;
+    final barTitle = find.text('Fix duplicate login submissions').first;
     expect(tester.getCenter(barTitle).dx, moreOrLessEquals(width / 2, epsilon: 0.5));
     // The tabs strip keeps 16 on both sides.
     final tabs = tester.getRect(find.byType(GlassSegments));

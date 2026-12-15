@@ -58,8 +58,8 @@ Finder _field(String key) =>
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('tags split on either comma and 、, without blanks or repeats', () {
-    expect(parseTavernTags('Suspense, example,,example,  rainy night '), ['Mystery', 'Example', 'Rainy Night']);
+  test('tags split on comma, without blanks or repeats', () {
+    expect(parseTavernTags('Suspense, example,,example,  Mystery '), ['Suspense', 'example', 'Mystery']);
     expect(parseTavernTags('  '), isEmpty);
   });
 
@@ -74,14 +74,14 @@ void main() {
     expect(find.text('Greeting 2'), findsOneWidget);
 
     await tester.enterText(_field('name'), 'Lin Wanwan');
-    await tester.enterText(_field('tags'), 'Sample, suspense, rainy night');
+    await tester.enterText(_field('tags'), 'Sample, Mystery, Romance');
     await tester.tap(find.byKey(const ValueKey('tavern-edit-save')));
     await tester.pumpAndSettle();
 
     expect(tavern.patches, [
       {
         'name': 'Lin Wanwan',
-        'tags': ['Example', 'Mystery', 'Rainy Night'],
+        'tags': ['Sample', 'Mystery', 'Romance'],
       },
     ]);
     expect(find.byType(TavernCharacterEditPage), findsNothing);
@@ -124,7 +124,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-edit-save')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Name cannot be empty'), findsOneWidget);
+    expect(find.text('A name is needed'), findsOneWidget);
     expect(tavern.patches, isEmpty);
   });
 
@@ -144,7 +144,7 @@ void main() {
   testWidgets('fields the page does not edit are counted as kept', (tester) async {
     await _open(tester, _Recording(), home: const TavernCharacterEditPage(characterId: 'sample-innkeeper'));
     // The sample card carries an extension and a lorebook the page does not show.
-    await tester.scrollUntilVisible(find.textContaining('2 more items in the card'), 300, scrollable: find.byType(Scrollable).first);
-    expect(find.textContaining('2 more items in the card'), findsOneWidget);
+    await tester.scrollUntilVisible(find.textContaining('2 extra items (lorebook, extensions…)'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.textContaining('2 extra items (lorebook, extensions…)'), findsOneWidget);
   });
 }

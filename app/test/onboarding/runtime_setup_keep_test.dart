@@ -43,8 +43,8 @@ void main() {
 
   testWidgets('a kept-files failure offers to install without them', (tester) async {
     final runtime = await pump(tester, _keepError);
-    expect(find.text('Couldn’t restore the kept content'), findsOneWidget);
-    final drop = find.widgetWithText(TextButton, 'Don’t keep it, continue installation');
+    expect(find.text('Couldn’t restore saved content'), findsOneWidget);
+    final drop = find.widgetWithText(TextButton, 'Continue without restoring');
     expect(drop, findsOneWidget);
 
     await tester.tap(find.widgetWithText(FilledButton, 'Retry'));
@@ -59,18 +59,18 @@ void main() {
     await pump(tester, _keepError);
     final retry = tester.getRect(find.widgetWithText(FilledButton, 'Retry'));
     final logs = tester.getRect(find.widgetWithText(OutlinedButton, 'View logs'));
-    final drop = tester.getRect(find.widgetWithText(TextButton, 'Don’t keep it, continue installation'));
+    final drop = tester.getRect(find.widgetWithText(TextButton, 'Continue without restoring'));
     expect(drop.top, greaterThan(retry.bottom));
     expect(drop.center.dx, moreOrLessEquals((logs.left + retry.right) / 2, epsilon: 0.01));
-    final style = tester.widget<TextButton>(find.widgetWithText(TextButton, 'Don’t keep it, continue installation')).style!;
+    final style = tester.widget<TextButton>(find.widgetWithText(TextButton, 'Continue without restoring')).style!;
     final scheme = Theme.of(tester.element(find.byType(RuntimeSetupPage))).colorScheme;
     expect(style.foregroundColor!.resolve({}), scheme.onSurfaceVariant);
   });
 
   testWidgets('other install failures keep just View logs and Retry', (tester) async {
     await pump(tester, 'install failed: something else');
-    expect(find.text('Don’t keep it, continue installation'), findsNothing);
-    expect(find.text('Couldn’t restore the kept content'), findsNothing);
+    expect(find.text('Continue without restoring'), findsNothing);
+    expect(find.text('Couldn’t restore saved content'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Retry'), findsOneWidget);
   });
 

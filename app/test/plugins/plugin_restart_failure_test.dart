@@ -101,17 +101,17 @@ Future<RestartBridge> installAndOfferRestart(
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Community catalog'));
+  await tester.tap(find.text('Community'));
   await tester.pumpAndSettle();
   final container = ProviderScope.containerOf(tester.element(find.byType(PluginsScreen)));
   expect(container.read(localRuntimeProvider).status.phase, RuntimePhase.running);
   final card = find.widgetWithText(MarketCard, 'novel-writer');
   await tester.tap(find.descendant(of: card, matching: find.byType(PluginInstallButton)));
   await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(FilledButton, 'Install on this device').last);
+  await tester.tap(find.widgetWithText(FilledButton, 'Install on Local').last);
   await tester.pumpAndSettle();
   expect(carrier.argsOf('pluginManager/installBundle'), hasLength(1));
-  expect(find.text('Engine restart required'), findsOneWidget);
+  expect(find.text('Engine restart needed'), findsOneWidget);
   expect(bridge.calls, isEmpty, reason: 'installation cannot restart without confirmation');
   return bridge;
 }
@@ -121,7 +121,7 @@ Future<void> confirmRestart(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-const restartFailureText = 'Failed to restart the kernel; check the engine logs';
+const restartFailureText = 'Couldn’t restart the engine. Check its logs.';
 
 void main() {
   setUpAll(loadTestFonts);

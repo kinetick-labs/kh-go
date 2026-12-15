@@ -57,7 +57,7 @@ void main() {
     final paste = FakePaste(tester, reply: {'status': 'busy'});
     await pump(tester, os: 'ohos');
     await tapPaste(tester);
-    const text = 'The paste dialog is still open; please complete or cancel it and try again';
+    const text = 'The paste prompt is still closing. Finish or cancel it, then retry.';
     expect(find.text(text), findsOneWidget);
     expect(field(tester), isEmpty);
     paste.reply = FakePaste.text('ab');

@@ -53,20 +53,20 @@ void main() {
       'Secret': 'She is a fugitive',
     };
     expect(
-      tavernPinnedLine(_state(values, pins: ['/好感', '/where/地点', '/背包', '/a~1b'])),
-      'Affection 8 · Location Inn second floor · Inventory key, half a map · a/b slash',
+      tavernPinnedLine(_state(values, pins: ['/Affection', '/where/Location', '/Inventory', '/a~1b'])),
+      'Affection 8 · Location Inn second floor · Inventory Key、Half a map · a/b slash',
     );
     // A pin the model may not see stays off the header; a missing one is skipped.
-    expect(tavernPinnedLine(_state(values, pins: ['/好感', '/秘密', '/没有'], hidden: ['/秘密'])), 'Affection 8');
+    expect(tavernPinnedLine(_state(values, pins: ['/Affection', '/Secret', '/Nope'], hidden: ['/Secret'])), 'Affection 8');
     expect(tavernPinnedLine(_state(values)), isNull);
-    expect(tavernPinnedLine(_state(values, pins: ['/没有'])), isNull);
+    expect(tavernPinnedLine(_state(values, pins: ['/Nope'])), isNull);
     // Before anything is saved, the card's starting values.
-    expect(tavernPinnedLine(_state({'Affection': 0}, pins: ['/好感'], saved: false)), 'Affection 0');
+    expect(tavernPinnedLine(_state({'Affection': 0}, pins: ['/Affection'], saved: false)), 'Affection 0');
   });
 
   testWidgets("the header's line carries what the card pins, read again with the story", (tester) async {
     SharedPreferences.setMockInitialValues({});
-    final inner = _Pinning({'Affection': 5, 'Location': 'Lobby'}, ['/好感', '/地点']);
+    final inner = _Pinning({'Affection': 5, 'Location': 'Lobby'}, ['/Affection', '/Location']);
     final chat = (await tester.runAsync(() => inner.createChat('sample-innkeeper')))!;
     tester.view.physicalSize = const Size(390, 844) * 2;
     tester.view.devicePixelRatio = 2;

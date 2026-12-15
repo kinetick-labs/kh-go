@@ -14,8 +14,8 @@ void main() {
   group('failure copy', () {
     test('pnpm-missing differs for the phone and remote hosts', () {
       final result = _result(installResult(application: 'failed', kind: 'pnpm-missing'));
-      expect(describeOperationFailure(result, isLocal: true).message, 'This phone is missing pnpm');
-      expect(describeOperationFailure(result, isLocal: false).message, 'This host is missing pnpm');
+      expect(describeOperationFailure(result, isLocal: true).message, 'pnpm is missing on this phone');
+      expect(describeOperationFailure(result, isLocal: false).message, 'pnpm is missing on this host');
       expect(describeOperationFailure(result, isLocal: false).detail, contains('npm install -g pnpm'));
       expect(describeOperationFailure(result, isLocal: true).kind, PluginFailureKind.pnpmMissing);
     });
@@ -23,8 +23,8 @@ void main() {
     test('an operation the host cancelled midway does not promise that nothing changed', () {
       final failure = describeOperationFailure(_result(installResult(application: 'cancelled')), isLocal: true);
       expect(failure.kind, PluginFailureKind.cancelled);
-      expect(failure.title, 'Installation canceled');
-      expect(failure.message, 'The operation did not complete');
+      expect(failure.title, 'Installation cancelled');
+      expect(failure.message, 'Operation didn’t finish');
       expect(PluginInstallsController.describeCancelled.message, 'Nothing was changed');
     });
 
@@ -41,20 +41,20 @@ void main() {
         isLocal: true,
       );
       expect(viaRegistry.kind, PluginFailureKind.network);
-      expect(viaRegistry.message, contains('Default install source, npmmirror mirror'));
+      expect(viaRegistry.message, contains('Default registry, npmmirror mirror'));
       expect(viaRegistry.retryable, isTrue);
       final viaGit = describeOperationFailure(
         _result(installResult(application: 'failed', kind: 'network', failedAt: 'spec-host')),
         isLocal: true,
       );
-      expect(viaGit.message, 'Cannot reach the site hosting the plugin source');
+      expect(viaGit.message, 'Can’t reach the plugin’s source website');
     });
 
     test('kinds and codes map to their own copy', () {
       PluginFailure of(Map<String, Object?> json, {DateTime? published, DateTime? now}) =>
           describeOperationFailure(_result(json), isLocal: true, published: published, now: now);
 
-      expect(of(installResult(application: 'failed', kind: 'not-found')).title, 'Cannot find this plugin');
+      expect(of(installResult(application: 'failed', kind: 'not-found')).title, 'Plugin not found');
       expect(of(installResult(application: 'failed', kind: 'disk-full')).title, 'Not enough storage');
       expect(of(installResult(application: 'failed', kind: 'permission')).kind, PluginFailureKind.permission);
       expect(of(installResult(application: 'failed', kind: 'integrity')).kind, PluginFailureKind.integrity);
@@ -64,7 +64,7 @@ void main() {
         of(installResult(application: 'failed', error: {'code': 'already-installed'})).kind,
         PluginFailureKind.alreadyInstalled,
       );
-      expect(of(installResult(application: 'failed', error: {'code': 'not-bundle'})).title, 'This is not a KH Go plugin');
+      expect(of(installResult(application: 'failed', error: {'code': 'not-bundle'})).title, 'Not a KH Go plugin');
 
       final now = DateTime.utc(2026, 10, 23, 12);
       final fresh = of(
@@ -98,7 +98,7 @@ void main() {
         ),
       );
       expect(incompatible.kind, PluginFailureKind.incompatible);
-      expect(incompatible.message, 'This plugin requires KH Go >=0.3.0; current version is 0.2.1-rc.2.');
+      expect(incompatible.message, 'This plugin requires KH Go >=0.3.0. Current version: 0.2.1-rc.2.');
 
       final blocked = of(installResult(application: 'failed', kind: 'build-blocked', pendingBuilds: ['esbuild']));
       expect(blocked.canApproveBuilds, isTrue);
@@ -112,7 +112,7 @@ void main() {
         ),
       );
       expect(unknown.kind, PluginFailureKind.unknown);
-      expect(unknown.message, 'Could not complete; try again');
+      expect(unknown.message, 'Something went wrong. Try again.');
       expect(unknown.detail, contains('more'));
     });
 
@@ -121,7 +121,7 @@ void main() {
         describePluginError(const DshRemoteException('METHOD_NOT_ALLOWED', 'x')).kind,
         PluginFailureKind.unsupported,
       );
-      expect(describePluginError(const DshRemoteException('gateway/method-not-found', 'x')).title, 'The host does not support plugin management');
+      expect(describePluginError(const DshRemoteException('gateway/method-not-found', 'x')).title, 'Host doesn’t support plugin management');
       expect(describePluginError(const DshTransportException('down')).kind, PluginFailureKind.connection);
     });
   });
@@ -289,7 +289,7 @@ void main() {
       });
       await pumpEventQueue();
       var now = container.read(pluginInstallsProvider)['novel-writer']!;
-      expect(now.phaseLabel, 'Using npmmirror mirror (source 2 of 2)');
+      expect(now.phaseLabel, 'Downloading from npmmirror mirror (registry 2/2)');
       expect(now.log, 'Progress: resolved 1\n');
       expect(now.cancellable, isTrue);
 
@@ -378,7 +378,7 @@ void main() {
       expect(order, ['pluginManager/removeBundle', 'pluginManager/installBundle']);
       // `applied`, but the running engine keeps the old module until it restarts.
       expect(job.needsRestart, isTrue);
-      expect(job.phaseLabel, 'Installed; takes effect after restart');
+      expect(job.phaseLabel, 'Installed. Restart to apply.');
     });
 
     test('lost response: recovered with waitForInstall', () async {
@@ -450,7 +450,7 @@ void main() {
       // engine still runs the old module until it restarts.
       expect(carrier.argsOf('pluginManager/removeBundle'), hasLength(1));
       expect(retried.needsRestart, isTrue);
-      expect(retried.phaseLabel, 'Installed; takes effect after restart');
+      expect(retried.phaseLabel, 'Installed. Restart to apply.');
     });
 
     test('plugin-manager/changed refreshes the installed list', () async {

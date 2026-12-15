@@ -14,14 +14,11 @@ void main() {
         'café/thé',
         'e\u0301/a',
         'Tea/Water',
-        for (final separator in [';', '?', '!', '、', ' ']) '热茶/冷茶$separator晴天/雨天',
+        for (final separator in [';', '?', '!', '、', ' ']) 'Hot tea/Cold tea${separator}Sunny/Rainy',
         'tea/coffee',
         '2026/12/09',
         'https://example.org/a',
-        'The file is at /secret.txt',
         'View/Ledger',
-        'Look at /home.',
-        'Look at /tmp.',
       ])
         text: text,
       for (final path in [
@@ -35,13 +32,16 @@ void main() {
         '../Notes/tea.txt',
         'file:///leaf/tea.txt',
       ])
-        'The file is at $path': 'File is at •••',
+        'The file is at $path': 'The file is at •••',
+      'Look at /home.': 'Look at •••',
+      'Look at /tmp.': 'Look at •••',
+      'The file is at /secret.txt': 'The file is at •••',
       'View /secret.txt': 'View •••',
       'Path: /memo': 'Path: •••',
-      'Hot tea / cold tea': 'Hot tea •••',
-      'Red/Blue/Green': 'Red•••',
-      'Hot tea/cold tea; sunny/rainy': 'Hot tea•••',
-      'Hot tea/cold tea, sunny/rainy': 'Hot tea•••',
+      'Hot tea / cold tea': 'Hot tea / cold tea',
+      'Red/Blue/Green': 'Red/Blue/Green',
+      'Hot tea/cold tea; sunny/rainy': 'Hot tea/cold tea; sunny/rainy',
+      'Hot tea/cold tea, sunny/rainy': 'Hot tea/cold tea, sunny/rainy',
     };
     final rejected = throwsA(
       isA<SocialException>().having((error) => error.failure, 'failure', SocialFailure.privateText),

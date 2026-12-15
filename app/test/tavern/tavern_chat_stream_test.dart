@@ -371,7 +371,7 @@ void main() {
     expect(shade(), 0);
 
     await _sendCountingRows(tester);
-    expect(find.textContaining('The basement'), findsOneWidget);
+    expect(find.textContaining('地下室'), findsOneWidget);
     expect(shade(), greaterThan(0));
 
     // Scrolled back to the oldest message, and pulled past it: still shaded.
@@ -470,7 +470,7 @@ void main() {
     await _open(tester, tavern);
     final rows = await _sendCountingRows(tester);
 
-    expect(find.textContaining('The basement'), findsOneWidget); // the whole reply arrived
+    expect(find.textContaining('地下室'), findsOneWidget); // the whole reply arrived
     expect(tavern.pieces, greaterThan(10));
     // The rows rebuild when the turn starts, settles and ends, not once per
     // piece (two rows on screen, a rebuild each piece, would be twice the pieces).
@@ -491,7 +491,7 @@ void main() {
       },
     );
     final first = pages('[expression:calm] One line.');
-    final second = pages('[表情:平静]一句。\n\n[表情:惊讶]两句。');
+    final second = pages('[expression:calm] One line.\n\n[expression:surprised] Two lines.');
     expect(reads, 2);
     expect(second.map((p) => p.text), ['display before', 'One line.', 'Two lines.', 'display after']);
     expect(second.map((p) => p.marker), [null, 'Calm', 'Surprised', null]);
@@ -519,7 +519,7 @@ void main() {
     expect(before, hasLength(61));
     expect(before.last.text, 'First paragraph');
     tavern.history.reads = 0;
-    tavern.events.add(const TavernTextDelta('draft', 'Second paragraph'));
+    tavern.events.add(const TavernTextDelta('draft', ' Second paragraph'));
     await tester.pump();
     final after = pages();
     expect(after.last.text, 'First paragraph Second paragraph');
@@ -538,12 +538,12 @@ void main() {
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 10));
     }
-    expect(find.textContaining('this question', findRichText: true), findsWidgets);
+    expect(find.textContaining('这个问题', findRichText: true), findsWidgets);
     for (var i = 0; i < 150; i++) {
       await tester.pump(const Duration(milliseconds: 10));
     }
     await tester.pumpAndSettle();
-    expect(find.textContaining('basement', findRichText: true), findsWidgets);
+    expect(find.textContaining('地下室', findRichText: true), findsWidgets);
   });
 
   for (final action in ['continue', 'regenerate']) {

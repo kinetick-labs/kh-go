@@ -89,7 +89,7 @@ void main() {
     final a = await client.upload(file, HostedTtl.forever);
     final b = await client.upload(file, HostedTtl.month);
     expect(a.expiresAt, isNull);
-    expect(a.title, 'Dialogue');
+    expect(a.title, 'Chat');
     expect(host.requests.last.url.queryParameters['ttl'], '30d');
     expect(a.key, isNot(b.key));
   });
@@ -111,10 +111,10 @@ void main() {
     final limited = await failing(429);
     expect(limited.kind, HostedShareError.rateLimited);
     expect(limited.retryAfter, const Duration(seconds: 120));
-    expect(limited.message, 'Sharing too frequently. Try again later.');
+    expect(limited.message, 'Sharing too often. Try again later.');
     expect((await failing(503)).kind, HostedShareError.unavailable);
     expect((await failing(400)).kind, HostedShareError.rejected);
-    expect((await failing(415)).message, 'Failed to generate link');
+    expect((await failing(415)).message, 'Couldn’t create link');
   });
 
   test('network trouble is one error', () async {

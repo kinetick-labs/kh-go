@@ -149,14 +149,14 @@ void main() {
       heights.add(tester.getSize(find.byKey(_capsule)).height);
       runtime.finish();
       await frames(tester, 2);
-      expect(find.text('Runtime environment ready'), findsOneWidget);
+      expect(find.text('Runtime ready'), findsOneWidget);
       heights.add(tester.getSize(find.byKey(_capsule)).height);
       await tester.pump(SetupProgressCapsule.readyHold);
       await frames(tester, 4);
       heights.add(tester.getSize(find.byKey(_capsule)).height);
       runtime.fail();
       await frames(tester, 2);
-      expect(find.text('Installation incomplete'), findsOneWidget);
+      expect(find.text('Install failed'), findsOneWidget);
       heights.add(tester.getSize(find.byKey(_capsule)).height);
 
       expect(heights.toSet(), hasLength(1), reason: '$heights');
@@ -195,9 +195,9 @@ void main() {
     Rect retry(WidgetTester tester) => tester.getRect(find.byKey(const ValueKey('setup-retry')));
 
     testWidgets('the two ways on are twins, centred, when both names fit', (tester) async {
-      final sheet = await open(tester);
+      final sheet = await open(tester, size: const Size(640, 844));
       final (r, t) = (remote(tester), retry(tester));
-      expect(find.descendant(of: find.byKey(const ValueKey('setup-use-remote')), matching: find.text('Switch to remote host')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('setup-use-remote')), matching: find.text('Use a remote host instead')), findsOneWidget);
       expect(r.size, t.size);
       expect(r.top, t.top);
       expect(t.left - r.right, moreOrLessEquals(12, epsilon: 0.01));

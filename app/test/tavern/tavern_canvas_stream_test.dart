@@ -14,7 +14,7 @@ void main() {
     const before = 'She *laughed*.';
     const open = '$before\n\n```html\n<html><style>.card{}';
     final previews = {for (var i = 1; i <= 40; i++) draft('$open${' ' * i}')};
-    expect(previews, {'<p>She <em>smiled</em>.</p>'});
+    expect(previews, {'<p>She <em>laughed</em>.</p>'});
     const card = '$open</style><body>Status</body></html>\n```';
     expect(draft('$card\n\nGoodbye.'), '<p>She <em>laughed</em>.</p>\n<p>Goodbye.</p>');
     expect(tavernStoryHtml(card), contains('Status'));
@@ -69,7 +69,7 @@ void main() {
     }
     expect(draft('Before.\n<html><script>\n```\n</script></html>\nAfter.'), '<p>Before.</p>\n<p>After.</p>');
     expect(draft('Before.\n<html><i title="</html>">still generating'), '<p>Before.</p>');
-    expect(draft('<html><pre><i title="</pre></html>">x</i></pre></html>tail.'), '<p>End.</p>');
+    expect(draft('<html><pre><i title="</pre></html>">x</i></pre></html>tail.'), '<p>tail.</p>');
     expect(draft('Before.\n$page\nMiddle.\n$page\nAfter.'), '<p>Before.</p>\n<p>Middle.</p>\n<p>After.</p>');
     expect(draft('```js\nconst sample = "<div></div>";\n```'), contains('&lt;div&gt;'));
   });

@@ -20,11 +20,11 @@ void main() {
     test('line and column of a mistake, UTF-16 columns, 1-based', () {
       expect(
         () => readUiJson('{\n  "a": 1,\n}'),
-        throwsA(isA<UiJsonSyntaxError>().having((e) => e.message, 'message', 'Line 2, column 9: extra comma')),
+        throwsA(isA<UiJsonSyntaxError>().having((e) => e.message, 'message', 'Line 2, column 9: Extra comma')),
       );
       expect(
         () => readUiJson('{"标题": tru}'),
-        throwsA(isA<UiJsonSyntaxError>().having((e) => e.message, 'message', '第 1 行第 8 列：无法识别的内容「t」')),
+        throwsA(isA<UiJsonSyntaxError>().having((e) => e.message, 'message', 'Line 1, column 8: Unrecognized content “t”')),
       );
     });
 
@@ -59,7 +59,7 @@ void main() {
         const UiHeaderBuiltinItem(UiHeaderBuiltin.schedule),
         const UiHeaderBuiltinItem(UiHeaderBuiltin.detail),
         const UiHeaderBuiltinItem(UiHeaderBuiltin.newChat),
-        const UiHeaderCustomItem(id: 'daily', icon: 'bolt', label: 'Daily report', action: UiSendAction('Write today’s daily report from the template')),
+        const UiHeaderCustomItem(id: 'daily', icon: 'bolt', label: 'Daily', action: UiSendAction('Write today’s daily report from the template')),
       ]);
       expect(c.quickActions![1].action, const UiCommandAction('compact'));
       expect(c.suggestions!.single.subtitle, 'Read TODO.md in the workspace');
@@ -107,16 +107,16 @@ void main() {
       });
       expect(
         load.issues,
-        contains(const UiConfigIssue('/composer/quickActions/1/action/url', 'Only https links are supported', UiIssueKind.invalid)),
+        contains(const UiConfigIssue('/composer/quickActions/1/action/url', 'Only HTTPS links are supported', UiIssueKind.invalid)),
       );
       expect(load.notAppliedCount, load.issues.where((i) => i.kind != UiIssueKind.adjusted).length);
     });
 
     test('labels lose line breaks and control characters, long ones are cut', () {
       final c = parseUiConfig(fixture('labels.json')).config;
-      expect((c.headerActions!.single as UiHeaderCustomItem).label, 'This is a very long, very long');
-      expect(c.quickActions!.map((q) => q.label), ['Two line label', 'Label within ten characters, ah ah', 'Label over ten characters, ah ah']);
-      expect((c.quickActions!.first.action as UiSendAction).text, '第一行\n第二行');
+      expect((c.headerActions!.single as UiHeaderCustomItem).label, 'This is');
+      expect(c.quickActions!.map((q) => q.label), ['Two lines', 'Within ten', 'Over ten c']);
+      expect((c.quickActions!.first.action as UiSendAction).text, 'First line\nSecond line');
       expect(c.suggestions!.map((s) => s.title.runes.length), [20, 20]);
       expect(c.suggestions!.last.title, '😀' * 20);
     });
@@ -171,7 +171,7 @@ void main() {
     test('more than 64 KiB is not read', () {
       final big = '{"version": 1, "x": "${'a' * (64 * 1024)}"}';
       final load = parseUiConfig(big);
-      expect(load.issues.single, const UiConfigIssue('', 'File is over 64 KiB', UiIssueKind.fatal));
+      expect(load.issues.single, const UiConfigIssue('', 'File exceeds 64 KiB', UiIssueKind.fatal));
     });
 
     test('entries fingerprint the applied value', () {

@@ -315,7 +315,7 @@ void main() {
 
     test('paths: phone storage, home, elsewhere', () {
       expect(displayPath('/sdcard', local: true), 'Phone storage');
-      expect(displayPath('/sdcard/Documents/notes', local: true), 'Phone Storage/Documents/notes');
+      expect(displayPath('/sdcard/Documents/notes', local: true), 'Phone storage/Documents/notes');
       expect(displayPath('/root', local: true), '~');
       expect(displayPath('/root/workspace', local: true), '~/workspace');
       expect(displayPath('/rootfs', local: true), '/rootfs');
@@ -345,18 +345,18 @@ void main() {
       }
 
       expect([for (final c in displayCrumbs(level('/sdcard/Download'), local: true)) c.label], ['Phone storage', 'Download']);
-      expect([for (final c in displayCrumbs(level('/root/code'), local: true)) c.label], ['Home directory', 'code']);
-      expect([for (final c in displayCrumbs(level('/srv/www'), local: true)) c.label], ['Root directory', 'srv', 'www']);
-      expect([for (final c in displayCrumbs(level('/sdcard/x'), local: false)) c.label], ['Root directory', 'sdcard', 'x']);
-      expect(levelTitle(level('/root'), local: true), 'Home directory');
+      expect([for (final c in displayCrumbs(level('/root/code'), local: true)) c.label], ['Home', 'code']);
+      expect([for (final c in displayCrumbs(level('/srv/www'), local: true)) c.label], ['Root', 'srv', 'www']);
+      expect([for (final c in displayCrumbs(level('/sdcard/x'), local: false)) c.label], ['Root', 'sdcard', 'x']);
+      expect(levelTitle(level('/root'), local: true), 'Home');
     });
 
     test('errors are one short line', () {
-      expect(workspaceErrorText(const DshRemoteException(WorkspaceErrors.nameConflict, 'x')), 'A workspace with the same name already exists');
-      expect(workspaceErrorText(const DshRemoteException(WorkspaceErrors.exists, 'x')), 'A folder with the same name already exists');
-      expect(workspaceErrorText(const DshRemoteException('ALREADY_EXISTS', 'x')), 'A folder with the same name already exists');
-      expect(workspaceErrorText(const DshRemoteException('DIRECTORY_CREATE_FAILED', 'x')), 'Could not create folder');
-      expect(workspaceErrorText(const DshTransportException('down')), 'Failed to connect to engine');
+      expect(workspaceErrorText(const DshRemoteException(WorkspaceErrors.nameConflict, 'x')), 'A workspace with this name already exists');
+      expect(workspaceErrorText(const DshRemoteException(WorkspaceErrors.exists, 'x')), 'A folder with this name already exists');
+      expect(workspaceErrorText(const DshRemoteException('ALREADY_EXISTS', 'x')), 'A folder with this name already exists');
+      expect(workspaceErrorText(const DshRemoteException('DIRECTORY_CREATE_FAILED', 'x')), 'Couldn’t create folder');
+      expect(workspaceErrorText(const DshTransportException('down')), 'Can’t reach the engine');
       expect(workspaceErrorText(StateError('x'), fallback: 'Could not add workspace'), 'Could not add workspace');
     });
   });

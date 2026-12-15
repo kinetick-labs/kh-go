@@ -108,17 +108,17 @@ void main() {
           c.invalidate(dsBotMemoryProvider(key(entity)));
           await frames(t);
           expect(find.text(marker(entity)), findsOneWidget);
-          expect(find.textContaining('Updating · last result'), findsOneWidget);
+          expect(find.textContaining('Updating · previous results'), findsOneWidget);
           expect(find.byType(QuietSpinner), findsNothing);
           expect(entry(t, entity).onTap, isNull);
           if (failed) {
             pending.completeError(const DshTransportException('synthetic refresh failure'));
             await frames(t);
             expect(find.text(marker(entity)), findsOneWidget);
-            expect(find.textContaining('Not updated · last result'), findsOneWidget);
+            expect(find.textContaining('Not updated · previous results'), findsOneWidget);
             expect(entry(t, entity).onTap, isNull);
             old.handlers['memory-view'] = (_) => fixture['after'][entity]['value'];
-            await t.tap(find.text('Failed to read memory'));
+            await t.tap(find.text('Couldn’t load memories'));
           } else {
             pending.complete(fixture['after'][entity]['value']);
           }
@@ -178,7 +178,7 @@ void main() {
         }
         await frames(t);
         expect(find.text('SYNTHETIC_${entity}_MEMORY_REFRESHED'), findsOneWidget);
-        expect(find.text('Failed to read memory'), findsNothing);
+        expect(find.text('Couldn’t load memories'), findsNothing);
       });
     }
   }

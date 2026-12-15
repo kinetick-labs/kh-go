@@ -125,7 +125,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byKey(const ValueKey('composer-model')));
     await pumpFrames(tester, 8);
-    expect(find.text('Reasoning depth'), findsOneWidget);
+    expect(find.text('Thinking effort'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -153,11 +153,11 @@ void main() {
       await tester.tap(find.text('V41 Flash'));
       await pumpFrames(tester, 2);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.text('No thinking'));
+      await tester.tap(find.text('Off'));
       await pumpFrames(tester, 6);
       expect(tester.takeException(), isNull);
-      expect(find.text('Reasoning depth'), findsNothing, reason: 'closed at once');
-      expect(find.text('V41 Flash no thinking'), findsOneWidget);
+      expect(find.text('Thinking effort'), findsNothing, reason: 'closed at once');
+      expect(find.text('V41 Flash Off'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '/');
       await pumpFrames(tester, 2);
@@ -207,9 +207,9 @@ void main() {
       await pumpFrames(tester, 8);
       // Settings-row anatomy: titles at textStart of the card, line icons.
       final card = find
-          .ancestor(of: find.widgetWithText(SettingsTile, 'Interject'), matching: find.byType(GlassSurface))
+          .ancestor(of: find.widgetWithText(SettingsTile, 'Steer'), matching: find.byType(GlassSurface))
           .first;
-      expect(tester.getTopLeft(find.text('Interject')).dx - tester.getTopLeft(card).dx, SettingsMetrics.textStart);
+      expect(tester.getTopLeft(find.text('Steer')).dx - tester.getTopLeft(card).dx, SettingsMetrics.textStart);
       for (final icon in [AppIcons.steer, AppIcons.interrupt, AppIcons.queued]) {
         final glyph = find.descendant(of: card, matching: find.byIcon(icon));
         expect(tester.widget<Icon>(glyph).size, SettingsMetrics.lineGlyph);

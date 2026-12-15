@@ -48,7 +48,7 @@ void main() {
     await tester.tap(find.byKey(_done));
     await _frames(tester);
     expect(done, 0);
-    expect(find.text('Failed to complete setup'), findsOneWidget);
+    expect(find.text('Couldn’t finish setup'), findsOneWidget);
     expect(c.read(accessSetupProvider).features, {AccessFeature.voice}, reason: 'the step is not over');
     expect(tester.takeException(), isNull);
 

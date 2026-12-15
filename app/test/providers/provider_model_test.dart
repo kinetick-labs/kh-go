@@ -163,7 +163,7 @@ void main() {
         expect(parseTokenCount(bad), isNull, reason: bad);
       }
       expect(tokenCountError(''), isNull, reason: 'empty means the default');
-      expect(tokenCountError('12k3'), 'Enter a number, e.g. 128K');
+      expect(tokenCountError('12k3'), 'Enter a number, like 128K');
     });
 
     test('quick picks read as the sizes models are sold in', () {
@@ -185,7 +185,7 @@ void main() {
       expect(_chosen(tester, _pick('Max output', '64K')), isTrue);
       expect(_imagesChosen(tester), isFalse);
       expect(_switchOn(tester), isTrue);
-      expect(_ticked(tester), ['high'], reason: 'No thinking is not a level to tick');
+      expect(_ticked(tester), ['High'], reason: 'No thinking is not a level to tick');
       expect(find.text('No thinking'), findsNothing);
     });
 
@@ -203,7 +203,7 @@ void main() {
       expect(_chosen(tester, _pick('Context length', '128K')), isFalse, reason: 'a default is not a choice');
       expect(_imagesChosen(tester), isTrue, reason: 'the route takes images');
       expect(_switchOn(tester), isFalse);
-      expect(_level('high').hitTestable(), findsNothing, reason: 'levels fold away while thinking is off');
+      expect(_level('High').hitTestable(), findsNothing, reason: 'levels fold away while thinking is off');
     });
 
     testWidgets('Done with nothing changed hands back the same entry', (tester) async {
@@ -231,8 +231,8 @@ void main() {
       await tester.enterText(_field('Max output'), '16000');
       await tester.pump();
       expect(_chosen(tester, _pick('Max output', '64K')), isFalse);
-      await _tap(tester, find.text('Text and images'));
-      await _tap(tester, _level('middle'));
+      await _tap(tester, find.text('Text + image'));
+      await _tap(tester, _level('Medium'));
       await _tap(tester, find.text('Done'));
       expect(opener.result!.toJson(), {
         'reasoningEfforts': {'off': null, 'medium': 'medium', 'high': 'high'},
@@ -258,17 +258,17 @@ void main() {
       final opener = await _open(tester, _bare);
       await _toggleThinking(tester);
       expect(_switchOn(tester), isTrue);
-      expect(_ticked(tester), ['low', 'middle', 'high']);
-      for (final e in ['low', 'middle', 'high']) {
+      expect(_ticked(tester), ['Low', 'Medium', 'High']);
+      for (final e in ['Low', 'Medium', 'High']) {
         await _tap(tester, _level(e));
       }
       expect(_ticked(tester), isEmpty);
       await _tap(tester, find.text('Done'));
-      expect(find.text('Select at least one tier'), findsOneWidget);
+      expect(find.text('Pick at least one level'), findsOneWidget);
       expect(opener.returned, isFalse);
 
-      await _tap(tester, _level('Ultra High'));
-      expect(find.text('Select at least one tier'), findsNothing, reason: 'a choice clears the error');
+      await _tap(tester, _level('Extra high'));
+      expect(find.text('Pick at least one level'), findsNothing, reason: 'a choice clears the error');
       await _tap(tester, find.text('Done'));
       expect(opener.result!.toJson(), {
         'compat': {'chatTemplateKwargs': <String, Object?>{}, 'chatTemplateArgs': <String, Object?>{}},
@@ -286,8 +286,8 @@ void main() {
         },
       );
       final opener = await _open(tester, always);
-      expect(_ticked(tester), ['high', 'Highest']);
-      await _tap(tester, _level('middle'));
+      expect(_ticked(tester), ['High', 'Max']);
+      await _tap(tester, _level('Medium'));
       await _tap(tester, find.text('Done'));
       expect(opener.result!.reasoningEfforts, {'medium': 'medium', 'high': 'high', 'max': 'max'});
     });
@@ -297,7 +297,7 @@ void main() {
       await _toggleThinking(tester);
       expect(_switchOn(tester), isFalse);
       await _toggleThinking(tester);
-      expect(_ticked(tester), ['high']);
+      expect(_ticked(tester), ['High']);
       await _toggleThinking(tester);
       await _tap(tester, find.text('Done'));
       expect(opener.result!.toJson().containsKey('reasoningEfforts'), isFalse);
@@ -309,18 +309,18 @@ void main() {
       await tester.enterText(_field('Context length'), '12k3');
       await tester.pump();
       await _tap(tester, find.text('Done'));
-      expect(find.text('Enter a number, e.g. 128K'), findsOneWidget);
+      expect(find.text('Enter a number, like 128K'), findsOneWidget);
       expect(opener.returned, isFalse);
       await tester.enterText(_field('Context length'), '1.5M');
       await tester.pump();
-      expect(find.text('Enter a number, e.g. 128K'), findsNothing);
+      expect(find.text('Enter a number, like 128K'), findsNothing);
       await _tap(tester, find.text('Done'));
       expect(opener.result!.contextWindow, 1500000);
     });
 
     testWidgets('leaving with edits asks first', (tester) async {
       final opener = await _open(tester, _qwen);
-      await _tap(tester, find.text('Text and images'));
+      await _tap(tester, find.text('Text + image'));
       await tester.binding.handlePopRoute();
       await settle(tester);
       expect(find.text('Discard changes?'), findsOneWidget);
@@ -334,7 +334,7 @@ void main() {
       Rect card(Finder inside) => tester.getRect(find.ancestor(of: inside, matching: find.byType(GlassSurface)).first);
 
       // Every label of the page: same style, same distance from its card.
-      const labels = ['Name', 'Context length', 'Max output', 'Input type', 'Thinking', 'Optional level'];
+      const labels = ['Name', 'Context length', 'Max output', 'Input', 'Thinking', 'Available levels'];
       final style = tester.widget<Text>(find.text('Name')).style;
       for (final label in labels) {
         final text = find.text(label);
@@ -352,7 +352,7 @@ void main() {
         _field('Context length'),
         _field('Max output'),
         find.byType(SegmentedPill<bool>),
-        for (final row in ['low', 'Highest']) _level(row),
+        for (final row in ['Low', 'Max']) _level(row),
       ];
       for (final control in controls) {
         final rect = tester.getRect(control);
@@ -373,7 +373,7 @@ void main() {
       // The switch's track ends on the field edge; ticks sit on the labels' edge.
       final track = tester.getRect(find.byType(Switch)).right - FieldSwitch.trackInset;
       expect(track, moreOrLessEquals(tester.getRect(find.byType(SegmentedPill<bool>)).right));
-      final labelLeft = tester.getRect(find.text('Optional level')).left;
+      final labelLeft = tester.getRect(find.text('Available levels')).left;
       for (final tick in tester.widgetList<SelectionTick>(find.byType(SelectionTick))) {
         expect(tester.getRect(find.byWidget(tick)).left, labelLeft);
       }
@@ -399,7 +399,7 @@ void main() {
       await _tap(tester, find.text('glm-4.6'));
       expect(find.byType(ProviderModelPage), findsOneWidget);
       expect(find.text('Done'), findsOneWidget);
-      await _tap(tester, find.text('Text and images'));
+      await _tap(tester, find.text('Text + image'));
       await _toggleThinking(tester);
       await _tap(tester, find.text('Done'));
       expect(find.byType(ProviderModelPage), findsNothing);
@@ -433,7 +433,7 @@ void main() {
         ),
       );
       await settle(tester);
-      expect(find.text('qwen3-coder · context 256K · thinking'), findsOneWidget);
+      expect(find.text('qwen3-coder · Context 256K · Thinking'), findsOneWidget);
       await _tap(tester, find.text('kimi-k2-0905'));
       expect(find.text('Save'), findsOneWidget);
       await _toggleThinking(tester);
@@ -461,10 +461,10 @@ void main() {
       );
       await settle(tester);
       await _tap(tester, find.text('glm-4.6'));
-      await _tap(tester, find.text('Text and images'));
+      await _tap(tester, find.text('Text + image'));
       await _tap(tester, find.text('Save'));
       expect(find.byType(ProviderModelPage), findsOneWidget);
-      expect(find.textContaining('Failed to save:'), findsOneWidget);
+      expect(find.textContaining('Couldn’t save'), findsOneWidget);
     });
 
     testWidgets('a route set up elsewhere: its models do not open', (tester) async {

@@ -180,7 +180,7 @@ void main() {
       );
       await tester.tap(find.text('Open'));
       await pumpFrames(tester);
-      await tester.tap(find.text('Generate'));
+      await tester.tap(find.text('Create'));
       await pumpFrames(tester);
       expect(picked, isA<GenerateChoice>());
     });
@@ -190,16 +190,16 @@ void main() {
     testWidgets('Permissions shows the preset and opens its page; a pick runs /permission', (tester) async {
       final harness = await _openPanel(tester);
       final row = find.ancestor(of: find.text('Permissions'), matching: find.byType(ListPageRow));
-      expect(find.descendant(of: row, matching: find.text('Edit within workspace')), findsOneWidget);
+      expect(find.descendant(of: row, matching: find.text('Workspace write')), findsOneWidget);
       await tester.tap(row);
       await pumpFrames(tester);
       expect(find.text('Permissions for this chat'), findsOneWidget);
-      expect(find.text('New chat default: Edit within workspace'), findsOneWidget);
+      expect(find.text('New chats: Workspace write'), findsOneWidget);
       await tester.tap(find.text('Read only'));
       await pumpFrames(tester);
       expect(harness.controllers['s1']!.commandLines, ['/permission read-only']);
       // Now looser than the default would not be; Read-only is offered as default.
-      expect(find.text('Set as new chat default'), findsOneWidget);
+      expect(find.text('Use for new chats'), findsOneWidget);
     });
 
     testWidgets('Full access asks first', (tester) async {
@@ -269,21 +269,21 @@ void main() {
     testWidgets('hidden while phone control is off', (tester) async {
       FakePhoneNative(status: phoneStatus(enabled: false)).install();
       await _openPanel(tester);
-      expect(find.text('Confirmation mode'), findsNothing);
+      expect(find.text('Confirmation'), findsNothing);
     });
 
     testWidgets('Confirmation mode picks a mode through setPolicies', (tester) async {
       final native = FakePhoneNative(status: phoneStatus(enabled: true))..install();
       await _openPanel(tester);
       await tester.pumpAndSettle();
-      expect(find.text('Confirmation mode'), findsOneWidget);
-      expect(find.text('Ask every time'), findsOneWidget);
+      expect(find.text('Confirmation'), findsOneWidget);
+      expect(find.text('Always ask'), findsOneWidget);
       // The two cards line up with each other.
       expect(_card(tester, index: 1).left, _card(tester).left);
       expect(_card(tester, index: 1).right, _card(tester).right);
-      await tester.tap(find.text('Confirmation mode'));
+      await tester.tap(find.text('Confirmation'));
       await pumpFrames(tester);
-      await tester.tap(find.text('No confirmation for this task'));
+      await tester.tap(find.text('This task'));
       await pumpFrames(tester);
       final call = native.callsOf('setPolicies').single;
       expect((call.arguments as Map)['confirmMode'], 'task');

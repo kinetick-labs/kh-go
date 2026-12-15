@@ -23,13 +23,13 @@ const _stopped = RuntimeStatus(
 void main() {
   testWidgets('no runtime: points at installing it', (tester) async {
     await pumpPhone(tester, const PhoneControlScreen(), engine: _missing);
-    expect(find.text('Available after installing the local runtime environment'), findsOneWidget);
-    expect(find.text('Takes effect after engine starts'), findsNothing);
+    expect(find.text('Available after installing on this phone'), findsOneWidget);
+    expect(find.text('Takes effect when the engine starts'), findsNothing);
   });
 
   testWidgets('installed but stopped: still waits for the engine', (tester) async {
     await pumpPhone(tester, const PhoneControlScreen(), engine: _stopped);
-    expect(find.text('Takes effect after engine starts'), findsOneWidget);
-    expect(find.text('Available after installing the local runtime environment'), findsNothing);
+    expect(find.text('Takes effect when the engine starts'), findsOneWidget);
+    expect(find.text('Available after installing on this phone'), findsNothing);
   });
 }

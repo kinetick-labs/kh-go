@@ -109,8 +109,8 @@ Future<_Fixture> _openFailedHost(WidgetTester tester, {String? provider = 'passw
 }
 
 Future<void> _openPasswordSheet(WidgetTester tester, {String server = _server}) async {
-  await tester.ensureVisible(find.text('Log in again'));
-  await tester.tap(find.text('Log in again'));
+  await tester.ensureVisible(find.text('Sign in again'));
+  await tester.tap(find.text('Sign in again'));
   await _frames(tester);
   expect(find.byType(SelfHostedLoginSheet), findsOneWidget);
   final fields = find.descendant(of: find.byType(SelfHostedLoginSheet), matching: find.byType(TextField));
@@ -227,8 +227,8 @@ void main() {
     testWidgets('browser relogin stays available for $provider at $server', (tester) async {
       final f = await _openFailedHost(tester, provider: provider, server: server);
       final backend = f.backend;
-      await tester.ensureVisible(find.text('Log in again'));
-      await tester.tap(find.text('Log in again'));
+      await tester.ensureVisible(find.text('Sign in again'));
+      await tester.tap(find.text('Sign in again'));
       await _frames(tester);
       expect(find.byType(SelfHostedLoginSheet), findsNothing);
       expect(backend.loginProviderIds, [null]);

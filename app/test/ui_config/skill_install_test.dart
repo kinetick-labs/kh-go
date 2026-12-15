@@ -61,7 +61,7 @@ void main() {
     skill.writeAsStringSync('$mine\nMy addition\n');
     File('${skillDir(root).path}/schema.json').writeAsStringSync('{}');
     expect(await installUiSkill(root, bundle), UiSkillInstallResult.userOwned);
-    expect(skill.readAsStringSync(), endsWith('My additions\n'));
+    expect(skill.readAsStringSync(), endsWith('My addition\n'));
     expect(File('${skillDir(root).path}/schema.json').readAsStringSync(), '{}');
   });
 

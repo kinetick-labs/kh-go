@@ -34,7 +34,7 @@ void main() {
   test('headings name the place in words, never the raw schema path', () {
     const voice = 'goodandready-dsh-voice-0.9.42';
     expect(heading(voice, r'$.hotkey'), 'Hotkey');
-    expect(heading(voice, r'$.dictation.chain[].provider'), 'Dictation › Chain › Each Item › ${appL10n.engineFieldService}');
+    expect(heading(voice, r'$.dictation.chain[].provider'), 'Dictation › Chain › Each item › ${appL10n.engineFieldService}');
     final all = [
       for (final fixture in [voice, 'schemastery-description'])
         ...schemaDocumentation(SchemaNode.fromJson(catalogFixture(fixture)), 'en'),
@@ -49,19 +49,19 @@ void main() {
     AppLocale.use(AppLocale.en);
     expect(schemaDocumentationLabel, 'Field descriptions');
     AppLocale.use(AppLocale.en);
-    expect(schemaDocumentationLabel, 'Field description');
+    expect(schemaDocumentationLabel, 'Field descriptions');
   });
 
   test('a row reads a Markdown description as plain text; the sheet keeps the Markdown', () {
-    expect(plainSchemaText('**Hold the shortcut key** to start recording.'), 'Hold the shortcut to start recording.');
+    expect(plainSchemaText('**Hold the shortcut key** to start recording.'), 'Hold the shortcut key to start recording.');
     expect(plainSchemaText('Use `Control` or [the guide](https://example.test/keys).'), 'Use Control or the guide.');
     expect(plainSchemaText('- __Hold__ to talk'), 'Hold to talk');
     expect(plainSchemaText('2 * 3 = 6, a_b_c'), '2 * 3 = 6, a_b_c');
     final hotkey = SchemaNode.fromJson(catalogFixture('schemastery-description')).dict['hotkey']!;
     // Its first sentence names the field; the list under it is the hint.
-    expect(labelFor('hotkey', hotkey, const FieldCopy()), 'Hold the shortcut key to start recording');
-    expect(hintFor(hotkey, const FieldCopy()), 'Release to send.');
-    expect(hintFor(hotkey, const FieldCopy(label: 'Shortcut')), 'Hold the shortcut to start recording.');
+    expect(labelFor('hotkey', hotkey, const FieldCopy()), 'Hotkey');
+    expect(hintFor(hotkey, const FieldCopy()), 'Hold the shortcut to record.');
+    expect(hintFor(hotkey, const FieldCopy(label: 'Shortcut')), 'Hold the shortcut to record.');
   });
 
   test('raw nested intersect and transform documentation keeps every visible structural layer', () {
@@ -79,7 +79,7 @@ void main() {
     final zh = schemaDocumentation(schema, 'zh-CN');
     final en = schemaDocumentation(schema, 'en');
     final zhKey = zh.singleWhere((e) => e.path == r'$.hotkey');
-    expect(zhKey.description, contains('**Hold the shortcut key**'));
+    expect(zhKey.description, contains('**Hold the shortcut**'));
     expect(en.singleWhere((e) => e.path == r'$.hotkey').description, contains('**Hold the shortcut**'));
     expect(zhKey.comment, 'Use `Control` or `Alt`.');
     expect(zhKey.link, 'https://example.test/docs#keys');
@@ -119,7 +119,7 @@ void main() {
       const EngineSettingsPage(ns: 'voice'),
       overrides: engineOverrides(DshClient.withCarrier(host)),
     );
-    expect(find.byTooltip('Field description'), findsOneWidget);
+    expect(find.byTooltip('Field descriptions'), findsOneWidget);
   });
 
   for (final brightness in Brightness.values) {
@@ -174,7 +174,7 @@ void main() {
         await flush(tester);
         await tester.tap(find.text(appL10n.commonSettings));
         await flush(tester);
-        final help = find.byTooltip('Field description');
+        final help = find.byTooltip('Field descriptions');
         expect(help.hitTestable(), findsOneWidget);
         // AppPage uses the shared 44dp navigation action target.
         expect(tester.getSize(help).height, greaterThanOrEqualTo(44));

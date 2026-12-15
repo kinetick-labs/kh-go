@@ -51,7 +51,7 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, Widget home) async
 Future<void> _report(WidgetTester tester, String row) async {
   await tester.tap(find.byKey(ValueKey(row)));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Import health check'));
+  await tester.tap(find.text('Import check'));
   await tester.pumpAndSettle();
   expect(find.byType(TavernImportReportPage), findsOneWidget);
 }

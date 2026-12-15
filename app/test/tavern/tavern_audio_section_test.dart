@@ -125,7 +125,7 @@ void main() {
     testWidgets('no canvas page up: no section', (tester) async {
       await pump(tester, null);
       expect(find.byType(SettingsSection), findsNothing);
-      expect(find.text('Music and sound effects'), findsNothing);
+      expect(find.text('Music and sound'), findsNothing);
     });
 
     testWidgets('a page with nothing to play: only a way to add music of your own', (tester) async {
@@ -133,8 +133,8 @@ void main() {
         'bgm': _channel('', playing: false, tracks: 0),
         'ambient': _channel('', playing: false, tracks: 0),
       });
-      expect(find.text('Music and sound effects'), findsOneWidget);
-      expect(find.text('Background music'), findsNothing);
+      expect(find.text('Music and sound'), findsOneWidget);
+      expect(find.text('Music'), findsNothing);
       expect(find.byKey(const ValueKey('tavern-audio-add')), findsOneWidget);
     });
 
@@ -142,15 +142,15 @@ void main() {
       await pump(tester, {'bgm': _channel('', playing: false, tracks: 0)});
       await tester.tap(find.byKey(const ValueKey('tavern-audio-add')));
       await tester.pumpAndSettle();
-      expect(find.text('Background music link'), findsOneWidget);
+      expect(find.text('Link to the music'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'file:///sdcard/a.mp3');
-      await tester.tap(find.text('Join'));
+      await tester.tap(find.text('Add'));
       await tester.pumpAndSettle();
-      expect(find.text('Must start with http:// or https://'), findsOneWidget);
+      expect(find.text('Starts with http:// or https://'), findsOneWidget);
       expect(sent, isEmpty);
 
       await tester.enterText(find.byType(TextField), ' https://example.com/rain.mp3 ');
-      await tester.tap(find.text('Join'));
+      await tester.tap(find.text('Add'));
       await tester.pumpAndSettle();
       expect(sent, [
         {
@@ -210,17 +210,17 @@ void main() {
 
     testWidgets("each player with something on: what it is on, and the person's controls", (tester) async {
       await pump(tester, {'bgm': _channel('Rainy Night'), 'ambient': _channel('', playing: false, tracks: 1)});
-      expect(find.text('Music and sound effects'), findsOneWidget);
-      expect(find.text('Background music'), findsOneWidget);
+      expect(find.text('Music and sound'), findsOneWidget);
+      expect(find.text('Music'), findsOneWidget);
       expect(find.text('Rainy Night'), findsOneWidget);
-      expect(find.text('SFX'), findsOneWidget);
+      expect(find.text('Sound effects'), findsOneWidget);
       expect(find.text('Not playing'), findsOneWidget);
       expect(find.byTooltip('Pause'), findsOneWidget);
       expect(find.byTooltip('Play'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('tavern-audio-bgm-toggle')));
       await tester.tap(
-        find.descendant(of: find.byKey(const ValueKey('tavern-audio-ambient-mode')), matching: find.text('Random')),
+        find.descendant(of: find.byKey(const ValueKey('tavern-audio-ambient-mode')), matching: find.text('Shuffle')),
       );
       await tester.tap(
         find.descendant(of: find.byKey(const ValueKey('tavern-audio-bgm-allow')), matching: find.byType(Switch)),

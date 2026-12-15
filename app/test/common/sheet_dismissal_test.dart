@@ -192,7 +192,7 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
-    await tester.tap(find.text('Continue editing'));
+    await tester.tap(find.text('Keep editing'));
     await tester.pumpAndSettle();
     expect(find.text('Draft'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
@@ -227,7 +227,7 @@ void main() {
       await tester.fling(handle, const Offset(0, 240), 1500);
       await tester.pumpAndSettle();
       expect(find.text('Discard changes?'), findsOneWidget);
-      await tester.tap(find.text('Continue editing'));
+      await tester.tap(find.text('Keep editing'));
       await tester.pumpAndSettle();
       expect(find.text('Draft'), findsOneWidget);
       expect(draft.text, 'Unsaved');

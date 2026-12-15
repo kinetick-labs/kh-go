@@ -167,7 +167,7 @@ class _Archive {
     source = memory.store.submitMessage(
       id: 'actual-user-source',
       sessionId: memory.store.lightSessionId,
-      text: 'Bring 带伞 and 带钥匙; 青桥美术馆 needs checking. Address: 上海市黄浦区人民大道 201 号. Please use the selected originals.',
+      text: 'Bring an umbrella and Bring the keys; 青桥美术馆 needs checking. Address: 上海市黄浦区人民大道 201 号. Please use the selected originals.',
       saidAtUtc: _now,
       offsetMinutes: 480,
       zoneId: 'Asia/Shanghai',

@@ -217,7 +217,7 @@ void main() {
         if (slot == 1) hostGift = result.giftName;
       }
       expect(accepted.map((line) => (line.speaker, line.text)), _lines.map((line) => (line.speaker, line.text)));
-      expect((guestGift, hostGift), ('Pine needle tea', '线轴书签'));
+      expect((guestGift, hostGift), ('Pine needle tea', 'Spool bookmark'));
       await _summarize(guest, accepted);
       await _summarize(host, accepted);
       final budgets = [

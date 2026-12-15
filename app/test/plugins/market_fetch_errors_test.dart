@@ -17,7 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../chat/support/harness.dart';
 import 'support/fake_plugin_host.dart';
 
-const _insecure = 'Failed to establish a secure connection to the plugin directory';
+const _insecure = 'Couldn’t connect securely to the plugin catalog';
 
 /// An HttpClient whose every request fails with [error] (the TLS layer
 /// throws from `getUrl` or `close`, depending on where the handshake stops).
@@ -83,7 +83,7 @@ void main() {
     await HttpOverrides.runZoned(() async {
       await expectLater(
         fetchMarketIndex(Uri.parse('https://api.dshfind.com/market/dsh-index.json')),
-        throwsA(isA<MarketFetchException>().having((e) => e.message, 'message', 'Could not connect to plugin directory')),
+        throwsA(isA<MarketFetchException>().having((e) => e.message, 'message', 'Can’t reach the plugin catalog')),
       );
     }, createHttpClient: _Overrides(const OSError('Network is unreachable', 101)).createHttpClient);
   });
@@ -114,9 +114,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Community catalog'));
+    await tester.tap(find.text('Community'));
     await tester.pumpAndSettle();
-    expect(find.text('Plugin directory is not open'), findsOneWidget);
+    expect(find.text('Couldn’t open the plugin directory'), findsOneWidget);
     expect(find.text(_insecure), findsOneWidget);
     expect(find.text('Invalid directory format'), findsNothing);
     final mirrors = CommunityMarketSource.dshMarketPro.urls.length;

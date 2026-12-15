@@ -106,7 +106,7 @@ void main() {
     await tester.pumpAndSettle();
     await _show(tester, 'tavern-regex-edit-phase');
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-regex-edit-phase')), matching: find.text('Display only')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-regex-edit-phase')), matching: find.text('Display')),
     );
     await tester.pumpAndSettle();
     await _show(tester, 'tavern-regex-edit-min');
@@ -178,13 +178,13 @@ void main() {
     await _edit(tester, tavern);
     await tester.enterText(find.byKey(const ValueKey('tavern-regex-edit-find')), '/[/');
     await _save(tester);
-    expect(find.text('Saved. This rule cannot run here; it will be skipped when used'), findsOneWidget);
+    expect(find.text("Saved. This rule can't run here, so it is skipped"), findsOneWidget);
 
     tavern.answer = (id, patch) async => throw const TavernImportError('missing');
     await _edit(tester, tavern);
     await tester.enterText(find.byKey(const ValueKey('tavern-regex-edit-name')), 'New name');
     await _save(tester);
-    expect(find.text('This rule no longer exists; go back to the list and refresh'), findsOneWidget);
+    expect(find.text('This rule is gone; go back to the list'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-regex-edit-save')), findsOneWidget);
   });
 

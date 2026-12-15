@@ -125,12 +125,12 @@ void main() {
     final container = await _pumpApp(tester);
     expect(find.byType(HueSlider), findsNothing);
 
-    await tester.tap(find.bySemanticsLabel('Color scheme: Custom'));
+    await tester.tap(find.bySemanticsLabel('Color: Custom'));
     await tester.pumpAndSettle();
     expect(find.byType(HueSlider), findsOneWidget);
     expect(container.read(appearanceProvider).source, AccentSource.custom);
 
-    await tester.tap(find.bySemanticsLabel('Lake Blue'));
+    await tester.tap(find.bySemanticsLabel('Lake'));
     await tester.pumpAndSettle();
     final pick = AppAccent.hueColor(215, chroma: 0.09);
     expect(container.read(appearanceProvider).customColor, pick.toARGB32());
@@ -146,7 +146,7 @@ void main() {
     expect(hue, closeTo(180, 2));
 
     // Back to a preset: the panel folds away, the custom colour is kept.
-    await tester.tap(find.bySemanticsLabel('Color: Mist Blue'));
+    await tester.tap(find.bySemanticsLabel('Color: Mist'));
     await tester.pumpAndSettle();
     expect(find.byType(HueSlider), findsNothing);
     expect(container.read(appearanceProvider).customColor, isNot(AppearanceSettings.defaultCustom));
@@ -154,22 +154,22 @@ void main() {
 
   testWidgets('no wallpaper colour (before Android 12): no wallpaper row', (tester) async {
     await _pumpApp(tester);
-    expect(find.text('Follow wallpaper'), findsNothing);
+    expect(find.text('Use wallpaper colors'), findsNothing);
   });
 
   testWidgets('wallpaper: the row follows the system colour and leaves to the last preset', (tester) async {
     final container = await _pumpApp(tester, wallpaper: _wallpaperBlue);
-    await tester.tap(find.bySemanticsLabel('Color: Turquoise'));
+    await tester.tap(find.bySemanticsLabel('Color: Aqua'));
     await tester.pumpAndSettle();
-    expect(find.text('Follow wallpaper'), findsOneWidget);
+    expect(find.text('Use wallpaper colors'), findsOneWidget);
 
-    await tester.tap(find.text('Follow wallpaper'));
+    await tester.tap(find.text('Use wallpaper colors'));
     await tester.pumpAndSettle();
     final derived = AppAccent.derive(_wallpaperBlue, id: AppAccent.wallpaperId, label: 'Wallpaper');
     expect(container.read(accentProvider), derived);
     expect(_scheme(tester).primary, derived.seed);
 
-    await tester.tap(find.text('Follow wallpaper'));
+    await tester.tap(find.text('Use wallpaper colors'));
     await tester.pumpAndSettle();
     expect(container.read(accentProvider), AppAccent.turquoise);
   });
@@ -180,7 +180,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(settingsProvider).themeMode, ThemeMode.dark);
     expect(_scheme(tester).brightness, Brightness.dark);
-    await tester.tap(find.bySemanticsLabel('Follow system'));
+    await tester.tap(find.bySemanticsLabel('System'));
     await tester.pumpAndSettle();
     expect(container.read(settingsProvider).themeMode, ThemeMode.system);
   });
@@ -205,7 +205,7 @@ void main() {
     // Mode previews and tile-style previews: same three columns.
     final modeCard = cardOf(ThemeModePicker);
     final modes = [
-      for (final m in ['Light', 'Dark', 'Follow system']) tester.getRect(find.byKey(ValueKey('theme-mode-$m'))),
+      for (final m in ['Light', 'Dark', 'System']) tester.getRect(find.byKey(ValueKey('theme-mode-$m'))),
     ];
     final styles = [for (final s in TileStyle.values) tester.getRect(find.byKey(ValueKey('tile-style-${s.name}')))];
     expect(modes.first.left - modeCard.left, moreOrLessEquals(PickerGrid.inset, epsilon: 0.6));
@@ -255,7 +255,7 @@ void main() {
       find.ancestor(of: find.byType(ThemeModePicker), matching: find.byType(GlassSurface)).first,
     );
     final tiles = [
-      for (final m in ['Light', 'Dark', 'Follow system']) tester.getRect(find.bySemanticsLabel(m)),
+      for (final m in ['Light', 'Dark', 'System']) tester.getRect(find.bySemanticsLabel(m)),
     ];
     expect(tiles.first.left - modeCard.left, moreOrLessEquals(modeCard.right - tiles.last.right, epsilon: 0.6));
     expect(tiles[1].center.dx, moreOrLessEquals(modeCard.center.dx, epsilon: 0.6));

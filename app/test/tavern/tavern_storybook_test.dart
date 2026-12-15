@@ -31,8 +31,8 @@ TavernMessage _m(TavernRole role, String text, {String speaker = 'Lin Wan', bool
       hidden: hidden,
     );
 
-const _words = TavernBookWords(language: 'zh-CN', contents: 'Contents', chapter: _chapter, madeWith: 'Written with KH Go Tavern');
-String _chapter(int n) => '第 $n 章';
+const _words = TavernBookWords(language: 'en', contents: 'Contents', chapter: _chapter, madeWith: 'Written with KH Go Tavern');
+String _chapter(int n) => 'Chapter $n';
 
 final _png = Uint8List.fromList([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
 
@@ -58,7 +58,7 @@ void main() {
     });
 
     test('reads without a card frontend\'s markup, blank lines dropped', () {
-      expect(tavernStoryParagraphs('*推开门*\n\n<div class="status">HP 10</div>\n「进来吧。」'), ['*pushes the door open*', 'HP 10', '「进来吧。」']);
+      expect(tavernStoryParagraphs('*pushes the door open*\n\n<div class="status">HP 10</div>\n「进来吧。」'), ['*pushes the door open*', 'HP 10', '「进来吧。」']);
     });
 
     test('becomes XHTML with actions in italics and everything else escaped', () {
@@ -74,7 +74,7 @@ void main() {
       );
       expect(
         buildTavernStoryText(story, madeWith: 'Written with KH Go Tavern'),
-        '雨夜\n\n林晚 和 你 · 2026-11-09\n\n林晚：\n「炉子还热着。」\n\n你：\n外面怎么了？\n\n—— 用 KH Go 酒馆写成\n',
+        'Rainy Night\n\nLin Wan and you · 2026-11-09\n\nLin Wan:\n「炉子还热着。」\n\nyou:\nWhat is going on outside?\n\n—— Written with KH Go Tavern\n',
       );
     });
   });
@@ -94,7 +94,7 @@ void main() {
 
     test('has a chapter for every forty lines, listed in the spine and both tables of contents', () {
       final story = TavernStory.of(
-        [for (var i = 0; i < 85; i++) _m(i.isEven ? TavernRole.character : TavernRole.user, '第 $i 句 <b>x</b>')],
+        [for (var i = 0; i < 85; i++) _m(i.isEven ? TavernRole.character : TavernRole.user, 'Sentence $i <b>x</b>')],
         title: 'Rainy Night & Snow',
         byline: 'Lin Wan and you',
         you: 'you',
@@ -103,7 +103,7 @@ void main() {
       for (final n in [1, 2, 3]) {
         expect(a.findFile('OEBPS/chapter-$n.xhtml'), isNotNull);
         expect(text(a, 'OEBPS/content.opf'), contains('<itemref idref="c$n"/>'));
-        expect(text(a, 'OEBPS/nav.xhtml'), contains('<a href="chapter-$n.xhtml">第 $n 章</a>'));
+        expect(text(a, 'OEBPS/nav.xhtml'), contains('<a href="chapter-$n.xhtml">Chapter $n</a>'));
         expect(text(a, 'OEBPS/toc.ncx'), contains('<content src="chapter-$n.xhtml"/>'));
       }
       expect(a.findFile('OEBPS/chapter-4.xhtml'), isNull);
@@ -112,9 +112,9 @@ void main() {
       expect(opf, contains('<dc:identifier id="bookid">urn:uuid:b1d2</dc:identifier>'));
       expect(opf, contains('<meta property="dcterms:modified">2026-11-10T00:00:00Z</meta>'));
       final last = text(a, 'OEBPS/chapter-3.xhtml');
-      expect(last, contains('<p class=’who’>Lin Wan</p>'));
+      expect(last, contains('<p class="who">Lin Wan</p>'));
       expect(last, contains('<p>Sentence 84 x</p>'));
-      expect(text(a, 'OEBPS/title.xhtml'), contains('<h1 class=’book’>Rainy Night &amp; Snow</h1>'));
+      expect(text(a, 'OEBPS/title.xhtml'), contains('<h1 class="book">Rainy Night &amp; Snow</h1>'));
       expect(a.findFile('OEBPS/cover.xhtml'), isNull); // no picture, no cover page
     });
 
@@ -167,7 +167,7 @@ void main() {
 
     Future<void> converse(int turns) async {
       for (var i = 0; i < turns; i++) {
-        await tavern.send(chat, '第 $i 问').drain<void>();
+        await tavern.send(chat, 'Question $i').drain<void>();
       }
     }
 
@@ -190,13 +190,13 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('tavern-chat-storybook')));
       await tester.pumpAndSettle();
       expect(find.byType(TavernStorybookPage), findsOneWidget);
-      expect(find.text('Lin Wan’s story'), findsWidgets); // the title until one is typed
+      expect(find.text('A story with Lin Wan'), findsWidgets); // the title until one is typed
     });
 
     testWidgets('the whole story goes out as an EPUB or as text, under the title typed', (tester) async {
       await tester.runAsync(() => converse(2));
       await open(tester, TavernStorybookPage(chatId: chat, character: 'Lin Wan'));
-      expect(find.text('5 sentences in all, hidden messages are left out'), findsOneWidget);
+      expect(find.text('5 lines; hidden messages are left out.'), findsOneWidget);
 
       await tester.enterText(find.byKey(const ValueKey('tavern-book-title')), 'Rainy Night');
       await tester.pump();
@@ -215,8 +215,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(handed.single.fileName, 'Rainy Night.txt');
       final text = utf8.decode(handed.single.bytes);
-      expect(text, startsWith('雨夜\n\n林晚 和 你'));
-      expect(text, contains('你：\n第 1 问'));
+      expect(text, startsWith('Rainy Night\n\nLin Wan and You'));
+      expect(text, contains('You:\nQuestion 1'));
     });
 
     testWidgets('export waits for the initial persona selection', (tester) async {
@@ -240,7 +240,7 @@ void main() {
       await tester.runAsync(() => converse(1));
       await open(tester, TavernStorybookPage(chatId: chat, character: 'Lin Wan'));
       TavernStory card() => tester.widget<TavernStoryCard>(find.byType(TavernStoryCard)).story;
-      expect(card().byline, 'Lin Wan and you');
+      expect(card().byline, 'Lin Wan and You');
 
       final persona = await tavern.createPersona(name: 'A Qing');
       await tavern.bindPersona(chat, persona.id);
@@ -252,7 +252,7 @@ void main() {
       await tester.pumpAndSettle();
       final text = utf8.decode(handed.single.bytes);
       expect(text, contains('Lin Wan and A Qing'));
-      expect(text, contains('阿青：\n第 0 问'));
+      expect(text, contains('A Qing:\nQuestion 0'));
     });
 
     testWidgets('the long image holds the latest lines and says how many came before', (tester) async {
@@ -261,21 +261,21 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('tavern-book-excerpt')));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.descendant(of: find.byKey(const ValueKey('tavern-book-excerpt')), matching: find.text('10 sentences')),
+        find.descendant(of: find.byKey(const ValueKey('tavern-book-excerpt')), matching: find.text('10 lines')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('3 more sentences before this are not in the picture; please export the whole passage as an e-book.'), findsOneWidget);
-      expect(find.text('…… 3 more sentences before this ……'), findsOneWidget);
+      expect(find.text('3 earlier lines are left out of the image; export the e-book for all of it.'), findsOneWidget);
+      expect(find.text('… 3 lines before this …'), findsOneWidget);
       final card = tester.widget<TavernStoryCard>(find.byType(TavernStoryCard));
       expect(card.lines, hasLength(10));
       expect(card.lines.last.text, isNot(isEmpty));
 
       await tester.tap(
-        find.descendant(of: find.byKey(const ValueKey('tavern-book-excerpt')), matching: find.text('20 sentences')),
+        find.descendant(of: find.byKey(const ValueKey('tavern-book-excerpt')), matching: find.text('20 lines')),
       );
       await tester.pumpAndSettle();
       expect(tester.widget<TavernStoryCard>(find.byType(TavernStoryCard)).lines, hasLength(13));
-      expect(find.text('…… 3 more sentences before this ……'), findsNothing);
+      expect(find.text('… 3 lines before this …'), findsNothing);
     });
   });
 }

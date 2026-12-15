@@ -82,7 +82,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('share-code-share')));
     await _settle(tester);
-    expect(out.sharedText.single, contains(' "Reading notes" · KH Go plugin'));
+    expect(out.sharedText.single, contains('「Reading notes」· KH Go plugin'));
     expect(out.sharedText.single, contains(link));
 
     expect(find.byKey(const ValueKey('share-code-save')), findsNothing);
@@ -127,14 +127,14 @@ void main() {
     final out = RecordingShareOut(cache);
     await _pump(tester, showShareProfileSheet, shareOverrides(net: sampleNet(), out: out, export: source));
 
-    expect(find.text('Selected 9 items · QR code can be generated'), findsOneWidget);
+    expect(find.text('9 items selected · QR code available'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('share-item-settings:subagent')));
     await tester.pump();
-    expect(find.text('Selected 8 items · QR code can be generated'), findsOneWidget);
+    expect(find.text('8 items selected · QR code available'), findsOneWidget);
     // A local install can't be ticked.
     await tester.tap(find.byKey(const ValueKey('share-item-plugin:my-tools')));
     await tester.pump();
-    expect(find.text('Selected 8 items · QR code can be generated'), findsOneWidget);
+    expect(find.text('8 items selected · QR code available'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('share-profile-next')));
     await _settle(tester);
@@ -152,7 +152,7 @@ void main() {
     final net = sampleNet();
     final out = RecordingShareOut(cache);
     await _pump(tester, (c) => showProfileSharePreview(c, _bigProfile()), shareOverrides(net: net, out: out));
-    expect(find.text('Too much content; shared as file'), findsOneWidget);
+    expect(find.text('Too much content. Share as a file.'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('share-code-copy')));
     await tester.pump();
     expect(out.copied, isEmpty, reason: 'no link yet');
@@ -171,7 +171,7 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('share-code-gist-token')), 'good');
     await tester.tap(find.byKey(const ValueKey('share-code-gist-make')));
     await _settle(tester);
-    expect(find.text('Gist link generated'), findsOneWidget);
+    expect(find.text('Gist link created'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('share-code-copy')));
     await tester.pump();
     final link = ShareLink.parse(Uri.parse(out.copied.single))!;
@@ -209,7 +209,7 @@ void main() {
 
       await drag(tester);
       expect(ask, findsOneWidget, reason: 'a drag would have closed it');
-      await tester.tap(find.text('Continue editing'));
+      await tester.tap(find.text('Keep editing'));
       await _settle(tester);
       expect(sheet, findsOneWidget);
       expect(typed(), 'ghp_typed');
@@ -219,7 +219,7 @@ void main() {
       await tester.fling(find.byType(ShareHero), const Offset(0, 300), 1500);
       await _settle(tester);
       expect(ask, findsOneWidget);
-      await tester.tap(find.text('Continue editing'));
+      await tester.tap(find.text('Keep editing'));
       await _settle(tester);
       expect(typed(), 'ghp_typed');
 
@@ -232,7 +232,7 @@ void main() {
       await tester.tapAt(const Offset(195, 40));
       await _settle(tester);
       expect(ask, findsOneWidget, reason: 'the scrim');
-      await tester.tap(find.text('Continue editing'));
+      await tester.tap(find.text('Keep editing'));
       await _settle(tester);
       expect(typed(), 'ghp_typed');
 
@@ -276,7 +276,7 @@ void main() {
       await tester.enterText(find.byKey(token), 'good');
       await tester.tap(find.byKey(const ValueKey('share-code-gist-make')));
       await _settle(tester);
-      expect(find.text('Gist link generated'), findsOneWidget);
+      expect(find.text('Gist link created'), findsOneWidget);
       await drag(tester);
       expect(ask, findsNothing);
       expect(sheet, findsNothing);
@@ -301,8 +301,8 @@ void main() {
       (c) => showShareImportSheet(c, const PluginShare(notesPlugin)),
       shareOverrides(net: net, targets: [localTarget(DshClient.withCarrier(engine))]),
     );
-    expect(find.text('Validation mismatch'), findsOneWidget);
-    expect(find.text('Version differs from when shared'), findsOneWidget);
+    expect(find.text('Verification mismatch'), findsOneWidget);
+    expect(find.text('Version differs from the shared version'), findsOneWidget);
     final button = tester.widget<FilledButton>(find.byKey(const ValueKey('share-import-primary')));
     expect(button.onPressed, isNull);
   });
@@ -345,7 +345,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Study Mac · SSH'));
     await _settle(tester);
-    expect(find.text('Can only import to this device'), findsOneWidget);
+    expect(find.text('Can only import to this phone'), findsOneWidget);
     expect(find.text('Import 2 items'), findsOneWidget, reason: 'install + setting on the Mac');
 
     await tester.tap(find.byKey(const ValueKey('share-import-primary')));
@@ -360,11 +360,11 @@ void main() {
     final code = encodeShareCode(const PluginShare(notesPlugin));
     final broken = ShareLink.inline(ShareKind.plugin, '${code.substring(0, code.length - 12)}.${code.split('.').last}');
     await _pump(tester, (c) => openShareLink(c, broken), shareOverrides(net: sampleNet()));
-    for (var i = 0; i < 100 && find.text('This share code is incomplete or corrupted').evaluate().isEmpty; i++) {
+    for (var i = 0; i < 100 && find.text('This share code is incomplete or damaged').evaluate().isEmpty; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
       await tester.pump();
     }
-    expect(find.text('This share code is incomplete or corrupted'), findsOneWidget);
+    expect(find.text('This share code is incomplete or damaged'), findsOneWidget);
     expect(find.text('Install plugin'), findsNothing);
   });
 

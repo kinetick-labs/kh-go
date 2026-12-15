@@ -137,8 +137,8 @@ void main() {
       await editable.pasteText(SelectionChangedCause.toolbar);
       await tester.pump();
       if (name == 'channel-read-plain') {
-        expect(controller.text, 'left paste💡 right');
-        expect(controller.selection, const TextSelection.collapsed(offset: 9));
+        expect(controller.text, 'left Paste💡 right');
+        expect(controller.selection, const TextSelection.collapsed(offset: 12));
       } else {
         expect(controller.value, before);
       }

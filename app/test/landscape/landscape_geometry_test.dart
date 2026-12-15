@@ -156,7 +156,7 @@ void main() {
         await _home(tester, win);
         await tester.tap(find.byKey(const ValueKey('chat-menu')));
         await pumpFrames(tester, 8);
-        final search = tester.getRect(find.text('Search conversations').first);
+        final search = tester.getRect(find.text('Search chats').first);
         expect(search.left, greaterThan(side + 10));
         // Scrolling the list takes the brand, search and filters with it.
         final before = tester.getRect(find.text('Add dark mode to the settings page').last).top;

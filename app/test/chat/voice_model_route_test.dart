@@ -142,7 +142,7 @@ void main() {
     await settleVoice(tester);
     expect(voice.phase, VoicePhase.idle);
     expect(messages.single.change, isTrue);
-    expect(messages.single.text, contains('Speech model'));
+    expect(messages.single.text, contains('voice model'));
   });
 
   testWidgets('voice model mode without a model says to download it', (tester) async {
@@ -157,7 +157,7 @@ void main() {
     await settleVoice(tester);
     expect(bridge.calls, isNot(contains('recognizer')));
     expect(messages.single.change, isTrue);
-    expect(messages.single.text, 'Please download the speech model in voice settings first');
+    expect(messages.single.text, 'Download the voice model in voice settings first');
   });
   testWidgets('pet fallback pins the offline provider despite a cloud default', (tester) async {
     final catalog = readySpeechCatalog();

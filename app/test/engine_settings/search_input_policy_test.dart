@@ -90,7 +90,7 @@ void main() {
     testWidgets('search $mode endpoint sends ordinary URI input to the real channel', (tester) async {
       final host = _host(api);
       await _open(tester, host);
-      await tester.tap(find.text('Service address'));
+      await tester.tap(find.text('Service URL'));
       await settle(tester);
       final wire = await _capture(tester, _text, '$mode-url');
       _ordinaryUrl(wire);
@@ -134,7 +134,7 @@ void main() {
       final host = _host(api);
       host.credentials['G53_SEARCH_KEY'] = 'dummy-retained-search-key';
       await _open(tester, host);
-      await tester.tap(find.text('Service address'));
+      await tester.tap(find.text('Service URL'));
       await settle(tester);
       await _capture(tester, _text, '$mode-paste-url');
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
@@ -153,7 +153,7 @@ void main() {
       ]);
       expect(host.namespaces[ns]!.user['baseURL'], pasted);
       expect(host.credentials, {'G53_SEARCH_KEY': 'dummy-retained-search-key'});
-      await tester.tap(find.text('Service address'));
+      await tester.tap(find.text('Service URL'));
       await settle(tester);
       expect(tester.widget<TextField>(find.byKey(_text)).controller!.text, pasted);
       await tester.enterText(find.byKey(_text), '');
@@ -193,7 +193,7 @@ void main() {
     field['meta'] = {'role': 'textarea'};
     final host = _host(false, describe: describe);
     await _open(tester, host);
-    await tester.tap(find.text('Service address'));
+    await tester.tap(find.text('Service URL'));
     await settle(tester);
     final wire = await _capture(tester, _text, 'textarea-control');
     expect(wire['inputType']['name'], 'TextInputType.multiline');

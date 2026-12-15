@@ -250,7 +250,7 @@ void main() {
         overrides: [..._fixed(), dshWebOpenerProvider.overrideWithValue((context, ref, target) => opened.add(target))],
       );
       // The overview card names the conversation the tiles act on.
-      expect(find.text('Currently open conversation'), findsOneWidget);
+      expect(find.text('Currently open chat'), findsOneWidget);
       expect(find.text('Fix duplicate login button submissions'), findsOneWidget);
 
       // Native terminal keeps its conversation; no redundant web fallback.
@@ -259,17 +259,17 @@ void main() {
       final terminalPage = tester.widget<FeatureTileFor>(terminal).item.native!('s1');
       expect(terminalPage, isA<TerminalPage>());
       expect((terminalPage as TerminalPage).sessionId, 's1');
-      expect(find.descendant(of: terminal, matching: find.byTooltip('Open in web version')), findsNothing);
+      expect(find.descendant(of: terminal, matching: find.byTooltip('Open in KH Go Web')), findsNothing);
 
       // The row opens the native automation page, without a web fallback.
-      await _reveal(tester, find.text('Automated tasks'));
-      await tester.tap(find.text('Automated tasks'));
+      await _reveal(tester, find.text('Automations'));
+      await tester.tap(find.text('Automations'));
       await tester.pumpAndSettle();
       expect(find.byType(SchedulesPage), findsOneWidget);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      final row = find.ancestor(of: find.text('Automated tasks'), matching: find.byType(FeatureTileFor));
-      expect(find.descendant(of: row, matching: find.byTooltip('Open in web version')), findsNothing);
+      final row = find.ancestor(of: find.text('Automations'), matching: find.byType(FeatureTileFor));
+      expect(find.descendant(of: row, matching: find.byTooltip('Open in KH Go Web')), findsNothing);
       expect(tester.widget<FeatureTileFor>(row).item.native!('s1'), isA<SchedulesPage>());
       expect(opened, isEmpty);
 
@@ -281,8 +281,8 @@ void main() {
       expect(opened, isEmpty);
 
       // Web-only: web version itself.
-      await _reveal(tester, find.text('Web version'));
-      await tester.tap(find.text('Web version'));
+      await _reveal(tester, find.text('Web'));
+      await tester.tap(find.text('Web'));
       await pumpFrames(tester);
       expect(opened.last, const DshWebTarget());
     });
@@ -293,7 +293,7 @@ void main() {
       Rect card(String title) =>
           tester.getRect(find.ancestor(of: find.text(title), matching: find.byType(FeatureTileFor)).first);
       final all = tester.getRect(find.ancestor(of: find.text('All settings'), matching: find.byType(GlassSurface)).first);
-      expect(all.left, card('Model').left);
+      expect(all.left, card('Models').left);
       expect(all.right, card('Permissions').right);
       expect(all.left, card('Phone control').left);
       expect(all.right, card('Remote host').right);
@@ -330,8 +330,8 @@ void main() {
       await tester.tap(find.text('Chat'));
       await tester.pumpAndSettle();
       expect(find.byType(AllFeaturesPage), findsOneWidget);
-      await _reveal(tester, find.text('Reference files and conversations'));
-      await tester.tap(find.text('Reference files and conversations'));
+      await _reveal(tester, find.text('Reference files and chats'));
+      await tester.tap(find.text('Reference files and chats'));
       await tester.pumpAndSettle();
       expect(find.byType(AllFeaturesPage), findsNothing);
       expect(find.text('Chat'), findsOneWidget);
@@ -347,22 +347,22 @@ void main() {
           dshWebOpenerProvider.overrideWithValue((context, ref, target) => opened.add(target)),
         ],
       );
-      expect(find.text('No conversation open yet'), findsOneWidget);
-      expect(find.text('Open a conversation first'), findsWidgets);
+      expect(find.text('No chat open'), findsOneWidget);
+      expect(find.text('Open a chat first'), findsWidgets);
       Future<void> tapItem(String title) async {
         await tester.ensureVisible(find.text(title));
         await pumpFrames(tester);
         await tester.tap(find.text(title));
       }
 
-      await tapItem('Background tasks');
+      await tapItem('Background jobs');
       await tapItem('Terminal');
       await pumpFrames(tester);
       expect(find.byType(JobsPage), findsNothing);
       expect(opened, isEmpty);
       // Not bound to a conversation: still opens (the web home here).
-      await _reveal(tester, find.text('Web version'));
-      await tester.tap(find.text('Web version'));
+      await _reveal(tester, find.text('Web'));
+      await tester.tap(find.text('Web'));
       await pumpFrames(tester);
       expect(opened.single, const DshWebTarget());
     });
@@ -420,7 +420,7 @@ void main() {
 
       expect(find.text('Daily report reminder'), findsOneWidget);
       expect(find.text('View publish result'), findsOneWidget);
-      await tester.tap(find.text('Finished 1'));
+      await tester.tap(find.text('Ended 1'));
       await pumpFrames(tester);
       expect(find.text('Daily report reminder'), findsNothing);
       await tester.tap(find.text('All 2'));
@@ -429,11 +429,11 @@ void main() {
       await tester.tap(find.text('Daily report reminder'));
       await tester.pumpAndSettle();
       expect(find.byType(ScheduleDetailPage), findsOneWidget);
-      expect(find.text('Every day 09:00'), findsOneWidget);
+      expect(find.text('Daily at 09:00'), findsOneWidget);
       expect(find.text('Fix duplicate login button submissions'), findsOneWidget, reason: 'related conversation by title');
 
-      await _reveal(tester, find.text('Delete task'));
-      await tester.tap(find.text('Delete task'));
+      await _reveal(tester, find.text('Delete automation'));
+      await tester.tap(find.text('Delete automation'));
       await tester.pumpAndSettle();
       final delete = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Delete'));
       expect(
@@ -447,7 +447,7 @@ void main() {
         'request': {'sessionId': 's1', 'id': 'sch-1'},
       });
       expect(find.byType(ScheduleDetailPage), findsNothing);
-      expect(find.text('Task deleted'), findsOneWidget);
+      expect(find.text('Automation deleted'), findsOneWidget);
     });
 
     testWidgets('Run now uses schedule/run for a target-based task, never a second prompt', (tester) async {
@@ -521,7 +521,7 @@ void main() {
 
       expect(find.text('Current chat'), findsOneWidget);
       // First group: current conversation.
-      await tester.tap(find.text('Changes in workspace').first);
+      await tester.tap(find.text('Workspace write').first);
       await tester.pumpAndSettle();
       expect(carrier.argsOf('commands/execute').single, {
         'agentId': 's1',
@@ -530,15 +530,15 @@ void main() {
       });
 
       // Full access asks first.
-      await tester.tap(find.text('Full permissions').last);
+      await tester.tap(find.text('Full access').last);
       await tester.pumpAndSettle();
-      expect(find.text('Enable full permissions?'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Enable full permissions'), findsOneWidget);
+      expect(find.text('Turn on Full access?'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Turn on Full access'), findsOneWidget);
       await tester.tap(find.descendant(of: find.byType(SheetHeader), matching: find.byType(SheetIconButton)));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('settings/mutate'), isEmpty);
 
-      await tester.tap(find.text('View only').last);
+      await tester.tap(find.text('Read only').last);
       await tester.pumpAndSettle();
       expect(carrier.argsOf('settings/mutate').single, {
         'ns': 'permission',
@@ -573,10 +573,10 @@ void main() {
       };
       await _pump(tester, const AgentPresetsPage(), overrides: live());
       expect(find.text('Standard mode'), findsOneWidget);
-      expect(find.text('New conversation defaults'), findsOneWidget);
+      expect(find.text('Default for new chats'), findsOneWidget);
       await tester.tap(find.text('PTC mode'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Set as default for new conversations'));
+      await tester.tap(find.text('Use for new chats'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('settings/update').single, {
         'ns': 'agent-preset-registry',
@@ -602,7 +602,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(FilledButton, 'Stop'));
         await tester.pumpAndSettle();
-        expect(find.text('The task has ended'), outcome == 'already-finished' ? findsOneWidget : findsNothing);
+        expect(find.text('This job has already ended'), outcome == 'already-finished' ? findsOneWidget : findsNothing);
         expect(carrier.argsOf('job/kill').single, {
           'request': {'sessionId': 's1', 'jobId': 'job-1'},
         });

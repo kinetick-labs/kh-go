@@ -128,7 +128,7 @@ void main() {
     final preview = PreviewTavern(tick: const Duration(milliseconds: 1));
     opening.complete(preview);
 
-    expect((await characters).map((c) => c.name), containsAll(['Lin Wan', 'Starmap']));
+    expect((await characters).map((c) => c.name), containsAll(['Lin Wan', 'Star chart']));
     final events = await deferred.send(await chat, 'Hello').toList();
     // The thinking set before it opened applies: the reply thinks first.
     expect(events.whereType<TavernReasoningDelta>(), isNotEmpty);
@@ -343,7 +343,7 @@ void main() {
     final library = deferred.watchGlobalScripts().firstWhere((l) => l.isNotEmpty);
     final running = deferred.watchChatScripts('c1', characterId: 'x').firstWhere((c) => c.scripts.isNotEmpty);
     final imported = deferred.importGlobalScripts(
-      '{”type”:”script”,”id”:”s1”,”name”:”Status bar”,”enabled”:true,”content”:”x”}',
+      '{"type":"script","id":"s1","name":"Status bar","enabled":true,"content":"x"}',
     );
 
     opening.complete(PreviewTavern(tick: Duration.zero));

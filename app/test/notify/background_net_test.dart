@@ -290,7 +290,7 @@ void main() {
         final pill = tester.getRect(find.byType(GlassSurface));
         final glyph = tester.getRect(find.byKey(const ValueKey('background-net-glyph')));
         final action = tester.getRect(find.byKey(const ValueKey('background-net-action')));
-        final text = tester.getRect(find.text('Background network access is restricted by the system'));
+        final text = tester.getRect(find.text('Background network access is restricted'));
         expect(glyph.left - pill.left, moreOrLessEquals(12, epsilon: 0.01));
         expect(pill.right - action.right, moreOrLessEquals(12, epsilon: 0.01));
         for (final part in [glyph, action, text]) {
@@ -310,9 +310,9 @@ void main() {
           BackgroundNetPill(reason: BackgroundNetReason.failures, onDismiss: () => dismissed++, onOpen: () => opened++),
         ),
       );
-      await tester.tap(find.text('Background network access is restricted by the system'));
+      await tester.tap(find.text('Background network access is restricted'));
       expect((dismissed, opened), (1, 0));
-      await tester.tap(find.text('Allow'));
+      await tester.tap(find.text('Allow access'));
       expect((dismissed, opened), (1, 1));
     });
   });
@@ -347,7 +347,7 @@ void main() {
       shell.usePhoneSurface(tester);
       await tester.pumpWidget(app(BackgroundNetReason.failures));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Allow'));
+      await tester.tap(find.text('Allow access'));
       await tester.pumpAndSettle();
       expect(find.byType(BackgroundGuidePage), findsOneWidget);
       expect(find.byType(BackgroundNetPill), findsNothing);
@@ -360,14 +360,14 @@ void main() {
       shell.usePhoneSurface(tester);
       await tester.pumpWidget(app(BackgroundNetReason.intro));
       await tester.pumpAndSettle();
-      expect(find.text('Let conversations finish in the background'), findsOneWidget);
+      expect(find.text('Let chats finish in the background'), findsOneWidget);
       Navigator.of(tester.element(find.byType(BackgroundNetHost)))
           .push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('Settings'))));
       await tester.pumpAndSettle();
       expect(find.byType(BackgroundNetPill), findsNothing);
       Navigator.of(tester.element(find.text('Settings'))).pop();
       await tester.pumpAndSettle();
-      expect(find.text('Let conversations finish in the background'), findsOneWidget);
+      expect(find.text('Let chats finish in the background'), findsOneWidget);
     });
   });
 

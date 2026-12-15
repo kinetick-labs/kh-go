@@ -84,14 +84,14 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('vivo / iQOO'), findsOneWidget);
-    expect(find.text('Battery › Background power management › KH Go'), findsOneWidget);
-    expect(tester.getRect(find.text('Allow high power use in background')).top, lessThan(tester.getRect(find.text('System battery optimization')).top));
+    expect(find.text('Battery › Background power consumption management › KH Go'), findsOneWidget);
+    expect(tester.getRect(find.text('Allow high background power usage')).top, lessThan(tester.getRect(find.text('System battery optimization')).top));
     expect(find.text('Other brands'), findsOneWidget);
     expect(find.text(_makers.first), findsNothing);
     for (final maker in _makers.skip(1)) {
       expect(find.text(maker), findsOneWidget);
     }
-    await tester.tap(find.text('Allow high power use in background'));
+    await tester.tap(find.text('Allow high background power usage'));
     await tester.pumpAndSettle();
     expect(bridge.opened, 1);
   });
@@ -121,7 +121,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Various brands'), findsOneWidget);
+    expect(find.text('Phone brands'), findsOneWidget);
     for (final maker in _makers) {
       expect(find.text(maker), findsOneWidget);
     }
@@ -138,7 +138,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Not closed'), findsOneWidget);
+    expect(find.text('On'), findsOneWidget);
     await tester.tap(find.text('System battery optimization'));
     await tester.pumpAndSettle();
     expect(bridge.requests, 1);
@@ -147,7 +147,7 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
-    expect(find.text('Closed'), findsOneWidget);
+    expect(find.text('Off'), findsOneWidget);
     final tile = tester.widget<SettingsTile>(find.widgetWithText(SettingsTile, 'System battery optimization'));
     expect(tile.onTap, isNull);
     await tester.tap(find.text('System battery optimization'));
@@ -227,8 +227,8 @@ void main() {
         expect(find.text(text), findsOneWidget, reason: text);
       }
       // A running turn may carry on under the system's short grant first.
-      expect(zh.harmonyBackgroundLocal, contains('After a short run'));
-      expect(zh.harmonyPausedInBackground, contains('Maybe'));
+      expect(zh.harmonyBackgroundLocal, contains('pause shortly after leaving the screen'));
+      expect(zh.harmonyPausedInBackground, contains('May have paused'));
       for (final text in [
         zh.pluginsSystemBatteryOptimization,
         zh.pluginsStayOnline,

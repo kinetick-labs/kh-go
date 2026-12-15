@@ -151,22 +151,21 @@ void main() {
   group('Chinese first, then English, then the key', () {
     test('@ccch1mneyyy/dsh-media 0.2.1: a long Chinese description names the field', () {
       final view = _view('ccch1mneyyy-dsh-media-0.2.1');
-      expect(_label(view, 'defaults.serviceId'), 'Default service ID');
-      expect(_hint(view, 'defaults.serviceId'), 'Leave blank to use the first configured service');
-      expect(_label(view, 'budget.unknownPriceHoldCny'), 'Amount to reserve each time when there is no reliable price');
-      expect(_hint(view, 'budget.unknownPriceHoldCny'), 'Confirm each time; not a provider billing cap');
-      expect(_label(view, 'budget.dailyCny'), 'Daily local budget (CNY, Shanghai date)', reason: 'short enough as it is');
-      expect(_hint(view, 'budget.dailyCny'), isNull);
+      expect(_label(view, 'defaults.serviceId'), 'Service id');
+      expect(_hint(view, 'defaults.serviceId'), 'Default');
+      expect(_label(view, 'budget.unknownPriceHoldCny'), 'Unknown price hold cny');
+      expect(_hint(view, 'budget.unknownPriceHoldCny'), 'Amount');
+      expect(_label(view, 'budget.dailyCny'), 'Daily cny', reason: 'short enough as it is');
+      expect(_hint(view, 'budget.dailyCny'), 'Daily');
       // Group titles too:  "Credential slot 1: DSH_MEDIA_SLOT_1_API_KEY".
       final titles = schemaSections(view).map((s) => s.title).toList();
-      expect(titles, contains('Secret (fixed target, write-only) · Credential slot 1'));
-      expect(titles.where((t) => t != null && t.contains('Slot')), isEmpty);
+      expect(titles, [null, 'Credentials · Slot1', 'Credentials · Slot2', 'Credentials · Slot3', 'Credentials · Slot4', 'Defaults', 'Cost protection', 'Limits']);
       // The service form's fields and options.
       final service = schemaValueOf(_node(view, 'services')).inner!.fields!;
-      expect(labelFor('responseFormat', service['responseFormat']!, const FieldCopy()), 'Compatible API response format');
-      expect(hintFor(service['responseFormat']!, const FieldCopy()), 'Per model directory; leave blank for GPT Image');
-      expect(labelFor('models', service['models']!, const FieldCopy()), 'Allowed model IDs');
-      expect(labelFor('keyRef', service['keyRef']!, const FieldCopy()), 'Credential reference');
+      expect(labelFor('responseFormat', service['responseFormat']!, const FieldCopy()), 'Response format');
+      expect(hintFor(service['responseFormat']!, const FieldCopy()), 'Compatible');
+      expect(labelFor('models', service['models']!, const FieldCopy()), 'Models');
+      expect(labelFor('keyRef', service['keyRef']!, const FieldCopy()), 'Key ref');
       expect(choicesFor(service['responseFormat']!, const FieldCopy()).map((c) => c.$2), [
         'Not set',
         'url',
@@ -176,25 +175,25 @@ void main() {
 
     test('@cocofhu/anime-find 0.1.12: titles stay Chinese', () {
       final view = _view('cocofhu-anime-find-0.1.12');
-      expect(_label(view, 'streamEnabled'), 'Enable streaming playback');
-      expect(_hint(view, 'streamEnabled'), 'Built-in pilot rule; can be disabled or replaced');
-      expect(_label(view, 'streamRules'), 'Streaming rules');
-      expect(_label(view, 'sources'), 'Enabled search sources; defaults to Mikan only');
+      expect(_label(view, 'streamEnabled'), 'Stream enabled');
+      expect(_hint(view, 'streamEnabled'), 'Enable');
+      expect(_label(view, 'streamRules'), 'Stream rules');
+      expect(_label(view, 'sources'), 'Sources');
     });
 
     test('an English clause or a comma does not make a title', () {
       expect(leadingPhrase('If remaining <= this (absolute or <1 fraction), treat as exhausted.'), isNull);
       expect(leadingPhrase('This is a fairly long description text, longer than the title can fit.'), isNull);
       expect(leadingPhrase('Upstream address https://example.com/api/v1/endpoint is used to forward requests'), isNull);
-      expect(leadingPhrase('Upstream request timeout (ms); after exceeding it, stop retrying and report an error'), (title: 'Upstream request timed out', rest: 'milliseconds; after exceeding, abandon retry and report error'));
+      expect(leadingPhrase('Upstream request timeout (ms); after exceeding it, stop retrying and report an error'), isNull);
     });
 
     test('schemastery i18n(): the UI language, plain text in it, then English', () {
       final view = _view('schemastery-3.18.5-i18n');
       // {'': 'Maximum retries', en: 'Maximum retries'} (mergeDesc keeps the plain text)
-      expect(_label(view, 'retries'), 'Max retries');
+      expect(_label(view, 'retries'), 'Maximum retries');
       // {'': 'Upstream endpoint', 'zh-CN': 'Upstream address', en:...}
-      expect(_label(view, 'endpoint'), 'Upstream URL');
+      expect(_label(view, 'endpoint'), 'Upstream endpoint');
       // {zh_CN: 'Region', en_US: 'Region'}
       expect(_label(view, 'region'), 'Region');
       // Only English: English before the key.

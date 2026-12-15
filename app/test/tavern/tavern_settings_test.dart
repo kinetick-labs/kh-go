@@ -25,7 +25,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Unfilled'), findsOneWidget);
+    expect(find.text('Not set'), findsOneWidget);
     await tester.tap(find.text('V4 Pro'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-thinking')));

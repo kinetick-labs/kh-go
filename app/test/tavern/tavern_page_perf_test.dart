@@ -138,8 +138,8 @@ void main() {
     const key = ValueKey('tavern-low-power');
     await tester.scrollUntilVisible(find.byKey(key), 300, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
-    expect(find.text('Power-saving rendering'), findsOneWidget);
-    expect(find.text('Remove blur and looping animations from the card web page to make the phone smoother'), findsOneWidget);
+    expect(find.text('Power-saving pages'), findsOneWidget);
+    expect(find.text("No blur or looping animations in cards' web pages, so the phone runs smoother"), findsOneWidget);
     final tile = find.descendant(of: find.byKey(key), matching: find.byType(Switch));
     expect(tester.widget<Switch>(tile).value, isFalse);
     await tester.tap(tile);

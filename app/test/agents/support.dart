@@ -45,7 +45,7 @@ Map<String, SessionSummary> sampleAgentSessions({bool withTeam = false}) {
     _summary(
       parentId,
       values: {
-        'title': 'Fix duplicate login submission',
+        'title': 'Fix duplicate login submissions',
         'subagentCatalog': [
           {
             'id': reviewerId,
@@ -56,7 +56,7 @@ Map<String, SessionSummary> sampleAgentSessions({bool withTeam = false}) {
           {
             'id': testsId,
             'mode': 'continuable',
-            'label': 'Test for adding connection points',
+            'label': 'Add rapid-click tests',
             'createdAt': _ms(agentsNow.subtract(const Duration(minutes: 6))),
           },
           {
@@ -102,7 +102,7 @@ Map<String, SessionSummary> sampleAgentSessions({bool withTeam = false}) {
       parent: parentId,
       running: true,
       values: {
-        'subagent': _identity('Test for adding connection points'),
+        'subagent': _identity('Add rapid-click tests'),
         'subagentTiming': {
           'settledMs': 0,
           'active': {

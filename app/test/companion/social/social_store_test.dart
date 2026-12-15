@@ -478,7 +478,7 @@ void main() {
 
   test('confirming a newer card writes the neighbor once', () async {
     final identity = await SocialIdentity.load(MemorySecretStore());
-    final peer = SocialCard(fishId: identity.fishId, fishName: 'Business card when scanning', ownerAlias: '');
+    final peer = SocialCard(fishId: identity.fishId, fishName: 'Card seen when scanning', ownerAlias: '');
     final expected = await const SocialCardCodec().sign(peer, identity, updatedAtMs: 7);
     final incoming = await const SocialCardCodec().sign(peer.copyWith(fishName: 'New card on confirmation'), identity, updatedAtMs: 8);
     final token = encodeSocialBase64(List<int>.filled(16, 1));
@@ -523,7 +523,7 @@ void main() {
 
   test('confirmation keeps the first card at the newest revision and the original pairing time', () async {
     final identity = await SocialIdentity.load(MemorySecretStore());
-    final peer = SocialCard(fishId: identity.fishId, fishName: 'Business card when scanning', ownerAlias: '');
+    final peer = SocialCard(fishId: identity.fishId, fishName: 'Card seen when scanning', ownerAlias: '');
     final cases = <({int expected, int incoming, int? existing, String winner})>[
       (expected: 8, incoming: 7, existing: null, winner: 'expected'),
       (expected: 8, incoming: 8, existing: null, winner: 'expected'),
@@ -542,7 +542,7 @@ void main() {
       final existing = item.existing == null
           ? null
           : await const SocialCardCodec().sign(
-              peer.copyWith(fishName: 'Contact card already known'),
+              peer.copyWith(fishName: 'Card already known'),
               identity,
               updatedAtMs: item.existing!,
             );

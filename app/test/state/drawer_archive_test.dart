@@ -85,12 +85,12 @@ void main() {
     await archive(tester);
     expect(find.widgetWithText(SessionTile, 'Archive test'), findsNothing);
     expect(container.read(currentSessionProvider), isNull);
-    expect(find.text('Archived "Archive Test"'), findsOneWidget);
+    expect(find.text('Archived “Archive test”'), findsOneWidget);
     expect(host.argsOf('workspace/archiveSession'), isEmpty);
     await tester.tap(find.text('Undo'));
     await _settle(tester);
     expect(find.widgetWithText(SessionTile, 'Archive test'), findsOneWidget);
-    expect(find.text('Pin to Top'), findsOneWidget);
+    expect(find.text('Pin'), findsOneWidget);
     expect(container.read(currentSessionProvider), 's1');
     expect(container.read(workspacePrefsProvider).selected, 'ws-1');
     expect(container.read(workspacesProvider).byId('ws-1')!.sessionIds, contains('s1'));
@@ -104,7 +104,7 @@ void main() {
   ) async {
     await start(tester, running: true);
     await archive(tester);
-    expect(find.text('Stopped and archived "Archive Test"'), findsOneWidget);
+    expect(find.text('Stopped and archived “Archive test”'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
     await _settle(tester);
     expect(find.byType(SnackBar), findsNothing);
@@ -142,7 +142,7 @@ void main() {
           .hasAction(SemanticsAction.longPress),
       isTrue,
     );
-    expect(tester.getSemantics(find.text('Pin to Top')).getSemanticsData().flagsCollection.isHeader, isTrue);
+    expect(tester.getSemantics(find.text('Pin')).getSemanticsData().flagsCollection.isHeader, isTrue);
     semantics.dispose();
   });
 }

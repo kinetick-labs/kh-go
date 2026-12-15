@@ -314,7 +314,7 @@ void main() {
     await _ready(tester);
     _platform.emit(const IslandRendererGone(webViewId: 1, crashed: false));
     await _settle(tester);
-    expect(find.text('Plugin UI closed'), findsOneWidget);
+    expect(find.text('Plugin interface closed'), findsOneWidget);
     expect(_host.live, isEmpty);
     expect(_host.snapshot(allowHost: (_) => true).canOpen(_models), isFalse);
 
@@ -462,7 +462,7 @@ void main() {
     await _ready(tester);
     _page.post('{"t":"link","url":"https://github.com/deepseek-ai"}');
     await tester.pumpAndSettle();
-    expect(find.text('Open github.com in the browser?'), findsOneWidget);
+    expect(find.text('Open github.com in your browser?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
@@ -471,7 +471,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     expect(await _page.navigate('https://example.org/x'), NavigationDecision.prevent);
     await tester.pumpAndSettle();
-    expect(find.text('Open example.org in the browser?'), findsOneWidget);
+    expect(find.text('Open example.org in your browser?'), findsOneWidget);
   });
 
   _testIsland('the App theme reaches the page without a reload', (tester) async {

@@ -57,7 +57,7 @@ void main() {
       persona: '',
       variant: 1,
     );
-    expect(systems[0], contains('Simplified Chinese'));
+    expect(systems[0], contains('English'));
     expect(systems[1], isNot(systems[0]));
     expect(systems[2], contains('English'));
     expect(jsonDecode(inputs.first), containsPair('persona', ''));
@@ -70,7 +70,7 @@ void main() {
     expect(first.island, same(_base.island));
   });
 
-  for (final (locale, name) in [('zh_CN', 'she'), ('en', 'her')]) {
+  for (final (locale, name) in [('zh_CN', 'her'), ('en', 'her')]) {
     test('uses the localized default name for an unnamed card in $locale', () async {
       final inputs = <String>[];
       final draft =

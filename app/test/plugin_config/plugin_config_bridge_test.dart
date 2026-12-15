@@ -193,7 +193,7 @@ void main() {
       final failure = _failure(rig);
       expect(failure.kind, PluginConfigFailureKind.reloadFailed);
       expect(failure.settled, isTrue);
-      expect(failure.message, 'Restored original settings');
+      expect(failure.message, 'Previous settings restored');
       expect(_state(rig).hasDraft(_ns), isTrue);
       expect(rig.host.entries[_ns]!.user, isEmpty);
       expect(await rig.controller.retry(_ns), isTrue);
@@ -205,7 +205,7 @@ void main() {
       final rig = await refused(BridgeOutcome.recoveryFailed);
       final failure = _failure(rig);
       expect(failure.settled, isFalse);
-      expect(failure.message, 'Did not take effect, and the original settings could not be restored');
+      expect(failure.message, "Didn't take effect, and the previous settings couldn't be restored");
       expect(rig.host.entries[_ns]!.user, {'threads': 4});
       expect(await rig.controller.rollback(_ns), isTrue);
       expect((rig.host.writes().last! as Map)['ops'], [
@@ -251,9 +251,9 @@ void main() {
     });
 
     for (final (outcome, kind, message) in [
-      (BridgeOutcome.overridden, PluginConfigFailureKind.rejected, 'Fixed by the config file'),
-      (BridgeOutcome.invalidOperation, PluginConfigFailureKind.rejected, 'This change cannot be applied'),
-      (BridgeOutcome.hostUnavailable, PluginConfigFailureKind.unreachable, 'Failed to connect to engine'),
+      (BridgeOutcome.overridden, PluginConfigFailureKind.rejected, 'Set by configuration file'),
+      (BridgeOutcome.invalidOperation, PluginConfigFailureKind.rejected, "This change can't be applied"),
+      (BridgeOutcome.hostUnavailable, PluginConfigFailureKind.unreachable, 'Can’t reach the engine'),
     ]) {
       test('${outcome.status} ${outcome.code}: nothing written, said in words', () async {
         final rig = await refused(outcome);
@@ -286,7 +286,7 @@ void main() {
       rig.host.entries.remove(_ns);
       expect(await rig.controller.save(_ns), isFalse);
       expect(_failure(rig).kind, PluginConfigFailureKind.gone);
-      expect(_failure(rig).message, 'The plugin is no longer running and has been refreshed');
+      expect(_failure(rig).message, 'The plugin is no longer running. Refreshed.');
       await rig.controller.refresh();
       expect(_state(rig)[_ns], isNull);
       expect(_state(rig).entries.containsKey(_ns), isFalse);
@@ -300,7 +300,7 @@ void main() {
       rig.host.next = BridgeOutcome.lostAfterWrite;
       expect(await rig.controller.save(_ns), isFalse);
       expect(_failure(rig).kind, PluginConfigFailureKind.unknown);
-      expect(_failure(rig).message, 'Connection interrupted; reread');
+      expect(_failure(rig).message, 'Connection lost. Settings reloaded.');
       // The write reached the Host (and landed) before its answer was lost.
       await _until(() => rig.host.writes().length == 1, what: 'the write at the Host');
       expect(await rig.controller.retry(_ns), isTrue);
@@ -354,7 +354,7 @@ void main() {
       expect(shown.secretConfigured(token), isTrue, reason: 'its presence is still a fact');
       await expectLater(
         rig.controller.setSecret(token, 'tok'),
-        throwsA(isA<EngineSettingsFailure>().having((e) => e.message, 'message', 'Requires plugin adaptation before setting')),
+        throwsA(isA<EngineSettingsFailure>().having((e) => e.message, 'message', 'Needs plugin support')),
       );
       expect(rig.host.writes(), isEmpty);
     });

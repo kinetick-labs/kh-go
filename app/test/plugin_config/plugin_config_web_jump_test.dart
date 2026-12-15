@@ -69,7 +69,7 @@ Future<List<DshWebTarget>> _open(WidgetTester tester, MemoryPluginConfigApi api)
 
 /// A held edit: Units → imperial (applies on a reload).
 Future<void> _holdEdit(WidgetTester tester) async {
-  await tester.tap(find.text('Unit'));
+  await tester.tap(find.text('Units'));
   await settle(tester);
   await tester.tap(find.text('imperial').last);
   await settle(tester);
@@ -85,11 +85,11 @@ void main() {
     final opened = await _open(tester, api);
     await _holdEdit(tester);
 
-    await tester.tap(find.text('Settings in web version'));
+    await tester.tap(find.text('Set up on the web'));
     await settle(tester);
     expect(find.text('Discard changes?'), findsOneWidget);
     expect(opened, isEmpty);
-    await tester.tap(find.text('Continue editing'));
+    await tester.tap(find.text('Keep editing'));
     await settle(tester);
     expect(opened, isEmpty);
     expect(find.text('Unsaved'), findsOneWidget, reason: 'the edit is still there');
@@ -100,7 +100,7 @@ void main() {
     final opened = await _open(tester, api);
     await _holdEdit(tester);
 
-    await tester.tap(find.text('Settings in web version'));
+    await tester.tap(find.text('Set up on the web'));
     await settle(tester);
     await tester.tap(find.byKey(const ValueKey('plugin-config-web-discard')));
     await settle(tester);
@@ -112,7 +112,7 @@ void main() {
 
   testWidgets('no held edits: straight there, no question', (tester) async {
     final opened = await _open(tester, sampleConfigApi());
-    await tester.tap(find.text('Settings in web version'));
+    await tester.tap(find.text('Set up on the web'));
     await settle(tester);
     expect(find.text('Discard changes?'), findsNothing);
     expect(opened.single.pluginItem, _card);
@@ -124,9 +124,9 @@ void main() {
     await _holdEdit(tester);
     await tester.tap(find.byKey(_primary));
     await settle(tester);
-    expect(tester.widget<Text>(find.byKey(_status)).data, 'Saving...');
+    expect(tester.widget<Text>(find.byKey(_status)).data, 'Saving…');
     expect(tester.widget<EngineFieldRow>(find.byKey(_web)).enabled, isFalse);
-    await tester.tap(find.text('Settings in web version'), warnIfMissed: false);
+    await tester.tap(find.text('Set up on the web'), warnIfMissed: false);
     await settle(tester);
     expect(opened, isEmpty);
     expect(find.text('Discard changes?'), findsNothing);
@@ -138,9 +138,9 @@ void main() {
     expect(tester.widget<EngineFieldRow>(find.byKey(_web)).enabled, isFalse, reason: 'still reloading');
     api.gate!.complete();
     await settle(tester);
-    expect(tester.widget<Text>(find.byKey(_status)).data, 'Took effect');
+    expect(tester.widget<Text>(find.byKey(_status)).data, 'Applied');
     expect(tester.widget<EngineFieldRow>(find.byKey(_web)).enabled, isTrue);
-    await tester.tap(find.text('Settings in web version'));
+    await tester.tap(find.text('Set up on the web'));
     await settle(tester);
     expect(find.text('Discard changes?'), findsNothing, reason: 'the save took them');
     expect(opened.single.pluginItem, _card);
@@ -149,7 +149,7 @@ void main() {
   testWidgets('a field only KH Go Web edits goes the page\'s way: asks, then the plugin\'s card', (tester) async {
     final api = MemoryPluginConfigApi([voiceEntry(), translatorEntry(), _weatherWithWebField()]);
     final opened = await _open(tester, api);
-    final row = find.text('Edit this item in the web version');
+    final row = find.text('Edit this item on the web');
     expect(row, findsOneWidget);
 
     await tester.tap(row);
@@ -160,7 +160,7 @@ void main() {
     await tester.tap(row);
     await settle(tester);
     expect(find.text('Discard changes?'), findsOneWidget);
-    await tester.tap(find.text('Continue editing'));
+    await tester.tap(find.text('Keep editing'));
     await settle(tester);
     expect(opened, hasLength(1));
   });
@@ -187,6 +187,6 @@ void main() {
     await tester.runAsync(() => c.read(uiModeProvider.notifier).set(UiMode.web));
     await tester.tap(find.text('go'));
     await settle(tester);
-    expect(c.read(webOpenProvider)!.target.pluginItem, ['weather', ..._card]);
+    expect(c.read(webOpenProvider)!.target.pluginItem, ['weather', 'Weather', '@acme/dsh-weather']);
   });
 }

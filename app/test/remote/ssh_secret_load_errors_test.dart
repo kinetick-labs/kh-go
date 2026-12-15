@@ -162,7 +162,7 @@ void main() {
       await tester.ensureVisible(rig.key);
       await tester.pumpAndSettle();
       await tester.enterText(rig.key, _privateKey);
-      final test = find.widgetWithText(FilledButton, 'Test connection');
+      final test = find.widgetWithText(FilledButton, 'Test');
       await tester.ensureVisible(test);
       await tester.tap(test);
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));

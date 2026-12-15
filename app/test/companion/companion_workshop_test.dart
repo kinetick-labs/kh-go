@@ -238,7 +238,7 @@ void main() {
     final character = jsonDecode(File('${store.pack.path}/character/character.json').readAsStringSync()) as Map;
     expect(character, {'schema': 1, 'name': 'm', 'model': 'm.model3.json'});
     final index = jsonDecode(File('${store.pack.path}/character/index.json').readAsStringSync()) as List;
-    expect(index, containsAll(['character.json', 'data/Character.json', 'Data/Index.JSON', 'CatInstructions.json']));
+    expect(index, containsAll(['character.json', 'data/Character.json', 'data/Index.JSON', 'cat-description.json']));
     expect(await store.unavailableReason(), isNull);
   });
 

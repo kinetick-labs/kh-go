@@ -352,9 +352,9 @@ void main() {
     });
 
     test('errors in words', () {
-      expect(diagnosticsErrorText(PlatformException(code: 'permission')), 'No storage permission; cannot save to "Downloads"');
-      expect(diagnosticsErrorText(const FileSystemException('no space')), 'Not enough storage space; failed to generate diagnostic package');
-      expect(diagnosticsErrorText(StateError('x')), 'Failed to export diagnostic package');
+      expect(diagnosticsErrorText(PlatformException(code: 'permission')), 'No storage permission to save to Downloads');
+      expect(diagnosticsErrorText(const FileSystemException('no space')), 'Not enough storage to create the diagnostics bundle');
+      expect(diagnosticsErrorText(StateError('x')), 'Couldn’t export diagnostics bundle');
     });
   });
 }

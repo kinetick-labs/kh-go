@@ -80,7 +80,7 @@ void main() {
       );
       final index = SettingsSearchIndex(spots: [spot], features: const [], zh: _zh, en: _en);
       expect((titles, keywords), (2, 2));
-      for (final query in ['a', 'al', 'alpha', 'first', 'First one']) {
+      for (final query in ['a', 'al', 'alpha', 'first', 'first item']) {
         expect(index.search(query).single.spot, same(spot));
       }
       expect(index.search('missing'), isEmpty);
@@ -101,13 +101,13 @@ void main() {
         ))
           hit.spot?.id,
       ];
-      expect(ids('Desktop pet'), contains(Spots.petOutsideApp.id));
-      expect(ids('Show in floating window'), isNot(contains(Spots.petOverlayShows.id)));
+      expect(ids('Show outside the app'), contains(Spots.petOutsideApp.id));
+      expect(ids('Show in the floating window'), isNot(contains(Spots.petOverlayShows.id)));
     });
 
     test('Android system commands find the phone page, not the engine shell', () {
       final androidShell = SettingsIndex.entry(SettingsPageId.phoneAndroidShell);
-      for (final query in ['Android Shell', 'System commands', 'system-command']) {
+      for (final query in ['Android Shell', 'system-command channel', 'system-command']) {
         expect(_search(query).first.spot, androidShell, reason: query);
       }
       expect(_search('bash').first.spot, SettingsIndex.entry(SettingsPageId.shell));
@@ -118,13 +118,13 @@ void main() {
       for (final query in ['Always allow', 'always allow']) {
         expect(_ids(query).first, alwaysAllow.id, reason: query);
       }
-      expect(_ids('Do not ask again'), contains(alwaysAllow.id));
+      expect(_ids('without asking'), contains(alwaysAllow.id));
     });
 
     test('lower case, full width folded, spaces dropped', () {
       expect(normalizeQuery('ＡＰＩ　Key'), 'apikey');
       expect(normalizeQuery(' Dark  Mode '), 'darkmode');
-      expect(normalizeQuery('Dark color'), 'Dark');
+      expect(normalizeQuery('Dark color'), 'darkcolor');
     });
 
     test('Dark and dark both find Appearance first, whatever the app language', () {
@@ -139,11 +139,11 @@ void main() {
       }
     });
 
-    test('Keep alive and Background keep alive find Background running by the old names, and say so', () {
+    test('Keep alive and Background activity find Background running by the old names, and say so', () {
       final hit = _search('Keep alive').first;
       expect(hit.spot, SettingsIndex.entry(SettingsPageId.background));
-      expect(hit.synonym, 'Keep alive');
-      expect(_search('Background keep alive').first.spot, SettingsIndex.entry(SettingsPageId.background));
+      expect(hit.synonym, 'keep alive');
+      expect(_search('Background activity').first.spot, SettingsIndex.entry(SettingsPageId.background));
       final title = _search('Background running').first;
       expect(title.spot, SettingsIndex.entry(SettingsPageId.background));
       expect(title.synonym, isNull);
@@ -151,19 +151,19 @@ void main() {
 
     test('renamed pages answer to their old names', () {
       for (final (old, page) in [
-        ('Model channels', SettingsPageId.models),
+        ('model providers', SettingsPageId.models),
         ('Engine settings', SettingsPageId.engineParams),
         ('Speech recognition', SettingsPageId.voice),
-        ('General settings', SettingsPageId.interface),
+        ('general', SettingsPageId.interface),
       ]) {
         expect(_ids(old), contains(SettingsIndex.entry(page).id), reason: old);
       }
       expect(_ids('Engine'), contains(SettingsIndex.entry(SettingsPageId.engine).id));
     });
 
-    test('Do not ask me and Auto-run commands both find Permissions', () {
+    test("Don't ask and Auto-run commands both find Permissions", () {
       final permission = SettingsIndex.entry(SettingsPageId.permission).id;
-      expect(_ids('Do not ask me'), contains(permission));
+      expect(_ids("Don't ask"), contains(permission));
       expect(_ids('Auto-run commands'), contains(permission));
       // Gone from the hub: it is Permissions' Full permissions now.
       expect(_ids('Auto-run commands').first, permission);
@@ -214,14 +214,14 @@ void main() {
 
     testWidgets('a synonym hit names the synonym after the title', (tester) async {
       await _pumpSearch(tester);
-      await _type(tester, 'Do not ask me');
-      expect(find.textContaining('· Do not ask me'), findsWidgets);
+      await _type(tester, "Don't ask");
+      expect(find.textContaining("· don't ask", findRichText: true), findsWidgets);
     });
 
     testWidgets('a result opens its page at the row, back comes here, and the search is remembered', (tester) async {
       await _pumpSearch(tester);
       await _type(tester, 'Font size');
-      await tester.tap(find.text('Conversation font size'));
+      await tester.tap(find.textContaining('Chat text size', findRichText: true));
       for (var i = 0; i < 30; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
@@ -248,20 +248,20 @@ void main() {
       expect(find.text('Recent'), findsOneWidget);
       await tester.tap(find.text('Keep alive'));
       await tester.pumpAndSettle();
-      expect(find.text('Background running · Keep alive'), findsOneWidget);
+      expect(find.textContaining('Background running · keep alive', findRichText: true), findsOneWidget);
     });
 
     testWidgets('a row that isn\'t there right now says why', (tester) async {
       await _pumpSearch(tester, overrides: _overrides(host: const HostRef.ssh('lab')));
       await _type(tester, 'Personal preferences');
-      expect(find.text('Available when connected to this device'), findsOneWidget);
+      expect(find.text("Available on this phone's engine"), findsOneWidget);
     });
 
     testWidgets('nothing found: Ask AI with the question as typed, into a new chat', (tester) async {
       await _pumpSearch(tester);
       await _type(tester, 'How do I export the conversation as PDF');
-      expect(find.text('No matching settings found'), findsOneWidget);
-      await tester.tap(find.text('Ask AI: ’How do I export the conversation as PDF’'));
+      expect(find.text('No matching settings'), findsOneWidget);
+      await tester.tap(find.text(_zh.searchAskAi('How do I export the conversation as PDF')));
       await tester.pumpAndSettle();
       expect(_container(tester).read(composeInboxProvider).single.text, '/dsh-go-guide How do I export the conversation as PDF');
     });
@@ -269,7 +269,7 @@ void main() {
     testWidgets('no Ask AI in Web mode', (tester) async {
       await _pumpSearch(tester, overrides: [..._overrides(), askAiAvailableProvider.overrideWithValue(false)]);
       await _type(tester, 'How do I export the conversation as PDF');
-      expect(find.text('No matching settings found'), findsOneWidget);
+      expect(find.text('No matching settings'), findsOneWidget);
       expect(find.textContaining('Ask AI'), findsNothing);
     });
 
@@ -287,7 +287,7 @@ void main() {
       for (final q in ['Floating window', 'Accessibility', 'Battery optimization']) {
         await _type(tester, q);
         expect(find.text(_zh.harmonySearchUnavailable), findsOneWidget, reason: q);
-        expect(find.text('No matching settings found'), findsNothing, reason: q);
+        expect(find.text('No matching settings'), findsNothing, reason: q);
       }
       // Phone control by its old name finds what stands in for it there.
       for (final q in ['Phone control', 'phone control']) {
@@ -296,16 +296,16 @@ void main() {
         expect(find.textContaining(_zh.systemActionsTitle, findRichText: true), findsWidgets, reason: q);
       }
       await _type(tester, 'How do I export the conversation as PDF');
-      expect(find.text('No matching settings found'), findsOneWidget);
+      expect(find.text('No matching settings'), findsOneWidget);
       expect(find.text(_zh.harmonySearchUnavailable), findsNothing);
-      await _type(tester, 'Run in background');
-      expect(find.text('No matching settings found'), findsNothing);
+      await _type(tester, 'Background running');
+      expect(find.text('No matching settings'), findsNothing);
       expect(find.text(_zh.harmonySearchUnavailable), findsNothing);
     });
 
     testWidgets('on HarmonyOS: the progress notification is listed by its own name', (tester) async {
       await _pumpSearch(tester, overrides: [..._overrides(), operatingSystemProvider.overrideWithValue('ohos')]);
-      await _type(tester, 'Progress notifications');
+      await _type(tester, 'Progress notification');
       expect(find.text(_zh.harmonyLiveSwitch), findsOneWidget);
       expect(find.text(_zh.liveSettingsSwitch), findsNothing);
     });
@@ -314,11 +314,11 @@ void main() {
       await _pumpSearch(tester, overrides: [..._overrides(), operatingSystemProvider.overrideWithValue('android')]);
       for (final q in ['Floating window', 'Phone control', 'Accessibility', 'phone control', 'Battery optimization']) {
         await _type(tester, q);
-        expect(find.text('No matching settings found'), findsNothing, reason: q);
+        expect(find.text('No matching settings'), findsNothing, reason: q);
         expect(find.text(_zh.harmonySearchUnavailable), findsNothing, reason: q);
       }
       await _type(tester, 'How do I export the conversation as PDF');
-      expect(find.text('No matching settings found'), findsOneWidget);
+      expect(find.text('No matching settings'), findsOneWidget);
       expect(find.text(_zh.harmonySearchUnavailable), findsNothing);
     });
   });

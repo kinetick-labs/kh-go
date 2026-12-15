@@ -250,11 +250,11 @@ void main() {
       final seen = <PetEvent>[];
       bus.events.listen(seen.add);
       bus.alert(
-        ChatAlert(host: local, sessionId: 'a', kind: AlertKind.failed, key: turnKey, title: 't', text: 'Interrupted · Engine was restarted'),
+        ChatAlert(host: local, sessionId: 'a', kind: AlertKind.failed, key: turnKey, title: 't', text: '已中断 · 引擎重启过'),
         t0,
       );
       bus.alert(
-        ChatAlert(host: local, sessionId: 'a', kind: AlertKind.failed, key: turnKey, title: 't', text: 'This round failed'),
+        ChatAlert(host: local, sessionId: 'a', kind: AlertKind.failed, key: turnKey, title: 't', text: 'This turn failed'),
         t0,
       );
       expect(seen.map((e) => e.kind), [PetEventKind.stopped, PetEventKind.failed]);
@@ -446,8 +446,8 @@ void main() {
   group('bubbles (§2.6)', () {
     test('words, with the title for another conversation', () {
       final d = Drive();
-      d.set(events: [event(PetEventKind.failed, 'b', t0, title: 'Fix duplicate login submission')]);
-      expect(d.mood.bubble!.text, 'Fix duplicate login submissions · Error');
+      d.set(events: [event(PetEventKind.failed, 'b', t0, title: 'Fix login')]);
+      expect(d.mood.bubble!.text, 'Fix login · Something went wrong');
       expect(d.mood.bubble!.target, const PetTarget(local, 'b'));
     });
 
@@ -456,7 +456,7 @@ void main() {
       d.set(
         events: [event(PetEventKind.approval, 'b', t0, title: 'one two three four five six seven eight nine ten eleven twelve thirteen', key: 'e1')],
       );
-      expect(d.mood.bubble!.text, 'One two three four five six seven eight nine ten eleven... · Waiting for your confirmation');
+      expect(d.mood.bubble!.text, 'one two thre… · Needs approval');
     });
 
     test('nothing for alerts that did not reach the person', () {
@@ -483,14 +483,14 @@ void main() {
       }
     });
 
-    test('several within 2 s merge: "3 conversations finished"', () {
+    test('several within 2 s merge: "3 chats finished"', () {
       final d = Drive();
       d.set(events: [event(PetEventKind.done, 'a', t0), event(PetEventKind.done, 'b', t0)]);
       d.wait(const Duration(milliseconds: 1500));
       d.set(events: [event(PetEventKind.done, 'c', d.now)]);
       d.wait(const Duration(milliseconds: 1600));
       expect(d.mood.bubble!.count, 3);
-      expect(d.mood.bubble!.text, '3 conversations finished');
+      expect(d.mood.bubble!.text, '3 chats finished');
     });
 
     test('a waiting request goes first; the earlier one waits its turn', () {

@@ -30,7 +30,7 @@ void main() {
   Finder toggleFor(String title) =>
       find.descendant(of: find.widgetWithText(BundleTile, title), matching: find.byType(Switch));
 
-  for (final (title, enabled) in [('dsh-approval-gate', true), ('Conversation search', false)]) {
+  for (final (title, enabled) in [('dsh-approval-gate', true), ('Session search', false)]) {
     testWidgets('installed switch is named $title and reports its state', (tester) async {
       final semantics = tester.ensureSemantics();
       try {
@@ -51,15 +51,15 @@ void main() {
     final semantics = tester.ensureSemantics();
     try {
       await pumpScreen(tester);
-      const title = 'Conversation search';
+      const title = 'Session search';
       final row = find.widgetWithText(BundleTile, title);
-      expect(find.descendant(of: row, matching: find.text('Can')), findsOneWidget);
+      expect(find.descendant(of: row, matching: find.text('S')), findsOneWidget);
       final rowNode = tester.getSemantics(row);
       final rowData = rowNode.getSemanticsData();
       expect(rowData.label, contains(title));
       expect(rowData.label, contains('Official'));
       expect(rowData.label, contains('0.2.1-rc.2'));
-      expect(rowData.label, contains('A tool that lets the agent search historical conversations.'));
+      expect(rowData.label, contains('Search earlier sessions'));
       expect(rowData.flagsCollection.isButton, isTrue);
       expect(rowData.hasAction(ui.SemanticsAction.tap), isTrue);
 
@@ -69,7 +69,7 @@ void main() {
           .evaluate()
           .expand((node) => node.getSemanticsData().label.split('\n'))
           .map((line) => line.trim());
-      expect(spokenLines, isNot(contains('Can')));
+      expect(spokenLines, isNot(contains('S')));
 
       final switchNode = tester.getSemantics(toggleFor(title));
       final switchData = switchNode.getSemanticsData();

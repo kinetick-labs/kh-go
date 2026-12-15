@@ -25,7 +25,7 @@ void main() {
   group('lineage', () {
     test('catalog order, states, modes and the nested child', () {
       final nodes = buildLineage(parentId, sampleAgentSessions());
-      expect(nodes.map((n) => n.label), ['Review changes', 'Test for adding connection points', 'Check CI logs']);
+      expect(nodes.map((n) => n.label), ['Review changes', 'Add rapid-click tests', 'Check CI logs']);
       expect(nodes.map((n) => n.state), [AgentRunState.completed, AgentRunState.running, AgentRunState.failed]);
       expect(nodes[2].mode, SubagentMode.oneShot);
       expect(nodes.first.title, 'Review the login fix');
@@ -113,7 +113,7 @@ void main() {
       final agents = container.read(headerAgentsProvider(reviewerId));
       expect(agents.isChild, isTrue);
       expect(agents.parent!.label, 'Review changes');
-      expect(agents.parent!.parentTitle, 'Fix duplicate login submission');
+      expect(agents.parent!.parentTitle, 'Fix duplicate login submissions');
       expect(agents.parent!.address.mode, SubagentMode.continuable);
       expect(agents.children, 1);
     });
@@ -191,7 +191,7 @@ void main() {
         member: TeamMember(id: 'p', name: 'p', lead: false, phase: 'provisioning'),
         running: false,
       );
-      expect(provisioning.stateLabel, 'Preparing');
+      expect(provisioning.stateLabel, 'Provisioning');
     });
 
     test('tasks parse with readiness and owners', () {

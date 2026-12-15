@@ -250,7 +250,7 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
       expect(find.text('test-image.jpg'), findsOneWidget);
-      expect(find.text('Image not found · tap to retry'), findsOneWidget);
+      expect(find.text('Image not found · Tap to retry'), findsOneWidget);
       expect(find.byIcon(AppIcons.imageBroken), findsOneWidget);
       await tester.tap(find.text('test-image.jpg'));
       await tester.pump();
@@ -269,7 +269,7 @@ void main() {
 
   group('the rest of a reply', () {
     testWidgets('a task item: its box takes the bullet\'s place, its text stays on the column', (tester) async {
-      await tester.pumpWidget(testApp(_reply('- 普通一项\n- [ ] 待办一项\n  - [x] 子任务\n- 又一项')));
+      await tester.pumpWidget(testApp(_reply('- A normal item\n- [ ] A to-do item\n  - [x] Subtask\n- Another item')));
       await tester.pump();
       double left(String label) => tester
           .renderObjectList<RenderParagraph>(find.byType(RichText))
@@ -288,15 +288,16 @@ void main() {
       expect(left('Subtask'), moreOrLessEquals(column + gutter, epsilon: 0.5));
     });
 
-    testWidgets('GitHub alerts are tinted callouts with Chinese titles', (tester) async {
+    testWidgets('GitHub alerts are tinted callouts with English titles', (tester) async {
       await tester.pumpWidget(testApp(_reply(quotesReply)));
       await tester.pump();
       final text = _paintedText(tester);
       for (final title in ['Note', 'Tip', 'Important', 'Warning', 'Caution']) {
         expect(text, contains(title));
       }
-      expect(text, isNot(contains('[!NOTE]')));
-      expect(text, isNot(contains('Note')));
+      for (final marker in ['[!NOTE]', '[!TIP]', '[!IMPORTANT]', '[!WARNING]', '[!CAUTION]']) {
+        expect(text, isNot(contains(marker)));
+      }
     });
 
     testWidgets('HTML bits render, never as raw tags', (tester) async {
@@ -307,7 +308,7 @@ void main() {
       for (final tag in ['<sup>', '<sub>', '<kbd>', '<u>', '<mark>', '<br>', '<details>', '<summary>']) {
         expect(text, isNot(contains(tag)), reason: tag);
       }
-      expect(text, contains('Status: running'));
+      expect(text, contains('Status: Running'));
     });
 
     testWidgets('details start closed and open on tap', (tester) async {
@@ -353,7 +354,7 @@ void main() {
     });
 
     testWidgets('one-digit lists keep the 1.375 em column', (tester) async {
-      await tester.pumpWidget(testApp(_reply('1. 甲\n2. 乙\n\n- 圆点项')));
+      await tester.pumpWidget(testApp(_reply('1. A\n2. B\n\n- Bullet item')));
       await tester.pump();
       final start = tester.getTopLeft(find.byType(MarkdownBody)).dx;
       final body = AppType.chatBody(tester.element(find.byType(MarkdownBody))).fontSize!;
@@ -412,7 +413,7 @@ void main() {
           )
           .dx;
       String reply(int count) =>
-          '1. 上面的列表\n2. 已经读过\n\n- 圆点项\n\n${List.generate(count, (i) => '${i + 1}. 第 ${i + 1} 项').join('\n')}';
+          '1. The list above\n2. Already read\n\n- Bullet item\n\n${List.generate(count, (i) => '${i + 1}. Item ${i + 1}').join('\n')}';
       await tester.pumpWidget(testApp(_reply(reply(9), streaming: true)));
       await tester.pump();
       final above = textX('The list above');
@@ -431,13 +432,13 @@ void main() {
       final widened = textX('Item 10');
       expect(widened, greaterThan(nine));
       for (var i = 1; i <= 9; i++) {
-        expect(textX('第 $i 项'), widened, reason: '第 $i 项');
+        expect(textX('Item $i'), widened, reason: 'Item $i');
       }
     });
 
     testWidgets('a nested list measures its own numbers', (tester) async {
-      final nested = List.generate(10, (i) => '   ${i + 1}. 子项 ${i + 1}').join('\n');
-      await tester.pumpWidget(testApp(_reply('1. 父项\n$nested\n2. 父项二')));
+      final nested = List.generate(10, (i) => '   ${i + 1}. Child ${i + 1}').join('\n');
+      await tester.pumpWidget(testApp(_reply('1. Parent\n$nested\n2. Parent two')));
       await tester.pump();
       expect(tester.takeException(), isNull);
       final start = tester.getTopLeft(find.byType(MarkdownBody)).dx;
@@ -456,7 +457,7 @@ void main() {
     });
 
     testWidgets('a nested list reaching 10 while streaming widens all its items at once', (tester) async {
-      String reply(int count) => '1. 父项\n${List.generate(count, (i) => '   ${i + 1}. 子项 ${i + 1}').join('\n')}';
+      String reply(int count) => '1. Parent\n${List.generate(count, (i) => '   ${i + 1}. Child ${i + 1}').join('\n')}';
       double textX(String text) => tester
           .getTopLeft(
             find.byWidgetPredicate(
@@ -474,12 +475,12 @@ void main() {
       final wide = textX('Child 10');
       expect(wide, greaterThan(narrow));
       for (var i = 1; i <= 9; i++) {
-        expect(textX('子项 $i'), closeTo(wide, 0.5), reason: '子项 $i');
+        expect(textX('Child $i'), closeTo(wide, 0.5), reason: 'Child $i');
       }
     });
 
     testWidgets('a nested list hangs its markers under the parent text', (tester) async {
-      await tester.pumpWidget(testApp(_reply('- 父项\n  - 子项')));
+      await tester.pumpWidget(testApp(_reply('- Parent\n  - Child')));
       await tester.pump();
       final start = tester.getTopLeft(find.byType(MarkdownBody)).dx;
       Finder starting(String text) =>
@@ -494,7 +495,7 @@ void main() {
       await tester.pumpWidget(testApp(Material(child: _reply(codeReply))));
       await tester.pump();
       expect(tester.takeException(), isNull);
-      expect(find.text('Mermaid diagram'), findsOneWidget);
+      expect(find.text('Mermaid chart'), findsOneWidget);
       expect(find.text('Preview'), findsOneWidget);
       // Diff lines carry the diff colours across the whole row.
       final rows = tester.widgetList<Container>(
@@ -517,8 +518,8 @@ void main() {
       await tester.pumpWidget(
         testApp(
           _reply(
-            '看这里：\n\n```dsh-ui\n{"type":"stack","title":"选一个方案","children":[\n'
-            ' {"type":"options","id":"plan","options":[{"label":"方案 A"},{"label":"方案 B"}]}]}\n```',
+            'See here:\n\n```dsh-ui\n{"type":"stack","title":"Pick an option","children":[\n'
+            ' {"type":"options","id":"plan","options":[{"label":"Option A"},{"label":"Option B"}]}]}\n```',
           ),
         ),
       );

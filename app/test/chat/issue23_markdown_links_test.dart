@@ -138,6 +138,7 @@ void main() {
       ('github.io', 'https://github.io'),
       ('deepseek.cn', 'https://deepseek.cn'),
       ('<example.org>', 'https://example.org'),
+      ('notes.com', 'https://notes.com'),
     ]) {
       expect(MarkdownBody.bareDomainLink(target), Uri.parse(site), reason: target);
     }
@@ -164,7 +165,6 @@ void main() {
       'mailto:a@example.com',
       '//example.com',
       'exa mple.com',
-      'notes.com',
       '',
     ]) {
       expect(MarkdownBody.bareDomainLink(target), isNull, reason: target);
@@ -196,12 +196,12 @@ void main() {
     tap(tester, 'example.com');
     await tester.pumpAndSettle();
     expect(workspace.calls, ['stat example.com']);
-    expect(find.text('Open example.com in the browser?'), findsOneWidget);
+    expect(find.text('Open example.com in your browser?'), findsOneWidget);
     // The browser prompt only: no "File Not Found"  preview behind it.
     expect(observer.pushed.skip(count).whereType<PageRoute<dynamic>>(), isEmpty);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(find.text('Open example.com in the browser?'), findsNothing);
+    expect(find.text('Open example.com in your browser?'), findsNothing);
   });
 
   testWidgets('a bare domain that is a workspace file opens the file', (tester) async {
@@ -212,7 +212,7 @@ void main() {
     tap(tester, 'example.com');
     await tester.pump();
     await tester.pump();
-    expect(find.text('Open example.com in the browser?'), findsNothing);
+    expect(find.text('Open example.com in your browser?'), findsNothing);
     expect(observer.pushed.length, count + 1);
     final route = observer.pushed.last as MaterialPageRoute<void>;
     final page = route.builder(tester.element(find.byType(MarkdownBody))) as ArtifactPreviewPage;
@@ -243,6 +243,6 @@ void main() {
     );
     tap(tester, 'example.com');
     await tester.pumpAndSettle();
-    expect(find.text('Open example.com in the browser?'), findsOneWidget);
+    expect(find.text('Open example.com in your browser?'), findsOneWidget);
   });
 }

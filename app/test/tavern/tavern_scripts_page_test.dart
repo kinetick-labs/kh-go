@@ -67,14 +67,14 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('tavern-scripts-import')));
     await tester.pumpAndSettle();
-    expect(find.text('2 scripts added to the script library'), findsOneWidget);
+    expect(find.text('Added 2 scripts to the library'), findsOneWidget);
     expect(find.text('Tools'), findsOneWidget);
     expect(find.text('Status bar'), findsOneWidget);
 
     // Off: it says so, and the chat no longer runs it.
     await tester.tap(find.byKey(const ValueKey('tavern-script-s1')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Disable'));
+    await tester.tap(find.text('Turn off'));
     await tester.pumpAndSettle();
     expect(
       find.descendant(of: find.byKey(const ValueKey('tavern-script-s1')), matching: find.text('Off')),
@@ -87,7 +87,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Export'));
     await tester.pumpAndSettle();
-    expect(shared.single.single.fileName, 'status bar.json');
+    expect(shared.single.single.fileName, 'Status bar.json');
     expect(jsonDecode(utf8.decode(shared.single.single.bytes)), containsPair('enabled', false));
 
     // A folder opens on its own scripts.

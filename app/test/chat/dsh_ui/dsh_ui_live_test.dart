@@ -405,10 +405,10 @@ void main() {
   group('form replies', () {
     test('a form reply reads back as one', () {
       final reply = DshUiReply.form([('Pace', 'Relaxed'), ('Days', '3 days')], title: 'Travel preferences');
-      expect(reply.text, '[dsh-ui reply] Travel preferences\nSubmitted: pace=relaxed; days=3 days');
+      expect(reply.text, '[dsh-ui reply] Travel preferences\nSubmit: Pace=Relaxed;Days=3 days');
       final parsed = parseDshUiReply(reply.text)!;
       expect(parsed.kind, DshUiReplyKind.form);
-      expect(parsed.chipLabel, 'Submitted: pace=relaxed; days=3 days');
+      expect(parsed.chipLabel, 'Submitted: Pace=Relaxed;Days=3 days');
       expect(dshUiAnswerFor(live(trip), parsed)?.nodePath, 'view');
     });
   });
@@ -477,7 +477,7 @@ void main() {
       await pumpFrames(tester);
       await tester.tap(find.text('Generate itinerary'));
       await pumpFrames(tester, 20);
-      expect(sent.single, '[dsh-ui reply] Travel preferences\nSubmitted: pace=compact; days=4 days; traveling with children=no');
+      expect(sent.single, '[dsh-ui reply] Travel preferences\nSubmit: Pace=Compact;Days=4 day;With kids=No');
       expect(find.text('Generate itinerary'), findsNothing);
       expect(find.text('Submitted'), findsOneWidget);
 
@@ -494,7 +494,7 @@ void main() {
       expect(find.text('Submitted'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('stepper-up:view.children[1]')));
       await pumpFrames(tester);
-      expect(find.text('3 days'), findsOneWidget);
+      expect(find.text('3 day'), findsOneWidget);
     });
 
     testWidgets('while a form is sending its fields hold still', (tester) async {
@@ -517,16 +517,16 @@ void main() {
       await pumpFrames(tester);
       await tester.tap(find.byKey(const ValueKey('stepper-up:view.children[1]')));
       await pumpFrames(tester);
-      expect(find.text('3 days'), findsOneWidget);
+      expect(find.text('3 day'), findsOneWidget);
       reply.complete(true);
       await pumpFrames(tester, 20);
-      expect(sent.single, contains('Days=3 days'));
+      expect(sent.single, contains('Days=3 day'));
     });
 
     testWidgets('while the turn runs a form waits', (tester) async {
       await pumpCard(tester, card(trip, state: DshUiState.running));
       expect(find.text('Generate itinerary'), findsNothing);
-      expect(find.text('Can submit after the reply ends'), findsOneWidget);
+      expect(find.text('Submit when the reply is complete'), findsOneWidget);
     });
 
     testWidgets('a quiz checks itself and can be tried again', (tester) async {
@@ -547,7 +547,7 @@ void main() {
       await pumpCard(tester, card(quiz, sent: sent));
       await tester.tap(find.text('3'));
       await pumpFrames(tester, 30);
-      expect(find.text('Correct answer: 2'), findsOneWidget);
+      expect(find.text('Answer: 2'), findsOneWidget);
       expect(find.text('One plus one equals two.'), findsOneWidget);
       await tester.tap(find.text('Try again'));
       await pumpFrames(tester, 30);

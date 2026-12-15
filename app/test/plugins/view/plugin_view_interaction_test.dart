@@ -166,7 +166,7 @@ void main() {
       onAction: (_) async => true,
       frame: false,
     );
-    expect(find.text('No data'), findsNothing);
+    expect(find.text('No data yet'), findsNothing);
     final top = tester.getRect(find.text('Up'));
     final bottom = tester.getRect(find.text('Down'));
     // One gap (16) between the two texts, as if the group were not there.
@@ -197,7 +197,7 @@ void main() {
       expect(find.byType(MarkdownBody), findsNothing);
       final shown = tester.widgetList<RichText>(find.byType(RichText)).map((t) => t.text.toPlainText()).join('\n');
       expect(shown, contains('Synced'));
-      expect(shown, contains('See the Settings diagram for details.'));
+      expect(shown, contains('Next sync at 18:00; see Settings for details'));
       expect(shown, isNot(contains('https://')));
       expect(shown, isNot(contains('**')));
     });
@@ -223,14 +223,14 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await pumpFrames(tester);
       expect(asked, {'asset:photos/a.png'});
-      expect(find.text('Image cannot be displayed'), findsOneWidget);
+      expect(find.text('Can’t display image'), findsOneWidget);
       expect(find.bySemanticsLabel('Sea at dusk'), findsOneWidget);
       semantics.dispose();
     });
 
     testWidgets('no resolver: an asset image is a placeholder', (tester) async {
       await pumpView(tester, {'type': 'image', 'src': 'asset:photos/a.png'});
-      expect(find.text('Image cannot be displayed'), findsOneWidget);
+      expect(find.text('Can’t display image'), findsOneWidget);
     });
   });
 

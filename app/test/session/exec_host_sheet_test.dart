@@ -133,7 +133,7 @@ void main() {
         state: const ExecHostState(hosts: [], selection: null),
         child: const ExecHostSheet(sessionId: _session),
       );
-      expect(find.text('There is no computer available to execute this yet'), findsOneWidget);
+      expect(find.text('No computers to run on yet'), findsOneWidget);
       expect(find.byKey(const ValueKey('exec-host-add')), findsOneWidget);
       expect(find.textContaining('~/.ssh/config'), findsNothing);
     });
@@ -182,7 +182,7 @@ void main() {
       };
       await tester.tap(find.byKey(const ValueKey('exec-host-ssh-build')));
       await settle(tester);
-      expect(find.text('Login denied; check the username and key'), findsOneWidget);
+      expect(find.text('Sign-in was refused. Check the user name and key'), findsOneWidget);
       expect(find.textContaining('Permission denied'), findsOneWidget);
       refuse = false;
       await tester.tap(find.byKey(const ValueKey('exec-host-retry')));
@@ -201,13 +201,13 @@ void main() {
           _listing(args['path'] as String? ?? '/home/me', [('src', false)]);
       await tester.tap(find.byKey(const ValueKey('exec-host-ssh-build')));
       await settle(tester);
-      await tester.tap(find.byTooltip('Enter path'));
+      await tester.tap(find.byTooltip('Enter a path'));
       await settle(tester);
       await tester.enterText(find.byKey(const ValueKey('exec-host-path')), '/srv/app');
       await tester.testTextInput.receiveAction(TextInputAction.go);
       await settle(tester);
       expect(carrier.argsOf('execHostOption/listDirectories').last['path'], '/srv/app');
-      expect(find.text('Run in "app" '), findsOneWidget);
+      expect(find.text('Run in “app”'), findsOneWidget);
     });
   });
 }

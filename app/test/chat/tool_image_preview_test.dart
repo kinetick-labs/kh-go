@@ -255,7 +255,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ToolImageStrip), findsOneWidget);
 
-      await tester.tap(find.textContaining('Execute'));
+      await tester.tap(find.textContaining('Ran 1 command'));
       await tester.pumpAndSettle();
       expect(find.byType(ToolImageStrip), findsNothing);
       expect(tester.takeException(), isNull);

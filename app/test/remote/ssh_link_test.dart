@@ -305,7 +305,7 @@ void main() {
           isA<HostLinkError>()
               .having((e) => e.kind, 'kind', HostLinkErrorKind.hostKeyMismatch)
               .having((e) => e.retryable, 'retryable', isFalse)
-              .having((e) => e.detail, 'detail', contains('Reset fingerprint'))
+              .having((e) => e.detail, 'detail', contains('reset its fingerprint'))
               .having((e) => e.detail, 'detail', contains('SHA256:evil')),
         ),
       );

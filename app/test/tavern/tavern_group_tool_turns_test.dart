@@ -37,7 +37,7 @@ class _GroupTools extends PreviewTavern {
 
   static const _rolls = {
     'lt-a': (label: 'Stealth', dice: '1d6', values: [4], total: 4, actor: _lin),
-    'lt-b': (label: 'Persuade', dice: '1d20', values: [17], total: 17, actor: _star),
+    'lt-b': (label: 'Persuasion', dice: '1d20', values: [17], total: 17, actor: _star),
   };
 
   Map<String, Object?> _token(String node) => {'nodeId': node, 'seq': 1, 'sourceEpoch': 0, 'contentVersion': 1};
@@ -158,9 +158,9 @@ void main() {
     await tester.pumpAndSettle();
     final a = 'tavern-tools-${tavern.replies['lt-a']}';
     final b = 'tavern-tools-${tavern.replies['lt-b']}';
-    expect(_in(a, find.text('Stealth: 🎲 1d6 rolled 4')), findsOneWidget);
+    expect(_in(a, find.text('Stealth:🎲 1d6 rolled 4')), findsOneWidget);
     expect(_in(a, find.textContaining('Persuade')), findsNothing);
-    expect(_in(b, find.text('Persuasion: 🎲 1d20 rolled 17')), findsOneWidget);
+    expect(_in(b, find.text('Persuasion:🎲 1d20 rolled 17')), findsOneWidget);
     expect(_in(b, find.textContaining('Stealth')), findsNothing);
   });
 
@@ -178,6 +178,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(tavern.known, contains('lt-b'));
     await tester.ensureVisible(find.byKey(ValueKey(b)));
-    expect(_in(b, find.text('Persuasion: 🎲 1d20 rolled 17')), findsOneWidget);
+    expect(_in(b, find.text('Persuasion:🎲 1d20 rolled 17')), findsOneWidget);
   });
 }

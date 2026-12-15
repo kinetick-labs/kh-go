@@ -100,7 +100,7 @@ void main() {
     };
     await show(tester, const ConnectorsEntry());
     expect(relay.streams.ids, isNot(contains('mcpManager/watch')));
-    await tester.tap(find.text('Connectors and MCP'));
+    await tester.tap(find.text('Connectors & MCP'));
     await pumpFrames(tester);
     relay.streams.send('mcpManager/watch', [
       {
@@ -139,7 +139,7 @@ void main() {
       'earlierRuns': [],
     });
     await pumpFrames(tester);
-    await tester.tap(find.text('Continue all'));
+    await tester.tap(find.text('Resume all'));
     await pumpFrames(tester);
     expect(relay.argsOf('sessionAutoResume/decide').single, {
       'decision': {

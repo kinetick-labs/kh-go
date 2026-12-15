@@ -82,7 +82,7 @@ void main() {
         HomeShell(chatBuilder: (_) => const SizedBox.expand(), initiallyOpen: true),
         _live(host),
       );
-      expect(find.text('All conversations'), findsOneWidget);
+      expect(find.text('All chats'), findsOneWidget);
       expect(_titles(tester), hasLength(6));
 
       await _openSwitcher(tester);
@@ -103,10 +103,10 @@ void main() {
       await _openSwitcher(tester);
       await tester.tap(find.text('notes'));
       await _settle(tester);
-      expect(find.text('No conversations here yet'), findsOneWidget);
+      expect(find.text('No chats here yet'), findsOneWidget);
 
       await _openSwitcher(tester);
-      await tester.tap(find.text('All conversations').last);
+      await tester.tap(find.text('All chats').last);
       await _settle(tester);
       expect(_titles(tester), hasLength(6));
       expect(container.read(workspacePrefsProvider).selected, isNull);
@@ -167,7 +167,7 @@ void main() {
       await tester.enterText(find.byType(SearchCapsule), 'no-such-project');
       tester.view.viewInsets = const FakeViewPadding(bottom: 640);
       await _settle(tester);
-      expect(find.text('Not found'), findsOneWidget);
+      expect(find.text('No results'), findsOneWidget);
       expect(find.text('notes'), findsNothing);
       expect(find.text('Add workspace'), findsOneWidget);
       final view = tester.view;
@@ -177,9 +177,9 @@ void main() {
 
       await tester.tap(find.byIcon(AppIcons.clear));
       await _settle(tester);
-      expect(find.text('Not found'), findsNothing);
+      expect(find.text('No results'), findsNothing);
       expect(find.text('notes'), findsOneWidget);
-      expect(find.widgetWithText(ListPageRow, 'All conversations'), findsOneWidget);
+      expect(find.widgetWithText(ListPageRow, 'All chats'), findsOneWidget);
       await tester.ensureVisible(find.text('Manage workspaces'));
       await tester.pump();
       await tester.tap(find.text('Manage workspaces'));
@@ -214,7 +214,7 @@ void main() {
       await _pump(tester, HomeShell(chatBuilder: (_) => const SizedBox.expand(), initiallyOpen: true), [
         sessionsProvider.overrideWith(() => FakeSessions(sampleSessions())),
       ]);
-      expect(find.text('All conversations'), findsNothing);
+      expect(find.text('All chats'), findsNothing);
       expect(find.byType(WorkspaceSwitcher), findsNothing);
     });
   });
@@ -233,7 +233,7 @@ void main() {
       expect(find.byType(DirectoryLocationsSheet), findsOneWidget);
       expect(find.text('Phone storage'), findsOneWidget);
 
-      await tester.tap(find.text('Home directory'));
+      await tester.tap(find.text('Home'));
       await _settle(tester);
       expect(find.byType(DirectoryBrowserPage), findsOneWidget);
       expect(host.argsOf('directoryPicker/list').last, {'path': '/root'});
@@ -255,27 +255,27 @@ void main() {
       await tester.tap(find.text('Create'));
       await _settle(tester);
       expect(host.argsOf('directoryPicker/createDirectory').single, {'path': '/root/code', 'name': 'new-app'});
-      expect(find.text('Add "new-app"'), findsOneWidget);
+      expect(find.text('Add “new-app”'), findsOneWidget);
 
       // Back goes up one level before it leaves the browser.
       await tester.tap(find.byTooltip('Back'));
       await _settle(tester);
-      expect(find.text('Add "code"'), findsOneWidget);
+      expect(find.text('Add “code”'), findsOneWidget);
       await tester.tap(find.text('new-app'));
       await _settle(tester);
 
-      await tester.tap(find.text('Add "new-app"'));
+      await tester.tap(find.text('Add “new-app”'));
       await _settle(tester);
       expect(host.argsOf('workspace/create').single, {
         'request': {'path': '/root/code/new-app'},
       });
       expect(find.byType(DirectoryBrowserPage), findsNothing);
-      expect(find.text('Added "new-app"'), findsOneWidget);
+      expect(find.text('Added “new-app”'), findsOneWidget);
       final prefs = container.read(workspacePrefsProvider);
       expect(container.read(workspacesProvider).byId(prefs.selected)?.path, '/root/code/new-app');
       expect(prefs.recent, ['/root/code']);
       // The drawer now shows the new, empty workspace.
-      expect(find.text('No conversations here yet'), findsOneWidget);
+      expect(find.text('No chats here yet'), findsOneWidget);
     });
 
     testWidgets('a typed path opens the browser there; a missing one stays put', (tester) async {
@@ -294,7 +294,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'sdcard');
       await tester.tap(find.text('Go'));
       await tester.pump();
-      expect(find.text('Enter the full path, e.g. /root/workspace or C:/Users/me'), findsOneWidget);
+      expect(find.text('Enter the full path, like /root/workspace or C:/Users/me'), findsOneWidget);
       await tester.enterText(find.byType(TextField), '/sdcard/Documents/');
       await tester.tap(find.text('Go'));
       await _settle(tester);
@@ -332,8 +332,8 @@ void main() {
       final host = sampleWorkspaceHost();
       final container = await _pump(tester, const WorkspacesPage(), _live(host));
       expect(find.text('3 workspaces'), findsOneWidget);
-      expect(find.text('4 conversations'), findsOneWidget);
-      expect(find.text('No conversations'), findsOneWidget);
+      expect(find.text('4 chats'), findsOneWidget);
+      expect(find.text('No chats'), findsOneWidget);
 
       Future<void> openSheet(String title) async {
         await tester.tap(find.text(title).first);
@@ -347,7 +347,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'Blog');
       await tester.tap(find.text('Save'));
       await _settle(tester);
-      expect(find.text('A workspace with the same name already exists'), findsOneWidget);
+      expect(find.text('A workspace with this name already exists'), findsOneWidget);
       await openSheet('notes');
       await tester.tap(find.text('Rename'));
       await _settle(tester);
@@ -393,7 +393,7 @@ void main() {
       await openSheet('dsh-app');
       await tester.tap(find.text('Remove workspace'));
       await _settle(tester);
-      expect(find.text('Remove "dsh-app"?'), findsOneWidget);
+      expect(find.text('Remove “dsh-app”?'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       await _settle(tester);
       expect(host.argsOf('workspace/delete'), isEmpty);
@@ -405,7 +405,7 @@ void main() {
       expect(host.argsOf('workspace/delete').single, {
         'request': {'workspaceId': 'ws-3'},
       });
-      expect(find.text('Removed "dsh-app"'), findsOneWidget);
+      expect(find.text('Removed “dsh-app”'), findsOneWidget);
       expect(find.text('2 workspaces'), findsOneWidget);
     });
 
@@ -414,7 +414,7 @@ void main() {
       final container = await _pump(tester, const WorkspacesPage(), _live(host));
       await tester.tap(find.text('Blog'));
       await _settle(tester);
-      await tester.tap(find.text('Start a new conversation here'));
+      await tester.tap(find.text('New chat here'));
       await _settle(tester);
       expect(container.read(workspacePrefsProvider).selected, 'ws-2');
       expect(container.read(currentSessionProvider), isNull);
@@ -446,7 +446,7 @@ void main() {
       await _settle(tester);
       expect(host.argsOf('directoryPicker/createDirectory').single, {'path': '/root/code', 'name': 'new-app'});
       expect(host.argsOf('workspace/create'), isEmpty);
-      expect(find.text('Select "new-app"'), findsOneWidget);
+      expect(find.text('Choose “new-app”'), findsOneWidget);
       expect(find.byTooltip('New folder'), findsNothing);
     });
 
@@ -461,7 +461,7 @@ void main() {
       final relay = FakeWorkspaceHost(home: '/Users/me', folders: ['/Users/me/code'], canCreate: false);
       relay.createByPath[relay.home] = true;
       await _pump(tester, const DirectoryBrowserPage(), relayOverrides(relay));
-      expect(find.text('Select "Home directory" '), findsOneWidget);
+      expect(find.text('Choose “Home”'), findsOneWidget);
       expect(find.text('code'), findsOneWidget);
       expect(find.byTooltip('New folder'), findsNothing);
     });
@@ -469,7 +469,7 @@ void main() {
     testWidgets('a native-picker host says it can’t browse here', (tester) async {
       final native = FakeWorkspaceHost(browse: false);
       await _pump(tester, const DirectoryBrowserPage(), workspaceOverrides(native));
-      expect(find.text('This host cannot browse folders here'), findsOneWidget);
+      expect(find.text('This host can’t browse folders here'), findsOneWidget);
       expect(find.text('Retry'), findsNothing);
     });
   });

@@ -202,7 +202,7 @@ void main() {
         await tester.tap(find.byType(TurnProcess).at(i));
         await pumpFrames(tester);
       }
-      expect(find.text('Ran 1 command · Changed 2 files · Read 1 file · Searched 1 time'), findsOneWidget);
+      expect(find.text('Ran 1 command · Edited 2 files · Read 1 file · Searched 1 time'), findsOneWidget);
       expect(find.text('Changed 2 files'), findsOneWidget);
       expect(find.text('/compact'), findsOneWidget);
 
@@ -211,7 +211,7 @@ void main() {
       );
       await pumpFrames(tester);
       expect(find.byType(ChangeDiffPage), findsOneWidget);
-      expect(find.text('Modified 2 times'), findsOneWidget);
+      expect(find.text('Edited 2 times'), findsOneWidget);
       await tester.tap(find.text('Copy path'));
       await pumpFrames(tester, 2);
       expect(copied, ['/root/workspace/app/lib/auth/login_controller.dart']);
@@ -252,7 +252,7 @@ void main() {
         ),
       );
       expect(find.byType(ToolRow), findsNothing);
-      await tester.tap(find.text('Ran 1 command · Changed 2 files · Read 1 file · Searched 1 time'));
+      await tester.tap(find.text('Ran 1 command · Edited 2 files · Read 1 file · Searched 1 time'));
       await pumpFrames(tester, 4);
       expect(find.byType(ToolRow), findsNWidgets(6));
     });
@@ -312,7 +312,7 @@ void main() {
       expect(palette, findsOneWidget);
       await tester.tap(find.descendant(of: palette, matching: find.textContaining('/permission')).first);
       await pumpFrames(tester, 3);
-      expect(controller.text, '/permission already has text');
+      expect(controller.text, '/permission existing text');
       expect(harness.controllers['s1']!.commandLines, isEmpty);
       expect(harness.controllers['s1']!.sent, isEmpty);
 
@@ -360,7 +360,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester, 6);
-      expect(find.text('Select model'), findsOneWidget);
+      expect(find.text('Choose model'), findsOneWidget);
       await tester.tap(find.byType(SheetDragHandle));
       await pumpFrames(tester, 6);
 
@@ -401,11 +401,11 @@ void main() {
     testWidgets('low balance banner: top-up link and dismiss', (tester) async {
       final harness = _changesHarness(balance: lowBalance);
       await pumpChat(tester, harness);
-      expect(find.textContaining('Only ¥3.20 balance left'), findsOneWidget);
+      expect(find.textContaining('Only ¥3.20 left'), findsOneWidget);
       expect(find.text('Top up'), findsOneWidget);
       await tester.tap(find.byTooltip('Close').last);
       await pumpFrames(tester, 4);
-      expect(find.textContaining('Only ¥3.20 balance left'), findsNothing);
+      expect(find.textContaining('Only ¥3.20 left'), findsNothing);
     });
 
     testWidgets('empty catalog asks for an API key', (tester) async {
@@ -415,14 +415,14 @@ void main() {
       );
       await pumpChat(tester, harness);
       // The new chat's header chip (and the composer's, once typing) asks for one.
-      expect(find.descendant(of: find.byType(ModelChip), matching: find.text('Select model')), findsOneWidget);
+      expect(find.descendant(of: find.byType(ModelChip), matching: find.text('Choose model')), findsOneWidget);
       await tester.tap(find.byType(TextField));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(find.byKey(const ValueKey('composer-model')));
       await pumpFrames(tester, 8);
-      expect(find.text('API Key required'), findsOneWidget);
-      expect(find.text('Enter API Key'), findsOneWidget);
+      expect(find.text('API key needed'), findsOneWidget);
+      expect(find.text('Enter API key'), findsOneWidget);
       expect(harness.balanceRequests, isEmpty);
     });
   });

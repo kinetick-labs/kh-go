@@ -95,7 +95,7 @@ void main() {
     final entry = _source('shortcuts/EntryActivity.kt');
     final gradle = File('android/app/build.gradle.kts').readAsStringSync();
     final applicationId = RegExp(r'applicationId = "([^"]+)"').firstMatch(gradle)!.group(1)!;
-    final strings = readRes('values-zh/entry_strings.xml');
+    final strings = readRes('values/entry_strings.xml');
 
     final shortcuts = RegExp(r'<shortcut\b([\s\S]*?)</shortcut>').allMatches(xml).map((m) => m.group(1)!).toList();
 
@@ -116,7 +116,7 @@ void main() {
         expect(File('$resDir/drawable/$icon.xml').existsSync(), isTrue, reason: icon);
       }
       expect(labels['tile_new_chat'], 'New chat');
-      // English is the default resource set (values/), Chinese values-zh/.
+      // The app ships English only; the default resource set is values/.
       expect(readRes('values/entry_strings.xml'), contains('<string name="shortcut_new_chat">New chat</string>'));
     });
 

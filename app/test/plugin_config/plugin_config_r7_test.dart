@@ -298,14 +298,14 @@ void main() {
 
       // R7 says plugin, the plugin list failed: refused.
       scope = PluginConfigScope.failed;
-      await refused('Failed to read the plugin manifest. Try again later.');
+      await refused("Couldn't read the plugin list. Try again later.");
       // The list confirmed again, R7 now says an overlay owns it: refused.
       scope = confirmed;
       host.listed = [
         {...item, 'owner': 'overlay', 'kind': 'overlay', 'bundle': null},
       ];
       await api.describe();
-      await refused('Setting this here is not supported yet');
+      await refused("Can't be set here yet");
       // Only the one read while both agreed reached the Host.
       expect(host.requests.where((r) => r.$2.startsWith('$dshGoPluginConfigPath/')), hasLength(1));
       expect(host.writes(), isEmpty);
@@ -319,7 +319,7 @@ void main() {
       final state = _state(_bundles());
       for (final id in _r14Plugins) {
         final note = pluginConfigReadOnlyNote(state, id, l10n: _zh);
-        expect(note, _covered.contains(id) ? 'Fixed by the config file' : isNull, reason: id);
+        expect(note, _covered.contains(id) ? 'Set by configuration file' : isNull, reason: id);
         expect(state.entries[id]!.readOnly, _covered.contains(id), reason: id);
       }
       expect(pluginConfigReadOnlyNote(state, 'home-covered', l10n: _en), 'Set by configuration file');
@@ -358,7 +358,7 @@ void main() {
       final state = _state(bundles);
       String zh(String id) => pluginConfigTitle(id, bundles, state: state, l10n: _zh);
       String en(String id) => pluginConfigTitle(id, bundles, state: state, l10n: _en);
-      expect([for (final id in _voice) zh(id)], ['Voice input · Speech recognition', 'Voice input · SenseVoice local recognition', 'Voice input · Speech transcription API']);
+      expect([for (final id in _voice) zh(id)], ['Voice input · Speech recognition', 'Voice input · Local SenseVoice recognition', 'Voice input · Speech transcription API']);
       expect(
         [for (final id in _voice) en(id)],
         [
@@ -368,13 +368,13 @@ void main() {
         ],
       );
       // Session search: one entry to set (the other is core's module).
-      expect(zh('optional-tool-session-query'), 'Conversation search');
+      expect(zh('optional-tool-session-query'), 'Session search');
       expect(en('optional-tool-session-query'), 'Session search');
       expect(zh('error-entry'), 'wave10-r7-error');
       // The local bundle's rows all carry one module title: the ids tell
       // them apart.
-      expect(zh('normal'), 'R7 self-installed kit · Normal');
-      expect(zh('home-covered'), 'R7 self-installed kit · Home covered');
+      expect(zh('normal'), 'R7 installed bundle · Normal');
+      expect(zh('home-covered'), 'R7 installed bundle · Home covered');
       expect(en('flag-only'), 'R7 installed bundle · Flag only');
       final all = [for (final id in _r14Plugins) zh(id)];
       expect(all.toSet(), hasLength(all.length), reason: 'no two the same: $all');
@@ -438,7 +438,7 @@ void main() {
         ),
       );
       final state = _state(bundles, forms: {'api-speech-to-text': form});
-      expect(pluginConfigTitle('api-speech-to-text', bundles, state: state, l10n: _zh), 'Voice input · browser recording API');
+      expect(pluginConfigTitle('api-speech-to-text', bundles, state: state, l10n: _zh), 'Voice input · Browser recording API');
       expect(
         pluginConfigTitle('api-speech-to-text', bundles, state: state, l10n: _en),
         'Voice input · Browser recording API',
@@ -454,7 +454,7 @@ void main() {
       final state = _state(bundles);
       expect(
         [for (final id in _voice) pluginConfigTitle(id, bundles, state: state, l10n: _zh)],
-        ['Speech recognition', 'SenseVoice local recognition', 'Speech transcription API'],
+        ['Speech recognition', 'Local SenseVoice recognition', 'Speech transcription API'],
       );
     });
 
@@ -471,7 +471,7 @@ void main() {
       final state = _state(bundles);
       expect(
         [for (final id in _voice) pluginConfigEntryName(id, bundles, state: state, l10n: _zh)],
-        ['Speech recognition', 'SenseVoice local recognition', 'Speech transcription API'],
+        ['Speech recognition', 'Local SenseVoice recognition', 'Speech transcription API'],
       );
       // A row titled with its package name says nothing: the table's name.
       expect(
@@ -483,7 +483,7 @@ void main() {
             .resolve(),
         '@deepseek-ai/dsh-tool-session-query',
       );
-      expect(pluginConfigEntryName('optional-tool-session-query', bundles, state: state, l10n: _zh), 'Conversation search tool');
+      expect(pluginConfigEntryName('optional-tool-session-query', bundles, state: state, l10n: _zh), 'Session search tool');
       expect(
         pluginConfigEntryName('optional-tool-session-query', bundles, state: state, l10n: _en),
         'Session search tool',
@@ -518,7 +518,7 @@ void main() {
           [
             for (final id in [..._voice, 'local-notes']) pluginConfigTitle(id, bundles, state: state, l10n: l),
           ],
-          ['Speech recognition', 'SenseVoice local recognition', 'Speech transcription API', 'dsh-go-fixture-local-notes'],
+          ['Speech recognition', 'Local SenseVoice recognition', 'Speech transcription API', 'dsh-go-fixture-local-notes'],
         );
       }
       // The R7 Host's own list: named by bundle.

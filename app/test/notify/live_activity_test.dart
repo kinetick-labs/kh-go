@@ -70,7 +70,7 @@ void main() {
       ],
       pending: const [],
     )!;
-    expect(live.text, 'Thinking · 3 conversations running');
+    expect(live.text, 'Thinking · 3 chats running');
   });
 
   test('titles are masked, and an untitled one says so', () {
@@ -95,8 +95,8 @@ void main() {
       pending: [const PetPending(host: _local, sessionId: 'a', key: 'e1')],
     )!;
     expect(approval.kind, LiveKind.waiting);
-    expect(approval.text, 'Waiting for your confirmation');
-    expect(approval.chip, 'Pending confirmation');
+    expect(approval.text, 'Needs approval');
+    expect(approval.chip, 'Approve');
     expect(approval.eventId, 'e1');
     expect(approval.since, _t0);
 
@@ -105,7 +105,7 @@ void main() {
       runs: [_run('a', title: 'A')],
       pending: [const PetPending(host: _local, sessionId: 'a', key: 'q1', question: true)],
     )!;
-    expect(question.chip, 'Awaiting answer');
+    expect(question.chip, 'Reply');
     expect(question.eventId, 'q1');
   });
 

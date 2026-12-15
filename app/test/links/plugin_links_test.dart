@@ -94,7 +94,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       if (community) {
-        await tester.tap(find.text('Community directory'));
+        await tester.tap(find.text('Community'));
         await tester.pumpAndSettle();
       }
       final card = find.widgetWithText(MarketCard, title);
@@ -170,7 +170,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(MarketPluginSheet), findsOneWidget);
       expect(tester.widget<MarketPluginSheet>(find.byType(MarketPluginSheet)).entry.name, '@dsh-go/media');
-      expect(find.text('Image & Video Generation'), findsOneWidget);
+      expect(find.text('Images & video'), findsOneWidget);
     });
 
     testWidgets('an https link opens it too; a plugin only dshfind lists opens from dshfind', (tester) async {
@@ -192,7 +192,7 @@ void main() {
       expect(await router.open(Uri.parse('dshgo://go.dshtui.com/p/nope')), isTrue);
       await tester.pumpAndSettle();
       expect(find.byType(MarketPluginSheet), findsNothing);
-      expect(find.text('There is no nope in the plugin marketplace'), findsOneWidget);
+      expect(find.text("nope isn't in the plugin market"), findsOneWidget);
     });
   });
 }

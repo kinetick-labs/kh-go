@@ -230,7 +230,7 @@ void main() {
       ),
     );
     await pumpFrames(tester);
-    expect(find.text('The plugin is disabled or cannot be found'), findsOneWidget);
+    expect(find.text('The plugin is off or missing'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
   });
 

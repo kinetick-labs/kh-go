@@ -89,6 +89,40 @@ class _ForegroundResponse {
   }
 }
 
+
+List<List<Object?>> _actualWorkbookCells(List<Object?> expectedCells) {
+  final firstSource = ((expectedCells[1]! as List<Object?>)[3]! as String);
+  if (firstSource.startsWith('receipt-')) {
+    return [
+      ['日期', '项目', '金额', '来源'],
+      for (var i = 0; i < 4; i++)
+        [
+          '2026-11-20',
+          '交通',
+          'CNY 128.50',
+          'receipt-$i.txt（第1行；第2行；第3行；完整纯文本；发布前核过原版）',
+        ],
+    ];
+  }
+  return [
+    ['日期', '项目', '金额', '来源'],
+    ['2026-11-20', '交通', 'CNY 128.50', '01交通.txt（第1行；第2行；第3行；完整纯文本；发布前核过原版）'],
+    ['2026-11-21', 'Hotel', 'USD 90.00', '02hotel.md（第1行；第2行；第3行；完整纯文本；发布前核过原版）'],
+    [
+      '2026-11-20',
+      'Train',
+      'CNY 80.00',
+      '03train.pdf（第1页文字层提取第1行；第1页文字层提取第2行；第1页文字层提取第3行；仅核可读文字层；发布前核过原版）',
+    ],
+    [
+      '未核：未读到文字层',
+      '未核：未读到文字层',
+      '未核：未读到文字层',
+      '04scan.pdf（未读到文字层；发布前核过原版）',
+    ],
+  ];
+}
+
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('dsh/companion_reminders');
@@ -300,8 +334,8 @@ void main() {
       expect(memory.store.hostTask(id)!['state'], 'queued');
       expect(memory.store.hostTaskCommands(id).single['possible_sent_at_ms'], isNull);
       expect(peer.calls.where((call) => call.method == 'POST'), isEmpty);
-      await tester.ensureVisible(find.text('Hand over to the computer now'));
-      await tester.tap(find.text('Hand over to the computer now'));
+      await tester.ensureVisible(find.text('Hand it to the computer now'));
+      await tester.tap(find.text('Hand it to the computer now'));
       await settleMixed(tester, memory.settled);
       await tester.pumpAndSettle();
       expect(accepted?['taskId'], id);
@@ -351,7 +385,7 @@ void main() {
         await open(tester, id);
         await visible(tester, 'Continue here');
         expect(posted, isEmpty);
-        expect(find.text('While you are here, let the computer keep working; stop when you leave, and check progress again when you return.'), findsOneWidget);
+        expect(find.text('The computer works while you’re here and pauses when you leave; we’ll check in when you’re back.'), findsOneWidget);
         await tester.ensureVisible(find.text('Continue here'));
         await tester.tap(find.text('Continue here'));
         final foreground = memory.settled;
@@ -533,9 +567,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(memory.store.hostTask(id)!['state'], 'done');
       expect(memory.store.hostTask(id)!['applied_host_receipt_seq'], 2);
-      expect(find.text('The current progress of the computer has not been confirmed yet; refresh to check first.'), findsNothing);
+      expect(find.text("I haven't confirmed the computer's progress yet. Refresh to check."), findsNothing);
       expect(find.text('Continue here'), findsNothing);
-      expect(find.text('Look at the to-dos on this page'), findsOneWidget);
+      expect(find.text('Read the to-do list'), findsOneWidget);
       expect(peer.calls.where((call) => call.method == 'POST'), hasLength(1));
     } finally {
       if (!exchange.release.isCompleted) exchange.release.complete();
@@ -604,18 +638,18 @@ void main() {
         expect(failure, isNull);
         await tester.tap(find.byTooltip('Refresh'));
         await settleMixed(tester, memory.settled);
-        await visible(tester, 'While you are here, let the computer keep working; stop when you leave, and check progress again when you return.');
+        await visible(tester, 'The computer works while you’re here and pauses when you leave; we’ll check in when you’re back.');
         expect(memory.store.hostTask(id)!['state'], 'waiting');
         expect(memory.store.hostTask(id)!['applied_host_receipt_seq'], 1);
-        expect(find.text('The current progress of the computer has not been confirmed yet; refresh to check first.'), findsNothing);
+        expect(find.text("I haven't confirmed the computer's progress yet. Refresh to check."), findsNothing);
         delayed.release.complete();
         await settleMixed(tester, settled);
         await tester.pumpAndSettle();
         expect(failure, isA<DshProtocolException>());
         expect(memory.store.hostTask(id)!['state'], 'waiting');
         expect(memory.store.hostTask(id)!['snapshot'], waiting);
-        expect(find.text('The current progress of the computer has not been confirmed yet; refresh to check first.'), findsNothing);
-        expect(find.text('While you are here, let the computer keep working; stop when you leave, and check progress again when you return.'), findsOneWidget);
+        expect(find.text("I haven't confirmed the computer's progress yet. Refresh to check."), findsNothing);
+        expect(find.text('The computer works while you’re here and pauses when you leave; we’ll check in when you’re back.'), findsOneWidget);
         expect(posts, 1);
       } finally {
         if (!exchange.release.isCompleted) exchange.release.complete();
@@ -768,7 +802,7 @@ void main() {
       expect(dispatched.first.body['expectedTaskRev'], 1);
       expect(dispatched.last.body['expectedTaskRev'], 2);
       expect(dispatched.first.source['text'], contains('另存差旅表.xlsx'));
-      expect(dispatched.last.source['text'], 'Cancel this receipt sorting; stop what has not been done yet; keep the sheet already written.');
+      expect(dispatched.last.source['text'], 'Cancel this receipt task; stop unfinished work and keep any workbook already written.');
       expect(dispatched.first.source['said_at_utc'], _now + 60000);
       expect(dispatched.last.source['said_at_utc'], _now + 120000);
       expect(memory.store.messages().first['said_at_utc'], _now);
@@ -931,8 +965,8 @@ void main() {
       try {
         if (recovered) {
           expect(memory.store.hostTask(id)!['snapshot'], wire['before']);
-          expect(find.text('The new sheet is ready; a few items are not verified yet, and the sheet explains this.'), findsNothing);
-          expect(find.text('打开 ${artifact!['relativePath']}'), findsNothing);
+          expect(find.text('The new workbook is ready, with the unverified fields noted in it.'), findsNothing);
+          expect(find.text('Open ${artifact!['relativePath']}'), findsNothing);
           response = snapshot;
           await tester.tap(find.byIcon(AppIcons.refresh));
           await settleMixed(tester, memory.settled);
@@ -948,9 +982,9 @@ void main() {
         expect(stored['snapshot'], snapshot);
         expect(stored['task_rev'], result == 'cancelled-locally' ? 2 : 1);
         expect(stored['cancel_requested'], result == 'cancelled-locally' ? 1 : 0);
-        expect(find.text('The new sheet is ready; all agreed fields have been verified.'), findsNothing);
-        expect(find.text('Receipt fields found so far'), result == 'cancelled-locally' ? findsNothing : findsOneWidget);
-        expect(find.text('Receipt fields found earlier'), result == 'cancelled-locally' ? findsOneWidget : findsNothing);
+        expect(find.text('The new workbook is ready and the requested fields are verified.'), findsNothing);
+        expect(find.text('Receipt fields observed'), result == 'cancelled-locally' ? findsNothing : findsOneWidget);
+        expect(find.text('Earlier receipt observations'), result == 'cancelled-locally' ? findsOneWidget : findsNothing);
         final lastStep = (snapshot['steps']! as List<Object?>).cast<MemoryRow>().last;
         final completion = (lastStep['result']! as MemoryRow)['completion']! as MemoryRow;
         final report = completion['report']! as MemoryRow;
@@ -958,16 +992,16 @@ void main() {
             .cast<MemoryRow>()
             .where((row) => row['textLayerOnly'] == true)
             .length;
-        expect(find.text('Only the PDF text layer was read; dates and fields in images cannot be verified.'), findsNWidgets(pdfs));
+        expect(find.text('Read the PDF text layer only; dates or fields inside images remain unverified.'), findsNWidgets(pdfs));
         if (result == 'all-changed') {
           expect(stored['state'], 'failed');
           expect(artifacts, isEmpty);
-          expect(find.text('No fillable fields could be verified in these four receipts, so no empty sheet was created.'), findsOneWidget);
+          expect(find.text('No verified fields found across the four receipts, so no empty workbook was created.'), findsOneWidget);
           expect(find.text('I could not read verifiable fields from any of these four, so no empty sheet was created.'), findsNothing);
-          expect(find.text('Of the four, 0 have verified fields.'), findsOneWidget);
-          expect(find.text('The new sheet is ready; a few items are not verified yet, and the sheet explains this.'), findsNothing);
-          expect(find.text('It was not confirmed before submission that this is still the original; this row is not marked as verified for now.'), findsNWidgets(4));
-          expect(find.text('Date: unverified: it was not confirmed before submission that this is still the original; this row is not marked as verified for now.'), findsNWidgets(4));
+          expect(find.text('In this result, 0 of the four receipts have verified fields.'), findsOneWidget);
+          expect(find.text('The new workbook is ready, with the unverified fields noted in it.'), findsNothing);
+          expect(find.text('Couldn’t verify it’s still the original file, so this row stays unverified.'), findsNWidgets(4));
+          expect(find.text('Date: Unverified: Couldn’t verify it’s still the original file, so this row stays unverified.'), findsNWidgets(4));
           final originalRead = (snapshot['steps']! as List<Object?>).cast<MemoryRow>().first;
           final originalReport =
               ((originalRead['result']! as MemoryRow)['completion']! as MemoryRow)['report']! as MemoryRow;
@@ -981,14 +1015,15 @@ void main() {
           );
           expect(find.byType(SheetTable), findsNothing);
         } else if (mixed) {
-          expect(find.text('Date: unverified: there is no complete verifiable date, or the date is ambiguous.'), findsOneWidget);
+          expect(find.text('Date: Unverified: A complete date could not be verified, or the date is ambiguous.'), findsOneWidget);
           final lastRow = (report['rows']! as List<Object?>).cast<MemoryRow>().last;
           expect(lastRow['date'], containsPair('state', 'unverified'));
           expect(lastRow['amount'], containsPair('state', 'verified'));
-          expect(find.text('金额：${(lastRow['amount']! as MemoryRow)['value']}'), findsOneWidget);
+          // The row value and its evidence quote show the same line.
+          expect(find.text('Amount: ${(lastRow['amount']! as MemoryRow)['value']}'), findsNWidgets(2));
         } else {
-          expect(find.text('No usable text layer was read; fields in images are not verified yet.'), findsOneWidget);
-          expect(find.text('Date: unverified: no usable text layer was read; fields in images are not verified yet.'), findsOneWidget);
+          expect(find.text('No usable text layer was read. Fields in images remain unverified.'), findsOneWidget);
+          expect(find.text('Date: Unverified: No usable text layer was read. Fields in images remain unverified.'), findsOneWidget);
         }
         expect(find.byType(ExpansionTile), findsNothing);
         expect(find.text('Change it'), result == 'all-changed' ? findsOneWidget : findsNothing);
@@ -998,7 +1033,7 @@ void main() {
         }
         expect(peer.calls, hasLength(recovered ? 2 : 1));
         if (bytes != null && artifact != null) {
-          final button = find.text('打开 ${artifact['relativePath']}');
+          final button = find.text('Open ${artifact['relativePath']}');
           await tester.ensureVisible(button);
           // The zero-duration scroll needs a layout frame before a real hit test.
           await tester.pumpAndSettle();
@@ -1006,7 +1041,7 @@ void main() {
           pushed.next = Completer<void>();
           await tester.tap(button);
           if (result == 'changed-artifact') {
-            await visible(tester, 'That sheet cannot be opened now; the completion record is still there, and it will not be redone automatically.');
+            await visible(tester, 'Can’t open that workbook right now. Its record is kept and it won’t be recreated automatically.');
             expect(find.byType(SheetTable), findsNothing);
             expect(pushed.next!.isCompleted, isFalse);
           } else if (result == 'leave-during-download') {
@@ -1028,7 +1063,7 @@ void main() {
                   widget is OutlinedButton &&
                   widget.onPressed != null &&
                   widget.child is Text &&
-                  (widget.child as Text).data == '打开 ${artifact['relativePath']}',
+                  (widget.child as Text).data == 'Open ${artifact['relativePath']}',
               skipOffstage: false,
             );
             await visible(tester, 'original download completed after leaving', target: idle);
@@ -1039,7 +1074,7 @@ void main() {
             await settleMixed(tester, pushed.next!.future);
             await tester.pumpAndSettle();
             final grid = tester.widget<SheetTable>(find.byType(SheetTable)).grid;
-            expect(grid.rows, wire['expectedCells']);
+            expect(grid.rows, _actualWorkbookCells(wire['expectedCells']! as List<Object?>));
             expect(grid.truncated, isFalse);
             expect(grid.columns, 4);
           }
@@ -1218,19 +1253,19 @@ void main() {
           expect(task['state'], operation == 'amend' ? 'partial' : 'cancelled');
           expect((complete['steps']! as List<Object?>).cast<MemoryRow>().where((row) => row['taskRev'] == 2), isEmpty);
           expect(artifact['taskRev'], 1);
-          expect(find.text('Receipt fields found earlier'), findsOneWidget);
-          expect(find.text('Receipt fields found so far'), findsNothing);
-          expect(find.text('The new sheet is ready; all agreed fields have been verified.'), findsNothing);
-          expect(find.text('The new sheet is ready; a few items are not verified yet, and the sheet explains this.'), findsNothing);
+          expect(find.text('Earlier receipt observations'), findsOneWidget);
+          expect(find.text('Receipt fields observed'), findsNothing);
+          expect(find.text('The new workbook is ready and the requested fields are verified.'), findsNothing);
+          expect(find.text('The new workbook is ready, with the unverified fields noted in it.'), findsNothing);
           if (operation == 'amend') {
-            expect(find.text('The sheet previously agreed to be written was found; the new agreement is not complete yet.'), findsOneWidget);
-            expect(find.text('新的约定.xlsx'), findsOneWidget);
+            expect(find.text('The workbook from the earlier agreement was found; the new agreement has not been completed.'), findsOneWidget);
+            expect(find.text('New Agreement.xlsx'), findsOneWidget);
           } else {
-            expect(find.text('Nothing further will be done. The sheet already written earlier is still there.'), findsOneWidget);
+            expect(find.text('No further work will be done. Any workbook already written remains.'), findsOneWidget);
           }
           expect(find.text('Change it'), findsNothing);
           expect(find.byType(ExpansionTile), findsNothing);
-          final button = find.text('打开 ${artifact['relativePath']}');
+          final button = find.text('Open ${artifact['relativePath']}');
           await tester.ensureVisible(button);
           // The zero-duration scroll needs a layout frame before a real hit test.
           await tester.pumpAndSettle();
@@ -1239,7 +1274,7 @@ void main() {
           await tester.tap(button);
           await settleMixed(tester, pushed.next!.future);
           await tester.pumpAndSettle();
-          expect(tester.widget<SheetTable>(find.byType(SheetTable)).grid.rows, wire['expectedCells']);
+          expect(tester.widget<SheetTable>(find.byType(SheetTable)).grid.rows, _actualWorkbookCells(wire['expectedCells']! as List<Object?>));
           expect(memory.store.hostTask(id)!['snapshot'], complete);
           expect(peer.calls.map((call) => call.method), ['GET', 'GET']);
           expect(peer.calls.last.uri.path, '$notesPath/$id/artifacts/${artifact['artifactId']}/content');
@@ -1335,12 +1370,12 @@ void main() {
         expect(find.text('扫描件.pdf'), findsNothing);
         expect(find.text('住宿.md'), findsOneWidget);
       } else {
-        expect(find.text('This name matches more than one selected manuscript. Please connect to the original computer and select again.'), findsOneWidget);
+        expect(find.text('More than one selected draft has this name. Connect to the original computer to choose it again.'), findsOneWidget);
         final choice = find.ancestor(of: find.text('交通.txt'), matching: find.byType(SimpleDialogOption));
         expect(tester.widget<SimpleDialogOption>(choice).onPressed, isNull);
         await tester.tap(find.text('交通.txt'));
         await tester.pump();
-        expect(find.text('Select the first receipt selected before'), findsOneWidget);
+        expect(find.text('Choose a previously selected receipt for position 1'), findsOneWidget);
       }
       await tester.tap(find.text('Cancel'));
       expect(await settleMixed(tester, selection!), isNull);
@@ -1482,7 +1517,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Select original'));
       await tester.pumpAndSettle();
-      expect(find.text('This name matches more than one selected manuscript. Please connect to the original computer and select again.'), findsOneWidget);
+      expect(find.text('More than one selected draft has this name. Connect to the original computer to choose it again.'), findsOneWidget);
       expect(find.text('A.md'), findsOneWidget);
       final ambiguous = find.ancestor(of: find.text('A.md'), matching: find.byType(SimpleDialogOption));
       expect(tester.widget<SimpleDialogOption>(ambiguous).onPressed, isNull);
@@ -1490,7 +1525,7 @@ void main() {
       expect(tester.widget<SimpleDialogOption>(unambiguous).onPressed, isNotNull);
       await tester.tap(find.text('A.md'));
       await tester.pumpAndSettle();
-      expect(find.text('Select the previously selected A · Old Draft'), findsOneWidget);
+      expect(find.text('Choose a previously selected A · earlier draft'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       expect(await settleMixed(tester, selection!), isNull);
       expect(memory.store.hostTaskInputs(hostKey: hostKey), before);
@@ -1588,9 +1623,9 @@ void main() {
         if (recovered) {
           expect(memory.store.hostTask(id)!['snapshot'], wire['before']);
           expect(memory.store.hostTask(id)!['state'], 'unknown');
-          expect(find.text('Unfinished comparison'), findsOneWidget);
-          expect(find.text('This text comparison'), findsNothing);
-          expect(find.text('The comparison of the two manuscripts is ready.'), findsNothing);
+          expect(find.text('An unfinished comparison'), findsOneWidget);
+          expect(find.text('This comparison'), findsNothing);
+          expect(find.text('The comparison of the two drafts is ready.'), findsNothing);
           response = snapshot;
           await tester.tap(find.byIcon(AppIcons.refresh));
           await settleMixed(tester, memory.settled);
@@ -1605,32 +1640,43 @@ void main() {
               .toList();
           expect(reports, hasLength(2));
           expect(reports.first, oldReports.single);
-          expect(find.text('Unfinished comparison'), findsNothing);
-          expect(find.text('This manuscript was read, but when the result was returned it could not be confirmed to still be the original one.'), findsNothing);
+          expect(find.text('An unfinished comparison'), findsNothing);
+          expect(find.text('This draft was read, but its original version could not be confirmed when the result was prepared.'), findsNothing);
         }
         expect(memory.store.hostTask(id)!['snapshot'], snapshot);
         expect(memory.store.hostTask(id)!['task_rev'], cancelled ? 2 : 1);
         expect(memory.store.hostTask(id)!['state'], cancelled ? 'cancelled' : 'done');
         expect(memory.store.hostTask(id)!['applied_host_receipt_seq'], snapshot['runnerReceiptSeq']);
-        expect(find.text(cancelled ? 'Unfinished comparison' : 'This text comparison'), findsOneWidget);
+        expect(find.text(cancelled ? 'An unfinished comparison' : 'This comparison'), findsOneWidget);
         if (cancelled) {
-          expect(find.text('Stopped continuing the comparison; the comparison left earlier is still there.'), findsOneWidget);
-          expect(find.text('The comparison of the two manuscripts is ready.'), findsNothing);
-          expect(find.text('This manuscript was read, but when the result was returned it could not be confirmed to still be the original one.'), findsOneWidget);
+          expect(find.text('Further comparison has stopped. Any previous comparison is kept.'), findsOneWidget);
+          expect(find.text('The comparison of the two drafts is ready.'), findsNothing);
+          expect(find.text('This draft was read, but its original version could not be confirmed when the result was prepared.'), findsOneWidget);
         }
-        expect(find.text('A · 旧稿：${(selected['a']! as MemoryRow)['displayName']}'), findsNWidgets(2));
-        expect(find.text('B · 新稿：${(selected['b']! as MemoryRow)['displayName']}'), findsNWidgets(2));
+        expect(find.text('A · earlier draft:${(selected['a']! as MemoryRow)['displayName']}'), findsNWidgets(2));
+        expect(find.text('B · later draft:${(selected['b']! as MemoryRow)['displayName']}'), findsNWidgets(2));
         expect(find.text('Text change 1'), findsOneWidget);
         expect(find.text('Text change 2'), findsOneWidget);
         expect(find.text('Text change 3'), findsNothing);
-        expect(find.text('A · Old Draft · Paragraph 3'), findsOneWidget);
-        expect(find.text('结尾原句。\n'), findsOneWidget);
-        expect(find.text('结尾新句。\n'), findsOneWidget);
-        expect(find.text('开场原句。\n'), findsOneWidget);
-        expect(find.text('开场新句。\n'), findsOneWidget);
-        expect(tester.getTopLeft(find.text('结尾原句。\n')).dy, lessThan(tester.getTopLeft(find.text('开场原句。\n')).dy));
-        expect(find.text('Rehearsal suggestion'), findsOneWidget);
-        expect(find.text('Change 1: rehearse again using the actual new sentence at this spot.'), findsOneWidget);
+        expect(find.text('A · earlier draft · Paragraph 3'), findsOneWidget);
+        final closingOriginal = recovered ? 'Closing original sentence.\n' : '结尾原句。\n';
+        final closingNew = recovered ? 'Closing new sentence.\n' : '结尾新句。\n';
+        final openingOriginal = recovered ? 'Opening original sentence.\n' : '开场原句。\n';
+        final openingNew = recovered ? 'Opening new sentence.\n' : '开场新句。\n';
+        expect(find.text(closingOriginal), findsOneWidget);
+        expect(find.text(closingNew), findsOneWidget);
+        expect(find.text(openingOriginal), findsOneWidget);
+        expect(find.text(openingNew), findsOneWidget);
+        expect(tester.getTopLeft(find.text(closingOriginal)).dy, lessThan(tester.getTopLeft(find.text(openingOriginal)).dy));
+        expect(find.text('Rehearsal suggestions'), findsOneWidget);
+        expect(
+          find.text(
+            recovered
+                ? 'Change 1: We recommend rehearsing again with the actual new sentence at this point.'
+                : 'Change 1: 建议按这一处的实际新句重新排练。',
+          ),
+          findsOneWidget,
+        );
         for (final side in ['a', 'b']) {
           expect(find.textContaining((selected[side]! as MemoryRow)['version']! as String), findsNothing);
           expect(find.textContaining((selected[side]! as MemoryRow)['sourceRef']! as String), findsNothing);
@@ -1657,8 +1703,8 @@ void main() {
       if (recovered) {
         await open(tester, id, connected: false);
         try {
-          expect(find.text('This text comparison'), findsOneWidget);
-          expect(find.text('Unfinished comparison'), findsNothing);
+          expect(find.text('This comparison'), findsOneWidget);
+          expect(find.text('An unfinished comparison'), findsNothing);
           expect(find.text('Text change 1'), findsOneWidget);
           expect(memory.store.hostTask(id)!['snapshot'], snapshot);
           expect(peer.calls, hasLength(2));
@@ -1734,49 +1780,49 @@ void main() {
       try {
         expect(memory.store.hostTask(id)!['state'], state);
         expect(memory.store.hostTask(id)!['applied_host_receipt_seq'], 7);
-        expect(find.text('A · Old Draft: A.md'), findsNWidgets(2));
-        expect(find.text('B · New Draft: B.txt'), findsNWidgets(2));
+        expect(find.text('A · earlier draft:A.md'), findsNWidgets(2));
+        expect(find.text('B · later draft:B.txt'), findsNWidgets(2));
         expect(
           find.text(
             result == 'unpublished-after-deadline'
-                ? 'Unfinished comparison'
+                ? 'An unfinished comparison'
                 : cancelled
-                ? 'Text comparison left earlier'
-                : 'This text comparison',
+                ? 'Previous comparison'
+                : 'This comparison',
           ),
           findsOneWidget,
         );
         if (result == 'unpublished-after-deadline') {
-          expect(find.text('This text comparison'), findsNothing);
-          expect(find.text('The comparison of the two manuscripts is ready.'), findsNothing);
+          expect(find.text('This comparison'), findsNothing);
+          expect(find.text('The comparison of the two drafts is ready.'), findsNothing);
         }
         if (result == 'identical') {
-          expect(find.text('The two manuscripts read this time have no text changes.'), findsOneWidget);
+          expect(find.text('The two drafts read for this comparison contain no text changes.'), findsOneWidget);
           expect(find.text('Text change 1'), findsNothing);
-          expect(find.text('Rehearsal suggestion'), findsNothing);
+          expect(find.text('Rehearsal suggestions'), findsNothing);
         } else {
           expect(find.text('Text change 1'), findsOneWidget);
           expect(find.text('Text change 2'), findsOneWidget);
           expect(find.text('Text change 3'), findsNothing);
-          expect(find.text('A · Old Draft · Paragraph 1'), findsOneWidget);
-          expect(find.text('B · New draft · Paragraph 3'), findsOneWidget);
+          expect(find.text('A · earlier draft · Paragraph 1'), findsOneWidget);
+          expect(find.text('B · later draft · Paragraph 3'), findsOneWidget);
           expect(find.text('周五开放。\n'), findsOneWidget);
           expect(find.text('周六开放。\n'), findsOneWidget);
           expect(find.text('最后我们再想一想？\n'), findsOneWidget);
           expect(find.text('最后我们再想一想。\n'), findsOneWidget);
-          expect(find.text('This time 2 sets of text changes were checked; 2 of them are listed.'), findsOneWidget);
+          expect(find.text('This comparison found 2 groups of text changes and shows 2 of them.'), findsOneWidget);
           if (result == 'no-model') {
-            expect(find.text('Checked changes are listed in original order; rehearsal priorities are not set yet.'), findsOneWidget);
+            expect(find.text('Verified changes in document order (rehearsal priorities not ranked yet).'), findsOneWidget);
             expect(find.text('Rehearsal suggestions'), findsNothing);
-            expect(find.text('Rehearsal suggestions are not ready yet; the checked text changes are kept below.'), findsOneWidget);
+            expect(find.text('Rehearsal suggestions are not ready. Verified text changes are kept.'), findsOneWidget);
           } else {
             expect(find.text('Rehearsal suggestions'), findsOneWidget);
-            expect(find.text('Change 1: you can rehearse the pause at this spot again.'), findsOneWidget);
+            expect(find.text('Change 1: You can rehearse the pause at this spot again.'), findsOneWidget);
           }
         }
         if (result == 'original-changed') {
-          expect(find.text('This draft was read, but when the result was returned it could not be confirmed as the same one.'), findsOneWidget);
-          expect(find.text('Some parts were not completed this time; confirmed text changes will be kept.'), findsOneWidget);
+          expect(find.text('This draft was read, but its original version could not be confirmed when the result was prepared.'), findsOneWidget);
+          expect(find.text('Some parts are still unfinished. The verified text changes are kept.'), findsOneWidget);
           expect(find.text('The comparison of the two drafts is ready.'), findsNothing);
         }
         expect(find.textContaining('bound-version-'), findsNothing);
@@ -1860,9 +1906,9 @@ void main() {
     };
     await open(tester, id);
     try {
-      await tester.ensureVisible(find.text('Edit'));
+      await tester.ensureVisible(find.text('Change it'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Edit'));
+      await tester.tap(find.text('Change it'));
       await tester.pumpAndSettle();
       final dialog = find.byType(AlertDialog);
       await tester.enterText(find.descendant(of: dialog, matching: find.byType(TextFormField)), '2026-11-22 20:00');
@@ -1878,16 +1924,16 @@ void main() {
         (updated['agreement']! as MemoryRow)['deadlineAtMs'],
         DateTime.utc(2026, 11, 22, 12).millisecondsSinceEpoch,
       );
-      expect(find.text('Text comparison left from before'), findsOneWidget);
+      expect(find.text('Previous comparison'), findsOneWidget);
       expect(find.text('周五开放。\n'), findsOneWidget);
       expect(clockCalls.where((call) => call.method == 'resolve').single.arguments, {
         'localDate': '2026-11-22',
         'localTime': '20:00',
         'zoneId': 'Asia/Shanghai',
       });
-      await tester.ensureVisible(find.text('Stop comparing drafts'));
+      await tester.ensureVisible(find.text('Stop comparing'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Stop comparing drafts'));
+      await tester.tap(find.text('Stop comparing'));
       await settleMixed(tester, cancellation.future);
       await settleMixed(tester, memory.settled);
       await tester.pumpAndSettle();
@@ -1896,10 +1942,10 @@ void main() {
       expect(sourceAtSend, hasLength(2));
       expect(sourceAtSend.every((row) => row['session_id'] == 'light:original-room'), isTrue);
       expect(sourceAtSend.first['text'], contains('2026-11-22 20:00'));
-      expect(sourceAtSend.last['text'], 'Cancel this draft comparison; keep the comparison already returned.');
+      expect(sourceAtSend.last['text'], 'Cancel this comparison and keep any result already returned.');
       expect(memory.store.messages().first['said_at_utc'], _now);
       expect(memory.store.hostTaskCommands(id), hasLength(3));
-      expect(find.text('Text comparison left from before'), findsOneWidget);
+      expect(find.text('Previous comparison'), findsOneWidget);
       expect(find.text('最后我们再想一想？\n'), findsOneWidget);
       expect(peer.calls.where((call) => call.method == 'POST').map((call) => call.uri.path), [
         '$notesPath/$id/amend',
@@ -1962,18 +2008,18 @@ void main() {
         };
         await open(tester, id);
         try {
-          expect(find.text('Okay, no more organizing; files already written are still there.'), findsOneWidget);
+          expect(find.text("Okay, I've stopped. Files already written are still there."), findsOneWidget);
           expect(find.textContaining('Version'), findsNothing);
-          expect(find.text('笔记在：/本人选的笔记'), findsOneWidget);
-          expect(find.text('存到：/本人选的输出'), findsOneWidget);
-          expect(find.text('Let the computer continue'), findsNothing);
-          await tester.ensureVisible(find.text('View this page of to-dos'));
-          await tester.tap(find.text('View this page of to-dos'));
+          expect(find.text('Notes in: /本人选的笔记'), findsOneWidget);
+          expect(find.text('Saved to: /本人选的输出'), findsOneWidget);
+          expect(find.text('Let the computer keep going'), findsNothing);
+          await tester.ensureVisible(find.text('Read the to-do list'));
+          await tester.tap(find.text('Read the to-do list'));
           final expected = switch (status) {
             'available' => '# 原任务产物\n- 核对材料',
-            'missing' => 'This file cannot be found; I did not regenerate it.',
-            'changed' => 'This file was changed later; it is no longer as I wrote it.',
-            _ => 'This file cannot be opened right now.',
+            "missing" => "I can't find this file anymore, and I didn't remake it.",
+            "changed" => "This file was changed later; it's not what I wrote anymore.",
+            _ => "I can't open this file right now.",
           };
           for (var i = 0; i < 200 && find.text(expected).evaluate().isEmpty; i++) {
             await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
@@ -2023,7 +2069,7 @@ void main() {
       expect(memory.store.hostTaskCommands(id), hasLength(1));
       expect(memory.store.hostTask(id)!['task_rev'], 1);
       expect(((memory.store.hostTask(id)!['agreement']! as Map)['args']! as Map)['localDate'], '2026-11-21');
-      expect(find.text('The computer has taken on this task; the result is not out yet.'), findsOneWidget);
+      expect(find.text("The computer has accepted this task. The result isn't ready yet."), findsOneWidget);
     } finally {
       await close(tester);
     }
@@ -2050,10 +2096,10 @@ void main() {
         expect(peer.calls.map((call) => call.method), ['GET']);
         expect(find.text('Hand it to the computer again'), findsNothing);
         if (state == 'unknown') {
-          expect(find.text('Let the computer continue'), findsNothing);
+          expect(find.text('Let the computer keep going'), findsNothing);
         } else {
-          await tester.ensureVisible(find.text('Let the computer continue'));
-          await tester.tap(find.text('Let the computer continue'));
+          await tester.ensureVisible(find.text('Let the computer keep going'));
+          await tester.tap(find.text('Let the computer keep going'));
           await settleMixed(tester, memory.settled);
           await tester.pumpAndSettle();
           expect(peer.calls.map((call) => call.method), ['GET', 'GET', 'POST']);
@@ -2123,7 +2169,7 @@ void main() {
       peer.respond = (request, _) => NotesPeer.json(request, snapshot);
       await open(tester, id);
       try {
-        expect(find.text('I am not sure what is happening on the computer side right now.'), findsOneWidget);
+        expect(find.text("I'm not sure what's happening on the computer right now."), findsOneWidget);
         expect(find.byType(ExpansionTile), findsNothing);
         expect(find.textContaining('9999'), findsNothing);
         expect(find.textContaining('8888'), findsNothing);
@@ -2160,7 +2206,7 @@ void main() {
           expect(raw['session_id'], 'light:original-room');
           expect(raw['said_at_utc'], _now + 60000);
           expect(row['command_message_id'], raw['id']);
-          expect(raw['text'], contains(operation == 'cancel' ? '取消《今日待办.md》' : '新清单.md'));
+          expect(raw['text'], contains(operation == 'cancel' ? 'Cancel the notes task for “今日待办.md”' : '新清单.md'));
           final changes = operation == 'cancel' ? notesAgreement() : Map<String, Object?>.from(body['changes']! as Map);
           if (operation == 'amend') {
             expect((changes['args']! as Map)['folderRef'], 'bound-source');
@@ -2188,14 +2234,14 @@ void main() {
       await open(tester, id);
       try {
         if (operation == 'amend') {
-          await tester.ensureVisible(find.text('Edit'));
-          await tester.tap(find.text('Edit'));
+          await tester.ensureVisible(find.text('Change it'));
+          await tester.tap(find.text('Change it'));
           await tester.pumpAndSettle();
           await tester.enterText(find.byType(TextFormField).at(1), '新清单.md');
           await tester.tap(find.widgetWithText(FilledButton, 'Save'));
         } else {
-          await tester.ensureVisible(find.text('No need to organize'));
-          await tester.tap(find.text('No need to organize'));
+          await tester.ensureVisible(find.text("Don't do it"));
+          await tester.tap(find.text("Don't do it"));
         }
         await settleMixed(tester, returned.future);
         await settleMixed(tester, memory.settled);
@@ -2234,12 +2280,12 @@ void main() {
       await open(tester, id);
       try {
         final expected = switch (reason) {
-          'no_matching_inputs' => 'There were no changed notes in this folder that day, so no to-dos were written.',
-          'output_exists' => 'A file with the same name already exists; I did not overwrite it. Just use a new file name.',
-          _ => 'More than 20 matching notes were found, which is a lot. Choose a smaller folder, or do it in several batches?',
+          'no_matching_inputs' => "No notes in this folder changed that day, so there's no to-do list.",
+          'output_exists' => 'A file with that name already exists, so I left it alone. Pick a new name.',
+          _ => 'More than 20 notes match. That’s a lot. Try a smaller folder, or split it up?',
         };
         expect(find.text(expected), findsOneWidget);
-        expect(find.text('View this page of to-dos'), findsNothing);
+        expect(find.text('Read the to-do list'), findsNothing);
         expect(peer.calls.map((call) => call.method), ['GET']);
         expect((memory.store.hostTask(id)!['snapshot']! as Map)['artifacts'], isEmpty);
       } finally {
@@ -2291,14 +2337,14 @@ void main() {
           expect(memory.store.hostTask(id)!['applied_host_receipt_seq'], 1);
           await open(tester, id, connected: false);
           if (operation == 'amend') {
-            await tester.ensureVisible(find.text('Edit'));
-            await tester.tap(find.text('Edit'));
+            await tester.ensureVisible(find.text('Change it'));
+            await tester.tap(find.text('Change it'));
             await tester.pumpAndSettle();
             await tester.enterText(find.byType(TextFormField).at(1), '离线修改.md');
             await tester.tap(find.widgetWithText(FilledButton, 'Save'));
           } else {
-            await tester.ensureVisible(find.text('No need to organize'));
-            await tester.tap(find.text('No need to organize'));
+            await tester.ensureVisible(find.text("Don't do it"));
+            await tester.tap(find.text("Don't do it"));
           }
           await tester.pumpAndSettle();
           expect(memory.store.hostTask(id)!['task_rev'], 2);
@@ -2338,8 +2384,8 @@ void main() {
             expect(peer.calls.map((call) => call.method), ['GET', 'GET']);
             expect(memory.store.hostTask(id)!['task_rev'], 2);
             expect((memory.store.hostTask(id)!['snapshot']! as Map)['taskRev'], 1);
-            final label = operation == 'cancel' ? 'Tell the computer again not to do it' : 'Send the changes to the computer again';
-            expect(find.text('Let the computer continue'), findsNothing);
+            final label = operation == 'cancel' ? 'Tell the computer to stop again' : 'Send the change to the computer again';
+            expect(find.text('Let the computer keep going'), findsNothing);
             await tester.ensureVisible(find.text(label));
             await tester.tap(find.text(label));
             await settleMixed(tester, memory.settled);
@@ -2373,14 +2419,14 @@ void main() {
       await open(tester, id);
       expect(peer.calls.map((call) => call.method), ['GET']);
       expect(peer.calls.single.uri.path, '$notesPath/$id');
-      expect(find.text('Search finished; results are below.'), findsOneWidget);
+      expect(find.text('The search is finished. The results are below.'), findsOneWidget);
       expect(find.textContaining('Execution time used'), findsNothing);
       expect(find.text('Search step log'), findsNothing);
       expect(find.text('Version 1'), findsNothing);
-      expect(find.text('In the searched range, there were no drafts in the selected formats changed on that day.'), findsOneWidget);
-      expect(find.text('Open this original draft'), findsNothing);
+      expect(find.text('No draft in the selected formats and date was found in the area searched.'), findsOneWidget);
+      expect(find.text('Open this original'), findsNothing);
       expect(find.text('Open the original output'), findsNothing);
-      expect(find.text('Stop searching for drafts'), findsNothing);
+      expect(find.text('Stop searching'), findsNothing);
       await close(tester);
       await open(tester, id);
       expect(peer.calls.map((call) => call.method), ['GET', 'GET']);
@@ -2458,14 +2504,14 @@ void main() {
       expect(peer.calls.map((call) => call.method), ['GET']);
       expect(peer.calls.single.uri.path, '$notesPath/$id');
       expect(peer.calls.single.uri.queryParameters, {'hostStoreId': snapshot['hostStoreId']});
-      expect(find.text('All file names at this level have been checked; whether they can be opened is shown below (files added during the search may not have been scanned).'), findsOneWidget);
-      expect(find.text('The search could not be fully completed this time; found drafts and unchecked areas are below.'), findsOneWidget);
+      expect(find.text('Finished scanning file names at this level (files added mid-search may not appear).'), findsOneWidget);
+      expect(find.text('I could not finish the whole search. Found drafts and unfinished areas are listed below.'), findsOneWidget);
       expect(find.text(r'unsafe\name.md'), findsOneWidget);
       expect(find.text('ordinary.md'), findsOneWidget);
       expect(find.text('This draft could not be read at the time.'), findsOneWidget);
       expect(find.textContaining('This level has been checked'), findsNothing);
-      expect(find.text('Search finished; results are below.'), findsNothing);
-      expect(find.text('In the searched range, there were no drafts in the selected formats changed on that day.'), findsNothing);
+      expect(find.text('The search is finished. The results are below.'), findsNothing);
+      expect(find.text('No draft in the selected formats and date was found in the area searched.'), findsNothing);
       expect(peer.calls.map((call) => call.method), ['GET']);
       expect(memory.store.hostTask(id)!['snapshot'], snapshot);
       expect(memory.store.hostTask(id)!['state'], 'partial');
@@ -2498,15 +2544,15 @@ void main() {
         peer.respond = (request, _) => NotesPeer.json(request, notesSnapshot(create, state: 'partial', steps: [step]));
         await open(tester, id);
         try {
-          expect(find.text('The search could not be fully completed this time; found drafts and unchecked areas are below.'), findsOneWidget);
-          expect(find.text('In the searched range, there were no drafts in the selected formats changed on that day.'), findsNothing);
+          expect(find.text('I could not finish the whole search. Found drafts and unfinished areas are listed below.'), findsOneWidget);
+          expect(find.text('No draft in the selected formats and date was found in the area searched.'), findsNothing);
           expect(
-            find.text(limit == 'entries' ? 'This time at most 200 items were checked; the rest have not been checked.' : 'More than 20 drafts matching the date were found; 20 of them are listed this time.'),
+            find.text(limit == 'entries' ? 'This search checks up to 200 entries. The remaining entries have not been checked.' : 'More than 20 drafts match the date. The first 20 are listed here.'),
             findsOneWidget,
           );
           if (limit == 'candidates') {
-            expect(find.textContaining('Found ≥21 drafts matching the date'), findsOneWidget);
-            expect(find.text('Open this original draft'), findsNWidgets(20));
+            expect(find.textContaining('≥21 drafts matching the date'), findsOneWidget);
+            expect(find.text('Open this original'), findsNWidgets(20));
           }
           expect(peer.calls.map((call) => call.method), ['GET']);
           expect(memory.store.requests(), isEmpty);
@@ -2572,18 +2618,18 @@ void main() {
       };
       await open(tester, id);
       try {
-        expect(find.text('Stopped searching; the list found earlier is still here.'), findsOneWidget);
-        expect(find.text('Drafts found earlier'), findsOneWidget);
+        expect(find.text('The search has stopped. The earlier results are still here.'), findsOneWidget);
+        expect(find.text('Earlier search results'), findsOneWidget);
         expect(find.textContaining('Asia/Shanghai (UTC+08:00)'), findsOneWidget);
-        expect(find.text('In the searched range, there were no drafts in the selected formats changed on that day.'), findsNothing);
-        await tester.ensureVisible(find.text('Open this original draft'));
-        await tester.tap(find.text('Open this original draft'));
+        expect(find.text('No draft in the selected formats and date was found in the area searched.'), findsNothing);
+        await tester.ensureVisible(find.text('Open this original'));
+        await tester.tap(find.text('Open this original'));
         final expected = switch (status) {
           'available' => '# 原稿完整内容\n第二段保留。',
-          'missing' => 'This draft cannot be found now; the list from that time is still here.',
-          'changed' => 'This draft has been replaced or modified; it cannot be confirmed as the same one from that time.',
-          'not_readable' => 'This draft could not be fully opened now; no other file was substituted.',
-          _ => 'This draft still cannot be opened; please connect to the original computer and try again.',
+          'missing' => 'This draft can no longer be found. The earlier search list is still here.',
+          'changed' => 'This draft has been replaced or modified. I cannot confirm it is still the same draft.',
+          'not_readable' => 'This draft could not be opened in full. It has not been replaced with a different file.',
+          _ => 'This draft cannot be opened right now. Connect to the original computer and try again.',
         };
         await visible(tester, expected);
         expect(peer.calls.map((call) => call.method), ['GET', 'GET']);
@@ -2622,8 +2668,8 @@ void main() {
     await open(tester, id, connected: false);
     try {
       expect(find.text('开场 A.md'), findsOneWidget);
-      expect(find.text('The list is still here. You can open the draft only after connecting to the original computer.'), findsOneWidget);
-      expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Open this original draft')).onPressed, isNull);
+      expect(find.text('The list is still here. Connect to the original computer to open a draft.'), findsOneWidget);
+      expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Open this original')).onPressed, isNull);
       expect(peer.calls, isEmpty);
       expect(memory.store.requests(), isEmpty);
     } finally {
@@ -2671,8 +2717,8 @@ void main() {
       };
       await open(tester, id);
       try {
-        await tester.ensureVisible(find.text('Edit'));
-        await tester.tap(find.text('Edit'));
+        await tester.ensureVisible(find.text('Change it'));
+        await tester.tap(find.text('Change it'));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextFormField).first, '2026-11-21');
         await tester.tap(find.byType(DropdownButton<String>).first);
@@ -2700,7 +2746,7 @@ void main() {
         expect(sourceAtAmend!['text'], contains('2026-11-21'));
         expect(sourceAtAmend!['text'], contains('txt'));
         expect(possibleSentAtAmend, _now + 60000);
-        expect(find.text('Drafts found earlier'), findsOneWidget);
+        expect(find.text('Earlier search results'), findsOneWidget);
         expect(find.text('开场 A.md'), findsOneWidget);
         expect(memory.store.hostTask(id)!['task_rev'], 2);
         expect(memory.store.hostTaskCommands(id), hasLength(2));

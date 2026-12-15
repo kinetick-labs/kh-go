@@ -69,6 +69,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(opened, isEmpty);
-    expect(find.text('Cannot open this link'), findsOneWidget);
+    expect(find.text('Can’t open this link'), findsOneWidget);
   });
 }

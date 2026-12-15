@@ -114,7 +114,7 @@ void main() {
     await _open(tester, api, opened);
     api.release();
     await flush(tester);
-    expect(tester.widget<ListPageRow>(_settingsRow()).meta, 'Web version');
+    expect(tester.widget<ListPageRow>(_settingsRow()).meta, 'Web');
     await tester.tap(_settingsRow());
     expect(opened.single.pluginItem, ['Weather', 'Weather', _package]);
   });
@@ -126,7 +126,7 @@ void main() {
     api.release();
     await flush(tester);
     expect(container.read(pluginConfigProvider).hasError, isTrue);
-    expect(tester.widget<ListPageRow>(_settingsRow()).meta, 'Web version');
+    expect(tester.widget<ListPageRow>(_settingsRow()).meta, 'Web');
     await tester.tap(_settingsRow());
     expect(opened.single.pluginItem, ['Weather', 'Weather', _package]);
   });
@@ -137,7 +137,7 @@ void main() {
     expect(container.read(pluginConfigProvider).isLoading, isFalse);
     expect(container.read(pluginConfigProvider).hasValue, isTrue);
     expect(container.read(pluginConfigProvider).value, isNull);
-    expect(tester.widget<ListPageRow>(_settingsRow()).meta, 'Web version');
+    expect(tester.widget<ListPageRow>(_settingsRow()).meta, 'Web');
     await tester.tap(_settingsRow());
     expect(opened.single.pluginItem, ['Weather', 'Weather', _package]);
   });
@@ -161,7 +161,7 @@ void main() {
         expect(refreshing.meta, isNull);
         expect(opened, isEmpty);
       } else {
-        expect(refreshing.meta, 'Web version');
+        expect(refreshing.meta, 'Web');
         expect(opened.single.pluginItem, ['Weather', 'Weather', _package]);
       }
       api.release();

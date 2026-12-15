@@ -101,19 +101,19 @@ void main() {
         await tester.pumpAndSettle();
         expect(container.read(settingsProvider).autoApproveCommands, restoreLocal);
         if (restoreLocal) {
-          expect(find.text('New conversation default: full permissions'), findsOneWidget);
-          await tester.tap(find.text('Set as default for new conversations'));
+          expect(find.text('New chats: Full access'), findsOneWidget);
+          await tester.tap(find.text('Use for new chats'));
           await tester.pumpAndSettle();
-          expect(find.text('New conversation default: edit within workspace'), findsOneWidget);
-          expect(find.text('Set as default for new conversations'), findsNothing);
+          expect(find.text('New chats: Workspace write'), findsOneWidget);
+          expect(find.text('Use for new chats'), findsNothing);
           expect(container.read(settingsProvider).autoApproveCommands, isFalse);
           expect(localCarrier.argsOf('settings/mutate'), hasLength(1));
           expect(tester.takeException(), isNull);
           return;
         }
-        await tester.tap(find.text(surface == 'settings' ? 'Full permissions' : 'Set as default for new conversations').last);
+        await tester.tap(find.text(surface == 'settings' ? 'Full access' : 'Use for new chats').last);
         await tester.pumpAndSettle();
-        expect(find.text('Enable full permissions?'), findsOneWidget);
+        expect(find.text('Turn on Full access?'), findsOneWidget);
         if (scenario == 'switch to local') {
           tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
           tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
@@ -128,10 +128,10 @@ void main() {
           tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
           tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
           await tester.pumpAndSettle();
-          expect(find.text('Enable full permissions?'), findsOneWidget);
+          expect(find.text('Turn on Full access?'), findsOneWidget);
           expect(container.read(activeConnectionProvider).value!.client, same(local));
         }
-        await tester.tap(find.widgetWithText(FilledButton, 'Enable full permissions'));
+        await tester.tap(find.widgetWithText(FilledButton, 'Turn on Full access'));
         await tester.pumpAndSettle();
         final prefs = await SharedPreferences.getInstance();
         expect(
@@ -141,8 +141,8 @@ void main() {
         expect(remoteCarrier.argsOf('settings/mutate').length, scenario == 'same remote' ? 1 : 0);
         expect(localCarrier.argsOf('settings/mutate'), isEmpty);
         if (surface == 'session' && scenario == 'same local') {
-          expect(find.text('New conversation default: full permissions'), findsOneWidget);
-          expect(find.text('Set as default for new conversations'), findsNothing);
+          expect(find.text('New chats: Full access'), findsOneWidget);
+          expect(find.text('Use for new chats'), findsNothing);
         }
         expect(tester.takeException(), isNull);
       });

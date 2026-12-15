@@ -82,7 +82,7 @@ void main() {
   testWidgets('without a key, the chat says so before the first line, and where it goes', (tester) async {
     await _open(tester, key: false);
     expect(find.byKey(const ValueKey('tavern-key-missing')), findsOneWidget);
-    await tester.tap(find.text('Go to settings'));
+    await tester.tap(find.text('Set up'));
     await tester.pumpAndSettle();
     // A DeepSeek key is one way; a channel of one's own is the other.
     expect(find.byKey(const ValueKey('tavern-setup-channel')), findsOneWidget);
@@ -93,7 +93,7 @@ void main() {
 
   testWidgets('without a key, adding a channel of one\'s own is offered beside it', (tester) async {
     await _open(tester, key: false);
-    await tester.tap(find.text('Go to settings'));
+    await tester.tap(find.text('Set up'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-setup-channel')));
     await tester.pumpAndSettle();
@@ -112,7 +112,7 @@ void main() {
     expect(channel?.baseUrl, 'https://relay.example.com/v1');
     expect(channel?.model, 'deepseek/deepseek-v4.1-flash');
     expect(find.byKey(const ValueKey('tavern-key-missing')), findsNothing);
-    expect(find.text('Tavern uses the app’s ’Relay’'), findsOneWidget);
+    expect(find.text('The tavern now uses “Relay” from the app'), findsOneWidget);
   });
 
   testWidgets("a remote host's provider never gets the phone's key of the same id", (tester) async {
@@ -141,12 +141,12 @@ void main() {
   testWidgets('the preview needs no key', (tester) async {
     await _open(tester, key: false, preview: true);
     expect(find.byKey(const ValueKey('tavern-key-missing')), findsNothing);
-    expect(find.text('Set up a model to start'), findsNothing);
+    expect(find.text('Set up a model to begin'), findsNothing);
   });
 
   testWidgets('without a key the box says to add one, and sending goes there, the line kept', (tester) async {
     await _open(tester, key: false);
-    expect(find.text('Set up a model to start'), findsOneWidget);
+    expect(find.text('Set up a model to begin'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Hello');
     await tester.pump();
     await tester.tap(find.bySemanticsLabel('Send'));
@@ -161,7 +161,7 @@ void main() {
 
   testWidgets('with a key the box invites a line as before', (tester) async {
     await _open(tester, key: true);
-    expect(find.text('Set up a model to start'), findsNothing);
+    expect(find.text('Set up a model to begin'), findsNothing);
     expect(find.text('Say something to Lin Wan…'), findsOneWidget);
   });
 }

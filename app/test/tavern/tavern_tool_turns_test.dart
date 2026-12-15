@@ -213,10 +213,10 @@ void main() {
   testWidgets("a reply shows the dice its turn rolled and what it would remember", (tester) async {
     final tavern = await _open(tester);
     final tools = 'tavern-tools-${tavern.reply}';
-    expect(_in(tools, find.text('Pick the lock: 🎲 2d6+1 rolled 9 (3 + 5 + 1) · target 8, success')), findsOneWidget);
+    expect(_in(tools, find.text('Pick the lock:🎲 2d6+1 rolled 9 (3 + 5 + 1) · target 8, passed')), findsOneWidget);
     // Not settled: said so, no number made up.
-    expect(_in(tools, find.text('🎲 1d20: the result is not confirmed yet')), findsOneWidget);
-    expect(_in(tools, find.text('想记住：「她怕打雷」')), findsOneWidget);
+    expect(_in(tools, find.text('🎲 1d20: result not confirmed yet')), findsOneWidget);
+    expect(_in(tools, find.text('Wants to remember: "She is afraid of thunder"')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-tool-memory-accept-p1')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-tool-memory-reject-p1')), findsOneWidget);
   });
@@ -224,7 +224,7 @@ void main() {
   testWidgets("Visual novel draws no message rows: the newest reply’s dice and memory sit over the composer", (tester) async {
     final tavern = await _open(tester, null, {TavernSettingsController.layoutKey: TavernLayout.visualNovel.name});
     final tools = 'tavern-tools-${tavern.reply}';
-    expect(_in(tools, find.text('想记住：「她怕打雷」')), findsOneWidget);
+    expect(_in(tools, find.text('Wants to remember: "She is afraid of thunder"')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-tool-memory-accept-p1')), findsOneWidget);
   });
 
@@ -248,10 +248,10 @@ void main() {
     final tavern = await _open(tester, (t) => t.failStorage = true);
     await tester.tap(find.byKey(const ValueKey('tavern-tool-memory-reject-p1')));
     await tester.pumpAndSettle();
-    expect(find.text('Not confirmed: disk'), findsOneWidget);
+    expect(find.text("Didn't go through: disk"), findsOneWidget);
     final kept = jsonDecode((await SharedPreferences.getInstance()).getString('${tavernMemoryIntentKey}p1')!) as Map;
     expect(kept['decision'], 'reject');
-    expect(find.text('The last decision is not confirmed yet'), findsOneWidget);
+    expect(find.text("Your last decision hasn't gone through yet"), findsOneWidget);
 
     tavern.failStorage = false;
     await tester.tap(find.byKey(const ValueKey('tavern-tool-memory-retry-p1')));
@@ -270,12 +270,12 @@ void main() {
     });
     await tester.tap(find.byKey(const ValueKey('tavern-tool-memory-accept-p1')));
     await tester.pumpAndSettle();
-    expect(find.text('Not remembered: the conversation has already changed'), findsOneWidget);
+    expect(find.text('Not remembered: the chat has changed'), findsOneWidget);
   });
 
   testWidgets('one that cannot be decided now offers no buttons and says why', (tester) async {
     await _open(tester, (t) => t.eligible = false);
-    expect(find.text('Cannot confirm right now: not on the current line'), findsOneWidget);
+    expect(find.text("Can't be decided now: not on the current branch"), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-tool-memory-accept-p1')), findsNothing);
   });
 
@@ -321,8 +321,8 @@ void main() {
       const {},
     );
     for (final (p, text) in [
-      (proposal('accepted', ref: {'origin': 'policy_auto', 'decisionId': 'a'}), 'Remembered as the automatic setting says'),
-      (proposal('inactive_terminal'), 'This turn did not finish properly, nothing was remembered'),
+      (proposal('accepted', ref: {'origin': 'policy_auto', 'decisionId': 'a'}), 'Remembered by the automatic setting'),
+      (proposal('inactive_terminal'), 'This turn didn\'t finish normally; not remembered'),
     ]) {
       await tester.pumpWidget(
         ProviderScope(

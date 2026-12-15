@@ -41,7 +41,7 @@ void main() {
         final uri = Uri.parse('$base#p=$code');
         expect(isLandingUri(uri), isTrue, reason: base);
         expect(ShareLink.parse(uri)?.code, code, reason: base);
-        expect(ShareLink.find('Check out this $base#p=$code; it works well')?.code, code, reason: base);
+        expect(ShareLink.find('Check out this $base#p=$code — it works well')?.code, code, reason: base);
       }
       expect(isLandingUri(Uri.parse('https://ccch1mneyyy.github.io/dsh-go/other/')), isFalse);
       expect(isLandingUri(Uri.parse('https://go.dshtui.com/c/')), isFalse);
@@ -127,7 +127,7 @@ void main() {
         }
         await pumpFrames(tester, 6);
         expect(find.byType(ReplayPage), findsOneWidget);
-        expect(find.text('Fix duplicate login submission'), findsWidgets);
+        expect(find.text('Fix duplicate login submissions'), findsWidgets);
         expect(host.requests.single.url.toString(), 'https://go.chimneys.ai/api/v1/c/M000000001');
       });
     }
@@ -136,12 +136,12 @@ void main() {
       final links = await pumpHome(tester);
       links.add(Uri.parse('https://go.dshtui.com/c/M000000002#k=$key'));
       await pumpFrames(tester, 4);
-      expect(find.text('The link has expired or been deleted'), findsOneWidget);
+      expect(find.text('Link expired or was deleted'), findsOneWidget);
       expect(find.byType(ReplayPage), findsNothing);
       await tester.pump(const Duration(seconds: 5));
       links.add(Uri.parse('https://go.dshtui.com/c/M000000001#k=${encodeHostedKey(newHostedKey())}'));
       await pumpFrames(tester, 4);
-      expect(find.text('Link is incomplete or broken'), findsOneWidget);
+      expect(find.text('Link is incomplete or damaged'), findsOneWidget);
       expect(find.byType(ReplayPage), findsNothing);
       await tester.pump(const Duration(seconds: 5));
     });
@@ -159,9 +159,9 @@ void main() {
         ),
       );
       await pumpFrames(tester, 2);
-      expect(find.text('My share link'), findsOneWidget);
+      expect(find.text('My shared links'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
-      await tester.tap(find.text('My share link'));
+      await tester.tap(find.text('My shared links'));
       await tester.pumpAndSettle();
       expect(find.byType(HostedLinksPage), findsOneWidget);
       expect(find.text(saved.first.title), findsOneWidget);
@@ -201,7 +201,7 @@ void main() {
       );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('My share link'));
+      await tester.tap(find.text('My shared links'));
       await tester.pumpAndSettle();
       expect(find.byType(HostedLinksPage), findsOneWidget);
       expect(find.byType(BottomSheet), findsNothing);

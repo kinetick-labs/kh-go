@@ -27,7 +27,7 @@ void main() {
       );
       await tester.pump();
       expect(
-        find.text(locale.languageCode == 'zh' ? 'Only show the first 200,000 characters' : 'Showing the first 200,000 characters'),
+        find.text('Showing the first 200,000 characters'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);

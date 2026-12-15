@@ -53,7 +53,7 @@ void main() {
       expect(prompts, hasLength(3));
       // The fake supplies the prose. These assertions check what language the phone requested.
       final english = locale == 'en';
-      expect(prompts.first, contains(english ? 'English' : 'Simplified Chinese'));
+      expect(prompts.first, contains('English'));
       for (final system in prompts.skip(1)) {
         expect(system, contains(english ? 'English' : 'Simplified Chinese'));
       }

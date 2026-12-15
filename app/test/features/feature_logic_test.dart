@@ -52,8 +52,8 @@ void main() {
       expect(const DshWebTarget().isHome, isTrue);
       expect(const DshWebTarget(panel: DshWebPanel.schedules).toJson(), {'panel': 'schedules'});
       expect(const DshWebTarget(settings: DshWebSettings.agentPresets).toJson(), {'settings': 'agent-presets'});
-      expect(const DshWebTarget(pluginItem: ['Agent loop', 'Agent loop']).toJson(), {
-        'pluginItem': ['Agent loop', 'Agent loop'],
+      expect(const DshWebTarget(pluginItem: ['Agent 循环', 'Agent loop']).toJson(), {
+        'pluginItem': ['Agent 循环', 'Agent loop'],
       });
       expect(const DshWebTarget(sessionId: 'session-1', rightbar: DshWebRightbar.terminal).toJson(), {
         'session': 'session-1',
@@ -80,7 +80,7 @@ void main() {
 
     test('bridge results become a short Chinese line on a miss', () {
       expect(DshWebOpenResult.parse('{"ok":true,"step":null}')!.problem, isNull);
-      expect(DshWebOpenResult.parse('{"ok":false,"step":"pluginItem"}')!.problem, contains('Plugin not found'));
+      expect(DshWebOpenResult.parse('{"ok":false,"step":"pluginItem"}')!.problem, contains('Couldn’t find this plugin. It may be missing from this profile.'));
       expect(DshWebOpenResult.parse('{"ok":false}')!.problem, isNotNull);
       expect(DshWebOpenResult.parse('not json'), isNull);
     });
@@ -174,37 +174,37 @@ void main() {
 
   group('wording', () {
     test('schedule rules', () {
-      expect(scheduleRule(task('daily', time: '09:00')), 'Every day at 09:00');
-      expect(scheduleRule(task('daily', time: '09:00:30.000')), 'Every day at 09:00:30');
-      expect(scheduleRule(task('weekly', time: '09:00', weekdays: [1, 2, 3, 4, 5])), 'Every weekday at 09:00');
-      expect(scheduleRule(task('weekly', time: '18:30', weekdays: [3, 1])), 'Every Monday and Wednesday at 18:30');
-      expect(scheduleRule(task('weekly', time: '10:00', weekdays: [6, 7])), 'Every weekend at 10:00');
+      expect(scheduleRule(task('daily', time: '09:00')), 'Daily at 09:00');
+      expect(scheduleRule(task('daily', time: '09:00:30.000')), 'Daily at 09:00:30');
+      expect(scheduleRule(task('weekly', time: '09:00', weekdays: [1, 2, 3, 4, 5])), 'Weekdays at 09:00');
+      expect(scheduleRule(task('weekly', time: '18:30', weekdays: [3, 1])), 'Every Mon, Wed at 18:30');
+      expect(scheduleRule(task('weekly', time: '10:00', weekdays: [6, 7])), 'Weekends at 10:00');
       expect(scheduleRule(task('every', everySeconds: 7200)), 'Every 2 hours');
       expect(scheduleRule(task('every', everySeconds: 60)), 'Every minute');
       expect(scheduleRule(task('every', everySeconds: 90)), 'Every 90 seconds');
       // Cron reads like the builder rule it states, else the official sentence.
-      expect(scheduleRule(task('cron', expression: '0 9 * * 1')), 'Every Monday at 09:00');
-      expect(scheduleRule(task('cron', expression: '*/15 9-17 * * 1-5')), 'Every 15 minutes from 09:00 to 17:00, Monday to Friday');
+      expect(scheduleRule(task('cron', expression: '0 9 * * 1')), 'Every Mon at 09:00');
+      expect(scheduleRule(task('cron', expression: '*/15 9-17 * * 1-5')), 'Mon–Fri Every 15 minutes during hour 09 to 17');
       expect(scheduleRule(task('at')), 'Once');
     });
 
     test('relative times and summaries', () {
       final now = DateTime(2026, 10, 24, 15);
-      expect(formatWhen(DateTime(2026, 10, 24, 9, 5), now: now), 'Today at 09:05');
-      expect(formatWhen(DateTime(2026, 10, 25, 9), now: now), 'Tomorrow at 09:00');
-      expect(formatWhen(DateTime(2026, 10, 23, 21, 15), now: now), 'Yesterday at 21:15');
-      expect(formatWhen(DateTime(2026, 11, 2, 8), now: now), 'November 2 at 08:00');
-      expect(formatWhen(DateTime(2025, 1, 3, 8), now: now), 'January 3, 2025 at 08:00');
+      expect(formatWhen(DateTime(2026, 10, 24, 9, 5), now: now), 'Today 09:05');
+      expect(formatWhen(DateTime(2026, 10, 25, 9), now: now), 'Tomorrow 09:00');
+      expect(formatWhen(DateTime(2026, 10, 23, 21, 15), now: now), 'Yesterday 21:15');
+      expect(formatWhen(DateTime(2026, 11, 2, 8), now: now), 'Nov 2 08:00');
+      expect(formatWhen(DateTime(2025, 1, 3, 8), now: now), 'Jan 3, 2025 08:00');
       expect(
         scheduleSummary(
           task('daily', time: '09:00', scheduledAt: DateTime(2026, 10, 25, 9)),
           now: now,
         ),
-        'Every day at 09:00 · Next: tomorrow at 09:00',
+        'Daily at 09:00 · Next Tomorrow 09:00',
       );
       expect(
         scheduleSummary(task('at', active: false, lastDeliveredAt: DateTime(2026, 10, 24, 8)), now: now),
-        'Finished · Ran today at 08:00',
+        'Ended · Ran Today 08:00',
       );
     });
 
@@ -220,14 +220,14 @@ void main() {
       expect(at(2026, 3, 9, 0, 0).difference(at(2026, 3, 8, 0, 0)).inHours, 23);
       expect(at(2026, 11, 2, 0, 0).difference(at(2026, 11, 1, 0, 0)).inHours, 25);
       for (final (now, value, expected) in [
-        (at(2026, 3, 9), at(2026, 3, 8), 'Yesterday at 09:05'),
-        (at(2026, 3, 9), at(2026, 3, 7), 'March 7 at 09:05'),
-        (at(2026, 3, 8), at(2026, 3, 9), 'Tomorrow at 09:05'),
-        (at(2026, 3, 7), at(2026, 3, 9), 'March 9 at 09:05'),
-        (at(2026, 11, 2), at(2026, 11, 1), 'Yesterday at 09:05'),
-        (at(2026, 11, 1), at(2026, 11, 2), 'Tomorrow at 09:05'),
-        (at(2026, 1, 1), at(2025, 12, 31), 'Yesterday at 09:05'),
-        (at(2028, 3, 1), at(2028, 2, 29), 'Yesterday at 09:05'),
+        (at(2026, 3, 9), at(2026, 3, 8), 'Yesterday 09:05'),
+        (at(2026, 3, 9), at(2026, 3, 7), 'Mar 7 09:05'),
+        (at(2026, 3, 8), at(2026, 3, 9), 'Tomorrow 09:05'),
+        (at(2026, 3, 7), at(2026, 3, 9), 'Mar 9 09:05'),
+        (at(2026, 11, 2), at(2026, 11, 1), 'Yesterday 09:05'),
+        (at(2026, 11, 1), at(2026, 11, 2), 'Tomorrow 09:05'),
+        (at(2026, 1, 1), at(2025, 12, 31), 'Yesterday 09:05'),
+        (at(2028, 3, 1), at(2028, 2, 29), 'Yesterday 09:05'),
       ]) {
         expect(value.toLocal(), same(value));
         expect(formatWhen(value, now: now), expected, reason: '$now / $value');
@@ -253,11 +253,11 @@ void main() {
         startedAt: now.subtract(const Duration(seconds: 40)),
         finishedAt: now.subtract(const Duration(seconds: 28)),
       );
-      expect(jobSummary(done, now: now), 'Failed · Took 12 seconds');
+      expect(jobSummary(done, now: now), 'Failed · Took 12 sec');
     });
 
     test('preset names follow the official copy', () {
-      expect(permissionName('workspace-write'), 'Changes in workspace');
+      expect(permissionName('workspace-write'), 'Workspace write');
       expect(permissionName('my-preset', 'My presets'), 'My presets');
       expect(agentPresetName(const AgentPresetInfo(id: 'cordis')), 'Creator mode');
       expect(agentPresetName(const AgentPresetInfo(id: 'mine', name: 'Mine')), 'Mine');

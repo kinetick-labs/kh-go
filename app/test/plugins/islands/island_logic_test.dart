@@ -68,7 +68,7 @@ void main() {
       expect(book.recipeFor('main')!.stretch, IslandStretch.child);
       expect(book.recipeFor('conversation.input.dock')!.forms, {IslandForm.panel});
       expect(book.recipeFor('shell.overlay')!.forms, {IslandForm.overlay});
-      expect(book.labels['pluginsBack'], contains('Back to plugin'));
+      expect(book.labels['pluginsBack'], contains('Back to plugins'));
     });
 
     test('settings: official ids directly, third-party by label', () {

@@ -145,6 +145,6 @@ void main() {
     );
     final result = await drafter.draft(base: _base, persona: '', variant: 0);
     expect(result.tags, _draft['tags']);
-    expect(result.greetingLine, 'Sit for a while, •••.');
+    expect(result.greetingLine, 'Sit for a while, •••。');
   });
 }

@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  const serviceReason = 'Engine service is not ready. Check the logs or export a diagnostics bundle.';
-  const operationReason = 'Engine cannot perform this operation right now; check the logs';
+  const serviceReason = 'Engine service isn’t ready. Check logs or export diagnostics.';
+  const operationReason = 'Engine can’t run this right now. Check the engine logs.';
   const privateMessage = 'expected number >= private-key read-only no longer /private/profile';
 
   setUp(() {

@@ -177,13 +177,13 @@ void main() {
     }
 
     centred(find.byType(FeatureMessage));
-    centred(find.text('Failed to read full text'));
+    centred(find.text('Couldn’t load the full text'));
     centred(find.text('Retry'));
     c.read(activeHostProvider.notifier).select(const HostRef.ssh('next'));
     await frames(t);
     centred(find.byKey(const ValueKey('room-full-text-retired')));
-    centred(find.text('Conversation changed'));
-    centred(find.text('Please reopen this message'));
+    centred(find.text('This conversation has changed'));
+    centred(find.text('Open the message again'));
     expect(t.takeException(), isNull);
   });
   testWidgets('already visible text is withdrawn when host changes', (t) async {

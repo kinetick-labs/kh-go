@@ -834,7 +834,7 @@ void main() {
       );
       await tester.pump();
       final valueColor = Theme.of(tester.element(find.text('Choose one'))).colorScheme.onSurface;
-      for (final text in ['Choose one', 'Select']) {
+      for (final text in ['Choose one', 'Choose']) {
         final placeholder = find.text(text);
         expect(placeholder, findsOneWidget, reason: text);
         final color = _textColor(tester, text);
@@ -943,9 +943,9 @@ void main() {
             expect(find.text('1 / 2'), findsOneWidget);
           }
           SemanticsData data(Finder f) => tester.getSemantics(f).getSemanticsData();
-          expect(data(previous).label, 'Previous page');
+          expect(data(previous).label, 'Previous');
           expect(data(previous).flagsCollection.isEnabled, ui.Tristate.isFalse);
-          expect(data(next).label, 'Next page');
+          expect(data(next).label, 'Next');
           expect(data(next).hasAction(SemanticsAction.tap), isTrue);
           final title = find.byKey(const ValueKey('plugin-carousel-title:view.children[3]'));
           expect(data(title).label, 'Page one · 1/2');

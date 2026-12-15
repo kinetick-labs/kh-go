@@ -70,7 +70,7 @@ final states = <(RunActivity, int)>[
     3,
   ),
   (act(ActivityKind.writing, 'Writing reply', narration: 'Fix duplicate submission on the login button'), 4),
-  (act(ActivityKind.tool, 'run', detail: 'flutter test test/auth', code: true, todoDone: 3, todoTotal: 5), 1),
+  (act(ActivityKind.tool, 'Run', detail: 'flutter test test/auth', code: true, todoDone: 3, todoTotal: 5), 1),
   (act(ActivityKind.tool, 'change', detail: 'lib/auth/login_controller.dart', code: true), 3),
   (act(ActivityKind.approval, 'Waiting for your confirmation', detail: 'Run flutter test test/auth'), 1),
   (act(ActivityKind.question, 'Waiting for your answer', detail: 'Which database to use?'), 1),
@@ -118,7 +118,7 @@ void main() {
         ActivityStrip(activity: states[4].$1, speedLevel: 1),
         ActivityStrip(activity: states[3].$1, speedLevel: 4),
       ]);
-      expect(find.text('run'), findsOneWidget);
+      expect(find.text('Run'), findsOneWidget);
       expect(find.text('flutter test test/auth'), findsOneWidget);
       expect(find.text('Progress 3/5'), findsOneWidget);
       // The clock is the turn's, not the step's.
@@ -191,10 +191,10 @@ void main() {
       ]);
       await tester.longPress(find.byType(ActivityStrip));
       await pumpFrames(tester, 3);
-      expect(find.text('This step 0:09 · about 86 tokens/sec'), findsOneWidget);
+      expect(find.text('This step 0:09 · About 86 tokens/s'), findsOneWidget);
       await tester.pump(ActivityStrip.statsFor);
       await pumpFrames(tester, 3);
-      expect(find.textContaining('tokens/sec'), findsNothing);
+      expect(find.textContaining('tokens/s'), findsNothing);
       expect(find.text('Fix duplicate submission on the login button'), findsOneWidget);
       await tester.tap(find.byType(ActivityStrip));
       expect(taps, 1);
@@ -290,15 +290,15 @@ void main() {
         ),
       );
       await pumpFrames(tester, 3);
-      expect(find.text('run'), findsOneWidget);
+      expect(find.text('Run'), findsOneWidget);
       expect(tester.widget<WhaleTail>(find.byType(WhaleTail)).level, 1);
 
       pulse.observe(UnknownEvent(70, runInfoTestDispatched, 'compaction/start', const {}));
       await pumpFrames(tester, 3);
-      expect(find.text('Compress context'), findsOneWidget);
+      expect(find.text('Compacting context'), findsOneWidget);
       pulse.observe(UnknownEvent(71, runInfoTestDispatched, 'compaction/end', const {}));
       await pumpFrames(tester, 3);
-      expect(find.text('run'), findsOneWidget);
+      expect(find.text('Run'), findsOneWidget);
     });
 
     testWidgets('tip slot stays one 36dp line', (tester) async {

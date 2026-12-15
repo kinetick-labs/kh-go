@@ -124,12 +124,12 @@ void main() {
     }
 
     await save();
-    expect(find.text('Could not save, please retry'), findsNothing);
+    expect(find.text('Couldn’t save. Try again.'), findsNothing);
     expect(find.text('Saved'), findsNothing);
 
     failure = PlatformException(code: 'failed');
     await save();
-    expect(find.text('Could not save, please retry'), findsOneWidget);
+    expect(find.text('Couldn’t save. Try again.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

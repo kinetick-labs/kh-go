@@ -16,6 +16,7 @@ import 'package:dsh_app/ui/chat/diff_page.dart';
 import 'package:dsh_app/ui/chat/empty_state.dart';
 import 'package:dsh_app/ui/chat/trajectory_sheet.dart' show TrajectoryList;
 import 'package:dsh_app/ui/chat/widgets/live_clock.dart';
+import 'package:dsh_app/ui/common/page_hero.dart';
 import 'package:dsh_app/ui/session/session_detail_page.dart';
 import 'package:dsh_app/ui/session/workspace_files.dart';
 import 'package:dsh_client/dsh_client.dart' show JobInfo, UserChatItem;
@@ -132,22 +133,22 @@ void main() {
       final harness = ChatHarness(session: 's1', states: {'s1': runInfoState()}, usage: const {'s1': _usage});
       await tester.pumpWidget(testApp(const ChatScreen(), overrides: _overrides(harness)));
       await pumpFrames(tester, 6);
-      await tester.tap(find.text('Fix duplicate login submission'));
+      await tester.tap(find.text('Fix duplicate login submissions'));
       await pumpFrames(tester, 8);
       expect(find.byType(SessionDetailPage), findsOneWidget);
       // The hero: rounds and the figures.
-      expect(find.text('2 rounds total · In progress'), findsOneWidget);
-      expect(find.text('Changed files'), findsOneWidget);
+      expect(find.text('2 turns · In progress'), findsOneWidget);
+      expect(find.text('Files changed'), findsOneWidget);
       // No subagent was ever called: no such tab.
-      expect(find.text('Subagent'), findsNothing);
+      expect(find.text('Subagents'), findsNothing);
       // Newest turn first and open; the older one is collapsed.
-      expect(find.text('Round 2'), findsOneWidget);
+      expect(find.text('Turn 2'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('Round 1'),
+        find.text('Turn 1'),
         200,
         scrollable: find.descendant(of: find.byType(TrajectoryTab), matching: find.byType(Scrollable)).first,
       );
-      expect(find.text('Round 1'), findsOneWidget);
+      expect(find.text('Turn 1'), findsOneWidget);
       expect(find.text('In progress'), findsOneWidget);
 
       await tester.tap(find.text('Progress'));
@@ -157,9 +158,9 @@ void main() {
 
       // A screen reader's tap switches too (#157).
       final semantics = tester.ensureSemantics();
-      tester.semantics.tap(find.semantics.byLabel('Trace'));
+      tester.semantics.tap(find.semantics.byLabel('Trajectory'));
       await pumpFrames(tester, 8);
-      expect(find.text('Round 2'), findsOneWidget);
+      expect(find.text('Turn 2'), findsOneWidget);
       semantics.dispose();
     });
 
@@ -173,15 +174,15 @@ void main() {
       await tester.pumpWidget(testApp(const ChatScreen(), overrides: _overrides(harness)));
       await pumpFrames(tester, 6);
       final first = harness.controllers['s1']!.state.items.whereType<UserChatItem>().first;
-      await tester.tap(find.text('Fix duplicate login submission'));
+      await tester.tap(find.text('Fix duplicate login submissions'));
       await pumpFrames(tester, 8);
       await tester.scrollUntilVisible(
-        find.text('Round 1'),
+        find.text('Turn 1'),
         200,
         scrollable: find.descendant(of: find.byType(TrajectoryTab), matching: find.byType(Scrollable)).first,
       );
 
-      await tester.tap(find.text('Round 1'));
+      await tester.tap(find.text('Turn 1'));
       await pumpFrames(tester, 10);
 
       expect(find.byType(SessionDetailPage), findsNothing);
@@ -191,7 +192,7 @@ void main() {
 
     testWidgets('a turn card\'s chevron strip opens its steps instead', (tester) async {
       await _pumpPage(tester, finished: true);
-      final collapsed = find.text('Round 1');
+      final collapsed = find.text('Turn 1');
       await tester.scrollUntilVisible(
         collapsed,
         200,
@@ -223,11 +224,13 @@ void main() {
         ),
       );
       await pumpFrames(tester, 6);
-      expect(find.text('Backend'), findsNothing);
+      expect(find.text('Jobs'), findsNothing);
       jobs.add([const JobInfo(id: 'j1', kind: 'bash', label: 'npm run dev', status: 'running')]);
       await pumpFrames(tester, 6);
-      expect(find.text('Background tasks'), findsOneWidget, reason: 'the head counts the running job');
-      await tester.tap(find.text('Backend'));
+      final head = find.byWidgetPredicate((w) => w is HeroStat && w.label == 'Jobs');
+      expect(head, findsOneWidget, reason: 'the head counts the running job');
+      expect(tester.widget<HeroStat>(head).value, '1');
+      await tester.tap(find.descendant(of: find.byType(GlassSegments), matching: find.text('Jobs')));
       await pumpFrames(tester, 8);
       expect(find.byType(JobsTab), findsOneWidget);
       expect(find.text('npm run dev'), findsOneWidget);
@@ -244,18 +247,18 @@ void main() {
         ),
       );
       await pumpFrames(tester, 6);
-      expect(find.text('Backend'), findsNothing);
+      expect(find.text('Jobs'), findsNothing);
       expect(find.byType(TrajectoryTab), findsOneWidget);
     });
 
     testWidgets('changes: one row per file across turns → change page', (tester) async {
       await _pumpPage(tester, tab: SessionTab.changes);
       expect(find.text('Changed 3 files'), findsOneWidget);
-      expect(find.textContaining('Round 2'), findsOneWidget);
+      expect(find.textContaining('Turn 2'), findsOneWidget);
       await tester.tap(find.text('README.md'));
       await pumpFrames(tester, 8);
       expect(find.byType(ChangeDiffPage), findsOneWidget);
-      expect(find.text('Conversation changes'), findsOneWidget);
+      expect(find.text('Chat changes'), findsOneWidget);
     });
 
     testWidgets('files: browse into a folder, preview a file', (tester) async {

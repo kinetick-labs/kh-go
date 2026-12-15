@@ -224,14 +224,14 @@ void main() {
           () =>
               c.read(chatProvider('S')).controlReady &&
               a.hold.received!.isCompleted &&
-              find.byTooltip('Regenerate answer').evaluate().isNotEmpty,
+              find.byTooltip('Regenerate').evaluate().isNotEmpty,
           'initial snapshot, image request and regenerate button',
         );
         final listState = tester.state(find.byType(ChatList));
         final controller = c.read(chatProvider('S').notifier);
         expect(c.read(currentSessionProvider), 'S');
         expect(host.forks, 0);
-        await tester.tap(find.byTooltip('Regenerate answer'));
+        await tester.tap(find.byTooltip('Regenerate'));
         await tester.pump();
         expect(tester.widget<AssistantMessage>(find.byType(AssistantMessage)).regenerating, isTrue);
         if (mode == 'new-client' || mode == 'client-roundtrip') {

@@ -314,7 +314,7 @@ void main() {
 
     test('a genui block may use the panel budget; the app format keeps its 16 KiB limit', () {
       final rows = [
-        for (var i = 0; i < 50; i++) ['任务 $i', 'The description in this row is fairly long, used to stretch the whole block past sixteen KiB.' * 6, '$i'],
+        for (var i = 0; i < 50; i++) ['任务 $i', 'The description in this row is fairly long, used to stretch the whole block past sixteen KiB.' * 5, '$i'],
       ];
       final big = j({
         'items': [

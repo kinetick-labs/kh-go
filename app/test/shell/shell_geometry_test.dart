@@ -60,7 +60,7 @@ void main() {
         find.descendant(of: find.byType(SessionSearchBar), matching: find.byType(GlassSurface)),
       );
       final tile = tester.getRect(find.byType(SessionTile).first);
-      final title = tester.getRect(find.text('Fix duplicate login button submissions'));
+      final title = tester.getRect(find.text('Fix duplicate login button submission'));
 
       expect(lockup.left - drawer.left, _near(20));
       expect(title.left - drawer.left, _near(20));

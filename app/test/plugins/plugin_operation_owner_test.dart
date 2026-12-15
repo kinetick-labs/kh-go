@@ -89,9 +89,9 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
-      expect(find.text('Host switched; not executed'), !['same', 'refresh'].contains(destination) ? findsOneWidget : findsNothing);
+      expect(find.text('Host changed — nothing was done'), !['same', 'refresh'].contains(destination) ? findsOneWidget : findsNothing);
       if (!['same', 'refresh'].contains(destination)) {
-        expect(snackBarOnTop(tester, 'Host switched; not executed'), isTrue, reason: 'never left under the plugin sheet');
+        expect(snackBarOnTop(tester, 'Host changed — nothing was done'), isTrue, reason: 'never left under the plugin sheet');
       }
       // An accepted uninstall waits out its undo window before reaching the Host.
       expect(a.argsOf('pluginManager/removeBundle'), isEmpty);

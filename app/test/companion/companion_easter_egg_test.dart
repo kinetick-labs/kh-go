@@ -88,7 +88,7 @@ void main() {
     await _settle(tester, 8);
 
     // First visit after unlocking speaks the Easter Egg line and lights cabin_confidant.
-    expect(find.text('I just heard you knock ten times on the About page… did you find the hidden ticket?'), findsOneWidget);
+    expect(find.text('I heard ten knocks over on the About page... did you find the hidden pass?'), findsOneWidget);
     final afterFirst = container.read(easterEggProvider);
     expect(afterFirst.pendingCompanionEcho, isFalse);
     expect(afterFirst.hasBadge(EasterEggBadgeId.cabinConfidant), isTrue);
@@ -103,7 +103,7 @@ void main() {
     }
     events!.onReady();
     await _settle(tester, 8);
-    expect(find.text('I just heard you knock ten times on the About page… did you find the hidden ticket?'), findsNothing);
+    expect(find.text('I heard ten knocks over on the About page... did you find the hidden pass?'), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
@@ -174,7 +174,7 @@ void main() {
     events!.onReady();
     await _settle(tester, 8);
 
-    expect(find.text('Wow, I saw the star you lit for KH Go! With you lighting the way ahead, the deep sea is not dark at all.'), findsOneWidget);
+    expect(find.text("Whoa, I saw the star you lit for KH Go! With your light ahead, the deep sea isn't dark at all."), findsOneWidget);
     expect(container.read(easterEggProvider).pendingStargazerEcho, isFalse);
 
     await tester.pumpWidget(const SizedBox());
@@ -246,7 +246,7 @@ void main() {
     events!.onReady();
     await _settle(tester, 8);
 
-    expect(find.text('好消息呀！你的「深蓝手稿」已经收获 53 个喜欢啦，大家都挺喜欢的呢。'), findsOneWidget);
+    expect(find.text('Good news! Your “Deep Blue Manuscript” has reached 53 likes — people really love it.'), findsOneWidget);
     expect(container.read(easterEggProvider).pendingWorkshopEcho, isNull);
 
     await tester.pumpWidget(const SizedBox());

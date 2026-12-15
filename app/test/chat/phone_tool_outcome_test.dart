@@ -97,7 +97,7 @@ void main() {
       ToolStatus.failed,
       'Error: ${_json('failed', 'none', 'unknown', true, 'reminder_refused', '系统没有接受提醒：有效提醒已达上限，或这个版本还没开通系统代理提醒。')}',
       _zh.systemActionsNotRun,
-      'The system did not accept the reminder: the valid reminder limit has been reached, or this version has not enabled system proxy reminders.',
+      _zh.harmonyReminderRefused,
       true,
     ),
     (
@@ -105,7 +105,7 @@ void main() {
       ToolStatus.failed,
       'Error: ${_json('failed', 'none', 'unknown', false, 'permission_denied', '系统提醒权限尚未授予；请检查应用签名和提醒权限。')}',
       _zh.systemActionsNotRun,
-      'System reminder permission has not been granted; check the app signature and reminder permission.',
+      _zh.systemActionsResultNotRun,
       true,
     ),
     (

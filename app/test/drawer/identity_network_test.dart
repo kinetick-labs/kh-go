@@ -125,7 +125,7 @@ void main() {
       expect(find.descendant(of: sheet, matching: find.text(path.label)), findsOneWidget);
       expect(find.text('315 ms'), findsOneWidget);
       expect(find.text('47 ms'), findsOneWidget);
-      if (path == RelayPath.relay) expect(find.text('TURN connection timed out; used Relay relay'), findsOneWidget);
+      if (path == RelayPath.relay) expect(find.text('TURN timed out; using Relay.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -137,7 +137,7 @@ void main() {
     expect(find.descendant(of: footer, matching: find.text(RelayPath.p2p.label)), findsNothing);
     await tester.tap(find.byKey(_detailsKey));
     await _frames(tester);
-    expect(find.text('Not confirmed yet'), findsOneWidget);
+    expect(find.text('Not confirmed'), findsOneWidget);
     expect(find.text(RelayPath.p2p.label), findsNothing);
     expect(find.text('Not measured'), findsNWidgets(2));
   });
@@ -163,7 +163,7 @@ void main() {
     expect(find.descendant(of: footer, matching: find.text(RelayPath.p2p.label)), findsNothing);
     await tester.tap(find.byKey(_detailsKey));
     await _frames(tester);
-    expect(find.text('Not confirmed yet'), findsOneWidget);
+    expect(find.text('Not confirmed'), findsOneWidget);
     expect(find.text('47 ms'), findsNothing);
     expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
   });

@@ -12,7 +12,7 @@ void main() {
   Future<FakeSocialController> openWornField(
     WidgetTester tester, {
     String? fieldText,
-    String input = 'A slow-warming little whale who listens to vinyl even on sunny days.',
+    String input = 'A slow-warming whale who listens to vinyl.',
   }) async {
     final social = FakeSocialController(sampleSocialState());
     await tester.pumpWidget(
@@ -66,10 +66,10 @@ void main() {
   });
 
   testWidgets('a second line edited while the first is still going out keeps the first', (tester) async {
-    final social = await openWornField(tester, input: 'A slow-warming little whale who listens to vinyl even on sunny days.');
+    final social = await openWornField(tester, input: 'A slow-warming whale who listens to vinyl.');
     final held = social.publishGate = Completer<void>();
     await saveEdit(tester);
-    expect(find.text('A slow-warming little whale who listens to vinyl even on sunny days.'), findsOneWidget);
+    expect(find.text('A slow-warming whale who listens to vinyl.'), findsOneWidget);
 
     await tester.tap(find.text('“${sampleMyCard.greetingLine}”'));
     await tester.pump();
@@ -79,31 +79,31 @@ void main() {
     held.complete();
     await tester.pump();
 
-    expect(social.state.card!.publicPersona, 'A slow-warming little whale who listens to vinyl even on sunny days.');
+    expect(social.state.card!.publicPersona, 'A slow-warming whale who listens to vinyl.');
     expect(social.state.card!.greetingLine, 'Come in and sit.');
   });
 
   testWidgets('an edit that fails to go out stays for the next try', (tester) async {
-    final social = await openWornField(tester, input: 'A slow-warming little whale who listens to vinyl even on sunny days.');
+    final social = await openWornField(tester, input: 'A slow-warming whale who listens to vinyl.');
     social.publishFailure = const SocialException(SocialFailure.offline);
     await saveEdit(tester);
     expect(social.state.card!.publicPersona, sampleMyCard.publicPersona);
-    expect(find.text('A slow-warming little whale who listens to vinyl even on sunny days.'), findsOneWidget);
+    expect(find.text('A slow-warming whale who listens to vinyl.'), findsOneWidget);
 
     await tester.tap(find.text('“${sampleMyCard.greetingLine}”'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.enterText(find.byType(TextField).last, 'Come in and sit.');
     await saveEdit(tester);
-    expect(social.state.card!.publicPersona, 'A slow-warming little whale who listens to vinyl even on sunny days.');
+    expect(social.state.card!.publicPersona, 'A slow-warming whale who listens to vinyl.');
     expect(social.state.card!.greetingLine, 'Come in and sit.');
   });
 
   testWidgets('a rejected edit is dropped so the next edit can go out', (tester) async {
-    final social = await openWornField(tester, input: 'A slow-warming little whale who listens to vinyl even on sunny days.');
+    final social = await openWornField(tester, input: 'A slow-warming whale who listens to vinyl.');
     social.publishFailure = const SocialException(SocialFailure.privateText);
     await saveEdit(tester);
-    expect(find.text('A slow-warming little whale who listens to vinyl even on sunny days.'), findsNothing);
+    expect(find.text('A slow-warming whale who listens to vinyl.'), findsNothing);
 
     await tester.tap(find.text('“${sampleMyCard.greetingLine}”'));
     await tester.pump();
@@ -131,7 +131,7 @@ void main() {
   });
 
   testWidgets('a rejected edit gives back the offline edit before it', (tester) async {
-    final social = await openWornField(tester, input: 'A slow-warming little whale who listens to vinyl even on sunny days.');
+    final social = await openWornField(tester, input: 'A slow-warming whale who listens to vinyl.');
     social.publishFailure = const SocialException(SocialFailure.offline);
     await saveEdit(tester);
 
@@ -141,14 +141,14 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'alice@example.org');
     social.publishFailure = const SocialException(SocialFailure.privateText);
     await saveEdit(tester);
-    expect(find.text('A slow-warming little whale who listens to vinyl even on sunny days.'), findsOneWidget);
+    expect(find.text('A slow-warming whale who listens to vinyl.'), findsOneWidget);
 
     await tester.tap(find.text('“${sampleMyCard.greetingLine}”'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.enterText(find.byType(TextField).last, 'Come in and sit.');
     await saveEdit(tester);
-    expect(social.state.card!.publicPersona, 'A slow-warming little whale who listens to vinyl even on sunny days.');
+    expect(social.state.card!.publicPersona, 'A slow-warming whale who listens to vinyl.');
     expect(social.state.card!.greetingLine, 'Come in and sit.');
   });
 
@@ -171,13 +171,13 @@ void main() {
   });
 
   testWidgets('an offline edit outlasts two queued edits that are rejected', (tester) async {
-    final social = await openWornField(tester, input: 'A slow-warming little whale who listens to vinyl even on sunny days.');
+    final social = await openWornField(tester, input: 'A slow-warming whale who listens to vinyl.');
     social.publishFailure = const SocialException(SocialFailure.offline);
     await saveEdit(tester);
 
     social.publishRejects = (card) => card.greetingLine.contains('@');
     final held = social.publishGate = Completer<void>();
-    for (final greeting in ['alice@example.org', 'alice@example.org Come in and sit down']) {
+    for (final greeting in ['alice@example.org', 'alice@example.org Come in']) {
       await tester.tap(find.textContaining(greeting == 'alice@example.org' ? sampleMyCard.greetingLine : 'alice@'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
@@ -187,29 +187,29 @@ void main() {
     held.complete();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('A slow-warming little whale who listens to vinyl even on sunny days.'), findsOneWidget);
+    expect(find.text('A slow-warming whale who listens to vinyl.'), findsOneWidget);
     expect(find.textContaining('alice@'), findsNothing);
   });
 
   testWidgets('wearing a new outfit drops an edit that never went out', (tester) async {
-    final social = await openWornField(tester, input: 'A slow-warming little whale who listens to vinyl even on sunny days.');
+    final social = await openWornField(tester, input: 'A slow-warming whale who listens to vinyl.');
     social.publishFailure = const SocialException(SocialFailure.offline);
     await saveEdit(tester);
     await social.draftCard();
     await tester.pump(const Duration(milliseconds: 500));
-    final wear = find.text('Go out in this one');
+    final wear = find.text('Wear this out');
     await tester.ensureVisible(wear);
     await tester.tap(wear);
     await tester.pump(const Duration(milliseconds: 500));
     expect(social.calls.where((c) => c == 'publish'), hasLength(2));
-    expect(find.text('A slow-warming little whale who listens to vinyl even on sunny days.'), findsNothing);
+    expect(find.text('A slow-warming whale who listens to vinyl.'), findsNothing);
   });
 
   testWidgets('her own card offers a way back in once the line about her is cleared', (tester) async {
     final social = await openWornField(tester, input: '');
     await saveEdit(tester);
     expect(social.state.card!.publicPersona, isEmpty);
-    await tester.tap(find.text('One-line intro'));
+    await tester.tap(find.text('One line about her'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(TextField), findsOneWidget);

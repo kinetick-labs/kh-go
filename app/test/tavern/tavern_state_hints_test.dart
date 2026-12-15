@@ -51,7 +51,7 @@ const _schema = <String, Object?>{
         'type': 'object',
         'properties': {
           'Name': {'type': 'string'},
-          'Count': {'type': 'integer'},
+          'count': {'type': 'integer'},
         },
       },
       'x-dsh-show': 'inventory',
@@ -79,8 +79,8 @@ const _values = <String, Object?>{
   'Stamina': 8,
   'Mood': ['Calm', 'A bit hungry'],
   'Backpack': [
-    {'Name': 'Key', 'Count': 1},
-    {'Name': 'Half a map', 'Count': 2},
+    {'Name': 'Key', 'count': 1},
+    {'Name': 'Half a map', 'count': 2},
   ],
   'Quest': ['Find the lighthouse', 'Give the letter to the innkeeper'],
   'Now': {'Time': 'Evening', 'Location': 'Inn'},
@@ -109,7 +109,7 @@ Future<void> _openState(WidgetTester tester, PreviewTavern tavern) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('bot-action')));
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('Status')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('State')));
   await tester.pumpAndSettle();
 }
 
@@ -174,8 +174,8 @@ void main() {
         tavernStateGoods({
           'Key': 1,
           'Letter': true,
-          'Lamp': {'Count': 2},
-          'Note': 'Old',
+          'Lamp': {'count': 2},
+          'Note': 'old',
         }),
         [(name: 'Key', count: 1), (name: 'Letter', count: null), (name: 'Lamp', count: 2), (name: 'Note: old', count: null)],
       );
@@ -191,10 +191,10 @@ void main() {
   });
 
   testWidgets('Status draws each field the way the card asks', (tester) async {
-    await _openState(tester, _Drawn(Map.of(_values), _schema, hidden: const ['/secret']));
+    await _openState(tester, _Drawn(Map.of(_values), _schema, hidden: const ['/Secret']));
 
     // A bar, filled between the schema's ends, its number beside it.
-    final bar = find.byKey(const ValueKey('tavern-state-bar-/affection'));
+    final bar = find.byKey(const ValueKey('tavern-state-bar-/Favor'));
     expect(bar, findsOneWidget);
     expect(find.descendant(of: _row('Favor'), matching: find.text('50')), findsOneWidget);
     final fill = tester.widget<FractionallySizedBox>(
@@ -204,13 +204,13 @@ void main() {
 
     // A number as itself; tags as capsules, never opened.
     expect(find.descendant(of: _row('Stamina'), matching: find.text('8')), findsOneWidget);
-    final tags = find.byKey(const ValueKey('tavern-state-tags-/mood'));
+    final tags = find.byKey(const ValueKey('tavern-state-tags-/Mood'));
     expect(find.descendant(of: tags, matching: find.text('Calm')), findsOneWidget);
     expect(find.descendant(of: tags, matching: find.text('A bit hungry')), findsOneWidget);
     expect(find.descendant(of: _row('Mood'), matching: find.byIcon(AppIcons.disclosure)), findsNothing);
 
     // A bag: a cell for each thing, how many when more than one.
-    final goods = find.byKey(const ValueKey('tavern-state-goods-/backpack'));
+    final goods = find.byKey(const ValueKey('tavern-state-goods-/Backpack'));
     expect(find.descendant(of: goods, matching: find.text('Key')), findsOneWidget);
     expect(find.descendant(of: goods, matching: find.text('Half a map')), findsOneWidget);
     expect(find.descendant(of: goods, matching: find.text('×2')), findsOneWidget);
@@ -218,13 +218,13 @@ void main() {
     expect(find.descendant(of: _row('Backpack'), matching: find.text('2 items')), findsOneWidget);
 
     // A list a line each; time and place on one line.
-    final list = find.byKey(const ValueKey('tavern-state-list-/tasks'));
+    final list = find.byKey(const ValueKey('tavern-state-list-/Quest'));
     expect(find.descendant(of: list, matching: find.text('Give the letter to the innkeeper')), findsOneWidget);
     expect(find.descendant(of: _row('Now'), matching: find.text('Evening · Inn')), findsOneWidget);
 
     // A hint the value does not fit is drawn plainly; a spoiler stays folded.
     expect(find.descendant(of: _row('Name'), matching: find.text('A Lan')), findsOneWidget);
-    expect(find.byKey(const ValueKey('tavern-state-bar-/name')), findsNothing);
+    expect(find.byKey(const ValueKey('tavern-state-bar-/Name')), findsNothing);
     expect(find.text('She is the lighthouse keeper'), findsNothing);
 
     // Still opens whole to read or change.
@@ -239,10 +239,10 @@ void main() {
 
     await tester.enterText(find.byKey(const ValueKey('tavern-state-search')), 'Inn');
     await tester.pumpAndSettle();
-    expect(_row('/now'), findsOneWidget);
-    expect(_row('/quest'), findsOneWidget); // Give the letter to the innkeeper
-    expect(_row('/affection'), findsNothing);
+    expect(_row('/Now'), findsOneWidget);
+    expect(_row('/Quest'), findsOneWidget); // Give the letter to the innkeeper
+    expect(_row('/Favor'), findsNothing);
     // A drawn field is whole: its parts are not rows of their own.
-    expect(_row('/now/location'), findsNothing);
+    expect(_row('/Now/Location'), findsNothing);
   });
 }

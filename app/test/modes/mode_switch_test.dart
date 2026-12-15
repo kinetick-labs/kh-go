@@ -61,7 +61,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Work'), findsWidgets);
-    expect(find.text('Companion Cottage'), findsOneWidget);
+    expect(find.text('Companion room'), findsOneWidget);
     expect(find.text('Tavern'), findsWidgets);
 
     await tester.tap(find.byKey(const ValueKey('mode-row-tavern')));

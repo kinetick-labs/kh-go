@@ -54,7 +54,7 @@ void main() {
 
     final path = (await tester.runAsync(() => tavern.path(chat)))!;
     expect(path.last.text, '(I sit by the stove.)');
-    expect(find.textContaining('I look at the stairs', findRichText: true), findsNothing);
+    expect(find.textContaining('I look toward the stairs', findRichText: true), findsNothing);
     // Nothing gone: the old end is still in the tree.
     final tree = (await tester.runAsync(() => tavern.tree(chat)))!;
     expect(tree.map((n) => n.preview), contains('(I look toward the stairs.)'));
@@ -62,12 +62,12 @@ void main() {
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect((await tester.runAsync(() => tavern.path(chat)))!.last.text, '(I look toward the stairs.)');
-    expect(find.textContaining('I look at the stairs', findRichText: true), findsOneWidget);
+    expect(find.textContaining('I look toward the stairs', findRichText: true), findsOneWidget);
   });
 
   testWidgets('the newest message has nothing after it to branch from', (tester) async {
     await _open(tester);
-    await _menuOn(tester, 'I look at the stairs');
+    await _menuOn(tester, 'I look toward the stairs');
     expect(find.byKey(const ValueKey('tavern-menu-branchHere')), findsNothing);
   });
 }

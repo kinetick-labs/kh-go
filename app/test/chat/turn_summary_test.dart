@@ -6,7 +6,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/state/chat_state.dart';
 import 'package:dsh_app/ui/chat/chat_rows.dart';
 import 'package:dsh_app/ui/chat/render/diff_view.dart';
@@ -86,7 +85,6 @@ void main() {
   });
 
   test('long sessions (>200 turns, >600 tools) reuse cached turn changes without LRU thrashing', () {
-    addTearDown(() => AppLocale.use(AppLocale.en));
     final turns = [
       for (var t = 0; t < 240; t++)
         [
@@ -103,10 +101,12 @@ void main() {
     for (var t = 0; t < turns.length; t++) {
       expect(fileChangesOf(turns[t]), same(firstPass[t]), reason: 'turn $t');
     }
-    // Switching language invalidates the per-item cache cleanly.
-    AppLocale.use(AppLocale.en);
-    expect(fileChangesOf(turns.first), isNot(same(firstPass.first)));
+    // The shared LRU holds at most 200 turns while every turn keeps its per-item cache.
+    final cached = debugToolSummaryCaches;
+    expect(cached.turns, lessThanOrEqualTo(200));
+    expect(cached.turns, lessThan(turns.length));
     forgetToolSummaries({for (final turn in turns) for (final item in turn) item.callId});
+    expect(debugToolSummaryCaches.turns, 0);
   });
 
   group('captured KH Go turns', () {
@@ -117,7 +117,7 @@ void main() {
       final summary = summarizeTools(tools);
       expect(summary.commands, 1);
       expect(summary.failed, 0);
-      expect(summary.label, 'Run 1 command');
+      expect(summary.label, 'Ran 1 command');
       expect(fileChangesOf(tools), isEmpty);
       expect(turnChanges(t.items), isEmpty);
     });
@@ -142,7 +142,7 @@ void main() {
       expect(summary.editedFiles, 2, reason: 'two edits of one file + README');
       expect(summary.readFiles, 1);
       expect(summary.searches, 1);
-      expect(summary.label, 'Ran 1 command · Changed 2 files · Read 1 file · Searched 1 time');
+      expect(summary.label, 'Ran 1 command · Edited 2 files · Read 1 file · Searched 1 time');
     });
 
     test('changes per turn: create, merged edits, update; failures skipped', () {
@@ -274,7 +274,7 @@ void main() {
       final summary = summarizeTools(tools);
       expect(summary.editedFiles, 1, reason: 'only the one still streaming');
       expect(summary.failed, 1);
-      expect(summary.label, 'Changed 1 file');
+      expect(summary.label, 'Edited 1 file');
     });
 
     test('str_replace_editor: view reads, create and insert change', () {
@@ -311,7 +311,7 @@ void main() {
       final summary = summarizeTools(tools);
       expect(summary.commands, 1);
       expect(summary.failed, 0);
-      expect(summary.label, 'Ran 1 command · searched 1 time · went online 1 time · updated todos · other tools 1 time');
+      expect(summary.label, 'Ran 1 command · Searched 1 time · Used the web 1 time · Updated to-dos · Other tools: 1 call');
     });
   });
 }

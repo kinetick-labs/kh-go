@@ -17,7 +17,7 @@ import 'support.dart';
 
 const _ssh = HostRef.ssh('pc');
 
-const _sample = '''{ ”version”: 1, ”theme”: { ”mode”: ”dark”, ”accentPreset”: ”daiqing” }, ”density”: ”cozy”, ”hide”: [”turnFooter”, ”everything”], ”composer”: { ”quickActions”: [ { ”label”: ”Summarize”, ”action”: { ”type”: ”send”, ”text”: ”Summarize the conversation above” } }, { ”label”: ”Link”, ”action”: { ”type”: ”link”, ”url”: ”http://example.com” } }, { ”label”: ”A label over ten characters, ah ah ah”, ”action”: { ”type”: ”send”, ”text”: ”x” } } ] } }''';
+const _sample = '''{ "version": 1, "theme": { "mode": "dark", "accentPreset": "daiqing" }, "density": "cozy", "hide": ["turnFooter", "everything"], "composer": { "quickActions": [ { "label": "Summarize", "action": { "type": "send", "text": "Summarize the conversation above" } }, { "label": "Link", "action": { "type": "link", "url": "http://example.com" } }, { "label": "A label over ten characters, ah ah ah", "action": { "type": "send", "text": "x" } } ] } }''';
 
 /// A settings card the way a settings page uses the pieces: a switch row greyed out
 /// with the tag before its control, and the status row.
@@ -97,7 +97,7 @@ void main() {
     await pumpPage(tester, source);
     expect(find.text(fromUiJsonLabel), findsNWidgets(2));
     expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull, reason: 'greyed out while ui.json decides');
-    expect(find.widgetWithText(SettingsTile, '2 applied'), findsOneWidget);
+    expect(find.widgetWithText(SettingsTile, 'Applied 2 items'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('from-ui-json-theme.mode')));
     await tester.pumpAndSettle();
@@ -118,15 +118,15 @@ void main() {
   testWidgets('the row counts what did not apply; its sheet lists each with its pointer', (tester) async {
     final source = FakeUiSource()..text(_sample);
     await pumpPage(tester, source);
-    expect(find.widgetWithText(SettingsTile, '3 didn’t take effect'), findsOneWidget);
+    expect(find.widgetWithText(SettingsTile, '3 issues not applied'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('ui-config-status')));
     await tester.pumpAndSettle();
     expect(find.byType(UiConfigIssuesSheet), findsOneWidget);
-    expect(find.text('ui.json · 4 applied · 3 didn’t take effect'), findsOneWidget);
-    expect(find.text('Didn’t take effect'), findsOneWidget);
-    expect(find.text('Notice'), findsOneWidget);
+    expect(find.text('ui.json · Applied 4 items · 3 issues not applied'), findsOneWidget);
+    expect(find.text('Not applied'), findsOneWidget);
+    expect(find.text('Warnings'), findsOneWidget);
     expect(find.text('/composer/quickActions/1/action/url'), findsOneWidget);
-    expect(find.text('Only https links are supported'), findsOneWidget);
+    expect(find.text('Only HTTPS links are supported'), findsOneWidget);
 
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
@@ -135,7 +135,7 @@ void main() {
     });
     await tester.tap(find.byTooltip('Copy'));
     await tester.pumpAndSettle();
-    expect(copied, contains('/density：不支持的值「cozy」'));
+    expect(copied, contains('/density: Unsupported value “cozy”, options: compact, comfortable'));
     expect(copied!.split('\n'), hasLength(4));
   });
 
@@ -144,11 +144,11 @@ void main() {
     await pumpPage(tester, source);
     source.text('{"version": 1, "density": "compact",}');
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(SettingsTile, 'Didn’t take effect'), findsOneWidget);
+    expect(find.widgetWithText(SettingsTile, 'Not applied'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('ui-config-status')));
     await tester.pumpAndSettle();
-    expect(find.text('ui.json · Not applied, keeping the previous config'), findsOneWidget);
-    expect(find.text('Line 1, column 36: extra comma'), findsOneWidget);
+    expect(find.text('ui.json · Not applied — keeping previous config'), findsOneWidget);
+    expect(find.text('Line 1, column 36: Extra comma'), findsOneWidget);
   });
 
   testWidgets('a remote host without the skill offers to install it, after a confirmation', (tester) async {
@@ -165,10 +165,10 @@ void main() {
         ),
       ],
     );
-    expect(find.widgetWithText(SettingsTile, 'No skills installed'), findsOneWidget);
+    expect(find.widgetWithText(SettingsTile, 'Skill not installed'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('ui-config-status')));
     await tester.pumpAndSettle();
-    expect(find.text('Install a UI skill'), findsOneWidget);
+    expect(find.text('Install interface skill'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('ui-skill-install')));
     await tester.pumpAndSettle();
     expect(installer.installs.single.$1, _ssh);

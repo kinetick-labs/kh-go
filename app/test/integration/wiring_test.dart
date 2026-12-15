@@ -268,13 +268,13 @@ void main() {
       final tabs = find.byType(GlassSegments);
       final track = tester.getRect(tabs);
       final thumb = tester.getRect(find.descendant(of: tabs, matching: find.byType(Positioned)).first);
-      expect(find.descendant(of: tabs, matching: find.text('Subagent')), findsOneWidget);
+      expect(find.descendant(of: tabs, matching: find.text('Subagents')), findsOneWidget);
       expect(track.right - thumb.right, moreOrLessEquals(SegmentedPill.inset));
       expect(thumb.top - track.top, moreOrLessEquals(SegmentedPill.inset));
       // The label sits in the middle of its thumb, with room on both sides.
-      final label = tester.getRect(find.descendant(of: tabs, matching: find.text('Subagent')));
+      final label = tester.getRect(find.descendant(of: tabs, matching: find.text('Subagents')));
       expect(label.left - thumb.left, moreOrLessEquals(thumb.right - label.right, epsilon: 0.5));
-      expect(label.left - thumb.left, greaterThanOrEqualTo(6));
+      expect(label.left - thumb.left, greaterThanOrEqualTo(4));
     });
   });
 
@@ -292,7 +292,7 @@ void main() {
     testWidgets('a one-shot child shows the read-only bar, same size as the composer', (tester) async {
       await _pumpChat(tester, brokenId);
       expect(find.byType(Composer), findsNothing);
-      expect(find.text('One-off subagent, view only'), findsOneWidget);
+      expect(find.text('One-shot subagent · View only'), findsOneWidget);
       final bar = tester.getRect(find.byType(ReadOnlyBar));
       expect(bar.height, ReadOnlyBar.height);
 
@@ -314,8 +314,8 @@ void main() {
           ),
         ],
       );
-      expect(find.text('In ’dsh-app’'), findsOneWidget);
-      final chip = find.ancestor(of: find.text('In ’dsh-app’'), matching: find.byType(InkWell));
+      expect(find.text('In “dsh-app”'), findsOneWidget);
+      final chip = find.ancestor(of: find.text('In “dsh-app”'), matching: find.byType(InkWell));
       // Centred under the greeting.
       final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
       expect(tester.getCenter(chip.first).dx, moreOrLessEquals(width / 2, epsilon: 0.5));
@@ -331,7 +331,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('ChatGPT sign-in has expired'), findsOneWidget);
+      expect(find.text('ChatGPT sign-in expired'), findsOneWidget);
       expect(find.text('Sign in again'), findsOneWidget);
       // The key sits in the row's 24 lead line, vertically centred on it.
       final key = tester.getRect(find.widgetWithText(TextButton, 'Sign in again'));

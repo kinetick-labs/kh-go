@@ -185,9 +185,9 @@ void main() {
 
     islands.emit(IslandRendererGone(webViewId: first.webViewIdentifier, crashed: true));
     await settle(tester, until: () => find.text('Retry').evaluate().isNotEmpty);
-    expect(find.text('She couldn’t come out'), findsOneWidget);
+    expect(find.text("She couldn't come out"), findsOneWidget);
     // The stage's own reason stays out of what the person reads.
-    expect(find.text('She didn’t load just now. Try again first; if that still doesn’t work, re-import the asset pack.'), findsOneWidget);
+    expect(find.text("Your companion didn't load just now. Try again first; if that doesn't help, import the asset pack again."), findsOneWidget);
     expect(find.textContaining('renderer gone'), findsNothing);
     expect(find.text('Import asset pack'), findsOneWidget);
     expect(find.byKey(fakeWebViewKey), findsNothing);
@@ -201,7 +201,7 @@ void main() {
     expect(islands.attached, [first.webViewIdentifier, second.webViewIdentifier]);
     expect(second.loads.single, isNot(firstUrl));
     expect(first.loads, hasLength(1), reason: 'the dead WebView is not loaded again');
-    expect(find.text('She couldn’t come out'), findsNothing);
+    expect(find.text("She couldn't come out"), findsNothing);
     expect(find.byKey(fakeWebViewKey), findsOneWidget);
     await close(tester);
   });
@@ -220,8 +220,8 @@ void main() {
     await tester.runAsync(() => store.pack.delete(recursive: true));
     stageEvents!.onFailed('timeout');
     await settle(tester, rounds: 6);
-    expect(find.text('She couldn’t come out'), findsOneWidget);
-    expect(find.text('Character loading failed (timeout). Try reimporting the asset pack.'), findsOneWidget);
+    expect(find.text("She couldn't come out"), findsOneWidget);
+    expect(find.text('Couldn’t load her (timeout). Try re-importing the asset pack.'), findsOneWidget);
     expect(find.text('Import asset pack'), findsOneWidget);
     expect(find.text('Retry'), findsNothing);
     await close(tester);
@@ -249,8 +249,8 @@ void main() {
 
     await tester.tap(find.byIcon(AppIcons.more));
     await settle(tester, rounds: 6);
-    await tester.ensureVisible(find.text('Creative Workshop'));
-    await tester.tap(find.text('Creative Workshop'));
+    await tester.ensureVisible(find.text('Workshop'));
+    await tester.tap(find.text('Workshop'));
     await settle(tester, rounds: 6);
     expect(find.byType(WorkshopScreen), findsOneWidget);
 
@@ -263,7 +263,7 @@ void main() {
     await settle(tester, until: () => stages > before, rounds: 20);
     await settle(tester, rounds: 6);
     expect(find.byType(WorkshopScreen), findsNothing);
-    expect(find.text('She could not make it out'), findsNothing);
+    expect(find.text("She couldn't come out"), findsNothing);
     expect(stages, greaterThan(before));
     await close(tester);
   });
@@ -287,18 +287,18 @@ void main() {
 
     await tester.tap(find.byIcon(AppIcons.more));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Remove asset'));
-    await tester.tap(find.text('Remove asset'));
+    await tester.ensureVisible(find.text('Remove assets'));
+    await tester.tap(find.text('Remove assets'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Remove asset'));
-    await settle(tester, until: () => find.text('Write failed. Check whether the phone has enough storage space.').evaluate().isNotEmpty);
+    await tester.tap(find.widgetWithText(FilledButton, 'Remove assets'));
+    await settle(tester, until: () => find.text("Couldn't write the files. Check your phone's free storage.").evaluate().isNotEmpty);
     expect(tester.takeException(), isNull);
-    expect(find.text('Write failed. Check whether the phone has enough storage space.'), findsOneWidget);
+    expect(find.text("Couldn't write the files. Check your phone's free storage."), findsOneWidget);
     expect(File('${store.pack.path}/character/index.json').existsSync(), isTrue);
     // A stage that fails on its way out doesn't turn the setup screen into the failed one.
     stageEvents!.onFailed('pack changed');
     await tester.pump();
-    expect(find.text('She could not make it out'), findsNothing);
+    expect(find.text("She couldn't come out"), findsNothing);
     unhook();
     await close(tester);
   });

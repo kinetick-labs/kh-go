@@ -117,7 +117,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('example'));
       await tester.pumpAndSettle();
-      expect(find.text('Loading state'), findsOneWidget);
+      expect(find.text('Load status'), findsOneWidget);
       expect(find.text('include:example'), findsOneWidget);
       expect(find.text('Load failed'), findsOneWidget);
       expect(carrier.argsOf(fallback ? 'pluginManager/listPlugins' : 'pluginInventory/list'), isNotEmpty);
@@ -150,16 +150,16 @@ void main() {
     await tester.tap(find.byTooltip('Ask AI'));
     await tester.pumpAndSettle();
     final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    expect(c.read(composeInboxProvider).single.text, '/dsh-go-guide What can plugins do? What should I watch out for when installing third-party plugins?');
+    expect(c.read(composeInboxProvider).single.text, '/dsh-go-guide What can plugins do, and what should I watch for with third-party ones?');
   });
 
   testWidgets('partial load exposes the exact failing row and no invented runtime cause', (tester) async {
     await _pump(tester, inventory: _inventory());
-    expect(find.text('Loading status'), findsOneWidget);
-    expect(find.text('Partially effective · 1 / 2 components running'), findsOneWidget);
+    expect(find.text('Load status'), findsOneWidget);
+    expect(find.text('Partly active · 1 of 2 components running'), findsOneWidget);
     expect(find.text('include:panel'), findsOneWidget);
     expect(find.text('Load failed'), findsOneWidget);
-    expect(find.text('The host did not return runtime error details; check the engine logs.'), findsOneWidget);
+    expect(find.text('The host did not return the runtime error details. Check its engine logs.'), findsOneWidget);
     expect(find.text('Metadata diagnostics'), findsNothing);
     await tester.tap(find.text('Engine logs'));
     await tester.pumpAndSettle();
@@ -184,8 +184,8 @@ void main() {
     await _pump(tester, inventory: _inventory(panel: 'loading'));
     expect(find.text('Loading'), findsOneWidget);
     await _pump(tester, inventory: const PluginInventory(entries: []));
-    expect(find.text('Status not reported'), findsNWidgets(2));
-    expect(find.text('Not ready yet · 0 / 2 components running'), findsOneWidget);
+    expect(find.text('Not reported'), findsNWidgets(2));
+    expect(find.text('Not ready · 0 of 2 components running'), findsOneWidget);
     expect(find.text('Load failed'), findsNothing);
   });
 
@@ -197,7 +197,7 @@ void main() {
         meta: const PluginDisplayMeta(error: 'Invalid title map at /title'),
       ),
     );
-    expect(find.text('Metadata diagnostics · 2 / 2 components running'), findsOneWidget);
+    expect(find.text('Metadata diagnostics · 2 of 2 components running'), findsOneWidget);
     expect(find.text('Running'), findsOneWidget);
     expect(find.text('Load failed'), findsNothing);
     await tester.tap(find.text('Metadata diagnostics'));
@@ -207,7 +207,7 @@ void main() {
 
   testWidgets('remote failure never opens the local engine log', (tester) async {
     await _pump(tester, inventory: _inventory(), host: const HostRef.ssh('development'));
-    expect(find.text('Please check the engine logs on this host.'), findsOneWidget);
+    expect(find.text('Check the engine logs on this host.'), findsOneWidget);
     expect(find.text('Engine logs'), findsNothing);
     expect(find.byType(LogView), findsNothing);
   });
@@ -223,7 +223,7 @@ void main() {
       },
     );
     expect(reads, 1);
-    expect(find.text('Loading status'), findsOneWidget);
+    expect(find.text('Load status'), findsOneWidget);
     inventory = _inventory(panel: 'active');
     await tester.tap(find.text('Refresh'));
     await pumpFrames(tester);
@@ -241,7 +241,7 @@ void main() {
     expect(tester.getSize(find.byType(PluginLoadStatus)).height, 0);
     pending.complete(_snapshot(_inventory()));
     await pumpFrames(tester);
-    expect(find.text('Loading status'), findsOneWidget);
+    expect(find.text('Load status'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

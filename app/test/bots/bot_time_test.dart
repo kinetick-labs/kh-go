@@ -29,7 +29,7 @@ void main() {
 
   test('the default clock keeps the strict past and future just-now boundary', () {
     final message = DateTime(2001, 12, 31, 15, 10);
-    for (final (seconds, label) in [(-60, '15:10'), (-59, 'Just Now'), (0, 'Just Now'), (59, 'Just Now'), (60, '15:10')]) {
+    for (final (seconds, label) in [(-60, '15:10'), (-59, 'Just now'), (0, 'Just now'), (59, 'Just now'), (60, '15:10')]) {
       botClock = () => message.add(Duration(seconds: seconds));
       expect(shortTime(message), label, reason: '$seconds seconds from the message');
     }
@@ -41,7 +41,7 @@ void main() {
     expect(shortTime(DateTime(2001, 12, 31, 9, 5)), 'Yesterday');
     expect(shortTime(DateTime(2001, 12, 30, 9, 5)), '2001/12/30');
     botClock = () => DateTime(2002, 10, 24, 12);
-    expect(shortTime(DateTime(2002, 3, 2)), 'March 2');
+    expect(shortTime(DateTime(2002, 3, 2)), 'Mar 2');
   });
 
   test('yesterday follows calendar dates across daylight-saving changes', () {
@@ -50,8 +50,8 @@ void main() {
       expect(DateTime(2026, 11, 2).difference(DateTime(2026, 11, 1)).inHours, 25);
     }
     for (final (now, yesterday, earlier, label) in [
-      (DateTime(2026, 3, 9, 12), DateTime(2026, 3, 8, 9, 5), DateTime(2026, 3, 7, 9, 5), 'March 7'),
-      (DateTime(2026, 11, 2, 12), DateTime(2026, 11, 1, 9, 5), DateTime(2026, 10, 31, 9, 5), 'October 31'),
+      (DateTime(2026, 3, 9, 12), DateTime(2026, 3, 8, 9, 5), DateTime(2026, 3, 7, 9, 5), 'Mar 7'),
+      (DateTime(2026, 11, 2, 12), DateTime(2026, 11, 1, 9, 5), DateTime(2026, 10, 31, 9, 5), 'Oct 31'),
     ]) {
       botClock = () => now;
       expect(shortTime(yesterday), 'Yesterday');

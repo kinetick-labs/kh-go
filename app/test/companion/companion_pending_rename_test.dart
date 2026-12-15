@@ -60,12 +60,13 @@ void main() {
     final chat = <Map<String, Object?>>[];
     final client = MockClient.streaming((request, body) async {
       final payload = jsonDecode(await body.bytesToString()) as Map<String, Object?>;
-      if (!(payload['system']! as String).startsWith('You are writing for a companion character')) {
+      if (!(payload['system']! as String).startsWith('You are writing short lines') &&
+          !(payload['system']! as String).startsWith('You write the short things')) {
         chat.add(payload);
       }
       const response =
           'event: content_block_delta\ndata: {"type":"content_block_delta","index":0,'
-          '"delta":{"type":"text_delta","text":"在呢。"}}\n\n'
+          '"delta":{"type":"text_delta","text":"Here."}}\n\n'
           'event: message_stop\ndata: {"type":"message_stop"}\n\n';
       return http.StreamedResponse(Stream.value(utf8.encode(response)), 200);
     });
@@ -107,15 +108,15 @@ void main() {
     for (final switchRooms in [false, true]) {
       final name = switchRooms ? 'The second name for A' : 'The first name for A';
       final before = chat.length;
-      await tester.tap(find.text('she').last);
+      await tester.tap(find.text('Her').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('her settings'));
+      await tester.tap(find.text('About her'));
       await tester.pumpAndSettle();
       final nameField = find.byWidgetPredicate((w) => w is TextField && w.decoration?.hintText == 'Character A');
       await tester.enterText(nameField, name);
-      Navigator.of(tester.element(find.text('What does she call you'))).pop();
+      Navigator.of(tester.element(find.text('What she calls you'))).pop();
       await tester.pumpAndSettle();
-      final renamedLine = '「$name」……好，以后我就叫这个名字啦。';
+      final renamedLine = '"$name"... okay, that\'s my name from now on.';
       expect(find.text(renamedLine), findsNothing, reason: 'the delayed acknowledgement has not run yet');
       if (switchRooms) {
         final row = find.byWidgetPredicate((w) => w is CompanionRosterRow && !w.active && w.name == 'Character B');
@@ -132,7 +133,7 @@ void main() {
           () => find.byWidgetPredicate((w) => w is CompanionNamePlate && w.name == 'Character B').evaluate().isNotEmpty,
         );
       } else {
-        await tester.tap(find.text('Cabin').last);
+        await tester.tap(find.text('Room').last);
       }
       await tester.pump(const Duration(milliseconds: 600));
       final showedRename = find.text(renamedLine).evaluate().isNotEmpty;

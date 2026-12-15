@@ -60,9 +60,9 @@ void main() {
     await _pump(tester, _overrides());
     expect(find.text('Lab server'), findsOneWidget);
     expect(find.text('Remote host · Connected'), findsOneWidget);
-    expect(find.text('Log in to DeepSeek account'), findsNothing);
-    expect(find.text('Or enter API Key'), findsNothing);
-    expect(find.bySemanticsLabel('Remote host: lab server, connected'), findsOneWidget);
+    expect(find.text('Sign in to DeepSeek'), findsNothing);
+    expect(find.text('Or add an API key'), findsNothing);
+    expect(find.bySemanticsLabel('Remote host: Lab server, Connected'), findsOneWidget);
     // The engine line stays: it is where the runtime gets installed.
     expect(find.text('Local engine · Not installed'), findsOneWidget);
 
@@ -80,18 +80,18 @@ void main() {
 
   testWidgets('a link that failed reads as such', (tester) async {
     await _pump(tester, _overrides(link: HostLinkPhase.failed));
-    expect(find.text('Remote host · Connection failed'), findsOneWidget);
+    expect(find.text('Remote host · Couldn’t connect'), findsOneWidget);
   });
 
   testWidgets('no runtime, still on local device: sign-in as before', (tester) async {
     await _pump(tester, _overrides(host: HostRef.local));
-    expect(find.text('Log in to DeepSeek account'), findsOneWidget);
+    expect(find.text('Sign in to DeepSeek'), findsOneWidget);
     expect(find.text('Lab server'), findsNothing);
   });
 
   testWidgets('runtime installed, remote host: sign-in as before', (tester) async {
     await _pump(tester, _overrides(runtime: runningStatus));
-    expect(find.text('Log in to DeepSeek account'), findsOneWidget);
+    expect(find.text('Sign in to DeepSeek'), findsOneWidget);
     expect(find.text('Lab server'), findsNothing);
   });
 

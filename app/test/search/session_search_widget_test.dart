@@ -67,7 +67,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'README');
     await settleSearch(tester);
     expect(find.byType(SearchResultTile), findsNothing);
-    expect(find.text('No related conversations'), findsOneWidget);
+    expect(find.text('No matching chats'), findsOneWidget);
     await tester.tap(find.byTooltip('Clear'));
     await tester.pump();
     expect(tileOf('Legacy login API migration notes'), findsOneWidget);
@@ -76,8 +76,8 @@ void main() {
   testWidgets('titles match as you type; the Host adds content hits after a pause', (tester) async {
     final backend = FakeContentSearch(results: {'Login': (items: loginHits, hasMore: false)});
     await pumpPage(tester, backend);
-    expect(find.text('Search conversations on This device'), findsOneWidget);
-    expect(find.text('Search by title and content, including archived conversations'), findsOneWidget);
+    expect(find.text('Search chats on “This phone”'), findsOneWidget);
+    expect(find.text('Search titles and content, including archived chats'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'Login');
     await tester.pump();
@@ -96,14 +96,14 @@ void main() {
     // The excerpt is re-windowed to show the match, and the match is highlighted.
     final excerpt = tester
         .widgetList<HighlightedText>(find.byType(HighlightedText))
-        .firstWhere((t) => t.text.contains('Jump back to the Login page'));
+        .firstWhere((t) => t.text.contains('back to the Login page'));
     expect(excerpt.text, startsWith('…'));
     expect(excerpt.ranges, hasLength(1));
     expect(excerpt.text.substring(excerpt.ranges.single.start, excerpt.ranges.single.end), 'Login');
     final title = tester
         .widgetList<HighlightedText>(find.byType(HighlightedText))
         .firstWhere((t) => t.text == 'Fix duplicate submissions on login button');
-    expect(title.ranges, [(start: 2, end: 4)]);
+    expect(title.ranges, [(start: 29, end: 34)]);
     expect(find.text('14:05'), findsOneWidget);
     expect(find.text('Yesterday'), findsOneWidget);
   });
@@ -151,7 +151,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.bySemanticsLabel('Search conversations'));
+    await tester.tap(find.bySemanticsLabel('Search chats'));
     await tester.pumpAndSettle();
     expect(find.byType(SessionSearchPage), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'readme');
@@ -175,7 +175,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.bySemanticsLabel('Search conversations'));
+    await tester.tap(find.bySemanticsLabel('Search chats'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
@@ -196,8 +196,8 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 600));
     expect(backend.calls, isEmpty);
-    expect(find.text('No related conversations'), findsNothing);
-    expect(find.text('Search conversations on This device'), findsOneWidget);
+    expect(find.text('No matching chats'), findsNothing);
+    expect(find.text('Search chats on “This phone”'), findsOneWidget);
 
     tester.testTextInput.updateEditingValue(
       const TextEditingValue(text: 'Login', selection: TextSelection.collapsed(offset: 2)),
@@ -212,14 +212,14 @@ void main() {
     await pumpPage(tester, backend);
     await tester.enterText(find.byType(TextField), 'webview blank screen');
     await settleSearch(tester);
-    expect(find.text('No related conversations'), findsOneWidget);
-    expect(find.text('This host only supports searching by title'), findsOneWidget);
+    expect(find.text('No matching chats'), findsOneWidget);
+    expect(find.text('This host only supports title search'), findsOneWidget);
     // The next query doesn't ask again.
     await tester.enterText(find.byType(TextField), 'Dark');
     await settleSearch(tester);
     expect(backend.calls, ['webview blank screen']);
     expect(tileOf('Add dark mode to settings page'), findsOneWidget);
-    expect(find.text('This host only supports searching by title'), findsOneWidget);
+    expect(find.text('This host only supports title search'), findsOneWidget);
   });
 
   testWidgets('a failed content search can be retried', (tester) async {
@@ -230,14 +230,14 @@ void main() {
     await pumpPage(tester, backend);
     await tester.enterText(find.byType(TextField), 'Login');
     await settleSearch(tester);
-    expect(find.text('Content search failed. Showing title matches only.'), findsOneWidget);
+    expect(find.text('Couldn’t search content. Showing title matches only.'), findsOneWidget);
     expect(find.byType(SearchResultTile), findsNWidgets(3));
     backend.error = null;
     await tester.tap(find.text('Retry'));
     await tester.pump();
     await tester.pump();
     expect(find.byType(SearchResultTile), findsNWidgets(4));
-    expect(find.text('Content matches list only the 20 most relevant conversations'), findsOneWidget);
+    expect(find.text('Content search shows the 20 most relevant chats'), findsOneWidget);
   });
 
   testWidgets('an archived result asks before restoring', (tester) async {
@@ -246,11 +246,11 @@ void main() {
     await settleSearch(tester);
     await tester.tap(tileOf('Legacy login API migration notes'));
     await tester.pumpAndSettle();
-    expect(find.text('Archived conversations must be restored before they can be opened'), findsOneWidget);
+    expect(find.text('Restore this archived chat to open it'), findsOneWidget);
     // Not connected in this test: the restore fails and says so.
     await tester.tap(find.text('Restore and open'));
     await tester.pumpAndSettle();
-    expect(find.text('Could not restore. Try again later.'), findsOneWidget);
+    expect(find.text('Couldn’t restore. Try again later.'), findsOneWidget);
     expect(find.byType(SessionSearchPage), findsOneWidget);
   });
 
@@ -262,7 +262,7 @@ void main() {
     await tester.tap(find.byTooltip('Clear'));
     await tester.pump();
     expect(find.byType(SearchResultTile), findsNothing);
-    expect(find.text('Search conversations on This device'), findsOneWidget);
+    expect(find.text('Search chats on “This phone”'), findsOneWidget);
   });
 
   testWidgets('small screen, large text: nothing overflows', (tester) async {

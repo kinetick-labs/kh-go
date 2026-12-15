@@ -87,7 +87,7 @@ void main() {
     await t.tap(find.text('Show all'));
     await frames(t);
     expect(hasText(t), isTrue);
-    expect(find.text('Only show the first 200,000 characters'), findsOneWidget);
+    expect(find.text('Showing the first 200,000 characters'), findsOneWidget);
     expect(old.endpoints.where((e) => e == 'file-text'), hasLength(1));
     expect(t.takeException(), isNull);
   });
@@ -128,7 +128,7 @@ void main() {
       await open(t, old, fake());
       await t.tap(find.text('Show all'));
       await frames(t);
-      expect(find.text('Cannot confirm whether the content is complete'), findsOneWidget);
+      expect(find.text('Couldn’t confirm this is the complete text'), findsOneWidget);
     });
   }
   testWidgets('malformed text shows read failure instead of blank complete content', (t) async {
@@ -138,7 +138,7 @@ void main() {
     await t.tap(find.text('Show all'));
     await frames(t);
     expect(find.text('Something went wrong'), findsOneWidget);
-    expect(find.text('Full Text'), findsNothing);
+    expect(find.text('Full text'), findsNothing);
   });
   for (final brightness in Brightness.values) {
     testWidgets('partial notice 320dp 2x ${brightness.name}', (t) async {
@@ -147,7 +147,7 @@ void main() {
       await open(t, old, fake(), scale: 2, brightness: brightness);
       await t.tap(find.text('Show all'));
       await frames(t);
-      expect(find.text('Show only the first 4 characters'), findsOneWidget);
+      expect(find.text('Showing the first 17 characters'), findsOneWidget);
       expect(t.takeException(), isNull);
     });
     testWidgets('partial notice golden ${brightness.name}', (t) async {

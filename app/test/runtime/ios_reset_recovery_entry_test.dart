@@ -78,10 +78,10 @@ void main() {
   testWidgets('iOS successful uninstall with retained native error can reach install retry', (tester) async {
     final runtime = UninstallRuntime();
     await showScreen(tester, runtime, 'ios');
-    await tester.scrollUntilVisible(find.text('Uninstall runtime environment'), 500, scrollable: find.byType(Scrollable).first);
-    await tester.ensureVisible(find.text('Uninstall runtime environment'));
+    await tester.scrollUntilVisible(find.text('Uninstall runtime'), 500, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Uninstall runtime'));
     await frames(tester);
-    await tester.tap(find.text('Uninstall runtime environment'));
+    await tester.tap(find.text('Uninstall runtime'));
     await frames(tester);
     await tester.tap(find.byType(FilledButton).last);
     await frames(tester);
@@ -94,8 +94,8 @@ void main() {
     expect(find.byType(RuntimeSetupPage), findsNothing);
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 2500));
     await frames(tester);
-    expect(find.text('Install runtime environment'), findsOneWidget);
-    await tester.tap(find.text('Install runtime environment'));
+    expect(find.text('Install runtime'), findsOneWidget);
+    await tester.tap(find.text('Install runtime'));
     await frames(tester);
     expect(find.byType(LocalInstallPage), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
@@ -114,7 +114,7 @@ void main() {
         final runtime = RecordingLocalRuntime(LocalRuntimeState(loaded: true, status: snapshot(installed: installed)));
         await showScreen(tester, runtime, os);
         final install = os == 'ios' && installed == null;
-        expect(find.text('Install runtime environment'), install ? findsOneWidget : findsNothing);
+        expect(find.text('Install runtime'), install ? findsOneWidget : findsNothing);
         expect(find.text('Restart'), install ? findsNothing : findsOneWidget);
         expect(runtime.calls, isEmpty);
         await tester.pumpWidget(const SizedBox());
@@ -138,7 +138,7 @@ void main() {
         ),
       );
       await frames(tester);
-      expect(find.text('Install runtime environment'), findsNothing);
+      expect(find.text('Install runtime'), findsNothing);
       expect(runtime.calls, isEmpty);
       await tester.pumpWidget(const SizedBox());
       await frames(tester, 1);

@@ -110,21 +110,21 @@ void main() {
       (_) => http.Response('<html></html>', 200, headers: {'content-type': 'text/html; charset=utf-8'}),
     );
     expect(tavern.imported, isEmpty);
-    expect(find.textContaining('This is a web page, not a card file'), findsOneWidget);
+    expect(find.textContaining('That’s a web page, not a card file'), findsOneWidget);
   });
 
   testWidgets('a failed download says the status', (tester) async {
     final tavern = _Importing();
     await _importLink(tester, tavern, 'https://example.com/missing.png', (_) => http.Response('', 404));
     expect(tavern.imported, isEmpty);
-    expect(find.text('Download failed (HTTP 404)'), findsOneWidget);
+    expect(find.text("Couldn't download it (HTTP 404)"), findsOneWidget);
   });
 
   testWidgets('something that is not a web address is not fetched', (tester) async {
     final tavern = _Importing();
     final asked = await _importLink(tester, tavern, 'Lin Wan’s card', (_) => http.Response('', 200));
     expect(asked, isEmpty);
-    expect(find.text('This is not a URL'), findsOneWidget);
+    expect(find.text("That isn't a web address"), findsOneWidget);
   });
 
   test('character pages on Chub and RisuRealm are known; other pages are not', () {
@@ -218,7 +218,7 @@ void main() {
       'https://avatars.charhub.io/avatars/someone/lin-wan/chara_card_v2.png',
     ]);
     final imported = tavern.imported.single;
-    expect(imported.fileName, '林晚.png');
+    expect(imported.fileName, 'Lin Wan.png');
     final card = const CardCodec().decode(imported.bytes);
     expect(card.name, 'Lin Wan');
     expect(card.data['description'], 'Innkeeper.');
@@ -237,7 +237,7 @@ void main() {
           ? http.Response.bytes(utf8.encode(jsonEncode(chubNode)), 200)
           : http.Response('', 403),
     );
-    expect(tavern.imported.single.fileName, '林晚.json');
+    expect(tavern.imported.single.fileName, 'Lin Wan.json');
     expect(const CardCodec().decode(tavern.imported.single.bytes).data['description'], 'Innkeeper.');
   });
 
@@ -246,7 +246,7 @@ void main() {
     final asked = await _importLink(tester, tavern, 'chub.ai/characters/someone/gone', (_) => http.Response('{}', 404));
     expect(asked.single.toString(), 'https://api.chub.ai/api/characters/someone/gone?full=true');
     expect(tavern.imported, isEmpty);
-    expect(find.text('This character is not on the site; it may have been deleted or not made public'), findsOneWidget);
+    expect(find.text('The site has no such character; it may be deleted or private'), findsOneWidget);
   });
 
   testWidgets("a RisuRealm page downloads the site's PNG card", (tester) async {

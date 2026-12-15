@@ -451,7 +451,7 @@ void main() {
     };
     await pump(tester);
     await open(tester);
-    expect(find.text('Too many people; please try again later'), findsOneWidget);
+    expect(find.text('Too many people are using this right now. Please try again later.'), findsOneWidget);
     expect(find.textContaining(testGrant), findsNothing);
     expect(rpc.calls, ['dsh.web.open', 'dsh.web.close']);
     expect(platform.last.exchanges, isEmpty);
@@ -467,8 +467,8 @@ void main() {
     };
     await pump(tester);
     await open(tester);
-    expect(find.text('Unable to open right now; please try again later'), findsOneWidget);
-    expect(find.text('Too many people; please try again later'), findsNothing);
+    expect(find.text('Temporarily unable to open. Please try again later.'), findsOneWidget);
+    expect(find.text('Too many people are using this right now. Please try again later.'), findsNothing);
     expect(find.textContaining(testGrant), findsNothing);
     expect(rpc.calls, ['dsh.web.open', 'dsh.web.close']);
     expect(platform.last.exchanges, isEmpty);
@@ -509,7 +509,7 @@ void main() {
         ),
       );
       await _frames(tester);
-      expect(find.text('Too many people; please try again later'), findsOneWidget);
+      expect(find.text('Too many people are using this right now. Please try again later.'), findsOneWidget);
       expect(web.exchanges, hasLength(1));
       expect(rpc.calls, ['dsh.web.open', 'dsh.web.close']);
       expect(find.byKey(fakeWebViewKey), findsNothing);
@@ -574,7 +574,7 @@ void main() {
   });
 
   test('error text is actionable and never displays raw server messages', () {
-    expect(remoteWebErrorText(appL10n, 'RATE_LIMITED'), 'Too many people; please try again later');
+    expect(remoteWebErrorText(appL10n, 'RATE_LIMITED'), 'Too many people are using this right now. Please try again later.');
     expect(remoteWebErrorText(appL10n, 'MEMBERSHIP_REQUIRED'), appL10n.remoteWebPairingRequired);
     expect(remoteWebErrorText(appL10n, 'WEB_ENTITLEMENT_REQUIRED'), appL10n.remoteWebTryAgain);
     expect(remoteWebErrorText(appL10n, 'DSH_WEB_NOT_READY'), contains('0.6.6'));

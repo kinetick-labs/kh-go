@@ -178,7 +178,7 @@ void main() {
     final user = tester.getSemantics(find.bySemanticsLabel('My question'));
     expect(user.getSemanticsData().label, 'My question');
     expect(user.flagsCollection.isHeader, isTrue);
-    final heading = tester.getSemantics(find.bySemanticsLabel('Step'));
+    final heading = tester.getSemantics(find.bySemanticsLabel('Steps'));
     expect(heading.flagsCollection.isHeader, isTrue);
     final root = find.descendant(
       of: find.byType(AssistantMessage),

@@ -42,10 +42,10 @@ void main() {
     final container = await pump(tester, config, server);
     expect(find.text('Start command'), findsNothing);
     expect(find.text('Restart managed KH Go'), findsNothing);
-    await tester.tap(find.widgetWithText(FilledButton, 'Test connection'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Test'));
     await tester.pumpAndSettle();
     expect(server.connects, isEmpty);
-    expect(find.text('Enter a valid remote KH Go port and login token'), findsOneWidget);
+    expect(find.text('Enter a valid remote KH Go port and launch token'), findsOneWidget);
     final token = find.byWidgetPredicate(
       (widget) => widget is TextField && widget.obscureText && widget.keyboardType != TextInputType.visiblePassword,
     );
@@ -80,7 +80,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(server.connects, isEmpty);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Test connection'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Test'));
     await tester.pump();
     expect(server.connects, hasLength(1), reason: 'normal test reached the fake SSH transport');
     expect(server.last.scripts, hasLength(2), reason: 'normal test completed probe and start');
@@ -93,7 +93,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(server.last.scripts.any((script) => script.contains(r'kill "$P"')), isFalse);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Test connection')).onPressed, isNotNull);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Test')).onPressed, isNotNull);
 
     await tester.ensureVisible(restart);
     await tester.pumpAndSettle();

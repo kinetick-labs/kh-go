@@ -90,10 +90,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final mediaCard = find.widgetWithText(MarketCard, 'Generate images and videos');
+    final mediaCard = find.widgetWithText(MarketCard, 'Images & video');
     expect(find.descendant(of: mediaCard, matching: find.text('1.3k')), findsOneWidget);
     expect(find.descendant(of: mediaCard, matching: find.text('312')), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.widgetWithText(MarketCard, 'Weather'),
+      200,
+      scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first,
+    );
+    await tester.pumpAndSettle();
     final weatherCard = find.widgetWithText(MarketCard, 'Weather');
     expect(find.descendant(of: weatherCard, matching: find.text('1.5w')), findsOneWidget);
     expect(find.descendant(of: weatherCard, matching: find.text('85')), findsOneWidget);
@@ -119,21 +125,21 @@ void main() {
     }
 
     // Default index order starts with image generation and video generation.
-    expect(topCardTitle(), 'Generate images and videos');
+    expect(topCardTitle(), 'Images & video');
 
     // Trending: Weather has recentScore 180 > Image/Video Generation 95.
     await tester.tap(find.byType(MarketSortBar));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Popular').last);
+    await tester.tap(find.text('Trending').last);
     await tester.pumpAndSettle();
     expect(topCardTitle(), 'Weather');
 
     // Most liked: Simultaneous interpretation has likes 510 > Image/video generation 312.
     await tester.tap(find.byType(MarketSortBar));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Most likes').last);
+    await tester.tap(find.text('Most liked').last);
     await tester.pumpAndSettle();
-    expect(topCardTitle(), 'Simultaneous interpretation');
+    expect(topCardTitle(), 'Live translate');
 
     // Most installed: Weather has 15200 downloads.
     await tester.tap(find.byType(MarketSortBar));
@@ -195,7 +201,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(MarketCard, 'Generate images and videos'));
+    await tester.tap(find.widgetWithText(MarketCard, 'Images & video'));
     await tester.pumpAndSettle();
     final sheet = find.byType(MarketPluginSheet);
     expect(sheet, findsOneWidget);
@@ -205,7 +211,7 @@ void main() {
     expect(find.descendant(of: likeButton, matching: find.text('312')), findsOneWidget);
     final statsRow = find.descendant(of: sheet, matching: find.byType(PluginStats));
     expect(find.descendant(of: statsRow, matching: find.text('1.3k')), findsOneWidget);
-    expect(find.descendant(of: statsRow, matching: find.text('Install')), findsOneWidget);
+    expect(find.descendant(of: statsRow, matching: find.text('Installs')), findsOneWidget);
 
     await tester.tap(likeButton);
     await tester.pumpAndSettle();
@@ -216,31 +222,31 @@ void main() {
     await tester.tap(likeButton);
     await tester.pumpAndSettle();
     expect(find.descendant(of: likeButton, matching: find.text('313')), findsOneWidget);
-    expect(find.text('Too many operations, please try again later'), findsOneWidget);
+    expect(find.text('Too many requests. Try again shortly.'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
 
     // Reactions section: pick 2 tags, 3rd tag shows max-2 notice, tapping selected tag deselects.
     final sheetScroll = find.descendant(of: sheet, matching: find.byType(Scrollable)).first;
-    await tester.scrollUntilVisible(find.text('What does everyone think'), 180, scrollable: sheetScroll);
+    await tester.scrollUntilVisible(find.text('Community impressions'), 180, scrollable: sheetScroll);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Stable & worry-free'));
+    await tester.tap(find.text('Reliable'));
     await tester.pumpAndSettle();
     expect(find.text('43'), findsOneWidget);
 
-    await tester.tap(find.text('Practical & efficient'));
+    await tester.tap(find.text('Useful'));
     await tester.pumpAndSettle();
     expect(find.text('121'), findsOneWidget);
 
     // 3rd tag blocked with gentle notice.
-    await tester.tap(find.text('Fun & interesting'));
+    await tester.tap(find.text('Fun'));
     await tester.pumpAndSettle();
-    expect(find.text('Select up to 2 reputation tags'), findsOneWidget);
+    expect(find.text('You can choose up to 2 tags'), findsOneWidget);
     expect(userTags, ['stable', 'useful']);
 
     // Deselecting Stable & simple drops count back to 42.
-    await tester.tap(find.text('Stable & worry-free'));
+    await tester.tap(find.text('Reliable'));
     await tester.pumpAndSettle();
     expect(userTags, ['useful']);
     expect(find.text('42'), findsOneWidget);

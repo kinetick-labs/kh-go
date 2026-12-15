@@ -171,7 +171,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
     await tester.pumpAndSettle();
-    expect(find.text('Switched to the color scheme of the ST theme "Dark V 1.0" '), findsOneWidget);
+    expect(find.text('Now using the colours of the ST theme “Dark V 1.0”'), findsOneWidget);
     expect(find.text('ST theme: Dark V 1.0'), findsOneWidget);
     // No custom CSS in this one: nothing to switch.
     expect(find.byKey(const ValueKey('tavern-st-theme-css')), findsNothing);

@@ -112,7 +112,7 @@ void main() {
       });
       final n = page.notifications.single;
       expect(n.actor, 'xiamu');
-      expect(n.title, 'Welcome to the dsh-go community 👋');
+      expect(n.title, 'Welcome to the dsh-go community👋');
       expect(n.read, isFalse);
       expect(page.hasMore, isTrue);
     });
@@ -141,7 +141,7 @@ void main() {
       expect(emojiFor('+1:t3'), '👍🏼');
       expect(emojiFor('heart'), isNotNull);
       expect(emojiFor('dsh_custom_emoji'), isNull);
-      expect(replaceEmojiShortcodes('Good:tada: now:nope_not_one: 10:30:45'), 'Alright 🎉 now:nope_not_one: 10:30:45');
+      expect(replaceEmojiShortcodes('Good:tada: now:nope_not_one: 10:30:45'), 'Good🎉 now:nope_not_one: 10:30:45');
     });
   });
 
@@ -210,10 +210,10 @@ void main() {
         '<blockquote><p>A quoted line</p></blockquote>',
         base: forumBase,
       ).whereType<CookedMarkdown>().map((b) => b.markdown).join('\n\n');
-      expect(md, contains('**Bold** and *italic*, `a|b`\\\nSecond line'));
-      expect(md, contains('- One\n- Two\n - Two point one'));
+      expect(md, contains('**Bold** and *Italic*, `a|b`\\\nSecond line'));
+      expect(md, contains('- One\n- Two\n   - Two point one'));
       expect(md, contains('3. Three'));
-      expect(md, contains('> Quoted text'));
+      expect(md, contains('> A quoted line'));
     });
 
     test('text that looks like Markdown stays text', () {
@@ -234,9 +234,9 @@ void main() {
       expect((blocks.first as CookedMarkdown).markdown, 'Look at this:');
       final summary = summarizeShareLink(shares.first.link);
       expect(summary.kind, ShareKind.plugin);
-      expect(summary.title, 'ModSearch web search');
+      expect(summary.title, 'ModSearch online search');
       expect(summary.kindLabel, 'Plugin');
-      expect(shareLinkMarkdown(link), '[Plugin: ModSearch web search](${link.webLink})');
+      expect(shareLinkMarkdown(link), '[Plugin: ModSearch online search](${link.webLink})');
     });
 
     test('polls, videos and details', () {
@@ -250,8 +250,8 @@ void main() {
       expect((blocks[0] as CookedEmbed).label, 'Which one?');
       expect((blocks[1] as CookedEmbed).url.toString(), 'https://www.youtube.com/watch?v=abc');
       final details = blocks[2] as CookedDetails;
-      expect(details.summary, 'Expand to view logs');
-      expect((details.body.single as CookedMarkdown).markdown, 'Very long log');
+      expect(details.summary, 'Expand to see logs');
+      expect((details.body.single as CookedMarkdown).markdown, 'A very long log');
     });
 
     test('the dsh-go welcome topic (captured from the live forum)', () {
@@ -264,8 +264,8 @@ void main() {
       expect(
         md,
         'dsh-go is a client for running KH Go (KH Go) on Android phones.\n\n'
-        '| Category | What to post |\n| --- | --- |\n| [Plugins](https://forum.example/c/plugins) | Plugin releases, recommendations, and reviews |\n\n'
-        '**Search first** before asking.\n\nPlease be friendly, see the [community guidelines](https://forum.example/guidelines).',
+        '| Category | What to send |\n| --- | --- |\n| [Plugins](https://forum.example/c/plugins) | Plugin releases, recommendations, and reviews |\n\n'
+        '**Before asking**, search first.\n\nPlease be friendly; see the [community guidelines](https://forum.example/guidelines) for details.',
       );
     });
   });

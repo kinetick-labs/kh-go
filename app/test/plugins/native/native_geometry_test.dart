@@ -113,7 +113,7 @@ void main() {
       });
     await tester.pumpWidget(bed(bridge));
     await pumpFrames(tester);
-    final capsule = find.widgetWithText(ComposerCapsule, 'Translate to English');
+    final capsule = find.widgetWithText(ComposerCapsule, 'To English');
     final idle = tester.getRect(capsule);
     final neighbour = tester.getRect(find.widgetWithText(ComposerCapsule, 'Say hi'));
     await tester.tap(capsule);

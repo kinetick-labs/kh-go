@@ -46,8 +46,16 @@ Future<FakeComposer> pumpReply(WidgetTester tester, FakeBridge bridge, {bool inC
 }
 
 Future<void> openMenu(WidgetTester tester) async {
-  await tester.longPress(find.textContaining('Body'));
+  await tester.longPress(find.textContaining('body'));
   await tester.pumpAndSettle();
+  // The English labels fill the toolbar on a phone: the app's own More item
+  // moves into the toolbar's overflow menu.
+  if (find.widgetWithText(TextSelectionToolbarTextButton, 'More').evaluate().isEmpty) {
+    await tester.tap(
+      find.descendant(of: find.byType(TextSelectionToolbar), matching: find.byIcon(Icons.more_vert)),
+    );
+    await tester.pumpAndSettle();
+  }
   await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
   await tester.pumpAndSettle();
 }
@@ -116,7 +124,7 @@ void main() {
     // The plugin's, under its name (after the app's own Read Aloud).
     await tester.tap(find.text('Read aloud').last);
     await tester.pumpAndSettle();
-    expect(find.text('"Read Aloud Assistant" wants to read this reply'), findsOneWidget);
+    expect(find.text('Read-aloud assistant wants to read this reply'), findsOneWidget);
     await tester.tap(find.text('Allow'));
     await tester.pumpAndSettle();
     expect(bridge.invocations.single.message, 'This is the **reply** body.');
@@ -125,7 +133,7 @@ void main() {
     // The plugin's, under its name (after the app's own Read Aloud).
     await tester.tap(find.text('Read aloud').last);
     await tester.pumpAndSettle();
-    expect(find.text('"Read Aloud Assistant" wants to read this reply'), findsNothing);
+    expect(find.text('Read-aloud assistant wants to read this reply'), findsNothing);
     expect(bridge.invocations, hasLength(2));
   });
 

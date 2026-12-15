@@ -135,11 +135,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('example'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Restart the kernel to reload'));
-    await tester.tap(find.text('Restart the kernel to reload'));
+    await tester.ensureVisible(find.text('Restart engine to reload'));
+    await tester.tap(find.text('Restart engine to reload'));
     await pumpFrames(tester);
     expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.text('This will restart the local kernel and reload plugins. Running tasks will be interrupted.'), findsOneWidget);
+    expect(find.text('This restarts the local engine and reloads plugins. Running tasks will be interrupted.'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(runtime.stops, 0);
@@ -148,10 +148,10 @@ void main() {
 
   testWidgets('reload asks about interrupting tasks; cancel leaves the engine running', (tester) async {
     final f = await _pump(tester);
-    await tester.tap(find.text('Restart the kernel to reload'));
+    await tester.tap(find.text('Restart engine to reload'));
     await pumpFrames(tester);
-    expect(find.text('Reload "Example"?'), findsOneWidget);
-    expect(find.text('This will restart the local kernel and reload plugins. Running tasks will be interrupted.'), findsOneWidget);
+    expect(find.text('Reload “Example”?'), findsOneWidget);
+    expect(find.text('This restarts the local engine and reloads plugins. Running tasks will be interrupted.'), findsOneWidget);
     expect(f.runtime.stops, 0);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
@@ -162,18 +162,18 @@ void main() {
 
   testWidgets('confirmation calls the existing restart and reports only a request', (tester) async {
     final f = await _pump(tester);
-    await tester.tap(find.text('Restart the kernel to reload'));
+    await tester.tap(find.text('Restart engine to reload'));
     await pumpFrames(tester);
     await tester.tap(find.widgetWithText(FilledButton, 'Restart and reload'));
     await tester.pumpAndSettle();
     expect(f.runtime.stops, 1);
     expect(f.runtime.starts, ['start']);
-    expect(find.text('Kernel restart requested'), findsOneWidget);
+    expect(find.text('Engine restart requested'), findsOneWidget);
   });
 
   testWidgets('every entry is disabled while one confirmation is open', (tester) async {
     await _pump(tester, copies: 2);
-    await tester.tap(find.text('Restart the kernel to reload').first);
+    await tester.tap(find.text('Restart engine to reload').first);
     await pumpFrames(tester);
     for (final row in tester.widgetList<ListPageRow>(find.byType(ListPageRow))) {
       expect(row.onTap, isNull);
@@ -183,24 +183,24 @@ void main() {
 
   testWidgets('switching hosts during confirmation cancels the local restart', (tester) async {
     final f = await _pump(tester);
-    await tester.tap(find.text('Restart the kernel to reload'));
+    await tester.tap(find.text('Restart engine to reload'));
     await pumpFrames(tester);
     (f.container.read(activeHostProvider.notifier) as _Active).use(const HostRef.ssh('other'));
     await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Restart and reload'));
     await tester.pumpAndSettle();
     expect(f.runtime.stops, 0);
-    expect(find.text('Host or plugin status has changed; please retry'), findsOneWidget);
+    expect(find.text('The host or plugin state changed. Try again.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('restart failure is contained and the busy guard is released', (tester) async {
     final f = await _pump(tester, fail: true);
-    await tester.tap(find.text('Restart the kernel to reload'));
+    await tester.tap(find.text('Restart engine to reload'));
     await pumpFrames(tester);
     await tester.tap(find.widgetWithText(FilledButton, 'Restart and reload'));
     await tester.pumpAndSettle();
-    expect(find.text('Failed to restart the kernel; please check the engine logs'), findsOneWidget);
+    expect(find.text('Couldn’t restart the engine. Check its logs.'), findsOneWidget);
     expect(f.container.read(localPluginReloadProvider), isFalse);
     expect(tester.takeException(), isNull);
   });

@@ -51,7 +51,7 @@ Future<void> _open(WidgetTester tester, FakeProviderBackend backend, {bool edit 
     ),
   );
   await settle(tester);
-  await tester.tap(find.text(edit ? 'open form' : 'Add channel'));
+  await tester.tap(find.text(edit ? 'open form' : 'Add provider'));
   await settle(tester);
   expect(find.byType(ProviderFormPage), findsOneWidget);
 }
@@ -209,7 +209,7 @@ void main() {
     final backend = sampleBackend();
     final stored = Map<String, String>.of(backend.stored);
     await _open(tester, backend, edit: true);
-    expect(find.text('Saved; leave blank to keep unchanged'), findsOneWidget);
+    expect(find.text('Saved. Leave blank to keep it'), findsOneWidget);
     _secretKey(await _capture(tester, 'API Key', 'provider-empty-key-hidden'), hidden: true);
     await tester.tap(find.byTooltip('Show'));
     await tester.pump();

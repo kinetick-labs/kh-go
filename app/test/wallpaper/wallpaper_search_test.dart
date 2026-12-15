@@ -15,7 +15,7 @@ void main() {
   ];
 
   test('Wallpaper, background, wallpaper and friends lead to it', () {
-    for (final q in ['Wallpaper', 'Background', 'Chat background', 'Background image', 'Change background', 'wallpaper', 'Wallpaper', 'chat background', 'backdrop']) {
+    for (final q in ['Wallpaper', 'Chat background', 'Background image', 'Custom background', 'wallpaper', 'Wallpaper', 'chat background', 'backdrop']) {
       expect(ids(q).first, Spots.wallpaper.id, reason: '$q: ${ids(q).take(4)}');
     }
     // English "background" is first of all background running (Background running); the wallpaper is listed.

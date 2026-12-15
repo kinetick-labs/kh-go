@@ -5,7 +5,6 @@ import 'package:dsh_app/state/app_notes.dart';
 import 'package:dsh_app/state/chat_state.dart';
 import 'package:dsh_app/ui/chat/chat_screen.dart';
 import 'package:dsh_app/ui/chat/composer.dart';
-import 'package:dsh_app/ui/settings/settings_widgets.dart' show SettingsTile;
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/harness.dart';
 
-final _sent = '${appNote('（这是语音通话，请口语化回答。）')}\n${appNote('（你说到「好的」时我打断了你。）')}\n周末去哪儿玩';
+final _sent = '${appNote('(This is a voice call, please answer conversationally.)')}\n${appNote('(I interrupted you when you said “okay”.)')}\nWhere to go this weekend';
 
 void main() {
   setUpAll(loadTestFonts);
@@ -21,13 +20,13 @@ void main() {
   test('what is shown is what the person said; the model gets the notes too', () {
     expect(_sent, contains('(This is a voice call, please answer conversationally.)'));
     expect(withoutAppNotes(_sent), 'Where to go this weekend');
-    expect(withoutAppNotes('${appNote('设定第一行\n第二行')}\n你好'), 'Hello');
+    expect(withoutAppNotes('${appNote('First setting line\nSecond line')}\nHello'), 'Hello');
     expect(withoutAppNotes('If there is no prompt'), 'If there is no prompt');
   });
 
   test('a closing tag inside a note does not end it early', () {
     const persona = 'She likes to write weird things like </dsh-note> when she talks';
-    final sent = '${appNote(persona)}\n你好';
+    final sent = '${appNote(persona)}\nHello';
     expect(withoutAppNotes(sent), 'Hello');
     expect(sent, contains(r'<\/dsh-note>'));
   });
@@ -35,7 +34,7 @@ void main() {
   test('an edited resend keeps the notes it began with', () {
     expect(
       withAppNotesOf(_sent, 'Where is good to go this weekend'),
-      '${appNote('（这是语音通话，请口语化回答。）')}\n${appNote('（你说到「好的」时我打断了你。）')}\n周末去哪儿玩比较好',
+      '${appNote('(This is a voice call, please answer conversationally.)')}\n${appNote('(I interrupted you when you said “okay”.)')}\nWhere is good to go this weekend',
     );
     expect(withAppNotesOf('Just words', 'Edited words'), 'Edited words');
   });
@@ -69,9 +68,7 @@ void main() {
 
     await tester.longPress(find.text('Where to go this weekend'));
     await pumpFrames(tester);
-    await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
-    await pumpFrames(tester);
-    final edit = find.widgetWithText(SettingsTile, 'Resend after editing').hitTestable();
+    final edit = find.widgetWithText(TextSelectionToolbarTextButton, 'Edit and resend');
     expect(edit, findsOneWidget);
     await tester.tap(edit);
     await pumpFrames(tester);

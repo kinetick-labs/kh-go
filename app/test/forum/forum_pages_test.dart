@@ -52,7 +52,7 @@ void main() {
         },
       );
       await pumpPage(tester, const ForumHomePage(), forumOverrides(api));
-      expect(find.text('Sharing a web search plugin; install it to look up real-time information'), findsOneWidget);
+      expect(find.text('Sharing an online search plugin: install it and look up real-time info'), findsOneWidget);
       expect(find.text('12 replies'), findsOneWidget);
 
       await tester.fling(find.byType(CustomScrollView), const Offset(0, -2000), 3000);
@@ -81,41 +81,41 @@ void main() {
         forumOverrides(FakeForumApi(), authController: () => auth = FakeForumAuth(signedOutAuth)),
       );
       expect(find.byTooltip('Notifications'), findsNothing);
-      await tester.tap(find.text('New post'));
+      await tester.tap(find.text('Post'));
       await settle(tester);
-      expect(find.text('Sign in to forum'), findsOneWidget);
+      expect(find.text('Sign in to Forum'), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
       await settle(tester);
       expect(auth.signIns, 1);
-      expect(find.text('Complete sign-in in the browser'), findsOneWidget);
+      expect(find.text('Finish signing in in your browser'), findsOneWidget);
     });
 
     testWidgets('a forum that is down shows one line and a retry', (tester) async {
       final api = FakeForumApi()..failWith = const ForumException(ForumErrorKind.network);
       await pumpPage(tester, const ForumHomePage(), forumOverrides(api));
-      expect(find.text('Could not connect to the forum'), findsOneWidget);
+      expect(find.text('Can’t reach the forum'), findsOneWidget);
       api.failWith = null;
       await tester.tap(find.text('Retry'));
       await settle(tester);
-      expect(find.text('Sharing a web search plugin; install it to look up real-time information'), findsOneWidget);
+      expect(find.text('Sharing an online search plugin: install it and look up real-time info'), findsOneWidget);
     });
 
     testWidgets('a new topic opens after posting', (tester) async {
       final api = FakeForumApi(signedIn: true, topicDetails: {101: sampleTopicDetail(), 777: sampleTopicDetail()});
       await pumpPage(tester, const ForumHomePage(), forumOverrides(api, auth: signedInAuth));
-      await tester.tap(find.text('New post'));
+      await tester.tap(find.text('Post'));
       await settle(tester);
       await tester.tap(find.text('Publish'));
       await settle(tester);
-      expect(find.text('Write a title first'), findsOneWidget);
+      expect(find.text('Add a title first'), findsOneWidget);
       await tester.enterText(find.byType(TextField).at(0), 'Power-saving configuration');
       await tester.tap(find.text('Publish'));
       await settle(tester);
       expect(find.text('Choose a category'), findsOneWidget);
-      await tester.tap(find.text('Configuration sharing').last);
+      await tester.tap(find.text('Config sharing').last);
       await tester.tap(find.text('Publish'));
       await settle(tester);
-      expect(find.text('Write some content before posting'), findsOneWidget);
+      expect(find.text('Write something before sending'), findsOneWidget);
       await tester.enterText(find.byType(TextField).at(1), 'Only 3% battery drain overnight');
       await tester.tap(find.text('Publish'));
       await settle(tester);
@@ -128,8 +128,8 @@ void main() {
     testWidgets('likes at once, bookmarks, and a reply appears at the end', (tester) async {
       final api = FakeForumApi(signedIn: true);
       await pumpPage(tester, const ForumTopicPage(topicId: 101), forumOverrides(api, auth: signedInAuth));
-      expect(find.text('Sharing a web search plugin; install it to look up real-time information'), findsWidgets);
-      expect(find.text('ModSearch web search'), findsOneWidget);
+      expect(find.text('Sharing an online search plugin: install it and look up real-time info'), findsWidgets);
+      expect(find.text('ModSearch online search'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Like').first);
       await settle(tester);
@@ -168,7 +168,7 @@ void main() {
       expect(api.calls, contains('posts:101:2000,2001,2002'));
       await tester.fling(find.byType(CustomScrollView), const Offset(0, -3000), 3000);
       await settle(tester);
-      expect(find.text('The third item below'), findsOneWidget);
+      expect(find.text('后面的第 3 条'), findsOneWidget);
     });
 
     testWidgets('signed out: liking asks to sign in; Install hands the share link on', (tester) async {
@@ -186,7 +186,7 @@ void main() {
       expect(installed?.code, samplePluginLink().code);
       await tester.tap(find.byTooltip('Like').first);
       await settle(tester);
-      expect(find.text('Sign in to forum'), findsOneWidget);
+      expect(find.text('Sign in to Forum'), findsOneWidget);
     });
   });
 
@@ -219,7 +219,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'Recommend this');
       await tester.tap(find.text('Attach share code'));
       await settle(tester);
-      expect(body(tester), '推荐这个\n[插件：ModSearch 联网搜索](${link.webLink})\n');
+      expect(body(tester), 'Recommend this\n[Plugin: ModSearch online search](${link.webLink})\n');
     });
 
     testWidgets('without a share link on the clipboard it says where to get one', (tester) async {
@@ -227,7 +227,7 @@ void main() {
       await openReply(tester, FakeForumApi(signedIn: true));
       await tester.tap(find.text('Attach share code'));
       await settle(tester);
-      expect(find.text('First copy the share code in Share'), findsOneWidget);
+      expect(find.text('Copy a share code from Share first'), findsOneWidget);
     });
 
     testWidgets('a picked image uploads and goes in as upload://', (tester) async {
@@ -311,7 +311,7 @@ void main() {
       links.add(Uri.parse('dshgo://forum/auth?payload=abc'));
       await settle(tester);
       expect(auth.redirects.single.queryParameters['payload'], 'abc');
-      expect(find.text('Signed in to forum'), findsOneWidget);
+      expect(find.text('Signed in to Forum'), findsOneWidget);
 
       links.add(Uri.parse('dshgo://forum/t/101'));
       await settle(tester);

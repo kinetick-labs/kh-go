@@ -164,17 +164,17 @@ void main() {
       import.next = (CustomLaunch(kind: LaunchMediaKind.image, path: path, width: 540, height: 960), null);
       await pump(tester);
       expect(selected(tester, 'Default'), isTrue);
-      expect(find.text('Fit mode'), findsNothing);
+      expect(find.text('Fit'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('launch-custom')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
       await tester.pumpAndSettle();
       expect(import.picks, 1);
       expect(selected(tester, 'Custom'), isTrue);
-      expect(find.text('Splash screen changed'), findsOneWidget);
-      expect(find.text('Fit mode'), findsOneWidget);
-      expect(find.text('Adjust position'), findsOneWidget);
-      expect(find.text('Background color'), findsOneWidget);
-      expect(find.text('Change image or video'), findsOneWidget);
+      expect(find.text('Launch screen changed'), findsOneWidget);
+      expect(find.text('Fit'), findsOneWidget);
+      expect(find.text('Reposition'), findsOneWidget);
+      expect(find.text('Background'), findsOneWidget);
+      expect(find.text('Replace picture or video'), findsOneWidget);
       // Stored, in use.
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(CustomLaunch.prefsKey), contains('"on":true'));
@@ -192,7 +192,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('launch-default')));
       await tester.pumpAndSettle();
       expect(selected(tester, 'Default'), isTrue);
-      expect(find.text('Fit mode'), findsNothing);
+      expect(find.text('Fit'), findsNothing);
       expect(File(path).existsSync(), isTrue);
       await tester.tap(find.byKey(const ValueKey('launch-custom')));
       await tester.pumpAndSettle();
@@ -212,12 +212,12 @@ void main() {
       await tester.tap(find.text('Center'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('launch-frame')), findsNothing);
-      await tester.tap(find.bySemanticsLabel('From image'));
+      await tester.tap(find.bySemanticsLabel('From picture'));
       await tester.pumpAndSettle();
       final raw = (await SharedPreferences.getInstance()).getString(CustomLaunch.prefsKey)!;
       expect(raw, contains('"fit":"center"'));
       expect(raw, contains('"backdrop":"edge"'));
-      expect(selected(tester, 'From image'), isTrue);
+      expect(selected(tester, 'From picture'), isTrue);
       handle.dispose();
     });
 
@@ -306,7 +306,7 @@ void main() {
         if (replace) {
           import.next = (replacement, null);
           import.pending = Completer<void>();
-          final choose = find.text('Change image or video');
+          final choose = find.text('Replace picture or video');
           await tester.ensureVisible(choose);
           await tester.tap(choose);
           await tester.pump();
@@ -396,15 +396,15 @@ void main() {
         tester,
         stored: CustomLaunch(kind: LaunchMediaKind.image, path: path, width: 540, height: 960),
       );
-      expect(find.bySemanticsLabel('From image'), findsNothing);
+      expect(find.bySemanticsLabel('From picture'), findsNothing);
       expect(find.bySemanticsLabel('Auto'), findsOneWidget);
     });
 
     for (final (problem, text) in [
-      (LaunchImportProblem.overLimit, 'File exceeds 30 MB'),
-      (LaunchImportProblem.tooLarge, 'Image exceeds 8 MB'),
-      (LaunchImportProblem.unsupported, 'Supports PNG, JPEG, WebP, GIF, and MP4'),
-      (LaunchImportProblem.unreadable, 'Cannot read this file'),
+      (LaunchImportProblem.overLimit, 'The file is over 30 MB'),
+      (LaunchImportProblem.tooLarge, 'The picture is over 8 MB'),
+      (LaunchImportProblem.unsupported, 'Use a PNG, JPEG, WebP, GIF or MP4'),
+      (LaunchImportProblem.unreadable, 'Couldn’t read this file'),
     ]) {
       testWidgets('refused: $text', (tester) async {
         import.next = (null, problem);
@@ -412,7 +412,7 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('launch-custom')));
         await tester.pumpAndSettle();
         expect(find.text(text), findsOneWidget);
-        expect(find.text('Fit mode'), findsNothing);
+        expect(find.text('Fit'), findsNothing);
       });
     }
 

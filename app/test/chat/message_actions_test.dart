@@ -261,13 +261,13 @@ void main() {
       // The turn has not ended yet: nothing to branch from.
       expect(chat().branchPointAfter(reply(18)), isNull);
       expect(await chat().branchAfter(reply(18)), isNull);
-      expect(state().error, contains('Done'));
+      expect(state().error, 'Branch only from the last reply of a finished turn');
       expect(carrier.endpoints, isNot(contains('session/fork')));
 
       carrier.handlers['session/fork'] = (_) =>
           const RpcError(DshRemoteException('session/fork-unavailable', 'event 2 is gone'));
       expect(await chat().forkBeforePrompt(prompt(8)), isNull);
-      expect(state().error, 'Fork failed: cannot fork here');
+      expect(state().error, 'Couldn’t branch: Can’t branch here');
     });
 
   });
@@ -279,14 +279,14 @@ void main() {
       await _pump(tester, harness);
       // Not branchable (the fake reports nothing): copy only.
       expect(find.byTooltip('Copy'), findsOneWidget);
-      expect(find.byTooltip('Fork from here'), findsNothing);
+      expect(find.byTooltip('Branch here'), findsNothing);
 
       final chat = harness.controllers['s1']!;
       chat.branchPoints[2] = 7;
       chat.replyIds[2] = 'm2';
       chat.emit(_conversation());
       await pumpFrames(tester);
-      expect(find.byTooltip('Fork from here'), findsOneWidget);
+      expect(find.byTooltip('Branch here'), findsOneWidget);
       // A stored reply id no longer brings 👍 / 👎.
       expect(find.byTooltip('Good answer'), findsNothing);
       expect(find.byTooltip('Problematic answer'), findsNothing);
@@ -295,13 +295,13 @@ void main() {
       await pumpFrames(tester, 2);
       expect(platform.copied, ['The **timeout retry** sent the request one extra time.']);
 
-      await tester.tap(find.byTooltip('Fork from here'));
+      await tester.tap(find.byTooltip('Branch here'));
       await pumpFrames(tester);
       expect(chat.branched, [2]);
       final container = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
       expect(container.read(currentSessionProvider), 'fork-session');
       expect(find.text('Continued in a new chat'), findsOneWidget);
-      await tester.tap(find.text('Back to the original chat'));
+      await tester.tap(find.text('Back to original chat'));
       await pumpFrames(tester);
       expect(container.read(currentSessionProvider), 's1');
     });
@@ -333,14 +333,20 @@ void main() {
       await pumpFrames(tester);
 
       Future<void> menu() async {
-        await tester.longPress(find.textContaining('Sent the request one extra time', findRichText: true).first);
+        await tester.longPress(find.textContaining('sent the request one extra time', findRichText: true).first);
         await pumpFrames(tester);
+        if (find.widgetWithText(TextSelectionToolbarTextButton, 'More').evaluate().isEmpty) {
+          await tester.tap(
+            find.descendant(of: find.byType(TextSelectionToolbar), matching: find.byTooltip('More')),
+          );
+          await pumpFrames(tester);
+        }
         await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
         await pumpFrames(tester);
       }
 
       await menu();
-      for (final label in ['Copy', 'Select text', 'Share', 'Fork from here']) {
+      for (final label in ['Copy', 'Select text', 'Share', 'Branch here']) {
         expect(find.widgetWithText(SettingsTile, label), findsOneWidget);
       }
       await tester.tap(find.widgetWithText(SettingsTile, 'Copy'));
@@ -388,7 +394,7 @@ void main() {
       expect(container.read(draftStoreProvider).drafts['s1']!.text, 'Original chat draft');
       expect(_composerTexts(tester), contains('Help me work out why the test fails'));
       expect(harness.controllers['fork-session']!.sent, isEmpty);
-      expect(find.text('Editing; sending keeps it as a new version'), findsOneWidget);
+      expect(find.text('Editing. Send to save a new version.'), findsOneWidget);
     });
 
     testWidgets('a failed fork stays put', (tester) async {
@@ -398,6 +404,12 @@ void main() {
       harness.controllers['s1']!.forkOutcome = null;
       await tester.longPress(find.text('Help me work out why the test fails'));
       await pumpFrames(tester);
+      if (find.widgetWithText(TextSelectionToolbarTextButton, 'More').evaluate().isEmpty) {
+        await tester.tap(
+          find.descendant(of: find.byType(TextSelectionToolbar), matching: find.byTooltip('More')),
+        );
+        await pumpFrames(tester);
+      }
       await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
       await pumpFrames(tester);
       for (final label in ['Copy', 'Select text', 'Edit and resend']) {
@@ -429,6 +441,12 @@ void main() {
       await tester.longPress(find.text('Also check the dependencies'));
       await pumpFrames(tester);
       expect(find.widgetWithText(TextSelectionToolbarTextButton, 'Edit and resend'), findsNothing);
+      if (find.widgetWithText(TextSelectionToolbarTextButton, 'More').evaluate().isEmpty) {
+        await tester.tap(
+          find.descendant(of: find.byType(TextSelectionToolbar), matching: find.byTooltip('More')),
+        );
+        await pumpFrames(tester);
+      }
       await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
       await pumpFrames(tester);
       expect(find.widgetWithText(SettingsTile, 'Edit and resend'), findsNothing);

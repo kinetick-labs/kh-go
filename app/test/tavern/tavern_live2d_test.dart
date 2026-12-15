@@ -66,11 +66,11 @@ void main() {
   group('what the stage plays', () {
     test('a feeling the words name first; a cold smile is not a happy one', () {
       expect(tavernEmotionIn('She smiled and pushed the cup over.'), 'happy');
-      expect(tavernEmotionIn('She gave a cold laugh.'), isNull);
+      expect(tavernEmotionIn('She gave a cold sneer.'), isNull);
       expect(tavernEmotionIn('She blushed, then couldn’t help laughing out loud.'), 'shy');
-      expect(tavernEmotionIn('*Widened her eyes* ’What did you say?’'), 'surprised');
+      expect(tavernEmotionIn('She looked surprised, eyes wide.'), 'surprised');
       expect(tavernEmotionIn('She blushes and looks away.'), 'shy');
-      expect(tavernEmotionIn('’The stove is still warm.’'), isNull);
+      expect(tavernEmotionIn('The stove is still warm.'), isNull);
     });
 
     test('listening to you; for hers, her mouth for as long as the words, and the feeling', () {
@@ -87,21 +87,21 @@ void main() {
         ],
         [
           'say',
-          {'chars': 4},
+          {'chars': 11},
         ],
         [
           'emotion',
           {'name': 'happy'},
         ],
       ]);
-      expect(_plain(tavernStageCues(you: false, text: '’Mm.’')), [
+      expect(_plain(tavernStageCues(you: false, text: 'Mm.')), [
         [
           'mood',
           {'mood': 'idle'},
         ],
         [
           'say',
-          {'chars': 4},
+          {'chars': 3},
         ],
       ]);
     });
@@ -172,7 +172,7 @@ void main() {
 
     testWidgets('stands her model where the card was, and says which page is up', (tester) async {
       final told = <String>[];
-      final pages = tavernPages([m('a', TavernRole.character, '「进来吧。」\n\n她笑了。'), m('b', TavernRole.user, 'What’s happening outside?')]);
+      final pages = tavernPages([m('a', TavernRole.character, '「Come in.」\n\nShe smiled.'), m('b', TavernRole.user, 'What’s happening outside?')]);
       await tester.pumpWidget(
         MaterialApp(
           theme: withTestFonts(buildLightTheme()),
@@ -248,7 +248,7 @@ void main() {
 
     // On the Config tab, below the fold: built once scrolled to.
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Settings')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Setup')),
     );
     await tester.pumpAndSettle();
     await tester.dragUntilVisible(
@@ -257,17 +257,18 @@ void main() {
       const Offset(0, -300),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Not imported'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('tavern-live2d')), matching: find.text('None')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-live2d')));
     await drain(() => find.textContaining('Runtime').evaluate().isNotEmpty);
-    expect(find.text('The phone does not have the Live2D runtime yet. Go to Companion Cabin to install a model or import a full asset pack first.'), findsOneWidget);
-    expect(find.text('Not imported'), findsOneWidget);
+    expect(find.text('No Live2D runtime yet—set up a character in Companion or import a full pack first.'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('tavern-live2d')), matching: find.text('None')), findsOneWidget);
 
     withRuntime = true;
     await tester.tap(find.byKey(const ValueKey('tavern-live2d')));
     await drain(() => find.text('Imported').evaluate().isNotEmpty);
+    await tester.pumpAndSettle();
     expect(find.text('Imported'), findsOneWidget);
-    expect(find.text('Imported. Switch to visual novel layout to see her.'), findsOneWidget);
+    expect(find.text('Imported. Switch the chat to the visual novel layout to see her.'), findsOneWidget);
   });
 }

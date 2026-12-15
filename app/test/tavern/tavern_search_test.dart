@@ -31,8 +31,8 @@ Future<(PreviewTavern, String)> _chat(WidgetTester tester) async {
   final tavern = PreviewTavern(tick: Duration.zero);
   final chat = (await tester.runAsync(() async {
     final chat = await tavern.createChat('sample-innkeeper');
-    await tavern.send(chat, 'What is going on outside?').drain<void>();
-    await tavern.send(chat, 'Where is the cellar?').drain<void>();
+    await tavern.send(chat, '外面怎么了?').drain<void>();
+    await tavern.send(chat, '地下室在哪?').drain<void>();
     return chat;
   }))!;
   return (tavern, chat);
@@ -66,9 +66,9 @@ Future<void> _type(WidgetTester tester, String text) async {
 
 void main() {
   test('a hit shows the words around the match, cut before it', () {
-    expect(tavernSearchSnippet('她说：\n去地下室看看。', 'The cellar'), ('She says: go', 'The cellar', 'have a look.'));
-    final (before, match, after) = tavernSearchSnippet('${'雨'* 30}The cellar', 'The cellar');
-    expect(before, '…${'雨' * 20}');
+    expect(tavernSearchSnippet('She says: go\nThe cellar have a look.', 'The cellar'), ('She says: go ', 'The cellar', ' have a look.'));
+    final (before, match, after) = tavernSearchSnippet('${'rain' * 30}The cellar', 'The cellar');
+    expect(before, '…${'rain' * 5}');
     expect((match, after), ('The cellar', ''));
     // Letters regardless of case; the match as written.
     expect(tavernSearchSnippet('Go to the Cellar.', 'cellar').$2, 'Cellar');
@@ -78,43 +78,43 @@ void main() {
 
   test('a body hit keeps its highlight when repeated spaces are shown on one line', () {
     expect(tavernSearchSnippet('The showA Bthe curtain falls', 'A B'), ('The show', 'A B', 'the curtain falls'));
-    expect(tavernSearchSnippet('  演出\n甲  乙\t落幕  ', 'A B'), ('The show', 'A B', 'the curtain falls'));
+    expect(tavernSearchSnippet('  The show\nA   B\tthe curtain falls  ', 'A   B'), ('The show ', 'A B', ' the curtain falls'));
   });
 
   test('only the literal occurrence is highlighted across lines', () {
-    expect(tavernSearchSnippet('A城\nB区在左侧；应去A城 B区右侧', 'City A District B'), ('City A District B is on the left; should go to', 'City A District B', 'the right side'));
+    expect(tavernSearchSnippet('A City\nDistrict B is on the left; should go to A City District B on the right', 'A City District B'), ('… left; should go to ', 'A City District B', ' on the right'));
   });
 
   test('a speaker-only hit does not highlight a Unicode case variant in the body', () {
     expect(tavernSearchSnippet('MÖWE flies past the window.', 'möwe'), ('MÖWE flies past the window.', '', ''));
-    expect(tavernSearchSnippet('MÖWE flies past the window.', 'mÖwe'), ('', 'MÖWE', 'flies past the window.'));
+    expect(tavernSearchSnippet('MÖWE flies past the window.', 'mÖwe'), ('', 'MÖWE', ' flies past the window.'));
   });
 
   test('cutting the lead-in keeps a whole emoji at the boundary', () {
-    final tail = 'rain' * 19;
-    expect(tavernSearchSnippet('前文🌊$tail🌟到了', '🌟'), ('…🌊$tail', '🌟', 'arrived'));
+    final tail = 'r' * 19;
+    expect(tavernSearchSnippet('Before🌊$tail🌟arrived', '🌟'), ('…🌊$tail', '🌟', 'arrived'));
   });
 
   testWidgets('a word finds every message with it, newest first, and says how many', (tester) async {
     final (tavern, chat) = await _chat(tester);
     await _pump(tester, tavern, TavernSearchPage(chatId: chat));
-    expect(find.textContaining('All branches'), findsOneWidget);
+    expect(find.textContaining('all branches'), findsOneWidget);
 
-    await _type(tester, 'The cellar');
-    expect(find.text('Found 3, newest first'), findsOneWidget);
+    await _type(tester, '地下室');
+    expect(find.text('3 found, newest first'), findsOneWidget);
     final hits = find.byWidgetPredicate((w) => '${w.key}'.contains('tavern-chat-search-hit-'));
     expect(hits, findsNWidgets(3));
     // Your question, second newest, with the match marked in it.
-    expect(find.descendant(of: hits.at(1), matching: find.textContaining('Where?', findRichText: true)), findsOneWidget);
+    expect(find.descendant(of: hits.at(1), matching: find.textContaining('在哪', findRichText: true)), findsOneWidget);
   });
 
   testWidgets('nothing found says so; cleared, the page is as it opened', (tester) async {
     final (tavern, chat) = await _chat(tester);
     await _pump(tester, tavern, TavernSearchPage(chatId: chat));
-    await _type(tester, 'The dock');
-    expect(find.text('Nothing found for the dock'), findsOneWidget);
+    await _type(tester, '码头');
+    expect(find.text('Nothing found for “码头”'), findsOneWidget);
     await _type(tester, '');
-    expect(find.textContaining('All branches'), findsOneWidget);
+    expect(find.textContaining('all branches'), findsOneWidget);
   });
 
   testWidgets('a hit opens whole, and copies', (tester) async {
@@ -126,13 +126,13 @@ void main() {
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
     final (tavern, chat) = await _chat(tester);
     await _pump(tester, tavern, TavernSearchPage(chatId: chat));
-    await _type(tester, 'Where');
-    await tester.tap(find.byWidgetPredicate((w) => '${w.key}'.contains('tavern-chat-search-hit-')));
+    await _type(tester, '地下室');
+    await tester.tap(find.byWidgetPredicate((w) => '${w.key}'.contains('tavern-chat-search-hit-')).at(1));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-chat-search-whole')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tavern-chat-search-copy')));
     await tester.pumpAndSettle();
-    expect(copied, ['Where is the cellar?']);
+    expect(copied, ['地下室在哪?']);
     expect(find.text('Copied'), findsOneWidget);
   });
 

@@ -101,19 +101,19 @@ void main() {
       await _pumpTab(tester);
       expect(find.text('3 subagents'), findsOneWidget);
       expect(find.text('Review changes'), findsWidgets);
-      expect(find.text('Check against the official docs'), findsOneWidget);
+      expect(find.text('Check against official docs'), findsOneWidget);
       expect(find.text('Completed'), findsWidgets);
       expect(find.text('Running'), findsOneWidget);
       expect(find.text('Error'), findsOneWidget);
-      expect(find.text('Dispatch record'), findsOneWidget);
+      expect(find.text('Delegation history'), findsOneWidget);
       // The running child's time ticks from its open turn.
-      expect(find.textContaining('47 seconds'), findsOneWidget);
+      expect(find.textContaining('47 sec'), findsOneWidget);
       // The nested child sits one indent further in.
       final top = tester.getRect(
         find.descendant(of: find.widgetWithText(SubagentRow, 'Review changes'), matching: find.byType(AgentAvatar)),
       );
       final nested = tester.getRect(
-        find.descendant(of: find.widgetWithText(SubagentRow, 'Check against the official docs'), matching: find.byType(AgentAvatar)),
+        find.descendant(of: find.widgetWithText(SubagentRow, 'Check against official docs'), matching: find.byType(AgentAvatar)),
       );
       expect(nested.left - top.left, closeTo(SubagentRow.indent, 0.01));
     });

@@ -86,10 +86,10 @@ void main() {
     await _import(tester);
 
     final presets = await tavern.listPresets();
-    expect(presets.single.name, 'Community presets');
+    expect(presets.single.name, 'CommunityPreset');
     expect((await tavern.preset(presets.single.id))!.sourceText, _source);
     expect(find.byKey(ValueKey('tavern-preset-${presets.single.id}')), findsOneWidget);
-    expect(find.text('Imported "Community preset" '), findsOneWidget);
+    expect(find.text('Imported “CommunityPreset”'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-presets-empty')), findsNothing);
   });
 
@@ -99,7 +99,7 @@ void main() {
     await _import(tester);
     final id = (await tavern.listPresets()).single.id;
 
-    await _act(tester, id, 'Set as default');
+    await _act(tester, id, 'Make default');
     expect(_defaultMark('tavern-preset-$id'), findsOneWidget);
     expect(_defaultMark('tavern-preset-st'), findsNothing);
     expect((await tavern.presetSelection()).defaultPresetId, id);
@@ -145,7 +145,7 @@ void main() {
     expect(utf8.decode(shared.single.single.bytes, allowMalformed: true), contains('"temperature": 1.3'));
 
     await _act(tester, id, 'Delete preset');
-    expect(find.text('Delete preset "Community preset"?'), findsOneWidget);
+    expect(find.text('Delete the preset “CommunityPreset”?'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(await tavern.listPresets(), isEmpty);
@@ -157,6 +157,6 @@ void main() {
     await _open(tester, tavern, picked: [_file('notes.txt', 'This is not a preset')]);
     await _import(tester);
     expect(await tavern.listPresets(), isEmpty);
-    expect(find.textContaining('Import failed'), findsOneWidget);
+    expect(find.textContaining("Couldn't import"), findsOneWidget);
   });
 }

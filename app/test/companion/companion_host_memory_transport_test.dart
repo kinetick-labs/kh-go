@@ -482,7 +482,7 @@ MemoryRow _pendingFollowup(CompanionMemoryStore store) {
           'followup': {
             'local_date': DateTime.fromMillisecondsSinceEpoch(_time, isUtc: true).toIso8601String().substring(0, 10),
             'precision': 'day',
-            'wording': 'You can ask me today whether the instrument is fixed',
+            'wording': 'you can ask me today whether it is fixed',
             'basis': 'explicit_invitation',
           },
         },
@@ -596,7 +596,7 @@ void main() {
                     isUtc: true,
                   ).toIso8601String().substring(0, 10),
                   'precision': 'day',
-                  'wording': 'You can ask me today whether the instrument is fixed',
+                  'wording': 'you can ask me today whether it is fixed',
                   'basis': 'explicit_invitation',
                 },
               },
@@ -653,7 +653,7 @@ void main() {
             host.frames = [
               {...host.accepted, 'requestId': id},
               {'type': 'dispatch', 'requestId': id, 'boundary': 'fetch-invoked', 'atMs': _time},
-              {'type': 'text', 'requestId': id, 'text': '{action: line, text: Is that instrument fixed yet?}'},
+              {'type': 'text', 'requestId': id, 'text': '{"action":"line","text":"Is that instrument fixed yet?"}'},
               {...finish, 'requestId': id},
             ];
           }

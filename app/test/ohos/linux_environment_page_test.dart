@@ -152,13 +152,13 @@ void main() {
     final runtime = _Runtime(_snapshot());
     final secrets = _Secrets();
     await _pump(tester, runtime, secrets);
-    expect(find.text('Not enabled'), findsOneWidget);
+    expect(find.text('Off'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('linux-switch')));
     await tester.pumpAndSettle();
 
     expect(runtime.calls, ['getStatus', 'setProxy(inherit)', 'setEnabled(true)']);
-    expect(find.text('Enabled'), findsOneWidget);
+    expect(find.text('On'), findsOneWidget);
     expect((await SharedPreferences.getInstance()).getBool(OhosLinuxController.wantedKey), isTrue);
   });
 
@@ -171,14 +171,14 @@ void main() {
       }),
     );
     await _pump(tester, runtime, _Secrets(), settle: false);
-    expect(find.text('Download base system'), findsOneWidget);
+    expect(find.text('Downloading the base system'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
     runtime.status = _snapshot({'state': 'enabled', 'enabled': true});
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(find.text('Download base system'), findsNothing);
-    expect(find.text('Enabled'), findsOneWidget);
+    expect(find.text('Downloading the base system'), findsNothing);
+    expect(find.text('On'), findsOneWidget);
     expect(runtime.calls.where((call) => call == 'getStatus').length, 2);
   });
 
@@ -188,7 +188,7 @@ void main() {
     final runtime = _Runtime(_snapshot({'state': 'stopped', 'restartRequired': true}));
     final bridge = _Bridge();
     await _pump(tester, runtime, _Secrets(), bridge: bridge);
-    expect(find.text('Linux has stopped. Reopen the app before enabling it again.'), findsOneWidget);
+    expect(find.text('Linux has stopped. Reopen the app to turn it on again.'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('linux-switch')));
     await tester.pumpAndSettle();
     expect(runtime.calls, ['getStatus']);
@@ -205,7 +205,7 @@ void main() {
     await _pump(tester, runtime, _Secrets(), bridge: bridge);
     await tester.tap(find.byKey(const ValueKey('linux-reopen')));
     await tester.pump();
-    expect(find.text('Could not reopen automatically. Please quit the app manually and open it again.'), findsOneWidget);
+    expect(find.text("Couldn't reopen the app. Quit it and open it again."), findsOneWidget);
   });
 
   testWidgets('a Linux that can still be turned on offers no reopen', (tester) async {
@@ -267,8 +267,8 @@ void main() {
       await _pump(tester, runtime, _Secrets());
       await tapRow(tester);
       expect(find.text('Reinstall Linux?'), findsOneWidget);
-      expect(find.textContaining('Account sign-in state (such as gh)'), findsOneWidget);
-      expect(find.textContaining('Chat workspace files are not affected'), findsOneWidget);
+      expect(find.textContaining('signed-in accounts (like gh)'), findsOneWidget);
+      expect(find.textContaining('Chat workspace files stay safe'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(find.text('Reinstall Linux?'), findsNothing);
@@ -290,7 +290,7 @@ void main() {
         }),
       );
       await _pump(tester, runtime, _Secrets());
-      expect(find.textContaining('Old Linux data is no longer compatible'), findsOneWidget);
+      expect(find.textContaining('Existing Linux data is no longer compatible'), findsOneWidget);
       expect(find.textContaining('ERR_OHOS_LINUX_ASSET_GENERATION'), findsOneWidget);
       expect(find.textContaining('Reopen the app to enable it again'), findsNothing);
 
@@ -299,8 +299,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(runtime.calls, ['getStatus', 'discardRetained', 'getStatus']);
-      expect(find.textContaining('Old Linux data is no longer compatible'), findsNothing);
-      expect(find.text('Not enabled'), findsOneWidget);
+      expect(find.textContaining('Existing Linux data is no longer compatible'), findsNothing);
+      expect(find.text('Off'), findsOneWidget);
       // The wish stays as it was, and nothing switched Linux on.
       expect((await SharedPreferences.getInstance()).getBool(OhosLinuxController.wantedKey), isTrue);
     });
@@ -312,13 +312,13 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('linux-reinstall-confirm')));
       await tester.pumpAndSettle();
       expect(runtime.calls, ['getStatus', 'discardRetained']);
-      expect(find.textContaining('请彻底退出并重开 App，再点「重新安装 Linux」'), findsOneWidget);
+      expect(find.textContaining('Linux has already run in this session, so its files may still be in use. Quit and reopen the app, then tap “Reinstall Linux”.'), findsOneWidget);
 
       runtime.discardError = PlatformException(code: 'EIO');
       await tapRow(tester);
       await tester.tap(find.byKey(const ValueKey('linux-reinstall-confirm')));
       await tester.pumpAndSettle();
-      expect(find.text('Could not reinstall: EIO'), findsOneWidget);
+      expect(find.text('Couldn’t reinstall: EIO'), findsOneWidget);
     });
 
     testWidgets('a VM started in this run of the app locks it until the app restarts', (tester) async {
@@ -326,7 +326,7 @@ void main() {
         _snapshot({'ownerRetained': true, 'nativeMemoryRelease': 'process-exit', 'guestOpened': true}),
       );
       await _pump(tester, runtime, _Secrets());
-      expect(find.textContaining('Please fully quit and reopen the app, then reinstall'), findsOneWidget);
+      expect(find.textContaining('Linux has already run in this session. Quit and reopen the app to reinstall'), findsOneWidget);
       await tapRow(tester);
       expect(find.text('Reinstall Linux?'), findsNothing);
       expect(runtime.calls, ['getStatus']);

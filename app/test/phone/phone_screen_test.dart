@@ -65,7 +65,7 @@ void main() {
       final native = FakePhoneNative(status: snapshot(1));
       await pumpPhone(tester, const PhoneControlScreen(), native: native);
       final button = switch (kind) {
-        'active' => inTile('Operating ’Meituan’', find.byType(FixButton)),
+        'active' => inTile('Operating “Meituan”', find.byType(FixButton)),
         'waiting' => find.descendant(
           of: find.byKey(const ValueKey('phone-waiting-12')),
           matching: find.byType(FixButton),
@@ -99,7 +99,7 @@ void main() {
   }
 
   group('Ask AI', () {
-    const question = '/dsh-go-guide How does phone control work? What are the risks?';
+    const question = '/dsh-go-guide How does phone control work, and what are the risks?';
     String? queued(WidgetTester tester) =>
         ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
             .read(composeInboxProvider)
@@ -121,10 +121,10 @@ void main() {
       );
       await tester.tap(find.byType(Switch).first);
       await tester.pumpAndSettle();
-      expect(find.text('Before enabling phone control'), findsOneWidget);
+      expect(find.text('Before turning on Phone control'), findsOneWidget);
       await tester.tap(find.text('Not sure? Ask AI'));
       await tester.pumpAndSettle();
-      expect(find.text('Before enabling phone control'), findsNothing);
+      expect(find.text('Before turning on Phone control'), findsNothing);
       expect(h.native!.callsOf('setEnabled'), isEmpty);
       expect((await SharedPreferences.getInstance()).getBool(PhoneController.disclosureKey), isNot(true));
       expect(queued(tester), question);
@@ -139,16 +139,16 @@ void main() {
         native: FakePhoneNative(status: phoneStatus(enabled: false)),
       );
       // The status card's line; Always allow's row says Not enabled too when off.
-      expect(find.descendant(of: find.byType(OverviewCard), matching: find.text('Not enabled')), findsOneWidget);
-      expect(find.text('What you can do after enabling'), findsOneWidget);
+      expect(find.descendant(of: find.byType(OverviewCard), matching: find.text('Off')), findsOneWidget);
+      expect(find.text('What you can do'), findsOneWidget);
       expect(find.text('Setup'), findsNothing);
       // Setup and Shell remain reachable while off; background controls do not.
-      expect(find.text('Do not disturb mode'), findsNothing);
+      expect(find.text('Non-disruptive mode'), findsNothing);
 
       await tester.tap(find.byType(Switch).first);
       await tester.pumpAndSettle();
-      expect(find.text('Before enabling phone control'), findsOneWidget);
-      for (final t in ['What it reads', 'When it reads', 'Who it sends to', 'Off by default', 'You can stop it anytime']) {
+      expect(find.text('Before turning on Phone control'), findsOneWidget);
+      for (final t in ['What it reads', 'When it reads', 'Who receives it', 'What it won’t do by default', 'Stop anytime']) {
         expect(find.text(t), findsOneWidget);
       }
       await tester.tap(find.text('Not now'));
@@ -158,7 +158,7 @@ void main() {
 
       await tester.tap(find.byType(Switch).first);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Agree and enable'));
+      await tester.tap(find.text('Agree'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('phone-background-guide')), findsOneWidget);
       await tester.tap(find.widgetWithText(TextButton, 'Got it'));
@@ -167,7 +167,7 @@ void main() {
       expect(masterSwitch(tester).value, isTrue);
       expect(h.runtime.stops, 1);
       expect(h.runtime.starts, ['start']);
-      expect(find.text('Enabled. The engine is restarting'), findsOneWidget);
+      expect(find.text('On · Restarting the engine'), findsOneWidget);
       expect(find.text('Setup'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey('phone-more-options')),
@@ -191,10 +191,10 @@ void main() {
       await tester.tap(find.byType(Switch).first);
       await tester.pumpAndSettle();
       expect(h.native!.callsOf('setEnabled').last.arguments, {'enabled': false});
-      expect(find.text('What you can do after enabling'), findsOneWidget);
+      expect(find.text('What you can do'), findsOneWidget);
       await tester.tap(find.byType(Switch).first);
       await tester.pumpAndSettle();
-      expect(find.text('Before enabling phone control'), findsNothing);
+      expect(find.text('Before turning on Phone control'), findsNothing);
       expect(find.byKey(const Key('phone-background-guide')), findsNothing);
       expect(h.native!.callsOf('setEnabled').last.arguments, {'enabled': true});
     });
@@ -205,8 +205,8 @@ void main() {
       final h = await pumpPhone(tester, const PhoneControlScreen(), native: native);
       await tester.tap(find.byType(Switch).first);
       await tester.pumpAndSettle();
-      expect(find.text('Before enabling phone control'), findsNothing);
-      expect(find.text('Couldn’t enable it. Try again later'), findsOneWidget);
+      expect(find.text('Before turning on Phone control'), findsNothing);
+      expect(find.text('Couldn’t turn on. Try again later.'), findsOneWidget);
       expect(masterSwitch(tester).value, isFalse);
       expect(h.runtime.stops, 0);
     });
@@ -216,9 +216,9 @@ void main() {
     testWidgets('no native module: Not ready, switch disabled, nothing else', (tester) async {
       await pumpPhone(tester, const PhoneControlScreen(), missingNative: true);
       expect(find.text('Not ready'), findsWidgets);
-      expect(find.textContaining('The phone control module isn’t ready yet'), findsOneWidget);
+      expect(find.textContaining('Phone control isn’t ready in this version'), findsOneWidget);
       expect(masterSwitch(tester).onChanged, isNull);
-      expect(find.text('App list'), findsNothing);
+      expect(find.text('App rules'), findsNothing);
     });
 
     testWidgets('safe mode: unavailable, can turn off but not on', (tester) async {
@@ -228,26 +228,26 @@ void main() {
         engine: safeRuntime,
         native: FakePhoneNative(status: phoneStatus(enabled: false)),
       );
-      expect(find.text('Unavailable in safe mode'), findsOneWidget);
+      expect(find.text('Unavailable in Safe mode'), findsOneWidget);
       expect(masterSwitch(tester).onChanged, isNull);
 
       h.native!.push(phoneStatus(enabled: true));
       await settlePhone(tester);
-      expect(find.text('Not loaded in safe mode'), findsOneWidget);
+      expect(find.text('Not loaded in Safe mode'), findsOneWidget);
       expect(masterSwitch(tester).onChanged, isNotNull);
       await tester.tap(find.byType(Switch).first);
       await tester.pumpAndSettle();
       expect(h.native!.callsOf('setEnabled').single.arguments, {'enabled': false});
       // Safe mode loads no plugins: no restart needed.
       expect(h.runtime.stops, 0);
-      expect(find.text('Turned off'), findsOneWidget);
+      expect(find.descendant(of: find.byType(OverviewCard), matching: find.text('Off')), findsOneWidget);
     });
 
     testWidgets('remote host: explains it only works on the local engine', (tester) async {
       await pumpPhone(tester, const PhoneControlScreen(), host: const HostRef.ssh('lab'));
-      expect(find.text('Currently connected to a remote host'), findsOneWidget);
-      expect(find.textContaining('KH Go on ’Lab Server’ cannot operate this phone'), findsOneWidget);
-      expect(find.text('Available only with the local engine'), findsOneWidget);
+      expect(find.text('Connected to a remote host'), findsOneWidget);
+      expect(find.textContaining('KH Go on “Lab server” can’t control this phone'), findsOneWidget);
+      expect(find.text('Only available with this phone’s engine'), findsOneWidget);
     });
   });
 
@@ -256,29 +256,29 @@ void main() {
       final h = await pumpPhone(tester, const PhoneControlScreen());
       expect(find.text('One step left: turn on accessibility'), findsOneWidget);
       // vivo, Android 15, sideloaded: the hint is there from the start.
-      expect(find.text('Accessibility switch won’t toggle?'), findsOneWidget);
-      expect(find.text('Sideloaded apps must first ’Allow restricted settings’'), findsOneWidget);
+      expect(find.text('Accessibility switch disabled?'), findsOneWidget);
+      expect(find.text('Sideloaded apps need “Allow restricted settings” first'), findsOneWidget);
 
-      await tester.tap(inTile('Accessibility service', find.text('Turn it on')));
+      await tester.tap(inTile('Accessibility service', find.text('Turn on')));
       await tester.pump();
       expect(h.native!.callsOf('openAccessibilitySettings'), hasLength(1));
 
       // Came back without turning it on.
       await leaveAndResume(tester);
-      expect(find.text('It looks like it didn’t turn on. Sideloaded apps must first ’Allow restricted settings’'), findsOneWidget);
+      expect(find.text('Looks like it didn’t turn on. Sideloaded apps need “Allow restricted settings” first.'), findsOneWidget);
 
-      await tester.tap(inTile('Accessibility service', find.text('Turn it on')));
+      await tester.tap(inTile('Accessibility service', find.text('Turn on')));
       await tester.pump();
       h.native!.status = phoneStatus(a11y: true);
       await leaveAndResume(tester);
       expect(find.text('Accessibility service'), findsNothing);
-      expect(find.text('Accessibility switch won’t toggle?'), findsNothing);
-      expect(find.text('Can operate the phone'), findsOneWidget);
+      expect(find.text('Accessibility switch disabled?'), findsNothing);
+      expect(find.text('Ready to control your phone'), findsOneWidget);
     });
 
     testWidgets('restricted-settings row leads to the guide for this ROM', (tester) async {
       await pumpPhone(tester, const PhoneControlScreen());
-      await tester.tap(find.text('Accessibility switch won’t toggle?'));
+      await tester.tap(find.text('Accessibility switch disabled?'));
       await tester.pumpAndSettle();
       expect(find.byType(RestrictedSettingsGuidePage), findsOneWidget);
       final vivo = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'vivo / iQOO'));
@@ -293,7 +293,7 @@ void main() {
           status: phoneStatus(device: {'manufacturer': 'Xiaomi', 'sdkInt': 32, 'sideloaded': true}),
         ),
       );
-      expect(find.text('Accessibility switch won’t toggle?'), findsNothing);
+      expect(find.text('Accessibility switch disabled?'), findsNothing);
     });
 
     testWidgets('a connected-but-dead service asks to toggle it again', (tester) async {
@@ -302,8 +302,8 @@ void main() {
         const PhoneControlScreen(),
         native: FakePhoneNative(status: phoneStatus(a11y: true, serviceConnected: false)),
       );
-      expect(find.text('The service isn’t connected. Turn it off and on again'), findsOneWidget);
-      expect(inTile('Accessibility service', find.text('Go to settings')), findsOneWidget);
+      expect(find.text('Service disconnected. Turn it off and on again.'), findsOneWidget);
+      expect(inTile('Accessibility service', find.text('Open settings')), findsOneWidget);
     });
 
     testWidgets('notifications open App info; background opens the keep-alive guide', (tester) async {
@@ -312,7 +312,7 @@ void main() {
         const PhoneControlScreen(),
         native: FakePhoneNative(status: phoneStatus(a11y: true, notifications: false)),
       );
-      await tester.tap(inTile('Notifications', find.text('Turn it on')));
+      await tester.tap(inTile('Notifications', find.text('Turn on')));
       await tester.pump();
       expect(h.native!.callsOf('openAppDetails'), hasLength(1));
 
@@ -321,9 +321,9 @@ void main() {
       expect(find.text('Notifications'), findsNothing);
       await openPhoneFold(tester, 'phone-more-options');
 
-      await tester.scrollUntilVisible(find.text('Run in background'), 200, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Background running'), 200, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Run in background'));
+      await tester.tap(find.text('Background running'));
       await tester.pumpAndSettle();
       expect(find.byType(BackgroundGuidePage), findsOneWidget);
     });
@@ -336,20 +336,20 @@ void main() {
         const PhoneControlScreen(),
         native: FakePhoneNative(status: phoneStatus(a11y: true)),
       );
-      await tester.tap(find.text('Read the current screen'));
+      await tester.tap(find.text('Read current screen'));
       await tester.pumpAndSettle();
       expect(h.native!.callsOf('testScreen'), hasLength(1));
       expect(find.text('Current screen'), findsOneWidget);
       final text = tester.widget<SelectableText>(find.byType(SelectableText));
       expect(text.data, sampleScreenText);
       expect(text.style?.fontFamily, AppType.monoFamily);
-      expect(find.textContaining('Not sent to the model'), findsOneWidget);
+      expect(find.textContaining('wasn’t sent to the model'), findsOneWidget);
     });
 
     testWidgets('a failed read shows the reason', (tester) async {
       final native = FakePhoneNative(status: phoneStatus(a11y: true))..screen = {'ok': false, 'reason': 'This page can’t be read'};
       await pumpPhone(tester, const PhoneControlScreen(), native: native);
-      await tester.tap(find.text('Read the current screen'));
+      await tester.tap(find.text('Read current screen'));
       await tester.pumpAndSettle();
       expect(find.text('Couldn’t read the screen'), findsOneWidget);
       expect(find.text('This page can’t be read'), findsOneWidget);
@@ -358,7 +358,7 @@ void main() {
     testWidgets('disabled until accessibility is on', (tester) async {
       final h = await pumpPhone(tester, const PhoneControlScreen());
       expect(find.text('Accessibility service'), findsOneWidget);
-      expect(find.text('Read the current screen'), findsNothing);
+      expect(find.text('Read current screen'), findsNothing);
       expect(h.native!.callsOf('testScreen'), isEmpty);
     });
   });
@@ -369,14 +369,14 @@ void main() {
       const PhoneControlScreen(),
       native: FakePhoneNative(status: phoneStatus(a11y: true, taskActive: true, taskApp: 'Meituan')),
     );
-    expect(find.text('Operating ’Meituan’'), findsOneWidget);
-    await tester.tap(inTile('Operating ’Meituan’', find.text('Stop')));
+    expect(find.text('Operating “Meituan”'), findsOneWidget);
+    await tester.tap(inTile('Operating “Meituan”', find.text('Stop')));
     await tester.pump();
     expect(h.native!.callsOf('stopTask'), hasLength(1));
 
     h.native!.push(phoneStatus(a11y: true));
     await settlePhone(tester);
-    expect(find.text('Operating ’Meituan’'), findsNothing);
+    expect(find.text('Operating “Meituan”'), findsNothing);
   });
 
   testWidgets('Stop stops the task it was shown for, even after another one is selected', (tester) async {
@@ -391,10 +391,10 @@ void main() {
     };
     final h = await pumpPhone(tester, const PhoneControlScreen(), native: FakePhoneNative(status: selected(12)));
     // A tap already on its way when B became the selected task.
-    final shownForA = tester.widget<FixButton>(inTile('Operating ’Meituan’', find.byType(FixButton))).onPressed!;
+    final shownForA = tester.widget<FixButton>(inTile('Operating “Meituan”', find.byType(FixButton))).onPressed!;
     h.native!.push(selected(13));
     await settlePhone(tester);
-    expect(find.text('Operating ’JD’'), findsOneWidget);
+    expect(find.text('Operating “JD”'), findsOneWidget);
     shownForA();
     await tester.pump();
     expect(h.native!.callsOf('stopTask').single.arguments, {'taskId': 12});
@@ -419,7 +419,7 @@ void main() {
     final h = await pumpPhone(tester, const PhoneControlScreen(), native: FakePhoneNative(status: selected(70)));
     Finder stopFor(int id) =>
         find.descendant(of: find.byKey(ValueKey('phone-waiting-$id')), matching: find.byType(FixButton));
-    final holder = find.text('Operating ’Meituan’');
+    final holder = find.text('Operating “Meituan”');
     expect(holder, findsOneWidget);
     expect(stopFor(71), findsOneWidget);
     expect(stopFor(72), findsOneWidget);
@@ -436,7 +436,7 @@ void main() {
     expect(selectedHolder.stopped, isFalse);
     // ensureVisible(waiter) can scroll the earlier holder out of the lazy list.
     await tester.scrollUntilVisible(holder, -200, scrollable: find.byType(Scrollable).first);
-    expect(find.text('Operating ’Meituan’'), findsOneWidget);
+    expect(find.text('Operating “Meituan”'), findsOneWidget);
 
     // The already-displayed row keeps its identity even if selection changes.
     h.native!.push(selected(72));
@@ -479,8 +479,8 @@ void main() {
     );
     await pumpPhone(tester, const PhoneControlScreen(), native: native);
     expect(find.text('Task 71 · Waiting for resources'), findsOneWidget);
-    expect(find.text('Waiting for app example.app; waited 2 seconds.'), findsOneWidget);
-    expect(find.text('Waiting for UI resources (app identity unconfirmed); waited 0 seconds.'), findsOneWidget);
+    expect(find.text('Waiting for app example.app · 2 seconds elapsed.'), findsOneWidget);
+    expect(find.text('Waiting for the interface (app identity unconfirmed) · 0 seconds elapsed.'), findsOneWidget);
     expect(find.textContaining('secret-holder'), findsNothing);
     expect(find.textContaining('10123'), findsNothing);
     native.push(
@@ -494,7 +494,7 @@ void main() {
       ]),
     );
     await settlePhone(tester);
-    expect(find.text('Waiting for app example.app; waited 4 seconds.'), findsOneWidget);
+    expect(find.text('Waiting for app example.app · 4 seconds elapsed.'), findsOneWidget);
     expect(find.byKey(const ValueKey('phone-waiting-72')), findsNothing);
     native.push(
       status([
@@ -533,7 +533,7 @@ void main() {
         },
       ),
     );
-    expect(find.text('Waiting for the background screen; waited 3 seconds.'), findsOneWidget);
+    expect(find.text('Waiting for the background screen · 3 seconds elapsed.'), findsOneWidget);
     expect(find.byKey(const ValueKey('phone-waiting-82')), findsNothing);
     expect(find.byKey(const ValueKey('phone-waiting-83')), findsNothing);
     expect(find.byKey(const ValueKey('phone-resume-83')), findsOneWidget);
@@ -783,31 +783,31 @@ void main() {
   group('Rules and recent actions', () {
     testWidgets('shows the newest three actions and the full log page', (tester) async {
       final h = await pumpPhone(tester, const PhoneControlScreen());
-      expect(find.text('4 don’t touch · 1 confirm every step'), findsOneWidget);
-      expect(find.text('Tap ’Route’'), findsNothing);
+      expect(find.text('4 apps off limits · 1 app confirms each step'), findsOneWidget);
+      expect(find.text('Tap "Route" '), findsNothing);
       await openPhoneFold(tester, 'phone-more-options');
-      expect(find.text('Tap ’Route’'), findsOneWidget);
-      expect(find.text('Send ’See you tonight’ to Zhang San'), findsOneWidget);
-      expect(find.text('Open ’Alipay’'), findsOneWidget);
-      expect(find.text('View screen'), findsNothing);
+      expect(find.text('Tap "Route" '), findsOneWidget);
+      expect(find.text('Send to Zhang San: "See you tonight"'), findsOneWidget);
+      expect(find.text('Open "Alipay"'), findsOneWidget);
+      expect(find.text('Read screen'), findsNothing);
       expect(find.text('Executed'), findsOneWidget);
       expect(find.text('You allowed it'), findsOneWidget);
       expect(find.text('Blocked'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('All records'));
-      await tester.tap(find.text('All records'));
+      await tester.ensureVisible(find.text('All actions'));
+      await tester.tap(find.text('All actions'));
       await tester.pumpAndSettle();
       expect(find.byType(PhoneActionLogPage), findsOneWidget);
       expect(find.byType(ActionLogRow), findsNWidgets(4));
-      expect(find.text('View screen'), findsOneWidget);
+      expect(find.text('Read screen'), findsOneWidget);
       expect(h.native!.callsOf('actionLog').last.arguments, {'limit': PhoneActionLogPage.limit});
     });
 
     testWidgets('an empty log says what will appear there', (tester) async {
       await pumpPhone(tester, const PhoneControlScreen(), native: FakePhoneNative(log: const []));
       await openPhoneFold(tester, 'phone-more-options');
-      expect(find.text('No records yet'), findsOneWidget);
-      expect(find.text('All records'), findsNothing);
+      expect(find.text('No actions yet'), findsOneWidget);
+      expect(find.text('All actions'), findsNothing);
     });
 
     testWidgets('Do not disturb mode row shows its state and opens the page', (tester) async {
@@ -818,10 +818,10 @@ void main() {
           status: phoneStatus(mode: 'shizuku', backgroundReason: 'Shizuku is not running'),
         ),
       );
-      await tester.scrollUntilVisible(find.text('Do not disturb mode'), 200, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Non-disruptive mode'), 200, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
       expect(find.text('Shizuku · Shizuku is not running'), findsOneWidget);
-      await tester.tap(find.text('Do not disturb mode'));
+      await tester.tap(find.text('Non-disruptive mode'));
       await tester.pumpAndSettle();
       expect(find.byType(PhoneDndPage), findsOneWidget);
     });

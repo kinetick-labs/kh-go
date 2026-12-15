@@ -173,7 +173,7 @@ void main() {
       expect(initialApply['dna'], _claimedDna.toJson());
       expect(initialApply['mood'], 'sunset');
       expect(initialApply['quality'], 'auto');
-      expect(find.textContaining('Whale Island No. 42'), findsOneWidget);
+      expect(find.textContaining('Whale Island #42'), findsOneWidget);
       expect(find.byKey(const ValueKey('stargazer-certificate-plate')), findsOneWidget);
 
       // Let capture timer fire -> static PNG/WebP cached in memory cache.
@@ -250,7 +250,7 @@ void main() {
 
       // The caption under the room's name: number, handle, days together.
       expect(find.byKey(const ValueKey('stargazer-certificate-plate')), findsOneWidget);
-      expect(find.textContaining('Whale Island No. 42 · @'), findsOneWidget);
+      expect(find.textContaining('Whale Island #42 · @'), findsOneWidget);
       expect(find.byType(GlassSurface), findsWidgets);
       expect(find.byType(BackdropGroup), findsWidgets);
 
@@ -357,7 +357,7 @@ void main() {
     // Tap one-tap Star CTA -> opens GitHub repo & arms resume auto-verify.
     await tester.tap(find.byKey(const ValueKey('whale-island-star-cta')));
     await tester.pump();
-    expect(openedUrls.single.toString(), 'https://github.com/ccch1mneyyy/dsh-go');
+    expect(openedUrls.single.toString(), 'https://github.com/kinetick-labs/kh-go');
 
     // Person stars the repo and switches back to the app -> auto-verifies 204 + claims + unlocks!
     starred = true;
@@ -374,7 +374,7 @@ void main() {
     expect(litApply['serialNo'], 42);
     expect(find.byKey(const ValueKey('stargazer-certificate-plate')), findsOneWidget);
     expect(find.byKey(const ValueKey('whale-island-unlock-banner')), findsOneWidget);
-    expect(find.text('Welcome home, owner of Whale Island No. 42'), findsOneWidget);
+    expect(find.text('Welcome home, keeper of Whale Island #42'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -441,7 +441,7 @@ void main() {
     expect(container.read(easterEggProvider).isStargazer, isTrue);
     expect(container.read(easterEggProvider).stargazer!.serialNo, isNull);
     expect(find.byKey(const ValueKey('whale-island-sync-claim')), findsOneWidget);
-    expect(find.textContaining('Sync Whale Island ID'), findsWidgets);
+    expect(find.textContaining('Sync island number'), findsWidgets);
 
     // Registry comes back -> tap Sync -> locks NO. 00088.
     registryOnline = true;
@@ -494,8 +494,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Whale Isle · Exclusive 3D cottage'), findsOneWidget);
-    expect(find.text('Whale Isle No. 42 · Enter the 360° Box Courtyard'), findsOneWidget);
+    expect(find.text('Whale Island · 3D Diorama'), findsOneWidget);
+    expect(find.text('Island #42 · Enter 360° diorama'), findsOneWidget);
     expect(find.byType(Image), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -553,7 +553,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('whale-island-card-star-cta')));
     await tester.pump();
-    expect(openedUrls.single.toString(), 'https://github.com/ccch1mneyyy/dsh-go');
+    expect(openedUrls.single.toString(), 'https://github.com/kinetick-labs/kh-go');
 
     starred = true;
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -561,7 +561,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('whale-island-stage-sheet')), findsOneWidget);
     expect(find.byKey(const ValueKey('whale-island-unlock-banner')), findsOneWidget);
-    expect(find.text('Welcome home, owner of Whale Island No. 7'), findsOneWidget);
+    expect(find.text('Welcome home, keeper of Whale Island #7'), findsOneWidget);
     expect(find.byKey(const ValueKey('stargazer-certificate-plate')), findsOneWidget);
     expect(container.read(easterEggProvider).stargazer!.serialNo, 7);
     expect(tester.takeException(), isNull);
@@ -619,7 +619,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('whale-island-card-verify-notice')), findsOneWidget);
-    expect(find.textContaining('Have not seen your star in the repository yet'), findsOneWidget);
+    expect(find.textContaining('no star found on the repo yet'), findsOneWidget);
     expect(find.byKey(const ValueKey('whale-island-card-verify-retry')), findsOneWidget);
 
     // 2) User stars, retries on card -> Star 204 succeeds while registry is 503 -> stage opens; closing returns to card
@@ -636,7 +636,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('whale-island-card-sync-claim')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('whale-island-card-sync-error')), findsOneWidget);
-    expect(find.textContaining('Whale Island token service is temporarily unreachable'), findsOneWidget);
+    expect(find.textContaining('Couldn\'t reach the island registry right now'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -677,7 +677,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('whale-island-scarcity-hint')), findsOneWidget);
-      expect(find.text('41 stargazers have joined · next number NO. 00042'), findsOneWidget);
+      expect(find.text('41 stargazers settled · Next NO. 00042'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('whale-island-poster-button')));
       await tester.pumpAndSettle();
@@ -721,7 +721,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('whale-island-scarcity-hint')), findsOneWidget);
-    expect(find.text('0 stargazers joined · next number NO. 00001'), findsOneWidget);
+    expect(find.text('0 stargazers settled · Next NO. 00001'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

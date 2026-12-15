@@ -35,7 +35,7 @@ const failedStatus = RuntimeStatus(
   phase: RuntimePhase.error,
   bundledVersion: bundled,
   abi: 'arm64-v8a',
-  error: 'install failed: not enough storage: about 862 MB needed, 600 MB available',
+  error: 'install failed: 存储空间不足：需要约 862 MB，当前可用 600 MB',
 );
 
 RuntimeProgressEvent unpackProgress(double fraction) =>

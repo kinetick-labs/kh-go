@@ -24,8 +24,7 @@ import 'local_optional_support.dart';
 import 'parallel_setup_support.dart';
 
 const _expectedLinks = [
-  ('official-channel-github', 'https://github.com/ccch1mneyyy/dsh-go'),
-  ('official-channel-website', 'https://go.chimneys.ai'),
+  ('official-channel-github', 'https://github.com/kinetick-labs/kh-go'),
   ('official-channel-bilibili', 'https://b23.tv/9WBns6Y'),
   ('official-channel-x', 'https://x.com/cccch1mneyyyy'),
   ('official-channel-author-github', 'https://github.com/ccch1mneyyy'),
@@ -184,7 +183,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('official-channels-continue')));
       await frames(tester);
       expect(find.byType(RuntimeSetupPage), findsOneWidget);
-      expect(find.text('Where does KH Go run?'), findsNothing);
+      expect(find.text('Where should KH Go run?'), findsNothing);
       expect(rig.runtime.calls, ['install']);
     });
 
@@ -257,10 +256,9 @@ void main() {
       var continued = 0;
       await pumpPage(tester, onContinue: () => continued++);
 
-      expect(find.text('Use the official download channel'), findsOneWidget);
-      expect(find.textContaining('Pirated website'), findsOneWidget);
-      expect(find.text('github.com/ccch1mneyyy/dsh-go'), findsOneWidget);
-      expect(find.text('go.chimneys.ai'), findsOneWidget);
+      expect(find.text('Download only from official channels'), findsOneWidget);
+      expect(find.textContaining('Unofficial websites'), findsOneWidget);
+      expect(find.text('github.com/kinetick-labs/kh-go'), findsOneWidget);
       expect(find.text('ccchimneyyy'), findsOneWidget);
       expect(find.text('@cccch1mneyyyy'), findsOneWidget);
       expect(find.text('@ccch1mneyyy'), findsOneWidget);
@@ -301,11 +299,12 @@ void main() {
       );
 
       await pumpPage(tester);
-      await tester.tap(find.byKey(const ValueKey('official-channel-website')));
+      await tester.ensureVisible(find.byKey(const ValueKey('official-channel-github')));
+      await tester.tap(find.byKey(const ValueKey('official-channel-github')));
       await tester.pumpAndSettle();
 
-      expect(copiedText, 'https://go.chimneys.ai');
-      expect(find.text('Could not open browser; URL copied'), findsOneWidget);
+      expect(copiedText, 'https://github.com/kinetick-labs/kh-go');
+      expect(find.text('Couldn’t open your browser. URL copied.'), findsOneWidget);
     });
 
     for (final locale in AppLocale.supported) {

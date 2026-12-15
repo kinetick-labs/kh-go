@@ -35,7 +35,7 @@ Future<void> _openAfterOneExchange(WidgetTester tester) async {
   );
   await tester.pumpAndSettle();
   await _send(tester, 'What is going on outside?');
-  expect(find.textContaining('basement', findRichText: true), findsWidgets);
+  expect(find.textContaining('地下室', findRichText: true), findsWidgets);
 }
 
 /// Sends [line] and lets the whole reply in.
@@ -78,23 +78,23 @@ void main() {
     await _deleteFrom(tester, 'What is going on outside');
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.textContaining('What is going on outside', findRichText: true), findsNothing);
-    expect(find.textContaining('basement', findRichText: true), findsNothing);
+    expect(find.textContaining('地下室', findRichText: true), findsNothing);
     expect(find.text('Deleted 2 messages'), findsOneWidget);
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(find.textContaining('What is going on outside', findRichText: true), findsWidgets);
-    expect(find.textContaining('basement', findRichText: true), findsWidgets);
+    expect(find.textContaining('地下室', findRichText: true), findsWidgets);
   });
 
   testWidgets('the last message alone is one; once Undo has gone, so has it', (tester) async {
     await _openAfterOneExchange(tester);
-    await _deleteFrom(tester, 'basement');
+    await _deleteFrom(tester, '地下室');
     expect(find.text('Deleted 1 message'), findsOneWidget);
     await tester.pump(tavernUndoWindow + const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(find.text('Undo'), findsNothing);
-    expect(find.textContaining('basement', findRichText: true), findsNothing);
+    expect(find.textContaining('地下室', findRichText: true), findsNothing);
     expect(find.textContaining('What is going on outside', findRichText: true), findsWidgets);
   });
 
@@ -104,8 +104,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-menu-deleteOne')));
     await tester.pumpAndSettle();
-    expect(find.text('Delete only this message?'), findsOneWidget);
-    expect(find.textContaining('Cannot undo'), findsOneWidget);
+    expect(find.text('Delete just this message?'), findsOneWidget);
+    expect(find.textContaining("can't be undone"), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
     expect(find.textContaining('What is going on outside', findRichText: true), findsWidgets); // kept
@@ -118,7 +118,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('What is going on outside', findRichText: true), findsNothing);
     // Her reply stays, now after the greeting; no undo for this one.
-    expect(find.textContaining('basement', findRichText: true), findsWidgets);
+    expect(find.textContaining('地下室', findRichText: true), findsWidgets);
     expect(find.text('Undo'), findsNothing);
   });
 
@@ -131,7 +131,7 @@ void main() {
     await _bringBack(tester, 'What is going on outside');
     await _deleteFrom(tester, 'What is going on outside');
     expect(find.text('Delete these 10 messages?'), findsOneWidget);
-    expect(find.textContaining('Can undo within seconds'), findsOneWidget);
+    expect(find.textContaining('You can undo for a few seconds'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
     expect(find.textContaining('What is going on outside', findRichText: true), findsWidgets); // kept

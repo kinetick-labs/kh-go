@@ -133,7 +133,7 @@
       "ownerAlias": "Cencen",
       "publicPersona": "After her pocket leaked twice, she learned to write names on stones.",
       "tags": [
-        "mending clothes",
+        "mending",
         "stream water"
       ],
       "greetingLine": "One moment—I'll take it from another pocket.",
@@ -154,7 +154,7 @@
     "draftReply": {
       "publicPersona": "After her pocket leaked twice, she learned to write names on stones.",
       "tags": [
-        "mending clothes",
+        "mending",
         "stream water"
       ],
       "greetingLine": "One moment—I'll take it from another pocket.",
@@ -392,7 +392,7 @@
       "publicPersona": "Always turns the book back one page, looking for the words that ring out only once.",
       "tags": [
         "Read-aloud",
-        "reverse-side paper"
+        "old paper"
       ],
       "greetingLine": "Did I read the words on the doorplate correctly?",
       "fishId": "0a0b0c00000d"
@@ -413,7 +413,7 @@
       "publicPersona": "Always turns the book back one page, looking for the words that ring out only once.",
       "tags": [
         "Read-aloud",
-        "reverse-side paper"
+        "old paper"
       ],
       "greetingLine": "Did I read the words on the doorplate correctly?",
       "ownerAlias": "Boatboat"

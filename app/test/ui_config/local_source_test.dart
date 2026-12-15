@@ -186,7 +186,7 @@ void main() {
     expect(body['applied'], 0);
     expect(body['fatal'], false);
     expect(body['issues'], [
-      {'pointer': '/density', 'kind': 'invalid', 'message': 'Unsupported value "cozy", options: compact, comfortable'},
+      {'pointer': '/density', 'kind': 'invalid', 'message': 'Unsupported value “cozy”, options: compact, comfortable'},
     ]);
     expect(body['readAt'], isA<String>());
     await source.writeStatus(null);

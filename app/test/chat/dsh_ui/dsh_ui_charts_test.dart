@@ -162,7 +162,7 @@ void main() {
             },
           ],
         }).message,
-        'There is no finite value',
+        'No finite values',
       );
     });
 
@@ -182,7 +182,7 @@ void main() {
       expect(chart.kind, DshUiChartKind.radar);
       expect(chart.max, 10);
       expect(chart.series, hasLength(4));
-      expect(chart.truncation, 'Truncated: showing only the first 4 data groups');
+      expect(chart.truncation, 'Truncated: Showing only the first 4 series');
 
       final two = ok({
         'type': 'chart',
@@ -193,7 +193,7 @@ void main() {
         ],
       });
       expect((two.root as DshUiChart).kind, DshUiChartKind.bar);
-      expect(two.issues.single.message, contains('Draw as bar chart'));
+      expect(two.issues.single.message, contains('drawn as bars'));
     });
 
     test('gauge: defaults, a range read the other way, bands in order', () {
@@ -341,7 +341,7 @@ void main() {
             [null],
           ],
         }).message,
-        'There is no finite value',
+        'No finite values',
       );
       expect(broken({'type': 'chart', 'kind': 'heatmap', 'values': 3}).path, 'view.children[0].values');
     });
@@ -444,7 +444,7 @@ void main() {
       expect(chart.kind, DshUiChartKind.bar);
       expect(chart.stacked, isFalse);
       expect([for (final s in chart.series) (s.line, s.right)], [(false, false), (false, false)]);
-      expect(view.issues.single.message, 'Unknown chart "scatter"; drawing as a bar chart. Available: bar, hbar, line, donut');
+      expect(view.issues.single.message, 'Unknown chart "scatter", drawn as bars; available: bar, hbar, line, donut');
     });
 
     test('live cards have the new kinds too', () {
@@ -472,7 +472,7 @@ void main() {
             [2, 3],
           ],
         }),
-        '[View] Chart: scatter plot, 2 points',
+        '[View] Chart: Scatter chart, 2 points',
       );
       expect(
         summary({
@@ -484,7 +484,7 @@ void main() {
             [1, 9],
           ],
         }),
-        '[View] Chart: heatmap 1×2, max Morning Tue=9',
+        '[View] Chart: Heatmap 1×2, highest morning two=',
       );
     });
   });
@@ -869,7 +869,7 @@ void main() {
       // The second column of the first row: empty.
       await tester.tapAt(Offset(box.right - 20, box.top + 40));
       await tester.pump();
-      expect(find.text('Morning · Two'), findsOneWidget);
+      expect(find.text('morning · two'), findsOneWidget);
       expect(find.text('No data'), findsOneWidget);
     });
 
@@ -962,7 +962,7 @@ void main() {
       (bars(stacked: true), 'Stacked bar chart.'),
       (
         {'type': 'chart', 'kind': 'gauge', 'value': 72, 'unit': '%', 'label': 'CPU', 'target': 80},
-        'CPU: 72%, range 0 to 100, target 80%',
+        'CPU: 72%, range 0 to 100, Target 80%',
       ),
       (
         {
@@ -985,7 +985,7 @@ void main() {
             [1, 5],
           ],
         },
-        '1 row × 2 columns, max b 5, min a 1',
+        '1 row × 2 columns, highest b 5, lowest a 1',
       ),
       (
         {

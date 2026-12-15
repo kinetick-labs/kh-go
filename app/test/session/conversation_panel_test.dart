@@ -105,7 +105,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       final header = find.byType(ChatHeader);
-      expect(find.descendant(of: header, matching: find.textContaining('1 background task')), findsOneWidget);
+      expect(find.descendant(of: header, matching: find.textContaining('1 background job')), findsOneWidget);
     });
 
     testWidgets('typing opens the composer: corners tighten, the model shows, then it folds', (tester) async {
@@ -122,7 +122,7 @@ void main() {
       expect(tester.getSize(find.byType(Composer)).height, greaterThan(resting));
       await tester.tap(row);
       await tester.pumpAndSettle();
-      expect(find.text('Thinking depth'), findsOneWidget);
+      expect(find.text('Thinking effort'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.tapAt(const Offset(195, 60));
       await tester.pumpAndSettle();
@@ -289,7 +289,7 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('composer-model')));
       await tester.pumpAndSettle();
-      expect(find.text('Thinking depth'), findsOneWidget);
+      expect(find.text('Thinking effort'), findsOneWidget);
       final whileTypingLogStart = tester.testTextInput.log.length;
       await tester.tapAt(const Offset(195, 60));
       await tester.pumpAndSettle();
@@ -309,7 +309,7 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('composer-model')));
       await tester.pumpAndSettle();
-      expect(find.text('Thinking depth'), findsOneWidget);
+      expect(find.text('Thinking effort'), findsOneWidget);
       final afterDismissLogStart = tester.testTextInput.log.length;
       await tester.tapAt(const Offset(195, 60));
       await tester.pumpAndSettle();
@@ -514,7 +514,7 @@ void main() {
       'narrowing the single-row space (e.g. context ring appearing) lifts a wrapping draft onto the top row',
       (tester) async {
         usePhoneView(tester);
-        final input = TextEditingController(text: 'This sentence fits exactly on one row when it does not wrap');
+        final input = TextEditingController(text: 'This sentence fits without the ring');
         final focus = FocusNode();
         final showRing = ValueNotifier(false);
         addTearDown(input.dispose);
@@ -741,7 +741,7 @@ void main() {
         expect(find.byKey(const ValueKey('overview-plan')), opens ? findsOneWidget : findsNothing);
         await tester.tap(find.byKey(const ValueKey('overview-model')), warnIfMissed: false);
         await tester.pumpAndSettle();
-        expect(find.text('Manage model'), opens ? findsOneWidget : findsNothing);
+        expect(find.text('Manage models'), opens ? findsOneWidget : findsNothing);
       });
     }
 
@@ -837,7 +837,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(ConversationOverview), findsNothing);
-      expect(find.text('This conversation does not have a plugin panel yet'), findsOneWidget);
+      expect(find.text('No plugin panels for this chat yet'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('pane-find-plugins')));
       expect(opened, [DrawerDestination.plugins]);
     });
@@ -878,7 +878,7 @@ void main() {
         NativePanel(package: 'a', id: 'chat', title: 'Tools', placement: {DshGoPanel.chatPanel}),
       ]);
       expect(find.byKey(const ValueKey('pane-native|a|chat')), findsNothing);
-      expect(find.text('This conversation does not have a plugin panel yet'), findsNothing);
+      expect(find.text('No plugin panels for this chat yet'), findsNothing);
     });
 
     testWidgets('every shortcut ticked on a narrow phone still fits', (tester) async {
@@ -909,7 +909,7 @@ void main() {
         expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
       }
       expect(find.text('Thinking depth'), findsOneWidget);
-      for (final card in ['Progress', 'Background tasks', 'Subagent']) {
+      for (final card in ['Progress', 'Background jobs', 'Subagents']) {
         expect(find.text(card), findsNothing, reason: card);
       }
     });
@@ -922,7 +922,7 @@ void main() {
       expect(harness.controllers['s1']!.commandLines, ['/plan']);
       await tester.tap(find.byKey(const ValueKey('overview-title')));
       await tester.pumpAndSettle();
-      expect(find.text('Rename conversation'), findsOneWidget);
+      expect(find.text('Rename chat'), findsOneWidget);
     });
 
     testWidgets('a figure opens its tab', (tester) async {
@@ -944,7 +944,7 @@ void main() {
       );
       expect(find.text('Progress'), findsOneWidget);
       expect(find.text('Fix duplicate login submissions'), findsOneWidget);
-      expect(find.text('In progress · Round 2 / 8'), findsOneWidget);
+      expect(find.text('In progress · Turn 2 / 8'), findsOneWidget);
       expect(find.text('1/3'), findsOneWidget);
       expect(find.text('Run tests'), findsOneWidget);
       expect(find.text('Write docs'), findsOneWidget);
@@ -984,7 +984,7 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
       await tester.scrollUntilVisible(
-        find.text('1 todo remaining'),
+        find.text('1 more to-do'),
         200,
         scrollable: find.descendant(of: find.byType(ConversationOverview), matching: find.byType(Scrollable)),
       );

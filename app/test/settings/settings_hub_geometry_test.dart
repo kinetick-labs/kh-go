@@ -45,7 +45,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final sections = tester.widgetList<SettingsSection>(find.byType(SettingsSection)).toList();
-    expect([for (final s in sections) s.title], ['AI', 'Capabilities', 'Appearance', 'General', 'Host', 'Help & About']);
+    expect([for (final s in sections) s.title], ['AI', 'Capabilities', 'Appearance', 'General', 'Hosts', 'Help and about']);
 
     final capsule = tester.getRect(find.byType(SearchCapsuleButton));
     for (final section in find.byType(SettingsSection).evaluate()) {

@@ -33,7 +33,7 @@ Future<PreviewTavern> _tavern(WidgetTester tester, {int turns = 2}) async {
   await tester.runAsync(() async {
     final chat = await tavern.createChat('sample-innkeeper');
     for (var i = 0; i < turns; i++) {
-      await tavern.send(chat, '外面怎么了？这么晚还有人赶路吗？第 $i 次问').drain<void>();
+      await tavern.send(chat, '外面怎么了? 这么晚还有人赶路吗? 第 $i 次问').drain<void>();
     }
   });
   return tavern;
@@ -113,7 +113,7 @@ void main() {
     Scaffold.of(tester.element(find.byKey(const ValueKey('tavern-stage')))).closeEndDrawer();
     await tester.pumpAndSettle();
 
-    await tester.longPress(find.textContaining('Basement').last);
+    await tester.longPress(find.textContaining('地下室').last);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-menu-copy')), findsOneWidget);
     await _through(tester, find.byType(SingleChildScrollView).last);

@@ -359,7 +359,7 @@ void main() {
       expect(find.byKey(const ValueKey('send-mode-toolbar')), findsOneWidget);
       // No modal bottom sheet title bar.
       expect(find.text('Send mode'), findsNothing);
-      expect(find.text('Interject'), findsOneWidget);
+      expect(find.text('Steer'), findsOneWidget);
       expect(find.text('Interrupt and send'), findsOneWidget);
       expect(find.text('Queue'), findsOneWidget);
 
@@ -370,7 +370,7 @@ void main() {
       await tester.tap(find.text('Interrupt and send'));
       await pumpFrames(tester, 5);
 
-      expect(harness.controllers['A']!.sent, ['Pause for now']);
+      expect(harness.controllers['A']!.sent, ['Pause for a moment']);
       expect(harness.controllers['A']!.sentModes, [SendMode.interrupt]);
       expect(find.byKey(const ValueKey('send-mode-toolbar')), findsNothing);
       expect(tester.takeException(), isNull);
@@ -440,7 +440,7 @@ void main() {
 
       await tester.tap(find.text('Queue'));
       await pumpFrames(tester, 4);
-      expect(harness.controllers['A']!.sent, ['Pause for now']);
+      expect(harness.controllers['A']!.sent, ['Pause for a moment']);
       expect(harness.controllers['A']!.sentModes, [SendMode.queue]);
       expect(tester.takeException(), isNull);
     });
@@ -453,14 +453,14 @@ void main() {
         await tester.longPress(find.byIcon(AppIcons.send));
         await pumpFrames(tester, 4);
 
-        final steerSemantics = find.semantics.byLabel('Interject');
+        final steerSemantics = find.semantics.byLabel('Steer');
         expect(steerSemantics, findsOneWidget);
         final steerNode = tester.getSemantics(find.byKey(const ValueKey('send-mode-steer')));
         expect(steerNode.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
         tester.semantics.tap(steerSemantics);
         await pumpFrames(tester, 4);
 
-        expect(harness.controllers['A']!.sent, ['Pause for now']);
+        expect(harness.controllers['A']!.sent, ['Pause for a moment']);
         expect(harness.controllers['A']!.sentModes, [SendMode.steer]);
       } finally {
         semantics.dispose();

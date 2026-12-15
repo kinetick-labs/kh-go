@@ -56,7 +56,7 @@ void main() {
     ]);
     await tester.tap(find.text('Permissions'));
     await settle(tester);
-    await tester.tap(find.text('Restore defaults'));
+    await tester.tap(find.text('Reset to default'));
     await flush(tester);
     expect(host.mutates().last['ops'], [
       {

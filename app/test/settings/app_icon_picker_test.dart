@@ -89,7 +89,7 @@ void main() {
       await _pump(tester, _FakeLauncher(current: AppIcon.night));
       final xs = [for (final icon in AppIcon.values) tester.getCenter(find.text(icon.label)).dx];
       expect(xs, orderedEquals([...xs]..sort()));
-      expect(AppIcon.values.map((i) => i.label), ['Mist Blue', 'Nightfall', 'Frost White', 'ink']);
+      expect(AppIcon.values.map((i) => i.label), ['Mist blue', 'Nightfall', 'Frost white', 'Ink']);
       expect(_chosen(tester), AppIcon.night);
       handle.dispose();
     });
@@ -98,11 +98,11 @@ void main() {
       final handle = tester.ensureSemantics();
       final launcher = _FakeLauncher();
       await _pump(tester, launcher);
-      await tester.tap(find.text('Frost White'));
+      await tester.tap(find.text('Frost white'));
       await tester.pumpAndSettle();
       expect(launcher.sets, [AppIcon.frost]);
       expect(_chosen(tester), AppIcon.frost);
-      expect(find.text('Desktop icon selected; update after returning to desktop'), findsOneWidget);
+      expect(find.text('Icon selected. Return to your home screen to see the change.'), findsOneWidget);
       handle.dispose();
     });
 
@@ -110,11 +110,11 @@ void main() {
       final handle = tester.ensureSemantics();
       final launcher = _FakeLauncher()..fail = true;
       await _pump(tester, launcher);
-      await tester.tap(find.text('ink'));
+      await tester.tap(find.text('Ink'));
       await tester.pumpAndSettle();
       expect(launcher.sets, [AppIcon.ink]);
       expect(_chosen(tester), AppIcon.mist);
-      expect(find.text('Could not switch, try again later'), findsOneWidget);
+      expect(find.text('Couldn’t change the icon. Try again later.'), findsOneWidget);
       handle.dispose();
     });
 
@@ -122,18 +122,18 @@ void main() {
       final handle = tester.ensureSemantics();
       final launcher = _FakeLauncher()..fail = true;
       await _pump(tester, launcher, os: 'ohos');
-      await tester.tap(find.text('ink'));
+      await tester.tap(find.text('Ink'));
       await tester.pumpAndSettle();
       expect(_chosen(tester), AppIcon.mist);
-      expect(find.text('Could not change it. The launcher icon cannot be changed when using a custom theme or app clone'), findsOneWidget);
-      expect(find.text('Could not switch, try again later'), findsNothing);
+      expect(find.text('Couldn’t change it. The launcher icon can’t change under a custom theme or in an app twin.'), findsOneWidget);
+      expect(find.text('Couldn’t change the icon. Try again later.'), findsNothing);
       handle.dispose();
     });
 
     testWidgets('the current icon does nothing', (tester) async {
       final launcher = _FakeLauncher();
       await _pump(tester, launcher);
-      await tester.tap(find.text('Mist Blue'));
+      await tester.tap(find.text('Mist blue'));
       await tester.pumpAndSettle();
       expect(launcher.sets, isEmpty);
       expect(find.byType(SnackBar), findsNothing);
@@ -147,7 +147,7 @@ void main() {
       await tester.pump();
       // Shown at once, before the launcher answers.
       expect(_chosen(tester), AppIcon.night);
-      await tester.tap(find.text('ink'));
+      await tester.tap(find.text('Ink'));
       await tester.pump();
       expect(_chosen(tester), AppIcon.ink);
       expect(launcher.sets, [AppIcon.night]);

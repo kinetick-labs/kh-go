@@ -70,11 +70,11 @@ void main() {
     });
 
     test('labels and failure lines', () {
-      expect(samplePlugins.map((p) => cordisStatusLabel(p.status)), ['Running', 'Pending confirmation', 'Run failed', 'Not running']);
-      expect(cordisFailureText(samplePlugins[2].failure!), 'Background part failed to start');
-      expect(cordisMakeup(samplePlugins[0].shown!), 'Background & UI');
-      expect(cordisMakeup(samplePlugins[2].shown!), 'Background only');
-      expect(cordisMakeup(samplePlugins[3].shown!), 'UI only');
+      expect(samplePlugins.map((p) => cordisStatusLabel(p.status)), ['Running', 'Pending', 'Run failed', 'Not running']);
+      expect(cordisFailureText(samplePlugins[2].failure!), 'Couldn’t start the background component');
+      expect(cordisMakeup(samplePlugins[0].shown!), 'Backend and interface');
+      expect(cordisMakeup(samplePlugins[2].shown!), 'Backend only');
+      expect(cordisMakeup(samplePlugins[3].shown!), 'Interface only');
     });
 
     test('the inventory is read again on cordis/* announcements', () async {
@@ -119,7 +119,7 @@ void main() {
       for (final text in ['Desktop clock', 'Show time and date in the sidebar', 'Build notifications', 'Translation assistant', 'Weather card']) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
-      for (final label in ['Running', 'Pending confirmation', 'Run failed', 'Not running']) {
+      for (final label in ['Running', 'Pending', 'Run failed', 'Not running']) {
         expect(find.text(label), findsOneWidget, reason: label);
       }
       // Waiting for an answer comes first in its group.
@@ -137,7 +137,7 @@ void main() {
       await _pump(tester, cordisOverrides(plugins: const []));
       expect(find.text('No dynamic plugins yet'), findsOneWidget);
       await _pump(tester, cordisOverrides(reach: CordisReach.unsupported));
-      expect(find.text('This connection cannot see Cordis'), findsOneWidget);
+      expect(find.text('Cordis isn’t available here'), findsOneWidget);
     });
   });
 
@@ -154,10 +154,10 @@ void main() {
       expect(inSheet('Show time and date in the sidebar'), findsOneWidget);
       expect(inSheet('Running'), findsOneWidget);
       expect(inSheet('Make a desktop clock plugin'), findsOneWidget);
-      expect(inSheet('2'), findsOneWidget);
-      expect(inSheet('Background & UI'), findsOneWidget);
+      expect(inSheet('2 versions'), findsOneWidget);
+      expect(inSheet('Backend and interface'), findsOneWidget);
 
-      await tester.tap(inSheet('Open in web version'));
+      await tester.tap(inSheet('Open in KH Go Web'));
       await tester.pump();
       expect(opened, [const DshWebTarget(sessionId: 's1', panel: DshWebPanel.cordis)]);
     });
@@ -174,13 +174,13 @@ void main() {
     testWidgets('a failure reads in words; the Host message is behind Details', (tester) async {
       await _pump(tester, cordisOverrides());
       await _openSheet(tester, 'Translation assistant');
-      expect(find.text('Background part failed to start'), findsOneWidget);
+      expect(find.text('Couldn’t start the background component'), findsOneWidget);
       final message = find.textContaining('TypeError');
       expect(message, findsNothing);
       await tester.tap(find.text('Details'));
       await tester.pump(const Duration(milliseconds: 600));
       expect(message, findsOneWidget);
-      expect(find.text('Collapse'), findsOneWidget);
+      expect(find.text('Show less'), findsOneWidget);
     });
 
     testWidgets('Stop calls stopFromPanel with the owner and the plugin', (tester) async {
@@ -209,8 +209,8 @@ void main() {
       await _openSheet(tester, 'Desktop clock');
       await tester.tap(find.widgetWithText(OutlinedButton, 'Remove'));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Remove "Desktop clock"?'), findsOneWidget);
-      expect(find.text('Will stop it and delete all 2 versions.'), findsOneWidget);
+      expect(find.text('Remove “Desktop clock”?'), findsOneWidget);
+      expect(find.text('This will stop it and delete all 2 versions.'), findsOneWidget);
       host.rows = [...sampleCordisRows.skip(1)];
       await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
       await tester.pump();
@@ -232,7 +232,7 @@ void main() {
       await tester.tap(find.widgetWithText(OutlinedButton, 'Stop'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Failed to stop: this conversation no longer exists'), findsOneWidget);
+      expect(find.text('Couldn’t stop: This chat is gone'), findsOneWidget);
     });
   });
 

@@ -1,5 +1,4 @@
 import 'package:dsh_app/companion/companion_light.dart';
-import 'package:dsh_app/companion/companion_reply.dart';
 import 'package:dsh_app/l10n/gen/app_localizations.dart';
 import 'package:dsh_app/state/app_notes.dart';
 import 'package:dsh_app/state/artifacts.dart';
@@ -13,11 +12,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final aside = companionAside(now: DateTime(2026, 11, 8, 13, 20), notes: const ['The other person just patted your head'])!;
+  final aside = '〔11月8日 周日 13:20，The other person just patted your head〕';
 
   test('a light conversation: her words without marks, theirs without the aside', () {
     final log = companionLogFromLight([
-      CompanionLine.user('$aside\n摸摸'),
+      CompanionLine.user('$aside\nPat pat'),
       const CompanionLine.her('[emotion:shy][action:lower head]D-don’t pat me...'),
       const CompanionLine.her('[emotion:happy]'),
       CompanionLine.user(aside),
@@ -27,7 +26,7 @@ void main() {
 
   test('a full-mode session: what she did on the host sits between the lines', () {
     final log = companionLogFromChat([
-      UserChatItem(seq: 1, time: DateTime(2026, 11, 8), text: '$aside\n看看今天的日程', images: const [], files: const []),
+      UserChatItem(seq: 1, time: DateTime(2026, 11, 8), text: '$aside\nCheck today’s schedule', images: const [], files: const []),
       const AssistantChatItem(id: 'a1', text: '[action:nod]Let me take a look.', reasoning: ''),
       const ToolChatItem(
         callId: 'c1',
@@ -54,7 +53,7 @@ void main() {
       UserChatItem(
         seq: 1,
         time: DateTime(2026, 11, 14),
-        text: '${appNote('（从现在起请扮演下面的角色，直接开始，不要复述这段设定。）\n你是小鲸。')}\n你好呀',
+        text: '${appNote('（从现在起请扮演下面的角色，直接开始，不要复述这段设定。）\n你是小鲸。')}\nHello there',
         images: const [],
         files: const [],
       ),
@@ -361,7 +360,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Chat history'), findsOneWidget);
+    expect(find.text('Log'), findsOneWidget);
     expect(find.text('You'), findsOneWidget);
     expect(find.text('Little Whale'), findsOneWidget);
     expect(find.text('I am here.'), findsOneWidget);
@@ -453,9 +452,9 @@ void main() {
     expect(loads, 1);
     await tester.pump();
     expect(loads, 1);
-    expect(find.text('Load earlier records'), findsOneWidget);
+    expect(find.text('Load earlier messages'), findsOneWidget);
     // A page with nothing the log shows still counts as progress.
-    await tester.tap(find.text('Load earlier records'));
+    await tester.tap(find.text('Load earlier messages'));
     rebuild(() => history = 5);
     await tester.pump();
     await tester.pump();
@@ -498,7 +497,7 @@ void main() {
       await tester.pump();
     }
     expect(loads, 3);
-    expect(find.text('Load earlier records'), findsNothing);
+    expect(find.text('Load earlier messages'), findsNothing);
   });
 
   test('files go after the turn that left them; what she said about the screen is marked', () {
@@ -681,13 +680,13 @@ void main() {
       await tester.pump();
     }
     final before = loads;
-    await tester.tap(find.text('She said while looking at the screen'));
+    await tester.tap(find.text('About your screen'));
     for (var i = 0; i < 6; i++) {
       await tester.pump();
     }
     expect(loads, before);
-    expect(find.text('No related records found.'), findsOneWidget);
-    await tester.tap(find.text('Load earlier records'));
+    expect(find.text('Nothing matches.'), findsOneWidget);
+    await tester.tap(find.text('Load earlier messages'));
     for (var i = 0; i < 6; i++) {
       await tester.pump();
     }
@@ -733,7 +732,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      return tester.getTopLeft(find.bySemanticsLabel('Expand chat history')).dy;
+      return tester.getTopLeft(find.bySemanticsLabel('Expand the log')).dy;
     }
 
     expect(await gripAt(100), moreOrLessEquals(650 * companionLogHalfTop));
@@ -763,7 +762,7 @@ void main() {
     expect(find.text('Checked the weather'), findsOneWidget);
     expect(find.text('Checked the crowd'), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel('Expand chat history'));
+    await tester.tap(find.bySemanticsLabel('Expand the log'));
     expect(expanded, 1);
   });
 
@@ -817,7 +816,7 @@ void main() {
     await tester.dragFrom(tester.getCenter(name), const Offset(0, 90));
     await tester.pumpAndSettle();
     expect(shrunk, 1);
-    await tester.tap(find.bySemanticsLabel('View records in half screen'));
+    await tester.tap(find.bySemanticsLabel('Half-screen log'));
     expect(shrunk, 2);
     await tester.tap(find.bySemanticsLabel('Back'));
     expect(left, 1);
@@ -828,7 +827,7 @@ void main() {
     await tester.pumpWidget(log(phone: true));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Back'), findsNothing);
-    await tester.tap(find.bySemanticsLabel('Return to cabin').last);
+    await tester.tap(find.bySemanticsLabel('Back to the room').last);
     expect(closed, 2);
   });
 
@@ -870,7 +869,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final (center, radius) = portrait!;
-    const hint = 'Drag to move her, pinch to zoom';
+    const hint = 'Drag to move her, pinch to resize';
     expect(find.text(hint), findsNothing);
 
     // Held, then moved without letting go: she follows at once.
@@ -893,7 +892,7 @@ void main() {
     expect(frame.dy, moreOrLessEquals(0.25, epsilon: 0.01));
     expect(frame.dx, moreOrLessEquals(0.5, epsilon: 0.01));
     // While she's moved, her ball doesn't offer to leave.
-    expect(find.bySemanticsLabel('Return to cabin'), findsNothing);
+    expect(find.bySemanticsLabel('Back to the room'), findsNothing);
     // Two fingers spread: she grows.
     final a = await tester.startGesture(center - const Offset(20, 0), pointer: 7);
     final b = await tester.startGesture(center + const Offset(20, 0), pointer: 8);
@@ -921,7 +920,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(hint), findsNothing);
     expect(find.text('All'), findsOneWidget);
-    expect(find.bySemanticsLabel('Return to cabin'), findsOneWidget);
+    expect(find.bySemanticsLabel('Back to the room'), findsOneWidget);
     await tester.dragFrom(tester.getCenter(find.text('Little Whale').first), const Offset(0, 90));
     await tester.pumpAndSettle();
     expect(shrunk, 1);
@@ -968,7 +967,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final (center, radius) = portrait!;
-    const hint = 'Drag to move her, pinch to zoom';
+    const hint = 'Drag to move her, pinch to resize';
 
     // Held still: moving her starts, nothing is kept.
     final still = await tester.startGesture(center);
@@ -1042,7 +1041,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 550));
     await hold.moveBy(Offset(radius / 2, 0));
     await tester.pump();
-    await tester.tap(find.bySemanticsLabel('Search chat history'));
+    await tester.tap(find.bySemanticsLabel('Search messages'));
     await tester.pumpAndSettle();
     expect(find.text(hint), findsNothing);
     expect(find.byType(TextField), findsOneWidget);
@@ -1054,13 +1053,13 @@ void main() {
 
     // Half with the finger still moving her: kept as it was then, and that
     // finger, or another the system takes later, moves her no more.
-    await tester.tap(find.bySemanticsLabel('Search chat history').first);
+    await tester.tap(find.bySemanticsLabel('Search messages').first);
     await tester.pumpAndSettle();
     final last = await tester.startGesture(center);
     await tester.pump(const Duration(milliseconds: 550));
     await last.moveBy(Offset(0, radius / 2));
     await tester.pump();
-    await tester.tap(find.bySemanticsLabel('View records in half screen'));
+    await tester.tap(find.bySemanticsLabel('Half-screen log'));
     await tester.pumpAndSettle();
     expect(moves.last, (const CompanionOrbFrame(dx: 0.5, dy: 0.5), true));
     final count2 = moves.length;
@@ -1117,7 +1116,7 @@ void main() {
     ];
     await tester.pumpWidget(room(entries, layout: CompanionLogLayout.full));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('She said while looking at the screen'));
+    await tester.tap(find.text('About your screen'));
     await tester.pumpAndSettle();
     expect(find.text('I am here.'), findsNothing);
 
@@ -1143,14 +1142,14 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('I am here.'), findsOneWidget);
-    await tester.tap(find.text('She said while looking at the screen'));
+    await tester.tap(find.text('About your screen'));
     await tester.pumpAndSettle();
     expect(find.text('I am here.'), findsNothing);
     expect(find.text('This hot pot place looks really spicy'), findsOneWidget);
-    expect(find.textContaining('Screen watch'), findsWidgets);
+    expect(find.textContaining('On screen'), findsWidgets);
 
     await tester.tap(find.text('All'));
-    await tester.tap(find.bySemanticsLabel('Search chat history'));
+    await tester.tap(find.bySemanticsLabel('Search messages'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Here');
     await tester.pumpAndSettle();
@@ -1159,7 +1158,7 @@ void main() {
     expect(find.text('This hot pot place looks really spicy'), findsNothing);
     await tester.enterText(find.byType(TextField), 'Words never said');
     await tester.pumpAndSettle();
-    expect(find.text('No related records found.'), findsOneWidget);
+    expect(find.text('Nothing matches.'), findsOneWidget);
   });
 
   testWidgets('half and full log avoid full-list ShaderMask saveLayer while page veil keeps it', (tester) async {

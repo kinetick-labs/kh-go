@@ -167,7 +167,7 @@ void main() {
         isFalse,
       );
       expect(c.read(forumAuthProvider).signedIn, isFalse);
-      expect(c.read(forumAuthProvider).error, 'Sign-in did not complete; please try again');
+      expect(c.read(forumAuthProvider).error, 'Sign-in didn’t finish. Try again.');
       expect(await notifier.handleRedirect(Uri.parse('dshgo://forum/auth')), isFalse);
     });
 
@@ -186,7 +186,7 @@ void main() {
       final d = container();
       await settled(d);
       expect(d.read(forumAuthProvider).signedIn, isFalse);
-      expect(d.read(forumAuthProvider).error, 'Sign-in expired; please sign in again');
+      expect(d.read(forumAuthProvider).error, 'Sign-in expired. Sign in again.');
     });
 
     for (final (os, made) in [('android', 1), ('ohos', 2)]) {
@@ -326,7 +326,7 @@ void main() {
 
     test('errors: Discourse messages kept, statuses mapped', () async {
       var status = 422;
-      var body = '{’errors’:[’Title is too short (at least 6 characters)’],’error_type’:’invalid_parameters’}';
+      var body = '{"errors":["Title is too short (at least 6 characters)"],"error_type":"invalid_parameters"}';
       final client = DiscourseClient(
         baseUrl: Uri.parse('https://forum.test'),
         client: MockClient((_) async => http.Response.bytes(utf8.encode(body), status)),
@@ -344,18 +344,18 @@ void main() {
       status = 429;
       body = '{"errors":["You’ve performed this action too many times."],"error_type":"rate_limit"}';
       expect((await fail()).kind, ForumErrorKind.rateLimited);
-      expect((await fail()).message, 'Too many requests; try again later');
+      expect((await fail()).message, 'Too many actions. Try again later.');
       status = 403;
-      body = '{’errors’:[’You need to sign in to perform this action.’],’error_type’:’not_logged_in’}';
+      body = '{"errors":["You need to sign in to perform this action."],"error_type":"not_logged_in"}';
       expect((await fail()).kind, ForumErrorKind.forbidden);
       status = 502;
       body = '<html>bad gateway</html>';
-      expect((await fail()).message, 'The forum is temporarily unavailable');
+      expect((await fail()).message, 'The forum is having trouble');
       final offline = DiscourseClient(
         baseUrl: Uri.parse('https://forum.test'),
         client: MockClient((_) async => throw http.ClientException('no route')),
       );
-      expect(() => offline.site(), throwsA(isA<ForumException>().having((e) => e.message, 'message', 'Could not connect to the forum')));
+      expect(() => offline.site(), throwsA(isA<ForumException>().having((e) => e.message, 'message', 'Can’t reach the forum')));
     });
   });
 }

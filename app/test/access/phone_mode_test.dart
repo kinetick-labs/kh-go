@@ -71,12 +71,12 @@ void main() {
     testWidgets('after the disclosure: two ways, neither chosen, the key waits for one', (tester) async {
       await pump(tester);
       await _tapText(tester, 'Phone control');
-      await _tapText(tester, 'Agree and enable');
+      await _tapText(tester, 'Agree');
       expect(find.byType(PhoneModeSheet), findsOneWidget);
-      expect(find.text('Choose confirmation method'), findsOneWidget);
-      expect(find.text('You can change this anytime in Settings'), findsOneWidget);
-      expect(find.text('Ask me before key steps'), findsOneWidget);
-      expect(find.text('Ask before entering a new app, sending, deleting, or paying'), findsOneWidget);
+      expect(find.text('How KH Go confirms'), findsOneWidget);
+      expect(find.text('You can change this in Settings anytime'), findsOneWidget);
+      expect(find.text('Ask me at key steps'), findsOneWidget);
+      expect(find.text('Before a new app, sending, deleting or paying'), findsOneWidget);
       expect(find.text('Fully automatic'), findsOneWidget);
       for (final mode in ['ask', 'always']) {
         expect(
@@ -85,26 +85,26 @@ void main() {
         );
       }
       expect(tester.widget<FilledButton>(find.byKey(const ValueKey('phone-mode-confirm'))).onPressed, isNull);
-      expect(find.text('You still handle these'), findsNothing);
+      expect(find.text('These stay with you'), findsNothing);
     });
 
     testWidgets('Fully Automatic says what stays with you, and is confirmed by name', (tester) async {
       final c = await pump(tester);
       await _tapText(tester, 'Phone control');
-      await _tapText(tester, 'Agree and enable');
+      await _tapText(tester, 'Agree');
       await _tapText(tester, 'Fully automatic');
-      expect(find.text('You still handle these'), findsOneWidget);
+      expect(find.text('These stay with you'), findsOneWidget);
       expect(
         find.text(
-          'System settings and permission pages, passwords and verification codes, and KH Go itself are still handled by you; banking and payment apps are left alone by default, adjustable in settings.\n'
-          'To let the AI operate system settings, passwords, etc., enable it in Settings › Phone control › Remove restrictions.',
+          'System settings and permission pages, passwords and verification codes, and KH Go itself stay with you. Banking and payment apps are off limits by default; you can change that in Settings.\n'
+          'To let AI handle system settings, passwords and the like, turn it on in Settings › Phone control › Lift limits.',
         ),
         findsOneWidget,
       );
-      expect(find.text('Enable full automation'), findsOneWidget);
+      expect(find.text('Go fully automatic'), findsOneWidget);
       // Nothing is written by choosing alone.
       expect(native.callsOf('setPolicies'), isEmpty);
-      await _tapText(tester, 'Enable full automation');
+      await _tapText(tester, 'Go fully automatic');
       expect(find.byType(PhoneModeSheet), findsNothing);
       expectPicked(tester, true);
       expect(native.callsOf('setPolicies'), isEmpty);
@@ -119,9 +119,9 @@ void main() {
     testWidgets('Ask me first for key steps is written the same way', (tester) async {
       await pump(tester);
       await _tapText(tester, 'Phone control');
-      await _tapText(tester, 'Agree and enable');
-      await _tapText(tester, 'Ask me before key steps');
-      expect(find.text('You still handle these'), findsNothing);
+      await _tapText(tester, 'Agree');
+      await _tapText(tester, 'Ask me at key steps');
+      expect(find.text('These stay with you'), findsNothing);
       await _tapText(tester, 'Continue');
       await tester.tap(find.byKey(const ValueKey('access-primary')));
       await _frames(tester);
@@ -131,7 +131,7 @@ void main() {
     testWidgets('closed without a choice: not picked; picked again, asked again', (tester) async {
       await pump(tester);
       await _tapText(tester, 'Phone control');
-      await _tapText(tester, 'Agree and enable');
+      await _tapText(tester, 'Agree');
       await tester.tapAt(const Offset(195, 60));
       await _frames(tester);
       expect(find.byType(PhoneModeSheet), findsNothing);
@@ -139,16 +139,16 @@ void main() {
 
       // The disclosure was accepted: only the choice comes back.
       await _tapText(tester, 'Phone control');
-      expect(find.text('Before enabling phone control'), findsNothing);
+      expect(find.text('Before turning on Phone control'), findsNothing);
       expect(find.byType(PhoneModeSheet), findsOneWidget);
     });
 
     testWidgets('unpicked after choosing: nothing is written', (tester) async {
       await pump(tester);
       await _tapText(tester, 'Phone control');
-      await _tapText(tester, 'Agree and enable');
+      await _tapText(tester, 'Agree');
       await _tapText(tester, 'Fully automatic');
-      await _tapText(tester, 'Enable full automation');
+      await _tapText(tester, 'Go fully automatic');
       await _tapText(tester, 'Phone control');
       await _tapText(tester, 'Voice input');
       await tester.tap(find.byKey(const ValueKey('access-primary')));

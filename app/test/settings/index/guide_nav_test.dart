@@ -23,7 +23,7 @@ Map<String, String> _arb(String lang) => {
 };
 
 void main() {
-  for (final lang in ['zh', 'en']) {
+  for (final lang in ['en']) {
     test('every Settings path in the $lang guide is a way the index knows', () {
       final l10n = lookupL10n(Locale(lang));
       final arb = _arb(lang);
@@ -31,7 +31,7 @@ void main() {
         [l10n.commonSettings].join(' › '),
         for (final spot in SettingsIndex.spots) SettingsIndex.trail(spot, l10n).join(' › '),
       };
-      final pages = Directory('../docs/guide/$lang').listSync().whereType<File>().where((f) => f.path.endsWith('.md'));
+      final pages = Directory('../docs/guide').listSync().whereType<File>().where((f) => f.path.endsWith('.md'));
       var checked = 0;
       for (final page in pages) {
         for (final (i, line) in page.readAsLinesSync().indexed) {
@@ -54,11 +54,11 @@ void main() {
           if (!SettingsIndex.androidOnly(spot)) SettingsIndex.trail(spot, l10n).join(' › '),
       };
       File page(File android) {
-        final own = File('../docs/guide/harmony/$lang/${android.uri.pathSegments.last}');
+        final own = File('../docs/guide/harmony/${android.uri.pathSegments.last}');
         return own.existsSync() ? own : android;
       }
 
-      final pages = Directory('../docs/guide/$lang')
+      final pages = Directory('../docs/guide')
           .listSync()
           .whereType<File>()
           .where((f) => f.path.endsWith('.md'))

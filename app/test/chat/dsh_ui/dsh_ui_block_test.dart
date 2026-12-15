@@ -37,7 +37,7 @@ final parts = jsonEncode({
   ],
 });
 
-final deploy = jsonEncode({'type': 'confirm', 'confirmLabel': 'Start deployment', 'cancelLabel': 'Wait a bit'});
+final deploy = jsonEncode({'type': 'confirm', 'confirmLabel': 'Start deploy', 'cancelLabel': 'Wait a bit'});
 
 final spending = jsonEncode({
   'type': 'chart',
@@ -162,7 +162,7 @@ void main() {
     await tester.pumpWidget(host(choose, outbox: outbox));
     await tester.tap(find.text('Option B'));
     await tester.pump();
-    expect(outbox.sent, ['[dsh-ui reply] Choose a plan\nChoice: Plan B']);
+    expect(outbox.sent, ['[dsh-ui reply] Choose an option\nSelect: Option B']);
     // Sending: a ring in the tapped row, and no second send.
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     await tester.tap(find.text('Option A'));
@@ -194,14 +194,14 @@ void main() {
   testWidgets('multiple choice sends once, in option order', (tester) async {
     final outbox = Outbox();
     await tester.pumpWidget(host(parts, outbox: outbox));
-    expect(find.text('Multi-select'), findsOneWidget);
+    expect(find.text('Select multiple'), findsOneWidget);
     await tester.tap(find.text('Rust toolchain'));
     await tester.tap(find.text('Node.js 22'));
     await tester.pump();
     expect(outbox.sent, isEmpty);
     await tester.tap(find.text('Send'));
     await pumpFrames(tester, 4);
-    expect(outbox.sent, ['[dsh-ui reply] Which components to install\nSelected: Node.js 22, Rust toolchain']);
+    expect(outbox.sent, ['[dsh-ui reply] Which components to install\nSelect: Node.js 22、Rust toolchain']);
   });
 
   testWidgets('confirm and cancel send their button text', (tester) async {
@@ -209,14 +209,14 @@ void main() {
     await tester.pumpWidget(host(deploy, outbox: outbox));
     await tester.tap(find.text('Wait a bit'));
     await pumpFrames(tester, 4);
-    expect(outbox.sent, ['[dsh-ui reply]\nCancel: wait a bit longer']);
+    expect(outbox.sent, ['[dsh-ui reply]\nCancel: Wait a bit']);
     expect(find.byIcon(AppIcons.selected), findsOneWidget);
 
     final second = Outbox();
     await tester.pumpWidget(host('$deploy ', outbox: second));
-    await tester.tap(find.text('Start deployment'));
+    await tester.tap(find.text('Start deploy'));
     await pumpFrames(tester, 4);
-    expect(second.sent, ['[dsh-ui reply]\nConfirm: start deployment']);
+    expect(second.sent, ['[dsh-ui reply]\nConfirm: Start deploy']);
   });
 
   testWidgets('while the turn runs, nothing can be picked', (tester) async {
@@ -225,12 +225,12 @@ void main() {
     await tester.tap(find.text('Option A'));
     await tester.pump();
     expect(outbox.sent, isEmpty);
-    expect(find.text('Optional after reply'), findsOneWidget);
+    expect(find.text('Choose when the reply is complete'), findsOneWidget);
   });
 
   testWidgets('answered views highlight the choice; others expire', (tester) async {
     final outbox = Outbox();
-    final answered = DshUiState(DshUiInteraction.answered, reply: parseDshUiReply('[dsh-ui reply] Choose a plan\nChoice: Plan B'));
+    final answered = DshUiState(DshUiInteraction.answered, reply: parseDshUiReply('[dsh-ui reply] Choose an option\nSelect: Option B'));
     await tester.pumpWidget(host(choose, outbox: outbox, state: answered));
     expect(find.byIcon(AppIcons.radioOn), findsOneWidget);
     expect(find.text('Expired'), findsNothing);
@@ -238,7 +238,7 @@ void main() {
     expect(outbox.sent, isEmpty);
 
     // A reply to another card does not mark this one.
-    final other = DshUiState(DshUiInteraction.answered, reply: parseDshUiReply('[dsh-ui reply] Another card\nChoice: Plan B'));
+    final other = DshUiState(DshUiInteraction.answered, reply: parseDshUiReply('[dsh-ui reply] Another card\nSelect: Option B'));
     await tester.pumpWidget(host(choose, outbox: outbox, state: other));
     await pumpFrames(tester, 12);
     expect(find.byIcon(AppIcons.radioOn), findsNothing);
@@ -260,18 +260,18 @@ void main() {
   testWidgets('a broken view falls back to code with a resend button', (tester) async {
     final outbox = Outbox();
     await tester.pumpWidget(host('{"type":"chart",', outbox: outbox));
-    expect(find.text('This view format is invalid'), findsOneWidget);
+    expect(find.text('This view has a formatting error'), findsOneWidget);
     expect(find.text('json'), findsOneWidget);
-    await tester.tap(find.text('Resend it'));
+    await tester.tap(find.text('Ask to resend'));
     await pumpFrames(tester, 4);
-    expect(outbox.resent.single, startsWith('The previous dsh-ui view could not be displayed: view: not valid JSON'));
-    expect(find.text('Resend it'), findsNothing, reason: 'asked once');
+    expect(outbox.resent.single, startsWith('The previous dsh-ui view couldn’t be displayed: view: Invalid JSON'));
+    expect(find.text('Ask to resend'), findsNothing, reason: 'asked once');
 
     await tester.pumpWidget(host('{"type":"nope"}', outbox: outbox, state: DshUiState.running));
-    expect(find.text('This view format is invalid'), findsOneWidget);
-    expect(find.text('Resend it'), findsNothing);
+    expect(find.text('This view has a formatting error'), findsOneWidget);
+    expect(find.text('Ask to resend'), findsNothing);
     await tester.pumpWidget(host('{"type":"nope"}', scope: false));
-    expect(find.text('Resend it'), findsNothing);
+    expect(find.text('Ask to resend'), findsNothing);
   });
 
   testWidgets('streaming shows a skeleton; an interrupted block falls back', (tester) async {
@@ -280,13 +280,13 @@ void main() {
     await tester.pumpWidget(host(partial, outbox: Outbox(), streaming: true, closed: false));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.bySemanticsLabel(RegExp('Generating view')), findsOneWidget);
-    expect(find.text('Spending over the last 6 months'), findsOneWidget);
-    expect(find.text('This view format is invalid'), findsNothing);
+    expect(find.text('Last 6 months spending'), findsOneWidget);
+    expect(find.text('This view has a formatting error'), findsNothing);
 
     await tester.pumpWidget(host(partial, outbox: Outbox(), closed: false));
     await pumpFrames(tester, 20);
-    expect(find.text('View did not finish generating'), findsOneWidget);
-    expect(find.text('Resend it'), findsNothing);
+    expect(find.text('View is still generating'), findsOneWidget);
+    expect(find.text('Ask to resend'), findsNothing);
     handle.dispose();
   });
 
@@ -389,7 +389,7 @@ void main() {
   testWidgets('confirm buttons are mirror images', (tester) async {
     await tester.pumpWidget(host(deploy, outbox: Outbox()));
     final cancel = tester.getRect(find.ancestor(of: find.text('Wait a bit'), matching: find.byType(InkWell)));
-    final go = tester.getRect(find.ancestor(of: find.text('Start deployment'), matching: find.byType(InkWell)));
+    final go = tester.getRect(find.ancestor(of: find.text('Start deploy'), matching: find.byType(InkWell)));
     final card = tester.getRect(find.byType(DshUiCard));
     expect(cancel.width, moreOrLessEquals(go.width));
     expect(cancel.height, 44);

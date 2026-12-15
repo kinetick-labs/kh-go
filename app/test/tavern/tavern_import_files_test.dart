@@ -204,7 +204,7 @@ void main() {
 
   test('chat import reads the first nonblank header and validates UTF-8 throughout', () {
     final headers = [
-      '\ufeff\r\n\u3000\r\n{"character_name":"  A-Qing "}',
+      '\ufeff\r\n\u3000\r\n{"character_name":"  A Qing "}',
       '\r\n\t\n{"character_name":"A Qing"}\r',
       '{"character_name":"A Qing"}\n{"mes":"another character_name"}',
     ];
@@ -223,7 +223,7 @@ void main() {
     await _home(tester, tavern, [_file('full-length novel.json', _preset)]);
     await _importFromFile(tester);
     final presets = (await tester.runAsync(() => tavern.watchPresets().first))!;
-    expect(presets.map((p) => p.name), ['Novel']);
+    expect(presets.map((p) => p.name), ['full-length novel']);
     expect(find.byType(TavernImportReportPage), findsOneWidget);
   });
 
@@ -244,7 +244,7 @@ void main() {
     );
     await _importFromFile(tester);
 
-    expect((await tester.runAsync(() => tavern.watchPresets().first))!.map((p) => p.name), ['Novel']);
+    expect((await tester.runAsync(() => tavern.watchPresets().first))!.map((p) => p.name), ['full-length novel']);
     expect((await tester.runAsync(tavern.listGlobalScripts))!.map((s) => s.name), ['Status bar']);
     expect(container.read(tavernQuickRepliesProvider), ['Previously saved reply', 'I looked around.']);
     // The chat naming Lin Wan went to her; the other found no one.

@@ -265,7 +265,7 @@ void main() {
       expect(gemini.model.maxN, 1);
       final params = const GenerateParams(count: 3, aspect: '1:1', quality: '2k').fitTo(catalog);
       expect((params.aspect, params.quality, params.count), (null, null, 1));
-      expect(params.tryMessage('Cat').text, '〔Generate image · 1 image · Gemini 2.5 Flash Image〈google/gemini-2.5-flash-image〉〕\nCat');
+      expect(params.tryMessage('Cat').text, '〔生成图像 · 1 张 · Gemini 2.5 Flash Image〈google/gemini-2.5-flash-image〉〕\nCat');
     });
 
     test('pictures at once: the model\'s, the catalogue\'s and the host\'s limit, the lowest', () {
@@ -301,22 +301,22 @@ void main() {
         const MediaModelRef(namespace: 'dsh-media', service: 'office', id: 'gpt-image-2', label: 'GPT Image 2'),
       );
       expect((params.aspect, params.count, params.quality), ('1:1', 1, null));
-      expect(params.tryMessage('Cat').text, '〔Generate Image · 1:1 · 1 image · GPT Image 2〈office/gpt-image-2〉〕\ncat');
+      expect(params.tryMessage('Cat').text, '〔生成图像 · 1:1 · 1 张 · GPT Image 2〈office/gpt-image-2〉〕\nCat');
       final high = params.copyWith(quality: 'high', aspect: '3:2', count: 2);
-      expect(high.tryMessage('Cat').text, '〔Generate image · 3:2 · 2 images · quality=high · GPT Image 2〈office/gpt-image-2〉〕\nCat');
+      expect(high.tryMessage('Cat').text, '〔生成图像 · 3:2 · 2 张 · 质量=high · GPT Image 2〈office/gpt-image-2〉〕\nCat');
     });
 
     test('a header with a marker comes back as that service\'s model', () {
-      final header = GenerateHeader.parse('〔Generate image · 2:3 · 2 images · quality=medium · GPT Image 2〈home/gpt-image-2〉〕\nCat')!.header;
+      final header = GenerateHeader.parse('〔生成图像 · 2:3 · 2 张 · 质量=medium · GPT Image 2〈home/gpt-image-2〉〕\nCat')!.header;
       final params = GenerateParams.fromHeader(header, twoServices);
       expect(twoServices.resolve(params.model, GenerateKind.image)?.service.id, 'home');
       expect((params.aspect, params.count, params.quality), ('2:3', 2, 'medium'));
       // Round trip: the same header again.
-      expect(params.tryMessage('Cat').text, '〔Generate image · 2:3 · 2 images · quality=medium · GPT Image 2〈home/gpt-image-2〉〕\nCat');
+      expect(params.tryMessage('Cat').text, '〔生成图像 · 2:3 · 2 张 · 质量=medium · GPT Image 2〈home/gpt-image-2〉〕\nCat');
     });
 
     test('a name two services share is not guessed: the mode asks for a model', () {
-      final header = GenerateHeader.parse('[Generate image · 3:2 · GPT Image 2]\ncat')!.header;
+      final header = GenerateHeader.parse('〔生成图像 · 3:2 · GPT Image 2〕\nCat')!.header;
       final params = GenerateParams.fromHeader(header, twoServices);
       expect(twoServices.resolve(params.model, GenerateKind.image), isNull);
       expect(params.model?.label, 'GPT Image 2');
@@ -326,13 +326,13 @@ void main() {
     });
 
     test('a name only one service has is taken', () {
-      final header = GenerateHeader.parse('〔Generated image · GPT Image 2.5 Flare〕\nCat')!.header;
+      final header = GenerateHeader.parse('〔生成图像 · GPT Image 2.5 Flare〕\nCat')!.header;
       final params = GenerateParams.fromHeader(header, twoServices);
       expect(twoServices.resolve(params.model, GenerateKind.image)?.service.id, 'office');
     });
 
     test('a header without a model takes the default', () {
-      final params = GenerateParams.fromHeader(GenerateHeader.parse('〔Generate image · 2 images〕\nCat')!.header, twoServices);
+      final params = GenerateParams.fromHeader(GenerateHeader.parse('〔生成图像 · 2 张〕\nCat')!.header, twoServices);
       expect(params.model?.id, 'gpt-image-2');
       expect(params.count, 2);
     });

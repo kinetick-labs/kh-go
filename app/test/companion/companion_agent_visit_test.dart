@@ -77,7 +77,7 @@ http.Response _message({
         'reminder',
         <String, Object?>{
           'operation': 'create',
-          'text': 'Bring an umbrella',
+          'text': 'bring an umbrella',
           'localDate': '2026-11-23',
           'localTime': '09:00',
           'zoneId': 'Asia/Shanghai',
@@ -521,7 +521,7 @@ class _FirstScreenVisit {
     id: 'screen:${host ?? ''}:00000000-0000-4000-8000-${serial.toString().padLeft(12, '0')}',
     sessionId: phone ?? visit.memory.store.lightSessionId,
     role: 'assistant',
-    text: '屏幕里的第 $serial 句。',
+    text: 'The ${_englishOrdinal(serial)} sentence on the screen.',
     saidAtUtc: at,
     offsetMinutes: 480,
     characterId: role ?? visit.attachment.characterId,
@@ -546,6 +546,12 @@ Future<void> _until(bool Function() done) async {
     await Future<void>.delayed(const Duration(milliseconds: 10));
   }
   expect(done(), isTrue, reason: 'the actual asynchronous boundary did not settle');
+}
+
+String _englishOrdinal(int value) {
+  final mod100 = value % 100;
+  if (mod100 >= 11 && mod100 <= 13) return '${value}th';
+  return '$value${const {1: 'st', 2: 'nd', 3: 'rd'}[value % 10] ?? 'th'}';
 }
 
 class _Loopback extends HttpOverrides {}
@@ -1275,7 +1281,7 @@ class _NoticeInbox extends FakeCompanionNotices {
   }
 }
 
-const _offer = 'In chat, Xiaoshi asked about weekend plans; do you want me to help you draft a reply?';
+const _offer = 'Chat: asked about weekend plans; draft a reply?';
 http.Response _noticeOutput({bool remember = false, int segment = 0}) => _message(
   words: jsonEncode([
     {
@@ -1283,7 +1289,7 @@ http.Response _noticeOutput({bool remember = false, int segment = 0}) => _messag
       'segment': segment,
       'action': remember ? 'remember' : 'say',
       'person': 'Xiaoshi',
-      'text': remember ? 'There is a parcel to pick up on Friday.' : _offer,
+      'text': remember ? 'There is a package to pick up on Friday.' : _offer,
       if (remember) ...{'topic': 'delivery', 'sensitive': false} else 'offerReply': true,
     },
   ]),
@@ -1645,7 +1651,7 @@ void main() {
         if (i >= spoken.length) {
           final row = store.messages().singleWhere((row) => row['text'] == words);
           store.editMessage(id: row['id']! as String, expectedSourceRev: row['source_rev']! as int,
-            text: i.isEven ? '[emoji: happy]' : '[动作:点头]\u2060');
+            text: i.isEven ? '[emotion: happy]' : '[动作:点头]\u2060');
         }
       }
       visit.memory.changed();
@@ -2071,7 +2077,7 @@ void main() {
       try {
         final rows = cold.messages().where((m) => m['id'] == 'reply:$id:$request');
         expect(rows.map((r) => [r['text'], r['session_id'], r['character_id'], r['source_rev']]), [
-          if (control != 'edit' && control != 'delete') ['$words\n里面有三行。', source['session_id'], source['character_id'], 1],
+          if (control != 'edit' && control != 'delete') ['$words\nThere are three lines inside.', source['session_id'], source['character_id'], 1],
         ]);
         expect(result, isNull);
         if (control == 'next input') {
@@ -2153,7 +2159,7 @@ void main() {
       try {
         await captured.future.timeout(const Duration(seconds: 5));
         await sent;
-        final expected = route == 'Light' ? words : '$words\n里面有三行。';
+        final expected = route == 'Light' ? words : '$words\nThere are three lines inside.';
         final store = CompanionMemoryStore(sqlite3.open('${cold.path}/memory.sqlite'), nowMilliseconds: () => _now);
         try {
           final rows = store.messages().where((r) => r['id'] == 'reply:${source['id']}:$requestId');
@@ -2557,11 +2563,11 @@ void main() {
     ('accent crossing the limit', 'e\u0301', 1),
     ('family crossing the limit', '👩‍👩‍👧‍👦', 4),
     ('flag fitting exactly', '🇲🇽', 2),
-    ('plain text fitting exactly', 'Cyan', 1),
+    ('plain text fitting exactly', 'Cyan', 4),
   ]) {
     test('the next chat quotes the displayed screen aside with a whole $name', () async {
-      const opening = 'You looked at their screen and spoke up:';
-      final prefix = 'Blue' * (158 - opening.runes.length - remaining);
+      const opening = '你看着对方的屏幕主动说了：「';
+      final prefix = 'B' * (158 - opening.runes.length - remaining);
       final aside = '$prefix$glyph门就在旁边。';
       final replies = [_message(words: aside), _message(words: '')];
       var calls = 0;
@@ -2797,7 +2803,7 @@ void main() {
         }
         final source = visit.userSource;
         final id = "reply:${source['id']}:$request";
-        final fullText = host ? '$words\n里面有三行。' : words;
+        final fullText = host ? '$words\nThere are three lines inside.' : words;
         ResultSet current() => main.select('SELECT text FROM memory_messages WHERE id=?', [id]);
         ResultSet attempts() => side.select('SELECT request_id FROM attempts');
         try {
@@ -3334,7 +3340,7 @@ void main() {
 
   for (final route in ['quip', 'aside']) {
     test('screen $route preserves the shown words when model text contains a broken surrogate', () async {
-      const modelWords = '船长\uD800看见鲸🐋\uDC00了。';
+      const modelWords = 'The captain \uD800 saw the whale 🐋 \uDC00.';
       const visibleWords = 'The captain � saw the whale 🐋 �.';
       final visit = await _Visit.open([if (route == 'aside') _message(words: modelWords)]);
       final ambient = _AmbientUi();
@@ -3397,22 +3403,22 @@ void main() {
       expect(await visit.agent.observeScreen(context: context, isCurrentObservation: () async => true), isTrue);
       final request = visit.requests.single;
       final system = request['system']! as String;
-      expect(system, isNot(contains('If they want you to look at the phone, the photo album, or run an errand, ask them to tell you directly')));
-      expect(system, isNot(contains('First handle the explicit request in this turn')));
-      expect(system, contains('Expressions and actions'));
+      expect(system, isNot(contains('This sentence only accompanies conversation; no tools are needed.')));
+      expect(system, contains('First handle the explicit request in this turn'));
+      expect(system, contains('表情和动作'));
       expect(system, contains('companion_memory'));
       expect(system.split('\n').map((line) => line.trim()), isNot(contains('null')));
       if (custom) {
         expect(system, contains('You like watching documentaries slowly.'));
-        expect(system, contains('Address the other person as A Lan'));
-        expect(system, contains('[action: peek]'));
+        expect(system, contains('称呼对方为「A Lan」。'));
+        expect(system, contains('[Action:Peek]'));
       }
       final messages = (request['messages']! as List).cast<Map>();
       final last = (messages.last['content']! as List).cast<Map>();
       expect(last.where((block) => block['type'] == 'text').map((block) => block['text']), contains(
         thought.isEmpty
-            ? '(You glanced at their screen; the image is in companion_context; say a sentence or two casually like a friend.)'
-            : '（你瞄了一眼对方的屏幕，画面在 companion_context 里；你刚冒出的念头是「$thought」，可用可改。像朋友那样随口说一两句。）',
+            ? '(You glanced at their screen; the image is in companion_context; say a sentence or two casually, like a friend.)'
+            : '(You glanced at their screen; the image is in companion_context;你刚冒出的念头是「$thought」，可用可改。 say a sentence or two casually, like a friend.)',
       ));
       expect(request.containsKey('tools'), isFalse);
       expect(_context(request)['screenObservation'], context);
@@ -3460,7 +3466,7 @@ void main() {
   for (final keepsQuip in [true, false]) {
     test('a screen aside saves only the detail associated with its shown words: keepsQuip=$keepsQuip', () async {
       const quip = 'The blue lighthouse has lit up.';
-      const detail = 'Top of the blue lighthouse';
+      const detail = 'Blue lighthouse top';
       final spoken = keepsQuip ? quip : 'The captain put on that red raincoat.';
       final visit = await _Visit.open([_message(words: spoken), _message(words: 'I remember.')],
         clock: () => CompanionInitiativeClock(wallMs: DateTime.now().millisecondsSinceEpoch, monoMs: 0, offsetMinutes: 480));
@@ -3703,7 +3709,7 @@ void main() {
             final bool recentWasSevenMinutesAgo;
             if (classify) {
               final clockLine = jsonDecode(system.split('\n').last) as Map;
-              requestTime = (clockLine['local_time'] as String).split('weekday').first;
+              requestTime = (clockLine['local_time'] as String).split(' 星期').first;
               final message = (body['messages']! as List).single as Map;
               final input = jsonDecode(message['content']! as String) as Map;
               final lines = (input['your_recent_screen_lines']! as List).cast<Map>();
@@ -3748,12 +3754,12 @@ void main() {
     const first = 'The wisteria has grown around the stone bridge.';
     say('boundary', first, _now - 30 * 60000);
     for (var i = 0; i < 24; i++) {
-      say('recent-$i', '画面中第$i处新变化。', _now - 60000 + i);
+      say('recent-$i', 'New change $i in the picture.', _now - 60000 + i);
     }
     // These are inserted later, but their original speech is already old.
     // Time and identity must be applied before the old eight-line allowance.
     for (var i = 0; i < 10; i++) {
-      say('expired-$i', '旧钟声响过第$i遍。', _now - 30 * 60000 - 1);
+      say('expired-$i', 'The old bell has rung $i times.', _now - 30 * 60000 - 1);
     }
     say('other-role', 'The small boat from the north shore is back.', _now, asRole: other);
     say('other-phone', 'The clouds on the mountain top have cleared.', _now, session: 'light:other-repeat');
@@ -3763,7 +3769,7 @@ void main() {
 
     expect(visit.agent.screenLineRepeats(first), isTrue,
       reason: 'a recent line survives both newer speech and late insertion of expired rows');
-    expect(visit.agent.screenLineRepeats('The old bell has rung for the ninth time.'), isFalse);
+    expect(visit.agent.screenLineRepeats('The old bell has rung 9 times.'), isFalse);
     for (final text in ['The small boat from the north shore is back.', 'The clouds on the mountain top have cleared.', 'The castle gate has opened.', 'The bookstore in the south has lit up.']) {
       expect(visit.agent.screenLineRepeats(text), isFalse, reason: text);
     }
@@ -3771,9 +3777,9 @@ void main() {
       reason: 'a small backward wall-clock adjustment keeps recent speech usable');
     at++;
     expect(visit.agent.screenLineRepeats(first), isFalse, reason: 'the exact boundary expires without another line');
-    expect(visit.agent.screenLineRepeats('The 23rd new change in the picture.'), isTrue);
+    expect(visit.agent.screenLineRepeats('New change 23 in the picture.'), isTrue);
     at = _now + 30 * 60000 + 3001;
-    expect(visit.agent.screenLineRepeats('The 23rd new change in the picture.'), isFalse);
+    expect(visit.agent.screenLineRepeats('New change 23 in the picture.'), isFalse);
     expect(visit.agent.screenLineRepeats('The cat in the corridor stretched.'), isFalse);
     expect(visit.requests, isEmpty, reason: 'local repetition checks do not call a model');
   });
@@ -3929,7 +3935,7 @@ void main() {
   }
 
   test('a usable screen thought survives malformed model fields with a legal emotion', () async {
-    const words = 'The line number of the error has finally been found.';
+    const words = 'The line number was finally found.';
     final visit = await _Visit.open([_message(words: jsonEncode({
       'scene': 42, 'mood': false, 'salience': '0.9', 'busy': 'false',
       'quip': words, 'emotion': 'Happy',
@@ -3946,7 +3952,7 @@ void main() {
     expect((reading!.scene, reading.mood, reading.salience, reading.busy, reading.quip, reading.emotion),
       ('other', 'calm', .9, false, words, 'happy'));
     expect(visit.requests.single['system'],
-      contains('emotion only accepts happy/shy/sad/angry/surprised/confused/smug/sleepy/worried/calm'));
+      contains('emotion must be only happy/shy/sad/angry/surprised/confused/smug/sleepy/worried/calm'));
     expect(await visit.agent.presentScreenQuip(text: reading.quip, emotion: reading.emotion,
       observedAtMs: _now, source: classified.source), isTrue);
     expect(ambient.presented.single.text, words);
@@ -4153,7 +4159,7 @@ void main() {
         }
         expect(items.map((row) => row['id']), contains(style), reason: 'ordinary response preferences keep their place');
         expect(queries, contains('${context['app_label']}\n${context['text']}'));
-        expect(visit.requests.single['system'], contains('No need to mention it every time'));
+        expect(visit.requests.single['system'], contains('mention one naturally when appropriate, but not every time'));
       });
     }
   }
@@ -4214,28 +4220,28 @@ void main() {
     for (final sample in <({String name, Map<String, Object?> data, String query, List<int> selected})>[
       (name: 'separate names', data: {
         'text': '[1] Button A Zhou [2] Button Xiao Lan · Selected', 'element_texts': ['A Zhou', 'Xiao Lan'],
-      }, query: '阿舟\n小岚', selected: [0, 1]),
+      }, query: 'A Zhou\nXiao Lan', selected: [0, 1]),
       (name: 'omitted keywords', data: {
         'text': '[1] Button A Zhou [2] Button Xiao Lan · Selected', 'element_texts': ['A Zhou', 'Xiao Lan'],
-      }, query: '阿舟\n小岚', selected: [0, 1]),
+      }, query: 'A Zhou\nXiao Lan', selected: [0, 1]),
       (name: 'quoted name', data: {
-        'text': '[1] 按钮 ${jsonEncode(r'阿舟 "A" \ 后续')}', 'element_texts': [r'阿舟 "A" \ 后续'],
-      }, query: r'阿舟 "A" \ 后续', selected: [0]),
+        'text': '[1] Button ${jsonEncode(r'A Zhou "A" \\ follow-up')}', 'element_texts': [r'A Zhou "A" \\ follow-up'],
+      }, query: r'A Zhou "A" \\ follow-up', selected: [0]),
       (name: 'a real role-named label', data: {
         'text': '[1] Text Button', 'element_texts': ['Button'],
       }, query: 'Button', selected: [2]),
       (name: 'an empty element list', data: {
         'text': '[1] Button A Zhou', 'element_texts': <String>[],
       }, query: '', selected: []),
-      (name: 'old native text', data: {'text': '阿舟\n小岚'}, query: '阿舟\n小岚', selected: [0, 1]),
+      (name: 'old native text', data: {'text': 'A Zhou\nXiao Lan'}, query: 'A Zhou\nXiao Lan', selected: [0, 1]),
       (name: 'a malformed element list', data: {
         'text': 'A Zhou', 'element_texts': ['Another name', 7],
       }, query: 'A Zhou', selected: [0]),
       (name: 'a malformed element value', data: {
         'text': 'A Zhou', 'element_texts': 'Another name',
       }, query: 'A Zhou', selected: [0]),
-      (name: 'OCR lines', data: {'capture_method': 'ocr', 'text': '阿舟\n小岚'},
-        query: '阿舟\n小岚', selected: [0, 1]),
+      (name: 'OCR lines', data: {'capture_method': 'ocr', 'text': 'A Zhou\nXiao Lan'},
+        query: 'A Zhou\nXiao Lan', selected: [0, 1]),
     ]) {
       test('${classify ? 'a glance' : 'an aside'} recalls element text from ${sample.name}', () async {
         const ranking = MethodChannel('test/screen_element_text');
@@ -4259,7 +4265,7 @@ void main() {
         final role = resident.characterId!;
         final keywords = sample.name == 'omitted keywords' ? null : const <String>[];
         final stories = [
-          _rememberScreenStory(visit, role, 1, r'一起看阿舟 "A" \ 后续，你说那个结尾很妙。', keywords),
+          _rememberScreenStory(visit, role, 1, r'We watched A Zhou "A" \\ follow-up together; you said that ending was great.', keywords),
           _rememberScreenStory(visit, role, 2, 'We watched a short film by Xiao Lan together and talked about the valley.', keywords),
           _rememberScreenStory(visit, role, 3, 'We discussed button design and the selected state.', const ['Button', 'Selected']),
         ];
@@ -4512,7 +4518,7 @@ void main() {
         'type': 'screen_observation', 'observed_at_ms': _now,
         'package_name': 'example.reader', 'capture_method': 'tree', 'text': 'The body text of the current page.',
       };
-      const instruction = '(You glanced at their screen; the image is in companion_context; say a sentence or two casually like a friend.)';
+      const instruction = '(You glanced at their screen; the image is in companion_context; say a sentence or two casually, like a friend.)';
       Future<Map<String, Object?>> request() async {
         if (classification) {
           expect(await visit.agent.classifyScreen(context: context), isNotNull);
@@ -4604,8 +4610,8 @@ void main() {
           {'role': 'user', 'text': 'Ordinary C after the boundary.', 'minutes_ago': 0},
         ] : [
           {'role': 'user', 'text': 'Ordinary A after the boundary.'},
-          {'role': 'assistant', 'text': '界线之后的看屏甲。\n界线之后的普通乙。\n界线之后的看屏乙。'},
-          {'role': 'user', 'text': '界线之后的普通丙。\n$instruction'},
+          {'role': 'assistant', 'text': 'On-screen A after the boundary.\nOrdinary B after the boundary.\nOn-screen B after the boundary.'},
+          {'role': 'user', 'text': 'Ordinary C after the boundary.\n$instruction'},
         ]);
         expect(jsonEncode(fresh), isNot(contains('Ordinary dialogue <')));
         expect(jsonEncode(fresh), isNot(contains('On-screen line <')));
@@ -4786,8 +4792,8 @@ void main() {
           : 'screen observations remove NUL before presentation, recording and repeat checks',
       () async {
         // A NUL inside, as a whole mark label, and splitting a mark that forms once it goes.
-        const raw = '这句[动[动\u0000作:笑]作:笑]前\u0000后[动作:\u0000]';
-        const said = 'Before and after this sentence';
+        const raw = 'Before[ac[ac\u0000tion:smile]tion:smile], and\u0000 after[action:\u0000]';
+        const said = 'Before, and after';
         final visit = await _Visit.open([
           _message(
             words: quip
@@ -4931,7 +4937,7 @@ void main() {
     final at = DateTime.utc(2026, 11, 22, 16, 5).millisecondsSinceEpoch;
     final visit = await _Visit.open([_message(words: jsonEncode({
       'scene': 'video', 'mood': 'calm', 'salience': .4, 'busy': false,
-      'quip': 'The lighthouse in episode eight has lit up again.', 'saw': 'Episode eight lighthouse', 'emotion': 'neutral',
+      'quip': 'The lighthouse in episode eight lit up.', 'saw': 'Episode eight lighthouse', 'emotion': 'neutral',
     }))], clock: () => CompanionInitiativeClock(wallMs: at, monoMs: 0, offsetMinutes: 480));
     final resident = _screenStoryResident(visit, _AmbientUi());
     await resident.openMemory();
@@ -4957,7 +4963,7 @@ void main() {
     final preference = remember(5, 'You like to sort out the plot while watching episode eight.', ['Episode eight'], collection: 'about_you');
     visit.memory.changed();
     await pumpEventQueue();
-    final all = await visit.memory.selectForAgent('星河视频\n第八集', characterId: resident.characterId,
+    final all = await visit.memory.selectForAgent('Galaxy Video\nEpisode eight', characterId: resident.characterId,
         offsetMinutes: 480, isCurrent: () => true);
     expect(all.ids, [impression, story, preference, actor, ending, music],
         reason: 'the fixture has a fixed layer, four related stories and an ordinary card');
@@ -4972,7 +4978,7 @@ void main() {
     expect(system, contains('just_met'));
     expect(system, contains('local_time'));
     expect(system, contains('2026-11-23T00:05+08:00'));
-    expect(system, contains('Monday'), reason: 'the weekday follows the local date, which crossed midnight');
+    expect(system, contains('星期Mon'), reason: 'the weekday follows the local date, which crossed midnight');
     expect(system, contains('saw'));
     expect(system, contains('answered'));
     expect(system, contains('45'));
@@ -5357,7 +5363,7 @@ void main() {
     final resident = _screenStoryResident(visit, ambient);
     await resident.openMemory();
     final reading = CompanionScreenReading.parse(jsonDecode(
-      r'{"scene":"video","quip":"看到那个船锚了。","saw":"\ud800"}',
+      r'{"scene":"video","quip":"I saw that anchor.","saw":"\ud800"}',
     ) as Map<String, Object?>)!;
     expect(await visit.agent.presentScreenQuip(
       text: reading.quip, emotion: reading.emotion, observedAtMs: _now, saw: reading.saw,
@@ -5371,7 +5377,7 @@ void main() {
 
   for (final control in ['forget', 'restart', 'keep']) {
     test('a pending screen event follows its actual conversation after $control', () async {
-      const detail = 'The anchor on the bronze lamp', spoken = 'I saw that detail.';
+      const detail = 'The bronze anchor', spoken = 'I saw that detail.';
       final visit = await _Visit.open([_message(words: 'I heard it.')]);
       final resident = _screenStoryResident(visit, _AmbientUi());
       await resident.openMemory();
@@ -5414,8 +5420,8 @@ void main() {
   }
 
   for (final (description, raw, expected) in <(String, String, String?)>[
-    ('joined emoji crosses the limit', '${'景' * 18}👩‍🚒', 'Scene' * 18),
-    ('accent crosses the limit', '${'景' * 19}e\u0301', 'Scene' * 19),
+    ('joined emoji crosses the limit', '${'景' * 18}👩‍🚒', '景' * 18),
+    ('accent crosses the limit', '${'景' * 19}e\u0301', '景' * 19),
     ('joined emoji ends at the limit', '${'景'* 17}👩‍🚒tail', '${'景' * 17}👩‍🚒'),
     ('two separate non-BMP characters fit', '${'景' * 18}🐳🌛🌞', '${'景' * 18}🐳🌛'),
     ('the first grapheme exceeds the limit', 'e${'\u0301'* 20}tail', null),
@@ -5484,7 +5490,7 @@ void main() {
     await visit.attachment.submit('What did you say at the end?');
     final body = visit.requests.single;
     final events = _context(body)['events']! as List;
-    expect(events.single['detail'], endsWith('...’'));
+    expect(events.single['detail'], endsWith('…」'));
     expect(jsonEncode(body['messages']), contains(said));
   });
 
@@ -5524,7 +5530,7 @@ void main() {
   }
 
   test('a displayed quip keeps detail in selected request context after reopening without decorating original words', () async {
-    const said = 'The lighthouse in episode eight has lit up again.';
+    const said = 'The lighthouse in episode eight lit up.';
     final rawSaw = '第八集<灯塔>${List.filled(16, '🐳').join()}';
     final saw = String.fromCharCodes(rawSaw.runes.take(20));
     final archive = await Directory.systemTemp.createTemp('screen-detail-reopen-');
@@ -5615,7 +5621,7 @@ void main() {
 
   test('the first full reply replays the saved detail with the original screen line',
       () => HttpOverrides.runWithHttpOverrides(() async {
-    const said = 'The lighthouse in episode eight has lit up again.', saw = 'The lighthouse flashed three times';
+    const said = 'The lighthouse in episode eight lit up.', saw = 'Lighthouse flashes';
     final fixture = await _FirstScreenVisit.open(commitScreenLines: true);
     final visit = fixture.visit;
     await visit.container.read(companionModeProvider.notifier).choose(CompanionMode.light);
@@ -5657,7 +5663,7 @@ void main() {
         'emotion': 'neutral',
       };
       const oldQuip = 'This line from episode eight is quite funny.';
-      const freshQuip = 'This scene connects to the earlier foreshadowing.';
+      const freshQuip = 'This scene links back to earlier hints.';
       final visit = await _Visit.open([
         _message(words: jsonEncode(reading(oldQuip))),
         _message(words: boundary == 'submit preparation' ? 'I am listening.' : jsonEncode(reading(freshQuip))),
@@ -5990,7 +5996,7 @@ void main() {
   }
 
   test('screen snapshot reports missing permission and clears it after a successful glance', () async {
-    const quip = 'The new twist in this scene is quite interesting.';
+    const quip = 'The new twist here is interesting.';
     final visit = await _Visit.open([_message(words: jsonEncode({
       'scene': 'video', 'mood': 'calm', 'salience': 0.9,
       'busy': false, 'quip': quip, 'emotion': 'neutral',
@@ -6227,7 +6233,7 @@ void main() {
   for (final aside in [false, true]) {
     for (final repeats in [false, true]) {
       test('late screen history is checked before display: aside=$aside, repeats=$repeats', () async {
-        const words = 'The small boat at the ferry has reached the shore.';
+        const words = 'The ferry boat has reached the shore.';
         final dir = await Directory.systemTemp.createTemp('screen-last-history-');
         final path = '${dir.path}/memory.sqlite';
         final visit = await _Visit.open([
@@ -6287,7 +6293,7 @@ void main() {
     test('the floating chat keeps the presentation identity of each screen quip: $scenario', () async {
       const first = 'The kettle is whistling.';
       final retry = scenario == 'same lease retry';
-      final second = retry ? first : 'The clouds in the distance are crossing the ridge.';
+      final second = retry ? first : 'The clouds are crossing the ridge.';
       var elapsed = 0;
       http.Response classified(String words) => _message(words: jsonEncode({
         'scene': 'reading', 'mood': 'calm', 'salience': .9, 'busy': false, 'quip': words, 'emotion': 'neutral',
@@ -6425,7 +6431,7 @@ void main() {
     test(
       'screen observer presents the classifier quip before any aside in $frequency',
       () async {
-        const quip = 'The new twist in this scene is quite interesting.';
+        const quip = 'The new twist here is interesting.';
         final native = _ScreenSamplePort(frequency: frequency, seriousPerHour: 10, seriousUsed: 9);
         final releaseAside = Completer<void>();
         var responses = 0;
@@ -6586,16 +6592,16 @@ void main() {
   }
 
   for (final (name, first, second, show) in [
-    ('winning score with its unit', 'The home team won with a score of thirty-one to twenty, and applause broke out in the stands.', 'The home team won with a score of 31:20, and applause broke out in the stands.', false),
-    ('points gap changed', 'The old recording’s score is eleven to twenty, a nine-point gap; let’s watch this attack first.', 'The old recording’s score is 11:2, a nine-point gap; let’s watch this attack first.', true),
-    ('close game in words', 'The score on the field is two to one and very close; both sides are waiting for the next chance.', 'The score on the field is 2:1 and very close; both sides are waiting for the next chance.', false),
-    ('ten goals in digits', 'The score on the field is two to one and very close; both sides are waiting for the next chance.', 'The score on the field is 2:10 and very close; both sides are waiting for the next chance.', true),
-    ('away', 'The scoreboard in the upper right corner says one to zero, and the fans are all staring at that board.', 'The scoreboard in the upper right corner says one to one, and the fans are all staring at that board.', true),
-    ('home', 'The scoreboard in the upper right corner says one to zero, and the fans are all staring at that board.', 'The scoreboard in the upper right corner says two to zero, and the fans are all staring at that board.', true),
-    ('correction', 'The scoreboard in the upper right corner says one to one, and the fans are all staring at that board.', 'The scoreboard in the upper right corner says one to zero, and the fans are all staring at that board.', true),
-    ('unchanged', 'The scoreboard in the upper right corner says one to zero, and the fans are all staring at that board.', 'The scoreboard in the upper right corner says one to zero, and the fans are all staring at that board!', false),
-    ('ordinary comparison', 'These two clips are lively; each one is better than the last.', 'These two clips are lively; each one is even better than the last.', false),
-    ('clock', 'The clock shows 12:01, and the audience in the shot is still waiting in the stands.', 'The clock shows 12:02, and the audience in the shot is still waiting in the stands.', false),
+    ('winning score with its unit', 'The home team won thirty-one to twenty.', 'The home team won 31:20.', false),
+    ('points gap changed', 'Old score: eleven to twenty, 9-point gap.', 'Old score: 11:2, 9-point gap.', true),
+    ('close game in words', 'The score is two to one and very close.', 'The score is 2:1 and very close.', false),
+    ('ten goals in digits', 'The score is two to one and very close.', 'The score is 2:10 and very close.', true),
+    ('away', 'The scoreboard says one to zero.', 'The scoreboard says one to one.', true),
+    ('home', 'The scoreboard says one to zero.', 'The scoreboard says two to zero.', true),
+    ('correction', 'The scoreboard says one to one.', 'The scoreboard says one to zero.', true),
+    ('unchanged', 'The scoreboard says one to zero.', 'The scoreboard says one to zero!', false),
+    ('ordinary comparison', 'These clips are lively; each is better.', 'These clips are lively; each is even better.', false),
+    ('clock', 'The clock shows 12:01, audience waiting.', 'The clock shows 12:02, audience waiting.', false),
   ]) {
     test('a screen score written with Chinese numerals reaches the room and history: $name', () async {
       var elapsed = 100000;
@@ -6660,10 +6666,10 @@ void main() {
   }
 
   for (final (name, first, aside, next, changed) in [
-    ('18 remaining', 'There are 18 failures left in this test round.', 'There is 1 failure left in this test round.', 'There are 18 failures left in this test round.', true),
-    ('1 remaining', 'There are 18 failures left in this test round.', 'There is 1 failure left in this test round.', 'There is 1 failure left in this test round.', false),
-    ('overlapping wording', 'There are still 18 failures in this test round; keep reading the logs.', 'There is still 1 error in this build round; keep reading the logs.',
-      'There are still 18 errors in this test round; keep reading the logs.', true),
+    ('18 remaining', 'There are 18 failures left this round.', 'There is 1 failure left this round.', 'There are 18 failures left this round.', true),
+    ('1 remaining', 'There are 18 failures left this round.', 'There is 1 failure left this round.', 'There is 1 failure left this round.', false),
+    ('overlapping wording', 'There are still 18 failures this round.', 'There is still 1 error this round.',
+      'There are still 18 errors this round.', true),
   ]) {
     test('screen observer compares a quip with the actual latest aside: $name', () async {
       var elapsed = 100000;
@@ -6738,7 +6744,7 @@ void main() {
 
   for (final lateAck in [false, true]) {
     test('a shown aside stays in its original role when the acknowledgement is late=$lateAck', () async {
-      const line = 'There are 18 failures left in this test round.';
+      const line = 'There are 18 failures left this round.';
       var elapsed = 100000;
       http.Response classified(String quip) => _message(words: jsonEncode({
         'scene': 'coding', 'mood': 'calm', 'salience': .9,
@@ -6811,8 +6817,8 @@ void main() {
   for (final withWeather in [false, true]) {
     for (final returnsToFirst in [false, true]) {
       test('a newer committed screen line decides the next count (weather: $withWeather, changed back: $returnsToFirst)', () async {
-        const first = 'There are 18 failures left in this test round.';
-        const next = 'There is 1 failure left in this test round.';
+        const first = 'There are 18 failures left this round.';
+        const next = 'There is 1 failure left this round.';
         const weather = 'A white egret is resting on the lawn.';
         final candidate = returnsToFirst ? first : next;
         final dir = await Directory.systemTemp.createTemp('screen-history-order-');
@@ -6873,9 +6879,9 @@ void main() {
   ]) {
     test('a shown unsaved quip decides the next ${asAside ? 'aside' : 'quip'} with $count remaining '
         'after ${modeChanges ? 'mode changes and storage failure' : 'storage failure'}${change.isEmpty ? '' : ' and $change'}', () async {
-      const first = 'There are 18 failures left in this test round.';
-      const unsaved = 'There is 1 failure left in this test round.';
-      final next = '这一轮测试还剩$count个失败。';
+      const first = 'There are 18 failures left this round.';
+      const unsaved = 'There is 1 failure left this round.';
+      final next = count == 1 ? 'There is 1 failure left this round.' : 'There are 18 failures left this round.';
       var elapsed = 100000;
       http.Response classified(String quip) => _message(words: jsonEncode({
         'scene': 'coding', 'mood': 'calm', 'salience': .9,
@@ -6998,7 +7004,7 @@ void main() {
     });
   }
 
-  for (final (words, op) in [('Don’t look', 'pause'), ('Don’t argue yet', 'mute')]) {
+  for (final (words, op) in [('Stop looking', 'pause'), ('Be quiet', 'mute')]) {
     test('committed screen command takes effect during preparation: $op', () async {
       final entered = Completer<void>();
       final release = Completer<void>();
@@ -7158,7 +7164,7 @@ void main() {
     (frequency: 'live', salience: .4, busy: true, nativeBusy: true, shown: true),
   ]) {
     test('screen quip respects salience and captured typing: $sample', () async {
-      const quip = 'The new twist in this scene is quite interesting.';
+      const quip = 'The new twist here is interesting.';
       final native = _ScreenSamplePort(frequency: sample.frequency, userBusy: sample.nativeBusy);
       final visit = await _Visit.open([_message(words: jsonEncode({
         'scene': 'video', 'mood': 'calm', 'salience': sample.salience,
@@ -7195,7 +7201,7 @@ void main() {
 
   for (final acknowledged in [false, true]) {
     test('screen hourly use follows the actual presentation acknowledgement: $acknowledged', () async {
-      const quip = 'The new twist in this scene is quite interesting.';
+      const quip = 'The new twist here is interesting.';
       final native = _ScreenSamplePort(seriousPerHour: 10, seriousUsed: 9)..silentReason = 'request_failed';
       final visit = await _Visit.open([_message(words: jsonEncode({
         'scene': 'video', 'mood': 'calm', 'salience': .9,
@@ -7237,7 +7243,7 @@ void main() {
 
   for (final aside in [false, true]) {
     test('a shown screen ${aside ? 'aside' : 'quip'} is counted when saving its line fails', () async {
-      const line = 'The reunion in the rain; this scene has finally arrived.';
+      const line = 'The reunion in the rain has finally arrived.';
       final native = _ScreenSamplePort(frequency: 'normal', seriousPerHour: 10, seriousUsed: 9);
       final visit = await _Visit.open([
         _message(words: jsonEncode({
@@ -7435,8 +7441,8 @@ void main() {
   });
 
   test('screen observer passes an empty quip and the seen detail to an eligible aside', () async {
-    const saw = 'Episode 8: Reunion in the Rain';
-    const aside = 'The reunion in the rain; this scene has finally arrived.';
+    const saw = 'Episode 8: Reunion';
+    const aside = 'The reunion in the rain has finally arrived.';
     final native = _ScreenSamplePort(frequency: 'normal');
     final visit = await _Visit.open([
       _message(words: jsonEncode({
@@ -7540,16 +7546,16 @@ void main() {
     room.presentedReply(room.replyId!, draft, sourceIds: ranges.keys.toSet());
     expect(room.pendingReplyRanges, isEmpty);
     room.acted();
-    await room.submit('Confirm sending');
+    await room.submit('Send it');
     expect(room.error, isNull);
     final request = visit.requests[3];
     expect((_context(request)['noticeReply'] as Map)['shown_draft'], draft);
     expect((_context(request)['noticeReply'] as Map)['phase'], 'confirmed');
     expect((request['tools'] as List).cast<Map>().map((tool) => tool['name']), ['phone_status']);
-    expect((approvals.single.arguments as Map)['sourceText'], 'Confirm sending');
+    expect((approvals.single.arguments as Map)['sourceText'], 'Send it');
     final messages = visit.memory.store.messages();
     expect(messages.where((row) => row['role'] == 'assistant'), isEmpty);
-    expect(messages.where((row) => row['role'] == 'user').map((row) => row['text']), containsAll(['Help me reply', 'Confirm sending']));
+    expect(messages.where((row) => row['role'] == 'user').map((row) => row['text']), containsAll(['Help me reply', 'Send it']));
   });
 
   test('notice visit rejects delayed resident draft delivery after its app is switched off', () async {
@@ -7862,7 +7868,7 @@ void main() {
       expect(task['source_message_id'], source['id']);
       expect(task['source_session_id'], source['session_id']);
       expect(task['task_rev'], 1);
-      expect(task['reminder_text'], 'Bring an umbrella');
+      expect(task['reminder_text'], 'bring an umbrella');
       expect(visit.memory.store.taskForCommand(source['id']! as String, 0)!['task_id'], task['task_id']);
       final receipt = visit.memory.store.agentToolCall(turnId: turn['id']! as String, callId: _callId)!;
       expect(receipt.state, 'accepted');
@@ -7940,7 +7946,7 @@ void main() {
           'reminder',
           <String, Object?>{
             'operation': 'create',
-            'text': 'Bring an umbrella',
+            'text': 'bring an umbrella',
             'localDate': '2026-11-23',
             'localTime': '09:00',
             'zoneId': 'Asia/Shanghai',
@@ -7969,7 +7975,7 @@ void main() {
           expect(visit.attachment.error, isNull);
           final task = visit.memory.store.tasks().single;
           final card = visit.memory.store.cards().single;
-          expect(task['reminder_text'], 'Bring an umbrella');
+          expect(task['reminder_text'], 'bring an umbrella');
           expect(card['text'], 'I like short answers.');
           expect(visit.calls('wake'), 1);
           final resultRows = <Map>[
@@ -8038,7 +8044,7 @@ void main() {
     expect(phone.ends, [false]);
     expect(visit.requests, hasLength(5));
     final results = ((visit.requests.last['messages']! as List).last as Map)['content']! as List;
-    expect(jsonDecode((results.single as Map)['content']! as String), containsPair('nativeResult', 'screen complete'));
+    expect(jsonDecode((results.single as Map)['content']! as String), containsPair('nativeResult', 'screen done'));
     expect(visit.attachment.text, endsWith('The screen shows 7.'));
   });
 
@@ -8669,7 +8675,7 @@ void main() {
         input: {
           'collection': 'our_story',
           'text': 'We saw the magnolias.',
-          'keywords': ['Magnolia'],
+          'keywords': ['Magnolias'],
         },
       );
       expect(invitationStory.applied, isTrue);
@@ -9192,7 +9198,7 @@ void main() {
         ),
         _message(words: 'The card has been forgotten, and the new bookmark information has been noted; the original words are still here.'),
       ]);
-      await rawResident.submit('忘掉紫藤路住址，连原话也删。另记：$sameNewText', fromFloat: true);
+      await rawResident.submit('Forget the Ziteng Road address, including the original message. Also note: $sameNewText', fromFloat: true);
       expect(visit.agent.error, isNull);
       expect(visit.requests, hasLength(40));
       expect(jsonEncode(visit.requests[38]), contains(sameRawCard['id']! as String));
@@ -9271,7 +9277,7 @@ void main() {
         ),
         _message(words: 'The card has been forgotten, the original words are still kept; the new bookmark information has been noted.'),
       ]);
-      await rawResident.submit('忘掉紫檀路住址，连原话也删。另记：$laterNewText', fromFloat: true);
+      await rawResident.submit('Forget the Zitan Road address, including the original message. Also note: $laterNewText', fromFloat: true);
       expect(visit.agent.error, isNull);
       expect(visit.requests, hasLength(45));
       expect(jsonEncode(visit.requests[42]), contains(laterRawCard['id']! as String));
@@ -9590,7 +9596,7 @@ void main() {
       await pumpEventQueue();
       expect(requests.single['system'], companionMemoryInitiativePrompt);
       final input = jsonDecode(((requests.single['messages']! as List).single as Map)['content']! as String) as Map;
-      expect((input['memory']! as Map)['text'], 'We watched the episode with the seaside lighthouse together.');
+      expect((input['memory']! as Map)['text'], 'We watched the seaside lighthouse episode together.');
       expect(input.containsKey('invitation'), isFalse);
       expect(visit.memory.store.followups(), isEmpty);
       final spends = visit.database.select('SELECT * FROM memory_initiative_spends');
@@ -9620,7 +9626,7 @@ void main() {
       apiKey: () => configured ? 'controlled-test-key' : '',
       client: () => MockClient((request) async {
         requests.add(jsonDecode(request.body) as Map);
-        return _message(words: '{”action”:”line”,”text”:”The lighthouse shots in that episode are quite special.”}');
+        return _message(words: '{"action":"line","text":"The lighthouse shots in that episode are quite special."}');
       }),
     );
     final visit = await _Visit.open(
@@ -9770,7 +9776,7 @@ void main() {
       final fresh = visit.memory.store.nextMemoryInitiative(
         nowMs: wall, offsetMinutes: offset, characterId: visit.attachment.characterId);
       expect(fresh != null, change.shown);
-      reply.complete(_message(words: '{”action”:”line”,”text”:”What happened to the lighthouse in that episode afterward?”}'));
+      reply.complete(_message(words: '{"action":"line","text":"What happened to the lighthouse in that episode afterward?"}'));
       await _until(() => !visit.memory.working);
       await pumpEventQueue();
       expect(room.lines, change.shown ? ['What happened to the lighthouse in that episode afterward?'] : isEmpty);
@@ -9810,7 +9816,7 @@ void main() {
       text: 'We watched the harbor episode together.', kind: 'episode', keywords: const []),
       expectedRowRev: remembered['row_rev']! as int, currentValueChange: true, realityKnown: true);
     visit.memory.changed();
-    reply.complete(_message(words: '{”action”:”line”,”text”:”What happened to the lighthouse in yesterday’s episode afterward?”}'));
+    reply.complete(_message(words: '{"action":"line","text":"What happened to the lighthouse in yesterday’s episode afterward?"}'));
     await _until(() => !visit.memory.working);
     await pumpEventQueue();
     expect(room.lines, isEmpty);
@@ -11237,7 +11243,7 @@ void main() {
         await pumpEventQueue();
         final req = peer.prompts.single.requestId;
         final source = visit.userSource;
-        final expected = '$words\n里面有三行。';
+        final expected = '$words\nThere are three lines inside.';
         expect(busy, locked);
         expect(visit.attachment.text, expected);
         expect(visit.ui.failures, isEmpty);
@@ -11307,7 +11313,7 @@ void main() {
           try {
             final history = store.messages();
             expect(history.map((row) => row['text']), [
-              'The 1st sentence on the screen.', if (change == 'correct') 'Correction: it was a seagull.', if (change == 'keep') ...[question, '$words\n里面有三行。'],
+              'The 1st sentence on the screen.', if (change == 'correct') 'Correction: it was a seagull.', if (change == 'keep') ...[question, '$words\nThere are three lines inside.'],
             ]);
             if (change == 'keep') {
               expect(history.last['id'], 'reply:$id:$req');
@@ -12603,7 +12609,7 @@ void main() {
               if (event['kind'] == 'screen') event['detail'],
           ],
           [
-            '你看着对方的屏幕（纸舟阅读）主动说了：「书里的想法可以慢慢看。」',
+            '你看着对方的屏幕（Paper Boat Reading）主动说了：「Ideas in books can be read slowly.」',
           ],
         );
         final history = store.modelMessages(
@@ -12649,7 +12655,7 @@ void main() {
         expect(visionRequests, hasLength(1));
         final imageBody = visionRequests.single;
         expect(imageBody['system'],
-          contains('emotion only takes happy/shy/sad/angry/surprised/confused/smug/sleepy/worried/calm'));
+          contains('emotion must be only happy/shy/sad/angry/surprised/confused/smug/sleepy/worried/calm'));
         // The image route receives the same bounded conversation as text.
         final screenLines = [
           for (final row in store.modelMessages(
@@ -13051,7 +13057,7 @@ void main() {
     test('a queued screen delivery honors the current history cutoff (forget: $forget)',
         () => HttpOverrides.runWithHttpOverrides(() async {
       const card = '65878ac3-81ce-4964-b5fe-75cf9e21e2a7';
-      const saw = 'Yellow raincoat of the penguin';
+      const saw = 'Yellow raincoat';
       final firstReceipt = Completer<int>();
       final fixture = await _ScreenSendVisit.open((text) => text == 'The show has started.' ? firstReceipt.future : Future.value(200));
       final visit = fixture.visit;

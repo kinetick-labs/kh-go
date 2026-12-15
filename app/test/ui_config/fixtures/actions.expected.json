@@ -5,32 +5,32 @@
     {
       "pointer": "/composer/quickActions/2/action/url",
       "kind": "invalid",
-      "message": "链接格式不对"
+      "message": "Invalid link format"
     },
     {
       "pointer": "/composer/quickActions/3/action/url",
       "kind": "invalid",
-      "message": "链接格式不对"
+      "message": "Invalid link format"
     },
     {
       "pointer": "/composer/quickActions/4/action/url",
       "kind": "invalid",
-      "message": "只支持 https 链接"
+      "message": "Only HTTPS links are supported"
     },
     {
       "pointer": "/composer/quickActions/7/action/text",
       "kind": "invalid",
-      "message": "应该是字符串"
+      "message": "Expected a string"
     },
     {
       "pointer": "/composer/quickActions/8/action/page",
       "kind": "invalid",
-      "message": "缺少 page"
+      "message": "Missing page"
     },
     {
       "pointer": "/theme/accent",
       "kind": "ignored",
-      "message": "和 accentPreset 二选一，已用 accentPreset"
+      "message": "Choose either this or accentPreset; accentPreset used"
     }
   ]
 }

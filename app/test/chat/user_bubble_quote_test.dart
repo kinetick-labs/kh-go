@@ -17,18 +17,16 @@ void main() {
       testApp(
         Scaffold(
           body: Center(
-            child: UserBubble(text: '> Old quote\n\nMy question', onQuote: quoted.add),
+            child: UserBubble(text: '> Old quote\n\nQuestion', onQuote: quoted.add),
           ),
         ),
       ),
     );
-    await tester.longPress(find.text('My question'));
+    await tester.longPress(find.text('Question'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
+    await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'Quote'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Quote'));
-    await tester.pumpAndSettle();
-    expect(quoted, ['My question']);
+    expect(quoted, ['Question']);
   });
 
   testWidgets('the quote chip masks a credential', (tester) async {

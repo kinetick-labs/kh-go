@@ -46,7 +46,7 @@ Future<Finder> _openQuestion(
   );
   await pumpFrames(tester);
   final card = find.byType(QuestionCard);
-  final other = find.descendant(of: card, matching: find.text('Other answers'));
+  final other = find.descendant(of: card, matching: find.text('Other answer'));
   expect(other.hitTestable(), findsOneWidget);
   await tester.tap(other);
   await pumpFrames(tester);

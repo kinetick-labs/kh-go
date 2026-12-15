@@ -38,7 +38,7 @@ const _say = {
   'id': 0,
   'segment': 0,
   'action': 'say',
-  'text': 'Xiaoshi asked in the chat about your weekend plans. Do you want me to help think about how to reply?',
+  'text': 'Chat has a weekend-plans question. Want help replying?',
   'person': 'Xiaoshi',
   'offerReply': true,
 };
@@ -62,7 +62,7 @@ void main() {
     expect(decision.epoch, 21);
     expect(decision.atMs, 10);
     expect(decision.personId, 'first-sender');
-    expect(decision.eventId, contains('Xiaoshi'));
+    expect(decision.eventId, contains('xiaoshi'));
     expect(_read(_batch(), {..._say, 'person': 'Lao Wang'}), isEmpty);
     expect(_read(_batch(), {..._say, 'segment': 12}), isEmpty);
   });
@@ -150,9 +150,9 @@ void main() {
   });
 
   test('say length counts unicode scalars and rejects control characters', () {
-    expect(_read(_batch(), {..._say, 'text': '聊天${'🐳' * 58}'}), hasLength(1));
-    expect(_read(_batch(), {..._say, 'text': '聊天${'🐳' * 59}'}), isEmpty);
-    expect(_read(_batch(), {..._say, 'text': '聊天\u202e提示'}), isEmpty);
+    expect(_read(_batch(), {..._say, 'text': 'Chat${'🐳' * 56}'}), hasLength(1));
+    expect(_read(_batch(), {..._say, 'text': 'Chat${'🐳' * 57}'}), isEmpty);
+    expect(_read(_batch(), {..._say, 'text': 'Chat\u202e提示'}), isEmpty);
   });
 
   test('one phone Messages request isolates raw text and stores only numeric usage in its notice receipt', () async {

@@ -176,7 +176,7 @@ void main() {
         );
         await tester.tap(find.text('open preset editor'));
         await pumpFrames(tester, 8);
-        await tester.enterText(find.widgetWithText(TextField, 'e.g. code review'), 'Owned Review');
+        await tester.enterText(find.widgetWithText(TextField, 'For example: Code review'), 'Owned Review');
         await pumpFrames(tester, 2);
         final pageContext = tester.element(find.byType(PresetEditorPage));
         final container = ProviderScope.containerOf(pageContext);

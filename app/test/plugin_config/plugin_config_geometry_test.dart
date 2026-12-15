@@ -22,13 +22,13 @@ const _secondary = ValueKey('plugin-config-secondary');
 void main() {
   testWidgets('save bar: two equal mirrored buttons, the status centred over them', (tester) async {
     await pumpConfigPage(tester, const PluginConfigPage(ns: 'speech-to-text-sensevoice'), sampleConfigApi());
-    await tester.tap(find.text('Auto punctuation'));
+    await tester.tap(find.text('Add punctuation'));
     await settle(tester);
 
     final screen = tester.getRect(find.byType(MaterialApp));
     final left = tester.getRect(find.byKey(_secondary));
     final right = tester.getRect(find.byKey(_primary));
-    final field = _card(tester, find.text('Detect language'));
+    final field = _card(tester, find.text('Language'));
     expect(left.size, right.size, reason: 'equal buttons');
     expect(right.height, PluginConfigSaveBar.buttonHeight);
     expect(left.top, right.top);
@@ -48,7 +48,7 @@ void main() {
     await pumpConfigPage(tester, const PluginConfigPage(ns: 'speech-to-text-sensevoice'), sampleConfigApi());
     final screen = tester.getRect(find.byType(MaterialApp));
     final search = tester.getRect(find.byKey(const ValueKey('plugin-config-search')));
-    final fields = _card(tester, find.text('Detect language'));
+    final fields = _card(tester, find.text('Language'));
     final advanced = _card(tester, find.text('Advanced'));
     expect(search.left, fields.left);
     expect(search.right, fields.right);
@@ -58,7 +58,7 @@ void main() {
     expect(fields.left - screen.left, 16);
 
     await pumpConfigPage(tester, const PluginConfigPage(ns: 'weather'), sampleConfigApi());
-    final web = _card(tester, find.text('Settings in web version'));
+    final web = _card(tester, find.text('Set up on the web'));
     final form = _card(tester, find.text('City'));
     expect(web.left, form.left);
     expect(web.right, form.right);
@@ -80,7 +80,7 @@ void main() {
     );
     tester.view.physicalSize = const Size(360 * 2, 780 * 2);
     await settle(tester);
-    await tester.tap(find.text('Auto punctuation'));
+    await tester.tap(find.text('Add punctuation'));
     await settle(tester);
     expect(tester.takeException(), isNull);
     final left = tester.getRect(find.byKey(_secondary));

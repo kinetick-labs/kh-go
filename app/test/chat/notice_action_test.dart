@@ -60,7 +60,7 @@ void main() {
   testWidgets('missing turn history never infers retry from an arbitrary earlier user', (tester) async {
     final harness = await mount(tester, ChatState(loading: false, items: [user(1, 'old input'), notice()]));
     expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
-    expect(find.widgetWithText(TextButton, 'Continue'), findsNothing);
+    expect(find.widgetWithText(TextButton, 'Resume'), findsNothing);
     expect(harness.controllers['s1']!.sent, isEmpty);
   });
   for (final olderPrompt in [false, true]) {
@@ -76,7 +76,7 @@ void main() {
         ),
       );
       expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
-      expect(find.widgetWithText(TextButton, 'Continue'), findsNothing);
+      expect(find.widgetWithText(TextButton, 'Resume'), findsNothing);
       expect(harness.controllers['s1']!.sent, isEmpty);
     });
   }
@@ -92,7 +92,7 @@ void main() {
     final harness = await mount(tester, ChatState(loading: false, items: [notice()], pending: [failed]));
     await tester.enterText(find.byType(TextField), 'newer draft');
     await tester.pump();
-    expect(find.text('Not delivered · kept'), findsOneWidget);
+    expect(find.text('Failed · Input kept'), findsOneWidget);
     expect(find.text('Sending'), findsNothing);
     await tester.tap(find.text('Edit and resend'));
     await pumpFrames(tester, 4);
@@ -129,7 +129,7 @@ void main() {
         ),
       );
       expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
-      expect(find.widgetWithText(TextButton, 'Continue'), findsNothing);
+      expect(find.widgetWithText(TextButton, 'Resume'), findsNothing);
       final container = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
       await tester.tap(find.widgetWithText(TextButton, 'Switch model'));
       await pumpFrames(tester, 4);
@@ -148,7 +148,7 @@ void main() {
         pending: [PendingPrompt(requestId: 'failed', text: 'retained', time: DateTime(2026), failureSeq: 10)],
       ),
     );
-    expect(find.text('The current model does not support this reasoning level; adjust the level or switch models'), findsOneWidget);
+    expect(find.text('This model does not support the selected reasoning effort. Change the effort or model.'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
     expect(harness.controllers['s1']!.models, isEmpty);
     await tester.tap(find.widgetWithText(TextButton, 'Switch model'));
@@ -214,7 +214,7 @@ void main() {
         ),
       );
       expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
-      expect(find.widgetWithText(TextButton, 'Continue'), findsNothing);
+      expect(find.widgetWithText(TextButton, 'Resume'), findsNothing);
     });
   }
   group('the engine refuses the model (KH Go 0.2.1-rc.4 listed catalog)', () {
@@ -250,7 +250,7 @@ void main() {
 
     testWidgets('an unsupported model offers Switch model: a fresh catalog, then the sheet', (tester) async {
       final harness = await refused(tester, 'MODEL_UNSUPPORTED', unsupported);
-      expect(find.text('The current model is unavailable'), findsOneWidget);
+      expect(find.text('This model isn’t available'), findsOneWidget);
       expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
       final reads = harness.catalogReads;
       await tester.tap(find.widgetWithText(TextButton, 'Switch model'));
@@ -313,7 +313,7 @@ void main() {
       await tester.tap(find.widgetWithText(TextButton, 'Check for updates'));
       await pumpFrames(tester, 3);
       expect(update.checks, 1);
-      expect(find.text('Already the latest version'), findsOneWidget);
+      expect(find.text('You’re up to date'), findsOneWidget);
     });
 
     testWidgets('on a remote host the engine is not the app’s: Switch model', (tester) async {
@@ -356,7 +356,7 @@ void main() {
     );
     expect(find.text('Sign in again'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
-    expect(find.widgetWithText(TextButton, 'Continue'), findsNothing);
+    expect(find.widgetWithText(TextButton, 'Resume'), findsNothing);
   });
   for (final pi in [false, true]) {
     testWidgets('missing credential opens ${pi ? 'providers' : 'API key'} settings', (tester) async {
@@ -371,7 +371,7 @@ void main() {
           overrides: harness.overrides,
         ),
       );
-      await tester.tap(find.text('Go to settings'));
+      await tester.tap(find.text('Open settings'));
       await pumpFrames(tester, 5);
       expect(find.byType(pi ? ProvidersPage : ApiKeyPage), findsOneWidget);
     });
@@ -379,7 +379,7 @@ void main() {
   testWidgets('raw failure details are disclosed only on request', (tester) async {
     await tester.pumpWidget(testApp(Scaffold(body: NoticeRow(item: notice()))));
     expect(find.textContaining('raw English error'), findsNothing);
-    await tester.tap(find.text('The model response timed out'));
+    await tester.tap(find.text('Model response timed out'));
     await pumpFrames(tester, 4);
     expect(find.text('TIMEOUT\nraw English error'), findsOneWidget);
   });

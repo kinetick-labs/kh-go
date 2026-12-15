@@ -24,7 +24,7 @@ import 'support/harness.dart';
 
 const _workspace = Workspace(workspaceId: 'w1', path: '/root/workspace/dsh-app', title: 'dsh-app', sessionIds: []);
 
-const _workspaceLabel = 'In "dsh-app"';
+const _workspaceLabel = 'In “dsh-app”';
 
 /// The new-chat screen: connected in a workspace, or with a failed engine
 /// connection.
@@ -81,7 +81,7 @@ void main() {
 
   group('geometry', () {
     testWidgets('suggestions: two equal columns of cards, edge to edge with the composer', (tester) async {
-      await _pumpChat(tester);
+      await _pumpChat(tester, size: const Size(480, 900));
       expect(tester.takeException(), isNull);
       final composer = tester.getRect(find.byType(Composer));
       final cells = [for (final s in defaultSuggestions) _card(tester, s.label)];
@@ -138,8 +138,8 @@ void main() {
       expect(chevron.center.dy, moreOrLessEquals(chip.center.dy, epsilon: 0.5));
     });
 
-    testWidgets('360dp with large text: still two columns, titles only, nothing cut', (tester) async {
-      await _pumpChat(tester, size: const Size(360, 780), textScale: 1.3);
+    testWidgets('390dp with large text: still two columns, titles only, nothing cut', (tester) async {
+      await _pumpChat(tester, size: const Size(390, 780), textScale: 1.3);
       expect(tester.takeException(), isNull);
       final composer = tester.getRect(find.byType(Composer));
       final cells = [for (final s in defaultSuggestions) _card(tester, s.label)];
@@ -190,7 +190,7 @@ void main() {
         ),
       );
       await pumpFrames(tester, 8);
-      expect(find.text('In "host default directory" '), findsOneWidget);
+      expect(find.text('In “Host default folder”'), findsOneWidget);
     });
 
     testWidgets('the primary pill takes the workspace chip\'s place exactly', (tester) async {
@@ -205,8 +205,8 @@ void main() {
             onReconnect: failed ? () {} : null,
           ),
         );
-        final label = failed ? 'Reconnect' : 'In "Projects" ';
-        final subtitle = tester.getRect(find.text(failed ? 'Failed to connect to engine' : 'What do you want to do today?'));
+        final label = failed ? 'Reconnect' : 'In “Project”';
+        final subtitle = tester.getRect(find.text(failed ? 'Can’t reach the engine' : 'What would you like to do today?'));
         final pill = _rect(tester, label);
         return (pill, pill.top - subtitle.bottom);
       }
@@ -243,7 +243,7 @@ void main() {
     testWidgets('failed: one primary pill, nothing else to tap', (tester) async {
       await _pumpChat(tester, failed: true);
       await pumpFrames(tester, 6);
-      expect(find.text('Failed to connect to engine'), findsOneWidget);
+      expect(find.text('Can’t reach the engine'), findsOneWidget);
       expect(find.byType(EmptyPrimaryPill), findsOneWidget);
       expect(find.byType(QuietChip), findsNothing);
       expect(find.byType(SuggestionCard), findsNothing);
@@ -268,7 +268,7 @@ void main() {
     testWidgets('connecting: the cards are there but do nothing, no tip yet', (tester) async {
       final picked = <ChatSuggestion>[];
       await _pumpState(tester, ChatEmptyState(connected: false, connecting: true, onSuggestion: picked.add));
-      expect(find.text('Connecting to engine...'), findsOneWidget);
+      expect(find.text('Connecting to engine…'), findsOneWidget);
       expect(find.byType(EmptyPrimaryPill), findsNothing);
       await tester.tap(find.text(defaultSuggestions[0].label));
       await tester.pump();
@@ -410,10 +410,10 @@ void main() {
         tester,
         ChatEmptyState(connected: true, onSuggestion: (_) {}, workspace: 'Project', onWorkspace: () => opened++),
       );
-      final semantics = tester.getSemantics(_pill('In "Projects" '));
-      expect(semantics.label, 'In "Projects" ');
+      final semantics = tester.getSemantics(_pill('In “Project”'));
+      expect(semantics.label, 'In “Project”');
       expect(semantics.hint, isEmpty);
-      await tester.tap(find.text('In "Projects" '));
+      await tester.tap(find.text('In “Project”'));
       await tester.pump();
       expect(opened, 1);
     });

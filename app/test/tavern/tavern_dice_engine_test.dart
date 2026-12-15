@@ -129,7 +129,7 @@ void main() {
     expect(engine.asked.single.dice, '1d20');
     expect(engine.asked.single.actionId, startsWith('dshgo-'));
     expect(_total(tester), '19');
-    expect(find.text('Put into input box'), findsOneWidget);
+    expect(find.text('Put it in the box'), findsOneWidget);
     expect(await _kept(), isNull);
   });
 
@@ -138,7 +138,7 @@ void main() {
     await _open(tester, DeferredTavern(Future.value(engine)));
     await _tap(tester, 'tavern-dice-roll');
 
-    expect(find.text('The result is not confirmed yet; you can check again'), findsOneWidget);
+    expect(find.text('The result is not confirmed yet; check again'), findsOneWidget);
     expect(_total(tester), isNull);
     expect(_enabled(tester, 'tavern-dice-roll'), isFalse);
     final kept = TavernRollIntent.fromJson(jsonDecode((await _kept())!))!;
@@ -160,7 +160,7 @@ void main() {
       DeferredTavern(Future.value(engine)),
       prefs: {'$tavernRollIntentKey$_chat': jsonEncode(intent.toJson())},
     );
-    expect(find.text('The last roll has not been confirmed yet'), findsOneWidget);
+    expect(find.text("Your last roll isn't confirmed yet"), findsOneWidget);
     expect(_enabled(tester, 'tavern-dice-roll'), isFalse);
 
     await _tap(tester, 'tavern-dice-recheck');
@@ -187,7 +187,7 @@ void main() {
     final engine = _Roller([_refused(TavernToolErrorCode.policyDisabled)]);
     await _open(tester, DeferredTavern(Future.value(engine)));
     await _tap(tester, 'tavern-dice-roll');
-    expect(find.text('Dice roll is off in tavern settings'), findsOneWidget);
+    expect(find.text('Dice are turned off in tavern settings'), findsOneWidget);
     expect(_enabled(tester, 'tavern-dice-roll'), isTrue);
     expect(await _kept(), isNull);
   });
@@ -196,7 +196,7 @@ void main() {
     final engine = _Roller([_refused(TavernToolErrorCode.storageFailure)]);
     await _open(tester, DeferredTavern(Future.value(engine)));
     await _tap(tester, 'tavern-dice-roll');
-    expect(find.text('Failed to confirm: storageFailure'), findsOneWidget);
+    expect(find.text("Didn't go through: storageFailure"), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-dice-recheck')), findsOneWidget);
     expect(await _kept(), isNotNull);
   });
@@ -205,7 +205,7 @@ void main() {
     final engine = _Roller([false]);
     await _open(tester, DeferredTavern(Future.value(engine)));
     await _tap(tester, 'tavern-dice-roll');
-    expect(find.text('Roll failed: dice_invalid'), findsOneWidget);
+    expect(find.text("Didn't roll: dice_invalid"), findsOneWidget);
     expect(_enabled(tester, 'tavern-dice-roll'), isTrue);
     expect(await _kept(), isNull);
   });

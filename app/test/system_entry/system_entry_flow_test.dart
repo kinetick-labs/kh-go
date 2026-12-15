@@ -487,8 +487,8 @@ void main() {
     });
     await _settle(tester, () => _composerText(tester) != 'Written first');
     expect(container.read(currentSessionProvider), isNull);
-    expect(_composerText(tester), 'Written first\n\nA paragraph shared over');
-    expect(find.text('"movie.mp4" is too large and was not added'), findsOneWidget);
+    expect(_composerText(tester), 'Written first\n\nA passage shared to me');
+    expect(find.text('“movie.mp4” is too large and wasn’t added'), findsOneWidget);
     await _unmount(tester);
   });
 
@@ -513,7 +513,7 @@ void main() {
     });
     await share('first');
     await _settle(tester, () => _composerText(tester) == 'first');
-    expect(find.text(' "first.bin"  is too large and was not added'), findsOneWidget);
+    expect(find.text('“first.bin” is too large and wasn’t added'), findsOneWidget);
 
     // Native arrivals can finish while the first warning is still exiting.
     await share('middle');
@@ -521,8 +521,8 @@ void main() {
     await tester.idle();
     await pumpFrames(tester);
     expect(_composerText(tester), 'first\n\nmiddle\n\nlatest');
-    expect(find.text('"latest.bin" is too large and was not added'), findsOneWidget);
-    expect(find.text('"middle.bin" is too large and was not added'), findsNothing);
+    expect(find.text('“latest.bin” is too large and wasn’t added'), findsOneWidget);
+    expect(find.text('“middle.bin” is too large and wasn’t added'), findsNothing);
     expect(harness.controllers.values.every((c) => c.sent.isEmpty), isTrue);
     await _settle(tester, () => tester.widget<SnackBar>(find.byType(SnackBar)).animation!.isCompleted);
     await tester.pump(const Duration(seconds: 2));
@@ -702,7 +702,7 @@ void main() {
     await _settle(tester, () => container.read(currentSessionProvider) == null);
 
     expect(_tray(tester), isEmpty);
-    expect(find.text('Could not read "missing.png" '), findsOneWidget);
+    expect(find.text('Couldn’t read “missing.png”'), findsOneWidget);
     expect(harness.controllers.values.every((c) => c.sent.isEmpty), isTrue);
     await _unmount(tester);
   });

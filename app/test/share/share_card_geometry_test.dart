@@ -170,7 +170,7 @@ void main() {
       );
       expect(find.byKey(const ValueKey('share-qr')), findsNothing);
       expect(find.byType(QrCodeView), findsNothing);
-      expect(find.text('KH Go on phone'), findsOneWidget);
+      expect(find.text('KH Go on your phone'), findsOneWidget);
       expect(find.textContaining('Scan'), findsNothing);
       final card = tester.getRect(find.byType(ShareCard));
       final brand = _rect(tester, 'share-brand');
@@ -191,7 +191,7 @@ void main() {
   testWidgets('meta capsules: 10 either side of the text, one height, 6 apart', (tester) async {
     await pumpShareCard(tester, ShareCard(content: sampleReplyContent()));
     final pills = [for (final text in sampleReplyContent().metaPills) (text, _rect(tester, 'share-pill-$text'))];
-    expect(pills.map((p) => p.$1), ['deepseek-v4-pro', '53 seconds', '8 steps']);
+    expect(pills.map((p) => p.$1), ['deepseek-v4-pro', '53 sec', '8 steps']);
     for (final (text, pill) in pills) {
       final label = tester.getRect(find.text(text));
       expect(pill.height, 24);

@@ -28,7 +28,7 @@ Future<void> _fillCustom(WidgetTester tester, List<QuestionAnswer> answers) asyn
       ),
     ),
   );
-  await tester.tap(find.text('Other answers'));
+  await tester.tap(find.text('Other answer'));
   await pumpFrames(tester);
   await tester.enterText(find.byType(TextField), '  Keep old data ');
   await tester.pump();
@@ -66,7 +66,7 @@ void main() {
     );
     await tester.pumpWidget(page());
     await tester.tap(find.text('PostgreSQL'));
-    await tester.tap(find.text('Other answers'));
+    await tester.tap(find.text('Other answer'));
     await pumpFrames(tester, 4);
     await tester.enterText(find.byType(TextField), 'Additional notes');
     FocusManager.instance.primaryFocus?.unfocus();
@@ -104,7 +104,7 @@ void main() {
     await _fillCustom(tester, answers);
     final submit = find.widgetWithText(FilledButton, 'Submit');
     expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
-    await tester.tap(find.text('Other answers'));
+    await tester.tap(find.text('Other answer'));
     await pumpFrames(tester);
     expect(tester.widget<FilledButton>(submit).onPressed, isNull);
     await tester.tap(find.text('SQLite'));

@@ -207,7 +207,7 @@ void main() {
       usePhoneView(tester);
       await tester.pumpWidget(app(_Backend(), account: const AccountState(phase: AccountPhase.signedOut)));
       await tester.pumpAndSettle();
-      expect(find.text('Log in to your DeepSeek account first'), findsOneWidget);
+      expect(find.text('Sign in to DeepSeek first'), findsOneWidget);
       expect(find.text('stand-in camera'), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -236,7 +236,7 @@ void main() {
       );
       expect(find.textContaining('c3d2 e1f0'), findsOneWidget);
 
-      await tester.tap(find.text('This is the computer; start pairing'));
+      await tester.tap(find.text('Yes, pair this computer'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(backend.claims, ['ds-user-42'], reason: 'only the DeepSeek account id goes along');
@@ -244,12 +244,12 @@ void main() {
         expect(find.text(d), findsWidgets);
       }
       expect(find.bySemanticsLabel(RegExp('Verification code 0 0 1 2 3 4 5 6')), findsOneWidget);
-      expect(find.textContaining('Only one chance'), findsOneWidget);
-      expect(find.textContaining('Waiting for computer confirmation'), findsOneWidget);
+      expect(find.textContaining('One shot only'), findsOneWidget);
+      expect(find.textContaining('Waiting for the computer'), findsOneWidget);
 
       backend.phases.add(RelayPairingPhase.approved);
       await tester.pump();
-      expect(find.text('Computer confirmed; finishing pairing...'), findsOneWidget);
+      expect(find.text('The computer confirmed. Finishing…'), findsOneWidget);
       expect(clipboard, isEmpty, reason: 'the code never reaches the clipboard');
 
       // Leaving gives the code up.

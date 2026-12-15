@@ -278,8 +278,8 @@ void main() {
       await _settle(tester);
 
       expect(find.text('Little Fish Desk Setup'), findsOneWidget);
-      expect(find.text('Workshop item'), findsOneWidget);
-      expect(find.text('A host that can install plugins is required'), findsOneWidget);
+      expect(find.text('Workshop items'), findsOneWidget);
+      expect(find.text('Connect a host that can install plugins'), findsOneWidget);
       expect(find.text('Import 1 item'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('share-import-primary')));
@@ -316,11 +316,11 @@ void main() {
       await tester.tap(find.text('open'));
       await _settle(tester);
 
-      expect(find.text('Share desk setup'), findsOneWidget);
+      expect(find.text('Share setup'), findsOneWidget);
       expect(find.text('Big fat fish'), findsOneWidget);
       expect(find.text('Terracotta Pages'), findsOneWidget);
       expect(find.text('Reading notes'), findsOneWidget);
-      expect(find.text('Selected 3 items · QR code can be generated'), findsOneWidget);
+      expect(find.text('3 items selected · QR code available'), findsOneWidget);
 
       await tester.enterText(find.byKey(const ValueKey('share-workshop-setup-name')), 'Seaside desk setup');
       await tester.tap(find.byKey(const ValueKey('share-workshop-setup-next')));

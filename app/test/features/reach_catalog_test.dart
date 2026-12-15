@@ -33,7 +33,7 @@ void main() {
     expect(forum.native!(null), isA<ForumHomePage>());
     expect(forum.web, isNull);
     final files = item('files');
-    expect(files.title, 'File');
+    expect(files.title, 'Files');
     expect(files.native!('s1'), isA<WorkspaceFilesPage>());
     expect(item('search').action, isNotNull);
     expect(item('search').native, isNull);
@@ -123,7 +123,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Login');
     await tester.pump(SessionSearchController.debounce);
     await tester.pumpAndSettle();
-    final result = find.ancestor(of: find.text('Add remember password to the login page'), matching: find.byType(SearchResultTile));
+    final result = find.ancestor(of: find.text('Add Remember password to login page'), matching: find.byType(SearchResultTile));
     expect(result, findsOneWidget);
     await tester.tap(result);
     await tester.pumpAndSettle();

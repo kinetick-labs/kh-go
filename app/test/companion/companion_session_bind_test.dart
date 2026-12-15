@@ -626,17 +626,17 @@ void main() {
         }
         await tester.pumpAndSettle();
 
-        expect(find.text('Bind an existing session'), findsOneWidget);
+        expect(find.text('Bind existing chat'), findsOneWidget);
         expect(find.text('The session created today'), findsOneWidget);
         expect(find.text('The companion room before the upgrade'), findsOneWidget);
-        expect(find.textContaining('· Currently bound'), findsOneWidget);
+        expect(find.textContaining('· Current'), findsOneWidget);
         expect(find.textContaining('· Archived'), findsOneWidget);
 
         // Tapping current item does not pop.
         await tester.tap(find.byKey(const ValueKey('companion-bind-candidate-cur-room')));
         await tester.pumpAndSettle();
         expect(picked, isNull);
-        expect(find.text('Bind an existing session'), findsOneWidget);
+        expect(find.text('Bind existing chat'), findsOneWidget);
 
         // Tapping the archived earlier companion session returns it.
         await tester.tap(find.byKey(const ValueKey('companion-bind-candidate-old-archived')));
@@ -669,7 +669,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('The host cannot be connected right now; choose after you connect.'), findsOneWidget);
+      expect(find.text('Not connected to a host right now. Connect first to pick a chat.'), findsOneWidget);
     });
 
     testWidgets('shows empty state when host has no other companion chats', (tester) async {
@@ -710,12 +710,12 @@ void main() {
           ),
         );
         final watch = Stopwatch()..start();
-        while (find.text('There are no other companion room sessions on this host that can be bound.').evaluate().isEmpty &&
+        while (find.text('No other companion chats are available to bind on this host.').evaluate().isEmpty &&
             watch.elapsed < const Duration(seconds: 5)) {
           await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
           await tester.pump(const Duration(milliseconds: 16));
         }
-        expect(find.text('There are no other companion room sessions on this host that can be bound.'), findsOneWidget);
+        expect(find.text('No other companion chats are available to bind on this host.'), findsOneWidget);
       } finally {
         await tester.runAsync(peer.close);
         await tester.pumpWidget(const SizedBox());

@@ -197,7 +197,7 @@ void main() {
     client.watches.single.addError(StateError('gone'));
     await client.watches.single.close();
     await tester.pump();
-    expect(sub.read().error, 'Conversation sync interrupted');
+    expect(sub.read().error, 'Chat sync interrupted');
     expect(sub.read().streamLost, isTrue);
     expect(sub.read().items.whereType<UserChatItem>().single.text, 'Old content');
     expect(sub.read().pending, hasLength(1));

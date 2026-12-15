@@ -170,7 +170,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 32));
       labels.add(tester.widget<ThinkingLabel>(find.byType(ThinkingLabel)));
     }
-    expect(tester.widget<ThinkingTicker>(find.byType(ThinkingTicker)).text, 'Push${'理' * 20}');
+    expect(tester.widget<ThinkingTicker>(find.byType(ThinkingTicker)).text, 'push${'reason' * 20}');
     expect(labels, hasLength(1));
     await tester.pumpWidget(const SizedBox());
   });

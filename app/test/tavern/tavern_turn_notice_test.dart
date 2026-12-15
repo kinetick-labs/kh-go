@@ -89,10 +89,10 @@ void main() {
   testWidgets('a reply cut off at the reply limit says so, and Continue carries it on', (tester) async {
     final tavern = _Ending(finishReason: 'length');
     await _sendOneLine(tester, tavern);
-    expect(_inNotice('Reply length limit'), findsOneWidget);
+    expect(_inNotice('Hit the reply limit'), findsOneWidget);
     // Not an error: no red banner.
     expect(find.byKey(const ValueKey('tavern-error')), findsNothing);
-    await tester.tap(_button('Continue'));
+    await tester.tap(_button('Continue writing'));
     await tester.pump();
     expect(tavern.continued, hasLength(1));
     await tester.pumpAndSettle();
@@ -101,7 +101,7 @@ void main() {
   testWidgets('a reply the filter stopped says so, and Regenerate tries again', (tester) async {
     final tavern = _Ending(finishReason: 'content_filter');
     await _sendOneLine(tester, tavern);
-    expect(_inNotice('Content filter'), findsOneWidget);
+    expect(_inNotice('content filter'), findsOneWidget);
     await tester.tap(_button('Regenerate'));
     await tester.pump();
     expect(tavern.regenerated, hasLength(1));
@@ -125,18 +125,18 @@ void main() {
 
   testWidgets('too little balance says so', (tester) async {
     await _sendOneLine(tester, _Ending(failure: TavernFailure.insufficientBalance));
-    expect(_inBanner('Not enough balance'), findsOneWidget);
+    expect(_inBanner('balance is too low'), findsOneWidget);
   });
 
   testWidgets('parameters the model refused say which', (tester) async {
     await _sendOneLine(tester, _Ending(failure: TavernFailure.invalidParameters, detail: 'max_tokens too large'));
-    expect(_inBanner('Parameters'), findsOneWidget);
+    expect(_inBanner("didn't accept this request's parameters"), findsOneWidget);
     expect(_inBanner('max_tokens too large'), findsOneWidget);
   });
 
   testWidgets("a tool's failure says which", (tester) async {
     await _sendOneLine(tester, _Ending(failure: TavernFailure.toolFailure, toolCode: 'budget_exhausted'));
-    expect(_inBanner('The tool calls for this turn are used up'), findsOneWidget);
+    expect(_inBanner('Hit this turn’s tool limit'), findsOneWidget);
   });
 
   testWidgets("a tool's failure not known here gives its detail", (tester) async {
@@ -144,6 +144,6 @@ void main() {
       tester,
       _Ending(failure: TavernFailure.toolFailure, toolCode: 'something_new', detail: 'tool exploded'),
     );
-    expect(_inBanner('Something went wrong while using a tool: tool exploded'), findsOneWidget);
+    expect(_inBanner('Something went wrong with a tool: tool exploded'), findsOneWidget);
   });
 }

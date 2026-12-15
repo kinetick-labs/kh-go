@@ -37,9 +37,9 @@ void main() {
         final fake = approvalTransport();
         await pump(tester, page(), fake);
         expect(find.byType(GroupApprovalCard), findsOneWidget);
-        expect(find.text('Writer wants to run a command'), findsOneWidget);
-        if (!details) expect(find.text('A member is waiting for your approval'), findsOneWidget);
-        await tester.tap(find.text(allow ? 'Allow once' : 'Reject'));
+        expect(find.text('Writer wants to run commands'), findsOneWidget);
+        if (!details) expect(find.text('A member needs approval'), findsOneWidget);
+        await tester.tap(find.text(allow ? 'Allow once' : 'Decline'));
         await _frames(tester);
         expect(fake.endpoints, ['approval-answer', 'state']);
         expect(fake.calls.first.$2, {'id': 'a1', 'choice': allow ? 'allow' : 'reject'});
@@ -55,26 +55,26 @@ void main() {
       await tester.tap(find.text('Allow once'));
       await tester.pump();
       expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Allow once')).onPressed, isNull);
-      expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Reject')).onPressed, isNull);
+      expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Decline')).onPressed, isNull);
       expect(fake.endpoints, ['approval-answer']);
       gate.completeError(const DshRemoteException('bot/failed', 'raw-secret'));
       await _frames(tester);
       expect(find.byType(SnackBar), findsOneWidget);
       expect(find.textContaining('raw-secret'), findsNothing);
       expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Allow once')).onPressed, isNotNull);
-      expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Reject')).onPressed, isNotNull);
+      expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Decline')).onPressed, isNotNull);
     });
 
     testWidgets('group approval $details is disabled on a read-only team', (tester) async {
       await pump(tester, page(), approvalTransport(readOnly: true));
       expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Allow once')).onPressed, isNull);
-      expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Reject')).onPressed, isNull);
+      expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Decline')).onPressed, isNull);
     });
   }
 
   testWidgets('home reports the room waiting for approval', (tester) async {
     await pump(tester, const BotsPage(), approvalTransport());
     final row = tester.widget<ListPageRow>(find.widgetWithText(ListPageRow, 'Launch event'));
-    expect(row.subtitle, 'A member is waiting for your approval');
+    expect(row.subtitle, 'A member needs approval');
   });
 }

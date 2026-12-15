@@ -171,8 +171,8 @@ void main() {
       },
     });
     expect(jsonEncode(source), original);
-    expect(command.warnings, contains('plan.steps[0]: ignored 2 unknown fields (["text","until"]); timeout_ms adjusted from 0 to 1 (range 1..60000)'));
-    expect(command.warnings, contains('plan.steps[0].expect.all[0].exists: ignored 1 unknown field (["regex"])'));
+    expect(command.warnings, contains('plan.steps[0]: Ignored 2 unknown fields (["text","until"]) ;timeout_ms adjusted from 0 to 1 (range 1..60000)'));
+    expect(command.warnings, contains('plan.steps[0].expect.all[0].exists: Ignored 1 unknown fields (["regex"]) '));
     for (final hidden in ['private value', 'secret value']) {
       expect(command.warnings.join(), isNot(contains(hidden)));
     }
@@ -274,10 +274,10 @@ void main() {
     }
     final done = parse('{"done":true,"evidence":["  [1] Saved"],"extra":"not evidence"}') as PhoneOperatorFinish;
     expect(done.evidence, ['  [1] Saved']);
-    expect(done.warnings, ['plan: ignored 1 unknown field (["extra"])']);
+    expect(done.warnings, ['plan: Ignored 1 unknown fields (["extra"]) ']);
     final handoff = parse('{"handoff":"Stop","extra":true}') as PhoneOperatorHandoff;
     expect(handoff.reason, 'Stop');
-    expect(handoff.warnings, ['plan: ignored 1 unknown field (["extra"])']);
+    expect(handoff.warnings, ['plan: Ignored 1 unknown fields (["extra"]) ']);
   });
 
   test('warning display limits never truncate normalization or expose unknown values', () {
@@ -300,7 +300,7 @@ void main() {
       });
     }
     expect(command.warnings, hasLength(13));
-    expect(command.warnings.last, 'There are 16 changes in 8 other paths; details omitted.');
+    expect(command.warnings.last, 'There are also 8 other paths with 16 adjustments; details omitted.');
     expect(command.warnings.join(), contains('private key 0'));
     expect(command.warnings.join(), isNot(contains('private value')));
     final reader = PhoneOperatorPlanReader();
@@ -322,7 +322,7 @@ void main() {
       'hidden-seven': null,
     }) as PhoneOperatorStep;
     final names = ['quote"\\\n\t', exact, '${'🐈' * 63}…', 'four', 'five', 'six'];
-    expect(command.warnings, ['plan.steps[0]: ignored 7 unknown fields (${jsonEncode(names)}, plus 1 more)']);
+    expect(command.warnings, ['plan.steps[0]: Ignored 7 unknown fields (${jsonEncode(names)}，另有 1 个) ']);
     expect(command.json, {'do': 'read'});
     expect(command.warnings.single, isNot(contains('private-value')));
     expect(command.warnings.single, isNot(contains('hidden-seven')));

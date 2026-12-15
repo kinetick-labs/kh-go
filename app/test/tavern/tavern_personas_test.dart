@@ -103,7 +103,7 @@ void main() {
     await _open(tester, tavern, const TavernPersonaEditPage());
     await tester.tap(find.byKey(const ValueKey('tavern-persona-save')));
     await tester.pumpAndSettle();
-    expect(find.text('Name cannot be empty'), findsOneWidget);
+    expect(find.text('A name is needed'), findsOneWidget);
     expect(await tavern.watchPersonas().first, isEmpty);
   });
 
@@ -115,10 +115,10 @@ void main() {
     final chat = await tavern.createChat('sample-innkeeper');
     await _open(tester, tavern, TavernChatPage(chatId: chat));
 
-    expect(find.byTooltip('As ’A-Yao’'), findsOneWidget);
+    expect(find.byTooltip('As A-Yao'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tavern-persona-key')));
     await tester.pumpAndSettle();
-    expect(find.text('In this conversation you are'), findsOneWidget);
+    expect(find.text('In this chat you are'), findsOneWidget);
     // Each persona shows with its own picture.
     expect(
       find.descendant(
@@ -133,7 +133,7 @@ void main() {
     final selection = await tavern.personaSelection(chatId: chat);
     expect(selection.source, PersonaSelectionSource.chat);
     expect(selection.persona?.name, 'Old Zhou');
-    expect(find.byTooltip('As ’Old Zhou’'), findsOneWidget);
+    expect(find.byTooltip('As Old Zhou'), findsOneWidget);
 
     // Back to the default.
     await tester.tap(find.byKey(const ValueKey('tavern-persona-key')));
@@ -153,7 +153,7 @@ void main() {
     await _center(tester, find.byKey(const ValueKey('tavern-persona-delete')));
     await tester.tap(find.byKey(const ValueKey('tavern-persona-delete')));
     await tester.pumpAndSettle();
-    expect(find.text('Delete ’A-Yao’?'), findsOneWidget);
+    expect(find.text('Delete “A-Yao”?'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
 

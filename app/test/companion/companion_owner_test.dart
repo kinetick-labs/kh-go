@@ -725,7 +725,7 @@ void main() {
     room.connect(const HostRef.ssh('b'));
     room.host.change(const HostRef.ssh('b'));
     await flush(tester);
-    room.lightSays('I am here.');
+    room.lightSays(' I am here.');
     room.lightDone();
     for (var i = 0; i < 4; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));

@@ -61,10 +61,10 @@ Future<void> _leave(WidgetTester tester) async {
 
 void main() {
   testWidgets('a rule tried on a line shows the line after it, and how many it replaced', (tester) async {
-    await _openTry(tester, r'{"scriptName": "去星号", "findRegex": "/\\*([^*]+)\\*/g", "replaceString": "（$1）"}');
+    await _openTry(tester, r'{"scriptName": "Remove asterisks", "findRegex": "/\\*([^*]+)\\*/g", "replaceString": "($1)"}');
     expect(find.text(r'/\*([^*]+)\*/g'), findsOneWidget);
     await _try(tester, '*glances at you* Sure. *laughs*');
-    expect(find.text('After replacing (2 places)'), findsOneWidget);
+    expect(find.text('After (2 replaced)'), findsOneWidget);
     expect(
       tester.widget<SelectableText>(find.byKey(const ValueKey('tavern-regex-test-output'))).data,
       '(glances at you) Sure. (laughs)',
@@ -73,7 +73,7 @@ void main() {
   });
 
   testWidgets('a rule that is off still runs here; no match says so', (tester) async {
-    await _openTry(tester, r'{"scriptName": "关着的", "findRegex": "/雨/g", "replaceString": "雪", "disabled": true}');
+    await _openTry(tester, r'{"scriptName": "Off rule", "findRegex": "/rain/g", "replaceString": "snow", "disabled": true}');
     await _try(tester, 'The sky has cleared.');
     expect(find.byKey(const ValueKey('tavern-regex-test-none')), findsOneWidget);
     await _try(tester, 'The rain stopped, then the rain fell again.');
@@ -83,6 +83,6 @@ void main() {
 
   testWidgets('a rule with macros says they are taken as written', (tester) async {
     await _openTry(tester, r'{"scriptName": "名字", "findRegex": "/{{char}}/g", "replaceString": "她"}');
-    expect(find.textContaining('Do not expand'), findsOneWidget);
+    expect(find.textContaining('taken as written'), findsOneWidget);
   });
 }

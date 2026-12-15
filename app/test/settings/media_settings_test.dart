@@ -21,14 +21,14 @@ final _en = lookupL10n(AppLocale.en);
 void main() {
   test('it sits in Capabilities, after Web search, and opens from dshgo://open/media', () {
     final page = SettingsIndex.page(SettingsPageId.media);
-    expect(page.title(_zh), 'Images & Video');
+    expect(page.title(_zh), 'Images and video');
     expect(page.group!(_zh), 'Capabilities');
     expect(SettingsIndex.pageForLink('media')?.id, SettingsPageId.media);
     final hub = SettingsIndex.on(SettingsPageId.hub).where((s) => s.group?.call(_zh) == 'Capabilities').map((s) => s.id).toList();
     expect(hub.indexOf('page:media'), hub.indexOf('page:webSearch') + 1);
   });
 
-  for (final word in ['Image Gen', 'Draw', 'Text-to-image', 'Video generation', 'AI Art', 'image generation']) {
+  for (final word in ['Image Gen', 'generate images', 'text to image', 'Video generation', 'AI Art', 'image generation']) {
     test('search finds it by 「$word」', () {
       final hits = searchSettings(word, spots: SettingsIndex.spots, features: const [], zh: _zh, en: _en);
       expect(hits.first.spot?.id, 'page:media', reason: word);
@@ -42,7 +42,7 @@ void main() {
       const MediaSettingsPage(),
       overrides: [...engineOverrides(client), mediaPluginProvider.overrideWithValue(MediaPluginState.absent)],
     );
-    expect(find.text('This host does not have image and video plugins yet'), findsOneWidget);
+    expect(find.text('This host has no image and video plugin yet'), findsOneWidget);
     expect(find.text('Install on this host'), findsOneWidget);
   });
 
@@ -74,7 +74,7 @@ void main() {
     );
     // The plugin's namespace is there but its schema carries no catalogue:
     // the curated page still renders and says why nothing can be added.
-    expect(find.text('Images & Video'), findsWidgets);
+    expect(find.text('Images and video'), findsWidgets);
     expect(find.text('Install on this host'), findsNothing);
     expect(find.text(_zh.mediaSettingsCatalogMissing), findsOneWidget);
   });
@@ -100,7 +100,7 @@ void main() {
     // The host renamed the namespace; the catalogue finds it and the page
     // shows the service that catalogue carries (0.2.1, no video models).
     expect(find.text('Office'), findsOneWidget);
-    expect(find.text('Images & Video'), findsWidgets);
+    expect(find.text('Images and video'), findsWidgets);
     // The M0 schema has one general default pair, not the 0.3 image/video
     // pairs: the page offers the shape that host has.
     expect(find.text(_zh.mediaSettingsDefaultModel), findsOneWidget);

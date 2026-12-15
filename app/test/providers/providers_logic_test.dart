@@ -24,8 +24,8 @@ void main() {
   group('ids', () {
     test('slug keeps ASCII words, joins with single hyphens, caps the length', () {
       expect(providerSlug('My Gateway'), 'my-gateway');
-      expect(providerSlug('  OpenRouter (Backup) 2 '), 'openrouter-2');
-      expect(providerSlug('Volcengine Ark'), '');
+      expect(providerSlug('  OpenRouter (备用) 2 '), 'openrouter-2');
+      expect(providerSlug('火山方舟'), '');
       expect(providerSlug('a_b.c--d'), 'a-b-c-d');
       expect(providerSlug('x' * 40), 'x' * 24);
       expect(providerSlug('${'a' * 23}-bcd'), 'a' * 23, reason: 'no trailing hyphen after the cut');
@@ -35,7 +35,7 @@ void main() {
       final rng = Random(7);
       final cases = {
         newProviderId(name: 'My Gateway', baseUrl: 'https://gw.example.com/v1', taken: {}): 'custom-my-gateway',
-        newProviderId(name: 'Volcengine Ark', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', taken: {}):
+        newProviderId(name: '火山方舟', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', taken: {}):
             'custom-ark-cn-beijing-volces',
         newProviderId(name: '', baseUrl: 'https://api.siliconflow.cn/v1', taken: {}): 'custom-siliconflow',
         newProviderId(name: '', baseUrl: 'http://192.168.1.20:8000/v1', taken: {}): 'custom-192-168-1-20',
@@ -43,7 +43,7 @@ void main() {
             'custom-my-gateway-3',
       };
       cases.forEach((actual, expected) => expect(actual, expected));
-      final random = newProviderId(name: 'Test', baseUrl: 'not a url', taken: {}, random: rng);
+      final random = newProviderId(name: '测试', baseUrl: 'not a url', taken: {}, random: rng);
       expect(random, matches(RegExp(r'^custom-[a-z2-9]{4}$')));
       for (final id in [...cases.keys, random]) {
         expect(providerRoutePattern.hasMatch(id), isTrue, reason: id);
@@ -68,15 +68,15 @@ void main() {
     });
 
     test('rejects invalid, duplicate and engine-owned names', () {
-      for (final name in ['', 'bad name', 'name:', 'Name']) {
+      for (final name in ['', 'bad name', 'name:', '名字']) {
         expect(providerHeadersError([MapEntry(name, 'value')]), isNotNull, reason: name);
       }
-      expect(providerHeadersError(const [MapEntry('X-Team', 'one'), MapEntry('x-team', 'two')]), 'Duplicate header name (case-insensitive)');
-      expect(providerHeadersError(const [MapEntry('UsEr-AgEnT', 'override')]), 'User-Agent is set by the engine; remove this request header');
+      expect(providerHeadersError(const [MapEntry('X-Team', 'one'), MapEntry('x-team', 'two')]), 'Header names must be unique (case-insensitive)');
+      expect(providerHeadersError(const [MapEntry('UsEr-AgEnT', 'override')]), 'User-Agent is set by the engine; remove this header');
     });
 
     test('rejects values that the Fetch client cannot send', () {
-      for (final value in ['line\nbreak', 'line\rbreak', 'nul\x00', 'control\x01', 'delete\x7f', 'Chinese']) {
+      for (final value in ['line\nbreak', 'line\rbreak', 'nul\x00', 'control\x01', 'delete\x7f', '汉']) {
         expect(providerHeadersError([MapEntry('X-Test', value)]), isNotNull);
       }
     });
@@ -145,30 +145,30 @@ void main() {
     });
 
     test('Base URL errors', () {
-      expect(baseUrlError(''), 'Enter Base URL');
-      expect(baseUrlError('gw.example.com/v1'), 'Full address starting with http:// or https://');
-      expect(baseUrlError('ftp://gw.example.com'), 'Full address starting with http:// or https://');
-      expect(baseUrlError('https://gw example.com'), 'Full address starting with http:// or https://');
-      expect(baseUrlError('https:///v1'), 'Full address starting with http:// or https://');
-      expect(baseUrlError('https://gw.example.com/v1?x=1'), 'Remove the part after? or #');
+      expect(baseUrlError(''), 'Enter a Base URL');
+      expect(baseUrlError('gw.example.com/v1'), 'Enter a full URL starting with http:// or https://');
+      expect(baseUrlError('ftp://gw.example.com'), 'Enter a full URL starting with http:// or https://');
+      expect(baseUrlError('https://gw example.com'), 'Enter a full URL starting with http:// or https://');
+      expect(baseUrlError('https:///v1'), 'Enter a full URL starting with http:// or https://');
+      expect(baseUrlError('https://gw.example.com/v1?x=1'), 'Remove the part after ? or #');
       expect(baseUrlError(' http://192.168.1.20:8000/v1 '), isNull);
       expect(baseUrlError('https://gw.example.com'), isNull);
     });
 
     test('keys: whitespace stripped; env lines, quotes and non-ASCII refused', () {
       expect(normalizeProviderKey(' sk-abc\n123 \t'), 'sk-abc123');
-      expect(providerKeyError('', required: true), 'Enter API Key');
+      expect(providerKeyError('', required: true), 'Enter an API key');
       expect(providerKeyError('', required: false), isNull);
-      expect(providerKeyError('OPENAI_API_KEY=sk-1', required: true), 'Paste only the Key itself, without the variable name');
+      expect(providerKeyError('OPENAI_API_KEY=sk-1', required: true), 'Paste only the key, without the variable name');
       expect(providerKeyError('ABCD==', required: true), isNull, reason: 'base64 padding is not an assignment');
-      expect(providerKeyError('"sk-1"', required: true), 'Remove the quotes on both sides');
-      expect(providerKeyError('sk-key', required: true), 'Key contains invalid characters');
+      expect(providerKeyError('"sk-1"', required: true), 'Remove the surrounding quotes');
+      expect(providerKeyError('sk-密钥', required: true), 'Key contains invalid characters');
       expect(providerKeyError('sk-or-v1-0123', required: true), isNull);
     });
 
     test('model ids typed by hand', () {
-      expect(modelIdError('  ', const []), 'Enter model ID');
-      expect(modelIdError('qwen 3', const []), 'Model ID cannot contain spaces');
+      expect(modelIdError('  ', const []), 'Enter a model ID');
+      expect(modelIdError('qwen 3', const []), 'Model ID can’t contain spaces');
       expect(modelIdError(' glm-4.6 ', const ['glm-4.6']), 'Already added');
       expect(modelIdError('moonshotai/kimi-k2', const ['glm-4.6']), isNull);
     });
@@ -193,26 +193,26 @@ void main() {
     String copy(String message, [String code = 'gateway/internal']) =>
         describeProviderError(DshRemoteException(code, message));
 
-    test('discovery failures name what to fix, in Chinese', () {
-      expect(copy('https://gw.example.com/v1/models answered 401; check the API key'), 'API Key is invalid or lacks permission');
-      expect(copy('https://gw.example.com/models answered 404'), 'No model list found. Please check the Base URL; if the service does not provide a list, you can add manually');
+    test('discovery failures name what to fix', () {
+      expect(copy('https://gw.example.com/v1/models answered 401; check the API key'), 'API key is invalid or lacks permission');
+      expect(copy('https://gw.example.com/models answered 404'), 'Model list not found. Check the Base URL, or add models manually if unsupported.');
       expect(copy('https://gw.example.com/v1/models answered 429'), 'Too many requests. Try again later.');
-      expect(copy('https://gw.example.com/v1/models answered 502'), 'Service temporarily unavailable (502)');
-      expect(copy('https://gw.example.com/v1/models answered 418'), 'The service returned 418');
-      expect(copy('could not reach https://gw.example.com/v1/models'), 'Cannot connect to this address; check the Base URL and network');
-      expect(copy('https://gw.example.com/models did not answer with JSON'), 'No model list was read; check the Base URL');
+      expect(copy('https://gw.example.com/v1/models answered 502'), 'Service unavailable (502)');
+      expect(copy('https://gw.example.com/v1/models answered 418'), 'Service returned 418');
+      expect(copy('could not reach https://gw.example.com/v1/models'), 'Can’t reach this address. Check the Base URL and network.');
+      expect(copy('https://gw.example.com/models did not answer with JSON'), 'Couldn’t read the model list. Check the Base URL.');
       expect(
         copy('pi-ai protocol "openai-responses" has no model listing this build can read; enter …'),
-        'This protocol cannot fetch models; add them manually',
+        'This protocol can’t list models. Add them manually.',
       );
-      expect(copy('stale', 'settings/conflict'), 'The channel was just changed. Go back and try again');
-      expect(copy('shadowed', 'credential/rejected'), 'This Key is provided by the engine startup environment and cannot be modified here');
-      expect(copy('no such method', 'gateway/not-found'), 'The current engine version does not support this operation');
-      expect(copy('llm-pi-ai: provider "x" names api "y"'), 'The engine rejected this configuration; check the protocol and model');
+      expect(copy('stale', 'settings/conflict'), 'Provider changed. Go back and try again.');
+      expect(copy('shadowed', 'credential/rejected'), 'Provided by the engine’s environment; can’t edit here');
+      expect(copy('no such method', 'gateway/not-found'), 'This engine version doesn’t support this action');
+      expect(copy('llm-pi-ai: provider "x" names api "y"'), 'The engine rejected this configuration. Check the protocol and model.');
     });
 
     test('pipe failures', () {
-      expect(describeProviderError(const DshTransportException('timeout')), 'Failed to connect to engine');
+      expect(describeProviderError(const DshTransportException('timeout')), 'Can’t reach the engine');
       expect(describeProviderError(const DshHttpException(403, 'fence')), 'The engine rejected the request (403)');
       expect(describeProviderError(const ProviderFailure('As-is')), 'As-is');
     });
@@ -383,7 +383,7 @@ void main() {
         throwsA(
           isA<ProviderFailure>()
               .having((f) => f.savedId, 'savedId', 'custom-my-gateway')
-              .having((f) => f.message, 'message', contains('Key was not saved')),
+              .having((f) => f.message, 'message', contains('Provider saved, but the key wasn’t')),
         ),
       );
       expect(vault.data, isEmpty);
@@ -537,7 +537,7 @@ void main() {
       addTearDown(c.dispose);
       await expectLater(
         c.read(providerActionsProvider).save(draft),
-        throwsA(isA<ProviderFailure>().having((f) => f.message, 'message', 'Not connected to engine')),
+        throwsA(isA<ProviderFailure>().having((f) => f.message, 'message', 'Can’t reach the engine')),
       );
     });
   });

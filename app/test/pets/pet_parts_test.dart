@@ -140,9 +140,9 @@ void main() {
         ),
       );
       final node = tester.getSemantics(find.byType(PetBubbleView));
-      expect(node.label, 'Title · Waiting for your answer');
+      expect(node.label, 'Title · Needs your answer');
       expect(node.flagsCollection.isLiveRegion, isTrue);
-      tester.semantics.tap(find.semantics.byLabel('Title · Waiting for your answer'));
+      tester.semantics.tap(find.semantics.byLabel('Title · Needs your answer'));
       expect(taps, 1);
       handle.dispose();
     });
@@ -283,21 +283,21 @@ void main() {
 
     testWidgets('three choices with names, the source line, size and quiet mode', (tester) async {
       await page(tester);
-      expect(find.text('Deepy the little whale'), findsOneWidget);
-      expect(find.text('Whale Girl'), findsOneWidget);
-      expect(find.text('Hidden'), findsOneWidget);
+      expect(find.text('Deepy'), findsOneWidget);
+      expect(find.text('Whale girl'), findsOneWidget);
+      expect(find.text('None'), findsOneWidget);
       expect(find.textContaining('From KH Go-TUI'), findsOneWidget);
       expect(find.text('Size'), findsOneWidget);
       for (final s in ['Small', 'Standard', 'Large', 'Custom']) {
         expect(find.text(s), findsOneWidget);
       }
       expect(find.text('Quiet mode'), findsOneWidget);
-      expect(find.text('Moves only, no speech bubbles'), findsOneWidget);
+      expect(find.text('Animations only, no bubbles'), findsOneWidget);
     });
 
     testWidgets('choosing: the pet, its size, quiet; Hidden folds the rest away', (tester) async {
       final c = await page(tester);
-      await tester.tap(find.text('Whale Girl'));
+      await tester.tap(find.text('Whale girl'));
       await tester.pump();
       expect(c.read(petPrefsProvider).packId, 'whale-girl');
       await tester.ensureVisible(find.text('Large'));
@@ -308,8 +308,8 @@ void main() {
       await tester.tap(find.text('Quiet mode'));
       await tester.pump();
       expect(c.read(petPrefsProvider).quiet, isTrue);
-      await tester.ensureVisible(find.text('Hidden'));
-      await tester.tap(find.text('Hidden'));
+      await tester.ensureVisible(find.text('None'));
+      await tester.tap(find.text('None'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(c.read(petPrefsProvider).packId, noPetId);

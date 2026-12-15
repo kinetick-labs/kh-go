@@ -128,7 +128,7 @@ void main() {
         issues: issues,
       );
       expect(late.map((e) => e.runtimeType), [PatchEffect, RefreshEffect]);
-      expect(issues.single.message, 'Returned only after a 3-second tap; ignored');
+      expect(issues.single.message, 'Came back more than 3 s after the tap; ignored');
     });
 
     test('no gesture and a clock rollback both allow only data effects', () {

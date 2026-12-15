@@ -26,8 +26,8 @@ void main() {
 
     test('/export: Android says Download; HarmonyOS, where the system asks where, says Save to file', () {
       String export(List<SlashCommand> commands) => commands.firstWhere((c) => c.name == 'export').description;
-      expect(export(all), 'Package the full record of this conversation into a ZIP and share or save it to <Downloads>');
-      expect(export(mergeSlashCommands(testHostCommands, harmony: true)), 'Package the full record of this conversation into a ZIP and share or save it to a file');
+      expect(export(all), 'Export this chat’s full history as a ZIP to share or save to Downloads');
+      expect(export(mergeSlashCommands(testHostCommands, harmony: true)), 'Export this chat’s full history as a ZIP to share or save to a file');
 
       String palette(String os) {
         final container = ProviderContainer(
@@ -40,14 +40,14 @@ void main() {
         return export(container.read(slashCommandsProvider(null)));
       }
 
-      expect(palette('android'), 'Package the full record of this conversation into a ZIP and share or save it to <Downloads>');
-      expect(palette('ohos'), 'Package the full record of this conversation into a ZIP and share or save it to a file');
+      expect(palette('android'), 'Export this chat’s full history as a ZIP to share or save to Downloads');
+      expect(palette('ohos'), 'Export this chat’s full history as a ZIP to share or save to a file');
     });
 
     test('catalog: Chinese faces by definitionId, Web-only /export hidden', () {
       expect(testHostCommands.map((c) => c.name), ['goal', 'plan', 'feedback', 'compact', 'permission']);
       final compact = testHostCommands.firstWhere((c) => c.name == 'compact');
-      expect(compact.label, 'Compress');
+      expect(compact.label, 'Compact');
       expect(compact.takesInput, isFalse);
       final permission = testHostCommands.firstWhere((c) => c.name == 'permission');
       expect(permission.hint, '<preset name>');
@@ -95,7 +95,7 @@ void main() {
       List<String> names(String q) => filterSlashCommands(all, q).map((c) => c.name).toList();
       expect(names(''), hasLength(all.length));
       expect(names('p'), ['permission', 'plan', 'compact', 'export']);
-      expect(names('Compress'), ['compact']);
+      expect(names('Compact'), ['compact']);
       expect(names('cpt'), ['compact']);
       expect(names('MOD'), ['model']);
       expect(names('zzz'), isEmpty);
@@ -110,7 +110,7 @@ void main() {
       final indented = parseSlashInput(' \t/permission read-only')!;
       expect((indented.token, indented.rest), ('permission', ' read-only'));
       expect(parseSlashInput(' \thello /permission'), isNull);
-      expect(resolveSlashCommand(all, 'Compress')?.name, 'compact');
+      expect(resolveSlashCommand(all, 'Compact')?.name, 'compact');
       expect(resolveSlashCommand(all, 'perm'), isNull);
     });
 

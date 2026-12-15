@@ -79,7 +79,7 @@ void main() {
       await _nativeSends(tester, {'nonsense': 1});
       await tester.pump();
       expect(got, hasLength(2));
-      expect(got[0].pathSegments.last, 'team-config.dshgo');
+      expect(got[0].pathSegments.last, 'team-configuration.dshgo');
       expect(got[1].scheme, AppLinks.unreadableScheme);
       expect(got[1].path, 'big.dshgo');
     });
@@ -149,7 +149,7 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
       expect(h.toasts, isEmpty);
       await tester.pump(const Duration(seconds: 2));
-      expect(h.toasts, ['Cannot open this link']);
+      expect(h.toasts, ['Can’t open this link']);
 
       h.links.add(Uri.parse('dshgo://nobody/again'));
       h.links.add(Uri.parse('mailto:a@b.c'));
@@ -178,7 +178,7 @@ void main() {
       // The unknown file type waits out the grace window (real time since attach is ~0 here).
       await tester.pump(const Duration(seconds: 5));
       expect(files, ['Team.dshgo']);
-      expect(h.toasts, ['Cannot open this file', 'Cannot open this link', 'Cannot open this link', 'Cannot open this file']);
+      expect(h.toasts, ['Can’t open this file', 'Can’t open this link', 'Can’t open this link', 'Can’t open this file']);
 
       off();
       h.toasts.clear();
@@ -205,7 +205,7 @@ void main() {
     links.add(Uri.parse('dshgo://unknown'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Cannot open this link'), findsOneWidget);
+    expect(find.text('Can’t open this link'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     expect(router.context, isNull);

@@ -216,7 +216,7 @@ void main() {
 
   testWidgets('user bubble: corners, padding, border token and label', (tester) async {
     await _pump(tester, _pack, const UserBubble(text: 'Hello'));
-    expect(find.text('Traveler'), findsOneWidget);
+    expect(find.text('Traveller'), findsOneWidget);
     final decoration = _decorationOf<ShapeDecoration>(tester, find.byType(UserBubble));
     final shape = decoration.shape as BeveledRectangleBorder;
     expect(shape.side.color, const Color(_red));
@@ -227,7 +227,7 @@ void main() {
     expect(text.left - bubble.left, 20);
     expect(text.top - bubble.top, 12);
     // The label sits 4 above the bubble, its right end on the bubble's.
-    final label = tester.getRect(find.text('Traveler'));
+    final label = tester.getRect(find.text('Traveller'));
     expect(bubble.top - label.bottom, 4);
     expect(label.right, bubble.right);
   });

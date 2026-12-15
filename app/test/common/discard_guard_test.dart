@@ -186,7 +186,7 @@ void main() {
     await navigator.maybePop();
     await tester.pumpAndSettle();
     expect(find.text('Discard changes?'), findsOneWidget);
-    await tester.tap(find.text('Continue editing'));
+    await tester.tap(find.text('Keep editing'));
     await tester.pumpAndSettle();
     expect(text.text, 'Unsaved changes');
     expect(find.byType(TextField), findsOneWidget);

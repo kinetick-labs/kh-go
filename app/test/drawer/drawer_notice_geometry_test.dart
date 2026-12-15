@@ -71,7 +71,7 @@ Future<void> _archiveFromMenu(WidgetTester tester) async {
   await _settle(tester);
   await tester.tap(find.text('Archive'));
   await _settle(tester);
-  expect(find.text('Archived "Add dark mode to the settings page"'), findsOneWidget);
+  expect(find.text('Archived “Add dark mode to the settings page”'), findsOneWidget);
 }
 
 /// A notice with Undo, as the drawer's own flows show one.
@@ -126,7 +126,7 @@ void main() {
     expect(bar, tester.getRect(find.byType(IdentityBar)));
     await tester.tap(find.text('Archive'));
     await _settle(tester);
-    expect(find.text('Archived 2 conversations'), findsOneWidget);
+    expect(find.text('Archived 2 chats'), findsOneWidget);
     _expectInDrawer(tester, bar);
   });
 

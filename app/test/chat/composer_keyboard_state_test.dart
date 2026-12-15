@@ -101,7 +101,11 @@ void main() {
     addTearDown(rig.dispose);
     await rig.pump(tester);
     expect(rig.escape(tester, 0), KeyEventResult.handled);
-    rig.input.value = const TextEditingValue(text: 'spell', composing: TextRange(start: 0, end: 1));
+    rig.input.value = const TextEditingValue(
+      text: 'spell',
+      selection: TextSelection.collapsed(offset: 5),
+      composing: TextRange(start: 0, end: 1),
+    );
     expect(rig.escape(tester, 100), KeyEventResult.ignored);
     rig.input.clearComposing();
     expect(rig.escape(tester, 200), KeyEventResult.handled);

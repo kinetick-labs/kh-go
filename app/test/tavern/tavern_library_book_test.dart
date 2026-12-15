@@ -68,7 +68,7 @@ Future<(PreviewTavern, String)> _openBook(WidgetTester tester, String text, {Str
   // Library › World book › the book › view entries, edit entries.
   await tester.tap(find.byKey(ValueKey('tavern-lorebook-$id')));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('View and edit entries'));
+  await tester.tap(find.text('Entries'));
   await tester.pumpAndSettle();
   expect(find.byType(TavernLibraryBookPage), findsOneWidget);
   return (tavern, id);
@@ -170,12 +170,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(
       find.descendant(of: find.byKey(const ValueKey('tavern-lore-keys')), matching: find.byType(TextField)),
-      'Lighthouse, lighthouse keeper',
+      'Lighthouse, Tower',
     );
     await tester.tap(find.byKey(const ValueKey('tavern-lore-save')));
     await tester.pumpAndSettle();
     final lighthouse = ((await _raw(tester, tavern, id))['entries']! as Map)['1'] as Map<String, Object?>;
-    expect(lighthouse['key'], ['Lighthouse', 'Tower keeper']);
+    expect(lighthouse['key'], ['Lighthouse', 'Tower']);
     expect((lighthouse['probability'], lighthouse['useProbability'], lighthouse['depth']), (65, true, 2));
     expect(lighthouse.keys, isNot(contains('keys'))); // no card names left behind
     expect(lighthouse.keys, isNot(contains('extensions')));
@@ -197,7 +197,7 @@ void main() {
     final added = ((await _raw(tester, tavern, id))['entries']! as Map)['2'] as Map<String, Object?>;
     expect(added['key'], ['Inn']);
     expect((added['uid'], added['disable'], added['content']), (2, false, 'The inn has only three rooms.'));
-    expect(find.text('3 items'), findsOneWidget);
+    expect(find.text('3 entries'), findsOneWidget);
   });
 
   testWidgets('a library book kept as a list edits in place; delete asks, then it goes', (tester) async {
@@ -234,6 +234,6 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect((await _raw(tester, tavern, id))['entries'], hasLength(1));
-    expect(find.text('1 item'), findsOneWidget);
+    expect(find.text('1 entry'), findsOneWidget);
   });
 }

@@ -94,7 +94,7 @@ void main() {
     await pump(tester, os: 'ohos');
     await tapPaste(tester);
     expect(value(tester).text, isEmpty);
-    expect(find.text('Cannot read the clipboard, please retry or type it manually'), findsOneWidget);
+    expect(find.text('Couldn’t read clipboard. Retry or type it in.'), findsOneWidget);
     await tester.pumpAndSettle(const Duration(seconds: 3));
   });
 

@@ -51,13 +51,13 @@ void main() {
     final second = (await tester.runAsync(() => tavern.createChat('sample-innkeeper', greeting: 1)))!;
     await _openHome(tester, tavern);
 
-    await _section(tester, 'Dialogue');
+    await _section(tester, 'Chats');
     final rows = [first, second].map((id) => find.byKey(ValueKey('tavern-chat-row-$id')));
     expect(rows.first, findsOneWidget);
     expect(rows.last, findsOneWidget);
     // The newer one above.
     expect(tester.getTopLeft(rows.last).dy, lessThan(tester.getTopLeft(rows.first).dy));
-    expect(find.textContaining('messages'), findsWidgets);
+    expect(find.textContaining(RegExp(r'messages?')), findsWidgets);
 
     await tester.tap(rows.first);
     await tester.pumpAndSettle();
@@ -66,13 +66,13 @@ void main() {
 
   testWidgets('Conversation with none yet says where to start', (tester) async {
     await _openHome(tester, PreviewTavern(tick: Duration.zero));
-    await _section(tester, 'Dialogue');
+    await _section(tester, 'Chats');
     expect(find.byKey(const ValueKey('tavern-no-chats')), findsOneWidget);
   });
 
   testWidgets('Library opens the personas and quick replies', (tester) async {
     await _openHome(tester, PreviewTavern(tick: Duration.zero));
-    await _section(tester, 'Asset library');
+    await _section(tester, 'Library');
     expect(find.byKey(const ValueKey('tavern-library-presets')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-library-regex')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-library-lorebooks')), findsOneWidget);
@@ -85,7 +85,7 @@ void main() {
   testWidgets('Mine is tavern settings, right on the home', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
     await _openHome(tester, tavern);
-    await _section(tester, 'My');
+    await _section(tester, 'Me');
     expect(find.byKey(const ValueKey('tavern-model')), findsOneWidget);
     await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-max-context')), matching: find.text('64K')));
     await tester.pumpAndSettle();

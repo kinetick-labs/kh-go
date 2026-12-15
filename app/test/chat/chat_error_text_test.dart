@@ -6,28 +6,28 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   final cases = <(Object, String)>[
-    (const DshTransportException('raw'), '没能连上引擎'),
-    (const DshCarrierLostException('raw'), '没能连上引擎'),
-    (const DshClosedException(), '没能连上引擎'),
-    (TimeoutException('raw'), '没能连上引擎'),
-    (const DshHttpException(500, 'raw'), '没能连上引擎'),
-    (const DshHttpException(401, 'raw'), '没能通过引擎的验证'),
-    (const DshHttpException(403, 'raw'), '没能通过引擎的验证'),
-    (const DshCarrierRefusedException('AUTH', 'raw'), '没能通过引擎的验证'),
+    (const DshTransportException('raw'), 'Can’t reach the engine'),
+    (const DshCarrierLostException('raw'), 'Can’t reach the engine'),
+    (const DshClosedException(), 'Can’t reach the engine'),
+    (TimeoutException('raw'), 'Can’t reach the engine'),
+    (const DshHttpException(500, 'raw'), 'Can’t reach the engine'),
+    (const DshHttpException(401, 'raw'), 'Engine authentication failed'),
+    (const DshHttpException(403, 'raw'), 'Engine authentication failed'),
+    (const DshCarrierRefusedException('AUTH', 'raw'), 'Engine authentication failed'),
     for (final (code, reason) in const [
-      ('session/not-found', '这个对话已经不在了'),
-      ('session/format-unsupported', '当前引擎不兼容此对话格式，请导出诊断包排查'),
-      ('session/agent-busy', 'AI 正忙，稍后再试'),
-      ('session/writer-held', '这个对话正在别处使用'),
-      ('session/model-unavailable', '这个模型现在用不了'),
-      ('session/provider-models-unavailable', '这个模型现在用不了'),
-      ('session/attachment-invalid', '这个附件发不了'),
-      ('session/fork-unavailable', '这里不能分叉'),
-      ('agent-preset/invalid', '当前预设里有插件没加载成功'),
-      ('agent-preset/not-found', '找不到当前预设'),
-      ('agent-preset/no-default', '找不到当前预设'),
-      ('FRAME_TOO_LARGE', '图片太大，少选几张再发'),
-      ('gateway/method-not-found', '当前引擎版本不支持'),
+      ('session/not-found', 'This chat is gone'),
+      ('session/format-unsupported', 'This engine can’t read this chat’s log format. Export diagnostics to check.'),
+      ('session/agent-busy', 'AI is busy. Try again later.'),
+      ('session/writer-held', 'This chat is in use elsewhere'),
+      ('session/model-unavailable', 'This model is unavailable'),
+      ('session/provider-models-unavailable', 'This model is unavailable'),
+      ('session/attachment-invalid', 'Can’t send this attachment'),
+      ('session/fork-unavailable', 'Can’t branch here'),
+      ('agent-preset/invalid', 'A plugin in this preset didn’t load'),
+      ('agent-preset/not-found', 'This preset can’t be found'),
+      ('agent-preset/no-default', 'This preset can’t be found'),
+      ('FRAME_TOO_LARGE', 'Images are too large. Send fewer at once.'),
+      ('gateway/method-not-found', 'Not supported by this engine version'),
     ])
       (DshRemoteException(code, 'Exception(raw): boom'), reason),
     (const DshRemoteException('gateway/internal', 'boom'), ''),
@@ -37,9 +37,9 @@ void main() {
   for (var i = 0; i < cases.length; i++) {
     test('maps display error $i without raw details', () {
       final (error, reason) = cases[i];
-      final text = chatErrorText(error, action: '提交失败');
-      expect(text, reason.isEmpty ? '提交失败' : '提交失败：$reason');
-      for (final raw in ['Exception', '(', ':', 'boom']) {
+      final text = chatErrorText(error, action: 'Submit failed');
+      expect(text, reason.isEmpty ? 'Submit failed' : 'Submit failed: $reason');
+      for (final raw in ['Exception', '(', 'raw', 'boom']) {
         expect(text, isNot(contains(raw)));
       }
     });
@@ -49,18 +49,18 @@ void main() {
     test('an unrecognized Host error keeps its code and message for the banner', () {
       final error = chatError(
         const DshRemoteException('gateway/internal', 'failed to create session: EACCES /root/workspace'),
-        action: '新建对话失败',
+        action: 'New chat failed',
       );
-      expect(error.text, '新建对话失败');
+      expect(error.text, 'New chat failed');
       expect(error.detail, 'gateway/internal\nfailed to create session: EACCES /root/workspace');
     });
 
     test('a recognized one keeps them too, with its details', () {
       final error = chatError(
         const DshRemoteException('agent-preset/invalid', 'local-adb-link: failed', {'agentPreset': 'standard'}),
-        action: '发送失败',
+        action: 'Send failed',
       );
-      expect(error.text, '发送失败：当前预设里有插件没加载成功');
+      expect(error.text, 'Send failed: A plugin in this preset didn’t load');
       expect(error.detail, 'agent-preset/invalid\nlocal-adb-link: failed\n{"agentPreset":"standard"}');
     });
 
@@ -70,13 +70,16 @@ void main() {
           'agentPreset': 'ops-ptc',
           'available': ['standard'],
         }),
-        action: '发送失败',
+        action: 'Send failed',
       );
-      expect(error.text, '发送失败：找不到预设「ops-ptc」，提供它的插件可能已移除，或和当前引擎版本不兼容');
+      expect(
+        error.text,
+        'Send failed: Preset “ops-ptc” isn’t available. The plugin that provides it may have been removed or may not work with this engine version',
+      );
     });
 
     test('any other error is its own text', () {
-      expect(chatError(StateError('not connected'), action: '新建对话失败').detail, 'Bad state: not connected');
+      expect(chatError(StateError('not connected'), action: 'New chat failed').detail, 'Bad state: not connected');
     });
   });
 

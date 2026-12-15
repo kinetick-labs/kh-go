@@ -51,7 +51,7 @@ SeatInventory seatInventory({
 /// Every occupant the page tests seat.
 final fullOccupancy = <String, List<SlotOccupant>>{
   Slots.settingsSection: [occupant(Slots.settingsSection, probe, 'k4-probe', label: 'Island Probe')],
-  Slots.generalItem: [occupant(Slots.generalItem, pet, 'pet-reminder', label: 'Desktop pet reminders')],
+  Slots.generalItem: [occupant(Slots.generalItem, pet, 'pet-reminder', label: 'Desktop pet reminder')],
   Slots.main: [occupant(Slots.main, probe, 'k4-panel'), occupant(Slots.main, pet, 'pet-panel')],
   Slots.panelList: [
     occupant(Slots.panelList, probe, 'k4-panel', label: 'Probe panel'),

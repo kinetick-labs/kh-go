@@ -332,7 +332,7 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 700));
-      expect(_maskOver('Speaking'), findsNothing);
+      expect(_maskOver('Talking'), findsNothing);
 
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -393,11 +393,11 @@ void main() {
           textScramble: true,
         ),
       );
-      expect(_maskOver('Speaking'), findsNothing);
+      expect(_maskOver('Talking'), findsNothing);
       expect(find.byType(TextScramble), findsOneWidget);
       expect(find.descendant(of: find.byType(TextScramble), matching: find.byType(Opacity)), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Speaking'), findsOneWidget);
+      expect(find.text('Talking'), findsOneWidget);
       expect(find.descendant(of: find.byType(TextScramble), matching: find.byType(Opacity)), findsNothing);
 
       // Reduced motion disables both scramble and shimmer cleanly.
@@ -654,14 +654,14 @@ void main() {
         await pumpFrames(tester, 6);
 
         expect(find.byType(RollingCount), findsOneWidget);
-        expect(find.text('1 item pending confirmation'), findsOneWidget);
-        expect(find.bySemanticsLabel('1 item pending confirmation, return to bottom'), findsOneWidget);
+        expect(find.text('1 item needs approval'), findsOneWidget);
+        expect(find.bySemanticsLabel('1 item needs approval, back to bottom'), findsOneWidget);
 
         // Increase waiting count 1 -> 2: rolls and settles cleanly to '2 pending confirmations'.
         harness.controllers['s1']!.emit(ChatState(loading: false, items: initial, approvals: [a1, a2]));
         await pumpFrames(tester, 8);
-        expect(find.text('2 items pending confirmation'), findsOneWidget);
-        expect(find.bySemanticsLabel('2 items pending confirmation, return to bottom'), findsOneWidget);
+        expect(find.text('2 items need approval'), findsOneWidget);
+        expect(find.bySemanticsLabel('2 items need approval, back to bottom'), findsOneWidget);
       } finally {
         semantics.dispose();
       }

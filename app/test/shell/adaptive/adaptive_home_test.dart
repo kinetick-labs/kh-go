@@ -159,7 +159,7 @@ void main() {
       expect(tabs().labels[tabs().controller.index], 'Changes');
       await tester.fling(view, const Offset(300, 0), 1200);
       await pumpFrames(tester, 8);
-      expect(tabs().labels[tabs().controller.index], 'Track');
+      expect(tabs().labels[tabs().controller.index], 'Trajectory');
       expect(find.byType(SessionsDrawer), findsNothing);
     });
 

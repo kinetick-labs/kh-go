@@ -84,7 +84,7 @@ void main() {
     passes.answer();
     await tester.pump();
     expect(live.shown, 'She smiled.');
-    live.text = 'She smiled. <status>Mood: good</status>';
+    live.text = 'She smiled.<status>Mood: good</status>';
     // A beat behind, but the block never shows raw.
     expect(live.shown, 'She smiled.');
     await tester.pump(const Duration(milliseconds: 120));

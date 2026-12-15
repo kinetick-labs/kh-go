@@ -44,7 +44,7 @@ Future<void> _settle(WidgetTester tester) async {
 void main() {
   testWidgets('with nothing written, the send key lets her speak next, no line of yours added', (tester) async {
     final (tavern, chat) = await _open(tester);
-    final key = find.bySemanticsLabel('Let Lin Wan carry on');
+    final key = find.bySemanticsLabel('Let Lin Wan go on');
     expect(key, findsOneWidget);
 
     await tester.tap(key);
@@ -58,7 +58,7 @@ void main() {
     final (tavern, chat) = await _open(tester);
     await tester.enterText(find.byType(TextField), 'What is going on outside?');
     await tester.pump();
-    expect(find.bySemanticsLabel('Let Lin Wan carry on'), findsNothing);
+    expect(find.bySemanticsLabel('Let Lin Wan go on'), findsNothing);
     await tester.tap(find.bySemanticsLabel('Send'));
     await _settle(tester);
     final path = (await tester.runAsync(() => tavern.path(chat)))!;

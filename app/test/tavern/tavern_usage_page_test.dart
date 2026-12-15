@@ -75,7 +75,7 @@ void main() {
     await _show(tester, const TavernUsagePage());
     final total = find.byKey(const ValueKey('tavern-usage-total'));
     // 4×20000+3000 in, 40000 of it cached, 4×1000+500 out.
-    for (final text in ['83k', '48%', '4500']) {
+    for (final text in ['8.3万', '48%', '4500']) {
       expect(
         find.descendant(of: total, matching: find.text(text)),
         findsOneWidget,
@@ -91,7 +91,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-usage-long')), matching: find.text('84k')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-usage-long')), matching: find.text('8.4万')),
       findsOneWidget,
     );
   });
@@ -102,20 +102,20 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('tavern-usage-cost')),
-        matching: find.textContaining('Approx. US\$0.0170 ('),
+        matching: find.textContaining('≈ US\$0.0170'),
       ),
       findsOneWidget,
     );
-    expect(find.text('The model used by 1 reply is not in the price list and was not included in the cost'), findsOneWidget);
+    expect(find.text("1 reply used a model not on the price list and isn't in the cost"), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('tavern-usage-long')),
-        matching: find.text('4 replies · Reply 4000\nabout\u00a0US\$0.0170'),
+        matching: find.text('4 replies · 4000 out\nabout\u00a0US\$0.0170'),
       ),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-usage-short')), matching: find.text('1 reply · reply 500')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-usage-short')), matching: find.text('1 replies · 500 out')),
       findsOneWidget,
     );
   });

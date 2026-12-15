@@ -37,7 +37,7 @@ void main() {
       ..add(Uri.file('/c/links/2/notes.md'))
       ..add(Uri.file('/c/links/3/README'));
     await tester.pump();
-    expect(codes.map((u) => u.pathSegments.last), ['Reading Notes.dshgo']);
+    expect(codes.map((u) => u.pathSegments.last), ['reading notes.dshgo']);
     expect(others.map((u) => u.pathSegments.last), ['notes.md', 'README']);
     expect(toasts, isEmpty);
 
@@ -45,13 +45,13 @@ void main() {
     links.add(Uri.parse('dshgo://nowhere'));
     await tester.pump();
     expect(others, hasLength(2));
-    expect(toasts, ['Unable to open this link']);
+    expect(toasts, ['Can’t open this link']);
 
     off();
     links.add(Uri.file('/c/links/4/a.bin'));
     await tester.pump();
     expect(others, hasLength(2));
-    expect(toasts.last, 'Unable to open this file');
+    expect(toasts.last, 'Can’t open this file');
   });
 
   testWidgets('a fallback that declines gets the toast', (tester) async {
@@ -67,6 +67,6 @@ void main() {
     router.registerFileFallback((uri) async => false);
     links.add(Uri.file('/c/links/1/a.bin'));
     await tester.pump();
-    expect(toasts, ['Unable to open this file']);
+    expect(toasts, ['Can’t open this file']);
   });
 }

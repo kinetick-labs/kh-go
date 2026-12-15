@@ -22,7 +22,7 @@ const _reply = '''The two plans have similar monthly payments; the main differen
 
 ChatState _state({bool answered = false}) => ChatState(
   loading: false,
-  items: [user(1, 'Help me compare two loan plans'), assistant(2, _reply), if (answered) user(3, '[dsh-ui reply] Choose a plan\nChoice: Plan B')],
+  items: [user(1, 'Help me compare two loan plans'), assistant(2, _reply), if (answered) user(3, '[dsh-ui reply] Choose a plan\nSelect: Plan B')],
 );
 
 Future<ChatHarness> _pump(WidgetTester tester, ChatState state) async {
@@ -39,17 +39,17 @@ void main() {
     final harness = await _pump(tester, _state());
     expect(find.byType(DshUiBlock), findsOneWidget);
     expect(find.textContaining('"type"'), findsNothing);
-    await tester.tap(find.text('Option B'));
+    await tester.tap(find.text('Plan B'));
     await pumpFrames(tester);
     final sent = harness.controllers['s1']!.sent.single;
-    expect(parseDshUiReply(sent)?.chipLabel, contains('Option B'));
+    expect(parseDshUiReply(sent)?.chipLabel, contains('Plan B'));
   });
 
   testWidgets('answered: the user side is a tag and the card is read-only', (tester) async {
     final harness = await _pump(tester, _state(answered: true));
     expect(find.byType(DshUiReplyChip), findsOneWidget);
     expect(find.textContaining('[dsh-ui reply]'), findsNothing);
-    await tester.tap(find.text('Option A').first);
+    await tester.tap(find.text('Plan A').first);
     await pumpFrames(tester);
     expect(harness.controllers['s1']!.sent, isEmpty);
   });
@@ -65,7 +65,7 @@ void main() {
     });
     await tester.tap(find.byTooltip('Copy'));
     await pumpFrames(tester);
-    expect(copied.single, contains('The monthly payments for the two plans are about the same'));
+    expect(copied.single, contains('The two plans have similar monthly payments'));
     expect(copied.single, isNot(contains('"type"')));
     // Let the "Copied" feedback run out.
     await tester.pump(const Duration(seconds: 4));
@@ -84,7 +84,7 @@ void main() {
     );
     expect(find.byType(DshUiBlock), findsOneWidget);
     expect(find.textContaining('"type"'), findsNothing);
-    expect(find.text('Option B'), findsOneWidget);
+    expect(find.text('Plan B'), findsOneWidget);
   });
 
   // An options card may allow an answer beyond its presets: the input sits
@@ -108,7 +108,7 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(DshUiCard), matching: find.text('Send')));
     await pumpFrames(tester, 4);
     final sent = harness.controllers['s1']!.sent.single;
-    expect(sent, contains('[dsh-ui reply] Choose an option'));
-    expect(sent, contains('Other: calculate total interest first'));
+    expect(sent, contains('[dsh-ui reply] Choose a plan'));
+    expect(sent, contains('Other: Calculate total interest first'));
   });
 }

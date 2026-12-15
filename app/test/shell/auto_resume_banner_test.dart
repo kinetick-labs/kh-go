@@ -57,7 +57,7 @@ void main() {
 
   testWidgets('says nothing when the restart left nothing', (tester) async {
     await pump(tester, _view());
-    expect(find.text('Continue all'), findsNothing);
+    expect(find.text('Resume all'), findsNothing);
     expect(find.text('Got it'), findsNothing);
   });
 
@@ -69,8 +69,8 @@ void main() {
         items: [('a', autoResumeAwaiting), ('b', autoResumeAwaiting), ('c', autoResumeAwaiting), ('d', 'resumed')],
       ),
     );
-    expect(find.text('The host restarted; 3 sessions stopped midway'), findsOneWidget);
-    await tester.tap(find.text('Continue all'));
+    expect(find.text('The host restarted with 3 sessions mid-task'), findsOneWidget);
+    await tester.tap(find.text('Resume all'));
     await pumpFrames(tester);
     expect(decisions(), [
       {
@@ -94,8 +94,8 @@ void main() {
         ],
       ),
     );
-    expect(find.text('Recovery after restart is complete'), findsOneWidget);
-    expect(find.text('2 continued, 1 could not recover'), findsOneWidget);
+    expect(find.text('Recovery after the restart is done'), findsOneWidget);
+    expect(find.text('2 picked up, 1 couldn’t be recovered'), findsOneWidget);
     await tester.tap(find.text('Got it'));
     await pumpFrames(tester);
     expect(decisions(), [
@@ -110,9 +110,9 @@ void main() {
   testWidgets('a decision that does not go through is said once and not sent again', (tester) async {
     carrier.handlers['sessionAutoResume/decide'] = (_) => throw const DshRemoteException('session/busy', 'busy');
     await pump(tester, _view(items: [('a', autoResumeAwaiting)]));
-    await tester.tap(find.text('Continue all'));
+    await tester.tap(find.text('Resume all'));
     await pumpFrames(tester);
-    expect(find.text('Not sent. Please try again.'), findsOneWidget);
+    expect(find.text('That didn’t go through. Try again'), findsOneWidget);
     expect(decisions(), hasLength(1));
     await tester.pump(const Duration(seconds: 5));
   });

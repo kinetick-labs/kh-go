@@ -38,6 +38,7 @@ Future<String> _pages(String asset) async => switch (asset) {
   'assets/skills/dsh-go-guide/zh-04-phone-control.md' => '# Phone control\nLet KH Go see the screen.',
   'assets/skills/dsh-go-guide/en-04-phone-control.md' => '# Phone control\nLet KH Go read the screen.',
   'assets/skills/dsh-go-guide/zh-03-engine-hosts.md' => '# Local engine and remote host',
+  'assets/skills/dsh-go-guide/en-03-engine-hosts.md' => '# Local engine and remote host',
   _ => throw StateError('no asset $asset'),
 };
 
@@ -56,18 +57,18 @@ void main() {
 
     test("this phone's engine: the skill's /name and the question", () async {
       final request = await askAiRequest(AskAiTopic.phoneControl, route: GuideRoute.skill, read: _pages);
-      expect(request.text, '/dsh-go-guide How does phone control work? What are the risks?');
+      expect(request.text, '/dsh-go-guide How does phone control work, and what are the risks?');
       expect(request.attachments, isEmpty);
       expect(request.note, isNull);
     });
 
     test('a remote host that takes files: the matching guide page rides along', () async {
       final request = await askAiRequest(AskAiTopic.phoneControl, route: GuideRoute.attachment, read: _pages);
-      expect(request.text, 'About KH Go App: How does phone control work? What are the risks?\nPlease answer according to the instructions in the attachment.');
+      expect(request.text, 'About the KH Go app: How does phone control work, and what are the risks?\nPlease answer from the attached guide.');
       final file = request.attachments.single;
       expect(file.name, 'dsh-go-guide-phone-control.md');
       expect(file.isImage, isFalse);
-      expect(utf8.decode(file.bytes), '# Phone control\nLet KH Go see the screen.');
+      expect(utf8.decode(file.bytes), '# Phone control\nLet KH Go read the screen.');
       expect(request.note, isNull);
     });
 
@@ -86,9 +87,9 @@ void main() {
         await askAiRequest(AskAiTopic.remote, route: GuideRoute.none, read: _pages),
         await askAiRequest(AskAiTopic.plugins, route: GuideRoute.attachment, read: _pages),
       ]) {
-        expect(request.text, startsWith('About KH Go App:'));
+        expect(request.text, startsWith('About the KH Go app:'));
         expect(request.attachments, isEmpty);
-        expect(request.note, 'This host has no KH Go usage instructions; answers may be inaccurate');
+        expect(request.note, 'This host doesn’t have the KH Go guide, so answers may be off');
       }
     });
 
@@ -101,7 +102,8 @@ void main() {
       for (final topic in AskAiTopic.values) {
         for (final english in [false, true]) {
           final asset = guidePageAsset(topic.guidePage, english: english);
-          expect(files.keys, contains(asset.split('/').last), reason: '$topic → $asset');
+          final manifestName = asset.split('/').last.replaceFirst(RegExp(r'^(zh|en)-'), '');
+          expect(files.keys, contains(manifestName), reason: '$topic → $asset');
         }
         expect(topic.question, isNotEmpty);
       }
@@ -166,7 +168,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(AppPage), findsNothing, reason: 'back at the chat');
       final request = _container(tester).read(composeInboxProvider).single;
-      expect(request.text, startsWith('About KH Go App: How do I connect to my own computer or server?'));
+      expect(
+        request.text,
+        startsWith('About the KH Go app: How do I connect my own computer or server, and how is that different from this phone?'),
+      );
       expect(request.attachments.single.name, 'dsh-go-guide-engine-hosts.md');
     });
 
@@ -220,7 +225,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(row);
       await tester.pumpAndSettle();
-      expect(_container(tester).read(composeInboxProvider).single.text, '/dsh-go-guide What can KH Go do? Where should I start?');
+      expect(_container(tester).read(composeInboxProvider).single.text, '/dsh-go-guide What can KH Go do, and where should I start?');
     });
 
     testWidgets('Usage Help is not there in web mode', (tester) async {
@@ -283,7 +288,7 @@ void main() {
     testWidgets('Full permissions for new conversations asks every time; × leaves it off', (tester) async {
       await pumpPermission(tester);
       Future<void> pick() async {
-        final row = find.text('Full permissions');
+        final row = find.text('Full access');
         await tester.ensureVisible(row);
         await tester.pumpAndSettle();
         await tester.tap(row);
@@ -293,7 +298,7 @@ void main() {
       await pick();
       final notice = tester.widget<RiskNoticeSheet>(find.byType(RiskNoticeSheet)).notice;
       expect(notice.id, 'permission.full-access');
-      expect(find.text('Enable full permissions?'), findsOneWidget);
+      expect(find.text('Turn on Full access?'), findsOneWidget);
       await tester.tap(find.descendant(of: find.byType(SheetHeader), matching: find.byType(SheetIconButton)));
       await tester.pumpAndSettle();
       expect(_container(tester).read(settingsProvider).autoApproveCommands, isFalse);
@@ -313,13 +318,16 @@ void main() {
       await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
       await tester.pumpAndSettle();
       expect(find.text('Let AI access phone files?'), findsOneWidget);
-      expect(find.text('AI can read and modify phone files such as photos, downloads, and documents; the engine will restart once.'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Allow read/write'), findsOneWidget);
+      expect(find.text('AI can read and change your photos, downloads and documents. The engine restarts once.'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Allow access'), findsOneWidget);
       // Ask AI from here: the switch stays off, the question goes to the chat.
       await tester.tap(find.text('Not sure? Ask AI'));
       await tester.pumpAndSettle();
       expect(find.byType(RiskNoticeSheet), findsNothing);
-      expect(_container(tester).read(composeInboxProvider).single.text, '/dsh-go-guide After "Access phone files" is turned on, which files can the AI read and write? How do I turn it off?');
+      expect(
+        _container(tester).read(composeInboxProvider).single.text,
+        '/dsh-go-guide With “Access phone files” on, which files can AI read and change, and how do I turn it off?',
+      );
     });
   });
 
@@ -327,7 +335,7 @@ void main() {
     AppLocale.use(AppLocale.en);
     addTearDown(() => AppLocale.use(AppLocale.en));
     for (final topic in AskAiTopic.values) {
-      expect(topic.question, isNot(contains('?')), reason: '$topic');
+      expect(RegExp(r'\?').allMatches(topic.question).length, 1, reason: '$topic');
       expect(topic.question, endsWith('?'));
     }
   });

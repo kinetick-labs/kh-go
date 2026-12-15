@@ -39,12 +39,12 @@ void main() {
     await settle(tester);
 
     // The two quiet ways on share the row equally.
-    final other = tester.getRect(find.widgetWithText(TextButton, 'Other model channels'));
+    final other = tester.getRect(find.widgetWithText(TextButton, 'Other providers'));
     final later = tester.getRect(find.widgetWithText(TextButton, 'Set up later'));
     expect(other.width, moreOrLessEquals(later.width, epsilon: 0.6));
     expect(other.center.dy, moreOrLessEquals(later.center.dy, epsilon: 0.6));
 
-    await tester.tap(find.text('Other model channels'));
+    await tester.tap(find.text('Other providers'));
     await settle(tester);
     expect(find.byType(ProviderFormPage), findsOneWidget);
 

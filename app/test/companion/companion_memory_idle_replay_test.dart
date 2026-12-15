@@ -179,7 +179,7 @@ void main() {
     final a = phone.say('a', 'I only buy plain yogurt.');
     final b = phone.say('b', 'I always buy only plain yogurt.');
     phone.remember(a, 'You only buy plain yogurt.');
-    phone.remember(b, 'You only buy plain yogurt.');
+    phone.remember(b, 'You only buy plain skyr.');
     expect(phone.store.cards(), hasLength(2));
     expect(phone.store.requests(), isEmpty);
     // Day-0 sources are already a complete local day before the first

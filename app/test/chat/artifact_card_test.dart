@@ -186,7 +186,7 @@ void main() {
       'chooser': false,
     });
 
-    await _menuAction(tester, 'Open with another app');
+    await _menuAction(tester, 'Open in another app');
     expect(android.last('open')['chooser'], isTrue);
 
     // Share: the share panel, whose File sends the file itself.
@@ -215,7 +215,7 @@ void main() {
     Navigator.of(tester.element(find.byType(SharePanel))).pop();
     await tester.pumpAndSettle();
 
-    await _menuAction(tester, 'Save to ’Downloads’');
+    await _menuAction(tester, 'Save to Downloads');
     expect(android.last('saveToDownloads'), {
       'path': '/data/user/0/app/files/runtime/rootfs${_pdf.path}',
       'name': 'report.pdf',
@@ -250,7 +250,7 @@ void main() {
       await openMenu(tester);
       expect(find.text('Downloads/KH-Go folder'), findsOneWidget);
       expect(find.text('Save to file'), findsNothing);
-      await tester.tap(find.text('Save to ’Downloads’'));
+      await tester.tap(find.text('Save to Downloads'));
       await tester.pumpAndSettle();
       expect(find.text('Saved to Downloads/KH-Go/report.pdf'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
@@ -266,9 +266,9 @@ void main() {
       await tester.pumpWidget(_card([_pdf]));
       await tester.pumpAndSettle();
       await openMenu(tester);
-      await tester.tap(find.text('Save to ’Downloads’'));
+      await tester.tap(find.text('Save to Downloads'));
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('Saving to ’Downloads’…'), findsOneWidget);
+      expect(find.text('Saving to Downloads…'), findsOneWidget);
       gate.complete();
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(seconds: 5));
@@ -285,13 +285,13 @@ void main() {
       await tester.pumpWidget(_card([_pdf], os: 'ohos'));
       await tester.pumpAndSettle();
       await openMenu(tester);
-      expect(find.text('Choose save location'), findsOneWidget);
-      expect(find.text('Save to ’Downloads’'), findsNothing);
+      expect(find.text('Choose where to save'), findsOneWidget);
+      expect(find.text('Save to Downloads'), findsNothing);
       expect(find.text('Downloads/KH-Go folder'), findsNothing);
       await tester.tap(find.text('Save to file'));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('Saving…'), findsOneWidget);
-      expect(find.text('Saving to ’Downloads’…'), findsNothing);
+      expect(find.text('Saving to Downloads…'), findsNothing);
       gate.complete();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('Saved'), findsOneWidget);
@@ -311,7 +311,7 @@ void main() {
       await _menuAction(tester, 'Save to file');
       expect(find.text('2026 Q3 Sales Summary'), findsOneWidget);
       expect(find.text('Saved'), findsNothing);
-      expect(find.text('Could not complete it. Try again'), findsNothing);
+      expect(find.text('Something went wrong. Try again.'), findsNothing);
       expect(find.text('Save canceled.'), findsNothing);
     });
 
@@ -323,7 +323,7 @@ void main() {
       await tester.pumpWidget(_card([_pdf], os: 'ohos'));
       await tester.pumpAndSettle();
       await _menuAction(tester, 'Save to file');
-      expect(find.text('Could not complete it. Try again'), findsOneWidget);
+      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
     });
@@ -334,8 +334,8 @@ void main() {
       await tester.pumpWidget(_card([inDownloads]));
       await tester.pumpAndSettle();
       await openMenu(tester);
-      expect(find.text('Already in the phone’s ’Downloads’'), findsOneWidget);
-      expect(find.text('Save to ’Downloads’'), findsNothing);
+      expect(find.text('Already in Downloads on this phone'), findsOneWidget);
+      expect(find.text('Save to Downloads'), findsNothing);
     });
 
     testWidgets('HarmonyOS: no /sdcard, so a path that reads like it can still be saved', (tester) async {
@@ -344,7 +344,7 @@ void main() {
       await tester.pumpWidget(_card([inDownloads], os: 'ohos'));
       await tester.pumpAndSettle();
       await openMenu(tester);
-      expect(find.text('Already in the phone’s ’Downloads’'), findsNothing);
+      expect(find.text('Already in Downloads on this phone'), findsNothing);
       expect(find.text('Save to file'), findsOneWidget);
     });
 
@@ -414,7 +414,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(gallery.map((c) => c.method), ['saveVideoFile', 'saveVideoFile']);
       expect(android.calls.where((c) => c.method == 'saveToDownloads'), isEmpty);
-      expect(find.text('Saved 2 files to the gallery'), findsOneWidget);
+      expect(find.text('Saved 2 files to gallery'), findsOneWidget);
     });
 
     testWidgets(
@@ -437,7 +437,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(gallery.map((c) => c.method), ['saveVideoFile', 'saveVideoFile']);
         expect(android.calls.where((c) => c.method == 'saveToDownloads'), isEmpty);
-        expect(find.text('Saved 2 files to the gallery'), findsOneWidget);
+        expect(find.text('Saved 2 files to gallery'), findsOneWidget);
         await tester.pump(const Duration(seconds: 5));
         await tester.pumpAndSettle();
 
@@ -463,9 +463,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(android.methods, ['resolveGuest', 'open']);
     expect(android.last('open')['mime'], 'application/vnd.rar');
-    expect(find.text('No app on the phone can open this type of file'), findsOneWidget);
+    expect(find.text('No app on this phone can open this file type'), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
-    expect(find.text('No app on the phone can open this type of file'), findsOneWidget);
+    expect(find.text('No app on this phone can open this file type'), findsOneWidget);
 
     android.openError = null;
     await tester.tap(find.text('素材.rar'));
@@ -503,7 +503,7 @@ void main() {
     expect(pages.where((image) => cache.statusForKey(image).keepAlive), hasLength(2));
     await tester.drag(find.byType(ListView), const Offset(0, -1500));
     await tester.pumpAndSettle();
-    expect(find.text('2 pages total'), findsOneWidget);
+    expect(find.text('2 pages'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(android.methods.last, 'pdfClose');
@@ -536,8 +536,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('纪要.docx'));
     await pumpFrames(tester, 4);
-    expect(find.text('Converting to PDF preview…'), findsOneWidget);
-    expect(find.text('Open with an app on the phone'), findsOneWidget);
+    expect(find.text('Converting to PDF…'), findsOneWidget);
+    expect(find.text('Open in an app on this phone'), findsOneWidget);
 
     carrier.converting!.complete();
     // The PDF is written to the cache with real file IO; under a loaded full run that can take a while.
@@ -550,7 +550,7 @@ void main() {
     expect(android.methods, contains('pdfInfo'));
     final info = android.last('pdfInfo');
     expect(info['path'], endsWith('/纪要.pdf'));
-    expect(find.text('Converting to PDF preview…'), findsNothing);
+    expect(find.text('Converting to PDF…'), findsNothing);
   });
 
   testWidgets('a file that is gone says so', (tester) async {
@@ -566,7 +566,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(android.methods, ['resolveGuest']);
     expect(android.shares, isEmpty);
-    expect(find.text('This file cannot be found; it may have been deleted or moved'), findsOneWidget);
+    expect(find.text('File not found. It may have been deleted or moved.'), findsOneWidget);
   });
 
   testWidgets('files already in Downloads offer no save; more than four collapse', (tester) async {
@@ -585,12 +585,12 @@ void main() {
     await tester.tap(find.text('All 6 files'));
     await tester.pumpAndSettle();
     expect(find.byType(ArtifactTile), findsNWidgets(6));
-    expect(find.text('Collapse'), findsOneWidget);
+    expect(find.text('Show less'), findsOneWidget);
 
     await tester.tap(find.byTooltip('More actions').first);
     await tester.pumpAndSettle();
-    expect(find.text('Already in the phone’s ’Downloads’'), findsOneWidget);
-    expect(find.text('Save to ’Downloads’'), findsNothing);
+    expect(find.text('Already in Downloads on this phone'), findsOneWidget);
+    expect(find.text('Save to Downloads'), findsNothing);
     expect(find.text('Share'), findsOneWidget);
   });
 
@@ -675,10 +675,10 @@ void main() {
     });
 
     test('errors read as sentences', () {
-      expect(artifactErrorText(const ArtifactError('missing')), 'This file cannot be found; it may have been deleted or moved');
-      expect(artifactErrorText(const DshRemoteException('workspace-file/too-large', 'x')), 'The file is too large to transfer over this connection');
-      expect(artifactErrorText(PlatformException(code: 'permission')), 'No storage permission, so it cannot be saved to ’Downloads’');
-      expect(artifactErrorText(const DshTransportException('down')), 'Could not connect to the engine');
+      expect(artifactErrorText(const ArtifactError('missing')), 'File not found. It may have been deleted or moved.');
+      expect(artifactErrorText(const DshRemoteException('workspace-file/too-large', 'x')), 'File is too large for this connection');
+      expect(artifactErrorText(PlatformException(code: 'permission')), 'No storage permission to save to Downloads');
+      expect(artifactErrorText(const DshTransportException('down')), 'Can’t reach the engine');
     });
   });
 }

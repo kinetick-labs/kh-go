@@ -62,7 +62,7 @@ void main() {
     expect(await store.installed(), isFalse);
     await store.install(zip({..._runtime(), ..._character()}));
     expect(await store.installed(), isTrue);
-    expect(File('${store.pack.path}/character/texture 1/texture_00.png').readAsBytesSync(), [4, 5]);
+    expect(File('${store.pack.path}/character/Texture 1/texture_00.png').readAsBytesSync(), [4, 5]);
     final index = jsonDecode(File('${store.pack.path}/character/index.json').readAsStringSync()) as List;
     expect(index, contains('m.model3.json'));
     final character = await store.character();
@@ -122,7 +122,7 @@ void main() {
     await store.install(
       zip({'character/new.model3.json': utf8.encode('{}'), 'character/character.json': utf8.encode('{"name":"New Character"}')}),
     );
-    expect((await store.character()).name, 'New role');
+    expect((await store.character()).name, 'New Character');
     expect(File('${store.pack.path}/$_core').readAsStringSync(), 'core');
     expect(File('${store.pack.path}/character/m.moc3').existsSync(), isFalse);
   });
@@ -181,17 +181,17 @@ void main() {
       }),
     );
     final pack = store.pack.path;
-    expect((await store.character()).name, 'Big Fat Fish');
+    expect((await store.character()).name, 'big-fat-fish');
     final character = jsonDecode(File('$pack/character/character.json').readAsStringSync()) as Map;
-    expect(character['model'], 'big-fat-fish.model3.json');
-    expect(File('$pack/character/big-fat-fish.4096/texture_00.png').existsSync(), isTrue);
-    expect(File('$pack/character/Animation/wave.motion3.json').existsSync(), isTrue);
-    expect(File('$pack/character/BigFatFish.cmo3').existsSync(), isFalse);
-    expect(File('$pack/character/notes.psd').existsSync(), isFalse);
+    expect(character['model'], 'big-fat-fish/big-fat-fish.model3.json');
+    expect(File('$pack/character/BigFatFish/BigFatFish.4096/texture_00.png').existsSync(), isTrue);
+    expect(File('$pack/character/BigFatFish/Animation/Wave.motion3.json').existsSync(), isTrue);
+    expect(File('$pack/character/BigFatFish/BigFatFish.cmo3').existsSync(), isFalse);
+    expect(File('$pack/character/BigFatFish/notes.psd').existsSync(), isFalse);
     expect(Directory('$pack/character/__MACOSX').existsSync(), isFalse);
     expect(File('$pack/$_core').readAsStringSync(), 'core');
     final index = (jsonDecode(File('$pack/character/index.json').readAsStringSync()) as List).cast<String>();
-    expect(index, containsAll(['big-fat-fish.model3.json', 'Animation/wave.motion3.json', 'character.json']));
+    expect(index, containsAll(['big-fat-fish/big-fat-fish.model3.json', 'BigFatFish/Animation/Wave.motion3.json', 'character.json']));
   });
 
   test('a bare model with no folder, or in folders of its own', () async {

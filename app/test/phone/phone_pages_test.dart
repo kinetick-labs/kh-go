@@ -32,19 +32,19 @@ void main() {
       final h = await pumpPhone(tester, const RestrictedSettingsGuidePage());
       bool selected(String label) => tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, label)).selected;
       expect(selected('vivo / iQOO'), isTrue);
-      expect(find.textContaining('Tap the three dots in the upper right corner and select ‘Allow restricted settings’'), findsOneWidget);
+      expect(find.textContaining('Tap the three dots at the top right'), findsOneWidget);
       expect(find.textContaining('OriginOS'), findsOneWidget);
       expect(find.byType(GuideDiagram), findsOneWidget);
 
       await tester.tap(find.text('Xiaomi / Redmi'));
       await tester.pumpAndSettle();
       expect(selected('Xiaomi / Redmi'), isTrue);
-      expect(find.text('In ‘Advanced settings’, find ‘Allow restricted settings’ and turn it on.'), findsOneWidget);
+      expect(find.text('In “Advanced settings”, find “Allow restricted settings” and turn it on.'), findsOneWidget);
       expect(tester.widget<GuideDiagram>(find.byType(GuideDiagram)).advanced, isTrue);
 
       await tester.tap(find.text('OPPO / OnePlus / realme'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Install over the existing app once'), findsOneWidget);
+      expect(find.textContaining('reinstall the KH Go APK over the existing app'), findsOneWidget);
 
       await tester.tap(find.text('Huawei'));
       await tester.pumpAndSettle();
@@ -52,7 +52,7 @@ void main() {
 
       await tester.tap(find.text('Open app info'));
       await tester.pump();
-      await tester.tap(find.text('Go enable accessibility'));
+      await tester.tap(find.text('Turn on accessibility'));
       await tester.pump();
       expect(h.native!.methods, containsAll(['openAppDetails', 'openAccessibilitySettings']));
     });
@@ -80,7 +80,7 @@ void main() {
             status: phoneStatus(device: {'manufacturer': manufacturer, 'sdkInt': 35, 'sideloaded': true}),
           ),
         );
-        await tester.tap(find.text('Self-connect ADB'));
+        await tester.tap(find.text('Direct ADB'));
         await tester.pumpAndSettle();
         await openPhoneFold(tester, 'phone-adb-pairing-help');
         expect(find.textContaining('USB debugging (Security settings)'), manufacturer == 'Xiaomi' ? findsOneWidget : findsNothing);
@@ -97,7 +97,7 @@ void main() {
         );
         await tester.tap(find.text('Shizuku'));
         await tester.pumpAndSettle();
-        expect(find.textContaining('Official Shizuku'), sdk >= 37 ? findsOneWidget : findsNothing);
+        expect(find.textContaining('official Shizuku release'), sdk >= 37 ? findsOneWidget : findsNothing);
       });
     }
 
@@ -109,47 +109,47 @@ void main() {
           status: phoneStatus(androidOk: false, shizukuInstalled: true, shizukuRunning: true, shizukuGranted: true),
         ),
       );
-      expect(find.text('This phone cannot use it: Android 14 or later is required.'), findsOneWidget);
-      expect(find.textContaining('Keep the screen on and unlocked'), findsNothing);
+      expect(find.text('This phone needs Android 14 or later to use this feature.'), findsOneWidget);
+      expect(find.textContaining('Keep the screen on and unlocked.'), findsNothing);
       await openPhoneFold(tester, 'phone-dnd-options');
-      expect(find.textContaining('Keep the screen on and unlocked'), findsOneWidget);
-      expect(find.textContaining('Reactivate after restarting the phone'), findsOneWidget);
-      expect(find.textContaining('Keep wireless debugging on'), findsOneWidget);
+      expect(find.textContaining('Keep the screen on and unlocked.'), findsOneWidget);
+      expect(find.textContaining('Reactivate after restarting your phone.'), findsOneWidget);
+      expect(find.textContaining('stay on Wi-Fi with Wireless debugging on'), findsOneWidget);
       await tester.tap(find.text('Shizuku'));
       await tester.pumpAndSettle();
-      expect(button(tester, 'Enable with Shizuku').onPressed, isNull);
+      expect(button(tester, 'Turn on with Shizuku').onPressed, isNull);
     });
 
     testWidgets('Shizuku: install link, grant, enable, turn off', (tester) async {
       final h = await pumpPhone(tester, const PhoneDndPage());
       await tester.tap(find.text('Shizuku'));
       await tester.pumpAndSettle();
-      expect(find.text('Open the Shizuku website'), findsOneWidget);
-      expect(find.text('Enable with Shizuku'), findsNothing);
+      expect(find.text('Open Shizuku website'), findsOneWidget);
+      expect(find.text('Turn on with Shizuku'), findsNothing);
 
       h.native!.push(phoneStatus(shizukuInstalled: true));
       await settlePhone(tester);
-      expect(find.textContaining('Start via wireless debugging'), findsOneWidget);
+      expect(find.textContaining('Start via Wireless debugging'), findsOneWidget);
 
       h.native!.push(phoneStatus(shizukuInstalled: true, shizukuRunning: true));
       await settlePhone(tester);
-      await tester.tap(find.text('Grant permission to KH Go'));
+      await tester.tap(find.text('Allow KH Go'));
       await tester.pump();
       expect(h.native!.callsOf('requestShizukuPermission'), hasLength(1));
 
       h.native!.push(phoneStatus(shizukuInstalled: true, shizukuRunning: true, shizukuGranted: true));
       await settlePhone(tester);
-      expect(find.text('Shizuku is started and authorized; next, connect the background screen.'), findsOneWidget);
-      await tester.tap(find.text('Enable with Shizuku'));
+      expect(find.text('Shizuku is running and authorized. Connect the background screen next.'), findsOneWidget);
+      await tester.tap(find.text('Turn on with Shizuku'));
       await tester.pumpAndSettle();
       expect(h.native!.callsOf('setBackgroundMode').single.arguments, {'mode': 'shizuku'});
-      expect(find.text('Currently using: Shizuku'), findsOneWidget);
-      expect(find.text('Enable with Shizuku'), findsNothing);
+      expect(find.text('Using Shizuku'), findsOneWidget);
+      expect(find.text('Turn on with Shizuku'), findsNothing);
 
       await tester.tap(find.widgetWithText(TextButton, 'Close'));
       await tester.pumpAndSettle();
       expect(h.native!.callsOf('setBackgroundMode').last.arguments, {'mode': 'off'});
-      expect(find.text('Currently using: Shizuku'), findsNothing);
+      expect(find.text('Using Shizuku'), findsNothing);
     });
 
     testWidgets('Sui can grant and enable without the Shizuku manager', (tester) async {
@@ -160,16 +160,16 @@ void main() {
       );
       await openPhoneChannel(tester, 'Sui');
       await tester.pumpAndSettle();
-      expect(find.text('Open the Shizuku website'), findsNothing);
-      expect(find.text('Enable with Sui'), findsNothing);
-      await tester.tap(find.text('Grant permission to KH Go'));
+      expect(find.text('Open Shizuku website'), findsNothing);
+      expect(find.text('Turn on with Sui'), findsNothing);
+      await tester.tap(find.text('Allow KH Go'));
       await tester.pumpAndSettle();
       expect(h.native!.callsOf('requestShizukuPermission').single.arguments, {'provider': 'sui'});
 
       h.native!.push(privilegedStatus(provider: 'sui', running: true, granted: true));
       await settlePhone(tester);
-      expect(find.text('Sui is started and authorized; next, connect the background screen.'), findsOneWidget);
-      await tester.tap(find.text('Enable with Sui'));
+      expect(find.text('Sui is running and authorized. Connect the background screen next.'), findsOneWidget);
+      await tester.tap(find.text('Turn on with Sui'));
       await tester.pumpAndSettle();
       expect(h.native!.callsOf('setBackgroundMode').single.arguments, {'mode': 'sui'});
     });
@@ -182,11 +182,11 @@ void main() {
       );
       await openPhoneChannel(tester, 'Sui');
       await tester.pumpAndSettle();
-      expect(find.text('Enable with Sui'), findsOneWidget);
+      expect(find.text('Turn on with Sui'), findsOneWidget);
       h.native!.push(privilegedStatus(provider: 'sui', granted: true));
       await settlePhone(tester);
-      expect(find.text('Enable with Sui'), findsNothing);
-      expect(find.text('The Sui interface is unavailable. Make sure the module is enabled, restart your phone, and try again.'), findsOneWidget);
+      expect(find.text('Turn on with Sui'), findsNothing);
+      expect(find.text('Sui interface unavailable. Check that the Sui module is enabled, reboot, and retry.'), findsOneWidget);
     });
 
     testWidgets('a refused mode shows the native reason', (tester) async {
@@ -197,7 +197,7 @@ void main() {
       await pumpPhone(tester, const PhoneDndPage(), native: native);
       await tester.tap(find.text('Shizuku'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Enable with Shizuku'));
+      await tester.tap(find.text('Turn on with Shizuku'));
       await tester.pumpAndSettle();
       expect(find.text('This phone cannot create a trusted virtual display'), findsOneWidget);
     });
@@ -208,12 +208,12 @@ void main() {
         const PhoneDndPage(),
         native: FakePhoneNative(status: phoneStatus(wirelessDebugging: null)),
       );
-      await tester.tap(find.text('Self-connect ADB'));
+      await tester.tap(find.text('Direct ADB'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Tap ’Build number’ 7 times'), findsNothing);
+      expect(find.textContaining('tap “Build number” 7 times'), findsNothing);
       await openPhoneFold(tester, 'phone-adb-pairing-help');
-      expect(find.textContaining('Pair the device using a pairing code'), findsWidgets);
-      expect(find.textContaining('Tap ’Build number’ 7 times'), findsOneWidget);
+      expect(find.textContaining('Pair device with pairing code'), findsWidgets);
+      expect(find.textContaining('tap “Build number” 7 times'), findsOneWidget);
       // Unknown wireless-debugging state is not presented as a failed check.
       expect(find.text('Not sure'), findsNothing);
       expect(find.textContaining('Malware'), findsNothing);
@@ -245,7 +245,7 @@ void main() {
 
       h.native!.push(phoneStatus(wirelessDebugging: true, paired: true, adbConnected: true));
       await settlePhone(tester);
-      await tester.tap(find.text('Enable with self-connect ADB'));
+      await tester.tap(find.text('Turn on with Direct ADB'));
       await tester.pumpAndSettle();
       expect(h.native!.callsOf('setBackgroundMode').single.arguments, {'mode': 'adb'});
     });
@@ -256,7 +256,7 @@ void main() {
         const PhoneDndPage(),
         native: FakePhoneNative(status: phoneStatus(paired: true)),
       );
-      await tester.tap(find.text('Self-connect ADB'));
+      await tester.tap(find.text('Direct ADB'));
       await tester.pumpAndSettle();
       await openPhoneFold(tester, 'phone-adb-connect-help');
       await tester.tap(find.text('Connect by port'));
@@ -277,11 +277,11 @@ void main() {
     });
 
     test('summary line for the main page', () {
-      expect(dndSummary(const PhoneBackgroundStatus(androidOk: true)), 'Operate on a screen you cannot see');
+      expect(dndSummary(const PhoneBackgroundStatus(androidOk: true)), 'Works on a hidden screen');
       expect(dndSummary(const PhoneBackgroundStatus()), 'Requires Android 14 or later');
       expect(
         dndSummary(const PhoneBackgroundStatus(androidOk: true, mode: PhoneBackgroundMode.adb, ready: true)),
-        'Self-connect ADB · Ready to use',
+        'Direct ADB · Ready',
       );
       expect(
         dndSummary(const PhoneBackgroundStatus(androidOk: true, mode: PhoneBackgroundMode.shizuku)),
@@ -293,12 +293,12 @@ void main() {
   group('App list', () {
     testWidgets('banks and payment are off limits; WeChat confirms each step', (tester) async {
       await pumpPhone(tester, const PhoneAppRulesPage());
-      final deny = groupTitled('Don’t touch');
-      for (final app in ['Alipay', 'UnionPay', 'China Merchants Bank', 'Industrial and Commercial Bank of China']) {
+      final deny = groupTitled('Hands off');
+      for (final app in ['Alipay', 'UnionPay', 'China Merchants Bank', 'ICBC']) {
         expect(find.descendant(of: deny, matching: find.text(app)), findsOneWidget);
       }
-      expect(find.descendant(of: groupTitled('Confirm every step'), matching: find.text('WeChat')), findsOneWidget);
-      expect(find.text('Passwords, verification codes, payments, and system settings are all handled by you'), findsOneWidget);
+      expect(find.descendant(of: groupTitled('Every step'), matching: find.text('WeChat')), findsOneWidget);
+      expect(find.text('Passwords, verification codes, payments and system settings are up to you'), findsOneWidget);
     });
 
     testWidgets('loosening shows the risk first; tightening does not', (tester) async {
@@ -313,8 +313,8 @@ void main() {
       }
 
       await pick('Alipay', 'As usual');
-      expect(find.text('Let KH Go operate ’Alipay’?'), findsOneWidget);
-      expect(find.textContaining('Freeze account'), findsOneWidget);
+      expect(find.text('Let KH Go operate “Alipay”?'), findsOneWidget);
+      expect(find.textContaining('freeze accounts'), findsOneWidget);
       // Every time, in the danger colour: the cost lands outside the app.
       final notice = tester.widget<RiskNoticeSheet>(find.byType(RiskNoticeSheet)).notice;
       expect(notice.level, RiskLevel.high);
@@ -324,7 +324,7 @@ void main() {
       expect(h.native!.callsOf('setPolicies'), isEmpty);
 
       await pick('Alipay', 'As usual');
-      await tester.tap(find.text('I understand the risk and still want to change it'));
+      await tester.tap(find.text('Change anyway'));
       await tester.pumpAndSettle();
       expect(h.native!.callsOf('setPolicies'), hasLength(1));
       expect(
@@ -334,13 +334,13 @@ void main() {
       // Still listed, so it can be put back.
       expect(find.descendant(of: groupTitled('As usual · Changed by you'), matching: find.text('Alipay')), findsOneWidget);
 
-      await pick('Alipay', 'Don’t touch');
+      await pick('Alipay', 'Hands off');
       expect(find.byType(RiskNoticeSheet), findsNothing);
       expect(h.native!.callsOf('setPolicies'), hasLength(2));
 
       await pick('WeChat', 'As usual');
-      expect(find.text('Stop confirming every step for ’WeChat’?'), findsOneWidget);
-      expect(find.textContaining('Force sign-out'), findsOneWidget);
+      expect(find.text('Stop confirming each step in “WeChat”?'), findsOneWidget);
+      expect(find.textContaining('force-log out accounts'), findsOneWidget);
     });
 
     testWidgets('adds an app by package name', (tester) async {
@@ -355,12 +355,12 @@ void main() {
       await tester.tap(find.text('Add'));
       await tester.pumpAndSettle();
       expect((h.native!.callsOf('setPolicies').single.arguments as Map)['denyPackages'], contains('com.taobao.taobao'));
-      expect(find.descendant(of: groupTitled('Don’t touch'), matching: find.text('Taobao')), findsOneWidget);
+      expect(find.descendant(of: groupTitled('Hands off'), matching: find.text('Taobao')), findsOneWidget);
     });
 
     testWidgets('unreadable list says so', (tester) async {
       await pumpPhone(tester, const PhoneAppRulesPage(), missingNative: true);
-      expect(find.text('Couldn’t read the app list'), findsOneWidget);
+      expect(find.text('Can’t read app rules'), findsOneWidget);
       expect(find.byType(ListPageRow), findsNothing);
     });
   });

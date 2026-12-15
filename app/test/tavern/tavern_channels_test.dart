@@ -68,6 +68,9 @@ void _phone(WidgetTester tester) {
 }
 
 Future<void> _show(WidgetTester tester, Finder finder) async {
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(finder, 200, scrollable: find.byType(Scrollable).last);
+  }
   unawaited(Scrollable.ensureVisible(tester.element(finder), alignment: 0.5));
   await tester.pumpAndSettle();
 }
@@ -203,7 +206,7 @@ void main() {
     // Nothing filled: both required fields say so.
     await tester.tap(find.byKey(const ValueKey('tavern-channel-save')));
     await tester.pumpAndSettle();
-    expect(find.text('Must start with http:// or https://'), findsOneWidget);
+    expect(find.text('Starts with http:// or https://'), findsOneWidget);
     expect(find.text('Enter a model name'), findsOneWidget);
 
     await tester.enterText(find.byKey(const ValueKey('tavern-channel-base-url')), 'https://relay.example/v1');
@@ -272,7 +275,7 @@ void main() {
     await tester.enterText(find.byType(TextField).last, '2.5');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    expect(find.text('Enter a number between 0 and 2'), findsNWidgets(2)); // the caption, and the field's error
+    expect(find.text('Enter a number from 0 to 2'), findsNWidgets(2)); // the caption, and the field's error
 
     await tester.enterText(find.byType(TextField).last, '0.85');
     await tester.tap(find.text('Save'));
@@ -318,7 +321,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('tavern-channel-c1-edit')));
     await tester.pumpAndSettle();
-    expect(find.text('A key is already saved; leave it empty to keep it'), findsOneWidget);
+    expect(find.text('A key is saved; leave empty to keep it'), findsOneWidget);
     await _show(tester, find.byKey(const ValueKey('tavern-channel-delete')));
     await tester.tap(find.byKey(const ValueKey('tavern-channel-delete')));
     await tester.pumpAndSettle();
@@ -329,7 +332,7 @@ void main() {
   });
 
   test('request headers: one "Name: value" a line; anything else is refused', () {
-    expect(tavernParseHeaders('HTTP-Referer: https://a.example\n\nX-Title: 我的 酒馆'), {
+    expect(tavernParseHeaders('HTTP-Referer: https://a.example\n\nX-Title: My Tavern'), {
       'HTTP-Referer': 'https://a.example',
       'X-Title': 'My Tavern',
     });
@@ -412,7 +415,7 @@ void main() {
     await tester.pumpWidget(_app(_Keys(), const TavernSettingsPage()));
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-auxiliary'));
-    expect(find.descendant(of: row, matching: find.text('Auto')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('Automatic')), findsOneWidget);
 
     await tester.tap(row);
     await tester.pumpAndSettle();
@@ -423,7 +426,7 @@ void main() {
 
     await _container(tester).read(tavernSettingsProvider.notifier).deleteChannel('c1');
     await tester.pumpAndSettle();
-    expect(find.descendant(of: row, matching: find.text('Auto')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('Automatic')), findsOneWidget);
   });
 
   testWidgets('a stored key can be cleared on the channel page', (tester) async {
@@ -436,7 +439,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-channel-key-clear')));
     await tester.pumpAndSettle();
-    expect(find.text('The key is cleared on save'), findsOneWidget);
+    expect(find.text('The key is cleared when you save'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tavern-channel-save')));
     await tester.pumpAndSettle();
     expect(keys.stored, isEmpty);
@@ -456,7 +459,7 @@ void main() {
     await tester.enterText(field, 'not a header');
     await tester.tap(find.byKey(const ValueKey('tavern-channel-save')));
     await tester.pumpAndSettle();
-    expect(find.text('Write each line as “Name: Value”'), findsOneWidget);
+    expect(find.text('Write each line as “Name: value”'), findsOneWidget);
 
     await tester.enterText(field, 'X-Title: My Tavern');
     await tester.tap(find.byKey(const ValueKey('tavern-channel-save')));

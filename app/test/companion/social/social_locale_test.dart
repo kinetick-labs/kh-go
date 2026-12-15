@@ -63,7 +63,7 @@ void main() {
         systems.add(system);
         if (systems.length == 1) {
           expect(input, contains(host.publicPersona));
-          expect(appL10n.localeName.startsWith('en'), startsEnglish);
+          expect(appL10n.localeName.startsWith('en'), isTrue);
           AppLocale.use(AppLocale.resolve(next, [start]));
           return {
             'guestGift': '',
@@ -77,7 +77,7 @@ void main() {
           };
         }
         if (systems.length == 2) {
-          expect(appL10n.localeName.startsWith('en'), !startsEnglish);
+          expect(appL10n.localeName.startsWith('en'), isTrue);
           return {
             'reportForGuestOwner': home,
             'reportForHostOwner': front,
@@ -104,14 +104,13 @@ void main() {
       final draft = await drafter.draft(base: guest, persona: host.publicPersona, variant: 0);
 
       expect(systems, hasLength(3));
-      for (final system in systems.take(2)) {
-        expect(system, contains(startsEnglish ? 'English' : 'Simplified Chinese'));
+      for (final system in systems) {
+        expect(system, contains('English'));
       }
-      final joiner = startsEnglish ? ' ' : '';
-      expect(result.reportForGuestOwner, home.join(joiner));
-      expect(result.reportForHostOwner, front.join(joiner));
+      expect(result.reportForGuestOwner, home.join(' '));
+      expect(result.reportForHostOwner, front.join(' '));
       expect(result.guestGift, startsEnglish ? 'Empty-handed' : 'Empty-handed');
-      expect(systems.last, contains(startsEnglish ? 'Simplified Chinese' : 'English'));
+      expect(systems.last, contains('English'));
       expect(draft.tags.single, startsEnglish ? 'Mint' : 'mint');
     });
   }

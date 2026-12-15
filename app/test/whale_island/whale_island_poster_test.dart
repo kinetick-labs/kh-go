@@ -103,8 +103,8 @@ void main() {
       expect(find.byKey(const ValueKey('whale-island-poster-cover')), findsNothing);
       expect(find.text(english ? 'Whale Island #42' : 'Whale Island No. 42'), findsOneWidget);
       // The room's name in one script as the title, in the other beside the number.
-      expect(find.text(english ? 'Tea in Blossom Haze' : 'Sakura Mist Teahouse'), findsOneWidget);
-      expect(find.text(english ? 'Sakura Mist Teahouse' : 'Tea in Blossom Haze'), findsOneWidget);
+      expect(find.text(english ? 'Tea in Blossom Haze' : 'Cherry mist tea house'), findsOneWidget);
+      expect(find.text(english ? 'Cherry mist tea house' : 'Tea in Blossom Haze'), findsOneWidget);
       expect(find.text(english ? 'The tea half cold,\nthe blossoms still falling.' : 'The tea is half cold,\nthe flowers are still falling.'), findsOneWidget);
       expect(find.text('@flyingfish_dev'), findsOneWidget);
       expect(find.text('2026.08.22'), findsOneWidget);
@@ -149,8 +149,8 @@ void main() {
     expect(find.byKey(const ValueKey('whale-island-poster-snapshot')), findsNothing);
     // A preview has no number: the header says so and the footer says how to get one.
     expect(find.textContaining('No. Jingyu'), findsNothing);
-    expect(find.text('Whale Island · Number pending'), findsOneWidget);
-    expect(find.text('Star it to claim your number'), findsOneWidget);
+    expect(find.text('Whale Island · unnumbered'), findsOneWidget);
+    expect(find.text('Star KH Go to get your number'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -222,7 +222,7 @@ void main() {
     expect(savedFiles.length, 1);
     expect(savedFiles.single.$1, _samplePngBytes);
     expect(savedFiles.single.$2, 'dsh_whale_island_no_00042.png');
-    expect(find.text('Saved to album'), findsOneWidget);
+    expect(find.text('Saved to Photos'), findsOneWidget);
 
     // Tap Share Card.
     await tester.tap(find.byKey(const ValueKey('whale-island-poster-share')));
@@ -231,7 +231,7 @@ void main() {
     expect(sharedCalls.length, 1);
     expect(sharedCalls.single.$1, _samplePngBytes);
     expect(sharedCalls.single.$2, 'dsh_whale_island_no_00042.png');
-    expect(sharedCalls.single.$3, contains('Whale Island No. 42'));
+    expect(sharedCalls.single.$3, contains('Whale Island #42'));
     expect(sharedCalls.single.$3, contains('github.com/ccch1mneyyy/dsh-go'));
 
     // Let saved-check reset timer settle cleanly.
@@ -281,7 +281,7 @@ void main() {
     expect(successMedia.saved.length, 1);
     expect(successMedia.saved.single.name, 'dsh_whale_island_no_00007.png');
     expect(successMedia.saved.single.mime, 'image/png');
-    expect(find.text('Saved to album'), findsOneWidget);
+    expect(find.text('Saved to Photos'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
 
     // 2) Unsupported desktop / missing plugin channel -> clear failure SnackBar without throwing.
@@ -307,7 +307,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('whale-island-poster-save')));
     await tester.pumpAndSettle();
-    expect(find.text('Save failed; use system sharing instead'), findsOneWidget);
+    expect(find.text("Couldn't save—try system share instead"), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

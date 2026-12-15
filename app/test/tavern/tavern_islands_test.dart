@@ -20,7 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_fonts.dart';
 
-const _status = '<div class=’bar’><b>Affection</b> 42</div>';
+const _status = '<div class="bar"><b>Affection</b> 42</div>';
 
 TavernMessage _message(
   String node,
@@ -63,7 +63,7 @@ void main() {
   test('a message is cut into Markdown and islands where it carries HTML', () {
     expect(tavernParts('She smiled. *nodded*'), [isA<TavernTextPart>()]);
     // An ```html block between text: three parts, the block as it is.
-    final fenced = tavernParts('她推开门。\n\n```html\n$_status\n```\n\n「进来吧。」');
+    final fenced = tavernParts('She pushed the door open.\n\n```html\n$_status\n```\n\n"Come in."');
     expect(fenced.map((p) => p.runtimeType), [TavernTextPart, TavernIslandPart, TavernTextPart]);
     expect((fenced[1] as TavernIslandPart).html, _status);
     expect((fenced[0] as TavernTextPart).markdown, 'She pushed the door open.');
@@ -75,7 +75,7 @@ void main() {
     expect(tavernParts('She <b>smiled</b>.'), [isA<TavernTextPart>()]);
 
     // Raw block HTML: the whole text becomes a page, its other paragraphs <p>.
-    final raw = tavernParts('<style>.bar{color:red}</style>\n\n她*笑*了。\n第二行\n\n$_status').single as TavernIslandPart;
+    final raw = tavernParts('<style>.bar{color:red}</style>\n\nShe *smiled*.\nSecond line\n\n$_status').single as TavernIslandPart;
     expect(raw.html, contains('<style>.bar{color:red}</style>'));
     expect(raw.html, contains('<p>She <em>smiled</em>.<br>Second line</p>'));
     expect(raw.html, contains(_status));
@@ -110,8 +110,8 @@ void main() {
     // Unfenced, with blank lines in its CSS and code: those stay as written.
     final bare =
         tavernParts(
-              '<div><details><summary>变量</summary>[1]</details></div>\n<style>\n.x{}\n\n.y{}\n</style>\n\n'
-              '<script>\nvar a = 1;\n\nvar b = a*2*3;\n</script>\n\n她*笑*了。',
+              '<div><details><summary>Variables</summary>[1]</details></div>\n<style>\n.x{}\n\n.y{}\n</style>\n\n'
+              '<script>\nvar a = 1;\n\nvar b = a*2*3;\n</script>\n\nShe *smiled*.',
             ).single
             as TavernIslandPart;
     expect(bare.html, contains('<style>\n.x{}\n\n.y{}\n</style>'));
@@ -139,9 +139,9 @@ void main() {
   });
 
   test('a long style block retains every blank line and the narration on each side', () {
-    final rules = List.generate(2000, (i) => '.行$i{padding:1px;margin:0;display:block;color:#abc;}');
+    final rules = List.generate(2000, (i) => '.line$i{padding:1px;margin:0;display:block;color:#abc;}');
     final css = '<style>\n${rules.join('\n \t\n')}\n</style>';
-    expect(tavernHtmlBlocks('开头\n\n$css\n\n结尾'), ['Beginning', css, 'End']);
+    expect(tavernHtmlBlocks('Beginning\n\n$css\n\nEnd'), ['Beginning', css, 'End']);
   });
 
   test('zod and YAML go only into the islands that could use them', () {
@@ -224,7 +224,7 @@ void main() {
   test('the island defers font links even when card scripts are disabled and omits them offline', () {
     const font = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter">';
     String page(bool offline) => tavernIslandDocument(
-      '$font<article>正文</article>',
+      '$font<article>Body</article>',
       text: const Color(0xff112233),
       accent: const Color(0xff445566),
       fontSize: 15,
@@ -235,7 +235,7 @@ void main() {
     expect(
       page(false),
       contains(
-        '<link disabled data-dsh-font rel=’stylesheet’ href=’https://fonts.googleapis.com/css2?family=Inter’><article>Body</article>',
+        '<link disabled data-dsh-font rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter"><article>Body</article>',
       ),
     );
     expect(page(false), contains("script-src-attr 'none'"));
@@ -308,7 +308,7 @@ void main() {
     }
     expect(tavernIslandHasScript('<p>x</p>'), isFalse);
     // An inline handler runs as a script does.
-    expect(tavernIslandReadsStory('<button onclick=’getVariables()’>View</button>'), isTrue);
+    expect(tavernIslandReadsStory('<button onclick="getVariables()">View</button>'), isTrue);
     expect(tavernIslandHasScript('<p onclick="go()">x</p>'), isTrue);
     String page({bool noScripts = false}) => tavernIslandDocument(
       _status,
@@ -447,10 +447,10 @@ void main() {
       tavernIslandFormatsMessages('<button onclick=render(formatAsDisplayedMessage(this.textContent))>Format</button>'),
       isTrue,
     );
-    expect(tavernIslandFormatsMessages('<button onClick=read() title=’formatAsDisplayedMessage’>Read</button>'), isFalse);
+    expect(tavernIslandFormatsMessages('<button onClick=read() title="formatAsDisplayedMessage">Read</button>'), isFalse);
     for (final html in [
       '<button onclick=read()>formatAsDisplayedMessage</button>',
-      '<button title=’example onclick=formatAsDisplayedMessage(x)’>Read</button>',
+      '<button title="example onclick=formatAsDisplayedMessage(x)">Read</button>',
       '<p>example onclick=formatAsDisplayedMessage(x)</p>',
       '<!-- <button onclick=formatAsDisplayedMessage(x)> -->',
     ]) {
@@ -514,7 +514,7 @@ void main() {
       displayRules: () => [
         {
           'effective': true,
-          'raw': {'placement': [2], 'markdownOnly': true, 'findRegex': '/晴/g', 'replaceString': '**Sunny**'},
+          'raw': {'placement': [2], 'markdownOnly': true, 'findRegex': '/Clear/g', 'replaceString': '**Clear**'},
         },
       ],
       floors: {
@@ -523,7 +523,7 @@ void main() {
           floor: 2,
           data: const {
             'stat_data': {
-              'World': {'Date': 'Jan 17', 'Weather': 'Clear'},
+              'world': {'date': 'Jan 17', 'weather': 'Clear'},
             },
           },
         ),
@@ -571,10 +571,10 @@ void main() {
   });
 
   testWidgets("a message's HTML is an island; the words around it stay native", (tester) async {
-    await _chat(tester, '她推开门。\n\n```html\n$_status\n```\n\n「进来吧。」');
+    await _chat(tester, 'She pushed the door open.\n\n```html\n$_status\n```\n\n"Come in."');
     expect(find.byKey(const ValueKey('island:$_status')), findsOneWidget);
     expect(find.byWidgetPredicate((w) => w is MarkdownBody && w.text.trim() == 'She pushed the door open.'), findsWidgets);
-    expect(find.byWidgetPredicate((w) => w is MarkdownBody && w.text.trim() == '’Come in.’'), findsWidgets);
+    expect(find.byWidgetPredicate((w) => w is MarkdownBody && w.text.trim() == '"Come in."'), findsWidgets);
   });
 
   testWidgets('with Web pages in messages off, it is all text', (tester) async {

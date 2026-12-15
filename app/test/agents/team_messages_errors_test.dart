@@ -131,7 +131,7 @@ void main() {
     await pumpFrames(tester, 8);
     expect(find.text('lead'), findsOneWidget);
     expect(find.text('Review changes'), findsOneWidget);
-    expect(find.text('Test for adding connection points'), findsOneWidget);
+    expect(find.text('Add rapid-click tests'), findsOneWidget);
     expect(find.text('Check CI logs'), findsNothing);
   });
 

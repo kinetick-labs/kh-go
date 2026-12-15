@@ -32,7 +32,7 @@ void main() {
     expect(group.hostCharacterId, _lin);
     expect(group.members.map((m) => m.characterId), [_lin, _star]);
     expect(group.maxSpeakersPerTurn, 3);
-    expect(group.title, 'Lin Wan, Star Map');
+    expect(group.title, 'Lin Wan,Star chart');
 
     final summary = (await tavern.watchChats(characterId: _star).first).single;
     expect(summary.kind, TavernChatKind.group);

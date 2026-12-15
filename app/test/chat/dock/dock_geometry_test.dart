@@ -63,7 +63,7 @@ void main() {
       testWidgets('text starts where the strip text does', (tester) async {
         await _pumpFull(tester, textScale: scale);
         final stripText = tester.getRect(find.text('run')).left - tester.getRect(find.byType(ActivityStrip)).left;
-        final todoText = tester.getRect(find.text('3/7 · Doing: running tests')).left - _glass(tester, TodoBar).left;
+        final todoText = tester.getRect(find.text('3/7 · Working on: Run tests')).left - _glass(tester, TodoBar).left;
         final goalText = tester.getRect(find.text('Goal')).left - _glass(tester, GoalBar).left;
         expect(todoText, moreOrLessEquals(DockMetrics.textStart, epsilon: _eps));
         expect(goalText, moreOrLessEquals(DockMetrics.textStart, epsilon: _eps));
@@ -91,7 +91,7 @@ void main() {
         await tester.tap(find.byType(TodoBar));
         await pumpFrames(tester, 6);
         final header = tester.getCenter(find.byIcon(AppIcons.todo));
-        final headerText = tester.getRect(find.text('3/7 · Doing: running tests')).left;
+        final headerText = tester.getRect(find.text('3/7 · Working on: Run tests')).left;
         for (final row in tester.widgetList<TodoDockRow>(find.byType(TodoDockRow)).take(4)) {
           final glyph = tester.getCenter(find.descendant(of: find.byWidget(row), matching: find.byType(Icon)));
           final text = tester.getRect(find.text(row.todo.content));

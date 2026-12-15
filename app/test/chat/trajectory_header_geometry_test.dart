@@ -36,7 +36,7 @@ void main() {
     await tester.pump();
     final close = find.byType(SheetIconButton);
     final initial = tester.getRect(close);
-    final title = find.byWidgetPredicate((w) => w is Text && (w.textSpan?.toPlainText().startsWith('Current turn trace') ?? false));
+    final title = find.byWidgetPredicate((w) => w is Text && (w.textSpan?.toPlainText().startsWith('Turn trajectory') ?? false));
     expect(initial.center.dy, closeTo(tester.getCenter(title).dy, 0.5));
     // The 44px hit target contains a centered 32px visible circle.
     expect(initial.right - 6, closeTo(390 - 20, 0.5));
@@ -86,7 +86,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(SheetDragHandle), findsOneWidget);
       expect(find.byTooltip('Close'), findsNothing);
-      final title = find.byWidgetPredicate((w) => w is Text && (w.textSpan?.toPlainText().startsWith('Current turn trace') ?? false));
+      final title = find.byWidgetPredicate((w) => w is Text && (w.textSpan?.toPlainText().startsWith('Turn trajectory') ?? false));
       final column = find.ancestor(of: title, matching: find.byType(Expanded)).first;
       final rect = tester.getRect(column);
       expect(rect.left, closeTo(20, 0.01));

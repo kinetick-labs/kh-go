@@ -77,7 +77,7 @@ void main() {
     _islands.gone();
     await tester.pump();
     await tester.pump();
-    expect(find.text('Web page closed'), findsOneWidget);
+    expect(find.text('Page closed'), findsOneWidget);
     expect(find.text('Reopen'), findsOneWidget);
     // The dead WebView is out of the tree, then destroyed.
     expect(find.byKey(fakeWebViewKey), findsNothing);
@@ -91,7 +91,7 @@ void main() {
     final second = _web.controllers.last;
     expect(second.loads, [_url]);
     expect(_islands.attached.map((a) => a.id), [first.webViewIdentifier, second.webViewIdentifier]);
-    expect(find.text('Web page closed'), findsNothing);
+    expect(find.text('Page closed'), findsNothing);
     expect(find.byKey(fakeWebViewKey), findsOneWidget);
     // Nothing more is asked of the dead one.
     expect(first.loads, hasLength(1));
@@ -133,23 +133,23 @@ void main() {
 
     first.fail();
     await tester.pump();
-    expect(find.text('The page did not open'), findsNothing);
+    expect(find.text('Couldn’t open the page'), findsNothing);
     expect(find.byKey(fakeWebViewKey), findsOneWidget);
 
     // Failures of this page still reach its error UI and retry action.
     second.fail();
     await tester.pump();
-    expect(find.text('The page did not open'), findsOneWidget);
+    expect(find.text('Couldn’t open the page'), findsOneWidget);
     await tester.tap(find.text('Retry'));
     await tester.pump();
     expect(second.loads, [_url, _url]);
     expect(first.loads, [_url]);
     first.start();
     await tester.pump();
-    expect(find.text('The page did not open'), findsOneWidget);
+    expect(find.text('Couldn’t open the page'), findsOneWidget);
     second.start();
     await tester.pump();
-    expect(find.text('The page did not open'), findsNothing);
+    expect(find.text('Couldn’t open the page'), findsNothing);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
   });
 
@@ -214,7 +214,7 @@ void main() {
     page.fail();
     await _settle(tester);
     expect(page.scripts, isEmpty);
-    expect(find.text('Web page closed'), findsOneWidget);
+    expect(find.text('Page closed'), findsOneWidget);
     expect(find.text('Reopen'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());

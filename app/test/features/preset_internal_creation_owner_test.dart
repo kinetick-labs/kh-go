@@ -87,7 +87,7 @@ void main() {
           ));
           await tester.tap(find.text('open real preset editor'));
           await pumpFrames(tester, 8);
-          await tester.enterText(find.widgetWithText(TextField, 'e.g. code review'), 'Inner owner');
+          await tester.enterText(find.widgetWithText(TextField, 'For example: Code review'), 'Inner owner');
           await pumpFrames(tester, 2);
           final page = tester.element(find.byType(PresetEditorPage));
           final container = ProviderScope.containerOf(page);

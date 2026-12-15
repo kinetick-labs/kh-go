@@ -163,7 +163,7 @@ void main() {
     expect(path, tavern.paths.single);
     expect(name, matches(RegExp(r'^dshgo-tavern-\d{8}-\d{4}\.zip$')));
     expect(File(path).existsSync(), isTrue);
-    expect(find.text('Backup complete: 12 files, 3.5 MB'), findsOneWidget);
+    expect(find.text('Backed up: 12 files, 3.5 MB'), findsOneWidget);
   });
 
   testWidgets('later exports keep the ZIP already handed to a share recipient', (tester) async {
@@ -192,18 +192,18 @@ void main() {
 
   testWidgets('a backup that fails says so and hands nothing on', (tester) async {
     final shared = await _open(tester, PreviewTavern(tick: Duration.zero));
-    await _tap(tester, 'tavern-backup', completed: () => find.textContaining('Backup failed').evaluate().isNotEmpty);
+    await _tap(tester, 'tavern-backup', completed: () => find.textContaining("Couldn't back up").evaluate().isNotEmpty);
     expect(shared, isEmpty);
     expect(_temp.listSync(), isEmpty);
-    expect(find.textContaining('Backup failed'), findsOneWidget);
+    expect(find.textContaining("Couldn't back up"), findsOneWidget);
   });
 
   testWidgets('an unusable backup directory leaves its file alone and reports failure', (tester) async {
     final blocker = File('${_temp.path}/cache')..writeAsStringSync('keep');
     final tavern = _Backed();
     final shared = await _open(tester, tavern, backupDirectory: Directory(blocker.path));
-    await _tap(tester, 'tavern-backup', completed: () => find.textContaining('Backup failed').evaluate().isNotEmpty);
-    expect(find.textContaining('Backup failed'), findsOneWidget);
+    await _tap(tester, 'tavern-backup', completed: () => find.textContaining("Couldn't back up").evaluate().isNotEmpty);
+    expect(find.textContaining("Couldn't back up"), findsOneWidget);
     expect(tavern.paths, isEmpty);
     expect(shared, isEmpty);
     expect(blocker.readAsStringSync(), 'keep');
@@ -221,7 +221,7 @@ void main() {
       },
     );
     await _tap(tester, 'tavern-restore');
-    expect(find.text('Replace the current tavern with this backup?'), findsOneWidget);
+    expect(find.text('Replace this tavern with this backup?'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
     expect(restored, isEmpty);
@@ -249,6 +249,6 @@ void main() {
     await _tap(tester, 'tavern-restore');
     await tester.tap(find.widgetWithText(TextButton, 'Restore'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Recovery failed; the current data is untouched'), findsOneWidget);
+    expect(find.textContaining("Couldn't restore; nothing here changed"), findsOneWidget);
   });
 }

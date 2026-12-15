@@ -111,7 +111,7 @@ void main() {
       },
       'emptyState': {
         'heroStyle': 'seal',
-        'heroGlyph': 'Bamboo Melody',
+        'heroGlyph': '竹韵',
         'heroScale': 1.4,
         'greeting': {'zh': 'As if we meet'},
         'subtitle': {'zh': 'Write slowly', 'en': 'Take your time'},
@@ -124,7 +124,7 @@ void main() {
     expect(pack.typography.headingWeight, 700);
     expect(pack.shapes.cardRadius, 0);
     expect(pack.components.turnDivider, ThemeTurnDivider.dashed);
-    expect(pack.emptyState.heroGlyph, 'Bamboo Melody');
+    expect(pack.emptyState.heroGlyph, '竹韵');
     expect(pack.palette.dark.cardFill, 0xCC1A2521);
     expect(
       [
@@ -196,11 +196,11 @@ void main() {
 
   test('glyph and seal heroes require a 1 to 4 character heroGlyph', () {
     ThemePack parse(Map<String, Object?> emptyState) => ThemePack.parse(seamManifest({'emptyState': emptyState}));
-    expect(parse({'heroStyle': 'glyph', 'heroGlyph': 'ink'}).emptyState.heroStyle, ThemeHeroStyle.glyph);
-    expect(parse({'heroGlyph': '😀aTextb'}).emptyState.heroGlyph, '😀aTextb');
+    expect(parse({'heroStyle': 'glyph', 'heroGlyph': '墨'}).emptyState.heroStyle, ThemeHeroStyle.glyph);
+    expect(parse({'heroGlyph': '😀a文b'}).emptyState.heroGlyph, '😀a文b');
     expect(() => parse({'heroStyle': 'glyph'}), throwsFormatException);
     expect(() => parse({'heroStyle': 'seal'}), throwsFormatException);
-    expect(() => parse({'heroStyle': 'seal', 'heroGlyph': 'One two three four five'}), throwsFormatException);
+    expect(() => parse({'heroStyle': 'seal', 'heroGlyph': '一二三四五'}), throwsFormatException);
     expect(() => parse({'heroStyle': 'seal', 'heroGlyph': ' '}), throwsFormatException);
   });
 

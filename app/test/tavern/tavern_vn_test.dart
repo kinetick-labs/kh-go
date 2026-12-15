@@ -144,9 +144,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.fling(find.byKey(_box), const Offset(300, 0), 1000);
     await tester.pumpAndSettle();
-    expect(markers.last, 'Excited');
+    expect(markers.last, 'excited');
     final calls = markers.length;
-    text.value = {'a': 'A', 'b': '[Emoji: added]Same sentence.\n\n$calm\n\n$excited', 'c': 'C'};
+    text.value = {'a': 'A', 'b': '[emotion: added]Same sentence.\n\n$calm\n\n$excited', 'c': 'C'};
     await tester.pumpAndSettle();
     expect(find.text('4/5'), findsOneWidget);
     expect(markers, hasLength(calls));
@@ -380,7 +380,21 @@ void main() {
     const text = 'She <b>smiled</b>![image](a.png)';
     final cuts = tavernTypingCuts(text);
     final pieces = [for (final c in cuts) text.substring(0, c)];
-    expect(pieces, ['She', 'She <b>', 'She<b>laughs', 'She <b>laughs</b>', 'She <b>laughed</b>', 'She <b>smiled</b>![image](a.png)']);
+    expect(pieces, [
+      'S',
+      'Sh',
+      'She',
+      'She ',
+      'She <b>',
+      'She <b>s',
+      'She <b>sm',
+      'She <b>smi',
+      'She <b>smil',
+      'She <b>smile',
+      'She <b>smiled',
+      'She <b>smiled</b>',
+      'She <b>smiled</b>![image](a.png)',
+    ]);
     // Characters, not code units: an emoji is never cut in half.
     expect(tavernTypingCuts('a👋🏽b'), ['a'.length, 'a👋🏽'.length, 'a👋🏽b'.length]);
   });

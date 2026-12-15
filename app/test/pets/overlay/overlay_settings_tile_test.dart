@@ -67,10 +67,10 @@ void _companionChosen() => SharedPreferences.setMockInitialValues({PetPrefsContr
 
 /// 「App 外显示」 without the permission: the first-time notice, then 去设置.
 Future<void> _turnOnThroughNotice(WidgetTester tester) async {
-  await tester.tap(find.text('Show outside app'));
+  await tester.tap(find.text('Show outside the app'));
   await settlePhone(tester);
   await tester.pumpAndSettle();
-  expect(find.text('Display over other apps?'), findsOneWidget);
+  expect(find.text('Show over other apps?'), findsOneWidget);
   await tester.tap(find.byKey(const ValueKey('risk-confirm')));
   await tester.pumpAndSettle();
   await settlePhone(tester);
@@ -78,7 +78,7 @@ Future<void> _turnOnThroughNotice(WidgetTester tester) async {
 
 bool _switchOn(WidgetTester tester) => tester
     .widget<Switch>(
-      find.descendant(of: find.widgetWithText(SettingsSwitchTile, 'Show outside app'), matching: find.byType(Switch)),
+      find.descendant(of: find.widgetWithText(SettingsSwitchTile, 'Show outside the app'), matching: find.byType(Switch)),
     )
     .value;
 
@@ -88,25 +88,25 @@ void main() {
   testWidgets('nothing without the native side', (tester) async {
     removeOverlayNative();
     await _pump(tester);
-    expect(find.text('Show outside app'), findsNothing);
+    expect(find.text('Show outside the app'), findsNothing);
   });
 
   testWidgets('off: one switch; on: Show when needed / Always show', (tester) async {
     final native = FakeOverlayNative(permission: 'granted')..install();
     await _pump(tester);
     expect(_switchOn(tester), isFalse);
-    expect(find.text('Always show'), findsNothing);
+    expect(find.text('Always'), findsNothing);
 
-    await tester.tap(find.text('Show outside app'));
+    await tester.tap(find.text('Show outside the app'));
     await settlePhone(tester);
     await tester.pumpAndSettle();
     // Already allowed: nothing to say first.
     expect(find.byType(RiskNoticeSheet), findsNothing);
     expect(native.enabled, isTrue);
     expect(_switchOn(tester), isTrue);
-    expect(find.text('Show when needed'), findsOneWidget);
+    expect(find.text('When active'), findsOneWidget);
 
-    await tester.tap(find.text('Always show'));
+    await tester.tap(find.text('Always'));
     await settlePhone(tester);
     expect(native.alwaysShow, isTrue);
   });
@@ -114,31 +114,31 @@ void main() {
   testWidgets('Show in floating window: the pixel pet by default; she can be picked and taken back', (tester) async {
     FakeOverlayNative(permission: 'granted', enabled: true).install();
     await _pump(tester, companionProblem: null);
-    expect(find.text('Show in floating window'), findsOneWidget);
+    expect(find.text('Show in the floating window'), findsOneWidget);
     final row = tester.widget<SettingsSegmentTile<PetOverlayRenderer>>(_renderer);
     expect(row.selected, PetOverlayRenderer.pixel);
     expect(row.subtitle, isNull);
     expect(_framing, findsNothing);
 
-    await tester.tap(find.text('Her in the cabin'));
+    await tester.tap(find.text('Room companion'));
     await settlePhone(tester);
     await tester.pumpAndSettle();
     expect(_prefs(tester).overlayRenderer, PetOverlayRenderer.companion);
-    expect(find.text('Tap to interact with her; double-tap to open chat. Uses more battery than the pixel pet and stops when the screen is off or hidden'), findsOneWidget);
+    expect(find.text('Tap to play with her, tap twice to open the chat. Uses more battery than the pixel pet. It stops when the screen is off or the window is hidden'), findsOneWidget);
     expect(_framing, findsOneWidget);
 
     await tester.tap(find.text('Pixel pet'));
     await settlePhone(tester);
     await tester.pumpAndSettle();
     expect(_prefs(tester).overlayRenderer, PetOverlayRenderer.pixel);
-    expect(find.text('Tap to interact with her; double-tap to open chat. Uses more battery than the pixel pet and stops when the screen is off or hidden'), findsNothing);
+    expect(find.text('Tap to play with her, tap twice to open the chat. Uses more battery than the pixel pet. It stops when the screen is off or the window is hidden'), findsNothing);
     expect(_framing, findsNothing);
   });
 
   testWidgets('iOS PiP does not offer the unimplemented WebView companion renderer', (tester) async {
     FakeOverlayNative(platform: 'ios', permission: 'granted', enabled: true).install();
     await _pump(tester, companionProblem: null);
-    expect(find.text('Show outside app'), findsOneWidget);
+    expect(find.text('Show outside the app'), findsOneWidget);
     expect(_renderer, findsNothing);
   });
 
@@ -146,16 +146,16 @@ void main() {
     SharedPreferences.setMockInitialValues({'companion_name': 'Xiaolan'});
     FakeOverlayNative(permission: 'granted', enabled: true).install();
     await _pump(tester, companionProblem: null);
-    expect(find.text('Xiaolan in the cabin'), findsOneWidget);
-    expect(find.text('Her in the cabin'), findsNothing);
+    expect(find.text('Xiaolan from the Room'), findsOneWidget);
+    expect(find.text('Room companion'), findsNothing);
   });
 
   for (final (reason, says) in const [
-    ('companion_runtime_missing', 'First go to the Companion Cabin and invite a character'),
-    ('companion_runtime_mismatch', 'Character pack is incomplete; go to the Companion Cabin and import it again'),
-    ('companion_missing_texture', 'Character pack is incomplete; go to the Companion Cabin and import it again'),
-    ('companion_storage', 'This phone can’t bring her out right now'),
-    ('companion_some_new_code', 'This phone can’t bring her out right now'),
+    ('companion_runtime_missing', 'Invite a character in the Companion Room first'),
+    ('companion_runtime_mismatch', 'The character pack is incomplete. Import it again in the Companion Room'),
+    ('companion_missing_texture', 'The character pack is incomplete. Import it again in the Companion Room'),
+    ('companion_storage', "This phone can't show your companion right now"),
+    ('companion_some_new_code', "This phone can't show your companion right now"),
   ]) {
     testWidgets('$reason: the row stays, she cannot be picked, and it says why', (tester) async {
       final native = FakeOverlayNative(permission: 'granted', enabled: true)..install();
@@ -164,7 +164,7 @@ void main() {
       expect(row.selected, PetOverlayRenderer.pixel);
       expect(row.onChanged, isNull);
       expect(find.text(says), findsOneWidget);
-      await tester.tap(find.text('Her in the cabin'));
+      await tester.tap(find.text('Room companion'));
       await settlePhone(tester);
       expect(_prefs(tester).overlayRenderer, PetOverlayRenderer.pixel);
       expect(native.methods, isNot(contains('configureCompanion')));
@@ -179,7 +179,7 @@ void main() {
       companionProblem: null,
       float: _QuietFloatController(const CompanionFloatState(problem: 'companion_native_unavailable')),
     );
-    expect(find.text('This phone can’t bring her out right now'), findsOneWidget);
+    expect(find.text("This phone can't show your companion right now"), findsOneWidget);
     await tester.tap(find.text('Pixel pet'));
     await settlePhone(tester);
     expect(_prefs(tester).overlayRenderer, PetOverlayRenderer.pixel);
@@ -189,8 +189,8 @@ void main() {
     _companionChosen();
     FakeOverlayNative(permission: 'granted', enabled: true).install();
     await _pump(tester, companionProblem: null, float: _QuietFloatController(const CompanionFloatState(loading: true)));
-    expect(find.text('Bringing her out…'), findsOneWidget);
-    expect(find.text('Tap to interact with her; double-tap to open chat. Uses more battery than the pixel pet and stops when the screen is off or hidden'), findsNothing);
+    expect(find.text('Bringing your companion out…'), findsOneWidget);
+    expect(find.text('Tap to play with her, tap twice to open the chat. Uses more battery than the pixel pet. It stops when the screen is off or the window is hidden'), findsNothing);
   });
 
   testWidgets('fallen back to the pixel pet: the row says so, and Retry after it asks for her again', (tester) async {
@@ -199,13 +199,13 @@ void main() {
     final float = _QuietFloatController(const CompanionFloatState(configured: true));
     await _pump(tester, companionProblem: null, float: float);
     expect(tester.widget<SettingsSegmentTile<PetOverlayRenderer>>(_renderer).selected, PetOverlayRenderer.companion);
-    expect(find.text('She couldn’t come out; the pixel pet is covering for now'), findsOneWidget);
+    expect(find.text("Your companion couldn't come out. The pixel pet is filling in"), findsOneWidget);
     final retry = find.descendant(of: _renderer, matching: find.widgetWithText(TextButton, 'Retry'));
     expect(retry, findsOneWidget);
     expect(tester.getSize(retry).height, greaterThanOrEqualTo(40));
     // One way in: the line and the title are not buttons.
-    await tester.tap(find.text('She couldn’t come out; the pixel pet is covering for now'));
-    await tester.tap(find.text('Show in floating window'));
+    await tester.tap(find.text("Your companion couldn't come out. The pixel pet is filling in"));
+    await tester.tap(find.text('Show in the floating window'));
     await settlePhone(tester);
     expect(float.retries, 0);
 
@@ -223,7 +223,7 @@ void main() {
       companionProblem: null,
       float: _QuietFloatController(const CompanionFloatState(configured: true)),
     );
-    expect(find.text('Tap to interact with her; double-tap to open chat. Uses more battery than the pixel pet and stops when the screen is off or hidden'), findsOneWidget);
+    expect(find.text('Tap to play with her, tap twice to open the chat. Uses more battery than the pixel pet. It stops when the screen is off or the window is hidden'), findsOneWidget);
     expect(find.descendant(of: _renderer, matching: find.byType(TextButton)), findsNothing);
   });
 
@@ -238,7 +238,7 @@ void main() {
       height: 900,
       float: _QuietFloatController(const CompanionFloatState(configured: true)),
     );
-    final line = tester.getRect(find.text('She couldn’t come out; the pixel pet is covering for now'));
+    final line = tester.getRect(find.text("Your companion couldn't come out. The pixel pet is filling in"));
     final retry = tester.getRect(find.descendant(of: _renderer, matching: find.widgetWithText(TextButton, 'Retry')));
     expect(retry.top, greaterThanOrEqualTo(line.bottom));
     expect(retry.left, line.left);
@@ -250,7 +250,7 @@ void main() {
     FakeOverlayNative(permission: 'granted', enabled: true).install();
     await _pump(tester, companionProblem: null, height: 640);
     expect(find.text('Framing'), findsOneWidget);
-    expect(find.text('Changing framing reloads her'), findsOneWidget);
+    expect(find.text('Changing the framing reloads the character'), findsOneWidget);
     expect(tester.widget<SettingsSegmentTile<PetOverlayFraming>>(_framing).selected, PetOverlayFraming.full);
     expect((_prefs(tester).floatZoom, _prefs(tester).floatY), (PetOverlayFraming.full.zoom, PetOverlayFraming.full.y));
 
@@ -274,16 +274,16 @@ void main() {
     await leaveAndResume(tester);
     await tester.pumpAndSettle();
     expect(_switchOn(tester), isFalse);
-    expect(find.text('Unauthorized'), findsOneWidget);
-    expect(find.text('Switch won’t respond'), findsOneWidget);
+    expect(find.text('Not allowed'), findsOneWidget);
+    expect(find.text('Switch disabled'), findsOneWidget);
 
-    await tester.tap(find.text('Switch won’t respond'));
+    await tester.tap(find.text('Switch disabled'));
     await tester.pumpAndSettle();
     expect(find.byType(RestrictedSettingsGuidePage), findsOneWidget);
-    expect(find.text('For a sideloaded app, allow this item first before the floating-window switch will respond'), findsOneWidget);
-    expect(find.textContaining('先在「悬浮窗」里点一次 KH Go 开关'), findsOneWidget);
-    expect(find.text('回到「悬浮窗」设置，打开 KH Go。'), findsOneWidget);
-    expect(find.text('Go turn on floating window'), findsOneWidget);
+    expect(find.text('Allow this for sideloaded apps to enable the Floating window switch'), findsOneWidget);
+    expect(find.textContaining('First tap KH Go in floating window settings'), findsOneWidget);
+    expect(find.text('Return to floating window settings and turn on KH Go.'), findsOneWidget);
+    expect(find.text('Turn on floating window'), findsOneWidget);
   });
 
   testWidgets('failed accessibility overlay offers permission and recovers', (tester) async {
@@ -291,14 +291,14 @@ void main() {
     await _pump(tester);
     // A normally hidden window (the fake reports showing=false) still has permission.
     expect(_switchOn(tester), isTrue);
-    expect(find.text('Unauthorized'), findsNothing);
+    expect(find.text('Not allowed'), findsNothing);
 
     native.permission = 'denied';
     await native.emitStatus();
     await settlePhone(tester);
     await tester.pumpAndSettle();
     expect(_switchOn(tester), isFalse);
-    expect(find.text('Unauthorized'), findsOneWidget);
+    expect(find.text('Not allowed'), findsOneWidget);
     expect(native.enabled, isTrue);
     expect(native.methods, isNot(contains('requestPermission')));
 
@@ -308,7 +308,7 @@ void main() {
     await settlePhone(tester);
     await tester.pumpAndSettle();
     expect(_switchOn(tester), isTrue);
-    expect(find.text('Unauthorized'), findsNothing);
+    expect(find.text('Not allowed'), findsNothing);
 
     native.permission = 'denied';
     await native.emitStatus();
@@ -321,7 +321,7 @@ void main() {
     await leaveAndResume(tester);
     await tester.pumpAndSettle();
     expect(_switchOn(tester), isTrue);
-    expect(find.text('Unauthorized'), findsNothing);
+    expect(find.text('Not allowed'), findsNothing);
   });
 
   testWidgets('no restricted-settings row before Android 13 or for a vendor block', (tester) async {
@@ -329,18 +329,18 @@ void main() {
     await _pump(tester);
     await _turnOnThroughNotice(tester);
     await leaveAndResume(tester);
-    expect(find.text('Unauthorized'), findsOneWidget);
-    expect(find.text('Switch won’t respond'), findsNothing);
+    expect(find.text('Not allowed'), findsOneWidget);
+    expect(find.text('Switch disabled'), findsNothing);
     expect(native.enabled, isFalse);
   });
 
   testWidgets('the permission is explained once: × stays off, Don’t ask again goes straight on next time', (tester) async {
     final native = FakeOverlayNative()..install();
     await _pump(tester);
-    await tester.tap(find.text('Show outside app'));
+    await tester.tap(find.text('Show outside the app'));
     await tester.pumpAndSettle();
-    expect(find.text('Display over other apps?'), findsOneWidget);
-    expect(find.text('Go to settings'), findsOneWidget);
+    expect(find.text('Show over other apps?'), findsOneWidget);
+    expect(find.text('Open settings'), findsOneWidget);
     await tester.tap(find.descendant(of: find.byType(RiskNoticeSheet), matching: find.byTooltip('Close')));
     await tester.pumpAndSettle();
     expect(native.methods, isNot(contains('requestPermission')));
@@ -353,7 +353,7 @@ void main() {
 
     // 'Do not show again' was ticked: the next try goes to system settings at once.
     native.calls.clear();
-    await tester.tap(find.text('Show outside app'));
+    await tester.tap(find.text('Show outside the app'));
     await settlePhone(tester);
     await tester.pumpAndSettle();
     expect(find.byType(RiskNoticeSheet), findsNothing);
@@ -363,33 +363,33 @@ void main() {
   testWidgets('Don’t show again today shows while snoozed and Restore ends it', (tester) async {
     final native = FakeOverlayNative(permission: 'granted', enabled: true, snoozed: true)..install();
     await _pump(tester);
-    expect(find.text('Don’t show again today'), findsOneWidget);
+    expect(find.text('Hidden for today'), findsOneWidget);
     await tester.tap(find.text('Restore'));
     await settlePhone(tester);
     expect(native.snoozed, isFalse);
-    expect(find.text('Don’t show again today'), findsNothing);
+    expect(find.text('Hidden for today'), findsNothing);
   });
 
   testWidgets('the overlay guide turns the switch on, opens the setting, and says when done', (tester) async {
     final native = FakeOverlayNative()..install();
     await pumpPhone(tester, const RestrictedSettingsGuidePage(target: RestrictedTarget.overlay));
-    expect(find.text('Floating window is on; you can go back'), findsNothing);
-    await tester.ensureVisible(find.text('Go turn on floating window'));
-    await tester.tap(find.text('Go turn on floating window'));
+    expect(find.text('Floating window is on. You can go back.'), findsNothing);
+    await tester.ensureVisible(find.text('Turn on floating window'));
+    await tester.tap(find.text('Turn on floating window'));
     await settlePhone(tester);
     expect(native.enabled, isTrue);
     expect(native.methods, contains('requestPermission'));
     native.permission = 'granted';
     await leaveAndResume(tester);
-    expect(find.text('Floating window is on; you can go back'), findsOneWidget);
+    expect(find.text('Floating window is on. You can go back.'), findsOneWidget);
     expect(native.enabled, isTrue);
   });
 
   testWidgets('the accessibility guide is unchanged', (tester) async {
     await pumpPhone(tester, const RestrictedSettingsGuidePage());
-    expect(find.text('For a sideloaded app, allow this item first before the accessibility switch will respond'), findsOneWidget);
-    expect(find.text('Go turn on accessibility'), findsOneWidget);
-    expect(find.textContaining('先在「无障碍」里点一次 KH Go 开关'), findsOneWidget);
+    expect(find.text('Allow this for sideloaded apps to enable the Accessibility switch'), findsOneWidget);
+    expect(find.text('Turn on accessibility'), findsOneWidget);
+    expect(find.textContaining('First tap KH Go in “Accessibility”'), findsOneWidget);
   });
 
   for (final brightness in Brightness.values) {

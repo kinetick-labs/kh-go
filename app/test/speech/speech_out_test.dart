@@ -14,7 +14,23 @@ void main() {
 
   group('speakable', () {
     test('drops code, tables, images and link addresses; keeps the words', () {
-      const reply = '''## Result First look at the **key point**: the [document](https://example.com/doc) explains it clearly. ```dart print(’skip’); ``` | Column | Value | | --- | --- | | a | 1 | ![Image](x.png) - First item - Second item `inline` is also read''';
+      const reply = '''
+## Result
+
+First look at the **key point**: the [document](https://example.com/doc) explains it clearly.
+
+```dart
+print('skip');
+```
+
+| Column | Value |
+| --- | --- |
+| a | 1 |
+
+![Image](x.png)
+- First item
+- Second item `inline` is also read
+''';
       final text = speakable(reply);
       expect(text, contains('Result'));
       expect(text, contains('First look at the key point: the document explains it clearly.'));
@@ -33,12 +49,12 @@ void main() {
   group('SpeechChunker', () {
     test('the first piece is short; later ones are grouped', () {
       final chunker = SpeechChunker(first: 3, target: 20, max: 60);
-      chunker.add('Okay. Let me check today’s weather. Beijing is sunny,');
+      chunker.add('Okay. It rains.');
       final now = chunker.take();
       expect(now, ['Okay.']);
-      chunker.add('High of twenty degrees. It is rainy in Shanghai, remember to bring an umbrella.');
+      chunker.add(' Today is warm. Tomorrow will be cold.');
       final rest = [...now.skip(1), ...chunker.take(final_: true)];
-      expect(rest.join(), 'Let me check today’s weather. Beijing is sunny, with a high of twenty degrees. It is rainy in Shanghai, remember to bring an umbrella.');
+      expect(rest.join(' '), 'It rains. Today is warm. Tomorrow will be cold.');
       for (final piece in rest.take(rest.length - 1)) {
         expect(piece.length, greaterThanOrEqualTo(12));
       }
@@ -46,9 +62,9 @@ void main() {
 
     test('waits for a sentence end while text is still coming', () {
       final chunker = SpeechChunker(first: 4);
-      chunker.add('Today’s weather');
+      chunker.add('The weather is ');
       expect(chunker.take(), isEmpty);
-      chunker.add('Very good.');
+      chunker.add('very good today.');
       expect(chunker.take(), ['The weather is very good today.']);
     });
 
@@ -80,7 +96,7 @@ void main() {
     test('pieces with no letters or digits are dropped', () {
       final chunker = SpeechChunker(first: 1);
       chunker.add('……\n好。');
-      expect(chunker.take(final_: true), ['Okay.']);
+      expect(chunker.take(final_: true), ['好。']);
     });
   });
 

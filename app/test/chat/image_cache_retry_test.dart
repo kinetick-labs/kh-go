@@ -144,10 +144,10 @@ void main() {
       expect(reader.calls, [('', _url)]);
       reader.requests[0].completeError(const ArtifactError('offline'));
       await tester.pump();
-      expect(find.textContaining('Retry'), findsNWidgets(2));
-      await tester.tap(find.descendant(of: tile(0), matching: find.textContaining('Retry')));
+      expect(find.textContaining('Tap to retry'), findsNWidgets(2));
+      await tester.tap(find.descendant(of: tile(0), matching: find.textContaining('Tap to retry')));
       await tester.pump();
-      await tester.tap(find.descendant(of: tile(1), matching: find.textContaining('Retry')));
+      await tester.tap(find.descendant(of: tile(1), matching: find.textContaining('Tap to retry')));
       await tester.pump();
       expect(reader.calls, [('', _url), ('', _url), ('', _url)]);
 
