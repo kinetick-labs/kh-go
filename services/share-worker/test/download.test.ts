@@ -175,7 +175,7 @@ describe('public page (DOWNLOAD_ACCESS=public)', () => {
     // What is counted, and what isn't (src/stats.ts, src/usage.ts).
     expect(html).toContain('Privacy: we only count downloads and update checks');
     expect(html).toContain('These statistics records contain no IPs, and accounts, conversations, and files are not collected');
-    expect(html).toContain('Can be turned off in the app');
+    expect(html).toContain('can be turned off in the app');
     expect(html).toContain('Any time, Go whenever you want!');
     expect(html).toContain('<li>Chinese description</li>');
   });
@@ -531,7 +531,7 @@ describe('public files', () => {
 describe('release notes', () => {
   it('render what the changelog uses, escaped', () => {
     expect(renderNotes('### New features\n- **Pets**: they move\n- a < b & "c"\n\nParagraph <script>alert(1)</script>')).toBe(
-      '<h3>New features</h3><ul><li><strong>Pet</strong>: it moves</li><li>a &lt; b &amp; &quot;c&quot;</li></ul><p>Paragraph &lt;script&gt;alert(1)&lt;/script&gt;</p>',
+      '<h3>New features</h3><ul><li><strong>Pets</strong>: they move</li><li>a &lt; b &amp; &quot;c&quot;</li></ul><p>Paragraph &lt;script&gt;alert(1)&lt;/script&gt;</p>',
     );
     expect(renderNotes('')).toBe('');
   });

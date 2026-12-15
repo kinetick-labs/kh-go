@@ -17,7 +17,10 @@ it('preserves current stage id lists, pose and horizontal touch zones', () => {
 
 it('accepts exactly the semantic vocabularies already checked by the c76 App', () => {
   const source = readFileSync(new URL('../../../app/lib/companion/companion_adapt_contract.dart', import.meta.url), 'utf8');
-  const block = (name: string) => source.split(`const ${name} = `)[1]!.split(';')[0]!;
+  const block = (name: string) => {
+    const body = source.split(`const ${name} = `)[1]!;
+    return body.slice(0, body.search(/[}\]];/));
+  };
   const names = (name: string) => [...block(name).matchAll(name === 'companionAdaptParams' ? /'([^']+)'\s*:/g : /'([^']+)'/g)].map(m => m[1]!);
   expect(['companionAdaptParams', 'companionAdaptEmotions', 'companionAdaptActions', 'companionAdaptZones'].map(name => names(name).length)).toEqual([18, 10, 12, 5]);
   for (const name of names('companionAdaptParams')) expect(checked({ params: { [name]: { id: 'ModelId' } } })).toBe(true);

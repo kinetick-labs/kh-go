@@ -74,7 +74,7 @@ const TEXT: Record<Lang, Text> = {
     date: 'Release date',
     same: 'Same for all routes',
     install: 'Install',
-    steps: ['After downloading, open the installer package', 'Follow the prompt to allow the browser to "install unknown apps" ', 'Requires Android 8.0 or later'],
+    steps: ['After downloading, open the installer package', 'Follow the prompt to allow the browser to "Install unknown apps"', 'Requires Android 8.0 or later'],
     notes: 'Update content',
     openInBrowser: 'Tap ··· in the top right and select "Open in browser"',
     footer: 'Community work, not an official DeepSeek app',

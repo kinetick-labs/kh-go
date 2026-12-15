@@ -155,7 +155,7 @@ describe('access keys', () => {
 
   it('takes the key however it was typed', async () => {
     const { env } = await seeded();
-    for (const typed of [' KH Go-K7M3X9QP ', 'ｄｓｈ－ｋ７ｍ３ｘ９ｑｐ', 'k7m3x9qp', 'k7m3 x9qp', 'dsh—k7m3-x9qp', 'dshk7m3x9qp']) {
+    for (const typed of [' DSH-K7M3X9QP ', 'ｄｓｈ－ｋ７ｍ３ｘ９ｑｐ', 'k7m3x9qp', 'k7m3 x9qp', 'dsh—k7m3-x9qp', 'dshk7m3x9qp']) {
       expect((await fetchWorker(env, unlockReq(typed, `203.0.113.${typed.length}`))).status, typed).toBe(200);
     }
     expect(normalizeKey('dsh-k7m3x9q0')).toBeNull();

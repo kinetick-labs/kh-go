@@ -159,7 +159,7 @@ it('accepts the theme seam fields and rejects out-of-range values, unknown enums
       assistantStyle: 'quote', sendButtonStyle: 'outlined', sendButtonShape: 'square', codeHeaderStyle: 'plain', turnDivider: 'dashed', headingStyle: 'marker', bulletStyle: 'diamond', headerTitleFont: 'heading',
       userLabel: { zh: 'Me', en: 'Me' }, assistantLabel: { en: 'Reply' }, composerHint: { zh: 'Write something' }, assistantAvatar: 'bot.webp', userAvatar: 'me.png',
     },
-    emptyState: { heroStyle: 'seal', heroGlyph: '😀a text b', heroScale: 1.4, greeting: { zh: 'Nice to hear from you' }, subtitle: { zh: 'Write slowly', en: 'Take your time' } },
+    emptyState: { heroStyle: 'seal', heroGlyph: '😀a文b', heroScale: 1.4, greeting: { zh: 'Nice to hear from you' }, subtitle: { zh: 'Write slowly', en: 'Take your time' } },
   }, [['rain.gif', gif], ['bot.webp', webp], ['me.png', png(4, 4)]])()).toMatchObject({ files: 4 });
 
   expect(theme({
@@ -174,7 +174,7 @@ it('accepts the theme seam fields and rejects out-of-range values, unknown enums
     { surfaces: { backdropGradient: 'conic' } }, { shapes: { bubbleMaxWidth: 0.5 } }, { shapes: { bubbleMaxWidth: 0.95 } },
     { typography: { headingWeight: 650 } }, { shapes: { bubbleRadius: 37 } }, { components: { bulletStyle: 'star' } },
     { components: { userLabel: { zh: 'Character'.repeat(17) } } }, { components: { userLabel: { ja: 'I' } } }, { components: { composerHint: {} } },
-    { emptyState: { heroStyle: 'seal' } }, { emptyState: { heroGlyph: 'One two three four five' } }, { emptyState: { heroScale: 0.5 } },
+    { emptyState: { heroStyle: 'seal' } }, { emptyState: { heroGlyph: '一二三四五' } }, { emptyState: { heroScale: 0.5 } },
     { palette: { light: { link: 'blue' } } }, { extends: 'paper' },
   ]) expect(theme(bad), JSON.stringify(bad)).toThrow('theme_schema');
   expect(theme({ surfaces: { backdropImage: 'photo.jpg' } }, [['photo.jpg', gif]])).toThrow('theme_asset_name');

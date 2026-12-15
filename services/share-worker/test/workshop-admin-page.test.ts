@@ -114,8 +114,8 @@ describe('delivered admin document and pure contracts', () => {
     expect(thrown(() => L.request('submissions', { kind: 'unknown' }, KEY)).code).toBe('console_invalid_filter');
     expect(thrown(() => L.request('audit', {}, 'short')).code).toBe('console_invalid_key');
     for (const reason of ['', ' \u0085\u00a0 ', 'line\nbreak']) expect(L.reasonValid(reason)).toBe(false);
-    expect(L.reasonValid(special)).toBe(true); expect(L.reasonValid('Cat'.repeat(2000))).toBe(true);
-    expect(L.reasonValid('Cat'.repeat(2001))).toBe(false);
+    expect(L.reasonValid(special)).toBe(true); expect(L.reasonValid('猫'.repeat(2000))).toBe(true);
+    expect(L.reasonValid('猫'.repeat(2001))).toBe(false);
   });
   it('preserves name, description, filename and username text through the actual DOM helpers', () => {
     const L = logic(), doc = new FakeDocument();
@@ -453,7 +453,7 @@ describe('same delivered script with controlled DOM and fetch', () => {
     try {
       await f.login(); fail = true; await f.byId('submissions-refresh').fire('click');
       expect(f.byId('submissions-rows').textContent).toContain(special);
-      expect(f.byId('submissions-status').textContent).toContain('Keep previous'); expect(f.byId('submissions-refresh').disabled).toBe(false);
+      expect(f.byId('submissions-status').textContent).toContain('content from the last read is kept below'); expect(f.byId('submissions-refresh').disabled).toBe(false);
     } finally { await f.cleanup(); }
   });
   it.each(['Normal review reason', special])('requires confirmation, then refreshes the exact submission after an acknowledged action: %s', async (reason) => {
@@ -474,7 +474,7 @@ describe('same delivered script with controlled DOM and fetch', () => {
       expect(f.calls.filter(call => call.init.method === 'POST')).toHaveLength(1);
       expect(JSON.parse(f.calls.find(call => call.init.method === 'POST')!.init.body)).toEqual({ decision: 'approve', reason });
       expect(f.calls.at(-1)!.path).toBe(`/api/workshop/v1/admin/submissions/${SID}?filesLimit=50`);
-      expect(f.byId('submission-status-text').textContent).toContain('Re-read afterward'); expect(f.byId('withdraw').disabled).toBe(false);
+      expect(f.byId('submission-status-text').textContent).toContain('state re-read afterward'); expect(f.byId('withdraw').disabled).toBe(false);
       expect(f.byId('submissions-rows').textContent).not.toContain(SID);
     } finally { await f.cleanup(); }
   });
@@ -508,10 +508,10 @@ describe('same delivered script with controlled DOM and fetch', () => {
       expect(f.byId('confirm').hidden).toBe(false); expect(f.byId('confirm-target').textContent).toContain(SID);
       expect(f.byId('confirm-reason').textContent).toBe(reason);
       const impact = f.byId('confirm-impact').textContent;
-      expect(impact).toContain('All approved records'); expect(impact).toContain('Stop public distribution'); expect(impact).toContain('Will not automatically fall back to an old version');
+      expect(impact).toContain('all approved records'); expect(impact).toMatch(/stop public distribution|public distribution stopped/); expect(impact).toMatch(/automatically (?:fall back|roll back) to an older version/i);
       if (initialStatus !== 'approved') {
-        expect(impact).toContain('If this submission has been approved when the server processes it');
-        expect(impact).toContain('Otherwise, only terminate that record; other releases are unaffected');
+        expect(impact).toContain('If this submission has already been approved when the server processes it');
+        expect(impact).toContain('otherwise only this record is terminated, and other publications are unaffected');
       }
       await f.byId('confirm-send').fire('click');
       const posts = f.calls.filter(call => call.init.method === 'POST');
@@ -549,10 +549,10 @@ describe('same delivered script with controlled DOM and fetch', () => {
       expect(f.document.lookupErrors).toEqual([]); expect(f.byId('confirm').hidden).toBe(false);
       await f.byId('confirm-send').fire('click');
       expect(posts).toBe(1); expect(detailReads).toBe(1); expect(f.byId('approve').disabled).toBe(true);
-      expect(f.byId('submission-status-text').textContent).toContain('May have taken effect');
+      expect(f.byId('submission-status-text').textContent).toContain('may have taken effect');
       await f.byId('submission-refresh').fire('click');
       expect(posts).toBe(1); expect(detailReads).toBe(2); expect(f.byId('approve').disabled).toBe(false);
-      expect(f.byId('submission-status-text').textContent).toContain('Do not treat this as evidence that the previous request succeeded');
+      expect(f.byId('submission-status-text').textContent).toContain('is not taken as proof that the previous request succeeded');
     } finally { await f.cleanup(); }
   });
   it('ignores an old detail response after another ordinary row is selected', async () => {
@@ -600,10 +600,10 @@ describe('same delivered script with controlled DOM and fetch', () => {
       await f.login(); await f.open(); await f.byId('submission-files').querySelectorAll('button')[0]!.fire('click');
       expect(f.urls).toEqual([]); expect(f.byId('preview-status').textContent).toContain('console_preview_type');
       matching = true; await f.byId('submission-files').querySelectorAll('button')[0]!.fire('click');
-      expect(f.byId('preview-caption').textContent).toContain('Does not equal full pixel decoding verification');
+      expect(f.byId('preview-caption').textContent).toContain('not the same as full pixel-decode verification');
       expect(f.byId('preview-image').onerror).not.toBeNull(); f.byId('preview-image').onerror!();
       expect(f.revoked).toEqual(['blob:synthetic-0']); expect(f.byId('preview-image').hidden).toBe(true);
-      expect(f.byId('preview-status').textContent).toContain('Browser failed to decode'); expect(f.byId('submission-files').textContent).toContain(file().path);
+      expect(f.byId('preview-status').textContent).toContain('could not decode this image'); expect(f.byId('submission-files').textContent).toContain(file().path);
     } finally { await f.cleanup(); }
   });
   it.each(['Normal review reason', special])('keeps report resolution separate from withdrawing its release: %s', async (reason) => {
@@ -623,7 +623,7 @@ describe('same delivered script with controlled DOM and fetch', () => {
       expect(f.document.lookupErrors).toEqual([]); expect(f.byId('confirm').hidden).toBe(false);
       expect(f.byId('confirm-title').tagName).toBe('h2'); expect(f.byId('confirm-reason').textContent).toBe(reason);
       expect(f.calls.filter(call => call.init.method === 'POST')).toHaveLength(0);
-      expect(f.byId('confirm-impact').textContent).toContain('Won't retract'); await f.byId('confirm-send').fire('click');
+      expect(f.byId('confirm-impact').textContent).toContain('This will not withdraw the target version'); await f.byId('confirm-send').fire('click');
       expect(f.calls.filter(call => call.init.method === 'POST').map(call => call.path)).toEqual([`/api/workshop/v1/admin/reports/${RID}/resolve`]);
       expect(JSON.parse(f.calls.find(call => call.init.method === 'POST')!.init.body)).toEqual({ decision: 'handled', reason });
       expect(f.byId('resolve-handled').disabled).toBe(true); expect(f.byId('report-withdraw').disabled).toBe(false);
@@ -661,7 +661,7 @@ describe('registered public preview in the same delivered admin script', () => {
     const f = browser(path => response(path.includes('?status=') ? { submissions: [submission()], nextCursor: null } : value));
     try {
       await f.login(); await f.open();
-      expect(f.byId('public-preview').hidden).toBe(false); expect(f.byId('public-preview-caption').textContent).toContain('None this time');
+      expect(f.byId('public-preview').hidden).toBe(false); expect(f.byId('public-preview-caption').textContent).toContain('no registered public preview image this time');
       expect(f.byId('public-preview-retry').hidden).toBe(true); expect(f.byId('approve').disabled).toBe(false);
       expect(f.calls.some(call => call.path.endsWith('/public-preview'))).toBe(false); expect(f.urls).toEqual([]);
     } finally { await f.cleanup(); }
@@ -695,7 +695,7 @@ describe('registered public preview in the same delivered admin script', () => {
       expect(f.calls.filter(call => call.path.endsWith('/public-preview'))).toHaveLength(2);
       expect(f.byId('public-preview').hidden).toBe(false); expect(f.byId('public-preview-image').src).toBe('blob:synthetic-1');
       expect(f.revoked).toEqual(['blob:synthetic-0']); loadedPublicImage(f);
-      expect(f.byId('public-preview-image').hidden).toBe(false); expect(f.byId('submission-status-text').textContent).toContain('Re-read afterward');
+      expect(f.byId('public-preview-image').hidden).toBe(false); expect(f.byId('submission-status-text').textContent).toContain('state re-read afterward');
     } finally { await f.cleanup(); }
   });
   it.each(['type', 'hash', 'declared-size', 'body-overflow', 'body-truncated'])('refuses %s mismatch before creating a public Blob and permits a manual retry', async (mode) => {
@@ -767,7 +767,7 @@ describe('registered public preview in the same delivered admin script', () => {
       await f.login(); pending = f.byId('submissions-rows').querySelectorAll('button')[0]!.fire('click');
       await started.promise;
       await f.open(OTHER); image.resolve(publicImageResponse()); await pending;
-      expect(f.urls).toEqual([]); expect(f.byId('public-preview-caption').textContent).toContain('None this time');
+      expect(f.urls).toEqual([]); expect(f.byId('public-preview-caption').textContent).toContain('no registered public preview image this time');
       expect(f.byId('submission-summary').textContent).toContain(OTHER); expect(f.byId('approve').disabled).toBe(false);
     } finally { image.resolve(publicImageResponse()); await pending; await f.cleanup(); }
   });
@@ -779,7 +779,7 @@ describe('registered public preview in the same delivered admin script', () => {
       await f.login(); await f.open(); const lateLoad = f.byId('public-preview-image').onload!;
       await f.open(OTHER); lateLoad();
       expect(f.revoked).toEqual(['blob:synthetic-0']); expect(f.byId('public-preview-image').hidden).toBe(true);
-      expect(f.byId('public-preview-image').src).toBe(''); expect(f.byId('public-preview-caption').textContent).toContain('None this time');
+      expect(f.byId('public-preview-image').src).toBe(''); expect(f.byId('public-preview-caption').textContent).toContain('no registered public preview image this time');
     } finally { await f.cleanup(); }
   });
   it('clears the session when the authenticated registered-image read is rejected', async () => {

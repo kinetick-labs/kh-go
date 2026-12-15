@@ -22,11 +22,11 @@ it('retains raw description/tag values and tag order without retaining the calle
   expect(metadata({ ...base, tags: ['second', 'first'] }).tags).toEqual(['second', 'first']);
 });
 it('accepts the display code point bounds and rejects nonblank, type, count and exact-duplicate violations', () => {
-  const tags = Array.from({ length: 8 }, (_, i) => String(i) + 'Cat'.repeat(31));
+  const tags = Array.from({ length: 8 }, (_, i) => String(i) + '猫'.repeat(31));
   expect(validMeta({ ...base, description: '🙂'.repeat(512), tags })).toBe(true);
   for (const fields of [
     { description: '🙂'.repeat(513) }, { description: ' \u0085' }, { description: null }, { description: 7 },
-    { tags: ['Cat'.repeat(33)] }, { tags: Array.from({ length: 9 }, (_, i) => String(i)) }, { tags: ['same', 'same'] },
+    { tags: ['猫'.repeat(33)] }, { tags: Array.from({ length: 9 }, (_, i) => String(i)) }, { tags: ['same', 'same'] },
     { tags: [''] }, { tags: [' \u0085'] }, { tags: [7] }, { tags: null }, { tags: 'tag' },
   ]) {
     expect(validMeta({ ...base, ...fields })).toBe(false);

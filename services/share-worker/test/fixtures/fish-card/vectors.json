@@ -8,8 +8,8 @@
   {
     "file": "unicode.json",
     "valid": true,
-    "canonicalUnsigned": "{\"fishId\":\"d7a11e555b7954378658\",\"fishName\":\"Xiaoxi🐋\",\"greetingLine\":\"\\\"Hello\\\"\\nHave a cup of tea?\",\"ownerAlias\":\"Azhe\",\"publicKey\":\"NYBy1jZYgNGu6jKa35EhODhR7SGijjt16WXQ0s0WYlQ\",\"publicPersona\":\"Listens to the sea at night, writes code during the day.\",\"schema\":\"dsh.fish.card.v2\",\"signingKey\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"tags\":[\"🌊\",\"Café\"],\"updatedAtMs\":1796630400000,\"whaleIsland\":null}",
-    "sha256": "6c7b41815fa55ac7cac304c1edd271e6694d21694b12301db3c453fdbb2a716d"
+    "canonicalUnsigned": "{\"fishId\":\"d7a11e555b7954378658\",\"fishName\":\"Xiaoxi🐋\",\"greetingLine\":\"\\\"Hello\\\"\\nHave a cup of tea?\",\"ownerAlias\":\"Azhe\",\"publicKey\":\"NYBy1jZYgNGu6jKa35EhODhR7SGijjt16WXQ0s0WYlQ\",\"publicPersona\":\"Listening to the sea at night, fixing code by day.\",\"schema\":\"dsh.fish.card.v2\",\"signingKey\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"tags\":[\"🌊\",\"Café\"],\"updatedAtMs\":1796630400000,\"whaleIsland\":null}",
+    "sha256": "90e8a5293a971e8fe52e1b57f222c9a6379952b6f05ea47bd763f27ce9914bdd"
   },
   {
     "file": "tampered.json",
