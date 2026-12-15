@@ -1,12 +1,12 @@
-export const guestInstallRequiredMessage = '"ERR_IOS_GUEST_INSTALL_REQUIRED: Please install the Linux environment in Settings first, then restart the on-device engine."';
-export const guestSuspendedMessage = '"ERR_IOS_GUEST_SUSPENDED: The Linux environment did not end properly last time and has been suspended; re-enable it in Settings, then restart the on-device engine."';
+export const guestInstallRequiredMessage = 'ERR_IOS_GUEST_INSTALL_REQUIRED: Please install the Linux environment in Settings first, then restart the on-device engine.';
+export const guestSuspendedMessage = 'ERR_IOS_GUEST_SUSPENDED: The Linux environment did not end properly last time and has been suspended; re-enable it in Settings, then restart the on-device engine.';
 // Owner-side metadata store only. No channel/native imports, filesystem probes,
 // command execution, or guest boot. Publishing is a trusted bootstrap operation;
 // it must never be exposed as a model/config/HTTP mutation API.
 const unknown = Object.freeze({
   v: 1, source: 'none', state: 'unavailable', installed: 'unknown',
   available: false, enforcement: 'unknown', python: 'unknown',
-  hint: '"You can connect to a computer to execute; the optional Linux environment must be installed by the App and confirmed available."',
+  hint: 'You can connect to a computer to execute; the optional Linux environment must be installed by the App and confirmed available.',
 });
 const oneOf = (v, choices) => choices.includes(v);
 export function createGuestMetadataStore() {
@@ -37,7 +37,7 @@ export function createGuestMetadataStore() {
         enforcement: value.enforcement === 'strong' ? 'unknown' : value.enforcement, python: value.python,
         // Test readiness is never presented as installed iSH capability.
         testOnly: value.source === 'linux-test',
-        hint: value.source === 'linux-test' ? '"Linux test backend only; does not prove iSH or Apple capabilities."' : unknown.hint,
+        hint: value.source === 'linux-test' ? 'Linux test backend only; does not prove iSH or Apple capabilities.' : unknown.hint,
       });
       return true;
     },
@@ -46,15 +46,15 @@ export function createGuestMetadataStore() {
 }
 export function guestDescription(metadata) {
   if (metadata?.suspended || metadata?.state === 'suspended') return guestSuspendedMessage;
-  if (!metadata || metadata.source === 'none') return '"The optional Linux execution environment is currently unavailable; install status is unknown."' + unknown.hint;
-  if (metadata.testOnly) return '"Currently only the Linux test backend is connected; this does not mean iSH is installed or usable on the device."';
-  if (!metadata.available) return '"The optional Linux execution environment is currently unavailable ("' + metadata.state + '")."' + unknown.hint;
-  return '"Trusted native owner cached report: Linux execution environment available; constraint status is"' + metadata.enforcement + '". This query did not start or probe the environment."'
-    + '"Ordinary shell scripts (including environment probing, pipes, script files, and bulk stdin) by default run entirely in Linux /bin/sh (Alpine ash); Bash-specific syntax is not guaranteed."'
-    + '"If commands such as git, rg, or jq are missing, install them inside Linux; failure does not fall back to the virtual shell."'
-    + '"Only node <script.js|script.cjs|script.mjs> scripts that are statically explicit and do not mix Linux or opaque execution still use the engine Node Worker; mixed scripts are rejected first and not executed."'
-    + '"Dynamic commands or source/eval that do not select Node Worker all execute inside Linux; node there refers to the Linux program, not the engine Worker."'
-    + '"The host maps only the workspace /workspace and the private temporary directory /tmp; full permissions will not expand these host mount scopes."';
+  if (!metadata || metadata.source === 'none') return 'The optional Linux execution environment is currently unavailable; install status is unknown. ' + unknown.hint;
+  if (metadata.testOnly) return 'Currently only the Linux test backend is connected; this does not mean iSH is installed or usable on the device.';
+  if (!metadata.available) return 'The optional Linux execution environment is currently unavailable (' + metadata.state + '). ' + unknown.hint;
+  return 'Trusted native owner cached report: Linux execution environment available; constraint status is ' + metadata.enforcement + '. This query did not start or probe the environment. '
+    + 'Ordinary shell scripts (including environment probing, pipes, script files, and bulk stdin) by default the whole segment runs in Linux /bin/sh (Alpine ash); Bash-specific syntax is not guaranteed. '
+    + 'If commands such as git, rg, or jq are missing, install them inside Linux; failure does not fall back to the virtual shell. '
+    + 'Only node <script.js|script.cjs|script.mjs> scripts that are statically explicit and do not mix Linux or opaque execution still use the engine Node Worker; mixed scripts are rejected first and not executed. '
+    + 'Dynamic commands or source/eval that do not select Node Worker all execute inside Linux; node there refers to the Linux program, not the engine Worker. '
+    + 'The host maps only the workspace /workspace and the private temporary directory /tmp; full permissions will not be expanded to these host mount scopes.';
 }
 
 // Apply transport/queue availability without booting or probing either one.

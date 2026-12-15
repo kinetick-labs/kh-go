@@ -32,26 +32,26 @@ APP_EXEC_PRELOAD = "await import('./local-web-preload.mjs');\n"
 # Keep platform diagnostics local to the iOS output; each exact edit must match once.
 DIAGNOSTIC_EDITS = {
     'runtime/ohos/process/rg.mjs': (
-        ("Not yet supported on the HarmonyOS device", "Not yet supported on the iOS device"),
+        ("HarmonyOS on this device does not yet support", "iOS on this device does not yet support"),
     ),
     'runtime/ohos/process/commands.mjs': (
-        ("This command is unavailable on the HarmonyOS device; connect to a computer to run it", "This command is unavailable on the iOS device; connect to a computer to run it"),
+        ("This command is unavailable on HarmonyOS itself; connect a computer to run it", "This command is unavailable on the iOS device; connect to a computer to run it"),
     ),
     'runtime/ohos/process/git.mjs': (
-        ("This command is unavailable on the HarmonyOS device; connect to a computer to run it", "This command is unavailable on the iOS device; connect to a computer to run it"),
+        ("This command is unavailable on HarmonyOS on-device; connect to a computer to run it", "This command is unavailable on the iOS device; connect to a computer to run it"),
         ('(OHOS subset)', '(iOS subset)'),
     ),
     'runtime/ohos/process/rg-select.mjs': (
-        ("Traversal check exceeds the HarmonyOS device limit", "Traversal check exceeds the iOS device limit"),
-        ("Number of candidate files exceeds the HarmonyOS device limit", "Number of candidate files exceeds the iOS device limit"),
+        ("Traversal check exceeded the HarmonyOS local limit", "Traversal check exceeded the iOS local limit"),
+        ("The number of candidate files exceeds the HarmonyOS local limit", "The number of candidate files exceeds the iOS local limit"),
     ),
     'runtime/ohos/process/runtime.mjs': (
         ("import { randomUUID } from 'node:crypto';", "import { randomUUID } from 'node:crypto';\nimport { workerEnvironment } from '../../ios/process/worker-env.mjs';"),
         ("          const workerEnv = { ...env };", "          const workerEnv = workerEnvironment(env);"),
-        ("prepare(argv, policy, signal) { if (this.closed) throw new Error('HarmonyOS virtual process service is closed')", "prepare(argv, policy, signal) { if (this.closed) throw new Error('iOS virtual process service is closed')"),
-        ("The HarmonyOS device has no PTY; connect to a computer to run it", "The iOS device has no PTY; connect to a computer to run it"),
-        ("spawn(spec) { if (this.closed) throw new Error('HarmonyOS virtual process service is closed')", "spawn(spec) { if (this.closed) throw new Error('iOS virtual process service is closed')"),
-        ("Invalid or already-used HarmonyOS execution ticket", "Invalid or already-used iOS execution ticket"),
+        ("  prepare(argv, policy, signal) {\n    if (this.closed) throw new Error('HarmonyOS virtual process service is closed');", "  prepare(argv, policy, signal) {\n    if (this.closed) throw new Error('iOS virtual process service is closed');"),
+        ("HarmonyOS on-device has no PTY; you can connect to a computer to execute", "iOS on-device has no PTY; you can connect to a computer to execute"),
+        ("  spawn(spec) {\n    if (this.closed) throw new Error('HarmonyOS virtual process service is closed');", "  spawn(spec) {\n    if (this.closed) throw new Error('iOS virtual process service is closed');"),
+        ("Invalid or already used HarmonyOS execution ticket", "Invalid or already used iOS execution ticket"),
         ("The identity of the HarmonyOS virtual process temporary root has changed; refusing to delete the replacement directory", "The identity of the iOS virtual process temporary root has changed; refusing to delete the replacement directory"),
     ),
     'runtime/ohos/process/child-process.mjs': (
@@ -83,11 +83,11 @@ DIAGNOSTIC_EDITS = {
         ('This native product is not packaged for OpenHarmony', 'This native product is not packaged for iOS'),
     ),
     'node_modules/proxy-agent-negotiate/dist/index.js': (
-        ("HarmonyOS does not provide native Kerberos authentication", "iOS does not provide native Kerberos authentication"),
+        ("鸿蒙不提供 Kerberos 原生认证；请使用其他代理认证方式或连接电脑。", "iOS does not provide native Kerberos authentication; use another proxy authentication method or connect to a computer."),
     ),
     'node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js': (
-        ("HarmonyOS search requires a subprocess backend that provides restricted execution tickets", "iOS search requires a subprocess backend that provides restricted execution tickets"),
-        ("The HarmonyOS device does not read global gitignore or core.excludesFile", "The iOS device does not read global gitignore or core.excludesFile"),
+        ("鸿蒙搜索需要提供受限执行票据的 subprocess 后端", "iOS search requires a subprocess backend that provides restricted execution tickets"),
+        ("鸿蒙本机不读取全局 gitignore 或 core.excludesFile；外部排除和反向放行规则均不参与，结果可能与桌面不同。", "iOS does not read global gitignore or core.excludesFile; external excludes and negative allow rules do not participate, so results may differ from desktop."),
     ),
     'node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js': (
         ('OpenHarmony publication preload is required', 'iOS publication preload is required'),
@@ -97,13 +97,13 @@ DIAGNOSTIC_EDITS = {
         ('OpenHarmony publication preload is required', 'iOS publication preload is required'),
     ),
     'node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js': (
-        ("The HarmonyOS device uses a virtual shell", "The iOS device uses a virtual shell"),
+        ("鸿蒙本机使用虚拟 shell", "iOS uses a virtual shell on-device"),
     ),
     'node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js': (
-        ("The HarmonyOS device does not support installing, updating, or uninstalling plugin packages", "The iOS device does not support installing, updating, or uninstalling plugin packages"),
+        ("鸿蒙本机不支持安装、更新或卸载插件包；可启停随包插件，或连接电脑管理插件。", "iOS does not support installing, updating, or uninstalling plugin packages; bundled plugins can still be enabled or disabled, or plugins can be managed from a connected computer."),
     ),
     'node_modules/@deepseek-ai/dsh-plugin-manager/lib/types/operations.js': (
-        ("The HarmonyOS device does not support installing, updating, or uninstalling plugin packages", "The iOS device does not support installing, updating, or uninstalling plugin packages"),
+        ("鸿蒙本机不支持安装、更新或卸载插件包；可启停随包插件，或连接电脑管理插件。", "iOS does not support installing, updating, or uninstalling plugin packages; bundled plugins can still be enabled or disabled, or plugins can be managed from a connected computer."),
     ),
     'runtime/ohos/process/git-index.mjs': (
         ('OHOS Git currently supports index version 2 and 3', 'iOS Git currently supports index version 2 and 3'),
@@ -124,7 +124,7 @@ DIAGNOSTIC_EDITS = {
     ),
     'node_modules/@deepseek-ai/dsh-http-proxy/lib/index.js': (
         ('OHOS network preload is required', 'iOS network preload is required'),
-        ('OHOS KH Go network bootstrap is required before proxy installation', 'iOS KH Go network bootstrap is required before proxy installation'),
+        ('OHOS DSH network bootstrap is required before proxy installation', 'iOS DSH network bootstrap is required before proxy installation'),
     ),
 }
 ATTACHMENT_HOME_EDITS = (

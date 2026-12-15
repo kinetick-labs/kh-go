@@ -83,8 +83,8 @@ EDITS = {'runtime/ohos/process/index.mjs': (('  get temporaryRoot() { return thi
                                       'const filesystem = executionFilesystem(roots, policy, '
                                       'workerData.iosGuestTemporaryRoot ? [{ mountPoint: "/tmp", root: '
                                       'workerData.iosGuestTemporaryRoot }] : []);')),
- 'runtime/ohos/process/runtime.mjs': (('    if (policy.mode!== \'read-only\' && policy.mode!== \'workspace-write\') throw new Error(\'invalid restricted run mode\');',
-                                        '    if (policy.mode!== \'read-only\' && policy.mode!== \'workspace-write\' &&!(policy.mode === \'danger-full-access\' && this.#guest)) throw new Error(\'Invalid restricted run mode\');'),
+ 'runtime/ohos/process/runtime.mjs': (('    if (policy.mode !== \'read-only\' && policy.mode !== \'workspace-write\') throw new Error(\'Invalid restricted execution mode\');',
+                                        '    if (policy.mode !== \'read-only\' && policy.mode !== \'workspace-write\' && !(policy.mode === \'danger-full-access\' && this.#guest)) throw new Error(\'Invalid restricted execution mode\');'),
                                        ('  #createOwnedGitServer;',
                                        '  #createOwnedGitServer;\n'
                                        '  #guest;\n'
@@ -193,8 +193,8 @@ EDITS = {'runtime/ohos/process/index.mjs': (('  get temporaryRoot() { return thi
                                                            "globalThis[Symbol.for('dsh.go.ios.guest.owner')]?.description?.(metadata) "
                                                            "?? 'Optional Linux environment is not enabled yet.';\n"
                                                            'import z from "@deepseek-ai/schemastery";'),
-                                                          ('. No system process, PTY, Python, or WASM;',
-                                                           '. The current virtual shell itself has no system processes, PTY, Python, or WASM;'),
+                                                          ('。没有系统进程、PTY、Python 或 WASM；',
+                                                           '。当前虚拟 shell 本身没有系统进程、PTY、Python 或 WASM；'),
                                                           (' + ohos;',
                                                            " + (ohos ? (guestMetadata ? '' : ohos + '\\n') + "
                                                            "guestDescription(guestMetadata) : "

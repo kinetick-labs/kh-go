@@ -18,7 +18,7 @@ import { borrowProcessGrantAuthority, isLogicalWorkspacePath, processGrantNative
 
 const confinedProgram = '/dsh-go/ohos/confined';
 const validateArgv = argv => {
-  if (!argv.length || !argv[0] || argv.some(value => typeof value !== 'string' || value.includes('\0'))) throw new TypeError('"argv must be an array of strings without NUL, and the command name must be non-empty"');
+  if (!argv.length || !argv[0] || argv.some(value => typeof value !== 'string' || value.includes('\0'))) throw new TypeError('argv must be an array of strings without NUL, and the command name must be non-empty');
 };
 const commandName = command => {
   const name = basename(command);
@@ -52,15 +52,15 @@ export class VirtualSubprocessRuntime {
     this.#concurrent = internals.concurrent === true;
     if (typeof this.#createOwnedGitServer !== 'function') throw new TypeError('Invalid owned-resource server factory');
     if (!Array.isArray(workspaceRoots) || workspaceRoots.length === 0) {
-      throw new TypeError('"workspaceRoots must be explicitly configured by the host as a non-empty array of absolute workspace directories"');
+      throw new TypeError('workspaceRoots must be explicitly configured by the host as a non-empty array of absolute workspace directories');
     }
     const directory = (path, label) => {
       if (typeof path !== 'string' || !isAbsolute(path) || path.includes('\0')) {
-        throw new TypeError(`${label} 必须是无 NUL 的绝对目录路径`);
+        throw new TypeError(`${label} must be an absolute directory path without NUL`);
       }
       const canonical = realpathSync(path);
       if (canonical === '/' || !statSync(canonical).isDirectory()) {
-        throw new Error(`${label} 必须是实际目录，不能授权整个文件系统根`);
+        throw new Error(`${label} must be a real directory; the filesystem root cannot be authorized`);
       }
       return canonical;
     };
@@ -79,13 +79,13 @@ export class VirtualSubprocessRuntime {
   }
 
   prepare(argv, policy, signal) {
-    if (this.closed) throw new Error('"HarmonyOS virtual process service is closed"');
+    if (this.closed) throw new Error('HarmonyOS virtual process service is closed');
     signal?.throwIfAborted();
     validateArgv(argv);
-    if (policy.mode !== 'read-only' && policy.mode !== 'workspace-write') throw new Error('"Invalid restricted execution mode"');
+    if (policy.mode !== 'read-only' && policy.mode !== 'workspace-write') throw new Error('Invalid restricted execution mode');
     const grant = isLogicalWorkspacePath(policy.workspaceRoot) ? processWorkspaceGrant(policy.workspaceRoot) : undefined;
     const workspaceRoot = grant?.mountPoint ?? realpathSync(policy.workspaceRoot);
-    if (!grant && !this.roots.some(root => isInside(root, workspaceRoot))) throw Object.assign(new Error('"EACCES: OHOS_SANDBOX_DENIED: session workspace was not authorized by the host"'), { code: 'EACCES' });
+    if (!grant && !this.roots.some(root => isInside(root, workspaceRoot))) throw Object.assign(new Error('EACCES: OHOS_SANDBOX_DENIED: session workspace was not authorized by the host'), { code: 'EACCES' });
     const token = randomUUID();
     const cancel = () => this.prepared.delete(token);
     this.prepared.set(token, { argv: [...argv], policy: { ...policy, workspaceRoot }, grant, signal, cancel });
@@ -95,7 +95,7 @@ export class VirtualSubprocessRuntime {
 
   async resolveExecutable(command, _env, signal) {
     signal?.throwIfAborted();
-    if (!command || (!isAbsolute(command) && command.includes('/'))) throw new Error('"Must use a virtual command name or absolute path"');
+    if (!command || (!isAbsolute(command) && command.includes('/'))) throw new Error('Must use a virtual command name or absolute path');
     const name = commandName(command);
     if (!name || (name === 'node' && !nodeScriptAvailable())) throw new SubprocessExecutableNotFoundError(unavailableMessage);
     return `/dsh-go/ohos/bin/${name}`;
@@ -114,11 +114,11 @@ export class VirtualSubprocessRuntime {
       this.prepared.delete(argv[1]);
       prepared.signal?.removeEventListener('abort', prepared.cancel);
     }
-    throw Object.assign(new Error('"HarmonyOS on-device has no PTY; you can connect to a computer to execute"'), { code: 'ERR_OHOS_PTY_UNAVAILABLE' });
+    throw Object.assign(new Error('HarmonyOS on-device has no PTY; you can connect to a computer to execute'), { code: 'ERR_OHOS_PTY_UNAVAILABLE' });
   }
 
   spawn(spec) {
-    if (this.closed) throw new Error('"HarmonyOS virtual process service is closed"');
+    if (this.closed) throw new Error('HarmonyOS virtual process service is closed');
     if (!Number.isFinite(spec.graceMs) || spec.graceMs <= 0 || spec.graceMs > MAX_TIMER_DELAY_MS) throw new Error(`subprocess graceMs must be a positive finite number no greater than ${MAX_TIMER_DELAY_MS}`);
     if (spec.signal?.aborted) {
       let reason = 'aborted';
@@ -132,7 +132,7 @@ export class VirtualSubprocessRuntime {
     let policy, grant;
     if (argv[0] === confinedProgram) {
       const prepared = argv.length === 2 && this.prepared.get(argv[1]);
-      if (!prepared) throw Object.assign(new Error('"Invalid or already used HarmonyOS execution ticket"'), { code: 'ERR_OHOS_INVALID_CONFINEMENT' });
+      if (!prepared) throw Object.assign(new Error('Invalid or already used HarmonyOS execution ticket'), { code: 'ERR_OHOS_INVALID_CONFINEMENT' });
       this.prepared.delete(argv[1]);
       prepared.signal?.removeEventListener('abort', prepared.cancel);
       argv = prepared.argv;
@@ -178,7 +178,7 @@ export class VirtualSubprocessRuntime {
       const providerErrors = new Set([cleanupFailure, state.providerFailure].filter(Boolean));
       spec.signal?.removeEventListener('abort', handle.terminate);
       input?.destroy();
-      if (!didStart) started.reject(state.failure ?? Object.assign(new Error('"Task ended before startup"'), { code: 'ERR_OHOS_NOT_STARTED' }));
+      if (!didStart) started.reject(state.failure ?? Object.assign(new Error('Task ended before startup'), { code: 'ERR_OHOS_NOT_STARTED' }));
       for (const collector of Object.values(collected)) {
         try { collector.seal(); } catch (error) { providerErrors.add(error); }
       }
@@ -253,7 +253,7 @@ export class VirtualSubprocessRuntime {
         try {
           const name = commandName(argv[0]);
           if (spec.stdio.control === 'pipe' || (spec.stdio.stdin === 'pipe' && name !== 'node')) {
-            throw Object.assign(new Error('"The current virtual shell only supports batch stdin; interactive byte channels are not implemented yet"'), { code: 'ERR_OHOS_STREAM_UNAVAILABLE' });
+            throw Object.assign(new Error('The current virtual shell only supports batch stdin; interactive byte channels are not implemented yet'), { code: 'ERR_OHOS_STREAM_UNAVAILABLE' });
           }
           if (!name) {
             write('stderr', Buffer.from(unavailableMessage + '\n'));
@@ -267,12 +267,12 @@ export class VirtualSubprocessRuntime {
           const cwd = grant ? resolve(spec.cwd) : realpathSync(resolve(spec.cwd));
           if (grant ? (!isAbsolute(spec.cwd) || spec.cwd !== cwd || !isInside(grant.mountPoint, cwd))
             : (!this.roots.some(root => isInside(root, cwd)) || !statSync(cwd).isDirectory())) {
-            throw Object.assign(new Error('"EACCES: working directory is not within an authorized workspace"'), { code: 'EACCES' });
+            throw Object.assign(new Error('EACCES: working directory is not within an authorized workspace'), { code: 'EACCES' });
           }
           // Calls without a session ticket only conservatively obtain this cwd; they cannot be assumed to own other host roots.
           const roots = grant ? [this.temporaryRoot] : distinctRoots([policy?.workspaceRoot ?? cwd, this.temporaryRoot]);
           if (!grant && !roots.some(root => isInside(root, cwd))) {
-            throw Object.assign(new Error('"EACCES: OHOS_SANDBOX_DENIED: working directory is not within the authorization root for this session"'), { code: 'EACCES' });
+            throw Object.assign(new Error('EACCES: OHOS_SANDBOX_DENIED: working directory is not within the authorization root for this session'), { code: 'EACCES' });
           }
           const env = { ...scrubbedParentEnv(), ...spec.env, TMPDIR: this.temporaryRoot };
           for (const [key, value] of Object.entries(env)) if (value === undefined) delete env[key];
@@ -285,7 +285,7 @@ export class VirtualSubprocessRuntime {
           const nodeTask = name === 'node';
           const linux = this.#linux();
           if (grant && (nodeTask || name === 'git')) throw Object.assign(new Error(
-            '"ERR_WORKSPACE_SCOPE_UNSUPPORTED: Node scripts and owned-git are not yet connected to directory leases"'), { code: 'ERR_WORKSPACE_SCOPE_UNSUPPORTED' });
+            'ERR_WORKSPACE_SCOPE_UNSUPPORTED: Node scripts and owned-git are not yet connected to directory leases'), { code: 'ERR_WORKSPACE_SCOPE_UNSUPPORTED' });
           let worker;
           if (nodeTask) {
             try {
@@ -371,7 +371,7 @@ export class VirtualSubprocessRuntime {
             input?.destroy();
             // Worker events retain the script integer; the subprocess seam exposes a POSIX status.
             if (nodeTask) state.outcome = { exitCode: exitCode & 0xff, signal: null };
-            if (!state.outcome && !state.failure && !state.stopped) state.failure = new Error(`虚拟进程 worker 未报告结果，退出码 ${exitCode}`);
+            if (!state.outcome && !state.failure && !state.stopped) state.failure = new Error(`Virtual process worker did not report a result, exit code ${exitCode}`);
             workerExited = true;
             // A paused Worker readable can still contain bytes after its exit
             // event. Drain that finite tail before sealing the public streams.
@@ -426,7 +426,7 @@ export class VirtualSubprocessRuntime {
       });
       if (!current) return;
       if (!current.isDirectory() || current.dev !== owner.dev || current.ino !== owner.ino) {
-        throw Object.assign(new Error('"The identity of the HarmonyOS virtual process temporary root has changed; refusing to delete the replacement directory"'), { code: 'ERR_OHOS_TEMP_ROOT_REPLACED' });
+        throw Object.assign(new Error('The identity of the HarmonyOS virtual process temporary root has changed; refusing to delete the replacement directory'), { code: 'ERR_OHOS_TEMP_ROOT_REPLACED' });
       }
       await rm(owner.path, { recursive: true });
     })();

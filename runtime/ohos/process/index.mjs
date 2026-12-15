@@ -6,9 +6,9 @@ import { createLinuxControl, registerLinuxControlRoutes } from '../linux/control
 
 export default class OhSubprocessRuntime extends SubprocessRuntime {
   constructor(ctx, config = {}) {
-    if (process.platform !== 'openharmony' && globalThis[Symbol.for('dsh.go.ohos.sim')] !== true) throw new Error('The HarmonyOS virtual process backend can only be explicitly enabled by the HarmonyOS profile or emulation');
+    if (process.platform !== 'openharmony' && globalThis[Symbol.for('dsh.go.ohos.sim')] !== true) throw new Error('The HarmonyOS virtual process backend can only be explicitly enabled by a HarmonyOS profile or simulation');
     super(ctx);
-    const onSpillFailure = error => ctx.logger.error('HarmonyOS virtual process cannot retain complete output', error);
+    const onSpillFailure = error => ctx.logger.error('The HarmonyOS virtual process cannot retain complete output', error);
     this.linux = createLinuxControl();
     // Agent and plugin commands such as gh, python3 and pip run in the App's Linux.
     this.backend = new CommandRouter({ ...config, onSpillFailure },

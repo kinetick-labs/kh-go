@@ -21,7 +21,7 @@ export function createFilesystem(roots, policy, aliases = []) {
   const permitted = path => permittedRoots.some(root => isInside(root, resolve(path)));
   const requirePath = path => {
     if (!permitted(path)) {
-      throw Object.assign(new Error('"EACCES: path is outside the workspace or this run’s temporary directory"'), { code: 'EACCES' });
+      throw Object.assign(new Error('EACCES: path is outside the workspace or this run’s temporary directory'), { code: 'EACCES' });
     }
   };
   // Do not silently write unmounted paths into the MountableFs memory backend.
@@ -38,7 +38,7 @@ export function createFilesystem(roots, policy, aliases = []) {
         // The Bash constructor only creates virtual entries for /bin, /dev, /proc in the memory layer.
         if (!ready) return method.apply(target, args);
         if (policy?.mode === 'read-only' && mutations.has(key) && args[0] !== '/dev/null') {
-          throw Object.assign(new Error('"EACCES: OHOS_SANDBOX_DENIED: current call is read-only and cannot modify files"'), { code: 'EACCES' });
+          throw Object.assign(new Error('EACCES: OHOS_SANDBOX_DENIED: current call is read-only and cannot modify files'), { code: 'EACCES' });
         }
         if ((key === 'writeFile' || key === 'appendFile') && args[0] === '/dev/null') return Promise.resolve();
         if (key === 'symlink') {

@@ -4,7 +4,7 @@ import { SandboxProvider } from '@deepseek-ai/dsh-sandbox';
 export default class OhSandboxProvider extends SandboxProvider {
   static inject = ['subprocess'];
   constructor(ctx) {
-    if (process.platform !== 'openharmony' && globalThis[Symbol.for('dsh.go.ohos.sim')] !== true) throw new Error('The HarmonyOS sandbox backend can only be explicitly enabled by a HarmonyOS profile or the simulator');
+    if (process.platform !== 'openharmony' && globalThis[Symbol.for('dsh.go.ohos.sim')] !== true) throw new Error('The HarmonyOS sandbox backend can only be explicitly enabled by a HarmonyOS profile or simulation');
     super(ctx);
   }
   async confine(argv, policy, signal) {

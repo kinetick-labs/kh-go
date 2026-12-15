@@ -6,10 +6,10 @@ import { readIndex, stageTree } from './git-index.mjs';
 import { changes, formatChanges, objectBytes, treeEntries, quoteGitPath } from './git-diff.mjs';
 import { normalizeAutoCrlf } from './git-eol.mjs';
 
-const unavailable = '"This command is unavailable on HarmonyOS on-device; connect to a computer to run it"';
+const unavailable = 'This command is unavailable on HarmonyOS on-device; connect to a computer to run it';
 const missing = error => error?.code === 'ENOENT' || error?.code === 'ENOTDIR';
 const abort = ctx => ctx.signal?.throwIfAborted();
-const unsupported = message => { throw Object.assign(new Error(`${message}；${unavailable}`), { exitCode: 127 }); };
+const unsupported = message => { throw Object.assign(new Error(`${message}; ${unavailable}`), { exitCode: 127 }); };
 const fault = message => { throw Object.assign(new Error(message), { exitCode: 128 }); };
 const output = (stdout = '', stderr = '', exitCode = 0) => ({ stdout, stderr, exitCode });
 const below = (root, path) => path === root || path.startsWith(root + sep);
@@ -37,7 +37,7 @@ function splitPaths(args) {
   return separator < 0 ? { flags: args, paths: [] } : { flags: args.slice(0, separator), paths: args.slice(separator + 1) };
 }
 function filePath(ctx, options, path, literal = false) {
-  if (!literal && (path.startsWith(':') || /[*?\[\]]/.test(path))) unsupported('"Git pathspec currently supports only literal paths/directories and snapshot-specific exclude; expand shell globs first"');
+  if (!literal && (path.startsWith(':') || /[*?\[\]]/.test(path))) unsupported('Git pathspec currently supports only literal paths/directories and snapshot-specific exclude; expand shell globs first');
   const absolute = resolve(ctx.cwd, path);
   if (!below(options.dir, absolute)) fault('Git path is outside this repository');
   const result = relative(options.dir, absolute).split(sep).join('/') || '.';
@@ -111,7 +111,7 @@ async function addFilesToIndex(args, ctx, options, { onlyTracked = false } = {})
     else if (arg === '--ignore-errors') ignoreErrors = true;
     else if (arg === '-f' || arg === '--force') force = true;
     else if (arg === '-u' || arg === '--update') { all = true; onlyTracked = true; }
-    else if (arg.startsWith('-')) unsupported(`git add 参数 ${arg} 未实现`);
+    else if (arg.startsWith('-')) unsupported(`git add argument ${arg} is not implemented`);
     else paths.push(arg);
   }
   if (!paths.length && !all) return { ...output('', 'Nothing specified, nothing added.\n'), skipIndexWrite: true };
@@ -235,10 +235,10 @@ async function gitDiff(args, ctx, options, treesOnly = false) {
     else if (arg === '--name-only') nameOnly = true;
     else if (arg === '-M' || arg === '--find-renames') renames = true;
     else if (['-r', '--no-color', '--no-ext-diff', '--no-textconv'].includes(arg)) { /* Supported fixed behavior. */ }
-    else if (arg.startsWith('-')) unsupported(`git diff 参数 ${arg} 未实现`);
+    else if (arg.startsWith('-')) unsupported(`git diff argument ${arg} is not implemented`);
     else refs.push(arg);
   }
-  if (refs.length > 2 || (treesOnly && refs.length !== 2)) unsupported('"git diff requires at most two tree-ish values"');
+  if (refs.length > 2 || (treesOnly && refs.length !== 2)) unsupported('git diff requires at most two tree-ish values');
   let before, after;
   if (refs.length === 2) {
     before = await treeEntries(git, options, refs[0]); after = await treeEntries(git, options, refs[1]);
@@ -265,7 +265,7 @@ function authorFrom(ctx, kind) {
   if (env[`GIT_${kind}_EMAIL`]) result.email = env[`GIT_${kind}_EMAIL`];
   if (env[`GIT_${kind}_DATE`]) {
     const date = /^@?(\d+) ([+-])(\d{2})(\d{2})$/.exec(env[`GIT_${kind}_DATE`]);
-    if (!date) unsupported('"Git dates support only Unix seconds and timezone offsets"');
+    if (!date) unsupported('Git dates support only Unix seconds and timezone offsets');
     result.timestamp = Number(date[1]); result.timezoneOffset = (date[2] === '+' ? -1 : 1) * (Number(date[3]) * 60 + Number(date[4]));
   }
   return Object.keys(result).length ? result : undefined;
@@ -273,7 +273,7 @@ function authorFrom(ctx, kind) {
 
 function fetchTransport(ctx) {
   const fetch = ctx.fetch ?? globalThis[Symbol.for('dsh.go.ohos.net')]?.fetch;
-  if (typeof fetch !== 'function') unsupported('"git clone requires an installed and verified O5 network transport"');
+  if (typeof fetch !== 'function') unsupported('git clone requires an installed and verified O5 network transport');
   return { request: async ({ url, method = 'GET', headers = {}, body }) => {
     abort(ctx);
     const iterator = body?.[Symbol.asyncIterator]?.() ?? body?.[Symbol.iterator]?.();
@@ -295,7 +295,7 @@ export async function executeGit(input, context) {
   try {
     abort(ctx);
     while (args[0] === '-C') {
-      args.shift(); const next = args.shift(); if (next === undefined) unsupported('"git -C is missing a directory"');
+      args.shift(); const next = args.shift(); if (next === undefined) unsupported('git -C is missing a directory');
       ctx.cwd = resolve(ctx.cwd, next); if (!(await ctx.fs.stat(ctx.cwd)).isDirectory) fault('git -C target is not a directory');
     }
     if (args[0] === '--version') return output(`git version isomorphic-git/${git.version()} (OHOS subset)\n`);
@@ -305,8 +305,8 @@ export async function executeGit(input, context) {
       for (let i = 0; i < args.length; ++i) {
         if (args[i] === '-b' || args[i] === '--initial-branch') branch = args[++i] ?? fault('Missing initial branch');
         else if (args[i] === '-q' || args[i] === '--quiet') { /* Output remains small. */ }
-        else if (args[i].startsWith('-')) unsupported(`git init 参数 ${args[i]} 未实现`);
-        else if (destination === '.') destination = args[i]; else unsupported('"git init accepts only one directory"');
+        else if (args[i].startsWith('-')) unsupported(`git init argument ${args[i]} is not implemented`);
+        else if (destination === '.') destination = args[i]; else unsupported('git init accepts only one directory');
       }
       const dir = resolve(ctx.cwd, destination), gitdir = join(dir, '.git');
       await ctx.fs.mkdir(dir, { recursive: true });
@@ -319,12 +319,12 @@ export async function executeGit(input, context) {
         if (args[i] === '--depth') depth = Number(args[++i]);
         else if (args[i] === '-b' || args[i] === '--branch') ref = args[++i];
         else if (args[i] === '--single-branch') singleBranch = true;
-        else if (args[i].startsWith('-')) unsupported(`git clone 参数 ${args[i]} 未实现`);
+        else if (args[i].startsWith('-')) unsupported(`git clone argument ${args[i]} is not implemented`);
         else positional.push(args[i]);
       }
-      if (positional.length < 1 || positional.length > 2) unsupported('"git clone requires a URL and an optional directory"');
-      let url; try { url = new URL(positional[0]); } catch { unsupported('"git clone supports only HTTP/HTTPS"'); }
-      if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) unsupported('"git clone does not support SSH, URL credentials, or credential helpers"');
+      if (positional.length < 1 || positional.length > 2) unsupported('git clone requires a URL and an optional directory');
+      let url; try { url = new URL(positional[0]); } catch { unsupported('git clone supports only HTTP/HTTPS'); }
+      if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) unsupported('git clone does not support SSH, URL credentials, or credential helpers');
       if (depth !== undefined && (!Number.isSafeInteger(depth) || depth < 1)) fault('Invalid clone depth');
       const http = fetchTransport(ctx);
       const dir = resolve(ctx.cwd, positional[1] ?? basename(url.pathname).replace(/\.git$/, ''));
@@ -359,26 +359,26 @@ export async function executeGit(input, context) {
         else if (arg === '--git-dir') text += (relative(ctx.cwd, options.gitdir) || '.') + '\n';
         else if (arg === '--is-inside-work-tree') text += 'true\n';
         else if (arg === '--git-path' && args[++i] === 'objects') text += join(options.gitdir, 'objects') + '\n';
-        else if (arg.startsWith('-')) unsupported(`git rev-parse 参数 ${arg} 未实现`);
+        else if (arg.startsWith('-')) unsupported(`git rev-parse argument ${arg} is not implemented`);
         else text += await git.resolveRef({ ...options, ref: arg }) + '\n';
       }
       return output(text);
     }
     if (command === 'add') return await addFiles(args, ctx, options);
     if (command === 'write-tree') {
-      if (args.length) unsupported('"git write-tree does not accept extra arguments"');
+      if (args.length) unsupported('git write-tree does not accept extra arguments');
       return output(await stageTree(git, options) + '\n');
     }
     if (command === 'diff' || command === 'diff-tree') return await gitDiff(args, ctx, options, command === 'diff-tree');
     if (command === 'ls-files') {
-      if (args.some(arg => !['-z', '--stage', '-s'].includes(arg))) unsupported('"git ls-files supports only --stage/-z"');
+      if (args.some(arg => !['-z', '--stage', '-s'].includes(arg))) unsupported('git ls-files supports only --stage/-z');
       const entries = await readIndex(options), staged = args.includes('--stage') || args.includes('-s');
       const rows = staged ? entries : [...new Map(entries.map(entry => [entry.path, entry])).values()];
       const highBytes = await quoteHighBytes(options);
       return output(rows.map(entry => `${staged ? `${entry.mode.toString(8).padStart(6, '0')} ${entry.oid} ${entry.stage}\t` : ''}${args.includes('-z') ? entry.path : quoteGitPath(entry.path, highBytes)}${args.includes('-z') ? '\0' : '\n'}`).join(''));
     }
     if (command === 'check-ignore') {
-      if (args.some(arg => !['-z', '--stdin'].includes(arg)) || !args.includes('--stdin')) unsupported('"git check-ignore supports only --stdin and -z"');
+      if (args.some(arg => !['-z', '--stdin'].includes(arg)) || !args.includes('--stdin')) unsupported('git check-ignore supports only --stdin and -z');
       const delimiter = args.includes('-z') ? '\0' : '\n';
       const input = String(ctx.stdin ?? '').split(delimiter).filter(Boolean), ignored = [];
       const tracked = new Set((await readIndex(options)).map(entry => entry.path));
@@ -391,7 +391,7 @@ export async function executeGit(input, context) {
     }
     if (command === 'ls-tree') {
       const { flags, paths } = splitPaths(args); const refs = flags.filter(arg => !arg.startsWith('-'));
-      if (refs.length !== 1 || flags.some(arg => arg.startsWith('-') && !['-z', '-l', '-r'].includes(arg))) unsupported('"git ls-tree arguments are not implemented"');
+      if (refs.length !== 1 || flags.some(arg => arg.startsWith('-') && !['-z', '-l', '-r'].includes(arg))) unsupported('git ls-tree arguments are not implemented');
       const recursive = flags.includes('-r') || paths.length > 0;
       const entries = await treeEntries(git, options, refs[0], recursive); let text = '';
       const nul = flags.includes('-z'), highBytes = nul ? true : await quoteHighBytes(options);
@@ -409,13 +409,13 @@ export async function executeGit(input, context) {
       return output(text);
     }
     if (command === 'cat-file') {
-      if (args.length !== 2 || args[0] !== 'blob') unsupported('"git cat-file supports only blob <oid>"');
+      if (args.length !== 2 || args[0] !== 'blob') unsupported('git cat-file supports only blob <oid>');
       const object = await git.readObject({ ...options, oid: args[1], format: 'content' });
       if (object.type !== 'blob') fault('Requested object is not a blob');
       return { ...output(Buffer.from(object.object).toString('latin1')), stdoutKind: 'bytes' };
     }
     if (command === 'status') {
-      if (args.some(arg => !['--short', '-s', '--porcelain', '--porcelain=v1', '-z', '--untracked-files=all'].includes(arg))) unsupported('"git status arguments are not implemented"');
+      if (args.some(arg => !['--short', '-s', '--porcelain', '--porcelain=v1', '-z', '--untracked-files=all'].includes(arg))) unsupported('git status arguments are not implemented');
       const matrix = await git.statusMatrix({ ...options, refresh: false });
       const rawIndex = await readIndex(options), unmerged = new Map();
       for (const entry of rawIndex) if (entry.stage) unmerged.set(entry.path, (unmerged.get(entry.path) ?? 0) | (1 << (entry.stage - 1)));
@@ -450,7 +450,7 @@ export async function executeGit(input, context) {
     }
     if (command === 'config') {
       const values = args.filter(arg => arg !== '--local');
-      if (values.some(arg => arg.startsWith('-')) || values.length < 1 || values.length > 2) unsupported('"git config supports only reading/setting a single key within the repository"');
+      if (values.some(arg => arg.startsWith('-')) || values.length < 1 || values.length > 2) unsupported('git config supports only reading/setting a single key within the repository');
       if (values.length === 1) { const value = await git.getConfig({ ...options, path: values[0] }); return output(value === undefined ? '' : `${value}\n`, '', value === undefined ? 1 : 0); }
       await git.setConfig({ ...options, path: values[0], value: values[1] }); return output();
     }
@@ -461,9 +461,9 @@ export async function executeGit(input, context) {
         else if (args[i] === '-a' || args[i] === '--all') all = true;
         else if (args[i] === '--amend') amend = true;
         else if (args[i] === '--allow-empty') allowEmpty = true;
-        else unsupported(`git commit 参数 ${args[i]} 未实现`);
+        else unsupported(`git commit argument ${args[i]} is not implemented`);
       }
-      if (!messages.length) unsupported('"git commit requires -m and does not launch an external editor"');
+      if (!messages.length) unsupported('git commit requires -m and does not launch an external editor');
       if (all) await addFiles(['--all'], ctx, options, { onlyTracked: true });
       const tree = await stageTree(git, options), head = await git.resolveRef({ ...options, ref: 'HEAD' }).catch(error => error.code === 'NotFoundError' ? undefined : Promise.reject(error));
       if (!allowEmpty && !amend && head && (await git.readCommit({ ...options, oid: head })).commit.tree === tree)
@@ -478,8 +478,8 @@ export async function executeGit(input, context) {
         if (args[i] === '--oneline') oneline = true;
         else if (args[i] === '-n' || args[i] === '--max-count') depth = Number(args[++i]);
         else if (/^-\d+$/.test(args[i])) depth = Number(args[i].slice(1));
-        else if (args[i].startsWith('-')) unsupported(`git log 参数 ${args[i]} 未实现`);
-        else if (ref === 'HEAD') ref = args[i]; else unsupported('"git log supports only one starting ref"');
+        else if (args[i].startsWith('-')) unsupported(`git log argument ${args[i]} is not implemented`);
+        else if (ref === 'HEAD') ref = args[i]; else unsupported('git log supports only one starting ref');
       }
       if (depth !== undefined && (!Number.isSafeInteger(depth) || depth < 1)) fault('Invalid log count');
       const commits = await git.log({ ...options, ref, depth });
@@ -488,12 +488,12 @@ export async function executeGit(input, context) {
     }
     if (command === 'branch') {
       if (!args.length || args[0] === '--list') {
-        if (args.length > 1) unsupported('"The pattern for git branch --list is not yet implemented"');
+        if (args.length > 1) unsupported('The pattern for git branch --list is not yet implemented');
         const current = await git.currentBranch(options);
         return output((await git.listBranches(options)).map(name => `${name === current ? '* ' : '  '}${name}\n`).join(''));
       }
       if (args[0] === '-d' || args[0] === '-D') {
-        if (args.length !== 2) unsupported('"git branch deletion requires one branch"');
+        if (args.length !== 2) unsupported('git branch deletion requires one branch');
         const ref = args[1]; if (await git.currentBranch(options) === ref) fault('Cannot delete the current branch');
         if (args[0] === '-d') {
           const oid = await git.resolveRef({ ...options, ref: 'HEAD' }), ancestor = await git.resolveRef({ ...options, ref });
@@ -501,7 +501,7 @@ export async function executeGit(input, context) {
         }
         await git.deleteBranch({ ...options, ref }); return output(`Deleted branch ${ref}.\n`);
       }
-      if (args.some(arg => arg.startsWith('-')) || args.length > 2) unsupported('"git branch arguments are not implemented"');
+      if (args.some(arg => arg.startsWith('-')) || args.length > 2) unsupported('git branch arguments are not implemented');
       await git.branch({ ...options, ref: args[0], object: args[1] ?? 'HEAD' }); return output();
     }
     if (command === 'checkout') {
@@ -510,22 +510,22 @@ export async function executeGit(input, context) {
       for (const arg of flags) {
         if (arg === '-b') create = true;
         else if (arg === '-f' || arg === '--force') force = true;
-        else if (arg.startsWith('-')) unsupported('"git checkout arguments are not implemented"');
+        else if (arg.startsWith('-')) unsupported('git checkout arguments are not implemented');
         else refs.push(arg);
       }
       const [ref, start] = refs;
       if (paths.length) {
-        if (create || refs.length > 1) unsupported('"git checkout file mode does not support -b or multiple refs"');
+        if (create || refs.length > 1) unsupported('git checkout file mode does not support -b or multiple refs');
         // Explicit path checkout is a request to replace those working files.
         await git.checkout({ ...options, ref, filepaths: paths.map(path => filePath(ctx, options, path)), noUpdateHead: true, force: true });
         return output();
       }
-      if (refs.length > (create ? 2 : 1)) unsupported('"git checkout has too many branch arguments"');
-      if (!ref) unsupported('"git checkout is missing a ref"');
+      if (refs.length > (create ? 2 : 1)) unsupported('git checkout has too many branch arguments');
+      if (!ref) unsupported('git checkout is missing a ref');
       if (create) await git.branch({ ...options, ref, object: start });
       await git.checkout({ ...options, ref, force }); return output(`Switched to ${ref}.\n`);
     }
-    unsupported(`git 子命令 ${command ?? '(空)'} 未实现`);
+    unsupported(`git subcommand ${command ?? '(empty)'} is not implemented`);
   } catch (error) {
     if (ctx.signal?.aborted) throw error;
     const exitCode = error.exitCode ?? 128;

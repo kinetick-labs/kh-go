@@ -165,7 +165,7 @@ test('guest diagnostics records logical and turn errors without changing approva
 });
 
 test('guest diagnostics line decoding preserves UTF8 CRLF and EOF across every split', () => {
-  const text = 'Chinese💫\r\nlast line', bytes = Buffer.from(text);
+  const text = 'Chinese💫\r\nTrailing Line', bytes = Buffer.from(text);
   for (let split = 0; split <= bytes.length; split++) {
     const lines = [], discarded = [];
     const decoder = new BoundedLineDecoder(100, (line, size) => lines.push([line, size]), size => discarded.push(size));
@@ -201,7 +201,7 @@ test('guest diagnostics separates both stderr channels and withholds split secre
   assert.equal(s.stderr.host.entries[0].source, 'host');
   assert.equal(s.stderr.host.entries[0].name, 'TypeError');
   assert.equal(s.stderr.child.eof, true); assert.equal(s.stderr.host.eof, true);
-  noMarker(f.diagnostic, f.log, [marker, 'Cross-block secret', 'Tail']);
+  noMarker(f.diagnostic, f.log, [marker, 'cross-chunk-secret', 'Tail']);
 });
 
 test('guest diagnostics discards whole oversized lines and resumes only at the next line', () => {
