@@ -80,7 +80,7 @@ const TEXT: Record<Lang, Text> = {
     footer: 'Community work, not an official DeepSeek app',
     privacy:
       'Privacy: we only count downloads and update checks (including channel, version, country/region); device counts are estimated with hashes that change daily and cannot be reversed.' +
-      'App's anonymous usage statistics include only the version, system and vendor system version, vendor and model, language, execution mode, usage count of each feature, and the token count reported in model replies. Devices are distinguished by a random installation ID; this can be turned off in the app.' +
+      'App\'s anonymous usage statistics include only the version, system and vendor system version, vendor and model, language, execution mode, usage count of each feature, and the token count reported in model replies. Devices are distinguished by a random installation ID; this can be turned off in the app.' +
       'These statistics records contain no IPs, and accounts, conversations, and files are not collected.',
     other: { lang: 'en', label: 'English' },
   },
