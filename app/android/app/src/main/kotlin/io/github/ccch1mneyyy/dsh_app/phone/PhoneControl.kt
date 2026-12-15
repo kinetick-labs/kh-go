@@ -1292,6 +1292,12 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
         return false
     }
 
+    /** Any active phone task or running self-check requiring CPU WakeLock in DshService. */
+    fun hasActiveTask(): Boolean =
+        sessions.all().any { it.tasks.activeOwner() != null } ||
+            (selfCheckLazy.isInitialized() && selfCheck.needsReceiver) ||
+            (traceSelfCheckLazy.isInitialized() && traceSelfCheck.needsReceiver)
+
     private fun scheduleSyncTicker() {
         ticker.execute(::syncTicker)
     }

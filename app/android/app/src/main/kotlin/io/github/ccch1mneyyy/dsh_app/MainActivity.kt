@@ -100,12 +100,14 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onStart() {
+        startedCount++
         super.onStart()
         RemoteBackgroundService.onHostStarted(applicationContext)
         AndroidBackgroundProtection.get(this).setAppVisible(true)
     }
 
     override fun onStop() {
+        startedCount = (startedCount - 1).coerceAtLeast(0)
         RemoteBackgroundService.onHostStopped()
         AndroidBackgroundProtection.get(this).setAppVisible(false)
         super.onStop()
@@ -293,6 +295,7 @@ class MainActivity : FlutterActivity() {
     private var framesActive = false
 
     companion object {
+        @Volatile var startedCount = 0
         private const val ENGINE_ID = "dsh-main"
         private const val CALENDAR_PERMISSION_REQUEST = 441
 
