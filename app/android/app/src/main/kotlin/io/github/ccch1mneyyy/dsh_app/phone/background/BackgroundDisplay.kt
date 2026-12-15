@@ -1001,7 +1001,7 @@ class BackgroundDisplay internal constructor(
     private fun performCoordinates(action: PhoneAction.TapXY, target: PhoneAppIdentity, allowed: () -> Boolean, after: AfterRead,
                                    deadlineElapsedMs: Long?): ActionResult {
         // l10n:keep agent coordinate protocol
-        if (!coordinateSupported) return ActionResult(false, The current background channel doesn't support screenshot coordinates; please update and reconnect. Nothing was executed, and it won't fall back to the main screen.)
+        if (!coordinateSupported) return ActionResult(false, "The current background channel doesn't support screenshot coordinates; please update and reconnect. Nothing was executed, and it won't fall back to the main screen.")
         if (!allowed()) return ActionResult(false, PhoneTasks.STOPPED_MESSAGE)
         if (!coordinateEpochCurrent()) return ActionResult(false, Reasons.of("staleSnapshot"), staleSnapshot = true)
         val swipe = action.gesture == PhoneAction.CoordinateGesture.SWIPE
@@ -1551,7 +1551,7 @@ class BackgroundDisplay internal constructor(
     private fun shownNote(shown: PhoneAppIdentity, appLabel: String?, placement: String?): String {
         val opened = openedTarget ?: return ""
         if (opened.packageName == shown.packageName) return ""
-        val name = appLabel?.let { " "$it"  (${shown.packageName}) " } ?: shown.packageName
+        val name = appLabel?.let { " \"$it\"  (${shown.packageName}) " } ?: shown.packageName
         // l10n:keep agent target identity
         return "\n注意：后台屏上现在是$name，不是当初打开的 ${opened.packageName}" + placementNote(placement) +
             // l10n:keep agent target identity

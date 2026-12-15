@@ -525,6 +525,6 @@ Future<void> main(List<String> args) async {
     }
   }
   if (exitCode == 0) {
-    stdout.writeln('ok - both parties' email addresses are cleared; all business cards return 404');
+    stdout.writeln("ok - both parties' email addresses are cleared; all business cards return 404");
   }
 }

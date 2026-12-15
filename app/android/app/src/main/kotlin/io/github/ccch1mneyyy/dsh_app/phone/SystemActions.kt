@@ -323,7 +323,7 @@ class SystemActions(private val app: Context) : SystemApi {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             nm.getNotificationChannel(CHANNEL_NOTIFY)?.importance == NotificationManager.IMPORTANCE_NONE) {
             // l10n:keep agent tool result
-            return SysResult(false, "KH Go's "${AppStrings.get(app, R.string.phone_reminder_channel)}" notification channel is turned off. Please have the user enable this channel in system settings and try again.")
+            return SysResult(false, "KH Go's \"${AppStrings.get(app, R.string.phone_reminder_channel)}\" notification channel is disabled. Ask the user to enable this channel in system settings and try again.")
         }
         val open = PendingIntent.getActivity(
             app, 0, Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -338,7 +338,7 @@ class SystemActions(private val app: Context) : SystemApi {
             .build()
         nm.notify(TAG, ids.incrementAndGet(), n)
         // l10n:keep agent tool result
-        return SysResult(true, "Sent notification "${SafetyRules.quoteText(title, 30)}".")
+        return SysResult(true, "Sent notification \"${SafetyRules.quoteText(title, 30)}\".")
     }
 
     override fun clipboardSet(text: String): SysResult {

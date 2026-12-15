@@ -38,7 +38,7 @@ internal fun backgroundVisualNote(value: Any?): String = when (value) {
     // l10n:keep agent action protocol
     "changed" -> "；与最近观察相比，画面有明显变化（不表示操作成功）"
     // l10n:keep agent action protocol
-    "unchanged" -> ; no obvious screen change detected compared with the latest observation (this doesn't mean the operation failed; don't retry based on this)
+    "unchanged" -> "; no obvious screen change detected compared with the latest observation (this doesn't mean the operation failed; don't retry based on this)"
     // l10n:keep agent action protocol
     "unavailable" -> "；无法与最近观察比较画面（不表示操作失败，请勿据此重试）"
     else -> ""

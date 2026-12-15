@@ -196,6 +196,6 @@ class PhoneTaskJournal(
             ?.let { listOfNotNull(it.scheme, it.host).joinToString("://") }.orEmpty()
 
         // l10n:keep agent storage result
-        const val STORAGE_MESSAGE = "Could not save or read the phone task record; this run was not executed. Open KH Go, and on the task record card at the top of the "Settings → Phone Control" page, tap the button to repair (not the system's accessibility settings page)."
+        const val STORAGE_MESSAGE = "Could not save or read the phone task record; this run was not executed. Open KH Go, and on the task record card at the top of the \"Settings → Phone Control\" page, tap the button to repair (not the system's accessibility settings page)."
     }
 }

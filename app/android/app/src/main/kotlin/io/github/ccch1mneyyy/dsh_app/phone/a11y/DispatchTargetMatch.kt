@@ -60,13 +60,13 @@ object DispatchTargetMatch {
 
     /** Each failure says what the new capture established; callers attach that capture. */
     fun refusal(result: Result<*>, label: String): String = when (result) {
-        Result.Missing -> "Target "${ScreenFormat.clip(label, 30)}"  is no longer on the current screen and was not executed; check the new screen and select again." // l10n:keep
+        Result.Missing -> "Target \"${ScreenFormat.clip(label, 30)}\"  is no longer on the current screen and was not executed; check the new screen and select again." // l10n:keep
         is Result.Ambiguous -> when {
             result.incomplete -> "当前屏幕不完整，无法确定目标，没有执行；看新屏幕再选。" // l10n:keep
-            result.previousCount != null -> "The original screen had ${result.previousCount} identical "${ScreenFormat.clip(label, 30)}"; there is no exact match now, so the original target cannot be determined and it was not executed; look at the new screen and choose again." // l10n:keep
-            else -> There are currently ${result.count} identical "${ScreenFormat.clip(label, 30)}"; their positions have changed, so the original target cannot be determined and nothing was executed; look at the new screen and choose again. // l10n:keep
+            result.previousCount != null -> "The original screen had ${result.previousCount} identical \"${ScreenFormat.clip(label, 30)}\"; there is no exact match now, so the original target cannot be determined and it was not executed; look at the new screen and choose again." // l10n:keep
+            else -> "There are currently ${result.count} identical \"${ScreenFormat.clip(label, 30)}\"; their positions have changed, so the original target cannot be determined and nothing was executed; look at the new screen and choose again." // l10n:keep
         }
-        is Result.Replaced -> "The original position is now "${ScreenFormat.clip(result.label, 30)}"; nothing was executed. Check the new screen and choose again." // l10n:keep
+        is Result.Replaced -> "The original position is now \"${ScreenFormat.clip(result.label, 30)}\"; nothing was executed. Check the new screen and choose again." // l10n:keep
         is Result.Found -> error("A matched target has no refusal")
     }
 }

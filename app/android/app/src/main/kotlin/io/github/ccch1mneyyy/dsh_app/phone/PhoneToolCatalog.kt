@@ -202,7 +202,7 @@ object PhoneToolCatalog {
         Tool(
             TAP,
             // l10n:keep agent tool catalog
-            Tap an element and return the new screen. Sensitive buttons or the first operation on that app will ask the user for confirmation first.,
+            "Tap an element and return the new screen. Sensitive buttons or the first operation on that app will ask the user for confirmation first.",
             // l10n:keep agent tool catalog
             linkedMapOf("screen" to SCREEN_ID, "id" to int("元素编号"), "long" to bool("长按"), "text" to TARGET_TEXT),
             emptyList(),
@@ -270,7 +270,7 @@ object PhoneToolCatalog {
         Tool(
             HANDOFF,
             // l10n:keep agent tool catalog
-            "Hand the phone to the user for login, verification codes, payment, or steps you're unsure about; wait for the user to tap "Continue"  or "Stop", up to 10 minutes.",
+            "Hand the phone to the user for login",
             // l10n:keep agent tool catalog
             linkedMapOf("reason" to str("要用户做什么，一句话")),
             listOf("reason"),
@@ -308,7 +308,7 @@ object PhoneToolCatalog {
                 "screen" to enum(listOf("main", "background"), "普通计划的屏幕，默认main"),
                 // l10n:keep agent tool catalog
                 "steps" to linkedMapOf("type" to "array", "items" to linkedMapOf("type" to "object"),
-                    "description" to Each step do: open (choose one of app/url), tap (on, optionally long), type (text, optionally on/submit; omit on to set the whole field at the current focus), scroll (dir), key (key), wait (until), collect (on, optionally max_pages/until stop text), read. on is a {text/desc/view_id/role/in/index} conjunctive selector or {screen,id}; index starts at 0, in must be unique. Conditions: {exists:on}/{gone:on}/{app:packageName}/{changed:true}/{text_equals:{on,text}}/{any:[conditions]}/{all:[conditions]}. Each step can have expect, optional (only skips missing targets), timeout_ms (wait 1–60000 ms).),
+                    "description" to "Each step do: open (choose one of app/url"),
                 // l10n:keep agent tool catalog
                 "skill" to str("技能名字；与steps二选一"),
                 "params" to linkedMapOf("type" to "object"),

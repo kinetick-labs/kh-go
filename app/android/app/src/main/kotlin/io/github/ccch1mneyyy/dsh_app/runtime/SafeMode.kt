@@ -395,7 +395,7 @@ object SafeMode {
         // l10n:keep agent repair briefing
         appendLine("- `/root/.dsh/profiles/web/package.json`：`dependencies` 是装了的包，`dsh.profile.bundles` 是启用的组合包（按顺序叠加）。")
         // l10n:keep agent repair briefing
-        appendLine(- `/root/.dsh/profiles/web/cordis.patch.yml`: the web settings layer (things changed on the web version's settings page go here).)
+        appendLine("- `/root/.dsh/profiles/web/cordis.patch.yml`: the web settings layer (things changed on the web version's settings page go here")
         // l10n:keep agent repair briefing
         appendLine("- `/root/.dsh/profiles/web/.plugin-manager/logs/`：插件安装日志；`/root/.dsh/logs/`：KH Go 的启动诊断。")
         // l10n:keep agent repair briefing

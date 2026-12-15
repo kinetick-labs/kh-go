@@ -313,7 +313,7 @@ class SafetyGate(
         if (kind == WriteKind.SCROLL) return Verdict.Allow
         if (SafetyRules.isSystemPackage(pkg) && !lifted.systemPages) {
             // l10n:keep agent safety result
-            return Verdict.Refuse(" "$app"  restricts this operation. You can continue reading the screen; for lists you can try scroll. When a tap or input is needed, use handoff to give it to the user.", "system-page")
+            return Verdict.Refuse(" \"$app\"  restricts this operation. You can continue reading the screen; for lists you can try scroll. When a tap or input is needed", "use handoff to give it to the user.\", \"system-page")
         }
         val secret = SafetyRules.isSecretTarget(target)
         if (secret && !lifted.secretFields) {
@@ -356,7 +356,7 @@ class SafetyGate(
         if (unreadableCoordinate) return confirmationOnce(
             uiText.get("phone_confirm_unreadable_coordinate", "这是读不到内容的页面上的坐标手势。%1\$s", action), // l10n:keep test default
             pkg, appLabel, "tap_xy")
-        val sentence = if (reason == "first-in-app") uiText.get("phone_confirm_first_app", "Allow KH Go to operate "%1\$s"  in this task? Step 1: %2\$s", actionApp, action) else action // l10n:keep test default
+        val sentence = if (reason == "first-in-app") uiText.get("phone_confirm_first_app", "Allow KH Go to operate \"%1\$s\"  in this task? Step 1: %2\$s", actionApp, action) else action // l10n:keep test default
         return Verdict.Confirm(
             ConfirmRequest(sentence = sentence, appLabel = appLabel ?: pkg, packageName = pkg, firstInApp = firstInApp),
             pkg,
@@ -396,8 +396,8 @@ class SafetyGate(
         if (waived() || tasks.isApproved(visualScope.packageName) || tasks.hasVisualGrant(owner, visualScope)) return Verdict.Allow
         val app = labelOf(visualScope.packageName, t.appLabel)
         val sentence = if (visualScope.screen == PhoneScreen.MAIN)
-            uiText.get("phone_confirm_visual_main", "Allow this task to use screenshot taps on clearly identified ordinary targets within the current window of "%1\$s"? Unknown or sensitive targets are still confirmed each time.", app) // l10n:keep test default
-        else uiText.get("phone_confirm_visual_background", "Allow this task, within the current background task scope of "%1\$s", to use screenshot taps on clearly identified ordinary targets? Unknown or sensitive targets are still confirmed each time; this card does not contain the original screenshot.", app) // l10n:keep test default
+            uiText.get("phone_confirm_visual_main", "Allow this task to use screenshot taps on clearly identified ordinary targets within the current window of \"%1\$s\"? Unknown or sensitive targets are still confirmed each time.", app) // l10n:keep test default
+        else uiText.get("phone_confirm_visual_background", "Allow this task, within the current background task scope of \"%1\$s\", to use screenshot taps on clearly identified ordinary targets? Unknown or sensitive targets are still confirmed each time; this card does not contain the original screenshot.", app) // l10n:keep test default
         return Verdict.Confirm(ConfirmRequest(sentence, t.appLabel ?: t.packageName, t.packageName,
             firstInApp = false, allowRound = false, visualScope = visualScope), t.packageName, "first-visual")
     }
@@ -527,19 +527,19 @@ class SafetyGate(
         val label = t?.label?.takeIf { it.isNotBlank() }?.let { SafetyRules.quoteText(it, 30) } ?: t?.role?.let(uiText::role) ?: uiText.get("phone_confirm_element", "元素") // l10n:keep test default
         if (kind == WriteKind.TYPE && submit && inputApplied) {
             val input = t?.inputLabel?.takeIf { it.isNotBlank() }?.let { SafetyRules.quoteText(it, 30) } ?: label
-            return uiText.get("phone_confirm_existing_submit", "Text has been entered into "%2\$s" of "%1\$s": "%3\$s". Only send / submit this existing text.", // l10n:keep test default
+            return uiText.get("phone_confirm_existing_submit", "Text has been entered into \"%2\$s\" of \"%1\$s\": \"%3\$s\". Only send / submit this existing text.", // l10n:keep test default
                 app, input, if (typed == SafetyRules.MASK) typed else SafetyRules.quoteText(typed ?: ""))
         }
         return when (kind) {
-            WriteKind.TAP -> uiText.get("phone_confirm_tap", "Tap "%2\$s"  at "%1\$s" ", app, label) // l10n:keep test default
-            WriteKind.LONG_TAP -> uiText.get("phone_confirm_long_tap", "Long-press "%2\$s"  in "%1\$s" ", app, label) // l10n:keep test default
-            WriteKind.TYPE -> uiText.get("phone_confirm_type", "Enter in "%2\$s"  of "%1\$s": \"%3\$s\"", app, label, if (typed == SafetyRules.MASK) typed else SafetyRules.quoteText(typed ?: "")) + if (submit) uiText.get("phone_confirm_submit", ", then send / submit") else "" // l10n:keep test default
+            WriteKind.TAP -> uiText.get("phone_confirm_tap", "Tap \"%2\$s\"  at \"%1\$s\" ", app, label) // l10n:keep test default
+            WriteKind.LONG_TAP -> uiText.get("phone_confirm_long_tap", "Long-press \"%2\$s\"  in \"%1\$s\" ", app, label) // l10n:keep test default
+            WriteKind.TYPE -> uiText.get("phone_confirm_type", "Enter in \"%2\$s\"  of \"%1\$s\": \"%3\$s\"", app, label, if (typed == SafetyRules.MASK) typed else SafetyRules.quoteText(typed ?: "")) + if (submit) uiText.get("phone_confirm_submit", ", then send / submit") else "" // l10n:keep test default
             WriteKind.TAP_XY -> when (coordinate?.gesture) {
-                PhoneAction.CoordinateGesture.LONG -> uiText.get("phone_confirm_coordinate_long", "Long-press the screenshot position in "%1\$s"  (%2\$s, %3\$s)", app, point?.first.toString(), point?.second.toString())
-                PhoneAction.CoordinateGesture.SWIPE -> uiText.get("phone_confirm_coordinate_swipe", "Swipe in "%1\$s"  from (%2\$d,%3\$d) to (%4\$d,%5\$d), %6\$d milliseconds", app, coordinate.x, coordinate.y, coordinate.x2 ?: -1, coordinate.y2 ?: -1, coordinate.durationMs)
-                else -> uiText.get("phone_confirm_tap_xy", "Tap the position (%2\$s, %3\$s) on the screenshot in "%1\$s" ", app, point?.first.toString(), point?.second.toString())
+                PhoneAction.CoordinateGesture.LONG -> uiText.get("phone_confirm_coordinate_long", "Long-press the screenshot position in \"%1\$s\"  (%2\$s, %3\$s)", app, point?.first.toString(), point?.second.toString())
+                PhoneAction.CoordinateGesture.SWIPE -> uiText.get("phone_confirm_coordinate_swipe", "Swipe in \"%1\$s\"  from (%2\$d,%3\$d) to (%4\$d,%5\$d), %6\$d milliseconds", app, coordinate.x, coordinate.y, coordinate.x2 ?: -1, coordinate.y2 ?: -1, coordinate.durationMs)
+                else -> uiText.get("phone_confirm_tap_xy", "Tap the position (%2\$s, %3\$s) on the screenshot in \"%1\$s\" ", app, point?.first.toString(), point?.second.toString())
             } // l10n:keep test defaults
-            WriteKind.SCROLL -> uiText.get("phone_confirm_scroll", "Scroll in "%1\$s"", app) // l10n:keep test default
+            WriteKind.SCROLL -> uiText.get("phone_confirm_scroll", "Scroll in \"%1\$s\"", app) // l10n:keep test default
             WriteKind.KEY -> uiText.get("phone_confirm_key", "按系统键") // l10n:keep test default
         }
     }
@@ -552,6 +552,6 @@ class SafetyGate(
         const val OWN_APP = "这是 KH Go 自己的界面，不读取也不操作。"
         fun denied(app: String) =
             // l10n:keep agent safety result
-            ""$app" is left alone by default (banking, brokerage, payment apps). To use it, hand off to the user, or have the user remove it in Settings → Phone control → App list."
+            "\"$app\" is left alone by default (banking, brokerage, payment apps). To use it, hand off to the user, or have the user remove it in Settings → Phone control → App list."
     }
 }

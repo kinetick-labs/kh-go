@@ -188,7 +188,7 @@ object ScreenFormat {
             if (index < windows.size - 1) {
                 if (items.isEmpty()) continue
                 // l10n:keep model screen format
-                lines += Line.Header(if (window.title.isNullOrBlank()) "Popup" else Popup · ${clip(clean(window.title)?: \"", 20)}")
+                lines += Line.Header(if (window.title.isNullOrBlank()) "Popup" else "Popup · ${clip(clean(window.title) ?: "", 20)}")
                 emit(items, 2, lines, reserved = false, list = null, parent = null)
             } else {
                 zones(items, input.screenHeight, lines)

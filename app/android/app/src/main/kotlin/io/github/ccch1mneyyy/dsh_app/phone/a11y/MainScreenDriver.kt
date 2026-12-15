@@ -181,7 +181,7 @@ internal class MainScreenDriver(private val service: PhoneA11yService, private v
     override fun availability(): Availability = (when {
         !published() ->
             // l10n:keep agent screen result
-            Availability(false, "KH Go's accessibility service is not connected. Ask the user to go to System Settings → Accessibility and turn on "KH Go Phone Control" again.", AppStrings.get(service, R.string.phone_availability_disconnected))
+            Availability(false, "KH Go's accessibility service is not connected. Ask the user to go to System Settings → Accessibility and turn on \"KH Go Phone Control\" again.", AppStrings.get(service, R.string.phone_availability_disconnected))
         // l10n:keep agent screen result
         !power.isInteractive -> Availability(false, "屏幕已关闭。KH Go 只在亮屏、解锁时操作手机，请用户点亮并解锁。", AppStrings.get(service, R.string.phone_availability_screen_off))
         // l10n:keep agent screen result
@@ -911,7 +911,7 @@ internal class MainScreenDriver(private val service: PhoneA11yService, private v
             actionDeadline = SystemClock.uptimeMillis() + 30_000L // PhoneCore default action budget; worker interruption remains authoritative.
             availability().let { if (!it.ok) return ActionResult(false, it.reason!!).beforeWrite() }
             // l10n:keep agent screen result
-            if (!allowed()) return ActionResult(false, The user pressed pause on the floating bar. Wait for the user to tap 'Continue' before operating again; don't bypass it another way.).beforeWrite()
+            if (!allowed()) return ActionResult(false, "The user pressed pause on the floating bar. Wait for the user to tap 'Continue' before operating again; don't bypass it another way.").beforeWrite()
             // l10n:keep agent screen result
             if (!awaitInputIdle()) return ActionResult(false, "用户正在悬浮条上输入插话，稍等再操作。").beforeWrite()
             if (cancelled(gen)) throw InterruptedException()
@@ -957,7 +957,7 @@ internal class MainScreenDriver(private val service: PhoneA11yService, private v
             val name = label(packageName) ?: packageName
             val intent = service.packageManager.getLaunchIntentForPackage(packageName)
                 // l10n:keep agent screen result
-                ?: return ActionResult(false, "Could not find "$name", or it has no interface that can be opened. You can use apps to look up the package name first.")
+                ?: return ActionResult(false, "Could not find \"$name\", or it has no interface that can be opened. You can use apps to look up the package name first.")
             val actual = try { service.packageManager.resolveActivity(intent, 0)?.activityInfo } catch (_: Exception) { null }
             if (actual == null) return ActionResult(false, Reasons.of("targetIdentityUnavailable"))
             if (actual.packageName != packageName || actual.applicationInfo.uid != target.uid)
@@ -978,7 +978,7 @@ internal class MainScreenDriver(private val service: PhoneA11yService, private v
                     timeoutMs = 6_000, expect = { it.packageName == packageName }, runtimeCondition = false)
             } catch (e: InterruptedException) {
                 if (deadlineWaitStopped(gen))
-                    return ActionResult(false, "Requested to open "$name", but this operation has reached its deadline and the foreground UI could not be confirmed.") // l10n:keep
+                    return ActionResult(false, "Requested to open \"$name\", but this operation has reached its deadline and the foreground UI could not be confirmed.") // l10n:keep
                 throw e
             }
             val frontWaitMs = (clock.nowMs() - frontWaitStarted).coerceAtLeast(0)
@@ -992,16 +992,16 @@ internal class MainScreenDriver(private val service: PhoneA11yService, private v
                     try {
                         waitCapture(clock.count, null, gen, 800, 400, unfinishedMs = 1_600)
                     } catch (e: InterruptedException) {
-                        if (deadlineWaitStopped(gen)) return ActionResult(true, "Opened "$name".") // l10n:keep
+                        if (deadlineWaitStopped(gen)) return ActionResult(true, "Opened \"$name\".") // l10n:keep
                         throw e
                     }
                 } else frontCapture
                 try { toSnapshot(publish(cap, false)) } finally { cap.recycle() }
             }
             // l10n:keep agent screen result
-            return if (front == packageName) ActionResult(true, "Opened "$name".", snap)
+            return if (front == packageName) ActionResult(true, "Opened \"$name\".", snap)
             // l10n:keep agent screen result
-            else ActionResult(false, "Requested to open "$name", but after waiting $frontWaitMs ms it still has not come to the foreground (currently "${label(front)?: front?: "Unknown"}"). ", snap)
+            else ActionResult(false, "Requested to open \"$name\", but after waiting $frontWaitMs ms it still has not come to the foreground (currently \"${label(front)?: front?: \"Unknown\"}\"). ", snap)
         }
     }
 
@@ -1410,7 +1410,7 @@ internal class MainScreenDriver(private val service: PhoneA11yService, private v
             val what = short(r.el.label.ifEmpty { r.el.role })
             // l10n:keep agent screen result
             if (!out.accepted) return after(before, r.snap, gen,
-                "The system did not confirm this ${if (a.long) \""长按" else "点击}'$what' completed and may have had partial effects; check the new screen first, and don't retry directly., ok = false,
+                "The system did not confirm this ${if (a.long) \"\"长按\" else \"点击}'$what' completed and may have had partial effects; check the new screen first, and don't retry directly.", ok = false,
                 beforeDispatch = dispatchObservation, dispatchDeadline = deadline,
                 numberedTap = true, admittedTap = admittedTap)
             // l10n:keep agent screen result
@@ -1598,7 +1598,7 @@ internal class MainScreenDriver(private val service: PhoneA11yService, private v
         refuseWrite(r, isSecretField(r.node))?.let { return it.beforeWrite(!inputApplied) }
         if (r.el.kind != ElementKind.INPUT || !r.node.isEditable) {
             // l10n:keep agent screen result
-            return ActionResult(false, "[${a.elementId}] "${short(r.el.label)}"  is not an input field: tap it first, wait for the input field to appear, then type.").beforeWrite(!inputApplied)
+            return ActionResult(false, "[${a.elementId}] \"${short(r.el.label)}\"  is not an input field: tap it first, wait for the input field to appear, then type.").beforeWrite(!inputApplied)
         }
         // l10n:keep agent screen result
         if (r.node.isPassword && !lifted.secretFields) return ActionResult(false, "这是密码框，KH Go 不代填。请用 handoff 让用户自己输入。").beforeWrite(!inputApplied)
@@ -1806,7 +1806,7 @@ internal class MainScreenDriver(private val service: PhoneA11yService, private v
         // l10n:keep agent screen result
         if (snap.ownApp && !lifted.ownApp) return ActionResult(false, "这是 KH Go 自己的界面，不操作。")
         // l10n:keep agent screen result
-        if (snap.protectedPage && !lifted.systemPages) return ActionResult(false, This page restricts coordinate actions. You can keep reading the screen; for lists, try scroll. When a tap or input is needed, hand off to the user.)
+        if (snap.protectedPage && !lifted.systemPages) return ActionResult(false, "This page restricts coordinate actions. You can keep reading the screen; for lists, try scroll. When a tap or input is needed, hand off to the user.")
         val end = if (a.gesture == PhoneAction.CoordinateGesture.SWIPE) {
             if (a.durationMs !in 100..2_000) return ActionResult(false, "滑动时长须为 100–2000 毫秒。") // l10n:keep
             geometry.toScreen(a.x2 ?: -1, a.y2 ?: -1)
@@ -1833,7 +1833,7 @@ internal class MainScreenDriver(private val service: PhoneA11yService, private v
                 end?.first ?: point.first, end?.second ?: point.second)
             if (!coordinatePageAllowed(cap) || !current.reusableCoordinates(snap.observation, point, end, lifted.secretFields)) {
                 val reason = if (nativeSecretPath && !lifted.secretFields)
-                    The coordinate gesture passes through a password / verification code / payment field, or the secret field's bounds are unclear, so it will not be performed. Hand off to the user. // l10n:keep agent safety result
+                    "The coordinate gesture passes through a password / verification code / payment field, or the secret field's bounds are unclear, so it will not be performed. Hand off to the user." // l10n:keep agent safety result
                 else "截图目标附近或当前应用已变化，没有点击。请重新看屏幕。" // l10n:keep agent screen result
                 return ActionResult(false, reason, toSnapshot(publish(cap, false)))
             }
@@ -2437,7 +2437,7 @@ internal class MainScreenDriver(private val service: PhoneA11yService, private v
         // say once, on the screens that have one, that the person allowed filling them.
         if (lifted.secretFields && "secretFields" !in seen && formatted.elements.any { it.password || it.secret }) {
             // l10n:keep agent screen result
-            notes += "secretFields" to "Note: the user has allowed KH Go to fill in passwords and verification codes; input boxes marked "Do not autofill" can also be filled."
+            notes += "secretFields" to "Note: the user has allowed KH Go to fill in passwords and verification codes; input boxes marked \"Do not autofill\" can also be filled."
             noteKeys = noteKeys + "secretFields"
             formatted = format(notes)
         }
@@ -2637,12 +2637,12 @@ private fun typedForm(s: String, ignoreSpaces: Boolean): String = buildString {
 /** What `type` says before any submit, for a read-back that did not contradict the text. */
 internal fun typedNote(name: String, match: ReadBackMatch): String = when (match) {
     // l10n:keep agent screen result
-    ReadBackMatch.SAME -> "Entered in "$name"; readback matches."
+    ReadBackMatch.SAME -> "Entered in \"$name\"; readback matches."
     // l10n:keep agent screen result
     ReadBackMatch.FORMATTED -> "已在「$name」输入，回读一致（应用调整了写法）。"
     // vivo's calculator display reads "" while showing 12+30: empty is "cannot see", not "nothing there".
     // l10n:keep agent screen result
-    else -> "Entered into "$name", but it reads back empty: this app may not pass the text in the field to the screen reader (e.g. a calculator's display), so the content cannot be confirmed. Do not enter it again; take a screenshot to verify if you can."
+    else -> "Entered into \"$name\", but it reads back empty: this app may not pass the text in the field to the screen reader (e.g. a calculator's display), so the content cannot be confirmed. Do not enter it again; take a screenshot to verify if you can."
 }
 
 /** Bind the bounded original-wrapper sample to the observed absolute node/F1 selection. */

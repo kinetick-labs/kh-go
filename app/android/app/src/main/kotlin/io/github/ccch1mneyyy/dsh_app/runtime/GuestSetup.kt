@@ -200,12 +200,12 @@ object GuestSetup {
                 if (phoneStorage) {
                     if (english) STORAGE_GRANTED_EN else {
                         // l10n:keep agent prompt
-                        The user has authorized access to phone storage: internal phone storage is mounted at `/sdcard` (`/root/phone-storage` is its shortcut; photos are in `/sdcard/DCIM`, downloads are in `/sdcard/Download`). Before changing or deleting user files, explain and confirm first; put output files for the user in `/sdcard/Download/KH-Go/`.
+                        "The user has authorized access to phone storage: internal phone storage is mounted at `/sdcard` (`/root/phone-storage` is its shortcut; photos are in `/sdcard/DCIM`, downloads are in `/sdcard/Download`). Before changing or deleting user files, explain and confirm first; put output files for the user in `/sdcard/Download/KH-Go/`."
                     }
                 } else {
                     if (english) STORAGE_UNAVAILABLE_EN else {
                         // l10n:keep agent prompt
-                        "User files such as the phone's photo album and downloads are not in this environment and cannot be seen; if access is needed, ask the user to enable "Access phone files"  in the app settings."
+                        "User files such as the phone's photo album and downloads are not in this environment and cannot be seen; if access is needed, ask the user to enable \"Access phone files\"  in the app settings."
                     }
                 },
             ) + (if (visualReplies) {

@@ -342,9 +342,9 @@ object Reasons {
         // l10n:keep agent target identity
         "targetIdentityChanged" -> "目标应用身份已变化，已停止后续操作。先重新打开应用或结束任务；不要自动重复刚才的输入或动作"
         // l10n:keep agent target identity
-        "targetIdentityUnavailable" -> Could not confirm the target app's identity, so subsequent actions have stopped. Reopen the app or end the task first; check whether the previous action completed, and do not retry automatically.
+        "targetIdentityUnavailable" -> "Could not confirm the target app's identity, so subsequent actions have stopped. Reopen the app or end the task first; check whether the previous action completed, and do not retry automatically."
         // l10n:keep agent target identity
-        "foregroundChanged" -> The app on the background screen has changed; nothing was executed this time. Please reread the background screen first and operate according to the new interface
+        "foregroundChanged" -> "The app on the background screen has changed; nothing was executed this time. Please reread the background screen first and operate according to the new interface"
         // l10n:keep agent target identity
         "targetLeftDisplay" -> "应用离开了后台屏，现在在主屏上（它可能已在主屏运行，或不支持在后台屏运行）。可以改在主屏操作，或请用户先在主屏关掉这个应用后再打开"
         // l10n:keep privileged protocol

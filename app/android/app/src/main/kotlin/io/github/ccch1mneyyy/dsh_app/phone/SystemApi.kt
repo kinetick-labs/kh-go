@@ -199,7 +199,7 @@ sealed interface IntentSpec {
                     Either.Right(Settings(page, app))
                 }
                 // l10n:keep agent tool validation
-                else -> Either.Left("Unsupported kind "$kind"; must be one of ${PhoneToolCatalog.INTENT_KINDS.joinToString(" / ")}")
+                else -> Either.Left("Unsupported kind \"$kind\"; must be one of ${PhoneToolCatalog.INTENT_KINDS.joinToString(" / ")}")
             }
         }
 

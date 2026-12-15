@@ -1403,7 +1403,7 @@ class PhoneControl private constructor(private val app: Context) : PhoneEnv, Con
     override fun beforeHandoff(screen: PhoneScreen, owner: PhoneTasks.Owner): String? {
         if (screen != PhoneScreen.BACKGROUND) return null
         check(background.hasTask(owner)) { "原后台屏当前不可用，请核对任务状态。" } // l10n:keep agent handoff result
-        return "The background screen and apps are preserved, staying on the page from a moment ago. When you need to operate it yourself, tap "Take over on the main screen". When done, tap "Continue"; the main screen will be re-read first." // l10n:keep agent handoff result
+        return "The background screen and apps are preserved, staying on the page from a moment ago. When you need to operate it yourself, tap \"Take over on the main screen\". When done, tap \"Continue\"; the main screen will be re-read first." // l10n:keep agent handoff result
     }
 
     override fun a11yState(): A11yState = when {

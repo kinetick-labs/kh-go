@@ -548,7 +548,7 @@ internal class PhoneOperatorBridge(private val clock: () -> Long, private val tr
         // Core drains these notices into its public outer envelope. Screen, collection and driver
         // text can contain the same characters, so examine only the prefix Core itself adds.
         private fun userInterjected(text: String, plan: PhonePlanResult?): Boolean {
-            val prefix = "User interjected:  "" // l10n:keep native tool envelope
+            val prefix = "User interjected:  \"" // l10n:keep native tool envelope
             if (plan == null) return text.startsWith(prefix)
             if (plan.outcome == PlanOutcome.DONE) return text.startsWith("完成 ${plan.steps.size} 步\n$prefix") // l10n:keep
             if (prefix !in text) return false
@@ -557,7 +557,7 @@ internal class PhoneOperatorBridge(private val clock: () -> Long, private val tr
             return message.startsWith(prefix) && message != plan.message.orEmpty().trimEnd()
         }
 
-        private fun ToolOutput.directNotice() = nativeInterjections.joinToString("\n\n") { "User interjected: "$it"" } // l10n:keep native tool envelope
+        private fun ToolOutput.directNotice() = nativeInterjections.joinToString("\n\n") { "User interjected: \"$it\"" } // l10n:keep native tool envelope
 
         private fun ToolOutput.bodyWithoutInterjections(): String? {
             val notice = directNotice()
