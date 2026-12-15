@@ -91,12 +91,12 @@ fn file_transfer_conversion_counts_its_generated_scalar_and_keys() {
 #[test]
 fn normal_strings_data_and_dictionary_keys_round_trip_with_remaining_length_checks() {
     let mut dict = Dictionary::new();
-    dict.insert("key".into(), XPCObject::String("Body".into()));
+    dict.insert("键".into(), XPCObject::String("正文".into()));
     dict.insert("data".into(), XPCObject::Data(vec![1, 2, 3]));
     let source = XPCObject::Dictionary(dict);
     let decoded = XPCObject::decode(&source.encode().unwrap()).unwrap();
     assert_eq!(decoded, source);
-    assert_eq!(decoded.to_plist().unwrap().as_dictionary().unwrap()["key"].as_string(), Some("Body"));
+    assert_eq!(decoded.to_plist().unwrap().as_dictionary().unwrap()["键"].as_string(), Some("正文"));
     for kind in [0x9000u32, 0x8000] {
         let mut wire = 0x42133742u32.to_le_bytes().to_vec();
         wire.extend_from_slice(&5u32.to_le_bytes());

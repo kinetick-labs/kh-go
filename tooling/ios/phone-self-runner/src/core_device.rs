@@ -1540,7 +1540,7 @@ mod tests {
             json!({"op":"swipe","fromX":0.0,"fromY":0.0,"toX":1.0,"toY":1.0,"durationMs":2001,"nativeFrameId":FRAME_ID}),
             json!({"op":"launch","bundleId":"com.example.app","env":{"A":"B"}}),
             json!({"op":"key","key":"0xe3","nativeFrameId":FRAME_ID}),
-            json!({"op":"ascii","text":"okChinese","nativeFrameId":FRAME_ID}),
+            json!({"op":"ascii","text":"ok中","nativeFrameId":FRAME_ID}),
             json!({"op":"ascii","text":"a".repeat(1025),"nativeFrameId":FRAME_ID}),
             json!({"op":"ascii","text":"ok\r","nativeFrameId":FRAME_ID}),
             json!({"op":"ascii","text":"\n","nativeFrameId":FRAME_ID}),
@@ -1645,7 +1645,7 @@ mod tests {
         RESULTS.lock().unwrap().clear();
         let (control, mut received, stopped, cancelled) = fixture_owner(500);
         assert_eq!(request(499, 1, json!({"op":"screenshot"}), result), STALE);
-        assert_eq!(request(500, 1, json!({"op":"ascii","text":"okChinese","nativeFrameId":FRAME_ID}), result), INVALID);
+        assert_eq!(request(500, 1, json!({"op":"ascii","text":"ok中","nativeFrameId":FRAME_ID}), result), INVALID);
         assert_eq!(control.active.load(Ordering::Acquire), 0);
         assert_eq!(request(500, 1, json!({"op":"screenshot"}), reentrant_stop_result), 0);
         assert_eq!(request(500, 2, json!({"op":"apps"}), result), BUSY);
