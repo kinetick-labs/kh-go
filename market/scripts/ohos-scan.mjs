@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 
 export const OHOS_SCANNER = 'dsh-go-ohos-static/1';
-const labels = { usable: '"Available"', partial: '"Partially available"', unavailable: '"Unavailable"' };
+const labels = { usable: 'Available', partial: 'Partially available', unavailable: 'Unavailable' };
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const nativeSuffix = /\.(?:node|exe|dll|dylib|a|o)$|\.so(?:\.\d+)*$/i;

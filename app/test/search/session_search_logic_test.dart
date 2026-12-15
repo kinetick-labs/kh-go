@@ -23,14 +23,14 @@ void main() {
     test('case and full-width fold without changing offsets', () {
       const text = 'ＡＰＩ Key　登录Ü';
       final folded = foldForSearch(text);
-      expect(folded, 'api key Loginü');
+      expect(folded, 'api key 登录ü');
       expect(folded.length, text.length);
       // Surrogate pairs survive untouched.
       expect(foldForSearch('a😀B'), 'a😀b');
     });
 
     test('terms split on any whitespace, drop repeats', () {
-      expect(searchTerms('  登录  Bug\t登录　按钮 '), ['Login', 'bug', 'Button']);
+      expect(searchTerms('  登录  Bug\t登录　按钮 '), ['登录', 'bug', '按钮']);
       expect(searchTerms('   '), isEmpty);
       expect(sameSearchQuery('Login  Bug', 'login bug'), isTrue);
       expect(sameSearchQuery('login', 'logi'), isFalse);
@@ -38,7 +38,7 @@ void main() {
 
     test('match ranges: every occurrence, case-insensitive, overlaps merged', () {
       expect(matchRanges('Login, then LOGIN again', ['login']), [(start: 0, end: 5), (start: 12, end: 17)]);
-      expect(matchRanges('Fix login button', ['Login', 'Record press']), [(start: 2, end: 5)]);
+      expect(matchRanges('修复登录按钮', ['登录', '录按']), [(start: 2, end: 5)]);
       expect(matchRanges('abc', ['x']), isEmpty);
       expect(matchRanges('', ['x']), isEmpty);
     });
@@ -53,17 +53,17 @@ void main() {
 
   group('excerpt', () {
     test('keeps a snippet whose match is already near the start', () {
-      const text = 'When the user double-clicks Login, two requests are sent';
-      final ranges = matchRanges(text, ['Login']);
+      const text = '用户双击「登录」会发两次请求';
+      final ranges = matchRanges(text, ['登录']);
       expect(excerptAround(text, ranges), (text: text, ranges: ranges));
     });
 
     test('cuts the lead-in so the match shows, shifting the ranges', () {
-      final text = '${'前'* 60} jumps back to the Login page';
-      final out = excerptAround(text, matchRanges(text, ['Login']), lead: 6);
-      expect(out.text, '…previous previous previous jumps back to the Login page');
+      final text = '${'前' * 60}跳回「登录」页';
+      final out = excerptAround(text, matchRanges(text, ['登录']), lead: 6);
+      expect(out.text, '…前前前跳回「登录」页');
       final r = out.ranges.single;
-      expect(out.text.substring(r.start, r.end), 'Login');
+      expect(out.text.substring(r.start, r.end), '登录');
     });
 
     test('starts on a nearby word boundary in Latin text and never splits a surrogate pair', () {
@@ -81,40 +81,40 @@ void main() {
     final archived = sampleArchivedSessions();
 
     test('title matches newest first, every term must match in any order', () {
-      final r = deriveSessionSearchResults(query: 'Login', sessions: sessions);
+      final r = deriveSessionSearchResults(query: '登录', sessions: sessions);
       expect(ids(r.active), ['s1', 's2']);
       expect(r.active.every((x) => x.byTitle && x.snippet == null), isTrue);
-      expect(ids(deriveSessionSearchResults(query: 'Button Login', sessions: sessions).active), ['s1']);
+      expect(ids(deriveSessionSearchResults(query: '按钮 登录', sessions: sessions).active), ['s1']);
       expect(ids(deriveSessionSearchResults(query: 'TOKEN retrofit', sessions: sessions).active), ['s4']);
-      expect(deriveSessionSearchResults(query: 'Login Dark', sessions: sessions).isEmpty, isTrue);
+      expect(deriveSessionSearchResults(query: '登录 深色', sessions: sessions).isEmpty, isTrue);
       expect(deriveSessionSearchResults(query: '  ', sessions: sessions).isEmpty, isTrue);
     });
 
     test('ordering ignores input order and breaks ties by id', () {
       final at = DateTime(2026, 10, 1);
       final shuffled = [
-        searchSession('b', 'Login B', at),
-        searchSession('c', 'Login C', DateTime(2026, 10, 2)),
-        searchSession('a', 'Login A', at),
+        searchSession('b', '登录 B', at),
+        searchSession('c', '登录 C', DateTime(2026, 10, 2)),
+        searchSession('a', '登录 A', at),
       ];
-      expect(ids(deriveSessionSearchResults(query: 'Login', sessions: shuffled).active), ['c', 'a', 'b']);
+      expect(ids(deriveSessionSearchResults(query: '登录', sessions: shuffled).active), ['c', 'a', 'b']);
     });
 
     test('untitled sessions never match their placeholder title', () {
-      final r = deriveSessionSearchResults(query: 'Untitled', sessions: [searchSession('x', null, DateTime(2026))]);
+      final r = deriveSessionSearchResults(query: '未命名', sessions: [searchSession('x', null, DateTime(2026))]);
       expect(r.isEmpty, isTrue);
     });
 
     test('content hits: title matches keep their place and gain the excerpt, the rest follow in Host order', () {
       final r = deriveSessionSearchResults(
-        query: 'Login',
+        query: '登录',
         sessions: sessions,
         archived: archived,
-        contentQuery: 'Login',
+        contentQuery: '登录',
         hits: loginHits,
       );
       expect(ids(r.active), ['s1', 's2', 's4']);
-      expect(r.active[0].snippet, startsWith('User double-click'));
+      expect(r.active[0].snippet, startsWith('用户双击'));
       expect(r.active[1].snippet, isNull);
       expect(r.active[2].byTitle, isFalse);
       expect(ids(r.archived), ['a1']);
@@ -123,21 +123,21 @@ void main() {
     });
 
     test('hits for another query, or for sessions not listed, are ignored', () {
-      final stale = deriveSessionSearchResults(query: 'Login page', sessions: sessions, contentQuery: 'Login', hits: loginHits);
+      final stale = deriveSessionSearchResults(query: '登录页', sessions: sessions, contentQuery: '登录', hits: loginHits);
       expect(ids(stale.active), ['s2']);
       expect(stale.active.single.snippet, isNull);
-      final spaced = deriveSessionSearchResults(query: 'Login', sessions: sessions, contentQuery: 'Login', hits: loginHits);
+      final spaced = deriveSessionSearchResults(query: '登录 ', sessions: sessions, contentQuery: '登录', hits: loginHits);
       expect(ids(spaced.active), ['s1', 's2', 's4']);
       expect(ids(spaced.active), isNot(contains('sub')));
     });
 
     test('an archived hit is listed with the archived ones', () {
       final r = deriveSessionSearchResults(
-        query: 'Migration',
+        query: '迁移',
         sessions: sessions,
         archived: archived,
-        contentQuery: 'Migration',
-        hits: const [(sessionId: 'a1', snippet: 'API migration')],
+        contentQuery: '迁移',
+        hits: const [(sessionId: 'a1', snippet: '接口迁移')],
       );
       expect(r.active, isEmpty);
       expect(ids(r.archived), ['a1']);
@@ -159,8 +159,8 @@ void main() {
       expect(one.isEmpty, isTrue);
       expect(one.showFolders, isFalse);
       final mixed = [
-        searchSession('p1', 'Fix login', DateTime(2026, 10, 2), cwd: '/home/me/dsh-app'),
-        searchSession('p2', 'Update README', DateTime(2026, 10, 1), cwd: '/home/me/blog'),
+        searchSession('p1', '修复登录', DateTime(2026, 10, 2), cwd: '/home/me/dsh-app'),
+        searchSession('p2', '改 README', DateTime(2026, 10, 1), cwd: '/home/me/blog'),
       ];
       final r = deriveSessionSearchResults(query: 'dsh-app', sessions: mixed);
       expect(ids(r.active), ['p1']);
@@ -173,9 +173,9 @@ void main() {
     final sessions = sampleSearchSessions();
 
     test('a composition that matches nothing falls back to the committed text', () {
-      const pinyin = SessionSearchState(text: 'Logindeng', committed: 'Login', composing: true);
+      const pinyin = SessionSearchState(text: '登录deng', committed: '登录', composing: true);
       final view = buildSessionSearchView(pinyin, sessions: sessions);
-      expect(view.query, 'Login');
+      expect(view.query, '登录');
       expect(ids(view.results.active), ['s1', 's2']);
       // Nothing committed yet: the idle page, not "no match".
       const fresh = SessionSearchState(text: 'xiu', committed: '', composing: true);
@@ -192,9 +192,9 @@ void main() {
 
     test('content status follows the query it belongs to', () {
       const typedPast = SessionSearchState(
-        text: 'Login page',
-        committed: 'Login page',
-        contentQuery: 'Login',
+        text: '登录页',
+        committed: '登录页',
+        contentQuery: '登录',
         content: ContentSearchStatus.ready,
         hits: loginHits,
         hasMore: true,
@@ -203,9 +203,9 @@ void main() {
       expect(view.content, ContentSearchStatus.pending);
       expect(view.hasMore, isFalse);
       const unsupported = SessionSearchState(
-        text: 'Login page',
-        committed: 'Login page',
-        contentQuery: 'Login',
+        text: '登录页',
+        committed: '登录页',
+        contentQuery: '登录',
         content: ContentSearchStatus.unsupported,
       );
       expect(buildSessionSearchView(unsupported, sessions: sessions).content, ContentSearchStatus.unsupported);
@@ -245,16 +245,16 @@ void main() {
     testWidgets('a connection becoming available searches the current offline query', (tester) async {
       final c = containerWith(null);
       final controller = c.read(sessionSearchProvider.notifier);
-      type(c, 'Login');
+      type(c, '登录');
       await tester.pump(SessionSearchController.debounce);
       expect(c.read(sessionSearchProvider).content, ContentSearchStatus.idle);
-      final backend = FakeContentSearch(results: {'Login': (items: loginHits, hasMore: true)});
+      final backend = FakeContentSearch(results: {'登录': (items: loginHits, hasMore: true)});
       replaceBackend(c, backend);
       await tester.pump();
       expect(c.read(sessionSearchProvider.notifier), same(controller));
-      expect(c.read(sessionSearchProvider).text, 'Login');
+      expect(c.read(sessionSearchProvider).text, '登录');
       await tester.pump(SessionSearchController.debounce);
-      expect(backend.calls, ['Login']);
+      expect(backend.calls, ['登录']);
       expect(c.read(sessionSearchProvider).hits, loginHits);
       await tester.pump(Duration.zero); // Riverpod's own refresh tick.
     });
@@ -264,7 +264,7 @@ void main() {
         tester,
       ) async {
         final old = FakeContentSearch(
-          results: {'Login': (items: loginHits, hasMore: true)},
+          results: {'登录': (items: loginHits, hasMore: true)},
           error: refused ? searchDisabled : null,
         )..gate = Completer<void>();
         final current = FakeContentSearch()..gate = Completer<void>();
@@ -274,9 +274,9 @@ void main() {
             if (!backend.gate!.isCompleted) backend.gate!.complete();
           }
         });
-        type(c, 'Login');
+        type(c, '登录');
         await tester.pump(SessionSearchController.debounce);
-        expect(old.calls, ['Login']);
+        expect(old.calls, ['登录']);
         replaceBackend(c, current);
         await tester.pump();
         await tester.pump(SessionSearchController.debounce);
@@ -285,7 +285,7 @@ void main() {
         expect(c.read(sessionSearchProvider).content, ContentSearchStatus.pending);
         expect(c.read(sessionSearchProvider).hits, isEmpty);
         expect(c.read(sessionSearchProvider).hasMore, isFalse);
-        expect(current.calls, ['Login']);
+        expect(current.calls, ['登录']);
         current.gate!.complete();
         await tester.pump();
         expect(c.read(sessionSearchProvider).content, ContentSearchStatus.ready);
@@ -296,18 +296,18 @@ void main() {
     }
 
     testWidgets('the same backend notification preserves its one pending query', (tester) async {
-      final backend = FakeContentSearch(results: {'Login': (items: loginHits, hasMore: false)})..gate = Completer<void>();
+      final backend = FakeContentSearch(results: {'登录': (items: loginHits, hasMore: false)})..gate = Completer<void>();
       final c = containerWith(backend);
       addTearDown(() {
         if (!backend.gate!.isCompleted) backend.gate!.complete();
       });
-      type(c, 'Login');
+      type(c, '登录');
       await tester.pump(SessionSearchController.debounce);
       replaceBackend(c, backend);
       await tester.pump();
       replaceBackend(c, backend);
       await tester.pump(SessionSearchController.debounce);
-      expect(backend.calls, ['Login']);
+      expect(backend.calls, ['登录']);
       backend.gate!.complete();
       await tester.pump();
       expect(c.read(sessionSearchProvider).hits, loginHits);
@@ -315,12 +315,12 @@ void main() {
     });
 
     testWidgets('a connection change preserves unfinished IME text without searching it', (tester) async {
-      final old = FakeContentSearch(results: {'Login': (items: loginHits, hasMore: true)})..gate = Completer<void>();
+      final old = FakeContentSearch(results: {'登录': (items: loginHits, hasMore: true)})..gate = Completer<void>();
       final c = containerWith(old);
       addTearDown(() {
         if (!old.gate!.isCompleted) old.gate!.complete();
       });
-      type(c, 'Login');
+      type(c, '登录');
       await tester.pump(SessionSearchController.debounce);
       type(c, 'denglu', composing: const TextRange(start: 0, end: 6));
       final backend = FakeContentSearch();
@@ -334,9 +334,9 @@ void main() {
       await tester.pump();
       expect(c.read(sessionSearchProvider).content, ContentSearchStatus.idle);
       expect(c.read(sessionSearchProvider).hits, isEmpty);
-      type(c, 'Login');
+      type(c, '登录');
       await tester.pump(SessionSearchController.debounce);
-      expect(backend.calls, ['Login']);
+      expect(backend.calls, ['登录']);
       await tester.pump(Duration.zero); // Riverpod's own refresh tick.
     });
 
@@ -344,7 +344,7 @@ void main() {
       final old = FakeContentSearch();
       final current = FakeContentSearch();
       final c = containerWith(old);
-      type(c, 'Login');
+      type(c, '登录');
       await tester.pump(const Duration(milliseconds: 100));
       replaceBackend(c, current);
       await tester.pump();
@@ -352,7 +352,7 @@ void main() {
       expect(old.calls, isEmpty);
       expect(current.calls, isEmpty);
       await tester.pump(const Duration(milliseconds: 1));
-      expect(current.calls, ['Login']);
+      expect(current.calls, ['登录']);
       await tester.pump(Duration.zero);
     });
 
@@ -370,7 +370,7 @@ void main() {
       );
       addTearDown(c.dispose);
       c.listen(sessionSearchProvider, (_, _) {});
-      type(c, 'Login');
+      type(c, '登录');
       await tester.pump(SessionSearchController.debounce);
       expect(carrier.argsOf('session/search'), hasLength(1));
       c.updateOverrides([
@@ -382,7 +382,7 @@ void main() {
       expect(carrier.argsOf('session/search'), hasLength(1));
       response.complete({
         'items': [
-          {'sessionId': 's1', 'snippet': 'Login'},
+          {'sessionId': 's1', 'snippet': '登录'},
         ],
         'hasMore': false,
       });
@@ -425,17 +425,17 @@ void main() {
     });
 
     testWidgets('waits for a pause and only asks for the last query', (tester) async {
-      final backend = FakeContentSearch(results: {'Login': (items: loginHits, hasMore: true)});
+      final backend = FakeContentSearch(results: {'登录': (items: loginHits, hasMore: true)});
       final c = containerWith(backend);
-      type(c, 'Log');
+      type(c, '登');
       await tester.pump(const Duration(milliseconds: 100));
-      type(c, 'Login');
+      type(c, '登录');
       expect(c.read(sessionSearchProvider).content, ContentSearchStatus.pending);
       await tester.pump(const Duration(milliseconds: 249));
       expect(backend.calls, isEmpty);
       await tester.pump(const Duration(milliseconds: 1));
       await tester.pump();
-      expect(backend.calls, ['Login']);
+      expect(backend.calls, ['登录']);
       final state = c.read(sessionSearchProvider);
       expect(state.content, ContentSearchStatus.ready);
       expect(state.hasMore, isTrue);
@@ -444,9 +444,9 @@ void main() {
       expect(ids(view.results.archived), ['a1']);
       expect(view.hasMore, isTrue);
       // A trailing space or a cursor move is the same search: no new request.
-      type(c, 'Login');
+      type(c, '登录 ');
       await tester.pump(const Duration(milliseconds: 300));
-      expect(backend.calls, ['Login']);
+      expect(backend.calls, ['登录']);
     });
 
     testWidgets('an IME composition never reaches the Host', (tester) async {
@@ -456,34 +456,34 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(backend.calls, isEmpty);
       expect(c.read(sessionSearchViewProvider).query, isEmpty);
-      // Committed: Login replaces the pinyin.
-      type(c, 'Login');
+      // Committed: 登录 replaces the pinyin.
+      type(c, '登录');
       await tester.pump(const Duration(milliseconds: 250));
       await tester.pump();
-      expect(backend.calls, ['Login']);
+      expect(backend.calls, ['登录']);
       // Composing after committed text: the committed part keeps its results.
-      type(c, 'Loginan', composing: const TextRange(start: 2, end: 4));
+      type(c, '登录an', composing: const TextRange(start: 2, end: 4));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(backend.calls, ['Login']);
-      expect(c.read(sessionSearchViewProvider).query, 'Login');
+      expect(backend.calls, ['登录']);
+      expect(c.read(sessionSearchViewProvider).query, '登录');
     });
 
     testWidgets('a late answer for an older query is dropped', (tester) async {
       final backend = FakeContentSearch(
-        results: {'Login': (items: loginHits, hasMore: false), 'Dark': (items: const [], hasMore: false)},
+        results: {'登录': (items: loginHits, hasMore: false), '深色': (items: const [], hasMore: false)},
         delay: const Duration(milliseconds: 500),
       );
       final c = containerWith(backend);
-      type(c, 'Login');
-      await tester.pump(const Duration(milliseconds: 260)); // request for Login in flight
-      type(c, 'Dark');
-      await tester.pump(const Duration(milliseconds: 600)); // Login answered at 750 ms; Dark still in flight
-      expect(backend.calls, ['Login', 'Dark']);
-      expect(c.read(sessionSearchProvider).contentQuery, 'Dark');
+      type(c, '登录');
+      await tester.pump(const Duration(milliseconds: 260)); // request for 登录 in flight
+      type(c, '深色');
+      await tester.pump(const Duration(milliseconds: 600)); // 登录 answered at 750 ms; 深色 still in flight
+      expect(backend.calls, ['登录', '深色']);
+      expect(c.read(sessionSearchProvider).contentQuery, '深色');
       expect(c.read(sessionSearchProvider).content, ContentSearchStatus.pending);
       expect(c.read(sessionSearchProvider).hits, isEmpty);
       await tester.pump(const Duration(milliseconds: 200));
-      expect(backend.calls, ['Login', 'Dark']);
+      expect(backend.calls, ['登录', '深色']);
       expect(c.read(sessionSearchProvider).content, ContentSearchStatus.ready);
       expect(ids(c.read(sessionSearchViewProvider).results.active), ['s3']);
     });
@@ -491,13 +491,13 @@ void main() {
     testWidgets('a host without a content index is asked once, then titles only', (tester) async {
       final backend = FakeContentSearch(error: searchDisabled);
       final c = containerWith(backend);
-      type(c, 'Login');
+      type(c, '登录');
       await tester.pump(const Duration(milliseconds: 250));
       await tester.pump();
       expect(c.read(sessionSearchProvider).content, ContentSearchStatus.unsupported);
-      type(c, 'Dark');
+      type(c, '深色');
       await tester.pump(const Duration(milliseconds: 300));
-      expect(backend.calls, ['Login']);
+      expect(backend.calls, ['登录']);
       final view = c.read(sessionSearchViewProvider);
       expect(view.content, ContentSearchStatus.unsupported);
       expect(ids(view.results.active), ['s3']);
@@ -506,7 +506,7 @@ void main() {
     testWidgets('a failure offers a retry that goes out at once', (tester) async {
       final backend = FakeContentSearch(error: const DshTransportException('socket closed'));
       final c = containerWith(backend);
-      type(c, 'Login');
+      type(c, '登录');
       await tester.pump(const Duration(milliseconds: 250));
       await tester.pump();
       expect(c.read(sessionSearchProvider).content, ContentSearchStatus.failed);
@@ -516,7 +516,7 @@ void main() {
       c.read(sessionSearchProvider.notifier).retry();
       await tester.pump();
       await tester.pump();
-      expect(backend.calls, ['Login', 'Login']);
+      expect(backend.calls, ['登录', '登录']);
       expect(c.read(sessionSearchProvider).content, ContentSearchStatus.ready);
       await tester.pump(Duration.zero); // Riverpod's own refresh tick
     });
@@ -547,7 +547,7 @@ void main() {
             },
           ),
         );
-        type(c, 'Park');
+        type(c, '公园');
         await tester.pump(SessionSearchController.debounce);
         const remaining = Duration(seconds: 1);
         await tester.pump(SessionSearchController.timeout - remaining);
@@ -591,7 +591,7 @@ void main() {
         final c = ProviderContainer(overrides: [sessionContentSearchProvider.overrideWithValue(backend)]);
         c.listen(sessionSearchProvider, (_, _) {});
         if (end != 'dispose') addTearDown(c.dispose);
-        type(c, 'Park');
+        type(c, '公园');
         await tester.pump(SessionSearchController.debounce);
         switch (end) {
           case 'deadline':
@@ -610,7 +610,7 @@ void main() {
     testWidgets('a Host that never answers times out into a failure', (tester) async {
       final backend = FakeContentSearch()..gate = Completer<void>();
       final c = containerWith(backend);
-      type(c, 'Login');
+      type(c, '登录');
       await tester.pump(const Duration(milliseconds: 250));
       await tester.pump(SessionSearchController.timeout);
       expect(c.read(sessionSearchProvider).content, ContentSearchStatus.failed);
@@ -620,9 +620,9 @@ void main() {
     });
 
     testWidgets('clearing the field drops content results; no connection means titles only', (tester) async {
-      final backend = FakeContentSearch(results: {'Login': (items: loginHits, hasMore: false)});
+      final backend = FakeContentSearch(results: {'登录': (items: loginHits, hasMore: false)});
       final c = containerWith(backend);
-      type(c, 'Login');
+      type(c, '登录');
       await tester.pump(const Duration(milliseconds: 250));
       await tester.pump();
       type(c, '');
@@ -632,7 +632,7 @@ void main() {
       expect(c.read(sessionSearchViewProvider).query, isEmpty);
 
       final offline = containerWith(null);
-      type(offline, 'Login');
+      type(offline, '登录');
       await tester.pump(const Duration(milliseconds: 300));
       expect(offline.read(sessionSearchProvider).content, ContentSearchStatus.idle);
       expect(ids(offline.read(sessionSearchViewProvider).results.active), ['s1', 's2']);
@@ -663,18 +663,18 @@ void main() {
 
   test('date labels', () {
     expect(searchDateLabel(DateTime(2026, 10, 24, 9, 5), searchNow), '09:05');
-    expect(searchDateLabel(DateTime(2026, 10, 23, 23, 59), searchNow), 'Yesterday');
-    expect(searchDateLabel(DateTime(2026, 10, 3), searchNow), 'October 3');
+    expect(searchDateLabel(DateTime(2026, 10, 23, 23, 59), searchNow), '昨天');
+    expect(searchDateLabel(DateTime(2026, 10, 3), searchNow), '10月3日');
     expect(searchDateLabel(DateTime(2025, 12, 30), searchNow), '2025/12/30');
   });
 
   // TZ=America/New_York flutter test test/search/session_search_logic_test.dart
   test('date labels keep yesterday and earlier days distinct across daylight-saving changes', () {
     for (final (now, yesterday, earlier, label) in [
-      (DateTime(2026, 3, 9, 12), DateTime(2026, 3, 8, 9, 5), DateTime(2026, 3, 7, 9, 5), 'March 7'),
-      (DateTime(2026, 11, 2, 12), DateTime(2026, 11, 1, 9, 5), DateTime(2026, 10, 31, 9, 5), 'October 31'),
+      (DateTime(2026, 3, 9, 12), DateTime(2026, 3, 8, 9, 5), DateTime(2026, 3, 7, 9, 5), '3月7日'),
+      (DateTime(2026, 11, 2, 12), DateTime(2026, 11, 1, 9, 5), DateTime(2026, 10, 31, 9, 5), '10月31日'),
     ]) {
-      expect(searchDateLabel(yesterday.toUtc(), now), 'Yesterday');
+      expect(searchDateLabel(yesterday.toUtc(), now), '昨天');
       expect(searchDateLabel(earlier.toUtc(), now), label);
       expect(searchDateLabel(DateTime(now.year, now.month, now.day, 9, 5), now), '09:05');
       expect(searchDateLabel(DateTime(now.year, now.month, now.day + 1, 9, 5), now), '09:05');
@@ -719,10 +719,10 @@ void main() {
 
     test('fills an empty page and keeps a partial page’s rank and snippets', () async {
       hostHits = [];
-      final empty = await search.search('Test');
+      final empty = await search.search('测试');
       expect(empty.items, [hit('token'), hit('substring')]);
       hostHits = [(sessionId: 'first', snippet: 'first Host hit'), (sessionId: 'token', snippet: 'Host snippet')];
-      final partial = await search.search('Park');
+      final partial = await search.search('公园');
       expect(partial.items, [...hostHits, hit('substring')]);
       expect(partial.hasMore, isFalse);
     });
@@ -737,10 +737,10 @@ void main() {
 
     test('a full page or a Host continuation needs no additional search', () async {
       hostMore = true;
-      expect((await search.search('Park')).hasMore, isTrue);
+      expect((await search.search('公园')).hasMore, isTrue);
       hostMore = false;
       hostHits = List.generate(20, (i) => hit('h$i'));
-      final page = await search.search('Park');
+      final page = await search.search('公园');
       expect(page.items, hostHits);
       expect(page.hasMore, isFalse);
       expect(corpusCalls, 0);
@@ -749,20 +749,20 @@ void main() {
     test('limits distinct sessions and keeps evidence of more matches', () async {
       final matches = List.generate(20, (i) => hit('c$i'));
       corpusSearch = (_) async => (items: matches, hasMore: false);
-      final capped = await search.search('Park');
+      final capped = await search.search('公园');
       expect(capped.items, [...hostHits, ...matches.take(19)]);
       expect(capped.hasMore, isTrue);
       hostHits = [matches.first];
-      expect((await search.search('Park')).hasMore, isFalse);
+      expect((await search.search('公园')).hasMore, isFalse);
       corpusSearch = (_) async => (items: matches, hasMore: true);
-      expect((await search.search('Park')).hasMore, isTrue);
+      expect((await search.search('公园')).hasMore, isTrue);
     });
 
     test('an unavailable corpus keeps the successful page and permits the next Host RPC', () async {
       corpusSearch = (_) async => throw searchDisabled;
-      expect((await search.search('Park')).items, hostHits);
+      expect((await search.search('公园')).items, hostHits);
       corpusSearch = (_) async => null;
-      expect((await search.search('Park')).items, hostHits);
+      expect((await search.search('公园')).items, hostHits);
       expect(rpcCalls, 2);
       expect(corpusCalls, 2);
     });
@@ -840,8 +840,8 @@ void main() {
 }
 ''';
       final corpus = extractCheckpointJsonSearchCorpus(checkpointJson);
-      expect(corpus.userMessages, ['Queued follow-up message', 'Also add regression tests', 'Help me investigate why startup hangs at the health check stage in normal mode and recovers after switching to safe mode.']);
-      expect(corpus.assistantPreviews, ['Added startup probe tests.', 'Identified the gate deadlock caused by a leftover PID.']);
+      expect(corpus.userMessages, ['排队中的追问消息', '顺便加上回归测试', '帮我排查一下为什么正常模式启动会卡死在健康检查阶段，并且切换安全模式又能恢复']);
+      expect(corpus.assistantPreviews, ['已补充启动探针测试。', '已定位到 PID 残留导致的门禁死锁。']);
     });
 
     test('a repeated word can still match across user and assistant messages', () {
@@ -853,18 +853,18 @@ void main() {
     });
 
     test('matches CJK substrings, multi-turn user terms, and ranks user messages above reply previews', () {
-      final s1 = searchSession('s1', 'Daily chat A', DateTime(2026, 10, 20));
-      final s2 = searchSession('s2', 'Daily chat B', DateTime(2026, 10, 22));
-      final s3 = searchSession('s3', 'Daily chat C', DateTime(2026, 10, 24));
+      final s1 = searchSession('s1', '日常杂谈 A', DateTime(2026, 10, 20));
+      final s2 = searchSession('s2', '日常杂谈 B', DateTime(2026, 10, 22));
+      final s3 = searchSession('s3', '日常杂谈 C', DateTime(2026, 10, 24));
       final corpus = <String, SessionSearchCorpusEntry>{
         // s1: single user message has both terms (tier 0)
-        's1': const SessionSearchCorpusEntry(userMessages: ['I want to use Shizuku to run Android Shell automation commands']),
+        's1': const SessionSearchCorpusEntry(userMessages: ['我想用 Shizuku 调用安卓 Shell 自动化命令']),
         // s2: terms split across two user messages in the same session (tier 1)
-        's2': const SessionSearchCorpusEntry(userMessages: ['Can it connect to Shizuku', 'Run another Shell command']),
+        's2': const SessionSearchCorpusEntry(userMessages: ['能不能接上 Shizuku', '再跑一条 Shell 命令']),
         // s3: only the assistant preview has the terms (tier 2)
         's3': const SessionSearchCorpusEntry(
-          userMessages: ['Help me see how to change it'],
-          assistantPreviews: ['You can run Shell scripts through Shizuku.'],
+          userMessages: ['帮我看看怎么改'],
+          assistantPreviews: ['可以通过 Shizuku 执行 Shell 脚本。'],
         ),
       };
       final page = searchSessionCorpus('shizuku shell', [s3, s2, s1], corpus);
@@ -889,15 +889,15 @@ void main() {
             (items: <ContentHit>[(sessionId: 's4', snippet: '用户提问里包含 $query 的完整句子')], hasMore: false),
       );
 
-      final first = await hostSearch.search('Health check');
+      final first = await hostSearch.search('健康检查');
       expect(rpcCalls, 1);
       expect(first.items.single.sessionId, 's4');
       expect(hostSearch.knownUnsupported, isFalse);
 
       // Subsequent searches skip the disabled RPC and use the fallback directly.
-      final second = await hostSearch.search('Startup hang');
+      final second = await hostSearch.search('启动卡死');
       expect(rpcCalls, 1);
-      expect(second.items.single.snippet, contains('Startup hang'));
+      expect(second.items.single.snippet, contains('启动卡死'));
     });
   });
 }

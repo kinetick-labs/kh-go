@@ -320,7 +320,7 @@ object SafeMode {
         // l10n:keep agent repair briefing
         appendLine("<!-- dsh-app:safe-mode — KH Go App 每次进入安全模式时重写本文件，改了也会被覆盖 -->")
         // l10n:keep agent repair briefing
-        appendLine("# You are now running in "Safe Mode"")
+        appendLine("# 你现在运行在「安全模式」")
         appendLine()
         appendLine(
             // l10n:keep agent repair briefing
@@ -364,7 +364,7 @@ object SafeMode {
             // l10n:keep agent repair briefing
             SafePolicy.REASON_AUTO -> appendLine("- 进入方式：主配置连续两次启动失败，App 自动进入了安全模式。")
             // l10n:keep agent repair briefing
-            SafePolicy.REASON_PROBATION -> appendLine("- Entry method: the user tried "Restore normal mode", but normal mode crashed again within 2 minutes, so the app automatically returned to safe mode.")
+            SafePolicy.REASON_PROBATION -> appendLine("- 进入方式：用户试过「恢复正常模式」，但正常模式 2 分钟内又崩了，App 自动回到了安全模式。")
             // l10n:keep agent repair briefing
             SafePolicy.REASON_MANUAL -> if (f != null) appendLine("- 进入方式：用户手动进入。")
         }
@@ -382,13 +382,13 @@ object SafeMode {
         // l10n:keep agent repair briefing
         appendLine("- 安全模式默认使用官方 PTC 预设，也可选择官方 Minimal；Standard 和 Creator 依赖已关闭的插件管理服务，在安全模式中不可用。正常模式的预设不变。")
         // l10n:keep agent repair briefing
-        appendLine(- The current rescue DSH_HOME is `$HOME`; the original data is in `$ORIGINAL_HOME`, and repair tools and trial always target the original directory. The original conversations do not appear in the rescue session list.)
+        appendLine("- 当前救援 DSH_HOME 是 `$HOME`；原数据在 `$ORIGINAL_HOME`，修复工具和 trial 始终针对原目录。原对话不会显示在救援会话列表里。")
         // l10n:keep agent repair briefing
         appendLine("- 救援模式的 App 诊断快照在 `$HOME/dsh-app/diagnostics.md`；先在 App 设置里生成诊断。")
         // l10n:keep agent repair briefing
-        appendLine("- No model or message sending needed: if a rescue session already exists, open the terminal from its title details directly. On the first empty database, first switch to "Web mode"  so the official page creates an empty rescue session automatically, then use KH Go's native floating handle "Switch back to the native UI"  to keep that session, and open the terminal from its title details. Run `$TOOL export \"\$PWD/dsh-recovery.tar\"`, then long-press the archive on that conversation's files page to save it to the phone. You must specify an output file that does not exist yet and is outside the original data directory.")
+        appendLine("- 无需模型或发送消息：已有救援会话可直接打开标题详情里的终端。首次空库时，先切换到「网页模式」，让官方页面自动创建空救援会话，再通过 DSH 原生悬浮手柄「切回原生界面」保留该会话，打开标题详情里的终端。运行 `$TOOL export \"\$PWD/dsh-recovery.tar\"`，再在该对话的文件页长按归档保存到手机。必须指定尚不存在、位于原数据目录之外的输出文件。")
         // l10n:keep agent repair briefing
-        appendLine(- Export preserves the original sessions, attachments, and workspace metadata, including corrupted records; it does not repair data and is not a complete plugin or workspace backup. Symlinks save only the link and do not read the target. Archives contain private conversations and images, so store them safely; for diagnostic bundles, use the diagnostic export entry in App Settings.)
+        appendLine("- 导出保留原始 sessions、attachments 和 workspace 元数据，包括损坏记录；不会修复数据，不是完整插件或工作区备份。符号链接只保存链接，不读取目标。归档含私人对话和图片，妥善保存；诊断包使用 App 设置里的诊断导出入口。")
         appendLine()
         // l10n:keep agent repair briefing
         appendLine("## 主配置在哪")
@@ -423,7 +423,7 @@ object SafeMode {
         )
         appendLine(
             // l10n:keep agent repair briefing
-            3. For a runtime crash, read the stack: the `/root/.dsh/profiles/web/node_modules/<package-name>/` in the path is the package that failed; +
+            "3. 运行时崩溃看栈：路径里的 `/root/.dsh/profiles/web/node_modules/<包名>/` 就是出事的包；" +
                 // l10n:keep agent repair briefing
                 "它也可能只是某个插件的依赖，用 `grep -l '\"<包名>\"' /root/.dsh/profiles/web/node_modules/*/package.json` 查是谁依赖它。",
         )
@@ -431,13 +431,13 @@ object SafeMode {
         // l10n:keep agent repair briefing
         appendLine("## 怎么修（先做可逆的）")
         // l10n:keep agent repair briefing
-        appendLine(1. Disable suspicious plugins: `$TOOL disable <package name>`. Only changes the enabled list, doesn't delete files, no network needed; `$TOOL enable <package name>` can undo it.)
+        appendLine("1. 停用可疑插件：`$TOOL disable <包名>`。只改启用清单，不删文件，不需要网络；`$TOOL enable <包名>` 可以撤销。")
         appendLine(
             // l10n:keep agent repair briefing
             "2. 设置写坏了：先备份 `cp /root/.dsh/profiles/web/cordis.patch.yml /root/.dsh/profiles/web/cordis.patch.yml.bak-\$(date +%Y%m%d%H%M)`，再改原文件。",
         )
         // l10n:keep agent repair briefing
-        appendLine(3. Once the user confirms they no longer want this plugin, uninstall it: `DSH_HOME=$ORIGINAL_HOME dsh plugin --profile web remove <package name>`.)
+        appendLine("3. 用户确认不要这个插件了，再卸载：`DSH_HOME=$ORIGINAL_HOME dsh plugin --profile web remove <包名>`。")
         appendLine(
             // l10n:keep agent repair briefing
             "4. 实在修不好，先问用户，再 `mv /root/.dsh/profiles/web /root/.dsh/profiles/web.broken-\$(date +%Y%m%d%H%M)`：" +
@@ -456,7 +456,7 @@ object SafeMode {
                 "`free -m` 显示可用内存不到 1 GB 时，先问用户再跑。",
         )
         // l10n:keep agent repair briefing
-        appendLine("- Finally, ask the user to tap "Restore normal mode"  in the App. If normal mode crashes again within 2 minutes, the App will automatically return to safe mode, and you can continue investigating.")
+        appendLine("- 最后请用户在 App 里点「恢复正常模式」。如果正常模式 2 分钟内又崩了，App 会自动回到安全模式，你可以接着查。")
         appendLine()
         // l10n:keep agent repair briefing
         appendLine("## 不要做")
