@@ -64,7 +64,7 @@ class DispatchTargetMatchTest {
             window(button(), button(bounds = other, ref = 2)), captureComplete = true)).elements
         val result = match(original.first(), window(button(bounds = moved, ref = 2)))
         assertEquals(DispatchTargetMatch.Result.Ambiguous(1, previousCount = 2), result)
-        assertTrue(DispatchTargetMatch.refusal(result, "Continue").contains("原屏有 2 个"))
+        assertTrue(DispatchTargetMatch.refusal(result, "Continue").contains("The original screen had 2"))
     }
 
     @Test fun twoMovedIdenticalTargetsCannotChooseAnArbitraryCopy() {

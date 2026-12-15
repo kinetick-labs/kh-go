@@ -34,7 +34,7 @@ class PhoneThoughtsTest {
         PhoneThoughts.set("a", "甲".repeat(PhoneThoughts.MAX_CHARS) + "乙")
         val kept = PhoneThoughts.get("a")!!
         assertEquals(PhoneThoughts.MAX_CHARS, kept.length)
-        assertEquals('B', kept.last())
+        assertEquals('乙', kept.last())
     }
 
     @Test fun onlyAHandfulOfConversationsAreKept() {

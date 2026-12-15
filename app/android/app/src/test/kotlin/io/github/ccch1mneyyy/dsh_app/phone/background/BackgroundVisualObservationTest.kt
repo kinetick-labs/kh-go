@@ -74,9 +74,8 @@ class BackgroundVisualObservationTest {
         }
         assertTrue(backgroundVisualNote("changed").contains("与最近观察相比"))
         assertTrue(backgroundVisualNote("changed").contains("不表示操作成功"))
-        for (value in listOf("unchanged", "unavailable")) {
-            assertTrue(backgroundVisualNote(value).contains("请勿据此重试"))
-        }
+        assertTrue(backgroundVisualNote("unchanged").contains("don't retry based on this"))
+        assertTrue(backgroundVisualNote("unavailable").contains("请勿据此重试"))
     }
     @Test fun additionalPrivacyScanRejectsSensitiveAndOversizedFieldsWithoutTruncating() {
         assertFalse(backgroundVisualSensitive("Next", "", "", "example:id/next"))

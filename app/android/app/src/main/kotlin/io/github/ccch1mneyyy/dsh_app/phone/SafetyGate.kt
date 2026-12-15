@@ -313,7 +313,7 @@ class SafetyGate(
         if (kind == WriteKind.SCROLL) return Verdict.Allow
         if (SafetyRules.isSystemPackage(pkg) && !lifted.systemPages) {
             // l10n:keep agent safety result
-            return Verdict.Refuse(" \"$app\"  restricts this operation. You can continue reading the screen; for lists you can try scroll. When a tap or input is needed", "use handoff to give it to the user.\", \"system-page")
+            return Verdict.Refuse("\"$app\" restricts this operation. You can continue reading the screen; for lists you can try scroll. When a tap or input is needed, use handoff to give it to the user.", "system-page")
         }
         val secret = SafetyRules.isSecretTarget(target)
         if (secret && !lifted.secretFields) {

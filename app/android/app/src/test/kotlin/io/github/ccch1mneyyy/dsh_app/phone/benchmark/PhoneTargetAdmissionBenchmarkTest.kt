@@ -183,7 +183,7 @@ class PhoneTargetAdmissionBenchmarkTest {
             assertEquals(output.text, if (hidden) PlanOutcome.SENSITIVE else PlanOutcome.NOT_FOUND,
                 output.nativePlanResult!!.outcome)
             if (hidden) assertFalse(output.text, replacement in output.text)
-            else assertTrue(output.text, output.text.startsWith("原位置现在是「$replacement」"))
+            else assertTrue(output.text, output.text.startsWith("The original position is now \"$replacement\""))
         }
     }
 

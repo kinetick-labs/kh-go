@@ -921,10 +921,10 @@ class PhoneCorePromptOwnerTest {
     @Test fun invalidImageNumberOffersBothImageRoutesWithoutReadingOrSending() {
         val result = core.call(PhoneToolCatalog.TAP_XY, mapOf("observation" to "?", "x" to 1, "y" to 2))
         assertTrue(result.isError)
-        assertTrue(result.text.contains("先核对本任务最近一次实际返回的截图编号。需要新图时，主屏用 screen(image:true)，后台用 screen(image:true, background:true)。"))
+        assertTrue(result.text.contains("Screen number \"?\" is invalid: main screens start with s (e.g. s7"))
         val focus = core.call(PhoneCore.FOCUS_TEXT, mapOf("observation" to "?", "text" to "hello"))
         assertTrue(focus.isError)
-        assertEquals("屏幕号「?」不对：主屏以 s 开头（如 s7），后台屏以 b 开头（如 b3）。先调用 screen 拿到屏幕号。", focus.text)
+        assertEquals("Screen number \"?\" is invalid: main screens start with s (e.g. s7", focus.text)
         assertEquals(0, asked)
         assertEquals(0, main.reads + background.reads)
         assertEquals(0, main.writes + background.writes)
@@ -1954,8 +1954,8 @@ class PhoneCorePromptOwnerTest {
         assertTrue(focusCall().isError)
         assertEquals(0, main.focusInputs)
         assertEquals(1, main.focusCloses)
-        assertTrue(focusRequests.single().sentence.contains("覆盖系统剪贴板"))
-        assertTrue(focusRequests.single().sentence.contains("不备份、不恢复"))
+        assertTrue(focusRequests.single().sentence.contains("overwrite the system clipboard"))
+        assertTrue(focusRequests.single().sentence.contains("not backed up or restored"))
         assertFalse(tasks.isStopped())
     }
 

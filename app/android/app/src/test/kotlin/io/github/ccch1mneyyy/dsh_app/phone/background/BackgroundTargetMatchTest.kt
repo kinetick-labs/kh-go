@@ -94,7 +94,7 @@ class BackgroundTargetMatchTest {
     @Test fun aMissingTargetHasTheMissingReason() {
         val result = match(element(), listOf(element(label = "别的", bounds = right)))
         assertEquals(DispatchTargetMatch.Result.Missing, result)
-        assertTrue(DispatchTargetMatch.refusal(result, "目标").contains("已不在当前屏幕"))
+        assertTrue(DispatchTargetMatch.refusal(result, "目标").contains("is no longer on the current screen"))
     }
 
     @Test fun aClippedLabelCannotAliasAnotherNativeTarget() {
