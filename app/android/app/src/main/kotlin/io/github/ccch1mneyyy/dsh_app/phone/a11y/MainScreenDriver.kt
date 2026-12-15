@@ -1001,7 +1001,7 @@ internal class MainScreenDriver(private val service: PhoneA11yService, private v
             // l10n:keep agent screen result
             return if (front == packageName) ActionResult(true, "Opened \"$name\".", snap)
             // l10n:keep agent screen result
-            else ActionResult(false, "Requested to open \"$name\", but after waiting $frontWaitMs ms it still has not come to the foreground (currently \"${label(front)?: front?: \"Unknown\"}\"). ", snap)
+            else ActionResult(false, "Requested to open \"$name\", but after waiting $frontWaitMs ms it still has not come to the foreground (currently \"${label(front) ?: front ?: "Unknown"}\"). ", snap)
         }
     }
 
@@ -1410,7 +1410,7 @@ internal class MainScreenDriver(private val service: PhoneA11yService, private v
             val what = short(r.el.label.ifEmpty { r.el.role })
             // l10n:keep agent screen result
             if (!out.accepted) return after(before, r.snap, gen,
-                "The system did not confirm this ${if (a.long) \"\"长按\" else \"点击}'$what' completed and may have had partial effects; check the new screen first, and don't retry directly.", ok = false,
+                "The system did not confirm this ${if (a.long) "long press" else "tap"} on \"$what\" completed and may have had partial effects; check the new screen first, and don't retry directly.", ok = false,
                 beforeDispatch = dispatchObservation, dispatchDeadline = deadline,
                 numberedTap = true, admittedTap = admittedTap)
             // l10n:keep agent screen result
