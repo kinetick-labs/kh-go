@@ -1055,7 +1055,7 @@ void main() {
     say('titles', raw);
     store.deleteCard(id: target['id']! as String, expectedRowRev: target['row_rev']! as int);
     final batch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
-    expect(batch.sources.single['quote_parts'], ['Previous sentence?', '? The artwork is called Hello! World? Next sentence.']);
+    expect(batch.sources.single['quote_parts'], ['Previous sentence?', '? Next sentence. The sequel to Hello! World will be released next year.']);
   });
 
   test('punctuation inside a book title cannot bound an independent forgotten sentence', () {
@@ -2346,7 +2346,10 @@ void main() {
       final forgotten = call(creating, 'remember-preference', 'remember', {'text': forgottenText});
       expect(forgotten.applied, isTrue, reason: forgotten.code);
       store.closeAgentTurn(creating);
-      final repetitions = memoryBatchInputTokens ~/ (2 * newFact.length) + 1;
+      // The English prompt is part of the same token estimate; keep the
+      // remaining text near half the room left after it.
+      final repetitions = (memoryBatchInputTokens - companionMemoryExtractionPrompt.length - 500) * 3 ~/
+          (4 * newFact.length);
       final mixed = say('long-pending', '$forgottenText. ${List.filled(repetitions, newFact).join()}');
       final before = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length);
       expect(before, isNotNull);
@@ -2417,7 +2420,7 @@ void main() {
     expect(remembered.applied, isTrue, reason: remembered.code);
     store.closeAgentTurn(creating);
     final target = actualCard(remembered.targetId!);
-    final mixed = say('residual-pending', '$forgottenText, breakfast is the same.');
+    final mixed = say('residual-pending', '$forgottenText, Breakfast is the same.');
     store.deleteCard(id: remembered.targetId!, expectedRowRev: target['row_rev']! as int);
     final claim = store.nextAgentMaintenance(
       kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
@@ -2550,7 +2553,7 @@ void main() {
     test('deleting a root preserves an independent AND member after $settlement', () {
       final x = say('root-source', 'I live in Xiamen.');
       final y = say('independent-source', 'I collect stamps.');
-      final repeated = say('dependent-source', 'After living in Xiamen, I started collecting stamps.');
+      final repeated = say('dependent-source', 'After I started to live in Xiamen, I started collecting stamps.');
       final claim = store.nextAgentMaintenance(
         kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
       )!;
@@ -2742,7 +2745,7 @@ void main() {
         final originals = [
           say('first-a', 'I live in Hangzhou.'),
           say('first-b', 'Hangzhou is the city where I currently live.'),
-          say('second-a', sameBody ? 'I have lived in Hangzhou for three years.' : 'I collect stamps.'),
+          say('second-a', sameBody ? 'I live in Hangzhou for three years already.' : 'I collect stamps.'),
           say('second-b', sameBody ? 'My daily life is all in Hangzhou.' : 'On weekends I sort the newly received stamps.'),
         ];
         final waiting = say('independent-original', 'I started learning the flute.');
@@ -3456,7 +3459,7 @@ void main() {
     store.closeAgentTurn(creating);
     final before = actualCard(saved.targetId!);
     expect(store.messages().singleWhere((row) => row['id'] == original['id'])['extraction_state'], 'pending');
-    final correction = say('correction-original', 'Change the coffee note to: I always drink coffee without sugar.');
+    final correction = say('correction-original', 'Change the coffee to I always drink coffee without sugar.');
     final parsed = parseMemoryControl(correction['text']! as String, store.cards());
     expect(parsed, isNotNull);
     expect(parsed, allOf(
@@ -3561,7 +3564,7 @@ void main() {
   for (final fixture in [
     (name: 'new fact', original: 'I like black tea.', fact: 'I like black tea', edited: 'I started learning the flute.', retires: false),
     (name: 'still contains root', original: 'I like black tea.', fact: 'I like black tea', edited: 'I like black tea, and I also started learning the flute.', retires: false),
-    (name: 'equivalent summary source', original: 'Black tea is my favorite tea.', fact: 'I like black tea the most', edited: 'Black tea is my favorite tea.', retires: true),
+    (name: 'equivalent summary source', original: 'Black tea is my favorite tea.', fact: 'I like black tea the most', edited: 'Black tea is my favorite tea. ', retires: true),
   ]) {
     test('deleting a merged OR fact handles an edited source: ${fixture.name}', () {
       final original = say('edited-proof', fixture.original);
@@ -3680,7 +3683,7 @@ void main() {
       expect(store.archive['history_after_seq']! as int, lessThan(original['first_seq']! as int));
       store.setScreenMemoryEnabled(false);
       const firstEdit = 'There is an ipad reading page on the screen.';
-      const secondEdit = 'There is an ipad reading page on the screen.';
+      const secondEdit = 'There is an  ipad reading page on the screen.';
       expect(normalizeMemoryText(firstEdit), normalizeMemoryText(original['text']! as String));
       expect(normalizeMemoryText(secondEdit), normalizeMemoryText(firstEdit));
       expect(store.editMessage(id: original['id']! as String, expectedSourceRev: 1, text: firstEdit)['source_rev'], 2);
@@ -3754,7 +3757,7 @@ void main() {
 
         store.setScreenMemoryEnabled(false);
         const firstEdit = 'There is an ipad reading page on the screen.';
-        final secondEdit = newFact ? 'There is a lighthouse map on the screen.' : 'There is an ipad reading page on the screen.';
+        final secondEdit = newFact ? 'There is a lighthouse map on the screen.' : 'There is an  ipad reading page on the screen.';
         expect(normalizeMemoryText(firstEdit), normalizeMemoryText(screen['text']! as String));
         expect(normalizeMemoryText(secondEdit) == normalizeMemoryText(firstEdit), !newFact);
         store.editMessage(id: screen['id']! as String, expectedSourceRev: 1, text: firstEdit);
@@ -4493,7 +4496,7 @@ void main() {
       'mode': 'less',
       'anchors': ['wind chime'],
     });
-    final manualEmpty = seed('I recently like listening to the sound of wind chimes.');
+    final manualEmpty = seed('I recently like listening to the sound of a wind chime.');
     expect(manualEmpty['topic_id'], windEmptyTopic);
     expect(manualEmpty['topic_mode'], 'less');
     expect(manualEmpty['keywords'], isEmpty);
@@ -4831,28 +4834,28 @@ void main() {
     // Four independent source turns legally inherit one persistent control.
     // No individual turn writes more than its existing three-card allowance.
     store.closeAgentTurn(turn);
-    final rideOneTurn = begin(say('ride-one', 'I often ride my bike along the riverside road.'));
+    final rideOneTurn = begin(say('ride-one', 'I often go bike riding along the riverside road.'));
     final rideOne = call(rideOneTurn, 'remember-ride-one', 'remember', {
-      'text': 'I often ride my bike along the riverside road.',
+      'text': 'I often go bike riding along the riverside road.',
       'keywords': ['bike riding'],
     }).targetId!;
     expect(call(rideOneTurn, 'quiet-riding', 'quiet', {'card': rideOne, 'mode': 'never'}).applied, isTrue);
     store.closeAgentTurn(rideOneTurn);
-    final rideTwoTurn = begin(say('ride-two', 'I wear a blue helmet when I ride my bike.'));
+    final rideTwoTurn = begin(say('ride-two', 'I wear a blue helmet when I go bike riding.'));
     final rideTwo = call(rideTwoTurn, 'remember-ride-two', 'remember', {
-      'text': 'I wear a blue helmet when I ride my bike.',
+      'text': 'I wear a blue helmet when I go bike riding.',
       'keywords': ['bike riding'],
     }).targetId!;
     store.closeAgentTurn(rideTwoTurn);
-    final rideThreeTurn = begin(say('ride-three', 'I use a silver bike light when I ride.'));
+    final rideThreeTurn = begin(say('ride-three', 'I use a silver bike light for bike riding.'));
     final rideThree = call(rideThreeTurn, 'remember-ride-three', 'remember', {
-      'text': 'I use a silver bike light when I ride.',
+      'text': 'I use a silver bike light for bike riding.',
       'keywords': ['bike riding'],
     }).targetId!;
     store.closeAgentTurn(rideThreeTurn);
-    final rideFourTurn = begin(say('ride-four', 'I wear a yellow raincoat when I ride my bike.'));
+    final rideFourTurn = begin(say('ride-four', 'I wear a yellow raincoat when I go bike riding.'));
     final rideFour = call(rideFourTurn, 'remember-ride-four', 'remember', {
-      'text': 'I wear a yellow raincoat when I ride my bike.',
+      'text': 'I wear a yellow raincoat when I go bike riding.',
       'keywords': ['bike riding'],
     }).targetId!;
     store.closeAgentTurn(rideFourTurn);
@@ -5032,9 +5035,9 @@ void main() {
   }
 
   test('forget budgets the complete R33 body closure while independent shared-proof facts survive', () {
-    final original = say('original', 'I live in Hangzhou and also have a cat.');
+    final original = say('original', 'I live in Hangzhou, and also have a cat.');
     final claimed = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
-    final texts = ['I live in Hangzhou.', 'I have a cat.', 'I live in Hangzhou and also have a cat.', 'I live in Hangzhou; I also have a cat.', 'I live in Hangzhou\nI also have a cat.'];
+    final texts = ['I live in Hangzhou.', 'I have a cat.', 'I live in Hangzhou, and also have a cat.', 'I live in Hangzhou; I also have a cat.', 'I live in Hangzhou\nI also have a cat.'];
     final proposal = parseExtractionProposal(
       jsonEncode({
         'schema_version': 2,
@@ -5047,7 +5050,7 @@ void main() {
               'op': 'create',
               'kind': 'fact',
               'text': text,
-              'keywords': ['Hangzhou', 'having a cat'],
+              'keywords': ['Hangzhou', 'have a cat'],
               'evidence': [
                 {'message_id': original['id'], 'quote': original['text']},
               ],
@@ -5246,7 +5249,7 @@ void main() {
     store.closeAgentTurn(laterDeleting);
     expect(store.markRawEraseOffered(laterId, characterId: null).state, 'awaiting');
     final beforeLateExtraction = store.archive;
-    final lateSource = say('later-proof', 'I collect bluestone lamps and also grow orchids.');
+    final lateSource = say('later-proof', 'I collect bluestone lamps, and also grow orchids.');
     final lateBatch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
     expect(lateBatch.sources.map((source) => source['id']), contains(lateSource['id']));
     final lateProposal = parseExtractionProposal(
@@ -5259,7 +5262,7 @@ void main() {
           {
             'op': 'create',
             'kind': 'fact',
-            'text': 'I collect bluestone lamps and also grow orchids.',
+            'text': 'I collect bluestone lamps, and also grow orchids.',
             'keywords': ['bluestone lamp'],
             'evidence': [
               {'message_id': lateSource['id'], 'quote': lateSource['text']},
@@ -5291,7 +5294,7 @@ void main() {
     now += 5 * 60000;
     expect(store.confirmRawErase(pending, characterId: null).state, 'expired');
     final stable = store.archive['control_revision'];
-    final late = say('new-plant-literal', 'I am growing kalanchoe and like watching it bloom.');
+    final late = say('new-plant-literal', 'I am growing kalanchoe, and like watching it bloom.');
     final batch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
     expect(batch.sources.map((source) => source['id']), contains(late['id']));
     final changes = parseExtractionProposal(jsonEncode({
@@ -6767,9 +6770,9 @@ void main() {
       isTrue,
     );
     store.closeAgentTurn(targetTurn);
-    final neighborTurn = begin(say('topic-target-neighbor-source', 'I want to ask the instrument repairer to tune the viola.'));
+    final neighborTurn = begin(say('topic-target-neighbor-source', 'I want to ask the instrument repair shop to tune the viola.'));
     final targetNeighbor = call(neighborTurn, 'topic-target-neighbor', 'remember', {
-      'text': 'You want to ask the instrument repairer to tune the viola.',
+      'text': 'You want to ask the instrument repair shop to tune the viola.',
       'keywords': ['instrument repair'],
     });
     expect(targetNeighbor.applied, isTrue);

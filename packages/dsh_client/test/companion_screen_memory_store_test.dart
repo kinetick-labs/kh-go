@@ -3226,13 +3226,13 @@ void main() {
     return card.targetId!;
   }
 
-  for (final mark in ['[expression: happy]', '[act[emotion: happy]ion: nod]']) {
+  for (final mark in ['[emotion: happy]', '[act[emotion: happy]ion: nod]']) {
     for (final editAfter in [false, true]) {
       test('forgetting a displayed screen fact survives a direction edit: $mark after=$editAfter', () {
         const fact = 'The lamp by the pier.', screen = 'screen::lamp';
         const left = 'The left bank🌉 lit up,', right = ', the right bank lit up.';
         final card = saveScreenFact('The lamp by the pier.');
-        final text = '${left}The lamp by the$mark pier$right';
+        final text = '${left}The lamp by the $mark pier$right';
         say(screen, '${left}The lamp by the pier$right');
         if (!editAfter) {
           store.editMessage(id: screen, expectedSourceRev: 1, text: text);
@@ -3273,7 +3273,7 @@ void main() {
     final card = saveScreenFact('The lamp by the pier.');
     say(old, 'The left bank lit up, the lamp by the pier, the right bank lit up.');
     store.deleteCard(id: card, expectedRowRev: 1);
-    say(fresh, 'The lamp by the[emotion: happy] pier.');
+    say(fresh, 'The lamp by the [emotion: happy] pier.');
     final turn = begin(claim(), role: character);
     expect(write(turn, 'only-old', 'remember', {
       'text': fact, 'collection': 'our_story', 'sources': [old],
@@ -3285,7 +3285,7 @@ void main() {
 
   test('a direction outside the forgotten screen fact does not become an extraction source', () {
     final card = saveScreenFact('The lamp by the pier.');
-    say('screen::only', '[Action: nod] The lamp by the[emotion: happy] pier.');
+    say('screen::only', '[Action: nod] The lamp by the [emotion: happy] pier.');
     store.deleteCard(id: card, expectedRowRev: 1);
     store.close();
     open();
@@ -3303,8 +3303,8 @@ void main() {
         store.deleteCard(id: oldCard, expectedRowRev: 1);
         say(fresh, 'Spring is here.');
         store.editMessage(id: fresh, expectedSourceRev: 1, text: actuallySpoken
-            ? 'Spring is here. [Action: look up. Orange envelope. Look down] The lamp by the[emotion: happy] pier.'
-            : 'Spring is here. [Action: look up. Orange envelope. The lamp by the pier. Look down] The rain stopped.');
+            ? 'Spring is here. [Action: look up. Orange envelope. Look down] The lamp by the [emotion: happy] pier.'
+            : 'Spring is here. [Action: Orange envelope. The lamp by the pier.] The rain stopped.');
         if (maskedLabel) {
           store.deleteCard(id: second, expectedRowRev: 1);
         }
@@ -3759,7 +3759,7 @@ void main() {
     ('ma', 'a\u0301, ma', 'Read a\u0301,\n. Done reading.'),
     ('ma', 'ma\u0301, ma', 'Read ma\u0301,\n. Done reading.'),
     ('ma\u0301', 'ma\u0301', 'Read\n. Done reading.'),
-    ('ma', 'Mountainma', 'Read Mountain\n. Done reading.'),
+    ('ma', '山ma', 'Read 山\n. Done reading.'),
     ('ma', '🏔️ma', 'Read 🏔️\n. Done reading.'),
     ('1', '1.5', null),
   ]) {
@@ -3809,9 +3809,9 @@ void main() {
     ('Subtitle.', 'Subtitle "Welcome!"', true),
     ('Dialogue.', '"Welcome!" dialogue', true),
     ('Fact.', '"Welcome!" fact! "Goodbye!"', true),
-    ('Fact.', "Subtitle \"She said 'Fact!'.\"", false),
+    ('Fact.', 'Subtitle “She said 「Fact!」.”', false),
     ('New product launch.', '15"New product launch!" has a gift!', true),
-    ('There is a gift.', '15"New product launch!" has a gift!', false),
+    ('There is a gift.', '15"New product launch!"There is a gift!"', false),
     ('Fact.', '６"screen subtitle"Fact!"', false),
     ('Fact.', '"Model 22" is written on the screen: "Fact!"', false),
   ]) {
