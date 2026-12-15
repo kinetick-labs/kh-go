@@ -3851,7 +3851,7 @@ class PhoneRuntimeCoreTest {
                 assertEquals(if (phase == "after" || phase == "recovers") 2 else 1, driver.observeCalls)
                 if (phase != "recovers") {
                     assertEquals(phase != "original", out.text.contains("Tap done"))
-                    assertTrue(out.text, out.text.contains(if (phase == "original") "未点击，未输入" else "no input was made"))
+                    assertTrue(out.text, out.text.contains(if (phase == "original") "未点击，未输入" else "没有输入"))
                     assertEquals(driver.latest!!.snapshot.text, out.nativePlanResult!!.screen)
                 } else assertTrue(f.actions.last() is PhoneAction.Type)
                 println("R5_TARGET_COVERAGE " + Json.write(mapOf("phase" to phase, "legacy" to legacy,
