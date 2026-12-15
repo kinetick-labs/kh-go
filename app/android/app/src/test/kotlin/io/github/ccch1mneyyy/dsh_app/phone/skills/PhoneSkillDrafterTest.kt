@@ -85,7 +85,7 @@ class PhoneSkillDrafterTest {
     }
 
     @Test fun archivedLegacyTextRetainsSafetyInstructionsAndRemovesPrivateValues() {
-        val original = "Leave passwords and verification codes to the user. The fee is one hundred twenty yuan. Call back at +86 138 0013 8000, using "Wang Ming"."
+        val original = "密码、验证码交给用户。费用为壹佰贰拾元。回电 +86 138 0013 8000，用“王明”。"
         assertEquals("密码、验证码交给用户。费用为<参数>。回电 <参数>，用<参数>。",
             PhoneSkillValidation.redactLegacy(original))
         val canary = "fixtureOnlyAlphabeticSecret"

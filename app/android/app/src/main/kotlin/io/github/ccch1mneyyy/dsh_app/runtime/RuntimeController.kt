@@ -22,10 +22,11 @@ import io.github.ccch1mneyyy.dsh_app.phone.skills.PhoneSkillProblem
 import io.github.ccch1mneyyy.dsh_app.phone.skills.PhoneSkillRoute
 import java.io.File
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 
 /**
- * Process-wide owner of the local runtime: install state, the KH Go process, logs, and the
+ * Process-wide owner of the local runtime: install state, the DSH process, logs, and the
  * failure detection / safe mode around it.
  * The Flutter plugin and the foreground service both talk to this singleton.
  */
@@ -74,6 +75,8 @@ class RuntimeController private constructor(private val app: Context) : DshProce
 
     val manifest: RuntimeManifest by lazy { RuntimeManifest.load(app) }
     private val installer by lazy { RuntimeInstaller(app, manifest, ::note) }
+    private val initialProbe = InitialProbeGate()
+    internal val isInitialProbeReady: Boolean get() = initialProbe.isReady
     @Volatile private var process: DshProcess? = null
     @Volatile private var lastLaunch: LaunchDiagnostics? = null
     /** The start in progress is turning PRoot's fake hard links into real files (see [L2sMigration]). */
@@ -126,18 +129,31 @@ class RuntimeController private constructor(private val app: Context) : DshProce
     private val networkAccess = NetworkAccess()
     private val dnsLog = DnsConfigLog()
 
-    /** Start → spawn → listening, logged in one line when KH Go comes up. */
+    /** Start → spawn → listening, logged in one line when DSH comes up. */
     private val timeline = StartupTimeline.forThisProcess()
 
     /** The process being started or running is a safe-mode one. */
     val safeRun: Boolean get() = runSafe
 
     init {
-        phase = try {
+        worker.execute {
+            try {
+                var probedError: String? = null
+                val probedPhase = try {
                     if (installer.isCurrent()) Phase.INSTALLED else Phase.NOT_INSTALLED
                 } catch (e: Exception) {
-            error = "manifest: ${e.message}"
+                    probedError = "manifest: ${e.message}"
                     Phase.ERROR
+                }
+                synchronized(this) {
+                    if (!initialProbe.isReady && phase == Phase.NOT_INSTALLED && error == null) {
+                        error = probedError
+                        phase = probedPhase
+                    }
+                }
+            } finally {
+                initialProbe.complete()
+            }
         }
         if (safShare.state.rootMaintenanceEnabled) {
             serviceRecovery.clear()
@@ -160,11 +176,21 @@ class RuntimeController private constructor(private val app: Context) : DshProce
     fun addSink(sink: EventSink) = synchronized(sinks) { sinks += sink }
     fun removeSink(sink: EventSink) = synchronized(sinks) { sinks -= sink }
 
-    internal fun shouldAutoStart(autoStart: Boolean): Boolean =
-        !safShare.state.runtimeBlocked &&
+    internal fun shouldAutoStart(autoStart: Boolean): Boolean {
+        initialProbe.await()
+        return !safShare.state.runtimeBlocked &&
             LaunchStart.shouldStart(autoStart, phase.wire, safeState.wire, autoSafe(), strikes)
+    }
+
+    internal fun awaitInitialProbe() = initialProbe.await()
 
     fun status(): Map<String, Any?> {
+        initialProbe.await()
+        return statusSnapshot()
+    }
+
+    /** Reads status without blocking on [initialProbe]; safe while holding this controller's monitor. */
+    internal fun statusSnapshot(): Map<String, Any?> {
         val direct = directEngine()
         val tawc = tawcEngine()
         return mapOf(
@@ -220,7 +246,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
         val available = tawcEngineUnavailable() == null
         return DirectLaunch.Preference(
             // On by default where this build can run it, unless Direct was chosen. A start that
-            // never gets KH Go up falls back to PRoot for this runtime (K_TAWC_FAILED).
+            // never gets DSH up falls back to PRoot for this runtime (K_TAWC_FAILED).
             saved = if (prefs.contains(K_TAWC_ENGINE)) prefs.getBoolean(K_TAWC_ENGINE, false)
                 else available && !prefs.getBoolean(K_DIRECT_ENGINE, false),
             available = available,
@@ -466,7 +492,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
     /**
      * Writes the app's diagnostics snapshot where the engine's agent can read it
      * (`$DSH_HOME/dsh-app/diagnostics.md`). A few KB on the platform thread, after the
-     * engine came up or when the person asks from Settings → Diagnostics. Null when the runtime is
+     * engine came up or when the person asks from 设置 → 诊断. Null when the runtime is
      * not installed or the write failed.
      */
     @Synchronized fun publishDiagnostics(markdown: String, manual: Boolean = false, collectedAt: Any? = null, sections: Any? = null): Map<String, Any?>? = try {
@@ -704,7 +730,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                 noteDns(GuestSetup.writeResolvConf(app, installer.rootfs), DnsConfigSource.START)
                 val storage = pendingPhoneStorage && PhoneStorage.isGranted(app) && PhoneStorage.binds().isNotEmpty()
                 PhoneStorage.syncShortcut(installer.rootfs, storage)
-                // Phone control: bridge up and guest files written before KH Go starts; off in safe mode.
+                // Phone control: bridge up and guest files written before DSH starts; off in safe mode.
                 val phone = PhoneControl.get(app).prepareLaunch(installer.rootfs, safe) { log(it, "system") }
                 val searchOverlay = !safe && SessionSearchGuest.writeFiles(installer.rootfs)
                 if (!safe && !searchOverlay) {
@@ -716,7 +742,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                 }
                 val speechOverlay = !safe && SpeechGuest.writeFiles(installer.rootfs)
                 if (!safe && !speechOverlay) {
-                    log("[dsh-app] voice input overlay not written; the voice model keeps KH Go's defaults", "system")
+                    log("[dsh-app] voice input overlay not written; the voice model keeps DSH's defaults", "system")
                 }
                 if (pendingPhoneStorage && !storage) log("[dsh-app] phone storage requested but permission not granted", "system")
                 val env = LinkedHashMap<String, String>()
@@ -732,7 +758,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                 } else {
                     val migrated = ProfilePatchMigration.migrate(installer.rootfs)
                     if (migrated.isNotEmpty()) {
-                        log("[dsh-app] migrated deprecated KH Go 0.3 config key(s): ${migrated.joinToString(", ")}", "system")
+                        log("[dsh-app] migrated deprecated DSH 0.3 config key(s): ${migrated.joinToString(", ")}", "system")
                     }
                     bootProfile = try {
                         LastKnownGood.read(installer.rootfs)
@@ -780,7 +806,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                     }
                 } ?: run {
                     launchStore?.close()
-                    PhoneControl.get(app).onEngineStopped()
+                    PhoneControl.peek()?.onEngineStopped()
                     return@execute
                 }
                 timeline.spawned()
@@ -804,7 +830,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                 synchronized(this) {
                     if (gen != runGen) return@execute
                     process = null
-                    PhoneControl.get(app).onEngineStopped()
+                    PhoneControl.peek()?.onEngineStopped()
                     val failedProcess = launched
                     if (failedProcess != null &&
                         SafePolicy.tawcStartExceptionFailed(e, failedProcess.tawc, failedProcess.tawcLaunchAttempted) &&
@@ -898,7 +924,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
     internal fun note(line: String) = log(line, "system")
 
     /**
-     * Stops KH Go and waits for it to exit, then deletes the runtime with everything in /root except
+     * Stops DSH and waits for it to exit, then deletes the runtime with everything in /root except
      * [keep], which the next install puts back.
      */
     @Synchronized fun reset(keep: Set<ResetKeep> = emptySet(), onDone: (Throwable?) -> Unit) {
@@ -1169,7 +1195,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
         worker.execute {
             try {
                 if (LastKnownGood.pinBooted(booted) { LastKnownGood.save(lkgFile, it, System.currentTimeMillis()) }) {
-                    log("[dsh-app] KH Go has been up for 2 minutes; recorded its plugin set as the last good one", "system")
+                    log("[dsh-app] DSH has been up for 2 minutes; recorded its plugin set as the last good one", "system")
                 }
             } catch (e: Exception) {
                 log("[dsh-app] could not record the last good plugin set: ${e.message}", "system")
@@ -1302,7 +1328,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
             bootProfile = LastKnownGood.bootedAtReady(bootProfile) { LastKnownGood.read(installer.rootfs) }
         }
         if (!runSafe) healthyAt = System.currentTimeMillis() + SafePolicy.HEALTHY_MS
-        log("[dsh-app] KH Go is listening at $baseUrl${if (runSafe) " (safe mode)" else ""}", "system")
+        log("[dsh-app] DSH is listening at $baseUrl${if (runSafe) " (safe mode)" else ""}", "system")
         timeline.ready()?.let { log(it, "system") }
         setPhase(Phase.RUNNING)
         PhoneControl.get(app).onEngineReady()
@@ -1320,16 +1346,16 @@ class RuntimeController private constructor(private val app: Context) : DshProce
             if (source.startupError != null) source.launchDiagnostics.failed("startFailed")
             else if (!expected && stopGen < runGen) source.launchDiagnostics.failed("exit:$code")
             process = null
-            PhoneControl.get(app).onEngineStopped()
+            PhoneControl.peek()?.onEngineStopped()
             baseUrl = null
             token = null
             healthyAt = null
-            log("[dsh-app] KH Go exited with code $code", "system")
+            log("[dsh-app] DSH exited with code $code", "system")
             val tail = synchronized(runTail) { runTail.toList() }
             var f = CrashClassifier.classify(code, readyAt, SystemClock.elapsedRealtime(), System.currentTimeMillis(), tail, runSafe, source.direct)
             if (readyAt == null && !expected && stopGen < runGen &&
                 SafePolicy.tawcLaunchFailed(f, source.tawc, source.tawcLaunchAttempted)) {
-                // tawcroot never got KH Go up: PRoot from now on with this runtime, no failure card,
+                // tawcroot never got DSH up: PRoot from now on with this runtime, no failure card,
                 // no strike. A new runtime, or turning tawcroot on again, gives it another try.
                 prefs.edit().putString(K_TAWC_FAILED, manifest.runtimeVersion).apply()
                 log("[dsh-app] tawcroot launch failed (exit $code${source.startupError?.let { ": $it" } ?: ""}); starting again with compatible launch", "system")
@@ -1392,7 +1418,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
             prefs.edit().putInt(K_STRIKES, strikes).apply()
             if (outcome.state != safeState) setSafeState(outcome.state, outcome.reason ?: safeReason)
             log("[dsh-app] classified as ${f.kind.wire}${if (f.safeMode) " (safe mode)" else ""}; consecutive failures: $strikes", "system")
-            error = startupError?.let { "start failed: $it" } ?: "KH Go exited unexpectedly (code $code)"
+            error = startupError?.let { "start failed: $it" } ?: "DSH exited unexpectedly (code $code)"
             if (outcome.restartSafe) {
                 log("[dsh-app] restarting in safe mode", "system")
                 outcome.notice?.let { notice(it) }
@@ -1434,12 +1460,13 @@ class RuntimeController private constructor(private val app: Context) : DshProce
         if (next != Phase.RUNNING) managedSkillGate.retire()
         phase = next
         emitStatus()
-        main.post { AndroidBackgroundProtection.get(app).refresh() }
+        main.post { AndroidBackgroundProtection.peek()?.refresh() }
         DshService.updateNotification(app)
+        DshService.refreshWakeLock()
     }
 
     private fun emitStatus() = synchronized(statusPublishLock) {
-        emit(mapOf("type" to "status", "status" to status()))
+        emit(mapOf("type" to "status", "status" to statusSnapshot()))
     }
 
     private fun emit(event: Map<String, Any?>) {
@@ -1463,20 +1490,78 @@ class RuntimeController private constructor(private val app: Context) : DshProce
         /** Runtime version Direct failed to launch with (see [SafePolicy.directLaunchFailed]). */
         private const val K_DIRECT_FAILED = "directEngineFailedRuntime"
         private const val K_TAWC_ENGINE = "tawcEngine"
-        /** Runtime version tawcroot failed to start KH Go with. */
+        /** Runtime version tawcroot failed to start DSH with. */
         private const val K_TAWC_FAILED = "tawcEngineFailedRuntime"
         private const val MAIN_FAILURE_LOG = "failure-normal.log"
         private const val LATEST_FAILURE_LOG = "failure-latest.log"
 
         @Volatile private var instance: RuntimeController? = null
+        private val prewarmExecutor by lazy {
+            Executors.newSingleThreadExecutor { r -> Thread(r, "dsh-runtime-init").apply { isDaemon = true } }
+        }
 
         /** Current phase without instantiating the controller (null when never created yet). */
         fun peekPhase(): Phase? = instance?.phase
+
+        /** Constructs the controller and completes its initial disk/manifest probe off the main thread. */
+        internal fun withReady(context: Context, onReady: (RuntimeController) -> Unit) {
+            val existing = instance
+            if (existing != null && existing.isInitialProbeReady) {
+                onReady(existing)
+                return
+            }
+            val appContext = context.applicationContext
+            prewarmExecutor.execute {
+                val ctrl = get(appContext)
+                ctrl.initialProbe.await()
+                onReady(ctrl)
+            }
+        }
 
         fun get(context: Context): RuntimeController =
             instance ?: synchronized(this) {
                 instance ?: RuntimeController(context.applicationContext).also { instance = it }
             }
+    }
+}
+
+/**
+ * Serializes cold-start disk/manifest readiness off the main thread so first status reads
+ * wait for the real probe instead of observing stale NOT_INSTALLED.
+ */
+internal class InitialProbeGate {
+    private val lock = Any()
+    private val readyLatch = CountDownLatch(1)
+    @Volatile var isReady: Boolean = false
+        private set
+    private val waiters = ArrayList<() -> Unit>()
+
+    fun complete() {
+        val callbacks = synchronized(lock) {
+            if (isReady) return
+            isReady = true
+            val list = waiters.toList()
+            waiters.clear()
+            list
+        }
+        readyLatch.countDown()
+        callbacks.forEach { it() }
+    }
+
+    fun whenReady(action: () -> Unit) {
+        val immediate = synchronized(lock) {
+            if (isReady) true
+            else {
+                waiters += action
+                false
+            }
+        }
+        if (immediate) action()
+    }
+
+    fun await() {
+        if (isReady) return
+        runCatching { readyLatch.await() }
     }
 }
 

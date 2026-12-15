@@ -296,7 +296,7 @@ internal object PhoneDeviceBenchmarks {
                     expect = "收集到 15 条（读取 3 页", expectInOrder = listOf("Page 1 item 1", "Page 2 item 1", "Page 3 item 1")))),
             BenchmarkScenario("collect-repeat-stop", listPage(1), List(2) { change("scroll", "list", listPage(1)) },
                 listOf(read, ModelStep("collect", "可下滑", args = mapOf("max_pages" to 10),
-                    expect = Collected 5 items (read 3 pages; stopped because no more items could be read, possibly at the end))),
+                    expect = "收集到 5 条（读取 3 页，停下原因：没有读到更多条目，可能已经到底"))),
             BenchmarkScenario("background-read", shelf, emptyList(),
                 listOf(read.copy(args = mapOf("background" to true), expect = "仓格 P：17")), screen = PhoneScreen.BACKGROUND),
             BenchmarkScenario("background-collect-one", listPage(1), emptyList(),

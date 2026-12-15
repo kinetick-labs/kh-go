@@ -996,7 +996,7 @@ class PhoneLocalDismissTest {
             val text = ((wire["content"] as List<*>).single() as Map<*, *>)["text"] as String
             assertEquals(out.text, text)
             assertEquals(1, text.split(checkNotNull(step.output)).size - 1)
-            assertTrue(text, text.contains("This machine turned off "Skip""))
+            assertTrue(text, text.contains("本机关了「Skip」"))
             assertEquals("Skip", step.localActions.single().label)
         }
     }

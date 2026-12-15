@@ -837,7 +837,7 @@ class PhoneRuntimeCoreTest {
     @Test fun interjectedPartialInputKeepsTheDirectNoticeSeparateFromTheDriverReceipt() {
         for (screen in PhoneScreen.entries) Fixture().use { f ->
             val driver = if (screen == PhoneScreen.MAIN) f.main else f.background
-            val notes = listOf("Pause verification", "The user's own second paragraph\nquoted "original text" ")
+            val notes = listOf("暂停核对", "用户自己的第二段\n引号「原文」")
             driver.nodes = listOf(input())
             driver.completeRead = false
             driver.actionReceipt = ActionResult(true, "driver-private-target and input")
@@ -4112,7 +4112,7 @@ class PhoneRuntimeCoreTest {
             assertEquals(if (denyInput) "denied" else "done", result["outcome"])
             assertEquals(if (denyInput) 1 else 2, f.actions.size)
             assertEquals(2, f.prompts.size)
-            assertTrue(f.prompts[0].sentence.contains("Tap "Send" "))
+            assertTrue(f.prompts[0].sentence.contains("点「发送」"))
             assertTrue(f.prompts[1].sentence.contains("输入"))
         }
     }
@@ -5138,7 +5138,7 @@ class PhoneRuntimeCoreTest {
                     driver.nodes = listOf(UiNode(ref = 5, desc = "Items", scrollable = true,
                         bounds = bounds, children = listOf(button("row"))))
                     driver.collectRejection = rejection
-                    driver.collectReason = "The original position is now "$matchLabel"; nothing was collected."
+                    driver.collectReason = "原位置现在是「$matchLabel」，没有收集。"
                     driver.collectItems = listOf(bodyLabel)
                     driver.collectSources = setOf("sample.app")
                     driver.hiddenCollect = hidden
@@ -5180,7 +5180,7 @@ class PhoneRuntimeCoreTest {
                     driver.nodes = listOf(UiNode(ref = 5, desc = "Items", scrollable = true,
                         bounds = bounds, children = listOf(button("row"))))
                     driver.collectRejection = rejection
-                    driver.collectReason = "The original position is now "$matchLabel"; nothing was collected."
+                    driver.collectReason = "原位置现在是「$matchLabel」，没有收集。"
                     driver.collectSources = setOf("sample.app", "earlier.app")
                     if (denied != null) driver.afterCollect = {
                         // The batch and dispatch policies permit the diagnostic; final settlement revokes its source.
@@ -5751,7 +5751,7 @@ class PhoneRuntimeCoreTest {
             val result = f.run(tap("继续"))
             assertEquals("done", result["outcome"])
             assertEquals(notes, f.lastOutput!!.nativeInterjections)
-            assertEquals("Completed 1 step\n" + notes.joinToString("\n") { "User interjected: "$it"" } +
+            assertEquals("完成 1 步\n" + notes.joinToString("\n") { "用户插话：「$it」" } +
                 "\n\n${f.main.latest!!.snapshot.text}", f.lastOutput!!.text)
             assertFalse(f.lastOutput!!.text.contains("resolve_ms"))
             f.afterAction = {}
@@ -5767,7 +5767,7 @@ class PhoneRuntimeCoreTest {
             val out = f.core.call(PhoneToolCatalog.TAP, mapOf("text" to "继续"))
             assertFalse(out.isError)
             assertEquals(notes, out.nativeInterjections)
-            assertEquals(notes.joinToString("") { "User interjects: "$it"\n\n" } +
+            assertEquals(notes.joinToString("") { "用户插话：「$it」\n\n" } +
                 "Tap done\n\n${f.main.latest!!.snapshot.text}", out.text)
             f.afterAction = {}
             assertTrue(f.core.call(PhoneToolCatalog.TAP, mapOf("text" to "继续")).nativeInterjections.isEmpty())

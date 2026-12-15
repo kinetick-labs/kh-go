@@ -57,13 +57,13 @@ class PhonePlanParserTest {
     }
 
     @Test fun parsesEveryConditionAndCommonStepOption() {
-        val parsed = PhonePlanParser.parse('''{"steps":[{"do":"read","optional":true,"timeout_ms":100,
+        val parsed = PhonePlanParser.parse("""{"steps":[{"do":"read","optional":true,"timeout_ms":100,
           "expect":{"all":[
             {"exists":{"role":"tab"}}, {"gone":{"text":"加载中"}}, {"app":"com.example"},
             {"changed":true}, {"text_equals":{"on":{"role":"input"},"text":""}},
             {"any":[{"app":"com.example.a"},{"app":"com.example.b"}]}
           ]}
-        }]}''')
+        }]}""")
         val step = parsed.steps.single()
         assertTrue(step.optional)
         assertEquals(100L, step.timeoutMs)
