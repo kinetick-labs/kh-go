@@ -628,7 +628,7 @@ void main() {
       await room.wait(const Duration(seconds: 10));
       await room.otherConversationEnds(reason: 'error');
       expect(await room.until(find.textContaining('Something went wrong'), const Duration(seconds: 70)), isNull);
-      expect(find.text('This round could not be completed.'), findsNothing);
+      expect(find.text('这一轮未能完成。'), findsNothing);
       expect(posts, isEmpty);
       expect(room.memory.store.requests(), receiptsBeforeEvent);
       expect(room.memory.store.initiativeRecord()!['signalAtMs'], hasLength(1));

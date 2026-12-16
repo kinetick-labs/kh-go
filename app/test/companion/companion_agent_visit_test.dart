@@ -10452,7 +10452,7 @@ void main() {
       mono += 46000;
       reopened.observe(background.initiativeView);
       await background.entered.future.timeout(const Duration(seconds: 5));
-      expect(background.delivered.single.text, 'This round could not be completed.');
+      expect(background.delivered.single.text, '这一轮未能完成。');
       expect(background.delivered.single.id, 'task:${signals.deliveries.last.signal.id}');
       expect(background.delivered, hasLength(1));
       expect(visit.agent.running, isFalse);
