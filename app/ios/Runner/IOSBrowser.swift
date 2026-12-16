@@ -81,7 +81,7 @@ final class IOSBrowser: NSObject, WKNavigationDelegate, WKUIDelegate {
         return .failure("This website has not been approved yet; you must wait for the user to return to KH Go before asking.")
       }
       guard await approve(url, request) else {
-        return .failure("The user did not allow opening \(url.host?? "这个网站"). Do not retry automatically.")
+        return .failure("The user did not allow opening \(url.host ?? "这个网站"). Do not retry automatically.")
       }
       // The user can take a while to answer, and the call may have ended meanwhile.
       guard current() else { return .failure("This tool call has already ended and was not executed.") }
@@ -147,7 +147,7 @@ final class IOSBrowser: NSObject, WKNavigationDelegate, WKUIDelegate {
       start(view)
     }
     if let failure { return .failure(failure) }
-    return .success("Opened: \(view.title?? "")\n\(view.url?.absoluteString ?? "")\nThen use read to view the page.")
+    return .success("Opened: \(view.title ?? "")\n\(view.url?.absoluteString ?? "")\nThen use read to view the page.")
   }
 
   private func finishLoading(_ failure: String?, timedOut: Bool = false) {
@@ -188,7 +188,7 @@ final class IOSBrowser: NSObject, WKNavigationDelegate, WKUIDelegate {
     }
     for quality in [0.6, 0.4, 0.25] {
       if let data = image.jpegData(compressionQuality: quality), data.count <= Self.imageLimit {
-        return IOSPhoneOutcome(text: "Screenshot of the current page: \(view.url?.absoluteString?? "")", isError: false, image: data)
+        return IOSPhoneOutcome(text: "Screenshot of the current page: \(view.url?.absoluteString ?? "")", isError: false, image: data)
       }
     }
     return .failure("The page screenshot is too large to send.")
@@ -274,7 +274,7 @@ final class IOSBrowser: NSObject, WKNavigationDelegate, WKUIDelegate {
     decisionHandler: @escaping @MainActor @Sendable (WKNavigationResponsePolicy) -> Void
   ) {
     if navigationResponse.canShowMIMEType { return decisionHandler(.allow) }
-    notes.append("The page tried to download a file, blocked: \(navigationResponse.response.suggestedFilename?? "")")
+    notes.append("The page tried to download a file, blocked: \(navigationResponse.response.suggestedFilename ?? "")")
     decisionHandler(.cancel)
   }
 

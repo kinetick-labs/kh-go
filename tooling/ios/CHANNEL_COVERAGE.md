@@ -1,6 +1,6 @@
 # iOS Native Channel Verification
 
-Flutter's `MethodChannel` can still compile even if iOS has not registered a channel with the same name. Of the 55 `dsh/*` channels declared directly in `app/lib`, 36 are registered on iOS or explicitly provide empty event streams; the remaining 19 are categorized by source below. `tooling/ios/test-channel-contract.py` automatically verifies that voice methods match the iOS dispatcher and requires any new shared channel to be registered on iOS or explicitly documented in the table below and in the script's exception set.
+Flutter's `MethodChannel` can still compile even if iOS has not registered a channel with the same name. Of the 56 `dsh/*` channels declared directly in `app/lib`, 36 are registered on iOS or explicitly provide empty event streams; the remaining 20 are categorized by source below. `tooling/ios/test-channel-contract.py` automatically verifies that voice methods match the iOS dispatcher and requires any new shared channel to be registered on iOS or explicitly documented in the table below and in the script's exception set.
 
 The table records cases with no same-named iOS channel according to the source call paths:
 
@@ -19,6 +19,7 @@ The table records cases with no same-named iOS channel according to the source c
 | `dsh/paste` | OHOS only (`PasteReader.ohos`): system paste button; other platforms use the Flutter clipboard | No need to port |
 | `dsh/phone/preview` | Android background preview stream | iOS background preview capability is not aligned |
 | `dsh/phone/trace` | Export of per-step timing for phone control, only in Android developer options | iOS does not have the same native phone control; not porting for now |
+| `dsh/phone/settings_observing` | Android-only polling lease: `phoneSettingsObservingProvider` returns unless the platform is Android, so iOS never invokes this channel | No need to port |
 | `dsh/phone/operator` | Phone quick mode is only wired for Android; `app.dart` mounts the bridge only when `Platform.isAndroid`, and the iOS directory does not publish `task` | Not porting this round; no need to register a placeholder channel |
 | `dsh/picture_shortcut` | Returns 'not supported' when missing | iOS shortcuts use a different entry point |
 | `dsh/secrets` | iOS uses Keychain's FlutterSecureStorage | No need to port the OHOS secret interface |

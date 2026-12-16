@@ -109,12 +109,12 @@ struct IOSPhoneOperation {
     switch method {
     case .apps: return "Read the names and package names of launchable apps and send them to this session." + ((parameters["query"] as? String).map { "\nFilter: \(Self.quotedDisplay($0))" } ?? "")
     case .open: return "Open app: \(Self.quotedDisplay(parameters["app"] as? String ?? "")).\nA screen control channel may be established and the screen read after opening; the system accepting a launch does not mean the app is in the foreground."
-    case .screen: return "Establish the screen control channel for this task (the system may show a sharing prompt), read one screen, and recognize text on-device. The recognized text" + (wantsImage ? "and labeled screenshot" : "") + "Will be sent to this session."
-    case .tap: return (parameters["long"] as? Bool == true ? "Long press" : "Tap") + "Screen \(Self.quotedDisplay(screen?? "")) number \(parameters["id"] as? Int ?? 0)。" + target
-    case .tapXY: return "Tap screenshot \(Self.quotedDisplay(screen?? "")) 中的像素坐标 (\(parameters["x"] as? Int ?? 0), \(parameters["y"] as? Int ?? 0))。"
+    case .screen: return "Establish the screen control channel for this task (the system may show a sharing prompt), read one screen, and recognize text on-device. The recognized text" + (wantsImage ? "and labeled screenshot" : "") + " will be sent to this session."
+    case .tap: return (parameters["long"] as? Bool == true ? "Long press" : "Tap") + "Screen \(Self.quotedDisplay(screen ?? "")) number \(parameters["id"] as? Int ?? 0)." + target
+    case .tapXY: return "Tap screenshot \(Self.quotedDisplay(screen ?? "")) at pixel coordinates (\(parameters["x"] as? Int ?? 0), \(parameters["y"] as? Int ?? 0))."
     case .type:
       let displayedText = Self.quotedDisplay(text ?? "", scalarLimit: nil)
-      var message = On screen \(Self.quotedDisplay(screen?? \"")) number \(parameters["id"] as? Int?? 0) Enter the following full text and replace the original content:\n\(displayedText)" + target
+      var message = "On screen \(Self.quotedDisplay(screen ?? "")) number \(parameters["id"] as? Int ?? 0): enter the following full text and replace the original content:\n\(displayedText)" + target
       message += "\n\nDisplay note: consecutive whitespace is shown as a single space; backslash escapes denote raw special characters. Actual input preserves the original text."
       if usesClipboard {
         message += "\n\nWhen using the CoreDevice route to enter non-ASCII text, the clipboard is used temporarily: the original content is kept only in this app's memory and is not sent to the model. After pasting, return to KH Go to restore the original content; if this app terminates before restoration, the saved content will be lost. Restored content is available only on this device."
@@ -129,9 +129,9 @@ struct IOSPhoneOperation {
       }
       return message
     case .scroll:
-      return "按 \(parameters["direction"] as? String ?? "down") scroll once in that direction, then read the new screen. CoreDevice's numbering represents OCR text boxes; it cannot prove that it is a list." + target
+      return "Scroll once in the \(parameters["direction"] as? String ?? "down") direction, then read the new screen. CoreDevice's numbering represents OCR text boxes; it cannot prove that it is a list." + target
     case .collect:
-      return "Around number \(parameters["list"] as? Int?? 0)'s horizontal position; read at most \(pages) pages and scroll down \(max(0, pages - 1)) times; collect the text and send it to this session. Scrolling changes the interface." + target
+      return "Around number \(parameters["list"] as? Int ?? 0)'s horizontal position; read at most \(pages) pages and scroll down \(max(0, pages - 1)) times; collect the text and send it to this session. Scrolling changes the interface." + target
     case .key:
       return "Perform one system operation: \(parameters["key"] as? String ?? ""), then read the new screen."
     }

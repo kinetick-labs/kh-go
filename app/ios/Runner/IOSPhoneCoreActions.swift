@@ -146,7 +146,7 @@ final class IOSPhoneCoreActions {
         let reply = try await capture(execution, current: live)
         let output = try await observe(reply, execution, image: false, detail: false, current: live)
         lastOpenedApplication = application
-        return IOSPhoneOutcome(text: "Launch request dispatched (pid=\(opened.metadata.pid?? 0), foreground app not verified).\n" + output.text,
+        return IOSPhoneOutcome(text: "Launch request dispatched (pid=\(opened.metadata.pid ?? 0), foreground app not verified).\n" + output.text,
           isError: false, image: nil)
       }
       guard await consent.waitForTarget(request, current: live) else {

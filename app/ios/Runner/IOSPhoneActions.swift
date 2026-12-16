@@ -363,7 +363,7 @@ final class IOSPhoneActions: NSObject, EKEventEditViewDelegate, MFMessageCompose
       let (begin, end, allDay) = try calendarDates(a)
       if let location = a.location { _ = try required(location, max: 1024) }
       if let description = a.description { _ = try required(description) }
-      return "Open the system calendar editor for the user to review and save:\nTitle: \(try required(a.title, max: 256))\nStart: \(begin)\nEnd: \(end)\nAll day: \(allDay)\nLocation: \(a.location?? "")\nNote: \(a.description?? "")"
+      return "Open the system calendar editor for the user to review and save:\nTitle: \(try required(a.title, max: 256))\nStart: \(begin)\nEnd: \(end)\nAll day: \(allDay)\nLocation: \(a.location ?? "")\nNote: \(a.description ?? "")"
     default: throw CocoaError(.coderInvalidValue)
     }
   }
