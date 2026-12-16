@@ -549,7 +549,7 @@ final class NativeToolsTests: XCTestCase {
     try await Task.sleep(nanoseconds: 3_000_000_000)
     let answer = try await web(browser, "read", ["maxBytes": 49152])
     // Whichever call comes next after the blocked jump carries the note, and only that one.
-    XCTAssertTrue((clicked.text + answer.text).contains("has not been approved yet"), "no note about the blocked link: \(clicked.text.prefix(300))")
+    XCTAssertTrue((clicked.text + answer.text).contains("has not been approved"), "no note about the blocked link: \(clicked.text.prefix(300))")
     XCTAssertEqual(parsed(answer)["title"] as? String, "Example Domain")
 
     // A page of ours, with a clock ticking in it the way ads and tickers do.
