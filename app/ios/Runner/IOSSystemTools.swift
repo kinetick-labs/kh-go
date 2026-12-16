@@ -223,9 +223,9 @@ final class IOSSystemTools: NSObject, PHPickerViewControllerDelegate, CLLocation
     let query = args["query"] as? String
     let limit = args["limit"] as? Int ?? 20
     let completed = args["include_completed"] as? Bool ?? false
-    let scope = query.map { "Whose title contains "\($0)" " } ?? "All"
+    let scope = query.map { "Whose title contains \($0)" } ?? "All"
     try await asked(
-      request, "Allow AI to read reminders?", "\(scope)\(completed ? "提醒（含已完成）" : "未完成提醒")，最多 \(limit) 条，只有标题和日期。", authorize, current)
+      request, "Allow AI to read reminders?", "\(scope)\(completed ? " (including completed)" : " (incomplete)"), at most \(limit), titles and dates only.", authorize, current)
     try await reminderAccess()
     try stillWanted(current)
     let predicate = eventStore.predicateForReminders(in: nil)
@@ -285,7 +285,7 @@ final class IOSSystemTools: NSObject, PHPickerViewControllerDelegate, CLLocation
     guard let shown = eventStore.calendarItem(withIdentifier: id) as? EKReminder else { throw Failure("That reminder is gone.") }
     guard Self.version(shown) == version else { throw Failure("This reminder has already been changed. List them again first.") }
     try await asked(
-      request, "Allow AI to edit this reminder?", "Put "\(shown.title ?? "")" marked as\(completed ? "已完成" : "未完成")。", authorize, current)
+      request, "Allow AI to edit this reminder?", "Put \(shown.title ?? "") marked as\(completed ? "completed" : "not completed").", authorize, current)
     // It can have changed while the user read the sheet.
     guard let reminder = eventStore.calendarItem(withIdentifier: id) as? EKReminder, Self.version(reminder) == version else {
       throw Failure("This reminder was just changed, so it was left alone. List them again first.")

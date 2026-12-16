@@ -161,7 +161,7 @@ final class IOSPhoneRunner {
       && request.expiresAt > Date().timeIntervalSince1970 * 1000 }
     guard live() else { return .failure(IOSPhoneSelfRunnerError.cancelled.message) }
     guard !link.isPreparing else {
-      return .failure(Connection settings are processing another preparation; wait for it to finish and retry; it's not that the enhancement switch is off.)
+      return .failure("Connection settings are processing another preparation; wait for it to finish and retry; it's not that the enhancement switch is off.")
     }
     guard link.enabled || link.xctestEnabled else {
       return .failure("Phone connection and XCTest enhancements are both disabled. Ask the user to enable them in settings; a saved pairing does not mean control is authorized.")
@@ -467,7 +467,7 @@ final class IOSPhoneRunner {
     while !Task.isCancelled, request.expiresAt > Date().timeIntervalSince1970 * 1000 {
       if UIApplication.shared.applicationState == .active, UIApplication.shared.isProtectedDataAvailable {
         let finished = await actions.confirm(
-          request, title: "AI asks you to take over", detail: \(reason)\n\nYou can switch to another app and do it first; come back and tap 'Continue' when done.,
+          request, title: "AI asks you to take over", detail: "\(reason)\n\nYou can switch to another app and do it first; come back and tap 'Continue' when done.",
           allow: "Continue", deny: "Stop", waitsForever: true)
         if finished { return .success("The user says it's done. First use screen to look at the current screen.") }
         // Leaving the app dismisses the sheet, which isn't an answer. Asked again on the way back.

@@ -417,7 +417,7 @@ final class PhoneTools {
     guard let wanted = params["app"] as? String, !wanted.isEmpty else { throw ToolError("For an app: package name or app name.") }
     guard let identifier = PhoneRunnerAppCatalog.bundleID(for: wanted)
       ?? PhoneRunnerAppCatalog.bundleID(for: wanted, apps: allApps()) else {
-      throw ToolError(App name not found; use apps to look up the exact package name; this step didn't open the app.)
+      throw ToolError("App name not found; use apps to look up the exact package name; this step didn't open the app.")
     }
     let app = XCUIApplication(bundleIdentifier: identifier)
     app.activate()
@@ -774,7 +774,7 @@ final class PhoneTools {
     // reports an empty field. A field that reports no value is only taken as empty where it was
     // seen empty, and then what it holds afterwards has to be exactly the new text.
     guard cleared.value.isEmpty else {
-      throw ToolError(Couldn't confirm the original content was cleared, so no new text was written; check the screen and use handoff.)
+      throw ToolError("Couldn't confirm the original content was cleared, so no new text was written; check the screen and use handoff.")
     }
     _ = try inputApplication()
     cleared.app.typeText(text)

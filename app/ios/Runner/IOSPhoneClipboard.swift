@@ -253,7 +253,7 @@ final class IOSPhoneClipboard {
     guard foreground(), current() else { return false }
     let prompt = saved.pasteAttempted
       ? "First verify that the target app has completed or canceled the paste. No more pastes will be sent before the original clipboard is restored; the original content is kept only in this app's memory and is not sent to the model."
-      : Paste wasn't dispatched last time; only after restoring the temporarily saved original clipboard will a new phone action be asked about separately.
+      : "Paste wasn't dispatched last time; only after restoring the temporarily saved original clipboard will a new phone action be asked about separately."
     let allowed = await actions.confirm(request, title: "Restore the original clipboard?", detail: prompt,
       allow: "Verified, restored", deny: "Don't restore yet")
     guard allowed, current(), foreground(), lease === saved else { return false }

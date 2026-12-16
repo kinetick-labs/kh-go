@@ -124,7 +124,7 @@ final class IOSPhoneCoreActions {
           application = PhoneRunnerAppCatalog.bundleID(for: wanted, apps: apps)
         }
         guard let application else {
-          throw IOSPhoneOperationError(message: App name not found; use apps to look up the exact package name; this step didn't open the app.)
+          throw IOSPhoneOperationError(message: "App name not found; use apps to look up the exact package name; this step didn't open the app.")
         }
         if IOSPhoneLink.shared.appRoutes[application] == "xctest" {
           throw IOSPhoneOperationError(message: "This app is configured for XCTest enhancement. The name resolved to \(application); please start again with that bundle name and confirm; the app was not launched this time.")
