@@ -36,6 +36,7 @@ jobs:
     env:
       FLUTTER_OHOS_TAG: 3.47.9-ohos-1.0.0
       FLUTTER_OHOS_COMMIT: e5f752df3e25ec897da3c98a74bcced7c21b0bd3
+      DSH_OHOS_BUILD: '1'
     steps:
       - name: Validate the requested source commit
         if: inputs.source_sha != ''

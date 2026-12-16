@@ -148,6 +148,7 @@ else
   printf 'build-hap: %s has no pinned fixes, paste and haptics stay upstream\n' "$MODE" >&2
 fi
 export DSH_NODE_HEADERS
+export DSH_OHOS_BUILD=1
 cp ohos/pubspec_overrides.ohos.yaml pubspec_overrides.yaml
 "$FLUTTER" pub get
 python3 "$APP/../tooling/ohos/vendor_platform_switches.py"
