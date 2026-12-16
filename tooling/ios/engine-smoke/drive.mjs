@@ -247,7 +247,7 @@ async function round(ready, { mode = 'normal', restore, resume = false } = {}) {
       if (end.value.event.data.reason?.kind !== 'completed') fail('restored session could not continue');
       const results = events.slice(before).filter((event) => event.type === 'tool/result');
       if (results.length !== 1 || results[0].data.message?.isError !== false ||
-        !results[0].data.message.content.some((part) => part.text?.includes('Modified content'))) {
+        !results[0].data.message.content.some((part) => part.text?.includes('修改后内容'))) {
         fail('restored session did not read its prior file');
       }
     }
@@ -294,13 +294,13 @@ async function round(ready, { mode = 'normal', restore, resume = false } = {}) {
   const failed = results.findIndex((event) => event.data.message?.isError !== false);
   if (failed >= 0) fail(`tool ${failed} failed: ${JSON.stringify(results[failed].data.message?.content)?.slice(0, 400)}`);
   if (!results[4].data.message.content.some((part) => part.text?.includes('shell-ok'))) fail('bash result missing marker');
-  if (await readFile(model.file, 'utf8') !== 'Modified content\n') fail('file side effect did not match the script');
+  if (await readFile(model.file, 'utf8') !== '修改后内容\n') fail('file side effect did not match the script');
   if (report.approvals <= approvalsBefore) fail('round did not exercise a fresh approval');
   const observation = JSON.parse(await readFile(join(workspace, 'worker-observation.json'), 'utf8'));
   if (observation.isMainThread !== false || observation.bytes !== 2 * 1024 * 1024) fail('Node Worker/output observation mismatch');
-  if (!results[4].data.message.content.some((part) => part.text?.includes('large-output-tail-Chinese'))) fail('large output lost its tail');
-  if (!(await readFile(join(workspace, 'git-status.txt'), 'utf8')).includes('Chinese file.txt')) fail('git did not stage the Chinese file');
-  if (await readFile(join(workspace, 'rg-result.txt'), 'utf8') !== 'needle-Chinese\n') fail('rg did not read the Chinese file');
+  if (!results[4].data.message.content.some((part) => part.text?.includes('large-output-tail-中文'))) fail('large output lost its tail');
+  if (!(await readFile(join(workspace, 'git-status.txt'), 'utf8')).includes('中文 文件.txt')) fail('git did not stage the Chinese file');
+  if (await readFile(join(workspace, 'rg-result.txt'), 'utf8') !== 'needle-中文\n') fail('rg did not read the Chinese file');
   report.scenarios.push({ name: 'worker-git-rg-large-output-unicode', sessionId, observation });
   close();
   return sessionId;
