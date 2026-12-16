@@ -458,7 +458,7 @@ test('TTS limit is 64 KiB of request bytes, with an inclusive boundary', async t
   assert.equal(Buffer.byteLength(atLimit), 65536);
   assert.equal((await f.request('/tts', post(atLimit))).status, 200);
   errorIs(await f.request('/tts', post(atLimit + ' ')), 413, 'speech/too-large');
-  const unicode = JSON.stringify({ text: 'whale'.repeat(23000) });
+  const unicode = JSON.stringify({ text: '鲸'.repeat(23000) });
   assert.ok(unicode.length < 65536 && Buffer.byteLength(unicode) > 65536);
   errorIs(await f.request('/tts', post(unicode)), 413, 'speech/too-large');
   assert.equal(f.state.seen.length, 1);

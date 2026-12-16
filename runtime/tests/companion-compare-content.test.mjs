@@ -88,7 +88,7 @@ test('compare preserves CRLF, bare CR, indentation, trailing spaces and final ne
   for (const [a, b] of [
     ['首行\r\n\r\n尾行\r\n', '首行\n\n尾行\n'],
     ['前\r\r后', '前\r\r末'],
-    ['"body"', '正文\n'], ['正文\n', '"body"'],
+    ['正文', '正文\n'], ['正文\n', '正文'],
     ['  正文\n', '\t正文\n'], ['正文 \n', '正文\n'],
     ['\n正文\n\n', '\n正文\n\t\n'],
   ]) assert.ok(covered(a, b).totalChanges > 0);
@@ -98,21 +98,21 @@ test('compare preserves CRLF, bare CR, indentation, trailing spaces and final ne
 });
 
 test('compare retains Unicode literally and excerpts never split a surrogate pair', () => {
-  const a = '😀'.repeat(90) + '"Friday"' + '🌲'.repeat(120) + '？\r\n';
-  const b = '😀'.repeat(90) + '"Saturday"' + '🌲'.repeat(120) + '。\r\n';
+  const a = '😀'.repeat(90) + '周五' + '🌲'.repeat(120) + '？\r\n';
+  const b = '😀'.repeat(90) + '周六' + '🌲'.repeat(120) + '。\r\n';
   const report = covered(a, b);
   assert.equal(report.totalChanges, 1);
   assert.equal(report.changes[0].a.to, a.length);
-  assert.ok(report.changes[0].a.excerpts.some(excerpt => excerpt.text.includes('"Friday"')));
-  assert.ok(report.changes[0].b.excerpts.some(excerpt => excerpt.text.includes('"Saturday"')));
-  assert.ok(report.changes[0].a.excerpts.some(excerpt => excerpt.text.includes('"?"')));
-  assert.ok(report.changes[0].b.excerpts.some(excerpt => excerpt.text.includes('"."')));
+  assert.ok(report.changes[0].a.excerpts.some(excerpt => excerpt.text.includes('周五')));
+  assert.ok(report.changes[0].b.excerpts.some(excerpt => excerpt.text.includes('周六')));
+  assert.ok(report.changes[0].a.excerpts.some(excerpt => excerpt.text.includes('？')));
+  assert.ok(report.changes[0].b.excerpts.some(excerpt => excerpt.text.includes('。')));
   assert.ok(covered('e\u0301', '\u00e9').totalChanges > 0);
-  assert.ok(covered('\ufeff正文', '"body"').totalChanges > 0);
+  assert.ok(covered('\ufeff正文', '正文').totalChanges > 0);
 });
 
 test('compare empty and identical inputs produce zero changes and no artificial paragraph', () => {
-  for (const text of ['', '"body"', '\n', ' \t\r\n', '首\n\n末\n', '\ufeff😀\r\n']) {
+  for (const text of ['', '正文', '\n', ' \t\r\n', '首\n\n末\n', '\ufeff😀\r\n']) {
     assert.equal(covered(text, text).totalChanges, 0);
   }
   const empty = covered('', '');
@@ -131,25 +131,25 @@ test('compare insertion and deletion sides use real empty boundary locations', (
   const deleted = covered('开始\n新句\n固定\n', '开始\n固定\n');
   assert.equal(deleted.changes[0].kind, 'delete');
   assert.deepEqual(deleted.changes[0].b.boundary, {beforeParagraph: 1, afterParagraph: 1});
-  const whole = covered('', '"new draft"');
+  const whole = covered('', '新稿');
   assert.equal(whole.changes[0].kind, 'insert');
   assert.deepEqual(whole.changes[0].a.boundary, {beforeParagraph: null, afterParagraph: null});
-  assert.equal(covered('"old draft"', '').changes[0].kind, 'delete');
+  assert.equal(covered('旧稿', '').changes[0].kind, 'delete');
   const eof = covered('首段\n', '首段\n\n尾段\n');
   assert.deepEqual(eof.changes[0].a.boundary, {beforeParagraph: 1, afterParagraph: null});
   assert.deepEqual(eof.changes[0].b.paragraphs, {from: 2, to: 2});
 });
 
 test('compare long lines quotes the first and last actual changes without joining them', () => {
-  const a = '"before"'.repeat(400) + '"A"' + '"middle"'.repeat(2000) + '"B"' + '"after"'.repeat(400);
-  const b = '"before"'.repeat(400) + '"C"' + '"middle"'.repeat(2000) + '"D"' + '"after"'.repeat(400);
+  const a = '前'.repeat(400) + '甲' + '中'.repeat(2000) + '乙' + '后'.repeat(400);
+  const b = '前'.repeat(400) + '丙' + '中'.repeat(2000) + '丁' + '后'.repeat(400);
   const report = covered(a, b);
   assert.equal(report.totalChanges, 1);
   for (const key of ['a', 'b']) assert.equal(report.changes[0][key].excerpts.length, 2);
-  assert.ok(report.changes[0].a.excerpts[0].text.includes('"A"'));
-  assert.ok(report.changes[0].a.excerpts[1].text.includes('"B"'));
-  assert.ok(report.changes[0].b.excerpts[0].text.includes('"C"'));
-  assert.ok(report.changes[0].b.excerpts[1].text.includes('"D"'));
+  assert.ok(report.changes[0].a.excerpts[0].text.includes('甲'));
+  assert.ok(report.changes[0].a.excerpts[1].text.includes('乙'));
+  assert.ok(report.changes[0].b.excerpts[0].text.includes('丙'));
+  assert.ok(report.changes[0].b.excerpts[1].text.includes('丁'));
   assert.ok(report.changes[0].a.excerpts[0].to < report.changes[0].a.excerpts[1].from);
   assert.equal(report.changes[0].a.from, 0);
   assert.equal(report.changes[0].a.to, a.length);
@@ -209,7 +209,7 @@ test('compare stable IDs bind both complete input digests and the actual side ra
 });
 
 test('compare deterministic generated Unicode and newline cases preserve both full-text coverage and reconstruction', () => {
-  const alphabet = ['a', 'b', '"middle"', '😀', '\r', '\n', ' ', '\t', '\u0301'];
+  const alphabet = ['a', 'b', '中', '😀', '\r', '\n', ' ', '\t', '\u0301'];
   let seed = 0x5a17c2e3;
   const next = limit => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed % limit; };
   const text = () => Array.from({length: next(160)}, () => alphabet[next(alphabet.length)]).join('');
