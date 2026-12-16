@@ -44,7 +44,7 @@ for (const entry of cases.formatRejects) {
 }
 // cases.titles belongs to the App title display path, not this plugin parser.
 test('unpaired surrogate is rejected before UTF-8 replacement', () => {
-  assert.throws(() => parseGenerationMessage('[Generate image]\n' + String.fromCharCode(0xd800)),
+  assert.throws(() => parseGenerationMessage('〔生成图像〕\n' + String.fromCharCode(0xd800)),
     { code: 'invalid_message' });
 });
 test('formatter preserves all 384 optional-field and quality combinations', () => {
@@ -53,9 +53,9 @@ test('formatter preserves all 384 optional-field and quality combinations', () =
     for (const aspect of [undefined, '1:1', '3:4', '16:9']) {
       for (const count of [undefined, 1, 2, 4]) {
         for (const quality of [undefined, ...(kind === 'image' ? ['low', 'high', '2k'] : ['480p', '720p', '1080p'])]) {
-        for (const model of [undefined, { label: 'Model' }, { label: 'Model', serviceId: 'office', id: 'a/b:1' }]) {
+        for (const model of [undefined, { label: '模型' }, { label: 'Model', serviceId: 'office', id: 'a/b:1' }]) {
           const value = {
-            kind, prompt: 'Description\nNext line',
+            kind, prompt: '描述\n下一行',
             ...(aspect ? { aspect } : {}),
             ...(count ? kind === 'image' ? { n: count } : { seconds: count } : {}),
             ...(quality ? { quality } : {}),
@@ -82,7 +82,7 @@ test('formatter does not silently ignore a field belonging to another kind', () 
   }), { code: 'invalid_model' });
 });
 test('header syntax is not a provider-capability claim', () => {
-  const parsed = parseGenerationMessage('〔Generate image · 3:4 · quality=unsupported · Unknown〕\ncat');
+  const parsed = parseGenerationMessage('〔生成图像 · 3:4 · 质量=unsupported · Unknown〕\n猫');
   assert.equal(parsed.quality, 'unsupported');
   assert.deepEqual(parsed.model, { label: 'Unknown' });
   // Catalog resolution and the tool's server-side parameter validation must reject it.
@@ -92,20 +92,20 @@ test('header syntax is not a provider-capability claim', () => {
 // §4.6.1 requires the label itself to classify as a model. The shared 119
 // examples do not yet exercise these marked-label cases; do not edit that
 // App-owned fixture locally to make it appear that it covered them.
-for (const label of ['1.5p', '-3:4', '1.5 sheets', '+1s', '+1P', '-2K', '-0.5:2', '1:1.5']) {
+for (const label of ['1.5p', '-3:4', '1.5 张', '+1秒', '+1P', '-2K', '-0.5:2', '1:1.5']) {
   test('reserved-shape label cannot be hidden by an identity marker: ' + label, () => {
     for (const kind of ['image', 'video']) {
-      const word = kind === 'image' ? 'Generate image' : 'Generate video';
-      assert.throws(() => parseGenerationMessage('〔' + word + ' · ' + label + '〈office/model〉〕\ncat'),
+      const word = kind === 'image' ? '生成图像' : '生成视频';
+      assert.throws(() => parseGenerationMessage('〔' + word + ' · ' + label + '〈office/model〉〕\n猫'),
         { code: 'invalid_model' });
-      assert.throws(() => formatGenerationMessage({ kind, prompt: 'cat',
+      assert.throws(() => formatGenerationMessage({ kind, prompt: '猫',
         model: { label, serviceId: 'office', id: 'model' } }), { code: 'invalid_model' });
     }
   });
 }
 test('ordinary model labels containing parameter-like fragments still round trip', () => {
   for (const label of ['Image 1.5p', 'aspect -3:4', 'model.p', 'v1.5p']) {
-    const value = { kind: 'image', prompt: 'cat', model: { label, serviceId: 'office', id: 'model' } };
+    const value = { kind: 'image', prompt: '猫', model: { label, serviceId: 'office', id: 'model' } };
     assert.deepEqual(parseGenerationMessage(formatGenerationMessage(value)), value);
   }
 });

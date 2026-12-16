@@ -18,12 +18,12 @@ export const inject = [
 
 export const SYSTEM_PROMPT = [
   GENERATION_HEADER_INSTRUCTIONS,
-  '"Use generate_image, edit_image, or generate_video only when the current user explicitly requests it; reference images must be workspace files specified by the user."',
-  '"The video tool returns a real background job; after the completion notice, use get_media_result to get the files and cards. Do not resubmit the generation."',
-  '"Use the existing job_kill to stop background work. Only call it canceled when the provider confirms cancellation; otherwise the server may continue and charge."',
-  '"Charge approval is performed by the host. For unknown prices, do not report zero or fabricate an estimate; a budget reservation is not the provider’s charging cap."',
-  '"When a tool fails, briefly state the failure and do not claim it was generated; do not fabricate image paths."',
-  '"Keys, credential references, and service addresses are configured by the host; the model must not be asked to read or output keys."',
+  '仅在当前用户明确要求时使用 generate_image、edit_image 或 generate_video；参考图必须是用户指定的工作区文件。',
+  '视频工具返回真实后台 job；完成通知后使用 get_media_result 获取文件与卡片，不要重复提交生成。',
+  '使用已有 job_kill 停止后台工作。只有供应商确认取消才可称已取消；其他情况服务端可能继续并收费。',
+  '费用审批由主机执行。未知价格不得报零或编造估价；预算预留不是供应商扣费上限。',
+  '工具失败时简短说明失败，不声称已生成；不得编造图片路径。',
+  '密钥、凭据引用和服务地址由主机配置，不能要求模型读取或输出密钥。',
 ].join('\n');
 
 function promptFor(services) {
@@ -257,12 +257,12 @@ export function installMedia(ctx, config, { generate, admit = admitGeneration, e
       const supported = [...new Set(values)];
       if (supported.length) optional[field] = { type: field === 'seconds' ? 'integer' : 'string', enum: supported };
     }
-    if (toolName !== 'generate_image' && models.some(m => m.maxRefs)) optional.refs = { type: 'array', items: { type: 'string' }, ...(toolName === 'edit_image' ? { required: true } : {}), description: '"Absolute path to the workspace reference image specified by the user, at most one. For image-to-video, do not specify aspect."' };
+    if (toolName !== 'generate_image' && models.some(m => m.maxRefs)) optional.refs = { type: 'array', items: { type: 'string' }, ...(toolName === 'edit_image' ? { required: true } : {}), description: '用户指定的工作区参考图绝对路径，最多一张。图生视频不要指定 aspect。' };
     const tool = defineTool({
       name: toolName,
-      description: (toolName === 'generate_video' ? '"Generate a video in the background as requested by the user; after a job is returned, wait for the completion notice and call get_media_result to get the final result."' : toolName === 'edit_image' ? '"Edit the workspace reference image as requested by the user and save it."' : '"Generate an image as requested by the user and save it to the workspace."')
-        + '"Available services:"' + services.map(s => s.id + ' (' + s.modelIds.join(', ') + ')').join('; '),
-      parameters: { prompt: { type: 'string', required: true, description: '"Full description, up to 4096 bytes in UTF-8."' },
+      description: (toolName === 'generate_video' ? '按用户要求在后台生成视频；返回 job 后等待完成通知，调用 get_media_result 获取最终结果。' : toolName === 'edit_image' ? '按用户要求编辑工作区参考图片并保存。' : '按用户要求生成图片并保存到工作区。')
+        + '可用服务：' + services.map(s => s.id + ' (' + s.modelIds.join(', ') + ')').join('; '),
+      parameters: { prompt: { type: 'string', required: true, description: '完整描述，UTF-8 最多 4096 字节。' },
         n: { type: 'integer', enum: Array.from({ length: Math.min(snapshot.limits.maxImages, Math.max(...models.map(m => m.maxN))) }, (_, i) => i + 1) },
         serviceId: { type: 'string', enum: services.map(s => s.id) }, modelId: { type: 'string', enum: ids }, ...optional },
       timeoutMs: 180000, isConcurrencySafe: () => false, output,
@@ -345,7 +345,7 @@ export function installMedia(ctx, config, { generate, admit = admitGeneration, e
     return results.get(jobId).value;
   }
   function resultCapability() {
-    const tool = defineTool({ name: 'get_media_result', description: '"Read the final files and cards of this session’s media background tasks; it will not regenerate or charge again."',
+    const tool = defineTool({ name: 'get_media_result', description: '读取本会话媒体后台任务的最终文件与卡片；不会重新生成或再次收费。',
       host: 'independent',
       parameters: { job_id: { type: 'string', required: true } }, output,
       isConcurrencySafe: () => true,
@@ -363,7 +363,7 @@ export function installMedia(ctx, config, { generate, admit = admitGeneration, e
   }
 
   function recoveryCapability(snapshot, services, lease) {
-    const tool = defineTool({ name: 'resume_media', description: '"After a host restart, continue checking a submitted video task from the original session. The original recovery identifier rid must be provided; never create a provider task again."',
+    const tool = defineTool({ name: 'resume_media', description: 'Host 重启后续查原会话中已提交的视频任务。必须提供原恢复标识 rid；绝不再次创建供应商任务。',
       parameters: { rid: { type: 'string', required: true } }, output, isConcurrencySafe: () => false,
       execute(args, exec) {
         return track((async () => {

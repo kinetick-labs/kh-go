@@ -30,7 +30,7 @@ test('ordinary settings reject a misplaced secret without echoing its value', ()
   assert.throws(() => Config({
     credentials: { slot1: { apiKey: misplaced } },
   }), error => {
-    assert.equal(error.message, 'Keys can only be written through the credential service.');
+    assert.equal(error.message, '密钥只能通过凭据服务写入。');
     assert.equal(error.message.includes(misplaced), false);
     return true;
   });
@@ -181,12 +181,12 @@ test('catalog rejects values or identities the header cannot faithfully express'
     ratios: ['1:1'], qualities: ['high'] };
   const invalidImages = [
     { ratios: ['0:1'] }, { ratios: ['01:1'] }, { ratios: ['100:1'] },
-    { ratios: ['1:1 · 2 images'] }, { ratios: [1] }, { ratios: null },
-    { qualities: ['high quality'] }, { qualities: ['Quality=high'] },
+    { ratios: ['1:1 · 2 张'] }, { ratios: [1] }, { ratios: null },
+    { qualities: ['high quality'] }, { qualities: ['质量=high'] },
     { qualities: ['a'.repeat(33)] }, { qualities: [null] },
-    { label: '' }, { label: 'Model '.repeat(54) }, { label: ' Image model' },
-    { label: '1.5p' }, { label: '-3:4' }, { label: '2 photos' },
-    { label: 'Quality=high' }, { label: 'Model〈office/id〉' },
+    { label: '' }, { label: '模型 '.repeat(54) }, { label: ' Image model' },
+    { label: '1.5p' }, { label: '-3:4' }, { label: '2张' },
+    { label: '质量=high' }, { label: 'Model〈office/id〉' },
     { label: 'bad' + String.fromCharCode(0x85) },
     { label: String.fromCharCode(0xd800) },
     { id: 'bad id' }, { id: 'a'.repeat(161) }, { id: '/leading' },
@@ -194,7 +194,7 @@ test('catalog rejects values or identities the header cannot faithfully express'
   ];
   for (const patch of invalidImages) {
     assert.throws(() => validateCatalogHeaderModel({ ...image, ...patch }),
-      { message: 'Image service configuration is invalid; check the service, model, and credential references.' });
+      { message: '图像服务配置无效，请检查服务、模型和凭据引用。' });
   }
   const video = { kind: 'video', label: 'Video model', id: 'video/model', ratios: [] };
   for (const value of ['4k', '720P', '99p', '0100p', '10000p', '720p · Inject', null]) {
@@ -204,21 +204,21 @@ test('catalog rejects values or identities the header cannot faithfully express'
 
 test('catalog publishes exactly the eight provider presets the settings page offers', () => {
   const expected = [
-    ['ark-image', 'Volcengine Ark · Image', 'Volcengine Ark · Image', 'ark', 'ark-image',
+    ['ark-image', '火山方舟 · 图片', 'Volcengine Ark · Image', 'ark', 'ark-image',
       'https://ark.cn-beijing.volces.com', '', ['doubao-seedream-5-0-pro-260628'], 'image', 'ark'],
-    ['ark-video', 'Volcengine Ark · Video', 'Volcengine Ark · Video', 'ark', 'ark-video',
+    ['ark-video', '火山方舟 · 视频', 'Volcengine Ark · Video', 'ark', 'ark-video',
       'https://ark.cn-beijing.volces.com', '', ['doubao-seedance-2-5-260628'], 'video', 'ark'],
-    ['aliyun-image', 'Alibaba Cloud Bailian · Image', 'Alibaba Model Studio · Image', 'aliyun', 'ali-wan-image',
+    ['aliyun-image', '阿里云百炼 · 图片', 'Alibaba Model Studio · Image', 'aliyun', 'ali-wan-image',
       'https://dashscope.aliyuncs.com', '', ['wan2.7-image'], 'image', 'aliyun'],
-    ['aliyun-video', 'Alibaba Cloud Bailian · Video', 'Alibaba Model Studio · Video', 'aliyun', 'ali-video',
+    ['aliyun-video', '阿里云百炼 · 视频', 'Alibaba Model Studio · Video', 'aliyun', 'ali-video',
       'https://dashscope.aliyuncs.com', '', ['wan2.7-t2v-2026-06-12', 'wan2.7-i2v-2026-04-25'], 'video', 'aliyun'],
-    ['siliconflow-image', 'SiliconFlow · Image', 'SiliconFlow · Image', 'siliconflow', 'silicon-image',
+    ['siliconflow-image', '硅基流动 · 图片', 'SiliconFlow · Image', 'siliconflow', 'silicon-image',
       'https://api.siliconflow.cn', '', ['Qwen/Qwen-Image', 'Qwen/Qwen-Image-Edit-2509'], 'image', 'siliconflow'],
-    ['siliconflow-video', 'SiliconFlow · Video', 'SiliconFlow · Video', 'siliconflow', 'silicon-video',
+    ['siliconflow-video', '硅基流动 · 视频', 'SiliconFlow · Video', 'siliconflow', 'silicon-video',
       'https://api.siliconflow.cn', '', ['Wan-AI/Wan2.2-T2V-A14B', 'Wan-AI/Wan2.2-I2V-A14B'], 'video', 'siliconflow'],
-    ['openai-image', 'OpenAI · Image', 'OpenAI · Image', 'openai', 'openai-gpt-image',
+    ['openai-image', 'OpenAI · 图片', 'OpenAI · Image', 'openai', 'openai-gpt-image',
       'https://api.openai.com/v1', '', ['gpt-image-2', 'gpt-image-2.5-sunburst', 'gpt-image-2.5-flare'], 'image', 'openai'],
-    ['gemini-image', 'Gemini · Image', 'Gemini · Image', 'gemini', 'openai-compatible',
+    ['gemini-image', 'Gemini · 图片', 'Gemini · Image', 'gemini', 'openai-compatible',
       'https://generativelanguage.googleapis.com/v1beta/openai', 'b64_json', ['gemini-2.5-flash-image'], 'image', 'gemini'],
   ];
   assert.deepEqual(CATALOG.presets.map(preset => [
@@ -241,7 +241,7 @@ test('catalog publishes exactly the eight provider presets the settings page off
 
 test('preset validation rejects templates the App could not safely instantiate', () => {
   const preset = overrides => ({ ...structuredClone(CATALOG.presets[0]), ...overrides });
-  const invalidMessage = { message: 'Image service configuration is invalid; check the service, model, and credential references.' };
+  const invalidMessage = { message: '图像服务配置无效，请检查服务、模型和凭据引用。' };
   assert.deepEqual(validatePresets([]), []);
   assert.equal(validatePresets(structuredClone(CATALOG.presets)).length, 8);
   for (const build of [

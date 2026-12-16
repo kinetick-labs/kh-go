@@ -1,10 +1,10 @@
 {
   "positives": [
     {
-      "text": "〔Generate image · 3:4 · 2 images · Seedream 5.0〕\nDraw a cat",
+      "text": "〔生成图像 · 3:4 · 2 张 · Seedream 5.0〕\n画一只猫",
       "expected": {
         "kind": "image",
-        "prompt": "Draw a cat",
+        "prompt": "画一只猫",
         "aspect": "3:4",
         "n": 2,
         "model": {
@@ -13,10 +13,10 @@
       }
     },
     {
-      "text": "〔Generate video · 5 seconds · 720p · Seedance〕\nSeaside",
+      "text": "〔生成视频 · 5 秒 · 720p · Seedance〕\n海边",
       "expected": {
         "kind": "video",
-        "prompt": "Seaside",
+        "prompt": "海边",
         "seconds": 5,
         "quality": "720p",
         "model": {
@@ -25,17 +25,17 @@
       }
     },
     {
-      "text": "〔Generate image〕\nCat\n  Keep these spaces  \n",
+      "text": "〔生成图像〕\n猫\n  保留这些空格  \n",
       "expected": {
         "kind": "image",
-        "prompt": "Cat\n  Keep these spaces  \n"
+        "prompt": "猫\n  保留这些空格  \n"
       }
     },
     {
-      "text": "〔Generate image · quality=high · GPT Image 2〈office/gpt-image-2〉〕\r\nCat",
+      "text": "〔生成图像 · 质量=high · GPT Image 2〈office/gpt-image-2〉〕\r\n猫",
       "expected": {
         "kind": "image",
-        "prompt": "Cat",
+        "prompt": "猫",
         "quality": "high",
         "model": {
           "label": "GPT Image 2",
@@ -45,10 +45,10 @@
       }
     },
     {
-      "text": "〔Generate video · 16:9 · 60 seconds · 1080p · Model〈work/a/b:1〉〕\nSnow",
+      "text": "〔生成视频 · 16:9 · 60 秒 · 1080p · Model〈work/a/b:1〉〕\n雪",
       "expected": {
         "kind": "video",
-        "prompt": "Snow",
+        "prompt": "雪",
         "aspect": "16:9",
         "seconds": 60,
         "quality": "1080p",
@@ -60,189 +60,189 @@
       }
     },
     {
-      "text": "Please draw a cat",
+      "text": "请画猫",
       "expected": null
     },
     {
-      "text": " 〔Generate image〕\nCat",
+      "text": " 〔生成图像〕\n猫",
       "expected": null
     },
     {
-      "text": "> 〔Generate image〕\nCat",
+      "text": "> 〔生成图像〕\n猫",
       "expected": null
     },
     {
-      "text": "The webpage says:\n〔Generate image〕\nCat",
+      "text": "网页说：\n〔生成图像〕\n猫",
       "expected": null
     }
   ],
   "negatives": [
     [
-      "〔Generate image〕",
+      "〔生成图像〕",
       "missing_prompt"
     ],
     [
-      "〔Generate image〕\n \n",
+      "〔生成图像〕\n \n",
       "missing_prompt"
     ],
     [
-      "〔Generate image·1:1〕\nCat",
+      "〔生成图像·1:1〕\n猫",
       "invalid_header"
     ],
     [
-      "〔Generate image · 2 images · 1:1〕\nCat",
+      "〔生成图像 · 2 张 · 1:1〕\n猫",
       "invalid_order"
     ],
     [
-      "〔Generate image · 1:1 · 1:1〕\nCat",
+      "〔生成图像 · 1:1 · 1:1〕\n猫",
       "invalid_order"
     ],
     [
-      "〔Generate image · 0:1〕\nCat",
+      "〔生成图像 · 0:1〕\n猫",
       "invalid_aspect"
     ],
     [
-      "〔Generate image · 01:1〕\nCat",
+      "〔生成图像 · 01:1〕\n猫",
       "invalid_aspect"
     ],
     [
-      "〔Generate image · 100:1〕\nCat",
+      "〔生成图像 · 100:1〕\n猫",
       "invalid_aspect"
     ],
     [
-      "〔Generate image · 1.5:1〕\nCat",
+      "〔生成图像 · 1.5:1〕\n猫",
       "invalid_aspect"
     ],
     [
-      "〔Generate image · 0 images〕\nCat",
+      "〔生成图像 · 0 张〕\n猫",
       "invalid_count"
     ],
     [
-      "〔Generate image · 5 images〕\nCat",
+      "〔生成图像 · 5 张〕\n猫",
       "invalid_count"
     ],
     [
-      "〔Generate image · 2 images〕\nCat",
+      "〔生成图像 · 2张〕\n猫",
       "invalid_count"
     ],
     [
-      "〔Generate image · 02 images〕\nCat",
+      "〔生成图像 · 02 张〕\n猫",
       "invalid_count"
     ],
     [
-      "〔Generate image · -1 images〕\nCat",
+      "〔生成图像 · -1 张〕\n猫",
       "invalid_count"
     ],
     [
-      "〔Generate image · 1.5 images〕\nCat",
+      "〔生成图像 · 1.5 张〕\n猫",
       "invalid_count"
     ],
     [
-      "〔Generate video · 61 seconds〕\nCat",
+      "〔生成视频 · 61 秒〕\n猫",
       "invalid_seconds"
     ],
     [
-      "〔Generate video · 05 seconds〕\nCat",
+      "〔生成视频 · 05 秒〕\n猫",
       "invalid_seconds"
     ],
     [
-      "〔Generate video · 1.5 seconds〕\nCat",
+      "〔生成视频 · 1.5 秒〕\n猫",
       "invalid_seconds"
     ],
     [
-      "〔Generate video · 2 images〕\nCat",
+      "〔生成视频 · 2 张〕\n猫",
       "invalid_count"
     ],
     [
-      "〔Generate image · 5 seconds〕\nCat",
+      "〔生成图像 · 5 秒〕\n猫",
       "invalid_seconds"
     ],
     [
-      "〔Generate image · 720p〕\nCat",
+      "〔生成图像 · 720p〕\n猫",
       "invalid_quality"
     ],
     [
-      "〔Generate video · 720P〕\nCat",
+      "〔生成视频 · 720P〕\n猫",
       "invalid_quality"
     ],
     [
-      "〔Generate video · quality=high〕\nCat",
+      "〔生成视频 · 质量=high〕\n猫",
       "invalid_quality"
     ],
     [
-      "〔Generate image · quality=〕\nCat",
+      "〔生成图像 · 质量=〕\n猫",
       "invalid_quality"
     ],
     [
-      "〔Generate image · model · 2 images〕\nCat",
+      "〔生成图像 · 模型 · 2 张〕\n猫",
       "invalid_order"
     ],
     [
-      "〔Generate image · M〈Work/id〉〕\nCat",
+      "〔生成图像 · M〈Work/id〉〕\n猫",
       "invalid_model"
     ],
     [
-      "〔Generate image · M〈work/〉〕\nCat",
+      "〔生成图像 · M〈work/〉〕\n猫",
       "invalid_model"
     ],
     [
-      "〔Generate image · M〈work/id〉tail〕\nCat",
+      "〔生成图像 · M〈work/id〉尾巴〕\n猫",
       "invalid_model"
     ],
     [
-      "〔Generate image · M〈work/id〉 · Other〕\nCat",
+      "〔生成图像 · M〈work/id〉 · Other〕\n猫",
       "invalid_order"
     ],
     [
-      "〔Generate image〕extra\nCat",
+      "〔生成图像〕extra\n猫",
       "invalid_header"
     ],
     [
-      "〔Generate image〕\ncatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcatcat",
+      "〔生成图像〕\n猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫猫",
       "too_long"
     ],
     [
-      "〔Generate image · Demo〕\ncat",
+      "〔生成图像 · Demo\u007f〕\n猫",
       "invalid_model"
     ],
     [
-      "〔Image generation · Demo〕\ncat",
+      "〔生成图像 · Demo\u0085〕\n猫",
       "invalid_model"
     ]
   ],
   "invalidFormatter": [
     {
       "kind": "image",
-      "prompt": "cat",
-      "aspect": "2 images"
+      "prompt": "猫",
+      "aspect": "2 张"
     },
     {
       "kind": "image",
-      "prompt": "cat",
-      "aspect": "1:1 · 2 images"
+      "prompt": "猫",
+      "aspect": "1:1 · 2 张"
     },
     {
       "kind": "image",
-      "prompt": "cat",
+      "prompt": "猫",
       "quality": "high · Demo"
     },
     {
       "kind": "image",
-      "prompt": "cat",
+      "prompt": "猫",
       "model": {
-        "label": "3:4 · 2 images · Demo"
+        "label": "3:4 · 2 张 · Demo"
       }
     },
     {
       "kind": "image",
-      "prompt": "original prompt",
+      "prompt": "原prompt",
       "model": {
-        "label": "Demo〕\ninjected description"
+        "label": "Demo〕\n注入描述"
       }
     },
     {
       "kind": "image",
-      "prompt": "cat",
+      "prompt": "猫",
       "model": {
         "label": "Demo",
         "serviceId": "office/gpt",
@@ -251,19 +251,19 @@
     },
     {
       "kind": "image",
-      "prompt": "cat",
+      "prompt": "猫",
       "model": {
         "label": "Demo〈office/gpt-image-2〉"
       }
     },
     {
       "kind": "video",
-      "prompt": "cat",
+      "prompt": "猫",
       "quality": "720p · Demo"
     },
     {
       "kind": "image",
-      "prompt": "cat",
+      "prompt": "猫",
       "unknown": "ignored"
     }
   ]

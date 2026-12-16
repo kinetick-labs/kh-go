@@ -254,7 +254,7 @@ test('chosen service identity and credential stay bound; output exposes only med
   });
   await f.installed.ready;
   const definition = f.registered.get('generate_image');
-  const args = { prompt: 'Original description\nKeep the second line', serviceId: 'studio', modelId: 'gpt-image-2', aspect: '1:1', n: 1 };
+  const args = { prompt: '原始描述\n保留第二行', serviceId: 'studio', modelId: 'gpt-image-2', aspect: '1:1', n: 1 };
   const result = await definition.execute(args, f.exec());
   assert.equal(captured.prompt, args.prompt);
   assert.equal(captured.service.id, 'studio');
@@ -284,7 +284,7 @@ test('unselected services, extra fields, Unicode byte overflow and mismatched as
     { prompt: 'cat' },
     { prompt: 'cat', serviceId: 'office', apiKey: 'not-accepted' },
     { prompt: 'cat', serviceId: 'office', baseUrl: 'https://elsewhere.test' },
-    { prompt: 'cat'.repeat(1366), serviceId: 'office' },
+    { prompt: '猫'.repeat(1366), serviceId: 'office' },
     { prompt: 'cat', serviceId: 'office', aspect: '1:1', size: '1536x1024' },
     { prompt: 'cat', serviceId: 'office', modelId: 'gpt-image-2' },
   ]) await assert.rejects(() => tool.execute(args, f.exec()));
@@ -580,12 +580,12 @@ test('registered video tool routes around an image default without applying the 
   };
   await f.installed.ready;
   const tool = f.registered.get('generate_video'); assert.ok(tool);
-  await tool.execute({ prompt: 'cat' }, f.exec());
-  await tool.execute({ prompt: 'cat', serviceId: 'video' }, f.exec());
+  await tool.execute({ prompt: '猫' }, f.exec());
+  await tool.execute({ prompt: '猫', serviceId: 'video' }, f.exec());
   await Promise.all(hooks.map(hook => hook.done));
   assert.equal(captured.length, 2);
   for (const request of captured) { assert.equal(request.service.id, 'video'); assert.equal(request.model.id, 'doubao-seedance-2-5-260628'); }
-  await assert.rejects(() => tool.execute({ prompt: 'cat', serviceId: 'office' }, f.exec()));
+  await assert.rejects(() => tool.execute({ prompt: '猫', serviceId: 'office' }, f.exec()));
 });
 
 test('registered video tool follows the per-kind video default over the legacy image default', async t => {
@@ -609,7 +609,7 @@ test('registered video tool follows the per-kind video default over the legacy i
   await f.installed.ready;
   const tool = f.registered.get('generate_video');
   assert.ok(tool);
-  await tool.execute({ prompt: 'cat' }, f.exec());
+  await tool.execute({ prompt: '猫' }, f.exec());
   await Promise.all(hooks.map(hook => hook.done));
   assert.equal(captured.length, 1);
   assert.equal(captured[0].service.id, 'video');
