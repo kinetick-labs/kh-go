@@ -249,9 +249,16 @@ class RuntimeOptionCard extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        detail,
-                        style: theme.textTheme.bodySmall?.copyWith(color: detailColor ?? colors.textTertiary),
+                      SizedBox(
+                        height: MediaQuery.textScalerOf(context).scale(
+                          ((theme.textTheme.bodySmall?.fontSize ?? 12) * (theme.textTheme.bodySmall?.height ?? 1.45)) * 2 + 1,
+                        ),
+                        child: Text(
+                          detail,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(color: detailColor ?? colors.textTertiary),
+                        ),
                       ),
                     ],
                   ),

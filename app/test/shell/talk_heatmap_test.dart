@@ -208,12 +208,12 @@ void main() {
       final pitch = (grid.width - 8 + 3) / 53;
       Offset square(int col, int row) => grid.topLeft + Offset(4 + col * pitch + pitch / 2 - 1.5, 4 + row * pitch + pitch / 2 - 1.5);
 
-      await tester.tapAt(square(52, 3)); // Thursday, yesterday.
+      await tester.tapAt(square(52, 4)); // Thursday, yesterday (Sunday-first week).
       await tester.pumpAndSettle();
       expect(_shown(tester), 12);
-      expect(find.textContaining('12月10日'), findsOneWidget);
+      expect(find.textContaining('Dec 10'), findsOneWidget);
 
-      await tester.tapAt(square(52, 3)); // Again: back to the year.
+      await tester.tapAt(square(52, 4)); // Again: back to the year.
       await tester.pumpAndSettle();
       expect(_shown(tester), 18);
       expect(find.text('Conversations this past year'), findsOneWidget);

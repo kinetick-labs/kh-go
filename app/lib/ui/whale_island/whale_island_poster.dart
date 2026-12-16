@@ -871,29 +871,30 @@ class _CardCanvas extends StatelessWidget {
               right: 30,
               top: 30,
               height: 16,
-              child: Row(
-                children: [
-                  Text(
-                    data.isNumbered ? l10n.whaleIslandNumberedTitle(data.serialNo!) : l10n.whaleIslandCardUnnumbered,
-                    key: const ValueKey('whale-island-card-number'),
-                    style: whaleIslandSerif(size: 10.5, color: ink, weight: FontWeight.w600, spacing: 1.2),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _Hairline(color: soft, fadeTo: Alignment.centerLeft),
-                  ),
-                  const SizedBox(width: 7),
-                  CustomPaint(size: const Size(22, 14), painter: _TailPainter(palette.accent)),
-                  const SizedBox(width: 7),
-                  Expanded(
-                    child: _Hairline(color: soft, fadeTo: Alignment.centerRight),
-                  ),
-                  const SizedBox(width: 10),
-                  if (english)
-                    Text(theme.labelZh, style: whaleIslandSerif(size: 10.5, color: ink, spacing: 1.6))
-                  else
-                    Text(whaleIslandRoomNameEn(theme), style: whaleIslandItalic(size: 12.5, color: ink, spacing: 0.3)),
-                ],
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      data.isNumbered ? l10n.whaleIslandNumberedTitle(data.serialNo!) : l10n.whaleIslandCardUnnumbered,
+                      key: const ValueKey('whale-island-card-number'),
+                      style: whaleIslandSerif(size: 10.5, color: ink, weight: FontWeight.w600, spacing: 1.2),
+                    ),
+                    const SizedBox(width: 10),
+                    SizedBox(width: 36, child: _Hairline(color: soft, fadeTo: Alignment.centerLeft)),
+                    const SizedBox(width: 7),
+                    CustomPaint(size: const Size(22, 14), painter: _TailPainter(palette.accent)),
+                    const SizedBox(width: 7),
+                    SizedBox(width: 36, child: _Hairline(color: soft, fadeTo: Alignment.centerRight)),
+                    const SizedBox(width: 10),
+                    if (english)
+                      Text(theme.labelZh, style: whaleIslandSerif(size: 10.5, color: ink, spacing: 1.6))
+                    else
+                      Text(whaleIslandRoomNameEn(theme), style: whaleIslandItalic(size: 12.5, color: ink, spacing: 0.3)),
+                  ],
+                ),
               ),
             ),
             Positioned(
@@ -961,23 +962,29 @@ class _CardCanvas extends StatelessWidget {
               right: 30,
               top: 443,
               height: 15,
-              child: Row(
-                key: const ValueKey('whale-island-poster-plaque'),
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (final (i, item) in footer.indexed) ...[
-                    if (i > 0)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: SizedBox(width: 0.6, height: 9, child: ColoredBox(color: soft.withValues(alpha: 0.7))),
-                      ),
-                    // Only the handle gives way: a long one ellipsises, the date and days stay whole.
-                    if (i == 0 && footer.length > 1)
-                      Flexible(child: _footerText(item, ink))
-                    else
-                      _footerText(item, ink),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  key: const ValueKey('whale-island-poster-plaque'),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final (i, item) in footer.indexed) ...[
+                      if (i > 0)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: SizedBox(width: 0.6, height: 9, child: ColoredBox(color: soft.withValues(alpha: 0.7))),
+                        ),
+                      // A long handle gives way; the date and days stay whole and the plaque scales to fit.
+                      if (i == 0 && footer.length > 1)
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 120),
+                          child: _footerText(item, ink),
+                        )
+                      else
+                        _footerText(item, ink),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ],

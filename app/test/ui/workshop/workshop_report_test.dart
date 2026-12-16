@@ -56,7 +56,7 @@ void main() {
     await _open(tester, world);
 
     expect(find.text(zh.workshopReport), findsOneWidget);
-    expect(find.text(zh.workshopReportTarget('Kitty', '1.0.0')), findsOneWidget);
+    expect(find.text(zh.workshopReportTarget('Cat', '1.0.0')), findsOneWidget);
     expect(find.text(zh.workshopReportReason), findsOneWidget);
     expect(find.text('0/2000'), findsOneWidget);
     expect(find.byType(FilledButton), findsOneWidget);

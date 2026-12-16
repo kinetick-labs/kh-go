@@ -64,7 +64,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_counts(tester), [3, 3, 3]);
     expect(find.text('Three days in a row — the whale remembers you'), findsOneWidget);
-    expect(find.bySemanticsLabel('12月9日, came by'), findsOneWidget);
+    expect(find.bySemanticsLabel('Dec 9, came by'), findsOneWidget);
     expect(find.text('41,355 stars on GitHub'), findsOneWidget);
     await tester.runAsync(() async {
       expect((await SharedPreferences.getInstance()).getInt('visits.lit'), 20261209);
@@ -95,14 +95,14 @@ void main() {
     await tester.runAsync(pumpEventQueue);
     await tester.pumpAndSettle();
     bool enabled(String tip) => tester.widget<IconButton>(find.ancestor(of: find.byTooltip(tip), matching: find.byType(IconButton)).first).onPressed != null;
-    expect(find.text('2026年12月'), findsOneWidget);
+    expect(find.text('December 2026'), findsOneWidget);
     expect(enabled('Previous month'), isTrue);
     expect(enabled('Next month'), isFalse);
 
     await tester.tap(find.byTooltip('Previous month'));
     await tester.pumpAndSettle();
-    expect(find.text('2026年11月'), findsOneWidget);
-    expect(find.bySemanticsLabel('11月30日, came by'), findsOneWidget);
+    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.bySemanticsLabel('Nov 30, came by'), findsOneWidget);
     expect(enabled('Previous month'), isFalse);
     expect(enabled('Next month'), isTrue);
     semantics.dispose();

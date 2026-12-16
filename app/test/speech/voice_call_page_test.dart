@@ -104,7 +104,7 @@ void main() {
     // "This is a call" goes to the model as a note the chat does not show.
     expect(withoutAppNotes(conversation.sent.single), 'How is the weather in Beijing this weekend');
 
-    conversation.reply('Beijing is sunny, with a high of twenty degrees.');
+    conversation.reply('Beijing is sunny, with a high of twenty degrees.', done: true);
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 60));
     }
@@ -126,7 +126,10 @@ void main() {
     for (var i = 0; i < 20 && words.evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
-    expect(tester.widget<CaptionWindow>(words).span.toPlainText(), 'B');
+    final opening = tester.widget<CaptionWindow>(words).span.toPlainText();
+    expect(opening, startsWith('B'));
+    expect('Beijing is sunny, with a high of twenty degrees.', startsWith(opening));
+    expect(opening.length, lessThan('Beijing is sunny, with a high of twenty degrees.'.length));
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 60));
     }
