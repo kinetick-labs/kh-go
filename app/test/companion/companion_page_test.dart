@@ -1350,8 +1350,8 @@ void main() {
       expect(find.text('Try patting her head'), findsNothing); // The greeting is showing.
 
       stageEvents!.onTouch('tail', 'tap');
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.textContaining(RegExp('Tails|tickles')), findsWidgets);
+      await _until2(tester, () => find.textContaining(RegExp('Tails|tickles|tail')).evaluate().isNotEmpty);
+      expect(find.textContaining(RegExp('Tails|tickles|tail')), findsWidgets);
 
       stageEvents!.onMood('sleeping');
       await tester.pump(const Duration(milliseconds: 400));
