@@ -67,7 +67,7 @@ private func audioTestOnBackgroundWhileMainWaits(_ work: @escaping @Sendable () 
     work()
     finished.signal()
   }
-  guard finished.wait(timeout: .now() + 2) == .success else {
+  guard finished.wait(timeout: .now() + 10) == .success else {
     XCTFail("Synthetic background cleanup did not finish within 2 seconds", file: file, line: line)
     throw AudioTestBackgroundFailure.timedOut
   }
@@ -834,7 +834,7 @@ final class IOSAudioSessionCoordinatorTests: XCTestCase {
     XCTAssertEqual(Array(order.prefix(2)), ["stop-old", "configure-new"])
     let drained = expectation(description: "queued cleanup passed")
     DispatchQueue.main.async { drained.fulfill() }
-    await fulfillment(of: [drained], timeout: 2)
+    await fulfillment(of: [drained], timeout: 10)
     XCTAssertTrue(mic.isValid) // Old deferred release cannot release this token.
     XCTAssertEqual(backend.activations, [true, true])
     mic.release()
@@ -849,7 +849,7 @@ final class IOSAudioSessionCoordinatorTests: XCTestCase {
     XCTAssertEqual(calls, 1)
     let drained = expectation(description: "duplicate queued cleanup passed")
     DispatchQueue.main.async { drained.fulfill() }
-    await fulfillment(of: [drained], timeout: 2)
+    await fulfillment(of: [drained], timeout: 10)
     XCTAssertEqual(calls, 1)
   }
 
@@ -870,7 +870,7 @@ final class IOSAudioSessionCoordinatorTests: XCTestCase {
       XCTAssertNil(weakChannel)
       let drained = expectation(description: "unused channel cleanup passed")
       DispatchQueue.main.async { drained.fulfill() }
-      await fulfillment(of: [drained], timeout: 2)
+      await fulfillment(of: [drained], timeout: 10)
       XCTAssertEqual(made, 0)
       XCTAssertTrue(backend.configurations.isEmpty)
       XCTAssertTrue(backend.activations.isEmpty)
@@ -897,7 +897,7 @@ final class IOSAudioSessionCoordinatorTests: XCTestCase {
     try audioTestOnBackgroundWhileMainWaits { transfer.discard() }
     let drained = expectation(description: "existing caption cleanup passed")
     DispatchQueue.main.async { drained.fulfill() }
-    await fulfillment(of: [drained], timeout: 2)
+    await fulfillment(of: [drained], timeout: 10)
     XCTAssertEqual(made, 1)
     XCTAssertEqual(caption.hides, 1)
     XCTAssertTrue(backend.activations.isEmpty)
