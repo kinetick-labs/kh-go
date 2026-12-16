@@ -850,14 +850,14 @@
         {
           "id": "edited-source-cleanup-35",
           "suite": "sdk",
-          "name": "test/companion_memory_delete_lineage_test.dart a reused historical source with.  keeps its lost role through a new AND proof and merge",
+          "name": "test/companion_memory_delete_lineage_test.dart a reused historical source with . keeps its lost role through a new AND proof and merge",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
           "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost old history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-36",
           "suite": "sdk",
-          "name": "test/companion_memory_delete_lineage_test.dart a reused historical source with!  keeps its lost role through a new AND proof and merge",
+          "name": "test/companion_memory_delete_lineage_test.dart a reused historical source with ! keeps its lost role through a new AND proof and merge",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
           "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost old history must not be guessed or restored."
         },
@@ -1595,14 +1595,14 @@
         {
           "id": "B03-companion_invite_test-8",
           "suite": "app",
-          "name": "test/companion/companion_invite_test.dart B03 piano repair cancellation arriving during generation fences the late wording but retains usage",
+          "name": "test/companion/companion_invite_test.dart B03 The instrument repair was canceled arriving during generation fences the late wording but retains usage",
           "file": "app/test/companion/companion_invite_test.dart",
           "scope": "Real worker/owner/Page/transport and receipts; only the final HTTP/system boundary is synthesized; model tone and semantics must be separately verified."
         },
         {
           "id": "B03-companion_invite_test-9",
           "suite": "app",
-          "name": "test/companion/companion_invite_test.dart B03 do not mention piano repair again arriving during generation fences the late wording but retains usage",
+          "name": "test/companion/companion_invite_test.dart B03 Do not mention the instrument repair again arriving during generation fences the late wording but retains usage",
           "file": "app/test/companion/companion_invite_test.dart",
           "scope": "Real worker/owner/Page/transport and receipts; only the final HTTP/system boundary is synthesized; model tone and semantics must be separately verified."
         },
