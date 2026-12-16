@@ -659,7 +659,7 @@ test('"When the Context native library path is invalid, report an explicit error
   c.context.applicationInfo.nativeLibraryPath = '../outside';
   await assert.rejects(c.controller.start(null, false, null, true), { code: 'ohos_native_library_path' });
   assert.equal(native.starts.length, 0); assert.equal(native.state.consumed, false);
-  assert.match(c.controller.snapshot().get('error'), /原生库目录/);
+  assert.match(c.controller.snapshot().get('error'), /native library directory is invalid/);
   c.context.applicationInfo.nativeLibraryPath = 'libs/arm64/';
   await c.controller.start(null, false, null, true);
   assert.equal(native.starts[0].nativeLibraryDir, '/private/安装包/libs/arm64');
@@ -735,8 +735,8 @@ test('"When native exits between drain and state across threads, the next cleanu
   assert.notEqual(c.controller.timer, null, '"An old batch is not allowed to stop the last drain because of a later terminal state"');
   c.controller.collect();
   assert.equal(c.controller.timer, null);
-  assert.match(c.controller.recentLogs(50).join('\n'), /中文适配层尾部/);
-  assert.match(c.controller.failureLog().join('\n'), /中文适配层尾部/);
+  assert.match(c.controller.recentLogs(50).join('\n'), /Chinese adapter tail/);
+  assert.match(c.controller.failureLog().join('\n'), /Chinese adapter tail/);
   assert.match(c.controller.failureLog().join('\n'), /code=23/);
   assert(!c.controller.failureLog().join('\n').includes('test-tail-secret'));
   const finished = c.controller.failureLog();
@@ -1161,7 +1161,7 @@ test('"Lifecycle synchronization failures are exposed through existing Dart-read
     const failed = c.controller.snapshot();
     assert.equal(failed.get('phase'), 'running', 'synchronization failure does not invent a Node exit');
     assert.equal(failed.get('lifecycle').get('error'), 'ohos_lifecycle_unavailable');
-    assert.match(failed.get('error'), /前后台状态尚未同步/);
+    assert.match(failed.get('error'), /Foreground and background states are not yet in sync/);
     assert.equal(events.filter(e => e.get('type') === 'notice').length, 1);
     assert(events.some(e => e.get('type') === 'status' && e.get('status').get('error') === failed.get('error')));
     ability.onForeground(); await settle(); assert.equal(events.filter(e => e.get('type') === 'notice').length, 1);
@@ -1254,7 +1254,7 @@ test('"After uninstall, an explicit install payload I/O failure can be retried o
     fileIo.open = open;
     assert.equal(interrupted, true);
     assert.equal(first.code, 'ohos_runtime_error');
-    assert.match(c.controller.snapshot().get('error'), /请重试安装/);
+    assert.match(c.controller.snapshot().get('error'), /try installing again/);
     const record = JSON.parse(await fs.readFile(c.dir + '/dsh-recovery/reset.json', 'utf8'));
     assert.equal(record.stage, 'installing');
     assert.equal(c.controller.snapshot().get('resetPending'), true);
@@ -1426,10 +1426,10 @@ for (const [name, content] of [
         JSON.stringify(installRecordReplies, (_key, value) => value instanceof Map ? Object.fromEntries(value) : value));
       assert.equal(status.code, undefined, '"When the installation record is corrupted, getStatus must still return status"');
       assert.equal(status.value.get('phase'), 'error');
-      assert.match(status.value.get('error'), /安装记录.*损坏.*重置运行环境/);
+      assert.match(status.value.get('error'), /installation record is corrupted.*Reset Runtime Environment/);
       assert.equal(status.value.get('installedVersion'), null);
       assert.equal(install.code, 'ohos_install_record_invalid');
-      assert.match(install.message, /重置运行环境/);
+      assert.match(install.message, /Reset Runtime Environment/);
       assert.equal((await invoke('start')).code, 'ohos_install_record_invalid');
       for (const method of ['getLogs', 'getLogSnapshot', 'failureLog']) {
         assert.equal((await invoke(method)).code, undefined, method);
