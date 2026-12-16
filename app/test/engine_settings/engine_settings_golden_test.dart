@@ -113,9 +113,9 @@ void main() {
       ..inventory = recordedInventory()
       ..bundles = sampleBundles(),
     before: (tester) async {
-      await tester.enterText(find.byType(TextField), 'Loop');
+      await tester.enterText(find.byType(TextField), '循环');
       await settle(tester);
-      await tester.tap(find.text('Agent loop'));
+      await tester.tap(find.text('智能体运行循环'));
       await settle(tester);
     },
   );
