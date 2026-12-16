@@ -101,7 +101,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final weatherCard = find.widgetWithText(MarketCard, 'Weather');
-    expect(find.descendant(of: weatherCard, matching: find.text('1.5w')), findsOneWidget);
+    expect(find.descendant(of: weatherCard, matching: find.text('15k')), findsOneWidget);
     expect(find.descendant(of: weatherCard, matching: find.text('85')), findsOneWidget);
   });
 

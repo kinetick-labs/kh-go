@@ -420,7 +420,7 @@ void main() {
       expect(find.widgetWithText(MarketCard, 'novel-writer'), findsOneWidget);
 
       // Filter community view independently.
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Tool integration'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Tools & Integrations'));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(MarketCard, 'Live translate'), findsOneWidget);
       expect(find.widgetWithText(MarketCard, 'novel-writer'), findsNothing);
@@ -470,9 +470,9 @@ void main() {
       await tester.tap(find.text('Community'));
       await tester.pumpAndSettle();
       expect(find.text('7 plugins · from KH Go Market Pro'), findsOneWidget);
-      expect(find.descendant(of: find.widgetWithText(MarketCard, 'MCP bridge'), matching: find.text('Git')), findsOneWidget);
+      expect(find.descendant(of: find.widgetWithText(MarketCard, 'MCP Bridge'), matching: find.text('Git')), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(MarketCard, 'MCP bridge'));
+      await tester.tap(find.widgetWithText(MarketCard, 'MCP Bridge'));
       await tester.pumpAndSettle();
       final proSheet = find.byType(MarketPluginSheet);
       expect(find.descendant(of: proSheet, matching: find.text('Editor’s pick')), findsOneWidget);
@@ -569,7 +569,7 @@ void main() {
       await tester.tap(find.byIcon(AppIcons.refresh));
       await tester.pumpAndSettle();
       expect(communityCalls, 2);
-      expect(find.widgetWithText(MarketCard, 'MCP bridge'), findsOneWidget);
+      expect(find.widgetWithText(MarketCard, 'MCP Bridge'), findsOneWidget);
 
       // Complete pending official future cleanly before teardown.
       officialHang.complete(officialFixtureMarket());

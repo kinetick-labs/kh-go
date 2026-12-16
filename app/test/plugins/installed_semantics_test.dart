@@ -127,8 +127,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       final data = tester.getSemantics(find.byType(Switch)).getSemanticsData();
-      expect(data.label, contains('Saved plugins'));
-      expect('Saved plugins'.allMatches(data.label), hasLength(1));
+      expect(data.label, contains('Saved plugin'));
+      expect('Saved plugin'.allMatches(data.label), hasLength(1));
       expect(data.flagsCollection.isToggled, ui.Tristate.isTrue);
       expect(data.flagsCollection.isEnabled, ui.Tristate.isFalse);
       expect(data.hasAction(ui.SemanticsAction.tap), isFalse);

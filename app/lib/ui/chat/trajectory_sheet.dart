@@ -70,7 +70,8 @@ class TrajectorySheet extends ConsumerWidget {
     // Half height at first; drag the list up for the rest of a long turn.
     // Short turns open at their own height and stop there.
     final rows = trajectoryRows(trace).length;
-    final estimate = 150.0 + rows * 52 + 150;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final estimate = (150.0 + rows * 52) * textScale + 150.0;
 
     Widget body(Duration? elapsed) {
       final total = trace.duration ?? elapsed ?? Duration.zero;

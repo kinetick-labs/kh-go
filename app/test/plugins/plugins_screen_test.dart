@@ -334,7 +334,7 @@ void main() {
 
       await tester.tap(find.byIcon(AppIcons.clear));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Tool integration'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Tools & Integrations'));
       await tester.pumpAndSettle();
       expect(card('Approval Gate'), findsOneWidget);
       expect(card('novel-writer'), findsNothing);

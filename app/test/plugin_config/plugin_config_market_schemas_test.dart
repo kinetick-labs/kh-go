@@ -152,18 +152,18 @@ void main() {
     test('@ccch1mneyyy/dsh-media 0.2.1: a long Chinese description names the field', () {
       final view = _view('ccch1mneyyy-dsh-media-0.2.1');
       expect(_label(view, 'defaults.serviceId'), 'Service id');
-      expect(_hint(view, 'defaults.serviceId'), 'Default');
+      expect(_hint(view, 'defaults.serviceId'), 'Default service ID (leave blank to use …');
       expect(_label(view, 'budget.unknownPriceHoldCny'), 'Unknown price hold cny');
-      expect(_hint(view, 'budget.unknownPriceHoldCny'), 'Amount');
+      expect(_hint(view, 'budget.unknownPriceHoldCny'), 'Amount reserved per request when no rel…');
       expect(_label(view, 'budget.dailyCny'), 'Daily cny', reason: 'short enough as it is');
-      expect(_hint(view, 'budget.dailyCny'), 'Daily');
+      expect(_hint(view, 'budget.dailyCny'), 'Daily local budget (CNY, Shanghai date)');
       // Group titles too:  "Credential slot 1: DSH_MEDIA_SLOT_1_API_KEY".
       final titles = schemaSections(view).map((s) => s.title).toList();
       expect(titles, [null, 'Credentials · Slot1', 'Credentials · Slot2', 'Credentials · Slot3', 'Credentials · Slot4', 'Defaults', 'Cost protection', 'Limits']);
       // The service form's fields and options.
       final service = schemaValueOf(_node(view, 'services')).inner!.fields!;
       expect(labelFor('responseFormat', service['responseFormat']!, const FieldCopy()), 'Response format');
-      expect(hintFor(service['responseFormat']!, const FieldCopy()), 'Compatible');
+      expect(hintFor(service['responseFormat']!, const FieldCopy()), 'Compatible API response format (per mod…');
       expect(labelFor('models', service['models']!, const FieldCopy()), 'Models');
       expect(labelFor('keyRef', service['keyRef']!, const FieldCopy()), 'Key ref');
       expect(choicesFor(service['responseFormat']!, const FieldCopy()).map((c) => c.$2), [
@@ -176,7 +176,7 @@ void main() {
     test('@cocofhu/anime-find 0.1.12: titles stay Chinese', () {
       final view = _view('cocofhu-anime-find-0.1.12');
       expect(_label(view, 'streamEnabled'), 'Stream enabled');
-      expect(_hint(view, 'streamEnabled'), 'Enable');
+      expect(_hint(view, 'streamEnabled'), 'Enable streaming playback (built-in pil…');
       expect(_label(view, 'streamRules'), 'Stream rules');
       expect(_label(view, 'sources'), 'Sources');
     });

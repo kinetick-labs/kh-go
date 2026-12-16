@@ -446,7 +446,7 @@ Widget? _chartHeader(BuildContext context, DshUiChart chart) {
                 children: [
                   _Key(color: palette[i % palette.length], shape: _keyShape(chart, i)),
                   const SizedBox(width: 6),
-                  Text(names[i], style: label),
+                  Flexible(child: Text(names[i], style: label, maxLines: 1, overflow: TextOverflow.ellipsis)),
                 ],
               ),
           ],
