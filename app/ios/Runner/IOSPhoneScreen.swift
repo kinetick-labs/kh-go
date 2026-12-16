@@ -587,10 +587,11 @@ final class IOSPhoneScreen {
   }
 
   nonisolated static func sensitiveText(_ texts: [Text]) -> Bool {
-    let phrases = ["Password", "Passcode", "Verification code", "Check code", "Verification code", "Password", "Pay", "Pay", "Bank card", "Bank card", "Card number", "Card number", "Credit card",
+    let rawPhrases = ["Password", "Passcode", "Verification code", "Check code", "Verification code", "Password", "Pay", "Pay", "Bank card", "Bank card", "Card number", "Card number", "Credit card",
       "Security code", "Security code", "Autofill", "Autofill", "Autofill", "Keychain", "Keychain", "password", "passcode", "passkey",
       "verification code", "security code", "one time", "one-time", "authenticator", "card number", "credit card", "debit card",
       "payment", "apple pay", "google pay", "autofill", "auto-fill", "auto fill"]
+    let phrases = rawPhrases.map { $0.lowercased() }
     let candidates = texts.flatMap { [$0.text] + $0.alternatives }.map {
       plain($0).folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive],
         locale: Locale(identifier: "en_US_POSIX")).lowercased()

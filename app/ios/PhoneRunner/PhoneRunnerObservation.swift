@@ -185,7 +185,7 @@ enum PhoneRunnerTextRules {
     let lower = text.lowercased()
     let words = ["Password", "Passcode", "Verification code", "Dynamic code", "Security code", "Check code", "One-time", "Pay", "Pay", "Bank card", "Card number",
       "password", "passcode", "verification code", "one-time code", "one time code", "security code",
-      "two-factor", "card number", "payment", "autofill", "auto-fill", "passkey", "keychain"]
+      "two-factor", "card number", "payment", "autofill", "auto-fill", "passkey", "keychain"].map { $0.lowercased() }
     return words.contains(where: lower.contains)
       || lower.range(of: #"(?:^|[^a-z])(?:pin|otp|cvv|cvc|2fa)(?:[^a-z]|$)"#, options: .regularExpression) != nil
       || lower.range(of: #"(?:[•●∙◦·*]\s*){3,}"#, options: .regularExpression) != nil
