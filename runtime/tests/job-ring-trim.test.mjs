@@ -85,16 +85,16 @@ test('ordinary single-chunk eviction retains the shift path and byte offsets', a
 test('bulk eviction followed by oversized UTF-8 tail keeps whole characters and gap semantics', async t => {
   const jobs = await registry(t, { retainBytes: 128, settledRetainBytes: 5 });
   const job = start(jobs, [
-    { text: 'a' }, { text: 'b' }, { text: 'c' }, { text: 'Hello🙂', options: { channel: 'stderr' } },
+    { text: 'a' }, { text: 'b' }, { text: 'c' }, { text: '你好🙂', options: { channel: 'stderr' } },
   ]);
   await job.finish();
   const first = jobs.read(job.id);
-  assert.deepEqual(first.chunks.map(row => row.text), ['a', 'b', 'c', 'Hello🙂']);
+  assert.deepEqual(first.chunks.map(row => row.text), ['a', 'b', 'c', '你好🙂']);
   const tail = jobs.readAt(job.id, 0);
   assert.equal(tail.lossy, true);
   assert.equal(tail.next, 13);
   assert.deepEqual(tail.chunks, [{ at: 9, text: '🙂', channel: 'stderr', gapBefore: true }]);
-  assert.equal(first.chunks.at(-1).text, 'Hello🙂', 'previous wire chunks stay detached');
+  assert.equal(first.chunks.at(-1).text, '你好🙂', 'previous wire chunks stay detached');
 });
 
 test('empty and exactly capped output do not add an eviction or change the resume boundary', async t => {

@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const prefixArg=process.env.DSH_TEST_PREFIX??process.env.DSH_PREFIX;
-test('public AppBoot cold list stats only reusable hints before observing', {skip:!prefixArg&&'prepared KH Go prefix required'}, async t=>{
+test('public AppBoot cold list stats only reusable hints before observing', {skip:!prefixArg&&'prepared DSH prefix required'}, async t=>{
 const prefix=resolve(prefixArg),root=await fs.mkdtemp(join(tmpdir(),'cold-list-'));
 const priorHome=process.env.DSH_HOME,priorTelemetry=process.env.DSH_TELEMETRY_DISABLED;
 process.env.DSH_HOME=root;process.env.DSH_TELEMETRY_DISABLED='1';

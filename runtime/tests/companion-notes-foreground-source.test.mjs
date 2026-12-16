@@ -22,7 +22,7 @@ test('F foreground actual pause executes only during the explicit original reque
   await f.store.foreground(f.body.taskId,body(f),new AbortController().signal);unwatch();
   assert.equal(snapshot(f).state,'done');assert.equal(snapshot(f).artifacts.length,1);
   assert.equal(f.counters.modelCalls,1);assert.equal(f.counters.links,1);
-  assert.match(await readFile(join(f.root,'notes',f.body.args.outputName),'utf8'),/Friday glasses fitting/);
+  assert.match(await readFile(join(f.root,'notes',f.body.args.outputName),'utf8'),/周五配镜/);
   assert(frames.every(value=>value.taskId===f.body.taskId&&value.runnerReceiptSeq>seq));
   assert(frames.some(value=>value.steps.some(step=>step.state==='running')));
   assert.equal(f.runner.foregroundActive(f.body.taskId,1),false);
@@ -81,7 +81,7 @@ test('F foreground entry avoids copying saved private inputs before the real run
   assert.equal(after.state, 'done'); assert.equal(after.taskRev, before.taskRev);
   assert.equal(after.hostExecutionId, before.hostExecutionId); assert.equal(after.artifacts.length, 1);
   assert.equal(f.counters.modelCalls, 1); assert.equal(f.counters.links, 1); assert.equal(f.counters.lists, lists);
-  assert.match(await readFile(join(f.root, 'notes', f.body.args.outputName), 'utf8'), /Friday glasses fitting/);
+  assert.match(await readFile(join(f.root, 'notes', f.body.args.outputName), 'utf8'), /周五配镜/);
   t.diagnostic(JSON.stringify({sourceUtf16: originalText.length, sourceUtf8Bytes: Buffer.byteLength(originalText),
     recordShape, inputShape, copies, delegated, gateUnchanged, state: after.state,
     modelPeerCalls: f.counters.modelCalls, publications: f.counters.links}));
@@ -226,7 +226,7 @@ test('F withdrawal after the actual hardlink records the real original artifact 
   const result=snapshot(f);assert.equal(result.state,'done');assert.equal(result.artifacts.length,1);
   assert.equal(result.cancelRequested,false);assert.equal(result.taskRev,1);
   const actual=await f.store.artifact(f.body.taskId,result.artifacts[0].artifactId);
-  assert.equal(actual.status,'available');assert.match(actual.content,/Friday glasses fitting/);
+  assert.equal(actual.status,'available');assert.match(actual.content,/周五配镜/);
   await assert.rejects(async()=>f.store.foreground(f.body.taskId,body(f),new AbortController().signal),/not current/);
   assert.equal(f.counters.links,1);
 });

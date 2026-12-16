@@ -18,7 +18,7 @@ STUB = r'''
 #include <thread>
 #include <unistd.h>
 static std::atomic<bool> active{false}, stopped{false};
-extern "C" int OH_LOG_Print(LogType, LogLevel, unsigned int, const char*, const char* format,...) {
+extern "C" int OH_LOG_Print(LogType, LogLevel, unsigned int, const char*, const char* format, ...) {
   va_list arguments; va_start(arguments, format);
   const char* line = va_arg(arguments, const char*); va_end(arguments);
   assert(std::strcmp(format, "%{public}s") == 0);
@@ -35,21 +35,21 @@ extern "C" int dsh_node_start(int argc, char** argv) {
     assert(std::strcmp(argv[7], "--from-default-profile") == 0);
     assert(std::strcmp(argv[8], "web") == 0);
   } else assert(std::strcmp(argv[5], "web") == 0);
-  const int patch = safe? 9: 6;
+  const int patch = safe ? 9 : 6;
   assert(std::strcmp(argv[patch], "--patch") == 0);
   assert(std::strcmp(argv[patch + 2], "--host") == 0);
   assert(std::strcmp(argv[patch + 3], "127.0.0.1") == 0);
   assert(std::strcmp(argv[patch + 4], "--port") == 0);
   assert(std::strcmp(argv[patch + 5], "0") == 0);
   assert(std::strcmp(argv[patch + 6], "--no-open") == 0);
-  const char* mode = safe? "fixture-mode:safe\n": "fixture-mode:normal\n";
+  const char* mode = safe ? "fixture-mode:safe\n" : "fixture-mode:normal\n";
   assert(write(1, mode, std::strlen(mode)) == static_cast<ssize_t>(std::strlen(mode)));
   assert(std::strcmp(argv[1], "--jitless") == 0);
   active = true;
   const char* ready = "dsh web: http://127.0.0.1:3080/?token=fixture_LAUNCH\nfixture_SECRET\n";
   assert(write(1, ready, std::strlen(ready)) == static_cast<ssize_t>(std::strlen(ready)));
   while (!stopped) std::this_thread::sleep_for(std::chrono::milliseconds(1));
-  const char* tail = "Chinese adaptation layer tail";
+  const char* tail = "中文适配层尾部";
   assert(write(2, tail, std::strlen(tail)) == static_cast<ssize_t>(std::strlen(tail)));
   active = false;
   return 23;
@@ -64,9 +64,9 @@ const host = require(process.argv[2]);
 const base = process.argv[3];
 const mode = process.argv[4];
 assert.ok(mode === 'normal' || mode === 'safe');
-const guestRoot=path.join(base,'Chinese root/runtime/rootfs');
+const guestRoot=path.join(base,'中文 root/runtime/rootfs');
 const options = {runtimeRoot:path.join(base,'runtime'),guestRoot,dshHome:path.join(guestRoot,'root/.dsh'),
-  linuxDirectory:path.join(base,'Chinese root/linux-tools'),
+  linuxDirectory:path.join(base,'中文 root/linux-tools'),
   cacheDir:path.join(base,'cache'),nativeLibraryDir:path.join(base,'libs'),workspaceRoots:[path.join(guestRoot,'root/workspace')],
   env:{DEEPSEEK_API_KEY:'fixture_SECRET'}};
 if (mode === 'safe') options.safeMode = true;
@@ -159,7 +159,7 @@ async function until(phase) {
   assert.equal(events.at(-1).kind,'exit');assert.equal(events.at(-1).exitCode,23);
   assert.ok(events.some(e=>e.kind==='ready'&&e.token==='fixture_LAUNCH'));
   assert.ok(events.some(e=>e.kind==='log'&&e.line==='fixture-mode:'+mode));
-  assert.ok(events.some(e=>e.kind==='log'&&e.line==='Chinese adapter layer tail'));
+  assert.ok(events.some(e=>e.kind==='log'&&e.line==='中文适配层尾部'));
   assert.ok(events.filter(e=>e.kind==='log').every(e=>!e.line.includes('fixture_SECRET')&&!e.line.includes('fixture_LAUNCH')));
   assert.throws(()=>host.start(options),{code:'ERR_OHOS_HOST_ALREADY_STARTED'});
   host.stop();

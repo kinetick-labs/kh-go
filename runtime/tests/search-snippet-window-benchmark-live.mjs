@@ -11,7 +11,7 @@ const { PersistedSessionDataService } = await load('dsh-session-data-persisted')
 const { SessionProjectionRegistry } = await load('dsh-session-projection');
 const { SqliteSessionQueryEngine } = await load('dsh-session-query-sqlite');
 const { createUserMessage } = await load('dsh-llm');
-const unit = 'ordinary text Chinese🙂 \t\n';
+const unit = 'ordinary text 中文🙂 \t\n';
 const needle = ' needleexact ';
 function filler(bytes) {
   const count = Math.floor(bytes / Buffer.byteLength(unit));

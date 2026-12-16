@@ -98,7 +98,7 @@ test('resolution reads never recover an active transaction and overlapping begin
   recoverProfile(dir);
   assert.equal(selected(dir), pkg);
   assert.equal(transactionFor(dir), transaction);
-  assert.throws(() => beginTransaction(dir), /not ended/);
+  assert.throws(() => beginTransaction(dir), /未结束/);
   transaction.finish(false);
 });
 
@@ -107,7 +107,7 @@ test('one attempt refuses a second publication before changing its durable inten
   const transaction = beginTransaction(dir), first = stage(transaction, '2.0.0'), second = stage(transaction, '3.0.0');
   transaction.publish('fixture-plugin', first);
   const journal = readFileSync(join(dir, '.plugin-manager/ohos/transaction.json'));
-  assert.throws(() => transaction.publish('fixture-plugin', second), /duplicate publish/);
+  assert.throws(() => transaction.publish('fixture-plugin', second), /重复发布/);
   assert.deepEqual(readFileSync(join(dir, '.plugin-manager/ohos/transaction.json')), journal);
   assert.equal(selected(dir), first);
   transaction.finish(false);
@@ -143,7 +143,7 @@ test('refuses unmanaged package directory before replacing its bytes', t => {
   mkdirSync(join(dir, 'node_modules/fixture-plugin'), { recursive: true });
   writeFileSync(join(dir, 'node_modules/fixture-plugin/sentinel'), 'keep');
   const transaction = beginTransaction(dir), pkg = stage(transaction);
-  assert.throws(() => transaction.publish('fixture-plugin', pkg), /cannot overwrite/);
+  assert.throws(() => transaction.publish('fixture-plugin', pkg), /不能覆盖/);
   transaction.finish(false);
   assert.equal(readFileSync(join(dir, 'node_modules/fixture-plugin/sentinel'), 'utf8'), 'keep');
 });
@@ -151,12 +151,12 @@ test('refuses unmanaged package directory before replacing its bytes', t => {
 test('refuses symlinked store and metadata paths without writing their targets', t => {
   const dir = fixture(t), outside = fixture(t);
   symlinkSync(outside, join(dir, '.plugin-manager'), 'dir');
-  assert.throws(() => beginTransaction(dir), /directory/);
+  assert.throws(() => beginTransaction(dir), /目录/);
   assert.deepEqual(readdirSync(outside).sort(), ['cordis.patch.yml', 'package.json']);
   rmSync(join(dir, '.plugin-manager'));
   rmSync(join(dir, 'package.json'));
   symlinkSync(join(outside, 'package.json'), join(dir, 'package.json'));
-  assert.throws(() => beginTransaction(dir), /regular file/);
+  assert.throws(() => beginTransaction(dir), /普通文件/);
   assert.deepEqual(manifest(outside).dependencies, {});
 });
 
@@ -271,7 +271,7 @@ test('begin cannot expose a transaction when ordinary backup preparation fails',
   try {
     assert.throws(() => { unexpected = api.beginTransaction(dir); }, { code: 'ENOSPC' });
     assert.equal(faulted, true);
-    assert.throws(() => api.transactionFor(dir), /missing/);
+    assert.throws(() => api.transactionFor(dir), /缺少/);
     assert.equal(journal(dir).phase, 'pending');
   } finally { boundary.disarm(); unexpected?.finish(false); }
   api.recoverProfile(dir);
@@ -287,7 +287,7 @@ test('a different backup beforeimage is refused while new selection and journal 
   assert.match(record.rollbackId ?? '', /^[a-f0-9]{32}$/);
   const backup = join(storePath(dir), `rollback-${record.rollbackId}`, 'active.json');
   writeFileSync(backup, '{"schema":1,"packages":{}}\n');
-  assert.throws(() => tx.finish(false), /copy/);
+  assert.throws(() => tx.finish(false), /副本/);
   assert.equal(selected(dir), pkg);
   assert.equal(existsSync(pkg), true);
   assert.equal(journal(dir).phase, 'pending');
@@ -322,7 +322,7 @@ test('a malformed ownership record cannot delete a generation still selected by 
   record.packages = readFileSync(join(storePath(dir), 'active.json')).toString('base64');
   writeFileSync(journalPath(dir), JSON.stringify(record));
   const recovery = await import(storeUrl + '?ownership-recovery');
-  assert.throws(() => recovery.recoverProfile(dir), /select|reference/);
+  assert.throws(() => recovery.recoverProfile(dir), /选择|引用/);
   assert.equal(selected(dir), pkg);
   assert.equal(existsSync(pkg), true);
   assert.equal(existsSync(unselected), true);
@@ -337,7 +337,7 @@ test('journal rollback identity must be a string, not a coercible array', async 
   record.rollbackId = [record.rollbackId];
   writeFileSync(journalPath(dir), JSON.stringify(record));
   const recovery = await import(storeUrl + '?invalid-identity');
-  assert.throws(() => recovery.recoverProfile(dir), /invalid transaction record/);
+  assert.throws(() => recovery.recoverProfile(dir), /事务记录无效/);
   assert.equal(existsSync(journalPath(dir)), true);
 });
 
@@ -348,7 +348,7 @@ test('symlink replacement of the rollback directory is refused without touching 
   const record = journal(dir), backup = join(storePath(dir), `rollback-${record.rollbackId}`), held = backup + '-held';
   renameSync(backup, held); symlinkSync(outside, backup, 'dir');
   const before = readFileSync(join(outside, 'package.json'));
-  assert.throws(() => tx.finish(false), /regular directory/);
+  assert.throws(() => tx.finish(false), /普通目录/);
   assert.deepEqual(readFileSync(join(outside, 'package.json')), before);
   assert.equal(selected(dir), pkg); assert.equal(existsSync(pkg), true);
   rmSync(backup); renameSync(held, backup);
@@ -398,7 +398,7 @@ for (const point of ['unlink', 'unlink-fsync']) test(`committed ${point} cleanup
   assert.equal(faulted, true);
   assert.deepEqual(result, { committed: true, cleanupPending: true });
   assert.equal(selected(dir), pkg);
-  assert.throws(() => api.transactionFor(dir), /missing/);
+  assert.throws(() => api.transactionFor(dir), /缺少/);
   boundary.disarm(); api.recoverProfile(dir);
   assert.equal(selected(dir), pkg);
   assert.equal(manifest(dir).dependencies['fixture-plugin'], '1.0.0');

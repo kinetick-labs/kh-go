@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-const options = { skip: !prefix && 'prepared KH Go prefix required' };
+const options = { skip: !prefix && 'prepared DSH prefix required' };
 let modulePromise;
 function overflow() {
   modulePromise ??= import(pathToFileURL(resolve(prefix,

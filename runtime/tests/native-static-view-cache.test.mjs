@@ -23,7 +23,7 @@ async function fixture(t, initial) {
   };
   write(initial);
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'static-cache-test', version: '1.0.0', dshGo: {
-    v: 1, contributes: { panels: [{ id: 'panel', title: { en: 'Panel', zh: 'Panel' }, view: 'view.json' }] },
+    v: 1, contributes: { panels: [{ id: 'panel', title: { en: 'Panel', zh: '面板' }, view: 'view.json' }] },
   } }));
   writeFileSync(join(dir, 'index.js'), '');
   const entry = { options: { name: pathToFileURL(join(dir, 'index.js')).href },
@@ -84,7 +84,7 @@ for (const length of [64, 8192, 24000]) test(`warm static view skips repeated no
     const result = await f.get(i % 2 ? 'zh' : 'en');
     assert.equal(result.status, 200);
     assert.deepEqual(result.view, model);
-    assert.equal(result.title, i % 2 ? 'Panel' : 'Panel');
+    assert.equal(result.title, i % 2 ? '面板' : 'Panel');
     assert.deepEqual(result.stats, { bytes, nodes: 1, depth: 1 });
   }
   console.log(JSON.stringify({ textBytes: length, requests: 20, ...counts }));

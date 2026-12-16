@@ -114,7 +114,7 @@ try {
     { tag: 'dsh0', source: '', target: spill, readOnly: false },
   ]);
   report.mainJob = main.id;
-  for (const text of ['First item: Snow', 'second request before EOF']) {
+  for (const text of ['第一条：雪', 'second request before EOF']) {
     const value = await tool.execute({ text }, { signal: new AbortController().signal });
     // createExecutor projects successful MCP responses to the ToolRuntime
     // content vocabulary; isError:false is not a field of that public value.

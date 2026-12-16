@@ -14,7 +14,7 @@ def main():
  config_path=source/'runtime/ohos/package/composition.json';config=json.loads(config_path.read_text())
  assert not os.environ.get('NODE_OPTIONS');assert subprocess.check_output([node,'--version'],text=True).strip()=='v'+config['nodeVersion']
  version_path=prefix/'node_modules/@deepseek-ai/dsh/package.json';version=json.loads(version_path.read_text())['version']
- assert version==config['dshVersion'],'KH Go version differs from composition'
+ assert version==config['dshVersion'],'DSH version differs from composition'
  pins_path=source/'runtime/patches/pins.json';pins=json.loads(pins_path.read_text());final={}
  patcher_path=source/'runtime/lib/rtbuild.py';patcher=runpy.run_path(str(patcher_path))
  selected,_=patcher['select_dsh_patches'](pins,str(pins_path.parent),'ohos')

@@ -5,8 +5,8 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-test('Default and explicit runtime versions are each verified once in the plugin compatibility check', {
-  skip: !prefix && 'Please set DSH_PREFIX to point to the prepared engine',
+test('默认和显式运行版本在插件兼容性检查中各验证一次', {
+  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的引擎',
 }, async t => {
   const boot = join(resolve(prefix), 'node_modules/@deepseek-ai/dsh-app-boot/lib/index.js');
   const { evaluatePluginCompatibility } = await import(pathToFileURL(boot));

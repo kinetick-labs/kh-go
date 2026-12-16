@@ -31,7 +31,7 @@ def main():
         'stdout': built.stdout, 'stderr': built.stderr}, indent=2) + '\n')
     built.check_returncode()
     runtime = out / 'runtime'
-    guest = out / 'Chinese guest/runtime/rootfs'
+    guest = out / '中文 guest/runtime/rootfs'
     dsh = guest / 'root/.dsh'
     workspace = guest / 'root/workspace'
     cache = out / 'cache'

@@ -202,7 +202,7 @@ test('nearest nested package self-reference wins over the immutable outer depend
   assert.equal((await import(pathToFileURL(join(nested, 'anchor.mjs')))).default, 'nested-self');
 });
 
-test('real KH Go CommonJS resolver preserves explicit paths and native argument validation', async t => {
+test('real DSH CommonJS resolver preserves explicit paths and native argument validation', async t => {
   const f = await fixture(t), external = join(f.root, 'external');
   await writePackage(join(external, 'node_modules/fixture'), 'fixture', {
     files: { 'index.js': "module.exports = 'external';" } });

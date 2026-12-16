@@ -15,8 +15,8 @@ const collect = async stream => {
 
 async function fixture(t, ownTemporary = false) {
   const base = await mkdtemp(join(tmpdir(), 'ohos-streaming-'));
-  const work = join(base, '"Workspace"');
-  const temporaryRoot = join(base, '"Temporary"');
+  const work = join(base, '工作区');
+  const temporaryRoot = join(base, '临时');
   await Promise.all([mkdir(work), mkdir(temporaryRoot)]);
   const runtime = new VirtualSubprocessRuntime({ workspaceRoots: [work], ...(ownTemporary ? {} : { temporaryRoot }) });
   t.after(async () => {
@@ -36,7 +36,7 @@ async function fixture(t, ownTemporary = false) {
   return { base, work, temporaryRoot, runtime, spawn, run };
 }
 
-test('"A completed outer statement is delivered before the subsequent sleep ends; UTF-8 stdout/stderr are not duplicated"', { timeout: 15000 }, async t => {
+test('完成的外层语句在后续 sleep 结束前交付，UTF-8 stdout/stderr 无重复', { timeout: 15000 }, async t => {
   const f = await fixture(t);
   const handle = f.spawn(['bash', '-c', 'printf "首块甲\\n"; printf "首错乙\\n" >&2; sleep 0.4; printf "尾块丙\\n"; printf "尾错丁\\n" >&2']);
   const start = performance.now(), observations = [];
@@ -55,11 +55,11 @@ test('"A completed outer statement is delivered before the subsequent sleep ends
   t.diagnostic(JSON.stringify({ firstOutputMs: observations[0].at, completionMs: end, chunks: observations.length }));
 });
 
-test('"sh’s original argv, cwd/env, and batch stdin are preserved; script files are also segmented"', async t => {
+test('sh 的原始 argv、cwd/env 与批量 stdin 保留，脚本文件同样分段', async t => {
   const f = await fixture(t);
-  await writeFile(join(f.work, '"script.sh"'), 'printf "%s|%s|%s\\n" "$0" "$1" "$VALUE"; pwd; cat; sleep 0.02; printf done');
-  const handle = f.spawn(['sh', '"script.sh"', '$(echo unsafe)'], {
-    env: { VALUE: '"Environment A"' },
+  await writeFile(join(f.work, '脚本.sh'), 'printf "%s|%s|%s\\n" "$0" "$1" "$VALUE"; pwd; cat; sleep 0.02; printf done');
+  const handle = f.spawn(['sh', '脚本.sh', '$(echo unsafe)'], {
+    env: { VALUE: '环境甲' },
     stdio: { stdin: { data: '输入乙\n' }, stdout: 'pipe', stderr: 'pipe' },
   });
   const [outcome, stdout, stderr] = await Promise.all([handle.done, collect(handle.stdout), collect(handle.stderr)]);
@@ -68,7 +68,7 @@ test('"sh’s original argv, cwd/env, and batch stdin are preserved; script file
   assert.equal(stderr.length, 0);
 });
 
-test('"Captures, pipes, functions, and redirections still complete output routing first, with no internal result leakage"', async t => {
+test('捕获、管道、函数和重定向仍先完成输出路由，没有内部结果泄露', async t => {
   const f = await fixture(t);
   const result = await f.run('value=$(printf HIDDEN); printf "%s\\n" "$value" > captured; printf pipe-in | sed s/in/out/ > piped; f() { printf nested; }; f > nested; { printf group; printf err >&2; } > group 2>error; printf visible; cat captured piped nested group error');
   assert.equal(result.exitCode, 0);
@@ -77,7 +77,7 @@ test('"Captures, pipes, functions, and redirections still complete output routin
   assert.equal(await readFile(join(f.work, 'captured'), 'utf8'), 'HIDDEN\n');
 });
 
-test('"Captures of persistent descriptors, source/eval, and nested bash are not bypassed by the outer sink"', async t => {
+test('持久描述符、source/eval 和嵌套 bash 的捕获不被外层 sink 越过', async t => {
   const f = await fixture(t);
   await writeFile(join(f.work, 'source.sh'), 'printf from-source; printf source-err >&2');
   const result = await f.run('exec 3>fd-file; printf first >&3; . ./source.sh >source-out 2>source-error; eval "printf eval-output" >eval-file; bash -c "printf nested" | sed s/nested/filtered/ >nested-file; value=$(bash -c "printf secret"); printf "%s" "$value" >capture; printf second >&3; exec 3>&-; cat fd-file source-out source-error eval-file nested-file capture');
@@ -87,7 +87,7 @@ test('"Captures of persistent descriptors, source/eval, and nested bash are not 
   assert.equal(await readFile(join(f.work, 'fd-file'), 'utf8'), 'firstsecond');
 });
 
-test('"After delivery, the shared output budget is not refreshed, nor is it charged again for outer forwarding"', async () => {
+test('交付后共享输出预算不刷新，也不因外层转发重复计费', async () => {
   for (const [budget, expectedCode, expectedOutput] of [[12, 126, '1234567890'], [20, 0, '1234567890abcdefghij']]) {
     const bash = new Bash({ defenseInDepth: false, executionLimits: { maxOutputSize: budget } });
     const chunks = [];
@@ -102,7 +102,7 @@ test('"After delivery, the shared output budget is not refreshed, nor is it char
   }
 });
 
-test('"The private sink restricts to fixed bash/sh entry points and rejects output redirection that bypasses the entry point"', async () => {
+test('私有 sink 限定固定 bash/sh 入口，拒绝绕过入口的输出重定向', async () => {
   const bash = new Bash({ defenseInDepth: false });
   let calls = 0;
   await assert.rejects(bash.exec('bash -c "printf secret" > captured', {
@@ -111,33 +111,33 @@ test('"The private sink restricts to fixed bash/sh entry points and rejects outp
   assert.equal(calls, 0);
 });
 
-test('"Binary bytes and UTF-8 remain exact after segmentation; 2>&1 and separate stderr keep their respective channels"', async t => {
+test('二进制字节和 UTF-8 分段后仍精确，2>&1 与单独 stderr 保持各自通道', async t => {
   const f = await fixture(t);
   await writeFile(join(f.work, 'bytes'), Buffer.from([0, 255, 195, 169, 0, 128]));
   const result = await f.run('cat bytes; printf "中文"; cat bytes 缺失文件 2>&1; printf "独立错\\n" >&2');
   assert.equal(result.exitCode, 0);
   assert.deepEqual(result.stdout, Buffer.concat([
-    Buffer.from([0, 255, 195, 169, 0, 128]), Buffer.from('"Chinese"'),
+    Buffer.from([0, 255, 195, 169, 0, 128]), Buffer.from('中文'),
     Buffer.from([0, 255, 195, 169, 0, 128]), Buffer.from('cat: 缺失文件: No such file or directory\n'),
   ]));
   assert.equal(result.stderr.toString(), '独立错\n');
 });
 
-test('"UTF-8 bytes split across statements are preserved in the raw pipe and the final collected result"', async t => {
+test('跨语句拆开的 UTF-8 字节在原始管道和最终收集结果中保留', async t => {
   const f = await fixture(t);
   await writeFile(join(f.work, 'head'), Buffer.from([0xe4, 0xb8]));
   await writeFile(join(f.work, 'tail'), Buffer.from([0xad]));
   const raw = await f.run('cat head; sleep 0.01; cat tail');
   assert.equal(raw.exitCode, 0);
-  assert.deepEqual(raw.stdout, Buffer.from('"middle"'));
+  assert.deepEqual(raw.stdout, Buffer.from('中'));
   const handle = f.spawn(['bash', '-c', 'cat head; sleep 0.01; cat tail'], {
     stdio: { stdin: 'ignore', stdout: { maxBytes: 100 }, stderr: { maxBytes: 100 } },
   });
   assert.equal((await handle.done).exitCode, 0);
-  assert.deepEqual(handle.collected.stdout.readFrom(0), { text: '"middle"', nextOffset: 3, lossy: false });
+  assert.deepEqual(handle.collected.stdout.readFrom(0), { text: '中', nextOffset: 3, lossy: false });
 });
 
-test('"Exit and errexit after an already delivered prefix deliver only the unsent tail"', async t => {
+test('退出与 errexit 在已交付前缀之后只交付未发尾部', async t => {
   const f = await fixture(t);
   for (const [script, code, stdout, stderr] of [
     ['printf prefix; printf err >&2; exit 7; printf forbidden', 7, 'prefix', 'err'],
@@ -151,7 +151,7 @@ test('"Exit and errexit after an already delivered prefix deliver only the unsen
   }
 });
 
-test('"The inside of the outer compound statement continues buffering; output inside the loop is not treated as delivered"', async t => {
+test('外层复合语句内部继续缓冲，不把循环内部输出当作已交付', async t => {
   const f = await fixture(t);
   const handle = f.spawn(['bash', '-c', 'printf before; for x in 1 2; do printf "$x"; sleep 0.03; done; printf after']);
   const chunks = [];
@@ -164,7 +164,7 @@ test('"The inside of the outer compound statement continues buffering; output in
   assert(!chunks.includes('1') && !chunks.includes('2'), JSON.stringify(chunks));
 });
 
-test('"After the first chunk is observed, hard-cancel the synchronous loop, preserve the prefix, and release the queue after the actual exit"', { timeout: 15000 }, async t => {
+test('已观察首块后硬取消同步循环，保留前缀并在实际退出之后放行队列', { timeout: 15000 }, async t => {
   const f = await fixture(t);
   const first = Promise.withResolvers();
   const handle = f.spawn(['bash', '-c', 'printf retained; while true; do :; done; printf forbidden > forbidden']);
@@ -186,7 +186,7 @@ test('"After the first chunk is observed, hard-cancel the synchronous loop, pres
   assert.equal(await readFile(join(f.work, 'forbidden')).then(() => true, error => { assert.equal(error.code, 'ENOENT'); return false; }), false);
 });
 
-test('"dispose precisely deletes its own temporary root after hard cancellation completes; committed workspace files are preserved"', { timeout: 15000 }, async t => {
+test('dispose 在硬取消完成后精确删除自有临时根，已提交工作区文件保留', { timeout: 15000 }, async t => {
   const f = await fixture(t, true);
   const ownRoot = f.runtime.temporaryRoot;
   const first = Promise.withResolvers();
@@ -216,7 +216,7 @@ for (const size of [8, 16]) test(`Node statement delivers ${size} MiB exact byte
 
 test('private output codec preserves all bytes, Unicode, surrogate replacement and exact pre-allocation limits', async () => {
   const { e: encode, d: decode, a: byteLength, g: readBytes } = await import('../../ohos/process/build/just-bash/chunks/chunk-GN6CQ3J4.js');
-  for (const text of ['', '\0\r\n', '"Chinese🙂"', '\ud800', '\udc00', 'a\ud800Z\udc00🙂', '"middle"'.repeat(8193)]) {
+  for (const text of ['', '\0\r\n', '中文🙂', '\ud800', '\udc00', 'a\ud800Z\udc00🙂', '中'.repeat(8193)]) {
     const expected = Buffer.from(text, 'utf8');
     assert.equal(byteLength(text), expected.length);
     assert.equal(encode(text), expected.toString('latin1'));

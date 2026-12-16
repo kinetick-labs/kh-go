@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { createFileSearch } from '../tools/file-reference-fixture.mjs';
 
-test('Bare queries rank by the original name and path score; scoring does not truncate file names', {
-  skip: !process.env.DSH_PREFIX && 'DSH_PREFIX with overlay applied is required',
+test('裸查询按原有名称和路径分数排名，评分不截取文件名', {
+  skip: !process.env.DSH_PREFIX && '需要已应用覆片的 DSH_PREFIX',
 }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'file-reference-name-match-'));
   t.after(() => rm(root, { recursive: true, force: true }));

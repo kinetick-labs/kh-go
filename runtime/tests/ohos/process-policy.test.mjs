@@ -56,11 +56,11 @@ async function agent(cwd = work) {
 }
 const execute = async (owner, command, args = {}) => (await ctx.tools.execute({
   calls: [{ id: `call-${++id}`, name: 'bash',
-    arguments: JSON.stringify({ description: '"Verify HarmonyOS virtual shell permissions"', command, ...args }) }],
+    arguments: JSON.stringify({ description: '验证鸿蒙虚拟 shell 权限', command, ...args }) }],
   agent: owner, signal: new AbortController().signal,
 })).results[0].result;
 
-test('"Real tool-bash displays the same-origin command list and existing sandbox approval parameters"', async () => {
+test('真实tool-bash展示同源命令清单及现有sandbox审批参数', async () => {
   const tool = ctx.tools.get('bash');
   assert.equal(ctx.shell.sandboxMode, 'read-only');
   assert.match(tool.description, /鸿蒙本机使用虚拟 shell/);
@@ -75,7 +75,7 @@ test('"Real tool-bash displays the same-origin command list and existing sandbox
   assert.ok(tool.parameters.properties.sandbox_permissions);
 });
 
-test('"Default read-only real tool-bash succeeds on reads, fails on writes, and outputs the original rejection marker"', async () => {
+test('默认read-only真实tool-bash读成功、写失败，输出原拒绝标记', async () => {
   const owner = await agent();
   await writeFile(join(work, 'readable'), 'readable');
   const read = await execute(owner, 'cat readable');
@@ -89,12 +89,12 @@ test('"Default read-only real tool-bash succeeds on reads, fails on writes, and 
   assert.equal(await exists(join(work, 'denied')), false);
 });
 
-test('"Real ApprovalService does not write before waiting for a response; after a single approval it writes and records asked/decided"', async () => {
+test('真实ApprovalService等待答复前不写；一次批准后才写并记录asked/decided', async () => {
   const owner = await agent();
   const asked = Promise.withResolvers(), answer = Promise.withResolvers();
   const off = ctx.on('approval/request', request => { asked.resolve(request); return answer.promise; });
   try {
-    const running = execute(owner, 'echo granted > approved', { sandbox_permissions: 'workspace-write', justification: '"Write to this test file to verify that one approval takes effect."' });
+    const running = execute(owner, 'echo granted > approved', { sandbox_permissions: 'workspace-write', justification: '写入这个测试文件以验证一次批准生效。' });
     const request = await asked.promise;
     assert.equal(request.toolName, 'bash');
     assert.equal(await exists(join(work, 'approved')), false);
@@ -114,10 +114,10 @@ test('"Real ApprovalService does not write before waiting for a response; after 
   } finally { off(); }
 });
 
-test('"Both rejection and missing response channel are closed before tool execution, preserving the approval audit"', async () => {
+test('拒绝与缺失答复通道都在工具执行前关闭，保留审批审计', async () => {
   const owner = await agent();
   let off = ctx.on('approval/request', () => Promise.resolve('rejected'));
-  const args = { sandbox_permissions: 'workspace-write', justification: '"Only used as a rejection regression test."' };
+  const args = { sandbox_permissions: 'workspace-write', justification: '仅作为拒绝回归测试。' };
   const rejected = await execute(owner, 'echo forbidden > rejection', args);
   off();
   assert.equal(rejected.isError, true);
@@ -128,7 +128,7 @@ test('"Both rejection and missing response channel are closed before tool execut
   assert.equal(ctx.subprocess.backend.live.size, 0);
 });
 
-test('"workspace-write is narrowed by the calling Session root and cannot write to another authorized workspace via internal symlinks"', async () => {
+test('workspace-write按调用Session根收窄，不能沿内部符号链接写入另一个授权工作区', async () => {
   const a = join(work, 'session-a'), b = join(work, 'session-b');
   await Promise.all([mkdir(a), mkdir(b)]);
   await writeFile(join(b, 'secret'), 'unchanged');
@@ -144,18 +144,18 @@ test('"workspace-write is narrowed by the calling Session root and cannot write 
   assert.equal(await readFile(join(b, 'secret'), 'utf8'), 'unchanged');
 });
 
-test('"Approved danger-full-access still cannot cross the host directories authorized at startup"', async () => {
+test('已批准danger-full-access仍不能越过启动授权的宿主目录', async () => {
   const owner = await agent();
   const off = ctx.on('approval/request', () => Promise.resolve('allowed-once'));
   try {
-    const result = await execute(owner, `echo forbidden > '${join(outside, 'outside')}'`, { sandbox_permissions: 'danger-full-access', justification: '"Check that platform boundaries remain effective in approved mode."' });
+    const result = await execute(owner, `echo forbidden > '${join(outside, 'outside')}'`, { sandbox_permissions: 'danger-full-access', justification: '检查平台边界在已批准模式下仍有效。' });
     assert.equal(result.isError, false);
     assert.notEqual(result.value.exitCode, 0);
     assert.equal(await exists(join(outside, 'outside')), false);
   } finally { off(); }
 });
 
-test('"Restricted argv tickets cannot be forged or replayed; cancelling preparation leaves no authorization ticket"', async () => {
+test('受限argv票据不能伪造、不能重放，取消准备不留授权票据', async () => {
   const spec = { cwd: work, stdio: { stdin: 'ignore', stdout: { maxBytes: 100 }, stderr: { maxBytes: 100 } }, graceMs: 100 };
   assert.throws(() => ctx.subprocess.spawn({ ...spec, argv: ['/dsh-go/ohos/confined', 'forged'] }), { code: 'ERR_OHOS_INVALID_CONFINEMENT' });
   const prepared = await ctx.sandbox.confine(['bash', '-c', 'true'], { mode: 'read-only', workspaceRoot: work });
@@ -167,7 +167,7 @@ test('"Restricted argv tickets cannot be forged or replayed; cancelling preparat
   assert.equal(ctx.subprocess.backend.prepared.size, 0);
 });
 
-test('"A NUL command in real tool-bash cannot bypass spawn argument validation via a prepare ticket"', async () => {
+test('真实tool-bash的NUL命令不能经prepare票据绕过spawn参数校验', async () => {
   const argv = ['bash', '-c', 'printf A\0B'];
   const spec = { cwd: work, stdio: { stdin: 'ignore', stdout: { maxBytes: 100 }, stderr: { maxBytes: 100 } }, graceMs: 100 };
   assert.throws(() => ctx.subprocess.spawn({ ...spec, argv }), TypeError);
@@ -179,7 +179,7 @@ test('"A NUL command in real tool-bash cannot bypass spawn argument validation v
   assert.equal(ctx.subprocess.backend.live.size, 0);
 });
 
-test('"Cancellation after directory checks complete preserves the ABORTED identity and does not start a Worker"', async () => {
+test('目录检查完成后的取消保留 ABORTED 身份且不启动 Worker', async () => {
   const { createHook } = await import('node:async_hooks');
   const owner = await agent();
   owner.session.append('sandbox/mode', { mode: 'danger-full-access' });
@@ -200,7 +200,7 @@ test('"Cancellation after directory checks complete preserves the ABORTED identi
     hook.enable();
     const batch = await ctx.tools.execute({ agent: owner, signal: controller.signal,
       calls: [{ type: 'tool-call', id: `cancel-after-directory-${++id}`, name: 'bash',
-        arguments: JSON.stringify({ description: '"Verify the official error identity of a cancelled command"',
+        arguments: JSON.stringify({ description: '验证已取消命令的官方错误身份',
           command: 'printf forbidden > pre-abort-not-written' }) }],
     });
     const result = batch.results[0].result;

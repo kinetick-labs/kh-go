@@ -1,4 +1,4 @@
-// Actual pinned KH Go consumers, using the environment captured inside HostCore.
+// Actual pinned DSH consumers, using the environment captured inside HostCore.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
@@ -20,7 +20,7 @@ const actual = { home: homedir(), dsh: paths.resolveDshHome(), agents: paths.res
 assert.equal(actual.home, desired.home);
 assert.equal(actual.dsh, desired.dsh);
 assert.equal(actual.agents, desired.agents);
-assert.equal(paths.expandHomePath('~/Chinese'), join(desired.home, 'Chinese'));
+assert.equal(paths.expandHomePath('~/中文'), join(desired.home, '中文'));
 const control = { signal: new AbortController().signal, invalidate() {} };
 // Only the optional Cordis fs service is absent. The real provider reads Node fs.
 const provider = new FileSystemSkillProvider({ get() { return undefined; } }, control, { watch: false });
@@ -32,12 +32,12 @@ await provider.dispose();
 assert(roots.some(row => row.source === 'user-agents' && row.path === join(desired.agents, 'skills')));
 assert(skills.some(row => row.name === 'dsh-home-proof'));
 assert(skills.some(row => row.name === 'agents-home-proof'));
-assert(rendered.text.includes('DSH_GLOBAL_FIXTURE_Chinese'));
-assert(rendered.text.includes('AGENTS_GLOBAL_FIXTURE_Chinese'));
+assert(rendered.text.includes('DSH_GLOBAL_FIXTURE_中文'));
+assert(rendered.text.includes('AGENTS_GLOBAL_FIXTURE_中文'));
 assert(discovered.some(row => row.absolutePath === join(desired.agents, 'AGENTS.md')));
 await writeFile(output, JSON.stringify({
-  scope: 'Real fixed KH Go path helpers, skill provider and instruction loader on Linux; Host-captured environment. Not Ark or a device.',
+  scope: 'Real fixed DSH path helpers, skill provider and instruction loader on Linux; Host-captured environment. Not Ark or a device.',
   desired, actual, roots, skillSources: skills.map(row => ({ name: row.name, source: row.source, path: row.path })),
   discovered, instructionText: rendered.text, assertionsPassed: true,
 }, null, 2) + '\n');
-console.log('Actual KH Go HOME, DSH_HOME, DSH_AGENTS_HOME, skills and AGENTS.md consumers matched the guest layout.');
+console.log('Actual DSH HOME, DSH_HOME, DSH_AGENTS_HOME, skills and AGENTS.md consumers matched the guest layout.');

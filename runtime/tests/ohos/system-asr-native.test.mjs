@@ -27,9 +27,9 @@ test('PCM copy and 20ms pacing preserve order without bursting queued frames', a
 
 test('sentence final is separate from session completion and late cancelled results are ignored', async () => {
   const f = asrFixture(), asr = f.make(); await asr.start(); const e = f.engines[0];
-  e.result('you'); e.result('Hello', true); e.result('Next sentence');
-  assert.deepEqual(f.events.map(v => [v.type, v.text]), [['partial', 'you'], ['final', 'Hello'], ['partial', 'Next sentence']]);
-  assert.equal(e.shutdowns, 0); await asr.stop(false); e.result('Late', true, true);
+  e.result('你'); e.result('你好', true); e.result('下一句');
+  assert.deepEqual(f.events.map(v => [v.type, v.text]), [['partial', '你'], ['final', '你好'], ['partial', '下一句']]);
+  assert.equal(e.shutdowns, 0); await asr.stop(false); e.result('晚到', true, true);
   assert.equal(f.events.length, 3); assert.equal(e.shutdowns, 1);
 });
 
@@ -48,7 +48,7 @@ test('55 second rollover waits for completion and keeps transition audio bounded
   asr.feed(frame()); await f.advance(100); assert.equal(e.audio.length, 2750);
   const old = e.starts[0].sessionId; e.complete(); await settle();
   assert.equal(e.starts.length, 2); assert.notEqual(e.starts[1].sessionId, old);
-  e.result('Old result', false, false, old); assert.equal(f.events.length, 0);
+  e.result('旧结果', false, false, old); assert.equal(f.events.length, 0);
   await f.advance(20); assert.equal(e.audio.length, 2751);
   assert.equal(e.audio.at(-1).id, e.starts[1].sessionId); await asr.stop(false);
 });
@@ -73,8 +73,8 @@ test('finalizing stop flushes queued PCM, waits for complete, then releases the 
   const f = asrFixture({ autoComplete: false }), asr = f.make(); await asr.start(); const e = f.engines[0];
   asr.feed(frame()); const ending = asr.stop(true); let done = false; ending.then(() => { done = true; });
   await f.advance(20); assert.equal(e.audio.length, 1); assert.equal(e.finishes.length, 1); assert.equal(done, false);
-  e.result('Done', true, true); e.complete(); await ending;
-  assert.equal(e.shutdowns, 1); assert.equal(f.events.at(-1).text, 'Done'); assert.equal(f.timers.size, 0);
+  e.result('完成', true, true); e.complete(); await ending;
+  assert.equal(e.shutdowns, 1); assert.equal(f.events.at(-1).text, '完成'); assert.equal(f.timers.size, 0);
 });
 
 
@@ -85,8 +85,8 @@ test('finalizing during rollover preserves queued tail before releasing', async 
   await settle(); assert.equal(done, false);
   e.complete(); await settle(); assert.equal(e.starts.length, 2);
   await f.advance(20); assert.equal(e.audio.length, 2751);
-  e.result('Last sentence', true, true); e.complete(); await ending;
-  assert.equal(f.events.at(-1).text, 'Last sentence'); assert.equal(e.shutdowns, 1);
+  e.result('尾句', true, true); e.complete(); await ending;
+  assert.equal(f.events.at(-1).text, '尾句'); assert.equal(e.shutdowns, 1);
 });
 
 test('active ordinary dictation excludes captions; idle prewarm is physically retired first', async () => {

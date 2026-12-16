@@ -35,7 +35,7 @@ test('real OH PluginManager inspects, installs, updates and removes a registry J
 for (const [label, definition, code] of [
   ['no bundle declaration', { manifest: { dsh: {} } }, 'not-bundle'],
   ['invalid bundle YAML', { yaml: '[invalid: [\n' }, 'operation-error'],
-  ['incompatible KH Go engine', { manifest: { engines: { dsh: '>=999.0.0' } } }, 'incompatible-version'],
+  ['incompatible DSH engine', { manifest: { engines: { dsh: '>=999.0.0' } } }, 'incompatible-version'],
 ]) test(`post-install ${label} restores profile files and root links`, { timeout: 30000 }, async t => {
   const f = await fixture(t, { '1.0.0': definition });
   await writeFile(join(f.dir, 'user-note.txt'), 'keep existing user data');

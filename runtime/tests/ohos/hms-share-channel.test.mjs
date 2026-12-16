@@ -63,14 +63,14 @@ test('actual channel names, missing method and unsupported/no-Ability are explic
 
 test('text and HTTP URI use content, subject/title, SINGLE; numeric origin becomes pixels', async t => {
   const f = await shareFixture(t);
-  const request = send(f, { uri: 'https://example.test/path?a=1', subject: 'Theme', title: 'Title',
+  const request = send(f, { uri: 'https://example.test/path?a=1', subject: '主题', title: '标题',
     originX: 10, originY: 20, originWidth: 4, originHeight: 6 });
   await settle(f);
   const panel = f.panels[0];
   assert.equal(panel.data.records[0].content, 'https://example.test/path?a=1');
   assert.equal(panel.data.records[0].utd, 'general.hyperlink');
   assert.equal(panel.data.records[0].uri, undefined);
-  assert.equal(panel.data.records[0].title, 'Title');
+  assert.equal(panel.data.records[0].title, '标题');
   assert.equal(panel.context, f.ui); assert.equal(panel.options.selectionMode, 0);
   assert.deepEqual(JSON.parse(JSON.stringify(panel.options.anchor)), { windowOffset: { x: 25, y: 50 }, size: { width: 10, height: 15 } });
   assert.equal(request.replies.length, 0, 'show resolved does not describe user result');
@@ -78,7 +78,7 @@ test('text and HTTP URI use content, subject/title, SINGLE; numeric origin becom
 });
 
 test('completed first replies once but still owns physical panel until dismiss', async t => {
-  const f = await shareFixture(t); const request = send(f, { text: 'Share' }); await settle(f);
+  const f = await shareFixture(t); const request = send(f, { text: '分享' }); await settle(f);
   const panel = f.panels[0]; const completed = [...panel.listeners.get('shareCompleted')][0];
   panel.emit('shareCompleted', success('target#module#ability'));
   assert.equal((await request.done).value, 'target#module#ability');
@@ -91,7 +91,7 @@ test('completed first replies once but still owns physical panel until dismiss',
 });
 
 test('dismiss first never guesses cancelled and ignores later completion, no timing heuristic', async t => {
-  const f = await shareFixture(t); const request = send(f, { text: 'Share' }); await settle(f);
+  const f = await shareFixture(t); const request = send(f, { text: '分享' }); await settle(f);
   const panel = f.panels[0], late = [...panel.listeners.get('shareCompleted')][0];
   panel.emit('dismiss'); assert.equal((await request.done).value, UNAVAILABLE);
   late(success('SystemShare_CopyToPasteboard')); assert.equal(request.replies.length, 1);
@@ -144,13 +144,13 @@ test('synchronous construction/listener/show and asynchronous show failures sett
 
 test('real multi-file snapshot handles partial reads/writes, generic UTD and text in first description', async t => {
   const f = await shareFixture(t, { maxRead: 101, maxWrite: 17 });
-  const bytes = Buffer.from('Multibyte\n'.repeat(200));
-  const one = await f.local('same-name.pdf', bytes), two = await f.local('Subdirectory/SameName.unknown', 'other', f.app.tempDir);
-  const request = send(f, { paths: [one, two], mimeTypes: ['application/pdf', 'application/x-unknown'], text: 'Description' });
+  const bytes = Buffer.from('多字节\n'.repeat(200));
+  const one = await f.local('同名.pdf', bytes), two = await f.local('子目录/同名.unknown', 'other', f.app.tempDir);
+  const request = send(f, { paths: [one, two], mimeTypes: ['application/pdf', 'application/x-unknown'], text: '说明' });
   await settle(f); const panel = f.panels[0];
   assert.equal(panel.options.selectionMode, 1); assert.equal(panel.data.records.length, 2);
   assert.equal(panel.data.records[0].utd, 'com.adobe.pdf'); assert.equal(panel.data.records[1].utd, 'general.file');
-  assert.equal(panel.data.records[0].description, 'Description'); assert.equal(panel.data.records[1].content, undefined);
+  assert.equal(panel.data.records[0].description, '说明'); assert.equal(panel.data.records[1].content, undefined);
   const copies = panel.data.records.map(record => decodeURIComponent(record.uri.slice('file://io.dsh.app'.length)));
   assert.deepEqual(await fsp.readFile(copies[0]), bytes); assert.equal(await fsp.readFile(copies[1], 'utf8'), 'other');
   assert(copies.every(path => path.startsWith(f.app.filesDir + '/dsh-share-out/')));
@@ -180,7 +180,7 @@ test('different Ability cache and temp directories remain shareable with applica
   assert.notEqual(f.ui.tempDir, f.app.tempDir);
   const roots = [f.ui.cacheDir, f.ui.tempDir, f.app.cacheDir, f.app.tempDir, f.workspace];
   const paths = [];
-  for (let i = 0; i < roots.length; i++) paths.push(await f.local('Chinese export/' + i + '.txt', 'payload-' + i, roots[i]));
+  for (let i = 0; i < roots.length; i++) paths.push(await f.local('中文 导出/' + i + '.txt', 'payload-' + i, roots[i]));
   const request = send(f, { paths, mimeTypes: paths.map(() => 'text/plain') });
   await until(() => f.panels.some(panel => panel.visible) || request.replies.length > 0, 'share accepted or rejected');
   assert.equal(request.replies.length, 0, JSON.stringify(request.replies));
@@ -236,7 +236,7 @@ test('outgoing 300 MiB aggregate cap rejects a sparse oversized file before copy
 test('malformed args, huge metadata, unsafe URI/path and incomplete origin fail before IO', async t => {
   const f = await shareFixture(t);
   const values = [ {}, { text: 'x', uri: 'https://example.test/' }, { uri: 'file:///private' }, { text: '\uD800' },
-    { text: 'middle'.repeat(70000) }, { paths: ['/x'], mimeTypes: [] }, { paths: ['file://other/x'], mimeTypes: ['text/plain'] },
+    { text: '中'.repeat(70000) }, { paths: ['/x'], mimeTypes: [] }, { paths: ['file://other/x'], mimeTypes: ['text/plain'] },
     { text: 'x', originX: 2 }, { text: 'x', originX: 0, originY: 0, originWidth: NaN, originHeight: 1 } ];
   for (const args of values) assert((await send(f, args).done).error);
   assert.equal(f.opens.length, 0); assert.equal(f.panels.length, 0);
@@ -315,8 +315,8 @@ test('a real 31 MiB incoming file is copied with bounded requests and closed des
     beforeWrite: ({ buffer }) => { maxWrite = Math.max(maxWrite, buffer.byteLength); },
   });
   const payload = Buffer.alloc(31 * 1024 * 1024, 0x5a);
-  const source = await f.external('Chinese large-file.bin', payload);
-  f.receive([{ uri: source.uri, title: 'Chinese large-file.bin', utd: 'general.file' }]);
+  const source = await f.external('中文 大文件.bin', payload);
+  f.receive([{ uri: source.uri, title: '中文 大文件.bin', utd: 'general.file' }]);
   await ready(f); await waitEvents(f, 1);
   const event = f.delivered[0].value;
   assert.deepEqual(event.skipped, []);
@@ -330,7 +330,7 @@ test('a real 31 MiB incoming file is copied with bounded requests and closed des
 
 test('external authority policy refuses private/self/HTTP/traversal before open and missing grant is unreadable', async t => {
   const f = await shareFixture(t);
-  const bad = ['file:///private', 'file://io.dsh.app/private', 'file://IO.KH Go.APP.provider/private', 'http://other/a',
+  const bad = ['file:///private', 'file://io.dsh.app/private', 'file://IO.DSH.APP.provider/private', 'http://other/a',
     'file://other/../private', 'file://other/%2e%2e/private', 'file://other/a%00b', 'file://other/%ZZ'];
   f.receive(bad.map(uri => ({ uri, utd: 'general.file' }))); await ready(f); await waitEvents(f, 1);
   assert.equal(f.opens.length, 0); assert.equal(f.delivered[0].value.files.length, 0);
@@ -340,15 +340,15 @@ test('external authority policy refuses private/self/HTTP/traversal before open 
 });
 
 test('URI-derived filename is preserved when title is absent, including .dshgo routing extension', async t => {
-  const f = await shareFixture(t); const source = await f.external('Chinese config.dshgo', '{}');
+  const f = await shareFixture(t); const source = await f.external('中文 配置.dshgo', '{}');
   f.receive([{ uri: source.uri, utd: 'general.file' }]); await ready(f); await waitEvents(f, 1);
-  assert.equal(f.delivered[0].value.files[0].name, 'Chinese config.dshgo');
+  assert.equal(f.delivered[0].value.files[0].name, '中文 配置.dshgo');
 });
 
 test('text is bounded without splitting a surrogate and names cannot escape staging directory', async t => {
   const f = await shareFixture(t); const source = await f.external('file', 'data');
   f.receive([{ content: 'x'.repeat(199999) + '🙂', title: 'subject', utd: 'general.plain-text' },
-    { uri: source.uri, title: '../../' + 'Chinese'.repeat(200) + '.dshgo', utd: 'general.file' }]);
+    { uri: source.uri, title: '../../' + '汉'.repeat(200) + '.dshgo', utd: 'general.file' }]);
   await ready(f); await waitEvents(f, 1); const event = f.delivered[0].value;
   assert.equal(event.text.length, 199999); assert(event.files[0].name.endsWith('.dshgo'));
   assert(Buffer.byteLength(event.files[0].name) <= 240); assert(!event.files[0].name.includes('/'));

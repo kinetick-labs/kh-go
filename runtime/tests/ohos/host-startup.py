@@ -163,7 +163,7 @@ def main():
             baselineSHA256=sha(args.baseline_runner))
         rows[-1]['newHostContractWouldPass'] = False
 
-    # Real pre-entry KH Go resolution + network + publication, instrumented outside
+    # Real pre-entry DSH resolution + network + publication, instrumented outside
     # the dedicated host argv contract. Simulation/observer imports are TEST ONLY.
     linked = build / 'libpublication-test-linked.so'
     for strict in [False, True]:
@@ -211,7 +211,7 @@ def main():
                 return p.returncode != 0 and error in p.stderr and outcome == {
                     'failure': error, 'network': network, 'publication': False} and not (home / 'ohos-ownership').exists()
             run(label, arguments, env, check,
-                scope='test-only predecessor simulation/observer; actual locked KH Go entry resolved, then pre-entry observer exits')
+                scope='test-only predecessor simulation/observer; actual locked DSH entry resolved, then pre-entry observer exits')
 
     # Same alternate single pin is consumed by JS and generated native guard.
     version = args.out / 'version-mutant'; version.mkdir(exist_ok=True)

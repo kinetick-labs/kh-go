@@ -76,7 +76,7 @@ try {
   const writer = new Context();
   await jsonl.apply(writer, { root: join(originalHome, 'sessions'), compression: 'zstd', listConcurrency: 2 });
   const session = Session.create('original-conversation', undefined, { ...Session.create('original-conversation').header, cwd: workspace });
-  session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Synthetic original conversation to preserve. Original conversation.' }], source: { kind: 'user' } }), { surfaceOp: 'append' });
+  session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Synthetic original conversation to preserve. 原始对话。' }], source: { kind: 'user' } }), { surfaceOp: 'append' });
   const handle = await writer.sessionPersistence.create(session.header);
   await handle.append(session.snapshotEvents()); await handle.flush(); await handle.close();
   const originalLog = (await writer.sessionPersistence.stat(session.id)).location.path;
@@ -169,7 +169,7 @@ try {
   const command = `printf 'DSH_RECOVERY_ENV:%s|%s\\n' "\${DSH_HOME-unset}" "\${DSH_APP_ORIGINAL_HOME-unset}"; ${quote(process.execPath)} ${quote(helper)} export ${quote(archive)}; printf '\\nDSH_RECOVERY_EXIT:%s\\n' "$?"\n`;
   socket.send(JSON.stringify({ type: 'item', streamId: 'terminal', value: { type: 'write', sequence: 1, data: command } }));
   await next(m => m.type === 'item' && m.streamId === 'terminal' && m.value.type === 'output' && /DSH_RECOVERY_EXIT:\d+(?:\r?\n|\u001b)/.test(terminalOutput));
-  assert.match(terminalOutput, /DSH_RECOVERY_ENV:unset\|unset\r?\n/, 'Real user terminal strips KH Go environment.');
+  assert.match(terminalOutput, /DSH_RECOVERY_ENV:unset\|unset\r?\n/, 'Real user terminal strips DSH environment.');
   assert.equal(terminalOutput.match(/DSH_RECOVERY_EXIT:(\d+)(?:\r?\n|\u001b)/)[1], '0', terminalOutput);
   facts.terminalDshEnvironmentScrubbed = true; facts.exportThroughTerminal = true;
   const stat = await rpc('workspaceFiles/stat', { workspaceFileScopeId: created.sessionId, path: archive });

@@ -23,7 +23,7 @@ if (isMainThread) {
   });
   const report = {
     schema: 1,
-    scope: 'Actual KH Go bin and sole preload; actual WorkspaceFiles.changes/list/search, registered workspaceFileScope resolver, SessionStore/Session, SandboxedFileSystem, read-only policy and OhSubprocessRuntime. SDK chooser/Preferences doubles. Direct service component, not Dart/carrier/Gateway, full Web Host, persistent Session, external-change delivery, SDK or phone.',
+    scope: 'Actual DSH bin and sole preload; actual WorkspaceFiles.changes/list/search, registered workspaceFileScope resolver, SessionStore/Session, SandboxedFileSystem, read-only policy and OhSubprocessRuntime. SDK chooser/Preferences doubles. Direct service component, not Dart/carrier/Gateway, full Web Host, persistent Session, external-change delivery, SDK or phone.',
     started: new Date().toISOString(), expected, expectedSearch,
     cases: names.map(name => ({ name, status: 'BLOCKED', pass: false,
       targetCallStarted: false, targetEntered: false, targetReturned: false, targetRejected: false })),

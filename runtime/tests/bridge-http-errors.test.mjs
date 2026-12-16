@@ -1,4 +1,4 @@
-// Real bridge HTTP dispatch with modeled Cordis/Connection services; no KH Go prefix.
+// Real bridge HTTP dispatch with modeled Cordis/Connection services; no DSH prefix.
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {readFileSync} from 'node:fs';

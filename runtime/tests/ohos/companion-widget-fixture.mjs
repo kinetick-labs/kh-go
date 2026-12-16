@@ -139,7 +139,7 @@ export async function widgetFixture(t, options = {}) {
     instances.push(instance); return instance;
   }
   const first = attach();
-  function call(args = new Map([['name', 'Whale girl']]), method = 'update', target = first) {
+  function call(args = new Map([['name', '鲸鱼娘']]), method = 'update', target = first) {
     if (!target.methods?.handler) return { done: Promise.resolve({ missing: true }), replies: [{ missing: true }] };
     const done = deferred(), replies = [];
     const reply = value => { replies.push(value); done.resolve(value); };

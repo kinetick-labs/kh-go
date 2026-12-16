@@ -66,7 +66,7 @@ test('modified sort keeps fractional timestamps through the physical filesystem 
 
 test('public glob uses fractional modification order for its bounded page', async t => {
   const f = await fixture(t);
-  assert.ok(process.env.OHOS_TEST_PROCESS_PREFIX, 'Use a pinned OHOS KH Go prefix');
+  assert.ok(process.env.OHOS_TEST_PROCESS_PREFIX, 'Use a pinned OHOS DSH prefix');
   const require = createRequire(join(resolve(process.env.OHOS_TEST_PROCESS_PREFIX), 'package.json'));
   const load = name => import(pathToFileURL(require.resolve('@deepseek-ai/' + name)));
   const [{ Context }, { SystemPrompt }, { ToolRuntime }, nativeRegistry, { SessionProjectionRegistry },

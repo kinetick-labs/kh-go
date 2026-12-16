@@ -17,7 +17,7 @@ const execute = promisify(execFile);
 const nativeNode = process.env.DSH_FILES_NATIVE_NODE ?? process.execPath;
 const createdAt = Date.parse('2026-12-12T00:00:00Z') / 1000;
 const inputOf = changes => ({ data: Uint8Array.of(0, 1, 2, 13, 10, 255),
-  filename: 'Image🙂.png', mediaType: 'image/png', expiresAfterSeconds: 3600, ...changes });
+  filename: '图片🙂.png', mediaType: 'image/png', expiresAfterSeconds: 3600, ...changes });
 
 async function rejectedIdentity(promise, reason) {
   let caught = false;
@@ -58,7 +58,7 @@ test('pre-aborted Files list, retrieve and delete never enter their transport', 
 
 for (const [label, changes] of [
   ['Chinese name and view offset', {}],
-  ['quoted CRLF filename', { filename: 'Chinese"line\r\nnext.png' }],
+  ['quoted CRLF filename', { filename: '中文"line\r\nnext.png' }],
   ['lone UTF16 name', { filename: 'bad\ud800.png' }],
   ['empty filename parameter is omitted', { filename: '' }],
   ['Blob MIME case normalization', { mediaType: 'IMAGE/PNG' }],

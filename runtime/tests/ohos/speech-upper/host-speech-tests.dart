@@ -120,7 +120,7 @@ Future<Map<String, Object?>> preflightFalse() async {
   final events = <SpeechOutEvent>[];
   final sub = out.events.listen(events.add);
   try {
-    out..add('This is a voice line that needs to be played.')..finish();
+    out..add('这是一句需要播放的语音。')..finish();
     await settle();
     return {'pass': speech.asked.isEmpty && events.whereType<SpeechOutFailed>().length == 1,
       'synthesisCalls': speech.asked.length, 'failedEvents': events.whereType<SpeechOutFailed>().length,
@@ -135,7 +135,7 @@ Future<Map<String, Object?>> stopDuringOpen() async {
   final out = output(() async => speech, audio.audio);
   final sub = out.events.listen((_) {});
   try {
-    out..add('This will wait for the native player to open.')..finish();
+    out..add('这里将等待原生播放器打开。')..finish();
     await audio.entered.future.timeout(const Duration(seconds: 2));
     out.stop();
     gate.complete(true);
@@ -152,7 +152,7 @@ Future<Map<String, Object?>> invalidWrite() async {
   final events = <SpeechOutEvent>[];
   final sub = out.events.listen(events.add);
   try {
-    out..add('An invalid native stream must report an explicit error.')..finish();
+    out..add('失效的原生流必须明确报错。')..finish();
     await settle();
     return {'pass': events.whereType<SpeechOutFailed>().length == 1 && audio.writes == 1,
       'failedEvents': events.whereType<SpeechOutFailed>().length, 'writes': audio.writes,
@@ -170,7 +170,7 @@ Future<Map<String, Object?>> pullBound() async {
   final out = output(() async => speech, audio.audio);
   final sub = out.events.listen((_) {});
   try {
-    out..add('Backpressure is needed when the network producer is faster than the player.')..finish();
+    out..add('网络生产者比播放器更快时需要背压。')..finish();
     await settle(60);
     return {'pass': produced <= 4 && audio.waitingBytes <= 209536,
       'producedChunksWhileConsumerBlocked': produced, 'nativeQueuedBytes': audio.waitingBytes,
@@ -198,7 +198,7 @@ Future<Map<String, Object?>> bridgeFirstChunk() async {
   final speech = await bridgeSpeech(connection);
   final first = Completer<void>(), done = Completer<void>();
   final chunks = <List<int>>[];
-  final sub = speech.synthesize('Local explicit fixture').listen((bytes) {
+  final sub = speech.synthesize('本地明确夹具').listen((bytes) {
     chunks.add(bytes.toList()); if (!first.isCompleted) first.complete();
   }, onError: (Object error, StackTrace stack) { if (!done.isCompleted) done.completeError(error, stack); },
      onDone: () { if (!done.isCompleted) done.complete(); });

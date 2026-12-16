@@ -8,11 +8,11 @@ test('real EntryAbility registers external ASR; channel preserves run, sentence 
   await a.invoke('start', { run: 7 });
   await a.invoke('feed', { run: 7, bytes: pcm() }); await f.advance(20);
   assert.equal(f.engines[0].audio.length, 1);
-  f.engines[0].result('Sentence 1', true); f.engines[0].result('Sentence 2');
-  assert.deepEqual(f.channelEvents.map(e => [e.run, e.type, e.text]), [[7, 'final', 'Sentence 1'], [7, 'partial', 'Sentence 2']]);
+  f.engines[0].result('句一', true); f.engines[0].result('句二');
+  assert.deepEqual(f.channelEvents.map(e => [e.run, e.type, e.text]), [[7, 'final', '句一'], [7, 'partial', '句二']]);
   await a.invoke('stop', { run: 7, finalize: true });
   assert.equal(f.engines[0].shutdowns, 1);
-  assert.equal(f.channelEvents.at(-1).text, 'Sentence 2');
+  assert.equal(f.channelEvents.at(-1).text, '句二');
 });
 
 test('replaced engine cancels unresolved creation physically before the next ASR starts', async () => {
@@ -24,8 +24,8 @@ test('replaced engine cancels unresolved creation physically before the next ASR
   opening.resolve(); await assert.rejects(old, /cancelled|retired/); await next;
   assert.equal(f.engines.length, 2); assert.equal(f.engines[0].starts.length, 0);
   assert.equal(f.engines[0].shutdowns, 1); assert.equal(f.engines[1].starts.length, 1);
-  f.engines[0].listener.onResult('old', { result: 'Late', isFinal: false, isLast: false });
-  assert.equal(f.channelEvents.filter(e => e.text === 'Late').length, 0);
+  f.engines[0].listener.onResult('old', { result: '迟到', isFinal: false, isLast: false });
+  assert.equal(f.channelEvents.filter(e => e.text === '迟到').length, 0);
   await b.invoke('stop', { run: 2, finalize: false });
 });
 

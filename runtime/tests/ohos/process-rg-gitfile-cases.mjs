@@ -2,7 +2,7 @@ export const fixtureFiles = {
   '.gitignore': 'ignored.txt\nignored-dir/\n',
   '.ignore': 'ignore-only.txt\n',
   '.rgignore': 'rg-only.txt\n',
-  'keep.txt': 'needle Chinese\n',
+  'keep.txt': 'needle 中文\n',
   'other.md': 'needle markdown\n',
   'ignored.txt': 'needle gitignored\n',
   'ignore-only.txt': 'needle ignore\n',

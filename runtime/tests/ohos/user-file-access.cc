@@ -28,9 +28,9 @@ int main(int argc, char** argv) {
     fs::create_directories(root / "child"); fs::create_directories(outside);
     std::ofstream(root / "child" / "file.txt") << "inside";
     std::ofstream(outside / "file.txt") << "outside-secret";
-    std::ofstream(root / "Chinese space\".txt") << "Chinese content";
-    const int unicode = dsh::OpenUserFile(root, "Chinese space\".txt");
-    Check(Read(unicode) == "Chinese content", "unicode bytes changed"); close(unicode);
+    std::ofstream(root / "中文 空格\".txt") << "中文内容";
+    const int unicode = dsh::OpenUserFile(root, "中文 空格\".txt");
+    Check(Read(unicode) == "中文内容", "unicode bytes changed"); close(unicode);
     const size_t initial = Fds();
     for (const auto& name : std::vector<std::string>{"../private/file.txt", "/file.txt", "child/../child/file.txt", "child/./file.txt", "child//file.txt", "child/", "", std::string("child/file.txt\0x", 16)}) Reject(root, name);
     Reject("/", "etc/passwd"); Reject(root.string() + "/", "child/file.txt");

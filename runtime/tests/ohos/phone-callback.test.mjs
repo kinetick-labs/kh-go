@@ -16,7 +16,7 @@ import { phoneCatalog } from '../../ohos/phone/catalog.mjs';
 const load = name => import('@deepseek-ai/' + name);
 const proof = 'a'.repeat(64);
 const ok = (effect = 'opened_ui', evidence = effect) => ({ status: 'succeeded', effect, evidence,
-  dispatched: true, code: 'ok', message: 'The system accepted this action.' });
+  dispatched: true, code: 'ok', message: '系统已接受本次动作。' });
 
 // This is an explicit native-seam unit fixture, not a target-device or real-DSO claim.
 function fixture(t) {
@@ -93,7 +93,7 @@ test('cancellation after native dispatch is unknown and never requeues the side 
   assert.equal(f.queue.result(f.auth, lease.request.requestId, lease.executionNonce, ok()).accepted, false);
 });
 
-test('open may background KH Go after dispatch while a confirmed native result remains opened_ui', async t => {
+test('open may background DSH after dispatch while a confirmed native result remains opened_ui', async t => {
   const f = fixture(t), pending = f.enqueue(), lease = f.claim();
   assert(f.native.consume(lease)); f.state.foreground = false; f.native.finish();
   f.queue.result(f.auth, lease.request.requestId, lease.executionNonce, ok());
@@ -128,7 +128,7 @@ test('identical final result retry is idempotent; a conflicting result is reject
 });
 
 test('handoff waits across background, but requires foreground and the current nonce to continue', async t => {
-  const f = fixture(t), pending = f.enqueue('mcp__phone__handoff', { reason: 'Please complete verification' }), lease = f.claim();
+  const f = fixture(t), pending = f.enqueue('mcp__phone__handoff', { reason: '请完成验证' }), lease = f.claim();
   f.native.consume(lease); f.queue.waiting(f.auth, lease.request.requestId, lease.executionNonce);
   f.state.foreground = false;
   assert.throws(() => f.queue.result(f.auth, lease.request.requestId, lease.executionNonce, ok('none', 'user_confirmed')), { code: 'not_foreground' });
@@ -139,7 +139,7 @@ test('handoff waits across background, but requires foreground and the current n
 });
 
 test('600 seconds includes suspended time and a late handoff button cannot restore success', async t => {
-  const f = fixture(t), pending = f.enqueue('mcp__phone__handoff', { reason: 'Waiting' }), lease = f.claim();
+  const f = fixture(t), pending = f.enqueue('mcp__phone__handoff', { reason: '等待' }), lease = f.claim();
   f.native.consume(lease); f.queue.waiting(f.auth, lease.request.requestId, lease.executionNonce);
   f.state.nowMs += 600_000; assert.equal(f.queue.next(f.auth), null);
   assert.equal((await pending.promise).status, 'timed_out'); f.native.finish();
@@ -263,7 +263,7 @@ test('an allowed phone call goes on to the queue; handoff is not asked about twi
   f.native.consume(call.lease); f.native.finish();
   f.queue.result(f.auth, call.lease.request.requestId, call.lease.executionNonce, ok());
   assert.equal((await call.result).isError, false);
-  const handoff = await executing(f, 'handoff', { reason: 'Please log in' });
+  const handoff = await executing(f, 'handoff', { reason: '请登录' });
   assert.equal(f.asks.length, 1, 'handoff waits for continue or stop instead');
   await f.queue.cancel(f.auth, handoff.lease.request.requestId); await handoff.result;
 });

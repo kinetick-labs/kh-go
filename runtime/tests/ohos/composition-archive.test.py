@@ -77,7 +77,7 @@ class ArchiveTests(unittest.TestCase):
             '.manifest.json': b'{"retained":true}\n',
             'empty': b'',
             'node_modules/example/dist/client.node.js': b'export const value = 1;\n',
-            'Chinese/original-bytes.dat': bytes([0, 255, 0xc3, 0xa9, 10]),
+            '中文/原字节.dat': bytes([0, 255, 0xc3, 0xa9, 10]),
         }
         for name, data in self.content.items():
             path = self.files / name
@@ -113,7 +113,7 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(report['members'], len(self.content) + 1)
 
     def test_per_member_deflate_level_is_really_nine(self):
-        data = b''.join((f'{{"key":{n % 731},"text":"same prefix Chinese keyvalue "}}\n'.encode() * (n % 5 + 1))
+        data = b''.join((f'{{"key":{n % 731},"text":"same prefix 中文 keyvalue "}}\n'.encode() * (n % 5 + 1))
                         for n in range(2000))
         self.assertNotEqual(raw_deflate(data, 6), raw_deflate(data, 9))
         (self.files / 'level.dat').write_bytes(data)

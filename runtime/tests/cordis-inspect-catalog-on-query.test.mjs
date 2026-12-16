@@ -5,8 +5,8 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-test('The real Host runner lists providers first; the generated array is only constructed on the first directory query', {
-  skip: !prefix && 'Please set DSH_PREFIX to point to the prepared 0.3 engine',
+test('真实 Host runner 先列 provider，首次目录查询才构造生成数组', {
+  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的 0.3 引擎',
 }, async () => {
   const key = Symbol.for('dsh-test-cordis-catalog-evaluations');
   globalThis[key] = 0;
@@ -57,8 +57,8 @@ test('The real Host runner lists providers first; the generated array is only co
   }
 });
 
-test('Unpackaged provider entries also import the directory only when queried, and preserve the original return value', {
-  skip: !prefix && 'Please set DSH_PREFIX to point to the prepared 0.3 engine',
+test('未打包的 provider 入口也在查询时才导入目录，并保留原返回值', {
+  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的 0.3 引擎',
 }, async () => {
   let catalogs = 0;
   const hook = registerHooks({

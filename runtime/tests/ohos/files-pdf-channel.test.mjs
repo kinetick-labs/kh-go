@@ -111,7 +111,7 @@ test('PathProvider Ability cache remains readable when application cache differs
   const f=await pdfFixture(t,{filesChannel:true});
   const ability={...f.context,cacheDir:join(f.root,'ability-cache'),tempDir:join(f.root,'ability-temp')};
   await fsp.mkdir(ability.cacheDir);await fsp.mkdir(ability.tempDir);
-  const downloaded=join(ability.cacheDir,'Downloaded document.pdf');await fsp.copyFile(f.source,downloaded);
+  const downloaded=join(ability.cacheDir,'下载文档.pdf');await fsp.copyFile(f.source,downloaded);
   const c=f.createFilesPlugin(ability),info=await c.call('pdfInfo',{path:downloaded});
   assert.deepEqual(plain(info.value),f.metadata.pages);
   assert.deepEqual(await c.call('pdfClose'),{value:null});assert.equal(f.fds.size,0);

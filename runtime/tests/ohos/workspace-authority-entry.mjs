@@ -1,4 +1,4 @@
-// Imported after the sole product preload with argv[1] equal to the actual KH Go
+// Imported after the sole product preload with argv[1] equal to the actual DSH
 // bin. SDK picker/Preferences boundaries are explicit fixtures; FD publication,
 // N-API owner, public Cordis runtime and every positive shell Worker are real.
 import { isMainThread, Worker } from 'node:worker_threads';
@@ -15,7 +15,7 @@ if (isMainThread) {
   const { default: OhSubprocessRuntime } = await import(pathToFileURL(join(config.payload, 'runtime/ohos/process/index.mjs')));
   const { borrowProcessGrantAuthority } = await import(pathToFileURL(join(config.payload, 'runtime/ohos/process/files/process-authority.mjs')));
   const { workspaceFixture, until } = await import('./authorized-workspaces-fixture.mjs');
-  const report = { scope: 'real KH Go preload/public factory/native FD; SDK doubles; no full user-session, Linux guest, SDK or device claim',
+  const report = { scope: 'real DSH preload/public factory/native FD; SDK doubles; no full user-session, Linux guest, SDK or device claim',
     scenario: config.scenario, cases: [], started: new Date().toISOString() };
   const cleanups = [], contexts = new Set();
   let f, row, logical, selectedPath, ctx;

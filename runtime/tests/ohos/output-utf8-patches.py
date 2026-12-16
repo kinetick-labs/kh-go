@@ -111,7 +111,7 @@ def main():
     # Android's set is no longer a subset of OHOS's, and real builds use fresh prefixes.
     run(args.candidate_repo, android_candidate, "ohos", "android-to-ohos", expected=1)
     refusal = (args.out / "android-to-ohos.stderr.log").read_text()
-    assert re.fullmatch(r"target ohos: node_modules/\S+ sha256 [0-9a-f]{64} differs from the vetted KH Go "
+    assert re.fullmatch(r"target ohos: node_modules/\S+ sha256 [0-9a-f]{64} differs from the vetted DSH "
                         + re.escape(version) + r" patch chain\n", refusal), refusal
     assert inventory(android_candidate) == android_after
     for path, row in originals.items():

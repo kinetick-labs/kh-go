@@ -32,7 +32,7 @@ function fixture(hooks={}) {
       if(name==='@ohos/flutter_ohos')return{MethodChannel:Channel};
       if(name==='./PastePrompt')return{PastePrompt:realPrompt?.PastePrompt ?? Prompt};
       if(name==='@ohos.pasteboard')return{default:{getSystemPasteboard:()=>({getData:async()=>{
-        reads.push('getData');const text=hooks.read?await hooks.read():'Chinese🔐\nsecret+/%';return{getPrimaryText:()=>text};
+        reads.push('getData');const text=hooks.read?await hooks.read():'中文🔐\nsecret+/%';return{getPrimaryText:()=>text};
       }})}};
       throw Error('unmapped '+name);
     },
@@ -45,7 +45,7 @@ function fixture(hooks={}) {
 }
 test('request opens security UI but never reads before actual success callback',async()=>{
  const f=fixture(),r=f.call();await flush();assert.equal(f.prompts.length,1);assert.deepEqual(f.reads,[]);
- f.prompts[0].click(true);assert.deepEqual(f.reads,['getData']);assert.deepEqual(await r.result,{status:'text',text:'Chinese🔐\nsecret+/%'});await flush();assert.equal(f.prompts[0].closed,true);assert.equal(r.count(),1);
+ f.prompts[0].click(true);assert.deepEqual(f.reads,['getData']);assert.deepEqual(await r.result,{status:'text',text:'中文🔐\nsecret+/%'});await flush();assert.equal(f.prompts[0].closed,true);assert.equal(r.count(),1);
 });
 test('authorization denied never reads and produces native feedback',async()=>{const f=fixture(),r=f.call();await flush();f.prompts[0].click(false);assert.deepEqual(await r.result,{status:'denied'});assert.deepEqual(f.reads,[]);assert.deepEqual(f.prompts[0].feedbacks,['app.string.dsh_paste_denied']);});
 test('empty clipboard is explicit with visible native feedback',async()=>{const f=fixture({read:async()=>''}),r=f.call();await flush();f.prompts[0].click(true);assert.deepEqual(await r.result,{status:'empty'});assert.deepEqual(f.prompts[0].feedbacks,['app.string.dsh_paste_empty']);});
@@ -79,7 +79,7 @@ test('inactive window during native dialog opening keeps user paste pending',asy
  await flush();assert.equal(f.prompt.opens.length,1);assert.equal(r.count(),0);assert.deepEqual(f.reads,[]);
  assert.equal(f.prompt.opens[0].options.showInSubWindow,false);
  opening.resolve();await flush();f.prompt.contents[0].actions.click(true);
- assert.deepEqual(await r.result,{status:'text',text:'Chinese🔐\nsecret+/%'});await flush();
+ assert.deepEqual(await r.result,{status:'text',text:'中文🔐\nsecret+/%'});await flush();
  assert.equal(f.reads.length,1);assert.equal(f.prompt.closes.length,1);assert.equal(f.prompt.contents[0].disposed,true);assert.equal(f.prompt.listeners.size,0);
 });
 

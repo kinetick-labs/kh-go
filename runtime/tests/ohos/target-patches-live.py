@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Compare actual KH Go trees produced by the pre-OHOS and selected patch chains.
+"""Compare actual DSH trees produced by the pre-OHOS and selected patch chains.
 
 Uses an already installed pristine prefix. No npm installation, network access,
-or KH Go execution occurs. Full regular-file bytes, modes, symlinks and path sets
+or DSH execution occurs. Full regular-file bytes, modes, symlinks and path sets
 are compared; hard-linked copies are safe because rtbuild replaces written files.
 """
 
@@ -91,7 +91,7 @@ def main():
         if actual != expected:
             parser.error(f'Pre-OHOS baseline source drift: {rel}: {actual} != {expected}')
     work.mkdir(parents=True)
-    report = {'scope': 'actual installed KH Go tree bytes; no Android APK/HAP/device build',
+    report = {'scope': 'actual installed DSH tree bytes; no Android APK/HAP/device build',
               'baseline': identity, 'candidateRoot': str(candidate), 'runs': [], 'status': 'RUNNING'}
     owned = []
     initial = tree_manifest(pristine)

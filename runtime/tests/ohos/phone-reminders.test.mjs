@@ -79,7 +79,7 @@ test('omitted alarm minute preserves Android default of zero',async()=>{
 test('timer seconds and empty label are preserved without an engine wake claim',async()=>{
  const f=fixture();const r=await f.run('intent',{kind:'timer',seconds:86400,message:''});
  assert.equal(r.effect,'reminder_scheduled');assert.equal(f.payloads[0].triggerTimeInSeconds,86400);assert.equal(f.payloads[0].content,'');assert.equal(f.payloads[0].reminderType,0);
- assert.match(r.message,/does not mean engine tasks will run automatically/);assert(!f.calls.includes('app'));
+ assert.match(r.message,/不代表引擎任务会自动运行/);assert(!f.calls.includes('app'));
 });
 test('unsupported capability and denied permission or slot dispatch nothing',async()=>{
  for(const hooks of [{supported:false},{grant:false},{enabled:false},{disabledSlot:true}]){
@@ -89,7 +89,7 @@ test('unsupported capability and denied permission or slot dispatch nothing',asy
 });
 test('original permit is rechecked after asynchronous reminder preparation',async()=>{
  const wait=deferred(),started=deferred();let cancelled=false;
- const f=fixture({list:()=>{started.resolve();return wait.promise;},guard:E=>{if(cancelled)throw new E('cancelled','Cancel');}});
+ const f=fixture({list:()=>{started.resolve();return wait.promise;},guard:E=>{if(cancelled)throw new E('cancelled','取消');}});
  const pending=f.run('intent',{kind:'timer',seconds:10});await started.promise;assert.equal(f.guards,0);cancelled=true;wait.resolve();
  const r=await pending;assert.equal(r.status,'cancelled');assert.equal(r.dispatched,false);assert.equal(f.guards,1);assert(!f.calls.includes('reminder'));
 });

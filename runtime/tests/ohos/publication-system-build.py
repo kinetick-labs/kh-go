@@ -16,8 +16,8 @@ import subprocess
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 FIELDS = ['osFullName', 'displayVersion', 'incrementalVersion', 'securityPatchTag']
-NORMAL = dict(zip(FIELDS, ['KH Go-Linux-Test-OS-1', 'KH Go-Linux-Test-Display-1',
-                           'KH Go-Linux-Test-Incremental-1', 'KH Go-Linux-Test-Security-1']))
+NORMAL = dict(zip(FIELDS, ['DSH-Linux-Test-OS-1', 'DSH-Linux-Test-Display-1',
+                           'DSH-Linux-Test-Incremental-1', 'DSH-Linux-Test-Security-1']))
 OFFICIAL_HEADER_SHA256 = '3dbf1c80762cd50ddec5a152fd55267087f5d844e44da109334fdc839d34621f'
 
 

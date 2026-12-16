@@ -40,7 +40,7 @@ def main():
         result = subprocess.run([str(args.out / 'host-core'), name, str(case)], env=env,
                                 capture_output=True, text=True, timeout=15)
         passed = result.returncode == 0 and f'PASS {name}' in result.stdout
-        guest = case / 'Chinese guest"root/runtime/rootfs'
+        guest = case / '中文 guest"root/runtime/rootfs'
         profile = guest / 'root/.dsh/ohos-host.patch.json'
         if profile.exists():
             config = json.loads(profile.read_text())
@@ -57,7 +57,7 @@ def main():
                      'stdout': result.stdout, 'stderr': result.stderr})
         print(name, 'PASS' if passed else 'FAIL', flush=True)
     inputs = [core / 'host_core.cpp', core / 'host_core.h', ROOT / 'runtime/tests/ohos/host-core.cc']
-    (args.out / 'report.json').write_text(json.dumps({'scope': 'desktop fake runner; not real KH Go or OHOS',
+    (args.out / 'report.json').write_text(json.dumps({'scope': 'desktop fake runner; not real DSH or OHOS',
         'inputs': {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs}, 'rows': rows}, indent=2))
     assert all(row['passed'] for row in rows)
 

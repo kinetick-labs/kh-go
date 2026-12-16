@@ -89,13 +89,13 @@ Future<Map<String, Object?>> ownerHandoff() async {
   final events = <SpeechOutEvent>[];
   final subs = [outA.events.listen((_) {}), outB.events.listen((_) {}), outC.events.listen(events.add)];
   try {
-    outA..add('The first owner is waiting for the native open.')..finish();
+    outA..add('第一个所有者正在等待原生打开。')..finish();
     await until(() => audio.opens == 1);
     final oldId = audio.currentId!;
-    outB..add('The second owner waits for the old stream to exit.')..finish();
+    outB..add('第二个所有者等待旧流退出。')..finish();
     await until(() => audio.stops == 1);
     outB.stop();
-    outC..add('Only the third owner will become the new playback stream.')..finish();
+    outC..add('第三个所有者才会成为新的播放流。')..finish();
     await settle();
     final beforeOldOpen = audio.opens;
     open.complete(true);
@@ -138,7 +138,7 @@ Future<Map<String, Object?>> largeOddChunks() async {
   final events = <SpeechOutEvent>[];
   final sub = out.events.listen(events.add);
   try {
-    out.add('All bytes must arrive in the original order, and chunking must not drop an odd trailing byte.');
+    out.add('所有字节都必须按原次序送达而且分片不丢奇数尾字节。');
     await until(() => audio.writes.fold<int>(0, (n, x) => n + x.length) == count);
     // finish() after the last response already ended still sends native EOF.
     await settle(); out.finish();
@@ -162,7 +162,7 @@ Future<Map<String, Object?>> cancelLargeChunk() async {
   final out = output(audio, () async => speech);
   final sub = out.events.listen((_) {});
   try {
-    out..add('When consumption does not continue, it should stop within the current large network block.')..finish();
+    out..add('消费没有继续时，应停在当前大网络块内。')..finish();
     await until(() => audio.writes.length == 3);
     final queued = audio.queued;
     out.stop();
@@ -180,7 +180,7 @@ Future<Map<String, Object?>> cancelResolver() async {
   final out = output(audio, () => resolver.future);
   final sub = out.events.listen((_) {});
   try {
-    out..add('Precheck done, but credential parsing has not returned yet.')..finish();
+    out..add('已预检但凭据解析尚未返回。')..finish();
     await until(() => audio.opens == 1); await settle();
     out.stop(); resolver.complete(speech); await settle();
     return {'pass': speech.asked.isEmpty && speech.closed && audio.writes.isEmpty,
@@ -194,7 +194,7 @@ Future<Map<String, Object?>> queueUnavailable() async {
   final out = output(audio, () async => speech), events = <SpeechOutEvent>[];
   final sub = out.events.listen(events.add);
   try {
-    out..add('The native stream became invalid before synthesis started.')..finish(); await settle();
+    out..add('原生流在开始合成之前已经失效。')..finish(); await settle();
     return {'pass': speech.asked.isEmpty && events.whereType<SpeechOutFailed>().length == 1,
       'synthesisCalls': speech.asked.length, 'failedEvents': events.whereType<SpeechOutFailed>().length};
   } finally { out.stop(); await settle(); await sub.cancel(); audio.dispose(); }
@@ -206,7 +206,7 @@ Future<Map<String, Object?>> endFailure() async {
   final out = output(audio, () async => speech), events = <SpeechOutEvent>[];
   final sub = out.events.listen(events.add);
   try {
-    out..add('Native finish failure must emit a failure event.')..finish(); await settle();
+    out..add('原生结束失败必须发出失败事件。')..finish(); await settle();
     return {'pass': events.whereType<SpeechOutFailed>().length == 1 && events.whereType<SpeechOutDone>().isEmpty,
       'failedEvents': events.whereType<SpeechOutFailed>().length, 'doneEvents': events.whereType<SpeechOutDone>().length};
   } finally { out.stop(); await settle(); await sub.cancel(); audio.dispose(); }
@@ -229,7 +229,7 @@ Future<Map<String, Object?>> malformedResponse(int bytes) async {
   final out = output(audio, () async => speech), events = <SpeechOutEvent>[];
   final sub = out.events.listen(events.add);
   try {
-    out..add('The first segment should end here; the following segment must not be used to complete half a sample from the previous segment.')..finish();
+    out..add('第一段应该在这里结束，后面这一段不得被用来补齐上一段的半个样本。')..finish();
     await settle();
     return {'pass': speech.asked.length == 1 && events.whereType<SpeechOutFailed>().length == 1 && audio.ends == 0,
       'responseBytes': bytes, 'independentSynthesisResponsesRequested': speech.asked.length,

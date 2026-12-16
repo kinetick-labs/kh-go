@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-const options = { skip: !prefix && 'prepared KH Go prefix required' };
+const options = { skip: !prefix && 'prepared DSH prefix required' };
 let modulePromise;
 function api() {
   if (!modulePromise) {
@@ -23,7 +23,7 @@ async function check(before, body, after) {
 }
 
 test('equal width replacement preserves Unicode content', options, async () => {
-  await check('a\nChinese🙂\nc\n', '-Chinese🙂\n+New🙂', 'a\nNew🙂\nc\n');
+  await check('a\n中文🙂\nc\n', '-中文🙂\n+新🙂', 'a\n新🙂\nc\n');
 });
 test('several separated equal width hunks retain intervening lines', options, async () => {
   await check('a\nb\nc\nd\ne\n', '-a\n+A\n@@\n-c\n+C\n@@\n-e\n+E', 'A\nb\nC\nd\nE\n');

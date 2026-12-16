@@ -24,8 +24,8 @@ test('the existing communication capturer sends exact owned PCM to external syst
     await recognition.advance(20);
     assert.equal(recognition.engines[0].audio.length, 1);
     assert.deepEqual([...recognition.engines[0].audio[0].bytes], [...bytes], 'the recycled SDK readData buffer is not retained');
-    recognition.engines[0].result('Speaking');
-    assert.equal(recognition.channelEvents.at(-1).text, 'Speaking');
+    recognition.engines[0].result('正在说话');
+    assert.equal(recognition.channelEvents.at(-1).text, '正在说话');
     await channel.invoke('stop', { run: 91, finalize: false });
     assert.equal(input.capturers[0].stops, 0);
     assert.equal(input.capturers[0].releases, 0);

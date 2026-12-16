@@ -95,7 +95,7 @@ test('SIGKILL releases the real FD lock but cannot promote the durable pre-boot 
   t.diagnostic(JSON.stringify({ scope: 'real SIGKILL/flock/files; native create is a controlled boundary, not a VM', pids: [booting.pid, result.pid], target: booting.disk, lockInode: lock.ino }));
 });
 
-test('Reinstall Linux: a real cross-process flock holder blocks discard; after release only the lock inode remains', async t => {
+test('重新安装 Linux: a real cross-process flock holder blocks discard; after release only the lock inode remains', async t => {
   const f = await fixture(t), first = f.start('clean'), seeded = await first.next();
   assert.equal(seeded.retirement.cleanCheckpoint, true); assert.deepEqual(await first.exited, { code: 0, signal: null });
   const lock = await stat(join(f.directory, '.lock')), bytes = await readFile(seeded.disk.path);

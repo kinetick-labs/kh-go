@@ -5,8 +5,8 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-test('No need to start the child process module when loading the plugin management service and resolving package names', {
-  skip: !prefix && 'Please set DSH_PREFIX to point to the prepared engine',
+test('加载插件管理服务并解析包名时无需启动子进程模块', {
+  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的引擎',
 }, async () => {
   let loads = 0;
   const hook = registerHooks({

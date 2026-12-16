@@ -45,15 +45,15 @@ test("composer.tools: a panel is a shorthand for opening it, and takes its limit
   const r = check("tools", {
     panels: [{ id: "p", title: "P" }],
     "composer.tools": [
-      { id: "a", label: "Sticker", icon: "image", panel: "p" },
-      { id: "b", label: "One two three four five six seven eight nine" },
-      { id: "c", label: "Third" },
+      { id: "a", label: "贴纸", icon: "image", panel: "p" },
+      { id: "b", label: "一二三四五六七八九" },
+      { id: "c", label: "第三个" },
     ],
   });
   const tools = r.plugin.contributes["composer.tools"];
   assert.equal(tools.length, 2, "two a plugin");
   assert.deepEqual(tools[0].effect, [{ type: "open", page: "panel:p" }]);
-  assert.equal(tools[1].label, "One two three four five six seven eight", "eight characters");
+  assert.equal(tools[1].label, "一二三四五六七八", "eight characters");
   assert.ok(codes(r.issues).includes("too-many@/dshGo/contributes/composer.tools/2"));
 });
 
@@ -68,9 +68,9 @@ test("composer.tools: panel and effect exclude each other; the panel must exist"
 });
 
 test("session.actions: a label of twelve, ready only with a way to run", () => {
-  const assumed = check("actions", { "session.actions": [{ id: "x", label: "One two three four five six seven eight nine ten one two three" }] });
-  assert.equal(assumed.plugin.contributes["session.actions"][0].label, "one two three four five six seven eight nine ten one two");
-  const strict = check("actions-strict", { "session.actions": [{ id: "x", label: "Export" }] }, { handlers: [] });
+  const assumed = check("actions", { "session.actions": [{ id: "x", label: "一二三四五六七八九十一二三" }] });
+  assert.equal(assumed.plugin.contributes["session.actions"][0].label, "一二三四五六七八九十一二");
+  const strict = check("actions-strict", { "session.actions": [{ id: "x", label: "导出" }] }, { handlers: [] });
   assert.equal(strict.plugin.contributes["session.actions"][0].ready, false);
   assert.ok(codes(strict.issues).includes("no-handler@/dshGo/contributes/session.actions/0"));
 });
@@ -125,7 +125,7 @@ test("core: a turn note feed cuts text, drops junk and keeps the newest turns", 
   const core = new NativeCore(host.ctx, LIMITS, "test");
   const many = Object.fromEntries(Array.from({ length: LIMITS.turnNotesPerFeed + 6 }, (_, i) => [`t${i}`, { text: "x" }]));
   const first = {
-    t1: { text: "one two three four five six seven eight nine ten one two three four five six seven eight", tone: "good" },
+    t1: { text: "一二三四五六七八九十一二三四五六七八", tone: "good" },
     t2: { text: "  " },
     t3: "not a note",
     t4: { text: "ok", tone: "loud" },
@@ -138,7 +138,7 @@ test("core: a turn note feed cuts text, drops junk and keeps the newest turns", 
   });
   const feed = core.feed("note-feed", "cost", "note", util.normalizeScope({ sessionId: "s" }));
   await feed.waitFirst(500);
-  assert.deepEqual(feed.data, { t1: { text: "one two three four five six seven eight nine ten one two three four five six", tone: "good" }, t4: { text: "ok" } });
+  assert.deepEqual(feed.data, { t1: { text: "一二三四五六七八九十一二三四五六", tone: "good" }, t4: { text: "ok" } });
   emit(many);
   await new Promise((r) => setTimeout(r, 300));
   const turns = Object.keys(feed.data);

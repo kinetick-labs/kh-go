@@ -71,7 +71,7 @@ export async function runAdd13Contract({ base, cookie, exchange, out, server, ex
     }
     const initial = await statusUntil(value => ['mcp__add13_http__echo', 'mcp__add13_http__hold'].every(name => value.tools.includes(name)));
     report.initialInventory = initial.inventory;
-    const message = 'ADD13 Host Chinese echo';
+    const message = 'ADD13 Host 中文 echo';
     const echo = await request('echo', '/__add13_mcp/echo', { message });
     assert.deepEqual(echo.result.structuredContent, { fixture: 'add13-owned-http', received: message });
     assert.deepEqual(echo.result.content, [{ type: 'text', text: JSON.stringify(echo.result.structuredContent) }]);
@@ -107,8 +107,8 @@ export async function runAdd13Contract({ base, cookie, exchange, out, server, ex
     else assert.ok(report.stdioProcessMarkers.length > 0, 'SDK must actually start the owned peer');
     if (expectation === 'complete') {
       assert(report.stdioProcessMarkers.every(row => row.worker === true));
-      const stdioEcho = await request('stdio-echo', '/__add13_mcp/stdio-echo', { message: 'real stdio MCP' });
-      assert.deepEqual(stdioEcho.result.content, [{ type: 'text', text: 'real stdio MCP' }]);
+      const stdioEcho = await request('stdio-echo', '/__add13_mcp/stdio-echo', { message: '真实 stdio MCP' });
+      assert.deepEqual(stdioEcho.result.content, [{ type: 'text', text: '真实 stdio MCP' }]);
       report.stdioEcho = stdioEcho;
     }
     assert.equal(server.events.some(row => row.type === 'fixture-error'), false);

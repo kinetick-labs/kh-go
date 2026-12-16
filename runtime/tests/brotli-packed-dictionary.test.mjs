@@ -21,7 +21,7 @@ test('brotli decodes with the same shared word dictionary', { skip: !prefix }, (
     '20e42eb1b511c21806d4d227d07e5dd06877d8ce7b3a817f378f313653f35c70');
   for (const text of [
     'The compression dictionary contains common words and phrases.',
-    'Chinese and Unicode 🙂 Привет مرحبا'.repeat(100),
+    '中文与 Unicode 🙂 Привет مرحبا'.repeat(100),
     '',
   ]) {
     const sample = Buffer.from(text);

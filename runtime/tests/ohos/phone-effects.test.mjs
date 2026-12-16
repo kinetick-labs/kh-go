@@ -68,25 +68,25 @@ function fixture(hooks = {}) {
 }
 test('permission await then revoked permit never publishes',async()=>{
   const wait=deferred();let cancelled=false;
-  const f=fixture({permission:()=>wait.promise,guard:E=>{if(cancelled)throw new E('cancelled','Canceled');}});
-  const work=f.run('notify',{title:'Real title',text:'Real body'});assert.deepEqual(f.calls,['permission']);
+  const f=fixture({permission:()=>wait.promise,guard:E=>{if(cancelled)throw new E('cancelled','已取消');}});
+  const work=f.run('notify',{title:'真实标题',text:'真实正文'});assert.deepEqual(f.calls,['permission']);
   cancelled=true;wait.resolve();const r=await work;
   assert.equal(r.status,'cancelled');assert.equal(r.dispatched,false);assert(!f.calls.includes('publish'));assert.equal(f.guards,1);
 });
 test('slot await also precedes permit; real content survives publication',async()=>{
   const wait=deferred();const f=fixture({slot:()=>wait.promise});
-  const work=f.run('notify',{title:'private-title',text:'Full body'});await Promise.resolve();await Promise.resolve();
+  const work=f.run('notify',{title:'private-title',text:'完整正文'});await Promise.resolve();await Promise.resolve();
   assert.equal(f.guards,0);wait.resolve();const r=await work;
   assert.equal(r.effect,'notification_published');assert.equal(r.evidence,'unknown');
   assert.deepEqual(f.calls,['permission','slot','guard','publish']);
-  assert.equal(f.payloads[0].content.normal.title,'private-title');assert.equal(f.payloads[0].content.normal.text,'Full body');
+  assert.equal(f.payloads[0].content.normal.title,'private-title');assert.equal(f.payloads[0].content.normal.text,'完整正文');
 });
 test('disabled permission or slot never consumes permit or publishes',async()=>{
   for(const hooks of [{enabled:false},{disabledSlot:true}]){const f=fixture(hooks);const r=await f.run('notify',{title:'x',text:'y'});assert.equal(r.status,'failed');assert.equal(r.dispatched,false);assert.equal(f.guards,0);}
 });
 test('late ShareKit preparation cannot cross revoked permit',async()=>{
-  const wait=deferred();const f=fixture({kit:()=>wait.promise,guard:E=>{throw new E('deadline_expired','Timeout');}});
-  const work=f.run('intent',{kind:'share',text:'Message'});assert.deepEqual(f.calls,['kit']);wait.resolve();const r=await work;
+  const wait=deferred();const f=fixture({kit:()=>wait.promise,guard:E=>{throw new E('deadline_expired','超时');}});
+  const work=f.run('intent',{kind:'share',text:'消息'});assert.deepEqual(f.calls,['kit']);wait.resolve();const r=await work;
   assert.equal(r.status,'timed_out');assert.equal(r.dispatched,false);assert.deepEqual(f.calls,['kit','guard']);
 });
 test('open package delegates HOME resolution; never guesses an ability',async()=>{
@@ -96,7 +96,7 @@ test('open package delegates HOME resolution; never guesses an ability',async()=
 });
 test('open links preserve target; invalid combinations and unsupported background/name dispatch nothing',async()=>{
   const f=fixture();assert.equal((await f.run('open',{url:' https://example.org/a?b=1 '})).status,'succeeded');assert.equal(f.payloads[0],'https://example.org/a?b=1');
-  for(const args of [{app:'Name'},{app:'a.b',url:'https://x'},{url:'https://x',background:true},{}]){const z=fixture();assert.notEqual((await z.run('open',args)).status,'succeeded');assert.equal(z.guards,0);}
+  for(const args of [{app:'名称'},{app:'a.b',url:'https://x'},{url:'https://x',background:true},{}]){const z=fixture();assert.notEqual((await z.run('open',args)).status,'succeeded');assert.equal(z.guards,0);}
 });
 test('clipboard writes empty content, never reads',async()=>{
   const f=fixture();const r=await f.run('clipboard',{set:''});assert.equal(r.effect,'clipboard_written');assert.deepEqual(f.payloads,[{text:''}]);assert.deepEqual(f.calls,['guard','clipboard']);
@@ -114,26 +114,26 @@ test('SDK rejection after guard is uncertain and not claimed un-dispatched',asyn
   }
 });
 test('unsupported transactions and targets do not silently substitute another action',async()=>{
-  for(const args of [{kind:'sms_draft',text:'x'},{kind:'settings',page:'wifi'},{kind:'share',text:'x',app:'com.example'},{kind:'navigate',destination:'Beijing'},{kind:'navigate',lat:1,lng:2,map:'amap'}]){
+  for(const args of [{kind:'sms_draft',text:'x'},{kind:'settings',page:'wifi'},{kind:'share',text:'x',app:'com.example'},{kind:'navigate',destination:'北京'},{kind:'navigate',lat:1,lng:2,map:'amap'}]){
     const f=fixture();const r=await f.run('intent',args);assert.equal(r.code,'unsupported');assert.equal(r.dispatched,false);assert.equal(f.guards,0);
   }
-  const f=fixture();assert.equal((await f.run('handoff',{reason:'Log in'})).dispatched,false);assert.equal(f.guards,0);
+  const f=fixture();assert.equal((await f.run('handoff',{reason:'登录'})).dispatched,false);assert.equal(f.guards,0);
 });
 test('coordinate navigation preserves all four travel modes and GCJ-02 values',async()=>{
   for(const [mode,vehicleType] of [['drive',0],['walk',1],['ride',2],['transit',3]]){
-    const f=fixture();const r=await f.run('intent',{kind:'navigate',lat:31.2,lng:121.5,destination:'Destination',mode});
-    assert.equal(r.effect,'opened_ui');assert.deepEqual(f.payloads[0],{kind:'navigation',params:{sceneType:1,destinationLatitude:31.2,destinationLongitude:121.5,destinationName:'Destination',vehicleType}});assert.deepEqual(f.calls,['guard','navigation']);
+    const f=fixture();const r=await f.run('intent',{kind:'navigate',lat:31.2,lng:121.5,destination:'目的地',mode});
+    assert.equal(r.effect,'opened_ui');assert.deepEqual(f.payloads[0],{kind:'navigation',params:{sceneType:1,destinationLatitude:31.2,destinationLongitude:121.5,destinationName:'目的地',vehicleType}});assert.deepEqual(f.calls,['guard','navigation']);
   }
 });
 test('calendar dates validate before dispatch and only claim opened UI',async()=>{
-  const f=fixture();const r=await f.run('intent',{kind:'calendar',title:'Event',begin:'2026-10-24T19:00:00+08:00',location:'Location',description:'Note'});
-  assert.equal(r.evidence,'opened_ui');assert.equal(f.payloads[0].startTime,Date.parse('2026-10-24T19:00:00+08:00'));assert.equal(f.payloads[0].endTime-f.payloads[0].startTime,3600000);assert.deepEqual(f.payloads[0].location,{location:'Location'});assert.equal(f.payloads[0].description,'Note');
+  const f=fixture();const r=await f.run('intent',{kind:'calendar',title:'事件',begin:'2026-10-24T19:00:00+08:00',location:'地点',description:'备注'});
+  assert.equal(r.evidence,'opened_ui');assert.equal(f.payloads[0].startTime,Date.parse('2026-10-24T19:00:00+08:00'));assert.equal(f.payloads[0].endTime-f.payloads[0].startTime,3600000);assert.deepEqual(f.payloads[0].location,{location:'地点'});assert.equal(f.payloads[0].description,'备注');
   for(const begin of ['2026-02-30T12:00','2026-13-01','2026-01-01T25:00','not-a-date']){const z=fixture();assert.equal((await z.run('intent',{kind:'calendar',title:'x',begin})).dispatched,false);assert.equal(z.guards,0);}
   const c=fixture({calendarResult:-1});assert.equal((await c.run('intent',{kind:'calendar',title:'x',begin:'2026-10-24T19:00'})).status,'cancelled');
 });
 
 test('content whitespace is retained; preparatory and synchronous SDK errors preserve dispatch boundary',async()=>{
-  const f=fixture();await f.run('notify',{title:' Title ',text:'\nbody\n'});assert.equal(f.payloads[0].content.normal.title,' Title ');assert.equal(f.payloads[0].content.normal.text,'\nbody\n');
+  const f=fixture();await f.run('notify',{title:' 标题 ',text:'\n正文\n'});assert.equal(f.payloads[0].content.normal.title,' 标题 ');assert.equal(f.payloads[0].content.normal.text,'\n正文\n');
   const s=fixture();await s.run('intent',{kind:'share',text:' text '});assert.equal(s.payloads[0].data.content,' text ');
   const bad=fixture({permission:()=>{throw new Error('preparation');}});const r=await bad.run('notify',{title:'x',text:'y'});assert.equal(r.dispatched,false);assert.equal(bad.guards,0);
 });
@@ -148,7 +148,7 @@ test('synchronous SDK throw follows the same consumed boundary',async()=>{
 });
 test('all immediate SDK effects honor refusal without a native call',async()=>{
   for(const [tool,args] of [['open',{url:'https://x'}],['open',{app:'com.example'}],['clipboard',{set:'x'}],['intent',{kind:'dial',number:'123'}],['intent',{kind:'calendar',title:'x',begin:'2026-10-24T19:00'}],['intent',{kind:'navigate',lat:1,lng:2}]]){
-    const f=fixture({guard:E=>{throw new E('cancelled','Canceled');}});const r=await f.run(tool,args);
+    const f=fixture({guard:E=>{throw new E('cancelled','已取消');}});const r=await f.run(tool,args);
     assert.equal(r.status,'cancelled');assert.equal(r.dispatched,false);assert.equal(f.guards,1);assert.deepEqual(f.calls,['guard']);
   }
 });
@@ -156,13 +156,13 @@ test('all immediate SDK effects honor refusal without a native call',async()=>{
 test('public settings pages map exactly, guard immediately before synchronous call',async()=>{
   for(const [page,sdk] of [['mobile_network','MobileNetwork'],['display','Display'],['sound','Sound'],['nfc','Nfc']]){
     const f=fixture();const r=await f.run('intent',{kind:'settings',page});assert.equal(r.status,'succeeded');assert.equal(r.effect,'opened_ui');assert.deepEqual(f.calls,['guard','settings:'+sdk]);
-    const denied=fixture({guard:E=>{throw new E('cancelled','Cancel');}});assert.equal((await denied.run('intent',{kind:'settings',page})).dispatched,false);assert.deepEqual(denied.calls,['guard']);
+    const denied=fixture({guard:E=>{throw new E('cancelled','取消');}});assert.equal((await denied.run('intent',{kind:'settings',page})).dispatched,false);assert.deepEqual(denied.calls,['guard']);
     const failed=fixture({settingsError:true});assert.equal((await failed.run('intent',{kind:'settings',page})).status,'unknown');
   }
 });
 test('notification settings only accepts exact own bundle and does not redirect other apps',async()=>{
   const f=fixture();const r=await f.run('intent',{kind:'settings',page:'app_notifications',app:'com.example.dsh'});assert.equal(r.effect,'opened_ui');assert.deepEqual(f.calls,['guard','notificationSettings']);
-  for(const app of ['other.app','Display name']){const z=fixture();assert.equal((await z.run('intent',{kind:'settings',page:'app_notifications',app})).code,'unsupported');assert.equal(z.guards,0);}
+  for(const app of ['other.app','显示名称']){const z=fixture();assert.equal((await z.run('intent',{kind:'settings',page:'app_notifications',app})).code,'unsupported');assert.equal(z.guards,0);}
 });
 
 test('notification request uses current manager content discriminator',async()=>{

@@ -9,9 +9,9 @@ for name in ['fixture','observer']:
  (root/(name+'.mjs')).write_text(text)
 fixture=root/'fixture.mjs'
 if kind=='relative':
- fixture=profile/'Plugin with space.mjs';shutil.copyfile(root/'fixture.mjs',fixture);plugin='./plugin with space.mjs'
+ fixture=profile/'插件 with space.mjs';shutil.copyfile(root/'fixture.mjs',fixture);plugin='./插件 with space.mjs'
 elif kind=='dotdot':
- fixture=home/'profiles/plugin with space.mjs';shutil.copyfile(root/'fixture.mjs',fixture);plugin='../plugin with space.mjs'
+ fixture=home/'profiles/插件 with space.mjs';shutil.copyfile(root/'fixture.mjs',fixture);plugin='../插件 with space.mjs'
 elif kind=='fileurl':plugin=fixture.as_uri()
 else:plugin=str(fixture)
 rows=[{'insert':[{'id':'wave10-config-fixture','name':plugin,'config':{'secret':'wave10-fixture-secret-not-real'}},{'id':'wave10-config-observer','name':(root/'observer.mjs').as_uri()}]}]

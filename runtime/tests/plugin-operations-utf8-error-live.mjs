@@ -96,7 +96,7 @@ hold.listen(0,'127.0.0.1',()=>{writeSync(${fd},Buffer.from(${JSON.stringify([...
       assert.deepEqual(disk, bytes, 'persist only the original bytes, not a synthetic replacement character');
       assert.equal(await readFile(join(dir, 'package.json'), 'utf8'), manifest, 'a failed read does not reconcile the profile');
       const text = events.filter(event => event.kind === stream).map(event => event.text).join('');
-      assert.equal(text, complete ? 'middle' : '\ufffd', 'flush the pending incomplete sequence exactly once');
+      assert.equal(text, complete ? '中' : '\ufffd', 'flush the pending incomplete sequence exactly once');
       assert.equal(events.filter(event => event.kind !== stream).length, 0, 'do not publish the tail on the other stream');
       t.diagnostic(JSON.stringify({ stream, fault, flushThrows, complete, diskBytes: disk.length, text, originalErrorPreserved: true }));
     } finally {

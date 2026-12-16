@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { createFileSearch } from '../tools/file-reference-fixture.mjs';
 
-test('File completion checks path subsequences only when the current page still has a chance', {
-  skip: !process.env.DSH_PREFIX && 'DSH_PREFIX with overlay applied is required',
+test('文件补全仅在当前页仍有机会时检查路径子序列', {
+  skip: !process.env.DSH_PREFIX && '需要已应用覆片的 DSH_PREFIX',
 }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'file-reference-score-'));
   t.after(() => rm(root, { recursive: true, force: true }));

@@ -18,7 +18,7 @@ if (isMainThread) {
   const BASELINE_FS_LOCAL = '4afe63801b17e76da3124724383f9e1761f77f79418e73e191d5ecbaccf04a2e';
   const report = {
     schema: 1,
-    scope: 'Actual KH Go bin/sole product preload; actual registered read and explicitly enabled apply_patch, ToolRuntime, NativeToolRegistry, in-memory SessionStore/Session, WorkingDirectory and SandboxedFileSystem under workspace-write. Explicit Agent carrier and SDK chooser/Preferences fixtures. No full preset activation, chat, persistence, Host, RPC, UI or device.',
+    scope: 'Actual DSH bin/sole product preload; actual registered read and explicitly enabled apply_patch, ToolRuntime, NativeToolRegistry, in-memory SessionStore/Session, WorkingDirectory and SandboxedFileSystem under workspace-write. Explicit Agent carrier and SDK chooser/Preferences fixtures. No full preset activation, chat, persistence, Host, RPC, UI or device.',
     started: new Date().toISOString(),
     fixedOracle: { before: BEFORE, after: AFTER, beforeBytes: 6, afterBytes: 7, mode: 0o644 },
     cases: names.map(name => ({ name, status: 'BLOCKED', pass: false, readPreludePassed: false,

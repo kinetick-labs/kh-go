@@ -15,7 +15,7 @@ if (isMainThread) {
   const BEFORE = 'FIRST\n', AFTER = 'A'.repeat(1048576) + '\n';
   const body = Buffer.from(AFTER), bodyIdentity = bytesIdentity(body);
   const report = { schema: 1, started: new Date().toISOString(), mode: 'controlled-staging-cancellation',
-    scope: 'Real KH Go sole preload, SessionStore/Session, registered default read/write, Sandbox/Local and paired Native. A transparent Native observation schedules one normal caller AbortController request after the first real positive staging write. Agent carrier, SDK chooser/Preferences and host carrier are fixtures. No guarded copy, failure injection, full Host, UI, phone or VM.',
+    scope: 'Real DSH sole preload, SessionStore/Session, registered default read/write, Sandbox/Local and paired Native. A transparent Native observation schedules one normal caller AbortController request after the first real positive staging write. Agent carrier, SDK chooser/Preferences and host carrier are fixtures. No guarded copy, failure injection, full Host, UI, phone or VM.',
     cases: oracle.cases.map(row => ({ ...row, status: 'BLOCKED_NOT_RUN', pass: false, targetEntered: false, cleanupErrors: [] })),
     observations: [], modules: [], cleanupErrors: [], runtimeVersion: null, privateProbeObserved: false, body: bodyIdentity, bodyRule: oracle.bodyRule };
   const require = createRequire(join(cfg.payload, 'package.json'));

@@ -5,8 +5,8 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-test('Session telemetry starts independently; the dedicated HTTP client is loaded only when product telemetry is created', {
-  skip: !prefix && 'Please set DSH_PREFIX to point to the prepared engine',
+test('会话遥测独立启动，创建产品遥测时才加载专用 HTTP 客户端', {
+  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的引擎',
 }, async () => {
   let loads = 0;
   const hook = registerHooks({

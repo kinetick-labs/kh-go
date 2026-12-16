@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Check whether /dev/shm in the runtime environment is the same filesystem shared across processes.
+"""检查运行环境的 /dev/shm 是否跨进程共享同一文件系统。
 
-Remote Linux fixture or Android guest: use the launcher under test to explicitly bind
-/var/lib/dsh-app/shm from the rootfs to /dev/shm, then run inside the guest:
+远端 Linux fixture 或 Android guest：使用待测启动器，将 rootfs 中的
+/var/lib/dsh-app/shm 显式绑定到 /dev/shm，再在 guest 内运行：
     python3 /path/to/tawcroot_shm_probe.py
 
-Ordinary Linux host (no bind check, probe self-test only):
+普通 Linux 宿主（不检验绑定，仅自测探针）：
     python3 runtime/tests/tawcroot_shm_probe.py --host-self-test
 
-No account, network, or third-party dependencies required. CI should set a separate timeout for the entire launch command.
+无需账号、网络或第三方依赖。CI 应给整个启动命令另设超时。
 """
 
 import argparse
@@ -70,7 +70,7 @@ def check_file(reader, name, backing_path):
             if output != payload:
                 raise RuntimeError("absolute-path reader returned different bytes")
         finally:
-            # We only get here after exclusive creation succeeds, and only delete this run's file.
+            # 只有独占创建成功后才会走到这里，且只删除本次文件。
             os.unlink(path)
         require_missing(path)
         require_missing(name, dir_fd=dir_fd)
@@ -95,7 +95,7 @@ def probe(host_self_test):
         stdout=subprocess.PIPE,
     )
     try:
-        # Wait for the interpreter to become ready after the independent exec, then create the file, without relying on timing to guess the order.
+        # 等待独立 exec 后的解释器就绪，再创建文件，不靠时间猜测顺序。
         ready, _, _ = select.select([reader.stdout], [], [], PIPE_TIMEOUT)
         if not ready:
             raise RuntimeError("timed out waiting for reader readiness")
@@ -116,7 +116,7 @@ def main():
             child_read(sys.argv[2])
             return 0
         parser = argparse.ArgumentParser(description=__doc__)
-        parser.add_argument("--host-self-test", action="store_true", help="Self-test only; do not verify the bound source")
+        parser.add_argument("--host-self-test", action="store_true", help="仅自测，不校验绑定源")
         args = parser.parse_args()
         probe(args.host_self_test)
         mode = "host self-test" if args.host_self_test else "explicit bind"

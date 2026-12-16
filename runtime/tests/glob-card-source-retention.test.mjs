@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
 
-test('"glob paths are retained as separate UTF-16 text; copied amount is bounded by the display item limit"', { skip: !prefix && '"Missing engine prefix"' }, async t => {
+test('glob 路径保留为独立 UTF-16 文本，复制量受展示条数上限约束', { skip: !prefix && '缺少引擎前缀' }, async t => {
   const require = createRequire(join(resolve(prefix), 'package.json'));
   const { applyGlobTool } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-tool-fs-search')));
   let glob;

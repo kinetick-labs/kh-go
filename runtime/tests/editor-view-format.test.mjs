@@ -10,7 +10,7 @@ test('large view stops numbering after exact retained prefix',()=>use(16000,asyn
  console.log(JSON.stringify({lines:10001,padStartCalls:calls}));assert.ok(calls<1000);
 }));
 test('empty trailing-newline CRLF and Unicode file text stay exact',()=>use(16000,async f=>{
- for(const text of ['', 'a\n','a\r\nb\r\n','Chinese🙂é\nnext']){await f.reset(text);check(await f.view(),expectedView(f.path,text,f.cap));}
+ for(const text of ['', 'a\n','a\r\nb\r\n','中🙂é\nnext']){await f.reset(text);check(await f.view(),expectedView(f.path,text,f.cap));}
 }));
 test('small and explicit ranges keep numbering and total-line header',()=>use(16000,async f=>{
  const text='a\nb\nc\n';await f.reset(text);
@@ -18,7 +18,7 @@ test('small and explicit ranges keep numbering and total-line header',()=>use(16
 }));
 test('clipping UTF16 boundaries header-only and long first lines match exact oracle',async()=>{
  for(const cap of [1,110,120,128,129,130,256])await use(cap,async f=>{
-  for(const text of ['Chinese🙂é'.repeat(300),'a'.repeat(5000)+'\nlast','x\n'.repeat(100)]){await f.reset(text);check(await f.view(),expectedView(f.path,text,cap));}
+  for(const text of ['中🙂é'.repeat(300),'a'.repeat(5000)+'\nlast','x\n'.repeat(100)]){await f.reset(text);check(await f.view(),expectedView(f.path,text,cap));}
  });
 });
 test('exact cap and cap one short distinguish clipping marker',async()=>{

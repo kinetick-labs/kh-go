@@ -244,10 +244,10 @@ export async function shareFixture(t, options = {}) {
   });
   return { root, app, ui, workspace, channels, panels, fds, opens, delivered, dataCalls, history, api, policy, kit, inbox,
     ...first, attach, call, change: value => { currentOptions = { ...currentOptions, ...value }; },
-    async local(name = 'Chinese file.txt', bytes = 'hello', base = workspace) {
+    async local(name = '中文 文件.txt', bytes = 'hello', base = workspace) {
       const path = join(base, name); await fsp.mkdir(dirname(path), { recursive: true }); await fsp.writeFile(path, bytes); return path;
     },
-    async external(name = 'external.txt', bytes = 'external') {
+    async external(name = '外来.txt', bytes = 'external') {
       const path = join(root, 'external', name); await fsp.mkdir(dirname(path), { recursive: true }); await fsp.writeFile(path, bytes);
       const uri = 'file://other.bundle/' + name.split('/').map(encodeURIComponent).join('/'); uris.set(uri, path); return { uri, path };
     },

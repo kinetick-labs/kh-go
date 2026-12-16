@@ -1,5 +1,5 @@
 // v1.2 capability tests for dsh-go-bridge (docs/design/native-plugins-protocol.md §11): real HTTP and
-// WebSocket through the bridge's apply(), with a fake loader. No KH Go needed.
+// WebSocket through the bridge's apply(), with a fake loader. No DSH needed.
 //   node --test runtime/tests/native-capabilities.test.mjs
 import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
@@ -194,7 +194,7 @@ test('micro starts on first subscriber, coalesces latest at 10Hz, immediately di
 
 test('micro schema rejects trees, effects, oversize Unicode and invalid progress', () => {
   for (const data of [{}, { text: 'x', effects: [] }, { text: '😀'.repeat(241) }, { progress: 1.1 }, { progress: NaN }, { tree: {} }]) assert.equal(microModel(data), undefined);
-  assert.deepEqual(microModel({ text: 'Hello', progress: null }), { text: 'Hello', progress: null });
+  assert.deepEqual(microModel({ text: '你好', progress: null }), { text: '你好', progress: null });
 });
 
 test('speechStart clears audio role while voice survives; speech edges are paced, terminals never dropped', async t => {

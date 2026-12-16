@@ -39,9 +39,9 @@ async function fixture(t, cap) {
   };
 }
 const texts = [
-  'needleexact Chinese🙂\t next ' + 'ordinary tail '.repeat(30),
-  'Before🙂 \n'.repeat(80) + ' needleexact ' + ' middle tail '.repeat(30),
-  'Before🙂 \n'.repeat(80) + ' needleexact \t\n',
+  'needleexact 中文🙂\t next ' + 'ordinary tail '.repeat(30),
+  '前🙂 \n'.repeat(80) + ' needleexact ' + ' middle tail '.repeat(30),
+  '前🙂 \n'.repeat(80) + ' needleexact \t\n',
 ];
 const goldens = [
   {
@@ -92,17 +92,17 @@ const goldens = [
   {
     "cap": 240,
     "position": 0,
-    "expected": "needleexact Chinese🙂 next ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary..."
+    "expected": "needleexact 中文🙂 next ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary tail ordinary…"
   },
   {
     "cap": 240,
     "position": 1,
-    "expected": "...🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 needleexact middle tail middle tail middle tail middle tail middle tail middle tail middle tail middle tail middle tail middle tail middle tail middle tail mi..."
+    "expected": "…🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 needleexact middle tail middle tail middle tail middle tail middle tail middle tail middle tail middle tail middle tail middle tail middle tail middle tail mi…"
   },
   {
     "cap": 240,
     "position": 2,
-    "expected": "...before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 before🙂 needleexact"
+    "expected": "…前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 前🙂 needleexact"
   }
 ];
 for (const { cap, position, expected } of goldens) {
@@ -114,7 +114,7 @@ for (const { cap, position, expected } of goldens) {
 for (const cap of [256, 2 ** 32, Number.MAX_SAFE_INTEGER, Number.MAX_VALUE]) {
   test(`short normalized content with large cap ${cap}`, async t => {
     const search = await fixture(t, cap);
-    if (search) assert.equal(await search('  needleexact\tChinese🙂\n tail\u2003 '), 'needleexact Chinese🙂 tail');
+    if (search) assert.equal(await search('  needleexact\t中文🙂\n  tail\u2003  '), 'needleexact 中文🙂 tail');
   });
 }
 test('cap one returns intact short content before ellipsis branch', async t => {
@@ -123,13 +123,13 @@ test('cap one returns intact short content before ellipsis branch', async t => {
 });
 test('real trailing whitespace does not add an ellipsis to near-end text', async t => {
   const search = await fixture(t, 12);
-  if (search) assert.equal(await search('Front🙂 '.repeat(80) + 'needleexact\t\n\u2003'), '... before🙂 needle...');
+  if (search) assert.equal(await search('前🙂 '.repeat(80) + 'needleexact\t\n\u2003'), '… 前🙂 needle…');
 });
 
 test('warm public snippet does not allocate a character array for the full document', async t => {
   const search = await fixture(t, 240);
   if (!search) return;
-  const text = 'needleexact ' + 'ordinary Chinese🙂 tail '.repeat(65536);
+  const text = 'needleexact ' + 'ordinary 中文🙂 tail '.repeat(65536);
   await search(text, 'needleexact', async (again, first) => {
     const original = Array.from;
     let fullDocumentArrays = 0;

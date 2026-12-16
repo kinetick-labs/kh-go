@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
 
-test('When the search card exceeds the byte budget, encode the whole card only once', { skip: !prefix && 'Missing engine prefix' }, async t => {
+test('搜索卡超出字节预算时只编码一次整卡', { skip: !prefix && '缺少引擎前缀' }, async t => {
   const require = createRequire(join(resolve(prefix), 'package.json'));
   const { applyGrepTool } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-tool-fs-search')));
   let tool;
@@ -17,7 +17,7 @@ test('When the search card exceeds the byte budget, encode the whole card only o
     inject() {}, // No exec-host service in this presentation-only fixture.
     on() {},
   }, caps);
-  const matches = ['First', '😀', 'Quote" mark', 'End'].map((line, i) => ({ path: 'File' + i, lineNumber: 1, line }));
+  const matches = ['第一', '😀', '引"号', '末尾'].map((line, i) => ({ path: '文件' + i, lineNumber: 1, line }));
   const project = () => tool.output.presentationMeta({}, { matches });
   const full = project();
   const expected = { ...full, files: full.files.slice(0, 2), truncated: true };

@@ -1,9 +1,9 @@
 export const fixtureFiles = {
-  ...Object.fromEntries(['a','z','middle','😀','é','é','α','ω','abc','Mida','aMid','ÿ','\u0080','?','[','aChineseb','d','w','0','-','^',']','\\'].map(name => ['byte/'+name+'.txt','needle\n'])),
+  ...Object.fromEntries(['a','z','中','😀','é','é','α','ω','abc','中a','a中','ÿ','\u0080','?','[','a中b','d','w','0','-','^',']','\\'].map(name => ['byte/'+name+'.txt','needle\n'])),
   'byte-ignore/.gitignore': '?.txt\n', 'byte-ignore/a.txt': 'needle\n',
-  'byte-ignore/Chinese.txt': 'needle\n', 'byte-ignore/😀.txt': 'needle\n',
+  'byte-ignore/中.txt': 'needle\n', 'byte-ignore/😀.txt': 'needle\n',
   'bom-first.txt': '\ufeffabc\n', 'bom-double.txt': '\ufeff\ufeffa\n',
-  'bom-middle.txt': 'x\n\ufeffabc\n', 'bom-inline.txt': 'Chinese\ufefftext\n',
+  'bom-middle.txt': 'x\n\ufeffabc\n', 'bom-inline.txt': '中\ufeff文\n',
   '.git/HEAD': 'ref: refs/heads/main\n', '.git/info/exclude': 'info.txt\n',
   '.gitignore': 'ignored/\n*.skip\nignore-file.txt\n',
   '.ignore': 'dot-ignore.txt\n', '.rgignore': 'rg-ignore.txt\n',
@@ -14,13 +14,13 @@ export const fixtureFiles = {
   'ignored/a.txt': 'needle\n', 'ignored/deep/a.txt': 'needle\n', 'ignore-file.txt': 'needle\n',
   'dot-ignore.txt': 'needle\n', 'rg-ignore.txt': 'needle\n', 'info.txt': 'needle\n',
   'x.skip': 'needle\n', 'aa.txt': 'needle\n', 'ab.txt': 'needle\n',
-  'unicode.txt': 'Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 \u200c\u200d\nfoo foobar bar Chinesefoo fooChinese\n\n😀Chineseabc😀abc\r\nabc',
+  'unicode.txt': '中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 \u200c\u200d\nfoo foobar bar 中文foo foo中文\n\n😀中abc😀abc\r\nabc',
   'spaces.txt': 'x\tx\vx\fx\rx x\u0085x\u00a0x\u1680x\u2000x\u200ax\u2028x\u2029x\u202fx\u205fx\u3000x\ufeffx\n',
   'literal.txt': 'literal \\w \\d \\s \\b \\W [a] needle\n',
 };
 const json = (name, expression, options = []) => [name, '--json', `--regexp=${expression}`, ...options, '--', 'unicode.txt'];
 export const cases = [
-  ...['?.txt','??.txt','???.txt','????.txt','[!a].txt','[^a].txt','[Chinese].txt','[é].txt','[α-ω].txt','[amiddle].txt','[!middle].txt','[!middle]*.txt','*[middle].txt','*.txt','Chinese*.txt','?Chinese.txt','Chinese?.txt','??Chinese.txt','\\?.txt','[[:alpha:]].txt','*[α-ω].txt','[\\d].txt','[\\w].txt','[\\-].txt','[\\^].txt','[\\]].txt','[\\\\].txt'].map(glob => ['byte-glob-'+glob,'--json','--regexp=needle','--glob=byte/'+glob]),
+  ...['?.txt','??.txt','???.txt','????.txt','[!a].txt','[^a].txt','[中].txt','[é].txt','[α-ω].txt','[a中].txt','[!中].txt','[!中]*.txt','*[中].txt','*.txt','中*.txt','?中.txt','中?.txt','??中.txt','\\?.txt','[[:alpha:]].txt','*[α-ω].txt','[\\d].txt','[\\w].txt','[\\-].txt','[\\^].txt','[\\]].txt','[\\\\].txt'].map(glob => ['byte-glob-'+glob,'--json','--regexp=needle','--glob=byte/'+glob]),
   ['byte-negative-glob','--json','--regexp=needle','--glob=byte/*.txt','--glob=!byte/?.txt'],
   ['byte-ignore-glob','--json','--regexp=needle','--','byte-ignore'],
   ['bom-first-dot','--json','--regexp=.','--','bom-first.txt'],
@@ -37,7 +37,7 @@ export const cases = [
   json('boundary','\\b'), json('non-boundary','\\B'), json('bounded-word','\\b\\w+\\b'),
   json('bounded-lazy','\\b\\w+?\\b'), json('bounded-star','\\b\\w*\\b'),
   json('boundary-alternative','\\b(foo|foobar)\\b'),
-  json('boundary-nested','(?:\\b(?:foo|foobar)\\b|\\bChinese\\b)'),
+  json('boundary-nested','(?:\\b(?:foo|foobar)\\b|\\b中文\\b)'),
   json('boundary-mid-pattern','foo\\b(?: |$)'), json('non-boundary-mid','foo\\B\\w*'),
   json('boundary-greedy-dot','.*\\b'), json('boundary-lazy-dot','.*?\\b'),
   json('boundary-optional','(?:\\b)?\\w+'), json('repeated-boundary','\\b\\b'),

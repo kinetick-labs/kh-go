@@ -3,7 +3,7 @@
 //   node runtime/tests/route-guard.mjs <base-url> <launch-token> [--guard native|patched|bridge|none] [--expect-unguarded]
 //
 // Checks every registered exact/prefix/upgrade route: no credentials -> rejected by the guard
-// (KH Go 0.3's own Connection admission by default; the older patched and bridge guards also mark
+// (DSH 0.3's own Connection admission by default; the older patched and bridge guards also mark
 // the rejection with x-dsh-go-guard: reject), browser cookie -> reaches its handler, cross-site Origin /
 // Sec-Fetch-Site and a rebound Host -> rejected even with the cookie. Then the flows the official
 // client, our WebView and the app's Dart client use (index, static assets, plugin bundles,
@@ -24,7 +24,7 @@ const expectGuard = flags.includes("--guard") ? flags[flags.indexOf("--guard") +
 const base = new URL(baseArg);
 const authority = base.host;
 // Routes that authenticate without the browser cookie (launch token / OAuth state), and the ones
-// KH Go 0.3 registers as anonymous: device pairing and the Client plugin bundles.
+// DSH 0.3 registers as anonymous: device pairing and the Client plugin bundles.
 const OPEN = new Set([
   "exact /connect", "exact /oauth/callback",
   "exact /pairing/request", "exact /pairing/status", "exact /pairing/cancel", "exact /pairing/client.js",
@@ -194,13 +194,13 @@ if (table.prefix.includes("/dsh-go")) {
     unresolved: 1,
     slots: {
       "settings.section": [
-        { package: "dsh-pet", cell: "dsh-pet-config", order: 50.4, label: "Desktop pet config", priority: 0, active: true },
+        { package: "dsh-pet", cell: "dsh-pet-config", order: 50.4, label: "桌宠配置", priority: 0, active: true },
         { package: null, cell: "mystery", order: 0, priority: 0, active: true },
         { package: "dsh-go-bridge", cell: "mask", order: 0, priority: -1000000007, active: true },
       ],
       "sidebar.right.pane.tab": [
-        { package: "dsh-pet", cell: "dsh-pet:panel", order: 0, label: "Desktop pet", active: true,
-          tab: { id: "dsh-pet:panel", kind: "dsh-pet-panel", title: "Desktop pet", guide: [{ id: "dsh-pet-panel", title: "Desktop pet", order: 5.2 }, { order: 1 }] } },
+        { package: "dsh-pet", cell: "dsh-pet:panel", order: 0, label: "桌宠", active: true,
+          tab: { id: "dsh-pet:panel", kind: "dsh-pet-panel", title: "桌宠", guide: [{ id: "dsh-pet-panel", title: "桌宠", order: 5.2 }, { order: 1 }] } },
       ],
     },
   };
@@ -221,7 +221,7 @@ if (table.prefix.includes("/dsh-go")) {
   check(list.length === 1 && list[0].package === "dsh-pet" && list[0].official === false && list[0].order === 50,
     `wire occupants: ${JSON.stringify(list)}`);
   const tab = after.slots?.["sidebar.right.pane.tab"]?.[0];
-  check(tab?.label === "Desktop pet" && tab.tab?.id === "dsh-pet:panel" && tab.tab.kind === "dsh-pet-panel"
+  check(tab?.label === "桌宠" && tab.tab?.id === "dsh-pet:panel" && tab.tab.kind === "dsh-pet-panel"
     && tab.tab.guide.length === 1 && tab.tab.guide[0].order === 5,
     `right pane tab occupant keeps its type: ${JSON.stringify(tab?.tab)}`);
   check(after.bootRev === body.currentRev && after.occupancy?.stale === false && after.occupancy?.unresolved === 1,

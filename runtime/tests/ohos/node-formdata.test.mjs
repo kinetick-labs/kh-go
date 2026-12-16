@@ -53,10 +53,10 @@ async function redirectRound(status, makeRequest, verify) {
 
 function form() {
   const body = new api.FormData();
-  body.append('Name', 'Chinese\nSecond line');
-  body.append('Duplicate', 'one');
-  body.append('Duplicate', 'two');
-  body.append('Attachment', new Blob(['file bytes\0\r\n']), 'Chinese file.txt');
+  body.append('名称', '中文\n第二行');
+  body.append('重复', '一');
+  body.append('重复', '二');
+  body.append('附件', new Blob(['file bytes\0\r\n']), '中文文件.txt');
   return body;
 }
 
@@ -90,8 +90,8 @@ test('changing the original FormData after Request creation cannot change a repl
   await redirectRound(308, (url) => {
     const body = form();
     const request = new api.Request(url, { method: 'POST', body });
-    body.set('Name', 'later mutation');
-    body.delete('Attachment');
+    body.set('名称', 'later mutation');
+    body.delete('附件');
     return request;
   }, (rows) => {
     assertReplay(rows);
@@ -126,7 +126,7 @@ test('the replay Blob retains a lazy file-backed handle', async (t) => {
   const { FormData } = require(path.join(sourceRoot, 'lib/web/fetch/formdata.js'));
   const directory = await mkdtemp(path.join(os.tmpdir(), 'ohos-formdata-'));
   try {
-    const filename = path.join(directory, 'Large file.bin');
+    const filename = path.join(directory, '大型文件.bin');
     const file = await open(filename, 'wx');
     await file.truncate(128 * 1024 * 1024);
     await file.close();

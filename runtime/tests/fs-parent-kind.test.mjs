@@ -19,7 +19,7 @@ async function runtime() {
   return modules;
 }
 
-const text = 'ordinary Chinese🙂\n';
+const text = 'ordinary 中文🙂\n';
 const readers = [
   ['readText', (fs, target) => fs.readText(target)],
   ['streamText', async (fs, target) => {

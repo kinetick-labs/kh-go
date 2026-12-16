@@ -1,5 +1,5 @@
 // Linux profile/argv capture plus the real strict preload; the observer exits
-// before the actual KH Go CLI runs. This does not start a Host or an SSH service.
+// before the actual DSH CLI runs. This does not start a Host or an SSH service.
 // DSH_PREFIX is a composed payload. Native inputs are the existing Linux test
 // fixtures: DSH_GO_OHOS_NATIVE_LIBRARY_DIR and DSH_OHOS_PUBLICATION_FIXTURE.
 import assert from 'node:assert/strict';
@@ -165,7 +165,7 @@ async function fixture(t, label, { safe = false, ios = false } = {}) {
         DSH_GO_OHOS_SIM_PLATFORM: 'openharmony',
         DSH_GO_OHOS_SIM_ADDONS: JSON.stringify(['libdsh_workspace_grants.so', 'libdsh_flock.so', 'libdsh_require_builtin.so'].map(name => join(native, name))),
         OHOS_EXEC_PROFILE_CASE: JSON.stringify({ entered, observed, ...(worker ? { worker: workerEntry, sentinel } : {}) }) };
-      // Keep the captured KH Go entry/arguments. Only test instrumentation surrounds the sole product import.
+      // Keep the captured DSH entry/arguments. Only test instrumentation surrounds the sole product import.
       const result = run(process.execPath, [argv[1], '--import', join(root, 'runtime/ohos/sim/preload.mjs'),
         ...argv.slice(2, 4), '--import', observer, ...argv.slice(4)], { env, cwd: workspace });
       const observedBytes = await bytes(observed);

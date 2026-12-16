@@ -58,7 +58,7 @@ async function link(source, destination) {
 
 async function fixture(t, spec = {}) {
   const root = await mkdtemp(join(process.env.OHOS_TEST_LINK_WORKSPACE ?? tmpdir(), 'ohos-independent-open-test-'));
-  const cwd = join(root, 'Chinese workspace'), temporaryRoot = join(root, 'temporary');
+  const cwd = join(root, '中文 工作区'), temporaryRoot = join(root, 'temporary');
   await mkdir(cwd); await mkdir(temporaryRoot);
   for (const [name, value] of Object.entries(independentOpenFiles)) await writeFile(join(cwd, name), value);
   if (spec.initial !== undefined) await writeFile(join(cwd, spec.output ?? 'result.bin'), spec.initial);

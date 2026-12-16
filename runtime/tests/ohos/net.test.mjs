@@ -44,7 +44,7 @@ async function echo(request, response) {
 
 test('factory preserves native constructors, immutable headers and response clone metadata', async (t) => {
   const constructors = [Request, Response, Headers, FormData];
-  const { url } = await serve(t, (_q, r) => { r.setHeader('x-value', 'one'); r.end('Chinese'); });
+  const { url } = await serve(t, (_q, r) => { r.setHeader('x-value', 'one'); r.end('中文'); });
   const { fetch } = client(t);
   const response = await fetch(`${url}/中文?q=😀`);
   assert.deepEqual([Request, Response, Headers, FormData], constructors);
@@ -54,7 +54,7 @@ test('factory preserves native constructors, immutable headers and response clon
   const copy = response.clone();
   assert.equal(copy.url, response.url);
   assert.equal(copy.redirected, response.redirected);
-  assert.deepEqual(await Promise.all([response.text(), copy.text()]), ['Chinese', 'Chinese']);
+  assert.deepEqual(await Promise.all([response.text(), copy.text()]), ['中文', '中文']);
 });
 
 test('HTTP errors remain responses, empty HEAD/204 bodies stay null', async (t) => {
@@ -75,32 +75,32 @@ test('native Request and FormData serialize multipart without WASM', async (t) =
   const { url } = await serve(t, async (q, r) => {
     const request = new Request('http://test.invalid', { method: 'POST', headers: q.headers, body: await bytes(q) });
     const data = await request.formData();
-    r.end(JSON.stringify({ field: data.get('Name'), file: await data.get('File').text(), name: data.get('File').name }));
+    r.end(JSON.stringify({ field: data.get('名称'), file: await data.get('文件').text(), name: data.get('文件').name }));
   });
   const { fetch } = client(t);
   const data = new FormData();
-  data.set('Name', 'Chinese character');
-  data.set('File', new Blob(['File content']), 'Chinese.txt');
+  data.set('名称', '汉字');
+  data.set('文件', new Blob(['文件内容']), '中文.txt');
   const result = await fetch(new Request(url, { method: 'POST', body: data }));
-  assert.deepEqual(await result.json(), { field: 'Chinese character', file: 'File content', name: 'Chinese.txt' });
+  assert.deepEqual(await result.json(), { field: '汉字', file: '文件内容', name: '中文.txt' });
 });
 
 test('SSE is readable before the server finishes its response', async (t) => {
   const continueResponse = deferred();
   const { url } = await serve(t, async (_q, r) => {
     r.writeHead(200, { 'content-type': 'text/event-stream' });
-    r.write('data: one\n\n');
+    r.write('data: 一\n\n');
     await continueResponse.promise;
-    r.end('data: two\n\n');
+    r.end('data: 二\n\n');
   });
   const { fetch } = client(t);
   const response = await fetch(url);
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   const first = await reader.read();
-  assert.equal(first.value, 'data: one\n\n');
+  assert.equal(first.value, 'data: 一\n\n');
   assert.equal(first.done, false);
   continueResponse.resolve();
-  assert.equal((await reader.read()).value, 'data: two\n\n');
+  assert.equal((await reader.read()).value, 'data: 二\n\n');
   assert.equal((await reader.read()).done, true);
 });
 
@@ -112,14 +112,14 @@ for (const [status, method, expectedMethod] of [[301, 'POST', 'GET'], [301, 'PUT
       else await echo(q, r);
     });
     const { fetch } = client(t);
-    const response = await fetch(`${url}/start`, { method, ...(method === 'HEAD' ? {} : { body: 'Full body', headers: { 'content-type': 'text/plain', 'content-language': 'zh' } }) });
+    const response = await fetch(`${url}/start`, { method, ...(method === 'HEAD' ? {} : { body: '完整正文', headers: { 'content-type': 'text/plain', 'content-language': 'zh' } }) });
     assert.equal(response.redirected, true);
     assert.equal(response.clone().url, `${url}/end`);
     if (method === 'HEAD') assert.equal(response.headers.get('x-method'), 'HEAD');
     else {
       const data = await response.json();
       assert.equal(data.method, expectedMethod);
-      assert.equal(data.body, expectedMethod === 'GET' ? '' : 'Full body');
+      assert.equal(data.body, expectedMethod === 'GET' ? '' : '完整正文');
       if (expectedMethod === 'GET') {
         assert.equal(data.headers['content-type'], undefined);
         assert.equal(data.headers['content-language'], undefined);
@@ -137,13 +137,13 @@ for (const status of [307, 308]) test(`${status} preserves multipart bytes and b
   });
   const { fetch } = client(t);
   const body = new FormData();
-  body.set('field', 'Chinese');
+  body.set('field', '中文');
   const response = await fetch(`${url}/start`, { method: 'POST', body });
   const second = await response.json();
   // The OHOS Node build snapshots multipart bytes before a redirect replay.
   for (const item of [first, second]) {
     assert.ok(item.contentType.startsWith('multipart/form-data; boundary='));
-    assert.ok(item.body.includes('Chinese'));
+    assert.ok(item.body.includes('中文'));
     assert.ok(item.body.includes(item.contentType.split('boundary=')[1]));
   }
   assert.equal(second.body, first.body);
@@ -285,13 +285,13 @@ test('backpressure suspends the body inactivity deadline until resume', async (t
 
 for (const [encoding, compress] of [['gzip', gzipSync], ['br', brotliCompressSync], ['deflate', deflateSync], ['zstd', zstdCompressSync]]) {
   test(`native Fetch decodes ${encoding} without replacing response headers`, async (t) => {
-    const compressed = compress(Buffer.from('Compressed body'));
+    const compressed = compress(Buffer.from('压缩正文'));
     const { url } = await serve(t, (_q, r) => { r.writeHead(200, { 'content-encoding': encoding, 'content-length': compressed.length }); r.end(compressed); });
     const { fetch } = client(t);
     const response = await fetch(url);
     assert.equal(response.headers.get('content-encoding'), encoding);
     assert.equal(response.headers.get('content-length'), String(compressed.length));
-    assert.equal(await response.text(), 'Compressed body');
+    assert.equal(await response.text(), '压缩正文');
   });
 }
 

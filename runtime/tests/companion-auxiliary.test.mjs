@@ -532,14 +532,14 @@ test('tool output is never executed and length termination remains distinguishab
 // The adapter above is explicit: this proves route behavior and exact payload,
 // not the pinned engine's provider hook or generated language quality.
 test('followup uses one selected auxiliary call with exact supplied material and bounded output', async t => {
-  const output = JSON.stringify({ action: 'line', text: '"The interview on Thursday — want to talk about it today?"' });
+  const output = JSON.stringify({ action: 'line', text: '周四的面试，今天想聊聊吗？' });
   const f = await fixture(t, { output });
   const system = 'Synthetic one-line followup instruction. The phone owns eligibility.';
   const input = JSON.stringify({
-    persona: { name: '"Xiaotang"', style: '"Brief and gentle"' },
-    card: { text: '"You plan to go to the interview on Thursday."' },
+    persona: { name: '小棠', style: '简短温和' },
+    card: { text: '你打算周四去面试。' },
     invitation: { message_id: 'source', source_rev: 1, said_at_utc: '2026-11-18T02:00:00Z',
-      offset_minutes: 480, quote: '"You plan to go to the interview on Thursday. You can ask me on Friday."' },
+      offset_minutes: 480, quote: '周四打算去面试。周五你可以问问我。' },
     support: [], now_utc: '2026-11-20T02:00:00Z', offset_minutes: 480,
   });
   const response = await f.post({ kind: 'followup', system, input, maxTokens: 128 });
@@ -557,7 +557,7 @@ test('followup uses one selected auxiliary call with exact supplied material and
   assert.equal(f.state.invocations, 1);
   const receipt = await f.http({ path: `${PATH}/requests/request?instanceId=${f.info.body.instanceId}` });
   assert.equal(receipt.body.finish.complete, true);
-  assert(!JSON.stringify(receipt.body).includes('"Thursday"'));
+  assert(!JSON.stringify(receipt.body).includes('周四'));
 });
 
 test('full receipt FIFO stays available past 4096 accepted attempts without admitting an evicted ID again', async t => {

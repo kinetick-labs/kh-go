@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actual installed KH Go HTTP/bundle authorization. Own loopback Host and synthetic MCP peer."""
+"""Actual installed DSH HTTP/bundle authorization. Own loopback Host and synthetic MCP peer."""
 import argparse, pathlib, tempfile, json, hashlib, os, shutil, subprocess, time, re
 import http.cookiejar, urllib.request, urllib.error, concurrent.futures, signal
 p=argparse.ArgumentParser()
@@ -8,7 +8,7 @@ p.add_argument('--port',type=int,default=39307);p.add_argument('--mode',choices=
 prefix=a.prefix.resolve();a.out.mkdir(parents=True,exist_ok=True);run=pathlib.Path(tempfile.mkdtemp(prefix='run-',dir=a.out.resolve()));private=run/'private';private.mkdir();evidence=run/'evidence';evidence.mkdir()
 home=private/'home';profile=home/'profiles/web';(profile/'node_modules').mkdir(parents=True);workspace=private/'workspace';workspace.mkdir();agents=private/'agents';agents.mkdir()
 fixture=private/'fixture';fixture.mkdir();(fixture/'node_modules').symlink_to(prefix/'node_modules',target_is_directory=True);shutil.copyfile(here/'plugin-config-r6-fixture.mjs',fixture/'index.mjs')
-(fixture/'locale').mkdir();(fixture/'locale/en.json').write_text(json.dumps({'meta':{'title':'Module title must not win'}}));(fixture/'locale/zh.json').write_text(json.dumps({'meta':{'title':'Not a list title for this round'}}))
+(fixture/'locale').mkdir();(fixture/'locale/en.json').write_text(json.dumps({'meta':{'title':'Module title must not win'}}));(fixture/'locale/zh.json').write_text(json.dumps({'meta':{'title':'不是本轮列表标题'}}))
 (fixture/'package.json').write_text(json.dumps({'name':'wave10-r7-fixture','version':'1.0.0','type':'module','exports':{'.':'./index.mjs','./package.json':'./package.json','./locale/en.json':'./locale/en.json','./locale/zh.json':'./locale/zh.json'}}))
 observer=private/'observer';observer.mkdir();(observer/'node_modules').symlink_to(prefix/'node_modules',target_is_directory=True);shutil.copyfile(here/'plugin-config-r7-observer.mjs',observer/'index.mjs')
 media=private/'dsh-media';shutil.copytree(a.media.resolve(),media,ignore=shutil.ignore_patterns('node_modules','test'));(media/'node_modules').mkdir();(media/'node_modules/@deepseek-ai').symlink_to(prefix/'node_modules/@deepseek-ai',target_is_directory=True);(media/'node_modules/image-size').symlink_to(a.image_size.resolve(),target_is_directory=True)
@@ -27,7 +27,7 @@ def bundle(name,rows,title=None):
  (profile/'node_modules'/name).symlink_to(d,target_is_directory=True);bundle_dirs[name]=d;return d
 main_rows=[{'id':id,'name':'wave10-r7-fixture','config':raw if id=='normal' else {'count':1}}for id in ['normal','home-covered','home-same','cli-covered','flag-only','ambiguous','race']]
 main_rows += [{'id':'dsh-media','name':'dsh-media'},{'id':'core-alias','name':'wave10-core-alias','disabled':True}]
-bundle('wave10-r7-bundle',main_rows,{'en':'R7 installed bundle','zh':'R7 self-install kit'})
+bundle('wave10-r7-bundle',main_rows,{'en':'R7 installed bundle','zh':'R7 自装套件'})
 bundle('wave10-r7-disabled',[{'id':'disabled-owner','name':'wave10-r7-fixture'}])
 bundle('wave10-r7-duplicate',[{'id':'ambiguous','name':'wave10-r7-fixture'}])
 bundle('wave10-r7-error',[{'id':'error-entry','name':'wave10-r7-fixture','config':{'count':1}}])
@@ -97,7 +97,7 @@ def first(op,stage):
  assert live['dsh-app-phone']['state']==2 and live['bare-overlay']['state']==2 and live['disabled-owner']['state']==2
  assert bundles['wave10-r7-bundle']['enabled']and bundles['wave10-r7-bundle']['installed']and bundles['wave10-r7-bundle']['source']
  status,catalog,_=request(op,stage,route);assert status==200;entries={x['entryId']:x for x in catalog['entries']}
- assert entries['normal']['owner']=='installed'and entries['normal']['bundle']=='wave10-r7-bundle';assert entries['normal']['label']=={'en':'R7 installed bundle','zh':'R7 self-install kit'},entries['normal']
+ assert entries['normal']['owner']=='installed'and entries['normal']['bundle']=='wave10-r7-bundle';assert entries['normal']['label']=={'en':'R7 installed bundle','zh':'R7 自装套件'},entries['normal']
  assert entries['normal']['writable']and entries['flag-only']['writable'],entries['normal']
  for id in ['speech-to-text','speech-to-text-sensevoice','api-speech-to-text']:
   assert entries[id]['owner']=='optional'and entries[id]['bundle']=='@deepseek-ai/dsh-experimental-voice-input-bundle'and entries[id]['configurable'],entries[id]

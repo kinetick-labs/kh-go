@@ -1,11 +1,11 @@
 import z from '__PREFIX__/node_modules/@deepseek-ai/schemastery/lib/index.mjs';
 export const name='wave10-config-fixture';
 const branchDefault=[{secret:'SYNTHETIC_BRANCH_DEFAULT',visible:'visible-branch'}];
-const ordinaryRows=z.array(z.object({secret:z.string().default('SYNTHETIC_BRANCH_DEFAULT'),visible:z.string().default('visible-branch')})).default(branchDefault).extra('examples',[branchDefault]).description('Ordinary rows').extra('group','network').extra('i18n',{zh:'Row config',en:'Rows'});
+const ordinaryRows=z.array(z.object({secret:z.string().default('SYNTHETIC_BRANCH_DEFAULT'),visible:z.string().default('visible-branch')})).default(branchDefault).extra('examples',[branchDefault]).description('Ordinary rows').extra('group','network').extra('i18n',{zh:'行配置',en:'Rows'});
 const secretRows=z.array(z.object({secret:z.string().role('secret'),visible:z.string()}));
 export const Config=z.object({
-  ordinary:z.string().default('ordinary-old').description('Normal field'),
-  live:z.string().default('live-old').volatile().description('Online field'),
+  ordinary:z.string().default('ordinary-old').description('普通字段'),
+  live:z.string().default('live-old').volatile().description('在线字段'),
   secret:z.string().role('secret'),
   unionSecret:z.union([z.transform(z.string().role('secret'),v=>v),z.string()]).default('SYNTHETIC_UNION'),
   constantSecret:z.const('SYNTHETIC_CONSTANT').role('secret'),

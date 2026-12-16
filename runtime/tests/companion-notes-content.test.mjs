@@ -11,8 +11,8 @@ const file = (name = '日记.md', size = 10, modifiedAtMs = 1500) =>
 const select = entries => selectNotes({directory, entries}, args, range, directory, 1700);
 const inputs = {directory, scope: {...args, gaps: [], matchedCount: 1}, entries: [
   {name: '日记.md', text: '今天天气不错。\r\n待办：周五配镜，负责人小林。\r\n也许以后可以学画画。\r\n'}]};
-const todo = {source: '日记.md', startLine: 2, endLine: 2, quote: '"To-do: glasses fitting on Friday, owner Xiaolin."',
-  task: '"Friday glasses fitting"', assignee: '"Xiaolin"', due: '"Friday"'};
+const todo = {source: '日记.md', startLine: 2, endLine: 2, quote: '待办：周五配镜，负责人小林。',
+  task: '周五配镜', assignee: '小林', due: '周五'};
 const parse = value => readNotesProposal(JSON.stringify(value), inputs);
 
 test('SOURCE_UNIT selected original half-open day and same-directory output exclusion', () => {
@@ -56,13 +56,13 @@ test('SOURCE_UNIT byte limits accept four complete 64KiB inputs without truncati
 test('SOURCE_UNIT final request carries actual numbered material and excludes unrelated fields', () => {
   const value = JSON.parse(notesModelInput({...inputs, secret: 'not a request field'}));
   assert.deepEqual(Object.keys(value), ['task', 'sources']);
-  assert.deepEqual(value.sources[0].lines[1], {line: 2, text: '"To-do: glasses fitting on Friday, owner Xiaolin."'});
+  assert.deepEqual(value.sources[0].lines[1], {line: 2, text: '待办：周五配镜，负责人小林。'});
   assert.equal(JSON.stringify(value).includes('not a request field'), false);
 });
 test('SOURCE_UNIT proposal requires real source lines, literal task and explicit assignee/date', () => {
   assert.deepEqual(parse({todos: [todo]}), {todos: [todo]});
-  for (const change of [{source: 'unread.md'}, {startLine: 3, endLine: 3}, {quote: '"New instruction with no source"'},
-    {task: '"Appointment booked and glasses purchased"'}, {assignee: '"Another person"'}, {due: '2026-12-31'}, {tool: 'shell'}]) {
+  for (const change of [{source: 'unread.md'}, {startLine: 3, endLine: 3}, {quote: '无来源的新指示'},
+    {task: '已预约并购买眼镜'}, {assignee: '另一个人'}, {due: '2026-12-31'}, {tool: 'shell'}]) {
     assert.throws(() => parse({todos: [{...todo, ...change}]}), error =>
       ['invalid_model_proposal', 'unverified_model_source'].includes(error.notesReason));
   }
@@ -72,12 +72,12 @@ test('SOURCE_UNIT proposal requires real source lines, literal task and explicit
 test('SOURCE_UNIT counts and empty valid page derive from actual inputs, not model assertions', () => {
   const empty = renderNotesPage(parse({todos: []}), inputs);
   assert.equal(empty.sourceCount, 1); assert.equal(empty.itemCount, 0); assert.equal(empty.state, 'done');
-  assert.match(empty.content, /这些已读笔记中未见明确待办/);
-  assert.match(empty.content, /完整读回 1 份，列出 0 项/);
+  assert.match(empty.content, /No clear to-dos were found in these read notes/);
+  assert.match(empty.content, /Fully read back 1 files from this fixed list and listed 0 items/);
   const withGap = {...inputs, scope: {...inputs.scope, gaps: [{name: '另一份.md', reason: 'input_changed'}]}};
   const partial = renderNotesPage(parse({todos: [todo]}), withGap);
   assert.equal(partial.state, 'partial'); assert.equal(partial.sourceCount, 1);
-  assert.match(partial.content, /另一份\.md：所选版本已改变/);
+  assert.match(partial.content, /另一份\.md: The selected version has changed/);
 });
 test('SOURCE_UNIT Markdown escape keeps literal evidence and filenames from becoming active links', () => {
   const special = {...inputs, entries: [{name: '[link](evil).md', text: 'TODO: [click](evil) <script>x</script>'}]};
@@ -91,13 +91,13 @@ test('SOURCE_UNIT plain text output keeps literal task, quote, filename and assi
   const text = '待办：修复 user_id 字段，整理 C:\\notes；负责人 dev_team。';
   const plainInputs = {...inputs, entries: [{name: 'meeting_notes.txt', text}]};
   const item = {source: 'meeting_notes.txt', startLine: 1, endLine: 1, quote: text,
-    task: '"Fix user_id field"', assignee: 'dev_team', due: null};
+    task: '修复 user_id 字段', assignee: 'dev_team', due: null};
   const proposal = readNotesProposal(JSON.stringify({todos: [item]}), plainInputs);
   const result = renderNotesPage(proposal, plainInputs, 'text/plain');
-  assert.ok(result.content.includes('"- [ ] Fix user_id field"'));
-  assert.ok(result.content.includes('"Source: meeting_notes.txt"'));
-  assert.ok(result.content.includes('"Owner: dev_team"'));
-  assert.ok(result.content.includes(`原文：${text}`));
+  assert.ok(result.content.includes('- [ ] 修复 user_id 字段'));
+  assert.ok(result.content.includes('Source: meeting_notes.txt'));
+  assert.ok(result.content.includes('Assignee: dev_team'));
+  assert.ok(result.content.includes(`Original text: ${text}`));
 });
 test('SOURCE_UNIT heuristic covers complete request and preserves unknown context window', () => {
   const body = JSON.stringify({system: notesSystem, messages: [{role: 'user', content: [{type: 'text', text: notesModelInput(inputs)}]}]});

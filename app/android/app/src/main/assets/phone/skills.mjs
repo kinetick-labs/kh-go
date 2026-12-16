@@ -156,8 +156,8 @@ function bodyOf(document) {
 }
 
 // l10n:keep model usage instructions; the script uses the existing run entry.
-const SCRIPT_GUIDANCE = '"Skills with scripts can be replayed directly using the skill form of run; pass params using the listed parameter names."' +
-  '"When names differ, compare application package names and parameter names from the catalog literally and structurally to find potentially applicable skills."';
+const SCRIPT_GUIDANCE = 'Skills with scripts can be replayed directly using the skill form of run; pass params using the listed parameter names. ' +
+  'When names differ, compare application package names and parameter names from the catalog literally and structurally to find potentially applicable skills.';
 
 function parameterNames(skill) {
   return (skill.scriptParameters ?? []).map(parameter => parameter.name);
@@ -167,16 +167,16 @@ export function skillContent(skill) {
   const body = bodyOf(skill.body);
   if (skill.hasScript !== true) return body;
   // l10n:keep script markers and parameter names readable by the model.
-  return '## 可直接回放\n参数名：' + JSON.stringify(parameterNames(skill)) +
+  return '## Directly replayable\nParameter names: ' + JSON.stringify(parameterNames(skill)) +
     // l10n:keep lifecycle states readable by the model.
-    (skill.needsRelearn === true ? '\n需要重新学习：是。' : '') + '\n' + SCRIPT_GUIDANCE + '\n\n' + body;
+    (skill.needsRelearn === true ? '\nRelearning required: yes.' : '') + '\n' + SCRIPT_GUIDANCE + '\n\n' + body;
 }
 
 function skillDescription(skill) {
   return (skill.state === 'trial' ?
     '(Trial: not yet successful in use; verify each result.) ' : '') +
     // l10n:keep scripts in the model skill directory and the relearn marker.
-    (skill.hasScript === true ? '"[Directly replayable]"' : '') + (skill.needsRelearn === true ? '"[Relearning required]"' : '') + skill.description;
+    (skill.hasScript === true ? '[Directly replayable] ' : '') + (skill.needsRelearn === true ? '[Relearning required] ' : '') + skill.description;
 }
 
 function summary(skill, state) {

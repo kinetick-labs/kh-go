@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-test('"JSONL enqueue reuses the Session’s frozen core events and plugin records"', {
+test('JSONL 入队复用 Session 已冻结的核心事件和插件记录', {
   skip: !process.env.DSH_PREFIX && 'requires a prepared DSH_PREFIX',
 }, async t => {
   const packages = join(resolve(process.env.DSH_PREFIX), 'node_modules/@deepseek-ai');

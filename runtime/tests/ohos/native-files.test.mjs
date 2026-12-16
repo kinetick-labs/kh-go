@@ -23,12 +23,12 @@ test('owners and exact Android hard budgets reject invalid data',async t=>{
  const p=call(f,'pick',args({own:true,maxFiles:1,maxBytes:30*1024*1024,maxTotalBytes:30*1024*1024}));f.select([]);assert.equal((await p.done).value,null);
 });
 test('document selection preserves unknown size and performs zero IO in picker callback',async t=>{
- const f=await filesFixture(t),file=await f.file('Chinese file.txt','hello');const entries=await picked(f,[file]);
- assert.equal(f.pickers[0].kind,'document');assert.equal(f.pickers[0].options.maxSelectNumber,4);assert.equal(entries[0].name,'Chinese file.txt');
+ const f=await filesFixture(t),file=await f.file('中文 文件.txt','hello');const entries=await picked(f,[file]);
+ assert.equal(f.pickers[0].kind,'document');assert.equal(f.pickers[0].options.maxSelectNumber,4);assert.equal(entries[0].name,'中文 文件.txt');
  assert.equal(entries[0].mediaType,'text/plain');assert.equal(entries[0].bytes,null);assert.equal(f.operations.length,0);await cancel(f);
 });
 test('photos and app visual requests use exact system MIME options without opening result URI',async t=>{
- const f=await filesFixture(t),file=await f.file('photo.jpg','photo','media');
+ const f=await filesFixture(t),file=await f.file('相片.jpg','photo','media');
  await picked(f,[file],{images:true,maxFiles:1});assert.deepEqual(f.pickers[0].options,{maxSelectNumber:1,MIMEType:'image/*'});assert.equal(f.operations.length,0);await cancel(f);
  await picked(f,[file],{visual:true,own:true,maxFiles:1,maxBytes:30*1024*1024,maxTotalBytes:30*1024*1024});assert.equal(f.pickers[1].options.MIMEType,'*/*');await cancel(f);
 });
@@ -45,11 +45,11 @@ test('only system docs/media URI authorities survive policy; duplicates and enco
   'file://docs/a/%00b','file://docs/a/%zz','file://docs\\evil/a'];
  for(const value of invalid)assert.throws(()=>f.policy.nativeFileUris([value],1));
  assert.throws(()=>f.policy.nativeFileUris(['file://docs/a','file://docs/a'],2));
- assert.deepEqual(Array.from(f.policy.nativeFileUris(['file://media/Photo/1/image.jpg'],1)),['file://media/Photo/1/image.jpg']);
+ assert.deepEqual(Array.from(f.policy.nativeFileUris(['file://media/Photo/1/图片.jpg'],1)),['file://media/Photo/1/图片.jpg']);
 });
 test('metadata names and MIME are bounded and controls stripped',async t=>{
  const f=await filesFixture(t);assert.equal(f.policy.nativeFileName('path\\x\nname'),'xname');assert.equal(f.policy.nativeFileName('..'),'file');
- assert.equal([...f.policy.nativeFileName('picture'.repeat(300))].length,128);assert.equal(f.policy.nativeFileMime('text/plain'),'text/plain');
+ assert.equal([...f.policy.nativeFileName('图'.repeat(300))].length,128);assert.equal(f.policy.nativeFileMime('text/plain'),'text/plain');
  assert.equal(f.policy.nativeFileMime('text/plain\nprivate'),'application/octet-stream');
 });
 test('real files stream in bounded chunks, survive short reads and close at EOF',async t=>{
@@ -131,7 +131,7 @@ test('retired result transport cannot interrupt revocation or duplicate a comple
  const next=call(f,'pick',args());f.select([]);assert.equal((await next.done).value,null);
 });
 test('new plugin can retry an idle retired physical lease after the old engine handler is gone',async t=>{
- let fail=false;const f=await filesFixture(t,{close:async()=>{if(fail)throw Error('transient close');}}),file=await f.file('data.txt','abc'),[entry]=await picked(f,[file]);
+ let fail=false;const f=await filesFixture(t,{close:async()=>{if(fail)throw Error('transient close');}}),file=await f.file('数据.txt','abc'),[entry]=await picked(f,[file]);
  await read(f,entry);fail=true;f.plugin.onDetachedFromEngine(f.engine);await until(()=>f.operations.some(x=>x.op==='warning'));await new Promise(r=>setImmediate(r));
  assert.equal(f.methods.handler,null);assert.equal(f.fds.size,1);fail=false;const next=f.attach();
  assert.equal((await f.call(next.methods,'pick',args()).done).error,'busy');await until(()=>f.fds.size===0);

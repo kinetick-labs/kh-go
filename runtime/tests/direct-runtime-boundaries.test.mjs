@@ -72,11 +72,11 @@ test('without Direct the native file provider retains physical paths', async (t)
 
 for (const spelling of ['guest', 'physical', 'relative']) test(`local file reads map ${spelling} paths`, async (t) => {
   const { ctx, work } = await harness(t);
-  await writeFile(join(work, 'content.txt'), 'Direct content');
+  await writeFile(join(work, 'content.txt'), 'Direct 内容');
   const path = spelling === 'guest' ? '/work/content.txt' : spelling === 'physical' ? join(work, 'content.txt') : 'content.txt';
   const target = await ctx.fs.resolve(path);
   assert.equal(ctx.fs.processPath(target), join(work, 'content.txt'));
-  assert.equal(await ctx.fs.readText(target), 'Direct content');
+  assert.equal(await ctx.fs.readText(target), 'Direct 内容');
 });
 
 test('an explicit guest cwd is resolved before relative lookup', async (t) => {

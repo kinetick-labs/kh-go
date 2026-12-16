@@ -152,9 +152,9 @@ export async function runBridgeRouteContract({ base, cookie, rpc, WebSocket, out
     const media = await request('media', 'GET', mediaPath); check(media.status === 200 && media.headers['content-type'] === 'audio/wav' && media.raw.length === 48 && media.raw.subarray(0, 4).toString() === 'RIFF', 'real leased audio bytes');
     const choice = await invoke('file-request', 'choose', { userGesture: true }); check(choice.status === 200, 'file-picker effect response');
     const effect = choice.json?.effects?.find(effect => effect.type === 'pickFile'); check(/^[A-Za-z0-9_-]{32}$/.test(effect?.request ?? ''), 'real issued file request');
-    const fileBytes = Buffer.from('owned Chinese selected-file bytes\n'); const fileSHA = createHash('sha256').update(fileBytes).digest('hex');
+    const fileBytes = Buffer.from('owned 中文 selected-file bytes\n'); const fileSHA = createHash('sha256').update(fileBytes).digest('hex');
     const fileRoot = `/dsh-go/v1/files/${effect.request}`;
-    const upload = await request('file-upload', 'POST', `${fileRoot}/upload?${new URLSearchParams({ stream: welcome.conn, name: 'Chinese.txt', mediaType: 'text/plain' })}`, { raw: fileBytes });
+    const upload = await request('file-upload', 'POST', `${fileRoot}/upload?${new URLSearchParams({ stream: welcome.conn, name: '中文.txt', mediaType: 'text/plain' })}`, { raw: fileBytes });
     check(upload.status === 200 && upload.json?.file?.bytes === fileBytes.length, 'real file upload');
     const completePath = `${fileRoot}/complete?${new URLSearchParams({ stream: welcome.conn })}`;
     const complete = await request('file-complete', 'POST', completePath, { body: { status: 'selected' } }); check(complete.status === 200, 'real file completion');

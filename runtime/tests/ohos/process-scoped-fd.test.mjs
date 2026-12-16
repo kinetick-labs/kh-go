@@ -25,7 +25,7 @@ const raw = (result, stream) => Buffer.from(result[stream], result[stream + 'Kin
 const collect = async stream => { const chunks = []; for await (const chunk of stream) chunks.push(Buffer.from(chunk)); return Buffer.concat(chunks); };
 async function fixture(t, name) {
   const root = await mkdtemp(join(tmpdir(), 'ohos-scoped-fd-'));
-  const cwd = join(root, 'Chinese-' + name), temporaryRoot = join(root, 'temporary');
+  const cwd = join(root, '中文-' + name), temporaryRoot = join(root, 'temporary');
   await mkdir(cwd); await mkdir(temporaryRoot);
   for (const [path, value] of Object.entries(independentOpenFiles)) await writeFile(join(cwd, path), value);
   t.after(() => rm(root, { recursive: true, force: true }));

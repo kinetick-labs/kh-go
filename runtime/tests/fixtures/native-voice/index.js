@@ -23,7 +23,7 @@ export function apply(ctx) {
       { type: "overlay", op: "show", instance: "reading", id: "line" },
     ]);
     ctx.dshGo.on("events", () => ({ copy: JSON.stringify(V) }));
-    ctx.dshGo.panel("captions", { view: { type: "text", text: "Subtitle" } });
+    ctx.dshGo.panel("captions", { view: { type: "text", text: "字幕" } });
     ctx.dshGo.media("speech", (scope, { key }) => {
       V.media++;
       V.keys.push(key ?? null);
@@ -32,8 +32,8 @@ export function apply(ctx) {
     ctx.dshGo.micro("caption", {
       data(scope, emit) {
         let i = 0;
-        emit({ text: "Sentence 0", progress: 0 });
-        const t = setInterval(() => { i++; emit({ text: `Sentence ${i}`, progress: Math.min(1, i / 100) }); }, 20);
+        emit({ text: "第 0 句", progress: 0 });
+        const t = setInterval(() => { i++; emit({ text: `第 ${i} 句`, progress: Math.min(1, i / 100) }); }, 20);
         return () => clearInterval(t);
       },
     });

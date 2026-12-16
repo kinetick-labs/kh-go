@@ -95,7 +95,7 @@ test('one real LF filename stays one readable public path and card item', async 
 
 test('UTF-8, CRLF and spaces inside filenames survive the native result', async t => {
   const f = await fixture(t);
-  const names = ['Snow\n🐋.txt', 'line\r\nbreak.txt', ' leading .txt', 'tail\n.txt', 'ordinary.txt'];
+  const names = ['雪\n🐋.txt', 'line\r\nbreak.txt', ' leading .txt', 'tail\n.txt', 'ordinary.txt'];
   for (const name of names) await f.file(name, name);
   const result = await f.execute({ pattern: '*.txt' });
   assert.deepEqual([...result.value.paths].sort(), [...names].sort());

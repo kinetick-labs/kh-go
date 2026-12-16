@@ -136,7 +136,8 @@
         "exitCode": 0,
         "stdoutHex": "45",
         "stderrHex": "",
-        "fileHex": "43"      }
+        "fileHex": "43"
+      }
     },
     {
       "name": "subshell-live-alias",

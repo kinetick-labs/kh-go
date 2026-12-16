@@ -33,7 +33,7 @@ for (const [name, prompt, response, expectedPrompt, expectedResponse] of [
   ['prompt inner', ' '.repeat(99) + '🙂tail', 'done', '…', 'done'],
   ['response inner', 'hello', ' '.repeat(239) + '🙂tail', 'hello', '…'],
   ['ASCII budgets', 'a'.repeat(60), 'b'.repeat(130), 'a'.repeat(49) + '…', 'b'.repeat(119) + '…'],
-  ['short Unicode', 'Chinese🙂', 'Answer🙂', 'Chinese🙂', 'Answer🙂'],
+  ['short Unicode', '中文🙂', '回答🙂', '中文🙂', '回答🙂'],
   ['complete pair before cut', 'a'.repeat(47) + '🙂tail', 'b'.repeat(117) + '🙂tail', 'a'.repeat(47) + '🙂…', 'b'.repeat(117) + '🙂…'],
 ]) {
   test(`${name}: public turnOutline preserves scalar text and UTF16 budgets`, async t => {

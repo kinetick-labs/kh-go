@@ -35,8 +35,8 @@ async function handleAt(path) {
 
 for (const [name, module] of [['attachment', attachment], ['session', session]]) {
   test(`${name}: multi-chunk atomic publication retains bytes and source`, async () => {
-    const source = join(directory, 'Chinese source file');
-    const target = join(directory, 'Destination file');
+    const source = join(directory, '中文 源文件');
+    const target = join(directory, '目的文件');
     const bytes = Buffer.alloc(200_000, 0xc3);
     await writeFile(source, bytes);
     await module.publishOhosExclusive(source, target, { link: denied, open });

@@ -22,7 +22,7 @@ async function fixture(t){
  backend.dshGoCompanionStatfs=async()=>({type:0xef53n});
  const registry=new BackendRegistry();registry.register('actual',backend);
  const facility=new DomainFacility({storage:{backend:registry},emit(){},logger:{warn(){},error(){}},fiber:{assertActive(){}}},{backend:'actual'});
- let content='"Original already written"';
+ let content='已写好的原件';
  const fs={resolve:async path=>({targetKey:path,displayPath:path}),dshGoBindNotesDirectory:async target=>({target,identity:'1:2'}),
   dshGoReadNotesArtifact:async()=>{if(content instanceof Error)throw content;return {text:content};}};
  const store=await openCompanionTaskStore({facility,fs});let wakes=0;
@@ -84,18 +84,18 @@ test('duplicate CAS keys, unknown request fields and path-like output names reje
 test('list summaries are not whole private inputs; single GET retains complete historical effect',async t=>{
  const f=await fixture(t);await f.request('',f.create);
  const model=await f.store.claimStep('task-1',1,'model',{reserveMs:100});
- await f.store.saveCandidate(model,{content:'"Private candidate"',mediaType:'text/markdown',sourceCount:1,usage:null});
+ await f.store.saveCandidate(model,{content:'私有候选',mediaType:'text/markdown',sourceCount:1,usage:null});
  await f.store.finishStep(model,{state:'done',reason:null,result:null,elapsedMs:1});
  const write=await f.store.claimStep('task-1',1,'writePage',{reserveMs:100});
  await f.store.savePublishIntent(write,{directory:f.store.folder(f.folder.folderRef),outputName:'今日待办.md'});
  const result=await f.store.publish(write,async()=>({artifact:{relativePath:'今日待办.md',mediaType:'text/markdown',size:12,
   sha256:'a'.repeat(64),identity:'1:3',verifiedAtMs:1,sourceCount:1},elapsedMs:1,state:'done',reason:null}));
  const listed=await f.request(`?hostStoreId=${f.cap.hostStoreId}`);assert.equal(listed.body.tasks.length,1);
- assert.equal('steps' in listed.body.tasks[0],false);assert.equal(JSON.stringify(listed.body).includes('"Private candidate"'),false);
+ assert.equal('steps' in listed.body.tasks[0],false);assert.equal(JSON.stringify(listed.body).includes('私有候选'),false);
  const got=await f.request(`/task-1?hostStoreId=${f.cap.hostStoreId}`);assert.deepEqual(got.body.artifacts,result.artifacts);
- assert.equal(got.body.runnerReceiptSeq,result.runnerReceiptSeq);assert.equal(JSON.stringify(got.body).includes('"Private candidate"'),false);
+ assert.equal(got.body.runnerReceiptSeq,result.runnerReceiptSeq);assert.equal(JSON.stringify(got.body).includes('私有候选'),false);
  const id=result.artifacts[0].artifactId,path=`/task-1/artifacts/${id}?hostStoreId=${f.cap.hostStoreId}`;
- assert.equal((await f.request(path)).body.content,'"Original already written"');
+ assert.equal((await f.request(path)).body.content,'已写好的原件');
  f.setContent(Object.assign(new Error('changed'),{code:'FS_STALE_VERSION'}));assert.equal((await f.request(path)).body.status,'changed');
  f.setContent(Object.assign(new Error('missing'),{code:'FS_NOT_FOUND'}));assert.equal((await f.request(path)).body.status,'missing');
  assert.equal((await f.request(`/task-1/artifacts/other?hostStoreId=${f.cap.hostStoreId}`)).body.error.code,'companion/task-artifact-not-found');

@@ -24,8 +24,8 @@ const codecValue = value => Array.isArray(value) ? value.map(codecValue) :
   value !== null && typeof value === 'object' ? new Map(Object.entries(value).map(([k, v]) => [k, codecValue(v)])) : value;
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
 const host = JSON.stringify({ kind: 'local', id: 'local' });
-const post = { group: 'local:local machine|session one', key: 'turn', sessionId: 'Session one', host, kind: 'done',
-  publicText: 'A conversation round ended', title: 'Private title', text: 'private-body-secret', fullText: 'private-full-secret' };
+const post = { group: 'local:本机|会话一', key: 'turn', sessionId: '会话一', host, kind: 'done',
+  publicText: '一轮对话已结束', title: '私密标题', text: 'private-body-secret', fullText: 'private-full-secret' };
 
 function fixture(t, { directory, hooks = {}, launchWant = {} } = {}) {
   const root = directory || mkdtempSync(join(tmpdir(), 'dsh-notify-'));
@@ -159,8 +159,8 @@ test('441 running then waiting uses ordinary progress and done only retires live
   const f = fixture(t); f.attach();
   const group = 'local:|session-441';
   const running = {
-    kind: 'running', title: 'private-session-title-441', text: 'Thinking', chip: 'Thinking',
-    publicText: 'KH Go is working', mood: 'thinking', sinceMs: 1793854800000,
+    kind: 'running', title: 'private-session-title-441', text: '正在思考', chip: '思考中',
+    publicText: 'DSH 正在干活', mood: 'thinking', sinceMs: 1793854800000,
     host, sessionId: 'session-441',
   };
   const started = await f.call('live', { enabled: true, activity: running });
@@ -174,7 +174,7 @@ test('441 running then waiting uses ordinary progress and done only retires live
   assert.equal(first.id, 0);
   assert.equal(first.label, 'dsh-chat:live');
   assert.deepEqual(clone(first.content), {
-    notificationContentType: 0, normal: { title: 'KH Go', text: running.publicText },
+    notificationContentType: 0, normal: { title: 'DSH Go', text: running.publicText },
   });
   const tap = clone(f.agents[0]);
   assert.equal(tap.actionType, 1, 'SDK START_ABILITY');
@@ -192,7 +192,7 @@ test('441 running then waiting uses ordinary progress and done only retires live
   assert(!JSON.stringify(tap).includes(running.publicText));
 
   const waiting = { ...running, kind: 'waiting', mood: 'notification',
-    text: 'Pending confirmation', chip: 'Pending confirmation', publicText: 'KH Go is waiting for your confirmation', eventId: 'approval-441' };
+    text: '待确认', chip: '待确认', publicText: 'DSH 正在等你确认', eventId: 'approval-441' };
   const waited = await f.call('live', { enabled: true, activity: waiting });
   assert.equal(waited.error, undefined);
   assert.equal(f.published.length, 2);
@@ -200,7 +200,7 @@ test('441 running then waiting uses ordinary progress and done only retires live
   assert.equal(f.published[1].id, first.id);
   assert.equal(f.published[1].label, first.label);
   assert.deepEqual(clone(f.published[1].content), {
-    notificationContentType: 0, normal: { title: 'KH Go', text: waiting.publicText },
+    notificationContentType: 0, normal: { title: 'DSH Go', text: waiting.publicText },
   });
   assert.equal(f.published[1].actionButtons, undefined, 'a live summary never approves a request');
 
@@ -211,7 +211,7 @@ test('441 running then waiting uses ordinary progress and done only retires live
   assert.notEqual(turn.label, first.label, 'live must not overwrite the original turn notification');
   const countBeforeDone = f.published.length;
   const ended = await f.call('live', { enabled: true, activity: {
-    ...running, kind: 'done', mood: 'attention', text: 'Done', chip: 'Done', publicText: 'KH Go completed',
+    ...running, kind: 'done', mood: 'attention', text: '完成', chip: '完成', publicText: 'DSH 已完成',
   } });
   assert.equal(ended.error, undefined);
   assert.equal(f.published.length, countBeforeDone, 'done must not publish a second completion');
@@ -222,7 +222,7 @@ test('441 running then waiting uses ordinary progress and done only retires live
 
 const running = (extra = {}) => ({
   kind: 'running', title: 'PRIVATE_SESSION_TITLE', text: 'PRIVATE_MODEL_TEXT', chip: 'PRIVATE_CHIP',
-  publicText: 'KH Go is working', mood: 'thinking', sinceMs: 1793854800000,
+  publicText: 'DSH 正在干活', mood: 'thinking', sinceMs: 1793854800000,
   host, sessionId: 'session-441', ...extra,
 });
 const live = (f, activity = running()) => f.call('live', { enabled: true, activity });
@@ -289,11 +289,11 @@ test('441 failed signing cannot publish unsigned progress or expose private text
 
 test('441 host/session change replaces the sole live identity with a freshly signed route', async t => {
   const f = fixture(t); f.attach(); ok(await live(f));
-  const next = running({ host: JSON.stringify({ kind: 'ssh', id: 'host-441' }), sessionId: 'Another conversation', publicText: 'KH Go is waiting for your confirmation', kind: 'waiting', eventId: 'pending-kind-not-an-approval-token' });
+  const next = running({ host: JSON.stringify({ kind: 'ssh', id: 'host-441' }), sessionId: '另一个会话', publicText: 'DSH 正在等你确认', kind: 'waiting', eventId: 'pending-kind-not-an-approval-token' });
   ok(await live(f, next));
   assert.equal(f.active.size, 1);
   assert.deepEqual(f.published.map(x => [x.id, x.label]), [[0, 'dsh-chat:live'], [0, 'dsh-chat:live']]);
-  assert.equal(f.published[0].content.normal.text, 'KH Go is working', 'captured OS requests remain snapshots');
+  assert.equal(f.published[0].content.normal.text, 'DSH 正在干活', 'captured OS requests remain snapshots');
   assert.equal(f.published[1].actionButtons, undefined);
   const agent = clone(f.agents.at(-1)); const route = JSON.parse(agent.wants[0].parameters.dshNotifyPayload);
   assert.equal(route.host, next.host); assert.equal(route.sessionId, next.sessionId);
@@ -379,7 +379,7 @@ test('441 Ability detach leaves engine-owned live usable until actual engine det
   const f = fixture(t); f.attach(); ok(await live(f));
   f.plugin.onDetachedFromAbility(); await f.Plugin.queue;
   assert.equal(hasLive(f), true); assert(!f.calls.some(x => x.startsWith('cancel:')));
-  ok(await live(f, running({ kind: 'waiting', publicText: 'KH Go is waiting for your confirmation' })));
+  ok(await live(f, running({ kind: 'waiting', publicText: 'DSH 正在等你确认' })));
   assert.equal(f.published.length, 2);
   f.plugin.onDetachedFromEngine(f.engine); await f.Plugin.queue;
   assert.equal(hasLive(f), false);

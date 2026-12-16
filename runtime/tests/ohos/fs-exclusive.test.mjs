@@ -36,11 +36,11 @@ afterEach(async () => {
 });
 
 test('OpenHarmony EACCES creates Chinese text and cleans staging', async () => {
-  const target = await fs.resolve('Chinese file.txt');
-  await fs.writeText(target, 'HarmonyOS\r\n', { kind: 'createIfAbsent' });
-  assert.equal(await readFile(target.targetKey, 'utf8'), 'HarmonyOS\r\n');
+  const target = await fs.resolve('中文 文件.txt');
+  await fs.writeText(target, '鸿蒙\r\n', { kind: 'createIfAbsent' });
+  assert.equal(await readFile(target.targetKey, 'utf8'), '鸿蒙\r\n');
   assert.equal((await stat(target.targetKey)).mode & 0o777, 0o600);
-  assert.deepEqual(await readdir(directory), ['Chinese file.txt']);
+  assert.deepEqual(await readdir(directory), ['中文 文件.txt']);
 });
 
 // The common chain (fs-create-link-denial.diff) now takes EACCES this way everywhere;

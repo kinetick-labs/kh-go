@@ -1,5 +1,5 @@
 {
-  "sourceArchive": "real-device930-HBN-AL00-Linux-measurement-20261108.zip",
+  "sourceArchive": "真机930-HBN-AL00-Linux测量-20261108.zip",
   "archiveBytes": 105107,
   "archiveSha256": "b3919f1b938b19406d6c60728bf4e29286866d9bd49797e0ce0fff2d75b0a884",
   "scope": "Unchanged public repository command stderr supplied by the device owner; no account, proxy credential, token or cookie. Replay classifies these bytes; it does not repeat remote network access.",

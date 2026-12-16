@@ -28,7 +28,7 @@ const deferred = () => {
   return { promise, resolve, reject };
 };
 const pin = 'SHA256:' + Buffer.alloc(32, 17).toString('base64').replace(/=+$/, '');
-const saved = Object.freeze({ id: 'saved;$(not-a-command)', name: 'Saved computer', host: 'example.invalid',
+const saved = Object.freeze({ id: 'saved;$(not-a-command)', name: '保存的电脑', host: 'example.invalid',
   port: 2222, user: 'owner', hostKeyType: 'ssh-ed25519', hostKeyFingerprint: pin });
 const signal = () => new AbortController().signal;
 
@@ -108,7 +108,7 @@ integration('raw command and binary streams survive a delayed App open; collecti
   const opened = deferred(), remote = controlledChannel(), requests = [];
   const f = await fixture(t, { open: async (...args) => { requests.push(args); return opened.promise; }, status() {} });
   const runtime = await f.adapter();
-  const command = 'printf \'a;$(literal)\' && printf Chinese';
+  const command = 'printf \'a;$(literal)\' && printf 中文';
   const handle = runtime.spawn(spec(command, { stdio: { stdin: 'pipe', stdout: 'pipe', stderr: { maxBytes: 5 } } }));
   const received = Array.fromAsync(handle.stdout);
   const bytes = Buffer.from([0, 255, 128, 10, 34]);
@@ -116,7 +116,7 @@ integration('raw command and binary streams survive a delayed App open; collecti
   opened.resolve(remote);
   await finished(handle.stdin);
   remote.stdout.write(bytes);
-  remote.stderr.write(Buffer.from('xx Chinese characters'));
+  remote.stderr.write(Buffer.from('xx汉字'));
   remote.finish({ exitCode: null, signal: 'TERM' });
   assert.deepEqual(await handle.done, { exitCode: null, signal: 'SIGTERM' });
   assert.deepEqual(Buffer.concat(await received), bytes);
@@ -125,7 +125,7 @@ integration('raw command and binary streams survive a delayed App open; collecti
   assert.equal(requests.length, 1);
   assert.equal(requests[0][0], saved.id);
   assert.equal(requests[0][1], command);
-  const source = Buffer.from('xx Chinese characters');
+  const source = Buffer.from('xx汉字');
   assert.deepEqual(handle.collected.stderr.readFrom(0), {
     text: source.subarray(-5).toString(), nextOffset: source.length, lossy: true,
   });
@@ -155,11 +155,11 @@ integration('incremental collected output holds an incomplete UTF-8 suffix until
   const handle = runtime.spawn(spec('synthetic-command', { stdio: { stdin: 'ignore', stdout: { maxBytes: 16 }, stderr: { maxBytes: 16 } } }));
   await ready.promise;
   await new Promise(resolve => setImmediate(resolve));
-  const bytes = Buffer.from('Chinese');
+  const bytes = Buffer.from('汉');
   remote.stdout.write(bytes.subarray(0, 2));
   assert.deepEqual(handle.collected.stdout.readFrom(0), { text: '', nextOffset: 0, lossy: false });
   remote.stdout.write(bytes.subarray(2));
-  assert.deepEqual(handle.collected.stdout.readFrom(0), { text: 'Chinese', nextOffset: 3, lossy: false });
+  assert.deepEqual(handle.collected.stdout.readFrom(0), { text: '汉', nextOffset: 3, lossy: false });
   remote.finish(); await handle.done;
   assert.deepEqual(handle.collected.stdout.readFrom(3), { text: '', nextOffset: 3, lossy: false });
 });
@@ -204,8 +204,8 @@ integration('removing a saved host closes its in-flight official bootstrap and p
   assert.equal(remote.closeCount, 1);
   assert.deepEqual(f.ctx.execHosts.list(), []);
   const oldStatusCount = statuses.length;
-  await f.manager.syncHosts([{ ...saved, name: 'Re-add' }]);
-  assert.deepEqual(f.ctx.execHosts.list(), [{ handle: `app-ssh-${saved.id}`, displayName: 'Re-add' }]);
+  await f.manager.syncHosts([{ ...saved, name: '重新添加' }]);
+  assert.deepEqual(f.ctx.execHosts.list(), [{ handle: `app-ssh-${saved.id}`, displayName: '重新添加' }]);
   assert.equal(statuses.length, oldStatusCount);
 });
 
@@ -217,7 +217,7 @@ integration('renaming a saved host preserves its active channel and updates the 
   const connection = f.ctx.execHosts.capabilities(f.ctx.execHosts.handle(`app-ssh-${saved.id}`), { signal: signal() });
   connection.then(() => { settled = true; }, () => { settled = true; });
   await entered.promise;
-  const renamed = { ...saved, name: 'New computer name' };
+  const renamed = { ...saved, name: '新的电脑名称' };
   await f.manager.syncHosts([renamed]);
   assert.equal(remote.closeCount, 0, 'a metadata-only rename must not close the active App channel');
   assert.equal(settled, false);

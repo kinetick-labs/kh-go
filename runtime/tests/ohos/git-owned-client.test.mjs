@@ -15,7 +15,7 @@ async function seed(f) {
 
 test('real common Git operations delegate every metadata payload and create no worker temporary', async t => {
   const f = await fixture(t); await seed(f);
-  await f.run(['config', 'user.name', 'Chinese user']);
+  await f.run(['config', 'user.name', '中文用户']);
   await f.run(['branch', 'topic']); await f.run(['checkout', 'topic']);
   await fs.writeFile(join(f.dir, 'tracked.txt'), 'next\n'); await f.run(['add', '--all']);
   await f.run(['commit', '-m', 'next']); await f.run(['checkout', 'main']); await f.run(['branch', '-D', 'topic']);
@@ -38,22 +38,22 @@ test('real isomorphic-git add preserves the outer resource inode through all ind
     }
   } });
   await f.run(['init']);
-  for (const name of ['one', 'two', 'Chinese']) await fs.writeFile(join(f.dir, name), name + '\n');
+  for (const name of ['one', 'two', '中文']) await fs.writeFile(join(f.dir, name), name + '\n');
   await f.run(['add', '--all']);
   assert(observed.some(row => row.stage === 'identified'));
   assert(observed.filter(row => row.stage === 'after-write').length >= 4);
   assert.equal(new Set(observed.map(row => row.dev + ':' + row.ino)).size, 1);
-  assert.deepEqual((await f.run(['ls-files', '-z'])).stdout.split('\0').filter(Boolean).sort(), ['one', 'two', 'Chinese']);
+  assert.deepEqual((await f.run(['ls-files', '-z'])).stdout.split('\0').filter(Boolean).sort(), ['one', 'two', '中文']);
   assert.equal(f.owner.resourceCount, 0); assert.deepEqual(await f.records(), []);
 });
 
 test('metadata strings, exact byte views and modes use actual parent commits', async t => {
   const f = await fixture(t); await f.run(['init']); f.calls.length = 0;
   const gitdir = join(f.dir, '.git'), adapter = createGitFs(f.ctx, { gitdir }).promises;
-  await adapter.writeFile(join(gitdir, 'utf8'), 'Chinese✓', 'utf8');
+  await adapter.writeFile(join(gitdir, 'utf8'), '中文✓', 'utf8');
   await adapter.writeFile(join(gitdir, 'latin1'), 'ÿé', { encoding: 'latin1', mode: 0o640 });
   const all = bytes('xxABCDEyy'); await adapter.writeFile(join(gitdir, 'view'), all.subarray(2, 7));
-  assert.deepEqual(await fs.readFile(join(gitdir, 'utf8')), bytes('Chinese✓'));
+  assert.deepEqual(await fs.readFile(join(gitdir, 'utf8')), bytes('中文✓'));
   assert.deepEqual(await fs.readFile(join(gitdir, 'latin1')), Buffer.from([255, 233]));
   assert.equal(await fs.readFile(join(gitdir, 'view'), 'utf8'), 'ABCDE');
   assert.equal((await fs.stat(join(gitdir, 'view'))).mode & 0o777, 0o600);

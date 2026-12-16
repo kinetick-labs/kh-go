@@ -1,4 +1,4 @@
-// Host measurement only: native rg is used only as a reference and does not enter the OHOS backend.
+// 宿主测量专用：原生 rg 只作为对照，不进入 OHOS 后端。
 import { spawnSync } from 'node:child_process';
 import { mkdtemp, mkdir, writeFile, rm, symlink, utimes } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -11,9 +11,9 @@ const work = join(root, 'work'), temp = join(root, 'temp');
 await Promise.all([work, temp].map(path => mkdir(path)));
 for (const dir of ['.git', 'dir', 'ignored', 'norepo', '.hidden']) await mkdir(join(work, dir));
 const files = {
-  'plain.txt': 'ABC\nabc\nChineseabc\nChinese\n😀\nfoo foobar bar\n123\n',
-  'zero.txt': '😀Chineseabc\r\n\nChineseabc', 'fixed.txt': '^a.*b$\nA.B\na.b\n',
-  'crlf.txt': 'abc\r\nChineseabc\r\n', 'no-lf.txt': 'abc',
+  'plain.txt': 'ABC\nabc\n中文abc\n中文\n😀\nfoo foobar bar\n123\n',
+  'zero.txt': '😀中abc\r\n\n中abc', 'fixed.txt': '^a.*b$\nA.B\na.b\n',
+  'crlf.txt': 'abc\r\n中文abc\r\n', 'no-lf.txt': 'abc',
   'binary.txt': 'abc\0tail\n', 'dir/a.txt': 'abc\n', 'dir/b.js': 'abc\n',
   '.gitignore': 'ignored/\n*.skip\n!keep.skip\n', '.ignore': 'dot-ignore.txt\n',
   'ignored/deep.txt': 'abc\n', 'exclude.skip': 'abc\n', 'keep.skip': 'abc\n',
@@ -32,7 +32,7 @@ const runtime = new VirtualSubprocessRuntime({ workspaceRoots: [work], temporary
 const cases = [
   ['literal', '--json', '--regexp=abc'],
   ['case-sensitive', '--json', '--regexp=ABC', '--', 'plain.txt'],
-  ['unicode-literal', '--json', '--regexp=Chinese', '--', 'plain.txt'],
+  ['unicode-literal', '--json', '--regexp=中文', '--', 'plain.txt'],
   ['unicode-word', '--json', '--regexp=^\\w+$', '--', 'plain.txt'],
   ['unicode-property', '--json', '--regexp=\\p{Han}', '--', 'plain.txt'],
   ['lookahead-native-rejects', '--json', '--regexp=foo(?=bar)', '--', 'plain.txt'],

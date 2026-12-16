@@ -74,13 +74,13 @@ test('path sort shares selection budgets across operands', async t => {
     const result = await direct([...flags, '--', ...args], limits);
     assert.equal(result.exitCode, 2);
     assert.equal(result.stdout, expected);
-    assert.match(result.stderr, /limit.*results incomplete/);
+    assert.match(result.stderr, /上限.*结果不完整/);
     if (args[0] === 'missing') assert.match(result.stderr, /missing/);
   });
 });
 
 test('path sort determines the bounded public workspace search result', async t => {
-  assert.ok(process.env.OHOS_TEST_PROCESS_PREFIX, 'Requires a fixed OHOS KH Go prefix');
+  assert.ok(process.env.OHOS_TEST_PROCESS_PREFIX, '需要固定的 OHOS DSH prefix');
   const require = createRequire(join(resolve(process.env.OHOS_TEST_PROCESS_PREFIX), 'package.json'));
   const load = name => import(pathToFileURL(require.resolve('@deepseek-ai/' + name)));
   const [{ Context }, { SystemPrompt }, { SessionProjectionRegistry }, { SandboxPolicyService },

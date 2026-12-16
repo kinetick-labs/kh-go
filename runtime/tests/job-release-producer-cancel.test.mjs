@@ -16,8 +16,8 @@ test('a settled native producer releases its hooks while its result remains quer
   t.diagnostic(JSON.stringify(observed));
 });
 
-test('"The job’s terminal state can still be queried and its result consumed while releasing the producer’s cancel callback"', {
-  skip: !process.env.DSH_PREFIX && '"Requires a DSH_PREFIX with the patch applied"',
+test('作业终态可继续查询并消费结果，同时释放生产者取消回调', {
+  skip: !process.env.DSH_PREFIX && '需要已应用覆片的 DSH_PREFIX',
 }, async t => {
   const root = join(resolve(process.env.DSH_PREFIX), 'node_modules/@deepseek-ai');
   const load = name => import(pathToFileURL(join(root, name, 'lib/index.js')));
@@ -34,7 +34,7 @@ test('"The job’s terminal state can still be queried and its result consumed w
     assert.equal(reason, 'user');
     cancelled++;
   } };
-  const id = jobs.start({ kind: 'test', label: '"Cancel"', run: () => producer });
+  const id = jobs.start({ kind: 'test', label: '取消', run: () => producer });
   assert.equal(jobs.kill(id, undefined, 'user'), 'requested');
   done.resolve({ status: 'killed', result: 'done' });
   assert.equal((await jobs.wait(id, 1000)).status, 'killed');

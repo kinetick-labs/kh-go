@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Network opt-in CLI gate: actual KH Go profile plugin add/remove with locked pnpm."""
+"""Network opt-in CLI gate: actual DSH profile plugin add/remove with locked pnpm."""
 import argparse
 import hashlib
 import json

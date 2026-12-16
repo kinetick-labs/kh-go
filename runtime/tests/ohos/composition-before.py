@@ -42,7 +42,7 @@ def main():
     shutil.copytree(args.process_prefix / 'node_modules', process / 'node_modules', symlinks=True)
     link = process / 'node_modules/@deepseek-ai'
     if link.is_symlink():
-        link.unlink()  # resolve KH Go against the copied prefix, never the development tree
+        link.unlink()  # resolve DSH against the copied prefix, never the development tree
     shutil.copy2(args.process_prefix / 'package.json', process / 'package.json')
     filesystem = process / 'filesystem.mjs'
     text = filesystem.read_text()

@@ -77,8 +77,8 @@ test('actual SDK Clients negotiate through Worker probe siblings and two concurr
   const [a, b] = await Promise.all([connect(), connect()]);
   for (const client of [a, b]) assert.equal((await client.listTools()).tools[0].name, 'echo');
   const invoke = (client, text) => client.callTool({ name: 'echo', arguments: { text } });
-  const first = await Promise.all([invoke(a, 'First route'), invoke(b, 'second')]);
-  assert.deepEqual(first.map(result => result.content[0].text), ['First route', 'second']);
+  const first = await Promise.all([invoke(a, '第一路'), invoke(b, 'second')]);
+  assert.deepEqual(first.map(result => result.content[0].text), ['第一路', 'second']);
   await a.close(); assert.equal((await invoke(b, 'survivor')).content[0].text, 'survivor');
   await b.close(); await router.dispose();
   assert.equal(calls.filter(value => value === 'ignore').length, 2);
@@ -104,8 +104,8 @@ test('actual Cordis MCP plugin registers and invokes a stdio tool through the sh
     env: {}, reconnect: { enabled: false }, failOnStartupError: true, toolCallTimeoutMs: 3000, maxInstructionBytes: 8192 };
   const plugin = await ctx.plugin(mcp, config);
   const tool = ctx.tools.get('mcp__owned__echo'); assert(tool, 'real tool registry must contain MCP definition');
-  const result = await tool.execute({ text: 'Real registration call' }, { signal: new AbortController().signal });
-  assert.equal(result.content[0].text, 'Real registration call');
+  const result = await tool.execute({ text: '真实注册调用' }, { signal: new AbortController().signal });
+  assert.equal(result.content[0].text, '真实注册调用');
   await ctx.plugin(mcp.McpClientHost);
   const validated = ctx.mcpClientHost.validate(config, ['private-probe']);
   const probe = await ctx.mcpClientHost.probe(validated, { timeoutMs: 3000 });

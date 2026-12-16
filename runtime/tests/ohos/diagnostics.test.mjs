@@ -29,7 +29,7 @@ test('actual info uses OH facts, validated manifest and existing Dart section na
   assert.equal(f.operations.filter(v=>v.op==='raw-open').length,1);
   assert.equal(f.operations.filter(v=>v.op==='raw-close').length,1);
   assert.equal(f.fds.size,0);
-  if(process.env.DIAGNOSTICS_CONSUMER_INPUT)await fs.writeFile(process.env.DIAGNOSTICS_CONSUMER_INPUT,JSON.stringify({info:reply.value,lines:['First line','tail']}));
+  if(process.env.DIAGNOSTICS_CONSUMER_INPUT)await fs.writeFile(process.env.DIAGNOSTICS_CONSUMER_INPUT,JSON.stringify({info:reply.value,lines:['第一行','tail']}));
 });
 
 test('unavailable system facts and malformed manifest stay absent',async t => {
@@ -49,7 +49,7 @@ test('manifest uses the actual validator: bad paths and sizes never become facts
 
 test('actual RuntimeLogs redaction precedes disk write and fresh module read',async t => {
   const f=await diagnosticsFixture(t);f.logs.rememberSecret('known-launch-secret');
-  const entries=f.append(['ready http://localhost/?token=url-token&x=1','Authorization: Bearer credential','api_key=key-credential','raw known-launch-secret','Normal log']);
+  const entries=f.append(['ready http://localhost/?token=url-token&x=1','Authorization: Bearer credential','api_key=key-credential','raw known-launch-secret','普通日志']);
   await f.store.flush();const bytes=await f.disk();
   for(const secret of ['url-token','credential','key-credential','known-launch-secret'])assert(!bytes.includes(secret));
   assert.equal(bytes,entries.map(e=>e.line+'\n').join(''));assert.equal(f.fds.size,0);
@@ -87,15 +87,15 @@ test('two-file rotation remains bounded and returns chronological complete lines
 });
 
 test('tail byte cap preserves whole UTF-8 lines and excludes incomplete suffix',async t => {
-  const f=await diagnosticsFixture(t),lines=Array.from({length:20},(_,i)=>`${i}:`+'Mid💡'.repeat(40));f.append(lines);await f.store.flush();
-  await fs.appendFile(f.path,'Incomplete tail');const result=Array.from(await f.store.tail(1024));
+  const f=await diagnosticsFixture(t),lines=Array.from({length:20},(_,i)=>`${i}:`+'中💡'.repeat(40));f.append(lines);await f.store.flush();
+  await fs.appendFile(f.path,'不完整尾');const result=Array.from(await f.store.tail(1024));
   assert(result.length>0);assert.equal(result.at(-1),lines.at(-1));assert(Buffer.byteLength(result.join('\n')+'\n')<=1024);
-  assert(!result.some(v=>v.includes('\ufffd')||v.includes('Incomplete tail')));
+  assert(!result.some(v=>v.includes('\ufffd')||v.includes('不完整尾')));
   assert(f.operations.filter(v=>v.op==='read').every(v=>v.length<=65536));assert.equal(f.fds.size,0);
 });
 
 test('short writes and reads use actual counts without duplication or gaps',async t => {
-  const f=await diagnosticsFixture(t,{maxWrite:7,maxRead:3});const lines=['hello','Chinese💡','last line'];f.append(lines);await f.store.flush();
+  const f=await diagnosticsFixture(t,{maxWrite:7,maxRead:3});const lines=['hello','中文💡','last line'];f.append(lines);await f.store.flush();
   assert.equal(await f.disk(),lines.join('\n')+'\n');assert.deepEqual(Array.from(await f.store.tail(1024)),lines);assert.equal(f.fds.size,0);
 });
 
@@ -210,7 +210,7 @@ test('real RuntimeController persists only redacted collected entries and retain
     {kind:'log',stream:'stderr',line:'URL ?token=synthetic-query-secret'});
   controller.collect();await f.store.flush();
   f.native.state.phase='exited';f.native.state.exitCode=7;
-  f.native.events.push({kind:'log',stream:'stdout',line:'Last line'}, {kind:'exit',exitCode:7});
+  f.native.events.push({kind:'log',stream:'stdout',line:'最后一行'}, {kind:'exit',exitCode:7});
   controller.collect();await f.store.flush();
   const expected=Array.from(controller.recentLogs(20));assert.equal(expected.length,4);
   assert.deepEqual(Array.from(await f.store.tail(4096)),expected);

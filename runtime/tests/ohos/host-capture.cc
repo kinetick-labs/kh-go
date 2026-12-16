@@ -71,8 +71,8 @@ int Run(int, char**) {
     if (!runner_cv.wait_for(lock, std::chrono::seconds(3), [] { return release_runner.load(); }))
       throw std::runtime_error("fixture runner release deadline");
   }
-  Write(1, "stdout Chinese tail");
-  Write(2, "stderr Chinese tail");
+  Write(1, "stdout 中文尾部");
+  Write(2, "stderr 中文尾部");
   active = false;
   if (scenario == "throw-dup") throw std::runtime_error("explicit fixture runner exception");
   return 37;
@@ -173,8 +173,8 @@ int main(int argc, char** argv) {
   } else {
     bool out_tail = false, err_tail = false;
     for (const auto& event : events) {
-      if (event.kind == "log" && event.stream == "stdout" && event.line == "stdout Chinese tail") out_tail = true;
-      if (event.kind == "log" && event.stream == "stderr" && event.line == "stderr Chinese tail") err_tail = true;
+      if (event.kind == "log" && event.stream == "stdout" && event.line == "stdout 中文尾部") out_tail = true;
+      if (event.kind == "log" && event.stream == "stderr" && event.line == "stderr 中文尾部") err_tail = true;
     }
     assert(out_tail && err_tail);
   }

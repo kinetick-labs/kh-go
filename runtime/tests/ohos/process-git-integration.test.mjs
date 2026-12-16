@@ -24,12 +24,12 @@ const instrumented = join(dirname(providerPath), `.ohos-worker-test-${randomUUID
 await writeFile(instrumented, providerSource + '\nexport { GitRunner, TurnRecorder };\n', { flag: 'wx' });
 let provider;
 try { provider = await import(pathToFileURL(instrumented)); } finally { await rm(instrumented); }
-const author = { GIT_AUTHOR_NAME: '"Test author"', GIT_AUTHOR_EMAIL: 'test@example.invalid', GIT_COMMITTER_NAME: '"Test author"',
+const author = { GIT_AUTHOR_NAME: '测试作者', GIT_AUTHOR_EMAIL: 'test@example.invalid', GIT_COMMITTER_NAME: '测试作者',
   GIT_COMMITTER_EMAIL: 'test@example.invalid', GIT_AUTHOR_DATE: '1700000000 +0000', GIT_COMMITTER_DATE: '1700000000 +0000' };
 
 async function fixture(fn) {
   const root = await mkdtemp(join(tmpdir(), 'ohos-git-worker-'));
-  const work = join(root, '"Workspace"'), temp = join(root, '"Private temp"'), outside = join(root, '"External"');
+  const work = join(root, '工作区'), temp = join(root, '私有临时'), outside = join(root, '外部');
   await Promise.all([work, temp, outside].map(path => mkdir(path)));
   const hooks = {}, resources = [], servers = new Map();
   let sequence = 0;
@@ -73,10 +73,10 @@ async function seed(f) {
   await f.git(['init']);
   await writeFile(join(f.work, '中文.txt'), '第一行\nsecond\n');
   await f.git(['add', '--all']);
-  await f.git(['commit', '-m', '"Initial commit"']);
+  await f.git(['commit', '-m', '初始提交']);
 }
 
-test('"The real worker’s direct git and bash git share registration, preserving Chinese and NUL bytes"', async () => fixture(async f => {
+test('真实worker的direct git与bash git共享注册，保留中文与NUL字节', async () => fixture(async f => {
   assert.equal(await f.runtime.resolveExecutable('git'), '/dsh-go/ohos/bin/git');
   assert.ok(f.runtime.capabilities.commands.includes('git'));
   await seed(f);
@@ -91,7 +91,7 @@ test('"The real worker’s direct git and bash git share registration, preservin
   assert.equal((await f.git(['cat-file', 'blob', oid])).stdout, '第一行\nsecond\n');
 }));
 
-test('"The real GitRunner and TurnRecorder complete snapshots via subprocess/worker, with no file-tool fallback"', async () => fixture(async f => {
+test('真实GitRunner与TurnRecorder经subprocess/worker完成快照，无file-tool fallback', async () => fixture(async f => {
   await seed(f);
   const original = await hashes(join(f.work, '.git'));
   const executable = await f.runtime.resolveExecutable('git');
@@ -117,7 +117,7 @@ test('"The real GitRunner and TurnRecorder complete snapshots via subprocess/wor
   assert.deepEqual(await readdir(f.temp), []);
 }));
 
-test('"The actual git worker rejects read-only writes and env index out-of-bounds, and authorization mode cannot be used to expand the root"', async () => fixture(async f => {
+test('实际git worker拒绝只读写入和env索引越界，不能借授权模式扩大根', async () => fixture(async f => {
   await seed(f);
   await writeFile(join(f.work, '中文.txt'), 'changed\n');
   const before = await readFile(join(f.work, '.git/index'));
@@ -131,7 +131,7 @@ test('"The actual git worker rejects read-only writes and env index out-of-bound
   assert.equal(await readFile(external, 'utf8'), 'unchanged');
 }));
 
-test('"HTTP clone explicitly uses O5 transport in the worker and reads a real Git pack under jitless/no-WASM"', async () => fixture(async f => {
+test('HTTP clone在worker显式走O5传输，jitless/无WASM下读取真实Git pack', async () => fixture(async f => {
   await seed(f);
   const head = (await f.git(['rev-parse', 'HEAD'])).stdout.trim(), oids = [];
   for (const prefix of await readdir(join(f.work, '.git/objects'))) if (/^[a-f0-9]{2}$/.test(prefix))
@@ -162,7 +162,7 @@ test('"HTTP clone explicitly uses O5 transport in the worker and reads a real Gi
   } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
 }));
 
-test('"After the actual worker cancels an in-progress git add write, the user index keeps its original bytes and no temp files from this job are left behind"', async t => fixture(async f => {
+test('实际worker取消正在写入的git add后，用户index保持原字节且不留本job临时文件', async t => fixture(async f => {
   await seed(f);
   const original = await readFile(join(f.work, '.git/index'));
   await writeFile(join(f.work, 'large.txt'), Buffer.alloc(16 * 1024 * 1024, 97));
@@ -331,7 +331,7 @@ for (const mutation of ['new-file', 'replace-empty', 'replace-symlink', 'new-dir
   })));
 }
 
-test('"clone hard terminate waits for in-flight main-thread metadata writes before cleaning up stage and releasing"', {timeout: 20000}, async () => fixture(async f => served(f, async s => {
+test('clone hard terminate 等待在途主线程metadata写入，才清理stage和放行', {timeout: 20000}, async () => fixture(async f => served(f, async s => {
   const entered = Promise.withResolvers(), resume = Promise.withResolvers(); let gated = false, stagePath;
   f.hooks.stage = async (phase, row) => {
     if (phase === 'clone-created') stagePath = row.path;

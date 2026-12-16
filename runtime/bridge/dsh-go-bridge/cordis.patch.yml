@@ -13,7 +13,7 @@
       config:
         id: dsh-go-companion
         name: Companion
-        description: Companion Hut conversation: only the character persona, no tools.
+        description: "Companion Hut conversation: only the character persona, no tools."
         order: 90
         plugins:
           - id: persona
@@ -58,7 +58,7 @@
       config:
         id: dsh-go-companion-full
         name: Companion · Full
-        description: Keep the Companion persona and use the current host's standard tools and connected phone tools.
+        description: "Keep the Companion persona and use the current host's standard tools and connected phone tools."
         order: 91
         plugins:
           # This scoped provider owns persona-prefix + fixed persona-suffix.

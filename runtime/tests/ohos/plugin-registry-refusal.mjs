@@ -15,7 +15,7 @@ const { TYPERT } = await load('@deepseek-ai/dsh-plugin-manager/typert');
 const rows = [];
 const accessed = new Error('profile or operation options touched before refusal');
 const blockedOptions = new Proxy({}, { get() { throw accessed; } });
-const matches = message => /\[OHOS_PLUGIN_INSTALL_UNAVAILABLE\].*bundled plugin.*connect to computer/.test(message);
+const matches = message => /\[OHOS_PLUGIN_INSTALL_UNAVAILABLE\].*随包插件.*连接电脑/.test(message);
 function wire(method, result) {
   const descriptor = TYPERT.invocations.find(item => item.method === method);
   assert(descriptor, `missing public wire method ${method}`);

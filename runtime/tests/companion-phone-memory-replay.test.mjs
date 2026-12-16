@@ -27,7 +27,7 @@ integration('fixture 7 shared golden reaches actual engine bytes and same HTTP e
   assert.equal(f.ctx.llm.dshGoPhoneMemory, true);
   const http = await phoneHttp(f); t.after(() => http.close());
   const endpoint = http.url;
-  await f.saveMemory('R07_LEGACY_NOT_SELECTED', { pinned: true, keywords: ['Flute'] });
+  await f.saveMemory('R07_LEGACY_NOT_SELECTED', { pinned: true, keywords: ['长笛'] });
   const old = await f.createAgent('R07_SAME_ENTRY');
   const capability = await http.request(old.agent.id);
   assert.equal(capability.status, 200);

@@ -419,7 +419,7 @@ integration('0.3 aborting a screen request after HTTP headers closes the body an
 });
 
 integration('0.3 Anthropic evidence preserves CRLF, UTF-8 writes, repaired JSON and EOF tail frames', async t => {
-  const opening = frame({ ...start, message: { ...start.message, id: 'fixture-frame' } }) + frame(delta);
+  const opening = frame({ ...start, message: { ...start.message, id: 'fixture-帧' } }) + frame(delta);
   let responseWire;
   const f = await fixture(t, 'anthropic-messages', { async respond(_request, res) {
     res.writeHead(200, { 'content-type': 'text/event-stream' });
@@ -433,7 +433,7 @@ integration('0.3 Anthropic evidence preserves CRLF, UTF-8 writes, repaired JSON 
   } });
   for (const [source, proved] of [
     [(opening + frame(stop)).replaceAll('\n', '\r\n').trimEnd(), true],
-    [opening + frame(stop) + frame({ type: 'fixture_unknown', value: 'Last frame' }).trimEnd(), false],
+    [opening + frame(stop) + frame({ type: 'fixture_unknown', value: '尾帧' }).trimEnd(), false],
     [(frame(start).replace('fixture-message', 'fixture\\x') + frame(delta) + frame(stop)).trimEnd(), true],
   ]) {
     responseWire = source; const chunks = await f.ordinary(), failure = chunks.at(-1).reason.failure;

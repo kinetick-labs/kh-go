@@ -16,7 +16,7 @@ import { createFixture, loadEngine, textResponse } from './fixtures/companion-re
 
 const options = { skip: !process.env.DSH_PREFIX && 'DSH_PREFIX must name the patched runtime', timeout: 10000 };
 const saidAtUtc = Date.UTC(2026, 11, 1, 10);
-const line = (id, text = '"We saw star rise together."', at = saidAtUtc) => ({
+const line = (id, text = '我们一起看到 star 涨了。', at = saidAtUtc) => ({
   sessionId: id, id: `screen:${id}:${randomUUID()}`, text, saidAtUtc: at,
   source: { provider: 'screen-provider', model: 'screen-model' },
 });
@@ -84,7 +84,7 @@ test('Host and remote codecs keep screen lines disjoint from ordinary prompts', 
   const { TYPERT_REMOTE } = await load('typert.remote-client.js');
   const request = { kind: 'companion-screen-line', ...line('codec-session') };
   const ordinary = { requestId: 'ordinary', sessionId: 'codec-session', mode: 'queue',
-    content: [{ type: 'text', text: '"Real input"' }], clientTimeZone: 'Asia/Shanghai' };
+    content: [{ type: 'text', text: '真实输入' }], clientTimeZone: 'Asia/Shanghai' };
   for (const method of [TYPERT.invocations.find(item => item.method === 'prompt'),
     TYPERT_REMOTE.methods['session/prompt']]) {
     for (const strict of [false, true]) {
@@ -104,7 +104,7 @@ test('Host and remote codecs retain optional screen detail in both modes', optio
   const load = file => import(pathToFileURL(join(engine.base, 'dsh-api-session-controller/lib', file)));
   const { TYPERT } = await load('typert.host.js');
   const { TYPERT_REMOTE } = await load('typert.remote-client.js');
-  const request = { kind: 'companion-screen-line', ...line('codec-screen-detail'), saw: '"Azhou turned the ending into a cliffhanger again"' };
+  const request = { kind: 'companion-screen-line', ...line('codec-screen-detail'), saw: '阿舟又把结局剪成悬念' };
   for (const method of [TYPERT.invocations.find(item => item.method === 'prompt'),
     TYPERT_REMOTE.methods['session/prompt']]) {
     for (const strict of [false, true]) {
@@ -139,7 +139,7 @@ test('Relay reports a permanently rejected screen original before the following 
     new AbortController().signal, peer,
   );
   const earlier = { ...line(f.agent.id), id: 'screen::earlier-line' };
-  const current = line(f.agent.id, '"The second lamp lit up."');
+  const current = line(f.agent.id, '第二盏灯亮了。');
   const rejected = await invoke(earlier);
   assert.equal(rejected.ok, false);
   assert.equal(rejected.error.code, 'companion/invalid-request');
@@ -154,7 +154,7 @@ test('Relay reports a permanently rejected screen original before the following 
 
 test('first-bound phone lines keep their unbound id and precede the real user prompt', options, async t => {
   const f = await rpcFixture(t);
-  const item = { ...line(f.agent.id, '"The ending we just saw together was really surprising."'),
+  const item = { ...line(f.agent.id, '刚才一起看到的结尾真意外。'),
     id: `screen::${randomUUID()}`, source: { provider: 'unknown', model: 'unknown' } };
   assert.equal((await f.screen.append(item)).status, 'appended');
   assert.deepEqual(await f.call({ kind: 'companion-screen-line', ...item }), { accepted: true });
@@ -170,7 +170,7 @@ test('first-bound phone lines keep their unbound id and precede the real user pr
     const restored = restoredSession(f, reader, read);
     assert.equal(screenEvents(restored)[0].data.message.id, item.id);
   } finally { await reader.close(); }
-  await f.send(f.agent, '"I didn’t expect that ending either."');
+  await f.send(f.agent, '我也没想到会是那个结局。');
   assert.equal(f.requests.length, 1);
   assert(JSON.stringify(f.requests[0].body.messages).includes(item.text));
   const user = f.agent.session.snapshotEvents().find(event => event.type === 'user/message');
@@ -215,14 +215,14 @@ test('a phone-bound clean room keeps screen speech before its first real user pr
   assert.equal(f.promptContext.profile(agent), undefined);
   const usage = f.promptContext.usageSnapshot({ instanceId: capability.instanceId, sessionId: agent.id, requestId });
   assert.equal(usage.state, 'unknown'); assert.deepEqual(usage.gaps, ['not-retained']);
-  const item = line(agent.id, '"The ending we saw together in the new room was really surprising."');
+  const item = line(agent.id, '新房间里一起看到的结尾真意外。');
   assert.equal((await post('screen-lines', item)).body.status, 'appended');
   const block = JSON.stringify({ type: 'companion_memory', version: 3, scope: 'real', items: [] });
   assert.equal((await post('prompt-context', {
     v: 1, instanceId: capability.instanceId, sessionId: agent.id, requestId, events: [],
     phoneMemory: { ...phone, block },
   })).status, 200);
-  const human = '"I didn’t expect this ending either."';
+  const human = '我也没想到是这个结尾。';
   agent.followup(f.engine.llm.createUserMessage({ source: { kind: 'user', rpcId: requestId },
     content: [{ type: 'text', text: human }] }));
   await agent.whenIdle();
@@ -296,7 +296,7 @@ for (const selected of [false, true]) {
       v: 1, instanceId: f.promptContext.info(agent).instanceId, sessionId: agent.id, requestId, events: [],
       phoneMemory: { archiveId: 'first-screen-phone', controlRevision: 0, historyAfterSeq: 0, block },
     });
-    const aside = agent => ({ ...line(agent.id, '"The ending we just saw together was really surprising."'), id: `screen::${randomUUID()}` });
+    const aside = agent => ({ ...line(agent.id, '刚才一起看到的结尾真意外。'), id: `screen::${randomUUID()}` });
     const dirty = aside(f.agent);
     assert.equal((await post('screen-lines', dirty)).status, 200);
     const refused = await prepare(f.agent, 'too-late');
@@ -349,7 +349,7 @@ test('ordinary queue and steer prompts retain user identity, content and time zo
   const f = await rpcFixture(t);
   for (const mode of ['queue', 'steer']) {
     const request = { sessionId: f.agent.id, requestId: `ordinary-${mode}`, mode,
-      content: [{ type: 'text', text: '"Real user content"' }], clientTimeZone: 'Asia/Shanghai' };
+      content: [{ type: 'text', text: '真实用户内容' }], clientTimeZone: 'Asia/Shanghai' };
     assert.deepEqual(await f.call(request, f.guest), { accepted: true });
     assert.deepEqual(f.prompts.at(-1), { request, source: { kind: 'user', rpcId: request.requestId,
       clientTimeZone: 'Asia/Shanghai', principal: f.guest.principal } });
@@ -440,7 +440,7 @@ test('screen line is ordinary durable assistant history without a new model call
     assert.equal(screenEvents(restored).length, 1, 'real JSONL reader accepts and restores the line');
     assert(restored.deriveMessages().some(message => message.id === item.id));
   } finally { await reader.close(); }
-  await f.send(f.agent, '"Yeah!"');
+  await f.send(f.agent, '是啊！');
   assert.equal(f.requests.length, 1);
   assert(JSON.stringify(f.requests[0].body.messages).includes(item.text), 'next real model request sees the line');
   await f.ctx.sessions.flush(f.agent.session);
@@ -458,7 +458,7 @@ test('screen line is ordinary durable assistant history without a new model call
 });
 
 test('a repeated screen line reaches storage after its first checkpoint fails', options, async t => {
-  const f = await fixture(t), saved = line(f.agent.id, '"The line that was already saved."'), item = line(f.agent.id);
+  const f = await fixture(t), saved = line(f.agent.id, '已经存好的那句。'), item = line(f.agent.id);
   assert.equal((await f.screen.append(saved)).status, 'appended');
   const root = join(f.home, 'sessions');
   const logs = (await readdir(root, { recursive: true })).filter(name => name.endsWith('.jsonl'));
@@ -492,13 +492,13 @@ test('a repeated screen line reaches storage after its first checkpoint fails', 
 
 test('screen detail survives JSONL and cold replay without changing the spoken words', options, async t => {
   const f = await rpcFixture(t);
-  const item = { ...line(f.agent.id, '"Azhou is keeping us in suspense again!"'), saw: '"Azhou turned the ending into a cliffhanger again"' };
+  const item = { ...line(f.agent.id, '阿舟这回又卖关子！'), saw: '阿舟又把结局剪成悬念' };
   assert.deepEqual(await f.call({ kind: 'companion-screen-line', ...item }), { accepted: true });
   assert.equal(f.requests.length, 0);
   const [event] = screenEvents(f.agent.session);
   assert.equal(event.data.saw, item.saw);
   assert.deepEqual(event.data.message.content, [{ type: 'text', text: item.text }]);
-  assert.equal((await f.screen.append({ ...item, saw: '"Retrying must not change the original details"' })).status, 'duplicate');
+  assert.equal((await f.screen.append({ ...item, saw: '重试不能改掉原来的细节' })).status, 'duplicate');
   assert.equal(screenEvents(f.agent.session)[0].data.saw, item.saw);
   const reader = await f.ctx.sessionPersistence.open(f.agent.id, 'read');
   try {
@@ -508,7 +508,7 @@ test('screen detail survives JSONL and cold replay without changing the spoken w
     assert.deepEqual(restored.deriveMessages().find(message => message.id === item.id).content,
       [{ type: 'text', text: item.text }]);
   } finally { await reader.close(); }
-  await f.send(f.agent, '"Which video are you talking about?"');
+  await f.send(f.agent, '你说的是哪条视频？');
   assert.equal(f.requests.length, 1);
   assert(JSON.stringify(f.requests[0].body.messages).includes(item.saw), 'the actual provider receives the observed detail');
   assert.deepEqual(screenEvents(f.agent.session)[0].data.message.content, [{ type: 'text', text: item.text }]);
@@ -519,7 +519,7 @@ test('screen detail survives JSONL and cold replay without changing the spoken w
   const replacement = createCompanionScreenLines({ ctx: f.ctx });
   t.after(() => replacement.dispose());
   assert.equal((await replacement.append(item)).status, 'duplicate');
-  await f.send(resumed.agent, '"How was the ending cut again?"');
+  await f.send(resumed.agent, '结尾怎么剪的来着？');
   assert.equal(f.requests.length, 2);
   assert(JSON.stringify(f.requests[1].body.messages).includes(item.saw), 'cold Agent history still supplies the same detail');
   assert.deepEqual(screenEvents(resumed.agent.session)[0].data.message.content, [{ type: 'text', text: item.text }]);
@@ -536,7 +536,7 @@ test('an invisible legacy screen line leaves its stable id free for visible word
   assert.deepEqual(screenEvents(f.agent.session), []);
   await assert.rejects(f.screen.append({ ...rows[0], text: '  ' }), error => error.code === 'companion/invalid-request');
   for (const [index, item] of rows.entries()) {
-    const visible = { ...item, text: ['"Whale 🐋 enters the harbor"', '👩‍🚀', '❤️', '文字\u2060仍在'][index] };
+    const visible = { ...item, text: ['鲸🐋进港', '👩‍🚀', '❤️', '文字\u2060仍在'][index] };
     assert.equal((await f.screen.append(visible)).status, 'appended');
     assert.equal((await f.screen.append(visible)).status, 'duplicate');
   }
@@ -545,7 +545,7 @@ test('an invisible legacy screen line leaves its stable id free for visible word
     const read = await reader.read();
     const restored = restoredSession(f, reader, read);
     assert.deepEqual(screenEvents(restored).map(event => event.data.message.content[0].text),
-      ['"Whale 🐋 enters the harbor"', '👩‍🚀', '❤️', '文字\u2060仍在']);
+      ['鲸🐋进港', '👩‍🚀', '❤️', '文字\u2060仍在']);
   } finally { await reader.close(); }
   assert.deepEqual(f.prompts, []);
   assert.equal(f.requests.length, 0);
@@ -553,13 +553,13 @@ test('an invisible legacy screen line leaves its stable id free for visible word
 
 test('legacy expression marks leave the screen id available after a Host restart', options, async t => {
   const f = await rpcFixture(t);
-  const earlier = line(f.agent.id, '"The previous line."');
+  const earlier = line(f.agent.id, '先前那句。');
   assert.equal((await f.screen.append(earlier)).status, 'appended');
   const pairs = [
-    ['"[action:nod]"', '"That lamp lit up."'],
+    ['[动作:点头]', '那盏灯亮了。'],
     ['\u200b【表情：微笑】 [AcTiOn:wave]\ufe0f', '👩‍🚀'],
-    ['"[act[emotion:calm] ion:nod]"', '【动作:挥手】门开了。'],
-    ['[动\u0000作:点头]', '"[unfinished tag"'],
+    ['[动[emotion:calm] 作:点头]', '【动作:挥手】门开了。'],
+    ['[动\u0000作:点头]', '[未完的标签'],
     ['[action:' + 'a'.repeat(40) + ']', '[action:' + 'a'.repeat(41) + ']'],
   ].map(([marks, words]) => ({ item: line(f.agent.id, marks), words }));
   for (const { item } of pairs) {
@@ -572,7 +572,7 @@ test('legacy expression marks leave the screen id available after a Host restart
     setup: async agentCtx => { await f.ctx.agentPresets.mount(agentCtx, 'dsh-go-companion-full'); } });
   for (const { item, words } of pairs) {
     assert.equal((await f.screen.append({ ...item, text: words })).status, 'appended');
-    assert.equal((await f.screen.append({ ...item, text: '"Another line."' })).status, 'duplicate');
+    assert.equal((await f.screen.append({ ...item, text: '另一句。' })).status, 'duplicate');
   }
   assert.deepEqual(screenEvents(agent.session).map(event => event.data.message.content[0].text),
     [earlier.text, ...pairs.map(pair => pair.words)]);
@@ -582,10 +582,10 @@ test('legacy expression marks leave the screen id available after a Host restart
 
 test('HTTP screen detail accepts twenty Unicode scalars and rejects malformed values', options, async t => {
   const f = await fixture(t);
-  const item = { ...line(f.agent.id), saw: '"Whale"'.repeat(19) + '🐋' };
+  const item = { ...line(f.agent.id), saw: '鲸'.repeat(19) + '🐋' };
   assert.equal((await f.screen.append(item)).status, 'appended');
   assert.equal(screenEvents(f.agent.session)[0].data.saw, item.saw);
-  for (const saw of [null, 7, {}, '"Whale"'.repeat(20) + '🐋', 'bad\u0000detail', '\ud800']) {
+  for (const saw of [null, 7, {}, '鲸'.repeat(20) + '🐋', 'bad\u0000detail', '\ud800']) {
     await assert.rejects(f.screen.append({ ...line(f.agent.id), saw }),
       error => error.code === 'companion/invalid-request');
   }
@@ -595,12 +595,12 @@ test('HTTP screen detail accepts twenty Unicode scalars and rejects malformed va
 test('running turn finishes before queued lines, which retain time order', options, async t => {
   const reached = Promise.withResolvers(), release = Promise.withResolvers();
   const f = await fixture(t, { transport: async () => {
-    reached.resolve(); await release.promise; return textResponse('"Reply in a normal turn"');
+    reached.resolve(); await release.promise; return textResponse('正常回合的回答');
   } });
   t.after(release.resolve);
-  const turn = f.send(f.agent, '"Answer me first"');
+  const turn = f.send(f.agent, '先回答我');
   await reached.promise;
-  const later = line(f.agent.id, '"The latter line"', saidAtUtc + 1000), earlier = line(f.agent.id, '"The former line"');
+  const later = line(f.agent.id, '后一句', saidAtUtc + 1000), earlier = line(f.agent.id, '前一句');
   assert.equal((await f.screen.append(later)).status, 'queued');
   assert.equal((await f.screen.append(earlier)).status, 'queued');
   assert.equal((await f.screen.append(earlier)).status, 'duplicate');
@@ -625,7 +625,7 @@ test('maintenance and a new human wake cannot be interrupted by a screen append'
   const item = line(f.agent.id);
   assert.equal((await f.screen.append(item)).status, 'queued');
   assert.equal(screenEvents(f.agent.session).length, 0);
-  f.agent.followup(f.input('"Real response"'));
+  f.agent.followup(f.input('真实回应'));
   const appended = Promise.withResolvers();
   t.after(f.ctx.on('session/event', (_session, event) => {
     if (event.type === 'assistant/message' && event.data.message.id === item.id) appended.resolve();
@@ -655,17 +655,17 @@ test('the immediately queued human reply sees the screen line before its own mod
     return textResponse(`主机回答 ${number}`);
   } });
   t.after(release.resolve);
-  const first = f.send(f.agent, '"Finish what you are doing first"');
+  const first = f.send(f.agent, '先做完正在做的事');
   await reached.promise;
-  const item = line(f.agent.id, '"The ending of this episode was quite surprising."');
+  const item = line(f.agent.id, '这一集结尾还挺让人意外的。');
   assert.equal((await f.screen.append(item)).status, 'queued');
-  f.agent.followup(f.input('"Yeah, I didn’t expect that either."'));
+  f.agent.followup(f.input('是啊，我也没想到会这样。'));
   release.resolve(); await first; await f.agent.whenIdle();
   assert.equal(f.requests.length, 2);
   assert(JSON.stringify(f.requests[1].body.messages).includes(item.text));
   const events = f.agent.session.snapshotEvents(), [screen] = screenEvents(f.agent.session);
   const reply = events.find(event => event.type === 'user/message' &&
-    event.data.content.some(block => block.text === '"Yeah, I didn’t expect that either."'));
+    event.data.content.some(block => block.text === '是啊，我也没想到会这样。'));
   assert(screen.seq < reply.seq, 'the source line precedes the reply in canonical history');
   await f.ctx.sessions.flush(f.agent.session);
   const reader = await f.ctx.sessionPersistence.open(f.agent.id, 'read');
@@ -697,7 +697,7 @@ test('a failed input restore keeps the real user claim through a fresh-process c
   assert.deepEqual(nativeClaim(agent), [], 'the core owner settles the successfully returned claim');
   const screen = createCompanionScreenLines({ ctx: f.ctx });
   t.after(() => screen.dispose());
-  const recovered = line(agent.id, '"Line appended after recovery"');
+  const recovered = line(agent.id, '恢复后追加的台词');
   assert.equal((await screen.append(recovered)).status, 'appended', 'a normal queued input does not block screen history');
   assert.deepEqual(agent.inbox.nextTurn.map(message => message.id), [before.inputId]);
   agent.wakeDriver(); await agent.whenIdle();
@@ -746,7 +746,7 @@ test('a restored legacy direction accepts only its first visible words and keeps
   await f.disposeAgent();
   const { agent } = await f.ctx.agents.resume({ resumeSessionId: marker.sessionId, agentOptions: f.route,
     setup: async ac => { await f.ctx.agentPresets.mount(ac, 'dsh-go-companion-full'); } });
-  const words = '"The pier light turned blue."', changed = '"Text received separately later."';
+  const words = '栈桥的灯变蓝了。', changed = '后来另外收到的字。';
   const corrected = { ...marker, text: words };
   assert.equal((await f.screen.append({ ...seen, text: changed })).status, 'duplicate');
   const results = await Promise.all([f.screen.append(corrected), f.screen.append({ ...marker, text: changed })]);
@@ -754,7 +754,7 @@ test('a restored legacy direction accepts only its first visible words and keeps
   assert.equal((await f.screen.append(corrected)).status, 'duplicate');
   const matching = screenEvents(agent.session).filter(event => event.data.message.id === marker.id);
   assert.deepEqual(matching.map(event => event.data.message.content[0].text), [marker.text, words]);
-  await f.send(agent, '"What was just said?"');
+  await f.send(agent, '刚才说了什么？');
   const sent = JSON.stringify(f.requests.at(-1).body.messages);
   assert(sent.includes(words));
   assert(!sent.includes(marker.text));
@@ -762,7 +762,7 @@ test('a restored legacy direction accepts only its first visible words and keeps
 });
 
 test('a queued legacy correction cannot restore a direction removed while it waited', options, async t => {
-  const f = await fixture(t), marker = line(f.agent.id, '"[expression:happy]"');
+  const f = await fixture(t), marker = line(f.agent.id, '[表情:开心]');
   assert.equal((await f.agent.dshGoAppendScreenLine(marker)).status, 'appended');
   await f.disposeAgent();
   const { agent } = await f.ctx.agents.resume({ resumeSessionId: marker.sessionId, agentOptions: f.route,
@@ -771,13 +771,13 @@ test('a queued legacy correction cannot restore a direction removed while it wai
   const busy = agent.runMaintenance(async () => {
     held.resolve();
     await release.promise;
-    agent.session.append('user/message', f.input('"Keep only the new context."'), {
+    agent.session.append('user/message', f.input('只保留新的上下文。'), {
       surfaceOp: { op: 'replace', startSeq: old.seq, endSeq: old.seq }, sourceEventSeqs: [old.seq],
     });
   });
   await held.promise;
   let receipt;
-  try { receipt = await f.screen.append({ ...marker, text: '"This part should not be put back into the conversation."' }); }
+  try { receipt = await f.screen.append({ ...marker, text: '这段不应重新放进对话。' }); }
   finally { release.resolve(); await busy; }
   assert.equal(receipt.status, 'queued');
   await agent.whenIdle();
@@ -785,32 +785,32 @@ test('a queued legacy correction cannot restore a direction removed while it wai
 });
 
 test('a legacy direction removed from the active Host history stays removed', options, async t => {
-  const f = await fixture(t), marker = line(f.agent.id, '"[expression:happy]"');
+  const f = await fixture(t), marker = line(f.agent.id, '[表情:开心]');
   assert.equal((await f.agent.dshGoAppendScreenLine(marker)).status, 'appended');
   const old = screenEvents(f.agent.session)[0];
-  f.agent.session.append('user/message', f.input('"Keep only this new context."'), {
+  f.agent.session.append('user/message', f.input('只保留这段新上下文。'), {
     surfaceOp: { op: 'replace', startSeq: old.seq, endSeq: old.seq }, sourceEventSeqs: [old.seq],
   });
   await f.ctx.sessions.flush(f.agent.session);
   await f.disposeAgent();
   const { agent } = await f.ctx.agents.resume({ resumeSessionId: marker.sessionId, agentOptions: f.route,
     setup: async ac => { await f.ctx.agentPresets.mount(ac, 'dsh-go-companion-full'); } });
-  const words = '"Do not put the old context back in."';
+  const words = '不要重新放入旧上下文。';
   assert.equal((await f.screen.append({ ...marker, text: words })).status, 'duplicate');
   assert.deepEqual(screenEvents(agent.session).map(event => event.data.message.content[0].text), [marker.text]);
-  await f.send(agent, '"What about now?"');
+  await f.send(agent, '现在呢？');
   assert(!JSON.stringify(f.requests.at(-1).body.messages).includes(words));
 });
 
 for (const latestDetail of [true, false]) {
   test(`screen metadata belongs to the selected legacy or corrected message (new detail: ${latestDetail})`, options, async t => {
-    const f = await fixture(t), old = { ...line(f.agent.id, '"[action:nod]"'), saw: '"Flowers on the old windowsill."' };
+    const f = await fixture(t), old = { ...line(f.agent.id, '[动作:点头]'), saw: '旧窗台上的花。' };
     assert.equal((await f.agent.dshGoAppendScreenLine(old)).status, 'appended');
     await f.disposeAgent();
     const { agent } = await f.ctx.agents.resume({ resumeSessionId: old.sessionId, agentOptions: f.route,
       setup: async ac => { await f.ctx.agentPresets.mount(ac, 'dsh-go-companion-full'); } });
-    const correction = { ...old, text: '"The harbor light came on."', saidAtUtc: old.saidAtUtc + 321 };
-    if (latestDetail) correction.saw = '"The blue light of the new harbor."';
+    const correction = { ...old, text: '港口的灯亮了。', saidAtUtc: old.saidAtUtc + 321 };
+    if (latestDetail) correction.saw = '新港口的蓝灯。';
     else delete correction.saw;
     assert.equal((await f.screen.append(correction)).status, 'appended');
     const [marker, words] = screenEvents(agent.session).map(event => event.data.message);
@@ -821,22 +821,22 @@ for (const latestDetail of [true, false]) {
     assert(oldText.includes(String(old.saidAtUtc)));
     assert(!oldText.includes(String(correction.saidAtUtc)));
     assert(!newText.includes(old.saw));
-    assert.equal(newText.includes('"The blue light of the new harbor."'), latestDetail);
+    assert.equal(newText.includes('新港口的蓝灯。'), latestDetail);
     assert.equal(newText.includes(String(correction.saidAtUtc)), latestDetail);
     assert.deepEqual(select([marker, words]), newOnly);
     assert.deepEqual(select(oldOnly), oldOnly);
     assert.deepEqual(select(newOnly), newOnly);
 
     const revised = screenEvents(agent.session)[1];
-    agent.session.append('user/message', f.input('"The old message remains; remove the later message."'), {
+    agent.session.append('user/message', f.input('旧消息仍在，移出后来的消息。'), {
       surfaceOp: { op: 'replace', startSeq: revised.seq, endSeq: revised.seq }, sourceEventSeqs: [revised.seq],
     });
-    await f.send(agent, '"What is the current context?"');
+    await f.send(agent, '现在的上下文是什么？');
     const sent = JSON.stringify(f.requests.at(-1).body.messages);
     assert(sent.includes(old.text));
     assert(sent.includes(old.saw));
     assert(!sent.includes(correction.text));
-    assert(!sent.includes('"The blue light of the new harbor."'));
+    assert(!sent.includes('新港口的蓝灯。'));
   });
 }
 
@@ -844,8 +844,8 @@ for (const cold of [false, true]) {
   test(`a model receives the displayed words of stored screen lines (cold=${cold})`, options, async t => {
     const literal = '普通回答里逐字引用【动作：抬头】。';
     const f = await fixture(t, { transport: () => textResponse(literal) });
-    await f.send(f.agent, '"Please read out that string of symbols."');
-    const first = { ...line(f.agent.id, '  船\0【动作：挥手】 桨划开了水。 '), saw: '"The ferry left the shore"' };
+    await f.send(f.agent, '请读出那串符号。');
+    const first = { ...line(f.agent.id, '  船\0【动作：挥手】 桨划开了水。 '), saw: '渡船从岸边开走' };
     const second = line(f.agent.id, '巷[act【动作：轻笑】ion:smile]口的黄灯。');
     for (const item of [first, second]) assert.equal((await f.screen.append(item)).status, 'appended');
     let agent = f.agent;
@@ -862,7 +862,7 @@ for (const cold of [false, true]) {
     assert.deepEqual(screenEvents(agent.session).map(event => event.data.message.content[0].text), [first.text, second.text]);
     assert(spoken.includes(literal) && parts('user').includes(human));
     assert.equal(spoken.filter(text => text?.includes(first.saw)).length, 1);
-    assert(spoken.includes('"The oar cut through the water."') && spoken.includes('"The yellow light at the alley entrance."'));
+    assert(spoken.includes('船桨划开了水。') && spoken.includes('巷口的黄灯。'));
     assert(!spoken.includes(first.text) && !spoken.includes(second.text));
   });
 }

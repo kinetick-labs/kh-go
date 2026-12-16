@@ -9,7 +9,7 @@ import {once} from 'node:events';
 const base=join(resolve(process.env.DSH_PREFIX),'node_modules/@deepseek-ai');
 const load=n=>import(pathToFileURL(join(base,n,'lib/index.js')));
 const {OutputCollector}=await import(pathToFileURL(join(base,'dsh-subprocess-local/lib/output.js')));
-for(const text of ['é','middle','😀'])for(let split=1;split<Buffer.byteLength(text);split++)test(`live ${text} split ${split} preserves two independent byte cursors`,()=>{
+for(const text of ['é','中','😀'])for(let split=1;split<Buffer.byteLength(text);split++)test(`live ${text} split ${split} preserves two independent byte cursors`,()=>{
  const c=new OutputCollector(64,'stdout'),bytes=Buffer.from(text);c.push(Buffer.concat([Buffer.from('a'),bytes.subarray(0,split)]));
  const first=c.readFrom(0);assert.equal(first.text,'a');assert.equal(first.nextOffset,1);
  for(let i=0;i<3;i++)assert.deepEqual(c.readFrom(1),{text:'',nextOffset:1,lossy:false});
@@ -48,7 +48,7 @@ for(const finish of ['continue','cancel','cancel-lossy'])test(`actual Node proce
  try{
   await ctx.plugin(LocalSubprocessRuntime);await ctx.plugin(LocalJobRegistry,{pumpPollMs:37});ctx.jobs.attachController();
   server.listen(0,'127.0.0.1');await once(server,'listening');
-  const script=`const n=require('node:net');const b=Buffer.from('middle'),first=Buffer.concat([Buffer.from(${JSON.stringify(finish==='cancel-lossy'?'abc':'')}),b.subarray(0,1)]);process.stdout.write(first,()=>process.stderr.write(first,()=>{const s=n.connect(${server.address().port},'127.0.0.1',()=>s.write('ready'));s.once('data',()=>{process.stdout.write(b.subarray(1));process.stderr.write(b.subarray(1));s.end();});}));`;
+  const script=`const n=require('node:net');const b=Buffer.from('中'),first=Buffer.concat([Buffer.from(${JSON.stringify(finish==='cancel-lossy'?'abc':'')}),b.subarray(0,1)]);process.stdout.write(first,()=>process.stderr.write(first,()=>{const s=n.connect(${server.address().port},'127.0.0.1',()=>s.write('ready'));s.once('data',()=>{process.stdout.write(b.subarray(1));process.stderr.write(b.subarray(1));s.end();});}));`;
   const child=ctx.subprocess.spawn({argv:[process.execPath,'-e',script],cwd:dir,env:{},graceMs:1000,stdio:{stdin:'ignore',stdout:{maxBytes:finish==='cancel-lossy'?1:64},stderr:{maxBytes:finish==='cancel-lossy'?1:64}}});
   await ready.promise;
   // Control only the exact Jobs poll deadline; process lifecycle timers pass through.
@@ -62,7 +62,7 @@ for(const finish of ['continue','cancel','cancel-lossy'])test(`actual Node proce
   if(finish!=='continue')ctx.jobs.kill(id);else socket.write('continue');
   const done=await ctx.jobs.wait(id,1000);assert.equal(done.status,finish!=='continue'?'killed':'completed');
   assert.equal(timers.size,0);
-  const chunks=ctx.jobs.read(id).chunks;for(const channel of ['stdout','stderr'])assert.equal(chunks.filter(c=>c.channel===channel).map(c=>c.text).join(''),finish!=='continue'?'�':'middle');
+  const chunks=ctx.jobs.read(id).chunks;for(const channel of ['stdout','stderr'])assert.equal(chunks.filter(c=>c.channel===channel).map(c=>c.text).join(''),finish!=='continue'?'�':'中');
   if(finish==='cancel-lossy')for(const chunk of chunks)assert.equal(chunk.gapBefore,true,'empty pending reads preserve the lost-head gap until final text');
   assert.equal(reads,6,'two scheduled rounds and one completion drain only');
   assert.equal(child.collected.stdout.readFrom(0).nextOffset,finish==='cancel-lossy'?4:finish==='cancel'?1:3);
@@ -77,14 +77,14 @@ test('public BashExecutor readOutput joins a split UTF8 character exactly once',
  try{
   server.listen(0,'127.0.0.1');await once(server,'listening');
   const file=join(dir,'child.cjs');
-  await writeFile(file,`const net=require('node:net');const b=Buffer.from('middle');process.stdout.write(b.subarray(0,1),()=>{const s=net.connect(${server.address().port},'127.0.0.1',()=>s.write('ready'));s.once('data',()=>{process.stdout.write(b.subarray(1));s.end();});});`);
+  await writeFile(file,`const net=require('node:net');const b=Buffer.from('中');process.stdout.write(b.subarray(0,1),()=>{const s=net.connect(${server.address().port},'127.0.0.1',()=>s.write('ready'));s.once('data',()=>{process.stdout.write(b.subarray(1));s.end();});});`);
   await ctx.plugin(LocalSubprocessRuntime);await ctx.plugin(LocalBashExecutor,{cwd:dir});
   // Test-owned paths contain only these literal shell-safe characters.
   assert.match(process.execPath,/^[a-zA-Z0-9_./-]+$/);assert.match(file,/^[a-zA-Z0-9_./-]+$/);
   const handle=await ctx.shell.execute(ctx.shell.resolve({command:process.execPath+' '+file,onExpiry:'none'}));
   await ready.promise;const first=handle.readOutput();assert.deepEqual(first,{delta:'',lossy:false});
   socket.write('continue');const result=await handle.result();const second=handle.readOutput();
-  assert.equal(first.delta+second.delta,'middle');assert.equal(result.stdout.text,'middle');assert.equal(result.exitCode,0);assert.equal(handle.readOutput().delta,'');
+  assert.equal(first.delta+second.delta,'中');assert.equal(result.stdout.text,'中');assert.equal(result.exitCode,0);assert.equal(handle.readOutput().delta,'');
  }finally{socket?.destroy();await new Promise(r=>server.close(r));await ctx.fiber.dispose();await rm(dir,{recursive:true,force:true});}
 });
 

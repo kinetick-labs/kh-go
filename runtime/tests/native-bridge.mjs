@@ -201,15 +201,15 @@ check(c1.headers.etag === `"${c1.json?.rev}"`, `ETag ${c1.headers.etag}`);
 const c304 = await contributions(CAPS, { "if-none-match": c1.headers.etag });
 check(c304.status === 304 && c304.raw.length === 0, `If-None-Match -> ${c304.status}`);
 const usage = plugins.find((p) => p.pkg === USAGE);
-check(usage?.title === "Usage" && usage.version === "1.2.3" && usage.state === "ok" && usage.native === true && usage.icon === "chart", `usage row: ${usage?.title} ${usage?.version} ${usage?.state}`);
+check(usage?.title === "用量" && usage.version === "1.2.3" && usage.state === "ok" && usage.native === true && usage.icon === "chart", `usage row: ${usage?.title} ${usage?.version} ${usage?.state}`);
 check(JSON.stringify(usage?.contributes["composer.strip"]) === JSON.stringify([{ id: "cost", icon: "coin", text: null, panel: "usage", tappable: true, live: true, ready: true }]), `usage strip ${JSON.stringify(usage?.contributes["composer.strip"])}`);
 check(usage?.contributes.panels[0]?.live === true && usage.contributes.panels[0].ready === true && JSON.stringify(usage.contributes.panels[0].placement) === '["session.tab","features"]', "usage panel ready + live + placement");
 check(usage?.contributes.panels[1]?.id === "plain" && usage.contributes.panels[1].live === false && usage.contributes.panels[1].ready === true, "plain panel ready, not live");
 check(usage?.issues.length === 0, `usage has no issues ${JSON.stringify(usage?.issues)}`);
 const quick = plugins.find((p) => p.pkg === QUICK);
 const qa = quick?.contributes["composer.actions"] ?? [];
-check(qa[0]?.label === "Translate into English" && qa[0].ready && qa[0].effect === undefined, "translate: zh label, ready via on()");
-check(JSON.stringify(qa[1]?.effect) === '[{"type":"insert","text":"Summarize the conversation above"}]' && qa[1].ready, "sum: static effect normalized to a list");
+check(qa[0]?.label === "译成英文" && qa[0].ready && qa[0].effect === undefined, "translate: zh label, ready via on()");
+check(JSON.stringify(qa[1]?.effect) === '[{"type":"insert","text":"总结上面的对话"}]' && qa[1].ready, "sum: static effect normalized to a list");
 check(quick?.contributes["message.actions"].length === 2 && quick.contributes["message.actions"].every((a) => a.ready), "message actions ready");
 check(quick?.contributes.panels.length === 4, `quick panels capped at 4 (${quick?.contributes.panels.map((p) => p.id)})`);
 const qcodes = (quick?.issues ?? []).map((i) => i.code);
@@ -226,8 +226,8 @@ for (const want of ["unknown-field@/dshGo/future", "invalid-field@/dshGo/wants/1
   check(scodes.includes(want), `static issue ${want}`);
 }
 check(JSON.stringify(stat?.contributes["composer.actions"].map((a) => [a.id, a.ready])) === '[["hello",true],["weird",false]]', "static actions: hello ready (effect), weird not ready");
-check(JSON.stringify(stat?.contributes["composer.actions"][0].effect) === '[{"type":"insert","text":"Hello"},{"type":"toast","text":"x"}]', "static effect shorthand inside the manifest list");
-check(stat?.contributes["composer.strip"][0]?.text === "Static status bar" && stat.contributes["composer.strip"][0].ready && !stat.contributes["composer.strip"][0].tappable, "static strip text only");
+check(JSON.stringify(stat?.contributes["composer.actions"][0].effect) === '[{"type":"insert","text":"你好"},{"type":"toast","text":"x"}]', "static effect shorthand inside the manifest list");
+check(stat?.contributes["composer.strip"][0]?.text === "静态状态条" && stat.contributes["composer.strip"][0].ready && !stat.contributes["composer.strip"][0].tappable, "static strip text only");
 check(stat?.contributes.panels[0]?.ready === true && stat.contributes.panels[1]?.ready === false, "static view panel ready; escaping view file not");
 const en = await contributions(CAPS.replace("zh-CN", "en"));
 const enQuick = en.json?.plugins.find((p) => p.pkg === QUICK);
@@ -249,7 +249,7 @@ check(fx?.lastCaps?.locale === "en" && fx.lastCaps.protocol === 1 && fx.lastCaps
 const vp = await get(`/dsh-go/v1/views/${USAGE}/plain?${CAPS}`);
 check(vp.status === 200 && vp.json?.data === null && vp.json.rev === null && vp.json.live === false && vp.json.view?.text === "plain", "plain view: no data, not live");
 const vs = await get(`/dsh-go/v1/views/${STATIC}/about?${CAPS}`);
-check(vs.status === 200 && vs.json?.title === "About" && vs.json.view?.children?.[1]?.type === "keyValue", `scoped package static view -> ${vs.status}`);
+check(vs.status === 200 && vs.json?.title === "关于" && vs.json.view?.children?.[1]?.type === "keyValue", `scoped package static view -> ${vs.status}`);
 const ve = await get(`/dsh-go/v1/views/${STATIC}/escape?${CAPS}`);
 check(ve.status === 409 && ve.json?.error?.code === "no-handler", `panel with rejected view file -> ${ve.status} ${ve.json?.error?.code}`);
 const v404 = await get(`/dsh-go/v1/views/${USAGE}/nope?${CAPS}`);
@@ -386,7 +386,7 @@ for (const c of extraConns) c.close();
 // ------------------------------------------------------------------ invoke
 section("invoke");
 const tr = await invoke({ pkg: QUICK, id: "translate", surface: "composer.actions", scope: { sessionId: "s1" }, context: { draft: "D", clipboard: "hello" }, locale: "zh-CN" });
-check(tr.status === 200 && JSON.stringify(tr.json?.effects) === '[{"type":"insert","text":"EN(hello)|draft=absent"},{"type":"toast","text":"Translated"}]', `translate -> ${tr.status} ${JSON.stringify(tr.json?.effects)} (undeclared draft stripped) in ${tr.ms} ms`);
+check(tr.status === 200 && JSON.stringify(tr.json?.effects) === '[{"type":"insert","text":"EN(hello)|draft=absent"},{"type":"toast","text":"已翻译"}]', `translate -> ${tr.status} ${JSON.stringify(tr.json?.effects)} (undeclared draft stripped) in ${tr.ms} ms`);
 const sp = await invoke({ pkg: QUICK, id: "speak", surface: "message.actions", scope: { sessionId: "s1", messageId: "m1" }, context: { message: "hi", clipboard: "c" } });
 check(sp.status === 200 && sp.json?.effects?.[0]?.text === "msg:hi:m1", `speak gets the message: ${JSON.stringify(sp.json?.effects)}`);
 const sum = await invoke({ pkg: QUICK, id: "sum", surface: "composer.actions" });
@@ -449,7 +449,7 @@ check(d1.status === 200 && d1.json?.effects?.length === 0 && typeof d1.json?.pen
   `pending answer within the window: ${JSON.stringify(d1.json?.pending)} in ${d1.ms} ms`);
 check([...(d1.json?.pending?.label ?? "")].length === 16 && d1.json.issues.some((i) => i.code === "too-long"), `label truncated to 16 (${d1.json?.pending?.label})`);
 const done1 = await dws.next((m) => m.pending === d1.json?.pending?.id, 3000);
-check(done1?.t === "done" && JSON.stringify(done1.effects) === '[{"type":"insert","text":"later"},{"type":"toast","text":"Done"},{"type":"patch","id":"tools","data":{"note":"deferred"}}]',
+check(done1?.t === "done" && JSON.stringify(done1.effects) === '[{"type":"insert","text":"later"},{"type":"toast","text":"完成"},{"type":"patch","id":"tools","data":{"note":"deferred"}}]',
   `done on the initiating connection: ${JSON.stringify(done1?.effects)}`);
 check(done1?.issues?.some((i) => i.code === "bad-effect" && i.message.includes("deferred")), "link dropped from a deferred result (only insert / copy / toast / patch)");
 check(await bystander.next((m) => m.pending === d1.json?.pending?.id, 300) === undefined, "other connections never see it");

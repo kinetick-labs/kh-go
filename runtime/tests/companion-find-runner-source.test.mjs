@@ -24,8 +24,8 @@ test('SOURCE_MOUNT task services advertise receipt support without loading the w
 });
 
 test('SOURCE_HTTP actual read-only sandbox search, atomic report/source commit and explicit source opening use zero model services',async t=>{
- const f=await findFixture(t,{sandboxed:true});await putDraft(f.root,'Opening A.md');await putDraft(f.root,'Outline B.txt','B');
- await putDraft(f.root,'old.txt','old',Date.parse('2026-11-19T12:00:00Z'));
+ const f=await findFixture(t,{sandboxed:true});await putDraft(f.root,'开场 A.md');await putDraft(f.root,'提纲 B.txt','B');
+ await putDraft(f.root,'旧.txt','old',Date.parse('2026-11-19T12:00:00Z'));
  const commits=[],put=f.store.table.put.bind(f.store.table);
  t.mock.method(f.store.table,'put',async(id,record)=>{commits.push(structuredClone(record));return put(id,record);});
  const {response,snapshot}=await completeFind(f),report=completion(snapshot);
@@ -36,7 +36,7 @@ test('SOURCE_HTTP actual read-only sandbox search, atomic report/source commit a
  assert.equal(report.scope.timeZone,'UTC');assert(report.matches.every(x=>x.openable&&x.modifiedOffsetSeconds===0));
  for(const record of commits){const result=completion(record);assert.equal(!!result,!!record.notes['1']?.sources);}
  const disk=JSON.parse(await readFile(join(f.root,'storage','companion_tasks.json'),'utf8'));
- assert(!JSON.stringify(disk).includes('Original draft'),'full body is never persisted in task storage');
+ assert(!JSON.stringify(disk).includes('原稿'),'full body is never persisted in task storage');
  const cap=(await f.request('/capabilities')).body;assert.equal(cap.sourceRead,true);assert.deepEqual(cap.kinds,['host.find_draft']);
  const source=(await f.request(sourcePath(f,report.matches[0].sourceRef))).body;
  assert.equal(source.status,'available');assert.equal(source.version,report.matches[0].version);
@@ -79,7 +79,7 @@ test('SOURCE_HTTP source opening copies only its selected saved source', async t
  const path=sourcePath(f,match.sourceRef,snapshot.hostExecutionId),recordJson=JSON.stringify(record);
  const originalText=await readFile(join(f.root,'notes','a.md'),'utf8');
  const diskBefore=await readFile(join(f.root,'storage','companion_tasks.json'));
- assert.equal(originalText,'Original draft');assert(!diskBefore.toString().includes(originalText));
+ assert.equal(originalText,'原稿');assert(!diskBefore.toString().includes(originalText));
  function graph(value){
   const seen=new Set();let objects=0,arrays=0;
   function visit(item){

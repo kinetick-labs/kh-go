@@ -43,7 +43,7 @@ async function fixture(t, options = {}) {
   }
   const channels = [], starts = [], dialogs = [], photos = [], warnings = [], fds = new Set(), opened = [];
   const documentOpened = deferred(), photoOpened = deferred();
-  const destination = join(root, 'selected', 'export.bin'), imageDestination = join(root, 'album', 'image.bin');
+  const destination = join(root, 'selected', '导出.bin'), imageDestination = join(root, 'album', '图片.bin');
   await fsp.writeFile(destination, 'old'); await fsp.writeFile(imageDestination, 'old');
   let releases = 0, reads = 0, writes = 0;
   const mapped = path => path === 'content://picker/one' ? destination : path === 'file://media/one' ? imageDestination : path;
@@ -167,7 +167,7 @@ async function fixture(t, options = {}) {
   });
   return { root, context, workspace, paths, plugin, binding, engine, call, channels, fds, opened, starts, dialogs, photos, warnings, documentOpened, photoOpened,
     destination, imageDestination, get releases() { return releases; },
-    async file(name = 'Chinese space.txt', bytes = 'hello') { const path = join(workspace, name); await fsp.mkdir(resolve(path, '..'), { recursive: true }); await fsp.writeFile(path, bytes); return path; },
+    async file(name = '中文 空格.txt', bytes = 'hello') { const path = join(workspace, name); await fsp.mkdir(resolve(path, '..'), { recursive: true }); await fsp.writeFile(path, bytes); return path; },
     async cacheFiles() { return await fsp.readdir(context.cacheDir, { recursive: true }); },
   };
 }
@@ -188,10 +188,10 @@ test('wire names, missing methods, documented unsupported preview and settings',
 test('snapshot uses real descriptors, bounded chunks and partial reads/writes with Chinese names', async t => {
   const f = await fixture(t, { maxRead: 19001, maxWrite: 7003 });
   const bytes = Buffer.from(Array.from({ length: 700003 }, (_, i) => i % 251));
-  const path = await f.file('subdirectory/Chinese space\'double quotes".bin', bytes);
+  const path = await f.file('子目录/中文 空格\'双引号".bin', bytes);
   const result = await f.call('dsh/files', 'resolveGuest', { path });
   assert(result.value.startsWith(f.context.cacheDir + '/dsh-exports/'));
-  assert(result.value.endsWith('Chinese space_double_quote_.bin'));
+  assert(result.value.endsWith('中文 空格_双引号_.bin'));
   assert.deepEqual(await fsp.readFile(result.value), bytes);
   assert.equal(f.fds.size, 0);
   assert(!(await f.cacheFiles()).some(name => name.endsWith('.tmp')));
@@ -234,8 +234,8 @@ test('detach during copying cancels, closes descriptors and removes the uncommit
 
 test('listOutputs depth, hidden files, symlink exclusion and seconds to milliseconds match Dart', async t => {
   const f = await fixture(t);
-  const path = await f.file('KH Go-Go/top.txt', '1234');
-  await f.file('KH Go-Go/.private.txt'); await f.file('KH Go-Go/one/two/three.txt');
+  const path = await f.file('DSH-Go/top.txt', '1234');
+  await f.file('DSH-Go/.private.txt'); await f.file('DSH-Go/one/two/three.txt');
   await fsp.symlink(path, join(f.paths.outputs, 'link.txt'));
   await f.file('package.json', '{"name":"project"}');
   await f.file('node_modules/package/index.js', 'project dependency');
@@ -261,9 +261,9 @@ test('output listing refuses a replaced root symlink and exporting still exclude
 });
 
 test('save returns the actual selected URI and preserves all bytes through short writes', async t => {
-  const f = await fixture(t, { maxWrite: 3 }); const path = await f.file('a.txt', 'Chinese bytes');
+  const f = await fixture(t, { maxWrite: 3 }); const path = await f.file('a.txt', '中文 bytes');
   assert.deepEqual(await f.call('dsh/files', 'saveToDownloads', { path, name: '../chosen.txt' }), { value: 'content://picker/one' });
-  assert.equal(await fsp.readFile(f.destination, 'utf8'), 'Chinese bytes');
+  assert.equal(await fsp.readFile(f.destination, 'utf8'), '中文 bytes');
   assert.deepEqual(JSON.parse(JSON.stringify(f.dialogs)), [{ newFileNames: ['chosen.txt'] }]);
   assert.equal(f.fds.size, 0);
 });
@@ -290,7 +290,7 @@ test('picker cancellation and ability loss do not modify the chosen destination'
   assert.equal(f.fds.size, 0);
 });
 
-test('system open grants read only access to the copied cache; Open with is the same Want; OS rejection stays explicit', async t => {
+test('system open grants read only access to the copied cache; 打开方式 is the same Want; OS rejection stays explicit', async t => {
   const f = await fixture(t); const path = await f.file();
   assert.deepEqual(await f.call('dsh/files', 'open', { path, mime: 'text/plain' }), { value: null });
   assert.equal(f.starts[0].action, 'ohos.want.action.viewData');
@@ -307,9 +307,9 @@ test('album save preserves a byte subview through short writes, sanitizes names 
   const f = await fixture(t, { maxWrite: 4093 });
   const parent = new Uint8Array(600019); for (let i = 0; i < parent.length; i++) parent[i] = i % 251;
   const bytes = parent.subarray(7, 600010);
-  assert.deepEqual(await f.call('dsh/media', 'saveImage', { bytes, name: '../Chinese\'{}[image].png', mime: 'image/png' }), { value: 'file://media/one' });
+  assert.deepEqual(await f.call('dsh/media', 'saveImage', { bytes, name: '../中文\'{}[图].png', mime: 'image/png' }), { value: 'file://media/one' });
   assert.deepEqual(await fsp.readFile(f.imageDestination), Buffer.from(bytes));
-  assert.deepEqual(f.photos[0].configs, [{ title: 'Chinese____image_', fileNameExtension: 'png', photoType: 1 }]);
+  assert.deepEqual(f.photos[0].configs, [{ title: '中文____图_', fileNameExtension: 'png', photoType: 1 }]);
   assert.equal(f.releases, 1); assert.equal(f.fds.size, 0);
   assert.deepEqual(await f.cacheFiles(), ['dsh-exports']);
 });
@@ -354,7 +354,7 @@ test('public mkdtemp failure closes the source and never falls back to a shared 
   assert.equal(f.fds.size, 0);
   assert.equal(f.opened.length, 0);
   assert.equal((await f.call('dsh/media', 'saveImage', {
-    bytes: new Uint8Array([1, 2, 3]), name: 'image.png', mime: 'image/png',
+    bytes: new Uint8Array([1, 2, 3]), name: '图.png', mime: 'image/png',
   })).error, 'failed');
   assert.equal(f.photos.length, 0);
 });
@@ -368,7 +368,7 @@ test('recursive OH rmdir is never called on a temporary directory containing unk
   const path = await f.file();
   const result = await f.call('dsh/files', 'resolveGuest', { path });
   assert.equal(await fsp.readFile(result.value, 'utf8'), 'hello');
-  await f.call('dsh/media', 'saveImage', { bytes: new Uint8Array([1, 2, 3]), name: 'image.png', mime: 'image/png' });
+  await f.call('dsh/media', 'saveImage', { bytes: new Uint8Array([1, 2, 3]), name: '图.png', mime: 'image/png' });
   assert.equal(directories.length, 2);
   for (const directory of directories) {
     assert.deepEqual(await fsp.readdir(directory), ['unknown.txt']);
@@ -389,7 +389,7 @@ test('a symlink at the new staging leaf is rejected and its target is never open
 
 test('UTF-8 filename truncation preserves complete code points within the filesystem byte limit', async t => {
   const f = await fixture(t); const path = await f.file();
-  const result = await f.call('dsh/files', 'resolveGuest', { path, name: 'Text😀'.repeat(100) });
+  const result = await f.call('dsh/files', 'resolveGuest', { path, name: '文😀'.repeat(100) });
   const name = result.value.substring(result.value.lastIndexOf('/') + 1);
   assert(Buffer.byteLength(name) <= 240); assert(!name.includes('\uFFFD'));
   assert.equal(await fsp.readFile(result.value, 'utf8'), 'hello');
@@ -439,7 +439,7 @@ test('late old engine detach cannot remove the current file channel owner', asyn
 // 125: real source file -> production resolveGuest snapshot, not a private helper mirror.
 test('valid long Chinese export retains the dshgo routing extension', async t => {
   const f = await fixture(t);
-  const original = 'text'.repeat(81) + '.dshgo';
+  const original = '文'.repeat(81) + '.dshgo';
   const bytes = Buffer.from('{"dshgo":1,"code":"fixture"}\n');
   const source = await f.file(original, bytes);
   const reply = await f.call('dsh/files', 'resolveGuest', { path: source });
@@ -453,7 +453,7 @@ test('valid long Chinese export retains the dshgo routing extension', async t =>
 
 test('actual outgoing share wire retains extension after local export', async t => {
   const f = await fixture(t);
-  const source = await f.file('text'.repeat(81) + '.dshgo', 'actual-export-payload');
+  const source = await f.file('文'.repeat(81) + '.dshgo', 'actual-export-payload');
   const reply = await f.call('dsh/files', 'resolveGuest', { path: source });
   assert.equal(typeof reply.value, 'string');
   const share = await shareFixture(t);
@@ -472,7 +472,7 @@ test('actual outgoing share wire retains extension after local export', async t 
 
 
 test('export preserves literal percent sequences, Chinese spaces and one file URI encoding', async t => {
-  const f = await fixture(t), name = 'Chinese 50% %2F file.dshgo';
+  const f = await fixture(t), name = '中文 50% %2F 文件.dshgo';
   const source = await f.file(name, 'literal-percent-payload');
   const reply = await f.call('dsh/files', 'resolveGuest', { path: source });
   assert(reply.value.endsWith('/' + name));
@@ -485,7 +485,7 @@ test('export preserves literal percent sequences, Chinese spaces and one file UR
 
 test('real export keeps bounded suffix and full Unicode code points at the 240-byte budget', async t => {
   const f = await fixture(t);
-  for (const name of ['text'.repeat(78) + '.dshgo', '😀'.repeat(60) + '.dshgo']) {
+  for (const name of ['文'.repeat(78) + '.dshgo', '😀'.repeat(60) + '.dshgo']) {
     const source = await f.file(name, name);
     const reply = await f.call('dsh/files', 'resolveGuest', { path: source });
     assert.equal(typeof reply.value, 'string');

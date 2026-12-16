@@ -365,7 +365,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinese.txt"
+            "text": "byte/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -391,7 +391,7 @@
       "matches": [
         {
           "path": {
-            "text": "byte/aChinese.txt"
+            "text": "byte/a中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -410,7 +410,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinesea.txt"
+            "text": "byte/中a.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -844,7 +844,7 @@
       "stderr": ""
     },
     {
-      "name": "byte-glob-[Chinese].txt",
+      "name": "byte-glob-[中].txt",
       "exitCode": 2,
       "matches": [],
       "stderr": "rg: No files were searched, which means ripgrep probably applied a filter you didn't expect.\nRunning with --debug will show why files are being skipped.\n"
@@ -862,7 +862,7 @@
       "stderr": "rg: No files were searched, which means ripgrep probably applied a filter you didn't expect.\nRunning with --debug will show why files are being skipped.\n"
     },
     {
-      "name": "byte-glob-[aChinese].txt",
+      "name": "byte-glob-[a中].txt",
       "exitCode": 0,
       "matches": [
         {
@@ -888,7 +888,7 @@
       "stderr": ""
     },
     {
-      "name": "byte-glob-[!Chinese].txt",
+      "name": "byte-glob-[!中].txt",
       "exitCode": 0,
       "matches": [
         {
@@ -1104,7 +1104,7 @@
       "stderr": ""
     },
     {
-      "name": "byte-glob-[!Chinese]*.txt",
+      "name": "byte-glob-[!中]*.txt",
       "exitCode": 0,
       "matches": [
         {
@@ -1280,7 +1280,7 @@
         },
         {
           "path": {
-            "text": "byte/aChinese.txt"
+            "text": "byte/a中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -1299,7 +1299,7 @@
         },
         {
           "path": {
-            "text": "byte/aChineseb.txt"
+            "text": "byte/a中b.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -1510,12 +1510,12 @@
       "stderr": ""
     },
     {
-      "name": "byte-glob-*[Chinese].txt",
+      "name": "byte-glob-*[中].txt",
       "exitCode": 0,
       "matches": [
         {
           "path": {
-            "text": "byte/aChinese.txt"
+            "text": "byte/a中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -1534,7 +1534,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinese.txt"
+            "text": "byte/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -1731,7 +1731,7 @@
         },
         {
           "path": {
-            "text": "byte/aChinese.txt"
+            "text": "byte/a中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -1750,7 +1750,7 @@
         },
         {
           "path": {
-            "text": "byte/aChineseb.txt"
+            "text": "byte/a中b.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -1940,7 +1940,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinese.txt"
+            "text": "byte/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -1959,7 +1959,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinesea.txt"
+            "text": "byte/中a.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -1999,12 +1999,12 @@
       "stderr": ""
     },
     {
-      "name": "byte-glob-Chinese*.txt",
+      "name": "byte-glob-中*.txt",
       "exitCode": 0,
       "matches": [
         {
           "path": {
-            "text": "byte/Chinese.txt"
+            "text": "byte/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -2023,7 +2023,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinesea.txt"
+            "text": "byte/中a.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -2044,12 +2044,12 @@
       "stderr": ""
     },
     {
-      "name": "byte-glob-?Chinese.txt",
+      "name": "byte-glob-?中.txt",
       "exitCode": 0,
       "matches": [
         {
           "path": {
-            "text": "byte/aChinese.txt"
+            "text": "byte/a中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -2070,12 +2070,12 @@
       "stderr": ""
     },
     {
-      "name": "byte-glob-Chinese?.txt",
+      "name": "byte-glob-中?.txt",
       "exitCode": 0,
       "matches": [
         {
           "path": {
-            "text": "byte/Chinesea.txt"
+            "text": "byte/中a.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -2096,7 +2096,7 @@
       "stderr": ""
     },
     {
-      "name": "byte-glob-??Chinese.txt",
+      "name": "byte-glob-??中.txt",
       "exitCode": 2,
       "matches": [],
       "stderr": "rg: No files were searched, which means ripgrep probably applied a filter you didn't expect.\nRunning with --debug will show why files are being skipped.\n"
@@ -2434,7 +2434,7 @@
         },
         {
           "path": {
-            "text": "byte/aChinese.txt"
+            "text": "byte/a中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -2453,7 +2453,7 @@
         },
         {
           "path": {
-            "text": "byte/aChineseb.txt"
+            "text": "byte/a中b.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -2586,7 +2586,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinese.txt"
+            "text": "byte/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -2605,7 +2605,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinesea.txt"
+            "text": "byte/中a.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -2650,7 +2650,7 @@
       "matches": [
         {
           "path": {
-            "text": "byte-ignore/Chinese.txt"
+            "text": "byte-ignore/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -2796,14 +2796,14 @@
             "text": "bom-inline.txt"
           },
           "lines": {
-            "text": "Chinese﻿text\n"
+            "text": "中﻿文\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
           "submatches": [
             {
               "match": {
-                "text": "Chinese"
+                "text": "中"
               },
               "start": 0,
               "end": 3
@@ -2817,7 +2817,7 @@
             },
             {
               "match": {
-                "text": "text"
+                "text": "文"
               },
               "start": 6,
               "end": 9
@@ -2836,7 +2836,7 @@
             "text": "bom-inline.txt"
           },
           "lines": {
-            "text": "Chinese﻿text\n"
+            "text": "中﻿文\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
@@ -2925,7 +2925,7 @@
             "text": "bom-inline.txt"
           },
           "lines": {
-            "text": "Chinese﻿text\n"
+            "text": "中﻿文\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
@@ -2991,7 +2991,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -3019,14 +3019,14 @@
             },
             {
               "match": {
-                "text": "Chinesefoo"
+                "text": "中文foo"
               },
               "start": 15,
               "end": 24
             },
             {
               "match": {
-                "text": "fooChinese"
+                "text": "foo中文"
               },
               "start": 25,
               "end": 34
@@ -3038,14 +3038,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
           "submatches": [
             {
               "match": {
-                "text": "Chinese"
+                "text": "中文"
               },
               "start": 0,
               "end": 6
@@ -3148,14 +3148,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
           "submatches": [
             {
               "match": {
-                "text": "Chineseabc"
+                "text": "中abc"
               },
               "start": 4,
               "end": 10
@@ -3181,7 +3181,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
@@ -3345,7 +3345,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -3385,7 +3385,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
@@ -3488,7 +3488,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
@@ -3547,14 +3547,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
           "submatches": [
             {
               "match": {
-                "text": "foo foobar bar Chinesefoo fooChinese"
+                "text": "foo foobar bar 中文foo foo中文"
               },
               "start": 0,
               "end": 34
@@ -3566,14 +3566,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
           "submatches": [
             {
               "match": {
-                "text": "Chinese Ελληνικά á _ ‿ "
+                "text": "中文 Ελληνικά á _ ‿ "
               },
               "start": 0,
               "end": 34
@@ -3606,14 +3606,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
           "submatches": [
             {
               "match": {
-                "text": "😀Chineseabc😀abc\r"
+                "text": "😀中abc😀abc\r"
               },
               "start": 0,
               "end": 18
@@ -3782,7 +3782,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -3810,14 +3810,14 @@
             },
             {
               "match": {
-                "text": "Chinesefoo"
+                "text": "中文foo"
               },
               "start": 15,
               "end": 24
             },
             {
               "match": {
-                "text": "fooChinese"
+                "text": "foo中文"
               },
               "start": 25,
               "end": 34
@@ -3829,14 +3829,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
           "submatches": [
             {
               "match": {
-                "text": "Chinese"
+                "text": "中文"
               },
               "start": 0,
               "end": 6
@@ -3939,14 +3939,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
           "submatches": [
             {
               "match": {
-                "text": "Chineseabc"
+                "text": "中abc"
               },
               "start": 4,
               "end": 10
@@ -3991,7 +3991,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -4019,14 +4019,14 @@
             },
             {
               "match": {
-                "text": "Chinesefoo"
+                "text": "中文foo"
               },
               "start": 15,
               "end": 24
             },
             {
               "match": {
-                "text": "fooChinese"
+                "text": "foo中文"
               },
               "start": 25,
               "end": 34
@@ -4038,14 +4038,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
           "submatches": [
             {
               "match": {
-                "text": "Chinese"
+                "text": "中文"
               },
               "start": 0,
               "end": 6
@@ -4148,14 +4148,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
           "submatches": [
             {
               "match": {
-                "text": "Chineseabc"
+                "text": "中abc"
               },
               "start": 4,
               "end": 10
@@ -4181,7 +4181,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -4221,7 +4221,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
@@ -4324,7 +4324,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
@@ -4364,7 +4364,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
@@ -4423,14 +4423,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
           "submatches": [
             {
               "match": {
-                "text": "foo foobar bar Chinesefoo fooChinese"
+                "text": "foo foobar bar 中文foo foo中文"
               },
               "start": 0,
               "end": 34
@@ -4442,14 +4442,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
           "submatches": [
             {
               "match": {
-                "text": "Chinese Ελληνικά á _ ‿ "
+                "text": "中文 Ελληνικά á _ ‿ "
               },
               "start": 0,
               "end": 34
@@ -4482,14 +4482,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
           "submatches": [
             {
               "match": {
-                "text": "😀Chineseabc😀abc\r"
+                "text": "😀中abc😀abc\r"
               },
               "start": 0,
               "end": 18
@@ -4527,7 +4527,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -4609,7 +4609,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
@@ -4817,7 +4817,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
@@ -4909,7 +4909,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -5040,7 +5040,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
@@ -5136,7 +5136,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
@@ -5223,7 +5223,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -5251,14 +5251,14 @@
             },
             {
               "match": {
-                "text": "Chinesefoo"
+                "text": "中文foo"
               },
               "start": 15,
               "end": 24
             },
             {
               "match": {
-                "text": "fooChinese"
+                "text": "foo中文"
               },
               "start": 25,
               "end": 34
@@ -5270,14 +5270,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
           "submatches": [
             {
               "match": {
-                "text": "Chinese"
+                "text": "中文"
               },
               "start": 0,
               "end": 6
@@ -5380,14 +5380,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
           "submatches": [
             {
               "match": {
-                "text": "Chineseabc"
+                "text": "中abc"
               },
               "start": 4,
               "end": 10
@@ -5432,7 +5432,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -5460,14 +5460,14 @@
             },
             {
               "match": {
-                "text": "Chinesefoo"
+                "text": "中文foo"
               },
               "start": 15,
               "end": 24
             },
             {
               "match": {
-                "text": "fooChinese"
+                "text": "foo中文"
               },
               "start": 25,
               "end": 34
@@ -5479,14 +5479,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
           "submatches": [
             {
               "match": {
-                "text": "Chinese"
+                "text": "中文"
               },
               "start": 0,
               "end": 6
@@ -5589,14 +5589,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
           "submatches": [
             {
               "match": {
-                "text": "Chineseabc"
+                "text": "中abc"
               },
               "start": 4,
               "end": 10
@@ -5641,7 +5641,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -5669,14 +5669,14 @@
             },
             {
               "match": {
-                "text": "Chinesefoo"
+                "text": "中文foo"
               },
               "start": 15,
               "end": 24
             },
             {
               "match": {
-                "text": "fooChinese"
+                "text": "foo中文"
               },
               "start": 25,
               "end": 34
@@ -5688,14 +5688,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
           "submatches": [
             {
               "match": {
-                "text": "Chinese"
+                "text": "中文"
               },
               "start": 0,
               "end": 6
@@ -5798,14 +5798,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
           "submatches": [
             {
               "match": {
-                "text": "Chineseabc"
+                "text": "中abc"
               },
               "start": 4,
               "end": 10
@@ -5831,7 +5831,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -5864,7 +5864,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -5890,14 +5890,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
           "submatches": [
             {
               "match": {
-                "text": "Chinese"
+                "text": "中文"
               },
               "start": 0,
               "end": 6
@@ -5916,7 +5916,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -5949,7 +5949,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -5963,7 +5963,7 @@
             },
             {
               "match": {
-                "text": "fooChinese"
+                "text": "foo中文"
               },
               "start": 25,
               "end": 34
@@ -6001,14 +6001,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
           "submatches": [
             {
               "match": {
-                "text": "foo foobar bar Chinesefoo fooChinese"
+                "text": "foo foobar bar 中文foo foo中文"
               },
               "start": 0,
               "end": 34
@@ -6020,14 +6020,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
           "submatches": [
             {
               "match": {
-                "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍"
+                "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍"
               },
               "start": 0,
               "end": 80
@@ -6039,14 +6039,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
           "submatches": [
             {
               "match": {
-                "text": "😀Chineseabc😀abc"
+                "text": "😀中abc😀abc"
               },
               "start": 0,
               "end": 17
@@ -6091,7 +6091,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -6147,7 +6147,7 @@
             },
             {
               "match": {
-                "text": "textfoo"
+                "text": "文foo"
               },
               "start": 18,
               "end": 24
@@ -6161,7 +6161,7 @@
             },
             {
               "match": {
-                "text": "ooChinese"
+                "text": "oo中文"
               },
               "start": 26,
               "end": 34
@@ -6173,7 +6173,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
@@ -6187,7 +6187,7 @@
             },
             {
               "match": {
-                "text": "text"
+                "text": "文"
               },
               "start": 3,
               "end": 6
@@ -6381,7 +6381,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
@@ -6447,7 +6447,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -6475,14 +6475,14 @@
             },
             {
               "match": {
-                "text": "Chinesefoo"
+                "text": "中文foo"
               },
               "start": 15,
               "end": 24
             },
             {
               "match": {
-                "text": "fooChinese"
+                "text": "foo中文"
               },
               "start": 25,
               "end": 34
@@ -6494,14 +6494,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
           "submatches": [
             {
               "match": {
-                "text": "Chinese"
+                "text": "中文"
               },
               "start": 0,
               "end": 6
@@ -6604,14 +6604,14 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
           "submatches": [
             {
               "match": {
-                "text": "Chineseabc"
+                "text": "中abc"
               },
               "start": 4,
               "end": 10
@@ -6656,7 +6656,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -6738,7 +6738,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
@@ -6946,7 +6946,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
@@ -7045,7 +7045,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -7302,7 +7302,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
@@ -7881,7 +7881,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
@@ -8085,7 +8085,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -8342,7 +8342,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
@@ -8921,7 +8921,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
@@ -9125,7 +9125,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -9382,7 +9382,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
@@ -9961,7 +9961,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
@@ -10165,7 +10165,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -10422,7 +10422,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
@@ -11001,7 +11001,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
@@ -11153,7 +11153,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -11193,7 +11193,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
@@ -11296,7 +11296,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
@@ -11336,7 +11336,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -11376,7 +11376,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "Chinese Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
+            "text": "中文 Ελληνικά á _ ‿ ١٢ １２ 𝟜 Ⅻ Ⓐ 🄰 🅐 🅰 ‌‍\n"
           },
           "line_number": 1,
           "absolute_offset": 0,
@@ -11458,7 +11458,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "😀Chineseabc😀abc\r\n"
+            "text": "😀中abc😀abc\r\n"
           },
           "line_number": 4,
           "absolute_offset": 117,
@@ -11510,7 +11510,7 @@
             "text": "unicode.txt"
           },
           "lines": {
-            "text": "foo foobar bar Chinesefoo fooChinese\n"
+            "text": "foo foobar bar 中文foo foo中文\n"
           },
           "line_number": 2,
           "absolute_offset": 81,
@@ -11667,7 +11667,7 @@
         },
         {
           "path": {
-            "text": "byte-ignore/Chinese.txt"
+            "text": "byte-ignore/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -11876,7 +11876,7 @@
         },
         {
           "path": {
-            "text": "byte/aChinese.txt"
+            "text": "byte/a中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -11895,7 +11895,7 @@
         },
         {
           "path": {
-            "text": "byte/aChineseb.txt"
+            "text": "byte/a中b.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -12085,7 +12085,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinese.txt"
+            "text": "byte/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -12104,7 +12104,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinesea.txt"
+            "text": "byte/中a.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -12403,7 +12403,7 @@
         },
         {
           "path": {
-            "text": "byte-ignore/Chinese.txt"
+            "text": "byte-ignore/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -12612,7 +12612,7 @@
         },
         {
           "path": {
-            "text": "byte/aChinese.txt"
+            "text": "byte/a中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -12631,7 +12631,7 @@
         },
         {
           "path": {
-            "text": "byte/aChineseb.txt"
+            "text": "byte/a中b.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -12821,7 +12821,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinese.txt"
+            "text": "byte/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -12840,7 +12840,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinesea.txt"
+            "text": "byte/中a.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -13113,7 +13113,7 @@
         },
         {
           "path": {
-            "text": "byte-ignore/Chinese.txt"
+            "text": "byte-ignore/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -13322,7 +13322,7 @@
         },
         {
           "path": {
-            "text": "byte/aChinese.txt"
+            "text": "byte/a中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -13341,7 +13341,7 @@
         },
         {
           "path": {
-            "text": "byte/aChineseb.txt"
+            "text": "byte/a中b.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -13531,7 +13531,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinese.txt"
+            "text": "byte/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -13550,7 +13550,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinesea.txt"
+            "text": "byte/中a.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -13970,7 +13970,7 @@
         },
         {
           "path": {
-            "text": "byte-ignore/Chinese.txt"
+            "text": "byte-ignore/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -14179,7 +14179,7 @@
         },
         {
           "path": {
-            "text": "byte/aChinese.txt"
+            "text": "byte/a中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -14198,7 +14198,7 @@
         },
         {
           "path": {
-            "text": "byte/aChineseb.txt"
+            "text": "byte/a中b.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -14388,7 +14388,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinese.txt"
+            "text": "byte/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -14407,7 +14407,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinesea.txt"
+            "text": "byte/中a.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -14825,7 +14825,7 @@
         },
         {
           "path": {
-            "text": "byte-ignore/Chinese.txt"
+            "text": "byte-ignore/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -15034,7 +15034,7 @@
         },
         {
           "path": {
-            "text": "byte/aChinese.txt"
+            "text": "byte/a中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -15053,7 +15053,7 @@
         },
         {
           "path": {
-            "text": "byte/aChineseb.txt"
+            "text": "byte/a中b.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -15243,7 +15243,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinese.txt"
+            "text": "byte/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -15262,7 +15262,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinesea.txt"
+            "text": "byte/中a.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -15516,7 +15516,7 @@
         },
         {
           "path": {
-            "text": "byte-ignore/Chinese.txt"
+            "text": "byte-ignore/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -15725,7 +15725,7 @@
         },
         {
           "path": {
-            "text": "byte/aChinese.txt"
+            "text": "byte/a中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -15744,7 +15744,7 @@
         },
         {
           "path": {
-            "text": "byte/aChineseb.txt"
+            "text": "byte/a中b.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -15934,7 +15934,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinese.txt"
+            "text": "byte/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -15953,7 +15953,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinesea.txt"
+            "text": "byte/中a.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -16188,7 +16188,7 @@
         },
         {
           "path": {
-            "text": "byte-ignore/Chinese.txt"
+            "text": "byte-ignore/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -16397,7 +16397,7 @@
         },
         {
           "path": {
-            "text": "byte/aChinese.txt"
+            "text": "byte/a中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -16416,7 +16416,7 @@
         },
         {
           "path": {
-            "text": "byte/aChineseb.txt"
+            "text": "byte/a中b.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -16606,7 +16606,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinese.txt"
+            "text": "byte/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -16625,7 +16625,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinesea.txt"
+            "text": "byte/中a.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -16955,7 +16955,7 @@
         },
         {
           "path": {
-            "text": "byte-ignore/Chinese.txt"
+            "text": "byte-ignore/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -17164,7 +17164,7 @@
         },
         {
           "path": {
-            "text": "byte/aChinese.txt"
+            "text": "byte/a中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -17183,7 +17183,7 @@
         },
         {
           "path": {
-            "text": "byte/aChineseb.txt"
+            "text": "byte/a中b.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -17373,7 +17373,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinese.txt"
+            "text": "byte/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -17392,7 +17392,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinesea.txt"
+            "text": "byte/中a.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -17684,7 +17684,7 @@
         },
         {
           "path": {
-            "text": "byte-ignore/Chinese.txt"
+            "text": "byte-ignore/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -17893,7 +17893,7 @@
         },
         {
           "path": {
-            "text": "byte/aChinese.txt"
+            "text": "byte/a中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -17912,7 +17912,7 @@
         },
         {
           "path": {
-            "text": "byte/aChineseb.txt"
+            "text": "byte/a中b.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -18102,7 +18102,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinese.txt"
+            "text": "byte/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -18121,7 +18121,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinesea.txt"
+            "text": "byte/中a.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -18394,7 +18394,7 @@
         },
         {
           "path": {
-            "text": "byte-ignore/Chinese.txt"
+            "text": "byte-ignore/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -18603,7 +18603,7 @@
         },
         {
           "path": {
-            "text": "byte/aChinese.txt"
+            "text": "byte/a中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -18622,7 +18622,7 @@
         },
         {
           "path": {
-            "text": "byte/aChineseb.txt"
+            "text": "byte/a中b.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -18812,7 +18812,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinese.txt"
+            "text": "byte/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -18831,7 +18831,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinesea.txt"
+            "text": "byte/中a.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -19259,7 +19259,7 @@
         },
         {
           "path": {
-            "text": "byte-ignore/Chinese.txt"
+            "text": "byte-ignore/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -19468,7 +19468,7 @@
         },
         {
           "path": {
-            "text": "byte/aChinese.txt"
+            "text": "byte/a中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -19487,7 +19487,7 @@
         },
         {
           "path": {
-            "text": "byte/aChineseb.txt"
+            "text": "byte/a中b.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -19677,7 +19677,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinese.txt"
+            "text": "byte/中.txt"
           },
           "lines": {
             "text": "needle\n"
@@ -19696,7 +19696,7 @@
         },
         {
           "path": {
-            "text": "byte/Chinesea.txt"
+            "text": "byte/中a.txt"
           },
           "lines": {
             "text": "needle\n"

@@ -123,8 +123,8 @@ test('a different Session with the same id builds its own documents and cannot k
 
 test('unchanged documents retain current and shadowed message classification', options, async t => {
   const f = await fixture(t);
-  const { session } = await f.create('surface', ['historicaltoken Chinese🙂', 'retainedtoken']);
-  f.append(session, 'currenttoken Chinese🙂', {
+  const { session } = await f.create('surface', ['historicaltoken 中文🙂', 'retainedtoken']);
+  f.append(session, 'currenttoken 中文🙂', {
     surfaceOp: { op: 'replace', startSeq: 0, endSeq: 0 }, sourceEventSeqs: [0],
   });
   const search = (query, surface) => f.ctx.sessionQuery.searchEvents({

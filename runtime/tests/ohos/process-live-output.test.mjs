@@ -26,7 +26,7 @@ const collect = async stream => { const chunks = []; for await (const chunk of s
 
 async function fixture(t, name) {
   const root = await mkdtemp(join(tmpdir(), 'ohos-live-output-'));
-  const cwd = join(root, 'Chinese-' + name), temporaryRoot = join(root, 'temporary');
+  const cwd = join(root, '中文-' + name), temporaryRoot = join(root, 'temporary');
   await mkdir(cwd); await mkdir(temporaryRoot);
   for (const [path, value] of Object.entries(independentOpenFiles)) await writeFile(join(cwd, path), value);
   const runtimes = [];
@@ -80,12 +80,12 @@ test('live alias and file output share one exact byte budget', async t => {
 test('top-level public Bash.exec drains stable live output without a nested shell', async () => {
   const bash = new Bash({ fs: new InMemoryFs(), cwd: '/', defenseInDepth: false,
     commands: ['printf'], python: false, javascript: false });
-  const result = await bash.exec('printf Chinese; printf error >&2');
+  const result = await bash.exec('printf 中文; printf 错误 >&2');
   assert.equal(result.exitCode, 0);
   assert.equal(result.stdoutKind, 'text');
   assert.equal(result.stderrKind, 'text');
-  assert.equal(result.stdout, 'Chinese');
-  assert.equal(result.stderr, 'Error');
+  assert.equal(result.stdout, '中文');
+  assert.equal(result.stderr, '错误');
 });
 test('normal text output is never processed by the diagnostic path sanitizer', async () => {
   const bash = new Bash({ fs: new InMemoryFs(), cwd: '/', defenseInDepth: false,
@@ -123,7 +123,7 @@ test('new routing diagnostic bytes are charged exactly once', async t => {
 
 // Same four inputs and byte predicates as the independent public-API probe.
 // The Latin-pair stderr cases regress in v3; their stdout counterparts predate it.
-for (const input of ['Ã©', 'Â¢', 'Chinese', 'é']) {
+for (const input of ['Ã©', 'Â¢', '中文', 'é']) {
   for (const target of ['stdout', 'stderr']) {
     test(`explicit text output survives the public result boundary: ${JSON.stringify(input)} ${target}`, async () => {
       const fs = new InMemoryFs();

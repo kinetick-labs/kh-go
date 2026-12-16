@@ -13,7 +13,7 @@ const api = process.env.DSH_GO_UNDICI_BUNDLE
 const reasons = [
   ['null', null], ['zero', 0], ['false', false], ['empty-string', ''],
   ['negative-zero', -0], ['NaN', NaN], ['bigint-zero', 0n],
-  ['object', { detail: 'Retention reason' }], ['Error', new Error('original reason')],
+  ['object', { detail: '保留原因' }], ['Error', new Error('original reason')],
   ['undefined-default', undefined],
 ];
 

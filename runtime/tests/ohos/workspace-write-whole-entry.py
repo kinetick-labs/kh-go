@@ -212,7 +212,7 @@ def prepare_inputs():
     if len(records) != len(manifest['files']): raise PreparationBlocked('Duplicate manifest paths')
     pins_path = source/'runtime/patches/pins.json'
     dsh_version=json.loads((payload/'node_modules/@deepseek-ai/dsh/package.json').read_text())['version']
-    if manifest.get('dshVersion') != dsh_version: raise PreparationBlocked('Manifest KH Go version mismatch')
+    if manifest.get('dshVersion') != dsh_version: raise PreparationBlocked('Manifest DSH version mismatch')
     final_pins = workspace_provider_pins(source, dsh_version)
     provider_names = set(final_pins)
     source_overrides={

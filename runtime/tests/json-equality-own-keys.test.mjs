@@ -15,12 +15,12 @@ async function api() {
 
 const cases = [
   ['different own document fields', '{"__proto__":{}}', '{"ordinary":1}', false],
-  ['same own special field', '{"__proto__":{"label":"Chinese🙂"}}', '{"__proto__":{"label":"Chinese🙂"}}', true],
+  ['same own special field', '{"__proto__":{"label":"中文🙂"}}', '{"__proto__":{"label":"中文🙂"}}', true],
   ['nested documents retain own keys', '{"doc":{"__proto__":{}}}', '{"doc":{"ordinary":1}}', false],
   ['array documents retain own keys', '[{"__proto__":{}}]', '[{"ordinary":1}]', false],
   ['object insertion order is irrelevant', '{"a":1,"__proto__":{},"b":[true,null]}', '{"b":[true,null],"__proto__":{},"a":1}', true],
   ['array order remains meaningful', '[1,2]', '[2,1]', false],
-  ['nested equal arrays', '[null,{"constructor":"text","__proto__":{}},["Chinese🙂",false]]', '[null,{"__proto__":{},"constructor":"text"},["Chinese🙂",false]]', true],
+  ['nested equal arrays', '[null,{"constructor":"text","__proto__":{}},["中文🙂",false]]', '[null,{"__proto__":{},"constructor":"text"},["中文🙂",false]]', true],
 ];
 for (const [name, leftText, rightText, expected] of cases) {
   test(`public JSON equality: ${name}`, async () => {
@@ -41,7 +41,7 @@ test('public JSON equality: ordinary primitive and container controls', async ()
   for (const [leftText, rightText, expected] of [
     ['null', 'null', true], ['null', '{}', false],
     ['1', '1', true], ['1', '"1"', false],
-    ['true', 'false', false], ['"Chinese🙂"', '"Chinese🙂"', true],
+    ['true', 'false', false], ['"中文🙂"', '"中文🙂"', true],
     ['[]', '{}', false], ['{}', '{}', true], ['[1]', '[1,2]', false],
   ]) {
     const left = JSON.parse(leftText);

@@ -98,7 +98,7 @@ Future<Map<String, Object?>> preflight() async {
   final speech = Speech(() => Stream.value(Uint8List(2)));
   final f = await fixture(speech)..open = false;
   try {
-    final result = await f.speaker.preview(settings, 'The existing settings page preview must also check the player first.');
+    final result = await f.speaker.preview(settings, '现有设置页的试听也必须先核播放器。');
     return {'pass': speech.asked == 0 && result != null,
       'providerClass': f.speaker.runtimeType.toString(), 'synthesisCalls': speech.asked,
       'result': result, 'pcmCalls': f.calls, 'companionCalls': f.companionCalls,
@@ -110,7 +110,7 @@ Future<Map<String, Object?>> cancelledOpen() async {
   final speech = Speech(() => Stream.value(Uint8List(2))), gate = Completer<bool>();
   final f = await fixture(speech)..openGate = gate;
   try {
-    final pending = f.speaker.preview(settings, 'Cancel while the preview is opening the player.');
+    final pending = f.speaker.preview(settings, '在试听打开播放器期间取消。');
     await until(() => f.calls.contains('open'));
     f.speaker.stop(); gate.complete(true);
     final result = await pending; await settle();
@@ -124,7 +124,7 @@ Future<Map<String, Object?>> lateFailure() async {
   final f = await fixture(speech);
   try {
     var completed = false;
-    final pending = f.speaker.preview(settings, 'A mid-preview failure must return the existing error result.').then((result) { completed = true; return result; });
+    final pending = f.speaker.preview(settings, '试听中途失败必须传回现有错误结果。').then((result) { completed = true; return result; });
     await until(() => speech.asked == 1);
     body.add(Uint8List(2)); await until(() => f.writes == 1);
     final completedBeforeFailure = completed;
@@ -139,7 +139,7 @@ Future<Map<String, Object?>> fullPreview() async {
   final speech = Speech(() => Stream.fromIterable([Uint8List.fromList([1, 2, 3]), Uint8List.fromList([4, 5, 6])]));
   final f = await fixture(speech);
   try {
-    final result = await f.speaker.preview(settings, 'A full preview must preserve all bytes of the two odd network blocks.');
+    final result = await f.speaker.preview(settings, '完整试听必须保持两个奇数网络块的所有字节。');
     return {'pass': result == null && speech.asked == 1 && f.writes == 2 && f.clientCreations == 0,
       'result': result, 'synthesisCalls': speech.asked, 'writes': f.writes,
       'wholeFileHttpClientCreations': f.clientCreations, 'pcmCalls': f.calls};
@@ -150,7 +150,7 @@ Future<Map<String, Object?>> unsupported() async {
   final speech = Speech(() => Stream.value(Uint8List(2))), f = await fixture(Speech(() => Stream.empty()));
   try {
     final result = await f.speaker.preview(const CompanionVoiceSettings(source: CompanionVoiceSource.openai,
-      openaiKey: 'fixture-not-a-credential'), 'Unsupported encoding fails before payment.');
+      openaiKey: 'fixture-not-a-credential'), '不支持的编码在付费前失败。');
     return {'pass': result != null && f.clientCreations == 0 && f.speech.asked == 0 && f.calls.isEmpty,
       'result': result, 'externalClientCreations': f.clientCreations, 'pcmCalls': f.calls};
   } finally { speech.close(); await f.dispose(); }
@@ -163,11 +163,11 @@ Future<Map<String, Object?>> previewEvicted() async {
   SpeechOut? out;
   StreamSubscription<SpeechOutEvent>? sub;
   try {
-    final pending = f.speaker.preview(settings, 'The old preview is waiting for the next audio segment.');
+    final pending = f.speaker.preview(settings, '旧试听正在等待下一段音频。');
     await until(() => speech.asked == 1);
     out = speechOutFor(settings, deepseek: () async => next, audio: f.audio, speaker: f.speaker);
     final events = <SpeechOutEvent>[]; sub = out.events.listen(events.add);
-    out..add('Continue playback after the new reading session takes over.')..finish();
+    out..add('新的朗读占有会话后继续播放。')..finish();
     final result = await pending;
     f.speaker.stop();
     await until(() => events.whereType<SpeechOutDone>().isNotEmpty);

@@ -5,8 +5,8 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-test('Creating a session log channel does not require loading the metrics SDK', {
-  skip: !prefix && 'Please set DSH_PREFIX to point to the prepared engine',
+test('创建会话日志通道无需加载指标 SDK', {
+  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的引擎',
 }, async () => {
   let metricsFiles = 0;
   const hook = registerHooks({

@@ -1,4 +1,4 @@
-// Test-only observer exits before the real KH Go bin executes; not a full App turn.
+// Test-only observer exits before the real DSH bin executes; not a full App turn.
 import assert from 'node:assert/strict';
 import { isMainThread, Worker } from 'node:worker_threads';
 import { readFile, writeFile } from 'node:fs/promises';

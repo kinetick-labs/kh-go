@@ -126,7 +126,7 @@ function minimalPdf() {
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
     '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Resources << >> /Contents 4 0 R >>',
     '<< /Length 0 >>\nstream\n\nendstream',
-    '<< /Title (Minimal document) /Producer (Synthetic KH Go worker probe) >>',
+    '<< /Title (Minimal document) /Producer (Synthetic DSH worker probe) >>',
   ];
   let text = '%PDF-1.4\n';
   const offsets = [0];

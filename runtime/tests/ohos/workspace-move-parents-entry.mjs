@@ -22,7 +22,7 @@ if (isMainThread) {
   const BASELINE_FS_LOCAL = '58b45c8775b85de1e9e37386e6f67afa04cc696704472dfd6e89feb39e07ffc9';
   const report = {
     schema: 1,
-    scope: 'Actual KH Go bin/sole product preload; actual registered read and explicitly enabled apply_patch Move to a new target under two absent owned parent directories, ToolRuntime, NativeToolRegistry, in-memory SessionStore/Session, WorkingDirectory and SandboxedFileSystem under workspace-write. Explicit Agent carrier and SDK chooser/Preferences fixtures. No full preset activation, chat, persistence, Host, RPC, UI or device.',
+    scope: 'Actual DSH bin/sole product preload; actual registered read and explicitly enabled apply_patch Move to a new target under two absent owned parent directories, ToolRuntime, NativeToolRegistry, in-memory SessionStore/Session, WorkingDirectory and SandboxedFileSystem under workspace-write. Explicit Agent carrier and SDK chooser/Preferences fixtures. No full preset activation, chat, persistence, Host, RPC, UI or device.',
     started: new Date().toISOString(),
     node: { version: process.version, architecture: process.arch, simulatedPlatform: process.platform },
     fixedOracle: { sourceBefore: BEFORE, destinationBefore: null, destinationAfter: AFTER, sourceAfter: null, beforeBytes: 6, destinationAfterBytes: 7, sourceAfterExists: false, mode: 0o644, newDestination: true, newParents: NEW_PARENTS, parentModeFormula: '0777 & ~actual process.umask()', parentCreationRecursive: true, sameRoot: true, partialFailureExercised: false },

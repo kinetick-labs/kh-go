@@ -6,8 +6,8 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-test('Rebuilding the client module graph reads each cached chunk request path only once', {
-  skip: !prefix && 'Please set DSH_PREFIX to point to the prepared engine',
+test('重建客户端模块图只读取一次每个缓存分块请求的路径', {
+  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的引擎',
 }, async t => {
   const packages = join(resolve(prefix), 'node_modules/@deepseek-ai');
   const load = name => import(pathToFileURL(join(packages, name, 'lib/index.js')));

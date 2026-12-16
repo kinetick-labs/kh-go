@@ -7,7 +7,7 @@ import * as module from 'node:module';
 import { runInNewContext } from 'node:vm';
 
 const require = module.createRequire(import.meta.url);
-assert.ok(process.env.DSH_PREFIX, 'set DSH_PREFIX to an existing KH Go installation prefix');
+assert.ok(process.env.DSH_PREFIX, 'set DSH_PREFIX to an existing DSH installation prefix');
 const installedRequire = module.createRequire(join(process.env.DSH_PREFIX, 'node_modules/@deepseek-ai/dsh/package.json'));
 const boot = installedRequire('@deepseek-ai/dsh-app-boot');
 const source = fs.readFileSync(new URL('../../app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/SafeMode.kt', import.meta.url), 'utf8');
@@ -83,7 +83,7 @@ for (const names of [['@deepseek-ai/nonexistent-bundle'], ['valid', '@deepseek-a
     const r = f.run(names, { dependencies: { valid: '1.0.0' } });
     assert.equal(r.status, 1);
     assert.equal(r.after, r.before);
-    assert.doesNotMatch(r.stdout, /enabled/);
+    assert.doesNotMatch(r.stdout, /已启用/);
   });
 }
 test('dependency entry without installed package is rejected', t => {
@@ -134,7 +134,7 @@ for (const kind of ['missing-file', 'missing-field', 'invalid-array', 'malformed
     const result = f.run([name]);
     assert.equal(result.status, 1, kind);
     assert.equal(result.after, result.before);
-    assert.doesNotMatch(result.stdout, /enabled/);
+    assert.doesNotMatch(result.stdout, /已启用/);
   });
 }
 for (const patches of [[], ['./first.yml', './second.yml']]) {

@@ -24,8 +24,8 @@ if (process.env.DSH_O4B_EXPECT_STRICT === '1') {
   assert.equal(globalThis[Symbol.for('dsh.go.ohos.sim')], true);
   assert(process.execArgv.includes('--jitless'));
 }
-export const fixedEnv = { GIT_AUTHOR_NAME: 'Test author', GIT_AUTHOR_EMAIL: 'test@example.invalid',
-  GIT_COMMITTER_NAME: 'Test author', GIT_COMMITTER_EMAIL: 'test@example.invalid',
+export const fixedEnv = { GIT_AUTHOR_NAME: '测试作者', GIT_AUTHOR_EMAIL: 'test@example.invalid',
+  GIT_COMMITTER_NAME: '测试作者', GIT_COMMITTER_EMAIL: 'test@example.invalid',
   GIT_AUTHOR_DATE: '1700000000 +0000', GIT_COMMITTER_DATE: '1700000000 +0000' };
 export const hasCode = (error, code) => !!error && (error.code === code || hasCode(error.cause, code)
   || error.errors?.some(value => hasCode(value, code)));

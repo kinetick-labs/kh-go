@@ -17,12 +17,12 @@ async function fixture(t) {
   const f = await createFixture({ now: () => clock });
   t.after(() => f.dispose());
   const { agent } = await f.createAgent('CONTEXT');
-  const message = (rpcId, text = '  Verbatim words from the person\n') => f.engine.llm.createUserMessage({
+  const message = (rpcId, text = '  真人逐字原话\n') => f.engine.llm.createUserMessage({
     source: { kind: 'user', rpcId }, content: [{ type: 'text', text }],
   });
   const body = (requestId, extra = {}) => ({ v: 1, sessionId: agent.id, requestId,
     instanceId: f.promptContext.info(agent).instanceId, events: [], ...extra });
-  const event = id => ({ id, kind: 'pet', at: clock, detail: 'Patted head' });
+  const event = id => ({ id, kind: 'pet', at: clock, detail: '摸了摸头' });
   return { ...f, agent, message, body, event, now: () => clock, setTime: value => { clock = value; } };
 }
 
@@ -72,7 +72,7 @@ integration('actual non-RPC owner steer clears same-turn idle and the previous q
   const committed = agent.session.append('user/message', first, { surfaceOp: 'append' });
   f.setTime(committed.time + 60000);
   const followup = f.engine.llm.createUserMessage({ source: { kind: 'user' },
-    content: [{ type: 'text', text: '  A real person continues speaking through a non-RPC entry\n' }] });
+    content: [{ type: 'text', text: '  真人通过非 RPC 入口继续说话\n' }] });
   agent.inbox.append('next-step', followup); agent.inbox.claim('next-step', 1);
   assert.equal(s.render(agent), '');
   assert.equal(Object.hasOwn(followup.source, 'rpcId'), false);
@@ -82,9 +82,9 @@ integration('actual Inbox edit preserves request-bound event and retrieval despi
   const f = await fixture(t), s = f.promptContext, { agent } = f;
   s.prepare(agent, f.body('edit', { events: [f.event('pet-edit')] }), [{ text: 'QUERY_EDIT', expiresAt: null }]);
   const original = f.message('edit'); agent.inbox.append('next-turn', original);
-  agent.inbox.replace(original.id, Object.freeze({ ...original, content: [{ type: 'text', text: '  Edited original words ' }] }));
+  agent.inbox.replace(original.id, Object.freeze({ ...original, content: [{ type: 'text', text: '  编辑后的原话  ' }] }));
   const [line] = agent.inbox.claim('next-turn', 1);
-  assert.equal(line.source.rpcId, 'edit'); assert.equal(line.content[0].text, '  Edited original words ');
+  assert.equal(line.source.rpcId, 'edit'); assert.equal(line.content[0].text, '  编辑后的原话  ');
   assert.match(s.render(agent), /pet-edit/); assert.match(s.render(agent), /QUERY_EDIT/);
 });
 
@@ -181,7 +181,7 @@ integration('query await across memory change and bind keeps profile/events but 
   }
   assert.equal(humans.length, 1);
   assert.equal(humans[0].source.rpcId, 'await');
-  assert.equal(humans[0].content[0].text, '  Verbatim words from the person\n');
+  assert.equal(humans[0].content[0].text, '  真人逐字原话\n');
   await f.coordinator.revoke({ v: 1, operationId: randomUUID(), bindingId: binding.bindingId, reason: 'user-off' });
   assert.equal(f.promptContext.info(agent).memoryMode, 'automatic', 'revoke cannot reopen old query memory');
   const next = f.body('after-revoke', { query: 'tea', events: [f.event('pet-after-revoke')] });

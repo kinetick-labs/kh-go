@@ -12,9 +12,9 @@ test('real first-human fallback limits materialized split words',()=>run(async f
 test('empty and whitespace-only human messages have no fallback',()=>run(async f=>{for(const text of ['', ' \n\r\t ', '\u001b[31m\u001b[0m\u200e'])assert.equal(await f.title(text),undefined);}));
 test('small exact and excess word counts retain public output',()=>run(async f=>{for(const [text,n,want] of [['one',1,'one'],['one two',2,'one two'],['one two three',2,'one two'],['',1,'']])assert.equal(f.api.fallbackSessionTitle(text,n,96),want);}));
 test('whole-input cleaning keeps CRLF controls and Unicode behavior',()=>run(async f=>{
- const text=' \u001b]0;ignored\u0007Chinese\t🙂\r\né\u200e four five \u001b[31m six\u001b[0m';
- assert.equal(f.api.fallbackSessionTitle(text,4,96),'Chinese 🙂 é four');
- assert.equal((await f.title(text)).title,'Chinese 🙂 é four five six');
+ const text=' \u001b]0;ignored\u0007中文\t🙂\r\né\u200e four five \u001b[31m six\u001b[0m';
+ assert.equal(f.api.fallbackSessionTitle(text,4,96),'中文 🙂 é four');
+ assert.equal((await f.title(text)).title,'中文 🙂 é four five six');
  assert.equal(f.api.fallbackSessionTitle('🙂 next',1,3),'');assert.equal(f.api.fallbackSessionTitle('🙂 next',1,4),'🙂');
  assert.equal(f.api.fallbackSessionTitle('\ud800 tail',1,3),'\ud800');
 }));

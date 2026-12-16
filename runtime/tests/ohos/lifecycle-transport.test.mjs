@@ -88,7 +88,7 @@ test('real server expiry follows wall time while activity is paused; failed auth
   assert.equal(attempts, 2); assert.equal(effects, 1); clock.dispose();
 });
 
-test('actual KH Go policy wrapper renews its real proxy connections in place and drains an accepted POST', async t => {
+test('actual DSH policy wrapper renews its real proxy connections in place and drains an accepted POST', async t => {
   const { installProxyFromEnvironment, proxyRouteFor } = await import(require.resolve('@deepseek-ai/dsh-http-proxy'));
   const finish = Promise.withResolvers(), observed = [];
   const proxy = await server(t, async (req, res) => {

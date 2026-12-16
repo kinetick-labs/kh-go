@@ -15,7 +15,7 @@ export const gate = () => {
 };
 export const signal = () => new AbortController().signal;
 export const required = error => error.code === 'schedule-authorization-required';
-export const grant = request => ({ answers: [{ id: request.questions[0].id, selected: ['Authorization / Authorize'] }] });
+export const grant = request => ({ answers: [{ id: request.questions[0].id, selected: ['授权 / Authorize'] }] });
 export const details = request => JSON.parse(request.questions[0].question.split('\n\n').at(-1));
 const selection = { provider: 'schedule-fixture', model: 'deterministic' };
 class LocalAdapter extends LlmAdapter {

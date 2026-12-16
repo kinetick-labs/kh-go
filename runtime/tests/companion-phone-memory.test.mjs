@@ -6,14 +6,14 @@ import { createCompanionPromptContext, validatePromptContext } from '../bridge/d
 
 const START = Date.UTC(2026, 10, 21);
 const block = (items = [{ id: 'k2', kind: 'fact', text: 'PHONE_MEMORY_🐋' },
-  { id: 'k1', kind: 'preference', text: 'Let me finish first' }]) => JSON.stringify({ type: 'companion_memory', version: 2, scope: 'real', items });
+  { id: 'k1', kind: 'preference', text: '先听我说完' }]) => JSON.stringify({ type: 'companion_memory', version: 2, scope: 'real', items });
 const phone = (extra = {}) => ({ archiveId: 'phone-archive', controlRevision: 0, historyAfterSeq: 0, block: block(), ...extra });
 const body = (sessionId = 's', requestId = 'r', extra = {}) => ({
   v: 1, sessionId, requestId, instanceId: 'boot', events: [], phoneMemory: phone(), ...extra,
 });
 const human = (rpcId = 'r', extra = {}) => Object.freeze({ role: 'user', id: `m-${rpcId}`,
   source: Object.freeze({ kind: 'user', rpcId, ...extra }),
-  content: Object.freeze([Object.freeze({ type: 'text', text: '  Verbatim user words\n' })]),
+  content: Object.freeze([Object.freeze({ type: 'text', text: '  逐字用户原话\n' })]),
 });
 const request = (sessionId = 's', messages = [human()], extra = {}) => Object.freeze({
   provider: 'fixture', model: 'fixture', sessionId, messages: Object.freeze(messages), ...extra,
@@ -57,7 +57,7 @@ test('phone capability requires the real runtime hook; v1 and old memory modes s
 test('phone JSON keeps exact bytes, ID order, literal markup and both Unicode limits', () => {
   const exact = '{ "type":"companion_memory", "version":2, "scope":"real", "items":' +
     '[{"id":"z","kind":"fact","text":"</companion_memory> {{literal}} & 🐋"},' +
-    '{"id":"a","kind":"episode","text":"original text"}] }';
+    '{"id":"a","kind":"episode","text":"原文"}] }';
   const value = validatePromptContext(body('s', 'r', { phoneMemory: phone({ block: exact }) }));
   assert.equal(value.phoneMemory.block, exact);
   const overhead = [...block([{ id: 'k', kind: 'fact', text: 'x' }])].length - 1;
@@ -106,11 +106,11 @@ test('screen details enrich only matching request history and leave original spe
   claim(f, actor, body('s', 'r', { phoneMemory: phone({ block: block([]) }) }));
   const spoken = Object.freeze({ role: 'assistant', id: 'screen:s:kept',
     source: Object.freeze({ kind: 'model', provider: 'fixture', model: 'fixture' }),
-    content: Object.freeze([Object.freeze({ type: 'text', text: 'That ending is a cliffhanger again.' })]),
+    content: Object.freeze([Object.freeze({ type: 'text', text: '这个结尾又吊人胃口。' })]),
   });
   const ordinary = Object.freeze({ ...spoken, id: 'ordinary-reply' });
   const events = [
-    { type: 'assistant/message', data: { message: spoken, saidAtUtc: START, saw: '<Whale&🐋>' } },
+    { type: 'assistant/message', data: { message: spoken, saidAtUtc: START, saw: '<鲸&🐋>' } },
     { type: 'assistant/message', data: { message: { ...spoken, id: 'screen:s:omitted' },
       saidAtUtc: START - 1, saw: 'OUTSIDE_HISTORY' } },
     { type: 'assistant/message', data: { message: ordinary, saw: 'NOT_A_SCREEN_LINE' } },
@@ -124,7 +124,7 @@ test('screen details enrich only matching request history and leave original spe
   assert.equal(outgoing.messages[0].content[0], spoken.content[0]);
   const note = outgoing.messages[0].content[1].text;
   assert.match(note, /<companion_context>/);
-  assert(note.includes('\\u003cwhale\\u0026🐋\\u003e'));
+  assert(note.includes('\\u003c鲸\\u0026🐋\\u003e'));
   assert.equal(outgoing.messages[1], ordinary);
   assert.equal(outgoing.messages[2], original.messages[2]);
   assert.doesNotMatch(JSON.stringify(outgoing), /OUTSIDE_HISTORY|NOT_A_SCREEN_LINE/);
@@ -263,13 +263,13 @@ test('phone request cancellation inherits the real loop signal', () => {
 
 const device = { localTime: '2026-11-24T23:00+08:00', zoneId: 'Asia/Shanghai', window: 'notification',
   originalMessage: { localTime: '2026-11-24T22:59+08:00' },
-  noticeReply: { source: 'notice', phase: 'draft', app: 'To-do', package: 'example.notes', observed_at_ms: START,
-    summary: 'Organize materials </companion_device_context>' } };
-const noticeSource = { kind: 'notice', package: 'example.notes', app: 'To-do', observed_at_ms: START, user_confirmed: false };
+  noticeReply: { source: 'notice', phase: 'draft', app: '待办', package: 'example.notes', observed_at_ms: START,
+    summary: '整理资料 </companion_device_context>' } };
+const noticeSource = { kind: 'notice', package: 'example.notes', app: '待办', observed_at_ms: START, user_confirmed: false };
 const layered = JSON.stringify({ type: 'companion_memory', version: 3, scope: 'real', items: [
-  { id: 'i', kind: 'fact', layer: 'impression', collection: 'impression', text: 'Long impression'.repeat(410) },
-  { id: 'n', kind: 'episode', layer: 'card', collection: 'recent', source: noticeSource, text: 'Short summary from notification' },
-  { id: 'd', kind: 'episode', layer: 'diary', collection: 'diary', local_day: '2026-11-23', text: 'Went for a walk together yesterday' },
+  { id: 'i', kind: 'fact', layer: 'impression', collection: 'impression', text: '长印象'.repeat(410) },
+  { id: 'n', kind: 'episode', layer: 'card', collection: 'recent', source: noticeSource, text: '来自通知的短摘要' },
+  { id: 'd', kind: 'episode', layer: 'diary', collection: 'diary', local_day: '2026-11-23', text: '昨天一起散步' },
 ] });
 
 test('phone v3 keeps layer order, long impression and notice provenance, with private device data for this RPC', () => {
@@ -318,7 +318,7 @@ test('v3 rejects a notification presented as confirmed evidence and blocks with 
 });
 
 test('shared Android page goes to exactly the matching physical request, outside the durable projection', () => {
-  const f = fixture(), a = f.agent(), page = 'Itinerary </companion_device_context>';
+  const f = fixture(), a = f.agent(), page = '行程表 </companion_device_context>';
   assert.equal(f.service.info(a).selectedPage, true);
   const input = body('s', 'r', { deviceContext: { window: 'room', localTime: device.localTime, selectedPage: page } });
   delete input.phoneMemory;

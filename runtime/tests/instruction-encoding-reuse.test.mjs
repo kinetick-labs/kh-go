@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-const options = { skip: !prefix && 'prepared KH Go prefix required' };
+const options = { skip: !prefix && 'prepared DSH prefix required' };
 let modulePromise;
 function api() {
   if (!modulePromise) {
@@ -27,14 +27,14 @@ function digest(value) {
 // Recorded through the unchanged public renderer; no private algorithm is used as an oracle.
 const file = (content, displayPath = 'AGENTS.md') => ({absolutePath:'/own/'+displayPath,displayPath,content});
 const cases = [
-  {name:'full Unicode and lone units unchanged',files:[file('Chinese🙂 é \uD800 x \uDC00')],options:{maxBytes:4096}},
-  {name:'truncated emoji byte boundary',files:[file('Chinese🙂'.repeat(200))],options:{maxBytes:512}},
-  {name:'literal closing text budget',files:[file('ordinary </system-reminder> Chinese🙂\n'.repeat(100))],options:{maxBytes:700}},
-  {name:'replacement baseline',files:[file('Chinese🙂'.repeat(200))],options:{maxBytes:512,replacePreviousBaseline:true}},
-  {name:'two chains retain loaded order',files:[file('global Chinese🙂\n'.repeat(160),'~/.dsh/AGENTS.md'),file('project Chinese🙂\n'.repeat(160))],options:{maxBytes:800}},
-  {name:'broader file omission',files:[file('broader '.repeat(200)),file('specific Chinese🙂','sub/AGENTS.md')],options:{maxBytes:700}},
-  ...[1,100,250,400].map(cap=>({name:`small budget ${cap}`,files:[file('Text🙂'.repeat(200))],options:{maxBytes:cap}})),
-  ...[0,Infinity,NaN].map(cap=>({name:`disabled ${String(cap)}`,files:[file('ordinary Chinese🙂')],options:{maxBytes:cap}})),
+  {name:'full Unicode and lone units unchanged',files:[file('中文🙂 é \uD800 x \uDC00')],options:{maxBytes:4096}},
+  {name:'truncated emoji byte boundary',files:[file('中文🙂'.repeat(200))],options:{maxBytes:512}},
+  {name:'literal closing text budget',files:[file('ordinary </system-reminder> 中文🙂\n'.repeat(100))],options:{maxBytes:700}},
+  {name:'replacement baseline',files:[file('中文🙂'.repeat(200))],options:{maxBytes:512,replacePreviousBaseline:true}},
+  {name:'two chains retain loaded order',files:[file('global 中文🙂\n'.repeat(160),'~/.dsh/AGENTS.md'),file('project 中文🙂\n'.repeat(160))],options:{maxBytes:800}},
+  {name:'broader file omission',files:[file('broader '.repeat(200)),file('specific 中文🙂','sub/AGENTS.md')],options:{maxBytes:700}},
+  ...[1,100,250,400].map(cap=>({name:`small budget ${cap}`,files:[file('文🙂'.repeat(200))],options:{maxBytes:cap}})),
+  ...[0,Infinity,NaN].map(cap=>({name:`disabled ${String(cap)}`,files:[file('ordinary 中文🙂')],options:{maxBytes:cap}})),
 ];
 
 const goldens = [
@@ -245,7 +245,7 @@ test('public load reads real local files and preserves default-budget diagnostic
     await Promise.all([mkdir(cwd), mkdir(dshHome), mkdir(agentsHome)]);
     await ctx.plugin(LocalFileSystem, { cwd });
     for (const bytes of [4096, 131072]) {
-      const line = '- Document ordinary project conventions: preserve readable names. Chinese🙂\n';
+      const line = '- Document ordinary project conventions: preserve readable names. 中文🙂\n';
       const header = '# Project conventions\n';
       const repeated = header + line.repeat(Math.floor((bytes - Buffer.byteLength(header)) / Buffer.byteLength(line)));
       const text = repeated + 'a'.repeat(bytes - Buffer.byteLength(repeated));

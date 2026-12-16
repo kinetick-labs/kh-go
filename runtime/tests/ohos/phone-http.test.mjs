@@ -44,8 +44,8 @@ async function fixture(t) {
   let calls = 0;
   const enqueue = () => {
     const abort = new AbortController();
-    const result = queue.enqueue({ sessionId: 'Real HTTP session', callId: `http-call-${++calls}`, tool: 'mcp__phone__open',
-      args: { url: 'https://example.test/Chinese' }, signal: abort.signal });
+    const result = queue.enqueue({ sessionId: '真实HTTP会话', callId: `http-call-${++calls}`, tool: 'mcp__phone__open',
+      args: { url: 'https://example.test/中文' }, signal: abort.signal });
     return { result, abort };
   };
   return { ctx, origin, headers, owner, state, queue, seen, post, enqueue,
@@ -62,10 +62,10 @@ test('actual signed cookie plus distinct native owner is required on every phone
     assert.equal((await f.post(action, {}, { host: 'evil.invalid' })).status, 403);
   }
   const wrong = await f.post('next', { owner: 'd'.repeat(64) });
-  assert.equal(wrong.status, 403); assert(!wrong.text.includes(proof)); assert(!wrong.text.includes('Real HTTP session'));
+  assert.equal(wrong.status, 403); assert(!wrong.text.includes(proof)); assert(!wrong.text.includes('真实HTTP会话'));
   const next = await f.post('next'); assert.equal(next.status, 200);
   assert.equal(next.headers['cache-control'], 'no-store');
-  assert.equal(JSON.parse(next.text).request.sessionId, 'Real HTTP session');
+  assert.equal(JSON.parse(next.text).request.sessionId, '真实HTTP会话');
   assert.equal(f.seen.claims, 0); pending.abort.abort(); await pending.result;
   t.diagnostic(JSON.stringify({ actualAuthSourceSHA256: createHash('sha256').update(authSource).digest('hex'), native: 'unit seam, not device' }));
 });
@@ -89,7 +89,7 @@ test('actual HTTP claim/result retains one execution identity and rejects forged
   const claim = await f.post('claim', { requestId: task.requestId }); assert.equal(claim.status, 200);
   const lease = JSON.parse(claim.text), identity = { requestId: task.requestId, executionNonce: lease.executionNonce };
   assert.equal((await f.post('claim', { requestId: task.requestId })).status, 410);
-  const result = { status: 'succeeded', effect: 'opened_ui', evidence: 'opened_ui', dispatched: true, code: 'ok', message: 'System interface opened.' };
+  const result = { status: 'succeeded', effect: 'opened_ui', evidence: 'opened_ui', dispatched: true, code: 'ok', message: '已打开系统界面。' };
   assert.equal((await f.post('result', { ...identity, result: { ...result, evidence: 'user_confirmed' } })).status, 400);
   assert.equal(f.seen.complete, 0);
   const first = await f.post('result', { ...identity, result }); assert.equal(first.status, 200);
@@ -135,7 +135,7 @@ test('a null phone result is rejected without consuming the claimed request', as
   const invalid = await f.post('result', { ...identity, result: null });
   const afterInvalid = { queue: f.queue.status(), native: { ...f.seen }, settled };
   const result = { status: 'succeeded', effect: 'opened_ui', evidence: 'opened_ui',
-    dispatched: true, code: 'ok', message: 'System interface opened.' };
+    dispatched: true, code: 'ok', message: '已打开系统界面。' };
   const valid = await f.post('result', { ...identity, result });
   assert.equal(valid.status, 200); assert.deepEqual(await pending.result, result);
   t.diagnostic(JSON.stringify({ invalid: { status: invalid.status, body: JSON.parse(invalid.text) },

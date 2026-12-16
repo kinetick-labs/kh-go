@@ -1,5 +1,5 @@
 // Actual bridge registration and served-page scripts, with modeled Cordis and
-// WebServer lifetimes. Node VM realms are not a WebView or a running KH Go Host.
+// WebServer lifetimes. Node VM realms are not a WebView or a running DSH Host.
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import vm from 'node:vm';

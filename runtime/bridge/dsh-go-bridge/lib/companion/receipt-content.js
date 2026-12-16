@@ -32,16 +32,16 @@ export function receiptTextLines(bytes) {
 
 function calendarDate(value) {
   const found = /^(\d{4})[-/]([0-9]{1,2})[-/]([0-9]{1,2})$/u.exec(value) ??
-    /^(\d{4})year([0-9]{1,2})month([0-9]{1,2})day$/u.exec(value);
+    /^(\d{4})年([0-9]{1,2})月([0-9]{1,2})日$/u.exec(value);
   if (!found) return null;
   const [, y, m, d] = found.map(Number), leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
   const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   if (y < 1 || m < 1 || m > 12 || d < 1 || d > days[m - 1]) return null;
   return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
-const currency = new Map([['CNY', 'CNY'], ['RMB', 'CNY'], ['CNY', 'CNY'], ['USD', 'USD'], ['USD', 'USD'],
-  ['EUR', 'EUR'], ['EUR', 'EUR'], ['GBP', 'GBP'], ['GBP', 'GBP'], ['JPY', 'JPY'], ['JPY', 'JPY'],
-  ['HKD', 'HKD'], ['HKD', 'HKD'], ['SGD', 'SGD'], ['Singapore dollar', 'SGD']]);
+const currency = new Map([['CNY', 'CNY'], ['RMB', 'CNY'], ['人民币', 'CNY'], ['USD', 'USD'], ['美元', 'USD'],
+  ['EUR', 'EUR'], ['欧元', 'EUR'], ['GBP', 'GBP'], ['英镑', 'GBP'], ['JPY', 'JPY'], ['日元', 'JPY'],
+  ['HKD', 'HKD'], ['港币', 'HKD'], ['SGD', 'SGD'], ['新加坡元', 'SGD']]);
 const currencyNames = [...currency.keys()].join('|');
 const amountPattern = new RegExp(`^(?:(${currencyNames})\\s*([0-9]{1,12}(?:\\.[0-9]{1,2})?)|([0-9]{1,12}(?:\\.[0-9]{1,2})?)\\s*(${currencyNames}))$`, 'iu');
 function money(value) {

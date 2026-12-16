@@ -51,25 +51,25 @@ function fixture(hooks = {}) {
   return {run,calls,payloads,get guards(){return guards;}};
 }
 test('451 date-only opens one all-day calendar date without an extra end day',async()=>{
- const f=fixture();const r=await f.run('intent',{kind:'calendar',title:'All-day event',begin:'2026-10-24',location:'Real location',description:'Real note'});
+ const f=fixture();const r=await f.run('intent',{kind:'calendar',title:'全天事项',begin:'2026-10-24',location:'真实地点',description:'真实备注'});
  assert.equal(r.effect,'opened_ui');assert.equal(r.evidence,'opened_ui');assert.equal(r.dispatched,true);
  assert.deepEqual(f.calls,['guard','calendar']);assert.equal(f.guards,1);
  const e=f.payloads[0];assert.equal(e.isAllDay,true);assert.equal(e.startTime,new Date(2026,9,24).getTime());
  assert.equal(e.endTime,new Date(2026,9,25).getTime()-1);assert.equal(Object.hasOwn(e,'timeZone'),false);
- assert.equal(e.title,'All-day event');assert.equal(e.description,'Real note');assert.deepEqual(e.location,{location:'Real location'});
+ assert.equal(e.title,'全天事项');assert.equal(e.description,'真实备注');assert.deepEqual(e.location,{location:'真实地点'});
 });
 test('451 explicit exclusive midnight end covers only preceding dates across month and year',async()=>{
  for(const [begin,end,y,m,d] of [['2026-10-30','2026-11-02',2026,10,2],['2026-12-31','2027-01-02',2027,0,2],['2028-02-28','2028-03-01',2028,2,1]]){
-  const f=fixture();const r=await f.run('intent',{kind:'calendar',title:'Overnight',begin,end});assert.equal(r.effect,'opened_ui');
+  const f=fixture();const r=await f.run('intent',{kind:'calendar',title:'跨天',begin,end});assert.equal(r.effect,'opened_ui');
   assert.equal(f.payloads[0].endTime,new Date(y,m,d).getTime()-1);assert.equal(f.payloads[0].isAllDay,true);
  }
 });
 test('451 explicit all_day false retains date-only midnight plus one timed hour',async()=>{
- const f=fixture();await f.run('intent',{kind:'calendar',title:'Scheduled',begin:'2026-10-24',all_day:false});
+ const f=fixture();await f.run('intent',{kind:'calendar',title:'定时',begin:'2026-10-24',all_day:false});
  assert.equal(f.payloads[0].isAllDay,false);assert.equal(f.payloads[0].startTime,new Date(2026,9,24).getTime());assert.equal(f.payloads[0].endTime-f.payloads[0].startTime,3600000);
 });
 test('451 explicit offset is interpreted as an instant then phone-local calendar date',async()=>{
- const f=fixture();const r=await f.run('intent',{kind:'calendar',title:'Time zone',begin:'2026-10-24T23:30:00-05:00',end:'2026-10-26T00:00:00+08:00',all_day:true});
+ const f=fixture();const r=await f.run('intent',{kind:'calendar',title:'时区',begin:'2026-10-24T23:30:00-05:00',end:'2026-10-26T00:00:00+08:00',all_day:true});
  assert.equal(r.effect,'opened_ui');const local=new Date(Date.parse('2026-10-24T23:30:00-05:00'));local.setHours(0,0,0,0);
  assert.equal(f.payloads[0].startTime,local.getTime());assert.equal(f.payloads[0].endTime,Date.parse('2026-10-26T00:00:00+08:00')-1);
 });
@@ -93,5 +93,5 @@ test('451 all-day cancellation and SDK failure retain the existing effect eviden
  const x=fixture({effect:()=>{throw new Error('SDK details');}});const r=await x.run('intent',{kind:'calendar',title:'x',begin:'2026-10-24'});assert.equal(r.status,'unknown');assert.equal(r.dispatched,true);assert(!r.message.includes('SDK details'));
 });
 test('451 all-day request still honors the immediate native permit',async()=>{
- const f=fixture({guard:E=>{throw new E('cancelled','Cancel');}});const r=await f.run('intent',{kind:'calendar',title:'x',begin:'2026-10-24'});assert.equal(r.status,'cancelled');assert.equal(r.dispatched,false);assert.equal(f.guards,1);assert.deepEqual(f.calls,['guard']);
+ const f=fixture({guard:E=>{throw new E('cancelled','取消');}});const r=await f.run('intent',{kind:'calendar',title:'x',begin:'2026-10-24'});assert.equal(r.status,'cancelled');assert.equal(r.dispatched,false);assert.equal(f.guards,1);assert.deepEqual(f.calls,['guard']);
 });

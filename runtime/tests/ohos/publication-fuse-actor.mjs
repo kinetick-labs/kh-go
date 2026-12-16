@@ -1,5 +1,5 @@
-// Runs as the final --import before the *real locked* KH Go bin. It intentionally
-// exits before the KH Go CLI main: this is provider/preload integration, not an
+// Runs as the final --import before the *real locked* DSH bin. It intentionally
+// exits before the DSH CLI main: this is provider/preload integration, not an
 // authenticated complete-App round.
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs/promises';
@@ -74,7 +74,7 @@ try {
       const { LocalAttachmentStore } = await load('dsh-attachment-local');
       await ctx.plugin(LocalAttachmentStore, { dshHome: config.data });
       const expected = await fs.readFile(config.source);
-      const ref = await ctx.attachments.saveFile({ data: expected, name: 'Circuit breaker restart.txt' });
+      const ref = await ctx.attachments.saveFile({ data: expected, name: '熔断重启.txt' });
       const chunks = []; for await (const chunk of ctx.attachments.readFileStream(ref)) chunks.push(chunk);
       const actual = Buffer.concat(chunks); assert.deepEqual(actual, expected);
       send({ type: 'public-consumer', operation: config.operation, ref, path: ctx.attachments.fileHostPath(ref),

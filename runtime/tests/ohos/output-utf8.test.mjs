@@ -18,7 +18,7 @@ const { OutputCollector } = await import(pathToFileURL(modulePath).href);
 const make = () => new OutputCollector(4096, 'stdout');
 const hex = text => Buffer.from(text, 'utf8').toString('hex');
 
-test('"A complete three-byte character across reads has no replacement character; nextOffset stops before the incomplete bytes"', () => {
+test('跨读取的完整三字节字符没有替换字符，nextOffset停在未完整字节之前', () => {
   const reader = make();
   reader.push(Buffer.from([0xe4, 0xb8]));
   const first = reader.readFrom(0);
@@ -32,7 +32,7 @@ test('"A complete three-byte character across reads has no replacement character
   assert.equal(reader.snapshot().bytes.toString('hex'), 'e4b8ad');
 });
 
-test('"Two readers independently read at all internal split points of 2/3/4-byte characters; complete prefixes still return immediately"', () => {
+test('两个读者在2/3/4字节字符的所有内部切点独立读取，完整前缀仍立即返回', () => {
   for (const character of ['¢', '中', '🙂']) {
     const bytes = Buffer.from(character);
     for (let cut = 1; cut < bytes.length; cut++) {
@@ -54,7 +54,7 @@ test('"Two readers independently read at all internal split points of 2/3/4-byte
   }
 });
 
-test('"Feeding valid UTF-8 boundary characters byte by byte; the concatenated result equals one-shot decoding with no capacity loss"', () => {
+test('逐字节输入合法UTF8边界字符，拼接结果等于一次性解码且没有容量损失', () => {
   const expected = 'A\u007f\u0080\u07ff\u0800\ud7ff\ue000\uffff\u{10000}\u{10ffff}中🙂Z';
   const bytes = Buffer.from(expected);
   const reader = make();
@@ -75,7 +75,7 @@ test('"Feeding valid UTF-8 boundary characters byte by byte; the concatenated re
   assert.equal(reader.readFrom(0).text, expected);
 });
 
-test('"Invalid UTF-8 mixed with valid incomplete prefixes; all two-segment split points preserve the original Buffer replacement result"', () => {
+test('非法UTF8与合法未完整前缀混合，所有二段切点保持原Buffer替换结果', () => {
   for (const inputHex of [
     '80', 'c0af', 'c1bf', 'f5808080', 'e08080', 'eda080', 'f0808080', 'f4908080',
     'e28241', 'c2c2a2', 'e480e4b8ad', '41f09f99825ae4b8', 'f09f41e4b8ad',
@@ -97,7 +97,7 @@ test('"Invalid UTF-8 mixed with valid incomplete prefixes; all two-segment split
   }
 });
 
-test('"A tail that can no longer form valid UTF-8 returns immediately; no cursor is retained for invalid bytes"', () => {
+test('已不可能构成合法UTF8的尾部立即返回，不为非法字节保留游标', () => {
   for (const inputHex of ['80', 'c0', 'c1', 'f5', 'e080', 'eda0', 'f080', 'f490']) {
     const bytes = Buffer.from(inputHex, 'hex'), reader = make();
     reader.push(bytes);
@@ -105,7 +105,7 @@ test('"A tail that can no longer form valid UTF-8 returns immediately; no cursor
   }
 });
 
-test('"Seal without spill also delivers the true final fragment; repeated seal and continued reads do not duplicate text"', () => {
+test('无spill的seal也交付真实终态残片；重复seal和续读不重复文本', () => {
   for (const inputHex of ['c2', 'e4', 'e4b8', 'f0', 'f09f', 'f09f99']) {
     const bytes = Buffer.from(inputHex, 'hex'), reader = make();
     reader.push(bytes);
@@ -121,7 +121,7 @@ test('"Seal without spill also delivers the true final fragment; repeated seal a
   }
 });
 
-test('"finalize remains the terminal barrier; complete strings and true fragments keep the original final output"', () => {
+test('finalize仍是终态屏障，完整字符串和真实残片保持原最终输出', () => {
   for (const inputHex of ['e4b8ad', '41e4b8', '', 'ff']) {
     const bytes = Buffer.from(inputHex, 'hex'), reader = make();
     reader.push(bytes);
@@ -133,7 +133,7 @@ test('"finalize remains the terminal barrier; complete strings and true fragment
   }
 });
 
-test('"ASCII tail window and arbitrary byte offset semantics are unchanged; the two readers do not consume from each other"', () => {
+test('ASCII尾窗与任意字节offset语义不变，两个读者不互相消费', () => {
   const reader = new OutputCollector(8, 'stdout');
   reader.push(Buffer.from('0123456789ABCDEFGHIJ'));
   const first = { text: 'CDEFGHIJ', nextOffset: 20, lossy: true };
@@ -144,7 +144,7 @@ test('"ASCII tail window and arbitrary byte offset semantics are unchanged; the 
   assert.deepEqual(reader.readFrom(20), { text: '', nextOffset: 20, lossy: false });
 });
 
-test('"Insufficient capacity causing the UTF-8 header to be clipped is still explicitly lossy and does not fake complete characters"', () => {
+test('容量不足导致UTF8头部被裁剪仍明确lossy，不伪造完整字符', () => {
   const reader = new OutputCollector(2, 'stdout');
   reader.push(Buffer.from([0xe4, 0xb8]));
   const first = reader.readFrom(0);
@@ -157,7 +157,7 @@ test('"Insufficient capacity causing the UTF-8 header to be clipped is still exp
   assert.deepEqual(reader.snapshot(), { bytes: Buffer.from([0xb8, 0xad]), totalBytes: 3 });
 });
 
-test('"Real spill preserves complete original bytes and paths; lossy tail windows still use the original clipping semantics"', async t => {
+test('真实spill保持完整原字节及路径，lossy尾窗仍用原裁剪语义', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'output-utf8-spill-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const failures = [];

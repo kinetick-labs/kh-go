@@ -21,8 +21,8 @@ for (const stale of ['old revision', 'unscoped line', 'other archive']) {
   test('a cleared companion line stays cleared after another engine sends ' + stale, async t => {
     const f = await widgetFixture(t, { now: noon });
     const binding = { memoryArchiveId: 'phone', memoryControlRevision: 4 };
-    const line = { line: 'The original sentence', saidAt: noon };
-    await f.call(fields({ name: 'Whale girl', ...line })).done;
+    const line = { line: '原来那句话', saidAt: noon };
+    await f.call(fields({ name: '鲸鱼娘', ...line })).done;
     const cleared = await f.call(fields({ ...binding, line: null, saidAt: null })).done;
     assert.equal((await f.snapshot()).line, undefined);
     f.detach();
@@ -32,29 +32,29 @@ for (const stale of ['old revision', 'unscoped line', 'other archive']) {
     const staleReply = await f.call(fields({ ...prior, ...line }), 'update', reopened).done;
     const kept = await f.snapshot();
     assert.deepEqual([kept.line, kept.saidAt, kept.name, cleared.value, staleReply.value],
-      [undefined, undefined, 'Whale girl', true, false]);
+      [undefined, undefined, '鲸鱼娘', true, false]);
     assert.equal(f.updates.at(-1).data.line, '');
-    const current = await f.call(fields({ ...binding, line: 'Another new thing', saidAt: noon + 1 }), 'update', reopened).done;
+    const current = await f.call(fields({ ...binding, line: '另一件新事', saidAt: noon + 1 }), 'update', reopened).done;
     assert.deepEqual(current, { value: true });
-    assert.equal((await f.snapshot()).line, 'Another new thing');
+    assert.equal((await f.snapshot()).line, '另一件新事');
     // A newer control revision also clears an old line when it only changes status.
-    await f.call(fields({ ...binding, memoryControlRevision: 5, statusWaiting: 'See you later' }), 'update', reopened).done;
+    await f.call(fields({ ...binding, memoryControlRevision: 5, statusWaiting: '稍后见' }), 'update', reopened).done;
     const refreshed = await f.snapshot();
-    assert.deepEqual([refreshed.line, refreshed.saidAt, refreshed.statusWaiting], [undefined, undefined, 'See you later']);
+    assert.deepEqual([refreshed.line, refreshed.saidAt, refreshed.statusWaiting], [undefined, undefined, '稍后见']);
   });
 }
 
 test('all nine Android fields persist in application scope, null deletes and absent survives', async t => {
   const f = await widgetFixture(t, { now: noon });
-  const values = { name: 'Whale girl', status: 'Have a snack', activity: 'snack', untilMs: noon + 1,
-    statusAsleep: 'Asleep', statusWaiting: 'Waiting for you in the cabin', bond: 2.9, line: 'Hello', saidAt: noon };
+  const values = { name: '鲸鱼娘', status: '吃点心', activity: 'snack', untilMs: noon + 1,
+    statusAsleep: '睡着了', statusWaiting: '在小屋里等你', bond: 2.9, line: '你好', saidAt: noon };
   assert.deepEqual(await f.call(fields(values)).done, { value: null });
   assert.deepEqual(await f.snapshot(), { ...values, bond: 2 });
   assert.equal(fs.existsSync(f.context.filesDir), false, 'must use application, not module-level filesDir');
-  assert.equal(f.updates[0].data.status, 'Have a snack'); assert.equal(f.updates[0].data.pearls, '●●●○');
+  assert.equal(f.updates[0].data.status, '吃点心'); assert.equal(f.updates[0].data.pearls, '●●●○');
   assert.deepEqual(await f.call(fields({ name: '', line: null, untilMs: null })).done, { value: null });
   const after = await f.snapshot(); assert.equal(after.name, ''); assert(!Object.hasOwn(after, 'line'));
-  assert(!Object.hasOwn(after, 'untilMs')); assert.equal(after.saidAt, noon); assert.equal(after.status, 'Have a snack');
+  assert(!Object.hasOwn(after, 'untilMs')); assert.equal(after.saidAt, noon); assert.equal(after.status, '吃点心');
   assert.equal(f.updates.at(-1).data.nameDefault, false);
 });
 
@@ -78,7 +78,7 @@ test('wrong known types, nonfinite numbers and oversized text are honest native 
 test('no installed own form persists without claiming a displayed card', async t => {
   const f = await widgetFixture(t, { forms: [] });
   assert.deepEqual(await f.call().done, { value: null });
-  assert.equal((await f.snapshot()).name, 'Whale girl'); assert.equal(f.updates.length, 0);
+  assert.equal((await f.snapshot()).name, '鲸鱼娘'); assert.equal(f.updates.length, 0);
 });
 
 test('only own bundle/module/ability/form updates, one failure does not skip another instance', async t => {
@@ -88,7 +88,7 @@ test('only own bundle/module/ability/form updates, one failure does not skip ano
     update: async update => { if (update.id === 'one') throw Error('removed'); } });
   assert.equal((await f.call().done).error, 'ohos_widget_update');
   assert.deepEqual(f.updates.map(u => u.id), ['one', 'two']); assert.equal(f.updates[1].completed, true);
-  assert.equal((await f.snapshot()).name, 'Whale girl'); assert.equal(f.fds.size, 0);
+  assert.equal((await f.snapshot()).name, '鲸鱼娘'); assert.equal(f.fds.size, 0);
 });
 
 test('system list failure is not a false successful display and the next update retries', async t => {

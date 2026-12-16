@@ -150,8 +150,8 @@ test('dispose clears unused tickets and abort listeners and rejects new work', a
   assert.equal(getEventListeners(controller.signal, 'abort').length, 1);
   await f.runtime.dispose();
   assert.equal(getEventListeners(controller.signal, 'abort').length, 0);
-  assert.throws(() => f.runtime.prepare(['bash', '-c', 'true'], { mode: 'read-only', workspaceRoot: f.a }), /service is closed/);
-  assert.throws(() => f.spawn(argv), /service is closed/);
+  assert.throws(() => f.runtime.prepare(['bash', '-c', 'true'], { mode: 'read-only', workspaceRoot: f.a }), /服务已关闭/);
+  assert.throws(() => f.spawn(argv), /服务已关闭/);
 });
 
 test('dispose waits for both real I/O gates, cancels both queues, then removes owned temp', { timeout: 20000 }, async t => {

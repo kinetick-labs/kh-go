@@ -1,4 +1,4 @@
-// Calls the installed KH Go methods. A context tripwire proves refusal precedes
+// Calls the installed DSH methods. A context tripwire proves refusal precedes
 // profile access/control allocation, without replacing any global builtins.
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -15,7 +15,7 @@ const { TYPERT } = await load('@deepseek-ai/dsh-plugin-manager/typert');
 const rows = [];
 const accessed = new Error('context was touched before refusal');
 const blockedContext = new Proxy({}, { get() { throw accessed; }, set() { throw accessed; } });
-const matches = message => /\[OHOS_PLUGIN_INSTALL_UNAVAILABLE\].*bundled plugin.*connect to a computer/.test(message);
+const matches = message => /\[OHOS_PLUGIN_INSTALL_UNAVAILABLE\].*随包插件.*连接电脑/.test(message);
 function checkWireSchema(method, result) {
   const descriptor = TYPERT.invocations.find(item => item.method === method);
   assert.deepEqual(descriptor.result.create().parse(JSON.parse(JSON.stringify(result))), result);
@@ -90,6 +90,6 @@ if (mode === 'ohos') {
     });
   }
 }
-await writeFile(process.argv[3], JSON.stringify({ scope: 'actual fixed KH Go exported methods, no global mocks; Linux, not Ark/device', mode, rows }, null, 2) + '\n');
+await writeFile(process.argv[3], JSON.stringify({ scope: 'actual fixed DSH exported methods, no global mocks; Linux, not Ark/device', mode, rows }, null, 2) + '\n');
 console.log(JSON.stringify({ mode, passed: rows.filter(row => row.passed).length, total: rows.length }));
 if (rows.some(row => !row.passed)) process.exitCode = 1;

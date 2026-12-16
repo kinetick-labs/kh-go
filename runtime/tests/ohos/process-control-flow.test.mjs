@@ -25,7 +25,7 @@ const raw = (result, stream) => Buffer.from(result[stream], result[stream + 'Kin
   || stream === 'stdout' && result.stdoutEncoding === 'binary' ? 'latin1' : 'utf8');
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), 'ohos-control-flow-'));
-  const cwd = join(root, 'Chinese workspace'), temporaryRoot = join(root, 'temporary');
+  const cwd = join(root, '中文 工作区'), temporaryRoot = join(root, 'temporary');
   await mkdir(cwd); await mkdir(temporaryRoot);
   for (const [name, bytes] of Object.entries(controlFlowFiles)) await writeFile(join(cwd, name), bytes);
   t.after(() => rm(root, { recursive: true, force: true }));

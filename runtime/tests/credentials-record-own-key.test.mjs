@@ -7,7 +7,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-const options = { skip: !prefix && 'prepared KH Go prefix required' };
+const options = { skip: !prefix && 'prepared DSH prefix required' };
 let modules;
 function api() {
   return modules ??= (async () => {

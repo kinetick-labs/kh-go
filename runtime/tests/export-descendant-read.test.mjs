@@ -17,7 +17,7 @@ function fixture(children, n, { failure, real } = {}) {
     attachmentId: 'own-image', mediaType: 'image/png', bytes: 4, width: 1, height: 1,
   };
   const file = {
-    attachmentId: 'sha256:abcdef', name: 'Chinese🙂.txt', mediaType: 'text/plain', bytes: 4,
+    attachmentId: 'sha256:abcdef', name: '中文🙂.txt', mediaType: 'text/plain', bytes: 4,
   };
   const logs = new Map(ids.map(id => [id, {
     header: { id, version: 4, createdAt: 1, isSeeded: false },
@@ -25,7 +25,7 @@ function fixture(children, n, { failure, real } = {}) {
       type: 'user/message', seq: i, time: 1,
       data: {
         content: [
-          { type: 'text', text: `Chinese🙂 ${i}` },
+          { type: 'text', text: `中文🙂 ${i}` },
           { type: 'image', attachment: image },
           { type: 'file', attachment: file },
         ],
@@ -191,7 +191,7 @@ test('real JSONL persistence and Session events export root and child through re
     try {
       const s = Session.fromData(data, { mode: 'create' });
       s.append('user/message', createUserMessage({
-        content: [{ type: 'text', text: 'real Chinese🙂' }],
+        content: [{ type: 'text', text: 'real 中文🙂' }],
         source: { kind: 'user', rpcId: `own-${id}` },
       }), { surfaceOp: 'append' });
       await data.flush();
@@ -205,7 +205,7 @@ test('real JSONL persistence and Session events export root and child through re
   assert.equal(f.counts.opens, 2);
   assert.equal(f.counts.closes, 2);
   for (const data of Object.values(entries))
-    assert.match(strFromU8(data), /real Chinese🙂/);
+    assert.match(strFromU8(data), /real 中文🙂/);
 });
 
 test('export keeps the current subagent-only lineage filter', async () => {
@@ -229,7 +229,7 @@ test('declared carriers retain JSON attachment names, last-ref wins and opaque p
     const f = fixture(1, 1);
     const old = f.logs.get('child-0').events[0].data.content;
     const blocks = [
-      { ...old[1], attachment: { ...old[1].attachment, name: 'last image Chinese🙂' } },
+      { ...old[1], attachment: { ...old[1].attachment, name: 'last image 中文🙂' } },
       old[2],
       { ...old[2], attachment: { ...old[2].attachment, name: 'second.txt' } },
     ];
@@ -253,12 +253,12 @@ test('declared carriers retain JSON attachment names, last-ref wins and opaque p
     return read(ref);
   };
   const bytes = await route(current, f);
-  assert.equal(imageRef.name, 'last image Chinese🙂');
+  assert.equal(imageRef.name, 'last image 中文🙂');
   assert.equal(f.counts.images, 1);
   assert.equal(f.counts.files, 2);
   const names = Object.keys(unzipSync(bytes));
   assert.ok(names.some(n => n.endsWith('/second.txt')));
-  assert.ok(names.some(n => n.endsWith('/Chinese🙂.txt')));
+  assert.ok(names.some(n => n.endsWith('/中文🙂.txt')));
   if (prior)
     assert.deepEqual(bytes, await route(prior, make()));
 });

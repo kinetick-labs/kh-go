@@ -37,10 +37,10 @@ test('schema rejects expanded bodies, untrusted counts, invalid enums and contra
 });
 
 test('IDs agree with the Dart boundary, UTF-8 lengths and whole-envelope byte budget', () => {
-  for (const id of ['', 'a'.repeat(257), 'world'.repeat(86), '\n', '\u0000', '\u007f', '\u0085', '\ud800', '\udfff']) {
+  for (const id of ['', 'a'.repeat(257), '界'.repeat(86), '\n', '\u0000', '\u007f', '\u0085', '\ud800', '\udfff']) {
     const value = record(); value.source.sessionId = id; assert.equal(projectRunResult(value, generation), null);
   }
-  const unicode = record(); unicode.source.sessionId = '😀Valid'; assert(projectRunResult(unicode, generation));
+  const unicode = record(); unicode.source.sessionId = '😀合法'; assert(projectRunResult(unicode, generation));
   const excessive = record(); excessive.source.sessionId = 's'.repeat(256);
   excessive.source.callId = excessive.metadata.runId = 'c'.repeat(256);
   assert.equal(projectRunResult(excessive, generation), null, 'Individually bounded IDs may still exceed the whole envelope');

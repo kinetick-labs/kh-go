@@ -946,10 +946,10 @@ test('first native outage shadows actual filesystem definitions and hot-mounted 
 
 test('Chinese task words select a relevant older procedure beyond the first forty', () => {
   const skills = Array.from({ length: 40 }, (_, index) => ({ ...item('phone-recent-' + index),
-    display: 'Open settings', description: 'Adjust brightness', whenToUse: 'Screen', updatedAt: 100 + index }));
-  skills.push({ ...item('phone-voice'), display: 'WeChat voice message', description: 'Send a voice message to a contact',
-    whenToUse: 'WeChat chat', apps: ['com.tencent.mm'], updatedAt: 1 });
-  assert(selectSkills(skills, 'Please send a voice message to a colleague on WeChat').some(skill => skill.name === 'phone-voice'));
+    display: '打开设置', description: '调节亮度', whenToUse: '屏幕', updatedAt: 100 + index }));
+  skills.push({ ...item('phone-voice'), display: '微信发语音', description: '给联系人发送语音消息',
+    whenToUse: '微信聊天', apps: ['com.tencent.mm'], updatedAt: 1 });
+  assert(selectSkills(skills, '请在微信给同事发语音').some(skill => skill.name === 'phone-voice'));
 });
 
 test('auxiliary complete text blocks are accepted once and tool blocks are rejected', async t => {

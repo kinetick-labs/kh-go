@@ -40,10 +40,10 @@ export async function runInstalledTool(dir, expectedVersion) {
     const entry = selectedEntry(dir);
     await ctx.plugin(await import(pathToFileURL(entry)));
     const batch = await ctx.tools.execute({ calls: [{ id: 'installed-echo', name: 'ohos_installed_echo',
-      arguments: JSON.stringify({ text: 'Installed pure JS tool' }) }], signal: new AbortController().signal });
+      arguments: JSON.stringify({ text: '已安装纯JS工具' }) }], signal: new AbortController().signal });
     const result = batch.results[0].result;
     assert.notEqual(result.isError, true, JSON.stringify(result));
-    assert.deepEqual(JSON.parse(result.content[0].text), { text: 'Installed pure JS tool', version: expectedVersion });
+    assert.deepEqual(JSON.parse(result.content[0].text), { text: '已安装纯JS工具', version: expectedVersion });
     return { entry, result };
   } finally { await ctx.fiber.dispose(); }
 }
@@ -190,8 +190,8 @@ export async function fixture(t, definitions = {}, { profileName = 'web', requir
 
 
 export async function executeTool(ctx, version) {
-  const batch = await ctx.tools.execute({ calls: [{ id: 'hmr-echo', name: 'ohos_installed_echo', arguments: JSON.stringify({ text: 'HMR real tool' }) }], signal: new AbortController().signal });
+  const batch = await ctx.tools.execute({ calls: [{ id: 'hmr-echo', name: 'ohos_installed_echo', arguments: JSON.stringify({ text: 'HMR真实工具' }) }], signal: new AbortController().signal });
   const result = batch.results[0].result;
   assert.notEqual(result.isError, true, JSON.stringify(result));
-  assert.deepEqual(JSON.parse(result.content[0].text), { text: 'HMR real tool', version });
+  assert.deepEqual(JSON.parse(result.content[0].text), { text: 'HMR真实工具', version });
 }

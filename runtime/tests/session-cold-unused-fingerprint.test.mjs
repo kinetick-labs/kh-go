@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-test('Cold sessions only update the index by revision and no longer encode unused full event fingerprints', {
+test('冷会话只按 revision 更新索引，不再编码未使用的完整事件指纹', {
   skip: !process.env.DSH_PREFIX && 'requires a prepared DSH_PREFIX',
 }, async t => {
   const packages = join(resolve(process.env.DSH_PREFIX), 'node_modules/@deepseek-ai');
@@ -43,9 +43,9 @@ test('Cold sessions only update the index by revision and no longer encode unuse
   try {
     const cold = await query.searchSessions({ query: 'needle' });
     assert.deepEqual(cold.items.map(item => [item.header.id, item.persisted, item.live]), [[header.id, true, false]]);
-    assert.equal(eventClones, 2, 'The two user/message entries are still cloned once each');
+    assert.equal(eventClones, 2, '两条 user/message 仍各自克隆一次');
     assert.deepEqual(await query.searchSessions({ query: 'needle' }), cold);
-    assert.equal(eventClones, 2, 'Same revision does not re-read events');
+    assert.equal(eventClones, 2, '相同 revision 不重新读取事件');
     assert.equal(fingerprints, 0);
   } finally {
     encodingProbe.mock.restore();

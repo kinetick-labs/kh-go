@@ -22,9 +22,9 @@ test('filesystem retains the same path helper functions used by the backend', as
   const filesystem = await import('../../ohos/process/filesystem.mjs');
   assert.equal(filesystem.isInside, helpers.isInside);
   assert.equal(filesystem.distinctRoots, helpers.distinctRoots);
-  assert.equal(helpers.isInside('/workspace', '/workspace/Chinese.txt'), true);
-  assert.equal(helpers.isInside('/workspace', '/OutsideWorkspace/Chinese.txt'), false);
-  assert.deepEqual(helpers.distinctRoots(['/workspace', '/workspace/subdirectory', '/temp', '/workspace']), ['/workspace', '/temp']);
+  assert.equal(helpers.isInside('/工作区', '/工作区/中文.txt'), true);
+  assert.equal(helpers.isInside('/工作区', '/工作区外/中文.txt'), false);
+  assert.deepEqual(helpers.distinctRoots(['/工作区', '/工作区/子目录', '/临时', '/工作区']), ['/工作区', '/临时']);
   assert(loaded.length > 0, 'the filesystem consumer must still load its real Bash implementation');
   hook.deregister();
 });

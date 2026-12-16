@@ -15,7 +15,7 @@ if (isMainThread) {
   const names = ['physical-default-whole', 'selected-logical-default-whole', 'selected-logical-small-stream'];
   const report = {
     schema: 1,
-    scope: 'Actual KH Go bin and sole product preload; actual default read, ToolRuntime, NativeToolRegistry, SandboxedFileSystem, read-only policy, Session and WorkingDirectory. Explicit SDK chooser/Preferences doubles and in-memory Agent carrier. Not a full Web Host, chat, persistent Session, SDK or device test.',
+    scope: 'Actual DSH bin and sole product preload; actual default read, ToolRuntime, NativeToolRegistry, SandboxedFileSystem, read-only policy, Session and WorkingDirectory. Explicit SDK chooser/Preferences doubles and in-memory Agent carrier. Not a full Web Host, chat, persistent Session, SDK or device test.',
     started: new Date().toISOString(),
     cases: names.map(name => ({ name, status: 'BLOCKED', pass: false, batchReturned: false })),
     observations: [], modules: [], cleanupErrors: [],

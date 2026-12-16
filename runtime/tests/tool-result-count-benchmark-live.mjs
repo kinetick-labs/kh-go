@@ -15,8 +15,8 @@ const { ToolResultPruner } = await load('dsh-compaction-tool-result-pruner');
 const { createToolResultMessage } = await load('dsh-llm');
 
 const cases = [
-  { label: '1MiB', budget: 1024 * 1024, unit: 'ordinary Chinese🙂 text\n' },
-  { label: '8MiB', budget: 8 * 1024 * 1024, unit: 'ordinary Chinese🙂 text\n' },
+  { label: '1MiB', budget: 1024 * 1024, unit: 'ordinary 中文🙂 text\n' },
+  { label: '8MiB', budget: 8 * 1024 * 1024, unit: 'ordinary 中文🙂 text\n' },
   { label: 'ASCII64KiB', budget: 64 * 1024, unit: 'ordinary text ' },
   { label: 'emoji64KiB', budget: 64 * 1024, unit: '🙂' },
 ];

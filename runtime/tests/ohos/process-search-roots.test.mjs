@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import OhSubprocessRuntime from '../../ohos/process/index.mjs';
 import { createSession, installMemorySessions } from './session-fixture.mjs';
 
-assert.ok(process.env.OHOS_TEST_PROCESS_PREFIX, 'Use an exact pinned KH Go prefix');
+assert.ok(process.env.OHOS_TEST_PROCESS_PREFIX, 'Use an exact pinned DSH prefix');
 const require = createRequire(join(resolve(process.env.OHOS_TEST_PROCESS_PREFIX), 'package.json'));
 const load = name => import(pathToFileURL(require.resolve('@deepseek-ai/' + name)));
 const [{ Context }, { SystemPrompt }, { SessionProjectionRegistry }, { LocalFileSystem }, { WorkingDirectoryService }, search] = await Promise.all([

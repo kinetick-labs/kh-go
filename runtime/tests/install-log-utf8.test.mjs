@@ -16,7 +16,7 @@ for (const stream of ['stdout', 'stderr']) for (const cut of [1, 2, 4, 5, 6]) te
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   try {
     await writeFile(join(dir, 'package.json'), JSON.stringify({ name: 'test-profile', version: '1.0.0', dependencies: {}, dsh: { profile: { bundles: [] } } }));
-    const text = 'Chinese😀 complete\n';
+    const text = '汉😀 complete\n';
     const script = join(dir, 'process.mjs');
     await writeFile(script, `import {writeSync} from 'node:fs';import {get} from 'node:http';
       const bytes=Buffer.from(${JSON.stringify(text)});writeSync(${stream === 'stdout' ? 1 : 2},bytes.subarray(0,${cut}));

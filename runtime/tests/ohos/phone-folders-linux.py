@@ -53,6 +53,6 @@ save('wire.json',report.get('wire',[]))
 result={'status':'PASS_SCOPED'if code==0 and report.get('pass')and before==after else'FAIL',
  'exitCode':code,'seconds':time.monotonic()-start,'inputsUnchanged':before==after,'cases':len(report.get('cases',[])),
  'passedCases':sum(row.get('pass')is True for row in report.get('cases',[])),
- 'scope':'Actual composed KH Go preload and public Node read/write over real FD leases; explicit OS grant/picker boundaries; no SDK/HAP/device claim',
+ 'scope':'Actual composed DSH preload and public Node read/write over real FD leases; explicit OS grant/picker boundaries; no SDK/HAP/device claim',
  'typescriptVersion':version,'stdoutSha256':sha(out/'stdout'),'stderrSha256':sha(out/'stderr')}
 save('RESULT.json',result);print(json.dumps(result,ensure_ascii=False));raise SystemExit(0 if result['status']=='PASS_SCOPED'else 1)

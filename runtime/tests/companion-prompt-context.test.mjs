@@ -5,10 +5,10 @@ import { renderCompanionProfile, companionFullRules } from '../bridge/dsh-go-bri
 import { apply as applyFullContext } from '../bridge/dsh-go-bridge/lib/companion/full-context.js';
 
 const START = Date.UTC(2026, 10, 8, 5, 20);
-const profile = { persona: 'Literal {{unknown}}', name: '"Little Whale"', callMe: '"Aming"', moves: '' };
-const event = (id = 'pet1', at = START) => ({ id, kind: 'pet', at, detail: '"patted head"' });
+const profile = { persona: 'Literal {{unknown}}', name: '小鲸', callMe: '阿明', moves: '' };
+const event = (id = 'pet1', at = START) => ({ id, kind: 'pet', at, detail: '摸了摸头' });
 const input = (sessionId = 's', requestId = 'r', extra = {}) => ({ v: 1, sessionId, requestId, instanceId: 'boot', events: [], ...extra });
-const message = (rpcId = 'r', extra = {}) => ({ content: [{ type: 'text', text: '"user’s exact words"' }], source: { kind: 'user', rpcId, ...extra } });
+const message = (rpcId = 'r', extra = {}) => ({ content: [{ type: 'text', text: '用户原话' }], source: { kind: 'user', rpcId, ...extra } });
 function fixture() {
   let now = START;
   const raw = createCompanionPromptContext({ instanceId: 'boot', now: () => now });
@@ -30,7 +30,7 @@ function fixture() {
 const fail = (fn, code) => assert.throws(fn, error => error.code === `companion/${code}`);
 
 test('memory guidance stays active with a custom full-mode persona', () => {
-  for (const current of [undefined, { persona: '"You are a catgirl."' }]) {
+  for (const current of [undefined, { persona: '你是一只猫娘。' }]) {
     const sections = new Map();
     applyFullContext({
       get: name => name === 'dshGoCompanionContext' ? { profile: () => current } : undefined,
@@ -41,17 +41,17 @@ test('memory guidance stays active with a custom full-mode persona', () => {
     });
     if (current) assert.equal(sections.get('deployment:persona-prefix').text({ agent: {} }), current.persona);
     const rules = sections.get('deployment:persona-suffix').text;
-    assert.match(rules, /主动用 companion_remember/);
-    assert.match(rules, /不用等对方说「记住」/);
-    assert.match(rules, /事实、喜好、计划、心情/);
-    assert.match(rules, /一起看屏/);
-    assert.match(rules, /不重复建卡/);
-    assert.match(rules, /真实点按/);
+    assert.match(rules, /proactively note it down with companion_remember/);
+    assert.match(rules, /no need to wait for them to say "remember this"/);
+    assert.match(rules, /facts about themselves, preferences, plans, moods/);
+    assert.match(rules, /watching the screen together/);
+    assert.match(rules, /instead of creating a duplicate card/);
+    assert.match(rules, /a real tap/);
   }
 });
 
 test('full-mode prompt preserves earlier screen remarks with either persona', () => {
-  for (const current of [undefined, { persona: '"You are a catgirl."' }]) {
+  for (const current of [undefined, { persona: '你是一只猫娘。' }]) {
     const sections = new Map();
     applyFullContext({
       get: name => name === 'dshGoCompanionContext' ? { profile: () => current } : undefined,
@@ -62,14 +62,14 @@ test('full-mode prompt preserves earlier screen remarks with either persona', ()
     });
     const rules = sections.get('deployment:persona-suffix').text;
     const surface = sections.get('app:web-surface').text;
-    assert.match(rules, /开着「陪你看屏幕」时/);
-    assert.match(rules, /会话里没有用户提问、单独出现的你的话.*当时看着屏幕说的/);
-    assert.match(rules, /可以接着聊，不要否认/);
-    assert.doesNotMatch(rules, /不假装已经看到屏幕/);
-    assert.match(surface, /除了你看屏时说过的话，界面没有隐式提供屏幕、DOM 或截图/);
-    assert.match(surface, /只有本轮工具实际返回的内容才是已观察到的结果/);
-    assert.match(rules, /执行操作后的状态要重新观察/);
-    assert.match(rules, /真实点按/);
+    assert.match(rules, /When "Watch the screen with you" is on/);
+    assert.match(rules, /any of your lines that appear in the conversation on their own, with no user question.*what you said while watching the screen at that time/);
+    assert.match(rules, /you can keep chatting from them, don't deny them/);
+    assert.doesNotMatch(rules, /pretend.*already saw the screen/i);
+    assert.match(surface, /Apart from what you said when viewing the screen, the interface does not implicitly provide the screen, DOM, or screenshots/);
+    assert.match(surface, /only content actually returned by tools in this turn counts as observed results/);
+    assert.match(rules, /state after performing operations must be observed again/);
+    assert.match(rules, /a real tap/);
   }
 });
 
@@ -79,13 +79,13 @@ test('profile revisions, retry bytes and session isolation', () => {
   assert.equal(service.prepare(initial).profileRevision, 1);
   assert.equal(service.prepare(initial).profileRevision, 1);
   assert.equal(service.profile('b'), undefined);
-  const renamed = { ...profile, name: '"Little Blue"' };
+  const renamed = { ...profile, name: '小蓝' };
   assert.equal(service.prepare(input('a', 'rename', { profile: renamed, expectedProfileRevision: 1 })).profileRevision, 2);
   assert.equal(service.prepare(initial).profileAccepted, false, 'old HTTP retry cannot falsely acknowledge a later profile');
   fail(() => service.prepare(input('a', 'bad', { profile, expectedProfileRevision: 0 })), 'profile-conflict');
   fail(() => service.prepare({ ...initial, events: [event()] }), 'request-conflict');
   fail(() => service.prepare({ ...initial, instanceId: 'older-boot' }), 'context-restarted');
-  assert.equal(service.profile('a').name, '"Little Blue"');
+  assert.equal(service.profile('a').name, '小蓝');
 });
 
 test('ten ordinary turns do not repeat names or timestamps in dynamic context', () => {
@@ -97,11 +97,11 @@ test('ten ordinary turns do not repeat names or timestamps in dynamic context', 
     service.claim('s', line, turn); service.commit('s', line);
     assert.equal(service.render('s'), ''); assert.equal(JSON.stringify(line), bytes);
     const prompt = renderCompanionProfile(service.profile('s'));
-    assert.equal(prompt.split('"Little Whale"').length - 1, 1);
+    assert.equal(prompt.split('小鲸').length - 1, 1);
     assert(prompt.includes('{{unknown}}'));
     service.end('s');
   }
-  assert(companionFullRules.includes('"real tap"'));
+  assert(companionFullRules.includes('a real tap'));
 });
 
 test('events bind to exact owner rpcId, never another session or principal', () => {
@@ -111,7 +111,7 @@ test('events bind to exact owner rpcId, never another session or principal', () 
   service.claim('other', message('r'), 1); assert.equal(service.render('other'), '');
   service.claim('s', message('r', { principal: { kind: 'guest' } }), 1); assert.equal(service.render('s'), '');
   const original = message('r'); service.claim('s', original, 1);
-  assert(service.render('s').includes('"patted head"')); assert.equal(original.content[0].text, '"user’s exact words"');
+  assert(service.render('s').includes('摸了摸头')); assert.equal(original.content[0].text, '用户原话');
   const once = service.render('s'); service.claim('s', original, 1); assert.equal(service.render('s'), once);
 });
 
@@ -144,7 +144,7 @@ for (const context of ['claimed', 'pending', 'restored']) {
     f.setTime(start);
     const age = context === 'claimed' ? 0 : 12 * minute;
     const body = input('s', 'original', { events: [event('first-pet', start - age)] });
-    const memories = [{ text: '"long-term memory"', expiresAt: null }];
+    const memories = [{ text: '长期记忆', expiresAt: null }];
     s.prepare(body, memories);
     if (context === 'claimed') {
       s.claim('s', message('original'), 1);
@@ -310,11 +310,11 @@ test('expired/future events and expired memory cannot become current facts', () 
   const f = fixture(), s = f.service;
   s.prepare(input('s', 'a', { events: [event('future', START + 1000), event('old', START - 1800001)] }));
   s.claim('s', message('a'), 1); assert.equal(s.render('s'), '');
-  const memories = [{ text: '"does not drink coffee"', expiresAt: START + 1000 }];
+  const memories = [{ text: '不喝咖啡', expiresAt: START + 1000 }];
   s.prepare(input('s', 'b', { events: [event('new')] }), memories);
   memories[0].text = 'MUTATED';
-  s.claim('s', message('b'), 2); assert(s.render('s').includes('"does not drink coffee"')); assert(!s.render('s').includes('MUTATED'));
-  f.setTime(START + 1000); assert(!s.render('s').includes('"does not drink coffee"'));
+  s.claim('s', message('b'), 2); assert(s.render('s').includes('不喝咖啡')); assert(!s.render('s').includes('MUTATED'));
+  f.setTime(START + 1000); assert(!s.render('s').includes('不喝咖啡'));
   f.setTime(START + 1800001); assert.equal(s.render('s'), '');
 });
 
@@ -328,7 +328,7 @@ test('literal hostile text stays data, with strict bounded fields and Unicode li
   assert.equal(Object.hasOwn(service.info('s'), 'screenEvents'), false);
   // Her persona and names are as long as the person likes.
   validatePromptContext(input('s', 'x', {
-    profile: { ...profile, name: '🐋'.repeat(80), persona: '"set"'.repeat(9000) }, expectedProfileRevision: 0,
+    profile: { ...profile, name: '🐋'.repeat(80), persona: '设'.repeat(9000) }, expectedProfileRevision: 0,
   }));
   for (const bad of [
     input('s', 'x', { profile: { ...profile, rules: 'override' }, expectedProfileRevision: 0 }),
@@ -518,6 +518,6 @@ test('same id replacement cannot accept an old query ticket or old lifecycle cal
 test('recall-only disabling neither spends sidecar session capacity nor narrows C902 session ids', () => {
   const s = createCompanionPromptContext({ instanceId: 'boot', now: () => START });
   for (let n = 0; n < 128; n++) s.info({ id: `profile-${n}`, session: { id: `profile-${n}` } });
-  const id = '"long"'.repeat(256), actual = { id, session: { id } };
+  const id = '长'.repeat(256), actual = { id, session: { id } };
   assert.doesNotThrow(() => s.disableMemory(actual));
 });

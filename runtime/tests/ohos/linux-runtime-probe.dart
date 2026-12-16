@@ -75,7 +75,7 @@ Future<void> main() async {
   final diagnostic = <String, Object>{
     'category': 'tls-interrupted',
     'evidence': 'stderr',
-    'message': 'Command output indicates the TLS connection was interrupted midway. Check the network or proxy; this output alone cannot determine which side disconnected.',
+    'message': '命令输出提示 TLS 连接被中途断开。请检查网络或代理；仅凭此输出无法判断断开方。',
   };
   check(
     'an unfinished job cannot carry a failure diagnostic',
@@ -155,7 +155,7 @@ Future<void> main() async {
   check(
     'native memory release and Chinese explanation survive the actual consumer',
     memory.nativeMemoryRelease == 'process-exit' &&
-        memory.nativeMemoryNotice.contains('Entire App process'),
+        memory.nativeMemoryNotice.contains('整个 App 进程'),
   );
   final dynamic legacyMemory = OhosLinuxSnapshot.fromWire(jsonEncode(status()));
   check(
@@ -493,7 +493,7 @@ Future<void> main() async {
   const client = OhosLinuxRuntime();
   await client.getStatus();
   await client.setEnabled(false);
-  final argv = ['python3', '-c', 'print("Chinese")'];
+  final argv = ['python3', '-c', 'print("中文")'];
   await client.runPrivateGuest(
     scope: scope,
     argv: argv,

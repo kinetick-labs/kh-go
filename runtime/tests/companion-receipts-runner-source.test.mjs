@@ -29,7 +29,7 @@ test('J SOURCE_HTTP three readable originals plus one scan publish/reopen one re
   assert.equal(Number(downloaded.length), downloaded.bytes.length); assert.equal(downloaded.cache, 'no-store');
   assert.equal(createHash('sha256').update(downloaded.bytes).digest('hex'), snapshot.artifacts[0].sha256);
   const readback = parseActualWorkbook(f, snapshot, downloaded.bytes);
-  assert.equal(readback.cells, 20); assert.match(readback.rows[4][3], /no text layer found/u);
+  assert.equal(readback.cells, 20); assert.match(readback.rows[4][3], /No text layer found/u);
   assert.deepEqual(await Promise.all(f.fixtures.map(value => readFile(join(f.root, 'notes', value.name)))), original);
   const cap = (await f.request('/capabilities')).body;
   assert.deepEqual(cap.receiptInputs, {formats: ['md', 'txt', 'pdf'], maxFiles: 4, maxBytes: 4194304, maxPdfPages: 5, workbookBytes: 262144});
@@ -53,7 +53,7 @@ test('J SOURCE_HTTP mixed PDF keeps image date unverified while accepting only i
 });
 test('J SOURCE_HTTP four verified text receipts produce done; formula-looking strings remain literal cells', async t => {
   const fixtures = Array.from({length: 4}, (_, i) => ({name: `receipt-${i}.txt`, bytes: Buffer.from(textReceipt)}));
-  fixtures[0].bytes = Buffer.from(textReceipt.replace('Transport', '=HYPERLINK("https://example.invalid","Ticket")'));
+  fixtures[0].bytes = Buffer.from(textReceipt.replace('交通', '=HYPERLINK("https://example.invalid","票")'));
   const f = await receiptFixture(t, {fixtures});
   const readReceipt = f.fs.dshGoReadReceipt.bind(f.fs);
   const save = f.store.saveReceiptObservation.bind(f.store);
@@ -71,7 +71,7 @@ test('J SOURCE_HTTP four verified text receipts produce done; formula-looking st
   assert.equal(checks, 0, 'the two checks after reading a receipt only inspect task control fields');
   assert.equal(snapshot.state, 'done'); assert.equal(snapshot.steps.at(-1).state, 'done');
   const actual = await f.raw(artifactPath(f, snapshot));
-  assert.equal(parseActualWorkbook(f, snapshot, actual.bytes).rows[1][1], '=HYPERLINK("https://example.invalid","Ticket")');
+  assert.equal(parseActualWorkbook(f, snapshot, actual.bytes).rows[1][1], '=HYPERLINK("https://example.invalid","票")');
 });
 test('J SOURCE_HTTP workbook opening copies only its selected saved artifact', async t => {
   const fixtures = Array.from({length: 4}, (_, i) => ({name: `receipt-${i}.txt`, bytes: Buffer.from(textReceipt)}));
@@ -121,7 +121,7 @@ test('J SOURCE_HTTP workbook opening copies only its selected saved artifact', a
   // Its expected-grid store.read() is outside the measured download entry.
   const workbook = parseActualWorkbook(f, snapshot, actual.bytes);
   assert.equal(workbook.cells, 20); assert.deepEqual(workbook.rows.slice(1).map(row => row.slice(0, 3)),
-    Array.from({length: 4}, () => ['2026-11-20', 'Transport', 'CNY 128.50']));
+    Array.from({length: 4}, () => ['2026-11-20', '交通', 'CNY 128.50']));
   assert.equal(copies.length, 1);
   const copiedArtifact = copies[0].source === record
     ? copies[0].copy.artifacts.find(value => value.artifactId === artifact.artifactId) : copies[0].copy;
@@ -151,7 +151,7 @@ test('J SOURCE_HTTP all four unread or unverified inputs keep a real report with
   assert.equal(report.sources.length, 4); assert.equal(report.rows.length, 4); assert.equal(report.coverage.rowsWithVerifiedFields, 0);
   assert.equal(report.sources[0].readComplete, false); assert.deepEqual(snapshot.artifacts, []);
   assert.equal(f.counters.links, 0); assert.equal(f.counters.stages, 0); assert.equal(f.counters.executions, 0);
-  assert(!((await readdir(join(f.root, 'notes'))).includes('Travel list.xlsx')));
+  assert(!((await readdir(join(f.root, 'notes'))).includes('差旅小表.xlsx')));
 });
 test('J SOURCE_HTTP duplicate bindings, fifth receipt, forged version and PDF authority in old I are rejected before content IO', async t => {
   const f = await receiptFixture(t);
@@ -178,7 +178,7 @@ test('J SOURCE_HTTP existing output and source replacement never overwrite or im
 });
 test('J SOURCE_HTTP a source changed before first reading remains missing while other originals make a partial sheet', async t => {
   const f = await receiptFixture(t); await rename(join(f.root, 'notes', f.fixtures[0].name), join(f.root, 'old-source'));
-  await putDraft(f.root, f.fixtures[0].name, 'Date: 2027-01-01\nProject: Another\nAmount: CNY 999999');
+  await putDraft(f.root, f.fixtures[0].name, '日期：2027-01-01\n项目：另一个\n金额：CNY 999999');
   const {snapshot} = await completeReceipts(f), report = receiptReportOf(snapshot);
   assert.equal(snapshot.state, 'partial'); assert.equal(report.sources[0].readComplete, false);
   assert.equal(report.rows[0].amount.value, null); assert.equal(report.coverage.rowsWithVerifiedFields, 2);
@@ -435,7 +435,7 @@ test('J SOURCE_RESTART actual old publication discovered after accepted ' + oper
   t.after(() => next.close());
   const original = next.store.snapshot(f.body.taskId); assert.equal(original.artifacts.length, 0);
   const command = {v:1,hostStoreId:f.body.hostStoreId,kind:f.body.kind,operationId:'late-'+operation,expectedTaskRev:1,taskRev:2, ...(operation === 'amend' ? {changes: {
-    args: {...f.body.args, outputName: 'New agreement.xlsx'}, deadlineAtMs: null, afterExit: 'continue', allowQueue: true}} : {})};
+    args: {...f.body.args, outputName: '新的约定.xlsx'}, deadlineAtMs: null, afterExit: 'continue', allowQueue: true}} : {})};
   // The original store really accepts this command before its supervised read-only reconciliation.
   const response = await next.request(`/${f.body.taskId}/${operation}`, command);
   assert.equal(response.status, 200, JSON.stringify(response.body)); assert.equal(response.body.taskRev, 2);
@@ -447,7 +447,7 @@ test('J SOURCE_RESTART actual old publication discovered after accepted ' + oper
   const opened = await next.raw(artifactPath(next, after)); assert.equal(opened.status, 200);
   const workbook = parseActualWorkbook(next, after, opened.bytes);
   assert.equal(after.steps.some(value => value.taskRev === 2), false, 'no new agreement is falsely reported executed');
-  assert(!((await readdir(join(f.root, 'notes'))).includes('New agreement.xlsx')));
+  assert(!((await readdir(join(f.root, 'notes'))).includes('新的约定.xlsx')));
   if (process.env.J_RECEIPT_WIRE_FIXTURE) await writeFile(process.env.J_RECEIPT_WIRE_FIXTURE + `.late-${operation}.json`, JSON.stringify({
     create: f.body, inputs: f.inputs, original, operation: command, accepted: response.body, complete: after,
     workbookBase64: opened.bytes.toString('base64'), expectedCells: workbook.rows}, null, 2) + '\n');

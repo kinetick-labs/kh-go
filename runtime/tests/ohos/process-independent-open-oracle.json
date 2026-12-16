@@ -90,7 +90,7 @@
     },
     {
       "name": "empty-stderr",
-      "command": "{ printf ABCDEFGHI;:; } > result.bin 2> result.bin",
+      "command": "{ printf ABCDEFGHI; :; } > result.bin 2> result.bin",
       "scope": "scoped-standard-file-output",
       "result": {
         "exitCode": 0,

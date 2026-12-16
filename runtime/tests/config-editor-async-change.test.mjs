@@ -18,7 +18,7 @@ async function fixture(t, { relative = false, disabled = false, homeOverride, ho
   const home = homeDirectory ?? join(root, 'home'), dir = join(home, 'profiles', profileName);
   await mkdir(dir, { recursive: true });
   const patchPath = join(dir, 'cordis.patch.yml'), main = join(dir, 'cordis.yml');
-  const targetFile = join(dir, 'Plugin with space.mjs'), targetURL = pathToFileURL(targetFile).href;
+  const targetFile = join(dir, '插件 with space.mjs'), targetURL = pathToFileURL(targetFile).href;
   const homePatch = join(home, 'cordis.patch.yml'), sharedHome = join(root, 'shared-home.patch.yml');
   const symbol = 'config-editor-fixture:' + root;
   const events = globalThis[Symbol.for(symbol)] = [];
@@ -47,7 +47,7 @@ async function fixture(t, { relative = false, disabled = false, homeOverride, ho
   await writeFile(main, '[]\n');
   await writeFile(patchPath, JSON.stringify([{ insert: [
     { id: 'editor', name: pathToFileURL(moduleFile('dsh-config-editor')).href },
-    { id: 'target', name: relative ? './plugin with space.mjs' : targetURL, config: { count: 1 }, ...(disabled ? { disabled: true } : {}) },
+    { id: 'target', name: relative ? './插件 with space.mjs' : targetURL, config: { count: 1 }, ...(disabled ? { disabled: true } : {}) },
   ] }]));
   if (homeOverride !== undefined) {
     await writeFile(homeSymlink ? sharedHome : homePatch, JSON.stringify([{ id: 'target', ...(homeOverrideAnyName ? {} : { name: targetURL }), config: { count: homeOverride } }]));

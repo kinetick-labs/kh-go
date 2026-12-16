@@ -8,7 +8,7 @@ import { createOwnedGitServer } from '../../ohos/process/owned-server.mjs';
 
 async function fixture(t, observe = server => server) {
   const base = await mkdtemp('/tmp/ohos-combined-');
-  const work = join(base, 'Workspace'), temporaryRoot = join(base, 'Temporary');
+  const work = join(base, '工作区'), temporaryRoot = join(base, '临时');
   await Promise.all([mkdir(work), mkdir(temporaryRoot)]);
   let servers = 0;
   const runtime = new VirtualSubprocessRuntime({ workspaceRoots: [work], temporaryRoot }, {
@@ -49,7 +49,7 @@ test('stdout tail drains before real owner finish; pending finish keeps the next
     },
   }));
   const bytes = 2 * 1024 * 1024;
-  await writeFile(join(f.work, 'emit.mjs'), `process.stdout.write(Buffer.alloc(${bytes},81),()=>process.stdout.write('tail'));`);
+  await writeFile(join(f.work, 'emit.mjs'), `process.stdout.write(Buffer.alloc(${bytes},81),()=>process.stdout.write('尾'));`);
   await writeFile(join(f.work, 'next.mjs'), "import {writeFileSync} from 'node:fs';writeFileSync('next-result','next');");
   const first = f.spawn(['bash', '-c', 'node emit.mjs']), observed = [];
   first.stdout.on('data', chunk => observed.push(Buffer.from(chunk)));
@@ -58,7 +58,7 @@ test('stdout tail drains before real owner finish; pending finish keeps the next
   const next = f.spawn(['node', 'next.mjs']); next.stdout.resume(); next.stderr.resume();
   try {
     await entered.promise; await immediate();
-    assert.deepEqual(Buffer.concat(observed), Buffer.concat([Buffer.alloc(bytes,81), Buffer.from('tail')]));
+    assert.deepEqual(Buffer.concat(observed), Buffer.concat([Buffer.alloc(bytes,81), Buffer.from('尾')]));
     assert.equal(settled, false); assert.equal(f.runtime.live.size, 2);
     await assert.rejects(readFile(join(f.work, 'next-result')), { code: 'ENOENT' });
     release.resolve();

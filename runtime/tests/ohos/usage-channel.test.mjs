@@ -37,7 +37,7 @@ test('OH API23 and API26 stay separate from unavailable Android sdk',async()=>{
  for(const api of [23,26]){const f=fixture();f.info.sdkApiVersion=api;const m=await f.call();assert.equal(m.get('platform'),'ohos');assert.equal(m.get('apiVersion'),api);assert.equal(m.get('sdk'),0);assert.equal(m.get('abi'),'arm64-v8a');}
 });
 test('manufacturer is normalized without identifiers/model/network input',async()=>{
- const f=fixture();f.info.manufacture='  HUAWEI/Chinese 🐱 ';for(const key of ['serial','udid','productModel','marketName'])Object.defineProperty(f.info,key,{get(){throw Error('private property read');}});
+ const f=fixture();f.info.manufacture='  HUAWEI/汉字 🐱 ';for(const key of ['serial','udid','productModel','marketName'])Object.defineProperty(f.info,key,{get(){throw Error('private property read');}});
  const m=await f.call();assert.equal(m.get('maker'),'huawei');assert.deepEqual([...m.keys()].sort(),['abi','apiVersion','maker','platform','sdk','versionCode','versionName']);
 });
 test('empty ABI remains unknown and unknown methods do not query device',async()=>{

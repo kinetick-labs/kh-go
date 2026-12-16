@@ -46,7 +46,7 @@ test('raw total zero and consumed live/sealed outputs preserve empty shape witho
 });
 test('new bytes and independent cursors still deliver exact text',()=>{
  const c=new OutputCollector(64000,'stdout');c.push(Buffer.from('a'));assert.equal(c.readFrom(0).text,'a');assert.equal(c.readFrom(1).text,'');
- c.push(Buffer.from('middle'));assert.deepEqual(c.readFrom(1),{text:'middle',nextOffset:4,lossy:false});assert.equal(c.readFrom(0).text,'aMid');c.seal();assert.equal(c.finalize().text,'aMid');
+ c.push(Buffer.from('中'));assert.deepEqual(c.readFrom(1),{text:'中',nextOffset:4,lossy:false});assert.equal(c.readFrom(0).text,'a中');c.seal();assert.equal(c.finalize().text,'a中');
 });
 test('raw-end observation does not consume pending UTF8 or a small-cap undelivered gap',()=>{
  for(const cap of [1,2,3,64]){

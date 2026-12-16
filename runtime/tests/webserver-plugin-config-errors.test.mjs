@@ -18,7 +18,7 @@ const [{ Context }, { WebServer }, Connection] = await Promise.all([
   load('cordis'), load('dsh-host-webserver'), load('dsh-client-connection'),
 ]);
 const BASE = '/dsh-go/v1/plugin-config';
-const unavailable = { v: 1, code: 'host-unavailable', message: 'The host configuration service is temporarily unavailable; please try again later.' };
+const unavailable = { v: 1, code: 'host-unavailable', message: '主机配置服务暂不可用，请稍后重试。' };
 
 async function fixture(t) {
   const ctx = new Context(), sockets = [];

@@ -74,15 +74,15 @@ integration('full engine selection change during credential await prevents the a
 });
 
 integration('full engine followup sends the exact one-opportunity material without conversation history or tools', async t => {
-  const line = JSON.stringify({ action: 'line', text: '"The interview on Thursday — want to talk about it today?"' });
+  const line = JSON.stringify({ action: 'line', text: '周四的面试，今天想聊聊吗？' });
   const f = await fixture(t, { transport: () => textResponse(line) });
   await f.send(f.agent, 'HISTORY_NOT_IN_FOLLOWUP');
   const before = f.agent.session.snapshotEvents(f.engine.session.SessionLogOffset(0));
   const system = 'Synthetic fixed followup instruction. At most one question.';
-  const input = JSON.stringify({ persona: { name: '"Xiaotang"', style: '"Brief and gentle"' },
-    card: { text: '"You plan to go to the interview on Thursday."' },
+  const input = JSON.stringify({ persona: { name: '小棠', style: '简短温和' },
+    card: { text: '你打算周四去面试。' },
     invitation: { message_id: 'invitation', source_rev: 1, said_at_utc: '2026-11-18T02:00:00Z',
-      offset_minutes: 480, quote: '"You plan to go to the interview on Thursday. You can ask me on Friday."' },
+      offset_minutes: 480, quote: '周四打算去面试。周五你可以问问我。' },
     support: [], now_utc: '2026-11-20T02:00:00Z', offset_minutes: 480 });
   const result = await f.http('POST', { ...f.body, kind: 'followup', system, input });
   assert.equal(result.status, 200);
@@ -138,19 +138,19 @@ for (const [name, before, kind, early] of [
 for (const shape of ['delta', 'terminal', 'refusal', 'partial', 'split terminal', 'split stream', 'mixed terminal', 'conflicting summary']) {
   integration(`OpenAI Responses screen wording across ${shape} delivery`, async t => {
     const provider = 'COMPANION_RESPONSES', id = 'screen-model';
-    const wording = JSON.stringify({ scene: 'reading', salience: 0.9, quip: '"I saw that little boat by the lighthouse too."' });
+    const wording = JSON.stringify({ scene: 'reading', salience: 0.9, quip: '灯塔旁那艘小船，我也看见了。' });
     const part = { type: 'output_text', text: wording, annotations: [] };
     const item = { id: 'msg-screen', type: 'message', role: 'assistant', status: 'completed',
       content: shape === 'refusal' ? [{ type: 'refusal', refusal: 'No reading.' }] : [part] };
     const split = shape.startsWith('split') || shape === 'mixed terminal' || shape === 'conflicting summary';
     if (split) {
-      const cut = wording.indexOf('"little boat"');
+      const cut = wording.indexOf('小船');
       item.content = [{ ...part, text: wording.slice(0, cut) }, { ...part, text: wording.slice(cut) }];
       if (shape === 'mixed terminal') item.content[1] = { type: 'refusal', refusal: 'No reading.' };
     }
     const response = { id: 'resp-screen', object: 'response', model: id, status: 'completed', output: [item],
       usage: { input_tokens: 12, output_tokens: 8, total_tokens: 20 } };
-    if (shape === 'conflicting summary') response.output_text = '"Another passage"';
+    if (shape === 'conflicting summary') response.output_text = '另一段话';
     const events = [];
     if (shape === 'delta' || shape === 'split stream') {
       events.push({ type: 'response.output_item.added', output_index: 0, item: { ...item, status: 'in_progress', content: [] } },
@@ -183,7 +183,7 @@ for (const shape of ['delta', 'terminal', 'refusal', 'partial', 'split terminal'
     f.agent.model.select({ provider, model: id });
     const { input, ...common } = f.body;
     const r = await f.http('POST', { ...common, provider, model: id, kind: 'agent',
-      messages: [{ role: 'user', content: '"How far did you read?"' }], tools: [] });
+      messages: [{ role: 'user', content: '读到哪儿了？' }], tools: [] });
     assert.equal(f.requests.length, 1);
     const finish = r.body.at(-1);
     const messages = r.body.filter(event => event.type === 'message');
@@ -198,7 +198,7 @@ for (const shape of ['delta', 'terminal', 'refusal', 'partial', 'split terminal'
       // Screen checks and photo descriptions collect text frames from the image route.
       const image = { mediaType: 'image/jpeg', width: 1, height: 1, data: '/9j/wAALCAABAAEBAREA/9k=' };
       const screen = await f.http('POST', { v: 1, instanceId: common.instanceId, requestId: 'image-check',
-        kind: 'screen', provider, model: id, system: '"Describe this image."', input: '"What’s in the picture?"',
+        kind: 'screen', provider, model: id, system: '描述这张图片。', input: '画面里有什么？',
         image, maxTokens: 128 }, `${path}/screen`);
       assert.equal(screen.status, 200);
       assert.equal(f.requests.length, 2);

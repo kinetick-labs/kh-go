@@ -22,7 +22,7 @@ test('real UserQuestions absence and rejection keep Schedule and tool error cate
   const create = () => tools.get('schedule_create').execute({ title: 'Synthetic', prompt: 'Harmless',
     rrule: 'DTSTART:20991230T230000Z\nRRULE:FREQ=DAILY;COUNT=1', target: 'this_session' }, { agent: f.agent, signal: signal() });
   assert.equal((await create()).code, 'authorization_unavailable');
-  for (const answer of [q => ({ answers: [{ id: q.questions[0].id, selected: ['Reject / Reject'] }] }),
+  for (const answer of [q => ({ answers: [{ id: q.questions[0].id, selected: ['拒绝 / Reject'] }] }),
     () => { throw new UserQuestionError('User cancelled synthetic question', 'ASK_CANCELLED'); }]) {
     const stop = f.question(answer);
     try { assert.equal((await create()).code, 'authorization_rejected'); }

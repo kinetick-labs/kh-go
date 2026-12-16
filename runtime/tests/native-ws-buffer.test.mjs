@@ -71,14 +71,14 @@ test("ws buffer: coalesced frames, partial tail and UTF-8/control fragmentation"
   // Exceeds the staging cap; includes many complete frames and a partial next frame.
   socket.emit("data", Buffer.concat([first.subarray(1), first, tail.subarray(0, 3)]));
   for (const byte of tail.subarray(3)) socket.emit("data", Buffer.from([byte]));
-  const utf8 = Buffer.from("middle");
+  const utf8 = Buffer.from("中");
   const frames = Buffer.concat([
     encodeFrame(1, utf8.subarray(0, 1), { mask: true, fin: false }),
     encodeFrame(9, "ping", { mask: true }),
     encodeFrame(0, utf8.subarray(1), { mask: true }),
   ]);
   for (const byte of frames) socket.emit("data", Buffer.from([byte]));
-  assert.deepEqual(messages, [text, text, "after", "middle"]);
+  assert.deepEqual(messages, [text, text, "after", "中"]);
   assert.equal(socket.out[0][0], 0x8a);
   assert.equal(ws.closed, false);
 });

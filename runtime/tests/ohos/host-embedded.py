@@ -61,7 +61,7 @@ def main():
         ('invalid-esm-syntax', 'export const broken = ;', 1),
         ('stdio-and-jitless', 'import assert from "node:assert/strict";'
          'assert.equal(typeof WebAssembly,"undefined");'
-         'process.stdout.write("Chinese output\\n");process.stderr.write("P1_STDERR\\n");', 0),
+         'process.stdout.write("中文输出\\n");process.stderr.write("P1_STDERR\\n");', 0),
         ('worker', 'import {Worker} from "node:worker_threads";'
          'const w=new Worker("process.stdout.write(\\"P1_WORKER\\\\n\\");",{eval:true});'
          'await new Promise((resolve,reject)=>{w.once("exit",code=>code?reject(new Error(String(code))):resolve());w.once("error",reject);});', 0),
@@ -93,7 +93,7 @@ def main():
             required.append('P1_STOP_REQUEST=1')
         passed = result.returncode == 0 and all(item in result.stderr for item in required)
         if name == 'stdio-and-jitless':
-            passed = passed and result.stdout == 'Chinese output\n' and 'P1_STDERR' in result.stderr
+            passed = passed and result.stdout == '中文输出\n' and 'P1_STDERR' in result.stderr
         if name == 'worker':
             passed = passed and 'P1_WORKER' in result.stdout
         rows.append({'case': name, 'passed': passed, 'command': command,

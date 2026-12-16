@@ -9,8 +9,8 @@ import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const prefix = process.env.DSH_TEST_PREFIX ?? process.env.DSH_PREFIX;
-test('The client plugin uses the first matched manifest this round, and reads the replaced file next round', {
-  skip: !prefix && 'Please set DSH_PREFIX to point to the prepared engine',
+test('客户端插件本轮使用首次匹配的清单，下轮读取已替换的文件', {
+  skip: !prefix && '请设置 DSH_PREFIX 指向已准备的引擎',
 }, async t => {
   const packages = join(resolve(prefix), 'node_modules/@deepseek-ai');
   const load = name => import(pathToFileURL(join(packages, name, 'lib/index.js')));

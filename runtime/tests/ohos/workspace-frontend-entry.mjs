@@ -1,5 +1,5 @@
 // Frontend observer, imported after the sole product preload and before the real
-// KH Go bin. No product method, ticket issuer, or positive shell Worker is replaced.
+// DSH bin. No product method, ticket issuer, or positive shell Worker is replaced.
 import { isMainThread } from 'node:worker_threads';
 if (isMainThread) {
   const assert = (await import('node:assert/strict')).default;
@@ -9,7 +9,7 @@ if (isMainThread) {
   const { createRequire } = await import('node:module');
   const config = JSON.parse(await fs.readFile(process.env.OHOS_933_CONFIG, 'utf8'));
   const report = {
-    scope: 'Explicit payload: real KH Go bin/sole product preload/ETS FD/public shell factory; controlled SDK, storage unit, session projection and prompt seams. Composition provenance is supplied by the caller; not complete chat, SDK or device.',
+    scope: 'Explicit payload: real DSH bin/sole product preload/ETS FD/public shell factory; controlled SDK, storage unit, session projection and prompt seams. Composition provenance is supplied by the caller; not complete chat, SDK or device.',
     plannedCases: 9, cases: [], started: new Date().toISOString(),
   };
   const contexts = new Set(), cleanups = [], successful = new Set();
@@ -231,7 +231,7 @@ if (isMainThread) {
       let error; try { await logicalContext.ctx.workingDirectory.ensure(agent); } catch (value) { error = value; }
       assert(error, 'revoked grant must not succeed through a private fallback');
       assert.equal(error.code, 'ENOENT'); assert.equal(error.reason, 'ERR_WORKSPACE_REAUTHORIZATION_REQUIRED');
-      assert.match(error.message, /system picker.*reselect|reselect.*folder/);
+      assert.match(error.message, /系统选择器.*重新选择|重新选择.*文件夹/);
       assert.equal(logicalContext.ctx.workingDirectory.get(logicalSession), beforeRevocation.cwd);
       assert.deepEqual(logicalSession.events, beforeRevocation.events); assert.equal(agent.notices.length, beforeRevocation.notices);
       assert.deepEqual(logicalContext.medium, beforeRevocation.medium);
@@ -257,7 +257,7 @@ if (isMainThread) {
       assert.deepEqual(medium, beforeRevocation.medium);
       const agent = makeAgent(reopened, logicalSession);
       await assert.rejects(reopened.ctx.workingDirectory.ensure(agent), error =>
-        error.code === 'ENOENT' && error.reason === 'ERR_WORKSPACE_REAUTHORIZATION_REQUIRED' && /reselect/.test(error.message));
+        error.code === 'ENOENT' && error.reason === 'ERR_WORKSPACE_REAUTHORIZATION_REQUIRED' && /重新选择/.test(error.message));
       assert.equal(reopened.ctx.workingDirectory.get(logicalSession), beforeRevocation.cwd);
       assert.deepEqual(logicalSession.events, beforeRevocation.events); assert.equal(nativeStatus().leases, 0);
       return { workspaceId, path: workspace.path, sessionIds: workspace.sessionIds, status: 'missing-dir',

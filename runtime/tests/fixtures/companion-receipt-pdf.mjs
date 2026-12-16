@@ -58,7 +58,7 @@ function ordinary(pages, { action = false, compressed = false, pageHeight = 240 
   return pdf(objects);
 }
 
-const chinese = 'Date 2026-11-20 Item Transport Amount CNY80.00';
+const chinese = '日期2026-11-20 项目交通 金额CNY80.00';
 const characters = [...new Set([...chinese])];
 const cid = new Map(characters.map((c, i) => [c, i + 1]));
 const cmap = `/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /ResearchTextUnicode def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n${characters.length} beginbfchar\n${characters.map(c => `<${cid.get(c).toString(16).padStart(4, '0')}> <${c.codePointAt(0).toString(16).padStart(4, '0')}>`).join('\n')}\nendbfchar\nendcmap\nCMapName currentdict /CMap defineresource pop\nend\nend`;

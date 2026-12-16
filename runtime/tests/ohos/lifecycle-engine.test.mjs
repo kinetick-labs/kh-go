@@ -51,14 +51,14 @@ test('actual pinned AgentLoop, ToolRuntime and JSONL persist all four boundaries
     assert.equal(fileRows.at(-1).body.kind, 'dispatch');
     assert.equal((await f.readEvents(owner.session.id)).at(-1).type, 'tool/call');
     await fs.writeFile(join(f.root, 'workspace/effect.txt'), 'effect once');
-    return [{ type: 'text', text: 'final Chinese' }];
+    return [{ type: 'text', text: 'final 中文' }];
   });
   await owner.run([{ id: 'same-call-id' }]);
   assert.equal(await fs.readFile(join(f.root, 'workspace/effect.txt'), 'utf8'), 'effect once');
   assert.deepEqual(f.journal.records.map(row => row.body.kind), ['header', 'prepared', 'dispatch', 'returned', 'outcome', 'committed']);
   const records = await f.readEvents(owner.session.id), call = records.find(row => row.type === 'tool/call'), result = records.find(row => row.type === 'tool/result');
   assert.deepEqual(result.sourceEventSeqs, [call.seq]);
-  assert.equal(result.data.message.content[0].text, 'final Chinese');
+  assert.equal(result.data.message.content[0].text, 'final 中文');
   assert.equal(f.coordinator.status(owner.session.id).state, 'completed');
   assert.equal(f.coordinator.status(owner.session.id).calls[0].active, false);
 });

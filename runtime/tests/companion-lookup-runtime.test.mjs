@@ -34,7 +34,7 @@ const deferred = () => {
 };
 const TOKEN = 'synthetic-companion-lookup-account';
 const KEY = 'synthetic-companion-lookup-key';
-const query = 'Qingqiao Art Museum Local Opening Notice';
+const query = '青桥美术馆 本城 开放公告';
 const empty = { results: [] };
 const json = (res, value, status = 200) => {
   res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(value));
@@ -72,7 +72,7 @@ async function fixture(t, options = {}) {
       const record = { kind, path: req.url, headers: req.headers, body };
       requests.push(record);
       if (options.respond) return options.respond(record, res);
-      json(res, req.url.endsWith('/fetch') ? { title: 'Venue announcement', content: '# Test announcement' } : empty);
+      json(res, req.url.endsWith('/fetch') ? { title: '馆方公告', content: '# 测试公告' } : empty);
     });
     servers.push(server); server.listen(0, '127.0.0.1'); await once(server, 'listening');
     return `http://127.0.0.1:${server.address().port}`;
@@ -148,10 +148,10 @@ integration('0.3 lookup keeps fixed task controls and distinct configured search
   assert.equal(f.events[0].boundary, 'fetch-invoked');
   assert.throws(() => call.invoke(), { code: 'WEB_COMPANION_USED' });
   const page = await f.prepare({ kind: 'fetch', url: 'https://museum.invalid/notice' }).invoke();
-  assert.equal(page.body.content, '# Test announcement'); assert.equal(page.statusCode, 200);
+  assert.equal(page.body.content, '# 测试公告'); assert.equal(page.statusCode, 200);
   assert.deepEqual(f.requests[1].body, { url: 'https://museum.invalid/notice' });
   assert.equal(f.requests[1].kind, 'fetch'); assert.equal(f.requests[1].headers.authorization, 'Bearer ' + KEY + '-fetch');
-  assert.deepEqual(f.events.at(-1), { type: 'provider-result', raw: { title: 'Venue announcement', content: '# Test announcement' } });
+  assert.deepEqual(f.events.at(-1), { type: 'provider-result', raw: { title: '馆方公告', content: '# 测试公告' } });
   assert.deepEqual(f.reads, [f.searchRef, f.fetchRef]); assert.equal(f.fetches.length, 2);
 });
 

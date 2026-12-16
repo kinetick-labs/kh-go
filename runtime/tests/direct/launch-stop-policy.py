@@ -2,7 +2,7 @@
 """Run real LaunchStart and exact Controller stop/decision methods on a bounded JVM fixture.
 
 Android's Handler, preferences and start-service boundary are controlled here.
-This does not run KH Go, an Android Service, device probes, or process cleanup.
+This does not run DSH, an Android Service, device probes, or process cleanup.
 """
 import argparse
 import hashlib

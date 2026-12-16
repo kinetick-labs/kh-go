@@ -15,7 +15,7 @@ test('app session activation completes before the first recording stream starts'
   } finally { gate.resolve(); await starting; await f.close(); }
 });
 
-const speak = f => f.tts('speak', { id: 'reply', text: 'Call reply', rate: 1, pitch: 1, call: true });
+const speak = f => f.tts('speak', { id: 'reply', text: '通话回复', rate: 1, pitch: 1, call: true });
 const start = async f => assert.deepEqual(await f.speech('callStart'), { value: 'ok' });
 const ready = async f => assert.deepEqual(await f.tts('ready', { language: 'zh-CN' }), { value: true });
 const accepted = f => f.trace.filter(x => x.method === 'session.setDefaultOutputDevice' && x.phase === 'accepted');
@@ -177,7 +177,7 @@ test('call stop restores the original default; ordinary system TTS does not acti
   const f = routeFixture({ initialDevice: 1 }); await start(f); await f.speech('callStop');
   assert.equal(f.session.device, 1); assert.equal(f.session.active, false);
   const before = f.trace.length; await ready(f);
-  assert.deepEqual(await f.tts('speak', { id: 'ordinary', text: 'Read aloud', rate: 1, pitch: 1 }), { value: true });
+  assert.deepEqual(await f.tts('speak', { id: 'ordinary', text: '朗读', rate: 1, pitch: 1 }), { value: true });
   assert.equal(f.engines[0].calls[0].params.extraParams.soundChannel, 3);
   assert.equal(f.trace.slice(before).filter(x => x.method.startsWith('session.')).length, 0); await f.close();
 });

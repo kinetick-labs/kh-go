@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 
 // Manual gate: DSH_PREFIX=/absolute/prepared-prefix node runtime/tests/piai-responses-cli-live.mjs
-if (!process.env.DSH_PREFIX) throw new Error('Set DSH_PREFIX to a prepared KH Go runtime prefix');
+if (!process.env.DSH_PREFIX) throw new Error('Set DSH_PREFIX to a prepared DSH runtime prefix');
 const prefix = resolve(process.env.DSH_PREFIX);
 const root = await mkdtemp(join(tmpdir(), 'responses-cli63-'));
 const evidence = process.env.DSH_EVIDENCE_DIR
@@ -17,9 +17,9 @@ const home = join(root, 'home');
 const workspace = join(root, 'workspace');
 const requests = [];
 const errors = [];
-const input = { todos: [{ content: 'Check Chinese🙂 tool parameters', status: 'completed' }] };
+const input = { todos: [{ content: '检查中文🙂工具参数', status: 'completed' }] };
 const args = JSON.stringify(input);
-const finalText = 'Local Responses tool completed🙂';
+const finalText = '本地 Responses 工具完成🙂';
 let child;
 const server = createServer(async (req, res) => {
   try {
@@ -78,7 +78,7 @@ try {
   await writeFile(patchPath, JSON.stringify(patch));
   const env = Object.fromEntries(['PATH', 'LANG', 'LC_ALL', 'TMPDIR'].filter(k => process.env[k]).map(k => [k, process.env[k]]));
   Object.assign(env, { HOME: home, DSH_HOME: home, DSH_TELEMETRY_DISABLED: '1', OWN_FIXTURE_KEY: 'synthetic-local-only' });
-  child = spawn(process.execPath, [join(prefix, 'node_modules/@deepseek-ai/dsh/lib/bin.js'), 'headless', '--patch', patchPath, '--json', 'Only complete own to-do checks'], { cwd: workspace, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  child = spawn(process.execPath, [join(prefix, 'node_modules/@deepseek-ai/dsh/lib/bin.js'), 'headless', '--patch', patchPath, '--json', '仅完成自有待办检查'], { cwd: workspace, env, stdio: ['ignore', 'pipe', 'pipe'] });
   child.stdout.setEncoding('utf8');
   child.stderr.setEncoding('utf8');
   let stdout = '', stderr = '';

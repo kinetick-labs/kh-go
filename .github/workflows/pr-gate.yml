@@ -1,14 +1,11 @@
-# PR intake gate — CI implementation of CONTRIBUTING.md's "no external PRs".
-# Logic is in.github/scripts/pr-intake/; this file only orchestrates.
+# PR 入口门禁——CONTRIBUTING.md「不接受外部 PR」的 CI 落地。
+# 逻辑在 .github/scripts/pr-intake/，本文件只编排。
 #
-# Since 2026-12, GitHub by default no longer lets public repositories trigger workflows
-# with pull_request_target, so the old gate that listened for opened / reopened failed to
-# start every time. It now uses a scheduled sweep: every 10 minutes it passes all open PRs
-# to the same logic, and comments on and closes those whose author lacks write permission
-# and is not on the allowlist.
-# Only.github from the default branch is checked out, and code in PRs is never run.
-# A maintainer reopen is treated as approval (look at who last reopened in the timeline);
-# if anyone else reopens, it will be closed again next round.
+# GitHub 从 2026-12 起默认不让公开仓库用 pull_request_target 触发工作流，原来
+# 监听 opened / reopened 的门禁因此每次都启动失败。现在改为定时扫描：每 10 分钟
+# 把所有开着的 PR 交给同一段逻辑，作者没有写权限、也不在白名单里的就留言并关闭。
+# 只检出默认分支的 .github，从不运行 PR 里的代码。
+# 维护者 reopen 视为放行（看时间线上最后一次 reopen 的人）；其他人 reopen，下一轮再关。
 name: PR Gate
 
 on:
@@ -36,7 +33,7 @@ jobs:
       - name: Checkout default branch only
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          sparse-checkout:.github
+          sparse-checkout: .github
           persist-credentials: false
 
       - name: Close open pull requests from outside contributors
@@ -48,10 +45,10 @@ jobs:
             const { runPrGate } = await import(pathToFileURL(join(
               process.env.GITHUB_WORKSPACE,
               '.github/scripts/pr-intake/gate.mjs',
-)).href)
+            )).href)
             const { data: repository } = await github.rest.repos.get(context.repo)
             const pulls = await github.paginate(github.rest.pulls.list, {
-...context.repo,
+              ...context.repo,
               state: 'open',
               per_page: 100,
             })

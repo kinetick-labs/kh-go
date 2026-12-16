@@ -33,7 +33,7 @@ for(const scenario of makeCases(z))test(scenario.name+' source is redacted only 
  assert.deepEqual(Object.keys(body.schema.refs).sort(),Object.keys(graph.refs).sort());
  if(!scenario.hidden.length)assert.deepEqual(body.schema,graph,'ordinary graph must be unchanged');
  if(scenario.name==='direct')assert(Object.values(body.schema.refs).some(n=>n.meta?.role==='secret'&&n.meta?.description==='Secret boundary'&&n.meta?.group==='credentials'));
- if(scenario.name==='boundary_any')assert(Object.values(body.schema.refs).some(n=>n.type==='any'&&n.meta?.role==='secret'&&n.meta?.i18n?.zh==='Secret slot'));
+ if(scenario.name==='boundary_any')assert(Object.values(body.schema.refs).some(n=>n.type==='any'&&n.meta?.role==='secret'&&n.meta?.i18n?.zh==='秘密槽'));
 });
 
 test('same Config keeps source redacted after raw secret A becomes B',async()=>{

@@ -56,7 +56,7 @@ if (!isMainThread) {
   });
 
   check('success moves one complete inode and returns undefined', async () => {
-    const dir = await fixture('success'), source = join(dir, 'Temp😀'), target = join(dir, 'Completing');
+    const dir = await fixture('success'), source = join(dir, '临时😀'), target = join(dir, '完成中');
     const bytes = Buffer.alloc(196625, 0x72); await synced(source, bytes);
     const before = identity(await lstat(source));
     assert.equal(renameNoReplace(source, target), undefined);

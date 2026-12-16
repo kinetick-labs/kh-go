@@ -71,7 +71,7 @@ async function completed(host, body) {
   assert.equal(createHash('sha256').update(result.bytes).digest('hex'), artifact.sha256);
   assert.deepEqual(await readFile(join(host.fixtureHome, 'documents', body.args.outputName)), result.bytes);
   const expected = Array.from({ length: 4 }, (_, i) => [`2026-11-${20 + i}`, `Travel ${i + 1}`, `CNY ${80 + i}.00`,
-    `receipt-${i + 1}.txt (line 1; line 2; line 3; complete plain text; original checked before publishing)`]);
+    `receipt-${i + 1}.txt（第1行；第2行；第3行；完整纯文本；发布前核过原版）`]);
   const { verifyReceiptWorkbook } = await host.loadBridge('receipt-workbook.js');
   assert.equal(verifyReceiptWorkbook(result.bytes, expected).cells, 20);
   const durable = await host.persisted(record.execution.agentId);

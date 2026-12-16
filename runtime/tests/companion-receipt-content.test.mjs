@@ -17,7 +17,7 @@ const reportFor = values => receiptReport(values.map((value, index) => observed(
 test('J SOURCE_UNIT explicitly labelled dates/items/currencies have exact original line evidence', () => {
   const original = ' 日期：2026年2月28日\r\nItem: =HYPERLINK("https://example.invalid","票")\r金额：000128.5 人民币';
   const row = observed(original).row;
-  assert.equal(row.date.value, '2026-02-28'); assert.equal(row.item.value, '"=HYPERLINK(”https://example.invalid”,”ticket”)"');
+  assert.equal(row.date.value, '2026-02-28'); assert.equal(row.item.value, '=HYPERLINK("https://example.invalid","票")');
   assert.equal(row.amount.value, 'CNY 128.50');
   const lines = original.split(/\r\n|\r|\n/u);
   for (const field of ['date', 'item', 'amount']) {
@@ -34,11 +34,11 @@ test('J SOURCE_UNIT no guessed or invalid calendar date: ' + date, () => {
 test('J SOURCE_UNIT leap-year calendar, currency aliases and exact large decimals avoid float arithmetic', () => {
   assert.equal(observed('Date: 2000/2/29\nItem: Train\nAmount: 999999999999.99 USD').row.date.value, '2000-02-29');
   assert.equal(observed('Amount: 999999999999.99 USD').row.amount.value, 'USD 999999999999.99');
-  assert.equal(observed('"Amount: SGD 0"').row.amount.value, 'SGD 0.00');
+  assert.equal(observed('金额：SGD 0').row.amount.value, 'SGD 0.00');
 });
 for (const amount of ['¥80.00', '$80.00', '80.00', 'USD 1,200.00', 'CNY 1.001', 'CNY -3', 'CNY 8 USD', 'CNY 8+2'])
 test('J SOURCE_UNIT ambiguous/unsupported amount stays unverified: ' + amount, () => {
-  const row = observed('"Amount:"' + amount).row;
+  const row = observed('金额：' + amount).row;
   assert.equal(row.amount.state, 'unverified'); assert.equal(row.amount.value, null);
 });
 test('J SOURCE_UNIT conflicting labels invalidate a value; filename/mtime and unrelated prose are never fields', () => {
@@ -63,7 +63,7 @@ test('J SOURCE_UNIT fully empty PDF text layer explicitly records unread text in
       {pageCount: 1, textLayerOnly: true, fullTextExtraction: true, pages: [{page: 1, lines: []}]}});
   assert.equal(value.source.reason, 'pdf_empty_text'); assert.equal(value.row.date.reason, 'pdf_empty_text');
   const report = receiptReport([observed(), observed(), observed(), value]);
-  assert.match(receiptGrid(report)[3][3], /未读到文字层/u);
+  assert.match(receiptGrid(report)[3][3], /No text layer found/u);
 });
 test('J SOURCE_UNIT four rows and coverage are derived exactly; invalidated source fields leave evidence out of the table', () => {
   const values = [observed(), observed(), observed(), observed('nothing here')];
@@ -73,25 +73,25 @@ test('J SOURCE_UNIT four rows and coverage are derived exactly; invalidated sour
   assert.equal(report.coverage.rowsWithVerifiedFields, 2); assert.equal(report.coverage.fullyVerifiedRows, 2);
   assert.equal(report.coverage.gaps.filter(value => value.field === 'verification').length, 1);
   for (const key of ['date', 'item', 'amount']) assert.equal(report.rows[0][key].evidence, null);
-  assert.match(receiptGrid(report)[0][2], /原件已换版/u);
+  assert.match(receiptGrid(report)[0][2], /Original file changed version before publishing/u);
 });
 test('J SOURCE_UNIT UTF8, long-line and text-line limits fail explicitly without truncated full-coverage results', () => {
   assert.throws(() => receiptTextLines(Buffer.from([0xc3, 0x28])), /input_not_utf8/u);
   assert.throws(() => receiptTextLines(Buffer.alloc(4194305)), /input_too_large/u);
   assert.throws(() => receiptTextLines(Buffer.from('\n'.repeat(100000))), /text_line_limit/u);
-  assert.equal(observed('"Item:"' + 'x'.repeat(3000)).row.item.state, 'unverified');
+  assert.equal(observed('项目：' + 'x'.repeat(3000)).row.item.state, 'unverified');
 });
 test('J SOURCE_ZIP actual 20 explicit-string cells round-trip all sources, formulas-as-text, XML and Xstring escapes', () => {
   const report = reportFor([text, text, text, text]); const rows = receiptGrid(report);
   rows[0][1] = '=HYPERLINK("https://example.invalid","ticket")';
   rows[1][1] = ' <票据>&"\'\t\r\n😀 _x0041_ _x005F_ ';
   const bytes = createReceiptWorkbook(rows), read = verifyReceiptWorkbook(bytes, rows);
-  assert(bytes.length < 262144); assert.equal(read.cells, 20); assert.equal(read.sheet, '"Travel mini spreadsheet"');
+  assert(bytes.length < 262144); assert.equal(read.cells, 20); assert.equal(read.sheet, 'Travel mini table');
   assert.deepEqual(read.rows, [receiptHeaders, ...rows]);
 });
 for (const item of ['_x0041_', '_x0041_x0042_', '_x005F_x0041_'])
 test('J SOURCE_ZIP original receipt item preserves Xstring literal ' + item, () => {
-  const report = reportFor([text.replace('"Transport"', item), text, text, text]);
+  const report = reportFor([text.replace('交通', item), text, text, text]);
   assert.equal(report.rows[0].item.state, 'verified');
   assert.equal(report.rows[0].item.evidence.quote, `项目：${item}`);
   const rows = receiptGrid(report), bytes = createReceiptWorkbook(rows);

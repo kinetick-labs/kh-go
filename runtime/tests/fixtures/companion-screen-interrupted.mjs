@@ -25,10 +25,10 @@ agent.session.append = function(type, data, ...rest) {
     throw Error('controlled screen test input restore failure');
   return append.call(this, type, data, ...rest);
 };
-const input = f.input('This real input must be kept for recovery');
+const input = f.input('这条真实输入必须留待恢复');
 agent.followup(input);
 await reached.promise;
-const pending = { sessionId: agent.id, id: `screen:${agent.id}:${randomUUID()}`, text: 'Line not yet written',
+const pending = { sessionId: agent.id, id: `screen:${agent.id}:${randomUUID()}`, text: '尚未写入的台词',
   saidAtUtc: Date.UTC(2026, 11, 1, 10), source: { provider: 'screen-provider', model: 'screen-model' } };
 assert.equal((await screen.append(pending)).status, 'queued');
 failRestore = true; release.resolve(); await agent.whenIdle();

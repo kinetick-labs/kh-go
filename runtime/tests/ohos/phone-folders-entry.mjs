@@ -1,4 +1,4 @@
-// Real KH Go bin + sole product preload + public SandboxedFileSystem. The OS
+// Real DSH bin + sole product preload + public SandboxedFileSystem. The OS
 // picker, access-token service and fileShare state are explicit SDK fixtures.
 import { isMainThread } from 'node:worker_threads';
 if (isMainThread) {

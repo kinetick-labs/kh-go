@@ -119,7 +119,7 @@ def main():
             assert continued['credentialPreserved'] and continued['continuedCredential']
             assert continued['record']['payload'] == {'count': 8, 'enabled': True}
             assert continued['plugin'] == {'ordinary': 'continued-by-rc1', 'live': 'new-live-value'}
-            assert next(row for row in continued['workspaces'] if row['id'] == workspace_id)['title'] == 'New version continues to use'
+            assert next(row for row in continued['workspaces'] if row['id'] == workspace_id)['title'] == '新版继续使用'
             return continued
 
         run(new, 'new-continued', upgrade)

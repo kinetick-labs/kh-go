@@ -21,9 +21,9 @@ test('the model index names parameters and sends scripted skills to run', () => 
   assert.equal(row.hasScript, true);
   assert.deepEqual(row.parameterNames, ['query']);
   assert.equal(row.needsRelearn, undefined);
-  assert.match(row.description, /\[Directly replayable\]/);
-  assert.match(text, /replay directly with the run skill form/);
-  assert.match(text, /pass values via params using the listed parameter names/);
+  assert.match(row.description, /\[Directly replayable\] /);
+  assert.match(text, /using the skill form of run/);
+  assert.match(text, /pass params using the listed parameter names/);
   assert(!text.includes('Search text'));
 });
 
@@ -31,7 +31,7 @@ test('full content adds only script metadata and keeps the complete original pro
   const text = skillContent(scripted({ script: { steps: [{ text: 'NOT_MODEL_METADATA' }] } }));
   assert.match(text, /^## Directly replayable\n/);
   assert.match(text, /Parameter names: \["query"\]/);
-  assert.match(text, /replay directly with the run skill form/);
+  assert.match(text, /using the skill form of run/);
   assert(!text.includes('Search text'));
   assert(text.endsWith('\n\n' + body));
   assert(!text.includes('NOT_MODEL_METADATA'));
@@ -52,8 +52,8 @@ test('a relearn marker is visible without changing selection or the original pro
   const [row] = rows(indexText(state([skill])));
   assert.equal(row.name, skill.name);
   assert.equal(row.needsRelearn, true);
-  assert.match(row.description, /\[Needs relearning\]/);
-  assert.match(skillContent(skill), /Needs relearning: yes/);
+  assert.match(row.description, /\[Relearning required\] /);
+  assert.match(skillContent(skill), /Relearning required: yes/);
   assert(skillContent(skill).endsWith(body));
 });
 

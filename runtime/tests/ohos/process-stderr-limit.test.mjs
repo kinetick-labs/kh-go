@@ -77,7 +77,7 @@ for (const entry of ['direct', 'bash entry', 'statement sink']) {
 
 for (const entry of ['direct', 'bash entry', 'statement sink']) {
   test(`outer source-size limit keeps its original text diagnostic: ${entry}`, { timeout: 15000 }, async t => {
-    const result = await execute(t, { command: 'printf "hello"' }, entry, 1000, { maxSourceBytes: 1 });
+    const result = await execute(t, { command: 'printf "你好"' }, entry, 1000, { maxSourceBytes: 1 });
     assert.equal(result.exitCode, 126);
     assert.equal(result.stdout.length, 0);
     assert.equal(result.nonemptyDeliveries, 0);

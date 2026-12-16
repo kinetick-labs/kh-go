@@ -151,7 +151,7 @@ try:
             if name in ('outcome-recovered', 'recovery-flushed-before-commit'):
                 assert recovered['status']['state'] == 'completed'
                 assert recovered['admission'] == 'allowed'
-                assert results_events[0]['data']['message']['content'][0]['text'] == 'durable final A Chinese'
+                assert results_events[0]['data']['message']['content'][0]['text'] == 'durable final A 中文'
                 assert recovered['stored'][0]['final'] is True
             elif name == 'prepared-proves-not-dispatched':
                 assert row['count'] == []
@@ -164,7 +164,7 @@ try:
             if name == 'parallel-returned-not-final':
                 assert row['count'] == ['B']
                 assert recovered['stored'][0]['final'] is False
-                assert recovered['stored'][0]['result']['content'][0]['text'] == 'durable final B Chinese'
+                assert recovered['stored'][0]['result']['content'][0]['text'] == 'durable final B 中文'
             if 'spill-missing' in name:
                 assert recovered['stored'][0]['resources'] == ['spill-reference']
                 assert recovered['stored'][0]['final'] is True
@@ -176,7 +176,7 @@ try:
             a, b = row['recoveries']
             assert a['events'] == b['events'], 'second recovery rewrote or duplicated the first durable result'
         results.append(row)
-    (out / 'report.json').write_text(json.dumps({'status': 'PASS_SCOPED', 'scope': 'real external SIGKILL, pinned KH Go scheduler and JSONL, Linux linked flock and HTTP counter; not OH device',
+    (out / 'report.json').write_text(json.dumps({'status': 'PASS_SCOPED', 'scope': 'real external SIGKILL, pinned DSH scheduler and JSONL, Linux linked flock and HTTP counter; not OH device',
         'command': command, 'results': results}, ensure_ascii=False, indent=2) + '\n')
     print(json.dumps({'status': 'PASS_SCOPED', 'cases': len(results), 'report': str(out / 'report.json')}))
 finally:

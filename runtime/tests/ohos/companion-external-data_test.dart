@@ -336,7 +336,7 @@ void main() {
             'preset' => _preset,
             _ => _deepseek,
           };
-          final result = await rig.speaker.preview(settings, 'Explicitly selected external voice.');
+          final result = await rig.speaker.preview(settings, '明确选中的外部音色。');
           await rig.record('preview-$source', result);
           expect(
             rig.requests,
@@ -364,7 +364,7 @@ void main() {
         const CompanionVoiceSettings(source: CompanionVoiceSource.preset),
         const CompanionVoiceSettings(source: CompanionVoiceSource.custom),
       ]) {
-        expect(await rig.speaker.preview(settings, 'Not configured yet.'), 'not-set-up');
+        expect(await rig.speaker.preview(settings, '尚未配置。'), 'not-set-up');
       }
       await rig.record('unconfigured', 'not-set-up');
       expect(rig.requests, 0);
@@ -385,20 +385,20 @@ void main() {
         reason: 'ready retains its configuration contract',
       );
       rig.speaker
-        ..speak('line-a', 'First sentence.')
-        ..speak('line-b', 'Second sentence.');
-      await rig.accepted('First sentence.');
+        ..speak('line-a', '第一句。')
+        ..speak('line-b', '第二句。');
+      await rig.accepted('第一句。');
       expect(
         rig.wire
             .where((r) => r['method'] == 'speak')
             .map((r) => (r['arguments'] as Map)['id']),
         ['line-a'],
       );
-      await rig.sdk('First sentence.', 'start');
-      await rig.sdk('First sentence.', 'done');
-      await rig.accepted('Second sentence.');
-      await rig.sdk('Second sentence.', 'start');
-      await rig.sdk('Second sentence.', 'done');
+      await rig.sdk('第一句。', 'start');
+      await rig.sdk('第一句。', 'done');
+      await rig.accepted('第二句。');
+      await rig.sdk('第二句。', 'start');
+      await rig.sdk('第二句。', 'done');
       await rig.waitFor(
         () =>
             rig.events
@@ -434,7 +434,7 @@ void main() {
     try {
       await rig.native.request('gate-create');
       expect(await rig.speaker.ready(rig.custom), isTrue);
-      rig.speaker.speak('first', 'First warm-up.');
+      rig.speaker.speak('first', '首次预热。');
       await pumpEventQueue();
       expect(
         rig.events.where((e) => e.type == CompanionVoiceEventType.error),
@@ -443,8 +443,8 @@ void main() {
       await rig.native.request('release-create');
       await rig.speaker.warmPhone();
       rig.httpGate!.complete();
-      await rig.accepted('First warm-up.');
-      await rig.sdk('First warm-up.', 'done');
+      await rig.accepted('首次预热。');
+      await rig.sdk('首次预热。', 'done');
       await rig.waitFor(
         () => rig.events.any(
           (e) => e.type == CompanionVoiceEventType.done && e.id == 'first',
@@ -470,8 +470,8 @@ void main() {
       await rig.native.request('unavailable');
       expect(await rig.speaker.ready(rig.custom), isTrue);
       rig.speaker
-        ..speak('missing-a', 'Unavailable one.')
-        ..speak('missing-b', 'Unavailable two.');
+        ..speak('missing-a', '不可用一。')
+        ..speak('missing-b', '不可用二。');
       await rig.waitFor(
         () =>
             rig.events
@@ -502,7 +502,7 @@ void main() {
     try {
       await rig.native.request('gate-create');
       expect(await rig.speaker.ready(rig.custom), isTrue);
-      rig.speaker.speak('cancelled', 'Canceled first sentence.');
+      rig.speaker.speak('cancelled', '取消的首句。');
       await pumpEventQueue();
       rig.speaker.stop();
       await pumpEventQueue();
@@ -529,13 +529,13 @@ void main() {
       expect(await rig.speaker.ready(rig.custom), isTrue);
       rig.heldId = 'old-a';
       rig.speaker
-        ..speak('old-a', 'Accepted old sentence.')
-        ..speak('old-b', 'Old sentence has not started.');
+        ..speak('old-a', '已接受旧句。')
+        ..speak('old-b', '尚未开始旧句。');
       await rig.computed.future.timeout(const Duration(seconds: 10));
-      rig.speaker.speak('new', 'Replacement new sentence.', flush: true);
+      rig.speaker.speak('new', '替换的新句。', flush: true);
       rig.delivery.complete();
-      await rig.accepted('Replacement new sentence.');
-      await rig.sdk('Replacement new sentence.', 'done');
+      await rig.accepted('替换的新句。');
+      await rig.sdk('替换的新句。', 'done');
       await rig.waitFor(
         () => rig.events.any(
           (e) => e.type == CompanionVoiceEventType.done && e.id == 'new',
@@ -567,7 +567,7 @@ void main() {
       () async {
         final rig = await _Rig.start(platform: 'android', direct: direct);
         try {
-          final result = await rig.speaker.preview(rig.custom, 'Keep original call.');
+          final result = await rig.speaker.preview(rig.custom, '保持原调用。');
           await rig.record(
             direct ? 'default-control' : 'android-control',
             result,

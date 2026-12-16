@@ -20,12 +20,12 @@ test('SOURCE_INTEGRATION actual ledger, selected files, one model candidate, one
   assert.deepEqual(s.steps.map(value => value.stepKey), ['selectInputs', 'readInputs', 'model', 'writePage']);
   assert(s.steps.every(value => value.state === 'done'));
   const page = await f.store.artifact(f.body.taskId, s.artifacts[0].artifactId);
-  assert.equal(page.status, 'available'); assert.match(page.content, /Friday glasses fitting/);
-  assert.match(page.content, /fully read back 1 copy, listed 1 item/);
+  assert.equal(page.status, 'available'); assert.match(page.content, /周五配镜/);
+  assert.match(page.content, /Fully read back 1 files from this fixed list and listed 1 items/);
   const receipt = s.steps[2].result.completion.usage;
   assert.equal(receipt.output_tokens, 13); assert.equal(receipt.input_uncached, null);
   assert.equal(receipt.start_usage.input_tokens, 17);
-  assert.equal(JSON.stringify(s).includes('Quick note'), false);
+  assert.equal(JSON.stringify(s).includes('随手记录'), false);
   const disk = await readFile(join(f.root, 'storage', 'companion_tasks.json'), 'utf8');
   assert(disk.includes(s.artifacts[0].sha256));
   await unlink(output(f));
@@ -36,8 +36,8 @@ test('SOURCE_INTEGRATION artifact reads clone only the selected reference from t
   const f = await fixture(t); await launch(f); await until(() => snapshot(f).state === 'done', 'actual artifact');
   await f.store.stop();
   const record = f.store.stored(f.body.taskId), artifact = record.artifacts[0];
-  assert.equal(record.notes['1'].inputs.entries[0].text, 'Quick note.\nTODO: glasses fitting on Friday\n');
-  assert.match(record.notes['1'].candidate.content, /Friday glasses fitting/);
+  assert.equal(record.notes['1'].inputs.entries[0].text, '随手记录。\nTODO: 周五配镜\n');
+  assert.match(record.notes['1'].candidate.content, /周五配镜/);
   const stored = JSON.stringify(record);
   const disk = await readFile(join(f.root, 'storage', 'companion_tasks.json'));
   const content = await readFile(output(f), 'utf8');
@@ -87,14 +87,14 @@ test('SOURCE_INTEGRATION artifact reads clone only the selected reference from t
 test('SOURCE_INTEGRATION zero confirmed todos still requires a real page and verified artifact', async t => {
   const f = await fixture(t, {proposal: {todos: []}}); await launch(f);
   await until(() => snapshot(f).state === 'done', 'empty valid page');
-  assert.match(await readFile(output(f), 'utf8'), /no clear to-dos found in these read notes/);
+  assert.match(await readFile(output(f), 'utf8'), /No clear to-dos were found in these read notes/);
   assert.equal(snapshot(f).steps.find(s => s.stepKey === 'model').result.completion.itemCount, 0);
 });
 test('SOURCE_INTEGRATION unreadable selected input yields a real partial page with a named gap', async t => {
   const f = await fixture(t); await writeNote(f.root, 'bad.md', Buffer.from([0xff, 0xfe])); await launch(f);
   await until(() => snapshot(f).state === 'partial', 'partial page');
   assert.equal(snapshot(f).artifacts[0].sourceCount, 1);
-  assert.match(await readFile(output(f), 'utf8'), /bad\.md: not readable UTF-8 plain text/);
+  assert.match(await readFile(output(f), 'utf8'), /bad\.md: Not readable UTF-8 plain text/);
   assert.equal(f.counters.modelCalls, 1);
 });
 test('SOURCE_INTEGRATION no matching sources creates no model request or file', async t => {
