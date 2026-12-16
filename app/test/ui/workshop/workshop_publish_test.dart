@@ -1653,7 +1653,7 @@ void main() {
       'name': 'Cobalt Codex',
       'title': {'zh': 'Cobalt Manuscript', 'en': 'Cobalt Codex'},
       'description': 'Paper-and-ink theme for reading long text',
-      'tags': ['Paper and ink'],
+      'tags': ['Paper-and-ink'],
       'author': 'Studio',
       'license': 'MIT',
       'source': 'https://example.com/cobalt',
@@ -1670,19 +1670,19 @@ void main() {
     expect((tester.widget<TextField>(_field('title-zh'))).controller?.text, 'Cobalt Manuscript');
     expect((tester.widget<TextField>(_field('title-en'))).controller?.text, 'Cobalt Codex');
     expect((tester.widget<TextField>(_field('description'))).controller?.text, 'Paper-and-ink theme for reading long text');
-    expect((tester.widget<TextField>(_field('tags'))).controller?.text, 'Paper and ink');
+    expect((tester.widget<TextField>(_field('tags'))).controller?.text, 'Paper-and-ink');
 
     // Toggle a recommended tag chip ("衬线") and switch category chip ("玻璃").
     await _tapVisible(tester, find.widgetWithText(ChoiceChip, 'Glass'));
     await _tapVisible(tester, find.widgetWithText(ChoiceChip, 'Serif'));
-    expect((tester.widget<TextField>(_field('tags'))).controller?.text, 'Paper and ink, Serif');
+    expect((tester.widget<TextField>(_field('tags'))).controller?.text, 'Paper-and-ink, Serif');
 
     await tester.tap(find.text('Next'));
     await _settle(tester);
     final meta = container.read(workshopPublishProvider).preparedMetadata!;
     expect(meta.category, 'glass');
     expect(meta.description, 'Paper-and-ink theme for reading long text');
-    expect(meta.tags, ['Paper and ink', 'Serif']);
+    expect(meta.tags, ['Paper-and-ink', 'Serif']);
   });
 }
 

@@ -76,8 +76,8 @@ const workshopRecommendedTagsByKind = <String, List<String>>{
       add('Card');
   }
   if (isRetro) add('Retro');
-  if (pack.typography.readingFont == 'serif' || pack.typography.headingFont == 'serif') add('衬线');
-  if (pack.typography.uiFont == 'mono' || pack.typography.readingFont == 'mono') add('等宽');
+  if (pack.typography.readingFont == 'serif' || pack.typography.headingFont == 'serif') add('Serif');
+  if (pack.typography.uiFont == 'mono' || pack.typography.readingFont == 'mono') add('Mono');
   if (pack.surfaces.backdropImage != null) add('Wallpaper');
   if (pack.surfaces.pattern != ThemeBackdropPattern.none) add('Texture');
   if (pack.referencedFonts.isNotEmpty) add('Custom font');
