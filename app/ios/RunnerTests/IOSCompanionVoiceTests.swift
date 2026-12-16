@@ -116,7 +116,7 @@ final class IOSCompanionVoiceTests: XCTestCase {
       }
     }
     func ready() { XCTAssertTrue(engine.ready(language: "zh-CN")) }
-    @discardableResult func say(_ id: String, _ text: String = "synthetic Chinese", flush: Bool = false) -> Bool {
+    @discardableResult func say(_ id: String, _ text: String = "synthetic 中文", flush: Bool = false) -> Bool {
       var value: Bool?
       engine.speak(["id": id, "text": text, "flush": flush, "pitch": 1.12, "rate": 1.0]) {
         value = $0; self.answers.append((id, $0)); self.order.append("reply:\(id):\($0)")
@@ -158,7 +158,7 @@ final class IOSCompanionVoiceTests: XCTestCase {
     let invalid: [[String: Any]] = [
       ["id": "../bad", "text": "text"], ["id": "", "text": "text"],
       ["id": "v1\n", "text": "text"], ["id": "v1.2", "text": "text"],
-      ["id": "Chinese", "text": "text"],
+      ["id": "中文", "text": "text"],
       ["id": String(repeating: "x", count: 129), "text": "text"],
       ["id": "v2", "text": " \n\t"],
       ["id": "v2", "text": String(repeating: "😀", count: 2_049)],
@@ -216,7 +216,7 @@ final class IOSCompanionVoiceTests: XCTestCase {
 
   func testUTF16RangesAreUnchangedForEmojiAndCombiningMarks() {
     let f = Fixture(); defer { f.engine.dispose() }
-    f.ready(); XCTAssertTrue(f.say("v1", "A😀e\u{301}middle"))
+    f.ready(); XCTAssertTrue(f.say("v1", "A😀e\u{301}中"))
     XCTAssertEqual(f.speech.submitted[0].speechString.utf16.count, 6)
     XCTAssertEqual(f.speech.submitted[0].speechString.count, 4)
     f.speech.send(0, .range(NSRange(location: 1, length: 2)))

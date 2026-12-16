@@ -166,7 +166,7 @@ final class NativeToolsTests: XCTestCase {
     defer { SystemEntries.attach { _ in } }
     var received: [[String: String]] = []
     var ask = AskDshIntent()
-    ask.text = "Test DSH\nsecond line"
+    ask.text = "测试 DSH\nsecond line"
     // Nothing has attached to this bundle's SystemEntries yet: a cold app launch.
     _ = try await ask.perform()
     _ = try await ask.perform()
@@ -203,7 +203,7 @@ final class NativeToolsTests: XCTestCase {
     try manager.createDirectory(at: root, withIntermediateDirectories: true)
     defer { try? manager.removeItem(at: root) }
     let source = root.appendingPathComponent("payload.bin")
-    try Data("share payload Chinese".utf8).write(to: source)
+    try Data("share payload 中文".utf8).write(to: source)
     let large = root.appendingPathComponent("large.bin")
     XCTAssertTrue(manager.createFile(atPath: large.path, contents: nil))
     let handle = try FileHandle(forWritingTo: large)
@@ -375,7 +375,7 @@ final class NativeToolsTests: XCTestCase {
     let picture = UIGraphicsImageRenderer(size: CGSize(width: 900, height: 300)).pngData { context in
       UIColor.white.setFill()
       context.fill(CGRect(x: 0, y: 0, width: 900, height: 300))
-      NSString(string: "KH Go tool check 12345").draw(
+      NSString(string: "DSH Go 工具检查 12345").draw(
         at: CGPoint(x: 40, y: 100),
         withAttributes: [.font: UIFont.systemFont(ofSize: 72), .foregroundColor: UIColor.black])
     }
@@ -387,7 +387,7 @@ final class NativeToolsTests: XCTestCase {
     let read = try await system(tools, "vision_ocr", ["image_handle": handle, "max_bytes": 8192])
     let text = read["text"] as? String ?? ""
     XCTAssertTrue(text.contains("DSH"), "read: \(text)")
-    XCTAssertTrue(text.contains("Tools"), "read: \(text)")
+    XCTAssertTrue(text.contains("工具"), "read: \(text)")
     try await system(tools, "vision_ocr", ["image_handle": handle, "max_bytes": 8192], session: "session-b", expect: .refused)
   }
 
@@ -549,7 +549,7 @@ final class NativeToolsTests: XCTestCase {
     try await Task.sleep(nanoseconds: 3_000_000_000)
     let answer = try await web(browser, "read", ["maxBytes": 49152])
     // Whichever call comes next after the blocked jump carries the note, and only that one.
-    XCTAssertTrue((clicked.text + answer.text).contains("Not approved yet"), "no note about the blocked link: \(clicked.text.prefix(300))")
+    XCTAssertTrue((clicked.text + answer.text).contains("has not been approved yet"), "no note about the blocked link: \(clicked.text.prefix(300))")
     XCTAssertEqual(parsed(answer)["title"] as? String, "Example Domain")
 
     // A page of ours, with a clock ticking in it the way ads and tickers do.

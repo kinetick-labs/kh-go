@@ -58,7 +58,7 @@ final class IOSPhoneTaskConsentTests: XCTestCase {
           allowed = await fixture.consent.prepareClipboard(request, current: { fixture.state.isCurrent() })
         } else {
           allowed = await fixture.consent.approve(request,
-            detail: "Synthesis test: this run only checks confirmation state and does not perform actual phone actions.",
+            detail: "合成测试：本次只检查确认状态，不执行实际手机动作。",
             needsTarget: false, current: { fixture.state.isCurrent() })
         }
         answer = allowed
@@ -168,7 +168,7 @@ final class IOSPhoneTaskConsentTests: XCTestCase {
 
   private func request(run: String = "synthetic-consent-run",
                        session: String = "synthetic-consent-session", clipboard: Bool = false) throws -> Runner.IOSPhoneRequest {
-    let params = clipboard ? "{\"screen\":\"s1\",\"id\":1,\"text\":\"Composed input\"}" : "{}"
+    let params = clipboard ? "{\"screen\":\"s1\",\"id\":1,\"text\":\"合成输入\"}" : "{}"
     let envelope: [String: Any] = [
       "v": 1, "runId": run, "id": UUID().uuidString,
       "owner": ["sessionId": session, "callId": UUID().uuidString],

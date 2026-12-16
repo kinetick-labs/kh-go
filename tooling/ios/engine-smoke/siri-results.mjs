@@ -3,8 +3,8 @@ import { isDeepStrictEqual } from 'node:util';
 // Require the actual recorded payload, including duplicate delivery and no extra send flag.
 export function checkSiriRows(rows) {
   const expected = [
-    { kind: 'new', text: 'Test KH Go\nsecond line' },
-    { kind: 'new', text: 'Test KH Go\nsecond line' },
+    { kind: 'new', text: '测试 DSH\nsecond line' },
+    { kind: 'new', text: '测试 DSH\nsecond line' },
     { kind: 'voice' }, { kind: 'new' },
   ];
   const problems = [];

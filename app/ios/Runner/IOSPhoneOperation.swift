@@ -110,7 +110,7 @@ struct IOSPhoneOperation {
     case .apps: return "Read the names and package names of launchable apps and send them to this session." + ((parameters["query"] as? String).map { "\nFilter: \(Self.quotedDisplay($0))" } ?? "")
     case .open: return "Open app: \(Self.quotedDisplay(parameters["app"] as? String ?? "")).\nA screen control channel may be established and the screen read after opening; the system accepting a launch does not mean the app is in the foreground."
     case .screen: return "Establish the screen control channel for this task (the system may show a sharing prompt), read one screen, and recognize text on-device. The recognized text" + (wantsImage ? "and labeled screenshot" : "") + " will be sent to this session."
-    case .tap: return (parameters["long"] as? Bool == true ? "Long press" : "Tap") + "Screen \(Self.quotedDisplay(screen ?? "")) number \(parameters["id"] as? Int ?? 0)." + target
+    case .tap: return (parameters["long"] as? Bool == true ? "Long press" : "Tap") + " Screen \(Self.quotedDisplay(screen ?? "")) number \(parameters["id"] as? Int ?? 0)." + target
     case .tapXY: return "Tap screenshot \(Self.quotedDisplay(screen ?? "")) at pixel coordinates (\(parameters["x"] as? Int ?? 0), \(parameters["y"] as? Int ?? 0))."
     case .type:
       let displayedText = Self.quotedDisplay(text ?? "", scalarLimit: nil)

@@ -103,7 +103,7 @@ final class IOSPhoneClipboardTests: XCTestCase {
 
   private func originalItems() -> [[String: Data]] {
     [
-      [Self.textType: Data("synthetic original text Chinese".utf8),
+      [Self.textType: Data("synthetic original text 中文".utf8),
        "public.rtf": Data([0x7b, 0x5c, 0x72, 0x74, 0x66, 0x31, 0x00, 0xff, 0x7d])],
       ["public.png": Data([0x89, 0x50, 0x4e, 0x47, 0, 0xff, 0x80, 1]),
        "org.example.synthetic-binary": Data((0...255).map(UInt8.init))],
@@ -119,7 +119,7 @@ final class IOSPhoneClipboardTests: XCTestCase {
     return Fixture(board: board, state: state, clipboard: clipboard)
   }
 
-  private func begin(_ fixture: Fixture, text: String = "synthetic temporary Chinese🙂") async throws -> UUID {
+  private func begin(_ fixture: Fixture, text: String = "synthetic temporary 中文🙂") async throws -> UUID {
     let prepared = try await fixture.clipboard.prepare(text: text, preflight: { () },
       confirm: { true }, current: { fixture.state.current })
     return prepared.id
@@ -155,7 +155,7 @@ final class IOSPhoneClipboardTests: XCTestCase {
   func testMultipleItemsAndEveryRepresentationRestoreAsExactData() async throws {
     let f = fixture()
     let original = f.board.items
-    let text = "Entire Chinese text🙂\ncombined e\u{301} and 👨‍👩‍👧‍👦\tend"
+    let text = "整段中文🙂\n组合 e\u{301} 与 👨‍👩‍👧‍👦\t終"
     let id = try await begin(f, text: text)
 
     XCTAssertEqual(f.board.writes.count, 1)
@@ -228,7 +228,7 @@ final class IOSPhoneClipboardTests: XCTestCase {
   }
 
   func testInvalidOrTooLargeTemporaryTextNeverReadsOrWritesTheBoard() async {
-    for text in ["", "a\0b", String(repeating: "world", count: 1366)] {
+    for text in ["", "a\0b", String(repeating: "界", count: 1366)] {
       let f = fixture()
       await expect(.tooLarge) { _ = try await self.begin(f, text: text) }
       XCTAssertTrue(f.board.writes.isEmpty)
@@ -574,7 +574,7 @@ final class IOSPhoneClipboardTests: XCTestCase {
     f.state.foreground = false
     var asked = false
     do {
-      let _: IOSPhoneClipboard.Prepared<String> = try await f.clipboard.prepare(text: "Composite text", preflight: {
+      let _: IOSPhoneClipboard.Prepared<String> = try await f.clipboard.prepare(text: "合成文字", preflight: {
         XCTAssertTrue(f.board.accesses.isEmpty)
         throw SyntheticFailure.noKeyboard
       }, confirm: {
@@ -592,7 +592,7 @@ final class IOSPhoneClipboardTests: XCTestCase {
     let f = fixture()
     f.state.foreground = false
     var stages: [String] = []
-    let prepared = try await f.clipboard.prepare(text: "Composite text", preflight: {
+    let prepared = try await f.clipboard.prepare(text: "合成文字", preflight: {
       stages.append("target-focus")
       XCTAssertTrue(f.board.accesses.isEmpty)
       return "synthetic-focus-observation"
@@ -614,7 +614,7 @@ final class IOSPhoneClipboardTests: XCTestCase {
       let f = fixture()
       var asked = false
       await expect(revoked ? .stale : .denied) {
-        _ = try await f.clipboard.prepare(text: "Composite text", preflight: {
+        _ = try await f.clipboard.prepare(text: "合成文字", preflight: {
           if revoked { f.state.current = false }
         }, confirm: {
           asked = true; return false
@@ -628,7 +628,7 @@ final class IOSPhoneClipboardTests: XCTestCase {
 
   func testPreparationCannotReenterWhileAwaitingFocusOrConfirmation() async throws {
     let f = fixture()
-    let prepared = try await f.clipboard.prepare(text: "Composite text", preflight: {
+    let prepared = try await f.clipboard.prepare(text: "合成文字", preflight: {
       await self.expect(.pending) { _ = try await self.begin(f) }
       XCTAssertTrue(f.board.accesses.isEmpty)
       return "first-focus"
@@ -781,11 +781,11 @@ final class IOSPhoneClipboardTests: XCTestCase {
     XCTAssertEqual(retireCount, 1)
     XCTAssertFalse(outcome.isError)
     XCTAssertNil(outcome.image)
-    XCTAssertTrue(outcome.text.contains("可能粘贴了其他内容，请用户核对"))
-    XCTAssertTrue(outcome.text.contains("Do not send back screen-reader text or images after pasting"))
-    XCTAssertTrue(outcome.text.contains("Do not auto-retry"))
+    XCTAssertTrue(outcome.text.contains("something else may have been pasted"))
+    XCTAssertTrue(outcome.text.contains("the screen-reader text or image after pasting will not be returned"))
+    XCTAssertTrue(outcome.text.contains("do not retry automatically"))
     XCTAssertFalse(outcome.text.contains("screen="))
-    XCTAssertFalse(outcome.text.contains("OCR saw"))
+    XCTAssertFalse(outcome.text.contains("OCR 看到了"))
   }
 
   func testRequestedSubmitAfterClipboardPasteReturnsIncompleteContentFreeReceipt() {
@@ -797,9 +797,9 @@ final class IOSPhoneClipboardTests: XCTestCase {
     XCTAssertTrue(outcome.isError)
     XCTAssertNil(outcome.image)
     XCTAssertTrue(outcome.text.contains("No Enter/Send key was dispatched this time"))
-    XCTAssertTrue(outcome.text.contains("The target app may also handle paste itself"))
+    XCTAssertTrue(outcome.text.contains("The target app may also handle the paste itself"))
     XCTAssertTrue(outcome.text.contains("handoff"))
-    XCTAssertTrue(outcome.text.contains("可能粘贴了其他内容，请用户核对"))
+    XCTAssertTrue(outcome.text.contains("something else may have been pasted"))
   }
 
   func testRestoreRequestOrCurrentRevocationDisablesBackgroundLeaseWithoutReads() async throws {

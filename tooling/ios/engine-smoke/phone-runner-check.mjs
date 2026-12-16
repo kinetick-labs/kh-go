@@ -136,7 +136,7 @@ try {
     const current = await rpc('open', { app });
     await sleep(2000);
     screen = await rpc('screen');
-    const field = idOf(screen.text ?? '', /\] (Search Field|Input Field)/);
+    const field = idOf(screen.text ?? '', /\] (Search box|Input box)/);
     notice(`fields in ${app}`, (screen.text ?? current.error ?? '').split('\n').slice(0, 14).join('\n'));
     if (field === undefined) continue;
     typed = await rpc('type', { screen: screen.screen, id: field, text: 'wifi' });
