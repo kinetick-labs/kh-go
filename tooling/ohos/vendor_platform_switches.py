@@ -21,7 +21,7 @@ PACKAGES = ('cupertino_ui', 'gpt_markdown', 'material_ui', 'xterm')
 # below leaves the native asset unbuilt during an OHOS build.
 HOOK_PACKAGES = ('flutter_zxing',)
 HOOK_GUARD_BEFORE = "    if (!input.config.buildCodeAssets) {\n      return;\n    }\n"
-HOOK_GUARD_AFTER = HOOK_GUARD_BEFORE + "    if (Platform.environment['DSH_OHOS_BUILD'] == '1' &&\n        input.config.code.targetOS == OS.linux) {\n      return;\n    }\n"
+HOOK_GUARD_AFTER = HOOK_GUARD_BEFORE + "    if (input.config.code.targetOS == OS.linux) {\n      return;\n    }\n"
 
 APP = pathlib.Path(__file__).resolve().parents[2] / 'app'
 VENDOR = APP / 'ohos' / '.vendor'
